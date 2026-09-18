@@ -44,31 +44,29 @@
   - 외부 유료 AI API 호출 0건, API 키 요구/저장 없음, 비용 0원 유지
   - P0 SQLite DB 스키마 및 Git 태그(`jm-p0-local-foundation-pass`) 불변 유지
 
-## 3. P1B 단계: JM-P1B-STAGE1-EXECUTE (Stage 1 스모크 벤치마크 가드 구축 및 프리플라이트 감사)
-- **상태**: **`P1B_STAGE1_PREFLIGHT_BLOCKED_SAFE_HALT` (가드 러너 구축 완료 / 프리플라이트 안전 정지)**
-- **러너 커밋**: `f450294` (`feat(ai): add guarded P1B stage1 runner`)
-- **결과 문서**: `docs/P1B_STAGE1_SMOKE_RESULT.md`
+## 3. P1B 단계: JM-P1B-STAGE1-DURABLE-AUDIO-EXPORT (오디오 영속화, SAF 번들 내보내기 및 PC 가져오기 구축)
+- **상태**: **`P1B_DURABLE_AUDIO_EXPORT_INFRASTRUCTURE_READY` (오디오 영속화 및 SAF 내보내기/PC 가져오기 인프라 구축 완료)**
+- **커밋**: `19e324d` (`fix(ai): correct adb binary path in importStage1AudioBundle`), `ccb4c31` (`feat(ai): persist and export P1B stage1 audio bundle`)
 - **완료 범위**:
-  - **결정론적 58회 호출 매트릭스 및 가드 러너 구현 (`src/ai/benchmark/stage1Runner.v1.ts`)**:
-    - ASR 10회 (5 mini + 5 primary), GEN 캐너리 2회, GEN cheap 22회, Sonnet 5 12회, Sol 12회 = 총 58회.
-    - 정답 누출 방지(`verifyNoGoldLeakageInCall`) 강제.
-    - $2.00 예산 가드(호출 전 보수적 예약 계산 및 즉각 중단) 구현.
-    - 자동 재시도 0회(`automatic_retries = 0`) 및 실패 시 재호출 금지.
-    - Google API 모델 0회 (프로덕션 미성년자 정책 불일치로 엄격 배제).
-  - **프리플라이트 안전성 감사 실증**:
-    - 실물 기기(`R3CW70K1F9N`) Expo Go 샌드박스 격리로 인한 오디오 파일 외부 접근 불가 감지 (`BLOCKED_AUDIO_NOT_ACCESSIBLE`).
-    - 세션 환경 변수 `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` 부재 감지 (`BLOCKED_MISSING_OPENAI_CREDENTIAL`).
-    - 프리플라이트 불변 규칙에 따라 외부 네트워크 호출 직전 안전 중단(Safe Halt).
-  - **외부 경계 및 무과금 준수**:
-    - 실제 외부 API 시도 횟수: **0건**.
-    - 실제 지출 비용: **$0.00000 USD** (예산 $2.00 대비 100% 준수).
-    - API 키 노출/커밋: **0건**.
-    - Stage 2: **`NOT_STARTED`** (미승인 및 미착수 상태 엄격 유지).
-  - **자동화 테스트 슈트**:
-    - 10개 스위트, 126개 테스트 전원 통과 (P0, P1A, P1B 회귀 100% 통과).
+  - **컴포넌트 휘발성 버그 진단 (`CAPTURE_STATE_WAS_EPHEMERAL`)**:
+    - `DevAudioCaptureScreen.tsx`에서 검수 상태 및 전사 텍스트가 React `useState` 메모리에만 존재하여 앱 재로드 시 리셋되던 문제 진단.
+  - **오디오 캡처 영속화 서비스 구현 (`src/ai/benchmark/stage1CaptureStorage.ts`)**:
+    - 앱 문서 디렉터리(`just-speak-benchmark/stage1_capture_state.json`)에 피스처별 상태, 실제 음성 URI, 전사 텍스트, 시간, 바이트 크기, 필수 보존 토큰 상태 즉시 직렬화 저장.
+    - 앱 재시작 시 자동 복원 및 물리 파일 유실(`NEEDS_RECAPTURE`), 전사 누락(`NEEDS_HUMAN_REVERIFICATION`) 자동 감지.
+  - **Android Storage Access Framework (SAF) 내보내기 구현 (`src/ai/benchmark/stage1BundleExporter.ts`)**:
+    - 5개 피스처가 모두 `HUMAN_VERIFIED`이고 유효한 경우에만 동작하는 하드 게이트 적용.
+    - Android 시스템 디렉터리 피커(`requestDirectoryPermissionsAsync`)를 통해 사용자가 지정한 외부 폴더(`Download/just-speak-stage1/`)로 5개 `.m4a` 파일(바이트 원본)과 `stage1_gold_manifest.json` 내보내기.
+  - **PC 무결성 검증 및 로컬 가져오기 스크립트 구현 (`scripts/importStage1AudioBundle.ts`)**:
+    - 5개 오디오 존재 여부, 비어있지 않은 전사, SHA-256 해시 계산, `.local-ai-benchmark-audio/stage1/` 복사 및 Git 무시(`gitignore`) 확인.
+    - `--pull-adb` 옵션을 통해 `/sdcard/Download/just-speak-stage1/`에서 원클릭으로 직접 가져오기 지원.
+  - **자동화 테스트 슈트 확장**:
+    - 11개 스위트, 134개 테스트 전원 통과 (`tests/ai-quality/durableAudioExport.test.ts` 추가).
+- **외부 경계 및 무과금 준수**:
+  - 외부 유료 AI API 호출 0건, API 키 미사용, 실제 지출 $0.00 유지.
+  - Stage 1 실행 대기 및 Stage 2 `NOT_STARTED` 유지.
 
 ## 4. 남은 V1 기능 (P1B 완료 이후 마일스톤)
-- P1B Stage 1 실제 네트워크 실행 (로컬 오디오 반출 및 환경변수 설정 후)
+- P1B Stage 1 실제 네트워크 실행 (기기 번들 내보내기 -> PC 가져오기 -> 환경변수 설정 후)
 - P1B Stage 2 (Screening) 및 Stage 3 (Finalist) 단계적 실행
 - 최적 공급사 선정(ASR/GEN) 및 실서버 프롬프트/전사 연결
 - Google 로그인 및 계정 텍스트 동기화
@@ -81,4 +79,7 @@
 - 정교한 카드 개봉/전환 시각 효과
 
 ## 6. 다음 작업 (Next Step)
-- 안드로이드 기기에서 녹음된 5개 오디오 파일 및 manifest를 `.local-ai-benchmark-audio/stage1/`로 반출하고, 로컬 터미널에 `OPENAI_API_KEY`와 `ANTHROPIC_API_KEY` 환경변수를 설정하여 58회 실측 스모크 벤치마크 실행 (`npx ts-node scripts/runStage1Benchmark.ts --execute`)
+- 안드로이드 기기 화면에서 P1B Audio Capture 진입 후 5개 녹음 청취 및 검수 확정 -> "📦 Stage 1 번들 내보내기" 탭하여 `Download/just-speak-stage1`로 내보내기
+- PC에서 `npx ts-node scripts/importStage1AudioBundle.ts --pull-adb` 실행하여 `.local-ai-benchmark-audio/stage1/`로 무결성 검증 가져오기 완료
+- 터미널 환경변수 설정 후 58회 실측 스모크 벤치마크 실행 (`npx ts-node scripts/runStage1Benchmark.ts --execute`)
+
