@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import {
   AudioModule,
   AudioPlayer,
@@ -15,6 +16,44 @@ export const DOCUMENT_RECORDING_OPTIONS: RecordingOptions = {
   ...RecordingPresets.HIGH_QUALITY,
   directory: 'document',
 };
+
+/**
+ * expo-audio의 native AudioRecorder 생성자는 Platform별 하위 옵션(android, ios)을
+ * 자동으로 최상위 필드로 평탄화(flatten)하지 않고 그대로 넘길 경우
+ * Kotlin 측에서 outputFormat/audioEncoder가 null로 역직렬화되어
+ * MediaRecorder.OutputFormat.DEFAULT (3GP) 및 MediaRecorder.AudioEncoder.DEFAULT (AMR-NB)로
+ * 의도치 않게 폴백되는 치명적 버그가 발생합니다.
+ *
+ * 본 함수는 Platform별 옵션을 최상위 프로퍼티로 병합하여 native MediaRecorder가
+ * 의도된 mpeg4 / aac 인코더를 정상 인식하도록 보장합니다.
+ */
+export function resolvePlatformRecordingOptions(options: RecordingOptions): any {
+  const commonOptions = {
+    extension: options.extension,
+    sampleRate: options.sampleRate,
+    numberOfChannels: options.numberOfChannels,
+    bitRate: options.bitRate,
+    isMeteringEnabled: options.isMeteringEnabled ?? false,
+    directory: options.directory,
+  };
+
+  if (Platform.OS === 'android') {
+    return {
+      ...commonOptions,
+      ...options.android,
+    };
+  } else if (Platform.OS === 'ios') {
+    return {
+      ...commonOptions,
+      ...options.ios,
+    };
+  } else {
+    return {
+      ...commonOptions,
+      ...options.web,
+    };
+  }
+}
 
 export class AudioService {
   private static recorder: any = null;
@@ -55,8 +94,9 @@ export class AudioService {
       }
     }
 
-    this.recorder = new AudioModule.AudioRecorder(DOCUMENT_RECORDING_OPTIONS);
-    await this.recorder.prepareToRecordAsync();
+    const platformOptions = resolvePlatformRecordingOptions(DOCUMENT_RECORDING_OPTIONS);
+    this.recorder = new AudioModule.AudioRecorder(platformOptions);
+    await this.recorder.prepareToRecordAsync(DOCUMENT_RECORDING_OPTIONS);
     this.recordingStartTime = Date.now();
     this.recorder.record();
   }

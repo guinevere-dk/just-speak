@@ -4,11 +4,18 @@
  */
 
 import {
+  ASR_ATTEMPTS_MAX,
+  AUTOMATIC_RETRIES_MAX,
   buildStage1CallMatrix,
   calculateConservativeCallReservation,
   checkStage1RunnerPreflight,
+  GEN_ANALYZE_ATTEMPTS_MAX,
+  GEN_ATTEMPTS_MAX,
+  GEN_GENERATE_ATTEMPTS_MAX,
+  getStage1CallMatrixBreakdown,
   runStage1Benchmark,
   Stage1CallSpec,
+  TOTAL_EXTERNAL_ATTEMPTS_MAX,
   verifyNoGoldLeakageInCall,
 } from '../../src/ai/benchmark/stage1Runner.v1';
 import { STAGE_1_AUDIO_FIXTURE_IDS } from './audio/audioManifest.v1';
@@ -20,15 +27,39 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
   describe('Call Matrix Structure & Sequencing (58 calls)', () => {
     const matrix = buildStage1CallMatrix();
 
-    test('Matrix generates strictly 58 call specifications', () => {
-      expect(matrix.length).toBe(58);
+    test('Matrix generates strictly 58 call specifications based on derived constants', () => {
+      expect(ASR_ATTEMPTS_MAX).toBe(10);
+      expect(GEN_GENERATE_ATTEMPTS_MAX).toBe(32);
+      expect(GEN_ANALYZE_ATTEMPTS_MAX).toBe(16);
+      expect(GEN_ATTEMPTS_MAX).toBe(48);
+      expect(TOTAL_EXTERNAL_ATTEMPTS_MAX).toBe(58);
+      expect(AUTOMATIC_RETRIES_MAX).toBe(0);
+      expect(matrix.length).toBe(TOTAL_EXTERNAL_ATTEMPTS_MAX);
     });
 
-    test('All calls enforce automatic_retries = 0 and is_stateless = true', () => {
+    test('All calls enforce automatic_retries = 0 and is_stateless = true (No retry quota)', () => {
       for (const call of matrix) {
         expect(call.automatic_retries).toBe(0);
         expect(call.is_stateless).toBe(true);
       }
+    });
+
+    test('Matrix breakdown strictly derives: 10 ASR + 32 GEN_GENERATE + 16 GEN_ANALYZE = 58', () => {
+      const breakdown = getStage1CallMatrixBreakdown();
+      expect(breakdown.asr.fixtures).toBe(5);
+      expect(breakdown.asr.models).toBe(2);
+      expect(breakdown.asr.attempts).toBe(10);
+
+      expect(breakdown.gen_generate.fixtures).toBe(8);
+      expect(breakdown.gen_generate.models).toBe(4);
+      expect(breakdown.gen_generate.attempts).toBe(32);
+
+      expect(breakdown.gen_analyze.fixtures).toBe(4);
+      expect(breakdown.gen_analyze.models).toBe(4);
+      expect(breakdown.gen_analyze.attempts).toBe(16);
+
+      expect(breakdown.total_external_attempts).toBe(58);
+      expect(breakdown.automatic_retries).toBe(0);
     });
 
     test('Call indices are sequential from 1 to 58', () => {
@@ -158,18 +189,33 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       automatic_retries: 0,
     };
 
-    test('Detects leakage if expected_gold_transcript is included in ASR payload', () => {
-      const leakyPayload = {
+    test('Detects leakage if expected_gold_transcript, human_gold_transcript, or human_verified_transcript is in ASR payload', () => {
+      const leakyPayload1 = {
         model: 'whisper-1',
         expected_gold_transcript: '작년에 여름 휴가로 제주도에...',
       };
+      const check1 = verifyNoGoldLeakageInCall(mockAsrCall, leakyPayload1);
+      expect(check1.hasLeakage).toBe(true);
+      expect(check1.leakageReason).toContain('prompt or gold hints');
 
-      const check = verifyNoGoldLeakageInCall(mockAsrCall, leakyPayload);
-      expect(check.hasLeakage).toBe(true);
-      expect(check.leakageReason).toContain('prompt or gold hints');
+      const leakyPayload2 = {
+        model: 'whisper-1',
+        human_gold_transcript: '작년 여름 휴가는 제주도로...',
+      };
+      const check2 = verifyNoGoldLeakageInCall(mockAsrCall, leakyPayload2);
+      expect(check2.hasLeakage).toBe(true);
+      expect(check2.leakageReason).toContain('prompt or gold hints');
+
+      const leakyPayload3 = {
+        model: 'whisper-1',
+        human_verified_transcript: '작년 여름 휴가는 제주도로...',
+      };
+      const check3 = verifyNoGoldLeakageInCall(mockAsrCall, leakyPayload3);
+      expect(check3.hasLeakage).toBe(true);
+      expect(check3.leakageReason).toContain('prompt or gold hints');
     });
 
-    test('Detects leakage if forbidden_transcriptions or rubric_weights are included in GEN payload', () => {
+    test('Detects leakage if forbidden_transcriptions, rubric_weights, or human_verified_transcript are in GEN payload', () => {
       const leakyPayload = {
         model: 'gpt-5.6-luna',
         prompt: 'User story',
@@ -179,6 +225,14 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       const check = verifyNoGoldLeakageInCall(mockGenCall, leakyPayload);
       expect(check.hasLeakage).toBe(true);
       expect(check.leakageReason).toContain('Evaluation rubrics or forbidden labels');
+
+      const leakyPayload2 = {
+        model: 'gpt-5.6-luna',
+        messages: [{ role: 'user', content: 'Story' }],
+        human_verified_transcript: 'leak',
+      };
+      const check2 = verifyNoGoldLeakageInCall(mockGenCall, leakyPayload2);
+      expect(check2.hasLeakage).toBe(true);
     });
 
     test('Clean payload passes without leakage detected', () => {
@@ -193,9 +247,9 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
   });
 
   // =========================================================================
-  // 4. Dry-Run Execution Mode
+  // 4. Dry-Run Execution Mode & Gold Manifest Source of Truth
   // =========================================================================
-  describe('Dry-Run Execution Mode (Zero External Calls, $0 Spend)', () => {
+  describe('Dry-Run Execution Mode & Gold Manifest Integrity', () => {
     test('runStage1Benchmark in dry-run mode completes with 0 attempted calls and estimated spend <= $2.00', async () => {
       const summary = await runStage1Benchmark({
         dryRun: true,
@@ -213,6 +267,49 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(summary.total_estimated_cost_usd).toBeGreaterThan(0.20);
       expect(summary.remaining_budget_usd).toBeGreaterThan(0);
       expect(summary.stopped_by_budget_guard).toBe(false);
+
+      // Gold manifest SHA-256 is recorded
+      expect(summary.gold_manifest_sha256).toBe('57cfc7f9d96102114ff40e05b3523cdc1f3cecc7c4264bed62745a1c573d75e8');
+
+      // Matrix breakdown is exposed and verified
+      expect(summary.matrix_breakdown).toBeDefined();
+      expect(summary.matrix_breakdown?.asr.attempts).toBe(10);
+      expect(summary.matrix_breakdown?.gen_generate.attempts).toBe(32);
+      expect(summary.matrix_breakdown?.gen_analyze.attempts).toBe(16);
+      expect(summary.matrix_breakdown?.total_external_attempts).toBe(58);
+    });
+
+    test('checkStage1RunnerPreflight loads exact 5 human verified transcripts from gold manifest with zero fallback', () => {
+      const preflightResult = checkStage1RunnerPreflight({
+        dryRun: true,
+        userBudgetApproved: true,
+        dataHandlingApproved: true,
+      });
+
+      expect(preflightResult.preflight.gold_manifest_sha256).toBe(
+        '57cfc7f9d96102114ff40e05b3523cdc1f3cecc7c4264bed62745a1c573d75e8'
+      );
+      expect(preflightResult.loadedAudioFixtures.length).toBe(5);
+
+      const map = new Map(preflightResult.loadedAudioFixtures.map(f => [f.fixture_id, f.human_gold_transcript]));
+
+      // Exact human verified transcripts from stage1_gold_manifest.json
+      expect(map.get('AUD-KO-01')).toBe(
+        '작년 여름 휴가는 제주도로 3박 4일 여행을 갔다. 렌터카를 빌려서 서귀포 드라이브 여행을 했다.'
+      );
+      expect(map.get('AUD-EN-01')).toBe(
+        'It was raining heavily in this morning. so, I took the subway instead of riding my bicycle'
+      );
+      expect(map.get('AUD-MIX-01')).toBe(
+        'I went Starbucks in Gangnam station. Because i should.. get client meeting. I ordered iced americano. and... 1시간 talk했습니다.'
+      );
+      expect(map.get('AUD-MIX-02')).toBe(
+        'This sprint was backend API deployment. server crash 없이 smoothly 진행됐어요.'
+      );
+      expect(map.get('AUD-HARD-01')).toBe(
+        'I went to Italy... 아니, 가려고 했는데 코로나 때문에 못 갔어요. 그래서 대신 제주도로 갔습니다.'
+      );
     });
   });
 });
+

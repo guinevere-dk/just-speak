@@ -31,9 +31,27 @@ async function main() {
     console.log('\n--- Preflight & Configuration ---');
     console.log(`Status:               ${summary.preflight_status}`);
     console.log(`Budget Cap:           $${summary.budget_cap_usd.toFixed(2)} USD`);
-    console.log(`Total Planned Calls:  ${summary.total_planned_calls}`);
-    console.log(`Automatic Retries:    0 (Strictly enforced)`);
-    console.log(`Google Calls:         0 (Excluded)`);
+    if (summary.gold_manifest_sha256) {
+      console.log(`Gold Manifest SHA256: ${summary.gold_manifest_sha256}`);
+    }
+
+    console.log('\n--- Stage 1 Planned Call Matrix Breakdown ---');
+    console.log('ASR:');
+    console.log(`  fixtures: ${summary.matrix_breakdown.asr.fixtures}`);
+    console.log(`  models: ${summary.matrix_breakdown.asr.models}`);
+    console.log(`  attempts: ${summary.matrix_breakdown.asr.attempts}`);
+    console.log('\nGEN_GENERATE:');
+    console.log(`  fixtures: ${summary.matrix_breakdown.gen_generate.fixtures}`);
+    console.log(`  models: ${summary.matrix_breakdown.gen_generate.models}`);
+    console.log(`  attempts: ${summary.matrix_breakdown.gen_generate.attempts}`);
+    console.log('\nGEN_ANALYZE:');
+    console.log(`  fixtures: ${summary.matrix_breakdown.gen_analyze.fixtures}`);
+    console.log(`  models: ${summary.matrix_breakdown.gen_analyze.models}`);
+    console.log(`  attempts: ${summary.matrix_breakdown.gen_analyze.attempts}`);
+    console.log('\nTOTAL_EXTERNAL_ATTEMPTS:');
+    console.log(`  ${summary.matrix_breakdown.total_external_attempts}`);
+    console.log('\nAUTO_RETRIES:');
+    console.log(`  ${summary.matrix_breakdown.automatic_retries}`);
 
     console.log('\n--- Execution Summary ---');
     console.log(`Attempted Calls:      ${summary.attempted_calls}`);

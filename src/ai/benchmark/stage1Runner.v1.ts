@@ -15,6 +15,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import * as crypto from 'crypto';
 import { 
   AudioManifestItem, 
   STAGE_1_AUDIO_FIXTURE_IDS 
@@ -76,6 +77,7 @@ export interface Stage1PreflightResult {
   readonly budget_cap_usd: number;
   readonly audio_accessible: boolean;
   readonly audio_verified_count: number;
+  readonly gold_manifest_sha256?: string;
   readonly openai_credential_available: boolean;
   readonly anthropic_credential_available: boolean;
   readonly google_calls_excluded: true;
@@ -154,12 +156,14 @@ export function checkStage1RunnerPreflight(
   const manifestPath = path.join(audioDir, 'stage1_gold_manifest.json');
   const loadedAudioFixtures: Stage1LoadedAudioFixture[] = [];
   let audioAccessible = false;
+  let goldManifestSha256: string | undefined;
 
   if (!fs.existsSync(audioDir) || !fs.existsSync(manifestPath)) {
     details.push(`Audio directory or manifest missing at: ${manifestPath}`);
   } else {
     try {
       const manifestRaw = fs.readFileSync(manifestPath, 'utf8');
+      goldManifestSha256 = crypto.createHash('sha256').update(manifestRaw).digest('hex');
       const manifestParsed: any = JSON.parse(manifestRaw);
       const manifestItems: any[] = Array.isArray(manifestParsed)
         ? manifestParsed
@@ -182,9 +186,10 @@ export function checkStage1RunnerPreflight(
           continue;
         }
 
-        const transcript = item.expected_gold_transcript || item.human_verified_transcript;
-        if (!transcript || transcript.trim().length === 0) {
-          details.push(`Fixture ${id} has empty human gold transcript`);
+        // GOLD MANIFEST is the sole source of truth: strictly human_verified_transcript
+        const transcript = item.human_verified_transcript;
+        if (!transcript || typeof transcript !== 'string' || transcript.trim().length === 0) {
+          details.push(`Fixture ${id} has empty human_verified_transcript in gold manifest`);
           allValid = false;
           continue;
         }
@@ -242,6 +247,7 @@ export function checkStage1RunnerPreflight(
           budget_cap_usd: budgetCapUsd,
           audio_accessible: false,
           audio_verified_count: loadedAudioFixtures.length,
+          gold_manifest_sha256: goldManifestSha256,
           openai_credential_available: openaiKeyAvailable,
           anthropic_credential_available: anthropicKeyAvailable,
           google_calls_excluded: true,
@@ -263,6 +269,7 @@ export function checkStage1RunnerPreflight(
           budget_cap_usd: budgetCapUsd,
           audio_accessible: true,
           audio_verified_count: loadedAudioFixtures.length,
+          gold_manifest_sha256: goldManifestSha256,
           openai_credential_available: false,
           anthropic_credential_available: anthropicKeyAvailable,
           google_calls_excluded: true,
@@ -284,6 +291,7 @@ export function checkStage1RunnerPreflight(
           budget_cap_usd: budgetCapUsd,
           audio_accessible: true,
           audio_verified_count: loadedAudioFixtures.length,
+          gold_manifest_sha256: goldManifestSha256,
           openai_credential_available: true,
           anthropic_credential_available: false,
           google_calls_excluded: true,
@@ -306,6 +314,7 @@ export function checkStage1RunnerPreflight(
       budget_cap_usd: budgetCapUsd,
       audio_accessible: audioAccessible,
       audio_verified_count: loadedAudioFixtures.length,
+      gold_manifest_sha256: goldManifestSha256,
       openai_credential_available: openaiKeyAvailable,
       anthropic_credential_available: anthropicKeyAvailable,
       google_calls_excluded: true,
@@ -349,6 +358,67 @@ export const STAGE_1_GEN_ANALYZE_FIXTURE_IDS = [
   'FIXTURE-INITIAL-03',
   'FIXTURE-INITIAL-04',
 ] as const;
+
+// Derived Stage 1 Call Matrix Constants (Zero retry quota)
+export const STAGE_1_ASR_FIXTURES = STAGE_1_AUDIO_FIXTURE_IDS; // 5 fixtures
+export const STAGE_1_ASR_MODELS = ['gpt-4o-mini-transcribe', 'gpt-transcribe'] as const;
+export const ASR_ATTEMPTS_MAX = STAGE_1_ASR_FIXTURES.length * STAGE_1_ASR_MODELS.length; // 5 * 2 = 10
+
+export const STAGE_1_GEN_MODELS = [
+  'gpt-5.6-luna',
+  'gpt-5.6-sol',
+  'claude-haiku-4-5-20251001',
+  'claude-sonnet-5',
+] as const;
+
+export const GEN_GENERATE_ATTEMPTS_MAX = STAGE_1_GEN_ANSWER_FIXTURE_IDS.length * STAGE_1_GEN_MODELS.length; // 8 * 4 = 32
+export const GEN_ANALYZE_ATTEMPTS_MAX = STAGE_1_GEN_ANALYZE_FIXTURE_IDS.length * STAGE_1_GEN_MODELS.length; // 4 * 4 = 16
+export const GEN_ATTEMPTS_MAX = GEN_GENERATE_ATTEMPTS_MAX + GEN_ANALYZE_ATTEMPTS_MAX; // 32 + 16 = 48
+
+export const TOTAL_EXTERNAL_ATTEMPTS_MAX = ASR_ATTEMPTS_MAX + GEN_ATTEMPTS_MAX; // 10 + 48 = 58
+export const AUTOMATIC_RETRIES_MAX = 0 as const;
+
+export interface Stage1CallMatrixBreakdown {
+  readonly asr: {
+    readonly fixtures: number;
+    readonly models: number;
+    readonly attempts: number;
+  };
+  readonly gen_generate: {
+    readonly fixtures: number;
+    readonly models: number;
+    readonly attempts: number;
+  };
+  readonly gen_analyze: {
+    readonly fixtures: number;
+    readonly models: number;
+    readonly attempts: number;
+  };
+  readonly total_external_attempts: number;
+  readonly automatic_retries: 0;
+}
+
+export function getStage1CallMatrixBreakdown(): Stage1CallMatrixBreakdown {
+  return {
+    asr: {
+      fixtures: STAGE_1_ASR_FIXTURES.length,
+      models: STAGE_1_ASR_MODELS.length,
+      attempts: ASR_ATTEMPTS_MAX,
+    },
+    gen_generate: {
+      fixtures: STAGE_1_GEN_ANSWER_FIXTURE_IDS.length,
+      models: STAGE_1_GEN_MODELS.length,
+      attempts: GEN_GENERATE_ATTEMPTS_MAX,
+    },
+    gen_analyze: {
+      fixtures: STAGE_1_GEN_ANALYZE_FIXTURE_IDS.length,
+      models: STAGE_1_GEN_MODELS.length,
+      attempts: GEN_ANALYZE_ATTEMPTS_MAX,
+    },
+    total_external_attempts: TOTAL_EXTERNAL_ATTEMPTS_MAX,
+    automatic_retries: 0,
+  };
+}
 
 export function calculateConservativeCallReservation(
   provider: 'openai' | 'anthropic',
@@ -580,12 +650,24 @@ export function verifyNoGoldLeakageInCall(
   const serialized = JSON.stringify(payload);
 
   if (call.operation === 'transcription') {
-    if (payload.expected_gold_transcript || payload.prompt || serialized.includes('must_preserve_tokens')) {
+    if (
+      payload.expected_gold_transcript ||
+      payload.human_gold_transcript ||
+      payload.human_verified_transcript ||
+      payload.prompt ||
+      serialized.includes('must_preserve_tokens')
+    ) {
       return { hasLeakage: true, leakageReason: 'Transcription request contains prompt or gold hints.' };
     }
   }
 
-  if (serialized.includes('forbidden_transcriptions') || serialized.includes('rubric_weights') || serialized.includes('expected_evaluation')) {
+  if (
+    serialized.includes('forbidden_transcriptions') ||
+    serialized.includes('rubric_weights') ||
+    serialized.includes('expected_evaluation') ||
+    serialized.includes('expected_gold_transcript') ||
+    serialized.includes('human_verified_transcript')
+  ) {
     return { hasLeakage: true, leakageReason: 'Evaluation rubrics or forbidden labels leaked to generation payload.' };
   }
 
@@ -600,6 +682,8 @@ export interface Stage1RunSummary {
   readonly is_dry_run: boolean;
   readonly preflight_status: Stage1PreflightStatus;
   readonly total_planned_calls: 58;
+  readonly matrix_breakdown: Stage1CallMatrixBreakdown;
+  readonly gold_manifest_sha256?: string;
   readonly attempted_calls: number;
   readonly successful_calls: number;
   readonly failed_calls: number;
@@ -619,6 +703,7 @@ export async function runStage1Benchmark(
 ): Promise<Stage1RunSummary> {
   const runId = options.runId ?? `stage1_smoke_${Date.now()}`;
   const budgetCapUsd = options.budgetCapUsd ?? STAGE1_BUDGET_CAP_USD;
+  const matrixBreakdown = getStage1CallMatrixBreakdown();
 
   // 1. Run Preflight Gates
   const { preflight, loadedAudioFixtures } = checkStage1RunnerPreflight(options);
@@ -629,6 +714,8 @@ export async function runStage1Benchmark(
       is_dry_run: false,
       preflight_status: preflight.status,
       total_planned_calls: 58,
+      matrix_breakdown: matrixBreakdown,
+      gold_manifest_sha256: preflight.gold_manifest_sha256,
       attempted_calls: 0,
       successful_calls: 0,
       failed_calls: 0,
@@ -646,8 +733,8 @@ export async function runStage1Benchmark(
 
   // 2. Build deterministic 58-call matrix
   const callMatrix = buildStage1CallMatrix();
-  if (callMatrix.length !== 58) {
-    throw new Error(`Invalid call matrix size: expected 58, got ${callMatrix.length}`);
+  if (callMatrix.length !== TOTAL_EXTERNAL_ATTEMPTS_MAX) {
+    throw new Error(`Invalid call matrix size: expected ${TOTAL_EXTERNAL_ATTEMPTS_MAX}, got ${callMatrix.length}`);
   }
 
   let accumulatedCostUsd = 0;
@@ -670,6 +757,8 @@ export async function runStage1Benchmark(
       is_dry_run: true,
       preflight_status: preflight.status,
       total_planned_calls: 58,
+      matrix_breakdown: matrixBreakdown,
+      gold_manifest_sha256: preflight.gold_manifest_sha256,
       attempted_calls: 0, // In dry-run, external calls are strictly 0
       successful_calls: 0,
       failed_calls: 0,
@@ -702,11 +791,18 @@ export async function runStage1Benchmark(
 
     try {
       // Execute call via native fetch (automatic retries = 0)
-      // Note: Actual network fetch will occur here when credentials and audio are present
-      // For now, if called during test/offline, handles gracefully
       const result = await executeRealApiCall(call, loadedAudioFixtures);
       accumulatedCostUsd += result.costUsd;
       successfulCalls++;
+
+      if (result.asrEvaluation) {
+        if (result.asrEvaluation.semantic_reversal_detected) {
+          semanticReversals++;
+        }
+        if (result.asrEvaluation.status === 'CRITICAL_FAIL') {
+          observedCriticalFailures++;
+        }
+      }
 
       logs.push(result.telemetry);
     } catch (err: any) {
@@ -732,6 +828,8 @@ export async function runStage1Benchmark(
     is_dry_run: false,
     preflight_status: stoppedByBudget ? 'STOPPED_BY_BUDGET_GUARD' : 'READY_FOR_EXECUTION',
     total_planned_calls: 58,
+    matrix_breakdown: matrixBreakdown,
+    gold_manifest_sha256: preflight.gold_manifest_sha256,
     attempted_calls: attemptedCalls,
     successful_calls: successfulCalls,
     failed_calls: failedCalls,
@@ -753,7 +851,7 @@ export async function runStage1Benchmark(
 async function executeRealApiCall(
   call: Stage1CallSpec,
   audioFixtures: Stage1LoadedAudioFixture[]
-): Promise<{ costUsd: number; telemetry: TelemetryLog }> {
+): Promise<{ costUsd: number; telemetry: TelemetryLog; asrEvaluation?: any }> {
   const startTime = Date.now();
 
   if (call.operation === 'transcription') {
@@ -781,6 +879,25 @@ async function executeRealApiCall(
     }
 
     const data = await response.json();
+    const candidateTranscript = data.text || '';
+
+    // Local evaluator compares strictly against audio.human_gold_transcript (from gold manifest)
+    const asrEval = evaluateAsrOutput({
+      audio_fixture_id: audio.fixture_id,
+      local_filename: `${audio.fixture_id}.m4a`,
+      language_profile: audio.language_profile as any,
+      duration_target_sec: audio.duration_target_sec,
+      expected_gold_transcript: audio.human_gold_transcript,
+      must_preserve_tokens: [...audio.must_preserve_tokens],
+      forbidden_transcriptions: [...audio.forbidden_transcriptions],
+      tags: [],
+      speaker_profile_id: 'STAGE1_HUMAN_SPEAKER',
+      recording_environment: 'smartphone_builtin_mic',
+      capture_mode: 'PROMPTED',
+      gold_status: 'HUMAN_VERIFIED',
+      notes: 'Stage 1 evaluated against imported gold manifest',
+    }, candidateTranscript);
+
     const cost = calculateConservativeCallReservation('openai', call.model_id, 'transcription');
 
     return {
@@ -793,10 +910,11 @@ async function executeRealApiCall(
         finished_at: new Date().toISOString(),
         latency_ms: latency,
         retry_count: 0,
-        success_or_failure: 'success',
-        schema_validation_result: 'passed',
+        success_or_failure: asrEval.status === 'CRITICAL_FAIL' ? 'failure' : 'success',
+        schema_validation_result: asrEval.status === 'CRITICAL_FAIL' ? 'failed' : 'passed',
         actual_provider_cost: cost,
       },
+      asrEvaluation: asrEval,
     };
   }
 
