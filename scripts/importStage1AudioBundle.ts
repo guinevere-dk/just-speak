@@ -224,7 +224,7 @@ export function validateAndImportStage1AudioBundle(
  * ADB를 통해 기기 /sdcard/Download/just-speak-stage1/ 폴더에서 직접 풀(pull) 시도
  */
 export function pullAudioBundleFromAdb(tempDir: string): boolean {
-  const adbPath = 'C:\\Users\\Guiny\\AppData\Local\\Android\\Sdk\\platform-tools\\adb.exe';
+  const adbPath = 'C:\\Users\\Guiny\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe';
   const adbCmd = fs.existsSync(adbPath) ? `"${adbPath}"` : 'adb';
 
   try {
