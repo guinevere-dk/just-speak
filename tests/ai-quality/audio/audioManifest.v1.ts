@@ -367,3 +367,21 @@ export function isAudioCorpusExecutable(corpus: AudioManifestItem[] = AUDIO_GOLD
   if (corpus.length === 0) return false;
   return corpus.every(item => item.gold_status === 'HUMAN_VERIFIED');
 }
+
+/**
+ * Stage 1 (Smoke) deterministic 5-clip selection
+ * Coverage: Korean x1, English x1, Mixed x2, Hard case x1 (semantic reversal risk)
+ * Total duration: 14 + 11 + 14 + 12 + 15 = 66s = 1.1 min
+ */
+export const STAGE_1_AUDIO_FIXTURE_IDS = [
+  'AUD-KO-01',
+  'AUD-EN-01',
+  'AUD-MIX-01',
+  'AUD-MIX-02',
+  'AUD-HARD-01',
+] as const;
+
+export function getStage1AudioFixtures(corpus: AudioManifestItem[] = AUDIO_GOLD_CORPUS_V1): AudioManifestItem[] {
+  return corpus.filter(item => (STAGE_1_AUDIO_FIXTURE_IDS as readonly string[]).includes(item.audio_fixture_id));
+}
+

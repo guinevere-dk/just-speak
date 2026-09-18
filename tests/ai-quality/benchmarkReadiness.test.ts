@@ -8,7 +8,9 @@ import * as path from 'path';
 import { 
   AUDIO_GOLD_CORPUS_V1, 
   AudioCrossCuttingTag, 
-  isAudioCorpusExecutable 
+  getStage1AudioFixtures,
+  isAudioCorpusExecutable, 
+  STAGE_1_AUDIO_FIXTURE_IDS
 } from './audio/audioManifest.v1';
 import { BENCHMARK_FIXTURES, TEXT_GOLD_CORPUS_V1 } from './fixtures/benchmarkCorpus';
 import {
@@ -21,6 +23,20 @@ import {
   PRODUCT_SUPPORTS_USERS_UNDER_18,
   verifyOnDeviceSpeechRecognizerContract,
 } from '../../src/ai/benchmark/modelRegistry.v1';
+import {
+  checkStage1AudioReadiness,
+  checkStage1Preconditions,
+  classifySmokeExecutionResult,
+  getStage1ExecutionProfile,
+  isWithinStage1BudgetCap,
+  STAGE1_BUDGET_CAP_USD,
+  STAGE1_ESTIMATED_ENVELOPE_COST_USD,
+  STAGE1_OPERATION_OUTPUT_CEILINGS,
+  STAGE_1_PROFILE_TYPE,
+  STAGE_1_PURPOSE,
+  STAGE_2_PROFILE_TYPE,
+  Stage1PreconditionsState,
+} from '../../src/ai/benchmark/stage1ExecutionProfile.v1';
 import {
   computeNormalizedDistance,
   evaluateAsrOutput,
@@ -542,6 +558,192 @@ describe('JM-P1B Benchmark Readiness & Integrity Suite (Re-audited v1.1)', () =>
       expect(logWithReasoning.reasoning_mode).toBe('standard');
       expect(logWithReasoning.actual_input_tokens).toBe(950);
       expect(logWithReasoning.actual_provider_cost).toBe(0.0131);
+    });
+  });
+
+  // =========================================================================
+  // 9. Stage 1 Execution Profile & Preflight Lock Verification
+  // =========================================================================
+  describe('Stage 1 Execution Profile & Preflight Lock Verification', () => {
+    test('Stage 1 purpose and profile separation constants are locked', () => {
+      expect(STAGE_1_PURPOSE).toBe('CONTRACT_SMOKE_TEST');
+      expect(STAGE_1_PROFILE_TYPE).toBe('CONTRACT_SMOKE_PROFILE');
+      expect(STAGE_2_PROFILE_TYPE).toBe('QUALITY_EVALUATION_PROFILE');
+      expect(STAGE_1_PROFILE_TYPE).not.toBe(STAGE_2_PROFILE_TYPE);
+    });
+
+    test('OpenAI candidate execution profiles enforce minimal reasoning ("none") and structured output', () => {
+      const lunaProfile = getStage1ExecutionProfile('gpt-5.6-luna', 'answer_generation');
+      expect(lunaProfile.model_id).toBe('gpt-5.6-luna');
+      if ('reasoning_effort' in lunaProfile) {
+        expect(lunaProfile.reasoning_effort).toBe('none');
+        expect(lunaProfile.structured_output).toBe(true);
+        expect(lunaProfile.max_output_tokens).toBe(1200);
+        expect(lunaProfile.track_actual_usage).toBe(true);
+      } else {
+        fail('Expected OpenAiStage1ExecutionProfile');
+      }
+
+      const solProfile = getStage1ExecutionProfile('gpt-5.6-sol', 'practice_analysis');
+      expect(solProfile.model_id).toBe('gpt-5.6-sol');
+      if ('reasoning_effort' in solProfile) {
+        expect(solProfile.reasoning_effort).toBe('none');
+        expect(solProfile.structured_output).toBe(true);
+        expect(solProfile.max_output_tokens).toBe(1000);
+        expect(solProfile.track_actual_usage).toBe(true);
+      } else {
+        fail('Expected OpenAiStage1ExecutionProfile');
+      }
+    });
+
+    test('Claude Sonnet 5 profile enforces disabled thinking and null manual budget', () => {
+      const sonnetProfile = getStage1ExecutionProfile('claude-sonnet-5', 'answer_generation');
+      expect(sonnetProfile.model_id).toBe('claude-sonnet-5');
+      if ('thinking' in sonnetProfile) {
+        expect(sonnetProfile.thinking).toEqual({ type: 'disabled' });
+        expect(sonnetProfile.manual_extended_thinking_budget).toBeNull();
+        expect(sonnetProfile.max_tokens).toBe(1200);
+        expect(sonnetProfile.track_actual_usage).toBe(true);
+      } else {
+        fail('Expected AnthropicSonnet5Stage1ExecutionProfile');
+      }
+    });
+
+    test('Claude Haiku profile enforces disabled thinking', () => {
+      const haikuProfile = getStage1ExecutionProfile('claude-haiku-4-5-20251001', 'practice_analysis');
+      expect(haikuProfile.model_id).toBe('claude-haiku-4-5-20251001');
+      if ('thinking_enabled' in haikuProfile) {
+        expect(haikuProfile.thinking_enabled).toBe(false);
+        expect(haikuProfile.max_tokens).toBe(1000);
+        expect(haikuProfile.track_actual_usage).toBe(true);
+      } else {
+        fail('Expected AnthropicHaikuStage1ExecutionProfile');
+      }
+    });
+
+    test('Operation output ceilings strictly match target envelopes (1,200 / 1,000)', () => {
+      expect(STAGE1_OPERATION_OUTPUT_CEILINGS.answer_generation).toBe(1200);
+      expect(STAGE1_OPERATION_OUTPUT_CEILINGS.practice_analysis).toBe(1000);
+      expect(STAGE1_OPERATION_OUTPUT_CEILINGS.transcription).toBe(0);
+    });
+
+    test('classifySmokeExecutionResult classifies truncation as SMOKE_CONFIGURATION_INSUFFICIENT and schema error as CONTRACT_FAILURE', () => {
+      const truncatedPassSchema = classifySmokeExecutionResult({
+        schema_valid: true,
+        response_truncated: true,
+      });
+      expect(truncatedPassSchema).toBe('SMOKE_CONFIGURATION_INSUFFICIENT');
+
+      const truncatedFailSchema = classifySmokeExecutionResult({
+        schema_valid: false,
+        response_truncated: true,
+      });
+      expect(truncatedFailSchema).toBe('SMOKE_CONFIGURATION_INSUFFICIENT');
+
+      const invalidSchemaNotTruncated = classifySmokeExecutionResult({
+        schema_valid: false,
+        response_truncated: false,
+      });
+      expect(invalidSchemaNotTruncated).toBe('CONTRACT_FAILURE');
+
+      const validSuccess = classifySmokeExecutionResult({
+        schema_valid: true,
+        response_truncated: false,
+      });
+      expect(validSuccess).toBe('PASS');
+    });
+
+    test('Stage 1 selects exactly 5 deterministic audio fixtures covering 4 linguistic categories and 66 seconds total', () => {
+      expect(STAGE_1_AUDIO_FIXTURE_IDS.length).toBe(5);
+      expect(STAGE_1_AUDIO_FIXTURE_IDS).toEqual([
+        'AUD-KO-01',
+        'AUD-EN-01',
+        'AUD-MIX-01',
+        'AUD-MIX-02',
+        'AUD-HARD-01',
+      ]);
+
+      const stage1Fixtures = getStage1AudioFixtures();
+      expect(stage1Fixtures.length).toBe(5);
+
+      const ko = stage1Fixtures.filter(f => f.language_profile === 'korean_only');
+      const en = stage1Fixtures.filter(f => f.language_profile === 'english_only');
+      const mix = stage1Fixtures.filter(f => f.language_profile === 'mixed');
+      const hard = stage1Fixtures.filter(f => f.language_profile === 'hard_case');
+
+      expect(ko.length).toBe(1);
+      expect(en.length).toBe(1);
+      expect(mix.length).toBe(2);
+      expect(hard.length).toBe(1);
+
+      const totalDuration = stage1Fixtures.reduce((sum, f) => sum + f.duration_target_sec, 0);
+      expect(totalDuration).toBe(66); // 1.1 minutes
+      expect(totalDuration / 60).toBeCloseTo(1.1, 2);
+    });
+
+    test('Stage 1 audio readiness reports BLOCKED_WAITING_FOR_AUDIO_CAPTURE on unrecorded/PLANNED fixtures', () => {
+      const readiness = checkStage1AudioReadiness(AUDIO_GOLD_CORPUS_V1);
+      expect(readiness.ready).toBe(false);
+      expect(readiness.status).toBe('BLOCKED_WAITING_FOR_AUDIO_CAPTURE');
+      expect(readiness.unverified_fixture_ids.length).toBe(5);
+      expect(readiness.unverified_fixture_ids).toEqual([
+        'AUD-KO-01',
+        'AUD-EN-01',
+        'AUD-MIX-01',
+        'AUD-MIX-02',
+        'AUD-HARD-01',
+      ]);
+    });
+
+    test('Stage 1 budget cap is $2.00 and estimated envelope cost is ~$0.59', () => {
+      expect(STAGE1_ESTIMATED_ENVELOPE_COST_USD).toBeCloseTo(0.59273, 4);
+      expect(STAGE1_BUDGET_CAP_USD).toBe(2.00);
+
+      expect(isWithinStage1BudgetCap(0.59)).toBe(true);
+      expect(isWithinStage1BudgetCap(2.00)).toBe(true);
+      expect(isWithinStage1BudgetCap(2.01)).toBe(false);
+    });
+
+    test('Stage 1 preconditions checklist blocks execution if any of the 8 mandatory gates are missing', () => {
+      const allFalseState: Stage1PreconditionsState = {
+        user_budget_approved: false,
+        data_handling_approved: false,
+        five_stage1_audio_fixtures_human_verified: false,
+        openai_api_credential_available: false,
+        anthropic_api_credential_available: false,
+        execution_profiles_resolved: false,
+        working_tree_clean: false,
+        tests_pass: false,
+      };
+
+      const blockedResult = checkStage1Preconditions(allFalseState);
+      expect(blockedResult.can_start).toBe(false);
+      expect(blockedResult.missing_preconditions.length).toBe(8);
+      expect(blockedResult.missing_preconditions).toEqual([
+        'USER_BUDGET_APPROVED',
+        'DATA_HANDLING_APPROVED',
+        'FIVE_STAGE1_AUDIO_FIXTURES_HUMAN_VERIFIED',
+        'OPENAI_API_CREDENTIAL_AVAILABLE',
+        'ANTHROPIC_API_CREDENTIAL_AVAILABLE',
+        'EXECUTION_PROFILES_RESOLVED',
+        'WORKING_TREE_CLEAN',
+        'TESTS_PASS',
+      ]);
+
+      const allTrueState: Stage1PreconditionsState = {
+        user_budget_approved: true,
+        data_handling_approved: true,
+        five_stage1_audio_fixtures_human_verified: true,
+        openai_api_credential_available: true,
+        anthropic_api_credential_available: true,
+        execution_profiles_resolved: true,
+        working_tree_clean: true,
+        tests_pass: true,
+      };
+
+      const approvedResult = checkStage1Preconditions(allTrueState);
+      expect(approvedResult.can_start).toBe(true);
+      expect(approvedResult.missing_preconditions.length).toBe(0);
     });
   });
 });
