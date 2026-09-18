@@ -1,12 +1,14 @@
 /**
  * DevAudioCaptureScreen.tsx
- * 개발자 전용 P1B Stage 1 오디오 캡처 및 인간 검수(HUMAN_VERIFIED) 화면
+ * 개발자 전용 P1B Stage 1 오디오 캡처, 영속화 및 인간 검수(HUMAN_VERIFIED), SAF 번들 내보내기 화면
  * 
  * 중요:
  * - 본 화면은 __DEV__ 환경 전용이며 프로덕션 빌드에는 노출되지 않습니다.
  * - 자연발화(SPONTANEOUS/PROMPTED) 피스처에서는 사전 정답 문장을 숨기고 상황 프롬프트만 제공합니다.
  * - 스크립트 하드케이스(AUD-HARD-01)만 지정 스크립트를 제공합니다.
  * - 녹음 완료(CAPTURED) 후 사람이 직접 청취하여 실제 발화를 전사하고 HUMAN_VERIFIED로 확정합니다.
+ * - 모든 상태는 앱 로컬 디렉터리(stage1_capture_state.json)에 영속 저장되어 재시작 후에도 보존됩니다.
+ * - 5개 피스처가 모두 검수 완료되면 Storage Access Framework(SAF)를 통해 기기 외부 폴더로 번들을 내보냅니다.
  */
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -35,10 +37,20 @@ import {
   AudioManifestItem,
   STAGE_1_AUDIO_FIXTURE_IDS,
 } from '../../../tests/ai-quality/audio/audioManifest.v1';
+import {
+  Stage1CaptureStorageService,
+  Stage1CaptureStorageFile,
+  Stage1PersistedFixtureState,
+  Stage1GoldStatus,
+} from '../../ai/benchmark/stage1CaptureStorage';
+import { Stage1BundleExporterService } from '../../ai/benchmark/stage1BundleExporter';
 
 interface Props {
   onExit: () => void;
 }
+
+const storageService = new Stage1CaptureStorageService();
+const exporterService = new Stage1BundleExporterService();
 
 export function DevAudioCaptureScreen({ onExit }: Props) {
   // 로컬 매니페스트 상태 관리
@@ -58,21 +70,68 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
   // Human Verification Form State
   const [transcriptInput, setTranscriptInput] = useState<string>('');
 
+  // 영속 스토리지 상태 관리
+  const [storageState, setStorageState] = useState<Stage1CaptureStorageFile | null>(null);
+  const [isStorageLoaded, setIsStorageLoaded] = useState<boolean>(false);
+  const [isExporting, setIsExporting] = useState<boolean>(false);
+
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const currentItem = manifestItems.find(item => item.audio_fixture_id === selectedFixtureId) || manifestItems[0];
   const guide: Stage1CapturePromptGuide = STAGE_1_CAPTURE_PROMPT_GUIDES[selectedFixtureId];
+  const currentPersisted: Stage1PersistedFixtureState | undefined = storageState?.fixtures[selectedFixtureId];
+
+  // 컴포넌트 마운트 시 영속 상태 로드 및 동기화
+  useEffect(() => {
+    let isMounted = true;
+    (async () => {
+      try {
+        const loaded = await storageService.loadState();
+        if (!isMounted) return;
+        setStorageState(loaded);
+        setIsStorageLoaded(true);
+
+        // manifestItems와 영속 스토리지 동기화
+        setManifestItems(prev => {
+          return prev.map(item => {
+            const p = loaded.fixtures[item.audio_fixture_id];
+            if (!p) return item;
+            return {
+              ...item,
+              local_filename: p.local_filename || p.accepted_audio_uri || item.local_filename,
+              gold_status:
+                p.gold_status === 'NEEDS_HUMAN_REVERIFICATION' || p.gold_status === 'NEEDS_RECAPTURE'
+                  ? 'CAPTURED'
+                  : (p.gold_status as any),
+              expected_gold_transcript: p.human_verified_transcript || item.expected_gold_transcript,
+            };
+          });
+        });
+      } catch (err) {
+        console.error('Failed to load persisted stage1 storage:', err);
+      }
+    })();
+
+    return () => {
+      isMounted = false;
+      AudioService.stopPlayback();
+    };
+  }, []);
 
   // 피스처 전환 시 상태 동기화
   useEffect(() => {
     AudioService.stopPlayback();
     setIsPlaying(false);
-    setTranscriptInput(
-      currentItem.gold_status === 'HUMAN_VERIFIED' ? currentItem.expected_gold_transcript : ''
-    );
-    setLastRecordedUri(null);
-    setRecordedDurationMs(0);
-  }, [selectedFixtureId]);
+
+    const persisted = storageState?.fixtures[selectedFixtureId];
+    const initialTranscript =
+      persisted?.human_verified_transcript ||
+      (currentItem.gold_status === 'HUMAN_VERIFIED' ? currentItem.expected_gold_transcript : '');
+
+    setTranscriptInput(initialTranscript);
+    setLastRecordedUri(persisted?.accepted_audio_uri || null);
+    setRecordedDurationMs(persisted?.actual_duration_ms || 0);
+  }, [selectedFixtureId, storageState]);
 
   // 녹음 타이머 관리
   useEffect(() => {
@@ -94,13 +153,6 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
     };
   }, [isRecording]);
 
-  // 컴포넌트 언마운트 시 오디오 정지
-  useEffect(() => {
-    return () => {
-      AudioService.stopPlayback();
-    };
-  }, []);
-
   const handleStartRecording = async () => {
     try {
       AudioService.stopPlayback();
@@ -119,7 +171,15 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
       setLastRecordedUri(result.file_uri);
       setRecordedDurationMs(result.duration_ms);
 
-      // CAPTURED 상태로 업데이트
+      // 1. 디스크에 영속 저장
+      const updatedPersisted = await storageService.recordCapturedAudio(
+        selectedFixtureId,
+        result.file_uri,
+        result.duration_ms,
+        result.file_size_bytes
+      );
+
+      // 2. 메모리 상태 동기화
       const updated = transitionFixtureToCaptured(
         currentItem,
         result.file_uri,
@@ -130,9 +190,20 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
         prev.map(item => (item.audio_fixture_id === selectedFixtureId ? updated : item))
       );
 
+      setStorageState(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          fixtures: {
+            ...prev.fixtures,
+            [selectedFixtureId]: updatedPersisted,
+          },
+        };
+      });
+
       Alert.alert(
-        '녹음 완료 (CAPTURED)',
-        `파일이 로컬에 저장되었습니다.\n길이: ${(result.duration_ms / 1000).toFixed(1)}초\n크기: ${(result.file_size_bytes / 1024).toFixed(1)} KB\n\n하단의 인간 검수 영역에서 발화를 직접 청취하고 전사해주세요.`
+        '녹음 완료 및 영속 저장됨 (CAPTURED)',
+        `파일이 앱 로컬 영속 스토리지에 저장되었습니다.\n길이: ${(result.duration_ms / 1000).toFixed(1)}초\n크기: ${(result.file_size_bytes / 1024).toFixed(1)} KB\n\n하단의 인간 검수 영역에서 발화를 직접 청취하고 전사해주세요.`
       );
     } catch (err: any) {
       Alert.alert('녹음 중지 실패', err.message || '녹음 파일 검증에 실패했습니다.');
@@ -145,14 +216,14 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
         AudioService.stopPlayback();
         setIsPlaying(false);
       } else {
-        const uriToPlay = lastRecordedUri || currentItem.local_filename;
+        const persisted = storageState?.fixtures[selectedFixtureId];
+        const uriToPlay = lastRecordedUri || persisted?.accepted_audio_uri || currentItem.local_filename;
         if (!uriToPlay) {
           Alert.alert('재생 불가', '재생할 녹음 파일이 없습니다.');
           return;
         }
         setIsPlaying(true);
         const player = await AudioService.playAudio(uriToPlay);
-        // 플레이어 종료 이벤트는 기본 서비스에 위임
       }
     } catch (err: any) {
       setIsPlaying(false);
@@ -160,29 +231,83 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
     }
   };
 
-  const handleConfirmHumanVerification = () => {
+  const handleConfirmHumanVerification = async () => {
     try {
       if (transcriptInput.trim().length === 0) {
         Alert.alert('전사 텍스트 누락', '실제 발화 내용을 입력해야 HUMAN_VERIFIED로 확정할 수 있습니다.');
         return;
       }
 
+      // 1. 디스크에 영속 저장
+      const updatedPersisted = await storageService.recordHumanVerification(
+        selectedFixtureId,
+        transcriptInput
+      );
+
+      // 2. 메모리 상태 동기화
       const updated = transitionFixtureToHumanVerified(currentItem, transcriptInput);
 
       setManifestItems(prev =>
         prev.map(item => (item.audio_fixture_id === selectedFixtureId ? updated : item))
       );
 
+      setStorageState(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          fixtures: {
+            ...prev.fixtures,
+            [selectedFixtureId]: updatedPersisted,
+          },
+        };
+      });
+
       Alert.alert(
-        '검수 완료 (HUMAN_VERIFIED)',
-        `${selectedFixtureId} 피스처가 인간 검수 완료(HUMAN_VERIFIED) 상태로 확정되었습니다.`
+        '검수 완료 및 영속 저장됨 (HUMAN_VERIFIED)',
+        `${selectedFixtureId} 피스처가 인간 검수 완료(HUMAN_VERIFIED) 상태로 로컬 파일에 영속화되었습니다.`
       );
     } catch (err: any) {
       Alert.alert('검수 확정 실패', err.message);
     }
   };
 
-  const validationResult = validateStage1AudioCaptureState(manifestItems);
+  const handleExportStage1Bundle = async () => {
+    if (!storageState) {
+      Alert.alert('오류', '스토리지 상태가 로드되지 않았습니다.');
+      return;
+    }
+
+    const readiness = storageService.getReadinessSummary(storageState);
+    if (!readiness.allVerified) {
+      Alert.alert(
+        '내보내기 불가 (EXPORT_NOT_READY)',
+        `Stage 1 번들은 5개 피스처가 모두 HUMAN_VERIFIED 상태여야 합니다.\n\n현재 완료: ${readiness.verifiedCount}/5\n미완료: ${readiness.missingOrUnverified.join(', ')}`
+      );
+      return;
+    }
+
+    try {
+      setIsExporting(true);
+      const result = await exporterService.exportBundleToSaf(storageState);
+      setIsExporting(false);
+
+      Alert.alert(
+        '🎉 Stage 1 번들 내보내기 완료 (SAF Export)',
+        `선택하신 폴더로 6개 파일이 안전하게 복사되었습니다.\n\n내보낸 파일:\n${result.exportedFiles.join('\n')}\n\nPC에서 다음 명령으로 가져올 수 있습니다:\nnpx ts-node scripts/importStage1AudioBundle.ts --pull-adb`
+      );
+    } catch (err: any) {
+      setIsExporting(false);
+      Alert.alert('내보내기 실패', err.message || '번들 내보내기 도중 오류가 발생했습니다.');
+    }
+  };
+
+  const readinessSummary = storageState
+    ? storageService.getReadinessSummary(storageState)
+    : { total: 5, verifiedCount: 0, allVerified: false };
+
+  const activeGoldStatus = currentPersisted?.gold_status || currentItem.gold_status;
+  const canPlay = Boolean(lastRecordedUri || currentPersisted?.accepted_audio_uri || currentItem.local_filename);
+  const canVerify = Boolean(lastRecordedUri || currentPersisted?.accepted_audio_uri);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -191,8 +316,8 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
         <View>
           <Text style={styles.headerTitle}>🛠️ DEV: P1B Audio Capture Harness</Text>
           <Text style={styles.headerSubtitle}>
-            검수 현황: {validationResult.verifiedCount} / {validationResult.totalCount} 완료
-            {validationResult.allVerified ? ' ✅ READY' : ' ⏳ WAITING'}
+            검수 현황: {readinessSummary.verifiedCount} / {readinessSummary.total} 완료
+            {readinessSummary.allVerified ? ' ✅ READY' : ' ⏳ WAITING'}
           </Text>
         </View>
         <TouchableOpacity style={styles.exitButton} onPress={onExit}>
@@ -204,8 +329,18 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
       <View style={styles.tabContainer}>
         {manifestItems.map(item => {
           const isSelected = item.audio_fixture_id === selectedFixtureId;
-          const isVerified = item.gold_status === 'HUMAN_VERIFIED';
-          const isCaptured = item.gold_status === 'CAPTURED';
+          const persisted = storageState?.fixtures[item.audio_fixture_id];
+          const goldStatus = persisted?.gold_status || item.gold_status;
+          const isVerified = goldStatus === 'HUMAN_VERIFIED';
+          const isNeedsReverification = goldStatus === 'NEEDS_HUMAN_REVERIFICATION';
+          const isNeedsRecapture = goldStatus === 'NEEDS_RECAPTURE';
+          const isCaptured = goldStatus === 'CAPTURED';
+
+          let badgeText = '📋 계획';
+          if (isVerified) badgeText = '✅ 검수';
+          else if (isNeedsReverification) badgeText = '⚠️ 재검수';
+          else if (isNeedsRecapture) badgeText = '🔴 재녹음';
+          else if (isCaptured) badgeText = '🎙️ 캡처';
 
           return (
             <TouchableOpacity
@@ -214,15 +349,15 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
                 styles.tabItem,
                 isSelected && styles.tabItemSelected,
                 isVerified && styles.tabItemVerified,
+                isNeedsReverification && styles.tabItemWarning,
+                isNeedsRecapture && styles.tabItemDanger,
               ]}
               onPress={() => setSelectedFixtureId(item.audio_fixture_id)}
             >
               <Text style={[styles.tabText, isSelected && styles.tabTextSelected]}>
                 {item.audio_fixture_id}
               </Text>
-              <Text style={styles.tabBadge}>
-                {isVerified ? '✅ 검수' : isCaptured ? '🎙️ 캡처' : '📋 계획'}
-              </Text>
+              <Text style={styles.tabBadge}>{badgeText}</Text>
             </TouchableOpacity>
           );
         })}
@@ -233,8 +368,19 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <Text style={styles.fixtureTitle}>{guide.prompt_title}</Text>
-            <View style={[styles.statusTag, currentItem.gold_status === 'HUMAN_VERIFIED' ? styles.statusTagVerified : styles.statusTagPlanned]}>
-              <Text style={styles.statusTagText}>{currentItem.gold_status}</Text>
+            <View
+              style={[
+                styles.statusTag,
+                activeGoldStatus === 'HUMAN_VERIFIED'
+                  ? styles.statusTagVerified
+                  : activeGoldStatus === 'NEEDS_HUMAN_REVERIFICATION'
+                  ? styles.statusTagWarning
+                  : activeGoldStatus === 'NEEDS_RECAPTURE'
+                  ? styles.statusTagDanger
+                  : styles.statusTagPlanned,
+              ]}
+            >
+              <Text style={styles.statusTagText}>{activeGoldStatus}</Text>
             </View>
           </View>
 
@@ -250,7 +396,9 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
           {/* Prompt Section: Spontaneous vs Scripted */}
           <View style={styles.promptBox}>
             <Text style={styles.promptLabel}>
-              {guide.is_scripted ? '📜 지정 스크립트 (그대로 읽으세요)' : '💡 발화 시나리오 (상황을 보고 자연스럽게 말하세요)'}
+              {guide.is_scripted
+                ? '📜 지정 스크립트 (그대로 읽으세요)'
+                : '💡 발화 시나리오 (상황을 보고 자연스럽게 말하세요)'}
             </Text>
             <Text style={styles.promptContent}>
               {guide.is_scripted ? guide.script_text : guide.scenario_prompt}
@@ -278,7 +426,9 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
               </View>
             ) : (
               <Text style={styles.idleStatusText}>
-                {lastRecordedUri ? `녹음됨 (${(recordedDurationMs / 1000).toFixed(1)}s)` : '녹음 대기'}
+                {canPlay
+                  ? `녹음됨 (${((recordedDurationMs || currentPersisted?.actual_duration_ms || 0) / 1000).toFixed(1)}s)`
+                  : '녹음 대기'}
               </Text>
             )}
 
@@ -303,10 +453,10 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
                 style={[
                   styles.actionButton,
                   styles.playButton,
-                  (!lastRecordedUri && currentItem.gold_status === 'PLANNED') && styles.buttonDisabled,
+                  !canPlay && styles.buttonDisabled,
                 ]}
                 onPress={handleTogglePlayback}
-                disabled={!lastRecordedUri && currentItem.gold_status === 'PLANNED'}
+                disabled={!canPlay}
               >
                 <Text style={styles.buttonText}>
                   {isPlaying ? '⏸️ 재생 중지' : '▶️ 발화 청취'}
@@ -330,7 +480,7 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
             placeholder="실제 발화된 음성을 청취한 후 그대로 전사하세요..."
             value={transcriptInput}
             onChangeText={setTranscriptInput}
-            editable={currentItem.gold_status !== 'PLANNED'}
+            editable={canVerify}
           />
 
           {/* Token Check Helper */}
@@ -344,7 +494,12 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
                     key={token}
                     style={[styles.tokenChip, included ? styles.tokenChipFound : styles.tokenChipMissing]}
                   >
-                    <Text style={[styles.tokenChipText, included ? styles.tokenChipTextFound : styles.tokenChipTextMissing]}>
+                    <Text
+                      style={[
+                        styles.tokenChipText,
+                        included ? styles.tokenChipTextFound : styles.tokenChipTextMissing,
+                      ]}
+                    >
                       {included ? '✓ ' : '✗ '} {token}
                     </Text>
                   </View>
@@ -356,18 +511,62 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
           <TouchableOpacity
             style={[
               styles.verifyConfirmButton,
-              (currentItem.gold_status === 'PLANNED' || transcriptInput.trim().length === 0) &&
-                styles.buttonDisabled,
+              (!canVerify || transcriptInput.trim().length === 0) && styles.buttonDisabled,
             ]}
             onPress={handleConfirmHumanVerification}
-            disabled={currentItem.gold_status === 'PLANNED' || transcriptInput.trim().length === 0}
+            disabled={!canVerify || transcriptInput.trim().length === 0}
           >
             <Text style={styles.verifyConfirmButtonText}>
-              {currentItem.gold_status === 'HUMAN_VERIFIED'
+              {activeGoldStatus === 'HUMAN_VERIFIED'
                 ? '✅ 인간 검수 갱신 완료'
                 : '✍️ HUMAN_VERIFIED로 확정'}
             </Text>
           </TouchableOpacity>
+        </View>
+
+        {/* Export Stage 1 Bundle Card */}
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <Text style={styles.sectionTitle}>3. 번들 내보내기 (Export Stage 1 Bundle)</Text>
+            <View
+              style={[
+                styles.statusTag,
+                readinessSummary.allVerified ? styles.statusTagVerified : styles.statusTagPlanned,
+              ]}
+            >
+              <Text style={styles.statusTagText}>
+                {readinessSummary.allVerified
+                  ? 'READY (5/5 완료)'
+                  : `WAITING (${readinessSummary.verifiedCount}/5)`}
+              </Text>
+            </View>
+          </View>
+          <Text style={styles.sectionDescription}>
+            5개 음성 및 인간 검수가 모두 완료되면 Android Storage Access Framework(SAF)를 통해 기기의
+            Download/just-speak-stage1/ 폴더로 6개 파일(5 m4a + stage1_gold_manifest.json)을 내보냅니다.
+          </Text>
+
+          <TouchableOpacity
+            style={[
+              styles.exportButton,
+              (!readinessSummary.allVerified || isExporting) && styles.buttonDisabled,
+            ]}
+            onPress={handleExportStage1Bundle}
+            disabled={!readinessSummary.allVerified || isExporting}
+          >
+            {isExporting ? (
+              <ActivityIndicator color="#FFFFFF" size="small" />
+            ) : (
+              <Text style={styles.exportButtonText}>📦 Stage 1 번들 내보내기 (SAF Export)</Text>
+            )}
+          </TouchableOpacity>
+
+          <View style={styles.exportInfoBox}>
+            <Text style={styles.exportInfoText}>
+              • 영속 스토리지: {isStorageLoaded ? '✅ 연결됨 (stage1_capture_state.json)' : '⏳ 로딩 중...'}
+            </Text>
+            <Text style={styles.exportInfoText}>• 대상 폴더 권장: Download/just-speak-stage1/</Text>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -428,6 +627,12 @@ const styles = StyleSheet.create({
   tabItemVerified: {
     borderBottomColor: '#10B981',
   },
+  tabItemWarning: {
+    borderBottomColor: '#F59E0B',
+  },
+  tabItemDanger: {
+    borderBottomColor: '#EF4444',
+  },
   tabText: {
     fontSize: 12,
     fontWeight: '600',
@@ -479,6 +684,12 @@ const styles = StyleSheet.create({
   },
   statusTagVerified: {
     backgroundColor: '#D1FAE5',
+  },
+  statusTagWarning: {
+    backgroundColor: '#FEF3C7',
+  },
+  statusTagDanger: {
+    backgroundColor: '#FEE2E2',
   },
   statusTagText: {
     fontSize: 11,
@@ -648,5 +859,27 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 14,
+  },
+  exportButton: {
+    backgroundColor: '#2563EB',
+    paddingVertical: 14,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  exportButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 14,
+  },
+  exportInfoBox: {
+    backgroundColor: '#F3F4F6',
+    padding: 10,
+    borderRadius: 8,
+  },
+  exportInfoText: {
+    fontSize: 12,
+    color: '#4B5563',
+    lineHeight: 18,
   },
 });

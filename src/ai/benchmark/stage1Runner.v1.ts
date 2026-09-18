@@ -44,6 +44,7 @@ import {
 import { evaluateAsrOutput } from '../evaluation/asrMetrics';
 import { validateAnswerGenerationOutput } from '../contracts/answer-generation.v1';
 import { validatePracticeAnalysisOutput } from '../contracts/practice-analysis.v1';
+import { STAGE_1_CAPTURE_PROMPT_GUIDES } from './audioCaptureHarness.v1';
 
 // =========================================================================
 // 1. Runner Options & Preflight Types
@@ -159,11 +160,16 @@ export function checkStage1RunnerPreflight(
   } else {
     try {
       const manifestRaw = fs.readFileSync(manifestPath, 'utf8');
-      const manifestItems: AudioManifestItem[] = JSON.parse(manifestRaw);
+      const manifestParsed: any = JSON.parse(manifestRaw);
+      const manifestItems: any[] = Array.isArray(manifestParsed)
+        ? manifestParsed
+        : Array.isArray(manifestParsed?.fixtures)
+        ? manifestParsed.fixtures
+        : [];
 
       let allValid = true;
       for (const id of STAGE_1_AUDIO_FIXTURE_IDS) {
-        const item = manifestItems.find(m => m.audio_fixture_id === id);
+        const item = manifestItems.find((m: any) => (m.audio_fixture_id || m.fixture_id) === id);
         if (!item) {
           details.push(`Manifest item missing for ${id}`);
           allValid = false;
@@ -176,13 +182,15 @@ export function checkStage1RunnerPreflight(
           continue;
         }
 
-        if (!item.expected_gold_transcript || item.expected_gold_transcript.trim().length === 0) {
+        const transcript = item.expected_gold_transcript || item.human_verified_transcript;
+        if (!transcript || transcript.trim().length === 0) {
           details.push(`Fixture ${id} has empty human gold transcript`);
           allValid = false;
           continue;
         }
 
-        const audioFilePath = path.join(audioDir, item.local_filename || `${id}.m4a`);
+        const filename = item.local_filename || item.filename || `${id}.m4a`;
+        const audioFilePath = path.join(audioDir, filename);
         if (!fs.existsSync(audioFilePath)) {
           details.push(`Binary file missing for ${id} at ${audioFilePath}`);
           allValid = false;
@@ -196,15 +204,17 @@ export function checkStage1RunnerPreflight(
           continue;
         }
 
+        const guide = STAGE_1_CAPTURE_PROMPT_GUIDES[id];
+
         loadedAudioFixtures.push({
           fixture_id: id,
           file_path: audioFilePath,
           file_size_bytes: stat.size,
-          duration_target_sec: item.duration_target_sec,
-          human_gold_transcript: item.expected_gold_transcript,
-          language_profile: item.language_profile,
-          must_preserve_tokens: item.must_preserve_tokens,
-          forbidden_transcriptions: item.forbidden_transcriptions,
+          duration_target_sec: item.duration_target_sec || guide?.target_duration_sec || 14,
+          human_gold_transcript: transcript.trim(),
+          language_profile: item.language_profile || guide?.language_profile || 'mixed',
+          must_preserve_tokens: item.must_preserve_tokens || guide?.must_preserve_tokens || [],
+          forbidden_transcriptions: item.forbidden_transcriptions || [],
         });
       }
 
