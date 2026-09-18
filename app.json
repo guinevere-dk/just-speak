@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "그냥 말해",
+    "slug": "just-speak",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.justspeak.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "RECORD_AUDIO"
+      ],
+      "allowBackup": false,
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "OPIc 말하기 연습 및 녹음 저장을 위해 마이크 권한이 필요합니다."
+        }
+      ],
+      [
+        "expo-sqlite"
+      ],
+      "expo-asset"
+    ]
+  }
+}

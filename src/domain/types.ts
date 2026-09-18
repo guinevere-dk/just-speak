@@ -1,0 +1,123 @@
+export interface LocalProfile {
+  id: string;
+  display_name: string;
+  created_at: string;
+  last_active_at: string;
+}
+
+export type TaskType = 'description' | 'experience' | 'comparison' | 'roleplay' | 'opinion';
+
+export interface QuestionFamily {
+  id: string;
+  title_ko: string;
+  topic: string;
+  task_type: TaskType;
+  version: number;
+}
+
+export interface QuestionVariant {
+  id: string;
+  family_id: string;
+  prompt_en: string;
+  meaning_ko: string;
+  variant_version: number;
+  source_type: 'original_development_fixture';
+  review_status: 'development_only';
+  production_eligible: number; // 0 | 1
+}
+
+export interface UserQuestionNote {
+  id: string;
+  user_id: string;
+  family_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type StoryInputType = 'text' | 'audio' | 'both';
+
+export interface InitialStory {
+  id: string;
+  note_id: string;
+  question_variant_id: string;
+  prompt_snapshot: string;
+  variant_version: number;
+  input_type: StoryInputType;
+  story_text: string | null;
+  audio_asset_id: string | null;
+  created_at: string;
+}
+
+export type AnswerSourceType = 'user_written' | 'development_fixture';
+export type AnswerStyle = 'simple' | 'rich';
+
+export interface AnswerVersion {
+  id: string;
+  note_id: string;
+  content: string;
+  version_number: number;
+  source_type: AnswerSourceType;
+  style: AnswerStyle;
+  created_at: string;
+}
+
+export interface NoteCurrentAnswer {
+  note_id: string;
+  answer_version_id: string;
+  updated_at: string;
+}
+
+export type SessionType = 'reading' | 'speaking';
+export type SessionStatus = 'in_progress' | 'paused' | 'completed';
+
+export interface PracticeSession {
+  id: string;
+  note_id: string;
+  answer_version_id: string;
+  type: SessionType;
+  target_count: number;
+  status: SessionStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export type HelpLevel = 'full' | 'keywords' | 'hidden';
+
+export interface PracticeAttempt {
+  id: string;
+  session_id: string;
+  round_number: number;
+  completion_id: string;
+  idempotency_key: string;
+  question_variant_id: string;
+  prompt_snapshot: string;
+  variant_version: number;
+  answer_version_id: string;
+  audio_asset_id: string | null;
+  help_level: HelpLevel;
+  script_opened: number; // 0 | 1
+  self_confirmed: number; // 0 | 1
+  completed_at: string;
+}
+
+export type AudioCategory = 'initial_story' | 'practice_speaking';
+export type AudioState = 'recorded' | 'verified' | 'missing';
+
+export interface AudioAsset {
+  id: string;
+  file_uri: string;
+  relative_path: string;
+  duration_ms: number | null;
+  file_size_bytes: number;
+  mime_type: string;
+  category: AudioCategory;
+  state: AudioState;
+  created_at: string;
+}
+
+export interface PracticeSummary {
+  total_practice_count: number;
+  reading_count: number;
+  speaking_count: number;
+  last_practice_date: string | null;
+}

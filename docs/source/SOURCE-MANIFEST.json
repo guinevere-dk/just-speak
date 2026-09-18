@@ -1,0 +1,81 @@
+{
+  "package": "just-speak-start",
+  "task_id": "JM-P0",
+  "version": "1.0",
+  "prepared_on": "2026-09-18",
+  "timezone": "Asia/Seoul",
+  "source_folder_url": "https://drive.google.com/drive/folders/1AC4O7WCNaFJSb8cTH9rg4a-H1VoBqfMK",
+  "source_format_note": "Google Drive native Google Docs exported as text/plain; text snapshot, not original visual formatting or live synchronization. Original Drive documents were not changed.",
+  "documents": [
+    {
+      "local_file": "design-source/00-overview.txt",
+      "title": "그냥 말해 | 00 총괄·결정사항·문서목차",
+      "source_document_id": "1KJ8_P6U16_SEjcdUjzDUDfboSOD2xzaeS2IR5eoDvO8",
+      "source_url": "https://docs.google.com/document/d/1KJ8_P6U16_SEjcdUjzDUDfboSOD2xzaeS2IR5eoDvO8/edit?usp=drivesdk",
+      "export_mime_type": "text/plain",
+      "size_bytes": 9485,
+      "sha256": "d10d58edf6831d7a58db8141a1df80aa2eac478d88dc381e71d392678a755407",
+      "content_transform": "none; renamed only for Windows-safe filenames"
+    },
+    {
+      "local_file": "design-source/01-ux-ui.txt",
+      "title": "그냥 말해 | 01 UX·UI와 코치 피드백",
+      "source_document_id": "14vPgAUQlrt-xX8d3470hJL0rWxLgA0M7nBHkuIlAaXg",
+      "source_url": "https://docs.google.com/document/d/14vPgAUQlrt-xX8d3470hJL0rWxLgA0M7nBHkuIlAaXg/edit?usp=drivesdk",
+      "export_mime_type": "text/plain",
+      "size_bytes": 11891,
+      "sha256": "1381c56d6b48d9c9ff4873ce048f2c73aa88d3280527d5d04500c1c742605596",
+      "content_transform": "none; renamed only for Windows-safe filenames"
+    },
+    {
+      "local_file": "design-source/02-questions-review-reading.txt",
+      "title": "그냥 말해 | 02 질문은행·복습·10회 읽기",
+      "source_document_id": "17ro0cq58WbnFyvHw1-QelBX3SIzbJuHF0Pl12Fg6c8c",
+      "source_url": "https://docs.google.com/document/d/17ro0cq58WbnFyvHw1-QelBX3SIzbJuHF0Pl12Fg6c8c/edit?usp=drivesdk",
+      "export_mime_type": "text/plain",
+      "size_bytes": 11394,
+      "sha256": "8906c9c4952c29f971cd6979b68a99115c3576cc895d55029b23dff84165b379",
+      "content_transform": "none; renamed only for Windows-safe filenames"
+    },
+    {
+      "local_file": "design-source/03-ai-contract-quality.txt",
+      "title": "그냥 말해 | 03 AI·프롬프트·품질 기준",
+      "source_document_id": "1Z9aHsBLgNXGBQWxl9aR1DwHr_IOoH8PtcEaW1wXmDrE",
+      "source_url": "https://docs.google.com/document/d/1Z9aHsBLgNXGBQWxl9aR1DwHr_IOoH8PtcEaW1wXmDrE/edit?usp=drivesdk",
+      "export_mime_type": "text/plain",
+      "size_bytes": 12367,
+      "sha256": "10e8c8184653c356dbce14b1743a8e45f146db5134c1c9dacb884c2e20aa927a",
+      "content_transform": "none; renamed only for Windows-safe filenames"
+    },
+    {
+      "local_file": "design-source/04-local-data-privacy-v2.txt",
+      "title": "그냥 말해 | 04 로컬 저장·계정·개인정보·V2 음성",
+      "source_document_id": "1G2CtgBtd4jNg588pI4Ao4Tv7xPEig2bwUaZMadLLrCQ",
+      "source_url": "https://docs.google.com/document/d/1G2CtgBtd4jNg588pI4Ao4Tv7xPEig2bwUaZMadLLrCQ/edit?usp=drivesdk",
+      "export_mime_type": "text/plain",
+      "size_bytes": 12239,
+      "sha256": "aebe67bc943e20641a10eea4886db26c0533d81aed12c2c36b87d828f0c8a875",
+      "content_transform": "none; renamed only for Windows-safe filenames"
+    },
+    {
+      "local_file": "design-source/05-server-cost-operations.txt",
+      "title": "그냥 말해 | 05 서버 용량·비용 방어·장애 운영",
+      "source_document_id": "1EiyhsJ1Jf3WVMtPlbei0vn2BZdtHSHioupIcCf3ovJk",
+      "source_url": "https://docs.google.com/document/d/1EiyhsJ1Jf3WVMtPlbei0vn2BZdtHSHioupIcCf3ovJk/edit?usp=drivesdk",
+      "export_mime_type": "text/plain",
+      "size_bytes": 11805,
+      "sha256": "436093b275aa616028231ef5aeb538a67c841e85697ee663d7852c388a1c9f75",
+      "content_transform": "none; renamed only for Windows-safe filenames"
+    },
+    {
+      "local_file": "design-source/06-business-development-release.txt",
+      "title": "그냥 말해 | 06 요금·사업성·개발 순서·출시 검증",
+      "source_document_id": "1hHCbmSMaTjUD9hooXIEVSVNVyKGRKjtEdVpc5JthKBw",
+      "source_url": "https://docs.google.com/document/d/1hHCbmSMaTjUD9hooXIEVSVNVyKGRKjtEdVpc5JthKBw/edit?usp=drivesdk",
+      "export_mime_type": "text/plain",
+      "size_bytes": 13464,
+      "sha256": "32fda960fc01ebe2b13fefd5da5b0eb4738db2fd721f22d872a14c6fca769051",
+      "content_transform": "none; renamed only for Windows-safe filenames"
+    }
+  ]
+}
