@@ -2,12 +2,12 @@
 
 이 문서는 JM-P0 지시서에 따라 확정된 engineering decision과 데이터 모델, 파일 시스템 아키텍처를 정의한다.
 
-## 1. 기술 스택 결정 (Engineering Decision)
+## 1. 기술 스택 결정 (Engineering Decision & Resolved Versions)
 - **대상 플랫폼**: Android (P0 내부 검증판)
-- **프레임워크**: Expo SDK 57 + React Native + TypeScript (strict mode)
-- **로컬 데이터베이스**: `expo-sqlite` (FOREIGN KEY 활성화, 트랜잭션, 유일성 제약, 부분 고유 인덱스)
-- **오디오 녹음/재생**: `expo-audio` 57.0.x (`RecordingOptions.directory = 'document'`를 통해 Document 영구 영역에 직접 녹음)
-- **파일 관리**: `expo-file-system` 57.0.x (최신 `Paths`, `File`, `Directory` 객체 API 사용)
+- **프레임워크**: Expo SDK 57 (`expo@57.0.23`, `react-native@0.86.3`, `react@19.2.3`, `typescript@6.0.3` strict mode)
+- **로컬 데이터베이스**: `expo-sqlite@57.0.3` (FOREIGN KEY 활성화, 트랜잭션, 유일성 제약, 부분 고유 인덱스)
+- **오디오 녹음/재생**: `expo-audio@57.0.5` (`RecordingOptions.directory = 'document'`를 통해 Document 영구 영역에 직접 녹음)
+- **파일 관리**: `expo-file-system@57.0.7` (최신 `Paths`, `File`, `Directory` 객체 API 사용)
 - **클라우드 백업 차단**: `android:allowBackup="false"` (app.json 및 AndroidManifest.xml 적용)
 
 ## 2. 데이터 관계 및 영속성 규칙

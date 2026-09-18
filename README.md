@@ -1,15 +1,15 @@
-﻿# 그냥 말해 (Just Speak) — Android 로컬 학습 기반 P0
+# 그냥 말해 (Just Speak) — Android 로컬 학습 기반 P0
 
 ‘그냥 말해’는 한국어 사용자의 영어 OPIc 말하기 연습을 돕는 앱입니다.
 내 이야기로 답변을 정리하고, 질문노트에 기록을 쌓으며, 안 보고 말할 수 있을 때까지 반복 연습(10회 읽기 + 다시 말하기)합니다.
 
 본 저장소의 결과물은 P0 내부 검증판으로, 외부 유료 AI 연결 없이 로컬 데이터 무결성 및 실제 녹음/재생/복원 흐름을 검증합니다.
 
-## 1. 기술 스택
-- **Framework**: Expo SDK 57 (React Native 0.81+, TypeScript strict)
-- **Local DB**: `expo-sqlite` (SQLite 3 with foreign keys, transactions, unique partial index)
-- **Audio**: `expo-audio` 57.0.x (Document directory native recording)
-- **File System**: `expo-file-system` 57.0.x
+## 1. 기술 스택 (Resolved Runtime Versions)
+- **Framework**: Expo SDK 57 (`expo@57.0.23`, `react-native@0.86.3`, `react@19.2.3`, `typescript@6.0.3`)
+- **Local DB**: `expo-sqlite@57.0.3` (SQLite 3 with foreign keys, transactions, unique partial index)
+- **Audio**: `expo-audio@57.0.5` (Document directory native recording)
+- **File System**: `expo-file-system@57.0.7`
 - **Target OS**: Android (API 24+)
 
 ## 2. 주요 구현 흐름
