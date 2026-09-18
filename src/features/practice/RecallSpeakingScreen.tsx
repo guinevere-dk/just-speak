@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   StyleSheet,
   Text,
@@ -15,9 +15,11 @@ import {
   QuestionFamily,
   UserQuestionNote,
   AudioAsset,
+  InitialStory,
 } from '../../domain/types';
-import { completeSpeakingAttempt } from '../../data/repository';
+import { completeSpeakingAttempt, getInitialStoryByNote } from '../../data/repository';
 import { AudioService } from '../../services/audioService';
+import { FileStorageService } from '../../services/fileStorage';
 
 interface RecallSpeakingScreenProps {
   db: IDatabase;
@@ -37,6 +39,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
   const [loading, setLoading] = useState(true);
   const [family, setFamily] = useState<QuestionFamily | null>(null);
   const [answerVersion, setAnswerVersion] = useState<AnswerVersion | null>(null);
+  const [initialStory, setInitialStory] = useState<InitialStory | null>(null);
 
   // Script peek state
   const [showScript, setShowScript] = useState(false);
@@ -53,6 +56,9 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
   const [isSaved, setIsSaved] = useState(false);
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const actionIdRef = useRef<string>('');
+  const persistedRef = useRef<boolean>(false);
+  const currentAudioUriRef = useRef<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -62,6 +68,9 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
           [answerVersionId]
         );
         setAnswerVersion(av);
+
+        const story = await getInitialStoryByNote(db, noteId);
+        setInitialStory(story);
 
         const note = await db.getFirstAsync<UserQuestionNote>(
           'SELECT * FROM user_question_notes WHERE id = ?;',
@@ -86,6 +95,9 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       AudioService.stopPlayback();
+      if (!persistedRef.current && currentAudioUriRef.current) {
+        FileStorageService.deleteFileSafe(currentAudioUriRef.current);
+      }
     };
   }, [noteId, answerVersionId]);
 
@@ -122,6 +134,11 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
 
     try {
       const asset = await AudioService.stopRecordingAndVerify('practice_speaking');
+      if (currentAudioUriRef.current && currentAudioUriRef.current !== asset.file_uri) {
+        await FileStorageService.deleteFileSafe(currentAudioUriRef.current);
+      }
+      currentAudioUriRef.current = asset.file_uri;
+      actionIdRef.current = 'act_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
       setRecordedAsset(asset);
     } catch (err: any) {
       Alert.alert('녹음 검증 실패', '녹음 파일 확인에 실패했습니다: ' + err.message);
@@ -144,23 +161,24 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
   };
 
   const handleSaveSpeakingAttempt = async () => {
-    if (!recordedAsset || !answerVersion) return;
+    if (!recordedAsset || !answerVersion || !actionIdRef.current) return;
 
     setIsSaving(true);
     try {
-      const clientActionId = 'act_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
-
       await completeSpeakingAttempt(db, {
         noteId,
         answerVersionId,
-        questionVariantId: 'var_speaking_recall',
-        promptSnapshot: family?.title_ko || '대본 숨기고 다시 말하기',
-        variantVersion: answerVersion.version_number,
+        questionVariantId: initialStory?.question_variant_id || 'var_desc_01_original',
+        promptSnapshot: initialStory?.prompt_snapshot || family?.title_ko || '대본 숨기고 다시 말하기',
+        variantVersion: initialStory?.variant_version || answerVersion.version_number,
         audioAsset: recordedAsset,
-        clientActionId,
+        clientActionId: actionIdRef.current,
         scriptOpened,
+      }, async (uri) => {
+        await FileStorageService.deleteFileSafe(uri);
       });
 
+      persistedRef.current = true;
       setIsSaved(true);
       Alert.alert('저장 완료', '다시 말하기 녹음이 질문노트에 안전하게 저장되었습니다!', [
         { text: '기록 확인하기', onPress: () => onFinishSpeaking(noteId) },

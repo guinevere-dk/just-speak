@@ -1,11 +1,22 @@
-import { PracticeSummary, SessionType, StoryInputType } from './types';
+import { AnswerSourceType, PracticeSummary, SessionType, StoryInputType } from './types';
 
 export function makeReadingIdempotencyKey(sessionId: string, roundNumber: number): string {
   return `read:${sessionId}:round:${roundNumber}`;
 }
 
-export function makeSpeakingIdempotencyKey(sessionId: string, clientActionId: string): string {
-  return `speak:${sessionId}:${clientActionId}`;
+export function makeSpeakingIdempotencyKey(noteId: string, answerVersionId: string, clientActionId: string): string {
+  return `speak:${noteId}:${answerVersionId}:${clientActionId}`;
+}
+
+export function resolveScriptSourceType(
+  isFixtureLoaded: boolean,
+  originalFixtureScript: string | null,
+  currentScript: string
+): AnswerSourceType {
+  if (isFixtureLoaded && originalFixtureScript !== null && currentScript === originalFixtureScript) {
+    return 'development_fixture';
+  }
+  return 'user_written';
 }
 
 export function validateSessionTarget(type: SessionType, targetCount: number): boolean {

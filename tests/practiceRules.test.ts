@@ -63,8 +63,25 @@ describe('Domain Rules & Invariants', () => {
     expect(k1).not.toBe(k3);
     expect(k1).toBe('read:sess_1:round:4');
 
-    const spk = makeSpeakingIdempotencyKey('sess_spk', 'act_1');
-    expect(spk).toBe('speak:sess_spk:act_1');
+    const spk = makeSpeakingIdempotencyKey('note_10', 'av_2', 'act_1');
+    expect(spk).toBe('speak:note_10:av_2:act_1');
+  });
+
+  test('Script source type transitions preserve fixture provenance until script is edited', () => {
+    const { resolveScriptSourceType } = require('../src/domain/practiceRules');
+    const fixtureScript = 'Hello this is fixture script';
+
+    // When fixture is loaded and unedited -> development_fixture
+    expect(resolveScriptSourceType(true, fixtureScript, fixtureScript)).toBe('development_fixture');
+
+    // When fixture was loaded but script was edited -> user_written
+    expect(resolveScriptSourceType(true, fixtureScript, 'Hello this is edited script')).toBe('user_written');
+
+    // When user reverts text back to fixture exact text -> development_fixture
+    expect(resolveScriptSourceType(true, fixtureScript, fixtureScript)).toBe('development_fixture');
+
+    // When fixture was never loaded -> user_written
+    expect(resolveScriptSourceType(false, null, 'Custom text')).toBe('user_written');
   });
 
   test('InitialStory payload validation enforces data integrity', () => {

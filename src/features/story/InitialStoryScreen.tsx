@@ -11,13 +11,15 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
-import { QuestionFamily, QuestionVariant, AudioAsset } from '../../domain/types';
+import { QuestionFamily, QuestionVariant, AudioAsset, AnswerSourceType } from '../../domain/types';
 import {
   getUserNoteByFamily,
   getInitialStoryByNote,
   saveInitialStoryAndNote,
 } from '../../data/repository';
 import { AudioService } from '../../services/audioService';
+import { FileStorageService } from '../../services/fileStorage';
+import { resolveScriptSourceType } from '../../domain/practiceRules';
 import { DisconnectedAnalysisProvider } from '../../services/aiContract';
 import { DEV_SAMPLE_ANSWERS } from '../../data/seedData';
 
@@ -43,8 +45,13 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const [mode, setMode] = useState<'audio' | 'text'>(initialMode);
   const [storyText, setStoryText] = useState('');
   const [scriptText, setScriptText] = useState('');
+  const [scriptSourceType, setScriptSourceType] = useState<AnswerSourceType>('user_written');
   const [isFixtureLoaded, setIsFixtureLoaded] = useState(false);
   const [aiNotice, setAiNotice] = useState<string | null>(null);
+
+  const originalFixtureScriptRef = useRef<string | null>(null);
+  const persistedRef = useRef<boolean>(false);
+  const currentAudioUriRef = useRef<string | null>(null);
 
   // Audio recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -76,6 +83,9 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       AudioService.stopPlayback();
+      if (!persistedRef.current && currentAudioUriRef.current) {
+        FileStorageService.deleteFileSafe(currentAudioUriRef.current);
+      }
     };
   }, []);
 
@@ -108,6 +118,10 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     setIsRecording(false);
     try {
       const asset = await AudioService.stopRecordingAndVerify('initial_story');
+      if (currentAudioUriRef.current && currentAudioUriRef.current !== asset.file_uri) {
+        await FileStorageService.deleteFileSafe(currentAudioUriRef.current);
+      }
+      currentAudioUriRef.current = asset.file_uri;
       setRecordedAsset(asset);
     } catch (err: any) {
       Alert.alert('녹음 저장 실패', '녹음 파일 검증에 실패했습니다: ' + err.message);
@@ -132,11 +146,24 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const handleLoadDevFixture = () => {
     const sample = DEV_SAMPLE_ANSWERS[family.id];
     if (sample) {
-      setStoryText(sample.story);
+      // ONLY populate scriptText! Never touch storyText or audio!
       setScriptText(sample.script);
+      originalFixtureScriptRef.current = sample.script;
+      setScriptSourceType('development_fixture');
       setIsFixtureLoaded(true);
       setAiNotice('개발용 예시 대본이 불러와졌습니다 (source: development_fixture, AI 생성 아님).');
     }
+  };
+
+  const handleScriptChange = (txt: string) => {
+    setScriptText(txt);
+    const resolved = resolveScriptSourceType(isFixtureLoaded, originalFixtureScriptRef.current, txt);
+    setScriptSourceType(resolved);
+  };
+
+  const handleStoryChange = (txt: string) => {
+    // Editing storyText does NOT affect scriptSourceType
+    setStoryText(txt);
   };
 
   const handleRequestAi = async () => {
@@ -164,7 +191,6 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     setIsSaving(true);
     try {
       const inputType = mode === 'audio' ? 'audio' : 'text';
-      const scriptSource = isFixtureLoaded ? 'development_fixture' : 'user_written';
 
       const result = await saveInitialStoryAndNote(db, {
         userId,
@@ -176,9 +202,12 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         storyText: storyText.trim() ? storyText.trim() : null,
         audioAsset: recordedAsset,
         initialScriptContent: scriptText.trim() ? scriptText.trim() : null,
-        scriptSourceType: scriptText.trim() ? scriptSource : undefined,
+        scriptSourceType: scriptText.trim() ? scriptSourceType : undefined,
+      }, async (uri) => {
+        await FileStorageService.deleteFileSafe(uri);
       });
 
+      persistedRef.current = true;
       onStorySaved(result.note.id);
     } catch (err: any) {
       Alert.alert('저장 실패', '처음 이야기를 저장하지 못했습니다: ' + err.message);
@@ -237,9 +266,9 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           style={styles.fixtureButton}
           onPress={handleLoadDevFixture}
           accessibilityRole="button"
-          accessibilityLabel="개발용 예시 불러오기"
+          accessibilityLabel="개발용 예시 대본 불러오기"
         >
-          <Text style={styles.fixtureButtonText}>📦 개발용 예시 불러오기 (샘플 데이터)</Text>
+          <Text style={styles.fixtureButtonText}>📦 개발용 예시 대본 불러오기 (샘플 데이터)</Text>
         </TouchableOpacity>
 
         {/* Mode Specific Input */}
@@ -312,10 +341,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
               placeholder="질문에 대해 떠오르는 이야기를 적어보세요 (한국어/영어/혼합 가능)"
               placeholderTextColor="#9CA3AF"
               value={storyText}
-              onChangeText={(txt) => {
-                setStoryText(txt);
-                setIsFixtureLoaded(false);
-              }}
+              onChangeText={handleStoryChange}
             />
           </View>
         )}
@@ -324,13 +350,13 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         <View style={styles.scriptSection}>
           <View style={styles.scriptHeaderRow}>
             <Text style={styles.sectionLabel}>10회 읽기용 대본 준비</Text>
-            {isFixtureLoaded ? (
+            {scriptSourceType === 'development_fixture' ? (
               <View style={styles.fixtureBadge}>
-                <Text style={styles.fixtureBadgeText}>개발용 예시</Text>
+                <Text style={styles.fixtureBadgeText}>개발용 예시 대본</Text>
               </View>
             ) : (
               <View style={styles.userWrittenBadge}>
-                <Text style={styles.userWrittenBadgeText}>직접 작성</Text>
+                <Text style={styles.userWrittenBadgeText}>직접 작성 대본</Text>
               </View>
             )}
           </View>
@@ -339,13 +365,10 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             style={[styles.textInput, styles.scriptInput]}
             multiline
             numberOfLines={4}
-            placeholder="연습할 영어 대본을 직접 입력하거나 위의 '개발용 예시 불러오기'를 누르세요."
+            placeholder="연습할 영어 대본을 직접 입력하거나 위의 '개발용 예시 대본 불러오기'를 누르세요."
             placeholderTextColor="#9CA3AF"
             value={scriptText}
-            onChangeText={(txt) => {
-              setScriptText(txt);
-              setIsFixtureLoaded(false);
-            }}
+            onChangeText={handleScriptChange}
           />
 
           <TouchableOpacity

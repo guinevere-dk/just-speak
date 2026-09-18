@@ -87,12 +87,14 @@ CREATE TABLE IF NOT EXISTS note_current_answers (
 CREATE TABLE IF NOT EXISTS practice_sessions (
     id TEXT PRIMARY KEY,
     note_id TEXT NOT NULL REFERENCES user_question_notes(id) ON DELETE RESTRICT,
-    answer_version_id TEXT NOT NULL REFERENCES answer_versions(id) ON DELETE RESTRICT,
+    answer_version_id TEXT NOT NULL,
     type TEXT NOT NULL CHECK (type IN ('reading', 'speaking')),
     target_count INTEGER NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('in_progress', 'paused', 'completed')),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
+    UNIQUE(id, answer_version_id),
+    FOREIGN KEY (answer_version_id, note_id) REFERENCES answer_versions(id, note_id) ON DELETE RESTRICT,
     CHECK (
         (type = 'reading' AND target_count = 10) OR
         (type = 'speaking' AND target_count = 1)
@@ -105,19 +107,20 @@ WHERE status IN ('in_progress', 'paused');
 
 CREATE TABLE IF NOT EXISTS practice_attempts (
     id TEXT PRIMARY KEY,
-    session_id TEXT NOT NULL REFERENCES practice_sessions(id) ON DELETE RESTRICT,
+    session_id TEXT NOT NULL,
     round_number INTEGER NOT NULL CHECK (round_number >= 1),
     completion_id TEXT NOT NULL UNIQUE,
     idempotency_key TEXT NOT NULL UNIQUE,
     question_variant_id TEXT NOT NULL REFERENCES question_variants(id) ON DELETE RESTRICT,
     prompt_snapshot TEXT NOT NULL,
     variant_version INTEGER NOT NULL,
-    answer_version_id TEXT NOT NULL REFERENCES answer_versions(id) ON DELETE RESTRICT,
+    answer_version_id TEXT NOT NULL,
     audio_asset_id TEXT REFERENCES audio_assets(id) ON DELETE SET NULL,
     help_level TEXT NOT NULL CHECK (help_level IN ('full', 'keywords', 'hidden')),
     script_opened INTEGER NOT NULL DEFAULT 0 CHECK (script_opened IN (0, 1)),
     self_confirmed INTEGER NOT NULL DEFAULT 1 CHECK (self_confirmed IN (0, 1)),
     completed_at TEXT NOT NULL,
-    UNIQUE(session_id, round_number)
+    UNIQUE(session_id, round_number),
+    FOREIGN KEY (session_id, answer_version_id) REFERENCES practice_sessions(id, answer_version_id) ON DELETE RESTRICT
 );
 `;

@@ -482,4 +482,238 @@ describe('SQLite Schema & Repository Integration Tests (Node / better-sqlite3)',
     }
     expect(switchCrossNoteFailed).toBe(true);
   });
+
+  test('Sequential reading round enforcement: enforces round 1..10 in order, prevents skips, rejects completed session additions, duplicate is idempotent', async () => {
+    const profile = await getOrCreateLocalProfile(db);
+    const families = await getQuestionFamilies(db);
+    const variants = await getQuestionVariantsByFamily(db, families[0].id);
+
+    const { note, answerVersion } = await saveInitialStoryAndNote(db, {
+      userId: profile.id,
+      familyId: families[0].id,
+      questionVariantId: variants[0].id,
+      promptSnapshot: variants[0].prompt_en,
+      variantVersion: variants[0].variant_version,
+      inputType: 'text',
+      storyText: 'Story',
+      initialScriptContent: 'Script',
+    });
+
+    const session = await getOrCreateReadingSession(db, note.id, answerVersion!.id);
+
+    // 1. Try round 10 first -> MUST FAIL
+    await expect(
+      completeReadingRound(db, {
+        sessionId: session.id,
+        roundNumber: 10,
+        completionId: 'cmp_r10_early',
+        questionVariantId: variants[0].id,
+        promptSnapshot: variants[0].prompt_en,
+        variantVersion: variants[0].variant_version,
+        answerVersionId: answerVersion!.id,
+      })
+    ).rejects.toThrow(/Sequential round violation/);
+
+    // 2. Round 1 -> SUCCEEDS
+    const att1 = await completeReadingRound(db, {
+      sessionId: session.id,
+      roundNumber: 1,
+      completionId: 'cmp_r1',
+      questionVariantId: variants[0].id,
+      promptSnapshot: variants[0].prompt_en,
+      variantVersion: variants[0].variant_version,
+      answerVersionId: answerVersion!.id,
+    });
+    expect(att1.round_number).toBe(1);
+
+    // 3. Round 3 (skipping round 2) -> MUST FAIL
+    await expect(
+      completeReadingRound(db, {
+        sessionId: session.id,
+        roundNumber: 3,
+        completionId: 'cmp_r3_skip',
+        questionVariantId: variants[0].id,
+        promptSnapshot: variants[0].prompt_en,
+        variantVersion: variants[0].variant_version,
+        answerVersionId: answerVersion!.id,
+      })
+    ).rejects.toThrow(/Sequential round violation/);
+
+    // 4. Duplicate round 1 -> Idempotent success (returns existing att1)
+    const att1Dup = await completeReadingRound(db, {
+      sessionId: session.id,
+      roundNumber: 1,
+      completionId: 'cmp_r1',
+      questionVariantId: variants[0].id,
+      promptSnapshot: variants[0].prompt_en,
+      variantVersion: variants[0].variant_version,
+      answerVersionId: answerVersion!.id,
+    });
+    expect(att1Dup.id).toBe(att1.id);
+
+    // 5. Complete rounds 2 to 10 in sequential order -> ALL SUCCEED
+    for (let r = 2; r <= 10; r++) {
+      await completeReadingRound(db, {
+        sessionId: session.id,
+        roundNumber: r,
+        completionId: `cmp_r${r}`,
+        questionVariantId: variants[0].id,
+        promptSnapshot: variants[0].prompt_en,
+        variantVersion: variants[0].variant_version,
+        answerVersionId: answerVersion!.id,
+      });
+    }
+
+    const completedSession = await db.getFirstAsync<{ status: string }>(
+      'SELECT status FROM practice_sessions WHERE id = ?;',
+      [session.id]
+    );
+    expect(completedSession?.status).toBe('completed');
+
+    // 6. Attempting to add a new round into an already completed session -> MUST FAIL
+    const { note: noteShort, answerVersion: avShort } = await saveInitialStoryAndNote(db, {
+      userId: profile.id,
+      familyId: families[1].id,
+      questionVariantId: variants[0].id,
+      promptSnapshot: variants[0].prompt_en,
+      variantVersion: variants[0].variant_version,
+      inputType: 'text',
+      storyText: 'Story short',
+      initialScriptContent: 'Script short',
+    });
+    const sessionShort = await getOrCreateReadingSession(db, noteShort.id, avShort!.id);
+    await completeReadingRound(db, {
+      sessionId: sessionShort.id,
+      roundNumber: 1,
+      completionId: 'cmp_short_1',
+      questionVariantId: variants[0].id,
+      promptSnapshot: variants[0].prompt_en,
+      variantVersion: variants[0].variant_version,
+      answerVersionId: avShort!.id,
+    });
+    await db.runAsync(`UPDATE practice_sessions SET status = 'completed' WHERE id = ?;`, [sessionShort.id]);
+
+    await expect(
+      completeReadingRound(db, {
+        sessionId: sessionShort.id,
+        roundNumber: 2,
+        completionId: 'cmp_short_2',
+        questionVariantId: variants[0].id,
+        promptSnapshot: variants[0].prompt_en,
+        variantVersion: variants[0].variant_version,
+        answerVersionId: avShort!.id,
+      })
+    ).rejects.toThrow(/already completed/);
+  });
+
+  test('Non-existent question_variant_id violates FK constraint; valid seeded variant succeeds', async () => {
+    const profile = await getOrCreateLocalProfile(db);
+    const families = await getQuestionFamilies(db);
+    const variants = await getQuestionVariantsByFamily(db, families[0].id);
+
+    const { note, answerVersion } = await saveInitialStoryAndNote(db, {
+      userId: profile.id,
+      familyId: families[0].id,
+      questionVariantId: variants[0].id,
+      promptSnapshot: variants[0].prompt_en,
+      variantVersion: variants[0].variant_version,
+      inputType: 'text',
+      storyText: 'Story',
+      initialScriptContent: 'Script',
+    });
+
+    const session = await getOrCreateReadingSession(db, note.id, answerVersion!.id);
+
+    // Inserting non-existent variant ID 'var_reading_fixed' directly must fail FK
+    let fkFailed = false;
+    try {
+      await db.runAsync(
+        `INSERT INTO practice_attempts (
+          id, session_id, round_number, completion_id, idempotency_key,
+          question_variant_id, prompt_snapshot, variant_version, answer_version_id,
+          audio_asset_id, help_level, script_opened, self_confirmed, completed_at
+        ) VALUES ('att_bad_fk', ?, 1, 'cmp_bad', 'read_bad', 'var_reading_fixed', 'snap', 1, ?, NULL, 'full', 1, 1, '2026-01-01');`,
+        [session.id, answerVersion!.id]
+      );
+    } catch (err: any) {
+      fkFailed = true;
+    }
+    expect(fkFailed).toBe(true);
+
+    // Inserting with valid variant ID succeeds
+    const validAttempt = await completeReadingRound(db, {
+      sessionId: session.id,
+      roundNumber: 1,
+      completionId: 'cmp_good_fk',
+      questionVariantId: variants[0].id,
+      promptSnapshot: variants[0].prompt_en,
+      variantVersion: variants[0].variant_version,
+      answerVersionId: answerVersion!.id,
+    });
+    expect(validAttempt.question_variant_id).toBe(variants[0].id);
+  });
+
+  test('Composite Foreign Key constraints strictly enforce note and session boundaries', async () => {
+    const profile = await getOrCreateLocalProfile(db);
+    const families = await getQuestionFamilies(db);
+    const variants0 = await getQuestionVariantsByFamily(db, families[0].id);
+    const variants1 = await getQuestionVariantsByFamily(db, families[1].id);
+
+    const { note: note1, answerVersion: av1 } = await saveInitialStoryAndNote(db, {
+      userId: profile.id,
+      familyId: families[0].id,
+      questionVariantId: variants0[0].id,
+      promptSnapshot: variants0[0].prompt_en,
+      variantVersion: variants0[0].variant_version,
+      inputType: 'text',
+      storyText: 'Story 1',
+      initialScriptContent: 'Script 1',
+    });
+
+    const { note: note2, answerVersion: av2 } = await saveInitialStoryAndNote(db, {
+      userId: profile.id,
+      familyId: families[1].id,
+      questionVariantId: variants1[0].id,
+      promptSnapshot: variants1[0].prompt_en,
+      variantVersion: variants1[0].variant_version,
+      inputType: 'text',
+      storyText: 'Story 2',
+      initialScriptContent: 'Script 2',
+    });
+
+    // 1. Practice session composite FK: practice_sessions(answer_version_id, note_id) REFERENCES answer_versions(id, note_id)
+    // Try to create session with note1.id and av2.id (which belongs to note2) -> MUST FAIL
+    let sessionFkFailed = false;
+    try {
+      await db.runAsync(
+        `INSERT INTO practice_sessions (id, note_id, answer_version_id, type, target_count, status, created_at, updated_at)
+         VALUES ('sess_cross', ?, ?, 'reading', 10, 'in_progress', '2026-01-01', '2026-01-01');`,
+        [note1.id, av2!.id]
+      );
+    } catch {
+      sessionFkFailed = true;
+    }
+    expect(sessionFkFailed).toBe(true);
+
+    // 2. Valid session on note1 with av1
+    const validSession = await getOrCreateReadingSession(db, note1.id, av1!.id);
+    expect(validSession.id).toBeDefined();
+
+    // 3. Practice attempt composite FK: practice_attempts(session_id, answer_version_id) REFERENCES practice_sessions(id, answer_version_id)
+    // Try to create attempt with validSession.id but av2.id -> MUST FAIL
+    let attemptFkFailed = false;
+    try {
+      await db.runAsync(
+        `INSERT INTO practice_attempts (
+          id, session_id, round_number, completion_id, idempotency_key,
+          question_variant_id, prompt_snapshot, variant_version, answer_version_id,
+          audio_asset_id, help_level, script_opened, self_confirmed, completed_at
+        ) VALUES ('att_cross', ?, 1, 'cmp_cross', 'read_cross', ?, 'snap', 1, ?, NULL, 'full', 1, 1, '2026-01-01');`,
+        [validSession.id, variants0[0].id, av2!.id]
+      );
+    } catch {
+      attemptFkFailed = true;
+    }
+    expect(attemptFkFailed).toBe(true);
+  });
 });

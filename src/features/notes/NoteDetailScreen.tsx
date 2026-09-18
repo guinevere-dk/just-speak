@@ -147,10 +147,11 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
     setIsSubmittingVersion(true);
     try {
-      await createAnswerVersion(db, noteId, newVersionText.trim(), 'user_written', 'simple', true);
+      await createAnswerVersion(db, noteId, newVersionText.trim(), 'user_written', 'simple', false);
       setModalVisible(false);
       setNewVersionText('');
       await loadData();
+      Alert.alert('알림', '새 대본이 등록되었습니다.\n학습에 사용할 대본은 목록에서 직접 선택하세요.');
     } catch (err: any) {
       Alert.alert('대본 저장 실패', err.message);
     } finally {
@@ -164,9 +165,9 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
     if (!sample) return;
 
     try {
-      await createAnswerVersion(db, noteId, sample.script, 'development_fixture', 'simple', true);
+      await createAnswerVersion(db, noteId, sample.script, 'development_fixture', 'simple', false);
       await loadData();
-      Alert.alert('알림', '개발용 예시 대본이 새 버전으로 등록되어 현재 대본으로 지정되었습니다.');
+      Alert.alert('알림', '개발용 예시 대본이 새 버전으로 등록되었습니다.\n학습에 사용할 대본은 목록에서 직접 선택하세요.');
     } catch (err: any) {
       Alert.alert('예시 추가 실패', err.message);
     }

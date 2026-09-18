@@ -169,118 +169,135 @@ export async function saveInitialStoryAndNote(
     audioAsset?: AudioAsset | null;
     initialScriptContent?: string | null;
     scriptSourceType?: AnswerSourceType;
-  }
+  },
+  onCleanupAudio?: (uri: string) => Promise<void>
 ): Promise<{ note: UserQuestionNote; story: InitialStory; answerVersion?: AnswerVersion }> {
   const effectiveAudioId = params.audioAsset?.id || params.audioAssetId || null;
   const validation = validateStoryPayload(params.inputType, params.storyText, effectiveAudioId);
   if (!validation.valid) {
+    if (params.audioAsset?.file_uri && onCleanupAudio) {
+      await onCleanupAudio(params.audioAsset.file_uri);
+    }
     throw new Error(`Invalid initial story payload: ${validation.reason}`);
   }
 
-  return await db.withExclusiveTransactionAsync(async (txn) => {
-    const now = new Date().toISOString();
+  try {
+    return await db.withExclusiveTransactionAsync(async (txn) => {
+      const now = new Date().toISOString();
 
-    if (params.audioAsset) {
+      if (params.audioAsset) {
+        const existingAsset = await txn.getFirstAsync<AudioAsset>(
+          'SELECT * FROM audio_assets WHERE id = ?;',
+          [params.audioAsset.id]
+        );
+        if (!existingAsset) {
+          await txn.runAsync(
+            `INSERT INTO audio_assets (
+              id, file_uri, relative_path, duration_ms, file_size_bytes, mime_type, category, state, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+            [
+              params.audioAsset.id,
+              params.audioAsset.file_uri,
+              params.audioAsset.relative_path,
+              params.audioAsset.duration_ms || null,
+              params.audioAsset.file_size_bytes,
+              params.audioAsset.mime_type,
+              params.audioAsset.category,
+              params.audioAsset.state,
+              params.audioAsset.created_at,
+            ]
+          );
+        }
+      }
+
+      let note = await txn.getFirstAsync<UserQuestionNote>(
+        'SELECT * FROM user_question_notes WHERE user_id = ? AND family_id = ?;',
+        [params.userId, params.familyId]
+      );
+
+      if (!note) {
+        const noteId = generateId('note');
+        await txn.runAsync(
+          'INSERT INTO user_question_notes (id, user_id, family_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?);',
+          [noteId, params.userId, params.familyId, now, now]
+        );
+        note = { id: noteId, user_id: params.userId, family_id: params.familyId, created_at: now, updated_at: now };
+      }
+
+      // Check if initial story already exists (strictly 1 per note)
+      const existingStory = await txn.getFirstAsync<InitialStory>(
+        'SELECT * FROM initial_stories WHERE note_id = ?;',
+        [note.id]
+      );
+      if (existingStory) {
+        throw new Error(`InitialStory already exists for note ${note.id}`);
+      }
+
+      const storyId = generateId('story');
       await txn.runAsync(
-        `INSERT OR REPLACE INTO audio_assets (
-          id, file_uri, relative_path, duration_ms, file_size_bytes, mime_type, category, state, created_at
+        `INSERT INTO initial_stories (
+          id, note_id, question_variant_id, prompt_snapshot, variant_version,
+          input_type, story_text, audio_asset_id, created_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
         [
-          params.audioAsset.id,
-          params.audioAsset.file_uri,
-          params.audioAsset.relative_path,
-          params.audioAsset.duration_ms || null,
-          params.audioAsset.file_size_bytes,
-          params.audioAsset.mime_type,
-          params.audioAsset.category,
-          params.audioAsset.state,
-          params.audioAsset.created_at,
+          storyId,
+          note.id,
+          params.questionVariantId,
+          params.promptSnapshot,
+          params.variantVersion,
+          params.inputType,
+          params.storyText || null,
+          effectiveAudioId,
+          now,
         ]
       );
-    }
 
-    let note = await txn.getFirstAsync<UserQuestionNote>(
-      'SELECT * FROM user_question_notes WHERE user_id = ? AND family_id = ?;',
-      [params.userId, params.familyId]
-    );
-
-    if (!note) {
-      const noteId = generateId('note');
-      await txn.runAsync(
-        'INSERT INTO user_question_notes (id, user_id, family_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?);',
-        [noteId, params.userId, params.familyId, now, now]
-      );
-      note = { id: noteId, user_id: params.userId, family_id: params.familyId, created_at: now, updated_at: now };
-    }
-
-    // Check if initial story already exists (strictly 1 per note)
-    const existingStory = await txn.getFirstAsync<InitialStory>(
-      'SELECT * FROM initial_stories WHERE note_id = ?;',
-      [note.id]
-    );
-    if (existingStory) {
-      throw new Error(`InitialStory already exists for note ${note.id}`);
-    }
-
-    const storyId = generateId('story');
-    await txn.runAsync(
-      `INSERT INTO initial_stories (
-        id, note_id, question_variant_id, prompt_snapshot, variant_version,
-        input_type, story_text, audio_asset_id, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
-      [
-        storyId,
-        note.id,
-        params.questionVariantId,
-        params.promptSnapshot,
-        params.variantVersion,
-        params.inputType,
-        params.storyText || null,
-        effectiveAudioId,
-        now,
-      ]
-    );
-
-    const story: InitialStory = {
-      id: storyId,
-      note_id: note.id,
-      question_variant_id: params.questionVariantId,
-      prompt_snapshot: params.promptSnapshot,
-      variant_version: params.variantVersion,
-      input_type: params.inputType,
-      story_text: params.storyText || null,
-      audio_asset_id: effectiveAudioId,
-      created_at: now,
-    };
-
-    let answerVersion: AnswerVersion | undefined;
-    if (params.initialScriptContent && params.initialScriptContent.trim().length > 0) {
-      const avId = generateId('av');
-      await txn.runAsync(
-        `INSERT INTO answer_versions (id, note_id, content, version_number, source_type, style, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?);`,
-        [avId, note.id, params.initialScriptContent.trim(), 1, params.scriptSourceType || 'user_written', 'simple', now]
-      );
-
-      await txn.runAsync(
-        `INSERT OR REPLACE INTO note_current_answers (note_id, answer_version_id, updated_at)
-         VALUES (?, ?, ?);`,
-        [note.id, avId, now]
-      );
-
-      answerVersion = {
-        id: avId,
+      const story: InitialStory = {
+        id: storyId,
         note_id: note.id,
-        content: params.initialScriptContent.trim(),
-        version_number: 1,
-        source_type: params.scriptSourceType || 'user_written',
-        style: 'simple',
+        question_variant_id: params.questionVariantId,
+        prompt_snapshot: params.promptSnapshot,
+        variant_version: params.variantVersion,
+        input_type: params.inputType,
+        story_text: params.storyText || null,
+        audio_asset_id: effectiveAudioId,
         created_at: now,
       };
-    }
 
-    return { note, story, answerVersion };
-  });
+      let answerVersion: AnswerVersion | undefined;
+      if (params.initialScriptContent && params.initialScriptContent.trim().length > 0) {
+        const avId = generateId('av');
+        await txn.runAsync(
+          `INSERT INTO answer_versions (id, note_id, content, version_number, source_type, style, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?);`,
+          [avId, note.id, params.initialScriptContent.trim(), 1, params.scriptSourceType || 'user_written', 'simple', now]
+        );
+
+        await txn.runAsync(
+          `INSERT OR REPLACE INTO note_current_answers (note_id, answer_version_id, updated_at)
+           VALUES (?, ?, ?);`,
+          [note.id, avId, now]
+        );
+
+        answerVersion = {
+          id: avId,
+          note_id: note.id,
+          content: params.initialScriptContent.trim(),
+          version_number: 1,
+          source_type: params.scriptSourceType || 'user_written',
+          style: 'simple',
+          created_at: now,
+        };
+      }
+
+      return { note, story, answerVersion };
+    });
+  } catch (err) {
+    if (params.audioAsset?.file_uri && onCleanupAudio) {
+      await onCleanupAudio(params.audioAsset.file_uri);
+    }
+    throw err;
+  }
 }
 
 export async function createAnswerVersion(
@@ -434,6 +451,28 @@ export async function completeReadingRound(
     if (!session) {
       throw new Error(`Session ${params.sessionId} not found.`);
     }
+    if (session.type !== 'reading') {
+      throw new Error(`Session ${params.sessionId} is not a reading session.`);
+    }
+    if (session.status === 'completed') {
+      throw new Error(`Session ${params.sessionId} is already completed.`);
+    }
+    if (session.answer_version_id !== params.answerVersionId) {
+      throw new Error(
+        `Session answer_version_id mismatch: expected ${session.answer_version_id}, got ${params.answerVersionId}`
+      );
+    }
+
+    const stats = await txn.getFirstAsync<{ max_round: number | null; count: number }>(
+      'SELECT MAX(round_number) as max_round, COUNT(*) as count FROM practice_attempts WHERE session_id = ?;',
+      [params.sessionId]
+    );
+    const maxRound = stats?.max_round || 0;
+    if (params.roundNumber !== maxRound + 1) {
+      throw new Error(
+        `Sequential round violation: next round must be ${maxRound + 1}, but received ${params.roundNumber}.`
+      );
+    }
 
     const id = generateId('att');
     const now = new Date().toISOString();
@@ -461,7 +500,8 @@ export async function completeReadingRound(
       ]
     );
 
-    if (params.roundNumber === 10) {
+    const updatedCount = (stats?.count || 0) + 1;
+    if (params.roundNumber === 10 && updatedCount === 10) {
       await txn.runAsync(
         `UPDATE practice_sessions SET status = 'completed', updated_at = ? WHERE id = ?;`,
         [now, params.sessionId]
@@ -503,90 +543,131 @@ export async function completeSpeakingAttempt(
     audioAsset: AudioAsset;
     clientActionId: string;
     scriptOpened: boolean;
-  }
+  },
+  onCleanupAudio?: (uri: string) => Promise<void>
 ): Promise<{ session: PracticeSession; attempt: PracticeAttempt }> {
-  return await db.withExclusiveTransactionAsync(async (txn) => {
-    await txn.runAsync(
-      `INSERT OR REPLACE INTO audio_assets (
-        id, file_uri, relative_path, duration_ms, file_size_bytes, mime_type, category, state, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
-      [
-        params.audioAsset.id,
-        params.audioAsset.file_uri,
-        params.audioAsset.relative_path,
-        params.audioAsset.duration_ms || null,
-        params.audioAsset.file_size_bytes,
-        params.audioAsset.mime_type,
-        params.audioAsset.category,
-        params.audioAsset.state,
-        params.audioAsset.created_at,
-      ]
-    );
+  const idempotencyKey = makeSpeakingIdempotencyKey(
+    params.noteId,
+    params.answerVersionId,
+    params.clientActionId
+  );
 
-    const now = new Date().toISOString();
-    const sessionId = generateId('sess_spk');
+  try {
+    return await db.withExclusiveTransactionAsync(async (txn) => {
+      const existingAttempt = await txn.getFirstAsync<PracticeAttempt>(
+        'SELECT * FROM practice_attempts WHERE idempotency_key = ?;',
+        [idempotencyKey]
+      );
+      if (existingAttempt) {
+        const existingSession = await txn.getFirstAsync<PracticeSession>(
+          'SELECT * FROM practice_sessions WHERE id = ?;',
+          [existingAttempt.session_id]
+        );
+        if (existingSession) {
+          return { session: existingSession, attempt: existingAttempt };
+        }
+      }
 
-    await txn.runAsync(
-      `INSERT INTO practice_sessions (id, note_id, answer_version_id, type, target_count, status, created_at, updated_at)
-       VALUES (?, ?, ?, 'speaking', 1, 'completed', ?, ?);`,
-      [sessionId, params.noteId, params.answerVersionId, now, now]
-    );
+      const variant = await txn.getFirstAsync<QuestionVariant>(
+        'SELECT * FROM question_variants WHERE id = ?;',
+        [params.questionVariantId]
+      );
+      if (!variant) {
+        throw new Error(`QuestionVariant ${params.questionVariantId} does not exist.`);
+      }
 
-    const session: PracticeSession = {
-      id: sessionId,
-      note_id: params.noteId,
-      answer_version_id: params.answerVersionId,
-      type: 'speaking',
-      target_count: 1,
-      status: 'completed',
-      created_at: now,
-      updated_at: now,
-    };
+      const existingAsset = await txn.getFirstAsync<AudioAsset>(
+        'SELECT * FROM audio_assets WHERE id = ?;',
+        [params.audioAsset.id]
+      );
+      if (!existingAsset) {
+        await txn.runAsync(
+          `INSERT INTO audio_assets (
+            id, file_uri, relative_path, duration_ms, file_size_bytes, mime_type, category, state, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+          [
+            params.audioAsset.id,
+            params.audioAsset.file_uri,
+            params.audioAsset.relative_path,
+            params.audioAsset.duration_ms || null,
+            params.audioAsset.file_size_bytes,
+            params.audioAsset.mime_type,
+            params.audioAsset.category,
+            params.audioAsset.state,
+            params.audioAsset.created_at,
+          ]
+        );
+      }
 
-    const idempotencyKey = makeSpeakingIdempotencyKey(sessionId, params.clientActionId);
-    const completionId = generateId('cmp_spk');
-    const attemptId = generateId('att_spk');
+      const now = new Date().toISOString();
+      const sessionId = generateId('sess_spk');
 
-    await txn.runAsync(
-      `INSERT INTO practice_attempts (
-        id, session_id, round_number, completion_id, idempotency_key,
-        question_variant_id, prompt_snapshot, variant_version, answer_version_id,
-        audio_asset_id, help_level, script_opened, self_confirmed, completed_at
-      ) VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, 'hidden', ?, 1, ?);`,
-      [
-        attemptId,
-        sessionId,
-        completionId,
-        idempotencyKey,
-        params.questionVariantId,
-        params.promptSnapshot,
-        params.variantVersion,
-        params.answerVersionId,
-        params.audioAsset.id,
-        params.scriptOpened ? 1 : 0,
-        now,
-      ]
-    );
+      await txn.runAsync(
+        `INSERT INTO practice_sessions (id, note_id, answer_version_id, type, target_count, status, created_at, updated_at)
+         VALUES (?, ?, ?, 'speaking', 1, 'completed', ?, ?);`,
+        [sessionId, params.noteId, params.answerVersionId, now, now]
+      );
 
-    const attempt: PracticeAttempt = {
-      id: attemptId,
-      session_id: sessionId,
-      round_number: 1,
-      completion_id: completionId,
-      idempotency_key: idempotencyKey,
-      question_variant_id: params.questionVariantId,
-      prompt_snapshot: params.promptSnapshot,
-      variant_version: params.variantVersion,
-      answer_version_id: params.answerVersionId,
-      audio_asset_id: params.audioAsset.id,
-      help_level: 'hidden',
-      script_opened: params.scriptOpened ? 1 : 0,
-      self_confirmed: 1,
-      completed_at: now,
-    };
+      const session: PracticeSession = {
+        id: sessionId,
+        note_id: params.noteId,
+        answer_version_id: params.answerVersionId,
+        type: 'speaking',
+        target_count: 1,
+        status: 'completed',
+        created_at: now,
+        updated_at: now,
+      };
 
-    return { session, attempt };
-  });
+      const completionId = generateId('cmp_spk');
+      const attemptId = generateId('att_spk');
+
+      await txn.runAsync(
+        `INSERT INTO practice_attempts (
+          id, session_id, round_number, completion_id, idempotency_key,
+          question_variant_id, prompt_snapshot, variant_version, answer_version_id,
+          audio_asset_id, help_level, script_opened, self_confirmed, completed_at
+        ) VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, 'hidden', ?, 1, ?);`,
+        [
+          attemptId,
+          sessionId,
+          completionId,
+          idempotencyKey,
+          params.questionVariantId,
+          params.promptSnapshot,
+          params.variantVersion,
+          params.answerVersionId,
+          params.audioAsset.id,
+          params.scriptOpened ? 1 : 0,
+          now,
+        ]
+      );
+
+      const attempt: PracticeAttempt = {
+        id: attemptId,
+        session_id: sessionId,
+        round_number: 1,
+        completion_id: completionId,
+        idempotency_key: idempotencyKey,
+        question_variant_id: params.questionVariantId,
+        prompt_snapshot: params.promptSnapshot,
+        variant_version: params.variantVersion,
+        answer_version_id: params.answerVersionId,
+        audio_asset_id: params.audioAsset.id,
+        help_level: 'hidden',
+        script_opened: params.scriptOpened ? 1 : 0,
+        self_confirmed: 1,
+        completed_at: now,
+      };
+
+      return { session, attempt };
+    });
+  } catch (err) {
+    if (params.audioAsset?.file_uri && onCleanupAudio) {
+      await onCleanupAudio(params.audioAsset.file_uri);
+    }
+    throw err;
+  }
 }
 
 export async function reconcileAudioAssets(
@@ -627,7 +708,7 @@ export async function createAudioAsset(
   asset: AudioAsset
 ): Promise<AudioAsset> {
   await db.runAsync(
-    `INSERT OR REPLACE INTO audio_assets (
+    `INSERT INTO audio_assets (
       id, file_uri, relative_path, duration_ms, file_size_bytes, mime_type, category, state, created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
     [

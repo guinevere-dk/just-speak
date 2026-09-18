@@ -19,6 +19,7 @@ export const DOCUMENT_RECORDING_OPTIONS: RecordingOptions = {
 export class AudioService {
   private static recorder: any = null;
   private static activePlayer: AudioPlayer | null = null;
+  private static recordingStartTime: number = 0;
 
   static async requestMicPermission(): Promise<boolean> {
     const current = await getRecordingPermissionsAsync();
@@ -56,6 +57,7 @@ export class AudioService {
 
     this.recorder = new AudioModule.AudioRecorder(DOCUMENT_RECORDING_OPTIONS);
     await this.recorder.prepareToRecordAsync();
+    this.recordingStartTime = Date.now();
     this.recorder.record();
   }
 
@@ -64,9 +66,17 @@ export class AudioService {
       throw new Error('NO_ACTIVE_RECORDER');
     }
 
+    const status = typeof this.recorder.getStatus === 'function' ? this.recorder.getStatus() : null;
+    const statusMs = status?.durationMillis;
+    const currentTimeMs = typeof this.recorder.currentTime === 'number' ? Math.round(this.recorder.currentTime * 1000) : 0;
+    const wallClockMs = this.recordingStartTime > 0 ? Date.now() - this.recordingStartTime : 0;
+    const calculatedDuration = Math.max(statusMs || 0, currentTimeMs || 0, wallClockMs || 0);
+    const duration_ms = Math.max(calculatedDuration, 100);
+
     await this.recorder.stop();
     const uri = this.recorder.uri;
     this.recorder = null;
+    this.recordingStartTime = 0;
 
     if (!uri) {
       throw new Error('RECORDING_URI_MISSING');
@@ -84,7 +94,7 @@ export class AudioService {
       id,
       file_uri: uri,
       relative_path: uri.split('/').pop() || uri,
-      duration_ms: null,
+      duration_ms,
       file_size_bytes: verification.sizeBytes,
       mime_type: 'audio/m4a',
       category,

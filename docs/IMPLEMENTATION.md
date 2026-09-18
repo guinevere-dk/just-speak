@@ -1,4 +1,4 @@
-﻿# IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
+# IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
 이 문서는 JM-P0 지시서에 따라 확정된 engineering decision과 데이터 모델, 파일 시스템 아키텍처를 정의한다.
 
@@ -12,23 +12,30 @@
 
 ## 2. 데이터 관계 및 영속성 규칙
 - **InitialStory**: 질문노트당 1개 불변(`initial_stories.note_id UNIQUE`). 사용자의 최초 입력(텍스트/녹음) 원본을 그대로 보존.
-- **AnswerVersion**: 연습 대본 버전 관리. 사용자 직접 작성 또는 개발용 예시.
+- **AnswerVersion**: 연습 대본 버전 관리. 사용자 직접 작성(`user_written`) 또는 개발용 예시(`development_fixture`). 새 대본 추가 시 자동으로 현재 대본을 변경하지 않으며, 명시적 선택을 통해서만 전환.
 - **note_current_answers**: 현재 기준 대본 포인터의 SQLite composite FK (`(answer_version_id, note_id) REFERENCES answer_versions(id, note_id)`). 다른 노트의 대본이 잘못 연결되는 현상 원천 차단.
 - **PracticeSession**: 대본당 활성 세션(in_progress, paused)은 단 1개만 허용하는 부분 고유 인덱스 적용.
   - reading: target_count = 10
   - speaking: target_count = 1
+  - **Composite FK**: `FOREIGN KEY (answer_version_id, note_id) REFERENCES answer_versions(id, note_id) ON DELETE RESTRICT` 및 `UNIQUE(id, answer_version_id)`.
 - **PracticeAttempt**: 완료된 연습의 단일 원장(중단/실패 건은 미등록).
   - `UNIQUE(session_id, round_number)`
-  - `UNIQUE(idempotency_key)`: `"read:<session_id>:round:<round_number>"`
+  - `UNIQUE(idempotency_key)`:
+    - 읽기: `"read:<session_id>:round:<round_number>"`
+    - 말하기: `"speak:<note_id>:<answer_version_id>:<client_action_id>"` (녹음 완료 시 1회 고정 발급되어 중복 요청 차단)
   - `completion_id TEXT UNIQUE`
-  - 실제 제시 질문(`question_variant_id`, `prompt_snapshot`, `variant_version`) 스냅샷 보존.
-- **audio_assets**: 독립 메타데이터 테이블. `InitialStory` 및 `PracticeAttempt`에서 non-polymorphic FK로 참조.
+  - 실제 질문노트의 InitialStory에서 참조한 유효한 `question_variant_id`, `prompt_snapshot`, `variant_version` 스냅샷 보존(가짜 variant ID 사용 금지).
+  - **Composite FK**: `FOREIGN KEY (session_id, answer_version_id) REFERENCES practice_sessions(id, answer_version_id) ON DELETE RESTRICT`. 교차 세션/대본 오염을 SQLite 엔진 수준에서 원천 차단.
+  - **Sequential Round Enforcement**: 읽기 연습 시 트랜잭션 내에서 `roundNumber === maxRound + 1`을 엄격히 검증하여 회차 건너뛰기/역순 삽입을 차단.
+- **audio_assets**: 독립 메타데이터 테이블. `InitialStory` 및 `PracticeAttempt`에서 non-polymorphic FK로 참조. `INSERT OR REPLACE`를 금지하고 일반 `INSERT`로 무결성 유지.
 
 ## 3. 오디오 저장 및 무결성 보장
-- 녹음 종료 시 `File.exists` 및 `File.size > 0` 검증.
-- SQLite 트랜잭션 실패 시 compensating cleanup(생성된 오디오 파일 삭제) 수행.
+- 녹음 종료 시 실제 재생 시간(`duration_ms > 0`)과 파일 크기(`File.size > 0`) 검증.
+- 화면 이탈 또는 재녹음 시 저장되지 않은 오디오 파일 자동 정리(`deleteFileSafe`).
+- SQLite 트랜잭션 실패 시 compensating cleanup(새로 생성된 오디오 파일 삭제) 수행.
 - 앱 재시작 시 `reconcileAudioStorage()`를 통해 DB 레코드와 실제 파일 시스템 일치 여부 점검 (파일 누락 시 `state = 'missing'`).
 
 ## 4. 제안과 확정의 구분
-- **확정된 사항**: 위 1~3항의 로컬 저장, 10회 읽기 + 1회 말하기 집계 규칙, 중복 차단, 백업 비활성화.
+- **확정된 사항**: 위 1~3항의 로컬 저장, 10회 읽기 + 1회 말하기 집계 규칙, composite FK 무결성, 멱등성 보장, 백업 비활성화.
 - **제안/미확정 사항**: 외부 AI 모델 공급사(Gemini/OpenAI 등), 이용권 요금(12,900원 등), 질문은행 대량 확보, V2 온디바이스 음성 구절 추적.
+

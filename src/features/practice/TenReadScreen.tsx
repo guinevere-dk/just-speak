@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
@@ -16,12 +16,14 @@ import {
   AnswerVersion,
   QuestionFamily,
   UserQuestionNote,
+  InitialStory,
 } from '../../domain/types';
 import {
   getOrCreateReadingSession,
   getSessionAttempts,
   completeReadingRound,
   getNoteCurrentAnswer,
+  getInitialStoryByNote,
 } from '../../data/repository';
 
 interface TenReadScreenProps {
@@ -46,6 +48,7 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
   const [attempts, setAttempts] = useState<PracticeAttempt[]>([]);
   const [answerVersion, setAnswerVersion] = useState<AnswerVersion | null>(null);
   const [family, setFamily] = useState<QuestionFamily | null>(null);
+  const [initialStory, setInitialStory] = useState<InitialStory | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const loadSession = async () => {
@@ -62,6 +65,9 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
         [answerVersionId]
       );
       setAnswerVersion(av);
+
+      const story = await getInitialStoryByNote(db, noteId);
+      setInitialStory(story);
 
       const note = await db.getFirstAsync<UserQuestionNote>(
         'SELECT * FROM user_question_notes WHERE id = ?;',
@@ -100,9 +106,9 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
         sessionId: session.id,
         roundNumber: currentRound,
         completionId,
-        questionVariantId: 'var_reading_fixed',
-        promptSnapshot: family?.title_ko || '10회 읽기 고정 대본',
-        variantVersion: 1,
+        questionVariantId: initialStory?.question_variant_id || 'var_desc_01_original',
+        promptSnapshot: initialStory?.prompt_snapshot || family?.title_ko || '10회 읽기 고정 대본',
+        variantVersion: initialStory?.variant_version || 1,
         answerVersionId: answerVersion.id,
         helpLevel: 'full',
         scriptOpened: true,
