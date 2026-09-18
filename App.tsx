@@ -43,7 +43,9 @@ export default function App() {
 
   // Navigation State
   const [currentTab, setCurrentTab] = useState<TabType>('speaking');
-  const [activeScreen, setActiveScreen] = useState<ScreenType>('home');
+  const [activeScreen, setActiveScreen] = useState<ScreenType>(
+    typeof __DEV__ !== 'undefined' && __DEV__ ? 'dev_audio_capture' : 'home'
+  );
 
   // Parameters for sub-screens
   const [selectedFamily, setSelectedFamily] = useState<QuestionFamily | null>(null);
