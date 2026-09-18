@@ -105,6 +105,45 @@ export class AudioService {
     return asset;
   }
 
+  static async stopBenchmarkRecordingAndVerify(fixtureId: string): Promise<{
+    file_uri: string;
+    relative_path: string;
+    duration_ms: number;
+    file_size_bytes: number;
+  }> {
+    if (!this.recorder) {
+      throw new Error('NO_ACTIVE_RECORDER');
+    }
+
+    const status = typeof this.recorder.getStatus === 'function' ? this.recorder.getStatus() : null;
+    const statusMs = status?.durationMillis;
+    const currentTimeMs = typeof this.recorder.currentTime === 'number' ? Math.round(this.recorder.currentTime * 1000) : 0;
+    const wallClockMs = this.recordingStartTime > 0 ? Date.now() - this.recordingStartTime : 0;
+    const calculatedDuration = Math.max(statusMs || 0, currentTimeMs || 0, wallClockMs || 0);
+    const duration_ms = Math.max(calculatedDuration, 100);
+
+    await this.recorder.stop();
+    const uri = this.recorder.uri;
+    this.recorder = null;
+    this.recordingStartTime = 0;
+
+    if (!uri) {
+      throw new Error('RECORDING_URI_MISSING');
+    }
+
+    const verification = await FileStorageService.verifyRecordedFile(uri);
+    if (!verification.exists || verification.sizeBytes <= 0) {
+      throw new Error('RECORDING_FILE_INVALID_OR_EMPTY');
+    }
+
+    return {
+      file_uri: uri,
+      relative_path: uri.split('/').pop() || uri,
+      duration_ms,
+      file_size_bytes: verification.sizeBytes,
+    };
+  }
+
   static async playAudio(fileUri: string): Promise<AudioPlayer> {
     const exists = await FileStorageService.checkFileExists(fileUri);
     if (!exists) {

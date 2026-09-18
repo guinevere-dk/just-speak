@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
@@ -22,6 +22,7 @@ import { NoteDetailScreen } from './src/features/notes/NoteDetailScreen';
 import { TenReadScreen } from './src/features/practice/TenReadScreen';
 import { RecallSpeakingScreen } from './src/features/practice/RecallSpeakingScreen';
 import { ExpressionsScreen } from './src/features/expressions/ExpressionsScreen';
+import { DevAudioCaptureScreen } from './src/features/dev/DevAudioCaptureScreen';
 
 type TabType = 'speaking' | 'notes' | 'expressions';
 type ScreenType =
@@ -31,7 +32,8 @@ type ScreenType =
   | 'note_detail'
   | 'ten_read'
   | 'recall_speaking'
-  | 'expressions';
+  | 'expressions'
+  | 'dev_audio_capture';
 
 export default function App() {
   const [db, setDb] = useState<IDatabase | null>(null);
@@ -249,6 +251,9 @@ export default function App() {
       case 'expressions':
         return <ExpressionsScreen />;
 
+      case 'dev_audio_capture':
+        return <DevAudioCaptureScreen onExit={() => setActiveScreen('home')} />;
+
       default:
         return null;
     }
@@ -260,6 +265,18 @@ export default function App() {
   return (
     <SafeAreaView style={styles.appContainer}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+
+      {/* Dev-only Banner / Button on Home Screen */}
+      {typeof __DEV__ !== 'undefined' && __DEV__ && activeScreen === 'home' && (
+        <View style={styles.devHeaderBar}>
+          <TouchableOpacity
+            style={styles.devHeaderButton}
+            onPress={() => setActiveScreen('dev_audio_capture')}
+          >
+            <Text style={styles.devHeaderButtonText}>🛠️ DEV: P1B Audio Capture</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* Screen Body */}
       <View style={styles.body}>{renderCurrentScreen()}</View>
@@ -364,6 +381,23 @@ const styles = StyleSheet.create({
   },
   activeTabLabel: {
     color: '#4F46E5',
+    fontWeight: '700',
+  },
+  devHeaderBar: {
+    backgroundColor: '#1E293B',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+  },
+  devHeaderButton: {
+    backgroundColor: '#334155',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  devHeaderButtonText: {
+    color: '#F8FAFC',
+    fontSize: 12,
     fontWeight: '700',
   },
 });
