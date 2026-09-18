@@ -1,14 +1,21 @@
 /**
  * modelRegistry.v1.ts
- * P1B 벤치마크 대상 AI 모델 레지스트리 및 단계별 실험 구성 (v1.1 Re-audited)
+ * P1B 벤치마크 대상 AI 모델 레지스트리 및 단계별 실험 구성 (v1.2 Compliance & Cost Patch)
  * 
  * 제품 불변 규칙:
+ * - 제품 연령 요구사항: PRODUCT_SUPPORTS_USERS_UNDER_18 = true (만 19세 미만 청소년 포함 지원).
  * - 모델 및 가격 후보는 2026-09-18 snapshot 기준 공식 provider documentation을 근거로 기록한다.
+ * - 공급사 정책상 미성년자 지원 불가(Google) 모델은 상용 프로덕션 후보(production runnable)에서 엄격히 제외하며 RESEARCH_ONLY로만 등록한다.
  * - 퇴역(RETIRED) 모델은 실행 대상(runnable candidate)에 절대 포함될 수 없다.
  * - ASR 후보와 GEN 후보는 독립적으로 등록/선정되며 동일 공급사일 필요가 없다.
  * - 전용 STT(TRANSCRIPTION_DEDICATED)와 일반 오디오 이해(AUDIO_UNDERSTANDING_EXPLORATORY)를 구분한다.
  * - 실제 inference API 호출 전에는 비용이 발생하지 않는다 ($0.00 유지).
  */
+
+/**
+ * 제품 정책 하드 제약: 만 19세 미만 청소년 사용자 지원 여부
+ */
+export const PRODUCT_SUPPORTS_USERS_UNDER_18 = true;
 
 export type ModelProvider = 'google' | 'openai' | 'anthropic' | 'on_device';
 export type ModelCapability = 
@@ -17,6 +24,12 @@ export type ModelCapability =
   | 'GEN';
 
 export type ModelLifecycleStatus = 'ACTIVE' | 'EXPERIMENTAL' | 'RETIRED';
+
+export type ProductEligibility = 
+  | 'ELIGIBLE'
+  | 'ELIGIBLE_WITH_REQUIREMENTS'
+  | 'RESEARCH_ONLY'
+  | 'INELIGIBLE';
 
 export interface ModelPricingSnapshot {
   readonly per_minute_usd?: number;
@@ -40,6 +53,11 @@ export interface CandidateModelInfo {
   readonly display_name: string;
   readonly capability: ModelCapability;
   readonly lifecycle_status: ModelLifecycleStatus;
+  readonly product_eligibility: ProductEligibility;
+  readonly minor_access_policy: string;
+  readonly terms_checked_at: string; // ISO Date: '2026-09-18'
+  readonly terms_url: string;
+  readonly eligibility_notes: string;
   readonly checked_at: string; // ISO Date: '2026-09-18'
   readonly pricing_snapshot_date: string; // '2026-09-18'
   readonly documentation_url: string;
@@ -63,32 +81,16 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
   // 1. ASR Candidates (음성 인식)
   // ==========================================
   {
-    provider: 'google',
-    model_id: 'gemini-3.5-transcribe',
-    display_name: 'Google Gemini 3.5 Transcribe',
-    capability: 'TRANSCRIPTION_DEDICATED',
-    lifecycle_status: 'ACTIVE',
-    checked_at: '2026-09-18',
-    pricing_snapshot_date: '2026-09-18',
-    documentation_url: 'https://ai.google.dev/gemini-api/docs/models/gemini-3.5-transcribe',
-    pricing_url: 'https://ai.google.dev/gemini-api/docs/pricing#gemini-35-transcribe',
-    pricing_basis: 'per_minute',
-    pricing: {
-      per_minute_usd: 0.005, // Blended rate: $2.00/1M audio input tokens (~$0.003/min) + $12.00/1M text output tokens (~$0.002/min)
-      input_per_million_tokens_usd: 2.00,
-      output_per_million_tokens_usd: 12.00,
-      free_tier_available: true,
-      notes: '공식 가이드 기준 분당 약 $0.005 blended 추정. Paid tier에서는 제품 개선 학습에 사용되지 않음.',
-    },
-    role_in_benchmark: 'PRIMARY_CANDIDATE',
-    notes: 'Google 전용 음성 전사 모델. 다국어 감지, 화자 분리, 타임스탬프, 커스텀 어휘 바이어싱 지원.',
-  },
-  {
     provider: 'openai',
     model_id: 'gpt-transcribe',
     display_name: 'OpenAI GPT Transcribe',
     capability: 'TRANSCRIPTION_DEDICATED',
     lifecycle_status: 'ACTIVE',
+    product_eligibility: 'ELIGIBLE_WITH_REQUIREMENTS',
+    minor_access_policy: 'OpenAI terms permit users 13-18 with parental/guardian consent, adhering to Under-18 API safety and child protection guidance.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://openai.com/policies/terms-of-use',
+    eligibility_notes: '미성년자 사용 가능하나 보호자 동의 확인 및 Under-18 API 운영 가이드라인 준수가 필요함.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://platform.openai.com/docs/models',
@@ -97,10 +99,10 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     pricing: {
       per_minute_usd: 0.0045,
       free_tier_available: false,
-      notes: 'OpenAI 공식 권장 표준 파일 전사 모델. 분당 $0.0045.',
+      notes: 'OpenAI 공식 권장 표준 파일 전사 모델. 분당 $0.0045. API 데이터는 기본적으로 모델 학습에 사용되지 않음 (30일 남용 모니터링 후 삭제).',
     },
     role_in_benchmark: 'PRIMARY_CANDIDATE',
-    notes: 'OpenAI 최신 고정확도 전용 파일 전사 엔드포인트.',
+    notes: 'OpenAI 최신 고정확도 전용 파일 전사 엔드포인트. 상용 프로덕션 ASR 1순위 후보.',
   },
   {
     provider: 'openai',
@@ -108,6 +110,11 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     display_name: 'OpenAI GPT-4o-mini Transcribe',
     capability: 'TRANSCRIPTION_DEDICATED',
     lifecycle_status: 'ACTIVE',
+    product_eligibility: 'ELIGIBLE_WITH_REQUIREMENTS',
+    minor_access_policy: 'OpenAI terms permit users 13-18 with parental/guardian consent, adhering to Under-18 API safety and child protection guidance.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://openai.com/policies/terms-of-use',
+    eligibility_notes: '미성년자 지원 가능하나 보호자 동의 확인 및 운영상 안전 장치 준수 필요.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://platform.openai.com/docs/models',
@@ -116,10 +123,10 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     pricing: {
       per_minute_usd: 0.003,
       free_tier_available: false,
-      notes: '초저비용 경량 전사. 분당 $0.0030.',
+      notes: '초저비용 경량 전사. 분당 $0.0030. API 데이터 모델 학습 제외.',
     },
     role_in_benchmark: 'LOW_COST_BASELINE',
-    notes: '비용 최적화 저비용 전용 전사 베이스라인.',
+    notes: '비용 최적화 저비용 전용 전사 베이스라인. 상용 프로덕션 ASR 저비용 후보.',
   },
   {
     provider: 'on_device',
@@ -127,6 +134,11 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     display_name: 'Android On-Device SpeechRecognizer',
     capability: 'TRANSCRIPTION_DEDICATED',
     lifecycle_status: 'ACTIVE',
+    product_eligibility: 'ELIGIBLE',
+    minor_access_policy: 'Local on-device processing only, no cloud network transmission, no age restrictions.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://developer.android.com/reference/android/speech/SpeechRecognizer',
+    eligibility_notes: '기기 로컬 처리로 외부 데이터 전송이 없으며 연령 제한 제약 없음. 단, createOnDeviceSpeechRecognizer 계약 준수 필수.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://developer.android.com/reference/android/speech/SpeechRecognizer',
@@ -138,14 +150,45 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
       notes: '온디바이스 로컬 처리 (외부 API 비용 $0).',
     },
     role_in_benchmark: 'DEVICE_BASELINE',
-    notes: '로컬 무과금 베이스라인. 클라우드 ASR과 동일한 지원성을 가정하지 않으며 기기 제조사/언어팩 설치 상태/런타임 가용성에 의존함을 명시.',
+    notes: '로컬 무과금 베이스라인. SpeechRecognizer.isOnDeviceRecognitionAvailable(context) == true 및 SpeechRecognizer.createOnDeviceSpeechRecognizer(context) 계약 필수.',
+  },
+  {
+    provider: 'google',
+    model_id: 'gemini-3.5-transcribe',
+    display_name: 'Google Gemini 3.5 Transcribe (Research Only)',
+    capability: 'TRANSCRIPTION_DEDICATED',
+    lifecycle_status: 'ACTIVE',
+    product_eligibility: 'RESEARCH_ONLY',
+    minor_access_policy: 'Google Generative AI standard terms prohibit applications targeted at or likely accessed by users under 18 years of age.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://ai.google.dev/terms',
+    eligibility_notes: '제품의 만 19세 미만 지원 요구사항(PRODUCT_SUPPORTS_USERS_UNDER_18 = true)과 충돌하여 상용 프로덕션 후보에서 제외됨. 단순 연구/비교 목적으로만 레지스트리에 보존.',
+    checked_at: '2026-09-18',
+    pricing_snapshot_date: '2026-09-18',
+    documentation_url: 'https://ai.google.dev/gemini-api/docs/models/gemini-3.5-transcribe',
+    pricing_url: 'https://ai.google.dev/gemini-api/docs/pricing#gemini-35-transcribe',
+    pricing_basis: 'per_minute',
+    pricing: {
+      per_minute_usd: 0.005, // Blended rate: $2.00/1M audio input tokens (~$0.003/min) + $12.00/1M text output tokens (~$0.002/min)
+      input_per_million_tokens_usd: 2.00,
+      output_per_million_tokens_usd: 12.00,
+      free_tier_available: true,
+      notes: 'Paid tier에서는 prompt/response를 모델 개선 학습에 사용하지 않으나 남용 모니터링을 위해 제한적 로깅 가능 (자동 ZDR 보장과 동일하지 않음). Unpaid tier는 학습/인간검수 가능하므로 개인 음성 전송 절대 금지.',
+    },
+    role_in_benchmark: 'OPTIONAL_EXPLORATORY',
+    notes: 'Google 전용 음성 전사 모델. 정책 제약으로 인해 상용 후보 제외, 연구 전용.',
   },
   {
     provider: 'google',
     model_id: 'gemini-3.8-flash',
-    display_name: 'Google Gemini 3.8 Flash (Direct Audio Understanding)',
+    display_name: 'Google Gemini 3.8 Flash (Direct Audio Understanding - Research Only)',
     capability: 'AUDIO_UNDERSTANDING_EXPLORATORY',
     lifecycle_status: 'ACTIVE',
+    product_eligibility: 'RESEARCH_ONLY',
+    minor_access_policy: 'Google Generative AI standard terms prohibit use by users under 18.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://ai.google.dev/terms',
+    eligibility_notes: '미성년자 지원 제약 및 탐색적 오디오 이해 모드로 인해 상용 프로덕션 후보에서 제외.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash',
@@ -155,74 +198,26 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
       input_per_million_tokens_usd: 0.75, // Standard promotional pricing through Dec 31, 2026
       output_per_million_tokens_usd: 3.75,
       free_tier_available: true,
-      notes: '전용 ASR이 아닌 멀티모달 오디오 토큰 직접 입력 (초당 약 25 토큰). 2026-12-31까지 프로모션 단가.',
+      notes: '전용 ASR이 아닌 멀티모달 오디오 토큰 직접 입력 (초당 약 25 토큰). Paid Services는 모델 학습에 사용되지 않으나 abuse monitoring 로깅 가능.',
     },
     role_in_benchmark: 'OPTIONAL_EXPLORATORY',
-    notes: '탐색적 후보: 일반 멀티모달 오디오 이해 모드. 전용 STT 기능(단어 타임스탬프, 화자 분리, 어휘 바이어싱)은 지원하지 않음.',
+    notes: '탐색적 후보: 일반 멀티모달 오디오 이해 모드. 전용 STT 기능 미지원 및 정책 제약으로 연구용 분류.',
   },
 
   // ==========================================
-  // 2. GEN Screening Candidates (대본 생성 및 코칭 분석 — 6개 확정 후보)
+  // 2. GEN Candidates (대본 생성 및 코칭 분석)
   // ==========================================
-  {
-    provider: 'google',
-    model_id: 'gemini-3.8-flash',
-    display_name: 'Google Gemini 3.8 Flash',
-    capability: 'GEN',
-    lifecycle_status: 'ACTIVE',
-    checked_at: '2026-09-18',
-    pricing_snapshot_date: '2026-09-18',
-    documentation_url: 'https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash',
-    pricing_url: 'https://ai.google.dev/gemini-api/docs/pricing#gemini-38-flash',
-    pricing_basis: 'per_1m_tokens',
-    pricing: {
-      input_per_million_tokens_usd: 0.75,
-      output_per_million_tokens_usd: 3.75,
-      free_tier_available: true,
-      notes: '표준 유료 티어: 입력 $0.75/1M, 출력 $3.75/1M (2026년 12월 31일까지 프로모션 적용). Paid Tier는 학습 미사용.',
-    },
-    reasoning_config: {
-      reasoning_mode: 'thinking',
-      thinking_level: 'low_or_default',
-      default_or_explicit: 'explicit',
-      max_output_tokens: 4096,
-      structured_output_supported: true,
-    },
-    role_in_benchmark: 'PRIMARY_CANDIDATE',
-    notes: 'Google 고지능 Flash 모델. 구조화 JSON 스키마 및 근거 인용 1순위 후보.',
-  },
-  {
-    provider: 'google',
-    model_id: 'gemini-3.5-flash-lite',
-    display_name: 'Google Gemini 3.5 Flash-Lite',
-    capability: 'GEN',
-    lifecycle_status: 'ACTIVE',
-    checked_at: '2026-09-18',
-    pricing_snapshot_date: '2026-09-18',
-    documentation_url: 'https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite',
-    pricing_url: 'https://ai.google.dev/gemini-api/docs/pricing#gemini-35-flash-lite',
-    pricing_basis: 'per_1m_tokens',
-    pricing: {
-      input_per_million_tokens_usd: 0.30,
-      output_per_million_tokens_usd: 2.50,
-      free_tier_available: true,
-      notes: '표준 유료 티어: 입력 $0.30/1M, 출력 $2.50/1M. 고처리량 초경량 텍스트 생성.',
-    },
-    reasoning_config: {
-      reasoning_mode: 'minimal',
-      default_or_explicit: 'default',
-      max_output_tokens: 4096,
-      structured_output_supported: true,
-    },
-    role_in_benchmark: 'LOW_COST_BASELINE',
-    notes: '초저비용/고속 대본 생성 베이스라인.',
-  },
   {
     provider: 'openai',
     model_id: 'gpt-5.6-luna',
     display_name: 'OpenAI GPT-5.6 Luna',
     capability: 'GEN',
     lifecycle_status: 'ACTIVE',
+    product_eligibility: 'ELIGIBLE_WITH_REQUIREMENTS',
+    minor_access_policy: 'OpenAI terms permit users 13-18 with parental/guardian consent, adhering to Under-18 API safety and child protection guidance.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://openai.com/policies/terms-of-use',
+    eligibility_notes: '미성년자 사용 가능하나 보호자 동의 확인 및 Under-18 API 운영 가이드라인 준수 필수.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://platform.openai.com/docs/models',
@@ -232,7 +227,7 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
       input_per_million_tokens_usd: 0.20,
       output_per_million_tokens_usd: 1.20,
       free_tier_available: false,
-      notes: 'OpenAI 최신 초경량 고효율 모델: 입력 $0.20/1M, 출력 $1.20/1M.',
+      notes: 'OpenAI 최신 초경량 고효율 모델: 입력 $0.20/1M, 출력 $1.20/1M. API 데이터 모델 학습 제외.',
     },
     reasoning_config: {
       reasoning_mode: 'minimal',
@@ -241,7 +236,7 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
       structured_output_supported: true,
     },
     role_in_benchmark: 'PRIMARY_CANDIDATE',
-    notes: 'OpenAI 진영 최저비용 1순위 후보.',
+    notes: 'OpenAI 진영 최저비용 1순위 상용 프로덕션 후보.',
   },
   {
     provider: 'openai',
@@ -249,6 +244,11 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     display_name: 'OpenAI GPT-5.6 Sol',
     capability: 'GEN',
     lifecycle_status: 'ACTIVE',
+    product_eligibility: 'ELIGIBLE_WITH_REQUIREMENTS',
+    minor_access_policy: 'OpenAI terms permit users 13-18 with parental/guardian consent, adhering to Under-18 API safety and child protection guidance.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://openai.com/policies/terms-of-use',
+    eligibility_notes: '미성년자 사용 가능하나 보호자 동의 확인 및 Under-18 API 가이드라인 준수 필수.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://platform.openai.com/docs/models',
@@ -276,6 +276,11 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     display_name: 'Anthropic Claude Haiku 4.5',
     capability: 'GEN',
     lifecycle_status: 'ACTIVE',
+    product_eligibility: 'ELIGIBLE_WITH_REQUIREMENTS',
+    minor_access_policy: 'Anthropic commercial terms require age assurance, parental consent for minors where applicable, safety guardrails, and compliance with child privacy laws.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://www.anthropic.com/legal/commercial-terms',
+    eligibility_notes: '미성년자 지원 가능하나 연령 확인(age assurance), 콘텐츠 모니터링, 아동 개인정보 보호 규정 준수 필요.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://docs.anthropic.com/en/docs/models-overview',
@@ -285,7 +290,7 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
       input_per_million_tokens_usd: 1.00,
       output_per_million_tokens_usd: 5.00,
       free_tier_available: false,
-      notes: 'Anthropic 현행 고속 경량 모델: 입력 $1.00/1M, 출력 $5.00/1M.',
+      notes: 'Anthropic 현행 고속 경량 모델: 입력 $1.00/1M, 출력 $5.00/1M. 상용 고객 입력/출력 모델 학습 미사용.',
     },
     reasoning_config: {
       reasoning_mode: 'standard',
@@ -294,7 +299,7 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
       structured_output_supported: true,
     },
     role_in_benchmark: 'PRIMARY_CANDIDATE',
-    notes: 'Anthropic 진영 고속/비용효율 후보.',
+    notes: 'Anthropic 진영 고속/비용효율 상용 프로덕션 후보.',
   },
   {
     provider: 'anthropic',
@@ -302,16 +307,21 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     display_name: 'Anthropic Claude Sonnet 5',
     capability: 'GEN',
     lifecycle_status: 'ACTIVE',
+    product_eligibility: 'ELIGIBLE_WITH_REQUIREMENTS',
+    minor_access_policy: 'Anthropic commercial terms require age assurance, parental consent for minors where applicable, safety guardrails, and compliance with child privacy laws.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://www.anthropic.com/legal/commercial-terms',
+    eligibility_notes: '미성년자 사용 가능하나 연령 확인 및 아동 보호 요구조건 충족 필요.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://docs.anthropic.com/en/docs/models-overview',
     pricing_url: 'https://www.anthropic.com/pricing',
     pricing_basis: 'per_1m_tokens',
     pricing: {
-      input_per_million_tokens_usd: 3.00,
-      output_per_million_tokens_usd: 15.00,
+      input_per_million_tokens_usd: 2.00,
+      output_per_million_tokens_usd: 10.00,
       free_tier_available: false,
-      notes: 'Anthropic 현행 주력 모델: 표준 단가 입력 $3.00/1M, 출력 $15.00/1M (2026년 8월 31일 출시 프로모션 $2.00/$10.00 종료 후 현행 표준 요율).',
+      notes: 'Anthropic 현행 주력 모델: 2026-08-10 공식 업데이트로 영구 표준 단가 입력 $2.00/1M, 출력 $10.00/1M 확정 적용 ($3/$15 복귀 아님). 상용 API 입력/출력 모델 학습 미사용.',
     },
     reasoning_config: {
       reasoning_mode: 'standard',
@@ -320,7 +330,70 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
       structured_output_supported: true,
     },
     role_in_benchmark: 'FRONTIER_BASELINE',
-    notes: 'Anthropic 주력 모델. 공식 문서 검증 결과 8월 프로모션 종료 후 $3.00/$15.00 표준 요율 적용 확인.',
+    notes: 'Anthropic 주력 모델. 2026-08-10 공식 업데이트 기준 영구 단가 $2.00/$10.00 확정.',
+  },
+  {
+    provider: 'google',
+    model_id: 'gemini-3.8-flash',
+    display_name: 'Google Gemini 3.8 Flash (Research Only)',
+    capability: 'GEN',
+    lifecycle_status: 'ACTIVE',
+    product_eligibility: 'RESEARCH_ONLY',
+    minor_access_policy: 'Google Generative AI standard terms prohibit applications targeted at or likely accessed by users under 18 years of age.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://ai.google.dev/terms',
+    eligibility_notes: '제품의 만 19세 미만 지원 원칙(PRODUCT_SUPPORTS_USERS_UNDER_18 = true)에 따라 상용 프로덕션 후보에서 제외. 단순 연구/비교 목적으로만 레지스트리에 보존.',
+    checked_at: '2026-09-18',
+    pricing_snapshot_date: '2026-09-18',
+    documentation_url: 'https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash',
+    pricing_url: 'https://ai.google.dev/gemini-api/docs/pricing#gemini-38-flash',
+    pricing_basis: 'per_1m_tokens',
+    pricing: {
+      input_per_million_tokens_usd: 0.75,
+      output_per_million_tokens_usd: 3.75,
+      free_tier_available: true,
+      notes: '표준 유료 티어: 입력 $0.75/1M, 출력 $3.75/1M (2026년 12월 31일까지 프로모션 적용). Paid Tier는 모델 개선 학습 미사용이나 abuse monitoring 목적 로깅 가능 (자동 ZDR 보장과 동일하지 않음). Unpaid Tier는 모델 학습/인간 검수 가능하므로 개인 데이터 전송 절대 금지.',
+    },
+    reasoning_config: {
+      reasoning_mode: 'thinking',
+      thinking_level: 'low_or_default',
+      default_or_explicit: 'explicit',
+      max_output_tokens: 4096,
+      structured_output_supported: true,
+    },
+    role_in_benchmark: 'PRIMARY_CANDIDATE',
+    notes: 'Google 고지능 Flash 모델. 미성년자 지원 정책 제약으로 상용 후보 제외, 연구 전용.',
+  },
+  {
+    provider: 'google',
+    model_id: 'gemini-3.5-flash-lite',
+    display_name: 'Google Gemini 3.5 Flash-Lite (Research Only)',
+    capability: 'GEN',
+    lifecycle_status: 'ACTIVE',
+    product_eligibility: 'RESEARCH_ONLY',
+    minor_access_policy: 'Google Generative AI standard terms prohibit applications targeted at or likely accessed by users under 18 years of age.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://ai.google.dev/terms',
+    eligibility_notes: '제품의 만 19세 미만 지원 원칙에 따라 상용 프로덕션 후보에서 제외 (연구용).',
+    checked_at: '2026-09-18',
+    pricing_snapshot_date: '2026-09-18',
+    documentation_url: 'https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite',
+    pricing_url: 'https://ai.google.dev/gemini-api/docs/pricing#gemini-35-flash-lite',
+    pricing_basis: 'per_1m_tokens',
+    pricing: {
+      input_per_million_tokens_usd: 0.30,
+      output_per_million_tokens_usd: 2.50,
+      free_tier_available: true,
+      notes: '표준 유료 티어: 입력 $0.30/1M, 출력 $2.50/1M. Paid Tier는 학습 미사용이나 abuse monitoring 로깅 가능.',
+    },
+    reasoning_config: {
+      reasoning_mode: 'minimal',
+      default_or_explicit: 'default',
+      max_output_tokens: 4096,
+      structured_output_supported: true,
+    },
+    role_in_benchmark: 'LOW_COST_BASELINE',
+    notes: '초저비용/고속 대본 생성 베이스라인. 미성년자 지원 정책 제약으로 연구 전용.',
   },
 
   // ==========================================
@@ -332,6 +405,11 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     display_name: 'OpenAI GPT-5.6 Terra',
     capability: 'GEN',
     lifecycle_status: 'ACTIVE',
+    product_eligibility: 'ELIGIBLE_WITH_REQUIREMENTS',
+    minor_access_policy: 'OpenAI terms permit users 13-18 with parental/guardian consent.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://openai.com/policies/terms-of-use',
+    eligibility_notes: '중간 밸런스 참고용 메타데이터.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://platform.openai.com/docs/models',
@@ -356,6 +434,11 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     display_name: 'Anthropic Claude 3.7 Sonnet (Retired)',
     capability: 'GEN',
     lifecycle_status: 'RETIRED',
+    product_eligibility: 'INELIGIBLE',
+    minor_access_policy: 'Model is retired and inactive.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://docs.anthropic.com/en/docs/models-overview',
+    eligibility_notes: '2026년 2월 19일부로 공식 퇴역하여 호출 불가.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://docs.anthropic.com/en/docs/models-overview',
@@ -374,6 +457,11 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     display_name: 'Anthropic Claude 3.5 Haiku (Retired)',
     capability: 'GEN',
     lifecycle_status: 'RETIRED',
+    product_eligibility: 'INELIGIBLE',
+    minor_access_policy: 'Model is retired and inactive.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://docs.anthropic.com/en/docs/models-overview',
+    eligibility_notes: '2026년 2월 19일부로 공식 퇴역하여 호출 불가.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://docs.anthropic.com/en/docs/models-overview',
@@ -392,6 +480,11 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     display_name: 'Anthropic Claude 3.5 Sonnet (Retired)',
     capability: 'GEN',
     lifecycle_status: 'RETIRED',
+    product_eligibility: 'INELIGIBLE',
+    minor_access_policy: 'Model is retired and inactive.',
+    terms_checked_at: '2026-09-18',
+    terms_url: 'https://docs.anthropic.com/en/docs/models-overview',
+    eligibility_notes: '공식 퇴역 모델로 호출 불가.',
     checked_at: '2026-09-18',
     pricing_snapshot_date: '2026-09-18',
     documentation_url: 'https://docs.anthropic.com/en/docs/models-overview',
@@ -406,6 +499,61 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
   },
 ];
 
+// =========================================================================
+// 5. Android On-Device SpeechRecognizer Strict Contract
+// =========================================================================
+export type LocalAsrStatus = 'AVAILABLE' | 'NOT_AVAILABLE' | 'NOT_TESTED';
+
+export interface OnDeviceSpeechRecognizerContract {
+  readonly availability_check_method: 'isOnDeviceRecognitionAvailable';
+  readonly required_factory_method: 'createOnDeviceSpeechRecognizer';
+  readonly forbidden_fallback_method: 'createSpeechRecognizer';
+  readonly status_when_unavailable: 'NOT_AVAILABLE';
+  readonly disallow_network_fallback_as_local: true;
+}
+
+export const ANDROID_ON_DEVICE_ASR_CONTRACT: OnDeviceSpeechRecognizerContract = {
+  availability_check_method: 'isOnDeviceRecognitionAvailable',
+  required_factory_method: 'createOnDeviceSpeechRecognizer',
+  forbidden_fallback_method: 'createSpeechRecognizer',
+  status_when_unavailable: 'NOT_AVAILABLE',
+  disallow_network_fallback_as_local: true,
+};
+
+/**
+ * Android On-Device SpeechRecognizer 계약 준수 검증 헬퍼
+ */
+export function verifyOnDeviceSpeechRecognizerContract(options: {
+  isOnDeviceRecognitionAvailable: boolean;
+  usedFactoryMethod: string;
+}): {
+  status: LocalAsrStatus;
+  valid_local_run: boolean;
+  rejection_reason?: string;
+} {
+  if (options.usedFactoryMethod !== 'createOnDeviceSpeechRecognizer') {
+    return {
+      status: 'NOT_AVAILABLE',
+      valid_local_run: false,
+      rejection_reason: `Generic recognizer factory '${options.usedFactoryMethod}' cannot be counted as a local baseline. Must use 'createOnDeviceSpeechRecognizer'.`,
+    };
+  }
+  if (!options.isOnDeviceRecognitionAvailable) {
+    return {
+      status: 'NOT_AVAILABLE',
+      valid_local_run: false,
+      rejection_reason: 'SpeechRecognizer.isOnDeviceRecognitionAvailable returned false. On-device recognition is unavailable on this device.',
+    };
+  }
+  return {
+    status: 'AVAILABLE',
+    valid_local_run: true,
+  };
+}
+
+// =========================================================================
+// 6. Staged Benchmark Run Matrix Breakdown
+// =========================================================================
 export interface BenchmarkStageRunMatrix {
   readonly stage_name: string;
   readonly stage_number: 1 | 2 | 3;
@@ -418,36 +566,35 @@ export interface BenchmarkStageRunMatrix {
   readonly billable_gen_analyze_practice_calls: number;
   readonly total_billable_external_calls: number;
   readonly total_local_runs: number;
+  readonly estimated_envelope_cost_usd: number;
   readonly purpose: string;
 }
 
 /**
- * 단계별 실행 매트릭스 정의
+ * 단계별 실행 매트릭스 정의 (v1.2 Production Eligible Candidates Only)
  * 
- * 산출 근거:
+ * 산출 근거 (Google Research-Only 모델 기본 매트릭스 제외):
  * - Stage 1 (Smoke):
  *   - ASR: 5 클립
- *     - Cloud ASR 3개 모델 (Gemini 3.5 Transcribe, GPT Transcribe, GPT-4o-mini Transcribe) = 15 calls
- *     - Local ASR 1개 모델 (Android SpeechRecognizer) = 5 runs (비용 $0)
- *     - Exploratory ASR 1개 모델 (Gemini 3.8 Flash Audio) = 5 calls (선택적)
+ *     - Cloud ASR 2개 프로덕션 후보 (GPT Transcribe, GPT-4o-mini Transcribe) = 10 calls
+ *     - Local ASR 1개 모델 (Android SpeechRecognizer) = max 5 runs (비용 $0, 가용성 검증 필수)
  *   - GEN: 8 픽스처
- *     - 6개 활성 screening GEN 모델 × 8 픽스처 × 1 스타일 = 48 calls (Generate Answer)
- *     - 6개 활성 screening GEN 모델 × 4 연습 시나리오 = 24 calls (Analyze Practice 계약 검증)
- *     - 계: 72 billable GEN calls
- *   - Total Billable (Exploratory 제외): 15 (ASR) + 72 (GEN) = 87 calls
- *   - Total Billable (Exploratory 포함): 87 + 5 = 92 calls
+ *     - 4개 활성 상용 프로덕션 GEN 모델 × 8 픽스처 = 32 calls (Generate Answer)
+ *     - 4개 활성 상용 프로덕션 GEN 모델 × 4 연습 시나리오 = 16 calls (Analyze Practice 계약 검증)
+ *     - 계: 48 billable GEN calls
+ *   - Total Billable: 10 (ASR) + 48 (GEN) = 58 calls
+ *   - Total Local Runs: max 5 (가용성 실패 시 0/NOT_AVAILABLE)
  * 
  * - Stage 2 (Screening):
  *   - ASR: 20 클립 (AUDIO_GOLD_CORPUS_V1 전수)
- *     - Cloud ASR 3개 모델 = 60 calls
- *     - Local ASR 1개 모델 = 20 runs (비용 $0)
- *     - Exploratory ASR 1개 모델 = 20 calls (선택적)
+ *     - Cloud ASR 2개 프로덕션 후보 = 40 calls
+ *     - Local ASR 1개 모델 = max 20 runs (비용 $0)
  *   - GEN: 32 픽스처 (TEXT_GOLD_CORPUS_V1 전수)
- *     - 6개 활성 screening GEN 모델 × 32 픽스처 × 1 스타일 = 192 calls (Generate Answer)
- *     - 6개 활성 screening GEN 모델 × 8 대표 연습 픽스처 = 48 calls (Analyze Practice)
- *     - 계: 240 billable GEN calls
- *   - Total Billable (Exploratory 제외): 60 (ASR) + 240 (GEN) = 300 calls
- *   - Total Billable (Exploratory 포함): 300 + 20 = 320 calls
+ *     - 4개 활성 상용 프로덕션 GEN 모델 × 32 픽스처 = 128 calls (Generate Answer)
+ *     - 4개 활성 상용 프로덕션 GEN 모델 × 8 대표 연습 픽스처 = 32 calls (Analyze Practice)
+ *     - 계: 160 billable GEN calls
+ *   - Total Billable: 40 (ASR) + 160 (GEN) = 200 calls
+ *   - Total Local Runs: max 20
  */
 export const BENCHMARK_STAGES_V1: Record<string, BenchmarkStageRunMatrix> = {
   STAGE_1_SMOKE: {
@@ -455,28 +602,30 @@ export const BENCHMARK_STAGES_V1: Record<string, BenchmarkStageRunMatrix> = {
     stage_number: 1,
     asr_clip_count: 5,
     gen_fixture_count: 8,
-    billable_cloud_asr_calls: 15,
+    billable_cloud_asr_calls: 10,
     local_asr_runs: 5,
-    optional_exploratory_asr_calls: 5,
-    billable_gen_generate_answer_calls: 48,
-    billable_gen_analyze_practice_calls: 24,
-    total_billable_external_calls: 87, // 15 cloud ASR + 48 gen answer + 24 analyze practice
+    optional_exploratory_asr_calls: 0,
+    billable_gen_generate_answer_calls: 32,
+    billable_gen_analyze_practice_calls: 16,
+    total_billable_external_calls: 58, // 10 cloud ASR + 32 gen answer + 16 analyze practice
     total_local_runs: 5,
-    purpose: 'SDK/API 연결, JSON 스키마 유효성, 계약 준수 사전 점검 (최소 비용 검증)',
+    estimated_envelope_cost_usd: 0.59,
+    purpose: 'SDK/API 연결, JSON 스키마 유효성, 미성년자 지원 적격 모델 계약 준수 사전 점검 (최소 비용 검증)',
   },
   STAGE_2_SCREENING: {
     stage_name: 'Stage 2 — Screening',
     stage_number: 2,
     asr_clip_count: 20,
     gen_fixture_count: 32,
-    billable_cloud_asr_calls: 60,
+    billable_cloud_asr_calls: 40,
     local_asr_runs: 20,
-    optional_exploratory_asr_calls: 20,
-    billable_gen_generate_answer_calls: 192,
-    billable_gen_analyze_practice_calls: 48,
-    total_billable_external_calls: 300, // 60 cloud ASR + 192 gen answer + 48 analyze practice
+    optional_exploratory_asr_calls: 0,
+    billable_gen_generate_answer_calls: 128,
+    billable_gen_analyze_practice_calls: 32,
+    total_billable_external_calls: 200, // 40 cloud ASR + 128 gen answer + 32 analyze practice
     total_local_runs: 20,
-    purpose: 'AUDIO_GOLD_CORPUS_V1 20개 및 TEXT_GOLD_CORPUS_V1 32개 전수 평가로 탈락 후보 제거 및 Shortlist 압축',
+    estimated_envelope_cost_usd: 2.01,
+    purpose: 'AUDIO_GOLD_CORPUS_V1 20개 및 TEXT_GOLD_CORPUS_V1 32개 전수 평가로 적격 후보 Shortlist 압축',
   },
   STAGE_3_CONFIRMATION: {
     stage_name: 'Stage 3 — Confirmation',
@@ -490,19 +639,125 @@ export const BENCHMARK_STAGES_V1: Record<string, BenchmarkStageRunMatrix> = {
     billable_gen_analyze_practice_calls: 60,
     total_billable_external_calls: 340,
     total_local_runs: 20,
+    estimated_envelope_cost_usd: 2.50,
     purpose: 'Screening 통과 최종 shortlist 대상 확장 60건 평가 및 simple/rich 스타일 최종 실증 및 E2E 결합 검증',
   },
 };
 
+// =========================================================================
+// 7. Deterministic Cost Estimation Helper & Assumptions
+// =========================================================================
+export const COST_ENVELOPE_ASSUMPTIONS = {
+  GENERATE_ANSWER: {
+    input_tokens: 1000,
+    output_tokens: 1200,
+  },
+  ANALYZE_PRACTICE: {
+    input_tokens: 1200,
+    output_tokens: 1000,
+  },
+  ASR_STAGE_1_TOTAL_MINUTES: 1.1,
+  ASR_STAGE_2_TOTAL_MINUTES: 4.4,
+};
+
+export interface StageCostCalculationDetail {
+  readonly stage_number: 1 | 2;
+  readonly total_audio_minutes: number;
+  readonly asr_cloud_cost_usd: number;
+  readonly gen_answer_cost_usd: number;
+  readonly gen_analyze_cost_usd: number;
+  readonly total_estimated_envelope_cost_usd: number;
+  readonly rounded_display_cost_usd: number;
+  readonly breakdown_by_model: Record<string, number>;
+}
+
+/**
+ * 레지스트리 단가와 실행 매트릭스를 기반으로 deterministic 비용 봉투를 계산하는 헬퍼
+ */
+export function calculateEstimatedEnvelopeCost(stageNumber: 1 | 2): StageCostCalculationDetail {
+  const runnableAsr = getActiveRunnableCandidates('TRANSCRIPTION_DEDICATED').filter(
+    m => m.pricing_basis === 'per_minute'
+  );
+  const runnableGen = getActiveRunnableCandidates('GEN');
+
+  const totalAudioMinutes = stageNumber === 1
+    ? COST_ENVELOPE_ASSUMPTIONS.ASR_STAGE_1_TOTAL_MINUTES
+    : COST_ENVELOPE_ASSUMPTIONS.ASR_STAGE_2_TOTAL_MINUTES;
+
+  const stage = stageNumber === 1
+    ? BENCHMARK_STAGES_V1.STAGE_1_SMOKE
+    : BENCHMARK_STAGES_V1.STAGE_2_SCREENING;
+
+  // 1. ASR 계산
+  let asrCloudCost = 0;
+  const breakdown: Record<string, number> = {};
+
+  for (const model of runnableAsr) {
+    const rate = model.pricing.per_minute_usd ?? 0;
+    const cost = totalAudioMinutes * rate;
+    asrCloudCost += cost;
+    breakdown[model.model_id] = (breakdown[model.model_id] ?? 0) + cost;
+  }
+
+  // 2. GEN 계산
+  let genAnswerCost = 0;
+  let genAnalyzeCost = 0;
+
+  const genAnswerCallsPerModel = stage.billable_gen_generate_answer_calls / runnableGen.length;
+  const genAnalyzeCallsPerModel = stage.billable_gen_analyze_practice_calls / runnableGen.length;
+
+  for (const model of runnableGen) {
+    const inputRate = model.pricing.input_per_million_tokens_usd ?? 0;
+    const outputRate = model.pricing.output_per_million_tokens_usd ?? 0;
+
+    // Generate Answer
+    const answerInputM = (genAnswerCallsPerModel * COST_ENVELOPE_ASSUMPTIONS.GENERATE_ANSWER.input_tokens) / 1_000_000;
+    const answerOutputM = (genAnswerCallsPerModel * COST_ENVELOPE_ASSUMPTIONS.GENERATE_ANSWER.output_tokens) / 1_000_000;
+    const answerCost = answerInputM * inputRate + answerOutputM * outputRate;
+    genAnswerCost += answerCost;
+
+    // Analyze Practice
+    const analyzeInputM = (genAnalyzeCallsPerModel * COST_ENVELOPE_ASSUMPTIONS.ANALYZE_PRACTICE.input_tokens) / 1_000_000;
+    const analyzeOutputM = (genAnalyzeCallsPerModel * COST_ENVELOPE_ASSUMPTIONS.ANALYZE_PRACTICE.output_tokens) / 1_000_000;
+    const analyzeCost = analyzeInputM * inputRate + analyzeOutputM * outputRate;
+    genAnalyzeCost += analyzeCost;
+
+    breakdown[model.model_id] = (breakdown[model.model_id] ?? 0) + answerCost + analyzeCost;
+  }
+
+  const totalCost = asrCloudCost + genAnswerCost + genAnalyzeCost;
+  const roundedCost = Math.round(totalCost * 100) / 100;
+
+  return {
+    stage_number: stageNumber,
+    total_audio_minutes: totalAudioMinutes,
+    asr_cloud_cost_usd: asrCloudCost,
+    gen_answer_cost_usd: genAnswerCost,
+    gen_analyze_cost_usd: genAnalyzeCost,
+    total_estimated_envelope_cost_usd: totalCost,
+    rounded_display_cost_usd: roundedCost,
+    breakdown_by_model: breakdown,
+  };
+}
+
+// =========================================================================
+// 8. Filter Helpers (Production vs Research Only)
+// =========================================================================
 /**
  * 실행 가능한 활성 후보 모델 필터링
  * 
  * 엄격한 규칙:
- * 1. lifecycle_status가 반드시 'ACTIVE'여야 함 (RETIRED, EXPERIMENTAL 배제).
+ * 1. lifecycle_status가 반드시 'ACTIVE'여야 함 (RETIRED 배제).
  * 2. role_in_benchmark가 'RETIRED_ARCHIVE' 또는 'REFERENCE_TIER'인 모델 배제.
- * 3. capability 필터링 지원.
+ * 3. PRODUCT_SUPPORTS_USERS_UNDER_18 == true 일 때, options.includeResearchOnly가 false면
+ *    product_eligibility가 'RESEARCH_ONLY' 또는 'INELIGIBLE'인 모델은 프로덕션 실행 대상에서 엄격히 배제된다.
+ * 4. capability 필터링 지원.
  */
-export function getActiveRunnableCandidates(capability?: ModelCapability): CandidateModelInfo[] {
+export function getActiveRunnableCandidates(
+  capability?: ModelCapability,
+  options?: { includeResearchOnly?: boolean }
+): CandidateModelInfo[] {
+  const includeResearch = options?.includeResearchOnly ?? false;
   return BENCHMARK_MODEL_REGISTRY_V1.filter(m => {
     if (m.lifecycle_status !== 'ACTIVE') return false;
     if (m.role_in_benchmark === 'RETIRED_ARCHIVE' || m.role_in_benchmark === 'REFERENCE_TIER') {
@@ -511,6 +766,22 @@ export function getActiveRunnableCandidates(capability?: ModelCapability): Candi
     if (capability && m.capability !== capability) {
       return false;
     }
+    if (PRODUCT_SUPPORTS_USERS_UNDER_18 && !includeResearch) {
+      if (m.product_eligibility === 'RESEARCH_ONLY' || m.product_eligibility === 'INELIGIBLE') {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
+/**
+ * 단순 연구/비교 전용 후보 모델 필터링
+ */
+export function getResearchOnlyCandidates(capability?: ModelCapability): CandidateModelInfo[] {
+  return BENCHMARK_MODEL_REGISTRY_V1.filter(m => {
+    if (m.product_eligibility !== 'RESEARCH_ONLY') return false;
+    if (capability && m.capability !== capability) return false;
     return true;
   });
 }

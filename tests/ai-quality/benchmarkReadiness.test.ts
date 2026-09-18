@@ -12,9 +12,14 @@ import {
 } from './audio/audioManifest.v1';
 import { BENCHMARK_FIXTURES, TEXT_GOLD_CORPUS_V1 } from './fixtures/benchmarkCorpus';
 import {
+  ANDROID_ON_DEVICE_ASR_CONTRACT,
   BENCHMARK_MODEL_REGISTRY_V1,
   BENCHMARK_STAGES_V1,
+  calculateEstimatedEnvelopeCost,
   getActiveRunnableCandidates,
+  getResearchOnlyCandidates,
+  PRODUCT_SUPPORTS_USERS_UNDER_18,
+  verifyOnDeviceSpeechRecognizerContract,
 } from '../../src/ai/benchmark/modelRegistry.v1';
 import {
   computeNormalizedDistance,
@@ -179,9 +184,13 @@ describe('JM-P1B Benchmark Readiness & Integrity Suite (Re-audited v1.1)', () =>
   });
 
   // =========================================================================
-  // 4. Model Registry Re-audit & Retired Candidate Exclusion
+  // 4. Model Registry Re-audit & Under-18 Product Eligibility Gate
   // =========================================================================
-  describe('Model Registry Re-audit (2026-09-18 Snapshot)', () => {
+  describe('Model Registry Re-audit & Under-18 Product Eligibility Gate', () => {
+    test('PRODUCT_SUPPORTS_USERS_UNDER_18 is explicitly set to true', () => {
+      expect(PRODUCT_SUPPORTS_USERS_UNDER_18).toBe(true);
+    });
+
     test('Every candidate record contains required metadata fields and snapshot date 2026-09-18', () => {
       for (const model of BENCHMARK_MODEL_REGISTRY_V1) {
         expect(model.checked_at).toBe('2026-09-18');
@@ -190,21 +199,73 @@ describe('JM-P1B Benchmark Readiness & Integrity Suite (Re-audited v1.1)', () =>
         expect(model.pricing_url.trim()).not.toBe('');
         expect(model.pricing_basis).toBeDefined();
         expect(['per_minute', 'per_1m_tokens', 'on_device_free']).toContain(model.pricing_basis);
+        expect(model.product_eligibility).toBeDefined();
+        expect(['ELIGIBLE', 'ELIGIBLE_WITH_REQUIREMENTS', 'RESEARCH_ONLY', 'INELIGIBLE']).toContain(model.product_eligibility);
+        expect(model.minor_access_policy.trim()).not.toBe('');
+        expect(model.terms_checked_at).toBe('2026-09-18');
+        expect(model.terms_url.trim()).not.toBe('');
+        expect(model.eligibility_notes.trim()).not.toBe('');
       }
     });
 
-    test('Runnable candidates have lifecycle_status strictly equal to ACTIVE', () => {
+    test('Production runnable candidates must have lifecycle ACTIVE and satisfy product eligibility gate', () => {
       const runnable = getActiveRunnableCandidates();
-      expect(runnable.length).toBeGreaterThanOrEqual(9); // 4 ASR (3 cloud + 1 local) + 6 GEN
+      expect(runnable.length).toBe(7); // 3 ASR (2 cloud + 1 local) + 4 GEN
 
       for (const model of runnable) {
         expect(model.lifecycle_status).toBe('ACTIVE');
         expect(model.role_in_benchmark).not.toBe('RETIRED_ARCHIVE');
         expect(model.role_in_benchmark).not.toBe('REFERENCE_TIER');
+        expect(['ELIGIBLE', 'ELIGIBLE_WITH_REQUIREMENTS']).toContain(model.product_eligibility);
+        expect(model.product_eligibility).not.toBe('RESEARCH_ONLY');
+        expect(model.product_eligibility).not.toBe('INELIGIBLE');
       }
     });
 
-    test('Known retired/outdated models are strictly excluded from runnable candidate set', () => {
+    test('Google models are classified as RESEARCH_ONLY due to under-18 terms and excluded from production candidates', () => {
+      const runnable = getActiveRunnableCandidates();
+      const runnableIds = runnable.map(m => m.model_id);
+
+      // Google 모델들은 상용 프로덕션 runnable 후보에 절대 나타날 수 없음
+      expect(runnableIds).not.toContain('gemini-3.5-transcribe');
+      expect(runnableIds).not.toContain('gemini-3.8-flash');
+      expect(runnableIds).not.toContain('gemini-3.5-flash-lite');
+
+      // 그러나 연구 전용 레지스트리에는 등록되어 있음
+      const researchCandidates = getResearchOnlyCandidates();
+      const researchIds = researchCandidates.map(m => m.model_id);
+      expect(researchIds).toContain('gemini-3.5-transcribe');
+      expect(researchIds).toContain('gemini-3.8-flash');
+      expect(researchIds).toContain('gemini-3.5-flash-lite');
+
+      for (const m of researchCandidates) {
+        expect(m.product_eligibility).toBe('RESEARCH_ONLY');
+        expect(m.minor_access_policy).toContain('under 18');
+      }
+    });
+
+    test('Google candidates cannot be chosen as production winners', () => {
+      const allGoogle = BENCHMARK_MODEL_REGISTRY_V1.filter(m => m.provider === 'google');
+      expect(allGoogle.length).toBeGreaterThan(0);
+      for (const model of allGoogle) {
+        // 프로덕션 위너 조건은 ELIGIBLE 또는 ELIGIBLE_WITH_REQUIREMENTS 여야 함
+        const isEligibleForProduction = model.product_eligibility === 'ELIGIBLE' || model.product_eligibility === 'ELIGIBLE_WITH_REQUIREMENTS';
+        expect(isEligibleForProduction).toBe(false);
+      }
+    });
+
+    test('Google data handling notes distinguish Paid (no-training, logging possible) from Unpaid (training allowed)', () => {
+      const googleModels = BENCHMARK_MODEL_REGISTRY_V1.filter(m => m.provider === 'google');
+      for (const model of googleModels) {
+        // "Paid Tier = Zero Data Retention 보장" 같은 허위 등치 문구가 없어야 함
+        expect(model.pricing.notes).not.toContain('Zero Data Retention 보장');
+        expect(model.notes).not.toContain('Zero Data Retention 보장');
+        // Paid tier와 Unpaid tier의 실질 동작(로깅 가능성, 무료 티어 학습 사용 등)이 명시되어 있어야 함
+        expect(model.pricing.notes).toContain('Paid');
+      }
+    });
+
+    test('Known retired/outdated models are strictly excluded from runnable candidate set and marked INELIGIBLE', () => {
       const runnable = getActiveRunnableCandidates();
       const runnableIds = runnable.map(m => m.model_id);
 
@@ -220,32 +281,29 @@ describe('JM-P1B Benchmark Readiness & Integrity Suite (Re-audited v1.1)', () =>
       for (const retiredId of knownRetiredOrOutdated) {
         expect(runnableIds).not.toContain(retiredId);
       }
+
+      const retiredInRegistry = BENCHMARK_MODEL_REGISTRY_V1.filter(m => m.lifecycle_status === 'RETIRED');
+      for (const m of retiredInRegistry) {
+        expect(m.product_eligibility).toBe('INELIGIBLE');
+      }
     });
 
-    test('Active runnable ASR candidates include dedicated STT models and on-device baseline', () => {
+    test('Active production runnable ASR candidates strictly include 2 cloud + 1 local', () => {
       const activeAsr = getActiveRunnableCandidates('TRANSCRIPTION_DEDICATED');
       const modelIds = activeAsr.map(m => m.model_id);
 
       expect(modelIds).toEqual([
-        'gemini-3.5-transcribe',
         'gpt-transcribe',
         'gpt-4o-mini-transcribe',
         'android-speech-recognizer',
       ]);
-
-      // Gemini 3.8 Flash is classified as AUDIO_UNDERSTANDING_EXPLORATORY, not TRANSCRIPTION_DEDICATED
-      const exploratory = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === 'gemini-3.8-flash' && m.capability === 'AUDIO_UNDERSTANDING_EXPLORATORY');
-      expect(exploratory).toBeDefined();
-      expect(exploratory?.capability).toBe('AUDIO_UNDERSTANDING_EXPLORATORY');
     });
 
-    test('Active runnable GEN screening candidates strictly match the 6 target models', () => {
+    test('Active production runnable GEN screening candidates strictly match the 4 target models', () => {
       const activeGen = getActiveRunnableCandidates('GEN');
       const modelIds = activeGen.map(m => m.model_id);
 
       expect(modelIds).toEqual([
-        'gemini-3.8-flash',
-        'gemini-3.5-flash-lite',
         'gpt-5.6-luna',
         'gpt-5.6-sol',
         'claude-haiku-4-5-20251001',
@@ -253,97 +311,182 @@ describe('JM-P1B Benchmark Readiness & Integrity Suite (Re-audited v1.1)', () =>
       ]);
     });
 
-    test('Pricing for all 6 GEN candidates matches verified official documentation', () => {
+    test('Pricing for Claude Sonnet 5 is permanently $2.00 / $10.00 as of 2026-08-10 update', () => {
+      const sonnet = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === 'claude-sonnet-5')!;
+      expect(sonnet).toBeDefined();
+      expect(sonnet.pricing.input_per_million_tokens_usd).toBe(2.00);
+      expect(sonnet.pricing.output_per_million_tokens_usd).toBe(10.00);
+      expect(sonnet.pricing.notes).not.toContain('$3.00');
+      expect(sonnet.pricing.notes).not.toContain('$15.00');
+    });
+
+    test('Pricing for all 4 production GEN candidates matches verified official documentation', () => {
       const activeGen = getActiveRunnableCandidates('GEN');
 
-      // 1. Gemini 3.8 Flash ($0.75 / $3.75)
-      const gemini38 = activeGen.find(m => m.model_id === 'gemini-3.8-flash')!;
-      expect(gemini38.pricing.input_per_million_tokens_usd).toBe(0.75);
-      expect(gemini38.pricing.output_per_million_tokens_usd).toBe(3.75);
-
-      // 2. Gemini 3.5 Flash-Lite ($0.30 / $2.50)
-      const gemini35lite = activeGen.find(m => m.model_id === 'gemini-3.5-flash-lite')!;
-      expect(gemini35lite.pricing.input_per_million_tokens_usd).toBe(0.30);
-      expect(gemini35lite.pricing.output_per_million_tokens_usd).toBe(2.50);
-
-      // 3. GPT-5.6 Luna ($0.20 / $1.20)
+      // 1. GPT-5.6 Luna ($0.20 / $1.20)
       const gptLuna = activeGen.find(m => m.model_id === 'gpt-5.6-luna')!;
       expect(gptLuna.pricing.input_per_million_tokens_usd).toBe(0.20);
       expect(gptLuna.pricing.output_per_million_tokens_usd).toBe(1.20);
 
-      // 4. GPT-5.6 Sol ($4.00 / $20.00)
+      // 2. GPT-5.6 Sol ($4.00 / $20.00)
       const gptSol = activeGen.find(m => m.model_id === 'gpt-5.6-sol')!;
       expect(gptSol.pricing.input_per_million_tokens_usd).toBe(4.00);
       expect(gptSol.pricing.output_per_million_tokens_usd).toBe(20.00);
 
-      // 5. Claude Haiku 4.5 ($1.00 / $5.00)
+      // 3. Claude Haiku 4.5 ($1.00 / $5.00)
       const claudeHaiku = activeGen.find(m => m.model_id === 'claude-haiku-4-5-20251001')!;
       expect(claudeHaiku.pricing.input_per_million_tokens_usd).toBe(1.00);
       expect(claudeHaiku.pricing.output_per_million_tokens_usd).toBe(5.00);
 
-      // 6. Claude Sonnet 5 ($3.00 / $15.00 post-promotional standard)
+      // 4. Claude Sonnet 5 ($2.00 / $10.00)
       const claudeSonnet = activeGen.find(m => m.model_id === 'claude-sonnet-5')!;
-      expect(claudeSonnet.pricing.input_per_million_tokens_usd).toBe(3.00);
-      expect(claudeSonnet.pricing.output_per_million_tokens_usd).toBe(15.00);
+      expect(claudeSonnet.pricing.input_per_million_tokens_usd).toBe(2.00);
+      expect(claudeSonnet.pricing.output_per_million_tokens_usd).toBe(10.00);
+    });
+
+    test('OpenAI and Anthropic candidates document under-18 operational requirements', () => {
+      const productionGen = getActiveRunnableCandidates('GEN');
+      for (const m of productionGen) {
+        expect(m.product_eligibility).toBe('ELIGIBLE_WITH_REQUIREMENTS');
+        expect(m.minor_access_policy.length).toBeGreaterThan(10);
+        expect(m.terms_url).toMatch(/^https?:\/\//);
+        expect(m.eligibility_notes.length).toBeGreaterThan(10);
+      }
     });
   });
 
   // =========================================================================
-  // 5. Staged Benchmark Run Matrix Breakdown & Internal Consistency
+  // 5. Android On-Device SpeechRecognizer Strict Contract
   // =========================================================================
-  describe('Staged Benchmark Run Matrix Consistency', () => {
-    test('Stage 1 (Smoke) call counts are internally consistent', () => {
+  describe('Android On-Device SpeechRecognizer Strict Contract Enforcement', () => {
+    test('Contract explicitly requires isOnDeviceRecognitionAvailable and createOnDeviceSpeechRecognizer', () => {
+      expect(ANDROID_ON_DEVICE_ASR_CONTRACT.availability_check_method).toBe('isOnDeviceRecognitionAvailable');
+      expect(ANDROID_ON_DEVICE_ASR_CONTRACT.required_factory_method).toBe('createOnDeviceSpeechRecognizer');
+      expect(ANDROID_ON_DEVICE_ASR_CONTRACT.forbidden_fallback_method).toBe('createSpeechRecognizer');
+      expect(ANDROID_ON_DEVICE_ASR_CONTRACT.status_when_unavailable).toBe('NOT_AVAILABLE');
+      expect(ANDROID_ON_DEVICE_ASR_CONTRACT.disallow_network_fallback_as_local).toBe(true);
+    });
+
+    test('Generic createSpeechRecognizer cannot count as a local baseline', () => {
+      const result = verifyOnDeviceSpeechRecognizerContract({
+        isOnDeviceRecognitionAvailable: true,
+        usedFactoryMethod: 'createSpeechRecognizer',
+      });
+      expect(result.valid_local_run).toBe(false);
+      expect(result.status).toBe('NOT_AVAILABLE');
+      expect(result.rejection_reason).toContain('createOnDeviceSpeechRecognizer');
+    });
+
+    test('Unavailable on-device recognition returns status NOT_AVAILABLE', () => {
+      const result = verifyOnDeviceSpeechRecognizerContract({
+        isOnDeviceRecognitionAvailable: false,
+        usedFactoryMethod: 'createOnDeviceSpeechRecognizer',
+      });
+      expect(result.valid_local_run).toBe(false);
+      expect(result.status).toBe('NOT_AVAILABLE');
+      expect(result.rejection_reason).toContain('isOnDeviceRecognitionAvailable returned false');
+    });
+
+    test('Valid on-device recognizer passes verification', () => {
+      const result = verifyOnDeviceSpeechRecognizerContract({
+        isOnDeviceRecognitionAvailable: true,
+        usedFactoryMethod: 'createOnDeviceSpeechRecognizer',
+      });
+      expect(result.valid_local_run).toBe(true);
+      expect(result.status).toBe('AVAILABLE');
+      expect(result.rejection_reason).toBeUndefined();
+    });
+  });
+
+  // =========================================================================
+  // 6. Staged Benchmark Run Matrix Breakdown & Internal Consistency
+  // =========================================================================
+  describe('Staged Benchmark Run Matrix Consistency (Eligible Production Candidates)', () => {
+    test('Stage 1 (Smoke) call counts strictly equal 58 billable calls and max 5 local runs', () => {
       const s1 = BENCHMARK_STAGES_V1.STAGE_1_SMOKE;
       expect(s1.asr_clip_count).toBe(5);
       expect(s1.gen_fixture_count).toBe(8);
 
-      expect(s1.billable_cloud_asr_calls).toBe(15); // 5 clips * 3 cloud ASR models
+      expect(s1.billable_cloud_asr_calls).toBe(10); // 5 clips * 2 cloud ASR models
       expect(s1.local_asr_runs).toBe(5);            // 5 clips * 1 on-device
-      expect(s1.optional_exploratory_asr_calls).toBe(5);
+      expect(s1.optional_exploratory_asr_calls).toBe(0);
 
-      expect(s1.billable_gen_generate_answer_calls).toBe(48); // 8 fixtures * 6 GEN models
-      expect(s1.billable_gen_analyze_practice_calls).toBe(24); // 4 practice * 6 GEN models
+      expect(s1.billable_gen_generate_answer_calls).toBe(32); // 8 fixtures * 4 GEN models
+      expect(s1.billable_gen_analyze_practice_calls).toBe(16); // 4 practice * 4 GEN models
 
       expect(s1.total_billable_external_calls).toBe(
         s1.billable_cloud_asr_calls +
         s1.billable_gen_generate_answer_calls +
         s1.billable_gen_analyze_practice_calls
       );
-      expect(s1.total_billable_external_calls).toBe(87);
+      expect(s1.total_billable_external_calls).toBe(58);
       expect(s1.total_local_runs).toBe(5);
     });
 
-    test('Stage 2 (Screening) call counts are internally consistent', () => {
+    test('Stage 2 (Screening) call counts strictly equal 200 billable calls and max 20 local runs', () => {
       const s2 = BENCHMARK_STAGES_V1.STAGE_2_SCREENING;
       expect(s2.asr_clip_count).toBe(20);
       expect(s2.gen_fixture_count).toBe(32);
 
-      expect(s2.billable_cloud_asr_calls).toBe(60);  // 20 clips * 3 cloud ASR models
+      expect(s2.billable_cloud_asr_calls).toBe(40);  // 20 clips * 2 cloud ASR models
       expect(s2.local_asr_runs).toBe(20);            // 20 clips * 1 on-device
-      expect(s2.optional_exploratory_asr_calls).toBe(20);
+      expect(s2.optional_exploratory_asr_calls).toBe(0);
 
-      expect(s2.billable_gen_generate_answer_calls).toBe(192); // 32 fixtures * 6 GEN models
-      expect(s2.billable_gen_analyze_practice_calls).toBe(48); // 8 practice * 6 GEN models
+      expect(s2.billable_gen_generate_answer_calls).toBe(128); // 32 fixtures * 4 GEN models
+      expect(s2.billable_gen_analyze_practice_calls).toBe(32); // 8 practice * 4 GEN models
 
       expect(s2.total_billable_external_calls).toBe(
         s2.billable_cloud_asr_calls +
         s2.billable_gen_generate_answer_calls +
         s2.billable_gen_analyze_practice_calls
       );
-      expect(s2.total_billable_external_calls).toBe(300);
+      expect(s2.total_billable_external_calls).toBe(200);
       expect(s2.total_local_runs).toBe(20);
     });
   });
 
   // =========================================================================
-  // 6. Operation Cost Summary & Statistical Terminology Enforcement
+  // 7. Deterministic Cost Estimation Helper & Report Consistency
   // =========================================================================
-  describe('Operation Cost Summary & Observed Critical Errors Format', () => {
+  describe('Deterministic Cost Estimation Helper & Matrix Consistency', () => {
+    test('calculateEstimatedEnvelopeCost derives deterministic cost for Stage 1 (~$0.59)', () => {
+      const detail = calculateEstimatedEnvelopeCost(1);
+      expect(detail.stage_number).toBe(1);
+      expect(detail.total_audio_minutes).toBe(1.1);
+      expect(detail.asr_cloud_cost_usd).toBeCloseTo(0.00825, 5);
+      expect(detail.gen_answer_cost_usd).toBeCloseTo(0.40512, 4);
+      expect(detail.gen_analyze_cost_usd).toBeCloseTo(0.17936, 4);
+      expect(detail.total_estimated_envelope_cost_usd).toBeCloseTo(0.59273, 4);
+      expect(detail.rounded_display_cost_usd).toBe(0.59);
+
+      // Matrix stage value and calculated cost must strictly match
+      expect(BENCHMARK_STAGES_V1.STAGE_1_SMOKE.estimated_envelope_cost_usd).toBe(detail.rounded_display_cost_usd);
+    });
+
+    test('calculateEstimatedEnvelopeCost derives deterministic cost for Stage 2 (~$2.01)', () => {
+      const detail = calculateEstimatedEnvelopeCost(2);
+      expect(detail.stage_number).toBe(2);
+      expect(detail.total_audio_minutes).toBe(4.4);
+      expect(detail.asr_cloud_cost_usd).toBeCloseTo(0.033, 4);
+      expect(detail.gen_answer_cost_usd).toBeCloseTo(1.62048, 4);
+      expect(detail.gen_analyze_cost_usd).toBeCloseTo(0.35872, 4);
+      expect(detail.total_estimated_envelope_cost_usd).toBeCloseTo(2.0122, 4);
+      expect(detail.rounded_display_cost_usd).toBe(2.01);
+
+      // Matrix stage value and calculated cost must strictly match
+      expect(BENCHMARK_STAGES_V1.STAGE_2_SCREENING.estimated_envelope_cost_usd).toBe(detail.rounded_display_cost_usd);
+    });
+  });
+
+  // =========================================================================
+  // 8. Operation Cost Summary, Reasoning Tracking, & Zero Inference Calls
+  // =========================================================================
+  describe('Operation Cost Summary, Reasoning Tracking, & Zero Inference Calls', () => {
     test('calculateOperationCostSummary computes cost per validated success correctly', () => {
       const mockLogs: TelemetryLog[] = [
         {
-          provider: 'google',
-          model: 'gemini-3.5-transcribe',
+          provider: 'openai',
+          model: 'gpt-transcribe',
           operation: 'transcription',
           started_at: '2026-09-18T10:00:00Z',
           finished_at: '2026-09-18T10:00:01Z',
@@ -354,8 +497,8 @@ describe('JM-P1B Benchmark Readiness & Integrity Suite (Re-audited v1.1)', () =>
           schema_validation_result: 'passed',
         },
         {
-          provider: 'google',
-          model: 'gemini-3.5-transcribe',
+          provider: 'openai',
+          model: 'gpt-transcribe',
           operation: 'transcription',
           started_at: '2026-09-18T10:00:02Z',
           finished_at: '2026-09-18T10:00:03Z',
@@ -374,6 +517,31 @@ describe('JM-P1B Benchmark Readiness & Integrity Suite (Re-audited v1.1)', () =>
       expect(summary.cost_per_validated_success_usd).toBe(0.004); // 0.004 / 1
       expect(summary.observed_critical_errors).toBe(0);
       expect(summary.observed_critical_error_description).toBe('0 / 2 observed critical failures');
+    });
+
+    test('TelemetryLog supports execution, reasoning, and token tracking fields', () => {
+      const logWithReasoning: TelemetryLog = {
+        provider: 'anthropic',
+        model: 'claude-sonnet-5',
+        operation: 'answer_generation',
+        started_at: '2026-09-18T10:00:00Z',
+        finished_at: '2026-09-18T10:00:02Z',
+        latency_ms: 2000,
+        retry_count: 0,
+        success_or_failure: 'success',
+        schema_validation_result: 'passed',
+        reasoning_mode: 'standard',
+        thinking_level: 'default',
+        max_output_tokens: 4096,
+        actual_input_tokens: 950,
+        actual_output_tokens: 1120,
+        reasoning_tokens: 0,
+        actual_provider_cost: 0.0131,
+      };
+
+      expect(logWithReasoning.reasoning_mode).toBe('standard');
+      expect(logWithReasoning.actual_input_tokens).toBe(950);
+      expect(logWithReasoning.actual_provider_cost).toBe(0.0131);
     });
   });
 });

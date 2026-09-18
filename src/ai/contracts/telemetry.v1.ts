@@ -23,6 +23,14 @@ export interface TelemetryLog {
   success_or_failure: 'success' | 'failure';
   schema_validation_result: 'passed' | 'failed';
   error_code?: string;
+  // Execution & Reasoning tracking (추론 설정 및 실측 토큰/비용 불확실성 추적)
+  reasoning_mode?: string;
+  thinking_level?: string;
+  max_output_tokens?: number;
+  actual_input_tokens?: number;
+  actual_output_tokens?: number;
+  reasoning_tokens?: number;
+  actual_provider_cost?: number;
 }
 
 /**
