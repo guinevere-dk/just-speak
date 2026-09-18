@@ -67,3 +67,53 @@ export function validateTelemetryLog(log: any): ValidationResult {
 
   return { valid: errors.length === 0, errors };
 }
+
+/**
+ * 벤치마크 및 운영 비용/성공률 지표 요약 인터페이스
+ */
+export interface OperationCostSummary {
+  readonly operation: PipelineOperation | 'e2e';
+  readonly total_attempts: number;
+  readonly validated_successes: number;
+  readonly observed_critical_errors: number;
+  readonly observed_critical_error_description: string; // e.g., "0 / 20 observed critical failures"
+  readonly total_cost_usd: number;
+  readonly cost_per_validated_success_usd: number | null;
+}
+
+/**
+ * Telemetry 로그 목록으로부터 작업별(ASR, GEN, E2E) 비용 및 검증 성공당 실질 비용 산출
+ */
+export function calculateOperationCostSummary(
+  logs: TelemetryLog[],
+  operation: PipelineOperation | 'e2e',
+  criticalErrorCount: number = 0
+): OperationCostSummary {
+  const targetLogs = operation === 'e2e' 
+    ? logs 
+    : logs.filter(l => l.operation === operation);
+
+  const totalAttempts = targetLogs.length;
+  const validatedSuccesses = targetLogs.filter(
+    l => l.success_or_failure === 'success' && l.schema_validation_result === 'passed'
+  ).length;
+
+  const totalCostUsd = targetLogs.reduce(
+    (sum, l) => sum + (l.provider_reported_cost || 0), 
+    0
+  );
+
+  const costPerValidatedSuccess = validatedSuccesses > 0
+    ? totalCostUsd / validatedSuccesses
+    : null;
+
+  return {
+    operation,
+    total_attempts: totalAttempts,
+    validated_successes: validatedSuccesses,
+    observed_critical_errors: criticalErrorCount,
+    observed_critical_error_description: `${criticalErrorCount} / ${totalAttempts} observed critical failures`,
+    total_cost_usd: totalCostUsd,
+    cost_per_validated_success_usd: costPerValidatedSuccess,
+  };
+}

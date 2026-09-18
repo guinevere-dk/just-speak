@@ -3,7 +3,7 @@
 - **문서 ID**: JM-P1A-AI-QUALITY-SPIKE
 - **작성일자**: 2026-09-18
 - **대상 브랜치**: `p1-ai-quality-spike`
-- **기준 P0 커밋**: `110de15052a3c9ba25c4c6a58bb23114241203f5` (Tag: `jm-p0-local-foundation-pass`)
+- **기준 P0 커밋**: `110de15052a3c9ba25c4c6a58bb23114241203f5` (Annotated Tag Object: `130b8ceb54853bd3514201ed96759880e3c2c493`, Tag: `jm-p0-local-foundation-pass`)
 - **판정**: **`P1A_AI_QUALITY_SPIKE_PASS` (AI 파이프라인 계약, 32개 벤치마크 코퍼스, 평가 루브릭 및 런타임 방어체계 확립 완료)**
 
 ---
@@ -125,23 +125,27 @@ P1A의 목적은 실제 외부 AI API(Gemini, OpenAI, Claude 등)를 앱에 붙�
 
 ---
 
-## 6. 벤치마크 픽스처 코퍼스 (Benchmark Corpus - 32 items)
+## 6. 텍스트 골드 코퍼스 (TEXT_GOLD_CORPUS_V1 - 32 items)
 
 위치: `tests/ai-quality/fixtures/benchmarkCorpus.ts`
 
-### 6.1 카테고리 구성 (최소 30건 요건 충족: 총 32건)
+### 6.1 성격 및 경계 정의
+- 본 32개 픽스처는 **`TEXT_GOLD_CORPUS_V1`**로 명명하며, **P1B-GEN (골드 텍스트 기반 대본 생성 및 코칭 평가)** 전용 데이터셋이다.
+- **ASR(음성 인식) 벤치마크가 아님**: 음성 인식 성능 측정은 별도로 설계된 `AUDIO_GOLD_CORPUS_V1`(20개 클립)을 통해 수행되며, ASR 오류를 텍스트 생성 모델 오류로 전가하지 않는다.
+
+### 6.2 카테고리 구성 (최소 30건 요건 충족: 총 32건)
 1. **Korean only (7건)**: 순수 한국어 이야기로 구성된 질문 (최소 5건 충족)
 2. **English only (7건)**: 순수 영어 발화로 구성된 질문 (최소 5건 충족)
 3. **Korean + English mixed (18건)**: 한영 혼합 발화로 구성된 질문 (최소 10건 충족)
 
-### 6.2 교차 검증 태그 분포
+### 6.3 교차 검증 태그 분포
 - `self_correction` (자기 정정): 11건 (예: "20분... 아니 40분", "JFK... not JFK, Newark", "이탈리아... 아니 취소")
 - `negation` (부정 및 취소): 19건 (예: "안 팔아요", "전혀 안 달아요", "never go back", "결국 못 갔다")
 - `number` (숫자, 금액, 연도, 기간): 21건 (예: "2만원", "$300", "2020년(6년 전)", "90분", "3박 4일")
 - `proper_noun` (고유명사, 지명, 상표): 17건 (예: "강남역", "제주도", "Dune 2", "Sony", "Starbucks", "Duolingo")
 - `incomplete_sentence` (불완전한/말줄임 구어): 4건 (예: "...그냥 힘들어요", "...delivery food 시켜 먹거나...")
 
-### 6.3 정답 유일성 강제 배제 원칙
+### 6.4 정답 유일성 강제 배제 원칙
 - 특정 영문 대본 1개만을 유일한 정답으로 강제하지 않음.
 - 대신 `facts_that_must_be_preserved` (보존 필수 사실)와 `forbidden_inferences` (금지된 날조 추론)를 정의하여, 자연스러운 표현의 다양성은 허용하되 사실 왜곡은 철저히 걸러냄.
 
@@ -164,8 +168,8 @@ P1A의 목적은 실제 외부 AI API(Gemini, OpenAI, Claude 등)를 앱에 붙�
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────┐
-│ CRITICAL (치명적 오류 - 배포 불가 / 0건 허용)                                   │
-│ - visited → did not visit 등 부정/긍정 반전                                   │
+│ CRITICAL (치명적 오류 - 배포 불가 / 0 / N observed critical failures 엄격 적용)  │
+│ - visited → did not visit 등 부정/긍정 반전 (SEMANTIC_REVERSAL)               │
 │ - 인물/장소/숫자/금액의 임의 발명 및 날조                                      │
 │ - 실제 발화에 없는 문장을 "사용자가 잘 쓴 표현"이라고 칭찬                     │
 │ - 제시된 질문과 완전히 다른 주제에 대해 답변 (Off-topic)                       │
@@ -192,7 +196,7 @@ P1A의 목적은 실제 외부 AI API(Gemini, OpenAI, Claude 등)를 앱에 붙�
 - **계측 필드**:
   - `provider`: AI 공급사 식별자
   - `model`: 모델명
-  - `operation`: `'transcription' | 'answer_generation' | 'practice_analysis'`
+  - `operation`: `'transcription' | 'answer_generation' | 'practice_analysis'` (작업별 비용/성공률 독립 산출)
   - `started_at`, `finished_at`: ISO 8601 타임스탬프
   - `latency_ms`: 처리 소요 시간 (밀리초)
   - `input_units_or_tokens`, `output_units_or_tokens`: 실제 공급사 제공 토큰 수
@@ -200,30 +204,31 @@ P1A의 목적은 실제 외부 AI API(Gemini, OpenAI, Claude 등)를 앱에 붙�
   - `retry_count`: 재시도 횟수
   - `success_or_failure`: `'success' | 'failure'`
   - `schema_validation_result`: `'passed' | 'failed'`
+- **비용 집계 분리**:
+  - `ASR validated success cost`
+  - `GEN validated success cost`
+  - `E2E validated success cost`
 - **개인정보 보호 불변 규칙**:
   - 사용자의 원문 텍스트, 녹음 파일 경로, 대본 본문 등 민감한 개인 식별 데이터는 텔레메트리 로그 페이로드에 절대 복제하지 않는다 (`validateTelemetryLog`에서 누출 검사 강제).
 
 ---
 
-## 9. P1B 실제 모델 비교 실험 계획 (Proposed P1B Benchmark Plan)
+## 9. P1B 실험 설계 및 상세 프로토콜 연계 (P1B Staged Benchmark Connection)
 
-P1A에서 완성된 계약과 픽스처를 바탕으로, 향후 P1B 착수 시 다음 절차로 실제 모델 비교를 수행한다:
+P1B의 구체적인 실험 계획은 3개 독립 층위(ASR / GEN / E2E)와 단계별(Smoke -> Screening -> Confirmation) 프로토콜로 정밀 개편되었으며, 상세 명세는 **`docs/P1B_BENCHMARK_PROTOCOL.md`**에 기술되어 있다.
 
-1. **평가 대상 후보군**:
-   - Google Gemini 계열 (Gemini 1.5 Flash, Gemini 1.5 Pro 등)
-   - OpenAI 계열 (GPT-4o mini, GPT-4o 등)
-   - Anthropic Claude 계열 (Claude 3.5 Haiku, Claude 3.5 Sonnet 등)
-2. **평가 데이터셋**:
-   - P1A 32개 픽스처 코퍼스 + 추가 확장 검증 데이터 (총 60개 입력 × simple/rich 2개 스타일 = 120회 평가)
-3. **핵심 비교 메트릭**:
-   - `Critical Error Rate` (치명적 오류 발생률: 0% 달성 필수)
-   - `Major Error Rate` (주요 오류 발생률)
-   - `Fact Preservation Rate` (사실 보존율)
-   - `Question Fit Rate` (질문 적합률)
-   - `Coach Grounding Integrity` (코치 메모 근거 무결성)
-   - `Median Latency (ms)` (중위 응답 지연)
-   - **`Cost per Validated Success` (검증을 완벽히 통과한 결과 1건당 실질 비용)**:
-     - 단순 단가가 싼 모델이 아니라, 스키마 위반이나 허위 인용으로 재시도/폐기되는 비용을 포함한 "성공 1건당 총원가"를 기준으로 최종 선정한다.
+1. **실험 3계층 분리**:
+   - **P1B-ASR**: 실제 음성 (`AUDIO_GOLD_CORPUS_V1` 20개) -> `TranscriptRaw` (STT 단독 정확도)
+   - **P1B-GEN**: 골드 텍스트 (`TEXT_GOLD_CORPUS_V1` 32개) -> `AnswerGeneration` / `PracticeAnalysis` (ASR 무관 LLM 단독 품질)
+   - **P1B-E2E**: 실제 음성 -> ASR -> 대본/분석 (선택된 조합 최종 검증)
+2. **2026-09-18 활성 모델 스냅샷 (Re-audited)**:
+   - ASR 후보: `gemini-3.5-transcribe`, `gpt-transcribe`, `gpt-4o-mini-transcribe`, `android-speech-recognizer` (온디바이스 베이스라인), `gemini-3.8-flash` (오디오 직접이해 탐색)
+   - GEN 후보: `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gpt-5.6-luna`, `gpt-5.6-sol`, `claude-haiku-4-5-20251001`, `claude-sonnet-5` (퇴역된 Claude 3.5/3.7 구형 모델 및 비활성 모델 배제)
+3. **핵심 게이트 및 통계 용어 기준**:
+   - `OBSERVED_CRITICAL_ERRORS == 0` (표본 결과는 `0 / N observed critical failures`로 표기하며, 표본 무결점을 운영 환경 오류율 0%로 과대 해석하지 않음)
+   - `SEMANTIC_REVERSAL` 발생 시 WER 무관 즉시 탈락
+   - `Cost per Validated Success` 독립 산출
+   - 상세 프로토콜 및 P0 해시 정합성(실제 타겟 커밋 `110de15052...`와 과거 메모 유령 해시 오탈자 규명)은 `docs/P1B_BENCHMARK_PROTOCOL.md` 참조
 
 ---
 

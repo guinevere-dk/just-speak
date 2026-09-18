@@ -1,6 +1,12 @@
 /**
  * benchmarkCorpus.ts
- * P1A AI 품질 검증용 고정 텍스트 픽스처 코퍼스 (총 32건)
+ * TEXT_GOLD_CORPUS_V1 — 텍스트 생성/분석(GEN) 품질 검증용 고정 텍스트 픽스처 코퍼스 (총 32건)
+ * 
+ * 용도 및 제품 경계:
+ * - P1B-GEN 전용 벤치마크 데이터셋 (Gold Transcript -> AnswerGeneration / PracticeAnalysis)
+ * - 사실 보존(Fact Preservation), 질문 적합성(Question Fit), 날조 방지(No Hallucination),
+ *   교정 정확도(Correction Accuracy), 스타일 차별화(Style Differentiation), 근거 기반 코칭(Evidence-grounded Coaching) 검증.
+ * - 주의: 본 코퍼스는 ASR(음성 인식) 벤치마크가 아니며, ASR 오류가 배제된 완벽한 텍스트 입력 조건에서의 LLM 품질을 측정한다.
  * 
  * 카테고리 구성:
  * - Korean only: 7건 (최소 5건 충족)
@@ -837,3 +843,8 @@ export const BENCHMARK_FIXTURES: BenchmarkFixture[] = [
     severity_if_violated: 'CRITICAL',
   },
 ];
+
+/**
+ * TEXT_GOLD_CORPUS_V1 공식 별칭 export
+ */
+export const TEXT_GOLD_CORPUS_V1 = BENCHMARK_FIXTURES;
