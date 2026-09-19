@@ -44,21 +44,20 @@
   - 외부 유료 AI API 호출 0건, API 키 요구/저장 없음, 비용 0원 유지
   - P0 SQLite DB 스키마 및 Git 태그(`jm-p0-local-foundation-pass`) 불변 유지
 
-## 3. P1B 단계: JM-P1B-STAGE2-EVALUATION-LOCK (Stage 2 평가 계약 및 실험 무결성 잠금)
-- **상태**: **`P1B_STAGE2_EVALUATION_CONTRACT_LOCKED` (Stage 1 공식 종료, Stage 2 평가 계약 및 데이터 경계 전면 잠금, Stage 2는 `NOT_STARTED`)**
+## 3. P1B 단계: JM-P1B-STAGE2-EXECUTION-READINESS (Stage 2 스크리닝 실행 인프라 및 체크포인트 잠금)
+- **상태**: **`P1B_STAGE2_EXECUTION_INFRASTRUCTURE_LOCKED` (전용 러너 구축, 280회 호출계획 확정, 체크포인트/재개 멱등성 보장, $0.00 유지, Stage 2는 `NOT_STARTED`)**
 - **완료 범위**:
-  - **ASR 쇼트리스트 교정**: Stage 1 실측 계약 검증이 완료된 `gpt-transcribe` ($0.0045/분) 및 `gpt-4o-mini-transcribe` ($0.0030/분) 확정.
-  - **로컬 ASR 베이스라인 확정**: `android-speech-recognizer` (온디바이스 가용성 및 동일 음성 주입 검증 시 `COMPARABLE`, 미검증 시 `NOT_COMPARABLE`, Stage 2 비차단). 미구현된 Whisper 베이스라인 일체 배제.
-  - **Stage 1 실측 지출 계보 (Provenance) 확정**: 9개 실행 아티팩트로부터 직접 도출된 실측 원장 총계 **$0.12704 USD** 검증.
-  - **실전 분석 8개 픽스처 전면 고정**: `FIX-KO-01`, `FIX-KO-03`, `FIX-EN-01`, `FIX-EN-03`, `FIX-MIX-01`, `FIX-MIX-08`, `FIX-MIX-14`, `FIX-MIX-16` 사전 고정 및 커버리지/메타데이터 완비 (체리피킹 원천 차단).
-  - **2단계 평가 구조 확립**: Machine Hard Gates (결정론적 관문 8종) + Quality Review (1–5 척도 앵커 정의 7개 차원).
-  - **할루시네이션 심각도 분리**: `NONE`, `MINOR`, `MAJOR`, `CRITICAL` 4단계 체계 (CRITICAL은 validated success 즉시 탈락).
-  - **휴먼 블라인드 리뷰 워크로드 사전 확정**: 총 120개 결과물 (AnswerGen 12개 픽스처 × 6모델 = 72개 + PracticeAnalysis 8개 픽스처 × 6모델 = 48개). 공급사/모델/비용/지연시간 완전 은닉 블라인드 패킷 구조화.
-  - **모델 레벨 다차원 메트릭**: 신뢰성, 품질, 지연시간, 비용 4개 축 독립 평가 (임의의 가중치 합산 총점 금지).
-  - **연구용 모델(`deepseek-flash`, `openai/gpt-oss-120b`) 거버넌스**: 동일 품질 루브릭 평가하되 `RESEARCH_ONLY` 라벨 유지 (프로덕션 자동 승격 불가, 실제 오디오 전송 절대 금지).
-  - **Jev 의사결정 레이블 연계 스키마 구축**: Stage 2 완료 후 Jev 레이블 산출 시퀀스 고정.
+  - **Stage 2 전용 러너 분리**: Stage 1 러너와 분리된 전용 러너(`src/ai/benchmark/stage2Runner.v1.ts`) 및 CLI 스크립트(`scripts/runStage2Benchmark.ts`) 구축.
+  - **불변 매니페스트 및 결정론적 280-Call Plan**: `CALL-0001`~`CALL-0280` 사전 생성, SHA-256 고정 (GEN 240회 + ASR 40회).
+  - **체크포인트 원자적 저장 및 멱등 재개**: `artifacts/p1b-stage2/<run-id>/results/CALL-xxxx.json` 기반, 중단 후 재개 시 완료된 호출 절대 중복 실행 방지, 자동 재시도 0회 (`automatic_retries = 0`).
+  - **예산 장부 (`Stage2BudgetLedger`)**: Stage 1 지출($0.12704)과 분리된 $2.50 상한 장부 운용, 호출 전 예약금 검증.
+  - **공급사 서킷 브레이커 (`Stage2CircuitBreaker`)**: 2개 개별 픽스처 연속 시스템 오류(인증/결제/엔드포인트) 발생 시 후속 호출 자동 스킵.
+  - **블라인드 리뷰 매핑 및 패킷 생성기**: 사전 120개 결과물(AnswerGen 72 + PracticeAnalysis 48) 익명 ID(`OUTPUT-001`~`OUTPUT-120`) 무작위 셔플 및 메타데이터(제공사/모델/비용/지연시간) 완전 은닉 패킷 생성.
+  - **리뷰어 캘리브레이션 및 12건 반복 일관성 게이트**: 5개 캘리브레이션 기준 예제, 12건(10%) 2차 평가 및 90% 이상 일관성 게이트(`within_1_agreement >= 90%`).
+  - **자동 중재 큐 & Jev 레이블 게이트**: 치명적 결함 발생 시 중재 큐 격리 및 스크리닝 완료(`STAGE2_SCREENING_COMPLETE`) 후에만 Jev 레이블 추출 허용.
+  - **문서화**: `docs/P1B_STAGE2_EXECUTION_PROTOCOL.md`, `docs/P1B_STAGE2_HUMAN_REVIEW_PROTOCOL.md` 신규 발행.
 - **외부 경계 및 무과금 준수**:
-  - 신규 외부 추론 호출 0건, 추가 비용 $0.00, Stage 2 승인 플래그 `STAGE2_USER_BUDGET_APPROVED = false` 유지.
+  - 신규 외부 추론 호출 0건, 추가 비용 $0.00, Stage 2 승인 플래그 `STAGE2_USER_BUDGET_APPROVED = false` 엄격 유지 (`--execute` 입력 시에도 자동 차단).
 
 ## 4. 남은 V1 기능 (P1B 완료 이후 마일스톤)
 - P1B Stage 2 (Screening) 280회 호출 실행 (사용자 별도 예산 승인 후)
@@ -81,5 +80,5 @@
   - 휴먼 블라인드 리뷰: 사전 고정 120개 결과물
   - 예산 하드 캡: **$2.50 USD** (예상 비용 ~$1.21 USD, 보수적 봉투 ~$1.94 USD)
   - 데이터 경계: 연구용 모델(DeepSeek/Groq) 비식별 텍스트 전용, 실제 오디오 전송 절대 금지
-- 사용자 승인 완료 시 Stage 2 Screening 스크립트 작성 및 단계적 실행 착수
+- 사용자 승인 완료 시 Stage 2 Screening 스크립트 실행 착수 (`npx ts-node scripts/runStage2Benchmark.ts --execute`)
 

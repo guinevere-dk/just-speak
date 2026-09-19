@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-09-19T12:48:22.618Z",
-  "total_entries": 26,
+  "generated_at": "2026-09-19T12:58:37.144Z",
+  "total_entries": 25,
   "cumulative_observed_spend_usd": 0.12704,
   "stage1_hard_cap_usd": 2,
   "remaining_budget_usd": 1.87296,
@@ -500,34 +500,6 @@
       "error_message": "alibaba Chat Completions GEN error (400): {\"error\":{\"message\":\"Workspace endpoint is invalid.\",\"id\":\"fd26304e-6b51-969b-b4a6-b2b233e69198\",\"type\":\"invalid_request_error\",\"code\":\"invalid_parameter_error\"}}"
     },
     {
-      "entry_id": "stage1_qwen_retest_1789820583369_call_1",
-      "run_id": "stage1_qwen_retest_1789820583369",
-      "timestamp": "2026-09-19T12:48:22.618Z",
-      "provider": "alibaba",
-      "model_id": "qwen3.7-plus",
-      "operation": "answer_generation",
-      "fixture_id": "FIX-KO-01",
-      "contract_version": "v2",
-      "prompt_sha256": "88e49cc64f9e0138852b0ec219f98e8ca14a9d45f58d4097e8fa84cbb9a87b0c",
-      "schema_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
-      "http_status": 403,
-      "schema_valid": false,
-      "contract_valid": false,
-      "evidence_ref_valid": false,
-      "materialization_success": false,
-      "sentences_count": 0,
-      "evidence_quote_count": 0,
-      "latency_ms": 115,
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "estimated_cost_usd": 0,
-      "eligibility": "RESEARCH_ONLY",
-      "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
-      "status_classification": "INCONCLUSIVE_ACCESS",
-      "error_taxonomy": "AUTH_ERROR",
-      "error_message": "alibaba Chat Completions GEN error (403): {\"error\":{\"message\":\"Access to model denied. Please make sure you are eligible for using the model.\",\"id\":\"b76f13c4-5d8f-9528-924b-86a69ecc2125\",\"type\":\"AccessDenied.Unpurchased\",\"code\":\"AccessDenied.Unpurchased\"}}"
-    },
-    {
       "entry_id": "stage1_canary_1789793495329_call_1",
       "run_id": "stage1_canary_1789793495329",
       "timestamp": "2026-09-19T04:52:34.000Z",
@@ -945,19 +917,17 @@
       "status_classification": "INCONCLUSIVE_ACCESS",
       "contract_v2_answer_generation": {
         "tested": true,
-        "sample_count": 3,
+        "sample_count": 2,
         "pass_count": 0,
         "observed_latencies_ms": [
           389,
-          111,
-          115
+          111
         ],
         "observed_costs_usd": [
           0,
-          0,
           0
         ],
-        "last_status": "FAIL_403"
+        "last_status": "FAIL_400"
       },
       "practice_analysis": {
         "tested": true,
