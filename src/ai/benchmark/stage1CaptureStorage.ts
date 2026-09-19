@@ -225,6 +225,15 @@ export class Stage1CaptureStorageService {
   }
 
   /**
+   * 5개 피스처 전체를 초기 상태로 리셋 (재녹음용)
+   */
+  async resetAllForRecapture(): Promise<Stage1CaptureStorageFile> {
+    const initial = this.createInitialState();
+    await this.saveState(initial);
+    return initial;
+  }
+
+  /**
    * 상태를 디스크에 직렬화 저장
    */
   async saveState(state: Stage1CaptureStorageFile): Promise<void> {

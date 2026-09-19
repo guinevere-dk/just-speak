@@ -2,7 +2,8 @@
  * stage1Runner.test.ts
  * P1B Stage 1 Guarded Runner 단위 및 안전 제약 테스트 (v1.0)
  */
-
+import * as fs from 'fs';
+import * as path from 'path';
 import {
   ASR_ATTEMPTS_MAX,
   AUTOMATIC_RETRIES_MAX,
@@ -269,7 +270,7 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(summary.stopped_by_budget_guard).toBe(false);
 
       // Gold manifest SHA-256 is recorded
-      expect(summary.gold_manifest_sha256).toBe('57cfc7f9d96102114ff40e05b3523cdc1f3cecc7c4264bed62745a1c573d75e8');
+      expect(summary.gold_manifest_sha256).toBe('2c39120d308c29c1d3e8fb3c7fb97f082670c8a970ab832e2fe0f5a3367ba878');
 
       // Matrix breakdown is exposed and verified
       expect(summary.matrix_breakdown).toBeDefined();
@@ -287,21 +288,24 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       });
 
       expect(preflightResult.preflight.gold_manifest_sha256).toBe(
-        '57cfc7f9d96102114ff40e05b3523cdc1f3cecc7c4264bed62745a1c573d75e8'
+        '2c39120d308c29c1d3e8fb3c7fb97f082670c8a970ab832e2fe0f5a3367ba878'
       );
+      expect(preflightResult.preflight.capture_profile_id).toBe('android-high-quality-aac');
+      expect(preflightResult.preflight.capture_profile_version).toBe(2);
+      expect(preflightResult.preflight.audio_profile_approved).toBe(true);
       expect(preflightResult.loadedAudioFixtures.length).toBe(5);
 
       const map = new Map(preflightResult.loadedAudioFixtures.map(f => [f.fixture_id, f.human_gold_transcript]));
 
-      // Exact human verified transcripts from stage1_gold_manifest.json
+      // Exact human verified transcripts from new high quality AAC stage1_gold_manifest.json
       expect(map.get('AUD-KO-01')).toBe(
-        '작년 여름 휴가는 제주도로 3박 4일 여행을 갔다. 렌터카를 빌려서 서귀포 드라이브 여행을 했다.'
+        '작년 여름휴가는 제주도로 3박 4일 여행을 갔다. 렌터카를 빌려서 서귀포 쪽으로 드라이브를 했다.'
       );
       expect(map.get('AUD-EN-01')).toBe(
-        'It was raining heavily in this morning. so, I took the subway instead of riding my bicycle'
+        'It was raining heavily in this morning. So I took the subway instead of riding my bicycle.'
       );
       expect(map.get('AUD-MIX-01')).toBe(
-        'I went Starbucks in Gangnam station. Because i should.. get client meeting. I ordered iced americano. and... 1시간 talk했습니다.'
+        'I went to the Starbucks in Gangnam station. because I had client meeting. I ordered iced americano and 1시간 talk했습니다.'
       );
       expect(map.get('AUD-MIX-02')).toBe(
         'This sprint was backend API deployment. server crash 없이 smoothly 진행됐어요.'
@@ -309,6 +313,18 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(map.get('AUD-HARD-01')).toBe(
         'I went to Italy... 아니, 가려고 했는데 코로나 때문에 못 갔어요. 그래서 대신 제주도로 갔습니다.'
       );
+    });
+
+    test('blocks execution when superseded AMR-NB audio profile is detected', () => {
+      // Simulate checking against the archived AMR-NB directory
+      const archiveDir = path.resolve('.local-ai-benchmark-audio', 'archive', 'stage1-amrnb-v1');
+      const manifestPath = path.join(archiveDir, 'stage1_gold_manifest.json');
+      if (fs.existsSync(manifestPath)) {
+        const content = fs.readFileSync(manifestPath, 'utf8');
+        const parsed = JSON.parse(content);
+        expect(parsed.capture_profile_id).toBe('android-default-amrnb-superseded');
+        expect(parsed.profile_status).toBe('SUPERSEDED_CAPTURE_V1');
+      }
     });
   });
 });

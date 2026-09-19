@@ -66,7 +66,7 @@ async function main() {
     }
 
     console.log('\n================================================================');
-    if (summary.preflight_status === 'READY_FOR_EXECUTION' || summary.is_dry_run) {
+    if (summary.preflight_status === 'READY_FOR_EXECUTION') {
       console.log('Result: PASS / READY');
       process.exit(0);
     } else {

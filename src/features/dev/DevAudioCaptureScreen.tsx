@@ -70,6 +70,14 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
   // Human Verification Form State
   const [transcriptInput, setTranscriptInput] = useState<string>('');
 
+  // Diagnostic recording state
+  const [isDiagRecording, setIsDiagRecording] = useState(false);
+  const [diagSeconds, setDiagSeconds] = useState(0);
+  const [diagUri, setDiagUri] = useState<string | null>(null);
+  const [diagDurationMs, setDiagDurationMs] = useState<number>(0);
+  const [isDiagPlaying, setIsDiagPlaying] = useState(false);
+  const diagTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   // 영속 스토리지 상태 관리
   const [storageState, setStorageState] = useState<Stage1CaptureStorageFile | null>(null);
   const [isStorageLoaded, setIsStorageLoaded] = useState<boolean>(false);
@@ -115,6 +123,9 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
     return () => {
       isMounted = false;
       AudioService.stopPlayback();
+      if (diagTimerRef.current) {
+        clearInterval(diagTimerRef.current);
+      }
     };
   }, []);
 
@@ -271,6 +282,100 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
     }
   };
 
+  const handleStartDiagRecording = async () => {
+    try {
+      AudioService.stopPlayback();
+      setIsPlaying(false);
+      setIsDiagPlaying(false);
+      await AudioService.startRecording();
+      setIsDiagRecording(true);
+      setDiagSeconds(0);
+      diagTimerRef.current = setInterval(() => {
+        setDiagSeconds(prev => prev + 1);
+      }, 1000);
+    } catch (err: any) {
+      Alert.alert('진단 녹음 시작 실패', err.message || '마이크 권한 및 녹음기 상태를 확인하세요.');
+    }
+  };
+
+  const handleStopDiagRecording = async () => {
+    try {
+      if (diagTimerRef.current) {
+        clearInterval(diagTimerRef.current);
+        diagTimerRef.current = null;
+      }
+      setIsDiagRecording(false);
+      const result = await AudioService.stopBenchmarkRecordingAndVerify('diagnostic-aac-high-quality');
+      setDiagUri(result.file_uri);
+      setDiagDurationMs(result.duration_ms);
+
+      Alert.alert(
+        '진단 녹음 완료',
+        `3~5초 진단 녹음이 완료되었습니다.\n길이: ${(result.duration_ms / 1000).toFixed(1)}초\n크기: ${(result.file_size_bytes / 1024).toFixed(1)} KB\n\nPC 터미널에서 다음 명령을 실행하여 ffprobe 물리 검증을 수행하세요:\nnpx ts-node scripts/verifyAudioDiagnostic.ts --pull-adb`
+      );
+    } catch (err: any) {
+      if (diagTimerRef.current) {
+        clearInterval(diagTimerRef.current);
+        diagTimerRef.current = null;
+      }
+      setIsDiagRecording(false);
+      Alert.alert('진단 녹음 중지 실패', err.message || '진단 녹음 검증 실패');
+    }
+  };
+
+  const handleToggleDiagPlayback = async () => {
+    try {
+      if (isDiagPlaying) {
+        AudioService.stopPlayback();
+        setIsDiagPlaying(false);
+      } else {
+        if (!diagUri) {
+          Alert.alert('재생 불가', '재생할 진단 녹음 파일이 없습니다.');
+          return;
+        }
+        setIsDiagPlaying(true);
+        await AudioService.playAudio(diagUri);
+      }
+    } catch (err: any) {
+      setIsDiagPlaying(false);
+      Alert.alert('재생 오류', err.message || '진단 녹음 파일을 재생할 수 없습니다.');
+    }
+  };
+
+  const handleResetForRecapture = async () => {
+    Alert.alert(
+      '전체 재녹음 초기화',
+      '기존 5개 녹음 데이터를 모두 초기화하고 고음질 AAC로 새로 녹음하시겠습니까?\n\n(이전 AMR-NB 8kHz 데이터는 PC에 이미 안전하게 백업되었습니다.)',
+      [
+        { text: '취소', style: 'cancel' },
+        {
+          text: '초기화 실행',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const freshState = await storageService.resetAllForRecapture();
+              setStorageState(freshState);
+              setManifestItems(
+                AUDIO_GOLD_CORPUS_V1.filter(item =>
+                  (STAGE_1_AUDIO_FIXTURE_IDS as readonly string[]).includes(item.audio_fixture_id)
+                )
+              );
+              setTranscriptInput('');
+              setLastRecordedUri(null);
+              setRecordedDurationMs(0);
+              Alert.alert(
+                '초기화 완료',
+                '모든 피스처가 재녹음 대기(PLANNED) 상태로 초기화되었습니다. 1번 피스처부터 순서대로 고음질 녹음을 진행하세요.'
+              );
+            } catch (err: any) {
+              Alert.alert('초기화 실패', err.message);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleExportStage1Bundle = async () => {
     if (!storageState) {
       Alert.alert('오류', '스토리지 상태가 로드되지 않았습니다.');
@@ -313,16 +418,21 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
     <SafeAreaView style={styles.container}>
       {/* Dev Header */}
       <View style={styles.header}>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>🛠️ DEV: P1B Audio Capture Harness</Text>
           <Text style={styles.headerSubtitle}>
             검수 현황: {readinessSummary.verifiedCount} / {readinessSummary.total} 완료
             {readinessSummary.allVerified ? ' ✅ READY' : ' ⏳ WAITING'}
           </Text>
         </View>
-        <TouchableOpacity style={styles.exitButton} onPress={onExit}>
-          <Text style={styles.exitButtonText}>닫기</Text>
-        </TouchableOpacity>
+        <View style={styles.headerButtons}>
+          <TouchableOpacity style={styles.resetButton} onPress={handleResetForRecapture}>
+            <Text style={styles.resetButtonText}>🔄 재녹음 초기화</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.exitButton} onPress={onExit}>
+            <Text style={styles.exitButtonText}>닫기</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Fixture Selector Tabs */}
@@ -364,6 +474,82 @@ export function DevAudioCaptureScreen({ onExit }: Props) {
       </View>
 
       <ScrollView style={styles.contentScroll} contentContainerStyle={styles.scrollContent}>
+        {/* Step 0: Diagnostic Card */}
+        <View style={[styles.card, styles.diagCard]}>
+          <View style={styles.cardHeader}>
+            <Text style={styles.diagTitle}>0. AAC 인코더 물리 검증 (Diagnostic)</Text>
+            <View
+              style={[
+                styles.statusTag,
+                diagUri ? styles.statusTagVerified : styles.statusTagPlanned,
+              ]}
+            >
+              <Text style={styles.statusTagText}>
+                {diagUri ? 'DIAG_RECORDED' : 'PENDING'}
+              </Text>
+            </View>
+          </View>
+
+          <Text style={styles.metaText}>
+            새로 적용된 AAC/44.1kHz 인코더가 실제 기기에서 작동하는지 3~5초간 녹음하여 검증합니다.
+          </Text>
+
+          <View style={styles.recordingCenter}>
+            {isDiagRecording ? (
+              <View style={styles.recordingActiveContainer}>
+                <ActivityIndicator size="small" color="#DC2626" />
+                <Text style={styles.recordingTimerText}>진단 녹음 중... {diagSeconds}s (3~5초 권장)</Text>
+              </View>
+            ) : (
+              <Text style={styles.idleStatusText}>
+                {diagUri
+                  ? `진단 녹음 완료 (${(diagDurationMs / 1000).toFixed(1)}s)`
+                  : '진단 녹음 대기'}
+              </Text>
+            )}
+
+            <View style={styles.buttonRow}>
+              {!isDiagRecording ? (
+                <TouchableOpacity
+                  style={[styles.actionButton, styles.recordButton]}
+                  onPress={handleStartDiagRecording}
+                >
+                  <Text style={styles.buttonText}>🎙️ 진단 녹음 시작</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={[styles.actionButton, styles.stopButton]}
+                  onPress={handleStopDiagRecording}
+                >
+                  <Text style={styles.buttonText}>⏹️ 진단 녹음 중지</Text>
+                </TouchableOpacity>
+              )}
+
+              <TouchableOpacity
+                style={[
+                  styles.actionButton,
+                  styles.playButton,
+                  !diagUri && styles.buttonDisabled,
+                ]}
+                onPress={handleToggleDiagPlayback}
+                disabled={!diagUri}
+              >
+                <Text style={styles.buttonText}>
+                  {isDiagPlaying ? '⏸️ 재생 중지' : '▶️ 진단 청취'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.diagNoticeBox}>
+            <Text style={styles.diagNoticeText}>
+              💡 녹음 후 PC 터미널에서 다음 명령으로 하드웨어 코덱 검증을 수행하세요:
+            </Text>
+            <Text style={styles.diagCmdText}>
+              npx ts-node scripts/verifyAudioDiagnostic.ts --pull-adb
+            </Text>
+          </View>
+        </View>
         {/* Guide Card */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
@@ -595,6 +781,22 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#9CA3AF',
     marginTop: 2,
+  },
+  headerButtons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  resetButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    backgroundColor: '#DC2626',
+    borderRadius: 6,
+  },
+  resetButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 12,
   },
   exitButton: {
     paddingHorizontal: 12,
@@ -881,5 +1083,38 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#4B5563',
     lineHeight: 18,
+  },
+  diagCard: {
+    borderLeftWidth: 4,
+    borderLeftColor: '#059669',
+    backgroundColor: '#F0FDF4',
+  },
+  diagTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#065F46',
+    flex: 1,
+  },
+  diagNoticeBox: {
+    marginTop: 12,
+    padding: 10,
+    backgroundColor: '#ECFDF5',
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#A7F3D0',
+  },
+  diagNoticeText: {
+    fontSize: 12,
+    color: '#047857',
+    marginBottom: 4,
+  },
+  diagCmdText: {
+    fontSize: 11,
+    fontFamily: 'monospace',
+    color: '#064E3B',
+    fontWeight: '700',
+    backgroundColor: '#D1FAE5',
+    padding: 4,
+    borderRadius: 4,
   },
 });

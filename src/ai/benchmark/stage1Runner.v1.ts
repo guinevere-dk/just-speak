@@ -61,6 +61,10 @@ export interface Stage1RunnerOptions {
 
 export type Stage1PreflightStatus =
   | 'READY_FOR_EXECUTION'
+  | 'RECORDER_FIX_IMPLEMENTED_PENDING_PHYSICAL_VALIDATION'
+  | 'RECORDER_FIX_PHYSICAL_VALIDATION_FAILED'
+  | 'BLOCKED_SUPERSEDED_AUDIO_PROFILE'
+  | 'BLOCKED_MIXED_CAPTURE_PROFILE'
   | 'BLOCKED_BUDGET_NOT_APPROVED'
   | 'BLOCKED_DATA_HANDLING_NOT_APPROVED'
   | 'BLOCKED_AUDIO_NOT_DURABLE'
@@ -69,6 +73,14 @@ export type Stage1PreflightStatus =
   | 'BLOCKED_MISSING_ANTHROPIC_CREDENTIAL'
   | 'STOPPED_BY_BUDGET_GUARD';
 
+export const STAGE_1_APPROVED_CAPTURE_PROFILE_ID = 'android-high-quality-aac';
+export const STAGE_1_APPROVED_CAPTURE_PROFILE_VERSION = 2;
+export const STAGE_1_SUPERSEDED_CAPTURE_PROFILES = [
+  'android-default-amrnb-superseded',
+  'SUPERSEDED_CAPTURE_V1',
+  'LOW_QUALITY_AMR_NB',
+] as const;
+
 export interface Stage1PreflightResult {
   readonly status: Stage1PreflightStatus;
   readonly can_proceed: boolean;
@@ -76,7 +88,10 @@ export interface Stage1PreflightResult {
   readonly data_handling_approved: boolean;
   readonly budget_cap_usd: number;
   readonly audio_accessible: boolean;
+  readonly audio_profile_approved: boolean;
   readonly audio_verified_count: number;
+  readonly capture_profile_id?: string;
+  readonly capture_profile_version?: number;
   readonly gold_manifest_sha256?: string;
   readonly openai_credential_available: boolean;
   readonly anthropic_credential_available: boolean;
@@ -118,6 +133,7 @@ export function checkStage1RunnerPreflight(
         data_handling_approved: options.dataHandlingApproved,
         budget_cap_usd: budgetCapUsd,
         audio_accessible: false,
+        audio_profile_approved: false,
         audio_verified_count: 0,
         openai_credential_available: false,
         anthropic_credential_available: false,
@@ -140,6 +156,7 @@ export function checkStage1RunnerPreflight(
         data_handling_approved: false,
         budget_cap_usd: budgetCapUsd,
         audio_accessible: false,
+        audio_profile_approved: false,
         audio_verified_count: 0,
         openai_credential_available: false,
         anthropic_credential_available: false,
@@ -156,7 +173,14 @@ export function checkStage1RunnerPreflight(
   const manifestPath = path.join(audioDir, 'stage1_gold_manifest.json');
   const loadedAudioFixtures: Stage1LoadedAudioFixture[] = [];
   let audioAccessible = false;
+  let audioProfileApproved = false;
   let goldManifestSha256: string | undefined;
+  let manifestCaptureProfileId: string | undefined;
+  let manifestCaptureProfileVersion: number | undefined;
+
+  // Credential Availability Check (Boolean Only, NEVER log keys)
+  const openaiKeyAvailable = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim().length > 0);
+  const anthropicKeyAvailable = Boolean(process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_API_KEY.trim().length > 0);
 
   if (!fs.existsSync(audioDir) || !fs.existsSync(manifestPath)) {
     details.push(`Audio directory or manifest missing at: ${manifestPath}`);
@@ -165,6 +189,43 @@ export function checkStage1RunnerPreflight(
       const manifestRaw = fs.readFileSync(manifestPath, 'utf8');
       goldManifestSha256 = crypto.createHash('sha256').update(manifestRaw).digest('hex');
       const manifestParsed: any = JSON.parse(manifestRaw);
+      manifestCaptureProfileId = manifestParsed.capture_profile_id;
+      manifestCaptureProfileVersion = manifestParsed.capture_profile_version;
+
+      // 3A. Primary Corpus Capture Profile Gate
+      const isSuperseded =
+        manifestCaptureProfileId === 'android-default-amrnb-superseded' ||
+        manifestParsed.profile_status === 'SUPERSEDED_CAPTURE_V1' ||
+        manifestParsed.quality_rating === 'LOW_QUALITY_AMR_NB' ||
+        (manifestCaptureProfileId && (STAGE_1_SUPERSEDED_CAPTURE_PROFILES as readonly string[]).includes(manifestCaptureProfileId));
+
+      if (isSuperseded || manifestCaptureProfileId !== STAGE_1_APPROVED_CAPTURE_PROFILE_ID) {
+        details.push(
+          `Corpus profile '${manifestCaptureProfileId || 'UNSPECIFIED'}' is superseded or unapproved. Stage 1 requires approved profile '${STAGE_1_APPROVED_CAPTURE_PROFILE_ID}' v${STAGE_1_APPROVED_CAPTURE_PROFILE_VERSION}.`
+        );
+        return {
+          preflight: {
+            status: 'BLOCKED_SUPERSEDED_AUDIO_PROFILE',
+            can_proceed: false,
+            user_budget_approved: true,
+            data_handling_approved: true,
+            budget_cap_usd: budgetCapUsd,
+            audio_accessible: true,
+            audio_profile_approved: false,
+            audio_verified_count: 0,
+            capture_profile_id: manifestCaptureProfileId,
+            capture_profile_version: manifestCaptureProfileVersion,
+            gold_manifest_sha256: goldManifestSha256,
+            openai_credential_available: openaiKeyAvailable,
+            anthropic_credential_available: anthropicKeyAvailable,
+            google_calls_excluded: true,
+            automatic_retries: 0,
+            details,
+          },
+          loadedAudioFixtures: [],
+        };
+      }
+
       const manifestItems: any[] = Array.isArray(manifestParsed)
         ? manifestParsed
         : Array.isArray(manifestParsed?.fixtures)
@@ -172,6 +233,9 @@ export function checkStage1RunnerPreflight(
         : [];
 
       let allValid = true;
+      let detectedAacCount = 0;
+      let detectedAmrCount = 0;
+
       for (const id of STAGE_1_AUDIO_FIXTURE_IDS) {
         const item = manifestItems.find((m: any) => (m.audio_fixture_id || m.fixture_id) === id);
         if (!item) {
@@ -209,6 +273,24 @@ export function checkStage1RunnerPreflight(
           continue;
         }
 
+        // Verify SHA-256 against manifest binding
+        const actualSha256 = crypto.createHash('sha256').update(fs.readFileSync(audioFilePath)).digest('hex');
+        if (item.sha256 && item.sha256 !== actualSha256) {
+          details.push(`Fixture ${id} SHA-256 mismatch. Manifest: ${item.sha256}, Actual: ${actualSha256}`);
+          allValid = false;
+          continue;
+        }
+
+        // Media profile validation (AAC vs AMR-NB)
+        if (item.measured_media_profile) {
+          const profile = item.measured_media_profile;
+          if (profile.codec_name === 'amr_nb' || profile.sample_rate === 8000) {
+            detectedAmrCount++;
+          } else if (profile.codec_name === 'aac') {
+            detectedAacCount++;
+          }
+        }
+
         const guide = STAGE_1_CAPTURE_PROMPT_GUIDES[id];
 
         loadedAudioFixtures.push({
@@ -223,19 +305,41 @@ export function checkStage1RunnerPreflight(
         });
       }
 
+      if (detectedAacCount > 0 && detectedAmrCount > 0) {
+        details.push('BLOCKED_MIXED_CAPTURE_PROFILE: Mixed AAC and AMR-NB audio detected in primary corpus.');
+        return {
+          preflight: {
+            status: 'BLOCKED_MIXED_CAPTURE_PROFILE',
+            can_proceed: false,
+            user_budget_approved: true,
+            data_handling_approved: true,
+            budget_cap_usd: budgetCapUsd,
+            audio_accessible: true,
+            audio_profile_approved: false,
+            audio_verified_count: 0,
+            capture_profile_id: manifestCaptureProfileId,
+            capture_profile_version: manifestCaptureProfileVersion,
+            gold_manifest_sha256: goldManifestSha256,
+            openai_credential_available: openaiKeyAvailable,
+            anthropic_credential_available: anthropicKeyAvailable,
+            google_calls_excluded: true,
+            automatic_retries: 0,
+            details,
+          },
+          loadedAudioFixtures: [],
+        };
+      }
+
       if (allValid && loadedAudioFixtures.length === STAGE_1_AUDIO_FIXTURE_IDS.length) {
         audioAccessible = true;
+        audioProfileApproved = true;
       }
     } catch (err: any) {
       details.push(`Failed to parse or inspect audio manifest: ${err.message}`);
     }
   }
 
-  // 4. Credential Availability Check (Boolean Only, NEVER log keys)
-  const openaiKeyAvailable = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim().length > 0);
-  const anthropicKeyAvailable = Boolean(process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_API_KEY.trim().length > 0);
-
-  // In non-dry-run mode, missing audio or credentials halt immediately
+  // In non-dry-run mode, missing audio, unapproved profile, or credentials halt immediately
   if (!options.dryRun) {
     if (!audioAccessible) {
       return {
@@ -246,7 +350,34 @@ export function checkStage1RunnerPreflight(
           data_handling_approved: true,
           budget_cap_usd: budgetCapUsd,
           audio_accessible: false,
+          audio_profile_approved: audioProfileApproved,
           audio_verified_count: loadedAudioFixtures.length,
+          capture_profile_id: manifestCaptureProfileId,
+          capture_profile_version: manifestCaptureProfileVersion,
+          gold_manifest_sha256: goldManifestSha256,
+          openai_credential_available: openaiKeyAvailable,
+          anthropic_credential_available: anthropicKeyAvailable,
+          google_calls_excluded: true,
+          automatic_retries: 0,
+          details,
+        },
+        loadedAudioFixtures: [],
+      };
+    }
+
+    if (!audioProfileApproved) {
+      return {
+        preflight: {
+          status: 'BLOCKED_SUPERSEDED_AUDIO_PROFILE',
+          can_proceed: false,
+          user_budget_approved: true,
+          data_handling_approved: true,
+          budget_cap_usd: budgetCapUsd,
+          audio_accessible: true,
+          audio_profile_approved: false,
+          audio_verified_count: loadedAudioFixtures.length,
+          capture_profile_id: manifestCaptureProfileId,
+          capture_profile_version: manifestCaptureProfileVersion,
           gold_manifest_sha256: goldManifestSha256,
           openai_credential_available: openaiKeyAvailable,
           anthropic_credential_available: anthropicKeyAvailable,
@@ -268,7 +399,10 @@ export function checkStage1RunnerPreflight(
           data_handling_approved: true,
           budget_cap_usd: budgetCapUsd,
           audio_accessible: true,
+          audio_profile_approved: true,
           audio_verified_count: loadedAudioFixtures.length,
+          capture_profile_id: manifestCaptureProfileId,
+          capture_profile_version: manifestCaptureProfileVersion,
           gold_manifest_sha256: goldManifestSha256,
           openai_credential_available: false,
           anthropic_credential_available: anthropicKeyAvailable,
@@ -290,7 +424,10 @@ export function checkStage1RunnerPreflight(
           data_handling_approved: true,
           budget_cap_usd: budgetCapUsd,
           audio_accessible: true,
+          audio_profile_approved: true,
           audio_verified_count: loadedAudioFixtures.length,
+          capture_profile_id: manifestCaptureProfileId,
+          capture_profile_version: manifestCaptureProfileVersion,
           gold_manifest_sha256: goldManifestSha256,
           openai_credential_available: true,
           anthropic_credential_available: false,
@@ -303,17 +440,33 @@ export function checkStage1RunnerPreflight(
     }
   }
 
-  const canProceed = options.dryRun || (audioAccessible && openaiKeyAvailable && anthropicKeyAvailable);
+  const canProceed = options.dryRun
+    ? audioAccessible && audioProfileApproved
+    : audioAccessible && audioProfileApproved && openaiKeyAvailable && anthropicKeyAvailable;
+
+  let status: Stage1PreflightStatus = 'READY_FOR_EXECUTION';
+  if (!audioAccessible) {
+    status = 'BLOCKED_AUDIO_NOT_ACCESSIBLE';
+  } else if (!audioProfileApproved) {
+    status = 'BLOCKED_SUPERSEDED_AUDIO_PROFILE';
+  } else if (!openaiKeyAvailable && !options.dryRun) {
+    status = 'BLOCKED_MISSING_OPENAI_CREDENTIAL';
+  } else if (!anthropicKeyAvailable && !options.dryRun) {
+    status = 'BLOCKED_MISSING_ANTHROPIC_CREDENTIAL';
+  }
 
   return {
     preflight: {
-      status: canProceed ? 'READY_FOR_EXECUTION' : (audioAccessible ? 'BLOCKED_MISSING_OPENAI_CREDENTIAL' : 'BLOCKED_AUDIO_NOT_ACCESSIBLE'),
+      status,
       can_proceed: canProceed,
       user_budget_approved: true,
       data_handling_approved: true,
       budget_cap_usd: budgetCapUsd,
       audio_accessible: audioAccessible,
+      audio_profile_approved: audioProfileApproved,
       audio_verified_count: loadedAudioFixtures.length,
+      capture_profile_id: manifestCaptureProfileId,
+      capture_profile_version: manifestCaptureProfileVersion,
       gold_manifest_sha256: goldManifestSha256,
       openai_credential_available: openaiKeyAvailable,
       anthropic_credential_available: anthropicKeyAvailable,
