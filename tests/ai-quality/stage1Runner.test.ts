@@ -84,6 +84,7 @@ import {
   GROQ_MODELS_ENDPOINT,
   ALIBABA_CHAT_ENDPOINT,
   ALIBABA_MODELS_ENDPOINT,
+  resolveAlibabaEndpoint,
   CHALLENGER_CANARY_CALL_COUNT,
   CHALLENGER_CANARY_BUDGET_CAP_USD,
   CHALLENGER_CANARY_ESTIMATED_ENVELOPE_COST_USD,
@@ -1705,9 +1706,10 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
     test('buildQwenChatPayload generates Qwen Singapore contract with enable_thinking=false and JSON Schema', () => {
       const fixtureGen = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-01')!;
       const fixtureAnalyze = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-02')!;
+      const expectedEndpoint = resolveAlibabaEndpoint().chatEndpoint;
 
       const resGen = buildQwenChatPayload(CHALLENGER_PLANNED_CANARY_MATRIX[6], fixtureGen);
-      expect(resGen.endpoint).toBe('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions');
+      expect(resGen.endpoint).toBe(expectedEndpoint);
       expect(resGen.payload.model).toBe('qwen3.7-plus');
       expect(resGen.payload.enable_thinking).toBe(false);
       expect(resGen.payload.reasoning_effort).toBeUndefined();
@@ -1715,7 +1717,7 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(resGen.payload.response_format.json_schema.name).toBe('answer_generation_v2');
 
       const resAnalyze = buildQwenChatPayload(CHALLENGER_PLANNED_CANARY_MATRIX[7], fixtureAnalyze);
-      expect(resAnalyze.endpoint).toBe('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions');
+      expect(resAnalyze.endpoint).toBe(expectedEndpoint);
       expect(resAnalyze.payload.model).toBe('qwen3.7-plus');
       expect(resAnalyze.payload.enable_thinking).toBe(false);
       expect(resAnalyze.payload.max_tokens).toBe(1000);

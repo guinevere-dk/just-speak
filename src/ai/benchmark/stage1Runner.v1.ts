@@ -34,6 +34,8 @@ import {
   DEEPSEEK_PLANNED_CANARY_MATRIX,
   ChallengerPlannedCanaryCall,
   CHALLENGER_PLANNED_CANARY_MATRIX,
+  TargetedRetestPlannedCall,
+  TARGETED_RETEST_PLANNED_MATRIX,
 } from './modelRegistry.v1';
 import { 
   classifySmokeExecutionResult, 
@@ -77,6 +79,7 @@ export interface Stage1RunnerOptions {
   readonly anthropicCanary?: boolean;
   readonly deepseekCanary?: boolean;
   readonly challengerCanary?: boolean;
+  readonly targetedRetest?: boolean;
 }
 
 export type Stage1PreflightStatus =
@@ -510,9 +513,11 @@ export function checkStage1RunnerPreflight(
     }
   }
 
-  const requireOpenAi = !options.anthropicCanary && !options.deepseekCanary && !options.challengerCanary;
+  const requireOpenAi = !options.anthropicCanary && !options.deepseekCanary && !options.challengerCanary && !options.targetedRetest;
   const canProceed = options.dryRun
     ? audioAccessible && audioProfileApproved
+    : options.targetedRetest
+    ? audioAccessible && audioProfileApproved && (mistralKeyAvailable || dashscopeKeyAvailable)
     : options.challengerCanary
     ? audioAccessible && audioProfileApproved && (mistralKeyAvailable || groqKeyAvailable || dashscopeKeyAvailable)
     : options.deepseekCanary
@@ -524,13 +529,15 @@ export function checkStage1RunnerPreflight(
     status = 'BLOCKED_AUDIO_NOT_ACCESSIBLE';
   } else if (!audioProfileApproved) {
     status = 'BLOCKED_SUPERSEDED_AUDIO_PROFILE';
+  } else if (options.targetedRetest && !options.dryRun && (!mistralKeyAvailable && !dashscopeKeyAvailable)) {
+    status = !mistralKeyAvailable ? 'BLOCKED_MISSING_MISTRAL_CREDENTIAL' : 'BLOCKED_MISSING_DASHSCOPE_CREDENTIAL';
   } else if (options.challengerCanary && !options.dryRun && (!mistralKeyAvailable && !groqKeyAvailable && !dashscopeKeyAvailable)) {
     status = !mistralKeyAvailable ? 'BLOCKED_MISSING_MISTRAL_CREDENTIAL' : !groqKeyAvailable ? 'BLOCKED_MISSING_GROQ_CREDENTIAL' : 'BLOCKED_MISSING_DASHSCOPE_CREDENTIAL';
   } else if (options.deepseekCanary && !deepseekKeyAvailable && !options.dryRun) {
     status = 'BLOCKED_MISSING_DEEPSEEK_CREDENTIAL';
-  } else if (!openaiKeyAvailable && !options.dryRun && !options.anthropicCanary && !options.deepseekCanary && !options.challengerCanary) {
+  } else if (!openaiKeyAvailable && !options.dryRun && !options.anthropicCanary && !options.deepseekCanary && !options.challengerCanary && !options.targetedRetest) {
     status = 'BLOCKED_MISSING_OPENAI_CREDENTIAL';
-  } else if (!anthropicKeyAvailable && !options.dryRun && !options.deepseekCanary && !options.challengerCanary) {
+  } else if (!anthropicKeyAvailable && !options.dryRun && !options.deepseekCanary && !options.challengerCanary && !options.targetedRetest) {
     status = 'BLOCKED_MISSING_ANTHROPIC_CREDENTIAL';
   }
 
@@ -5802,6 +5809,516 @@ export async function runStage1ChallengerPreflightBenchmark(
   options: Stage1RunnerOptions
 ): Promise<ChallengerCanaryRunSummary> {
   return runStage1ChallengerCanaryBenchmark({
+    ...options,
+    dryRun: true,
+  });
+}
+
+// =========================================================================
+// 13. Targeted 4-Call Retest (Mistral Pacing & Alibaba Singapore Workspace)
+// =========================================================================
+export const TARGETED_RETEST_CALL_COUNT = 4 as const;
+export const TARGETED_RETEST_BUDGET_CAP_USD = 0.02;
+export const TARGETED_RETEST_HISTORIC_SPEND_USD = 0.12704;
+export const MISTRAL_PACING_DELAY_MS = 1500;
+
+export interface Stage1TargetedRetestMatrixBreakdown {
+  readonly asr: { readonly fixtures: number; readonly models: number; readonly attempts: 0 };
+  readonly gen_generate: { readonly fixtures: 1; readonly models: 2; readonly attempts: 2 };
+  readonly gen_analyze: { readonly fixtures: 1; readonly models: 2; readonly attempts: 2 };
+  readonly total_external_attempts: 4;
+  readonly automatic_retries: 0;
+}
+
+export function getStage1TargetedRetestMatrixBreakdown(): Stage1TargetedRetestMatrixBreakdown {
+  return {
+    asr: { fixtures: 0, models: 0, attempts: 0 },
+    gen_generate: { fixtures: 1, models: 2, attempts: 2 },
+    gen_analyze: { fixtures: 1, models: 2, attempts: 2 },
+    total_external_attempts: 4,
+    automatic_retries: 0,
+  };
+}
+
+export function buildStage1TargetedRetestMatrix(): Stage1CallSpec[] {
+  return TARGETED_RETEST_PLANNED_MATRIX.map(m => ({
+    call_index: m.call_index,
+    call_group: 'CHALLENGER_CANARY' as const,
+    operation: m.operation,
+    contract_version: m.operation === 'answer_generation' ? ('v2' as const) : undefined,
+    provider: m.provider,
+    model_id: m.model_id,
+    fixture_id: m.fixture_id,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation(m.provider, m.model_id, m.operation),
+    max_output_tokens: 1200,
+    is_stateless: true as const,
+    automatic_retries: 0 as const,
+  }));
+}
+
+export type TargetedRetestExecutionVerdict =
+  | 'TARGETED_RETEST_DRY_RUN_READY'
+  | 'TARGETED_RETEST_PASS'
+  | 'TARGETED_RETEST_FAILED'
+  | 'TARGETED_RETEST_STOPPED_BY_BUDGET'
+  | 'EXECUTION_BLOCKED';
+
+export interface TargetedRetestCallResult {
+  readonly call_index: number;
+  readonly operation: 'answer_generation' | 'practice_analysis';
+  readonly fixture_id: string;
+  readonly provider: 'mistral' | 'alibaba';
+  readonly registry_model_id: string;
+  readonly outbound_model_id: string;
+  readonly endpoint: string;
+  readonly http_status: number;
+  readonly success: boolean;
+  readonly schema_valid: boolean;
+  readonly contract_valid: boolean;
+  readonly evidence_ref_valid?: boolean;
+  readonly materialization_success?: boolean;
+  readonly sentences_count?: number;
+  readonly evidence_quote_count?: number;
+  readonly error_taxonomy: string;
+  readonly error_message?: string;
+  readonly latency_ms: number;
+  readonly input_tokens: number;
+  readonly output_tokens: number;
+  readonly estimated_cost_usd: number;
+  readonly provider_pacing_delay_ms?: number;
+  readonly answer_snippet?: string;
+  readonly quotes?: readonly string[];
+  readonly raw_sentences?: readonly string[];
+  readonly raw_refs?: readonly any[];
+}
+
+export interface TargetedRetestRunSummary {
+  readonly is_targeted_retest: true;
+  readonly run_id: string;
+  readonly is_dry_run: boolean;
+  readonly preflight_status: Stage1PreflightStatus;
+  readonly execution_verdict: TargetedRetestExecutionVerdict;
+  readonly canary_subcap_usd: number;
+  readonly stage1_total_cap_usd: number;
+  readonly historic_stage1_spend_usd: number;
+  readonly canary_spend_usd: number;
+  readonly cumulative_stage1_spend_usd: number;
+  readonly remaining_stage1_budget_usd: number;
+  readonly stopped_by_budget_guard: boolean;
+  readonly total_planned_calls: 4;
+  readonly attempted_calls: number;
+  readonly successful_calls: number;
+  readonly failed_calls: number;
+  readonly contract_valid_count: number;
+  readonly models_api_verified: boolean;
+  readonly mistral_models_verified?: boolean;
+  readonly alibaba_models_verified?: boolean;
+  readonly discovered_mistral_models?: string[];
+  readonly discovered_alibaba_models?: string[];
+  readonly full_stage1_resume_allowed: false;
+  readonly matrix_breakdown: Stage1TargetedRetestMatrixBreakdown;
+  readonly fingerprints: {
+    readonly answer_generation_contract_version: string;
+    readonly prompt_sha256: string;
+    readonly schema_sha256: string;
+    readonly canonical_contract_sha256: string;
+    readonly mistral_wire_schema_sha256: string;
+    readonly alibaba_wire_schema_sha256: string;
+    readonly materializer_version: string;
+    readonly execution_profile_version: string;
+  };
+  readonly mistral_api_key_available?: boolean;
+  readonly dashscope_api_key_available?: boolean;
+  readonly alibaba_workspace_id?: string;
+  readonly alibaba_endpoint_used?: string;
+  readonly calls: TargetedRetestCallResult[];
+  readonly logs: TelemetryLog[];
+  readonly halt_reason?: string;
+}
+
+export async function runStage1TargetedRetestBenchmark(
+  options: Stage1RunnerOptions
+): Promise<TargetedRetestRunSummary> {
+  const runId = options.runId ?? `stage1_targeted_retest_${Date.now()}`;
+  const canarySubcapUsd = TARGETED_RETEST_BUDGET_CAP_USD; // $0.02
+  const stage1TotalCapUsd = STAGE1_TOTAL_CAP_USD; // $2.00
+  const historicSpendUsd = TARGETED_RETEST_HISTORIC_SPEND_USD; // $0.12704
+  const matrixBreakdown = getStage1TargetedRetestMatrixBreakdown();
+  const allFingerprints = getChallengerPromptFingerprints();
+  const fingerprints = {
+    answer_generation_contract_version: allFingerprints.answer_generation_contract_version,
+    prompt_sha256: allFingerprints.prompt_sha256,
+    schema_sha256: allFingerprints.schema_sha256,
+    canonical_contract_sha256: allFingerprints.canonical_contract_sha256,
+    mistral_wire_schema_sha256: allFingerprints.mistral_wire_schema_sha256,
+    alibaba_wire_schema_sha256: allFingerprints.alibaba_wire_schema_sha256,
+    materializer_version: allFingerprints.materializer_version,
+    execution_profile_version: allFingerprints.execution_profile_version,
+  };
+
+  const alibabaWorkspaceId = process.env.ALIBABA_WORKSPACE_ID ?? process.env.DASHSCOPE_WORKSPACE_ID;
+  const endpointInfo = resolveAlibabaEndpoint(alibabaWorkspaceId);
+
+  // 1. Preflight Gates
+  const { preflight, loadedAudioFixtures } = checkStage1RunnerPreflight({
+    ...options,
+    targetedRetest: true,
+  });
+
+  if (!preflight.can_proceed) {
+    return {
+      is_targeted_retest: true,
+      run_id: runId,
+      is_dry_run: options.dryRun,
+      preflight_status: preflight.status,
+      execution_verdict: 'EXECUTION_BLOCKED',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 4,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints,
+      mistral_api_key_available: preflight.mistral_credential_available,
+      dashscope_api_key_available: preflight.dashscope_credential_available,
+      alibaba_workspace_id: alibabaWorkspaceId,
+      alibaba_endpoint_used: endpointInfo.chatEndpoint,
+      calls: [],
+      logs: [],
+      halt_reason: preflight.details.join('; '),
+    };
+  }
+
+  // 2. Build 4-call matrix
+  const retestCalls = buildStage1TargetedRetestMatrix();
+  if (retestCalls.length !== TARGETED_RETEST_CALL_COUNT) {
+    throw new Error(`Invalid targeted retest matrix size: expected ${TARGETED_RETEST_CALL_COUNT}, got ${retestCalls.length}`);
+  }
+
+  // 3. Dry run mode
+  if (options.dryRun) {
+    return {
+      is_targeted_retest: true,
+      run_id: runId,
+      is_dry_run: true,
+      preflight_status: preflight.status,
+      execution_verdict: 'TARGETED_RETEST_DRY_RUN_READY',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 4,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints,
+      mistral_api_key_available: preflight.mistral_credential_available,
+      dashscope_api_key_available: preflight.dashscope_credential_available,
+      alibaba_workspace_id: alibabaWorkspaceId,
+      alibaba_endpoint_used: endpointInfo.chatEndpoint,
+      calls: [],
+      logs: [],
+    };
+  }
+
+  // 4. Models API verification before inference
+  const mistralKey = process.env.MISTRAL_API_KEY!;
+  const dashscopeKey = (process.env.DASHSCOPE_API_KEY || process.env.ALIBABA_API_KEY)!;
+
+  const [mistralCheck, alibabaCheck] = await Promise.all([
+    verifyMistralModelsAvailable(mistralKey),
+    verifyAlibabaModelsAvailable(dashscopeKey, alibabaWorkspaceId),
+  ]);
+
+  const allModelsVerified = mistralCheck.ok && alibabaCheck.ok;
+  if (!allModelsVerified) {
+    const errorDetails = [
+      !mistralCheck.ok ? `Mistral: ${mistralCheck.error}` : null,
+      !alibabaCheck.ok ? `Alibaba: ${alibabaCheck.error}` : null,
+    ].filter(Boolean).join('; ');
+
+    return {
+      is_targeted_retest: true,
+      run_id: runId,
+      is_dry_run: false,
+      preflight_status: 'READY_FOR_EXECUTION',
+      execution_verdict: 'EXECUTION_BLOCKED',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 4,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      mistral_models_verified: mistralCheck.ok,
+      alibaba_models_verified: alibabaCheck.ok,
+      discovered_mistral_models: mistralCheck.models,
+      discovered_alibaba_models: alibabaCheck.models,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints,
+      mistral_api_key_available: preflight.mistral_credential_available,
+      dashscope_api_key_available: preflight.dashscope_credential_available,
+      alibaba_workspace_id: alibabaWorkspaceId,
+      alibaba_endpoint_used: endpointInfo.chatEndpoint,
+      calls: [],
+      logs: [],
+      halt_reason: `Models API pre-check failed: ${errorDetails}`,
+    };
+  }
+
+  // 5. Mistral cooldown after Models API query
+  await new Promise(resolve => setTimeout(resolve, MISTRAL_PACING_DELAY_MS));
+
+  // 6. Live execution mode
+  let accumulatedSpendUsd = 0;
+  let attemptedCalls = 0;
+  let successfulCalls = 0;
+  let failedCalls = 0;
+  let contractValidCount = 0;
+  let stoppedByBudget = false;
+  let haltReason: string | undefined;
+  const retestResults: TargetedRetestCallResult[] = [];
+  const logs: TelemetryLog[] = [];
+
+  for (let i = 0; i < retestCalls.length; i++) {
+    const call = retestCalls[i];
+
+    // Inter-call pacing for Mistral
+    if (i > 0 && call.provider === 'mistral') {
+      await new Promise(resolve => setTimeout(resolve, MISTRAL_PACING_DELAY_MS));
+    }
+
+    // Pre-call budget checks
+    if (accumulatedSpendUsd + call.conservative_cost_reservation_usd > canarySubcapUsd) {
+      stoppedByBudget = true;
+      haltReason = `Targeted retest sub-budget cap of $${canarySubcapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Accumulated: $${accumulatedSpendUsd.toFixed(4)}`;
+      break;
+    }
+
+    if (historicSpendUsd + accumulatedSpendUsd + call.conservative_cost_reservation_usd > stage1TotalCapUsd) {
+      stoppedByBudget = true;
+      haltReason = `Cumulative Stage 1 budget cap of $${stage1TotalCapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Historic: $${historicSpendUsd.toFixed(5)}, Retest: $${accumulatedSpendUsd.toFixed(4)}`;
+      break;
+    }
+
+    attemptedCalls++;
+    const startTime = Date.now();
+    const pacingDelayApplied = call.provider === 'mistral' ? MISTRAL_PACING_DELAY_MS : undefined;
+
+    try {
+      const result = await executeRealApiCall(call, loadedAudioFixtures);
+      accumulatedSpendUsd += result.costUsd;
+
+      const telemetryLog: TelemetryLog = {
+        ...result.telemetry,
+        provider_pacing_delay_ms: pacingDelayApplied,
+      };
+      logs.push(telemetryLog);
+
+      let isRefValid: boolean | undefined;
+      let isMatSuccess: boolean | undefined;
+      let rawSentences: readonly string[] | undefined;
+      let rawRefs: readonly any[] | undefined;
+      let quotes: readonly string[] | undefined;
+
+      if (call.operation === 'answer_generation') {
+        const rawModel = result.rawModelOutput;
+        rawSentences = Array.isArray(rawModel?.recommended_answer_sentences)
+          ? rawModel.recommended_answer_sentences
+          : [];
+        rawRefs = Array.isArray(rawModel?.coach_notes)
+          ? rawModel.coach_notes.map((n: any) => n.evidence_ref).filter(Boolean)
+          : [];
+
+        const coachNotes = result.parsedOutput?.coach_notes ?? [];
+        quotes = coachNotes.map((n: any) => n.evidence_quote).filter(Boolean);
+        isRefValid = result.contractValid;
+        isMatSuccess = result.contractValid && Boolean(quotes && quotes.length > 0);
+      }
+
+      const callRes: TargetedRetestCallResult = {
+        call_index: call.call_index,
+        operation: call.operation as 'answer_generation' | 'practice_analysis',
+        fixture_id: call.fixture_id,
+        provider: call.provider as 'mistral' | 'alibaba',
+        registry_model_id: call.model_id,
+        outbound_model_id: call.model_id,
+        endpoint: result.endpoint,
+        http_status: result.httpStatus,
+        success: result.success,
+        schema_valid: result.schemaValid,
+        contract_valid: result.contractValid,
+        evidence_ref_valid: isRefValid,
+        materialization_success: isMatSuccess,
+        sentences_count: rawSentences?.length,
+        evidence_quote_count: quotes?.length,
+        error_taxonomy: result.errorTaxonomy,
+        error_message: result.errorMessage,
+        latency_ms: result.telemetry.latency_ms,
+        input_tokens: result.inputTokens,
+        output_tokens: result.outputTokens,
+        estimated_cost_usd: result.costUsd,
+        provider_pacing_delay_ms: pacingDelayApplied,
+        answer_snippet: typeof result.parsedOutput?.answer === 'string' ? result.parsedOutput.answer.slice(0, 100) : undefined,
+        quotes,
+        raw_sentences: rawSentences,
+        raw_refs: rawRefs,
+      };
+
+      retestResults.push(callRes);
+
+      if (result.contractValid) {
+        contractValidCount++;
+      }
+
+      if (result.success && result.contractValid) {
+        successfulCalls++;
+      } else {
+        failedCalls++;
+      }
+
+      // Check fatal conditions
+      if (
+        result.errorTaxonomy === 'AUTH_ERROR' ||
+        result.errorTaxonomy === 'BILLING_ERROR' ||
+        result.errorTaxonomy === 'CREDENTIAL_LEAKAGE'
+      ) {
+        haltReason = `Targeted retest halted immediately due to fatal condition: ${result.errorTaxonomy} (${result.errorMessage ?? 'No message'})`;
+        break;
+      }
+    } catch (err: any) {
+      failedCalls++;
+      const latency = Date.now() - startTime;
+      const errorTaxonomy = err.message?.includes('AUTH') ? 'AUTH_ERROR' : 'UNEXPECTED_ERROR';
+      const failRes: TargetedRetestCallResult = {
+        call_index: call.call_index,
+        operation: call.operation as 'answer_generation' | 'practice_analysis',
+        fixture_id: call.fixture_id,
+        provider: call.provider as 'mistral' | 'alibaba',
+        registry_model_id: call.model_id,
+        outbound_model_id: call.model_id,
+        endpoint: call.provider === 'mistral' ? MISTRAL_CHAT_ENDPOINT : endpointInfo.chatEndpoint,
+        http_status: 0,
+        success: false,
+        schema_valid: false,
+        contract_valid: false,
+        evidence_ref_valid: false,
+        materialization_success: false,
+        sentences_count: 0,
+        evidence_quote_count: 0,
+        error_taxonomy: errorTaxonomy,
+        error_message: err.message,
+        latency_ms: latency,
+        input_tokens: 0,
+        output_tokens: 0,
+        estimated_cost_usd: 0,
+        provider_pacing_delay_ms: pacingDelayApplied,
+      };
+      retestResults.push(failRes);
+
+      if (errorTaxonomy === 'AUTH_ERROR') {
+        haltReason = `Targeted retest halted due to AUTH_ERROR: ${err.message}`;
+        break;
+      }
+    }
+  }
+
+  const roundedRetestSpend = Number(accumulatedSpendUsd.toFixed(5));
+  const cumulativeSpend = Number((historicSpendUsd + roundedRetestSpend).toFixed(5));
+  const remainingBudget = Number((stage1TotalCapUsd - cumulativeSpend).toFixed(5));
+
+  let executionVerdict: TargetedRetestExecutionVerdict;
+  if (stoppedByBudget) {
+    executionVerdict = 'TARGETED_RETEST_STOPPED_BY_BUDGET';
+  } else if (
+    attemptedCalls === TARGETED_RETEST_CALL_COUNT &&
+    successfulCalls === TARGETED_RETEST_CALL_COUNT &&
+    contractValidCount === TARGETED_RETEST_CALL_COUNT
+  ) {
+    executionVerdict = 'TARGETED_RETEST_PASS';
+  } else {
+    executionVerdict = 'TARGETED_RETEST_FAILED';
+  }
+
+  const summary: TargetedRetestRunSummary = {
+    is_targeted_retest: true,
+    run_id: runId,
+    is_dry_run: false,
+    preflight_status: stoppedByBudget ? 'STOPPED_BY_BUDGET_GUARD' : 'READY_FOR_EXECUTION',
+    execution_verdict: executionVerdict,
+    canary_subcap_usd: canarySubcapUsd,
+    stage1_total_cap_usd: stage1TotalCapUsd,
+    historic_stage1_spend_usd: historicSpendUsd,
+    canary_spend_usd: roundedRetestSpend,
+    cumulative_stage1_spend_usd: cumulativeSpend,
+    remaining_stage1_budget_usd: remainingBudget,
+    stopped_by_budget_guard: stoppedByBudget,
+    total_planned_calls: 4,
+    attempted_calls: attemptedCalls,
+    successful_calls: successfulCalls,
+    failed_calls: failedCalls,
+    contract_valid_count: contractValidCount,
+    models_api_verified: allModelsVerified,
+    mistral_models_verified: mistralCheck.ok,
+    alibaba_models_verified: alibabaCheck.ok,
+    discovered_mistral_models: mistralCheck.models,
+    discovered_alibaba_models: alibabaCheck.models,
+    full_stage1_resume_allowed: false,
+    matrix_breakdown: matrixBreakdown,
+    fingerprints,
+    mistral_api_key_available: preflight.mistral_credential_available,
+    dashscope_api_key_available: preflight.dashscope_credential_available,
+    alibaba_workspace_id: alibabaWorkspaceId,
+    alibaba_endpoint_used: endpointInfo.chatEndpoint,
+    calls: retestResults,
+    logs,
+    halt_reason: haltReason,
+  };
+
+  // Persist Git-ignored raw run artifact
+  try {
+    const artifactDir = path.resolve('artifacts', 'benchmark');
+    if (!fs.existsSync(artifactDir)) {
+      fs.mkdirSync(artifactDir, { recursive: true });
+    }
+    const artifactPath = path.join(artifactDir, `targeted_retest_${runId}.json`);
+    fs.writeFileSync(artifactPath, JSON.stringify(summary, null, 2), 'utf8');
+    const altArtifactPath = path.join(artifactDir, `stage1_targeted_retest_${runId}.json`);
+    fs.writeFileSync(altArtifactPath, JSON.stringify(summary, null, 2), 'utf8');
+  } catch (err: any) {
+    console.warn(`[Warning] Failed to write targeted retest run artifact: ${err.message}`);
+  }
+
+  return summary;
+}
+
+export async function runStage1TargetedRetestPreflightBenchmark(
+  options: Stage1RunnerOptions
+): Promise<TargetedRetestRunSummary> {
+  return runStage1TargetedRetestBenchmark({
     ...options,
     dryRun: true,
   });

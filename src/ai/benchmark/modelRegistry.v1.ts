@@ -1148,9 +1148,52 @@ export const JEV_FUTURE_BENCHMARK_TARGETS = {
   inference_calls_in_current_task: 0 as const,
 };
 
-export const JEV_BENCHMARK_TASKS = JEV_FUTURE_BENCHMARK_TARGETS.candidate_tasks;
-export type JevFutureBenchmarkTarget = typeof JEV_BENCHMARK_TASKS[number];
+// =========================================================================
+// 12. Targeted 4-Call Retest Matrix (Mistral Pacing & Qwen Workspace)
+// =========================================================================
+export interface TargetedRetestPlannedCall {
+  readonly call_index: number;
+  readonly provider: 'mistral' | 'alibaba';
+  readonly model_id: 'mistral-small-2603' | 'qwen3.7-plus';
+  readonly operation: 'answer_generation' | 'practice_analysis';
+  readonly fixture_id: string;
+  readonly min_pacing_delay_ms?: number;
+  readonly notes: string;
+}
 
-
-
-
+export const TARGETED_RETEST_PLANNED_MATRIX: readonly TargetedRetestPlannedCall[] = [
+  {
+    call_index: 1,
+    provider: 'mistral',
+    model_id: 'mistral-small-2603',
+    operation: 'answer_generation',
+    fixture_id: 'FIX-KO-01',
+    min_pacing_delay_ms: 1500,
+    notes: 'Mistral Small Answer Gen (1500ms cooldown after metadata query)',
+  },
+  {
+    call_index: 2,
+    provider: 'mistral',
+    model_id: 'mistral-small-2603',
+    operation: 'practice_analysis',
+    fixture_id: 'FIX-KO-02',
+    min_pacing_delay_ms: 1500,
+    notes: 'Mistral Small Practice Analyze (1500ms inter-call pacing)',
+  },
+  {
+    call_index: 3,
+    provider: 'alibaba',
+    model_id: 'qwen3.7-plus',
+    operation: 'answer_generation',
+    fixture_id: 'FIX-KO-01',
+    notes: 'Qwen 3.7 Plus Answer Gen (Singapore workspace-specific endpoint, enable_thinking=false)',
+  },
+  {
+    call_index: 4,
+    provider: 'alibaba',
+    model_id: 'qwen3.7-plus',
+    operation: 'practice_analysis',
+    fixture_id: 'FIX-KO-02',
+    notes: 'Qwen 3.7 Plus Practice Analyze (Singapore workspace-specific endpoint, enable_thinking=false)',
+  },
+] as const;

@@ -33,6 +33,7 @@ export interface TelemetryLog {
   actual_output_tokens?: number;
   reasoning_tokens?: number;
   actual_provider_cost?: number;
+  provider_pacing_delay_ms?: number;
 }
 
 /**
