@@ -21,7 +21,10 @@ artifacts/local-ai-audio/
 
 # Environment and secrets
 .env
+.env.local
+.env.*.local
 .env.*
+!.env.example
 *.jks
 *.keystore
 *.p8

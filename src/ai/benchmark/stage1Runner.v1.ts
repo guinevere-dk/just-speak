@@ -43,6 +43,7 @@ import {
   TelemetryLog 
 } from '../contracts/telemetry.v1';
 import { evaluateAsrOutput } from '../evaluation/asrMetrics';
+import { loadBenchmarkEnv } from './benchmarkEnv';
 import { validateAnswerGenerationOutput } from '../contracts/answer-generation.v1';
 import { validatePracticeAnalysisOutput } from '../contracts/practice-analysis.v1';
 import { STAGE_1_CAPTURE_PROMPT_GUIDES } from './audioCaptureHarness.v1';
@@ -119,6 +120,9 @@ export const DEFAULT_STAGE1_AUDIO_DIR = path.resolve('.local-ai-benchmark-audio'
 export function checkStage1RunnerPreflight(
   options: Stage1RunnerOptions
 ): { preflight: Stage1PreflightResult; loadedAudioFixtures: Stage1LoadedAudioFixture[] } {
+  // 0. Load project-local credentials (.env.local) safely without overriding shell environment
+  loadBenchmarkEnv();
+
   const details: string[] = [];
   const budgetCapUsd = options.budgetCapUsd ?? STAGE1_BUDGET_CAP_USD;
 
@@ -837,6 +841,8 @@ export interface Stage1RunSummary {
   readonly total_planned_calls: 58;
   readonly matrix_breakdown: Stage1CallMatrixBreakdown;
   readonly gold_manifest_sha256?: string;
+  readonly openai_api_key_available?: boolean;
+  readonly anthropic_api_key_available?: boolean;
   readonly attempted_calls: number;
   readonly successful_calls: number;
   readonly failed_calls: number;
@@ -869,6 +875,8 @@ export async function runStage1Benchmark(
       total_planned_calls: 58,
       matrix_breakdown: matrixBreakdown,
       gold_manifest_sha256: preflight.gold_manifest_sha256,
+      openai_api_key_available: preflight.openai_credential_available,
+      anthropic_api_key_available: preflight.anthropic_credential_available,
       attempted_calls: 0,
       successful_calls: 0,
       failed_calls: 0,
@@ -912,6 +920,8 @@ export async function runStage1Benchmark(
       total_planned_calls: 58,
       matrix_breakdown: matrixBreakdown,
       gold_manifest_sha256: preflight.gold_manifest_sha256,
+      openai_api_key_available: preflight.openai_credential_available,
+      anthropic_api_key_available: preflight.anthropic_credential_available,
       attempted_calls: 0, // In dry-run, external calls are strictly 0
       successful_calls: 0,
       failed_calls: 0,
@@ -983,6 +993,8 @@ export async function runStage1Benchmark(
     total_planned_calls: 58,
     matrix_breakdown: matrixBreakdown,
     gold_manifest_sha256: preflight.gold_manifest_sha256,
+    openai_api_key_available: preflight.openai_credential_available,
+    anthropic_api_key_available: preflight.anthropic_credential_available,
     attempted_calls: attemptedCalls,
     successful_calls: successfulCalls,
     failed_calls: failedCalls,

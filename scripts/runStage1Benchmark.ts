@@ -29,10 +29,12 @@ async function main() {
     const summary = await runStage1Benchmark(options);
 
     console.log('\n--- Preflight & Configuration ---');
-    console.log(`Status:               ${summary.preflight_status}`);
-    console.log(`Budget Cap:           $${summary.budget_cap_usd.toFixed(2)} USD`);
+    console.log(`Status:                      ${summary.preflight_status}`);
+    console.log(`Budget Cap:                  $${summary.budget_cap_usd.toFixed(2)} USD`);
+    console.log(`OPENAI_API_KEY_AVAILABLE:    ${summary.openai_api_key_available ?? false}`);
+    console.log(`ANTHROPIC_API_KEY_AVAILABLE: ${summary.anthropic_api_key_available ?? false}`);
     if (summary.gold_manifest_sha256) {
-      console.log(`Gold Manifest SHA256: ${summary.gold_manifest_sha256}`);
+      console.log(`Gold Manifest SHA256:        ${summary.gold_manifest_sha256}`);
     }
 
     console.log('\n--- Stage 1 Planned Call Matrix Breakdown ---');
