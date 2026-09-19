@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-09-19T12:09:35.349Z",
-  "total_entries": 21,
+  "generated_at": "2026-09-19T12:23:29.261Z",
+  "total_entries": 26,
   "cumulative_observed_spend_usd": 0.12704,
   "stage1_hard_cap_usd": 2,
   "remaining_budget_usd": 1.87296,
@@ -238,7 +238,7 @@
       "estimated_cost_usd": 0,
       "eligibility": "RESEARCH_ONLY",
       "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
-      "status_classification": "INCONCLUSIVE_RATE_LIMIT",
+      "status_classification": "INCONCLUSIVE_PROVIDER_LIMIT",
       "error_taxonomy": "RATE_LIMIT_ERROR",
       "error_message": "mistral Chat Completions GEN error (429): {\"object\":\"error\",\"message\":\"Rate limit exceeded\",\"type\":\"rate_limited\",\"param\":null,\"code\":\"1300\",\"raw_status_code\":429}"
     },
@@ -262,7 +262,7 @@
       "estimated_cost_usd": 0,
       "eligibility": "RESEARCH_ONLY",
       "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
-      "status_classification": "INCONCLUSIVE_RATE_LIMIT",
+      "status_classification": "INCONCLUSIVE_PROVIDER_LIMIT",
       "error_taxonomy": "RATE_LIMIT_ERROR",
       "error_message": "mistral Chat Completions GEN error (429): {\"object\":\"error\",\"message\":\"Rate limit exceeded\",\"type\":\"rate_limited\",\"param\":null,\"code\":\"1300\",\"raw_status_code\":429}"
     },
@@ -419,7 +419,7 @@
       "estimated_cost_usd": 0,
       "eligibility": "RESEARCH_ONLY",
       "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
-      "status_classification": "INCONCLUSIVE_RATE_LIMIT",
+      "status_classification": "INCONCLUSIVE_PROVIDER_LIMIT",
       "error_taxonomy": "RATE_LIMIT_ERROR",
       "error_message": "mistral Chat Completions GEN error (429): {\"object\":\"error\",\"message\":\"Rate limit exceeded\",\"type\":\"rate_limited\",\"param\":null,\"code\":\"1300\",\"raw_status_code\":429}"
     },
@@ -443,7 +443,7 @@
       "estimated_cost_usd": 0,
       "eligibility": "RESEARCH_ONLY",
       "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
-      "status_classification": "INCONCLUSIVE_RATE_LIMIT",
+      "status_classification": "INCONCLUSIVE_PROVIDER_LIMIT",
       "error_taxonomy": "RATE_LIMIT_ERROR",
       "error_message": "mistral Chat Completions GEN error (429): {\"object\":\"error\",\"message\":\"Rate limit exceeded\",\"type\":\"rate_limited\",\"param\":null,\"code\":\"1300\",\"raw_status_code\":429}"
     },
@@ -500,6 +500,34 @@
       "error_message": "alibaba Chat Completions GEN error (400): {\"error\":{\"message\":\"Workspace endpoint is invalid.\",\"id\":\"fd26304e-6b51-969b-b4a6-b2b233e69198\",\"type\":\"invalid_request_error\",\"code\":\"invalid_parameter_error\"}}"
     },
     {
+      "entry_id": "stage1_qwen_retest_1789820583369_call_1",
+      "run_id": "stage1_qwen_retest_1789820583369",
+      "timestamp": "2026-09-19T12:23:29.261Z",
+      "provider": "alibaba",
+      "model_id": "qwen3.7-plus",
+      "operation": "answer_generation",
+      "fixture_id": "FIX-KO-01",
+      "contract_version": "v2",
+      "prompt_sha256": "88e49cc64f9e0138852b0ec219f98e8ca14a9d45f58d4097e8fa84cbb9a87b0c",
+      "schema_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+      "http_status": 403,
+      "schema_valid": false,
+      "contract_valid": false,
+      "evidence_ref_valid": false,
+      "materialization_success": false,
+      "sentences_count": 0,
+      "evidence_quote_count": 0,
+      "latency_ms": 115,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0,
+      "eligibility": "RESEARCH_ONLY",
+      "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
+      "status_classification": "INCONCLUSIVE_ACCESS",
+      "error_taxonomy": "AUTH_ERROR",
+      "error_message": "alibaba Chat Completions GEN error (403): {\"error\":{\"message\":\"Access to model denied. Please make sure you are eligible for using the model.\",\"id\":\"b76f13c4-5d8f-9528-924b-86a69ecc2125\",\"type\":\"AccessDenied.Unpurchased\",\"code\":\"AccessDenied.Unpurchased\"}}"
+    },
+    {
       "entry_id": "stage1_canary_1789793495329_call_1",
       "run_id": "stage1_canary_1789793495329",
       "timestamp": "2026-09-19T04:52:34.000Z",
@@ -540,6 +568,90 @@
       "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
       "status_classification": "CANARY_CONTRACT_PASS",
       "error_taxonomy": "NONE"
+    },
+    {
+      "entry_id": "stage1_canary_1789793495329_call_4",
+      "run_id": "stage1_canary_1789793495329",
+      "timestamp": "2026-09-19T04:52:34.000Z",
+      "provider": "openai",
+      "model_id": "gpt-5.6-luna",
+      "operation": "practice_analysis",
+      "fixture_id": "FIX-KO-02",
+      "contract_version": "v1",
+      "http_status": 200,
+      "schema_valid": true,
+      "contract_valid": true,
+      "latency_ms": 3518,
+      "input_tokens": 381,
+      "output_tokens": 493,
+      "estimated_cost_usd": 0.00067,
+      "eligibility": "PRODUCTION_CANDIDATE",
+      "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
+      "status_classification": "CANARY_CONTRACT_PASS",
+      "error_taxonomy": "NONE"
+    },
+    {
+      "entry_id": "stage1_canary_1789793495329_call_6",
+      "run_id": "stage1_canary_1789793495329",
+      "timestamp": "2026-09-19T04:52:34.000Z",
+      "provider": "anthropic",
+      "model_id": "claude-haiku-4-5-20251001",
+      "operation": "practice_analysis",
+      "fixture_id": "FIX-KO-02",
+      "contract_version": "v1",
+      "http_status": 200,
+      "schema_valid": true,
+      "contract_valid": true,
+      "latency_ms": 7149,
+      "input_tokens": 916,
+      "output_tokens": 460,
+      "estimated_cost_usd": 0.00322,
+      "eligibility": "PRODUCTION_CANDIDATE",
+      "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
+      "status_classification": "CANARY_CONTRACT_PASS",
+      "error_taxonomy": "NONE"
+    },
+    {
+      "entry_id": "stage1_canary_1789793495329_call_8",
+      "run_id": "stage1_canary_1789793495329",
+      "timestamp": "2026-09-19T04:52:34.000Z",
+      "provider": "anthropic",
+      "model_id": "claude-sonnet-5",
+      "operation": "practice_analysis",
+      "fixture_id": "FIX-KO-02",
+      "contract_version": "v1",
+      "http_status": 200,
+      "schema_valid": true,
+      "contract_valid": true,
+      "latency_ms": 7836,
+      "input_tokens": 1103,
+      "output_tokens": 564,
+      "estimated_cost_usd": 0.00785,
+      "eligibility": "QUALITY_REFERENCE",
+      "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
+      "status_classification": "CANARY_CONTRACT_PASS",
+      "error_taxonomy": "NONE"
+    },
+    {
+      "entry_id": "stage1_canary_1789793495329_call_10",
+      "run_id": "stage1_canary_1789793495329",
+      "timestamp": "2026-09-19T04:52:34.000Z",
+      "provider": "openai",
+      "model_id": "gpt-5.6-sol",
+      "operation": "practice_analysis",
+      "fixture_id": "FIX-KO-02",
+      "contract_version": "v1",
+      "http_status": 200,
+      "schema_valid": true,
+      "contract_valid": true,
+      "latency_ms": 4286,
+      "input_tokens": 381,
+      "output_tokens": 271,
+      "estimated_cost_usd": 0.00694,
+      "eligibility": "QUALITY_REFERENCE",
+      "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
+      "status_classification": "CANARY_CONTRACT_PASS",
+      "error_taxonomy": "NONE"
     }
   ],
   "candidate_summary_v2": {
@@ -561,12 +673,16 @@
         "last_status": "PASS"
       },
       "practice_analysis": {
-        "tested": false,
-        "sample_count": 0,
-        "pass_count": 0,
-        "observed_latencies_ms": [],
-        "observed_costs_usd": [],
-        "last_status": "NOT_TESTED"
+        "tested": true,
+        "sample_count": 1,
+        "pass_count": 1,
+        "observed_latencies_ms": [
+          3518
+        ],
+        "observed_costs_usd": [
+          0.00067
+        ],
+        "last_status": "PASS"
       },
       "notes": "Production Candidate. Contract V2 100% pass on single-fixture canary. Low-cost primary tier."
     },
@@ -588,12 +704,16 @@
         "last_status": "PASS"
       },
       "practice_analysis": {
-        "tested": false,
-        "sample_count": 0,
-        "pass_count": 0,
-        "observed_latencies_ms": [],
-        "observed_costs_usd": [],
-        "last_status": "NOT_TESTED"
+        "tested": true,
+        "sample_count": 1,
+        "pass_count": 1,
+        "observed_latencies_ms": [
+          4286
+        ],
+        "observed_costs_usd": [
+          0.00694
+        ],
+        "last_status": "PASS"
       },
       "notes": "Quality Reference. Contract V2 100% pass on single-fixture canary. High-accuracy gold benchmark."
     },
@@ -615,12 +735,16 @@
         "last_status": "PASS"
       },
       "practice_analysis": {
-        "tested": false,
-        "sample_count": 0,
-        "pass_count": 0,
-        "observed_latencies_ms": [],
-        "observed_costs_usd": [],
-        "last_status": "NOT_TESTED"
+        "tested": true,
+        "sample_count": 1,
+        "pass_count": 1,
+        "observed_latencies_ms": [
+          7149
+        ],
+        "observed_costs_usd": [
+          0.00322
+        ],
+        "last_status": "PASS"
       },
       "notes": "Production Candidate. Contract V2 normalized wire-schema 100% pass. Fast and low-cost."
     },
@@ -642,12 +766,16 @@
         "last_status": "PASS"
       },
       "practice_analysis": {
-        "tested": false,
-        "sample_count": 0,
-        "pass_count": 0,
-        "observed_latencies_ms": [],
-        "observed_costs_usd": [],
-        "last_status": "NOT_TESTED"
+        "tested": true,
+        "sample_count": 1,
+        "pass_count": 1,
+        "observed_latencies_ms": [
+          7836
+        ],
+        "observed_costs_usd": [
+          0.00785
+        ],
+        "last_status": "PASS"
       },
       "notes": "Quality Reference. Contract V2 normalized wire-schema 100% pass. Deep reasoning reference."
     },
@@ -779,7 +907,7 @@
       "provider": "mistral",
       "model_id": "mistral-small-2603",
       "eligibility": "RESEARCH_ONLY",
-      "status_classification": "INCONCLUSIVE_RATE_LIMIT",
+      "status_classification": "INCONCLUSIVE_PROVIDER_LIMIT",
       "contract_v2_answer_generation": {
         "tested": true,
         "sample_count": 2,
@@ -808,7 +936,7 @@
         ],
         "last_status": "FAIL_429"
       },
-      "notes": "Research Only. HTTP 429 Rate Limit Exceeded on both operations. Unresolved quota/tier limitation. Model quality inconclusive."
+      "notes": "Research Only. HTTP 429 Rate Limit Exceeded on both operations. Free tier concurrency/rate limits prevent automated multi-step benchmark. Model quality inconclusive."
     },
     "qwen3.7-plus": {
       "provider": "alibaba",
@@ -817,17 +945,19 @@
       "status_classification": "INCONCLUSIVE_ACCESS",
       "contract_v2_answer_generation": {
         "tested": true,
-        "sample_count": 2,
+        "sample_count": 3,
         "pass_count": 0,
         "observed_latencies_ms": [
           389,
-          111
+          111,
+          115
         ],
         "observed_costs_usd": [
           0,
+          0,
           0
         ],
-        "last_status": "FAIL_400"
+        "last_status": "FAIL_403"
       },
       "practice_analysis": {
         "tested": true,
@@ -841,7 +971,7 @@
         ],
         "last_status": "FAIL_400"
       },
-      "notes": "Research Only. HTTP 403 Model Access Denied on Answer Generation. Workspace/region entitlement required. Model quality inconclusive."
+      "notes": "Research Only. Targeted retest attempted on Singapore workspace endpoint. Model access/contract verification status: INCONCLUSIVE_ACCESS"
     }
   }
 }
