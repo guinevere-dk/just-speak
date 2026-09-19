@@ -72,6 +72,7 @@ export interface Stage1RunnerOptions {
   readonly microCanary?: boolean;
   readonly referenceCanary?: boolean;
   readonly anthropicCanary?: boolean;
+  readonly deepseekCanary?: boolean;
 }
 
 export type Stage1PreflightStatus =
@@ -86,6 +87,7 @@ export type Stage1PreflightStatus =
   | 'BLOCKED_AUDIO_NOT_ACCESSIBLE'
   | 'BLOCKED_MISSING_OPENAI_CREDENTIAL'
   | 'BLOCKED_MISSING_ANTHROPIC_CREDENTIAL'
+  | 'BLOCKED_MISSING_DEEPSEEK_CREDENTIAL'
   | 'STOPPED_BY_BUDGET_GUARD';
 
 export const STAGE_1_APPROVED_CAPTURE_PROFILE_ID = 'android-high-quality-aac';
@@ -110,6 +112,7 @@ export interface Stage1PreflightResult {
   readonly gold_manifest_sha256?: string;
   readonly openai_credential_available: boolean;
   readonly anthropic_credential_available: boolean;
+  readonly deepseek_credential_available?: boolean;
   readonly google_calls_excluded: true;
   readonly automatic_retries: 0;
   readonly details: string[];
@@ -199,6 +202,7 @@ export function checkStage1RunnerPreflight(
   // Credential Availability Check (Boolean Only, NEVER log keys)
   const openaiKeyAvailable = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim().length > 0);
   const anthropicKeyAvailable = Boolean(process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_API_KEY.trim().length > 0);
+  const deepseekKeyAvailable = Boolean(process.env.DEEPSEEK_API_KEY && process.env.DEEPSEEK_API_KEY.trim().length > 0);
 
   if (!fs.existsSync(audioDir) || !fs.existsSync(manifestPath)) {
     details.push(`Audio directory or manifest missing at: ${manifestPath}`);
@@ -407,62 +411,94 @@ export function checkStage1RunnerPreflight(
       };
     }
 
-    const requireOpenAi = !options.anthropicCanary;
+    if (options.deepseekCanary) {
+      if (!deepseekKeyAvailable) {
+        details.push('DEEPSEEK_API_KEY environment variable is not set.');
+        return {
+          preflight: {
+            status: 'BLOCKED_MISSING_DEEPSEEK_CREDENTIAL',
+            can_proceed: false,
+            user_budget_approved: true,
+            data_handling_approved: true,
+            budget_cap_usd: budgetCapUsd,
+            audio_accessible: true,
+            audio_profile_approved: true,
+            audio_verified_count: loadedAudioFixtures.length,
+            capture_profile_id: manifestCaptureProfileId,
+            capture_profile_version: manifestCaptureProfileVersion,
+            gold_manifest_sha256: goldManifestSha256,
+            openai_credential_available: openaiKeyAvailable,
+            anthropic_credential_available: anthropicKeyAvailable,
+            deepseek_credential_available: false,
+            google_calls_excluded: true,
+            automatic_retries: 0,
+            details,
+          },
+          loadedAudioFixtures,
+        };
+      }
+    } else {
+      const requireOpenAi = !options.anthropicCanary;
 
-    if (requireOpenAi && !openaiKeyAvailable) {
-      details.push('OPENAI_API_KEY environment variable is not set.');
-      return {
-        preflight: {
-          status: 'BLOCKED_MISSING_OPENAI_CREDENTIAL',
-          can_proceed: false,
-          user_budget_approved: true,
-          data_handling_approved: true,
-          budget_cap_usd: budgetCapUsd,
-          audio_accessible: true,
-          audio_profile_approved: true,
-          audio_verified_count: loadedAudioFixtures.length,
-          capture_profile_id: manifestCaptureProfileId,
-          capture_profile_version: manifestCaptureProfileVersion,
-          gold_manifest_sha256: goldManifestSha256,
-          openai_credential_available: false,
-          anthropic_credential_available: anthropicKeyAvailable,
-          google_calls_excluded: true,
-          automatic_retries: 0,
-          details,
-        },
-        loadedAudioFixtures,
-      };
-    }
+      if (requireOpenAi && !openaiKeyAvailable) {
+        details.push('OPENAI_API_KEY environment variable is not set.');
+        return {
+          preflight: {
+            status: 'BLOCKED_MISSING_OPENAI_CREDENTIAL',
+            can_proceed: false,
+            user_budget_approved: true,
+            data_handling_approved: true,
+            budget_cap_usd: budgetCapUsd,
+            audio_accessible: true,
+            audio_profile_approved: true,
+            audio_verified_count: loadedAudioFixtures.length,
+            capture_profile_id: manifestCaptureProfileId,
+            capture_profile_version: manifestCaptureProfileVersion,
+            gold_manifest_sha256: goldManifestSha256,
+            openai_credential_available: false,
+            anthropic_credential_available: anthropicKeyAvailable,
+            deepseek_credential_available: deepseekKeyAvailable,
+            google_calls_excluded: true,
+            automatic_retries: 0,
+            details,
+          },
+          loadedAudioFixtures,
+        };
+      }
 
-    if (!anthropicKeyAvailable) {
-      details.push('ANTHROPIC_API_KEY environment variable is not set.');
-      return {
-        preflight: {
-          status: 'BLOCKED_MISSING_ANTHROPIC_CREDENTIAL',
-          can_proceed: false,
-          user_budget_approved: true,
-          data_handling_approved: true,
-          budget_cap_usd: budgetCapUsd,
-          audio_accessible: true,
-          audio_profile_approved: true,
-          audio_verified_count: loadedAudioFixtures.length,
-          capture_profile_id: manifestCaptureProfileId,
-          capture_profile_version: manifestCaptureProfileVersion,
-          gold_manifest_sha256: goldManifestSha256,
-          openai_credential_available: openaiKeyAvailable,
-          anthropic_credential_available: false,
-          google_calls_excluded: true,
-          automatic_retries: 0,
-          details,
-        },
-        loadedAudioFixtures,
-      };
+      if (!anthropicKeyAvailable) {
+        details.push('ANTHROPIC_API_KEY environment variable is not set.');
+        return {
+          preflight: {
+            status: 'BLOCKED_MISSING_ANTHROPIC_CREDENTIAL',
+            can_proceed: false,
+            user_budget_approved: true,
+            data_handling_approved: true,
+            budget_cap_usd: budgetCapUsd,
+            audio_accessible: true,
+            audio_profile_approved: true,
+            audio_verified_count: loadedAudioFixtures.length,
+            capture_profile_id: manifestCaptureProfileId,
+            capture_profile_version: manifestCaptureProfileVersion,
+            gold_manifest_sha256: goldManifestSha256,
+            openai_credential_available: openaiKeyAvailable,
+            anthropic_credential_available: false,
+            deepseek_credential_available: deepseekKeyAvailable,
+            google_calls_excluded: true,
+            automatic_retries: 0,
+            details,
+          },
+          loadedAudioFixtures,
+        };
+      }
     }
   }
 
-  const requireOpenAi = !options.anthropicCanary;
+  const requireOpenAi = !options.anthropicCanary && !options.deepseekCanary;
   const canProceed = options.dryRun
     ? audioAccessible && audioProfileApproved
+    : options.deepseekCanary
+    ? audioAccessible && audioProfileApproved && deepseekKeyAvailable
     : audioAccessible && audioProfileApproved && (requireOpenAi ? openaiKeyAvailable : true) && anthropicKeyAvailable;
 
   let status: Stage1PreflightStatus = 'READY_FOR_EXECUTION';
@@ -470,9 +506,11 @@ export function checkStage1RunnerPreflight(
     status = 'BLOCKED_AUDIO_NOT_ACCESSIBLE';
   } else if (!audioProfileApproved) {
     status = 'BLOCKED_SUPERSEDED_AUDIO_PROFILE';
-  } else if (!openaiKeyAvailable && !options.dryRun) {
+  } else if (options.deepseekCanary && !deepseekKeyAvailable && !options.dryRun) {
+    status = 'BLOCKED_MISSING_DEEPSEEK_CREDENTIAL';
+  } else if (!openaiKeyAvailable && !options.dryRun && !options.anthropicCanary && !options.deepseekCanary) {
     status = 'BLOCKED_MISSING_OPENAI_CREDENTIAL';
-  } else if (!anthropicKeyAvailable && !options.dryRun) {
+  } else if (!anthropicKeyAvailable && !options.dryRun && !options.deepseekCanary) {
     status = 'BLOCKED_MISSING_ANTHROPIC_CREDENTIAL';
   }
 
@@ -1907,7 +1945,6 @@ export function buildDeepSeekResponsesPayload(
       format: {
         type: 'json_schema',
         name: schemaName,
-        strict: true,
         schema: jsonSchema,
       },
     },

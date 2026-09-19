@@ -355,7 +355,7 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
       input_per_million_tokens_usd: 0.30,
       output_per_million_tokens_usd: 1.20,
       free_tier_available: false,
-      notes: 'DeepSeek V4.1 Flash (2026-09-19 공식 가격 스냅샷): Cache Hit (off-peak $0.003/1M, peak $0.006/1M), Cache Miss (off-peak $0.15/1M, peak $0.30/1M), Output (off-peak $0.60/1M, peak $1.20/1M). 보수적 벤치마크 산정 기준: Peak Cache Miss 입력 $0.30/1M, Peak 출력 $1.20/1M. JSON Output 및 표준 Responses API 지원.',
+      notes: 'DeepSeek V4.1 Flash (2026-09-19 공식 가격 스냅샷): Peak 시간대(Mon-Fri 01:00-04:00, 06:00-10:00 UTC / KST 10:00-13:00, 15:00-19:00) Cache Hit $0.006/1M, Cache Miss $0.30/1M, Output $1.20/1M. Off-Peak(그 외 전체 시간) Cache Hit $0.003/1M, Cache Miss $0.15/1M, Output $0.60/1M. 벤치마크 예약액 산정: Peak Cache Miss 입력 $0.30/1M, Peak 출력 $1.20/1M. Responses API 지원.',
     },
     reasoning_config: {
       reasoning_mode: 'standard',
@@ -386,7 +386,7 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
       input_per_million_tokens_usd: 1.32,
       output_per_million_tokens_usd: 3.96,
       free_tier_available: false,
-      notes: 'DeepSeek V4 Pro (2026-09-19 공식 가격 스냅샷): Cache Hit (off-peak $0.022/1M, peak $0.044/1M), Cache Miss (off-peak $0.66/1M, peak $1.32/1M), Output (off-peak $1.98/1M, peak $3.96/1M). 보수적 벤치마크 산정 기준: Peak Cache Miss 입력 $1.32/1M, Peak 출력 $3.96/1M. JSON Output 및 표준 Responses API 지원.',
+      notes: 'DeepSeek V4 Pro (2026-09-19 공식 가격 스냅샷): Peak 시간대(Mon-Fri 01:00-04:00, 06:00-10:00 UTC / KST 10:00-13:00, 15:00-19:00) Cache Hit $0.044/1M, Cache Miss $1.32/1M, Output $3.96/1M. Off-Peak(그 외 전체 시간) Cache Hit $0.022/1M, Cache Miss $0.66/1M, Output $1.98/1M. 벤치마크 예약액 산정: Peak Cache Miss 입력 $1.32/1M, Peak 출력 $3.96/1M. Responses API 지원.',
     },
     reasoning_config: {
       reasoning_mode: 'standard',
@@ -858,10 +858,25 @@ export const getActiveCandidateModels = getActiveRunnableCandidates;
 export const BENCHMARK_STAGES = BENCHMARK_STAGES_V1;
 
 // =========================================================================
-// 9. Planned Future Canaries (Research Only, Not Run in JM-P1B-DEEPSEEK-PREFLIGHT)
+// 9. Planned Future Canaries (Research Only, Not Run in JM-P1B-DEEPSEEK-PREFLIGHT-FINAL)
 // =========================================================================
+export interface DeepSeekPricingTimeWindow {
+  readonly peak_days: 'Monday-Friday';
+  readonly peak_windows_utc: readonly string[]; // ['01:00-04:00', '06:00-10:00']
+  readonly peak_windows_kst: readonly string[]; // ['10:00-13:00', '15:00-19:00']
+  readonly off_peak_definition: 'All other times';
+}
+
+export const DEEPSEEK_TIME_WINDOWS_2026_09_19: DeepSeekPricingTimeWindow = {
+  peak_days: 'Monday-Friday',
+  peak_windows_utc: ['01:00-04:00', '06:00-10:00'] as const,
+  peak_windows_kst: ['10:00-13:00', '15:00-19:00'] as const,
+  off_peak_definition: 'All other times',
+};
+
 export interface DeepSeekTieredPricing {
   readonly model_id: 'deepseek-flash' | 'deepseek-v4-pro';
+  readonly time_windows: DeepSeekPricingTimeWindow;
   readonly cache_hit_off_peak_per_1m_usd: number;
   readonly cache_hit_peak_per_1m_usd: number;
   readonly cache_miss_off_peak_per_1m_usd: number;
@@ -877,6 +892,7 @@ export interface DeepSeekTieredPricing {
 export const DEEPSEEK_PRICING_SNAPSHOT_2026_09_19: Record<'deepseek-flash' | 'deepseek-v4-pro', DeepSeekTieredPricing> = {
   'deepseek-flash': {
     model_id: 'deepseek-flash',
+    time_windows: DEEPSEEK_TIME_WINDOWS_2026_09_19,
     cache_hit_off_peak_per_1m_usd: 0.003,
     cache_hit_peak_per_1m_usd: 0.006,
     cache_miss_off_peak_per_1m_usd: 0.15,
@@ -890,6 +906,7 @@ export const DEEPSEEK_PRICING_SNAPSHOT_2026_09_19: Record<'deepseek-flash' | 'de
   },
   'deepseek-v4-pro': {
     model_id: 'deepseek-v4-pro',
+    time_windows: DEEPSEEK_TIME_WINDOWS_2026_09_19,
     cache_hit_off_peak_per_1m_usd: 0.022,
     cache_hit_peak_per_1m_usd: 0.044,
     cache_miss_off_peak_per_1m_usd: 0.66,

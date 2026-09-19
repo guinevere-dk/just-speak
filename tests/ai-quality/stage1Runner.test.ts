@@ -77,6 +77,7 @@ import {
   BENCHMARK_MODEL_REGISTRY_V1,
   DEEPSEEK_PLANNED_CANARY_MATRIX,
   DEEPSEEK_PRICING_SNAPSHOT_2026_09_19,
+  DEEPSEEK_TIME_WINDOWS_2026_09_19,
   getActiveRunnableCandidates,
 } from '../../src/ai/benchmark/modelRegistry.v1';
 import { STAGE_1_AUDIO_FIXTURE_IDS } from './audio/audioManifest.v1';
@@ -1226,9 +1227,17 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(pro?.reasoning_config?.structured_output_supported).toBe(true);
     });
 
-    test('DEEPSEEK_PRICING_SNAPSHOT_2026_09_19 defines official tiered pricing', () => {
+    test('DEEPSEEK_PRICING_SNAPSHOT_2026_09_19 defines official tiered pricing and peak time windows', () => {
+      expect(DEEPSEEK_TIME_WINDOWS_2026_09_19).toEqual({
+        peak_days: 'Monday-Friday',
+        peak_windows_utc: ['01:00-04:00', '06:00-10:00'],
+        peak_windows_kst: ['10:00-13:00', '15:00-19:00'],
+        off_peak_definition: 'All other times',
+      });
+
       expect(DEEPSEEK_PRICING_SNAPSHOT_2026_09_19['deepseek-flash']).toEqual({
         model_id: 'deepseek-flash',
+        time_windows: DEEPSEEK_TIME_WINDOWS_2026_09_19,
         cache_hit_off_peak_per_1m_usd: 0.003,
         cache_hit_peak_per_1m_usd: 0.006,
         cache_miss_off_peak_per_1m_usd: 0.15,
@@ -1243,6 +1252,7 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
 
       expect(DEEPSEEK_PRICING_SNAPSHOT_2026_09_19['deepseek-v4-pro']).toEqual({
         model_id: 'deepseek-v4-pro',
+        time_windows: DEEPSEEK_TIME_WINDOWS_2026_09_19,
         cache_hit_off_peak_per_1m_usd: 0.022,
         cache_hit_peak_per_1m_usd: 0.044,
         cache_miss_off_peak_per_1m_usd: 0.66,
@@ -1297,7 +1307,7 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(DEEPSEEK_CANARY_ESTIMATED_COST_USD).toBeCloseTo(0.01621, 4);
     });
 
-    test('buildDeepSeekResponsesPayload generates valid structured outputs payload for DeepSeek Responses API', () => {
+    test('buildDeepSeekResponsesPayload generates valid structured outputs payload for DeepSeek Responses API without strict field', () => {
       const fixtureGen = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-01')!;
       const fixtureAnalyze = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-02')!;
 
@@ -1305,9 +1315,11 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       const resGen = buildDeepSeekResponsesPayload(DEEPSEEK_PLANNED_CANARY_MATRIX[0], fixtureGen);
       expect(resGen.endpoint).toBe('https://api.deepseek.com/responses');
       expect(resGen.payload.model).toBe('deepseek-flash');
+      expect(resGen.payload.reasoning).toEqual({ effort: 'none' });
       expect(resGen.payload.text.format.type).toBe('json_schema');
       expect(resGen.payload.text.format.name).toBe('answer_generation_v2');
-      expect(resGen.payload.text.format.strict).toBe(true);
+      expect((resGen.payload.text.format as any).strict).toBeUndefined(); // strict field is omitted
+      expect(resGen.payload.text.format.schema).toBeDefined();
       expect(resGen.payload.input[0].role).toBe('system');
       expect(resGen.payload.input[0].content).toContain('evidence_ref');
       expect(resGen.payload.input[1].role).toBe('user');
@@ -1317,9 +1329,11 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       const resAnalyze = buildDeepSeekResponsesPayload(DEEPSEEK_PLANNED_CANARY_MATRIX[1], fixtureAnalyze);
       expect(resAnalyze.endpoint).toBe('https://api.deepseek.com/responses');
       expect(resAnalyze.payload.model).toBe('deepseek-flash');
+      expect(resAnalyze.payload.reasoning).toEqual({ effort: 'none' });
       expect(resAnalyze.payload.text.format.type).toBe('json_schema');
       expect(resAnalyze.payload.text.format.name).toBe('practice_analysis');
-      expect(resAnalyze.payload.text.format.strict).toBe(true);
+      expect((resAnalyze.payload.text.format as any).strict).toBeUndefined(); // strict field is omitted
+      expect(resAnalyze.payload.text.format.schema).toBeDefined();
       expect(resAnalyze.payload.input[0].role).toBe('system');
       expect(resAnalyze.payload.input[1].role).toBe('user');
       expect(resAnalyze.payload.input[1].content).toContain("User's Spoken Practice:");
@@ -1334,6 +1348,21 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(fingerprints.deepseek_wire_schema_sha256).toBeDefined();
       expect(fingerprints.deepseek_wire_schema_sha256.length).toBe(64);
       expect(fingerprints.deepseek_wire_schema_sha256).toBe(fingerprints.openai_wire_schema_sha256);
+    });
+
+    test('DeepSeek preflight reports BLOCKED_MISSING_DEEPSEEK_CREDENTIAL when DEEPSEEK_API_KEY is not set', () => {
+      if (!process.env.DEEPSEEK_API_KEY) {
+        const { preflight } = checkStage1RunnerPreflight({
+          dryRun: false,
+          userBudgetApproved: true,
+          dataHandlingApproved: true,
+          deepseekCanary: true,
+        });
+
+        expect(preflight.status).toBe('BLOCKED_MISSING_DEEPSEEK_CREDENTIAL');
+        expect(preflight.can_proceed).toBe(false);
+        expect(preflight.deepseek_credential_available).toBe(false);
+      }
     });
 
     test('Conservative cost reservations for DeepSeek 4-call matrix sum to ~$0.016212 USD (well below $0.05 subcap)', () => {
