@@ -7,6 +7,8 @@
  *   npx ts-node scripts/runStage1Benchmark.ts --execute
  */
 
+import * as fs from 'fs';
+import * as path from 'path';
 import { runStage1Benchmark, Stage1RunnerOptions } from '../src/ai/benchmark/stage1Runner.v1';
 
 async function main() {
@@ -29,7 +31,7 @@ async function main() {
     const summary = await runStage1Benchmark(options);
 
     console.log('\n--- Preflight & Configuration ---');
-    console.log(`Status:                      ${summary.preflight_status}`);
+    console.log(`Preflight Status:            ${summary.preflight_status}`);
     console.log(`Budget Cap:                  $${summary.budget_cap_usd.toFixed(2)} USD`);
     console.log(`OPENAI_API_KEY_AVAILABLE:    ${summary.openai_api_key_available ?? false}`);
     console.log(`ANTHROPIC_API_KEY_AVAILABLE: ${summary.anthropic_api_key_available ?? false}`);
@@ -56,10 +58,13 @@ async function main() {
     console.log(`  ${summary.matrix_breakdown.automatic_retries}`);
 
     console.log('\n--- Execution Summary ---');
+    console.log(`Execution Verdict:    ${summary.execution_verdict}`);
     console.log(`Attempted Calls:      ${summary.attempted_calls}`);
     console.log(`Successful Calls:     ${summary.successful_calls}`);
     console.log(`Failed Calls:         ${summary.failed_calls}`);
-    console.log(`Estimated Spend:      $${summary.total_estimated_cost_usd.toFixed(5)} USD`);
+    console.log(`Observed Usage Cost:  $${summary.observed_usage_estimated_cost_usd.toFixed(5)} USD`);
+    console.log(`Failed Request Cost:  $${summary.failed_request_cost_unknown_or_zero_usd.toFixed(5)} USD`);
+    console.log(`Total Estimated Cost: $${summary.runner_estimated_total_cost_usd.toFixed(5)} USD`);
     console.log(`Remaining Budget:     $${summary.remaining_budget_usd.toFixed(5)} USD`);
     console.log(`Budget Guard Stopped: ${summary.stopped_by_budget_guard}`);
 
@@ -67,13 +72,34 @@ async function main() {
       console.log(`\nHalt Reason:          ${summary.halt_reason}`);
     }
 
+    // Persist immutable artifact for executed runs
+    if (!isDryRun) {
+      const artifactsDir = path.resolve('artifacts', 'benchmark');
+      if (!fs.existsSync(artifactsDir)) {
+        fs.mkdirSync(artifactsDir, { recursive: true });
+      }
+      const artifactPath = path.join(artifactsDir, `stage1_run_${summary.run_id}.json`);
+      fs.writeFileSync(artifactPath, JSON.stringify(summary, null, 2), 'utf8');
+      console.log(`\nArtifact Saved:       ${artifactPath}`);
+    }
+
     console.log('\n================================================================');
-    if (summary.preflight_status === 'READY_FOR_EXECUTION') {
-      console.log('Result: PASS / READY');
-      process.exit(0);
+    if (isDryRun) {
+      if (summary.preflight_status === 'READY_FOR_EXECUTION') {
+        console.log('Result: DRY_RUN_READY (Preflight PASS, 0 inference calls, $0.00 spend)');
+        process.exit(0);
+      } else {
+        console.log(`Result: DRY-RUN BLOCKED (${summary.preflight_status})`);
+        process.exit(1);
+      }
     } else {
-      console.log(`Result: BLOCKED (${summary.preflight_status})`);
-      process.exit(0);
+      if (summary.execution_verdict === 'STAGE1_SMOKE_PASS') {
+        console.log('Result: PASS (STAGE1_SMOKE_PASS)');
+        process.exit(0);
+      } else {
+        console.log(`Result: FAILED (${summary.execution_verdict})`);
+        process.exit(1);
+      }
     }
   } catch (err: any) {
     console.error('\nExecution Error:', err.message);

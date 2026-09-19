@@ -18,6 +18,8 @@ android/.gradle/
 just_speak_recordings/
 .local-ai-benchmark-audio/
 artifacts/local-ai-audio/
+artifacts/benchmark/provider_capability_snapshot_*.json
+artifacts/benchmark/stage1_run_*.json
 
 # Environment and secrets
 .env

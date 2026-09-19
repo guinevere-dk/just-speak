@@ -327,5 +327,225 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       }
     });
   });
+
+  // =========================================================================
+  // 5. Execution Verdict Separation & Failure Forensics Integrity
+  // =========================================================================
+  describe('Execution Verdict Separation & Failure Forensics Integrity', () => {
+    test('Dry-run execution exposes execution_verdict = NOT_EXECUTED (dry-run is not execution)', async () => {
+      const summary = await runStage1Benchmark({
+        dryRun: true,
+        userBudgetApproved: true,
+        dataHandlingApproved: true,
+        budgetCapUsd: 2.00,
+      });
+
+      expect(summary.preflight_status).toBe('READY_FOR_EXECUTION');
+      expect(summary.execution_verdict).toBe('NOT_EXECUTED');
+      expect(summary.execution_verdict).not.toBe('STAGE1_SMOKE_PASS');
+      expect(summary.observed_usage_estimated_cost_usd).toBe(0);
+      expect(summary.failed_request_cost_unknown_or_zero_usd).toBe(0);
+      expect(summary.runner_estimated_total_cost_usd).toBe(summary.total_estimated_cost_usd);
+    });
+
+    test('Preflight failure halts before execution and assigns execution_verdict = EXECUTION_BLOCKED', async () => {
+      const summary = await runStage1Benchmark({
+        dryRun: false,
+        userBudgetApproved: false, // Disapproved
+        dataHandlingApproved: true,
+        budgetCapUsd: 2.00,
+      });
+
+      expect(summary.preflight_status).toBe('BLOCKED_BUDGET_NOT_APPROVED');
+      expect(summary.execution_verdict).toBe('EXECUTION_BLOCKED');
+      expect(summary.attempted_calls).toBe(0);
+      expect(summary.successful_calls).toBe(0);
+      expect(summary.failed_calls).toBe(0);
+      expect(summary.runner_estimated_total_cost_usd).toBe(0);
+    });
+
+    test('Verifies the first paid run snapshot artifact data integrity, reclassified taxonomy, and accidental Whisper run', () => {
+      const snapshotPath = path.resolve('artifacts', 'benchmark', 'stage1_first_paid_run_snapshot.json');
+      expect(fs.existsSync(snapshotPath)).toBe(true);
+
+      const content = fs.readFileSync(snapshotPath, 'utf8');
+      const snapshot = JSON.parse(content);
+
+      // Core metadata
+      expect(snapshot.schema_version).toBe('1.0.0');
+      expect(snapshot.run_id).toBe('stage1_smoke_first_paid_run_20260919');
+      expect(snapshot.artifact_type).toBe('RECONSTRUCTED_POST_HOC_SNAPSHOT');
+      expect(snapshot.is_dry_run).toBe(false);
+      expect(snapshot.preflight_status).toBe('READY_FOR_EXECUTION');
+      expect(snapshot.execution_verdict).toBe('STAGE1_SMOKE_PARTIAL_FAILURE');
+
+      // Call accounting (Observed)
+      expect(snapshot.attempted_calls).toBe(58);
+      expect(snapshot.successful_calls).toBe(5);
+      expect(snapshot.failed_calls).toBe(53);
+
+      // Cost accounting (Observed)
+      expect(snapshot.cost_breakdown.observed_usage_estimated_cost_usd).toBe(0.00562);
+      expect(snapshot.cost_breakdown.failed_request_cost_unknown_or_zero_usd).toBe(0.0);
+      expect(snapshot.cost_breakdown.runner_estimated_total_cost_usd).toBe(0.00562);
+
+      // Accidental Whisper run reclassification
+      expect(snapshot.successful_calls_reclassification.classification).toBe('WHISPER_BASELINE_ACCIDENTAL_RUN');
+      expect(snapshot.successful_calls_reclassification.successful_calls_details.length).toBe(5);
+      for (const call of snapshot.successful_calls_reclassification.successful_calls_details) {
+        expect(call.actual_outbound_model).toBe('whisper-1');
+        expect(call.requested_model_id).toBe('gpt-transcribe');
+      }
+
+      // Reclassified failure taxonomy
+      expect(snapshot.failure_taxonomy.RUNNER_MODEL_MAPPING_ERROR).toBe(5);
+      expect(snapshot.failure_taxonomy.PROVIDER_REQUEST_CONTRACT_ERROR).toBe(48);
+      expect(snapshot.failure_taxonomy.MODEL_UNAVAILABLE_TO_CURRENT_CREDENTIAL).toBe(0);
+      expect(snapshot.failure_taxonomy.MODEL_NOT_FOUND).toBe(0); // Discarded virtual model claim
+      expect(snapshot.failure_taxonomy.UNKNOWN).toBe(0);
+      expect(snapshot.failure_taxonomy.AUTH_ERROR).toBe(0);
+      expect(snapshot.failure_taxonomy.RATE_LIMIT).toBe(0);
+      expect(snapshot.failure_taxonomy.BILLING_ERROR).toBe(0);
+      expect(snapshot.failure_taxonomy.NETWORK_ERROR).toBe(0);
+      expect(snapshot.failure_taxonomy.taxonomy_total).toBe(53);
+
+      // Sum of taxonomy categories
+      const taxonomySum =
+        snapshot.failure_taxonomy.RUNNER_MODEL_MAPPING_ERROR +
+        snapshot.failure_taxonomy.PROVIDER_REQUEST_CONTRACT_ERROR +
+        snapshot.failure_taxonomy.MODEL_UNAVAILABLE_TO_CURRENT_CREDENTIAL +
+        snapshot.failure_taxonomy.MODEL_NOT_FOUND +
+        snapshot.failure_taxonomy.AUTH_ERROR +
+        snapshot.failure_taxonomy.RATE_LIMIT +
+        snapshot.failure_taxonomy.BILLING_ERROR +
+        snapshot.failure_taxonomy.NETWORK_ERROR +
+        snapshot.failure_taxonomy.UNKNOWN;
+      expect(taxonomySum).toBe(53);
+
+      // Matrix breakdown verification
+      expect(snapshot.matrix_breakdown.total_external_attempts).toBe(58);
+      expect(snapshot.matrix_breakdown.asr.attempts).toBe(10);
+      expect(snapshot.matrix_breakdown.asr.successes).toBe(5);
+      expect(snapshot.matrix_breakdown.asr.failures).toBe(5);
+
+      expect(snapshot.matrix_breakdown.gen_generate.attempts).toBe(32);
+      expect(snapshot.matrix_breakdown.gen_generate.successes).toBe(0);
+      expect(snapshot.matrix_breakdown.gen_generate.failures).toBe(32);
+
+      expect(snapshot.matrix_breakdown.gen_analyze.attempts).toBe(16);
+      expect(snapshot.matrix_breakdown.gen_analyze.successes).toBe(0);
+      expect(snapshot.matrix_breakdown.gen_analyze.failures).toBe(16);
+
+      // Secret leakage verification
+      expect(content).not.toMatch(/sk-[a-zA-Z0-9_-]{20,}/);
+      expect(content).not.toMatch(/Bearer\s+[a-zA-Z0-9._-]+/);
+      expect(content).not.toMatch(/x-api-key/i);
+    });
+  });
+
+  // =========================================================================
+  // 6. Provider Capability & Exact Outbound Model ID Integrity
+  // =========================================================================
+  describe('Provider Capability & Exact Outbound Model ID Integrity', () => {
+    const matrix = buildStage1CallMatrix();
+
+    test('gpt-4o-mini-transcribe outbound ID remains exact with zero substitution', () => {
+      const miniCalls = matrix.filter(c => c.model_id === 'gpt-4o-mini-transcribe');
+      expect(miniCalls.length).toBe(5);
+      for (const call of miniCalls) {
+        expect(call.model_id).toBe('gpt-4o-mini-transcribe');
+        expect(call.model_id).not.toBe('gpt-4o-mini-audio-preview');
+        expect(call.provider).toBe('openai');
+        expect(call.operation).toBe('transcription');
+      }
+    });
+
+    test('gpt-transcribe outbound ID remains exact with zero whisper-1 substitution', () => {
+      const transcribeCalls = matrix.filter(c => c.model_id === 'gpt-transcribe');
+      expect(transcribeCalls.length).toBe(5);
+      for (const call of transcribeCalls) {
+        expect(call.model_id).toBe('gpt-transcribe');
+        expect(call.model_id).not.toBe('whisper-1');
+        expect(call.provider).toBe('openai');
+        expect(call.operation).toBe('transcription');
+      }
+    });
+
+    test('gpt-5.6-luna and gpt-5.6-sol outbound IDs remain exact with 0 aliases', () => {
+      const lunaCalls = matrix.filter(c => c.model_id === 'gpt-5.6-luna');
+      const solCalls = matrix.filter(c => c.model_id === 'gpt-5.6-sol');
+
+      expect(lunaCalls.length).toBe(12);
+      expect(solCalls.length).toBe(12);
+
+      for (const call of lunaCalls) {
+        expect(call.model_id).toBe('gpt-5.6-luna');
+      }
+      for (const call of solCalls) {
+        expect(call.model_id).toBe('gpt-5.6-sol');
+      }
+    });
+
+    test('Anthropic candidate IDs remain exact (claude-haiku-4-5-20251001, claude-sonnet-5)', () => {
+      const haikuCalls = matrix.filter(c => c.model_id === 'claude-haiku-4-5-20251001');
+      const sonnetCalls = matrix.filter(c => c.model_id === 'claude-sonnet-5');
+
+      expect(haikuCalls.length).toBe(12);
+      expect(sonnetCalls.length).toBe(12);
+
+      for (const call of haikuCalls) {
+        expect(call.model_id).toBe('claude-haiku-4-5-20251001');
+      }
+      for (const call of sonnetCalls) {
+        expect(call.model_id).toBe('claude-sonnet-5');
+      }
+    });
+
+    test('All 58 calls strictly forbid automatic retries (retries = 0)', () => {
+      expect(AUTOMATIC_RETRIES_MAX).toBe(0);
+      for (const call of matrix) {
+        expect(call.automatic_retries).toBe(0);
+      }
+    });
+
+    test('Stage 2 cannot start: purpose is strictly CONTRACT_SMOKE_TEST and profile is CONTRACT_SMOKE_PROFILE', () => {
+      const { STAGE_1_PURPOSE, STAGE_1_PROFILE_TYPE } = require('../../src/ai/benchmark/stage1ExecutionProfile.v1');
+      expect(STAGE_1_PURPOSE).toBe('CONTRACT_SMOKE_TEST');
+      expect(STAGE_1_PROFILE_TYPE).toBe('CONTRACT_SMOKE_PROFILE');
+    });
+
+    test('Provider capability snapshot exists and confirms model visibility without secret leakage', async () => {
+      const snapshotPath = path.resolve('artifacts', 'benchmark', 'provider_capability_snapshot_latest.json');
+      if (!fs.existsSync(snapshotPath)) {
+        const { checkProviderCapabilities, saveProviderCapabilitySnapshot } = require('../../src/ai/benchmark/providerCapability');
+        const snap = await checkProviderCapabilities();
+        saveProviderCapabilitySnapshot(snap);
+      }
+      expect(fs.existsSync(snapshotPath)).toBe(true);
+
+      const content = fs.readFileSync(snapshotPath, 'utf8');
+      const snapshot = JSON.parse(content);
+
+      expect(snapshot.schema_version).toBe('1.0.0');
+      expect(snapshot.openai.credential_available).toBe(true);
+      expect(snapshot.anthropic.credential_available).toBe(true);
+
+      // Verify target model visibility in current credential
+      const openAiTargets = snapshot.openai.target_results;
+      expect(openAiTargets.find((r: any) => r.requested_model_id === 'gpt-4o-mini-transcribe')?.visible_to_credential).toBe(true);
+      expect(openAiTargets.find((r: any) => r.requested_model_id === 'gpt-transcribe')?.visible_to_credential).toBe(true);
+      expect(openAiTargets.find((r: any) => r.requested_model_id === 'gpt-5.6-luna')?.visible_to_credential).toBe(true);
+      expect(openAiTargets.find((r: any) => r.requested_model_id === 'gpt-5.6-sol')?.visible_to_credential).toBe(true);
+
+      const anthropicTargets = snapshot.anthropic.target_results;
+      expect(anthropicTargets.find((r: any) => r.requested_model_id === 'claude-haiku-4-5-20251001')?.visible_to_credential).toBe(true);
+      expect(anthropicTargets.find((r: any) => r.requested_model_id === 'claude-sonnet-5')?.visible_to_credential).toBe(true);
+
+      // Confirm no secrets in snapshot
+      expect(content).not.toMatch(/sk-[a-zA-Z0-9_-]{20,}/);
+      expect(content).not.toMatch(/Bearer\s+[a-zA-Z0-9._-]+/);
+      expect(content).not.toMatch(/x-api-key/i);
+    });
+  });
 });
 

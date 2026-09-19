@@ -834,10 +834,19 @@ export function verifyNoGoldLeakageInCall(
 // =========================================================================
 // 5. Stage 1 Runner Execution Function
 // =========================================================================
+export type Stage1ExecutionVerdict =
+  | 'STAGE1_SMOKE_PASS'
+  | 'STAGE1_SMOKE_PARTIAL_FAILURE'
+  | 'STAGE1_SMOKE_FAILED_CONTRACT'
+  | 'STOPPED_BY_BUDGET_GUARD'
+  | 'EXECUTION_BLOCKED'
+  | 'NOT_EXECUTED';
+
 export interface Stage1RunSummary {
   readonly run_id: string;
   readonly is_dry_run: boolean;
   readonly preflight_status: Stage1PreflightStatus;
+  readonly execution_verdict: Stage1ExecutionVerdict;
   readonly total_planned_calls: 58;
   readonly matrix_breakdown: Stage1CallMatrixBreakdown;
   readonly gold_manifest_sha256?: string;
@@ -847,6 +856,9 @@ export interface Stage1RunSummary {
   readonly successful_calls: number;
   readonly failed_calls: number;
   readonly stopped_by_budget_guard: boolean;
+  readonly observed_usage_estimated_cost_usd: number;
+  readonly failed_request_cost_unknown_or_zero_usd: number;
+  readonly runner_estimated_total_cost_usd: number;
   readonly total_estimated_cost_usd: number;
   readonly budget_cap_usd: number;
   readonly remaining_budget_usd: number;
@@ -872,6 +884,7 @@ export async function runStage1Benchmark(
       run_id: runId,
       is_dry_run: false,
       preflight_status: preflight.status,
+      execution_verdict: 'EXECUTION_BLOCKED',
       total_planned_calls: 58,
       matrix_breakdown: matrixBreakdown,
       gold_manifest_sha256: preflight.gold_manifest_sha256,
@@ -881,6 +894,9 @@ export async function runStage1Benchmark(
       successful_calls: 0,
       failed_calls: 0,
       stopped_by_budget_guard: false,
+      observed_usage_estimated_cost_usd: 0,
+      failed_request_cost_unknown_or_zero_usd: 0,
+      runner_estimated_total_cost_usd: 0,
       total_estimated_cost_usd: 0,
       budget_cap_usd: budgetCapUsd,
       remaining_budget_usd: budgetCapUsd,
@@ -913,10 +929,13 @@ export async function runStage1Benchmark(
       accumulatedCostUsd += call.conservative_cost_reservation_usd;
     }
 
+    const estimatedTotal = Number(accumulatedCostUsd.toFixed(5));
+
     return {
       run_id: runId,
       is_dry_run: true,
       preflight_status: preflight.status,
+      execution_verdict: 'NOT_EXECUTED',
       total_planned_calls: 58,
       matrix_breakdown: matrixBreakdown,
       gold_manifest_sha256: preflight.gold_manifest_sha256,
@@ -926,7 +945,10 @@ export async function runStage1Benchmark(
       successful_calls: 0,
       failed_calls: 0,
       stopped_by_budget_guard: false,
-      total_estimated_cost_usd: Number(accumulatedCostUsd.toFixed(5)),
+      observed_usage_estimated_cost_usd: 0,
+      failed_request_cost_unknown_or_zero_usd: 0,
+      runner_estimated_total_cost_usd: estimatedTotal,
+      total_estimated_cost_usd: estimatedTotal,
       budget_cap_usd: budgetCapUsd,
       remaining_budget_usd: Number((budgetCapUsd - accumulatedCostUsd).toFixed(5)),
       observed_critical_failures: 0,
@@ -986,10 +1008,31 @@ export async function runStage1Benchmark(
     }
   }
 
+  let executionVerdict: Stage1ExecutionVerdict;
+  if (stoppedByBudget) {
+    executionVerdict = 'STOPPED_BY_BUDGET_GUARD';
+  } else if (
+    attemptedCalls === TOTAL_EXTERNAL_ATTEMPTS_MAX &&
+    successfulCalls === TOTAL_EXTERNAL_ATTEMPTS_MAX &&
+    failedCalls === 0 &&
+    observedCriticalFailures === 0
+  ) {
+    executionVerdict = 'STAGE1_SMOKE_PASS';
+  } else if (successfulCalls > 0 && failedCalls > 0) {
+    executionVerdict = 'STAGE1_SMOKE_PARTIAL_FAILURE';
+  } else {
+    executionVerdict = 'STAGE1_SMOKE_FAILED_CONTRACT';
+  }
+
+  const observedUsageCost = Number(accumulatedCostUsd.toFixed(5));
+  const failedRequestCost = 0.0;
+  const runnerEstimatedTotalCost = observedUsageCost;
+
   return {
     run_id: runId,
     is_dry_run: false,
     preflight_status: stoppedByBudget ? 'STOPPED_BY_BUDGET_GUARD' : 'READY_FOR_EXECUTION',
+    execution_verdict: executionVerdict,
     total_planned_calls: 58,
     matrix_breakdown: matrixBreakdown,
     gold_manifest_sha256: preflight.gold_manifest_sha256,
@@ -999,9 +1042,12 @@ export async function runStage1Benchmark(
     successful_calls: successfulCalls,
     failed_calls: failedCalls,
     stopped_by_budget_guard: stoppedByBudget,
-    total_estimated_cost_usd: Number(accumulatedCostUsd.toFixed(5)),
+    observed_usage_estimated_cost_usd: observedUsageCost,
+    failed_request_cost_unknown_or_zero_usd: failedRequestCost,
+    runner_estimated_total_cost_usd: runnerEstimatedTotalCost,
+    total_estimated_cost_usd: runnerEstimatedTotalCost,
     budget_cap_usd: budgetCapUsd,
-    remaining_budget_usd: Number((budgetCapUsd - accumulatedCostUsd).toFixed(5)),
+    remaining_budget_usd: Number((budgetCapUsd - runnerEstimatedTotalCost).toFixed(5)),
     observed_critical_failures: observedCriticalFailures,
     semantic_reversals: semanticReversals,
     smoke_configuration_insufficient_count: smokeConfigInsufficient,
@@ -1027,7 +1073,7 @@ async function executeRealApiCall(
     const formData = new FormData();
     const blob = new Blob([fileBuffer], { type: 'audio/m4a' });
     formData.append('file', blob, `${audio.fixture_id}.m4a`);
-    formData.append('model', call.model_id === 'gpt-4o-mini-transcribe' ? 'gpt-4o-mini-audio-preview' : 'whisper-1');
+    formData.append('model', call.model_id);
 
     const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
       method: 'POST',
@@ -1091,20 +1137,24 @@ async function executeRealApiCall(
   const maxTokens = 'max_output_tokens' in profile ? profile.max_output_tokens : profile.max_tokens;
 
   if (call.provider === 'openai') {
-    // OpenAI Responses API / Chat with store: false, reasoning: effort: "none"
+    // OpenAI Responses API with store: false, reasoning: effort: "none"
     const payload = {
       model: call.model_id,
-      store: false,
-      reasoning_effort: 'none',
-      max_tokens: maxTokens,
-      messages: [
+      input: [
         { role: 'system', content: 'You are a helpful language tutor assistant.' },
         { role: 'user', content: textFixture.raw_input },
       ],
-      response_format: { type: 'json_object' },
+      reasoning: { effort: 'none' },
+      store: false,
+      max_output_tokens: maxTokens,
+      text: {
+        format: {
+          type: 'json_object',
+        },
+      },
     };
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1116,14 +1166,16 @@ async function executeRealApiCall(
     const latency = Date.now() - startTime;
     if (!response.ok) {
       const errText = await response.text();
-      throw new Error(`OpenAI GEN error (${response.status}): ${errText}`);
+      throw new Error(`OpenAI Responses GEN error (${response.status}): ${errText}`);
     }
 
     const data = await response.json();
     const usage = data.usage || {};
+    const inTokens = usage.input_tokens || usage.prompt_tokens || 0;
+    const outTokens = usage.output_tokens || usage.completion_tokens || 0;
     const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id)!;
-    const inCost = ((usage.prompt_tokens || 0) / 1_000_000) * modelSpec.pricing.input_per_million_tokens_usd!;
-    const outCost = ((usage.completion_tokens || 0) / 1_000_000) * modelSpec.pricing.output_per_million_tokens_usd!;
+    const inCost = (inTokens / 1_000_000) * modelSpec.pricing.input_per_million_tokens_usd!;
+    const outCost = (outTokens / 1_000_000) * modelSpec.pricing.output_per_million_tokens_usd!;
     const cost = inCost + outCost;
 
     return {
@@ -1138,20 +1190,23 @@ async function executeRealApiCall(
         retry_count: 0,
         success_or_failure: 'success',
         schema_validation_result: 'passed',
-        actual_input_tokens: usage.prompt_tokens,
-        actual_output_tokens: usage.completion_tokens,
+        actual_input_tokens: inTokens,
+        actual_output_tokens: outTokens,
         actual_provider_cost: cost,
       },
     };
   } else {
-    // Anthropic Messages API with thinking disabled
-    const payload = {
+    // Anthropic Messages API with thinking disabled for Sonnet and not enabled for Haiku
+    const payload: any = {
       model: call.model_id,
       max_tokens: maxTokens,
       messages: [
         { role: 'user', content: textFixture.raw_input },
       ],
     };
+    if (call.model_id === 'claude-sonnet-5') {
+      payload.thinking = { type: 'disabled' };
+    }
 
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
