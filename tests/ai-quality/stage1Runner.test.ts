@@ -34,6 +34,19 @@ import {
   buildAnthropicMessagesPayload,
   runStage1CanaryBenchmark,
   resolveTextFixture,
+  EVIDENCE_CANARY_FIXTURE_ID,
+  EVIDENCE_CANARY_EXTERNAL_ATTEMPTS_MAX,
+  EVIDENCE_CANARY_BUDGET_CAP_USD,
+  STAGE1_CUMULATIVE_HISTORIC_SPEND_USD,
+  STAGE1_CANONICAL_COMPLETED_CALLS,
+  STAGE1_TOTAL_PLANNED_CALLS,
+  STAGE1_REMAINING_CANONICAL_CALLS,
+  getStage1EvidenceCanaryMatrixBreakdown,
+  buildStage1EvidenceCanaryMatrix,
+  getPromptFingerprints,
+  runStage1EvidenceCanaryBenchmark,
+  ANSWER_GENERATION_SYSTEM_PROMPT,
+  PRACTICE_ANALYSIS_SYSTEM_PROMPT,
 } from '../../src/ai/benchmark/stage1Runner.v1';
 import { STAGE_1_AUDIO_FIXTURE_IDS } from './audio/audioManifest.v1';
 
@@ -793,6 +806,137 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(dryRunSummary.calls.length).toBe(0);
       expect(dryRunSummary.total_planned_calls).toBe(10);
       expect(dryRunSummary.total_planned_calls).not.toBe(58);
+    });
+  });
+
+  // =========================================================================
+  // 8. Stage 1 Evidence Grounding Micro-Canary Suite (4 calls)
+  // =========================================================================
+  describe('Stage 1 Evidence Grounding Micro-Canary Suite (4 calls)', () => {
+    test('Micro-canary constants and breakdown integrity', () => {
+      expect(EVIDENCE_CANARY_FIXTURE_ID).toBe('FIX-KO-01');
+      expect(EVIDENCE_CANARY_EXTERNAL_ATTEMPTS_MAX).toBe(4);
+      expect(EVIDENCE_CANARY_BUDGET_CAP_USD).toBe(0.10);
+      expect(STAGE1_CUMULATIVE_HISTORIC_SPEND_USD).toBe(0.05541);
+      expect(STAGE1_CANONICAL_COMPLETED_CALLS).toBe(10);
+      expect(STAGE1_TOTAL_PLANNED_CALLS).toBe(58);
+      expect(STAGE1_REMAINING_CANONICAL_CALLS).toBe(48);
+
+      const breakdown = getStage1EvidenceCanaryMatrixBreakdown();
+      expect(breakdown.gen_generate.fixtures).toBe(1);
+      expect(breakdown.gen_generate.models).toBe(4);
+      expect(breakdown.gen_generate.attempts).toBe(4);
+      expect(breakdown.asr.attempts).toBe(0);
+      expect(breakdown.gen_analyze.attempts).toBe(0);
+      expect(breakdown.total_external_attempts).toBe(4);
+      expect(breakdown.automatic_retries).toBe(0);
+    });
+
+    test('buildStage1EvidenceCanaryMatrix returns strictly 4 calls in lowest-cost order for FIX-KO-01', () => {
+      const matrix = buildStage1EvidenceCanaryMatrix();
+      expect(matrix.length).toBe(4);
+
+      // Call 1: gpt-5.6-luna
+      expect(matrix[0].call_index).toBe(1);
+      expect(matrix[0].operation).toBe('answer_generation');
+      expect(matrix[0].provider).toBe('openai');
+      expect(matrix[0].model_id).toBe('gpt-5.6-luna');
+      expect(matrix[0].fixture_id).toBe('FIX-KO-01');
+
+      // Call 2: claude-haiku-4-5-20251001
+      expect(matrix[1].call_index).toBe(2);
+      expect(matrix[1].operation).toBe('answer_generation');
+      expect(matrix[1].provider).toBe('anthropic');
+      expect(matrix[1].model_id).toBe('claude-haiku-4-5-20251001');
+      expect(matrix[1].fixture_id).toBe('FIX-KO-01');
+
+      // Call 3: claude-sonnet-5
+      expect(matrix[2].call_index).toBe(3);
+      expect(matrix[2].operation).toBe('answer_generation');
+      expect(matrix[2].provider).toBe('anthropic');
+      expect(matrix[2].model_id).toBe('claude-sonnet-5');
+      expect(matrix[2].fixture_id).toBe('FIX-KO-01');
+
+      // Call 4: gpt-5.6-sol
+      expect(matrix[3].call_index).toBe(4);
+      expect(matrix[3].operation).toBe('answer_generation');
+      expect(matrix[3].provider).toBe('openai');
+      expect(matrix[3].model_id).toBe('gpt-5.6-sol');
+      expect(matrix[3].fixture_id).toBe('FIX-KO-01');
+
+      for (const call of matrix) {
+        expect(call.automatic_retries).toBe(0);
+        expect(call.is_stateless).toBe(true);
+      }
+    });
+
+    test('Prompt and schema fingerprints generate reproducible SHA-256 hashes', () => {
+      const fps = getPromptFingerprints();
+      expect(fps.answer_generation_prompt_sha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(fps.schema_sha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(fps.execution_profile_version).toBe('2.0.0-evidence-grounded');
+    });
+
+    test('Micro-canary dry-run mode returns EVIDENCE_GROUNDING_CANARY_DRY_RUN_READY with 0 calls attempted', async () => {
+      const summary = await runStage1EvidenceCanaryBenchmark({
+        dryRun: true,
+        userBudgetApproved: true,
+        dataHandlingApproved: true,
+      });
+
+      expect(summary.is_evidence_canary).toBe(true);
+      expect(summary.is_dry_run).toBe(true);
+      expect(summary.execution_verdict).toBe('EVIDENCE_GROUNDING_CANARY_DRY_RUN_READY');
+      expect(summary.total_planned_calls).toBe(4);
+      expect(summary.attempted_calls).toBe(0);
+      expect(summary.successful_calls).toBe(0);
+      expect(summary.failed_calls).toBe(0);
+      expect(summary.micro_canary_spend_usd).toBe(0);
+      expect(summary.full_stage1_resume_allowed).toBe(false);
+      expect(summary.matrix_breakdown.gen_generate.attempts).toBe(4);
+      expect(summary.matrix_breakdown.asr.attempts).toBe(0);
+      expect(summary.matrix_breakdown.gen_analyze.attempts).toBe(0);
+      expect(summary.matrix_breakdown.total_external_attempts).toBe(4);
+    });
+
+    test('Micro-canary preflight blocks execution if budget is not approved', async () => {
+      const summary = await runStage1EvidenceCanaryBenchmark({
+        dryRun: false,
+        userBudgetApproved: false,
+        dataHandlingApproved: true,
+      });
+
+      expect(summary.preflight_status).toBe('BLOCKED_BUDGET_NOT_APPROVED');
+      expect(summary.execution_verdict).toBe('EXECUTION_BLOCKED');
+      expect(summary.attempted_calls).toBe(0);
+      expect(summary.full_stage1_resume_allowed).toBe(false);
+    });
+
+    test('Verdict rule: 4/4 required for EVIDENCE_GROUNDING_CANARY_PASS', () => {
+      const isPass = (attempted: number, success: number, contractValid: number) => {
+        return (
+          attempted === EVIDENCE_CANARY_EXTERNAL_ATTEMPTS_MAX &&
+          success === EVIDENCE_CANARY_EXTERNAL_ATTEMPTS_MAX &&
+          contractValid === EVIDENCE_CANARY_EXTERNAL_ATTEMPTS_MAX
+        );
+      };
+
+      expect(isPass(4, 4, 4)).toBe(true);
+      expect(isPass(4, 3, 3)).toBe(false);
+      expect(isPass(4, 4, 3)).toBe(false);
+      expect(isPass(3, 3, 3)).toBe(false);
+    });
+
+    test('Micro-canary does not start full Stage 1 or Stage 2', async () => {
+      const dryRun = await runStage1EvidenceCanaryBenchmark({
+        dryRun: true,
+        userBudgetApproved: true,
+        dataHandlingApproved: true,
+      });
+
+      expect(dryRun.total_planned_calls).toBe(4);
+      expect(dryRun.total_planned_calls).not.toBe(58);
+      expect(dryRun.full_stage1_resume_allowed).toBe(false);
     });
   });
 });

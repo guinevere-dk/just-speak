@@ -59,6 +59,8 @@ export interface Stage1RunnerOptions {
   readonly audioDir?: string;
   readonly runId?: string;
   readonly canary?: boolean;
+  readonly evidenceCanary?: boolean;
+  readonly microCanary?: boolean;
 }
 
 export type Stage1PreflightStatus =
@@ -580,7 +582,10 @@ export const ANSWER_GENERATION_JSON_SCHEMA = {
   properties: {
     schema_version: { type: 'string', enum: ['1.0'] },
     status: { type: 'string', enum: ['ready'] },
-    answer: { type: 'string', description: 'The generated natural English answer script.' },
+    answer: {
+      type: 'string',
+      description: 'The generated natural English answer script. Finalize this complete text first before deriving coach note evidence quotes.',
+    },
     expressions: {
       type: 'array',
       description: 'Key English expressions (max 3).',
@@ -598,14 +603,17 @@ export const ANSWER_GENERATION_JSON_SCHEMA = {
     },
     coach_notes: {
       type: 'array',
-      description: 'Coach feedback notes.',
+      description: 'Coach feedback notes grounded in exact evidence quotes.',
       items: {
         type: 'object',
         properties: {
           kind: { type: 'string', enum: ['story_flow', 'grammar_reason', 'expression_tip'] },
           message_ko: { type: 'string' },
           evidence_source: { type: 'string', enum: ['user_input', 'recommended_answer'] },
-          evidence_quote: { type: 'string' },
+          evidence_quote: {
+            type: 'string',
+            description: 'Exact verbatim contiguous substring copied character-for-character from recommended_answer (or user_input). Do not paraphrase, shorten with ellipsis, or rewrite.',
+          },
           origin: { type: 'string', enum: ['user_expression', 'ai_suggestion'] },
         },
         required: ['kind', 'message_ko', 'evidence_source', 'evidence_quote', 'origin'],
@@ -659,6 +667,102 @@ export const PRACTICE_ANALYSIS_JSON_SCHEMA = {
   required: ['schema_version', 'status', 'question_fit', 'evidence_backed_corrections', 'better_expressions', 'next_practice_suggestion'],
   additionalProperties: false,
 } as const;
+
+// System prompts for production-equivalent generative tasks
+export const ANSWER_GENERATION_SYSTEM_PROMPT = `You are an AI English speaking coach for the Just Speak app. Based on the user's Korean story, generate a natural English answer script ("answer"), up to 3 key expressions ("expressions"), coach notes ("coach_notes"), and a follow-up question ("follow_up_question").
+
+CRITICAL PROCEDURE FOR COACH NOTES & EVIDENCE GROUNDING:
+1. FINALIZE ANSWER FIRST: First, write the complete, natural English answer in the "answer" field. The answer must be completely finalized before creating any coach notes.
+2. GROUND COACH NOTES IN EXACT VERBATIM EVIDENCE:
+   - When "evidence_source" is "recommended_answer", every "evidence_quote" MUST be copied character-for-character directly from your finalized "answer". It MUST be an exact, contiguous substring of "answer".
+   - When "evidence_source" is "user_input", every "evidence_quote" MUST be copied character-for-character directly from the user's original Korean story. It MUST be an exact, contiguous substring of the user's story.
+   - Do NOT paraphrase, summarize, normalize, or rewrite any quote.
+   - Do NOT shorten with ellipsis ("...").
+   - Do NOT alter words or fix grammar inside "evidence_quote".
+   - If you cannot find an exact verbatim contiguous quote to ground a coach note, do NOT create that coach note.
+3. OUTPUT FORMAT: You must return a JSON object with schema_version: "1.0" and status: "ready".`;
+
+export const PRACTICE_ANALYSIS_SYSTEM_PROMPT = `You are an AI English speaking coach for the Just Speak app. Analyze the user's spoken practice against the question. You must return a JSON object with schema_version: "1.0", status: "ready", question_fit ("well_matched" | "partially_matched" | "off_topic"), evidence_backed_corrections, and better_expressions.`;
+
+// Evidence Grounding Micro-Canary Constants (4 Calls Guarded Matrix)
+export const EVIDENCE_CANARY_FIXTURE_ID = 'FIX-KO-01';
+export const EVIDENCE_CANARY_EXTERNAL_ATTEMPTS_MAX = 4 as const;
+export const EVIDENCE_CANARY_BUDGET_CAP_USD = 0.10;
+export const STAGE1_CUMULATIVE_HISTORIC_SPEND_USD = 0.05541; // $0.00562 (first paid run) + $0.04979 (canary run)
+export const STAGE1_CANONICAL_COMPLETED_CALLS = 10;
+export const STAGE1_TOTAL_PLANNED_CALLS = 58;
+export const STAGE1_REMAINING_CANONICAL_CALLS = 48; // 58 - 10 = 48
+
+export interface Stage1EvidenceCanaryMatrixBreakdown {
+  readonly gen_generate: {
+    readonly fixtures: number;
+    readonly models: number;
+    readonly attempts: number;
+  };
+  readonly asr: {
+    readonly fixtures: number;
+    readonly models: number;
+    readonly attempts: number;
+  };
+  readonly gen_analyze: {
+    readonly fixtures: number;
+    readonly models: number;
+    readonly attempts: number;
+  };
+  readonly total_external_attempts: 4;
+  readonly automatic_retries: 0;
+}
+
+export function getStage1EvidenceCanaryMatrixBreakdown(): Stage1EvidenceCanaryMatrixBreakdown {
+  return {
+    gen_generate: { fixtures: 1, models: 4, attempts: 4 },
+    asr: { fixtures: 0, models: 0, attempts: 0 },
+    gen_analyze: { fixtures: 0, models: 0, attempts: 0 },
+    total_external_attempts: 4,
+    automatic_retries: 0,
+  };
+}
+
+export function getPromptFingerprints(): {
+  answer_generation_prompt_sha256: string;
+  schema_sha256: string;
+  execution_profile_version: string;
+} {
+  const promptSha = crypto.createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT, 'utf8').digest('hex');
+  const schemaSha = crypto.createHash('sha256').update(JSON.stringify(ANSWER_GENERATION_JSON_SCHEMA), 'utf8').digest('hex');
+  return {
+    answer_generation_prompt_sha256: promptSha,
+    schema_sha256: schemaSha,
+    execution_profile_version: '2.0.0-evidence-grounded',
+  };
+}
+
+export function buildStage1EvidenceCanaryMatrix(): Stage1CallSpec[] {
+  // Ordered strictly by lowest cost first for safe budgeting:
+  // 1. gpt-5.6-luna ($0.00066 actual)
+  // 2. claude-haiku-4-5-20251001 ($0.00460 actual)
+  // 3. claude-sonnet-5 ($0.01249 actual)
+  // 4. gpt-5.6-sol ($0.01162 actual)
+  const models = [
+    { provider: 'openai' as const, model_id: 'gpt-5.6-luna' },
+    { provider: 'anthropic' as const, model_id: 'claude-haiku-4-5-20251001' },
+    { provider: 'anthropic' as const, model_id: 'claude-sonnet-5' },
+    { provider: 'openai' as const, model_id: 'gpt-5.6-sol' },
+  ];
+
+  return models.map((m, idx) => ({
+    call_index: idx + 1,
+    call_group: 'GEN_CANARY',
+    operation: 'answer_generation',
+    provider: m.provider,
+    model_id: m.model_id,
+    fixture_id: EVIDENCE_CANARY_FIXTURE_ID,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation(m.provider, m.model_id, 'answer_generation'),
+    max_output_tokens: 1200,
+    is_stateless: true,
+    automatic_retries: 0,
+  }));
+}
 
 export function resolveTextFixture(fixtureId: string): BenchmarkFixture | undefined {
   const direct = BENCHMARK_FIXTURES.find(f => f.fixture_id === fixtureId);
@@ -1413,12 +1517,12 @@ export function buildOpenAiResponsesPayload(
   if (call.operation === 'answer_generation') {
     schemaName = 'answer_generation';
     jsonSchema = ANSWER_GENERATION_JSON_SCHEMA;
-    systemPrompt = 'You are an AI English speaking coach for the Just Speak app. Based on the user\'s Korean story, generate a natural English answer script, up to 3 key expressions, coach notes, and a follow-up question. You must return a JSON object with schema_version: "1.0" and status: "ready".';
+    systemPrompt = ANSWER_GENERATION_SYSTEM_PROMPT;
     userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser Story: ${textFixture.raw_input}`;
   } else {
     schemaName = 'practice_analysis';
     jsonSchema = PRACTICE_ANALYSIS_JSON_SCHEMA;
-    systemPrompt = 'You are an AI English speaking coach for the Just Speak app. Analyze the user\'s spoken practice against the question. You must return a JSON object with schema_version: "1.0", status: "ready", question_fit ("well_matched" | "partially_matched" | "off_topic"), evidence_backed_corrections, and better_expressions.';
+    systemPrompt = PRACTICE_ANALYSIS_SYSTEM_PROMPT;
     userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser\'s Spoken Practice: ${textFixture.raw_input}`;
   }
 
@@ -1469,11 +1573,11 @@ export function buildAnthropicMessagesPayload(
 
   if (call.operation === 'answer_generation') {
     jsonSchema = ANSWER_GENERATION_JSON_SCHEMA;
-    systemPrompt = 'You are an AI English speaking coach for the Just Speak app. Based on the user\'s Korean story, generate a natural English answer script, up to 3 key expressions, coach notes, and a follow-up question. You must return a JSON object with schema_version: "1.0" and status: "ready".';
+    systemPrompt = ANSWER_GENERATION_SYSTEM_PROMPT;
     userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser Story: ${textFixture.raw_input}`;
   } else {
     jsonSchema = PRACTICE_ANALYSIS_JSON_SCHEMA;
-    systemPrompt = 'You are an AI English speaking coach for the Just Speak app. Analyze the user\'s spoken practice against the question. You must return a JSON object with schema_version: "1.0", status: "ready", question_fit ("well_matched" | "partially_matched" | "off_topic"), evidence_backed_corrections, and better_expressions.';
+    systemPrompt = PRACTICE_ANALYSIS_SYSTEM_PROMPT;
     userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser\'s Spoken Practice: ${textFixture.raw_input}`;
   }
 
@@ -2264,6 +2368,354 @@ export async function runStage1CanaryBenchmark(
   }
   const artifactPath = path.join(artifactsDir, `stage1_canary_${runId}.json`);
   fs.writeFileSync(artifactPath, JSON.stringify(summary, null, 2), 'utf8');
+
+  return summary;
+}
+
+// =========================================================================
+// 8. Evidence Grounding Micro-Canary Runner (4 Calls, $0.10 Subcap)
+// =========================================================================
+export interface EvidenceCanaryCallResult {
+  readonly call_index: number;
+  readonly operation: 'answer_generation';
+  readonly fixture_id: string;
+  readonly provider: 'openai' | 'anthropic';
+  readonly registry_model_id: string;
+  readonly outbound_model_id: string;
+  readonly endpoint: string;
+  readonly http_status: number;
+  readonly success: boolean;
+  readonly schema_valid: boolean;
+  readonly contract_valid: boolean;
+  readonly evidence_quote_count: number;
+  readonly evidence_grounding_pass: boolean;
+  readonly error_taxonomy: string;
+  readonly error_message?: string;
+  readonly latency_ms: number;
+  readonly input_tokens: number;
+  readonly output_tokens: number;
+  readonly estimated_cost_usd: number;
+  readonly answer_snippet?: string;
+  readonly quotes?: string[];
+}
+
+export type EvidenceCanaryExecutionVerdict =
+  | 'EVIDENCE_GROUNDING_CANARY_DRY_RUN_READY'
+  | 'EVIDENCE_GROUNDING_CANARY_PASS'
+  | 'EVIDENCE_GROUNDING_CANARY_FAILED'
+  | 'EVIDENCE_GROUNDING_CANARY_STOPPED_BY_BUDGET'
+  | 'EXECUTION_BLOCKED';
+
+export interface EvidenceCanaryRunSummary {
+  readonly is_evidence_canary: true;
+  readonly run_id: string;
+  readonly is_dry_run: boolean;
+  readonly preflight_status: Stage1PreflightStatus;
+  readonly execution_verdict: EvidenceCanaryExecutionVerdict;
+  readonly micro_canary_subcap_usd: number;
+  readonly stage1_total_cap_usd: number;
+  readonly historic_stage1_spend_usd: number;
+  readonly micro_canary_spend_usd: number;
+  readonly cumulative_stage1_spend_usd: number;
+  readonly remaining_stage1_budget_usd: number;
+  readonly stopped_by_budget_guard: boolean;
+  readonly total_planned_calls: 4;
+  readonly attempted_calls: number;
+  readonly successful_calls: number;
+  readonly failed_calls: number;
+  readonly contract_valid_count: number;
+  readonly evidence_grounding_pass_count: number;
+  readonly full_stage1_resume_allowed: boolean;
+  readonly canonical_completed_calls: number;
+  readonly remaining_canonical_calls: 48;
+  readonly matrix_breakdown: Stage1EvidenceCanaryMatrixBreakdown;
+  readonly fingerprints: {
+    readonly answer_generation_prompt_sha256: string;
+    readonly schema_sha256: string;
+    readonly execution_profile_version: string;
+  };
+  readonly openai_api_key_available?: boolean;
+  readonly anthropic_api_key_available?: boolean;
+  readonly calls: EvidenceCanaryCallResult[];
+  readonly logs: TelemetryLog[];
+  readonly halt_reason?: string;
+}
+
+export async function runStage1EvidenceCanaryBenchmark(
+  options: Stage1RunnerOptions
+): Promise<EvidenceCanaryRunSummary> {
+  const runId = options.runId ?? `stage1_evidence_canary_${Date.now()}`;
+  const microCanaryCapUsd = EVIDENCE_CANARY_BUDGET_CAP_USD;
+  const stage1TotalCapUsd = STAGE1_TOTAL_CAP_USD;
+  const historicSpendUsd = STAGE1_CUMULATIVE_HISTORIC_SPEND_USD;
+  const matrixBreakdown = getStage1EvidenceCanaryMatrixBreakdown();
+  const fingerprints = getPromptFingerprints();
+
+  // 1. Run Preflight Gates
+  const { preflight, loadedAudioFixtures } = checkStage1RunnerPreflight(options);
+
+  if (!preflight.can_proceed && !options.dryRun) {
+    return {
+      is_evidence_canary: true,
+      run_id: runId,
+      is_dry_run: false,
+      preflight_status: preflight.status,
+      execution_verdict: 'EXECUTION_BLOCKED',
+      micro_canary_subcap_usd: microCanaryCapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      micro_canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 4,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      evidence_grounding_pass_count: 0,
+      full_stage1_resume_allowed: false,
+      canonical_completed_calls: 0,
+      remaining_canonical_calls: 48,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints,
+      openai_api_key_available: preflight.openai_credential_available,
+      anthropic_api_key_available: preflight.anthropic_credential_available,
+      calls: [],
+      logs: [],
+      halt_reason: preflight.details.join('; '),
+    };
+  }
+
+  // 2. Build deterministic 4-call micro-canary matrix
+  const microCalls = buildStage1EvidenceCanaryMatrix();
+  if (microCalls.length !== EVIDENCE_CANARY_EXTERNAL_ATTEMPTS_MAX) {
+    throw new Error(`Invalid micro-canary matrix size: expected ${EVIDENCE_CANARY_EXTERNAL_ATTEMPTS_MAX}, got ${microCalls.length}`);
+  }
+
+  // 3. Dry-Run Execution Mode
+  if (options.dryRun) {
+    let plannedCost = 0;
+    for (const call of microCalls) {
+      plannedCost += call.conservative_cost_reservation_usd;
+    }
+    const estimatedTotal = Number(plannedCost.toFixed(5));
+
+    return {
+      is_evidence_canary: true,
+      run_id: runId,
+      is_dry_run: true,
+      preflight_status: preflight.status,
+      execution_verdict: 'EVIDENCE_GROUNDING_CANARY_DRY_RUN_READY',
+      micro_canary_subcap_usd: microCanaryCapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      micro_canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 4,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      evidence_grounding_pass_count: 0,
+      full_stage1_resume_allowed: false,
+      canonical_completed_calls: 0,
+      remaining_canonical_calls: 48,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints,
+      openai_api_key_available: preflight.openai_credential_available,
+      anthropic_api_key_available: preflight.anthropic_credential_available,
+      calls: [],
+      logs: [],
+    };
+  }
+
+  // 4. Live Execution Mode
+  let accumulatedSpendUsd = 0;
+  let attemptedCalls = 0;
+  let successfulCalls = 0;
+  let failedCalls = 0;
+  let contractValidCount = 0;
+  let evidenceGroundingPassCount = 0;
+  let stoppedByBudget = false;
+  let haltReason: string | undefined;
+  const microResults: EvidenceCanaryCallResult[] = [];
+  const logs: TelemetryLog[] = [];
+
+  for (const call of microCalls) {
+    // Budget check before EVERY call: both micro-canary subcap and total Stage 1 cap
+    if (accumulatedSpendUsd + call.conservative_cost_reservation_usd > microCanaryCapUsd) {
+      stoppedByBudget = true;
+      haltReason = `Micro-canary sub-budget cap of $${microCanaryCapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Accumulated: $${accumulatedSpendUsd.toFixed(4)}`;
+      break;
+    }
+
+    if (historicSpendUsd + accumulatedSpendUsd + call.conservative_cost_reservation_usd > stage1TotalCapUsd) {
+      stoppedByBudget = true;
+      haltReason = `Cumulative Stage 1 budget cap of $${stage1TotalCapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Historic: $${historicSpendUsd.toFixed(5)}, Micro: $${accumulatedSpendUsd.toFixed(4)}`;
+      break;
+    }
+
+    attemptedCalls++;
+    const startTime = Date.now();
+
+    try {
+      const result = await executeRealApiCall(call, loadedAudioFixtures);
+      accumulatedSpendUsd += result.costUsd;
+      logs.push(result.telemetry);
+
+      const coachNotes = result.parsedOutput?.coach_notes ?? [];
+      const quotes = coachNotes.map((n: any) => n.evidence_quote).filter(Boolean);
+      const evidenceQuoteCount = quotes.length;
+      const isGroundingPass = result.contractValid;
+
+      if (isGroundingPass) {
+        evidenceGroundingPassCount++;
+      }
+
+      const microRes: EvidenceCanaryCallResult = {
+        call_index: call.call_index,
+        operation: 'answer_generation',
+        fixture_id: call.fixture_id,
+        provider: call.provider,
+        registry_model_id: call.model_id,
+        outbound_model_id: call.model_id,
+        endpoint: result.endpoint,
+        http_status: result.httpStatus,
+        success: result.success,
+        schema_valid: result.schemaValid,
+        contract_valid: result.contractValid,
+        evidence_quote_count: evidenceQuoteCount,
+        evidence_grounding_pass: isGroundingPass,
+        error_taxonomy: result.errorTaxonomy,
+        error_message: result.errorMessage,
+        latency_ms: result.telemetry.latency_ms,
+        input_tokens: result.inputTokens,
+        output_tokens: result.outputTokens,
+        estimated_cost_usd: result.costUsd,
+        answer_snippet: typeof result.parsedOutput?.answer === 'string' ? result.parsedOutput.answer.slice(0, 100) : undefined,
+        quotes,
+      };
+
+      microResults.push(microRes);
+
+      if (result.contractValid) {
+        contractValidCount++;
+      }
+
+      if (result.success && result.contractValid) {
+        successfulCalls++;
+      } else {
+        failedCalls++;
+      }
+
+      // Check fatal abort conditions
+      if (
+        result.errorTaxonomy === 'AUTH_ERROR' ||
+        result.errorTaxonomy === 'BILLING_ERROR' ||
+        result.errorTaxonomy === 'CREDENTIAL_LEAKAGE'
+      ) {
+        haltReason = `Micro-canary halted immediately due to fatal condition: ${result.errorTaxonomy} (${result.errorMessage ?? 'No message'})`;
+        break;
+      }
+    } catch (err: any) {
+      failedCalls++;
+      const latency = Date.now() - startTime;
+      const errorTaxonomy = err.message?.includes('AUTH') ? 'AUTH_ERROR' : 'UNEXPECTED_ERROR';
+      const failRes: EvidenceCanaryCallResult = {
+        call_index: call.call_index,
+        operation: 'answer_generation',
+        fixture_id: call.fixture_id,
+        provider: call.provider,
+        registry_model_id: call.model_id,
+        outbound_model_id: call.model_id,
+        endpoint: call.provider === 'openai' ? 'https://api.openai.com/v1/responses' : 'https://api.anthropic.com/v1/messages',
+        http_status: 0,
+        success: false,
+        schema_valid: false,
+        contract_valid: false,
+        evidence_quote_count: 0,
+        evidence_grounding_pass: false,
+        error_taxonomy: errorTaxonomy,
+        error_message: err.message,
+        latency_ms: latency,
+        input_tokens: 0,
+        output_tokens: 0,
+        estimated_cost_usd: 0,
+      };
+      microResults.push(failRes);
+
+      if (errorTaxonomy === 'AUTH_ERROR') {
+        haltReason = `Micro-canary halted due to AUTH_ERROR: ${err.message}`;
+        break;
+      }
+    }
+  }
+
+  const roundedMicroSpend = Number(accumulatedSpendUsd.toFixed(5));
+  const cumulativeSpend = Number((historicSpendUsd + roundedMicroSpend).toFixed(5));
+  const remainingBudget = Number((stage1TotalCapUsd - cumulativeSpend).toFixed(5));
+
+  let executionVerdict: EvidenceCanaryExecutionVerdict;
+  if (stoppedByBudget) {
+    executionVerdict = 'EVIDENCE_GROUNDING_CANARY_STOPPED_BY_BUDGET';
+  } else if (
+    attemptedCalls === EVIDENCE_CANARY_EXTERNAL_ATTEMPTS_MAX &&
+    successfulCalls === EVIDENCE_CANARY_EXTERNAL_ATTEMPTS_MAX &&
+    contractValidCount === EVIDENCE_CANARY_EXTERNAL_ATTEMPTS_MAX
+  ) {
+    executionVerdict = 'EVIDENCE_GROUNDING_CANARY_PASS';
+  } else {
+    executionVerdict = 'EVIDENCE_GROUNDING_CANARY_FAILED';
+  }
+
+  const fullStage1ResumeAllowed = executionVerdict === 'EVIDENCE_GROUNDING_CANARY_PASS';
+  const canonicalCompleted = fullStage1ResumeAllowed ? 10 : 0;
+
+  const summary: EvidenceCanaryRunSummary = {
+    is_evidence_canary: true,
+    run_id: runId,
+    is_dry_run: false,
+    preflight_status: stoppedByBudget ? 'STOPPED_BY_BUDGET_GUARD' : 'READY_FOR_EXECUTION',
+    execution_verdict: executionVerdict,
+    micro_canary_subcap_usd: microCanaryCapUsd,
+    stage1_total_cap_usd: stage1TotalCapUsd,
+    historic_stage1_spend_usd: historicSpendUsd,
+    micro_canary_spend_usd: roundedMicroSpend,
+    cumulative_stage1_spend_usd: cumulativeSpend,
+    remaining_stage1_budget_usd: remainingBudget,
+    stopped_by_budget_guard: stoppedByBudget,
+    total_planned_calls: 4,
+    attempted_calls: attemptedCalls,
+    successful_calls: successfulCalls,
+    failed_calls: failedCalls,
+    contract_valid_count: contractValidCount,
+    evidence_grounding_pass_count: evidenceGroundingPassCount,
+    full_stage1_resume_allowed: fullStage1ResumeAllowed,
+    canonical_completed_calls: canonicalCompleted,
+    remaining_canonical_calls: 48,
+    matrix_breakdown: matrixBreakdown,
+    fingerprints,
+    openai_api_key_available: preflight.openai_credential_available,
+    anthropic_api_key_available: preflight.anthropic_credential_available,
+    calls: microResults,
+    logs,
+    halt_reason: haltReason,
+  };
+
+  // 5. Persist Git-ignored raw run artifact
+  try {
+    const artifactDir = path.resolve('artifacts', 'benchmark');
+    if (!fs.existsSync(artifactDir)) {
+      fs.mkdirSync(artifactDir, { recursive: true });
+    }
+    const artifactPath = path.join(artifactDir, `stage1_evidence_canary_${runId}.json`);
+    fs.writeFileSync(artifactPath, JSON.stringify(summary, null, 2), 'utf8');
+  } catch (err: any) {
+    console.warn(`[Warning] Failed to write evidence canary run artifact: ${err.message}`);
+  }
 
   return summary;
 }

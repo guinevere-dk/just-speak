@@ -155,6 +155,65 @@ describe('P1A AI Pipeline Contracts & Runtime Validation', () => {
       expect(invalid.errors.some(e => e.includes('does not exist in user originalStoryText'))).toBe(true);
     });
 
+    describe('Coach note evidence grounding invariant (exact verbatim contiguous substring)', () => {
+      const recommendedAnswer = 'I usually go to the park on weekends.';
+
+      const buildOutput = (evidenceQuotes: string[]): any => ({
+        schema_version: '1.0',
+        status: 'ready',
+        answer: recommendedAnswer,
+        coach_notes: evidenceQuotes.map((quote, idx) => ({
+          kind: 'expression_tip' as const,
+          message_ko: `코치 피드백 ${idx + 1}`,
+          evidence_source: 'recommended_answer' as const,
+          evidence_quote: quote,
+          origin: 'ai_suggestion' as const,
+        })),
+      });
+
+      test('PASS: exact contiguous substring "go to the park"', () => {
+        const result = validateAnswerGenerationOutput(buildOutput(['go to the park']));
+        expect(result.valid).toBe(true);
+        expect(result.errors).toHaveLength(0);
+      });
+
+      test('FAIL: word substitution "go to a park"', () => {
+        const result = validateAnswerGenerationOutput(buildOutput(['go to a park']));
+        expect(result.valid).toBe(false);
+        expect(result.errors.some(e => e.includes('does not exist in generated answer'))).toBe(true);
+      });
+
+      test('FAIL: paraphrase "usually visit the park"', () => {
+        const result = validateAnswerGenerationOutput(buildOutput(['usually visit the park']));
+        expect(result.valid).toBe(false);
+        expect(result.errors.some(e => e.includes('does not exist in generated answer'))).toBe(true);
+      });
+
+      test('FAIL: ellipsis truncation "go to the park..."', () => {
+        const result = validateAnswerGenerationOutput(buildOutput(['go to the park...']));
+        expect(result.valid).toBe(false);
+        expect(result.errors.some(e => e.includes('does not exist in generated answer'))).toBe(true);
+      });
+
+      test('FAIL: non-contiguous words "I go to the park"', () => {
+        const result = validateAnswerGenerationOutput(buildOutput(['I go to the park']));
+        expect(result.valid).toBe(false);
+        expect(result.errors.some(e => e.includes('does not exist in generated answer'))).toBe(true);
+      });
+
+      test('multi-note output: PASS when all quotes are exact substrings', () => {
+        const result = validateAnswerGenerationOutput(buildOutput(['go to the park', 'on weekends']));
+        expect(result.valid).toBe(true);
+        expect(result.errors).toHaveLength(0);
+      });
+
+      test('multi-note output: FAIL when even one quote is non-existent', () => {
+        const result = validateAnswerGenerationOutput(buildOutput(['go to the park', 'on weekdays']));
+        expect(result.valid).toBe(false);
+        expect(result.errors.some(e => e.includes('"on weekdays" does not exist in generated answer'))).toBe(true);
+      });
+    });
+
     test('practice analysis rejects correction with non-existent quote in used transcript', () => {
       const practiceReq: PracticeAnalysisRequest = {
         requestId: 'req-prac-01',
