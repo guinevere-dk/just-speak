@@ -11,13 +11,18 @@
 
 Stage 2 품질 평가는 LLM-as-a-Judge의 자가 평가 편향을 원천 배제하고, **사람 전문 평가자(`HUMAN_REVIEW`)**가 공급사, 모델명, 지연 시간, 비용 정보를 일절 알 수 없도록 암호화된 **블라인드 패킷**을 기반으로 수행됩니다.
 
-### 1.1 평가 워크로드 (120 Unique Outputs + 12 Repeat Second Pass)
-결과 체리피킹을 방지하기 위해 다음 120개 고유 결과물을 1차 본 평가로 고정합니다:
-- **AnswerGeneration**: 12개 사전 고정 픽스처 × 6개 모델 = **72 unique outputs**
-- **PracticeAnalysis**: 8개 사전 고정 픽스처 × 6개 모델 = **48 unique outputs**
-- **1차 고유 평가 대상**: **120개 고유 익명 결과물 (`OUTPUT-001` .. `OUTPUT-120`)**
-- **2차 신뢰도 반복 평가 (Second Pass)**: 120개 중 10%인 **12개 결과물 (`REPEAT-001` .. `REPEAT-012`)**을 블라인드로 재평가.
-- **총 평가 이벤트 수**: **132건 (120 unique + 12 repeat passes)**. 모델별 1차 샘플 수는 감소하지 않습니다.
+### 1.1 평가 워크로드 (5 Calibration + 117 Eligible Primary + 3 Reliability Failures + 12 Repeat = 총 134 Scoring Events)
+결과 체리피킹을 방지하고 머신 하드게이트 통과 산출물만을 인간 품질 평가 대상으로 삼습니다:
+- **계획된 1차 검토 슬롯 (`PRIMARY_REVIEW_SLOTS_PLANNED`)**: 120개 (`OUTPUT-001` .. `OUTPUT-120`)
+- **머신 하드게이트 실패 슬롯 (`PRIMARY_RELIABILITY_FAILURES`)**: **3개 (`OUTPUT-009`, `OUTPUT-054`, `OUTPUT-068`)**
+  - 판정: `QUALITY_SCORE = N/A`, `RELIABILITY_FAILURE = true` (인간 채점 큐에서 배제되고 모델 신뢰성 실패로 보존).
+- **실제 인간 채점 적격 산출물 (`PRIMARY_HUMAN_SCORE_ELIGIBLE`)**: **117개**
+  - AnswerGeneration: 72개
+  - PracticeAnalysis: 45개 (48개 계획 중 3개 실패 제외)
+- **사전 캘리브레이션 예제 (`CALIBRATION_ITEMS`)**: **5개** (`CALIB-01` .. `CALIB-05`, 모델 점수 미산입)
+- **2차 신뢰도 반복 평가 (`REPEAT_SECOND_PASS`)**: **12개** (`REPEAT-001` .. `REPEAT-012`, 1차 117개 적격 산출물에서만 추출)
+- **총 인간 채점 이벤트 수 (`TOTAL_HUMAN_SCORING_EVENTS`)**: **134건 (5 Calibration + 117 Primary + 12 Repeat)**
+- **로컬 오프라인 UI 실행**: `npm run review:stage2` 또는 `npx ts-node scripts/runHumanReviewServer.ts` (네트워크 호출 0건, 로컬 듀러블 자동 저장).
 
 ---
 

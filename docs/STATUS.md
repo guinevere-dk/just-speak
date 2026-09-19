@@ -44,25 +44,23 @@
   - 외부 유료 AI API 호출 0건, API 키 요구/저장 없음, 비용 0원 유지
   - P0 SQLite DB 스키마 및 Git 태그(`jm-p0-local-foundation-pass`) 불변 유지
 
-## 3. P1B 단계: JM-P1B-STAGE2-READINESS-CORRECTION (Stage 2 실행 준비도 5대 계약 교정 완료)
-- **상태**: **`P1B_STAGE2_READINESS_CORRECTED` (두 개 트랙 분리, 실제 32개 픽스처 전수 순회, 실제 사람 오디오 검수 5/20 상태, 권위 있는 7대 차원 루브릭 및 120+12 리뷰 체계, 세부 스코프 서킷 브레이커 잠금 완료)**
+## 3. P1B 단계: JM-P1B-STAGE2-SCREENING & HUMAN-REVIEW-UI
+- **상태**: **`P1B_STAGE2_GEN_COMPLETED` & `P1B_STAGE2_HUMAN_REVIEW_UI_READY`**
 - **완료 범위**:
-  - **GEN / ASR 두 트랙 분리 운용**: `STAGE2_GEN` (240회 호출, `READY=true`, `APPROVED=false`) vs `STAGE2_ASR` (40회 호출, `READY=false`, `STATUS=BLOCKED_WAITING_FOR_15_HUMAN_AUDIO_FIXTURES`).
-  - **TEXT_GOLD_CORPUS_V1 실제 32개 픽스처 전수 사용**: 임의의 가상 연속 ID(`FIX-KO-01..32`) 생성을 제거하고, 원천 32개 픽스처 ID(`FIX-KO-01..07`, `FIX-EN-01..07`, `FIX-MIX-01..18`) 전수 순회.
-  - **PracticeAnalysis 정확한 8개 ID 잠금**: `FIX-KO-01`, `FIX-KO-03`, `FIX-EN-01`, `FIX-EN-03`, `FIX-MIX-01`, `FIX-MIX-08`, `FIX-MIX-14`, `FIX-MIX-16` exact set 강제.
-  - **ASR 실제 사람 검수 오디오(HUMAN_VERIFIED) 엄격 한정**: 합성/TTS/스크래치 오디오 원천 거부, 현재 5/20건 검수 완료 상태를 사실대로 반영하여 ASR 트랙 안전 차단.
-  - **권위 있는 7대 차원 루브릭 복원**: `FACT_PRESERVATION`, `QUESTION_FIT`, `ENGLISH_NATURALNESS`, `KOREAN_TO_ENGLISH_TRANSFER_QUALITY`, `STORY_FLOW`, `COACHING_USEFULNESS`, `CORRECTION_QUALITY` (임의의 '3개 문장 제약' 기준 전면 배제).
-  - **120 Unique + 12 Repeat (총 132 Review Events) 체계**: 1차 고유 120개 출력 블라인드 평가 + 2차 12개(10%) 재평가 일관성 게이트(`within_1_agreement >= 90%`).
-  - **듀러블 콜 라이프사이클 및 충돌 복구 규칙**: `PLANNED -> PREPARED -> IN_FLIGHT -> RECEIVED -> COMMITTED`, 비정상 종료된 `IN_FLIGHT` 호출은 `UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION`으로 격리하여 중복 호출 차단.
-  - **세부 스코프 서킷 브레이커**: Provider 레벨(인증/결제/장애), Model 레벨(접근 거부/미존재), Operation 레벨(특정 모델+오퍼레이션 스키마 거부)로 스코프 세분화.
-  - **트랙별 승인 플래그 분리**: `STAGE2_GEN_BUDGET_APPROVED = false`, `STAGE2_ASR_BUDGET_APPROVED = false`.
+  - **Stage 2 GEN 스크리닝 완료**: 240회 계획 중 237건 하드게이트 통과 (`COMMITTED`), 3건 신뢰성 실패 (`FAILED_CONFIRMED`), `CALL-0223-R1` 대체 승인 완료, 총 집행 비용 $1.21840 USD (캡 $2.25 대비 $1.03 여유).
+  - **블라인드 패킷 무결성 전수 감사 (`JM-P1B-STAGE2-BLIND-PACKET-AUDIT`)**: 120개 슬롯 추적, 3개 실패 슬롯(`OUTPUT-009`, `OUTPUT-054`, `OUTPUT-068`) `QUALITY=N/A` 격리, 메타데이터 누출 0건, 캘리브레이션 5건 보존 확인.
+  - **로컬 휴먼 블라인드 리뷰 워크플로우 & UI 구축 (`JM-P1B-STAGE2-HUMAN-REVIEW-UI`)**:
+    - `src/ai/benchmark/humanReviewWorkflow.v1.ts`: 5단계 워크플로우 엔진 (5 캘리브레이션 $\rightarrow$ 117 적격 본평가 $\rightarrow$ 12 반복 재평가 $\rightarrow$ 일관성 게이트 $\ge 90\%$ $\rightarrow$ 자동 중재 큐), 듀러블 오토세이브 및 수정 이력 관리, 모델 언블라인딩 원천 차단 게이트.
+    - `scripts/runHumanReviewServer.ts`: 로컬 오프라인 전용 HTTP UI 서버 (`npm run review:stage2` 또는 `http://127.0.0.1:3200`).
+    - `tests/ai-quality/humanReviewWorkflow.test.ts`: 7개 스위트 전수 테스트 통과.
 - **외부 경계 및 무과금 준수**:
-  - 신규 외부 추론 호출 0건, 추가 비용 $0.00, Stage 2 승인 플래그 엄격 false 유지.
+  - 추가 외부 추론 호출 0건, ASR 미착수(`NOT STARTED`, 5/20 오디오 상태 유지), Jev 미착수(`NOT STARTED`).
 
 ## 4. 남은 V1 기능 (P1B 완료 이후 마일스톤)
-- P1B Stage 2 (Screening) 280회 호출 실행 (사용자 별도 예산 승인 후)
+- P1B Stage 2 Human Review 134건 평가 수행 (5 Calibration + 117 Primary + 12 Repeat)
+- 일관성 검증($\ge 90\%$) 및 중재 큐 처리 후 모델 언블라인딩 분석
 - P1B Stage 3 (Confirmation) 최종 후보 2종 대조군 확정
-- Jev 경량 의사결정 모델 평가 (Stage 2 레이블 산출 후)
+- Jev 경량 의사결정 모델 평가 (Stage 2 정답 레이블 기반)
 - 최적 공급사 선정(ASR/GEN) 및 앱 프롬프트/전사 실서버 연결
 - Google 로그인 및 계정 텍스트 동기화
 - 이용권 결제 및 이용량 원장 관리
@@ -74,11 +72,11 @@
 - 정교한 카드 개봉/전환 시각 효과
 
 ## 6. 다음 작업 (Next Step)
-- 사용자로부터 **P1B Stage 2 Screening 실행 승인** 획득:
-  - 후보군: GEN 6개 모델 + ASR 2개 모델 (`gpt-transcribe`, `gpt-4o-mini-transcribe`)
-  - 호출 매트릭스: 총 280회 외부 추론 (GEN 240회 + ASR 40회, 자동 재시도 0회)
-  - 휴먼 블라인드 리뷰: 사전 고정 120개 결과물
-  - 예산 하드 캡: **$2.50 USD** (예상 비용 ~$1.21 USD, 보수적 봉투 ~$1.94 USD)
-  - 데이터 경계: 연구용 모델(DeepSeek/Groq) 비식별 텍스트 전용, 실제 오디오 전송 절대 금지
-- 사용자 승인 완료 시 Stage 2 Screening 스크립트 실행 착수 (`npx ts-node scripts/runStage2Benchmark.ts --execute`)
+- `npm run review:stage2`를 통한 **Stage 2 인간 전문 평가자 블라인드 품질 평가** 착수:
+  1. Phase 1: 5개 캘리브레이션 예제 학습
+  2. Phase 2: 117개 적격 산출물 본 평가 (7대 차원 1–5점)
+  3. Phase 3: 12개 반복 평가 (Within-1 일관성 $\ge 90\%$ 검증)
+  4. Phase 4: 일관성 관문 확인
+  5. Phase 5: 중재 큐 심사 및 확정 후 최종 Pareto frontier 도출
+
 
