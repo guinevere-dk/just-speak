@@ -5939,6 +5939,7 @@ export interface TargetedRetestRunSummary {
 export async function runStage1TargetedRetestBenchmark(
   options: Stage1RunnerOptions
 ): Promise<TargetedRetestRunSummary> {
+  loadBenchmarkEnv();
   const runId = options.runId ?? `stage1_targeted_retest_${Date.now()}`;
   const canarySubcapUsd = TARGETED_RETEST_BUDGET_CAP_USD; // $0.02
   const stage1TotalCapUsd = STAGE1_TOTAL_CAP_USD; // $2.00
@@ -6308,6 +6309,8 @@ export async function runStage1TargetedRetestBenchmark(
     fs.writeFileSync(artifactPath, JSON.stringify(summary, null, 2), 'utf8');
     const altArtifactPath = path.join(artifactDir, `stage1_targeted_retest_${runId}.json`);
     fs.writeFileSync(altArtifactPath, JSON.stringify(summary, null, 2), 'utf8');
+    const snapshotPath = path.join(artifactDir, `stage1_targeted_retest_snapshot.json`);
+    fs.writeFileSync(snapshotPath, JSON.stringify(summary, null, 2), 'utf8');
   } catch (err: any) {
     console.warn(`[Warning] Failed to write targeted retest run artifact: ${err.message}`);
   }

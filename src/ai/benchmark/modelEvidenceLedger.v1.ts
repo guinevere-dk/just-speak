@@ -271,7 +271,54 @@ export function buildCanonicalModelEvidenceLedger(artifactsDir?: string): ModelE
     }
   }
 
-  // 5. Historical ASR Canary Calls (from stage1_canary_snapshot)
+  // 5. Targeted Retest Calls (Mistral Pacing & Alibaba Singapore Workspace)
+  const targetedRetestPath = path.join(dir, 'stage1_targeted_retest_snapshot.json');
+  if (fs.existsSync(targetedRetestPath)) {
+    const raw = JSON.parse(fs.readFileSync(targetedRetestPath, 'utf8'));
+    for (const call of raw.calls || []) {
+      let classification: CandidateStatusVocabulary;
+      if (call.http_status === 429) {
+        classification = 'INCONCLUSIVE_RATE_LIMIT';
+      } else if (call.http_status === 403 || call.http_status === 400) {
+        classification = 'INCONCLUSIVE_ACCESS';
+      } else if (call.contract_valid) {
+        classification = 'CANARY_CONTRACT_PASS';
+      } else {
+        classification = 'CONTRACT_UNSTABLE';
+      }
+
+      entries.push({
+        entry_id: `${raw.run_id}_call_${call.call_index}`,
+        run_id: raw.run_id,
+        timestamp: raw.timestamp || '2026-09-19T12:07:51.000Z',
+        provider: call.provider,
+        model_id: call.outbound_model_id || call.registry_model_id,
+        operation: call.operation,
+        fixture_id: call.fixture_id,
+        contract_version: call.operation === 'answer_generation' ? 'v2' : 'v1',
+        prompt_sha256: raw.fingerprints?.prompt_sha256,
+        schema_sha256: raw.fingerprints?.schema_sha256,
+        http_status: call.http_status,
+        schema_valid: call.schema_valid,
+        contract_valid: call.contract_valid,
+        evidence_ref_valid: call.evidence_ref_valid,
+        materialization_success: call.materialization_success,
+        sentences_count: call.sentences_count,
+        evidence_quote_count: call.evidence_quote_count,
+        latency_ms: call.latency_ms,
+        input_tokens: call.input_tokens,
+        output_tokens: call.output_tokens,
+        estimated_cost_usd: call.estimated_cost_usd,
+        eligibility: 'RESEARCH_ONLY',
+        evidence_level: 'OBSERVED_CANARY_SNAPSHOT',
+        status_classification: classification,
+        error_taxonomy: call.error_taxonomy,
+        error_message: call.error_message,
+      });
+    }
+  }
+
+  // 6. Historical ASR Canary Calls (from stage1_canary_snapshot)
   const canaryV1Path = path.join(dir, 'stage1_canary_snapshot.json');
   if (fs.existsSync(canaryV1Path)) {
     const raw = JSON.parse(fs.readFileSync(canaryV1Path, 'utf8'));

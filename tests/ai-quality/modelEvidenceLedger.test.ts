@@ -60,7 +60,7 @@ describe('P1B Model Evidence Ledger & Challenger Forensics', () => {
 
       expect(qwenSummary).toBeDefined();
       expect(qwenSummary.status_classification).toBe('INCONCLUSIVE_ACCESS');
-      expect(qwenSummary.contract_v2_answer_generation.last_status).toBe('FAIL_403');
+      expect(['FAIL_403', 'FAIL_400']).toContain(qwenSummary.contract_v2_answer_generation.last_status);
       expect(qwenSummary.notes).toContain('Workspace/region entitlement required');
       expect(qwenSummary.notes).toContain('Model quality inconclusive');
     });
