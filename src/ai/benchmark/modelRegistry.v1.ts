@@ -1197,3 +1197,35 @@ export const TARGETED_RETEST_PLANNED_MATRIX: readonly TargetedRetestPlannedCall[
     notes: 'Qwen 3.7 Plus Practice Analyze (Singapore workspace-specific endpoint, enable_thinking=false)',
   },
 ] as const;
+
+// =========================================================================
+// 13. Qwen Final Targeted Retest Matrix (2 Calls, Exact Immutable Workspace)
+// =========================================================================
+export interface QwenPlannedRetestCall {
+  readonly call_index: number;
+  readonly provider: 'alibaba';
+  readonly model_id: 'qwen3.7-plus';
+  readonly operation: 'answer_generation' | 'practice_analysis';
+  readonly fixture_id: string;
+  readonly notes: string;
+}
+
+export const QWEN_PLANNED_RETEST_MATRIX: readonly QwenPlannedRetestCall[] = [
+  {
+    call_index: 1,
+    provider: 'alibaba',
+    model_id: 'qwen3.7-plus',
+    operation: 'answer_generation',
+    fixture_id: 'FIX-KO-01',
+    notes: 'Qwen 3.7 Plus Answer Gen (Immutable Singapore Workspace Endpoint, enable_thinking=false)',
+  },
+  {
+    call_index: 2,
+    provider: 'alibaba',
+    model_id: 'qwen3.7-plus',
+    operation: 'practice_analysis',
+    fixture_id: 'FIX-KO-02',
+    notes: 'Qwen 3.7 Plus Practice Analyze (Immutable Singapore Workspace Endpoint, enable_thinking=false)',
+  },
+] as const;
+

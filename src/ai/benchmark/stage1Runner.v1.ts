@@ -36,6 +36,8 @@ import {
   CHALLENGER_PLANNED_CANARY_MATRIX,
   TargetedRetestPlannedCall,
   TARGETED_RETEST_PLANNED_MATRIX,
+  QwenPlannedRetestCall,
+  QWEN_PLANNED_RETEST_MATRIX,
 } from './modelRegistry.v1';
 import { 
   classifySmokeExecutionResult, 
@@ -80,6 +82,7 @@ export interface Stage1RunnerOptions {
   readonly deepseekCanary?: boolean;
   readonly challengerCanary?: boolean;
   readonly targetedRetest?: boolean;
+  readonly qwenRetest?: boolean;
 }
 
 export type Stage1PreflightStatus =
@@ -513,9 +516,11 @@ export function checkStage1RunnerPreflight(
     }
   }
 
-  const requireOpenAi = !options.anthropicCanary && !options.deepseekCanary && !options.challengerCanary && !options.targetedRetest;
+  const requireOpenAi = !options.anthropicCanary && !options.deepseekCanary && !options.challengerCanary && !options.targetedRetest && !options.qwenRetest;
   const canProceed = options.dryRun
     ? audioAccessible && audioProfileApproved
+    : options.qwenRetest
+    ? audioAccessible && audioProfileApproved && dashscopeKeyAvailable
     : options.targetedRetest
     ? audioAccessible && audioProfileApproved && (mistralKeyAvailable || dashscopeKeyAvailable)
     : options.challengerCanary
@@ -529,15 +534,17 @@ export function checkStage1RunnerPreflight(
     status = 'BLOCKED_AUDIO_NOT_ACCESSIBLE';
   } else if (!audioProfileApproved) {
     status = 'BLOCKED_SUPERSEDED_AUDIO_PROFILE';
+  } else if (options.qwenRetest && !options.dryRun && !dashscopeKeyAvailable) {
+    status = 'BLOCKED_MISSING_DASHSCOPE_CREDENTIAL';
   } else if (options.targetedRetest && !options.dryRun && (!mistralKeyAvailable && !dashscopeKeyAvailable)) {
     status = !mistralKeyAvailable ? 'BLOCKED_MISSING_MISTRAL_CREDENTIAL' : 'BLOCKED_MISSING_DASHSCOPE_CREDENTIAL';
   } else if (options.challengerCanary && !options.dryRun && (!mistralKeyAvailable && !groqKeyAvailable && !dashscopeKeyAvailable)) {
     status = !mistralKeyAvailable ? 'BLOCKED_MISSING_MISTRAL_CREDENTIAL' : !groqKeyAvailable ? 'BLOCKED_MISSING_GROQ_CREDENTIAL' : 'BLOCKED_MISSING_DASHSCOPE_CREDENTIAL';
   } else if (options.deepseekCanary && !deepseekKeyAvailable && !options.dryRun) {
     status = 'BLOCKED_MISSING_DEEPSEEK_CREDENTIAL';
-  } else if (!openaiKeyAvailable && !options.dryRun && !options.anthropicCanary && !options.deepseekCanary && !options.challengerCanary && !options.targetedRetest) {
+  } else if (!openaiKeyAvailable && !options.dryRun && !options.anthropicCanary && !options.deepseekCanary && !options.challengerCanary && !options.targetedRetest && !options.qwenRetest) {
     status = 'BLOCKED_MISSING_OPENAI_CREDENTIAL';
-  } else if (!anthropicKeyAvailable && !options.dryRun && !options.deepseekCanary && !options.challengerCanary && !options.targetedRetest) {
+  } else if (!anthropicKeyAvailable && !options.dryRun && !options.deepseekCanary && !options.challengerCanary && !options.targetedRetest && !options.qwenRetest) {
     status = 'BLOCKED_MISSING_ANTHROPIC_CREDENTIAL';
   }
 
@@ -6322,6 +6329,502 @@ export async function runStage1TargetedRetestPreflightBenchmark(
   options: Stage1RunnerOptions
 ): Promise<TargetedRetestRunSummary> {
   return runStage1TargetedRetestBenchmark({
+    ...options,
+    dryRun: true,
+  });
+}
+
+// =========================================================================
+// 14. Qwen Final Targeted Retest (2 Calls, $0.01 Subcap, Immutable Workspace)
+// =========================================================================
+export const QWEN_RETEST_CALL_COUNT = 2 as const;
+export const QWEN_RETEST_BUDGET_CAP_USD = 0.01;
+export const QWEN_RETEST_HISTORIC_SPEND_USD = 0.12704;
+
+export interface Stage1QwenRetestMatrixBreakdown {
+  readonly asr: { readonly fixtures: number; readonly models: number; readonly attempts: 0 };
+  readonly gen_generate: { readonly fixtures: 1; readonly models: 1; readonly attempts: 1 };
+  readonly gen_analyze: { readonly fixtures: 1; readonly models: 1; readonly attempts: 1 };
+  readonly total_external_attempts: 2;
+  readonly automatic_retries: 0;
+}
+
+export function getStage1QwenRetestMatrixBreakdown(): Stage1QwenRetestMatrixBreakdown {
+  return {
+    asr: { fixtures: 0, models: 0, attempts: 0 },
+    gen_generate: { fixtures: 1, models: 1, attempts: 1 },
+    gen_analyze: { fixtures: 1, models: 1, attempts: 1 },
+    total_external_attempts: 2,
+    automatic_retries: 0,
+  };
+}
+
+export function buildStage1QwenRetestMatrix(): Stage1CallSpec[] {
+  return QWEN_PLANNED_RETEST_MATRIX.map(m => ({
+    call_index: m.call_index,
+    call_group: 'CHALLENGER_CANARY' as const,
+    operation: m.operation,
+    contract_version: m.operation === 'answer_generation' ? ('v2' as const) : undefined,
+    provider: m.provider,
+    model_id: m.model_id,
+    fixture_id: m.fixture_id,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation(m.provider, m.model_id, m.operation),
+    max_output_tokens: 1200,
+    is_stateless: true as const,
+    automatic_retries: 0 as const,
+  }));
+}
+
+export type QwenRetestExecutionVerdict =
+  | 'QWEN_RETEST_DRY_RUN_READY'
+  | 'QWEN_TARGETED_RETEST_PASS'
+  | 'QWEN_MODEL_ENTITLEMENT_DENIED'
+  | 'QWEN_WORKSPACE_CONFIGURATION_INVALID'
+  | 'QWEN_CONTRACT_INCOMPATIBLE'
+  | 'QWEN_WORKSPACE_PREFLIGHT_FAILED'
+  | 'QWEN_RETEST_FAILED'
+  | 'QWEN_RETEST_STOPPED_BY_BUDGET'
+  | 'EXECUTION_BLOCKED';
+
+export interface QwenRetestCallResult {
+  readonly call_index: number;
+  readonly operation: 'answer_generation' | 'practice_analysis';
+  readonly fixture_id: string;
+  readonly provider: 'alibaba';
+  readonly registry_model_id: 'qwen3.7-plus';
+  readonly outbound_model_id: 'qwen3.7-plus';
+  readonly endpoint: string;
+  readonly http_status: number;
+  readonly success: boolean;
+  readonly schema_valid: boolean;
+  readonly contract_valid: boolean;
+  readonly evidence_ref_valid?: boolean;
+  readonly materialization_success?: boolean;
+  readonly sentences_count?: number;
+  readonly evidence_quote_count?: number;
+  readonly error_taxonomy: string;
+  readonly error_message?: string;
+  readonly latency_ms: number;
+  readonly input_tokens: number;
+  readonly output_tokens: number;
+  readonly estimated_cost_usd: number;
+  readonly answer_snippet?: string;
+  readonly quotes?: readonly string[];
+  readonly raw_sentences?: readonly string[];
+  readonly raw_refs?: readonly any[];
+}
+
+export interface QwenRetestRunSummary {
+  readonly is_qwen_retest: true;
+  readonly run_id: string;
+  readonly is_dry_run: boolean;
+  readonly preflight_status: Stage1PreflightStatus;
+  readonly execution_verdict: QwenRetestExecutionVerdict;
+  readonly canary_subcap_usd: number;
+  readonly stage1_total_cap_usd: number;
+  readonly historic_stage1_spend_usd: number;
+  readonly canary_spend_usd: number;
+  readonly cumulative_stage1_spend_usd: number;
+  readonly remaining_stage1_budget_usd: number;
+  readonly stopped_by_budget_guard: boolean;
+  readonly total_planned_calls: 2;
+  readonly attempted_calls: number;
+  readonly successful_calls: number;
+  readonly failed_calls: number;
+  readonly contract_valid_count: number;
+  readonly models_api_verified: boolean;
+  readonly alibaba_models_verified?: boolean;
+  readonly discovered_alibaba_models?: string[];
+  readonly catalog_visible: boolean;
+  readonly workspace_configured: boolean;
+  readonly inference_access_verified: boolean;
+  readonly full_stage1_resume_allowed: false;
+  readonly matrix_breakdown: Stage1QwenRetestMatrixBreakdown;
+  readonly fingerprints: {
+    readonly answer_generation_contract_version: string;
+    readonly prompt_sha256: string;
+    readonly schema_sha256: string;
+    readonly canonical_contract_sha256: string;
+    readonly alibaba_wire_schema_sha256: string;
+    readonly materializer_version: string;
+    readonly execution_profile_version: string;
+  };
+  readonly dashscope_api_key_available?: boolean;
+  readonly alibaba_workspace_id_available?: boolean;
+  readonly alibaba_workspace_id?: string;
+  readonly alibaba_endpoint_used?: string;
+  readonly calls: QwenRetestCallResult[];
+  readonly logs: TelemetryLog[];
+  readonly halt_reason?: string;
+}
+
+export async function runStage1QwenRetestBenchmark(
+  options: Stage1RunnerOptions
+): Promise<QwenRetestRunSummary> {
+  loadBenchmarkEnv();
+  const runId = options.runId ?? `stage1_qwen_retest_${Date.now()}`;
+  const canarySubcapUsd = QWEN_RETEST_BUDGET_CAP_USD; // $0.01
+  const stage1TotalCapUsd = STAGE1_TOTAL_CAP_USD; // $2.00
+  const historicSpendUsd = QWEN_RETEST_HISTORIC_SPEND_USD; // $0.12704
+  const matrixBreakdown = getStage1QwenRetestMatrixBreakdown();
+  const allFingerprints = getChallengerPromptFingerprints();
+  const fingerprints = {
+    answer_generation_contract_version: allFingerprints.answer_generation_contract_version,
+    prompt_sha256: allFingerprints.prompt_sha256,
+    schema_sha256: allFingerprints.schema_sha256,
+    canonical_contract_sha256: allFingerprints.canonical_contract_sha256,
+    alibaba_wire_schema_sha256: allFingerprints.alibaba_wire_schema_sha256,
+    materializer_version: allFingerprints.materializer_version,
+    execution_profile_version: allFingerprints.execution_profile_version,
+  };
+
+  const alibabaWorkspaceId = process.env.ALIBABA_WORKSPACE_ID ?? process.env.DASHSCOPE_WORKSPACE_ID;
+  const endpointInfo = resolveAlibabaEndpoint(alibabaWorkspaceId);
+
+  // 1. Preflight Gates
+  const { preflight, loadedAudioFixtures } = checkStage1RunnerPreflight({
+    ...options,
+    qwenRetest: true,
+  });
+
+  if (!preflight.can_proceed) {
+    return {
+      is_qwen_retest: true,
+      run_id: runId,
+      is_dry_run: options.dryRun,
+      preflight_status: preflight.status,
+      execution_verdict: 'EXECUTION_BLOCKED',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 2,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      catalog_visible: false,
+      workspace_configured: endpointInfo.isWorkspaceSpecific,
+      inference_access_verified: false,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints,
+      dashscope_api_key_available: preflight.dashscope_credential_available,
+      alibaba_workspace_id_available: Boolean(alibabaWorkspaceId && alibabaWorkspaceId.trim().length > 0),
+      alibaba_workspace_id: alibabaWorkspaceId,
+      alibaba_endpoint_used: endpointInfo.chatEndpoint,
+      calls: [],
+      logs: [],
+      halt_reason: preflight.details.join('; '),
+    };
+  }
+
+  // 2. Build 2-call matrix
+  const retestCalls = buildStage1QwenRetestMatrix();
+  if (retestCalls.length !== QWEN_RETEST_CALL_COUNT) {
+    throw new Error(`Invalid Qwen retest matrix size: expected ${QWEN_RETEST_CALL_COUNT}, got ${retestCalls.length}`);
+  }
+
+  // 3. Dry run mode
+  if (options.dryRun) {
+    return {
+      is_qwen_retest: true,
+      run_id: runId,
+      is_dry_run: true,
+      preflight_status: preflight.status,
+      execution_verdict: 'QWEN_RETEST_DRY_RUN_READY',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 2,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      catalog_visible: true,
+      workspace_configured: endpointInfo.isWorkspaceSpecific,
+      inference_access_verified: false,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints,
+      dashscope_api_key_available: preflight.dashscope_credential_available,
+      alibaba_workspace_id_available: Boolean(alibabaWorkspaceId && alibabaWorkspaceId.trim().length > 0),
+      alibaba_workspace_id: alibabaWorkspaceId,
+      alibaba_endpoint_used: endpointInfo.chatEndpoint,
+      calls: [],
+      logs: [],
+    };
+  }
+
+  // 4. Models API verification before inference
+  const dashscopeKey = (process.env.DASHSCOPE_API_KEY || process.env.ALIBABA_API_KEY)!;
+  const alibabaCheck = await verifyAlibabaModelsAvailable(dashscopeKey, alibabaWorkspaceId);
+
+  if (!alibabaCheck.ok) {
+    return {
+      is_qwen_retest: true,
+      run_id: runId,
+      is_dry_run: false,
+      preflight_status: 'READY_FOR_EXECUTION',
+      execution_verdict: 'QWEN_WORKSPACE_PREFLIGHT_FAILED',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 2,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      alibaba_models_verified: false,
+      discovered_alibaba_models: alibabaCheck.models,
+      catalog_visible: alibabaCheck.catalog_visible,
+      workspace_configured: endpointInfo.isWorkspaceSpecific,
+      inference_access_verified: false,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints,
+      dashscope_api_key_available: preflight.dashscope_credential_available,
+      alibaba_workspace_id_available: Boolean(alibabaWorkspaceId && alibabaWorkspaceId.trim().length > 0),
+      alibaba_workspace_id: alibabaWorkspaceId,
+      alibaba_endpoint_used: endpointInfo.chatEndpoint,
+      calls: [],
+      logs: [],
+      halt_reason: `Alibaba Models API pre-check failed: ${alibabaCheck.error}`,
+    };
+  }
+
+  // 5. Live execution mode (2 calls only)
+  let accumulatedSpendUsd = 0;
+  let attemptedCalls = 0;
+  let successfulCalls = 0;
+  let failedCalls = 0;
+  let contractValidCount = 0;
+  let stoppedByBudget = false;
+  let haltReason: string | undefined;
+  const retestResults: QwenRetestCallResult[] = [];
+  const logs: TelemetryLog[] = [];
+
+  for (const call of retestCalls) {
+    // Pre-call budget checks
+    if (accumulatedSpendUsd + call.conservative_cost_reservation_usd > canarySubcapUsd) {
+      stoppedByBudget = true;
+      haltReason = `Qwen retest sub-budget cap of $${canarySubcapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Accumulated: $${accumulatedSpendUsd.toFixed(4)}`;
+      break;
+    }
+
+    if (historicSpendUsd + accumulatedSpendUsd + call.conservative_cost_reservation_usd > stage1TotalCapUsd) {
+      stoppedByBudget = true;
+      haltReason = `Cumulative Stage 1 budget cap of $${stage1TotalCapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Historic: $${historicSpendUsd.toFixed(5)}, Retest: $${accumulatedSpendUsd.toFixed(4)}`;
+      break;
+    }
+
+    attemptedCalls++;
+    const startTime = Date.now();
+
+    try {
+      const result = await executeRealApiCall(call, loadedAudioFixtures);
+      accumulatedSpendUsd += result.costUsd;
+      logs.push(result.telemetry);
+
+      let isRefValid: boolean | undefined;
+      let isMatSuccess: boolean | undefined;
+      let rawSentences: readonly string[] | undefined;
+      let rawRefs: readonly any[] | undefined;
+      let quotes: readonly string[] | undefined;
+
+      if (call.operation === 'answer_generation') {
+        const rawModel = result.rawModelOutput;
+        rawSentences = Array.isArray(rawModel?.recommended_answer_sentences)
+          ? rawModel.recommended_answer_sentences
+          : [];
+        rawRefs = Array.isArray(rawModel?.coach_notes)
+          ? rawModel.coach_notes.map((n: any) => n.evidence_ref).filter(Boolean)
+          : [];
+
+        const coachNotes = result.parsedOutput?.coach_notes ?? [];
+        quotes = coachNotes.map((n: any) => n.evidence_quote).filter(Boolean);
+        isRefValid = result.contractValid;
+        isMatSuccess = result.contractValid && Boolean(quotes && quotes.length > 0);
+      }
+
+      const callRes: QwenRetestCallResult = {
+        call_index: call.call_index,
+        operation: call.operation as 'answer_generation' | 'practice_analysis',
+        fixture_id: call.fixture_id,
+        provider: 'alibaba',
+        registry_model_id: 'qwen3.7-plus',
+        outbound_model_id: 'qwen3.7-plus',
+        endpoint: result.endpoint,
+        http_status: result.httpStatus,
+        success: result.success,
+        schema_valid: result.schemaValid,
+        contract_valid: result.contractValid,
+        evidence_ref_valid: isRefValid,
+        materialization_success: isMatSuccess,
+        sentences_count: rawSentences?.length,
+        evidence_quote_count: quotes?.length,
+        error_taxonomy: result.errorTaxonomy,
+        error_message: result.errorMessage,
+        latency_ms: result.telemetry.latency_ms,
+        input_tokens: result.inputTokens,
+        output_tokens: result.outputTokens,
+        estimated_cost_usd: result.costUsd,
+        answer_snippet: typeof result.parsedOutput?.answer === 'string' ? result.parsedOutput.answer.slice(0, 100) : undefined,
+        quotes,
+        raw_sentences: rawSentences,
+        raw_refs: rawRefs,
+      };
+
+      retestResults.push(callRes);
+
+      if (result.contractValid) {
+        contractValidCount++;
+      }
+
+      if (result.success && result.contractValid) {
+        successfulCalls++;
+      } else {
+        failedCalls++;
+      }
+
+      // Check fatal conditions
+      if (
+        result.errorTaxonomy === 'AUTH_ERROR' ||
+        result.errorTaxonomy === 'BILLING_ERROR' ||
+        result.errorTaxonomy === 'CREDENTIAL_LEAKAGE'
+      ) {
+        haltReason = `Qwen retest halted immediately due to fatal condition: ${result.errorTaxonomy} (${result.errorMessage ?? 'No message'})`;
+        break;
+      }
+    } catch (err: any) {
+      failedCalls++;
+      const latency = Date.now() - startTime;
+      const errorTaxonomy = err.message?.includes('AUTH') ? 'AUTH_ERROR' : 'UNEXPECTED_ERROR';
+      const failRes: QwenRetestCallResult = {
+        call_index: call.call_index,
+        operation: call.operation as 'answer_generation' | 'practice_analysis',
+        fixture_id: call.fixture_id,
+        provider: 'alibaba',
+        registry_model_id: 'qwen3.7-plus',
+        outbound_model_id: 'qwen3.7-plus',
+        endpoint: endpointInfo.chatEndpoint,
+        http_status: 0,
+        success: false,
+        schema_valid: false,
+        contract_valid: false,
+        evidence_ref_valid: false,
+        materialization_success: false,
+        sentences_count: 0,
+        evidence_quote_count: 0,
+        error_taxonomy: errorTaxonomy,
+        error_message: err.message,
+        latency_ms: latency,
+        input_tokens: 0,
+        output_tokens: 0,
+        estimated_cost_usd: 0,
+      };
+      retestResults.push(failRes);
+
+      if (errorTaxonomy === 'AUTH_ERROR') {
+        haltReason = `Qwen retest halted due to AUTH_ERROR: ${err.message}`;
+        break;
+      }
+    }
+  }
+
+  const roundedRetestSpend = Number(accumulatedSpendUsd.toFixed(5));
+  const cumulativeSpend = Number((historicSpendUsd + roundedRetestSpend).toFixed(5));
+  const remainingBudget = Number((stage1TotalCapUsd - cumulativeSpend).toFixed(5));
+  const inferenceAccessVerified = successfulCalls === QWEN_RETEST_CALL_COUNT && contractValidCount === QWEN_RETEST_CALL_COUNT;
+
+  let executionVerdict: QwenRetestExecutionVerdict;
+  if (stoppedByBudget) {
+    executionVerdict = 'QWEN_RETEST_STOPPED_BY_BUDGET';
+  } else if (inferenceAccessVerified) {
+    executionVerdict = 'QWEN_TARGETED_RETEST_PASS';
+  } else if (retestResults.some(r => r.http_status === 403 || r.error_message?.includes('AccessDenied'))) {
+    executionVerdict = 'QWEN_MODEL_ENTITLEMENT_DENIED';
+  } else if (retestResults.some(r => r.http_status === 400 && r.error_message?.includes('Workspace endpoint is invalid'))) {
+    executionVerdict = 'QWEN_WORKSPACE_CONFIGURATION_INVALID';
+  } else if (retestResults.some(r => r.http_status === 200 && !r.contract_valid)) {
+    executionVerdict = 'QWEN_CONTRACT_INCOMPATIBLE';
+  } else {
+    executionVerdict = 'QWEN_RETEST_FAILED';
+  }
+
+  const summary: QwenRetestRunSummary = {
+    is_qwen_retest: true,
+    run_id: runId,
+    is_dry_run: false,
+    preflight_status: stoppedByBudget ? 'STOPPED_BY_BUDGET_GUARD' : 'READY_FOR_EXECUTION',
+    execution_verdict: executionVerdict,
+    canary_subcap_usd: canarySubcapUsd,
+    stage1_total_cap_usd: stage1TotalCapUsd,
+    historic_stage1_spend_usd: historicSpendUsd,
+    canary_spend_usd: roundedRetestSpend,
+    cumulative_stage1_spend_usd: cumulativeSpend,
+    remaining_stage1_budget_usd: remainingBudget,
+    stopped_by_budget_guard: stoppedByBudget,
+    total_planned_calls: 2,
+    attempted_calls: attemptedCalls,
+    successful_calls: successfulCalls,
+    failed_calls: failedCalls,
+    contract_valid_count: contractValidCount,
+    models_api_verified: alibabaCheck.ok,
+    alibaba_models_verified: alibabaCheck.ok,
+    discovered_alibaba_models: alibabaCheck.models,
+    catalog_visible: alibabaCheck.catalog_visible,
+    workspace_configured: endpointInfo.isWorkspaceSpecific,
+    inference_access_verified: inferenceAccessVerified,
+    full_stage1_resume_allowed: false,
+    matrix_breakdown: matrixBreakdown,
+    fingerprints,
+    dashscope_api_key_available: preflight.dashscope_credential_available,
+    alibaba_workspace_id_available: Boolean(alibabaWorkspaceId && alibabaWorkspaceId.trim().length > 0),
+    alibaba_workspace_id: alibabaWorkspaceId,
+    alibaba_endpoint_used: endpointInfo.chatEndpoint,
+    calls: retestResults,
+    logs,
+    halt_reason: haltReason,
+  };
+
+  // Persist Git-ignored raw run artifact
+  try {
+    const artifactDir = path.resolve('artifacts', 'benchmark');
+    if (!fs.existsSync(artifactDir)) {
+      fs.mkdirSync(artifactDir, { recursive: true });
+    }
+    const artifactPath = path.join(artifactDir, `qwen_retest_${runId}.json`);
+    fs.writeFileSync(artifactPath, JSON.stringify(summary, null, 2), 'utf8');
+    const altArtifactPath = path.join(artifactDir, `stage1_qwen_retest_${runId}.json`);
+    fs.writeFileSync(altArtifactPath, JSON.stringify(summary, null, 2), 'utf8');
+    const snapshotPath = path.join(artifactDir, `stage1_qwen_retest_snapshot.json`);
+    fs.writeFileSync(snapshotPath, JSON.stringify(summary, null, 2), 'utf8');
+  } catch (err: any) {
+    console.warn(`[Warning] Failed to write Qwen retest run artifact: ${err.message}`);
+  }
+
+  return summary;
+}
+
+export async function runStage1QwenRetestPreflightBenchmark(
+  options: Stage1RunnerOptions
+): Promise<QwenRetestRunSummary> {
+  return runStage1QwenRetestBenchmark({
     ...options,
     dryRun: true,
   });

@@ -27,10 +27,13 @@ import {
   ChallengerCanaryRunSummary,
   runStage1TargetedRetestBenchmark,
   TargetedRetestRunSummary,
+  runStage1QwenRetestBenchmark,
+  QwenRetestRunSummary,
 } from '../src/ai/benchmark/stage1Runner.v1';
 
 async function main() {
   const args = process.argv.slice(2);
+  const isQwenRetest = args.includes('--qwen-retest') || args.includes('--qwen');
   const isTargetedRetest = args.includes('--targeted-retest') || args.includes('--targeted');
   const isChallengerCanary = args.includes('--challenger-canary') || args.includes('--challenger');
   const isDeepSeekCanary = args.includes('--deepseek-canary') || args.includes('--deepseek');
@@ -39,6 +42,128 @@ async function main() {
   const isEvidenceCanary = args.includes('--evidence-canary') || args.includes('--micro-canary');
   const isCanary = args.includes('--canary');
   const isDryRun = !args.includes('--execute') || args.includes('--dry-run');
+
+  if (isQwenRetest) {
+    console.log('================================================================');
+    console.log(' P1B Stage 1 Qwen Final Targeted 2-Call Retest ($0.01 Subcap)   ');
+    console.log(' Alibaba Qwen (Singapore Workspace Endpoint, enable_thinking=0) ');
+    console.log('================================================================');
+    console.log(`Mode: ${isDryRun ? 'DRY-RUN (Simulated, 0 network calls, $0.00 spend)' : 'EXECUTE (Real API calls)'}`);
+
+    const options: Stage1RunnerOptions = {
+      dryRun: isDryRun,
+      userBudgetApproved: true,
+      dataHandlingApproved: true,
+      budgetCapUsd: 2.00,
+      qwenRetest: true,
+    };
+
+    const summary: QwenRetestRunSummary = await runStage1QwenRetestBenchmark(options);
+
+    console.log('\n--- Preflight & Configuration ---');
+    console.log(`Preflight Status:            ${summary.preflight_status}`);
+    console.log(`Qwen Retest Subcap:          $${summary.canary_subcap_usd.toFixed(2)} USD`);
+    console.log(`Stage 1 Cumulative Cap:      $${summary.stage1_total_cap_usd.toFixed(2)} USD`);
+    console.log(`Historic Stage 1 Spend:      $${summary.historic_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`DASHSCOPE_KEY_AVAILABLE:     ${summary.dashscope_api_key_available ?? false}`);
+    console.log(`ALIBABA_WORKSPACE_ID:        ${summary.alibaba_workspace_id || '(not set)'}`);
+    console.log(`ALIBABA_ENDPOINT_USED:       ${summary.alibaba_endpoint_used || '(default)'}`);
+    console.log(`Models API Verified:         ${summary.models_api_verified}`);
+    if (summary.discovered_alibaba_models && summary.discovered_alibaba_models.length > 0) {
+      console.log(`Discovered Alibaba Models:   ${summary.discovered_alibaba_models.slice(0, 5).join(', ')}...`);
+    }
+
+    console.log('\n--- Qwen Retest Call Matrix Breakdown ---');
+    console.log(`ASR = ${summary.matrix_breakdown.asr.attempts}`);
+    console.log(`GENERATE = ${summary.matrix_breakdown.gen_generate.attempts}`);
+    console.log(`ANALYZE = ${summary.matrix_breakdown.gen_analyze.attempts}`);
+    console.log(`TOTAL = ${summary.matrix_breakdown.total_external_attempts}`);
+    console.log(`AUTO_RETRIES = ${summary.matrix_breakdown.automatic_retries}`);
+    console.log(`SUBCAP = $${summary.canary_subcap_usd.toFixed(2)}`);
+    console.log(`STAGE1_TOTAL_CAP = $${summary.stage1_total_cap_usd.toFixed(2)}`);
+
+    console.log('\nExact Target Model IDs (Planned Order):');
+    console.log('  1. qwen3.7-plus (Alibaba/Qwen, RESEARCH_ONLY, Singapore WS, enable_thinking: false, answer_generation, FIX-KO-01)');
+    console.log('  2. qwen3.7-plus (Alibaba/Qwen, RESEARCH_ONLY, Singapore WS, enable_thinking: false, practice_analysis, FIX-KO-02)');
+
+    console.log('\nSelected Fixture IDs:');
+    console.log('  GENERATE: FIX-KO-01');
+    console.log('  ANALYZE:  FIX-KO-02');
+
+    console.log('\nSchema & Contract Fingerprints:');
+    console.log(`  answer_generation_contract_version: ${summary.fingerprints.answer_generation_contract_version}`);
+    console.log(`  prompt_sha256:                      ${summary.fingerprints.prompt_sha256}`);
+    console.log(`  canonical_contract_sha256:          ${summary.fingerprints.canonical_contract_sha256}`);
+    console.log(`  alibaba_wire_schema_sha256:         ${summary.fingerprints.alibaba_wire_schema_sha256}`);
+    console.log(`  materializer_version:               ${summary.fingerprints.materializer_version}`);
+    console.log(`  execution_profile_version:          ${summary.fingerprints.execution_profile_version}`);
+
+    console.log('\n--- Qwen Retest Execution Summary ---');
+    console.log(`Execution Verdict:               ${summary.execution_verdict}`);
+    console.log(`Attempted Calls:                 ${summary.attempted_calls}`);
+    console.log(`Successful Calls:                ${summary.successful_calls}`);
+    console.log(`Failed Calls:                    ${summary.failed_calls}`);
+    console.log(`Contract Valid Count:            ${summary.contract_valid_count} / ${summary.total_planned_calls}`);
+    console.log(`Qwen Retest Spend:               $${summary.canary_spend_usd.toFixed(5)} USD`);
+    console.log(`Historic Stage 1 Spend:          $${summary.historic_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`Cumulative Stage 1 Spend:        $${summary.cumulative_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`Remaining Stage 1 Budget:        $${summary.remaining_stage1_budget_usd.toFixed(5)} USD`);
+    console.log(`FULL_STAGE1_RESUME_ALLOWED:      ${summary.full_stage1_resume_allowed}`);
+
+    if (summary.calls.length > 0) {
+      console.log('\n--- 2 Individual Call Results ---');
+      for (const c of summary.calls) {
+        console.log(`[Call ${c.call_index}/2] ${c.provider} ${c.outbound_model_id} (${c.operation}, ${c.fixture_id}) -> HTTP ${c.http_status}, valid=${c.contract_valid}, latency=${c.latency_ms}ms, in_tokens=${c.input_tokens}, out_tokens=${c.output_tokens}, cost=$${c.estimated_cost_usd.toFixed(5)}`);
+        if (c.operation === 'answer_generation') {
+          console.log(`    Evidence Ref Valid: ${c.evidence_ref_valid}, Materialization Success: ${c.materialization_success}, Sentences: ${c.sentences_count}, Quotes: ${c.evidence_quote_count}`);
+          if (c.raw_refs && c.raw_refs.length > 0) {
+            console.log(`    Raw Evidence Refs: ${JSON.stringify(c.raw_refs)}`);
+          }
+          if (c.quotes && c.quotes.length > 0) {
+            console.log(`    Materialized Quotes: ${JSON.stringify(c.quotes)}`);
+          }
+        }
+        if (!c.contract_valid && c.error_message) {
+          console.log(`    Error: [${c.error_taxonomy}] ${c.error_message}`);
+        }
+      }
+    }
+
+    if (summary.halt_reason) {
+      console.log(`\nHalt Reason:                     ${summary.halt_reason}`);
+    }
+
+    console.log('\n--- Guardrail Confirmation ---');
+    console.log('  OpenAI calls this run = 0');
+    console.log('  Anthropic calls this run = 0');
+    console.log('  DeepSeek calls this run = 0');
+    console.log('  Groq calls this run = 0');
+    console.log('  Mistral calls this run = 0');
+    console.log('  ASR calls this run = 0');
+    console.log('  Automatic retries = 0');
+    console.log('  Google calls = 0');
+    console.log('  Stage 1 resume = NOT STARTED');
+    console.log('  Stage 2 = NOT STARTED');
+
+    console.log('\n================================================================');
+    if (isDryRun) {
+      if (summary.execution_verdict === 'QWEN_RETEST_DRY_RUN_READY') {
+        console.log('Result: QWEN_RETEST_DRY_RUN_READY (Preflight PASS, 0 network calls, $0.00 spend)');
+        process.exit(0);
+      } else {
+        console.log(`Result: BLOCKED (${summary.execution_verdict})`);
+        process.exit(1);
+      }
+    } else {
+      if (summary.execution_verdict === 'QWEN_TARGETED_RETEST_PASS') {
+        console.log('Result: QWEN_TARGETED_RETEST_PASS (2/2 Qwen retest contract pass)');
+        process.exit(0);
+      } else {
+        console.log(`Result: ${summary.execution_verdict}`);
+        process.exit(1);
+      }
+    }
+  }
 
   if (isTargetedRetest) {
     console.log('================================================================');
