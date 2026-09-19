@@ -69,9 +69,15 @@ import {
   DEEPSEEK_CANARY_EXTERNAL_ATTEMPTS_MAX,
   DEEPSEEK_CANARY_PROPOSED_SUBCAP_USD,
   DEEPSEEK_CANARY_ESTIMATED_COST_USD,
+  DEEPSEEK_CANARY_HISTORIC_SPEND_USD,
+  DEEPSEEK_CANARY_BUDGET_CAP_USD,
   buildDeepSeekResponsesPayload,
   buildProviderAnswerGenerationSchema,
   normalizeStructuredOutputSchemaForProvider,
+  buildStage1DeepSeekCanaryMatrix,
+  getStage1DeepSeekCanaryMatrixBreakdown,
+  verifyDeepSeekModelsAvailable,
+  runStage1DeepSeekCanaryBenchmark,
 } from '../../src/ai/benchmark/stage1Runner.v1';
 import {
   BENCHMARK_MODEL_REGISTRY_V1,
@@ -1389,6 +1395,77 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       const researchCandidates = getActiveRunnableCandidates(undefined, { includeResearchOnly: true });
       const deepseekInResearch = researchCandidates.filter(m => m.provider === 'deepseek');
       expect(deepseekInResearch.length).toBe(2);
+    });
+
+    test('buildStage1DeepSeekCanaryMatrix generates strictly 4 call specifications with automatic_retries = 0 and is_stateless = true', () => {
+      const matrix = buildStage1DeepSeekCanaryMatrix();
+      expect(matrix.length).toBe(4);
+      expect(DEEPSEEK_CANARY_EXTERNAL_ATTEMPTS_MAX).toBe(4);
+      expect(DEEPSEEK_CANARY_BUDGET_CAP_USD).toBe(0.05);
+      expect(DEEPSEEK_CANARY_HISTORIC_SPEND_USD).toBe(0.11730);
+
+      for (const call of matrix) {
+        expect(call.automatic_retries).toBe(0);
+        expect(call.is_stateless).toBe(true);
+        expect(call.provider).toBe('deepseek');
+        expect(call.call_group).toBe('DEEPSEEK_CANARY');
+      }
+
+      expect(matrix[0].model_id).toBe('deepseek-flash');
+      expect(matrix[0].operation).toBe('answer_generation');
+      expect(matrix[0].contract_version).toBe('v2');
+      expect(matrix[0].fixture_id).toBe('FIX-KO-01');
+
+      expect(matrix[1].model_id).toBe('deepseek-flash');
+      expect(matrix[1].operation).toBe('practice_analysis');
+      expect(matrix[1].fixture_id).toBe('FIX-KO-02');
+
+      expect(matrix[2].model_id).toBe('deepseek-v4-pro');
+      expect(matrix[2].operation).toBe('answer_generation');
+      expect(matrix[2].contract_version).toBe('v2');
+      expect(matrix[2].fixture_id).toBe('FIX-KO-01');
+
+      expect(matrix[3].model_id).toBe('deepseek-v4-pro');
+      expect(matrix[3].operation).toBe('practice_analysis');
+      expect(matrix[3].fixture_id).toBe('FIX-KO-02');
+    });
+
+    test('getStage1DeepSeekCanaryMatrixBreakdown correctly reports 0 ASR, 2 Gen, 2 Analyze, 4 Total, 0 Retries', () => {
+      const breakdown = getStage1DeepSeekCanaryMatrixBreakdown();
+      expect(breakdown.asr.attempts).toBe(0);
+      expect(breakdown.gen_generate.attempts).toBe(2);
+      expect(breakdown.gen_generate.models).toBe(2);
+      expect(breakdown.gen_analyze.attempts).toBe(2);
+      expect(breakdown.gen_analyze.models).toBe(2);
+      expect(breakdown.total_external_attempts).toBe(4);
+      expect(breakdown.automatic_retries).toBe(0);
+    });
+
+    test('runStage1DeepSeekCanaryBenchmark in dry-run mode returns DEEPSEEK_CANARY_DRY_RUN_READY with 0 network calls and $0 spend', async () => {
+      const summary = await runStage1DeepSeekCanaryBenchmark({
+        dryRun: true,
+        userBudgetApproved: true,
+        dataHandlingApproved: true,
+        budgetCapUsd: 2.00,
+        deepseekCanary: true,
+      });
+
+      expect(summary.is_deepseek_canary).toBe(true);
+      expect(summary.is_dry_run).toBe(true);
+      expect(summary.execution_verdict).toBe('DEEPSEEK_CANARY_DRY_RUN_READY');
+      expect(summary.canary_subcap_usd).toBe(0.05);
+      expect(summary.stage1_total_cap_usd).toBe(2.00);
+      expect(summary.historic_stage1_spend_usd).toBe(0.11730);
+      expect(summary.canary_spend_usd).toBe(0);
+      expect(summary.cumulative_stage1_spend_usd).toBe(0.11730);
+      expect(summary.remaining_stage1_budget_usd).toBe(1.88270);
+      expect(summary.attempted_calls).toBe(0);
+      expect(summary.successful_calls).toBe(0);
+      expect(summary.failed_calls).toBe(0);
+      expect(summary.contract_valid_count).toBe(0);
+      expect(summary.total_planned_calls).toBe(4);
+      expect(summary.full_stage1_resume_allowed).toBe(false);
+      expect(summary.calls.length).toBe(0);
     });
   });
 });

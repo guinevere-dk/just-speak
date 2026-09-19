@@ -31,6 +31,7 @@ import {
   getActiveRunnableCandidates,
   ModelProvider,
   DeepSeekPlannedCanaryCall,
+  DEEPSEEK_PLANNED_CANARY_MATRIX,
 } from './modelRegistry.v1';
 import { 
   classifySmokeExecutionResult, 
@@ -542,10 +543,10 @@ export function checkStage1RunnerPreflight(
 // =========================================================================
 export interface Stage1CallSpec {
   readonly call_index: number; // 1 to 58
-  readonly call_group: 'ASR_LOW_COST' | 'ASR_PRIMARY' | 'GEN_CANARY' | 'GEN_CHEAP' | 'GEN_SONNET' | 'GEN_SOL' | 'REFERENCE_CANARY' | 'ANTHROPIC_CANARY';
+  readonly call_group: 'ASR_LOW_COST' | 'ASR_PRIMARY' | 'GEN_CANARY' | 'GEN_CHEAP' | 'GEN_SONNET' | 'GEN_SOL' | 'REFERENCE_CANARY' | 'ANTHROPIC_CANARY' | 'DEEPSEEK_CANARY';
   readonly operation: PipelineOperation;
   readonly contract_version?: 'v1' | 'v2';
-  readonly provider: 'openai' | 'anthropic';
+  readonly provider: 'openai' | 'anthropic' | 'deepseek';
   readonly model_id: string;
   readonly fixture_id: string;
   readonly conservative_cost_reservation_usd: number;
@@ -2291,7 +2292,7 @@ export async function executeRealApiCall(
       rawText: textContent,
       parsedOutput: parsed,
     };
-  } else {
+  } else if (call.provider === 'anthropic') {
     // Anthropic GEN
     const { payload, endpoint } = buildAnthropicMessagesPayload(call, textFixture);
 
@@ -2483,6 +2484,205 @@ export async function executeRealApiCall(
       rawText: textContent,
       parsedOutput: parsed,
     };
+  } else if (call.provider === 'deepseek') {
+    // DeepSeek Responses GEN (Research Only)
+    const { payload, endpoint } = buildDeepSeekResponsesPayload(call, textFixture);
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const latency = Date.now() - startTime;
+    const httpStatus = response.status;
+
+    if (!response.ok) {
+      const errText = await response.text();
+      let errorTaxonomy = 'HTTP_ERROR';
+      if (httpStatus === 401 || httpStatus === 403) errorTaxonomy = 'AUTH_ERROR';
+      else if (httpStatus === 429) errorTaxonomy = 'RATE_LIMIT_ERROR';
+      else if (errText.includes('insufficient_balance') || errText.includes('billing') || errText.includes('quota') || httpStatus === 402) errorTaxonomy = 'BILLING_ERROR';
+
+      return {
+        costUsd: 0,
+        telemetry: {
+          provider: 'deepseek',
+          model: call.model_id,
+          operation: call.operation,
+          started_at: new Date(startTime).toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: latency,
+          retry_count: 0,
+          success_or_failure: 'failure',
+          schema_validation_result: 'failed',
+          error_code: `HTTP_${httpStatus}`,
+        },
+        httpStatus,
+        success: false,
+        schemaValid: false,
+        contractValid: false,
+        errorTaxonomy,
+        errorMessage: `DeepSeek Responses GEN error (${httpStatus}): ${errText.slice(0, 300)}`,
+        inputTokens: 0,
+        outputTokens: 0,
+        endpoint,
+      };
+    }
+
+    const data = await response.json();
+    const usage = data.usage || {};
+    const inTokens = usage.input_tokens || usage.prompt_tokens || 0;
+    const outTokens = usage.output_tokens || usage.completion_tokens || 0;
+    const inCost = (inTokens / 1_000_000) * (modelSpec.pricing.input_per_million_tokens_usd ?? 0.30);
+    const outCost = (outTokens / 1_000_000) * (modelSpec.pricing.output_per_million_tokens_usd ?? 1.20);
+    const cost = Number((inCost + outCost).toFixed(6));
+
+    let textContent = data.output_text || '';
+    if (!textContent && Array.isArray(data.output)) {
+      for (const item of data.output) {
+        if (item.type === 'message' && Array.isArray(item.content)) {
+          for (const c of item.content) {
+            if (c.type === 'output_text' && c.text) {
+              textContent += c.text;
+            } else if (c.text) {
+              textContent += c.text;
+            }
+          }
+        }
+      }
+    }
+    if (!textContent && data.choices && Array.isArray(data.choices) && data.choices[0]?.message?.content) {
+      textContent = data.choices[0].message.content;
+    }
+
+    let parsed: any;
+    let parseError: string | undefined;
+    try {
+      parsed = JSON.parse(textContent);
+    } catch (e: any) {
+      parseError = e.message;
+    }
+
+    if (!parsed || parseError) {
+      return {
+        costUsd: cost,
+        telemetry: {
+          provider: 'deepseek',
+          model: call.model_id,
+          operation: call.operation,
+          started_at: new Date(startTime).toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: latency,
+          retry_count: 0,
+          success_or_failure: 'failure',
+          schema_validation_result: 'failed',
+          actual_input_tokens: inTokens,
+          actual_output_tokens: outTokens,
+          actual_provider_cost: cost,
+        },
+        httpStatus: 200,
+        success: false,
+        schemaValid: false,
+        contractValid: false,
+        errorTaxonomy: 'PARSE_ERROR',
+        errorMessage: `Failed to parse output JSON: ${parseError}`,
+        inputTokens: inTokens,
+        outputTokens: outTokens,
+        endpoint,
+        rawText: textContent,
+      };
+    }
+
+    if (call.operation === 'answer_generation') {
+      const userStorySentences = splitDeterministicSentences(textFixture.raw_input);
+      const materializeRes = materializeAnswerGeneration(parsed, userStorySentences, {
+        requestId: `req_${call.fixture_id}`,
+        promptEn: textFixture.presented_question.promptEn,
+        promptKo: textFixture.presented_question.promptKo,
+        taskType: textFixture.task,
+        originalStoryText: textFixture.raw_input,
+        requestedStyle: 'rich',
+      });
+
+      const success = materializeRes.valid;
+      const contractValid = materializeRes.valid;
+      const schemaValid = Boolean(
+        parsed &&
+        typeof parsed === 'object' &&
+        parsed.schema_version === '2.0' &&
+        parsed.status === 'ready' &&
+        Array.isArray(parsed.recommended_answer_sentences) &&
+        parsed.recommended_answer_sentences.length > 0
+      );
+
+      return {
+        costUsd: cost,
+        telemetry: {
+          provider: 'deepseek',
+          model: call.model_id,
+          operation: call.operation,
+          started_at: new Date(startTime).toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: latency,
+          retry_count: 0,
+          success_or_failure: success ? 'success' : 'failure',
+          schema_validation_result: schemaValid ? 'passed' : 'failed',
+          actual_input_tokens: inTokens,
+          actual_output_tokens: outTokens,
+          actual_provider_cost: cost,
+        },
+        httpStatus: 200,
+        success,
+        schemaValid,
+        contractValid,
+        errorTaxonomy: success ? 'NONE' : 'CONTRACT_INVALID',
+        errorMessage: success ? undefined : materializeRes.errors.join('; '),
+        inputTokens: inTokens,
+        outputTokens: outTokens,
+        endpoint,
+        rawText: textContent,
+        parsedOutput: success ? materializeRes.productOutput : parsed,
+        rawModelOutput: parsed,
+      };
+    }
+
+    const validationRes = validatePracticeAnalysisOutput(parsed);
+    const success = validationRes.valid;
+
+    return {
+      costUsd: cost,
+      telemetry: {
+        provider: 'deepseek',
+        model: call.model_id,
+        operation: call.operation,
+        started_at: new Date(startTime).toISOString(),
+        finished_at: new Date().toISOString(),
+        latency_ms: latency,
+        retry_count: 0,
+        success_or_failure: success ? 'success' : 'failure',
+        schema_validation_result: success ? 'passed' : 'failed',
+        actual_input_tokens: inTokens,
+        actual_output_tokens: outTokens,
+        actual_provider_cost: cost,
+      },
+      httpStatus: 200,
+      success,
+      schemaValid: success,
+      contractValid: success,
+      errorTaxonomy: success ? 'NONE' : 'CONTRACT_INVALID',
+      errorMessage: success ? undefined : validationRes.errors.join('; '),
+      inputTokens: inTokens,
+      outputTokens: outTokens,
+      endpoint,
+      rawText: textContent,
+      parsedOutput: parsed,
+    };
+  } else {
+    throw new Error(`Unsupported provider: ${(call as any).provider}`);
   }
 }
 
@@ -2493,7 +2693,7 @@ export interface CanaryCallResult {
   readonly call_index: number;
   readonly operation: PipelineOperation;
   readonly fixture_id: string;
-  readonly provider: 'openai' | 'anthropic';
+  readonly provider: 'openai' | 'anthropic' | 'deepseek';
   readonly registry_model_id: string;
   readonly outbound_model_id: string;
   readonly endpoint: string;
@@ -2836,7 +3036,7 @@ export interface EvidenceCanaryCallResult {
   readonly call_index: number;
   readonly operation: 'answer_generation';
   readonly fixture_id: string;
-  readonly provider: 'openai' | 'anthropic';
+  readonly provider: 'openai' | 'anthropic' | 'deepseek';
   readonly registry_model_id: string;
   readonly outbound_model_id: string;
   readonly endpoint: string;
@@ -2846,14 +3046,14 @@ export interface EvidenceCanaryCallResult {
   readonly contract_valid: boolean;
   readonly evidence_quote_count: number;
   readonly evidence_grounding_pass: boolean;
-  readonly error_taxonomy: string;
+  readonly error_taxonomy?: string;
   readonly error_message?: string;
   readonly latency_ms: number;
   readonly input_tokens: number;
   readonly output_tokens: number;
   readonly estimated_cost_usd: number;
   readonly answer_snippet?: string;
-  readonly quotes?: string[];
+  readonly quotes?: readonly string[];
 }
 
 export type EvidenceCanaryExecutionVerdict =
@@ -3184,7 +3384,7 @@ export interface EvidenceReferenceCanaryCallResult {
   readonly call_index: number;
   readonly operation: 'answer_generation';
   readonly fixture_id: string;
-  readonly provider: 'openai' | 'anthropic';
+  readonly provider: 'openai' | 'anthropic' | 'deepseek';
   readonly registry_model_id: string;
   readonly outbound_model_id: string;
   readonly endpoint: string;
@@ -3941,5 +4141,507 @@ export async function runStage1AnthropicReferenceCanaryBenchmark(
 
   return summary;
 }
+
+// =========================================================================
+// 11. DeepSeek Research Canary Runner (4 Calls, $0.05 Subcap, Non-identifying text)
+// =========================================================================
+export const DEEPSEEK_CANARY_HISTORIC_SPEND_USD = 0.11730;
+export const DEEPSEEK_CANARY_BUDGET_CAP_USD = 0.05;
+
+export interface Stage1DeepSeekCanaryMatrixBreakdown {
+  readonly asr: { readonly fixtures: number; readonly models: number; readonly attempts: 0 };
+  readonly gen_generate: { readonly fixtures: 1; readonly models: 2; readonly attempts: 2 };
+  readonly gen_analyze: { readonly fixtures: 1; readonly models: 2; readonly attempts: 2 };
+  readonly total_external_attempts: 4;
+  readonly automatic_retries: 0;
+}
+
+export function getStage1DeepSeekCanaryMatrixBreakdown(): Stage1DeepSeekCanaryMatrixBreakdown {
+  return {
+    asr: { fixtures: 0, models: 0, attempts: 0 },
+    gen_generate: { fixtures: 1, models: 2, attempts: 2 },
+    gen_analyze: { fixtures: 1, models: 2, attempts: 2 },
+    total_external_attempts: 4,
+    automatic_retries: 0,
+  };
+}
+
+export function buildStage1DeepSeekCanaryMatrix(): Stage1CallSpec[] {
+  return DEEPSEEK_PLANNED_CANARY_MATRIX.map(m => ({
+    call_index: m.call_index,
+    call_group: 'DEEPSEEK_CANARY' as const,
+    operation: m.operation,
+    contract_version: m.operation === 'answer_generation' ? ('v2' as const) : undefined,
+    provider: 'deepseek' as const,
+    model_id: m.model_id,
+    fixture_id: m.fixture_id,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation('deepseek', m.model_id, m.operation),
+    max_output_tokens: 1200,
+    is_stateless: true as const,
+    automatic_retries: 0 as const,
+  }));
+}
+
+export async function verifyDeepSeekModelsAvailable(apiKey: string): Promise<{
+  ok: boolean;
+  models: string[];
+  missing_required_models: string[];
+  error?: string;
+}> {
+  try {
+    const response = await fetch(DEEPSEEK_MODELS_ENDPOINT, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      return {
+        ok: false,
+        models: [],
+        missing_required_models: ['deepseek-flash', 'deepseek-v4-pro'],
+        error: `DeepSeek models API returned HTTP ${response.status}: ${errText.slice(0, 200)}`,
+      };
+    }
+
+    const data = await response.json();
+    const modelList: string[] = Array.isArray(data?.data)
+      ? data.data.map((m: any) => m.id).filter(Boolean)
+      : [];
+
+    const required = ['deepseek-flash', 'deepseek-v4-pro'];
+    const missing = required.filter(id => !modelList.includes(id));
+
+    return {
+      ok: missing.length === 0,
+      models: modelList,
+      missing_required_models: missing,
+      error: missing.length > 0 ? `Required DeepSeek models missing from GET /models: ${missing.join(', ')}` : undefined,
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      models: [],
+      missing_required_models: ['deepseek-flash', 'deepseek-v4-pro'],
+      error: `Failed to call DeepSeek models API: ${err.message}`,
+    };
+  }
+}
+
+export type DeepSeekCanaryExecutionVerdict =
+  | 'DEEPSEEK_CANARY_DRY_RUN_READY'
+  | 'DEEPSEEK_CANARY_PASS'
+  | 'DEEPSEEK_CANARY_FAILED'
+  | 'DEEPSEEK_CANARY_STOPPED_BY_BUDGET'
+  | 'EXECUTION_BLOCKED';
+
+export interface DeepSeekCanaryCallResult {
+  readonly call_index: number;
+  readonly operation: 'answer_generation' | 'practice_analysis';
+  readonly fixture_id: string;
+  readonly provider: 'deepseek';
+  readonly registry_model_id: string;
+  readonly outbound_model_id: string;
+  readonly endpoint: string;
+  readonly http_status: number;
+  readonly success: boolean;
+  readonly schema_valid: boolean;
+  readonly contract_valid: boolean;
+  readonly evidence_ref_valid?: boolean;
+  readonly materialization_success?: boolean;
+  readonly sentences_count?: number;
+  readonly evidence_quote_count?: number;
+  readonly error_taxonomy?: string;
+  readonly error_message?: string;
+  readonly latency_ms: number;
+  readonly input_tokens: number;
+  readonly output_tokens: number;
+  readonly estimated_cost_usd: number;
+  readonly answer_snippet?: string;
+  readonly quotes?: readonly string[];
+  readonly raw_sentences?: readonly string[];
+  readonly raw_refs?: readonly any[];
+}
+
+export interface DeepSeekCanaryRunSummary {
+  readonly is_deepseek_canary: true;
+  readonly run_id: string;
+  readonly is_dry_run: boolean;
+  readonly preflight_status: Stage1PreflightStatus;
+  readonly execution_verdict: DeepSeekCanaryExecutionVerdict;
+  readonly canary_subcap_usd: number;
+  readonly stage1_total_cap_usd: number;
+  readonly historic_stage1_spend_usd: number;
+  readonly canary_spend_usd: number;
+  readonly cumulative_stage1_spend_usd: number;
+  readonly remaining_stage1_budget_usd: number;
+  readonly stopped_by_budget_guard: boolean;
+  readonly total_planned_calls: 4;
+  readonly attempted_calls: number;
+  readonly successful_calls: number;
+  readonly failed_calls: number;
+  readonly contract_valid_count: number;
+  readonly models_api_verified: boolean;
+  readonly discovered_models?: readonly string[];
+  readonly full_stage1_resume_allowed: false;
+  readonly matrix_breakdown: Stage1DeepSeekCanaryMatrixBreakdown;
+  readonly fingerprints: {
+    readonly answer_generation_contract_version: string;
+    readonly prompt_sha256: string;
+    readonly schema_sha256: string;
+    readonly canonical_contract_sha256: string;
+    readonly openai_wire_schema_sha256: string;
+    readonly deepseek_wire_schema_sha256: string;
+    readonly materializer_version: string;
+    readonly execution_profile_version: string;
+  };
+  readonly openai_api_key_available?: boolean;
+  readonly anthropic_api_key_available?: boolean;
+  readonly deepseek_api_key_available?: boolean;
+  readonly calls: DeepSeekCanaryCallResult[];
+  readonly logs: TelemetryLog[];
+  readonly halt_reason?: string;
+}
+
+export async function runStage1DeepSeekCanaryBenchmark(
+  options: Stage1RunnerOptions
+): Promise<DeepSeekCanaryRunSummary> {
+  const runId = options.runId ?? `stage1_deepseek_canary_${Date.now()}`;
+  const canarySubcapUsd = DEEPSEEK_CANARY_BUDGET_CAP_USD; // $0.05
+  const stage1TotalCapUsd = STAGE1_TOTAL_CAP_USD; // $2.00
+  const historicSpendUsd = DEEPSEEK_CANARY_HISTORIC_SPEND_USD; // $0.11730
+  const matrixBreakdown = getStage1DeepSeekCanaryMatrixBreakdown();
+  const fingerprints = getReferencePromptFingerprints();
+
+  // 1. Preflight Gates
+  const { preflight, loadedAudioFixtures } = checkStage1RunnerPreflight({
+    ...options,
+    deepseekCanary: true,
+  });
+
+  if (!preflight.can_proceed && !options.dryRun) {
+    return {
+      is_deepseek_canary: true,
+      run_id: runId,
+      is_dry_run: false,
+      preflight_status: preflight.status,
+      execution_verdict: 'EXECUTION_BLOCKED',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 4,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints: {
+        ...fingerprints,
+        deepseek_wire_schema_sha256: fingerprints.deepseek_wire_schema_sha256 ?? fingerprints.openai_wire_schema_sha256,
+      },
+      openai_api_key_available: preflight.openai_credential_available,
+      anthropic_api_key_available: preflight.anthropic_credential_available,
+      deepseek_api_key_available: preflight.deepseek_credential_available,
+      calls: [],
+      logs: [],
+      halt_reason: preflight.details.join('; '),
+    };
+  }
+
+  // 2. Build 4-call matrix
+  const canaryCalls = buildStage1DeepSeekCanaryMatrix();
+  if (canaryCalls.length !== DEEPSEEK_CANARY_EXTERNAL_ATTEMPTS_MAX) {
+    throw new Error(`Invalid DeepSeek canary matrix size: expected ${DEEPSEEK_CANARY_EXTERNAL_ATTEMPTS_MAX}, got ${canaryCalls.length}`);
+  }
+
+  // 3. Dry run mode
+  if (options.dryRun) {
+    return {
+      is_deepseek_canary: true,
+      run_id: runId,
+      is_dry_run: true,
+      preflight_status: preflight.status,
+      execution_verdict: 'DEEPSEEK_CANARY_DRY_RUN_READY',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 4,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints: {
+        ...fingerprints,
+        deepseek_wire_schema_sha256: fingerprints.deepseek_wire_schema_sha256 ?? fingerprints.openai_wire_schema_sha256,
+      },
+      openai_api_key_available: preflight.openai_credential_available,
+      anthropic_api_key_available: preflight.anthropic_credential_available,
+      deepseek_api_key_available: preflight.deepseek_credential_available,
+      calls: [],
+      logs: [],
+    };
+  }
+
+  // 4. Models API verification before inference
+  const deepseekApiKey = process.env.DEEPSEEK_API_KEY!;
+  const modelsCheck = await verifyDeepSeekModelsAvailable(deepseekApiKey);
+  if (!modelsCheck.ok) {
+    return {
+      is_deepseek_canary: true,
+      run_id: runId,
+      is_dry_run: false,
+      preflight_status: 'READY_FOR_EXECUTION',
+      execution_verdict: 'EXECUTION_BLOCKED',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 4,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      discovered_models: modelsCheck.models,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints: {
+        ...fingerprints,
+        deepseek_wire_schema_sha256: fingerprints.deepseek_wire_schema_sha256 ?? fingerprints.openai_wire_schema_sha256,
+      },
+      openai_api_key_available: preflight.openai_credential_available,
+      anthropic_api_key_available: preflight.anthropic_credential_available,
+      deepseek_api_key_available: preflight.deepseek_credential_available,
+      calls: [],
+      logs: [],
+      halt_reason: modelsCheck.error ?? 'DeepSeek models API pre-check failed',
+    };
+  }
+
+  // 5. Live execution mode
+  let accumulatedSpendUsd = 0;
+  let attemptedCalls = 0;
+  let successfulCalls = 0;
+  let failedCalls = 0;
+  let contractValidCount = 0;
+  let stoppedByBudget = false;
+  let haltReason: string | undefined;
+  const canaryResults: DeepSeekCanaryCallResult[] = [];
+  const logs: TelemetryLog[] = [];
+
+  for (const call of canaryCalls) {
+    // Pre-call budget checks
+    if (accumulatedSpendUsd + call.conservative_cost_reservation_usd > canarySubcapUsd) {
+      stoppedByBudget = true;
+      haltReason = `DeepSeek canary sub-budget cap of $${canarySubcapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Accumulated: $${accumulatedSpendUsd.toFixed(4)}`;
+      break;
+    }
+
+    if (historicSpendUsd + accumulatedSpendUsd + call.conservative_cost_reservation_usd > stage1TotalCapUsd) {
+      stoppedByBudget = true;
+      haltReason = `Cumulative Stage 1 budget cap of $${stage1TotalCapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Historic: $${historicSpendUsd.toFixed(5)}, Canary: $${accumulatedSpendUsd.toFixed(4)}`;
+      break;
+    }
+
+    attemptedCalls++;
+    const startTime = Date.now();
+
+    try {
+      const result = await executeRealApiCall(call, loadedAudioFixtures);
+      accumulatedSpendUsd += result.costUsd;
+      logs.push(result.telemetry);
+
+      let isRefValid: boolean | undefined;
+      let isMatSuccess: boolean | undefined;
+      let rawSentences: readonly string[] | undefined;
+      let rawRefs: readonly any[] | undefined;
+      let quotes: readonly string[] | undefined;
+
+      if (call.operation === 'answer_generation') {
+        const rawModel = result.rawModelOutput;
+        rawSentences = Array.isArray(rawModel?.recommended_answer_sentences)
+          ? rawModel.recommended_answer_sentences
+          : [];
+        rawRefs = Array.isArray(rawModel?.coach_notes)
+          ? rawModel.coach_notes.map((n: any) => n.evidence_ref).filter(Boolean)
+          : [];
+
+        const coachNotes = result.parsedOutput?.coach_notes ?? [];
+        quotes = coachNotes.map((n: any) => n.evidence_quote).filter(Boolean);
+        isRefValid = result.contractValid;
+        isMatSuccess = result.contractValid && Boolean(quotes && quotes.length > 0);
+      }
+
+      const callRes: DeepSeekCanaryCallResult = {
+        call_index: call.call_index,
+        operation: call.operation as 'answer_generation' | 'practice_analysis',
+        fixture_id: call.fixture_id,
+        provider: 'deepseek',
+        registry_model_id: call.model_id,
+        outbound_model_id: call.model_id,
+        endpoint: result.endpoint,
+        http_status: result.httpStatus,
+        success: result.success,
+        schema_valid: result.schemaValid,
+        contract_valid: result.contractValid,
+        evidence_ref_valid: isRefValid,
+        materialization_success: isMatSuccess,
+        sentences_count: rawSentences?.length,
+        evidence_quote_count: quotes?.length,
+        error_taxonomy: result.errorTaxonomy,
+        error_message: result.errorMessage,
+        latency_ms: result.telemetry.latency_ms,
+        input_tokens: result.inputTokens,
+        output_tokens: result.outputTokens,
+        estimated_cost_usd: result.costUsd,
+        answer_snippet: typeof result.parsedOutput?.answer === 'string' ? result.parsedOutput.answer.slice(0, 100) : undefined,
+        quotes,
+        raw_sentences: rawSentences,
+        raw_refs: rawRefs,
+      };
+
+      canaryResults.push(callRes);
+
+      if (result.contractValid) {
+        contractValidCount++;
+      }
+
+      if (result.success && result.contractValid) {
+        successfulCalls++;
+      } else {
+        failedCalls++;
+      }
+
+      // Check fatal conditions
+      if (
+        result.errorTaxonomy === 'AUTH_ERROR' ||
+        result.errorTaxonomy === 'BILLING_ERROR' ||
+        result.errorTaxonomy === 'CREDENTIAL_LEAKAGE'
+      ) {
+        haltReason = `DeepSeek canary halted immediately due to fatal condition: ${result.errorTaxonomy} (${result.errorMessage ?? 'No message'})`;
+        break;
+      }
+    } catch (err: any) {
+      failedCalls++;
+      const latency = Date.now() - startTime;
+      const errorTaxonomy = err.message?.includes('AUTH') ? 'AUTH_ERROR' : 'UNEXPECTED_ERROR';
+      const failRes: DeepSeekCanaryCallResult = {
+        call_index: call.call_index,
+        operation: call.operation as 'answer_generation' | 'practice_analysis',
+        fixture_id: call.fixture_id,
+        provider: 'deepseek',
+        registry_model_id: call.model_id,
+        outbound_model_id: call.model_id,
+        endpoint: DEEPSEEK_RESPONSES_ENDPOINT,
+        http_status: 0,
+        success: false,
+        schema_valid: false,
+        contract_valid: false,
+        evidence_ref_valid: false,
+        materialization_success: false,
+        sentences_count: 0,
+        evidence_quote_count: 0,
+        error_taxonomy: errorTaxonomy,
+        error_message: err.message,
+        latency_ms: latency,
+        input_tokens: 0,
+        output_tokens: 0,
+        estimated_cost_usd: 0,
+      };
+      canaryResults.push(failRes);
+
+      if (errorTaxonomy === 'AUTH_ERROR') {
+        haltReason = `DeepSeek canary halted due to AUTH_ERROR: ${err.message}`;
+        break;
+      }
+    }
+  }
+
+  const roundedCanarySpend = Number(accumulatedSpendUsd.toFixed(5));
+  const cumulativeSpend = Number((historicSpendUsd + roundedCanarySpend).toFixed(5));
+  const remainingBudget = Number((stage1TotalCapUsd - cumulativeSpend).toFixed(5));
+
+  let executionVerdict: DeepSeekCanaryExecutionVerdict;
+  if (stoppedByBudget) {
+    executionVerdict = 'DEEPSEEK_CANARY_STOPPED_BY_BUDGET';
+  } else if (
+    attemptedCalls === DEEPSEEK_CANARY_EXTERNAL_ATTEMPTS_MAX &&
+    successfulCalls === DEEPSEEK_CANARY_EXTERNAL_ATTEMPTS_MAX &&
+    contractValidCount === DEEPSEEK_CANARY_EXTERNAL_ATTEMPTS_MAX
+  ) {
+    executionVerdict = 'DEEPSEEK_CANARY_PASS';
+  } else {
+    executionVerdict = 'DEEPSEEK_CANARY_FAILED';
+  }
+
+  const summary: DeepSeekCanaryRunSummary = {
+    is_deepseek_canary: true,
+    run_id: runId,
+    is_dry_run: false,
+    preflight_status: stoppedByBudget ? 'STOPPED_BY_BUDGET_GUARD' : 'READY_FOR_EXECUTION',
+    execution_verdict: executionVerdict,
+    canary_subcap_usd: canarySubcapUsd,
+    stage1_total_cap_usd: stage1TotalCapUsd,
+    historic_stage1_spend_usd: historicSpendUsd,
+    canary_spend_usd: roundedCanarySpend,
+    cumulative_stage1_spend_usd: cumulativeSpend,
+    remaining_stage1_budget_usd: remainingBudget,
+    stopped_by_budget_guard: stoppedByBudget,
+    total_planned_calls: 4,
+    attempted_calls: attemptedCalls,
+    successful_calls: successfulCalls,
+    failed_calls: failedCalls,
+    contract_valid_count: contractValidCount,
+    models_api_verified: modelsCheck.ok,
+    discovered_models: modelsCheck.models,
+    full_stage1_resume_allowed: false,
+    matrix_breakdown: matrixBreakdown,
+    fingerprints: {
+      ...fingerprints,
+      deepseek_wire_schema_sha256: fingerprints.deepseek_wire_schema_sha256 ?? fingerprints.openai_wire_schema_sha256,
+    },
+    openai_api_key_available: preflight.openai_credential_available,
+    anthropic_api_key_available: preflight.anthropic_credential_available,
+    deepseek_api_key_available: preflight.deepseek_credential_available,
+    calls: canaryResults,
+    logs,
+    halt_reason: haltReason,
+  };
+
+  // Persist Git-ignored raw run artifact
+  try {
+    const artifactDir = path.resolve('artifacts', 'benchmark');
+    if (!fs.existsSync(artifactDir)) {
+      fs.mkdirSync(artifactDir, { recursive: true });
+    }
+    const artifactPath = path.join(artifactDir, `deepseek_canary_${runId}.json`);
+    fs.writeFileSync(artifactPath, JSON.stringify(summary, null, 2), 'utf8');
+    const altArtifactPath = path.join(artifactDir, `stage1_deepseek_canary_${runId}.json`);
+    fs.writeFileSync(altArtifactPath, JSON.stringify(summary, null, 2), 'utf8');
+  } catch (err: any) {
+    console.warn(`[Warning] Failed to write DeepSeek canary run artifact: ${err.message}`);
+  }
+
+  return summary;
+}
+
 
 

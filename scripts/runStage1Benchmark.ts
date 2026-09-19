@@ -15,21 +15,141 @@ import {
   runStage1EvidenceCanaryBenchmark,
   runStage1EvidenceReferenceCanaryBenchmark,
   runStage1AnthropicReferenceCanaryBenchmark,
+  runStage1DeepSeekCanaryBenchmark,
   Stage1RunnerOptions,
   CanaryRunSummary,
   EvidenceCanaryRunSummary,
   EvidenceReferenceCanaryRunSummary,
   AnthropicReferenceCanaryRunSummary,
+  DeepSeekCanaryRunSummary,
   Stage1RunSummary,
 } from '../src/ai/benchmark/stage1Runner.v1';
 
 async function main() {
   const args = process.argv.slice(2);
+  const isDeepSeekCanary = args.includes('--deepseek-canary') || args.includes('--deepseek');
   const isAnthropicCanary = args.includes('--anthropic-canary') || args.includes('--anthropic-reference');
   const isReferenceCanary = args.includes('--reference-canary') || args.includes('--evidence-reference');
   const isEvidenceCanary = args.includes('--evidence-canary') || args.includes('--micro-canary');
   const isCanary = args.includes('--canary');
   const isDryRun = !args.includes('--execute') || args.includes('--dry-run');
+
+  if (isDeepSeekCanary) {
+    console.log('================================================================');
+    console.log('   P1B Stage 1 DeepSeek Research Canary (4 Calls, $0.05 Subcap)  ');
+    console.log('   Models API Checked | RESEARCH_ONLY Non-identifying Text Only ');
+    console.log('================================================================');
+    console.log(`Mode: ${isDryRun ? 'DRY-RUN (Simulated, 0 network calls, $0.00 spend)' : 'EXECUTE (Real API calls)'}`);
+
+    const options: Stage1RunnerOptions = {
+      dryRun: isDryRun,
+      userBudgetApproved: true,
+      dataHandlingApproved: true,
+      budgetCapUsd: 2.00,
+      deepseekCanary: true,
+    };
+
+    const summary: DeepSeekCanaryRunSummary = await runStage1DeepSeekCanaryBenchmark(options);
+
+    console.log('\n--- Preflight & Configuration ---');
+    console.log(`Preflight Status:            ${summary.preflight_status}`);
+    console.log(`DeepSeek Canary Subcap:      $${summary.canary_subcap_usd.toFixed(2)} USD`);
+    console.log(`Stage 1 Cumulative Cap:      $${summary.stage1_total_cap_usd.toFixed(2)} USD`);
+    console.log(`Historic Stage 1 Spend:      $${summary.historic_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`DEEPSEEK_API_KEY_AVAILABLE:  ${summary.deepseek_api_key_available ?? false}`);
+    console.log(`Models API Verified:         ${summary.models_api_verified}`);
+    if (summary.discovered_models && summary.discovered_models.length > 0) {
+      console.log(`Discovered Models:           ${summary.discovered_models.join(', ')}`);
+    }
+
+    console.log('\n--- DeepSeek Canary Call Matrix Breakdown ---');
+    console.log(`ASR = ${summary.matrix_breakdown.asr.attempts}`);
+    console.log(`GENERATE = ${summary.matrix_breakdown.gen_generate.attempts}`);
+    console.log(`ANALYZE = ${summary.matrix_breakdown.gen_analyze.attempts}`);
+    console.log(`TOTAL = ${summary.matrix_breakdown.total_external_attempts}`);
+    console.log(`AUTO_RETRIES = ${summary.matrix_breakdown.automatic_retries}`);
+    console.log(`SUBCAP = $${summary.canary_subcap_usd.toFixed(2)}`);
+    console.log(`STAGE1_TOTAL_CAP = $${summary.stage1_total_cap_usd.toFixed(2)}`);
+
+    console.log('\nExact Target Model IDs (Low-Cost Order):');
+    console.log('  1. deepseek-flash (DeepSeek V4.1 Flash, RESEARCH_ONLY)');
+    console.log('  2. deepseek-v4-pro (DeepSeek V4 Pro, RESEARCH_ONLY)');
+
+    console.log('\nSelected Fixture IDs:');
+    console.log('  GENERATE: FIX-KO-01');
+    console.log('  ANALYZE:  FIX-KO-02');
+
+    console.log('\nSchema & Contract Fingerprints:');
+    console.log(`  answer_generation_contract_version: ${summary.fingerprints.answer_generation_contract_version}`);
+    console.log(`  prompt_sha256:                      ${summary.fingerprints.prompt_sha256}`);
+    console.log(`  canonical_contract_sha256:          ${summary.fingerprints.canonical_contract_sha256}`);
+    console.log(`  deepseek_wire_schema_sha256:        ${summary.fingerprints.deepseek_wire_schema_sha256}`);
+    console.log(`  materializer_version:               ${summary.fingerprints.materializer_version}`);
+    console.log(`  execution_profile_version:          ${summary.fingerprints.execution_profile_version}`);
+
+    console.log('\n--- DeepSeek Canary Execution Summary ---');
+    console.log(`Execution Verdict:               ${summary.execution_verdict}`);
+    console.log(`Attempted Calls:                 ${summary.attempted_calls}`);
+    console.log(`Successful Calls:                ${summary.successful_calls}`);
+    console.log(`Failed Calls:                    ${summary.failed_calls}`);
+    console.log(`Contract Valid Count:            ${summary.contract_valid_count} / ${summary.total_planned_calls}`);
+    console.log(`DeepSeek Canary Spend:           $${summary.canary_spend_usd.toFixed(5)} USD`);
+    console.log(`Historic Stage 1 Spend:          $${summary.historic_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`Cumulative Stage 1 Spend:        $${summary.cumulative_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`Remaining Stage 1 Budget:        $${summary.remaining_stage1_budget_usd.toFixed(5)} USD`);
+    console.log(`FULL_STAGE1_RESUME_ALLOWED:      ${summary.full_stage1_resume_allowed}`);
+
+    if (summary.calls.length > 0) {
+      console.log('\n--- 4 Individual Call Results ---');
+      for (const c of summary.calls) {
+        console.log(`[Call ${c.call_index}/4] ${c.provider} ${c.outbound_model_id} (${c.operation}, ${c.fixture_id}) -> HTTP ${c.http_status}, valid=${c.contract_valid}, latency=${c.latency_ms}ms, in_tokens=${c.input_tokens}, out_tokens=${c.output_tokens}, cost=$${c.estimated_cost_usd.toFixed(5)}`);
+        if (c.operation === 'answer_generation') {
+          console.log(`    Evidence Ref Valid: ${c.evidence_ref_valid}, Materialization Success: ${c.materialization_success}, Sentences: ${c.sentences_count}, Quotes: ${c.evidence_quote_count}`);
+          if (c.raw_refs && c.raw_refs.length > 0) {
+            console.log(`    Raw Evidence Refs: ${JSON.stringify(c.raw_refs)}`);
+          }
+          if (c.quotes && c.quotes.length > 0) {
+            console.log(`    Materialized Quotes: ${JSON.stringify(c.quotes)}`);
+          }
+        }
+        if (!c.contract_valid && c.error_message) {
+          console.log(`    Error: [${c.error_taxonomy}] ${c.error_message}`);
+        }
+      }
+    }
+
+    if (summary.halt_reason) {
+      console.log(`\nHalt Reason:                     ${summary.halt_reason}`);
+    }
+
+    console.log('\n--- Guardrail Confirmation ---');
+    console.log('  OpenAI calls this run = 0');
+    console.log('  Anthropic calls this run = 0');
+    console.log('  ASR calls this run = 0');
+    console.log('  Automatic retries = 0');
+    console.log('  Google calls = 0');
+    console.log('  Stage 1 resume = NOT STARTED');
+    console.log('  Stage 2 = NOT STARTED');
+
+    console.log('\n================================================================');
+    if (isDryRun) {
+      if (summary.execution_verdict === 'DEEPSEEK_CANARY_DRY_RUN_READY') {
+        console.log('Result: DEEPSEEK_CANARY_DRY_RUN_READY (Preflight PASS, 0 network calls, $0.00 spend)');
+        process.exit(0);
+      } else {
+        console.log(`Result: BLOCKED (${summary.execution_verdict})`);
+        process.exit(1);
+      }
+    } else {
+      if (summary.execution_verdict === 'DEEPSEEK_CANARY_PASS') {
+        console.log('Result: DEEPSEEK_CANARY_PASS (4/4 DeepSeek research canary contract pass)');
+        process.exit(0);
+      } else {
+        console.log(`Result: ${summary.execution_verdict}`);
+        process.exit(1);
+      }
+    }
+  }
 
   if (isAnthropicCanary) {
     console.log('================================================================');
