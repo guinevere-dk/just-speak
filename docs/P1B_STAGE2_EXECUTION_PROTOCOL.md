@@ -1,7 +1,7 @@
 # P1B_STAGE2_EXECUTION_PROTOCOL.md — Stage 2 스크리닝 실행 및 재개(Resumption) 프로토콜
 
 - **문서 ID**: `JM-P1B-STAGE2-EXECUTION-PROTOCOL`
-- **작성일자**: 2026-09-19
+- **작성일자**: 2026-09-19 (교정 반영: `JM-P1B-STAGE2-READINESS-CORRECTION`)
 - **대상 브랜치**: `p1-ai-quality-spike`
 - **실행 모듈**: `src/ai/benchmark/stage2Runner.v1.ts`, `scripts/runStage2Benchmark.ts`
 - **현재 상태**: **`STAGE2_NOT_STARTED` (외부 추론 0회 / 비용 $0.00 / 사전 승인 대기)**
@@ -10,66 +10,85 @@
 
 ## 1. 실행 인프라 개요 (Execution Infrastructure)
 
-P1B Stage 2 Screening(280회 외부 호출)은 네트워크 중단, 프로세스 충돌, 시스템 재부팅 등의 예기치 못한 환경에서도 **이미 성공한 유료 호출을 중복 발생시키지 않고 안전하게 이어서 실행(Resume)**할 수 있도록 설계되었습니다.
+P1B Stage 2 Screening(총 280회 외부 호출: GEN 240회 + ASR 40회)은 **STAGE2_GEN**과 **STAGE2_ASR** 두 개의 독립된 트랙으로 분리 운용되며, 네트워크 중단 및 충돌 상황에서도 안전하게 이어서 실행(Resume)할 수 있도록 내구성 있는 콜 라이프사이클을 갖추고 있습니다.
 
-### 1.1 핵심 실행 원칙
-1. **Stage 1 러너와의 완전한 분리**: Stage 1(스모크/카나리아) 러너를 확장하지 않고, Stage 2 전용 러너(`stage2Runner.v1.ts`)를 독립 운용합니다.
-2. **불변 실행 매니페스트 (Run Manifest)**: 실행 시작 전 `run_id`, 커밋 SHA, 픽스처/모델 ID, 프롬프트 해시, $2.50 예산 상한을 포함하는 불변 매니페스트를 생성하고 SHA-256을 고정합니다.
-3. **결정론적 280-Call Plan**: 즉석에서 호출을 결정하지 않고 `CALL-0001`부터 `CALL-0280`까지 280개 호출 계획을 사전 생성하여 해시로 보존합니다.
-4. **자동 재시도 0회 (`automatic_retries = 0`)**: 개별 호출 실패 시 자동 재시도하지 않고 포렌식 기록을 남깁니다.
-5. **엄격한 예산 장부 (`Stage2BudgetLedger`)**: Stage 1 미사용 잔액과 분리된 $2.50 하드 캡을 적용하며, 다음 호출 예약금이 잔여 예산을 초과하면 즉시 실행을 중단합니다.
-6. **공급사 시스템 오류 서킷 브레이커 (`Stage2CircuitBreaker`)**: 동일 공급사에서 2개의 서로 다른 픽스처에 걸쳐 시스템 오류(인증 실패, 결제 오류, 모델 접근 거부, 스키마 거부)가 연속 발생하면 서킷을 오픈(`PROVIDER_CIRCUIT_OPEN`)하여 후속 호출을 즉시 건너뜁니다.
-7. **연구용 모델 오디오 차단**: `deepseek-flash` 및 `openai/gpt-oss-120b`에 오디오 파일이나 ASR 작업을 절대 할당할 수 없도록 정적/동적 검증을 강제합니다.
+### 1.1 트랙 분리 및 준비도 (Two-Track Decoupled Readiness)
+- **Track 1 (`STAGE2_GEN`)**: 
+  - 총 240회 호출 (192 AnswerGen + 48 PracticeAnalysis)
+  - 픽스처: `TEXT_GOLD_CORPUS_V1`의 실제 32개 ID 전수 + 정확히 잠긴 8개 PracticeAnalysis ID
+  - 대상 모델: 6개 GEN 모델
+  - 상태: **`STAGE2_GEN_READY = true` (`READY_FOR_EXECUTION`)** / 승인 대기 (`STAGE2_GEN_BUDGET_APPROVED = false`)
+- **Track 2 (`STAGE2_ASR`)**:
+  - 총 40회 호출 (20개 오디오 클립 × 2개 클라우드 ASR 모델)
+  - 오디오 코퍼스: `AUDIO_GOLD_CORPUS_V1` (실제 사람 녹음 및 검수 오디오만 허용, 합성/TTS/스크래치 절대 금지)
+  - 검수 현황: 실제 검수 완료 음성 5건 (`AUD-KO-01`, `AUD-EN-01`, `AUD-MIX-01`, `AUD-MIX-02`, `AUD-HARD-01`) / 필요 20건
+  - 상태: **`STAGE2_ASR_READY = false` (`BLOCKED_WAITING_FOR_15_HUMAN_AUDIO_FIXTURES`)**
+  - *본 ASR 차단 상태는 GEN 트랙의 실행을 방해하지 않습니다.*
 
 ---
 
-## 2. 체크포인트 및 멱등 재개 메커니즘 (Durable Checkpoint & Resume)
+## 2. 결정론적 코퍼스 픽스처 ID 계약 (Exact Fixture IDs)
 
-### 2.1 아티팩트 디렉터리 구조
-모든 실행 데이터는 `artifacts/p1b-stage2/<run-id>/` 하위에 저장됩니다:
+가상 연속 ID 생성을 일체 금지하며, 원천 코퍼스의 식별자를 그대로 순회합니다:
 
+1. **AnswerGeneration 32 Fixtures**:
+   - Korean (7): `FIX-KO-01`, `FIX-KO-02`, `FIX-KO-03`, `FIX-KO-04`, `FIX-KO-05`, `FIX-KO-06`, `FIX-KO-07`
+   - English (7): `FIX-EN-01`, `FIX-EN-02`, `FIX-EN-03`, `FIX-EN-04`, `FIX-EN-05`, `FIX-EN-06`, `FIX-EN-07`
+   - Mixed (18): `FIX-MIX-01` ~ `FIX-MIX-18`
+2. **PracticeAnalysis 8 Exact Locked Fixtures**:
+   - `FIX-KO-01`, `FIX-KO-03`, `FIX-EN-01`, `FIX-EN-03`, `FIX-MIX-01`, `FIX-MIX-08`, `FIX-MIX-14`, `FIX-MIX-16`
+
+---
+
+## 3. 체크포인트 및 듀러블 콜 라이프사이클 (Durable Call Lifecycle & Crash Recovery)
+
+### 3.1 호출별 생명주기 상태
+개별 API 호출은 디스크 상에 다음 상태 전이를 거칩니다:
 ```
-artifacts/p1b-stage2/<run-id>/
-├── run_manifest.json          # 불변 실행 매니페스트
-├── call_plan.json             # 280회 결정론적 호출 계획
-├── blind_review_mapping.json  # 120개 블라인드 리뷰 익명 매핑
-├── checkpoint_summary.json    # 진행률, 지출, 성공/실패 집계
-└── results/
-    ├── CALL-0001.json         # 호출별 독립 실행 결과
-    ├── CALL-0002.json
-    └── ...
+PLANNED ──> PREPARED ──> IN_FLIGHT ──> RECEIVED ──> COMMITTED (완료)
+                                              └──> FAILED_CONFIRMED (실패 기록, 재시도 0)
 ```
 
-### 2.2 재개(Resume) 동작 흐름
-1. `loadStage2Checkpoint(runDir)`가 `results/` 내의 완료된 `CALL-xxxx.json` 파일들을 스캔합니다.
-2. 이미 성공한 호출은 절대 재호출하지 않습니다.
-3. 아직 완료되지 않은 잔여 호출만 선별하여 순차 실행합니다.
-4. 각 호출 완료 즉시 해당 결과를 파일시스템에 원자적으로 저장합니다.
+### 3.2 충돌 복구 규칙 (Crash Recovery Rule)
+재개(Resume) 시 파일시스템 스캔 동작:
+- **`COMMITTED`**: 이미 정상 완료 및 저장되었으므로 건너뜀 (Skip).
+- **`FAILED_CONFIRMED`**: 이미 실패가 확정되었으므로 재시도 없이 건너뜀 (Skip, no retry).
+- **`PLANNED`**: 아직 호출되지 않았으므로 안전하게 실행.
+- **`IN_FLIGHT` 또는 `PREPARED`**: 프로세스 비정상 종료 시 결과 미확인 상태로 남아있으므로 자동 재호출을 금지하고 **`UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION`**으로 분류하여 사람이 공급사 사용량 대시보드를 확인 후 수동 조정하도록 격리합니다.
 
 ---
 
-## 3. 부분 실행 상태 라이프사이클 (Lifecycle Statuses)
+## 4. 세부 스코프 서킷 브레이커 (Scoped Circuit Breaker)
 
-Stage 2는 단순 성공/실패가 아닌 명확한 세부 라이프사이클 상태를 가집니다:
+공급사 전체 장애와 특정 모델/오퍼레이션 장애를 분리하여 차단합니다:
 
-- **`STAGE2_NOT_STARTED`**: 실행 시작 전 (현재 상태).
-- **`STAGE2_RUNNING`**: 280회 호출 진행 중.
-- **`STAGE2_PARTIAL`**: 중단되었으나 일부 호출이 성공하여 재개 대기 중인 상태.
-- **`STAGE2_INFERENCE_COMPLETED`**: 280회 호출이 모두 완료된 상태 (품질 평가 전).
-- **`STAGE2_REVIEW_COMPLETED`**: 120개 블라인드 휴먼 리뷰 및 일관성 검사가 완료된 상태.
-- **`STAGE2_SCREENING_COMPLETE`**: 하드 게이트, 품질 리뷰, 재검토 신뢰도, 중재가 모두 완료된 최종 완료 상태.
-- **`STAGE2_STOPPED_BY_BUDGET`**: $2.50 예산 한도 도달로 안전하게 중단된 상태.
-- **`STAGE2_STOPPED_BY_SYSTEMIC_ERROR`**: 공급사 장애 등으로 서킷 브레이커가 작동하여 중단된 상태.
-- **`STAGE2_APPROVAL_REJECTED`**: 사용자 예산 승인 플래그(`STAGE2_USER_BUDGET_APPROVED = false`)로 인해 실행이 차단된 상태.
+1. **Provider Scope (`AUTH_ERROR`, `BILLING_ERROR`, `PROVIDER_OUTAGE`)**:
+   - 동일 공급사에서 서로 다른 2개 픽스처에 걸쳐 인증/결제/서버장애 연속 발생 시 해당 공급사 전체 서킷 오픈.
+2. **Model Scope (`MODEL_NOT_ACCESSIBLE`)**:
+   - 특정 모델의 권한 부족(`403 AccessDenied`) 또는 미존재(`404`) 발생 시 **해당 모델만** 서킷 오픈 (동일 공급사의 타 모델은 정상 진행).
+3. **Operation Scope (`SCHEMA_REJECTION`)**:
+   - 특정 모델의 특정 오퍼레이션에서 스키마 거부(HTTP 400) 발생 시 **해당 모델+오퍼레이션만** 서킷 오픈 (타 오퍼레이션 및 타 모델 정상 진행).
 
 ---
 
-## 4. CLI 실행 인터페이스
+## 5. 불변 실행 매니페스트 원천 지문 (Manifest Source Fingerprints)
+
+매니페스트 생성 시 다음 원천 지문을 SHA-256으로 고정합니다:
+- `text_corpus_fixture_ids_hash`: `TEXT_GOLD_CORPUS_V1` 32개 픽스처 ID 해시
+- `practice_analysis_8_set_hash`: PracticeAnalysis 8개 잠금 ID 집합 해시
+- `audio_manifest_hash`: `AUDIO_GOLD_CORPUS_V1` 20개 메타데이터 해시
+- `verified_human_audio_count`: 5 / `required_human_audio_count`: 20
+- `answer_gen_contract_fingerprint` & `practice_analysis_contract_fingerprint`
+- `review_rubric_version` (`v1.0.0-7dim`) & `review_rubric_hash`
+
+---
+
+## 6. CLI 실행 인터페이스
 
 ```bash
-# 1. 드라이런 (시뮬레이션, 네트워크 호출 0건, 비용 $0)
+# 1. 드라이런 (두 트랙 상태 및 32/8개 픽스처 출력, 0 네트워크 호출, $0.00 spend)
 npx ts-node scripts/runStage2Benchmark.ts --dry-run
 
-# 2. 보호된 실행 (사용자 승인 플래그 false 시 자동 차단)
+# 2. 실행 (승인 플래그 미해제 시 안전 가드 차단)
 npx ts-node scripts/runStage2Benchmark.ts --execute
 ```

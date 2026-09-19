@@ -12,8 +12,10 @@ import {
   createStage2RunManifest,
   createStage2CallPlan,
   createStage2BlindReviewMapping,
+  getStage2TrackReadiness,
 } from '../src/ai/benchmark/stage2Runner.v1';
 import {
+  STAGE2_TRACK_APPROVAL_GATE,
   STAGE2_DEFAULT_APPROVAL_GATE,
 } from '../src/ai/benchmark/stage2Design.v1';
 
@@ -22,16 +24,16 @@ async function main() {
   const isExecute = args.includes('--execute');
   const isDryRun = !isExecute || args.includes('--dry-run');
 
-  console.log('================================================================');
-  console.log(' P1B Stage 2 Screening Benchmark Runner (280 Calls Matrix)      ');
-  console.log(' 6 GEN Models + 2 Cloud ASR Models ($2.50 Proposed Cap)         ');
-  console.log('================================================================');
-  console.log(`Mode: ${isDryRun ? 'DRY-RUN (Simulated, 0 network calls, $0.00 spend)' : 'EXECUTE (Guarded Live Inference)'}`);
-
+  const readiness = getStage2TrackReadiness();
   const manifest = createStage2RunManifest();
   const callPlan = createStage2CallPlan(manifest.run_id, manifest);
   const blindMapping = createStage2BlindReviewMapping(callPlan);
 
+  console.log('================================================================');
+  console.log(' P1B Stage 2 Screening Benchmark Runner (280 Calls Matrix)      ');
+  console.log(' Two-Track Decoupled Execution: STAGE2_GEN vs STAGE2_ASR        ');
+  console.log('================================================================');
+  console.log(`Mode: ${isDryRun ? 'DRY-RUN (Simulated, 0 network calls, $0.00 spend)' : 'EXECUTE (Guarded Live Inference)'}`);
   console.log('----------------------------------------------------------------');
   console.log(`Run ID:                 ${manifest.run_id}`);
   console.log(`Protocol Version:       ${manifest.stage2_protocol_version}`);
@@ -39,19 +41,37 @@ async function main() {
   console.log(`Call Plan SHA-256:      ${callPlan.call_plan_sha256}`);
   console.log(`Blind Mapping SHA-256:  ${blindMapping.mapping_sha256}`);
   console.log('----------------------------------------------------------------');
-  console.log(`GEN_CALLS:              ${callPlan.gen_answer_calls + callPlan.gen_practice_calls} (${callPlan.gen_answer_calls} AnswerGen + ${callPlan.gen_practice_calls} PracticeAnalysis)`);
-  console.log(`ASR_CALLS:              ${callPlan.asr_calls}`);
-  console.log(`TOTAL:                  ${callPlan.total_planned_calls}`);
+
+  console.log('TRACK 1: STAGE2_GEN');
+  console.log(`  CALLS:                ${readiness.gen_track.calls_count} (192 AnswerGen + 48 PracticeAnalysis)`);
+  console.log(`  FIXTURES (32 IDs):    ${readiness.gen_track.text_fixture_ids.join(', ')}`);
+  console.log(`  PRACTICE_FIXTURES(8): ${readiness.gen_track.practice_fixture_ids.join(', ')}`);
+  console.log(`  MODELS (6):           ${readiness.gen_track.models.join(', ')}`);
+  console.log(`  READY:                ${readiness.gen_track.ready}`);
+  console.log(`  STATUS:               ${readiness.gen_track.status}`);
+  console.log(`  BUDGET_APPROVED:      ${STAGE2_TRACK_APPROVAL_GATE.stage2_gen_budget_approved}`);
+  console.log(`  DATA_APPROVED:        ${STAGE2_TRACK_APPROVAL_GATE.stage2_gen_data_approved}`);
   console.log('----------------------------------------------------------------');
-  console.log(`GEN_MODELS:             ${manifest.gen_model_ids.length} (${manifest.gen_model_ids.join(', ')})`);
-  console.log(`ASR_MODELS:             ${manifest.asr_model_ids.length} (${manifest.asr_model_ids.join(', ')})`);
-  console.log(`RESEARCH_ONLY_MODELS:   ${manifest.research_only_restrictions.models.length} (${manifest.research_only_restrictions.models.join(', ')})`);
-  console.log(`AUTO_RETRIES:           0 (Strictly enforced)`);
+
+  console.log('TRACK 2: STAGE2_ASR');
+  console.log(`  CALLS PLANNED:        ${readiness.asr_track.calls_count} (20 clips * 2 models)`);
+  console.log(`  HUMAN_VERIFIED_AUDIO: ${readiness.asr_track.verified_human_audio_count} / ${readiness.asr_track.required_human_audio_count}`);
+  console.log(`  MISSING_AUDIO:        ${readiness.asr_track.missing_audio_count}`);
+  console.log(`  MODELS (2):           ${readiness.asr_track.models.join(', ')}`);
+  console.log(`  READY:                ${readiness.asr_track.ready}`);
+  console.log(`  STATUS:               ${readiness.asr_track.status}`);
+  console.log(`  BUDGET_APPROVED:      ${STAGE2_TRACK_APPROVAL_GATE.stage2_asr_budget_approved}`);
+  console.log(`  AUDIO_DATA_APPROVED:  ${STAGE2_TRACK_APPROVAL_GATE.stage2_asr_audio_data_approved}`);
   console.log('----------------------------------------------------------------');
-  console.log(`STAGE2_BUDGET_APPROVED: ${STAGE2_DEFAULT_APPROVAL_GATE.user_budget_approved}`);
-  console.log(`STAGE2_PROPOSED_CAP:    $${STAGE2_DEFAULT_APPROVAL_GATE.proposed_budget_cap_usd.toFixed(2)} USD`);
-  console.log(`EXPECTED_COST:          ~$1.21201 USD (GEN $1.17901 + ASR $0.03300)`);
-  console.log(`CONSERVATIVE:           ~$1.93592 USD`);
+
+  console.log('OVERALL:');
+  console.log(`  TOTAL_CALLS:          ${readiness.overall.total_planned_calls}`);
+  console.log(`  AUTO_RETRIES:         0 (Strictly enforced)`);
+  console.log(`  STAGE2_PROPOSED_CAP:  $${readiness.overall.stage2_proposed_cap_usd.toFixed(2)} USD`);
+  console.log(`  EXPECTED_COST:        ~$${readiness.overall.expected_cost_usd.toFixed(5)} USD (GEN $1.17901 + ASR $0.03300)`);
+  console.log(`  CONSERVATIVE:         ~$${readiness.overall.conservative_cost_usd.toFixed(5)} USD`);
+  console.log(`  STAGE2_USER_BUDGET_APPROVED:    ${STAGE2_DEFAULT_APPROVAL_GATE.user_budget_approved}`);
+  console.log(`  STAGE2_DATA_HANDLING_APPROVED:  ${STAGE2_DEFAULT_APPROVAL_GATE.data_handling_approved}`);
   console.log('----------------------------------------------------------------');
 
   if (isDryRun) {

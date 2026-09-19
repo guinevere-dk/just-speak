@@ -44,20 +44,20 @@
   - 외부 유료 AI API 호출 0건, API 키 요구/저장 없음, 비용 0원 유지
   - P0 SQLite DB 스키마 및 Git 태그(`jm-p0-local-foundation-pass`) 불변 유지
 
-## 3. P1B 단계: JM-P1B-STAGE2-EXECUTION-READINESS (Stage 2 스크리닝 실행 인프라 및 체크포인트 잠금)
-- **상태**: **`P1B_STAGE2_EXECUTION_INFRASTRUCTURE_LOCKED` (전용 러너 구축, 280회 호출계획 확정, 체크포인트/재개 멱등성 보장, $0.00 유지, Stage 2는 `NOT_STARTED`)**
+## 3. P1B 단계: JM-P1B-STAGE2-READINESS-CORRECTION (Stage 2 실행 준비도 5대 계약 교정 완료)
+- **상태**: **`P1B_STAGE2_READINESS_CORRECTED` (두 개 트랙 분리, 실제 32개 픽스처 전수 순회, 실제 사람 오디오 검수 5/20 상태, 권위 있는 7대 차원 루브릭 및 120+12 리뷰 체계, 세부 스코프 서킷 브레이커 잠금 완료)**
 - **완료 범위**:
-  - **Stage 2 전용 러너 분리**: Stage 1 러너와 분리된 전용 러너(`src/ai/benchmark/stage2Runner.v1.ts`) 및 CLI 스크립트(`scripts/runStage2Benchmark.ts`) 구축.
-  - **불변 매니페스트 및 결정론적 280-Call Plan**: `CALL-0001`~`CALL-0280` 사전 생성, SHA-256 고정 (GEN 240회 + ASR 40회).
-  - **체크포인트 원자적 저장 및 멱등 재개**: `artifacts/p1b-stage2/<run-id>/results/CALL-xxxx.json` 기반, 중단 후 재개 시 완료된 호출 절대 중복 실행 방지, 자동 재시도 0회 (`automatic_retries = 0`).
-  - **예산 장부 (`Stage2BudgetLedger`)**: Stage 1 지출($0.12704)과 분리된 $2.50 상한 장부 운용, 호출 전 예약금 검증.
-  - **공급사 서킷 브레이커 (`Stage2CircuitBreaker`)**: 2개 개별 픽스처 연속 시스템 오류(인증/결제/엔드포인트) 발생 시 후속 호출 자동 스킵.
-  - **블라인드 리뷰 매핑 및 패킷 생성기**: 사전 120개 결과물(AnswerGen 72 + PracticeAnalysis 48) 익명 ID(`OUTPUT-001`~`OUTPUT-120`) 무작위 셔플 및 메타데이터(제공사/모델/비용/지연시간) 완전 은닉 패킷 생성.
-  - **리뷰어 캘리브레이션 및 12건 반복 일관성 게이트**: 5개 캘리브레이션 기준 예제, 12건(10%) 2차 평가 및 90% 이상 일관성 게이트(`within_1_agreement >= 90%`).
-  - **자동 중재 큐 & Jev 레이블 게이트**: 치명적 결함 발생 시 중재 큐 격리 및 스크리닝 완료(`STAGE2_SCREENING_COMPLETE`) 후에만 Jev 레이블 추출 허용.
-  - **문서화**: `docs/P1B_STAGE2_EXECUTION_PROTOCOL.md`, `docs/P1B_STAGE2_HUMAN_REVIEW_PROTOCOL.md` 신규 발행.
+  - **GEN / ASR 두 트랙 분리 운용**: `STAGE2_GEN` (240회 호출, `READY=true`, `APPROVED=false`) vs `STAGE2_ASR` (40회 호출, `READY=false`, `STATUS=BLOCKED_WAITING_FOR_15_HUMAN_AUDIO_FIXTURES`).
+  - **TEXT_GOLD_CORPUS_V1 실제 32개 픽스처 전수 사용**: 임의의 가상 연속 ID(`FIX-KO-01..32`) 생성을 제거하고, 원천 32개 픽스처 ID(`FIX-KO-01..07`, `FIX-EN-01..07`, `FIX-MIX-01..18`) 전수 순회.
+  - **PracticeAnalysis 정확한 8개 ID 잠금**: `FIX-KO-01`, `FIX-KO-03`, `FIX-EN-01`, `FIX-EN-03`, `FIX-MIX-01`, `FIX-MIX-08`, `FIX-MIX-14`, `FIX-MIX-16` exact set 강제.
+  - **ASR 실제 사람 검수 오디오(HUMAN_VERIFIED) 엄격 한정**: 합성/TTS/스크래치 오디오 원천 거부, 현재 5/20건 검수 완료 상태를 사실대로 반영하여 ASR 트랙 안전 차단.
+  - **권위 있는 7대 차원 루브릭 복원**: `FACT_PRESERVATION`, `QUESTION_FIT`, `ENGLISH_NATURALNESS`, `KOREAN_TO_ENGLISH_TRANSFER_QUALITY`, `STORY_FLOW`, `COACHING_USEFULNESS`, `CORRECTION_QUALITY` (임의의 '3개 문장 제약' 기준 전면 배제).
+  - **120 Unique + 12 Repeat (총 132 Review Events) 체계**: 1차 고유 120개 출력 블라인드 평가 + 2차 12개(10%) 재평가 일관성 게이트(`within_1_agreement >= 90%`).
+  - **듀러블 콜 라이프사이클 및 충돌 복구 규칙**: `PLANNED -> PREPARED -> IN_FLIGHT -> RECEIVED -> COMMITTED`, 비정상 종료된 `IN_FLIGHT` 호출은 `UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION`으로 격리하여 중복 호출 차단.
+  - **세부 스코프 서킷 브레이커**: Provider 레벨(인증/결제/장애), Model 레벨(접근 거부/미존재), Operation 레벨(특정 모델+오퍼레이션 스키마 거부)로 스코프 세분화.
+  - **트랙별 승인 플래그 분리**: `STAGE2_GEN_BUDGET_APPROVED = false`, `STAGE2_ASR_BUDGET_APPROVED = false`.
 - **외부 경계 및 무과금 준수**:
-  - 신규 외부 추론 호출 0건, 추가 비용 $0.00, Stage 2 승인 플래그 `STAGE2_USER_BUDGET_APPROVED = false` 엄격 유지 (`--execute` 입력 시에도 자동 차단).
+  - 신규 외부 추론 호출 0건, 추가 비용 $0.00, Stage 2 승인 플래그 엄격 false 유지.
 
 ## 4. 남은 V1 기능 (P1B 완료 이후 마일스톤)
 - P1B Stage 2 (Screening) 280회 호출 실행 (사용자 별도 예산 승인 후)

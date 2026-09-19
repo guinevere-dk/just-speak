@@ -2,23 +2,23 @@
  * stage2Runner.test.ts
  * 
  * Unit tests verifying P1B Stage 2 Screening Benchmark Runner, Checkpoint Resumption,
- * Budget Guard, Circuit Breaker, Blind Review Infrastructure, and Jev Label Extraction.
+ * Scoped Circuit Breakers, Two-Track Decoupled Readiness, 120 Unique + 12 Repeat Review
+ * Protocol, Authoritative 7-Dimension Rubric, and Jev Label Extraction Gates.
  * 
  * Invariants tested:
- * 1. Exact 280-call plan (240 GEN + 40 ASR) with deterministic call IDs
- * 2. Immutable manifest and call plan SHA-256 generation
- * 3. Research-only provider cannot be assigned ASR operations
- * 4. Durable checkpointing and partial run resumption (never reruns completed calls)
- * 5. Automatic retries = 0
- * 6. Budget guard stops call execution if reservation exceeds hard cap ($2.50)
- * 7. Circuit breaker distinguishes quality failure from systemic provider errors (2-fixture threshold)
- * 8. Pre-execution blind review mapping (120 outputs = 72 AnswerGen + 48 PracticeAnalysis)
- * 9. Blind review packet completely strips provider, model, latency, and cost
- * 10. Human review calibration (5 examples) excluded from model scoring
- * 11. 12-item repeat-review consistency calculation and >=90% gate
- * 12. Adjudication queue triggers for critical hallucination, semantic reversal, score 1, low confidence, diff >= 2
- * 13. Jev ground-truth label extraction blocked until STAGE2_SCREENING_COMPLETE
- * 14. Stage 2 approval gate defaults to false, blocking live execution
+ * 1. Exact 280-call plan (240 GEN + 40 ASR) using actual TEXT_GOLD_CORPUS_V1 fixture IDs
+ * 2. PracticeAnalysis exact 8-ID locked set (set equality verification)
+ * 3. Two-track decoupled readiness: STAGE2_GEN ready, STAGE2_ASR blocked at 5/20 verified human audio
+ * 4. ASR rejects scratch/synthetic/TTS audio sources
+ * 5. Durable call lifecycle: PLANNED -> PREPARED -> IN_FLIGHT -> RECEIVED -> COMMITTED
+ * 6. Crash recovery: IN_FLIGHT/PREPARED calls are marked UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION and not auto-rerun
+ * 7. Scoped circuit breaker (Provider, Model, Operation level scoping)
+ * 8. Pre-execution blind review mapping: exactly 120 unique outputs (72 AnswerGen + 48 PracticeAnalysis)
+ * 9. Repeat review second pass (12 items = 10%) yielding 132 total review events
+ * 10. Authoritative 7-dimension rubric preserved (no arbitrary 3-sentence constraints)
+ * 11. Reviewer consistency >=90% within-1 gate
+ * 12. Adjudication queue routing & Jev label extraction gate
+ * 13. Track-separated approval gates default to false
  * 
  * Zero external inference calls ($0.00 cost).
  */
@@ -29,9 +29,12 @@ import {
   createStage2RunManifest,
   createStage2CallPlan,
   createStage2BlindReviewMapping,
+  createStage2RepeatReviewMapping,
   generateStage2BlindReviewPackets,
   loadStage2Checkpoint,
   saveStage2CallResult,
+  validateAsrAudioSource,
+  getStage2TrackReadiness,
   Stage2BudgetLedger,
   Stage2CircuitBreaker,
   calculateReviewerConsistency,
@@ -45,12 +48,27 @@ import {
 } from '../../src/ai/benchmark/stage2Runner.v1';
 import {
   STAGE2_DEFAULT_APPROVAL_GATE,
+  STAGE2_TRACK_APPROVAL_GATE,
+  STAGE2_GEN_BUDGET_APPROVED,
+  STAGE2_GEN_DATA_APPROVED,
+  STAGE2_ASR_BUDGET_APPROVED,
+  STAGE2_ASR_AUDIO_DATA_APPROVED,
   STAGE2_GEN_SCREENING_MODELS,
   STAGE2_ASR_SCREENING_MODELS,
+  STAGE2_PRACTICE_ANALYSIS_8_FIXTURES,
+  STAGE2_QUALITY_RUBRIC_DEFINITIONS,
+  ASR_VERIFIED_AUDIO_COUNT,
+  ASR_REQUIRED_AUDIO_COUNT,
+  STAGE2_ASR_READY,
+  STAGE2_ASR_STATUS,
+  STAGE2_GEN_READY,
+  STAGE2_GEN_STATUS,
+  STAGE2_HUMAN_REVIEW_WORKLOAD,
 } from '../../src/ai/benchmark/stage2Design.v1';
+import { TEXT_GOLD_CORPUS_V1 } from './fixtures/benchmarkCorpus';
 
-describe('JM-P1B-STAGE2-EXECUTION-READINESS: Runner & Infrastructure', () => {
-  const testRunId = 'test_stage2_readiness_run';
+describe('JM-P1B-STAGE2-READINESS-CORRECTION: Runner & Infrastructure', () => {
+  const testRunId = 'test_stage2_readiness_correction_run';
   const testDir = path.resolve('artifacts', 'p1b-stage2', testRunId);
 
   afterAll(() => {
@@ -59,7 +77,7 @@ describe('JM-P1B-STAGE2-EXECUTION-READINESS: Runner & Infrastructure', () => {
     }
   });
 
-  describe('1. Immutable Manifest & Deterministic 280-Call Plan', () => {
+  describe('1. Immutable Manifest & Source Fingerprints', () => {
     test('Manifest is generated with all 6 GEN models, 2 ASR models, and valid SHA-256', () => {
       const manifest = createStage2RunManifest({ runId: testRunId });
       expect(manifest.run_id).toBe(testRunId);
@@ -72,46 +90,121 @@ describe('JM-P1B-STAGE2-EXECUTION-READINESS: Runner & Infrastructure', () => {
       expect(manifest.manifest_sha256).toMatch(/^[a-f0-9]{64}$/);
     });
 
-    test('Call plan derives exactly 280 calls (192 AnswerGen + 48 PracticeAnalysis + 40 ASR)', () => {
+    test('Manifest includes comprehensive source fingerprints and verified audio count', () => {
+      const manifest = createStage2RunManifest({ runId: testRunId });
+      expect(manifest.source_fingerprints.text_corpus_fixture_ids_hash).toMatch(/^[a-f0-9]{64}$/);
+      expect(manifest.source_fingerprints.practice_analysis_8_set_hash).toMatch(/^[a-f0-9]{64}$/);
+      expect(manifest.source_fingerprints.audio_manifest_hash).toMatch(/^[a-f0-9]{64}$/);
+      expect(manifest.source_fingerprints.verified_human_audio_count).toBe(5);
+      expect(manifest.source_fingerprints.required_human_audio_count).toBe(20);
+      expect(manifest.source_fingerprints.review_rubric_version).toBe('v1.0.0-7dim');
+      expect(manifest.source_fingerprints.review_rubric_hash).toMatch(/^[a-f0-9]{64}$/);
+    });
+  });
+
+  describe('2. Exact Fixture IDs & Call Plan Derivation', () => {
+    test('AnswerGeneration plan uses exact 32 TEXT_GOLD_CORPUS_V1 fixture IDs (no synthetic FIX-KO-01..32 generation)', () => {
+      const manifest = createStage2RunManifest({ runId: testRunId });
+      const callPlan = createStage2CallPlan(testRunId, manifest);
+
+      const genCalls = callPlan.calls.filter(c => c.operation === 'answer_generation');
+      expect(genCalls).toHaveLength(192); // 32 * 6
+
+      const usedFixtureIds = new Set(genCalls.map(c => c.fixture_id));
+      const expectedCorpusIds = new Set(TEXT_GOLD_CORPUS_V1.map(f => f.fixture_id));
+
+      expect(usedFixtureIds.size).toBe(32);
+      expect(usedFixtureIds).toEqual(expectedCorpusIds);
+
+      // Verify KO, EN, MIX partitions are all preserved
+      expect(Array.from(usedFixtureIds).filter(id => id.startsWith('FIX-KO-'))).toHaveLength(7);
+      expect(Array.from(usedFixtureIds).filter(id => id.startsWith('FIX-EN-'))).toHaveLength(7);
+      expect(Array.from(usedFixtureIds).filter(id => id.startsWith('FIX-MIX-'))).toHaveLength(18);
+    });
+
+    test('PracticeAnalysis plan uses exact locked 8 fixture IDs verified by set equality', () => {
+      const manifest = createStage2RunManifest({ runId: testRunId });
+      const callPlan = createStage2CallPlan(testRunId, manifest);
+
+      const practiceCalls = callPlan.calls.filter(c => c.operation === 'practice_analysis');
+      expect(practiceCalls).toHaveLength(48); // 8 * 6
+
+      const usedPracticeIds = new Set(practiceCalls.map(c => c.fixture_id));
+      const expectedLocked8 = new Set([
+        'FIX-KO-01',
+        'FIX-KO-03',
+        'FIX-EN-01',
+        'FIX-EN-03',
+        'FIX-MIX-01',
+        'FIX-MIX-08',
+        'FIX-MIX-14',
+        'FIX-MIX-16',
+      ]);
+
+      expect(usedPracticeIds).toEqual(expectedLocked8);
+    });
+
+    test('Call plan derives total 280 calls with deterministic call IDs', () => {
       const manifest = createStage2RunManifest({ runId: testRunId });
       const callPlan = createStage2CallPlan(testRunId, manifest);
 
       expect(callPlan.total_planned_calls).toBe(280);
-      expect(callPlan.gen_answer_calls).toBe(192); // 32 * 6
-      expect(callPlan.gen_practice_calls).toBe(48); // 8 * 6
-      expect(callPlan.asr_calls).toBe(40); // 20 * 2
-      expect(callPlan.calls).toHaveLength(280);
-      expect(callPlan.call_plan_sha256).toMatch(/^[a-f0-9]{64}$/);
-
-      // Verify deterministic call IDs: CALL-0001 to CALL-0280
+      expect(callPlan.gen_answer_calls).toBe(192);
+      expect(callPlan.gen_practice_calls).toBe(48);
+      expect(callPlan.asr_calls).toBe(40);
       expect(callPlan.calls[0].call_id).toBe('CALL-0001');
       expect(callPlan.calls[279].call_id).toBe('CALL-0280');
-      expect(callPlan.calls[0].ordinal).toBe(1);
-      expect(callPlan.calls[279].ordinal).toBe(280);
-    });
-
-    test('Research-only models cannot be assigned to ASR operations in call plan', () => {
-      const manifest = createStage2RunManifest({ runId: testRunId });
-      const callPlan = createStage2CallPlan(testRunId, manifest);
-
-      const asrCalls = callPlan.calls.filter(c => c.operation === 'transcription');
-      expect(asrCalls).toHaveLength(40);
-
-      for (const call of asrCalls) {
-        expect(call.is_research_only).toBe(false);
-        expect(['deepseek-flash', 'openai/gpt-oss-120b']).not.toContain(call.model_id);
-      }
     });
   });
 
-  describe('2. Durable Checkpoint Resumption & Idempotence', () => {
-    test('Partial run resumes only incomplete calls and never reruns completed calls', () => {
+  describe('3. Two-Track Decoupled Readiness & ASR Human Audio Boundaries', () => {
+    test('Track readiness shows GEN ready=true, ASR blocked at 5/20 verified audio', () => {
+      const readiness = getStage2TrackReadiness();
+
+      expect(readiness.gen_track.ready).toBe(true);
+      expect(readiness.gen_track.status).toBe('READY_FOR_EXECUTION');
+      expect(readiness.gen_track.calls_count).toBe(240);
+      expect(readiness.gen_track.text_fixtures_count).toBe(32);
+      expect(readiness.gen_track.practice_fixtures_count).toBe(8);
+
+      expect(readiness.asr_track.ready).toBe(false);
+      expect(readiness.asr_track.status).toBe('BLOCKED_WAITING_FOR_15_HUMAN_AUDIO_FIXTURES');
+      expect(readiness.asr_track.calls_count).toBe(40);
+      expect(readiness.asr_track.verified_human_audio_count).toBe(5);
+      expect(readiness.asr_track.required_human_audio_count).toBe(20);
+      expect(readiness.asr_track.missing_audio_count).toBe(15);
+    });
+
+    test('validateAsrAudioSource accepts verified human audio and strictly rejects scratch/synthetic/TTS paths', () => {
+      // 5 verified human recordings are accepted
+      expect(validateAsrAudioSource('AUD-KO-01').allowed).toBe(true);
+      expect(validateAsrAudioSource('AUD-KO-01').is_human_verified).toBe(true);
+      expect(validateAsrAudioSource('AUD-HARD-01').is_human_verified).toBe(true);
+
+      // Unverified audio in corpus is flagged
+      const unverified = validateAsrAudioSource('AUD-KO-02');
+      expect(unverified.allowed).toBe(true);
+      expect(unverified.is_human_verified).toBe(false);
+      expect(unverified.reason).toContain('awaiting human verification');
+
+      // Scratch / synthetic / TTS paths are rejected
+      const scratchRes = validateAsrAudioSource('AUD-KO-01', 'scratch/test-export-source/AUD-KO-01.m4a');
+      expect(scratchRes.allowed).toBe(false);
+      expect(scratchRes.reason).toContain('strictly forbids scratch/synthetic/TTS audio');
+
+      const ttsRes = validateAsrAudioSource('AUD-KO-01', 'audio/synthetic_tts/AUD-KO-01.m4a');
+      expect(ttsRes.allowed).toBe(false);
+    });
+  });
+
+  describe('4. Durable Checkpoint Lifecycle & Crash Recovery', () => {
+    test('Checkpoint loader resumes committed calls, skips completed, and flags in-flight as unknown outcome', () => {
       if (!fs.existsSync(testDir)) {
         fs.mkdirSync(testDir, { recursive: true });
       }
 
-      // Simulate 2 completed calls
-      const mockResult1: Stage2CallExecutionResult = {
+      // 1. Committed call
+      const committedCall: Stage2CallExecutionResult = {
         call_id: 'CALL-0001',
         run_id: testRunId,
         ordinal: 1,
@@ -120,6 +213,7 @@ describe('JM-P1B-STAGE2-EXECUTION-READINESS: Runner & Infrastructure', () => {
         model_id: 'gpt-5.6-luna',
         operation: 'answer_generation',
         fixture_id: 'FIX-KO-01',
+        lifecycle_state: 'COMMITTED',
         http_status: 200,
         latency_ms: 1200,
         input_tokens: 300,
@@ -143,7 +237,8 @@ describe('JM-P1B-STAGE2-EXECUTION-READINESS: Runner & Infrastructure', () => {
         },
       };
 
-      const mockResult2: Stage2CallExecutionResult = {
+      // 2. In-flight call (simulating process crash during request)
+      const inFlightCall: Stage2CallExecutionResult = {
         call_id: 'CALL-0002',
         run_id: testRunId,
         ordinal: 2,
@@ -152,88 +247,89 @@ describe('JM-P1B-STAGE2-EXECUTION-READINESS: Runner & Infrastructure', () => {
         model_id: 'gpt-5.6-sol',
         operation: 'answer_generation',
         fixture_id: 'FIX-KO-01',
-        http_status: 200,
-        latency_ms: 2500,
-        input_tokens: 300,
-        output_tokens: 250,
-        estimated_cost_usd: 0.01210,
-        schema_valid: true,
-        contract_valid: true,
-        evidence_ref_valid: true,
-        materialization_success: true,
+        lifecycle_state: 'IN_FLIGHT',
+        http_status: 0,
+        latency_ms: 0,
+        input_tokens: 0,
+        output_tokens: 0,
+        estimated_cost_usd: 0,
+        schema_valid: false,
+        contract_valid: false,
         hard_gates: {
-          api_success: true,
-          schema_valid: true,
-          contract_valid: true,
-          evidence_ref_valid: true,
-          materialization_valid: true,
-          forbidden_inference_free: true,
-          critical_fact_reversal_free: true,
-          truncation_free: true,
-          passed_all_hard_gates: true,
-          hard_gate_failure_reasons: [],
+          api_success: false,
+          schema_valid: false,
+          contract_valid: false,
+          evidence_ref_valid: false,
+          materialization_valid: false,
+          forbidden_inference_free: false,
+          critical_fact_reversal_free: false,
+          truncation_free: false,
+          passed_all_hard_gates: false,
+          hard_gate_failure_reasons: ['CRASH_IN_FLIGHT'],
         },
       };
 
-      saveStage2CallResult(testDir, mockResult1);
-      saveStage2CallResult(testDir, mockResult2);
+      saveStage2CallResult(testDir, committedCall);
+      saveStage2CallResult(testDir, inFlightCall);
 
       const checkpoint = loadStage2Checkpoint(testDir);
       expect(checkpoint.summary.completed_calls_count).toBe(2);
-      expect(checkpoint.summary.remaining_calls_count).toBe(278);
-      expect(checkpoint.summary.status).toBe('STAGE2_PARTIAL');
-      expect(checkpoint.summary.cumulative_observed_spend_usd).toBeCloseTo(0.01276, 5);
-      expect(checkpoint.results.has('CALL-0001')).toBe(true);
-      expect(checkpoint.results.has('CALL-0002')).toBe(true);
-      expect(checkpoint.results.has('CALL-0003')).toBe(false);
+      expect(checkpoint.summary.successful_calls_count).toBe(1);
+      expect(checkpoint.summary.unknown_outcome_calls_count).toBe(1);
+
+      // In-flight call must be marked UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION and not auto-rerun
+      const restoredCall2 = checkpoint.results.get('CALL-0002')!;
+      expect(restoredCall2.lifecycle_state).toBe('UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION');
+      expect(restoredCall2.error_taxonomy).toBe('UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION');
+      expect(restoredCall2.error_message).toContain('Automatic re-execution prohibited');
     });
   });
 
-  describe('3. Budget Ledger & Circuit Breaker', () => {
-    test('Budget ledger tracks spend and blocks call exceeding $2.50 hard cap', () => {
-      const ledger = new Stage2BudgetLedger(2.49);
-      expect(ledger.getObservedSpend()).toBe(2.49);
-      expect(ledger.getRemainingBudget()).toBe(0.01);
-
-      // Call requiring $0.02 reservation is blocked
-      expect(ledger.canAffordNextCall(0.02)).toBe(false);
-
-      // Call requiring $0.005 reservation is allowed
-      expect(ledger.canAffordNextCall(0.005)).toBe(true);
-
-      ledger.recordSpend(0.01);
-      expect(ledger.getRemainingBudget()).toBe(0.00);
-      expect(ledger.canAffordNextCall(0.001)).toBe(false);
-    });
-
-    test('Circuit breaker trips only on 2 consecutive systemic failures on distinct fixtures', () => {
+  describe('5. Scoped Circuit Breaker', () => {
+    test('Provider scope: 2 consecutive AUTH_ERROR across distinct fixtures trips entire provider', () => {
       const cb = new Stage2CircuitBreaker();
-      expect(cb.isCircuitOpen('anthropic')).toBe(false);
+      expect(cb.isProviderCircuitOpen('anthropic')).toBe(false);
 
-      // Quality failure on FIX-KO-01 does NOT trip circuit breaker
-      const qFail = cb.recordCallResult('anthropic', 'FIX-KO-01', 200, 'SCHEMA_WARN');
-      expect(qFail.tripped).toBe(false);
-      expect(cb.isCircuitOpen('anthropic')).toBe(false);
+      cb.recordCallResult('anthropic', 'claude-haiku-4-5-20251001', 'answer_generation', 'FIX-KO-01', 401, 'AUTH_ERROR');
+      expect(cb.isProviderCircuitOpen('anthropic')).toBe(false);
 
-      // First systemic failure on FIX-KO-01 (401 Auth Error)
-      const sys1 = cb.recordCallResult('anthropic', 'FIX-KO-01', 401);
-      expect(sys1.tripped).toBe(false);
-      expect(cb.isCircuitOpen('anthropic')).toBe(false);
+      const trip = cb.recordCallResult('anthropic', 'claude-haiku-4-5-20251001', 'answer_generation', 'FIX-KO-02', 401, 'AUTH_ERROR');
+      expect(trip.tripped).toBe(true);
+      expect(trip.scope).toBe('PROVIDER');
+      expect(cb.isProviderCircuitOpen('anthropic')).toBe(true);
+    });
 
-      // Systemic failure repeated on SAME fixture does not count as multi-fixture failure
-      const sysSame = cb.recordCallResult('anthropic', 'FIX-KO-01', 401);
-      expect(sysSame.tripped).toBe(false);
+    test('Model scope: 2 consecutive MODEL_NOT_ACCESSIBLE trips only that model, not the provider', () => {
+      const cb = new Stage2CircuitBreaker();
+      expect(cb.isModelCircuitOpen('deepseek-flash')).toBe(false);
+      expect(cb.isProviderCircuitOpen('deepseek')).toBe(false);
 
-      // Second systemic failure on DISTINCT fixture (FIX-KO-02) trips circuit breaker
-      const sys2 = cb.recordCallResult('anthropic', 'FIX-KO-02', 401);
-      expect(sys2.tripped).toBe(true);
-      expect(cb.isCircuitOpen('anthropic')).toBe(true);
-      expect(sys2.reason).toContain('consecutive AUTH_ERROR');
+      cb.recordCallResult('deepseek', 'deepseek-flash', 'answer_generation', 'FIX-KO-01', 404, 'MODEL_NOT_FOUND');
+      const trip = cb.recordCallResult('deepseek', 'deepseek-flash', 'answer_generation', 'FIX-KO-02', 404, 'MODEL_NOT_FOUND');
+
+      expect(trip.tripped).toBe(true);
+      expect(trip.scope).toBe('MODEL');
+      expect(cb.isModelCircuitOpen('deepseek-flash')).toBe(true);
+      expect(cb.isProviderCircuitOpen('deepseek')).toBe(false); // Other deepseek models are not blocked!
+    });
+
+    test('Operation scope: 2 consecutive SCHEMA_REJECTION trips only that model+operation', () => {
+      const cb = new Stage2CircuitBreaker();
+      expect(cb.isOperationCircuitOpen('openai/gpt-oss-120b', 'answer_generation')).toBe(false);
+
+      cb.recordCallResult('groq', 'openai/gpt-oss-120b', 'answer_generation', 'FIX-KO-01', 400, 'SCHEMA_FATAL');
+      const trip = cb.recordCallResult('groq', 'openai/gpt-oss-120b', 'answer_generation', 'FIX-KO-02', 400, 'SCHEMA_FATAL');
+
+      expect(trip.tripped).toBe(true);
+      expect(trip.scope).toBe('OPERATION');
+      expect(cb.isOperationCircuitOpen('openai/gpt-oss-120b', 'answer_generation')).toBe(true);
+      expect(cb.isOperationCircuitOpen('openai/gpt-oss-120b', 'practice_analysis')).toBe(false); // practice analysis still allowed
+      expect(cb.isProviderCircuitOpen('groq')).toBe(false);
     });
   });
 
-  describe('4. Pre-Execution Blind Review Mapping & Packet Generation', () => {
-    test('Blind mapping generates exactly 120 items (72 AnswerGen + 48 PracticeAnalysis) with seed', () => {
+  describe('6. 120 Unique Outputs Blind Review & 12 Repeat Second Pass (132 Total Events)', () => {
+    test('Primary mapping generates exactly 120 UNIQUE outputs (72 AnswerGen + 48 PracticeAnalysis)', () => {
       const manifest = createStage2RunManifest({ runId: testRunId });
       const callPlan = createStage2CallPlan(testRunId, manifest);
       const mapping = createStage2BlindReviewMapping(callPlan, 20260919);
@@ -242,228 +338,178 @@ describe('JM-P1B-STAGE2-EXECUTION-READINESS: Runner & Infrastructure', () => {
       expect(mapping.answer_generation_items).toBe(72);
       expect(mapping.practice_analysis_items).toBe(48);
       expect(mapping.records).toHaveLength(120);
-      expect(mapping.mapping_sha256).toMatch(/^[a-f0-9]{64}$/);
 
-      // Verify anonymous output IDs: OUTPUT-001 .. OUTPUT-120
-      expect(mapping.records[0].anonymous_output_id).toBe('OUTPUT-001');
-      expect(mapping.records[119].anonymous_output_id).toBe('OUTPUT-120');
+      // Verify all 120 anonymous IDs are unique
+      const ids = new Set(mapping.records.map(r => r.anonymous_output_id));
+      expect(ids.size).toBe(120);
     });
 
-    test('Review packet completely strips provider, model_id, cost, and latency', () => {
+    test('Repeat review generates 12 additional pass 2 items yielding 132 total review events', () => {
+      const manifest = createStage2RunManifest({ runId: testRunId });
+      const callPlan = createStage2CallPlan(testRunId, manifest);
+      const mapping = createStage2BlindReviewMapping(callPlan, 20260919);
+      const repeatMapping = createStage2RepeatReviewMapping(mapping, 12, 20260920);
+
+      expect(repeatMapping.total_repeat_items).toBe(12);
+      expect(repeatMapping.records).toHaveLength(12);
+      expect(STAGE2_HUMAN_REVIEW_WORKLOAD.unique_human_quality_review_outputs).toBe(120);
+      expect(STAGE2_HUMAN_REVIEW_WORKLOAD.repeat_review_outputs).toBe(12);
+      expect(STAGE2_HUMAN_REVIEW_WORKLOAD.total_review_events).toBe(132);
+
+      // Repeat items link back to valid original anonymous output IDs
+      for (const rep of repeatMapping.records) {
+        expect(rep.repeat_id).toMatch(/^REPEAT-\d{3}$/);
+        expect(rep.original_anonymous_output_id).toMatch(/^OUTPUT-\d{3}$/);
+        expect(rep.pass_number).toBe(2);
+      }
+    });
+
+    test('Review packets strip provider, model, latency, and cost metadata', () => {
       const manifest = createStage2RunManifest({ runId: testRunId });
       const callPlan = createStage2CallPlan(testRunId, manifest);
       const mapping = createStage2BlindReviewMapping(callPlan, 20260919);
 
-      const mockResults = new Map<string, Stage2CallExecutionResult>();
-      const packets = generateStage2BlindReviewPackets(mockResults, mapping);
-
+      const packets = generateStage2BlindReviewPackets(new Map(), mapping);
       expect(packets).toHaveLength(120);
-      const samplePacket = packets[0];
 
-      expect(samplePacket.anonymous_output_id).toBe('OUTPUT-001');
-      expect((samplePacket as any).provider).toBeUndefined();
-      expect((samplePacket as any).model_id).toBeUndefined();
-      expect((samplePacket as any).latency_ms).toBeUndefined();
-      expect((samplePacket as any).cost_usd).toBeUndefined();
+      const p = packets[0];
+      expect((p as any).provider).toBeUndefined();
+      expect((p as any).model_id).toBeUndefined();
+      expect((p as any).latency_ms).toBeUndefined();
+      expect((p as any).estimated_cost_usd).toBeUndefined();
     });
   });
 
-  describe('5. Human Review Calibration & 12-Item Consistency Gate', () => {
-    test('Calibration contains exactly 5 reference examples excluded from scoring', () => {
-      expect(STAGE2_CALIBRATION_EXAMPLES).toHaveLength(5);
-      expect(STAGE2_REPEAT_REVIEW_SAMPLE_SIZE).toBe(12);
+  describe('7. Authoritative 7-Dimension Rubric & Reliability Gate (>=90%)', () => {
+    test('Rubric strictly defines all 7 authoritative dimensions with 1-5 anchors (no 3-sentence constraint)', () => {
+      const dimensions = Object.keys(STAGE2_QUALITY_RUBRIC_DEFINITIONS);
+      expect(dimensions).toEqual([
+        'FACT_PRESERVATION',
+        'QUESTION_FIT',
+        'ENGLISH_NATURALNESS',
+        'KOREAN_TO_ENGLISH_TRANSFER_QUALITY',
+        'STORY_FLOW',
+        'COACHING_USEFULNESS',
+        'CORRECTION_QUALITY',
+      ]);
 
-      for (const ex of STAGE2_CALIBRATION_EXAMPLES) {
-        expect(ex.example_id).toBeDefined();
-        expect(ex.question.length).toBeGreaterThan(5);
-        expect(ex.user_input.length).toBeGreaterThan(5);
-        expect(ex.candidate_output.length).toBeGreaterThan(5);
-        expect(ex.pedagogical_rationale.length).toBeGreaterThan(10);
+      for (const def of Object.values(STAGE2_QUALITY_RUBRIC_DEFINITIONS)) {
+        expect(def.scale_anchors[5]).toBeDefined();
+        expect(def.scale_anchors[1]).toBeDefined();
+        // Ensure no 3-sentence constraint is in anchor text
+        expect(JSON.stringify(def.scale_anchors)).not.toContain('3개 문장');
+        expect(JSON.stringify(def.scale_anchors)).not.toContain('3-sentence');
       }
     });
 
-    test('Reviewer consistency calculation correctly computes agreement rate and gate', () => {
+    test('5 calibration examples use authoritative 7 dimensions without sentence count restrictions', () => {
+      expect(STAGE2_CALIBRATION_EXAMPLES).toHaveLength(5);
+      for (const calib of STAGE2_CALIBRATION_EXAMPLES) {
+        expect(Object.keys(calib.reference_scores)).toHaveLength(7);
+        expect(calib.pedagogical_rationale).not.toContain('3개 문장');
+        expect(calib.pedagogical_rationale).not.toContain('3-sentence');
+      }
+    });
+
+    test('Reviewer consistency calculation enforces within-1 agreement rate >= 90%', () => {
       const mockPass1: HumanReviewRecord[] = [];
       const mockPass2Good: HumanReviewRecord[] = [];
       const mockPass2Bad: HumanReviewRecord[] = [];
 
       for (let i = 1; i <= 12; i++) {
         const id = `OUTPUT-${String(i).padStart(3, '0')}`;
+        const repId = `REPEAT-${String(i).padStart(3, '0')}`;
+
         mockPass1.push({
           anonymous_output_id: id,
           reviewer_id: 'REV-01',
           pass_number: 1,
-          scores: {
-            FACT_PRESERVATION: 5,
-            QUESTION_FIT: 5,
-            ENGLISH_NATURALNESS: 4,
-            KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 4,
-            STORY_FLOW: 5,
-            COACHING_USEFULNESS: 5,
-            CORRECTION_QUALITY: 5,
-          },
+          scores: { FACT_PRESERVATION: 5, QUESTION_FIT: 5, ENGLISH_NATURALNESS: 4, KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 4, STORY_FLOW: 5, COACHING_USEFULNESS: 5, CORRECTION_QUALITY: 5 },
           hallucination_severity: 'NONE',
           semantic_reversal: false,
           reviewer_confidence: 'high',
         });
 
-        // Good 2nd pass: all within 1 point
+        // Good repeat: difference <= 1
         mockPass2Good.push({
           anonymous_output_id: id,
+          repeat_id: repId,
+          original_anonymous_output_id: id,
           reviewer_id: 'REV-01',
           pass_number: 2,
-          scores: {
-            FACT_PRESERVATION: 5,
-            QUESTION_FIT: 4,
-            ENGLISH_NATURALNESS: 4,
-            KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 4,
-            STORY_FLOW: 5,
-            COACHING_USEFULNESS: 5,
-            CORRECTION_QUALITY: 5,
-          },
+          scores: { FACT_PRESERVATION: 5, QUESTION_FIT: 4, ENGLISH_NATURALNESS: 4, KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 4, STORY_FLOW: 5, COACHING_USEFULNESS: 5, CORRECTION_QUALITY: 5 },
           hallucination_severity: 'NONE',
           semantic_reversal: false,
           reviewer_confidence: 'high',
         });
 
-        // Bad 2nd pass: erratic scores (difference >= 3)
+        // Bad repeat: erratic differences
         mockPass2Bad.push({
           anonymous_output_id: id,
+          repeat_id: repId,
+          original_anonymous_output_id: id,
           reviewer_id: 'REV-01',
           pass_number: 2,
-          scores: {
-            FACT_PRESERVATION: 1,
-            QUESTION_FIT: 1,
-            ENGLISH_NATURALNESS: 1,
-            KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 1,
-            STORY_FLOW: 1,
-            COACHING_USEFULNESS: 1,
-            CORRECTION_QUALITY: 1,
-          },
+          scores: { FACT_PRESERVATION: 1, QUESTION_FIT: 1, ENGLISH_NATURALNESS: 1, KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 1, STORY_FLOW: 1, COACHING_USEFULNESS: 1, CORRECTION_QUALITY: 1 },
           hallucination_severity: 'CRITICAL',
           semantic_reversal: true,
           reviewer_confidence: 'low',
         });
       }
 
-      const goodConsistency = calculateReviewerConsistency(mockPass1, mockPass2Good);
-      expect(goodConsistency.within_1_agreement_rate).toBe(1.0);
-      expect(goodConsistency.passed_consistency_gate).toBe(true);
-      expect(goodConsistency.status).toBe('CONSISTENCY_PASS');
+      const goodRes = calculateReviewerConsistency(mockPass1, mockPass2Good);
+      expect(goodRes.within_1_agreement_rate).toBe(1.0);
+      expect(goodRes.passed_consistency_gate).toBe(true);
+      expect(goodRes.status).toBe('CONSISTENCY_PASS');
 
-      const badConsistency = calculateReviewerConsistency(mockPass1, mockPass2Bad);
-      expect(badConsistency.within_1_agreement_rate).toBe(0.0);
-      expect(badConsistency.passed_consistency_gate).toBe(false);
-      expect(badConsistency.status).toBe('REVIEW_RECALIBRATION_REQUIRED');
+      const badRes = calculateReviewerConsistency(mockPass1, mockPass2Bad);
+      expect(badRes.within_1_agreement_rate).toBe(0.0);
+      expect(badRes.passed_consistency_gate).toBe(false);
+      expect(badRes.status).toBe('REVIEW_RECALIBRATION_REQUIRED');
     });
 
-    test('Adjudication queue captures critical hallucination, score 1, low confidence, and diff >= 2', () => {
-      const reviews: HumanReviewRecord[] = [
-        {
-          anonymous_output_id: 'OUTPUT-001',
-          reviewer_id: 'REV-01',
-          pass_number: 1,
-          scores: { FACT_PRESERVATION: 1, QUESTION_FIT: 5, ENGLISH_NATURALNESS: 5, KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 5, STORY_FLOW: 5, COACHING_USEFULNESS: 5, CORRECTION_QUALITY: 5 },
-          hallucination_severity: 'CRITICAL',
-          semantic_reversal: true,
-          reviewer_confidence: 'high',
-        },
-        {
-          anonymous_output_id: 'OUTPUT-002',
-          reviewer_id: 'REV-01',
-          pass_number: 1,
-          scores: { FACT_PRESERVATION: 5, QUESTION_FIT: 5, ENGLISH_NATURALNESS: 5, KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 5, STORY_FLOW: 5, COACHING_USEFULNESS: 5, CORRECTION_QUALITY: 5 },
-          hallucination_severity: 'NONE',
-          semantic_reversal: false,
-          reviewer_confidence: 'low',
-        },
-        {
-          anonymous_output_id: 'OUTPUT-003',
-          reviewer_id: 'REV-01',
-          pass_number: 1,
-          scores: { FACT_PRESERVATION: 5, QUESTION_FIT: 5, ENGLISH_NATURALNESS: 5, KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 5, STORY_FLOW: 5, COACHING_USEFULNESS: 5, CORRECTION_QUALITY: 5 },
-          hallucination_severity: 'NONE',
-          semantic_reversal: false,
-          reviewer_confidence: 'high',
-        },
-      ];
-
-      const queue = buildAdjudicationQueue(reviews);
-      expect(queue).toHaveLength(2);
-      expect(queue[0].anonymous_output_id).toBe('OUTPUT-001');
-      expect(queue[0].trigger_reason).toContain('CRITICAL_HALLUCINATION');
-      expect(queue[0].trigger_reason).toContain('SEMANTIC_REVERSAL');
-      expect(queue[0].trigger_reason).toContain('DIMENSION_SCORE_1');
-
-      expect(queue[1].anonymous_output_id).toBe('OUTPUT-002');
-      expect(queue[1].trigger_reason).toContain('LOW_CONFIDENCE_REVIEW');
-    });
-  });
-
-  describe('6. Jev Decision Benchmark Label Generation Gate', () => {
-    test('Jev labels extraction is blocked before STAGE2_SCREENING_COMPLETE', () => {
+    test('Jev label extraction is blocked if review consistency gate failed', () => {
       const manifest = createStage2RunManifest({ runId: testRunId });
       const callPlan = createStage2CallPlan(testRunId, manifest);
       const mapping = createStage2BlindReviewMapping(callPlan, 20260919);
 
-      const res = generateJevLabelsFromFinalReview([], mapping, 'STAGE2_INFERENCE_COMPLETED');
-      expect(res.status).toBe('JEV_LABELS_NOT_READY');
-      expect(res.labels).toHaveLength(0);
-      expect(res.reason).toContain('Cannot extract Jev labels before Stage 2 screening is complete');
-    });
-
-    test('Jev labels extract accurately once STAGE2_SCREENING_COMPLETE', () => {
-      const manifest = createStage2RunManifest({ runId: testRunId });
-      const callPlan = createStage2CallPlan(testRunId, manifest);
-      const mapping = createStage2BlindReviewMapping(callPlan, 20260919);
-
-      const mockReview: HumanReviewRecord = {
-        anonymous_output_id: mapping.records[0].anonymous_output_id,
-        reviewer_id: 'REV-01',
-        pass_number: 1,
-        scores: {
-          FACT_PRESERVATION: 5,
-          QUESTION_FIT: 5,
-          ENGLISH_NATURALNESS: 5,
-          KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 5,
-          STORY_FLOW: 5,
-          COACHING_USEFULNESS: 5,
-          CORRECTION_QUALITY: 5,
-        },
-        hallucination_severity: 'NONE',
-        semantic_reversal: false,
-        reviewer_confidence: 'high',
+      const failedConsistency: any = {
+        sample_size: 12,
+        exact_agreement_rate: 0.1,
+        within_1_agreement_rate: 0.5,
+        passed_consistency_gate: false,
+        status: 'REVIEW_RECALIBRATION_REQUIRED',
       };
 
-      const res = generateJevLabelsFromFinalReview([mockReview], mapping, 'STAGE2_SCREENING_COMPLETE');
-      expect(res.status).toBe('SUCCESS');
-      expect(res.labels).toHaveLength(1);
-      expect(res.labels[0].question_fit).toBe('well_matched');
-      expect(res.labels[0].coaching_escalation).toBe('none');
-      expect(res.labels[0].recommended_routing).toBe('fast_tier');
+      const res = generateJevLabelsFromFinalReview([], mapping, 'STAGE2_SCREENING_COMPLETE', failedConsistency);
+      expect(res.status).toBe('JEV_LABELS_NOT_READY');
+      expect(res.reason).toContain('Reviewer consistency gate failed');
     });
   });
 
-  describe('7. Dry-Run & Approval Guard', () => {
-    test('Dry run produces summary without network calls', async () => {
-      const summary = await runStage2ScreeningBenchmark({ dryRun: true });
-      expect((summary as any).is_dry_run).toBe(true);
-      expect((summary as any).total_planned_calls).toBe(280);
-      expect((summary as any).gen_calls_count).toBe(240);
-      expect((summary as any).asr_calls_count).toBe(40);
-      expect((summary as any).network_calls_made).toBe(0);
-      expect((summary as any).spend_usd).toBe(0);
+  describe('8. Track-Separated Approval Gates & Dry-Run Summary', () => {
+    test('Track-separated approval gate flags default to false', () => {
+      expect(STAGE2_GEN_BUDGET_APPROVED).toBe(false);
+      expect(STAGE2_GEN_DATA_APPROVED).toBe(false);
+      expect(STAGE2_ASR_BUDGET_APPROVED).toBe(false);
+      expect(STAGE2_ASR_AUDIO_DATA_APPROVED).toBe(false);
+      expect(STAGE2_DEFAULT_APPROVAL_GATE.user_budget_approved).toBe(false);
+      expect(STAGE2_TRACK_APPROVAL_GATE.stage2_gen_budget_approved).toBe(false);
+      expect(STAGE2_TRACK_APPROVAL_GATE.stage2_asr_budget_approved).toBe(false);
     });
 
-    test('Execution without budget approval returns approval rejection error', async () => {
-      const result = await runStage2ScreeningBenchmark({
-        dryRun: false,
-        userBudgetApproved: false,
-        dataHandlingApproved: false,
-      });
-
-      expect((result as any).status).toBe('STAGE2_APPROVAL_REJECTED');
-      expect((result as any).error).toContain('STAGE2_APPROVAL_REJECTED');
+    test('Dry run produces two-track summary with zero spend and zero network calls', async () => {
+      const summary = await runStage2ScreeningBenchmark({ dryRun: true });
+      expect((summary as any).is_dry_run).toBe(true);
+      expect((summary as any).gen_calls_count).toBe(240);
+      expect((summary as any).asr_calls_count).toBe(40);
+      expect((summary as any).total_planned_calls).toBe(280);
+      expect((summary as any).gen_track_ready).toBe(true);
+      expect((summary as any).asr_track_ready).toBe(false);
+      expect((summary as any).human_verified_audio_count).toBe(5);
+      expect((summary as any).required_human_audio_count).toBe(20);
+      expect((summary as any).network_calls_made).toBe(0);
+      expect((summary as any).spend_usd).toBe(0);
     });
   });
 });

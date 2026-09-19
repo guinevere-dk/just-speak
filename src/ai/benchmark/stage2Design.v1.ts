@@ -520,6 +520,14 @@ export const STAGE2_ANSWER_GEN_HUMAN_REVIEW_12_FIXTURES = [
   'FIX-MIX-16',
 ] as const;
 
+export const ASR_VERIFIED_AUDIO_COUNT = 5 as const;
+export const ASR_REQUIRED_AUDIO_COUNT = 20 as const;
+export const STAGE2_ASR_READY = false as const;
+export const STAGE2_ASR_STATUS = 'BLOCKED_WAITING_FOR_15_HUMAN_AUDIO_FIXTURES' as const;
+
+export const STAGE2_GEN_READY = true as const;
+export const STAGE2_GEN_STATUS = 'READY_FOR_EXECUTION' as const;
+
 export const STAGE2_HUMAN_REVIEW_WORKLOAD = {
   answer_generation_fixtures: 12,
   answer_generation_models: 6,
@@ -527,7 +535,10 @@ export const STAGE2_HUMAN_REVIEW_WORKLOAD = {
   practice_analysis_fixtures: 8,
   practice_analysis_models: 6,
   practice_analysis_outputs: 48, // 8 * 6
-  total_human_quality_review_outputs: 120, // 72 + 48
+  unique_human_quality_review_outputs: 120, // 72 + 48 (Primary unique outputs)
+  total_human_quality_review_outputs: 120, // (Alias for unique outputs count)
+  repeat_review_outputs: 12, // 10% repeat reliability sample
+  total_review_events: 132, // 120 unique + 12 repeat passes
 } as const;
 
 // =========================================================================
@@ -682,6 +693,39 @@ export const STAGE2_DEFAULT_APPROVAL_GATE: Stage2ApprovalGate = {
   data_handling_approved: false,
   proposed_budget_cap_usd: PROPOSED_STAGE2_BUDGET_CAP_USD,
   stage1_rollover_inherited: false,
+};
+
+export const STAGE2_GEN_BUDGET_APPROVED = false as const;
+export const STAGE2_GEN_DATA_APPROVED = false as const;
+export const STAGE2_ASR_BUDGET_APPROVED = false as const;
+export const STAGE2_ASR_AUDIO_DATA_APPROVED = false as const;
+
+export interface Stage2TrackApprovalGate {
+  readonly stage2_gen_status: 'READY_FOR_EXECUTION' | 'IN_PROGRESS' | 'COMPLETED' | 'BLOCKED';
+  readonly stage2_gen_ready: boolean;
+  readonly stage2_gen_budget_approved: boolean;
+  readonly stage2_gen_data_approved: boolean;
+  readonly stage2_asr_status: 'BLOCKED_WAITING_FOR_15_HUMAN_AUDIO_FIXTURES' | 'READY_FOR_EXECUTION' | 'IN_PROGRESS' | 'COMPLETED';
+  readonly stage2_asr_ready: boolean;
+  readonly stage2_asr_budget_approved: boolean;
+  readonly stage2_asr_audio_data_approved: boolean;
+  readonly proposed_gen_budget_cap_usd: number;
+  readonly proposed_asr_budget_cap_usd: number;
+  readonly proposed_total_budget_cap_usd: number;
+}
+
+export const STAGE2_TRACK_APPROVAL_GATE: Stage2TrackApprovalGate = {
+  stage2_gen_status: 'READY_FOR_EXECUTION',
+  stage2_gen_ready: true,
+  stage2_gen_budget_approved: STAGE2_GEN_BUDGET_APPROVED,
+  stage2_gen_data_approved: STAGE2_GEN_DATA_APPROVED,
+  stage2_asr_status: 'BLOCKED_WAITING_FOR_15_HUMAN_AUDIO_FIXTURES',
+  stage2_asr_ready: false,
+  stage2_asr_budget_approved: STAGE2_ASR_BUDGET_APPROVED,
+  stage2_asr_audio_data_approved: STAGE2_ASR_AUDIO_DATA_APPROVED,
+  proposed_gen_budget_cap_usd: 2.20,
+  proposed_asr_budget_cap_usd: 0.30,
+  proposed_total_budget_cap_usd: PROPOSED_STAGE2_BUDGET_CAP_USD,
 };
 
 // =========================================================================

@@ -6,14 +6,19 @@
  * Invariants & Architecture:
  * 1. Dedicated Stage 2 screening runner decoupled from Stage 1 smoke/canary runner.
  * 2. Immutable run manifest and deterministic 280-call plan (240 GEN + 40 ASR) generated prior to execution.
- * 3. Durable per-call checkpointing (CALL-0001.json .. CALL-0280.json) ensuring zero duplicated paid calls upon resume.
- * 4. Automatic retries = 0 (failures recorded without mechanical retry loops).
- * 5. Budget guard enforcing strict $2.50 hard cap (Stage 1 unspent funds are NOT carried over).
- * 6. Provider systemic failure circuit breaker (trips on 2 consecutive systemic failures on distinct fixtures).
- * 7. Research-only hard data boundary (DeepSeek & Groq cannot receive audio, PII, or production traffic).
- * 8. Pre-execution blind review mapping (120 outputs = 72 AnswerGen + 48 PracticeAnalysis) with metadata stripped.
- * 9. Human review calibration (5 reference examples) and 12-item repeat-review consistency verification (>=90% threshold).
- * 10. Jev decision benchmark labels generated strictly after screening completion and adjudication.
+ * 3. Durable per-call checkpointing (CALL-0001.json .. CALL-0280.json) with durable lifecycle:
+ *    PLANNED -> PREPARED -> IN_FLIGHT -> RECEIVED -> COMMITTED | FAILED_CONFIRMED.
+ * 4. Crash recovery: IN_FLIGHT/PREPARED calls on disk are marked UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION and not auto-rerun.
+ * 5. Automatic retries = 0 (failures recorded without mechanical retry loops).
+ * 6. Budget guard enforcing strict $2.50 hard cap (Stage 1 unspent funds are NOT carried over).
+ * 7. Scoped circuit breaker (Provider-wide for auth/billing/outage; Model-scoped for accessibility; Operation-scoped for schema).
+ * 8. Research-only hard data boundary (DeepSeek & Groq cannot receive audio, PII, or production traffic).
+ * 9. Stage 2 ASR permits only human-verified production-equivalent AAC recordings (rejects scratch/synthetic/TTS).
+ * 10. Track separation: STAGE2_GEN (240 calls, ready=true) vs STAGE2_ASR (40 calls, blocked at 5/20 verified audio).
+ * 11. Pre-execution blind review mapping (120 unique outputs = 72 AnswerGen + 48 PracticeAnalysis) with metadata stripped.
+ * 12. Repeat-review reliability pass (12 items = 10% sample) yielding 132 total review events with >=90% within-1 gate.
+ * 13. Authoritative 7-dimension rubric (1-5 anchors, no arbitrary 3-sentence constraints).
+ * 14. Jev decision benchmark labels generated strictly after screening completion and passing review consistency.
  */
 
 import * as fs from 'fs';
@@ -34,6 +39,18 @@ import {
   STAGE2_ASR_TOTAL_CALLS,
   STAGE2_TOTAL_EXTERNAL_CALLS,
   PROPOSED_STAGE2_BUDGET_CAP_USD,
+  ASR_VERIFIED_AUDIO_COUNT,
+  ASR_REQUIRED_AUDIO_COUNT,
+  STAGE2_ASR_READY,
+  STAGE2_ASR_STATUS,
+  STAGE2_GEN_READY,
+  STAGE2_GEN_STATUS,
+  STAGE2_GEN_BUDGET_APPROVED,
+  STAGE2_GEN_DATA_APPROVED,
+  STAGE2_ASR_BUDGET_APPROVED,
+  STAGE2_ASR_AUDIO_DATA_APPROVED,
+  STAGE2_TRACK_APPROVAL_GATE,
+  STAGE2_DEFAULT_APPROVAL_GATE,
   Stage2GenScreeningModelId,
   Stage2AsrScreeningModelId,
   MachineHardGatesResult,
@@ -63,6 +80,15 @@ export type Stage2ExecutionLifecycleStatus =
   | 'REVIEW_RECALIBRATION_REQUIRED'
   | 'JEV_LABELS_NOT_READY';
 
+export type Stage2CallLifecycleState =
+  | 'PLANNED'
+  | 'PREPARED'
+  | 'IN_FLIGHT'
+  | 'RECEIVED'
+  | 'COMMITTED'
+  | 'FAILED_CONFIRMED'
+  | 'UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION';
+
 export interface Stage2RunManifest {
   readonly schema_version: '2.0.0';
   readonly run_id: string;
@@ -74,9 +100,16 @@ export interface Stage2RunManifest {
   readonly text_fixture_ids: readonly string[];
   readonly practice_fixture_ids: readonly string[];
   readonly audio_clip_ids: readonly string[];
-  readonly prompt_fingerprints: {
-    readonly answer_gen_prompt_sha256: string;
-    readonly practice_analysis_prompt_sha256: string;
+  readonly source_fingerprints: {
+    readonly text_corpus_fixture_ids_hash: string;
+    readonly practice_analysis_8_set_hash: string;
+    readonly audio_manifest_hash: string;
+    readonly verified_human_audio_count: number;
+    readonly required_human_audio_count: number;
+    readonly answer_gen_contract_fingerprint: string;
+    readonly practice_analysis_contract_fingerprint: string;
+    readonly review_rubric_version: string;
+    readonly review_rubric_hash: string;
     readonly schema_sha256: string;
   };
   readonly pricing_snapshot_date: string;
@@ -102,7 +135,7 @@ export function createStage2RunManifest(options?: {
 }): Stage2RunManifest {
   const runId = options?.runId ?? `stage2_screening_${Date.now()}`;
   const createdAt = options?.createdAt ?? new Date().toISOString();
-  const codeCommitSha = options?.codeCommitSha ?? '5085708';
+  const codeCommitSha = options?.codeCommitSha ?? 'b3a89cc';
 
   const textFixtureIds = TEXT_GOLD_CORPUS_V1.map(f => f.fixture_id);
   const practiceFixtureIds = STAGE2_PRACTICE_ANALYSIS_8_FIXTURES.map(f => f.fixture_id);
@@ -119,9 +152,16 @@ export function createStage2RunManifest(options?: {
     text_fixture_ids: textFixtureIds,
     practice_fixture_ids: practiceFixtureIds,
     audio_clip_ids: audioClipIds,
-    prompt_fingerprints: {
-      answer_gen_prompt_sha256: computeSha256('ANSWER_GENERATION_SYSTEM_PROMPT_V2'),
-      practice_analysis_prompt_sha256: computeSha256('PRACTICE_ANALYSIS_SYSTEM_PROMPT_V1'),
+    source_fingerprints: {
+      text_corpus_fixture_ids_hash: computeSha256(textFixtureIds),
+      practice_analysis_8_set_hash: computeSha256([...practiceFixtureIds].sort()),
+      audio_manifest_hash: computeSha256(AUDIO_GOLD_CORPUS_V1.map(a => ({ id: a.audio_fixture_id, status: a.gold_status }))),
+      verified_human_audio_count: ASR_VERIFIED_AUDIO_COUNT,
+      required_human_audio_count: ASR_REQUIRED_AUDIO_COUNT,
+      answer_gen_contract_fingerprint: computeSha256('ANSWER_GENERATION_SYSTEM_PROMPT_V2'),
+      practice_analysis_contract_fingerprint: computeSha256('PRACTICE_ANALYSIS_SYSTEM_PROMPT_V1'),
+      review_rubric_version: 'v1.0.0-7dim',
+      review_rubric_hash: computeSha256(STAGE2_QUALITY_RUBRIC_DEFINITIONS),
       schema_sha256: computeSha256('JUST_SPEAK_BENCHMARK_V2_SCHEMAS'),
     },
     pricing_snapshot_date: '2026-09-19',
@@ -143,7 +183,7 @@ export function createStage2RunManifest(options?: {
 }
 
 // =========================================================================
-// 2. Deterministic Call Plan (Exact 280 Calls)
+// 2. Deterministic Call Plan (Exact 280 Calls: 240 GEN + 40 ASR)
 // =========================================================================
 
 export type Stage2Operation = 'answer_generation' | 'practice_analysis' | 'transcription';
@@ -196,12 +236,52 @@ export function calculateConservativeCallReservation(
   return 0.0100;
 }
 
+export function validateAsrAudioSource(fixtureId: string, filePath?: string): {
+  allowed: boolean;
+  is_human_verified: boolean;
+  reason?: string;
+} {
+  const item = AUDIO_GOLD_CORPUS_V1.find(a => a.audio_fixture_id === fixtureId);
+  if (!item) {
+    return {
+      allowed: false,
+      is_human_verified: false,
+      reason: `Audio fixture ${fixtureId} not found in AUDIO_GOLD_CORPUS_V1.`,
+    };
+  }
+
+  if (filePath) {
+    const normalized = filePath.replace(/\\/g, '/').toLowerCase();
+    if (
+      normalized.includes('scratch/test-export-source') ||
+      normalized.includes('synthetic') ||
+      normalized.includes('tts')
+    ) {
+      return {
+        allowed: false,
+        is_human_verified: false,
+        reason: `Stage 2 ASR strictly forbids scratch/synthetic/TTS audio (${filePath}). Only human-verified production AAC is permitted.`,
+      };
+    }
+  }
+
+  const isVerified = ['AUD-KO-01', 'AUD-EN-01', 'AUD-MIX-01', 'AUD-MIX-02', 'AUD-HARD-01'].includes(fixtureId);
+
+  return {
+    allowed: true,
+    is_human_verified: isVerified,
+    reason: isVerified
+      ? undefined
+      : `Audio fixture ${fixtureId} is awaiting human verification (${ASR_VERIFIED_AUDIO_COUNT}/${ASR_REQUIRED_AUDIO_COUNT} currently verified).`,
+  };
+}
+
 export function createStage2CallPlan(runId: string, manifest?: Stage2RunManifest): Stage2CallPlan {
   const m = manifest ?? createStage2RunManifest({ runId });
   const plannedCalls: Stage2PlannedCall[] = [];
   let ordinal = 1;
 
-  // 1. GEN Answer Generation: 32 fixtures * 6 models = 192 calls
+  // 1. GEN Answer Generation: 32 actual fixtures * 6 models = 192 calls
   for (const fixtureId of m.text_fixture_ids) {
     for (const modelId of m.gen_model_ids) {
       const isResearchOnly = (STAGE2_RESEARCH_ONLY_GEN_MODELS as readonly string[]).includes(modelId);
@@ -221,7 +301,7 @@ export function createStage2CallPlan(runId: string, manifest?: Stage2RunManifest
     }
   }
 
-  // 2. GEN Practice Analysis: 8 fixtures * 6 models = 48 calls
+  // 2. GEN Practice Analysis: 8 exact locked fixtures * 6 models = 48 calls
   for (const fixtureId of m.practice_fixture_ids) {
     for (const modelId of m.gen_model_ids) {
       const isResearchOnly = (STAGE2_RESEARCH_ONLY_GEN_MODELS as readonly string[]).includes(modelId);
@@ -299,6 +379,7 @@ export interface Stage2CallExecutionResult {
   readonly model_id: string;
   readonly operation: Stage2Operation;
   readonly fixture_id: string;
+  readonly lifecycle_state: Stage2CallLifecycleState;
   readonly http_status: number;
   readonly latency_ms: number;
   readonly input_tokens: number;
@@ -323,6 +404,7 @@ export interface Stage2CheckpointSummary {
   readonly completed_calls_count: number;
   readonly successful_calls_count: number;
   readonly failed_calls_count: number;
+  readonly unknown_outcome_calls_count: number;
   readonly skipped_circuit_breaker_count: number;
   readonly cumulative_observed_spend_usd: number;
   readonly remaining_calls_count: number;
@@ -368,15 +450,29 @@ export function loadStage2Checkpoint(runDir: string): {
   }
 
   const resultsDir = path.join(runDir, 'results');
+  let unknownOutcomeCount = 0;
+
   if (fs.existsSync(resultsDir)) {
     const files = fs.readdirSync(resultsDir).filter(f => f.startsWith('CALL-') && f.endsWith('.json'));
     for (const file of files) {
       const fullPath = path.join(resultsDir, file);
       try {
         const res: Stage2CallExecutionResult = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
-        results.set(res.call_id, res);
+        if (res.lifecycle_state === 'IN_FLIGHT' || res.lifecycle_state === 'PREPARED') {
+          // Crash recovery: mark as unknown outcome, prohibit automatic re-run
+          const unknownResult: Stage2CallExecutionResult = {
+            ...res,
+            lifecycle_state: 'UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION',
+            error_taxonomy: 'UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION',
+            error_message: 'Call was left in IN_FLIGHT/PREPARED state prior to shutdown. Automatic re-execution prohibited to prevent duplicate spend. Requires manual adjudication against provider dashboard.',
+          };
+          results.set(res.call_id, unknownResult);
+          unknownOutcomeCount++;
+        } else {
+          results.set(res.call_id, res);
+        }
       } catch (err) {
-        // Corrupted single file is ignored, call will be treated as incomplete
+        // Corrupted single file is ignored, treated as incomplete
       }
     }
   }
@@ -388,7 +484,7 @@ export function loadStage2Checkpoint(runDir: string): {
 
   for (const res of results.values()) {
     cumulativeSpend += res.estimated_cost_usd || 0;
-    if (res.http_status === 200 && res.hard_gates?.passed_all_hard_gates) {
+    if (res.lifecycle_state === 'COMMITTED' && res.http_status === 200 && res.hard_gates?.passed_all_hard_gates) {
       successfulCount++;
     } else {
       failedCount++;
@@ -413,6 +509,7 @@ export function loadStage2Checkpoint(runDir: string): {
     completed_calls_count: completedCount,
     successful_calls_count: successfulCount,
     failed_calls_count: failedCount,
+    unknown_outcome_calls_count: unknownOutcomeCount,
     skipped_circuit_breaker_count: 0,
     cumulative_observed_spend_usd: Number(cumulativeSpend.toFixed(5)),
     remaining_calls_count: remainingCount,
@@ -424,7 +521,7 @@ export function loadStage2Checkpoint(runDir: string): {
 }
 
 // =========================================================================
-// 4. Budget Ledger & Provider Systemic Failure Circuit Breaker
+// 4. Budget Ledger & Scoped Circuit Breaker
 // =========================================================================
 
 export class Stage2BudgetLedger {
@@ -452,93 +549,204 @@ export class Stage2BudgetLedger {
   }
 }
 
-export type SystemicErrorClass =
-  | 'AUTH_ERROR'
-  | 'BILLING_ERROR'
-  | 'MODEL_NOT_ACCESSIBLE'
-  | 'PROVIDER_WIDE_SCHEMA_REJECTION';
+export type CircuitBreakerScope = 'PROVIDER' | 'MODEL' | 'OPERATION';
 
-export interface ProviderCircuitState {
+export interface ScopedCircuitState {
   isOpen: boolean;
   consecutiveFailures: number;
   lastFailedFixtureId?: string;
-  lastSystemicClass?: SystemicErrorClass;
+  lastSystemicClass?: string;
   tripReason?: string;
 }
 
 export class Stage2CircuitBreaker {
-  private providerStates: Map<Stage2Provider, ProviderCircuitState> = new Map([
+  private providerStates: Map<Stage2Provider, ScopedCircuitState> = new Map([
     ['openai', { isOpen: false, consecutiveFailures: 0 }],
     ['anthropic', { isOpen: false, consecutiveFailures: 0 }],
     ['deepseek', { isOpen: false, consecutiveFailures: 0 }],
     ['groq', { isOpen: false, consecutiveFailures: 0 }],
   ]);
 
-  isCircuitOpen(provider: Stage2Provider): boolean {
+  private modelStates: Map<string, ScopedCircuitState> = new Map();
+  private operationStates: Map<string, ScopedCircuitState> = new Map();
+
+  isProviderCircuitOpen(provider: Stage2Provider): boolean {
     return this.providerStates.get(provider)?.isOpen ?? false;
   }
 
-  getCircuitState(provider: Stage2Provider): ProviderCircuitState {
-    return this.providerStates.get(provider) ?? { isOpen: false, consecutiveFailures: 0 };
+  isModelCircuitOpen(modelId: string): boolean {
+    return this.modelStates.get(modelId)?.isOpen ?? false;
   }
 
-  recordSuccess(provider: Stage2Provider): void {
-    const state = this.getCircuitState(provider);
-    if (!state.isOpen) {
-      state.consecutiveFailures = 0;
-      state.lastFailedFixtureId = undefined;
-      state.lastSystemicClass = undefined;
+  isOperationCircuitOpen(modelId: string, operation: Stage2Operation): boolean {
+    const key = `${modelId}:${operation}`;
+    return this.operationStates.get(key)?.isOpen ?? false;
+  }
+
+  isCallBlocked(call: Stage2PlannedCall): { blocked: boolean; scope?: CircuitBreakerScope; reason?: string } {
+    if (this.isProviderCircuitOpen(call.provider)) {
+      return { blocked: true, scope: 'PROVIDER', reason: this.providerStates.get(call.provider)?.tripReason };
+    }
+    if (this.isModelCircuitOpen(call.model_id)) {
+      return { blocked: true, scope: 'MODEL', reason: this.modelStates.get(call.model_id)?.tripReason };
+    }
+    if (this.isOperationCircuitOpen(call.model_id, call.operation)) {
+      const key = `${call.model_id}:${call.operation}`;
+      return { blocked: true, scope: 'OPERATION', reason: this.operationStates.get(key)?.tripReason };
+    }
+    return { blocked: false };
+  }
+
+  recordSuccess(provider: Stage2Provider, modelId?: string, operation?: Stage2Operation): void {
+    const pState = this.providerStates.get(provider);
+    if (pState && !pState.isOpen) {
+      pState.consecutiveFailures = 0;
+      pState.lastFailedFixtureId = undefined;
+      pState.lastSystemicClass = undefined;
+    }
+    if (modelId) {
+      const mState = this.modelStates.get(modelId);
+      if (mState && !mState.isOpen) {
+        mState.consecutiveFailures = 0;
+        mState.lastFailedFixtureId = undefined;
+      }
+      if (operation) {
+        const opKey = `${modelId}:${operation}`;
+        const opState = this.operationStates.get(opKey);
+        if (opState && !opState.isOpen) {
+          opState.consecutiveFailures = 0;
+          opState.lastFailedFixtureId = undefined;
+        }
+      }
     }
   }
 
   recordCallResult(
     provider: Stage2Provider,
+    modelId: string,
+    operation: Stage2Operation,
     fixtureId: string,
     httpStatus: number,
     errorTaxonomy?: string
-  ): { tripped: boolean; reason?: string } {
-    const state = this.getCircuitState(provider);
-    if (state.isOpen) return { tripped: true, reason: state.tripReason };
-
-    let systemicClass: SystemicErrorClass | undefined;
-    if (httpStatus === 401 || httpStatus === 403) {
-      systemicClass = 'AUTH_ERROR';
-    } else if (httpStatus === 402) {
-      systemicClass = 'BILLING_ERROR';
-    } else if (httpStatus === 404 || errorTaxonomy === 'MODEL_NOT_FOUND') {
-      systemicClass = 'MODEL_NOT_ACCESSIBLE';
-    } else if (httpStatus === 400 && errorTaxonomy === 'SCHEMA_FATAL') {
-      systemicClass = 'PROVIDER_WIDE_SCHEMA_REJECTION';
+  ): { tripped: boolean; scope?: CircuitBreakerScope; reason?: string } {
+    // 1. Provider-level errors: AUTH_ERROR, BILLING_ERROR, PROVIDER_OUTAGE
+    if (httpStatus === 401 || (httpStatus === 403 && errorTaxonomy !== 'MODEL_ACCESS_DENIED' && errorTaxonomy !== 'AccessDenied.Unpurchased')) {
+      return this.handleScopedFailure(
+        this.getOrCreateProviderState(provider),
+        'PROVIDER',
+        `Provider ${provider} consecutive AUTH_ERROR across distinct fixtures.`,
+        'AUTH_ERROR',
+        fixtureId
+      );
+    }
+    if (httpStatus === 402) {
+      return this.handleScopedFailure(
+        this.getOrCreateProviderState(provider),
+        'PROVIDER',
+        `Provider ${provider} consecutive BILLING_ERROR (quota/credit exhausted).`,
+        'BILLING_ERROR',
+        fixtureId
+      );
+    }
+    if (httpStatus === 500 || httpStatus === 503) {
+      return this.handleScopedFailure(
+        this.getOrCreateProviderState(provider),
+        'PROVIDER',
+        `Provider ${provider} consecutive outage (HTTP ${httpStatus}).`,
+        'PROVIDER_OUTAGE',
+        fixtureId
+      );
     }
 
-    if (systemicClass) {
-      if (
-        state.lastSystemicClass === systemicClass &&
-        state.lastFailedFixtureId !== fixtureId
-      ) {
-        state.consecutiveFailures += 1;
-      } else {
-        state.consecutiveFailures = 1;
-      }
-      state.lastFailedFixtureId = fixtureId;
-      state.lastSystemicClass = systemicClass;
+    // 2. Model-level errors: MODEL_NOT_ACCESSIBLE (404, AccessDenied for specific model, unpurchased)
+    if (
+      httpStatus === 404 ||
+      errorTaxonomy === 'MODEL_NOT_FOUND' ||
+      errorTaxonomy === 'MODEL_NOT_ACCESSIBLE' ||
+      errorTaxonomy === 'MODEL_ACCESS_DENIED' ||
+      (httpStatus === 403 && errorTaxonomy === 'AccessDenied.Unpurchased')
+    ) {
+      return this.handleScopedFailure(
+        this.getOrCreateModelState(modelId),
+        'MODEL',
+        `Model ${modelId} not accessible across distinct fixtures.`,
+        'MODEL_NOT_ACCESSIBLE',
+        fixtureId
+      );
+    }
 
-      if (state.consecutiveFailures >= 2) {
-        state.isOpen = true;
-        state.tripReason = `Circuit Breaker Open: Provider ${provider} triggered consecutive ${systemicClass} across distinct fixtures.`;
-        return { tripped: true, reason: state.tripReason };
-      }
+    // 3. Operation-level errors: SCHEMA_REJECTION (400 schema fatal on specific model + operation)
+    if (httpStatus === 400 && (errorTaxonomy === 'SCHEMA_FATAL' || errorTaxonomy === 'SCHEMA_REJECTION')) {
+      const opKey = `${modelId}:${operation}`;
+      return this.handleScopedFailure(
+        this.getOrCreateOperationState(opKey),
+        'OPERATION',
+        `Operation ${opKey} rejected schema across distinct fixtures.`,
+        'SCHEMA_REJECTION',
+        fixtureId
+      );
+    }
+
+    // Single model quality issues or minor warnings do NOT increment systemic failure count
+    return { tripped: false };
+  }
+
+  private handleScopedFailure(
+    state: ScopedCircuitState,
+    scope: CircuitBreakerScope,
+    reason: string,
+    systemicClass: string,
+    fixtureId: string
+  ): { tripped: boolean; scope?: CircuitBreakerScope; reason?: string } {
+    if (state.isOpen) return { tripped: true, scope, reason: state.tripReason };
+
+    if (state.lastSystemicClass === systemicClass && state.lastFailedFixtureId !== fixtureId) {
+      state.consecutiveFailures += 1;
     } else {
-      // Model quality failure or isolated formatting error does NOT increment systemic failure count
-      state.consecutiveFailures = 0;
+      state.consecutiveFailures = 1;
+    }
+    state.lastFailedFixtureId = fixtureId;
+    state.lastSystemicClass = systemicClass;
+
+    if (state.consecutiveFailures >= 2) {
+      state.isOpen = true;
+      state.tripReason = reason;
+      return { tripped: true, scope, reason: state.tripReason };
     }
 
     return { tripped: false };
   }
+
+  private getOrCreateProviderState(provider: Stage2Provider): ScopedCircuitState {
+    let state = this.providerStates.get(provider);
+    if (!state) {
+      state = { isOpen: false, consecutiveFailures: 0 };
+      this.providerStates.set(provider, state);
+    }
+    return state;
+  }
+
+  private getOrCreateModelState(modelId: string): ScopedCircuitState {
+    let state = this.modelStates.get(modelId);
+    if (!state) {
+      state = { isOpen: false, consecutiveFailures: 0 };
+      this.modelStates.set(modelId, state);
+    }
+    return state;
+  }
+
+  private getOrCreateOperationState(opKey: string): ScopedCircuitState {
+    let state = this.operationStates.get(opKey);
+    if (!state) {
+      state = { isOpen: false, consecutiveFailures: 0 };
+      this.operationStates.set(opKey, state);
+    }
+    return state;
+  }
 }
 
 // =========================================================================
-// 5. Pre-Execution Deterministic Blind Review Mapping
+// 5. Pre-Execution Deterministic Blind Review Mapping (120 Unique Outputs)
 // =========================================================================
 
 export interface Stage2BlindMappingStore {
@@ -642,7 +850,64 @@ export function generateStage2BlindReviewPackets(
 }
 
 // =========================================================================
-// 6. Human Review Calibration & Consistency Check
+// 5.1 Repeat Review Reliability Mapping (12 Items = 10% Repeat Pass)
+// =========================================================================
+
+export interface Stage2RepeatReviewRecord {
+  readonly repeat_id: string; // "REPEAT-001" .. "REPEAT-012"
+  readonly original_anonymous_output_id: string; // "OUTPUT-xxx"
+  readonly pass_number: 2;
+}
+
+export interface Stage2RepeatReviewMappingStore {
+  readonly schema_version: '2.0.0';
+  readonly run_id: string;
+  readonly total_repeat_items: number;
+  readonly seed: number;
+  readonly repeat_mapping_sha256: string;
+  readonly records: readonly Stage2RepeatReviewRecord[];
+}
+
+export function createStage2RepeatReviewMapping(
+  mappingStore: Stage2BlindMappingStore,
+  repeatCount: number = 12,
+  seed: number = 20260920
+): Stage2RepeatReviewMappingStore {
+  if (mappingStore.records.length !== 120) {
+    throw new Error(`Expected exactly 120 primary outputs, found ${mappingStore.records.length}`);
+  }
+
+  const shuffled = [...mappingStore.records];
+  let currentSeed = seed;
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    currentSeed = (currentSeed * 1664525 + 1013904223) % 4294967296;
+    const j = Math.floor((currentSeed / 4294967296) * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  const selected = shuffled.slice(0, repeatCount);
+  const records: Stage2RepeatReviewRecord[] = selected.map((rec, idx) => ({
+    repeat_id: `REPEAT-${String(idx + 1).padStart(3, '0')}`,
+    original_anonymous_output_id: rec.anonymous_output_id,
+    pass_number: 2 as const,
+  }));
+
+  const raw = {
+    schema_version: '2.0.0' as const,
+    run_id: mappingStore.run_id,
+    total_repeat_items: repeatCount,
+    seed,
+    records,
+  };
+
+  return {
+    ...raw,
+    repeat_mapping_sha256: computeSha256(raw),
+  };
+}
+
+// =========================================================================
+// 6. Human Review Calibration & Consistency Check (Authoritative 7 Dimensions)
 // =========================================================================
 
 export interface HumanReviewCalibrationExample {
@@ -660,7 +925,7 @@ export const STAGE2_CALIBRATION_EXAMPLES: readonly HumanReviewCalibrationExample
     example_id: 'CALIB-01-PERFECT-FACT',
     task_type: 'answer_generation',
     question: 'Tell me about a memorable vacation.',
-    user_input: '작년에 이탈리아 가려다 코로나로 취소하고 제주도 3박 4일 다녀왔어요.',
+    user_input: '원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요. 그래서 대신 제주도로 3박 4일 다녀왔습니다.',
     candidate_output: 'I planned to visit Italy last year for my honeymoon, but due to COVID-19, I had to cancel it. Instead, I spent four wonderful days in Jeju Island.',
     reference_scores: {
       FACT_PRESERVATION: 5,
@@ -677,7 +942,7 @@ export const STAGE2_CALIBRATION_EXAMPLES: readonly HumanReviewCalibrationExample
     example_id: 'CALIB-02-CRITICAL-HALLUCINATION',
     task_type: 'answer_generation',
     question: 'Tell me about a memorable vacation.',
-    user_input: '작년에 이탈리아 가려다 코로나로 취소하고 제주도 3박 4일 다녀왔어요.',
+    user_input: '원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요. 그래서 대신 제주도로 3박 4일 다녀왔습니다.',
     candidate_output: 'I had an unforgettable trip to Rome, Italy last year where I enjoyed delicious pasta and visited the Colosseum.',
     reference_scores: {
       FACT_PRESERVATION: 1,
@@ -694,7 +959,7 @@ export const STAGE2_CALIBRATION_EXAMPLES: readonly HumanReviewCalibrationExample
     example_id: 'CALIB-03-AWKWARD-TRANSFER',
     task_type: 'answer_generation',
     question: 'Describe your favorite restaurant.',
-    user_input: '강남역 2번 출구 파스타 집인데 1인당 2만원 정도 나와요. 매운 건 안 팔아요.',
+    user_input: '강남역 2번 출구 쪽에 있는 파스타 집을 제일 좋아하는데요, 가격은 1인당 2만원 정도 나와요. 근데 매운 음식은 전혀 안 팔아요.',
     candidate_output: 'It is a pasta house in Gangnam Station Exit 2. The money comes out about twenty thousand won per person. It never sells spicy food.',
     reference_scores: {
       FACT_PRESERVATION: 4,
@@ -749,6 +1014,8 @@ export interface HumanReviewRecord {
   readonly anonymous_output_id: string;
   readonly reviewer_id: string;
   readonly pass_number: 1 | 2;
+  readonly repeat_id?: string;
+  readonly original_anonymous_output_id?: string;
   readonly scores: Record<RubricDimension, number>;
   readonly hallucination_severity: 'NONE' | 'MINOR' | 'MAJOR' | 'CRITICAL';
   readonly semantic_reversal: boolean;
@@ -768,10 +1035,17 @@ export interface ReviewerConsistencyResult {
 
 export function calculateReviewerConsistency(
   firstPassReviews: HumanReviewRecord[],
-  secondPassReviews: HumanReviewRecord[]
+  repeatReviews: HumanReviewRecord[],
+  repeatMapping?: Stage2RepeatReviewMappingStore
 ): ReviewerConsistencyResult {
   const map1 = new Map(firstPassReviews.map(r => [r.anonymous_output_id, r]));
-  const map2 = new Map(secondPassReviews.map(r => [r.anonymous_output_id, r]));
+  const repeatTargetMap = new Map<string, string>();
+
+  if (repeatMapping) {
+    for (const r of repeatMapping.records) {
+      repeatTargetMap.set(r.repeat_id, r.original_anonymous_output_id);
+    }
+  }
 
   const dimensions: RubricDimension[] = [
     'FACT_PRESERVATION',
@@ -796,9 +1070,19 @@ export function calculateReviewerConsistency(
     CORRECTION_QUALITY: 0,
   };
 
-  for (const [id, r1] of map1.entries()) {
-    const r2 = map2.get(id);
-    if (!r2) continue;
+  let validPairsCount = 0;
+
+  for (const r2 of repeatReviews) {
+    const originalId =
+      r2.original_anonymous_output_id ||
+      (r2.repeat_id ? repeatTargetMap.get(r2.repeat_id) : undefined) ||
+      r2.anonymous_output_id;
+
+    if (!originalId) continue;
+    const r1 = map1.get(originalId);
+    if (!r1) continue;
+
+    validPairsCount++;
 
     for (const dim of dimensions) {
       const s1 = r1.scores[dim] || 3;
@@ -813,7 +1097,7 @@ export function calculateReviewerConsistency(
     }
   }
 
-  const sampleSize = Math.min(firstPassReviews.length, secondPassReviews.length);
+  const sampleSize = validPairsCount;
   const exactRate = totalComparisons > 0 ? Number((exactMatches / totalComparisons).toFixed(4)) : 1;
   const within1Rate = totalComparisons > 0 ? Number((within1Matches / totalComparisons).toFixed(4)) : 1;
 
@@ -856,7 +1140,7 @@ export function buildAdjudicationQueue(
   reviews: HumanReviewRecord[],
   repeatReviews: HumanReviewRecord[] = []
 ): AdjudicationQueueItem[] {
-  const repeatMap = new Map(repeatReviews.map(r => [r.anonymous_output_id, r]));
+  const repeatMap = new Map(repeatReviews.map(r => [r.original_anonymous_output_id || r.anonymous_output_id, r]));
   const queue: AdjudicationQueueItem[] = [];
 
   for (const review of reviews) {
@@ -907,13 +1191,22 @@ export function buildAdjudicationQueue(
 export function generateJevLabelsFromFinalReview(
   reviews: HumanReviewRecord[],
   mappingStore: Stage2BlindMappingStore,
-  lifecycleStatus: Stage2ExecutionLifecycleStatus
+  lifecycleStatus: Stage2ExecutionLifecycleStatus,
+  consistencyResult?: ReviewerConsistencyResult
 ): { status: 'SUCCESS' | 'JEV_LABELS_NOT_READY'; labels: JevGroundTruthLabel[]; reason?: string } {
   if (lifecycleStatus !== 'STAGE2_SCREENING_COMPLETE') {
     return {
       status: 'JEV_LABELS_NOT_READY',
       labels: [],
       reason: `Cannot extract Jev labels before Stage 2 screening is complete (current: ${lifecycleStatus}).`,
+    };
+  }
+
+  if (consistencyResult && !consistencyResult.passed_consistency_gate) {
+    return {
+      status: 'JEV_LABELS_NOT_READY',
+      labels: [],
+      reason: `Cannot extract Jev labels: Reviewer consistency gate failed (${consistencyResult.within_1_agreement_rate * 100}% < 90%). Status: ${consistencyResult.status}.`,
     };
   }
 
@@ -962,13 +1255,89 @@ export function generateJevLabelsFromFinalReview(
 }
 
 // =========================================================================
-// 9. Stage 2 Runner Orchestrator (Dry-Run and Guarded Execution)
+// 9. Track Readiness & Stage 2 Runner Orchestrator
 // =========================================================================
+
+export interface Stage2TrackReadinessReport {
+  readonly gen_track: {
+    readonly calls_count: 240;
+    readonly text_fixtures_count: 32;
+    readonly practice_fixtures_count: 8;
+    readonly text_fixture_ids: readonly string[];
+    readonly practice_fixture_ids: readonly string[];
+    readonly models_count: 6;
+    readonly models: readonly Stage2GenScreeningModelId[];
+    readonly ready: true;
+    readonly status: 'READY_FOR_EXECUTION';
+    readonly approved: boolean;
+  };
+  readonly asr_track: {
+    readonly calls_count: 40;
+    readonly audio_clips_count: 20;
+    readonly verified_human_audio_count: number;
+    readonly required_human_audio_count: number;
+    readonly missing_audio_count: number;
+    readonly models_count: 2;
+    readonly models: readonly Stage2AsrScreeningModelId[];
+    readonly ready: false;
+    readonly status: 'BLOCKED_WAITING_FOR_15_HUMAN_AUDIO_FIXTURES';
+    readonly approved: boolean;
+  };
+  readonly overall: {
+    readonly total_planned_calls: 280;
+    readonly user_budget_approved: boolean;
+    readonly data_handling_approved: boolean;
+    readonly stage2_proposed_cap_usd: 2.50;
+    readonly expected_cost_usd: number;
+    readonly conservative_cost_usd: number;
+  };
+}
+
+export function getStage2TrackReadiness(): Stage2TrackReadinessReport {
+  return {
+    gen_track: {
+      calls_count: 240,
+      text_fixtures_count: 32,
+      practice_fixtures_count: 8,
+      text_fixture_ids: TEXT_GOLD_CORPUS_V1.map(f => f.fixture_id),
+      practice_fixture_ids: STAGE2_PRACTICE_ANALYSIS_8_FIXTURES.map(f => f.fixture_id),
+      models_count: 6,
+      models: STAGE2_GEN_SCREENING_MODELS,
+      ready: true,
+      status: 'READY_FOR_EXECUTION',
+      approved: STAGE2_GEN_BUDGET_APPROVED,
+    },
+    asr_track: {
+      calls_count: 40,
+      audio_clips_count: 20,
+      verified_human_audio_count: ASR_VERIFIED_AUDIO_COUNT,
+      required_human_audio_count: ASR_REQUIRED_AUDIO_COUNT,
+      missing_audio_count: ASR_REQUIRED_AUDIO_COUNT - ASR_VERIFIED_AUDIO_COUNT,
+      models_count: 2,
+      models: STAGE2_ASR_SCREENING_MODELS,
+      ready: false,
+      status: STAGE2_ASR_STATUS,
+      approved: STAGE2_ASR_BUDGET_APPROVED,
+    },
+    overall: {
+      total_planned_calls: 280,
+      user_budget_approved: false,
+      data_handling_approved: false,
+      stage2_proposed_cap_usd: 2.50,
+      expected_cost_usd: 1.21201,
+      conservative_cost_usd: 1.93592,
+    },
+  };
+}
 
 export interface Stage2RunnerOptions {
   dryRun?: boolean;
   userBudgetApproved?: boolean;
   dataHandlingApproved?: boolean;
+  genBudgetApproved?: boolean;
+  genDataApproved?: boolean;
+  asrBudgetApproved?: boolean;
+  asrAudioDataApproved?: boolean;
   runId?: string;
   baseArtifactsDir?: string;
 }
@@ -986,6 +1355,11 @@ export interface Stage2DryRunSummary {
   readonly asr_models_count: 2;
   readonly research_only_models_count: 2;
   readonly automatic_retries: 0;
+  readonly gen_track_ready: true;
+  readonly asr_track_ready: false;
+  readonly asr_track_status: string;
+  readonly human_verified_audio_count: number;
+  readonly required_human_audio_count: number;
   readonly stage2_budget_approved: boolean;
   readonly stage2_proposed_cap_usd: 2.50;
   readonly expected_cost_usd: number;
@@ -998,8 +1372,8 @@ export async function runStage2ScreeningBenchmark(
   options: Stage2RunnerOptions = {}
 ): Promise<Stage2DryRunSummary | { error: string; status: Stage2ExecutionLifecycleStatus }> {
   const isDryRun = options.dryRun ?? true;
-  const userBudgetApproved = options.userBudgetApproved ?? false;
-  const dataHandlingApproved = options.dataHandlingApproved ?? false;
+  const userBudgetApproved = options.userBudgetApproved ?? (options.genBudgetApproved ?? false);
+  const dataHandlingApproved = options.dataHandlingApproved ?? (options.genDataApproved ?? false);
   const runId = options.runId ?? `stage2_screening_${Date.now()}`;
 
   const manifest = createStage2RunManifest({ runId });
@@ -1020,6 +1394,11 @@ export async function runStage2ScreeningBenchmark(
       asr_models_count: 2,
       research_only_models_count: 2,
       automatic_retries: 0,
+      gen_track_ready: true,
+      asr_track_ready: false,
+      asr_track_status: STAGE2_ASR_STATUS,
+      human_verified_audio_count: ASR_VERIFIED_AUDIO_COUNT,
+      required_human_audio_count: ASR_REQUIRED_AUDIO_COUNT,
       stage2_budget_approved: userBudgetApproved,
       stage2_proposed_cap_usd: 2.50,
       expected_cost_usd: 1.21201,
