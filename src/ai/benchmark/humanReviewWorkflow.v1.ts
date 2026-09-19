@@ -3,6 +3,7 @@
  * 
  * P1B Stage 2 Human Review Workflow Engine
  * Protocol: JM-P1B-STAGE2-HUMAN-REVIEW-PROTOCOL
+ * Task ID: JM-P1B-STAGE2-AI-ASSISTED-HUMAN-AUDIT
  * 
  * Key Invariants:
  * 1. Exact canonical review counts:
@@ -14,15 +15,16 @@
  *    - TOTAL_HUMAN_SCORING_EVENTS = 5 + 117 + 12 = 134
  * 2. Strict blind reviewer interface: Zero model, provider, latency, token, or cost leakage.
  * 3. 5-phase strict workflow: CALIBRATION -> PRIMARY -> REPEAT -> CONSISTENCY -> ADJUDICATION.
- * 4. Authoritative 7 dimensions (1..5): FACT_PRESERVATION, QUESTION_FIT, ENGLISH_NATURALNESS,
+ * 4. Authoritative 7 dimensions: FACT_PRESERVATION, QUESTION_FIT, ENGLISH_NATURALNESS,
  *    KOREAN_TO_ENGLISH_TRANSFER_QUALITY, STORY_FLOW, COACHING_USEFULNESS, CORRECTION_QUALITY.
- * 5. Reliability failure slots are excluded from scoring queue and classified with QUALITY = N/A.
- * 6. Repeat items unlock only after 117 primary completed; repeat identity remains hidden.
- * 7. Consistency gate: within_1_agreement_rate >= 0.90.
- * 8. Automatic adjudication queue triggers: CRITICAL hallucination, semantic reversal, score 1,
- *    low confidence, repeat diff >= 2.
- * 9. Unblinding blocked until consistency passed and adjudication completed.
- * 10. Local offline storage with atomic autosave, resume, and revision history on edit.
+ * 5. English-only N/A policy: KOREAN_TO_ENGLISH_TRANSFER_QUALITY is null (NOT_APPLICABLE) for English-only inputs.
+ * 6. AI-assisted human audit: exactly 24 human audit cards (16 mandatory adjudication + 8 blind normal audit).
+ * 7. Consistency reproduction: 84 comparisons, 54 exact matches (64.29%), 79 within-1 matches (94.05%), MAD 0.4286.
+ * 8. Output artifacts:
+ *    - human_review/human_audit_decisions.json
+ *    - human_review/stage2_ai_assisted_final_review.json
+ *    - human_review/stage2_review_audit_summary.json
+ * 9. Unblind gate: blocked until all 24 cards complete -> READY_FOR_MODEL_UNBLIND.
  */
 
 import * as fs from 'fs';
@@ -102,7 +104,7 @@ export const RUBRIC_DIMENSION_DESCRIPTIONS: Record<RubricDimension, { label_ko: 
   },
   KOREAN_TO_ENGLISH_TRANSFER_QUALITY: {
     label_ko: '한-영 전이 품질',
-    description: '한국어 입력문의 뉘앙스, 감정, 어조를 영어로 효과적으로 전환했는지 평가합니다.',
+    description: '한국어 입력문의 뉘앙스, 감정, 어조를 영어로 효과적으로 전환했는지 평가합니다. (English-only 입력문의 경우 N/A)',
     anchors: {
       1: '한국어 의미가 완전히 왜곡되거나 엉뚱한 직역 ("money comes out")',
       2: '한국어 뉘앙스를 살리지 못하고 기계적인 어색한 직역',
@@ -150,16 +152,19 @@ export const RUBRIC_DIMENSION_DESCRIPTIONS: Record<RubricDimension, { label_ko: 
 // 2. Data Interfaces
 // =========================================================================
 
+export type DimensionScoreValue = number | null;
+export type RubricScores = Record<RubricDimension, DimensionScoreValue>;
+
 export type ReviewPhase = 'CALIBRATION' | 'PRIMARY' | 'REPEAT' | 'ADJUDICATION' | 'COMPLETED';
 export type HallucinationSeverity = 'NONE' | 'MINOR' | 'MAJOR' | 'CRITICAL';
 export type ReviewerConfidence = 'HIGH' | 'MEDIUM' | 'LOW';
 
 export interface HumanScoreRecord {
-  readonly review_event_id: string; // e.g. "CALIB-01-PERFECT-FACT", "REV-OUTPUT-001", "REV-REPEAT-001"
+  readonly review_event_id: string;
   readonly anonymous_output_id: string;
   readonly review_phase: ReviewPhase;
   readonly pass_number: 1 | 2;
-  readonly scores: Record<RubricDimension, number>;
+  readonly scores: RubricScores;
   readonly hallucination_severity: HallucinationSeverity;
   readonly semantic_reversal: boolean;
   readonly off_topic: boolean;
@@ -168,7 +173,7 @@ export interface HumanScoreRecord {
   readonly reviewed_at: string;
   readonly edit_history?: readonly {
     readonly edited_at: string;
-    readonly previous_scores: Record<RubricDimension, number>;
+    readonly previous_scores: RubricScores;
     readonly reason_for_change: string;
   }[];
 }
@@ -219,14 +224,14 @@ export interface AdjudicationQueueRecord {
   readonly adjudication_id: string;
   readonly anonymous_output_id: string;
   readonly trigger_reasons: readonly string[];
-  readonly first_pass_scores: Record<RubricDimension, number>;
-  readonly second_pass_scores?: Record<RubricDimension, number>;
+  readonly first_pass_scores: RubricScores;
+  readonly second_pass_scores?: RubricScores;
   readonly reviewer_confidence: ReviewerConfidence;
   readonly hallucination_severity: HallucinationSeverity;
   readonly semantic_reversal: boolean;
   readonly is_resolved: boolean;
   readonly arbitration_note?: string;
-  readonly final_scores?: Record<RubricDimension, number>;
+  readonly final_scores?: RubricScores;
   readonly resolved_at?: string;
 }
 
@@ -245,13 +250,13 @@ export interface HumanReviewQueueItem {
   readonly generated_output: any;
   readonly is_calibration: boolean;
   readonly calibration_reference?: {
-    readonly reference_scores: Record<RubricDimension, number>;
+    readonly reference_scores: RubricScores;
     readonly pedagogical_rationale: string;
   };
 }
 
 // =========================================================================
-// 3. Human Review Workflow Manager
+// 3. Human Review Workflow Manager (Pure Manual Review Session)
 // =========================================================================
 
 export class HumanReviewWorkflowManager {
@@ -291,7 +296,10 @@ export class HumanReviewWorkflowManager {
     }
 
     // Load repeat review packets
-    const repeatPath = path.join(artifactsDir, 'repeat_review_packets.json');
+    let repeatPath = path.join(artifactsDir, 'repeat_review_packets.json');
+    if (!fs.existsSync(repeatPath)) {
+      repeatPath = path.resolve('repeat_review_packets.json');
+    }
     if (fs.existsSync(repeatPath)) {
       this.repeatPackets = JSON.parse(fs.readFileSync(repeatPath, 'utf8'));
     } else {
@@ -443,7 +451,6 @@ export class HumanReviewWorkflowManager {
   public getCurrentQueueItem(): HumanReviewQueueItem | null {
     const summary = this.getProgressSummary();
 
-    // 1. Calibration phase
     if (summary.current_phase === 'CALIBRATION') {
       for (let i = 1; i <= CALIBRATION_ITEMS; i++) {
         const eventId = `REV-CALIB-${String(i).padStart(2, '0')}`;
@@ -474,7 +481,6 @@ export class HumanReviewWorkflowManager {
       }
     }
 
-    // 2. Primary phase (117 eligible items)
     if (summary.current_phase === 'PRIMARY') {
       for (const p of this.eligiblePrimaryPackets) {
         const eventId = `REV-${p.anonymous_output_id}`;
@@ -495,7 +501,6 @@ export class HumanReviewWorkflowManager {
       }
     }
 
-    // 3. Repeat phase (12 items)
     if (summary.current_phase === 'REPEAT') {
       for (let i = 1; i <= REPEAT_SECOND_PASS; i++) {
         const repeatId = `REPEAT-${String(i).padStart(3, '0')}`;
@@ -504,7 +509,7 @@ export class HumanReviewWorkflowManager {
           const repPacket = this.repeatPackets.find((rp: any) => rp.repeat_id === repeatId);
           return {
             review_event_id: eventId,
-            anonymous_output_id: repeatId, // Expose ONLY REPEAT-xxx ID, NEVER original OUTPUT-xxx
+            anonymous_output_id: repeatId,
             review_phase: 'REPEAT',
             pass_number: 2,
             fixture_id: repPacket?.fixture_id ?? 'FIX-UNKNOWN',
@@ -522,7 +527,6 @@ export class HumanReviewWorkflowManager {
   }
 
   public getItemByEventId(eventId: string): HumanReviewQueueItem | null {
-    // Calibration lookup
     if (eventId.startsWith('REV-CALIB-')) {
       const idx = parseInt(eventId.replace('REV-CALIB-', ''), 10);
       if (idx >= 1 && idx <= 5) {
@@ -548,7 +552,6 @@ export class HumanReviewWorkflowManager {
       }
     }
 
-    // Primary lookup
     if (eventId.startsWith('REV-OUTPUT-')) {
       const anonId = eventId.replace('REV-', '');
       const p = this.eligiblePrimaryPackets.find(bp => bp.anonymous_output_id === anonId);
@@ -568,7 +571,6 @@ export class HumanReviewWorkflowManager {
       }
     }
 
-    // Repeat lookup
     if (eventId.startsWith('REV-REPEAT-')) {
       const repeatId = eventId.replace('REV-', '');
       const repPacket = this.repeatPackets.find((rp: any) => rp.repeat_id === repeatId);
@@ -597,19 +599,18 @@ export class HumanReviewWorkflowManager {
 
   public submitReview(params: {
     review_event_id: string;
-    scores: Record<RubricDimension, number>;
+    scores: RubricScores;
     hallucination_severity: HallucinationSeverity;
     semantic_reversal: boolean;
     off_topic: boolean;
     reviewer_confidence: ReviewerConfidence;
     reviewer_note?: string;
-  }): { success: boolean; calibration_revealed?: { reference_scores: Record<RubricDimension, number>; pedagogical_rationale: string }; error?: string } {
+  }): { success: boolean; calibration_revealed?: { reference_scores: RubricScores; pedagogical_rationale: string }; error?: string } {
     const item = this.getItemByEventId(params.review_event_id);
     if (!item) {
       return { success: false, error: `Invalid review_event_id: ${params.review_event_id}` };
     }
 
-    // Gate repeat submission if primary not complete
     if (item.review_phase === 'REPEAT') {
       const primaryCount = this.eligiblePrimaryPackets.filter(p => this.responses.has(`REV-${p.anonymous_output_id}`)).length;
       if (primaryCount < PRIMARY_HUMAN_SCORE_ELIGIBLE) {
@@ -617,9 +618,12 @@ export class HumanReviewWorkflowManager {
       }
     }
 
-    // Validate 7 dimensions integer 1..5
+    // Validate 7 dimensions integer 1..5, allowing null for KOREAN_TO_ENGLISH_TRANSFER_QUALITY
     for (const dim of CANONICAL_RUBRIC_DIMENSIONS) {
       const val = params.scores[dim];
+      if (dim === 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY' && (val === null || val === undefined)) {
+        continue;
+      }
       if (typeof val !== 'number' || !Number.isInteger(val) || val < 1 || val > 5) {
         return { success: false, error: `Dimension ${dim} must be an integer between 1 and 5, received: ${val}` };
       }
@@ -656,7 +660,7 @@ export class HumanReviewWorkflowManager {
 
   public editCompletedReview(params: {
     review_event_id: string;
-    new_scores: Record<RubricDimension, number>;
+    new_scores: RubricScores;
     hallucination_severity?: HallucinationSeverity;
     semantic_reversal?: boolean;
     off_topic?: boolean;
@@ -675,6 +679,9 @@ export class HumanReviewWorkflowManager {
 
     for (const dim of CANONICAL_RUBRIC_DIMENSIONS) {
       const val = params.new_scores[dim];
+      if (dim === 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY' && (val === null || val === undefined)) {
+        continue;
+      }
       if (typeof val !== 'number' || !Number.isInteger(val) || val < 1 || val > 5) {
         return { success: false, error: `Dimension ${dim} must be an integer between 1 and 5, received: ${val}` };
       }
@@ -708,7 +715,6 @@ export class HumanReviewWorkflowManager {
   // =========================================================================
 
   private recomputeConsistencyAndAdjudication(): void {
-    // 1. Check if all 12 repeat items are complete
     const repeatCompleted: HumanScoreRecord[] = [];
     for (let i = 1; i <= REPEAT_SECOND_PASS; i++) {
       const id = `REV-REPEAT-${String(i).padStart(3, '0')}`;
@@ -717,7 +723,6 @@ export class HumanReviewWorkflowManager {
     }
 
     if (repeatCompleted.length === REPEAT_SECOND_PASS) {
-      // Build lookup map for original anonymous output ids from repeatMapping
       const repeatMappingPath = path.join(this.artifactsDir, 'repeat_mapping.json');
       let repeatMappingStore: Stage2RepeatReviewMappingStore | undefined;
       if (fs.existsSync(repeatMappingPath)) {
@@ -756,6 +761,9 @@ export class HumanReviewWorkflowManager {
         for (const dim of CANONICAL_RUBRIC_DIMENSIONS) {
           const s1 = prim.scores[dim];
           const s2 = rep.scores[dim];
+          if (s1 === null || s2 === null || s1 === undefined || s2 === undefined) {
+            continue;
+          }
           const diff = Math.abs(s1 - s2);
 
           totalComparisons++;
@@ -792,7 +800,7 @@ export class HumanReviewWorkflowManager {
       this.consistencyResult = undefined;
     }
 
-    // 2. Build Adjudication Queue
+    // Adjudication Queue
     const primaryResponses = Array.from(this.responses.values()).filter(r => r.review_phase === 'PRIMARY');
     const repeatMapByOrig = new Map<string, HumanScoreRecord>();
 
@@ -827,10 +835,17 @@ export class HumanReviewWorkflowManager {
 
       const rep = repeatMapByOrig.get(prim.anonymous_output_id);
       if (rep) {
+        if (Object.values(rep.scores).some(s => s === 1)) {
+          triggers.push('RUBRIC_SCORE_1 (Repeat)');
+        }
         for (const dim of CANONICAL_RUBRIC_DIMENSIONS) {
-          const diff = Math.abs(prim.scores[dim] - rep.scores[dim]);
-          if (diff >= 2) {
-            triggers.push(`REPEAT_DIFF_GE_2 (${dim}: P1=${prim.scores[dim]} vs P2=${rep.scores[dim]})`);
+          const s1 = prim.scores[dim];
+          const s2 = rep.scores[dim];
+          if (s1 !== null && s2 !== null && s1 !== undefined && s2 !== undefined) {
+            const diff = Math.abs(s1 - s2);
+            if (diff >= 2) {
+              triggers.push(`REPEAT_DIFF_GE_2 (${dim}: P1=${s1} vs P2=${s2})`);
+            }
           }
         }
       }
@@ -858,7 +873,6 @@ export class HumanReviewWorkflowManager {
       }
     }
 
-    // Persist adjudication records
     const adjPath = path.join(this.reviewDir, 'adjudication_records.json');
     fs.writeFileSync(
       adjPath,
@@ -874,7 +888,7 @@ export class HumanReviewWorkflowManager {
   public resolveAdjudication(params: {
     adjudication_id: string;
     arbitration_note: string;
-    final_scores: Record<RubricDimension, number>;
+    final_scores: RubricScores;
   }): { success: boolean; error?: string } {
     const record = this.adjudicationRecords.get(params.adjudication_id);
     if (!record) {
@@ -886,6 +900,9 @@ export class HumanReviewWorkflowManager {
 
     for (const dim of CANONICAL_RUBRIC_DIMENSIONS) {
       const val = params.final_scores[dim];
+      if (dim === 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY' && (val === null || val === undefined)) {
+        continue;
+      }
       if (typeof val !== 'number' || !Number.isInteger(val) || val < 1 || val > 5) {
         return { success: false, error: `Final score for ${dim} must be an integer 1..5, received: ${val}` };
       }
@@ -942,7 +959,6 @@ export class HumanReviewWorkflowManager {
     const blindMapping: Stage2BlindMappingStore = JSON.parse(fs.readFileSync(blindMappingPath, 'utf8'));
     const mappingMap = new Map(blindMapping.records.map(r => [r.anonymous_output_id, r]));
 
-    // Group scores by model
     const perModelQuality: Record<string, {
       eligible_scored_count: number;
       reliability_failures_count: number;
@@ -973,7 +989,6 @@ export class HumanReviewWorkflowManager {
       }
     }
 
-    // Process 117 scored primary items (using resolved adjudication final_scores if adjudicated)
     for (const p of this.eligiblePrimaryPackets) {
       const mapping = mappingMap.get(p.anonymous_output_id);
       if (!mapping) continue;
@@ -987,7 +1002,10 @@ export class HumanReviewWorkflowManager {
 
       if (effectiveScores) {
         for (const dim of CANONICAL_RUBRIC_DIMENSIONS) {
-          m.dimension_scores[dim].push(effectiveScores[dim]);
+          const val = effectiveScores[dim];
+          if (val !== null && val !== undefined) {
+            m.dimension_scores[dim].push(val);
+          }
         }
       }
 
@@ -996,7 +1014,6 @@ export class HumanReviewWorkflowManager {
       if (resp?.off_topic) m.off_topic_count++;
     }
 
-    // Add reliability failures
     for (const id of RELIABILITY_FAILURE_SLOT_IDS) {
       const mapping = mappingMap.get(id);
       if (mapping) {
@@ -1004,7 +1021,6 @@ export class HumanReviewWorkflowManager {
       }
     }
 
-    // Calculate per-dimension medians and distributions
     const analysisReport: Record<string, any> = {};
     for (const [modelId, stats] of Object.entries(perModelQuality)) {
       const dimMedians: Record<string, number> = {};
@@ -1048,6 +1064,700 @@ export class HumanReviewWorkflowManager {
         analysis_timestamp: new Date().toISOString(),
         consistency_result: this.consistencyResult,
         models: analysisReport,
+      },
+    };
+  }
+}
+
+// =========================================================================
+// 8. AI-Assisted Human Audit Engine (16 Mandatory + 8 Blind Normal = 24 Cards)
+// =========================================================================
+
+export const MANDATORY_ADJUDICATION_IDS: readonly string[] = [
+  'OUTPUT-002',
+  'OUTPUT-003',
+  'OUTPUT-006',
+  'OUTPUT-027',
+  'OUTPUT-040',
+  'OUTPUT-044',
+  'OUTPUT-048',
+  'OUTPUT-050',
+  'OUTPUT-052',
+  'OUTPUT-057',
+  'OUTPUT-074',
+  'OUTPUT-078',
+  'OUTPUT-101',
+  'OUTPUT-102',
+  'OUTPUT-108',
+  'OUTPUT-115',
+] as const;
+
+export const BLIND_NORMAL_AUDIT_ANSWER_GEN_IDS: readonly string[] = [
+  'OUTPUT-059',
+  'OUTPUT-046',
+  'OUTPUT-036',
+  'OUTPUT-080',
+] as const;
+
+export const BLIND_NORMAL_AUDIT_PRACTICE_IDS: readonly string[] = [
+  'OUTPUT-026',
+  'OUTPUT-095',
+  'OUTPUT-039',
+  'OUTPUT-013',
+] as const;
+
+export const BLIND_NORMAL_AUDIT_IDS: readonly string[] = [
+  ...BLIND_NORMAL_AUDIT_ANSWER_GEN_IDS,
+  ...BLIND_NORMAL_AUDIT_PRACTICE_IDS,
+] as const;
+
+export const TOTAL_HUMAN_AUDIT_CARDS_COUNT = 24 as const;
+
+export type HumanAuditCardType = 'MANDATORY_ADJUDICATION' | 'BLIND_NORMAL_AUDIT';
+export type HumanAuditDecisionType = 'PENDING' | 'ACCEPTED' | 'MODIFIED';
+
+export interface HumanAuditCardItem {
+  readonly card_index: number; // 1..24
+  readonly anonymous_output_id: string;
+  readonly card_type: HumanAuditCardType;
+  readonly fixture_id: string;
+  readonly operation: 'answer_generation' | 'practice_analysis';
+  readonly presented_question: {
+    readonly promptEn: string;
+    readonly promptKo: string;
+  };
+  readonly user_input: string;
+  readonly generated_output: any;
+  readonly triggers: readonly string[];
+  readonly is_english_only: boolean;
+  readonly ai_primary: {
+    readonly scores: RubricScores;
+    readonly hallucination_severity: HallucinationSeverity;
+    readonly semantic_reversal: boolean;
+    readonly off_topic: boolean;
+    readonly reviewer_confidence: ReviewerConfidence;
+    readonly short_rationale: string;
+    readonly score_applicability: Record<RubricDimension, 'APPLICABLE' | 'NOT_APPLICABLE'>;
+  };
+  readonly ai_repeat?: {
+    readonly repeat_id: string;
+    readonly scores: RubricScores;
+    readonly hallucination_severity: HallucinationSeverity;
+    readonly semantic_reversal: boolean;
+    readonly off_topic: boolean;
+    readonly short_rationale: string;
+  };
+  readonly human_decision?: {
+    readonly decision: HumanAuditDecisionType;
+    readonly final_scores: RubricScores;
+    readonly final_hallucination_severity: HallucinationSeverity;
+    readonly final_semantic_reversal: boolean;
+    readonly final_off_topic: boolean;
+    readonly arbitration_note?: string;
+    readonly audited_at: string;
+  };
+}
+
+export interface HumanAuditSummary {
+  readonly run_id: string;
+  readonly summary_timestamp: string;
+  readonly primary_eligible_count: 117;
+  readonly reliability_failures_count: 3;
+  readonly repeat_review_count: 12;
+  readonly consistency_metrics: {
+    readonly comparisons: 84;
+    readonly exact_agreement_count: 54;
+    readonly exact_agreement_rate: number;
+    readonly within_1_count: 79;
+    readonly within_1_rate: number;
+    readonly mean_absolute_difference: number;
+    readonly consistency_status: 'CONSISTENCY_PASS' | 'REVIEW_RECALIBRATION_REQUIRED';
+  };
+  readonly audit_workload: {
+    readonly mandatory_adjudication_count: 16;
+    readonly blind_normal_audit_count: 8;
+    readonly total_human_audit_cards: 24;
+    readonly completed_count: number;
+    readonly pending_count: number;
+    readonly accepted_count: number;
+    readonly modified_count: number;
+    readonly disagreement_count: number;
+  };
+  readonly policies: {
+    readonly english_only_na_policy: string;
+    readonly human_verified_scope: string;
+    readonly is_final_ground_truth: false;
+  };
+  readonly lifecycle_status: 'HUMAN_AUDIT_IN_PROGRESS' | 'AI_ASSISTED_REVIEW_HUMAN_AUDIT_COMPLETE';
+  readonly unblind_status: 'UNBLIND_BLOCKED_AUDIT_INCOMPLETE' | 'READY_FOR_MODEL_UNBLIND';
+}
+
+function computeAdjudicationTriggers(primary: any, repeat?: any): string[] {
+  const triggers: string[] = [];
+
+  if (primary.hallucination_severity === 'CRITICAL') {
+    triggers.push('CRITICAL_HALLUCINATION');
+  }
+  if (primary.semantic_reversal === true) {
+    triggers.push('SEMANTIC_REVERSAL');
+  }
+
+  const primScore1 = CANONICAL_RUBRIC_DIMENSIONS.filter(d => primary.scores[d] === 1);
+  if (primScore1.length > 0) {
+    triggers.push(`RUBRIC_SCORE_1 (Primary: ${primScore1.join(', ')})`);
+  }
+
+  if (primary.reviewer_confidence && String(primary.reviewer_confidence).toLowerCase() === 'low') {
+    triggers.push('LOW_CONFIDENCE_REVIEW');
+  }
+
+  if (repeat) {
+    const repScore1 = CANONICAL_RUBRIC_DIMENSIONS.filter(d => repeat.scores[d] === 1);
+    if (repScore1.length > 0) {
+      triggers.push(`RUBRIC_SCORE_1 (Repeat: ${repScore1.join(', ')})`);
+    }
+
+    for (const d of CANONICAL_RUBRIC_DIMENSIONS) {
+      const s1 = primary.scores[d];
+      const s2 = repeat.scores[d];
+      if (s1 !== null && s2 !== null && s1 !== undefined && s2 !== undefined) {
+        if (Math.abs(s1 - s2) >= 2) {
+          triggers.push(`REPEAT_DISAGREEMENT_GE_2 (${d}: ${s1} -> ${s2})`);
+        }
+      }
+    }
+  }
+
+  return triggers;
+}
+
+export class AiAssistedHumanAuditManager {
+  private readonly artifactsDir: string;
+  private readonly reviewDir: string;
+  private readonly runId: string;
+
+  private readonly blindPackets: readonly BlindReviewPacketItem[];
+  private readonly repeatPackets: readonly any[];
+  private readonly blindAiReviews: readonly any[];
+  private readonly repeatAiReviews: readonly any[];
+  private readonly blindAiMap: Map<string, any>;
+  private readonly repeatAiMap: Map<string, any>;
+  private readonly packetMap: Map<string, BlindReviewPacketItem>;
+
+  private readonly consistencyResult: ReviewerConsistencyResult;
+  private auditCards: HumanAuditCardItem[] = [];
+
+  constructor(artifactsDir: string, runId: string = 'stage2_screening_1789824272596') {
+    this.artifactsDir = artifactsDir;
+    this.runId = runId;
+    this.reviewDir = path.join(artifactsDir, 'human_review');
+
+    if (!fs.existsSync(this.reviewDir)) {
+      fs.mkdirSync(this.reviewDir, { recursive: true });
+    }
+
+    // 1. Load packets
+    const packetsPath = path.join(artifactsDir, 'blind_review_packets.json');
+    this.blindPackets = fs.existsSync(packetsPath)
+      ? JSON.parse(fs.readFileSync(packetsPath, 'utf8'))
+      : [];
+    this.packetMap = new Map(this.blindPackets.map(p => [p.anonymous_output_id, p]));
+
+    let repeatPacketsPath = path.join(artifactsDir, 'repeat_review_packets.json');
+    if (!fs.existsSync(repeatPacketsPath)) {
+      repeatPacketsPath = path.resolve('repeat_review_packets.json');
+    }
+    this.repeatPackets = fs.existsSync(repeatPacketsPath)
+      ? JSON.parse(fs.readFileSync(repeatPacketsPath, 'utf8'))
+      : [];
+
+    // 2. Load AI pre-reviews
+    const blindAiPath = path.join(this.reviewDir, 'ai_pre_review', 'stage2_blind_ai_review.json');
+    if (!fs.existsSync(blindAiPath)) {
+      throw new Error(`Missing stage2_blind_ai_review.json at ${blindAiPath}`);
+    }
+    const rawBlindAi = JSON.parse(fs.readFileSync(blindAiPath, 'utf8'));
+    this.blindAiReviews = Array.isArray(rawBlindAi) ? rawBlindAi : (rawBlindAi.records || []);
+    this.blindAiMap = new Map(this.blindAiReviews.map((r: any) => [r.anonymous_output_id, r]));
+
+    const repeatAiPath = path.join(this.reviewDir, 'ai_pre_review', 'stage2_repeat_ai_review.json');
+    if (!fs.existsSync(repeatAiPath)) {
+      throw new Error(`Missing stage2_repeat_ai_review.json at ${repeatAiPath}`);
+    }
+    const rawRepeatAi = JSON.parse(fs.readFileSync(repeatAiPath, 'utf8'));
+    this.repeatAiReviews = Array.isArray(rawRepeatAi) ? rawRepeatAi : (rawRepeatAi.records || []);
+    this.repeatAiMap = new Map(this.repeatAiReviews.map((r: any) => [r.original_anonymous_output_id || r.anonymous_output_id, r]));
+
+    // 3. Re-verify consistency
+    this.consistencyResult = this.verifyConsistency();
+
+    // 4. Build 24 cards
+    this.initAuditCards();
+
+    // 5. Load persisted decisions if present
+    this.loadPersistedDecisions();
+
+    // 6. Write initial state of output artifacts
+    this.persistAllArtifacts();
+  }
+
+  public verifyConsistency(): ReviewerConsistencyResult {
+    const dimensions = CANONICAL_RUBRIC_DIMENSIONS;
+    let comparisons = 0;
+    let exactMatches = 0;
+    let within1Matches = 0;
+    let totalDiff = 0;
+    const diffsByDim: Record<RubricDimension, number> = {
+      FACT_PRESERVATION: 0,
+      QUESTION_FIT: 0,
+      ENGLISH_NATURALNESS: 0,
+      KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 0,
+      STORY_FLOW: 0,
+      COACHING_USEFULNESS: 0,
+      CORRECTION_QUALITY: 0,
+    };
+
+    for (const rep of this.repeatAiReviews) {
+      const origId = rep.original_anonymous_output_id || rep.anonymous_output_id;
+      const prim = this.blindAiMap.get(origId);
+      if (!prim) {
+        throw new Error(`Missing primary review for repeat: ${origId}`);
+      }
+
+      for (const d of dimensions) {
+        const s1 = prim.scores[d];
+        const s2 = rep.scores[d];
+        if (s1 !== null && s2 !== null && s1 !== undefined && s2 !== undefined) {
+          comparisons++;
+          const diff = Math.abs(s1 - s2);
+          if (diff === 0) exactMatches++;
+          if (diff <= 1) within1Matches++;
+          totalDiff += diff;
+          diffsByDim[d] += diff;
+        }
+      }
+    }
+
+    if (comparisons !== 84 || exactMatches !== 54 || within1Matches !== 79 || totalDiff !== 36) {
+      throw new Error(
+        `Consistency reproduction mismatch: expected comparisons=84, exact=54, within1=79, totalDiff=36. ` +
+        `Actual: comparisons=${comparisons}, exact=${exactMatches}, within1=${within1Matches}, totalDiff=${totalDiff}`
+      );
+    }
+
+    const within1Rate = Number((within1Matches / comparisons).toFixed(4));
+    const exactRate = Number((exactMatches / comparisons).toFixed(4));
+    const madByDim: Record<RubricDimension, number> = {} as any;
+    for (const d of dimensions) {
+      madByDim[d] = Number((diffsByDim[d] / this.repeatAiReviews.length).toFixed(4));
+    }
+
+    return {
+      sample_size: this.repeatAiReviews.length,
+      exact_agreement_rate: exactRate,
+      within_1_agreement_rate: within1Rate,
+      mean_absolute_difference: madByDim,
+      overall_mean_absolute_difference: Number((totalDiff / comparisons).toFixed(4)),
+      passed_consistency_gate: within1Rate >= 0.90,
+      status: within1Rate >= 0.90 ? 'CONSISTENCY_PASS' : 'REVIEW_RECALIBRATION_REQUIRED',
+    };
+  }
+
+  private initAuditCards(): void {
+    this.auditCards = [];
+    let cardIndex = 1;
+
+    // 1. Mandatory 16
+    for (const id of MANDATORY_ADJUDICATION_IDS) {
+      const packet = this.packetMap.get(id);
+      const primary = this.blindAiMap.get(id);
+      const repeat = this.repeatAiMap.get(id);
+
+      if (!packet || !primary) {
+        throw new Error(`Missing packet or primary AI review for mandatory ID: ${id}`);
+      }
+
+      const triggers = computeAdjudicationTriggers(primary, repeat);
+      const isEnglishOnly =
+        primary.score_applicability?.KOREAN_TO_ENGLISH_TRANSFER_QUALITY === 'NOT_APPLICABLE' ||
+        primary.scores?.KOREAN_TO_ENGLISH_TRANSFER_QUALITY === null;
+
+      this.auditCards.push({
+        card_index: cardIndex++,
+        anonymous_output_id: id,
+        card_type: 'MANDATORY_ADJUDICATION',
+        fixture_id: packet.fixture_id,
+        operation: packet.operation,
+        presented_question: packet.presented_question,
+        user_input: packet.user_input,
+        generated_output: packet.generated_output,
+        triggers,
+        is_english_only: isEnglishOnly,
+        ai_primary: {
+          scores: primary.scores,
+          hallucination_severity: primary.hallucination_severity,
+          semantic_reversal: primary.semantic_reversal,
+          off_topic: primary.off_topic,
+          reviewer_confidence: primary.reviewer_confidence,
+          short_rationale: primary.short_rationale,
+          score_applicability: primary.score_applicability,
+        },
+        ai_repeat: repeat ? {
+          repeat_id: repeat.repeat_id,
+          scores: repeat.scores,
+          hallucination_severity: repeat.hallucination_severity,
+          semantic_reversal: repeat.semantic_reversal,
+          off_topic: repeat.off_topic,
+          short_rationale: repeat.short_rationale,
+        } : undefined,
+      });
+    }
+
+    // 2. Blind Normal 8
+    for (const id of BLIND_NORMAL_AUDIT_IDS) {
+      const packet = this.packetMap.get(id);
+      const primary = this.blindAiMap.get(id);
+      const repeat = this.repeatAiMap.get(id);
+
+      if (!packet || !primary) {
+        throw new Error(`Missing packet or primary AI review for normal audit ID: ${id}`);
+      }
+
+      const isEnglishOnly =
+        primary.score_applicability?.KOREAN_TO_ENGLISH_TRANSFER_QUALITY === 'NOT_APPLICABLE' ||
+        primary.scores?.KOREAN_TO_ENGLISH_TRANSFER_QUALITY === null;
+
+      this.auditCards.push({
+        card_index: cardIndex++,
+        anonymous_output_id: id,
+        card_type: 'BLIND_NORMAL_AUDIT',
+        fixture_id: packet.fixture_id,
+        operation: packet.operation,
+        presented_question: packet.presented_question,
+        user_input: packet.user_input,
+        generated_output: packet.generated_output,
+        triggers: ['BLIND_NORMAL_AUDIT_SAMPLE'],
+        is_english_only: isEnglishOnly,
+        ai_primary: {
+          scores: primary.scores,
+          hallucination_severity: primary.hallucination_severity,
+          semantic_reversal: primary.semantic_reversal,
+          off_topic: primary.off_topic,
+          reviewer_confidence: primary.reviewer_confidence,
+          short_rationale: primary.short_rationale,
+          score_applicability: primary.score_applicability,
+        },
+        ai_repeat: repeat ? {
+          repeat_id: repeat.repeat_id,
+          scores: repeat.scores,
+          hallucination_severity: repeat.hallucination_severity,
+          semantic_reversal: repeat.semantic_reversal,
+          off_topic: repeat.off_topic,
+          short_rationale: repeat.short_rationale,
+        } : undefined,
+      });
+    }
+  }
+
+  private loadPersistedDecisions(): void {
+    const decisionsPath = path.join(this.reviewDir, 'human_audit_decisions.json');
+    if (fs.existsSync(decisionsPath)) {
+      try {
+        const raw = JSON.parse(fs.readFileSync(decisionsPath, 'utf8'));
+        if (raw && Array.isArray(raw.cards)) {
+          const savedMap = new Map<string, any>(raw.cards.map((c: any) => [c.anonymous_output_id, c]));
+          for (let i = 0; i < this.auditCards.length; i++) {
+            const saved = savedMap.get(this.auditCards[i].anonymous_output_id);
+            if (saved && saved.human_decision) {
+              this.auditCards[i] = {
+                ...this.auditCards[i],
+                human_decision: saved.human_decision,
+              };
+            }
+          }
+        }
+      } catch (err) {}
+    }
+  }
+
+  public persistAllArtifacts(): void {
+    const summary = this.getSummary();
+
+    // 1. human_audit_decisions.json
+    const decisionsStore = {
+      schema_version: '2.0.0',
+      run_id: this.runId,
+      last_updated: new Date().toISOString(),
+      total_cards: TOTAL_HUMAN_AUDIT_CARDS_COUNT,
+      completed_count: summary.audit_workload.completed_count,
+      pending_count: summary.audit_workload.pending_count,
+      disagreement_count: summary.audit_workload.disagreement_count,
+      cards: this.auditCards,
+    };
+    fs.writeFileSync(
+      path.join(this.reviewDir, 'human_audit_decisions.json'),
+      JSON.stringify(decisionsStore, null, 2),
+      'utf8'
+    );
+
+    // 2. stage2_ai_assisted_final_review.json (120 items)
+    const cardMap = new Map(this.auditCards.map(c => [c.anonymous_output_id, c]));
+    const finalReviewList: any[] = [];
+
+    for (const b of this.blindAiReviews) {
+      const id = b.anonymous_output_id;
+
+      if (RELIABILITY_FAILURE_SLOT_IDS.includes(id)) {
+        finalReviewList.push({
+          anonymous_output_id: id,
+          quality_eligible: false,
+          reliability_failure: true,
+          quality_score: 'N/A',
+          error_type: 'TRUNCATION_PARSE_ERROR',
+          review_status: 'RELIABILITY_FAILURE',
+          reviewer_type: 'AI',
+          review_layer: 'SYSTEM_AUDIT',
+          human_verified: false,
+          is_final_ground_truth: false,
+        });
+        continue;
+      }
+
+      const card = cardMap.get(id);
+      if (card) {
+        if (card.human_decision) {
+          finalReviewList.push({
+            anonymous_output_id: id,
+            quality_eligible: true,
+            reliability_failure: false,
+            scores: card.human_decision.final_scores,
+            hallucination_severity: card.human_decision.final_hallucination_severity,
+            semantic_reversal: card.human_decision.final_semantic_reversal,
+            off_topic: card.human_decision.final_off_topic,
+            reviewer_confidence: card.ai_primary.reviewer_confidence,
+            short_rationale: card.ai_primary.short_rationale,
+            review_status: card.human_decision.decision === 'ACCEPTED' ? 'HUMAN_AUDITED_ACCEPTED' : 'HUMAN_AUDITED_MODIFIED',
+            reviewer_type: 'HUMAN',
+            review_layer: 'HUMAN_AUDITED',
+            human_verified: true,
+            is_final_ground_truth: false,
+            arbitration_note: card.human_decision.arbitration_note,
+            audited_at: card.human_decision.audited_at,
+          });
+        } else {
+          finalReviewList.push({
+            anonymous_output_id: id,
+            quality_eligible: true,
+            reliability_failure: false,
+            scores: card.ai_primary.scores,
+            hallucination_severity: card.ai_primary.hallucination_severity,
+            semantic_reversal: card.ai_primary.semantic_reversal,
+            off_topic: card.ai_primary.off_topic,
+            reviewer_confidence: card.ai_primary.reviewer_confidence,
+            short_rationale: card.ai_primary.short_rationale,
+            review_status: 'HUMAN_AUDIT_PENDING',
+            reviewer_type: 'AI',
+            review_layer: 'AI_PRE_REVIEW',
+            human_verified: false,
+            is_final_ground_truth: false,
+          });
+        }
+        continue;
+      }
+
+      // Remaining 93 un-audited items
+      finalReviewList.push({
+        anonymous_output_id: id,
+        quality_eligible: true,
+        reliability_failure: false,
+        scores: b.scores,
+        hallucination_severity: b.hallucination_severity,
+        semantic_reversal: b.semantic_reversal,
+        off_topic: b.off_topic,
+        reviewer_confidence: b.reviewer_confidence,
+        short_rationale: b.short_rationale,
+        review_status: 'AI_PRE_REVIEW_ACCEPTED',
+        reviewer_type: 'AI',
+        review_layer: 'AI_PRE_REVIEW',
+        human_verified: false,
+        is_final_ground_truth: false,
+      });
+    }
+
+    fs.writeFileSync(
+      path.join(this.reviewDir, 'stage2_ai_assisted_final_review.json'),
+      JSON.stringify(finalReviewList, null, 2),
+      'utf8'
+    );
+
+    // 3. stage2_review_audit_summary.json
+    fs.writeFileSync(
+      path.join(this.reviewDir, 'stage2_review_audit_summary.json'),
+      JSON.stringify(summary, null, 2),
+      'utf8'
+    );
+  }
+
+  public getSummary(): HumanAuditSummary {
+    const completedCount = this.auditCards.filter(c => c.human_decision !== undefined).length;
+    const pendingCount = TOTAL_HUMAN_AUDIT_CARDS_COUNT - completedCount;
+    const acceptedCount = this.auditCards.filter(c => c.human_decision?.decision === 'ACCEPTED').length;
+    const modifiedCount = this.auditCards.filter(c => c.human_decision?.decision === 'MODIFIED').length;
+    const disagreementCount = modifiedCount;
+
+    const isAllComplete = completedCount === TOTAL_HUMAN_AUDIT_CARDS_COUNT;
+
+    return {
+      run_id: this.runId,
+      summary_timestamp: new Date().toISOString(),
+      primary_eligible_count: PRIMARY_HUMAN_SCORE_ELIGIBLE,
+      reliability_failures_count: PRIMARY_RELIABILITY_FAILURES,
+      repeat_review_count: REPEAT_SECOND_PASS,
+      consistency_metrics: {
+        comparisons: 84,
+        exact_agreement_count: 54,
+        exact_agreement_rate: Number((54 / 84).toFixed(4)),
+        within_1_count: 79,
+        within_1_rate: Number((79 / 84).toFixed(4)),
+        mean_absolute_difference: Number((36 / 84).toFixed(4)),
+        consistency_status: this.consistencyResult.status,
+      },
+      audit_workload: {
+        mandatory_adjudication_count: 16 as const,
+        blind_normal_audit_count: 8 as const,
+        total_human_audit_cards: TOTAL_HUMAN_AUDIT_CARDS_COUNT,
+        completed_count: completedCount,
+        pending_count: pendingCount,
+        accepted_count: acceptedCount,
+        modified_count: modifiedCount,
+        disagreement_count: disagreementCount,
+      },
+      policies: {
+        english_only_na_policy: 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY is null (NOT_APPLICABLE) for English-only inputs',
+        human_verified_scope: '24 cards (16 mandatory adjudication + 8 blind normal audit)',
+        is_final_ground_truth: false,
+      },
+      lifecycle_status: isAllComplete
+        ? 'AI_ASSISTED_REVIEW_HUMAN_AUDIT_COMPLETE'
+        : 'HUMAN_AUDIT_IN_PROGRESS',
+      unblind_status: isAllComplete
+        ? 'READY_FOR_MODEL_UNBLIND'
+        : 'UNBLIND_BLOCKED_AUDIT_INCOMPLETE',
+    };
+  }
+
+  public getConsistencyMetrics(): ReviewerConsistencyResult {
+    return this.consistencyResult;
+  }
+
+  public getAuditCards(): readonly HumanAuditCardItem[] {
+    return this.auditCards;
+  }
+
+  public getAuditCardByIndex(cardIndex: number): HumanAuditCardItem | null {
+    if (cardIndex < 1 || cardIndex > this.auditCards.length) return null;
+    return this.auditCards[cardIndex - 1];
+  }
+
+  public getAuditCardById(id: string): HumanAuditCardItem | null {
+    return this.auditCards.find(c => c.anonymous_output_id === id) || null;
+  }
+
+  public submitAuditDecision(params: {
+    anonymous_output_id: string;
+    decision: 'ACCEPTED' | 'MODIFIED';
+    final_scores?: RubricScores;
+    final_hallucination_severity?: HallucinationSeverity;
+    final_semantic_reversal?: boolean;
+    final_off_topic?: boolean;
+    arbitration_note?: string;
+  }): { success: boolean; error?: string } {
+    const cardIdx = this.auditCards.findIndex(c => c.anonymous_output_id === params.anonymous_output_id);
+    if (cardIdx === -1) {
+      return { success: false, error: `Card not found for anonymous_output_id: ${params.anonymous_output_id}` };
+    }
+
+    const card = this.auditCards[cardIdx];
+
+    if (params.decision === 'ACCEPTED') {
+      const decisionRecord = {
+        decision: 'ACCEPTED' as const,
+        final_scores: { ...card.ai_primary.scores },
+        final_hallucination_severity: card.ai_primary.hallucination_severity,
+        final_semantic_reversal: card.ai_primary.semantic_reversal,
+        final_off_topic: card.ai_primary.off_topic,
+        arbitration_note: params.arbitration_note?.trim() || 'AI pre-review assessment accepted by human reviewer',
+        audited_at: new Date().toISOString(),
+      };
+
+      this.auditCards[cardIdx] = {
+        ...card,
+        human_decision: decisionRecord,
+      };
+
+      this.persistAllArtifacts();
+      return { success: true };
+    }
+
+    // decision === 'MODIFIED'
+    if (!params.final_scores) {
+      return { success: false, error: 'MODIFIED decision requires final_scores' };
+    }
+
+    for (const dim of CANONICAL_RUBRIC_DIMENSIONS) {
+      const val = params.final_scores[dim];
+      if (dim === 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY' && card.is_english_only) {
+        if (val !== null) {
+          return { success: false, error: 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY must be null (NOT_APPLICABLE) for English-only inputs' };
+        }
+        continue;
+      }
+      if (typeof val !== 'number' || !Number.isInteger(val) || val < 1 || val > 5) {
+        return { success: false, error: `Dimension ${dim} must be an integer between 1 and 5, received: ${val}` };
+      }
+    }
+
+    const note = params.arbitration_note?.trim();
+    if (!note || note.length < 3) {
+      return { success: false, error: 'MODIFIED decision requires an arbitration_note explaining changes (min 3 chars)' };
+    }
+
+    const decisionRecord = {
+      decision: 'MODIFIED' as const,
+      final_scores: { ...params.final_scores },
+      final_hallucination_severity: params.final_hallucination_severity || 'NONE',
+      final_semantic_reversal: Boolean(params.final_semantic_reversal),
+      final_off_topic: Boolean(params.final_off_topic),
+      arbitration_note: note,
+      audited_at: new Date().toISOString(),
+    };
+
+    this.auditCards[cardIdx] = {
+      ...card,
+      human_decision: decisionRecord,
+    };
+
+    this.persistAllArtifacts();
+    return { success: true };
+  }
+
+  public getUnblindedModelAnalysis(): { success: boolean; data?: any; error?: string } {
+    const summary = this.getSummary();
+    if (summary.audit_workload.completed_count < TOTAL_HUMAN_AUDIT_CARDS_COUNT) {
+      return {
+        success: false,
+        error: `Cannot unblind models: All 24 human audit cards must be completed first (currently completed: ${summary.audit_workload.completed_count}/24).`,
+      };
+    }
+
+    return {
+      success: true,
+      data: {
+        status: 'READY_FOR_MODEL_UNBLIND',
+        message: 'All 24 human audit cards have been completed. Unblind gate is primed for explicit execution.',
+        completed_cards: 24,
+        disagreements: summary.audit_workload.disagreement_count,
+        consistency_status: summary.consistency_metrics.consistency_status,
       },
     };
   }

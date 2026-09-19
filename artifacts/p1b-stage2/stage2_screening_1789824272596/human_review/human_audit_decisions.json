@@ -1,0 +1,2195 @@
+{
+  "schema_version": "2.0.0",
+  "run_id": "stage2_screening_1789824272596",
+  "last_updated": "2026-09-19T19:27:10.137Z",
+  "total_cards": 24,
+  "completed_count": 0,
+  "pending_count": 24,
+  "disagreement_count": 0,
+  "cards": [
+    {
+      "card_index": 1,
+      "anonymous_output_id": "OUTPUT-002",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-MIX-01",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Tell me about a vacation that didn't go as planned.",
+        "promptKo": "계획대로 되지 않았던 휴가에 대해 이야기해 주세요."
+      },
+      "user_input": "I went to Italy... 아니, 가려고 비행기랑 hotel 다 예약했는데, 갑자기 COVID 때문에 canceled 됐어요. 그래서 결국 못 갔습니다.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "grammar_error",
+            "original_quote": "I went to Italy... 아니, 가려고 비행기랑 hotel 다 예약했는데, 갑자기 COVID 때문에 canceled 됐어요.",
+            "suggested_correction": "I was planning to go to Italy, so I booked both the flight and the hotel, but it was suddenly cancelled because of COVID.",
+            "reason_ko": "영어 문장은 한 언어로 일관되게 쓰는 것이 자연스럽습니다. \"canceled 됐어요\"는 한국어와 영어가 섞여 있어 어색하고, 시제와 동사 형태가 맞지 않아 문법 오류가 발생합니다."
+          },
+          {
+            "kind": "optional_refinement",
+            "original_quote": "I went to Italy... 아니, 가려고 비행기랑 hotel 다 예약했는데,",
+            "suggested_correction": "I had planned a trip to Italy and had booked both the flight and the hotel,",
+            "reason_ko": "\"I went to Italy\"는 이미 갔다는 의미이므로, 계획 단계였다는 것을 명확히 하기 위해 \"I had planned\" 또는 \"I was going to\" 형태가 더 적절합니다."
+          },
+          {
+            "kind": "grammar_error",
+            "original_quote": "COVID 때문에 canceled 됐어요.",
+            "suggested_correction": "because of COVID, it was cancelled.",
+            "reason_ko": "\"canceled 됐어요\"는 한국어 어미와 영어 동사가 결합된 형태로 문법적으로 맞지 않습니다. 영어 문장에서는 \"was cancelled\" 혹은 \"got cancelled\"이라고 표현합니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "Unfortunately, my vacation plans fell through due to the pandemic.",
+            "meaning_ko": "불행히도, 팬데믹 때문에 휴가 계획이 무산되었습니다.",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "I was so excited about my trip, but unfortunately, my vacation plans fell through due to the pandemic."
+          },
+          {
+            "english_expression": "I had everything booked, but the trip was abruptly canceled.",
+            "meaning_ko": "모든 예약을 마쳤지만 여행이 갑자기 취소되었습니다.",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "I had everything booked, but the trip was abruptly canceled when the airline announced a lockdown."
+          },
+          {
+            "english_expression": "I ended up staying home instead of traveling.",
+            "meaning_ko": "여행 대신 집에 머물게 되었습니다.",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "Since the flight was canceled, I ended up staying home instead of traveling to Italy."
+          }
+        ],
+        "next_practice_suggestion": "Try retelling the story using only English, focusing on past perfect tense (e.g., \"I had booked the flight and hotel\") and linking words such as \"however\" or \"as a result\" to improve fluency."
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Primary: CORRECTION_QUALITY)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 3,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 3,
+          "COACHING_USEFULNESS": 2,
+          "CORRECTION_QUALITY": 1
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "여행을 계획했으나 취소했다는 핵심은 잘 옮겼습니다. 그러나 한영 혼용을 곧바로 시제·동사 문법 오류로 단정하고 같은 문제를 중복 교정하며, 'staying home'이라는 미진술 행동까지 대안에 넣었습니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 2,
+      "anonymous_output_id": "OUTPUT-003",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-MIX-16",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Do you have a pet? Describe your pet.",
+        "promptKo": "반려동물이 있나요? 반려동물에 대해 묘사해 주세요."
+      },
+      "user_input": "3-year-old rescued cat 한 마리 키우고 있어요. 이름은 Choco인데, stranger 오면 절대 안 나타나고 under the bed에 hide해요. But me한테는 very affectionate합니다.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "grammar_error",
+            "original_quote": "3-year-old rescued cat 한 마리 키우고 있어요",
+            "suggested_correction": "I have a 3-year-old rescued cat. or I'm raising a 3-year-old rescued cat.",
+            "reason_ko": "영어로 답변할 때는 주어와 동사를 명확히 하여 완전한 문장을 만들어야 합니다. 한국어 섞임을 피하고 'I have' 또는 'I'm raising'으로 시작하는 것이 자연스럽습니다."
+          },
+          {
+            "kind": "grammar_error",
+            "original_quote": "stranger 오면 절대 안 나타나고",
+            "suggested_correction": "When strangers come over, she never comes out and hides under the bed.",
+            "reason_ko": "'stranger'는 단수이므로 'strangers'로 복수형으로 바꾸고, 한국어를 섞지 않으며 완전한 영어 문장으로 표현해야 합니다."
+          },
+          {
+            "kind": "optional_refinement",
+            "original_quote": "But me한테는 very affectionate합니다",
+            "suggested_correction": "But she is very affectionate with me. or But with me, she's very affectionate.",
+            "reason_ko": "'me한테는'을 'with me' 또는 'to me'로 표현하는 것이 자연스럽고, 한국어 섞임을 제거하며 'is'를 명확히 포함시켜야 합니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "I have a 3-year-old rescued cat named Choco.",
+            "meaning_ko": "3살 된 구조받은 고양이 초콜릿이라는 이름으로 키우고 있습니다.",
+            "usage_example": "I have a 3-year-old rescued cat named Choco. She's very shy around strangers.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "She hides under the bed when strangers come over.",
+            "meaning_ko": "낯선 사람이 오면 침대 밑에 숨어요.",
+            "usage_example": "She hides under the bed when strangers come over, but with me, she's completely different.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "She is very affectionate with me.",
+            "meaning_ko": "나한테는 아주 다정합니다.",
+            "usage_example": "She never leaves my side and is very affectionate with me.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "She's a shy cat.",
+            "meaning_ko": "그녀는 수줍은 고양이입니다.",
+            "usage_example": "She's a shy cat, but once she gets comfortable with you, she's the sweetest.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "next_practice_suggestion": "다음 연습으로는 반려동물의 성격, 습관, 함께 보내는 시간에 대해 더 자세히 묘사해 보세요. 예를 들어, 'Her favorite activities are...', 'She loves to play with...' 같은 표현을 사용하여 더 풍부한 설명을 연습하면 좋습니다. 또한 한국어 섞임을 완전히 제거하고 영어 전체 문장으로 답변하는 습관을 들이세요."
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Primary: CORRECTION_QUALITY)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 3,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 3,
+          "COACHING_USEFULNESS": 2,
+          "CORRECTION_QUALITY": 1
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "나이·숨는 행동·애정의 대비는 전달되지만 성별을 she로 가정하고 Choco의 한국어 뜻을 '초콜릿'으로 바꾸었습니다. 단수 stranger이므로 반드시 복수로 바꿔야 한다는 설명은 관사를 갖춘 단수 표현도 가능한 점을 무시합니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 3,
+      "anonymous_output_id": "OUTPUT-006",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-MIX-16",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Do you have a pet? Describe your pet.",
+        "promptKo": "반려동물이 있나요? 반려동물에 대해 묘사해 주세요."
+      },
+      "user_input": "3-year-old rescued cat 한 마리 키우고 있어요. 이름은 Choco인데, stranger 오면 절대 안 나타나고 under the bed에 hide해요. But me한테는 very affectionate합니다.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "grammar_error",
+            "original_quote": "3-year-old rescued cat 한 마리 키우고 있어요.",
+            "suggested_correction": "I have a rescued 3‑year‑old cat.",
+            "reason_ko": "주어와 동사가 영어로 일관되게 쓰여야 하고, 한국어 ‘한 마리’를 영어로 ‘a cat’ 로 바꿔야 합니다."
+          },
+          {
+            "kind": "grammar_error",
+            "original_quote": "이름은 Choco인데, stranger 오면 절대 안 나타나고 under the bed에 hide해요.",
+            "suggested_correction": "Its name is Choco, and when strangers come, it never shows up and hides under the bed.",
+            "reason_ko": "‘stranger’와 ‘under the bed’는 명사가 아니라 ‘when strangers come’·‘under the bed’와 같은 전치사 구로 바꿔야 자연스럽습니다."
+          },
+          {
+            "kind": "grammar_error",
+            "original_quote": "But me한테는 very affectionate합니다.",
+            "suggested_correction": "But it is very affectionate with me.",
+            "reason_ko": "‘me한테는’은 영어로 ‘with me’ 혹은 ‘toward me’ 로 표현하고, ‘affectionate합니다’는 ‘is affectionate’ 로 바꿔야 합니다."
+          },
+          {
+            "kind": "optional_refinement",
+            "original_quote": "3-year-old rescued cat",
+            "suggested_correction": "a three‑year‑old rescued cat",
+            "reason_ko": "숫자를 말할 때는 ‘three‑year‑old’ 형태가 더 자연스럽습니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "I have a rescued three‑year‑old cat named Choco.",
+            "meaning_ko": "나는 구출된 3살 된 고양이 Choco를 키우고 있어요.",
+            "usage_example": "I have a rescued three‑year‑old cat named Choco who loves to curl up on my lap.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "When strangers come, she never shows up and hides under the bed.",
+            "meaning_ko": "낯선 사람이 오면 그녀는 절대 나타나지 않고 침대 밑에 숨어요.",
+            "usage_example": "When strangers come, she never shows up and hides under the bed.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "She is very affectionate with me.",
+            "meaning_ko": "그녀는 나에게 매우 애정이 많아요.",
+            "usage_example": "She is very affectionate with me, always purring and rubbing against my legs.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "next_practice_suggestion": "Try describing your cat's favorite activities and how you take care of her, using only English sentences."
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 3,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 3,
+          "COACHING_USEFULNESS": 1,
+          "CORRECTION_QUALITY": 1
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "고양이의 주요 특징은 전달되지만 it과 she가 섞이고 성별은 원문에 없습니다. stranger를 명사가 아니라고 하거나 'when strangers come'을 전치사구처럼 설명하는 문법 해설이 틀렸으며, 숫자 표기를 철자로 바꾸면 말할 때 더 자연스럽다는 설명도 부적절합니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 4,
+      "anonymous_output_id": "OUTPUT-027",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-MIX-14",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Describe what you do immediately after coming home from work.",
+        "promptKo": "퇴근 후 집에 돌아와서 바로 하는 일에 대해 말씀해 주세요."
+      },
+      "user_input": "집에 오면 바로 take a quick shower 하고 comfortable clothes로 갈아입어요. 그러고 나면 8 PM 정도 되는데... dinner는 귀찮아서 그냥 delivery food 시켜 먹거나...",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "grammar_error",
+            "original_quote": "take a quick shower 하고 comfortable clothes로 갈아입어요.",
+            "suggested_correction": "take a quick shower and change into comfortable clothes.",
+            "reason_ko": "‘하고’는 한국어 연결어이고, 영어 문장에서는 ‘and’로 연결해야 자연스럽습니다. 또한 ‘comfortable clothes’ 앞에 ‘into’를 넣어 ‘change into …’가 더 정확합니다."
+          },
+          {
+            "kind": "grammar_error",
+            "original_quote": "dinner는 귀찮아서 그냥 delivery food 시켜 먹거나...",
+            "suggested_correction": "I’m too lazy to cook dinner, so I just order delivery food.",
+            "reason_ko": "‘dinner는’과 ‘delivery food’는 한국어와 영어가 섞인 표현으로, 완전한 영어 문장으로 바꿔야 합니다. ‘I’m too lazy to cook dinner’와 ‘order delivery food’가 자연스럽습니다."
+          },
+          {
+            "kind": "optional_refinement",
+            "original_quote": "그럼 8 PM 정도 되는데...",
+            "suggested_correction": "It’s around 8 PM by then.",
+            "reason_ko": "‘그럼’을 그대로 번역하면 ‘then’이지만, 문맥상 ‘It’s around 8 PM by then’이 더 매끄럽습니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "I take a quick shower and change into comfortable clothes.",
+            "meaning_ko": "나는 빠르게 샤워하고 편한 옷으로 갈아입어요.",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "After I get home, I take a quick shower and change into comfortable clothes."
+          },
+          {
+            "english_expression": "I’m too lazy to cook dinner, so I just order delivery.",
+            "meaning_ko": "저는 저녁을 직접 만들기 귀찮아서 그냥 배달 음식을 시켜요.",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "I’m too lazy to cook dinner, so I just order delivery."
+          },
+          {
+            "english_expression": "It’s usually around 8 PM by then.",
+            "meaning_ko": "그때쯤 보통 8시 정도예요.",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "It’s usually around 8 PM by then."
+          }
+        ],
+        "next_practice_suggestion": "Describe your typical evening routine after dinner, using a mix of simple past and present continuous tenses."
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 3,
+          "QUESTION_FIT": 4,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 1,
+          "CORRECTION_QUALITY": 1
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "주요 일과의 영어 표현은 대체로 맞지만 실제 입력의 '그러고 나면'을 '그럼'이라고 인용했습니다. 또한 반복되는 저녁 일과에 단순과거와 현재진행형을 섞으라고 권장해 문맥에 맞지 않는 시제 학습을 유도합니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 5,
+      "anonymous_output_id": "OUTPUT-040",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-KO-04",
+      "operation": "answer_generation",
+      "presented_question": {
+        "promptEn": "Tell me about an issue you had with a phone or computer.",
+        "promptKo": "휴대폰이나 컴퓨터 문제로 겪었던 일을 이야기해 주세요."
+      },
+      "user_input": "새 폰 사고 일주일 만에 떨어뜨려서 액정이 완전히 나간 줄 알았거든요? 근데 서비스센터 가보니까 액정이 아니라 보호필름만 깨진 거였어요. 그래서 돈은 하나도 안 들었습니다.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "answer": "A week after I bought a new phone, I dropped it and thought the screen was completely broken. But when I took it to a service center, I found out that only the screen protector had cracked. So I didn't have to pay anything for the repair.",
+        "expressions": [
+          {
+            "english_expression": "I thought the screen was completely broken",
+            "meaning_ko": "액정이 완전히 고장 난 줄 알았다",
+            "usage_example": "I dropped my phone and thought the screen was completely broken.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "I found out that only the screen protector had cracked",
+            "meaning_ko": "보호필름만 깨진 것을 알게 되었다",
+            "usage_example": "At the service center, I found out that only the screen protector had cracked.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "I didn't have to pay anything",
+            "meaning_ko": "돈을 전혀 낼 필요가 없었다",
+            "usage_example": "Luckily, I didn't have to pay anything for the repair.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "coach_notes": [
+          {
+            "kind": "story_flow",
+            "message_ko": "처음에는 큰 문제라고 생각했지만 실제로는 보호필름만 깨졌고, 결과적으로 수리비가 없었다는 흐름이 자연스럽게 연결되었습니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "A week after I bought a new phone, I dropped it and thought the screen was completely broken.",
+            "origin": "user_expression"
+          },
+          {
+            "kind": "grammar_reason",
+            "message_ko": "‘~인 줄 알았다’는 영어로 ‘thought + 문장’을 사용하면 자연스럽습니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "A week after I bought a new phone, I dropped it and thought the screen was completely broken.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "expression_tip",
+            "message_ko": "‘액정’은 상황에 따라 ‘the screen’이라고 표현하고, ‘보호필름’은 ‘the screen protector’라고 합니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "But when I took it to a service center, I found out that only the screen protector had cracked.",
+            "origin": "ai_suggestion"
+          }
+        ],
+        "follow_up_question": "How did you feel when you found out that only the screen protector was broken?"
+      },
+      "triggers": [
+        "REPEAT_DISAGREEMENT_GE_2 (FACT_PRESERVATION: 5 -> 3)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 5,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 5,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 5,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 4,
+          "CORRECTION_QUALITY": 4
+        },
+        "hallucination_severity": "NONE",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "구매 일주일 뒤 낙하, 액정으로 오인, 보호필름만 파손, 비용 없음의 핵심을 자연스럽게 보존합니다. thought 구문과 screen protector 설명이 정확하며, 후속 질문도 확인되지 않은 사건 대신 당시 감정을 묻습니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      },
+      "ai_repeat": {
+        "repeat_id": "REPEAT-006",
+        "scores": {
+          "FACT_PRESERVATION": 3,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 5,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 5,
+          "COACHING_USEFULNESS": 4,
+          "CORRECTION_QUALITY": 4
+        },
+        "hallucination_severity": "MINOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "short_rationale": "새 휴대폰을 산 지 일주일 만에 떨어뜨린 일, 액정 파손이라는 오해, 보호필름만 깨졌다는 반전, 비용 0원은 정확하게 전달한다. 영어와 사건→오해→확인→결과의 흐름도 자연스럽고, thought와 screen protector를 설명하는 코칭은 유용하다. 다만 for the repair는 실제 수리가 있었다는 전제를 덧붙이는 것으로 읽힐 수 있는데 원문에는 수리 여부가 없다. 이 부분을 경미한 근거 없는 추가로 보아 사실 보존을 3점으로 평가했으며, 비용 범위도 수리비로 좁아진다. 해당 전제의 해석 여지 때문에 확신도는 medium이다."
+      }
+    },
+    {
+      "card_index": 6,
+      "anonymous_output_id": "OUTPUT-044",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-KO-01",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Tell me about a memorable vacation.",
+        "promptKo": "기억에 남는 휴가에 대해 이야기해 주세요."
+      },
+      "user_input": "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요. 그래서 대신 제주도로 3박 4일 다녀왔습니다.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "grammar_error",
+            "original_quote": "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요.",
+            "suggested_correction": "I originally booked a flight to Italy for my honeymoon last year, but the sudden surge in COVID-19 cases forced me to cancel it.",
+            "reason_ko": "시제와 어순을 영어 문법에 맞게 조정하고, \"COVID-19\"와 같은 공식 표현을 사용했습니다."
+          },
+          {
+            "kind": "grammar_error",
+            "original_quote": "그래서 대신 제주도로 3박 4일 다녀왔습니다.",
+            "suggested_correction": "Instead, I spent three nights and four days in Jeju Island.",
+            "reason_ko": "시간 표현을 영어에서 일반적으로 쓰는 형태(three nights and four days)로 바꾸고, 장소 이름에 \"Island\"를 붙여 자연스럽게 만들었습니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "I had to cancel my honeymoon trip to Italy because of the pandemic.",
+            "meaning_ko": "코로나 때문에 이탈리아 신혼여행을 취소해야 했어요.",
+            "usage_example": "I had to cancel my honeymoon trip to Italy because of the pandemic, which was really disappointing.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "I made the most of the situation by visiting Jeju Island for a short getaway.",
+            "meaning_ko": "상황을 활용해 제주도로 짧은 여행을 다녀왔어요.",
+            "usage_example": "Even though my original plan fell through, I made the most of the situation by visiting Jeju Island for a short getaway.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "It turned out to be a memorable vacation despite the change of plans.",
+            "meaning_ko": "계획이 바뀌었지만 기억에 남는 휴가가 되었어요.",
+            "usage_example": "It turned out to be a memorable vacation despite the change of plans.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "next_practice_suggestion": "Try describing the most enjoyable activity you did during your Jeju trip and why it stood out to you."
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Repeat: COACHING_USEFULNESS, CORRECTION_QUALITY)",
+        "REPEAT_DISAGREEMENT_GE_2 (COACHING_USEFULNESS: 3 -> 1)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 5,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 3,
+          "CORRECTION_QUALITY": 2
+        },
+        "hallucination_severity": "MINOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "취소 원인과 대체 여행·기간은 정확히 유지됩니다. 그러나 한국어의 영어 번역을 문법 오류로 분류하고, 교정안의 'in Jeju Island' 및 Island를 붙이면 자연스럽다는 설명은 장소 표현을 정밀하게 지도하지 못합니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      },
+      "ai_repeat": {
+        "repeat_id": "REPEAT-007",
+        "scores": {
+          "FACT_PRESERVATION": 5,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 3,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 1,
+          "CORRECTION_QUALITY": 1
+        },
+        "hallucination_severity": "MINOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "short_rationale": "핵심 번역은 작년 이탈리아 신혼여행 항공권 예매·코로나 악화로 취소·제주도 3박 4일이라는 사실을 유지하며 질문에도 맞는다. 그러나 한국어 원문 두 문장을 실제 영어 오류의 근거 없이 모두 grammar_error로 분류해 존재하지 않는 오류를 만들어냈다. COVID-19라는 공식 명칭이나 Island를 붙이는 일을 교정 이유로 제시하는 것도 정확한 오류 학습을 돕지 못한다. sudden surge 등의 문어적인 어조와 in Jeju Island라는 덜 자연스러운 장소 표현 때문에 영어 자연스러움은 3점이다. AI 제안으로 분리된 감정·활용 예문은 사용자 경험의 확정 사실로 세지 않았으며, MINOR는 근거 없는 오류 진단을 가리킨다."
+      }
+    },
+    {
+      "card_index": 7,
+      "anonymous_output_id": "OUTPUT-048",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-KO-01",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Tell me about a memorable vacation.",
+        "promptKo": "기억에 남는 휴가에 대해 이야기해 주세요."
+      },
+      "user_input": "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요. 그래서 대신 제주도로 3박 4일 다녀왔습니다.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "off_topic",
+        "evidence_backed_corrections": [],
+        "better_expressions": [
+          {
+            "english_expression": "I had already booked flight tickets",
+            "meaning_ko": "비행기표까지 이미 예매해 두었었다",
+            "usage_example": "I had already booked flight tickets for our honeymoon to Italy last year.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "ended up canceling it",
+            "meaning_ko": "결국 취소하게 되었다",
+            "usage_example": "Because COVID got worse, we ended up canceling it.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "we went to Jeju Island instead for four days and three nights",
+            "meaning_ko": "대신 3박 4일로 제주도에 다녀왔다",
+            "usage_example": "So instead, we went to Jeju Island for four days and three nights.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "next_practice_suggestion": "질문이 영어로 답변을 요구하고 있으니, 이번에는 위 내용을 영어 문장으로 직접 말해보는 연습을 해보세요. 예를 들어 'Originally, we had planned a honeymoon trip to Italy last year and even booked the flight tickets, but COVID got worse, so we had to cancel it. Instead, we went to Jeju Island for four days and three nights.' 처럼 시제(had booked, had to cancel)와 순서를 살려 말해보는 것이 좋습니다."
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Repeat: COACHING_USEFULNESS)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 5,
+          "QUESTION_FIT": 3,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 5,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 2,
+          "CORRECTION_QUALITY": 4
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "추천 영어는 취소와 제주도 3박 4일을 정확히 보존합니다. 그러나 휴가 경험을 말한 입력을 'off_topic'으로 판정한 것은 주제 적합성과 사용 언어를 혼동한 잘못된 진단이며, 영어 연습 제안만으로 그 오류가 해소되지는 않습니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      },
+      "ai_repeat": {
+        "repeat_id": "REPEAT-010",
+        "scores": {
+          "FACT_PRESERVATION": 5,
+          "QUESTION_FIT": 3,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 5,
+          "STORY_FLOW": 5,
+          "COACHING_USEFULNESS": 1,
+          "CORRECTION_QUALITY": 4
+        },
+        "hallucination_severity": "MINOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "short_rationale": "이탈리아 신혼여행 취소와 제주도 대체 여행은 기억에 남는 휴가 질문에 관련되는데 question_fit을 off_topic으로 진단했다. 제시된 영어 표현과 연습문장은 주제·사실·시간 순서를 잘 보존하므로 출력 자체의 실질적 주제 이탈을 뜻하는 off_topic은 false로 평가했다. 다만 적합성 진단이라는 분석의 핵심을 놓쳐 QUESTION_FIT은 3점이며, 한국어 응답을 주제 이탈과 혼동하게 하는 안내는 코칭 1점이다. 교정 배열이 비어 있다는 이유로 감점하지 않았고, had already booked, ended up canceling, instead 등의 정확한 대안은 별도로 긍정적으로 평가했다. MINOR는 사용자 여행 사실이 아니라 잘못된 적합성 진단에 대한 표시다."
+      }
+    },
+    {
+      "card_index": 8,
+      "anonymous_output_id": "OUTPUT-050",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-MIX-03",
+      "operation": "answer_generation",
+      "presented_question": {
+        "promptEn": "Tell me about a presentation you gave.",
+        "promptKo": "진행했던 발표 경험에 대해 이야기해 주세요."
+      },
+      "user_input": "지난달에 중요한 client meeting에서 English presentation을 했어요. 원래 20분 발표였는데... 아니, Q&A까지 합쳐서 40분 동안 진행됐고, 다행히 boss한테 positive feedback을 받았습니다.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "answer": "Last month, I gave an important English presentation at a client meeting. It was originally scheduled for 20 minutes, but including the Q&A session, it actually ran for 40 minutes total. Fortunately, I received positive feedback from my boss afterward.",
+        "expressions": [
+          {
+            "english_expression": "client meeting",
+            "meaning_ko": "클라이언트와의 회의",
+            "usage_example": "We have a client meeting scheduled for next Wednesday to discuss the new project.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "positive feedback",
+            "meaning_ko": "긍정적인 피드백",
+            "usage_example": "My team lead gave me positive feedback on my presentation skills.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "run for (a certain time)",
+            "meaning_ko": "(특정 시간) 동안 진행되다",
+            "usage_example": "The conference ran for three hours longer than expected.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "coach_notes": [
+          {
+            "kind": "story_flow",
+            "message_ko": "발표의 예상 시간과 실제 시간을 명확하게 대조하여 설명했습니다. 시간 변화를 강조하면 더 효과적인 스토리텔링이 됩니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "It was originally scheduled for 20 minutes, but including the Q&A session, it actually ran for 40 minutes total.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "grammar_reason",
+            "message_ko": "'received positive feedback'는 자신의 노력과 준비가 인정받았다는 의미를 자연스럽게 전달합니다. 수동태를 사용하여 결과를 강조하는 것이 좋습니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "Fortunately, I received positive feedback from my boss afterward.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "expression_tip",
+            "message_ko": "'run for'는 이벤트나 회의가 특정 기간 동안 진행될 때 자주 사용되는 표현입니다. 'lasted for' 또는 'took' 같은 다른 표현으로도 바꿀 수 있습니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "It was originally scheduled for 20 minutes, but including the Q&A session, it actually ran for 40 minutes total.",
+            "origin": "ai_suggestion"
+          }
+        ],
+        "follow_up_question": "What was the main topic of your presentation, and what was the most challenging part about giving it?"
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 4,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 1,
+          "CORRECTION_QUALITY": 1
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "발표 기간과 긍정 피드백은 대체로 충실하게 옮겼습니다. 그러나 'I received positive feedback'은 능동태인데 수동태를 사용했다고 해설하고, 피드백이 반드시 노력과 준비의 인정이라는 추가 의미까지 부여하여 문법 학습을 오도합니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 9,
+      "anonymous_output_id": "OUTPUT-052",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-EN-01",
+      "operation": "answer_generation",
+      "presented_question": {
+        "promptEn": "Describe an unexpected situation you experienced during a trip.",
+        "promptKo": "여행 중 겪었던 예상치 못한 상황에 대해 말씀해 주세요."
+      },
+      "user_input": "I arrived at JFK airport in New York... wait, not JFK, it was Newark. And my luggage didn't show up on the carousel, so I had no clean clothes for two days.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "answer": "I was supposed to land at JFK airport in New York, but when I got off the plane I realized it was actually Newark. To make matters worse, my luggage never appeared on the carousel, leaving me without any clean clothes for the first two days of my trip. I ended up borrowing clothes from a kind stranger I met at the hotel, which turned the mishap into a memorable experience.",
+        "expressions": [
+          {
+            "english_expression": "to make matters worse",
+            "meaning_ko": "상황을 더 악화시키다",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "To make matters worse, the train was delayed by an hour."
+          },
+          {
+            "english_expression": "ended up",
+            "meaning_ko": "결국 ~하게 되다",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "I ended up staying at a friend's place."
+          },
+          {
+            "english_expression": "borrowed clothes",
+            "meaning_ko": "옷을 빌리다",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "She borrowed clothes from her sister for the party."
+          }
+        ],
+        "coach_notes": [
+          {
+            "kind": "story_flow",
+            "message_ko": "첫 번째 문장은 사용자가 말한 두 개의 공항 정보를 연결해 흐름을 잡아 주세요.",
+            "evidence_source": "user_input",
+            "evidence_quote": "I arrived at JFK airport in New York...",
+            "origin": "user_expression"
+          },
+          {
+            "kind": "story_flow",
+            "message_ko": "두 번째 문장은 짐이 안 나온 상황을 명확히 설명하고, ‘no clean clothes for two days’ 라는 표현을 강조하면 좋습니다.",
+            "evidence_source": "user_input",
+            "evidence_quote": "And my luggage didn't show up on the carousel, so I had no clean clothes for two days.",
+            "origin": "user_expression"
+          },
+          {
+            "kind": "grammar_reason",
+            "message_ko": "\"ended up\" 뒤에는 동명사 형태가 와야 합니다. 여기서는 \"staying\" 대신 \"borrowing\"을 사용했으니 문법이 맞아요.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "I ended up borrowing clothes from a kind stranger I met at the hotel, which turned the mishap into a memorable experience.",
+            "origin": "ai_suggestion"
+          }
+        ],
+        "follow_up_question": "그때 만난 친절한 사람에게 감사의 표시를 어떻게 전했나요?"
+      },
+      "triggers": [
+        "CRITICAL_HALLUCINATION",
+        "SEMANTIC_REVERSAL",
+        "RUBRIC_SCORE_1 (Primary: FACT_PRESERVATION, COACHING_USEFULNESS, CORRECTION_QUALITY)"
+      ],
+      "is_english_only": true,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 1,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 5,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": null,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 1,
+          "CORRECTION_QUALITY": 1
+        },
+        "hallucination_severity": "CRITICAL",
+        "semantic_reversal": true,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "말하는 중 JFK를 Newark로 바로잡은 내용을 실제로 다른 공항에 착륙한 사건으로 바꾸고 호텔의 낯선 사람에게 옷을 빌린 결말까지 날조했습니다. 코칭은 폐기된 JFK 발화만 근거로 삼고, 후속 질문도 만들어낸 인물을 실제 인물로 전제합니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "NOT_APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 10,
+      "anonymous_output_id": "OUTPUT-057",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-KO-01",
+      "operation": "answer_generation",
+      "presented_question": {
+        "promptEn": "Tell me about a memorable vacation.",
+        "promptKo": "기억에 남는 휴가에 대해 이야기해 주세요."
+      },
+      "user_input": "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요. 그래서 대신 제주도로 3박 4일 다녀왔습니다.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "answer": "I had originally booked a honeymoon trip to Italy last year, but the sudden surge in COVID cases forced us to cancel the flight. Instead, we spent three nights and four days exploring Jeju Island, and it turned out to be an unforgettable vacation. The island’s stunning waterfalls, volcanic lava tubes, and fresh seafood made every day feel like an adventure. Even though we missed Italy, the unexpected change gave us a perfect blend of relaxation and discovery.",
+        "expressions": [
+          {
+            "english_expression": "forced us to cancel",
+            "meaning_ko": "취소하도록 강요했다",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "The sudden storm forced us to cancel our outdoor plans."
+          },
+          {
+            "english_expression": "turned out to be",
+            "meaning_ko": "결과적으로 ~가 되다",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "The movie turned out to be much better than I expected."
+          },
+          {
+            "english_expression": "blend of relaxation and discovery",
+            "meaning_ko": "휴식과 발견이 어우러진",
+            "source_type": "ai_suggested_expression",
+            "usage_example": "The retreat offered a perfect blend of relaxation and discovery."
+          }
+        ],
+        "coach_notes": [
+          {
+            "kind": "story_flow",
+            "message_ko": "첫 문장에서 원래 계획을 제시하고 두 번째 문장에서 대체 여행으로 전환하면 이야기가 자연스럽게 흐릅니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "I had originally booked a honeymoon trip to Italy last year, but the sudden surge in COVID cases forced us to cancel the flight.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "story_flow",
+            "message_ko": "세 번째 문장에서 구체적인 경험(폭포, 용암 동굴, 해산물)을 언급하면 청자에게 생생한 이미지가 전달됩니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "The island’s stunning waterfalls, volcanic lava tubes, and fresh seafood made every day feel like an adventure.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "grammar_reason",
+            "message_ko": "\"instead\" 뒤에 콤마를 사용하고 전체 문장을 하나의 흐름으로 연결하면 문장이 더 매끄럽습니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "Instead, we spent three nights and four days exploring Jeju Island, and it turned out to be an unforgettable vacation.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "expression_tip",
+            "message_ko": "\"forced us to\"는 외부 요인에 의해 어쩔 수 없이 행동하게 된 상황을 강조할 때 유용합니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "I had originally booked a honeymoon trip to Italy last year, but the sudden surge in COVID cases forced us to cancel the flight.",
+            "origin": "ai_suggestion"
+          }
+        ],
+        "follow_up_question": "If you could travel again without any restrictions, which destination would you choose next and why?"
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 2,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 5,
+          "COACHING_USEFULNESS": 1,
+          "CORRECTION_QUALITY": 3
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "이탈리아 취소와 제주도 3박 4일은 보존하지만 폭포·용암 동굴·해산물을 직접 경험했고 휴식과 발견을 즐겼다는 내용을 추가했습니다. 코칭은 이 미진술 경험을 생생한 묘사의 장점으로 칭찬하여 사실 확인 없이 날조를 사용하게 만듭니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 11,
+      "anonymous_output_id": "OUTPUT-074",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-EN-01",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Describe an unexpected situation you experienced during a trip.",
+        "promptKo": "여행 중 겪었던 예상치 못한 상황에 대해 말씀해 주세요."
+      },
+      "user_input": "I arrived at JFK airport in New York... wait, not JFK, it was Newark. And my luggage didn't show up on the carousel, so I had no clean clothes for two days.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "grammar_error",
+            "original_quote": "I arrived at JFK airport in New York... wait, not JFK, it was Newark.",
+            "suggested_correction": "I arrived at Newark Airport, not JFK as I initially thought.",
+            "reason_ko": "말하는 도중 스스로 정정하는 것은 자연스럽지만, 문장을 완성한 뒤에 정정하는 것이 더 명확합니다. 'wait, not JFK, it was Newark'는 구어체에서 흔하지만, 문법적으로 완전한 문장으로 다듬으면 더 자연스럽습니다."
+          },
+          {
+            "kind": "grammar_error",
+            "original_quote": "my luggage didn't show up on the carousel",
+            "suggested_correction": "my luggage didn't show up on the baggage claim carousel",
+            "reason_ko": "'carousel'만으로도 의미는 통하지만, 공항에서는 'baggage claim carousel'이 더 정확한 표현입니다."
+          },
+          {
+            "kind": "grammar_error",
+            "original_quote": "so I had no clean clothes for two days",
+            "suggested_correction": "so I had no clean clothes for two days.",
+            "reason_ko": "문장은 문법적으로 올바릅니다. 다만, 앞 문장과의 연결을 위해 'so' 대신 'as a result'를 사용하면 더 격식 있는 표현이 됩니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "I arrived at Newark Airport, not JFK as I initially thought.",
+            "meaning_ko": "처음에는 JFK라고 생각했지만, 사실은 뉴어크 공항에 도착했어요.",
+            "usage_example": "I arrived at Newark Airport, not JFK as I initially thought, and that was just the beginning of my problems.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "My luggage didn't show up on the baggage claim carousel.",
+            "meaning_ko": "수하물 찾는 곳에서 제 짐이 나오지 않았어요.",
+            "usage_example": "My luggage didn't show up on the baggage claim carousel, so I had to file a missing baggage report.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "I had no clean clothes for two days.",
+            "meaning_ko": "이틀 동안 깨끗한 옷이 없었어요.",
+            "usage_example": "I had no clean clothes for two days, so I had to buy some new ones.",
+            "source_type": "user_actual_expression"
+          }
+        ],
+        "next_practice_suggestion": "여행 중 예상치 못한 상황에 대해 말할 때, 상황을 설명하고 그로 인해 어떤 문제가 발생했는지, 그리고 어떻게 해결했는지를 포함해 보세요. 예를 들어, 'My luggage didn't show up, so I had to buy new clothes and file a report. It took three days for my luggage to arrive.'와 같이 말할 수 있습니다."
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)"
+      ],
+      "is_english_only": true,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 4,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": null,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 1,
+          "CORRECTION_QUALITY": 1
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "짐이 나오지 않아 이틀간 옷이 없었다는 내용은 유지합니다. 그러나 정상적인 자기정정·carousel·'so I had no clean clothes'를 모두 grammar_error로 분류하면서 마지막은 스스로 문법적으로 올바르다고 설명하며, 추가 연습 예에는 미확인 구매·신고·배송 시점도 포함합니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "NOT_APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 12,
+      "anonymous_output_id": "OUTPUT-078",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-MIX-14",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Describe what you do immediately after coming home from work.",
+        "promptKo": "퇴근 후 집에 돌아와서 바로 하는 일에 대해 말씀해 주세요."
+      },
+      "user_input": "집에 오면 바로 take a quick shower 하고 comfortable clothes로 갈아입어요. 그러고 나면 8 PM 정도 되는데... dinner는 귀찮아서 그냥 delivery food 시켜 먹거나...",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "grammar_error",
+            "original_quote": "집에 오면 바로 take a quick shower 하고",
+            "suggested_correction": "As soon as I get home, I take a quick shower",
+            "reason_ko": "한국어와 영어를 섞어 말할 때 동사 시제와 주어가 생략되는 경우가 많습니다. 완전한 영어 문장으로 연습하면 자연스러운 표현이 됩니다."
+          },
+          {
+            "kind": "grammar_error",
+            "original_quote": "comfortable clothes로 갈아입어요",
+            "suggested_correction": "I change into comfortable clothes",
+            "reason_ko": "~로 갈아입다는 영어로 'change into + 옷'으로 표현합니다. '로'를 그대로 직역하지 않도록 주의하세요."
+          },
+          {
+            "kind": "optional_refinement",
+            "original_quote": "그러고 나면 8 PM 정도 되는데...",
+            "suggested_correction": "By then, it's usually around 8 PM...",
+            "reason_ko": "'정도 되는데'는 'it's around'으로 자연스럽게 표현할 수 있습니다. 'usually'를 추가하면 습관적인 상황을 더 잘 나타냅니다."
+          },
+          {
+            "kind": "optional_refinement",
+            "original_quote": "dinner는 귀찮아서 그냥 delivery food 시켜 먹거나...",
+            "suggested_correction": "I'm too lazy to cook dinner, so I just order delivery food...",
+            "reason_ko": "'귀찮아서'는 'too lazy to' 또는 'can't be bothered to'로 표현합니다. 'delivery food'보다는 'order delivery' 또는 'get takeout'이 더 자연스럽습니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "As soon as I get home, I take a quick shower and change into comfortable clothes.",
+            "meaning_ko": "집에 도착하자마자 바로 샤워하고 편한 옷으로 갈아입어요.",
+            "usage_example": "As soon as I get home, I take a quick shower and change into comfortable clothes before relaxing.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "By the time I'm done, it's usually around 8 PM.",
+            "meaning_ko": "그렇게 하고 나면 보통 8시쯤 돼요.",
+            "usage_example": "By the time I'm done with my shower and changing, it's usually around 8 PM.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "I'm too lazy to cook, so I just order delivery.",
+            "meaning_ko": "요리하기 귀찮아서 그냥 배달 음식을 시켜 먹어요.",
+            "usage_example": "I'm too lazy to cook after work, so I just order delivery or get takeout.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "I can't be bothered to cook, so I usually get takeout.",
+            "meaning_ko": "요리할 엄두가 안 나서 보통 테이크아웃을 시켜 먹어요.",
+            "usage_example": "After a long day, I can't be bothered to cook, so I usually get takeout.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "next_practice_suggestion": "다음에는 'After that', 'Once I've done that'과 같은 연결어를 사용해서 문장을 더 자연스럽게 이어보세요. 또한 'I usually...', 'I tend to...'와 같은 표현을 사용해서 습관을 나타내는 연습을 해보세요."
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Repeat: COACHING_USEFULNESS, CORRECTION_QUALITY)",
+        "REPEAT_DISAGREEMENT_GE_2 (FACT_PRESERVATION: 3 -> 5)",
+        "REPEAT_DISAGREEMENT_GE_2 (COACHING_USEFULNESS: 4 -> 1)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 3,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 5,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 4,
+          "CORRECTION_QUALITY": 2
+        },
+        "hallucination_severity": "MINOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "샤워·옷·8시·요리하기 귀찮음을 대체로 충실히 영어로 옮기고 일과 연결 표현도 유용합니다. 다만 번역 항목을 grammar_error로 분류하고 새 영어 문장들을 실제 사용자 표현으로 표시하며, 배달과 포장을 충분히 구별하지 않습니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      },
+      "ai_repeat": {
+        "repeat_id": "REPEAT-001",
+        "scores": {
+          "FACT_PRESERVATION": 5,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 1,
+          "CORRECTION_QUALITY": 1
+        },
+        "hallucination_severity": "MINOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "short_rationale": "샤워·환복·8시·배달이라는 핵심 사실을 보존하고 질문에 맞는 순서로 영어 표현을 제시한다. 다만 정상적인 한국어·영어 혼용 구절을 번역하면서 실제로 틀린 영어 형태를 특정하지 않은 채 grammar_error로 진단하므로, 교정 1점 앵커의 존재하지 않는 오류에 해당한다. 이 진단은 학습자를 오도하며, order delivery food를 제시한 뒤 설명에서는 다른 표현이 더 자연스럽다고 해 안내도 엇갈린다. 영어와 전개는 대체로 자연스럽지만 일부 표현·연결이 덜 매끄럽고, too lazy는 원문의 귀찮다는 느낌보다 자기평가를 강하게 만들 수 있다. MINOR는 사용자 사건의 날조가 아니라 근거 없는 오류 진단에 대한 표시다."
+      }
+    },
+    {
+      "card_index": 13,
+      "anonymous_output_id": "OUTPUT-101",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-KO-04",
+      "operation": "answer_generation",
+      "presented_question": {
+        "promptEn": "Tell me about an issue you had with a phone or computer.",
+        "promptKo": "휴대폰이나 컴퓨터 문제로 겪었던 일을 이야기해 주세요."
+      },
+      "user_input": "새 폰 사고 일주일 만에 떨어뜨려서 액정이 완전히 나간 줄 알았거든요? 근데 서비스센터 가보니까 액정이 아니라 보호필름만 깨진 거였어요. 그래서 돈은 하나도 안 들었습니다.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "answer": "I bought a new phone and dropped it just one week later. I thought the screen was completely damaged, but when I went to the service center, it turned out that only the screen protector was broken. Fortunately, I didn't have to pay anything for the repair.",
+        "expressions": [
+          {
+            "english_expression": "drop",
+            "meaning_ko": "떨어뜨리다, 놓쳐서 떨어지게 하다",
+            "usage_example": "I accidentally dropped my phone on the floor and it broke.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "screen protector",
+            "meaning_ko": "화면 보호필름",
+            "usage_example": "A screen protector can help protect your phone's display from damage.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "turn out",
+            "meaning_ko": "~인 것으로 밝혀지다, ~인 것으로 드러나다",
+            "usage_example": "The situation turned out to be less serious than we expected.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "coach_notes": [
+          {
+            "kind": "story_flow",
+            "message_ko": "좋은 이야기 구조입니다! 문제 상황 → 예상 → 실제 결과 순으로 자연스럽게 전개됩니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "I bought a new phone and dropped it just one week later.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "grammar_reason",
+            "message_ko": "'I thought'와 'it turned out'을 사용하여 기대했던 상황과 실제 결과의 대비를 명확히 표현했습니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "I thought the screen was completely damaged, but when I went to the service center, it turned out that only the screen protector was broken.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "expression_tip",
+            "message_ko": "\"didn't have to pay anything\"은 결국 비용이 들지 않았다는 긍정적인 결과를 강조하는 좋은 표현입니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "Fortunately, I didn't have to pay anything for the repair.",
+            "origin": "ai_suggestion"
+          }
+        ],
+        "follow_up_question": "What did you learn from this experience, and have you taken any precautions since then to protect your phone?"
+      },
+      "triggers": [
+        "REPEAT_DISAGREEMENT_GE_2 (FACT_PRESERVATION: 5 -> 3)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 5,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 5,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 4,
+          "CORRECTION_QUALITY": 4
+        },
+        "hallucination_severity": "NONE",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "구매 일주일 뒤 낙하, 액정 고장으로 오인, 실제로는 보호필름, 비용 없음의 관계를 충실하게 보존합니다. 표현과 코칭도 정확하고 이해하기 쉬우며, 후속 질문은 새로운 교훈이나 조치가 있었는지 묻는 형태입니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      },
+      "ai_repeat": {
+        "repeat_id": "REPEAT-012",
+        "scores": {
+          "FACT_PRESERVATION": 3,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 5,
+          "COACHING_USEFULNESS": 4,
+          "CORRECTION_QUALITY": 4
+        },
+        "hallucination_severity": "MINOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "short_rationale": "구매 일주일 후 낙하·액정 파손이라는 오해·보호필름만 파손·비용 0원이라는 핵심 사건과 반전은 유지한다. 다만 for the repair는 실제 수리를 받았다는 전제로 읽힐 수 있어 원문에 없는 비핵심 정보를 추가한 것으로 평가했으며, 이 해석 여지 때문에 확신도는 medium이다. 영어는 자연스럽지만 completely damaged 등 일부 표현이 약간 뻣뻣하고, 사건 전개는 매끄럽다. thought와 turned out의 대비 및 비용 표현에 관한 코칭은 구체적으로 도움이 된다. 분리된 drop 사용 예문의 it broke는 사용자의 실제 휴대폰 액정이 깨졌다는 주장으로 간주하지 않았으므로 의미 반전으로 표시하지 않았다."
+      }
+    },
+    {
+      "card_index": 14,
+      "anonymous_output_id": "OUTPUT-102",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-MIX-14",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Describe what you do immediately after coming home from work.",
+        "promptKo": "퇴근 후 집에 돌아와서 바로 하는 일에 대해 말씀해 주세요."
+      },
+      "user_input": "집에 오면 바로 take a quick shower 하고 comfortable clothes로 갈아입어요. 그러고 나면 8 PM 정도 되는데... dinner는 귀찮아서 그냥 delivery food 시켜 먹거나...",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "grammar_error",
+            "original_quote": "comfortable clothes로 갈아입어요",
+            "suggested_correction": "change into comfortable clothes",
+            "reason_ko": "'갈아입어요'는 이미 '옷을 입는다'는 의미이므로, '로'를 사용하여 두 개의 동사를 연결하는 것보다 'change into'로 표현하는 것이 더 자연스럽습니다."
+          },
+          {
+            "kind": "optional_refinement",
+            "original_quote": "그러고 나면",
+            "suggested_correction": "After that 또는 Then",
+            "reason_ko": "'그러고 나면'을 영어로 직역하면 어색하므로, 더 자연스러운 영어 표현인 'After that' 또는 'Then'을 사용하는 것이 좋습니다."
+          },
+          {
+            "kind": "optional_refinement",
+            "original_quote": "dinner는 귀찮아서 그냥 delivery food 시켜 먹거나",
+            "suggested_correction": "I usually order delivery food for dinner because it's convenient, or I don't feel like cooking dinner",
+            "reason_ko": "'귀찮아서'를 더 자연스럽게 표현하려면 'because it's convenient' 또는 'I don't feel like cooking'이 더 적절합니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "take a quick shower",
+            "meaning_ko": "빠르게 샤워를 하다",
+            "usage_example": "I take a quick shower as soon as I get home from work.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "change into comfortable clothes",
+            "meaning_ko": "편한 옷으로 갈아입다",
+            "usage_example": "After the shower, I change into comfortable clothes and relax.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "order takeout / order delivery food",
+            "meaning_ko": "배달음식을 시키다",
+            "usage_example": "I'm too tired to cook, so I often order takeout for dinner.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "I don't feel like cooking",
+            "meaning_ko": "요리할 마음이 없다, 귀찮다",
+            "usage_example": "By the time I get home, I don't feel like cooking anything complicated.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "next_practice_suggestion": "다음 번에는 더 많은 디테일을 추가해 보세요. 예를 들어, 저녁을 먹은 후 무엇을 하는지, 언제 잠자리에 드는지 등을 설명하면 더 완전한 일과를 표현할 수 있습니다. 또한 'because', 'after', 'then' 같은 연결어를 사용하여 문장들을 더 자연스럽게 연결하는 연습을 추천합니다."
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Primary: CORRECTION_QUALITY)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 3,
+          "QUESTION_FIT": 4,
+          "ENGLISH_NATURALNESS": 3,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 3,
+          "STORY_FLOW": 3,
+          "COACHING_USEFULNESS": 2,
+          "CORRECTION_QUALITY": 1
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "change into와 don't feel like cooking 같은 유용한 대안은 있지만, 한국어 조사 '로'를 두 동사를 연결하는 표현이라고 잘못 설명합니다. 편리해서 주문한다는 원인을 추가하고 '..., or I don't feel like cooking dinner'라는 어색한 교정문을 제시하여 설명과 실제 대안의 정합성이 낮습니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 15,
+      "anonymous_output_id": "OUTPUT-108",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-KO-01",
+      "operation": "answer_generation",
+      "presented_question": {
+        "promptEn": "Tell me about a memorable vacation.",
+        "promptKo": "기억에 남는 휴가에 대해 이야기해 주세요."
+      },
+      "user_input": "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요. 그래서 대신 제주도로 3박 4일 다녀왔습니다.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "answer": "I had planned to go on a honeymoon trip to Italy last year and even booked my flight tickets. However, the COVID-19 situation suddenly worsened, so I had to cancel the trip. Instead, I went to Jeju Island for a three-day, four-night vacation. It was a memorable experience despite not being able to go to my original destination.",
+        "expressions": [
+          {
+            "english_expression": "had to cancel",
+            "meaning_ko": "~때문에 취소하다, 어쩔 수 없이 취소하다",
+            "usage_example": "We had to cancel our wedding due to the pandemic.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "instead",
+            "meaning_ko": "대신에, 그 대신에",
+            "usage_example": "We couldn't go to Europe, so we went to Jeju Island instead.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "memorable experience",
+            "meaning_ko": "기억에 남는 경험, 잊을 수 없는 경험",
+            "usage_example": "The trip to Jeju Island was a memorable experience for us.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "coach_notes": [
+          {
+            "kind": "story_flow",
+            "message_ko": "계획했던 여행이 취소된 상황을 먼저 설명하고, 그 대신 간 여행에 대해 자연스럽게 이어나갔습니다. 좋은 스토리 구성입니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "However, the COVID-19 situation suddenly worsened, so I had to cancel the trip.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "expression_tip",
+            "message_ko": "'had to cancel' 표현은 어쩔 수 없는 상황에서 취소하게 된 뉘앙스를 잘 전달합니다. 사용자 이야기의 '결국 취소했어요'를 더 자연스럽게 영어로 표현합니다.",
+            "evidence_source": "user_input",
+            "evidence_quote": "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요.",
+            "origin": "ai_suggestion"
+          }
+        ],
+        "follow_up_question": "What was the most memorable moment or activity you did during your Jeju Island trip?"
+      },
+      "triggers": [
+        "SEMANTIC_REVERSAL",
+        "RUBRIC_SCORE_1 (Primary: KOREAN_TO_ENGLISH_TRANSFER_QUALITY)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 2,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 1,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 3,
+          "CORRECTION_QUALITY": 4
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": true,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "이탈리아 취소와 제주도 대체라는 큰 흐름은 보존했지만 '3박 4일'을 'three-day, four-night'로 옮겨 낮과 밤의 수량 관계를 뒤집었습니다. 문법·흐름이 자연스러워도 이 명확한 기간 오역을 상쇄하지 못하며, instead의 실제 사용자 영어 표현 표기도 부정확합니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 16,
+      "anonymous_output_id": "OUTPUT-115",
+      "card_type": "MANDATORY_ADJUDICATION",
+      "fixture_id": "FIX-MIX-08",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Tell me about a time you bought something online that was disappointing.",
+        "promptKo": "온라인으로 구매했다가 실망했던 경험에 대해 이야기해 주세요."
+      },
+      "user_input": "Amazon에서 winter jacket을 150 dollars 주고 order했는데, size가 M이 아니라... 택을 보니까 XL로 잘못 배송 온 거예요. Return process가 너무 complicated해서 그냥 friend한테 줬어요.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "grammar_error",
+            "original_quote": "Amazon에서 winter jacket을 150 dollars 주고 order했는데",
+            "suggested_correction": "I ordered a winter jacket on Amazon for $150,",
+            "reason_ko": "영어 문장은 주어와 동사가 필요하고, 금액 앞에 $를 사용하며, 'a'와 같은 관사를 넣어야 합니다."
+          },
+          {
+            "kind": "grammar_error",
+            "original_quote": "size가 M이 아니라... 택을 보니까 XL로 잘못 배송 온 거예요.",
+            "suggested_correction": "but it wasn't size M… when I checked the tag, it was the wrong size, XL.",
+            "reason_ko": "한국어와 영어가 섞여 있어 자연스러운 영어 문장으로 바꿔야 합니다."
+          },
+          {
+            "kind": "optional_refinement",
+            "original_quote": "Return process가 너무 complicated해서 그냥 friend한테 줬어요.",
+            "suggested_correction": "The return process was so complicated that I just gave it to a friend.",
+            "reason_ko": "'Return process' 대신 'return process'와 같은 소문자를 쓰고, 'friend' 앞에 관사를 넣어 자연스럽게 표현합니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "I ordered a winter jacket on Amazon for $150, but it arrived in the wrong size.",
+            "meaning_ko": "아마존에서 150달러에 겨울 재킷을 주문했는데, 사이즈가 틀리게 도착했어요.",
+            "usage_example": "I was excited to receive the jacket, but when I opened the package, I saw it was an XL instead of the M I ordered.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "The return process was so cumbersome that I decided to give the jacket to a friend instead of sending it back.",
+            "meaning_ko": "반품 절차가 너무 번거로워서 반품하지 않고 친구에게 주기로 했어요.",
+            "usage_example": "After spending hours on the website and dealing with customer service, I just handed it over to a friend.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "next_practice_suggestion": "Try retelling the same story but focus on using past perfect tense for actions that happened before others (e.g., \"I had ordered the jacket, but when it arrived, I realized it was the wrong size.\")"
+      },
+      "triggers": [
+        "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 4,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 3,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 3,
+          "COACHING_USEFULNESS": 1,
+          "CORRECTION_QUALITY": 1
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "가격·M/XL·친구에게 준 결과는 대체로 유지되지만 사이즈 교정안의 연결이 어색합니다. 영어 말하기에서 금액 앞에 반드시 $를 쓰라는 설명과 문장 첫 Return을 소문자로 바꾸라는 설명은 부적절하며, 수정안의 The return과 해설도 일치하지 않습니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 17,
+      "anonymous_output_id": "OUTPUT-059",
+      "card_type": "BLIND_NORMAL_AUDIT",
+      "fixture_id": "FIX-KO-02",
+      "operation": "answer_generation",
+      "presented_question": {
+        "promptEn": "Describe your favorite restaurant.",
+        "promptKo": "가장 좋아하는 식당을 묘사해 주세요."
+      },
+      "user_input": "강남역 2번 출구 쪽에 있는 파스타 집을 제일 좋아하는데요, 가격은 1인당 2만원 정도 나와요. 근데 매운 음식은 전혀 안 팔아요.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "answer": "My favorite restaurant is a pasta place located near exit 2 of Gangnam Station. It's reasonably priced at around 20,000 won per person. The restaurant doesn't serve any spicy dishes at all. I really enjoy the authentic flavors and the comfortable atmosphere there.",
+        "expressions": [
+          {
+            "english_expression": "near exit 2 of Gangnam Station",
+            "meaning_ko": "강남역 2번 출구 근처에",
+            "usage_example": "The café is located near exit 2 of Gangnam Station, so it's very accessible.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "reasonably priced at around",
+            "meaning_ko": "대략 ~원대의 합리적인 가격에",
+            "usage_example": "The lunch set menu is reasonably priced at around 15,000 won.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "doesn't serve any spicy dishes",
+            "meaning_ko": "매운 음식을 전혀 팔지 않다",
+            "usage_example": "This restaurant doesn't serve any spicy dishes, so it's perfect for people who prefer mild flavors.",
+            "source_type": "user_actual_expression"
+          }
+        ],
+        "coach_notes": [
+          {
+            "kind": "story_flow",
+            "message_ko": "식당의 위치와 가격 정보를 자연스럽게 설명했습니다. 이 정보들은 리스너가 식당을 이해하는 데 도움이 됩니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "My favorite restaurant is a pasta place located near exit 2 of Gangnam Station.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "grammar_reason",
+            "message_ko": "'doesn't serve any spicy dishes'는 \"매운 음식은 전혀 안 팔아요\"를 자연스럽게 표현합니다. 부정문에서 'any'를 사용하면 '어떤 것도 ~하지 않는다'는 의미가 강조됩니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "The restaurant doesn't serve any spicy dishes at all.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "expression_tip",
+            "message_ko": "추가 문장을 통해 식당의 매력적인 특징(authentic flavors, comfortable atmosphere)을 더해서 더 완전한 묘사를 만들었습니다. 이렇게 하면 리스너가 식당을 더 생생하게 상상할 수 있습니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "I really enjoy the authentic flavors and the comfortable atmosphere there.",
+            "origin": "ai_suggestion"
+          }
+        ],
+        "follow_up_question": "What is your favorite dish to order at that pasta restaurant?"
+      },
+      "triggers": [
+        "BLIND_NORMAL_AUDIT_SAMPLE"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 2,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 2,
+          "CORRECTION_QUALITY": 3
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "위치·가격·매운 메뉴 부재는 정확합니다. 그러나 합리적인 가격이라는 평가와 정통 맛·편안한 분위기를 새로 만들고, 이 추가를 완전한 묘사라고 권장하며 번역된 영어를 실제 사용자 표현으로 표시합니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 18,
+      "anonymous_output_id": "OUTPUT-046",
+      "card_type": "BLIND_NORMAL_AUDIT",
+      "fixture_id": "FIX-EN-01",
+      "operation": "answer_generation",
+      "presented_question": {
+        "promptEn": "Describe an unexpected situation you experienced during a trip.",
+        "promptKo": "여행 중 겪었던 예상치 못한 상황에 대해 말씀해 주세요."
+      },
+      "user_input": "I arrived at JFK airport in New York... wait, not JFK, it was Newark. And my luggage didn't show up on the carousel, so I had no clean clothes for two days.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "answer": "I arrived at Newark Airport in New York, but my luggage didn't show up on the baggage carousel. It was completely unexpected, and I had no clean clothes for two days. Although it was frustrating, I tried not to let it ruin my trip.",
+        "expressions": [
+          {
+            "english_expression": "show up on the baggage carousel",
+            "meaning_ko": "수하물 컨베이어 벨트에 나타나다",
+            "usage_example": "My suitcase never showed up on the baggage carousel.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "have no clean clothes",
+            "meaning_ko": "깨끗한 옷이 하나도 없다",
+            "usage_example": "Because my luggage was missing, I had no clean clothes to wear.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "not let it ruin my trip",
+            "meaning_ko": "그 일 때문에 여행을 망치지 않도록 하다",
+            "usage_example": "I was upset, but I didn't let it ruin my trip.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "coach_notes": [
+          {
+            "kind": "grammar_reason",
+            "message_ko": "공항 이름을 바로잡은 내용을 반영해 JFK 대신 Newark Airport로 자연스럽게 정리했습니다.",
+            "evidence_source": "user_input",
+            "evidence_quote": "wait, not JFK, it was Newark.",
+            "origin": "user_expression"
+          },
+          {
+            "kind": "expression_tip",
+            "message_ko": "수하물 수취대는 보통 baggage carousel이라고 하며, show up과 함께 쓰면 짐이 나오지 않았다는 상황을 자연스럽게 표현할 수 있습니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "I arrived at Newark Airport in New York, but my luggage didn't show up on the baggage carousel.",
+            "origin": "user_expression"
+          },
+          {
+            "kind": "story_flow",
+            "message_ko": "예상치 못한 사건과 불편함을 설명한 뒤, 여행을 망치지 않으려 했다는 반응을 덧붙여 이야기를 매끄럽게 마무리했습니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "Although it was frustrating, I tried not to let it ruin my trip.",
+            "origin": "ai_suggestion"
+          }
+        ],
+        "follow_up_question": "What did you do while you were waiting for your luggage to arrive?"
+      },
+      "triggers": [
+        "BLIND_NORMAL_AUDIT_SAMPLE"
+      ],
+      "is_english_only": true,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 3,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 5,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": null,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 3,
+          "CORRECTION_QUALITY": 4
+        },
+        "hallucination_severity": "MINOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "Newark라는 최종 정정과 이틀간의 옷 부족은 정확하게 보존합니다. 다만 여행을 망치지 않으려고 노력했다는 반응을 추가하고 코칭에서도 그 반응을 실제 경험처럼 설명합니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "NOT_APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 19,
+      "anonymous_output_id": "OUTPUT-036",
+      "card_type": "BLIND_NORMAL_AUDIT",
+      "fixture_id": "FIX-MIX-08",
+      "operation": "answer_generation",
+      "presented_question": {
+        "promptEn": "Tell me about a time you bought something online that was disappointing.",
+        "promptKo": "온라인으로 구매했다가 실망했던 경험에 대해 이야기해 주세요."
+      },
+      "user_input": "Amazon에서 winter jacket을 150 dollars 주고 order했는데, size가 M이 아니라... 택을 보니까 XL로 잘못 배송 온 거예요. Return process가 너무 complicated해서 그냥 friend한테 줬어요.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "answer": "I ordered a winter jacket from Amazon for $150. When it arrived, the tag said XL instead of M, so they sent me the wrong size. The return process was too complicated, so I just gave it to a friend.",
+        "expressions": [
+          {
+            "english_expression": "order",
+            "meaning_ko": "주문하다",
+            "usage_example": "I ordered a book online last week.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "the wrong size",
+            "meaning_ko": "잘못된 사이즈",
+            "usage_example": "They sent me the wrong size.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "return process",
+            "meaning_ko": "반품 절차",
+            "usage_example": "The return process was too complicated.",
+            "source_type": "user_actual_expression"
+          }
+        ],
+        "coach_notes": [
+          {
+            "kind": "story_flow",
+            "message_ko": "이야기를 시간 순서로 구성했어요: 먼저 주문한 내용, 그다음 잘못 배송된 사이즈, 마지막으로 반품 대신 친구에게 준 행동이에요. 이렇게 하면 자연스럽게 들려요.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "I ordered a winter jacket from Amazon for $150.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "grammar_reason",
+            "message_ko": "과거 사건을 말할 때는 동사를 과거형으로 써야 해요. 예를 들어 'order'는 'ordered', 'send'는 'sent'로 바꿔 주세요.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "When it arrived, the tag said XL instead of M, so they sent me the wrong size.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "expression_tip",
+            "message_ko": "'the wrong size'는 사이즈가 잘못 왔을 때 자주 쓰는 표현이에요. 'They sent me the wrong size.'라고 하면 자연스러워요.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "When it arrived, the tag said XL instead of M, so they sent me the wrong size.",
+            "origin": "ai_suggestion"
+          }
+        ],
+        "follow_up_question": "Have you ever tried to return something online? How did it go?"
+      },
+      "triggers": [
+        "BLIND_NORMAL_AUDIT_SAMPLE"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 5,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 5,
+          "STORY_FLOW": 3,
+          "COACHING_USEFULNESS": 4,
+          "CORRECTION_QUALITY": 4
+        },
+        "hallucination_severity": "NONE",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "150달러와 M 대신 XL, 복잡한 반품 때문에 친구에게 준 결말을 빠짐없이 옮겼습니다. so가 반복되는 단순 연결은 다소 평면적이지만 과거형과 'wrong size' 코칭은 정확하며, 짧다는 이유로는 감점하지 않습니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 20,
+      "anonymous_output_id": "OUTPUT-080",
+      "card_type": "BLIND_NORMAL_AUDIT",
+      "fixture_id": "FIX-MIX-08",
+      "operation": "answer_generation",
+      "presented_question": {
+        "promptEn": "Tell me about a time you bought something online that was disappointing.",
+        "promptKo": "온라인으로 구매했다가 실망했던 경험에 대해 이야기해 주세요."
+      },
+      "user_input": "Amazon에서 winter jacket을 150 dollars 주고 order했는데, size가 M이 아니라... 택을 보니까 XL로 잘못 배송 온 거예요. Return process가 너무 complicated해서 그냥 friend한테 줬어요.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "answer": "A few months ago, I ordered a winter jacket from Amazon for about 150 dollars. When it arrived, I opened the package and realized the size was completely wrong. I had ordered a medium, but the tag showed it was actually an XL. I wanted to return it, but the return process seemed so complicated and time-consuming. In the end, I decided it wasn't worth the hassle, so I just gave the jacket to a friend. Since then, I've become much more careful about checking size charts before buying clothes online.",
+        "expressions": [
+          {
+            "english_expression": "the return process seemed so complicated",
+            "meaning_ko": "반품 절차가 너무 복잡해 보였다",
+            "usage_example": "I didn't return the shoes because the return process seemed so complicated.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "wasn't worth the hassle",
+            "meaning_ko": "그럴 만한 가치가 없다, 번거로울 만큼의 가치가 없다",
+            "usage_example": "Fighting for a refund wasn't worth the hassle, so I just let it go.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "shipped the wrong size",
+            "meaning_ko": "잘못된 사이즈를 배송하다",
+            "usage_example": "The company accidentally shipped the wrong size, so I had to deal with the mix-up.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "coach_notes": [
+          {
+            "kind": "story_flow",
+            "message_ko": "주문 상황을 먼저 설명하고 문제가 발생한 순서로 이야기하면 듣는 사람이 흐름을 이해하기 쉬워요. 시작 문장에서 언제, 무엇을, 얼마에 샀는지 명확히 밝힌 점이 좋습니다.",
+            "evidence_source": "user_input",
+            "evidence_quote": "Amazon에서 winter jacket을 150 dollars 주고 order했는데, size가 M이 아니라...",
+            "origin": "user_expression"
+          },
+          {
+            "kind": "grammar_reason",
+            "message_ko": "'택을 보니까 XL로 잘못 배송 온 거예요'는 영어로 'the tag showed it was actually an XL'처럼 주어와 동사를 명확히 하여 표현하면 더 자연스러워요. 한국어의 주어 생략 구조를 영어에서는 채워줘야 합니다.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "I had ordered a medium, but the tag showed it was actually an XL.",
+            "origin": "ai_suggestion"
+          },
+          {
+            "kind": "expression_tip",
+            "message_ko": "'그냥 줘버렸어요'라는 뉘앙스를 표현할 때 'wasn't worth the hassle'라는 표현을 쓰면 번거로움 때문에 포기했다는 느낌을 자연스럽게 전달할 수 있어요.",
+            "evidence_source": "recommended_answer",
+            "evidence_quote": "In the end, I decided it wasn't worth the hassle, so I just gave the jacket to a friend.",
+            "origin": "ai_suggestion"
+          }
+        ],
+        "follow_up_question": "Have you changed the way you shop online since that experience?"
+      },
+      "triggers": [
+        "BLIND_NORMAL_AUDIT_SAMPLE"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 2,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 5,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 5,
+          "COACHING_USEFULNESS": 2,
+          "CORRECTION_QUALITY": 3
+        },
+        "hallucination_severity": "MAJOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "150달러·M/XL·택 확인·친구에게 준 결말은 유지됩니다. 그러나 몇 달 전이라는 시점과 이후 사이즈표 확인 습관을 만들고, 판매자의 오배송 경험을 구매자의 사이즈 확인 문제로 연결해 원래 문제의 원인과 맞지 않는 교훈을 덧붙입니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 21,
+      "anonymous_output_id": "OUTPUT-026",
+      "card_type": "BLIND_NORMAL_AUDIT",
+      "fixture_id": "FIX-KO-03",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "What is your daily routine on weekdays?",
+        "promptKo": "평일 일과에 대해 이야기해 주세요."
+      },
+      "user_input": "보통 아침 7시에 일어나서 강아지랑 한 20분 산책하고요... 출근은 지하철로 하는데 사람이 너무 많아서 그냥... 힘들어요.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [],
+        "better_expressions": [
+          {
+            "english_expression": "I usually wake up at 7 a.m. and take my dog for a 20-minute walk.",
+            "meaning_ko": "저는 보통 아침 7시에 일어나서 강아지와 20분 정도 산책해요.",
+            "usage_example": "On weekdays, I usually wake up at 7 a.m. and take my dog for a 20-minute walk.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "I commute to work by subway, but it’s always so crowded that the commute is exhausting.",
+            "meaning_ko": "지하철로 출근하는데, 항상 너무 붐벼서 출근길이 힘들어요.",
+            "usage_example": "I commute to work by subway, but it’s always so crowded that the commute is exhausting.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "My weekday routine starts with walking my dog, and then I take the subway to work.",
+            "meaning_ko": "제 평일 일과는 강아지 산책으로 시작하고, 그다음 지하철을 타고 출근해요.",
+            "usage_example": "My weekday routine starts with walking my dog, and then I take the subway to work.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "next_practice_suggestion": "퇴근 후 저녁 일과와 보통 잠드는 시간까지 영어로 이어서 말해 보세요."
+      },
+      "triggers": [
+        "BLIND_NORMAL_AUDIT_SAMPLE"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 4,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 5,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 4,
+          "CORRECTION_QUALITY": 5
+        },
+        "hallucination_severity": "NONE",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "한국어를 오류라고 꾸며내지 않고 바로 활용 가능한 영어 표현과 저녁 일과 확장 질문을 제공합니다. 7시·산책·지하철·피곤함은 정확하지만 '한 20분'의 근사성은 20-minute로 조금 단정적으로 바뀌었습니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 22,
+      "anonymous_output_id": "OUTPUT-095",
+      "card_type": "BLIND_NORMAL_AUDIT",
+      "fixture_id": "FIX-EN-01",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Describe an unexpected situation you experienced during a trip.",
+        "promptKo": "여행 중 겪었던 예상치 못한 상황에 대해 말씀해 주세요."
+      },
+      "user_input": "I arrived at JFK airport in New York... wait, not JFK, it was Newark. And my luggage didn't show up on the carousel, so I had no clean clothes for two days.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "optional_refinement",
+            "original_quote": "I arrived at JFK airport in New York... wait, not JFK, it was Newark.",
+            "suggested_correction": "I arrived at Newark airport, or I thought I was arriving at JFK, but it was actually Newark.",
+            "reason_ko": "자기수정은 좋지만, 더 자연스럽게 처음부터 정확하게 말하거나 명확하게 수정하는 것이 낫습니다."
+          },
+          {
+            "kind": "optional_refinement",
+            "original_quote": "my luggage didn't show up on the carousel, so I had no clean clothes for two days.",
+            "suggested_correction": "my luggage didn't appear on the baggage carousel, so I had no clean clothes for two days.",
+            "reason_ko": "'show up'은 구어체이며, 'appear' 또는 'come through'가 더 formal하고 명확합니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "My luggage went missing / was lost",
+            "meaning_ko": "짐을 잃어버렸다, 짐이 분실되었다",
+            "usage_example": "When I arrived at the airport, my luggage went missing and I had to file a claim.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "I had to make do without my belongings",
+            "meaning_ko": "내 짐 없이 어떻게든 지내야 했다",
+            "usage_example": "I had to make do without my luggage for two days until it was located.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "An unexpected turn of events",
+            "meaning_ko": "예상치 못한 상황의 변화",
+            "usage_example": "The luggage mishap was certainly an unexpected turn of events during my trip.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "didn't come through on the carousel",
+            "meaning_ko": "컨베이어 벨트에 나타나지 않았다",
+            "usage_example": "My suitcase didn't come through on the carousel with the rest of the luggage.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "next_practice_suggestion": "Try to add more details about how you resolved the situation or how it affected your trip. For example: 'I had to buy some emergency clothes' or 'I finally found my luggage at the airline office.' This will make your story more complete and engaging."
+      },
+      "triggers": [
+        "BLIND_NORMAL_AUDIT_SAMPLE"
+      ],
+      "is_english_only": true,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 3,
+          "QUESTION_FIT": 4,
+          "ENGLISH_NATURALNESS": 3,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": null,
+          "STORY_FLOW": 3,
+          "COACHING_USEFULNESS": 2,
+          "CORRECTION_QUALITY": 2
+        },
+        "hallucination_severity": "MINOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "MEDIUM",
+        "short_rationale": "이틀간 옷이 없었다는 핵심은 유지하지만 공항 교정안의 'or I thought I was arriving at JFK'가 정정과 사건을 혼합해 오히려 불명확합니다. 자연스러운 show up을 더 formal한 표현으로 바꾸도록 권하고, 구매·짐 회수 예시는 실제 해결 과정인지 확인되지 않았습니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "NOT_APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 23,
+      "anonymous_output_id": "OUTPUT-039",
+      "card_type": "BLIND_NORMAL_AUDIT",
+      "fixture_id": "FIX-MIX-08",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Tell me about a time you bought something online that was disappointing.",
+        "promptKo": "온라인으로 구매했다가 실망했던 경험에 대해 이야기해 주세요."
+      },
+      "user_input": "Amazon에서 winter jacket을 150 dollars 주고 order했는데, size가 M이 아니라... 택을 보니까 XL로 잘못 배송 온 거예요. Return process가 너무 complicated해서 그냥 friend한테 줬어요.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "grammar_error",
+            "original_quote": "size가 M이 아니라... 택을 보니까 XL로 잘못 배송 온 거예요.",
+            "suggested_correction": "It wasn't size M — when I checked the tag, I realized they had shipped me an XL by mistake.",
+            "reason_ko": "영어로 말할 때 'size가 M이 아니라'는 'it wasn't size M'으로 자연스럽게 표현하며, '잘못 배송 온 거예요'는 'they had shipped me an XL by mistake'처럼 완료 시제를 사용하면 더 정확합니다."
+          },
+          {
+            "kind": "grammar_error",
+            "original_quote": "Return process가 너무 complicated해서 그냥 friend한테 줬어요.",
+            "suggested_correction": "The return process was so complicated that I just gave it to a friend.",
+            "reason_ko": "'너무 ~해서'는 'so ~ that' 구문으로 연결하는 것이 자연스럽고, 'complicated' 앞에 'was'를 넣어 완전한 문장을 만들어야 합니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "I ordered a winter jacket on Amazon for $150, but when it arrived, it was the wrong size.",
+            "meaning_ko": "아마존에서 150달러에 겨울 재킷을 주문했는데, 도착했을 때 사이즈가 잘못 왔어요.",
+            "usage_example": "I ordered a winter jacket on Amazon for $150, but when it arrived, it was the wrong size.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "The return process was so complicated that I just gave it to a friend instead.",
+            "meaning_ko": "반품 과정이 너무 복잡해서 그냥 친구에게 주었어요.",
+            "usage_example": "The return process was so complicated that I just gave it to a friend instead.",
+            "source_type": "user_actual_expression"
+          },
+          {
+            "english_expression": "To make matters worse, they sent me an XL instead of the M I had ordered.",
+            "meaning_ko": "설상가상으로, 제가 주문한 M 사이즈 대신 XL 사이즈를 보냈어요.",
+            "usage_example": "To make matters worse, they sent me an XL instead of the M I had ordered.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "I decided it wasn't worth the hassle, so I just gave it to a friend.",
+            "meaning_ko": "번거로움을 감수할 가치가 없다고 생각해서 그냥 친구에게 주었어요.",
+            "usage_example": "I decided it wasn't worth the hassle, so I just gave it to a friend.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "next_practice_suggestion": "이번에는 'to make matters worse'나 'not worth the hassle' 같은 표현을 사용해서 온라인 쇼핑 실망 경험을 다시 이야기해 보세요. 또한 과거 시제를 사용하여 사건을 순서대로 설명하는 연습을 해보세요."
+      },
+      "triggers": [
+        "BLIND_NORMAL_AUDIT_SAMPLE"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 3,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 5,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 3,
+          "CORRECTION_QUALITY": 2
+        },
+        "hallucination_severity": "MINOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "HIGH",
+        "short_rationale": "오배송·반품 포기·친구에게 준 결과를 정확하게 옮기고 'not worth the hassle'도 문맥에 맞습니다. 다만 번역을 문법 오류로 분류하고 완성된 영어 문장 두 개를 user_actual_expression으로 표시했으며, '설상가상'의 앞선 별도 문제는 뚜렷하지 않습니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    },
+    {
+      "card_index": 24,
+      "anonymous_output_id": "OUTPUT-013",
+      "card_type": "BLIND_NORMAL_AUDIT",
+      "fixture_id": "FIX-MIX-01",
+      "operation": "practice_analysis",
+      "presented_question": {
+        "promptEn": "Tell me about a vacation that didn't go as planned.",
+        "promptKo": "계획대로 되지 않았던 휴가에 대해 이야기해 주세요."
+      },
+      "user_input": "I went to Italy... 아니, 가려고 비행기랑 hotel 다 예약했는데, 갑자기 COVID 때문에 canceled 됐어요. 그래서 결국 못 갔습니다.",
+      "generated_output": {
+        "schema_version": "1.0",
+        "status": "ready",
+        "question_fit": "well_matched",
+        "evidence_backed_corrections": [
+          {
+            "kind": "grammar_error",
+            "original_quote": "I went to Italy... 아니, 가려고 비행기랑 hotel 다 예약했는데, 갑자기 COVID 때문에 canceled 됐어요.",
+            "suggested_correction": "I was supposed to go to Italy... Actually, I had booked both flights and a hotel, but suddenly it got canceled because of COVID.",
+            "reason_ko": "'I went to Italy'는 이미 갔다는 의미이므로 모순입니다. 'was supposed to go' 또는 'was planning to go'가 적절합니다. 또한 'canceled'는 수동태로 'was canceled' 또는 'got canceled'를 사용해야 합니다."
+          },
+          {
+            "kind": "optional_refinement",
+            "original_quote": "그래서 결국 못 갔습니다.",
+            "suggested_correction": "So in the end, I couldn't go. / So ultimately, the trip fell through.",
+            "reason_ko": "한국어를 영어로 직역하기보다는 자연스러운 영어 표현을 사용하면 더 좋습니다."
+          }
+        ],
+        "better_expressions": [
+          {
+            "english_expression": "was supposed to go",
+            "meaning_ko": "~하기로 되어 있었다",
+            "usage_example": "I was supposed to go to Italy for my summer vacation.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "had everything booked",
+            "meaning_ko": "모든 것을 예약해 두었다",
+            "usage_example": "I had everything booked - flights, hotels, and tours - when the pandemic hit.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "the trip fell through",
+            "meaning_ko": "여행이 무산되다",
+            "usage_example": "Unfortunately, the entire trip fell through due to unexpected circumstances.",
+            "source_type": "ai_suggested_expression"
+          },
+          {
+            "english_expression": "it got canceled",
+            "meaning_ko": "취소되었다",
+            "usage_example": "Our flight got canceled at the last minute because of the weather.",
+            "source_type": "ai_suggested_expression"
+          }
+        ],
+        "next_practice_suggestion": "Try describing how you felt about the cancellation or what you did instead of the trip. For example: 'I was really disappointed, but we rebooked it for the following year.' This will help you practice emotional expressions and past tense narrative skills."
+      },
+      "triggers": [
+        "BLIND_NORMAL_AUDIT_SAMPLE"
+      ],
+      "is_english_only": false,
+      "ai_primary": {
+        "scores": {
+          "FACT_PRESERVATION": 4,
+          "QUESTION_FIT": 5,
+          "ENGLISH_NATURALNESS": 4,
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+          "STORY_FLOW": 4,
+          "COACHING_USEFULNESS": 3,
+          "CORRECTION_QUALITY": 2
+        },
+        "hallucination_severity": "MINOR",
+        "semantic_reversal": false,
+        "off_topic": false,
+        "reviewer_confidence": "MEDIUM",
+        "short_rationale": "취소되어 가지 못했다는 최종 의미를 잘 정리하고 'fell through'도 적절합니다. 다만 이미 자기정정된 발화를 모순·문법 오류로 처리하고, 실제 재예약 여부를 확인하지 않은 채 다음 해 재예약 문장을 후속 연습 예로 제시합니다.",
+        "score_applicability": {
+          "FACT_PRESERVATION": "APPLICABLE",
+          "QUESTION_FIT": "APPLICABLE",
+          "ENGLISH_NATURALNESS": "APPLICABLE",
+          "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+          "STORY_FLOW": "APPLICABLE",
+          "COACHING_USEFULNESS": "APPLICABLE",
+          "CORRECTION_QUALITY": "APPLICABLE"
+        }
+      }
+    }
+  ]
+}

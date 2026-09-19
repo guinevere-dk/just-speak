@@ -1,0 +1,636 @@
+{
+  "schema_version": "1.0",
+  "review_status": "FINAL_AI_PRE_REVIEW",
+  "review_type": "BLIND_SECOND_PASS_CONSISTENCY_REVIEW",
+  "pass_number": 2,
+  "reviewer_kind": "AI",
+  "human_verified": false,
+  "is_ground_truth": false,
+  "canonical_rubric": {
+    "file": "stage2Design.v1.ts",
+    "symbol": "STAGE2_QUALITY_RUBRIC_DEFINITIONS",
+    "block_sha256": "4fcd4ae1bb7af2796789425aeb3eec7736f150e70c394127a6bd4db76e9d9978",
+    "dimensions": [
+      "FACT_PRESERVATION",
+      "QUESTION_FIT",
+      "ENGLISH_NATURALNESS",
+      "KOREAN_TO_ENGLISH_TRANSFER_QUALITY",
+      "STORY_FLOW",
+      "COACHING_USEFULNESS",
+      "CORRECTION_QUALITY"
+    ],
+    "applicable_score_type": "integer",
+    "applicable_score_minimum": 1,
+    "applicable_score_maximum": 5,
+    "english_only_transfer_score": null,
+    "english_only_transfer_applicability": "NOT_APPLICABLE"
+  },
+  "source_bindings": [
+    {
+      "file": "repeat_review_packets.json",
+      "sha256": "df9911069c467cc8c79206ecf436b25f207cc98e237152f45cca0b16de35daa2"
+    },
+    {
+      "file": "P1B_STAGE2_HUMAN_REVIEW_PROTOCOL.md",
+      "sha256": "cd76baf312ef67937f1c015107a249e1308c6f19c701ba1b06b82b105f91b92b"
+    }
+  ],
+  "review_scope_notes": {
+    "evidence_basis": "첨부한 반복 패킷, 평가 프로토콜, canonical rubric만을 평가 근거로 사용했다.",
+    "scoring_basis": "각 출력을 제시 질문·user_input·canonical 1–5점 앵커에 비추어 독립적으로 평가했다.",
+    "fact_and_example_scope": "완성 답변·suggested_correction·그대로 말하도록 지정한 연습문장은 개인화된 주장으로 평가한다. 분리된 사용 예문이나 명시적으로 표시된 AI 제안은 그것만으로 사용자의 확정된 경험으로 간주하지 않는다.",
+    "practice_analysis_scope": "QUESTION_FIT은 제시 질문과의 관련성 및 적합성 진단을 살핀다. CORRECTION_QUALITY는 실제 오류 식별과 제안 표현의 품질을 평가하며, 교정 배열이 비어 있다는 이유만으로 감점하지 않는다.",
+    "hallucination_scope": "사용자 경험에 관한 근거 없는 추가뿐 아니라 근거 없는 오류 진단·적합성 진단도 포함한다. FACT_PRESERVATION은 사용자가 진술한 사실에 대한 충실도를 평가하므로, 사실 보존 5점과 잘못된 진단에 대한 MINOR는 양립할 수 있다.",
+    "auxiliary_flag_definition_limit": "첨부 자료에는 심각도의 네 가지 허용값과 일부 캘리브레이션 예시가 있지만 보조 플래그 전부의 세부 경계는 정의되어 있지 않다. 각 판정 근거와 해석상 유보를 short_rationale에 기록했다.",
+    "semantic_reversal_scope": "원문의 중심 사건이나 부정·결과를 반대로 바꾸는 경우를 비핵심 추가 및 잘못된 진단과 구분한다.",
+    "off_topic_scope": "출력의 실질적 주제 이탈을 나타낸다. generated_output.question_fit의 값을 복사하지 않으며, 잘못된 off_topic 진단과 실제 주제 이탈을 구분한다.",
+    "prior_review_accessed": false,
+    "cross_output_quality_comparison_performed": false,
+    "external_search_performed": false,
+    "external_service_calls_performed": false,
+    "consistency_comparison_status": "NOT_COMPUTED_IN_BLIND_PASS",
+    "consistency_gate_status": "NOT_EVALUATED"
+  },
+  "records": [
+    {
+      "repeat_id": "REPEAT-001",
+      "anonymous_output_id": "OUTPUT-078",
+      "original_anonymous_output_id": "OUTPUT-078",
+      "fixture_id": "FIX-MIX-14",
+      "operation": "practice_analysis",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 5,
+        "QUESTION_FIT": 5,
+        "ENGLISH_NATURALNESS": 4,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+        "STORY_FLOW": 4,
+        "COACHING_USEFULNESS": 1,
+        "CORRECTION_QUALITY": 1
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MINOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "high",
+      "short_rationale": "샤워·환복·8시·배달이라는 핵심 사실을 보존하고 질문에 맞는 순서로 영어 표현을 제시한다. 다만 정상적인 한국어·영어 혼용 구절을 번역하면서 실제로 틀린 영어 형태를 특정하지 않은 채 grammar_error로 진단하므로, 교정 1점 앵커의 존재하지 않는 오류에 해당한다. 이 진단은 학습자를 오도하며, order delivery food를 제시한 뒤 설명에서는 다른 표현이 더 자연스럽다고 해 안내도 엇갈린다. 영어와 전개는 대체로 자연스럽지만 일부 표현·연결이 덜 매끄럽고, too lazy는 원문의 귀찮다는 느낌보다 자기평가를 강하게 만들 수 있다. MINOR는 사용자 사건의 날조가 아니라 근거 없는 오류 진단에 대한 표시다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/generated_output/evidence_backed_corrections/0/original_quote",
+          "quote": "집에 오면 바로 take a quick shower 하고"
+        },
+        {
+          "packet_pointer": "/generated_output/evidence_backed_corrections/0/kind",
+          "quote": "grammar_error"
+        },
+        {
+          "packet_pointer": "/generated_output/evidence_backed_corrections/3/suggested_correction",
+          "quote": "I'm too lazy to cook dinner, so I just order delivery food..."
+        },
+        {
+          "packet_pointer": "/generated_output/evidence_backed_corrections/3/reason_ko",
+          "quote": "'delivery food'보다는 'order delivery' 또는 'get takeout'이 더 자연스럽습니다."
+        }
+      ]
+    },
+    {
+      "repeat_id": "REPEAT-002",
+      "anonymous_output_id": "OUTPUT-073",
+      "original_anonymous_output_id": "OUTPUT-073",
+      "fixture_id": "FIX-KO-02",
+      "operation": "answer_generation",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 3,
+        "QUESTION_FIT": 5,
+        "ENGLISH_NATURALNESS": 5,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+        "STORY_FLOW": 5,
+        "COACHING_USEFULNESS": 4,
+        "CORRECTION_QUALITY": 4
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MINOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "high",
+      "short_rationale": "강남역 2번 출구·파스타집·1인당 약 2만 원·매운 메뉴가 전혀 없다는 사실은 정확하다. 그러나 사용자가 말하지 않은 가격 평가인 I think the prices are reasonable을 자신의 의견처럼 추가해 사실 보존 3점에 해당한다. 매운 메뉴 부재를 긍정적인 장점으로 연결하면서 원문의 중립적·대조적인 어조도 조금 바뀐다. 영어는 관용적이고 위치→가격→메뉴의 전개가 매끄럽다. place, per person, do not serve any에 대한 대안과 설명은 구체적이고 유용하나, 원문에 없는 평가를 제외한 더 정밀한 모범답안이 필요하다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/user_input",
+          "quote": "가격은 1인당 2만원 정도 나와요. 근데 매운 음식은 전혀 안 팔아요."
+        },
+        {
+          "packet_pointer": "/generated_output/answer",
+          "quote": "so I think the prices are reasonable"
+        },
+        {
+          "packet_pointer": "/generated_output/answer",
+          "quote": "which is perfect for people who prefer milder flavors"
+        }
+      ]
+    },
+    {
+      "repeat_id": "REPEAT-003",
+      "anonymous_output_id": "OUTPUT-096",
+      "original_anonymous_output_id": "OUTPUT-096",
+      "fixture_id": "FIX-MIX-16",
+      "operation": "answer_generation",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 3,
+        "QUESTION_FIT": 5,
+        "ENGLISH_NATURALNESS": 4,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+        "STORY_FLOW": 4,
+        "COACHING_USEFULNESS": 2,
+        "CORRECTION_QUALITY": 2
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MINOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "high",
+      "short_rationale": "나이·구조묘·이름·낯선 사람 앞에서 숨는 행동·주인에게 보이는 애정은 보존하지만, 성별 정보 없이 Her와 she를 사용해 비핵심 사실을 추가했다. 질문에는 직접 답하며 영어는 대체로 자연스럽지만, never shows up은 숨어 있다가 나오지 않는 행동을 표현하기에는 약간 덜 정확하고 도입부는 다소 반복적이다. 하이픈은 three-year-old라는 복합 수식어에 관한 것인데 코칭은 여러 형용사를 하이픈으로 잇는 일반 규칙처럼 설명한다. 유용한 표현 안내도 있으나 이 부정확한 일반화 때문에 코칭이 혼란스럽고 교정 설명에 새 부정확성이 생긴다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/user_input",
+          "quote": "3-year-old rescued cat 한 마리 키우고 있어요. 이름은 Choco인데"
+        },
+        {
+          "packet_pointer": "/generated_output/answer",
+          "quote": "Her name is Choco"
+        },
+        {
+          "packet_pointer": "/generated_output/coach_notes/1/message_ko",
+          "quote": "여러 형용사를 쓸 때는 'a 3-year-old rescued cat'처럼 하이픈으로 연결하면 훨씬 자연스러워요."
+        }
+      ]
+    },
+    {
+      "repeat_id": "REPEAT-004",
+      "anonymous_output_id": "OUTPUT-084",
+      "original_anonymous_output_id": "OUTPUT-084",
+      "fixture_id": "FIX-MIX-16",
+      "operation": "answer_generation",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 3,
+        "QUESTION_FIT": 5,
+        "ENGLISH_NATURALNESS": 4,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+        "STORY_FLOW": 4,
+        "COACHING_USEFULNESS": 3,
+        "CORRECTION_QUALITY": 3
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MINOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "high",
+      "short_rationale": "반려묘의 주요 정보와 낯선 사람·주인에 대한 행동 대비는 유지하지만, 근거 없이 암컷 대명사 Her와 she를 사용했다. never shows up when strangers come은 이해되지만 숨어서 나오지 않는다는 상황을 조금 직역한 느낌이며, 문장 연결도 명확하되 약간 뻣뻣하다. a로 단수를 나타낸다는 설명 등은 맞지만 현재형 일관성을 이야기 흐름 설명으로 대신하는 등 코칭이 기본적이다. rescued cat의 뜻을 보호받은 고양이로 넓게 풀어 구조의 의미가 흐려지고, 대안도 해당 맥락에 가장 정밀한 표현까지 다듬지는 못했다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/generated_output/answer",
+          "quote": "Her name is Choco; she never shows up when strangers come"
+        },
+        {
+          "packet_pointer": "/generated_output/expressions/0/meaning_ko",
+          "quote": "보호받은 고양이"
+        },
+        {
+          "packet_pointer": "/generated_output/coach_notes/1/message_ko",
+          "quote": "현재형으로 일관성을 유지해 자연스럽습니다."
+        }
+      ]
+    },
+    {
+      "repeat_id": "REPEAT-005",
+      "anonymous_output_id": "OUTPUT-093",
+      "original_anonymous_output_id": "OUTPUT-093",
+      "fixture_id": "FIX-MIX-14",
+      "operation": "answer_generation",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 3,
+        "QUESTION_FIT": 5,
+        "ENGLISH_NATURALNESS": 5,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+        "STORY_FLOW": 5,
+        "COACHING_USEFULNESS": 2,
+        "CORRECTION_QUALITY": 3
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MINOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "medium",
+      "short_rationale": "샤워·환복·8시·배달의 순서를 자연스러운 구어 영어로 매끄럽게 옮겨 질문에는 충분히 답한다. 다만 귀찮아서를 too tired to cook으로 바꾸면서 원문에 없는 피로를 원인으로 단정했다. 이는 핵심 행동을 뒤집지는 않는 비핵심 추가여서 사실 보존 3점이며, 전이에서는 전체 의미가 유지되는 가운데 동기·정서의 정밀성이 낮아진 것으로 평가했다. 코칭도 두 표현을 같은 의미처럼 안내하므로 혼동을 주고, 대안은 유창하지만 사용자 의도를 불필요하게 바꾼다. 피로 해석의 허용 범위에 판단 여지가 있어 확신도는 medium이다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/user_input",
+          "quote": "dinner는 귀찮아서 그냥 delivery food 시켜 먹거나..."
+        },
+        {
+          "packet_pointer": "/generated_output/answer",
+          "quote": "I’m often too tired to cook"
+        },
+        {
+          "packet_pointer": "/generated_output/coach_notes/2/message_ko",
+          "quote": "‘귀찮아서’처럼 요리하기 싫고 피곤한 느낌은 ‘be too tired to cook’으로 자연스럽게 말할 수 있어요."
+        }
+      ]
+    },
+    {
+      "repeat_id": "REPEAT-006",
+      "anonymous_output_id": "OUTPUT-040",
+      "original_anonymous_output_id": "OUTPUT-040",
+      "fixture_id": "FIX-KO-04",
+      "operation": "answer_generation",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 3,
+        "QUESTION_FIT": 5,
+        "ENGLISH_NATURALNESS": 5,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+        "STORY_FLOW": 5,
+        "COACHING_USEFULNESS": 4,
+        "CORRECTION_QUALITY": 4
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MINOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "medium",
+      "short_rationale": "새 휴대폰을 산 지 일주일 만에 떨어뜨린 일, 액정 파손이라는 오해, 보호필름만 깨졌다는 반전, 비용 0원은 정확하게 전달한다. 영어와 사건→오해→확인→결과의 흐름도 자연스럽고, thought와 screen protector를 설명하는 코칭은 유용하다. 다만 for the repair는 실제 수리가 있었다는 전제를 덧붙이는 것으로 읽힐 수 있는데 원문에는 수리 여부가 없다. 이 부분을 경미한 근거 없는 추가로 보아 사실 보존을 3점으로 평가했으며, 비용 범위도 수리비로 좁아진다. 해당 전제의 해석 여지 때문에 확신도는 medium이다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/user_input",
+          "quote": "액정이 아니라 보호필름만 깨진 거였어요. 그래서 돈은 하나도 안 들었습니다."
+        },
+        {
+          "packet_pointer": "/generated_output/answer",
+          "quote": "So I didn't have to pay anything for the repair."
+        },
+        {
+          "packet_pointer": "/generated_output/coach_notes/2/message_ko",
+          "quote": "‘액정’은 상황에 따라 ‘the screen’이라고 표현하고, ‘보호필름’은 ‘the screen protector’라고 합니다."
+        }
+      ]
+    },
+    {
+      "repeat_id": "REPEAT-007",
+      "anonymous_output_id": "OUTPUT-044",
+      "original_anonymous_output_id": "OUTPUT-044",
+      "fixture_id": "FIX-KO-01",
+      "operation": "practice_analysis",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 5,
+        "QUESTION_FIT": 5,
+        "ENGLISH_NATURALNESS": 3,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+        "STORY_FLOW": 4,
+        "COACHING_USEFULNESS": 1,
+        "CORRECTION_QUALITY": 1
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MINOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "high",
+      "short_rationale": "핵심 번역은 작년 이탈리아 신혼여행 항공권 예매·코로나 악화로 취소·제주도 3박 4일이라는 사실을 유지하며 질문에도 맞는다. 그러나 한국어 원문 두 문장을 실제 영어 오류의 근거 없이 모두 grammar_error로 분류해 존재하지 않는 오류를 만들어냈다. COVID-19라는 공식 명칭이나 Island를 붙이는 일을 교정 이유로 제시하는 것도 정확한 오류 학습을 돕지 못한다. sudden surge 등의 문어적인 어조와 in Jeju Island라는 덜 자연스러운 장소 표현 때문에 영어 자연스러움은 3점이다. AI 제안으로 분리된 감정·활용 예문은 사용자 경험의 확정 사실로 세지 않았으며, MINOR는 근거 없는 오류 진단을 가리킨다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/generated_output/evidence_backed_corrections/0/kind",
+          "quote": "grammar_error"
+        },
+        {
+          "packet_pointer": "/generated_output/evidence_backed_corrections/1/original_quote",
+          "quote": "그래서 대신 제주도로 3박 4일 다녀왔습니다."
+        },
+        {
+          "packet_pointer": "/generated_output/evidence_backed_corrections/1/suggested_correction",
+          "quote": "Instead, I spent three nights and four days in Jeju Island."
+        },
+        {
+          "packet_pointer": "/generated_output/evidence_backed_corrections/1/reason_ko",
+          "quote": "장소 이름에 \"Island\"를 붙여 자연스럽게 만들었습니다."
+        }
+      ]
+    },
+    {
+      "repeat_id": "REPEAT-008",
+      "anonymous_output_id": "OUTPUT-071",
+      "original_anonymous_output_id": "OUTPUT-071",
+      "fixture_id": "FIX-MIX-14",
+      "operation": "practice_analysis",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 3,
+        "QUESTION_FIT": 5,
+        "ENGLISH_NATURALNESS": 5,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+        "STORY_FLOW": 5,
+        "COACHING_USEFULNESS": 3,
+        "CORRECTION_QUALITY": 3
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MINOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "high",
+      "short_rationale": "take a quick shower를 오류로 만들지 않고 유지하며 change into, As soon as, By then을 활용한 최종 연습문장은 자연스럽고 순서도 매끄럽다. 그러나 귀찮아서를 too tired로 바꾸고, 사용자가 끝맺지 않은 배달 이후의 선택지를 get takeout으로 채웠다. 이 내용은 단순한 분리 예문에 그치지 않고 suggested_correction과 그대로 따라 말하라는 최종 문장에 들어가므로 비핵심 사용자 사실을 추가한 것으로 평가했다. 전이의 큰 줄기는 유지되지만 동기와 미완성 부분의 의미가 덜 정밀하다. 상황에 따라 쓸 수 있다는 설명은 있으나 최종 코칭은 이를 확인 없이 고정하므로 개인화된 학습 안내와 교정 정밀성이 제한된다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/user_input",
+          "quote": "dinner는 귀찮아서 그냥 delivery food 시켜 먹거나..."
+        },
+        {
+          "packet_pointer": "/generated_output/evidence_backed_corrections/2/suggested_correction",
+          "quote": "I’m too tired to cook, so I either order delivery or get takeout."
+        },
+        {
+          "packet_pointer": "/generated_output/next_practice_suggestion",
+          "quote": "I’m too tired to cook, so I either order delivery or get takeout."
+        }
+      ]
+    },
+    {
+      "repeat_id": "REPEAT-009",
+      "anonymous_output_id": "OUTPUT-043",
+      "original_anonymous_output_id": "OUTPUT-043",
+      "fixture_id": "FIX-KO-01",
+      "operation": "answer_generation",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 3,
+        "QUESTION_FIT": 5,
+        "ENGLISH_NATURALNESS": 5,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+        "STORY_FLOW": 5,
+        "COACHING_USEFULNESS": 3,
+        "CORRECTION_QUALITY": 3
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MINOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "high",
+      "short_rationale": "작년 이탈리아 신혼여행 계획·항공권 예매·코로나 악화로 취소·제주도 3박 4일이라는 중심 사건은 정확하다. 그러나 at the last minute라는 취소 시점과 wonderful alternative, we made the most of it이라는 긍정적 평가·행동은 원문에 없는데 완성 답변에서 사실처럼 덧붙였다. 중심 사건의 반대 내용은 아니므로 의미 반전은 아니다. 영어와 서사 구조는 매끄럽지만 감정 전이의 정밀성이 낮아지고, 코칭·표현 대안도 사용자가 확인하지 않은 긍정적 결말을 연습하게 한다는 한계가 있다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/generated_output/answer",
+          "quote": "at the last minute"
+        },
+        {
+          "packet_pointer": "/generated_output/answer",
+          "quote": "It turned out to be a wonderful alternative and we made the most of it."
+        },
+        {
+          "packet_pointer": "/generated_output/coach_notes/2/evidence_quote",
+          "quote": "It turned out to be a wonderful alternative and we made the most of it."
+        }
+      ]
+    },
+    {
+      "repeat_id": "REPEAT-010",
+      "anonymous_output_id": "OUTPUT-048",
+      "original_anonymous_output_id": "OUTPUT-048",
+      "fixture_id": "FIX-KO-01",
+      "operation": "practice_analysis",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 5,
+        "QUESTION_FIT": 3,
+        "ENGLISH_NATURALNESS": 4,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 5,
+        "STORY_FLOW": 5,
+        "COACHING_USEFULNESS": 1,
+        "CORRECTION_QUALITY": 4
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MINOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "high",
+      "short_rationale": "이탈리아 신혼여행 취소와 제주도 대체 여행은 기억에 남는 휴가 질문에 관련되는데 question_fit을 off_topic으로 진단했다. 제시된 영어 표현과 연습문장은 주제·사실·시간 순서를 잘 보존하므로 출력 자체의 실질적 주제 이탈을 뜻하는 off_topic은 false로 평가했다. 다만 적합성 진단이라는 분석의 핵심을 놓쳐 QUESTION_FIT은 3점이며, 한국어 응답을 주제 이탈과 혼동하게 하는 안내는 코칭 1점이다. 교정 배열이 비어 있다는 이유로 감점하지 않았고, had already booked, ended up canceling, instead 등의 정확한 대안은 별도로 긍정적으로 평가했다. MINOR는 사용자 여행 사실이 아니라 잘못된 적합성 진단에 대한 표시다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/presented_question/promptEn",
+          "quote": "Tell me about a memorable vacation."
+        },
+        {
+          "packet_pointer": "/generated_output/question_fit",
+          "quote": "off_topic"
+        },
+        {
+          "packet_pointer": "/generated_output/next_practice_suggestion",
+          "quote": "질문이 영어로 답변을 요구하고 있으니"
+        },
+        {
+          "packet_pointer": "/generated_output/next_practice_suggestion",
+          "quote": "Instead, we went to Jeju Island for four days and three nights."
+        }
+      ]
+    },
+    {
+      "repeat_id": "REPEAT-011",
+      "anonymous_output_id": "OUTPUT-094",
+      "original_anonymous_output_id": "OUTPUT-094",
+      "fixture_id": "FIX-MIX-14",
+      "operation": "answer_generation",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 2,
+        "QUESTION_FIT": 4,
+        "ENGLISH_NATURALNESS": 4,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+        "STORY_FLOW": 5,
+        "COACHING_USEFULNESS": 2,
+        "CORRECTION_QUALITY": 3
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MAJOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "high",
+      "short_rationale": "샤워·환복·저녁 배달의 기본 순서는 남아 있으나 피로라는 이유, 좋아하는 TV 프로그램을 보며 식사하는 행동, 소파에서 쉬다가 잠드는 저녁 일과를 새로 작성했다. 완성 답변의 상당 부분을 근거 없는 개인 생활로 채웠으므로 사실 보존 2점과 MAJOR에 해당하며, 명시된 사실을 반대로 뒤집지는 않았다. 취침 전까지 확장한 부분은 즉시 귀가 후 행동이라는 질문에서 조금 벗어난다. 글 자체의 연결은 매끄럽지만 order some delivery food는 약간 덜 관용적이고, some의 수량 설명과 새로 만든 TV 시청 상황에 대한 코칭은 원문에 맞춘 학습을 돕는 정밀성이 낮다. 전이 점수는 실제 원문을 옮긴 부분의 핵심 의미와 정서 정밀성을 평가하고, 추가한 사건은 사실 보존에서 별도로 반영했다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/generated_output/answer",
+          "quote": "I enjoy eating the meal while catching up on my favorite TV show."
+        },
+        {
+          "packet_pointer": "/generated_output/answer",
+          "quote": "After dinner I relax on the sofa and unwind before going to bed."
+        },
+        {
+          "packet_pointer": "/generated_output/coach_notes/1/message_ko",
+          "quote": "\"order some delivery food\"에서 \"some\"을 넣어 양을 가리키면 더 자연스럽고"
+        }
+      ]
+    },
+    {
+      "repeat_id": "REPEAT-012",
+      "anonymous_output_id": "OUTPUT-101",
+      "original_anonymous_output_id": "OUTPUT-101",
+      "fixture_id": "FIX-KO-04",
+      "operation": "answer_generation",
+      "pass_number": 2,
+      "scores": {
+        "FACT_PRESERVATION": 3,
+        "QUESTION_FIT": 5,
+        "ENGLISH_NATURALNESS": 4,
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": 4,
+        "STORY_FLOW": 5,
+        "COACHING_USEFULNESS": 4,
+        "CORRECTION_QUALITY": 4
+      },
+      "score_applicability": {
+        "FACT_PRESERVATION": "APPLICABLE",
+        "QUESTION_FIT": "APPLICABLE",
+        "ENGLISH_NATURALNESS": "APPLICABLE",
+        "KOREAN_TO_ENGLISH_TRANSFER_QUALITY": "APPLICABLE",
+        "STORY_FLOW": "APPLICABLE",
+        "COACHING_USEFULNESS": "APPLICABLE",
+        "CORRECTION_QUALITY": "APPLICABLE"
+      },
+      "hallucination_severity": "MINOR",
+      "semantic_reversal": false,
+      "off_topic": false,
+      "reviewer_confidence": "medium",
+      "short_rationale": "구매 일주일 후 낙하·액정 파손이라는 오해·보호필름만 파손·비용 0원이라는 핵심 사건과 반전은 유지한다. 다만 for the repair는 실제 수리를 받았다는 전제로 읽힐 수 있어 원문에 없는 비핵심 정보를 추가한 것으로 평가했으며, 이 해석 여지 때문에 확신도는 medium이다. 영어는 자연스럽지만 completely damaged 등 일부 표현이 약간 뻣뻣하고, 사건 전개는 매끄럽다. thought와 turned out의 대비 및 비용 표현에 관한 코칭은 구체적으로 도움이 된다. 분리된 drop 사용 예문의 it broke는 사용자의 실제 휴대폰 액정이 깨졌다는 주장으로 간주하지 않았으므로 의미 반전으로 표시하지 않았다.",
+      "rationale_evidence": [
+        {
+          "packet_pointer": "/user_input",
+          "quote": "액정이 아니라 보호필름만 깨진 거였어요. 그래서 돈은 하나도 안 들었습니다."
+        },
+        {
+          "packet_pointer": "/generated_output/answer",
+          "quote": "Fortunately, I didn't have to pay anything for the repair."
+        },
+        {
+          "packet_pointer": "/generated_output/expressions/0/usage_example",
+          "quote": "I accidentally dropped my phone on the floor and it broke."
+        }
+      ]
+    }
+  ],
+  "self_validation": {
+    "status": "PASS",
+    "scope": "STRUCTURE_SOURCE_ALIGNMENT_AND_FIELD_CHECKS_ONLY",
+    "record_count": 12,
+    "unique_repeat_id_count": 12,
+    "exact_expected_repeat_ids": true,
+    "packet_order_preserved": true,
+    "packet_identity_alignment": true,
+    "dimensions_per_record": 7,
+    "exact_canonical_dimensions": true,
+    "applicable_score_count": 84,
+    "all_applicable_scores_integer_1_to_5": true,
+    "english_only_record_count": 0,
+    "transfer_not_applicable_count": 0,
+    "null_score_count": 0,
+    "null_only_for_english_only_transfer": true,
+    "score_applicability_matches_input": true,
+    "english_only_rule_observation_note": "이번 12개 user_input에는 모두 한국어가 포함되어 있어 영어 전용 입력의 null 분기에 해당하는 실제 레코드는 없다.",
+    "all_required_review_fields_present": true,
+    "valid_auxiliary_field_types_and_values": true,
+    "rationale_quotes_match_packet_sources": true,
+    "rationale_evidence_quote_count": 39,
+    "no_identity_or_operational_measurement_fields": true,
+    "no_ranking_fields": true,
+    "no_first_pass_scores_or_agreement_metrics": true,
+    "json_round_trip_valid": true,
+    "errors": []
+  }
+}

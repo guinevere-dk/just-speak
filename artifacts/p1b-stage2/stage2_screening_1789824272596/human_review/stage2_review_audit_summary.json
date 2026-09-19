@@ -1,0 +1,33 @@
+{
+  "run_id": "stage2_screening_1789824272596",
+  "summary_timestamp": "2026-09-19T19:27:10.136Z",
+  "primary_eligible_count": 117,
+  "reliability_failures_count": 3,
+  "repeat_review_count": 12,
+  "consistency_metrics": {
+    "comparisons": 84,
+    "exact_agreement_count": 54,
+    "exact_agreement_rate": 0.6429,
+    "within_1_count": 79,
+    "within_1_rate": 0.9405,
+    "mean_absolute_difference": 0.4286,
+    "consistency_status": "CONSISTENCY_PASS"
+  },
+  "audit_workload": {
+    "mandatory_adjudication_count": 16,
+    "blind_normal_audit_count": 8,
+    "total_human_audit_cards": 24,
+    "completed_count": 0,
+    "pending_count": 24,
+    "accepted_count": 0,
+    "modified_count": 0,
+    "disagreement_count": 0
+  },
+  "policies": {
+    "english_only_na_policy": "KOREAN_TO_ENGLISH_TRANSFER_QUALITY is null (NOT_APPLICABLE) for English-only inputs",
+    "human_verified_scope": "24 cards (16 mandatory adjudication + 8 blind normal audit)",
+    "is_final_ground_truth": false
+  },
+  "lifecycle_status": "HUMAN_AUDIT_IN_PROGRESS",
+  "unblind_status": "UNBLIND_BLOCKED_AUDIT_INCOMPLETE"
+}

@@ -2,14 +2,21 @@
 /**
  * runHumanReviewServer.ts
  * 
- * Local, offline HTTP server and Web UI for P1B Stage 2 Blind Human Quality Review.
+ * Local, offline HTTP server and Web UI for P1B Stage 2 AI-Assisted Blind Human Quality Audit.
+ * Task ID: JM-P1B-STAGE2-AI-ASSISTED-HUMAN-AUDIT
  * 
  * Invariants:
  * - 0 external network requests / 0 analytics / 0 telemetry.
- * - Reviewer remains completely blind (no provider, model, latency, cost, token leaks).
- * - Exact 7 dimensions (1..5 scale).
- * - Autosaves every response durably to artifacts/p1b-stage2/<runId>/human_review/.
- * - Sequence: 5 Calibration -> 117 Primary -> 12 Repeat -> Consistency -> Adjudication.
+ * - Reviewer remains completely blind (zero provider, model, latency, cost, or token leaks).
+ * - blind_mapping.json is NEVER exposed to the UI or client API.
+ * - Exact 24 cards: 16 Mandatory Adjudication + 8 Blind Normal Audit.
+ * - Exact 7 dimensions (1..5 scale), with N/A (null) for English-only inputs.
+ * - AI Pre-Review section initially collapsed by default to prevent bias.
+ * - Autosaves every decision durably to:
+ *     1) human_review/human_audit_decisions.json
+ *     2) human_review/stage2_ai_assisted_final_review.json (120 items: 3 failure + 24 audit + 93 accepted)
+ *     3) human_review/stage2_review_audit_summary.json
+ * - Unblind gate: strictly blocked until all 24 cards complete -> READY_FOR_MODEL_UNBLIND.
  * 
  * Usage:
  *   npx ts-node scripts/runHumanReviewServer.ts
@@ -20,21 +27,20 @@ import * as http from 'http';
 import * as path from 'path';
 import * as url from 'url';
 import {
+  AiAssistedHumanAuditManager,
   HumanReviewWorkflowManager,
   RUBRIC_DIMENSION_DESCRIPTIONS,
   CANONICAL_RUBRIC_DIMENSIONS,
-  PRIMARY_REVIEW_SLOTS_PLANNED,
-  PRIMARY_HUMAN_SCORE_ELIGIBLE,
-  PRIMARY_RELIABILITY_FAILURES,
-  REPEAT_SECOND_PASS,
-  CALIBRATION_ITEMS,
-  TOTAL_HUMAN_SCORING_EVENTS,
+  TOTAL_HUMAN_AUDIT_CARDS_COUNT,
+  MANDATORY_ADJUDICATION_IDS,
+  BLIND_NORMAL_AUDIT_IDS,
 } from '../src/ai/benchmark/humanReviewWorkflow.v1';
 
 const PORT = parseInt(process.env.PORT || '3200', 10);
 const RUN_ID = process.env.RUN_ID || 'stage2_screening_1789824272596';
 const ARTIFACTS_DIR = path.resolve(__dirname, '..', 'artifacts', 'p1b-stage2', RUN_ID);
 
+const auditManager = new AiAssistedHumanAuditManager(ARTIFACTS_DIR, RUN_ID);
 const workflowManager = new HumanReviewWorkflowManager(ARTIFACTS_DIR, RUN_ID);
 
 function renderHtmlApp(): string {
@@ -43,17 +49,18 @@ function renderHtmlApp(): string {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>그냥 말해 — P1B Stage 2 Human Blind Review</title>
+  <title>그냥 말해 — P1B Stage 2 AI-Assisted Human Audit</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card-bg: #1e293b;
-      --card-border: #334155;
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-border: #334155;
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
       --accent: #10b981;
+      --accent-hover: #059669;
       --warning: #f59e0b;
       --danger: #ef4444;
       --score-bg: #334155;
@@ -65,12 +72,12 @@ function renderHtmlApp(): string {
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 60px;
+      padding-bottom: 80px;
     }
     header {
-      background-color: rgba(30, 41, 59, 0.95);
-      border-bottom: 1px solid var(--card-border);
-      padding: 16px 24px;
+      background-color: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid var(--surface-border);
+      padding: 14px 24px;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -80,61 +87,104 @@ function renderHtmlApp(): string {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
       margin-bottom: 12px;
     }
     .title-area h1 { font-size: 1.25rem; font-weight: 700; color: #fff; }
-    .title-area span { font-size: 0.85rem; color: var(--text-muted); }
-    .reliability-badge {
+    .title-area span { font-size: 0.82rem; color: var(--text-muted); }
+    .badge-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-danger {
       background-color: rgba(239, 68, 68, 0.15);
       border: 1px solid var(--danger);
       color: #fca5a5;
-      font-size: 0.8rem;
-      padding: 4px 12px;
-      border-radius: 9999px;
-      font-weight: 600;
     }
-    .progress-bar-container {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .phase-pill {
-      flex: 1;
-      background: #1e293b;
-      border: 1px solid var(--card-border);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      display: flex;
-      justify-content: space-between;
-      color: var(--text-muted);
-    }
-    .phase-pill.active {
-      border-color: var(--primary);
-      background: rgba(59, 130, 246, 0.1);
-      color: #93c5fd;
-      font-weight: 600;
-    }
-    .phase-pill.done {
-      border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.1);
+    .badge-success {
+      background-color: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--accent);
       color: #6ee7b7;
     }
+    .badge-warning {
+      background-color: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--warning);
+      color: #fde047;
+    }
+    .badge-info {
+      background-color: rgba(59, 130, 246, 0.15);
+      border: 1px solid var(--primary);
+      color: #93c5fd;
+    }
+
+    /* Card selector grid */
+    .selector-container {
+      margin-top: 8px;
+    }
+    .selector-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      gap: 4px;
+    }
+    .grid-btn {
+      background: #1e293b;
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      padding: 6px 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .grid-btn:hover { border-color: var(--primary); color: #fff; }
+    .grid-btn.active {
+      background: var(--primary);
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    }
+    .grid-btn.accepted {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+    }
+    .grid-btn.modified {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+    }
+
     .container {
-      max-width: 1080px;
-      margin: 24px auto;
+      max-width: 1100px;
+      margin: 20px auto;
       padding: 0 16px;
     }
     .card {
-      background-color: var(--card-bg);
-      border: 1px solid var(--card-border);
+      background-color: var(--surface);
+      border: 1px solid var(--surface-border);
       border-radius: 12px;
       padding: 24px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
     }
     .card-title {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-muted);
@@ -144,6 +194,19 @@ function renderHtmlApp(): string {
       justify-content: space-between;
       align-items: center;
     }
+    .card-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--surface-border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .meta-id { font-size: 1.15rem; font-weight: 700; color: #fff; }
+    .meta-tags { display: flex; gap: 6px; align-items: center; }
+
     .question-box {
       background: #0f172a;
       border-left: 4px solid var(--primary);
@@ -151,23 +214,24 @@ function renderHtmlApp(): string {
       border-radius: 0 8px 8px 0;
       margin-bottom: 16px;
     }
-    .question-box .en { font-size: 1.1rem; font-weight: 600; color: #fff; margin-bottom: 4px; }
-    .question-box .ko { font-size: 0.95rem; color: var(--text-muted); }
+    .question-box .en { font-size: 1.05rem; font-weight: 600; color: #fff; margin-bottom: 4px; }
+    .question-box .ko { font-size: 0.9rem; color: var(--text-muted); }
     .user-input-box {
       background: #0f172a;
       border-left: 4px solid var(--warning);
       padding: 16px;
       border-radius: 0 8px 8px 0;
-      font-size: 1rem;
+      font-size: 0.98rem;
       color: #fef08a;
       white-space: pre-wrap;
+      margin-bottom: 16px;
     }
     .generated-output-box {
       background: #0f172a;
       border-left: 4px solid var(--accent);
       padding: 16px;
       border-radius: 0 8px 8px 0;
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
     .sentence-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
     .sentence-item {
@@ -177,189 +241,239 @@ function renderHtmlApp(): string {
       background: rgba(255,255,255,0.03);
       border-radius: 6px;
     }
-    .sentence-num {
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 0.85rem;
-      min-width: 24px;
-    }
+    .sentence-num { color: var(--accent); font-weight: 700; font-size: 0.85rem; min-width: 24px; }
     .sentence-text { color: #fff; }
     .correction-card {
-      background: rgba(239, 68, 68, 0.05);
-      border: 1px solid rgba(239, 68, 68, 0.2);
+      background: rgba(239, 68, 68, 0.06);
+      border: 1px solid rgba(239, 68, 68, 0.25);
       border-radius: 8px;
       padding: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .correction-card .quote { color: #fca5a5; font-style: italic; margin-bottom: 4px; }
     .correction-card .suggestion { color: #86efac; font-weight: 600; margin-bottom: 4px; }
     .correction-card .reason { color: var(--text-muted); font-size: 0.85rem; }
     .expression-item {
-      background: rgba(59, 130, 246, 0.05);
-      border: 1px solid rgba(59, 130, 246, 0.2);
+      background: rgba(59, 130, 246, 0.06);
+      border: 1px solid rgba(59, 130, 246, 0.25);
       border-radius: 8px;
       padding: 10px 14px;
       margin-bottom: 8px;
     }
     .expression-item .eng { color: #93c5fd; font-weight: 600; }
     .expression-item .kor { color: var(--text-muted); font-size: 0.85rem; margin-top: 2px; }
-    .rubric-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
+
+    /* Collapsible AI section */
+    .ai-collapsible-card {
+      background: #131d31;
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      transition: all 0.2s;
+    }
+    .ai-collapsible-card.expanded {
+      border-style: solid;
+      border-color: #64748b;
+      background: #172339;
+    }
+    .ai-header-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .ai-header-toggle h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toggle-icon-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ai-content {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #334155;
+    }
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+    .score-table th, .score-table td {
+      border: 1px solid var(--surface-border);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .score-table th { background: #0f172a; color: var(--text-muted); }
+    .trigger-pill-list { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .trigger-pill {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Decision Actions Bar */
+    .decision-panel {
+      background: #1e293b;
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .decision-buttons-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .btn {
+      padding: 10px 22px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-accept {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-accept:hover { background: var(--accent-hover); }
+    .btn-modify {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-modify:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #475569; }
+
+    /* Modify form grid */
+    .modify-form {
+      margin-top: 16px;
+      padding: 20px;
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px solid var(--surface-border);
     }
     .rubric-row {
-      background: #0f172a;
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 16px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #1e293b;
     }
-    .rubric-header {
+    .rubric-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .rubric-label-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
     }
-    .rubric-name { font-weight: 700; color: #fff; font-size: 0.95rem; }
-    .rubric-name-ko { color: var(--text-muted); font-size: 0.85rem; margin-left: 6px; }
-    .rubric-desc { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
-    .score-buttons {
+    .dim-name { font-weight: 700; font-size: 0.9rem; color: #fff; }
+    .dim-ko { color: var(--text-muted); font-size: 0.8rem; margin-left: 6px; }
+    .dim-na-tag {
+      background: #334155;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .score-button-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 8px;
     }
     .score-btn {
       background: var(--score-bg);
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--surface-border);
       color: var(--text);
-      padding: 10px 8px;
+      padding: 8px;
       border-radius: 6px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       text-align: center;
-      transition: all 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .score-btn span.num { font-size: 1.1rem; }
-    .score-btn span.anchor-preview {
-      font-size: 0.65rem;
-      font-weight: normal;
-      color: var(--text-muted);
-      line-height: 1.1;
-      height: 24px;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      transition: all 0.15s;
     }
     .score-btn:hover { background: #475569; }
     .score-btn.selected {
       background: var(--primary);
       border-color: #60a5fa;
       color: #fff;
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
     }
-    .secondary-grid {
+    .score-btn.disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .secondary-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-top: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
     }
-    .secondary-field {
-      background: #0f172a;
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 14px;
-    }
-    .secondary-field label {
+    .field-group label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       text-transform: uppercase;
     }
     select, textarea, input[type="text"] {
       width: 100%;
       background: #1e293b;
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--surface-border);
       color: #fff;
-      padding: 10px;
+      padding: 8px 10px;
       border-radius: 6px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
-    select:focus, textarea:focus { outline: none; border-color: var(--primary); }
-    .action-bar {
+    textarea:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    /* Nav bar at bottom */
+    .nav-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-top: 24px;
-      padding: 16px 0;
     }
-    .btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 12px 28px;
-      font-size: 1rem;
-      font-weight: 600;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .btn-secondary {
-      background: #334155;
-      color: var(--text);
-    }
-    .btn-secondary:hover { background: #475569; }
-    .calibration-reveal-box {
-      background: rgba(16, 185, 129, 0.1);
-      border: 2px solid var(--accent);
-      border-radius: 10px;
-      padding: 20px;
-      margin-top: 20px;
-    }
-    .calibration-reveal-box h3 {
-      color: var(--accent);
-      font-size: 1.1rem;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .reference-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 16px;
-    }
-    .reference-table th, .reference-table td {
-      border: 1px solid var(--card-border);
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      text-align: left;
-    }
-    .reference-table th { background: #1e293b; color: var(--text-muted); }
-    .modal {
+
+    /* Toast */
+    .toast {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.75);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      bottom: 24px;
+      right: 24px;
+      background: #10b981;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       z-index: 1000;
-    }
-    .modal-content {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      max-width: 500px;
-      width: 90%;
-      padding: 24px;
+      display: none;
     }
   </style>
 </head>
@@ -367,48 +481,44 @@ function renderHtmlApp(): string {
   <header>
     <div class="header-top">
       <div class="title-area">
-        <h1>P1B Stage 2 Human Blind Review</h1>
-        <span>Zero Provider/Model Leakage Protocol &bull; Authoritative 7-Dimension Rubric</span>
+        <h1>P1B Stage 2 AI-Assisted Human Audit</h1>
+        <span>Zero Leakage Blind Protocol &bull; 16 Mandatory Adjudication + 8 Spot-Check Cards</span>
       </div>
-      <div class="reliability-badge">
-        Reliability failures: 3 / 3 classified (QUALITY = N/A)
+      <div class="badge-group">
+        <span class="badge badge-danger">Reliability failures: 3 / 3 (QUALITY = N/A)</span>
+        <span class="badge badge-success">AI Consistency: 94.0% PASS (Within-1: 79/84, MAD: 0.429)</span>
+        <span class="badge badge-warning" id="unblindBadge">Unblind: BLOCKED (0/24)</span>
       </div>
     </div>
-    <div class="progress-bar-container" id="progressBar">
-      <div class="phase-pill" id="pill-calib">
-        <span>Phase 1: 캘리브레이션</span>
-        <strong id="count-calib">0 / 5</strong>
+    <div class="selector-container">
+      <div class="selector-header">
+        <span id="progressText">감사 진행 현황: 0 / 24 완료 (수락: 0, 수정: 0, 대기: 24)</span>
+        <span>1..16: 필수 중재 (Mandatory) &bull; 17..24: 표본 감사 (Normal Audit)</span>
       </div>
-      <div class="phase-pill" id="pill-primary">
-        <span>Phase 2: 본평가 (117 적격)</span>
-        <strong id="count-primary">0 / 117</strong>
-      </div>
-      <div class="phase-pill" id="pill-repeat">
-        <span>Phase 3: 2차 반복 (12건)</span>
-        <strong id="count-repeat">0 / 12</strong>
-      </div>
-      <div class="phase-pill" id="pill-consistency">
-        <span>Phase 4: 일관성 검증</span>
-        <strong id="status-consistency">대기</strong>
-      </div>
-      <div class="phase-pill" id="pill-adjudication">
-        <span>Phase 5: 중재 큐</span>
-        <strong id="count-adjudication">0 건</strong>
+      <div class="card-grid" id="cardGrid">
+        <!-- 24 cards injected here -->
       </div>
     </div>
   </header>
 
   <main class="container" id="appContent">
-    <div style="text-align: center; padding: 60px;">
-      <p style="color: var(--text-muted);">평가 환경을 불러오는 중입니다...</p>
+    <div style="text-align:center; padding: 60px;">
+      <p style="color: var(--text-muted);">감사 데이터를 불러오는 중입니다...</p>
     </div>
   </main>
 
+  <div class="toast" id="toast">저장 완료</div>
+
   <script>
     let state = null;
-    let currentItem = null;
-    let selectedScores = {};
-    let calibrationRevealed = null;
+    let currentCardIndex = 1;
+    let aiExpanded = false;
+    let modifyMode = false;
+    let modifyScores = {};
+    let modifySeverity = 'NONE';
+    let modifySemanticReversal = false;
+    let modifyOffTopic = false;
+    let modifyArbitrationNote = '';
 
     const DIMENSIONS = [
       'FACT_PRESERVATION',
@@ -422,77 +532,197 @@ function renderHtmlApp(): string {
 
     async function loadState() {
       try {
-        const res = await fetch('/api/state');
+        const res = await fetch('/api/audit/state');
         state = await res.json();
-        updateProgressHeader();
-        
-        if (state.current_item) {
-          currentItem = state.current_item;
-          calibrationRevealed = null;
-          selectedScores = {};
-          renderReviewScreen();
-        } else if (state.current_phase === 'CONSISTENCY') {
-          renderConsistencyScreen();
-        } else if (state.current_phase === 'ADJUDICATION') {
-          renderAdjudicationScreen();
-        } else if (state.current_phase === 'COMPLETED') {
-          renderCompletedScreen();
-        }
+        renderCardGrid();
+        renderCurrentCard();
       } catch (err) {
         document.getElementById('appContent').innerHTML = '<div class="card"><p style="color:var(--danger)">데이터 로드 실패: ' + err.message + '</p></div>';
       }
     }
 
-    function updateProgressHeader() {
-      if (!state) return;
-      document.getElementById('count-calib').innerText = state.calibration_completed_count + ' / 5';
-      document.getElementById('count-primary').innerText = state.primary_completed_count + ' / 117';
-      document.getElementById('count-repeat').innerText = state.repeat_completed_count + ' / 12';
-      
-      const cStatus = state.consistency_status || 'NOT_EVALUATED';
-      document.getElementById('status-consistency').innerText = cStatus === 'CONSISTENCY_PASS' ? '통과 (>=90%)' : (cStatus === 'REVIEW_RECALIBRATION_REQUIRED' ? '재교정 필요' : '대기');
-      document.getElementById('count-adjudication').innerText = state.adjudication_pending_count + ' 건';
+    function renderCardGrid() {
+      if (!state || !state.cards) return;
+      const grid = document.getElementById('cardGrid');
+      grid.innerHTML = '';
 
-      document.querySelectorAll('.phase-pill').forEach(p => p.className = 'phase-pill');
-      if (state.calibration_completed_count === 5) document.getElementById('pill-calib').classList.add('done');
-      else if (state.current_phase === 'CALIBRATION') document.getElementById('pill-calib').classList.add('active');
+      state.cards.forEach((c, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'grid-btn';
+        btn.innerText = c.card_index;
+        btn.title = c.anonymous_output_id + ' (' + c.card_type + ')';
 
-      if (state.primary_completed_count === 117) document.getElementById('pill-primary').classList.add('done');
-      else if (state.current_phase === 'PRIMARY') document.getElementById('pill-primary').classList.add('active');
+        if (c.card_index === currentCardIndex) {
+          btn.classList.add('active');
+        }
+        if (c.human_decision) {
+          if (c.human_decision.decision === 'ACCEPTED') btn.classList.add('accepted');
+          else if (c.human_decision.decision === 'MODIFIED') btn.classList.add('modified');
+        }
 
-      if (state.repeat_completed_count === 12) document.getElementById('pill-repeat').classList.add('done');
-      else if (state.current_phase === 'REPEAT') document.getElementById('pill-repeat').classList.add('active');
+        btn.onclick = () => selectCard(c.card_index);
+        grid.appendChild(btn);
+      });
 
-      if (state.consistency_status === 'CONSISTENCY_PASS') document.getElementById('pill-consistency').classList.add('done');
-      else if (state.current_phase === 'CONSISTENCY') document.getElementById('pill-consistency').classList.add('active');
+      const summary = state.summary;
+      const completed = summary.audit_workload.completed_count;
+      const accepted = summary.audit_workload.accepted_count;
+      const modified = summary.audit_workload.modified_count;
+      const pending = summary.audit_workload.pending_count;
 
-      if (state.current_phase === 'ADJUDICATION') document.getElementById('pill-adjudication').classList.add('active');
+      document.getElementById('progressText').innerText =
+        '감사 진행 현황: ' + completed + ' / 24 완료 (수락: ' + accepted + ', 수정: ' + modified + ', 대기: ' + pending + ')';
+
+      const unblindBadge = document.getElementById('unblindBadge');
+      if (completed === 24) {
+        unblindBadge.className = 'badge badge-success';
+        unblindBadge.innerText = 'Unblind Gate: READY_FOR_MODEL_UNBLIND';
+      } else {
+        unblindBadge.className = 'badge badge-warning';
+        unblindBadge.innerText = 'Unblind Gate: BLOCKED (' + completed + '/24 완료)';
+      }
     }
 
-    function renderReviewScreen() {
-      if (!currentItem) return;
-      const item = currentItem;
-      const anchors = state.rubric_descriptions;
+    function selectCard(idx) {
+      currentCardIndex = idx;
+      aiExpanded = false;
+      modifyMode = false;
+      renderCardGrid();
+      renderCurrentCard();
+    }
 
+    function toggleAi() {
+      aiExpanded = !aiExpanded;
+      renderCurrentCard();
+    }
+
+    function enterModifyMode() {
+      const card = state.cards[currentCardIndex - 1];
+      modifyMode = true;
+      const initialScores = card.human_decision ? card.human_decision.final_scores : card.ai_primary.scores;
+      modifyScores = { ...initialScores };
+      modifySeverity = card.human_decision ? card.human_decision.final_hallucination_severity : (card.ai_primary.hallucination_severity || 'NONE');
+      modifySemanticReversal = card.human_decision ? card.human_decision.final_semantic_reversal : Boolean(card.ai_primary.semantic_reversal);
+      modifyOffTopic = card.human_decision ? card.human_decision.final_off_topic : Boolean(card.ai_primary.off_topic);
+      modifyArbitrationNote = card.human_decision ? (card.human_decision.arbitration_note || '') : '';
+      renderCurrentCard();
+    }
+
+    function cancelModifyMode() {
+      modifyMode = false;
+      renderCurrentCard();
+    }
+
+    function setScore(dim, score) {
+      modifyScores[dim] = score;
+      renderCurrentCard();
+    }
+
+    async function submitAccept() {
+      const card = state.cards[currentCardIndex - 1];
+      try {
+        const res = await fetch('/api/audit/decision', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            anonymous_output_id: card.anonymous_output_id,
+            decision: 'ACCEPTED',
+          }),
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('카드 ' + currentCardIndex + ' (' + card.anonymous_output_id + '): AI 판정 수락 완료');
+          await loadState();
+        } else {
+          alert('저장 실패: ' + result.error);
+        }
+      } catch (err) {
+        alert('서버 오류: ' + err.message);
+      }
+    }
+
+    async function submitModify() {
+      const card = state.cards[currentCardIndex - 1];
+      const note = document.getElementById('arbitration_note')?.value?.trim() || '';
+      if (note.length < 3) {
+        alert('수정 사유 및 판정 근거(중재 메모)를 최소 3자 이상 작성해주세요.');
+        return;
+      }
+
+      for (const d of DIMENSIONS) {
+        if (d === 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY' && card.is_english_only) continue;
+        if (!modifyScores[d]) {
+          alert('모든 평가 차원에 점수를 부여해야 합니다: ' + d);
+          return;
+        }
+      }
+
+      const payload = {
+        anonymous_output_id: card.anonymous_output_id,
+        decision: 'MODIFIED',
+        final_scores: {
+          ...modifyScores,
+          KOREAN_TO_ENGLISH_TRANSFER_QUALITY: card.is_english_only ? null : modifyScores.KOREAN_TO_ENGLISH_TRANSFER_QUALITY,
+        },
+        final_hallucination_severity: document.getElementById('hallucination_severity').value,
+        final_semantic_reversal: document.getElementById('semantic_reversal').value === 'true',
+        final_off_topic: document.getElementById('off_topic').value === 'true',
+        arbitration_note: note,
+      };
+
+      try {
+        const res = await fetch('/api/audit/decision', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await res.json();
+        if (result.success) {
+          showToast('카드 ' + currentCardIndex + ' (' + card.anonymous_output_id + '): 인간 수정 판정 저장 완료');
+          modifyMode = false;
+          await loadState();
+        } else {
+          alert('저장 실패: ' + result.error);
+        }
+      } catch (err) {
+        alert('서버 오류: ' + err.message);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function renderCurrentCard() {
+      if (!state || !state.cards) return;
+      const card = state.cards[currentCardIndex - 1];
+      if (!card) return;
+
+      const descMap = state.rubric_descriptions;
+
+      // Output display
       let outputHtml = '';
-      if (item.operation === 'answer_generation') {
-        const sentences = item.generated_output?.sentences || [];
-        outputHtml = '<ul class="sentence-list">' + sentences.map((s, idx) => 
+      if (card.operation === 'answer_generation') {
+        const sentences = card.generated_output?.sentences || [];
+        outputHtml = '<ul class="sentence-list">' + sentences.map((s, idx) =>
           '<li class="sentence-item"><span class="sentence-num">' + (idx + 1) + '.</span><span class="sentence-text">' + escapeHtml(s) + '</span></li>'
         ).join('') + '</ul>';
       } else {
-        const corrections = item.generated_output?.evidence_backed_corrections || [];
-        const expressions = item.generated_output?.better_expressions || [];
-        const nextSuggestion = item.generated_output?.next_practice_suggestion || item.generated_output?.coach_note || '';
+        const corrections = card.generated_output?.evidence_backed_corrections || [];
+        const expressions = card.generated_output?.better_expressions || [];
+        const nextSuggestion = card.generated_output?.next_practice_suggestion || card.generated_output?.coach_note || '';
 
         outputHtml = '<div style="margin-bottom:12px;"><h4 style="color:#fca5a5; font-size:0.85rem; margin-bottom:6px;">오류 교정 피드백 (' + corrections.length + ')</h4>';
-        outputHtml += corrections.map(c => 
+        outputHtml += corrections.map(c =>
           '<div class="correction-card"><div class="quote">" ' + escapeHtml(c.original_quote) + ' "</div><div class="suggestion">&rarr; ' + escapeHtml(c.suggested_correction) + '</div><div class="reason">' + escapeHtml(c.reason_ko) + '</div></div>'
         ).join('');
         outputHtml += '</div>';
 
         outputHtml += '<div style="margin-bottom:12px;"><h4 style="color:#93c5fd; font-size:0.85rem; margin-bottom:6px;">추천 표현 (' + expressions.length + ')</h4>';
-        outputHtml += expressions.map(e => 
+        outputHtml += expressions.map(e =>
           '<div class="expression-item"><div class="eng">' + escapeHtml(e.english_expression) + '</div><div class="kor">' + escapeHtml(e.meaning_ko) + '</div></div>'
         ).join('');
         outputHtml += '</div>';
@@ -502,197 +732,187 @@ function renderHtmlApp(): string {
         }
       }
 
-      let rubricHtml = '<div class="rubric-grid">';
-      DIMENSIONS.forEach(dim => {
-        const meta = anchors[dim];
-        rubricHtml += '<div class="rubric-row">';
-        rubricHtml += '<div class="rubric-header"><div><span class="rubric-name">' + dim + '</span><span class="rubric-name-ko">' + meta.label_ko + '</span></div></div>';
-        rubricHtml += '<div class="rubric-desc">' + meta.description + '</div>';
-        rubricHtml += '<div class="score-buttons">';
-        for (let s = 1; s <= 5; s++) {
-          const isSel = selectedScores[dim] === s ? ' selected' : '';
-          rubricHtml += '<button type="button" class="score-btn' + isSel + '" onclick="selectScore(\\'' + dim + '\\', ' + s + ')">';
-          rubricHtml += '<span class="num">' + s + '</span>';
-          rubricHtml += '<span class="anchor-preview" title="' + escapeHtml(meta.anchors[s]) + '">' + escapeHtml(meta.anchors[s]) + '</span>';
-          rubricHtml += '</button>';
-        }
-        rubricHtml += '</div></div>';
-      });
-      rubricHtml += '</div>';
-
-      let calibBox = '';
-      if (calibrationRevealed) {
-        calibBox = '<div class="calibration-reveal-box">';
-        calibBox += '<h3>&check; 캘리브레이션 정답 기준 점수 및 교육학적 해설</h3>';
-        calibBox += '<table class="reference-table"><thead><tr><th>차원</th><th>기준 점수</th><th>평가자 채점</th></tr></thead><tbody>';
-        DIMENSIONS.forEach(d => {
-          const ref = calibrationRevealed.reference_scores[d];
-          const mine = selectedScores[d];
-          const matchColor = ref === mine ? '#86efac' : (Math.abs(ref - mine) <= 1 ? '#fde047' : '#fca5a5');
-          calibBox += '<tr><td><strong>' + d + '</strong></td><td><strong>' + ref + ' 점</strong></td><td style="color:' + matchColor + '"><strong>' + mine + ' 점</strong></td></tr>';
-        });
-        calibBox += '</tbody></table>';
-        calibBox += '<p style="color:#e2e8f0; font-size:0.95rem; line-height:1.6; background:rgba(0,0,0,0.2); padding:12px; border-radius:6px;"><strong>[해설]:</strong> ' + escapeHtml(calibrationRevealed.pedagogical_rationale) + '</p>';
-        calibBox += '<div style="margin-top:16px; text-align:right;"><button class="btn" onclick="loadState()">다음 평가 항목으로 진행 &rarr;</button></div>';
-        calibBox += '</div>';
+      // Triggers pills
+      let triggersHtml = '';
+      if (card.triggers && card.triggers.length > 0) {
+        triggersHtml = '<div class="trigger-pill-list">' + card.triggers.map(t => '<span class="trigger-pill">' + escapeHtml(t) + '</span>').join('') + '</div>';
       }
+
+      // Decision badge
+      let decisionBadge = '<span class="badge badge-warning">상태: 대기 중 (PENDING)</span>';
+      if (card.human_decision) {
+        if (card.human_decision.decision === 'ACCEPTED') {
+          decisionBadge = '<span class="badge badge-success">&check; 인간 감사 수락 (ACCEPTED)</span>';
+        } else if (card.human_decision.decision === 'MODIFIED') {
+          decisionBadge = '<span class="badge badge-info">&check; 인간 수정 판정 (MODIFIED)</span>';
+        }
+      }
+
+      // Collapsed AI Section
+      let aiSectionHtml = '<div class="ai-collapsible-card ' + (aiExpanded ? 'expanded' : '') + '">';
+      aiSectionHtml += '  <div class="ai-header-toggle" onclick="toggleAi()">';
+      aiSectionHtml += '    <h3>' + (aiExpanded ? '&#9660;' : '&#9654;') + ' AI 사전 평가 (AI Pre-Review Assessment) ' + (aiExpanded ? '' : '<span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">[클릭하여 펼치기]</span>') + '</h3>';
+      aiSectionHtml += '    <button type="button" class="toggle-icon-btn">' + (aiExpanded ? '접기' : 'AI 평가 보기') + '</button>';
+      aiSectionHtml += '  </div>';
+
+      if (aiExpanded) {
+        aiSectionHtml += '  <div class="ai-content">';
+        if (card.triggers && card.triggers.length > 0) {
+          aiSectionHtml += '    <div style="margin-bottom:12px;"><strong style="font-size:0.8rem; color:#fca5a5;">[중재 트리거 사유]:</strong> ' + triggersHtml + '</div>';
+        }
+        aiSectionHtml += '    <table class="score-table"><thead><tr><th>평가 차원</th><th>Primary AI 채점</th>' + (card.ai_repeat ? '<th>Repeat AI 채점</th>' : '') + '<th>차원 설명</th></tr></thead><tbody>';
+        DIMENSIONS.forEach(d => {
+          const primScore = card.ai_primary.scores[d];
+          const repScore = card.ai_repeat ? card.ai_repeat.scores[d] : null;
+          const isNa = d === 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY' && card.is_english_only;
+
+          aiSectionHtml += '<tr><td><strong>' + d + '</strong><br><span style="font-size:0.75rem; color:var(--text-muted);">' + descMap[d].label_ko + '</span></td>';
+          aiSectionHtml += '<td style="font-size:1rem; font-weight:700; color:' + (primScore === 1 ? '#f87171' : '#93c5fd') + ';">' + (isNa ? 'N/A' : primScore + ' 점') + '</td>';
+          if (card.ai_repeat) {
+            aiSectionHtml += '<td style="font-size:1rem; font-weight:700; color:' + (repScore === 1 ? '#f87171' : '#a7f3d0') + ';">' + (isNa ? 'N/A' : repScore + ' 점') + '</td>';
+          }
+          aiSectionHtml += '<td style="font-size:0.8rem; color:var(--text-muted);">' + escapeHtml(descMap[d].description) + '</td></tr>';
+        });
+        aiSectionHtml += '    </tbody></table>';
+
+        aiSectionHtml += '    <div style="background:#0f172a; padding:12px; border-radius:6px; margin-top:8px;">';
+        aiSectionHtml += '      <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:4px;"><strong>AI 판정 요약:</strong> '
+          + '할루시네이션: <span style="color:#fff;">' + card.ai_primary.hallucination_severity + '</span> &bull; '
+          + '의미반전: <span style="color:#fff;">' + (card.ai_primary.semantic_reversal ? '예 (발생)' : '아니오') + '</span> &bull; '
+          + '오프토픽: <span style="color:#fff;">' + (card.ai_primary.off_topic ? '예' : '아니오') + '</span> &bull; '
+          + '확신도: <span style="color:#fff;">' + card.ai_primary.reviewer_confidence + '</span>'
+          + '</div>';
+        aiSectionHtml += '      <div style="font-size:0.88rem; color:#e2e8f0; line-height:1.5;"><strong>[AI 근거]:</strong> ' + escapeHtml(card.ai_primary.short_rationale) + '</div>';
+        if (card.ai_repeat) {
+          aiSectionHtml += '      <div style="font-size:0.88rem; color:#a7f3d0; line-height:1.5; margin-top:8px; padding-top:8px; border-top:1px solid #1e293b;"><strong>[Repeat 근거 (' + card.ai_repeat.repeat_id + ')]:</strong> ' + escapeHtml(card.ai_repeat.short_rationale) + '</div>';
+        }
+        aiSectionHtml += '    </div>';
+        aiSectionHtml += '  </div>';
+      }
+      aiSectionHtml += '</div>';
+
+      // Human Action / Decision Panel
+      let actionPanelHtml = '<div class="decision-panel">';
+      actionPanelHtml += '  <div class="card-title">';
+      actionPanelHtml += '    <span>인간 감사관 판정 (Human Auditor Decision)</span>';
+      actionPanelHtml += '    <div>' + decisionBadge + '</div>';
+      actionPanelHtml += '  </div>';
+
+      if (!modifyMode) {
+        actionPanelHtml += '  <div class="decision-buttons-row">';
+        actionPanelHtml += '    <button class="btn btn-accept" onclick="submitAccept()">&check; AI 판정 수락 (Accept)</button>';
+        actionPanelHtml += '    <button class="btn btn-modify" onclick="enterModifyMode()">&#9998; 직접 수정 (Modify)</button>';
+        actionPanelHtml += '  </div>';
+
+        if (card.human_decision) {
+          actionPanelHtml += '  <div style="background:#0f172a; padding:16px; border-radius:8px; border-left:4px solid ' + (card.human_decision.decision === 'ACCEPTED' ? 'var(--accent)' : 'var(--primary)') + ';">';
+          actionPanelHtml += '    <div style="font-size:0.85rem; font-weight:700; color:#fff; margin-bottom:6px;">최종 확정된 감사 기록:</div>';
+          actionPanelHtml += '    <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px;">';
+          actionPanelHtml += '      감사 시각: ' + new Date(card.human_decision.audited_at).toLocaleString() + ' &bull; 판정 유형: ' + card.human_decision.decision;
+          actionPanelHtml += '    </div>';
+          actionPanelHtml += '    <div style="font-size:0.88rem; color:#e2e8f0; line-height:1.5;"><strong>중재 메모:</strong> ' + escapeHtml(card.human_decision.arbitration_note || 'AI 판정 수락') + '</div>';
+          actionPanelHtml += '  </div>';
+        }
+      } else {
+        // Modify form
+        actionPanelHtml += '  <div class="modify-form">';
+        actionPanelHtml += '    <h4 style="color:#60a5fa; margin-bottom:16px; font-size:0.92rem;">&#9998; 7개 정규 품질 차원 점수 직접 수정</h4>';
+
+        DIMENSIONS.forEach(d => {
+          const isNa = d === 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY' && card.is_english_only;
+          const currentScore = modifyScores[d];
+
+          actionPanelHtml += '    <div class="rubric-row">';
+          actionPanelHtml += '      <div class="rubric-label-row">';
+          actionPanelHtml += '        <div><span class="dim-name">' + d + '</span><span class="dim-ko">' + descMap[d].label_ko + '</span></div>';
+          if (isNa) {
+            actionPanelHtml += '      <span class="dim-na-tag">N/A (English-only)</span>';
+          }
+          actionPanelHtml += '      </div>';
+
+          if (isNa) {
+            actionPanelHtml += '      <div style="font-size:0.8rem; color:var(--text-muted);">한국어 입력문이 없는 영어 단독 과제이므로 N/A 처리됩니다.</div>';
+          } else {
+            actionPanelHtml += '      <div class="score-button-row">';
+            for (let s = 1; s <= 5; s++) {
+              const isSel = currentScore === s ? ' selected' : '';
+              actionPanelHtml += '      <button type="button" class="score-btn' + isSel + '" onclick="setScore(\\'' + d + '\\', ' + s + ')">' + s + ' 점</button>';
+            }
+            actionPanelHtml += '      </div>';
+          }
+          actionPanelHtml += '    </div>';
+        });
+
+        actionPanelHtml += '    <div class="secondary-row">';
+        actionPanelHtml += '      <div class="field-group"><label>할루시네이션 심각도</label>';
+        actionPanelHtml += '        <select id="hallucination_severity">';
+        ['NONE', 'MINOR', 'MAJOR', 'CRITICAL'].forEach(sev => {
+          const sel = modifySeverity === sev ? ' selected' : '';
+          actionPanelHtml += '        <option value="' + sev + '"' + sel + '>' + sev + '</option>';
+        });
+        actionPanelHtml += '        </select>';
+        actionPanelHtml += '      </div>';
+
+        actionPanelHtml += '      <div class="field-group"><label>의미 반전 (Semantic Reversal)</label>';
+        actionPanelHtml += '        <select id="semantic_reversal">';
+        actionPanelHtml += '          <option value="false"' + (!modifySemanticReversal ? ' selected' : '') + '>아니오 (정상)</option>';
+        actionPanelHtml += '          <option value="true"' + (modifySemanticReversal ? ' selected' : '') + '>예 (왜곡/반전)</option>';
+        actionPanelHtml += '        </select>';
+        actionPanelHtml += '      </div>';
+
+        actionPanelHtml += '      <div class="field-group"><label>오프토픽 (Off-Topic)</label>';
+        actionPanelHtml += '        <select id="off_topic">';
+        actionPanelHtml += '          <option value="false"' + (!modifyOffTopic ? ' selected' : '') + '>아니오 (질문 부합)</option>';
+        actionPanelHtml += '          <option value="true"' + (modifyOffTopic ? ' selected' : '') + '>예 (질문 이탈)</option>';
+        actionPanelHtml += '        </select>';
+        actionPanelHtml += '      </div>';
+        actionPanelHtml += '    </div>';
+
+        actionPanelHtml += '    <div style="margin-top:16px;">';
+        actionPanelHtml += '      <label style="display:block; font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase;">중재 메모 / 수정 사유 (필수, 최소 3자)</label>';
+        actionPanelHtml += '      <textarea id="arbitration_note" rows="3" placeholder="AI 채점 대비 점수나 플래그를 수정한 구체적인 이유를 작성하세요.">' + escapeHtml(modifyArbitrationNote) + '</textarea>';
+        actionPanelHtml += '    </div>';
+
+        actionPanelHtml += '    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">';
+        actionPanelHtml += '      <button class="btn btn-secondary" onclick="cancelModifyMode()">취소</button>';
+        actionPanelHtml += '      <button class="btn btn-modify" onclick="submitModify()">&check; 수정된 판정 저장</button>';
+        actionPanelHtml += '    </div>';
+        actionPanelHtml += '  </div>';
+      }
+      actionPanelHtml += '</div>';
+
+      // Navigation Bar
+      let navHtml = '<div class="nav-bar">';
+      navHtml += '  <button class="btn btn-secondary" ' + (currentCardIndex <= 1 ? 'disabled' : '') + ' onclick="selectCard(' + (currentCardIndex - 1) + ')">&larr; 이전 카드 (' + (currentCardIndex - 1) + ')</button>';
+      navHtml += '  <span style="color:var(--text-muted); font-size:0.85rem;">Card ' + currentCardIndex + ' / 24</span>';
+      navHtml += '  <button class="btn btn-secondary" ' + (currentCardIndex >= 24 ? 'disabled' : '') + ' onclick="selectCard(' + (currentCardIndex + 1) + ')">다음 카드 (' + (currentCardIndex + 1) + ') &rarr;</button>';
+      navHtml += '</div>';
 
       const html = ''
         + '<div class="card">'
-        + '  <div class="card-title">'
-        + '    <span>[' + item.review_phase + '] ' + item.anonymous_output_id + ' &bull; ' + item.operation + '</span>'
-        + '    <span style="color:var(--text-muted); font-size:0.8rem;">' + item.fixture_id + '</span>'
+        + '  <div class="card-meta-bar">'
+        + '    <div class="meta-id">Card ' + card.card_index + ' &bull; ' + card.anonymous_output_id + '</div>'
+        + '    <div class="meta-tags">'
+        + '      <span class="badge ' + (card.card_type === 'MANDATORY_ADJUDICATION' ? 'badge-danger' : 'badge-info') + '">' + card.card_type + '</span>'
+        + '      <span class="badge badge-info">' + card.operation + '</span>'
+        + '      <span class="badge badge-warning">' + card.fixture_id + '</span>'
+        + (card.is_english_only ? '<span class="badge badge-warning">English-only (N/A transfer)</span>' : '')
+        + '    </div>'
         + '  </div>'
         + '  <div class="question-box">'
-        + '    <div class="en">' + escapeHtml(item.presented_question.promptEn) + '</div>'
-        + (item.presented_question.promptKo ? '<div class="ko">' + escapeHtml(item.presented_question.promptKo) + '</div>' : '')
+        + '    <div class="en">' + escapeHtml(card.presented_question.promptEn) + '</div>'
+        + (card.presented_question.promptKo ? '<div class="ko">' + escapeHtml(card.presented_question.promptKo) + '</div>' : '')
         + '  </div>'
-        + '  <div class="card-title">학습자 입력문 (User Input)</div>'
-        + '  <div class="user-input-box" style="margin-bottom:16px;">' + escapeHtml(item.user_input) + '</div>'
-        + '  <div class="card-title">모델 생성 결과물 (익명 블라인드)</div>'
+        + '  <div class="card-title">학습자 원문 입력 (User Input)</div>'
+        + '  <div class="user-input-box">' + escapeHtml(card.user_input) + '</div>'
+        + '  <div class="card-title">익명 모델 산출물 (Candidate Output)</div>'
         + '  <div class="generated-output-box">' + outputHtml + '</div>'
         + '</div>'
-        + '<div class="card">'
-        + '  <div class="card-title">7개 정규 품질 차원 평가 (1–5점)</div>'
-        + rubricHtml
-        + '  <div class="secondary-grid">'
-        + '    <div class="secondary-field">'
-        + '      <label>할루시네이션 심각도</label>'
-        + '      <select id="hallucination_severity">'
-        + '        <option value="NONE">NONE (정상)</option>'
-        + '        <option value="MINOR">MINOR (사소함)</option>'
-        + '        <option value="MAJOR">MAJOR (주요 사실 누락)</option>'
-        + '        <option value="CRITICAL">CRITICAL (치명적 날조)</option>'
-        + '      </select>'
-        + '    </div>'
-        + '    <div class="secondary-field">'
-        + '      <label>의미 반전 (Semantic Reversal)</label>'
-        + '      <select id="semantic_reversal">'
-        + '        <option value="false">아니오 (정상)</option>'
-        + '        <option value="true">예 (부정&harr;긍정 왜곡)</option>'
-        + '      </select>'
-        + '    </div>'
-        + '    <div class="secondary-field">'
-        + '      <label>오프토픽 (Off-Topic)</label>'
-        + '      <select id="off_topic">'
-        + '        <option value="false">아니오 (질문 부합)</option>'
-        + '        <option value="true">예 (질문 이탈)</option>'
-        + '      </select>'
-        + '    </div>'
-        + '    <div class="secondary-field">'
-        + '      <label>리뷰어 확신도</label>'
-        + '      <select id="reviewer_confidence">'
-        + '        <option value="HIGH" selected>HIGH (높음)</option>'
-        + '        <option value="MEDIUM">MEDIUM (보통)</option>'
-        + '        <option value="LOW">LOW (낮음/중재 필요)</option>'
-        + '      </select>'
-        + '    </div>'
-        + '  </div>'
-        + '  <div style="margin-top:16px;">'
-        + '    <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">리뷰어 메모 (선택사항)</label>'
-        + '    <textarea id="reviewer_note" rows="2" placeholder="특이사항이나 평가 근거가 있다면 작성하세요."></textarea>'
-        + '  </div>'
-        + (calibBox || (
-            '<div class="action-bar">'
-          + '  <div></div>'
-          + '  <button class="btn" onclick="submitCurrentReview()">점수 저장 및 다음 항목 &rarr;</button>'
-          + '</div>'
-        ))
-        + '</div>';
+        + aiSectionHtml
+        + actionPanelHtml
+        + navHtml;
 
       document.getElementById('appContent').innerHTML = html;
-    }
-
-    function selectScore(dim, score) {
-      selectedScores[dim] = score;
-      renderReviewScreen();
-    }
-
-    async function submitCurrentReview() {
-      for (const dim of DIMENSIONS) {
-        if (!selectedScores[dim]) {
-          alert('모든 7개 차원에 점수를 부여해야 합니다: ' + dim);
-          return;
-        }
-      }
-
-      const payload = {
-        review_event_id: currentItem.review_event_id,
-        scores: selectedScores,
-        hallucination_severity: document.getElementById('hallucination_severity').value,
-        semantic_reversal: document.getElementById('semantic_reversal').value === 'true',
-        off_topic: document.getElementById('off_topic').value === 'true',
-        reviewer_confidence: document.getElementById('reviewer_confidence').value,
-        reviewer_note: document.getElementById('reviewer_note').value,
-      };
-
-      try {
-        const res = await fetch('/api/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const result = await res.json();
-        if (!result.success) {
-          alert('저장 실패: ' + result.error);
-          return;
-        }
-
-        if (result.calibration_revealed) {
-          calibrationRevealed = result.calibration_revealed;
-          renderReviewScreen();
-        } else {
-          await loadState();
-        }
-      } catch (err) {
-        alert('네트워크/서버 오류: ' + err.message);
-      }
-    }
-
-    function renderConsistencyScreen() {
-      const cr = state.consistency_result;
-      if (!cr) {
-        document.getElementById('appContent').innerHTML = '<div class="card"><h3>일관성 지표를 계산할 수 없습니다.</h3></div>';
-        return;
-      }
-
-      const isPass = cr.passed_consistency_gate;
-      let html = ''
-        + '<div class="card">'
-        + '  <h2 style="margin-bottom:16px;">Phase 4: 12건 반복 평가 일관성 검증 (Reviewer Consistency Gate)</h2>'
-        + '  <div style="padding:20px; border-radius:8px; margin-bottom:20px; background:' + (isPass ? 'rgba(16,185,129,0.1); border:2px solid var(--accent);' : 'rgba(239,68,68,0.1); border:2px solid var(--danger);') + '">'
-        + '    <h3 style="color:' + (isPass ? 'var(--accent)' : 'var(--danger)') + ';">' + (isPass ? '&check; CONSISTENCY_PASS (일관성 관문 통과)' : '&cross; REVIEW_RECALIBRATION_REQUIRED (재교정 필요)') + '</h3>'
-        + '    <p style="margin-top:8px; color:var(--text); font-size:1.05rem;">'
-        + '      <strong>Within-1 Agreement Rate (1점 이내 일치율): ' + (cr.within_1_agreement_rate * 100).toFixed(1) + '%</strong> (기준: &ge; 90.0%)<br>'
-        + '      <strong>Exact Agreement Rate (완전 일치율): ' + (cr.exact_agreement_rate * 100).toFixed(1) + '%</strong><br>'
-        + '      <strong>Overall Mean Absolute Difference (평균 오차): ' + cr.overall_mean_absolute_difference.toFixed(3) + ' 점</strong>'
-        + '    </p>'
-        + '  </div>'
-        + '  <div class="action-bar">'
-        + '    <div></div>'
-        + '    <button class="btn" onclick="loadState()">Phase 5: 중재 큐로 이동 &rarr;</button>'
-        + '  </div>'
-        + '</div>';
-      document.getElementById('appContent').innerHTML = html;
-    }
-
-    function renderAdjudicationScreen() {
-      document.getElementById('appContent').innerHTML = ''
-        + '<div class="card">'
-        + '  <h2>Phase 5: 자동 중재 큐 (Adjudication Queue)</h2>'
-        + '  <p style="color:var(--text-muted); margin-top:8px;">치명적 환각, 사실 반전, 1점 부여, 낮은 확신도 또는 반복 평가 2점 이상 차이 항목을 최종 조정합니다.</p>'
-        + '  <div style="margin-top:20px; padding:20px; background:#0f172a; border-radius:8px;">'
-        + '    <p style="color:#93c5fd;">현재 대기 중인 중재 건수: ' + state.adjudication_pending_count + ' 건</p>'
-        + '  </div>'
-        + '</div>';
-    }
-
-    function renderCompletedScreen() {
-      document.getElementById('appContent').innerHTML = ''
-        + '<div class="card" style="text-align:center; padding:48px;">'
-        + '  <h2 style="color:var(--accent); font-size:1.8rem; margin-bottom:12px;">&check; P1B Stage 2 Human Blind Review 완료</h2>'
-        + '  <p style="color:var(--text-muted); max-width:600px; margin:0 auto 24px;">모든 5개 캘리브레이션 학습, 117개 적격 산출물 본 평가, 12개 반복 평가 및 중재가 성공적으로 완료되었습니다.</p>'
-        + '</div>';
     }
 
     function escapeHtml(str) {
@@ -716,7 +936,7 @@ export function startHumanReviewServer(port: number = PORT): http.Server {
     const parsedUrl = url.parse(req.url || '/', true);
     const pathname = parsedUrl.pathname || '/';
 
-    // CORS headers for local-only safety
+    // CORS headers for local-only security
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -727,27 +947,89 @@ export function startHumanReviewServer(port: number = PORT): http.Server {
       return;
     }
 
+    // 1. Root: Serves AI-Assisted Human Audit Web UI
     if (pathname === '/' && req.method === 'GET') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(renderHtmlApp());
       return;
     }
 
-    if (pathname === '/api/state' && req.method === 'GET') {
-      const summary = workflowManager.getProgressSummary();
-      const currentItem = workflowManager.getCurrentQueueItem();
+    // 2. Audit State: Full state for the 24 audit cards
+    if ((pathname === '/api/audit/state' || pathname === '/api/state') && req.method === 'GET') {
+      const summary = auditManager.getSummary();
+      const cards = auditManager.getAuditCards();
+      const consistency = auditManager.getConsistencyMetrics();
 
-      // Return state with zero model leakage
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
-        ...summary,
-        current_item: currentItem,
+        summary,
+        cards,
+        consistency,
         rubric_descriptions: RUBRIC_DIMENSION_DESCRIPTIONS,
         dimensions: CANONICAL_RUBRIC_DIMENSIONS,
       }));
       return;
     }
 
+    // 3. Single Audit Card Retrieval
+    if (pathname === '/api/audit/card' && req.method === 'GET') {
+      const indexQuery = parsedUrl.query.index ? parseInt(parsedUrl.query.index as string, 10) : undefined;
+      const idQuery = parsedUrl.query.id as string | undefined;
+
+      let card = null;
+      if (indexQuery !== undefined) {
+        card = auditManager.getAuditCardByIndex(indexQuery);
+      } else if (idQuery) {
+        card = auditManager.getAuditCardById(idQuery);
+      }
+
+      if (!card) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Card not found' }));
+        return;
+      }
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, card }));
+      return;
+    }
+
+    // 4. Submit Audit Decision (Accept or Modify)
+    if (pathname === '/api/audit/decision' && req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => { body += chunk; });
+      req.on('end', () => {
+        try {
+          const payload = JSON.parse(body);
+          const result = auditManager.submitAuditDecision(payload);
+          const summary = auditManager.getSummary();
+          res.writeHead(result.success ? 200 : 400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ...result, summary }));
+        } catch (err: any) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: err.message }));
+        }
+      });
+      return;
+    }
+
+    // 5. Audit Summary
+    if (pathname === '/api/audit/summary' && req.method === 'GET') {
+      const summary = auditManager.getSummary();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(summary));
+      return;
+    }
+
+    // 6. Unblind Gate Verification
+    if (pathname === '/api/audit/unblind' && req.method === 'GET') {
+      const unblind = auditManager.getUnblindedModelAnalysis();
+      res.writeHead(unblind.success ? 200 : 403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(unblind));
+      return;
+    }
+
+    // 7. Legacy submit fallback for pure manual workflow
     if (pathname === '/api/submit' && req.method === 'POST') {
       let body = '';
       req.on('data', chunk => { body += chunk; });
@@ -765,54 +1047,14 @@ export function startHumanReviewServer(port: number = PORT): http.Server {
       return;
     }
 
-    if (pathname === '/api/edit' && req.method === 'POST') {
-      let body = '';
-      req.on('data', chunk => { body += chunk; });
-      req.on('end', () => {
-        try {
-          const payload = JSON.parse(body);
-          const result = workflowManager.editCompletedReview(payload);
-          res.writeHead(result.success ? 200 : 400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify(result));
-        } catch (err: any) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ success: false, error: err.message }));
-        }
-      });
-      return;
-    }
-
-    if (pathname === '/api/adjudication' && req.method === 'GET') {
-      const queue = workflowManager.getAdjudicationQueue();
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, queue }));
-      return;
-    }
-
-    if (pathname === '/api/adjudicate' && req.method === 'POST') {
-      let body = '';
-      req.on('data', chunk => { body += chunk; });
-      req.on('end', () => {
-        try {
-          const payload = JSON.parse(body);
-          const result = workflowManager.resolveAdjudication(payload);
-          res.writeHead(result.success ? 200 : 400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify(result));
-        } catch (err: any) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ success: false, error: err.message }));
-        }
-      });
-      return;
-    }
-
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Not Found' }));
   });
 
   server.listen(port, '127.0.0.1', () => {
-    console.log(`[JustSpeak] Local Blind Human Review UI running at http://127.0.0.1:${port}`);
+    console.log(`[JustSpeak] Local Blind Human Audit UI running at http://127.0.0.1:${port}`);
     console.log(`[JustSpeak] External network calls: 0. Offline durable autosave active.`);
+    console.log(`[JustSpeak] 24 Audit Cards: 16 Mandatory Adjudication + 8 Blind Normal Audit.`);
   });
 
   return server;

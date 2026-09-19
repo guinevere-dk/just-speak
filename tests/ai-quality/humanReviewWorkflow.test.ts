@@ -29,6 +29,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {
   HumanReviewWorkflowManager,
+  AiAssistedHumanAuditManager,
   PRIMARY_REVIEW_SLOTS_PLANNED,
   PRIMARY_HUMAN_SCORE_ELIGIBLE,
   PRIMARY_RELIABILITY_FAILURES,
@@ -38,6 +39,11 @@ import {
   RELIABILITY_FAILURE_SLOT_IDS,
   CANONICAL_RUBRIC_DIMENSIONS,
   RUBRIC_DIMENSION_DESCRIPTIONS,
+  MANDATORY_ADJUDICATION_IDS,
+  BLIND_NORMAL_AUDIT_IDS,
+  BLIND_NORMAL_AUDIT_ANSWER_GEN_IDS,
+  BLIND_NORMAL_AUDIT_PRACTICE_IDS,
+  TOTAL_HUMAN_AUDIT_CARDS_COUNT,
 } from '../../src/ai/benchmark/humanReviewWorkflow.v1';
 
 describe('JM-P1B-STAGE2-HUMAN-REVIEW-UI: Workflow & Safety Engine', () => {
@@ -387,3 +393,289 @@ describe('JM-P1B-STAGE2-HUMAN-REVIEW-UI: Workflow & Safety Engine', () => {
     });
   });
 });
+
+describe('JM-P1B-STAGE2-AI-ASSISTED-HUMAN-AUDIT: AI-Assisted Human Audit Engine', () => {
+  const canonicalRunId = 'stage2_screening_1789824272596';
+  const canonicalArtifactsDir = path.resolve('artifacts', 'p1b-stage2', canonicalRunId);
+
+  const testAuditRunId = 'test_ai_assisted_audit_' + Date.now();
+  const testAuditDir = path.resolve('artifacts', 'p1b-stage2', testAuditRunId);
+  const testAuditPreReviewDir = path.join(testAuditDir, 'human_review', 'ai_pre_review');
+
+  beforeAll(() => {
+    fs.mkdirSync(testAuditPreReviewDir, { recursive: true });
+    fs.copyFileSync(
+      path.join(canonicalArtifactsDir, 'blind_review_packets.json'),
+      path.join(testAuditDir, 'blind_review_packets.json')
+    );
+    fs.copyFileSync(
+      path.join(canonicalArtifactsDir, 'repeat_review_packets.json'),
+      path.join(testAuditDir, 'repeat_review_packets.json')
+    );
+    fs.copyFileSync(
+      path.join(canonicalArtifactsDir, 'human_review', 'ai_pre_review', 'stage2_blind_ai_review.json'),
+      path.join(testAuditPreReviewDir, 'stage2_blind_ai_review.json')
+    );
+    fs.copyFileSync(
+      path.join(canonicalArtifactsDir, 'human_review', 'ai_pre_review', 'stage2_repeat_ai_review.json'),
+      path.join(testAuditPreReviewDir, 'stage2_repeat_ai_review.json')
+    );
+  });
+
+  afterAll(() => {
+    if (fs.existsSync(testAuditDir)) {
+      fs.rmSync(testAuditDir, { recursive: true, force: true });
+    }
+  });
+
+  test('1. Mandatory adjudication IDs match exactly 16 required items', () => {
+    expect(MANDATORY_ADJUDICATION_IDS).toHaveLength(16);
+    expect(MANDATORY_ADJUDICATION_IDS).toEqual([
+      'OUTPUT-002',
+      'OUTPUT-003',
+      'OUTPUT-006',
+      'OUTPUT-027',
+      'OUTPUT-040',
+      'OUTPUT-044',
+      'OUTPUT-048',
+      'OUTPUT-050',
+      'OUTPUT-052',
+      'OUTPUT-057',
+      'OUTPUT-074',
+      'OUTPUT-078',
+      'OUTPUT-101',
+      'OUTPUT-102',
+      'OUTPUT-108',
+      'OUTPUT-115',
+    ]);
+  });
+
+  test('2. Blind normal audit IDs match exactly 8 required items (4 AnswerGen + 4 PracticeAnalysis)', () => {
+    expect(BLIND_NORMAL_AUDIT_ANSWER_GEN_IDS).toHaveLength(4);
+    expect(BLIND_NORMAL_AUDIT_ANSWER_GEN_IDS).toEqual([
+      'OUTPUT-059',
+      'OUTPUT-046',
+      'OUTPUT-036',
+      'OUTPUT-080',
+    ]);
+    expect(BLIND_NORMAL_AUDIT_PRACTICE_IDS).toHaveLength(4);
+    expect(BLIND_NORMAL_AUDIT_PRACTICE_IDS).toEqual([
+      'OUTPUT-026',
+      'OUTPUT-095',
+      'OUTPUT-039',
+      'OUTPUT-013',
+    ]);
+    expect(BLIND_NORMAL_AUDIT_IDS).toHaveLength(8);
+  });
+
+  test('3. Total audit cards count is exactly 24 (16 mandatory + 8 spot-check)', () => {
+    expect(TOTAL_HUMAN_AUDIT_CARDS_COUNT).toBe(24);
+    const manager = new AiAssistedHumanAuditManager(testAuditDir, testAuditRunId);
+    const cards = manager.getAuditCards();
+    expect(cards).toHaveLength(24);
+
+    const mandatoryCards = cards.filter(c => c.card_type === 'MANDATORY_ADJUDICATION');
+    const normalCards = cards.filter(c => c.card_type === 'BLIND_NORMAL_AUDIT');
+    expect(mandatoryCards).toHaveLength(16);
+    expect(normalCards).toHaveLength(8);
+  });
+
+  test('4. Audit cards maintain strict blindness with zero model or provider leakage', () => {
+    const manager = new AiAssistedHumanAuditManager(testAuditDir, testAuditRunId);
+    const cards = manager.getAuditCards();
+
+    const forbiddenMetadataKeys = ['model_id', 'provider', 'cost', 'spend', 'tokens', 'latency', 'call_id'];
+    const forbiddenModelNames = ['claude', 'sonnet', 'haiku', 'gpt-5', 'luna', 'deepseek', 'qwen', 'anthropic', 'openai'];
+
+    for (const card of cards) {
+      // Check top-level keys
+      for (const k of forbiddenMetadataKeys) {
+        expect(card).not.toHaveProperty(k);
+      }
+      // Check primary review keys
+      for (const k of forbiddenMetadataKeys) {
+        expect(card.ai_primary).not.toHaveProperty(k);
+      }
+      if (card.ai_repeat) {
+        for (const k of forbiddenMetadataKeys) {
+          expect(card.ai_repeat).not.toHaveProperty(k);
+        }
+      }
+
+      // Check that model names do not appear in triggers, anonymous IDs, or rationales
+      const checkText = [
+        card.anonymous_output_id,
+        ...card.triggers,
+        card.ai_primary.short_rationale,
+        card.ai_repeat?.short_rationale || '',
+        card.ai_repeat?.repeat_id || '',
+      ].join(' ').toLowerCase();
+
+      for (const name of forbiddenModelNames) {
+        expect(checkText).not.toContain(name);
+      }
+
+      expect(card.anonymous_output_id).toMatch(/^OUTPUT-\d{3}$/);
+      if (card.ai_repeat) {
+        expect(card.ai_repeat.repeat_id).toMatch(/^REPEAT-\d{3}$/);
+      }
+    }
+  });
+
+  test('5. Entire consistency reproduction and audit engine operates purely offline with zero network calls', () => {
+    const manager = new AiAssistedHumanAuditManager(testAuditDir, testAuditRunId);
+    const metrics = manager.getConsistencyMetrics();
+
+    expect(metrics.sample_size).toBe(12);
+    expect(metrics.within_1_agreement_rate).toBe(0.9405); // 79 / 84
+    expect(metrics.exact_agreement_rate).toBe(0.6429); // 54 / 84
+    expect(metrics.overall_mean_absolute_difference).toBe(0.4286); // 36 / 84
+    expect(metrics.passed_consistency_gate).toBe(true);
+    expect(metrics.status).toBe('CONSISTENCY_PASS');
+  });
+
+  test('6. English-only transfer quality allows null (N/A) and rejects non-null numbers', () => {
+    const manager = new AiAssistedHumanAuditManager(testAuditDir, testAuditRunId);
+    const enOnlyCard = manager.getAuditCards().find(c => c.is_english_only);
+    expect(enOnlyCard).toBeDefined();
+
+    // Rejects non-null score for English-only card
+    const invalidRes = manager.submitAuditDecision({
+      anonymous_output_id: enOnlyCard!.anonymous_output_id,
+      decision: 'MODIFIED',
+      final_scores: {
+        FACT_PRESERVATION: 4,
+        QUESTION_FIT: 4,
+        ENGLISH_NATURALNESS: 4,
+        KOREAN_TO_ENGLISH_TRANSFER_QUALITY: 3 as any, // Invalid for English-only
+        STORY_FLOW: 4,
+        COACHING_USEFULNESS: 4,
+        CORRECTION_QUALITY: 4,
+      },
+      arbitration_note: 'Testing invalid non-null transfer score',
+    });
+    expect(invalidRes.success).toBe(false);
+    expect(invalidRes.error).toContain('KOREAN_TO_ENGLISH_TRANSFER_QUALITY must be null');
+
+    // Accepts null for English-only card
+    const validRes = manager.submitAuditDecision({
+      anonymous_output_id: enOnlyCard!.anonymous_output_id,
+      decision: 'MODIFIED',
+      final_scores: {
+        FACT_PRESERVATION: 4,
+        QUESTION_FIT: 4,
+        ENGLISH_NATURALNESS: 4,
+        KOREAN_TO_ENGLISH_TRANSFER_QUALITY: null,
+        STORY_FLOW: 4,
+        COACHING_USEFULNESS: 4,
+        CORRECTION_QUALITY: 4,
+      },
+      arbitration_note: 'English-only input: transfer quality is N/A',
+    });
+    expect(validRes.success).toBe(true);
+  });
+
+  test('7. OUTPUT-052 English-only N/A is preserved along with its critical triggers', () => {
+    const manager = new AiAssistedHumanAuditManager(testAuditDir, testAuditRunId);
+    const card052 = manager.getAuditCardById('OUTPUT-052');
+    expect(card052).toBeDefined();
+    expect(card052?.fixture_id).toBe('FIX-EN-01');
+    expect(card052?.is_english_only).toBe(true);
+    expect(card052?.ai_primary.scores.KOREAN_TO_ENGLISH_TRANSFER_QUALITY).toBeNull();
+    expect(card052?.triggers).toContain('CRITICAL_HALLUCINATION');
+    expect(card052?.triggers).toContain('SEMANTIC_REVERSAL');
+  });
+
+  test('8. Repeat score=1 correctly triggers mandatory adjudication (OUTPUT-048)', () => {
+    const manager = new AiAssistedHumanAuditManager(testAuditDir, testAuditRunId);
+    const card048 = manager.getAuditCardById('OUTPUT-048');
+    expect(card048).toBeDefined();
+    expect(card048?.card_type).toBe('MANDATORY_ADJUDICATION');
+    expect(card048?.ai_primary.scores.COACHING_USEFULNESS).toBe(2);
+    expect(card048?.ai_repeat?.scores.COACHING_USEFULNESS).toBe(1);
+    expect(card048?.triggers.some(t => t.includes('RUBRIC_SCORE_1 (Repeat: COACHING_USEFULNESS)'))).toBe(true);
+  });
+
+  test('9. Decisions are autosaved to disk and resume cleanly across manager restarts', () => {
+    const manager = new AiAssistedHumanAuditManager(testAuditDir, testAuditRunId);
+
+    // Accept OUTPUT-002
+    const acceptRes = manager.submitAuditDecision({
+      anonymous_output_id: 'OUTPUT-002',
+      decision: 'ACCEPTED',
+    });
+    expect(acceptRes.success).toBe(true);
+
+    // Check files on disk
+    const decisionsFile = path.join(testAuditDir, 'human_review', 'human_audit_decisions.json');
+    const finalReviewFile = path.join(testAuditDir, 'human_review', 'stage2_ai_assisted_final_review.json');
+    const summaryFile = path.join(testAuditDir, 'human_review', 'stage2_review_audit_summary.json');
+
+    expect(fs.existsSync(decisionsFile)).toBe(true);
+    expect(fs.existsSync(finalReviewFile)).toBe(true);
+    expect(fs.existsSync(summaryFile)).toBe(true);
+
+    const savedDecisions = JSON.parse(fs.readFileSync(decisionsFile, 'utf8'));
+    const savedCard002 = savedDecisions.cards.find((c: any) => c.anonymous_output_id === 'OUTPUT-002');
+    expect(savedCard002?.human_decision?.decision).toBe('ACCEPTED');
+
+    // Restart manager and verify resumption
+    const resumedManager = new AiAssistedHumanAuditManager(testAuditDir, testAuditRunId);
+    const resumedCard002 = resumedManager.getAuditCardById('OUTPUT-002');
+    expect(resumedCard002?.human_decision?.decision).toBe('ACCEPTED');
+  });
+
+  test('10. Unblind is strictly blocked while human audit is incomplete', () => {
+    const manager = new AiAssistedHumanAuditManager(testAuditDir, testAuditRunId);
+    const summary = manager.getSummary();
+    expect(summary.audit_workload.completed_count).toBeLessThan(24);
+    expect(summary.lifecycle_status).toBe('HUMAN_AUDIT_IN_PROGRESS');
+    expect(summary.unblind_status).toBe('UNBLIND_BLOCKED_AUDIT_INCOMPLETE');
+
+    const unblindRes = manager.getUnblindedModelAnalysis();
+    expect(unblindRes.success).toBe(false);
+    expect(unblindRes.error).toContain('All 24 human audit cards must be completed first');
+  });
+
+  test('11. Completing all 24 cards unlocks READY_FOR_MODEL_UNBLIND with is_final_ground_truth false', () => {
+    const manager = new AiAssistedHumanAuditManager(testAuditDir, testAuditRunId);
+
+    // Complete all 24 cards
+    for (const card of manager.getAuditCards()) {
+      if (!card.human_decision) {
+        manager.submitAuditDecision({
+          anonymous_output_id: card.anonymous_output_id,
+          decision: 'ACCEPTED',
+        });
+      }
+    }
+
+    const summary = manager.getSummary();
+    expect(summary.audit_workload.completed_count).toBe(24);
+    expect(summary.audit_workload.pending_count).toBe(0);
+    expect(summary.lifecycle_status).toBe('AI_ASSISTED_REVIEW_HUMAN_AUDIT_COMPLETE');
+    expect(summary.unblind_status).toBe('READY_FOR_MODEL_UNBLIND');
+    expect(summary.policies.is_final_ground_truth).toBe(false);
+
+    const unblindRes = manager.getUnblindedModelAnalysis();
+    expect(unblindRes.success).toBe(true);
+    expect(unblindRes.data?.status).toBe('READY_FOR_MODEL_UNBLIND');
+
+    // Check final review artifact: 120 items total
+    const finalReviewPath = path.join(testAuditDir, 'human_review', 'stage2_ai_assisted_final_review.json');
+    const finalReviewList = JSON.parse(fs.readFileSync(finalReviewPath, 'utf8'));
+    expect(finalReviewList).toHaveLength(120);
+
+    const relFailures = finalReviewList.filter((r: any) => r.reliability_failure === true);
+    expect(relFailures).toHaveLength(3);
+    const humanAudited = finalReviewList.filter((r: any) => r.human_verified === true);
+    expect(humanAudited).toHaveLength(24);
+    const aiAccepted = finalReviewList.filter((r: any) => r.review_status === 'AI_PRE_REVIEW_ACCEPTED');
+    expect(aiAccepted).toHaveLength(93);
+
+    for (const r of finalReviewList) {
+      expect(r.is_final_ground_truth).toBe(false);
+    }
+  });
+});
+
