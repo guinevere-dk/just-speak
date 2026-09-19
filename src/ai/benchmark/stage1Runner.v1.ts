@@ -30,6 +30,7 @@ import {
   CandidateModelInfo, 
   getActiveRunnableCandidates,
   ModelProvider,
+  DeepSeekPlannedCanaryCall,
 } from './modelRegistry.v1';
 import { 
   classifySmokeExecutionResult, 
@@ -945,6 +946,7 @@ export function getReferencePromptFingerprints(): {
   readonly canonical_contract_sha256: string;
   readonly openai_wire_schema_sha256: string;
   readonly anthropic_wire_schema_sha256: string;
+  readonly deepseek_wire_schema_sha256: string;
   readonly materializer_version: string;
   readonly execution_profile_version: string;
 } {
@@ -952,8 +954,10 @@ export function getReferencePromptFingerprints(): {
   const canonicalSchemaSha = crypto.createHash('sha256').update(JSON.stringify(ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2), 'utf8').digest('hex');
   const openaiSchema = buildProviderAnswerGenerationSchema('openai', 'v2');
   const anthropicSchema = buildProviderAnswerGenerationSchema('anthropic', 'v2');
+  const deepseekSchema = buildProviderAnswerGenerationSchema('deepseek', 'v2');
   const openaiSha = crypto.createHash('sha256').update(JSON.stringify(openaiSchema), 'utf8').digest('hex');
   const anthropicSha = crypto.createHash('sha256').update(JSON.stringify(anthropicSchema), 'utf8').digest('hex');
+  const deepseekSha = crypto.createHash('sha256').update(JSON.stringify(deepseekSchema), 'utf8').digest('hex');
 
   return {
     answer_generation_contract_version: '2.0.0-evidence-reference',
@@ -962,6 +966,7 @@ export function getReferencePromptFingerprints(): {
     canonical_contract_sha256: canonicalSchemaSha,
     openai_wire_schema_sha256: openaiSha,
     anthropic_wire_schema_sha256: anthropicSha,
+    deepseek_wire_schema_sha256: deepseekSha,
     materializer_version: '2.0.0-deterministic-reference-materializer',
     execution_profile_version: '2.0.0-reference-grounded',
   };
@@ -1047,7 +1052,7 @@ export function getStage1CallMatrixBreakdown(): Stage1CallMatrixBreakdown {
 }
 
 export function calculateConservativeCallReservation(
-  provider: 'openai' | 'anthropic',
+  provider: 'openai' | 'anthropic' | 'deepseek' | ModelProvider,
   modelId: string,
   operation: PipelineOperation
 ): number {
@@ -1845,6 +1850,72 @@ export function buildAnthropicMessagesPayload(
   return {
     payload,
     endpoint: 'https://api.anthropic.com/v1/messages',
+  };
+}
+
+// =========================================================================
+// DeepSeek Responses API Contract & Payload Builder (Research Only Preflight)
+// =========================================================================
+export const DEEPSEEK_BASE_URL = 'https://api.deepseek.com';
+export const DEEPSEEK_RESPONSES_ENDPOINT = 'https://api.deepseek.com/responses';
+export const DEEPSEEK_MODELS_ENDPOINT = 'https://api.deepseek.com/models';
+export const DEEPSEEK_CANARY_EXTERNAL_ATTEMPTS_MAX = 4 as const;
+export const DEEPSEEK_CANARY_PROPOSED_SUBCAP_USD = 0.05;
+export const DEEPSEEK_CANARY_ESTIMATED_COST_USD = 0.01621;
+
+export function buildDeepSeekResponsesPayload(
+  call: Stage1CallSpec | DeepSeekPlannedCanaryCall,
+  textFixture: BenchmarkFixture
+): { payload: any; endpoint: string } {
+  const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id);
+  if (!modelSpec) throw new Error(`Model not found in registry: ${call.model_id}`);
+  if (modelSpec.product_eligibility !== 'RESEARCH_ONLY') {
+    throw new Error(`DeepSeek model must be marked RESEARCH_ONLY: ${call.model_id}`);
+  }
+
+  const profile = getStage1ExecutionProfile(call.model_id, call.operation);
+  const maxTokens = 'max_output_tokens' in profile ? profile.max_output_tokens : profile.max_tokens;
+
+  let systemPrompt: string;
+  let userContent: string;
+  let schemaName: string;
+  let jsonSchema: any;
+
+  if (call.operation === 'answer_generation') {
+    schemaName = 'answer_generation_v2';
+    jsonSchema = buildProviderAnswerGenerationSchema('deepseek', 'v2');
+    systemPrompt = ANSWER_GENERATION_SYSTEM_PROMPT_V2;
+    const userStorySentences = splitDeterministicSentences(textFixture.raw_input);
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\n\nUser Story Sentences (0-based indices for evidence_ref):\n${userStorySentences.map((s, idx) => `[${idx}] ${s}`).join('\n')}`;
+  } else {
+    schemaName = 'practice_analysis';
+    jsonSchema = PRACTICE_ANALYSIS_JSON_SCHEMA;
+    systemPrompt = PRACTICE_ANALYSIS_SYSTEM_PROMPT;
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser\'s Spoken Practice: ${textFixture.raw_input}`;
+  }
+
+  const payload = {
+    model: call.model_id,
+    input: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userContent },
+    ],
+    store: false,
+    reasoning: { effort: 'none' },
+    max_output_tokens: maxTokens,
+    text: {
+      format: {
+        type: 'json_schema',
+        name: schemaName,
+        strict: true,
+        schema: jsonSchema,
+      },
+    },
+  };
+
+  return {
+    payload,
+    endpoint: DEEPSEEK_RESPONSES_ENDPOINT,
   };
 }
 

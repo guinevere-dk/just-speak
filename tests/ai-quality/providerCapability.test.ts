@@ -8,8 +8,10 @@ import * as path from 'path';
 import {
   checkProviderCapabilities,
   saveProviderCapabilitySnapshot,
+  queryDeepSeekModels,
   TARGET_OPENAI_MODELS,
   TARGET_ANTHROPIC_MODELS,
+  TARGET_DEEPSEEK_MODELS,
 } from '../../src/ai/benchmark/providerCapability';
 
 describe('JM-P1B Provider Capability & Model Availability Detector', () => {
@@ -24,6 +26,11 @@ describe('JM-P1B Provider Capability & Model Availability Detector', () => {
     expect(TARGET_ANTHROPIC_MODELS).toEqual([
       'claude-haiku-4-5-20251001',
       'claude-sonnet-5',
+    ]);
+
+    expect(TARGET_DEEPSEEK_MODELS).toEqual([
+      'deepseek-flash',
+      'deepseek-v4-pro',
     ]);
   });
 
@@ -74,6 +81,21 @@ describe('JM-P1B Provider Capability & Model Availability Detector', () => {
       expect(content).not.toMatch(/sk-[a-zA-Z0-9_-]{20,}/);
       expect(content).not.toMatch(/Bearer\s+[a-zA-Z0-9._-]+/);
       expect(content).not.toMatch(/x-api-key/i);
+    }
+  });
+
+  test('DeepSeek capability check gracefully handles missing credential without throwing', async () => {
+    const snapshot = await checkProviderCapabilities();
+    expect(snapshot.deepseek).toBeDefined();
+
+    if (!process.env.DEEPSEEK_API_KEY) {
+      expect(snapshot.deepseek?.credential_available).toBe(false);
+      for (const targetId of TARGET_DEEPSEEK_MODELS) {
+        const result = snapshot.deepseek?.target_results.find(r => r.requested_model_id === targetId);
+        expect(result).toBeDefined();
+        expect(result?.visible_to_credential).toBe(false);
+        expect(result?.status).toBe('CREDENTIAL_MISSING');
+      }
     }
   });
 });

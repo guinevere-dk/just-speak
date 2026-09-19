@@ -63,12 +63,24 @@ import {
   getStage1AnthropicCanaryMatrixBreakdown,
   buildStage1AnthropicReferenceCanaryMatrix,
   runStage1AnthropicReferenceCanaryBenchmark,
+  DEEPSEEK_BASE_URL,
+  DEEPSEEK_RESPONSES_ENDPOINT,
+  DEEPSEEK_MODELS_ENDPOINT,
+  DEEPSEEK_CANARY_EXTERNAL_ATTEMPTS_MAX,
+  DEEPSEEK_CANARY_PROPOSED_SUBCAP_USD,
+  DEEPSEEK_CANARY_ESTIMATED_COST_USD,
+  buildDeepSeekResponsesPayload,
+  buildProviderAnswerGenerationSchema,
+  normalizeStructuredOutputSchemaForProvider,
 } from '../../src/ai/benchmark/stage1Runner.v1';
 import {
   BENCHMARK_MODEL_REGISTRY_V1,
   DEEPSEEK_PLANNED_CANARY_MATRIX,
+  DEEPSEEK_PRICING_SNAPSHOT_2026_09_19,
+  getActiveRunnableCandidates,
 } from '../../src/ai/benchmark/modelRegistry.v1';
 import { STAGE_1_AUDIO_FIXTURE_IDS } from './audio/audioManifest.v1';
+import { BENCHMARK_FIXTURES } from './fixtures/benchmarkCorpus';
 
 describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
   // =========================================================================
@@ -1187,10 +1199,10 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
   });
 
   // =========================================================================
-  // 10. DeepSeek Model Registry & Planned Canary Preparation
+  // 10. DeepSeek Model Registry & Planned Canary Preflight (Research Only)
   // =========================================================================
-  describe('DeepSeek Model Registry & Planned Canary Preparation (Research Only)', () => {
-    test('deepseek-flash and deepseek-v4-pro are registered with RESEARCH_ONLY eligibility', () => {
+  describe('DeepSeek Model Registry & Planned Canary Preflight (Research Only)', () => {
+    test('deepseek-flash and deepseek-v4-pro are registered with RESEARCH_ONLY eligibility and corrected 2026-09-19 pricing', () => {
       const flash = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === 'deepseek-flash');
       expect(flash).toBeDefined();
       expect(flash?.provider).toBe('deepseek');
@@ -1198,8 +1210,8 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(flash?.capability).toBe('GEN');
       expect(flash?.lifecycle_status).toBe('ACTIVE');
       expect(flash?.product_eligibility).toBe('RESEARCH_ONLY');
-      expect(flash?.pricing.input_per_million_tokens_usd).toBe(0.14);
-      expect(flash?.pricing.output_per_million_tokens_usd).toBe(0.28);
+      expect(flash?.pricing.input_per_million_tokens_usd).toBe(0.30); // Peak Cache Miss conservative rate
+      expect(flash?.pricing.output_per_million_tokens_usd).toBe(1.20); // Peak Output rate
       expect(flash?.reasoning_config?.structured_output_supported).toBe(true);
 
       const pro = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === 'deepseek-v4-pro');
@@ -1209,12 +1221,42 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(pro?.capability).toBe('GEN');
       expect(pro?.lifecycle_status).toBe('ACTIVE');
       expect(pro?.product_eligibility).toBe('RESEARCH_ONLY');
-      expect(pro?.pricing.input_per_million_tokens_usd).toBe(0.27);
-      expect(pro?.pricing.output_per_million_tokens_usd).toBe(1.10);
+      expect(pro?.pricing.input_per_million_tokens_usd).toBe(1.32); // Peak Cache Miss conservative rate
+      expect(pro?.pricing.output_per_million_tokens_usd).toBe(3.96); // Peak Output rate
       expect(pro?.reasoning_config?.structured_output_supported).toBe(true);
     });
 
-    test('DEEPSEEK_PLANNED_CANARY_MATRIX defines strictly 4 planned calls on FIX-KO-01', () => {
+    test('DEEPSEEK_PRICING_SNAPSHOT_2026_09_19 defines official tiered pricing', () => {
+      expect(DEEPSEEK_PRICING_SNAPSHOT_2026_09_19['deepseek-flash']).toEqual({
+        model_id: 'deepseek-flash',
+        cache_hit_off_peak_per_1m_usd: 0.003,
+        cache_hit_peak_per_1m_usd: 0.006,
+        cache_miss_off_peak_per_1m_usd: 0.15,
+        cache_miss_peak_per_1m_usd: 0.30,
+        output_off_peak_per_1m_usd: 0.60,
+        output_peak_per_1m_usd: 1.20,
+        conservative_benchmark_rate: {
+          input_per_1m_usd: 0.30,
+          output_per_1m_usd: 1.20,
+        },
+      });
+
+      expect(DEEPSEEK_PRICING_SNAPSHOT_2026_09_19['deepseek-v4-pro']).toEqual({
+        model_id: 'deepseek-v4-pro',
+        cache_hit_off_peak_per_1m_usd: 0.022,
+        cache_hit_peak_per_1m_usd: 0.044,
+        cache_miss_off_peak_per_1m_usd: 0.66,
+        cache_miss_peak_per_1m_usd: 1.32,
+        output_off_peak_per_1m_usd: 1.98,
+        output_peak_per_1m_usd: 3.96,
+        conservative_benchmark_rate: {
+          input_per_1m_usd: 1.32,
+          output_per_1m_usd: 3.96,
+        },
+      });
+    });
+
+    test('DEEPSEEK_PLANNED_CANARY_MATRIX defines strictly 4 planned calls with distinct fixtures (FIX-KO-01 for Gen, FIX-KO-02 for Analyze)', () => {
       expect(DEEPSEEK_PLANNED_CANARY_MATRIX.length).toBe(4);
       expect(DEEPSEEK_PLANNED_CANARY_MATRIX[0]).toEqual({
         call_index: 1,
@@ -1227,7 +1269,7 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
         call_index: 2,
         model_id: 'deepseek-flash',
         operation: 'practice_analysis',
-        fixture_id: 'FIX-KO-01',
+        fixture_id: 'FIX-KO-02',
         notes: expect.any(String),
       });
       expect(DEEPSEEK_PLANNED_CANARY_MATRIX[2]).toEqual({
@@ -1241,9 +1283,83 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
         call_index: 4,
         model_id: 'deepseek-v4-pro',
         operation: 'practice_analysis',
-        fixture_id: 'FIX-KO-01',
+        fixture_id: 'FIX-KO-02',
         notes: expect.any(String),
       });
+    });
+
+    test('DeepSeek endpoint and canary budget constants are strictly defined', () => {
+      expect(DEEPSEEK_BASE_URL).toBe('https://api.deepseek.com');
+      expect(DEEPSEEK_RESPONSES_ENDPOINT).toBe('https://api.deepseek.com/responses');
+      expect(DEEPSEEK_MODELS_ENDPOINT).toBe('https://api.deepseek.com/models');
+      expect(DEEPSEEK_CANARY_EXTERNAL_ATTEMPTS_MAX).toBe(4);
+      expect(DEEPSEEK_CANARY_PROPOSED_SUBCAP_USD).toBe(0.05);
+      expect(DEEPSEEK_CANARY_ESTIMATED_COST_USD).toBeCloseTo(0.01621, 4);
+    });
+
+    test('buildDeepSeekResponsesPayload generates valid structured outputs payload for DeepSeek Responses API', () => {
+      const fixtureGen = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-01')!;
+      const fixtureAnalyze = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-02')!;
+
+      // Call 1: deepseek-flash Answer Generation
+      const resGen = buildDeepSeekResponsesPayload(DEEPSEEK_PLANNED_CANARY_MATRIX[0], fixtureGen);
+      expect(resGen.endpoint).toBe('https://api.deepseek.com/responses');
+      expect(resGen.payload.model).toBe('deepseek-flash');
+      expect(resGen.payload.text.format.type).toBe('json_schema');
+      expect(resGen.payload.text.format.name).toBe('answer_generation_v2');
+      expect(resGen.payload.text.format.strict).toBe(true);
+      expect(resGen.payload.input[0].role).toBe('system');
+      expect(resGen.payload.input[0].content).toContain('evidence_ref');
+      expect(resGen.payload.input[1].role).toBe('user');
+      expect(resGen.payload.input[1].content).toContain('User Story Sentences (0-based indices for evidence_ref):');
+
+      // Call 2: deepseek-flash Practice Analysis
+      const resAnalyze = buildDeepSeekResponsesPayload(DEEPSEEK_PLANNED_CANARY_MATRIX[1], fixtureAnalyze);
+      expect(resAnalyze.endpoint).toBe('https://api.deepseek.com/responses');
+      expect(resAnalyze.payload.model).toBe('deepseek-flash');
+      expect(resAnalyze.payload.text.format.type).toBe('json_schema');
+      expect(resAnalyze.payload.text.format.name).toBe('practice_analysis');
+      expect(resAnalyze.payload.text.format.strict).toBe(true);
+      expect(resAnalyze.payload.input[0].role).toBe('system');
+      expect(resAnalyze.payload.input[1].role).toBe('user');
+      expect(resAnalyze.payload.input[1].content).toContain("User's Spoken Practice:");
+    });
+
+    test('DeepSeek wire schema preserves canonical integer/minimum constraints (OpenAI-compatible)', () => {
+      const canonical = ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2;
+      const deepseekSchema = normalizeStructuredOutputSchemaForProvider(canonical, 'deepseek');
+      expect(deepseekSchema.properties.coach_notes.items.properties.evidence_ref.properties.sentence_index.minimum).toBe(0);
+
+      const fingerprints = getReferencePromptFingerprints();
+      expect(fingerprints.deepseek_wire_schema_sha256).toBeDefined();
+      expect(fingerprints.deepseek_wire_schema_sha256.length).toBe(64);
+      expect(fingerprints.deepseek_wire_schema_sha256).toBe(fingerprints.openai_wire_schema_sha256);
+    });
+
+    test('Conservative cost reservations for DeepSeek 4-call matrix sum to ~$0.016212 USD (well below $0.05 subcap)', () => {
+      const costFlashGen = calculateConservativeCallReservation('deepseek', 'deepseek-flash', 'answer_generation');
+      const costFlashAnalyze = calculateConservativeCallReservation('deepseek', 'deepseek-flash', 'practice_analysis');
+      const costProGen = calculateConservativeCallReservation('deepseek', 'deepseek-v4-pro', 'answer_generation');
+      const costProAnalyze = calculateConservativeCallReservation('deepseek', 'deepseek-v4-pro', 'practice_analysis');
+
+      expect(costFlashGen).toBeCloseTo(0.00180, 5);
+      expect(costFlashAnalyze).toBeCloseTo(0.00174, 5);
+      expect(costProGen).toBeCloseTo(0.006336, 5);
+      expect(costProAnalyze).toBeCloseTo(0.006336, 5);
+
+      const totalConservative = costFlashGen + costFlashAnalyze + costProGen + costProAnalyze;
+      expect(totalConservative).toBeCloseTo(0.016212, 5);
+      expect(totalConservative).toBeLessThan(DEEPSEEK_CANARY_PROPOSED_SUBCAP_USD);
+    });
+
+    test('DeepSeek models are excluded from production runnable candidates due to RESEARCH_ONLY eligibility', () => {
+      const productionCandidates = getActiveRunnableCandidates();
+      const deepseekInProduction = productionCandidates.filter(m => m.provider === 'deepseek');
+      expect(deepseekInProduction.length).toBe(0);
+
+      const researchCandidates = getActiveRunnableCandidates(undefined, { includeResearchOnly: true });
+      const deepseekInResearch = researchCandidates.filter(m => m.provider === 'deepseek');
+      expect(deepseekInResearch.length).toBe(2);
     });
   });
 });

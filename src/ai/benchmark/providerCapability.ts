@@ -26,6 +26,11 @@ export const TARGET_ANTHROPIC_MODELS = [
   'claude-sonnet-5',
 ] as const;
 
+export const TARGET_DEEPSEEK_MODELS = [
+  'deepseek-flash',
+  'deepseek-v4-pro',
+] as const;
+
 export type ModelAvailabilityStatus =
   | 'MODEL_ACCESSIBLE'
   | 'MODEL_NOT_ACCESSIBLE_TO_CURRENT_ACCOUNT'
@@ -34,7 +39,7 @@ export type ModelAvailabilityStatus =
   | 'QUERY_ERROR';
 
 export interface TargetModelCapabilityResult {
-  readonly provider: 'openai' | 'anthropic';
+  readonly provider: 'openai' | 'anthropic' | 'deepseek';
   readonly requested_model_id: string;
   readonly visible_to_credential: boolean;
   readonly status: ModelAvailabilityStatus;
@@ -56,6 +61,14 @@ export interface ProviderCapabilitySnapshot {
     readonly error_message?: string;
   };
   readonly anthropic: {
+    readonly credential_available: boolean;
+    readonly http_status?: number;
+    readonly total_models_visible: number;
+    readonly target_results: TargetModelCapabilityResult[];
+    readonly accessible_models_sample: string[];
+    readonly error_message?: string;
+  };
+  readonly deepseek?: {
     readonly credential_available: boolean;
     readonly http_status?: number;
     readonly total_models_visible: number;
@@ -126,6 +139,35 @@ export async function queryAnthropicModels(apiKey: string): Promise<{
 }
 
 /**
+ * Query DeepSeek official Models API
+ */
+export async function queryDeepSeekModels(apiKey: string): Promise<{
+  status: number;
+  modelIds: string[];
+  errorMessage?: string;
+}> {
+  try {
+    const res = await fetch('https://api.deepseek.com/models', {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+      },
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      return { status: res.status, modelIds: [], errorMessage: `HTTP ${res.status}: ${errText}` };
+    }
+
+    const data: any = await res.json();
+    const modelIds: string[] = Array.isArray(data.data) ? data.data.map((m: any) => m.id) : [];
+    return { status: res.status, modelIds: modelIds.sort() };
+  } catch (err: any) {
+    return { status: 0, modelIds: [], errorMessage: err.message };
+  }
+}
+
+/**
  * Perform comprehensive capability audit for all Stage 1 candidate models
  */
 export async function checkProviderCapabilities(customTimestamp?: string): Promise<ProviderCapabilitySnapshot> {
@@ -137,6 +179,7 @@ export async function checkProviderCapabilities(customTimestamp?: string): Promi
 
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
   const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim();
+  const deepseekKey = process.env.DEEPSEEK_API_KEY?.trim();
 
   // 1. Audit OpenAI Models
   let openaiStatus = 0;
@@ -242,6 +285,58 @@ export async function checkProviderCapabilities(customTimestamp?: string): Promi
     };
   });
 
+  // 3. Audit DeepSeek Models (Optional / Research Only)
+  let deepseekStatus = 0;
+  let deepseekModelIds: string[] = [];
+  let deepseekError: string | undefined;
+
+  if (!deepseekKey) {
+    deepseekError = 'DEEPSEEK_API_KEY is not configured in environment or .env.local';
+  } else {
+    const res = await queryDeepSeekModels(deepseekKey);
+    deepseekStatus = res.status;
+    deepseekModelIds = res.modelIds;
+    deepseekError = res.errorMessage;
+  }
+
+  const deepseekResults: TargetModelCapabilityResult[] = TARGET_DEEPSEEK_MODELS.map(targetId => {
+    if (!deepseekKey) {
+      return {
+        provider: 'deepseek',
+        requested_model_id: targetId,
+        visible_to_credential: false,
+        status: 'CREDENTIAL_MISSING',
+        checked_at: nowIso,
+        notes: 'DEEPSEEK_API_KEY not configured.',
+      };
+    }
+
+    if (deepseekStatus === 401 || deepseekStatus === 403) {
+      return {
+        provider: 'deepseek',
+        requested_model_id: targetId,
+        visible_to_credential: false,
+        status: 'AUTH_FAILED',
+        checked_at: nowIso,
+        http_status: deepseekStatus,
+        notes: `Authentication failed on DeepSeek Models API (HTTP ${deepseekStatus}).`,
+      };
+    }
+
+    const isVisible = deepseekModelIds.includes(targetId);
+    return {
+      provider: 'deepseek',
+      requested_model_id: targetId,
+      visible_to_credential: isVisible,
+      status: isVisible ? 'MODEL_ACCESSIBLE' : 'MODEL_NOT_ACCESSIBLE_TO_CURRENT_ACCOUNT',
+      checked_at: nowIso,
+      http_status: deepseekStatus,
+      notes: isVisible
+        ? 'Model is visible and accessible to current credential.'
+        : 'Model is active in documentation but not accessible/visible to the current account tier/workspace.',
+    };
+  });
+
   const allTargetAccessible =
     openaiResults.every(r => r.visible_to_credential) &&
     anthropicResults.every(r => r.visible_to_credential);
@@ -265,6 +360,14 @@ export async function checkProviderCapabilities(customTimestamp?: string): Promi
       target_results: anthropicResults,
       accessible_models_sample: anthropicModelIds.slice(0, 20),
       error_message: anthropicError,
+    },
+    deepseek: {
+      credential_available: !!deepseekKey,
+      http_status: deepseekStatus || undefined,
+      total_models_visible: deepseekModelIds.length,
+      target_results: deepseekResults,
+      accessible_models_sample: deepseekModelIds.slice(0, 20),
+      error_message: deepseekError,
     },
     all_target_models_accessible: allTargetAccessible,
   };

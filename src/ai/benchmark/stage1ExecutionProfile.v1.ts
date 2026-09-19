@@ -45,10 +45,19 @@ export interface AnthropicHaikuStage1ExecutionProfile {
   readonly track_actual_usage: true;
 }
 
+export interface DeepSeekStage1ExecutionProfile {
+  readonly model_id: 'deepseek-flash' | 'deepseek-v4-pro';
+  readonly reasoning_effort: 'none';
+  readonly structured_output: true;
+  readonly max_output_tokens: number;
+  readonly track_actual_usage: true;
+}
+
 export type Stage1GenExecutionProfile =
   | OpenAiStage1ExecutionProfile
   | AnthropicSonnet5Stage1ExecutionProfile
-  | AnthropicHaikuStage1ExecutionProfile;
+  | AnthropicHaikuStage1ExecutionProfile
+  | DeepSeekStage1ExecutionProfile;
 
 // =========================================================================
 // 3. Operation Output Ceilings (Target Envelopes)
@@ -57,6 +66,12 @@ export const STAGE1_OPERATION_OUTPUT_CEILINGS: Record<PipelineOperation, number>
   transcription: 0, // ASR does not use max_output_tokens
   answer_generation: 1200, // target envelope = 1,200 tokens
   practice_analysis: 1000, // target envelope = 1,000 tokens
+};
+
+export const STAGE1_CONSERVATIVE_INPUT_ESTIMATES: Record<PipelineOperation, number> = {
+  transcription: 0,
+  answer_generation: 1200,
+  practice_analysis: 1800,
 };
 
 export type SmokeResultClassification = 
@@ -93,6 +108,15 @@ export function getStage1ExecutionProfile(
   switch (modelId) {
     case 'gpt-5.6-luna':
     case 'gpt-5.6-sol':
+      return {
+        model_id: modelId,
+        reasoning_effort: 'none',
+        structured_output: true,
+        max_output_tokens: ceiling,
+        track_actual_usage: true,
+      };
+    case 'deepseek-flash':
+    case 'deepseek-v4-pro':
       return {
         model_id: modelId,
         reasoning_effort: 'none',

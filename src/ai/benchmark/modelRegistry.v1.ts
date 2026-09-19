@@ -352,10 +352,10 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     pricing_url: 'https://api-docs.deepseek.com/quick_start/pricing',
     pricing_basis: 'per_1m_tokens',
     pricing: {
-      input_per_million_tokens_usd: 0.14,
-      output_per_million_tokens_usd: 0.28,
+      input_per_million_tokens_usd: 0.30,
+      output_per_million_tokens_usd: 1.20,
       free_tier_available: false,
-      notes: 'DeepSeek V4.1 Flash: 입력 $0.14/1M, 출력 $0.28/1M (2026-09-19 공식 가격 스냅샷). JSON Output 및 표준 Chat/Responses API 지원.',
+      notes: 'DeepSeek V4.1 Flash (2026-09-19 공식 가격 스냅샷): Cache Hit (off-peak $0.003/1M, peak $0.006/1M), Cache Miss (off-peak $0.15/1M, peak $0.30/1M), Output (off-peak $0.60/1M, peak $1.20/1M). 보수적 벤치마크 산정 기준: Peak Cache Miss 입력 $0.30/1M, Peak 출력 $1.20/1M. JSON Output 및 표준 Responses API 지원.',
     },
     reasoning_config: {
       reasoning_mode: 'standard',
@@ -383,10 +383,10 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     pricing_url: 'https://api-docs.deepseek.com/quick_start/pricing',
     pricing_basis: 'per_1m_tokens',
     pricing: {
-      input_per_million_tokens_usd: 0.27,
-      output_per_million_tokens_usd: 1.10,
+      input_per_million_tokens_usd: 1.32,
+      output_per_million_tokens_usd: 3.96,
       free_tier_available: false,
-      notes: 'DeepSeek V4 Pro: 입력 $0.27/1M, 출력 $1.10/1M (2026-09-19 공식 가격 스냅샷). JSON Output 및 표준 Chat/Responses API 지원.',
+      notes: 'DeepSeek V4 Pro (2026-09-19 공식 가격 스냅샷): Cache Hit (off-peak $0.022/1M, peak $0.044/1M), Cache Miss (off-peak $0.66/1M, peak $1.32/1M), Output (off-peak $1.98/1M, peak $3.96/1M). 보수적 벤치마크 산정 기준: Peak Cache Miss 입력 $1.32/1M, Peak 출력 $3.96/1M. JSON Output 및 표준 Responses API 지원.',
     },
     reasoning_config: {
       reasoning_mode: 'standard',
@@ -858,8 +858,51 @@ export const getActiveCandidateModels = getActiveRunnableCandidates;
 export const BENCHMARK_STAGES = BENCHMARK_STAGES_V1;
 
 // =========================================================================
-// 9. Planned Future Canaries (Research Only, Not Run in JM-P1B-ANTHROPIC-SCHEMA-COMPAT)
+// 9. Planned Future Canaries (Research Only, Not Run in JM-P1B-DEEPSEEK-PREFLIGHT)
 // =========================================================================
+export interface DeepSeekTieredPricing {
+  readonly model_id: 'deepseek-flash' | 'deepseek-v4-pro';
+  readonly cache_hit_off_peak_per_1m_usd: number;
+  readonly cache_hit_peak_per_1m_usd: number;
+  readonly cache_miss_off_peak_per_1m_usd: number;
+  readonly cache_miss_peak_per_1m_usd: number;
+  readonly output_off_peak_per_1m_usd: number;
+  readonly output_peak_per_1m_usd: number;
+  readonly conservative_benchmark_rate: {
+    readonly input_per_1m_usd: number; // Peak cache miss
+    readonly output_per_1m_usd: number; // Peak output
+  };
+}
+
+export const DEEPSEEK_PRICING_SNAPSHOT_2026_09_19: Record<'deepseek-flash' | 'deepseek-v4-pro', DeepSeekTieredPricing> = {
+  'deepseek-flash': {
+    model_id: 'deepseek-flash',
+    cache_hit_off_peak_per_1m_usd: 0.003,
+    cache_hit_peak_per_1m_usd: 0.006,
+    cache_miss_off_peak_per_1m_usd: 0.15,
+    cache_miss_peak_per_1m_usd: 0.30,
+    output_off_peak_per_1m_usd: 0.60,
+    output_peak_per_1m_usd: 1.20,
+    conservative_benchmark_rate: {
+      input_per_1m_usd: 0.30,
+      output_per_1m_usd: 1.20,
+    },
+  },
+  'deepseek-v4-pro': {
+    model_id: 'deepseek-v4-pro',
+    cache_hit_off_peak_per_1m_usd: 0.022,
+    cache_hit_peak_per_1m_usd: 0.044,
+    cache_miss_off_peak_per_1m_usd: 0.66,
+    cache_miss_peak_per_1m_usd: 1.32,
+    output_off_peak_per_1m_usd: 1.98,
+    output_peak_per_1m_usd: 3.96,
+    conservative_benchmark_rate: {
+      input_per_1m_usd: 1.32,
+      output_per_1m_usd: 3.96,
+    },
+  },
+};
+
 export interface DeepSeekPlannedCanaryCall {
   readonly call_index: number;
   readonly model_id: 'deepseek-flash' | 'deepseek-v4-pro';
@@ -870,8 +913,9 @@ export interface DeepSeekPlannedCanaryCall {
 
 export const DEEPSEEK_PLANNED_CANARY_MATRIX: DeepSeekPlannedCanaryCall[] = [
   { call_index: 1, model_id: 'deepseek-flash', operation: 'answer_generation', fixture_id: 'FIX-KO-01', notes: 'Flash Answer Gen (non-identifying text fixture)' },
-  { call_index: 2, model_id: 'deepseek-flash', operation: 'practice_analysis', fixture_id: 'FIX-KO-01', notes: 'Flash Practice Analyze (non-identifying text fixture)' },
+  { call_index: 2, model_id: 'deepseek-flash', operation: 'practice_analysis', fixture_id: 'FIX-KO-02', notes: 'Flash Practice Analyze (non-identifying text fixture)' },
   { call_index: 3, model_id: 'deepseek-v4-pro', operation: 'answer_generation', fixture_id: 'FIX-KO-01', notes: 'V4 Pro Answer Gen (non-identifying text fixture)' },
-  { call_index: 4, model_id: 'deepseek-v4-pro', operation: 'practice_analysis', fixture_id: 'FIX-KO-01', notes: 'V4 Pro Practice Analyze (non-identifying text fixture)' },
+  { call_index: 4, model_id: 'deepseek-v4-pro', operation: 'practice_analysis', fixture_id: 'FIX-KO-02', notes: 'V4 Pro Practice Analyze (non-identifying text fixture)' },
 ];
+
 
