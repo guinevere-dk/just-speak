@@ -17,7 +17,11 @@ import {
   ModelAnswerGenerationV2,
   EvidenceRef,
 } from '../../src/ai/contracts';
-import { ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2 } from '../../src/ai/benchmark/stage1Runner.v1';
+import {
+  ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2,
+  normalizeStructuredOutputSchemaForProvider,
+  buildProviderAnswerGenerationSchema,
+} from '../../src/ai/benchmark/stage1Runner.v1';
 import { FakeAiQualityProvider } from '../../src/ai/adapters/fakeAiQualityProvider';
 import { checkStyleFactEquivalence } from '../../src/ai/evaluation/rubric';
 
@@ -393,6 +397,184 @@ describe('P1A AI Pipeline Contracts & Runtime Validation', () => {
         const validateRes = validateAnswerGenerationOutput(matRes.productOutput, request);
         expect(validateRes.valid).toBe(true);
         expect(validateRes.errors).toHaveLength(0);
+      });
+
+      describe('Provider Structured Output Schema Normalization (DOMAIN CONTRACT != PROVIDER WIRE SCHEMA)', () => {
+        test('canonical schema retains minimum: 0 domain constraint', () => {
+          const sentenceIndexSchema = (ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2 as any)
+            .properties.coach_notes.items.properties.evidence_ref.properties.sentence_index;
+          expect(sentenceIndexSchema.type).toBe('integer');
+          expect(sentenceIndexSchema.minimum).toBe(0);
+        });
+
+        test('OpenAI wire schema retains supported minimum: 0 constraint', () => {
+          const openaiSchema = buildProviderAnswerGenerationSchema('openai', 'v2');
+          const sentenceIndexSchema = openaiSchema
+            .properties.coach_notes.items.properties.evidence_ref.properties.sentence_index;
+          expect(sentenceIndexSchema.type).toBe('integer');
+          expect(sentenceIndexSchema.minimum).toBe(0);
+        });
+
+        test('Anthropic wire schema contains NO minimum, maximum, or multipleOf', () => {
+          const anthropicSchema = buildProviderAnswerGenerationSchema('anthropic', 'v2');
+          const sentenceIndexSchema = anthropicSchema
+            .properties.coach_notes.items.properties.evidence_ref.properties.sentence_index;
+          expect(sentenceIndexSchema.type).toBe('integer');
+          expect(sentenceIndexSchema.minimum).toBeUndefined();
+          expect(sentenceIndexSchema.maximum).toBeUndefined();
+          expect(sentenceIndexSchema.multipleOf).toBeUndefined();
+
+          // Recursive check across entire schema
+          const schemaStr = JSON.stringify(anthropicSchema);
+          expect(schemaStr.includes('"minimum":')).toBe(false);
+          expect(schemaStr.includes('"maximum":')).toBe(false);
+          expect(schemaStr.includes('"multipleOf":')).toBe(false);
+          expect(schemaStr.includes('"exclusiveMinimum":')).toBe(false);
+          expect(schemaStr.includes('"exclusiveMaximum":')).toBe(false);
+        });
+
+        test('Anthropic wire schema updates sentence_index description with clear invariant guidelines', () => {
+          const anthropicSchema = buildProviderAnswerGenerationSchema('anthropic', 'v2');
+          const sentenceIndexSchema = anthropicSchema
+            .properties.coach_notes.items.properties.evidence_ref.properties.sentence_index;
+          expect(sentenceIndexSchema.description).toContain('Zero-based sentence index. Must be >= 0');
+        });
+
+        test('schema normalization does NOT mutate canonical schema object', () => {
+          const canonicalBefore = JSON.stringify(ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2);
+          const anthropicSchema = buildProviderAnswerGenerationSchema('anthropic', 'v2');
+          const canonicalAfter = JSON.stringify(ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2);
+
+          expect(canonicalBefore).toBe(canonicalAfter);
+          expect(anthropicSchema).not.toBe(ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2);
+          expect((ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2 as any).properties.coach_notes.items.properties.evidence_ref.properties.sentence_index.minimum).toBe(0);
+        });
+
+        test('synthetic schema with multiple unsupported constraints strips them for Anthropic and keeps for OpenAI', () => {
+          const syntheticSchema = {
+            type: 'object',
+            properties: {
+              count: { type: 'integer', minimum: 1, maximum: 10, multipleOf: 2 },
+              nested: {
+                type: 'object',
+                properties: {
+                  score: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 100 },
+                },
+              },
+            },
+          };
+
+          const anthropicNormalized = normalizeStructuredOutputSchemaForProvider(syntheticSchema, 'anthropic');
+          expect(anthropicNormalized.properties.count.minimum).toBeUndefined();
+          expect(anthropicNormalized.properties.count.maximum).toBeUndefined();
+          expect(anthropicNormalized.properties.count.multipleOf).toBeUndefined();
+          expect(anthropicNormalized.properties.nested.properties.score.exclusiveMinimum).toBeUndefined();
+          expect(anthropicNormalized.properties.nested.properties.score.exclusiveMaximum).toBeUndefined();
+
+          const openaiNormalized = normalizeStructuredOutputSchemaForProvider(syntheticSchema, 'openai');
+          expect(openaiNormalized.properties.count.minimum).toBe(1);
+          expect(openaiNormalized.properties.count.maximum).toBe(10);
+          expect(openaiNormalized.properties.count.multipleOf).toBe(2);
+        });
+
+        test('local validator invariant: negative sentence_index is strictly rejected even if wire schema omits minimum', () => {
+          const invalidModelOutput: ModelAnswerGenerationV2 = {
+            schema_version: '2.0',
+            status: 'ready',
+            recommended_answer_sentences: ['Valid sentence.'],
+            coach_notes: [
+              {
+                kind: 'expression_tip',
+                message_ko: '음수 인덱스 테스트',
+                evidence_ref: { source: 'recommended_answer', sentence_index: -1 },
+                origin: 'ai_suggestion',
+              },
+            ],
+          };
+
+          const result = materializeAnswerGeneration(invalidModelOutput, ['User story sentence.']);
+          expect(result.valid).toBe(false);
+          expect(result.errors.some(e => e.includes('must be an integer >= 0'))).toBe(true);
+        });
+
+        test('local validator invariant: out-of-range sentence_index is strictly rejected', () => {
+          const invalidModelOutput: ModelAnswerGenerationV2 = {
+            schema_version: '2.0',
+            status: 'ready',
+            recommended_answer_sentences: ['First.', 'Second.'],
+            coach_notes: [
+              {
+                kind: 'expression_tip',
+                message_ko: '범위 초과 인덱스 테스트',
+                evidence_ref: { source: 'recommended_answer', sentence_index: 99 },
+                origin: 'ai_suggestion',
+              },
+            ],
+          };
+
+          const result = materializeAnswerGeneration(invalidModelOutput, ['User story sentence.']);
+          expect(result.valid).toBe(false);
+          expect(result.errors.some(e => e.includes('out of range'))).toBe(true);
+        });
+
+        test('local validator invariant: missing evidence_ref fails materialization', () => {
+          const invalidModelOutput: any = {
+            schema_version: '2.0',
+            status: 'ready',
+            recommended_answer_sentences: ['First.'],
+            coach_notes: [
+              {
+                kind: 'expression_tip',
+                message_ko: 'evidence_ref 누락 테스트',
+                origin: 'ai_suggestion',
+              },
+            ],
+          };
+
+          const result = materializeAnswerGeneration(invalidModelOutput, ['User story sentence.']);
+          expect(result.valid).toBe(false);
+          expect(result.errors.some(e => e.includes('missing or non-object evidence_ref'))).toBe(true);
+        });
+
+        test('local validator invariant: unknown source fails materialization', () => {
+          const invalidModelOutput: any = {
+            schema_version: '2.0',
+            status: 'ready',
+            recommended_answer_sentences: ['First.'],
+            coach_notes: [
+              {
+                kind: 'expression_tip',
+                message_ko: '알 수 없는 source 테스트',
+                evidence_ref: { source: 'unknown_source_xyz', sentence_index: 0 },
+                origin: 'ai_suggestion',
+              },
+            ],
+          };
+
+          const result = materializeAnswerGeneration(invalidModelOutput, ['User story sentence.']);
+          expect(result.valid).toBe(false);
+          expect(result.errors.some(e => e.includes('unknown evidence source'))).toBe(true);
+        });
+
+        test('local validator invariant: empty referenced sentence fails materialization', () => {
+          const invalidModelOutput: ModelAnswerGenerationV2 = {
+            schema_version: '2.0',
+            status: 'ready',
+            recommended_answer_sentences: ['First sentence.', 'Second sentence.'],
+            coach_notes: [
+              {
+                kind: 'expression_tip',
+                message_ko: '공백 문장 참조 테스트',
+                evidence_ref: { source: 'user_story', sentence_index: 1 },
+                origin: 'ai_suggestion',
+              },
+            ],
+          };
+
+          const result = materializeAnswerGeneration(invalidModelOutput, ['User story sentence.', '   ']);
+          expect(result.valid).toBe(false);
+          expect(result.errors.some(e => e.includes('is empty'))).toBe(true);
+        });
       });
     });
 

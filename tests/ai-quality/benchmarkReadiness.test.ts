@@ -207,10 +207,10 @@ describe('JM-P1B Benchmark Readiness & Integrity Suite (Re-audited v1.1)', () =>
       expect(PRODUCT_SUPPORTS_USERS_UNDER_18).toBe(true);
     });
 
-    test('Every candidate record contains required metadata fields and snapshot date 2026-09-18', () => {
+    test('Every candidate record contains required metadata fields and snapshot date 2026-09-18 or 2026-09-19', () => {
       for (const model of BENCHMARK_MODEL_REGISTRY_V1) {
-        expect(model.checked_at).toBe('2026-09-18');
-        expect(model.pricing_snapshot_date).toBe('2026-09-18');
+        expect(['2026-09-18', '2026-09-19']).toContain(model.checked_at);
+        expect(['2026-09-18', '2026-09-19']).toContain(model.pricing_snapshot_date);
         expect(model.documentation_url.trim()).not.toBe('');
         expect(model.pricing_url.trim()).not.toBe('');
         expect(model.pricing_basis).toBeDefined();
@@ -218,7 +218,7 @@ describe('JM-P1B Benchmark Readiness & Integrity Suite (Re-audited v1.1)', () =>
         expect(model.product_eligibility).toBeDefined();
         expect(['ELIGIBLE', 'ELIGIBLE_WITH_REQUIREMENTS', 'RESEARCH_ONLY', 'INELIGIBLE']).toContain(model.product_eligibility);
         expect(model.minor_access_policy.trim()).not.toBe('');
-        expect(model.terms_checked_at).toBe('2026-09-18');
+        expect(['2026-09-18', '2026-09-19']).toContain(model.terms_checked_at);
         expect(model.terms_url.trim()).not.toBe('');
         expect(model.eligibility_notes.trim()).not.toBe('');
       }

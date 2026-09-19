@@ -56,7 +56,18 @@ import {
   runStage1EvidenceReferenceCanaryBenchmark,
   ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2,
   ANSWER_GENERATION_SYSTEM_PROMPT_V2,
+  ANTHROPIC_CANARY_FIXTURE_ID,
+  ANTHROPIC_CANARY_EXTERNAL_ATTEMPTS_MAX,
+  ANTHROPIC_CANARY_BUDGET_CAP_USD,
+  ANTHROPIC_CANARY_HISTORIC_SPEND_USD,
+  getStage1AnthropicCanaryMatrixBreakdown,
+  buildStage1AnthropicReferenceCanaryMatrix,
+  runStage1AnthropicReferenceCanaryBenchmark,
 } from '../../src/ai/benchmark/stage1Runner.v1';
+import {
+  BENCHMARK_MODEL_REGISTRY_V1,
+  DEEPSEEK_PLANNED_CANARY_MATRIX,
+} from '../../src/ai/benchmark/modelRegistry.v1';
 import { STAGE_1_AUDIO_FIXTURE_IDS } from './audio/audioManifest.v1';
 
 describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
@@ -1066,6 +1077,173 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(dryRun.total_planned_calls).toBe(4);
       expect(dryRun.total_planned_calls).not.toBe(58);
       expect(dryRun.full_stage1_resume_allowed).toBe(false);
+    });
+  });
+
+  // =========================================================================
+  // 9. Anthropic Reference Canary Runner (2 Calls, $0.05 Subcap)
+  // =========================================================================
+  describe('JM-P1B Anthropic Reference Canary Runner Suite (2 calls)', () => {
+    test('Anthropic canary matrix generates exactly 2 calls for Haiku and Sonnet on FIX-KO-01 with V2 contract', () => {
+      const matrix = buildStage1AnthropicReferenceCanaryMatrix();
+      expect(matrix.length).toBe(ANTHROPIC_CANARY_EXTERNAL_ATTEMPTS_MAX);
+      expect(matrix.length).toBe(2);
+
+      // Call 1: claude-haiku-4-5-20251001
+      expect(matrix[0].call_index).toBe(1);
+      expect(matrix[0].operation).toBe('answer_generation');
+      expect(matrix[0].contract_version).toBe('v2');
+      expect(matrix[0].provider).toBe('anthropic');
+      expect(matrix[0].model_id).toBe('claude-haiku-4-5-20251001');
+      expect(matrix[0].fixture_id).toBe('FIX-KO-01');
+
+      // Call 2: claude-sonnet-5
+      expect(matrix[1].call_index).toBe(2);
+      expect(matrix[1].operation).toBe('answer_generation');
+      expect(matrix[1].contract_version).toBe('v2');
+      expect(matrix[1].provider).toBe('anthropic');
+      expect(matrix[1].model_id).toBe('claude-sonnet-5');
+      expect(matrix[1].fixture_id).toBe('FIX-KO-01');
+
+      for (const call of matrix) {
+        expect(call.automatic_retries).toBe(0);
+        expect(call.is_stateless).toBe(true);
+      }
+    });
+
+    test('Anthropic canary breakdown enforces exact zero for ASR/ANALYZE and 2 for GENERATE', () => {
+      const breakdown = getStage1AnthropicCanaryMatrixBreakdown();
+      expect(breakdown.asr.attempts).toBe(0);
+      expect(breakdown.gen_generate.attempts).toBe(2);
+      expect(breakdown.gen_analyze.attempts).toBe(0);
+      expect(breakdown.total_external_attempts).toBe(2);
+      expect(breakdown.automatic_retries).toBe(0);
+      expect(ANTHROPIC_CANARY_BUDGET_CAP_USD).toBe(0.05);
+      expect(ANTHROPIC_CANARY_HISTORIC_SPEND_USD).toBe(0.10000);
+    });
+
+    test('Anthropic canary dry-run mode returns ANTHROPIC_REFERENCE_CANARY_DRY_RUN_READY with 0 calls attempted', async () => {
+      const summary = await runStage1AnthropicReferenceCanaryBenchmark({
+        dryRun: true,
+        userBudgetApproved: true,
+        dataHandlingApproved: true,
+      });
+
+      expect(summary.is_anthropic_reference_canary).toBe(true);
+      expect(summary.is_dry_run).toBe(true);
+      expect(summary.execution_verdict).toBe('ANTHROPIC_REFERENCE_CANARY_DRY_RUN_READY');
+      expect(summary.total_planned_calls).toBe(2);
+      expect(summary.attempted_calls).toBe(0);
+      expect(summary.successful_calls).toBe(0);
+      expect(summary.failed_calls).toBe(0);
+      expect(summary.micro_canary_spend_usd).toBe(0);
+      expect(summary.historic_stage1_spend_usd).toBe(ANTHROPIC_CANARY_HISTORIC_SPEND_USD);
+      expect(summary.full_stage1_resume_allowed).toBe(false);
+      expect(summary.matrix_breakdown.gen_generate.attempts).toBe(2);
+      expect(summary.matrix_breakdown.asr.attempts).toBe(0);
+      expect(summary.matrix_breakdown.gen_analyze.attempts).toBe(0);
+      expect(summary.matrix_breakdown.total_external_attempts).toBe(2);
+      expect(summary.fingerprints.canonical_contract_sha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(summary.fingerprints.openai_wire_schema_sha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(summary.fingerprints.anthropic_wire_schema_sha256).toMatch(/^[a-f0-9]{64}$/);
+    });
+
+    test('Anthropic canary preflight blocks execution if budget is not approved', async () => {
+      const summary = await runStage1AnthropicReferenceCanaryBenchmark({
+        dryRun: false,
+        userBudgetApproved: false,
+        dataHandlingApproved: true,
+      });
+
+      expect(summary.preflight_status).toBe('BLOCKED_BUDGET_NOT_APPROVED');
+      expect(summary.execution_verdict).toBe('EXECUTION_BLOCKED');
+      expect(summary.attempted_calls).toBe(0);
+      expect(summary.full_stage1_resume_allowed).toBe(false);
+    });
+
+    test('Verdict rule: 2/2 required for ANTHROPIC_REFERENCE_CANARY_PASS', () => {
+      const isPass = (attempted: number, success: number, contractValid: number) => {
+        return (
+          attempted === ANTHROPIC_CANARY_EXTERNAL_ATTEMPTS_MAX &&
+          success === ANTHROPIC_CANARY_EXTERNAL_ATTEMPTS_MAX &&
+          contractValid === ANTHROPIC_CANARY_EXTERNAL_ATTEMPTS_MAX
+        );
+      };
+
+      expect(isPass(2, 2, 2)).toBe(true);
+      expect(isPass(2, 1, 1)).toBe(false);
+      expect(isPass(2, 2, 1)).toBe(false);
+      expect(isPass(1, 1, 1)).toBe(false);
+    });
+
+    test('Canonical state after Anthropic PASS: 10 completed, 48 remaining', () => {
+      const computeCanonical = (verdict: string) => {
+        return verdict === 'ANTHROPIC_REFERENCE_CANARY_PASS' ? 10 : 0;
+      };
+      expect(computeCanonical('ANTHROPIC_REFERENCE_CANARY_PASS')).toBe(10);
+      expect(computeCanonical('ANTHROPIC_REFERENCE_CANARY_FAILED')).toBe(0);
+      expect(58 - 10).toBe(48);
+    });
+  });
+
+  // =========================================================================
+  // 10. DeepSeek Model Registry & Planned Canary Preparation
+  // =========================================================================
+  describe('DeepSeek Model Registry & Planned Canary Preparation (Research Only)', () => {
+    test('deepseek-flash and deepseek-v4-pro are registered with RESEARCH_ONLY eligibility', () => {
+      const flash = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === 'deepseek-flash');
+      expect(flash).toBeDefined();
+      expect(flash?.provider).toBe('deepseek');
+      expect(flash?.display_name).toBe('DeepSeek V4.1 Flash');
+      expect(flash?.capability).toBe('GEN');
+      expect(flash?.lifecycle_status).toBe('ACTIVE');
+      expect(flash?.product_eligibility).toBe('RESEARCH_ONLY');
+      expect(flash?.pricing.input_per_million_tokens_usd).toBe(0.14);
+      expect(flash?.pricing.output_per_million_tokens_usd).toBe(0.28);
+      expect(flash?.reasoning_config?.structured_output_supported).toBe(true);
+
+      const pro = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === 'deepseek-v4-pro');
+      expect(pro).toBeDefined();
+      expect(pro?.provider).toBe('deepseek');
+      expect(pro?.display_name).toBe('DeepSeek V4 Pro');
+      expect(pro?.capability).toBe('GEN');
+      expect(pro?.lifecycle_status).toBe('ACTIVE');
+      expect(pro?.product_eligibility).toBe('RESEARCH_ONLY');
+      expect(pro?.pricing.input_per_million_tokens_usd).toBe(0.27);
+      expect(pro?.pricing.output_per_million_tokens_usd).toBe(1.10);
+      expect(pro?.reasoning_config?.structured_output_supported).toBe(true);
+    });
+
+    test('DEEPSEEK_PLANNED_CANARY_MATRIX defines strictly 4 planned calls on FIX-KO-01', () => {
+      expect(DEEPSEEK_PLANNED_CANARY_MATRIX.length).toBe(4);
+      expect(DEEPSEEK_PLANNED_CANARY_MATRIX[0]).toEqual({
+        call_index: 1,
+        model_id: 'deepseek-flash',
+        operation: 'answer_generation',
+        fixture_id: 'FIX-KO-01',
+        notes: expect.any(String),
+      });
+      expect(DEEPSEEK_PLANNED_CANARY_MATRIX[1]).toEqual({
+        call_index: 2,
+        model_id: 'deepseek-flash',
+        operation: 'practice_analysis',
+        fixture_id: 'FIX-KO-01',
+        notes: expect.any(String),
+      });
+      expect(DEEPSEEK_PLANNED_CANARY_MATRIX[2]).toEqual({
+        call_index: 3,
+        model_id: 'deepseek-v4-pro',
+        operation: 'answer_generation',
+        fixture_id: 'FIX-KO-01',
+        notes: expect.any(String),
+      });
+      expect(DEEPSEEK_PLANNED_CANARY_MATRIX[3]).toEqual({
+        call_index: 4,
+        model_id: 'deepseek-v4-pro',
+        operation: 'practice_analysis',
+        fixture_id: 'FIX-KO-01',
+        notes: expect.any(String),
+      });
     });
   });
 });

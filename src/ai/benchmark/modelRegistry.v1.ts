@@ -17,7 +17,7 @@
  */
 export const PRODUCT_SUPPORTS_USERS_UNDER_18 = true;
 
-export type ModelProvider = 'google' | 'openai' | 'anthropic' | 'on_device';
+export type ModelProvider = 'google' | 'openai' | 'anthropic' | 'on_device' | 'deepseek';
 export type ModelCapability = 
   | 'TRANSCRIPTION_DEDICATED'
   | 'AUDIO_UNDERSTANDING_EXPLORATORY'
@@ -331,6 +331,71 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     },
     role_in_benchmark: 'FRONTIER_BASELINE',
     notes: 'Anthropic 주력 모델. 2026-08-10 공식 업데이트 기준 영구 단가 $2.00/$10.00 확정.',
+  },
+  // ==========================================
+  // DeepSeek Candidates (Research Only, 2026-09-19 Snapshot)
+  // ==========================================
+  {
+    provider: 'deepseek',
+    model_id: 'deepseek-flash',
+    display_name: 'DeepSeek V4.1 Flash',
+    capability: 'GEN',
+    lifecycle_status: 'ACTIVE',
+    product_eligibility: 'RESEARCH_ONLY',
+    minor_access_policy: 'DeepSeek terms and data privacy evaluation pending for under 18 users (Under-18 API safety and child protection guidance).',
+    terms_checked_at: '2026-09-19',
+    terms_url: 'https://www.deepseek.com/terms',
+    eligibility_notes: '만 19세 미만 지원 및 상용 라이선스/데이터 처리 검토 전까지 연구/비교 목적으로만 제한 (RESEARCH_ONLY). 비식별 텍스트 전용.',
+    checked_at: '2026-09-19',
+    pricing_snapshot_date: '2026-09-19',
+    documentation_url: 'https://api-docs.deepseek.com',
+    pricing_url: 'https://api-docs.deepseek.com/quick_start/pricing',
+    pricing_basis: 'per_1m_tokens',
+    pricing: {
+      input_per_million_tokens_usd: 0.14,
+      output_per_million_tokens_usd: 0.28,
+      free_tier_available: false,
+      notes: 'DeepSeek V4.1 Flash: 입력 $0.14/1M, 출력 $0.28/1M (2026-09-19 공식 가격 스냅샷). JSON Output 및 표준 Chat/Responses API 지원.',
+    },
+    reasoning_config: {
+      reasoning_mode: 'standard',
+      default_or_explicit: 'default',
+      max_output_tokens: 4096,
+      structured_output_supported: true,
+    },
+    role_in_benchmark: 'LOW_COST_BASELINE',
+    notes: 'DeepSeek 초저비용 고속 텍스트 모델. 연구/비교 목적 전용 (RESEARCH_ONLY).',
+  },
+  {
+    provider: 'deepseek',
+    model_id: 'deepseek-v4-pro',
+    display_name: 'DeepSeek V4 Pro',
+    capability: 'GEN',
+    lifecycle_status: 'ACTIVE',
+    product_eligibility: 'RESEARCH_ONLY',
+    minor_access_policy: 'DeepSeek terms and data privacy evaluation pending for under 18 users (Under-18 API safety and child protection guidance).',
+    terms_checked_at: '2026-09-19',
+    terms_url: 'https://www.deepseek.com/terms',
+    eligibility_notes: '만 19세 미만 지원 및 상용 라이선스/데이터 처리 검토 전까지 연구/비교 목적으로만 제한 (RESEARCH_ONLY). 비식별 텍스트 전용.',
+    checked_at: '2026-09-19',
+    pricing_snapshot_date: '2026-09-19',
+    documentation_url: 'https://api-docs.deepseek.com',
+    pricing_url: 'https://api-docs.deepseek.com/quick_start/pricing',
+    pricing_basis: 'per_1m_tokens',
+    pricing: {
+      input_per_million_tokens_usd: 0.27,
+      output_per_million_tokens_usd: 1.10,
+      free_tier_available: false,
+      notes: 'DeepSeek V4 Pro: 입력 $0.27/1M, 출력 $1.10/1M (2026-09-19 공식 가격 스냅샷). JSON Output 및 표준 Chat/Responses API 지원.',
+    },
+    reasoning_config: {
+      reasoning_mode: 'standard',
+      default_or_explicit: 'default',
+      max_output_tokens: 4096,
+      structured_output_supported: true,
+    },
+    role_in_benchmark: 'FRONTIER_BASELINE',
+    notes: 'DeepSeek 주력 플래그십 모델. 연구/비교 목적 전용 (RESEARCH_ONLY).',
   },
   {
     provider: 'google',
@@ -791,3 +856,22 @@ export function getResearchOnlyCandidates(capability?: ModelCapability): Candida
  */
 export const getActiveCandidateModels = getActiveRunnableCandidates;
 export const BENCHMARK_STAGES = BENCHMARK_STAGES_V1;
+
+// =========================================================================
+// 9. Planned Future Canaries (Research Only, Not Run in JM-P1B-ANTHROPIC-SCHEMA-COMPAT)
+// =========================================================================
+export interface DeepSeekPlannedCanaryCall {
+  readonly call_index: number;
+  readonly model_id: 'deepseek-flash' | 'deepseek-v4-pro';
+  readonly operation: 'answer_generation' | 'practice_analysis';
+  readonly fixture_id: string;
+  readonly notes: string;
+}
+
+export const DEEPSEEK_PLANNED_CANARY_MATRIX: DeepSeekPlannedCanaryCall[] = [
+  { call_index: 1, model_id: 'deepseek-flash', operation: 'answer_generation', fixture_id: 'FIX-KO-01', notes: 'Flash Answer Gen (non-identifying text fixture)' },
+  { call_index: 2, model_id: 'deepseek-flash', operation: 'practice_analysis', fixture_id: 'FIX-KO-01', notes: 'Flash Practice Analyze (non-identifying text fixture)' },
+  { call_index: 3, model_id: 'deepseek-v4-pro', operation: 'answer_generation', fixture_id: 'FIX-KO-01', notes: 'V4 Pro Answer Gen (non-identifying text fixture)' },
+  { call_index: 4, model_id: 'deepseek-v4-pro', operation: 'practice_analysis', fixture_id: 'FIX-KO-01', notes: 'V4 Pro Practice Analyze (non-identifying text fixture)' },
+];
+
