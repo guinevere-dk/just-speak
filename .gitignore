@@ -24,6 +24,8 @@ artifacts/benchmark/stage1_canary_*.json
 !artifacts/benchmark/stage1_canary_snapshot.json
 artifacts/benchmark/stage1_evidence_canary_*.json
 !artifacts/benchmark/stage1_evidence_canary_snapshot.json
+artifacts/benchmark/stage1_evidence_reference_*.json
+!artifacts/benchmark/stage1_evidence_reference_snapshot.json
 
 # Environment and secrets
 .env
