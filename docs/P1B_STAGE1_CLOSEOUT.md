@@ -48,16 +48,28 @@ Stage 1의 목적은 **"구 모델 토폴로지의 호출 숫자를 기계적으
 
 ---
 
-## 3. Stage 1 누적 실측 비용 결산 (Spend Audit)
+## 3. Stage 1 누적 실측 비용 결산 (Spend Audit & Run Provenance)
 
-Canonical Evidence Ledger(`artifacts/benchmark/p1b_model_evidence_ledger.json`) 기반 실측 감사 결과:
+실제 실행 스냅샷 파일(Artifacts)로부터 직접 도출된 9개 실행 단위 실측 원장(Provenance Ledger):
 
-| 항목 | 수치 (USD) | 비고 |
-| :--- | :--- | :--- |
-| **Stage 1 승인 하드 캡** | **$2.00000** | 사용자 명시적 승인 예산 |
-| **Stage 1 실제 누적 지출** | **$0.12704** | 26개 원장 엔트리 총 지출 실측 |
-| **Stage 1 잔여 미사용 예산** | **$1.87296** | 미사용분 잔여 |
-| **Stage 2 자동 이월 여부** | **불가 (False)** | Stage 1 승인 범위 공식 종료, Stage 2는 별도 승인 필요 |
+| 실행 ID (`run_id`) | 목적 및 테스트 범위 | 시도/성공 | 계약 버전 | 실측 비용 (USD) | 원천 스냅샷 파일 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `stage1_smoke_first_paid_run_20260919` | 초기 오작동 러너 실행 (Whisper 전사 5회) | 58 / 5 | `v1` | **$0.00562** | `stage1_first_paid_run_snapshot.json` |
+| `stage1_canary_1789793495329` | 10회 베이스라인 카나리아 (OpenAI/Anthropic/Whisper) | 10 / 10 | `v1` | **$0.04979** | `stage1_canary_snapshot.json` |
+| `stage1_evidence_canary_1789794295154` | Evidence Copy 마이크로 카나리아 (4회) | 4 / 4 | `v1` | **$0.03183** | `stage1_evidence_canary_snapshot.json` |
+| `stage1_evidence_reference_1789795457104` | Evidence Reference V2 마이크로 카나리아 (4회) | 4 / 2 | `v2` | **$0.01276** | `stage1_evidence_reference_snapshot.json` |
+| `stage1_anthropic_reference_1789796242753` | Anthropic 스키마 정상화/참조 재시험 (2회) | 2 / 2 | `v2` | **$0.01730** | `stage1_anthropic_reference_snapshot.json` |
+| `stage1_deepseek_canary_1789799021498` | DeepSeek 계약 및 실전 분석 카나리아 (4회) | 4 / 4 | `v1/v2` | **$0.00843** | `stage1_deepseek_canary_snapshot.json` |
+| `stage1_challenger_canary_1789812947240` | 챌린저 카나리아 (Mistral, Groq, Qwen - 7회) | 7 / 3 | `v1/v2` | **$0.00131** | `stage1_challenger_canary_snapshot.json` |
+| `stage1_targeted_retest_1789819667186` | 타깃 재시험 (Mistral 페이싱 & Alibaba Singapore - 4회) | 4 / 0 | `v1/v2` | **$0.00000** | `stage1_targeted_retest_snapshot.json` |
+| `stage1_qwen_retest_1789820583369` | Qwen 최종 타깃 재시험 (불변 Workspace ID 적용 - 1회) | 1 / 0 | `v1/v2` | **$0.00000** | `stage1_qwen_retest_snapshot.json` |
+| **누적 총합계 (Cumulative Total)** | **총 9개 실행 세션 종합 실측** | **94 / 30** | - | **$0.12704** | - |
+
+총괄 요약:
+- **Stage 1 승인 하드 캡**: **$2.00000 USD**
+- **Stage 1 실제 누적 지출**: **$0.12704 USD**
+- **Stage 1 잔여 미사용 예산**: **$1.87296 USD**
+- **Stage 2 자동 이월 여부**: **불가 (False)** (Stage 1 승인 범위 공식 종료, Stage 2는 별도 승인 필요)
 
 ---
 

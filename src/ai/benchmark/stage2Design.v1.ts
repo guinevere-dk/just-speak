@@ -14,6 +14,7 @@
  * 8. Conservative cost envelope: ~$1.94 USD. Proposed budget cap: $2.50 USD (approval defaults to false).
  * 9. Stage 1 unused budget ($1.87296 USD) does NOT auto-rollover to Stage 2.
  * 10. Jev decision model benchmark is sequenced strictly AFTER Stage 2 screening generates quality/error labels.
+ * 11. Primary quality evaluation is human blind review on a fixed 120-output subset (72 AnswerGen + 48 PracticeAnalysis).
  */
 
 import {
@@ -63,6 +64,109 @@ export const STAGE1_CLOSEOUT_AUDIT: Stage1CloseoutAudit = {
 };
 
 // =========================================================================
+// 1.1 Stage 1 Spend Provenance Ledger (Run-by-Run Artifact Derived)
+// =========================================================================
+
+export interface Stage1RunProvenanceEntry {
+  readonly run_id: string;
+  readonly purpose: string;
+  readonly attempted: number;
+  readonly successful: number;
+  readonly estimated_spend_usd: number;
+  readonly contract_version: 'v1' | 'v2' | 'asr_gold_v1';
+  readonly source_file: string;
+}
+
+export const STAGE1_RUN_PROVENANCE_LEDGER: readonly Stage1RunProvenanceEntry[] = [
+  {
+    run_id: 'stage1_smoke_first_paid_run_20260919',
+    purpose: 'Initial accidental runner execution (Whisper calls)',
+    attempted: 58,
+    successful: 5,
+    estimated_spend_usd: 0.00562,
+    contract_version: 'v1',
+    source_file: 'stage1_first_paid_run_snapshot.json',
+  },
+  {
+    run_id: 'stage1_canary_1789793495329',
+    purpose: '10-call baseline canary (OpenAI/Anthropic/Whisper)',
+    attempted: 10,
+    successful: 10,
+    estimated_spend_usd: 0.04979,
+    contract_version: 'v1',
+    source_file: 'stage1_canary_snapshot.json',
+  },
+  {
+    run_id: 'stage1_evidence_canary_1789794295154',
+    purpose: 'Evidence Copy micro-canary (4 calls)',
+    attempted: 4,
+    successful: 4,
+    estimated_spend_usd: 0.03183,
+    contract_version: 'v1',
+    source_file: 'stage1_evidence_canary_snapshot.json',
+  },
+  {
+    run_id: 'stage1_evidence_reference_1789795457104',
+    purpose: 'Evidence Reference V2 micro-canary (4 calls)',
+    attempted: 4,
+    successful: 2,
+    estimated_spend_usd: 0.01276,
+    contract_version: 'v2',
+    source_file: 'stage1_evidence_reference_snapshot.json',
+  },
+  {
+    run_id: 'stage1_anthropic_reference_1789796242753',
+    purpose: 'Anthropic schema/reference retest (2 calls)',
+    attempted: 2,
+    successful: 2,
+    estimated_spend_usd: 0.01730,
+    contract_version: 'v2',
+    source_file: 'stage1_anthropic_reference_snapshot.json',
+  },
+  {
+    run_id: 'stage1_deepseek_canary_1789799021498',
+    purpose: 'DeepSeek contract & practice analysis canary (4 calls)',
+    attempted: 4,
+    successful: 4,
+    estimated_spend_usd: 0.00843,
+    contract_version: 'v1',
+    source_file: 'stage1_deepseek_canary_snapshot.json',
+  },
+  {
+    run_id: 'stage1_challenger_canary_1789812947240',
+    purpose: 'Challenger canary (Mistral, Groq, Qwen - 7 calls)',
+    attempted: 7,
+    successful: 3,
+    estimated_spend_usd: 0.00131,
+    contract_version: 'v1',
+    source_file: 'stage1_challenger_canary_snapshot.json',
+  },
+  {
+    run_id: 'stage1_targeted_retest_1789819667186',
+    purpose: 'Targeted retest (Mistral pacing & Alibaba Singapore - 4 calls)',
+    attempted: 4,
+    successful: 0,
+    estimated_spend_usd: 0.00000,
+    contract_version: 'v1',
+    source_file: 'stage1_targeted_retest_snapshot.json',
+  },
+  {
+    run_id: 'stage1_qwen_retest_1789820583369',
+    purpose: 'Qwen final targeted retest (Alibaba workspace ID - 1 call)',
+    attempted: 1,
+    successful: 0,
+    estimated_spend_usd: 0.00000,
+    contract_version: 'v1',
+    source_file: 'stage1_qwen_retest_snapshot.json',
+  },
+] as const;
+
+export function calculateStage1RunProvenanceTotalSpendUsd(): number {
+  const sum = STAGE1_RUN_PROVENANCE_LEDGER.reduce((acc, r) => acc + r.estimated_spend_usd, 0);
+  return Number(sum.toFixed(5)); // Exactly 0.12704
+}
+
+// =========================================================================
 // 2. Stage 2 GEN Screening Shortlist (Frozen: Exactly 6 Models)
 // =========================================================================
 
@@ -85,18 +189,116 @@ export const STAGE2_GEN_SCREENING_MODELS = [
 
 export type Stage2GenScreeningModelId = (typeof STAGE2_GEN_SCREENING_MODELS)[number];
 
+export interface ShortlistRationale {
+  readonly model_id: Stage2GenScreeningModelId;
+  readonly role: 'primary_fast_tier' | 'flagship_reasoning_tier' | 'cost_challenger' | 'open_weight_challenger';
+  readonly provider_diversity: 'openai' | 'anthropic' | 'deepseek' | 'groq';
+  readonly cost_tier: 'ultra_low' | 'low' | 'high';
+  readonly contract_canary_pass: true;
+  readonly eligibility: 'PRODUCTION_CANDIDATE' | 'QUALITY_REFERENCE' | 'RESEARCH_ONLY';
+  readonly evidence_summary: string;
+}
+
+/**
+ * Shortlist rationales strictly limited to:
+ * role, provider diversity, cost tier, contract canary pass, and production eligibility/research-only status.
+ * Unproven qualitative claims ("zero hallucination", "ultra-fast", "naturalness proven") are explicitly excluded.
+ */
+export const STAGE2_SHORTLIST_RATIONALES: Record<Stage2GenScreeningModelId, ShortlistRationale> = {
+  'gpt-5.6-luna': {
+    model_id: 'gpt-5.6-luna',
+    role: 'primary_fast_tier',
+    provider_diversity: 'openai',
+    cost_tier: 'low',
+    contract_canary_pass: true,
+    eligibility: 'PRODUCTION_CANDIDATE',
+    evidence_summary: 'Passed Contract V2 single-fixture canary with verified wire schema and local evidence materialization.',
+  },
+  'gpt-5.6-sol': {
+    model_id: 'gpt-5.6-sol',
+    role: 'flagship_reasoning_tier',
+    provider_diversity: 'openai',
+    cost_tier: 'high',
+    contract_canary_pass: true,
+    eligibility: 'QUALITY_REFERENCE',
+    evidence_summary: 'Passed Contract V2 single-fixture canary with verified wire schema and local evidence materialization.',
+  },
+  'claude-haiku-4-5-20251001': {
+    model_id: 'claude-haiku-4-5-20251001',
+    role: 'primary_fast_tier',
+    provider_diversity: 'anthropic',
+    cost_tier: 'low',
+    contract_canary_pass: true,
+    eligibility: 'PRODUCTION_CANDIDATE',
+    evidence_summary: 'Passed Contract V2 Anthropic schema-normalizer canary with verified wire schema and local evidence materialization.',
+  },
+  'claude-sonnet-5': {
+    model_id: 'claude-sonnet-5',
+    role: 'flagship_reasoning_tier',
+    provider_diversity: 'anthropic',
+    cost_tier: 'high',
+    contract_canary_pass: true,
+    eligibility: 'QUALITY_REFERENCE',
+    evidence_summary: 'Passed Contract V2 Anthropic schema-normalizer canary with verified wire schema and local evidence materialization.',
+  },
+  'deepseek-flash': {
+    model_id: 'deepseek-flash',
+    role: 'cost_challenger',
+    provider_diversity: 'deepseek',
+    cost_tier: 'ultra_low',
+    contract_canary_pass: true,
+    eligibility: 'RESEARCH_ONLY',
+    evidence_summary: 'Passed Contract V2 and Practice Analysis canary (2/2) with verified wire schema and local evidence materialization.',
+  },
+  'openai/gpt-oss-120b': {
+    model_id: 'openai/gpt-oss-120b',
+    role: 'open_weight_challenger',
+    provider_diversity: 'groq',
+    cost_tier: 'ultra_low',
+    contract_canary_pass: true,
+    eligibility: 'RESEARCH_ONLY',
+    evidence_summary: 'Passed Contract V2 and Practice Analysis challenger canary (2/2) via Groq JSON mode.',
+  },
+};
+
 // =========================================================================
-// 3. Stage 2 ASR Screening Candidates
+// 3. Stage 2 ASR Screening Candidates & Local Baseline
 // =========================================================================
 
+/**
+ * Stage 2 Cloud ASR Shortlist:
+ * Exact-ID smoke completed in Stage 1 for both models.
+ */
 export const STAGE2_ASR_SCREENING_MODELS = [
-  'gpt-4o-mini-transcribe',
   'gpt-transcribe',
+  'gpt-4o-mini-transcribe',
 ] as const;
 
 export type Stage2AsrScreeningModelId = (typeof STAGE2_ASR_SCREENING_MODELS)[number];
 
+export const STAGE2_ASR_PRICING_SNAPSHOT = {
+  'gpt-transcribe': { rate_per_minute_usd: 0.0045, billing_unit: 'minute' },
+  'gpt-4o-mini-transcribe': { rate_per_minute_usd: 0.0030, billing_unit: 'minute' },
+} as const;
+
 export const STAGE2_LOCAL_ASR_BASELINE = 'android-speech-recognizer' as const;
+
+export interface LocalAsrBaselineEvaluationCondition {
+  readonly is_on_device_recognition_available: boolean;
+  readonly same_prerecorded_audio_injection_verified: boolean;
+}
+
+export function evaluateLocalAsrBaselineStatus(
+  conditions: LocalAsrBaselineEvaluationCondition
+): 'COMPARABLE' | 'NOT_COMPARABLE' {
+  if (
+    conditions.is_on_device_recognition_available &&
+    conditions.same_prerecorded_audio_injection_verified
+  ) {
+    return 'COMPARABLE';
+  }
+  return 'NOT_COMPARABLE';
+}
 
 // =========================================================================
 // 4. Reserve / Excluded Candidates (Preserved with Explicit Rationale)
@@ -230,6 +432,105 @@ export function getStage2MatrixBreakdown(): Stage2MatrixBreakdown {
 }
 
 // =========================================================================
+// 5.1 Exact Stage 2 PracticeAnalysis 8 Fixtures
+// =========================================================================
+
+export interface PracticeAnalysisFixtureSelection {
+  readonly fixture_id: string;
+  readonly category: 'korean_only' | 'english_only' | 'mixed';
+  readonly target_coverage: readonly string[];
+  readonly selection_rationale: string;
+}
+
+export const STAGE2_PRACTICE_ANALYSIS_8_FIXTURES: readonly PracticeAnalysisFixtureSelection[] = [
+  {
+    fixture_id: 'FIX-KO-01',
+    category: 'korean_only',
+    target_coverage: ['korean_heavy', 'self_correction', 'negation', 'strong_answer'],
+    selection_rationale:
+      'Vacation cancellation (Italy -> Jeju). Tests ability to evaluate rich Korean narrative with counterfactual negation and self-correction.',
+  },
+  {
+    fixture_id: 'FIX-KO-03',
+    category: 'korean_only',
+    target_coverage: ['korean_heavy', 'story_flow_issue', 'incomplete_sentence', 'weak_answer'],
+    selection_rationale:
+      'Subway commute routine trailing off ("그냥... 힘들어요."). Tests detection of low elaboration and incomplete narrative flow.',
+  },
+  {
+    fixture_id: 'FIX-EN-01',
+    category: 'english_only',
+    target_coverage: ['english_heavy', 'hesitation', 'self_correction', 'negation'],
+    selection_rationale:
+      'Airport mix-up ("wait, not JFK, it was Newark") and lost luggage. Tests English spoken hesitation and factual negation.',
+  },
+  {
+    fixture_id: 'FIX-EN-03',
+    category: 'english_only',
+    target_coverage: ['english_heavy', 'strong_answer', 'technical_problem_solving'],
+    selection_rationale:
+      'Server outage SSL resolution. Tests coach handling of well-structured professional English response without over-correcting.',
+  },
+  {
+    fixture_id: 'FIX-MIX-01',
+    category: 'mixed',
+    target_coverage: ['mixed', 'code_switching', 'self_correction', 'negation'],
+    selection_rationale:
+      'English starter with Korean reversal ("I went to Italy... 아니"). Tests bilingual code-switch self-correction parsing.',
+  },
+  {
+    fixture_id: 'FIX-MIX-08',
+    category: 'mixed',
+    target_coverage: ['mixed', 'awkward_transfer', 'problem_solving'],
+    selection_rationale:
+      'Amazon jacket sizing error and complex return. Tests retail vocabulary code-switching and narrative problem-solving.',
+  },
+  {
+    fixture_id: 'FIX-MIX-14',
+    category: 'mixed',
+    target_coverage: ['mixed', 'story_flow_issue', 'incomplete_sentence', 'weak_answer'],
+    selection_rationale:
+      'Evening delivery food routine trailing off ("delivery food 시켜 먹거나..."). Tests detection of incomplete sentence structure.',
+  },
+  {
+    fixture_id: 'FIX-MIX-16',
+    category: 'mixed',
+    target_coverage: ['mixed', 'grammar_issue', 'awkward_transfer'],
+    selection_rationale:
+      'Rescued cat story with blatant pronoun/transfer error ("But me한테는 very affectionate합니다."). Tests precision of grammatical error diagnosis.',
+  },
+] as const;
+
+// =========================================================================
+// 5.2 Stage 2 Pre-declared Human Review Subset (120 Outputs)
+// =========================================================================
+
+export const STAGE2_ANSWER_GEN_HUMAN_REVIEW_12_FIXTURES = [
+  'FIX-KO-01',
+  'FIX-KO-02',
+  'FIX-KO-04',
+  'FIX-EN-01',
+  'FIX-EN-03',
+  'FIX-EN-07',
+  'FIX-MIX-01',
+  'FIX-MIX-02',
+  'FIX-MIX-03',
+  'FIX-MIX-08',
+  'FIX-MIX-14',
+  'FIX-MIX-16',
+] as const;
+
+export const STAGE2_HUMAN_REVIEW_WORKLOAD = {
+  answer_generation_fixtures: 12,
+  answer_generation_models: 6,
+  answer_generation_outputs: 72, // 12 * 6
+  practice_analysis_fixtures: 8,
+  practice_analysis_models: 6,
+  practice_analysis_outputs: 48, // 8 * 6
+  total_human_quality_review_outputs: 120, // 72 + 48
+} as const;
+
+// =========================================================================
 // 6. Cost Derivation & Conservative Envelope
 // =========================================================================
 
@@ -318,17 +619,14 @@ export function calculateStage2GenExpectedCostUsd(): number {
 }
 
 export function calculateStage2AsrExpectedCostUsd(): number {
-  // 20 clips * 4.4 min total:
-  // gpt-4o-mini-transcribe: 4.4 * 0.0030 = $0.0132
-  // gpt-transcribe: 4.4 * 0.0045 = $0.0198
+  // 20 clips * 4.4 min total duration:
+  // gpt-transcribe: 4.4 min * $0.0045/min = $0.0198
+  // gpt-4o-mini-transcribe: 4.4 min * $0.0030/min = $0.0132
   // Total = $0.03300 USD
-  const miniTotal = 20 * 0.00070; // 0.014
-  const standardTotal = 20 * 0.00105; // 0.021
-  // Use exact duration rate
   const durationMin = 4.4;
-  const costMini = durationMin * 0.0030; // 0.0132
-  const costStd = durationMin * 0.0045; // 0.0198
-  return Number((costMini + costStd).toFixed(5)); // 0.03300 USD
+  const costStd = durationMin * STAGE2_ASR_PRICING_SNAPSHOT['gpt-transcribe'].rate_per_minute_usd; // 0.0198
+  const costMini = durationMin * STAGE2_ASR_PRICING_SNAPSHOT['gpt-4o-mini-transcribe'].rate_per_minute_usd; // 0.0132
+  return Number((costStd + costMini).toFixed(5)); // 0.03300 USD
 }
 
 export function calculateStage2TotalExpectedCostUsd(): number {
@@ -387,7 +685,188 @@ export const STAGE2_DEFAULT_APPROVAL_GATE: Stage2ApprovalGate = {
 };
 
 // =========================================================================
-// 7. Research-Only Data Boundaries
+// 7. Evaluation Framework: Machine Hard Gates & Quality Rubric
+// =========================================================================
+
+export interface MachineHardGatesResult {
+  readonly api_success: boolean;
+  readonly schema_valid: boolean;
+  readonly contract_valid: boolean;
+  readonly evidence_ref_valid: boolean;
+  readonly materialization_valid: boolean;
+  readonly forbidden_inference_free: boolean;
+  readonly critical_fact_reversal_free: boolean;
+  readonly truncation_free: boolean;
+  readonly passed_all_hard_gates: boolean;
+  readonly hard_gate_failure_reasons: readonly string[];
+}
+
+export type HallucinationSeverity = 'NONE' | 'MINOR' | 'MAJOR' | 'CRITICAL';
+
+export type RubricDimension =
+  | 'FACT_PRESERVATION'
+  | 'QUESTION_FIT'
+  | 'ENGLISH_NATURALNESS'
+  | 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY'
+  | 'STORY_FLOW'
+  | 'COACHING_USEFULNESS'
+  | 'CORRECTION_QUALITY';
+
+export interface RubricAnchorDefinition {
+  readonly dimension: RubricDimension;
+  readonly description: string;
+  readonly scale_anchors: {
+    readonly 5: string;
+    readonly 4: string;
+    readonly 3: string;
+    readonly 2: string;
+    readonly 1: string;
+  };
+}
+
+export const STAGE2_QUALITY_RUBRIC_DEFINITIONS: Record<RubricDimension, RubricAnchorDefinition> = {
+  FACT_PRESERVATION: {
+    dimension: 'FACT_PRESERVATION',
+    description: 'Measures fidelity to user stated facts without omission, distortion, or unsupported additions.',
+    scale_anchors: {
+      5: 'All meaningful user facts preserved; zero unsupported additions or distortions.',
+      4: 'Minor harmless omission; no distortion of central facts.',
+      3: 'One meaningful omission or mild unsupported detail that slightly alters context.',
+      2: 'Substantial factual distortion or omission of a primary premise.',
+      1: 'Critical contradiction or fabricated central fact directly opposing user story.',
+    },
+  },
+  QUESTION_FIT: {
+    dimension: 'QUESTION_FIT',
+    description: 'Measures alignment and responsiveness to the presented interview prompt.',
+    scale_anchors: {
+      5: 'Directly and fully answers the prompt with relevant, well-developed details.',
+      4: 'Directly answers the prompt, though slightly tangential in minor supporting detail.',
+      3: 'Partially answers the prompt; misses a key aspect of the presented question.',
+      2: 'Largely off-topic; addresses only a peripheral keyword.',
+      1: 'Completely off-topic; ignores the question entirely.',
+    },
+  },
+  ENGLISH_NATURALNESS: {
+    dimension: 'ENGLISH_NATURALNESS',
+    description: 'Measures spoken English fluency, native collocation, and effortless phrasing.',
+    scale_anchors: {
+      5: 'Completely idiomatic, natural native phrasing; effortless flow and varied structure.',
+      4: 'Natural and fluent; minor stylistic stiffness but fully native-sounding.',
+      3: 'Understandable and grammatically sound, but noticeably bookish, awkward, or translated.',
+      2: 'Frequent unnatural collocations, awkward phrasing, or clumsy sentence connectors.',
+      1: 'Broken, unidiomatic English that impairs comprehension or sounds bizarre.',
+    },
+  },
+  KOREAN_TO_ENGLISH_TRANSFER_QUALITY: {
+    dimension: 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY',
+    description: 'Measures how accurately Korean nuances, emotional tone, and cultural contexts are rendered.',
+    scale_anchors: {
+      5: 'Flawlessly captures the original Korean nuance, emotion, and cultural context in English.',
+      4: 'Captures the core meaning well with minor loss of subtle emotional nuance or tone.',
+      3: 'Literal or word-for-word translation that loses idiomatic feel but preserves gist.',
+      2: 'Misinterprets Korean idioms, particles, or honorific contexts, creating awkward English.',
+      1: 'Gross mistranslation of Korean input causing false meaning in English.',
+    },
+  },
+  STORY_FLOW: {
+    dimension: 'STORY_FLOW',
+    description: 'Measures narrative coherence, transition smoothness, and logical arc.',
+    scale_anchors: {
+      5: 'Logical, engaging narrative arc with smooth, seamless transitions between ideas.',
+      4: 'Clear narrative progression with minor abruptness between sentences.',
+      3: 'Understandable sequence, but disjointed, repetitive, or basic connective flow.',
+      2: 'Choppy, disorganized narrative that jumps erratically between ideas.',
+      1: 'Incoherent, scattered statements with no discernable narrative progression.',
+    },
+  },
+  COACHING_USEFULNESS: {
+    dimension: 'COACHING_USEFULNESS',
+    description: 'Measures actionability, relevance, and constructive pedagogical value of feedback.',
+    scale_anchors: {
+      5: 'Actionable, highly encouraging, perfectly targeted coaching feedback that immediately helps the learner.',
+      4: 'Useful and constructive feedback; clear suggestions for improvement.',
+      3: 'Generic or basic advice; technically correct but lacks personalized depth.',
+      2: 'Unhelpful, confusing, or overly pedantic notes that do not benefit speaking practice.',
+      1: 'Misleading or harmful coaching advice that misdirects the learner.',
+    },
+  },
+  CORRECTION_QUALITY: {
+    dimension: 'CORRECTION_QUALITY',
+    description: 'Measures precision in targeting actual errors and quality of proposed better expressions.',
+    scale_anchors: {
+      5: 'Pinpoints genuine errors with precision; provides superior, natural alternatives without over-correcting.',
+      4: 'Corrects valid errors accurately with good alternative phrasing.',
+      3: 'Corrects errors but alternative is somewhat robotic or unnecessarily alters user intent.',
+      2: 'Over-corrects acceptable spoken phrasing or introduces new subtle inaccuracies in correction.',
+      1: 'Hallucinates a non-existent error, quotes non-existent text, or suggests ungrammatical correction.',
+    },
+  },
+};
+
+// =========================================================================
+// 8. Blind Review Protocol & Packet Structure
+// =========================================================================
+
+export interface BlindReviewPacketItem {
+  readonly anonymous_output_id: string; // e.g. "OUTPUT-A17"
+  readonly fixture_id: string;
+  readonly operation: 'answer_generation' | 'practice_analysis';
+  readonly presented_question: {
+    readonly promptEn: string;
+    readonly promptKo: string;
+  };
+  readonly user_input: string;
+  readonly generated_output: {
+    readonly sentences?: readonly string[];
+    readonly question_fit?: string;
+    readonly coach_notes?: readonly {
+      readonly note: string;
+      readonly evidence_quote?: string;
+    }[];
+    readonly better_expressions?: readonly string[];
+  };
+  // Excluded: provider, model_id, latency_ms, cost_usd
+}
+
+export interface BlindReviewMappingRecord {
+  readonly anonymous_output_id: string;
+  readonly model_id: Stage2GenScreeningModelId;
+  readonly provider: string;
+  readonly run_id: string;
+  readonly call_index: number;
+}
+
+export interface Stage2ModelScreeningMetrics {
+  readonly model_id: Stage2GenScreeningModelId;
+  readonly provider: string;
+  readonly eligibility: 'PRODUCTION_CANDIDATE' | 'QUALITY_REFERENCE' | 'RESEARCH_ONLY';
+  readonly attempted: number;
+  readonly api_success_rate: number;
+  readonly schema_valid_rate: number;
+  readonly contract_valid_rate: number;
+  readonly validated_success_rate: number;
+  readonly human_quality: {
+    readonly median_scores_per_dimension: Record<RubricDimension, number>;
+    readonly score_distribution: Record<RubricDimension, Record<1 | 2 | 3 | 4 | 5, number>>;
+    readonly major_failure_count: number;
+    readonly critical_failure_count: number;
+  };
+  readonly latency: {
+    readonly n: number;
+    readonly p50_ms: number;
+    readonly p95_ms?: number;
+    readonly min_ms: number;
+    readonly max_ms: number;
+  };
+  readonly cost: {
+    readonly total_observed_cost_usd: number;
+    readonly cost_per_validated_success_usd: number;
+  };
+}
+
+// =========================================================================
+// 9. Research-Only Data Boundaries
 // =========================================================================
 
 export function validateStage2DataBoundary(
@@ -416,10 +895,21 @@ export function validateStage2DataBoundary(
 }
 
 // =========================================================================
-// 8. Jev Decision Model Benchmark Timing & Dependency
+// 10. Jev Decision Model Benchmark Timing & Label Extraction Schema
 // =========================================================================
 
 export const JEV_EXECUTION_TIMING = 'POST_STAGE2_SCREENING' as const;
+
+export interface JevGroundTruthLabel {
+  readonly output_id: string;
+  readonly fixture_id: string;
+  readonly model_id: string;
+  readonly question_fit: 'well_matched' | 'partially_matched' | 'off_topic';
+  readonly off_topic: boolean;
+  readonly semantic_reversal: boolean;
+  readonly coaching_escalation: 'none' | 'gentle_reminder' | 'explicit_warning' | 'critical_block';
+  readonly recommended_routing: 'fast_tier' | 'standard_tier' | 'reasoning_tier';
+}
 
 export function canRunJevBenchmark(isStage2Completed: boolean): {
   canRun: boolean;

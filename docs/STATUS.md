@@ -44,25 +44,21 @@
   - 외부 유료 AI API 호출 0건, API 키 요구/저장 없음, 비용 0원 유지
   - P0 SQLite DB 스키마 및 Git 태그(`jm-p0-local-foundation-pass`) 불변 유지
 
-## 3. P1B 단계: JM-P1B-STAGE1-CLOSEOUT (Stage 1 스모크/카나리아 공식 종료 및 토폴로지 확립)
-- **상태**: **`P1B_STAGE1_PASS_WITH_EVOLVED_PROTOCOL` (Stage 1 스모크/카나리아 공식 종료, 누적 지출 $0.12704 USD)**
-- **커밋**: `47e47ac` (`test(ai): record Qwen final targeted retest`), `bb09965` (`fix(ai): correct Qwen workspace identity and canonical ledger`)
+## 3. P1B 단계: JM-P1B-STAGE2-EVALUATION-LOCK (Stage 2 평가 계약 및 실험 무결성 잠금)
+- **상태**: **`P1B_STAGE2_EVALUATION_CONTRACT_LOCKED` (Stage 1 공식 종료, Stage 2 평가 계약 및 데이터 경계 전면 잠금, Stage 2는 `NOT_STARTED`)**
 - **완료 범위**:
-  - **스모크/카나리아 목표 완결**:
-    - 공급사 연결성, 정확한 모델 ID, 공식 엔드포인트, 구조화된 출력(`json_schema`), 로컬 계약 검증 완료.
-  - **도메인 계약 토폴로지 진화**:
-    - 인용문 복사(V1)에서 색인 선택 및 로컬 결정론적 구체화(V2 Evidence Reference)로의 성공적 전환.
-    - OpenAI, Anthropic, DeepSeek, Groq 전용 정규화 와이어 어댑터 구축.
-  - **비용 결산 및 구 지표 폐기**:
-    - Stage 1 승인 한도 $2.00 중 실제 실측 누적 지출 $0.12704 USD로 경제적 완결.
-    - 구 토폴로지 기준 기계적 잔여 48회 지표 공식 폐기(`DEPRECATED_OBSOLETE_TOPOLOGY`).
-  - **Stage 2 Screening 6개 GEN 후보 확정**:
-    - 프로덕션/품질: `gpt-5.6-luna`, `gpt-5.6-sol`, `claude-haiku-4-5-20251001`, `claude-sonnet-5`
-    - 연구용 챌린저: `deepseek-flash`, `openai/gpt-oss-120b`
-    - 예비군 보존: `deepseek-v4-pro`, `openai/gpt-oss-20b`, `mistral-small-2603`, `qwen3.7-plus`
-  - **보고서 발행**: `docs/P1B_STAGE1_CLOSEOUT.md`, `docs/P1B_STAGE2_SCREENING_PLAN.md`
+  - **ASR 쇼트리스트 교정**: Stage 1 실측 계약 검증이 완료된 `gpt-transcribe` ($0.0045/분) 및 `gpt-4o-mini-transcribe` ($0.0030/분) 확정.
+  - **로컬 ASR 베이스라인 확정**: `android-speech-recognizer` (온디바이스 가용성 및 동일 음성 주입 검증 시 `COMPARABLE`, 미검증 시 `NOT_COMPARABLE`, Stage 2 비차단). 미구현된 Whisper 베이스라인 일체 배제.
+  - **Stage 1 실측 지출 계보 (Provenance) 확정**: 9개 실행 아티팩트로부터 직접 도출된 실측 원장 총계 **$0.12704 USD** 검증.
+  - **실전 분석 8개 픽스처 전면 고정**: `FIX-KO-01`, `FIX-KO-03`, `FIX-EN-01`, `FIX-EN-03`, `FIX-MIX-01`, `FIX-MIX-08`, `FIX-MIX-14`, `FIX-MIX-16` 사전 고정 및 커버리지/메타데이터 완비 (체리피킹 원천 차단).
+  - **2단계 평가 구조 확립**: Machine Hard Gates (결정론적 관문 8종) + Quality Review (1–5 척도 앵커 정의 7개 차원).
+  - **할루시네이션 심각도 분리**: `NONE`, `MINOR`, `MAJOR`, `CRITICAL` 4단계 체계 (CRITICAL은 validated success 즉시 탈락).
+  - **휴먼 블라인드 리뷰 워크로드 사전 확정**: 총 120개 결과물 (AnswerGen 12개 픽스처 × 6모델 = 72개 + PracticeAnalysis 8개 픽스처 × 6모델 = 48개). 공급사/모델/비용/지연시간 완전 은닉 블라인드 패킷 구조화.
+  - **모델 레벨 다차원 메트릭**: 신뢰성, 품질, 지연시간, 비용 4개 축 독립 평가 (임의의 가중치 합산 총점 금지).
+  - **연구용 모델(`deepseek-flash`, `openai/gpt-oss-120b`) 거버넌스**: 동일 품질 루브릭 평가하되 `RESEARCH_ONLY` 라벨 유지 (프로덕션 자동 승격 불가, 실제 오디오 전송 절대 금지).
+  - **Jev 의사결정 레이블 연계 스키마 구축**: Stage 2 완료 후 Jev 레이블 산출 시퀀스 고정.
 - **외부 경계 및 무과금 준수**:
-  - Stage 1 승인 scope 공식 종료, Stage 2 `NOT_STARTED` 유지 (추가 외부 호출 0건, $0.00 유지).
+  - 신규 외부 추론 호출 0건, 추가 비용 $0.00, Stage 2 승인 플래그 `STAGE2_USER_BUDGET_APPROVED = false` 유지.
 
 ## 4. 남은 V1 기능 (P1B 완료 이후 마일스톤)
 - P1B Stage 2 (Screening) 280회 호출 실행 (사용자 별도 예산 승인 후)
@@ -80,8 +76,9 @@
 
 ## 6. 다음 작업 (Next Step)
 - 사용자로부터 **P1B Stage 2 Screening 실행 승인** 획득:
-  - 후보군: GEN 6개 모델 + ASR 2개 모델
+  - 후보군: GEN 6개 모델 + ASR 2개 모델 (`gpt-transcribe`, `gpt-4o-mini-transcribe`)
   - 호출 매트릭스: 총 280회 외부 추론 (GEN 240회 + ASR 40회, 자동 재시도 0회)
+  - 휴먼 블라인드 리뷰: 사전 고정 120개 결과물
   - 예산 하드 캡: **$2.50 USD** (예상 비용 ~$1.21 USD, 보수적 봉투 ~$1.94 USD)
   - 데이터 경계: 연구용 모델(DeepSeek/Groq) 비식별 텍스트 전용, 실제 오디오 전송 절대 금지
 - 사용자 승인 완료 시 Stage 2 Screening 스크립트 작성 및 단계적 실행 착수

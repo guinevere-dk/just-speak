@@ -276,8 +276,11 @@ Stage 1 카나리아에서 실측된 토큰 및 단가를 직접 대입하여 �
 >    - 프로덕션/품질: `gpt-5.6-luna`, `gpt-5.6-sol`, `claude-haiku-4-5-20251001`, `claude-sonnet-5`
 >    - 연구용 챌린저: `deepseek-flash`, `openai/gpt-oss-120b`
 > 3. **예비군 유보 확인 (4개 모델)**: `deepseek-v4-pro`, `openai/gpt-oss-20b`, `mistral-small-2603`, `qwen3.7-plus`
-> 4. **Stage 2 ASR 후보군 (2개 모델)**: `gpt-4o-mini-transcribe`, `gpt-transcribe`
-> 5. **호출 수 매트릭스**: 총 280회 외부 추론 호출 (GEN 240회 + ASR 40회, 자동 재시도 0회).
-> 6. **예산 한도 승인**: 제안 하드 캡 **$2.50 USD** (예상 비용 ~$1.21 USD, 보수적 봉투 ~$1.94 USD).
-> 7. **연구용 모델 텍스트 전용 데이터 경계 확인**.
+> 4. **Stage 2 ASR 후보군 (2개 모델)**: `gpt-transcribe`, `gpt-4o-mini-transcribe`
+> 5. **로컬 베이스라인**: `android-speech-recognizer` (조건부 비교)
+> 6. **호출 수 매트릭스**: 총 280회 외부 추론 호출 (GEN 240회 + ASR 40회, 자동 재시도 0회).
+> 7. **휴먼 블라인드 리뷰**: 사전 고정 120개 결과물 (AnswerGen 72개 + PracticeAnalysis 48개).
+> 8. **예산 한도 승인**: 제안 하드 캡 **$2.50 USD** (예상 비용 ~$1.21 USD, 보수적 봉투 ~$1.94 USD).
+> 9. **연구용 모델 텍스트 전용 데이터 경계 확인** (오디오 전송 절대 금지).
+
 

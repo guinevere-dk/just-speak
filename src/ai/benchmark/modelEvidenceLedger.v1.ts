@@ -507,17 +507,17 @@ function getCandidateNotes(modelId: string, status: CandidateStatusVocabulary): 
     case 'gpt-5.6-luna':
       return 'Production Candidate. Contract V2 100% pass on single-fixture canary. Low-cost primary tier.';
     case 'gpt-5.6-sol':
-      return 'Quality Reference. Contract V2 100% pass on single-fixture canary. High-accuracy gold benchmark.';
+      return 'Quality Reference. Contract V2 100% pass on single-fixture canary. Flagship reasoning tier.';
     case 'claude-haiku-4-5-20251001':
-      return 'Production Candidate. Contract V2 normalized wire-schema 100% pass. Fast and low-cost.';
+      return 'Production Candidate. Contract V2 normalized wire-schema 100% pass. Low-cost primary tier.';
     case 'claude-sonnet-5':
-      return 'Quality Reference. Contract V2 normalized wire-schema 100% pass. Deep reasoning reference.';
+      return 'Quality Reference. Contract V2 normalized wire-schema 100% pass. Flagship reasoning tier.';
     case 'deepseek-flash':
-      return 'Research Only. Contract V2 & Practice Analysis 100% pass (2/2). Fastest response, lowest cost ($0.00062/gen).';
+      return 'Research Only. Contract V2 & Practice Analysis 100% pass (2/2). Cost-challenger tier ($0.00062/gen).';
     case 'deepseek-v4-pro':
-      return 'Research Only. Contract V2 & Practice Analysis 100% pass (2/2). Strong reasoning, cost $0.00218/gen.';
+      return 'Research Only. Contract V2 & Practice Analysis 100% pass (2/2). Redundant tier with Flash ($0.00218/gen).';
     case 'openai/gpt-oss-120b':
-      return 'Research Only. Contract V2 & Practice Analysis 100% pass (2/2). Groq LPU speed, cost $0.00061/gen.';
+      return 'Research Only. Contract V2 & Practice Analysis 100% pass (2/2) via Groq JSON mode. Cost $0.00061/gen.';
     case 'openai/gpt-oss-20b':
       return 'Research Only. Practice Analysis PASS (1/1, $0.00022), Answer Generation HTTP 400 (Contract Unstable on strict schema).';
     case 'mistral-small-2603':

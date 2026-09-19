@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-09-19T12:23:29.261Z",
+  "generated_at": "2026-09-19T12:48:22.618Z",
   "total_entries": 26,
   "cumulative_observed_spend_usd": 0.12704,
   "stage1_hard_cap_usd": 2,
@@ -502,7 +502,7 @@
     {
       "entry_id": "stage1_qwen_retest_1789820583369_call_1",
       "run_id": "stage1_qwen_retest_1789820583369",
-      "timestamp": "2026-09-19T12:23:29.261Z",
+      "timestamp": "2026-09-19T12:48:22.618Z",
       "provider": "alibaba",
       "model_id": "qwen3.7-plus",
       "operation": "answer_generation",
@@ -715,7 +715,7 @@
         ],
         "last_status": "PASS"
       },
-      "notes": "Quality Reference. Contract V2 100% pass on single-fixture canary. High-accuracy gold benchmark."
+      "notes": "Quality Reference. Contract V2 100% pass on single-fixture canary. Flagship reasoning tier."
     },
     "claude-haiku-4-5-20251001": {
       "provider": "anthropic",
@@ -746,7 +746,7 @@
         ],
         "last_status": "PASS"
       },
-      "notes": "Production Candidate. Contract V2 normalized wire-schema 100% pass. Fast and low-cost."
+      "notes": "Production Candidate. Contract V2 normalized wire-schema 100% pass. Low-cost primary tier."
     },
     "claude-sonnet-5": {
       "provider": "anthropic",
@@ -777,7 +777,7 @@
         ],
         "last_status": "PASS"
       },
-      "notes": "Quality Reference. Contract V2 normalized wire-schema 100% pass. Deep reasoning reference."
+      "notes": "Quality Reference. Contract V2 normalized wire-schema 100% pass. Flagship reasoning tier."
     },
     "deepseek-flash": {
       "provider": "deepseek",
@@ -808,7 +808,7 @@
         ],
         "last_status": "PASS"
       },
-      "notes": "Research Only. Contract V2 & Practice Analysis 100% pass (2/2). Fastest response, lowest cost ($0.00062/gen)."
+      "notes": "Research Only. Contract V2 & Practice Analysis 100% pass (2/2). Cost-challenger tier ($0.00062/gen)."
     },
     "deepseek-v4-pro": {
       "provider": "deepseek",
@@ -839,7 +839,7 @@
         ],
         "last_status": "PASS"
       },
-      "notes": "Research Only. Contract V2 & Practice Analysis 100% pass (2/2). Strong reasoning, cost $0.00218/gen."
+      "notes": "Research Only. Contract V2 & Practice Analysis 100% pass (2/2). Redundant tier with Flash ($0.00218/gen)."
     },
     "openai/gpt-oss-120b": {
       "provider": "groq",
@@ -870,7 +870,7 @@
         ],
         "last_status": "PASS"
       },
-      "notes": "Research Only. Contract V2 & Practice Analysis 100% pass (2/2). Groq LPU speed, cost $0.00061/gen."
+      "notes": "Research Only. Contract V2 & Practice Analysis 100% pass (2/2) via Groq JSON mode. Cost $0.00061/gen."
     },
     "openai/gpt-oss-20b": {
       "provider": "groq",
