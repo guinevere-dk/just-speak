@@ -1,13 +1,14 @@
 # P1B_BENCHMARK_PROTOCOL.md — ‘그냥 말해’ AI 모델 품질·비용 벤치마크 프로토콜
 
 - **문서 ID**: `JM-P1B-BENCHMARK-PROTOCOL`
-- **작성일자**: 2026-09-18 (v1.2 Compliance & Cost Patch)
+- **작성일자**: 2026-09-19 (v1.3 Stage 1 Closeout & Stage 2 Screening Design)
 - **대상 브랜치**: `p1-ai-quality-spike`
 - **기준 P0 태그**: `jm-p0-local-foundation-pass`
   - **Annotated Tag Object SHA**: `130b8ceb54853bd3514201ed96759880e3c2c493`
   - **Current Tag Target Commit SHA**: `110de15052a3c9ba25c4c6a58bb23114241203f5` (`110de15`)
 - **기준 P1A 커밋**: `d812900`
-- **현 상태**: **`P1B_READY_FOR_USER_BUDGET_APPROVAL` (실제 외부 API 호출 0건 / 비용 0원 유지 / 사용자 예산 및 데이터 처리 승인 대기)**
+- **Stage 1 공식 상태**: **`P1B_STAGE1 = PASS_WITH_EVOLVED_PROTOCOL` (스모크/카나리아 공식 종료, 누적 지출 $0.12704 USD)**
+- **Stage 2 현 상태**: **`STAGE2 = NOT_STARTED` (Screening 280회 매트릭스 설계 완료, 제안 예산 $2.50 USD, 사용자 사전 승인 대기)**
 
 ---
 
@@ -201,89 +202,82 @@
 
 ---
 
-## 8. 호출 수 매트릭스 및 과금 단위 분리 (Billable Call Matrix)
+## 8. 호출 수 매트릭스 및 단계별 실행 구조 (Call Matrix & Stage Architecture)
 
-Google 연구 전용 모델을 기본 매트릭스에서 제외하고, 상용 프로덕션 적격 후보군만을 기준으로 재산출한다.
+초기 58회 단순 반복 설계는 인용문 직접 복사(V1) 계약 및 구 토폴로지를 가정한 것이었으며, Evidence Reference V2 계약 확립, 프로바이더 와이어 어댑터 구축, 멀티 챌린저 카나리아 검증을 거치며 진화하였습니다. 이에 따라 **Stage 1은 `PASS_WITH_EVOLVED_PROTOCOL`로 공식 종료**되었으며, 과거의 단순 잔여 48회 지표는 공식 폐기(`DEPRECATED_OBSOLETE_TOPOLOGY`)되었습니다.
 
-### 8.1 단계별 호출 수 매트릭스
+### 8.1 확정된 단계별 실행 매트릭스
 
-| 실행 지표 | Stage 1 (Smoke) | Stage 2 (Screening) | Stage 3 (Confirmation) |
+| 실행 지표 | Stage 1 (Smoke / Canary) — **종료됨** | Stage 2 (Screening) — **설계 확정** | Stage 3 (Confirmation) — **예정** |
 |---|---|---|---|
-| 대상 ASR 클립 수 | 5개 | 20개 (`AUDIO_GOLD_CORPUS_V1` 전수) | 20개 |
-| 대상 GEN 픽스처 수 | 8개 | 32개 (`TEXT_GOLD_CORPUS_V1` 전수) | 60개 (확장) |
-| **BILLABLE_CLOUD_ASR_CALLS** | **10회** (5클립 × 2클라우드 ASR) | **40회** (20클립 × 2클라우드 ASR) | **40회** (20클립 × 2선별) |
-| **LOCAL_ASR_RUNS** (무과금) | **최대 5회** (가용성 실패 시 0/NOT_AVAILABLE) | **최대 20회** | **20회** |
-| **BILLABLE_GEN_GENERATE_ANSWER** | **32회** (8픽스처 × 4모델) | **128회** (32픽스처 × 4모델) | **240회** (60케이스 × 2모델 × 2스타일) |
-| **BILLABLE_GEN_ANALYZE_PRACTICE** | **16회** (4연습 × 4모델) | **32회** (8연습 × 4모델) | **60회** (30연습 × 2모델) |
-| **TOTAL_BILLABLE_EXTERNAL_CALLS** | **58회** (ASR 10 + GEN 48) | **200회** (ASR 40 + GEN 160) | **340회** (ASR 40 + GEN 300) |
-| **TOTAL_LOCAL_RUNS** | **최대 5회** | **최대 20회** | **20회** |
+| 상태 | **공식 종료 (`PASS_WITH_EVOLVED_PROTOCOL`)** | **`NOT_STARTED` (승인 대기)** | `NOT_STARTED` |
+| 대상 ASR 클립 수 | 1개 (AUD-KO-01 카나리아 실측 완료) | 20개 (`AUDIO_GOLD_CORPUS_V1` 전수) | 20개 |
+| 대상 GEN 픽스처 수 | 2개 (FIX-KO-01, FIX-KO-02 카나리아) | 32개 (`TEXT_GOLD_CORPUS_V1` 전수) | 60개 (확장) |
+| 대상 GEN 모델 수 | 10개 (챌린저 포함 전수 카나리아 검증) | **6개 확정** (4 프로덕션/품질 + 2 연구용) | 2개 (최종 선별) |
+| **BILLABLE_CLOUD_ASR_CALLS** | **2회** (실측 완료) | **40회** (20클립 × 2개 클라우드 모델) | **40회** |
+| **LOCAL_ASR_RUNS** (무과금) | 0회 (검증 인프라 구축 완료) | 최대 20회 (`NOT_COMPARABLE` 시 비차단) | 20회 |
+| **BILLABLE_GEN_ANSWER_GENERATION** | **14회** (다양한 V2 카나리아 실측) | **192회** (32픽스처 × 6모델) | 120회 (30픽스처 × 2모델 × 2스타일) |
+| **BILLABLE_GEN_PRACTICE_ANALYSIS** | **10회** (실측 완료) | **48회** (8대표 픽스처 × 6모델) | 60회 (30연습 × 2모델) |
+| **TOTAL_EXTERNAL_INFERENCE_CALLS** | **26회** (실측 완료, 원장 보존) | **280회** (GEN 240 + ASR 40) | 220회 (GEN 180 + ASR 40) |
+| **실제/예상 지출 비용** | **실측 $0.12704 USD (승인 $2.00 한도 내)** | **예상 $1.21 USD (제안 캡 $2.50 USD)** | 예상 ~$1.80 USD 이하 |
 
 ---
 
-## 9. 결정론적 비용 봉투 추정 (Deterministic Cost Estimation with Envelopes)
+## 9. 실측 기반 비용 추정 및 Stage 2 예산 제안
 
-### 9.1 비용 산정 기본 가정
-1. **ASR 비용 가정**:
-   - Stage 1 (5개 클립): 약 1.1분.
-   - Stage 2 (20개 클립): 약 4.4분.
-   - 분당 단가: `gpt-transcribe` $0.0045, `gpt-4o-mini-transcribe` $0.0030.
-2. **GEN 토큰 봉투 (`COST_ENVELOPE_ASSUMPTIONS`)**:
-   - `GENERATE_ANSWER`: 입력 1,000 토큰, 출력 1,200 토큰.
-   - `ANALYZE_PRACTICE`: 입력 1,200 토큰, 출력 1,000 토큰.
-   - 4개 프로덕션 모델: `gpt-5.6-luna` ($0.20/$1.20), `gpt-5.6-sol` ($4.00/$20.00), `claude-haiku-4-5` ($1.00/$5.00), `claude-sonnet-5` ($2.00/$10.00).
+### 9.1 카나리아 실측치 기반 Stage 2 예상 비용 (`calculateStage2TotalExpectedCostUsd`)
+Stage 1 카나리아에서 실측된 토큰 및 단가를 직접 대입하여 산출:
+- **`gpt-5.6-luna`**: (32 × $0.00066) + (8 × $0.00067) = **$0.02648 USD**
+- **`gpt-5.6-sol`**: (32 × $0.012096) + (8 × $0.00694) = **$0.44259 USD**
+- **`claude-haiku-4-5-20251001`**: (32 × $0.004729) + (8 × $0.00322) = **$0.17709 USD**
+- **`claude-sonnet-5`**: (32 × $0.012572) + (8 × $0.00785) = **$0.46510 USD**
+- **`deepseek-flash`**: (32 × $0.001159) + (8 × $0.000917) = **$0.04442 USD**
+- **`openai/gpt-oss-120b`**: (32 × $0.000609) + (8 × $0.000479) = **$0.02332 USD**
+- **GEN 소계 (240회)**: **$1.17901 USD**
+- **ASR 소계 (40회)**: 20개 클립 (약 4.4분) × 2개 모델 = **$0.03300 USD**
+- **Stage 2 총 예상 비용**: **$1.21201 USD** (~$1.21 USD)
 
-### 9.2 결정론적 계산 헬퍼 결과 (`calculateEstimatedEnvelopeCost`)
-
-코드 헬퍼 `calculateEstimatedEnvelopeCost(stageNumber)`를 통해 도출된 정확한 비용 봉투:
-
-| 단계 | ASR 추정 비용 | GEN Generate 추정 비용 | GEN Analyze 추정 비용 | 총 추정 봉투 비용 (`ESTIMATED_ENVELOPE_COST`) |
-|---|---|---|---|---|
-| **Stage 1 (Smoke)** | $0.00825 | $0.40512 | $0.17936 | **~$0.59 USD** ($0.59273) |
-| **Stage 2 (Screening)** | $0.03300 | $1.62048 | $0.35872 | **~$2.01 USD** ($2.01220) |
-| **Stage 3 (Confirmation)** | ~$0.038 | ~$1.800 | ~$0.662 | **~$2.50 USD** 이하 (Shortlist 2개 모델) |
-
-> [!NOTE]
-> `ESTIMATED_ENVELOPE_COST`는 하드 청구 상한이 아닌 표준 토큰 봉투 기준의 **예상 기준치**입니다.
-> Smoke(Stage 1) 완료 후 실제 실측 텔레메트리(actual tokens & cost)를 바탕으로 Stage 2 예상치를 보정합니다.
+### 9.2 보수적 비용 봉투 및 제안 예산 상한 (`PROPOSED_STAGE2_BUDGET_CAP_USD`)
+- **보수적 안전 봉투**: 긴 텍스트 발화 및 토큰 길이 분산(1.6배) 적용 시 **~$1.94 USD**.
+- **제안 예산 하드 캡**: **$2.50 USD**.
+- **미사용 예산 처리 원칙**: Stage 1 미사용분($1.87296 USD)은 Stage 2로 자동 이월되지 않으며, 사용자 명시적 승인에 의해서만 Stage 2가 활성화됩니다.
 
 ---
 
-## 10. 공급사별 데이터 처리 정책 및 사실 관계 교정 (Data Handling Facts)
+## 10. 연구 전용 모델 데이터 경계 및 공급사 데이터 처리 정책
 
-### 10.1 Google Gemini API (Data Handling Facts)
-- **Paid Services**: 고객의 프롬프트와 응답을 Google 모델 학습 또는 서비스 개선에 사용하지 않음. 다만 남용 모니터링(Abuse Monitoring)을 위한 제한적 로깅이 발생할 수 있음. 따라서 **"Paid Tier = guaranteed Zero Data Retention"으로 동일시하지 않음**.
-- **Unpaid Services**: 입력 및 출력이 제품 개선 및 기계학습 모델 개발에 활용될 수 있으며, 인간 검수자(Human Reviewer)가 열람할 수 있음. 따라서 실제 개인 음성 데이터를 전송하는 것은 절대 금지됨.
-- **적격성**: Google 모델은 현재 제품의 만 19세 미만 지원 요구사항과 상충하여 상용 프로덕션 후보에서 제외됨.
+### 10.1 연구 전용(Research-Only) 모델 경계 (`deepseek-flash`, `openai/gpt-oss-120b`)
+1. **텍스트 전용**: `TEXT_GOLD_CORPUS_V1` 비식별 벤치마크 합성 텍스트만 전송.
+2. **음성 전송 절대 금지**: 실제 음성 데이터는 OpenAI ASR 엔드포인트에만 전송되며, 연구용 공급사에는 바이트나 URL을 일절 전송하지 않음.
+3. **개인정보 및 프로덕션 트래픽 금지**: 실제 사용자 개인정보나 운영 트래픽 라우팅 금지.
 
-### 10.2 OpenAI API
-- **정책**: API 엔드포인트(`v1/audio/transcriptions`, `v1/chat/completions`)를 통한 데이터는 기본적으로 모델 학습에 사용되지 않음.
-- **보관**: 남용 모니터링을 위해 최대 30일간 보관 후 자동 영구 삭제됨.
-
-### 10.3 Anthropic API
-- **정책**: 상용 API를 통해 제공된 고객 입력 및 출력은 모델 학습에 사용되지 않음.
-- **보관**: Trust & Safety 모니터링을 위해 최대 30일간 보관 후 삭제됨.
+### 10.2 상용 프로덕션 후보 데이터 처리
+- **OpenAI / Anthropic**: 상용 API를 통한 프롬프트/응답은 모델 학습에 사용되지 않으며, 30일 남용 모니터링 후 영구 삭제됨.
 
 ---
 
-## 11. 통계적 한계 및 해석 지침 (Statistical Limitations)
+## 11. 통계적 한계, 품질 루브릭 및 보고 규약
 
-- **`0 / N observed critical failures` 표기 준수**:
-  - 표본 N개에서 치명적 오류가 관측되지 않았다는 사실(`OBSERVED_CRITICAL_ERRORS == 0`)을 "실제 운영 환경에서 오류율 0.00%"로 과대 해석하지 않는다.
-  - Smoke 단계의 관측치는 SDK/계약 호환성 검증 목적이며, Screening 단계의 20/32개 표본을 통해서도 신뢰구간의 통계적 한계를 인지한다.
+- **치명적 오류 표기**: 반드시 **`0 / N observed critical failures`** 형태 준수 ("오류율 0%" 단정 금지).
+- **하드 게이트**: HTTP 200, 스키마 유효성, V2 계약 유효성, 금지된 추론 차단, 의미 반전 차단.
+- **ASR 평가**: A1~A7 평가 및 A7 SEMANTIC_REVERSAL 치명적 실패 오버라이드 유지.
+- **Jev 의사결정 모델 평가**: Stage 2 완료 후 품질 및 오류 레이블이 확정된 데이터셋 위에서만 실행 (Stage 2 이전 실행 차단).
 
 ---
 
-## 12. 최종 사용자 사전 승인 요건 (Approval Checklist)
+## 12. Stage 2 사용자 사전 승인 요건 (Stage 2 Approval Checklist)
 
 > [!IMPORTANT]
-> **본 작업(JM-P1B-COMPLIANCE-COST-PATCH)은 외부 추론 API 호출을 일절 수행하지 않고 정지합니다 ($0.00 spend).**
+> **현재 런타임 상태: `STAGE2_STATUS = NOT_STARTED` (외부 추론 호출 0회, 비용 $0.00 유지)**
 > 
-> 실제 유료 벤치마크 시작 전 사용자가 승인해야 할 항목:
-> 1. **ASR 후보군**: 클라우드 2개(`gpt-transcribe`, `gpt-4o-mini-transcribe`) + 로컬 1개(`android-speech-recognizer`)
-> 2. **GEN 후보군**: 4개 상용 적격 모델 (`gpt-5.6-luna`, `gpt-5.6-sol`, `claude-haiku-4-5-20251001`, `claude-sonnet-5`)
-> 3. **Google 모델의 RESEARCH_ONLY 분류 확인**: 미성년자 지원 불가로 프로덕션 위너 선정 대상에서 제외됨
-> 4. **Claude Sonnet 5 영구 단가($2.00 / $10.00) 확인**
-> 5. **Stage 1 (Smoke) 58회 호출 / ~$0.59 USD 예산 승인**
-> 6. **Stage 2 (Screening) 200회 호출 / ~$2.01 USD 예산 승인**
-> 7. **데이터 보존 조건(OpenAI/Anthropic 30일 abuse monitoring) 승인**
+> Stage 2 실행을 위해 필요한 사용자 사전 승인 항목:
+> 1. **Stage 1 공식 종료 확인**: `PASS_WITH_EVOLVED_PROTOCOL` (실제 지출 $0.12704 USD 결산).
+> 2. **Stage 2 GEN 후보군 (6개 모델)**:
+>    - 프로덕션/품질: `gpt-5.6-luna`, `gpt-5.6-sol`, `claude-haiku-4-5-20251001`, `claude-sonnet-5`
+>    - 연구용 챌린저: `deepseek-flash`, `openai/gpt-oss-120b`
+> 3. **예비군 유보 확인 (4개 모델)**: `deepseek-v4-pro`, `openai/gpt-oss-20b`, `mistral-small-2603`, `qwen3.7-plus`
+> 4. **Stage 2 ASR 후보군 (2개 모델)**: `gpt-4o-mini-transcribe`, `gpt-transcribe`
+> 5. **호출 수 매트릭스**: 총 280회 외부 추론 호출 (GEN 240회 + ASR 40회, 자동 재시도 0회).
+> 6. **예산 한도 승인**: 제안 하드 캡 **$2.50 USD** (예상 비용 ~$1.21 USD, 보수적 봉투 ~$1.94 USD).
+> 7. **연구용 모델 텍스트 전용 데이터 경계 확인**.
 

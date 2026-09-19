@@ -782,7 +782,16 @@ export const EVIDENCE_CANARY_BUDGET_CAP_USD = 0.10;
 export const STAGE1_CUMULATIVE_HISTORIC_SPEND_USD = 0.05541; // $0.00562 (first paid run) + $0.04979 (canary run)
 export const STAGE1_CANONICAL_COMPLETED_CALLS = 10;
 export const STAGE1_TOTAL_PLANNED_CALLS = 58;
-export const STAGE1_REMAINING_CANONICAL_CALLS = 48; // 58 - 10 = 48
+
+/**
+ * @deprecated RETIRED METRIC.
+ * The original Stage 1 smoke design assumed a mechanical 58-call execution under quote-copy V1.
+ * Following protocol evolution to Contract V2 (Evidence Reference), provider-specific wire schemas,
+ * and multi-provider canaries, the remaining 48 calls represent an obsolete experiment topology.
+ * Stage 1 is officially closed as PASS_WITH_EVOLVED_PROTOCOL ($0.12704 spent out of $2.00 cap).
+ */
+export const STAGE1_REMAINING_CANONICAL_CALLS = 48; // Deprecated obsolete topology remainder
+export const STAGE1_REMAINING_CALLS_METRIC_STATUS = 'DEPRECATED_OBSOLETE_TOPOLOGY' as const;
 
 export interface Stage1EvidenceCanaryMatrixBreakdown {
   readonly gen_generate: {
@@ -6841,4 +6850,31 @@ export {
   buildCanonicalModelEvidenceLedger,
   writeCanonicalModelEvidenceLedger,
 } from './modelEvidenceLedger.v1';
+
+// Re-export Stage 2 Design & Stage 1 Closeout
+export {
+  STAGE1_CLOSEOUT_STATUS,
+  STAGE1_CLOSEOUT_AUDIT,
+  STAGE1_OBSOLETE_REMAINING_48_CALLS_STATUS,
+  STAGE2_GEN_SCREENING_MODELS,
+  STAGE2_PRODUCTION_QUALITY_GEN_MODELS,
+  STAGE2_RESEARCH_ONLY_GEN_MODELS,
+  STAGE2_ASR_SCREENING_MODELS,
+  STAGE2_LOCAL_ASR_BASELINE,
+  STAGE2_RESERVE_MODELS,
+  STAGE2_GEN_ANSWER_CALLS,
+  STAGE2_GEN_PRACTICE_CALLS,
+  STAGE2_GEN_TOTAL_CALLS,
+  STAGE2_ASR_TOTAL_CALLS,
+  STAGE2_TOTAL_EXTERNAL_CALLS,
+  getStage2MatrixBreakdown,
+  calculateStage2GenExpectedCostUsd,
+  calculateStage2AsrExpectedCostUsd,
+  calculateStage2TotalExpectedCostUsd,
+  getStage2CostEnvelopeEstimate,
+  PROPOSED_STAGE2_BUDGET_CAP_USD,
+  STAGE2_DEFAULT_APPROVAL_GATE,
+  validateStage2DataBoundary,
+  canRunJevBenchmark,
+} from './stage2Design.v1';
 

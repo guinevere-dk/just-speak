@@ -1,6 +1,6 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
-- **최종 업데이트**: 2026-09-18
+- **최종 업데이트**: 2026-09-19
 - **현재 브랜치**: `p1-ai-quality-spike`
 
 ## 1. P0 단계: JM-P0-CLOSEOUT (Android 로컬 학습 기반 수용 기준 실증 완료)
@@ -44,31 +44,31 @@
   - 외부 유료 AI API 호출 0건, API 키 요구/저장 없음, 비용 0원 유지
   - P0 SQLite DB 스키마 및 Git 태그(`jm-p0-local-foundation-pass`) 불변 유지
 
-## 3. P1B 단계: JM-P1B-STAGE1-DURABLE-AUDIO-EXPORT (오디오 영속화, SAF 번들 내보내기 및 PC 가져오기 구축)
-- **상태**: **`P1B_DURABLE_AUDIO_EXPORT_INFRASTRUCTURE_READY` (오디오 영속화 및 SAF 내보내기/PC 가져오기 인프라 구축 완료)**
-- **커밋**: `19e324d` (`fix(ai): correct adb binary path in importStage1AudioBundle`), `ccb4c31` (`feat(ai): persist and export P1B stage1 audio bundle`)
+## 3. P1B 단계: JM-P1B-STAGE1-CLOSEOUT (Stage 1 스모크/카나리아 공식 종료 및 토폴로지 확립)
+- **상태**: **`P1B_STAGE1_PASS_WITH_EVOLVED_PROTOCOL` (Stage 1 스모크/카나리아 공식 종료, 누적 지출 $0.12704 USD)**
+- **커밋**: `47e47ac` (`test(ai): record Qwen final targeted retest`), `bb09965` (`fix(ai): correct Qwen workspace identity and canonical ledger`)
 - **완료 범위**:
-  - **컴포넌트 휘발성 버그 진단 (`CAPTURE_STATE_WAS_EPHEMERAL`)**:
-    - `DevAudioCaptureScreen.tsx`에서 검수 상태 및 전사 텍스트가 React `useState` 메모리에만 존재하여 앱 재로드 시 리셋되던 문제 진단.
-  - **오디오 캡처 영속화 서비스 구현 (`src/ai/benchmark/stage1CaptureStorage.ts`)**:
-    - 앱 문서 디렉터리(`just-speak-benchmark/stage1_capture_state.json`)에 피스처별 상태, 실제 음성 URI, 전사 텍스트, 시간, 바이트 크기, 필수 보존 토큰 상태 즉시 직렬화 저장.
-    - 앱 재시작 시 자동 복원 및 물리 파일 유실(`NEEDS_RECAPTURE`), 전사 누락(`NEEDS_HUMAN_REVERIFICATION`) 자동 감지.
-  - **Android Storage Access Framework (SAF) 내보내기 구현 (`src/ai/benchmark/stage1BundleExporter.ts`)**:
-    - 5개 피스처가 모두 `HUMAN_VERIFIED`이고 유효한 경우에만 동작하는 하드 게이트 적용.
-    - Android 시스템 디렉터리 피커(`requestDirectoryPermissionsAsync`)를 통해 사용자가 지정한 외부 폴더(`Download/just-speak-stage1/`)로 5개 `.m4a` 파일(바이트 원본)과 `stage1_gold_manifest.json` 내보내기.
-  - **PC 무결성 검증 및 로컬 가져오기 스크립트 구현 (`scripts/importStage1AudioBundle.ts`)**:
-    - 5개 오디오 존재 여부, 비어있지 않은 전사, SHA-256 해시 계산, `.local-ai-benchmark-audio/stage1/` 복사 및 Git 무시(`gitignore`) 확인.
-    - `--pull-adb` 옵션을 통해 `/sdcard/Download/just-speak-stage1/`에서 원클릭으로 직접 가져오기 지원.
-  - **자동화 테스트 슈트 확장**:
-    - 11개 스위트, 134개 테스트 전원 통과 (`tests/ai-quality/durableAudioExport.test.ts` 추가).
+  - **스모크/카나리아 목표 완결**:
+    - 공급사 연결성, 정확한 모델 ID, 공식 엔드포인트, 구조화된 출력(`json_schema`), 로컬 계약 검증 완료.
+  - **도메인 계약 토폴로지 진화**:
+    - 인용문 복사(V1)에서 색인 선택 및 로컬 결정론적 구체화(V2 Evidence Reference)로의 성공적 전환.
+    - OpenAI, Anthropic, DeepSeek, Groq 전용 정규화 와이어 어댑터 구축.
+  - **비용 결산 및 구 지표 폐기**:
+    - Stage 1 승인 한도 $2.00 중 실제 실측 누적 지출 $0.12704 USD로 경제적 완결.
+    - 구 토폴로지 기준 기계적 잔여 48회 지표 공식 폐기(`DEPRECATED_OBSOLETE_TOPOLOGY`).
+  - **Stage 2 Screening 6개 GEN 후보 확정**:
+    - 프로덕션/품질: `gpt-5.6-luna`, `gpt-5.6-sol`, `claude-haiku-4-5-20251001`, `claude-sonnet-5`
+    - 연구용 챌린저: `deepseek-flash`, `openai/gpt-oss-120b`
+    - 예비군 보존: `deepseek-v4-pro`, `openai/gpt-oss-20b`, `mistral-small-2603`, `qwen3.7-plus`
+  - **보고서 발행**: `docs/P1B_STAGE1_CLOSEOUT.md`, `docs/P1B_STAGE2_SCREENING_PLAN.md`
 - **외부 경계 및 무과금 준수**:
-  - 외부 유료 AI API 호출 0건, API 키 미사용, 실제 지출 $0.00 유지.
-  - Stage 1 실행 대기 및 Stage 2 `NOT_STARTED` 유지.
+  - Stage 1 승인 scope 공식 종료, Stage 2 `NOT_STARTED` 유지 (추가 외부 호출 0건, $0.00 유지).
 
 ## 4. 남은 V1 기능 (P1B 완료 이후 마일스톤)
-- P1B Stage 1 실제 네트워크 실행 (기기 번들 내보내기 -> PC 가져오기 -> 환경변수 설정 후)
-- P1B Stage 2 (Screening) 및 Stage 3 (Finalist) 단계적 실행
-- 최적 공급사 선정(ASR/GEN) 및 실서버 프롬프트/전사 연결
+- P1B Stage 2 (Screening) 280회 호출 실행 (사용자 별도 예산 승인 후)
+- P1B Stage 3 (Confirmation) 최종 후보 2종 대조군 확정
+- Jev 경량 의사결정 모델 평가 (Stage 2 레이블 산출 후)
+- 최적 공급사 선정(ASR/GEN) 및 앱 프롬프트/전사 실서버 연결
 - Google 로그인 및 계정 텍스트 동기화
 - 이용권 결제 및 이용량 원장 관리
 - 질문은행 확장 (300~500 핵심 질문 및 1,000+ 변형)
@@ -79,7 +79,10 @@
 - 정교한 카드 개봉/전환 시각 효과
 
 ## 6. 다음 작업 (Next Step)
-- 안드로이드 기기 화면에서 P1B Audio Capture 진입 후 5개 녹음 청취 및 검수 확정 -> "📦 Stage 1 번들 내보내기" 탭하여 `Download/just-speak-stage1`로 내보내기
-- PC에서 `npx ts-node scripts/importStage1AudioBundle.ts --pull-adb` 실행하여 `.local-ai-benchmark-audio/stage1/`로 무결성 검증 가져오기 완료
-- 터미널 환경변수 설정 후 58회 실측 스모크 벤치마크 실행 (`npx ts-node scripts/runStage1Benchmark.ts --execute`)
+- 사용자로부터 **P1B Stage 2 Screening 실행 승인** 획득:
+  - 후보군: GEN 6개 모델 + ASR 2개 모델
+  - 호출 매트릭스: 총 280회 외부 추론 (GEN 240회 + ASR 40회, 자동 재시도 0회)
+  - 예산 하드 캡: **$2.50 USD** (예상 비용 ~$1.21 USD, 보수적 봉투 ~$1.94 USD)
+  - 데이터 경계: 연구용 모델(DeepSeek/Groq) 비식별 텍스트 전용, 실제 오디오 전송 절대 금지
+- 사용자 승인 완료 시 Stage 2 Screening 스크립트 작성 및 단계적 실행 착수
 
