@@ -575,7 +575,7 @@ describe('JM-P1B Benchmark Readiness & Integrity Suite (Re-audited v1.1)', () =>
     test('OpenAI candidate execution profiles enforce minimal reasoning ("none") and structured output', () => {
       const lunaProfile = getStage1ExecutionProfile('gpt-5.6-luna', 'answer_generation');
       expect(lunaProfile.model_id).toBe('gpt-5.6-luna');
-      if ('reasoning_effort' in lunaProfile) {
+      if ('max_output_tokens' in lunaProfile && 'reasoning_effort' in lunaProfile) {
         expect(lunaProfile.reasoning_effort).toBe('none');
         expect(lunaProfile.structured_output).toBe(true);
         expect(lunaProfile.max_output_tokens).toBe(1200);
@@ -586,7 +586,7 @@ describe('JM-P1B Benchmark Readiness & Integrity Suite (Re-audited v1.1)', () =>
 
       const solProfile = getStage1ExecutionProfile('gpt-5.6-sol', 'practice_analysis');
       expect(solProfile.model_id).toBe('gpt-5.6-sol');
-      if ('reasoning_effort' in solProfile) {
+      if ('max_output_tokens' in solProfile && 'reasoning_effort' in solProfile) {
         expect(solProfile.reasoning_effort).toBe('none');
         expect(solProfile.structured_output).toBe(true);
         expect(solProfile.max_output_tokens).toBe(1000);

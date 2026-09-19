@@ -89,6 +89,9 @@ import {
   CHALLENGER_CANARY_ESTIMATED_ENVELOPE_COST_USD,
   getStage1ChallengerCanaryMatrixBreakdown,
   buildStage1ChallengerCanaryMatrix,
+  buildMistralChatPayload,
+  buildGroqChatPayload,
+  buildQwenChatPayload,
   verifyMistralModelsAvailable,
   verifyGroqModelsAvailable,
   verifyAlibabaModelsAvailable,
@@ -1629,23 +1632,92 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
     test('Execution profiles are correctly configured for all 4 challenger models via getStage1ExecutionProfile', () => {
       const pMistral = getStage1ExecutionProfile('mistral-small-2603', 'answer_generation');
       expect(pMistral.model_id).toBe('mistral-small-2603');
+      expect((pMistral as any).reasoning_effort).toBe('none');
       expect((pMistral as any).structured_output).toBe(true);
       expect((pMistral as any).max_tokens).toBe(1200);
 
       const pGroq20 = getStage1ExecutionProfile('openai/gpt-oss-20b', 'practice_analysis');
       expect(pGroq20.model_id).toBe('openai/gpt-oss-20b');
+      expect((pGroq20 as any).reasoning_effort).toBe('low');
+      expect((pGroq20 as any).reasoning_effort).not.toBe('none');
       expect((pGroq20 as any).structured_output).toBe(true);
       expect((pGroq20 as any).max_tokens).toBe(1000);
 
       const pGroq120 = getStage1ExecutionProfile('openai/gpt-oss-120b', 'answer_generation');
       expect(pGroq120.model_id).toBe('openai/gpt-oss-120b');
+      expect((pGroq120 as any).reasoning_effort).toBe('low');
+      expect((pGroq120 as any).reasoning_effort).not.toBe('none');
       expect((pGroq120 as any).structured_output).toBe(true);
       expect((pGroq120 as any).max_tokens).toBe(1200);
 
       const pQwen = getStage1ExecutionProfile('qwen3.7-plus', 'answer_generation');
       expect(pQwen.model_id).toBe('qwen3.7-plus');
+      expect((pQwen as any).enable_thinking).toBe(false);
+      expect((pQwen as any).reasoning_effort).toBeUndefined();
       expect((pQwen as any).structured_output).toBe(true);
       expect((pQwen as any).max_tokens).toBe(1200);
+    });
+
+    test('buildMistralChatPayload generates Chat Completions contract with reasoning_effort=none and JSON Schema', () => {
+      const fixtureGen = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-01')!;
+      const fixtureAnalyze = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-02')!;
+
+      const resGen = buildMistralChatPayload(CHALLENGER_PLANNED_CANARY_MATRIX[0], fixtureGen);
+      expect(resGen.endpoint).toBe('https://api.mistral.ai/v1/chat/completions');
+      expect(resGen.payload.model).toBe('mistral-small-2603');
+      expect(resGen.payload.reasoning_effort).toBe('none');
+      expect(resGen.payload.max_tokens).toBe(1200);
+      expect(resGen.payload.response_format.type).toBe('json_schema');
+      expect(resGen.payload.response_format.json_schema.name).toBe('answer_generation_v2');
+      expect(resGen.payload.response_format.json_schema.strict).toBe(true);
+      expect(resGen.payload.response_format.json_schema.schema).toBeDefined();
+
+      const resAnalyze = buildMistralChatPayload(CHALLENGER_PLANNED_CANARY_MATRIX[1], fixtureAnalyze);
+      expect(resAnalyze.endpoint).toBe('https://api.mistral.ai/v1/chat/completions');
+      expect(resAnalyze.payload.model).toBe('mistral-small-2603');
+      expect(resAnalyze.payload.reasoning_effort).toBe('none');
+      expect(resAnalyze.payload.max_tokens).toBe(1000);
+      expect(resAnalyze.payload.response_format.json_schema.name).toBe('practice_analysis');
+    });
+
+    test('buildGroqChatPayload generates Groq Chat Completions contract with reasoning_effort=low and strict JSON Schema', () => {
+      const fixtureGen = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-01')!;
+      const fixtureAnalyze = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-02')!;
+
+      const res20b = buildGroqChatPayload(CHALLENGER_PLANNED_CANARY_MATRIX[2], fixtureGen);
+      expect(res20b.endpoint).toBe('https://api.groq.com/openai/v1/chat/completions');
+      expect(res20b.payload.model).toBe('openai/gpt-oss-20b');
+      expect(res20b.payload.reasoning_effort).toBe('low');
+      expect(res20b.payload.reasoning_effort).not.toBe('none');
+      expect(res20b.payload.response_format.type).toBe('json_schema');
+      expect(res20b.payload.response_format.json_schema.strict).toBe(true);
+
+      const res120b = buildGroqChatPayload(CHALLENGER_PLANNED_CANARY_MATRIX[5], fixtureAnalyze);
+      expect(res120b.endpoint).toBe('https://api.groq.com/openai/v1/chat/completions');
+      expect(res120b.payload.model).toBe('openai/gpt-oss-120b');
+      expect(res120b.payload.reasoning_effort).toBe('low');
+      expect(res120b.payload.max_tokens).toBe(1000);
+      expect(res120b.payload.response_format.json_schema.strict).toBe(true);
+    });
+
+    test('buildQwenChatPayload generates Qwen Singapore contract with enable_thinking=false and JSON Schema', () => {
+      const fixtureGen = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-01')!;
+      const fixtureAnalyze = BENCHMARK_FIXTURES.find(f => f.fixture_id === 'FIX-KO-02')!;
+
+      const resGen = buildQwenChatPayload(CHALLENGER_PLANNED_CANARY_MATRIX[6], fixtureGen);
+      expect(resGen.endpoint).toBe('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions');
+      expect(resGen.payload.model).toBe('qwen3.7-plus');
+      expect(resGen.payload.enable_thinking).toBe(false);
+      expect(resGen.payload.reasoning_effort).toBeUndefined();
+      expect(resGen.payload.response_format.type).toBe('json_schema');
+      expect(resGen.payload.response_format.json_schema.name).toBe('answer_generation_v2');
+
+      const resAnalyze = buildQwenChatPayload(CHALLENGER_PLANNED_CANARY_MATRIX[7], fixtureAnalyze);
+      expect(resAnalyze.endpoint).toBe('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions');
+      expect(resAnalyze.payload.model).toBe('qwen3.7-plus');
+      expect(resAnalyze.payload.enable_thinking).toBe(false);
+      expect(resAnalyze.payload.max_tokens).toBe(1000);
+      expect(resAnalyze.payload.response_format.json_schema.name).toBe('practice_analysis');
     });
 
     test('TelemetryLog accepts and validates time_to_first_byte_ms and total_response_ms without permitting raw text leakage', () => {

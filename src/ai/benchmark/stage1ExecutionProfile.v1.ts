@@ -55,6 +55,7 @@ export interface DeepSeekStage1ExecutionProfile {
 
 export interface MistralStage1ExecutionProfile {
   readonly model_id: 'mistral-small-2603';
+  readonly reasoning_effort: 'none';
   readonly structured_output: true;
   readonly max_tokens: number;
   readonly track_actual_usage: true;
@@ -62,6 +63,7 @@ export interface MistralStage1ExecutionProfile {
 
 export interface GroqStage1ExecutionProfile {
   readonly model_id: 'openai/gpt-oss-20b' | 'openai/gpt-oss-120b';
+  readonly reasoning_effort: 'low';
   readonly structured_output: true;
   readonly max_tokens: number;
   readonly track_actual_usage: true;
@@ -69,6 +71,7 @@ export interface GroqStage1ExecutionProfile {
 
 export interface AlibabaStage1ExecutionProfile {
   readonly model_id: 'qwen3.7-plus';
+  readonly enable_thinking: false;
   readonly structured_output: true;
   readonly max_tokens: number;
   readonly track_actual_usage: true;
@@ -166,6 +169,7 @@ export function getStage1ExecutionProfile(
     case 'mistral-small-2603':
       return {
         model_id: 'mistral-small-2603',
+        reasoning_effort: 'none',
         structured_output: true,
         max_tokens: ceiling,
         track_actual_usage: true,
@@ -174,6 +178,7 @@ export function getStage1ExecutionProfile(
     case 'openai/gpt-oss-120b':
       return {
         model_id: modelId,
+        reasoning_effort: 'low',
         structured_output: true,
         max_tokens: ceiling,
         track_actual_usage: true,
@@ -181,6 +186,7 @@ export function getStage1ExecutionProfile(
     case 'qwen3.7-plus':
       return {
         model_id: 'qwen3.7-plus',
+        enable_thinking: false,
         structured_output: true,
         max_tokens: ceiling,
         track_actual_usage: true,

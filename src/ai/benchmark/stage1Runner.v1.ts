@@ -1980,6 +1980,186 @@ export function buildDeepSeekResponsesPayload(
   };
 }
 
+// =========================================================================
+// Challenger Chat Completions Payload Builders (Mistral, Groq, Alibaba/Qwen)
+// =========================================================================
+export const MISTRAL_BASE_URL = 'https://api.mistral.ai';
+export const MISTRAL_CHAT_ENDPOINT = 'https://api.mistral.ai/v1/chat/completions';
+export const MISTRAL_MODELS_ENDPOINT = 'https://api.mistral.ai/v1/models';
+
+export const GROQ_BASE_URL = 'https://api.groq.com';
+export const GROQ_CHAT_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
+export const GROQ_MODELS_ENDPOINT = 'https://api.groq.com/openai/v1/models';
+
+export const ALIBABA_BASE_URL = 'https://dashscope-intl.aliyuncs.com';
+export const ALIBABA_CHAT_ENDPOINT = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions';
+export const ALIBABA_MODELS_ENDPOINT = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models';
+
+export function buildMistralChatPayload(
+  call: Stage1CallSpec | ChallengerPlannedCanaryCall,
+  textFixture: BenchmarkFixture
+): { payload: any; endpoint: string } {
+  const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id);
+  if (!modelSpec) throw new Error(`Model not found in registry: ${call.model_id}`);
+  if (modelSpec.product_eligibility !== 'RESEARCH_ONLY') {
+    throw new Error(`Mistral challenger model must be marked RESEARCH_ONLY: ${call.model_id}`);
+  }
+
+  const profile = getStage1ExecutionProfile(call.model_id, call.operation);
+  const maxTokens = 'max_output_tokens' in profile ? profile.max_output_tokens : profile.max_tokens;
+
+  let systemPrompt: string;
+  let userContent: string;
+  let schemaName: string;
+  let jsonSchema: any;
+
+  if (call.operation === 'answer_generation') {
+    schemaName = 'answer_generation_v2';
+    jsonSchema = buildProviderAnswerGenerationSchema('mistral', 'v2');
+    systemPrompt = ANSWER_GENERATION_SYSTEM_PROMPT_V2;
+    const userStorySentences = splitDeterministicSentences(textFixture.raw_input);
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\n\nUser Story Sentences (0-based indices for evidence_ref):\n${userStorySentences.map((s, idx) => `[${idx}] ${s}`).join('\n')}`;
+  } else {
+    schemaName = 'practice_analysis';
+    jsonSchema = PRACTICE_ANALYSIS_JSON_SCHEMA;
+    systemPrompt = PRACTICE_ANALYSIS_SYSTEM_PROMPT;
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser\'s Spoken Practice: ${textFixture.raw_input}`;
+  }
+
+  const payload = {
+    model: call.model_id,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userContent },
+    ],
+    reasoning_effort: 'none',
+    max_tokens: maxTokens,
+    response_format: {
+      type: 'json_schema',
+      json_schema: {
+        name: schemaName,
+        schema: jsonSchema,
+        strict: true,
+      },
+    },
+  };
+
+  return {
+    payload,
+    endpoint: MISTRAL_CHAT_ENDPOINT,
+  };
+}
+
+export function buildGroqChatPayload(
+  call: Stage1CallSpec | ChallengerPlannedCanaryCall,
+  textFixture: BenchmarkFixture
+): { payload: any; endpoint: string } {
+  const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id);
+  if (!modelSpec) throw new Error(`Model not found in registry: ${call.model_id}`);
+  if (modelSpec.product_eligibility !== 'RESEARCH_ONLY') {
+    throw new Error(`Groq challenger model must be marked RESEARCH_ONLY: ${call.model_id}`);
+  }
+
+  const profile = getStage1ExecutionProfile(call.model_id, call.operation);
+  const maxTokens = 'max_output_tokens' in profile ? profile.max_output_tokens : profile.max_tokens;
+
+  let systemPrompt: string;
+  let userContent: string;
+  let schemaName: string;
+  let jsonSchema: any;
+
+  if (call.operation === 'answer_generation') {
+    schemaName = 'answer_generation_v2';
+    jsonSchema = buildProviderAnswerGenerationSchema('groq', 'v2');
+    systemPrompt = ANSWER_GENERATION_SYSTEM_PROMPT_V2;
+    const userStorySentences = splitDeterministicSentences(textFixture.raw_input);
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\n\nUser Story Sentences (0-based indices for evidence_ref):\n${userStorySentences.map((s, idx) => `[${idx}] ${s}`).join('\n')}`;
+  } else {
+    schemaName = 'practice_analysis';
+    jsonSchema = PRACTICE_ANALYSIS_JSON_SCHEMA;
+    systemPrompt = PRACTICE_ANALYSIS_SYSTEM_PROMPT;
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser\'s Spoken Practice: ${textFixture.raw_input}`;
+  }
+
+  const payload = {
+    model: call.model_id,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userContent },
+    ],
+    reasoning_effort: 'low',
+    max_tokens: maxTokens,
+    response_format: {
+      type: 'json_schema',
+      json_schema: {
+        name: schemaName,
+        strict: true,
+        schema: jsonSchema,
+      },
+    },
+  };
+
+  return {
+    payload,
+    endpoint: GROQ_CHAT_ENDPOINT,
+  };
+}
+
+export function buildQwenChatPayload(
+  call: Stage1CallSpec | ChallengerPlannedCanaryCall,
+  textFixture: BenchmarkFixture
+): { payload: any; endpoint: string } {
+  const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id);
+  if (!modelSpec) throw new Error(`Model not found in registry: ${call.model_id}`);
+  if (modelSpec.product_eligibility !== 'RESEARCH_ONLY') {
+    throw new Error(`Qwen challenger model must be marked RESEARCH_ONLY: ${call.model_id}`);
+  }
+
+  const profile = getStage1ExecutionProfile(call.model_id, call.operation);
+  const maxTokens = 'max_output_tokens' in profile ? profile.max_output_tokens : profile.max_tokens;
+
+  let systemPrompt: string;
+  let userContent: string;
+  let schemaName: string;
+  let jsonSchema: any;
+
+  if (call.operation === 'answer_generation') {
+    schemaName = 'answer_generation_v2';
+    jsonSchema = buildProviderAnswerGenerationSchema('alibaba', 'v2');
+    systemPrompt = ANSWER_GENERATION_SYSTEM_PROMPT_V2;
+    const userStorySentences = splitDeterministicSentences(textFixture.raw_input);
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\n\nUser Story Sentences (0-based indices for evidence_ref):\n${userStorySentences.map((s, idx) => `[${idx}] ${s}`).join('\n')}`;
+  } else {
+    schemaName = 'practice_analysis';
+    jsonSchema = PRACTICE_ANALYSIS_JSON_SCHEMA;
+    systemPrompt = PRACTICE_ANALYSIS_SYSTEM_PROMPT;
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser\'s Spoken Practice: ${textFixture.raw_input}`;
+  }
+
+  const payload = {
+    model: call.model_id,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userContent },
+    ],
+    enable_thinking: false,
+    max_tokens: maxTokens,
+    response_format: {
+      type: 'json_schema',
+      json_schema: {
+        name: schemaName,
+        schema: jsonSchema,
+        strict: true,
+      },
+    },
+  };
+
+  return {
+    payload,
+    endpoint: ALIBABA_CHAT_ENDPOINT,
+  };
+}
+
 export interface ApiCallExecutionResult {
   costUsd: number;
   telemetry: TelemetryLog;
@@ -2680,6 +2860,205 @@ export async function executeRealApiCall(
       costUsd: cost,
       telemetry: {
         provider: 'deepseek',
+        model: call.model_id,
+        operation: call.operation,
+        started_at: new Date(startTime).toISOString(),
+        finished_at: new Date().toISOString(),
+        latency_ms: latency,
+        retry_count: 0,
+        success_or_failure: success ? 'success' : 'failure',
+        schema_validation_result: success ? 'passed' : 'failed',
+        actual_input_tokens: inTokens,
+        actual_output_tokens: outTokens,
+        actual_provider_cost: cost,
+      },
+      httpStatus: 200,
+      success,
+      schemaValid: success,
+      contractValid: success,
+      errorTaxonomy: success ? 'NONE' : 'CONTRACT_INVALID',
+      errorMessage: success ? undefined : validationRes.errors.join('; '),
+      inputTokens: inTokens,
+      outputTokens: outTokens,
+      endpoint,
+      rawText: textContent,
+      parsedOutput: parsed,
+    };
+  } else if (call.provider === 'mistral' || call.provider === 'groq' || call.provider === 'alibaba') {
+    let payload: any;
+    let endpoint: string;
+    let apiKey: string;
+
+    if (call.provider === 'mistral') {
+      const res = buildMistralChatPayload(call, textFixture);
+      payload = res.payload;
+      endpoint = res.endpoint;
+      apiKey = process.env.MISTRAL_API_KEY ?? '';
+    } else if (call.provider === 'groq') {
+      const res = buildGroqChatPayload(call, textFixture);
+      payload = res.payload;
+      endpoint = res.endpoint;
+      apiKey = process.env.GROQ_API_KEY ?? '';
+    } else {
+      const res = buildQwenChatPayload(call, textFixture);
+      payload = res.payload;
+      endpoint = res.endpoint;
+      apiKey = (process.env.DASHSCOPE_API_KEY || process.env.ALIBABA_API_KEY) ?? '';
+    }
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const latency = Date.now() - startTime;
+    const httpStatus = response.status;
+
+    if (!response.ok) {
+      const errText = await response.text();
+      let errorTaxonomy = 'HTTP_ERROR';
+      if (httpStatus === 401 || httpStatus === 403) errorTaxonomy = 'AUTH_ERROR';
+      else if (httpStatus === 429) errorTaxonomy = 'RATE_LIMIT_ERROR';
+      else if (errText.includes('insufficient_balance') || errText.includes('billing') || errText.includes('quota') || httpStatus === 402) errorTaxonomy = 'BILLING_ERROR';
+
+      return {
+        costUsd: 0,
+        telemetry: {
+          provider: call.provider,
+          model: call.model_id,
+          operation: call.operation,
+          started_at: new Date(startTime).toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: latency,
+          retry_count: 0,
+          success_or_failure: 'failure',
+          schema_validation_result: 'failed',
+          error_code: `HTTP_${httpStatus}`,
+        },
+        httpStatus,
+        success: false,
+        schemaValid: false,
+        contractValid: false,
+        errorTaxonomy,
+        errorMessage: `${call.provider} Chat Completions GEN error (${httpStatus}): ${errText.slice(0, 300)}`,
+        inputTokens: 0,
+        outputTokens: 0,
+        endpoint,
+      };
+    }
+
+    const data = await response.json();
+    const usage = data.usage || {};
+    const inTokens = usage.prompt_tokens || usage.input_tokens || 0;
+    const outTokens = usage.completion_tokens || usage.output_tokens || 0;
+    const inCost = (inTokens / 1_000_000) * (modelSpec.pricing.input_per_million_tokens_usd ?? 0.0);
+    const outCost = (outTokens / 1_000_000) * (modelSpec.pricing.output_per_million_tokens_usd ?? 0.0);
+    const cost = Number((inCost + outCost).toFixed(6));
+
+    let textContent = data.choices?.[0]?.message?.content || '';
+
+    let parsed: any;
+    let parseError: string | undefined;
+    try {
+      parsed = JSON.parse(textContent);
+    } catch (e: any) {
+      parseError = e.message;
+    }
+
+    if (!parsed || parseError) {
+      return {
+        costUsd: cost,
+        telemetry: {
+          provider: call.provider,
+          model: call.model_id,
+          operation: call.operation,
+          started_at: new Date(startTime).toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: latency,
+          retry_count: 0,
+          success_or_failure: 'failure',
+          schema_validation_result: 'failed',
+          actual_input_tokens: inTokens,
+          actual_output_tokens: outTokens,
+          actual_provider_cost: cost,
+        },
+        httpStatus: 200,
+        success: false,
+        schemaValid: false,
+        contractValid: false,
+        errorTaxonomy: 'PARSE_ERROR',
+        errorMessage: `Failed to parse output JSON: ${parseError}`,
+        inputTokens: inTokens,
+        outputTokens: outTokens,
+        endpoint,
+        rawText: textContent,
+      };
+    }
+
+    if (call.operation === 'answer_generation') {
+      const userStorySentences = splitDeterministicSentences(textFixture.raw_input);
+      const materializeRes = materializeAnswerGeneration(parsed, userStorySentences, {
+        requestId: `req_${call.fixture_id}`,
+        promptEn: textFixture.presented_question.promptEn,
+        promptKo: textFixture.presented_question.promptKo,
+        taskType: textFixture.task,
+        originalStoryText: textFixture.raw_input,
+        requestedStyle: 'rich',
+      });
+
+      const success = materializeRes.valid;
+      const contractValid = materializeRes.valid;
+      const schemaValid = Boolean(
+        parsed &&
+        typeof parsed === 'object' &&
+        parsed.schema_version === '2.0' &&
+        parsed.status === 'ready' &&
+        Array.isArray(parsed.recommended_answer_sentences) &&
+        parsed.recommended_answer_sentences.length > 0
+      );
+
+      return {
+        costUsd: cost,
+        telemetry: {
+          provider: call.provider,
+          model: call.model_id,
+          operation: call.operation,
+          started_at: new Date(startTime).toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: latency,
+          retry_count: 0,
+          success_or_failure: success ? 'success' : 'failure',
+          schema_validation_result: schemaValid ? 'passed' : 'failed',
+          actual_input_tokens: inTokens,
+          actual_output_tokens: outTokens,
+          actual_provider_cost: cost,
+        },
+        httpStatus: 200,
+        success,
+        schemaValid,
+        contractValid,
+        errorTaxonomy: success ? 'NONE' : 'CONTRACT_INVALID',
+        errorMessage: success ? undefined : materializeRes.errors.join('; '),
+        inputTokens: inTokens,
+        outputTokens: outTokens,
+        endpoint,
+        rawText: textContent,
+        parsedOutput: success ? materializeRes.productOutput : parsed,
+        rawModelOutput: parsed,
+      };
+    }
+
+    const validationRes = validatePracticeAnalysisOutput(parsed);
+    const success = validationRes.valid;
+
+    return {
+      costUsd: cost,
+      telemetry: {
+        provider: call.provider,
         model: call.model_id,
         operation: call.operation,
         started_at: new Date(startTime).toISOString(),
@@ -4669,13 +5048,6 @@ export async function runStage1DeepSeekCanaryBenchmark(
 // =========================================================================
 // 12. Challenger Cost Benchmark Preflight & Canary (8 Calls, $0.05 Subcap)
 // =========================================================================
-export const MISTRAL_CHAT_ENDPOINT = 'https://api.mistral.ai/v1/chat/completions';
-export const MISTRAL_MODELS_ENDPOINT = 'https://api.mistral.ai/v1/models';
-export const GROQ_CHAT_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
-export const GROQ_MODELS_ENDPOINT = 'https://api.groq.com/openai/v1/models';
-export const ALIBABA_CHAT_ENDPOINT = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions';
-export const ALIBABA_MODELS_ENDPOINT = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models';
-
 export const CHALLENGER_CANARY_CALL_COUNT = 8 as const;
 export const CHALLENGER_CANARY_BUDGET_CAP_USD = 0.05;
 export const CHALLENGER_CANARY_ESTIMATED_ENVELOPE_COST_USD = 0.009145;
