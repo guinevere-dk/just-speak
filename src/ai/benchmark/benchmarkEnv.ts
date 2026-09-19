@@ -19,6 +19,9 @@ export interface BenchmarkCredentialsStatus {
   readonly openai_api_key_available: boolean;
   readonly anthropic_api_key_available: boolean;
   readonly deepseek_api_key_available: boolean;
+  readonly mistral_api_key_available: boolean;
+  readonly groq_api_key_available: boolean;
+  readonly dashscope_api_key_available: boolean;
   readonly loaded_from_file: boolean;
   readonly env_local_path: string | null;
 }
@@ -60,20 +63,26 @@ export function getBenchmarkCredentialsStatus(
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
   const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim();
   const deepseekKey = process.env.DEEPSEEK_API_KEY?.trim();
+  const mistralKey = process.env.MISTRAL_API_KEY?.trim();
+  const groqKey = process.env.GROQ_API_KEY?.trim();
+  const dashscopeKey = (process.env.DASHSCOPE_API_KEY || process.env.ALIBABA_API_KEY)?.trim();
 
   return {
     openai_api_key_available: Boolean(openaiKey && openaiKey.length > 0),
     anthropic_api_key_available: Boolean(anthropicKey && anthropicKey.length > 0),
     deepseek_api_key_available: Boolean(deepseekKey && deepseekKey.length > 0),
+    mistral_api_key_available: Boolean(mistralKey && mistralKey.length > 0),
+    groq_api_key_available: Boolean(groqKey && groqKey.length > 0),
+    dashscope_api_key_available: Boolean(dashscopeKey && dashscopeKey.length > 0),
     loaded_from_file: loadedFromFile,
     env_local_path: envLocalPath,
   };
 }
 
 /**
- * 실제 Inference API 호출 시에만 사용하는 내부 자격증명 조회자
+ * 실제 Inference API 호출 시에만 사용하는 내부 자격증명 조회자 (로그 출력 절대 금지)
  */
-export function getBenchmarkApiKey(provider: 'openai' | 'anthropic' | 'deepseek'): string | undefined {
+export function getBenchmarkApiKey(provider: 'openai' | 'anthropic' | 'deepseek' | 'mistral' | 'groq' | 'alibaba'): string | undefined {
   if (provider === 'openai') {
     const key = process.env.OPENAI_API_KEY?.trim();
     return key && key.length > 0 ? key : undefined;
@@ -84,6 +93,18 @@ export function getBenchmarkApiKey(provider: 'openai' | 'anthropic' | 'deepseek'
   }
   if (provider === 'deepseek') {
     const key = process.env.DEEPSEEK_API_KEY?.trim();
+    return key && key.length > 0 ? key : undefined;
+  }
+  if (provider === 'mistral') {
+    const key = process.env.MISTRAL_API_KEY?.trim();
+    return key && key.length > 0 ? key : undefined;
+  }
+  if (provider === 'groq') {
+    const key = process.env.GROQ_API_KEY?.trim();
+    return key && key.length > 0 ? key : undefined;
+  }
+  if (provider === 'alibaba') {
+    const key = (process.env.DASHSCOPE_API_KEY || process.env.ALIBABA_API_KEY)?.trim();
     return key && key.length > 0 ? key : undefined;
   }
   return undefined;

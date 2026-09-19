@@ -53,11 +53,35 @@ export interface DeepSeekStage1ExecutionProfile {
   readonly track_actual_usage: true;
 }
 
+export interface MistralStage1ExecutionProfile {
+  readonly model_id: 'mistral-small-2603';
+  readonly structured_output: true;
+  readonly max_tokens: number;
+  readonly track_actual_usage: true;
+}
+
+export interface GroqStage1ExecutionProfile {
+  readonly model_id: 'openai/gpt-oss-20b' | 'openai/gpt-oss-120b';
+  readonly structured_output: true;
+  readonly max_tokens: number;
+  readonly track_actual_usage: true;
+}
+
+export interface AlibabaStage1ExecutionProfile {
+  readonly model_id: 'qwen3.7-plus';
+  readonly structured_output: true;
+  readonly max_tokens: number;
+  readonly track_actual_usage: true;
+}
+
 export type Stage1GenExecutionProfile =
   | OpenAiStage1ExecutionProfile
   | AnthropicSonnet5Stage1ExecutionProfile
   | AnthropicHaikuStage1ExecutionProfile
-  | DeepSeekStage1ExecutionProfile;
+  | DeepSeekStage1ExecutionProfile
+  | MistralStage1ExecutionProfile
+  | GroqStage1ExecutionProfile
+  | AlibabaStage1ExecutionProfile;
 
 // =========================================================================
 // 3. Operation Output Ceilings (Target Envelopes)
@@ -136,6 +160,28 @@ export function getStage1ExecutionProfile(
       return {
         model_id: 'claude-haiku-4-5-20251001',
         thinking_enabled: false,
+        max_tokens: ceiling,
+        track_actual_usage: true,
+      };
+    case 'mistral-small-2603':
+      return {
+        model_id: 'mistral-small-2603',
+        structured_output: true,
+        max_tokens: ceiling,
+        track_actual_usage: true,
+      };
+    case 'openai/gpt-oss-20b':
+    case 'openai/gpt-oss-120b':
+      return {
+        model_id: modelId,
+        structured_output: true,
+        max_tokens: ceiling,
+        track_actual_usage: true,
+      };
+    case 'qwen3.7-plus':
+      return {
+        model_id: 'qwen3.7-plus',
+        structured_output: true,
         max_tokens: ceiling,
         track_actual_usage: true,
       };

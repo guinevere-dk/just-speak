@@ -17,11 +17,12 @@
  */
 export const PRODUCT_SUPPORTS_USERS_UNDER_18 = true;
 
-export type ModelProvider = 'google' | 'openai' | 'anthropic' | 'on_device' | 'deepseek';
+export type ModelProvider = 'google' | 'openai' | 'anthropic' | 'on_device' | 'deepseek' | 'mistral' | 'groq' | 'alibaba';
 export type ModelCapability = 
   | 'TRANSCRIPTION_DEDICATED'
   | 'AUDIO_UNDERSTANDING_EXPLORATORY'
-  | 'GEN';
+  | 'GEN'
+  | 'DECISION_MODEL';
 
 export type ModelLifecycleStatus = 'ACTIVE' | 'EXPERIMENTAL' | 'RETIRED';
 
@@ -396,6 +397,133 @@ export const BENCHMARK_MODEL_REGISTRY_V1: CandidateModelInfo[] = [
     },
     role_in_benchmark: 'FRONTIER_BASELINE',
     notes: 'DeepSeek 주력 플래그십 모델. 연구/비교 목적 전용 (RESEARCH_ONLY).',
+  },
+  // ==========================================
+  // Cost Challenger Candidates (Research Only, 2026-09-19 Snapshot)
+  // ==========================================
+  {
+    provider: 'mistral',
+    model_id: 'mistral-small-2603',
+    display_name: 'Mistral Small (mistral-small-2603)',
+    capability: 'GEN',
+    lifecycle_status: 'ACTIVE',
+    product_eligibility: 'RESEARCH_ONLY',
+    minor_access_policy: 'Mistral AI commercial terms and data privacy evaluation pending for under 18 users.',
+    terms_checked_at: '2026-09-19',
+    terms_url: 'https://mistral.ai/terms',
+    eligibility_notes: '만 19세 미만 지원 및 상용 데이터 처리 검토 전까지 연구/비교 목적으로만 제한 (RESEARCH_ONLY). 비식별 텍스트 전용.',
+    checked_at: '2026-09-19',
+    pricing_snapshot_date: '2026-09-19',
+    documentation_url: 'https://docs.mistral.ai/models',
+    pricing_url: 'https://mistral.ai/technology/#pricing',
+    pricing_basis: 'per_1m_tokens',
+    pricing: {
+      input_per_million_tokens_usd: 0.15,
+      output_per_million_tokens_usd: 0.60,
+      free_tier_available: false,
+      notes: 'Mistral Small 2603 공식 단가: 입력 $0.15/1M, 출력 $0.60/1M. reasoning_effort=none 지원.',
+    },
+    reasoning_config: {
+      reasoning_mode: 'none',
+      default_or_explicit: 'explicit',
+      max_output_tokens: 4096,
+      structured_output_supported: true,
+    },
+    role_in_benchmark: 'LOW_COST_BASELINE',
+    notes: 'Mistral 경량 모델. 연구/비교 목적 전용 (RESEARCH_ONLY).',
+  },
+  {
+    provider: 'groq',
+    model_id: 'openai/gpt-oss-20b',
+    display_name: 'Groq GPT-OSS 20B',
+    capability: 'GEN',
+    lifecycle_status: 'ACTIVE',
+    product_eligibility: 'RESEARCH_ONLY',
+    minor_access_policy: 'Groq commercial terms and child privacy evaluation pending for under 18 users.',
+    terms_checked_at: '2026-09-19',
+    terms_url: 'https://groq.com/terms-of-use',
+    eligibility_notes: 'Groq 호스팅 오픈소스 모델 (Provider attribution = GROQ, NOT OpenAI). 연구/비교 목적으로만 제한 (RESEARCH_ONLY).',
+    checked_at: '2026-09-19',
+    pricing_snapshot_date: '2026-09-19',
+    documentation_url: 'https://console.groq.com/docs/models',
+    pricing_url: 'https://groq.com/pricing',
+    pricing_basis: 'per_1m_tokens',
+    pricing: {
+      input_per_million_tokens_usd: 0.075,
+      output_per_million_tokens_usd: 0.30,
+      free_tier_available: false,
+      notes: 'Groq GPT-OSS 20B 공식 단가: 입력 $0.075/1M, 출력 $0.30/1M. Groq 공식 structured output strict mode 지원.',
+    },
+    reasoning_config: {
+      reasoning_mode: 'none',
+      default_or_explicit: 'default',
+      max_output_tokens: 4096,
+      structured_output_supported: true,
+    },
+    role_in_benchmark: 'LOW_COST_BASELINE',
+    notes: 'Groq 호스팅 초저비용 모델. 연구/비교 목적 전용 (RESEARCH_ONLY). Provider attribution은 GROQ.',
+  },
+  {
+    provider: 'groq',
+    model_id: 'openai/gpt-oss-120b',
+    display_name: 'Groq GPT-OSS 120B',
+    capability: 'GEN',
+    lifecycle_status: 'ACTIVE',
+    product_eligibility: 'RESEARCH_ONLY',
+    minor_access_policy: 'Groq commercial terms and child privacy evaluation pending for under 18 users.',
+    terms_checked_at: '2026-09-19',
+    terms_url: 'https://groq.com/terms-of-use',
+    eligibility_notes: 'Groq 호스팅 오픈소스 고성능 모델 (Provider attribution = GROQ, NOT OpenAI). 연구/비교 목적으로만 제한 (RESEARCH_ONLY).',
+    checked_at: '2026-09-19',
+    pricing_snapshot_date: '2026-09-19',
+    documentation_url: 'https://console.groq.com/docs/models',
+    pricing_url: 'https://groq.com/pricing',
+    pricing_basis: 'per_1m_tokens',
+    pricing: {
+      input_per_million_tokens_usd: 0.15,
+      output_per_million_tokens_usd: 0.60,
+      free_tier_available: false,
+      notes: 'Groq GPT-OSS 120B 공식 단가: 입력 $0.15/1M, 출력 $0.60/1M. Groq 공식 structured output strict mode 지원.',
+    },
+    reasoning_config: {
+      reasoning_mode: 'none',
+      default_or_explicit: 'default',
+      max_output_tokens: 4096,
+      structured_output_supported: true,
+    },
+    role_in_benchmark: 'PRIMARY_CANDIDATE',
+    notes: 'Groq 호스팅 중대형 고성능 모델. 연구/비교 목적 전용 (RESEARCH_ONLY). Provider attribution은 GROQ.',
+  },
+  {
+    provider: 'alibaba',
+    model_id: 'qwen3.7-plus',
+    display_name: 'Alibaba Qwen 3.7 Plus',
+    capability: 'GEN',
+    lifecycle_status: 'ACTIVE',
+    product_eligibility: 'RESEARCH_ONLY',
+    minor_access_policy: 'Alibaba Cloud DashScope international terms and child data privacy review pending for under 18 users.',
+    terms_checked_at: '2026-09-19',
+    terms_url: 'https://www.alibabacloud.com/help/en/legal/agreements/alibaba-cloud-international-website-terms-of-service',
+    eligibility_notes: 'Alibaba Cloud DashScope International Singapore region. 연구/비교 목적으로만 제한 (RESEARCH_ONLY).',
+    checked_at: '2026-09-19',
+    pricing_snapshot_date: '2026-09-19',
+    documentation_url: 'https://www.alibabacloud.com/help/en/model-studio/developer-reference/what-is-qwen',
+    pricing_url: 'https://www.alibabacloud.com/help/en/model-studio/getting-started/billing',
+    pricing_basis: 'per_1m_tokens',
+    pricing: {
+      input_per_million_tokens_usd: 0.40,
+      output_per_million_tokens_usd: 1.60,
+      free_tier_available: false,
+      notes: 'Qwen 3.7 Plus 0-256K 공식 리스트 단가: 입력 $0.40/1M, 출력 $1.60/1M (프로모션 무관 리스트가 기준). DashScope International Singapore endpoint. non-thinking 모드 지원.',
+    },
+    reasoning_config: {
+      reasoning_mode: 'non-thinking',
+      default_or_explicit: 'explicit',
+      max_output_tokens: 4096,
+      structured_output_supported: true,
+    },
+    role_in_benchmark: 'PRIMARY_CANDIDATE',
+    notes: 'Alibaba Qwen 3.7 Plus 플래그십 플러스 모델. 싱가포르/국제 연구 엔드포인트 전용 (RESEARCH_ONLY).',
   },
   {
     provider: 'google',
@@ -934,5 +1062,95 @@ export const DEEPSEEK_PLANNED_CANARY_MATRIX: DeepSeekPlannedCanaryCall[] = [
   { call_index: 3, model_id: 'deepseek-v4-pro', operation: 'answer_generation', fixture_id: 'FIX-KO-01', notes: 'V4 Pro Answer Gen (non-identifying text fixture)' },
   { call_index: 4, model_id: 'deepseek-v4-pro', operation: 'practice_analysis', fixture_id: 'FIX-KO-02', notes: 'V4 Pro Practice Analyze (non-identifying text fixture)' },
 ];
+
+// =========================================================================
+// 10. Cost Challenger Candidates (Research Only, Planned 8-Call Matrix)
+// =========================================================================
+export interface ChallengerPlannedCanaryCall {
+  readonly call_index: number;
+  readonly provider: 'mistral' | 'groq' | 'alibaba';
+  readonly model_id: 'mistral-small-2603' | 'openai/gpt-oss-20b' | 'openai/gpt-oss-120b' | 'qwen3.7-plus';
+  readonly operation: 'answer_generation' | 'practice_analysis';
+  readonly fixture_id: string;
+  readonly notes: string;
+}
+
+export const CHALLENGER_PLANNED_CANARY_MATRIX: ChallengerPlannedCanaryCall[] = [
+  { call_index: 1, provider: 'mistral', model_id: 'mistral-small-2603', operation: 'answer_generation', fixture_id: 'FIX-KO-01', notes: 'Mistral Small Answer Gen (non-identifying text)' },
+  { call_index: 2, provider: 'mistral', model_id: 'mistral-small-2603', operation: 'practice_analysis', fixture_id: 'FIX-KO-02', notes: 'Mistral Small Practice Analyze (non-identifying text)' },
+  { call_index: 3, provider: 'groq', model_id: 'openai/gpt-oss-20b', operation: 'answer_generation', fixture_id: 'FIX-KO-01', notes: 'Groq GPT-OSS 20B Answer Gen (non-identifying text)' },
+  { call_index: 4, provider: 'groq', model_id: 'openai/gpt-oss-20b', operation: 'practice_analysis', fixture_id: 'FIX-KO-02', notes: 'Groq GPT-OSS 20B Practice Analyze (non-identifying text)' },
+  { call_index: 5, provider: 'groq', model_id: 'openai/gpt-oss-120b', operation: 'answer_generation', fixture_id: 'FIX-KO-01', notes: 'Groq GPT-OSS 120B Answer Gen (non-identifying text)' },
+  { call_index: 6, provider: 'groq', model_id: 'openai/gpt-oss-120b', operation: 'practice_analysis', fixture_id: 'FIX-KO-02', notes: 'Groq GPT-OSS 120B Practice Analyze (non-identifying text)' },
+  { call_index: 7, provider: 'alibaba', model_id: 'qwen3.7-plus', operation: 'answer_generation', fixture_id: 'FIX-KO-01', notes: 'Qwen 3.7 Plus Answer Gen (non-identifying text)' },
+  { call_index: 8, provider: 'alibaba', model_id: 'qwen3.7-plus', operation: 'practice_analysis', fixture_id: 'FIX-KO-02', notes: 'Qwen 3.7 Plus Practice Analyze (non-identifying text)' },
+];
+
+export interface ChallengerPricingSnapshot {
+  readonly model_id: string;
+  readonly provider: 'mistral' | 'groq' | 'alibaba';
+  readonly input_per_1m_usd: number;
+  readonly output_per_1m_usd: number;
+  readonly region?: string;
+  readonly structured_output_mode: string;
+  readonly notes: string;
+}
+
+export const CHALLENGER_PRICING_SNAPSHOT_2026_09_19: Record<string, ChallengerPricingSnapshot> = {
+  'mistral-small-2603': {
+    model_id: 'mistral-small-2603',
+    provider: 'mistral',
+    input_per_1m_usd: 0.15,
+    output_per_1m_usd: 0.60,
+    structured_output_mode: 'json_schema / chat completions',
+    notes: 'Mistral Small 2603 공식 단가. reasoning_effort=none.',
+  },
+  'openai/gpt-oss-20b': {
+    model_id: 'openai/gpt-oss-20b',
+    provider: 'groq',
+    input_per_1m_usd: 0.075,
+    output_per_1m_usd: 0.30,
+    structured_output_mode: 'json_schema (strict: true)',
+    notes: 'Groq GPT-OSS 20B 공식 단가. Provider = GROQ.',
+  },
+  'openai/gpt-oss-120b': {
+    model_id: 'openai/gpt-oss-120b',
+    provider: 'groq',
+    input_per_1m_usd: 0.15,
+    output_per_1m_usd: 0.60,
+    structured_output_mode: 'json_schema (strict: true)',
+    notes: 'Groq GPT-OSS 120B 공식 단가. Provider = GROQ.',
+  },
+  'qwen3.7-plus': {
+    model_id: 'qwen3.7-plus',
+    provider: 'alibaba',
+    input_per_1m_usd: 0.40,
+    output_per_1m_usd: 1.60,
+    region: 'Singapore / International (dashscope-intl.aliyuncs.com)',
+    structured_output_mode: 'json_schema / non-thinking mode',
+    notes: 'Qwen 3.7 Plus 0-256K 공식 리스트 단가.',
+  },
+};
+
+// =========================================================================
+// 11. Jev Future Scope (Decision Model - Not Run in Stage 1 Smoke)
+// =========================================================================
+export const JEV_FUTURE_BENCHMARK_TARGETS = {
+  model_role: 'DECISION_MODEL' as const,
+  product_scope: 'P1B / P2 Hybrid Architecture' as const,
+  candidate_tasks: [
+    'QUESTION_FIT',
+    'OFF_TOPIC',
+    'SEMANTIC_REVERSAL',
+    'COACHING_ESCALATION',
+    'MODEL_ROUTING',
+  ] as const,
+  inference_calls_in_current_task: 0 as const,
+};
+
+export const JEV_BENCHMARK_TASKS = JEV_FUTURE_BENCHMARK_TARGETS.candidate_tasks;
+export type JevFutureBenchmarkTarget = typeof JEV_BENCHMARK_TASKS[number];
+
+
 
 

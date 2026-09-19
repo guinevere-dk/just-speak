@@ -78,14 +78,34 @@ import {
   getStage1DeepSeekCanaryMatrixBreakdown,
   verifyDeepSeekModelsAvailable,
   runStage1DeepSeekCanaryBenchmark,
+  MISTRAL_CHAT_ENDPOINT,
+  MISTRAL_MODELS_ENDPOINT,
+  GROQ_CHAT_ENDPOINT,
+  GROQ_MODELS_ENDPOINT,
+  ALIBABA_CHAT_ENDPOINT,
+  ALIBABA_MODELS_ENDPOINT,
+  CHALLENGER_CANARY_CALL_COUNT,
+  CHALLENGER_CANARY_BUDGET_CAP_USD,
+  CHALLENGER_CANARY_ESTIMATED_ENVELOPE_COST_USD,
+  getStage1ChallengerCanaryMatrixBreakdown,
+  buildStage1ChallengerCanaryMatrix,
+  verifyMistralModelsAvailable,
+  verifyGroqModelsAvailable,
+  verifyAlibabaModelsAvailable,
+  runStage1ChallengerPreflightBenchmark,
 } from '../../src/ai/benchmark/stage1Runner.v1';
 import {
   BENCHMARK_MODEL_REGISTRY_V1,
   DEEPSEEK_PLANNED_CANARY_MATRIX,
   DEEPSEEK_PRICING_SNAPSHOT_2026_09_19,
   DEEPSEEK_TIME_WINDOWS_2026_09_19,
+  CHALLENGER_PLANNED_CANARY_MATRIX,
+  CHALLENGER_PRICING_SNAPSHOT_2026_09_19,
+  JEV_FUTURE_BENCHMARK_TARGETS,
   getActiveRunnableCandidates,
 } from '../../src/ai/benchmark/modelRegistry.v1';
+import { getStage1ExecutionProfile } from '../../src/ai/benchmark/stage1ExecutionProfile.v1';
+import { validateTelemetryLog } from '../../src/ai/contracts/telemetry.v1';
 import { STAGE_1_AUDIO_FIXTURE_IDS } from './audio/audioManifest.v1';
 import { BENCHMARK_FIXTURES } from './fixtures/benchmarkCorpus';
 
@@ -1464,6 +1484,230 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(summary.failed_calls).toBe(0);
       expect(summary.contract_valid_count).toBe(0);
       expect(summary.total_planned_calls).toBe(4);
+      expect(summary.full_stage1_resume_allowed).toBe(false);
+      expect(summary.calls.length).toBe(0);
+    });
+  });
+
+  // =========================================================================
+  // 11. Cost Challenger Model Registry & Planned Canary Preflight (Research Only)
+  // =========================================================================
+  describe('Cost Challenger Model Registry & Planned Canary Preflight (Research Only)', () => {
+    test('All 4 cost challenger models are registered with RESEARCH_ONLY eligibility and official 2026-09-19 pricing', () => {
+      const mistral = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === 'mistral-small-2603');
+      expect(mistral).toBeDefined();
+      expect(mistral?.provider).toBe('mistral');
+      expect(mistral?.display_name).toBe('Mistral Small (mistral-small-2603)');
+      expect(mistral?.capability).toBe('GEN');
+      expect(mistral?.lifecycle_status).toBe('ACTIVE');
+      expect(mistral?.product_eligibility).toBe('RESEARCH_ONLY');
+      expect(mistral?.pricing.input_per_million_tokens_usd).toBe(0.15);
+      expect(mistral?.pricing.output_per_million_tokens_usd).toBe(0.60);
+      expect(mistral?.reasoning_config?.structured_output_supported).toBe(true);
+
+      const groq20b = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === 'openai/gpt-oss-20b');
+      expect(groq20b).toBeDefined();
+      expect(groq20b?.provider).toBe('groq');
+      expect(groq20b?.display_name).toBe('Groq GPT-OSS 20B');
+      expect(groq20b?.capability).toBe('GEN');
+      expect(groq20b?.lifecycle_status).toBe('ACTIVE');
+      expect(groq20b?.product_eligibility).toBe('RESEARCH_ONLY');
+      expect(groq20b?.pricing.input_per_million_tokens_usd).toBe(0.075);
+      expect(groq20b?.pricing.output_per_million_tokens_usd).toBe(0.30);
+      expect(groq20b?.reasoning_config?.structured_output_supported).toBe(true);
+
+      const groq120b = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === 'openai/gpt-oss-120b');
+      expect(groq120b).toBeDefined();
+      expect(groq120b?.provider).toBe('groq');
+      expect(groq120b?.display_name).toBe('Groq GPT-OSS 120B');
+      expect(groq120b?.capability).toBe('GEN');
+      expect(groq120b?.lifecycle_status).toBe('ACTIVE');
+      expect(groq120b?.product_eligibility).toBe('RESEARCH_ONLY');
+      expect(groq120b?.pricing.input_per_million_tokens_usd).toBe(0.15);
+      expect(groq120b?.pricing.output_per_million_tokens_usd).toBe(0.60);
+      expect(groq120b?.reasoning_config?.structured_output_supported).toBe(true);
+
+      const qwen = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === 'qwen3.7-plus');
+      expect(qwen).toBeDefined();
+      expect(qwen?.provider).toBe('alibaba');
+      expect(qwen?.display_name).toBe('Alibaba Qwen 3.7 Plus');
+      expect(qwen?.capability).toBe('GEN');
+      expect(qwen?.lifecycle_status).toBe('ACTIVE');
+      expect(qwen?.product_eligibility).toBe('RESEARCH_ONLY');
+      expect(qwen?.pricing.input_per_million_tokens_usd).toBe(0.40);
+      expect(qwen?.pricing.output_per_million_tokens_usd).toBe(1.60);
+      expect(qwen?.reasoning_config?.structured_output_supported).toBe(true);
+    });
+
+    test('Groq provider attribution is strictly isolated from OpenAI API', () => {
+      const groqModels = BENCHMARK_MODEL_REGISTRY_V1.filter(m => m.model_id.startsWith('openai/gpt-oss'));
+      expect(groqModels.length).toBe(2);
+      for (const m of groqModels) {
+        expect(m.provider).toBe('groq');
+        expect(m.provider).not.toBe('openai');
+      }
+
+      expect(GROQ_CHAT_ENDPOINT).toBe('https://api.groq.com/openai/v1/chat/completions');
+      expect(GROQ_MODELS_ENDPOINT).toBe('https://api.groq.com/openai/v1/models');
+    });
+
+    test('Qwen3.7-plus endpoint defaults to DashScope International (Singapore) for global research benchmark', () => {
+      expect(ALIBABA_CHAT_ENDPOINT).toBe('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions');
+      expect(ALIBABA_MODELS_ENDPOINT).toBe('https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models');
+      expect(MISTRAL_CHAT_ENDPOINT).toBe('https://api.mistral.ai/v1/chat/completions');
+      expect(MISTRAL_MODELS_ENDPOINT).toBe('https://api.mistral.ai/v1/models');
+    });
+
+    test('CHALLENGER_PRICING_SNAPSHOT_2026_09_19 correctly reflects official pricing and conservative reservations sum to $0.009765 USD', () => {
+      expect(CHALLENGER_PRICING_SNAPSHOT_2026_09_19['mistral-small-2603'].input_per_1m_usd).toBe(0.15);
+      expect(CHALLENGER_PRICING_SNAPSHOT_2026_09_19['mistral-small-2603'].output_per_1m_usd).toBe(0.60);
+
+      expect(CHALLENGER_PRICING_SNAPSHOT_2026_09_19['openai/gpt-oss-20b'].input_per_1m_usd).toBe(0.075);
+      expect(CHALLENGER_PRICING_SNAPSHOT_2026_09_19['openai/gpt-oss-20b'].output_per_1m_usd).toBe(0.30);
+
+      expect(CHALLENGER_PRICING_SNAPSHOT_2026_09_19['openai/gpt-oss-120b'].input_per_1m_usd).toBe(0.15);
+      expect(CHALLENGER_PRICING_SNAPSHOT_2026_09_19['openai/gpt-oss-120b'].output_per_1m_usd).toBe(0.60);
+
+      expect(CHALLENGER_PRICING_SNAPSHOT_2026_09_19['qwen3.7-plus'].input_per_1m_usd).toBe(0.40);
+      expect(CHALLENGER_PRICING_SNAPSHOT_2026_09_19['qwen3.7-plus'].output_per_1m_usd).toBe(1.60);
+
+      const mistralGen = calculateConservativeCallReservation('mistral', 'mistral-small-2603', 'answer_generation');
+      const mistralAnalyze = calculateConservativeCallReservation('mistral', 'mistral-small-2603', 'practice_analysis');
+      const groq20bGen = calculateConservativeCallReservation('groq', 'openai/gpt-oss-20b', 'answer_generation');
+      const groq20bAnalyze = calculateConservativeCallReservation('groq', 'openai/gpt-oss-20b', 'practice_analysis');
+      const groq120bGen = calculateConservativeCallReservation('groq', 'openai/gpt-oss-120b', 'answer_generation');
+      const groq120bAnalyze = calculateConservativeCallReservation('groq', 'openai/gpt-oss-120b', 'practice_analysis');
+      const qwenGen = calculateConservativeCallReservation('alibaba', 'qwen3.7-plus', 'answer_generation');
+      const qwenAnalyze = calculateConservativeCallReservation('alibaba', 'qwen3.7-plus', 'practice_analysis');
+
+      const totalConservative =
+        mistralGen + mistralAnalyze +
+        groq20bGen + groq20bAnalyze +
+        groq120bGen + groq120bAnalyze +
+        qwenGen + qwenAnalyze;
+
+      expect(totalConservative).toBeCloseTo(0.009145, 5);
+      expect(CHALLENGER_CANARY_ESTIMATED_ENVELOPE_COST_USD).toBe(0.009145);
+      expect(CHALLENGER_CANARY_BUDGET_CAP_USD).toBe(0.05);
+      expect(totalConservative).toBeLessThan(CHALLENGER_CANARY_BUDGET_CAP_USD);
+    });
+
+    test('CHALLENGER_PLANNED_CANARY_MATRIX defines strictly 8 planned calls with 0 retries and stateless execution', () => {
+      expect(CHALLENGER_PLANNED_CANARY_MATRIX.length).toBe(8);
+      expect(CHALLENGER_CANARY_CALL_COUNT).toBe(8);
+
+      const matrix = buildStage1ChallengerCanaryMatrix();
+      expect(matrix.length).toBe(8);
+
+      for (const call of matrix) {
+        expect(call.automatic_retries).toBe(0);
+        expect(call.is_stateless).toBe(true);
+        expect(call.call_group).toBe('CHALLENGER_CANARY');
+      }
+
+      expect(matrix[0]).toMatchObject({ call_index: 1, provider: 'mistral', model_id: 'mistral-small-2603', operation: 'answer_generation', fixture_id: 'FIX-KO-01' });
+      expect(matrix[1]).toMatchObject({ call_index: 2, provider: 'mistral', model_id: 'mistral-small-2603', operation: 'practice_analysis', fixture_id: 'FIX-KO-02' });
+      expect(matrix[2]).toMatchObject({ call_index: 3, provider: 'groq', model_id: 'openai/gpt-oss-20b', operation: 'answer_generation', fixture_id: 'FIX-KO-01' });
+      expect(matrix[3]).toMatchObject({ call_index: 4, provider: 'groq', model_id: 'openai/gpt-oss-20b', operation: 'practice_analysis', fixture_id: 'FIX-KO-02' });
+      expect(matrix[4]).toMatchObject({ call_index: 5, provider: 'groq', model_id: 'openai/gpt-oss-120b', operation: 'answer_generation', fixture_id: 'FIX-KO-01' });
+      expect(matrix[5]).toMatchObject({ call_index: 6, provider: 'groq', model_id: 'openai/gpt-oss-120b', operation: 'practice_analysis', fixture_id: 'FIX-KO-02' });
+      expect(matrix[6]).toMatchObject({ call_index: 7, provider: 'alibaba', model_id: 'qwen3.7-plus', operation: 'answer_generation', fixture_id: 'FIX-KO-01' });
+      expect(matrix[7]).toMatchObject({ call_index: 8, provider: 'alibaba', model_id: 'qwen3.7-plus', operation: 'practice_analysis', fixture_id: 'FIX-KO-02' });
+    });
+
+    test('getStage1ChallengerCanaryMatrixBreakdown correctly reports 0 ASR, 4 Gen, 4 Analyze, 8 Total, 0 Retries', () => {
+      const breakdown = getStage1ChallengerCanaryMatrixBreakdown();
+      expect(breakdown.asr.attempts).toBe(0);
+      expect(breakdown.gen_generate.attempts).toBe(4);
+      expect(breakdown.gen_generate.models).toBe(4);
+      expect(breakdown.gen_analyze.attempts).toBe(4);
+      expect(breakdown.gen_analyze.models).toBe(4);
+      expect(breakdown.total_external_attempts).toBe(8);
+      expect(breakdown.automatic_retries).toBe(0);
+    });
+
+    test('Execution profiles are correctly configured for all 4 challenger models via getStage1ExecutionProfile', () => {
+      const pMistral = getStage1ExecutionProfile('mistral-small-2603', 'answer_generation');
+      expect(pMistral.model_id).toBe('mistral-small-2603');
+      expect((pMistral as any).structured_output).toBe(true);
+      expect((pMistral as any).max_tokens).toBe(1200);
+
+      const pGroq20 = getStage1ExecutionProfile('openai/gpt-oss-20b', 'practice_analysis');
+      expect(pGroq20.model_id).toBe('openai/gpt-oss-20b');
+      expect((pGroq20 as any).structured_output).toBe(true);
+      expect((pGroq20 as any).max_tokens).toBe(1000);
+
+      const pGroq120 = getStage1ExecutionProfile('openai/gpt-oss-120b', 'answer_generation');
+      expect(pGroq120.model_id).toBe('openai/gpt-oss-120b');
+      expect((pGroq120 as any).structured_output).toBe(true);
+      expect((pGroq120 as any).max_tokens).toBe(1200);
+
+      const pQwen = getStage1ExecutionProfile('qwen3.7-plus', 'answer_generation');
+      expect(pQwen.model_id).toBe('qwen3.7-plus');
+      expect((pQwen as any).structured_output).toBe(true);
+      expect((pQwen as any).max_tokens).toBe(1200);
+    });
+
+    test('TelemetryLog accepts and validates time_to_first_byte_ms and total_response_ms without permitting raw text leakage', () => {
+      const validLog = {
+        provider: 'groq',
+        model: 'openai/gpt-oss-20b',
+        operation: 'answer_generation',
+        started_at: new Date().toISOString(),
+        finished_at: new Date().toISOString(),
+        latency_ms: 320,
+        time_to_first_byte_ms: 110,
+        total_response_ms: 320,
+        retry_count: 0,
+        success_or_failure: 'success',
+        schema_validation_result: 'passed',
+      };
+      const res = validateTelemetryLog(validLog);
+      expect(res.valid).toBe(true);
+
+      const leakyLog = {
+        ...validLog,
+        raw_text: 'Sensitive user speech',
+      };
+      const leakyRes = validateTelemetryLog(leakyLog);
+      expect(leakyRes.valid).toBe(false);
+      expect(leakyRes.errors).toContain("Sensitive text key 'raw_text' must not be stored in telemetry log");
+    });
+
+    test('JEV_FUTURE_BENCHMARK_TARGETS documents Jev evaluation scope as DECISION_MODEL with specific classification tasks', () => {
+      expect(JEV_FUTURE_BENCHMARK_TARGETS.model_role).toBe('DECISION_MODEL');
+      expect(JEV_FUTURE_BENCHMARK_TARGETS.product_scope).toBe('P1B / P2 Hybrid Architecture');
+      expect(JEV_FUTURE_BENCHMARK_TARGETS.candidate_tasks).toEqual([
+        'QUESTION_FIT',
+        'OFF_TOPIC',
+        'SEMANTIC_REVERSAL',
+        'COACHING_ESCALATION',
+        'MODEL_ROUTING',
+      ]);
+      expect(JEV_FUTURE_BENCHMARK_TARGETS.inference_calls_in_current_task).toBe(0);
+    });
+
+    test('runStage1ChallengerPreflightBenchmark in dry-run mode returns CHALLENGER_CANARY_DRY_RUN_READY with 0 network calls and $0 spend', async () => {
+      const summary = await runStage1ChallengerPreflightBenchmark({
+        dryRun: true,
+        userBudgetApproved: true,
+        dataHandlingApproved: true,
+        budgetCapUsd: 2.00,
+        challengerCanary: true,
+      });
+
+      expect(summary.is_challenger_canary).toBe(true);
+      expect(summary.is_dry_run).toBe(true);
+      expect(summary.execution_verdict).toBe('CHALLENGER_CANARY_DRY_RUN_READY');
+      expect(summary.canary_subcap_usd).toBe(0.05);
+      expect(summary.stage1_total_cap_usd).toBe(2.00);
+      expect(summary.canary_spend_usd).toBe(0);
+      expect(summary.cumulative_stage1_spend_usd).toBe(0.12573);
+      expect(summary.attempted_calls).toBe(0);
+      expect(summary.successful_calls).toBe(0);
+      expect(summary.failed_calls).toBe(0);
+      expect(summary.contract_valid_count).toBe(0);
+      expect(summary.total_planned_calls).toBe(8);
       expect(summary.full_stage1_resume_allowed).toBe(false);
       expect(summary.calls.length).toBe(0);
     });

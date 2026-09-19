@@ -16,6 +16,8 @@ export interface TelemetryLog {
   started_at: string;
   finished_at: string;
   latency_ms: number;
+  time_to_first_byte_ms?: number;
+  total_response_ms?: number;
   input_units_or_tokens?: number;
   output_units_or_tokens?: number;
   provider_reported_cost?: number;
@@ -54,6 +56,12 @@ export function validateTelemetryLog(log: any): ValidationResult {
   }
   if (typeof log.latency_ms !== 'number' || log.latency_ms < 0) {
     errors.push('latency_ms must be a non-negative number');
+  }
+  if (log.time_to_first_byte_ms !== undefined && (typeof log.time_to_first_byte_ms !== 'number' || log.time_to_first_byte_ms < 0)) {
+    errors.push('time_to_first_byte_ms must be a non-negative number');
+  }
+  if (log.total_response_ms !== undefined && (typeof log.total_response_ms !== 'number' || log.total_response_ms < 0)) {
+    errors.push('total_response_ms must be a non-negative number');
   }
   if (typeof log.retry_count !== 'number' || log.retry_count < 0) {
     errors.push('retry_count must be a non-negative number');

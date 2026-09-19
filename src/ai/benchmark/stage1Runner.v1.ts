@@ -32,6 +32,8 @@ import {
   ModelProvider,
   DeepSeekPlannedCanaryCall,
   DEEPSEEK_PLANNED_CANARY_MATRIX,
+  ChallengerPlannedCanaryCall,
+  CHALLENGER_PLANNED_CANARY_MATRIX,
 } from './modelRegistry.v1';
 import { 
   classifySmokeExecutionResult, 
@@ -74,6 +76,7 @@ export interface Stage1RunnerOptions {
   readonly referenceCanary?: boolean;
   readonly anthropicCanary?: boolean;
   readonly deepseekCanary?: boolean;
+  readonly challengerCanary?: boolean;
 }
 
 export type Stage1PreflightStatus =
@@ -89,6 +92,9 @@ export type Stage1PreflightStatus =
   | 'BLOCKED_MISSING_OPENAI_CREDENTIAL'
   | 'BLOCKED_MISSING_ANTHROPIC_CREDENTIAL'
   | 'BLOCKED_MISSING_DEEPSEEK_CREDENTIAL'
+  | 'BLOCKED_MISSING_MISTRAL_CREDENTIAL'
+  | 'BLOCKED_MISSING_GROQ_CREDENTIAL'
+  | 'BLOCKED_MISSING_DASHSCOPE_CREDENTIAL'
   | 'STOPPED_BY_BUDGET_GUARD';
 
 export const STAGE_1_APPROVED_CAPTURE_PROFILE_ID = 'android-high-quality-aac';
@@ -114,6 +120,9 @@ export interface Stage1PreflightResult {
   readonly openai_credential_available: boolean;
   readonly anthropic_credential_available: boolean;
   readonly deepseek_credential_available?: boolean;
+  readonly mistral_credential_available?: boolean;
+  readonly groq_credential_available?: boolean;
+  readonly dashscope_credential_available?: boolean;
   readonly google_calls_excluded: true;
   readonly automatic_retries: 0;
   readonly details: string[];
@@ -204,6 +213,12 @@ export function checkStage1RunnerPreflight(
   const openaiKeyAvailable = Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY.trim().length > 0);
   const anthropicKeyAvailable = Boolean(process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_API_KEY.trim().length > 0);
   const deepseekKeyAvailable = Boolean(process.env.DEEPSEEK_API_KEY && process.env.DEEPSEEK_API_KEY.trim().length > 0);
+  const mistralKeyAvailable = Boolean(process.env.MISTRAL_API_KEY && process.env.MISTRAL_API_KEY.trim().length > 0);
+  const groqKeyAvailable = Boolean(process.env.GROQ_API_KEY && process.env.GROQ_API_KEY.trim().length > 0);
+  const dashscopeKeyAvailable = Boolean(
+    (process.env.DASHSCOPE_API_KEY && process.env.DASHSCOPE_API_KEY.trim().length > 0) ||
+    (process.env.ALIBABA_API_KEY && process.env.ALIBABA_API_KEY.trim().length > 0)
+  );
 
   if (!fs.existsSync(audioDir) || !fs.existsSync(manifestPath)) {
     details.push(`Audio directory or manifest missing at: ${manifestPath}`);
@@ -495,9 +510,11 @@ export function checkStage1RunnerPreflight(
     }
   }
 
-  const requireOpenAi = !options.anthropicCanary && !options.deepseekCanary;
+  const requireOpenAi = !options.anthropicCanary && !options.deepseekCanary && !options.challengerCanary;
   const canProceed = options.dryRun
     ? audioAccessible && audioProfileApproved
+    : options.challengerCanary
+    ? audioAccessible && audioProfileApproved && (mistralKeyAvailable || groqKeyAvailable || dashscopeKeyAvailable)
     : options.deepseekCanary
     ? audioAccessible && audioProfileApproved && deepseekKeyAvailable
     : audioAccessible && audioProfileApproved && (requireOpenAi ? openaiKeyAvailable : true) && anthropicKeyAvailable;
@@ -507,11 +524,13 @@ export function checkStage1RunnerPreflight(
     status = 'BLOCKED_AUDIO_NOT_ACCESSIBLE';
   } else if (!audioProfileApproved) {
     status = 'BLOCKED_SUPERSEDED_AUDIO_PROFILE';
+  } else if (options.challengerCanary && !options.dryRun && (!mistralKeyAvailable && !groqKeyAvailable && !dashscopeKeyAvailable)) {
+    status = !mistralKeyAvailable ? 'BLOCKED_MISSING_MISTRAL_CREDENTIAL' : !groqKeyAvailable ? 'BLOCKED_MISSING_GROQ_CREDENTIAL' : 'BLOCKED_MISSING_DASHSCOPE_CREDENTIAL';
   } else if (options.deepseekCanary && !deepseekKeyAvailable && !options.dryRun) {
     status = 'BLOCKED_MISSING_DEEPSEEK_CREDENTIAL';
-  } else if (!openaiKeyAvailable && !options.dryRun && !options.anthropicCanary && !options.deepseekCanary) {
+  } else if (!openaiKeyAvailable && !options.dryRun && !options.anthropicCanary && !options.deepseekCanary && !options.challengerCanary) {
     status = 'BLOCKED_MISSING_OPENAI_CREDENTIAL';
-  } else if (!anthropicKeyAvailable && !options.dryRun && !options.deepseekCanary) {
+  } else if (!anthropicKeyAvailable && !options.dryRun && !options.deepseekCanary && !options.challengerCanary) {
     status = 'BLOCKED_MISSING_ANTHROPIC_CREDENTIAL';
   }
 
@@ -530,6 +549,10 @@ export function checkStage1RunnerPreflight(
       gold_manifest_sha256: goldManifestSha256,
       openai_credential_available: openaiKeyAvailable,
       anthropic_credential_available: anthropicKeyAvailable,
+      deepseek_credential_available: deepseekKeyAvailable,
+      mistral_credential_available: mistralKeyAvailable,
+      groq_credential_available: groqKeyAvailable,
+      dashscope_credential_available: dashscopeKeyAvailable,
       google_calls_excluded: true,
       automatic_retries: 0,
       details,
@@ -543,10 +566,10 @@ export function checkStage1RunnerPreflight(
 // =========================================================================
 export interface Stage1CallSpec {
   readonly call_index: number; // 1 to 58
-  readonly call_group: 'ASR_LOW_COST' | 'ASR_PRIMARY' | 'GEN_CANARY' | 'GEN_CHEAP' | 'GEN_SONNET' | 'GEN_SOL' | 'REFERENCE_CANARY' | 'ANTHROPIC_CANARY' | 'DEEPSEEK_CANARY';
+  readonly call_group: 'ASR_LOW_COST' | 'ASR_PRIMARY' | 'GEN_CANARY' | 'GEN_CHEAP' | 'GEN_SONNET' | 'GEN_SOL' | 'REFERENCE_CANARY' | 'ANTHROPIC_CANARY' | 'DEEPSEEK_CANARY' | 'CHALLENGER_CANARY';
   readonly operation: PipelineOperation;
   readonly contract_version?: 'v1' | 'v2';
-  readonly provider: 'openai' | 'anthropic' | 'deepseek';
+  readonly provider: 'openai' | 'anthropic' | 'deepseek' | 'mistral' | 'groq' | 'alibaba' | ModelProvider;
   readonly model_id: string;
   readonly fixture_id: string;
   readonly conservative_cost_reservation_usd: number;
@@ -2693,7 +2716,7 @@ export interface CanaryCallResult {
   readonly call_index: number;
   readonly operation: PipelineOperation;
   readonly fixture_id: string;
-  readonly provider: 'openai' | 'anthropic' | 'deepseek';
+  readonly provider: 'openai' | 'anthropic' | 'deepseek' | 'mistral' | 'groq' | 'alibaba' | ModelProvider;
   readonly registry_model_id: string;
   readonly outbound_model_id: string;
   readonly endpoint: string;
@@ -3036,7 +3059,7 @@ export interface EvidenceCanaryCallResult {
   readonly call_index: number;
   readonly operation: 'answer_generation';
   readonly fixture_id: string;
-  readonly provider: 'openai' | 'anthropic' | 'deepseek';
+  readonly provider: 'openai' | 'anthropic' | 'deepseek' | 'mistral' | 'groq' | 'alibaba' | ModelProvider;
   readonly registry_model_id: string;
   readonly outbound_model_id: string;
   readonly endpoint: string;
@@ -3384,7 +3407,7 @@ export interface EvidenceReferenceCanaryCallResult {
   readonly call_index: number;
   readonly operation: 'answer_generation';
   readonly fixture_id: string;
-  readonly provider: 'openai' | 'anthropic' | 'deepseek';
+  readonly provider: 'openai' | 'anthropic' | 'deepseek' | 'mistral' | 'groq' | 'alibaba' | ModelProvider;
   readonly registry_model_id: string;
   readonly outbound_model_id: string;
   readonly endpoint: string;
@@ -4643,5 +4666,271 @@ export async function runStage1DeepSeekCanaryBenchmark(
   return summary;
 }
 
+// =========================================================================
+// 12. Challenger Cost Benchmark Preflight & Canary (8 Calls, $0.05 Subcap)
+// =========================================================================
+export const MISTRAL_CHAT_ENDPOINT = 'https://api.mistral.ai/v1/chat/completions';
+export const MISTRAL_MODELS_ENDPOINT = 'https://api.mistral.ai/v1/models';
+export const GROQ_CHAT_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
+export const GROQ_MODELS_ENDPOINT = 'https://api.groq.com/openai/v1/models';
+export const ALIBABA_CHAT_ENDPOINT = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions';
+export const ALIBABA_MODELS_ENDPOINT = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models';
 
+export const CHALLENGER_CANARY_CALL_COUNT = 8 as const;
+export const CHALLENGER_CANARY_BUDGET_CAP_USD = 0.05;
+export const CHALLENGER_CANARY_ESTIMATED_ENVELOPE_COST_USD = 0.009145;
+export const CHALLENGER_CANARY_HISTORIC_SPEND_USD = 0.12573;
 
+export interface Stage1ChallengerCanaryMatrixBreakdown {
+  readonly asr: { readonly fixtures: number; readonly models: number; readonly attempts: 0 };
+  readonly gen_generate: { readonly fixtures: 1; readonly models: 4; readonly attempts: 4 };
+  readonly gen_analyze: { readonly fixtures: 1; readonly models: 4; readonly attempts: 4 };
+  readonly total_external_attempts: 8;
+  readonly automatic_retries: 0;
+}
+
+export function getStage1ChallengerCanaryMatrixBreakdown(): Stage1ChallengerCanaryMatrixBreakdown {
+  return {
+    asr: { fixtures: 0, models: 0, attempts: 0 },
+    gen_generate: { fixtures: 1, models: 4, attempts: 4 },
+    gen_analyze: { fixtures: 1, models: 4, attempts: 4 },
+    total_external_attempts: 8,
+    automatic_retries: 0,
+  };
+}
+
+export function buildStage1ChallengerCanaryMatrix(): Stage1CallSpec[] {
+  return CHALLENGER_PLANNED_CANARY_MATRIX.map(m => ({
+    call_index: m.call_index,
+    call_group: 'CHALLENGER_CANARY' as const,
+    operation: m.operation,
+    contract_version: m.operation === 'answer_generation' ? ('v2' as const) : undefined,
+    provider: m.provider,
+    model_id: m.model_id,
+    fixture_id: m.fixture_id,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation(m.provider, m.model_id, m.operation),
+    max_output_tokens: 1200,
+    is_stateless: true as const,
+    automatic_retries: 0 as const,
+  }));
+}
+
+export async function verifyMistralModelsAvailable(apiKey: string): Promise<{
+  ok: boolean;
+  models: string[];
+  missing_required_models: string[];
+  error?: string;
+}> {
+  try {
+    const response = await fetch(MISTRAL_MODELS_ENDPOINT, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      return {
+        ok: false,
+        models: [],
+        missing_required_models: ['mistral-small-2603'],
+        error: `Mistral models API returned HTTP ${response.status}: ${errText.slice(0, 200)}`,
+      };
+    }
+
+    const data = await response.json();
+    const modelList: string[] = Array.isArray(data?.data)
+      ? data.data.map((m: any) => m.id).filter(Boolean)
+      : [];
+
+    const required = ['mistral-small-2603'];
+    const missing = required.filter(id => !modelList.includes(id) && !modelList.some((m: string) => m.startsWith('mistral-small')));
+
+    return {
+      ok: missing.length === 0,
+      models: modelList,
+      missing_required_models: missing,
+      error: missing.length > 0 ? `Required Mistral models missing from GET /models: ${missing.join(', ')}` : undefined,
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      models: [],
+      missing_required_models: ['mistral-small-2603'],
+      error: `Failed to call Mistral models API: ${err.message}`,
+    };
+  }
+}
+
+export async function verifyGroqModelsAvailable(apiKey: string): Promise<{
+  ok: boolean;
+  models: string[];
+  missing_required_models: string[];
+  error?: string;
+}> {
+  try {
+    const response = await fetch(GROQ_MODELS_ENDPOINT, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      return {
+        ok: false,
+        models: [],
+        missing_required_models: ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'],
+        error: `Groq models API returned HTTP ${response.status}: ${errText.slice(0, 200)}`,
+      };
+    }
+
+    const data = await response.json();
+    const modelList: string[] = Array.isArray(data?.data)
+      ? data.data.map((m: any) => m.id).filter(Boolean)
+      : [];
+
+    const required = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'];
+    const missing = required.filter(id => !modelList.includes(id));
+
+    return {
+      ok: missing.length === 0,
+      models: modelList,
+      missing_required_models: missing,
+      error: missing.length > 0 ? `Required Groq models missing from GET /models: ${missing.join(', ')}` : undefined,
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      models: [],
+      missing_required_models: ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'],
+      error: `Failed to call Groq models API: ${err.message}`,
+    };
+  }
+}
+
+export async function verifyAlibabaModelsAvailable(apiKey: string): Promise<{
+  ok: boolean;
+  models: string[];
+  missing_required_models: string[];
+  error?: string;
+}> {
+  try {
+    const response = await fetch(ALIBABA_MODELS_ENDPOINT, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      return {
+        ok: false,
+        models: [],
+        missing_required_models: ['qwen3.7-plus'],
+        error: `Alibaba models API returned HTTP ${response.status}: ${errText.slice(0, 200)}`,
+      };
+    }
+
+    const data = await response.json();
+    const modelList: string[] = Array.isArray(data?.data)
+      ? data.data.map((m: any) => m.id).filter(Boolean)
+      : [];
+
+    const required = ['qwen3.7-plus'];
+    const missing = required.filter(id => !modelList.includes(id) && !modelList.some((m: string) => m.startsWith('qwen')));
+
+    return {
+      ok: missing.length === 0,
+      models: modelList,
+      missing_required_models: missing,
+      error: missing.length > 0 ? `Required Alibaba/Qwen models missing from GET /models: ${missing.join(', ')}` : undefined,
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      models: [],
+      missing_required_models: ['qwen3.7-plus'],
+      error: `Failed to call Alibaba models API: ${err.message}`,
+    };
+  }
+}
+
+export type ChallengerCanaryExecutionVerdict =
+  | 'CHALLENGER_PREFLIGHT_READY'
+  | 'CHALLENGER_CANARY_DRY_RUN_READY'
+  | 'CHALLENGER_CANARY_PASS'
+  | 'CHALLENGER_CANARY_FAILED'
+  | 'CHALLENGER_CANARY_STOPPED_BY_BUDGET'
+  | 'EXECUTION_BLOCKED';
+
+export interface ChallengerCanaryRunSummary {
+  readonly is_challenger_canary: true;
+  readonly run_id: string;
+  readonly is_dry_run: boolean;
+  readonly preflight_status: Stage1PreflightStatus;
+  readonly execution_verdict: ChallengerCanaryExecutionVerdict;
+  readonly canary_subcap_usd: number;
+  readonly stage1_total_cap_usd: number;
+  readonly historic_stage1_spend_usd: number;
+  readonly canary_spend_usd: number;
+  readonly cumulative_stage1_spend_usd: number;
+  readonly remaining_stage1_budget_usd: number;
+  readonly total_planned_calls: 8;
+  readonly attempted_calls: number;
+  readonly successful_calls: number;
+  readonly failed_calls: number;
+  readonly contract_valid_count: number;
+  readonly full_stage1_resume_allowed: false;
+  readonly matrix_breakdown: Stage1ChallengerCanaryMatrixBreakdown;
+  readonly mistral_api_key_available?: boolean;
+  readonly groq_api_key_available?: boolean;
+  readonly dashscope_api_key_available?: boolean;
+  readonly calls: any[];
+  readonly logs: TelemetryLog[];
+  readonly halt_reason?: string;
+}
+
+export async function runStage1ChallengerPreflightBenchmark(
+  options: Stage1RunnerOptions
+): Promise<ChallengerCanaryRunSummary> {
+  const runId = options.runId ?? `stage1_challenger_preflight_${Date.now()}`;
+  const canarySubcapUsd = CHALLENGER_CANARY_BUDGET_CAP_USD; // $0.05
+  const stage1TotalCapUsd = STAGE1_TOTAL_CAP_USD; // $2.00
+  const historicSpendUsd = CHALLENGER_CANARY_HISTORIC_SPEND_USD; // $0.12573
+  const matrixBreakdown = getStage1ChallengerCanaryMatrixBreakdown();
+
+  const { preflight } = checkStage1RunnerPreflight({
+    ...options,
+    challengerCanary: true,
+  });
+
+  return {
+    is_challenger_canary: true,
+    run_id: runId,
+    is_dry_run: options.dryRun,
+    preflight_status: preflight.status,
+    execution_verdict: options.dryRun ? 'CHALLENGER_CANARY_DRY_RUN_READY' : 'CHALLENGER_PREFLIGHT_READY',
+    canary_subcap_usd: canarySubcapUsd,
+    stage1_total_cap_usd: stage1TotalCapUsd,
+    historic_stage1_spend_usd: historicSpendUsd,
+    canary_spend_usd: 0,
+    cumulative_stage1_spend_usd: historicSpendUsd,
+    remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+    total_planned_calls: 8,
+    attempted_calls: 0,
+    successful_calls: 0,
+    failed_calls: 0,
+    contract_valid_count: 0,
+    full_stage1_resume_allowed: false,
+    matrix_breakdown: matrixBreakdown,
+    mistral_api_key_available: preflight.mistral_credential_available,
+    groq_api_key_available: preflight.groq_credential_available,
+    dashscope_api_key_available: preflight.dashscope_credential_available,
+    calls: [],
+    logs: [],
+  };
+}
