@@ -1,0 +1,73 @@
+{
+  "call_id": "CALL-0228",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 228,
+  "timestamp": "2026-09-19T14:17:28.196Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1924,
+  "input_tokens": 544,
+  "output_tokens": 687,
+  "estimated_cost_usd": 0.000494,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "Amazon에서 winter jacket을 150 dollars 주고 order했는데",
+        "suggested_correction": "I ordered a winter jacket on Amazon for $150,",
+        "reason_ko": "영어 문장은 주어와 동사가 필요하고, 금액 앞에 $를 사용하며, 'a'와 같은 관사를 넣어야 합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "size가 M이 아니라... 택을 보니까 XL로 잘못 배송 온 거예요.",
+        "suggested_correction": "but it wasn't size M… when I checked the tag, it was the wrong size, XL.",
+        "reason_ko": "한국어와 영어가 섞여 있어 자연스러운 영어 문장으로 바꿔야 합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "Return process가 너무 complicated해서 그냥 friend한테 줬어요.",
+        "suggested_correction": "The return process was so complicated that I just gave it to a friend.",
+        "reason_ko": "'Return process' 대신 'return process'와 같은 소문자를 쓰고, 'friend' 앞에 관사를 넣어 자연스럽게 표현합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I ordered a winter jacket on Amazon for $150, but it arrived in the wrong size.",
+        "meaning_ko": "아마존에서 150달러에 겨울 재킷을 주문했는데, 사이즈가 틀리게 도착했어요.",
+        "usage_example": "I was excited to receive the jacket, but when I opened the package, I saw it was an XL instead of the M I ordered.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "The return process was so cumbersome that I decided to give the jacket to a friend instead of sending it back.",
+        "meaning_ko": "반품 절차가 너무 번거로워서 반품하지 않고 친구에게 주기로 했어요.",
+        "usage_example": "After spending hours on the website and dealing with customer service, I just handed it over to a friend.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "Try retelling the same story but focus on using past perfect tense for actions that happened before others (e.g., \"I had ordered the jacket, but when it arrived, I realized it was the wrong size.\")"
+  }
+}

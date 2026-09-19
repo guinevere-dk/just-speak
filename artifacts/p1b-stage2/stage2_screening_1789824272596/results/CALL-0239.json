@@ -1,0 +1,79 @@
+{
+  "call_id": "CALL-0239",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 239,
+  "timestamp": "2026-09-19T14:18:36.745Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-16",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 422,
+  "input_tokens": 572,
+  "output_tokens": 704,
+  "estimated_cost_usd": 0.001016,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "3-year-old rescued cat 한 마리 키우고 있어요.",
+        "suggested_correction": "I have a 3-year-old rescued cat.",
+        "reason_ko": "영어 문장에서는 주어(I)와 동사(have)를 반드시 포함해야 하며, '한 마리 키우고 있어요'는 'I have a cat'으로 자연스럽게 표현됩니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "이름은 Choco인데, stranger 오면 절대 안 나타나고 under the bed에 hide해요.",
+        "suggested_correction": "His name is Choco, and he never comes out when strangers come over; he hides under the bed.",
+        "reason_ko": "주어와 동사를 명확히 하고, 'stranger'는 복수형 'strangers'로, 'come over'는 '방문하다'라는 뜻으로 사용합니다. 'hide'는 'he hides'로 주어-동사 일치를 맞춰야 합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "But me한테는 very affectionate합니다.",
+        "suggested_correction": "But he is very affectionate with me.",
+        "reason_ko": "'me한테는'은 'with me'로, 'affectionate'는 형용사이므로 'he is very affectionate'로 주어와 동사를 포함해야 합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I have a 3-year-old rescue cat named Choco.",
+        "meaning_ko": "저는 Choco라는 이름의 3살 구조묘 한 마리를 키우고 있어요.",
+        "usage_example": "I have a 3-year-old rescue cat named Choco. He's very shy around strangers.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "He hides under the bed whenever someone visits.",
+        "meaning_ko": "그는 누군가 방문할 때마다 침대 밑에 숨어요.",
+        "usage_example": "He hides under the bed whenever someone visits. But he's very affectionate with me.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "He's very affectionate towards me.",
+        "meaning_ko": "그는 저에게 매우 애정이 깊어요.",
+        "usage_example": "He's very affectionate towards me. He always wants to cuddle.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "이제 위의 교정된 문장을 사용하여 반려동물에 대해 다시 말해보세요. 특히 주어와 동사를 포함하여 완전한 문장으로 연습해 보세요."
+  }
+}

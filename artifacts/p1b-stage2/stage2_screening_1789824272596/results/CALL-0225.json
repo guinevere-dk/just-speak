@@ -1,0 +1,36 @@
+{
+  "call_id": "CALL-0225",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 225,
+  "timestamp": "2026-09-19T14:17:11.502Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "FAILED_CONFIRMED",
+  "http_status": 200,
+  "latency_ms": 7732,
+  "input_tokens": 935,
+  "output_tokens": 1000,
+  "estimated_cost_usd": 0.005935,
+  "schema_valid": false,
+  "contract_valid": false,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": false,
+    "schema_valid": false,
+    "contract_valid": false,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": false,
+    "passed_all_hard_gates": false,
+    "hard_gate_failure_reasons": [
+      "Failed to parse output JSON: Unterminated string in JSON at position 2606 (line 1 column 2607)"
+    ]
+  },
+  "error_taxonomy": "PARSE_ERROR",
+  "error_message": "Failed to parse output JSON: Unterminated string in JSON at position 2606 (line 1 column 2607)"
+}

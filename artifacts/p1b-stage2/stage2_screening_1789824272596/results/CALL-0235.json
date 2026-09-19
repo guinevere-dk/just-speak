@@ -1,0 +1,91 @@
+{
+  "call_id": "CALL-0235",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 235,
+  "timestamp": "2026-09-19T14:18:08.112Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-16",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5057,
+  "input_tokens": 391,
+  "output_tokens": 659,
+  "estimated_cost_usd": 0.000869,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "3-year-old rescued cat 한 마리 키우고 있어요.",
+        "suggested_correction": "I have a three-year-old rescued cat.",
+        "reason_ko": "영어 문장에서는 주어와 동사를 넣어 완전한 문장으로 표현합니다. ‘한 마리 키우고 있어요’는 ‘I have’ 또는 ‘I’m raising’으로 말할 수 있습니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "stranger 오면 절대 안 나타나고",
+        "suggested_correction": "When a stranger comes over, she never comes out",
+        "reason_ko": "‘stranger가 오면’은 ‘When a stranger comes over’로 표현하며, 고양이가 모습을 드러내지 않는다는 뜻에는 ‘doesn’t come out’ 또는 ‘never comes out’이 자연스럽습니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "under the bed에 hide해요.",
+        "suggested_correction": "and hides under the bed.",
+        "reason_ko": "장소 앞에는 전치사 ‘under’를 사용하고, 주어가 3인칭 단수인 고양이이므로 동사에 -s를 붙여 ‘hides’라고 합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "But me한테는 very affectionate합니다.",
+        "suggested_correction": "But she’s very affectionate toward me.",
+        "reason_ko": "‘me한테는’은 ‘toward me’ 또는 ‘with me’로 표현하며, ‘affectionate’는 형용사이므로 ‘she’s’를 함께 사용합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I have a three-year-old rescued cat named Choco.",
+        "meaning_ko": "Choco라는 이름의 세 살 된 구조묘를 키우고 있어요.",
+        "usage_example": "I have a three-year-old rescued cat named Choco.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "She hides under the bed whenever a stranger comes over.",
+        "meaning_ko": "낯선 사람이 오면 그녀는 언제나 침대 밑에 숨어요.",
+        "usage_example": "She hides under the bed whenever a stranger comes over.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "She’s very affectionate with me.",
+        "meaning_ko": "저에게는 아주 애교가 많아요.",
+        "usage_example": "She’s shy around strangers, but she’s very affectionate with me.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "She’s shy around strangers, but she’s very affectionate with me.",
+        "meaning_ko": "낯선 사람을 보면 수줍어하지만, 저에게는 아주 애교가 많아요.",
+        "usage_example": "Choco is shy around strangers, but she’s very affectionate with me.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "다음에는 고양이의 외모나 좋아하는 행동을 한 문장 더 덧붙여 보세요. 예: “She has soft gray fur and loves playing with toy mice.”"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "call_id": "CALL-0232",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 232,
+  "timestamp": "2026-09-19T14:17:56.459Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-14",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9476,
+  "input_tokens": 1129,
+  "output_tokens": 908,
+  "estimated_cost_usd": 0.011338,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "집에 오면 바로 take a quick shower 하고 comfortable clothes로 갈아입어요",
+        "suggested_correction": "As soon as I get home, I take a quick shower and change into comfortable clothes.",
+        "reason_ko": "한국어와 영어를 섞어 말했는데, 완전한 영어 문장으로 말하는 연습을 하면 더 유창하게 들립니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "그러고 나면 8 PM 정도 되는데",
+        "suggested_correction": "By then, it's usually around 8 PM.",
+        "reason_ko": "자연스러운 영어 표현으로 시간의 흐름을 나타낼 수 있습니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "dinner는 귀찮아서 그냥 delivery food 시켜 먹거나",
+        "suggested_correction": "I'm usually too tired to cook, so I just order delivery food for dinner.",
+        "reason_ko": "'귀찮아서'를 자연스럽게 표현하려면 'too tired' 또는 'too lazy'를 사용하는 것이 좋습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "As soon as I get home",
+        "meaning_ko": "집에 도착하자마자",
+        "usage_example": "As soon as I get home, I take off my shoes and relax on the couch.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "change into comfortable clothes",
+        "meaning_ko": "편한 옷으로 갈아입다",
+        "usage_example": "After work, I always change into comfortable clothes before doing anything else.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "I'm too tired to cook",
+        "meaning_ko": "너무 피곤해서 요리할 힘이 없다",
+        "usage_example": "I'm too tired to cook, so I usually order takeout after work.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "order delivery food",
+        "meaning_ko": "배달 음식을 시키다",
+        "usage_example": "We often order delivery food when we don't feel like cooking.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "next_practice_suggestion": "전체 문장을 영어로만 말하는 연습을 해보세요. 예를 들어 '집에 오면 바로'는 'As soon as I get home'으로, '그러고 나면'은 'After that' 또는 'By then'으로 표현하면 한영 혼용 없이 자연스러운 영어 문장을 만들 수 있습니다."
+  }
+}

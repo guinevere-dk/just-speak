@@ -1,0 +1,78 @@
+{
+  "is_dry_run": false,
+  "run_id": "stage2_screening_1789824272596",
+  "artifacts_dir": "C:\\Users\\Guiny\\Documents\\ChatGPT\\just-speak\\artifacts\\p1b-stage2\\stage2_screening_1789824272596",
+  "manifest_sha256": "825be658adad2ad64c778867b1fc36e6caafca24e3c4f292abfa99c522dfc803",
+  "call_plan_sha256": "d114dfee1731b541584d8bbad3c61b5c5fe95397a09f544c70bf0ae687bc3f02",
+  "blind_mapping_sha256": "feebc8b2c197ccfe37238ffcea29257bf6ff91d41a9674397fa36229b9dfc919",
+  "repeat_mapping_sha256": "85b20c69daae536e683f2a0c265ef77b558a1d0778414ac847eee95eca17c9e9",
+  "total_planned_calls": 240,
+  "attempted_calls": 241,
+  "completed_calls": 240,
+  "successful_calls": 237,
+  "failed_calls": 3,
+  "unknown_outcome_calls": 1,
+  "skipped_circuit_breaker_calls": 0,
+  "cumulative_spend_usd": 1.2184,
+  "budget_cap_usd": 2.2,
+  "stopped_by_budget_guard": false,
+  "blind_review_packets_count": 120,
+  "repeat_review_packets_count": 12,
+  "per_model_metrics": {
+    "gpt-5.6-luna": {
+      "attempted": 41,
+      "successful": 40,
+      "failed": 1,
+      "schema_valid": 40,
+      "contract_valid": 40,
+      "spend_usd": 0.026488,
+      "avg_latency_ms": 3659
+    },
+    "gpt-5.6-sol": {
+      "attempted": 40,
+      "successful": 40,
+      "failed": 0,
+      "schema_valid": 40,
+      "contract_valid": 40,
+      "spend_usd": 0.465132,
+      "avg_latency_ms": 6247
+    },
+    "claude-haiku-4-5-20251001": {
+      "attempted": 40,
+      "successful": 39,
+      "failed": 1,
+      "schema_valid": 39,
+      "contract_valid": 39,
+      "spend_usd": 0.186715,
+      "avg_latency_ms": 6196
+    },
+    "claude-sonnet-5": {
+      "attempted": 40,
+      "successful": 38,
+      "failed": 2,
+      "schema_valid": 38,
+      "contract_valid": 38,
+      "spend_usd": 0.477006,
+      "avg_latency_ms": 9774
+    },
+    "deepseek-flash": {
+      "attempted": 40,
+      "successful": 40,
+      "failed": 0,
+      "schema_valid": 40,
+      "contract_valid": 40,
+      "spend_usd": 0.041424,
+      "avg_latency_ms": 264
+    },
+    "openai/gpt-oss-120b": {
+      "attempted": 40,
+      "successful": 40,
+      "failed": 0,
+      "schema_valid": 40,
+      "contract_valid": 40,
+      "spend_usd": 0.021638,
+      "avg_latency_ms": 2024
+    }
+  },
+  "status": "STAGE2_INFERENCE_COMPLETED"
+}

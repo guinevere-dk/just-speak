@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.0.0",
+  "receipt_id": "RCP-STAGE2-GEN-RESUME-1789824272596-20260919",
+  "run_id": "stage2_screening_1789824272596",
+  "approved_track": "STAGE2_GEN",
+  "approved_total_cap_usd": 2.25,
+  "approved_data_scope": "NON_IDENTIFYING_TEXT_ONLY",
+  "max_new_calls": 18,
+  "approved_planned_calls": [
+    "CALL-0224",
+    "CALL-0225",
+    "CALL-0226",
+    "CALL-0227",
+    "CALL-0228",
+    "CALL-0229",
+    "CALL-0230",
+    "CALL-0231",
+    "CALL-0232",
+    "CALL-0233",
+    "CALL-0234",
+    "CALL-0235",
+    "CALL-0236",
+    "CALL-0237",
+    "CALL-0238",
+    "CALL-0239",
+    "CALL-0240"
+  ],
+  "allow_manual_replacement_for": [
+    "CALL-0223"
+  ],
+  "manual_replacement_call_id": "CALL-0223-R1",
+  "automatic_retries": 0,
+  "asr_allowed": false,
+  "jev_allowed": false,
+  "audio_allowed": false,
+  "pii_allowed": false,
+  "production_traffic_allowed": false,
+  "approval_timestamp": "2026-09-19T14:15:21.134Z",
+  "approval_text_sha256": "fa7c9b6133f546c9365914e36ea29b2969389c56a7fe281665c00af4eec5a7e8",
+  "receipt_sha256": "5d4807a30b833b8fe753b28f43990d1bf3ba19565eb00d990fbb2e983328cd0e"
+}

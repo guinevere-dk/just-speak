@@ -1,0 +1,85 @@
+{
+  "call_id": "CALL-0230",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 230,
+  "timestamp": "2026-09-19T14:17:38.819Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-14",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6585,
+  "input_tokens": 386,
+  "output_tokens": 561,
+  "estimated_cost_usd": 0.012764,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "take a quick shower 하고",
+        "suggested_correction": "I take a quick shower.",
+        "reason_ko": "영어 문장에서는 주어 I가 필요하며, 습관을 말하므로 현재형 take를 사용합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "comfortable clothes로 갈아입어요",
+        "suggested_correction": "I change into comfortable clothes.",
+        "reason_ko": "옷으로 갈아입다는 영어로 change into + 옷이라고 표현합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "dinner는 귀찮아서 그냥 delivery food 시켜 먹거나",
+        "suggested_correction": "I’m usually too tired to cook dinner, so I just order delivery.",
+        "reason_ko": "dinner가 귀찮다는 직역보다 요리하기 피곤하거나 귀찮다는 뜻을 구체적으로 표현하는 것이 자연스럽습니다. delivery food보다는 order delivery가 일반적입니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "그러고 나면 8 PM 정도 되는데",
+        "suggested_correction": "By then, it’s usually around 8 p.m.",
+        "reason_ko": "앞선 일을 마친 뒤 시간이 그쯤 된다는 의미에는 By then이 자연스럽습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "As soon as I get home from work, I take a quick shower and change into comfortable clothes.",
+        "meaning_ko": "퇴근 후 집에 오자마자 간단히 샤워하고 편한 옷으로 갈아입어요.",
+        "usage_example": "As soon as I get home from work, I take a quick shower and change into comfortable clothes.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "By then, it’s usually around 8 p.m.",
+        "meaning_ko": "그러고 나면 보통 저녁 8시쯤이에요.",
+        "usage_example": "By then, it’s usually around 8 p.m., so I start thinking about dinner.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I’m usually too tired to cook, so I order delivery.",
+        "meaning_ko": "보통 너무 피곤해서 요리하지 않고 배달 음식을 시켜요.",
+        "usage_example": "I’m usually too tired to cook, so I order delivery and eat at home.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "한 문장 더 덧붙여 배달 음식으로 주로 무엇을 주문하는지, 식사하면서 무엇을 하는지도 영어로 말해 보세요."
+  }
+}

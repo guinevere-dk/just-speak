@@ -84,9 +84,11 @@ async function main() {
     return;
   }
 
-  // Parse optional --receipt flag
+  // Parse optional --receipt and --run-id flags
   const receiptIndex = args.indexOf('--receipt');
   const receiptPath = receiptIndex !== -1 ? args[receiptIndex + 1] : undefined;
+  const runIdIndex = args.indexOf('--run-id');
+  const explicitRunId = runIdIndex !== -1 ? args[runIdIndex + 1] : undefined;
 
   // If --execute was specified, verify canonical track approval gates or valid receipt
   const budgetCapUsd = STAGE2_TRACK_APPROVAL_GATE.proposed_gen_budget_cap_usd ?? 2.25;
@@ -112,7 +114,7 @@ async function main() {
     genBudgetApproved: STAGE2_TRACK_APPROVAL_GATE.stage2_gen_budget_approved,
     genDataApproved: STAGE2_TRACK_APPROVAL_GATE.stage2_gen_data_approved,
     budgetCapUsd,
-    runId: manifest.run_id,
+    runId: explicitRunId,
     receiptPath,
 
     onCallProgress: (info) => {

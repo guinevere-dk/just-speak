@@ -1,0 +1,85 @@
+{
+  "call_id": "CALL-0240",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 240,
+  "timestamp": "2026-09-19T14:18:39.657Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-16",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2694,
+  "input_tokens": 543,
+  "output_tokens": 761,
+  "estimated_cost_usd": 0.000538,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "3-year-old rescued cat 한 마리 키우고 있어요.",
+        "suggested_correction": "I have a rescued 3‑year‑old cat.",
+        "reason_ko": "주어와 동사가 영어로 일관되게 쓰여야 하고, 한국어 ‘한 마리’를 영어로 ‘a cat’ 로 바꿔야 합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "이름은 Choco인데, stranger 오면 절대 안 나타나고 under the bed에 hide해요.",
+        "suggested_correction": "Its name is Choco, and when strangers come, it never shows up and hides under the bed.",
+        "reason_ko": "‘stranger’와 ‘under the bed’는 명사가 아니라 ‘when strangers come’·‘under the bed’와 같은 전치사 구로 바꿔야 자연스럽습니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "But me한테는 very affectionate합니다.",
+        "suggested_correction": "But it is very affectionate with me.",
+        "reason_ko": "‘me한테는’은 영어로 ‘with me’ 혹은 ‘toward me’ 로 표현하고, ‘affectionate합니다’는 ‘is affectionate’ 로 바꿔야 합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "3-year-old rescued cat",
+        "suggested_correction": "a three‑year‑old rescued cat",
+        "reason_ko": "숫자를 말할 때는 ‘three‑year‑old’ 형태가 더 자연스럽습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I have a rescued three‑year‑old cat named Choco.",
+        "meaning_ko": "나는 구출된 3살 된 고양이 Choco를 키우고 있어요.",
+        "usage_example": "I have a rescued three‑year‑old cat named Choco who loves to curl up on my lap.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "When strangers come, she never shows up and hides under the bed.",
+        "meaning_ko": "낯선 사람이 오면 그녀는 절대 나타나지 않고 침대 밑에 숨어요.",
+        "usage_example": "When strangers come, she never shows up and hides under the bed.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "She is very affectionate with me.",
+        "meaning_ko": "그녀는 나에게 매우 애정이 많아요.",
+        "usage_example": "She is very affectionate with me, always purring and rubbing against my legs.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "Try describing your cat's favorite activities and how you take care of her, using only English sentences."
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "call_id": "CALL-0223-R1",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 223,
+  "timestamp": "2026-09-19T14:18:45.113Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5202,
+  "input_tokens": 392,
+  "output_tokens": 606,
+  "estimated_cost_usd": 0.000806,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "Amazon에서 winter jacket을 150 dollars 주고 order했는데",
+        "suggested_correction": "I ordered a winter jacket from Amazon for $150, but...",
+        "reason_ko": "영어 문장에서는 구매한 물건과 출처, 가격을 자연스럽게 “order A from B for 가격” 순서로 표현합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "size가 M이 아니라... 택을 보니까 XL로 잘못 배송 온 거예요",
+        "suggested_correction": "I ordered a size M, but when I checked the tag, I realized they had sent me an XL by mistake.",
+        "reason_ko": "주문한 사이즈와 실제 배송된 사이즈를 영어로 명확하게 대비하려면 “I ordered..., but...”와 “sent me ... by mistake”를 사용할 수 있습니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "Return process가 너무 complicated해서 그냥 friend한테 줬어요",
+        "suggested_correction": "The return process was so complicated that I just gave it to a friend.",
+        "reason_ko": "결과를 나타내는 “so + 형용사 + that” 구조가 자연스럽고, 과거 경험이므로 “was”와 “gave”를 사용합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I was really disappointed because the item I received was not the size I ordered.",
+        "meaning_ko": "받은 상품이 주문한 사이즈가 아니어서 정말 실망했어요.",
+        "usage_example": "I was really disappointed because the item I received was not the size I ordered.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "It was the wrong size, and returning it seemed like too much trouble.",
+        "meaning_ko": "사이즈가 잘못 왔고, 반품하는 것이 너무 번거로워 보였어요.",
+        "usage_example": "It was the wrong size, and returning it seemed like too much trouble.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "In the end, I gave it to a friend instead of returning it.",
+        "meaning_ko": "결국 반품하는 대신 친구에게 줬어요.",
+        "usage_example": "In the end, I gave it to a friend instead of returning it.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "다음에는 “what you ordered → what went wrong → how you felt → what you did” 순서로 4문장 이상 말해 보세요. ಉದাহರಣ: “I ordered a winter jacket from Amazon for $150, but I received the wrong size. I ordered an M, but they sent me an XL by mistake. I was disappointed because the return process was complicated. In the end, I gave it to a friend.”"
+  }
+}

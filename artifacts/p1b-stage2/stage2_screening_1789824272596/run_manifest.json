@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "run_id": "stage2_screening_1789824272596",
-  "created_at": "2026-09-19T13:24:32.601Z",
+  "created_at": "2026-09-19T14:16:54.725Z",
   "code_commit_sha": "b3a89cc",
   "stage2_protocol_version": "2.0.0",
   "gen_model_ids": [
@@ -105,5 +105,5 @@
     "disallow_pii": true,
     "disallow_production_traffic": true
   },
-  "manifest_sha256": "39025f751b9d0c35b2ca12549ae61115687ec348a76ea2e6b913465a31f357ae"
+  "manifest_sha256": "825be658adad2ad64c778867b1fc36e6caafca24e3c4f292abfa99c522dfc803"
 }

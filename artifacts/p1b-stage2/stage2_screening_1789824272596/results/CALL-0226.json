@@ -1,0 +1,36 @@
+{
+  "call_id": "CALL-0226",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 226,
+  "timestamp": "2026-09-19T14:17:22.186Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "FAILED_CONFIRMED",
+  "http_status": 200,
+  "latency_ms": 10475,
+  "input_tokens": 1133,
+  "output_tokens": 1000,
+  "estimated_cost_usd": 0.012266,
+  "schema_valid": false,
+  "contract_valid": false,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": false,
+    "schema_valid": false,
+    "contract_valid": false,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": false,
+    "passed_all_hard_gates": false,
+    "hard_gate_failure_reasons": [
+      "Failed to parse output JSON: Unterminated string in JSON at position 1980 (line 1 column 1981)"
+    ]
+  },
+  "error_taxonomy": "PARSE_ERROR",
+  "error_message": "Failed to parse output JSON: Unterminated string in JSON at position 1980 (line 1 column 1981)"
+}

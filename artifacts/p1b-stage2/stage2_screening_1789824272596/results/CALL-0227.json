@@ -1,0 +1,79 @@
+{
+  "call_id": "CALL-0227",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 227,
+  "timestamp": "2026-09-19T14:17:26.056Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 208,
+  "input_tokens": 582,
+  "output_tokens": 793,
+  "estimated_cost_usd": 0.001126,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "size가 M이 아니라... 택을 보니까 XL로 잘못 배송 온 거예요.",
+        "suggested_correction": "It wasn't size M — when I checked the tag, I realized they had shipped me an XL by mistake.",
+        "reason_ko": "영어로 말할 때 'size가 M이 아니라'는 'it wasn't size M'으로 자연스럽게 표현하며, '잘못 배송 온 거예요'는 'they had shipped me an XL by mistake'처럼 완료 시제를 사용하면 더 정확합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "Return process가 너무 complicated해서 그냥 friend한테 줬어요.",
+        "suggested_correction": "The return process was so complicated that I just gave it to a friend.",
+        "reason_ko": "'너무 ~해서'는 'so ~ that' 구문으로 연결하는 것이 자연스럽고, 'complicated' 앞에 'was'를 넣어 완전한 문장을 만들어야 합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I ordered a winter jacket on Amazon for $150, but when it arrived, it was the wrong size.",
+        "meaning_ko": "아마존에서 150달러에 겨울 재킷을 주문했는데, 도착했을 때 사이즈가 잘못 왔어요.",
+        "usage_example": "I ordered a winter jacket on Amazon for $150, but when it arrived, it was the wrong size.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "The return process was so complicated that I just gave it to a friend instead.",
+        "meaning_ko": "반품 과정이 너무 복잡해서 그냥 친구에게 주었어요.",
+        "usage_example": "The return process was so complicated that I just gave it to a friend instead.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "To make matters worse, they sent me an XL instead of the M I had ordered.",
+        "meaning_ko": "설상가상으로, 제가 주문한 M 사이즈 대신 XL 사이즈를 보냈어요.",
+        "usage_example": "To make matters worse, they sent me an XL instead of the M I had ordered.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I decided it wasn't worth the hassle, so I just gave it to a friend.",
+        "meaning_ko": "번거로움을 감수할 가치가 없다고 생각해서 그냥 친구에게 주었어요.",
+        "usage_example": "I decided it wasn't worth the hassle, so I just gave it to a friend.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "이번에는 'to make matters worse'나 'not worth the hassle' 같은 표현을 사용해서 온라인 쇼핑 실망 경험을 다시 이야기해 보세요. 또한 과거 시제를 사용하여 사건을 순서대로 설명하는 연습을 해보세요."
+  }
+}

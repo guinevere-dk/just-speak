@@ -1,0 +1,79 @@
+{
+  "call_id": "CALL-0236",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 236,
+  "timestamp": "2026-09-19T14:18:14.846Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-16",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6477,
+  "input_tokens": 391,
+  "output_tokens": 547,
+  "estimated_cost_usd": 0.012504,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "3-year-old rescued cat 한 마리 키우고 있어요.",
+        "suggested_correction": "I have a three-year-old rescue cat.",
+        "reason_ko": "영어 문장에는 주어와 동사가 필요합니다. 입양한 동물은 보통 'rescue cat'이라고 표현합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "stranger 오면 절대 안 나타나고 under the bed에 hide해요.",
+        "suggested_correction": "When strangers come over, she never comes out and hides under the bed.",
+        "reason_ko": "'stranger'는 일반적인 방문객들을 뜻하므로 복수형 'strangers'가 자연스럽습니다. 'come over'는 누군가 집에 방문한다는 뜻이며, 동사 형태를 'comes out'과 'hides'로 맞춰야 합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "But me한테는 very affectionate합니다.",
+        "suggested_correction": "But she is very affectionate toward me.",
+        "reason_ko": "'affectionate'는 형용사이므로 be동사가 필요합니다. '~에게 다정하다'는 'be affectionate toward/with someone'으로 표현할 수 있습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I have a three-year-old rescue cat named Choco.",
+        "meaning_ko": "저는 초코라는 이름의 세 살 된 구조묘를 키우고 있어요.",
+        "usage_example": "I have a three-year-old rescue cat named Choco. She is shy but very sweet.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Whenever strangers come over, she hides under the bed and refuses to come out.",
+        "meaning_ko": "낯선 사람이 방문할 때마다 침대 밑에 숨어서 나오려고 하지 않아요.",
+        "usage_example": "Whenever strangers come over, Choco hides under the bed and refuses to come out.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "She is shy around strangers but very affectionate with me.",
+        "meaning_ko": "낯선 사람들 앞에서는 수줍어하지만 저에게는 매우 다정해요.",
+        "usage_example": "She is shy around strangers but very affectionate with me.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "한 문장 더 추가해 초코의 외모나 좋아하는 활동을 묘사해 보세요. 예: “She has soft brown fur and loves playing with toy mice.”"
+  }
+}

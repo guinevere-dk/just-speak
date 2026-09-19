@@ -1,0 +1,85 @@
+{
+  "call_id": "CALL-0224",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 224,
+  "timestamp": "2026-09-19T14:17:03.563Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 8657,
+  "input_tokens": 392,
+  "output_tokens": 602,
+  "estimated_cost_usd": 0.013608,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "Amazon에서 winter jacket을 150 dollars 주고 order했는데",
+        "suggested_correction": "I ordered a winter jacket from Amazon for $150.",
+        "reason_ko": "영어에서는 쇼핑몰 앞에 보통 from을 쓰고, 가격은 for $150로 자연스럽게 표현합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "size가 M이 아니라... 택을 보니까 XL로 잘못 배송 온 거예요.",
+        "suggested_correction": "I ordered a medium, but when I checked the tag, I realized they had sent me an XL by mistake.",
+        "reason_ko": "주문한 사이즈와 실제로 받은 사이즈를 대조하면 상황이 더 명확합니다. 먼저 잘못 보낸 일이 발생했으므로 had sent를 사용할 수 있습니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "Return process가 너무 complicated해서 그냥 friend한테 줬어요.",
+        "suggested_correction": "The return process was so complicated that I just gave the jacket to a friend.",
+        "reason_ko": "‘너무 ~해서 …했다’는 so + 형용사 + that 구조로 자연스럽게 연결할 수 있습니다. 무엇을 줬는지도 명시하면 더 명확합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I was disappointed because I received the wrong size.",
+        "meaning_ko": "잘못된 사이즈를 받아서 실망했어요.",
+        "usage_example": "I was disappointed because I received the wrong size, and returning it was a hassle.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "They sent me an XL by mistake.",
+        "meaning_ko": "그들이 실수로 XL 사이즈를 보냈어요.",
+        "usage_example": "I ordered a medium, but they sent me an XL by mistake.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "The return process was such a hassle.",
+        "meaning_ko": "반품 절차가 정말 번거로웠어요.",
+        "usage_example": "The return process was such a hassle that I decided to keep it.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I ended up giving it to a friend.",
+        "meaning_ko": "결국 그것을 친구에게 주게 됐어요.",
+        "usage_example": "Since it didn't fit and returning it was complicated, I ended up giving it to a friend.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "한 문단으로 다시 말해 보세요: “I ordered a winter jacket from Amazon for $150. I ordered a medium, but when I checked the tag, I realized they had sent me an XL by mistake. I was really disappointed, and the return process was such a hassle that I ended up giving the jacket to a friend.”"
+  }
+}
