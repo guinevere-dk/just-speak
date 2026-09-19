@@ -21,6 +21,7 @@ artifacts/local-ai-audio/
 artifacts/benchmark/provider_capability_snapshot_*.json
 artifacts/benchmark/stage1_run_*.json
 artifacts/benchmark/stage1_canary_*.json
+!artifacts/benchmark/stage1_canary_snapshot.json
 
 # Environment and secrets
 .env
