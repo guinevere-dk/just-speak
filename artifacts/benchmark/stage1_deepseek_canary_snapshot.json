@@ -1,0 +1,249 @@
+{
+  "is_deepseek_canary": true,
+  "run_id": "stage1_deepseek_canary_1789799021498",
+  "is_dry_run": false,
+  "preflight_status": "READY_FOR_EXECUTION",
+  "execution_verdict": "DEEPSEEK_CANARY_PASS",
+  "canary_subcap_usd": 0.05,
+  "stage1_total_cap_usd": 2,
+  "historic_stage1_spend_usd": 0.1173,
+  "canary_spend_usd": 0.00843,
+  "cumulative_stage1_spend_usd": 0.12573,
+  "remaining_stage1_budget_usd": 1.87427,
+  "stopped_by_budget_guard": false,
+  "total_planned_calls": 4,
+  "attempted_calls": 4,
+  "successful_calls": 4,
+  "failed_calls": 0,
+  "contract_valid_count": 4,
+  "models_api_verified": true,
+  "discovered_models": [
+    "deepseek-flash",
+    "deepseek-v4-pro"
+  ],
+  "full_stage1_resume_allowed": false,
+  "matrix_breakdown": {
+    "asr": {
+      "fixtures": 0,
+      "models": 0,
+      "attempts": 0
+    },
+    "gen_generate": {
+      "fixtures": 1,
+      "models": 2,
+      "attempts": 2
+    },
+    "gen_analyze": {
+      "fixtures": 1,
+      "models": 2,
+      "attempts": 2
+    },
+    "total_external_attempts": 4,
+    "automatic_retries": 0
+  },
+  "fingerprints": {
+    "answer_generation_contract_version": "2.0.0-evidence-reference",
+    "prompt_sha256": "88e49cc64f9e0138852b0ec219f98e8ca14a9d45f58d4097e8fa84cbb9a87b0c",
+    "schema_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+    "canonical_contract_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+    "openai_wire_schema_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+    "anthropic_wire_schema_sha256": "bf35a1a96e14c68d38829e4cd75356ca66a1c3efb56f837d419f5c813b687b94",
+    "deepseek_wire_schema_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+    "materializer_version": "2.0.0-deterministic-reference-materializer",
+    "execution_profile_version": "2.0.0-reference-grounded"
+  },
+  "openai_api_key_available": true,
+  "anthropic_api_key_available": true,
+  "calls": [
+    {
+      "call_index": 1,
+      "operation": "answer_generation",
+      "fixture_id": "FIX-KO-01",
+      "provider": "deepseek",
+      "registry_model_id": "deepseek-flash",
+      "outbound_model_id": "deepseek-flash",
+      "endpoint": "https://api.deepseek.com/responses",
+      "http_status": 200,
+      "success": true,
+      "schema_valid": true,
+      "contract_valid": true,
+      "evidence_ref_valid": true,
+      "materialization_success": true,
+      "sentences_count": 5,
+      "evidence_quote_count": 3,
+      "error_taxonomy": "NONE",
+      "latency_ms": 203,
+      "input_tokens": 954,
+      "output_tokens": 727,
+      "estimated_cost_usd": 0.001159,
+      "answer_snippet": "My most memorable vacation was actually a trip to Jeju Island last year. I had originally planned to",
+      "quotes": [
+        "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요.",
+        "However, due to the worsening COVID-19 situation, I had to cancel the trip at the last minute.",
+        "So instead, I went to Jeju Island for a four-day, three-night trip."
+      ],
+      "raw_sentences": [
+        "My most memorable vacation was actually a trip to Jeju Island last year.",
+        "I had originally planned to go to Italy for my honeymoon and even booked the flight tickets.",
+        "However, due to the worsening COVID-19 situation, I had to cancel the trip at the last minute.",
+        "So instead, I went to Jeju Island for a four-day, three-night trip.",
+        "Even though it wasn't the honeymoon I had dreamed of, it turned out to be a really special and relaxing vacation."
+      ],
+      "raw_refs": [
+        {
+          "source": "user_story",
+          "sentence_index": 0
+        },
+        {
+          "source": "recommended_answer",
+          "sentence_index": 2
+        },
+        {
+          "source": "recommended_answer",
+          "sentence_index": 3
+        }
+      ]
+    },
+    {
+      "call_index": 2,
+      "operation": "practice_analysis",
+      "fixture_id": "FIX-KO-02",
+      "provider": "deepseek",
+      "registry_model_id": "deepseek-flash",
+      "outbound_model_id": "deepseek-flash",
+      "endpoint": "https://api.deepseek.com/responses",
+      "http_status": 200,
+      "success": true,
+      "schema_valid": true,
+      "contract_valid": true,
+      "error_taxonomy": "NONE",
+      "latency_ms": 181,
+      "input_tokens": 568,
+      "output_tokens": 622,
+      "estimated_cost_usd": 0.000917
+    },
+    {
+      "call_index": 3,
+      "operation": "answer_generation",
+      "fixture_id": "FIX-KO-01",
+      "provider": "deepseek",
+      "registry_model_id": "deepseek-v4-pro",
+      "outbound_model_id": "deepseek-v4-pro",
+      "endpoint": "https://api.deepseek.com/responses",
+      "http_status": 200,
+      "success": true,
+      "schema_valid": true,
+      "contract_valid": true,
+      "evidence_ref_valid": true,
+      "materialization_success": true,
+      "sentences_count": 3,
+      "evidence_quote_count": 3,
+      "error_taxonomy": "NONE",
+      "latency_ms": 183,
+      "input_tokens": 953,
+      "output_tokens": 592,
+      "estimated_cost_usd": 0.003602,
+      "answer_snippet": "Originally, I had booked flights to Italy for our honeymoon last year. But suddenly, COVID-19 got wo",
+      "quotes": [
+        "Originally, I had booked flights to Italy for our honeymoon last year.",
+        "But suddenly, COVID-19 got worse and we ended up canceling the trip.",
+        "So instead, we went to Jeju Island for three nights and four days."
+      ],
+      "raw_sentences": [
+        "Originally, I had booked flights to Italy for our honeymoon last year.",
+        "But suddenly, COVID-19 got worse and we ended up canceling the trip.",
+        "So instead, we went to Jeju Island for three nights and four days."
+      ],
+      "raw_refs": [
+        {
+          "source": "recommended_answer",
+          "sentence_index": 0
+        },
+        {
+          "source": "recommended_answer",
+          "sentence_index": 1
+        },
+        {
+          "source": "recommended_answer",
+          "sentence_index": 2
+        }
+      ]
+    },
+    {
+      "call_index": 4,
+      "operation": "practice_analysis",
+      "fixture_id": "FIX-KO-02",
+      "provider": "deepseek",
+      "registry_model_id": "deepseek-v4-pro",
+      "outbound_model_id": "deepseek-v4-pro",
+      "endpoint": "https://api.deepseek.com/responses",
+      "http_status": 200,
+      "success": true,
+      "schema_valid": true,
+      "contract_valid": true,
+      "error_taxonomy": "NONE",
+      "latency_ms": 187,
+      "input_tokens": 567,
+      "output_tokens": 507,
+      "estimated_cost_usd": 0.002756
+    }
+  ],
+  "logs": [
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "operation": "answer_generation",
+      "started_at": "2026-09-19T06:23:41.726Z",
+      "finished_at": "2026-09-19T06:23:45.206Z",
+      "latency_ms": 203,
+      "retry_count": 0,
+      "success_or_failure": "success",
+      "schema_validation_result": "passed",
+      "actual_input_tokens": 954,
+      "actual_output_tokens": 727,
+      "actual_provider_cost": 0.001159
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "operation": "practice_analysis",
+      "started_at": "2026-09-19T06:23:45.206Z",
+      "finished_at": "2026-09-19T06:23:47.896Z",
+      "latency_ms": 181,
+      "retry_count": 0,
+      "success_or_failure": "success",
+      "schema_validation_result": "passed",
+      "actual_input_tokens": 568,
+      "actual_output_tokens": 622,
+      "actual_provider_cost": 0.000917
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-v4-pro",
+      "operation": "answer_generation",
+      "started_at": "2026-09-19T06:23:47.896Z",
+      "finished_at": "2026-09-19T06:23:53.528Z",
+      "latency_ms": 183,
+      "retry_count": 0,
+      "success_or_failure": "success",
+      "schema_validation_result": "passed",
+      "actual_input_tokens": 953,
+      "actual_output_tokens": 592,
+      "actual_provider_cost": 0.003602
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-v4-pro",
+      "operation": "practice_analysis",
+      "started_at": "2026-09-19T06:23:53.528Z",
+      "finished_at": "2026-09-19T06:23:58.356Z",
+      "latency_ms": 187,
+      "retry_count": 0,
+      "success_or_failure": "success",
+      "schema_validation_result": "passed",
+      "actual_input_tokens": 567,
+      "actual_output_tokens": 507,
+      "actual_provider_cost": 0.002756
+    }
+  ]
+}
