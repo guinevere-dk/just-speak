@@ -34,6 +34,7 @@ artifacts/benchmark/stage1_deepseek_canary_*.json
 artifacts/benchmark/challenger_canary_*.json
 artifacts/benchmark/stage1_challenger_canary_*.json
 !artifacts/benchmark/stage1_challenger_canary_snapshot.json
+!artifacts/benchmark/p1b_model_evidence_ledger.json
 
 # Environment and secrets
 .env

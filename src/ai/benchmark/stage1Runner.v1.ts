@@ -1991,9 +1991,51 @@ export const GROQ_BASE_URL = 'https://api.groq.com';
 export const GROQ_CHAT_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
 export const GROQ_MODELS_ENDPOINT = 'https://api.groq.com/openai/v1/models';
 
+export const ALIBABA_DEFAULT_BASE_URL = 'https://dashscope-intl.aliyuncs.com';
 export const ALIBABA_BASE_URL = 'https://dashscope-intl.aliyuncs.com';
 export const ALIBABA_CHAT_ENDPOINT = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions';
 export const ALIBABA_MODELS_ENDPOINT = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models';
+
+export function resolveAlibabaEndpoint(
+  workspaceId?: string,
+  customBaseUrl?: string
+): {
+  baseUrl: string;
+  chatEndpoint: string;
+  modelsEndpoint: string;
+  isWorkspaceSpecific: boolean;
+} {
+  const ws = workspaceId ?? process.env.ALIBABA_WORKSPACE_ID ?? process.env.DASHSCOPE_WORKSPACE_ID;
+  const custom = customBaseUrl ?? process.env.ALIBABA_BASE_URL ?? process.env.DASHSCOPE_BASE_URL;
+
+  if (custom) {
+    const cleanBase = custom.replace(/\/+$/, '');
+    return {
+      baseUrl: cleanBase,
+      chatEndpoint: `${cleanBase}/compatible-mode/v1/chat/completions`,
+      modelsEndpoint: `${cleanBase}/compatible-mode/v1/models`,
+      isWorkspaceSpecific: Boolean(ws),
+    };
+  }
+
+  if (ws && ws.trim().length > 0) {
+    const cleanWs = ws.trim();
+    const wsBase = `https://${cleanWs}.ap-southeast-1.maas.aliyuncs.com`;
+    return {
+      baseUrl: wsBase,
+      chatEndpoint: `${wsBase}/compatible-mode/v1/chat/completions`,
+      modelsEndpoint: `${wsBase}/compatible-mode/v1/models`,
+      isWorkspaceSpecific: true,
+    };
+  }
+
+  return {
+    baseUrl: ALIBABA_DEFAULT_BASE_URL,
+    chatEndpoint: `${ALIBABA_DEFAULT_BASE_URL}/compatible-mode/v1/chat/completions`,
+    modelsEndpoint: `${ALIBABA_DEFAULT_BASE_URL}/compatible-mode/v1/models`,
+    isWorkspaceSpecific: false,
+  };
+}
 
 export function buildMistralChatPayload(
   call: Stage1CallSpec | ChallengerPlannedCanaryCall,
@@ -2107,7 +2149,8 @@ export function buildGroqChatPayload(
 
 export function buildQwenChatPayload(
   call: Stage1CallSpec | ChallengerPlannedCanaryCall,
-  textFixture: BenchmarkFixture
+  textFixture: BenchmarkFixture,
+  workspaceId?: string
 ): { payload: any; endpoint: string } {
   const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id);
   if (!modelSpec) throw new Error(`Model not found in registry: ${call.model_id}`);
@@ -2154,9 +2197,11 @@ export function buildQwenChatPayload(
     },
   };
 
+  const endpointConfig = resolveAlibabaEndpoint(workspaceId);
+
   return {
     payload,
-    endpoint: ALIBABA_CHAT_ENDPOINT,
+    endpoint: endpointConfig.chatEndpoint,
   };
 }
 
@@ -5183,14 +5228,19 @@ export async function verifyGroqModelsAvailable(apiKey: string): Promise<{
   }
 }
 
-export async function verifyAlibabaModelsAvailable(apiKey: string): Promise<{
+export async function verifyAlibabaModelsAvailable(apiKey: string, workspaceId?: string): Promise<{
   ok: boolean;
   models: string[];
   missing_required_models: string[];
+  catalog_visible: boolean;
+  workspace_configured: boolean;
+  inference_access_verified: boolean;
+  endpoint_used: string;
   error?: string;
 }> {
+  const endpointConfig = resolveAlibabaEndpoint(workspaceId);
   try {
-    const response = await fetch(ALIBABA_MODELS_ENDPOINT, {
+    const response = await fetch(endpointConfig.modelsEndpoint, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${apiKey}`,
@@ -5203,6 +5253,10 @@ export async function verifyAlibabaModelsAvailable(apiKey: string): Promise<{
         ok: false,
         models: [],
         missing_required_models: ['qwen3.7-plus'],
+        catalog_visible: false,
+        workspace_configured: endpointConfig.isWorkspaceSpecific,
+        inference_access_verified: false,
+        endpoint_used: endpointConfig.modelsEndpoint,
         error: `Alibaba models API returned HTTP ${response.status}: ${errText.slice(0, 200)}`,
       };
     }
@@ -5214,11 +5268,16 @@ export async function verifyAlibabaModelsAvailable(apiKey: string): Promise<{
 
     const required = ['qwen3.7-plus'];
     const missing = required.filter(id => !modelList.includes(id) && !modelList.some((m: string) => m.startsWith('qwen')));
+    const catalogVisible = missing.length === 0;
 
     return {
-      ok: missing.length === 0,
+      ok: catalogVisible,
       models: modelList,
       missing_required_models: missing,
+      catalog_visible: catalogVisible,
+      workspace_configured: endpointConfig.isWorkspaceSpecific,
+      inference_access_verified: false, // Remains false until live inference passes
+      endpoint_used: endpointConfig.modelsEndpoint,
       error: missing.length > 0 ? `Required Alibaba/Qwen models missing from GET /models: ${missing.join(', ')}` : undefined,
     };
   } catch (err: any) {
@@ -5226,9 +5285,51 @@ export async function verifyAlibabaModelsAvailable(apiKey: string): Promise<{
       ok: false,
       models: [],
       missing_required_models: ['qwen3.7-plus'],
+      catalog_visible: false,
+      workspace_configured: endpointConfig.isWorkspaceSpecific,
+      inference_access_verified: false,
+      endpoint_used: endpointConfig.modelsEndpoint,
       error: `Failed to call Alibaba models API: ${err.message}`,
     };
   }
+}
+
+export interface MistralQuotaDiagnostic {
+  readonly status: 'MISTRAL_QUOTA_CAUSE_UNRESOLVED' | 'MISTRAL_BILLING_ACTIVE';
+  readonly models_api_status: number;
+  readonly models_api_accessible: boolean;
+  readonly possible_causes: readonly [
+    'REQUESTS_OR_TOKENS_PER_MINUTE_RATE_LIMIT',
+    'SUBSCRIPTION_TIER_LIMIT',
+    'WORKSPACE_SPEND_LIMIT',
+    'TEMPORARY_MODEL_CAPACITY_CONSTRAINT'
+  ];
+  readonly console_verification_checklist: readonly [
+    'Check Mistral Console > Billing > Payment method and plan tier (Free vs Build Tier 1+)',
+    'Check Mistral Console > Limits & Quotas (RPM, TPM, and monthly limit)',
+    'Verify workspace spend cap has not been reached',
+    'Verify API key is linked to the intended paid workspace'
+  ];
+}
+
+export function getMistralQuotaDiagnostic(modelsApiStatus: number = 200): MistralQuotaDiagnostic {
+  return {
+    status: 'MISTRAL_QUOTA_CAUSE_UNRESOLVED',
+    models_api_status: modelsApiStatus,
+    models_api_accessible: modelsApiStatus === 200,
+    possible_causes: [
+      'REQUESTS_OR_TOKENS_PER_MINUTE_RATE_LIMIT',
+      'SUBSCRIPTION_TIER_LIMIT',
+      'WORKSPACE_SPEND_LIMIT',
+      'TEMPORARY_MODEL_CAPACITY_CONSTRAINT',
+    ],
+    console_verification_checklist: [
+      'Check Mistral Console > Billing > Payment method and plan tier (Free vs Build Tier 1+)',
+      'Check Mistral Console > Limits & Quotas (RPM, TPM, and monthly limit)',
+      'Verify workspace spend cap has not been reached',
+      'Verify API key is linked to the intended paid workspace',
+    ],
+  };
 }
 
 export function getChallengerPromptFingerprints(): {
@@ -5705,3 +5806,16 @@ export async function runStage1ChallengerPreflightBenchmark(
     dryRun: true,
   });
 }
+
+// Re-export Canonical Model Evidence Ledger
+export {
+  CandidateStatusVocabulary,
+  ModelEligibility,
+  ModelEvidenceLedgerEntry,
+  CandidateSummaryV2,
+  ModelEvidenceLedgerSnapshot,
+  OFFICIAL_MODEL_ELIGIBILITIES,
+  buildCanonicalModelEvidenceLedger,
+  writeCanonicalModelEvidenceLedger,
+} from './modelEvidenceLedger.v1';
+
