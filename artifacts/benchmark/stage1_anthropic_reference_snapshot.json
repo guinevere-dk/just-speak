@@ -1,0 +1,186 @@
+{
+  "is_anthropic_reference_canary": true,
+  "run_id": "stage1_anthropic_reference_1789796242753",
+  "is_dry_run": false,
+  "preflight_status": "READY_FOR_EXECUTION",
+  "execution_verdict": "ANTHROPIC_REFERENCE_CANARY_PASS",
+  "micro_canary_subcap_usd": 0.05,
+  "stage1_total_cap_usd": 2.0,
+  "historic_stage1_spend_usd": 0.10000,
+  "micro_canary_spend_usd": 0.01730,
+  "cumulative_stage1_spend_usd": 0.11730,
+  "remaining_stage1_budget_usd": 1.88270,
+  "stopped_by_budget_guard": false,
+  "total_planned_calls": 2,
+  "attempted_calls": 2,
+  "successful_calls": 2,
+  "failed_calls": 0,
+  "contract_valid_count": 2,
+  "evidence_ref_valid_count": 2,
+  "materialization_success_count": 2,
+  "full_stage1_resume_allowed": false,
+  "canonical_completed_calls": 10,
+  "remaining_canonical_calls": 48,
+  "matrix_breakdown": {
+    "asr": {
+      "fixtures": 0,
+      "models": 0,
+      "attempts": 0
+    },
+    "gen_generate": {
+      "fixtures": 1,
+      "models": 2,
+      "attempts": 2
+    },
+    "gen_analyze": {
+      "fixtures": 0,
+      "models": 0,
+      "attempts": 0
+    },
+    "total_external_attempts": 2,
+    "automatic_retries": 0
+  },
+  "fingerprints": {
+    "answer_generation_contract_version": "2.0.0-evidence-reference",
+    "prompt_sha256": "88e49cc64f9e0138852b0ec219f98e8ca14a9d45f58d4097e8fa84cbb9a87b0c",
+    "schema_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+    "canonical_contract_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+    "openai_wire_schema_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+    "anthropic_wire_schema_sha256": "bf35a1a96e14c68d38829e4cd75356ca66a1c3efb56f837d419f5c813b687b94",
+    "materializer_version": "2.0.0-deterministic-reference-materializer",
+    "execution_profile_version": "2.0.0-reference-grounded"
+  },
+  "openai_api_key_available": true,
+  "anthropic_api_key_available": true,
+  "calls": [
+    {
+      "call_index": 1,
+      "operation": "answer_generation",
+      "fixture_id": "FIX-KO-01",
+      "provider": "anthropic",
+      "registry_model_id": "claude-haiku-4-5-20251001",
+      "outbound_model_id": "claude-haiku-4-5-20251001",
+      "endpoint": "https://api.anthropic.com/v1/messages",
+      "http_status": 200,
+      "success": true,
+      "schema_valid": true,
+      "contract_valid": true,
+      "evidence_ref_valid": true,
+      "materialization_success": true,
+      "sentences_count": 4,
+      "evidence_quote_count": 3,
+      "error_taxonomy": "NONE",
+      "latency_ms": 9602,
+      "input_tokens": 1399,
+      "output_tokens": 666,
+      "estimated_cost_usd": 0.004729,
+      "answer_snippet": "I had planned to go on a honeymoon trip to Italy last year and even bought the plane tickets. Howeve",
+      "quotes": [
+        "I had planned to go on a honeymoon trip to Italy last year and even bought the plane tickets.",
+        "그래서 대신 제주도로 3박 4일 다녀왔습니다.",
+        "Instead, we took a three-day, four-night trip to Jeju Island."
+      ],
+      "raw_sentences": [
+        "I had planned to go on a honeymoon trip to Italy last year and even bought the plane tickets.",
+        "However, the COVID-19 situation suddenly worsened, so we had to cancel it.",
+        "Instead, we took a three-day, four-night trip to Jeju Island.",
+        "It was a memorable experience despite not being able to go to Italy as originally planned."
+      ],
+      "raw_refs": [
+        {
+          "source": "recommended_answer",
+          "sentence_index": 0
+        },
+        {
+          "source": "user_story",
+          "sentence_index": 1
+        },
+        {
+          "source": "recommended_answer",
+          "sentence_index": 2
+        }
+      ]
+    },
+    {
+      "call_index": 2,
+      "operation": "answer_generation",
+      "fixture_id": "FIX-KO-01",
+      "provider": "anthropic",
+      "registry_model_id": "claude-sonnet-5",
+      "outbound_model_id": "claude-sonnet-5",
+      "endpoint": "https://api.anthropic.com/v1/messages",
+      "http_status": 200,
+      "success": true,
+      "schema_valid": true,
+      "contract_valid": true,
+      "evidence_ref_valid": true,
+      "materialization_success": true,
+      "sentences_count": 7,
+      "evidence_quote_count": 3,
+      "error_taxonomy": "NONE",
+      "latency_ms": 15969,
+      "input_tokens": 1781,
+      "output_tokens": 901,
+      "estimated_cost_usd": 0.012572,
+      "answer_snippet": "One vacation I'll never forget wasn't actually the one I planned. Last year, my spouse and I had boo",
+      "quotes": [
+        "Last year, my spouse and I had booked flights for our honeymoon to Italy, and we were so excited about it.",
+        "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요.",
+        "그래서 대신 제주도로 3박 4일 다녀왔습니다."
+      ],
+      "raw_sentences": [
+        "One vacation I'll never forget wasn't actually the one I planned.",
+        "Last year, my spouse and I had booked flights for our honeymoon to Italy, and we were so excited about it.",
+        "But then COVID suddenly got worse, so we had to cancel the whole trip.",
+        "Instead, we decided to go to Jeju Island for four days and three nights.",
+        "Even though it wasn't what we originally planned, it turned out to be a really special trip.",
+        "We got to relax on beautiful beaches, try amazing local seafood, and just enjoy each other's company without any stress.",
+        "Looking back, I think it taught me that sometimes unexpected changes can lead to wonderful memories."
+      ],
+      "raw_refs": [
+        {
+          "source": "recommended_answer",
+          "sentence_index": 1
+        },
+        {
+          "source": "user_story",
+          "sentence_index": 0
+        },
+        {
+          "source": "user_story",
+          "sentence_index": 1
+        }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-4-5-20251001",
+      "operation": "answer_generation",
+      "started_at": "2026-09-19T05:37:22.760Z",
+      "finished_at": "2026-09-19T05:37:32.367Z",
+      "latency_ms": 9602,
+      "retry_count": 0,
+      "success_or_failure": "success",
+      "schema_validation_result": "passed",
+      "actual_input_tokens": 1399,
+      "actual_output_tokens": 666,
+      "actual_provider_cost": 0.004729
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5",
+      "operation": "answer_generation",
+      "started_at": "2026-09-19T05:37:32.367Z",
+      "finished_at": "2026-09-19T05:37:48.337Z",
+      "latency_ms": 15969,
+      "retry_count": 0,
+      "success_or_failure": "success",
+      "schema_validation_result": "passed",
+      "actual_input_tokens": 1781,
+      "actual_output_tokens": 901,
+      "actual_provider_cost": 0.012572
+    }
+  ]
+}
