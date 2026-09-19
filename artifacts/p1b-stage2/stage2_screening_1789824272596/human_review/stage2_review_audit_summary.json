@@ -1,6 +1,6 @@
 {
   "run_id": "stage2_screening_1789824272596",
-  "summary_timestamp": "2026-09-19T19:27:10.136Z",
+  "summary_timestamp": "2026-09-19T19:34:30.565Z",
   "primary_eligible_count": 117,
   "reliability_failures_count": 3,
   "repeat_review_count": 12,
@@ -22,6 +22,62 @@
     "accepted_count": 0,
     "modified_count": 0,
     "disagreement_count": 0
+  },
+  "mandatory_trigger_provenance": {
+    "OUTPUT-002": [
+      "RUBRIC_SCORE_1 (Primary: CORRECTION_QUALITY)"
+    ],
+    "OUTPUT-003": [
+      "RUBRIC_SCORE_1 (Primary: CORRECTION_QUALITY)"
+    ],
+    "OUTPUT-006": [
+      "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)"
+    ],
+    "OUTPUT-027": [
+      "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)"
+    ],
+    "OUTPUT-040": [
+      "REPEAT_DISAGREEMENT_GE_2 (FACT_PRESERVATION: 5 -> 3)"
+    ],
+    "OUTPUT-044": [
+      "RUBRIC_SCORE_1 (Repeat: COACHING_USEFULNESS, CORRECTION_QUALITY)",
+      "REPEAT_DISAGREEMENT_GE_2 (COACHING_USEFULNESS: 3 -> 1)"
+    ],
+    "OUTPUT-048": [
+      "RUBRIC_SCORE_1 (Repeat: COACHING_USEFULNESS)"
+    ],
+    "OUTPUT-050": [
+      "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)"
+    ],
+    "OUTPUT-052": [
+      "CRITICAL_HALLUCINATION",
+      "SEMANTIC_REVERSAL",
+      "RUBRIC_SCORE_1 (Primary: FACT_PRESERVATION, COACHING_USEFULNESS, CORRECTION_QUALITY)"
+    ],
+    "OUTPUT-057": [
+      "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS)"
+    ],
+    "OUTPUT-074": [
+      "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)"
+    ],
+    "OUTPUT-078": [
+      "RUBRIC_SCORE_1 (Repeat: COACHING_USEFULNESS, CORRECTION_QUALITY)",
+      "REPEAT_DISAGREEMENT_GE_2 (FACT_PRESERVATION: 3 -> 5)",
+      "REPEAT_DISAGREEMENT_GE_2 (COACHING_USEFULNESS: 4 -> 1)"
+    ],
+    "OUTPUT-101": [
+      "REPEAT_DISAGREEMENT_GE_2 (FACT_PRESERVATION: 5 -> 3)"
+    ],
+    "OUTPUT-102": [
+      "RUBRIC_SCORE_1 (Primary: CORRECTION_QUALITY)"
+    ],
+    "OUTPUT-108": [
+      "SEMANTIC_REVERSAL",
+      "RUBRIC_SCORE_1 (Primary: KOREAN_TO_ENGLISH_TRANSFER_QUALITY)"
+    ],
+    "OUTPUT-115": [
+      "RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)"
+    ]
   },
   "policies": {
     "english_only_na_policy": "KOREAN_TO_ENGLISH_TRANSFER_QUALITY is null (NOT_APPLICABLE) for English-only inputs",

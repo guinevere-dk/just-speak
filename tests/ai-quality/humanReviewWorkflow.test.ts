@@ -44,6 +44,7 @@ import {
   BLIND_NORMAL_AUDIT_ANSWER_GEN_IDS,
   BLIND_NORMAL_AUDIT_PRACTICE_IDS,
   TOTAL_HUMAN_AUDIT_CARDS_COUNT,
+  computeAdjudicationTriggers,
 } from '../../src/ai/benchmark/humanReviewWorkflow.v1';
 
 describe('JM-P1B-STAGE2-HUMAN-REVIEW-UI: Workflow & Safety Engine', () => {
@@ -676,6 +677,81 @@ describe('JM-P1B-STAGE2-AI-ASSISTED-HUMAN-AUDIT: AI-Assisted Human Audit Engine'
     for (const r of finalReviewList) {
       expect(r.is_final_ground_truth).toBe(false);
     }
+  });
+
+  test('12. Canonical trigger provenance regression test comparing against source JSONs for all 16 mandatory IDs', () => {
+    const manager = new AiAssistedHumanAuditManager(testAuditDir, testAuditRunId);
+    const summary = manager.getSummary();
+
+    const rawBlindAi = JSON.parse(
+      fs.readFileSync(path.join(testAuditPreReviewDir, 'stage2_blind_ai_review.json'), 'utf8')
+    );
+    const primaryList = Array.isArray(rawBlindAi) ? rawBlindAi : rawBlindAi.records;
+    const rawRepeatAi = JSON.parse(
+      fs.readFileSync(path.join(testAuditPreReviewDir, 'stage2_repeat_ai_review.json'), 'utf8')
+    );
+    const repeatList = Array.isArray(rawRepeatAi) ? rawRepeatAi : rawRepeatAi.records;
+
+    const primMap = new Map(primaryList.map((p: any) => [p.anonymous_output_id, p]));
+    const repMap = new Map(repeatList.map((r: any) => [r.original_anonymous_output_id || r.anonymous_output_id, r]));
+
+    const expectedTriggerMap: Record<string, string[]> = {
+      'OUTPUT-002': ['RUBRIC_SCORE_1 (Primary: CORRECTION_QUALITY)'],
+      'OUTPUT-003': ['RUBRIC_SCORE_1 (Primary: CORRECTION_QUALITY)'],
+      'OUTPUT-006': ['RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)'],
+      'OUTPUT-027': ['RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)'],
+      'OUTPUT-040': ['REPEAT_DISAGREEMENT_GE_2 (FACT_PRESERVATION: 5 -> 3)'],
+      'OUTPUT-044': [
+        'RUBRIC_SCORE_1 (Repeat: COACHING_USEFULNESS, CORRECTION_QUALITY)',
+        'REPEAT_DISAGREEMENT_GE_2 (COACHING_USEFULNESS: 3 -> 1)',
+      ],
+      'OUTPUT-048': ['RUBRIC_SCORE_1 (Repeat: COACHING_USEFULNESS)'],
+      'OUTPUT-050': ['RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)'],
+      'OUTPUT-052': [
+        'CRITICAL_HALLUCINATION',
+        'SEMANTIC_REVERSAL',
+        'RUBRIC_SCORE_1 (Primary: FACT_PRESERVATION, COACHING_USEFULNESS, CORRECTION_QUALITY)',
+      ],
+      'OUTPUT-057': ['RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS)'],
+      'OUTPUT-074': ['RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)'],
+      'OUTPUT-078': [
+        'RUBRIC_SCORE_1 (Repeat: COACHING_USEFULNESS, CORRECTION_QUALITY)',
+        'REPEAT_DISAGREEMENT_GE_2 (FACT_PRESERVATION: 3 -> 5)',
+        'REPEAT_DISAGREEMENT_GE_2 (COACHING_USEFULNESS: 4 -> 1)',
+      ],
+      'OUTPUT-101': ['REPEAT_DISAGREEMENT_GE_2 (FACT_PRESERVATION: 5 -> 3)'],
+      'OUTPUT-102': ['RUBRIC_SCORE_1 (Primary: CORRECTION_QUALITY)'],
+      'OUTPUT-108': [
+        'SEMANTIC_REVERSAL',
+        'RUBRIC_SCORE_1 (Primary: KOREAN_TO_ENGLISH_TRANSFER_QUALITY)',
+      ],
+      'OUTPUT-115': ['RUBRIC_SCORE_1 (Primary: COACHING_USEFULNESS, CORRECTION_QUALITY)'],
+    };
+
+    for (const id of MANDATORY_ADJUDICATION_IDS) {
+      const primary = primMap.get(id);
+      const repeat = repMap.get(id);
+      expect(primary).toBeDefined();
+
+      // Verify computeAdjudicationTriggers directly on source JSON records
+      const computed = computeAdjudicationTriggers(primary, repeat);
+      expect(computed).toEqual(expectedTriggerMap[id]);
+
+      // Verify card in manager has exact same triggers
+      const card = manager.getAuditCardById(id);
+      expect(card).toBeDefined();
+      expect(card?.triggers).toEqual(expectedTriggerMap[id]);
+
+      // Verify summary has exact same triggers
+      expect(summary.mandatory_trigger_provenance[id]).toEqual(expectedTriggerMap[id]);
+    }
+
+    // Verify consistency numbers unchanged
+    expect(summary.consistency_metrics.comparisons).toBe(84);
+    expect(summary.consistency_metrics.exact_agreement_count).toBe(54);
+    expect(summary.consistency_metrics.within_1_count).toBe(79);
+    expect(summary.consistency_metrics.mean_absolute_difference).toBe(0.4286); // 36 / 84
+    expect(summary.consistency_metrics.consistency_status).toBe('CONSISTENCY_PASS');
   });
 });
 

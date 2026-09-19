@@ -1183,6 +1183,7 @@ export interface HumanAuditSummary {
     readonly modified_count: number;
     readonly disagreement_count: number;
   };
+  readonly mandatory_trigger_provenance: Record<string, readonly string[]>;
   readonly policies: {
     readonly english_only_na_policy: string;
     readonly human_verified_scope: string;
@@ -1192,34 +1193,45 @@ export interface HumanAuditSummary {
   readonly unblind_status: 'UNBLIND_BLOCKED_AUDIT_INCOMPLETE' | 'READY_FOR_MODEL_UNBLIND';
 }
 
-function computeAdjudicationTriggers(primary: any, repeat?: any): string[] {
+export function computeAdjudicationTriggers(primary: any, repeat?: any): string[] {
   const triggers: string[] = [];
 
-  if (primary.hallucination_severity === 'CRITICAL') {
+  if (primary?.hallucination_severity === 'CRITICAL') {
     triggers.push('CRITICAL_HALLUCINATION');
   }
-  if (primary.semantic_reversal === true) {
+  if (primary?.semantic_reversal === true) {
     triggers.push('SEMANTIC_REVERSAL');
   }
 
-  const primScore1 = CANONICAL_RUBRIC_DIMENSIONS.filter(d => primary.scores[d] === 1);
+  const primScore1 = CANONICAL_RUBRIC_DIMENSIONS.filter(d => primary?.scores && primary.scores[d] === 1);
   if (primScore1.length > 0) {
     triggers.push(`RUBRIC_SCORE_1 (Primary: ${primScore1.join(', ')})`);
   }
 
-  if (primary.reviewer_confidence && String(primary.reviewer_confidence).toLowerCase() === 'low') {
+  if (primary?.reviewer_confidence && String(primary.reviewer_confidence).toLowerCase() === 'low') {
     triggers.push('LOW_CONFIDENCE_REVIEW');
   }
 
   if (repeat) {
-    const repScore1 = CANONICAL_RUBRIC_DIMENSIONS.filter(d => repeat.scores[d] === 1);
+    if (repeat.hallucination_severity === 'CRITICAL') {
+      triggers.push('CRITICAL_HALLUCINATION (Repeat)');
+    }
+    if (repeat.semantic_reversal === true) {
+      triggers.push('SEMANTIC_REVERSAL (Repeat)');
+    }
+
+    const repScore1 = CANONICAL_RUBRIC_DIMENSIONS.filter(d => repeat?.scores && repeat.scores[d] === 1);
     if (repScore1.length > 0) {
       triggers.push(`RUBRIC_SCORE_1 (Repeat: ${repScore1.join(', ')})`);
     }
 
+    if (repeat?.reviewer_confidence && String(repeat.reviewer_confidence).toLowerCase() === 'low') {
+      triggers.push('LOW_CONFIDENCE_REVIEW (Repeat)');
+    }
+
     for (const d of CANONICAL_RUBRIC_DIMENSIONS) {
-      const s1 = primary.scores[d];
-      const s2 = repeat.scores[d];
+      const s1 = primary?.scores ? primary.scores[d] : undefined;
+      const s2 = repeat?.scores ? repeat.scores[d] : undefined;
       if (s1 !== null && s2 !== null && s1 !== undefined && s2 !== undefined) {
         if (Math.abs(s1 - s2) >= 2) {
           triggers.push(`REPEAT_DISAGREEMENT_GE_2 (${d}: ${s1} -> ${s2})`);
@@ -1607,6 +1619,13 @@ export class AiAssistedHumanAuditManager {
 
     const isAllComplete = completedCount === TOTAL_HUMAN_AUDIT_CARDS_COUNT;
 
+    const mandatoryTriggerProvenance: Record<string, readonly string[]> = {};
+    for (const c of this.auditCards) {
+      if (c.card_type === 'MANDATORY_ADJUDICATION') {
+        mandatoryTriggerProvenance[c.anonymous_output_id] = c.triggers;
+      }
+    }
+
     return {
       run_id: this.runId,
       summary_timestamp: new Date().toISOString(),
@@ -1632,6 +1651,7 @@ export class AiAssistedHumanAuditManager {
         modified_count: modifiedCount,
         disagreement_count: disagreementCount,
       },
+      mandatory_trigger_provenance: mandatoryTriggerProvenance,
       policies: {
         english_only_na_policy: 'KOREAN_TO_ENGLISH_TRANSFER_QUALITY is null (NOT_APPLICABLE) for English-only inputs',
         human_verified_scope: '24 cards (16 mandatory adjudication + 8 blind normal audit)',

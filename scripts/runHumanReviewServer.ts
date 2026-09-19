@@ -899,6 +899,7 @@ function renderHtmlApp(): string {
         + (card.is_english_only ? '<span class="badge badge-warning">English-only (N/A transfer)</span>' : '')
         + '    </div>'
         + '  </div>'
+        + (card.card_type === 'MANDATORY_ADJUDICATION' && card.triggers && card.triggers.length > 0 ? '<div style="margin-bottom:14px;"><strong style="font-size:0.8rem; color:#fca5a5;">[필수 중재 트리거 사유]:</strong> ' + triggersHtml + '</div>' : '')
         + '  <div class="question-box">'
         + '    <div class="en">' + escapeHtml(card.presented_question.promptEn) + '</div>'
         + (card.presented_question.promptKo ? '<div class="ko">' + escapeHtml(card.presented_question.promptKo) + '</div>' : '')
