@@ -9,12 +9,120 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { runStage1Benchmark, Stage1RunnerOptions } from '../src/ai/benchmark/stage1Runner.v1';
+import {
+  runStage1Benchmark,
+  runStage1CanaryBenchmark,
+  Stage1RunnerOptions,
+  CanaryRunSummary,
+  Stage1RunSummary,
+} from '../src/ai/benchmark/stage1Runner.v1';
 
 async function main() {
   const args = process.argv.slice(2);
-  const isDryRun = !args.includes('--execute');
+  const isCanary = args.includes('--canary');
+  const isDryRun = !args.includes('--execute') || args.includes('--dry-run');
 
+  if (isCanary) {
+    console.log('================================================================');
+    console.log('    P1B Stage 1 Guarded Canary Runner (10 Calls, $0.25 Subcap)  ');
+    console.log('================================================================');
+    console.log(`Mode: ${isDryRun ? 'DRY-RUN (Simulated, 0 network calls, $0.00 spend)' : 'EXECUTE (Real API calls)'}`);
+
+    const options: Stage1RunnerOptions = {
+      dryRun: isDryRun,
+      userBudgetApproved: true,
+      dataHandlingApproved: true,
+      budgetCapUsd: 2.00,
+      canary: true,
+    };
+
+    const summary: CanaryRunSummary = await runStage1CanaryBenchmark(options);
+
+    console.log('\n--- Preflight & Configuration ---');
+    console.log(`Preflight Status:            ${summary.preflight_status}`);
+    console.log(`Canary Sub-Budget Cap:       $${summary.canary_subcap_usd.toFixed(2)} USD`);
+    console.log(`Stage 1 Cumulative Cap:      $${summary.stage1_total_cap_usd.toFixed(2)} USD`);
+    console.log(`OPENAI_API_KEY_AVAILABLE:    ${summary.openai_api_key_available ?? false}`);
+    console.log(`ANTHROPIC_API_KEY_AVAILABLE: ${summary.anthropic_api_key_available ?? false}`);
+    if (summary.gold_manifest_sha256) {
+      console.log(`Gold Manifest SHA256:        ${summary.gold_manifest_sha256}`);
+    }
+
+    console.log('\n--- Stage 1 Canary Call Matrix Breakdown ---');
+    console.log(`ASR = ${summary.matrix_breakdown.asr.attempts}`);
+    console.log(`GEN_GENERATE = ${summary.matrix_breakdown.gen_generate.attempts}`);
+    console.log(`GEN_ANALYZE = ${summary.matrix_breakdown.gen_analyze.attempts}`);
+    console.log(`TOTAL = ${summary.matrix_breakdown.total_external_attempts}`);
+    console.log(`AUTO_RETRIES = ${summary.matrix_breakdown.automatic_retries}`);
+    console.log(`CANARY_CAP = $${summary.canary_subcap_usd.toFixed(2)}`);
+    console.log(`STAGE1_TOTAL_CAP = $${summary.stage1_total_cap_usd.toFixed(2)}`);
+
+    console.log('\nExact Target Model IDs:');
+    console.log('  1. gpt-4o-mini-transcribe (OpenAI ASR)');
+    console.log('  2. gpt-transcribe (OpenAI ASR)');
+    console.log('  3. gpt-5.6-luna (OpenAI GEN)');
+    console.log('  4. gpt-5.6-sol (OpenAI GEN)');
+    console.log('  5. claude-haiku-4-5-20251001 (Anthropic GEN)');
+    console.log('  6. claude-sonnet-5 (Anthropic GEN)');
+
+    console.log('\nSelected Fixture IDs:');
+    console.log('  ASR:          AUD-KO-01');
+    console.log('  GEN_GENERATE: FIX-KO-01');
+    console.log('  GEN_ANALYZE:  FIX-KO-02');
+
+    console.log('\n--- Canary Execution Summary ---');
+    console.log(`Execution Verdict:         ${summary.execution_verdict}`);
+    console.log(`Attempted Calls:           ${summary.attempted_calls}`);
+    console.log(`Successful Calls:          ${summary.successful_calls}`);
+    console.log(`Failed Calls:              ${summary.failed_calls}`);
+    console.log(`Contract Valid Count:      ${summary.contract_valid_count} / ${summary.total_planned_calls}`);
+    console.log(`Canary Spend:              $${summary.canary_spend_usd.toFixed(5)} USD`);
+    console.log(`Historic Stage 1 Spend:    $${summary.historic_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`Cumulative Stage 1 Spend:  $${summary.cumulative_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`Remaining Stage 1 Budget:  $${summary.remaining_stage1_budget_usd.toFixed(5)} USD`);
+    console.log(`FULL_STAGE1_ALLOWED:       ${summary.full_stage1_allowed}`);
+
+    if (summary.calls.length > 0) {
+      console.log('\n--- 10 Individual Call Results ---');
+      for (const c of summary.calls) {
+        console.log(`[Call ${c.call_index}/10] ${c.provider} ${c.outbound_model_id} (${c.operation}, ${c.fixture_id}) -> HTTP ${c.http_status}, valid=${c.contract_valid}, latency=${c.latency_ms}ms, in_tokens=${c.input_tokens}, out_tokens=${c.output_tokens}, cost=$${c.estimated_cost_usd.toFixed(5)}`);
+        if (!c.contract_valid && c.error_message) {
+          console.log(`    Error: [${c.error_taxonomy}] ${c.error_message}`);
+        }
+      }
+    }
+
+    if (summary.halt_reason) {
+      console.log(`\nHalt Reason:               ${summary.halt_reason}`);
+    }
+
+    console.log('\n--- Guardrail Confirmation ---');
+    console.log('  automatic retries = 0');
+    console.log('  Google calls = 0');
+    console.log('  full 58 rerun = NOT STARTED');
+    console.log('  Stage 2 = NOT STARTED');
+
+    console.log('\n================================================================');
+    if (isDryRun) {
+      if (summary.execution_verdict === 'CANARY_DRY_RUN_READY') {
+        console.log('Result: CANARY_DRY_RUN_READY (Preflight PASS, 0 network calls, $0.00 spend)');
+        process.exit(0);
+      } else {
+        console.log(`Result: BLOCKED (${summary.execution_verdict})`);
+        process.exit(1);
+      }
+    } else {
+      if (summary.execution_verdict === 'CANARY_PASS') {
+        console.log('Result: CANARY_PASS (10/10 contract-valid success)');
+        process.exit(0);
+      } else {
+        console.log(`Result: ${summary.execution_verdict}`);
+        process.exit(1);
+      }
+    }
+  }
+
+  // Full 58 benchmark mode
   console.log('================================================================');
   console.log('  P1B Stage 1 Smoke Benchmark Runner (Guarded & Budget-Capped)  ');
   console.log('================================================================');

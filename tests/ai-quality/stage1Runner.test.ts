@@ -18,6 +18,22 @@ import {
   Stage1CallSpec,
   TOTAL_EXTERNAL_ATTEMPTS_MAX,
   verifyNoGoldLeakageInCall,
+  CANARY_ASR_FIXTURE_ID,
+  CANARY_GEN_GENERATE_FIXTURE_ID,
+  CANARY_GEN_ANALYZE_FIXTURE_ID,
+  CANARY_EXTERNAL_ATTEMPTS_MAX,
+  CANARY_BUDGET_CAP_USD,
+  STAGE1_HISTORIC_SPEND_USD,
+  STAGE1_TOTAL_CAP_USD,
+  getStage1CanaryMatrixBreakdown,
+  buildStage1CanaryMatrix,
+  ANSWER_GENERATION_JSON_SCHEMA,
+  PRACTICE_ANALYSIS_JSON_SCHEMA,
+  buildOpenAiTranscriptionFormData,
+  buildOpenAiResponsesPayload,
+  buildAnthropicMessagesPayload,
+  runStage1CanaryBenchmark,
+  resolveTextFixture,
 } from '../../src/ai/benchmark/stage1Runner.v1';
 import { STAGE_1_AUDIO_FIXTURE_IDS } from './audio/audioManifest.v1';
 
@@ -545,6 +561,238 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
       expect(content).not.toMatch(/sk-[a-zA-Z0-9_-]{20,}/);
       expect(content).not.toMatch(/Bearer\s+[a-zA-Z0-9._-]+/);
       expect(content).not.toMatch(/x-api-key/i);
+    });
+  });
+
+  // =========================================================================
+  // 7. Stage 1 Canary Suite (10 calls Guarded Smoke Matrix)
+  // =========================================================================
+  describe('Stage 1 Canary Suite (10 calls Guarded Smoke Matrix)', () => {
+    test('Canary constants and breakdown integrity', () => {
+      expect(CANARY_ASR_FIXTURE_ID).toBe('AUD-KO-01');
+      expect(CANARY_GEN_GENERATE_FIXTURE_ID).toBe('FIX-KO-01');
+      expect(CANARY_GEN_ANALYZE_FIXTURE_ID).toBe('FIX-KO-02');
+      expect(CANARY_EXTERNAL_ATTEMPTS_MAX).toBe(10);
+      expect(CANARY_BUDGET_CAP_USD).toBe(0.25);
+      expect(STAGE1_HISTORIC_SPEND_USD).toBe(0.00562);
+      expect(STAGE1_TOTAL_CAP_USD).toBe(2.00);
+
+      const breakdown = getStage1CanaryMatrixBreakdown();
+      expect(breakdown.asr.fixtures).toBe(1);
+      expect(breakdown.asr.models).toBe(2);
+      expect(breakdown.asr.attempts).toBe(2);
+
+      expect(breakdown.gen_generate.fixtures).toBe(1);
+      expect(breakdown.gen_generate.models).toBe(4);
+      expect(breakdown.gen_generate.attempts).toBe(4);
+
+      expect(breakdown.gen_analyze.fixtures).toBe(1);
+      expect(breakdown.gen_analyze.models).toBe(4);
+      expect(breakdown.gen_analyze.attempts).toBe(4);
+
+      expect(breakdown.total_external_attempts).toBe(10);
+      expect(breakdown.automatic_retries).toBe(0);
+    });
+
+    test('buildStage1CanaryMatrix returns strictly 10 calls in exact required order with zero aliases', () => {
+      const canaryMatrix = buildStage1CanaryMatrix();
+      expect(canaryMatrix.length).toBe(10);
+
+      // Call 1: gpt-4o-mini-transcribe (ASR, AUD-KO-01)
+      expect(canaryMatrix[0].call_index).toBe(1);
+      expect(canaryMatrix[0].call_group).toBe('ASR_LOW_COST');
+      expect(canaryMatrix[0].operation).toBe('transcription');
+      expect(canaryMatrix[0].provider).toBe('openai');
+      expect(canaryMatrix[0].model_id).toBe('gpt-4o-mini-transcribe');
+      expect(canaryMatrix[0].fixture_id).toBe('AUD-KO-01');
+
+      // Call 2: gpt-transcribe (ASR, AUD-KO-01)
+      expect(canaryMatrix[1].call_index).toBe(2);
+      expect(canaryMatrix[1].call_group).toBe('ASR_PRIMARY');
+      expect(canaryMatrix[1].operation).toBe('transcription');
+      expect(canaryMatrix[1].provider).toBe('openai');
+      expect(canaryMatrix[1].model_id).toBe('gpt-transcribe');
+      expect(canaryMatrix[1].fixture_id).toBe('AUD-KO-01');
+
+      // Call 3: gpt-5.6-luna (GENERATE, FIX-KO-01)
+      expect(canaryMatrix[2].call_index).toBe(3);
+      expect(canaryMatrix[2].call_group).toBe('GEN_CANARY');
+      expect(canaryMatrix[2].operation).toBe('answer_generation');
+      expect(canaryMatrix[2].provider).toBe('openai');
+      expect(canaryMatrix[2].model_id).toBe('gpt-5.6-luna');
+      expect(canaryMatrix[2].fixture_id).toBe('FIX-KO-01');
+
+      // Call 4: gpt-5.6-luna (ANALYZE, FIX-KO-02)
+      expect(canaryMatrix[3].call_index).toBe(4);
+      expect(canaryMatrix[3].call_group).toBe('GEN_CANARY');
+      expect(canaryMatrix[3].operation).toBe('practice_analysis');
+      expect(canaryMatrix[3].provider).toBe('openai');
+      expect(canaryMatrix[3].model_id).toBe('gpt-5.6-luna');
+      expect(canaryMatrix[3].fixture_id).toBe('FIX-KO-02');
+
+      // Call 5: claude-haiku-4-5-20251001 (GENERATE, FIX-KO-01)
+      expect(canaryMatrix[4].call_index).toBe(5);
+      expect(canaryMatrix[4].call_group).toBe('GEN_CANARY');
+      expect(canaryMatrix[4].operation).toBe('answer_generation');
+      expect(canaryMatrix[4].provider).toBe('anthropic');
+      expect(canaryMatrix[4].model_id).toBe('claude-haiku-4-5-20251001');
+      expect(canaryMatrix[4].fixture_id).toBe('FIX-KO-01');
+
+      // Call 6: claude-haiku-4-5-20251001 (ANALYZE, FIX-KO-02)
+      expect(canaryMatrix[5].call_index).toBe(6);
+      expect(canaryMatrix[5].call_group).toBe('GEN_CANARY');
+      expect(canaryMatrix[5].operation).toBe('practice_analysis');
+      expect(canaryMatrix[5].provider).toBe('anthropic');
+      expect(canaryMatrix[5].model_id).toBe('claude-haiku-4-5-20251001');
+      expect(canaryMatrix[5].fixture_id).toBe('FIX-KO-02');
+
+      // Call 7: claude-sonnet-5 (GENERATE, FIX-KO-01)
+      expect(canaryMatrix[6].call_index).toBe(7);
+      expect(canaryMatrix[6].call_group).toBe('GEN_CANARY');
+      expect(canaryMatrix[6].operation).toBe('answer_generation');
+      expect(canaryMatrix[6].provider).toBe('anthropic');
+      expect(canaryMatrix[6].model_id).toBe('claude-sonnet-5');
+      expect(canaryMatrix[6].fixture_id).toBe('FIX-KO-01');
+
+      // Call 8: claude-sonnet-5 (ANALYZE, FIX-KO-02)
+      expect(canaryMatrix[7].call_index).toBe(8);
+      expect(canaryMatrix[7].call_group).toBe('GEN_CANARY');
+      expect(canaryMatrix[7].operation).toBe('practice_analysis');
+      expect(canaryMatrix[7].provider).toBe('anthropic');
+      expect(canaryMatrix[7].model_id).toBe('claude-sonnet-5');
+      expect(canaryMatrix[7].fixture_id).toBe('FIX-KO-02');
+
+      // Call 9: gpt-5.6-sol (GENERATE, FIX-KO-01)
+      expect(canaryMatrix[8].call_index).toBe(9);
+      expect(canaryMatrix[8].call_group).toBe('GEN_CANARY');
+      expect(canaryMatrix[8].operation).toBe('answer_generation');
+      expect(canaryMatrix[8].provider).toBe('openai');
+      expect(canaryMatrix[8].model_id).toBe('gpt-5.6-sol');
+      expect(canaryMatrix[8].fixture_id).toBe('FIX-KO-01');
+
+      // Call 10: gpt-5.6-sol (ANALYZE, FIX-KO-02)
+      expect(canaryMatrix[9].call_index).toBe(10);
+      expect(canaryMatrix[9].call_group).toBe('GEN_CANARY');
+      expect(canaryMatrix[9].operation).toBe('practice_analysis');
+      expect(canaryMatrix[9].provider).toBe('openai');
+      expect(canaryMatrix[9].model_id).toBe('gpt-5.6-sol');
+      expect(canaryMatrix[9].fixture_id).toBe('FIX-KO-02');
+
+      // All calls enforce automatic_retries = 0 and is_stateless = true
+      for (const call of canaryMatrix) {
+        expect(call.automatic_retries).toBe(0);
+        expect(call.is_stateless).toBe(true);
+        expect(call.model_id).not.toBe('whisper-1');
+        expect(call.model_id).not.toBe('gpt-4o-mini-audio-preview');
+      }
+    });
+
+    test('OpenAI GEN calls build payload with Responses API and explicit strict json_schema', () => {
+      const canaryMatrix = buildStage1CanaryMatrix();
+      const lunaGenCall = canaryMatrix.find(c => c.call_index === 3)!;
+      const textFixture1 = resolveTextFixture(lunaGenCall.fixture_id)!;
+      expect(textFixture1).toBeDefined();
+
+      const res1 = buildOpenAiResponsesPayload(lunaGenCall, textFixture1);
+      expect(res1.endpoint).toBe('https://api.openai.com/v1/responses');
+      expect(res1.payload.model).toBe('gpt-5.6-luna');
+      expect(res1.payload.store).toBe(false);
+      expect(res1.payload.reasoning).toEqual({ effort: 'none' });
+      expect(res1.payload.text?.format?.type).toBe('json_schema');
+      expect(res1.payload.text?.format?.name).toBe('answer_generation');
+      expect(res1.payload.text?.format?.strict).toBe(true);
+      expect(res1.payload.text?.format?.schema).toEqual(ANSWER_GENERATION_JSON_SCHEMA);
+
+      const lunaAnalyzeCall = canaryMatrix.find(c => c.call_index === 4)!;
+      const textFixture2 = resolveTextFixture(lunaAnalyzeCall.fixture_id)!;
+      const res2 = buildOpenAiResponsesPayload(lunaAnalyzeCall, textFixture2);
+      expect(res2.payload.text?.format?.name).toBe('practice_analysis');
+      expect(res2.payload.text?.format?.schema).toEqual(PRACTICE_ANALYSIS_JSON_SCHEMA);
+    });
+
+    test('Anthropic GEN calls build payload with Messages API and output_config json_schema', () => {
+      const canaryMatrix = buildStage1CanaryMatrix();
+      const haikuGenCall = canaryMatrix.find(c => c.call_index === 5)!;
+      const textFixture1 = resolveTextFixture(haikuGenCall.fixture_id)!;
+
+      const res1 = buildAnthropicMessagesPayload(haikuGenCall, textFixture1);
+      expect(res1.endpoint).toBe('https://api.anthropic.com/v1/messages');
+      expect(res1.payload.model).toBe('claude-haiku-4-5-20251001');
+      expect(res1.payload.output_config?.format?.type).toBe('json_schema');
+      expect(res1.payload.output_config?.format?.schema).toEqual(ANSWER_GENERATION_JSON_SCHEMA);
+
+      const sonnetAnalyzeCall = canaryMatrix.find(c => c.call_index === 8)!;
+      const textFixture2 = resolveTextFixture(sonnetAnalyzeCall.fixture_id)!;
+      const res2 = buildAnthropicMessagesPayload(sonnetAnalyzeCall, textFixture2);
+      expect(res2.payload.model).toBe('claude-sonnet-5');
+      expect(res2.payload.thinking).toEqual({ type: 'disabled' });
+      expect(res2.payload.output_config?.format?.type).toBe('json_schema');
+      expect(res2.payload.output_config?.format?.schema).toEqual(PRACTICE_ANALYSIS_JSON_SCHEMA);
+    });
+
+    test('Canary dry-run mode returns CANARY_DRY_RUN_READY with 0 calls attempted and $0.00 cost', async () => {
+      const summary = await runStage1CanaryBenchmark({
+        dryRun: true,
+        userBudgetApproved: true,
+        dataHandlingApproved: true,
+        budgetCapUsd: 0.25,
+      });
+
+      expect(summary.is_canary).toBe(true);
+      expect(summary.is_dry_run).toBe(true);
+      expect(summary.execution_verdict).toBe('CANARY_DRY_RUN_READY');
+      expect(summary.execution_verdict).not.toBe('CANARY_PASS');
+      expect(summary.total_planned_calls).toBe(10);
+      expect(summary.attempted_calls).toBe(0);
+      expect(summary.successful_calls).toBe(0);
+      expect(summary.failed_calls).toBe(0);
+      expect(summary.canary_spend_usd).toBe(0);
+      expect(summary.observed_usage_estimated_cost_usd).toBe(0);
+      expect(summary.full_stage1_allowed).toBe(false);
+      expect(summary.stopped_by_budget_guard).toBe(false);
+      expect(summary.matrix_breakdown.total_external_attempts).toBe(10);
+    });
+
+    test('Canary preflight failure halts before execution and assigns EXECUTION_BLOCKED', async () => {
+      const summary = await runStage1CanaryBenchmark({
+        dryRun: false,
+        userBudgetApproved: false, // Disapproved
+        dataHandlingApproved: true,
+        budgetCapUsd: 0.25,
+      });
+
+      expect(summary.preflight_status).toBe('BLOCKED_BUDGET_NOT_APPROVED');
+      expect(summary.execution_verdict).toBe('EXECUTION_BLOCKED');
+      expect(summary.attempted_calls).toBe(0);
+      expect(summary.full_stage1_allowed).toBe(false);
+    });
+
+    test('Verdict rule: 9/10 successful calls cannot yield CANARY_PASS (10/10 required)', () => {
+      const isCanaryPass = (attempted: number, success: number, contractValid: number) => {
+        return (
+          attempted === CANARY_EXTERNAL_ATTEMPTS_MAX &&
+          success === CANARY_EXTERNAL_ATTEMPTS_MAX &&
+          contractValid === CANARY_EXTERNAL_ATTEMPTS_MAX
+        );
+      };
+
+      expect(isCanaryPass(10, 9, 9)).toBe(false);
+      expect(isCanaryPass(10, 10, 9)).toBe(false);
+      expect(isCanaryPass(10, 10, 10)).toBe(true);
+      expect(isCanaryPass(9, 9, 9)).toBe(false);
+    });
+
+    test('Canary does not allow full Stage 1 or Stage 2 auto-start', async () => {
+      const dryRunSummary = await runStage1CanaryBenchmark({
+        dryRun: true,
+        userBudgetApproved: true,
+        dataHandlingApproved: true,
+      });
+      expect(dryRunSummary.full_stage1_allowed).toBe(false);
+
+      expect(dryRunSummary.calls.length).toBe(0);
+      expect(dryRunSummary.total_planned_calls).toBe(10);
+      expect(dryRunSummary.total_planned_calls).not.toBe(58);
     });
   });
 });

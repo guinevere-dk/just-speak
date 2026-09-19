@@ -58,6 +58,7 @@ export interface Stage1RunnerOptions {
   readonly budgetCapUsd?: number;
   readonly audioDir?: string;
   readonly runId?: string;
+  readonly canary?: boolean;
 }
 
 export type Stage1PreflightStatus =
@@ -535,6 +536,143 @@ export const GEN_ATTEMPTS_MAX = GEN_GENERATE_ATTEMPTS_MAX + GEN_ANALYZE_ATTEMPTS
 export const TOTAL_EXTERNAL_ATTEMPTS_MAX = ASR_ATTEMPTS_MAX + GEN_ATTEMPTS_MAX; // 10 + 48 = 58
 export const AUTOMATIC_RETRIES_MAX = 0 as const;
 
+// Canary Matrix Constants (10 Calls Guarded Smoke Matrix)
+export const CANARY_ASR_FIXTURE_ID = 'AUD-KO-01';
+export const CANARY_GEN_GENERATE_FIXTURE_ID = 'FIX-KO-01';
+export const CANARY_GEN_ANALYZE_FIXTURE_ID = 'FIX-KO-02';
+export const CANARY_EXTERNAL_ATTEMPTS_MAX = 10 as const;
+export const CANARY_BUDGET_CAP_USD = 0.25;
+export const STAGE1_HISTORIC_SPEND_USD = 0.00562;
+export const STAGE1_TOTAL_CAP_USD = STAGE1_BUDGET_CAP_USD;
+
+export interface Stage1CanaryMatrixBreakdown {
+  readonly asr: {
+    readonly fixtures: number;
+    readonly models: number;
+    readonly attempts: number;
+  };
+  readonly gen_generate: {
+    readonly fixtures: number;
+    readonly models: number;
+    readonly attempts: number;
+  };
+  readonly gen_analyze: {
+    readonly fixtures: number;
+    readonly models: number;
+    readonly attempts: number;
+  };
+  readonly total_external_attempts: 10;
+  readonly automatic_retries: 0;
+}
+
+export function getStage1CanaryMatrixBreakdown(): Stage1CanaryMatrixBreakdown {
+  return {
+    asr: { fixtures: 1, models: 2, attempts: 2 },
+    gen_generate: { fixtures: 1, models: 4, attempts: 4 },
+    gen_analyze: { fixtures: 1, models: 4, attempts: 4 },
+    total_external_attempts: 10,
+    automatic_retries: 0,
+  };
+}
+
+export const ANSWER_GENERATION_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    schema_version: { type: 'string', enum: ['1.0'] },
+    status: { type: 'string', enum: ['ready'] },
+    answer: { type: 'string', description: 'The generated natural English answer script.' },
+    expressions: {
+      type: 'array',
+      description: 'Key English expressions (max 3).',
+      items: {
+        type: 'object',
+        properties: {
+          english_expression: { type: 'string' },
+          meaning_ko: { type: 'string' },
+          usage_example: { type: 'string' },
+          source_type: { type: 'string', enum: ['user_actual_expression', 'ai_suggested_expression'] },
+        },
+        required: ['english_expression', 'meaning_ko', 'usage_example', 'source_type'],
+        additionalProperties: false,
+      },
+    },
+    coach_notes: {
+      type: 'array',
+      description: 'Coach feedback notes.',
+      items: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['story_flow', 'grammar_reason', 'expression_tip'] },
+          message_ko: { type: 'string' },
+          evidence_source: { type: 'string', enum: ['user_input', 'recommended_answer'] },
+          evidence_quote: { type: 'string' },
+          origin: { type: 'string', enum: ['user_expression', 'ai_suggestion'] },
+        },
+        required: ['kind', 'message_ko', 'evidence_source', 'evidence_quote', 'origin'],
+        additionalProperties: false,
+      },
+    },
+    follow_up_question: { type: 'string' },
+  },
+  required: ['schema_version', 'status', 'answer', 'expressions', 'coach_notes', 'follow_up_question'],
+  additionalProperties: false,
+} as const;
+
+export const PRACTICE_ANALYSIS_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    schema_version: { type: 'string', enum: ['1.0'] },
+    status: { type: 'string', enum: ['ready'] },
+    question_fit: { type: 'string', enum: ['well_matched', 'partially_matched', 'off_topic'] },
+    evidence_backed_corrections: {
+      type: 'array',
+      description: 'Grammar and expression corrections backed by user quotes.',
+      items: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['grammar_error', 'optional_refinement'] },
+          original_quote: { type: 'string' },
+          suggested_correction: { type: 'string' },
+          reason_ko: { type: 'string' },
+        },
+        required: ['kind', 'original_quote', 'suggested_correction', 'reason_ko'],
+        additionalProperties: false,
+      },
+    },
+    better_expressions: {
+      type: 'array',
+      description: 'Better expressions for practice improvement.',
+      items: {
+        type: 'object',
+        properties: {
+          english_expression: { type: 'string' },
+          meaning_ko: { type: 'string' },
+          usage_example: { type: 'string' },
+          source_type: { type: 'string', enum: ['user_actual_expression', 'ai_suggested_expression'] },
+        },
+        required: ['english_expression', 'meaning_ko', 'usage_example', 'source_type'],
+        additionalProperties: false,
+      },
+    },
+    next_practice_suggestion: { type: 'string' },
+  },
+  required: ['schema_version', 'status', 'question_fit', 'evidence_backed_corrections', 'better_expressions', 'next_practice_suggestion'],
+  additionalProperties: false,
+} as const;
+
+export function resolveTextFixture(fixtureId: string): BenchmarkFixture | undefined {
+  const direct = BENCHMARK_FIXTURES.find(f => f.fixture_id === fixtureId);
+  if (direct) return direct;
+  const match = fixtureId.match(/FIXTURE-INITIAL-0?(\d+)/);
+  if (match) {
+    const idx = parseInt(match[1], 10) - 1;
+    if (idx >= 0 && idx < BENCHMARK_FIXTURES.length) {
+      return BENCHMARK_FIXTURES[idx];
+    }
+  }
+  return undefined;
+}
+
 export interface Stage1CallMatrixBreakdown {
   readonly asr: {
     readonly fixtures: number;
@@ -797,6 +935,166 @@ export function buildStage1CallMatrix(): Stage1CallSpec[] {
   return calls;
 }
 
+/**
+ * Stage 1 Canary 10회 호출 순서 계획 생성기:
+ * 1. gpt-4o-mini-transcribe (ASR, AUD-KO-01)
+ * 2. gpt-transcribe (ASR, AUD-KO-01)
+ * 3. gpt-5.6-luna (GENERATE, FIX-KO-01)
+ * 4. gpt-5.6-luna (ANALYZE, FIX-KO-02)
+ * 5. claude-haiku-4-5-20251001 (GENERATE, FIX-KO-01)
+ * 6. claude-haiku-4-5-20251001 (ANALYZE, FIX-KO-02)
+ * 7. claude-sonnet-5 (GENERATE, FIX-KO-01)
+ * 8. claude-sonnet-5 (ANALYZE, FIX-KO-02)
+ * 9. gpt-5.6-sol (GENERATE, FIX-KO-01)
+ * 10. gpt-5.6-sol (ANALYZE, FIX-KO-02)
+ */
+export function buildStage1CanaryMatrix(): Stage1CallSpec[] {
+  const calls: Stage1CallSpec[] = [];
+  let index = 1;
+
+  // 1. gpt-4o-mini-transcribe (ASR, AUD-KO-01)
+  calls.push({
+    call_index: index++,
+    call_group: 'ASR_LOW_COST',
+    operation: 'transcription',
+    provider: 'openai',
+    model_id: 'gpt-4o-mini-transcribe',
+    fixture_id: CANARY_ASR_FIXTURE_ID,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation('openai', 'gpt-4o-mini-transcribe', 'transcription'),
+    max_output_tokens: 0,
+    is_stateless: true,
+    automatic_retries: 0,
+  });
+
+  // 2. gpt-transcribe (ASR, AUD-KO-01)
+  calls.push({
+    call_index: index++,
+    call_group: 'ASR_PRIMARY',
+    operation: 'transcription',
+    provider: 'openai',
+    model_id: 'gpt-transcribe',
+    fixture_id: CANARY_ASR_FIXTURE_ID,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation('openai', 'gpt-transcribe', 'transcription'),
+    max_output_tokens: 0,
+    is_stateless: true,
+    automatic_retries: 0,
+  });
+
+  // 3. gpt-5.6-luna GENERATE (FIX-KO-01)
+  calls.push({
+    call_index: index++,
+    call_group: 'GEN_CANARY',
+    operation: 'answer_generation',
+    provider: 'openai',
+    model_id: 'gpt-5.6-luna',
+    fixture_id: CANARY_GEN_GENERATE_FIXTURE_ID,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation('openai', 'gpt-5.6-luna', 'answer_generation'),
+    max_output_tokens: 1200,
+    is_stateless: true,
+    automatic_retries: 0,
+  });
+
+  // 4. gpt-5.6-luna ANALYZE (FIX-KO-02)
+  calls.push({
+    call_index: index++,
+    call_group: 'GEN_CANARY',
+    operation: 'practice_analysis',
+    provider: 'openai',
+    model_id: 'gpt-5.6-luna',
+    fixture_id: CANARY_GEN_ANALYZE_FIXTURE_ID,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation('openai', 'gpt-5.6-luna', 'practice_analysis'),
+    max_output_tokens: 1000,
+    is_stateless: true,
+    automatic_retries: 0,
+  });
+
+  // 5. claude-haiku-4-5-20251001 GENERATE (FIX-KO-01)
+  calls.push({
+    call_index: index++,
+    call_group: 'GEN_CANARY',
+    operation: 'answer_generation',
+    provider: 'anthropic',
+    model_id: 'claude-haiku-4-5-20251001',
+    fixture_id: CANARY_GEN_GENERATE_FIXTURE_ID,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation('anthropic', 'claude-haiku-4-5-20251001', 'answer_generation'),
+    max_output_tokens: 1200,
+    is_stateless: true,
+    automatic_retries: 0,
+  });
+
+  // 6. claude-haiku-4-5-20251001 ANALYZE (FIX-KO-02)
+  calls.push({
+    call_index: index++,
+    call_group: 'GEN_CANARY',
+    operation: 'practice_analysis',
+    provider: 'anthropic',
+    model_id: 'claude-haiku-4-5-20251001',
+    fixture_id: CANARY_GEN_ANALYZE_FIXTURE_ID,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation('anthropic', 'claude-haiku-4-5-20251001', 'practice_analysis'),
+    max_output_tokens: 1000,
+    is_stateless: true,
+    automatic_retries: 0,
+  });
+
+  // 7. claude-sonnet-5 GENERATE (FIX-KO-01)
+  calls.push({
+    call_index: index++,
+    call_group: 'GEN_CANARY',
+    operation: 'answer_generation',
+    provider: 'anthropic',
+    model_id: 'claude-sonnet-5',
+    fixture_id: CANARY_GEN_GENERATE_FIXTURE_ID,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation('anthropic', 'claude-sonnet-5', 'answer_generation'),
+    max_output_tokens: 1200,
+    is_stateless: true,
+    automatic_retries: 0,
+  });
+
+  // 8. claude-sonnet-5 ANALYZE (FIX-KO-02)
+  calls.push({
+    call_index: index++,
+    call_group: 'GEN_CANARY',
+    operation: 'practice_analysis',
+    provider: 'anthropic',
+    model_id: 'claude-sonnet-5',
+    fixture_id: CANARY_GEN_ANALYZE_FIXTURE_ID,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation('anthropic', 'claude-sonnet-5', 'practice_analysis'),
+    max_output_tokens: 1000,
+    is_stateless: true,
+    automatic_retries: 0,
+  });
+
+  // 9. gpt-5.6-sol GENERATE (FIX-KO-01)
+  calls.push({
+    call_index: index++,
+    call_group: 'GEN_CANARY',
+    operation: 'answer_generation',
+    provider: 'openai',
+    model_id: 'gpt-5.6-sol',
+    fixture_id: CANARY_GEN_GENERATE_FIXTURE_ID,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation('openai', 'gpt-5.6-sol', 'answer_generation'),
+    max_output_tokens: 1200,
+    is_stateless: true,
+    automatic_retries: 0,
+  });
+
+  // 10. gpt-5.6-sol ANALYZE (FIX-KO-02)
+  calls.push({
+    call_index: index++,
+    call_group: 'GEN_CANARY',
+    operation: 'practice_analysis',
+    provider: 'openai',
+    model_id: 'gpt-5.6-sol',
+    fixture_id: CANARY_GEN_ANALYZE_FIXTURE_ID,
+    conservative_cost_reservation_usd: calculateConservativeCallReservation('openai', 'gpt-5.6-sol', 'practice_analysis'),
+    max_output_tokens: 1000,
+    is_stateless: true,
+    automatic_retries: 0,
+  });
+
+  return calls;
+}
+
 // =========================================================================
 // 4. Gold Leakage Prevention Verification
 // =========================================================================
@@ -869,9 +1167,16 @@ export interface Stage1RunSummary {
   readonly halt_reason?: string;
 }
 
+export async function runStage1Benchmark(options: Stage1RunnerOptions & { canary: true }): Promise<CanaryRunSummary>;
+export async function runStage1Benchmark(options: Stage1RunnerOptions & { canary?: false }): Promise<Stage1RunSummary>;
+export async function runStage1Benchmark(options: Stage1RunnerOptions): Promise<Stage1RunSummary | CanaryRunSummary>;
 export async function runStage1Benchmark(
   options: Stage1RunnerOptions
-): Promise<Stage1RunSummary> {
+): Promise<Stage1RunSummary | CanaryRunSummary> {
+  if (options.canary) {
+    return runStage1CanaryBenchmark(options);
+  }
+
   const runId = options.runId ?? `stage1_smoke_${Date.now()}`;
   const budgetCapUsd = options.budgetCapUsd ?? STAGE1_BUDGET_CAP_USD;
   const matrixBreakdown = getStage1CallMatrixBreakdown();
@@ -1056,26 +1361,183 @@ export async function runStage1Benchmark(
   };
 }
 
+// =========================================================================
+// 6. Request Builders & Single Call Executor (Shared between Canary & Full)
+// =========================================================================
+export function buildOpenAiTranscriptionFormData(
+  call: Stage1CallSpec,
+  audio: Stage1LoadedAudioFixture
+): { formData: FormData; endpoint: string } {
+  const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id);
+  if (!modelSpec) throw new Error(`Model not found in registry: ${call.model_id}`);
+  if (call.model_id !== modelSpec.model_id) {
+    throw new Error(`Model ID mismatch: registry=${modelSpec.model_id}, outbound=${call.model_id}`);
+  }
+  if (call.model_id.includes('preview') || call.model_id.includes('whisper')) {
+    throw new Error(`Prohibited model alias used: ${call.model_id}`);
+  }
+
+  const fileBuffer = fs.readFileSync(audio.file_path);
+  const formData = new FormData();
+  const blob = new Blob([fileBuffer], { type: 'audio/m4a' });
+  formData.append('file', blob, `${audio.fixture_id}.m4a`);
+  formData.append('model', call.model_id);
+
+  return {
+    formData,
+    endpoint: 'https://api.openai.com/v1/audio/transcriptions',
+  };
+}
+
+export function buildOpenAiResponsesPayload(
+  call: Stage1CallSpec,
+  textFixture: BenchmarkFixture
+): { payload: any; endpoint: string } {
+  const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id);
+  if (!modelSpec) throw new Error(`Model not found in registry: ${call.model_id}`);
+  if (call.model_id !== modelSpec.model_id) {
+    throw new Error(`Model ID mismatch: registry=${modelSpec.model_id}, outbound=${call.model_id}`);
+  }
+  if (call.model_id.includes('preview') || call.model_id.includes('whisper')) {
+    throw new Error(`Prohibited model alias used: ${call.model_id}`);
+  }
+
+  const profile = getStage1ExecutionProfile(call.model_id, call.operation);
+  const maxTokens = 'max_output_tokens' in profile ? profile.max_output_tokens : profile.max_tokens;
+
+  let systemPrompt: string;
+  let userContent: string;
+  let schemaName: string;
+  let jsonSchema: any;
+
+  if (call.operation === 'answer_generation') {
+    schemaName = 'answer_generation';
+    jsonSchema = ANSWER_GENERATION_JSON_SCHEMA;
+    systemPrompt = 'You are an AI English speaking coach for the Just Speak app. Based on the user\'s Korean story, generate a natural English answer script, up to 3 key expressions, coach notes, and a follow-up question. You must return a JSON object with schema_version: "1.0" and status: "ready".';
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser Story: ${textFixture.raw_input}`;
+  } else {
+    schemaName = 'practice_analysis';
+    jsonSchema = PRACTICE_ANALYSIS_JSON_SCHEMA;
+    systemPrompt = 'You are an AI English speaking coach for the Just Speak app. Analyze the user\'s spoken practice against the question. You must return a JSON object with schema_version: "1.0", status: "ready", question_fit ("well_matched" | "partially_matched" | "off_topic"), evidence_backed_corrections, and better_expressions.';
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser\'s Spoken Practice: ${textFixture.raw_input}`;
+  }
+
+  const payload = {
+    model: call.model_id,
+    input: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userContent },
+    ],
+    store: false,
+    reasoning: { effort: 'none' },
+    max_output_tokens: maxTokens,
+    text: {
+      format: {
+        type: 'json_schema',
+        name: schemaName,
+        strict: true,
+        schema: jsonSchema,
+      },
+    },
+  };
+
+  return {
+    payload,
+    endpoint: 'https://api.openai.com/v1/responses',
+  };
+}
+
+export function buildAnthropicMessagesPayload(
+  call: Stage1CallSpec,
+  textFixture: BenchmarkFixture
+): { payload: any; endpoint: string } {
+  const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id);
+  if (!modelSpec) throw new Error(`Model not found in registry: ${call.model_id}`);
+  if (call.model_id !== modelSpec.model_id) {
+    throw new Error(`Model ID mismatch: registry=${modelSpec.model_id}, outbound=${call.model_id}`);
+  }
+  if (call.model_id.includes('preview') || call.model_id.includes('whisper')) {
+    throw new Error(`Prohibited model alias used: ${call.model_id}`);
+  }
+
+  const profile = getStage1ExecutionProfile(call.model_id, call.operation);
+  const maxTokens = 'max_output_tokens' in profile ? profile.max_output_tokens : profile.max_tokens;
+
+  let systemPrompt: string;
+  let userContent: string;
+  let jsonSchema: any;
+
+  if (call.operation === 'answer_generation') {
+    jsonSchema = ANSWER_GENERATION_JSON_SCHEMA;
+    systemPrompt = 'You are an AI English speaking coach for the Just Speak app. Based on the user\'s Korean story, generate a natural English answer script, up to 3 key expressions, coach notes, and a follow-up question. You must return a JSON object with schema_version: "1.0" and status: "ready".';
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser Story: ${textFixture.raw_input}`;
+  } else {
+    jsonSchema = PRACTICE_ANALYSIS_JSON_SCHEMA;
+    systemPrompt = 'You are an AI English speaking coach for the Just Speak app. Analyze the user\'s spoken practice against the question. You must return a JSON object with schema_version: "1.0", status: "ready", question_fit ("well_matched" | "partially_matched" | "off_topic"), evidence_backed_corrections, and better_expressions.';
+    userContent = `Question (EN): ${textFixture.presented_question.promptEn}\nQuestion (KO): ${textFixture.presented_question.promptKo}\nUser\'s Spoken Practice: ${textFixture.raw_input}`;
+  }
+
+  const payload: any = {
+    model: call.model_id,
+    max_tokens: maxTokens,
+    system: systemPrompt,
+    messages: [
+      { role: 'user', content: userContent },
+    ],
+    output_config: {
+      format: {
+        type: 'json_schema',
+        schema: jsonSchema,
+      },
+    },
+  };
+
+  if (call.model_id === 'claude-sonnet-5') {
+    payload.thinking = { type: 'disabled' };
+  }
+
+  return {
+    payload,
+    endpoint: 'https://api.anthropic.com/v1/messages',
+  };
+}
+
+export interface ApiCallExecutionResult {
+  costUsd: number;
+  telemetry: TelemetryLog;
+  httpStatus: number;
+  success: boolean;
+  schemaValid: boolean;
+  contractValid: boolean;
+  errorTaxonomy: string;
+  errorMessage?: string;
+  inputTokens: number;
+  outputTokens: number;
+  endpoint: string;
+  rawText?: string;
+  parsedOutput?: any;
+  asrEvaluation?: any;
+}
+
 /**
  * Single call executor using native fetch with zero retries.
  */
-async function executeRealApiCall(
+export async function executeRealApiCall(
   call: Stage1CallSpec,
   audioFixtures: Stage1LoadedAudioFixture[]
-): Promise<{ costUsd: number; telemetry: TelemetryLog; asrEvaluation?: any }> {
+): Promise<ApiCallExecutionResult> {
   const startTime = Date.now();
+  const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id);
+  if (!modelSpec) throw new Error(`Model not found in registry: ${call.model_id}`);
 
+  // ASR Operation
   if (call.operation === 'transcription') {
     const audio = audioFixtures.find(a => a.fixture_id === call.fixture_id);
     if (!audio) throw new Error(`Audio fixture missing: ${call.fixture_id}`);
 
-    const fileBuffer = fs.readFileSync(audio.file_path);
-    const formData = new FormData();
-    const blob = new Blob([fileBuffer], { type: 'audio/m4a' });
-    formData.append('file', blob, `${audio.fixture_id}.m4a`);
-    formData.append('model', call.model_id);
+    const { formData, endpoint } = buildOpenAiTranscriptionFormData(call, audio);
 
-    const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
@@ -1084,15 +1546,45 @@ async function executeRealApiCall(
     });
 
     const latency = Date.now() - startTime;
+    const httpStatus = response.status;
+
     if (!response.ok) {
       const errText = await response.text();
-      throw new Error(`OpenAI ASR error (${response.status}): ${errText}`);
+      let errorTaxonomy = 'HTTP_ERROR';
+      if (httpStatus === 401 || httpStatus === 403) errorTaxonomy = 'AUTH_ERROR';
+      else if (httpStatus === 429) errorTaxonomy = 'RATE_LIMIT_ERROR';
+      else if (errText.includes('billing') || errText.includes('quota') || httpStatus === 402) errorTaxonomy = 'BILLING_ERROR';
+
+      return {
+        costUsd: 0,
+        telemetry: {
+          provider: 'openai',
+          model: call.model_id,
+          operation: 'transcription',
+          started_at: new Date(startTime).toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: latency,
+          retry_count: 0,
+          success_or_failure: 'failure',
+          schema_validation_result: 'failed',
+          error_code: `HTTP_${httpStatus}`,
+        },
+        httpStatus,
+        success: false,
+        schemaValid: false,
+        contractValid: false,
+        errorTaxonomy,
+        errorMessage: `OpenAI ASR error (${httpStatus}): ${errText.slice(0, 300)}`,
+        inputTokens: 0,
+        outputTokens: 0,
+        endpoint,
+      };
     }
 
     const data = await response.json();
     const candidateTranscript = data.text || '';
+    const isNonEmpty = typeof candidateTranscript === 'string' && candidateTranscript.trim().length > 0;
 
-    // Local evaluator compares strictly against audio.human_gold_transcript (from gold manifest)
     const asrEval = evaluateAsrOutput({
       audio_fixture_id: audio.fixture_id,
       local_filename: `${audio.fixture_id}.m4a`,
@@ -1109,7 +1601,10 @@ async function executeRealApiCall(
       notes: 'Stage 1 evaluated against imported gold manifest',
     }, candidateTranscript);
 
-    const cost = calculateConservativeCallReservation('openai', call.model_id, 'transcription');
+    const pricePerMin = modelSpec.pricing.per_minute_usd ?? 0.006;
+    const durationSec = audio.duration_target_sec || 14;
+    const cost = Number(((durationSec / 60) * pricePerMin).toFixed(6));
+    const success = isNonEmpty && asrEval.status !== 'CRITICAL_FAIL';
 
     return {
       costUsd: cost,
@@ -1121,40 +1616,33 @@ async function executeRealApiCall(
         finished_at: new Date().toISOString(),
         latency_ms: latency,
         retry_count: 0,
-        success_or_failure: asrEval.status === 'CRITICAL_FAIL' ? 'failure' : 'success',
-        schema_validation_result: asrEval.status === 'CRITICAL_FAIL' ? 'failed' : 'passed',
+        success_or_failure: success ? 'success' : 'failure',
+        schema_validation_result: isNonEmpty ? 'passed' : 'failed',
         actual_provider_cost: cost,
       },
+      httpStatus: 200,
+      success,
+      schemaValid: isNonEmpty,
+      contractValid: isNonEmpty,
+      errorTaxonomy: success ? 'NONE' : (isNonEmpty ? 'ASR_ACCURACY_FAILURE' : 'EMPTY_TRANSCRIPT'),
+      errorMessage: success ? undefined : (isNonEmpty ? 'ASR critical accuracy failure' : 'Empty transcript returned'),
+      inputTokens: 0,
+      outputTokens: 0,
+      endpoint,
+      rawText: candidateTranscript,
+      parsedOutput: data,
       asrEvaluation: asrEval,
     };
   }
 
   // GEN Operations
-  const textFixture = BENCHMARK_FIXTURES.find(f => f.fixture_id === call.fixture_id);
+  const textFixture = resolveTextFixture(call.fixture_id);
   if (!textFixture) throw new Error(`Text fixture missing: ${call.fixture_id}`);
 
-  const profile = getStage1ExecutionProfile(call.model_id, call.operation);
-  const maxTokens = 'max_output_tokens' in profile ? profile.max_output_tokens : profile.max_tokens;
-
   if (call.provider === 'openai') {
-    // OpenAI Responses API with store: false, reasoning: effort: "none"
-    const payload = {
-      model: call.model_id,
-      input: [
-        { role: 'system', content: 'You are a helpful language tutor assistant.' },
-        { role: 'user', content: textFixture.raw_input },
-      ],
-      reasoning: { effort: 'none' },
-      store: false,
-      max_output_tokens: maxTokens,
-      text: {
-        format: {
-          type: 'json_object',
-        },
-      },
-    };
+    const { payload, endpoint } = buildOpenAiResponsesPayload(call, textFixture);
 
-    const response = await fetch('https://api.openai.com/v1/responses', {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1164,19 +1652,108 @@ async function executeRealApiCall(
     });
 
     const latency = Date.now() - startTime;
+    const httpStatus = response.status;
+
     if (!response.ok) {
       const errText = await response.text();
-      throw new Error(`OpenAI Responses GEN error (${response.status}): ${errText}`);
+      let errorTaxonomy = 'HTTP_ERROR';
+      if (httpStatus === 401 || httpStatus === 403) errorTaxonomy = 'AUTH_ERROR';
+      else if (httpStatus === 429) errorTaxonomy = 'RATE_LIMIT_ERROR';
+      else if (errText.includes('billing') || errText.includes('quota') || httpStatus === 402) errorTaxonomy = 'BILLING_ERROR';
+
+      return {
+        costUsd: 0,
+        telemetry: {
+          provider: 'openai',
+          model: call.model_id,
+          operation: call.operation,
+          started_at: new Date(startTime).toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: latency,
+          retry_count: 0,
+          success_or_failure: 'failure',
+          schema_validation_result: 'failed',
+          error_code: `HTTP_${httpStatus}`,
+        },
+        httpStatus,
+        success: false,
+        schemaValid: false,
+        contractValid: false,
+        errorTaxonomy,
+        errorMessage: `OpenAI Responses GEN error (${httpStatus}): ${errText.slice(0, 300)}`,
+        inputTokens: 0,
+        outputTokens: 0,
+        endpoint,
+      };
     }
 
     const data = await response.json();
     const usage = data.usage || {};
     const inTokens = usage.input_tokens || usage.prompt_tokens || 0;
     const outTokens = usage.output_tokens || usage.completion_tokens || 0;
-    const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id)!;
-    const inCost = (inTokens / 1_000_000) * modelSpec.pricing.input_per_million_tokens_usd!;
-    const outCost = (outTokens / 1_000_000) * modelSpec.pricing.output_per_million_tokens_usd!;
-    const cost = inCost + outCost;
+    const inCost = (inTokens / 1_000_000) * (modelSpec.pricing.input_per_million_tokens_usd ?? 1.0);
+    const outCost = (outTokens / 1_000_000) * (modelSpec.pricing.output_per_million_tokens_usd ?? 5.0);
+    const cost = Number((inCost + outCost).toFixed(6));
+
+    // Extract text from Responses API output
+    let textContent = data.output_text || '';
+    if (!textContent && Array.isArray(data.output)) {
+      for (const item of data.output) {
+        if (item.type === 'message' && Array.isArray(item.content)) {
+          for (const c of item.content) {
+            if (c.type === 'output_text' && c.text) {
+              textContent += c.text;
+            } else if (c.text) {
+              textContent += c.text;
+            }
+          }
+        }
+      }
+    }
+
+    let parsed: any;
+    let parseError: string | undefined;
+    try {
+      parsed = JSON.parse(textContent);
+    } catch (e: any) {
+      parseError = e.message;
+    }
+
+    if (!parsed || parseError) {
+      return {
+        costUsd: cost,
+        telemetry: {
+          provider: 'openai',
+          model: call.model_id,
+          operation: call.operation,
+          started_at: new Date(startTime).toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: latency,
+          retry_count: 0,
+          success_or_failure: 'failure',
+          schema_validation_result: 'failed',
+          actual_input_tokens: inTokens,
+          actual_output_tokens: outTokens,
+          actual_provider_cost: cost,
+        },
+        httpStatus: 200,
+        success: false,
+        schemaValid: false,
+        contractValid: false,
+        errorTaxonomy: 'PARSE_ERROR',
+        errorMessage: `Failed to parse output JSON: ${parseError}`,
+        inputTokens: inTokens,
+        outputTokens: outTokens,
+        endpoint,
+        rawText: textContent,
+      };
+    }
+
+    const validationRes = call.operation === 'answer_generation'
+      ? validateAnswerGenerationOutput(parsed)
+      : validatePracticeAnalysisOutput(parsed);
+
+    const success = validationRes.valid;
 
     return {
       costUsd: cost,
@@ -1188,27 +1765,29 @@ async function executeRealApiCall(
         finished_at: new Date().toISOString(),
         latency_ms: latency,
         retry_count: 0,
-        success_or_failure: 'success',
-        schema_validation_result: 'passed',
+        success_or_failure: success ? 'success' : 'failure',
+        schema_validation_result: success ? 'passed' : 'failed',
         actual_input_tokens: inTokens,
         actual_output_tokens: outTokens,
         actual_provider_cost: cost,
       },
+      httpStatus: 200,
+      success,
+      schemaValid: success,
+      contractValid: success,
+      errorTaxonomy: success ? 'NONE' : 'CONTRACT_INVALID',
+      errorMessage: success ? undefined : validationRes.errors.join('; '),
+      inputTokens: inTokens,
+      outputTokens: outTokens,
+      endpoint,
+      rawText: textContent,
+      parsedOutput: parsed,
     };
   } else {
-    // Anthropic Messages API with thinking disabled for Sonnet and not enabled for Haiku
-    const payload: any = {
-      model: call.model_id,
-      max_tokens: maxTokens,
-      messages: [
-        { role: 'user', content: textFixture.raw_input },
-      ],
-    };
-    if (call.model_id === 'claude-sonnet-5') {
-      payload.thinking = { type: 'disabled' };
-    }
+    // Anthropic GEN
+    const { payload, endpoint } = buildAnthropicMessagesPayload(call, textFixture);
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1219,17 +1798,101 @@ async function executeRealApiCall(
     });
 
     const latency = Date.now() - startTime;
+    const httpStatus = response.status;
+
     if (!response.ok) {
       const errText = await response.text();
-      throw new Error(`Anthropic GEN error (${response.status}): ${errText}`);
+      let errorTaxonomy = 'HTTP_ERROR';
+      if (httpStatus === 401 || httpStatus === 403) errorTaxonomy = 'AUTH_ERROR';
+      else if (httpStatus === 429) errorTaxonomy = 'RATE_LIMIT_ERROR';
+      else if (errText.includes('credit') || errText.includes('billing') || httpStatus === 402) errorTaxonomy = 'BILLING_ERROR';
+
+      return {
+        costUsd: 0,
+        telemetry: {
+          provider: 'anthropic',
+          model: call.model_id,
+          operation: call.operation,
+          started_at: new Date(startTime).toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: latency,
+          retry_count: 0,
+          success_or_failure: 'failure',
+          schema_validation_result: 'failed',
+          error_code: `HTTP_${httpStatus}`,
+        },
+        httpStatus,
+        success: false,
+        schemaValid: false,
+        contractValid: false,
+        errorTaxonomy,
+        errorMessage: `Anthropic GEN error (${httpStatus}): ${errText.slice(0, 300)}`,
+        inputTokens: 0,
+        outputTokens: 0,
+        endpoint,
+      };
     }
 
     const data = await response.json();
     const usage = data.usage || {};
-    const modelSpec = BENCHMARK_MODEL_REGISTRY_V1.find(m => m.model_id === call.model_id)!;
-    const inCost = ((usage.input_tokens || 0) / 1_000_000) * modelSpec.pricing.input_per_million_tokens_usd!;
-    const outCost = ((usage.output_tokens || 0) / 1_000_000) * modelSpec.pricing.output_per_million_tokens_usd!;
-    const cost = inCost + outCost;
+    const inTokens = usage.input_tokens || 0;
+    const outTokens = usage.output_tokens || 0;
+    const inCost = (inTokens / 1_000_000) * (modelSpec.pricing.input_per_million_tokens_usd ?? 1.0);
+    const outCost = (outTokens / 1_000_000) * (modelSpec.pricing.output_per_million_tokens_usd ?? 5.0);
+    const cost = Number((inCost + outCost).toFixed(6));
+
+    let textContent = '';
+    if (Array.isArray(data.content)) {
+      for (const c of data.content) {
+        if (c.type === 'text' && c.text) {
+          textContent += c.text;
+        }
+      }
+    }
+
+    let parsed: any;
+    let parseError: string | undefined;
+    try {
+      parsed = JSON.parse(textContent);
+    } catch (e: any) {
+      parseError = e.message;
+    }
+
+    if (!parsed || parseError) {
+      return {
+        costUsd: cost,
+        telemetry: {
+          provider: 'anthropic',
+          model: call.model_id,
+          operation: call.operation,
+          started_at: new Date(startTime).toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: latency,
+          retry_count: 0,
+          success_or_failure: 'failure',
+          schema_validation_result: 'failed',
+          actual_input_tokens: inTokens,
+          actual_output_tokens: outTokens,
+          actual_provider_cost: cost,
+        },
+        httpStatus: 200,
+        success: false,
+        schemaValid: false,
+        contractValid: false,
+        errorTaxonomy: 'PARSE_ERROR',
+        errorMessage: `Failed to parse output JSON: ${parseError}`,
+        inputTokens: inTokens,
+        outputTokens: outTokens,
+        endpoint,
+        rawText: textContent,
+      };
+    }
+
+    const validationRes = call.operation === 'answer_generation'
+      ? validateAnswerGenerationOutput(parsed)
+      : validatePracticeAnalysisOutput(parsed);
+
+    const success = validationRes.valid;
 
     return {
       costUsd: cost,
@@ -1241,12 +1904,366 @@ async function executeRealApiCall(
         finished_at: new Date().toISOString(),
         latency_ms: latency,
         retry_count: 0,
-        success_or_failure: 'success',
-        schema_validation_result: 'passed',
-        actual_input_tokens: usage.input_tokens,
-        actual_output_tokens: usage.output_tokens,
+        success_or_failure: success ? 'success' : 'failure',
+        schema_validation_result: success ? 'passed' : 'failed',
+        actual_input_tokens: inTokens,
+        actual_output_tokens: outTokens,
         actual_provider_cost: cost,
       },
+      httpStatus: 200,
+      success,
+      schemaValid: success,
+      contractValid: success,
+      errorTaxonomy: success ? 'NONE' : 'CONTRACT_INVALID',
+      errorMessage: success ? undefined : validationRes.errors.join('; '),
+      inputTokens: inTokens,
+      outputTokens: outTokens,
+      endpoint,
+      rawText: textContent,
+      parsedOutput: parsed,
     };
   }
+}
+
+// =========================================================================
+// 7. Stage 1 Canary Benchmark Runner (10 Calls, $0.25 Subcap)
+// =========================================================================
+export interface CanaryCallResult {
+  readonly call_index: number;
+  readonly operation: PipelineOperation;
+  readonly fixture_id: string;
+  readonly provider: 'openai' | 'anthropic';
+  readonly registry_model_id: string;
+  readonly outbound_model_id: string;
+  readonly endpoint: string;
+  readonly http_status: number;
+  readonly success: boolean;
+  readonly schema_valid: boolean;
+  readonly contract_valid: boolean;
+  readonly error_taxonomy: string;
+  readonly error_message?: string;
+  readonly latency_ms: number;
+  readonly input_tokens: number;
+  readonly output_tokens: number;
+  readonly estimated_cost_usd: number;
+}
+
+export type CanaryExecutionVerdict =
+  | 'CANARY_DRY_RUN_READY'
+  | 'CANARY_PASS'
+  | 'CANARY_FAILED_CONTRACT'
+  | 'CANARY_STOPPED_BY_BUDGET'
+  | 'EXECUTION_BLOCKED';
+
+export interface CanaryRunSummary {
+  readonly is_canary: true;
+  readonly run_id: string;
+  readonly is_dry_run: boolean;
+  readonly preflight_status: Stage1PreflightStatus;
+  readonly execution_verdict: CanaryExecutionVerdict;
+  readonly canary_subcap_usd: number;
+  readonly stage1_total_cap_usd: number;
+  readonly historic_stage1_spend_usd: number;
+  readonly canary_spend_usd: number;
+  readonly cumulative_stage1_spend_usd: number;
+  readonly remaining_stage1_budget_usd: number;
+  readonly budget_cap_usd: number;
+  readonly observed_usage_estimated_cost_usd: number;
+  readonly failed_request_cost_unknown_or_zero_usd: number;
+  readonly runner_estimated_total_cost_usd: number;
+  readonly total_estimated_cost_usd: number;
+  readonly remaining_budget_usd: number;
+  readonly stopped_by_budget_guard: boolean;
+  readonly total_planned_calls: 10;
+  readonly attempted_calls: number;
+  readonly successful_calls: number;
+  readonly failed_calls: number;
+  readonly contract_valid_count: number;
+  readonly full_stage1_allowed: boolean;
+  readonly matrix_breakdown: Stage1CanaryMatrixBreakdown;
+  readonly gold_manifest_sha256?: string;
+  readonly openai_api_key_available?: boolean;
+  readonly anthropic_api_key_available?: boolean;
+  readonly calls: CanaryCallResult[];
+  readonly logs: TelemetryLog[];
+  readonly halt_reason?: string;
+}
+
+export async function runStage1CanaryBenchmark(
+  options: Stage1RunnerOptions
+): Promise<CanaryRunSummary> {
+  const runId = options.runId ?? `stage1_canary_${Date.now()}`;
+  const canaryCapUsd = CANARY_BUDGET_CAP_USD;
+  const stage1TotalCapUsd = STAGE1_TOTAL_CAP_USD;
+  const historicSpendUsd = STAGE1_HISTORIC_SPEND_USD;
+  const matrixBreakdown = getStage1CanaryMatrixBreakdown();
+
+  // 1. Run Preflight Gates
+  const { preflight, loadedAudioFixtures } = checkStage1RunnerPreflight(options);
+
+  if (!preflight.can_proceed && !options.dryRun) {
+    return {
+      is_canary: true,
+      run_id: runId,
+      is_dry_run: false,
+      preflight_status: preflight.status,
+      execution_verdict: 'EXECUTION_BLOCKED',
+      canary_subcap_usd: canaryCapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      budget_cap_usd: stage1TotalCapUsd,
+      observed_usage_estimated_cost_usd: 0,
+      failed_request_cost_unknown_or_zero_usd: 0,
+      runner_estimated_total_cost_usd: 0,
+      total_estimated_cost_usd: 0,
+      remaining_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 10,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      full_stage1_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      gold_manifest_sha256: preflight.gold_manifest_sha256,
+      openai_api_key_available: preflight.openai_credential_available,
+      anthropic_api_key_available: preflight.anthropic_credential_available,
+      calls: [],
+      logs: [],
+      halt_reason: preflight.details.join('; '),
+    };
+  }
+
+  // 2. Build deterministic 10-call canary matrix
+  const canaryCalls = buildStage1CanaryMatrix();
+  if (canaryCalls.length !== CANARY_EXTERNAL_ATTEMPTS_MAX) {
+    throw new Error(`Invalid canary matrix size: expected ${CANARY_EXTERNAL_ATTEMPTS_MAX}, got ${canaryCalls.length}`);
+  }
+
+  // 3. Dry-Run Execution Mode
+  if (options.dryRun) {
+    let plannedCanaryCost = 0;
+    for (const call of canaryCalls) {
+      plannedCanaryCost += call.conservative_cost_reservation_usd;
+    }
+    const estimatedCanaryTotal = Number(plannedCanaryCost.toFixed(5));
+
+    return {
+      is_canary: true,
+      run_id: runId,
+      is_dry_run: true,
+      preflight_status: preflight.status,
+      execution_verdict: 'CANARY_DRY_RUN_READY',
+      canary_subcap_usd: canaryCapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      budget_cap_usd: stage1TotalCapUsd,
+      observed_usage_estimated_cost_usd: 0,
+      failed_request_cost_unknown_or_zero_usd: 0,
+      runner_estimated_total_cost_usd: estimatedCanaryTotal,
+      total_estimated_cost_usd: estimatedCanaryTotal,
+      remaining_budget_usd: Number((stage1TotalCapUsd - (historicSpendUsd + estimatedCanaryTotal)).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 10,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      full_stage1_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      gold_manifest_sha256: preflight.gold_manifest_sha256,
+      openai_api_key_available: preflight.openai_credential_available,
+      anthropic_api_key_available: preflight.anthropic_credential_available,
+      calls: [],
+      logs: [],
+    };
+  }
+
+  // 4. Live Execution Mode
+  let accumulatedCanaryCostUsd = 0;
+  let attemptedCalls = 0;
+  let successfulCalls = 0;
+  let failedCalls = 0;
+  let contractValidCount = 0;
+  let stoppedByBudget = false;
+  let haltReason: string | undefined;
+  const canaryResults: CanaryCallResult[] = [];
+  const logs: TelemetryLog[] = [];
+
+  for (const call of canaryCalls) {
+    // Budget check before EVERY call: both canary subcap and total Stage 1 cap
+    if (accumulatedCanaryCostUsd + call.conservative_cost_reservation_usd > canaryCapUsd) {
+      stoppedByBudget = true;
+      haltReason = `Canary sub-budget cap of $${canaryCapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Accumulated: $${accumulatedCanaryCostUsd.toFixed(4)}`;
+      break;
+    }
+
+    if (historicSpendUsd + accumulatedCanaryCostUsd + call.conservative_cost_reservation_usd > stage1TotalCapUsd) {
+      stoppedByBudget = true;
+      haltReason = `Cumulative Stage 1 budget cap of $${stage1TotalCapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Historic: $${historicSpendUsd.toFixed(5)}, Canary: $${accumulatedCanaryCostUsd.toFixed(4)}`;
+      break;
+    }
+
+    attemptedCalls++;
+    const startTime = Date.now();
+
+    try {
+      const result = await executeRealApiCall(call, loadedAudioFixtures);
+      accumulatedCanaryCostUsd += result.costUsd;
+      logs.push(result.telemetry);
+
+      const canaryRes: CanaryCallResult = {
+        call_index: call.call_index,
+        operation: call.operation,
+        fixture_id: call.fixture_id,
+        provider: call.provider,
+        registry_model_id: call.model_id,
+        outbound_model_id: call.model_id,
+        endpoint: result.endpoint,
+        http_status: result.httpStatus,
+        success: result.success,
+        schema_valid: result.schemaValid,
+        contract_valid: result.contractValid,
+        error_taxonomy: result.errorTaxonomy,
+        error_message: result.errorMessage,
+        latency_ms: result.telemetry.latency_ms,
+        input_tokens: result.inputTokens,
+        output_tokens: result.outputTokens,
+        estimated_cost_usd: result.costUsd,
+      };
+
+      canaryResults.push(canaryRes);
+
+      if (result.contractValid) {
+        contractValidCount++;
+      }
+
+      if (result.success && result.contractValid) {
+        successfulCalls++;
+      } else {
+        failedCalls++;
+      }
+
+      // Check fatal abort conditions
+      if (
+        result.errorTaxonomy === 'AUTH_ERROR' ||
+        result.errorTaxonomy === 'BILLING_ERROR' ||
+        result.errorTaxonomy === 'CREDENTIAL_LEAKAGE'
+      ) {
+        haltReason = `Canary halted immediately due to fatal condition: ${result.errorTaxonomy} (${result.errorMessage ?? 'No message'})`;
+        break;
+      }
+    } catch (err: any) {
+      failedCalls++;
+      const latency = Date.now() - startTime;
+      const errorTaxonomy = err.message?.includes('AUTH') ? 'AUTH_ERROR' : 'UNEXPECTED_ERROR';
+      const failRes: CanaryCallResult = {
+        call_index: call.call_index,
+        operation: call.operation,
+        fixture_id: call.fixture_id,
+        provider: call.provider,
+        registry_model_id: call.model_id,
+        outbound_model_id: call.model_id,
+        endpoint: call.provider === 'openai' ? 'https://api.openai.com/v1/responses' : 'https://api.anthropic.com/v1/messages',
+        http_status: 0,
+        success: false,
+        schema_valid: false,
+        contract_valid: false,
+        error_taxonomy: errorTaxonomy,
+        error_message: err.message,
+        latency_ms: latency,
+        input_tokens: 0,
+        output_tokens: 0,
+        estimated_cost_usd: 0,
+      };
+      canaryResults.push(failRes);
+      logs.push({
+        provider: call.provider,
+        model: call.model_id,
+        operation: call.operation,
+        started_at: new Date(startTime).toISOString(),
+        finished_at: new Date().toISOString(),
+        latency_ms: latency,
+        retry_count: 0,
+        success_or_failure: 'failure',
+        schema_validation_result: 'failed',
+        error_code: err.message,
+      });
+
+      if (errorTaxonomy === 'AUTH_ERROR') {
+        haltReason = `Canary halted immediately due to fatal auth error: ${err.message}`;
+        break;
+      }
+    }
+  }
+
+  // Determine Canary Verdict
+  let executionVerdict: CanaryExecutionVerdict;
+  if (stoppedByBudget) {
+    executionVerdict = 'CANARY_STOPPED_BY_BUDGET';
+  } else if (
+    attemptedCalls === CANARY_EXTERNAL_ATTEMPTS_MAX &&
+    successfulCalls === CANARY_EXTERNAL_ATTEMPTS_MAX &&
+    failedCalls === 0 &&
+    contractValidCount === CANARY_EXTERNAL_ATTEMPTS_MAX
+  ) {
+    executionVerdict = 'CANARY_PASS';
+  } else {
+    executionVerdict = 'CANARY_FAILED_CONTRACT';
+  }
+
+  const fullStage1Allowed = executionVerdict === 'CANARY_PASS';
+  const canarySpend = Number(accumulatedCanaryCostUsd.toFixed(5));
+  const cumulativeSpend = Number((historicSpendUsd + canarySpend).toFixed(5));
+  const remainingBudget = Number((stage1TotalCapUsd - cumulativeSpend).toFixed(5));
+
+  const summary: CanaryRunSummary = {
+    is_canary: true,
+    run_id: runId,
+    is_dry_run: false,
+    preflight_status: stoppedByBudget ? 'STOPPED_BY_BUDGET_GUARD' : 'READY_FOR_EXECUTION',
+    execution_verdict: executionVerdict,
+    canary_subcap_usd: canaryCapUsd,
+    stage1_total_cap_usd: stage1TotalCapUsd,
+    historic_stage1_spend_usd: historicSpendUsd,
+    canary_spend_usd: canarySpend,
+    cumulative_stage1_spend_usd: cumulativeSpend,
+    remaining_stage1_budget_usd: remainingBudget,
+    budget_cap_usd: stage1TotalCapUsd,
+    observed_usage_estimated_cost_usd: canarySpend,
+    failed_request_cost_unknown_or_zero_usd: 0,
+    runner_estimated_total_cost_usd: canarySpend,
+    total_estimated_cost_usd: canarySpend,
+    remaining_budget_usd: remainingBudget,
+    stopped_by_budget_guard: stoppedByBudget,
+    total_planned_calls: 10,
+    attempted_calls: attemptedCalls,
+    successful_calls: successfulCalls,
+    failed_calls: failedCalls,
+    contract_valid_count: contractValidCount,
+    full_stage1_allowed: fullStage1Allowed,
+    matrix_breakdown: matrixBreakdown,
+    gold_manifest_sha256: preflight.gold_manifest_sha256,
+    openai_api_key_available: preflight.openai_credential_available,
+    anthropic_api_key_available: preflight.anthropic_credential_available,
+    calls: canaryResults,
+    logs,
+    halt_reason: haltReason,
+  };
+
+  // Persist Canary Artifact (Git-ignored)
+  const artifactsDir = path.resolve('artifacts', 'benchmark');
+  if (!fs.existsSync(artifactsDir)) {
+    fs.mkdirSync(artifactsDir, { recursive: true });
+  }
+  const artifactPath = path.join(artifactsDir, `stage1_canary_${runId}.json`);
+  fs.writeFileSync(artifactPath, JSON.stringify(summary, null, 2), 'utf8');
+
+  return summary;
 }
