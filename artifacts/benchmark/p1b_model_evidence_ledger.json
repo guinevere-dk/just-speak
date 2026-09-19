@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-09-19T11:48:29.027Z",
-  "total_entries": 17,
+  "generated_at": "2026-09-19T12:09:35.349Z",
+  "total_entries": 21,
   "cumulative_observed_spend_usd": 0.12704,
   "stage1_hard_cap_usd": 2,
   "remaining_budget_usd": 1.87296,
@@ -396,6 +396,110 @@
       "error_message": "alibaba Chat Completions GEN error (403): {\"error\":{\"message\":\"Model access denied.\",\"type\":\"Model.AccessDenied\",\"param\":null,\"code\":\"Model.AccessDenied\"},\"id\":\"chatcmpl-5ee05409-b8c0-97ae-b258-271df9fbc701\",\"request_id\":\"5ee05409-b8c0-97ae-b258-271df9fbc701\"}"
     },
     {
+      "entry_id": "stage1_targeted_retest_1789819667186_call_1",
+      "run_id": "stage1_targeted_retest_1789819667186",
+      "timestamp": "2026-09-19T12:07:51.000Z",
+      "provider": "mistral",
+      "model_id": "mistral-small-2603",
+      "operation": "answer_generation",
+      "fixture_id": "FIX-KO-01",
+      "contract_version": "v2",
+      "prompt_sha256": "88e49cc64f9e0138852b0ec219f98e8ca14a9d45f58d4097e8fa84cbb9a87b0c",
+      "schema_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+      "http_status": 429,
+      "schema_valid": false,
+      "contract_valid": false,
+      "evidence_ref_valid": false,
+      "materialization_success": false,
+      "sentences_count": 0,
+      "evidence_quote_count": 0,
+      "latency_ms": 295,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0,
+      "eligibility": "RESEARCH_ONLY",
+      "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
+      "status_classification": "INCONCLUSIVE_RATE_LIMIT",
+      "error_taxonomy": "RATE_LIMIT_ERROR",
+      "error_message": "mistral Chat Completions GEN error (429): {\"object\":\"error\",\"message\":\"Rate limit exceeded\",\"type\":\"rate_limited\",\"param\":null,\"code\":\"1300\",\"raw_status_code\":429}"
+    },
+    {
+      "entry_id": "stage1_targeted_retest_1789819667186_call_2",
+      "run_id": "stage1_targeted_retest_1789819667186",
+      "timestamp": "2026-09-19T12:07:51.000Z",
+      "provider": "mistral",
+      "model_id": "mistral-small-2603",
+      "operation": "practice_analysis",
+      "fixture_id": "FIX-KO-02",
+      "contract_version": "v1",
+      "prompt_sha256": "88e49cc64f9e0138852b0ec219f98e8ca14a9d45f58d4097e8fa84cbb9a87b0c",
+      "schema_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+      "http_status": 429,
+      "schema_valid": false,
+      "contract_valid": false,
+      "latency_ms": 293,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0,
+      "eligibility": "RESEARCH_ONLY",
+      "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
+      "status_classification": "INCONCLUSIVE_RATE_LIMIT",
+      "error_taxonomy": "RATE_LIMIT_ERROR",
+      "error_message": "mistral Chat Completions GEN error (429): {\"object\":\"error\",\"message\":\"Rate limit exceeded\",\"type\":\"rate_limited\",\"param\":null,\"code\":\"1300\",\"raw_status_code\":429}"
+    },
+    {
+      "entry_id": "stage1_targeted_retest_1789819667186_call_3",
+      "run_id": "stage1_targeted_retest_1789819667186",
+      "timestamp": "2026-09-19T12:07:51.000Z",
+      "provider": "alibaba",
+      "model_id": "qwen3.7-plus",
+      "operation": "answer_generation",
+      "fixture_id": "FIX-KO-01",
+      "contract_version": "v2",
+      "prompt_sha256": "88e49cc64f9e0138852b0ec219f98e8ca14a9d45f58d4097e8fa84cbb9a87b0c",
+      "schema_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+      "http_status": 400,
+      "schema_valid": false,
+      "contract_valid": false,
+      "evidence_ref_valid": false,
+      "materialization_success": false,
+      "sentences_count": 0,
+      "evidence_quote_count": 0,
+      "latency_ms": 111,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0,
+      "eligibility": "RESEARCH_ONLY",
+      "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
+      "status_classification": "INCONCLUSIVE_ACCESS",
+      "error_taxonomy": "HTTP_ERROR",
+      "error_message": "alibaba Chat Completions GEN error (400): {\"error\":{\"message\":\"Workspace endpoint is invalid.\",\"id\":\"df86f320-1845-98f7-afd2-2669908c3e67\",\"type\":\"invalid_request_error\",\"code\":\"invalid_parameter_error\"}}"
+    },
+    {
+      "entry_id": "stage1_targeted_retest_1789819667186_call_4",
+      "run_id": "stage1_targeted_retest_1789819667186",
+      "timestamp": "2026-09-19T12:07:51.000Z",
+      "provider": "alibaba",
+      "model_id": "qwen3.7-plus",
+      "operation": "practice_analysis",
+      "fixture_id": "FIX-KO-02",
+      "contract_version": "v1",
+      "prompt_sha256": "88e49cc64f9e0138852b0ec219f98e8ca14a9d45f58d4097e8fa84cbb9a87b0c",
+      "schema_sha256": "bc3b3e4f2fede24c4ee5d9c5cf8bcda8c60b58f823208ce5cad934ab6af00881",
+      "http_status": 400,
+      "schema_valid": false,
+      "contract_valid": false,
+      "latency_ms": 110,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "estimated_cost_usd": 0,
+      "eligibility": "RESEARCH_ONLY",
+      "evidence_level": "OBSERVED_CANARY_SNAPSHOT",
+      "status_classification": "INCONCLUSIVE_ACCESS",
+      "error_taxonomy": "HTTP_ERROR",
+      "error_message": "alibaba Chat Completions GEN error (400): {\"error\":{\"message\":\"Workspace endpoint is invalid.\",\"id\":\"fd26304e-6b51-969b-b4a6-b2b233e69198\",\"type\":\"invalid_request_error\",\"code\":\"invalid_parameter_error\"}}"
+    },
+    {
       "entry_id": "stage1_canary_1789793495329_call_1",
       "run_id": "stage1_canary_1789793495329",
       "timestamp": "2026-09-19T04:52:34.000Z",
@@ -678,24 +782,28 @@
       "status_classification": "INCONCLUSIVE_RATE_LIMIT",
       "contract_v2_answer_generation": {
         "tested": true,
-        "sample_count": 1,
+        "sample_count": 2,
         "pass_count": 0,
         "observed_latencies_ms": [
-          285
+          285,
+          295
         ],
         "observed_costs_usd": [
+          0,
           0
         ],
         "last_status": "FAIL_429"
       },
       "practice_analysis": {
         "tested": true,
-        "sample_count": 1,
+        "sample_count": 2,
         "pass_count": 0,
         "observed_latencies_ms": [
-          328
+          328,
+          293
         ],
         "observed_costs_usd": [
+          0,
           0
         ],
         "last_status": "FAIL_429"
@@ -709,23 +817,29 @@
       "status_classification": "INCONCLUSIVE_ACCESS",
       "contract_v2_answer_generation": {
         "tested": true,
+        "sample_count": 2,
+        "pass_count": 0,
+        "observed_latencies_ms": [
+          389,
+          111
+        ],
+        "observed_costs_usd": [
+          0,
+          0
+        ],
+        "last_status": "FAIL_400"
+      },
+      "practice_analysis": {
+        "tested": true,
         "sample_count": 1,
         "pass_count": 0,
         "observed_latencies_ms": [
-          389
+          110
         ],
         "observed_costs_usd": [
           0
         ],
-        "last_status": "FAIL_403"
-      },
-      "practice_analysis": {
-        "tested": false,
-        "sample_count": 0,
-        "pass_count": 0,
-        "observed_latencies_ms": [],
-        "observed_costs_usd": [],
-        "last_status": "NOT_TESTED"
+        "last_status": "FAIL_400"
       },
       "notes": "Research Only. HTTP 403 Model Access Denied on Answer Generation. Workspace/region entitlement required. Model quality inconclusive."
     }
