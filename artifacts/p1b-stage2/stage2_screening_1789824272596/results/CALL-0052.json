@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0052",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 52,
+  "timestamp": "2026-09-19T13:29:16.721Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 11110,
+  "input_tokens": 1750,
+  "output_tokens": 884,
+  "estimated_cost_usd": 0.01234,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "One memorable restaurant experience I had was waiting in line for almost 90 minutes at a famous burger place. Everyone had told me the food was amazing, so I was really looking forward to it. When we finally got our food, though, it honestly wasn't worth the hype at all. The burger was just average, and I felt pretty disappointed after waiting so long. Because of that experience, I've decided I'll never go back there again.",
+    "expressions": [
+      {
+        "english_expression": "wasn't worth the hype",
+        "meaning_ko": "소문난 것만큼의 값어치가 없었다",
+        "usage_example": "The movie wasn't worth the hype; I expected much more.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "looking forward to it",
+        "meaning_ko": "그것을 기대하다",
+        "usage_example": "I was really looking forward to the concert this weekend.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I'll never go back there again",
+        "meaning_ko": "다시는 그곳에 가지 않을 것이다",
+        "usage_example": "The service was so bad that I'll never go back there again.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "단순히 결과만 말하기보다, 기대했던 배경(유명한 집이라 기대가 컸다는 점)을 추가하면 이야기에 기승전결이 생겨서 더 흥미롭게 들립니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Everyone had told me the food was amazing, so I was really looking forward to it.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'wasn't worth the hype'는 기대에 비해 실망스러웠다는 뉘앙스를 아주 자연스럽게 전달하는 표현이라 그대로 사용하시면 좋습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "We waited in line for almost 90 minutes at that famous burger place, but honestly the food wasn't worth the hype at all.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'I will definitely never go back there'는 문법적으로 맞지만, 이유를 먼저 설명한 뒤 결론으로 이어지면 논리적 흐름이 더 매끄러워집니다. 추천 답변처럼 'Because of that experience' 같은 연결어를 사용해보세요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I will definitely never go back there.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you ever had a restaurant experience that exceeded your expectations instead?"
+  }
+}

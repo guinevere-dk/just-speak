@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0139",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 139,
+  "timestamp": "2026-09-19T13:37:03.725Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-10",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3334,
+  "input_tokens": 703,
+  "output_tokens": 398,
+  "estimated_cost_usd": 0.000618,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "When I was young, I learned to play the acoustic guitar for two years. I still have a Taylor guitar, but I can only play basic chords at a beginner level. I’m not very advanced, but I enjoy playing it from time to time.",
+    "expressions": [
+      {
+        "english_expression": "learned to play the acoustic guitar",
+        "meaning_ko": "어쿠스틱 기타를 배우다",
+        "usage_example": "I learned to play the acoustic guitar for two years.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "at a beginner level",
+        "meaning_ko": "초보자 수준으로",
+        "usage_example": "I can only play basic chords at a beginner level.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "from time to time",
+        "meaning_ko": "가끔",
+        "usage_example": "I enjoy playing it from time to time.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "처음에 바이올린이라고 했다가 기타로 정정한 흐름은 자연스럽게 정리해 기타 경험부터 말하면 됩니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "아니, acoustic guitar를 2년 동안 배웠어요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "악기를 배운 기간을 말할 때는 ‘learned to play + 악기 + for 기간’ 구조를 사용할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "When I was young, I learned to play the acoustic guitar for two years.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘basic chords만 겨우 칠 수 있다’는 ‘can only play basic chords’로 자연스럽게 표현할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I still have a Taylor guitar, but I can only play basic chords at a beginner level.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "When did you last play your guitar?"
+  }
+}

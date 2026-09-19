@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0010",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 10,
+  "timestamp": "2026-09-19T13:25:32.811Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9943,
+  "input_tokens": 1765,
+  "output_tokens": 887,
+  "estimated_cost_usd": 0.0124,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite restaurant is a pasta place near Exit 2 of Gangnam Station. It costs about 20,000 won per person, which I think is reasonable for the quality of food. The atmosphere is cozy, so it's a great spot for a relaxed meal with friends. One thing to note is that they don't serve any spicy dishes, since the menu focuses on classic Italian pasta. Even so, it's still my go-to place whenever I want a comforting, satisfying meal.",
+    "expressions": [
+      {
+        "english_expression": "near Exit 2 of Gangnam Station",
+        "meaning_ko": "강남역 2번 출구 근처에",
+        "usage_example": "There's a great coffee shop near Exit 2 of Gangnam Station.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "costs about ~ per person",
+        "meaning_ko": "1인당 대략 ~가 든다",
+        "usage_example": "The buffet costs about 30,000 won per person.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "go-to place",
+        "meaning_ko": "자주 찾는(단골) 장소",
+        "usage_example": "This cafe is my go-to place for studying.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "위치와 가격 정보를 먼저 제시한 후, 분위기나 장점을 추가로 설명하면 이야기가 더 풍부해집니다. 사용자의 원문에는 분위기 설명이 없어서 추천 답변에 추가했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The atmosphere is cozy, so it's a great spot for a relaxed meal with friends.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'매운 음식은 전혀 안 팔아요'는 영어로 'they don't serve any spicy dishes'처럼 don't + any 구조로 표현하는 것이 자연스럽습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "근데 매운 음식은 전혀 안 팔아요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "마지막에 결론을 강조하는 문장을 추가하면 답변이 더 매끄럽게 마무리됩니다. 'go-to place'는 자주 가는 장소를 표현할 때 유용한 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Even so, it's still my go-to place whenever I want a comforting, satisfying meal.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What's your favorite dish to order at that restaurant?"
+  }
+}

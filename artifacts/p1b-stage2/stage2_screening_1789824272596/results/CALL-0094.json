@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0094",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 94,
+  "timestamp": "2026-09-19T13:33:09.718Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 8530,
+  "input_tokens": 1775,
+  "output_tokens": 822,
+  "estimated_cost_usd": 0.01177,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite dessert cafe is a small bakery cafe near my office. Their signature croissant is absolutely amazing. Each one costs about 6,000 won, so it's not exactly cheap, but it's totally worth it. They don't use a lot of sugar, so it isn't overly sweet, which I really appreciate. Whenever I need a little treat during my workday, I head straight there.",
+    "expressions": [
+      {
+        "english_expression": "signature dish/item",
+        "meaning_ko": "그 가게의 대표 메뉴",
+        "usage_example": "Their signature croissant is the best I've ever had.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "not exactly cheap, but worth it",
+        "meaning_ko": "싸지는 않지만 그만한 가치가 있다",
+        "usage_example": "The dessert is not exactly cheap, but it's worth every penny.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "overly sweet",
+        "meaning_ko": "지나치게 단",
+        "usage_example": "I don't like desserts that are overly sweet.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "expression_tip",
+        "message_ko": "'not cheap'보다 'not exactly cheap, but worth it'처럼 표현하면 가격과 만족도를 자연스럽게 연결할 수 있어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "하나에 6,000원이라 not cheap한데, sugar를 많이 안 써서 전혀 안 달아요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'sugar를 많이 안 써서 안 달아요'는 영어로 'don't use a lot of sugar, so it isn't overly sweet'처럼 이유와 결과를 자연스러운 접속사로 연결하는 것이 좋아요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "They don't use a lot of sugar, so it isn't overly sweet, which I really appreciate.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "마지막에 이 카페를 언제 가는지 덧붙이면 이야기가 더 생생하고 개인적인 느낌을 줄 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Whenever I need a little treat during my workday, I head straight there.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How often do you visit that cafe, and do you usually go alone or with friends?"
+  }
+}

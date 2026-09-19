@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0050",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 50,
+  "timestamp": "2026-09-19T13:28:57.506Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6642,
+  "input_tokens": 700,
+  "output_tokens": 477,
+  "estimated_cost_usd": 0.01234,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "One of my most memorable restaurant experiences was at a famous burger place. We waited in line for almost 90 minutes, so I expected the food to be amazing. Unfortunately, the burgers weren't worth the hype at all. I was really disappointed after such a long wait, and I definitely won't go back there.",
+    "expressions": [
+      {
+        "english_expression": "wait in line for almost 90 minutes",
+        "meaning_ko": "거의 90분 동안 줄을 서서 기다리다",
+        "usage_example": "We had to wait in line for almost 90 minutes to get a table.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "not worth the hype",
+        "meaning_ko": "소문이나 기대만큼의 가치가 없는",
+        "usage_example": "The restaurant was popular, but the food wasn't worth the hype.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "after such a long wait",
+        "meaning_ko": "그렇게 오래 기다린 뒤에",
+        "usage_example": "After such a long wait, I expected much better food.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "기억에 남는 경험이라는 도입 뒤에 긴 대기 시간, 높아진 기대, 실망스러운 결과를 차례로 배치해 이야기의 흐름을 자연스럽게 만들었습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "We waited in line for almost 90 minutes, so I expected the food to be amazing.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘not worth the hype’는 유명세나 높은 기대에 미치지 못했다는 뜻으로, 음식점 후기를 말할 때 매우 자연스러운 표현입니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "We waited in line for almost 90 minutes at that famous burger place, but honestly the food wasn't worth the hype at all.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "앞으로 다시 가지 않겠다는 현재의 결심에는 ‘won't go back’이 자연스럽습니다. ‘will definitely never’도 문법적으로 가능하지만, ‘definitely won't’가 더 간결하고 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was really disappointed after such a long wait, and I definitely won't go back there.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most disappointing thing about the food?"
+  }
+}

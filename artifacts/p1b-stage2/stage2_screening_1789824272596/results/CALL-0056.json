@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0056",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 56,
+  "timestamp": "2026-09-19T13:29:32.897Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6265,
+  "input_tokens": 713,
+  "output_tokens": 451,
+  "estimated_cost_usd": 0.011872,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last Friday around 5 p.m., we experienced a critical server outage. At first, I suspected that our database had been corrupted, so I began investigating the issue right away. After checking the system, I discovered that the actual cause was an expired SSL certificate. We renewed the certificate and restored the server within 30 minutes. This experience taught me to check certificates early in the troubleshooting process and avoid jumping to conclusions.",
+    "expressions": [
+      {
+        "english_expression": "experience a critical server outage",
+        "meaning_ko": "심각한 서버 장애를 겪다",
+        "usage_example": "We experienced a critical server outage late Friday afternoon.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "It turned out that ...",
+        "meaning_ko": "알고 보니 …였다",
+        "usage_example": "It turned out that the SSL certificate had expired.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "avoid jumping to conclusions",
+        "meaning_ko": "성급하게 결론 내리는 것을 피하다",
+        "usage_example": "The incident reminded me to avoid jumping to conclusions during troubleshooting.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "문제 발생, 초기 추정, 원인 확인, 해결, 교훈의 순서로 구성해 답변의 흐름을 명확하게 만들었습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "This experience taught me to check certificates early in the troubleshooting process and avoid jumping to conclusions.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "장애 발생보다 먼저 완료된 데이터 손상 가능성을 나타내기 위해 과거완료 수동태를 사용하면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "At first, I suspected that our database had been corrupted, so I began investigating the issue right away.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "단순히 30분 만에 고쳤다고 하기보다 서버를 복구했다고 표현하면 업무 상황에서 더 전문적으로 들립니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "We renewed the certificate and restored the server within 30 minutes.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What steps did you take to prevent the same issue from happening again?"
+  }
+}

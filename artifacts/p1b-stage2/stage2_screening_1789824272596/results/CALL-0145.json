@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0145",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 145,
+  "timestamp": "2026-09-19T13:37:33.779Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-11",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3506,
+  "input_tokens": 705,
+  "output_tokens": 418,
+  "estimated_cost_usd": 0.000643,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I have a best friend whom I’ve known for 15 years, since middle school. We’re both busy now, so we can’t meet often, but we always talk on the phone at least once a month. Even though we don’t see each other frequently, we’re still very close.",
+    "expressions": [
+      {
+        "english_expression": "whom I’ve known for 15 years",
+        "meaning_ko": "15년 동안 알고 지낸",
+        "usage_example": "I have a friend whom I’ve known for 15 years.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "We’re both busy, so...",
+        "meaning_ko": "우리 둘 다 바빠서 ...",
+        "usage_example": "We’re both busy, so we don’t meet very often.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "at least once a month",
+        "meaning_ko": "적어도 한 달에 한 번",
+        "usage_example": "We talk on the phone at least once a month.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘since middle school’은 친구를 알게 된 시점부터 지금까지의 기간을 자연스럽게 연결합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I have a best friend whom I’ve known for 15 years, since middle school.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "두 사람이 자주 만나지는 못하지만 정기적으로 전화한다는 대조가 자연스럽게 이어집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "We’re both busy now, so we can’t meet often, but we always talk on the phone at least once a month.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘Even though ...’를 사용하면 자주 보지 못해도 여전히 친하다는 의미를 강조할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Even though we don’t see each other frequently, we’re still very close.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you and your friend usually talk about on the phone?"
+  }
+}

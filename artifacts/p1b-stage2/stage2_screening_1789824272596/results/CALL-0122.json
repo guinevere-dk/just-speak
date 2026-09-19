@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0122",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 122,
+  "timestamp": "2026-09-19T13:35:31.994Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5600,
+  "input_tokens": 697,
+  "output_tokens": 430,
+  "estimated_cost_usd": 0.011388,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "These days, I use Duolingo to study Spanish. I've maintained a daily streak for over 100 days. I don't have a paid subscription, so I just use the free version. I like it because it makes learning Spanish feel like a game and motivates me to practice every day.",
+    "expressions": [
+      {
+        "english_expression": "maintain a daily streak",
+        "meaning_ko": "매일 연속 학습 기록을 유지하다",
+        "usage_example": "I've maintained a daily streak for over 100 days.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "have a paid subscription",
+        "meaning_ko": "유료 구독을 이용하다",
+        "usage_example": "I don't have a paid subscription, so I use the free version.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "motivate someone to practice",
+        "meaning_ko": "누군가가 연습하도록 동기를 부여하다",
+        "usage_example": "The app motivates me to practice every day.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘daily streak 100일 넘었다’는 ‘maintain a daily streak for over 100 days’라고 하면 자연스럽고 성취감도 잘 드러납니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I've maintained a daily streak for over 100 days.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "현재까지 이어지는 기록이므로 현재완료형 ‘I've maintained’를 사용했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I've maintained a daily streak for over 100 days.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "앱 소개, 사용 기록, 무료 버전 사용 여부, 앱을 좋아하는 이유의 순서로 구성해 답변이 자연스럽게 이어집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I like it because it makes learning Spanish feel like a game and motivates me to practice every day.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you like most about learning Spanish with Duolingo?"
+  }
+}

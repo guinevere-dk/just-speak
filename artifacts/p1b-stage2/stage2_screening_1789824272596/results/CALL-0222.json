@@ -1,0 +1,79 @@
+{
+  "call_id": "CALL-0222",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 222,
+  "timestamp": "2026-09-19T13:44:21.170Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2308,
+  "input_tokens": 528,
+  "output_tokens": 814,
+  "estimated_cost_usd": 0.000568,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "I went to Italy... 아니, 가려고 비행기랑 hotel 다 예약했는데, 갑자기 COVID 때문에 canceled 됐어요.",
+        "suggested_correction": "I was planning to go to Italy, so I booked both the flight and the hotel, but it was suddenly cancelled because of COVID.",
+        "reason_ko": "영어 문장은 한 언어로 일관되게 쓰는 것이 자연스럽습니다. \"canceled 됐어요\"는 한국어와 영어가 섞여 있어 어색하고, 시제와 동사 형태가 맞지 않아 문법 오류가 발생합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "I went to Italy... 아니, 가려고 비행기랑 hotel 다 예약했는데,",
+        "suggested_correction": "I had planned a trip to Italy and had booked both the flight and the hotel,",
+        "reason_ko": "\"I went to Italy\"는 이미 갔다는 의미이므로, 계획 단계였다는 것을 명확히 하기 위해 \"I had planned\" 또는 \"I was going to\" 형태가 더 적절합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "COVID 때문에 canceled 됐어요.",
+        "suggested_correction": "because of COVID, it was cancelled.",
+        "reason_ko": "\"canceled 됐어요\"는 한국어 어미와 영어 동사가 결합된 형태로 문법적으로 맞지 않습니다. 영어 문장에서는 \"was cancelled\" 혹은 \"got cancelled\"이라고 표현합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "Unfortunately, my vacation plans fell through due to the pandemic.",
+        "meaning_ko": "불행히도, 팬데믹 때문에 휴가 계획이 무산되었습니다.",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I was so excited about my trip, but unfortunately, my vacation plans fell through due to the pandemic."
+      },
+      {
+        "english_expression": "I had everything booked, but the trip was abruptly canceled.",
+        "meaning_ko": "모든 예약을 마쳤지만 여행이 갑자기 취소되었습니다.",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I had everything booked, but the trip was abruptly canceled when the airline announced a lockdown."
+      },
+      {
+        "english_expression": "I ended up staying home instead of traveling.",
+        "meaning_ko": "여행 대신 집에 머물게 되었습니다.",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "Since the flight was canceled, I ended up staying home instead of traveling to Italy."
+      }
+    ],
+    "next_practice_suggestion": "Try retelling the story using only English, focusing on past perfect tense (e.g., \"I had booked the flight and hotel\") and linking words such as \"however\" or \"as a result\" to improve fluency."
+  }
+}

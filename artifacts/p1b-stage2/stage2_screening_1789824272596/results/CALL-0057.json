@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0057",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 57,
+  "timestamp": "2026-09-19T13:29:39.224Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6115,
+  "input_tokens": 1372,
+  "output_tokens": 671,
+  "estimated_cost_usd": 0.004727,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last Friday, we experienced a critical server outage around 5 PM that affected our entire system. Initially, I suspected that our database had been corrupted, but after investigating the logs, I discovered the real issue was an expired SSL certificate. Once I identified the problem, we quickly replaced the certificate and restored full service within 30 minutes. This experience taught me the importance of systematic troubleshooting and checking the basics first before assuming the worst.",
+    "expressions": [
+      {
+        "english_expression": "server outage",
+        "meaning_ko": "서버 장애, 서버 중단",
+        "usage_example": "The unexpected server outage caused significant disruption to our business operations.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "identify the problem",
+        "meaning_ko": "문제를 파악하다, 원인을 찾아내다",
+        "usage_example": "It took us several hours to identify the problem in the network configuration.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "systematic troubleshooting",
+        "meaning_ko": "체계적인 문제 해결, 단계별 진단",
+        "usage_example": "We followed a systematic troubleshooting approach to resolve the technical issue efficiently.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "문제 상황을 명확히 설명한 후, 초기 의심 사항과 실제 원인을 대조하는 구조가 좋습니다. 이렇게 하면 문제 해결 과정이 더 생생하게 전달됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Initially, I suspected that our database had been corrupted, but after investigating the logs, I discovered the real issue was an expired SSL certificate.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'I suspected' 대신 'I initially suspected'를 사용하면 시간 순서가 더 명확해집니다. 이는 나중에 다른 원인을 발견했다는 점을 강조합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Initially, I suspected that our database had been corrupted, but after investigating the logs, I discovered the real issue was an expired SSL certificate.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'fixed it in 30 minutes'는 자연스럽지만, 업무 맥락에서는 'restored full service' 또는 'brought the system back online'과 같은 표현이 더 전문적으로 들립니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "We fixed it in 30 minutes.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What did you learn from this incident, and how did you apply that learning to prevent similar outages in the future?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0110",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 110,
+  "timestamp": "2026-09-19T13:34:30.500Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6691,
+  "input_tokens": 723,
+  "output_tokens": 455,
+  "estimated_cost_usd": 0.011992,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I first moved into my own studio apartment in 2020, so that was six years ago. I was excited to finally have a place of my own. While I was assembling some furniture, I accidentally hurt my finger a little. It wasn't a serious injury, but it became one of my most memorable moments from moving in.",
+    "expressions": [
+      {
+        "english_expression": "move into my own place",
+        "meaning_ko": "내 집으로 이사해 독립 생활을 시작하다",
+        "usage_example": "I moved into my own place in 2020.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "have a place of my own",
+        "meaning_ko": "나만의 공간을 갖다",
+        "usage_example": "I was excited to finally have a place of my own.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "assemble furniture",
+        "meaning_ko": "가구를 조립하다",
+        "usage_example": "I hurt my finger while assembling furniture.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "먼저 독립한 시점과 장소를 밝히고, 당시의 감정과 기억에 남는 사건을 이어서 자연스러운 흐름으로 구성했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I first moved into my own studio apartment in 2020, so that was six years ago.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "가구를 조립하던 중 손가락을 다친 두 동시 상황은 ‘While + 과거진행형, 과거형’ 구조로 자연스럽게 표현할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "While I was assembling some furniture, I accidentally hurt my finger a little.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘studio apartment’는 원룸 형태의 주거 공간을 뜻하며, ‘my own’을 함께 쓰면 처음 독립했다는 의미가 잘 드러나요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I first moved into my own studio apartment in 2020, so that was six years ago.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "How did you feel during your first night in your new apartment?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0113",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 113,
+  "timestamp": "2026-09-19T13:34:50.935Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 277,
+  "input_tokens": 953,
+  "output_tokens": 721,
+  "estimated_cost_usd": 0.001151,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "The first time I moved into my own place was about six years ago, in 2020. I remember I hurt my finger slightly while assembling furniture. It was a small studio apartment, and I was both excited and nervous. That experience taught me how to be independent and take care of myself.",
+    "expressions": [
+      {
+        "english_expression": "move into my own place",
+        "meaning_ko": "자취를 시작하다, 독립하다",
+        "usage_example": "I moved into my own place right after graduating from university.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "studio apartment",
+        "meaning_ko": "원룸",
+        "usage_example": "She lives in a cozy studio apartment near the subway station.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "hurt my finger while assembling furniture",
+        "meaning_ko": "가구를 조립하다가 손가락을 다치다",
+        "usage_example": "I hurt my finger while assembling furniture, so I had to take a break.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "질문이 '처음 독립한 경험'에 대한 것이므로, 언제였는지(6년 전)를 먼저 말하고 그때의 기억(가구 조립하다 다친 일)을 이어주면 자연스러운 스토리 흐름이 됩니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "아, 2020년이니까 6년 전이네요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'The first time I moved into my own place was about six years ago'처럼 'The first time ~ was ~' 구문을 사용하면 특정 경험을 강조할 수 있습니다. '6년 전'은 'about six years ago' 또는 'in 2020'으로 표현할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The first time I moved into my own place was about six years ago, in 2020.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'hurt my finger while assembling furniture'는 '가구를 조립하다가 손가락을 다치다'라는 뜻으로, 'while + 동명사' 구조를 사용해 두 행동을 자연스럽게 연결했습니다. 'slightly'를 넣어 '살짝 다쳤다'는 뉘앙스를 살렸습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I remember I hurt my finger slightly while assembling furniture.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most challenging thing about living on your own for the first time, and how did you overcome it?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0121",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 121,
+  "timestamp": "2026-09-19T13:35:26.125Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3542,
+  "input_tokens": 697,
+  "output_tokens": 457,
+  "estimated_cost_usd": 0.000688,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "These days, I’ve been studying Spanish with Duolingo. My daily streak has lasted over 100 days, which I’m really proud of. I only use the free version, so I don’t have a paid subscription. I use it frequently because the lessons are short, fun, and easy to fit into my daily routine.",
+    "expressions": [
+      {
+        "english_expression": "I’ve been studying Spanish with Duolingo",
+        "meaning_ko": "Duolingo로 스페인어를 공부하고 있어요",
+        "usage_example": "I’ve been studying Spanish with Duolingo for a few months.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "my daily streak has lasted over 100 days",
+        "meaning_ko": "일일 연속 학습 기록이 100일 넘게 이어졌어요",
+        "usage_example": "My daily streak has lasted over 100 days.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "fit into my daily routine",
+        "meaning_ko": "매일의 일상에 맞추다",
+        "usage_example": "The lessons are easy to fit into my daily routine.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘요즘 ~하고 있다’처럼 최근부터 지금까지 이어지는 행동에는 현재완료진행형인 ‘I’ve been studying’을 사용하면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "These days, I’ve been studying Spanish with Duolingo.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘100일 넘었다’는 영어로 ‘over 100 days’라고 표현할 수 있고, 연속 기록은 ‘daily streak’이라고 합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My daily streak has lasted over 100 days, which I’m really proud of.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "앱을 자주 사용하는 이유를 마지막에 덧붙여 답변을 완성했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I use it frequently because the lessons are short, fun, and easy to fit into my daily routine.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you like most about studying Spanish with Duolingo?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0081",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 81,
+  "timestamp": "2026-09-19T13:31:50.434Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 7637,
+  "input_tokens": 1343,
+  "output_tokens": 777,
+  "estimated_cost_usd": 0.005228,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I often visit two cafes: Starbucks and Blue Bottle Coffee. I used to go to Starbucks every day because it's convenient and has many locations. However, lately I prefer Blue Bottle because it offers better single-origin beans with higher quality. On the other hand, Starbucks has much more comfortable seating and a wider variety of food options. The main trade-off is that Blue Bottle has limited seating, which can be inconvenient during busy hours. Overall, I choose Blue Bottle for the coffee quality, but I still visit Starbucks when I need a comfortable place to relax.",
+    "expressions": [
+      {
+        "english_expression": "single-origin beans",
+        "meaning_ko": "단일 원산지 커피 원두; 한 지역에서만 재배된 원두",
+        "usage_example": "Blue Bottle is famous for serving single-origin beans from different regions around the world.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "trade-off",
+        "meaning_ko": "한 가지를 얻기 위해 다른 것을 포기하는 것; 절충",
+        "usage_example": "There's always a trade-off between price and quality when choosing a cafe.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "on the other hand",
+        "meaning_ko": "한편으로는; 반면에",
+        "usage_example": "Blue Bottle has excellent coffee quality; on the other hand, Starbucks offers more comfort.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "두 카페의 특징을 명확히 구분하여 비교했습니다. 먼저 Starbucks의 장점을 언급한 후, Blue Bottle의 장점을 대조하는 방식으로 자연스러운 흐름을 만들었습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I used to go to Starbucks every day because it's convenient and has many locations.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'Single-origin beans'은 커피 전문가들이 자주 사용하는 표현입니다. 원두의 품질을 강조할 때 효과적입니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "actually, lately I prefer Blue Bottle because it has better single-origin beans, although the seats are way less comfortable.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'Lately'를 사용하여 최근의 변화된 선호도를 자연스럽게 표현했습니다. 과거 습관과 현재 선호의 전환을 명확히 합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "However, lately I prefer Blue Bottle because it offers better single-origin beans with higher quality.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Which cafe do you usually visit when you want to meet friends or study for a long time, and why?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0164",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 164,
+  "timestamp": "2026-09-19T13:39:13.979Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-14",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5075,
+  "input_tokens": 714,
+  "output_tokens": 420,
+  "estimated_cost_usd": 0.011256,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "As soon as I get home from work, I take a quick shower and change into comfortable clothes. By the time I'm done, it's usually around 8 p.m. I'm often too tired to cook dinner, so I usually order delivery.",
+    "expressions": [
+      {
+        "english_expression": "as soon as I get home",
+        "meaning_ko": "집에 오자마자",
+        "usage_example": "As soon as I get home, I take a shower.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "change into comfortable clothes",
+        "meaning_ko": "편한 옷으로 갈아입다",
+        "usage_example": "I change into comfortable clothes after work.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "be too tired to cook",
+        "meaning_ko": "너무 피곤해서 요리할 수 없다",
+        "usage_example": "I'm usually too tired to cook after a long day.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "샤워와 옷 갈아입기부터 저녁 식사까지 시간 순서대로 자연스럽게 연결했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "As soon as I get home from work, I take a quick shower and change into comfortable clothes.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘집에 오면 바로’는 ‘As soon as I get home’으로 표현하면 즉시 하는 행동이라는 점이 잘 드러나요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "집에 오면 바로 take a quick shower 하고 comfortable clothes로 갈아입어요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘귀찮아서’는 이 상황에서 단순히 lazy라고 하기보다 퇴근 후 피곤함을 강조하는 ‘too tired to cook’이 더 자연스럽게 들려요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I'm often too tired to cook dinner, so I usually order delivery.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What kind of food do you usually order for dinner?"
+  }
+}

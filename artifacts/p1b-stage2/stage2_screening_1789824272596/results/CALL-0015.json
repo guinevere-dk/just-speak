@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0015",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 15,
+  "timestamp": "2026-09-19T13:25:53.586Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5413,
+  "input_tokens": 1377,
+  "output_tokens": 589,
+  "estimated_cost_usd": 0.004322,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I usually wake up at 7 in the morning and take my dog for a walk for about 20 minutes. Then I commute to work by subway, but it's always very crowded. Still, I manage to get through the day and come home in the evening.",
+    "expressions": [
+      {
+        "english_expression": "wake up at",
+        "meaning_ko": "~시에 일어나다",
+        "usage_example": "I wake up at 6 AM on weekdays.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "take someone for a walk",
+        "meaning_ko": "~를 산책시키다",
+        "usage_example": "I take my dog for a walk every morning.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "commute by subway",
+        "meaning_ko": "지하철로 출퇴근하다",
+        "usage_example": "I commute by subway because it's faster than driving.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "일상의 순서대로 아침 루틴, 출근 방법, 그리고 하루를 마치는 과정이 자연스럽게 흐릅니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I usually wake up at 7 in the morning and take my dog for a walk for about 20 minutes.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'wake up at + 시간' 구문은 기상 시간을 표현할 때 자주 사용되므로 꼭 기억해 두세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I usually wake up at 7 in the morning and take my dog for a walk for about 20 minutes.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "지하철 혼잡함을 설명할 때 '것's very crowded'로 표현하면 상황이 더 생생하게 전달됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Then I commute to work by subway, but it's always very crowded.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Do you have any favorite activities or hobbies that you enjoy after work or on weekends to relax from your daily routine?"
+  }
+}

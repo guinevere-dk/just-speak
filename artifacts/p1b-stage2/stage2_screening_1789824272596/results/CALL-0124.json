@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0124",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 124,
+  "timestamp": "2026-09-19T13:35:48.895Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9084,
+  "input_tokens": 1759,
+  "output_tokens": 794,
+  "estimated_cost_usd": 0.011458,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "One app I use frequently is Duolingo, which I've been using to study Spanish. I've kept my daily streak going for over 100 days now, which I'm really proud of. I only use the free version, but it still gives me everything I need to practice consistently. I usually spend about ten minutes on it every morning before I start my day. It's become a small habit that keeps me motivated to keep learning.",
+    "expressions": [
+      {
+        "english_expression": "keep my streak going",
+        "meaning_ko": "연속 기록을 이어가다",
+        "usage_example": "I've kept my streak going for over 100 days now.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "the free version",
+        "meaning_ko": "무료 버전",
+        "usage_example": "I only use the free version, but it works great for me.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "a small habit",
+        "meaning_ko": "작은 습관",
+        "usage_example": "It's become a small habit that keeps me motivated.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "앱 이름과 사용 목적을 먼저 소개한 뒤 구체적인 사용 습관(스트릭)으로 이어가면 이야기 흐름이 자연스러워집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "One app I use frequently is Duolingo, which I've been using to study Spanish.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'daily streak 100일 넘었는데'를 자연스러운 영어 표현인 'kept my streak going for over 100 days'로 바꾸면 더 매끄럽게 들립니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Daily streak 100일 넘었는데, paid subscription은 안 쓰고 free version만 쓰고 있어요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "무료 버전만 사용한다는 내용 뒤에 이유나 느낌을 덧붙이면 답변이 더 풍부해집니다. 예를 들어 무료 버전으로도 충분하다는 설명을 추가했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I only use the free version, but it still gives me everything I need to practice consistently.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What made you choose Duolingo over other language learning apps?"
+  }
+}

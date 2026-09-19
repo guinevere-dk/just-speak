@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0104",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 104,
+  "timestamp": "2026-09-19T13:33:57.347Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6399,
+  "input_tokens": 714,
+  "output_tokens": 465,
+  "estimated_cost_usd": 0.012156,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "One day, I was taking Subway Line 2 home from work when the train suddenly broke down. We were stuck inside the train, and to make matters worse, the air conditioning wasn't working. It got really hot and uncomfortable, but fortunately, no one was hurt. Although it was a stressful experience, I was relieved that everyone was safe.",
+    "expressions": [
+      {
+        "english_expression": "on my way home from work",
+        "meaning_ko": "퇴근하는 길에",
+        "usage_example": "The train broke down while I was on my way home from work.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "to make matters worse",
+        "meaning_ko": "설상가상으로, 상황을 더 안 좋게 만든 것은",
+        "usage_example": "To make matters worse, the air conditioning wasn't working.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "fortunately, no one was hurt",
+        "meaning_ko": "다행히 아무도 다치지 않았다",
+        "usage_example": "Fortunately, no one was hurt during the incident.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "열차 고장으로 갇힌 상황, 에어컨 문제, 그리고 모두 무사했다는 결말 순으로 구성해 이야기가 자연스럽게 전개됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It got really hot and uncomfortable, but fortunately, no one was hurt.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거에 진행 중이던 퇴근 상황 중 갑자기 고장이 발생했으므로, 과거진행형과 과거형을 함께 쓰면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "One day, I was taking Subway Line 2 home from work when the train suddenly broke down.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "추가로 상황이 악화되었음을 강조할 때 'to make matters worse'를 쓰면 이야기의 긴장감이 더 잘 전달됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "We were stuck inside the train, and to make matters worse, the air conditioning wasn't working.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How long were you stuck on the train, and what did you do while you waited?"
+  }
+}

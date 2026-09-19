@@ -1,0 +1,85 @@
+{
+  "call_id": "CALL-0218",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 218,
+  "timestamp": "2026-09-19T13:43:59.047Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 7337,
+  "input_tokens": 376,
+  "output_tokens": 608,
+  "estimated_cost_usd": 0.013664,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "I went to Italy... 아니, 가려고",
+        "suggested_correction": "I was planning to go to Italy.",
+        "reason_ko": "실제로 이탈리아에 가지 못했으므로 과거에 완료된 행동을 뜻하는 ‘I went’보다 계획을 나타내는 ‘I was planning to go’가 정확합니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "비행기랑 hotel 다 예약했는데",
+        "suggested_correction": "I had booked my flight and hotel.",
+        "reason_ko": "취소되기 전에 예약을 이미 완료했으므로 과거완료 ‘had booked’를 쓰면 사건의 순서가 명확합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "갑자기 COVID 때문에 canceled 됐어요.",
+        "suggested_correction": "But the trip was suddenly canceled because of COVID-19.",
+        "reason_ko": "무엇이 취소되었는지 ‘the trip’을 주어로 명시하면 더 자연스럽고 완전한 문장이 됩니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "그래서 결국 못 갔습니다.",
+        "suggested_correction": "So, in the end, I couldn't go.",
+        "reason_ko": "결과를 나타내는 ‘in the end’와 ‘couldn't go’를 사용하면 자연스럽게 표현할 수 있습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I was planning to go to Italy, and I had already booked my flight and hotel.",
+        "meaning_ko": "이탈리아에 갈 계획이었고, 비행기와 호텔도 이미 예약해 둔 상태였습니다.",
+        "usage_example": "I was planning to go to Italy, and I had already booked my flight and hotel when the pandemic began.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Unfortunately, the trip was canceled because of COVID-19, so I couldn't go in the end.",
+        "meaning_ko": "안타깝게도 코로나19 때문에 여행이 취소되어 결국 가지 못했습니다.",
+        "usage_example": "Unfortunately, the trip was canceled because of COVID-19, so I couldn't go in the end.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "The vacation didn't go as planned because it was canceled at the last minute.",
+        "meaning_ko": "막판에 취소되어 휴가가 계획대로 되지 않았습니다.",
+        "usage_example": "The vacation didn't go as planned because it was canceled at the last minute due to travel restrictions.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "한 번 더 영어로만 말해 보세요: “I was planning to go to Italy, and I had already booked my flight and hotel. Unfortunately, the trip was canceled because of COVID-19, so I couldn't go in the end.”"
+  }
+}

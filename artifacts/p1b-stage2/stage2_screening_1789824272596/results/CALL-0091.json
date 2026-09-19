@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0091",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 91,
+  "timestamp": "2026-09-19T13:32:47.296Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3635,
+  "input_tokens": 706,
+  "output_tokens": 422,
+  "estimated_cost_usd": 0.000648,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite dessert café is a bakery café near my office. Their signature croissant is absolutely delicious. It costs 6,000 won, so it isn’t cheap, but it isn’t overly sweet because they don’t use much sugar. That balance makes it my favorite dessert café.",
+    "expressions": [
+      {
+        "english_expression": "near my office",
+        "meaning_ko": "회사 근처에",
+        "usage_example": "There’s a great bakery café near my office.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "isn’t overly sweet",
+        "meaning_ko": "너무 달지 않다",
+        "usage_example": "I like it because it isn’t overly sweet.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "That balance makes it my favorite",
+        "meaning_ko": "그런 균형 때문에 내가 가장 좋아한다",
+        "usage_example": "That balance makes it my favorite dessert.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "카페의 위치와 종류를 먼저 소개한 뒤, 대표 메뉴와 가격·맛의 특징을 설명하고 마지막에 좋아하는 이유로 마무리하면 흐름이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite dessert café is a bakery café near my office.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘not cheap’은 ‘isn’t cheap’이라고 말할 수 있고, 단맛을 표현할 때는 ‘isn’t overly sweet’이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It costs 6,000 won, so it isn’t cheap, but it isn’t overly sweet because they don’t use much sugar.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "가격은 단수 주어인 ‘It’을 사용해 ‘It costs 6,000 won’이라고 표현합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It costs 6,000 won, so it isn’t cheap, but it isn’t overly sweet because they don’t use much sugar.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you usually order at this café?"
+  }
+}

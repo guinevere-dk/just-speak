@@ -1,0 +1,79 @@
+{
+  "call_id": "CALL-0209",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 209,
+  "timestamp": "2026-09-19T13:43:15.673Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-EN-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 206,
+  "input_tokens": 566,
+  "output_tokens": 757,
+  "estimated_cost_usd": 0.001078,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "I arrived at JFK airport in New York... wait, not JFK, it was Newark.",
+        "suggested_correction": "I arrived at Newark Airport, not JFK as I initially thought.",
+        "reason_ko": "말하는 도중 스스로 정정하는 것은 자연스럽지만, 문장을 완성한 뒤에 정정하는 것이 더 명확합니다. 'wait, not JFK, it was Newark'는 구어체에서 흔하지만, 문법적으로 완전한 문장으로 다듬으면 더 자연스럽습니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "my luggage didn't show up on the carousel",
+        "suggested_correction": "my luggage didn't show up on the baggage claim carousel",
+        "reason_ko": "'carousel'만으로도 의미는 통하지만, 공항에서는 'baggage claim carousel'이 더 정확한 표현입니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "so I had no clean clothes for two days",
+        "suggested_correction": "so I had no clean clothes for two days.",
+        "reason_ko": "문장은 문법적으로 올바릅니다. 다만, 앞 문장과의 연결을 위해 'so' 대신 'as a result'를 사용하면 더 격식 있는 표현이 됩니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I arrived at Newark Airport, not JFK as I initially thought.",
+        "meaning_ko": "처음에는 JFK라고 생각했지만, 사실은 뉴어크 공항에 도착했어요.",
+        "usage_example": "I arrived at Newark Airport, not JFK as I initially thought, and that was just the beginning of my problems.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "My luggage didn't show up on the baggage claim carousel.",
+        "meaning_ko": "수하물 찾는 곳에서 제 짐이 나오지 않았어요.",
+        "usage_example": "My luggage didn't show up on the baggage claim carousel, so I had to file a missing baggage report.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I had no clean clothes for two days.",
+        "meaning_ko": "이틀 동안 깨끗한 옷이 없었어요.",
+        "usage_example": "I had no clean clothes for two days, so I had to buy some new ones.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "next_practice_suggestion": "여행 중 예상치 못한 상황에 대해 말할 때, 상황을 설명하고 그로 인해 어떤 문제가 발생했는지, 그리고 어떻게 해결했는지를 포함해 보세요. 예를 들어, 'My luggage didn't show up, so I had to buy new clothes and file a report. It took three days for my luggage to arrive.'와 같이 말할 수 있습니다."
+  }
+}

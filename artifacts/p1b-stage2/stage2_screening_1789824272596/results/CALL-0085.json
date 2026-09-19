@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0085",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 85,
+  "timestamp": "2026-09-19T13:32:11.003Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3956,
+  "input_tokens": 704,
+  "output_tokens": 401,
+  "estimated_cost_usd": 0.000622,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I was planning to go to Italy for a vacation. I had booked my flight and hotel, but my trip was suddenly canceled because of COVID-19. As a result, I couldn't go at all. It was disappointing because I had been really looking forward to the trip.",
+    "expressions": [
+      {
+        "english_expression": "I was planning to go to ~",
+        "meaning_ko": "~에 갈 계획이었다",
+        "usage_example": "I was planning to go to Italy for a vacation.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "As a result, ~",
+        "meaning_ko": "그 결과, ~",
+        "usage_example": "As a result, I couldn't go at all.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "look forward to ~",
+        "meaning_ko": "~을 기대하다",
+        "usage_example": "I had been really looking forward to the trip.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "여행 계획, 예약, 취소, 결과의 순서로 이야기하면 내용이 자연스럽게 연결됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I had booked my flight and hotel, but my trip was suddenly canceled because of COVID-19.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거의 계획을 표현할 때는 'was planning to + 동사원형'을 사용합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was planning to go to Italy for a vacation.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'look forward to' 뒤에는 명사나 동명사를 쓰며, 과거에 기대했던 일을 말할 때 'had been looking forward to'가 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was disappointing because I had been really looking forward to the trip.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What did you do instead of going to Italy?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0024",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 24,
+  "timestamp": "2026-09-19T13:26:38.501Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1596,
+  "input_tokens": 890,
+  "output_tokens": 589,
+  "estimated_cost_usd": 0.000487,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I recently bought a new phone, but I dropped it just a week later and thought the screen was completely shattered. When I took it to the service center, they told me it was only the protective film that was broken, not the actual display. So I didn't have to spend any money on repairs at all.",
+    "expressions": [
+      {
+        "english_expression": "take it to the service center",
+        "meaning_ko": "서비스 센터에 가져가다",
+        "usage_example": "I took my laptop to the service center for a battery check.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "didn't have to spend any money",
+        "meaning_ko": "돈을 쓸 필요가 없었다",
+        "usage_example": "Since the warranty covered the damage, I didn't have to spend any money.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "just a week later",
+        "meaning_ko": "일주일 후에, 일주일 뒤에",
+        "usage_example": "She called me just a week later to thank me.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 문장은 사건을 소개하고, 두 번째 문장은 문제를 확인한 과정을, 마지막 문장은 결과를 정리하면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I recently bought a new phone, but I dropped it just a week later and thought the screen was completely shattered.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"thought the screen was completely shattered\"에서 \"thought\" 뒤에 과거형 동사가 와야 합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I recently bought a new phone, but I dropped it just a week later and thought the screen was completely shattered.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"take it to the service center\"는 흔히 쓰이는 표현이니 상황 설명에 활용해 보세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "When I took it to the service center, they told me it was only the protective film that was broken, not the actual display.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What did you learn from that experience, and how do you handle your devices more carefully now?"
+  }
+}

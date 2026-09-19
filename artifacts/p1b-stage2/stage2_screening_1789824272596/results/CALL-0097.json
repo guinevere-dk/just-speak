@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0097",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 97,
+  "timestamp": "2026-09-19T13:33:18.424Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3457,
+  "input_tokens": 711,
+  "output_tokens": 420,
+  "estimated_cost_usd": 0.000646,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last month, I gave a presentation in English at an important client meeting. The presentation itself was supposed to last 20 minutes, but the entire session, including the Q&A, lasted 40 minutes. Fortunately, my boss gave me positive feedback afterward. Overall, it was a valuable experience because I was able to communicate with the client and handle their questions in English.",
+    "expressions": [
+      {
+        "english_expression": "was supposed to last",
+        "meaning_ko": "~동안 진행될 예정이었다",
+        "usage_example": "The presentation was supposed to last 20 minutes.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "including the Q&A",
+        "meaning_ko": "Q&A를 포함해서",
+        "usage_example": "The entire session lasted 40 minutes, including the Q&A.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "give me positive feedback",
+        "meaning_ko": "나에게 긍정적인 피드백을 주다",
+        "usage_example": "My boss gave me positive feedback afterward.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "예정된 시간을 표현할 때는 ‘was supposed to last’를 사용하면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The presentation itself was supposed to last 20 minutes, but the entire session, including the Q&A, lasted 40 minutes.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "발표 시간, Q&A 포함 여부, 상사의 피드백 순서로 내용을 정리해 이야기하면 흐름이 명확합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, my boss gave me positive feedback afterward.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘including the Q&A’는 발표와 질의응답을 합친 전체 시간을 설명할 때 유용한 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The presentation itself was supposed to last 20 minutes, but the entire session, including the Q&A, lasted 40 minutes.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most challenging question you received during the Q&A?"
+  }
+}

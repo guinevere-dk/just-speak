@@ -1,0 +1,96 @@
+{
+  "call_id": "CALL-0189",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 189,
+  "timestamp": "2026-09-19T13:41:29.149Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-18",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 7346,
+  "input_tokens": 1431,
+  "output_tokens": 931,
+  "estimated_cost_usd": 0.006086,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I was taking a Zoom interview online when my Wi-Fi connection suddenly dropped. I tried to turn on my hotspot, but my battery was almost dead—it only had 5% remaining. I was totally panicked at that moment. Fortunately, the Wi-Fi was restored in just two minutes, so I didn't fail the interview.",
+    "expressions": [
+      {
+        "english_expression": "Wi-Fi connection dropped",
+        "meaning_ko": "Wi-Fi 연결이 끊어졌다",
+        "usage_example": "During the meeting, my Wi-Fi connection dropped, and I had to reconnect.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "battery was almost dead",
+        "meaning_ko": "배터리가 거의 다 떨어졌다",
+        "usage_example": "My battery was almost dead, so I couldn't use the hotspot.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "totally panicked",
+        "meaning_ko": "완전히 당황했다",
+        "usage_example": "I was totally panicked when I realized I couldn't connect to the internet.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "전체 스토리가 좋은 흐름으로 진행됩니다. 문제 상황 → 해결 과정 → 결과라는 명확한 구조를 가지고 있네요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was taking a Zoom interview online when my Wi-Fi connection suddenly dropped.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'suddenly dropped'은 인터넷 연결이 갑자기 끊어진 상황을 매우 자연스럽게 표현합니다. 이런 표현을 사용하면 긴급한 상황을 더 생생하게 전달할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was taking a Zoom interview online when my Wi-Fi connection suddenly dropped.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "배터리의 정확한 퍼센트를 명시하면 상황이 더 구체적으로 전달됩니다. 'only had 5% remaining'은 얼마나 위험한 상황이었는지 명확히 보여줍니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I tried to turn on my hotspot, but my battery was almost dead—it only had 5% remaining.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'was totally panicked'은 그 순간의 감정을 강하고 자연스럽게 표현합니다. 'completely panicked'와도 같은 의미이지만 'totally'가 일상 회화에서 더 자주 쓰여요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was totally panicked at that moment.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "마지막 문장에서 '2분 만에 해결됐다'는 정보가 응답을 긍정적으로 마무리합니다. 문제와 해결이 명확하게 드러나는 좋은 구성입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, the Wi-Fi was restored in just two minutes, so I didn't fail the interview.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you prevent this kind of situation from happening again in the future?"
+  }
+}

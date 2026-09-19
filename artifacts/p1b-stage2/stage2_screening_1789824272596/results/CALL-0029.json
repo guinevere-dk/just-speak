@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0029",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 29,
+  "timestamp": "2026-09-19T13:27:07.682Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 466,
+  "input_tokens": 942,
+  "output_tokens": 583,
+  "estimated_cost_usd": 0.000982,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "When I was a teenager, I listened almost exclusively to rock music. Now in my late twenties, I listen to much more K-pop idol music, like BTS and NewJeans. So my taste has shifted from rock toward K-pop over the years.",
+    "expressions": [
+      {
+        "english_expression": "almost exclusively",
+        "meaning_ko": "거의 전적으로, 오로지",
+        "usage_example": "I listened almost exclusively to rock music in high school.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "in my late twenties",
+        "meaning_ko": "20대 후반에",
+        "usage_example": "Now in my late twenties, I prefer calmer music.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "shift from A toward B",
+        "meaning_ko": "A에서 B로 옮겨가다",
+        "usage_example": "My taste shifted from rock toward K-pop.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "과거와 현재를 'When I was a teenager'와 'Now in my late twenties'로 또렷하게 대비하면 흐름이 자연스러워요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "10대 때는 록 음악만 들었는데, 20대 후반이 된 지금은 BTS나 뉴진스 같은 K-pop 아이돌 음악을 훨씬 많이 들어요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'much more'는 비교급을 강조할 때 쓰이고, 셀 수 있는 명사(music) 앞에 오면 'much more K-pop music'처럼 자연스러워요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "10대 때는 록 음악만 들었는데, 20대 후반이 된 지금은 BTS나 뉴진스 같은 K-pop 아이돌 음악을 훨씬 많이 들어요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'shift from A toward B'는 취향 변화를 한 문장으로 요약할 때 유용해요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "So my taste has shifted from rock toward K-pop over the years.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What made you start listening to K-pop more than rock music?"
+  }
+}

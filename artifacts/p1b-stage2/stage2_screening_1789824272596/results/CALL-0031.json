@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0031",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 31,
+  "timestamp": "2026-09-19T13:27:13.576Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3270,
+  "input_tokens": 712,
+  "output_tokens": 418,
+  "estimated_cost_usd": 0.000644,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite hobby is swimming. I swim for an hour every weekend. I can only swim freestyle and backstroke because I still can't do the butterfly stroke at all. I don't participate in competitions or anything like that.",
+    "expressions": [
+      {
+        "english_expression": "for an hour every weekend",
+        "meaning_ko": "주말마다 한 시간씩",
+        "usage_example": "I swim for an hour every weekend.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I still can't do the butterfly stroke",
+        "meaning_ko": "아직 접영을 못한다",
+        "usage_example": "I still can't do the butterfly stroke at all.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "participate in competitions",
+        "meaning_ko": "대회에 참가하다",
+        "usage_example": "I don't participate in competitions or anything like that.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "취미를 먼저 밝힌 뒤 빈도와 시간, 할 수 있는 영법, 대회에 참가하지 않는다는 순서로 말해 원문의 흐름을 자연스럽게 살렸어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite hobby is swimming.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘for an hour’는 활동을 하는 지속 시간을, ‘every weekend’는 빈도를 나타내므로 함께 쓰면 언제 얼마나 하는지 정확하게 표현할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I swim for an hour every weekend.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "영법은 ‘swim freestyle and backstroke’처럼 표현하고, ‘the butterfly stroke’ 앞에는 보통 정관사 the를 사용해요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I can only swim freestyle and backstroke because I still can't do the butterfly stroke at all.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you get started with swimming?"
+  }
+}

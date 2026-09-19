@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0173",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 173,
+  "timestamp": "2026-09-19T13:40:07.371Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-15",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 217,
+  "input_tokens": 965,
+  "output_tokens": 796,
+  "estimated_cost_usd": 0.001245,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "At a company dinner party, I called a colleague by the wrong name. His name is Min-woo, but I accidentally called him Min-seok. Fortunately, he didn't get upset at all and just laughed it off. I was really embarrassed at first, but his easygoing reaction made the whole situation much better.",
+    "expressions": [
+      {
+        "english_expression": "call someone by the wrong name",
+        "meaning_ko": "누군가의 이름을 잘못 부르다",
+        "usage_example": "I called my boss by the wrong name in front of everyone.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "laugh it off",
+        "meaning_ko": "(어색한 일을) 웃어넘기다",
+        "usage_example": "She laughed it off when she tripped in front of the crowd.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "didn't get upset",
+        "meaning_ko": "화내지 않았다, 기분 상하지 않았다",
+        "usage_example": "Luckily, my friend didn't get upset when I forgot her birthday.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "이야기를 '상황 소개 → 구체적 실수 → 상대의 반응 → 내 느낌' 순서로 풀어가면 훨씬 자연스럽고 듣는 사람이 이해하기 쉽습니다. 첫 문장에서 장소와 상황을 먼저 깔아주는 방식이 좋아요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "At a company dinner party, I called a colleague by the wrong name.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'화는 전혀 안 내고 just laughed it off 하셨습니다'라고 하셨는데, 영어에서는 'he didn't get upset and just laughed it off'처럼 동사를 중심으로 풀어주면 훨씬 자연스러워요. 'laugh it off'는 이미 잘 알고 계신 표현이니 그대로 살려 쓰면 좋습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, he didn't get upset at all and just laughed it off.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "한국어에서는 'Min-soo씨인데... 아니, Min-woo씨를 Min-seok이라고 불렀어요'처럼 정정하며 말하지만, 영어로는 'His name is Min-woo, but I accidentally called him Min-seok'처럼 but을 사용해 한 문장으로 정리해 주면 훨씬 매끄럽습니다. 'accidentally'를 넣으면 실수였다는 뉘앙스가 잘 살아나요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "His name is Min-woo, but I accidentally called him Min-seok.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you usually do to recover when you make a small mistake like that in front of people?"
+  }
+}

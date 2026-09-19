@@ -1,0 +1,851 @@
+{
+  "schema_version": "2.0.0",
+  "run_id": "stage2_screening_1789824272596",
+  "total_blind_items": 120,
+  "answer_generation_items": 72,
+  "practice_analysis_items": 48,
+  "seed": 20260919,
+  "records": [
+    {
+      "anonymous_output_id": "OUTPUT-001",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 88
+    },
+    {
+      "anonymous_output_id": "OUTPUT-002",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 222
+    },
+    {
+      "anonymous_output_id": "OUTPUT-003",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 237
+    },
+    {
+      "anonymous_output_id": "OUTPUT-004",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 223
+    },
+    {
+      "anonymous_output_id": "OUTPUT-005",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 91
+    },
+    {
+      "anonymous_output_id": "OUTPUT-006",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 240
+    },
+    {
+      "anonymous_output_id": "OUTPUT-007",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 89
+    },
+    {
+      "anonymous_output_id": "OUTPUT-008",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 85
+    },
+    {
+      "anonymous_output_id": "OUTPUT-009",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 226
+    },
+    {
+      "anonymous_output_id": "OUTPUT-010",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 10
+    },
+    {
+      "anonymous_output_id": "OUTPUT-011",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 195
+    },
+    {
+      "anonymous_output_id": "OUTPUT-012",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 58
+    },
+    {
+      "anonymous_output_id": "OUTPUT-013",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 219
+    },
+    {
+      "anonymous_output_id": "OUTPUT-014",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 201
+    },
+    {
+      "anonymous_output_id": "OUTPUT-015",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 204
+    },
+    {
+      "anonymous_output_id": "OUTPUT-016",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 165
+    },
+    {
+      "anonymous_output_id": "OUTPUT-017",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 218
+    },
+    {
+      "anonymous_output_id": "OUTPUT-018",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 193
+    },
+    {
+      "anonymous_output_id": "OUTPUT-019",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 24
+    },
+    {
+      "anonymous_output_id": "OUTPUT-020",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 2
+    },
+    {
+      "anonymous_output_id": "OUTPUT-021",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 46
+    },
+    {
+      "anonymous_output_id": "OUTPUT-022",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 22
+    },
+    {
+      "anonymous_output_id": "OUTPUT-023",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 128
+    },
+    {
+      "anonymous_output_id": "OUTPUT-024",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 95
+    },
+    {
+      "anonymous_output_id": "OUTPUT-025",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 96
+    },
+    {
+      "anonymous_output_id": "OUTPUT-026",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 200
+    },
+    {
+      "anonymous_output_id": "OUTPUT-027",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 234
+    },
+    {
+      "anonymous_output_id": "OUTPUT-028",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 224
+    },
+    {
+      "anonymous_output_id": "OUTPUT-029",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 212
+    },
+    {
+      "anonymous_output_id": "OUTPUT-030",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 101
+    },
+    {
+      "anonymous_output_id": "OUTPUT-031",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 129
+    },
+    {
+      "anonymous_output_id": "OUTPUT-032",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 47
+    },
+    {
+      "anonymous_output_id": "OUTPUT-033",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 166
+    },
+    {
+      "anonymous_output_id": "OUTPUT-034",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 55
+    },
+    {
+      "anonymous_output_id": "OUTPUT-035",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 236
+    },
+    {
+      "anonymous_output_id": "OUTPUT-036",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 131
+    },
+    {
+      "anonymous_output_id": "OUTPUT-037",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 92
+    },
+    {
+      "anonymous_output_id": "OUTPUT-038",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 132
+    },
+    {
+      "anonymous_output_id": "OUTPUT-039",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 227
+    },
+    {
+      "anonymous_output_id": "OUTPUT-040",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 19
+    },
+    {
+      "anonymous_output_id": "OUTPUT-041",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 81
+    },
+    {
+      "anonymous_output_id": "OUTPUT-042",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 202
+    },
+    {
+      "anonymous_output_id": "OUTPUT-043",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 5
+    },
+    {
+      "anonymous_output_id": "OUTPUT-044",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 198
+    },
+    {
+      "anonymous_output_id": "OUTPUT-045",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 23
+    },
+    {
+      "anonymous_output_id": "OUTPUT-046",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 44
+    },
+    {
+      "anonymous_output_id": "OUTPUT-047",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 213
+    },
+    {
+      "anonymous_output_id": "OUTPUT-048",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 196
+    },
+    {
+      "anonymous_output_id": "OUTPUT-049",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 98
+    },
+    {
+      "anonymous_output_id": "OUTPUT-050",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 99
+    },
+    {
+      "anonymous_output_id": "OUTPUT-051",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 82
+    },
+    {
+      "anonymous_output_id": "OUTPUT-052",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 48
+    },
+    {
+      "anonymous_output_id": "OUTPUT-053",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 220
+    },
+    {
+      "anonymous_output_id": "OUTPUT-054",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 225
+    },
+    {
+      "anonymous_output_id": "OUTPUT-055",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 208
+    },
+    {
+      "anonymous_output_id": "OUTPUT-056",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 80
+    },
+    {
+      "anonymous_output_id": "OUTPUT-057",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 6
+    },
+    {
+      "anonymous_output_id": "OUTPUT-058",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 60
+    },
+    {
+      "anonymous_output_id": "OUTPUT-059",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 9
+    },
+    {
+      "anonymous_output_id": "OUTPUT-060",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 90
+    },
+    {
+      "anonymous_output_id": "OUTPUT-061",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 239
+    },
+    {
+      "anonymous_output_id": "OUTPUT-062",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 194
+    },
+    {
+      "anonymous_output_id": "OUTPUT-063",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 94
+    },
+    {
+      "anonymous_output_id": "OUTPUT-064",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 86
+    },
+    {
+      "anonymous_output_id": "OUTPUT-065",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 45
+    },
+    {
+      "anonymous_output_id": "OUTPUT-066",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 215
+    },
+    {
+      "anonymous_output_id": "OUTPUT-067",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 4
+    },
+    {
+      "anonymous_output_id": "OUTPUT-068",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 238
+    },
+    {
+      "anonymous_output_id": "OUTPUT-069",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 197
+    },
+    {
+      "anonymous_output_id": "OUTPUT-070",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 7
+    },
+    {
+      "anonymous_output_id": "OUTPUT-071",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 229
+    },
+    {
+      "anonymous_output_id": "OUTPUT-072",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 210
+    },
+    {
+      "anonymous_output_id": "OUTPUT-073",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 8
+    },
+    {
+      "anonymous_output_id": "OUTPUT-074",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 209
+    },
+    {
+      "anonymous_output_id": "OUTPUT-075",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 83
+    },
+    {
+      "anonymous_output_id": "OUTPUT-076",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 84
+    },
+    {
+      "anonymous_output_id": "OUTPUT-077",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 43
+    },
+    {
+      "anonymous_output_id": "OUTPUT-078",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 233
+    },
+    {
+      "anonymous_output_id": "OUTPUT-079",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 20
+    },
+    {
+      "anonymous_output_id": "OUTPUT-080",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 130
+    },
+    {
+      "anonymous_output_id": "OUTPUT-081",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 1
+    },
+    {
+      "anonymous_output_id": "OUTPUT-082",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 217
+    },
+    {
+      "anonymous_output_id": "OUTPUT-083",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 221
+    },
+    {
+      "anonymous_output_id": "OUTPUT-084",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 180
+    },
+    {
+      "anonymous_output_id": "OUTPUT-085",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 57
+    },
+    {
+      "anonymous_output_id": "OUTPUT-086",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 206
+    },
+    {
+      "anonymous_output_id": "OUTPUT-087",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 167
+    },
+    {
+      "anonymous_output_id": "OUTPUT-088",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 56
+    },
+    {
+      "anonymous_output_id": "OUTPUT-089",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 100
+    },
+    {
+      "anonymous_output_id": "OUTPUT-090",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 127
+    },
+    {
+      "anonymous_output_id": "OUTPUT-091",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 102
+    },
+    {
+      "anonymous_output_id": "OUTPUT-092",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 12
+    },
+    {
+      "anonymous_output_id": "OUTPUT-093",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 163
+    },
+    {
+      "anonymous_output_id": "OUTPUT-094",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 168
+    },
+    {
+      "anonymous_output_id": "OUTPUT-095",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 207
+    },
+    {
+      "anonymous_output_id": "OUTPUT-096",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 179
+    },
+    {
+      "anonymous_output_id": "OUTPUT-097",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 211
+    },
+    {
+      "anonymous_output_id": "OUTPUT-098",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 176
+    },
+    {
+      "anonymous_output_id": "OUTPUT-099",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 235
+    },
+    {
+      "anonymous_output_id": "OUTPUT-100",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 214
+    },
+    {
+      "anonymous_output_id": "OUTPUT-101",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 21
+    },
+    {
+      "anonymous_output_id": "OUTPUT-102",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 231
+    },
+    {
+      "anonymous_output_id": "OUTPUT-103",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 164
+    },
+    {
+      "anonymous_output_id": "OUTPUT-104",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 203
+    },
+    {
+      "anonymous_output_id": "OUTPUT-105",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 11
+    },
+    {
+      "anonymous_output_id": "OUTPUT-106",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 87
+    },
+    {
+      "anonymous_output_id": "OUTPUT-107",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 177
+    },
+    {
+      "anonymous_output_id": "OUTPUT-108",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 3
+    },
+    {
+      "anonymous_output_id": "OUTPUT-109",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 232
+    },
+    {
+      "anonymous_output_id": "OUTPUT-110",
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 93
+    },
+    {
+      "anonymous_output_id": "OUTPUT-111",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 216
+    },
+    {
+      "anonymous_output_id": "OUTPUT-112",
+      "model_id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 178
+    },
+    {
+      "anonymous_output_id": "OUTPUT-113",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 175
+    },
+    {
+      "anonymous_output_id": "OUTPUT-114",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 205
+    },
+    {
+      "anonymous_output_id": "OUTPUT-115",
+      "model_id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 228
+    },
+    {
+      "anonymous_output_id": "OUTPUT-116",
+      "model_id": "deepseek-flash",
+      "provider": "deepseek",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 59
+    },
+    {
+      "anonymous_output_id": "OUTPUT-117",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 79
+    },
+    {
+      "anonymous_output_id": "OUTPUT-118",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 199
+    },
+    {
+      "anonymous_output_id": "OUTPUT-119",
+      "model_id": "gpt-5.6-sol",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 230
+    },
+    {
+      "anonymous_output_id": "OUTPUT-120",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "run_id": "stage2_screening_1789824272596",
+      "call_index": 97
+    }
+  ],
+  "mapping_sha256": "feebc8b2c197ccfe37238ffcea29257bf6ff91d41a9674397fa36229b9dfc919"
+}

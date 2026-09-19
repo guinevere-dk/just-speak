@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0103",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 103,
+  "timestamp": "2026-09-19T13:33:50.686Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3329,
+  "input_tokens": 714,
+  "output_tokens": 402,
+  "estimated_cost_usd": 0.000625,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "One evening, I was taking Subway Line 2 home from work when the train broke down. We were stuck on the train, and the air conditioning stopped working, so it became extremely hot. Fortunately, nobody was hurt, and the train eventually started moving again.",
+    "expressions": [
+      {
+        "english_expression": "the train broke down",
+        "meaning_ko": "열차가 고장 나다",
+        "usage_example": "The train broke down on my way home.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "We were stuck on the train",
+        "meaning_ko": "우리는 기차 안에 갇혔다",
+        "usage_example": "We were stuck on the train for about 30 minutes.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Fortunately, nobody was hurt",
+        "meaning_ko": "다행히 아무도 다치지 않았다",
+        "usage_example": "Fortunately, nobody was hurt in the accident.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거에 일어난 사건을 말하므로 과거형인 ‘was taking’과 ‘broke down’을 사용했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "One evening, I was taking Subway Line 2 home from work when the train broke down.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘갇혔어요’는 자연스럽게 ‘We were stuck on the train’이라고 표현할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "We were stuck on the train, and the air conditioning stopped working, so it became extremely hot.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "문제 상황 뒤에 다친 사람이 없었다는 결과를 덧붙여 이야기를 자연스럽게 마무리했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, nobody was hurt, and the train eventually started moving again.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "How long were you stuck on the train?"
+  }
+}

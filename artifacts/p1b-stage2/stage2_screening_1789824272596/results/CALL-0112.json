@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0112",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 112,
+  "timestamp": "2026-09-19T13:34:47.316Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9694,
+  "input_tokens": 1792,
+  "output_tokens": 870,
+  "estimated_cost_usd": 0.012284,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "The first time I moved into my own place was about six years ago, in 2020, when I got a small studio apartment. I was so excited to finally have my own space, but I quickly realized how much work moving involves. I remember trying to assemble my furniture by myself, and I actually hurt my finger a bit while putting together a bookshelf. Even though it was a bit painful, it's a funny memory now, and it taught me to be more careful with tools. Overall, that experience made me feel more independent and responsible.",
+    "expressions": [
+      {
+        "english_expression": "got my own place",
+        "meaning_ko": "자취를 시작하다, 독립하다",
+        "usage_example": "I finally got my own place after graduating from college.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "assemble furniture",
+        "meaning_ko": "가구를 조립하다",
+        "usage_example": "It took me hours to assemble the furniture without any help.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "hurt my finger a bit",
+        "meaning_ko": "손가락을 살짝 다치다",
+        "usage_example": "I hurt my finger a bit while fixing the shelf, but it wasn't serious.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "연도를 헷갈려서 정정하신 부분은 실제 대화에서는 자연스럽지만, 스크립트에서는 처음부터 정확한 시점을 말해주는 것이 더 매끄럽습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "아, 2020년이니까 6년 전이네요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'Furniture 조립하다가 다쳤다'는 표현을 'while putting together' 구문으로 연결하면 시간의 흐름을 더 자연스럽게 표현할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I remember trying to assemble my furniture by myself, and I actually hurt my finger a bit while putting together a bookshelf.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "자취를 시작한 경험을 감정적으로 마무리하면 이야기가 더 완성도 있게 들립니다. 독립심이나 책임감을 느꼈다는 문장으로 마무리해보세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Overall, that experience made me feel more independent and responsible.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Looking back, what was the most challenging part of living alone for the first time?"
+  }
+}

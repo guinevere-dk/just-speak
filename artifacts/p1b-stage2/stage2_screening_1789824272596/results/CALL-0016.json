@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0016",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 16,
+  "timestamp": "2026-09-19T13:26:03.060Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9271,
+  "input_tokens": 1757,
+  "output_tokens": 830,
+  "estimated_cost_usd": 0.011814,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "On weekdays, I usually wake up around 7 a.m. and take my dog for a 20-minute walk. After that, I get ready and head to work. I commute by subway, but it's always so crowded that it can be exhausting. Once I get to the office, I start my workday, and by evening, I'm usually pretty tired. When I get home, I try to relax a bit before going to bed early so I can do it all again the next day.",
+    "expressions": [
+      {
+        "english_expression": "take my dog for a walk",
+        "meaning_ko": "강아지를 산책시키다",
+        "usage_example": "I take my dog for a walk every morning before breakfast.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "commute by subway",
+        "meaning_ko": "지하철로 통근하다",
+        "usage_example": "I commute by subway, which takes about 40 minutes each way.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "it can be exhausting",
+        "meaning_ko": "그것은 지칠 수 있다 (힘들 수 있다)",
+        "usage_example": "The crowded train during rush hour can be exhausting.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "expression_tip",
+        "message_ko": "'힘들어요'를 단순히 'hard'라고 하기보다 'exhausting'이나 'it can be exhausting'처럼 표현하면 더 자연스럽고 생생하게 들려요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "힘들어요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "산책 이야기 다음에 출근 준비 과정을 한 문장 추가해서 흐름을 자연스럽게 이어주면 이야기가 더 매끄러워져요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "After that, I get ready and head to work.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'사람이 너무 많아서 힘들어요'는 'so crowded that it can be exhausting' 구조로 표현하면 원인과 결과를 명확하게 영어식으로 전달할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I commute by subway, but it's always so crowded that it can be exhausting.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you usually do to relax after a tiring commute?"
+  }
+}

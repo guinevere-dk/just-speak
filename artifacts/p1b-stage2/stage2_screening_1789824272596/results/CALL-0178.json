@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0178",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 178,
+  "timestamp": "2026-09-19T13:40:35.151Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-16",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9741,
+  "input_tokens": 1779,
+  "output_tokens": 894,
+  "estimated_cost_usd": 0.012498,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Yes, I have a pet. I have a 3-year-old rescued cat named Choco. Whenever a stranger comes over, she immediately hides under the bed and never shows herself. But with me, she's incredibly affectionate. She loves curling up on my lap and following me around the house. Even though she's a bit shy around others, she's my best companion at home.",
+    "expressions": [
+      {
+        "english_expression": "rescued cat",
+        "meaning_ko": "구조된(유기묘 출신) 고양이",
+        "usage_example": "We adopted a rescued cat from the local shelter.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "hide under the bed",
+        "meaning_ko": "침대 밑에 숨다",
+        "usage_example": "My dog hides under the bed whenever there's thunder.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "affectionate",
+        "meaning_ko": "애정이 많은, 다정한",
+        "usage_example": "Despite being shy with strangers, she's very affectionate with family.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'stranger 오면'처럼 한국어와 영어를 섞어 말하기보다 'Whenever a stranger comes over'처럼 완전한 영어 문장으로 표현하면 더 자연스럽습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "이름은 Choco인데, stranger 오면 절대 안 나타나고 under the bed에 hide해요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'affectionate합니다'처럼 한영 혼용 대신 'she's incredibly affectionate'처럼 영어 문장 구조를 완성하는 연습을 해보세요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "But me한테는 very affectionate합니다.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "고양이의 나이, 이름, 구조된 배경을 한 문장에 자연스럽게 넣어 도입부를 매끄럽게 만들었어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Yes, I have a pet. I have a 3-year-old rescued cat named Choco.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "마지막에 반려동물과의 유대감을 강조하는 문장을 추가하면 이야기가 더 풍부해집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Even though she's a bit shy around others, she's my best companion at home.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you first meet Choco and decide to adopt her?"
+  }
+}

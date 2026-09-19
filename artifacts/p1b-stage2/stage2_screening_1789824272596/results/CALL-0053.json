@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0053",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 53,
+  "timestamp": "2026-09-19T13:29:20.291Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 260,
+  "input_tokens": 928,
+  "output_tokens": 627,
+  "estimated_cost_usd": 0.001031,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I remember waiting in line for almost 90 minutes at a famous burger place. I was really excited because everyone said it was amazing. But honestly, the food wasn't worth the hype at all. I will definitely never go back there.",
+    "expressions": [
+      {
+        "english_expression": "wait in line",
+        "meaning_ko": "줄을 서서 기다리다",
+        "usage_example": "We had to wait in line for an hour at the new cafe.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "worth the hype",
+        "meaning_ko": "그렇게 화제가 될 만한 가치가 있는",
+        "usage_example": "The movie was good, but it wasn't worth the hype.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "never go back",
+        "meaning_ko": "다시는 가고 싶지 않다",
+        "usage_example": "The service was so bad that I will never go back to that restaurant.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "경험을 생생하게 전달하기 위해 첫 문장에서 구체적인 장소와 기다린 시간을 언급한 점이 좋아요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I remember waiting in line for almost 90 minutes at a famous burger place.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'not worth the hype'는 기대에 못 미쳤을 때 자주 쓰는 표현이에요. 'the food was not as good as expected'보다 더 구어체이고 강조하는 느낌을 줍니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "But honestly, the food wasn't worth the hype at all.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'will definitely never go back'에서 'definitely'는 조동사 'will' 뒤, 'never' 앞에 위치해 강한 의지를 나타내요. 이 어순을 기억하세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I will definitely never go back there.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "Have you ever had a similar experience at a restaurant where the food didn't live up to the hype?"
+  }
+}

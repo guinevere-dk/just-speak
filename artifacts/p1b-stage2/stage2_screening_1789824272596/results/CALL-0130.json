@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0130",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 130,
+  "timestamp": "2026-09-19T13:36:22.340Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 11253,
+  "input_tokens": 1799,
+  "output_tokens": 1008,
+  "estimated_cost_usd": 0.013678,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "A few months ago, I ordered a winter jacket from Amazon for about 150 dollars. When it arrived, I opened the package and realized the size was completely wrong. I had ordered a medium, but the tag showed it was actually an XL. I wanted to return it, but the return process seemed so complicated and time-consuming. In the end, I decided it wasn't worth the hassle, so I just gave the jacket to a friend. Since then, I've become much more careful about checking size charts before buying clothes online.",
+    "expressions": [
+      {
+        "english_expression": "the return process seemed so complicated",
+        "meaning_ko": "반품 절차가 너무 복잡해 보였다",
+        "usage_example": "I didn't return the shoes because the return process seemed so complicated.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "wasn't worth the hassle",
+        "meaning_ko": "그럴 만한 가치가 없다, 번거로울 만큼의 가치가 없다",
+        "usage_example": "Fighting for a refund wasn't worth the hassle, so I just let it go.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "shipped the wrong size",
+        "meaning_ko": "잘못된 사이즈를 배송하다",
+        "usage_example": "The company accidentally shipped the wrong size, so I had to deal with the mix-up.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "주문 상황을 먼저 설명하고 문제가 발생한 순서로 이야기하면 듣는 사람이 흐름을 이해하기 쉬워요. 시작 문장에서 언제, 무엇을, 얼마에 샀는지 명확히 밝힌 점이 좋습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Amazon에서 winter jacket을 150 dollars 주고 order했는데, size가 M이 아니라...",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'택을 보니까 XL로 잘못 배송 온 거예요'는 영어로 'the tag showed it was actually an XL'처럼 주어와 동사를 명확히 하여 표현하면 더 자연스러워요. 한국어의 주어 생략 구조를 영어에서는 채워줘야 합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I had ordered a medium, but the tag showed it was actually an XL.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'그냥 줘버렸어요'라는 뉘앙스를 표현할 때 'wasn't worth the hassle'라는 표현을 쓰면 번거로움 때문에 포기했다는 느낌을 자연스럽게 전달할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "In the end, I decided it wasn't worth the hassle, so I just gave the jacket to a friend.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you changed the way you shop online since that experience?"
+  }
+}

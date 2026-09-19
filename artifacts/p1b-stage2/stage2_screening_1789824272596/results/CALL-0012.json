@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0012",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 12,
+  "timestamp": "2026-09-19T13:25:37.979Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2133,
+  "input_tokens": 867,
+  "output_tokens": 774,
+  "estimated_cost_usd": 0.000594,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite restaurant is a pasta place near Exit 2 of Gangnam Station. It’s reasonably priced, about 20,000 won per person. The only downside is that they don’t serve any spicy dishes.",
+    "expressions": [
+      {
+        "english_expression": "near Exit 2 of Gangnam Station",
+        "meaning_ko": "강남역 2번 출구 근처에",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "There’s a great coffee shop near Exit 3 of Seoul Station."
+      },
+      {
+        "english_expression": "reasonably priced",
+        "meaning_ko": "가격이 적당한",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The hotel is reasonably priced for its location."
+      },
+      {
+        "english_expression": "downside",
+        "meaning_ko": "단점, 아쉬운 점",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The only downside of the movie is that it’s too long."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "‘강남역 2번 출구 쪽에 있는 파스타 집’이라는 정보를 자연스럽게 영어로 옮겼어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "강남역 2번 출구 쪽에 있는 파스타 집을 제일 좋아하는데요, 가격은 1인당 2만원 정도 나와요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘가격은 1인당 2만원 정도 나와요’를 ‘It’s reasonably priced, about 20,000 won per person.’ 로 바꾸면 더 자연스럽고 부드러운 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It’s reasonably priced, about 20,000 won per person.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘The only downside is that …’는 부정적인 점을 부드럽게 제시할 때 자주 쓰이는 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The only downside is that they don’t serve any spicy dishes.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What’s your favorite dish at that restaurant?"
+  }
+}

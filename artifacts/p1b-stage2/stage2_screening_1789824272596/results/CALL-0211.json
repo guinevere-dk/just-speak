@@ -1,0 +1,60 @@
+{
+  "call_id": "CALL-0211",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 211,
+  "timestamp": "2026-09-19T13:43:22.685Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 4872,
+  "input_tokens": 385,
+  "output_tokens": 319,
+  "estimated_cost_usd": 0.00046,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [],
+    "better_expressions": [
+      {
+        "english_expression": "We experienced a critical server outage last Friday at around 5 p.m.",
+        "meaning_ko": "지난 금요일 오후 5시쯤 심각한 서버 장애를 겪었습니다.",
+        "usage_example": "We experienced a critical server outage last Friday at around 5 p.m., which affected several internal systems.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Initially, I suspected that our database had been corrupted, but we discovered that the actual cause was an expired SSL certificate.",
+        "meaning_ko": "처음에는 데이터베이스가 손상되었다고 생각했지만, 실제 원인은 만료된 SSL 인증서라는 것을 알아냈습니다.",
+        "usage_example": "Initially, I suspected that our database had been corrupted, but we discovered that the actual cause was an expired SSL certificate.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "We renewed the certificate and restored the service within 30 minutes.",
+        "meaning_ko": "인증서를 갱신하고 30분 이내에 서비스를 복구했습니다.",
+        "usage_example": "We renewed the certificate and restored the service within 30 minutes.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "문제의 영향과 해결 후 재발 방지 조치(예: 인증서 만료 알림 설정)를 한 문장 덧붙여 보세요."
+  }
+}

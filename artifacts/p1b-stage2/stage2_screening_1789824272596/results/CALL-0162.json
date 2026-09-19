@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0162",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 162,
+  "timestamp": "2026-09-19T13:39:05.049Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-13",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2055,
+  "input_tokens": 857,
+  "output_tokens": 752,
+  "estimated_cost_usd": 0.00058,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I went backpacking around Jeju Island using only public buses, without renting a car. Not having a rental car was a bit inconvenient, but the coastal walking trails were absolutely gorgeous. Overall, the trip was a memorable adventure that let me explore the island’s natural beauty at my own pace.",
+    "expressions": [
+      {
+        "english_expression": "backpacking",
+        "meaning_ko": "배낭 하나 메고 여행하는 것",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "She loves backpacking through Europe during the summer."
+      },
+      {
+        "english_expression": "absolutely gorgeous",
+        "meaning_ko": "매우 아름답다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The sunset over the lake was absolutely gorgeous."
+      },
+      {
+        "english_expression": "at my own pace",
+        "meaning_ko": "내 속도대로",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I prefer to read books at my own pace rather than rushing through them."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "여행 시작을 자연스럽게 소개하고, 이동 수단을 명시하면 이야기가 더 명확해집니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Jeju Island에 rental car 없이 public bus로만 backpacking 여행을 했어요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"a bit inconvenient\"는 형용사 앞에 부사를 붙여 부정적 감정을 부드럽게 표현할 때 쓰입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Not having a rental car was a bit inconvenient, but the coastal walking trails were absolutely gorgeous.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"absolutely gorgeous\"는 감탄을 강조하는 표현으로, 풍경이나 경치를 묘사할 때 적합합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Not having a rental car was a bit inconvenient, but the coastal walking trails were absolutely gorgeous.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most surprising thing you discovered while walking along Jeju’s coastal trails?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0092",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 92,
+  "timestamp": "2026-09-19T13:32:53.750Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6121,
+  "input_tokens": 706,
+  "output_tokens": 441,
+  "estimated_cost_usd": 0.011644,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite dessert cafe is a bakery cafe near my office. It's famous for its signature croissant, which is absolutely delicious. Each croissant costs 6,000 won, so it isn't cheap. Still, they don't use much sugar, so it's not overly sweet at all.",
+    "expressions": [
+      {
+        "english_expression": "signature croissant",
+        "meaning_ko": "그 카페를 대표하는 시그니처 크루아상",
+        "usage_example": "This cafe is famous for its signature croissant.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "It isn't cheap.",
+        "meaning_ko": "가격이 저렴하지 않아요.",
+        "usage_example": "It isn't cheap, but it's worth the price.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "not overly sweet",
+        "meaning_ko": "지나치게 달지 않은",
+        "usage_example": "I like this dessert because it's not overly sweet.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "카페의 위치와 종류를 먼저 소개한 뒤, 대표 메뉴와 가격, 맛의 특징을 차례로 설명해서 자연스러운 흐름을 만들었어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite dessert cafe is a bakery cafe near my office.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "가격을 말할 때는 '하나에'를 직역하기보다 주어를 'Each croissant'으로 두면 더 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Each croissant costs 6,000 won, so it isn't cheap.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'전혀 안 달아요'는 'not sweet at all'도 가능하지만, 디저트가 적당히 달다는 긍정적인 뉘앙스에는 'not overly sweet at all'이 더 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Still, they don't use much sugar, so it's not overly sweet at all.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you usually drink with the croissant?"
+  }
+}

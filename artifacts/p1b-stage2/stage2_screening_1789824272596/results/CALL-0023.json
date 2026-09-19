@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0023",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 23,
+  "timestamp": "2026-09-19T13:26:36.694Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 230,
+  "input_tokens": 973,
+  "output_tokens": 695,
+  "estimated_cost_usd": 0.001126,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "A week after I bought my new phone, I dropped it and thought the screen was completely broken. But when I went to the service center, it turned out only the screen protector was cracked, not the screen itself. So it didn't cost me anything at all, and I felt so relieved.",
+    "expressions": [
+      {
+        "english_expression": "I thought the screen was completely broken",
+        "meaning_ko": "액정이 완전히 나갔다고 생각했어요",
+        "usage_example": "I thought the screen was completely broken, but it was just a scratch.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "it turned out",
+        "meaning_ko": "알고 보니 ~였다",
+        "usage_example": "It turned out the problem was just a loose cable.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "didn't cost me anything",
+        "meaning_ko": "돈이 하나도 안 들었어요",
+        "usage_example": "The repair was covered by warranty, so it didn't cost me anything.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "사고 일주일 만에 떨어뜨렸다는 상황을 먼저 말하면 긴장감이 생겨서 이야기가 더 잘 들려요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "A week after I bought my new phone, I dropped it and thought the screen was completely broken.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'액정이 나갔다'를 직역하기보다 'the screen was completely broken'처럼 자연스럽게 표현해 보세요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "새 폰 사고 일주일 만에 떨어뜨려서 액정이 완전히 나간 줄 알았거든요?",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'알고 보니 ~였다'는 영어로 'it turned out'을 쓰면 반전을 자연스럽게 전달할 수 있어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "근데 서비스센터 가보니까 액정이 아니라 보호필름만 깨진 거였어요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "돈이 안 들었다는 말은 'it didn't cost me anything'처럼 cost를 써서 자연스럽게 만들 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "So it didn't cost me anything at all, and I felt so relieved.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you ever broken a screen protector instead of the actual screen?"
+  }
+}

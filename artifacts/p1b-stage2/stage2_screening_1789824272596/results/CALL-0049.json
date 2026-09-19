@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0049",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 49,
+  "timestamp": "2026-09-19T13:28:50.649Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3523,
+  "input_tokens": 700,
+  "output_tokens": 397,
+  "estimated_cost_usd": 0.000616,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "One memorable restaurant experience I had was waiting in line for almost 90 minutes at a famous burger place. Unfortunately, the food was not worth the hype at all. After that disappointing experience, I decided I would never go back there.",
+    "expressions": [
+      {
+        "english_expression": "not worth the hype",
+        "meaning_ko": "과대평가될 만큼 좋지 않은",
+        "usage_example": "The food was not worth the hype at all.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "wait in line",
+        "meaning_ko": "줄을 서서 기다리다",
+        "usage_example": "We had to wait in line for almost 90 minutes.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "go back there",
+        "meaning_ko": "그곳에 다시 가다",
+        "usage_example": "I decided I would never go back there.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "기다린 시간, 음식에 대한 실망, 다시 가지 않겠다는 결론의 흐름이 자연스럽게 연결되었습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "After that disappointing experience, I decided I would never go back there.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘not worth the hype’는 유명세에 비해 실제로는 별로였다는 뜻으로, 이 경험을 설명하기에 적절한 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Unfortunately, the food was not worth the hype at all.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거의 경험을 이야기하므로 ‘was’, ‘decided’, ‘would never’처럼 과거 시제를 일관되게 사용했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "After that disappointing experience, I decided I would never go back there.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What made the experience especially disappointing for you?"
+  }
+}

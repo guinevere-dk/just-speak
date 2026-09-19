@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0114",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 114,
+  "timestamp": "2026-09-19T13:34:53.057Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1911,
+  "input_tokens": 884,
+  "output_tokens": 620,
+  "estimated_cost_usd": 0.000505,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "The first time I moved into my own place was five years ago, when I rented a small studio apartment. It was actually in 2020, which feels like six years ago now because time has flown by. While I was assembling the furniture, I accidentally nicked my finger, which gave me a memorable (and slightly painful) start to living independently.",
+    "expressions": [
+      {
+        "english_expression": "move into my own place",
+        "meaning_ko": "내가 직접 거주하게 되다 (자취를 시작하다)",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I finally moved into my own place after graduation."
+      },
+      {
+        "english_expression": "give someone a memorable start",
+        "meaning_ko": "특별히 기억에 남는 시작을 하게 하다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The rain gave our vacation a memorable start."
+      },
+      {
+        "english_expression": "time has flown by",
+        "meaning_ko": "시간이 빨리 지나갔다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "Since I started college, time has really flown by."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 언제, 어디서 이사했는지를 명확히 제시해 이야기를 시작하세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The first time I moved into my own place was five years ago, when I rented a small studio apartment.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"It was actually in 2020, which feels like six years ago now\"에서 \"feels like\"는 현재 감각을 표현할 때 쓰이는 자연스러운 구문입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was actually in 2020, which feels like six years ago now because time has flown by.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"nicked my finger\"는 가볍게 다친 상황을 말할 때 쓰이는 일상 표현이에요. \"nick\"는 \"가볍게 베다\"라는 뜻입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "While I was assembling the furniture, I accidentally nicked my finger, which gave me a memorable (and slightly painful) start to living independently.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most surprising thing you discovered about living alone for the first time?"
+  }
+}

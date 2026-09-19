@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0068",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 68,
+  "timestamp": "2026-09-19T13:30:38.741Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5339,
+  "input_tokens": 696,
+  "output_tokens": 433,
+  "estimated_cost_usd": 0.011444,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I usually wake up around 10 a.m. on Sundays. Then, I make myself some pour-over coffee and read for about three hours. It's nothing special, but it's a relaxing way to spend my weekend.",
+    "expressions": [
+      {
+        "english_expression": "make myself some pour-over coffee",
+        "meaning_ko": "나를 위해 핸드드립 커피를 내리다",
+        "usage_example": "I like to make myself some pour-over coffee on quiet mornings.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "read for about three hours",
+        "meaning_ko": "약 세 시간 동안 책을 읽다",
+        "usage_example": "When I have enough free time, I read for about three hours.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "a relaxing way to spend my weekend",
+        "meaning_ko": "주말을 편안하게 보내는 방법",
+        "usage_example": "Taking a long walk is a relaxing way to spend my weekend.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "일어나는 시간, 커피를 내리는 행동, 독서와 느낌의 순서로 구성해 자연스러운 주말 루틴처럼 들리게 했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Then, I make myself some pour-over coffee and read for about three hours.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "시간의 길이를 말할 때는 ‘for about three hours’처럼 for를 사용하면 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Then, I make myself some pour-over coffee and read for about three hours.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘nothing special’은 문장 조각이므로, ‘It’s nothing special’처럼 주어와 동사를 넣어 완전한 문장으로 표현했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It's nothing special, but it's a relaxing way to spend my weekend.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What kinds of books do you usually read on Sundays?"
+  }
+}

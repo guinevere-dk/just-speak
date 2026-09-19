@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0086",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 86,
+  "timestamp": "2026-09-19T13:32:23.838Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 12559,
+  "input_tokens": 704,
+  "output_tokens": 421,
+  "estimated_cost_usd": 0.011236,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I was planning to go to Italy, so I booked my flight and hotel in advance. Unfortunately, the trip was suddenly canceled because of COVID-19. In the end, I couldn't go, so the vacation didn't go as planned. I was really disappointed because I had been looking forward to the trip.",
+    "expressions": [
+      {
+        "english_expression": "book a flight and hotel",
+        "meaning_ko": "항공편과 호텔을 예약하다",
+        "usage_example": "I booked my flight and hotel several months in advance.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "be canceled because of",
+        "meaning_ko": "~ 때문에 취소되다",
+        "usage_example": "The trip was canceled because of COVID-19.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "look forward to",
+        "meaning_ko": "~을 기대하다",
+        "usage_example": "I had been looking forward to visiting Italy.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "실제로 이탈리아에 간 것이 아니라 갈 계획이었던 것이므로 ‘I went’보다 ‘I was planning to go’를 쓰는 것이 정확합니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I went to Italy...",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "항공권과 호텔을 이미 예약한 상황은 ‘book my flight and hotel’로 자연스럽게 표현할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was planning to go to Italy, so I booked my flight and hotel in advance.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "계획과 예약, 갑작스러운 취소, 최종 결과, 감정 순서로 구성하면 답변의 흐름이 자연스럽고 완성도도 높아집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was really disappointed because I had been looking forward to the trip.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Where would you like to go on your next vacation?"
+  }
+}

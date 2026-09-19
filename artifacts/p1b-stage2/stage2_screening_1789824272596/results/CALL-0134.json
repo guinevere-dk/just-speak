@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0134",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 134,
+  "timestamp": "2026-09-19T13:36:37.547Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-09",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5461,
+  "input_tokens": 702,
+  "output_tokens": 429,
+  "estimated_cost_usd": 0.011388,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last summer, I went to Gangneung Beach, but a heavy rain and typhoon warning was issued. We weren't allowed to go into the ocean at all, so we had to stay in our hotel room. We ended up watching Netflix the whole time. It wasn't the beach vacation we had planned, but the unexpected weather made it memorable.",
+    "expressions": [
+      {
+        "english_expression": "a typhoon warning was issued",
+        "meaning_ko": "태풍 경보가 발령되었다",
+        "usage_example": "A typhoon warning was issued shortly after we arrived.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "weren't allowed to",
+        "meaning_ko": "~하는 것이 허용되지 않았다",
+        "usage_example": "We weren't allowed to go into the ocean because it was too dangerous.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "ended up -ing",
+        "meaning_ko": "결국 ~하게 되었다",
+        "usage_example": "We ended up watching Netflix in the hotel room all day.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "날씨 경보가 공식적으로 발령된 상황에는 수동태인 'was issued'를 쓰면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last summer, I went to Gangneung Beach, but a heavy rain and typhoon warning was issued.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'enter the ocean'보다는 'go into the ocean'이 일상적인 영어에서 더 자연스럽습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Ocean에는 절대 enter 못 하고 hotel room에서 Netflix만 봤습니다.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "마지막에 계획과 달랐지만 기억에 남았다는 감상을 덧붙여 경험의 의미를 분명하게 마무리했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It wasn't the beach vacation we had planned, but the unexpected weather made it memorable.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you feel when you realized you couldn't enjoy the beach?"
+  }
+}

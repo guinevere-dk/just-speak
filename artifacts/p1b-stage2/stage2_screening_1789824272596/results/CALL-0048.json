@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0048",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 48,
+  "timestamp": "2026-09-19T13:28:46.912Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1741,
+  "input_tokens": 868,
+  "output_tokens": 636,
+  "estimated_cost_usd": 0.000512,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I was supposed to land at JFK airport in New York, but when I got off the plane I realized it was actually Newark. To make matters worse, my luggage never appeared on the carousel, leaving me without any clean clothes for the first two days of my trip. I ended up borrowing clothes from a kind stranger I met at the hotel, which turned the mishap into a memorable experience.",
+    "expressions": [
+      {
+        "english_expression": "to make matters worse",
+        "meaning_ko": "상황을 더 악화시키다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "To make matters worse, the train was delayed by an hour."
+      },
+      {
+        "english_expression": "ended up",
+        "meaning_ko": "결국 ~하게 되다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I ended up staying at a friend's place."
+      },
+      {
+        "english_expression": "borrowed clothes",
+        "meaning_ko": "옷을 빌리다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "She borrowed clothes from her sister for the party."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 사용자가 말한 두 개의 공항 정보를 연결해 흐름을 잡아 주세요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I arrived at JFK airport in New York...",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "두 번째 문장은 짐이 안 나온 상황을 명확히 설명하고, ‘no clean clothes for two days’ 라는 표현을 강조하면 좋습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "And my luggage didn't show up on the carousel, so I had no clean clothes for two days.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"ended up\" 뒤에는 동명사 형태가 와야 합니다. 여기서는 \"staying\" 대신 \"borrowing\"을 사용했으니 문법이 맞아요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I ended up borrowing clothes from a kind stranger I met at the hotel, which turned the mishap into a memorable experience.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "그때 만난 친절한 사람에게 감사의 표시를 어떻게 전했나요?"
+  }
+}

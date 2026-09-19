@@ -1,0 +1,60 @@
+{
+  "call_id": "CALL-0196",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 196,
+  "timestamp": "2026-09-19T13:42:09.143Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-KO-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6170,
+  "input_tokens": 1119,
+  "output_tokens": 515,
+  "estimated_cost_usd": 0.007388,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "off_topic",
+    "evidence_backed_corrections": [],
+    "better_expressions": [
+      {
+        "english_expression": "I had already booked flight tickets",
+        "meaning_ko": "비행기표까지 이미 예매해 두었었다",
+        "usage_example": "I had already booked flight tickets for our honeymoon to Italy last year.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "ended up canceling it",
+        "meaning_ko": "결국 취소하게 되었다",
+        "usage_example": "Because COVID got worse, we ended up canceling it.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "we went to Jeju Island instead for four days and three nights",
+        "meaning_ko": "대신 3박 4일로 제주도에 다녀왔다",
+        "usage_example": "So instead, we went to Jeju Island for four days and three nights.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "질문이 영어로 답변을 요구하고 있으니, 이번에는 위 내용을 영어 문장으로 직접 말해보는 연습을 해보세요. 예를 들어 'Originally, we had planned a honeymoon trip to Italy last year and even booked the flight tickets, but COVID got worse, so we had to cancel it. Instead, we went to Jeju Island for four days and three nights.' 처럼 시제(had booked, had to cancel)와 순서를 살려 말해보는 것이 좋습니다."
+  }
+}

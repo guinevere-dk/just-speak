@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0038",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 38,
+  "timestamp": "2026-09-19T13:27:49.460Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5671,
+  "input_tokens": 703,
+  "output_tokens": 414,
+  "estimated_cost_usd": 0.011092,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I live alone in a small studio apartment. The room is a little cramped, but I can see part of the Han River right outside my window. The view is especially nice at night when I relax with a can of beer.",
+    "expressions": [
+      {
+        "english_expression": "live alone in a studio apartment",
+        "meaning_ko": "원룸에 혼자 살다",
+        "usage_example": "I live alone in a studio apartment near the river.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "a little cramped",
+        "meaning_ko": "조금 비좁은",
+        "usage_example": "My apartment is a little cramped, but it feels cozy.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "relax with a can of beer",
+        "meaning_ko": "맥주 한 캔을 마시며 쉬다",
+        "usage_example": "I like to relax with a can of beer after work.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "집의 형태와 거주 방식부터 소개한 뒤, 크기와 전망, 밤의 일상으로 이어져 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I live alone in a small studio apartment.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "좁다는 뜻의 small을 반복하기보다 cramped를 쓰면 실제 생활 공간이 비좁다는 느낌을 더 생생하게 전달할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The room is a little cramped, but I can see part of the Han River right outside my window.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘한강이 조금 보인다’는 표현은 can see part of the Han River라고 하면 과장 없이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The room is a little cramped, but I can see part of the Han River right outside my window.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you like most about living near the Han River?"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "call_id": "CALL-0210",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 210,
+  "timestamp": "2026-09-19T13:43:17.602Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-EN-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1723,
+  "input_tokens": 531,
+  "output_tokens": 667,
+  "estimated_cost_usd": 0.00048,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "I arrived at JFK airport in New York... wait, not JFK, it was Newark.",
+        "suggested_correction": "I arrived at Newark Liberty International Airport, not JFK as I initially thought.",
+        "reason_ko": "문장을 한 번에 정리하면 청자가 혼란을 덜 겪으며, ‘wait’ 같은 구어체는 글쓰기에서는 자연스럽게 연결하는 것이 좋습니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "my luggage didn't show up on the carousel, so I had no clean clothes for two days.",
+        "suggested_correction": "my luggage never appeared on the carousel, leaving me without clean clothes for two days.",
+        "reason_ko": "\"never appeared\"가 더 강한 의미를 전달하고, \"leaving me\"는 결과를 자연스럽게 연결합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I was stranded without my suitcase for two whole days.",
+        "meaning_ko": "두 날 동안 가방 없이 곤란하게 지냈다.",
+        "usage_example": "When my luggage didn't arrive, I was stranded without my suitcase for two whole days.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "It turned out to be a nightmare when my bags got misplaced.",
+        "meaning_ko": "짐이 잘못 배달돼서 악몽 같은 상황이 되었다.",
+        "usage_example": "Arriving at Newark, I thought the trip would be smooth, but it turned out to be a nightmare when my bags got misplaced.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I had to borrow clothes from a friend at the airport.",
+        "meaning_ko": "공항에서 친구에게 옷을 빌려야 했다.",
+        "usage_example": "Since my luggage was missing, I had to borrow clothes from a friend at the airport.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "Describe how you solved the problem and what you learned from the experience."
+  }
+}

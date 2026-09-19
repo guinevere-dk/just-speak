@@ -1,0 +1,73 @@
+{
+  "call_id": "CALL-0197",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 197,
+  "timestamp": "2026-09-19T13:42:12.902Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-KO-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 204,
+  "input_tokens": 584,
+  "output_tokens": 710,
+  "estimated_cost_usd": 0.001027,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데",
+        "suggested_correction": "원래 작년에 이탈리아로 신혼여행을 가려고 비행기표까지 끊어 놨었는데",
+        "reason_ko": "'비행기표를 끊다'는 자연스럽지만, 예약해 둔 상태를 강조할 때는 '끊어 놨었는데'가 더 자연스러워요. 또한 '신혼여행' 뒤에 목적격 조사 '을'을 붙이면 문장이 더 매끄러워집니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "갑자기 코로나가 심해져서 결국 취소했어요",
+        "suggested_correction": "갑자기 코로나가 심해지는 바람에 결국 취소했어요",
+        "reason_ko": "'-는 바람에'는 예상치 못한 부정적 결과의 원인을 나타낼 때 쓰여서, 갑작스러운 상황으로 인한 취소를 더 생생하게 표현할 수 있어요."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "We even booked flight tickets, but we ended up canceling because COVID got worse.",
+        "meaning_ko": "비행기표까지 예약했지만 코로나가 심해져서 결국 취소했어요.",
+        "usage_example": "We even booked flight tickets to Italy for our honeymoon, but we ended up canceling because COVID got worse.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "Instead, we went on a 4-day, 3-night trip to Jeju Island.",
+        "meaning_ko": "대신 제주도로 3박 4일 여행을 다녀왔어요.",
+        "usage_example": "Since our Italy trip was canceled, we went on a 4-day, 3-night trip to Jeju Island instead.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "We had to change our plans at the last minute.",
+        "meaning_ko": "우리는 마지막 순간에 계획을 바꿔야 했어요.",
+        "usage_example": "Due to the pandemic, we had to change our plans at the last minute and chose a domestic destination.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "이번에는 제주도 여행에서 가장 기억에 남는 순간이나 활동에 대해 영어로 이야기해 보세요. 예를 들어, 'The most memorable moment in Jeju was...'로 시작해 보세요."
+  }
+}

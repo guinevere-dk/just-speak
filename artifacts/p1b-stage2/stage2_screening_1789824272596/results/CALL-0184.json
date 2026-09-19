@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0184",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 184,
+  "timestamp": "2026-09-19T13:41:06.027Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-17",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9689,
+  "input_tokens": 1765,
+  "output_tokens": 874,
+  "estimated_cost_usd": 0.01227,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "One outdoor activity I really enjoy is hiking. I usually go hiking in Bukhansan during spring and autumn. I go about four or five times a year with friends or family. My favorite part is reaching the summit and eating cup ramen while enjoying the view. It's such a simple pleasure, but it makes all the tiring climbing worth it. Hiking also helps me relax and clear my mind from work stress.",
+    "expressions": [
+      {
+        "english_expression": "reach the summit",
+        "meaning_ko": "정상에 도착하다",
+        "usage_example": "We finally reached the summit after three hours of hiking.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "a simple pleasure",
+        "meaning_ko": "소소한 즐거움",
+        "usage_example": "Drinking coffee in the morning is one of life's simple pleasures.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "clear my mind",
+        "meaning_ko": "머리를 맑게 하다, 생각을 정리하다",
+        "usage_example": "I go for a walk every evening to clear my mind.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "사용자의 문장을 자연스럽게 확장하여 정상에서 컵라면을 먹는 부분을 감정적으로 더 풍부하게 표현했습니다. 이 부분이 이야기의 하이라이트가 되도록 강조하면 좋아요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "1년에 4~5번 정도 가는데, summit에 도착해서 cup ramen 먹는 게 my favorite part입니다.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'Bukhansan에 spring and autumn마다 hiking 가요'는 영어로 자연스럽게 표현하면 'I usually go hiking in Bukhansan during spring and autumn'처럼 시간 표현을 문장 뒤에 배치하는 것이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I usually go hiking in Bukhansan during spring and autumn.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'my favorite part' 대신 'my favorite part is ~ing' 구조를 사용하면 더 자연스럽고 문법적으로 완전한 문장이 됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite part is reaching the summit and eating cup ramen while enjoying the view.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you usually bring with you when you go hiking?"
+  }
+}

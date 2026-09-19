@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0182",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 182,
+  "timestamp": "2026-09-19T13:40:50.139Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-17",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5722,
+  "input_tokens": 700,
+  "output_tokens": 422,
+  "estimated_cost_usd": 0.01124,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I enjoy hiking in Bukhansan National Park every spring and fall. I usually go there four or five times a year. My favorite part is reaching the summit and eating a cup of ramen while enjoying the view.",
+    "expressions": [
+      {
+        "english_expression": "go hiking",
+        "meaning_ko": "등산하러 가다",
+        "usage_example": "I go hiking in Bukhansan every spring and fall.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "four or five times a year",
+        "meaning_ko": "일 년에 네다섯 번",
+        "usage_example": "I visit Bukhansan four or five times a year.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "reach the summit",
+        "meaning_ko": "정상에 도착하다",
+        "usage_example": "It feels great to reach the summit after a long hike.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "계절마다 반복해서 하는 활동은 현재시제로 표현하고, 산 이름 앞에는 자연스럽게 장소를 나타내는 전치사 in을 사용할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I enjoy hiking in Bukhansan National Park every spring and fall.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "횟수를 말할 때는 ‘four or five times a year’처럼 ‘횟수 + a year’ 구조를 쓰면 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I usually go there four or five times a year.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "마지막에 정상 도착, 컵라면, 경치 감상을 한 문장으로 연결해 활동의 가장 즐거운 순간을 생생하게 마무리했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite part is reaching the summit and eating a cup of ramen while enjoying the view.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you like most about hiking in spring or fall?"
+  }
+}

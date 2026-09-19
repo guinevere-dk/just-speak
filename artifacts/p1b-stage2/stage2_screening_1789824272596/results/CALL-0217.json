@@ -1,0 +1,79 @@
+{
+  "call_id": "CALL-0217",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 217,
+  "timestamp": "2026-09-19T13:43:51.367Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3396,
+  "input_tokens": 376,
+  "output_tokens": 535,
+  "estimated_cost_usd": 0.000717,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "I went to Italy... 아니, 가려고 비행기랑 hotel 다 예약했는데",
+        "suggested_correction": "I was going to go to Italy. I had booked my flight and hotel, but...",
+        "reason_ko": "실제로 이탈리아에 간 것이 아니라 갈 예정이었으므로 ‘I went’보다 ‘I was going to go’가 정확합니다. 예약을 먼저 완료했다는 의미에는 과거완료 ‘had booked’가 자연스럽습니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "갑자기 COVID 때문에 canceled 됐어요",
+        "suggested_correction": "Suddenly, my trip was canceled because of COVID.",
+        "reason_ko": "‘canceled’의 주어가 필요하므로 ‘my trip was canceled’라고 표현합니다. ‘because of COVID’는 COVID로 인한 이유를 자연스럽게 나타냅니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "그래서 결국 못 갔습니다",
+        "suggested_correction": "So, in the end, I couldn't go.",
+        "reason_ko": "과거에 갈 수 없었다는 의미이므로 ‘couldn't go’를 사용하면 자연스럽습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I was really looking forward to the trip.",
+        "meaning_ko": "그 여행을 정말 기대하고 있었습니다.",
+        "usage_example": "I was really looking forward to the trip, so I was very disappointed when it was canceled.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Unfortunately, I had to cancel my plans.",
+        "meaning_ko": "안타깝게도 계획을 취소해야 했습니다.",
+        "usage_example": "Unfortunately, I had to cancel my plans because of the pandemic.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "It didn't go as planned at all.",
+        "meaning_ko": "전혀 계획대로 되지 않았습니다.",
+        "usage_example": "It didn't go as planned at all, but I hope to visit Italy someday.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "다음에는 ‘원래 계획 → 문제가 생긴 이유 → 결과 → 느낀 점’ 순서로 4~5문장으로 말해 보세요. 예: I was going to go to Italy. I had booked my flight and hotel, but my trip was suddenly canceled because of COVID. In the end, I couldn't go, and I was very disappointed."
+  }
+}

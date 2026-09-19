@@ -1,0 +1,85 @@
+{
+  "call_id": "CALL-0214",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 214,
+  "timestamp": "2026-09-19T13:43:42.315Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9648,
+  "input_tokens": 1104,
+  "output_tokens": 903,
+  "estimated_cost_usd": 0.011238,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "We had a critical server outage last Friday around 5 PM.",
+        "suggested_correction": "We experienced a critical server outage last Friday around 5 PM.",
+        "reason_ko": "문법적으로 틀린 것은 아니지만, 'experienced'를 사용하면 좀 더 격식 있고 전문적인 어조가 되어 면접이나 업무 설명에 더 적합합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "I thought our database was corrupted, but it turned out to be just an expired SSL certificate.",
+        "suggested_correction": "I initially suspected the database was corrupted, but it turned out to be just an expired SSL certificate.",
+        "reason_ko": "'I thought'보다 'I initially suspected'가 문제 해결 과정에서의 초기 진단 단계를 더 명확하고 전문적으로 표현합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "We fixed it in 30 minutes.",
+        "suggested_correction": "We resolved the issue within 30 minutes.",
+        "reason_ko": "'fixed it'보다 'resolved the issue'가 비즈니스 상황에서 더 자연스럽고 완성도 있는 표현입니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "critical server outage",
+        "meaning_ko": "심각한 서버 장애",
+        "usage_example": "We had a critical server outage last Friday around 5 PM.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "it turned out to be",
+        "meaning_ko": "결국 ~로 밝혀지다",
+        "usage_example": "It turned out to be just an expired SSL certificate.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "identify the root cause",
+        "meaning_ko": "근본 원인을 파악하다",
+        "usage_example": "After investigating the logs, we were able to identify the root cause of the outage.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "escalate the issue",
+        "meaning_ko": "문제를 상급자나 다른 팀에 보고하다",
+        "usage_example": "When the outage started, I immediately escalated the issue to the infrastructure team.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "이번 답변에 팀과의 협업 과정이나 문제 해결 후 재발 방지를 위해 취한 조치를 추가해서 더 완성도 높은 STAR 형식(Situation-Task-Action-Result)의 답변으로 연습해보세요."
+  }
+}

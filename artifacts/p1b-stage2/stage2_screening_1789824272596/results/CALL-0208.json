@@ -1,0 +1,73 @@
+{
+  "call_id": "CALL-0208",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 208,
+  "timestamp": "2026-09-19T13:43:11.788Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-EN-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 8341,
+  "input_tokens": 1099,
+  "output_tokens": 768,
+  "estimated_cost_usd": 0.009878,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "I arrived at JFK airport in New York... wait, not JFK, it was Newark.",
+        "suggested_correction": "I arrived at Newark Airport near New York.",
+        "reason_ko": "자기 정정하는 표현도 자연스럽지만, 더 매끄럽게 말하려면 처음부터 정확한 정보를 말하는 것이 좋습니다. 실제 대화에서는 자기 수정도 괜찮지만 시험이나 발표에서는 깔끔한 문장이 더 좋은 인상을 줍니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "my luggage didn't show up on the carousel",
+        "suggested_correction": "my luggage never showed up on the baggage carousel",
+        "reason_ko": "'never showed up'가 좀 더 강조된 뉘앙스를 주며, 'baggage carousel'이라고 명확히 표현하면 더 자연스럽습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "my luggage never showed up on the carousel",
+        "meaning_ko": "내 짐이 컨베이어 벨트에 나타나지 않았다",
+        "usage_example": "After waiting for an hour, my luggage never showed up on the carousel.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I had to make do without a change of clothes",
+        "meaning_ko": "갈아입을 옷 없이 지내야 했다",
+        "usage_example": "I had to make do without a change of clothes for two days.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "it turned out to be a whole ordeal",
+        "meaning_ko": "알고 보니 정말 힘든 일이었다",
+        "usage_example": "Losing my luggage turned out to be a whole ordeal during the trip.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "다음에는 사건이 일어난 순서를 명확히 하고('First, ... Then, ... Finally, ...'), 그 상황에서 느낀 감정이나 해결 과정을 추가해서 이야기를 더 풍부하게 만들어보세요."
+  }
+}

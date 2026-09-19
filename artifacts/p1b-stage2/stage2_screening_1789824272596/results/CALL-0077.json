@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0077",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 77,
+  "timestamp": "2026-09-19T13:31:28.438Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 428,
+  "input_tokens": 920,
+  "output_tokens": 608,
+  "estimated_cost_usd": 0.001006,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I recently bought a pair of Sony noise-canceling headphones for $300 on Black Friday. It wasn't cheap, but it completely blocks the subway noise during my commute. Overall, it was a worthwhile investment for my daily commute.",
+    "expressions": [
+      {
+        "english_expression": "noise-canceling headphones",
+        "meaning_ko": "소음 제거 헤드폰",
+        "usage_example": "I always wear noise-canceling headphones on flights.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "It wasn't cheap, but...",
+        "meaning_ko": "싸지 않았지만...",
+        "usage_example": "It wasn't cheap, but it was worth every penny.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "worthwhile investment",
+        "meaning_ko": "가치 있는 투자",
+        "usage_example": "Buying a good mattress is a worthwhile investment for your health.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "헤드폰은 보통 두 개(한 쌍)로 이루어져 있어 'a pair of headphones'라고 표현합니다. 단수형 'a headphone'은 잘 쓰지 않습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I recently bought a pair of Sony noise-canceling headphones for $300 on Black Friday.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'It wasn't cheap, but...'는 가격이 부담되었지만 만족한다는 뉘앙스를 전달하는 자연스러운 표현입니다. 이어서 장점을 말하면 좋습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "It wasn't cheap, but it completely blocks the subway noise during my commute.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "마지막에 'Overall, it was a worthwhile investment for my daily commute.'와 같이 구매에 대한 전체적인 평가를 덧붙이면 이야기가 완성됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Overall, it was a worthwhile investment for my daily commute.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What features do you like most about your headphones?"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0186",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 186,
+  "timestamp": "2026-09-19T13:41:11.441Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-17",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2223,
+  "input_tokens": 861,
+  "output_tokens": 730,
+  "estimated_cost_usd": 0.000567,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I love hiking in Bukhansan, especially during spring and autumn. I usually go about four or five times a year, and my favorite part is reaching the summit and eating cup ramen.",
+    "expressions": [
+      {
+        "english_expression": "hiking in Bukhansan",
+        "meaning_ko": "북한산 등산",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I enjoy hiking in Bukhansan whenever the weather is nice."
+      },
+      {
+        "english_expression": "reach the summit",
+        "meaning_ko": "정상을 도달하다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "After a steep climb, we finally reached the summit."
+      },
+      {
+        "english_expression": "cup ramen",
+        "meaning_ko": "컵라면",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "We celebrated by having a hot cup ramen at the top."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "문장이 자연스럽게 이어지도록 순서를 잡았습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I love hiking in Bukhansan, especially during spring and autumn.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"about four or five times a year\"와 같이 빈도 표현을 사용할 때는 전치사 \"about\"을 쓰는 것이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I usually go about four or five times a year, and my favorite part is reaching the summit and eating cup ramen.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"reach the summit\"은 등산에서 정상에 오르는 상황을 말할 때 흔히 쓰이는 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I usually go about four or five times a year, and my favorite part is reaching the summit and eating cup ramen.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "원문에서 \"spring and autumn마다\"는 \"especially during spring and autumn\"으로 자연스럽게 옮겼습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Bukhansan에 spring and autumn마다 hiking 가요.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What other outdoor activities do you enjoy during the seasons?"
+  }
+}

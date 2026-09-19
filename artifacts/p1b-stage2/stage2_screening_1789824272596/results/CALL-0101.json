@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0101",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 101,
+  "timestamp": "2026-09-19T13:33:45.093Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 229,
+  "input_tokens": 943,
+  "output_tokens": 671,
+  "estimated_cost_usd": 0.001088,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last month, I gave an English presentation at an important client meeting. It was originally scheduled for 20 minutes, but with Q&A it actually lasted 40 minutes. Fortunately, I received positive feedback from my boss.",
+    "expressions": [
+      {
+        "english_expression": "gave a presentation",
+        "meaning_ko": "발표를 했다",
+        "usage_example": "I gave a presentation on the new marketing strategy.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "lasted",
+        "meaning_ko": "지속되었다, 걸렸다",
+        "usage_example": "The meeting lasted two hours.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "received positive feedback",
+        "meaning_ko": "긍정적인 피드백을 받았다",
+        "usage_example": "She received positive feedback from her clients.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "발표 경험을 말할 때는 시간과 장소를 먼저 제시하면 자연스러워요. 'Last month'와 'at an important client meeting'으로 시작해 보세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last month, I gave an English presentation at an important client meeting.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'원래 ~였는데'를 영어로 표현할 때 'originally'를 사용하면 좋아요. 'It was originally scheduled for 20 minutes'처럼 말이죠.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was originally scheduled for 20 minutes, but with Q&A it actually lasted 40 minutes.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'~동안 진행됐다'는 'lasted'로 간단히 표현할 수 있어요. 'It lasted 40 minutes'가 자연스러운 문장입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was originally scheduled for 20 minutes, but with Q&A it actually lasted 40 minutes.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'positive feedback'은 '긍정적인 피드백'이라는 뜻으로, 직장에서 자주 쓰이는 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, I received positive feedback from my boss.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you prepare for the presentation, and what did you learn from the experience?"
+  }
+}

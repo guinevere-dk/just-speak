@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0125",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 125,
+  "timestamp": "2026-09-19T13:35:52.132Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 218,
+  "input_tokens": 924,
+  "output_tokens": 618,
+  "estimated_cost_usd": 0.001019,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "These days, I've been studying Spanish with Duolingo. I've kept up my daily streak for over 100 days, and I'm just using the free version, not the paid subscription.",
+    "expressions": [
+      {
+        "english_expression": "keep up a daily streak",
+        "meaning_ko": "매일 연속 기록을 유지하다",
+        "usage_example": "I try to keep up a daily streak on Duolingo by practicing every day.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "the free version",
+        "meaning_ko": "무료 버전",
+        "usage_example": "I only use the free version of this app, so I don't pay anything.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "paid subscription",
+        "meaning_ko": "유료 구독",
+        "usage_example": "I decided not to get a paid subscription because the free plan is enough for me.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "expression_tip",
+        "message_ko": "'daily streak'는 매일 연속으로 목표를 달성한 기록을 의미해요. 'keep up a daily streak'라고 하면 그 기록을 유지한다는 뜻이 돼요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Daily streak 100일 넘었는데, paid subscription은 안 쓰고 free version만 쓰고 있어요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "현재완료 진행형 'I've been studying'을 사용해서 최근까지 계속해 온 공부를 자연스럽게 표현했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "These days, I've been studying Spanish with Duolingo.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 문장에서 어떤 앱을 쓰는지 말하고, 두 번째 문장에서 얼마나 꾸준히 사용했는지와 무료 버전을 쓴다는 추가 정보를 주어 자연스럽게 이어져요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I've kept up my daily streak for over 100 days, and I'm just using the free version, not the paid subscription.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you like most about Duolingo, and have you tried any other language learning apps?"
+  }
+}

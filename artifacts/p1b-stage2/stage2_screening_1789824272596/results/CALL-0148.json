@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0148",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 148,
+  "timestamp": "2026-09-19T13:37:55.562Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-11",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9554,
+  "input_tokens": 1762,
+  "output_tokens": 871,
+  "estimated_cost_usd": 0.012234,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I have a best friend I've known since middle school, so we've been close for about fifteen years now. We're both busy with work these days, so we don't get to meet often. But we still make sure to talk on the phone at least once a month. No matter how much time passes, it feels like nothing has changed between us.",
+    "expressions": [
+      {
+        "english_expression": "a friend I've known since middle school",
+        "meaning_ko": "중학교 때부터 알고 지낸 친구",
+        "usage_example": "I have a friend I've known since middle school who still lives in my hometown.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "talk on the phone at least once a month",
+        "meaning_ko": "적어도 한 달에 한 번은 전화 통화를 하다",
+        "usage_example": "We're far apart now, but we talk on the phone at least once a month.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "we don't get to meet often",
+        "meaning_ko": "자주 못 만나다",
+        "usage_example": "Since we both have busy schedules, we don't get to meet often.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'15년 지기'는 영어로 '15-year friend'라고 직역하기보다, 'a friend I've known for 15 years' 또는 'we've been close for about fifteen years'처럼 기간을 설명하는 문장으로 풀어 쓰는 것이 훨씬 자연스러워요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Middle school 때부터 15년 지기 best friend가 한 명 있어요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'busy해서 often 못 만나지만'처럼 한국어와 영어를 섞어 말했던 부분을 완전한 영어 문장인 'We're both busy these days, so we don't get to meet often'으로 정리하면 더 매끄럽게 들려요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "지금은 둘 다 busy해서 often 못 만나지만, talk on the phone at least once a month는 꼭 해요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "마지막에 우정이 변하지 않았다는 감정적인 마무리 문장을 추가하면 이야기가 더 따뜻하고 완결된 느낌을 줄 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "No matter how much time passes, it feels like nothing has changed between us.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What kinds of things do you usually talk about when you catch up with your friend?"
+  }
+}

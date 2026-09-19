@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0136",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 136,
+  "timestamp": "2026-09-19T13:36:54.978Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-09",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 10071,
+  "input_tokens": 1774,
+  "output_tokens": 848,
+  "estimated_cost_usd": 0.012028,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last summer, I went to Gangneung Beach for a trip, but there was heavy rain and a typhoon warning during my stay. Because of that, we couldn't enter the ocean at all, so we ended up staying in our hotel room and watching Netflix the whole time. It was disappointing because I had really been looking forward to swimming, but looking back, it's actually a pretty funny and memorable story now. I learned that when you travel, it's always good to have a backup plan in case the weather doesn't cooperate.",
+    "expressions": [
+      {
+        "english_expression": "typhoon warning",
+        "meaning_ko": "태풍 경보",
+        "usage_example": "The government issued a typhoon warning for the coastal areas.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "end up doing something",
+        "meaning_ko": "결국 ~하게 되다",
+        "usage_example": "We ended up staying inside all day because of the storm.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "have a backup plan",
+        "meaning_ko": "대안(플랜 B)을 마련해두다",
+        "usage_example": "It's smart to have a backup plan when traveling during rainy season.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'Ocean에는 절대 enter 못 하고'는 콩글리시 어순이에요. 영어에서는 'we couldn't enter the ocean at all'처럼 주어와 동사를 명확히 배치해야 자연스러워요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Ocean에는 절대 enter 못 하고 hotel room에서 Netflix만 봤습니다.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "단순히 사실 나열보다 그 상황에서 느낀 감정(실망감)과 지금 돌아봤을 때의 생각을 덧붙이면 이야기가 더 풍부해져요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was disappointing because I had really been looking forward to swimming, but looking back, it's actually a pretty funny and memorable story now.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "경험에서 배운 점을 마지막에 한 문장으로 정리하면 답변이 더 완결된 느낌을 줘요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I learned that when you travel, it's always good to have a backup plan in case the weather doesn't cooperate.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you ever changed your travel plans completely because of bad weather?"
+  }
+}

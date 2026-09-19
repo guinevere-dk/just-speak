@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0118",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 118,
+  "timestamp": "2026-09-19T13:35:17.253Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9048,
+  "input_tokens": 1744,
+  "output_tokens": 809,
+  "estimated_cost_usd": 0.011578,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "To stay healthy, I go to the gym three times a week to do weight training. I'm too scared to lift heavy weights, though, so I mostly stick to light dumbbells and stretching. I feel like this routine helps me stay active without risking injury. Besides that, I also try to eat balanced meals and get enough sleep every night.",
+    "expressions": [
+      {
+        "english_expression": "stick to",
+        "meaning_ko": "~을 고수하다, 계속하다",
+        "usage_example": "I try to stick to a healthy diet during the week.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "too scared to do something",
+        "meaning_ko": "~하기에는 너무 무서운",
+        "usage_example": "I'm too scared to try bungee jumping.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "weight training",
+        "meaning_ko": "근력 운동, 웨이트 트레이닝",
+        "usage_example": "He does weight training every morning before work.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'Heavy weights는 무서워서 절대 안 들고'는 영어로 'I'm too scared to lift heavy weights'처럼 'too ~ to' 구문을 사용하면 더 자연스럽습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Heavy weights는 무서워서 절대 안 들고, light dumbbell이랑 stretching 위주로 해요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "운동 루틴을 설명한 후 그 이유나 느낀 점을 덧붙이면 이야기가 더 풍부해집니다. 예를 들어 부상을 피하면서도 활동적으로 지낼 수 있다는 점을 언급해보세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I feel like this routine helps me stay active without risking injury.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'weight training'이라는 표현을 잘 사용하셨어요. 이는 헬스장에서 하는 근력 운동을 자연스럽게 표현하는 방법입니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I go to the gym 3 times a week for weight training.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What made you decide to focus on light weights and stretching instead of heavy lifting?"
+  }
+}

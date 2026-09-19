@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0147",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 147,
+  "timestamp": "2026-09-19T13:37:45.797Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-11",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5757,
+  "input_tokens": 1377,
+  "output_tokens": 592,
+  "estimated_cost_usd": 0.004337,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I have a best friend whom I've known since middle school for 15 years. Even though we are both busy now and can't meet often, we make sure to talk on the phone at least once a month. This friendship is very important to me because we've shared so many memories and experiences over the years.",
+    "expressions": [
+      {
+        "english_expression": "best friend",
+        "meaning_ko": "가장 친한 친구",
+        "usage_example": "She has been my best friend since childhood.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "talk on the phone",
+        "meaning_ko": "전화로 대화하다",
+        "usage_example": "We try to talk on the phone at least once a week to stay connected.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "shared memories",
+        "meaning_ko": "공유한 추억들",
+        "usage_example": "We have shared so many memories from our school days.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "expression_tip",
+        "message_ko": "'often'을 사용할 때는 일반적으로 동사 앞에 배치하는 것이 자연스럽습니다. 예를 들어 'can't often meet' 또는 'often can't meet' 형태로 사용하면 더 자연스럽습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "지금은 둘 다 busy해서 often 못 만나지만, talk on the phone at least once a month는 꼭 해요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "15년 지기 친구라는 점을 강조한 후, 현재 어떻게 연락을 유지하는지 설명하고, 그 우정이 왜 중요한지 덧붙이는 구조가 좋습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "This friendship is very important to me because we've shared so many memories and experiences over the years.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'at least once a month'는 빈도를 나타내는 시간 표현으로 문장 끝에 위치하는 것이 자연스럽습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "지금은 둘 다 busy해서 often 못 만나지만, talk on the phone at least once a month는 꼭 해요.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What's a favorite memory you share with this friend from your school days?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0036",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 36,
+  "timestamp": "2026-09-19T13:27:39.570Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1856,
+  "input_tokens": 873,
+  "output_tokens": 588,
+  "estimated_cost_usd": 0.000484,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite hobby is swimming, and I usually go to the pool on weekends. I swim for about an hour each time, mostly using the freestyle and backstroke because I haven't mastered the butterfly yet. I never participate in competitions; I just enjoy the exercise and the feeling of being in the water.",
+    "expressions": [
+      {
+        "english_expression": "go to the pool",
+        "meaning_ko": "수영장에 가다",
+        "usage_example": "I go to the pool every Saturday morning.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "master the butterfly",
+        "meaning_ko": "접영을 완전히 익히다",
+        "usage_example": "I haven't mastered the butterfly stroke yet.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "never participate in competitions",
+        "meaning_ko": "경기에 절대 참가하지 않다",
+        "usage_example": "I never participate in competitions; I just swim for fun.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 취미와 언제 하는지를 자연스럽게 연결해 주세요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "주말마다 수영을 1시간씩 하는데요, 접영은 아직 전혀 못 하고 자유형이랑 배영만 할 줄 알아요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"I haven't mastered the butterfly yet\"에서 현재완료를 사용해 현재까지 못한 상태를 표현했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I swim for about an hour each time, mostly using the freestyle and backstroke because I haven't mastered the butterfly yet.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"never participate in competitions\"은 부정적인 의미 없이 자신의 선택을 부드럽게 말할 때 유용합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I never participate in competitions; I just enjoy the exercise and the feeling of being in the water.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you enjoy most about swimming, and how did you first get interested in it?"
+  }
+}

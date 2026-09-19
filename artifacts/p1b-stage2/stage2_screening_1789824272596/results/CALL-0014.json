@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0014",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 14,
+  "timestamp": "2026-09-19T13:25:47.958Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5502,
+  "input_tokens": 703,
+  "output_tokens": 415,
+  "estimated_cost_usd": 0.011112,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I usually wake up at 7 a.m. and take my dog for a 20-minute walk. Then I take the subway to work. It's always so crowded, so my commute is pretty exhausting.",
+    "expressions": [
+      {
+        "english_expression": "take my dog for a walk",
+        "meaning_ko": "강아지를 산책시키다",
+        "usage_example": "I take my dog for a walk every morning.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "take the subway to work",
+        "meaning_ko": "지하철로 출근하다",
+        "usage_example": "I usually take the subway to work on weekdays.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "my commute is pretty exhausting",
+        "meaning_ko": "출퇴근길이 꽤 힘들다",
+        "usage_example": "The trains are packed, so my commute is pretty exhausting.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "기상과 산책, 출근 순서로 말하면 평일 아침 일과가 자연스럽게 이어져요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I usually wake up at 7 a.m. and take my dog for a 20-minute walk.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "교통수단으로 출근한다고 말할 때는 ‘take + 교통수단 + to work’ 구조를 활용하면 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Then I take the subway to work.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "지하철의 상태는 ‘crowded’로, 그로 인해 내가 느끼는 피로는 ‘exhausting’으로 표현하면 원인과 결과가 명확해져요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It's always so crowded, so my commute is pretty exhausting.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you usually do after work?"
+  }
+}

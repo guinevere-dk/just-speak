@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0120",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 120,
+  "timestamp": "2026-09-19T13:35:22.341Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1902,
+  "input_tokens": 859,
+  "output_tokens": 584,
+  "estimated_cost_usd": 0.000479,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I try to stay healthy by working out regularly. I go to the gym three times a week, focusing on light dumbbells and stretching instead of heavy weights. In addition to exercise, I make sure to eat balanced meals and get enough sleep.",
+    "expressions": [
+      {
+        "english_expression": "focus on",
+        "meaning_ko": "중점적으로 하다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I focus on light dumbbells and stretching during my workouts."
+      },
+      {
+        "english_expression": "make sure to",
+        "meaning_ko": "확실히 하다, 신경 쓰다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I make sure to eat balanced meals and get enough sleep."
+      },
+      {
+        "english_expression": "regularly",
+        "meaning_ko": "규칙적으로",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I try to stay healthy by working out regularly."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 건강을 유지하려는 전반적인 목표를 제시합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I try to stay healthy by working out regularly.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"light dumbbells and stretching\"처럼 복수 명사를 나열할 때는 \"and\" 앞에 쉼표를 쓰지 않아도 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I go to the gym three times a week, focusing on light dumbbells and stretching instead of heavy weights.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"focus on\"은 어떤 활동에 중점을 둔다는 의미로, \"I focus on light dumbbells...\"처럼 쓰면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I go to the gym three times a week, focusing on light dumbbells and stretching instead of heavy weights.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What other habits do you think are important for keeping healthy besides exercise?"
+  }
+}

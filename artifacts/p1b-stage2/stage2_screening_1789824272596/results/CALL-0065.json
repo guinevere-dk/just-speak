@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0065",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 65,
+  "timestamp": "2026-09-19T13:30:27.560Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 213,
+  "input_tokens": 916,
+  "output_tokens": 609,
+  "estimated_cost_usd": 0.001006,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I really enjoy watching movies by Christopher Nolan, such as Inception and Oppenheimer. However, I can't stand romantic comedies because they are too predictable for me.",
+    "expressions": [
+      {
+        "english_expression": "can't stand",
+        "meaning_ko": "참을 수 없다, 몹시 싫어하다",
+        "usage_example": "I can't stand horror movies; they give me nightmares.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "predictable",
+        "meaning_ko": "예측 가능한, 뻔한",
+        "usage_example": "The plot was so predictable that I guessed the ending in the first 10 minutes.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "such as",
+        "meaning_ko": "예를 들어, ~와 같은",
+        "usage_example": "I like many genres, such as action, comedy, and drama.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "영화 취향을 말할 때 'I really enjoy watching movies by [감독]'과 같이 구체적인 감독을 언급하면 대화가 더 풍부해져요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I really love Christopher Nolan films like Inception and Oppenheimer, but I can't stand romantic comedies.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'can't stand'는 동명사(-ing)와 함께 사용되어 'I can't stand romantic comedies'처럼 목적어로 바로 명사를 취할 수 있어요. 여기서는 'romantic comedies'가 목적어로 쓰였어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I really love Christopher Nolan films like Inception and Oppenheimer, but I can't stand romantic comedies.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'too predictable for me'는 '나에게 너무 뻔하다'라는 뜻으로, 영화나 이야기에 대한 부정적인 의견을 표현할 때 유용해요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "They are just too predictable for me.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What's your favorite movie by Christopher Nolan and why?"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "call_id": "CALL-0215",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 215,
+  "timestamp": "2026-09-19T13:43:45.673Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 306,
+  "input_tokens": 568,
+  "output_tokens": 725,
+  "estimated_cost_usd": 0.00104,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "We had a critical server outage last Friday around 5 PM.",
+        "suggested_correction": "We experienced a critical server outage last Friday around 5 PM.",
+        "reason_ko": "'had'도 틀리진 않지만, 공식적인 업무 상황에서는 'experienced'가 더 격식 있고 전문적인 느낌을 줍니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "I thought our database was corrupted, but it turned out to be just an expired SSL certificate.",
+        "suggested_correction": "I initially thought our database was corrupted, but it turned out to be just an expired SSL certificate.",
+        "reason_ko": "'initially'를 추가하면 처음의 오해와 실제 원인을 더 명확하게 대비시켜 줍니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "We fixed it in 30 minutes.",
+        "suggested_correction": "We resolved it within 30 minutes.",
+        "reason_ko": "'fixed' 대신 'resolved'를 사용하면 더 전문적으로 들리고, 'in'보다 'within'이 시간 제한을 강조합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "It turned out to be an expired SSL certificate.",
+        "meaning_ko": "알고 보니 만료된 SSL 인증서였습니다.",
+        "usage_example": "The issue wasn't the database; it turned out to be an expired SSL certificate.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "We resolved the issue within 30 minutes.",
+        "meaning_ko": "우리는 30분 이내에 문제를 해결했습니다.",
+        "usage_example": "After diagnosing the root cause, we resolved the issue within 30 minutes.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "I initially suspected a database corruption, but it was just an expired SSL certificate.",
+        "meaning_ko": "처음에는 데이터베이스 손상을 의심했지만, 단지 만료된 SSL 인증서였습니다.",
+        "usage_example": "I initially suspected a database corruption, but it was just an expired SSL certificate.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "We quickly identified the root cause and fixed it in half an hour.",
+        "meaning_ko": "우리는 신속하게 근본 원인을 파악하고 30분 만에 해결했습니다.",
+        "usage_example": "We quickly identified the root cause and fixed it in half an hour.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "이번에는 문제를 해결한 후 어떤 교훈을 얻었는지, 재발 방지를 위해 어떤 조치를 취했는지도 말해보세요."
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0152",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 152,
+  "timestamp": "2026-09-19T13:38:11.572Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-12",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6232,
+  "input_tokens": 718,
+  "output_tokens": 478,
+  "estimated_cost_usd": 0.012432,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "The last movie I watched in a theater was Dune: Part Two. I saw it in IMAX at CGV Yongsan. The ticket was 25,000 won, and I spent almost 40,000 won in total, including snacks. It was pretty expensive, but the sound effects were absolutely mind-blowing. The IMAX experience made the movie even more immersive, so I think it was worth the money.",
+    "expressions": [
+      {
+        "english_expression": "in total, including snacks",
+        "meaning_ko": "간식값까지 포함해서 총",
+        "usage_example": "I spent almost 40,000 won in total, including snacks.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "absolutely mind-blowing",
+        "meaning_ko": "정말 엄청나게 놀라운",
+        "usage_example": "The sound effects were absolutely mind-blowing.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "worth the money",
+        "meaning_ko": "돈이 아깝지 않은, 가격만큼 가치가 있는",
+        "usage_example": "The IMAX experience was worth the money.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "영화 제목과 관람 장소를 먼저 소개한 뒤, 비용과 감상을 말하도록 구성해 자연스러운 흐름을 만들었어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The last movie I watched in a theater was Dune: Part Two.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거에 극장에서 본 경험이므로 동사는 과거형인 'watched', 'saw', 'spent'를 사용하는 것이 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The ticket was 25,000 won, and I spent almost 40,000 won in total, including snacks.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'mind-blowing'은 소리나 영상처럼 매우 강렬하고 인상적인 경험을 표현할 때 아주 자연스러워요. 강조하려면 앞에 'absolutely'를 붙일 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was pretty expensive, but the sound effects were absolutely mind-blowing.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What was your favorite scene in Dune: Part Two, and why?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0039",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 39,
+  "timestamp": "2026-09-19T13:27:55.749Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6082,
+  "input_tokens": 1380,
+  "output_tokens": 597,
+  "estimated_cost_usd": 0.004365,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I live alone in a one-room officetel. The room is quite small, but I have a nice view of the Han River right in front of my apartment. In the evening, when I have a can of beer, the view is really nice.",
+    "expressions": [
+      {
+        "english_expression": "officetel",
+        "meaning_ko": "오피스텔 (사무실과 주거 공간이 결합된 건물)",
+        "usage_example": "I moved into an officetel near the train station because it's convenient for commuting.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "have a view of",
+        "meaning_ko": "~이 보이다, ~의 전망이 있다",
+        "usage_example": "Our new house has a beautiful view of the mountains.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "in the evening",
+        "meaning_ko": "저녁에, 밤에",
+        "usage_example": "In the evening, I like to relax on my balcony with a cup of tea.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "당신의 이야기가 자연스럽게 공간의 크기와 그 공간의 장점(한강 전망)으로 이어집니다. 좋은 구성입니다!",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The room is quite small, but I have a nice view of the Han River right in front of my apartment.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'officetel'은 한국식 주거 형태이므로 영어권 청자에게 설명하면 좋습니다. 'one-room officetel'이라고 표현하면 명확합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I live alone in a one-room officetel.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'밤에 맥주를 마실 때'는 'in the evening, when I have a can of beer'로 표현하여 시간대와 행동을 자연스럽게 연결했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "In the evening, when I have a can of beer, the view is really nice.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What is your favorite spot or time in your apartment to relax or enjoy the view?"
+  }
+}

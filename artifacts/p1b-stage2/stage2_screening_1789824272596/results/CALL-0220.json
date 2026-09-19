@@ -1,0 +1,73 @@
+{
+  "call_id": "CALL-0220",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 220,
+  "timestamp": "2026-09-19T13:44:15.115Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9982,
+  "input_tokens": 1110,
+  "output_tokens": 944,
+  "estimated_cost_usd": 0.01166,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "partially_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "I went to Italy... 아니, 가려고 비행기랑 hotel 다 예약했는데, 갑자기 COVID 때문에 canceled 됐어요. 그래서 결국 못 갔습니다.",
+        "suggested_correction": "I was planning to go to Italy. I had already booked the flight and hotel, but the trip suddenly got canceled because of COVID. So in the end, I couldn't go.",
+        "reason_ko": "영어 문장을 완성하지 않고 중간에 한국어로 전환하셨습니다. 전체 내용을 영어로 표현하는 연습이 필요합니다. 'was planning to'는 계획했지만 실행하지 못한 상황을 표현할 때 적합하며, 'had already booked'는 취소 이전에 완료된 예약을 나타내는 과거완료 시제입니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "갑자기 COVID 때문에 canceled 됐어요",
+        "suggested_correction": "the trip got canceled due to COVID",
+        "reason_ko": "'due to'는 격식 있는 원인 표현으로 'because of'보다 조금 더 자연스러운 문어체적 뉘앙스를 줄 수 있습니다. 또한 '갑자기'는 'suddenly'로 명확히 표현하면 좋습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I was all set to go, but then everything fell apart.",
+        "meaning_ko": "모든 준비를 마쳤지만 결국 계획이 틀어졌다",
+        "usage_example": "I was all set to go to Italy, but then everything fell apart because of COVID.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "had already booked",
+        "meaning_ko": "이미 예약을 완료한 상태였다 (과거완료 시제)",
+        "usage_example": "I had already booked the flight and hotel before the trip got canceled.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "ended up not going",
+        "meaning_ko": "결국 가지 못했다",
+        "usage_example": "Because of the sudden cancellation, I ended up not going on the trip.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "다음에는 문장을 끝까지 영어로 완성하는 연습을 해보세요. 특히 '계획했지만 이루어지지 않은 상황'을 표현할 때 'was planning to', 'had already + 과거분사', 'ended up + -ing' 같은 표현을 활용하면 더 자연스럽고 완성도 높은 스토리텔링이 가능합니다."
+  }
+}

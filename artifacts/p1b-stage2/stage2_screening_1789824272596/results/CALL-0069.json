@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0069",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 69,
+  "timestamp": "2026-09-19T13:30:45.233Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6288,
+  "input_tokens": 1350,
+  "output_tokens": 683,
+  "estimated_cost_usd": 0.004765,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "On weekends, I usually wake up around 10 AM on Sundays. I brew some pour-over coffee and spend about 3 hours reading books. It's nothing special, just a relaxing way to spend my free time.",
+    "expressions": [
+      {
+        "english_expression": "pour-over coffee",
+        "meaning_ko": "핸드드립 커피, 손으로 직접 부어서 만드는 커피",
+        "usage_example": "I enjoy making pour-over coffee in the morning because it's a mindful ritual.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "spend time doing something",
+        "meaning_ko": "~하면서 시간을 보내다",
+        "usage_example": "I like to spend time reading books on the weekend.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "nothing special",
+        "meaning_ko": "특별한 것은 없고, 평범한",
+        "usage_example": "My weekend plans are nothing special—just relaxing at home.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "당신의 주말 일과를 시간 순서대로 자연스럽게 연결했습니다. 아침에 일어나는 것부터 커피를 마시고 책을 읽는 활동까지 순서대로 설명하면 리스너가 이해하기 쉽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "On weekends, I usually wake up around 10 AM on Sundays.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "pour-over coffee는 핸드드립 커피를 지칭하는 자연스러운 표현입니다. 이는 당신의 개성을 드러내는 좋은 디테일입니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I brew some pour-over coffee and read books for like 3 hours...",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"spend about 3 hours reading\"는 '약 3시간을 책을 읽으면서 보낸다'는 의미로 자연스럽습니다. 'for like 3 hours'보다 더 자연스러운 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I brew some pour-over coffee and spend about 3 hours reading books.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Do you have any favorite book genres or authors that you usually read on weekends?"
+  }
+}

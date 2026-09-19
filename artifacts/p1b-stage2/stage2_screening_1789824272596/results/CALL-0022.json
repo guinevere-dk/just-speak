@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0022",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 22,
+  "timestamp": "2026-09-19T13:26:33.534Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9507,
+  "input_tokens": 1814,
+  "output_tokens": 866,
+  "estimated_cost_usd": 0.012288,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "A week after I bought my new phone, I accidentally dropped it, and I thought the screen was completely shattered. I was really panicking because I assumed I'd have to pay for a full screen replacement. But when I took it to the service center, it turned out that only the screen protector was cracked, not the actual screen. So in the end, I didn't have to spend any money at all. It was such a relief, and now I'm way more careful with my phone.",
+    "expressions": [
+      {
+        "english_expression": "I thought the screen was completely shattered",
+        "meaning_ko": "액정이 완전히 나간 줄 알았다",
+        "usage_example": "I dropped my laptop and thought the screen was completely shattered, but it was fine.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "it turned out that",
+        "meaning_ko": "알고 보니 ~였다",
+        "usage_example": "It turned out that the problem was just a loose cable, not the motherboard.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I didn't have to spend any money at all",
+        "meaning_ko": "돈이 하나도 안 들었다",
+        "usage_example": "Luckily, the repair was covered under warranty, so I didn't have to spend any money at all.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "놀랐던 감정을 표현하는 문장을 하나 추가하면 이야기에 긴장감이 생기고 듣는 사람이 더 몰입할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was really panicking because I assumed I'd have to pay for a full screen replacement.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'액정이 아니라 보호필름만'처럼 대조되는 내용을 말할 때는 'it turned out that A, not B' 구조를 쓰면 자연스럽게 반전을 전달할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "But when I took it to the service center, it turned out that only the screen protector was cracked, not the actual screen.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'돈이 하나도 안 들었다'는 표현은 'I didn't have to spend any money at all'로 표현하면 원어민처럼 자연스럽게 들려요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "그래서 돈은 하나도 안 들었습니다.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "Have you ever had a more serious phone or computer problem that actually cost you money to fix?"
+  }
+}

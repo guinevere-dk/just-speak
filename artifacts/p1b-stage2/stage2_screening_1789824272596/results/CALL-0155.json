@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0155",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 155,
+  "timestamp": "2026-09-19T13:38:30.957Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-12",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 214,
+  "input_tokens": 951,
+  "output_tokens": 731,
+  "estimated_cost_usd": 0.001162,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "The last movie I watched in a theater was Dune 2 at CGV Yongsan in IMAX. The ticket alone cost 25,000 won, which felt pretty steep at first. But honestly, once I added snacks, I ended up spending almost 40,000 won in total. Still, the sound effects were absolutely mind-blowing, so I think it was worth every penny.",
+    "expressions": [
+      {
+        "english_expression": "mind-blowing",
+        "meaning_ko": "정말 놀라운, 충격적으로 대단한",
+        "usage_example": "The visuals in that movie were mind-blowing.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "worth every penny",
+        "meaning_ko": "돈이 아깝지 않은, 그만한 가치가 있는",
+        "usage_example": "The IMAX experience was expensive but worth every penny.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "end up spending",
+        "meaning_ko": "결국 (돈을) 쓰게 되다",
+        "usage_example": "I always end up spending too much on snacks at the movies.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "영화관 경험을 말할 때는 'The last movie I watched...'로 시작하면 질문에 자연스럽게 답할 수 있어요. 그다음 장소·영화·포맷을 한 문장에 담으면 깔끔합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The last movie I watched in a theater was Dune 2 at CGV Yongsan in IMAX.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'25,000 won이라...'처럼 가격을 말할 때는 'cost 25,000 won' 또는 'the ticket alone cost...'처럼 동사 cost를 쓰면 자연스러워요. 'which felt pretty steep'은 가격이 부담됐다는 뉘앙스를 더해줍니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The ticket alone cost 25,000 won, which felt pretty steep at first.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'거의 40,000 won 썼는데'는 'I ended up spending almost 40,000 won'으로 표현하면 '결국 쓰게 됐다'는 흐름이 살아나요. snacks까지 합쳐서라는 의미는 'once I added snacks'로 자연스럽게 연결할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "But honestly, once I added snacks, I ended up spending almost 40,000 won in total.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "Would you go see another movie in IMAX even if it costs that much?"
+  }
+}

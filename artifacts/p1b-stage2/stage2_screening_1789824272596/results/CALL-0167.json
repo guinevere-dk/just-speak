@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0167",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 167,
+  "timestamp": "2026-09-19T13:39:33.709Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-14",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 204,
+  "input_tokens": 949,
+  "output_tokens": 646,
+  "estimated_cost_usd": 0.00106,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "As soon as I get home from work, I take a quick shower. After that, I change into comfortable clothes. By the time I'm done, it's usually around 8 PM. Since I'm too tired to cook, I just order delivery food for dinner.",
+    "expressions": [
+      {
+        "english_expression": "as soon as I get home",
+        "meaning_ko": "집에 도착하자마자",
+        "usage_example": "As soon as I get home, I put my bag down and relax.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "take a quick shower",
+        "meaning_ko": "간단히 샤워하다",
+        "usage_example": "I always take a quick shower after the gym.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "order delivery food",
+        "meaning_ko": "배달 음식을 시키다",
+        "usage_example": "We were too lazy to cook, so we ordered delivery food.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "이야기를 시간 순서대로 자연스럽게 연결하고 있어요. 'As soon as ~', 'After that ~', 'By the time ~' 같은 연결 표현을 쓰면 흐름이 훨씬 매끄러워집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "As soon as I get home from work, I take a quick shower.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'take a quick shower'는 원어민이 정말 자주 쓰는 표현이에요. 'take a shower'보다 짧고 캐주얼한 느낌을 줍니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "As soon as I get home from work, I take a quick shower.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'too tired to cook'는 'to부정사'를 이용한 표현으로, '요리할 수 없을 만큼 피곤하다'라는 뜻이에요. 이유를 자연스럽게 설명할 때 유용합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Since I'm too tired to cook, I just order delivery food for dinner.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What kind of delivery food do you usually order, and do you have a favorite?"
+  }
+}

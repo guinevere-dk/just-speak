@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0078",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 78,
+  "timestamp": "2026-09-19T13:31:31.197Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2553,
+  "input_tokens": 853,
+  "output_tokens": 924,
+  "estimated_cost_usd": 0.000682,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I recently splurged on a pair of Sony noise‑canceling headphones for $300 during the Black Friday sales. They’re definitely not cheap, but they completely block out the rumble of the subway on my daily commute. I’ve been using them every day, and the sound quality makes the investment totally worth it.",
+    "expressions": [
+      {
+        "english_expression": "splurged on",
+        "meaning_ko": "큰 돈을 쓰다, 마음껏 사다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I splurged on a new laptop last weekend."
+      },
+      {
+        "english_expression": "noise‑canceling",
+        "meaning_ko": "소음 차단(기능)이라는 뜻",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "She bought a noise‑canceling earbud for her flights."
+      },
+      {
+        "english_expression": "block out",
+        "meaning_ko": "완전히 차단하다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The curtains block out the street lights."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "서두에 구매한 물건과 가격을 명확히 제시하면 이야기가 자연스럽게 이어집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I recently splurged on a pair of Sony noise‑canceling headphones for $300 during the Black Friday sales.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"splurged on\"은 큰 돈을 쓰다 라는 뜻으로, 구매 동기를 강조할 때 쓸 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I recently splurged on a pair of Sony noise‑canceling headphones for $300 during the Black Friday sales.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"block out\"는 소리를 완전히 차단한다는 뜻이며, 전치사 without 필요 없어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "They’re definitely not cheap, but they completely block out the rumble of the subway on my daily commute.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What features are most important to you when choosing headphones?"
+  }
+}

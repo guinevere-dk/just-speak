@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0100",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 100,
+  "timestamp": "2026-09-19T13:33:41.874Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 11897,
+  "input_tokens": 1785,
+  "output_tokens": 1000,
+  "estimated_cost_usd": 0.01357,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last month, I gave an English presentation during an important client meeting. The presentation itself was originally supposed to be 20 minutes long. But including the Q&A session, it actually lasted about 40 minutes. Fortunately, I received positive feedback from my boss afterward. It was a great learning experience for me because it pushed me to communicate clearly under pressure.",
+    "expressions": [
+      {
+        "english_expression": "gave a presentation",
+        "meaning_ko": "발표를 했다",
+        "usage_example": "I gave a presentation to the entire marketing team last week.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "including the Q&A session",
+        "meaning_ko": "질의응답 시간을 포함하여",
+        "usage_example": "Including the Q&A session, the meeting ran for almost two hours.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "received positive feedback",
+        "meaning_ko": "긍정적인 피드백을 받았다",
+        "usage_example": "She received positive feedback from her manager after the project launch.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "발표의 배경(언제, 어디서)을 먼저 제시한 첫 문장이 좋은 도입부 역할을 합니다. 이 구조를 유지하면 청자가 상황을 쉽게 이해할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last month, I gave an English presentation during an important client meeting.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "원래 문장에서 '아니'라고 정정하는 부분은 구어체에서는 자연스럽지만, 발표형 답변에서는 'But' 또는 'However'로 자연스럽게 흐름을 바꿔주는 것이 더 매끄럽습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "아니, Q&A까지 합쳐서 40분 동안 진행됐고, 다행히 boss한테 positive feedback을 받았습니다.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'positive feedback을 받았다'는 표현은 실제 사용하신 좋은 표현이라 그대로 살려서 'received positive feedback'으로 자연스럽게 완성했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, I received positive feedback from my boss afterward.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "마지막에 느낀 점이나 배운 점을 한 문장 추가하면 이야기가 더 완결된 느낌을 줍니다. 이런 마무리 문장은 면접이나 스피킹 시험에서 좋은 인상을 남깁니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was a great learning experience for me because it pushed me to communicate clearly under pressure.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "발표를 준비하면서 가장 어려웠던 점은 무엇이었나요?"
+  }
+}

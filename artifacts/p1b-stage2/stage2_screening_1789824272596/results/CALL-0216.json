@@ -1,0 +1,73 @@
+{
+  "call_id": "CALL-0216",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 216,
+  "timestamp": "2026-09-19T13:43:47.622Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1734,
+  "input_tokens": 537,
+  "output_tokens": 526,
+  "estimated_cost_usd": 0.000396,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "I thought our database was corrupted, but it turned out to be just an expired SSL certificate.",
+        "suggested_correction": "I thought our database was corrupted, but it turned out that the SSL certificate had simply expired.",
+        "reason_ko": "‘it turned out to be just’보다 ‘it turned out that … had simply’가 더 자연스럽고 문법적으로 정확합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "We fixed it in 30 minutes.",
+        "suggested_correction": "We resolved the issue within 30 minutes.",
+        "reason_ko": "‘fixed it’보다 ‘resolved the issue’가 상황을 더 정확히 설명합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "We experienced a critical server outage",
+        "meaning_ko": "중대한 서버 장애가 발생했다",
+        "usage_example": "We experienced a critical server outage last Friday at 5 PM.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "The root cause was an expired SSL certificate",
+        "meaning_ko": "근본 원인은 만료된 SSL 인증서였다",
+        "usage_example": "After investigation, we discovered that the root cause was an expired SSL certificate.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I coordinated with the team to restore service quickly",
+        "meaning_ko": "팀과 협조해 신속히 서비스를 복구했다",
+        "usage_example": "I coordinated with the team to restore service quickly, and we were back online within half an hour.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "Describe the steps you took to communicate the incident to stakeholders and how you prevented similar issues in the future."
+  }
+}

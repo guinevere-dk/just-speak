@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0183",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 183,
+  "timestamp": "2026-09-19T13:40:56.131Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-17",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5784,
+  "input_tokens": 1368,
+  "output_tokens": 573,
+  "estimated_cost_usd": 0.004233,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I enjoy hiking in Bukhansan, especially during spring and autumn. I go there about four or five times a year. My favorite part is reaching the summit and eating cup ramen there.",
+    "expressions": [
+      {
+        "english_expression": "my favorite part",
+        "meaning_ko": "가장 좋아하는 부분",
+        "usage_example": "The best part of traveling is meeting new people, so that's my favorite part of the experience.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "reach the summit",
+        "meaning_ko": "정상에 도달하다",
+        "usage_example": "After a long hike, we finally reached the summit and could see the beautiful view.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "go hiking",
+        "meaning_ko": "하이킹을 가다",
+        "usage_example": "I like to go hiking on weekends to stay active and enjoy nature.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "산 이름과 계절을 함께 언급하여 활동의 맥락을 명확히 하는 좋은 시작입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I enjoy hiking in Bukhansan, especially during spring and autumn.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'my favorite part'는 사용자 이야기에서 나온 자연스러운 표현으로, 무엇이 당신을 가장 즐겁게 하는지 효과적으로 전달합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite part is reaching the summit and eating cup ramen there.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "빈도를 표현할 때 'about four or five times a year'는 자연스럽고 정확한 방식입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I go there about four or five times a year.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you usually bring with you when you go hiking, besides cup ramen?"
+  }
+}

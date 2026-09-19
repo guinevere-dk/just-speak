@@ -1,0 +1,66 @@
+{
+  "call_id": "CALL-0213",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 213,
+  "timestamp": "2026-09-19T13:43:32.450Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3358,
+  "input_tokens": 901,
+  "output_tokens": 417,
+  "estimated_cost_usd": 0.002986,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [],
+    "better_expressions": [
+      {
+        "english_expression": "We experienced a critical server outage",
+        "meaning_ko": "심각한 서버 장애를 경험했다",
+        "usage_example": "We experienced a critical server outage that affected all our users.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I initially suspected that our database was corrupted",
+        "meaning_ko": "처음에는 우리 데이터베이스가 손상되었다고 의심했다",
+        "usage_example": "I initially suspected that our database was corrupted, but the real issue was different.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "It turned out to be an expired SSL certificate",
+        "meaning_ko": "만료된 SSL 인증서였던 것으로 밝혀졌다",
+        "usage_example": "The problem turned out to be an expired SSL certificate preventing secure connections.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "We resolved the issue in 30 minutes",
+        "meaning_ko": "30분 안에 문제를 해결했다",
+        "usage_example": "We resolved the issue in 30 minutes by renewing the certificate.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "To make your response even stronger, you could add more detail about the specific steps you took to diagnose and fix the problem, or describe how you communicated with your team or stakeholders during the outage. You might also mention what you learned from this experience to prevent similar issues in the future."
+  }
+}

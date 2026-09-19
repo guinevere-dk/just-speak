@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0181",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 181,
+  "timestamp": "2026-09-19T13:40:44.162Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-17",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3478,
+  "input_tokens": 700,
+  "output_tokens": 413,
+  "estimated_cost_usd": 0.000636,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I go hiking on Bukhansan Mountain every spring and fall. I usually go about four or five times a year. My favorite part is reaching the summit and eating a cup of ramen. The view from the top makes the hike feel especially rewarding.",
+    "expressions": [
+      {
+        "english_expression": "go hiking on Bukhansan Mountain",
+        "meaning_ko": "북한산에 하이킹을 가다",
+        "usage_example": "I go hiking on Bukhansan Mountain every spring and fall.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "reach the summit",
+        "meaning_ko": "정상에 도착하다",
+        "usage_example": "My favorite part is reaching the summit.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "feel especially rewarding",
+        "meaning_ko": "특히 보람 있게 느껴지다",
+        "usage_example": "The view from the top makes the hike feel especially rewarding.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "계절마다 반복하는 습관은 현재 시제와 every spring and fall을 사용해 표현합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I go hiking on Bukhansan Mountain every spring and fall.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘정상에 도착하다’는 arrive at the summit보다 reach the summit이라고 하면 더 자연스럽고 간결합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite part is reaching the summit and eating a cup of ramen.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "활동, 빈도, 가장 좋아하는 순간, 그 이유 순서로 말해 이야기의 흐름이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The view from the top makes the hike feel especially rewarding.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Who do you usually go hiking with, and how long does it take to reach the summit?"
+  }
+}

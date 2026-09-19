@@ -971,3 +971,81 @@ export function canRunJevBenchmark(isStage2Completed: boolean): {
     reason: 'Stage 2 screening outputs available for Jev decision evaluation.',
   };
 }
+
+// =========================================================================
+// 11. Run-Scoped Approval Receipt & Replacement Policy
+// =========================================================================
+
+export interface Stage2ApprovalReceipt {
+  readonly schema_version: '2.0.0';
+  readonly receipt_id: string; // e.g. "RECEIPT-STAGE2-GEN-..."
+  readonly run_id: string;
+  readonly approved_track: 'STAGE2_GEN';
+  readonly approved_total_cap_usd: number; // 2.25
+  readonly approved_data_scope: 'NON_IDENTIFYING_TEXT_ONLY';
+  readonly max_new_calls: number; // e.g. 18 (17 remaining + 1 manual replacement)
+  readonly allow_manual_replacement_for?: readonly string[]; // e.g. ['CALL-0223']
+  readonly asr_allowed: false;
+  readonly jev_allowed: false;
+  readonly approval_timestamp: string;
+  readonly approval_text_sha256: string;
+  readonly receipt_sha256: string;
+}
+
+export interface Stage2ManualReplacementCallSpec {
+  readonly replacement_call_id: string; // e.g. "CALL-0223-R1"
+  readonly replacement_for: string; // "CALL-0223"
+  readonly original_call_ordinal: number; // 223
+  readonly reason: 'UNKNOWN_OUTCOME_AFTER_PROCESS_TERMINATION';
+  readonly manual_user_approval_required: true;
+  readonly model_id: Stage2GenScreeningModelId;
+  readonly operation: 'practice_analysis' | 'answer_generation';
+  readonly fixture_id: string;
+  readonly contract_version: 'v1' | 'v2';
+}
+
+export function validateStage2ApprovalReceipt(
+  receipt: any,
+  expectedRunId?: string
+): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!receipt || typeof receipt !== 'object') {
+    return { valid: false, errors: ['Receipt must be a non-null object.'] };
+  }
+  if (receipt.schema_version !== '2.0.0') {
+    errors.push(`Invalid schema_version: expected 2.0.0, got ${receipt.schema_version}`);
+  }
+  if (receipt.approved_track !== 'STAGE2_GEN') {
+    errors.push(`Invalid approved_track: expected STAGE2_GEN, got ${receipt.approved_track}`);
+  }
+  if (receipt.approved_total_cap_usd !== 2.25) {
+    errors.push(`Invalid approved_total_cap_usd: expected 2.25, got ${receipt.approved_total_cap_usd}`);
+  }
+  if (receipt.approved_data_scope !== 'NON_IDENTIFYING_TEXT_ONLY') {
+    errors.push(`Invalid approved_data_scope: expected NON_IDENTIFYING_TEXT_ONLY, got ${receipt.approved_data_scope}`);
+  }
+  if (receipt.asr_allowed !== false) {
+    errors.push('Invariant violation: asr_allowed must be explicitly false.');
+  }
+  if (receipt.jev_allowed !== false) {
+    errors.push('Invariant violation: jev_allowed must be explicitly false.');
+  }
+  if (expectedRunId && receipt.run_id !== expectedRunId) {
+    errors.push(`Receipt run_id mismatch: expected ${expectedRunId}, got ${receipt.run_id}`);
+  }
+  if (!receipt.receipt_id || typeof receipt.receipt_id !== 'string') {
+    errors.push('Missing or invalid receipt_id.');
+  }
+  if (!receipt.approval_timestamp || typeof receipt.approval_timestamp !== 'string') {
+    errors.push('Missing or invalid approval_timestamp.');
+  }
+  if (!receipt.receipt_sha256 || typeof receipt.receipt_sha256 !== 'string') {
+    errors.push('Missing or invalid receipt_sha256.');
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+  };
+}
+

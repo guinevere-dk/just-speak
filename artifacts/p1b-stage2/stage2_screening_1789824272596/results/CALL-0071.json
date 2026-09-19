@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0071",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 71,
+  "timestamp": "2026-09-19T13:30:57.734Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 228,
+  "input_tokens": 921,
+  "output_tokens": 566,
+  "estimated_cost_usd": 0.000955,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "On weekends, I usually wake up around 10 AM on Sundays. I brew some pour-over coffee and read books for like 3 hours. It's nothing special, just relaxing.",
+    "expressions": [
+      {
+        "english_expression": "brew some pour-over coffee",
+        "meaning_ko": "핸드드립 커피를 내리다",
+        "usage_example": "I brew some pour-over coffee every morning.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "nothing special, just relaxing",
+        "meaning_ko": "별거 없어요, 그냥 쉬는 거예요",
+        "usage_example": "My weekend is nothing special, just relaxing at home.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "for like 3 hours",
+        "meaning_ko": "3시간 정도",
+        "usage_example": "I read books for like 3 hours on weekends.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "Good start with your weekend routine! You began by mentioning waking up at 10 AM, which sets a clear context for how you spend your free time.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "On weekends, I usually wake up around 10 AM on Sundays.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "Nice use of 'brew some pour-over coffee' — it's a specific and natural way to describe your coffee-making process. Keep using such vivid phrases!",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I brew some pour-over coffee and read books for like 3 hours.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "Using 'for like 3 hours' is casual and appropriate for conversation, but in more formal contexts, you might say 'for about 3 hours'.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I brew some pour-over coffee and read books for like 3 hours.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What's your favorite book to read during those relaxing weekends?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0037",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 37,
+  "timestamp": "2026-09-19T13:27:43.536Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3729,
+  "input_tokens": 703,
+  "output_tokens": 428,
+  "estimated_cost_usd": 0.000654,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I live alone in a studio apartment. It’s small, but I can see a little bit of the Han River from right in front of my window. The view is especially nice when I have a can of beer at night. Overall, it’s a cozy place to live by myself.",
+    "expressions": [
+      {
+        "english_expression": "a little bit of the Han River",
+        "meaning_ko": "한강이 조금 보이는 것",
+        "usage_example": "I can see a little bit of the Han River from my window.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "from right in front of my window",
+        "meaning_ko": "창문 바로 앞에서",
+        "usage_example": "There’s a great view from right in front of my window.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "a cozy place to live",
+        "meaning_ko": "살기 아늑한 곳",
+        "usage_example": "It’s a cozy place to live by myself.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "집의 종류와 혼자 사는 상황을 먼저 말한 뒤, 크기와 전망, 밤에 맥주를 마실 때의 느낌으로 자연스럽게 전개했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I live alone in a studio apartment.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘좁다’를 small로 표현하면 자연스럽고, 뒤에 but을 사용해 한강이 보이는 장점을 연결할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It’s small, but I can see a little bit of the Han River from right in front of my window.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘I can see’는 현재 집에서 보이는 것을 설명할 때 적절한 현재형 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It’s small, but I can see a little bit of the Han River from right in front of my window.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What is your favorite thing about your home?"
+  }
+}

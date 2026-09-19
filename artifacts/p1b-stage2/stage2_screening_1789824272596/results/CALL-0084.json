@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0084",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 84,
+  "timestamp": "2026-09-19T13:32:06.788Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1899,
+  "input_tokens": 852,
+  "output_tokens": 621,
+  "estimated_cost_usd": 0.0005,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I usually go to Starbucks for its reliable service and convenient locations. However, these days I prefer Blue Bottle because it serves higher‑quality single‑origin beans. The only downside is that Blue Bottle’s seating is less comfortable than Starbucks’.",
+    "expressions": [
+      {
+        "english_expression": "single‑origin beans",
+        "meaning_ko": "단일 원산지 원두",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "Blue Bottle is known for its single‑origin beans."
+      },
+      {
+        "english_expression": "the only downside is",
+        "meaning_ko": "유일한 단점은 ~이다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The only downside is that the seats are less comfortable."
+      },
+      {
+        "english_expression": "reliable service",
+        "meaning_ko": "신뢰할 수 있는 서비스",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "Starbucks offers reliable service throughout the day."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 문장은 두 카페를 소개하고, 두 번째 문장에서 선호 변화를, 마지막 문장에서 차이점을 정리하면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I usually go to Starbucks for its reliable service and convenient locations.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"prefer\" 뒤에 동명사 형태인 \"prefer drinking\" 대신 \"prefer\" 뒤에 명사구(\"Blue Bottle\")를 쓰는 것이 더 자연합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "However, these days I prefer Blue Bottle because it serves higher‑quality single‑origin beans.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"the only downside is\"는 단점을 부드럽게 강조할 때 자주 쓰이는 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The only downside is that Blue Bottle’s seating is less comfortable than Starbucks’.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Which cafe do you think would be better for a long study session, and why?"
+  }
+}

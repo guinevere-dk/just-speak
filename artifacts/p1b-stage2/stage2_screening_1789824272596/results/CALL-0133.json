@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0133",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 133,
+  "timestamp": "2026-09-19T13:36:31.843Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-09",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3989,
+  "input_tokens": 702,
+  "output_tokens": 435,
+  "estimated_cost_usd": 0.000662,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last summer, I went to Gangneung Beach, but a typhoon warning was issued along with heavy rain. We couldn’t go into the ocean at all, so we just stayed in our hotel room and watched Netflix. It was disappointing, but the experience was memorable because the weather completely changed our plans.",
+    "expressions": [
+      {
+        "english_expression": "a typhoon warning was issued",
+        "meaning_ko": "태풍 경보가 발령되었다",
+        "usage_example": "A typhoon warning was issued while we were on vacation.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "completely changed our plans",
+        "meaning_ko": "우리의 계획을 완전히 바꾸었다",
+        "usage_example": "The bad weather completely changed our plans.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "at all",
+        "meaning_ko": "전혀",
+        "usage_example": "We couldn’t go outside at all because of the storm.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거에 일어난 일이므로 동사를 과거형으로 통일하고, ‘when’ 절로 여행 시점을 자연스럽게 연결했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last summer, I went to Gangneung Beach, but a typhoon warning was issued along with heavy rain.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘issued’는 경보나 주의보가 ‘발령되다’라는 뜻으로 날씨 관련 상황에서 자연스럽게 사용할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last summer, I went to Gangneung Beach, but a typhoon warning was issued along with heavy rain.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "폭풍 때문에 바다에 들어가지 못하고 호텔에서 시간을 보낸 뒤, 마지막에 느낀 점을 덧붙여 이야기를 자연스럽게 마무리했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was disappointing, but the experience was memorable because the weather completely changed our plans.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you feel when you realized you couldn’t enjoy the beach?"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "call_id": "CALL-0200",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 200,
+  "timestamp": "2026-09-19T13:42:23.931Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-KO-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 4628,
+  "input_tokens": 375,
+  "output_tokens": 326,
+  "estimated_cost_usd": 0.00802,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [],
+    "better_expressions": [
+      {
+        "english_expression": "I usually wake up at 7 a.m. and take my dog for a 20-minute walk.",
+        "meaning_ko": "저는 보통 아침 7시에 일어나서 강아지와 20분 정도 산책해요.",
+        "usage_example": "On weekdays, I usually wake up at 7 a.m. and take my dog for a 20-minute walk.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I commute to work by subway, but it’s always so crowded that the commute is exhausting.",
+        "meaning_ko": "지하철로 출근하는데, 항상 너무 붐벼서 출근길이 힘들어요.",
+        "usage_example": "I commute to work by subway, but it’s always so crowded that the commute is exhausting.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "My weekday routine starts with walking my dog, and then I take the subway to work.",
+        "meaning_ko": "제 평일 일과는 강아지 산책으로 시작하고, 그다음 지하철을 타고 출근해요.",
+        "usage_example": "My weekday routine starts with walking my dog, and then I take the subway to work.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "퇴근 후 저녁 일과와 보통 잠드는 시간까지 영어로 이어서 말해 보세요."
+  }
+}

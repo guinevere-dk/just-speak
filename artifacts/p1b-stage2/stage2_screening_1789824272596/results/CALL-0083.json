@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0083",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 83,
+  "timestamp": "2026-09-19T13:32:04.683Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 210,
+  "input_tokens": 917,
+  "output_tokens": 618,
+  "estimated_cost_usd": 0.001017,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I frequently visit two cafes: Starbucks and Blue Bottle. Starbucks is convenient and has plenty of seating, but it can get crowded. Blue Bottle, on the other hand, offers better single-origin beans and a more relaxed atmosphere, though the seats are less comfortable. While I used to go to Starbucks every day, lately I prefer Blue Bottle for its superior coffee quality. Overall, I choose Blue Bottle for the taste, but Starbucks for the convenience.",
+    "expressions": [
+      {
+        "english_expression": "used to",
+        "meaning_ko": "~하곤 했다 (과거의 습관)",
+        "usage_example": "I used to go to Starbucks every day.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "on the other hand",
+        "meaning_ko": "반면에",
+        "usage_example": "Blue Bottle has better coffee; on the other hand, it's more expensive.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "single-origin beans",
+        "meaning_ko": "싱글 오리진 원두",
+        "usage_example": "I prefer Blue Bottle because they use single-origin beans.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "과거와 현재의 선호도를 대비하여 이야기를 시작하면 자연스러운 흐름을 만들 수 있어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I used to go to Starbucks every day...",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'used to'는 과거의 습관을 나타내며, 현재 선호와 대비할 때 유용해요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I used to go to Starbucks every day...",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'on the other hand'를 사용하여 두 카페의 장단점을 효과적으로 비교할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Blue Bottle, on the other hand, offers better single-origin beans and a more relaxed atmosphere, though the seats are less comfortable.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What specific features of Blue Bottle's coffee do you enjoy the most compared to Starbucks?"
+  }
+}

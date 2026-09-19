@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0041",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 41,
+  "timestamp": "2026-09-19T13:28:10.238Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 243,
+  "input_tokens": 936,
+  "output_tokens": 673,
+  "estimated_cost_usd": 0.001088,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I live alone in a small studio apartment. It's a bit cramped, but I can see a little bit of the Han River right in front of it. It's actually pretty nice when I have a can of beer at night.",
+    "expressions": [
+      {
+        "english_expression": "studio apartment",
+        "meaning_ko": "원룸 (오피스텔)",
+        "usage_example": "I live alone in a small studio apartment near the station.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "a bit cramped",
+        "meaning_ko": "조금 좁은",
+        "usage_example": "My room is a bit cramped, but it's cozy.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "pretty nice",
+        "meaning_ko": "꽤 괜찮은",
+        "usage_example": "Having a beer by the window is pretty nice.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "한국어 이야기에서 '원룸 오피스텔에 혼자 산다'는 정보를 먼저 말하고, 이어서 '좁지만 한강이 보인다'는 대조를 자연스럽게 연결했어요. 이 순서를 그대로 유지하면 영어 답변도 매끄러워집니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "원룸 오피스텔에 혼자 사는데, 방은 좁지만 바로 앞에 한강이 조금 보여서...",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'좁지만'의 대조는 영어에서 'It's a bit cramped, but ~'처럼 but으로 연결하면 자연스러워요. 'but' 앞뒤에 두 가지 상반된 특징을 배치한 점이 좋습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It's a bit cramped, but I can see a little bit of the Han River right in front of it.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'꽤 괜찮아요'는 'It's pretty nice'로 표현하면 일상 대화에서 자연스럽습니다. 뒤에 'when I have a can of beer at night'처럼 상황을 덧붙이면 더 구체적으로 들려요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It's actually pretty nice when I have a can of beer at night.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you usually do when you enjoy the view of the Han River from your place?"
+  }
+}

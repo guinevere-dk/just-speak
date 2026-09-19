@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0043",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 43,
+  "timestamp": "2026-09-19T13:28:16.700Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3472,
+  "input_tokens": 707,
+  "output_tokens": 439,
+  "estimated_cost_usd": 0.000668,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I once had an unexpected problem when I arrived in New York for a trip. I initially thought I had landed at JFK Airport, but then I realized it was actually Newark Airport. To make matters worse, my luggage never appeared on the baggage carousel. As a result, I had no clean clothes for two days. It was stressful, but fortunately, I was eventually able to get my luggage back.",
+    "expressions": [
+      {
+        "english_expression": "To make matters worse",
+        "meaning_ko": "설상가상으로",
+        "usage_example": "To make matters worse, my luggage never appeared on the baggage carousel.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "appear on the baggage carousel",
+        "meaning_ko": "수하물 컨베이어에 나타나다",
+        "usage_example": "My luggage never appeared on the baggage carousel.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I had no clean clothes for two days",
+        "meaning_ko": "이틀 동안 깨끗한 옷이 없었다",
+        "usage_example": "As a result, I had no clean clothes for two days.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "처음에 공항을 잘못 기억했다가 바로 정정하는 흐름을 자연스럽게 연결했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I initially thought I had landed at JFK Airport, but then I realized it was actually Newark Airport.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거 여행의 사건을 말하므로 과거형인 ‘landed’, ‘realized’, ‘appeared’를 사용했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "To make matters worse, my luggage never appeared on the baggage carousel.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘To make matters worse’는 이미 문제가 있는 상황에서 더 나쁜 일이 생겼을 때 유용한 연결 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "To make matters worse, my luggage never appeared on the baggage carousel.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you manage without your luggage for two days?"
+  }
+}

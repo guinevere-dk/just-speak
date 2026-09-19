@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0008",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 8,
+  "timestamp": "2026-09-19T13:25:15.865Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5968,
+  "input_tokens": 706,
+  "output_tokens": 463,
+  "estimated_cost_usd": 0.012084,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite restaurant is a pasta place near Exit 2 of Gangnam Station. It usually costs about 20,000 won per person, so I think the prices are reasonable. They do not serve any spicy food, which is perfect for people who prefer milder flavors.",
+    "expressions": [
+      {
+        "english_expression": "a pasta place near Exit 2",
+        "meaning_ko": "2번 출구 근처에 있는 파스타집",
+        "usage_example": "There is a great pasta place near Exit 2 of Gangnam Station.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "cost about 20,000 won per person",
+        "meaning_ko": "1인당 약 2만 원 정도 들다",
+        "usage_example": "A meal there usually costs about 20,000 won per person.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "do not serve any spicy food",
+        "meaning_ko": "매운 음식을 전혀 팔지 않다",
+        "usage_example": "This restaurant does not serve any spicy food.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "먼저 식당의 종류와 위치를 소개하고, 가격과 메뉴 특징을 차례로 설명해 자연스럽게 구성했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite restaurant is a pasta place near Exit 2 of Gangnam Station.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "식당이나 카페를 일상적으로 말할 때는 restaurant 대신 place를 사용하면 자연스럽고 편안한 느낌을 줄 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite restaurant is a pasta place near Exit 2 of Gangnam Station.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘전혀 안 팔아요’는 음식점 맥락에서 ‘do not serve any’를 쓰면 ‘어떤 매운 음식도 제공하지 않는다’는 뜻을 자연스럽게 전달할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "They do not serve any spicy food, which is perfect for people who prefer milder flavors.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What is your favorite pasta dish at this restaurant, and why do you like it?"
+  }
+}

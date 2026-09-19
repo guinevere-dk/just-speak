@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0123",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 123,
+  "timestamp": "2026-09-19T13:35:39.599Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 7390,
+  "input_tokens": 1369,
+  "output_tokens": 656,
+  "estimated_cost_usd": 0.004649,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I've been studying Spanish using Duolingo lately. I've maintained a daily streak for over 100 days, and I'm using only the free version without a paid subscription. The app is very user-friendly and makes learning language fun with its gamified lessons. I check it every day to keep my streak going because the consistent practice really helps me improve my Spanish skills.",
+    "expressions": [
+      {
+        "english_expression": "daily streak",
+        "meaning_ko": "연속으로 매일 수행한 기록",
+        "usage_example": "I've kept a daily streak of 50 days on Duolingo by practicing every single day.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "free version",
+        "meaning_ko": "무료 버전",
+        "usage_example": "The free version of the app has enough features for basic learners like me.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "keep my streak going",
+        "meaning_ko": "연속 기록을 유지하다",
+        "usage_example": "I open the app every morning to keep my streak going and maintain my learning momentum.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "사용자가 현재 진행 중인 활동(Duolingo 사용)을 명확하게 설명했습니다. 이를 더 확장하여 앱을 사용하는 이유나 경험담을 추가하면 더욱 풍부한 답변이 될 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I've been studying Spanish using Duolingo lately.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'daily streak'은 일관된 연습의 중요성을 강조하는 좋은 표현입니다. 동기 부여나 습관 형성에 대해 언급할 때 자주 사용됩니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Daily streak 100일 넘었는데, paid subscription은 안 쓰고 free version만 쓰고 있어요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'over 100 days'라는 표현으로 100일을 초과한 상태를 명확하게 전달했습니다. 시간 경과와 함께 성과를 나타낼 때 효과적인 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I've maintained a daily streak for over 100 days, and I'm using only the free version without a paid subscription.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How has using Duolingo changed your confidence level when speaking or understanding Spanish?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0063",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 63,
+  "timestamp": "2026-09-19T13:30:14.259Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6634,
+  "input_tokens": 1342,
+  "output_tokens": 680,
+  "estimated_cost_usd": 0.004742,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I really enjoy Christopher Nolan films, especially Inception and Oppenheimer, because they have complex plots and stunning visuals. However, I can't stand romantic comedies since they are too predictable and lack originality. I tend to prefer movies that challenge my mind and keep me engaged throughout the entire film.",
+    "expressions": [
+      {
+        "english_expression": "can't stand",
+        "meaning_ko": "매우 싫어하다, 견딜 수 없다",
+        "usage_example": "I can't stand waiting in long lines at the movie theater.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "complex plots",
+        "meaning_ko": "복잡한 줄거리",
+        "usage_example": "Science fiction movies often have complex plots that require careful attention.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "keep me engaged",
+        "meaning_ko": "나를 집중하게 유지하다, 흥미를 유지하다",
+        "usage_example": "A good thriller will keep me engaged from start to finish.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "당신의 영화 선호도를 명확히 표현했습니다. 좋아하는 영화 장르와 싫어하는 장르를 모두 언급하면 더 완전한 답변이 됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I really enjoy Christopher Nolan films, especially Inception and Oppenheimer, because they have complex plots and stunning visuals.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'can't stand'는 매우 강한 거절의 표현입니다. 당신이 로맨틱 코미디에 대해 강한 느낌을 표현할 때 완벽하게 사용됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "However, I can't stand romantic comedies since they are too predictable and lack originality.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "마지막 문장에서 'challenge my mind'는 영화가 자신에게 지적 자극을 준다는 의미를 잘 전달합니다. 이것은 당신이 원하는 영화 특성을 구체적으로 설명합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I tend to prefer movies that challenge my mind and keep me engaged throughout the entire film.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Among the Nolan films you mentioned, which one had the most impact on you and why?"
+  }
+}

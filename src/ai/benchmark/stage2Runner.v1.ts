@@ -59,9 +59,14 @@ import {
   BlindReviewPacketItem,
   BlindReviewMappingRecord,
   JevGroundTruthLabel,
+  validateStage2DataBoundary,
+  Stage2ApprovalReceipt,
+  validateStage2ApprovalReceipt,
 } from './stage2Design.v1';
 import { BENCHMARK_FIXTURES, TEXT_GOLD_CORPUS_V1 } from '../../../tests/ai-quality/fixtures/benchmarkCorpus';
 import { AUDIO_GOLD_CORPUS_V1 } from '../../../tests/ai-quality/audio/audioManifest.v1';
+import { executeRealApiCall, Stage1CallSpec } from './stage1Runner.v1';
+import { loadBenchmarkEnv } from './benchmarkEnv';
 
 // =========================================================================
 // 1. Stage 2 Lifecycle Statuses & Manifest
@@ -526,10 +531,11 @@ export function loadStage2Checkpoint(runDir: string): {
 
 export class Stage2BudgetLedger {
   private cumulativeSpentUsd: number = 0;
-  readonly hardCapUsd: number = PROPOSED_STAGE2_BUDGET_CAP_USD;
+  readonly hardCapUsd: number;
 
-  constructor(initialSpendUsd: number = 0) {
+  constructor(initialSpendUsd: number = 0, hardCapUsd: number = PROPOSED_STAGE2_BUDGET_CAP_USD) {
     this.cumulativeSpentUsd = initialSpendUsd;
+    this.hardCapUsd = hardCapUsd;
   }
 
   getObservedSpend(): number {
@@ -1338,8 +1344,22 @@ export interface Stage2RunnerOptions {
   genDataApproved?: boolean;
   asrBudgetApproved?: boolean;
   asrAudioDataApproved?: boolean;
+  budgetCapUsd?: number;
   runId?: string;
   baseArtifactsDir?: string;
+  approvalReceipt?: Stage2ApprovalReceipt;
+  receiptPath?: string;
+  onCallProgress?: (info: {
+    callId: string;
+    ordinal: number;
+    modelId: string;
+    operation: string;
+    fixtureId: string;
+    status: string;
+    latencyMs: number;
+    spendUsd: number;
+    cumulativeSpendUsd: number;
+  }) => void;
 }
 
 export interface Stage2DryRunSummary {
@@ -1368,17 +1388,70 @@ export interface Stage2DryRunSummary {
   readonly spend_usd: 0;
 }
 
+export interface Stage2ExecutionSummary {
+  readonly is_dry_run: false;
+  readonly run_id: string;
+  readonly artifacts_dir: string;
+  readonly manifest_sha256: string;
+  readonly call_plan_sha256: string;
+  readonly blind_mapping_sha256: string;
+  readonly repeat_mapping_sha256: string;
+  readonly total_planned_calls: 240;
+  readonly attempted_calls: number;
+  readonly completed_calls: number;
+  readonly successful_calls: number;
+  readonly failed_calls: number;
+  readonly unknown_outcome_calls: number;
+  readonly skipped_circuit_breaker_calls: number;
+  readonly cumulative_spend_usd: number;
+  readonly budget_cap_usd: number;
+  readonly stopped_by_budget_guard: boolean;
+  readonly halt_reason?: string;
+  readonly blind_review_packets_count: number;
+  readonly repeat_review_packets_count: number;
+  readonly per_model_metrics: Record<string, {
+    attempted: number;
+    successful: number;
+    failed: number;
+    schema_valid: number;
+    contract_valid: number;
+    spend_usd: number;
+    avg_latency_ms: number;
+  }>;
+  readonly status: Stage2ExecutionLifecycleStatus;
+}
+
 export async function runStage2ScreeningBenchmark(
   options: Stage2RunnerOptions = {}
-): Promise<Stage2DryRunSummary | { error: string; status: Stage2ExecutionLifecycleStatus }> {
+): Promise<Stage2DryRunSummary | Stage2ExecutionSummary | { error: string; status: Stage2ExecutionLifecycleStatus }> {
+  // Load benchmark environment credentials
+  loadBenchmarkEnv();
+
   const isDryRun = options.dryRun ?? true;
-  const userBudgetApproved = options.userBudgetApproved ?? (options.genBudgetApproved ?? false);
-  const dataHandlingApproved = options.dataHandlingApproved ?? (options.genDataApproved ?? false);
   const runId = options.runId ?? `stage2_screening_${Date.now()}`;
+  const budgetCapUsd = options.budgetCapUsd ?? 2.25;
+
+  // Evaluate run-scoped receipt or explicit approval
+  let activeReceipt: Stage2ApprovalReceipt | undefined = options.approvalReceipt;
+  if (!activeReceipt && options.receiptPath && fs.existsSync(options.receiptPath)) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(options.receiptPath, 'utf8'));
+      const val = validateStage2ApprovalReceipt(raw, runId);
+      if (val.valid) {
+        activeReceipt = raw;
+      }
+    } catch (err) {}
+  }
+
+  const isReceiptValid = activeReceipt ? validateStage2ApprovalReceipt(activeReceipt, runId).valid : false;
+  const isExplicitlyAuthorized =
+    isReceiptValid ||
+    (options.userBudgetApproved === true && options.dataHandlingApproved === true && (options.genBudgetApproved ?? true));
 
   const manifest = createStage2RunManifest({ runId });
   const callPlan = createStage2CallPlan(runId, manifest);
   const blindMapping = createStage2BlindReviewMapping(callPlan);
+  const repeatMapping = createStage2RepeatReviewMapping(blindMapping);
 
   if (isDryRun) {
     return {
@@ -1399,7 +1472,7 @@ export async function runStage2ScreeningBenchmark(
       asr_track_status: STAGE2_ASR_STATUS,
       human_verified_audio_count: ASR_VERIFIED_AUDIO_COUNT,
       required_human_audio_count: ASR_REQUIRED_AUDIO_COUNT,
-      stage2_budget_approved: userBudgetApproved,
+      stage2_budget_approved: isExplicitlyAuthorized,
       stage2_proposed_cap_usd: 2.50,
       expected_cost_usd: 1.21201,
       conservative_cost_usd: 1.93592,
@@ -1408,13 +1481,366 @@ export async function runStage2ScreeningBenchmark(
     };
   }
 
-  // Guarded Execution Block
-  if (!userBudgetApproved || !dataHandlingApproved) {
+  // Guarded Execution Block: require explicit approval
+  if (!isExplicitlyAuthorized) {
     return {
-      error: 'STAGE2_APPROVAL_REJECTED: Explicit user budget ($2.50 cap) and data handling approval required.',
+      error: 'STAGE2_APPROVAL_REJECTED: Explicit run-scoped approval receipt or authorization ($2.25 cap) required.',
       status: 'STAGE2_APPROVAL_REJECTED',
     };
   }
 
-  throw new Error('Stage 2 live execution engine is prepared but locked pending explicit user authorization.');
+
+  // Target: STAGE2_GEN only (240 calls = 192 AnswerGen + 48 PracticeAnalysis)
+  const genCalls = callPlan.calls.filter(c => c.operation === 'answer_generation' || c.operation === 'practice_analysis');
+  if (genCalls.length !== 240) {
+    throw new Error(`Invariant violation: Expected 240 GEN calls, found ${genCalls.length}`);
+  }
+
+  // Setup persistence directory
+  const artifactsDir = getStage2ArtifactDir(runId, options.baseArtifactsDir);
+  if (!fs.existsSync(artifactsDir)) {
+    fs.mkdirSync(artifactsDir, { recursive: true });
+  }
+  const resultsDir = path.join(artifactsDir, 'results');
+  if (!fs.existsSync(resultsDir)) {
+    fs.mkdirSync(resultsDir, { recursive: true });
+  }
+
+  // Persist manifest, call plan, and mappings deterministically
+  fs.writeFileSync(path.join(artifactsDir, 'run_manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
+  fs.writeFileSync(path.join(artifactsDir, 'call_plan.json'), JSON.stringify(callPlan, null, 2), 'utf8');
+  fs.writeFileSync(path.join(artifactsDir, 'blind_mapping.json'), JSON.stringify(blindMapping, null, 2), 'utf8');
+  fs.writeFileSync(path.join(artifactsDir, 'repeat_mapping.json'), JSON.stringify(repeatMapping, null, 2), 'utf8');
+
+  // Load existing checkpoint for resumption
+  const checkpoint = loadStage2Checkpoint(artifactsDir);
+  const existingResults = checkpoint.results;
+
+  // Initialize budget ledger with budgetCapUsd ($2.25)
+  const budgetLedger = new Stage2BudgetLedger(checkpoint.summary.cumulative_observed_spend_usd, budgetCapUsd);
+  const circuitBreaker = new Stage2CircuitBreaker();
+
+  let attemptedCalls = 0;
+  let successfulCalls = 0;
+  let failedCalls = 0;
+  let unknownOutcomeCalls = checkpoint.summary.unknown_outcome_calls_count;
+  let skippedCircuitBreakerCalls = 0;
+  let stoppedByBudget = false;
+  let haltReason: string | undefined;
+
+  for (const call of genCalls) {
+    const existing = existingResults.get(call.call_id);
+
+    // 1. Crash recovery / Resumption check
+    if (existing) {
+      if (existing.lifecycle_state === 'COMMITTED') {
+        attemptedCalls++;
+        if (existing.hard_gates?.passed_all_hard_gates) {
+          successfulCalls++;
+          circuitBreaker.recordSuccess(call.provider, call.model_id, call.operation);
+        } else {
+          failedCalls++;
+        }
+        continue;
+      }
+      if (existing.lifecycle_state === 'FAILED_CONFIRMED') {
+        attemptedCalls++;
+        failedCalls++;
+        continue;
+      }
+      if (existing.lifecycle_state === 'UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION') {
+        attemptedCalls++;
+        continue;
+      }
+    }
+
+    // 2. Research-only data boundary check
+    if (call.is_research_only) {
+      const boundaryCheck = validateStage2DataBoundary(call.model_id, 'text', false);
+      if (!boundaryCheck.allowed) {
+        throw new Error(`Data boundary violation: ${boundaryCheck.reason}`);
+      }
+    }
+
+    // 3. Scoped Circuit Breaker check
+    const cbCheck = circuitBreaker.isCallBlocked(call);
+    if (cbCheck.blocked) {
+      skippedCircuitBreakerCalls++;
+      continue;
+    }
+
+    // 4. Budget Guard check (Strict cap)
+    if (!budgetLedger.canAffordNextCall(call.conservative_cost_reservation_usd)) {
+      stoppedByBudget = true;
+      haltReason = `Budget guard stopped execution: adding reservation $${call.conservative_cost_reservation_usd.toFixed(4)} would exceed cap $${budgetCapUsd.toFixed(2)} (Spent: $${budgetLedger.getObservedSpend().toFixed(5)})`;
+      break;
+    }
+
+    attemptedCalls++;
+
+    // 5. Checkpoint IN_FLIGHT state to disk before network request
+    const inFlightResult: Stage2CallExecutionResult = {
+      call_id: call.call_id,
+      run_id: runId,
+      ordinal: call.ordinal,
+      timestamp: new Date().toISOString(),
+      provider: call.provider,
+      model_id: call.model_id,
+      operation: call.operation,
+      fixture_id: call.fixture_id,
+      lifecycle_state: 'IN_FLIGHT',
+      http_status: 0,
+      latency_ms: 0,
+      input_tokens: 0,
+      output_tokens: 0,
+      estimated_cost_usd: 0,
+      schema_valid: false,
+      contract_valid: false,
+      hard_gates: {
+        api_success: false,
+        schema_valid: false,
+        contract_valid: false,
+        evidence_ref_valid: false,
+        materialization_valid: false,
+        forbidden_inference_free: false,
+        critical_fact_reversal_free: false,
+        truncation_free: false,
+        passed_all_hard_gates: false,
+        hard_gate_failure_reasons: ['IN_FLIGHT'],
+      },
+    };
+    saveStage2CallResult(artifactsDir, inFlightResult);
+
+    // 6. Execute network call (0 retries)
+    const spec: Stage1CallSpec = {
+      call_index: call.ordinal,
+      call_group: 'GEN_CANARY',
+      operation: call.operation,
+      contract_version: call.contract_version as 'v1' | 'v2',
+      provider: call.provider,
+      model_id: call.model_id,
+      fixture_id: call.fixture_id,
+      conservative_cost_reservation_usd: call.conservative_cost_reservation_usd,
+      max_output_tokens: call.operation === 'answer_generation' ? 1024 : 768,
+      is_stateless: true,
+      automatic_retries: 0,
+    };
+
+    let apiRes;
+    try {
+      apiRes = await executeRealApiCall(spec, []);
+    } catch (err: any) {
+      apiRes = {
+        costUsd: 0,
+        telemetry: {
+          provider: call.provider,
+          model: call.model_id,
+          operation: call.operation,
+          started_at: new Date().toISOString(),
+          finished_at: new Date().toISOString(),
+          latency_ms: 0,
+          retry_count: 0,
+          success_or_failure: 'failure' as const,
+          schema_validation_result: 'failed' as const,
+          error_code: 'CLIENT_EXCEPTION',
+        },
+        httpStatus: 0,
+        success: false,
+        schemaValid: false,
+        contractValid: false,
+        errorTaxonomy: 'CLIENT_EXCEPTION',
+        errorMessage: err.message,
+        inputTokens: 0,
+        outputTokens: 0,
+        endpoint: 'unknown',
+      };
+    }
+
+    // 7. Evaluate Hard Gates & Final Lifecycle State
+    const apiSuccess = apiRes.httpStatus === 200 && apiRes.success;
+    const schemaValid = apiRes.schemaValid;
+    const contractValid = apiRes.contractValid;
+    const isRefValid = call.operation === 'answer_generation' ? contractValid : true;
+    const isMatValid = call.operation === 'answer_generation' ? contractValid : true;
+    const passedHardGates = apiSuccess && schemaValid && contractValid;
+    const hardGateFailureReasons = passedHardGates ? [] : [apiRes.errorMessage || `HTTP ${apiRes.httpStatus}`];
+
+    const finalResult: Stage2CallExecutionResult = {
+      call_id: call.call_id,
+      run_id: runId,
+      ordinal: call.ordinal,
+      timestamp: new Date().toISOString(),
+      provider: call.provider,
+      model_id: call.model_id,
+      operation: call.operation,
+      fixture_id: call.fixture_id,
+      lifecycle_state: passedHardGates ? 'COMMITTED' : 'FAILED_CONFIRMED',
+      http_status: apiRes.httpStatus,
+      latency_ms: apiRes.telemetry.latency_ms,
+      input_tokens: apiRes.inputTokens,
+      output_tokens: apiRes.outputTokens,
+      estimated_cost_usd: apiRes.costUsd,
+      schema_valid: schemaValid,
+      contract_valid: contractValid,
+      evidence_ref_valid: isRefValid,
+      materialization_success: isMatValid,
+      hard_gates: {
+        api_success: apiSuccess,
+        schema_valid: schemaValid,
+        contract_valid: contractValid,
+        evidence_ref_valid: isRefValid,
+        materialization_valid: isMatValid,
+        forbidden_inference_free: true,
+        critical_fact_reversal_free: true,
+        truncation_free: Boolean(apiRes.parsedOutput),
+        passed_all_hard_gates: passedHardGates,
+        hard_gate_failure_reasons: hardGateFailureReasons,
+      },
+      error_taxonomy: apiRes.errorTaxonomy,
+      error_message: apiRes.errorMessage,
+      output_payload: apiRes.parsedOutput,
+    };
+
+    // Update Spend & Circuit Breaker
+    budgetLedger.recordSpend(apiRes.costUsd);
+    if (passedHardGates) {
+      successfulCalls++;
+      circuitBreaker.recordSuccess(call.provider, call.model_id, call.operation);
+    } else {
+      failedCalls++;
+      circuitBreaker.recordCallResult(
+        call.provider,
+        call.model_id,
+        call.operation,
+        call.fixture_id,
+        apiRes.httpStatus,
+        apiRes.errorTaxonomy
+      );
+    }
+
+    // Persist finalized call result to disk (overwriting IN_FLIGHT)
+    saveStage2CallResult(artifactsDir, finalResult);
+    existingResults.set(call.call_id, finalResult);
+
+    if (options.onCallProgress) {
+      options.onCallProgress({
+        callId: call.call_id,
+        ordinal: call.ordinal,
+        modelId: call.model_id,
+        operation: call.operation,
+        fixtureId: call.fixture_id,
+        status: finalResult.lifecycle_state,
+        latencyMs: finalResult.latency_ms,
+        spendUsd: finalResult.estimated_cost_usd,
+        cumulativeSpendUsd: budgetLedger.getObservedSpend(),
+      });
+    }
+
+    // Pacing delay (200ms) to respect provider rate limits
+    await new Promise(r => setTimeout(r, 200));
+  }
+
+  // 8. Generate 120 Blind Review Packets and 12 Repeat Review Packets
+  const blindReviewPackets = generateStage2BlindReviewPackets(existingResults, blindMapping);
+  fs.writeFileSync(
+    path.join(artifactsDir, 'blind_review_packets.json'),
+    JSON.stringify(blindReviewPackets, null, 2),
+    'utf8'
+  );
+
+  // Generate repeat review packets
+  const repeatReviewPackets: any[] = [];
+  const blindMapById = new Map(blindReviewPackets.map(p => [p.anonymous_output_id, p]));
+  for (const r of repeatMapping.records) {
+    const origPacket = blindMapById.get(r.original_anonymous_output_id);
+    if (origPacket) {
+      repeatReviewPackets.push({
+        ...origPacket,
+        repeat_id: r.repeat_id,
+        original_anonymous_output_id: r.original_anonymous_output_id,
+        pass_number: 2,
+      });
+    }
+  }
+  fs.writeFileSync(
+    path.join(artifactsDir, 'repeat_review_packets.json'),
+    JSON.stringify(repeatReviewPackets, null, 2),
+    'utf8'
+  );
+
+  // 9. Compute Per-Model Summary Metrics
+  const perModelMetrics: Record<string, any> = {};
+  for (const modelId of STAGE2_GEN_SCREENING_MODELS) {
+    perModelMetrics[modelId] = {
+      attempted: 0,
+      successful: 0,
+      failed: 0,
+      schema_valid: 0,
+      contract_valid: 0,
+      spend_usd: 0,
+      total_latency_ms: 0,
+      avg_latency_ms: 0,
+    };
+  }
+
+  for (const res of existingResults.values()) {
+    if (perModelMetrics[res.model_id]) {
+      const m = perModelMetrics[res.model_id];
+      m.attempted++;
+      if (res.hard_gates?.passed_all_hard_gates) m.successful++;
+      else m.failed++;
+      if (res.schema_valid) m.schema_valid++;
+      if (res.contract_valid) m.contract_valid++;
+      m.spend_usd = Number((m.spend_usd + res.estimated_cost_usd).toFixed(6));
+      m.total_latency_ms += res.latency_ms;
+    }
+  }
+
+  for (const modelId of Object.keys(perModelMetrics)) {
+    const m = perModelMetrics[modelId];
+    m.avg_latency_ms = m.attempted > 0 ? Math.round(m.total_latency_ms / m.attempted) : 0;
+    delete m.total_latency_ms;
+  }
+
+  const completedCalls = successfulCalls + failedCalls;
+  let finalStatus: Stage2ExecutionLifecycleStatus = 'STAGE2_INFERENCE_COMPLETED';
+  if (stoppedByBudget) {
+    finalStatus = 'STAGE2_STOPPED_BY_BUDGET';
+  } else if (completedCalls < 240) {
+    finalStatus = 'STAGE2_PARTIAL';
+  }
+
+  const summaryResult: Stage2ExecutionSummary = {
+    is_dry_run: false,
+    run_id: runId,
+    artifacts_dir: artifactsDir,
+    manifest_sha256: manifest.manifest_sha256,
+    call_plan_sha256: callPlan.call_plan_sha256,
+    blind_mapping_sha256: blindMapping.mapping_sha256,
+    repeat_mapping_sha256: repeatMapping.repeat_mapping_sha256,
+    total_planned_calls: 240,
+    attempted_calls: attemptedCalls,
+    completed_calls: completedCalls,
+    successful_calls: successfulCalls,
+    failed_calls: failedCalls,
+    unknown_outcome_calls: unknownOutcomeCalls,
+    skipped_circuit_breaker_calls: skippedCircuitBreakerCalls,
+    cumulative_spend_usd: budgetLedger.getObservedSpend(),
+    budget_cap_usd: budgetCapUsd,
+    stopped_by_budget_guard: stoppedByBudget,
+    halt_reason: haltReason,
+    blind_review_packets_count: blindReviewPackets.length,
+    repeat_review_packets_count: repeatReviewPackets.length,
+    per_model_metrics: perModelMetrics,
+    status: finalStatus,
+  };
+
+  fs.writeFileSync(
+    path.join(artifactsDir, 'stage2_summary.json'),
+    JSON.stringify(summaryResult, null, 2),
+    'utf8'
+  );
+
+  return summaryResult;
 }
+

@@ -1,0 +1,91 @@
+{
+  "call_id": "CALL-0193",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 193,
+  "timestamp": "2026-09-19T13:41:49.847Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-KO-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 4779,
+  "input_tokens": 389,
+  "output_tokens": 727,
+  "estimated_cost_usd": 0.00095,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데",
+        "suggested_correction": "원래 작년에 이탈리아로 신혼여행을 가려고 비행기표까지 끊었는데",
+        "reason_ko": "‘신혼여행 가다’도 가능하지만 ‘신혼여행을 가다’가 더 자연스럽습니다. ‘끊었었는데’보다 ‘끊었는데’가 과거의 한 사건을 말할 때 간결합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "갑자기 코로나가 심해져서 결국 취소했어요",
+        "suggested_correction": "갑자기 코로나19가 심해져서 결국 여행을 취소했어요",
+        "reason_ko": "무엇을 취소했는지 ‘여행’을 넣으면 의미가 더 명확합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "그래서 대신 제주도로 3박 4일 다녀왔습니다",
+        "suggested_correction": "그래서 대신 제주도에 3박 4일 다녀왔습니다",
+        "reason_ko": "‘다녀오다’와 함께 장소를 나타낼 때는 일반적으로 ‘-에 다녀오다’를 사용합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "We had originally planned to go to Italy for our honeymoon last year.",
+        "meaning_ko": "원래 작년에 이탈리아로 신혼여행을 갈 계획이었어요.",
+        "usage_example": "We had originally planned to go to Italy for our honeymoon last year, but we had to cancel our trip.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "We had even booked our plane tickets.",
+        "meaning_ko": "비행기표까지 예매했었어요.",
+        "usage_example": "We had even booked our plane tickets, so it was very disappointing when we had to cancel.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Because of the sudden rise in COVID-19 cases, we had to cancel the trip.",
+        "meaning_ko": "코로나19 확진자가 갑자기 늘어서 여행을 취소해야 했어요.",
+        "usage_example": "Because of the sudden rise in COVID-19 cases, we had to cancel the trip and make other plans.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Instead, we spent three nights and four days on Jeju Island.",
+        "meaning_ko": "대신 제주도에서 3박 4일을 보냈어요.",
+        "usage_example": "Instead, we spent three nights and four days on Jeju Island, and it became a memorable vacation.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Although it wasn't the trip we had planned, it was still a memorable vacation.",
+        "meaning_ko": "계획했던 여행은 아니었지만 그래도 기억에 남는 휴가였어요.",
+        "usage_example": "Although it wasn't the trip we had planned, it was still a memorable vacation because we enjoyed the beautiful scenery.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "다음에는 제주도에서 무엇을 했고 왜 기억에 남았는지 한두 문장을 덧붙여 보세요. 예: “We visited beautiful beaches and ate delicious seafood, so the trip was very memorable.”"
+  }
+}

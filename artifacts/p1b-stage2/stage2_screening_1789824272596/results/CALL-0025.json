@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0025",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 25,
+  "timestamp": "2026-09-19T13:26:43.016Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 4265,
+  "input_tokens": 706,
+  "output_tokens": 428,
+  "estimated_cost_usd": 0.000655,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "When I was a teenager, I only listened to rock music. Now that I’m in my late twenties, I listen to K-pop idol groups like BTS and NewJeans much more often. My taste has changed from Western rock to upbeat Korean pop music.",
+    "expressions": [
+      {
+        "english_expression": "When I was a teenager",
+        "meaning_ko": "내가 10대였을 때",
+        "usage_example": "When I was a teenager, I only listened to rock music.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Now that I’m in my late twenties",
+        "meaning_ko": "지금 20대 후반인 현재",
+        "usage_example": "Now that I’m in my late twenties, I listen to K-pop much more often.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "My taste has changed from A to B",
+        "meaning_ko": "내 취향이 A에서 B로 바뀌었다",
+        "usage_example": "My taste has changed from Western rock to Korean pop music.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "과거의 음악과 현재의 음악을 시간 표현으로 자연스럽게 대비했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "When I was a teenager, I only listened to rock music.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘listen’은 음악을 들을 때 보통 전치사 ‘to’와 함께 사용해요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Now that I’m in my late twenties, I listen to K-pop idol groups like BTS and NewJeans much more often.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘much more often’은 예전보다 지금 훨씬 더 자주 한다는 비교를 자연스럽게 표현해요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Now that I’m in my late twenties, I listen to K-pop idol groups like BTS and NewJeans much more often.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What kind of music do you usually listen to these days, and when do you listen to it?"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "call_id": "CALL-0132",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 132,
+  "timestamp": "2026-09-19T13:36:27.603Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2202,
+  "input_tokens": 881,
+  "output_tokens": 758,
+  "estimated_cost_usd": 0.000587,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I ordered a winter jacket on Amazon for $150, thinking I was getting a size M. When the package arrived, I realized they had sent me an XL instead. The return process was so complicated that I just gave the jacket to a friend instead of sending it back.",
+    "expressions": [
+      {
+        "english_expression": "ordered a ... for $150",
+        "meaning_ko": "$150에 주문했다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I ordered a winter jacket for $150."
+      },
+      {
+        "english_expression": "realized they had sent me ... instead",
+        "meaning_ko": "대신 ...가 보내졌다는 것을 깨달았다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "When the package arrived, I realized they had sent me an XL instead."
+      },
+      {
+        "english_expression": "the return process was so complicated",
+        "meaning_ko": "반품 절차가 너무 복잡했다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The return process was so complicated that I gave the jacket to a friend."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 구매 의도를 명확히 전달했으며, 두 번째 문장은 문제 발생을 자연스럽게 연결합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I ordered a winter jacket on Amazon for $150, thinking I was getting a size M.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "두 번째 문장은 ‘instead’를 사용해 기대와 실제 차이를 강조합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "When the package arrived, I realized they had sent me an XL instead.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "세 번째 문장은 ‘so … that’ 구조로 결과를 자연스럽게 설명합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The return process was so complicated that I just gave the jacket to a friend instead of sending it back.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘ordered … for $150’에서 ‘for’는 가격을 나타내는 전치사이며, ‘instead’는 대체를 나타낼 때 씁니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I ordered a winter jacket on Amazon for $150, thinking I was getting a size M.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘the return process was so complicated that …’는 원인과 결과를 연결하는 흔한 표현이니 기억해 두세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The return process was so complicated that I just gave the jacket to a friend instead of sending it back.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did your friend react to receiving the jacket you couldn't return?"
+  }
+}

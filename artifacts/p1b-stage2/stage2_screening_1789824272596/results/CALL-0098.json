@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0098",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 98,
+  "timestamp": "2026-09-19T13:33:24.060Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5428,
+  "input_tokens": 711,
+  "output_tokens": 390,
+  "estimated_cost_usd": 0.010644,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last month, I gave a presentation in English at an important client meeting. It was originally supposed to be a 20-minute presentation, but the entire session lasted 40 minutes, including the Q&A. Fortunately, I received positive feedback from my boss afterward.",
+    "expressions": [
+      {
+        "english_expression": "give a presentation",
+        "meaning_ko": "발표하다",
+        "usage_example": "I gave a presentation in English at a client meeting.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "be supposed to",
+        "meaning_ko": "~하기로 되어 있다",
+        "usage_example": "The presentation was supposed to last 20 minutes.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "receive positive feedback",
+        "meaning_ko": "긍정적인 피드백을 받다",
+        "usage_example": "I received positive feedback from my boss afterward.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "발표 상황, 예상 시간과 실제 진행 시간, 결과 순서로 구성해 이야기의 흐름이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was originally supposed to be a 20-minute presentation, but the entire session lasted 40 minutes, including the Q&A.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거에 예정되었던 시간을 표현할 때는 ‘was originally supposed to be’를 쓰면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was originally supposed to be a 20-minute presentation, but the entire session lasted 40 minutes, including the Q&A.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘Q&A까지 합쳐서’는 ‘including the Q&A’로 간결하고 자연스럽게 표현할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was originally supposed to be a 20-minute presentation, but the entire session lasted 40 minutes, including the Q&A.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most challenging part of giving the presentation in English?"
+  }
+}

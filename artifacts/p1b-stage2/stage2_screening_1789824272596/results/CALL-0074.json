@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0074",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 74,
+  "timestamp": "2026-09-19T13:31:09.715Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5767,
+  "input_tokens": 692,
+  "output_tokens": 407,
+  "estimated_cost_usd": 0.010908,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I recently bought a pair of Sony noise-canceling headphones for $300 on Black Friday. They weren't cheap, but they completely block out the subway noise during my commute. They make my commute much quieter and more enjoyable, so I think they were worth the money.",
+    "expressions": [
+      {
+        "english_expression": "a pair of headphones",
+        "meaning_ko": "헤드폰 한 개(한 쌍)",
+        "usage_example": "I bought a pair of wireless headphones last week.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "block out the noise",
+        "meaning_ko": "소음을 차단하다",
+        "usage_example": "These headphones block out most background noise.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "worth the money",
+        "meaning_ko": "가격만큼의 가치가 있는",
+        "usage_example": "It was expensive, but it was worth the money.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "영어에서는 일반적으로 헤드폰을 복수형으로 표현하므로, 단수형 headphone보다 a pair of headphones가 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I recently bought a pair of Sony noise-canceling headphones for $300 on Black Friday.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "소음을 완전히 차단한다는 의미에는 block보다 구동사 block out이 더 자연스럽게 쓰입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "They weren't cheap, but they completely block out the subway noise during my commute.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "구매 정보와 장점에 이어 가격 대비 만족도를 덧붙여 답변을 자연스럽게 마무리했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "They make my commute much quieter and more enjoyable, so I think they were worth the money.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you usually listen to with your new headphones during your commute?"
+  }
+}

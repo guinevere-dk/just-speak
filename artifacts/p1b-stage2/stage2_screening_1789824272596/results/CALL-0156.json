@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0156",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 156,
+  "timestamp": "2026-09-19T13:38:32.895Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-12",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1728,
+  "input_tokens": 879,
+  "output_tokens": 570,
+  "estimated_cost_usd": 0.000474,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I went to CGV Yongsan and watched Dune Part 2 in the IMAX theater. The ticket cost about 25,000 won, and when I added snacks the total came to nearly 40,000 won. The sound effects were absolutely mind‑blowing.",
+    "expressions": [
+      {
+        "english_expression": "mind‑blowing",
+        "meaning_ko": "엄청난, 놀라운",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The special effects in that movie were mind‑blowing."
+      },
+      {
+        "english_expression": "add up to",
+        "meaning_ko": "합계가 ~가 되다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The tickets and snacks added up to almost 40,000 won."
+      },
+      {
+        "english_expression": "went to ... and watched",
+        "meaning_ko": "~에 가서 ...을 보다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I went to the cinema and watched the new blockbuster."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 어디에서 영화를 봤는지, 어떤 영화인지 명확히 알려 주세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I went to CGV Yongsan and watched Dune Part 2 in the IMAX theater.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"add up to\" 를 사용하면 비용을 합산했을 때 총액을 자연스럽게 표현할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The ticket cost about 25,000 won, and when I added snacks the total came to nearly 40,000 won.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"mind‑blowing\" 은 감탄을 나타내는 형용사이며, 주어 뒤에 바로 넣어 강조할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The sound effects were absolutely mind‑blowing.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What part of the movie impressed you the most besides the sound effects?"
+  }
+}

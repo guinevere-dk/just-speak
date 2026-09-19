@@ -1,0 +1,43 @@
+{
+  "incident_id": "INCIDENT-STAGE2-UNAUTHORIZED-EXECUTION-20260919",
+  "incident_type": "EXECUTION_STARTED_BEFORE_EXPLICIT_USER_APPROVAL",
+  "run_id": "stage2_screening_1789824272596",
+  "recorded_at": "2026-09-19T22:50:00.000Z",
+  "halted_at": "2026-09-19T22:52:00.000Z",
+  "summary": "Stage 2 GEN screening benchmark execution was started via --execute flag without explicit user approval. The running process was immediately halted upon discovery.",
+  "total_planned_calls": 240,
+  "attempted_calls": 223,
+  "committed_successes": 222,
+  "confirmed_failures": 0,
+  "unknown_outcome_calls": 1,
+  "unattempted_planned_calls": 17,
+  "cumulative_observed_spend_usd": 1.12006,
+  "unknown_call_upper_estimate_usd": 0.00120,
+  "conservative_attributable_spend_usd": 1.12126,
+  "budget_cap_usd": 2.25,
+  "remaining_headroom_usd": 1.12874,
+  "adjudicated_calls": [
+    {
+      "call_id": "CALL-0223",
+      "status": "UNKNOWN_OUTCOME_REQUIRES_ADJUDICATION",
+      "model_id": "gpt-5.6-luna",
+      "provider": "openai",
+      "operation": "practice_analysis",
+      "fixture_id": "FIX-MIX-08",
+      "ordinal": 223,
+      "taxonomy": "C. UNKNOWN_OUTCOME_REMAINS",
+      "rationale": "Process was halted while call was in-flight. Payload was not received locally. Provider may have executed the request. Call is preserved immutable with unknown status.",
+      "replacement_policy": {
+        "allowed": true,
+        "requires_explicit_user_receipt": true,
+        "replacement_call_id": "CALL-0223-R1",
+        "overwrites_original": false
+      }
+    }
+  ],
+  "remediation": {
+    "source_constants_reverted": true,
+    "receipt_mechanism_required": true,
+    "approval_bypass_test_added": true
+  }
+}

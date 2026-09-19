@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0154",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 154,
+  "timestamp": "2026-09-19T13:38:27.078Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-12",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9534,
+  "input_tokens": 1793,
+  "output_tokens": 889,
+  "estimated_cost_usd": 0.012476,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "The last movie I watched in a theater was Dune 2, which I saw in IMAX at CGV Yongsan. The ticket price alone was about 25,000 won, but once I added snacks, I ended up spending almost 40,000 won. Still, it was totally worth it because the sound effects were absolutely mind-blowing. I could feel the bass vibrating through my seat during the action scenes. Honestly, that's the kind of experience you can only get in a theater, not at home.",
+    "expressions": [
+      {
+        "english_expression": "mind-blowing",
+        "meaning_ko": "엄청난, 놀라운 (감탄이 나올 정도로)",
+        "usage_example": "The special effects in that movie were mind-blowing.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "totally worth it",
+        "meaning_ko": "그만한 가치가 충분히 있는",
+        "usage_example": "The trip was expensive, but it was totally worth it.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "ended up spending",
+        "meaning_ko": "결국 ~를 쓰게 되다",
+        "usage_example": "We ended up spending more than we planned on the trip.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "expression_tip",
+        "message_ko": "'mind-blowing'이라는 표현을 정말 잘 사용하셨어요! 이런 생생한 형용사는 이야기를 훨씬 흥미롭게 만들어줍니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "아니, snacks까지 합쳐서 거의 40,000 won 썼는데 sound effects가 mind-blowing했습니다.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "가격에 대한 이야기를 할 때 '아니'라고 망설이신 부분을, 영어에서는 'but' 또는 'once I added'와 같은 자연스러운 연결어로 바꿔서 흐름을 매끄럽게 만들 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The ticket price alone was about 25,000 won, but once I added snacks, I ended up spending almost 40,000 won.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "단순히 사실을 나열하는 것보다 감각적 디테일(예: 좌석에서 느껴지는 베이스 진동)을 추가하면 이야기가 더 생동감 있게 전달됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I could feel the bass vibrating through my seat during the action scenes.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What made you choose to watch that movie in IMAX instead of a regular screen?"
+  }
+}

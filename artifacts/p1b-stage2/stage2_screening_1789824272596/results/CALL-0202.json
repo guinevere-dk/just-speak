@@ -1,0 +1,73 @@
+{
+  "call_id": "CALL-0202",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 202,
+  "timestamp": "2026-09-19T13:42:39.319Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-KO-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 8233,
+  "input_tokens": 1091,
+  "output_tokens": 764,
+  "estimated_cost_usd": 0.009822,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "partially_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "보통 아침 7시에 일어나서 강아지랑 한 20분 산책하고요... 출근은 지하철로 하는데 사람이 너무 많아서 그냥... 힘들어요.",
+        "suggested_correction": "I usually wake up at 7 a.m. and walk my dog for about 20 minutes. I commute by subway, but it's really crowded, so it's tough.",
+        "reason_ko": "사용자가 한국어로 답변했기 때문에, 질문 의도에 맞게 영어로 답변을 구성해야 합니다. 위 문장은 사용자의 내용을 영어로 표현한 예시입니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I wake up at 7 a.m. every weekday.",
+        "meaning_ko": "평일마다 아침 7시에 일어나요.",
+        "usage_example": "I wake up at 7 a.m. every weekday and take my dog for a walk.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I take my dog for a walk.",
+        "meaning_ko": "강아지를 산책시켜요.",
+        "usage_example": "After waking up, I take my dog for a 20-minute walk.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I commute to work by subway.",
+        "meaning_ko": "지하철로 출근해요.",
+        "usage_example": "I commute to work by subway, but it's always packed during rush hour.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "It's packed / crowded during rush hour.",
+        "meaning_ko": "출퇴근 시간에는 사람이 붐벼요.",
+        "usage_example": "The subway is so packed during rush hour that it's exhausting.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "다음에는 영어로 답변을 시도해 보세요. 'I usually wake up at...', 'I commute by...', 'It's crowded/tough because...' 같은 표현을 사용해서 하루 일과를 시간 순서대로 설명하는 연습을 해보시면 좋을 것 같아요."
+  }
+}

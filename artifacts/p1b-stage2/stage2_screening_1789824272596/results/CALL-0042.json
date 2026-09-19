@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0042",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 42,
+  "timestamp": "2026-09-19T13:28:13.011Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2562,
+  "input_tokens": 864,
+  "output_tokens": 921,
+  "estimated_cost_usd": 0.000682,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I live alone in a studio‑type officetel, which is basically a small one‑room apartment. The room is pretty tiny, but the best part is that I can see a bit of the Han River right outside my window. It’s especially nice to crack open a can of beer at night and enjoy the view. Overall, it’s a cozy spot that feels just right for me.",
+    "expressions": [
+      {
+        "english_expression": "crack open a can of beer",
+        "meaning_ko": "맥주 한 캔을 따다",
+        "usage_example": "It’s especially nice to crack open a can of beer at night.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "pretty tiny",
+        "meaning_ko": "꽤 작다",
+        "usage_example": "The room is pretty tiny, but the view makes up for it.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "just right for me",
+        "meaning_ko": "딱 맞다, 내게 딱 맞다",
+        "usage_example": "Overall, it’s a cozy spot that feels just right for me.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 현재 살고 있는 집을 간단히 소개하고, 두 번째 문장에서 한강 전망을 언급해 자연스럽게 연결돼요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "원룸 오피스텔에 혼자 사는데, 방은 좁지만 바로 앞에 한강이 조금 보여서...",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"can see\"는 능력을 나타내는 조동사 + 동사 원형 구조로, 현재 가능한 상황을 표현할 때 적절해요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The room is pretty tiny, but the best part is that I can see a bit of the Han River right outside my window.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"crack open a can of beer\"는 일상 대화에서 맥주를 따는 동작을 자연스럽게 표현하는 관용구예요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It’s especially nice to crack open a can of beer at night and enjoy the view.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What’s your favorite spot in your home to relax and why?"
+  }
+}

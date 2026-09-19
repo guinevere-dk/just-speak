@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0174",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 174,
+  "timestamp": "2026-09-19T13:40:09.389Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-15",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1811,
+  "input_tokens": 892,
+  "output_tokens": 578,
+  "estimated_cost_usd": 0.000481,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "At a company dinner party, I accidentally called a colleague by the wrong name. I meant to say Min-soo, but I ended up calling him Min-woo and even added “Min-seok” by mistake. Luckily, he didn’t get upset at all; he just laughed it off.",
+    "expressions": [
+      {
+        "english_expression": "call someone by the wrong name",
+        "meaning_ko": "잘못된 이름으로 부르다",
+        "usage_example": "I called my boss by the wrong name during the meeting.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "laugh it off",
+        "meaning_ko": "웃어넘기다, 크게 화내지 않다",
+        "usage_example": "Even though I spilled coffee on him, he just laughed it off.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "fortunately",
+        "meaning_ko": "다행히도",
+        "usage_example": "Fortunately, the train arrived on time.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 상황을 명확히 제시하고, 두 번째 문장에서 실수를 구체적으로 설명하면 흐름이 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "At a company dinner party, I accidentally called a colleague by the wrong name.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"ended up calling him\"는 과거에 일어난 결과를 강조할 때 쓰는 표현으로 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I meant to say Min-soo, but I ended up calling him Min-woo and even added “Min-seok” by mistake.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"laugh it off\"는 상대가 크게 화내지 않고 상황을 넘길 때 쓰는 관용구입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Luckily, he didn’t get upset at all; he just laughed it off.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you ever had a similar name-mixing mistake, and how did the other person react?"
+  }
+}

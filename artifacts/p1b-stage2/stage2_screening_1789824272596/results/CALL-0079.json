@@ -1,0 +1,76 @@
+{
+  "call_id": "CALL-0079",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 79,
+  "timestamp": "2026-09-19T13:31:35.584Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 4136,
+  "input_tokens": 691,
+  "output_tokens": 433,
+  "estimated_cost_usd": 0.000658,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I used to go to Starbucks every day, so it feels very familiar to me. However, these days I prefer Blue Bottle because it has better single-origin coffee beans. The downside is that the seats at Blue Bottle are much less comfortable than the seats at Starbucks. Overall, Starbucks is better for comfort and familiarity, while Blue Bottle is better for coffee quality.",
+    "expressions": [
+      {
+        "english_expression": "The downside is that...",
+        "meaning_ko": "단점은 ~라는 것이다",
+        "usage_example": "The downside is that the seats are less comfortable.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Overall, A is better for..., while B is better for...",
+        "meaning_ko": "전반적으로 A는 ~에 더 좋고, B는 ~에 더 좋다",
+        "usage_example": "Overall, Starbucks is better for comfort, while Blue Bottle is better for coffee quality.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "먼저 익숙함을 설명한 뒤 커피 품질과 좌석의 장단점을 비교하고, 마지막에 전체적인 결론을 정리하는 흐름이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Overall, Starbucks is better for comfort and familiarity, while Blue Bottle is better for coffee quality.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "두 카페의 장점을 대조할 때 “A is better for..., while B is better for...” 구조를 사용하면 명확합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Overall, Starbucks is better for comfort and familiarity, while Blue Bottle is better for coffee quality.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "“used to + 동사원형”은 과거의 반복적인 습관을 표현하고, “these days”와 함께 현재의 선호와 대비할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I used to go to Starbucks every day, so it feels very familiar to me.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "Which cafe would you recommend to a friend, and why?"
+  }
+}

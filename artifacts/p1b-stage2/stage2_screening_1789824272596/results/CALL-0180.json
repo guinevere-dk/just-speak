@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0180",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 180,
+  "timestamp": "2026-09-19T13:40:40.430Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-16",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1895,
+  "input_tokens": 880,
+  "output_tokens": 703,
+  "estimated_cost_usd": 0.000554,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I have a three‑year‑old rescued cat. Her name is Choco; she never shows up when strangers come and she hides under the bed. But she’s very affectionate with me.",
+    "expressions": [
+      {
+        "english_expression": "rescued cat",
+        "meaning_ko": "보호받은 고양이",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "We adopted a rescued cat from the shelter last spring."
+      },
+      {
+        "english_expression": "hide under the bed",
+        "meaning_ko": "침대 밑에 숨다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "Whenever it thundered, the dog would hide under the bed."
+      },
+      {
+        "english_expression": "very affectionate",
+        "meaning_ko": "매우 애정이 깊은",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "My grandma is very affectionate; she always gives warm hugs."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"a three‑year‑old rescued cat\"에서 \"a\"를 사용해 단수를 명시합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I have a three‑year‑old rescued cat.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "\"never shows up when strangers come\"은 현재형으로 일관성을 유지해 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Her name is Choco; she never shows up when strangers come and she hides under the bed.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"very affectionate\"는 감정을 강조할 때 많이 쓰이는 표현이에요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "But me한테는 very affectionate합니다.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What kind of activities do you and Choco enjoy doing together?"
+  }
+}

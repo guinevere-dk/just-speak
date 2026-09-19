@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0045",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 45,
+  "timestamp": "2026-09-19T13:28:30.378Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6468,
+  "input_tokens": 1366,
+  "output_tokens": 649,
+  "estimated_cost_usd": 0.004611,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I had an unexpected situation during my trip to New York last year. When I arrived at Newark airport, I discovered that my luggage didn't show up on the baggage carousel. I had no clean clothes for two days, which was really frustrating. I had to buy some basic clothing items to get through those days. Eventually, the airline found my luggage and delivered it to my hotel. This experience taught me to always pack important items in my carry-on bag.",
+    "expressions": [
+      {
+        "english_expression": "show up",
+        "meaning_ko": "나타나다, 도착하다",
+        "usage_example": "The package didn't show up until three days later.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "get through",
+        "meaning_ko": "극복하다, 견디어내다",
+        "usage_example": "We managed to get through the difficult week with everyone's help.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "pack a carry-on bag",
+        "meaning_ko": "기내수하물에 짐을 싸다",
+        "usage_example": "Always pack your medications and important documents in your carry-on bag.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "루거지 분실 상황을 명확하게 설명하신 후, 그로 인한 결과와 배운 점까지 순서대로 전개하셨습니다. 좋은 이야기 구조입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I had no clean clothes for two days, which was really frustrating.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'show up'은 '나타나다' 또는 '도착하다'라는 의미로, 물건이 예상된 장소에 나타나지 않았을 때 자연스럽게 사용됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "When I arrived at Newark airport, I discovered that my luggage didn't show up on the baggage carousel.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'get through'은 어려운 상황을 극복하거나 견디어낸다는 뜻으로, 루거지 없이 이틀을 보낸 상황을 표현하기에 완벽한 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I had to buy some basic clothing items to get through those days.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "After this experience, did you change how you prepare for future trips, and if so, what specific changes did you make?"
+  }
+}

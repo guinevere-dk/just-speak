@@ -1,0 +1,73 @@
+{
+  "call_id": "CALL-0212",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 212,
+  "timestamp": "2026-09-19T13:43:28.889Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5983,
+  "input_tokens": 385,
+  "output_tokens": 444,
+  "estimated_cost_usd": 0.01042,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "it turned out to be just an expired SSL certificate",
+        "suggested_correction": "it turned out that the issue was simply an expired SSL certificate",
+        "reason_ko": "원문도 문법적으로 맞지만, 수정 표현은 문제의 원인을 더 명확하고 전문적으로 전달합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "We fixed it in 30 minutes.",
+        "suggested_correction": "We renewed the certificate and restored the server within 30 minutes.",
+        "reason_ko": "구체적으로 어떤 조치를 했는지 설명하면 질문의 '해결 과정'에 더 충실한 답변이 됩니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "We initially suspected database corruption, but after investigating, we discovered that the SSL certificate had expired.",
+        "meaning_ko": "처음에는 데이터베이스 손상을 의심했지만, 조사한 결과 SSL 인증서가 만료되었다는 것을 발견했습니다.",
+        "usage_example": "We initially suspected a network failure, but after investigating, we identified a configuration issue.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "We renewed the certificate and restored the server within 30 minutes.",
+        "meaning_ko": "인증서를 갱신하고 30분 이내에 서버를 복구했습니다.",
+        "usage_example": "The team renewed the certificate and restored service within 30 minutes.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "To prevent the issue from happening again, we set up automated certificate-expiration alerts.",
+        "meaning_ko": "문제가 재발하지 않도록 인증서 만료 자동 알림을 설정했습니다.",
+        "usage_example": "To prevent similar outages, we set up automated monitoring and alerts.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "답변을 더 완성도 있게 만들려면 문제를 진단한 과정, 본인이 취한 구체적인 조치, 재발 방지책을 한 문장씩 추가해 보세요."
+  }
+}

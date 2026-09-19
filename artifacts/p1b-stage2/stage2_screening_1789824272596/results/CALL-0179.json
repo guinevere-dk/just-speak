@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0179",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 179,
+  "timestamp": "2026-09-19T13:40:38.330Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-16",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 203,
+  "input_tokens": 945,
+  "output_tokens": 639,
+  "estimated_cost_usd": 0.00105,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Yes, I have a pet. I have a 3-year-old rescued cat. Her name is Choco, and she never shows up when strangers come over; she hides under the bed. But she is very affectionate with me.",
+    "expressions": [
+      {
+        "english_expression": "rescued cat",
+        "meaning_ko": "구조된 고양이",
+        "usage_example": "I adopted a rescued cat from a shelter.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "shows up",
+        "meaning_ko": "나타나다",
+        "usage_example": "He didn't show up until the party was almost over.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "affectionate with",
+        "meaning_ko": "~에게 애정이 많은",
+        "usage_example": "My dog is very affectionate with children.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "좋아요. 첫 문장에서 반려동물이 있다고 분명히 답한 뒤, 두 번째 문장에서 나이와 구조묘라는 구체적인 정보를 덧붙였어요. 자연스러운 흐름입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Yes, I have a pet.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "여러 형용사를 쓸 때는 'a 3-year-old rescued cat'처럼 하이픈으로 연결하면 훨씬 자연스러워요. 'stranger'는 보통 복수형 'strangers'로 쓰는 게 일반적입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I have a 3-year-old rescued cat.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'shows up'은 '나타나다'라는 뜻으로 일상에서 자주 쓰여요. 'affectionate with me'는 '나에게 애정이 많다'는 뜻으로, 반려동물 묘사에 잘 어울립니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Her name is Choco, and she never shows up when strangers come over; she hides under the bed.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "How does Choco usually behave when you come home?"
+  }
+}

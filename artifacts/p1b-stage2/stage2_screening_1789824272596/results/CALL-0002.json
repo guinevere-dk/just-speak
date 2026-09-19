@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0002",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 2,
+  "timestamp": "2026-09-19T13:24:43.751Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5998,
+  "input_tokens": 714,
+  "output_tokens": 464,
+  "estimated_cost_usd": 0.012136,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My husband and I originally planned to go to Italy for our honeymoon last year, and we had even booked our flights. However, the COVID-19 situation suddenly got worse, so we ended up canceling the trip. Instead, we went to Jeju Island for four days and three nights. It was not the honeymoon we had originally imagined, but it still became a memorable vacation for us.",
+    "expressions": [
+      {
+        "english_expression": "had even booked our flights",
+        "meaning_ko": "심지어 비행기표까지 이미 예약했었다",
+        "usage_example": "We had even booked our flights before our plans changed.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "ended up canceling the trip",
+        "meaning_ko": "결국 여행을 취소하게 되었다",
+        "usage_example": "Because of the bad weather, we ended up canceling the trip.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "four days and three nights",
+        "meaning_ko": "3박 4일",
+        "usage_example": "We stayed on Jeju Island for four days and three nights.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "원래 계획했던 이탈리아 신혼여행, 취소 이유, 대체 여행지 순으로 구성해 이야기의 흐름이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Instead, we went to Jeju Island for four days and three nights.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "비행기 예약이 여행 취소보다 먼저 일어난 일이므로 과거완료형인 ‘had booked’를 사용하면 시간 순서가 명확해집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My husband and I originally planned to go to Italy for our honeymoon last year, and we had even booked our flights.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘end up + 동명사’는 예상과 달리 결국 어떤 행동을 하게 되었을 때 자연스럽게 쓰는 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "However, the COVID-19 situation suddenly got worse, so we ended up canceling the trip.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most memorable thing you did on Jeju Island?"
+  }
+}

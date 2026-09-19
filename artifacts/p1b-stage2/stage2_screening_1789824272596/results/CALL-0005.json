@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0005",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 5,
+  "timestamp": "2026-09-19T13:25:03.503Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 242,
+  "input_tokens": 954,
+  "output_tokens": 630,
+  "estimated_cost_usd": 0.001042,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "A memorable vacation for me was when we had to change our plans at the last minute. We originally booked flights to Italy for our honeymoon last year. But due to a sudden rise in COVID-19 cases, we had to cancel the trip. Instead, we went to Jeju Island for four days and three nights. It turned out to be a wonderful alternative and we made the most of it.",
+    "expressions": [
+      {
+        "english_expression": "at the last minute",
+        "meaning_ko": "마지막 순간에",
+        "usage_example": "We changed our plans at the last minute.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "due to",
+        "meaning_ko": "~때문에",
+        "usage_example": "Due to the pandemic, we canceled our trip.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "make the most of",
+        "meaning_ko": "최대한 활용하다",
+        "usage_example": "We made the most of our time in Jeju.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "이야기를 기억에 남는 휴가라는 주제로 시작해서 원래 계획, 변경 이유, 대안, 결과 순으로 자연스럽게 이어가면 좋아요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "A memorable vacation for me was when we had to change our plans at the last minute.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거에 했던 계획을 말할 때 'we originally booked'처럼 과거시제를 사용하고, 취소해야 했던 일은 'had to cancel'로 표현하면 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "But due to a sudden rise in COVID-19 cases, we had to cancel the trip.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'make the most of'는 주어진 상황을 최대한 즐기거나 활용했다는 뜻으로, 여행 이야기에서 유용하게 쓸 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It turned out to be a wonderful alternative and we made the most of it.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was your favorite moment during your trip to Jeju Island?"
+  }
+}

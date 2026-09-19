@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0051",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 51,
+  "timestamp": "2026-09-19T13:29:05.395Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 7675,
+  "input_tokens": 1353,
+  "output_tokens": 733,
+  "estimated_cost_usd": 0.005018,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I had quite a memorable experience at this famous burger restaurant that I visited a few months ago. We had to wait in line for almost 90 minutes, which was incredibly long. When the food finally arrived, I was really disappointed because it didn't live up to the hype at all. The burgers were overpriced and the quality wasn't as good as I expected. Despite the long wait and high expectations, the overall experience left a bad taste in my mouth. I decided right then and there that I would never go back to that restaurant again.",
+    "expressions": [
+      {
+        "english_expression": "not worth the hype",
+        "meaning_ko": "기대만큼 좋지 않은, 소문만큼 가치가 없는",
+        "usage_example": "The new restaurant wasn't worth the hype; the food was mediocre.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "left a bad taste in my mouth",
+        "meaning_ko": "안 좋은 인상을 남기다, 불쾌하게 하다",
+        "usage_example": "The poor customer service left a bad taste in my mouth.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "live up to expectations",
+        "meaning_ko": "기대에 부응하다, 기대만큼 좋다",
+        "usage_example": "The movie didn't live up to my expectations.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "식당 경험을 시간 순서대로 자연스럽게 구성했습니다: 방문 → 대기 → 음식 도착 → 실망 → 결론. 이렇게 하면 이야기가 더 생동감 있고 따라하기 쉬워집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I had quite a memorable experience at this famous burger restaurant that I visited a few months ago.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'not worth the hype'는 사용자의 원문에서 나온 표현입니다. 기대와 현실의 갭을 효과적으로 표현하는 자연스러운 영어 표현입니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "We waited in line for almost 90 minutes at that famous burger place, but honestly the food wasn't worth the hype at all.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'left a bad taste in my mouth'는 음식의 맛뿐만 아니라 전체 경험에 대한 부정적인 감정을 표현하는 관용구입니다. 더 자연스럽고 감정적인 영어 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Despite the long wait and high expectations, the overall experience left a bad taste in my mouth.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you been to any restaurants recently that exceeded your expectations and why do you think they were better?"
+  }
+}

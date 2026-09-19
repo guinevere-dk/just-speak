@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0055",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 55,
+  "timestamp": "2026-09-19T13:29:26.428Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3771,
+  "input_tokens": 713,
+  "output_tokens": 454,
+  "estimated_cost_usd": 0.000687,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last Friday around 5 p.m., our server suddenly went down, which was a serious problem because it happened near the end of the workday. At first, I thought the database had been corrupted, so I checked the database logs and the server configuration. I discovered that the real cause was an expired SSL certificate. I renewed the certificate, restarted the affected services, and verified that everything was working properly. We resolved the outage within 30 minutes, and afterward, I set up a reminder to renew the certificate before it expires again.",
+    "expressions": [
+      {
+        "english_expression": "the server went down",
+        "meaning_ko": "서버가 다운되다",
+        "usage_example": "Our server went down during a busy period.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "the real cause was",
+        "meaning_ko": "실제 원인은 ~였다",
+        "usage_example": "The real cause was an expired certificate.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "set up a reminder",
+        "meaning_ko": "알림을 설정하다",
+        "usage_example": "I set up a reminder to renew the certificate.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "문제 발생, 원인 추적, 해결, 재발 방지의 순서로 말하면 답변이 논리적으로 들립니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "We resolved the outage within 30 minutes, and afterward, I set up a reminder to renew the certificate before it expires again.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거에 일어난 사건이므로 went down, thought, discovered, renewed처럼 과거형을 일관되게 사용했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I discovered that the real cause was an expired SSL certificate.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘the server went down’은 서버 장애가 발생했다는 뜻으로 업무 상황에서 자연스럽게 자주 쓰입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last Friday around 5 p.m., our server suddenly went down, which was a serious problem because it happened near the end of the workday.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you make sure the same problem would not happen again?"
+  }
+}

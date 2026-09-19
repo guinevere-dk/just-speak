@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0072",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 72,
+  "timestamp": "2026-09-19T13:31:00.073Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2132,
+  "input_tokens": 857,
+  "output_tokens": 812,
+  "estimated_cost_usd": 0.000616,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "On weekends I usually wake up around 10 a.m. on Sundays. I like to brew a pour‑over coffee and spend a few hours reading books. Other times I just relax and take it easy.",
+    "expressions": [
+      {
+        "english_expression": "brew a pour‑over coffee",
+        "meaning_ko": "핸드드립 커피를 만들다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I always brew a pour‑over coffee before I start reading."
+      },
+      {
+        "english_expression": "spend a few hours",
+        "meaning_ko": "몇 시간을 보내다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "She spent a few hours studying for the exam."
+      },
+      {
+        "english_expression": "take it easy",
+        "meaning_ko": "편하게 쉬다, 무리하지 않다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "After a busy week, I just want to take it easy on the weekend."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "주말에 일어나는 시간과 커피·독서 루틴을 자연스럽게 연결했어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Usually I wake up around 10 AM on Sundays.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "커피를 내리고 책을 읽는 활동을 한 문장에 잘 담았어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I brew some pour-over coffee and read books for like 3 hours...",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"spend a few hours\"는 시간의 양을 표현할 때 자연스러운 동사구입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I like to brew a pour‑over coffee and spend a few hours reading books.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"take it easy\"는 특별히 할 일이 없을 때 편하게 쉬는 상황을 말할 때 쓰면 좋아요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Other times I just relax and take it easy.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What kind of books do you enjoy reading on weekends?"
+  }
+}

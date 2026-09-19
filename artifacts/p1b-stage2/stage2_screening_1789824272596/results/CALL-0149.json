@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0149",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 149,
+  "timestamp": "2026-09-19T13:37:59.052Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-11",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 303,
+  "input_tokens": 936,
+  "output_tokens": 642,
+  "estimated_cost_usd": 0.001051,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I have a best friend I've known since middle school, and we've been close for about 15 years. These days, we're both busy so we don't get to see each other often. Still, we make sure to talk on the phone at least once a month.",
+    "expressions": [
+      {
+        "english_expression": "a 15-year friendship",
+        "meaning_ko": "15년 지기 (15년 된 우정)",
+        "usage_example": "We have a 15-year friendship that started in middle school.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "we don't get to see each other often",
+        "meaning_ko": "자주 만나지 못하다",
+        "usage_example": "Since we both work full-time, we don't get to see each other often.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "make sure to",
+        "meaning_ko": "반드시 ~하다, 꼭 ~하다",
+        "usage_example": "Even when we're busy, we make sure to check in on each other.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "15년 지기라는 표현을 'I've known ... since middle school'과 'we've been close for about 15 years'로 풀어서 자연스럽게 소개했어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Middle school 때부터 15년 지기 best friend가 한 명 있어요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'지금은 둘 다 busy해서 often 못 만나지만'은 실제 영어에서는 'we're both busy so we don't get to see each other often'처럼 say 'don't get to'로 자주 표현해요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "지금은 둘 다 busy해서 often 못 만나지만, talk on the phone at least once a month는 꼭 해요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'talk on the phone at least once a month' 앞에 'make sure to'를 붙이면 '꼭 ~한다'는 의지를 살릴 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Still, we make sure to talk on the phone at least once a month.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you usually talk about when you catch up on the phone?"
+  }
+}

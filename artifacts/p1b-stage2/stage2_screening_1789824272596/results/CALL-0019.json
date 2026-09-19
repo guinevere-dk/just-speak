@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0019",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 19,
+  "timestamp": "2026-09-19T13:26:12.020Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3323,
+  "input_tokens": 729,
+  "output_tokens": 447,
+  "estimated_cost_usd": 0.000682,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "A week after I bought a new phone, I dropped it and thought the screen was completely broken. But when I took it to a service center, I found out that only the screen protector had cracked. So I didn't have to pay anything for the repair.",
+    "expressions": [
+      {
+        "english_expression": "I thought the screen was completely broken",
+        "meaning_ko": "액정이 완전히 고장 난 줄 알았다",
+        "usage_example": "I dropped my phone and thought the screen was completely broken.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I found out that only the screen protector had cracked",
+        "meaning_ko": "보호필름만 깨진 것을 알게 되었다",
+        "usage_example": "At the service center, I found out that only the screen protector had cracked.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I didn't have to pay anything",
+        "meaning_ko": "돈을 전혀 낼 필요가 없었다",
+        "usage_example": "Luckily, I didn't have to pay anything for the repair.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "처음에는 큰 문제라고 생각했지만 실제로는 보호필름만 깨졌고, 결과적으로 수리비가 없었다는 흐름이 자연스럽게 연결되었습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "A week after I bought a new phone, I dropped it and thought the screen was completely broken.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘~인 줄 알았다’는 영어로 ‘thought + 문장’을 사용하면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "A week after I bought a new phone, I dropped it and thought the screen was completely broken.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘액정’은 상황에 따라 ‘the screen’이라고 표현하고, ‘보호필름’은 ‘the screen protector’라고 합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "But when I took it to a service center, I found out that only the screen protector had cracked.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you feel when you found out that only the screen protector was broken?"
+  }
+}

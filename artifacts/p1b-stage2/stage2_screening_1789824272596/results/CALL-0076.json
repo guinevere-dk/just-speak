@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0076",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 76,
+  "timestamp": "2026-09-19T13:31:25.178Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 10053,
+  "input_tokens": 1742,
+  "output_tokens": 872,
+  "estimated_cost_usd": 0.012204,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I recently bought a pair of Sony noise-canceling headphones for around $300 during a Black Friday sale. They weren't exactly cheap, but I'd been wanting them for a while, so I decided to treat myself. I use them mostly during my daily commute, since the subway can get really noisy. With the noise-canceling feature on, I can barely hear anything from outside, which makes the ride so much more relaxing. Honestly, I think it was money well spent because it's made my daily commute much more enjoyable.",
+    "expressions": [
+      {
+        "english_expression": "treat myself",
+        "meaning_ko": "나 자신에게 선물하다, 큰 맘 먹고 사다",
+        "usage_example": "After finishing the project, I decided to treat myself to a nice dinner.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "money well spent",
+        "meaning_ko": "돈을 잘 쓴 것, 값어치를 한 소비",
+        "usage_example": "The trip was expensive, but it was money well spent.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "block out noise",
+        "meaning_ko": "소음을 차단하다",
+        "usage_example": "These earplugs really block out noise at night.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "사용자의 이야기는 짧고 사실 위주였는데, 추천 답변에서는 구매 이유와 감정(만족감)을 추가해 이야기를 더 풍부하게 만들었어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "They weren't exactly cheap, but I'd been wanting them for a while, so I decided to treat myself.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'It wasn't cheap, but...' 구조는 자연스러운 대조를 표현하는 좋은 문장이었어요. 추천 답변에서도 이 대조 구조를 유지했습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "It wasn't cheap, but it completely blocks the subway noise during my commute.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'block out noise'는 소음 차단을 표현할 때 자주 쓰이는 표현이에요. 사용자의 'blocks the subway noise'라는 표현을 더 자연스럽게 다듬었습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "With the noise-canceling feature on, I can barely hear anything from outside, which makes the ride so much more relaxing.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "How do you think this purchase has changed your daily routine?"
+  }
+}

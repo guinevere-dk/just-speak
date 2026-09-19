@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0034",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 34,
+  "timestamp": "2026-09-19T13:27:34.156Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 8001,
+  "input_tokens": 1781,
+  "output_tokens": 701,
+  "estimated_cost_usd": 0.010572,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite hobby is swimming, and I do it for about an hour every weekend. I can do freestyle and backstroke pretty well, but I still can't do butterfly at all. Swimming helps me relax and stay in shape after a busy week. I never join competitions or races, though, because I just do it for fun.",
+    "expressions": [
+      {
+        "english_expression": "for about an hour",
+        "meaning_ko": "약 한 시간 동안",
+        "usage_example": "I read for about an hour before going to bed.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "stay in shape",
+        "meaning_ko": "몸매나 체력을 유지하다",
+        "usage_example": "He exercises daily to stay in shape.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "just do it for fun",
+        "meaning_ko": "그냥 재미로 하다",
+        "usage_example": "I don't play tennis to win, I just do it for fun.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "취미와 빈도를 먼저 소개한 첫 문장이 자연스러운 도입부 역할을 합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite hobby is swimming, and I do it for about an hour every weekend.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "할 수 있는 것과 못하는 것을 대조해서 말하면 더 구체적이고 생동감 있는 답변이 됩니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "주말마다 수영을 1시간씩 하는데요, 접영은 아직 전혀 못 하고 자유형이랑 배영만 할 줄 알아요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "대회에 안 나간다는 내용을 마지막에 이유와 함께 덧붙이면 답변이 더 완성도 있게 마무리됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I never join competitions or races, though, because I just do it for fun.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What made you start swimming as your hobby?"
+  }
+}

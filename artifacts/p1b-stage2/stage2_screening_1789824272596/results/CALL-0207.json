@@ -1,0 +1,79 @@
+{
+  "call_id": "CALL-0207",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 207,
+  "timestamp": "2026-09-19T13:43:03.242Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-EN-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6658,
+  "input_tokens": 895,
+  "output_tokens": 605,
+  "estimated_cost_usd": 0.00392,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "I arrived at JFK airport in New York... wait, not JFK, it was Newark.",
+        "suggested_correction": "I arrived at Newark airport, or I thought I was arriving at JFK, but it was actually Newark.",
+        "reason_ko": "자기수정은 좋지만, 더 자연스럽게 처음부터 정확하게 말하거나 명확하게 수정하는 것이 낫습니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "my luggage didn't show up on the carousel, so I had no clean clothes for two days.",
+        "suggested_correction": "my luggage didn't appear on the baggage carousel, so I had no clean clothes for two days.",
+        "reason_ko": "'show up'은 구어체이며, 'appear' 또는 'come through'가 더 formal하고 명확합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "My luggage went missing / was lost",
+        "meaning_ko": "짐을 잃어버렸다, 짐이 분실되었다",
+        "usage_example": "When I arrived at the airport, my luggage went missing and I had to file a claim.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I had to make do without my belongings",
+        "meaning_ko": "내 짐 없이 어떻게든 지내야 했다",
+        "usage_example": "I had to make do without my luggage for two days until it was located.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "An unexpected turn of events",
+        "meaning_ko": "예상치 못한 상황의 변화",
+        "usage_example": "The luggage mishap was certainly an unexpected turn of events during my trip.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "didn't come through on the carousel",
+        "meaning_ko": "컨베이어 벨트에 나타나지 않았다",
+        "usage_example": "My suitcase didn't come through on the carousel with the rest of the luggage.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "Try to add more details about how you resolved the situation or how it affected your trip. For example: 'I had to buy some emergency clothes' or 'I finally found my luggage at the airline office.' This will make your story more complete and engaging."
+  }
+}

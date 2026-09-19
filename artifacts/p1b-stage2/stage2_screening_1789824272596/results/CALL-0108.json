@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0108",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 108,
+  "timestamp": "2026-09-19T13:34:19.439Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2207,
+  "input_tokens": 875,
+  "output_tokens": 731,
+  "estimated_cost_usd": 0.00057,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "One evening I was riding Subway Line 2 home when the train suddenly broke down. We were trapped inside the stalled car for about an hour. To make matters worse, the air conditioner stopped working, so it became really hot inside. Luckily, no one was injured, and the staff eventually got the train moving again.",
+    "expressions": [
+      {
+        "english_expression": "got trapped inside",
+        "meaning_ko": "안에 갇히다, 꼼짝 못하게 되다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "When the elevator stopped, we got trapped inside for ten minutes."
+      },
+      {
+        "english_expression": "to make matters worse",
+        "meaning_ko": "설상가상으로, 상황을 더 악화시키다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "It started raining, and to make matters worse, I forgot my umbrella."
+      },
+      {
+        "english_expression": "Luckily, no one was injured",
+        "meaning_ko": "다행히도 다치지 않았다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The car crashed, but luckily no one was injured."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 사건이 시작되는 상황을 제시하고, 두 번째 문장은 그 결과를 이어서 설명하면 자연스러운 흐름이 됩니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Subway line 2 타고 퇴근하는데 train breakdown이 생겨서 갇혔어요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"to make matters worse\"는 뒤에 부정적인 상황을 추가할 때 쓰는 관용구이며, 현재 문맥에 잘 맞습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "To make matters worse, the air conditioner stopped working, so it became really hot inside.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"got trapped inside\"는 ‘갇히다’라는 의미를 자연스럽게 전달하는 표현으로, 비슷한 상황에 다양하게 활용할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "We were trapped inside the stalled car for about an hour.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you pass the time while you were stuck on the train, and what did you learn from that experience?"
+  }
+}

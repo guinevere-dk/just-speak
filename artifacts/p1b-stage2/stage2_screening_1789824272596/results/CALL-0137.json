@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0137",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 137,
+  "timestamp": "2026-09-19T13:36:57.915Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-09",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 216,
+  "input_tokens": 932,
+  "output_tokens": 607,
+  "estimated_cost_usd": 0.001008,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last summer, when I went to Gangneung Beach, there was a heavy rain and typhoon warning. I couldn't enter the ocean at all, so I just watched Netflix in my hotel room.",
+    "expressions": [
+      {
+        "english_expression": "typhoon warning",
+        "meaning_ko": "태풍 경보",
+        "usage_example": "The typhoon warning forced everyone to stay indoors.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "couldn't enter the ocean",
+        "meaning_ko": "바다에 들어갈 수 없었다",
+        "usage_example": "Due to the storm, we couldn't enter the ocean.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "watched Netflix in my hotel room",
+        "meaning_ko": "호텔 방에서 넷플릭스를 봤다",
+        "usage_example": "We watched Netflix in our hotel room all day.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거 시제를 사용해 경험을 표현했어요. 'went'와 'was'를 사용해 자연스럽게 과거를 나타냈습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last summer, when I went to Gangneung Beach, there was a heavy rain and typhoon warning.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'couldn't enter the ocean'은 '바다에 들어갈 수 없었다'를 자연스럽게 표현한 말이에요. 'enter the ocean'은 수영이나 물놀이를 하러 바다에 들어가는 상황에 적합해요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I couldn't enter the ocean at all, so I just watched Netflix in my hotel room.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "이야기가 시간 순서에 따라 자연스럽게 이어져요. 먼저 날씨 상황을 설명하고, 그로 인한 결과를 말했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last summer, when I went to Gangneung Beach, there was a heavy rain and typhoon warning.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you ever experienced a typhoon or heavy rain during a trip?"
+  }
+}

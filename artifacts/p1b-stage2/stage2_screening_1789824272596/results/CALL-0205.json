@@ -1,0 +1,79 @@
+{
+  "call_id": "CALL-0205",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 205,
+  "timestamp": "2026-09-19T13:42:48.893Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-EN-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3226,
+  "input_tokens": 379,
+  "output_tokens": 497,
+  "estimated_cost_usd": 0.000672,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "I arrived at JFK airport in New York... wait, not JFK, it was Newark.",
+        "suggested_correction": "I arrived at Newark Airport in New York—actually, not JFK.",
+        "reason_ko": "공항 이름을 바로잡는 자연스러운 표현입니다. Newark Airport는 고유명사이므로 대문자로 쓰며, 'actually'를 사용하면 정정이 더 매끄럽습니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "my luggage didn't show up on the carousel",
+        "suggested_correction": "my luggage didn't come out on the carousel",
+        "reason_ko": "수하물이 컨베이어 벨트에 나오지 않았다는 상황에서는 'didn't come out'이 더 일상적이고 자연스럽습니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "so I had no clean clothes for two days",
+        "suggested_correction": "so I didn't have any clean clothes for two days",
+        "reason_ko": "부정문에서는 'didn't have any'가 더 자연스럽고 회화에서 자주 사용됩니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "My luggage never came out on the carousel.",
+        "meaning_ko": "제 수하물이 컨베이어 벨트에 끝내 나오지 않았어요.",
+        "usage_example": "When I arrived, my luggage never came out on the carousel.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I had to spend two days without a change of clothes.",
+        "meaning_ko": "옷을 갈아입지 못한 채 이틀을 보내야 했어요.",
+        "usage_example": "Because my luggage was missing, I had to spend two days without a change of clothes.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "It was completely unexpected and really stressful.",
+        "meaning_ko": "완전히 예상하지 못한 일이었고 정말 스트레스가 심했어요.",
+        "usage_example": "It was completely unexpected and really stressful, but my luggage was eventually delivered.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "상황의 결과나 감정을 한 문장 더 덧붙여 보세요. 예: “I was really stressed, but the airline delivered my luggage two days later.”"
+  }
+}

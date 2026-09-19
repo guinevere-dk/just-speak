@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0117",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 117,
+  "timestamp": "2026-09-19T13:35:07.989Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5536,
+  "input_tokens": 1356,
+  "output_tokens": 610,
+  "estimated_cost_usd": 0.004406,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I go to the gym three times a week for weight training. I don't lift heavy weights because I'm afraid of getting injured, so I focus mainly on light dumbbells and stretching. This routine helps me stay fit and healthy while avoiding strain on my body.",
+    "expressions": [
+      {
+        "english_expression": "focus mainly on",
+        "meaning_ko": "주로 집중하다, 중심을 두다",
+        "usage_example": "I focus mainly on cardio exercises rather than weightlifting.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "light dumbbells",
+        "meaning_ko": "가벼운 아령",
+        "usage_example": "Using light dumbbells is a good way to build strength without injury.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "avoid strain",
+        "meaning_ko": "부담을 피하다, 무리를 피하다",
+        "usage_example": "I try to avoid strain on my knees by doing low-impact exercises.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "사용자의 규칙적인 운동 습관을 잘 표현했습니다. 빈도와 종류를 명확하게 제시하면 더 구체적입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I go to the gym three times a week for weight training.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"I'm afraid of\" 대신 \"I'm concerned about\" 또는 \"to avoid injury\"를 사용하면 더 자연스럽고 전문적으로 들립니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I don't lift heavy weights because I'm afraid of getting injured, so I focus mainly on light dumbbells and stretching.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"focus mainly on\"은 주된 활동을 설명할 때 좋은 표현입니다. 사용자의 선택을 명확하게 보여줍니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I don't lift heavy weights because I'm afraid of getting injured, so I focus mainly on light dumbbells and stretching.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How long have you been following this workout routine, and have you noticed any improvements in your fitness or overall health?"
+  }
+}

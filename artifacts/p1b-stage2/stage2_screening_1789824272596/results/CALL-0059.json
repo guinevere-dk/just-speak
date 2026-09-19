@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0059",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 59,
+  "timestamp": "2026-09-19T13:29:54.078Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 231,
+  "input_tokens": 941,
+  "output_tokens": 584,
+  "estimated_cost_usd": 0.000983,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last Friday around 5 PM, we had a critical server outage that affected all our users. At first, I suspected the database was corrupted, but the real cause turned out to be an expired SSL certificate. I quickly gathered the team, and we renewed the certificate in just 30 minutes. To prevent this from happening again, I set up an automated alert for certificate expiration.",
+    "expressions": [
+      {
+        "english_expression": "turned out to be",
+        "meaning_ko": "~로 밝혀졌다",
+        "usage_example": "The problem turned out to be a simple configuration error.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "critical server outage",
+        "meaning_ko": "심각한 서버 중단",
+        "usage_example": "We experienced a critical server outage during peak hours.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "prevent this from happening again",
+        "meaning_ko": "재발을 방지하다",
+        "usage_example": "We implemented new policies to prevent this from happening again.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "문제를 소개할 때 시간과 영향을 함께 언급하면 상황이 더 명확해집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last Friday around 5 PM, we had a critical server outage that affected all our users.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'turned out to be'는 예상과 다른 결과를 표현할 때 자연스러운 구문입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "At first, I suspected the database was corrupted, but the real cause turned out to be an expired SSL certificate.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "문제 해결 후 재발 방지 조치를 언급하면 답변이 더 완성도 있게 들립니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "To prevent this from happening again, I set up an automated alert for certificate expiration.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you communicate the outage to your users or stakeholders during those 30 minutes?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0027",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 27,
+  "timestamp": "2026-09-19T13:26:54.762Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5644,
+  "input_tokens": 1385,
+  "output_tokens": 672,
+  "estimated_cost_usd": 0.004745,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "When I was a teenager, I only listened to rock music. However, now that I'm in my late twenties, I listen to a lot more K-pop idol music, such as BTS and NewJeans. My taste in music has really changed over the years.",
+    "expressions": [
+      {
+        "english_expression": "listen to",
+        "meaning_ko": "~을 듣다",
+        "usage_example": "I listen to classical music every morning.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "K-pop idol music",
+        "meaning_ko": "K팝 아이돌 음악",
+        "usage_example": "My younger sister is really into K-pop idol music.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "My taste in music has changed",
+        "meaning_ko": "내 음악 취향이 바뀌었다",
+        "usage_example": "As I've gotten older, my taste in music has changed significantly.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "과거와 현재의 음악 취향을 명확하게 대조하는 구조가 좋습니다. 'When I was a teenager'와 'now that I'm'을 사용해 시간적 변화를 효과적으로 표현했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "When I was a teenager, I only listened to rock music.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'I listen to a lot more K-pop idol music'에서 'a lot more'를 사용해 양적 증가를 자연스럽게 표현했습니다. 단순히 'I listen to'보다 변화의 정도를 더 잘 드러냅니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "However, now that I'm in my late twenties, I listen to a lot more K-pop idol music, such as BTS and NewJeans.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'My taste in music has changed'는 음악 취향의 변화를 자연스럽게 표현하는 관용적인 표현입니다. 이를 통해 전체 비교를 깔끔하게 마무리할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My taste in music has really changed over the years.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What specifically do you like about K-pop idol music compared to the rock music you used to listen to?"
+  }
+}

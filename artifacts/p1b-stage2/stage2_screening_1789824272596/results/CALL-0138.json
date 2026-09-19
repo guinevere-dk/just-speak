@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0138",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 138,
+  "timestamp": "2026-09-19T13:37:00.132Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-09",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2012,
+  "input_tokens": 863,
+  "output_tokens": 742,
+  "estimated_cost_usd": 0.000575,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last summer, when I went to Gangneung beach, a heavy rainstorm and a typhoon warning suddenly appeared. I couldn't go into the ocean at all, so I spent the whole day in my hotel room watching Netflix. Even though the weather was terrible, it turned into a surprisingly relaxing weekend.",
+    "expressions": [
+      {
+        "english_expression": "heavy rainstorm",
+        "meaning_ko": "폭우·폭우가 내리는 상황",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "We had to cancel the picnic because of a heavy rainstorm."
+      },
+      {
+        "english_expression": "typhoon warning",
+        "meaning_ko": "태풍 경보",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The authorities issued a typhoon warning for the coastal area."
+      },
+      {
+        "english_expression": "turn into",
+        "meaning_ko": "~으로 변하다, 바뀌다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "What started as a boring meeting turned into a lively discussion."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"when I went to Gangneung beach\" 뒤에 쉼표를 넣어 문장을 부드럽게 연결하세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last summer, when I went to Gangneung beach, a heavy rainstorm and a typhoon warning suddenly appeared.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"I couldn't go into the ocean\"에서 \"into\" 대신 \"in\"을 써도 자연스러워요: \"I couldn't go in the ocean\".",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I couldn't go into the ocean at all, so I spent the whole day in my hotel room watching Netflix.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "두 번째 문장에서 \"spent the whole day\" 대신 \"spent the entire day\"라고 하면 강조 효과가 커집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I couldn't go into the ocean at all, so I spent the whole day in my hotel room watching Netflix.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What’s the most unexpected thing you discovered while staying indoors during that storm?"
+  }
+}

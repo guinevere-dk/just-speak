@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0144",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 144,
+  "timestamp": "2026-09-19T13:37:30.007Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-10",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1747,
+  "input_tokens": 864,
+  "output_tokens": 715,
+  "estimated_cost_usd": 0.000559,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "When I was a kid I started learning the violin, but eventually I switched to the acoustic guitar. I studied the acoustic guitar for about two years and still have a Taylor guitar that I keep at home. These days I can only manage basic chords, but I enjoy practicing them whenever I have some free time. I hope to keep improving and maybe learn some songs beyond the basics soon.",
+    "expressions": [
+      {
+        "english_expression": "acoustic guitar",
+        "meaning_ko": "어쿠스틱 기타",
+        "usage_example": "I have been playing the acoustic guitar for two years.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "basic chords",
+        "meaning_ko": "기본 코드",
+        "usage_example": "I can only play basic chords right now.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "pick up the guitar",
+        "meaning_ko": "기타를 집어 들다, 연주를 시작하다",
+        "usage_example": "Whenever I have free time, I pick up the guitar and practice.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "처음에 바이올린을 배웠다는 내용과 현재 기타 연주를 연결해 자연스럽게 이야기를 이어가세요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "어릴 때 violin...",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"I can only manage basic chords\"에서 \"manage\"는 ‘해낼 수 있다’는 의미로 자연스럽게 쓰였으며, \"only\"를 앞에 두어 현재 수준을 강조합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "These days I can only manage basic chords, but I enjoy practicing them whenever I have some free time.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"pick up the guitar\"는 ‘기타를 집어 들다/연주를 시작하다’라는 일상적인 표현으로, 연습할 때 자주 사용하면 좋습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I hope to keep improving and maybe learn some songs beyond the basics soon.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What kind of songs would you like to learn on the guitar next?"
+  }
+}

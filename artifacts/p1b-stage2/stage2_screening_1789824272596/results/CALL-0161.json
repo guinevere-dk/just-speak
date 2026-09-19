@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0161",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 161,
+  "timestamp": "2026-09-19T13:39:02.776Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-13",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 220,
+  "input_tokens": 928,
+  "output_tokens": 566,
+  "estimated_cost_usd": 0.000958,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I went backpacking on Jeju Island without a rental car, using only public buses. Even though it was a bit inconvenient without a rental car, the coastal walking trails were absolutely gorgeous.",
+    "expressions": [
+      {
+        "english_expression": "backpacking",
+        "meaning_ko": "배낭여행",
+        "usage_example": "I went backpacking across Europe last summer.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "a bit inconvenient",
+        "meaning_ko": "조금 불편한",
+        "usage_example": "The lack of a car was a bit inconvenient, but we managed.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "absolutely gorgeous",
+        "meaning_ko": "정말 아름다운",
+        "usage_example": "The sunset view from the cliff was absolutely gorgeous.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "여행의 전반적인 상황을 먼저 말하고, 그 다음 불편함과 아름다운 풍경을 대조하며 이야기하는 흐름이 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I went backpacking on Jeju Island without a rental car, using only public buses.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'Even though'는 '비록 ~일지라도'라는 뜻으로, 불편함에도 불구하고 좋은 점이 있었다는 것을 강조할 때 유용해요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Even though it was a bit inconvenient without a rental car, the coastal walking trails were absolutely gorgeous.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'a bit inconvenient'와 'absolutely gorgeous'처럼 부사를 사용하면 감정을 더 생생하게 전달할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Even though it was a bit inconvenient without a rental car, the coastal walking trails were absolutely gorgeous.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most memorable moment from your Jeju Island trip?"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0030",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 30,
+  "timestamp": "2026-09-19T13:27:09.948Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2052,
+  "input_tokens": 867,
+  "output_tokens": 689,
+  "estimated_cost_usd": 0.000543,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "When I was a teenager, I only listened to rock music. Now that I'm in my late twenties, I mostly stream K‑pop idols like BTS and NewJeans. My taste has shifted from heavy guitar riffs to catchy melodies and polished production. I still appreciate the energy of rock, but K‑pop feels more relatable to my current life.",
+    "expressions": [
+      {
+        "english_expression": "only listened to",
+        "meaning_ko": "오직 ~만 들었다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "When I was a teenager, I only listened to rock music."
+      },
+      {
+        "english_expression": "mostly stream",
+        "meaning_ko": "주로 스트리밍하다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "Now I mostly stream K‑pop idols like BTS."
+      },
+      {
+        "english_expression": "shifted from ... to ...",
+        "meaning_ko": "~에서 ~로 바뀌었다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "My taste has shifted from heavy guitar riffs to catchy melodies."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 문장은 과거의 습관을 명확히 제시하고, 두 번째 문장에서 현재 상황을 대비시켜 이야기가 자연스럽게 이어집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "When I was a teenager, I only listened to rock music.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "‘shifted from … to …’ 구문을 사용해 변화 과정을 강조하면 비교가 더 명확해집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My taste has shifted from heavy guitar riffs to catchy melodies and polished production.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘now that I’m in my late twenties’는 현재 상황을 설명하는 전치사구로, ‘now’만 쓰는 것보다 문장이 더 풍부해집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Now that I'm in my late twenties, I mostly stream K‑pop idols like BTS and NewJeans.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘only listened to’와 ‘mostly stream’은 빈도와 범위를 강조하는 좋은 표현이니 기억해 두세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "When I was a teenager, I only listened to rock music.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What specific songs or artists from each era do you think best represent the change in your musical taste?"
+  }
+}

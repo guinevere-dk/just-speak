@@ -1,0 +1,69 @@
+{
+  "call_id": "CALL-0066",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 66,
+  "timestamp": "2026-09-19T13:30:29.503Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1732,
+  "input_tokens": 851,
+  "output_tokens": 589,
+  "estimated_cost_usd": 0.000481,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I’m a big fan of Christopher Nolan movies such as Inception and Oppenheimer. I’m not really into romantic comedies because they feel too predictable.",
+    "expressions": [
+      {
+        "english_expression": "big fan of",
+        "meaning_ko": "큰 팬이다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "She’s a big fan of jazz music."
+      },
+      {
+        "english_expression": "feel too predictable",
+        "meaning_ko": "너무 뻔하게 느껴지다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The plot feels too predictable for me."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "Nolan 영화를 좋아한다는 부분을 자연스럽게 연결했어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I really love Christopher Nolan films like Inception and Oppenheimer, but I can't stand romantic comedies.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'feel too predictable'는 감정을 표현할 때 유용한 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I’m not really into romantic comedies because they feel too predictable.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Are there any other genres that you find interesting, or perhaps a film you’d recommend?"
+  }
+}

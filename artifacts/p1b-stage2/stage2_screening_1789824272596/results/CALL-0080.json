@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0080",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 80,
+  "timestamp": "2026-09-19T13:31:42.581Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6742,
+  "input_tokens": 691,
+  "output_tokens": 539,
+  "estimated_cost_usd": 0.013544,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I used to go to Starbucks every day, but lately I've been going to Blue Bottle more often. Starbucks has more comfortable seating, so it's a better place to stay for a long time or get some work done. Blue Bottle, on the other hand, has better single-origin coffee, which is the main reason I prefer it these days. Even though the seats at Blue Bottle are much less comfortable, I usually choose it because the quality of the coffee matters more to me.",
+    "expressions": [
+      {
+        "english_expression": "lately I've been going to ~ more often",
+        "meaning_ko": "최근에는 ~에 더 자주 가고 있다",
+        "usage_example": "Lately I've been going to Blue Bottle more often.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "on the other hand",
+        "meaning_ko": "반면에, 다른 한편으로는",
+        "usage_example": "Blue Bottle, on the other hand, has better single-origin coffee.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "way less comfortable",
+        "meaning_ko": "훨씬 덜 편안한",
+        "usage_example": "The seats at Blue Bottle are way less comfortable.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "과거에는 스타벅스를 자주 갔지만 최근에는 블루보틀을 더 자주 간다는 변화로 시작해, 두 카페를 자연스럽게 비교하도록 구성했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I used to go to Starbucks every day, but lately I've been going to Blue Bottle more often.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "두 카페의 장점을 대조할 때 ‘on the other hand’를 사용하면 비교 구조가 더 명확해져요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Blue Bottle, on the other hand, has better single-origin coffee, which is the main reason I prefer it these days.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "최근까지 이어지는 선호와 방문 습관을 나타내기 위해 ‘lately’와 현재완료진행형을 함께 쓰면 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I used to go to Starbucks every day, but lately I've been going to Blue Bottle more often.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘way less comfortable’은 ‘much less comfortable’보다 구어체 느낌이 강한 자연스러운 강조 표현이에요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "actually, lately I prefer Blue Bottle because it has better single-origin beans, although the seats are way less comfortable.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What do you usually order when you visit Blue Bottle?"
+  }
+}

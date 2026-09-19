@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0044",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 44,
+  "timestamp": "2026-09-19T13:28:23.695Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6703,
+  "input_tokens": 707,
+  "output_tokens": 444,
+  "estimated_cost_usd": 0.011708,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I arrived at Newark Airport in New York, but my luggage didn't show up on the baggage carousel. It was completely unexpected, and I had no clean clothes for two days. Although it was frustrating, I tried not to let it ruin my trip.",
+    "expressions": [
+      {
+        "english_expression": "show up on the baggage carousel",
+        "meaning_ko": "수하물 컨베이어 벨트에 나타나다",
+        "usage_example": "My suitcase never showed up on the baggage carousel.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "have no clean clothes",
+        "meaning_ko": "깨끗한 옷이 하나도 없다",
+        "usage_example": "Because my luggage was missing, I had no clean clothes to wear.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "not let it ruin my trip",
+        "meaning_ko": "그 일 때문에 여행을 망치지 않도록 하다",
+        "usage_example": "I was upset, but I didn't let it ruin my trip.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "공항 이름을 바로잡은 내용을 반영해 JFK 대신 Newark Airport로 자연스럽게 정리했습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "wait, not JFK, it was Newark.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "수하물 수취대는 보통 baggage carousel이라고 하며, show up과 함께 쓰면 짐이 나오지 않았다는 상황을 자연스럽게 표현할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I arrived at Newark Airport in New York, but my luggage didn't show up on the baggage carousel.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "예상치 못한 사건과 불편함을 설명한 뒤, 여행을 망치지 않으려 했다는 반응을 덧붙여 이야기를 매끄럽게 마무리했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Although it was frustrating, I tried not to let it ruin my trip.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What did you do while you were waiting for your luggage to arrive?"
+  }
+}

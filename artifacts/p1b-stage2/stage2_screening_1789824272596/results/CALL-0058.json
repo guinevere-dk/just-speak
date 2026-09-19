@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0058",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 58,
+  "timestamp": "2026-09-19T13:29:50.927Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 11492,
+  "input_tokens": 1770,
+  "output_tokens": 1041,
+  "estimated_cost_usd": 0.01395,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last Friday around 5 PM, we had a critical server outage that affected all of our customers. At first, I panicked and assumed our database had been corrupted, since we were losing data connections rapidly. However, after checking the logs more carefully, I realized the real issue was much simpler: our SSL certificate had just expired. I quickly coordinated with our DevOps team to renew and reinstall the certificate. We managed to resolve the entire issue within 30 minutes, and service was fully restored. From that experience, I learned to always check the simplest possible cause before assuming the worst.",
+    "expressions": [
+      {
+        "english_expression": "it turned out to be",
+        "meaning_ko": "알고 보니 ~였다",
+        "usage_example": "I thought it was a hardware issue, but it turned out to be a software bug.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "coordinate with",
+        "meaning_ko": "~와 협력하다, 조율하다",
+        "usage_example": "I coordinated with the marketing team to launch the campaign on time.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "check the simplest possible cause",
+        "meaning_ko": "가장 간단한 원인부터 확인하다",
+        "usage_example": "Before assuming a complex problem, always check the simplest possible cause first.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "문제 상황을 시간과 장소를 구체적으로 제시하며 시작하면 면접관이 상황을 더 명확히 이해할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last Friday around 5 PM, we had a critical server outage that affected all of our customers.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'it turned out to be'는 예상과 다른 결과를 자연스럽게 설명할 때 매우 유용한 표현입니다. 실제 사용자의 표현을 그대로 살렸습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I thought our database was corrupted, but it turned out to be just an expired SSL certificate.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "문제를 해결한 과정을 좀 더 구체적으로 설명하면(누구와 무엇을 했는지) 답변이 더 설득력 있어집니다. 'coordinate with'를 추가해 협업 과정을 보여주었습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I quickly coordinated with our DevOps team to renew and reinstall the certificate.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "마지막에 배운 점을 언급하면 단순한 사건 설명을 넘어 성장한 모습을 보여줄 수 있어 면접 답변으로서 완성도가 높아집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "From that experience, I learned to always check the simplest possible cause before assuming the worst.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What steps did you take afterward to prevent a similar SSL certificate issue from happening again?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0007",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 7,
+  "timestamp": "2026-09-19T13:25:09.637Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3508,
+  "input_tokens": 706,
+  "output_tokens": 395,
+  "estimated_cost_usd": 0.000615,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite restaurant is a pasta place near Exit 2 of Gangnam Station. It costs about 20,000 won per person. I especially like it because the food is never spicy. They don’t serve any spicy dishes at all.",
+    "expressions": [
+      {
+        "english_expression": "near Exit 2 of Gangnam Station",
+        "meaning_ko": "강남역 2번 출구 근처에",
+        "usage_example": "There’s a great café near Exit 2 of Gangnam Station.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "per person",
+        "meaning_ko": "1인당",
+        "usage_example": "The meal costs about 20,000 won per person.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "not ... at all",
+        "meaning_ko": "전혀 ~않다",
+        "usage_example": "They don’t serve spicy food at all.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "식당의 위치와 종류, 가격을 먼저 말한 뒤 매운 음식이 없다는 특징과 선호 이유를 연결해 자연스럽게 구성했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite restaurant is a pasta place near Exit 2 of Gangnam Station.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "가격을 표현할 때 ‘per person’을 사용하면 ‘1인당’이라는 의미를 자연스럽게 전달할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It costs about 20,000 won per person.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘not ... at all’은 ‘전혀 ~않다’를 강조하는 자연스러운 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "They don’t serve any spicy dishes at all.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What do you usually order there?"
+  }
+}

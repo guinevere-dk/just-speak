@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0060",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 60,
+  "timestamp": "2026-09-19T13:29:56.552Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2266,
+  "input_tokens": 874,
+  "output_tokens": 862,
+  "estimated_cost_usd": 0.000648,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last Friday at 5 p.m., our main server went down unexpectedly. At first I thought the database was corrupted, but I soon discovered the real cause was an expired SSL certificate. I coordinated with the IT team, renewed the certificate, and we had the service back up within 30 minutes.",
+    "expressions": [
+      {
+        "english_expression": "went down unexpectedly",
+        "meaning_ko": "예상치 못하게 멈추다 / 장애가 발생하다",
+        "usage_example": "The website went down unexpectedly during the sale.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "expired SSL certificate",
+        "meaning_ko": "만료된 SSL 인증서",
+        "usage_example": "An expired SSL certificate can cause browsers to show security warnings.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "coordinate with",
+        "meaning_ko": "~와 협력하다, 조율하다",
+        "usage_example": "We need to coordinate with the marketing team before launching the campaign.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "문제 발생 상황을 구체적으로 설명했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last Friday at 5 p.m., our main server went down unexpectedly.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"thought\" 대신에 \"assumed\"도 사용할 수 있지만, 여기서는 과거 상황을 강조하기 위해 \"thought\"가 더 자연해요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "At first I thought the database was corrupted, but I soon discovered the real cause was an expired SSL certificate.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"coordinate with\"는 여러 사람과 협력할 때 쓰는 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I coordinated with the IT team, renewed the certificate, and we had the service back up within 30 minutes.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Can you share another example of a time when you had to troubleshoot an unexpected issue?"
+  }
+}

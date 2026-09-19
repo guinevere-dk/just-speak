@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0099",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 99,
+  "timestamp": "2026-09-19T13:33:29.768Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5501,
+  "input_tokens": 1395,
+  "output_tokens": 611,
+  "estimated_cost_usd": 0.00445,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last month, I gave an important English presentation at a client meeting. It was originally scheduled for 20 minutes, but including the Q&A session, it actually ran for 40 minutes total. Fortunately, I received positive feedback from my boss afterward.",
+    "expressions": [
+      {
+        "english_expression": "client meeting",
+        "meaning_ko": "클라이언트와의 회의",
+        "usage_example": "We have a client meeting scheduled for next Wednesday to discuss the new project.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "positive feedback",
+        "meaning_ko": "긍정적인 피드백",
+        "usage_example": "My team lead gave me positive feedback on my presentation skills.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "run for (a certain time)",
+        "meaning_ko": "(특정 시간) 동안 진행되다",
+        "usage_example": "The conference ran for three hours longer than expected.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "발표의 예상 시간과 실제 시간을 명확하게 대조하여 설명했습니다. 시간 변화를 강조하면 더 효과적인 스토리텔링이 됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was originally scheduled for 20 minutes, but including the Q&A session, it actually ran for 40 minutes total.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'received positive feedback'는 자신의 노력과 준비가 인정받았다는 의미를 자연스럽게 전달합니다. 수동태를 사용하여 결과를 강조하는 것이 좋습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, I received positive feedback from my boss afterward.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'run for'는 이벤트나 회의가 특정 기간 동안 진행될 때 자주 사용되는 표현입니다. 'lasted for' 또는 'took' 같은 다른 표현으로도 바꿀 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was originally scheduled for 20 minutes, but including the Q&A session, it actually ran for 40 minutes total.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the main topic of your presentation, and what was the most challenging part about giving it?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0191",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 191,
+  "timestamp": "2026-09-19T13:41:42.649Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-18",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 231,
+  "input_tokens": 972,
+  "output_tokens": 615,
+  "estimated_cost_usd": 0.00103,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I was in the middle of an online Zoom interview when my Wi-Fi connection suddenly dropped. I tried to turn on my hotspot, but my phone battery was only at 10 percent. I was totally panicked because it was almost dead. Fortunately, the Wi-Fi came back within two minutes, so I didn't fail the interview.",
+    "expressions": [
+      {
+        "english_expression": "in the middle of",
+        "meaning_ko": "~하는 도중에",
+        "usage_example": "I was in the middle of a meeting when the power went out.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "suddenly dropped",
+        "meaning_ko": "갑자기 끊겼다",
+        "usage_example": "The call suddenly dropped, so we had to reconnect.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "within two minutes",
+        "meaning_ko": "2분 이내에",
+        "usage_example": "The internet was restored within two minutes.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "이야기를 시간 순서대로 구성하면 더 자연스럽습니다. 먼저 상황을 설명하고, 문제가 발생한 순간을 언급한 후, 어떻게 대처했는지, 그리고 결과를 말하세요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Online Zoom interview 보는데 Wi-Fi connection이 suddenly dropped 됐어요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'battery was only at 10 percent'가 더 정확한 표현입니다. 'battery is 10%'보다 자연스럽고 명확합니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Hotspot 켜려는데 battery가 10%...",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'totally panicked' 대신 'I was totally panicked'처럼 주어와 동사를 사용하면 완전한 문장이 됩니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "아니, 5%밖에 안 남아서 totally panicked했습니다.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you ever had a similar experience where technology failed you at a critical moment? How did you handle it?"
+  }
+}

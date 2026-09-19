@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0131",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 131,
+  "timestamp": "2026-09-19T13:36:25.197Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 213,
+  "input_tokens": 955,
+  "output_tokens": 599,
+  "estimated_cost_usd": 0.001005,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I ordered a winter jacket from Amazon for $150. When it arrived, the tag said XL instead of M, so they sent me the wrong size. The return process was too complicated, so I just gave it to a friend.",
+    "expressions": [
+      {
+        "english_expression": "order",
+        "meaning_ko": "주문하다",
+        "usage_example": "I ordered a book online last week.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "the wrong size",
+        "meaning_ko": "잘못된 사이즈",
+        "usage_example": "They sent me the wrong size.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "return process",
+        "meaning_ko": "반품 절차",
+        "usage_example": "The return process was too complicated.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "이야기를 시간 순서로 구성했어요: 먼저 주문한 내용, 그다음 잘못 배송된 사이즈, 마지막으로 반품 대신 친구에게 준 행동이에요. 이렇게 하면 자연스럽게 들려요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I ordered a winter jacket from Amazon for $150.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거 사건을 말할 때는 동사를 과거형으로 써야 해요. 예를 들어 'order'는 'ordered', 'send'는 'sent'로 바꿔 주세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "When it arrived, the tag said XL instead of M, so they sent me the wrong size.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'the wrong size'는 사이즈가 잘못 왔을 때 자주 쓰는 표현이에요. 'They sent me the wrong size.'라고 하면 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "When it arrived, the tag said XL instead of M, so they sent me the wrong size.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you ever tried to return something online? How did it go?"
+  }
+}

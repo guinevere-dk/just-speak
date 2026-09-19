@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0062",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 62,
+  "timestamp": "2026-09-19T13:30:07.412Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6997,
+  "input_tokens": 690,
+  "output_tokens": 427,
+  "estimated_cost_usd": 0.0113,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I really enjoy Christopher Nolan films, especially movies like Inception and Oppenheimer. I love how thought-provoking and visually impressive they are. On the other hand, I can't stand romantic comedies because they're usually too predictable for me.",
+    "expressions": [
+      {
+        "english_expression": "thought-provoking",
+        "meaning_ko": "생각할 거리를 주는, 깊이 생각하게 만드는",
+        "usage_example": "I enjoy thought-provoking movies that stay with me long after they end.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "visually impressive",
+        "meaning_ko": "시각적으로 인상적인",
+        "usage_example": "Oppenheimer was both thought-provoking and visually impressive.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I can't stand",
+        "meaning_ko": "나는 ~을 정말 싫어한다, 견딜 수 없다",
+        "usage_example": "I can't stand movies with predictable endings.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "좋아하는 영화와 구체적인 예를 먼저 말한 뒤, 반대로 싫어하는 장르와 이유를 덧붙여 답변의 흐름이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "On the other hand, I can't stand romantic comedies because they're usually too predictable for me.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘thought-provoking’은 크리스토퍼 놀란 감독의 복잡하고 생각할 거리가 많은 영화를 묘사할 때 잘 어울리는 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I love how thought-provoking and visually impressive they are.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘they’re’는 복수 명사인 ‘romantic comedies’를 가리키므로 자연스럽고 문법적으로 정확합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "On the other hand, I can't stand romantic comedies because they're usually too predictable for me.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you like most about Christopher Nolan's movies?"
+  }
+}

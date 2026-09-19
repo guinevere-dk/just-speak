@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0129",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 129,
+  "timestamp": "2026-09-19T13:36:10.875Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5493,
+  "input_tokens": 1406,
+  "output_tokens": 551,
+  "estimated_cost_usd": 0.004161,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I ordered a winter jacket from Amazon for $150, but when it arrived, the tag showed it was XL instead of the medium size I ordered. The return process seemed too complicated, so I decided to give it to a friend instead. It was a disappointing experience because I had to spend extra time dealing with the wrong size and couldn't use the jacket myself.",
+    "expressions": [
+      {
+        "english_expression": "The tag showed",
+        "meaning_ko": "라벨/택을 보니",
+        "usage_example": "When I checked the package, the tag showed it was the wrong size.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "return process",
+        "meaning_ko": "반품 절차",
+        "usage_example": "The return process at this store is very simple and quick.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "give it to a friend",
+        "meaning_ko": "친구에게 주다",
+        "usage_example": "Since I couldn't use it, I decided to give it to a friend who might like it.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "expression_tip",
+        "message_ko": "'order'의 과거형은 'ordered'입니다. 'order했는데'는 \"I ordered...\" 로 표현하면 더 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I ordered a winter jacket from Amazon for $150, but when it arrived, the tag showed it was XL instead of the medium size I ordered.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'return process가 complicated해서'는 \"The return process seemed too complicated\"로 표현하여 더 자연스러운 영어 표현이 됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The return process seemed too complicated, so I decided to give it to a friend instead.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "세 번째 문장을 추가하여 전체 경험이 얼마나 실망스러웠는지 설명하면 스토리가 더 완전하게 됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was a disappointing experience because I had to spend extra time dealing with the wrong size and couldn't use the jacket myself.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What would you do differently if you encountered the same situation again?"
+  }
+}

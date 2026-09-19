@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0064",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 64,
+  "timestamp": "2026-09-19T13:30:24.572Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 10102,
+  "input_tokens": 1737,
+  "output_tokens": 863,
+  "estimated_cost_usd": 0.012104,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I really enjoy watching mind-bending, thought-provoking movies, especially the ones directed by Christopher Nolan, like Inception and Oppenheimer. I love how his films make you think and keep you guessing until the very end. On the other hand, I can't really get into romantic comedies. They tend to be too predictable for my taste, since you usually know how the story will end right from the beginning. So I guess I prefer films that challenge me mentally over ones that are more lighthearted and easygoing.",
+    "expressions": [
+      {
+        "english_expression": "mind-bending",
+        "meaning_ko": "머리를 복잡하게 만드는, 생각을 뒤흔드는",
+        "usage_example": "That movie had such a mind-bending plot twist at the end.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "can't stand",
+        "meaning_ko": "참을 수 없다, 매우 싫어하다",
+        "usage_example": "I can't stand movies that are overly sentimental.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "too predictable",
+        "meaning_ko": "너무 뻔한, 예측 가능한",
+        "usage_example": "The ending was too predictable, so it wasn't very exciting.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "expression_tip",
+        "message_ko": "'can't stand'는 좋아하지 않는 것을 강하게 표현할 때 유용한 표현이에요. 실제로 사용하신 표현을 그대로 답변에 녹였습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "I really love Christopher Nolan films like Inception and Oppenheimer, but I can't stand romantic comedies.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "단순히 싫어하는 이유를 말하는 것에서 나아가, 왜 예측 가능한 스토리가 지루한지 살짝 설명을 덧붙이면 답변이 더 풍부해져요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "They tend to be too predictable for my taste, since you usually know how the story will end right from the beginning.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "두 가지 선호를 대조할 때 'On the other hand'를 사용하면 자연스럽게 반대되는 내용을 연결할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "On the other hand, I can't really get into romantic comedies.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you seen any recent movies that really surprised you with an unexpected twist?"
+  }
+}

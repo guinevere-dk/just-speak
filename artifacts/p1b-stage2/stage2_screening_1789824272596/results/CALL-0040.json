@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0040",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 40,
+  "timestamp": "2026-09-19T13:28:06.771Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 10810,
+  "input_tokens": 1759,
+  "output_tokens": 783,
+  "estimated_cost_usd": 0.011348,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I live alone in a small studio apartment. It's not very big, but I actually really like it because I can see a bit of the Han River from my window. At night, I love sitting by the window with a can of beer and enjoying the view. It's such a simple thing, but it makes the small space feel really special. I think having that little bit of nature nearby makes up for the lack of space.",
+    "expressions": [
+      {
+        "english_expression": "studio apartment",
+        "meaning_ko": "원룸형 오피스텔",
+        "usage_example": "I live alone in a small studio apartment near the station.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "makes up for",
+        "meaning_ko": "~을 보완하다, 벌충하다",
+        "usage_example": "The great view makes up for the small size of the room.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "a can of beer",
+        "meaning_ko": "맥주 한 캔",
+        "usage_example": "I like to relax with a can of beer after work.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "원룸이 좁다는 점과 한강 뷰라는 장점을 대조해서 보여주면 이야기가 더 흥미로워집니다. 첫 문장에서 이 대조를 자연스럽게 이어가보세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It's not very big, but I actually really like it because I can see a bit of the Han River from my window.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'맥주 한 캔 마신다'는 표현을 그대로 살려서 구체적인 장면 묘사로 답변의 생동감을 살렸습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "밤에 맥주 한 캔 마실 때 꽤 괜찮아요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "한국어 원문은 두 문장이 다소 짧게 끊어지는데, 영어로는 'because'로 이유를 연결하면 훨씬 자연스러운 문장이 됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It's not very big, but I actually really like it because I can see a bit of the Han River from my window.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What's your favorite time of day to spend at home, and why?"
+  }
+}

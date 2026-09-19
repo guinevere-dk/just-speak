@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0107",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 107,
+  "timestamp": "2026-09-19T13:34:17.017Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 399,
+  "input_tokens": 947,
+  "output_tokens": 589,
+  "estimated_cost_usd": 0.000991,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "One time, I was commuting home on Subway Line 2 when the train suddenly broke down, and we got stuck inside. The air conditioning stopped working, so it became really hot and uncomfortable. Fortunately, nobody got hurt, and we were able to get off after about 30 minutes.",
+    "expressions": [
+      {
+        "english_expression": "broke down",
+        "meaning_ko": "고장 나다",
+        "usage_example": "My car broke down on the highway last week.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "got stuck",
+        "meaning_ko": "갇히다",
+        "usage_example": "We got stuck in the elevator for an hour.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "nobody got hurt",
+        "meaning_ko": "아무도 다치지 않았다",
+        "usage_example": "There was a minor accident, but luckily nobody got hurt.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "경험을 말할 때는 'One time, I was...'로 시작하면 자연스럽게 이야기를 꺼낼 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "One time, I was commuting home on Subway Line 2 when the train suddenly broke down, and we got stuck inside.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'broke down'은 과거 시제로, 차량이나 기계가 고장 났을 때 사용해요. 'break down'의 과거형입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "One time, I was commuting home on Subway Line 2 when the train suddenly broke down, and we got stuck inside.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'The air conditioning stopped working'는 에어컨이 작동을 멈췄다는 뜻으로, 'Air conditioner didn't work'보다 더 자연스러운 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The air conditioning stopped working, so it became really hot and uncomfortable.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you handle the situation while you were stuck on the train?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0054",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 54,
+  "timestamp": "2026-09-19T13:29:22.439Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1938,
+  "input_tokens": 861,
+  "output_tokens": 721,
+  "estimated_cost_usd": 0.000562,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I once went to a famous burger joint that everyone raved about, but we ended up waiting in line for almost 90 minutes. When we finally got our meals, the burgers were bland and didn't live up to the hype at all. That disappointing experience made me swear I would never go back there again. Now I prefer smaller places where the food is actually worth the wait.",
+    "expressions": [
+      {
+        "english_expression": "worth the hype",
+        "meaning_ko": "기대에 부합한다, 과대광고에 걸맞다",
+        "usage_example": "The new movie wasn't worth the hype.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "definitely never go back",
+        "meaning_ko": "절대로 다시 가지 않겠다",
+        "usage_example": "After that terrible service, I definitely never go back to that café.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "waited in line for almost 90 minutes",
+        "meaning_ko": "거의 90분 동안 줄을 서서 기다렸다",
+        "usage_example": "We waited in line for almost 90 minutes to get tickets for the concert.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 사용자 이야기를 그대로 사용해 상황을 소개하고 있어 자연스럽습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "We waited in line for almost 90 minutes at that famous burger place, but honestly the food wasn't worth the hype at all.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"didn't live up to the hype\"는 \"worth the hype\"와 반대 의미로, 부정적인 평가를 부드럽게 전달합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "When we finally got our meals, the burgers were bland and didn't live up to the hype at all.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"definitely never go back\"는 강한 의사를 표현할 때 쓰는 관용구이며, 감정을 강조하고 싶을 때 활용하세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "That disappointing experience made me swear I would never go back there again.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What kind of restaurant do you usually prefer for a hassle‑free dining experience?"
+  }
+}

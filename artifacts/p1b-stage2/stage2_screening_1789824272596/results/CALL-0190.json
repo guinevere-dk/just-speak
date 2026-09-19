@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0190",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 190,
+  "timestamp": "2026-09-19T13:41:39.347Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-18",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9981,
+  "input_tokens": 1841,
+  "output_tokens": 913,
+  "estimated_cost_usd": 0.012812,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I once had a stressful experience during an online Zoom interview when my Wi-Fi connection suddenly dropped. I quickly tried to turn on my phone's hotspot, but I realized my battery was only at five percent. I completely panicked because I thought the interview would fail. Fortunately, my Wi-Fi was restored within two minutes, so I was able to continue without any major issues.",
+    "expressions": [
+      {
+        "english_expression": "suddenly dropped",
+        "meaning_ko": "갑자기 끊기다/연결이 끊어지다",
+        "usage_example": "My internet connection suddenly dropped during the video call.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "completely panicked",
+        "meaning_ko": "완전히 패닉에 빠지다",
+        "usage_example": "I completely panicked when I saw the error message.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "restored within two minutes",
+        "meaning_ko": "2분 만에 복구되다",
+        "usage_example": "The service was restored within two minutes, so we didn't lose much time.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'battery가 10%...'처럼 문장을 끝맺지 않고 정정하는 방식은 구어체에서는 자연스럽지만, 답변 스크립트에서는 하나의 완성된 문장으로 정리하는 것이 더 매끄럽습니다. 추천 답변에서는 처음부터 정확한 수치(5%)로 통일했습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Hotspot 켜려는데 battery가 10%...",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "이야기의 흐름이 문제 발생-대처 시도-위기감-해결 순서로 명확해서 좋습니다. 추천 답변에서도 이 순서를 그대로 유지하여 청자가 상황을 쉽게 따라갈 수 있도록 했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I completely panicked because I thought the interview would fail.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'fail하지 않았어요' 대신 'I was able to continue without any major issues'처럼 결과를 구체적으로 설명하면 더 자연스럽고 완성도 있는 문장이 됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, my Wi-Fi was restored within two minutes, so I was able to continue without any major issues.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How do you usually prepare for technical issues before an important online meeting or interview?"
+  }
+}

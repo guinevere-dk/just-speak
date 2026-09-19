@@ -1,0 +1,69 @@
+{
+  "schema_version": "2.0.0",
+  "run_id": "stage2_screening_1789824272596",
+  "total_repeat_items": 12,
+  "seed": 20260920,
+  "records": [
+    {
+      "repeat_id": "REPEAT-001",
+      "original_anonymous_output_id": "OUTPUT-078",
+      "pass_number": 2
+    },
+    {
+      "repeat_id": "REPEAT-002",
+      "original_anonymous_output_id": "OUTPUT-073",
+      "pass_number": 2
+    },
+    {
+      "repeat_id": "REPEAT-003",
+      "original_anonymous_output_id": "OUTPUT-096",
+      "pass_number": 2
+    },
+    {
+      "repeat_id": "REPEAT-004",
+      "original_anonymous_output_id": "OUTPUT-084",
+      "pass_number": 2
+    },
+    {
+      "repeat_id": "REPEAT-005",
+      "original_anonymous_output_id": "OUTPUT-093",
+      "pass_number": 2
+    },
+    {
+      "repeat_id": "REPEAT-006",
+      "original_anonymous_output_id": "OUTPUT-040",
+      "pass_number": 2
+    },
+    {
+      "repeat_id": "REPEAT-007",
+      "original_anonymous_output_id": "OUTPUT-044",
+      "pass_number": 2
+    },
+    {
+      "repeat_id": "REPEAT-008",
+      "original_anonymous_output_id": "OUTPUT-071",
+      "pass_number": 2
+    },
+    {
+      "repeat_id": "REPEAT-009",
+      "original_anonymous_output_id": "OUTPUT-043",
+      "pass_number": 2
+    },
+    {
+      "repeat_id": "REPEAT-010",
+      "original_anonymous_output_id": "OUTPUT-048",
+      "pass_number": 2
+    },
+    {
+      "repeat_id": "REPEAT-011",
+      "original_anonymous_output_id": "OUTPUT-094",
+      "pass_number": 2
+    },
+    {
+      "repeat_id": "REPEAT-012",
+      "original_anonymous_output_id": "OUTPUT-101",
+      "pass_number": 2
+    }
+  ],
+  "repeat_mapping_sha256": "85b20c69daae536e683f2a0c265ef77b558a1d0778414ac847eee95eca17c9e9"
+}

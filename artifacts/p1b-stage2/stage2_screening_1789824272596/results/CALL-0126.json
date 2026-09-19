@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0126",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 126,
+  "timestamp": "2026-09-19T13:35:54.700Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2352,
+  "input_tokens": 858,
+  "output_tokens": 844,
+  "estimated_cost_usd": 0.000635,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I've been using Duolingo a lot lately to study Spanish. I’m proud that my daily streak has passed 100 days. I stick to the free version and don’t pay for a subscription. The app’s bite‑sized lessons make it easy to practice every day.",
+    "expressions": [
+      {
+        "english_expression": "daily streak",
+        "meaning_ko": "연속해서 매일 이용하는 기간",
+        "usage_example": "My daily streak on Duolingo is now over 100 days.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "bite‑sized lessons",
+        "meaning_ko": "짧고 간단한 학습 단위",
+        "usage_example": "The bite‑sized lessons keep me motivated to study for a few minutes each day.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "stick to",
+        "meaning_ko": "~을 고수하다, 계속 사용하다",
+        "usage_example": "I stick to the free version because it has everything I need.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"I've been using\"은 최근부터 계속해 온 행동을 나타내는 현재완료 진행형입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I've been using Duolingo a lot lately to study Spanish.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"daily streak\"는 연속해서 매일 사용한 기간을 강조할 때 쓰는 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I’m proud that my daily streak has passed 100 days.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"stick to\"는 어떤 선택을 고수한다는 의미로, 여기서는 무료 버전을 계속 사용한다는 뜻이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I stick to the free version and don’t pay for a subscription.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "사용자가 언급한 Duolingo와 100일 스트릭을 자연스럽게 연결했어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "요즘 Duolingo로 Spanish 공부를 하고 있거든요.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What feature of Duolingo keeps you motivated to study every day?"
+  }
+}

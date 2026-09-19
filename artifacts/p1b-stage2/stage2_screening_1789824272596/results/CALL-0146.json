@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0146",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 146,
+  "timestamp": "2026-09-19T13:37:39.832Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-11",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5790,
+  "input_tokens": 705,
+  "output_tokens": 459,
+  "estimated_cost_usd": 0.012,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I have a best friend whom I've known for 15 years, since middle school. We're both busy these days, so we don't get to see each other very often. Still, we make sure to talk on the phone at least once a month. Even when we haven't seen each other for a while, we can always pick up right where we left off.",
+    "expressions": [
+      {
+        "english_expression": "I've known her for 15 years",
+        "meaning_ko": "나는 그 친구를 15년 동안 알고 지냈어요",
+        "usage_example": "I've known her for 15 years, and we're still very close.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "make sure to",
+        "meaning_ko": "반드시 ~하다, 잊지 않고 ~하다",
+        "usage_example": "We make sure to call each other at least once a month.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "pick up right where we left off",
+        "meaning_ko": "오랜만에 만나도 예전처럼 바로 자연스럽게 이어가다",
+        "usage_example": "No matter how much time has passed, we pick up right where we left off.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "15년 전부터 지금까지 이어지는 관계이므로 현재완료인 'I've known'이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I have a best friend whom I've known for 15 years, since middle school.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'don't get to see each other very often'은 바빠서 자주 만날 기회가 없다는 뜻을 자연스럽게 전달합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "We're both busy these days, so we don't get to see each other very often.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "마지막에 오랜 친구만의 편안함을 덧붙여 두 사람의 관계가 얼마나 가까운지 잘 보여 줍니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Even when we haven't seen each other for a while, we can always pick up right where we left off.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What is your favorite memory with this friend?"
+  }
+}

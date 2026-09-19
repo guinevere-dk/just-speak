@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0009",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 9,
+  "timestamp": "2026-09-19T13:25:22.652Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6579,
+  "input_tokens": 1383,
+  "output_tokens": 725,
+  "estimated_cost_usd": 0.005008,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite restaurant is a pasta place located near exit 2 of Gangnam Station. It's reasonably priced at around 20,000 won per person. The restaurant doesn't serve any spicy dishes at all. I really enjoy the authentic flavors and the comfortable atmosphere there.",
+    "expressions": [
+      {
+        "english_expression": "near exit 2 of Gangnam Station",
+        "meaning_ko": "강남역 2번 출구 근처에",
+        "usage_example": "The café is located near exit 2 of Gangnam Station, so it's very accessible.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "reasonably priced at around",
+        "meaning_ko": "대략 ~원대의 합리적인 가격에",
+        "usage_example": "The lunch set menu is reasonably priced at around 15,000 won.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "doesn't serve any spicy dishes",
+        "meaning_ko": "매운 음식을 전혀 팔지 않다",
+        "usage_example": "This restaurant doesn't serve any spicy dishes, so it's perfect for people who prefer mild flavors.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "식당의 위치와 가격 정보를 자연스럽게 설명했습니다. 이 정보들은 리스너가 식당을 이해하는 데 도움이 됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite restaurant is a pasta place located near exit 2 of Gangnam Station.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'doesn't serve any spicy dishes'는 \"매운 음식은 전혀 안 팔아요\"를 자연스럽게 표현합니다. 부정문에서 'any'를 사용하면 '어떤 것도 ~하지 않는다'는 의미가 강조됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The restaurant doesn't serve any spicy dishes at all.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "추가 문장을 통해 식당의 매력적인 특징(authentic flavors, comfortable atmosphere)을 더해서 더 완전한 묘사를 만들었습니다. 이렇게 하면 리스너가 식당을 더 생생하게 상상할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I really enjoy the authentic flavors and the comfortable atmosphere there.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What is your favorite dish to order at that pasta restaurant?"
+  }
+}

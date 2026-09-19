@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0170",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 170,
+  "timestamp": "2026-09-19T13:39:45.660Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-15",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5507,
+  "input_tokens": 731,
+  "output_tokens": 440,
+  "estimated_cost_usd": 0.011724,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I once had an awkward moment at a company dinner party. I accidentally called one of my colleagues by the wrong name. His name was Min-woo, but I called him Min-seok. I realized my mistake right away and felt really embarrassed. Fortunately, he wasn't upset at all and just laughed it off. I apologized, and we were able to move on without making the situation more awkward.",
+    "expressions": [
+      {
+        "english_expression": "call someone by the wrong name",
+        "meaning_ko": "누군가를 잘못된 이름으로 부르다",
+        "usage_example": "I accidentally called my colleague by the wrong name.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "realize my mistake right away",
+        "meaning_ko": "내 실수를 바로 깨닫다",
+        "usage_example": "I realized my mistake right away and apologized.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "laugh it off",
+        "meaning_ko": "웃어넘기다",
+        "usage_example": "Fortunately, he just laughed it off.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "상황 소개, 구체적인 실수, 감정, 상대방의 반응, 마무리 순서로 구성해 이야기가 자연스럽게 이어집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I once had an awkward moment at a company dinner party.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거에 일어난 일을 이야기하므로 call 대신 과거형 called를 사용했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "His name was Min-woo, but I called him Min-seok.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "laugh it off는 불편하거나 당황스러운 일을 심각하게 받아들이지 않고 웃어넘겼다는 뜻으로, 이 상황에 아주 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, he wasn't upset at all and just laughed it off.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "How did you react when you realized you had called him by the wrong name?"
+  }
+}

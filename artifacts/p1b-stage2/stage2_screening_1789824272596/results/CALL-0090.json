@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0090",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 90,
+  "timestamp": "2026-09-19T13:32:43.408Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2136,
+  "input_tokens": 865,
+  "output_tokens": 739,
+  "estimated_cost_usd": 0.000573,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I had planned a trip to Italy and even booked the flight and hotel. Unfortunately, the trip was suddenly canceled because of COVID-19. In the end, I couldn't go at all.",
+    "expressions": [
+      {
+        "english_expression": "went off the rails",
+        "meaning_ko": "예상과 달리 흐트러지다, 계획이 틀어지다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "Our vacation went off the rails when the flight got canceled."
+      },
+      {
+        "english_expression": "had to cancel",
+        "meaning_ko": "취소해야 했다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I had to cancel my hotel reservation because of the pandemic."
+      },
+      {
+        "english_expression": "in the end",
+        "meaning_ko": "결국",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "In the end, we never made it to Italy."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 문장에서 여행 계획을 명확히 제시하면 이야기가 자연스럽게 시작돼요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I had planned a trip to Italy and even booked the flight and hotel.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"was canceled\" 대신 \"had to cancel\"을 쓰면 주체가 명확해지고 과거 상황을 강조할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Unfortunately, the trip was suddenly canceled because of COVID-19.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"In the end\"은 이야기를 마무리하면서 결론을 강조할 때 유용한 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "In the end, I couldn't go at all.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most disappointing part of that cancelled vacation, and how did you cope with it?"
+  }
+}

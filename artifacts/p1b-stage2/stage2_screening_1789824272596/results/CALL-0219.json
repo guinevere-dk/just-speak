@@ -1,0 +1,79 @@
+{
+  "call_id": "CALL-0219",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 219,
+  "timestamp": "2026-09-19T13:44:04.917Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5657,
+  "input_tokens": 915,
+  "output_tokens": 601,
+  "estimated_cost_usd": 0.00392,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "I went to Italy... 아니, 가려고 비행기랑 hotel 다 예약했는데, 갑자기 COVID 때문에 canceled 됐어요.",
+        "suggested_correction": "I was supposed to go to Italy... Actually, I had booked both flights and a hotel, but suddenly it got canceled because of COVID.",
+        "reason_ko": "'I went to Italy'는 이미 갔다는 의미이므로 모순입니다. 'was supposed to go' 또는 'was planning to go'가 적절합니다. 또한 'canceled'는 수동태로 'was canceled' 또는 'got canceled'를 사용해야 합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "그래서 결국 못 갔습니다.",
+        "suggested_correction": "So in the end, I couldn't go. / So ultimately, the trip fell through.",
+        "reason_ko": "한국어를 영어로 직역하기보다는 자연스러운 영어 표현을 사용하면 더 좋습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "was supposed to go",
+        "meaning_ko": "~하기로 되어 있었다",
+        "usage_example": "I was supposed to go to Italy for my summer vacation.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "had everything booked",
+        "meaning_ko": "모든 것을 예약해 두었다",
+        "usage_example": "I had everything booked - flights, hotels, and tours - when the pandemic hit.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "the trip fell through",
+        "meaning_ko": "여행이 무산되다",
+        "usage_example": "Unfortunately, the entire trip fell through due to unexpected circumstances.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "it got canceled",
+        "meaning_ko": "취소되었다",
+        "usage_example": "Our flight got canceled at the last minute because of the weather.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "Try describing how you felt about the cancellation or what you did instead of the trip. For example: 'I was really disappointed, but we rebooked it for the following year.' This will help you practice emotional expressions and past tense narrative skills."
+  }
+}

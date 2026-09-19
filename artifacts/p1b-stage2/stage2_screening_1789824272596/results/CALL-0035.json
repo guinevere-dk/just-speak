@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0035",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 35,
+  "timestamp": "2026-09-19T13:27:37.508Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 223,
+  "input_tokens": 944,
+  "output_tokens": 658,
+  "estimated_cost_usd": 0.001073,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite hobby is swimming. I swim for an hour every weekend. I can't do the butterfly stroke at all yet, but I can do freestyle and backstroke. I never enter competitions like swimming races.",
+    "expressions": [
+      {
+        "english_expression": "favorite hobby",
+        "meaning_ko": "가장 좋아하는 취미",
+        "usage_example": "My favorite hobby is swimming.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "every weekend",
+        "meaning_ko": "주말마다",
+        "usage_example": "I swim for an hour every weekend.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "not at all yet",
+        "meaning_ko": "아직 전혀 ~하지 않다",
+        "usage_example": "I can't do the butterfly stroke at all yet.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "취미가 수영이라는 핵심을 첫 문장에서 분명히 밝혀 주세요. 자연스러운 시작입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite hobby is swimming.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'every weekend'는 반복되는 습관을 말할 때 자주 쓰는 표현이에요. 문장 끝에 붙여 보세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I swim for an hour every weekend.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "능력을 말할 때는 'can' 뒤에 동사원형을 씁니다. 부정은 'can't'로 줄여서 자연스럽게 말해 보세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I can't do the butterfly stroke at all yet, but I can do freestyle and backstroke.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "대회에 나가지 않는다는 말은 'enter competitions'로 표현할 수 있어요. 'never'를 넣으면 강조됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I never enter competitions like swimming races.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What do you enjoy most about swimming, and is there a new skill you'd like to learn?"
+  }
+}

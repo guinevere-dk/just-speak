@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0001",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 1,
+  "timestamp": "2026-09-19T13:24:37.523Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 4767,
+  "input_tokens": 714,
+  "output_tokens": 426,
+  "estimated_cost_usd": 0.000654,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I originally booked flights to Italy for our honeymoon last year, but COVID-19 suddenly got worse, so we had to cancel the trip. Instead, we went to Jeju Island for four days and three nights. It was disappointing not to go to Italy, but our trip to Jeju still became a memorable vacation.",
+    "expressions": [
+      {
+        "english_expression": "we had to cancel the trip",
+        "meaning_ko": "우리는 그 여행을 취소할 수밖에 없었다",
+        "usage_example": "COVID-19 suddenly got worse, so we had to cancel the trip.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Instead, we went to Jeju Island",
+        "meaning_ko": "대신 제주도에 갔다",
+        "usage_example": "Instead, we went to Jeju Island for four days and three nights.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "a memorable vacation",
+        "meaning_ko": "기억에 남는 휴가",
+        "usage_example": "Our trip to Jeju became a memorable vacation.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거에 예약하고 취소한 일이므로 과거형인 “booked”와 “had to cancel”을 사용합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I originally booked flights to Italy for our honeymoon last year, but COVID-19 suddenly got worse, so we had to cancel the trip.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "여행 기간은 “four days and three nights”처럼 표현하면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Instead, we went to Jeju Island for four days and three nights.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "원래 계획, 예상치 못한 변화, 대안으로 간 여행의 순서가 명확해서 이야기 흐름이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was disappointing not to go to Italy, but our trip to Jeju still became a memorable vacation.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What did you do in Jeju Island?"
+  }
+}

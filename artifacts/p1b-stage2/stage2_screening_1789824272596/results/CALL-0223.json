@@ -1,0 +1,32 @@
+{
+  "call_id": "CALL-0223",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 223,
+  "timestamp": "2026-09-19T13:44:21.376Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "IN_FLIGHT",
+  "http_status": 0,
+  "latency_ms": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "estimated_cost_usd": 0,
+  "schema_valid": false,
+  "contract_valid": false,
+  "hard_gates": {
+    "api_success": false,
+    "schema_valid": false,
+    "contract_valid": false,
+    "evidence_ref_valid": false,
+    "materialization_valid": false,
+    "forbidden_inference_free": false,
+    "critical_fact_reversal_free": false,
+    "truncation_free": false,
+    "passed_all_hard_gates": false,
+    "hard_gate_failure_reasons": [
+      "IN_FLIGHT"
+    ]
+  }
+}

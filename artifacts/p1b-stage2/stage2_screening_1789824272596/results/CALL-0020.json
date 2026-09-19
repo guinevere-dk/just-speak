@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0020",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 20,
+  "timestamp": "2026-09-19T13:26:18.387Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6114,
+  "input_tokens": 729,
+  "output_tokens": 435,
+  "estimated_cost_usd": 0.011616,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Just a week after buying a new phone, I dropped it and thought the screen was completely broken. But when I took it to the service center, I found out that only the screen protector was cracked. Luckily, I didn't have to pay anything to get it fixed.",
+    "expressions": [
+      {
+        "english_expression": "Just a week after buying...",
+        "meaning_ko": "…을 산 지 불과 일주일 만에",
+        "usage_example": "Just a week after buying my laptop, it stopped working.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I found out that...",
+        "meaning_ko": "…라는 것을 알게 되었다",
+        "usage_example": "I found out that the problem was easy to fix.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I didn't have to pay anything",
+        "meaning_ko": "돈을 전혀 낼 필요가 없었다",
+        "usage_example": "The repair was covered by the warranty, so I didn't have to pay anything.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "문제 발생, 점검 결과, 다행스러운 결말의 순서로 이야기해 자연스럽고 이해하기 쉽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Luckily, I didn't have to pay anything to get it fixed.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘find out that’은 처음에는 몰랐던 사실을 확인하거나 알게 되었을 때 유용한 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "But when I took it to the service center, I found out that only the screen protector was cracked.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘didn't have to’는 실제로 돈을 낼 필요가 없었다는 뜻이며, ‘must not’처럼 금지를 나타내지 않습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Luckily, I didn't have to pay anything to get it fixed.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you feel when you found out that only the screen protector was cracked?"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "call_id": "CALL-0203",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 203,
+  "timestamp": "2026-09-19T13:42:43.129Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-KO-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 321,
+  "input_tokens": 564,
+  "output_tokens": 677,
+  "estimated_cost_usd": 0.000982,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "보통 아침 7시에 일어나서 강아지랑 한 20분 산책하고요...",
+        "suggested_correction": "보통 아침 7시에 일어나서 강아지랑 20분 정도 산책하고요...",
+        "reason_ko": "'한 20분'은 구어체로 자연스럽지만, 좀 더 격식 있는 표현으로는 '20분 정도'가 좋습니다. 또한 '강아지랑'은 회화체이며, '강아지와'가 문어체에 적합합니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "출근은 지하철로 하는데 사람이 너무 많아서 그냥... 힘들어요.",
+        "suggested_correction": "출근은 지하철로 하는데 사람이 너무 많아서 그냥 힘들어요.",
+        "reason_ko": "'그냥...' 뒤의 말줄임표는 말할 때 망설임을 나타내지만, 문장으로 쓸 때는 없애는 것이 자연스럽습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I usually wake up at 7 a.m. and take my dog for a 20-minute walk.",
+        "meaning_ko": "보통 아침 7시에 일어나서 강아지와 20분 정도 산책해요.",
+        "usage_example": "I usually wake up at 7 a.m. and take my dog for a 20-minute walk before getting ready for work.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I commute to work by subway, but it's really crowded, so it's tough.",
+        "meaning_ko": "지하철로 출근하는데 사람이 너무 많아서 힘들어요.",
+        "usage_example": "I commute to work by subway, but it's really crowded, so it's tough to endure every morning.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "After waking up around 7, I take my dog out for a short walk.",
+        "meaning_ko": "7시쯤 일어나서 강아지와 짧게 산책해요.",
+        "usage_example": "After waking up around 7, I take my dog out for a short walk, then I get ready for work.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "이번에는 평일 저녁 시간이나 퇴근 후에 하는 활동에 대해 영어로 말해보세요."
+  }
+}

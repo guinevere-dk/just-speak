@@ -1,0 +1,75 @@
+{
+  "call_id": "CALL-0018",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 18,
+  "timestamp": "2026-09-19T13:26:08.453Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2190,
+  "input_tokens": 864,
+  "output_tokens": 772,
+  "estimated_cost_usd": 0.000593,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I usually wake up at 7 a.m. and take a 20‑minute walk with my dog. Then I head to work by subway, but it’s always packed with people. The crowd makes the commute pretty exhausting. After work I try to relax by reading or watching a short TV show before dinner.",
+    "expressions": [
+      {
+        "english_expression": "take a 20‑minute walk",
+        "meaning_ko": "20분 동안 산책하다",
+        "usage_example": "I take a 20‑minute walk every morning with my dog.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "head to work by subway",
+        "meaning_ko": "지하철을 타고 출근하다",
+        "usage_example": "She heads to work by subway to avoid traffic.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "pretty exhausting",
+        "meaning_ko": "꽤 힘든",
+        "usage_example": "The long meeting was pretty exhausting.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "시간 순서대로 이야기가 잘 이어지네요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I usually wake up at 7 a.m. and take a 20‑minute walk with my dog.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘It’s always packed with people’에서 ‘always’는 빈도를 나타내는 부사로 현재형과 잘 어울립니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Then I head to work by subway, but it’s always packed with people.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How do you usually unwind after a busy day?"
+  }
+}

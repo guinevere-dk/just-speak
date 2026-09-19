@@ -1,0 +1,85 @@
+{
+  "call_id": "CALL-0201",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 201,
+  "timestamp": "2026-09-19T13:42:30.879Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-KO-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6736,
+  "input_tokens": 906,
+  "output_tokens": 856,
+  "estimated_cost_usd": 0.005186,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "보통 아침 7시에 일어나서 강아지랑 한 20분 산책하고요",
+        "suggested_correction": "I usually wake up at 7 a.m. and take a walk with my dog for about 20 minutes.",
+        "reason_ko": "한국어를 영어로 번역하는 맥락에서, 더 자연스러운 영어 표현으로는 'take a walk'를 사용하고 시간 표현을 명확히 하는 것이 좋습니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "출근은 지하철로 하는데 사람이 너무 많아서 그냥... 힘들어요",
+        "suggested_correction": "I commute to work by subway, but it's always crowded, which makes it quite exhausting.",
+        "reason_ko": "좀 더 구체적으로 이유를 연결하면 영어 문장이 더 자연스럽고 흐름이 좋습니다. 'which makes it quite exhausting'처럼 because나 so를 사용하여 원인과 결과를 명확히 하면 됩니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "wake up",
+        "meaning_ko": "일어나다",
+        "usage_example": "I usually wake up at 7 a.m. on weekdays.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "take a walk with my dog",
+        "meaning_ko": "개와 산책하다",
+        "usage_example": "After waking up, I take a walk with my dog for about 20 minutes.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "commute to work by subway",
+        "meaning_ko": "지하철로 출근하다",
+        "usage_example": "I commute to work by subway every weekday.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "crowded",
+        "meaning_ko": "붐비는, 혼잡한",
+        "usage_example": "The subway is very crowded during rush hour.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "exhausting",
+        "meaning_ko": "피곤한, 지치는",
+        "usage_example": "The crowded commute is quite exhausting.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "좋은 시작입니다! 다음에는 출근 후의 일과(도착 시간, 업무 시작, 점심 시간, 퇴근 시간)와 저녁 일정(집에 돌아온 후의 활동, 자기 전 루틴)까지 더 자세히 설명해 보세요. 예를 들어 'After arriving at work, I...' 또는 'In the evening, I usually...' 같은 표현을 사용하여 하루 전체를 시간 순서대로 설명하는 연습을 해보면 좋습니다."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "call_id": "CALL-0198",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 198,
+  "timestamp": "2026-09-19T13:42:15.286Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-KO-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2166,
+  "input_tokens": 541,
+  "output_tokens": 749,
+  "estimated_cost_usd": 0.000531,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요.",
+        "suggested_correction": "I originally booked a flight to Italy for my honeymoon last year, but the sudden surge in COVID-19 cases forced me to cancel it.",
+        "reason_ko": "시제와 어순을 영어 문법에 맞게 조정하고, \"COVID-19\"와 같은 공식 표현을 사용했습니다."
+      },
+      {
+        "kind": "grammar_error",
+        "original_quote": "그래서 대신 제주도로 3박 4일 다녀왔습니다.",
+        "suggested_correction": "Instead, I spent three nights and four days in Jeju Island.",
+        "reason_ko": "시간 표현을 영어에서 일반적으로 쓰는 형태(three nights and four days)로 바꾸고, 장소 이름에 \"Island\"를 붙여 자연스럽게 만들었습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I had to cancel my honeymoon trip to Italy because of the pandemic.",
+        "meaning_ko": "코로나 때문에 이탈리아 신혼여행을 취소해야 했어요.",
+        "usage_example": "I had to cancel my honeymoon trip to Italy because of the pandemic, which was really disappointing.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I made the most of the situation by visiting Jeju Island for a short getaway.",
+        "meaning_ko": "상황을 활용해 제주도로 짧은 여행을 다녀왔어요.",
+        "usage_example": "Even though my original plan fell through, I made the most of the situation by visiting Jeju Island for a short getaway.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "It turned out to be a memorable vacation despite the change of plans.",
+        "meaning_ko": "계획이 바뀌었지만 기억에 남는 휴가가 되었어요.",
+        "usage_example": "It turned out to be a memorable vacation despite the change of plans.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "Try describing the most enjoyable activity you did during your Jeju trip and why it stood out to you."
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "call_id": "CALL-0003",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 3,
+  "timestamp": "2026-09-19T13:24:49.534Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5575,
+  "input_tokens": 1399,
+  "output_tokens": 601,
+  "estimated_cost_usd": 0.004404,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I had planned to go on a honeymoon trip to Italy last year and even booked my flight tickets. However, the COVID-19 situation suddenly worsened, so I had to cancel the trip. Instead, I went to Jeju Island for a three-day, four-night vacation. It was a memorable experience despite not being able to go to my original destination.",
+    "expressions": [
+      {
+        "english_expression": "had to cancel",
+        "meaning_ko": "~때문에 취소하다, 어쩔 수 없이 취소하다",
+        "usage_example": "We had to cancel our wedding due to the pandemic.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "instead",
+        "meaning_ko": "대신에, 그 대신에",
+        "usage_example": "We couldn't go to Europe, so we went to Jeju Island instead.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "memorable experience",
+        "meaning_ko": "기억에 남는 경험, 잊을 수 없는 경험",
+        "usage_example": "The trip to Jeju Island was a memorable experience for us.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "계획했던 여행이 취소된 상황을 먼저 설명하고, 그 대신 간 여행에 대해 자연스럽게 이어나갔습니다. 좋은 스토리 구성입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "However, the COVID-19 situation suddenly worsened, so I had to cancel the trip.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'had to cancel' 표현은 어쩔 수 없는 상황에서 취소하게 된 뉘앙스를 잘 전달합니다. 사용자 이야기의 '결국 취소했어요'를 더 자연스럽게 영어로 표현합니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most memorable moment or activity you did during your Jeju Island trip?"
+  }
+}

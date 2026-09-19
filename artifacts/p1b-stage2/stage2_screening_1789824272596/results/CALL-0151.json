@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0151",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 151,
+  "timestamp": "2026-09-19T13:38:05.032Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-12",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3662,
+  "input_tokens": 718,
+  "output_tokens": 446,
+  "estimated_cost_usd": 0.000679,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "The last movie I watched in a theater was Dune: Part Two, which I saw in IMAX at CGV Yongsan. The ticket cost 25,000 won, and I spent almost 40,000 won in total after buying snacks. It was expensive, but the sound effects were absolutely mind-blowing.",
+    "expressions": [
+      {
+        "english_expression": "in total",
+        "meaning_ko": "총합해서",
+        "usage_example": "I spent almost 40,000 won in total after buying snacks.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "absolutely mind-blowing",
+        "meaning_ko": "정말 놀라운, 굉장히 인상적인",
+        "usage_example": "The sound effects were absolutely mind-blowing.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "after buying snacks",
+        "meaning_ko": "간식을 산 후에 / 간식까지 포함해서",
+        "usage_example": "I spent almost 40,000 won in total after buying snacks.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "영화 제목과 관람 장소를 자연스럽게 연결하려면 관계대명사절인 “which I saw...”를 사용할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The last movie I watched in a theater was Dune: Part Two, which I saw in IMAX at CGV Yongsan.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "가격을 말할 때는 “cost”를 사용하면 자연스럽고, 간식까지 포함한 전체 금액은 “in total”로 표현할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The ticket cost 25,000 won, and I spent almost 40,000 won in total after buying snacks.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "비용이 많이 들었지만 영화의 음향 효과가 매우 인상적이었다는 대조가 이야기의 마무리를 효과적으로 만듭니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was expensive, but the sound effects were absolutely mind-blowing.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What did you think of the story and visuals in Dune: Part Two?"
+  }
+}

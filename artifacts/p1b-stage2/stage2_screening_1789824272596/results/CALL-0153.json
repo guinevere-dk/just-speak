@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0153",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 153,
+  "timestamp": "2026-09-19T13:38:17.331Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-12",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5558,
+  "input_tokens": 1402,
+  "output_tokens": 626,
+  "estimated_cost_usd": 0.004532,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I watched Dune 2 in IMAX at CGV Yongsan. The ticket price was 25,000 won, and with snacks included, I spent almost 40,000 won in total. However, the sound effects were absolutely mind-blowing, so it was worth the cost.",
+    "expressions": [
+      {
+        "english_expression": "mind-blowing",
+        "meaning_ko": "정신을 날릴 정도로 인상적인, 놀라운",
+        "usage_example": "The special effects in that movie were absolutely mind-blowing.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "worth the cost",
+        "meaning_ko": "비용을 지불할 가치가 있는",
+        "usage_example": "The experience was amazing, so the expensive ticket was worth the cost.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "IMAX experience",
+        "meaning_ko": "아이맥스 상영 경험",
+        "usage_example": "Watching an action movie in IMAX is an incredible experience.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "영화 제목, 극장, 상영 방식을 함께 언급하여 시각적 디테일을 잘 전달했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I watched Dune 2 in IMAX at CGV Yongsan.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "비용에 대해 언급할 때, '거의 40,000 won 썼어요'를 'I spent almost 40,000 won'으로 자연스럽게 표현했습니다. 이렇게 구체적인 금액을 말하면 상황이 더 생생해집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The ticket price was 25,000 won, and with snacks included, I spent almost 40,000 won in total.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'mind-blowing'은 형용사로 사용되어 음향 효과의 놀라운 정도를 잘 묘사했습니다. 'was absolutely mind-blowing'은 강력한 감정 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "However, the sound effects were absolutely mind-blowing, so it was worth the cost.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was your favorite scene or moment in Dune 2, and why did it stand out to you?"
+  }
+}

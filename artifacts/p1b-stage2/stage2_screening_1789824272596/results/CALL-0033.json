@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0033",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 33,
+  "timestamp": "2026-09-19T13:27:25.942Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5501,
+  "input_tokens": 1399,
+  "output_tokens": 547,
+  "estimated_cost_usd": 0.004134,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "My favorite hobby is swimming, and I do it every weekend for about an hour. I can do freestyle and backstroke, but I still cannot do the butterfly stroke at all. I have no interest in competing in any swimming competitions.",
+    "expressions": [
+      {
+        "english_expression": "every weekend",
+        "meaning_ko": "매주 주말마다",
+        "usage_example": "I exercise every weekend to stay fit.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "still cannot do",
+        "meaning_ko": "여전히 못하다",
+        "usage_example": "After three months of practice, I still cannot play the guitar well.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "have no interest in",
+        "meaning_ko": "~에 관심이 없다",
+        "usage_example": "He has no interest in watching sports on television.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "주말의 규칙적인 수영 활동을 명확하게 소개했으며, 자신이 할 수 있는 영법과 못하는 영법을 구체적으로 구분하여 설명하면서 좋은 구조를 만들었습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "My favorite hobby is swimming, and I do it every weekend for about an hour.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'still cannot do'는 계속해서 할 수 없다는 의미로, 노력했지만 아직도 못하는 상황을 자연스럽게 표현합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I can do freestyle and backstroke, but I still cannot do the butterfly stroke at all.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'have no interest in competing'은 경쟁에 참여하는 것에 대해 관심이 없다는 의미를 명확하게 전달합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I have no interest in competing in any swimming competitions.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "When did you start swimming, and what made you interested in this hobby?"
+  }
+}

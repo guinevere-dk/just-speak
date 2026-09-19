@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0127",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 127,
+  "timestamp": "2026-09-19T13:35:58.450Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-08",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3514,
+  "input_tokens": 720,
+  "output_tokens": 423,
+  "estimated_cost_usd": 0.000652,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I once ordered a winter jacket from Amazon for $150, but I was disappointed when it arrived. I had ordered a medium, but the tag showed that they had sent me an XL by mistake. The return process looked so complicated that I decided to give the jacket to a friend instead. It was frustrating because I had paid a lot of money for something I couldn’t wear.",
+    "expressions": [
+      {
+        "english_expression": "by mistake",
+        "meaning_ko": "실수로, 잘못해서",
+        "usage_example": "They sent me the wrong size by mistake.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "the return process",
+        "meaning_ko": "반품 절차",
+        "usage_example": "The return process was too complicated.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "give something to someone instead",
+        "meaning_ko": "대신 누군가에게 무언가를 주다",
+        "usage_example": "I gave the jacket to a friend instead.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "가격을 말할 때는 'for + 금액'을 사용하고, 과거의 구매 경험이므로 'ordered'를 사용합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I once ordered a winter jacket from Amazon for $150, but I was disappointed when it arrived.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "주문한 사이즈와 실제 배송된 사이즈를 대비할 때 'I had ordered..., but...' 구조가 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I had ordered a medium, but the tag showed that they had sent me an XL by mistake.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "문제 발생, 반품의 어려움, 최종 결과의 순서로 이야기가 명확하게 이어집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The return process looked so complicated that I decided to give the jacket to a friend instead.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you ever received the wrong item or size from an online order?"
+  }
+}

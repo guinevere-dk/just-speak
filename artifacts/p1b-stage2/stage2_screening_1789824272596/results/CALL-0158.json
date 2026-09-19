@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0158",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 158,
+  "timestamp": "2026-09-19T13:38:43.322Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-sol",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-13",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5734,
+  "input_tokens": 696,
+  "output_tokens": 451,
+  "estimated_cost_usd": 0.011804,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I once went backpacking on Jeju Island and traveled around entirely by public bus without renting a car. It was a little inconvenient not having a rental car, but the coastal walking trails were absolutely gorgeous. Taking the bus also allowed me to slow down and enjoy Jeju's scenery at a more relaxed pace. Overall, it was a memorable trip, and I would love to visit Jeju again someday.",
+    "expressions": [
+      {
+        "english_expression": "travel around entirely by public bus",
+        "meaning_ko": "오로지 대중버스만 이용해 돌아다니다",
+        "usage_example": "I traveled around Jeju entirely by public bus.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "a little inconvenient",
+        "meaning_ko": "조금 불편한",
+        "usage_example": "The trip was a little inconvenient without a rental car.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "absolutely gorgeous",
+        "meaning_ko": "정말 아름다운, 굉장히 멋진",
+        "usage_example": "The coastal walking trails were absolutely gorgeous.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "교통수단을 나타낼 때는 보통 관사 없이 'by public bus'라고 표현하면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I once went backpacking on Jeju Island and traveled around entirely by public bus without renting a car.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'not having a rental car'를 사용하면 렌터카가 없어서 불편했다는 이유를 자연스럽게 표현할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was a little inconvenient not having a rental car, but the coastal walking trails were absolutely gorgeous.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "여행 방식과 불편했던 점을 말한 뒤, 버스 여행의 장점과 전체적인 소감을 덧붙여 이야기를 더 풍성하게 구성했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Taking the bus also allowed me to slow down and enjoy Jeju's scenery at a more relaxed pace.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Which coastal walking trail or place on Jeju Island was the most memorable for you?"
+  }
+}

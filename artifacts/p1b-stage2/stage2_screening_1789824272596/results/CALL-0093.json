@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0093",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 93,
+  "timestamp": "2026-09-19T13:33:00.977Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-02",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 7015,
+  "input_tokens": 1385,
+  "output_tokens": 802,
+  "estimated_cost_usd": 0.005395,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "There's a bakery cafe near my office that I really love. Their signature croissant is absolutely delicious and has become my favorite dessert. It costs 6,000 won per croissant, which isn't cheap, but it's worth the price because they don't use much sugar, so it's not overly sweet at all. The subtle flavors and quality ingredients make it stand out from other cafes in the area.",
+    "expressions": [
+      {
+        "english_expression": "signature croissant",
+        "meaning_ko": "대표 메뉴인 크루아상",
+        "usage_example": "This bakery's signature croissant is famous for its buttery layers.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "not overly sweet",
+        "meaning_ko": "너무 달지 않은",
+        "usage_example": "I prefer cakes that are not overly sweet because I can taste the actual flavors better.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "worth the price",
+        "meaning_ko": "가격이 책정된 가치가 있는",
+        "usage_example": "Even though it's expensive, the quality of the coffee here is worth the price.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "expression_tip",
+        "message_ko": "사용자가 'not cheap'이라고 표현했는데, 더 자연스러운 영어 표현은 'isn't cheap' 또는 'is a bit pricey'입니다. 또한 '가격이 할 만한 가치가 있다'는 의미로 'worth the price'를 함께 사용하면 문맥이 더 명확해집니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "하나에 6,000원이라 not cheap한데, sugar를 많이 안 써서 전혀 안 달아요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'sugar를 많이 안 써서'는 'they don't use much sugar' 또는 'because they use less sugar'로 표현하는 것이 더 자연스럽습니다. 이렇게 하면 인과관계가 명확하게 드러납니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It costs 6,000 won per croissant, which isn't cheap, but it's worth the price because they don't use much sugar, so it's not overly sweet at all.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "당신의 이야기에 '왜 이 카페를 좋아하는지'와 '특징이 무엇인지'가 잘 드러나 있습니다. 추가로 '이 카페에 방문하는 빈도'나 '특별한 경험'을 언급하면 더욱 생생한 답변이 될 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Their signature croissant is absolutely delicious and has become my favorite dessert.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How often do you visit this bakery cafe, and is there any other menu item you'd recommend besides the signature croissant?"
+  }
+}

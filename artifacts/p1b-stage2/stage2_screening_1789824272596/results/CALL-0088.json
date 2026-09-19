@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0088",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 88,
+  "timestamp": "2026-09-19T13:32:38.332Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 8441,
+  "input_tokens": 1776,
+  "output_tokens": 762,
+  "estimated_cost_usd": 0.011172,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "A few years ago, I planned a trip to Italy. I had already booked my flight and hotel, and I was really looking forward to it. But suddenly, my trip got canceled because of COVID. In the end, I couldn't go at all. It was really disappointing since I had prepared everything in advance. Instead, I decided to save the trip for a future date and planned a small staycation near home.",
+    "expressions": [
+      {
+        "english_expression": "got canceled because of",
+        "meaning_ko": "~때문에 취소되다",
+        "usage_example": "My flight got canceled because of bad weather.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "in the end",
+        "meaning_ko": "결국",
+        "usage_example": "In the end, we decided to stay home instead of traveling.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "look forward to something",
+        "meaning_ko": "~을 기대하다",
+        "usage_example": "I was really looking forward to visiting Rome.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'canceled 됐어요'처럼 한국어와 영어를 섞기보다는 'got canceled'라는 완전한 영어 표현을 사용하는 것이 더 자연스럽습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "아니, 가려고 비행기랑 hotel 다 예약했는데, 갑자기 COVID 때문에 canceled 됐어요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "이야기의 흐름을 더 매끄럽게 하기 위해 처음에 여행을 계획한 시점과 이유를 간단히 언급하면 좋습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "A few years ago, I planned a trip to Italy.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'in the end'라는 표현은 사용자가 실제로 사용한 자연스러운 표현이므로 그대로 살려서 답변에 포함했습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "그래서 결국 못 갔습니다.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "How did you feel when you found out your trip was canceled, and what did you do instead?"
+  }
+}

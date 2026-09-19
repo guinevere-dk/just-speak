@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0177",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 177,
+  "timestamp": "2026-09-19T13:40:25.196Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-16",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5717,
+  "input_tokens": 1391,
+  "output_tokens": 608,
+  "estimated_cost_usd": 0.004431,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Yes, I have a three-year-old rescued cat named Choco. She is quite shy and hides under the bed whenever strangers visit. However, she is very affectionate toward me. I enjoy spending time with her every day.",
+    "expressions": [
+      {
+        "english_expression": "rescued cat",
+        "meaning_ko": "구조된 고양이, 보호소에서 입양한 고양이",
+        "usage_example": "I adopted a rescued cat from the animal shelter last year.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "hide under the bed",
+        "meaning_ko": "침대 아래에 숨다",
+        "usage_example": "Whenever there's a thunderstorm, my dog hides under the bed.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "affectionate toward someone",
+        "meaning_ko": "~에게 정이 많다, 애정을 보이다",
+        "usage_example": "My cat is very affectionate toward me, but aloof with strangers.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"three-year-old\"는 형용사로 사용할 때 하이픈으로 연결하여 명사 앞에 위치합니다. 여기서는 나이를 정확하게 표현합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Yes, I have a three-year-old rescued cat named Choco.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"whenever strangers visit\"는 \"stranger 오면\"을 자연스러운 영어로 표현한 방식입니다. 이렇게 표현하면 더 자연스럽고 명확합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "She is quite shy and hides under the bed whenever strangers visit.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "사용자의 고양이가 내향적이지만 사용자에게만 애정적이라는 대비를 잘 표현했습니다. 이것이 반려동물의 개성을 보여주는 좋은 예시입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "However, she is very affectionate toward me.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What is your favorite memory or funny moment with Choco?"
+  }
+}

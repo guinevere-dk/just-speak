@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0021",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 21,
+  "timestamp": "2026-09-19T13:26:23.817Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5211,
+  "input_tokens": 1433,
+  "output_tokens": 564,
+  "estimated_cost_usd": 0.004253,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I bought a new phone and dropped it just one week later. I thought the screen was completely damaged, but when I went to the service center, it turned out that only the screen protector was broken. Fortunately, I didn't have to pay anything for the repair.",
+    "expressions": [
+      {
+        "english_expression": "drop",
+        "meaning_ko": "떨어뜨리다, 놓쳐서 떨어지게 하다",
+        "usage_example": "I accidentally dropped my phone on the floor and it broke.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "screen protector",
+        "meaning_ko": "화면 보호필름",
+        "usage_example": "A screen protector can help protect your phone's display from damage.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "turn out",
+        "meaning_ko": "~인 것으로 밝혀지다, ~인 것으로 드러나다",
+        "usage_example": "The situation turned out to be less serious than we expected.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "좋은 이야기 구조입니다! 문제 상황 → 예상 → 실제 결과 순으로 자연스럽게 전개됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I bought a new phone and dropped it just one week later.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'I thought'와 'it turned out'을 사용하여 기대했던 상황과 실제 결과의 대비를 명확히 표현했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I thought the screen was completely damaged, but when I went to the service center, it turned out that only the screen protector was broken.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"didn't have to pay anything\"은 결국 비용이 들지 않았다는 긍정적인 결과를 강조하는 좋은 표현입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, I didn't have to pay anything for the repair.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What did you learn from this experience, and have you taken any precautions since then to protect your phone?"
+  }
+}

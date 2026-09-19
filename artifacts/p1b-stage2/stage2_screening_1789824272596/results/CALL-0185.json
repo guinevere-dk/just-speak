@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0185",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 185,
+  "timestamp": "2026-09-19T13:41:09.000Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-17",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 214,
+  "input_tokens": 928,
+  "output_tokens": 496,
+  "estimated_cost_usd": 0.000874,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I usually go hiking at Bukhansan every spring and autumn. I go about four or five times a year, and my favorite part is eating cup ramen at the summit.",
+    "expressions": [
+      {
+        "english_expression": "go hiking",
+        "meaning_ko": "하이킹을 가다",
+        "usage_example": "I go hiking with my friends every weekend.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "favorite part",
+        "meaning_ko": "가장 좋아하는 부분",
+        "usage_example": "The best part of the trip was the food.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "at the summit",
+        "meaning_ko": "정상에서",
+        "usage_example": "We took pictures at the summit.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "First, mention the mountain and how often you go. This sets the context clearly.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I usually go hiking at Bukhansan every spring and autumn.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "Use 'every' with plural time nouns like 'spring and autumn' without '마다'. For example, 'every spring and autumn' is correct.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Bukhansan에 spring and autumn마다 hiking 가요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "Use 'my favorite part is...' to naturally express what you enjoy most.",
+        "evidence_source": "user_input",
+        "evidence_quote": "1년에 4~5번 정도 가는데, summit에 도착해서 cup ramen 먹는 게 my favorite part입니다.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What do you usually bring when you go hiking?"
+  }
+}

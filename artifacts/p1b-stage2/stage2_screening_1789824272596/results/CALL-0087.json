@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0087",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 87,
+  "timestamp": "2026-09-19T13:32:29.680Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5637,
+  "input_tokens": 1386,
+  "output_tokens": 661,
+  "estimated_cost_usd": 0.004691,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I had planned a vacation to Italy and booked my flight and hotel in advance. Unfortunately, my trip was suddenly canceled due to COVID-19. I was disappointed because I had been looking forward to it for so long. In the end, I wasn't able to go on the vacation as I had hoped.",
+    "expressions": [
+      {
+        "english_expression": "didn't go as planned",
+        "meaning_ko": "계획대로 되지 않았다",
+        "usage_example": "My weekend trip didn't go as planned because of the bad weather.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "was looking forward to",
+        "meaning_ko": "기대하고 있었다",
+        "usage_example": "I was looking forward to the vacation for months.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "was disappointed",
+        "meaning_ko": "실망했다",
+        "usage_example": "I was disappointed when the concert was postponed.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "여행이 취소되었다는 사실을 명확하게 전달하는 것이 좋습니다. '계획대로 되지 않았다'는 표현을 자연스럽게 사용할 수 있습니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "아니, 가려고 비행기랑 hotel 다 예약했는데, 갑자기 COVID 때문에 canceled 됐어요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"I wasn't able to go\"는 과거에 할 수 없었다는 의미로, 여행이 취소된 상황을 자연스럽게 표현합니다. \"I couldn't go\"와 같은 의미입니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "In the end, I wasn't able to go on the vacation as I had hoped.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"was looking forward to\"는 긍정적인 기대감을 표현하는 자연스러운 영어 표현입니다. 휴가 계획이 있었던 상황을 더 감정적으로 전달할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was disappointed because I had been looking forward to it for so long.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "When you had to cancel your trip, did you try to reschedule it for a later date, or did you decide not to go to Italy at all?"
+  }
+}

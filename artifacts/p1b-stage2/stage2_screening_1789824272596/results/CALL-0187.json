@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0187",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 187,
+  "timestamp": "2026-09-19T13:41:15.489Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-18",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3784,
+  "input_tokens": 737,
+  "output_tokens": 428,
+  "estimated_cost_usd": 0.000661,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I was in the middle of an online Zoom interview when my Wi-Fi suddenly dropped. I tried to turn on my phone’s hotspot, but its battery was down to 10%. Actually, it was only at 5%, so I completely panicked. Fortunately, the Wi-Fi came back after two minutes, so I was able to finish the interview without any problems.",
+    "expressions": [
+      {
+        "english_expression": "in the middle of",
+        "meaning_ko": "~하는 중에",
+        "usage_example": "I was in the middle of an online interview when my Wi-Fi suddenly dropped.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "be down to 5%",
+        "meaning_ko": "배터리 등이 5%까지 떨어져 있다",
+        "usage_example": "My phone’s battery was down to 5%.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "come back",
+        "meaning_ko": "(인터넷·전기 등이) 다시 복구되다",
+        "usage_example": "Fortunately, the Wi-Fi came back after two minutes.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘when’절을 사용하면 인터뷰 중 인터넷이 끊긴 순간을 자연스럽게 연결할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was in the middle of an online Zoom interview when my Wi-Fi suddenly dropped.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "배터리 잔량은 ‘be down to + 숫자%’로 표현하면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Actually, it was only at 5%, so I completely panicked.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "문제가 발생한 뒤 해결된 상황을 ‘Fortunately’로 연결해 이야기가 명확하게 마무리됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, the Wi-Fi came back after two minutes, so I was able to finish the interview without any problems.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What did you do after the interview ended?"
+  }
+}

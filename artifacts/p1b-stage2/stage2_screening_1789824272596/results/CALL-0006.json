@@ -1,0 +1,89 @@
+{
+  "call_id": "CALL-0006",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 6,
+  "timestamp": "2026-09-19T13:25:05.890Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2174,
+  "input_tokens": 875,
+  "output_tokens": 738,
+  "estimated_cost_usd": 0.000574,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I had originally booked a honeymoon trip to Italy last year, but the sudden surge in COVID cases forced us to cancel the flight. Instead, we spent three nights and four days exploring Jeju Island, and it turned out to be an unforgettable vacation. The island’s stunning waterfalls, volcanic lava tubes, and fresh seafood made every day feel like an adventure. Even though we missed Italy, the unexpected change gave us a perfect blend of relaxation and discovery.",
+    "expressions": [
+      {
+        "english_expression": "forced us to cancel",
+        "meaning_ko": "취소하도록 강요했다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The sudden storm forced us to cancel our outdoor plans."
+      },
+      {
+        "english_expression": "turned out to be",
+        "meaning_ko": "결과적으로 ~가 되다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The movie turned out to be much better than I expected."
+      },
+      {
+        "english_expression": "blend of relaxation and discovery",
+        "meaning_ko": "휴식과 발견이 어우러진",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The retreat offered a perfect blend of relaxation and discovery."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 문장에서 원래 계획을 제시하고 두 번째 문장에서 대체 여행으로 전환하면 이야기가 자연스럽게 흐릅니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I had originally booked a honeymoon trip to Italy last year, but the sudden surge in COVID cases forced us to cancel the flight.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "세 번째 문장에서 구체적인 경험(폭포, 용암 동굴, 해산물)을 언급하면 청자에게 생생한 이미지가 전달됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The island’s stunning waterfalls, volcanic lava tubes, and fresh seafood made every day feel like an adventure.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"instead\" 뒤에 콤마를 사용하고 전체 문장을 하나의 흐름으로 연결하면 문장이 더 매끄럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Instead, we spent three nights and four days exploring Jeju Island, and it turned out to be an unforgettable vacation.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"forced us to\"는 외부 요인에 의해 어쩔 수 없이 행동하게 된 상황을 강조할 때 유용합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I had originally booked a honeymoon trip to Italy last year, but the sudden surge in COVID cases forced us to cancel the flight.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "If you could travel again without any restrictions, which destination would you choose next and why?"
+  }
+}

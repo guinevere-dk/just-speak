@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0168",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 168,
+  "timestamp": "2026-09-19T13:39:36.041Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-14",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2118,
+  "input_tokens": 875,
+  "output_tokens": 816,
+  "estimated_cost_usd": 0.000621,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "As soon as I get home, I take a quick shower and change into comfortable clothes. Then, around 8 p.m., I usually order some delivery food because I’m too tired to cook. I enjoy eating the meal while catching up on my favorite TV show. After dinner I relax on the sofa and unwind before going to bed.",
+    "expressions": [
+      {
+        "english_expression": "take a quick shower",
+        "meaning_ko": "빠르게 샤워하다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "After the gym, I always take a quick shower before heading home."
+      },
+      {
+        "english_expression": "order some delivery food",
+        "meaning_ko": "배달 음식을 주문하다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "When I'm busy, I order some delivery food instead of cooking."
+      },
+      {
+        "english_expression": "catch up on",
+        "meaning_ko": "시간을 내어 ~을 따라잡다, ~을 보다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I like to catch up on my favorite series after work."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 사용자가 \"take a quick shower 하고 comfortable clothes로 갈아입어요\" 라고 한 내용을 자연스럽게 영어로 옮겼어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "집에 오면 바로 take a quick shower 하고 comfortable clothes로 갈아입어요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"order some delivery food\"에서 \"some\"을 넣어 양을 가리키면 더 자연스럽고, \"because I’m too tired to cook\"는 이유를 명확히 설명해 줍니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "dinner는 귀찮아서 그냥 delivery food 시켜 먹거나...",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"catch up on\"은 TV 프로그램이나 책처럼 놓친 것을 따라잡을 때 쓰는 표현으로, \"while catching up on my favorite TV show\"처럼 사용하면 일상 회화에 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I enjoy eating the meal while catching up on my favorite TV show.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What’s your favorite type of food to order for delivery after work?"
+  }
+}

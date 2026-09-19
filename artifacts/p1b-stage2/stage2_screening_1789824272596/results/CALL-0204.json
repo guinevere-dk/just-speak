@@ -1,0 +1,73 @@
+{
+  "call_id": "CALL-0204",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 204,
+  "timestamp": "2026-09-19T13:42:45.417Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-KO-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 2082,
+  "input_tokens": 527,
+  "output_tokens": 683,
+  "estimated_cost_usd": 0.000489,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "partially_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "grammar_error",
+        "original_quote": "보통 아침 7시에 일어나서 강아지랑 한 20분 산책하고요... 출근은 지하철로 하는데 사람이 너무 많아서 그냥... 힘들어요.",
+        "suggested_correction": "I usually wake up at 7 a.m., take a 20‑minute walk with my dog, and then commute to work by subway. It’s so crowded that it feels exhausting.",
+        "reason_ko": "문장을 영어로 바꾸면서 시제와 연결어를 자연스럽게 조정했습니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "힘들어요.",
+        "suggested_correction": "It can be quite draining.",
+        "reason_ko": "‘힘들어요’보다 상황을 더 구체적으로 설명하는 표현을 제안합니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I usually wake up at 7 a.m. and take a 20‑minute walk with my dog.",
+        "meaning_ko": "보통 아침 7시에 일어나서 강아지와 20분 정도 산책해요.",
+        "usage_example": "I usually wake up at 7 a.m. and take a 20‑minute walk with my dog before heading to work.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "I commute to work by subway, but it’s always crowded and tiring.",
+        "meaning_ko": "지하철로 출근하지만 항상 사람이 많아 힘들어요.",
+        "usage_example": "I commute to work by subway, but it’s always crowded and tiring, especially during rush hour.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "It can be quite draining.",
+        "meaning_ko": "정말 힘들 수 있어요.",
+        "usage_example": "The morning commute can be quite draining, so I try to relax with a cup of coffee afterward.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "Try describing your weekday routine entirely in English, using the present simple tense for regular activities. Aim for 3–4 sentences and include at least one time expression (e.g., “at 7 a.m.”) and one reason for why something is challenging."
+  }
+}

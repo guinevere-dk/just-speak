@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0150",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 150,
+  "timestamp": "2026-09-19T13:38:01.156Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-11",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1896,
+  "input_tokens": 866,
+  "output_tokens": 637,
+  "estimated_cost_usd": 0.000512,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I have a best friend whom I’ve known since middle school, so we’ve been close for about fifteen years. Even though we’re both busy now and don’t see each other often, we make sure to talk on the phone at least once a month. We still share jokes, talk about our lives, and support each other like we always have.",
+    "expressions": [
+      {
+        "english_expression": "close friend",
+        "meaning_ko": "친한 친구",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "She is my close friend from high school."
+      },
+      {
+        "english_expression": "make sure to",
+        "meaning_ko": "~하도록 꼭 하다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I make sure to call my parents every week."
+      },
+      {
+        "english_expression": "support each other",
+        "meaning_ko": "서로를 도와주다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "Good friends always support each other."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 번째 문장은 친구와의 역사를 자연스럽게 소개하고, 두 번째 문장은 현재 상황을 연결했어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Middle school 때부터 15년 지기 best friend가 한 명 있어요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "두 번째 문장은 ‘often 못 만나지만, talk on the phone at least once a month는 꼭 해요’를 영어로 자연스럽게 옮겼어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "지금은 둘 다 busy해서 often 못 만나지만, talk on the phone at least once a month는 꼭 해요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"make sure to\"를 사용해 의무감과 꾸준함을 강조했으며, \"support each other\"는 동사의 일관성을 위해 현재형으로 유지했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "We still share jokes, talk about our lives, and support each other like we always have.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Do you and your best friend have any plans to meet in person soon, or do you prefer keeping the friendship mostly virtual?"
+  }
+}

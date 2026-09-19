@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0004",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 4,
+  "timestamp": "2026-09-19T13:25:00.562Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 10816,
+  "input_tokens": 1781,
+  "output_tokens": 880,
+  "estimated_cost_usd": 0.012362,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "One vacation I'll never forget was actually a trip that almost didn't happen the way I planned. Last year, my spouse and I had booked flights for our honeymoon in Italy. But when COVID suddenly got worse, we had no choice but to cancel the trip. Instead, we decided to go to Jeju Island for four days and three nights. Even though it wasn't the trip we originally dreamed of, it turned out to be surprisingly memorable and relaxing. Looking back, I think it taught us that sometimes unexpected changes can lead to wonderful experiences.",
+    "expressions": [
+      {
+        "english_expression": "had no choice but to",
+        "meaning_ko": "~할 수밖에 없었다",
+        "usage_example": "We had no choice but to cancel our trip due to the storm.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "turned out to be",
+        "meaning_ko": "~인 것으로 밝혀지다/결과적으로 ~하게 되다",
+        "usage_example": "The backup plan turned out to be even better than the original.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "신혼여행",
+        "meaning_ko": "honeymoon",
+        "usage_example": "We're planning our honeymoon for next spring.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'끊었었는데'처럼 과거완료 느낌을 살리려면 영어에서는 'had booked'와 같이 과거완료 시제를 사용하는 것이 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Last year, my spouse and I had booked flights for our honeymoon in Italy.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "이탈리아 취소와 제주도行을 대조 관계로 연결하면 이야기가 더 매끄러워져요. 'But'과 'Instead'를 사용해 전환을 명확히 했어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "그래서 대신 제주도로 3박 4일 다녀왔습니다.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "마무리에 느낀 점이나 배운 점을 한 문장 추가하면 답변이 더 인상 깊게 끝나요. 원래 스토리엔 없었지만 추가해봤어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Looking back, I think it taught us that sometimes unexpected changes can lead to wonderful experiences.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was your favorite part about visiting Jeju Island?"
+  }
+}

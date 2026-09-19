@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0105",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 105,
+  "timestamp": "2026-09-19T13:34:03.880Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6329,
+  "input_tokens": 1386,
+  "output_tokens": 703,
+  "estimated_cost_usd": 0.004901,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I experienced a serious commute problem when I was taking the subway line 2 after work. Unfortunately, the train broke down, and we were trapped inside for a while. The air conditioning wasn't working, so it became extremely hot and uncomfortable. Fortunately, nobody got hurt during the incident, which was a relief. It was definitely a stressful experience, but everyone remained calm and patient.",
+    "expressions": [
+      {
+        "english_expression": "train breakdown",
+        "meaning_ko": "기차 고장, 열차 고장",
+        "usage_example": "The train breakdown caused major delays during rush hour.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "be trapped inside",
+        "meaning_ko": "안에 갇혀 있다",
+        "usage_example": "When the elevator stopped, we were trapped inside for thirty minutes.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "air conditioning wasn't working",
+        "meaning_ko": "에어컨이 작동하지 않다",
+        "usage_example": "The air conditioning wasn't working in the office, so everyone felt very hot.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "사건의 순서를 명확하게 설명했습니다. 먼저 상황(기차 고장)을 제시하고, 그로 인한 불편함(에어컨 미작동)을 설명한 후, 긍정적인 결말(부상자 없음)로 마무리했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Unfortunately, the train broke down, and we were trapped inside for a while.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"train breakdown\"은 기차 고장을 명확하게 표현하는 좋은 표현입니다. 사용자의 실제 표현을 잘 활용했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The air conditioning wasn't working, so it became extremely hot and uncomfortable.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"The air conditioning wasn't working\"은 과거의 구체적인 상황을 설명하기에 적합한 과거형입니다. 사용자의 표현 \"안 나와서\"를 자연스러운 영어로 변환했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The air conditioning wasn't working, so it became extremely hot and uncomfortable.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How long were you trapped in the train, and what did you do to pass the time while waiting for the problem to be resolved?"
+  }
+}

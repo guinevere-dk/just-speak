@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0089",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 89,
+  "timestamp": "2026-09-19T13:32:41.066Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 206,
+  "input_tokens": 939,
+  "output_tokens": 565,
+  "estimated_cost_usd": 0.00096,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I was supposed to go to Italy last year, and I had already booked my flight and hotel. But unfortunately, everything got canceled at the last minute because of COVID. So in the end, I couldn't go on that trip.",
+    "expressions": [
+      {
+        "english_expression": "was supposed to",
+        "meaning_ko": "~하기로 되어 있었다",
+        "usage_example": "I was supposed to meet him yesterday, but I couldn't.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "at the last minute",
+        "meaning_ko": "마지막 순간에",
+        "usage_example": "They canceled the event at the last minute.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "in the end",
+        "meaning_ko": "결국",
+        "usage_example": "In the end, we decided not to go.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "여행 계획과 예약을 먼저 언급한 후, 취소 이유를 설명하고, 최종 결과를 말하는 흐름이 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was supposed to go to Italy last year, and I had already booked my flight and hotel.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거에 하기로 했던 계획을 말할 때 'was supposed to'를 사용하면 자연스럽게 표현할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was supposed to go to Italy last year, and I had already booked my flight and hotel.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "결과를 말할 때 'in the end'를 사용하면 이야기를 간결하게 마무리할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "So in the end, I couldn't go on that trip.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you ever had a trip that didn't go as planned? What happened?"
+  }
+}

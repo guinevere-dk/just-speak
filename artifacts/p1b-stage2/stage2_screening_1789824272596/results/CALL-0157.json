@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0157",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 157,
+  "timestamp": "2026-09-19T13:38:37.336Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-13",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 4172,
+  "input_tokens": 696,
+  "output_tokens": 415,
+  "estimated_cost_usd": 0.000637,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I went backpacking around Jeju Island using only public buses, without renting a car. It was a bit inconvenient not having a rental car, but the coastal walking trails were absolutely gorgeous. Overall, it was a memorable domestic trip because I got to see Jeju at a slower pace.",
+    "expressions": [
+      {
+        "english_expression": "using only public buses",
+        "meaning_ko": "대중교통만 이용해서",
+        "usage_example": "I traveled around the city using only public buses.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "It was a bit inconvenient, but ...",
+        "meaning_ko": "조금 불편했지만, ...",
+        "usage_example": "It was a bit inconvenient, but I really enjoyed the experience.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "at a slower pace",
+        "meaning_ko": "더 여유로운 속도로",
+        "usage_example": "I got to explore the town at a slower pace.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘without + 동명사’를 사용하면 ‘~하지 않고’라는 의미를 자연스럽게 표현할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I went backpacking around Jeju Island using only public buses, without renting a car.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘It was a bit inconvenient, but ...’은 단점과 장점을 균형 있게 연결하는 유용한 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was a bit inconvenient not having a rental car, but the coastal walking trails were absolutely gorgeous.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "마지막에 여행 전체에 대한 인상과 이유를 덧붙여 이야기를 자연스럽게 마무리했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Overall, it was a memorable domestic trip because I got to see Jeju at a slower pace.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most memorable moment of your trip to Jeju Island?"
+  }
+}

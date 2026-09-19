@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0141",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 141,
+  "timestamp": "2026-09-19T13:37:15.531Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-10",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 5469,
+  "input_tokens": 1384,
+  "output_tokens": 621,
+  "estimated_cost_usd": 0.004489,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I learned to play acoustic guitar for two years when I was younger. I currently own a Taylor guitar, but I can only play basic chords. Even though I'm not advanced, I really enjoy playing guitar in my free time.",
+    "expressions": [
+      {
+        "english_expression": "play basic chords",
+        "meaning_ko": "기본 코드를 연주하다",
+        "usage_example": "I can only play basic chords on my guitar, but I'm working on improving my skills.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "own a guitar",
+        "meaning_ko": "기타를 소유하고 있다",
+        "usage_example": "I own a Taylor guitar that I bought five years ago.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "in my free time",
+        "meaning_ko": "여유 시간에, 자유로운 시간에",
+        "usage_example": "I like to play guitar in my free time to relax after work.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "본인이 연주할 수 있는 악기에 대해 자연스럽게 설명했습니다. 현재 실력 수준을 명확하게 표현하여 진솔한 느낌을 전달했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I currently own a Taylor guitar, but I can only play basic chords.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'play basic chords'는 사용자의 실제 표현이며, 자신의 실력을 겸손하게 표현하는 좋은 방법입니다. 이러한 표현은 영어에서 자연스럽고 실용적입니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "지금도 Taylor guitar 하나 가지고 있는데, basic chords만 겨우 play할 수 있는 level이에요.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'I can only play basic chords'는 현재의 제한된 능력을 표현할 때 적절한 문법 구조입니다. 'can only'를 사용하여 능력의 정도를 정확히 나타냅니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I currently own a Taylor guitar, but I can only play basic chords.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What inspired you to start learning guitar, and do you have any goals you'd like to achieve with it?"
+  }
+}

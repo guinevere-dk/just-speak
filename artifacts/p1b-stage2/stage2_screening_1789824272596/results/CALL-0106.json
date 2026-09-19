@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0106",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 106,
+  "timestamp": "2026-09-19T13:34:13.970Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 9878,
+  "input_tokens": 1782,
+  "output_tokens": 866,
+  "estimated_cost_usd": 0.012224,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "A few months ago, I was heading home on subway line 2 when the train suddenly broke down between stations. We were stuck inside for almost twenty minutes, and the air conditioner wasn't working either, so it got really hot and stuffy. People started to get anxious, but thankfully nobody panicked or got hurt. Eventually, the train started moving again, and we were able to get off at the next station. Since then, I've started checking real-time subway updates before I leave work, just in case something similar happens again.",
+    "expressions": [
+      {
+        "english_expression": "the train broke down",
+        "meaning_ko": "기차가 고장 나다",
+        "usage_example": "The train broke down right in the middle of the tunnel, so we had no choice but to wait.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "stuck inside",
+        "meaning_ko": "안에 갇히다",
+        "usage_example": "We were stuck inside the elevator for ten minutes during the power outage.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "thankfully nobody got hurt",
+        "meaning_ko": "다행히 아무도 다치지 않았다",
+        "usage_example": "The car skidded on the ice, but thankfully nobody got hurt.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'train breakdown이 생겨서'는 한영 혼용 표현인데, 영어로는 'the train broke down'처럼 동사형으로 자연스럽게 표현하는 것이 좋아요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Subway line 2 타고 퇴근하는데 train breakdown이 생겨서 갇혔어요.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'nobody got hurt'는 실제로 사용하신 좋은 표현이에요. 그대로 유지하면서 앞에 'thankfully'를 붙여 감정을 자연스럽게 전달했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "People started to get anxious, but thankfully nobody panicked or got hurt.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "사건이 어떻게 마무리됐는지, 그리고 그 이후에 어떤 변화가 있었는지를 추가하면 이야기가 더 완성도 있게 느껴져요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Since then, I've started checking real-time subway updates before I leave work, just in case something similar happens again.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Have you changed your daily commute routine after that experience?"
+  }
+}

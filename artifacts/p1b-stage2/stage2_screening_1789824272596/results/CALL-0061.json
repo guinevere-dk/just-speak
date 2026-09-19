@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0061",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 61,
+  "timestamp": "2026-09-19T13:30:00.151Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-04",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3350,
+  "input_tokens": 690,
+  "output_tokens": 394,
+  "estimated_cost_usd": 0.000611,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I really enjoy Christopher Nolan’s movies, especially films like Inception and Oppenheimer. I love how thought-provoking and visually impressive they are. On the other hand, I’m not a fan of romantic comedies because they feel too predictable to me.",
+    "expressions": [
+      {
+        "english_expression": "I really enjoy...",
+        "meaning_ko": "나는 ...을 정말 즐겨 본다",
+        "usage_example": "I really enjoy science-fiction movies.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "On the other hand, ...",
+        "meaning_ko": "반면에 ...",
+        "usage_example": "On the other hand, I’m not a fan of romantic comedies.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "too predictable for me",
+        "meaning_ko": "나에게는 너무 뻔한",
+        "usage_example": "Romantic comedies are too predictable for me.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "좋아하는 영화와 싫어하는 장르를 대조해서 답하면 내용이 명확하고 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "On the other hand, I’m not a fan of romantic comedies because they feel too predictable to me.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "‘especially’ 뒤에 구체적인 영화 예시를 넣어 선호를 더 자연스럽게 설명했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I really enjoy Christopher Nolan’s movies, especially films like Inception and Oppenheimer.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "‘too predictable for me’는 어떤 것이 개인적으로 너무 뻔하다고 느껴질 때 유용한 표현입니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "They are just too predictable for me.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What do you like most about Christopher Nolan’s movies?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0111",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 111,
+  "timestamp": "2026-09-19T13:34:37.405Z",
+  "provider": "anthropic",
+  "model_id": "claude-haiku-4-5-20251001",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 6702,
+  "input_tokens": 1405,
+  "output_tokens": 673,
+  "estimated_cost_usd": 0.00477,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I first moved into my own studio apartment about six years ago in 2020. It was an exciting but challenging experience, as I had to set up everything from scratch. I remember assembling furniture and accidentally injuring my finger during the process. Despite the minor setback, it was a meaningful milestone in my life, marking my independence.",
+    "expressions": [
+      {
+        "english_expression": "set up everything from scratch",
+        "meaning_ko": "처음부터 모든 것을 준비하다, 0에서부터 시작하다",
+        "usage_example": "When I moved to a new country, I had to set up everything from scratch, including finding furniture and groceries.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "a meaningful milestone",
+        "meaning_ko": "의미 있는 이정표, 중요한 생애 사건",
+        "usage_example": "Graduating from university was a meaningful milestone in my personal development.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "injuring my finger",
+        "meaning_ko": "손가락을 다치다",
+        "usage_example": "While gardening, I accidentally injured my finger with the pruning shears.",
+        "source_type": "user_actual_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "시간 관련 표현을 명확하게 정리하면 좋습니다. 사용자가 '5 years ago'에서 '6년 전'으로 수정한 부분을 반영하여 '6 years ago in 2020'으로 자연스럽게 표현했습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I first moved into my own studio apartment about six years ago in 2020.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'set up everything from scratch'는 새로운 공간에서 모든 것을 처음부터 준비해야 하는 상황을 잘 표현합니다. 자취 경험을 더 생생하게 전달할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was an exciting but challenging experience, as I had to set up everything from scratch.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'assembling furniture and accidentally injuring my finger'는 병렬 구조로 두 가지 사건을 자연스럽게 연결합니다. 사용자의 경험을 명확하게 표현합니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Furniture 조립하다가 finger를 살짝 다쳤던 memory가 있어요.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What was the most challenging part of living alone for the first time, and how did you overcome it?"
+  }
+}

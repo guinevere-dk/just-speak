@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0047",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 47,
+  "timestamp": "2026-09-19T13:28:44.956Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-01",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 215,
+  "input_tokens": 939,
+  "output_tokens": 635,
+  "estimated_cost_usd": 0.001044,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I was on a trip to New York and arrived at Newark airport. Unexpectedly, my luggage didn't show up on the carousel. Because of that, I had no clean clothes for two days. I had to buy some basics and file a missing luggage report at the airport. It was stressful, but thankfully my bag was delivered to my hotel on the third day.",
+    "expressions": [
+      {
+        "english_expression": "show up",
+        "meaning_ko": "나타나다, 도착하다",
+        "usage_example": "My luggage didn't show up on the carousel.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "because of that",
+        "meaning_ko": "그 때문에, 그 결과로",
+        "usage_example": "Because of that, I had no clean clothes for two days.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "file a missing luggage report",
+        "meaning_ko": "분실 수하물 신고서를 제출하다",
+        "usage_example": "I had to file a missing luggage report at the airport.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "여행 중 예상치 못한 상황을 말할 때는 먼저 장소와 상황을 간단히 제시한 뒤, 문제가 무엇이었는지 설명하면 흐름이 자연스러워요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was on a trip to New York and arrived at Newark airport.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"didn't show up\"은 과거에 일어난 뜻밖의 상황을 말할 때 자연스러운 표현이에요. 현재형보다 과거형으로 말하면 이야기가 더 분명해져요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "And my luggage didn't show up on the carousel, so I had no clean clothes for two days.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"Because of that\"을 사용하면 앞의 문제와 뒤의 결과를 매끄럽게 연결할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Because of that, I had no clean clothes for two days.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you handle the situation when your luggage was lost, and what did you learn from that experience?"
+  }
+}

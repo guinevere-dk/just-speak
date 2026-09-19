@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0115",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 115,
+  "timestamp": "2026-09-19T13:34:56.671Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-06",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3369,
+  "input_tokens": 698,
+  "output_tokens": 427,
+  "estimated_cost_usd": 0.000652,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I go to the gym three times a week to do weight training. I’m scared of heavy weights, so I never lift them. Instead, I mostly use light dumbbells and do stretching. This routine helps me stay active and healthy.",
+    "expressions": [
+      {
+        "english_expression": "three times a week",
+        "meaning_ko": "일주일에 세 번",
+        "usage_example": "I go to the gym three times a week.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "I’m scared of ~, so I never ~",
+        "meaning_ko": "~이 무서워서 절대 ~하지 않는다",
+        "usage_example": "I’m scared of heavy weights, so I never lift them.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "Instead, I mostly ~",
+        "meaning_ko": "대신, 주로 ~한다",
+        "usage_example": "Instead, I mostly use light dumbbells and do stretching.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "빈도 표현은 보통 동사 뒤나 문장 끝에 오며, 'three times a week'처럼 말하면 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I go to the gym three times a week to do weight training.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'lift weights'는 웨이트를 들다라는 자연스러운 표현입니다. 'heavy weights'와 함께 사용할 수 있습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I’m scared of heavy weights, so I never lift them.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "두 번째 활동을 설명할 때 'Instead'를 사용하면 무거운 웨이트 대신 가벼운 덤벨과 스트레칭을 한다는 대조가 분명해집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Instead, I mostly use light dumbbells and do stretching.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How long do you usually work out at the gym?"
+  }
+}

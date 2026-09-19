@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0192",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 192,
+  "timestamp": "2026-09-19T13:41:44.852Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-18",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1986,
+  "input_tokens": 898,
+  "output_tokens": 584,
+  "estimated_cost_usd": 0.000485,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I was in the middle of an important Zoom interview when my Wi‑Fi suddenly dropped. I tried to switch to my phone's hotspot, but the battery was down to only 5%, which made me panic. Luckily, the Wi‑Fi came back within two minutes, so the interview wasn't ruined.",
+    "expressions": [
+      {
+        "english_expression": "suddenly dropped",
+        "meaning_ko": "갑자기 끊겼다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "My internet connection suddenly dropped during the call."
+      },
+      {
+        "english_expression": "panic",
+        "meaning_ko": "당황하다, 겁먹다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "I was totally panicking when the battery hit 5%."
+      },
+      {
+        "english_expression": "came back within two minutes",
+        "meaning_ko": "2분 안에 다시 돌아오다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "The Wi‑Fi came back within two minutes, saving the meeting."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "첫 문장은 상황을 명확히 제시하고, 두 번째 문장은 문제 발생 과정을, 마지막 문장은 결과를 제시해 흐름이 자연스럽습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I was in the middle of an important Zoom interview when my Wi‑Fi suddenly dropped.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"panicking\" 대신 \"panicked\"를 쓰면 과거 시제와 일치합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I tried to switch to my phone's hotspot, but the battery was down to only 5%, which made me panic.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"suddenly dropped\"은 인터넷 연결이 갑자기 끊겼을 때 흔히 쓰는 표현입니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "Online Zoom interview 보는데 Wi-Fi connection이 suddenly dropped 됐어요.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "그때 인터뷰가 끝난 후, 같은 문제가 다시 발생하지 않도록 어떤 대비책을 마련했나요?"
+  }
+}

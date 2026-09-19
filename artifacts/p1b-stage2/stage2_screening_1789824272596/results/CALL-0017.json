@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0017",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 17,
+  "timestamp": "2026-09-19T13:26:06.044Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-KO-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 409,
+  "input_tokens": 937,
+  "output_tokens": 554,
+  "estimated_cost_usd": 0.000946,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I usually wake up at 7 AM and take my dog for a 20-minute walk. I commute to work by subway, but it's so crowded that it's really tough.",
+    "expressions": [
+      {
+        "english_expression": "take my dog for a walk",
+        "meaning_ko": "강아지랑 산책하다",
+        "usage_example": "I take my dog for a walk every morning.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "commute to work",
+        "meaning_ko": "출근하다",
+        "usage_example": "I commute to work by bus.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "it's so crowded that it's really tough",
+        "meaning_ko": "너무 붐벼서 정말 힘들어요",
+        "usage_example": "The subway is so crowded that it's really tough.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "아침에 일어나서 강아지와 산책하는 일과를 자연스럽게 연결했어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "보통 아침 7시에 일어나서 강아지랑 한 20분 산책하고요...",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'so ~ that ...' 구문을 사용하여 지하철이 붐비는 정도와 그로 인한 힘듦을 효과적으로 표현했어요.",
+        "evidence_source": "user_input",
+        "evidence_quote": "출근은 지하철로 하는데 사람이 너무 많아서 그냥...",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'commute to work'는 '출근하다'를 자연스럽게 표현하는 유용한 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I commute to work by subway, but it's so crowded that it's really tough.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What do you usually do after work on weekdays?"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0102",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 102,
+  "timestamp": "2026-09-19T13:33:47.108Z",
+  "provider": "groq",
+  "model_id": "openai/gpt-oss-120b",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 1806,
+  "input_tokens": 872,
+  "output_tokens": 530,
+  "estimated_cost_usd": 0.000449,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "Last month I gave an English presentation at an important client meeting. It was supposed to be a 20‑minute talk, but with the Q&A it ended up lasting about 40 minutes. Fortunately, my boss gave me positive feedback afterward.",
+    "expressions": [
+      {
+        "english_expression": "give a presentation",
+        "meaning_ko": "발표를 하다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "She gave a presentation on the new project."
+      },
+      {
+        "english_expression": "end up",
+        "meaning_ko": "결국 ~하게 되다",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "We planned to leave early, but we ended up staying late."
+      },
+      {
+        "english_expression": "positive feedback",
+        "meaning_ko": "긍정적인 피드백",
+        "source_type": "ai_suggested_expression",
+        "usage_example": "He received positive feedback from his manager."
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "시간이 늘어난 이유를 자연스럽게 연결해 주세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was supposed to be a 20‑minute talk, but with the Q&A it ended up lasting about 40 minutes.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "\"It was supposed to be\"는 과거의 계획이나 기대를 나타낼 때 쓰는 표현이에요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "It was supposed to be a 20‑minute talk, but with the Q&A it ended up lasting about 40 minutes.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "\"Positive feedback\"은 \"좋은 평가\"라는 의미로, \"receive\"와 함께 자주 사용됩니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "Fortunately, my boss gave me positive feedback afterward.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "How did you prepare for that presentation, and what did you learn from the experience?"
+  }
+}

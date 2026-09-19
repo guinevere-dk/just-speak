@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0143",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 143,
+  "timestamp": "2026-09-19T13:37:28.056Z",
+  "provider": "deepseek",
+  "model_id": "deepseek-flash",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-10",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 317,
+  "input_tokens": 935,
+  "output_tokens": 643,
+  "estimated_cost_usd": 0.001052,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I can play the acoustic guitar. I learned it for about two years when I was younger. Actually, I still have a Taylor guitar. However, I'm only at the level where I can barely play basic chords.",
+    "expressions": [
+      {
+        "english_expression": "acoustic guitar",
+        "meaning_ko": "어쿠스틱 기타",
+        "usage_example": "I've been playing the acoustic guitar since high school.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "basic chords",
+        "meaning_ko": "기본 코드",
+        "usage_example": "I can only play basic chords on the guitar.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "I'm only at the level where...",
+        "meaning_ko": "저는 겨우 ~하는 수준이에요",
+        "usage_example": "I'm only at the level where I can introduce myself in Spanish.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "마지막 문장에서 'However'를 사용해 기대와 현실의 대비를 자연스럽게 만들었어요. 앞에서 기타를 배웠다고 말한 뒤, 지금 실력은 제한적이라고 덧붙이는 흐름이 좋습니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "However, I'm only at the level where I can barely play basic chords.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거에 배운 경험은 'learned'처럼 과거 시제로, 지금도 가지고 있는 상태는 'I still have'처럼 현재 시제로 구분해 주세요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I learned it for about two years when I was younger.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'basic chords'는 기타 연주 실력을 말할 때 자주 쓰는 표현이에요. 'just', 'only', 'barely' 같은 단어와 함께 쓰면 실력이 아직 많지 않다는 뉘앙스를 자연스럽게 전달할 수 있어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "However, I'm only at the level where I can barely play basic chords.",
+        "origin": "user_expression"
+      }
+    ],
+    "follow_up_question": "What inspired you to start learning the guitar?"
+  }
+}

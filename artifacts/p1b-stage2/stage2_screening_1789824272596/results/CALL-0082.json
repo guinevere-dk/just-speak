@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0082",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 82,
+  "timestamp": "2026-09-19T13:32:01.307Z",
+  "provider": "anthropic",
+  "model_id": "claude-sonnet-5",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-EN-07",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 10669,
+  "input_tokens": 1738,
+  "output_tokens": 974,
+  "estimated_cost_usd": 0.013216,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "I used to go to Starbucks every day because it was close to my office and always reliable. Lately, though, I've been preferring Blue Bottle since it serves much better single-origin coffee beans. The atmosphere at Starbucks is convenient and consistent, but the coffee quality feels pretty average to me now. On the other hand, Blue Bottle really stands out in terms of flavor, even though its seats are far less comfortable than Starbucks' seating. So if I want a quick, comfortable place to sit and work, I go to Starbucks, but if I'm craving really good coffee, I choose Blue Bottle.",
+    "expressions": [
+      {
+        "english_expression": "single-origin beans",
+        "meaning_ko": "단일 원산지 원두",
+        "usage_example": "This cafe only uses single-origin beans from Ethiopia.",
+        "source_type": "user_actual_expression"
+      },
+      {
+        "english_expression": "stand out in terms of ~",
+        "meaning_ko": "~라는 측면에서 두드러지다",
+        "usage_example": "This restaurant stands out in terms of service quality.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "used to + verb",
+        "meaning_ko": "예전에는 ~했었다 (지금은 아님)",
+        "usage_example": "I used to drink coffee every morning, but now I prefer tea.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "grammar_reason",
+        "message_ko": "'used to go'는 과거의 습관을 나타내는 표현으로, 현재는 그렇지 않다는 대조를 자연스럽게 만들어줍니다. 이후 문장의 'lately'와 짝을 이루면 시제 대비가 뚜렷해집니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I used to go to Starbucks every day because it was close to my office and always reliable.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "story_flow",
+        "message_ko": "사용자가 언급한 'better single-origin beans'라는 핵심 비교 포인트를 그대로 살려서 답변에 포함시켰습니다. 이렇게 구체적인 이유를 제시하면 답변이 더 설득력 있어집니다.",
+        "evidence_source": "user_input",
+        "evidence_quote": "actually, lately I prefer Blue Bottle because it has better single-origin beans, although the seats are way less comfortable.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "'stand out in terms of ~' 같은 표현을 사용하면 단순히 '더 좋다'고 말하는 것보다 비교의 기준을 명확히 제시할 수 있어 오픽에서 고득점에 유리합니다.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "On the other hand, Blue Bottle really stands out in terms of flavor, even though its seats are far less comfortable than Starbucks' seating.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "Which cafe would you recommend to a friend who is visiting your city for the first time, and why?"
+  }
+}

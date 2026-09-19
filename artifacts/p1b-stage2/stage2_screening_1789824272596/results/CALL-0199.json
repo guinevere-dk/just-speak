@@ -1,0 +1,79 @@
+{
+  "call_id": "CALL-0199",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 199,
+  "timestamp": "2026-09-19T13:42:19.046Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "practice_analysis",
+  "fixture_id": "FIX-KO-03",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3550,
+  "input_tokens": 375,
+  "output_tokens": 512,
+  "estimated_cost_usd": 0.000689,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "question_fit": "well_matched",
+    "evidence_backed_corrections": [
+      {
+        "kind": "optional_refinement",
+        "original_quote": "보통 아침 7시에 일어나서 강아지랑 한 20분 산책하고요",
+        "suggested_correction": "I usually wake up at 7 a.m. and take my dog for a 20-minute walk.",
+        "reason_ko": "자연스럽고 완전한 영어 문장으로 표현할 수 있습니다. ‘take my dog for a walk’가 일반적인 표현입니다."
+      },
+      {
+        "kind": "optional_refinement",
+        "original_quote": "출근은 지하철로 하는데 사람이 너무 많아서 그냥... 힘들어요",
+        "suggested_correction": "I commute to work by subway, but it’s very crowded, so it can be pretty exhausting.",
+        "reason_ko": "‘commute to work by subway’는 지하철로 출근한다는 뜻이며, ‘crowded’와 ‘exhausting’을 사용하면 상황과 느낌을 자연스럽게 전달할 수 있습니다."
+      }
+    ],
+    "better_expressions": [
+      {
+        "english_expression": "I usually wake up at 7 a.m.",
+        "meaning_ko": "저는 보통 오전 7시에 일어납니다.",
+        "usage_example": "I usually wake up at 7 a.m. on weekdays.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "take my dog for a 20-minute walk",
+        "meaning_ko": "강아지를 20분 동안 산책시키다",
+        "usage_example": "After I wake up, I take my dog for a 20-minute walk.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "commute to work by subway",
+        "meaning_ko": "지하철로 출근하다",
+        "usage_example": "I commute to work by subway every morning.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "It’s so crowded that it’s exhausting.",
+        "meaning_ko": "너무 붐벼서 힘듭니다.",
+        "usage_example": "The subway is so crowded that it’s exhausting.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "next_practice_suggestion": "기상부터 출근 이후까지 순서대로 3~4문장으로 말해 보세요. 예: “I usually wake up at 7 a.m. Then I take my dog for a walk. After that, I commute to work by subway. It’s usually very crowded and tiring.”"
+  }
+}

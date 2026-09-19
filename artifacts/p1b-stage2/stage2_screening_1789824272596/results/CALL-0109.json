@@ -1,0 +1,82 @@
+{
+  "call_id": "CALL-0109",
+  "run_id": "stage2_screening_1789824272596",
+  "ordinal": 109,
+  "timestamp": "2026-09-19T13:34:23.561Z",
+  "provider": "openai",
+  "model_id": "gpt-5.6-luna",
+  "operation": "answer_generation",
+  "fixture_id": "FIX-MIX-05",
+  "lifecycle_state": "COMMITTED",
+  "http_status": 200,
+  "latency_ms": 3857,
+  "input_tokens": 723,
+  "output_tokens": 427,
+  "estimated_cost_usd": 0.000657,
+  "schema_valid": true,
+  "contract_valid": true,
+  "evidence_ref_valid": true,
+  "materialization_success": true,
+  "hard_gates": {
+    "api_success": true,
+    "schema_valid": true,
+    "contract_valid": true,
+    "evidence_ref_valid": true,
+    "materialization_valid": true,
+    "forbidden_inference_free": true,
+    "critical_fact_reversal_free": true,
+    "truncation_free": true,
+    "passed_all_hard_gates": true,
+    "hard_gate_failure_reasons": []
+  },
+  "error_taxonomy": "NONE",
+  "output_payload": {
+    "schema_version": "1.0",
+    "status": "ready",
+    "answer": "The first time I moved into my own place was six years ago, in 2020. I rented a studio apartment and started living on my own. I remember slightly injuring my finger while assembling the furniture. It was a small accident, but it made the experience memorable.",
+    "expressions": [
+      {
+        "english_expression": "move into my own place",
+        "meaning_ko": "내가 사는 곳으로 이사하다, 독립해서 살기 시작하다",
+        "usage_example": "I moved into my own place after graduating from college.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "live on my own",
+        "meaning_ko": "독립해서 혼자 살다",
+        "usage_example": "I was excited to start living on my own.",
+        "source_type": "ai_suggested_expression"
+      },
+      {
+        "english_expression": "while assembling the furniture",
+        "meaning_ko": "가구를 조립하는 동안",
+        "usage_example": "I hurt my hand while assembling the furniture.",
+        "source_type": "ai_suggested_expression"
+      }
+    ],
+    "coach_notes": [
+      {
+        "kind": "story_flow",
+        "message_ko": "처음 독립한 시점과 집의 형태를 먼저 말한 뒤, 기억에 남는 사건으로 자연스럽게 이어졌어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "The first time I moved into my own place was six years ago, in 2020.",
+        "origin": "user_expression"
+      },
+      {
+        "kind": "grammar_reason",
+        "message_ko": "과거의 특정 시점에 있었던 일을 말하므로 과거형인 “was,” “rented,” “started,” “injuring”을 사용했어요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I rented a studio apartment and started living on my own.",
+        "origin": "ai_suggestion"
+      },
+      {
+        "kind": "expression_tip",
+        "message_ko": "“while + 동명사”는 어떤 일이 진행되는 동안 다른 일이 일어났음을 표현할 때 유용해요.",
+        "evidence_source": "recommended_answer",
+        "evidence_quote": "I remember slightly injuring my finger while assembling the furniture.",
+        "origin": "ai_suggestion"
+      }
+    ],
+    "follow_up_question": "What was the most exciting part of living on your own?"
+  }
+}
