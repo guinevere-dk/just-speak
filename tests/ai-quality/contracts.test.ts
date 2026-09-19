@@ -11,7 +11,13 @@ import {
   checkNoAdministrativeFields,
   AnswerGenerationRequest,
   PracticeAnalysisRequest,
+  splitDeterministicSentences,
+  resolveEvidenceQuote,
+  materializeAnswerGeneration,
+  ModelAnswerGenerationV2,
+  EvidenceRef,
 } from '../../src/ai/contracts';
+import { ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2 } from '../../src/ai/benchmark/stage1Runner.v1';
 import { FakeAiQualityProvider } from '../../src/ai/adapters/fakeAiQualityProvider';
 import { checkStyleFactEquivalence } from '../../src/ai/evaluation/rubric';
 
@@ -211,6 +217,182 @@ describe('P1A AI Pipeline Contracts & Runtime Validation', () => {
         const result = validateAnswerGenerationOutput(buildOutput(['go to the park', 'on weekdays']));
         expect(result.valid).toBe(false);
         expect(result.errors.some(e => e.includes('"on weekdays" does not exist in generated answer'))).toBe(true);
+      });
+    });
+
+    describe('Evidence Reference Contract V2 (Deterministic Grounding & Local Materialization)', () => {
+      const userStory = '원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요. 그래서 대신 제주도로 3박 4일 다녀왔습니다.';
+      const recommendedSentences = [
+        'I go to the park on weekends.',
+        'It helps me relax.',
+      ];
+
+      test('splitDeterministicSentences: splits sentences into verbatim contiguous substrings', () => {
+        const sentences = splitDeterministicSentences(userStory);
+        expect(sentences).toHaveLength(2);
+        expect(sentences[0]).toBe('원래 작년에 이탈리아로 신혼여행 가려고 비행기표까지 끊었었는데, 갑자기 코로나가 심해져서 결국 취소했어요.');
+        expect(sentences[1]).toBe('그래서 대신 제주도로 3박 4일 다녀왔습니다.');
+        expect(userStory.includes(sentences[0])).toBe(true);
+        expect(userStory.includes(sentences[1])).toBe(true);
+
+        expect(splitDeterministicSentences('')).toEqual([]);
+        expect(splitDeterministicSentences('   ')).toEqual([]);
+      });
+
+      test('PASS: recommended_answer reference resolves to sentence index 0 verbatim', () => {
+        const ref: EvidenceRef = { source: 'recommended_answer', sentence_index: 0 };
+        const res = resolveEvidenceQuote(ref, recommendedSentences, []);
+        expect(res.valid).toBe(true);
+        expect(res.quote).toBe('I go to the park on weekends.');
+      });
+
+      test('PASS: user_story sentence reference resolves to user story sentence verbatim', () => {
+        const userStorySentences = splitDeterministicSentences(userStory);
+        const ref: EvidenceRef = { source: 'user_story', sentence_index: 1 };
+        const res = resolveEvidenceQuote(ref, recommendedSentences, userStorySentences);
+        expect(res.valid).toBe(true);
+        expect(res.quote).toBe('그래서 대신 제주도로 3박 4일 다녀왔습니다.');
+        expect(userStory.includes(res.quote!)).toBe(true);
+      });
+
+      test('FAIL: negative sentence_index is strictly rejected', () => {
+        const ref = { source: 'recommended_answer', sentence_index: -1 };
+        const res = resolveEvidenceQuote(ref, recommendedSentences, []);
+        expect(res.valid).toBe(false);
+        expect(res.error).toContain('invalid sentence_index');
+      });
+
+      test('FAIL: out-of-range sentence_index is strictly rejected', () => {
+        const ref = { source: 'recommended_answer', sentence_index: 5 };
+        const res = resolveEvidenceQuote(ref, recommendedSentences, []);
+        expect(res.valid).toBe(false);
+        expect(res.error).toContain('out of range');
+      });
+
+      test('FAIL: unknown evidence source is strictly rejected', () => {
+        const ref = { source: 'external_knowledge', sentence_index: 0 };
+        const res = resolveEvidenceQuote(ref, recommendedSentences, []);
+        expect(res.valid).toBe(false);
+        expect(res.error).toContain('unknown evidence source');
+      });
+
+      test('FAIL: empty referenced sentence is strictly rejected', () => {
+        const ref = { source: 'recommended_answer', sentence_index: 1 };
+        const res = resolveEvidenceQuote(ref, ['Non-empty sentence.', '   '], []);
+        expect(res.valid).toBe(false);
+        expect(res.error).toContain('empty');
+      });
+
+      test('materializeAnswerGeneration: successfully materializes V2 model output to product DTO', () => {
+        const modelOutput: ModelAnswerGenerationV2 = {
+          schema_version: '2.0',
+          status: 'ready',
+          recommended_answer_sentences: recommendedSentences,
+          coach_notes: [
+            {
+              kind: 'expression_tip',
+              message_ko: '주말에 공원에 간다는 표현입니다.',
+              evidence_ref: { source: 'recommended_answer', sentence_index: 0 },
+              origin: 'ai_suggestion',
+            },
+          ],
+          follow_up_question: 'What do you usually do at the park?',
+        };
+
+        const result = materializeAnswerGeneration(modelOutput, userStory);
+        expect(result.valid).toBe(true);
+        expect(result.productOutput).toBeDefined();
+        expect(result.productOutput?.schema_version).toBe('1.0');
+        expect(result.productOutput?.answer).toBe('I go to the park on weekends. It helps me relax.');
+        expect(result.productOutput?.coach_notes).toHaveLength(1);
+        expect(result.productOutput?.coach_notes?.[0].evidence_quote).toBe('I go to the park on weekends.');
+        expect(result.productOutput?.coach_notes?.[0].evidence_source).toBe('recommended_answer');
+
+        // Grounding invariant: quote MUST be verbatim contiguous substring
+        expect(result.productOutput?.answer?.includes(result.productOutput.coach_notes![0].evidence_quote!)).toBe(true);
+      });
+
+      test('model cannot inject alternate quote: rejects coach_notes containing evidence_quote', () => {
+        const modelOutputWithInjectedQuote = {
+          schema_version: '2.0',
+          status: 'ready',
+          recommended_answer_sentences: recommendedSentences,
+          coach_notes: [
+            {
+              kind: 'expression_tip',
+              message_ko: '임의 인용문 주입 시도',
+              evidence_ref: { source: 'recommended_answer', sentence_index: 0 },
+              evidence_quote: 'injected quote from model',
+              origin: 'ai_suggestion',
+            },
+          ],
+        };
+
+        const result = materializeAnswerGeneration(modelOutputWithInjectedQuote, userStory);
+        expect(result.valid).toBe(false);
+        expect(result.errors.some(e => e.includes('must not contain evidence_quote in V2 contract'))).toBe(true);
+      });
+
+      test('model cannot inject top-level evidence_quote', () => {
+        const modelOutputWithTopLevelQuote = {
+          schema_version: '2.0',
+          status: 'ready',
+          recommended_answer_sentences: recommendedSentences,
+          evidence_quote: 'top level injected quote',
+        };
+
+        const result = materializeAnswerGeneration(modelOutputWithTopLevelQuote, userStory);
+        expect(result.valid).toBe(false);
+        expect(result.errors.some(e => e.includes('must not contain top-level evidence_quote'))).toBe(true);
+      });
+
+      test('LLM schema does NOT contain evidence_quote anywhere', () => {
+        const schemaStr = JSON.stringify(ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2);
+        expect(schemaStr.includes('"evidence_quote"')).toBe(false);
+        expect(schemaStr.includes('"evidence_ref"')).toBe(true);
+        expect(schemaStr.includes('"recommended_answer_sentences"')).toBe(true);
+      });
+
+      test('materialized product DTO is 100% backward compatible and passes validateAnswerGenerationOutput', () => {
+        const modelOutput: ModelAnswerGenerationV2 = {
+          schema_version: '2.0',
+          status: 'ready',
+          recommended_answer_sentences: [
+            'My spouse and I had planned to go to Italy.',
+            'However, COVID got worse, so we canceled the trip.',
+            'Instead, we went to Jeju Island for four days.',
+          ],
+          coach_notes: [
+            {
+              kind: 'story_flow',
+              message_ko: '제주도 여행 사실을 언급한 문장입니다.',
+              evidence_ref: { source: 'recommended_answer', sentence_index: 2 },
+              origin: 'ai_suggestion',
+            },
+            {
+              kind: 'grammar_reason',
+              message_ko: '사용자가 원래 계획했던 이탈리아 여행 취소 부분입니다.',
+              evidence_ref: { source: 'user_story', sentence_index: 0 },
+              origin: 'user_expression',
+            },
+          ],
+          follow_up_question: 'How was Jeju Island?',
+        };
+
+        const request: AnswerGenerationRequest = {
+          requestId: 'req-back-compat',
+          promptEn: 'Tell me about a memorable vacation.',
+          taskType: 'past_experience',
+          originalStoryText: userStory,
+          requestedStyle: 'rich',
+        };
+
+        const matRes = materializeAnswerGeneration(modelOutput, userStory, request);
+        expect(matRes.valid).toBe(true);
+
+        const validateRes = validateAnswerGenerationOutput(matRes.productOutput, request);
+        expect(validateRes.valid).toBe(true);
+        expect(validateRes.errors).toHaveLength(0);
       });
     });
 

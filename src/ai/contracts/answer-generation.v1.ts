@@ -172,3 +172,243 @@ export function validateAnswerGenerationOutput(
 
   return { valid: errors.length === 0, errors };
 }
+
+// =========================================================================
+// Model-Facing Evidence Reference Contract V2 (Deterministic Grounding)
+// =========================================================================
+
+/**
+ * Deterministic sentence segmenter.
+ * Splits text into non-empty trimmed sentence segments based on sentence-ending
+ * punctuation (. ! ?) followed by whitespace or line breaks, or line breaks alone.
+ * Every returned sentence is a verbatim contiguous substring of the original text.
+ */
+export function splitDeterministicSentences(text: string): string[] {
+  if (!text || typeof text !== 'string' || !text.trim()) {
+    return [];
+  }
+  const normalized = text.trim();
+  // Split on sentence boundaries: (?<=[.?!])\s+|\r?\n+
+  const rawSegments = normalized.split(/(?<=[.?!])\s+|\r?\n+/);
+  return rawSegments
+    .map(s => s.trim())
+    .filter(s => s.length > 0);
+}
+
+export type EvidenceSourceV2 = 'recommended_answer' | 'user_story';
+
+export interface EvidenceRef {
+  readonly source: EvidenceSourceV2;
+  readonly sentence_index: number;
+}
+
+export interface ModelCoachNoteItemV2 {
+  readonly kind: 'story_flow' | 'grammar_reason' | 'expression_tip';
+  readonly message_ko: string;
+  readonly evidence_ref: EvidenceRef;
+  readonly origin: 'user_expression' | 'ai_suggestion';
+}
+
+export interface ModelAnswerGenerationV2 {
+  readonly schema_version: '2.0';
+  readonly status: 'ready';
+  readonly recommended_answer_sentences: readonly string[];
+  readonly expressions?: readonly ExpressionItem[];
+  readonly coach_notes?: readonly ModelCoachNoteItemV2[];
+  readonly follow_up_question?: string;
+}
+
+export interface ResolveEvidenceQuoteResult {
+  readonly valid: boolean;
+  readonly quote?: string;
+  readonly error?: string;
+}
+
+/**
+ * Deterministic local evidence quote resolver.
+ * The model only selects the reference; local code materializes the quote verbatim.
+ */
+export function resolveEvidenceQuote(
+  evidenceRef: any,
+  recommendedAnswerSentences: readonly string[],
+  userStorySentences: readonly string[]
+): ResolveEvidenceQuoteResult {
+  if (!evidenceRef || typeof evidenceRef !== 'object') {
+    return { valid: false, error: 'missing or non-object evidence_ref' };
+  }
+
+  const { source, sentence_index } = evidenceRef;
+
+  if (source !== 'recommended_answer' && source !== 'user_story') {
+    return {
+      valid: false,
+      error: `unknown evidence source: "${source}" (must be "recommended_answer" or "user_story")`,
+    };
+  }
+
+  if (typeof sentence_index !== 'number' || !Number.isInteger(sentence_index) || sentence_index < 0) {
+    return {
+      valid: false,
+      error: `invalid sentence_index: ${sentence_index} (must be an integer >= 0)`,
+    };
+  }
+
+  const pool = source === 'recommended_answer' ? recommendedAnswerSentences : userStorySentences;
+
+  if (sentence_index >= pool.length) {
+    return {
+      valid: false,
+      error: `sentence_index ${sentence_index} out of range for source "${source}" (available length: ${pool.length})`,
+    };
+  }
+
+  const sentence = pool[sentence_index];
+  if (typeof sentence !== 'string' || !sentence.trim()) {
+    return {
+      valid: false,
+      error: `referenced sentence at index ${sentence_index} in source "${source}" is empty`,
+    };
+  }
+
+  return { valid: true, quote: sentence.trim() };
+}
+
+export interface MaterializeAnswerGenerationResult {
+  readonly valid: boolean;
+  readonly productOutput?: AnswerGenerationOutput;
+  readonly errors: string[];
+}
+
+/**
+ * Adapts ModelAnswerGenerationV2 into the product-facing AnswerGenerationOutput (v1.0 DTO).
+ * Guarantees that every materialized coach_notes[*].evidence_quote is a strictly verbatim
+ * contiguous substring of either recommended_answer or user_input (user story).
+ */
+export function materializeAnswerGeneration(
+  modelOutput: any,
+  userStory: string | readonly string[],
+  request?: AnswerGenerationRequest
+): MaterializeAnswerGenerationResult {
+  const errors: string[] = [];
+
+  if (!modelOutput || typeof modelOutput !== 'object') {
+    return { valid: false, errors: ['Model output must be an object'] };
+  }
+
+  if (modelOutput.schema_version !== '2.0') {
+    errors.push(`model schema_version must be "2.0", got "${modelOutput.schema_version}"`);
+  }
+
+  if (modelOutput.status !== 'ready') {
+    errors.push(`model status must be "ready", got "${modelOutput.status}"`);
+  }
+
+  // Model must NOT output top-level evidence_quote
+  if ('evidence_quote' in modelOutput) {
+    errors.push('model output must not contain top-level evidence_quote');
+  }
+
+  const rawSentences = modelOutput.recommended_answer_sentences;
+  if (!Array.isArray(rawSentences) || rawSentences.length === 0) {
+    errors.push('recommended_answer_sentences must be a non-empty array of strings');
+    return { valid: false, errors };
+  }
+
+  for (let i = 0; i < rawSentences.length; i++) {
+    if (typeof rawSentences[i] !== 'string' || !rawSentences[i].trim()) {
+      errors.push(`recommended_answer_sentences[${i}] must be a non-empty string`);
+    }
+  }
+
+  if (errors.length > 0) {
+    return { valid: false, errors };
+  }
+
+  const userStorySentences: readonly string[] = typeof userStory === 'string'
+    ? splitDeterministicSentences(userStory)
+    : userStory;
+
+  const recommendedAnswerSentences = rawSentences.map((s: string) => s.trim());
+  const joinedAnswer = recommendedAnswerSentences.join(' ');
+
+  const materializedCoachNotes: CoachNoteItem[] = [];
+
+  if (modelOutput.coach_notes) {
+    if (!Array.isArray(modelOutput.coach_notes)) {
+      errors.push('coach_notes must be an array');
+    } else {
+      for (let i = 0; i < modelOutput.coach_notes.length; i++) {
+        const note = modelOutput.coach_notes[i];
+        if (!note || typeof note !== 'object') {
+          errors.push(`coach_notes[${i}] must be an object`);
+          continue;
+        }
+
+        // Model must NOT output evidence_quote directly in V2 contract
+        if ('evidence_quote' in note) {
+          errors.push(`coach_notes[${i}] must not contain evidence_quote in V2 contract; use evidence_ref`);
+        }
+
+        const resolveRes = resolveEvidenceQuote(
+          note.evidence_ref,
+          recommendedAnswerSentences,
+          userStorySentences
+        );
+
+        if (!resolveRes.valid || !resolveRes.quote) {
+          errors.push(`coach_notes[${i}]: ${resolveRes.error ?? 'failed to resolve quote'}`);
+          continue;
+        }
+
+        const productEvidenceSource: 'user_input' | 'recommended_answer' =
+          note.evidence_ref.source === 'user_story' ? 'user_input' : 'recommended_answer';
+
+        materializedCoachNotes.push({
+          kind: note.kind,
+          message_ko: note.message_ko,
+          evidence_source: productEvidenceSource,
+          evidence_quote: resolveRes.quote,
+          origin: note.origin,
+        });
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    return { valid: false, errors };
+  }
+
+  const productOutput: AnswerGenerationOutput = {
+    schema_version: '1.0',
+    status: 'ready',
+    answer: joinedAnswer,
+    expressions: modelOutput.expressions,
+    coach_notes: materializedCoachNotes,
+    follow_up_question: modelOutput.follow_up_question,
+  };
+
+  const rawUserStoryText = typeof userStory === 'string'
+    ? userStory
+    : userStory.join(' ');
+
+  const effectiveRequest: AnswerGenerationRequest | undefined = request ?? (rawUserStoryText.trim() ? {
+    requestId: 'req_materialize',
+    promptEn: '',
+    taskType: 'description',
+    originalStoryText: rawUserStoryText,
+    requestedStyle: 'rich',
+  } : undefined);
+
+  const productValidation = validateAnswerGenerationOutput(productOutput, effectiveRequest);
+  if (!productValidation.valid) {
+    errors.push(...productValidation.errors.map(e => `product validation: ${e}`));
+    return { valid: false, errors };
+  }
+
+  return {
+    valid: true,
+    productOutput,
+    errors: [],
+  };
+}
+

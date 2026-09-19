@@ -13,17 +13,135 @@ import {
   runStage1Benchmark,
   runStage1CanaryBenchmark,
   runStage1EvidenceCanaryBenchmark,
+  runStage1EvidenceReferenceCanaryBenchmark,
   Stage1RunnerOptions,
   CanaryRunSummary,
   EvidenceCanaryRunSummary,
+  EvidenceReferenceCanaryRunSummary,
   Stage1RunSummary,
 } from '../src/ai/benchmark/stage1Runner.v1';
 
 async function main() {
   const args = process.argv.slice(2);
+  const isReferenceCanary = args.includes('--reference-canary') || args.includes('--evidence-reference');
   const isEvidenceCanary = args.includes('--evidence-canary') || args.includes('--micro-canary');
   const isCanary = args.includes('--canary');
   const isDryRun = !args.includes('--execute') || args.includes('--dry-run');
+
+  if (isReferenceCanary) {
+    console.log('================================================================');
+    console.log(' P1B Stage 1 Evidence Reference Micro-Canary (4 Calls, $0.10)   ');
+    console.log(' Contract V2: Model Selects Evidence -> Local Code Materializes ');
+    console.log('================================================================');
+    console.log(`Mode: ${isDryRun ? 'DRY-RUN (Simulated, 0 network calls, $0.00 spend)' : 'EXECUTE (Real API calls)'}`);
+
+    const options: Stage1RunnerOptions = {
+      dryRun: isDryRun,
+      userBudgetApproved: true,
+      dataHandlingApproved: true,
+      budgetCapUsd: 2.00,
+      referenceCanary: true,
+    };
+
+    const summary: EvidenceReferenceCanaryRunSummary = await runStage1EvidenceReferenceCanaryBenchmark(options);
+
+    console.log('\n--- Preflight & Configuration ---');
+    console.log(`Preflight Status:            ${summary.preflight_status}`);
+    console.log(`Micro-Canary Subcap:         $${summary.micro_canary_subcap_usd.toFixed(2)} USD`);
+    console.log(`Stage 1 Cumulative Cap:      $${summary.stage1_total_cap_usd.toFixed(2)} USD`);
+    console.log(`OPENAI_API_KEY_AVAILABLE:    ${summary.openai_api_key_available ?? false}`);
+    console.log(`ANTHROPIC_API_KEY_AVAILABLE: ${summary.anthropic_api_key_available ?? false}`);
+
+    console.log('\n--- Micro-Canary Call Matrix Breakdown ---');
+    console.log(`GENERATE = ${summary.matrix_breakdown.gen_generate.attempts}`);
+    console.log(`ASR = ${summary.matrix_breakdown.asr.attempts}`);
+    console.log(`ANALYZE = ${summary.matrix_breakdown.gen_analyze.attempts}`);
+    console.log(`TOTAL = ${summary.matrix_breakdown.total_external_attempts}`);
+    console.log(`AUTO_RETRIES = ${summary.matrix_breakdown.automatic_retries}`);
+    console.log(`SUBCAP = $${summary.micro_canary_subcap_usd.toFixed(2)}`);
+    console.log(`STAGE1_TOTAL_CAP = $${summary.stage1_total_cap_usd.toFixed(2)}`);
+
+    console.log('\nExact Target Model IDs (Low-Cost Order):');
+    console.log('  1. gpt-5.6-luna (OpenAI)');
+    console.log('  2. claude-haiku-4-5-20251001 (Anthropic)');
+    console.log('  3. claude-sonnet-5 (Anthropic)');
+    console.log('  4. gpt-5.6-sol (OpenAI)');
+
+    console.log('\nSelected Fixture ID:');
+    console.log('  GENERATE: FIX-KO-01');
+
+    console.log('\nContract V2 Fingerprints:');
+    console.log(`  answer_generation_contract_version: ${summary.fingerprints.answer_generation_contract_version}`);
+    console.log(`  prompt_sha256:                      ${summary.fingerprints.prompt_sha256}`);
+    console.log(`  schema_sha256:                      ${summary.fingerprints.schema_sha256}`);
+    console.log(`  materializer_version:               ${summary.fingerprints.materializer_version}`);
+    console.log(`  execution_profile_version:          ${summary.fingerprints.execution_profile_version}`);
+
+    console.log('\n--- Micro-Canary Execution Summary ---');
+    console.log(`Execution Verdict:               ${summary.execution_verdict}`);
+    console.log(`Attempted Calls:                 ${summary.attempted_calls}`);
+    console.log(`Successful Calls:                ${summary.successful_calls}`);
+    console.log(`Failed Calls:                    ${summary.failed_calls}`);
+    console.log(`Contract Valid Count:            ${summary.contract_valid_count} / ${summary.total_planned_calls}`);
+    console.log(`Evidence Ref Valid Count:        ${summary.evidence_ref_valid_count} / ${summary.total_planned_calls}`);
+    console.log(`Materialization Success Count:   ${summary.materialization_success_count} / ${summary.total_planned_calls}`);
+    console.log(`Micro-Canary Spend:              $${summary.micro_canary_spend_usd.toFixed(5)} USD`);
+    console.log(`Historic Stage 1 Spend:          $${summary.historic_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`Cumulative Stage 1 Spend:        $${summary.cumulative_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`Remaining Stage 1 Budget:        $${summary.remaining_stage1_budget_usd.toFixed(5)} USD`);
+    console.log(`FULL_STAGE1_RESUME_ALLOWED:      ${summary.full_stage1_resume_allowed}`);
+    if (summary.execution_verdict === 'EVIDENCE_REFERENCE_CANARY_PASS') {
+      console.log(`Canonical Completed Calls:       ${summary.canonical_completed_calls} (2 ASR + 4 ANALYZE + 4 GENERATE)`);
+      console.log(`Remaining Canonical Matrix:      ${summary.remaining_canonical_calls} calls (58 - 10 = 48)`);
+    }
+
+    if (summary.calls.length > 0) {
+      console.log('\n--- 4 Individual Call Results ---');
+      for (const c of summary.calls) {
+        console.log(`[Call ${c.call_index}/4] ${c.provider} ${c.outbound_model_id} (${c.operation}, ${c.fixture_id}) -> HTTP ${c.http_status}, valid=${c.contract_valid}, ref_valid=${c.evidence_ref_valid}, mat_ok=${c.materialization_success}, sentences=${c.sentences_count}, quotes=${c.evidence_quote_count}, latency=${c.latency_ms}ms, in_tokens=${c.input_tokens}, out_tokens=${c.output_tokens}, cost=$${c.estimated_cost_usd.toFixed(5)}`);
+        if (c.raw_refs && c.raw_refs.length > 0) {
+          console.log(`    Raw Evidence Refs: ${JSON.stringify(c.raw_refs)}`);
+        }
+        if (c.quotes && c.quotes.length > 0) {
+          console.log(`    Materialized Quotes: ${JSON.stringify(c.quotes)}`);
+        }
+        if (!c.contract_valid && c.error_message) {
+          console.log(`    Error: [${c.error_taxonomy}] ${c.error_message}`);
+        }
+      }
+    }
+
+    if (summary.halt_reason) {
+      console.log(`\nHalt Reason:                     ${summary.halt_reason}`);
+    }
+
+    console.log('\n--- Guardrail Confirmation ---');
+    console.log('  ASR calls this run = 0');
+    console.log('  ANALYZE calls this run = 0');
+    console.log('  automatic retries = 0');
+    console.log('  Google calls = 0');
+    console.log('  full Stage 1 resume = NOT STARTED');
+    console.log('  Stage 2 = NOT STARTED');
+
+    console.log('\n================================================================');
+    if (isDryRun) {
+      if (summary.execution_verdict === 'EVIDENCE_REFERENCE_CANARY_DRY_RUN_READY') {
+        console.log('Result: EVIDENCE_REFERENCE_CANARY_DRY_RUN_READY (Preflight PASS, 0 network calls, $0.00 spend)');
+        process.exit(0);
+      } else {
+        console.log(`Result: BLOCKED (${summary.execution_verdict})`);
+        process.exit(1);
+      }
+    } else {
+      if (summary.execution_verdict === 'EVIDENCE_REFERENCE_CANARY_PASS') {
+        console.log('Result: EVIDENCE_REFERENCE_CANARY_PASS (4/4 evidence reference contract pass)');
+        process.exit(0);
+      } else {
+        console.log(`Result: ${summary.execution_verdict}`);
+        process.exit(1);
+      }
+    }
+  }
 
   if (isEvidenceCanary) {
     console.log('================================================================');
