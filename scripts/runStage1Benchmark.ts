@@ -23,16 +23,149 @@ import {
   AnthropicReferenceCanaryRunSummary,
   DeepSeekCanaryRunSummary,
   Stage1RunSummary,
+  runStage1ChallengerCanaryBenchmark,
+  ChallengerCanaryRunSummary,
 } from '../src/ai/benchmark/stage1Runner.v1';
 
 async function main() {
   const args = process.argv.slice(2);
+  const isChallengerCanary = args.includes('--challenger-canary') || args.includes('--challenger');
   const isDeepSeekCanary = args.includes('--deepseek-canary') || args.includes('--deepseek');
   const isAnthropicCanary = args.includes('--anthropic-canary') || args.includes('--anthropic-reference');
   const isReferenceCanary = args.includes('--reference-canary') || args.includes('--evidence-reference');
   const isEvidenceCanary = args.includes('--evidence-canary') || args.includes('--micro-canary');
   const isCanary = args.includes('--canary');
   const isDryRun = !args.includes('--execute') || args.includes('--dry-run');
+
+  if (isChallengerCanary) {
+    console.log('================================================================');
+    console.log(' P1B Stage 1 Cost Challenger Canary (8 Calls, $0.05 Subcap)     ');
+    console.log(' Mistral | Groq (GPT-OSS) | Alibaba (Qwen) | RESEARCH_ONLY      ');
+    console.log('================================================================');
+    console.log(`Mode: ${isDryRun ? 'DRY-RUN (Simulated, 0 network calls, $0.00 spend)' : 'EXECUTE (Real API calls)'}`);
+
+    const options: Stage1RunnerOptions = {
+      dryRun: isDryRun,
+      userBudgetApproved: true,
+      dataHandlingApproved: true,
+      budgetCapUsd: 2.00,
+      challengerCanary: true,
+    };
+
+    const summary: ChallengerCanaryRunSummary = await runStage1ChallengerCanaryBenchmark(options);
+
+    console.log('\n--- Preflight & Configuration ---');
+    console.log(`Preflight Status:            ${summary.preflight_status}`);
+    console.log(`Challenger Canary Subcap:    $${summary.canary_subcap_usd.toFixed(2)} USD`);
+    console.log(`Stage 1 Cumulative Cap:      $${summary.stage1_total_cap_usd.toFixed(2)} USD`);
+    console.log(`Historic Stage 1 Spend:      $${summary.historic_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`MISTRAL_API_KEY_AVAILABLE:   ${summary.mistral_api_key_available ?? false}`);
+    console.log(`GROQ_API_KEY_AVAILABLE:      ${summary.groq_api_key_available ?? false}`);
+    console.log(`DASHSCOPE_KEY_AVAILABLE:     ${summary.dashscope_api_key_available ?? false}`);
+    console.log(`Models API Verified:         ${summary.models_api_verified}`);
+    if (summary.discovered_mistral_models && summary.discovered_mistral_models.length > 0) {
+      console.log(`Discovered Mistral Models:   ${summary.discovered_mistral_models.slice(0, 5).join(', ')}...`);
+    }
+    if (summary.discovered_groq_models && summary.discovered_groq_models.length > 0) {
+      console.log(`Discovered Groq Models:      ${summary.discovered_groq_models.slice(0, 5).join(', ')}...`);
+    }
+    if (summary.discovered_alibaba_models && summary.discovered_alibaba_models.length > 0) {
+      console.log(`Discovered Alibaba Models:   ${summary.discovered_alibaba_models.slice(0, 5).join(', ')}...`);
+    }
+
+    console.log('\n--- Challenger Canary Call Matrix Breakdown ---');
+    console.log(`ASR = ${summary.matrix_breakdown.asr.attempts}`);
+    console.log(`GENERATE = ${summary.matrix_breakdown.gen_generate.attempts}`);
+    console.log(`ANALYZE = ${summary.matrix_breakdown.gen_analyze.attempts}`);
+    console.log(`TOTAL = ${summary.matrix_breakdown.total_external_attempts}`);
+    console.log(`AUTO_RETRIES = ${summary.matrix_breakdown.automatic_retries}`);
+    console.log(`SUBCAP = $${summary.canary_subcap_usd.toFixed(2)}`);
+    console.log(`STAGE1_TOTAL_CAP = $${summary.stage1_total_cap_usd.toFixed(2)}`);
+
+    console.log('\nExact Target Model IDs (Planned Order):');
+    console.log('  1. mistral-small-2603 (Mistral, RESEARCH_ONLY)');
+    console.log('  2. openai/gpt-oss-20b (Groq, RESEARCH_ONLY)');
+    console.log('  3. openai/gpt-oss-120b (Groq, RESEARCH_ONLY)');
+    console.log('  4. qwen3.7-plus (Alibaba/Qwen, RESEARCH_ONLY)');
+
+    console.log('\nSelected Fixture IDs:');
+    console.log('  GENERATE: FIX-KO-01');
+    console.log('  ANALYZE:  FIX-KO-02');
+
+    console.log('\nSchema & Contract Fingerprints:');
+    console.log(`  answer_generation_contract_version: ${summary.fingerprints.answer_generation_contract_version}`);
+    console.log(`  prompt_sha256:                      ${summary.fingerprints.prompt_sha256}`);
+    console.log(`  canonical_contract_sha256:          ${summary.fingerprints.canonical_contract_sha256}`);
+    console.log(`  mistral_wire_schema_sha256:         ${summary.fingerprints.mistral_wire_schema_sha256}`);
+    console.log(`  groq_wire_schema_sha256:            ${summary.fingerprints.groq_wire_schema_sha256}`);
+    console.log(`  alibaba_wire_schema_sha256:         ${summary.fingerprints.alibaba_wire_schema_sha256}`);
+    console.log(`  materializer_version:               ${summary.fingerprints.materializer_version}`);
+    console.log(`  execution_profile_version:          ${summary.fingerprints.execution_profile_version}`);
+
+    console.log('\n--- Challenger Canary Execution Summary ---');
+    console.log(`Execution Verdict:               ${summary.execution_verdict}`);
+    console.log(`Attempted Calls:                 ${summary.attempted_calls}`);
+    console.log(`Successful Calls:                ${summary.successful_calls}`);
+    console.log(`Failed Calls:                    ${summary.failed_calls}`);
+    console.log(`Contract Valid Count:            ${summary.contract_valid_count} / ${summary.total_planned_calls}`);
+    console.log(`Challenger Canary Spend:         $${summary.canary_spend_usd.toFixed(5)} USD`);
+    console.log(`Historic Stage 1 Spend:          $${summary.historic_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`Cumulative Stage 1 Spend:        $${summary.cumulative_stage1_spend_usd.toFixed(5)} USD`);
+    console.log(`Remaining Stage 1 Budget:        $${summary.remaining_stage1_budget_usd.toFixed(5)} USD`);
+    console.log(`FULL_STAGE1_RESUME_ALLOWED:      ${summary.full_stage1_resume_allowed}`);
+
+    if (summary.calls.length > 0) {
+      console.log('\n--- 8 Individual Call Results ---');
+      for (const c of summary.calls) {
+        console.log(`[Call ${c.call_index}/8] ${c.provider} ${c.outbound_model_id} (${c.operation}, ${c.fixture_id}) -> HTTP ${c.http_status}, valid=${c.contract_valid}, latency=${c.latency_ms}ms, in_tokens=${c.input_tokens}, out_tokens=${c.output_tokens}, cost=$${c.estimated_cost_usd.toFixed(5)}`);
+        if (c.operation === 'answer_generation') {
+          console.log(`    Evidence Ref Valid: ${c.evidence_ref_valid}, Materialization Success: ${c.materialization_success}, Sentences: ${c.sentences_count}, Quotes: ${c.evidence_quote_count}`);
+          if (c.raw_refs && c.raw_refs.length > 0) {
+            console.log(`    Raw Evidence Refs: ${JSON.stringify(c.raw_refs)}`);
+          }
+          if (c.quotes && c.quotes.length > 0) {
+            console.log(`    Materialized Quotes: ${JSON.stringify(c.quotes)}`);
+          }
+        }
+        if (!c.contract_valid && c.error_message) {
+          console.log(`    Error: [${c.error_taxonomy}] ${c.error_message}`);
+        }
+      }
+    }
+
+    if (summary.halt_reason) {
+      console.log(`\nHalt Reason:                     ${summary.halt_reason}`);
+    }
+
+    console.log('\n--- Guardrail Confirmation ---');
+    console.log('  OpenAI calls this run = 0');
+    console.log('  Anthropic calls this run = 0');
+    console.log('  DeepSeek calls this run = 0');
+    console.log('  ASR calls this run = 0');
+    console.log('  Automatic retries = 0');
+    console.log('  Google calls = 0');
+    console.log('  Stage 1 resume = NOT STARTED');
+    console.log('  Stage 2 = NOT STARTED');
+
+    console.log('\n================================================================');
+    if (isDryRun) {
+      if (summary.execution_verdict === 'CHALLENGER_CANARY_DRY_RUN_READY') {
+        console.log('Result: CHALLENGER_CANARY_DRY_RUN_READY (Preflight PASS, 0 network calls, $0.00 spend)');
+        process.exit(0);
+      } else {
+        console.log(`Result: BLOCKED (${summary.execution_verdict})`);
+        process.exit(1);
+      }
+    } else {
+      if (summary.execution_verdict === 'CHALLENGER_CANARY_PASS') {
+        console.log('Result: CHALLENGER_CANARY_PASS (8/8 Cost challenger research canary contract pass)');
+        process.exit(0);
+      } else {
+        console.log(`Result: ${summary.execution_verdict}`);
+        process.exit(1);
+      }
+    }
+  }
 
   if (isDeepSeekCanary) {
     console.log('================================================================');

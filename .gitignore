@@ -28,6 +28,12 @@ artifacts/benchmark/stage1_evidence_reference_*.json
 !artifacts/benchmark/stage1_evidence_reference_snapshot.json
 artifacts/benchmark/stage1_anthropic_reference_*.json
 !artifacts/benchmark/stage1_anthropic_reference_snapshot.json
+artifacts/benchmark/deepseek_canary_*.json
+artifacts/benchmark/stage1_deepseek_canary_*.json
+!artifacts/benchmark/stage1_deepseek_canary_snapshot.json
+artifacts/benchmark/challenger_canary_*.json
+artifacts/benchmark/stage1_challenger_canary_*.json
+!artifacts/benchmark/stage1_challenger_canary_snapshot.json
 
 # Environment and secrets
 .env

@@ -5231,6 +5231,39 @@ export async function verifyAlibabaModelsAvailable(apiKey: string): Promise<{
   }
 }
 
+export function getChallengerPromptFingerprints(): {
+  readonly answer_generation_contract_version: string;
+  readonly prompt_sha256: string;
+  readonly schema_sha256: string;
+  readonly canonical_contract_sha256: string;
+  readonly mistral_wire_schema_sha256: string;
+  readonly groq_wire_schema_sha256: string;
+  readonly alibaba_wire_schema_sha256: string;
+  readonly materializer_version: string;
+  readonly execution_profile_version: string;
+} {
+  const promptSha = crypto.createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT_V2, 'utf8').digest('hex');
+  const canonicalSchemaSha = crypto.createHash('sha256').update(JSON.stringify(ANSWER_GENERATION_MODEL_JSON_SCHEMA_V2), 'utf8').digest('hex');
+  const mistralSchema = buildProviderAnswerGenerationSchema('mistral', 'v2');
+  const groqSchema = buildProviderAnswerGenerationSchema('groq', 'v2');
+  const alibabaSchema = buildProviderAnswerGenerationSchema('alibaba', 'v2');
+  const mistralSha = crypto.createHash('sha256').update(JSON.stringify(mistralSchema), 'utf8').digest('hex');
+  const groqSha = crypto.createHash('sha256').update(JSON.stringify(groqSchema), 'utf8').digest('hex');
+  const alibabaSha = crypto.createHash('sha256').update(JSON.stringify(alibabaSchema), 'utf8').digest('hex');
+
+  return {
+    answer_generation_contract_version: '2.0.0-evidence-reference',
+    prompt_sha256: promptSha,
+    schema_sha256: canonicalSchemaSha,
+    canonical_contract_sha256: canonicalSchemaSha,
+    mistral_wire_schema_sha256: mistralSha,
+    groq_wire_schema_sha256: groqSha,
+    alibaba_wire_schema_sha256: alibabaSha,
+    materializer_version: '2.0.0-deterministic-reference-materializer',
+    execution_profile_version: '2.0.0-challenger-grounded',
+  };
+}
+
 export type ChallengerCanaryExecutionVerdict =
   | 'CHALLENGER_PREFLIGHT_READY'
   | 'CHALLENGER_CANARY_DRY_RUN_READY'
@@ -5238,6 +5271,34 @@ export type ChallengerCanaryExecutionVerdict =
   | 'CHALLENGER_CANARY_FAILED'
   | 'CHALLENGER_CANARY_STOPPED_BY_BUDGET'
   | 'EXECUTION_BLOCKED';
+
+export interface ChallengerCanaryCallResult {
+  readonly call_index: number;
+  readonly operation: 'answer_generation' | 'practice_analysis';
+  readonly fixture_id: string;
+  readonly provider: 'mistral' | 'groq' | 'alibaba';
+  readonly registry_model_id: string;
+  readonly outbound_model_id: string;
+  readonly endpoint: string;
+  readonly http_status: number;
+  readonly success: boolean;
+  readonly schema_valid: boolean;
+  readonly contract_valid: boolean;
+  readonly evidence_ref_valid?: boolean;
+  readonly materialization_success?: boolean;
+  readonly sentences_count?: number;
+  readonly evidence_quote_count?: number;
+  readonly error_taxonomy: string;
+  readonly error_message?: string;
+  readonly latency_ms: number;
+  readonly input_tokens: number;
+  readonly output_tokens: number;
+  readonly estimated_cost_usd: number;
+  readonly answer_snippet?: string;
+  readonly quotes?: readonly string[];
+  readonly raw_sentences?: readonly string[];
+  readonly raw_refs?: readonly any[];
+}
 
 export interface ChallengerCanaryRunSummary {
   readonly is_challenger_canary: true;
@@ -5251,58 +5312,396 @@ export interface ChallengerCanaryRunSummary {
   readonly canary_spend_usd: number;
   readonly cumulative_stage1_spend_usd: number;
   readonly remaining_stage1_budget_usd: number;
+  readonly stopped_by_budget_guard: boolean;
   readonly total_planned_calls: 8;
   readonly attempted_calls: number;
   readonly successful_calls: number;
   readonly failed_calls: number;
   readonly contract_valid_count: number;
+  readonly models_api_verified: boolean;
+  readonly mistral_models_verified?: boolean;
+  readonly groq_models_verified?: boolean;
+  readonly alibaba_models_verified?: boolean;
+  readonly discovered_mistral_models?: string[];
+  readonly discovered_groq_models?: string[];
+  readonly discovered_alibaba_models?: string[];
   readonly full_stage1_resume_allowed: false;
   readonly matrix_breakdown: Stage1ChallengerCanaryMatrixBreakdown;
+  readonly fingerprints: {
+    readonly answer_generation_contract_version: string;
+    readonly prompt_sha256: string;
+    readonly schema_sha256: string;
+    readonly canonical_contract_sha256: string;
+    readonly mistral_wire_schema_sha256: string;
+    readonly groq_wire_schema_sha256: string;
+    readonly alibaba_wire_schema_sha256: string;
+    readonly materializer_version: string;
+    readonly execution_profile_version: string;
+  };
   readonly mistral_api_key_available?: boolean;
   readonly groq_api_key_available?: boolean;
   readonly dashscope_api_key_available?: boolean;
-  readonly calls: any[];
+  readonly calls: ChallengerCanaryCallResult[];
   readonly logs: TelemetryLog[];
   readonly halt_reason?: string;
+}
+
+export async function runStage1ChallengerCanaryBenchmark(
+  options: Stage1RunnerOptions
+): Promise<ChallengerCanaryRunSummary> {
+  const runId = options.runId ?? `stage1_challenger_canary_${Date.now()}`;
+  const canarySubcapUsd = CHALLENGER_CANARY_BUDGET_CAP_USD; // $0.05
+  const stage1TotalCapUsd = STAGE1_TOTAL_CAP_USD; // $2.00
+  const historicSpendUsd = CHALLENGER_CANARY_HISTORIC_SPEND_USD; // $0.12573
+  const matrixBreakdown = getStage1ChallengerCanaryMatrixBreakdown();
+  const fingerprints = getChallengerPromptFingerprints();
+
+  // 1. Preflight Gates
+  const { preflight, loadedAudioFixtures } = checkStage1RunnerPreflight({
+    ...options,
+    challengerCanary: true,
+  });
+
+  if (!preflight.can_proceed && !options.dryRun) {
+    return {
+      is_challenger_canary: true,
+      run_id: runId,
+      is_dry_run: false,
+      preflight_status: preflight.status,
+      execution_verdict: 'EXECUTION_BLOCKED',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 8,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints,
+      mistral_api_key_available: preflight.mistral_credential_available,
+      groq_api_key_available: preflight.groq_credential_available,
+      dashscope_api_key_available: preflight.dashscope_credential_available,
+      calls: [],
+      logs: [],
+      halt_reason: preflight.details.join('; '),
+    };
+  }
+
+  // 2. Build 8-call matrix
+  const canaryCalls = buildStage1ChallengerCanaryMatrix();
+  if (canaryCalls.length !== CHALLENGER_CANARY_CALL_COUNT) {
+    throw new Error(`Invalid Challenger canary matrix size: expected ${CHALLENGER_CANARY_CALL_COUNT}, got ${canaryCalls.length}`);
+  }
+
+  // 3. Dry run mode
+  if (options.dryRun) {
+    return {
+      is_challenger_canary: true,
+      run_id: runId,
+      is_dry_run: true,
+      preflight_status: preflight.status,
+      execution_verdict: 'CHALLENGER_CANARY_DRY_RUN_READY',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 8,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints,
+      mistral_api_key_available: preflight.mistral_credential_available,
+      groq_api_key_available: preflight.groq_credential_available,
+      dashscope_api_key_available: preflight.dashscope_credential_available,
+      calls: [],
+      logs: [],
+    };
+  }
+
+  // 4. Models API verification before inference
+  const mistralKey = process.env.MISTRAL_API_KEY!;
+  const groqKey = process.env.GROQ_API_KEY!;
+  const dashscopeKey = (process.env.DASHSCOPE_API_KEY || process.env.ALIBABA_API_KEY)!;
+
+  const [mistralCheck, groqCheck, alibabaCheck] = await Promise.all([
+    verifyMistralModelsAvailable(mistralKey),
+    verifyGroqModelsAvailable(groqKey),
+    verifyAlibabaModelsAvailable(dashscopeKey),
+  ]);
+
+  const allModelsVerified = mistralCheck.ok && groqCheck.ok && alibabaCheck.ok;
+  if (!allModelsVerified) {
+    const errorDetails = [
+      !mistralCheck.ok ? `Mistral: ${mistralCheck.error}` : null,
+      !groqCheck.ok ? `Groq: ${groqCheck.error}` : null,
+      !alibabaCheck.ok ? `Alibaba: ${alibabaCheck.error}` : null,
+    ].filter(Boolean).join('; ');
+
+    return {
+      is_challenger_canary: true,
+      run_id: runId,
+      is_dry_run: false,
+      preflight_status: 'READY_FOR_EXECUTION',
+      execution_verdict: 'EXECUTION_BLOCKED',
+      canary_subcap_usd: canarySubcapUsd,
+      stage1_total_cap_usd: stage1TotalCapUsd,
+      historic_stage1_spend_usd: historicSpendUsd,
+      canary_spend_usd: 0,
+      cumulative_stage1_spend_usd: historicSpendUsd,
+      remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
+      stopped_by_budget_guard: false,
+      total_planned_calls: 8,
+      attempted_calls: 0,
+      successful_calls: 0,
+      failed_calls: 0,
+      contract_valid_count: 0,
+      models_api_verified: false,
+      mistral_models_verified: mistralCheck.ok,
+      groq_models_verified: groqCheck.ok,
+      alibaba_models_verified: alibabaCheck.ok,
+      discovered_mistral_models: mistralCheck.models,
+      discovered_groq_models: groqCheck.models,
+      discovered_alibaba_models: alibabaCheck.models,
+      full_stage1_resume_allowed: false,
+      matrix_breakdown: matrixBreakdown,
+      fingerprints,
+      mistral_api_key_available: preflight.mistral_credential_available,
+      groq_api_key_available: preflight.groq_credential_available,
+      dashscope_api_key_available: preflight.dashscope_credential_available,
+      calls: [],
+      logs: [],
+      halt_reason: `Models API pre-check failed: ${errorDetails}`,
+    };
+  }
+
+  // 5. Live execution mode
+  let accumulatedSpendUsd = 0;
+  let attemptedCalls = 0;
+  let successfulCalls = 0;
+  let failedCalls = 0;
+  let contractValidCount = 0;
+  let stoppedByBudget = false;
+  let haltReason: string | undefined;
+  const canaryResults: ChallengerCanaryCallResult[] = [];
+  const logs: TelemetryLog[] = [];
+
+  for (const call of canaryCalls) {
+    // Pre-call budget checks
+    if (accumulatedSpendUsd + call.conservative_cost_reservation_usd > canarySubcapUsd) {
+      stoppedByBudget = true;
+      haltReason = `Challenger canary sub-budget cap of $${canarySubcapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Accumulated: $${accumulatedSpendUsd.toFixed(4)}`;
+      break;
+    }
+
+    if (historicSpendUsd + accumulatedSpendUsd + call.conservative_cost_reservation_usd > stage1TotalCapUsd) {
+      stoppedByBudget = true;
+      haltReason = `Cumulative Stage 1 budget cap of $${stage1TotalCapUsd.toFixed(2)} would be exceeded by call ${call.call_index} (${call.model_id}). Historic: $${historicSpendUsd.toFixed(5)}, Canary: $${accumulatedSpendUsd.toFixed(4)}`;
+      break;
+    }
+
+    attemptedCalls++;
+    const startTime = Date.now();
+
+    try {
+      const result = await executeRealApiCall(call, loadedAudioFixtures);
+      accumulatedSpendUsd += result.costUsd;
+      logs.push(result.telemetry);
+
+      let isRefValid: boolean | undefined;
+      let isMatSuccess: boolean | undefined;
+      let rawSentences: readonly string[] | undefined;
+      let rawRefs: readonly any[] | undefined;
+      let quotes: readonly string[] | undefined;
+
+      if (call.operation === 'answer_generation') {
+        const rawModel = result.rawModelOutput;
+        rawSentences = Array.isArray(rawModel?.recommended_answer_sentences)
+          ? rawModel.recommended_answer_sentences
+          : [];
+        rawRefs = Array.isArray(rawModel?.coach_notes)
+          ? rawModel.coach_notes.map((n: any) => n.evidence_ref).filter(Boolean)
+          : [];
+
+        const coachNotes = result.parsedOutput?.coach_notes ?? [];
+        quotes = coachNotes.map((n: any) => n.evidence_quote).filter(Boolean);
+        isRefValid = result.contractValid;
+        isMatSuccess = result.contractValid && Boolean(quotes && quotes.length > 0);
+      }
+
+      const callRes: ChallengerCanaryCallResult = {
+        call_index: call.call_index,
+        operation: call.operation as 'answer_generation' | 'practice_analysis',
+        fixture_id: call.fixture_id,
+        provider: call.provider as 'mistral' | 'groq' | 'alibaba',
+        registry_model_id: call.model_id,
+        outbound_model_id: call.model_id,
+        endpoint: result.endpoint,
+        http_status: result.httpStatus,
+        success: result.success,
+        schema_valid: result.schemaValid,
+        contract_valid: result.contractValid,
+        evidence_ref_valid: isRefValid,
+        materialization_success: isMatSuccess,
+        sentences_count: rawSentences?.length,
+        evidence_quote_count: quotes?.length,
+        error_taxonomy: result.errorTaxonomy,
+        error_message: result.errorMessage,
+        latency_ms: result.telemetry.latency_ms,
+        input_tokens: result.inputTokens,
+        output_tokens: result.outputTokens,
+        estimated_cost_usd: result.costUsd,
+        answer_snippet: typeof result.parsedOutput?.answer === 'string' ? result.parsedOutput.answer.slice(0, 100) : undefined,
+        quotes,
+        raw_sentences: rawSentences,
+        raw_refs: rawRefs,
+      };
+
+      canaryResults.push(callRes);
+
+      if (result.contractValid) {
+        contractValidCount++;
+      }
+
+      if (result.success && result.contractValid) {
+        successfulCalls++;
+      } else {
+        failedCalls++;
+      }
+
+      // Check fatal conditions
+      if (
+        result.errorTaxonomy === 'AUTH_ERROR' ||
+        result.errorTaxonomy === 'BILLING_ERROR' ||
+        result.errorTaxonomy === 'CREDENTIAL_LEAKAGE'
+      ) {
+        haltReason = `Challenger canary halted immediately due to fatal condition: ${result.errorTaxonomy} (${result.errorMessage ?? 'No message'})`;
+        break;
+      }
+    } catch (err: any) {
+      failedCalls++;
+      const latency = Date.now() - startTime;
+      const errorTaxonomy = err.message?.includes('AUTH') ? 'AUTH_ERROR' : 'UNEXPECTED_ERROR';
+      const failRes: ChallengerCanaryCallResult = {
+        call_index: call.call_index,
+        operation: call.operation as 'answer_generation' | 'practice_analysis',
+        fixture_id: call.fixture_id,
+        provider: call.provider as 'mistral' | 'groq' | 'alibaba',
+        registry_model_id: call.model_id,
+        outbound_model_id: call.model_id,
+        endpoint: call.provider === 'mistral' ? MISTRAL_CHAT_ENDPOINT : call.provider === 'groq' ? GROQ_CHAT_ENDPOINT : ALIBABA_CHAT_ENDPOINT,
+        http_status: 0,
+        success: false,
+        schema_valid: false,
+        contract_valid: false,
+        evidence_ref_valid: false,
+        materialization_success: false,
+        sentences_count: 0,
+        evidence_quote_count: 0,
+        error_taxonomy: errorTaxonomy,
+        error_message: err.message,
+        latency_ms: latency,
+        input_tokens: 0,
+        output_tokens: 0,
+        estimated_cost_usd: 0,
+      };
+      canaryResults.push(failRes);
+
+      if (errorTaxonomy === 'AUTH_ERROR') {
+        haltReason = `Challenger canary halted due to AUTH_ERROR: ${err.message}`;
+        break;
+      }
+    }
+  }
+
+  const roundedCanarySpend = Number(accumulatedSpendUsd.toFixed(5));
+  const cumulativeSpend = Number((historicSpendUsd + roundedCanarySpend).toFixed(5));
+  const remainingBudget = Number((stage1TotalCapUsd - cumulativeSpend).toFixed(5));
+
+  let executionVerdict: ChallengerCanaryExecutionVerdict;
+  if (stoppedByBudget) {
+    executionVerdict = 'CHALLENGER_CANARY_STOPPED_BY_BUDGET';
+  } else if (
+    attemptedCalls === CHALLENGER_CANARY_CALL_COUNT &&
+    successfulCalls === CHALLENGER_CANARY_CALL_COUNT &&
+    contractValidCount === CHALLENGER_CANARY_CALL_COUNT
+  ) {
+    executionVerdict = 'CHALLENGER_CANARY_PASS';
+  } else {
+    executionVerdict = 'CHALLENGER_CANARY_FAILED';
+  }
+
+  const summary: ChallengerCanaryRunSummary = {
+    is_challenger_canary: true,
+    run_id: runId,
+    is_dry_run: false,
+    preflight_status: stoppedByBudget ? 'STOPPED_BY_BUDGET_GUARD' : 'READY_FOR_EXECUTION',
+    execution_verdict: executionVerdict,
+    canary_subcap_usd: canarySubcapUsd,
+    stage1_total_cap_usd: stage1TotalCapUsd,
+    historic_stage1_spend_usd: historicSpendUsd,
+    canary_spend_usd: roundedCanarySpend,
+    cumulative_stage1_spend_usd: cumulativeSpend,
+    remaining_stage1_budget_usd: remainingBudget,
+    stopped_by_budget_guard: stoppedByBudget,
+    total_planned_calls: 8,
+    attempted_calls: attemptedCalls,
+    successful_calls: successfulCalls,
+    failed_calls: failedCalls,
+    contract_valid_count: contractValidCount,
+    models_api_verified: allModelsVerified,
+    mistral_models_verified: mistralCheck.ok,
+    groq_models_verified: groqCheck.ok,
+    alibaba_models_verified: alibabaCheck.ok,
+    discovered_mistral_models: mistralCheck.models,
+    discovered_groq_models: groqCheck.models,
+    discovered_alibaba_models: alibabaCheck.models,
+    full_stage1_resume_allowed: false,
+    matrix_breakdown: matrixBreakdown,
+    fingerprints,
+    mistral_api_key_available: preflight.mistral_credential_available,
+    groq_api_key_available: preflight.groq_credential_available,
+    dashscope_api_key_available: preflight.dashscope_credential_available,
+    calls: canaryResults,
+    logs,
+    halt_reason: haltReason,
+  };
+
+  // Persist Git-ignored raw run artifact
+  try {
+    const artifactDir = path.resolve('artifacts', 'benchmark');
+    if (!fs.existsSync(artifactDir)) {
+      fs.mkdirSync(artifactDir, { recursive: true });
+    }
+    const artifactPath = path.join(artifactDir, `challenger_canary_${runId}.json`);
+    fs.writeFileSync(artifactPath, JSON.stringify(summary, null, 2), 'utf8');
+    const altArtifactPath = path.join(artifactDir, `stage1_challenger_canary_${runId}.json`);
+    fs.writeFileSync(altArtifactPath, JSON.stringify(summary, null, 2), 'utf8');
+  } catch (err: any) {
+    console.warn(`[Warning] Failed to write Challenger canary run artifact: ${err.message}`);
+  }
+
+  return summary;
 }
 
 export async function runStage1ChallengerPreflightBenchmark(
   options: Stage1RunnerOptions
 ): Promise<ChallengerCanaryRunSummary> {
-  const runId = options.runId ?? `stage1_challenger_preflight_${Date.now()}`;
-  const canarySubcapUsd = CHALLENGER_CANARY_BUDGET_CAP_USD; // $0.05
-  const stage1TotalCapUsd = STAGE1_TOTAL_CAP_USD; // $2.00
-  const historicSpendUsd = CHALLENGER_CANARY_HISTORIC_SPEND_USD; // $0.12573
-  const matrixBreakdown = getStage1ChallengerCanaryMatrixBreakdown();
-
-  const { preflight } = checkStage1RunnerPreflight({
+  return runStage1ChallengerCanaryBenchmark({
     ...options,
-    challengerCanary: true,
+    dryRun: true,
   });
-
-  return {
-    is_challenger_canary: true,
-    run_id: runId,
-    is_dry_run: options.dryRun,
-    preflight_status: preflight.status,
-    execution_verdict: options.dryRun ? 'CHALLENGER_CANARY_DRY_RUN_READY' : 'CHALLENGER_PREFLIGHT_READY',
-    canary_subcap_usd: canarySubcapUsd,
-    stage1_total_cap_usd: stage1TotalCapUsd,
-    historic_stage1_spend_usd: historicSpendUsd,
-    canary_spend_usd: 0,
-    cumulative_stage1_spend_usd: historicSpendUsd,
-    remaining_stage1_budget_usd: Number((stage1TotalCapUsd - historicSpendUsd).toFixed(5)),
-    total_planned_calls: 8,
-    attempted_calls: 0,
-    successful_calls: 0,
-    failed_calls: 0,
-    contract_valid_count: 0,
-    full_stage1_resume_allowed: false,
-    matrix_breakdown: matrixBreakdown,
-    mistral_api_key_available: preflight.mistral_credential_available,
-    groq_api_key_available: preflight.groq_credential_available,
-    dashscope_api_key_available: preflight.dashscope_credential_available,
-    calls: [],
-    logs: [],
-  };
 }

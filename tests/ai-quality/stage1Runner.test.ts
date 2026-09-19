@@ -89,12 +89,14 @@ import {
   CHALLENGER_CANARY_ESTIMATED_ENVELOPE_COST_USD,
   getStage1ChallengerCanaryMatrixBreakdown,
   buildStage1ChallengerCanaryMatrix,
+  getChallengerPromptFingerprints,
   buildMistralChatPayload,
   buildGroqChatPayload,
   buildQwenChatPayload,
   verifyMistralModelsAvailable,
   verifyGroqModelsAvailable,
   verifyAlibabaModelsAvailable,
+  runStage1ChallengerCanaryBenchmark,
   runStage1ChallengerPreflightBenchmark,
 } from '../../src/ai/benchmark/stage1Runner.v1';
 import {
@@ -1757,6 +1759,44 @@ describe('JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite', () => {
         'MODEL_ROUTING',
       ]);
       expect(JEV_FUTURE_BENCHMARK_TARGETS.inference_calls_in_current_task).toBe(0);
+    });
+
+    test('getChallengerPromptFingerprints calculates sha256 digests for all 3 wire schemas', () => {
+      const fp = getChallengerPromptFingerprints();
+      expect(fp.answer_generation_contract_version).toBe('2.0.0-evidence-reference');
+      expect(fp.prompt_sha256).toBeDefined();
+      expect(fp.canonical_contract_sha256).toBeDefined();
+      expect(fp.mistral_wire_schema_sha256).toBeDefined();
+      expect(fp.groq_wire_schema_sha256).toBeDefined();
+      expect(fp.alibaba_wire_schema_sha256).toBeDefined();
+      expect(fp.materializer_version).toBe('2.0.0-deterministic-reference-materializer');
+      expect(fp.execution_profile_version).toBe('2.0.0-challenger-grounded');
+    });
+
+    test('runStage1ChallengerCanaryBenchmark in dry-run mode returns CHALLENGER_CANARY_DRY_RUN_READY with 0 network calls and $0 spend', async () => {
+      const summary = await runStage1ChallengerCanaryBenchmark({
+        dryRun: true,
+        userBudgetApproved: true,
+        dataHandlingApproved: true,
+        budgetCapUsd: 2.00,
+        challengerCanary: true,
+      });
+
+      expect(summary.is_challenger_canary).toBe(true);
+      expect(summary.is_dry_run).toBe(true);
+      expect(summary.execution_verdict).toBe('CHALLENGER_CANARY_DRY_RUN_READY');
+      expect(summary.canary_subcap_usd).toBe(0.05);
+      expect(summary.stage1_total_cap_usd).toBe(2.00);
+      expect(summary.canary_spend_usd).toBe(0);
+      expect(summary.cumulative_stage1_spend_usd).toBe(0.12573);
+      expect(summary.attempted_calls).toBe(0);
+      expect(summary.successful_calls).toBe(0);
+      expect(summary.failed_calls).toBe(0);
+      expect(summary.contract_valid_count).toBe(0);
+      expect(summary.total_planned_calls).toBe(8);
+      expect(summary.full_stage1_resume_allowed).toBe(false);
+      expect(summary.calls.length).toBe(0);
+      expect(summary.fingerprints.prompt_sha256).toBeDefined();
     });
 
     test('runStage1ChallengerPreflightBenchmark in dry-run mode returns CHALLENGER_CANARY_DRY_RUN_READY with 0 network calls and $0 spend', async () => {
