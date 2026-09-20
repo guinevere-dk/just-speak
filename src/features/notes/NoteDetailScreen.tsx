@@ -18,6 +18,7 @@ import {
   AnswerVersion,
   InitialStory,
   PracticeAttempt,
+  PracticeSession,
   PracticeSummary,
   AudioAsset,
   QuestionLearningRecord,
@@ -32,6 +33,7 @@ import {
   switchCurrentAnswerVersion,
   getAudioAssetById,
   getLatestLearningRecordByNote,
+  getActiveReadingSession,
 } from '../../data/repository';
 import { AudioService } from '../../services/audioService';
 import { DEV_SAMPLE_ANSWERS } from '../../data/seedData';
@@ -65,6 +67,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
   const [answerVersions, setAnswerVersions] = useState<AnswerVersion[]>([]);
   const [attempts, setAttempts] = useState<PracticeAttempt[]>([]);
   const [summary, setSummary] = useState<PracticeSummary | null>(null);
+  const [activeReadingProgress, setActiveReadingProgress] = useState<{ session: PracticeSession; completedCount: number } | null>(null);
 
   // New version modal
   const [modalVisible, setModalVisible] = useState(false);
@@ -97,6 +100,13 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
       const curAns = await getNoteCurrentAnswer(db, noteId);
       setCurrentAnswer(curAns);
+
+      if (curAns) {
+        const activeSess = await getActiveReadingSession(db, noteId, curAns.id);
+        setActiveReadingProgress(activeSess);
+      } else {
+        setActiveReadingProgress(null);
+      }
 
       const allVersions = await getAnswerVersionsByNote(db, noteId);
       setAnswerVersions(allVersions);
@@ -419,12 +429,24 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 disabled={!currentAnswer}
                 onPress={() => currentAnswer && onStartTenRead(noteId, currentAnswer.id)}
                 accessibilityRole="button"
-                accessibilityLabel="10번 읽기 시작"
+                accessibilityLabel={
+                  activeReadingProgress && activeReadingProgress.completedCount > 0
+                    ? `10번 읽기 이어하기 ${activeReadingProgress.completedCount}회 완료`
+                    : '10번 읽기 시작'
+                }
               >
                 <Text style={styles.practiceBtnIcon}>📖</Text>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.practiceBtnTitle}>10번 읽기 시작</Text>
-                  <Text style={styles.practiceBtnSub}>현재 대본을 보며 소리 내어 10회 연습합니다</Text>
+                  <Text style={styles.practiceBtnTitle}>
+                    {activeReadingProgress && activeReadingProgress.completedCount > 0
+                      ? `10번 읽기 이어하기 (${activeReadingProgress.completedCount}/10)`
+                      : '10번 읽기 시작'}
+                  </Text>
+                  <Text style={styles.practiceBtnSub}>
+                    {activeReadingProgress && activeReadingProgress.completedCount > 0
+                      ? `진행 중인 읽기 연습이 있습니다. (현재 ${activeReadingProgress.completedCount}회 완료)`
+                      : '현재 대본을 보며 소리 내어 10회 연습합니다'}
+                  </Text>
                 </View>
               </TouchableOpacity>
 

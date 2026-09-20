@@ -411,6 +411,25 @@ export async function getSessionAttempts(
   );
 }
 
+export async function getActiveReadingSession(
+  db: IDatabase,
+  noteId: string,
+  answerVersionId: string
+): Promise<{ session: PracticeSession; completedCount: number } | null> {
+  const active = await db.getFirstAsync<PracticeSession>(
+    `SELECT * FROM practice_sessions
+     WHERE note_id = ? AND answer_version_id = ? AND type = 'reading' AND status IN ('in_progress', 'paused');`,
+    [noteId, answerVersionId]
+  );
+  if (!active) return null;
+
+  const stats = await db.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) as count FROM practice_attempts WHERE session_id = ?;',
+    [active.id]
+  );
+  return { session: active, completedCount: stats?.count || 0 };
+}
+
 export async function completeReadingRound(
   db: IDatabase,
   params: {
