@@ -1,0 +1,439 @@
+/**
+ * learningPipelineService.ts
+ * End-to-End Vertical Slice Pipeline Service (v1.0)
+ * 
+ * Pipeline Flow:
+ * recording
+ * → ASR (gpt-transcribe)
+ * → TranscriptRaw
+ * → AnswerGeneration (gpt-5.6-luna)
+ * → PracticeAnalysis (gpt-5.6-luna)
+ * → UI
+ * → local learning record (SQLite persistence)
+ * 
+ * Frozen Failure & Retry Policy:
+ * - ASR failure: retry at most ONCE (max 2 attempts total). Then surface ASR error. Do NOT invoke Luna.
+ * - AnswerGeneration failure: retry at most ONCE (max 2 attempts total). Then surface AnswerGeneration error. Do NOT invoke PracticeAnalysis.
+ * - PracticeAnalysis failure: retry at most ONCE (max 2 attempts total). Then surface PracticeAnalysis error.
+ * - Schema validation failure / malformed JSON counts as an operation failure and follows the same one-retry policy.
+ * - Distinct errors: recording_error, asr_error, answer_generation_error, practice_analysis_error, persistence_error.
+ */
+
+import { IDatabase } from '../data/databaseInterface';
+import {
+  AudioAsset,
+  QuestionFamily,
+  QuestionVariant,
+  UserQuestionNote,
+  InitialStory,
+  AnswerVersion,
+  QuestionLearningRecord,
+} from '../domain/types';
+import {
+  saveQuestionLearningRecord,
+} from '../data/repository';
+import {
+  TranscriptionProvider,
+  AnswerGenerationProvider,
+  PracticeAnalysisProvider,
+} from '../ai/adapters/aiProvider';
+import { FakeAiQualityProvider } from '../ai/adapters/fakeAiQualityProvider';
+import {
+  TranscriptRaw,
+  TranscriptionRequest,
+  TranscriptionOutput,
+  validateTranscriptionOutput,
+  AnswerGenerationRequest,
+  AnswerGenerationOutput,
+  validateAnswerGenerationOutput,
+  PracticeAnalysisRequest,
+  PracticeAnalysisOutput,
+  validatePracticeAnalysisOutput,
+} from '../ai/contracts';
+
+export type PipelineStage =
+  | 'idle'
+  | 'transcribing'
+  | 'generating_answer'
+  | 'analyzing_practice'
+  | 'persisting'
+  | 'completed'
+  | 'failed';
+
+export type PipelineErrorType =
+  | 'recording_error'
+  | 'asr_error'
+  | 'answer_generation_error'
+  | 'practice_analysis_error'
+  | 'persistence_error';
+
+export class PipelineError extends Error {
+  constructor(
+    public readonly stage: PipelineErrorType,
+    message: string,
+    public readonly attemptsMade: number = 1,
+    public readonly originalError?: any
+  ) {
+    super(message);
+    this.name = 'PipelineError';
+  }
+}
+
+export interface ExecuteLearningPipelineParams {
+  db: IDatabase;
+  userId: string;
+  family: QuestionFamily;
+  variant: QuestionVariant;
+  audioAsset: AudioAsset;
+  requestedStyle?: 'simple' | 'rich';
+  practiceSessionId?: string;
+  practiceAttemptId?: string;
+  providers?: {
+    transcriptionProvider?: TranscriptionProvider;
+    answerGenerationProvider?: AnswerGenerationProvider;
+    practiceAnalysisProvider?: PracticeAnalysisProvider;
+  };
+  onProgress?: (stage: PipelineStage, message: string) => void;
+}
+
+export interface LearningPipelineResult {
+  note: UserQuestionNote;
+  story?: InitialStory;
+  transcriptRaw: TranscriptRaw;
+  answerGeneration: AnswerGenerationOutput;
+  practiceAnalysis: PracticeAnalysisOutput;
+  answerVersion: AnswerVersion;
+  learningRecord: QuestionLearningRecord;
+}
+
+function generateId(prefix: string): string {
+  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 9);
+}
+
+/**
+ * Executes an operation with at most 1 automatic retry (2 attempts total).
+ * If the second attempt fails or is invalid, surfaces the stage-specific PipelineError.
+ */
+async function executeWithSingleRetry<T>(
+  stage: PipelineErrorType,
+  operation: (attemptNumber: number) => Promise<T>,
+  validator: (result: T) => { valid: boolean; errors?: string[] }
+): Promise<T> {
+  let lastError: any = null;
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const result = await operation(attempt);
+      const validation = validator(result);
+      if (!validation.valid) {
+        throw new Error(
+          `Contract validation failed: ${validation.errors?.join(', ') || 'unknown error'}`
+        );
+      }
+      return result;
+    } catch (err: any) {
+      lastError = err;
+      if (attempt === 2) {
+        throw new PipelineError(
+          stage,
+          `[${stage}] Operation failed after 2 attempts (initial + 1 retry): ${err?.message || String(err)}`,
+          2,
+          err
+        );
+      }
+    }
+  }
+
+  throw new PipelineError(stage, `[${stage}] Operation failed`, 2, lastError);
+}
+
+/**
+ * Main End-to-End Vertical Slice Pipeline Orchestrator.
+ */
+export async function executeLearningPipeline(
+  params: ExecuteLearningPipelineParams
+): Promise<LearningPipelineResult> {
+  const {
+    db,
+    userId,
+    family,
+    variant,
+    audioAsset,
+    requestedStyle = 'simple',
+    practiceSessionId,
+    practiceAttemptId,
+    providers,
+    onProgress,
+  } = params;
+
+  // Validate input recording asset
+  if (!audioAsset || !audioAsset.file_uri || audioAsset.file_size_bytes <= 0) {
+    throw new PipelineError(
+      'recording_error',
+      '유효한 로컬 녹음 파일이 제공되지 않았습니다. 녹음을 확인해주세요.',
+      1
+    );
+  }
+
+  const defaultFakeProvider = new FakeAiQualityProvider();
+  const asrProvider = providers?.transcriptionProvider ?? defaultFakeProvider;
+  const answerGenProvider = providers?.answerGenerationProvider ?? defaultFakeProvider;
+  const practiceAnalysisProvider = providers?.practiceAnalysisProvider ?? defaultFakeProvider;
+
+  // =========================================================================
+  // Stage 1: ASR Transcription (gpt-transcribe)
+  // =========================================================================
+  onProgress?.('transcribing', '음성 인식(ASR) 진행 중 (gpt-transcribe)...');
+
+  const asrRequest: TranscriptionRequest = {
+    requestId: generateId('req_asr'),
+    audioAsset: {
+      uri: audioAsset.file_uri,
+      duration_ms: audioAsset.duration_ms || 0,
+      file_size_bytes: audioAsset.file_size_bytes,
+      mime_type: audioAsset.mime_type,
+    },
+  };
+
+  const asrOutput = await executeWithSingleRetry<TranscriptionOutput>(
+    'asr_error',
+    async (_attempt) => {
+      const output = await asrProvider.transcribe(asrRequest);
+      if (output.status !== 'ready') {
+        throw new Error(output.error_message || `ASR status is ${output.status}`);
+      }
+      return output;
+    },
+    (output) => validateTranscriptionOutput(output)
+  );
+
+  // Form invariant TranscriptRaw
+  const transcriptRaw: TranscriptRaw = {
+    id: generateId('tr'),
+    text: asrOutput.transcript_raw!.trim(),
+    audio_asset_ref: {
+      uri: audioAsset.file_uri,
+      duration_ms: audioAsset.duration_ms || 0,
+      file_size_bytes: audioAsset.file_size_bytes,
+      mime_type: audioAsset.mime_type,
+    },
+    created_at: new Date().toISOString(),
+    provider_metadata: asrOutput.provider_metadata,
+  };
+
+  // =========================================================================
+  // Stage 2: AnswerGeneration (gpt-5.6-luna)
+  // =========================================================================
+  onProgress?.('generating_answer', '추천 답변 대본 생성 중 (gpt-5.6-luna)...');
+
+  const answerGenRequest: AnswerGenerationRequest = {
+    requestId: generateId('req_gen'),
+    questionFamilyId: family.id,
+    variantId: variant.id,
+    promptEn: variant.prompt_en,
+    promptKo: variant.meaning_ko,
+    taskType: family.task_type,
+    originalStoryText: transcriptRaw.text,
+    requestedStyle,
+  };
+
+  const answerGenOutput = await executeWithSingleRetry<AnswerGenerationOutput>(
+    'answer_generation_error',
+    async (_attempt) => {
+      const output = await answerGenProvider.generateAnswer(answerGenRequest);
+      if (output.status !== 'ready') {
+        throw new Error(output.error_message || `AnswerGeneration status is ${output.status}`);
+      }
+      return output;
+    },
+    (output) => validateAnswerGenerationOutput(output, answerGenRequest)
+  );
+
+  // =========================================================================
+  // Stage 3: PracticeAnalysis (gpt-5.6-luna)
+  // =========================================================================
+  onProgress?.('analyzing_practice', '발화 분석 및 피드백 생성 중 (gpt-5.6-luna)...');
+
+  const practiceAnalysisRequest: PracticeAnalysisRequest = {
+    requestId: generateId('req_panal'),
+    presentedQuestionSnapshot: {
+      variantId: variant.id,
+      promptEn: variant.prompt_en,
+      promptKo: variant.meaning_ko,
+      taskType: family.task_type,
+    },
+    transcriptUsed: {
+      type: 'raw',
+      text: transcriptRaw.text,
+    },
+    rawTranscriptText: transcriptRaw.text,
+    answerVersionUsed: {
+      id: 'pending_answer_version',
+      answerText: answerGenOutput.answer!,
+      style: requestedStyle,
+    },
+    helpState: 'script_hidden',
+  };
+
+  const practiceAnalysisOutput = await executeWithSingleRetry<PracticeAnalysisOutput>(
+    'practice_analysis_error',
+    async (_attempt) => {
+      const output = await practiceAnalysisProvider.analyzePractice(practiceAnalysisRequest);
+      if (output.status !== 'ready') {
+        throw new Error(output.error_message || `PracticeAnalysis status is ${output.status}`);
+      }
+      return output;
+    },
+    (output) => validatePracticeAnalysisOutput(output, practiceAnalysisRequest)
+  );
+
+  // =========================================================================
+  // Stage 4: Per-Question Local Persistence (SQLite)
+  // =========================================================================
+  onProgress?.('persisting', '학습 결과 로컬 저장 중 (SQLite)...');
+
+  try {
+    const result = await db.withExclusiveTransactionAsync(async (txn) => {
+      const now = new Date().toISOString();
+
+      // 1. Ensure AudioAsset is in database
+      const existingAsset = await txn.getFirstAsync<AudioAsset>(
+        'SELECT * FROM audio_assets WHERE id = ?;',
+        [audioAsset.id]
+      );
+      if (!existingAsset) {
+        await txn.runAsync(
+          `INSERT INTO audio_assets (
+            id, file_uri, relative_path, duration_ms, file_size_bytes, mime_type, category, state, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+          [
+            audioAsset.id,
+            audioAsset.file_uri,
+            audioAsset.relative_path,
+            audioAsset.duration_ms || null,
+            audioAsset.file_size_bytes,
+            audioAsset.mime_type,
+            audioAsset.category,
+            audioAsset.state,
+            audioAsset.created_at,
+          ]
+        );
+      }
+
+      // 2. Ensure UserQuestionNote exists
+      let note = await txn.getFirstAsync<UserQuestionNote>(
+        'SELECT * FROM user_question_notes WHERE user_id = ? AND family_id = ?;',
+        [userId, family.id]
+      );
+      if (!note) {
+        const noteId = generateId('note');
+        await txn.runAsync(
+          'INSERT INTO user_question_notes (id, user_id, family_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?);',
+          [noteId, userId, family.id, now, now]
+        );
+        note = { id: noteId, user_id: userId, family_id: family.id, created_at: now, updated_at: now };
+      } else {
+        await txn.runAsync('UPDATE user_question_notes SET updated_at = ? WHERE id = ?;', [now, note.id]);
+      }
+
+      // 3. Check / create InitialStory (strictly 1 per note)
+      let story = await txn.getFirstAsync<InitialStory>(
+        'SELECT * FROM initial_stories WHERE note_id = ?;',
+        [note.id]
+      );
+      if (!story) {
+        const storyId = generateId('story');
+        await txn.runAsync(
+          `INSERT INTO initial_stories (
+            id, note_id, question_variant_id, prompt_snapshot, variant_version,
+            input_type, story_text, audio_asset_id, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+          [
+            storyId,
+            note.id,
+            variant.id,
+            variant.prompt_en,
+            variant.variant_version,
+            'audio',
+            transcriptRaw.text,
+            audioAsset.id,
+            now,
+          ]
+        );
+        story = {
+          id: storyId,
+          note_id: note.id,
+          question_variant_id: variant.id,
+          prompt_snapshot: variant.prompt_en,
+          variant_version: variant.variant_version,
+          input_type: 'audio',
+          story_text: transcriptRaw.text,
+          audio_asset_id: audioAsset.id,
+          created_at: now,
+        };
+      }
+
+      // 4. Create AnswerVersion for the generated answer and set as current
+      const maxRow = await txn.getFirstAsync<{ max_ver: number }>(
+        'SELECT COALESCE(MAX(version_number), 0) as max_ver FROM answer_versions WHERE note_id = ?;',
+        [note.id]
+      );
+      const nextVersion = (maxRow?.max_ver || 0) + 1;
+      const avId = generateId('av');
+      await txn.runAsync(
+        `INSERT INTO answer_versions (id, note_id, content, version_number, source_type, style, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?);`,
+        [avId, note.id, answerGenOutput.answer!.trim(), nextVersion, 'ai_generated', requestedStyle, now]
+      );
+      await txn.runAsync(
+        `INSERT OR REPLACE INTO note_current_answers (note_id, answer_version_id, updated_at)
+         VALUES (?, ?, ?);`,
+        [note.id, avId, now]
+      );
+
+      const answerVersion: AnswerVersion = {
+        id: avId,
+        note_id: note.id,
+        content: answerGenOutput.answer!.trim(),
+        version_number: nextVersion,
+        source_type: 'ai_generated',
+        style: requestedStyle,
+        created_at: now,
+      };
+
+      // 5. Persist QuestionLearningRecord
+      const learningRecordId = generateId('qlr');
+      const learningRecord: QuestionLearningRecord = {
+        id: learningRecordId,
+        note_id: note.id,
+        question_variant_id: variant.id,
+        audio_asset_id: audioAsset.id,
+        answer_version_id: answerVersion.id,
+        practice_session_id: practiceSessionId || null,
+        practice_attempt_id: practiceAttemptId || null,
+        transcript_raw: transcriptRaw.text,
+        answer_generation_json: JSON.stringify(answerGenOutput),
+        practice_analysis_json: JSON.stringify(practiceAnalysisOutput),
+        created_at: now,
+        completed_at: now,
+      };
+
+      await saveQuestionLearningRecord(txn, learningRecord);
+
+      return {
+        note,
+        story,
+        transcriptRaw,
+        answerGeneration: answerGenOutput,
+        practiceAnalysis: practiceAnalysisOutput,
+        answerVersion,
+        learningRecord,
+      };
+    });
+
+    onProgress?.('completed', '학습 결과가 성공적으로 저장되었습니다.');
+    return result;
+  } catch (err: any) {
+    throw new PipelineError('persistence_error', `로컬 DB 저장 실패: ${err.message}`, 1, err);
+  }
+}

@@ -20,6 +20,7 @@ import {
   PracticeAttempt,
   PracticeSummary,
   AudioAsset,
+  QuestionLearningRecord,
 } from '../../domain/types';
 import {
   getNoteCurrentAnswer,
@@ -30,9 +31,11 @@ import {
   createAnswerVersion,
   switchCurrentAnswerVersion,
   getAudioAssetById,
+  getLatestLearningRecordByNote,
 } from '../../data/repository';
 import { AudioService } from '../../services/audioService';
 import { DEV_SAMPLE_ANSWERS } from '../../data/seedData';
+import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contracts';
 
 interface NoteDetailScreenProps {
   db: IDatabase;
@@ -71,6 +74,11 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
   // Playback state
   const [playingAssetId, setPlayingAssetId] = useState<string | null>(null);
   const [audioAssetsMap, setAudioAssetsMap] = useState<Record<string, AudioAsset>>({});
+
+  // Restored Learning Record State (P2 Vertical Slice)
+  const [learningRecord, setLearningRecord] = useState<QuestionLearningRecord | null>(null);
+  const [parsedAnswerGen, setParsedAnswerGen] = useState<AnswerGenerationOutput | null>(null);
+  const [parsedPracticeAnalysis, setParsedPracticeAnalysis] = useState<PracticeAnalysisOutput | null>(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -116,6 +124,27 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
         }
       }
       setAudioAssetsMap(assetsMap);
+
+      // Restore persisted learning record for this question
+      const record = await getLatestLearningRecordByNote(db, noteId);
+      setLearningRecord(record);
+      if (record) {
+        try {
+          const ag = JSON.parse(record.answer_generation_json);
+          setParsedAnswerGen(ag);
+        } catch {
+          setParsedAnswerGen(null);
+        }
+        try {
+          const pa = JSON.parse(record.practice_analysis_json);
+          setParsedPracticeAnalysis(pa);
+        } catch {
+          setParsedPracticeAnalysis(null);
+        }
+      } else {
+        setParsedAnswerGen(null);
+        setParsedPracticeAnalysis(null);
+      }
     } catch (err: any) {
       Alert.alert('데이터 로드 실패', err.message);
     } finally {
@@ -245,7 +274,11 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                   </View>
                   <View style={[styles.versionBadge, styles.sourceBadge]}>
                     <Text style={styles.sourceBadgeText}>
-                      {currentAnswer.source_type === 'user_written' ? '직접 작성' : '개발용 예시'}
+                      {currentAnswer.source_type === 'user_written'
+                        ? '직접 작성'
+                        : currentAnswer.source_type === 'ai_generated'
+                        ? 'AI 추천'
+                        : '개발용 예시'}
                     </Text>
                   </View>
                 </View>
@@ -261,6 +294,72 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 <Text style={styles.emptyScriptText}>아직 등록된 답변 대본이 없습니다.</Text>
               </View>
             )}
+
+            {/* Restored AI Learning Record (TranscriptRaw + Expressions + PracticeAnalysis) */}
+            {learningRecord ? (
+              <View style={styles.learningRecordCard}>
+                <View style={styles.learningRecordHeader}>
+                  <Text style={styles.learningRecordTitle}>
+                    🤖 로컬 복원된 AI 학습 기록 (P2 Vertical Slice)
+                  </Text>
+                  <Text style={styles.learningRecordDate}>
+                    {learningRecord.completed_at.replace('T', ' ').substring(0, 19)}
+                  </Text>
+                </View>
+
+                {/* 1. Transcript Raw */}
+                <View style={styles.recordSection}>
+                  <Text style={styles.recordSectionTitle}>🎙️ 내 발화 전사 (TranscriptRaw)</Text>
+                  <Text style={styles.recordTranscriptText}>{learningRecord.transcript_raw}</Text>
+                </View>
+
+                {/* 2. Key Expressions */}
+                {parsedAnswerGen?.expressions && parsedAnswerGen.expressions.length > 0 ? (
+                  <View style={styles.recordSection}>
+                    <Text style={styles.recordSectionTitle}>💡 핵심 추천 표현</Text>
+                    {parsedAnswerGen.expressions.map((expr, i) => (
+                      <View key={i} style={styles.recordExprItem}>
+                        <Text style={styles.recordExprEng}>{expr.english_expression}</Text>
+                        <Text style={styles.recordExprKo}>{expr.meaning_ko}</Text>
+                        <Text style={styles.recordExprUsage}>예: {expr.usage_example}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
+
+                {/* 3. Practice Analysis & Feedback */}
+                {parsedPracticeAnalysis ? (
+                  <View style={styles.recordSection}>
+                    <Text style={styles.recordSectionTitle}>🔍 발화 텍스트 분석 & 피드백 (PracticeAnalysis)</Text>
+                    <Text style={{ fontSize: 12, color: '#64748b', marginBottom: 6 }}>
+                      ※ 전사 텍스트 기반 피드백입니다. (정밀 발음/음향 분석은 MVP 범위 외)
+                    </Text>
+                    <View style={styles.recordFitRow}>
+                      <Text style={styles.recordFitLabel}>질문 적합도:</Text>
+                      <View style={styles.recordFitBadge}>
+                        <Text style={styles.recordFitBadgeText}>
+                          {parsedPracticeAnalysis.question_fit}
+                        </Text>
+                      </View>
+                    </View>
+
+                    {parsedPracticeAnalysis.evidence_backed_corrections?.map((c, i) => (
+                      <View key={i} style={styles.recordCorrectionItem}>
+                        <Text style={styles.recordCorrectionQuote}>[{c.kind}] "{c.original_quote}"</Text>
+                        <Text style={styles.recordCorrectionSuggested}>→ {c.suggested_correction}</Text>
+                        <Text style={styles.recordCorrectionReason}>{c.reason_ko}</Text>
+                      </View>
+                    ))}
+
+                    {parsedPracticeAnalysis.next_practice_suggestion ? (
+                      <Text style={styles.recordNextText}>
+                        👉 추천 연습: {parsedPracticeAnalysis.next_practice_suggestion}
+                      </Text>
+                    ) : null}
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
 
             {/* Version Switcher (if multiple versions exist) */}
             {answerVersions.length > 1 ? (
@@ -278,7 +377,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                         accessibilityLabel={`대본 v${v.version_number} 선택`}
                       >
                         <Text style={[styles.versionChipText, isSelected && styles.activeVersionChipText]}>
-                          v{v.version_number} ({v.source_type === 'user_written' ? '직접' : '예시'})
+                          v{v.version_number} ({v.source_type === 'user_written' ? '직접' : v.source_type === 'ai_generated' ? 'AI추천' : '예시'})
                         </Text>
                       </TouchableOpacity>
                     );
@@ -1006,5 +1105,120 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 14,
+  },
+  learningRecordCard: {
+    backgroundColor: '#F0FDF4',
+    borderColor: '#86EFAC',
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 16,
+  },
+  learningRecordHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#DCFCE7',
+    paddingBottom: 6,
+  },
+  learningRecordTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#15803D',
+  },
+  learningRecordDate: {
+    fontSize: 11,
+    color: '#65A30D',
+  },
+  recordSection: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  recordSectionTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#4B5563',
+    marginBottom: 6,
+  },
+  recordTranscriptText: {
+    fontSize: 13,
+    color: '#1F2937',
+    lineHeight: 19,
+    fontStyle: 'italic',
+  },
+  recordExprItem: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 6,
+    padding: 6,
+    marginBottom: 4,
+  },
+  recordExprEng: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#4338CA',
+  },
+  recordExprKo: {
+    fontSize: 12,
+    color: '#4B5563',
+  },
+  recordExprUsage: {
+    fontSize: 11,
+    color: '#6B7280',
+    fontStyle: 'italic',
+  },
+  recordFitRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  recordFitLabel: {
+    fontSize: 12,
+    color: '#4B5563',
+    marginRight: 6,
+  },
+  recordFitBadge: {
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  recordFitBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#15803D',
+  },
+  recordCorrectionItem: {
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
+    borderWidth: 1,
+    borderRadius: 6,
+    padding: 6,
+    marginBottom: 4,
+  },
+  recordCorrectionQuote: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#B45309',
+  },
+  recordCorrectionSuggested: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#15803D',
+  },
+  recordCorrectionReason: {
+    fontSize: 11,
+    color: '#4B5563',
+  },
+  recordNextText: {
+    fontSize: 12,
+    color: '#1E40AF',
+    marginTop: 4,
+    fontWeight: '600',
   },
 });

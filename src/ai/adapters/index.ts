@@ -5,3 +5,4 @@
 
 export * from './aiProvider';
 export * from './fakeAiQualityProvider';
+export * from './gatewayAiProvider';

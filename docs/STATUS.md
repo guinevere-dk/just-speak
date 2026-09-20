@@ -56,27 +56,50 @@
 - **외부 경계 및 무과금 준수**:
   - 추가 외부 추론 호출 0건, ASR 미착수(`NOT STARTED`, 5/20 오디오 상태 유지), Jev 미착수(`NOT STARTED`).
 
-## 4. 남은 V1 기능 (P1B 완료 이후 마일스톤)
+## 4. P2 단계: P2-MVP-END-TO-END-VERTICAL-SLICE (실물 기기 및 실서버 Live OpenAI E2E 실증 완료)
+- **최종 판정**: **`P2-MVP-END-TO-END-VERTICAL-SLICE = PASS` (technical E2E PASS with one procedural duration deviation)**
+- **실행 환경 (Canonical Device Evidence)**:
+  - 기기 모델: Samsung Galaxy Z Flip 5 (`SM-F731N`)
+  - OS 버전: Android 16 (SDK / API level: 36, Security Patch: `2026-08-05`)
+  - 시리얼 번호: `R3CW70K1F9N`
+  - 아키텍처: Physical Android Device $\rightarrow$ GatewayAiProvider $\rightarrow$ App Gateway (HTTP :3000) $\rightarrow$ OpenAI API
+  - 무결성 경계: 모바일 클라이언트 내 API Key 완전 배제 (`OPENAI_API_KEY`는 오직 Gateway 서버 메모리에만 존재)
+  - 안전 잠금: `OPENAI_UPSTREAM_MODE=live` + `OPENAI_LIVE_AUTHORIZED=1` 이중 Fail-Closed 가드
+- **실행 결과 및 절차적 편차**:
+  - 질문 Family: `fam_home_change` ("현재 집과 어릴 적 살던 집의 비교")
+  - 실물 마이크 녹음: 554,384 Bytes (34.527s, `.m4a` App Document 영구 저장)
+  - **절차적 편차 (EXECUTION DEVIATION)**: 인가 권장 녹음 시간(10~20초) 대비 실제 녹음 시간(34.527초) 초과 발생 (추가 E2E 호출/재시도 없음, 기술적 E2E 유효).
+  - 1회차 실서버 라이브 파이프라인 (총 3호출 전원 Attempt 1 성공, 0 재시도):
+    1. **ASR (`gpt-transcribe`)**: Latency 2,253ms, Req ID `req_7a677554e7ec4362ada928c205911713`, 34.527s 전사 성공 ($0.002589525).
+    2. **AnswerGeneration (`gpt-5.6-luna`)**: Latency 4,643ms, Req ID `req_2d99846f93b848eda6e516b3bb49c0c6`, Input 705 / Output 398 / Total 1103 토큰 ($0.000618600).
+    3. **PracticeAnalysis (`gpt-5.6-luna`)**: Latency 2,294ms, Req ID `req_c6bf8b35e2334e35ad2dde3e9c2a403d`, Input 599 / Output 248 / Total 847 토큰 ($0.000417400).
+  - **비용 정산 (2026-09-20 요금 기준)**:
+    - 요청 추정 비용 (Estimated request cost): **~$0.00363 USD** (합계 $0.003625525)
+    - 계정 레벨 실제 청구액 (Exact account-level billed amount): 별도 조회 미실시 (not independently queried)
+  - **영속성 및 복원력 검증**:
+    - SQLite 로컬 영구 저장 (`initial_stories`, `answer_versions`, `note_current_answers`, `question_learning_records`)
+    - `am force-stop` 완전 강제 종료 $\rightarrow$ `am start` 콜드 리런치 $\rightarrow$ 답변노트 탭 진입 $\rightarrow$ 100% 동일 데이터 완벽 복원 확인.
+  - **검증 완료 후 동결 조치**:
+    - Live Gateway 즉시 종료 및 기본 Fail-Closed Mock 모드로 환원 완료 (포트 3000 닫힘).
+    - TypeScript(`tsc --noEmit`), 단위 테스트(25개 스위트 386개 테스트) 100% 통과.
+    - `artifacts/benchmark/` 0 diff 무결성 유지.
+
+## 5. 남은 V1 기능 (P2 이후 마일스톤)
 - P1B Stage 2 Human Review 134건 평가 수행 (5 Calibration + 117 Primary + 12 Repeat)
 - 일관성 검증($\ge 90\%$) 및 중재 큐 처리 후 모델 언블라인딩 분석
 - P1B Stage 3 (Confirmation) 최종 후보 2종 대조군 확정
 - Jev 경량 의사결정 모델 평가 (Stage 2 정답 레이블 기반)
-- 최적 공급사 선정(ASR/GEN) 및 앱 프롬프트/전사 실서버 연결
+- 정식 프로덕션 백엔드 게이트웨이 배포 (AWS/GCP 무중단 서버리스 컨테이너)
 - Google 로그인 및 계정 텍스트 동기화
 - 이용권 결제 및 이용량 원장 관리
 - 질문은행 확장 (300~500 핵심 질문 및 1,000+ 변형)
 - 표현장 복습 기능 상세화 및 PDF 공부책 내보내기
 
-## 5. V2 PENDING
+## 6. V2 PENDING
 - 온디바이스 음성 인식을 통한 10회 읽기 구절 하이라이트 표시
 - 정교한 카드 개봉/전환 시각 효과
 
-## 6. 다음 작업 (Next Step)
-- `npm run review:stage2`를 통한 **Stage 2 인간 전문 평가자 블라인드 품질 평가** 착수:
-  1. Phase 1: 5개 캘리브레이션 예제 학습
-  2. Phase 2: 117개 적격 산출물 본 평가 (7대 차원 1–5점)
-  3. Phase 3: 12개 반복 평가 (Within-1 일관성 $\ge 90\%$ 검증)
-  4. Phase 4: 일관성 관문 확인
-  5. Phase 5: 중재 큐 심사 및 확정 후 최종 Pareto frontier 도출
+## 7. 다음 작업 (Next Step)
+- 프로덕션 배포용 백엔드 게이트웨이 인프라 설계 및 Stage 2 Human Review 착수.
 
 

@@ -35,7 +35,17 @@
 - SQLite 트랜잭션 실패 시 compensating cleanup(새로 생성된 오디오 파일 삭제) 수행.
 - 앱 재시작 시 `reconcileAudioStorage()`를 통해 DB 레코드와 실제 파일 시스템 일치 여부 점검 (파일 누락 시 `state = 'missing'`).
 
-## 4. 제안과 확정의 구분
-- **확정된 사항**: 위 1~3항의 로컬 저장, 10회 읽기 + 1회 말하기 집계 규칙, composite FK 무결성, 멱등성 보장, 백업 비활성화.
-- **제안/미확정 사항**: 외부 AI 모델 공급사(Gemini/OpenAI 등), 이용권 요금(12,900원 등), 질문은행 대량 확보, V2 온디바이스 음성 구절 추적.
+## 4. 앱 게이트웨이 및 AI 파이프라인 아키텍처 (P2 MVP)
+- **클라이언트-서버 분리**: 안드로이드 클라이언트는 직접 OpenAI API를 호출하지 않으며, 자체 `App Gateway`(`http://127.0.0.1:3000`)를 통해서만 통신.
+- **시크릿 제로 누출**: `OPENAI_API_KEY`는 모바일 APK/JS 번들에 일절 포함되지 않고, 오직 게이트웨이 서버 프로세스의 환경변수로만 로드.
+- **Fail-Closed 안전장치**: `OPENAI_UPSTREAM_MODE=live` 및 `OPENAI_LIVE_AUTHORIZED=1` 두 환경변수가 동시에 설정된 경우에만 외부 유료 호출 허용. 미설정 시 결정론적 목(Mock) 데이터로 즉시 차단/fallback.
+- **파이프라인 단계**:
+  1. ASR (`POST /api/v1/transcribe`): 오디오 멀티파트 전송 $\rightarrow$ `gpt-transcribe` $\rightarrow$ `TranscriptRaw`
+  2. AnswerGeneration (`POST /api/v1/generate-answer`): 질문, 전사 텍스트 $\rightarrow$ `gpt-5.6-luna` (Responses API + Strict JSON Schema) $\rightarrow$ `AnswerVersion` (v1 대본, 추천 표현, 코칭 노트)
+  3. PracticeAnalysis (`POST /api/v1/analyze-practice`): 질문, 원본 전사본, 연습 발화 $\rightarrow$ `gpt-5.6-luna` $\rightarrow$ `PracticeAnalysis` (질문 적합도, 전사 텍스트 기반 증거 교정, 다음 팁)
+- **발음/음향 분석 불변 규칙**: ASR 전사 텍스트 기반 분석만을 수행하며, 발음 점수나 억양/음향 분석 등의 허위 분석(False claims)을 표시하지 않음.
+
+## 5. 제안과 확정의 구분
+- **확정된 사항**: 위 1~4항의 로컬 저장, 10회 읽기 + 1회 말하기 집계 규칙, composite FK 무결성, 멱등성 보장, 백업 비활성화, App Gateway를 통한 외부 AI 공급사 분리 및 Live E2E 실증.
+- **제안/미확정 사항**: 이용권 요금(12,900원 등), 질문은행 대량 확보, V2 온디바이스 음성 구절 추적, 프로덕션 클라우드 인프라(AWS/GCP) 프로비저닝.
 

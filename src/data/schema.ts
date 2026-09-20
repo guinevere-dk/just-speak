@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS answer_versions (
     note_id TEXT NOT NULL REFERENCES user_question_notes(id) ON DELETE RESTRICT,
     content TEXT NOT NULL,
     version_number INTEGER NOT NULL,
-    source_type TEXT NOT NULL CHECK (source_type IN ('user_written', 'development_fixture')),
+    source_type TEXT NOT NULL CHECK (source_type IN ('user_written', 'development_fixture', 'ai_generated')),
     style TEXT NOT NULL DEFAULT 'simple' CHECK (style IN ('simple', 'rich')),
     created_at TEXT NOT NULL,
     UNIQUE(id, note_id),
@@ -123,4 +123,21 @@ CREATE TABLE IF NOT EXISTS practice_attempts (
     UNIQUE(session_id, round_number),
     FOREIGN KEY (session_id, answer_version_id) REFERENCES practice_sessions(id, answer_version_id) ON DELETE RESTRICT
 );
+
+CREATE TABLE IF NOT EXISTS question_learning_records (
+    id TEXT PRIMARY KEY,
+    note_id TEXT NOT NULL REFERENCES user_question_notes(id) ON DELETE RESTRICT,
+    question_variant_id TEXT NOT NULL REFERENCES question_variants(id) ON DELETE RESTRICT,
+    audio_asset_id TEXT REFERENCES audio_assets(id) ON DELETE SET NULL,
+    answer_version_id TEXT REFERENCES answer_versions(id) ON DELETE SET NULL,
+    practice_session_id TEXT REFERENCES practice_sessions(id) ON DELETE SET NULL,
+    practice_attempt_id TEXT REFERENCES practice_attempts(id) ON DELETE SET NULL,
+    transcript_raw TEXT NOT NULL,
+    answer_generation_json TEXT NOT NULL,
+    practice_analysis_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    completed_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_learning_records_note_id ON question_learning_records(note_id);
 `;

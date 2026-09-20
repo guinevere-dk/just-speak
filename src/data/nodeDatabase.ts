@@ -2,6 +2,7 @@ import Database from 'better-sqlite3';
 import { IDatabase } from './databaseInterface';
 import { SCHEMA_SQL } from './schema';
 import { seedDatabase } from './seedData';
+import { migrateDatabase } from './migrations';
 
 export class NodeDatabaseAdapter implements IDatabase {
   private mutex: Promise<void> = Promise.resolve();
@@ -60,7 +61,6 @@ export async function createNodeTestDatabase(inMemory = true, dbPath?: string): 
   const db = new Database(inMemory ? ':memory:' : (dbPath || ':memory:'));
   db.pragma('foreign_keys = ON');
   const adapter = new NodeDatabaseAdapter(db);
-  await adapter.execAsync(SCHEMA_SQL);
-  await seedDatabase(adapter);
+  await migrateDatabase(adapter);
   return adapter;
 }

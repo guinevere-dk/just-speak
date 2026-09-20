@@ -536,15 +536,17 @@ function getCandidateNotes(modelId: string, status: CandidateStatusVocabulary): 
  * Saves the canonical model evidence ledger to disk.
  */
 export function writeCanonicalModelEvidenceLedger(
-  artifactsDir?: string
+  artifactsDir?: string,
+  outputDir?: string
 ): { filePath: string; snapshot: ModelEvidenceLedgerSnapshot } {
   const dir = artifactsDir ?? path.resolve('artifacts', 'benchmark');
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  const targetDir = outputDir ?? dir;
+  if (!fs.existsSync(targetDir)) {
+    fs.mkdirSync(targetDir, { recursive: true });
   }
 
   const snapshot = buildCanonicalModelEvidenceLedger(dir);
-  const filePath = path.join(dir, 'p1b_model_evidence_ledger.json');
+  const filePath = path.join(targetDir, 'p1b_model_evidence_ledger.json');
   fs.writeFileSync(filePath, JSON.stringify(snapshot, null, 2), 'utf8');
 
   return { filePath, snapshot };

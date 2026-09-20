@@ -2,6 +2,7 @@ import * as SQLite from 'expo-sqlite';
 import { IDatabase } from './databaseInterface';
 import { SCHEMA_SQL } from './schema';
 import { SEED_FAMILIES, SEED_VARIANTS } from './seedData';
+import { migrateDatabase } from './migrations';
 
 export class ExpoDatabaseAdapter implements IDatabase {
   constructor(public db: SQLite.SQLiteDatabase) {}
@@ -46,8 +47,7 @@ export async function getDatabase(): Promise<IDatabase> {
 }
 
 export async function initDatabase(db: IDatabase): Promise<void> {
-  await db.execAsync(SCHEMA_SQL);
-  await seedDatabase(db);
+  await migrateDatabase(db);
 }
 
 export async function seedDatabase(db: IDatabase): Promise<void> {

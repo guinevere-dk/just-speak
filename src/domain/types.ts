@@ -48,7 +48,7 @@ export interface InitialStory {
   created_at: string;
 }
 
-export type AnswerSourceType = 'user_written' | 'development_fixture';
+export type AnswerSourceType = 'user_written' | 'development_fixture' | 'ai_generated';
 export type AnswerStyle = 'simple' | 'rich';
 
 export interface AnswerVersion {
@@ -120,4 +120,37 @@ export interface PracticeSummary {
   reading_count: number;
   speaking_count: number;
   last_practice_date: string | null;
+}
+
+export interface QuestionLearningRecord {
+  id: string;
+  note_id: string;
+  question_variant_id: string;
+  audio_asset_id: string | null;
+  answer_version_id: string | null;
+  practice_session_id: string | null;
+  practice_attempt_id: string | null;
+  transcript_raw: string;
+  answer_generation_json: string;
+  practice_analysis_json: string;
+  created_at: string;
+  completed_at: string;
+}
+
+export interface VersionedJsonBlob {
+  schema_version?: string;
+  [key: string]: any;
+}
+
+export function parseVersionedJson<T extends VersionedJsonBlob = VersionedJsonBlob>(
+  rawJson: string | null | undefined
+): { version: string; data: T | null } {
+  if (!rawJson) return { version: 'unknown', data: null };
+  try {
+    const parsed = JSON.parse(rawJson);
+    const version = typeof parsed?.schema_version === 'string' ? parsed.schema_version : '1.0';
+    return { version, data: parsed as T };
+  } catch {
+    return { version: 'invalid', data: null };
+  }
 }

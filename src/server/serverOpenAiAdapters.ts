@@ -1,0 +1,862 @@
+/**
+ * serverOpenAiAdapters.ts
+ * Server-Side OpenAI Adapters for App Gateway (v1.0)
+ * 
+ * SERVER-SIDE ONLY:
+ * - This file and its credentials must NEVER be bundled into or invoked from the mobile client.
+ * - Reads process.env.OPENAI_API_KEY on the server only.
+ * 
+ * Target Models:
+ * - ASR: gpt-transcribe (POST /v1/audio/transcriptions)
+ * - Generation: gpt-5.6-luna (OpenAI Responses API)
+ * - Analysis: gpt-5.6-luna (OpenAI Responses API)
+ * 
+ * SAFETY INVARIANTS:
+ * - Hard execution guard: isLiveCallAuthorized = false by default.
+ * - Throws LIVE_CALL_UNAUTHORIZED if an unauthorized network request is attempted.
+ * - Maximum budget enforcement: max 2 attempts per operation, max 6 total calls across all operations.
+ * - Zero leakage: Credentials and private audio streams are never printed to terminal or saved in logs.
+ */
+
+import * as fs from 'fs';
+import {
+  TranscriptionProvider,
+  AnswerGenerationProvider,
+  PracticeAnalysisProvider,
+} from '../ai/adapters/aiProvider';
+import {
+  TranscriptionRequest,
+  TranscriptionOutput,
+  validateTranscriptionOutput,
+  AnswerGenerationRequest,
+  AnswerGenerationOutput,
+  validateAnswerGenerationOutput,
+  PracticeAnalysisRequest,
+  PracticeAnalysisOutput,
+  validatePracticeAnalysisOutput,
+} from '../ai/contracts';
+
+export interface LiveCallLedgerEntry {
+  readonly operation: 'transcription' | 'answer_generation' | 'practice_analysis';
+  readonly attemptNumber: number;
+  readonly modelId: string;
+  readonly gatewayRequestId: string;
+  readonly openaiRequestId?: string;
+  readonly startTimestamp: string;
+  readonly endTimestamp: string;
+  readonly latencyMs: number;
+  readonly httpStatus: number;
+  readonly success: boolean;
+  readonly errorClass?: string;
+  readonly errorMessage?: string;
+  readonly usage?: {
+    readonly inputTokens?: number;
+    readonly outputTokens?: number;
+    readonly totalTokens?: number;
+    readonly audioDurationSec?: number;
+  };
+}
+
+export class LiveCallTracker {
+  private ledger: LiveCallLedgerEntry[] = [];
+  private opAttempts: Record<string, number> = {
+    transcription: 0,
+    answer_generation: 0,
+    practice_analysis: 0,
+  };
+
+  recordCall(entry: LiveCallLedgerEntry): void {
+    this.ledger.push(entry);
+  }
+
+  getEntries(): readonly LiveCallLedgerEntry[] {
+    return this.ledger;
+  }
+
+  canMakeCall(operation: 'transcription' | 'answer_generation' | 'practice_analysis'): {
+    allowed: boolean;
+    reason?: string;
+    attemptNumber: number;
+  } {
+    if (this.ledger.length >= 6) {
+      return {
+        allowed: false,
+        reason: 'GLOBAL_CALL_BUDGET_EXCEEDED: Maximum 6 external requests reached',
+        attemptNumber: (this.opAttempts[operation] || 0) + 1,
+      };
+    }
+    const currentAttempts = this.opAttempts[operation] || 0;
+    if (currentAttempts >= 2) {
+      return {
+        allowed: false,
+        reason: `OPERATION_RETRY_BUDGET_EXCEEDED: ${operation} already used max 2 attempts`,
+        attemptNumber: currentAttempts + 1,
+      };
+    }
+    return {
+      allowed: true,
+      attemptNumber: currentAttempts + 1,
+    };
+  }
+
+  incrementAttempt(operation: 'transcription' | 'answer_generation' | 'practice_analysis'): void {
+    this.opAttempts[operation] = (this.opAttempts[operation] || 0) + 1;
+  }
+
+  reset(): void {
+    this.ledger = [];
+    this.opAttempts = { transcription: 0, answer_generation: 0, practice_analysis: 0 };
+  }
+}
+
+export const globalLiveCallTracker = new LiveCallTracker();
+
+export interface ServerOpenAiConfig {
+  readonly apiKey?: string;
+  readonly baseUrl?: string;
+  readonly isLiveCallAuthorized?: boolean;
+}
+
+export interface ServerTranscriptionRequest extends TranscriptionRequest {
+  audioBuffer?: Buffer;
+  filename?: string;
+}
+
+// =============================================================================
+// Schemas and System Prompts
+// =============================================================================
+
+export const ANSWER_GENERATION_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    schema_version: { type: 'string', enum: ['1.0'] },
+    status: { type: 'string', enum: ['ready'] },
+    answer: {
+      type: 'string',
+      description: 'The generated natural English answer script. Finalize this complete text first before deriving coach note evidence quotes.',
+    },
+    expressions: {
+      type: 'array',
+      description: 'Key English expressions (max 3).',
+      items: {
+        type: 'object',
+        properties: {
+          english_expression: { type: 'string' },
+          meaning_ko: { type: 'string' },
+          usage_example: { type: 'string' },
+          source_type: { type: 'string', enum: ['user_actual_expression', 'ai_suggested_expression'] },
+        },
+        required: ['english_expression', 'meaning_ko', 'usage_example', 'source_type'],
+        additionalProperties: false,
+      },
+    },
+    coach_notes: {
+      type: 'array',
+      description: 'Coach feedback notes grounded in exact evidence quotes.',
+      items: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['story_flow', 'grammar_reason', 'expression_tip'] },
+          message_ko: { type: 'string' },
+          evidence_source: { type: 'string', enum: ['user_input', 'recommended_answer'] },
+          evidence_quote: {
+            type: 'string',
+            description: 'Exact verbatim contiguous substring copied character-for-character from recommended_answer (or user_input).',
+          },
+          origin: { type: 'string', enum: ['user_expression', 'ai_suggestion'] },
+        },
+        required: ['kind', 'message_ko', 'evidence_source', 'evidence_quote', 'origin'],
+        additionalProperties: false,
+      },
+    },
+    follow_up_question: { type: 'string' },
+  },
+  required: ['schema_version', 'status', 'answer', 'expressions', 'coach_notes', 'follow_up_question'],
+  additionalProperties: false,
+} as const;
+
+export const PRACTICE_ANALYSIS_JSON_SCHEMA = {
+  type: 'object',
+  properties: {
+    schema_version: { type: 'string', enum: ['1.0'] },
+    status: { type: 'string', enum: ['ready'] },
+    question_fit: { type: 'string', enum: ['well_matched', 'partially_matched', 'off_topic'] },
+    evidence_backed_corrections: {
+      type: 'array',
+      description: 'Grammar and expression corrections backed by user quotes.',
+      items: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['grammar_error', 'optional_refinement'] },
+          original_quote: { type: 'string' },
+          suggested_correction: { type: 'string' },
+          reason_ko: { type: 'string' },
+        },
+        required: ['kind', 'original_quote', 'suggested_correction', 'reason_ko'],
+        additionalProperties: false,
+      },
+    },
+    better_expressions: {
+      type: 'array',
+      description: 'Better expressions for practice improvement.',
+      items: {
+        type: 'object',
+        properties: {
+          english_expression: { type: 'string' },
+          meaning_ko: { type: 'string' },
+          usage_example: { type: 'string' },
+          source_type: { type: 'string', enum: ['user_actual_expression', 'ai_suggested_expression'] },
+        },
+        required: ['english_expression', 'meaning_ko', 'usage_example', 'source_type'],
+        additionalProperties: false,
+      },
+    },
+    next_practice_suggestion: { type: 'string' },
+  },
+  required: ['schema_version', 'status', 'question_fit', 'evidence_backed_corrections', 'better_expressions', 'next_practice_suggestion'],
+  additionalProperties: false,
+} as const;
+
+export const ANSWER_GENERATION_SYSTEM_PROMPT = `You are an AI English speaking coach for the Just Speak app. Based on the user's Korean story, generate a natural English answer script ("answer"), up to 3 key expressions ("expressions"), coach notes ("coach_notes"), and a follow-up question ("follow_up_question").
+
+CRITICAL PROCEDURE FOR COACH NOTES & EVIDENCE GROUNDING:
+1. FINALIZE ANSWER FIRST: First, write the complete, natural English answer in the "answer" field. The answer must be completely finalized before creating any coach notes.
+2. GROUND COACH NOTES IN EXACT VERBATIM EVIDENCE:
+   - When "evidence_source" is "recommended_answer", every "evidence_quote" MUST be copied character-for-character directly from your finalized "answer". It MUST be an exact, contiguous substring of "answer".
+   - When "evidence_source" is "user_input", every "evidence_quote" MUST be copied character-for-character directly from the user's original story. It MUST be an exact, contiguous substring of the user's story.
+   - Do NOT paraphrase, summarize, normalize, or rewrite any quote.
+   - Do NOT shorten with ellipsis ("...").
+   - Do NOT alter words or fix grammar inside "evidence_quote".
+   - If you cannot find an exact verbatim contiguous quote to ground a coach note, do NOT create that coach note.
+3. OUTPUT FORMAT: You must return a JSON object conforming strictly to the answer_generation schema with schema_version: "1.0" and status: "ready".`;
+
+export const PRACTICE_ANALYSIS_SYSTEM_PROMPT = `You are an AI English speaking coach for the Just Speak app. Analyze the user's spoken practice against the question and the standard answer script.
+
+CRITICAL BOUNDARY INSTRUCTION:
+- You ONLY receive the raw transcribed text of the user's spoken practice (TranscriptRaw). You do NOT have acoustic or audio data.
+- DO NOT claim, infer, or evaluate acoustic pronunciation, accent, phonetics, intonation, or audio speech sound quality.
+- Your analysis MUST be strictly grounded in the transcript text:
+  1. Question fit ("well_matched" | "partially_matched" | "off_topic").
+  2. Evidence-backed grammar/expression corrections where "original_quote" is copied verbatim from what the user said.
+  3. Better alternative English expressions for speaking.
+  4. Constructive coaching tips for next practice.
+- You must return a JSON object conforming strictly to the practice_analysis schema with schema_version: "1.0" and status: "ready".`;
+
+// =============================================================================
+// Helper to extract JSON from Responses API output
+// =============================================================================
+function extractTextFromResponsesOutput(data: any): string {
+  if (data.output_text && typeof data.output_text === 'string') {
+    return data.output_text;
+  }
+  if (Array.isArray(data.output)) {
+    let result = '';
+    for (const item of data.output) {
+      if (item.type === 'message' && Array.isArray(item.content)) {
+        for (const c of item.content) {
+          if (c.type === 'output_text' && typeof c.text === 'string') {
+            result += c.text;
+          } else if (typeof c.text === 'string') {
+            result += c.text;
+          }
+        }
+      }
+    }
+    if (result) return result;
+  }
+  return '';
+}
+
+// =============================================================================
+// Provider 1: gpt-transcribe
+// =============================================================================
+export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider {
+  public readonly providerName = 'openai';
+  public readonly modelId = 'gpt-transcribe';
+
+  private readonly apiKey: string | undefined;
+  private readonly baseUrl: string;
+  public readonly isLiveCallAuthorized: boolean;
+
+  constructor(config: ServerOpenAiConfig = {}) {
+    this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
+    this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
+    this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
+  }
+
+  async transcribe(request: TranscriptionRequest | ServerTranscriptionRequest): Promise<TranscriptionOutput> {
+    if (!this.isLiveCallAuthorized) {
+      throw new Error(
+        'LIVE_CALL_UNAUTHORIZED: Live calls to gpt-transcribe are prohibited in this milestone. Use gateway or fake adapters.'
+      );
+    }
+
+    if (!this.apiKey || !this.apiKey.trim()) {
+      throw new Error('SERVER_API_KEY_REQUIRED: OpenAI API key is missing in gateway process environment.');
+    }
+
+    const check = globalLiveCallTracker.canMakeCall('transcription');
+    if (!check.allowed) {
+      throw new Error(check.reason);
+    }
+
+    const attemptNumber = check.attemptNumber;
+    globalLiveCallTracker.incrementAttempt('transcription');
+
+    const startTime = Date.now();
+    const startTimestamp = new Date(startTime).toISOString();
+
+    // Prepare audio buffer
+    let audioBuffer: Buffer | null = (request as ServerTranscriptionRequest).audioBuffer || null;
+    let filename = (request as ServerTranscriptionRequest).filename || 'recording.m4a';
+    const mimeType = request.audioAsset?.mime_type || 'audio/m4a';
+
+    if (!audioBuffer && request.audioAsset?.uri) {
+      const uri = request.audioAsset.uri;
+      const cleanPath = uri.startsWith('file://') ? uri.replace('file://', '') : uri;
+      if (fs.existsSync(cleanPath)) {
+        audioBuffer = fs.readFileSync(cleanPath);
+      }
+    }
+
+    if (!audioBuffer || audioBuffer.length === 0) {
+      throw new Error('No audio bytes provided for transcription.');
+    }
+
+    let httpStatus = 0;
+    let openaiRequestId: string | undefined;
+
+    try {
+      const formData = new FormData();
+      const blob = new Blob([audioBuffer as any], { type: mimeType });
+      formData.append('file', blob, filename);
+      formData.append('model', 'gpt-transcribe');
+
+      const response = await fetch(`${this.baseUrl}/audio/transcriptions`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.apiKey}`,
+        },
+        body: formData,
+      });
+
+      httpStatus = response.status;
+      openaiRequestId = response.headers.get('x-request-id') || undefined;
+      const latencyMs = Date.now() - startTime;
+      const endTimestamp = new Date().toISOString();
+
+      if (!response.ok) {
+        const errBody = await response.text();
+        const entry: LiveCallLedgerEntry = {
+          operation: 'transcription',
+          attemptNumber,
+          modelId: 'gpt-transcribe',
+          gatewayRequestId: request.requestId,
+          openaiRequestId,
+          startTimestamp,
+          endTimestamp,
+          latencyMs,
+          httpStatus,
+          success: false,
+          errorClass: `HTTP_${httpStatus}`,
+          errorMessage: errBody.slice(0, 300),
+        };
+        globalLiveCallTracker.recordCall(entry);
+        throw new Error(`OpenAI gpt-transcribe failed with HTTP ${httpStatus}: ${errBody.slice(0, 300)}`);
+      }
+
+      const data: any = await response.json();
+      const rawText = (data.text || '').trim();
+
+      const output: TranscriptionOutput = {
+        schema_version: '1.0',
+        status: 'ready',
+        transcript_raw: rawText,
+        provider_metadata: {
+          provider: 'openai',
+          model: 'gpt-transcribe',
+          requestId: request.requestId,
+        },
+      };
+
+      const validation = validateTranscriptionOutput(output);
+      if (!validation.valid) {
+        const entry: LiveCallLedgerEntry = {
+          operation: 'transcription',
+          attemptNumber,
+          modelId: 'gpt-transcribe',
+          gatewayRequestId: request.requestId,
+          openaiRequestId,
+          startTimestamp,
+          endTimestamp,
+          latencyMs,
+          httpStatus,
+          success: false,
+          errorClass: 'CONTRACT_VALIDATION_ERROR',
+          errorMessage: validation.errors?.join('; '),
+        };
+        globalLiveCallTracker.recordCall(entry);
+        throw new Error(`Transcription output contract validation failed: ${validation.errors?.join('; ')}`);
+      }
+
+      const audioDurationSec = request.audioAsset?.duration_ms
+        ? request.audioAsset.duration_ms / 1000
+        : undefined;
+
+      const entry: LiveCallLedgerEntry = {
+        operation: 'transcription',
+        attemptNumber,
+        modelId: 'gpt-transcribe',
+        gatewayRequestId: request.requestId,
+        openaiRequestId,
+        startTimestamp,
+        endTimestamp,
+        latencyMs,
+        httpStatus,
+        success: true,
+        usage: {
+          audioDurationSec,
+        },
+      };
+      globalLiveCallTracker.recordCall(entry);
+
+      return output;
+    } catch (err: any) {
+      if (httpStatus === 0) {
+        const latencyMs = Date.now() - startTime;
+        const endTimestamp = new Date().toISOString();
+        const entry: LiveCallLedgerEntry = {
+          operation: 'transcription',
+          attemptNumber,
+          modelId: 'gpt-transcribe',
+          gatewayRequestId: request.requestId,
+          openaiRequestId,
+          startTimestamp,
+          endTimestamp,
+          latencyMs,
+          httpStatus: 0,
+          success: false,
+          errorClass: 'NETWORK_OR_CLIENT_ERROR',
+          errorMessage: err.message,
+        };
+        globalLiveCallTracker.recordCall(entry);
+      }
+      throw err;
+    }
+  }
+}
+
+// =============================================================================
+// Provider 2: gpt-5.6-luna (AnswerGeneration)
+// =============================================================================
+export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGenerationProvider {
+  public readonly providerName = 'openai';
+  public readonly modelId = 'gpt-5.6-luna';
+
+  private readonly apiKey: string | undefined;
+  private readonly baseUrl: string;
+  public readonly isLiveCallAuthorized: boolean;
+
+  constructor(config: ServerOpenAiConfig = {}) {
+    this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
+    this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
+    this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
+  }
+
+  async generateAnswer(request: AnswerGenerationRequest): Promise<AnswerGenerationOutput> {
+    if (!this.isLiveCallAuthorized) {
+      throw new Error(
+        'LIVE_CALL_UNAUTHORIZED: Live calls to gpt-5.6-luna (AnswerGeneration) are prohibited in this milestone. Use gateway or fake adapters.'
+      );
+    }
+
+    if (!this.apiKey || !this.apiKey.trim()) {
+      throw new Error('SERVER_API_KEY_REQUIRED: OpenAI API key is missing in gateway process environment.');
+    }
+
+    const check = globalLiveCallTracker.canMakeCall('answer_generation');
+    if (!check.allowed) {
+      throw new Error(check.reason);
+    }
+
+    const attemptNumber = check.attemptNumber;
+    globalLiveCallTracker.incrementAttempt('answer_generation');
+
+    const startTime = Date.now();
+    const startTimestamp = new Date(startTime).toISOString();
+
+    const userContent = `Question (EN): ${request.promptEn}\nQuestion (KO): ${request.promptKo || ''}\nUser Story: ${request.originalStoryText}\nRequested Style: ${request.requestedStyle}`;
+
+    const payload = {
+      model: 'gpt-5.6-luna',
+      input: [
+        { role: 'system', content: ANSWER_GENERATION_SYSTEM_PROMPT },
+        { role: 'user', content: userContent },
+      ],
+      store: false,
+      reasoning: { effort: 'none' },
+      max_output_tokens: 1200,
+      text: {
+        format: {
+          type: 'json_schema',
+          name: 'answer_generation',
+          strict: true,
+          schema: ANSWER_GENERATION_JSON_SCHEMA,
+        },
+      },
+    };
+
+    let httpStatus = 0;
+    let openaiRequestId: string | undefined;
+
+    try {
+      const response = await fetch(`${this.baseUrl}/responses`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.apiKey}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      httpStatus = response.status;
+      openaiRequestId = response.headers.get('x-request-id') || undefined;
+      const latencyMs = Date.now() - startTime;
+      const endTimestamp = new Date().toISOString();
+
+      if (!response.ok) {
+        const errBody = await response.text();
+        const entry: LiveCallLedgerEntry = {
+          operation: 'answer_generation',
+          attemptNumber,
+          modelId: 'gpt-5.6-luna',
+          gatewayRequestId: request.requestId,
+          openaiRequestId,
+          startTimestamp,
+          endTimestamp,
+          latencyMs,
+          httpStatus,
+          success: false,
+          errorClass: `HTTP_${httpStatus}`,
+          errorMessage: errBody.slice(0, 300),
+        };
+        globalLiveCallTracker.recordCall(entry);
+        throw new Error(`OpenAI Responses API error (${httpStatus}): ${errBody.slice(0, 300)}`);
+      }
+
+      const data: any = await response.json();
+      const usage = data.usage || {};
+      const inTokens = usage.input_tokens || usage.prompt_tokens || 0;
+      const outTokens = usage.output_tokens || usage.completion_tokens || 0;
+
+      const rawJsonText = extractTextFromResponsesOutput(data);
+      if (!rawJsonText) {
+        const entry: LiveCallLedgerEntry = {
+          operation: 'answer_generation',
+          attemptNumber,
+          modelId: 'gpt-5.6-luna',
+          gatewayRequestId: request.requestId,
+          openaiRequestId,
+          startTimestamp,
+          endTimestamp,
+          latencyMs,
+          httpStatus,
+          success: false,
+          errorClass: 'EMPTY_OUTPUT_TEXT',
+          errorMessage: 'Responses API returned no output text',
+        };
+        globalLiveCallTracker.recordCall(entry);
+        throw new Error('Responses API returned no output text');
+      }
+
+      const parsed = JSON.parse(rawJsonText);
+      const output: AnswerGenerationOutput = {
+        schema_version: '1.0',
+        status: 'ready',
+        answer: parsed.answer,
+        expressions: parsed.expressions,
+        coach_notes: parsed.coach_notes,
+        follow_up_question: parsed.follow_up_question,
+        provider_metadata: {
+          provider: 'openai',
+          model: 'gpt-5.6-luna',
+          style: request.requestedStyle,
+        },
+      };
+
+      const validation = validateAnswerGenerationOutput(output, request);
+      if (!validation.valid) {
+        const entry: LiveCallLedgerEntry = {
+          operation: 'answer_generation',
+          attemptNumber,
+          modelId: 'gpt-5.6-luna',
+          gatewayRequestId: request.requestId,
+          openaiRequestId,
+          startTimestamp,
+          endTimestamp,
+          latencyMs,
+          httpStatus,
+          success: false,
+          errorClass: 'CONTRACT_VALIDATION_ERROR',
+          errorMessage: validation.errors?.join('; '),
+          usage: {
+            inputTokens: inTokens,
+            outputTokens: outTokens,
+            totalTokens: inTokens + outTokens,
+          },
+        };
+        globalLiveCallTracker.recordCall(entry);
+        throw new Error(`AnswerGeneration contract validation failed: ${validation.errors?.join('; ')}`);
+      }
+
+      const entry: LiveCallLedgerEntry = {
+        operation: 'answer_generation',
+        attemptNumber,
+        modelId: 'gpt-5.6-luna',
+        gatewayRequestId: request.requestId,
+        openaiRequestId,
+        startTimestamp,
+        endTimestamp,
+        latencyMs,
+        httpStatus,
+        success: true,
+        usage: {
+          inputTokens: inTokens,
+          outputTokens: outTokens,
+          totalTokens: inTokens + outTokens,
+        },
+      };
+      globalLiveCallTracker.recordCall(entry);
+
+      return output;
+    } catch (err: any) {
+      if (httpStatus === 0) {
+        const latencyMs = Date.now() - startTime;
+        const endTimestamp = new Date().toISOString();
+        const entry: LiveCallLedgerEntry = {
+          operation: 'answer_generation',
+          attemptNumber,
+          modelId: 'gpt-5.6-luna',
+          gatewayRequestId: request.requestId,
+          openaiRequestId,
+          startTimestamp,
+          endTimestamp,
+          latencyMs,
+          httpStatus: 0,
+          success: false,
+          errorClass: 'NETWORK_OR_CLIENT_ERROR',
+          errorMessage: err.message,
+        };
+        globalLiveCallTracker.recordCall(entry);
+      }
+      throw err;
+    }
+  }
+}
+
+// =============================================================================
+// Provider 3: gpt-5.6-luna (PracticeAnalysis)
+// =============================================================================
+export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysisProvider {
+  public readonly providerName = 'openai';
+  public readonly modelId = 'gpt-5.6-luna';
+
+  private readonly apiKey: string | undefined;
+  private readonly baseUrl: string;
+  public readonly isLiveCallAuthorized: boolean;
+
+  constructor(config: ServerOpenAiConfig = {}) {
+    this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
+    this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
+    this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
+  }
+
+  async analyzePractice(request: PracticeAnalysisRequest): Promise<PracticeAnalysisOutput> {
+    if (!this.isLiveCallAuthorized) {
+      throw new Error(
+        'LIVE_CALL_UNAUTHORIZED: Live calls to gpt-5.6-luna (PracticeAnalysis) are prohibited in this milestone. Use gateway or fake adapters.'
+      );
+    }
+
+    if (!this.apiKey || !this.apiKey.trim()) {
+      throw new Error('SERVER_API_KEY_REQUIRED: OpenAI API key is missing in gateway process environment.');
+    }
+
+    const check = globalLiveCallTracker.canMakeCall('practice_analysis');
+    if (!check.allowed) {
+      throw new Error(check.reason);
+    }
+
+    const attemptNumber = check.attemptNumber;
+    globalLiveCallTracker.incrementAttempt('practice_analysis');
+
+    const startTime = Date.now();
+    const startTimestamp = new Date(startTime).toISOString();
+
+    const userContent = `Question (EN): ${request.presentedQuestionSnapshot.promptEn}\nQuestion (KO): ${request.presentedQuestionSnapshot.promptKo || ''}\nStandard Script: ${request.answerVersionUsed.answerText}\nUser's Spoken Practice: ${request.transcriptUsed.text}`;
+
+    const payload = {
+      model: 'gpt-5.6-luna',
+      input: [
+        { role: 'system', content: PRACTICE_ANALYSIS_SYSTEM_PROMPT },
+        { role: 'user', content: userContent },
+      ],
+      store: false,
+      reasoning: { effort: 'none' },
+      max_output_tokens: 1200,
+      text: {
+        format: {
+          type: 'json_schema',
+          name: 'practice_analysis',
+          strict: true,
+          schema: PRACTICE_ANALYSIS_JSON_SCHEMA,
+        },
+      },
+    };
+
+    let httpStatus = 0;
+    let openaiRequestId: string | undefined;
+
+    try {
+      const response = await fetch(`${this.baseUrl}/responses`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.apiKey}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      httpStatus = response.status;
+      openaiRequestId = response.headers.get('x-request-id') || undefined;
+      const latencyMs = Date.now() - startTime;
+      const endTimestamp = new Date().toISOString();
+
+      if (!response.ok) {
+        const errBody = await response.text();
+        const entry: LiveCallLedgerEntry = {
+          operation: 'practice_analysis',
+          attemptNumber,
+          modelId: 'gpt-5.6-luna',
+          gatewayRequestId: request.requestId,
+          openaiRequestId,
+          startTimestamp,
+          endTimestamp,
+          latencyMs,
+          httpStatus,
+          success: false,
+          errorClass: `HTTP_${httpStatus}`,
+          errorMessage: errBody.slice(0, 300),
+        };
+        globalLiveCallTracker.recordCall(entry);
+        throw new Error(`OpenAI Responses API error (${httpStatus}): ${errBody.slice(0, 300)}`);
+      }
+
+      const data: any = await response.json();
+      const usage = data.usage || {};
+      const inTokens = usage.input_tokens || usage.prompt_tokens || 0;
+      const outTokens = usage.output_tokens || usage.completion_tokens || 0;
+
+      const rawJsonText = extractTextFromResponsesOutput(data);
+      if (!rawJsonText) {
+        const entry: LiveCallLedgerEntry = {
+          operation: 'practice_analysis',
+          attemptNumber,
+          modelId: 'gpt-5.6-luna',
+          gatewayRequestId: request.requestId,
+          openaiRequestId,
+          startTimestamp,
+          endTimestamp,
+          latencyMs,
+          httpStatus,
+          success: false,
+          errorClass: 'EMPTY_OUTPUT_TEXT',
+          errorMessage: 'Responses API returned no output text',
+        };
+        globalLiveCallTracker.recordCall(entry);
+        throw new Error('Responses API returned no output text');
+      }
+
+      const parsed = JSON.parse(rawJsonText);
+      const output: PracticeAnalysisOutput = {
+        schema_version: '1.0',
+        status: 'ready',
+        question_fit: parsed.question_fit,
+        evidence_backed_corrections: parsed.evidence_backed_corrections || [],
+        better_expressions: parsed.better_expressions || [],
+        next_practice_suggestion: parsed.next_practice_suggestion,
+        provider_metadata: {
+          provider: 'openai',
+          model: 'gpt-5.6-luna',
+        },
+      };
+
+      const validation = validatePracticeAnalysisOutput(output, request);
+      if (!validation.valid) {
+        const entry: LiveCallLedgerEntry = {
+          operation: 'practice_analysis',
+          attemptNumber,
+          modelId: 'gpt-5.6-luna',
+          gatewayRequestId: request.requestId,
+          openaiRequestId,
+          startTimestamp,
+          endTimestamp,
+          latencyMs,
+          httpStatus,
+          success: false,
+          errorClass: 'CONTRACT_VALIDATION_ERROR',
+          errorMessage: validation.errors?.join('; '),
+          usage: {
+            inputTokens: inTokens,
+            outputTokens: outTokens,
+            totalTokens: inTokens + outTokens,
+          },
+        };
+        globalLiveCallTracker.recordCall(entry);
+        throw new Error(`PracticeAnalysis contract validation failed: ${validation.errors?.join('; ')}`);
+      }
+
+      const entry: LiveCallLedgerEntry = {
+        operation: 'practice_analysis',
+        attemptNumber,
+        modelId: 'gpt-5.6-luna',
+        gatewayRequestId: request.requestId,
+        openaiRequestId,
+        startTimestamp,
+        endTimestamp,
+        latencyMs,
+        httpStatus,
+        success: true,
+        usage: {
+          inputTokens: inTokens,
+          outputTokens: outTokens,
+          totalTokens: inTokens + outTokens,
+        },
+      };
+      globalLiveCallTracker.recordCall(entry);
+
+      return output;
+    } catch (err: any) {
+      if (httpStatus === 0) {
+        const latencyMs = Date.now() - startTime;
+        const endTimestamp = new Date().toISOString();
+        const entry: LiveCallLedgerEntry = {
+          operation: 'practice_analysis',
+          attemptNumber,
+          modelId: 'gpt-5.6-luna',
+          gatewayRequestId: request.requestId,
+          openaiRequestId,
+          startTimestamp,
+          endTimestamp,
+          latencyMs,
+          httpStatus: 0,
+          success: false,
+          errorClass: 'NETWORK_OR_CLIENT_ERROR',
+          errorMessage: err.message,
+        };
+        globalLiveCallTracker.recordCall(entry);
+      }
+      throw err;
+    }
+  }
+}

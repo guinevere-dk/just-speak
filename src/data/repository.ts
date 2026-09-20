@@ -15,6 +15,7 @@ import {
   SessionType,
   StoryInputType,
   UserQuestionNote,
+  QuestionLearningRecord,
 } from '../domain/types';
 import {
   computePracticeSummary,
@@ -724,4 +725,67 @@ export async function createAudioAsset(
     ]
   );
   return asset;
+}
+
+export async function saveQuestionLearningRecord(
+  db: IDatabase,
+  record: QuestionLearningRecord
+): Promise<QuestionLearningRecord> {
+  await db.runAsync(
+    `INSERT INTO question_learning_records (
+      id, note_id, question_variant_id, audio_asset_id, answer_version_id,
+      practice_session_id, practice_attempt_id, transcript_raw,
+      answer_generation_json, practice_analysis_json, created_at, completed_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+    [
+      record.id,
+      record.note_id,
+      record.question_variant_id,
+      record.audio_asset_id,
+      record.answer_version_id,
+      record.practice_session_id,
+      record.practice_attempt_id,
+      record.transcript_raw,
+      record.answer_generation_json,
+      record.practice_analysis_json,
+      record.created_at,
+      record.completed_at,
+    ]
+  );
+  return record;
+}
+
+export async function getLatestLearningRecordByNote(
+  db: IDatabase,
+  noteId: string
+): Promise<QuestionLearningRecord | null> {
+  return await db.getFirstAsync<QuestionLearningRecord>(
+    `SELECT * FROM question_learning_records
+     WHERE note_id = ?
+     ORDER BY completed_at DESC
+     LIMIT 1;`,
+    [noteId]
+  );
+}
+
+export async function getLearningRecordsByNote(
+  db: IDatabase,
+  noteId: string
+): Promise<QuestionLearningRecord[]> {
+  return await db.getAllAsync<QuestionLearningRecord>(
+    `SELECT * FROM question_learning_records
+     WHERE note_id = ?
+     ORDER BY completed_at DESC;`,
+    [noteId]
+  );
+}
+
+export async function getLearningRecordById(
+  db: IDatabase,
+  id: string
+): Promise<QuestionLearningRecord | null> {
+  return await db.getFirstAsync<QuestionLearningRecord>(
+    `SELECT * FROM question_learning_records WHERE id = ?;`,
+    [id]
+  );
 }

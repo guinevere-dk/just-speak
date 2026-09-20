@@ -7,6 +7,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import * as os from 'os';
 import {
   buildCanonicalModelEvidenceLedger,
   writeCanonicalModelEvidenceLedger,
@@ -134,23 +135,28 @@ describe('P1B Model Evidence Ledger & Challenger Forensics', () => {
     });
 
     test('Ledger extracts data strictly from run snapshots and does not mix V1 and V2 contracts', () => {
-      const { filePath, snapshot } = writeCanonicalModelEvidenceLedger(artifactsDir);
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'p1b-ledger-test-'));
+      try {
+        const { filePath, snapshot } = writeCanonicalModelEvidenceLedger(artifactsDir, tempDir);
 
-      expect(fs.existsSync(filePath)).toBe(true);
-      expect(snapshot.total_entries).toBeGreaterThanOrEqual(18);
-      expect(snapshot.cumulative_observed_spend_usd).toBe(0.12704);
-      expect(snapshot.stage1_hard_cap_usd).toBe(2.00);
+        expect(fs.existsSync(filePath)).toBe(true);
+        expect(snapshot.total_entries).toBeGreaterThanOrEqual(18);
+        expect(snapshot.cumulative_observed_spend_usd).toBe(0.12704);
+        expect(snapshot.stage1_hard_cap_usd).toBe(2.00);
 
-      // Verify V1 vs V2 separation
-      const v2GenEntries = snapshot.entries.filter(e => e.operation === 'answer_generation' && e.contract_version === 'v2');
-      const v1GenEntries = snapshot.entries.filter(e => e.operation === 'answer_generation' && e.contract_version === 'v1');
+        // Verify V1 vs V2 separation
+        const v2GenEntries = snapshot.entries.filter(e => e.operation === 'answer_generation' && e.contract_version === 'v2');
+        const v1GenEntries = snapshot.entries.filter(e => e.operation === 'answer_generation' && e.contract_version === 'v1');
 
-      expect(v2GenEntries.length).toBeGreaterThan(0);
-      for (const entry of v2GenEntries) {
-        expect(entry.contract_version).toBe('v2');
-      }
-      for (const entry of v1GenEntries) {
-        expect(entry.contract_version).toBe('v1');
+        expect(v2GenEntries.length).toBeGreaterThan(0);
+        for (const entry of v2GenEntries) {
+          expect(entry.contract_version).toBe('v2');
+        }
+        for (const entry of v1GenEntries) {
+          expect(entry.contract_version).toBe('v1');
+        }
+      } finally {
+        fs.rmSync(tempDir, { recursive: true, force: true });
       }
     });
 

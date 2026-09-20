@@ -29,6 +29,13 @@ export type FakeProviderMode = 'normal' | 'disconnected' | 'simulate_failure' | 
 export interface FakeProviderConfig {
   mode?: FakeProviderMode;
   simulatedLatencyMs?: number;
+  asrFailureCount?: number;
+  answerGenFailureCount?: number;
+  practiceAnalysisFailureCount?: number;
+  asrMode?: FakeProviderMode;
+  answerGenMode?: FakeProviderMode;
+  practiceAnalysisMode?: FakeProviderMode;
+  customTranscript?: string;
 }
 
 export class FakeAiQualityProvider
@@ -37,14 +44,37 @@ export class FakeAiQualityProvider
   public readonly providerName = 'fake-deterministic-provider';
   private mode: FakeProviderMode;
   private latencyMs: number;
+  public asrCalls = 0;
+  public answerGenCalls = 0;
+  public practiceAnalysisCalls = 0;
+  public asrFailureCount = 0;
+  public answerGenFailureCount = 0;
+  public practiceAnalysisFailureCount = 0;
+  public asrMode?: FakeProviderMode;
+  public answerGenMode?: FakeProviderMode;
+  public practiceAnalysisMode?: FakeProviderMode;
+  public customTranscript?: string;
 
   constructor(config: FakeProviderConfig = {}) {
     this.mode = config.mode || 'normal';
     this.latencyMs = config.simulatedLatencyMs ?? 50;
+    this.asrFailureCount = config.asrFailureCount ?? 0;
+    this.answerGenFailureCount = config.answerGenFailureCount ?? 0;
+    this.practiceAnalysisFailureCount = config.practiceAnalysisFailureCount ?? 0;
+    this.asrMode = config.asrMode;
+    this.answerGenMode = config.answerGenMode;
+    this.practiceAnalysisMode = config.practiceAnalysisMode;
+    this.customTranscript = config.customTranscript;
   }
 
   public setMode(mode: FakeProviderMode) {
     this.mode = mode;
+  }
+
+  public resetCounts() {
+    this.asrCalls = 0;
+    this.answerGenCalls = 0;
+    this.practiceAnalysisCalls = 0;
   }
 
   private createTelemetry(
@@ -70,7 +100,20 @@ export class FakeAiQualityProvider
 
   // A. Transcription
   async transcribe(request: TranscriptionRequest): Promise<TranscriptionOutput> {
-    if (this.mode === 'disconnected') {
+    this.asrCalls++;
+    const effectiveMode = this.asrMode ?? this.mode;
+
+    if (this.asrFailureCount > 0) {
+      this.asrFailureCount--;
+      return {
+        schema_version: '1.0',
+        status: 'failed',
+        error_message: 'Simulated transient transcription error',
+        telemetry: this.createTelemetry('transcription', 'failure'),
+      };
+    }
+
+    if (effectiveMode === 'disconnected') {
       return {
         schema_version: '1.0',
         status: 'PROVIDER_NOT_CONNECTED',
@@ -78,7 +121,7 @@ export class FakeAiQualityProvider
       };
     }
 
-    if (this.mode === 'simulate_failure') {
+    if (effectiveMode === 'simulate_failure') {
       return {
         schema_version: '1.0',
         status: 'failed',
@@ -88,17 +131,19 @@ export class FakeAiQualityProvider
     }
 
     // Normal mock transcription
+    const transcriptText =
+      this.customTranscript || 'I planned to go to Italy for my honeymoon, but due to COVID-19, we postponed it.';
+
     return {
       schema_version: '1.0',
       status: 'ready',
-      transcript_raw: 'I planned to go to Italy for my honeymoon, but due to COVID-19, we postponed it.',
+      transcript_raw: transcriptText,
       detected_language_segments: [
-        { language: 'en', text: 'I planned to go to Italy for my honeymoon,' },
-        { language: 'en', text: 'but due to COVID-19, we postponed it.' },
+        { language: 'en', text: transcriptText },
       ],
       provider_metadata: {
         provider: this.providerName,
-        model: 'fake-spike-asr-v1',
+        model: 'gpt-transcribe',
         requestId: request.requestId,
       },
       telemetry: this.createTelemetry('transcription', 'success'),
@@ -107,7 +152,20 @@ export class FakeAiQualityProvider
 
   // B. AnswerGeneration
   async generateAnswer(request: AnswerGenerationRequest): Promise<AnswerGenerationOutput> {
-    if (this.mode === 'disconnected') {
+    this.answerGenCalls++;
+    const effectiveMode = this.answerGenMode ?? this.mode;
+
+    if (this.answerGenFailureCount > 0) {
+      this.answerGenFailureCount--;
+      return {
+        schema_version: '1.0',
+        status: 'failed',
+        error_message: 'Simulated transient generation error',
+        telemetry: this.createTelemetry('answer_generation', 'failure'),
+      };
+    }
+
+    if (effectiveMode === 'disconnected') {
       return {
         schema_version: '1.0',
         status: 'PROVIDER_NOT_CONNECTED',
@@ -115,7 +173,7 @@ export class FakeAiQualityProvider
       };
     }
 
-    if (this.mode === 'simulate_failure') {
+    if (effectiveMode === 'simulate_failure') {
       return {
         schema_version: '1.0',
         status: 'failed',
@@ -124,7 +182,7 @@ export class FakeAiQualityProvider
       };
     }
 
-    if (this.mode === 'simulate_malformed') {
+    if (effectiveMode === 'simulate_malformed') {
       // 4 expressions violating contract
       return {
         schema_version: '1.0',
@@ -188,7 +246,7 @@ export class FakeAiQualityProvider
       ],
       provider_metadata: {
         provider: this.providerName,
-        model: 'fake-spike-gen-v1',
+        model: 'gpt-5.6-luna',
         style: request.requestedStyle,
       },
       telemetry: this.createTelemetry('answer_generation', 'success'),
@@ -197,7 +255,20 @@ export class FakeAiQualityProvider
 
   // C. PracticeAnalysis
   async analyzePractice(request: PracticeAnalysisRequest): Promise<PracticeAnalysisOutput> {
-    if (this.mode === 'disconnected') {
+    this.practiceAnalysisCalls++;
+    const effectiveMode = this.practiceAnalysisMode ?? this.mode;
+
+    if (this.practiceAnalysisFailureCount > 0) {
+      this.practiceAnalysisFailureCount--;
+      return {
+        schema_version: '1.0',
+        status: 'failed',
+        error_message: 'Simulated transient practice analysis error',
+        telemetry: this.createTelemetry('practice_analysis', 'failure'),
+      };
+    }
+
+    if (effectiveMode === 'disconnected') {
       return {
         schema_version: '1.0',
         status: 'PROVIDER_NOT_CONNECTED',
@@ -205,7 +276,7 @@ export class FakeAiQualityProvider
       };
     }
 
-    if (this.mode === 'simulate_failure') {
+    if (effectiveMode === 'simulate_failure') {
       return {
         schema_version: '1.0',
         status: 'failed',
@@ -241,7 +312,7 @@ export class FakeAiQualityProvider
       next_practice_suggestion: '질문에 대한 핵심 이유를 1문장 더 덧붙여 말하는 연습을 해보세요.',
       provider_metadata: {
         provider: this.providerName,
-        model: 'fake-spike-eval-v1',
+        model: 'gpt-5.6-luna',
       },
       telemetry: this.createTelemetry('practice_analysis', 'success'),
     };

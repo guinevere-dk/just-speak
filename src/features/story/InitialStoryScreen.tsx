@@ -22,6 +22,12 @@ import { FileStorageService } from '../../services/fileStorage';
 import { resolveScriptSourceType } from '../../domain/practiceRules';
 import { DisconnectedAnalysisProvider } from '../../services/aiContract';
 import { DEV_SAMPLE_ANSWERS } from '../../data/seedData';
+import {
+  executeLearningPipeline,
+  LearningPipelineResult,
+  PipelineError,
+} from '../../services/learningPipelineService';
+import { createGatewayAiProviders } from '../../ai/adapters/gatewayAiProvider';
 
 interface InitialStoryScreenProps {
   db: IDatabase;
@@ -58,6 +64,12 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [recordedAsset, setRecordedAsset] = useState<AudioAsset | null>(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+
+  // Vertical Slice Pipeline state
+  const [isPipelineRunning, setIsPipelineRunning] = useState(false);
+  const [pipelineProgress, setPipelineProgress] = useState<string | null>(null);
+  const [pipelineError, setPipelineError] = useState<PipelineError | null>(null);
+  const [pipelineResult, setPipelineResult] = useState<LearningPipelineResult | null>(null);
 
   // Loading / saving
   const [isSaving, setIsSaving] = useState(false);
@@ -176,6 +188,52 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
       requestedStyle: 'simple',
     });
     setAiNotice(`[${result.status}] ${result.error_message}`);
+  };
+
+  const handleExecutePipeline = async () => {
+    if (!recordedAsset) {
+      Alert.alert('녹음 필요', '먼저 마이크로 처음 이야기를 녹음해주세요.');
+      return;
+    }
+
+    setPipelineError(null);
+    setPipelineProgress('학습 파이프라인 초기화 중...');
+    setIsPipelineRunning(true);
+
+    try {
+      const result = await executeLearningPipeline({
+        db,
+        userId,
+        family,
+        variant,
+        audioAsset: recordedAsset,
+        requestedStyle: 'simple',
+        providers: createGatewayAiProviders('http://127.0.0.1:3000'),
+        onProgress: (_stage, message) => {
+          setPipelineProgress(message);
+        },
+      });
+
+      persistedRef.current = true;
+      setPipelineResult(result);
+      if (result.answerGeneration.answer) {
+        setScriptText(result.answerGeneration.answer);
+        setScriptSourceType('ai_generated');
+      }
+      if (result.transcriptRaw.text) {
+        setStoryText(result.transcriptRaw.text);
+      }
+      setAiNotice('AI 분석 및 추천 대본이 성공적으로 생성되어 로컬에 저장되었습니다.');
+    } catch (err: any) {
+      if (err instanceof PipelineError) {
+        setPipelineError(err);
+      } else {
+        setPipelineError(new PipelineError('recording_error', err.message || String(err)));
+      }
+    } finally {
+      setIsPipelineRunning(false);
+      setPipelineProgress(null);
+    }
   };
 
   const handleSaveAndProceed = async () => {
@@ -317,6 +375,128 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                       <Text style={styles.reRecordText}>다시 녹음</Text>
                     </TouchableOpacity>
                   </View>
+
+                  {/* Vertical Slice Pipeline Trigger */}
+                  <TouchableOpacity
+                    style={[styles.pipelineButton, isPipelineRunning && styles.disabledButton]}
+                    onPress={handleExecutePipeline}
+                    disabled={isPipelineRunning}
+                    accessibilityRole="button"
+                    accessibilityLabel="AI 학습 파이프라인 실행"
+                  >
+                    {isPipelineRunning ? (
+                      <ActivityIndicator color="#FFFFFF" size="small" />
+                    ) : (
+                      <Text style={styles.pipelineButtonText}>
+                        ⚡ AI 분석 및 추천 대본 생성 (전사+대본+분석)
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+
+                  {/* Progress Indicator */}
+                  {isPipelineRunning && pipelineProgress ? (
+                    <View style={styles.pipelineLoadingBox}>
+                      <ActivityIndicator size="small" color="#4F46E5" />
+                      <Text style={styles.pipelineProgressText}>{pipelineProgress}</Text>
+                    </View>
+                  ) : null}
+
+                  {/* Error Box */}
+                  {pipelineError ? (
+                    <View style={styles.pipelineErrorBox}>
+                      <Text style={styles.pipelineErrorTitle}>
+                        ⚠️ [{pipelineError.stage}] 실패
+                      </Text>
+                      <Text style={styles.pipelineErrorText}>{pipelineError.message}</Text>
+                      <TouchableOpacity
+                        style={styles.retryButton}
+                        onPress={handleExecutePipeline}
+                        accessibilityRole="button"
+                        accessibilityLabel="재시도"
+                      >
+                        <Text style={styles.retryButtonText}>🔄 다시 시도하기 (최대 1회 자동 재시도 정책)</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : null}
+
+                  {/* Completed Slice Result Card */}
+                  {pipelineResult ? (
+                    <View style={styles.pipelineResultCard}>
+                      <Text style={styles.pipelineResultHeader}>
+                        🎉 AI 학습 파이프라인 완료 (로컬 DB 영구 저장됨)
+                      </Text>
+
+                      {/* 1. Transcript */}
+                      <View style={styles.sliceSection}>
+                        <Text style={styles.sliceSectionLabel}>🎙️ 전사된 내 발화 (TranscriptRaw)</Text>
+                        <Text style={styles.sliceTranscriptText}>
+                          {pipelineResult.transcriptRaw.text}
+                        </Text>
+                      </View>
+
+                      {/* 2. Recommended Answer */}
+                      <View style={styles.sliceSection}>
+                        <Text style={styles.sliceSectionLabel}>✨ 추천 답변 대본 (gpt-5.6-luna)</Text>
+                        <Text style={styles.sliceAnswerText}>
+                          {pipelineResult.answerGeneration.answer}
+                        </Text>
+                      </View>
+
+                      {/* 3. Key Expressions */}
+                      {pipelineResult.answerGeneration.expressions &&
+                      pipelineResult.answerGeneration.expressions.length > 0 ? (
+                        <View style={styles.sliceSection}>
+                          <Text style={styles.sliceSectionLabel}>💡 핵심 추천 표현</Text>
+                          {pipelineResult.answerGeneration.expressions.map((expr, i) => (
+                            <View key={i} style={styles.exprCard}>
+                              <Text style={styles.exprEng}>{expr.english_expression}</Text>
+                              <Text style={styles.exprKo}>{expr.meaning_ko}</Text>
+                              <Text style={styles.exprUsage}>예: {expr.usage_example}</Text>
+                            </View>
+                          ))}
+                        </View>
+                      ) : null}
+
+                      {/* 4. Practice Analysis Feedback */}
+                      <View style={styles.sliceSection}>
+                        <Text style={styles.sliceSectionLabel}>
+                          🔍 발화 텍스트 분석 & 피드백 (PracticeAnalysis)
+                        </Text>
+                        <Text style={{ fontSize: 12, color: '#64748b', marginBottom: 6 }}>
+                          ※ 전사 텍스트 기반 피드백입니다. (정밀 발음/음향 분석은 MVP 범위 외)
+                        </Text>
+                        <View style={styles.fitBadgeRow}>
+                          <Text style={styles.fitBadgeLabel}>질문 적합도:</Text>
+                          <View style={styles.fitBadge}>
+                            <Text style={styles.fitBadgeText}>
+                              {pipelineResult.practiceAnalysis.question_fit}
+                            </Text>
+                          </View>
+                        </View>
+                        {pipelineResult.practiceAnalysis.evidence_backed_corrections?.map((c, i) => (
+                          <View key={i} style={styles.correctionCard}>
+                            <Text style={styles.correctionKind}>[{c.kind}] "{c.original_quote}"</Text>
+                            <Text style={styles.correctionSuggested}>→ {c.suggested_correction}</Text>
+                            <Text style={styles.correctionReason}>{c.reason_ko}</Text>
+                          </View>
+                        ))}
+                        {pipelineResult.practiceAnalysis.next_practice_suggestion ? (
+                          <Text style={styles.nextPracticeText}>
+                            👉 다음 팁: {pipelineResult.practiceAnalysis.next_practice_suggestion}
+                          </Text>
+                        ) : null}
+                      </View>
+
+                      <TouchableOpacity
+                        style={styles.proceedNoteBtn}
+                        onPress={() => onStorySaved(pipelineResult.note.id)}
+                        accessibilityRole="button"
+                        accessibilityLabel="답변노트로 이동"
+                      >
+                        <Text style={styles.proceedNoteBtnText}>답변노트에서 10회 읽기 시작하기 →</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : null}
                 </View>
               ) : (
                 <TouchableOpacity
@@ -688,6 +868,191 @@ const styles = StyleSheet.create({
   saveButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
+    fontWeight: '700',
+  },
+  pipelineButton: {
+    backgroundColor: '#4F46E5',
+    marginTop: 12,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  pipelineButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  pipelineLoadingBox: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EEF2FF',
+    padding: 10,
+    borderRadius: 8,
+  },
+  pipelineProgressText: {
+    marginLeft: 8,
+    fontSize: 13,
+    color: '#4338CA',
+    fontWeight: '600',
+  },
+  pipelineErrorBox: {
+    marginTop: 10,
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FCA5A5',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 12,
+  },
+  pipelineErrorTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#DC2626',
+    marginBottom: 4,
+  },
+  pipelineErrorText: {
+    fontSize: 12,
+    color: '#991B1B',
+    lineHeight: 18,
+    marginBottom: 8,
+  },
+  retryButton: {
+    backgroundColor: '#DC2626',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    alignSelf: 'flex-start',
+  },
+  retryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  pipelineResultCard: {
+    marginTop: 14,
+    backgroundColor: '#F0FDF4',
+    borderColor: '#86EFAC',
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 14,
+  },
+  pipelineResultHeader: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#166534',
+    marginBottom: 12,
+  },
+  sliceSection: {
+    marginBottom: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  sliceSectionLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#4B5563',
+    marginBottom: 6,
+  },
+  sliceTranscriptText: {
+    fontSize: 14,
+    color: '#1F2937',
+    lineHeight: 20,
+    fontStyle: 'italic',
+  },
+  sliceAnswerText: {
+    fontSize: 14,
+    color: '#1E40AF',
+    lineHeight: 21,
+    fontWeight: '500',
+  },
+  exprCard: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 6,
+    padding: 8,
+    marginBottom: 6,
+  },
+  exprEng: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#4338CA',
+  },
+  exprKo: {
+    fontSize: 12,
+    color: '#4B5563',
+    marginTop: 2,
+  },
+  exprUsage: {
+    fontSize: 11,
+    color: '#6B7280',
+    marginTop: 2,
+    fontStyle: 'italic',
+  },
+  fitBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  fitBadgeLabel: {
+    fontSize: 12,
+    color: '#4B5563',
+    marginRight: 6,
+  },
+  fitBadge: {
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  fitBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#15803D',
+  },
+  correctionCard: {
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
+    borderWidth: 1,
+    borderRadius: 6,
+    padding: 8,
+    marginBottom: 6,
+  },
+  correctionKind: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#B45309',
+  },
+  correctionSuggested: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#15803D',
+    marginTop: 2,
+  },
+  correctionReason: {
+    fontSize: 11,
+    color: '#4B5563',
+    marginTop: 2,
+  },
+  nextPracticeText: {
+    fontSize: 12,
+    color: '#1E40AF',
+    marginTop: 6,
+    fontWeight: '600',
+  },
+  proceedNoteBtn: {
+    backgroundColor: '#16A34A',
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  proceedNoteBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14,
     fontWeight: '700',
   },
 });
