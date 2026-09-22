@@ -2,11 +2,11 @@
 
 ## P3-PRACTICE-03A 업데이트 (2026-09-22)
 
-- **P3_PRACTICE03A_PARTIAL**: 연습별 전사/분석 영속화, 명시적 시작·재시도, 과거 대본 계보, 도움 여부, baseline 유무별 코칭 구현.
+- **P3_PRACTICE03A_DEVICE_LOCKED**: 연습별 전사/분석 영속화, 명시적 시작·재시도, 과거 대본 계보, 도움 여부, baseline 유무별 코칭 구현 및 새 실물 오디오 경로 검증.
 - DB v4: 기존 P3 v2 및 기기에 설치되어 있던 초안 v3 분석을 보존. 성공한 전사는 새 분석 계약에서도 재사용.
-- TypeScript 통과, 외부 통신 차단·저장된 P1B 스냅샷 재생 조건에서 425개 테스트 통과. 일반 테스트의 기존 모델 접근성 실패는 별도 보고.
-- 새 Release APK 업데이트 설치 및 기기 강제 종료 후 결과 텍스트 31개 동일 복원 확인. 기존 ASR 재사용으로 분석만 1회, 재열람 추가 호출 0회.
-- **남은 조건**: 새 사용자 녹음 1건의 실제 오디오 업로드·mock ASR 실물 증명. 준비 응답 대기. PASS 태그 미생성, Live NOT_READY.
+- 기본 `npm test`는 오프라인: 30개 스위트, 423개 통과, 현재 공급사 접근성 확인 2개 스킵, 외부 fetch 시도 0. 온라인 접근성 확인은 별도 명시적 명령에서만 실행하며 이 작업에서는 수행하지 않음.
+- 새 실물 마이크 녹음 `att_spk_muckch32_xye7je3`의 242,158바이트가 `audio/m4a` multipart로 mock gateway에 도착. mock ASR 1회와 별도 PracticeAnalysis 1회, AnswerGeneration 0회. 대본 열람이 기록되어 `ASSISTED_RECALL`로 정확히 표시.
+- 새 결과는 기기 강제 종료·콜드 실행 후 32개 화면 텍스트 노드가 동일하게 복원되고, 저장된 피드백 재열람 시 추가 게이트웨이 호출 0회. Live 호출·과금 0. 다음 `P3-PRACTICE-03B-LIVE-VERIFY = READY` (별도 승인 전 실호출 없음).
 - 상세 증거와 첫 전체 테스트의 외부 메타데이터 조회 시도 편차: [P3-03A 보고서](P3_PRACTICE_03A_RECALL_ANALYSIS_OFFLINE.md).
 
 - **최종 업데이트**: 2026-09-19
@@ -110,4 +110,3 @@
 
 ## 7. 다음 작업 (Next Step)
 - 프로덕션 배포용 백엔드 게이트웨이 인프라 설계 및 Stage 2 Human Review 착수.
-

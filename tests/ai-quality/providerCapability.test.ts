@@ -7,12 +7,14 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {
   checkProviderCapabilities,
-  saveProviderCapabilitySnapshot,
-  queryDeepSeekModels,
   TARGET_OPENAI_MODELS,
   TARGET_ANTHROPIC_MODELS,
   TARGET_DEEPSEEK_MODELS,
 } from '../../src/ai/benchmark/providerCapability';
+
+// This suite is included in default Jest discovery, but account/network checks
+// require an explicit opt-in. Offline tests below still run on every npm test.
+const onlineOnly = process.env.RUN_ONLINE_PROVIDER_CAPABILITY === '1' ? test : test.skip;
 
 describe('JM-P1B Provider Capability & Model Availability Detector', () => {
   test('Target candidate models are strictly defined per 2026-09-19 documentation', () => {
@@ -34,7 +36,7 @@ describe('JM-P1B Provider Capability & Model Availability Detector', () => {
     ]);
   });
 
-  test('Evaluates real or saved snapshot confirming target models are ACTIVE and visible', async () => {
+  onlineOnly('ONLINE ONLY: queries current provider model accessibility', async () => {
     const snapshot = await checkProviderCapabilities();
 
     expect(snapshot.schema_version).toBe('1.0.0');
@@ -84,7 +86,7 @@ describe('JM-P1B Provider Capability & Model Availability Detector', () => {
     }
   });
 
-  test('DeepSeek capability check gracefully handles missing credential without throwing', async () => {
+  onlineOnly('ONLINE ONLY: DeepSeek capability check handles missing credential', async () => {
     const snapshot = await checkProviderCapabilities();
     expect(snapshot.deepseek).toBeDefined();
 

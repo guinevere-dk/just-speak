@@ -4,7 +4,7 @@
 
 `recallAnalysisService`는 저장된 PracticeAttempt ID에서 과거 질문·AnswerVersion·오디오·도움 여부를 조회한다. 현재 대본 포인터를 사용하지 않는다. 전사와 PracticeAnalysis는 별도 호출이며, 전사 성공을 먼저 `practice_attempt_analyses`에 저장한다. 사용자 명시적 시작/재시도만 호출을 발생시키고, 완료 결과의 열람은 호출 없이 복원한다.
 
-DB v4는 분석 계약별 `(practice_attempt_id, analysis_schema_version)` 유일성, 완료 결과/전사 불변 트리거, 동시 실행 소유권 및 오류 단계를 추가한다. 기존 초안 v3 행은 원래 계약 버전 그대로 보존한다. 기존 전사 계약 1.0 성공은 분석 계약 1.1에서도 재사용한다. 상세 구조·검증·아직 남은 실물 업로드 증명은 [P3-03A 보고서](P3_PRACTICE_03A_RECALL_ANALYSIS_OFFLINE.md)를 참조한다.
+DB v4는 분석 계약별 `(practice_attempt_id, analysis_schema_version)` 유일성, 완료 결과/전사 불변 트리거, 동시 실행 소유권 및 오류 단계를 추가한다. 기존 초안 v3 행은 원래 계약 버전 그대로 보존한다. 기존 전사 계약 1.0 성공은 분석 계약 1.1에서도 재사용한다. 새 실물 녹음의 mock multipart ASR·분석 및 콜드 복원 증거는 [P3-03A 보고서](P3_PRACTICE_03A_RECALL_ANALYSIS_OFFLINE.md)를 참조한다. 기본 Jest 회귀 테스트는 외부 fetch를 차단하고 현재 공급사 접근성 테스트를 스킵하며, 그 온라인 검사는 별도 명시적 명령으로만 실행한다.
 
 이 문서는 JM-P0 지시서에 따라 확정된 engineering decision과 데이터 모델, 파일 시스템 아키텍처를 정의한다.
 
