@@ -16,6 +16,8 @@ import {
   StoryInputType,
   UserQuestionNote,
   QuestionLearningRecord,
+  AttemptAnalysisStatus,
+  PracticeAttemptAnalysis,
 } from '../domain/types';
 import {
   computePracticeSummary,
@@ -807,4 +809,43 @@ export async function getLearningRecordById(
     `SELECT * FROM question_learning_records WHERE id = ?;`,
     [id]
   );
+}
+
+/** Insert-only: a repeated start must never erase a successful stage. */
+export async function savePracticeAttemptAnalysis(db: IDatabase, a: PracticeAttemptAnalysis): Promise<PracticeAttemptAnalysis> {
+  await db.runAsync(
+    `INSERT INTO practice_attempt_analyses
+     (id,practice_attempt_id,answer_version_id,recall_transcript_raw,transcription_schema_version,
+      practice_analysis_json,analysis_schema_version,status,error_message,created_at,updated_at,completed_at,error_stage,run_owner)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(practice_attempt_id,analysis_schema_version) DO NOTHING;`,
+    [a.id,a.practice_attempt_id,a.answer_version_id,a.recall_transcript_raw,a.transcription_schema_version,
+     a.practice_analysis_json,a.analysis_schema_version,a.status,a.error_message,a.created_at,a.updated_at,
+     a.completed_at,a.error_stage,a.run_owner]);
+  return (await getPracticeAttemptAnalysis(db,a.practice_attempt_id,a.analysis_schema_version))!;
+}
+
+export async function getPracticeAttemptAnalysis(db: IDatabase, attemptId: string, version = '1.1'): Promise<PracticeAttemptAnalysis | null> {
+  return db.getFirstAsync<PracticeAttemptAnalysis>(
+    'SELECT * FROM practice_attempt_analyses WHERE practice_attempt_id = ? AND analysis_schema_version = ?;', [attemptId,version]);
+}
+
+export async function getPracticeAttemptAnalysesForNote(db: IDatabase, noteId: string): Promise<PracticeAttemptAnalysis[]> {
+  return db.getAllAsync<PracticeAttemptAnalysis>(
+    `SELECT pa.* FROM practice_attempt_analyses pa JOIN practice_attempts a ON pa.practice_attempt_id = a.id
+     JOIN practice_sessions s ON a.session_id = s.id WHERE s.note_id = ? AND pa.analysis_schema_version = '1.1'
+     ORDER BY pa.created_at DESC;`, [noteId]);
+}
+
+export async function updatePracticeAttemptAnalysisStatus(
+  db: IDatabase, attemptId: string, status: AttemptAnalysisStatus,
+  updates: Partial<Pick<PracticeAttemptAnalysis, 'recall_transcript_raw' | 'practice_analysis_json' |
+    'error_message' | 'error_stage' | 'completed_at' | 'transcription_schema_version'>> = {}
+): Promise<void> {
+  const keys = Object.keys(updates) as (keyof typeof updates)[];
+  const allowed = ['recall_transcript_raw','practice_analysis_json','error_message','error_stage','completed_at','transcription_schema_version'];
+  if (keys.some(k => !allowed.includes(k))) throw new Error('Unsupported analysis update');
+  await db.runAsync(
+    `UPDATE practice_attempt_analyses SET status = ?, updated_at = ?${status === 'completed' ? ', run_owner = NULL' : ''}${keys.map(k => ', ' + k + ' = ?').join('')}
+     WHERE practice_attempt_id = ? AND analysis_schema_version = '1.1' AND status != 'completed';`,
+    [status,new Date().toISOString(),...keys.map(k => updates[k]),attemptId]);
 }

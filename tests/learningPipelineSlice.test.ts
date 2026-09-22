@@ -1,3 +1,4 @@
+jest.mock('expo-file-system/legacy', () => require('./helpers/mockNativeUpload'));
 /**
  * tests/learningPipelineSlice.test.ts
  * P2-MVP-VS-01 End-to-End Vertical Slice Automated Test Suite

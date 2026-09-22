@@ -70,28 +70,11 @@ export class GatewayTranscriptionProvider implements TranscriptionProvider {
 
         return JSON.parse(uploadResult.body) as TranscriptionOutput;
       } catch (uploadErr: any) {
-        // If native uploadAsync failed, try JSON fallback before throwing
-        console.warn('Native uploadAsync failed, trying JSON fallback:', uploadErr);
+        throw new Error('Gateway audio upload failed');
       }
     }
 
-    // 2. Fetch JSON fallback (used in test runners or when uploadAsync is unavailable)
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(request),
-      });
-
-      if (!response.ok) {
-        const errBody = await response.text();
-        throw new Error(`Gateway ASR error [HTTP ${response.status}]: ${errBody}`);
-      }
-
-      return (await response.json()) as TranscriptionOutput;
-    } catch (netErr: any) {
-      throw new Error(`Gateway ASR Network Error: ${netErr.message || String(netErr)}`);
-    }
+    throw new Error('Native audio upload is unavailable. No transcription request was sent.');
   }
 }
 

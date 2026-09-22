@@ -141,7 +141,7 @@ describe('Security Negative & Isolation Tests', () => {
     });
 
     test('Gateway HTTP server blocks unauthorized requests with HTTP 403 LIVE_CALL_UNAUTHORIZED', async () => {
-      const server = createGatewayServer({ isLiveCallAuthorized: false });
+      const server = createGatewayServer({ upstreamMode: 'live', isLiveCallAuthorized: false });
       await new Promise<void>((resolve) => server.listen(0, resolve));
       const port = (server.address() as AddressInfo).port;
       const baseUrl = `http://127.0.0.1:${port}`;

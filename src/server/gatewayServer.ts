@@ -13,6 +13,9 @@
  */
 
 import * as http from 'http';
+import { createHash } from 'crypto';
+import { mockRecallAnalysis, MOCK_RECALL_TRANSCRIPT } from './mockRecallAnalysis';
+import { validatePracticeAnalysisOutput } from '../ai/contracts';
 import {
   ServerOpenAiGptTranscribeProvider,
   ServerOpenAiLunaAnswerGenerationProvider,
@@ -37,25 +40,27 @@ export interface GatewayServerOptions {
 }
 
 export function createGatewayServer(options: GatewayServerOptions = {}): http.Server {
-  const upstreamMode = options.upstreamMode || 'live';
+  const upstreamMode = options.upstreamMode || 'mock';
   const isLiveCallAuthorized = options.isLiveCallAuthorized ?? false;
   const log = options.onLog || ((msg: string) => console.log(`[Gateway] ${msg}`));
 
-  const asrProvider = new ServerOpenAiGptTranscribeProvider({
+  const asrProvider = upstreamMode === 'live' ? new ServerOpenAiGptTranscribeProvider({
     apiKey: options.openAiKey,
     isLiveCallAuthorized,
-  });
+  }) : null;
 
-  const answerGenProvider = new ServerOpenAiLunaAnswerGenerationProvider({
+  const answerGenProvider = upstreamMode === 'live' ? new ServerOpenAiLunaAnswerGenerationProvider({
     apiKey: options.openAiKey,
     isLiveCallAuthorized,
-  });
+  }) : null;
 
-  const practiceAnalysisProvider = new ServerOpenAiLunaPracticeAnalysisProvider({
+  const practiceAnalysisProvider = upstreamMode === 'live' ? new ServerOpenAiLunaPracticeAnalysisProvider({
     apiKey: options.openAiKey,
     isLiveCallAuthorized,
-  });
+  }) : null;
 
+  const mockLedger: Record<string, unknown>[] = [];
+  const hash = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
   const server = http.createServer(async (req, res) => {
     // Enable basic CORS
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -73,7 +78,13 @@ export function createGatewayServer(options: GatewayServerOptions = {}): http.Se
 
     if (req.method === 'GET' && (pathname === '/health' || pathname === '/api/v1/health')) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ status: 'healthy', version: '1.0.0', upstreamMode }));
+      res.end(JSON.stringify({ status: 'healthy', version: '1.0.0', upstreamMode, liveAuthorized: upstreamMode === 'live' && isLiveCallAuthorized }));
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/v1/mock-ledger' && upstreamMode === 'mock') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(mockLedger));
       return;
     }
 
@@ -104,8 +115,9 @@ export function createGatewayServer(options: GatewayServerOptions = {}): http.Se
         // Operation 1: POST /api/v1/transcribe (ASR: gpt-transcribe)
         // =====================================================================
         if (pathname === '/api/v1/transcribe') {
-          let requestId = 'req_asr_' + Date.now();
+          let requestId = '';
           let receivedBytes = 0;
+          let localAudioBytes = 0;
           let filename = 'audio.m4a';
           let mimeType = 'audio/m4a';
           let audioUri = '';
@@ -122,6 +134,7 @@ export function createGatewayServer(options: GatewayServerOptions = {}): http.Se
             }
             const parsed = parseMultipartFormData(rawBody, boundary);
             requestId = parsed.fields['requestId'] || requestId;
+            localAudioBytes = Number(parsed.fields['file_size_bytes'] || 0);
             durationMs = parsed.fields['duration_ms'] ? parseInt(parsed.fields['duration_ms'], 10) : durationMs;
 
             const file = parsed.files['file'] || parsed.files['audio'] || Object.values(parsed.files)[0];
@@ -131,25 +144,21 @@ export function createGatewayServer(options: GatewayServerOptions = {}): http.Se
               mimeType = file.mimeType || mimeType;
               audioBuffer = file.data;
             }
-          } else {
-            // JSON body fallback
-            const json = JSON.parse(rawBody.toString('utf8') || '{}');
-            requestId = json.requestId || requestId;
-            if (json.audioAsset) {
-              audioUri = json.audioAsset.uri || '';
-              durationMs = json.audioAsset.duration_ms || durationMs;
-              receivedBytes = json.audioAsset.file_size_bytes || rawBody.length;
-              mimeType = json.audioAsset.mime_type || mimeType;
-            }
+          }
+          if (!audioBuffer?.length || !/^audio\//.test(mimeType) || !requestId.trim()) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Non-empty audio multipart file, audio MIME and request ID required' }));
+            return;
           }
 
           log(`[ASR] Request ${requestId}: received ${receivedBytes} audio bytes (file: ${filename}, mime: ${mimeType}, mode: ${upstreamMode})`);
 
           if (upstreamMode === 'mock') {
+            mockLedger.push({ operation: 'transcription', requestId, receivedBytes, localAudioBytes, mimeType, audioSha256: hash(audioBuffer) });
             const output: TranscriptionOutput = {
               schema_version: '1.0',
               status: 'ready',
-              transcript_raw: 'On weekends, I usually go to the park near my house to take a walk and get some fresh air.',
+              transcript_raw: requestId.startsWith('req_asr_recall_') ? MOCK_RECALL_TRANSCRIPT : 'On weekends, I usually go to the park near my house to take a walk and get some fresh air.',
               provider_metadata: {
                 provider: 'openai',
                 model: 'gpt-transcribe',
@@ -162,7 +171,7 @@ export function createGatewayServer(options: GatewayServerOptions = {}): http.Se
           }
 
           // Live mode
-          const output = await asrProvider.transcribe({
+          const output = await asrProvider!.transcribe({
             requestId,
             audioAsset: {
               uri: audioUri,
@@ -240,7 +249,7 @@ export function createGatewayServer(options: GatewayServerOptions = {}): http.Se
           }
 
           // Live mode
-          const output = await answerGenProvider.generateAnswer(request);
+          const output = await answerGenProvider!.generateAnswer(request);
           res.writeHead(200, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify(output));
           return;
@@ -254,6 +263,23 @@ export function createGatewayServer(options: GatewayServerOptions = {}): http.Se
           log(`[PracticeAnalysis] Request ${request.requestId}: analyzing practice attempt (mode: ${upstreamMode})`);
 
           if (upstreamMode === 'mock') {
+            if (request.isRecallSpeaking) {
+              if (!request.recallContext || !request.presentedQuestionSnapshot?.promptEn || !request.answerVersionUsed?.id ||
+                  !request.answerVersionUsed.answerText || !request.transcriptUsed?.text) {
+                res.writeHead(400); res.end(JSON.stringify({ error: 'Recall context required' })); return;
+              }
+              const output = mockRecallAnalysis(request);
+              if (!validatePracticeAnalysisOutput(output, request).valid) throw new Error('Invalid mock recall contract');
+              mockLedger.push({ operation: 'practice_analysis', requestId: request.requestId,
+                ...request.recallContext, variantId: request.presentedQuestionSnapshot.variantId,
+                answerVersionId: request.answerVersionUsed.id, taskType: request.presentedQuestionSnapshot.taskType,
+                questionSha256: hash(request.presentedQuestionSnapshot.promptEn),
+                answerSha256: hash(request.answerVersionUsed.answerText), baselinePresent: Boolean(request.baselineTranscriptText),
+                baselineSha256: request.baselineTranscriptText ? hash(request.baselineTranscriptText) : null,
+                recallSha256: hash(request.transcriptUsed.text), helpState: request.helpState });
+              res.writeHead(200, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify(output)); return;
+            }
             const output: PracticeAnalysisOutput = {
               schema_version: '1.0',
               status: 'ready',
@@ -279,7 +305,7 @@ export function createGatewayServer(options: GatewayServerOptions = {}): http.Se
           }
 
           // Live mode
-          const output = await practiceAnalysisProvider.analyzePractice(request);
+          const output = await practiceAnalysisProvider!.analyzePractice(request);
           res.writeHead(200, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify(output));
           return;

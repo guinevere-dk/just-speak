@@ -142,6 +142,31 @@ export interface VersionedJsonBlob {
   [key: string]: any;
 }
 
+export type AttemptAnalysisStatus =
+  | 'not_started'
+  | 'transcribing'
+  | 'transcribed'
+  | 'analyzing'
+  | 'completed'
+  | 'failed';
+
+export interface PracticeAttemptAnalysis {
+  id: string;
+  practice_attempt_id: string;
+  answer_version_id: string;
+  recall_transcript_raw: string | null;
+  transcription_schema_version: string;
+  practice_analysis_json: string | null;
+  analysis_schema_version: string;
+  status: AttemptAnalysisStatus;
+  error_message: string | null;
+  created_at: string;
+  completed_at: string | null;
+  updated_at: string;
+  error_stage: 'transcription' | 'analysis' | null;
+  run_owner: string | null;
+}
+
 export function parseVersionedJson<T extends VersionedJsonBlob = VersionedJsonBlob>(
   rawJson: string | null | undefined
 ): { version: string; data: T | null } {

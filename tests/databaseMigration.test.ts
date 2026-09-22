@@ -218,7 +218,13 @@ describe('Database Schema Migration & Upgrade Safety', () => {
     // RUN MIGRATION
     const migrationResult = await migrateDatabase(db);
     expect(migrationResult.migrated).toBe(true);
-    expect(migrationResult.currentVersion).toBe(2);
+    expect(migrationResult.currentVersion).toBe(CURRENT_SCHEMA_VERSION);
+
+    // Verify practice_attempt_analyses table exists
+    const paaTable = await db.getFirstAsync<{ name: string }>(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'practice_attempt_analyses';"
+    );
+    expect(paaTable).not.toBeNull();
 
     // POST-MIGRATION VERIFICATION 1: Existing records are preserved 100%
     const userVersionRow = await db.getFirstAsync<{ content: string; source_type: string }>(

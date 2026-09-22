@@ -12,9 +12,10 @@
 
 import { IDatabase } from './databaseInterface';
 import { SCHEMA_SQL } from './schema';
+import { RECALL_ANALYSIS_SCHEMA_SQL } from './recallAnalysisSchema';
 import { seedDatabase } from './seedData';
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 export interface MigrationResult {
   previousVersion: number;
@@ -125,7 +126,35 @@ export async function migrateDatabase(db: IDatabase): Promise<MigrationResult> {
     await db.execAsync('CREATE INDEX IF NOT EXISTS idx_learning_records_note_id ON question_learning_records(note_id);');
   }
 
-  // 4. Update PRAGMA user_version to current version
+  // 4. Ensure practice_attempt_analyses table exists
+  const attemptAnalysesTable = await db.getFirstAsync<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'practice_attempt_analyses';"
+  );
+
+  // A locally installed P3 draft used v3 with a single row per attempt.
+  // Preserve those rows verbatim under their original contract version while
+  // adding version-scoped uniqueness and durable resume ownership.
+  const columns = attemptAnalysesTable
+    ? await db.getAllAsync<{ name: string }>('PRAGMA table_info(practice_attempt_analyses);') : [];
+  if (attemptAnalysesTable && !columns.some(c => c.name === 'updated_at')) {
+    await db.withExclusiveTransactionAsync(async txn => {
+      await txn.execAsync('ALTER TABLE practice_attempt_analyses RENAME TO practice_attempt_analyses_legacy;');
+      await txn.execAsync(RECALL_ANALYSIS_SCHEMA_SQL);
+      await txn.execAsync(`INSERT INTO practice_attempt_analyses
+        (id,practice_attempt_id,answer_version_id,recall_transcript_raw,transcription_schema_version,
+         practice_analysis_json,analysis_schema_version,status,error_message,created_at,updated_at,completed_at)
+        SELECT id,practice_attempt_id,answer_version_id,recall_transcript_raw,COALESCE(transcription_schema_version,'1.0'),
+         practice_analysis_json,COALESCE(analysis_schema_version,'1.0'),status,error_message,created_at,
+         COALESCE(completed_at,created_at),completed_at FROM practice_attempt_analyses_legacy;
+        DROP TABLE practice_attempt_analyses_legacy;`);
+    });
+    actionsApplied.push('draft_recall_analyses_preserved');
+  } else {
+    await db.execAsync(RECALL_ANALYSIS_SCHEMA_SQL);
+  }
+  if (!attemptAnalysesTable) actionsApplied.push('practice_attempt_analyses_created');
+
+  // 5. Update PRAGMA user_version to current version
   if (previousVersion < CURRENT_SCHEMA_VERSION) {
     await db.execAsync(`PRAGMA user_version = ${CURRENT_SCHEMA_VERSION};`);
     actionsApplied.push(`user_version_updated_to_${CURRENT_SCHEMA_VERSION}`);

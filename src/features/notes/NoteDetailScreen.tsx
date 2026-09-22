@@ -22,6 +22,7 @@ import {
   PracticeSummary,
   AudioAsset,
   QuestionLearningRecord,
+  PracticeAttemptAnalysis,
 } from '../../domain/types';
 import {
   getNoteCurrentAnswer,
@@ -34,10 +35,13 @@ import {
   getAudioAssetById,
   getLatestLearningRecordByNote,
   getActiveReadingSession,
+  getPracticeAttemptAnalysesForNote,
 } from '../../data/repository';
 import { AudioService } from '../../services/audioService';
 import { DEV_SAMPLE_ANSWERS } from '../../data/seedData';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contracts';
+import { executeRecallAnalysisPipeline } from '../../services/recallAnalysisService';
+import { createGatewayAiProviders } from '../../ai/adapters/gatewayAiProvider';
 
 interface NoteDetailScreenProps {
   db: IDatabase;
@@ -82,6 +86,12 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
   const [learningRecord, setLearningRecord] = useState<QuestionLearningRecord | null>(null);
   const [parsedAnswerGen, setParsedAnswerGen] = useState<AnswerGenerationOutput | null>(null);
   const [parsedPracticeAnalysis, setParsedPracticeAnalysis] = useState<PracticeAnalysisOutput | null>(null);
+
+  // Recall Speaking Analysis State (P3-PRACTICE-03A)
+  const [attemptAnalysesMap, setAttemptAnalysesMap] = useState<Record<string, PracticeAttemptAnalysis>>({});
+  const [expandedAnalysisId, setExpandedAnalysisId] = useState<string | null>(null);
+  const [analyzingAttemptId, setAnalyzingAttemptId] = useState<string | null>(null);
+  const [analysisProgressMsg, setAnalysisProgressMsg] = useState<string | null>(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -155,10 +165,49 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
         setParsedAnswerGen(null);
         setParsedPracticeAnalysis(null);
       }
+
+      // Load persistent attempt analyses for speaking attempts
+      const attemptAnalyses = await getPracticeAttemptAnalysesForNote(db, noteId);
+      const analysesMap: Record<string, PracticeAttemptAnalysis> = {};
+      for (const a of attemptAnalyses) {
+        analysesMap[a.practice_attempt_id] = a;
+      }
+      setAttemptAnalysesMap(analysesMap);
     } catch (err: any) {
       Alert.alert('데이터 로드 실패', err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRequestRecallAnalysis = async (attempt: PracticeAttempt) => {
+    if (analyzingAttemptId) return;
+    setExpandedAnalysisId(attempt.id);
+    setAnalyzingAttemptId(attempt.id);
+    setAnalysisProgressMsg('AI 분석 준비 중...');
+
+    try {
+      const providers = createGatewayAiProviders();
+
+      await executeRecallAnalysisPipeline({
+        db,
+        practiceAttemptId: attempt.id,
+        providers: {
+          transcriptionProvider: providers.transcriptionProvider,
+          practiceAnalysisProvider: providers.practiceAnalysisProvider,
+        },
+        onProgress: (_status, msg) => {
+          setAnalysisProgressMsg(msg);
+        },
+      });
+
+      await loadData();
+    } catch (err: any) {
+      Alert.alert('분석 실패', err.message || '말하기 분석 중 오류가 발생했습니다.');
+      await loadData();
+    } finally {
+      setAnalyzingAttemptId(null);
+      setAnalysisProgressMsg(null);
     }
   };
 
@@ -523,7 +572,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 </View>
               </View>
               <Text style={styles.aiCountNotice}>
-                🤖 외부 AI 호출: 0회 (P0 완전 로컬 저장)
+                녹음 저장과 피드백 요청은 별개의 동작입니다.
               </Text>
             </View>
 
@@ -573,6 +622,158 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                             </Text>
                           </TouchableOpacity>
                         ) : null}
+
+                        {/* Recall Speaking Analysis Section (P3-PRACTICE-03A) */}
+                        {(() => {
+                          const analysis = attemptAnalysesMap[att.id];
+                          const isAnalyzing = analyzingAttemptId === att.id;
+
+                          if (isAnalyzing) {
+                            return (
+                              <View style={styles.analysisProgressBox}>
+                                <ActivityIndicator size="small" color="#2563EB" />
+                                <Text style={styles.analysisProgressText}>
+                                  {analysisProgressMsg || (analysis?.status === 'transcribing' ? '음성을 전사하는 중...' : '답변을 분석하는 중...')}
+                                </Text>
+                              </View>
+                            );
+                          }
+
+                          if (analysis && analysis.status !== 'completed') {
+                            return (
+                              <View style={styles.analysisErrorBox}>
+                                <Text style={styles.analysisErrorText}>{analysis.error_message || (analysis.recall_transcript_raw ? '전사가 저장되어 있습니다. 분석을 이어갈 수 있습니다.' : '분석을 다시 시작할 수 있습니다.')}</Text>
+                                <TouchableOpacity
+                                  style={styles.retryAnalyzeBtn}
+                                  onPress={() => handleRequestRecallAnalysis(att)}
+                                  accessibilityRole="button"
+                                  accessibilityLabel="AI 분석 다시 시도"
+                                >
+                                  <Text style={styles.retryAnalyzeBtnText}>🔄 다시 분석 시도</Text>
+                                </TouchableOpacity>
+                              </View>
+                            );
+                          }
+
+                          if (analysis?.status === 'completed' && analysis.practice_analysis_json) {
+                            if (expandedAnalysisId !== att.id) return (
+                              <TouchableOpacity style={styles.analyzeBtn} onPress={() => setExpandedAnalysisId(att.id)} accessibilityRole="button" accessibilityLabel="저장된 피드백 보기">
+                                <Text style={styles.analyzeBtnText}>저장된 피드백 보기</Text>
+                              </TouchableOpacity>
+                            );
+                            let paData: PracticeAnalysisOutput | null = null;
+                            try {
+                              paData = JSON.parse(analysis.practice_analysis_json);
+                            } catch {
+                              paData = null;
+                            }
+
+                            return (
+                              <View style={styles.recallAnalysisBox}>
+                                <TouchableOpacity onPress={() => setExpandedAnalysisId(null)} accessibilityRole="button" accessibilityLabel="피드백 접기"><Text style={styles.recallItemText}>피드백 접기 ▲</Text></TouchableOpacity>
+                                <View style={styles.recallAnalysisHeader}>
+                                  <Text style={styles.recallAnalysisTitle}>말하기 피드백</Text>
+                                  <View style={styles.completedBadge}>
+                                    <Text style={styles.completedBadgeText}>저장됨</Text>
+                                  </View>
+                                </View>
+
+                                <Text style={styles.recallItemText}>전사 텍스트 기반 코칭이며 발음·억양은 평가하지 않습니다.</Text>
+                                {paData?.provider_metadata?.provider === 'gateway_mock' ? <Text style={styles.recallItemText}>검증용 예시 피드백 · 실제 음성 분석 결과가 아닙니다.</Text> : null}
+                                {paData?.comparison_evidence?.map((e, i) => (
+                                  <View key={i} style={styles.recallTranscriptCard}>
+                                    <Text style={styles.recallItemTitle}>처음 답변</Text><Text style={styles.recordTranscriptText}>{e.before_quote}</Text>
+                                    <Text style={styles.recallItemTitle}>연습 후 답변</Text><Text style={styles.recordTranscriptText}>{e.after_quote}</Text>
+                                  </View>
+                                ))}
+                                {analysis.recall_transcript_raw ? (
+                                  <View style={styles.recallTranscriptCard}>
+                                    <Text style={styles.recallItemTitle}>🎙️ 내가 말한 내용 (전사본)</Text>
+                                    <Text style={styles.recordTranscriptText}>{analysis.recall_transcript_raw}</Text>
+                                  </View>
+                                ) : null}
+
+                                {paData?.attempt_summary ? (
+                                  <View style={{ marginBottom: 6 }}>
+                                    <Text style={styles.recallItemTitle}>💡 종합 평가</Text>
+                                    <Text style={styles.recallItemText}>{paData.attempt_summary}</Text>
+                                  </View>
+                                ) : null}
+
+                                {paData?.assistance_note ? (
+                                  <View style={{ marginBottom: 6 }}>
+                                    <Text style={styles.recallItemTitle}>ℹ️ 연습 상태</Text>
+                                    <Text style={styles.recallItemText}>{paData.assistance_note}</Text>
+                                  </View>
+                                ) : null}
+
+                                {paData?.improvements_from_baseline && paData.improvements_from_baseline.length > 0 ? (
+                                  <View style={{ marginBottom: 6 }}>
+                                    <Text style={styles.recallItemTitle}>📈 최초 발화 대비 변화</Text>
+                                    {paData.improvements_from_baseline.map((imp, idx) => (
+                                      <Text key={idx} style={styles.recallItemText}>• {imp}</Text>
+                                    ))}
+                                  </View>
+                                ) : null}
+
+                                {paData?.maintained_strengths && paData.maintained_strengths.length > 0 ? (
+                                  <View style={{ marginBottom: 6 }}>
+                                    <Text style={styles.recallItemTitle}>💪 잘 유지된 강점</Text>
+                                    {paData.maintained_strengths.map((str, idx) => (
+                                      <Text key={idx} style={styles.recallItemText}>• {str}</Text>
+                                    ))}
+                                  </View>
+                                ) : null}
+
+                                {paData?.used_learned_expressions && paData.used_learned_expressions.length > 0 ? (
+                                  <View style={{ marginBottom: 6 }}>
+                                    <Text style={styles.recallItemTitle}>🎯 활용한 추천 표현</Text>
+                                    <View style={styles.recallChipRow}>
+                                      {paData.used_learned_expressions.map((exp, idx) => (
+                                        <View key={idx} style={styles.recallChip}>
+                                          <Text style={styles.recallChipText}>{exp}</Text>
+                                        </View>
+                                      ))}
+                                    </View>
+                                  </View>
+                                ) : null}
+
+                                {paData?.evidence_backed_corrections && paData.evidence_backed_corrections.length > 0 ? (
+                                  <View style={{ marginBottom: 6 }}>
+                                    <Text style={styles.recallItemTitle}>✏️ 문장 교정 포인트</Text>
+                                    {paData.evidence_backed_corrections.map((corr, idx) => (
+                                      <View key={idx} style={styles.recordCorrectionItem}>
+                                        <Text style={styles.recordCorrectionQuote}>"{corr.original_quote}"</Text>
+                                        <Text style={styles.recordCorrectionSuggested}>👉 {corr.suggested_correction}</Text>
+                                        <Text style={styles.recordCorrectionReason}>{corr.reason_ko}</Text>
+                                      </View>
+                                    ))}
+                                  </View>
+                                ) : null}
+
+                                {(paData?.next_focus_point || paData?.next_practice_suggestion) ? (
+                                  <View style={{ marginTop: 4 }}>
+                                    <Text style={styles.recallItemTitle}>🚀 다음 연습 추천</Text>
+                                    <Text style={styles.recordNextText}>
+                                      {paData.next_focus_point || paData.next_practice_suggestion}
+                                    </Text>
+                                  </View>
+                                ) : null}
+                              </View>
+                            );
+                          }
+
+                          return (
+                            <TouchableOpacity
+                              style={styles.analyzeBtn}
+                              onPress={() => handleRequestRecallAnalysis(att)}
+                              accessibilityRole="button"
+                              accessibilityLabel="AI 말하기 피드백 받기"
+                            >
+                              <Text style={styles.analyzeBtnText}>🤖 AI 피드백 받기</Text>
+                            </TouchableOpacity>
+                          );
+                        })()}
                       </View>
                     ) : null}
                   </View>
@@ -1242,5 +1443,124 @@ const styles = StyleSheet.create({
     color: '#1E40AF',
     marginTop: 4,
     fontWeight: '600',
+  },
+  recallAnalysisBox: {
+    marginTop: 10,
+    backgroundColor: '#F0FDF4',
+    borderWidth: 1,
+    borderColor: '#BBF7D0',
+    borderRadius: 8,
+    padding: 10,
+  },
+  recallAnalysisHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  recallAnalysisTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#166534',
+  },
+  completedBadge: {
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  completedBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#15803D',
+  },
+  recallTranscriptCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 6,
+    padding: 8,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  analyzeBtn: {
+    marginTop: 8,
+    backgroundColor: '#2563EB',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    alignItems: 'center',
+  },
+  analyzeBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  analysisProgressBox: {
+    marginTop: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EFF6FF',
+    padding: 8,
+    borderRadius: 6,
+    gap: 8,
+  },
+  analysisProgressText: {
+    fontSize: 12,
+    color: '#1D4ED8',
+    flex: 1,
+  },
+  analysisErrorBox: {
+    marginTop: 8,
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+    borderWidth: 1,
+    padding: 8,
+    borderRadius: 6,
+  },
+  analysisErrorText: {
+    fontSize: 12,
+    color: '#B91C1C',
+    marginBottom: 6,
+  },
+  retryAnalyzeBtn: {
+    backgroundColor: '#DC2626',
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 4,
+    alignSelf: 'flex-start',
+  },
+  retryAnalyzeBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  recallItemTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#374151',
+    marginTop: 4,
+    marginBottom: 2,
+  },
+  recallItemText: {
+    fontSize: 12,
+    color: '#4B5563',
+    lineHeight: 18,
+  },
+  recallChipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+    marginTop: 2,
+  },
+  recallChip: {
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  recallChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#15803D',
   },
 });
