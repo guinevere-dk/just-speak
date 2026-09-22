@@ -15,7 +15,9 @@ import { getDatabase } from './src/data/database';
 import { getOrCreateLocalProfile, reconcileAudioAssets } from './src/data/repository';
 import { FileStorageService } from './src/services/fileStorage';
 import { QuestionFamily, QuestionVariant, LocalProfile } from './src/domain/types';
-import { ACTIVE_QUESTION_VARIANTS } from './src/data/seedData';
+import { ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS, QUESTION_CATALOG } from './src/data/seedData';
+import { loadTopicPreferences, saveTopicPreferences } from './src/data/topicPreferences';
+import { ALL_TOPIC_PREFERENCES, getEligibleQuestionCatalog, retainEligibleQuestionId, TopicPreferences } from './src/domain/topicPreferences';
 import { resolveSpeakingEntry } from './src/features/home/resolveSpeakingEntry';
 
 import { HomeScreen } from './src/features/home/HomeScreen';
@@ -57,6 +59,7 @@ export default function App() {
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [selectedAnswerVersionId, setSelectedAnswerVersionId] = useState<string | null>(null);
   const [selectedQuestionId, setSelectedQuestionId] = useState(ACTIVE_QUESTION_VARIANTS[0].id);
+  const [topicPreferences, setTopicPreferences] = useState<TopicPreferences>(ALL_TOPIC_PREFERENCES);
   const [recallFromHome, setRecallFromHome] = useState(false);
   const openingQuestionRef = useRef(false);
 
@@ -68,6 +71,10 @@ export default function App() {
 
         const prof = await getOrCreateLocalProfile(database);
         setProfile(prof);
+        const storedPreferences = await loadTopicPreferences(database, prof.id);
+        setTopicPreferences(storedPreferences);
+        setSelectedQuestionId(current => retainEligibleQuestionId(
+          current, getEligibleQuestionCatalog(QUESTION_CATALOG, storedPreferences).variants));
 
         // Run audio reconciliation on startup (detect missing files)
         await reconcileAudioAssets(database, (uri) => FileStorageService.checkFileExists(uri));
@@ -153,6 +160,14 @@ export default function App() {
     }
   };
 
+  const handleTopicPreferencesChange = async (next: TopicPreferences) => {
+    if (!db || !profile) return;
+    const saved = await saveTopicPreferences(db, profile.id, next);
+    const eligible = getEligibleQuestionCatalog(QUESTION_CATALOG, saved);
+    setTopicPreferences(saved);
+    setSelectedQuestionId(current => retainEligibleQuestionId(current, eligible.variants));
+  };
+
   if (initLoading) {
     return (
       <SafeAreaView style={styles.centerContainer}>
@@ -171,12 +186,16 @@ export default function App() {
     );
   }
 
+  const eligibleQuestions = getEligibleQuestionCatalog(QUESTION_CATALOG, topicPreferences);
+
   const renderCurrentScreen = () => {
     switch (activeScreen) {
       case 'home':
         return (
           <HomeScreen
             selectedQuestionId={selectedQuestionId}
+            eligibleFamilies={eligibleQuestions.families}
+            eligibleVariants={eligibleQuestions.variants}
             onQuestionChange={setSelectedQuestionId}
             onStartSpeaking={handleStartSpeaking}
             onSettings={() => setActiveScreen('settings')}
@@ -184,7 +203,9 @@ export default function App() {
         );
 
       case 'settings':
-        return <SettingsScreen onBack={() => setActiveScreen('home')} />;
+        return <SettingsScreen onBack={() => setActiveScreen('home')}
+          preferences={topicPreferences} activeFamilies={ACTIVE_QUESTION_FAMILIES}
+          onPreferenceChange={handleTopicPreferencesChange} />;
 
       case 'initial_story':
         if (!selectedFamily || !selectedVariant) {

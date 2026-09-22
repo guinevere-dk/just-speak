@@ -142,7 +142,7 @@ test('P4-02 database gains pilot content and review metadata while user history 
       db.getAllAsync('SELECT * FROM note_current_answers ORDER BY note_id;')]);
     const before = await snapshot();
     for (let restart = 0; restart < 2; restart++) {
-      expect((await migrateDatabase(db)).actionsApplied).toEqual([]);
+      expect((await migrateDatabase(db)).actionsApplied).toEqual(restart === 0 ? ['user_version_updated_to_5'] : []);
       expect(await snapshot()).toEqual(before);
     }
     for (const old of priorCatalog.variants) {
@@ -153,7 +153,7 @@ test('P4-02 database gains pilot content and review metadata while user history 
       expect(stored?.production_eligible).toBe(current.selection_status === 'active' ? 1 : 0);
     }
     expect(await db.getAllAsync('PRAGMA foreign_key_check;')).toEqual([]);
-    expect(await db.getFirstAsync('PRAGMA user_version;')).toEqual({ user_version: 4 });
+    expect(await db.getFirstAsync('PRAGMA user_version;')).toEqual({ user_version: 5 });
     expect(await db.getFirstAsync('SELECT question_variant_id, prompt_snapshot, answer_version_id FROM practice_attempts WHERE id = ?;', [attempt.attempt.id]))
       .toEqual({ question_variant_id: variant.id, prompt_snapshot: variant.prompt_en, answer_version_id: saved.answerVersion!.id });
     const second = ACTIVE_QUESTION_VARIANTS.find(item => item.id === 'var_park_frequent_2')!;

@@ -10,6 +10,12 @@ CREATE TABLE IF NOT EXISTS local_profiles (
     last_active_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS topic_preferences (
+    user_id TEXT PRIMARY KEY REFERENCES local_profiles(id) ON DELETE RESTRICT,
+    mode TEXT NOT NULL CHECK (mode IN ('ALL_TOPICS', 'CUSTOM')),
+    selected_topic_ids_json TEXT NOT NULL DEFAULT '[]'
+);
+
 CREATE TABLE IF NOT EXISTS question_families (
     id TEXT PRIMARY KEY,
     title_ko TEXT NOT NULL,

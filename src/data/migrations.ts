@@ -15,7 +15,7 @@ import { SCHEMA_SQL } from './schema';
 import { RECALL_ANALYSIS_SCHEMA_SQL } from './recallAnalysisSchema';
 import { seedDatabase } from './seedData';
 
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 5;
 
 export interface MigrationResult {
   previousVersion: number;
@@ -153,6 +153,18 @@ export async function migrateDatabase(db: IDatabase): Promise<MigrationResult> {
     await db.execAsync(RECALL_ANALYSIS_SCHEMA_SQL);
   }
   if (!attemptAnalysesTable) actionsApplied.push('practice_attempt_analyses_created');
+
+  // Topic discovery preferences are separate from historical notes and question identity.
+  const topicPreferencesTable = await db.getFirstAsync<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'topic_preferences';");
+  if (!topicPreferencesTable) {
+    await db.execAsync(`CREATE TABLE topic_preferences (
+      user_id TEXT PRIMARY KEY REFERENCES local_profiles(id) ON DELETE RESTRICT,
+      mode TEXT NOT NULL CHECK (mode IN ('ALL_TOPICS', 'CUSTOM')),
+      selected_topic_ids_json TEXT NOT NULL DEFAULT '[]'
+    );`);
+    actionsApplied.push('topic_preferences_created');
+  }
 
   // Content additions do not need a schema-version bump. Preserve existing rows.
   await seedDatabase(db);

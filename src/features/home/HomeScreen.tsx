@@ -1,23 +1,24 @@
 import React, { useState } from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { QuestionFamily, QuestionVariant } from '../../domain/types';
-import { ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS } from '../../data/seedData';
 import { getNextQuestionId, getSelectedQuestion } from './homeQuestionFlow';
 
 interface HomeScreenProps {
   selectedQuestionId: string;
+  eligibleFamilies: readonly QuestionFamily[];
+  eligibleVariants: readonly QuestionVariant[];
   onQuestionChange: (id: string) => void;
   onStartSpeaking: (family: QuestionFamily, variant: QuestionVariant) => void;
   onSettings: () => void;
 }
 
-export const HomeScreen: React.FC<HomeScreenProps> = ({ selectedQuestionId, onQuestionChange, onStartSpeaking, onSettings }) => {
+export const HomeScreen: React.FC<HomeScreenProps> = ({ selectedQuestionId, eligibleFamilies, eligibleVariants, onQuestionChange, onStartSpeaking, onSettings }) => {
   const [showMeaning, setShowMeaning] = useState(false);
-  const { family, variant } = getSelectedQuestion(selectedQuestionId, ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS);
+  const { family, variant } = getSelectedQuestion(selectedQuestionId, eligibleFamilies, eligibleVariants);
 
   const changeQuestion = () => {
     setShowMeaning(false);
-    onQuestionChange(getNextQuestionId(variant.id, ACTIVE_QUESTION_VARIANTS));
+    onQuestionChange(getNextQuestionId(variant.id, eligibleVariants));
   };
 
   return (

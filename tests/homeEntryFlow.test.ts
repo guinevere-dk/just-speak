@@ -2,10 +2,13 @@ import React from 'react';
 import { HomeScreen } from '../src/features/home/HomeScreen';
 import { getNextQuestionId, getSelectedQuestion } from '../src/features/home/homeQuestionFlow';
 import { resolveSpeakingEntry } from '../src/features/home/resolveSpeakingEntry';
-import { SEED_FAMILIES, SEED_VARIANTS } from '../src/data/seedData';
+import { ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS, SEED_FAMILIES, SEED_VARIANTS } from '../src/data/seedData';
 import { IDatabase } from '../src/data/databaseInterface';
 import { resolveRecallQuestion } from '../src/features/practice/recallQuestion';
 import { InitialStory } from '../src/domain/types';
+import { getEligibleQuestionCatalog } from '../src/domain/topicPreferences';
+import { QUESTION_CATALOG } from '../src/data/questions';
+import { QuestionCatalog } from '../src/domain/questionCatalog';
 
 jest.mock('react', () => ({ ...jest.requireActual('react'), useState: jest.fn() }));
 jest.mock('react-native', () => ({
@@ -17,12 +20,14 @@ jest.mock('react-native', () => ({
 type UiNode = React.ReactElement<{ children?: React.ReactNode; onPress?: () => void; accessibilityLabel?: string }>;
 let meaningVisible = false;
 
-function renderHome(selectedQuestionId: string, onQuestionChange = jest.fn(), onStartSpeaking = jest.fn()) {
+function renderHome(selectedQuestionId: string, onQuestionChange = jest.fn(), onStartSpeaking = jest.fn(),
+  eligible: QuestionCatalog = { families: ACTIVE_QUESTION_FAMILIES, variants: ACTIVE_QUESTION_VARIANTS }) {
   (React.useState as jest.Mock).mockImplementation(() => [meaningVisible, (next: boolean | ((old: boolean) => boolean)) => {
     meaningVisible = typeof next === 'function' ? next(meaningVisible) : next;
   }]);
   return {
-    tree: HomeScreen({ selectedQuestionId, onQuestionChange, onStartSpeaking, onSettings: jest.fn() }) as UiNode,
+    tree: HomeScreen({ selectedQuestionId, eligibleFamilies: eligible.families,
+      eligibleVariants: eligible.variants, onQuestionChange, onStartSpeaking, onSettings: jest.fn() }) as UiNode,
     onQuestionChange,
     onStartSpeaking,
   };
@@ -50,6 +55,21 @@ test('Home renders the selected English question and passes its exact family and
   expect(onStartSpeaking).toHaveBeenCalledWith(
     SEED_FAMILIES.find((family) => family.id === chosen.family_id), chosen
   );
+});
+
+test('filtered Home cycles only selected Topics and passes exact Variant and Family to speaking', () => {
+  const eligible = getEligibleQuestionCatalog(QUESTION_CATALOG, { mode: 'CUSTOM', selectedTopicIds: ['home', 'music'] });
+  const chosen = eligible.variants.find(variant => variant.id === 'var_home_current_description_2')!;
+  const onQuestionChange = jest.fn();
+  const onStartSpeaking = jest.fn();
+  const { tree } = renderHome(chosen.id, onQuestionChange, onStartSpeaking, eligible);
+  expect(nodes(tree).some(node => node.props.children === chosen.prompt_en)).toBe(true);
+  button(tree, '말하기 시작').props.onPress!();
+  expect(onStartSpeaking).toHaveBeenCalledWith(eligible.families.find(family => family.id === chosen.family_id), chosen);
+  button(tree, '다른 질문 보기').props.onPress!();
+  const nextId = onQuestionChange.mock.calls[0][0];
+  expect(nextId).not.toBe(chosen.id);
+  expect(eligible.variants.some(variant => variant.id === nextId)).toBe(true);
 });
 
 test('changing question chooses a different valid variant and meaning never changes identity', () => {

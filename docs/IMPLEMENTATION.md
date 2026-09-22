@@ -1,5 +1,11 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P4 MVP 연습 주제 선택 (2026-09-22)
+
+설정은 `ALL_TOPICS`와 `CUSTOM`을 구분한다. 기본 ALL은 당시의 13개 ID를 저장하지 않고 현재 활성 Topic 전체를 뜻한다. CUSTOM만 선택한 안정적 Topic ID를 저장한다. 새 활성 주제는 ALL에 자동 포함되며 CUSTOM에는 사용자가 선택할 때까지 포함되지 않는다. 사라진 ID를 제외한 CUSTOM 집합이 비면 ALL로 복구해 저장한다.
+
+기존 로컬 SQLite의 스키마 v5에서 `topic_preferences` 테이블을 추가한다. Home에 전달하는 활성 Family/Variant 목록만 주제 설정으로 걸러지고, 답변노트·연습 기록 조회에는 적용되지 않는다. 설정을 저장하면 현재 질문이 여전히 유효한 경우 유지하고 그렇지 않으면 유효한 첫 질문으로 바꾼다. 주제 표시 순서·한국어 이름은 저장 ID와 분리돼 있다. 이 기능은 공식 OPIc Background Survey 재현이 아니다. [검증 및 실기기 근거](P4_MVP_TOPIC_PREFERENCES.md).
+
 ## P4 MVP 카탈로그 확장 파일럿 (2026-09-22)
 
 질문 데이터는 `src/data/questions/`의 주제별 팩과 합성용 `index.ts`로 구성한다. 기존 `seedData.ts`는 호환 export·명시적 개발용 대본 예시·동기화 진입점만 유지한다. 2차 감사 후 활성 카탈로그는 25개 Family·48개 Variant·13개 Topic이며, Home의 기존 일반 순환 로직을 그대로 사용한다. 과거 여행 경험 Family의 두 질문은 문제 해결과 일반적인 어려운 경험으로 분리했고 기존 Family·Variant ID 및 기록은 비활성 역사 자료로 보존한다.
