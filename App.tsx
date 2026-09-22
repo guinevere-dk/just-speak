@@ -19,6 +19,7 @@ import { ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS, QUESTION_CATALOG } 
 import { loadTopicPreferences, saveTopicPreferences } from './src/data/topicPreferences';
 import { ALL_TOPIC_PREFERENCES, getEligibleQuestionCatalog, retainEligibleQuestionId, TopicPreferences } from './src/domain/topicPreferences';
 import { resolveSpeakingEntry } from './src/features/home/resolveSpeakingEntry';
+import { QuestionSpeechService } from './src/services/questionSpeechService';
 
 import { HomeScreen } from './src/features/home/HomeScreen';
 import { InitialStoryScreen } from './src/features/story/InitialStoryScreen';
@@ -199,6 +200,7 @@ export default function App() {
             onQuestionChange={setSelectedQuestionId}
             onStartSpeaking={handleStartSpeaking}
             onSettings={() => setActiveScreen('settings')}
+            questionSpeech={QuestionSpeechService}
           />
         );
 

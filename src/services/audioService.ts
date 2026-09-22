@@ -11,6 +11,7 @@ import {
 } from 'expo-audio';
 import { AudioAsset } from '../domain/types';
 import { FileStorageService } from './fileStorage';
+import { QuestionSpeechService } from './questionSpeechService';
 
 export const DOCUMENT_RECORDING_OPTIONS: RecordingOptions = {
   ...RecordingPresets.HIGH_QUALITY,
@@ -73,6 +74,8 @@ export class AudioService {
   }
 
   static async startRecording(): Promise<void> {
+    // Defense in depth: no microphone route may begin while the device narrator is active.
+    await QuestionSpeechService.stopQuestionSpeech();
     const hasPerm = await this.hasMicPermission();
     if (!hasPerm) {
       const granted = await this.requestMicPermission();

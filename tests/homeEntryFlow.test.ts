@@ -9,16 +9,24 @@ import { InitialStory } from '../src/domain/types';
 import { getEligibleQuestionCatalog } from '../src/domain/topicPreferences';
 import { QUESTION_CATALOG } from '../src/data/questions';
 import { QuestionCatalog } from '../src/domain/questionCatalog';
+import { QuestionSpeechController } from '../src/services/questionSpeechService';
 
-jest.mock('react', () => ({ ...jest.requireActual('react'), useState: jest.fn() }));
+jest.mock('react', () => ({ ...jest.requireActual('react'), useState: jest.fn(), useEffect: jest.fn() }));
 jest.mock('react-native', () => ({
   SafeAreaView: 'SafeAreaView', ScrollView: 'ScrollView', Text: 'Text',
   TouchableOpacity: 'TouchableOpacity', View: 'View',
+  AppState: { addEventListener: jest.fn(() => ({ remove: jest.fn() })) },
   StyleSheet: { create: (styles: unknown) => styles },
 }));
 
-type UiNode = React.ReactElement<{ children?: React.ReactNode; onPress?: () => void; accessibilityLabel?: string }>;
+type UiNode = React.ReactElement<{ children?: React.ReactNode; onPress?: () => void | Promise<void>; accessibilityLabel?: string }>;
 let meaningVisible = false;
+const speech: QuestionSpeechController = {
+  isAvailable: jest.fn().mockResolvedValue(true),
+  speakQuestion: jest.fn().mockResolvedValue(undefined),
+  stopQuestionSpeech: jest.fn().mockResolvedValue(undefined),
+  addStateListener: jest.fn(() => ({ remove: jest.fn() })),
+};
 
 function renderHome(selectedQuestionId: string, onQuestionChange = jest.fn(), onStartSpeaking = jest.fn(),
   eligible: QuestionCatalog = { families: ACTIVE_QUESTION_FAMILIES, variants: ACTIVE_QUESTION_VARIANTS }) {
@@ -27,7 +35,7 @@ function renderHome(selectedQuestionId: string, onQuestionChange = jest.fn(), on
   }]);
   return {
     tree: HomeScreen({ selectedQuestionId, eligibleFamilies: eligible.families,
-      eligibleVariants: eligible.variants, onQuestionChange, onStartSpeaking, onSettings: jest.fn() }) as UiNode,
+      eligibleVariants: eligible.variants, onQuestionChange, onStartSpeaking, onSettings: jest.fn(), questionSpeech: speech }) as UiNode,
     onQuestionChange,
     onStartSpeaking,
   };
@@ -47,32 +55,32 @@ function button(tree: UiNode, label: string): UiNode {
 
 beforeEach(() => { meaningVisible = false; jest.clearAllMocks(); });
 
-test('Home renders the selected English question and passes its exact family and variant to speaking', () => {
+test('Home renders the selected English question and passes its exact family and variant to speaking', async () => {
   const chosen = SEED_VARIANTS.find(variant => variant.id === 'var_travel_unexpected_problem_1')!;
   const { tree, onStartSpeaking } = renderHome(chosen.id);
   expect(nodes(tree).some((node) => node.props.children === chosen.prompt_en)).toBe(true);
-  button(tree, '말하기 시작').props.onPress!();
+  await button(tree, '말하기 시작').props.onPress!();
   expect(onStartSpeaking).toHaveBeenCalledWith(
     SEED_FAMILIES.find((family) => family.id === chosen.family_id), chosen
   );
 });
 
-test('filtered Home cycles only selected Topics and passes exact Variant and Family to speaking', () => {
+test('filtered Home cycles only selected Topics and passes exact Variant and Family to speaking', async () => {
   const eligible = getEligibleQuestionCatalog(QUESTION_CATALOG, { mode: 'CUSTOM', selectedTopicIds: ['home', 'music'] });
   const chosen = eligible.variants.find(variant => variant.id === 'var_home_current_description_2')!;
   const onQuestionChange = jest.fn();
   const onStartSpeaking = jest.fn();
   const { tree } = renderHome(chosen.id, onQuestionChange, onStartSpeaking, eligible);
   expect(nodes(tree).some(node => node.props.children === chosen.prompt_en)).toBe(true);
-  button(tree, '말하기 시작').props.onPress!();
+  await button(tree, '말하기 시작').props.onPress!();
   expect(onStartSpeaking).toHaveBeenCalledWith(eligible.families.find(family => family.id === chosen.family_id), chosen);
-  button(tree, '다른 질문 보기').props.onPress!();
+  await button(tree, '다른 질문 보기').props.onPress!();
   const nextId = onQuestionChange.mock.calls[0][0];
   expect(nextId).not.toBe(chosen.id);
   expect(eligible.variants.some(variant => variant.id === nextId)).toBe(true);
 });
 
-test('changing question chooses a different valid variant and meaning never changes identity', () => {
+test('changing question chooses a different valid variant and meaning never changes identity', async () => {
   const chosen = SEED_VARIANTS[0];
   const onQuestionChange = jest.fn();
   const onStartSpeaking = jest.fn();
@@ -80,9 +88,9 @@ test('changing question chooses a different valid variant and meaning never chan
   button(tree, '뜻 보기').props.onPress!();
   tree = renderHome(chosen.id, onQuestionChange, onStartSpeaking).tree;
   expect(nodes(tree).some((node) => node.props.children === chosen.meaning_ko)).toBe(true);
-  button(tree, '말하기 시작').props.onPress!();
+  await button(tree, '말하기 시작').props.onPress!();
   expect(onStartSpeaking.mock.calls[0][1].id).toBe(chosen.id);
-  button(tree, '다른 질문 보기').props.onPress!();
+  await button(tree, '다른 질문 보기').props.onPress!();
   const nextId = onQuestionChange.mock.calls[0][0];
   expect(SEED_VARIANTS.some((variant) => variant.id === nextId)).toBe(true);
   expect(nextId).not.toBe(chosen.id);
@@ -106,7 +114,7 @@ test('secondary actions and speaking entry perform no write or provider call', a
   const chosen = SEED_VARIANTS[0];
   const { tree } = renderHome(chosen.id);
   button(tree, '뜻 보기').props.onPress!();
-  button(tree, '다른 질문 보기').props.onPress!();
+  await button(tree, '다른 질문 보기').props.onPress!();
   const entry = await resolveSpeakingEntry(db, 'user', SEED_FAMILIES[0], chosen);
   expect(entry).toEqual({ kind: 'initial', family: SEED_FAMILIES[0], variant: chosen });
   expect(runAsync).not.toHaveBeenCalled();

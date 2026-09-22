@@ -19,8 +19,14 @@ jest.mock('expo-file-system', () => ({
 
 jest.mock('expo-audio', () => ({
   AudioModule: {
-    AudioRecorder: jest.fn(),
+    AudioRecorder: jest.fn(() => ({
+      prepareToRecordAsync: jest.fn().mockResolvedValue(undefined),
+      record: jest.fn(),
+    })),
   },
+  getRecordingPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
+  requestRecordingPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
+  setAudioModeAsync: jest.fn().mockResolvedValue(undefined),
   RecordingPresets: {
     HIGH_QUALITY: {
       extension: '.m4a',
@@ -47,16 +53,35 @@ jest.mock('expo-audio', () => ({
 }));
 
 import { Platform } from 'react-native';
+import { getRecordingPermissionsAsync } from 'expo-audio';
 import {
+  AudioService,
   DOCUMENT_RECORDING_OPTIONS,
   resolvePlatformRecordingOptions,
 } from '../../src/services/audioService';
+import { QuestionSpeechService } from '../../src/services/questionSpeechService';
 
 describe('AudioService Platform Recording Options Resolution', () => {
   const originalPlatform = Platform.OS;
 
   afterEach(() => {
     (Platform as any).OS = originalPlatform;
+    jest.restoreAllMocks();
+  });
+
+  test('recording entry waits for question TTS cancellation before checking microphone permission', async () => {
+    const order: string[] = [];
+    jest.spyOn(QuestionSpeechService, 'stopQuestionSpeech').mockImplementation(async () => {
+      order.push('speech-stop');
+    });
+    (getRecordingPermissionsAsync as jest.Mock).mockImplementationOnce(async () => {
+      order.push('permission-check');
+      return { granted: true };
+    });
+
+    await AudioService.startRecording();
+
+    expect(order).toEqual(['speech-stop', 'permission-check']);
   });
 
   test('Android platform flattens outputFormat mpeg4 and audioEncoder aac to root level', () => {

@@ -1,5 +1,11 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P4 MVP 질문 듣기 (2026-09-23)
+
+Android `TextToSpeech`를 감싼 `QuestionSpeechModule`은 이미 설치된 `isNetworkConnectionRequired=false` 영어 음성만 선택하며 `en-US`를 우선한다. `QuestionSpeechService`와 Home은 현재 선택된 Variant의 `prompt_en`을 그대로 전달한다. 별도 오디오 카탈로그나 파일 영속화가 없어 미래 Variant도 코드 변경 없이 같은 경로를 쓴다.
+
+재생 중 재탭은 stop이다. 질문 전환, 설정·Home 이탈, background, InitialStory/Recall 진입은 stop을 기다린다. `AudioService.startRecording`도 마이크 권한 확인 전에 stop을 호출해 녹음 시작 경계에서 다시 차단한다. 비네트워크 영어 음성이 없거나 TTS 호출이 실패하면 Home에 짧은 오류만 표시한다. [구현·자동 및 실기기 증거](P4_MVP_QUESTION_AUDIO.md).
+
 ## P4 MVP 연습 주제 선택 (2026-09-22)
 
 설정은 `ALL_TOPICS`와 `CUSTOM`을 구분한다. 기본 ALL은 당시의 13개 ID를 저장하지 않고 현재 활성 Topic 전체를 뜻한다. CUSTOM만 선택한 안정적 Topic ID를 저장한다. 새 활성 주제는 ALL에 자동 포함되며 CUSTOM에는 사용자가 선택할 때까지 포함되지 않는다. 사라진 ID를 제외한 CUSTOM 집합이 비면 ALL로 복구해 저장한다.
