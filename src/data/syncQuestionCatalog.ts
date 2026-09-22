@@ -2,7 +2,7 @@ import { IDatabase } from './databaseInterface';
 import { QuestionFamily, QuestionVariant } from '../domain/types';
 import { QuestionCatalog, assertQuestionCatalog } from '../domain/questionCatalog';
 
-/** Add catalog rows on every startup. Never update/reparent existing identities. */
+/** Add catalog rows on startup. Identity/source are immutable; only review eligibility can change. */
 export async function syncQuestionCatalog(db: IDatabase, catalog: QuestionCatalog): Promise<void> {
   assertQuestionCatalog(catalog);
   await db.withExclusiveTransactionAsync(async txn => {
@@ -23,8 +23,12 @@ export async function syncQuestionCatalog(db: IDatabase, catalog: QuestionCatalo
         [variant.id, variant.family_id, variant.prompt_en, variant.meaning_ko, variant.variant_version, variant.source_type, variant.review_status, variant.production_eligible]
       );
       const stored = await txn.getFirstAsync<QuestionVariant>('SELECT * FROM question_variants WHERE id = ?;', [variant.id]);
-      if (!stored || stored.family_id !== variant.family_id || stored.prompt_en !== variant.prompt_en || stored.meaning_ko !== variant.meaning_ko || stored.variant_version !== variant.variant_version) {
+      if (!stored || stored.family_id !== variant.family_id || stored.prompt_en !== variant.prompt_en || stored.meaning_ko !== variant.meaning_ko || stored.variant_version !== variant.variant_version || stored.source_type !== variant.source_type) {
         throw new Error(`Historical Variant identity conflict: ${variant.id}`);
+      }
+      if (stored.review_status !== variant.review_status || stored.production_eligible !== variant.production_eligible) {
+        await txn.runAsync('UPDATE question_variants SET review_status = ?, production_eligible = ? WHERE id = ?;',
+          [variant.review_status, variant.production_eligible, variant.id]);
       }
     }
   });

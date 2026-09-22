@@ -5,7 +5,10 @@ export interface LocalProfile {
   last_active_at: string;
 }
 
-export type TaskType = 'description' | 'experience' | 'comparison' | 'roleplay' | 'opinion';
+/** Internal authoring archetypes, not an official OPIc taxonomy. Existing values stay stable. */
+export const TASK_TYPES = ['description', 'routine', 'experience', 'comparison', 'problem_solution',
+  'change_over_time', 'preference_reason', 'roleplay', 'opinion'] as const;
+export type TaskType = typeof TASK_TYPES[number];
 
 /** Reusable answer intent. `topic` is a broad label, never a reuse key. */
 export interface QuestionFamily {
@@ -23,8 +26,9 @@ export interface QuestionVariant {
   prompt_en: string;
   meaning_ko: string;
   variant_version: number;
-  source_type: 'original_development_fixture';
-  review_status: 'development_only';
+  source_type: 'original_development_fixture' | 'original_app_authored';
+  /** Pilot editorial review is not official certification or independent human review. */
+  review_status: 'development_only' | 'pilot_reviewed';
   production_eligible: number; // 0 | 1
 }
 

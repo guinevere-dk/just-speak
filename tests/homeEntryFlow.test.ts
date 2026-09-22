@@ -43,7 +43,7 @@ function button(tree: UiNode, label: string): UiNode {
 beforeEach(() => { meaningVisible = false; jest.clearAllMocks(); });
 
 test('Home renders the selected English question and passes its exact family and variant to speaking', () => {
-  const chosen = SEED_VARIANTS[3];
+  const chosen = SEED_VARIANTS.find(variant => variant.id === 'var_travel_unexpected_problem_1')!;
   const { tree, onStartSpeaking } = renderHome(chosen.id);
   expect(nodes(tree).some((node) => node.props.children === chosen.prompt_en)).toBe(true);
   button(tree, '말하기 시작').props.onPress!();

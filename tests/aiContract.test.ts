@@ -58,11 +58,17 @@ describe('AI Contract & Fixture Boundaries (T12)', () => {
     expect(tooManyExpr.errors).toContain('expressions array cannot exceed 3 items');
   });
 
-  test('Seed variants are strictly tagged as development fixtures', () => {
+  test('Catalog keeps explicit source provenance and release eligibility follows editorial review', () => {
     for (const v of SEED_VARIANTS) {
-      expect(v.source_type).toBe('original_development_fixture');
-      expect(v.review_status).toBe('development_only');
-      expect(v.production_eligible).toBe(0);
+      expect(['original_development_fixture', 'original_app_authored']).toContain(v.source_type);
+      if (v.selection_status === 'retired') {
+        expect(v.source_type).toBe('original_development_fixture');
+        expect(v.review_status).toBe('development_only');
+        expect(v.production_eligible).toBe(0);
+      } else {
+        expect(v.review_status).toBe('pilot_reviewed');
+        expect(v.production_eligible).toBe(1);
+      }
     }
   });
 });

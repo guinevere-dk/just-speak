@@ -1,5 +1,13 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P4-MVP-03B 카탈로그 2차 감사 및 동결 (2026-09-22)
+
+- 1차 P4-03 작성 결과 24 Families / 48 Variants를 독립 재검토해 여행 경험 Family의 과제 혼합 1건을 찾았다. 기존 ID·문구·노트는 비활성 역사 기록으로 보존하고 새 단일 질문 Family 두 개로 분리했다. 최종 **활성 25 Families / 48 Variants / 13 Topics**, 비활성 2 Families / 4 Variants, 활성 Family 25 PASS·QUESTIONABLE 0·FAIL 0이다.
+- 질문을 주제별 13개 팩으로 관리하고 `task_type`을 내부 과제 분류로 사용한다. P4-03에서 직접 작성한 질문 38개는 그대로다. 2차 감사에서 문구 수정 0개, Family 분리 1건, 병합 0건이다. 공식 OPIc 분류·질문은행을 주장하지 않는다.
+- 기존 출처·문구·Family 연결·기록을 유지한다. 신규 선택에 노출할지 여부와 검토 상태만 변경한다. DB v4 유지. 이전 여행 노트에서 새 여행 Family의 답변을 자동 재사용하지 않는다.
+- TypeScript 및 집중 테스트 66개, 전체 34개 스위트·465개 테스트 통과, 온라인 전용 2개 스킵. 오프라인 Release 교체 설치 후 옛 여행 노트·공원 P3 피드백·새 질문 뜻·같은 Family 재사용/다른 Family 분리·콜드 복원을 확인했다. 외부 네트워크 시도 0, 애플리케이션 AI 호출 0, 비용 $0, P1B 변경 보존.
+- [구조·검증 보고서](P4_QUESTION_CATALOG_SCALE_PILOT.md), [48개 질문과 2차 의미 감사](P4_QUESTION_CATALOG_PILOT_CONTENT.md). 다음 마일스톤: **P4-MVP-04-SURVEY-TOPIC-SELECTION**.
+
 ## P4-MVP-02 업데이트 (2026-09-22)
 
 - **P4_MVP02_PASS**: Family는 재사용 가능한 하나의 답변 의도, Variant는 그 의도를 묻는 다른 제시문, Topic은 분류로 확정했다. 원래 5개 Family·10개 Variant를 감사했다.

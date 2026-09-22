@@ -1,5 +1,13 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P4 MVP 카탈로그 확장 파일럿 (2026-09-22)
+
+질문 데이터는 `src/data/questions/`의 주제별 팩과 합성용 `index.ts`로 구성한다. 기존 `seedData.ts`는 호환 export·명시적 개발용 대본 예시·동기화 진입점만 유지한다. 2차 감사 후 활성 카탈로그는 25개 Family·48개 Variant·13개 Topic이며, Home의 기존 일반 순환 로직을 그대로 사용한다. 과거 여행 경험 Family의 두 질문은 문제 해결과 일반적인 어려운 경험으로 분리했고 기존 Family·Variant ID 및 기록은 비활성 역사 자료로 보존한다.
+
+새 정적 ID는 `fam_<topic>_<answer_intent>` / `var_<topic>_<answer_intent>_<n>`를 명시한다. ID를 배열 순서나 표시 제목에서 생성하지 않는다. 기존 `task_type` 닫힌 열거형을 내부 작성 분류로 재사용·확장하여 별도 중복 필드는 만들지 않았다. `answer_task`는 개별 제시문의 답변 과제를 설명하는 문장이다.
+
+검토된 활성 질문은 `pilot_reviewed` / `production_eligible = 1`이다. 이는 앱 파일럿 편집 검토이며 독립적인 사람 검수·공식 인증이 아니다. 새로 작성한 원문은 `original_app_authored`, 기존 원문과 분리해 재발행한 여행 질문의 출처는 `original_development_fixture` 그대로 보존한다. 동기화는 기존 식별 정보와 출처를 검증한 뒤 검토 상태·사용 가능 여부만 변경할 수 있다. 충돌 시 새 콘텐츠와 검토 변경을 함께 롤백하며 DB 스키마는 v4를 유지한다. [전체 작성·검증 근거](P4_QUESTION_CATALOG_SCALE_PILOT.md).
+
 ## P4 MVP 질문 의미와 기록 보존 (2026-09-22)
 
 `QuestionFamily`는 하나의 재사용 가능한 답변 의도이고, `QuestionVariant`는 같은 답변 과제를 묻는 다른 문구다. `topic`은 넓은 분류이므로 대본 조회나 재사용의 키로 사용하지 않는다. 정적 카탈로그의 `answer_intent`·`answer_task`로 의미를 검토하고, `selection_status`로 신규 선택과 과거 증거를 구별한다. 자동 검증은 ID·참조·필수 문구·버전·활성 상태를 검사하며 의미적 동등성 판단은 사람의 콘텐츠 리뷰가 필요하다.
