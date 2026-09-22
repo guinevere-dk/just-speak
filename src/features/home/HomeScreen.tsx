@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { QuestionFamily, QuestionVariant } from '../../domain/types';
-import { SEED_FAMILIES, SEED_VARIANTS } from '../../data/seedData';
+import { ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS } from '../../data/seedData';
 import { getNextQuestionId, getSelectedQuestion } from './homeQuestionFlow';
 
 interface HomeScreenProps {
@@ -13,11 +13,11 @@ interface HomeScreenProps {
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ selectedQuestionId, onQuestionChange, onStartSpeaking, onSettings }) => {
   const [showMeaning, setShowMeaning] = useState(false);
-  const { family, variant } = getSelectedQuestion(selectedQuestionId, SEED_FAMILIES, SEED_VARIANTS);
+  const { family, variant } = getSelectedQuestion(selectedQuestionId, ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS);
 
   const changeQuestion = () => {
     setShowMeaning(false);
-    onQuestionChange(getNextQuestionId(variant.id, SEED_VARIANTS));
+    onQuestionChange(getNextQuestionId(variant.id, ACTIVE_QUESTION_VARIANTS));
   };
 
   return (

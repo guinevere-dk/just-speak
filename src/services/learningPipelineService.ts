@@ -20,6 +20,8 @@
  */
 
 import { IDatabase } from '../data/databaseInterface';
+import { assertVariantFamily } from '../domain/questionCatalog';
+import { assertStoredVariantFamily } from '../data/questionProvenance';
 import {
   AudioAsset,
   QuestionFamily,
@@ -165,6 +167,10 @@ export async function executeLearningPipeline(
     providers,
     onProgress,
   } = params;
+
+  // Reject incompatible question/answer intent before any provider is invoked.
+  assertVariantFamily(family.id, variant);
+  await assertStoredVariantFamily(db, family.id, variant.id);
 
   // Validate input recording asset
   if (!audioAsset || !audioAsset.file_uri || audioAsset.file_size_bytes <= 0) {

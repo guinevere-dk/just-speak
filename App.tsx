@@ -15,7 +15,7 @@ import { getDatabase } from './src/data/database';
 import { getOrCreateLocalProfile, reconcileAudioAssets } from './src/data/repository';
 import { FileStorageService } from './src/services/fileStorage';
 import { QuestionFamily, QuestionVariant, LocalProfile } from './src/domain/types';
-import { SEED_VARIANTS } from './src/data/seedData';
+import { ACTIVE_QUESTION_VARIANTS } from './src/data/seedData';
 import { resolveSpeakingEntry } from './src/features/home/resolveSpeakingEntry';
 
 import { HomeScreen } from './src/features/home/HomeScreen';
@@ -56,7 +56,7 @@ export default function App() {
   const [storyInputMode, setStoryInputMode] = useState<'audio' | 'text'>('audio');
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [selectedAnswerVersionId, setSelectedAnswerVersionId] = useState<string | null>(null);
-  const [selectedQuestionId, setSelectedQuestionId] = useState(SEED_VARIANTS[0].id);
+  const [selectedQuestionId, setSelectedQuestionId] = useState(ACTIVE_QUESTION_VARIANTS[0].id);
   const [recallFromHome, setRecallFromHome] = useState(false);
   const openingQuestionRef = useRef(false);
 

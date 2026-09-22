@@ -1,5 +1,13 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P4 MVP 질문 의미와 기록 보존 (2026-09-22)
+
+`QuestionFamily`는 하나의 재사용 가능한 답변 의도이고, `QuestionVariant`는 같은 답변 과제를 묻는 다른 문구다. `topic`은 넓은 분류이므로 대본 조회나 재사용의 키로 사용하지 않는다. 정적 카탈로그의 `answer_intent`·`answer_task`로 의미를 검토하고, `selection_status`로 신규 선택과 과거 증거를 구별한다. 자동 검증은 ID·참조·필수 문구·버전·활성 상태를 검사하며 의미적 동등성 판단은 사람의 콘텐츠 리뷰가 필요하다.
+
+Home은 활성 목록만 순환한다. 기존 공원 Family와 Variant ID는 그대로 남기고, 두 문구는 각각 새 의도의 Family/Variant ID로 제공한다. 기존 공원 노트에서는 최초 이야기의 원래 질문으로 연습할 수 있다. `resolveSpeakingEntry`·`loadRecallQuestionContext`·repository 저장 경계는 Variant의 Family 및 대본의 note 소유권을 확인한다. P2 진입도 공급사 호출 전에 Family 연결을 확인한다. 과거 PracticeAttempt의 Variant·문구·버전·AnswerVersion은 수정하지 않는다.
+
+`syncQuestionCatalog`는 기존 DB를 포함한 매 시작 시 누락된 행을 트랜잭션으로 추가한다. 기존 ID의 Family/문구/버전 변경은 실패시키며, 콘텐츠 추가에 별도 DDL 마이그레이션이 필요하지 않다. 스키마는 v4다. 실물 기기 교체 설치와 SQLite 기록 보존 테스트의 상세 근거는 [P4-02 보고서](P4_QUESTION_FAMILY_VARIANT_INVARIANT.md)를 참조한다.
+
 ## P4 MVP 질문 진입 (2026-09-22)
 
 `App`가 세션 중 선택된 질문 Variant ID를 보관하므로 Home이 탭 이동 뒤 다시 생성되어도 질문이 유지된다. 기존 10개 seed variant만 순환한다. `resolveSpeakingEntry`는 Family 노트와 현재 대본을 읽기만 하며, 새 노트는 기존 InitialStory 흐름으로, 기존 노트는 동일 노트의 다시 말하기 흐름으로 보낸다. Home에서 시작한 다시 말하기는 선택 Variant의 ID·영어 문구·버전을 화면과 완료 기록에 사용한다. 자세한 실물 확인 및 오디오 재생 부재는 [P4 검증 기록](P4_MVP_CORE_ENTRY_FLOW.md)에 있다.

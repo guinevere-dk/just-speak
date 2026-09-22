@@ -7,6 +7,7 @@ export interface LocalProfile {
 
 export type TaskType = 'description' | 'experience' | 'comparison' | 'roleplay' | 'opinion';
 
+/** Reusable answer intent. `topic` is a broad label, never a reuse key. */
 export interface QuestionFamily {
   id: string;
   title_ko: string;
@@ -15,6 +16,7 @@ export interface QuestionFamily {
   version: number;
 }
 
+/** Alternate wording of its Family's answer intent; preserve historical IDs. */
 export interface QuestionVariant {
   id: string;
   family_id: string;

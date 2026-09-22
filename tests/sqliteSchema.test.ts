@@ -392,12 +392,12 @@ describe('SQLite Schema & Repository Integration Tests (Node / better-sqlite3)',
 
   test('T07: Repeated schema migration and seeding is idempotent; Foreign key violation rolls back', async () => {
     const { SCHEMA_SQL } = require('../src/data/schema');
-    const { seedDatabase } = require('../src/data/seedData');
+    const { seedDatabase, SEED_FAMILIES } = require('../src/data/seedData');
     await db.execAsync(SCHEMA_SQL);
     await seedDatabase(db);
 
     const families = await getQuestionFamilies(db);
-    expect(families.length).toBe(5);
+    expect(families.length).toBe(SEED_FAMILIES.length);
 
     // 2. Foreign key violation test
     let threw = false;
@@ -463,12 +463,13 @@ describe('SQLite Schema & Repository Integration Tests (Node / better-sqlite3)',
       initialScriptContent: 'Script 1',
     });
 
+    const secondVariant = (await getQuestionVariantsByFamily(db, families[1].id))[0];
     const { note: note2 } = await saveInitialStoryAndNote(db, {
       userId: profile.id,
       familyId: families[1].id,
-      questionVariantId: variants[0].id,
-      promptSnapshot: variants[0].prompt_en,
-      variantVersion: variants[0].variant_version,
+      questionVariantId: secondVariant.id,
+      promptSnapshot: secondVariant.prompt_en,
+      variantVersion: secondVariant.variant_version,
       inputType: 'text',
       storyText: 'Story 2',
       initialScriptContent: 'Script 2',
@@ -571,12 +572,13 @@ describe('SQLite Schema & Repository Integration Tests (Node / better-sqlite3)',
     expect(completedSession?.status).toBe('completed');
 
     // 6. Attempting to add a new round into an already completed session -> MUST FAIL
+    const secondVariant = (await getQuestionVariantsByFamily(db, families[1].id))[0];
     const { note: noteShort, answerVersion: avShort } = await saveInitialStoryAndNote(db, {
       userId: profile.id,
       familyId: families[1].id,
-      questionVariantId: variants[0].id,
-      promptSnapshot: variants[0].prompt_en,
-      variantVersion: variants[0].variant_version,
+      questionVariantId: secondVariant.id,
+      promptSnapshot: secondVariant.prompt_en,
+      variantVersion: secondVariant.variant_version,
       inputType: 'text',
       storyText: 'Story short',
       initialScriptContent: 'Script short',
@@ -586,9 +588,9 @@ describe('SQLite Schema & Repository Integration Tests (Node / better-sqlite3)',
       sessionId: sessionShort.id,
       roundNumber: 1,
       completionId: 'cmp_short_1',
-      questionVariantId: variants[0].id,
-      promptSnapshot: variants[0].prompt_en,
-      variantVersion: variants[0].variant_version,
+      questionVariantId: secondVariant.id,
+      promptSnapshot: secondVariant.prompt_en,
+      variantVersion: secondVariant.variant_version,
       answerVersionId: avShort!.id,
     });
     await db.runAsync(`UPDATE practice_sessions SET status = 'completed' WHERE id = ?;`, [sessionShort.id]);
@@ -598,9 +600,9 @@ describe('SQLite Schema & Repository Integration Tests (Node / better-sqlite3)',
         sessionId: sessionShort.id,
         roundNumber: 2,
         completionId: 'cmp_short_2',
-        questionVariantId: variants[0].id,
-        promptSnapshot: variants[0].prompt_en,
-        variantVersion: variants[0].variant_version,
+        questionVariantId: secondVariant.id,
+        promptSnapshot: secondVariant.prompt_en,
+        variantVersion: secondVariant.variant_version,
         answerVersionId: avShort!.id,
       })
     ).rejects.toThrow(/already completed/);

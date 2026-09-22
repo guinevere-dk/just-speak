@@ -96,8 +96,8 @@ test('secondary actions and speaking entry perform no write or provider call', a
 
 test('existing family note opens another speaking attempt with selected question identity', async () => {
   const fetchSpy = jest.spyOn(global, 'fetch');
-  const note = { id: 'note_existing' };
-  const answer = { id: 'answer_existing' };
+  const note = { id: 'note_existing', family_id: SEED_FAMILIES[0].id, user_id: 'user' };
+  const answer = { id: 'answer_existing', note_id: note.id };
   const getFirstAsync = jest.fn().mockResolvedValueOnce(note).mockResolvedValueOnce(answer);
   const runAsync = jest.fn();
   const db = { getFirstAsync, runAsync } as unknown as IDatabase;
@@ -125,7 +125,7 @@ test('speaking attempt uses the exact Home variant even when the note began with
 });
 
 test('existing note without a script remains the same note and requests script preparation', async () => {
-  const getFirstAsync = jest.fn().mockResolvedValueOnce({ id: 'note_existing' }).mockResolvedValueOnce(null);
+  const getFirstAsync = jest.fn().mockResolvedValueOnce({ id: 'note_existing', family_id: SEED_FAMILIES[0].id, user_id: 'user' }).mockResolvedValueOnce(null);
   const runAsync = jest.fn();
   const entry = await resolveSpeakingEntry({ getFirstAsync, runAsync } as unknown as IDatabase, 'user', SEED_FAMILIES[0], SEED_VARIANTS[0]);
   expect(entry.kind).toBe('needs_answer');

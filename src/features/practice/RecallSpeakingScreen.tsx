@@ -16,10 +16,10 @@ import {
   InitialStory,
   QuestionVariant,
 } from '../../domain/types';
-import { completeSpeakingAttempt, getInitialStoryByNote } from '../../data/repository';
+import { completeSpeakingAttempt } from '../../data/repository';
 import { AudioService } from '../../services/audioService';
 import { FileStorageService } from '../../services/fileStorage';
-import { resolveRecallQuestion } from './recallQuestion';
+import { loadRecallQuestionContext, resolveRecallQuestion } from './recallQuestion';
 
 interface RecallSpeakingScreenProps {
   db: IDatabase;
@@ -39,6 +39,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
   onExit,
 }) => {
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [answerVersion, setAnswerVersion] = useState<AnswerVersion | null>(null);
   const [initialStory, setInitialStory] = useState<InitialStory | null>(null);
 
@@ -64,17 +65,11 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
   useEffect(() => {
     async function loadData() {
       try {
-        const av = await db.getFirstAsync<AnswerVersion>(
-          'SELECT * FROM answer_versions WHERE id = ?;',
-          [answerVersionId]
-        );
-        setAnswerVersion(av);
-
-        const story = await getInitialStoryByNote(db, noteId);
-        setInitialStory(story);
-
+        const context = await loadRecallQuestionContext(db, noteId, answerVersionId, questionOverride);
+        setAnswerVersion(context.answer);
+        setInitialStory(context.story);
       } catch (err: any) {
-        Alert.alert('데이터 로드 실패', err.message);
+        setLoadError(err.message || '질문과 대본을 확인할 수 없습니다.');
       } finally {
         setLoading(false);
       }
@@ -89,7 +84,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
         FileStorageService.deleteFileSafe(currentAudioUriRef.current);
       }
     };
-  }, [noteId, answerVersionId]);
+  }, [noteId, answerVersionId, questionOverride]);
 
   const handleToggleScript = () => {
     if (!showScript) {
@@ -188,6 +183,17 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
     return (
       <SafeAreaView style={styles.centerContainer}>
         <ActivityIndicator size="large" color="#4F46E5" />
+      </SafeAreaView>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <SafeAreaView style={styles.centerContainer}>
+        <Text>{loadError}</Text>
+        <TouchableOpacity style={styles.exitBtn} onPress={onExit} accessibilityRole="button" accessibilityLabel="돌아가기">
+          <Text style={styles.exitText}>돌아가기</Text>
+        </TouchableOpacity>
       </SafeAreaView>
     );
   }

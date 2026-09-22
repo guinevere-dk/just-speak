@@ -154,6 +154,9 @@ export async function migrateDatabase(db: IDatabase): Promise<MigrationResult> {
   }
   if (!attemptAnalysesTable) actionsApplied.push('practice_attempt_analyses_created');
 
+  // Content additions do not need a schema-version bump. Preserve existing rows.
+  await seedDatabase(db);
+
   // 5. Update PRAGMA user_version to current version
   if (previousVersion < CURRENT_SCHEMA_VERSION) {
     await db.execAsync(`PRAGMA user_version = ${CURRENT_SCHEMA_VERSION};`);

@@ -1,8 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 import { IDatabase } from './databaseInterface';
-import { SCHEMA_SQL } from './schema';
-import { SEED_FAMILIES, SEED_VARIANTS } from './seedData';
 import { migrateDatabase } from './migrations';
+export { seedDatabase } from './seedData';
 
 export class ExpoDatabaseAdapter implements IDatabase {
   constructor(public db: SQLite.SQLiteDatabase) {}
@@ -48,22 +47,4 @@ export async function getDatabase(): Promise<IDatabase> {
 
 export async function initDatabase(db: IDatabase): Promise<void> {
   await migrateDatabase(db);
-}
-
-export async function seedDatabase(db: IDatabase): Promise<void> {
-  for (const fam of SEED_FAMILIES) {
-    await db.runAsync(
-      `INSERT OR IGNORE INTO question_families (id, title_ko, topic, task_type, version)
-       VALUES (?, ?, ?, ?, ?);`,
-      [fam.id, fam.title_ko, fam.topic, fam.task_type, fam.version]
-    );
-  }
-
-  for (const v of SEED_VARIANTS) {
-    await db.runAsync(
-      `INSERT OR IGNORE INTO question_variants (id, family_id, prompt_en, meaning_ko, variant_version, source_type, review_status, production_eligible)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
-      [v.id, v.family_id, v.prompt_en, v.meaning_ko, v.variant_version, v.source_type, v.review_status, v.production_eligible]
-    );
-  }
 }

@@ -1,4 +1,5 @@
 import { IDatabase } from './databaseInterface';
+import { assertQuestionForNote, assertStoredVariantFamily } from './questionProvenance';
 import {
   AnswerSourceType,
   AnswerStyle,
@@ -186,6 +187,7 @@ export async function saveInitialStoryAndNote(
 
   try {
     return await db.withExclusiveTransactionAsync(async (txn) => {
+      await assertStoredVariantFamily(txn, params.familyId, params.questionVariantId);
       const now = new Date().toISOString();
 
       if (params.audioAsset) {
@@ -484,6 +486,7 @@ export async function completeReadingRound(
         `Session answer_version_id mismatch: expected ${session.answer_version_id}, got ${params.answerVersionId}`
       );
     }
+    await assertQuestionForNote(txn, session.note_id, params.questionVariantId, params.answerVersionId);
 
     const stats = await txn.getFirstAsync<{ max_round: number | null; count: number }>(
       'SELECT MAX(round_number) as max_round, COUNT(*) as count FROM practice_attempts WHERE session_id = ?;',
@@ -590,13 +593,7 @@ export async function completeSpeakingAttempt(
         }
       }
 
-      const variant = await txn.getFirstAsync<QuestionVariant>(
-        'SELECT * FROM question_variants WHERE id = ?;',
-        [params.questionVariantId]
-      );
-      if (!variant) {
-        throw new Error(`QuestionVariant ${params.questionVariantId} does not exist.`);
-      }
+      await assertQuestionForNote(txn, params.noteId, params.questionVariantId, params.answerVersionId);
 
       const existingAsset = await txn.getFirstAsync<AudioAsset>(
         'SELECT * FROM audio_assets WHERE id = ?;',
@@ -752,6 +749,7 @@ export async function saveQuestionLearningRecord(
   db: IDatabase,
   record: QuestionLearningRecord
 ): Promise<QuestionLearningRecord> {
+  await assertQuestionForNote(db, record.note_id, record.question_variant_id, record.answer_version_id);
   await db.runAsync(
     `INSERT INTO question_learning_records (
       id, note_id, question_variant_id, audio_asset_id, answer_version_id,
