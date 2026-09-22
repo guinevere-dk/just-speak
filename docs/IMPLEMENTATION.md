@@ -1,5 +1,9 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P3 라이브 회상 분석 검증 (2026-09-22)
+
+기존 구현을 변경하지 않고 새 실물 기기 녹음으로 `GatewayAiProvider` → 실제 `gpt-transcribe` → 저장된 RecallTranscriptRaw → 별도 실제 `gpt-5.6-luna` PracticeAnalysis → 저장된 결과 → 콜드 복원을 확인했다. 외부 추론 호출은 ASR 1회와 분석 1회뿐이며, 결과 재열람은 호출을 만들지 않았다. 이 작업의 라이브 허가는 일시적인 서버 프로세스와 작업별 2+2/총 4회 차단 장치에만 적용됐고 종료 후 기본 mock/fail-closed 설정이 유지된다. 식별자·사용량·비용 추정과 관찰 한계는 [P3-03B 보고서](P3_PRACTICE_03B_LIVE_VERIFY.md)에 기록했다.
+
 ## P3 회상 분석 확장 (2026-09-22)
 
 `recallAnalysisService`는 저장된 PracticeAttempt ID에서 과거 질문·AnswerVersion·오디오·도움 여부를 조회한다. 현재 대본 포인터를 사용하지 않는다. 전사와 PracticeAnalysis는 별도 호출이며, 전사 성공을 먼저 `practice_attempt_analyses`에 저장한다. 사용자 명시적 시작/재시도만 호출을 발생시키고, 완료 결과의 열람은 호출 없이 복원한다.

@@ -1,5 +1,12 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P3-PRACTICE-03B 업데이트 (2026-09-22)
+
+- **P3_PRACTICE03B_PASS / P3-MVP-PRACTICE-LOOP = PASS**: 새 실물 기기 비보조 다시 말하기 1건을 저장한 뒤, 실제 `gpt-transcribe` ASR과 별도 `gpt-5.6-luna` PracticeAnalysis를 각각 1회 실행했다. AnswerGeneration·모델 조회·fallback은 0회.
+- 129,663바이트 `audio/m4a`, 8.077초 녹음이 라이브 ASR에 업로드됐고, 계약 검증을 통과한 결과가 기기 화면에 저장됐다. 앱 강제 종료·콜드 복원·재열람 후에도 외부 호출 총계는 2회 그대로이며 녹음 재생 가능.
+- 최대 4회/작업별 최대 2회 런타임 차단 장치를 적용했고 실제 재시도는 0회. 라이브 게이트웨이 종료 및 ADB reverse 제거, 기본 설정은 fail-closed. 요청 추정 비용 $0.001566375(계정 청구액 미조회).
+- 상세 증거와 비디버그 Release의 시도/오디오 ID 추출 한계: [P3-03B 라이브 검증 보고서](P3_PRACTICE_03B_LIVE_VERIFY.md).
+
 ## P3-PRACTICE-03A 업데이트 (2026-09-22)
 
 - **P3_PRACTICE03A_DEVICE_LOCKED**: 연습별 전사/분석 영속화, 명시적 시작·재시도, 과거 대본 계보, 도움 여부, baseline 유무별 코칭 구현 및 새 실물 오디오 경로 검증.
