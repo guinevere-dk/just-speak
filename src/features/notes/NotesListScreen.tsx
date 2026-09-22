@@ -34,14 +34,16 @@ export const NotesListScreen: React.FC<NotesListScreenProps> = ({
 }) => {
   const [notes, setNotes] = useState<NoteItemData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const loadNotes = async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const data = await getAllUserNotesWithSummary(db, userId);
       setNotes(data);
     } catch {
-      // error handling
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -66,7 +68,7 @@ export const NotesListScreen: React.FC<NotesListScreenProps> = ({
         accessibilityLabel={`질문노트: ${family.title_ko}`}
       >
         <View style={styles.itemHeader}>
-          <Text style={styles.noteTitle} numberOfLines={1}>
+          <Text style={styles.noteTitle} numberOfLines={2}>
             {family.title_ko}
           </Text>
           <Text style={styles.arrowIcon}>›</Text>
@@ -91,6 +93,14 @@ export const NotesListScreen: React.FC<NotesListScreenProps> = ({
       {loading ? (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color="#4F46E5" />
+        </View>
+      ) : loadError ? (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyTitle}>답변노트를 불러오지 못했어요</Text>
+          <Text style={styles.emptyDesc}>잠시 후 다시 시도해 주세요.</Text>
+          <TouchableOpacity style={styles.homeButton} onPress={loadNotes} accessibilityRole="button" accessibilityLabel="답변노트 다시 불러오기">
+            <Text style={styles.homeButtonText}>다시 시도하기</Text>
+          </TouchableOpacity>
         </View>
       ) : notes.length === 0 ? (
         <View style={styles.emptyContainer}>

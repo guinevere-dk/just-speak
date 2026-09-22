@@ -49,6 +49,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
 
   // Recording state
   const [isRecording, setIsRecording] = useState(false);
+  const [isRecordingStarting, setIsRecordingStarting] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [recordedAsset, setRecordedAsset] = useState<AudioAsset | null>(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -68,8 +69,8 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
         const context = await loadRecallQuestionContext(db, noteId, answerVersionId, questionOverride);
         setAnswerVersion(context.answer);
         setInitialStory(context.story);
-      } catch (err: any) {
-        setLoadError(err.message || '질문과 대본을 확인할 수 없습니다.');
+      } catch {
+        setLoadError('질문과 연습 대본을 불러오지 못했어요.');
       } finally {
         setLoading(false);
       }
@@ -94,6 +95,8 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
   };
 
   const handleStartRecording = async () => {
+    if (isRecording || isRecordingStarting) return;
+    setIsRecordingStarting(true);
     try {
       await AudioService.startRecording();
       setIsRecording(true);
@@ -105,8 +108,10 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
       if (err.message === 'PERMISSION_DENIED') {
         Alert.alert('마이크 권한 필요', '녹음을 진행하려면 마이크 권한이 필요합니다.');
       } else {
-        Alert.alert('녹음 시작 실패', err.message);
+        Alert.alert('녹음을 시작하지 못했어요', '잠시 후 다시 시도해 주세요.');
       }
+    } finally {
+      setIsRecordingStarting(false);
     }
   };
 
@@ -126,8 +131,15 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
       actionIdRef.current = 'act_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
       setRecordedAsset(asset);
     } catch (err: any) {
-      Alert.alert('녹음 검증 실패', '녹음 파일 확인에 실패했습니다: ' + err.message);
+      Alert.alert('녹음을 저장하지 못했어요', '한 번 더 녹음해 주세요.');
     }
+  };
+
+  const confirmReRecord = () => {
+    Alert.alert('다시 녹음할까요?', '새 녹음을 마치면 현재 녹음이 바뀝니다.', [
+      { text: '취소', style: 'cancel' },
+      { text: '다시 녹음', onPress: () => void handleStartRecording() },
+    ]);
   };
 
   const handleTogglePlayback = async () => {
@@ -139,8 +151,8 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
       try {
         await AudioService.playAudio(recordedAsset.file_uri);
         setIsPlayingAudio(true);
-      } catch (err: any) {
-        Alert.alert('재생 오류', err.message);
+      } catch {
+        Alert.alert('녹음을 재생하지 못했어요', '잠시 후 다시 시도해 주세요.');
       }
     }
   };
@@ -163,11 +175,11 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
 
       persistedRef.current = true;
       setIsSaved(true);
-      Alert.alert('저장 완료', '다시 말하기 녹음이 질문노트에 안전하게 저장되었습니다!', [
+      Alert.alert('연습을 저장했어요', '답변노트에서 녹음과 AI 피드백을 확인할 수 있어요.', [
         { text: '기록 확인하기', onPress: () => onFinishSpeaking(noteId) },
       ]);
-    } catch (err: any) {
-      Alert.alert('저장 실패', err.message);
+    } catch {
+      Alert.alert('연습을 저장하지 못했어요', '잠시 후 다시 시도해 주세요.');
     } finally {
       setIsSaving(false);
     }
@@ -205,7 +217,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
         <TouchableOpacity onPress={onExit} style={styles.exitBtn} accessibilityRole="button" accessibilityLabel="나가기">
           <Text style={styles.exitText}>✕ 나가기</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>대본 숨기고 다시 말하기</Text>
+        <Text style={styles.headerTitle}>대본 없이 다시 말하기</Text>
         <View style={{ width: 48 }} />
       </View>
 
@@ -216,19 +228,19 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
         </View>
         {/* Info Banner */}
         <View style={styles.infoBanner}>
-          <Text style={styles.infoTitle}>🎯 실제 말하기 연습</Text>
+          <Text style={styles.infoTitle}>질문에 답해 보세요</Text>
           <Text style={styles.infoDesc}>
-            10번 읽으며 익힌 기억을 떠올려 실제 내 목소리로 녹음해보세요. 완벽하게 외우지 않아도 의미가 통하면 충분합니다.
+            기억나는 내용으로 말해 보세요. 필요하면 대본을 잠깐 확인할 수 있어요.
           </Text>
         </View>
 
         {/* Script Peek Section (Hidden by Default) */}
         <View style={styles.scriptSection}>
           <View style={styles.scriptHeaderRow}>
-            <Text style={styles.sectionLabel}>대본 확인 (기본 숨김)</Text>
+            <Text style={styles.sectionLabel}>대본</Text>
             {scriptOpened ? (
               <View style={styles.peekedBadge}>
-                <Text style={styles.peekedBadgeText}>대본 열람 기록됨</Text>
+                <Text style={styles.peekedBadgeText}>대본을 참고한 연습</Text>
               </View>
             ) : null}
           </View>
@@ -240,7 +252,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
           ) : (
             <View style={styles.scriptHiddenBox}>
               <Text style={styles.hiddenNoticeText}>
-                🙈 대본이 숨겨져 있습니다. 기억나는 대로 편안하게 말씀해보세요.
+                대본 없이 먼저 말해 보세요.
               </Text>
             </View>
           )}
@@ -252,7 +264,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
             accessibilityLabel={showScript ? '대본 숨기기' : '대본 살짝 보기'}
           >
             <Text style={styles.toggleScriptBtnText}>
-              {showScript ? '대본 다시 숨기기 ▲' : '대본 살짝 보기 ▼ (열람 여부 기록)'}
+              {showScript ? '대본 숨기기' : '대본 살짝 보기'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -264,37 +276,35 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
           <View style={styles.recordBox}>
             {isRecording ? (
               <View style={styles.recordingActive}>
-                <Text style={styles.recordingPulse}>🔴 실시간 녹음 진행 중</Text>
+                <Text style={styles.recordingPulse}>녹음 중</Text>
                 <Text style={styles.timerText}>{formatSeconds(recordSeconds)}</Text>
                 <TouchableOpacity
                   style={styles.stopBtn}
                   onPress={handleStopRecording}
                   accessibilityRole="button"
                   accessibilityLabel="녹음 마치기"
+                  testID="record-stop"
                 >
-                  <Text style={styles.stopBtnText}>녹음 마치기 ⏹️</Text>
+                  <Text style={styles.stopBtnText}>녹음 마치기</Text>
                 </TouchableOpacity>
               </View>
             ) : recordedAsset ? (
               <View style={styles.recordedResult}>
-                <Text style={styles.recordedTitle}>✅ 녹음 파일 생성 완료</Text>
-                <Text style={styles.recordedSub}>
-                  파일 크기: {(recordedAsset.file_size_bytes / 1024).toFixed(1)} KB (Document 내부 보존)
-                </Text>
+                <Text style={styles.recordedTitle}>녹음 완료</Text>
 
                 <View style={styles.playbackRow}>
                   <TouchableOpacity
                     style={styles.playBtn}
                     onPress={handleTogglePlayback}
                     accessibilityRole="button"
-                    accessibilityLabel="녹음 듣기 또는 정지"
+                    accessibilityLabel={isPlayingAudio ? '녹음 듣기 중지' : '녹음 듣기'}
                   >
-                    <Text style={styles.playBtnText}>{isPlayingAudio ? '정지 ⏹️' : '녹음 확인 듣기 ▶️'}</Text>
+                    <Text style={styles.playBtnText}>{isPlayingAudio ? '듣기 중지' : '녹음 듣기'}</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     style={styles.reRecordBtn}
-                    onPress={handleStartRecording}
+                    onPress={confirmReRecord}
                     accessibilityRole="button"
                     accessibilityLabel="다시 녹음하기"
                   >
@@ -306,12 +316,15 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
               <TouchableOpacity
                 style={styles.startBtn}
                 onPress={handleStartRecording}
+                disabled={isRecordingStarting}
                 accessibilityRole="button"
-                accessibilityLabel="말하기 녹음 시작하기"
+                accessibilityLabel="녹음 시작"
+                accessibilityState={{ disabled: isRecordingStarting, busy: isRecordingStarting }}
+                testID="recall-start-recording"
               >
-                <Text style={styles.micIcon}>🎙️</Text>
-                <Text style={styles.startBtnTitle}>말하기 녹음 시작</Text>
-                <Text style={styles.startBtnDesc}>누르면 마이크 권한 확인 후 바로 녹음됩니다</Text>
+                {isRecordingStarting ? <ActivityIndicator color="#4F46E5" /> : <Text style={styles.micIcon}>🎙️</Text>}
+                <Text style={styles.startBtnTitle}>{isRecordingStarting ? '녹음을 준비하고 있어요...' : '녹음 시작'}</Text>
+                <Text style={styles.startBtnDesc}>질문에 답해 보세요</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -324,14 +337,16 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
             disabled={isSaving || isSaved}
             onPress={handleSaveSpeakingAttempt}
             accessibilityRole="button"
-            accessibilityLabel="다시 말하기 연습 완료 저장"
+            accessibilityLabel="다시 말하기 연습 저장"
+            accessibilityState={{ disabled: isSaving || isSaved, busy: isSaving }}
+            testID="recall-save-attempt"
           >
             {isSaving ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : isSaved ? (
-              <Text style={styles.saveAttemptBtnText}>✓ 질문노트에 저장 완료</Text>
+              <Text style={styles.saveAttemptBtnText}>답변노트에 저장됨</Text>
             ) : (
-              <Text style={styles.saveAttemptBtnText}>다시 말하기 기록 저장하기 →</Text>
+              <Text style={styles.saveAttemptBtnText}>연습 저장하기</Text>
             )}
           </TouchableOpacity>
         ) : null}
@@ -364,6 +379,8 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E5E7EB',
   },
   exitBtn: {
+    minHeight: 48,
+    justifyContent: 'center',
     paddingVertical: 6,
     paddingHorizontal: 10,
   },
@@ -413,7 +430,7 @@ const styles = StyleSheet.create({
     color: '#1F2937',
   },
   peekedBadge: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#EEF2FF',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 4,
@@ -421,7 +438,7 @@ const styles = StyleSheet.create({
   peekedBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#DC2626',
+    color: '#4338CA',
   },
   scriptVisibleBox: {
     backgroundColor: '#FFFFFF',
@@ -474,6 +491,9 @@ const styles = StyleSheet.create({
   },
   startBtn: {
     alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 160,
+    minHeight: 120,
   },
   micIcon: {
     fontSize: 48,

@@ -27,11 +27,9 @@ import { NotesListScreen } from './src/features/notes/NotesListScreen';
 import { NoteDetailScreen } from './src/features/notes/NoteDetailScreen';
 import { TenReadScreen } from './src/features/practice/TenReadScreen';
 import { RecallSpeakingScreen } from './src/features/practice/RecallSpeakingScreen';
-import { ExpressionsScreen } from './src/features/expressions/ExpressionsScreen';
-import { DevAudioCaptureScreen } from './src/features/dev/DevAudioCaptureScreen';
 import { SettingsScreen } from './src/features/settings/SettingsScreen';
 
-type TabType = 'speaking' | 'notes' | 'expressions';
+type TabType = 'speaking' | 'notes';
 type ScreenType =
   | 'home'
   | 'initial_story'
@@ -39,8 +37,6 @@ type ScreenType =
   | 'note_detail'
   | 'ten_read'
   | 'recall_speaking'
-  | 'expressions'
-  | 'dev_audio_capture'
   | 'settings';
 
 export default function App() {
@@ -80,7 +76,7 @@ export default function App() {
         // Run audio reconciliation on startup (detect missing files)
         await reconcileAudioAssets(database, (uri) => FileStorageService.checkFileExists(uri));
       } catch (err: any) {
-        setInitError(err.message || '앱 데이터베이스 초기화 실패');
+        setInitError('앱을 준비하지 못했어요. 앱을 다시 열어 주세요.');
       } finally {
         setInitLoading(false);
       }
@@ -143,8 +139,8 @@ export default function App() {
         setActiveScreen('note_detail');
         Alert.alert('대본이 필요해요', '이 질문노트의 최초 이야기는 보존되어 있습니다. 대본을 준비한 뒤 다시 말하기를 시작할 수 있습니다.');
       }
-    } catch (error: any) {
-      Alert.alert('질문을 열 수 없어요', error.message || '다시 시도해 주세요.');
+    } catch {
+      Alert.alert('질문을 열지 못했어요', '잠시 후 다시 시도해 주세요.');
     } finally {
       openingQuestionRef.current = false;
     }
@@ -156,8 +152,6 @@ export default function App() {
       setActiveScreen('home');
     } else if (tab === 'notes') {
       setActiveScreen('notes_list');
-    } else if (tab === 'expressions') {
-      setActiveScreen('expressions');
     }
   };
 
@@ -173,7 +167,7 @@ export default function App() {
     return (
       <SafeAreaView style={styles.centerContainer}>
         <ActivityIndicator size="large" color="#4F46E5" />
-        <Text style={styles.loadingText}>그냥 말해 초기화 중...</Text>
+        <Text style={styles.loadingText}>앱을 준비하고 있어요...</Text>
       </SafeAreaView>
     );
   }
@@ -181,8 +175,8 @@ export default function App() {
   if (initError || !db || !profile) {
     return (
       <SafeAreaView style={styles.centerContainer}>
-        <Text style={styles.errorTitle}>초기화 오류</Text>
-        <Text style={styles.errorText}>{initError || '데이터베이스를 로드할 수 없습니다.'}</Text>
+        <Text style={styles.errorTitle}>앱을 열지 못했어요</Text>
+        <Text style={styles.errorText}>{initError || '앱을 다시 열어 주세요.'}</Text>
       </SafeAreaView>
     );
   }
@@ -319,35 +313,17 @@ export default function App() {
           />
         );
 
-      case 'expressions':
-        return <ExpressionsScreen />;
-
-      case 'dev_audio_capture':
-        return <DevAudioCaptureScreen onExit={() => setActiveScreen('home')} />;
-
       default:
         return null;
     }
   };
 
   // Bottom tab is shown only on main tab root screens
-  const showBottomTabs = activeScreen === 'home' || activeScreen === 'notes_list' || activeScreen === 'expressions';
+  const showBottomTabs = activeScreen === 'home' || activeScreen === 'notes_list';
 
   return (
     <SafeAreaView style={styles.appContainer}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-
-      {/* Dev-only Banner / Button on Home Screen */}
-      {typeof __DEV__ !== 'undefined' && __DEV__ && activeScreen === 'home' && (
-        <View style={styles.devHeaderBar}>
-          <TouchableOpacity
-            style={styles.devHeaderButton}
-            onPress={() => setActiveScreen('dev_audio_capture')}
-          >
-            <Text style={styles.devHeaderButtonText}>🛠️ DEV: P1B Audio Capture</Text>
-          </TouchableOpacity>
-        </View>
-      )}
 
       {/* Screen Body */}
       <View style={styles.body}>{renderCurrentScreen()}</View>
@@ -360,6 +336,8 @@ export default function App() {
             onPress={() => handleTabChange('speaking')}
             accessibilityRole="tab"
             accessibilityLabel="말하기 탭"
+            accessibilityState={{ selected: currentTab === 'speaking' }}
+            testID="tab-speaking"
           >
             <Text style={[styles.tabIcon, currentTab === 'speaking' && styles.activeTabIcon]}>🎙️</Text>
             <Text style={[styles.tabLabel, currentTab === 'speaking' && styles.activeTabLabel]}>말하기</Text>
@@ -370,20 +348,13 @@ export default function App() {
             onPress={() => handleTabChange('notes')}
             accessibilityRole="tab"
             accessibilityLabel="답변노트 탭"
+            accessibilityState={{ selected: currentTab === 'notes' }}
+            testID="tab-answer-notes"
           >
             <Text style={[styles.tabIcon, currentTab === 'notes' && styles.activeTabIcon]}>📝</Text>
             <Text style={[styles.tabLabel, currentTab === 'notes' && styles.activeTabLabel]}>답변노트</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.tabButton}
-            onPress={() => handleTabChange('expressions')}
-            accessibilityRole="tab"
-            accessibilityLabel="표현장 탭"
-          >
-            <Text style={[styles.tabIcon, currentTab === 'expressions' && styles.activeTabIcon]}>💡</Text>
-            <Text style={[styles.tabLabel, currentTab === 'expressions' && styles.activeTabLabel]}>표현장</Text>
-          </TouchableOpacity>
         </View>
       ) : null}
     </SafeAreaView>
@@ -434,6 +405,7 @@ const styles = StyleSheet.create({
   },
   tabButton: {
     flex: 1,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 6,
@@ -453,23 +425,6 @@ const styles = StyleSheet.create({
   },
   activeTabLabel: {
     color: '#4F46E5',
-    fontWeight: '700',
-  },
-  devHeaderBar: {
-    backgroundColor: '#1E293B',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-  },
-  devHeaderButton: {
-    backgroundColor: '#334155',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  devHeaderButtonText: {
-    color: '#F8FAFC',
-    fontSize: 12,
     fontWeight: '700',
   },
 });

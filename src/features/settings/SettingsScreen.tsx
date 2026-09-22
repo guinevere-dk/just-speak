@@ -40,7 +40,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <TouchableOpacity style={styles.back} onPress={onBack} disabled={saving} accessibilityRole="button" accessibilityLabel="말하기 화면으로 돌아가기">
+        <TouchableOpacity style={styles.back} onPress={onBack} disabled={saving} accessibilityRole="button" accessibilityLabel="말하기 화면으로 돌아가기"
+          accessibilityState={{ disabled: saving }} testID="settings-back-home">
           <Text style={styles.backText}>← 돌아가기</Text>
         </TouchableOpacity>
         <Text style={styles.title}>설정</Text>
@@ -50,7 +51,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
           <TouchableOpacity style={[styles.allOption, preferences.mode === 'ALL_TOPICS' && styles.selectedOption]}
             onPress={() => void apply({ mode: 'ALL_TOPICS', selectedTopicIds: [] })}
             disabled={saving || preferences.mode === 'ALL_TOPICS'} accessibilityRole="radio"
-            accessibilityState={{ checked: preferences.mode === 'ALL_TOPICS' }} accessibilityLabel="전체 주제 선택">
+            accessibilityState={{ checked: preferences.mode === 'ALL_TOPICS', disabled: saving || preferences.mode === 'ALL_TOPICS' }}
+            accessibilityLabel="전체 주제 선택" testID="settings-all-topics">
             <Text style={styles.optionText}>전체 주제</Text>
             <Text style={styles.check}>{preferences.mode === 'ALL_TOPICS' ? '✓' : ''}</Text>
           </TouchableOpacity>
@@ -63,7 +65,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
               return (
                 <TouchableOpacity key={topic.id} style={[styles.topicOption, checked && styles.selectedOption]}
                   onPress={() => toggle(topic.id)} disabled={saving} accessibilityRole="checkbox"
-                  accessibilityState={{ checked }} accessibilityLabel={`주제 선택: ${topic.labelKo}`}>
+                  accessibilityState={{ checked, disabled: saving }} accessibilityLabel={`주제 선택: ${topic.labelKo}`}
+                  testID={`settings-topic-${topic.id}`}>
                   <Text style={styles.topicText}>{topic.labelKo}</Text>
                   <Text style={styles.check}>{checked ? '✓' : ''}</Text>
                 </TouchableOpacity>

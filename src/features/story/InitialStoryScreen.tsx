@@ -28,6 +28,7 @@ import {
   PipelineError,
 } from '../../services/learningPipelineService';
 import { createGatewayAiProviders } from '../../ai/adapters/gatewayAiProvider';
+import { getLearningProgressCopy, getPipelineErrorCopy, getQuestionFitCopy } from '../ux/learnerCopy';
 
 interface InitialStoryScreenProps {
   db: IDatabase;
@@ -61,11 +62,12 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
   // Audio recording state
   const [isRecording, setIsRecording] = useState(false);
+  const [isRecordingStarting, setIsRecordingStarting] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [recordedAsset, setRecordedAsset] = useState<AudioAsset | null>(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
-  // Vertical Slice Pipeline state
+  // Recommended answer workflow state
   const [isPipelineRunning, setIsPipelineRunning] = useState(false);
   const [pipelineProgress, setPipelineProgress] = useState<string | null>(null);
   const [pipelineError, setPipelineError] = useState<PipelineError | null>(null);
@@ -84,7 +86,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         if (existingStory) {
           Alert.alert(
             '알림',
-            '이 질문노트에는 이미 처음 이야기가 보존되어 있습니다 (불변 규칙).\n기존 노트 상세로 이동합니다.',
+            '이 질문은 이미 답변노트에 저장되어 있어요. 기존 답변노트로 이동합니다.',
             [{ text: '확인', onPress: () => onStorySaved(existingNote.id) }]
           );
         }
@@ -102,6 +104,8 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   }, []);
 
   const handleStartRecording = async () => {
+    if (isRecording || isRecordingStarting) return;
+    setIsRecordingStarting(true);
     try {
       setAiNotice(null);
       await AudioService.startRecording();
@@ -117,8 +121,10 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           '녹음을 진행하려면 마이크 권한이 필요합니다. 설정에서 권한을 허용하거나 글로 답하기를 이용하세요.'
         );
       } else {
-        Alert.alert('녹음 시작 실패', err.message || '마이크를 초기화할 수 없습니다.');
+        Alert.alert('녹음을 시작하지 못했어요', '잠시 후 다시 시도해 주세요.');
       }
+    } finally {
+      setIsRecordingStarting(false);
     }
   };
 
@@ -136,8 +142,15 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
       currentAudioUriRef.current = asset.file_uri;
       setRecordedAsset(asset);
     } catch (err: any) {
-      Alert.alert('녹음 저장 실패', '녹음 파일 검증에 실패했습니다: ' + err.message);
+      Alert.alert('녹음을 저장하지 못했어요', '한 번 더 녹음해 주세요.');
     }
+  };
+
+  const confirmReRecord = () => {
+    Alert.alert('다시 녹음할까요?', '새 녹음을 마치면 현재 녹음이 바뀝니다.', [
+      { text: '취소', style: 'cancel' },
+      { text: '다시 녹음', onPress: () => void handleStartRecording() },
+    ]);
   };
 
   const handleTogglePlayback = async () => {
@@ -150,7 +163,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         await AudioService.playAudio(recordedAsset.file_uri);
         setIsPlayingAudio(true);
       } catch (err: any) {
-        Alert.alert('재생 오류', '오디오 파일을 재생할 수 없습니다: ' + err.message);
+        Alert.alert('녹음을 재생하지 못했어요', '잠시 후 다시 시도해 주세요.');
       }
     }
   };
@@ -192,12 +205,12 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
   const handleExecutePipeline = async () => {
     if (!recordedAsset) {
-      Alert.alert('녹음 필요', '먼저 마이크로 처음 이야기를 녹음해주세요.');
+      Alert.alert('녹음 필요', '먼저 처음 이야기를 녹음해 주세요.');
       return;
     }
 
     setPipelineError(null);
-    setPipelineProgress('녹음을 분석하고 있어요...');
+    setPipelineProgress('답변을 정리하고 있어요...');
     setIsPipelineRunning(true);
 
     try {
@@ -209,8 +222,8 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         audioAsset: recordedAsset,
         requestedStyle: 'simple',
         providers: createGatewayAiProviders('http://127.0.0.1:3000'),
-        onProgress: (_stage, message) => {
-          setPipelineProgress(message);
+        onProgress: (stage) => {
+          setPipelineProgress(getLearningProgressCopy(stage));
         },
       });
 
@@ -223,7 +236,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
       if (result.transcriptRaw.text) {
         setStoryText(result.transcriptRaw.text);
       }
-      setAiNotice('AI 분석 및 추천 대본이 성공적으로 생성되어 로컬에 저장되었습니다.');
+      setAiNotice('추천 답변과 AI 피드백을 답변노트에 저장했어요.');
     } catch (err: any) {
       if (err instanceof PipelineError) {
         setPipelineError(err);
@@ -242,7 +255,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
       return;
     }
     if (mode === 'audio' && !recordedAsset) {
-      Alert.alert('녹음 필요', '먼저 마이크로 처음 이야기를 녹음해주세요.');
+      Alert.alert('녹음 필요', '먼저 처음 이야기를 녹음해 주세요.');
       return;
     }
 
@@ -268,7 +281,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
       persistedRef.current = true;
       onStorySaved(result.note.id);
     } catch (err: any) {
-      Alert.alert('저장 실패', '처음 이야기를 저장하지 못했습니다: ' + err.message);
+      Alert.alert('답변노트에 저장하지 못했어요', '잠시 후 다시 시도해 주세요.');
     } finally {
       setIsSaving(false);
     }
@@ -279,6 +292,8 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     const s = sec % 60;
     return `${mins.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
+
+  const pipelineErrorCopy = pipelineError ? getPipelineErrorCopy(pipelineError.stage) : null;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -303,8 +318,10 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           <TouchableOpacity
             style={[styles.modeTab, mode === 'audio' && styles.activeModeTab]}
             onPress={() => setMode('audio')}
+            disabled={isRecording || isRecordingStarting || isPipelineRunning || isSaving}
             accessibilityRole="tab"
             accessibilityLabel="음성으로 녹음 모드"
+            accessibilityState={{ selected: mode === 'audio', disabled: isRecording || isRecordingStarting || isPipelineRunning || isSaving }}
           >
             <Text style={[styles.modeTabText, mode === 'audio' && styles.activeModeTabText]}>🎙️ 음성 녹음</Text>
           </TouchableOpacity>
@@ -312,8 +329,10 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           <TouchableOpacity
             style={[styles.modeTab, mode === 'text' && styles.activeModeTab]}
             onPress={() => setMode('text')}
+            disabled={isRecording || isRecordingStarting || isPipelineRunning || isSaving}
             accessibilityRole="tab"
             accessibilityLabel="글로 작성 모드"
+            accessibilityState={{ selected: mode === 'text', disabled: isRecording || isRecordingStarting || isPipelineRunning || isSaving }}
           >
             <Text style={[styles.modeTabText, mode === 'text' && styles.activeModeTabText]}>✍️ 글로 작성</Text>
           </TouchableOpacity>
@@ -334,26 +353,27 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           <View style={styles.recordingSection}>
             <Text style={styles.sectionLabel}>처음 이야기 녹음</Text>
             <Text style={styles.sectionSubLabel}>
-              생각나는 내용을 자유롭게 말해보세요. 마이크 녹음 버튼을 누르면 권한을 확인하고 녹음을 시작합니다.
+              생각나는 내용을 자유롭게 말해 보세요.
             </Text>
 
             <View style={styles.micCard}>
               {isRecording ? (
                 <View style={styles.recordingActiveBox}>
-                  <Text style={styles.recordingPulse}>🔴 녹음 중...</Text>
+                  <Text style={styles.recordingPulse}>녹음 중</Text>
                   <Text style={styles.timerText}>{formatSeconds(recordSeconds)}</Text>
                   <TouchableOpacity
                     style={styles.stopButton}
                     onPress={handleStopRecording}
                     accessibilityRole="button"
-                    accessibilityLabel="녹음 완료하기"
+                    accessibilityLabel="녹음 마치기"
+                    testID="record-stop"
                   >
-                    <Text style={styles.stopButtonText}>녹음 완료 ⏹️</Text>
+                    <Text style={styles.stopButtonText}>녹음 마치기</Text>
                   </TouchableOpacity>
                 </View>
               ) : recordedAsset ? (
                 <View style={styles.recordedBox}>
-                  <Text style={styles.recordedTitle}>✅ 녹음 완료</Text>
+                  <Text style={styles.recordedTitle}>녹음 완료</Text>
                   <Text style={styles.recordedInfo}>
                     녹음 길이: {Math.round((recordedAsset.duration_ms || 0) / 1000)}초
                   </Text>
@@ -362,13 +382,13 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                       style={styles.playButton}
                       onPress={handleTogglePlayback}
                       accessibilityRole="button"
-                      accessibilityLabel="녹음된 오디오 재생 또는 정지"
+                      accessibilityLabel={isPlayingAudio ? '녹음 듣기 중지' : '녹음 듣기'}
                     >
-                      <Text style={styles.playButtonText}>{isPlayingAudio ? '정지 ⏹️' : '재생 듣기 ▶️'}</Text>
+                      <Text style={styles.playButtonText}>{isPlayingAudio ? '듣기 중지' : '녹음 듣기'}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.reRecordButton}
-                      onPress={handleStartRecording}
+                      onPress={confirmReRecord}
                       accessibilityRole="button"
                       accessibilityLabel="다시 녹음하기"
                     >
@@ -376,22 +396,23 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                     </TouchableOpacity>
                   </View>
 
-                  {/* Vertical Slice Pipeline Trigger */}
-                  <TouchableOpacity
+                  {!pipelineResult ? <TouchableOpacity
                     style={[styles.pipelineButton, isPipelineRunning && styles.disabledButton]}
                     onPress={handleExecutePipeline}
                     disabled={isPipelineRunning}
                     accessibilityRole="button"
-                    accessibilityLabel="녹음 분석하고 대본 만들기"
+                    accessibilityLabel="추천 답변 만들기"
+                    accessibilityState={{ disabled: isPipelineRunning, busy: isPipelineRunning }}
+                    testID="initial-create-recommended-answer"
                   >
                     {isPipelineRunning ? (
                       <ActivityIndicator color="#FFFFFF" size="small" />
                     ) : (
                       <Text style={styles.pipelineButtonText}>
-                        녹음 분석하고 대본 만들기
+                        추천 답변 만들기
                       </Text>
                     )}
-                  </TouchableOpacity>
+                  </TouchableOpacity> : null}
 
                   {/* Progress Indicator */}
                   {isPipelineRunning && pipelineProgress ? (
@@ -404,26 +425,24 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                   {/* Error Box */}
                   {pipelineError ? (
                     <View style={styles.pipelineErrorBox}>
-                      <Text style={styles.pipelineErrorTitle}>
-                        ⚠️ [{pipelineError.stage}] 실패
-                      </Text>
-                      <Text style={styles.pipelineErrorText}>{pipelineError.message}</Text>
+                      <Text style={styles.pipelineErrorTitle}>{pipelineErrorCopy?.title}</Text>
+                      <Text style={styles.pipelineErrorText}>{pipelineErrorCopy?.message}</Text>
                       <TouchableOpacity
                         style={styles.retryButton}
                         onPress={handleExecutePipeline}
                         accessibilityRole="button"
                         accessibilityLabel="재시도"
                       >
-                        <Text style={styles.retryButtonText}>🔄 다시 시도하기 (최대 1회 자동 재시도 정책)</Text>
+                        <Text style={styles.retryButtonText}>다시 시도하기</Text>
                       </TouchableOpacity>
                     </View>
                   ) : null}
 
-                  {/* Completed Slice Result Card */}
+                  {/* Recommended answer result */}
                   {pipelineResult ? (
                     <View style={styles.pipelineResultCard}>
                       <Text style={styles.pipelineResultHeader}>
-                        답변 분석과 대본을 저장했어요
+                        추천 답변과 AI 피드백을 저장했어요
                       </Text>
 
                       {/* 1. Transcript */}
@@ -436,7 +455,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
                       {/* 2. Recommended Answer */}
                       <View style={styles.sliceSection}>
-                        <Text style={styles.sliceSectionLabel}>✨ 추천 답변 대본</Text>
+                        <Text style={styles.sliceSectionLabel}>추천 답변</Text>
                         <Text style={styles.sliceAnswerText}>
                           {pipelineResult.answerGeneration.answer}
                         </Text>
@@ -446,7 +465,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                       {pipelineResult.answerGeneration.expressions &&
                       pipelineResult.answerGeneration.expressions.length > 0 ? (
                         <View style={styles.sliceSection}>
-                          <Text style={styles.sliceSectionLabel}>💡 핵심 추천 표현</Text>
+                          <Text style={styles.sliceSectionLabel}>유용한 표현</Text>
                           {pipelineResult.answerGeneration.expressions.map((expr, i) => (
                             <View key={i} style={styles.exprCard}>
                               <Text style={styles.exprEng}>{expr.english_expression}</Text>
@@ -460,7 +479,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                       {/* 4. Practice Analysis Feedback */}
                       <View style={styles.sliceSection}>
                         <Text style={styles.sliceSectionLabel}>
-                          🔍 말하기 피드백
+                          AI 피드백
                         </Text>
                         <Text style={{ fontSize: 12, color: '#64748b', marginBottom: 6 }}>
                           ※ 말한 내용의 텍스트를 바탕으로 한 피드백입니다.
@@ -469,20 +488,20 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                           <Text style={styles.fitBadgeLabel}>질문 적합도:</Text>
                           <View style={styles.fitBadge}>
                             <Text style={styles.fitBadgeText}>
-                              {pipelineResult.practiceAnalysis.question_fit}
+                              {getQuestionFitCopy(pipelineResult.practiceAnalysis.question_fit)}
                             </Text>
                           </View>
                         </View>
                         {pipelineResult.practiceAnalysis.evidence_backed_corrections?.map((c, i) => (
                           <View key={i} style={styles.correctionCard}>
-                            <Text style={styles.correctionKind}>[{c.kind}] "{c.original_quote}"</Text>
+                            <Text style={styles.correctionKind}>"{c.original_quote}"</Text>
                             <Text style={styles.correctionSuggested}>→ {c.suggested_correction}</Text>
                             <Text style={styles.correctionReason}>{c.reason_ko}</Text>
                           </View>
                         ))}
                         {pipelineResult.practiceAnalysis.next_practice_suggestion ? (
                           <Text style={styles.nextPracticeText}>
-                            👉 다음 팁: {pipelineResult.practiceAnalysis.next_practice_suggestion}
+                            다음 연습 포인트: {pipelineResult.practiceAnalysis.next_practice_suggestion}
                           </Text>
                         ) : null}
                       </View>
@@ -493,20 +512,23 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                         accessibilityRole="button"
                         accessibilityLabel="답변노트로 이동"
                       >
-                        <Text style={styles.proceedNoteBtnText}>답변노트에서 10회 읽기 시작하기 →</Text>
+                        <Text style={styles.proceedNoteBtnText}>답변노트에서 10번 읽기 시작</Text>
                       </TouchableOpacity>
                     </View>
                   ) : null}
                 </View>
               ) : (
                 <TouchableOpacity
-                  style={styles.recordStartButton}
-                  onPress={handleStartRecording}
-                  accessibilityRole="button"
-                  accessibilityLabel="녹음 시작하기"
-                >
-                  <Text style={styles.recordIcon}>🎙️</Text>
-                  <Text style={styles.recordStartText}>녹음 시작</Text>
+                style={styles.recordStartButton}
+                onPress={handleStartRecording}
+                disabled={isRecordingStarting}
+                accessibilityRole="button"
+                accessibilityLabel="녹음 시작하기"
+                accessibilityState={{ disabled: isRecordingStarting, busy: isRecordingStarting }}
+                testID="record-start"
+              >
+                  {isRecordingStarting ? <ActivityIndicator color="#4F46E5" /> : <Text style={styles.recordIcon}>🎙️</Text>}
+                  <Text style={styles.recordStartText}>{isRecordingStarting ? '녹음을 준비하고 있어요...' : '녹음 시작'}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -526,13 +548,17 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           </View>
         )}
 
-        {/* Script Selection Section */}
-        <View style={styles.scriptSection}>
+        {/* Manual practice script is an alternative when no generated result is present. */}
+        {!pipelineResult ? <View style={styles.scriptSection}>
           <View style={styles.scriptHeaderRow}>
-            <Text style={styles.sectionLabel}>10회 읽기용 대본 준비</Text>
+            <Text style={styles.sectionLabel}>연습 대본</Text>
             {scriptSourceType === 'development_fixture' ? (
               <View style={styles.fixtureBadge}>
                 <Text style={styles.fixtureBadgeText}>개발용 예시 대본</Text>
+              </View>
+            ) : scriptSourceType === 'ai_generated' ? (
+              <View style={styles.userWrittenBadge}>
+                <Text style={styles.userWrittenBadgeText}>추천 답변</Text>
               </View>
             ) : (
               <View style={styles.userWrittenBadge}>
@@ -565,22 +591,24 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
               <Text style={styles.noticeText}>{aiNotice}</Text>
             </View>
           ) : null}
-        </View>
+        </View> : null}
 
-        {/* Primary Save Button */}
-        <TouchableOpacity
-          style={[styles.saveButton, isSaving && styles.disabledButton]}
+        {/* Text-mode primary save and audio-mode fallback save */}
+        {!pipelineResult ? <TouchableOpacity
+          style={[mode === 'audio' ? styles.secondarySaveButton : styles.saveButton, isSaving && styles.disabledButton]}
           onPress={handleSaveAndProceed}
           disabled={isSaving}
           accessibilityRole="button"
-          accessibilityLabel="처음 이야기 저장하고 시작하기"
+          accessibilityLabel="답변노트에 저장"
+          accessibilityState={{ disabled: isSaving, busy: isSaving }}
+          testID="initial-save-answer-note"
         >
           {isSaving ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={mode === 'audio' ? '#4F46E5' : '#FFFFFF'} />
           ) : (
-            <Text style={styles.saveButtonText}>처음 이야기 저장하고 시작하기 →</Text>
+            <Text style={mode === 'audio' ? styles.secondarySaveButtonText : styles.saveButtonText}>{mode === 'audio' ? '추천 답변 없이 답변노트에 저장' : '답변노트에 저장'}</Text>
           )}
-        </TouchableOpacity>
+        </TouchableOpacity> : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -602,6 +630,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   cancelButton: {
+    minHeight: 48,
+    justifyContent: 'center',
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
@@ -702,6 +732,9 @@ const styles = StyleSheet.create({
   },
   recordStartButton: {
     alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 160,
+    minHeight: 120,
   },
   recordIcon: {
     fontSize: 44,
@@ -862,6 +895,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
   },
+  secondarySaveButton: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
   disabledButton: {
     opacity: 0.6,
   },
@@ -869,6 +910,11 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
+  },
+  secondarySaveButtonText: {
+    color: '#4B5563',
+    fontSize: 14,
+    fontWeight: '600',
   },
   pipelineButton: {
     backgroundColor: '#4F46E5',

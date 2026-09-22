@@ -19,7 +19,7 @@ jest.mock('react-native', () => ({
   StyleSheet: { create: (styles: unknown) => styles },
 }));
 
-type UiNode = React.ReactElement<{ children?: React.ReactNode; onPress?: () => void | Promise<void>; accessibilityLabel?: string }>;
+type UiNode = React.ReactElement<{ children?: React.ReactNode; onPress?: () => void | Promise<void>; accessibilityLabel?: string; testID?: string }>;
 let meaningVisible = false;
 const speech: QuestionSpeechController = {
   isAvailable: jest.fn().mockResolvedValue(true),
@@ -30,9 +30,15 @@ const speech: QuestionSpeechController = {
 
 function renderHome(selectedQuestionId: string, onQuestionChange = jest.fn(), onStartSpeaking = jest.fn(),
   eligible: QuestionCatalog = { families: ACTIVE_QUESTION_FAMILIES, variants: ACTIVE_QUESTION_VARIANTS }) {
-  (React.useState as jest.Mock).mockImplementation(() => [meaningVisible, (next: boolean | ((old: boolean) => boolean)) => {
+  const useStateMock = React.useState as jest.Mock;
+  useStateMock.mockReset();
+  useStateMock.mockImplementationOnce(() => [meaningVisible, (next: boolean | ((old: boolean) => boolean)) => {
     meaningVisible = typeof next === 'function' ? next(meaningVisible) : next;
   }]);
+  useStateMock.mockImplementationOnce(() => [true, jest.fn()]);
+  useStateMock.mockImplementationOnce(() => [false, jest.fn()]);
+  useStateMock.mockImplementationOnce(() => [null, jest.fn()]);
+  useStateMock.mockImplementationOnce(() => [false, jest.fn()]);
   return {
     tree: HomeScreen({ selectedQuestionId, eligibleFamilies: eligible.families,
       eligibleVariants: eligible.variants, onQuestionChange, onStartSpeaking, onSettings: jest.fn(), questionSpeech: speech }) as UiNode,
@@ -63,6 +69,22 @@ test('Home renders the selected English question and passes its exact family and
   expect(onStartSpeaking).toHaveBeenCalledWith(
     SEED_FAMILIES.find((family) => family.id === chosen.family_id), chosen
   );
+});
+
+test('Home keeps question, primary action, and compact secondary actions in that order with stable hooks', () => {
+  const chosen = SEED_VARIANTS[0];
+  const { tree } = renderHome(chosen.id);
+  const rendered = nodes(tree);
+  const promptIndex = rendered.findIndex(node => node.props.children === chosen.prompt_en);
+  const startIndex = rendered.findIndex(node => node.props.testID === 'home-start-speaking');
+  const listenIndex = rendered.findIndex(node => node.props.testID === 'home-listen-question');
+  const meaningIndex = rendered.findIndex(node => node.props.testID === 'home-toggle-meaning');
+  const nextIndex = rendered.findIndex(node => node.props.testID === 'home-next-question');
+  expect(promptIndex).toBeGreaterThanOrEqual(0);
+  expect(startIndex).toBeGreaterThan(promptIndex);
+  expect(listenIndex).toBeGreaterThan(startIndex);
+  expect(meaningIndex).toBeGreaterThan(listenIndex);
+  expect(nextIndex).toBeGreaterThan(meaningIndex);
 });
 
 test('filtered Home cycles only selected Topics and passes exact Variant and Family to speaking', async () => {

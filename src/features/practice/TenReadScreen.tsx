@@ -80,8 +80,8 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
         );
         setFamily(fam);
       }
-    } catch (err: any) {
-      Alert.alert('세션 불러오기 실패', err.message);
+    } catch {
+      Alert.alert('읽기 연습을 불러오지 못했어요', '답변노트로 돌아가 다시 시도해 주세요.');
     } finally {
       setLoading(false);
     }
@@ -107,7 +107,7 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
         roundNumber: currentRound,
         completionId,
         questionVariantId: initialStory?.question_variant_id || 'var_desc_01_original',
-        promptSnapshot: initialStory?.prompt_snapshot || family?.title_ko || '10회 읽기 고정 대본',
+        promptSnapshot: initialStory?.prompt_snapshot || family?.title_ko || '10번 읽기',
         variantVersion: initialStory?.variant_version || 1,
         answerVersionId: answerVersion.id,
         helpLevel: 'full',
@@ -122,8 +122,8 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
         }
         return [...prev, newAttempt];
       });
-    } catch (err: any) {
-      Alert.alert('기록 실패', err.message);
+    } catch {
+      Alert.alert('읽기 횟수를 저장하지 못했어요', '잠시 후 다시 시도해 주세요.');
     } finally {
       setIsSubmitting(false);
     }
@@ -144,13 +144,14 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
         <TouchableOpacity onPress={onExit} style={styles.exitBtn} accessibilityRole="button" accessibilityLabel="중단하고 나가기">
           <Text style={styles.exitText}>✕ 중단</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>10회 소리 내어 읽기</Text>
+        <Text style={styles.headerTitle}>10번 읽기</Text>
         <View style={{ width: 48 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
         {/* Progress Bar & Counter */}
-        <View style={styles.progressCard}>
+        <View style={styles.progressCard} accessibilityRole="progressbar"
+          accessibilityValue={{ min: 0, max: 10, now: completedCount, text: `${completedCount} / 10` }}>
           <View style={styles.progressTextRow}>
             <Text style={styles.progressLabel}>현재 진행</Text>
             <Text style={styles.progressCounter}>
@@ -170,15 +171,15 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
 
           <Text style={styles.progressSubText}>
             {isCompleted
-              ? '🎉 10회 읽기를 모두 마쳤습니다!'
-              : `지금은 ${currentRound}번째 읽기입니다. 소리 내어 편안하게 읽어보세요.`}
+              ? '10번 읽기를 모두 마쳤어요.'
+              : `지금은 ${currentRound}번째 읽기입니다. 소리 내어 편안하게 읽어 보세요.`}
           </Text>
         </View>
 
         {/* Script Card */}
         <View style={styles.scriptCard}>
           <View style={styles.scriptHeader}>
-            <Text style={styles.scriptBadge}>고정 대본 v{answerVersion?.version_number}</Text>
+            <Text style={styles.scriptBadge}>연습 대본</Text>
             <Text style={styles.familyTitle}>{family?.title_ko}</Text>
           </View>
 
@@ -188,20 +189,20 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
         {/* Action Button Section */}
         {isCompleted ? (
           <View style={styles.completeCard}>
-            <Text style={styles.completeIcon}>🎉</Text>
-            <Text style={styles.completeTitle}>10회 읽기 완료!</Text>
+            <Text style={styles.completeTitle}>10번 읽기 완료</Text>
             <Text style={styles.completeDesc}>
-              대본을 보며 충분히 연습했습니다. 이제 대본을 숨기고 내 목소리로 다시 말해보세요.
+              이제 대본 없이 질문에 다시 답해 보세요.
             </Text>
 
             <TouchableOpacity
               style={styles.speakingBtn}
               onPress={() => onStartRecallSpeaking(noteId, answerVersionId)}
               accessibilityRole="button"
-              accessibilityLabel="대본 숨기고 다시 말하기 시작"
+              accessibilityLabel="대본 없이 다시 말하기 시작"
+              testID="reading-start-recall"
             >
               <Text style={styles.speakingBtnIcon}>🎙️</Text>
-              <Text style={styles.speakingBtnText}>대본 숨기고 다시 말하기</Text>
+              <Text style={styles.speakingBtnText}>대본 없이 다시 말하기</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -221,6 +222,8 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
               onPress={handleReadOnce}
               accessibilityRole="button"
               accessibilityLabel={`한 번 읽었어요 ${currentRound}회차 완료`}
+              accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
+              testID="reading-complete-round"
             >
               {isSubmitting ? (
                 <ActivityIndicator color="#FFFFFF" />
@@ -268,6 +271,8 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E5E7EB',
   },
   exitBtn: {
+    minHeight: 48,
+    justifyContent: 'center',
     paddingVertical: 6,
     paddingHorizontal: 10,
   },

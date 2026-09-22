@@ -1,5 +1,11 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P4 MVP 사용성 정리 (2026-09-23)
+
+화면 전용 `learnerCopy` 모듈이 내부 AI 처리 단계, 오류 종류, 질문 적합도, 보조 여부를 짧은 한국어 문구로 변환한다. 파이프라인 단계와 저장 계약은 그대로 유지하며 기술 코드는 화면에 렌더링하지 않는다. AI가 만든 결과는 `추천 답변`, 사용자가 실제 연습에 선택한 텍스트는 `연습 대본`으로 구분한다.
+
+Home은 기존 질문 선택과 TTS를 유지하고 시작 처리 중 중복 탭만 차단한다. InitialStory와 Recall은 녹음 시작 중 중복 입력을 막고 재녹음처럼 현재 미저장 녹음을 바꾸는 행동에만 확인을 사용한다. Notes는 긴 제목, 로드 오류, 기본 접힘 AI 결과, 연습과 기록의 시각 순서를 정리했다. 주요 버튼은 접근성 label/state와 제한된 testID를 제공한다. [감사·용어·검증 기록](P4_MVP_UX_CLEANUP.md).
+
 ## P4 MVP 질문 듣기 (2026-09-23)
 
 Android `TextToSpeech`를 감싼 `QuestionSpeechModule`은 이미 설치된 `isNetworkConnectionRequired=false` 영어 음성만 선택하며 `en-US`를 우선한다. `QuestionSpeechService`와 Home은 현재 선택된 Variant의 `prompt_en`을 그대로 전달한다. 별도 오디오 카탈로그나 파일 영속화가 없어 미래 Variant도 코드 변경 없이 같은 경로를 쓴다.

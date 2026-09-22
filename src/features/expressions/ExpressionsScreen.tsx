@@ -12,18 +12,10 @@ export const ExpressionsScreen: React.FC = () => {
       <View style={styles.content}>
         <View style={styles.card}>
           <Text style={styles.icon}>💡</Text>
-          <Text style={styles.cardTitle}>표현장 (V1 후속 마일스톤)</Text>
+          <Text style={styles.cardTitle}>아직 저장한 표현이 없어요</Text>
           <Text style={styles.cardDesc}>
-            대본과 답변에서 추출된 유용한 영어 표현을 모아두고 복습하는 공간입니다.
+            답변노트의 추천 답변과 유용한 표현을 확인해 주세요.
           </Text>
-
-          <View style={styles.noticeBox}>
-            <Text style={styles.noticeTitle}>📌 P0 로컬 검증판 안내</Text>
-            <Text style={styles.noticeText}>
-              P0에서는 질문 선택, 처음 이야기 저장, 10회 읽기, 대본 숨기고 다시 말하기, 질문노트 누적 기록 및 기기 내부 영속성 검증에 집중하고 있습니다.
-              표현장 스케줄러와 표현 추출은 V1 단계에서 제공됩니다.
-            </Text>
-          </View>
         </View>
       </View>
     </SafeAreaView>
@@ -87,22 +79,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 21,
     marginBottom: 20,
-  },
-  noticeBox: {
-    backgroundColor: '#EEF2FF',
-    borderRadius: 10,
-    padding: 14,
-    width: '100%',
-  },
-  noticeTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#4338CA',
-    marginBottom: 4,
-  },
-  noticeText: {
-    fontSize: 12,
-    color: '#4B5563',
-    lineHeight: 18,
   },
 });

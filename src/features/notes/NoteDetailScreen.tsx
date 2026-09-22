@@ -38,10 +38,10 @@ import {
   getPracticeAttemptAnalysesForNote,
 } from '../../data/repository';
 import { AudioService } from '../../services/audioService';
-import { DEV_SAMPLE_ANSWERS } from '../../data/seedData';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contracts';
 import { executeRecallAnalysisPipeline } from '../../services/recallAnalysisService';
 import { createGatewayAiProviders } from '../../ai/adapters/gatewayAiProvider';
+import { getQuestionFitCopy, getRecallHelpCopy, getRecallProgressCopy } from '../ux/learnerCopy';
 
 interface NoteDetailScreenProps {
   db: IDatabase;
@@ -82,16 +82,17 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
   const [playingAssetId, setPlayingAssetId] = useState<string | null>(null);
   const [audioAssetsMap, setAudioAssetsMap] = useState<Record<string, AudioAsset>>({});
 
-  // Restored Learning Record State (P2 Vertical Slice)
+  // Persisted initial feedback state
   const [learningRecord, setLearningRecord] = useState<QuestionLearningRecord | null>(null);
   const [parsedAnswerGen, setParsedAnswerGen] = useState<AnswerGenerationOutput | null>(null);
   const [parsedPracticeAnalysis, setParsedPracticeAnalysis] = useState<PracticeAnalysisOutput | null>(null);
 
-  // Recall Speaking Analysis State (P3-PRACTICE-03A)
+  // Recall feedback state
   const [attemptAnalysesMap, setAttemptAnalysesMap] = useState<Record<string, PracticeAttemptAnalysis>>({});
   const [expandedAnalysisId, setExpandedAnalysisId] = useState<string | null>(null);
   const [analyzingAttemptId, setAnalyzingAttemptId] = useState<string | null>(null);
   const [analysisProgressMsg, setAnalysisProgressMsg] = useState<string | null>(null);
+  const [showInitialFeedback, setShowInitialFeedback] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
@@ -173,8 +174,8 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
         analysesMap[a.practice_attempt_id] = a;
       }
       setAttemptAnalysesMap(analysesMap);
-    } catch (err: any) {
-      Alert.alert('데이터 로드 실패', err.message);
+    } catch {
+      Alert.alert('답변노트를 불러오지 못했어요', '목록으로 돌아가 다시 시도해 주세요.');
     } finally {
       setLoading(false);
     }
@@ -184,7 +185,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
     if (analyzingAttemptId) return;
     setExpandedAnalysisId(attempt.id);
     setAnalyzingAttemptId(attempt.id);
-    setAnalysisProgressMsg('AI 분석 준비 중...');
+    setAnalysisProgressMsg('AI 피드백을 준비하고 있어요...');
 
     try {
       const providers = createGatewayAiProviders();
@@ -196,14 +197,14 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
           transcriptionProvider: providers.transcriptionProvider,
           practiceAnalysisProvider: providers.practiceAnalysisProvider,
         },
-        onProgress: (_status, msg) => {
-          setAnalysisProgressMsg(msg);
+        onProgress: (status) => {
+          setAnalysisProgressMsg(getRecallProgressCopy(status));
         },
       });
 
       await loadData();
-    } catch (err: any) {
-      Alert.alert('분석 실패', err.message || '말하기 분석 중 오류가 발생했습니다.');
+    } catch {
+      Alert.alert('AI 피드백을 만들지 못했어요', '잠시 후 다시 시도해 주세요.');
       await loadData();
     } finally {
       setAnalyzingAttemptId(null);
@@ -222,8 +223,8 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
     try {
       await switchCurrentAnswerVersion(db, noteId, avId);
       await loadData();
-    } catch (err: any) {
-      Alert.alert('버전 전환 오류', err.message);
+    } catch {
+      Alert.alert('연습 대본을 바꾸지 못했어요', '잠시 후 다시 시도해 주세요.');
     }
   };
 
@@ -239,25 +240,11 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
       setModalVisible(false);
       setNewVersionText('');
       await loadData();
-      Alert.alert('알림', '새 대본이 등록되었습니다.\n학습에 사용할 대본은 목록에서 직접 선택하세요.');
-    } catch (err: any) {
-      Alert.alert('대본 저장 실패', err.message);
+      Alert.alert('연습 대본을 추가했어요', '사용할 대본을 목록에서 선택해 주세요.');
+    } catch {
+      Alert.alert('연습 대본을 저장하지 못했어요', '잠시 후 다시 시도해 주세요.');
     } finally {
       setIsSubmittingVersion(false);
-    }
-  };
-
-  const handleAddFixtureVersion = async () => {
-    if (!family) return;
-    const sample = DEV_SAMPLE_ANSWERS[family.id];
-    if (!sample) return;
-
-    try {
-      await createAnswerVersion(db, noteId, sample.script, 'development_fixture', 'simple', false);
-      await loadData();
-      Alert.alert('알림', '개발용 예시 대본이 새 버전으로 등록되었습니다.\n학습에 사용할 대본은 목록에서 직접 선택하세요.');
-    } catch (err: any) {
-      Alert.alert('예시 추가 실패', err.message);
     }
   };
 
@@ -269,8 +256,8 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
       try {
         await AudioService.playAudio(asset.file_uri);
         setPlayingAssetId(asset.id);
-      } catch (err: any) {
-        Alert.alert('오디오 재생 오류', err.message);
+      } catch {
+        Alert.alert('녹음을 재생하지 못했어요', '잠시 후 다시 시도해 주세요.');
         setPlayingAssetId(null);
       }
     }
@@ -303,9 +290,10 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
           style={[styles.tabItem, activeTab === 'answer' && styles.activeTabItem]}
           onPress={() => setActiveTab('answer')}
           accessibilityRole="tab"
-          accessibilityLabel="대본 답변 탭"
+          accessibilityLabel="연습 대본 탭"
+          accessibilityState={{ selected: activeTab === 'answer' }}
         >
-          <Text style={[styles.tabText, activeTab === 'answer' && styles.activeTabText]}>답변 (대본)</Text>
+          <Text style={[styles.tabText, activeTab === 'answer' && styles.activeTabText]}>연습 대본</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -313,6 +301,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
           onPress={() => setActiveTab('history')}
           accessibilityRole="tab"
           accessibilityLabel="연습 기록 탭"
+          accessibilityState={{ selected: activeTab === 'history' }}
         >
           <Text style={[styles.tabText, activeTab === 'history' && styles.activeTabText]}>
             기록 ({summary?.total_practice_count || 0}회)
@@ -325,19 +314,16 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
           <View>
             {/* Current Answer Script */}
             <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionTitle}>현재 기준 대본</Text>
+              <Text style={styles.sectionTitle}>연습 대본</Text>
               {currentAnswer ? (
                 <View style={styles.versionBadgeRow}>
-                  <View style={styles.versionBadge}>
-                    <Text style={styles.versionBadgeText}>v{currentAnswer.version_number}</Text>
-                  </View>
                   <View style={[styles.versionBadge, styles.sourceBadge]}>
                     <Text style={styles.sourceBadgeText}>
                       {currentAnswer.source_type === 'user_written'
                         ? '직접 작성'
                         : currentAnswer.source_type === 'ai_generated'
-                        ? 'AI 추천'
-                        : '개발용 예시'}
+                        ? '추천 답변'
+                        : '예시'}
                     </Text>
                   </View>
                 </View>
@@ -350,32 +336,34 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
               </View>
             ) : (
               <View style={styles.emptyScriptBox}>
-                <Text style={styles.emptyScriptText}>아직 등록된 답변 대본이 없습니다.</Text>
+                <Text style={styles.emptyScriptText}>아직 연습 대본이 없어요.</Text>
               </View>
             )}
 
-            {/* Restored AI Learning Record (TranscriptRaw + Expressions + PracticeAnalysis) */}
+            {/* Initial response and feedback */}
             {learningRecord ? (
               <View style={styles.learningRecordCard}>
-                <View style={styles.learningRecordHeader}>
+                <TouchableOpacity style={styles.learningRecordHeader} onPress={() => setShowInitialFeedback(value => !value)}
+                  accessibilityRole="button" accessibilityLabel={showInitialFeedback ? '처음 답변과 AI 피드백 접기' : '처음 답변과 AI 피드백 보기'}
+                  accessibilityState={{ expanded: showInitialFeedback }}>
                   <Text style={styles.learningRecordTitle}>
-                    🤖 로컬 복원된 AI 학습 기록 (P2 Vertical Slice)
+                    처음 답변과 AI 피드백
                   </Text>
                   <Text style={styles.learningRecordDate}>
-                    {learningRecord.completed_at.replace('T', ' ').substring(0, 19)}
+                    {showInitialFeedback ? '접기' : '보기'}
                   </Text>
-                </View>
+                </TouchableOpacity>
 
-                {/* 1. Transcript Raw */}
+                {showInitialFeedback ? <>
                 <View style={styles.recordSection}>
-                  <Text style={styles.recordSectionTitle}>🎙️ 내 발화 전사 (TranscriptRaw)</Text>
+                  <Text style={styles.recordSectionTitle}>내가 말한 내용</Text>
                   <Text style={styles.recordTranscriptText}>{learningRecord.transcript_raw}</Text>
                 </View>
 
                 {/* 2. Key Expressions */}
                 {parsedAnswerGen?.expressions && parsedAnswerGen.expressions.length > 0 ? (
                   <View style={styles.recordSection}>
-                    <Text style={styles.recordSectionTitle}>💡 핵심 추천 표현</Text>
+                    <Text style={styles.recordSectionTitle}>유용한 표현</Text>
                     {parsedAnswerGen.expressions.map((expr, i) => (
                       <View key={i} style={styles.recordExprItem}>
                         <Text style={styles.recordExprEng}>{expr.english_expression}</Text>
@@ -389,22 +377,22 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 {/* 3. Practice Analysis & Feedback */}
                 {parsedPracticeAnalysis ? (
                   <View style={styles.recordSection}>
-                    <Text style={styles.recordSectionTitle}>🔍 발화 텍스트 분석 & 피드백 (PracticeAnalysis)</Text>
+                    <Text style={styles.recordSectionTitle}>AI 피드백</Text>
                     <Text style={{ fontSize: 12, color: '#64748b', marginBottom: 6 }}>
-                      ※ 전사 텍스트 기반 피드백입니다. (정밀 발음/음향 분석은 MVP 범위 외)
+                      말한 내용을 글로 옮긴 뒤 만든 피드백입니다. 발음과 억양은 평가하지 않습니다.
                     </Text>
                     <View style={styles.recordFitRow}>
                       <Text style={styles.recordFitLabel}>질문 적합도:</Text>
                       <View style={styles.recordFitBadge}>
                         <Text style={styles.recordFitBadgeText}>
-                          {parsedPracticeAnalysis.question_fit}
+                          {getQuestionFitCopy(parsedPracticeAnalysis.question_fit)}
                         </Text>
                       </View>
                     </View>
 
                     {parsedPracticeAnalysis.evidence_backed_corrections?.map((c, i) => (
                       <View key={i} style={styles.recordCorrectionItem}>
-                        <Text style={styles.recordCorrectionQuote}>[{c.kind}] "{c.original_quote}"</Text>
+                        <Text style={styles.recordCorrectionQuote}>"{c.original_quote}"</Text>
                         <Text style={styles.recordCorrectionSuggested}>→ {c.suggested_correction}</Text>
                         <Text style={styles.recordCorrectionReason}>{c.reason_ko}</Text>
                       </View>
@@ -412,18 +400,19 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
                     {parsedPracticeAnalysis.next_practice_suggestion ? (
                       <Text style={styles.recordNextText}>
-                        👉 추천 연습: {parsedPracticeAnalysis.next_practice_suggestion}
+                        다음 연습 포인트: {parsedPracticeAnalysis.next_practice_suggestion}
                       </Text>
                     ) : null}
                   </View>
                 ) : null}
+                </> : null}
               </View>
             ) : null}
 
             {/* Version Switcher (if multiple versions exist) */}
             {answerVersions.length > 1 ? (
               <View style={styles.versionSwitcherSection}>
-                <Text style={styles.subSectionTitle}>대본 버전 전환 (과거 버전 보존):</Text>
+                <Text style={styles.subSectionTitle}>다른 연습 대본</Text>
                 <View style={styles.versionChipsRow}>
                   {answerVersions.map((v) => {
                     const isSelected = v.id === currentAnswer?.id;
@@ -433,10 +422,11 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                         style={[styles.versionChip, isSelected && styles.activeVersionChip]}
                         onPress={() => handleSwitchVersion(v.id)}
                         accessibilityRole="button"
-                        accessibilityLabel={`대본 v${v.version_number} 선택`}
+                        accessibilityLabel={`연습 대본 ${v.version_number} 선택`}
+                        accessibilityState={{ selected: isSelected }}
                       >
                         <Text style={[styles.versionChipText, isSelected && styles.activeVersionChipText]}>
-                          v{v.version_number} ({v.source_type === 'user_written' ? '직접' : v.source_type === 'ai_generated' ? 'AI추천' : '예시'})
+                          대본 {v.version_number} ({v.source_type === 'user_written' ? '직접 작성' : v.source_type === 'ai_generated' ? '추천 답변' : '예시'})
                         </Text>
                       </TouchableOpacity>
                     );
@@ -451,18 +441,9 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 style={styles.newVersionBtn}
                 onPress={() => setModalVisible(true)}
                 accessibilityRole="button"
-                accessibilityLabel="새 대본 버전 추가하기"
+                accessibilityLabel="새 연습 대본 추가하기"
               >
-                <Text style={styles.newVersionBtnText}>+ 새 대본 직접 추가</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.fixtureBtn}
-                onPress={handleAddFixtureVersion}
-                accessibilityRole="button"
-                accessibilityLabel="개발용 예시 대본 추가하기"
-              >
-                <Text style={styles.fixtureBtnText}>📦 개발용 예시 대본 추가</Text>
+                <Text style={styles.newVersionBtnText}>+ 새 연습 대본 추가</Text>
               </TouchableOpacity>
             </View>
 
@@ -470,7 +451,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
             <View style={styles.practiceCard}>
               <Text style={styles.practiceCardTitle}>연습 시작하기</Text>
               <Text style={styles.practiceCardDesc}>
-                10회 소리 내어 읽은 뒤, 대본을 숨기고 실제 내 목소리로 다시 말해보세요.
+                10번 소리 내어 읽은 뒤, 대본 없이 다시 말해 보세요.
               </Text>
 
               <TouchableOpacity
@@ -483,6 +464,8 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                     ? `10번 읽기 이어하기 ${activeReadingProgress.completedCount}회 완료`
                     : '10번 읽기 시작'
                 }
+                accessibilityState={{ disabled: !currentAnswer }}
+                testID="note-start-ten-reads"
               >
                 <Text style={styles.practiceBtnIcon}>📖</Text>
                 <View style={{ flex: 1 }}>
@@ -494,7 +477,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                   <Text style={styles.practiceBtnSub}>
                     {activeReadingProgress && activeReadingProgress.completedCount > 0
                       ? `진행 중인 읽기 연습이 있습니다. (현재 ${activeReadingProgress.completedCount}회 완료)`
-                      : '현재 대본을 보며 소리 내어 10회 연습합니다'}
+                : '연습 대본을 보며 소리 내어 10번 연습합니다'}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -504,12 +487,14 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 disabled={!currentAnswer}
                 onPress={() => currentAnswer && onStartRecallSpeaking(noteId, currentAnswer.id)}
                 accessibilityRole="button"
-                accessibilityLabel="대본 숨기고 다시 말하기"
+                accessibilityLabel="대본 없이 다시 말하기"
+                accessibilityState={{ disabled: !currentAnswer }}
+                testID="note-start-recall-speaking"
               >
                 <Text style={styles.practiceBtnIcon}>🎙️</Text>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.practiceBtnTitleSecondary}>대본 숨기고 다시 말하기</Text>
-                  <Text style={styles.practiceBtnSubSecondary}>기억을 되살려 실제 녹음으로 말해봅니다</Text>
+                  <Text style={styles.practiceBtnTitleSecondary}>대본 없이 다시 말하기</Text>
+              <Text style={styles.practiceBtnSubSecondary}>기억나는 내용으로 질문에 답해 봅니다</Text>
                 </View>
               </TouchableOpacity>
             </View>
@@ -519,15 +504,12 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
             {/* Initial Story Box */}
             <View style={styles.initialStoryCard}>
               <View style={styles.initialStoryHeader}>
-                <Text style={styles.initialStoryTitle}>처음 이야기 (불변 원본)</Text>
-                <View style={styles.immutableBadge}>
-                  <Text style={styles.immutableBadgeText}>IMMUTABLE</Text>
-                </View>
+                <Text style={styles.initialStoryTitle}>처음 답변</Text>
               </View>
 
               {initialStory?.prompt_snapshot ? (
                 <Text style={styles.promptSnapshotText}>
-                  질문 스냅샷: {initialStory.prompt_snapshot}
+                  처음 받은 질문: {initialStory.prompt_snapshot}
                 </Text>
               ) : null}
 
@@ -538,7 +520,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
               {initialStoryAudio ? (
                 <View style={styles.audioItemBox}>
                   <Text style={styles.audioLabel}>
-                    음성 녹음 원본: {(initialStoryAudio.file_size_bytes / 1024).toFixed(1)} KB ({initialStoryAudio.state})
+                    처음 녹음
                   </Text>
                   <TouchableOpacity
                     style={styles.audioPlayBtn}
@@ -556,7 +538,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
             {/* Practice Summary Stat Card */}
             <View style={styles.summaryCard}>
-              <Text style={styles.summaryCardTitle}>연습 통계</Text>
+              <Text style={styles.summaryCardTitle}>연습 기록</Text>
               <View style={styles.summaryRow}>
                 <View style={styles.summaryBox}>
                   <Text style={styles.summaryValue}>{summary?.total_practice_count || 0}</Text>
@@ -564,7 +546,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 </View>
                 <View style={styles.summaryBox}>
                   <Text style={styles.summaryValue}>{summary?.reading_count || 0}</Text>
-                  <Text style={styles.summaryLabel}>10회 읽기 완료</Text>
+                  <Text style={styles.summaryLabel}>읽기 횟수</Text>
                 </View>
                 <View style={styles.summaryBox}>
                   <Text style={styles.summaryValue}>{summary?.speaking_count || 0}</Text>
@@ -601,13 +583,13 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                     </View>
 
                     <Text style={styles.attemptPrompt} numberOfLines={2}>
-                      제시문: {att.prompt_snapshot}
+                      질문: {att.prompt_snapshot}
                     </Text>
 
                     {isSpeaking ? (
                       <View style={styles.speakingDetails}>
                         <Text style={styles.scriptOpenedText}>
-                          대본 열람: {att.script_opened ? '대본 봄' : '대본 안 보고 말함'}
+                          {getRecallHelpCopy(Boolean(att.script_opened))}
                         </Text>
                         {asset ? (
                           <TouchableOpacity
@@ -617,13 +599,12 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                             accessibilityLabel="말하기 녹음 재생 또는 정지"
                           >
                             <Text style={styles.attemptAudioBtnText}>
-                              {playingAssetId === asset.id ? '정지 ⏹️' : '말하기 녹음 재생 ▶️'} (
-                              {(asset.file_size_bytes / 1024).toFixed(1)} KB)
+                              {playingAssetId === asset.id ? '듣기 중지' : '녹음 듣기'}
                             </Text>
                           </TouchableOpacity>
                         ) : null}
 
-                        {/* Recall Speaking Analysis Section (P3-PRACTICE-03A) */}
+                        {/* Recall speaking feedback */}
                         {(() => {
                           const analysis = attemptAnalysesMap[att.id];
                           const isAnalyzing = analyzingAttemptId === att.id;
@@ -633,7 +614,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                               <View style={styles.analysisProgressBox}>
                                 <ActivityIndicator size="small" color="#2563EB" />
                                 <Text style={styles.analysisProgressText}>
-                                  {analysisProgressMsg || (analysis?.status === 'transcribing' ? '음성을 전사하는 중...' : '답변을 분석하는 중...')}
+                                  {analysisProgressMsg || getRecallProgressCopy(analysis?.status)}
                                 </Text>
                               </View>
                             );
@@ -642,14 +623,16 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                           if (analysis && analysis.status !== 'completed') {
                             return (
                               <View style={styles.analysisErrorBox}>
-                                <Text style={styles.analysisErrorText}>{analysis.error_message || (analysis.recall_transcript_raw ? '전사가 저장되어 있습니다. 분석을 이어갈 수 있습니다.' : '분석을 다시 시작할 수 있습니다.')}</Text>
+                                <Text style={styles.analysisErrorText}>{analysis.recall_transcript_raw
+                                  ? '녹음 확인은 끝났어요. AI 피드백 만들기를 다시 시도해 주세요.'
+                                  : 'AI 피드백을 만들지 못했어요. 다시 시도해 주세요.'}</Text>
                                 <TouchableOpacity
                                   style={styles.retryAnalyzeBtn}
                                   onPress={() => handleRequestRecallAnalysis(att)}
                                   accessibilityRole="button"
-                                  accessibilityLabel="AI 분석 다시 시도"
+                                  accessibilityLabel="AI 피드백 다시 받기"
                                 >
-                                  <Text style={styles.retryAnalyzeBtnText}>🔄 다시 분석 시도</Text>
+                                  <Text style={styles.retryAnalyzeBtnText}>다시 시도하기</Text>
                                 </TouchableOpacity>
                               </View>
                             );
@@ -672,44 +655,36 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                               <View style={styles.recallAnalysisBox}>
                                 <TouchableOpacity onPress={() => setExpandedAnalysisId(null)} accessibilityRole="button" accessibilityLabel="피드백 접기"><Text style={styles.recallItemText}>피드백 접기 ▲</Text></TouchableOpacity>
                                 <View style={styles.recallAnalysisHeader}>
-                                  <Text style={styles.recallAnalysisTitle}>말하기 피드백</Text>
+                                  <Text style={styles.recallAnalysisTitle}>AI 피드백</Text>
                                   <View style={styles.completedBadge}>
                                     <Text style={styles.completedBadgeText}>저장됨</Text>
                                   </View>
                                 </View>
 
-                                <Text style={styles.recallItemText}>전사 텍스트 기반 코칭이며 발음·억양은 평가하지 않습니다.</Text>
-                                {paData?.provider_metadata?.provider === 'gateway_mock' ? <Text style={styles.recallItemText}>검증용 예시 피드백 · 실제 음성 분석 결과가 아닙니다.</Text> : null}
-                                {paData?.comparison_evidence?.map((e, i) => (
-                                  <View key={i} style={styles.recallTranscriptCard}>
-                                    <Text style={styles.recallItemTitle}>처음 답변</Text><Text style={styles.recordTranscriptText}>{e.before_quote}</Text>
-                                    <Text style={styles.recallItemTitle}>연습 후 답변</Text><Text style={styles.recordTranscriptText}>{e.after_quote}</Text>
-                                  </View>
-                                ))}
+                                <Text style={styles.recallItemText}>말한 내용을 글로 옮긴 뒤 만든 피드백입니다. 발음과 억양은 평가하지 않습니다.</Text>
+                                {paData?.provider_metadata?.provider === 'gateway_mock' ? <Text style={styles.recallItemText}>예시 피드백이며 실제 음성 분석 결과가 아닙니다.</Text> : null}
                                 {analysis.recall_transcript_raw ? (
                                   <View style={styles.recallTranscriptCard}>
-                                    <Text style={styles.recallItemTitle}>🎙️ 내가 말한 내용 (전사본)</Text>
+                                    <Text style={styles.recallItemTitle}>연습 후 답변</Text>
                                     <Text style={styles.recordTranscriptText}>{analysis.recall_transcript_raw}</Text>
                                   </View>
                                 ) : null}
 
                                 {paData?.attempt_summary ? (
                                   <View style={{ marginBottom: 6 }}>
-                                    <Text style={styles.recallItemTitle}>💡 종합 평가</Text>
+                                    <Text style={styles.recallItemTitle}>이번 연습 요약</Text>
                                     <Text style={styles.recallItemText}>{paData.attempt_summary}</Text>
                                   </View>
                                 ) : null}
 
-                                {paData?.assistance_note ? (
-                                  <View style={{ marginBottom: 6 }}>
-                                    <Text style={styles.recallItemTitle}>ℹ️ 연습 상태</Text>
-                                    <Text style={styles.recallItemText}>{paData.assistance_note}</Text>
-                                  </View>
-                                ) : null}
+                                <View style={{ marginBottom: 6 }}>
+                                  <Text style={styles.recallItemTitle}>연습 상태</Text>
+                                  <Text style={styles.recallItemText}>{getRecallHelpCopy(Boolean(att.script_opened))}</Text>
+                                </View>
 
                                 {paData?.improvements_from_baseline && paData.improvements_from_baseline.length > 0 ? (
                                   <View style={{ marginBottom: 6 }}>
-                                    <Text style={styles.recallItemTitle}>📈 최초 발화 대비 변화</Text>
+                                    <Text style={styles.recallItemTitle}>좋아진 점</Text>
                                     {paData.improvements_from_baseline.map((imp, idx) => (
                                       <Text key={idx} style={styles.recallItemText}>• {imp}</Text>
                                     ))}
@@ -718,7 +693,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
                                 {paData?.maintained_strengths && paData.maintained_strengths.length > 0 ? (
                                   <View style={{ marginBottom: 6 }}>
-                                    <Text style={styles.recallItemTitle}>💪 잘 유지된 강점</Text>
+                                    <Text style={styles.recallItemTitle}>유지하면 좋은 점</Text>
                                     {paData.maintained_strengths.map((str, idx) => (
                                       <Text key={idx} style={styles.recallItemText}>• {str}</Text>
                                     ))}
@@ -727,7 +702,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
                                 {paData?.used_learned_expressions && paData.used_learned_expressions.length > 0 ? (
                                   <View style={{ marginBottom: 6 }}>
-                                    <Text style={styles.recallItemTitle}>🎯 활용한 추천 표현</Text>
+                                    <Text style={styles.recallItemTitle}>활용한 추천 표현</Text>
                                     <View style={styles.recallChipRow}>
                                       {paData.used_learned_expressions.map((exp, idx) => (
                                         <View key={idx} style={styles.recallChip}>
@@ -740,11 +715,11 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
                                 {paData?.evidence_backed_corrections && paData.evidence_backed_corrections.length > 0 ? (
                                   <View style={{ marginBottom: 6 }}>
-                                    <Text style={styles.recallItemTitle}>✏️ 문장 교정 포인트</Text>
+                                    <Text style={styles.recallItemTitle}>고칠 점</Text>
                                     {paData.evidence_backed_corrections.map((corr, idx) => (
                                       <View key={idx} style={styles.recordCorrectionItem}>
                                         <Text style={styles.recordCorrectionQuote}>"{corr.original_quote}"</Text>
-                                        <Text style={styles.recordCorrectionSuggested}>👉 {corr.suggested_correction}</Text>
+                                        <Text style={styles.recordCorrectionSuggested}>→ {corr.suggested_correction}</Text>
                                         <Text style={styles.recordCorrectionReason}>{corr.reason_ko}</Text>
                                       </View>
                                     ))}
@@ -753,12 +728,19 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
                                 {(paData?.next_focus_point || paData?.next_practice_suggestion) ? (
                                   <View style={{ marginTop: 4 }}>
-                                    <Text style={styles.recallItemTitle}>🚀 다음 연습 추천</Text>
+                                    <Text style={styles.recallItemTitle}>다음 연습 포인트</Text>
                                     <Text style={styles.recordNextText}>
                                       {paData.next_focus_point || paData.next_practice_suggestion}
                                     </Text>
                                   </View>
                                 ) : null}
+
+                                {paData?.comparison_evidence?.map((e, i) => (
+                                  <View key={i} style={styles.recallTranscriptCard}>
+                                    <Text style={styles.recallItemTitle}>변화 예시 · 처음 답변</Text><Text style={styles.recordTranscriptText}>{e.before_quote}</Text>
+                                    <Text style={styles.recallItemTitle}>변화 예시 · 연습 후 답변</Text><Text style={styles.recordTranscriptText}>{e.after_quote}</Text>
+                                  </View>
+                                ))}
                               </View>
                             );
                           }
@@ -788,9 +770,9 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
       <Modal visible={modalVisible} transparent animationType="slide">
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>새 대본 버전 추가</Text>
+            <Text style={styles.modalTitle}>새 연습 대본 추가</Text>
             <Text style={styles.modalDesc}>
-              새 대본을 추가해도 기존 과거 대본과 연습 세션은 그대로 유지됩니다.
+              새 대본을 추가해도 이전 대본과 연습 기록은 그대로 남아 있어요.
             </Text>
 
             <TextInput
@@ -808,7 +790,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 style={styles.modalCancelBtn}
                 onPress={() => setModalVisible(false)}
                 accessibilityRole="button"
-                accessibilityLabel="대본 작성 취소"
+              accessibilityLabel="연습 대본 작성 취소"
               >
                 <Text style={styles.modalCancelBtnText}>취소</Text>
               </TouchableOpacity>
@@ -818,7 +800,8 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 disabled={isSubmittingVersion}
                 onPress={handleCreateNewVersion}
                 accessibilityRole="button"
-                accessibilityLabel="새 대본 저장"
+                accessibilityLabel="새 연습 대본 저장"
+                accessibilityState={{ disabled: isSubmittingVersion, busy: isSubmittingVersion }}
               >
                 <Text style={styles.modalSaveBtnText}>대본 저장</Text>
               </TouchableOpacity>
@@ -851,6 +834,8 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E5E7EB',
   },
   backButton: {
+    minHeight: 48,
+    justifyContent: 'center',
     paddingVertical: 6,
     paddingHorizontal: 8,
   },
@@ -873,6 +858,7 @@ const styles = StyleSheet.create({
   },
   tabItem: {
     flex: 1,
+    minHeight: 48,
     paddingVertical: 12,
     alignItems: 'center',
     borderBottomWidth: 2,

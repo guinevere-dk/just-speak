@@ -20,6 +20,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ selectedQuestionId, elig
   const [speechAvailable, setSpeechAvailable] = useState<boolean | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [speechMessage, setSpeechMessage] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
   const { family, variant } = getSelectedQuestion(selectedQuestionId, eligibleFamilies, eligibleVariants);
 
   useEffect(() => {
@@ -75,10 +76,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ selectedQuestionId, elig
   };
 
   const startSpeaking = async () => {
-    await stopSpeechThenStartSpeaking(questionSpeech, family, variant, async (selectedFamily, selectedVariant) => {
-      setSpeaking(false);
-      await onStartSpeaking(selectedFamily, selectedVariant);
-    });
+    if (starting) return;
+    setStarting(true);
+    try {
+      await stopSpeechThenStartSpeaking(questionSpeech, family, variant, async (selectedFamily, selectedVariant) => {
+        setSpeaking(false);
+        await onStartSpeaking(selectedFamily, selectedVariant);
+      });
+    } finally {
+      setStarting(false);
+    }
   };
 
   const openSettings = async () => {
@@ -101,20 +108,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ selectedQuestionId, elig
           <Text style={styles.prompt} accessibilityLabel={`영어 질문: ${variant.prompt_en}`}>{variant.prompt_en}</Text>
           {showMeaning ? <View style={styles.meaningBox}><Text style={styles.meaning}>{variant.meaning_ko}</Text></View> : null}
         </View>
-        <TouchableOpacity style={styles.primaryButton} onPress={startSpeaking} accessibilityRole="button" accessibilityLabel="말하기 시작">
-          <Text style={styles.primaryButtonText}>말하기 시작</Text>
+        <TouchableOpacity style={[styles.primaryButton, starting && styles.disabledButton]} onPress={startSpeaking}
+          disabled={starting} accessibilityRole="button" accessibilityLabel="말하기 시작"
+          accessibilityState={{ disabled: starting, busy: starting }} testID="home-start-speaking">
+          <Text style={styles.primaryButtonText}>{starting ? '질문을 열고 있어요...' : '말하기 시작'}</Text>
         </TouchableOpacity>
         <View style={styles.secondaryRow}>
           <TouchableOpacity style={styles.secondaryButton} onPress={toggleQuestionSpeech}
             disabled={speechAvailable !== true} accessibilityRole="button"
             accessibilityLabel={speaking ? '질문 듣기 중지' : '질문 듣기'}
-            accessibilityState={{ disabled: speechAvailable !== true, busy: speaking }}>
+            accessibilityState={{ disabled: speechAvailable !== true, busy: speaking }} testID="home-listen-question">
             <Text style={[styles.secondaryText, speechAvailable !== true && styles.disabledText]}>{speaking ? '⏹ 듣기 중지' : '🔊 질문 듣기'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.secondaryButton} onPress={() => setShowMeaning((value) => !value)} accessibilityRole="button" accessibilityLabel={showMeaning ? '뜻 숨기기' : '뜻 보기'} accessibilityState={{ expanded: showMeaning }}>
+          <TouchableOpacity style={styles.secondaryButton} onPress={() => setShowMeaning((value) => !value)} accessibilityRole="button" accessibilityLabel={showMeaning ? '뜻 숨기기' : '뜻 보기'} accessibilityState={{ expanded: showMeaning }} testID="home-toggle-meaning">
             <Text style={styles.secondaryText}>{showMeaning ? '뜻 숨기기' : '뜻 보기'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.secondaryButton} onPress={changeQuestion} accessibilityRole="button" accessibilityLabel="다른 질문 보기">
+          <TouchableOpacity style={styles.secondaryButton} onPress={changeQuestion} accessibilityRole="button" accessibilityLabel="다른 질문 보기" testID="home-next-question">
             <Text style={styles.secondaryText}>다른 질문</Text>
           </TouchableOpacity>
         </View>
@@ -138,6 +147,7 @@ const styles = StyleSheet.create({
   meaning: { fontSize: 16, lineHeight: 25, color: '#4B5563' },
   primaryButton: { minHeight: 60, borderRadius: 14, backgroundColor: '#4F46E5', alignItems: 'center', justifyContent: 'center', padding: 12 },
   primaryButtonText: { color: '#FFFFFF', fontSize: 19, fontWeight: '700' },
+  disabledButton: { opacity: 0.6 },
   secondaryRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 16, flexWrap: 'wrap' },
   secondaryButton: { minHeight: 48, minWidth: 104, paddingHorizontal: 10, justifyContent: 'center', alignItems: 'center' },
   secondaryText: { color: '#4B5563', fontSize: 14, fontWeight: '600' },
