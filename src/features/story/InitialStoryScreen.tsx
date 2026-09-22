@@ -163,7 +163,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
       originalFixtureScriptRef.current = sample.script;
       setScriptSourceType('development_fixture');
       setIsFixtureLoaded(true);
-      setAiNotice('개발용 예시 대본이 불러와졌습니다 (source: development_fixture, AI 생성 아님).');
+      setAiNotice('예시 대본을 불러왔습니다. 처음 이야기는 그대로 유지됩니다.');
     }
   };
 
@@ -187,7 +187,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
       audioAssetUri: recordedAsset?.file_uri || null,
       requestedStyle: 'simple',
     });
-    setAiNotice(`[${result.status}] ${result.error_message}`);
+    setAiNotice(result.error_message || null);
   };
 
   const handleExecutePipeline = async () => {
@@ -197,7 +197,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     }
 
     setPipelineError(null);
-    setPipelineProgress('학습 파이프라인 초기화 중...');
+    setPipelineProgress('녹음을 분석하고 있어요...');
     setIsPipelineRunning(true);
 
     try {
@@ -320,14 +320,14 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         </View>
 
         {/* Dev Sample Loader */}
-        <TouchableOpacity
+        {typeof __DEV__ !== 'undefined' && __DEV__ ? <TouchableOpacity
           style={styles.fixtureButton}
           onPress={handleLoadDevFixture}
           accessibilityRole="button"
           accessibilityLabel="개발용 예시 대본 불러오기"
         >
           <Text style={styles.fixtureButtonText}>📦 개발용 예시 대본 불러오기 (샘플 데이터)</Text>
-        </TouchableOpacity>
+        </TouchableOpacity> : null}
 
         {/* Mode Specific Input */}
         {mode === 'audio' ? (
@@ -355,7 +355,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                 <View style={styles.recordedBox}>
                   <Text style={styles.recordedTitle}>✅ 녹음 완료</Text>
                   <Text style={styles.recordedInfo}>
-                    크기: {(recordedAsset.file_size_bytes / 1024).toFixed(1)} KB (Document 영구 저장)
+                    녹음 길이: {Math.round((recordedAsset.duration_ms || 0) / 1000)}초
                   </Text>
                   <View style={styles.playbackRow}>
                     <TouchableOpacity
@@ -382,13 +382,13 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                     onPress={handleExecutePipeline}
                     disabled={isPipelineRunning}
                     accessibilityRole="button"
-                    accessibilityLabel="AI 학습 파이프라인 실행"
+                    accessibilityLabel="녹음 분석하고 대본 만들기"
                   >
                     {isPipelineRunning ? (
                       <ActivityIndicator color="#FFFFFF" size="small" />
                     ) : (
                       <Text style={styles.pipelineButtonText}>
-                        ⚡ AI 분석 및 추천 대본 생성 (전사+대본+분석)
+                        녹음 분석하고 대본 만들기
                       </Text>
                     )}
                   </TouchableOpacity>
@@ -423,12 +423,12 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                   {pipelineResult ? (
                     <View style={styles.pipelineResultCard}>
                       <Text style={styles.pipelineResultHeader}>
-                        🎉 AI 학습 파이프라인 완료 (로컬 DB 영구 저장됨)
+                        답변 분석과 대본을 저장했어요
                       </Text>
 
                       {/* 1. Transcript */}
                       <View style={styles.sliceSection}>
-                        <Text style={styles.sliceSectionLabel}>🎙️ 전사된 내 발화 (TranscriptRaw)</Text>
+                        <Text style={styles.sliceSectionLabel}>🎙️ 내가 말한 내용</Text>
                         <Text style={styles.sliceTranscriptText}>
                           {pipelineResult.transcriptRaw.text}
                         </Text>
@@ -436,7 +436,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
                       {/* 2. Recommended Answer */}
                       <View style={styles.sliceSection}>
-                        <Text style={styles.sliceSectionLabel}>✨ 추천 답변 대본 (gpt-5.6-luna)</Text>
+                        <Text style={styles.sliceSectionLabel}>✨ 추천 답변 대본</Text>
                         <Text style={styles.sliceAnswerText}>
                           {pipelineResult.answerGeneration.answer}
                         </Text>
@@ -460,10 +460,10 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                       {/* 4. Practice Analysis Feedback */}
                       <View style={styles.sliceSection}>
                         <Text style={styles.sliceSectionLabel}>
-                          🔍 발화 텍스트 분석 & 피드백 (PracticeAnalysis)
+                          🔍 말하기 피드백
                         </Text>
                         <Text style={{ fontSize: 12, color: '#64748b', marginBottom: 6 }}>
-                          ※ 전사 텍스트 기반 피드백입니다. (정밀 발음/음향 분석은 MVP 범위 외)
+                          ※ 말한 내용의 텍스트를 바탕으로 한 피드백입니다.
                         </Text>
                         <View style={styles.fitBadgeRow}>
                           <Text style={styles.fitBadgeLabel}>질문 적합도:</Text>
@@ -545,20 +545,20 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             style={[styles.textInput, styles.scriptInput]}
             multiline
             numberOfLines={4}
-            placeholder="연습할 영어 대본을 직접 입력하거나 위의 '개발용 예시 대본 불러오기'를 누르세요."
+            placeholder="연습할 영어 대본을 직접 입력하세요."
             placeholderTextColor="#9CA3AF"
             value={scriptText}
             onChangeText={handleScriptChange}
           />
 
-          <TouchableOpacity
+          {typeof __DEV__ !== 'undefined' && __DEV__ ? <TouchableOpacity
             style={styles.aiButton}
             onPress={handleRequestAi}
             accessibilityRole="button"
             accessibilityLabel="AI 추천 대본 요청"
           >
-            <Text style={styles.aiButtonText}>🤖 AI 대본 추천 요청 (P0 연결 확인)</Text>
-          </TouchableOpacity>
+            <Text style={styles.aiButtonText}>대본 추천 상태 확인</Text>
+          </TouchableOpacity> : null}
 
           {aiNotice ? (
             <View style={styles.noticeBox}>

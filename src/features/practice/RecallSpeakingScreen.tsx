@@ -12,19 +12,20 @@ import {
 import { IDatabase } from '../../data/databaseInterface';
 import {
   AnswerVersion,
-  QuestionFamily,
-  UserQuestionNote,
   AudioAsset,
   InitialStory,
+  QuestionVariant,
 } from '../../domain/types';
 import { completeSpeakingAttempt, getInitialStoryByNote } from '../../data/repository';
 import { AudioService } from '../../services/audioService';
 import { FileStorageService } from '../../services/fileStorage';
+import { resolveRecallQuestion } from './recallQuestion';
 
 interface RecallSpeakingScreenProps {
   db: IDatabase;
   noteId: string;
   answerVersionId: string;
+  questionOverride?: QuestionVariant;
   onFinishSpeaking: (noteId: string) => void;
   onExit: () => void;
 }
@@ -33,11 +34,11 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
   db,
   noteId,
   answerVersionId,
+  questionOverride,
   onFinishSpeaking,
   onExit,
 }) => {
   const [loading, setLoading] = useState(true);
-  const [family, setFamily] = useState<QuestionFamily | null>(null);
   const [answerVersion, setAnswerVersion] = useState<AnswerVersion | null>(null);
   const [initialStory, setInitialStory] = useState<InitialStory | null>(null);
 
@@ -72,17 +73,6 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
         const story = await getInitialStoryByNote(db, noteId);
         setInitialStory(story);
 
-        const note = await db.getFirstAsync<UserQuestionNote>(
-          'SELECT * FROM user_question_notes WHERE id = ?;',
-          [noteId]
-        );
-        if (note) {
-          const fam = await db.getFirstAsync<QuestionFamily>(
-            'SELECT * FROM question_families WHERE id = ?;',
-            [note.family_id]
-          );
-          setFamily(fam);
-        }
       } catch (err: any) {
         Alert.alert('데이터 로드 실패', err.message);
       } finally {
@@ -168,9 +158,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
       await completeSpeakingAttempt(db, {
         noteId,
         answerVersionId,
-        questionVariantId: initialStory?.question_variant_id || 'var_desc_01_original',
-        promptSnapshot: initialStory?.prompt_snapshot || family?.title_ko || '대본 숨기고 다시 말하기',
-        variantVersion: initialStory?.variant_version || answerVersion.version_number,
+        ...resolveRecallQuestion(questionOverride, initialStory),
         audioAsset: recordedAsset,
         clientActionId: actionIdRef.current,
         scriptOpened,
@@ -216,6 +204,10 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.selectedQuestion}>
+          <Text style={styles.selectedQuestionLabel}>질문</Text>
+          <Text style={styles.selectedQuestionText}>{questionOverride?.prompt_en || initialStory?.prompt_snapshot}</Text>
+        </View>
         {/* Info Banner */}
         <View style={styles.infoBanner}>
           <Text style={styles.infoTitle}>🎯 실제 말하기 연습</Text>
@@ -343,6 +335,9 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
+  selectedQuestion: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 12, marginBottom: 16 },
+  selectedQuestionLabel: { fontSize: 13, color: '#4F46E5', fontWeight: '700', marginBottom: 8 },
+  selectedQuestionText: { fontSize: 17, lineHeight: 25, color: '#111827', fontWeight: '600' },
   container: {
     flex: 1,
     backgroundColor: '#F8F9FA',

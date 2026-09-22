@@ -1,5 +1,11 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P4-MVP-01 업데이트 (2026-09-22)
+
+- **P4_MVP01_PASS**: 홈을 영어 질문 → 말하기 시작 → 작은 뜻/다른 질문 조작으로 단순화했다. 설정과 답변노트 접근은 유지했다.
+- 선택한 질문 ID를 앱 세션 동안 유지하고, 기존 Family 노트는 중복 생성 없이 기존 대본의 다시 말하기로 보낸다. 연습에 표시·저장되는 질문은 홈에서 선택한 동일 variant다.
+- 오프라인 Release APK의 실물 기기 검증, 타입 검사 및 31개 테스트 스위트 통과. 상세 기록: [P4 MVP entry flow](P4_MVP_CORE_ENTRY_FLOW.md).
+
 ## P3-PRACTICE-03B 업데이트 (2026-09-22)
 
 - **P3_PRACTICE03B_PASS / P3-MVP-PRACTICE-LOOP = PASS**: 새 실물 기기 비보조 다시 말하기 1건을 저장한 뒤, 실제 `gpt-transcribe` ASR과 별도 `gpt-5.6-luna` PracticeAnalysis를 각각 1회 실행했다. AnswerGeneration·모델 조회·fallback은 0회.

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   StyleSheet,
   Text,
@@ -8,12 +8,15 @@ import {
   ActivityIndicator,
   BackHandler,
   StatusBar,
+  Alert,
 } from 'react-native';
 import { IDatabase } from './src/data/databaseInterface';
 import { getDatabase } from './src/data/database';
 import { getOrCreateLocalProfile, reconcileAudioAssets } from './src/data/repository';
 import { FileStorageService } from './src/services/fileStorage';
 import { QuestionFamily, QuestionVariant, LocalProfile } from './src/domain/types';
+import { SEED_VARIANTS } from './src/data/seedData';
+import { resolveSpeakingEntry } from './src/features/home/resolveSpeakingEntry';
 
 import { HomeScreen } from './src/features/home/HomeScreen';
 import { InitialStoryScreen } from './src/features/story/InitialStoryScreen';
@@ -23,6 +26,7 @@ import { TenReadScreen } from './src/features/practice/TenReadScreen';
 import { RecallSpeakingScreen } from './src/features/practice/RecallSpeakingScreen';
 import { ExpressionsScreen } from './src/features/expressions/ExpressionsScreen';
 import { DevAudioCaptureScreen } from './src/features/dev/DevAudioCaptureScreen';
+import { SettingsScreen } from './src/features/settings/SettingsScreen';
 
 type TabType = 'speaking' | 'notes' | 'expressions';
 type ScreenType =
@@ -33,7 +37,8 @@ type ScreenType =
   | 'ten_read'
   | 'recall_speaking'
   | 'expressions'
-  | 'dev_audio_capture';
+  | 'dev_audio_capture'
+  | 'settings';
 
 export default function App() {
   const [db, setDb] = useState<IDatabase | null>(null);
@@ -51,6 +56,9 @@ export default function App() {
   const [storyInputMode, setStoryInputMode] = useState<'audio' | 'text'>('audio');
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [selectedAnswerVersionId, setSelectedAnswerVersionId] = useState<string | null>(null);
+  const [selectedQuestionId, setSelectedQuestionId] = useState(SEED_VARIANTS[0].id);
+  const [recallFromHome, setRecallFromHome] = useState(false);
+  const openingQuestionRef = useRef(false);
 
   useEffect(() => {
     async function setupApp() {
@@ -80,7 +88,16 @@ export default function App() {
         setActiveScreen('home');
         return true;
       }
+      if (activeScreen === 'settings') {
+        setActiveScreen('home');
+        return true;
+      }
       if (activeScreen === 'ten_read' || activeScreen === 'recall_speaking') {
+        if (activeScreen === 'recall_speaking' && recallFromHome) {
+          setRecallFromHome(false);
+          setActiveScreen('home');
+          return true;
+        }
         if (selectedNoteId) {
           setActiveScreen('note_detail');
           return true;
@@ -95,7 +112,35 @@ export default function App() {
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
     return () => subscription.remove();
-  }, [activeScreen, selectedNoteId]);
+  }, [activeScreen, selectedNoteId, recallFromHome]);
+
+  const handleStartSpeaking = async (family: QuestionFamily, variant: QuestionVariant) => {
+    if (!db || !profile || openingQuestionRef.current) return;
+    openingQuestionRef.current = true;
+    try {
+      const entry = await resolveSpeakingEntry(db, profile.id, family, variant);
+      setSelectedFamily(entry.family);
+      setSelectedVariant(entry.variant);
+      if (entry.kind === 'initial') {
+        setStoryInputMode('audio');
+        setActiveScreen('initial_story');
+      } else if (entry.kind === 'recall') {
+        setSelectedNoteId(entry.noteId);
+        setSelectedAnswerVersionId(entry.answerVersionId);
+        setRecallFromHome(true);
+        setActiveScreen('recall_speaking');
+      } else {
+        setSelectedNoteId(entry.noteId);
+        setCurrentTab('notes');
+        setActiveScreen('note_detail');
+        Alert.alert('대본이 필요해요', '이 질문노트의 최초 이야기는 보존되어 있습니다. 대본을 준비한 뒤 다시 말하기를 시작할 수 있습니다.');
+      }
+    } catch (error: any) {
+      Alert.alert('질문을 열 수 없어요', error.message || '다시 시도해 주세요.');
+    } finally {
+      openingQuestionRef.current = false;
+    }
+  };
 
   const handleTabChange = (tab: TabType) => {
     setCurrentTab(tab);
@@ -131,20 +176,15 @@ export default function App() {
       case 'home':
         return (
           <HomeScreen
-            onStartSpeaking={(family, variant) => {
-              setSelectedFamily(family);
-              setSelectedVariant(variant);
-              setStoryInputMode('audio');
-              setActiveScreen('initial_story');
-            }}
-            onStartWriting={(family, variant) => {
-              setSelectedFamily(family);
-              setSelectedVariant(variant);
-              setStoryInputMode('text');
-              setActiveScreen('initial_story');
-            }}
+            selectedQuestionId={selectedQuestionId}
+            onQuestionChange={setSelectedQuestionId}
+            onStartSpeaking={handleStartSpeaking}
+            onSettings={() => setActiveScreen('settings')}
           />
         );
+
+      case 'settings':
+        return <SettingsScreen onBack={() => setActiveScreen('home')} />;
 
       case 'initial_story':
         if (!selectedFamily || !selectedVariant) {
@@ -202,6 +242,7 @@ export default function App() {
             onStartRecallSpeaking={(noteId, avId) => {
               setSelectedNoteId(noteId);
               setSelectedAnswerVersionId(avId);
+              setRecallFromHome(false);
               setActiveScreen('recall_speaking');
             }}
           />
@@ -224,6 +265,7 @@ export default function App() {
             onStartRecallSpeaking={(noteId, avId) => {
               setSelectedNoteId(noteId);
               setSelectedAnswerVersionId(avId);
+              setRecallFromHome(false);
               setActiveScreen('recall_speaking');
             }}
             onExit={() => setActiveScreen('note_detail')}
@@ -240,11 +282,17 @@ export default function App() {
             db={db}
             noteId={selectedNoteId}
             answerVersionId={selectedAnswerVersionId}
+            questionOverride={recallFromHome ? selectedVariant || undefined : undefined}
             onFinishSpeaking={(noteId) => {
               setSelectedNoteId(noteId);
+              setCurrentTab('notes');
+              setRecallFromHome(false);
               setActiveScreen('note_detail');
             }}
-            onExit={() => setActiveScreen('note_detail')}
+            onExit={() => {
+              setActiveScreen(recallFromHome ? 'home' : 'note_detail');
+              setRecallFromHome(false);
+            }}
           />
         );
 
@@ -353,7 +401,8 @@ const styles = StyleSheet.create({
   },
   bottomBar: {
     flexDirection: 'row',
-    height: 62,
+    height: 110,
+    paddingBottom: 48,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: '#E5E7EB',

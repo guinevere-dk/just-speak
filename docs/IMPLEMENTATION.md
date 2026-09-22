@@ -1,5 +1,9 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P4 MVP 질문 진입 (2026-09-22)
+
+`App`가 세션 중 선택된 질문 Variant ID를 보관하므로 Home이 탭 이동 뒤 다시 생성되어도 질문이 유지된다. 기존 10개 seed variant만 순환한다. `resolveSpeakingEntry`는 Family 노트와 현재 대본을 읽기만 하며, 새 노트는 기존 InitialStory 흐름으로, 기존 노트는 동일 노트의 다시 말하기 흐름으로 보낸다. Home에서 시작한 다시 말하기는 선택 Variant의 ID·영어 문구·버전을 화면과 완료 기록에 사용한다. 자세한 실물 확인 및 오디오 재생 부재는 [P4 검증 기록](P4_MVP_CORE_ENTRY_FLOW.md)에 있다.
+
 ## P3 라이브 회상 분석 검증 (2026-09-22)
 
 기존 구현을 변경하지 않고 새 실물 기기 녹음으로 `GatewayAiProvider` → 실제 `gpt-transcribe` → 저장된 RecallTranscriptRaw → 별도 실제 `gpt-5.6-luna` PracticeAnalysis → 저장된 결과 → 콜드 복원을 확인했다. 외부 추론 호출은 ASR 1회와 분석 1회뿐이며, 결과 재열람은 호출을 만들지 않았다. 이 작업의 라이브 허가는 일시적인 서버 프로세스와 작업별 2+2/총 4회 차단 장치에만 적용됐고 종료 후 기본 mock/fail-closed 설정이 유지된다. 식별자·사용량·비용 추정과 관찰 한계는 [P3-03B 보고서](P3_PRACTICE_03B_LIVE_VERIFY.md)에 기록했다.
