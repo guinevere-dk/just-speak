@@ -40,6 +40,11 @@ artifacts/benchmark/stage1_targeted_retest_*.json
 !artifacts/benchmark/p1b_model_evidence_ledger.json
 
 # Environment and secrets
+.local-beta/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.token
 .env
 .env.local
 .env.*.local

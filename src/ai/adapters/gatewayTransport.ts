@@ -1,0 +1,61 @@
+import { GatewayError, isGatewayErrorCode } from '../contracts/gatewayError';
+export interface GatewayClientConfig {
+  readonly gatewayBaseUrl: string;
+  readonly getAccessToken?: () => Promise<string | null>;
+  readonly onAccessRejected?: (status: 'invalid'|'revoked') => Promise<void>;
+  readonly timeoutMs?: number;
+}
+/** All three operations and access validation share credential/header/error handling. */
+export class GatewayTransport {
+  constructor(private readonly config: GatewayClientConfig) {}
+  url(path: string) {
+    const base=this.config.gatewayBaseUrl.replace(/\/$/,'');
+    const parsed=new URL(base);
+    if (parsed.username || parsed.password || parsed.search || parsed.hash || (parsed.protocol!=='https:' && !(parsed.protocol==='http:' && ['127.0.0.1','localhost','10.0.2.2','[::1]'].includes(parsed.hostname)))) throw new GatewayError('SERVICE_NOT_READY');
+    return base+path;
+  }
+  async headers() {
+    const getToken=this.config.getAccessToken || (() => require('../../services/betaCredentialStore').betaCredentialStore.getToken());
+    const token=await getToken();
+    if (!token) throw new GatewayError('AUTH_REQUIRED');
+    if (!/^jmb_[A-Za-z0-9_-]{43}$/.test(token)) throw new GatewayError('AUTH_INVALID');
+    return { Authorization:`Bearer ${token}` };
+  }
+  async decode(status: number, body: string): Promise<any> {
+    let data: any;
+    try { data=JSON.parse(body); } catch { throw new GatewayError(status>=200 && status<300?'INVALID_UPSTREAM_OUTPUT':'CONNECTION_ERROR'); }
+    if (status<200 || status>=300) {
+      const code=isGatewayErrorCode(data?.error_code)?data.error_code:'CONNECTION_ERROR';
+      if (code==='AUTH_INVALID' || code==='AUTH_REVOKED') {
+        const mark=this.config.onAccessRejected || ((state: 'invalid'|'revoked') => require('../../services/betaCredentialStore').betaCredentialStore.markInvalid(state));
+        await mark(code==='AUTH_REVOKED'?'revoked':'invalid');
+      }
+      throw new GatewayError(code,typeof data?.request_id==='string' && /^gw_[a-f0-9-]{36}$/.test(data.request_id)?data.request_id:undefined);
+    }
+    return data;
+  }
+  async json(path: string, request?: unknown): Promise<any> {
+    const url=this.url(path), headers=await this.headers();
+    const controller=new AbortController(), timer=setTimeout(() => controller.abort(),this.config.timeoutMs??90000);
+    try {
+      const res=await fetch(url,{method:request===undefined?'GET':'POST',headers:{...headers,'Content-Type':'application/json'},body:request===undefined?undefined:JSON.stringify(request),signal:controller.signal,redirect:'error'});
+      return await this.decode(res.status,await res.text());
+    } catch (error) { if (error instanceof GatewayError) throw error; throw new GatewayError(controller.signal.aborted?'REQUEST_TIMEOUT':'CONNECTION_ERROR'); }
+    finally { clearTimeout(timer); }
+  }
+  async upload(path: string, uri: string, parameters: Record<string,string>, mimeType: string): Promise<any> {
+    const url=this.url(path), headers=await this.headers(); // Before opening native file/upload.
+    let task: any, timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const fs=require('expo-file-system/legacy');
+      if (typeof fs.createUploadTask!=='function') throw new GatewayError('INTERNAL_ERROR');
+      task=fs.createUploadTask(url,uri,{httpMethod:'POST',uploadType:1,fieldName:'file',mimeType,headers,parameters,sessionType:0});
+      const result: any=await Promise.race([task.uploadAsync(),new Promise((_,reject) => {
+        timer=setTimeout(() => { void task.cancelAsync().catch(() => {}); reject(new GatewayError('REQUEST_TIMEOUT')); },this.config.timeoutMs??90000);
+      })]);
+      if (!result) throw new GatewayError('REQUEST_TIMEOUT');
+      return await this.decode(result.status,result.body);
+    } catch (error) { if (error instanceof GatewayError) throw error; throw new GatewayError('CONNECTION_ERROR'); }
+    finally { if (timer) clearTimeout(timer); }
+  }
+}

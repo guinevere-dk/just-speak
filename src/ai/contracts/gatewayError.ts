@@ -1,0 +1,39 @@
+/** Public wire contract. Never put provider/SQL messages in this envelope. */
+export const GATEWAY_ERRORS = {
+  AUTH_REQUIRED: [401, false, '베타 접속 코드가 필요합니다.'],
+  AUTH_INVALID: [401, false, '베타 접속 코드를 확인해 주세요.'],
+  AUTH_REVOKED: [403, false, '이 베타 접속 코드는 더 이상 사용할 수 없습니다.'],
+  RATE_LIMITED: [429, false, '요청이 잠시 많아졌어요. 잠시 후 다시 시도해 주세요.'],
+  DAILY_QUOTA_EXCEEDED: [429, false, '오늘 사용할 수 있는 AI 연습 횟수를 모두 사용했습니다.'],
+  CONCURRENCY_LIMIT: [429, false, '다른 AI 요청이 진행 중이에요. 잠시 후 다시 시도해 주세요.'],
+  REQUEST_TOO_LARGE: [413, false, '녹음이나 답변이 너무 깁니다. 조금 짧게 다시 시도해 주세요.'],
+  UNSUPPORTED_MEDIA: [415, false, '이 녹음을 사용할 수 없어요. 앱에서 다시 녹음해 주세요.'],
+  INVALID_REQUEST: [400, false, '요청을 확인하지 못했어요. 다시 시도해 주세요.'],
+  REQUEST_TIMEOUT: [408, true, '전송 시간이 길어졌어요. 연결을 확인하고 다시 시도해 주세요.'],
+  UPSTREAM_TIMEOUT: [504, true, 'AI 응답이 늦어지고 있어요. 잠시 후 다시 시도해 주세요.'],
+  UPSTREAM_ERROR: [502, true, 'AI 처리를 마치지 못했어요. 잠시 후 다시 시도해 주세요.'],
+  INVALID_UPSTREAM_OUTPUT: [502, true, 'AI 결과를 확인하지 못했어요. 다시 시도해 주세요.'],
+  SERVICE_NOT_READY: [503, false, 'AI 서비스를 준비 중이에요. 잠시 후 다시 시도해 주세요.'],
+  CONNECTION_ERROR: [503, true, 'AI 서비스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.'],
+  INTERNAL_ERROR: [500, false, '요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.'],
+} as const;
+export type GatewayErrorCode = keyof typeof GATEWAY_ERRORS;
+export class GatewayError extends Error {
+  readonly status: number;
+  readonly retryable: boolean;
+  constructor(readonly code: GatewayErrorCode, readonly requestId?: string) {
+    const [status, retryable, message] = GATEWAY_ERRORS[code];
+    super(message); this.name = 'GatewayError'; this.status = status; this.retryable = retryable;
+  }
+  toJSON() {
+    return { error_code: this.code, message: this.message, request_id: this.requestId, retryable: this.retryable };
+  }
+}
+export function isGatewayErrorCode(value: unknown): value is GatewayErrorCode {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(GATEWAY_ERRORS, value);
+}
+export function findGatewayError(error: unknown): GatewayError | undefined {
+  if (error instanceof GatewayError) return error;
+  if (error && typeof error === 'object' && 'originalError' in error && error.originalError instanceof GatewayError) return error.originalError;
+  return undefined;
+}

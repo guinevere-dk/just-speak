@@ -1,141 +1,54 @@
-/**
- * multipartParser.ts
- * Pure Node.js Binary Multipart/Form-Data Parser (Zero External Dependencies)
- */
-
-export interface MultipartFile {
-  name: string;
-  filename: string;
-  mimeType: string;
-  data: Buffer;
-  size: number;
+import { GatewayError } from '../ai/contracts/gatewayError';
+export interface MultipartFile { name: string; filename: string; mimeType: string; data: Buffer; size: number }
+export interface ParsedMultipart { fields: Record<string,string>; files: Record<string,MultipartFile> }
+const validBoundary = (value: string) => /^[A-Za-z0-9'()+_,./:=?-]{1,70}$/.test(value);
+export function extractBoundary(header?: string): string | null {
+  if (!header || !/^multipart\/form-data(?:\s*;|$)/i.test(header)) return null;
+  const matches = [...header.matchAll(/(?:;\s*)boundary=(?:"([^"]*)"|([^;\s]+))/gi)];
+  const value = matches.length === 1 ? matches[0][1] ?? matches[0][2] : '';
+  return validBoundary(value) ? value : null;
 }
-
-export interface ParsedMultipart {
-  fields: Record<string, string>;
-  files: Record<string, MultipartFile>;
-}
-
-export function extractBoundary(contentTypeHeader?: string): string | null {
-  if (!contentTypeHeader) return null;
-  const match = contentTypeHeader.match(/boundary=(?:"([^"]+)"|([^;]+))/i);
-  if (!match) return null;
-  return (match[1] || match[2]).trim();
-}
-
-export function parseMultipartFormData(bodyBuffer: Buffer, boundary: string): ParsedMultipart {
-  const fields: Record<string, string> = {};
-  const files: Record<string, MultipartFile> = {};
-
-  const delimiter = Buffer.from(`--${boundary}`);
-  const endDelimiter = Buffer.from(`--${boundary}--`);
-
-  let currentIndex = 0;
-
-  while (currentIndex < bodyBuffer.length) {
-    const boundaryIndex = bodyBuffer.indexOf(delimiter, currentIndex);
-    if (boundaryIndex === -1) break;
-
-    // Move past delimiter
-    currentIndex = boundaryIndex + delimiter.length;
-
-    // Check if end delimiter
-    if (
-      currentIndex + 2 <= bodyBuffer.length &&
-      bodyBuffer[currentIndex] === 0x2d && // '-'
-      bodyBuffer[currentIndex + 1] === 0x2d // '-'
-    ) {
-      break;
+/** Bounded caller body; strict CRLF framing, bounded headers/parts, unique names. */
+export function parseMultipartFormData(body: Buffer, boundary: string): ParsedMultipart {
+  const fail = (): never => { throw new GatewayError('INVALID_REQUEST'); };
+  if (!validBoundary(boundary)) return fail();
+  const fields: Record<string,string> = Object.create(null);
+  const files: Record<string,MultipartFile> = Object.create(null);
+  const first = Buffer.from(`--${boundary}\r\n`), separator = Buffer.from(`\r\n--${boundary}`);
+  if (!body.subarray(0,first.length).equals(first)) return fail();
+  let position = first.length, parts = 0;
+  while (position < body.length) {
+    if (++parts > 8) return fail();
+    const headerEnd = body.indexOf('\r\n\r\n',position);
+    if (headerEnd < 0 || headerEnd-position > 4096) return fail();
+    const headers: Record<string,string> = Object.create(null);
+    for (const line of body.subarray(position,headerEnd).toString('utf8').split('\r\n')) {
+      const match = /^([a-zA-Z-]+):\s*(.*)$/.exec(line);
+      if (!match || headers[match[1].toLowerCase()] !== undefined) return fail();
+      headers[match[1].toLowerCase()] = match[2];
     }
-
-    // Skip \r\n after delimiter if present
-    if (
-      currentIndex + 2 <= bodyBuffer.length &&
-      bodyBuffer[currentIndex] === 0x0d && // '\r'
-      bodyBuffer[currentIndex + 1] === 0x0a // '\n'
-    ) {
-      currentIndex += 2;
-    } else if (
-      currentIndex + 1 <= bodyBuffer.length &&
-      bodyBuffer[currentIndex] === 0x0a // '\n'
-    ) {
-      currentIndex += 1;
+    const disposition = headers['content-disposition'] || '';
+    const name = /(?:^|;\s*)name="([A-Za-z0-9_]{1,64})"(?:;|$)/.exec(disposition)?.[1];
+    const filename = /(?:;\s*)filename="([^"\r\n]{1,128})"(?:;|$)/.exec(disposition)?.[1];
+    if (!disposition.startsWith('form-data;') || !name || name === '__proto__' || name === 'constructor' || fields[name] !== undefined || files[name]) return fail();
+    const next = body.indexOf(separator,headerEnd+4);
+    if (next < 0) return fail();
+    const data = body.subarray(headerEnd+4,next);
+    if (filename) {
+      if (Object.keys(files).length !== 0) return fail();
+      files[name] = { name,filename,mimeType:headers['content-type'] || '',data,size:data.length };
+    } else {
+      if (disposition.includes('filename=') || data.length > 1024) return fail();
+      fields[name] = data.toString('utf8');
     }
-
-    // Find next delimiter to know where this section ends
-    const nextBoundaryIndex = bodyBuffer.indexOf(delimiter, currentIndex);
-    const sectionEnd = nextBoundaryIndex !== -1 ? nextBoundaryIndex : bodyBuffer.length;
-
-    const section = bodyBuffer.subarray(currentIndex, sectionEnd);
-    if (section.length === 0) continue;
-
-    // Find header / body split (\r\n\r\n or \n\n)
-    let headerEnd = -1;
-    let headerSepLen = 0;
-
-    const crlfIndex = section.indexOf('\r\n\r\n');
-    const lfIndex = section.indexOf('\n\n');
-
-    if (crlfIndex !== -1 && (lfIndex === -1 || crlfIndex < lfIndex)) {
-      headerEnd = crlfIndex;
-      headerSepLen = 4;
-    } else if (lfIndex !== -1) {
-      headerEnd = lfIndex;
-      headerSepLen = 2;
+    position = next+separator.length;
+    if (body.subarray(position,position+2).toString() === '--') {
+      const tail = body.subarray(position+2).toString();
+      if (tail !== '' && tail !== '\r\n') return fail();
+      return { fields,files };
     }
-
-    if (headerEnd === -1) {
-      currentIndex = sectionEnd;
-      continue;
-    }
-
-    const headerText = section.subarray(0, headerEnd).toString('utf8');
-    let payload = section.subarray(headerEnd + headerSepLen);
-
-    // Strip trailing \r\n from payload if present before next delimiter
-    if (payload.length >= 2 && payload[payload.length - 2] === 0x0d && payload[payload.length - 1] === 0x0a) {
-      payload = payload.subarray(0, payload.length - 2);
-    } else if (payload.length >= 1 && payload[payload.length - 1] === 0x0a) {
-      payload = payload.subarray(0, payload.length - 1);
-    }
-
-    // Parse headers
-    const headers = headerText.split(/\r?\n/);
-    let name = '';
-    let filename = '';
-    let mimeType = 'application/octet-stream';
-
-    for (const h of headers) {
-      const lower = h.toLowerCase();
-      if (lower.startsWith('content-disposition:')) {
-        const nameMatch = h.match(/name="([^"]+)"/i);
-        if (nameMatch) name = nameMatch[1];
-        const fnMatch = h.match(/filename="([^"]+)"/i);
-        if (fnMatch) filename = fnMatch[1];
-      } else if (lower.startsWith('content-type:')) {
-        const parts = h.split(':');
-        if (parts.length > 1) {
-          mimeType = parts.slice(1).join(':').trim();
-        }
-      }
-    }
-
-    if (name) {
-      if (filename) {
-        files[name] = {
-          name,
-          filename,
-          mimeType,
-          data: payload,
-          size: payload.length,
-        };
-      } else {
-        fields[name] = payload.toString('utf8');
-      }
-    }
-
-    currentIndex = sectionEnd;
+    if (body.subarray(position,position+2).toString() !== '\r\n') return fail();
+    position += 2;
   }
-
-  return { fields, files };
+  return fail();
 }

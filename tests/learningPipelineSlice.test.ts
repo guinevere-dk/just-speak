@@ -1,3 +1,4 @@
+import { testGatewayAccess } from './helpers/testGatewayAccess';
 jest.mock('expo-file-system/legacy', () => require('./helpers/mockNativeUpload'));
 /**
  * tests/learningPipelineSlice.test.ts
@@ -528,7 +529,7 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
     const baseUrl = `http://127.0.0.1:${testPort}`;
 
     beforeAll((done) => {
-      const { createGatewayServer } = require('../src/server/gatewayServer');
+      const { createGatewayServer } = require('../src/server/verificationGatewayServer');
       server = createGatewayServer({
         port: testPort,
         upstreamMode: 'mock',
@@ -548,9 +549,9 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
     test('executes end-to-end learning pipeline over real HTTP transport with Gateway providers', async () => {
       const audioAsset = makeMockAudioAsset('aud_gw_test_01');
       const gwProviders = {
-        transcriptionProvider: new GatewayTranscriptionProvider({ gatewayBaseUrl: baseUrl }),
-        answerGenerationProvider: new GatewayAnswerGenerationProvider({ gatewayBaseUrl: baseUrl }),
-        practiceAnalysisProvider: new GatewayPracticeAnalysisProvider({ gatewayBaseUrl: baseUrl }),
+        transcriptionProvider: new GatewayTranscriptionProvider({ gatewayBaseUrl: baseUrl, ...testGatewayAccess }),
+        answerGenerationProvider: new GatewayAnswerGenerationProvider({ gatewayBaseUrl: baseUrl, ...testGatewayAccess }),
+        practiceAnalysisProvider: new GatewayPracticeAnalysisProvider({ gatewayBaseUrl: baseUrl, ...testGatewayAccess }),
       };
 
       const result = await executeLearningPipeline({
@@ -584,7 +585,7 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
     });
 
     test('gateway blocks unauthorized live mode with 403 LIVE_CALL_UNAUTHORIZED', async () => {
-      const { createGatewayServer } = require('../src/server/gatewayServer');
+      const { createGatewayServer } = require('../src/server/verificationGatewayServer');
       const liveBlockedServer = createGatewayServer({
         upstreamMode: 'live',
         isLiveCallAuthorized: false,

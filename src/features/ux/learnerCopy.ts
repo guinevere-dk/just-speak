@@ -1,4 +1,5 @@
 import type { PipelineErrorType, PipelineStage } from '../../services/learningPipelineService';
+import { findGatewayError } from '../../ai/contracts/gatewayError';
 
 export const LEARNER_TERMS = {
   answerNote: '답변노트',
@@ -27,7 +28,9 @@ export function getLearningProgressCopy(stage: PipelineStage): string {
   }
 }
 
-export function getPipelineErrorCopy(stage: PipelineErrorType): { title: string; message: string } {
+export function getPipelineErrorCopy(stage: PipelineErrorType, error?: unknown): { title: string; message: string } {
+  const gatewayError = findGatewayError(error);
+  if (gatewayError) return { title: 'AI 연습을 진행하지 못했어요', message: gatewayError.message };
   if (stage === 'asr_error') {
     return { title: '음성을 확인하지 못했어요', message: '녹음을 확인하고 다시 시도해 주세요.' };
   }

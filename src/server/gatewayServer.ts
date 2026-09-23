@@ -1,330 +1,104 @@
-/**
- * gatewayServer.ts
- * App Gateway Server (v1.0)
- * 
- * Invariants:
- * - Operates as the server-side boundary between the Android mobile client and external AI providers.
- * - Mobile app calls this gateway; OpenAI credentials exist strictly on the server.
- * - Exposes three separate product operations:
- *     1. POST /api/v1/transcribe (ASR with gpt-transcribe)
- *     2. POST /api/v1/generate-answer (AnswerGeneration with gpt-5.6-luna)
- *     3. POST /api/v1/analyze-practice (PracticeAnalysis with gpt-5.6-luna)
- * - Zero external API calls in mock-upstream mode.
- */
-
 import * as http from 'http';
-import { createHash } from 'crypto';
+import { randomUUID } from 'crypto';
+import { resolve } from 'path';
+import { BetaSafetyConfig, validSafetyConfig } from './betaConfig';
+import { BetaOperation, BetaStore } from './betaStore';
+import { GatewayError } from '../ai/contracts/gatewayError';
+import { parseBetaRequest, readBoundedBody } from './betaRequest';
+import { FakeAiQualityProvider } from '../ai/adapters/fakeAiQualityProvider';
 import { mockRecallAnalysis, MOCK_RECALL_TRANSCRIPT } from './mockRecallAnalysis';
-import { validatePracticeAnalysisOutput } from '../ai/contracts';
-import {
-  ServerOpenAiGptTranscribeProvider,
-  ServerOpenAiLunaAnswerGenerationProvider,
-  ServerOpenAiLunaPracticeAnalysisProvider,
-  globalLiveCallTracker,
-} from './serverOpenAiAdapters';
-import {
-  TranscriptionOutput,
-  AnswerGenerationRequest,
-  AnswerGenerationOutput,
-  PracticeAnalysisRequest,
-  PracticeAnalysisOutput,
-} from '../ai/contracts';
-import { extractBoundary, parseMultipartFormData } from './multipartParser';
+import { validateTranscriptionOutput, validateAnswerGenerationOutput, validatePracticeAnalysisOutput } from '../ai/contracts';
+import { ServerOpenAiGptTranscribeProvider, ServerOpenAiLunaAnswerGenerationProvider, ServerOpenAiLunaPracticeAnalysisProvider } from './serverOpenAiAdapters';
 
 export interface GatewayServerOptions {
-  port?: number;
-  openAiKey?: string;
-  isLiveCallAuthorized?: boolean;
-  upstreamMode?: 'mock' | 'live';
-  onLog?: (message: string) => void;
+  upstreamMode: 'mock' | 'live'; safety?: BetaSafetyConfig; store?: BetaStore;
+  openAiKey?: string; isLiveCallAuthorized?: boolean; onLog?: (entry: string) => void;
+  /** MOCK mode only; tests must honor cancellation. Never accepted by live readiness. */
+  mockUpstream?: (operation: BetaOperation, request: any, signal: AbortSignal) => Promise<any>;
 }
-
-export function createGatewayServer(options: GatewayServerOptions = {}): http.Server {
-  const upstreamMode = options.upstreamMode || 'mock';
-  const isLiveCallAuthorized = options.isLiveCallAuthorized ?? false;
-  const log = options.onLog || ((msg: string) => console.log(`[Gateway] ${msg}`));
-
-  const asrProvider = upstreamMode === 'live' ? new ServerOpenAiGptTranscribeProvider({
-    apiKey: options.openAiKey,
-    isLiveCallAuthorized,
-  }) : null;
-
-  const answerGenProvider = upstreamMode === 'live' ? new ServerOpenAiLunaAnswerGenerationProvider({
-    apiKey: options.openAiKey,
-    isLiveCallAuthorized,
-  }) : null;
-
-  const practiceAnalysisProvider = upstreamMode === 'live' ? new ServerOpenAiLunaPracticeAnalysisProvider({
-    apiKey: options.openAiKey,
-    isLiveCallAuthorized,
-  }) : null;
-
-  const mockLedger: Record<string, unknown>[] = [];
-  const hash = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
-  const server = http.createServer(async (req, res) => {
-    // Enable basic CORS
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-
-    if (req.method === 'OPTIONS') {
-      res.writeHead(204);
-      res.end();
-      return;
-    }
-
-    const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
-    const pathname = parsedUrl.pathname;
-
-    if (req.method === 'GET' && (pathname === '/health' || pathname === '/api/v1/health')) {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ status: 'healthy', version: '1.0.0', upstreamMode, liveAuthorized: upstreamMode === 'live' && isLiveCallAuthorized }));
-      return;
-    }
-
-    if (req.method === 'GET' && pathname === '/api/v1/mock-ledger' && upstreamMode === 'mock') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(mockLedger));
-      return;
-    }
-
-    if (req.method === 'GET' && (pathname === '/api/v1/call-ledger' || pathname === '/call-ledger')) {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(globalLiveCallTracker.getEntries()));
-      return;
-    }
-
-    if (req.method !== 'POST') {
-      res.writeHead(405, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Method Not Allowed' }));
-      return;
-    }
-
-    // Collect raw chunks into Buffer
-    const chunks: Buffer[] = [];
-    req.on('data', (chunk) => {
-      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-    });
-
-    req.on('end', async () => {
-      const rawBody = Buffer.concat(chunks);
-      const contentType = req.headers['content-type'] || '';
-
-      try {
-        // =====================================================================
-        // Operation 1: POST /api/v1/transcribe (ASR: gpt-transcribe)
-        // =====================================================================
-        if (pathname === '/api/v1/transcribe') {
-          let requestId = '';
-          let receivedBytes = 0;
-          let localAudioBytes = 0;
-          let filename = 'audio.m4a';
-          let mimeType = 'audio/m4a';
-          let audioUri = '';
-          let durationMs = 5000;
-
-          let audioBuffer: Buffer | undefined = undefined;
-
-          if (contentType.includes('multipart/form-data')) {
-            const boundary = extractBoundary(contentType);
-            if (!boundary) {
-              res.writeHead(400, { 'Content-Type': 'application/json' });
-              res.end(JSON.stringify({ error: 'Invalid multipart boundary' }));
-              return;
-            }
-            const parsed = parseMultipartFormData(rawBody, boundary);
-            requestId = parsed.fields['requestId'] || requestId;
-            localAudioBytes = Number(parsed.fields['file_size_bytes'] || 0);
-            durationMs = parsed.fields['duration_ms'] ? parseInt(parsed.fields['duration_ms'], 10) : durationMs;
-
-            const file = parsed.files['file'] || parsed.files['audio'] || Object.values(parsed.files)[0];
-            if (file) {
-              receivedBytes = file.size;
-              filename = file.filename || filename;
-              mimeType = file.mimeType || mimeType;
-              audioBuffer = file.data;
-            }
-          }
-          if (!audioBuffer?.length || !/^audio\//.test(mimeType) || !requestId.trim()) {
-            res.writeHead(400, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ error: 'Non-empty audio multipart file, audio MIME and request ID required' }));
-            return;
-          }
-
-          log(`[ASR] Request ${requestId}: received ${receivedBytes} audio bytes (file: ${filename}, mime: ${mimeType}, mode: ${upstreamMode})`);
-
-          if (upstreamMode === 'mock') {
-            mockLedger.push({ operation: 'transcription', requestId, receivedBytes, localAudioBytes, mimeType, audioSha256: hash(audioBuffer) });
-            const output: TranscriptionOutput = {
-              schema_version: '1.0',
-              status: 'ready',
-              transcript_raw: requestId.startsWith('req_asr_recall_') ? MOCK_RECALL_TRANSCRIPT : 'On weekends, I usually go to the park near my house to take a walk and get some fresh air.',
-              provider_metadata: {
-                provider: 'openai',
-                model: 'gpt-transcribe',
-                requestId,
-              },
-            };
-            res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify(output));
-            return;
-          }
-
-          // Live mode
-          const output = await asrProvider!.transcribe({
-            requestId,
-            audioAsset: {
-              uri: audioUri,
-              duration_ms: durationMs,
-              file_size_bytes: receivedBytes,
-              mime_type: mimeType,
-            },
-            audioBuffer,
-            filename,
-          } as any);
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify(output));
-          return;
-        }
-
-        // Parse JSON for remaining operations
-        let payload: any;
+export async function mockBetaUpstream(operation: BetaOperation, request: any, signal: AbortSignal) {
+  if (signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+  const fake = new FakeAiQualityProvider({ simulatedLatencyMs:0, customTranscript:MOCK_RECALL_TRANSCRIPT });
+  const output = operation === 'transcription' ? await fake.transcribe(request)
+    : operation === 'answer_generation' ? await fake.generateAnswer(request)
+    : request.isRecallSpeaking ? mockRecallAnalysis(request) : await fake.analyzePractice(request);
+  return { ...output, provider_metadata:{ ...output.provider_metadata, provider:'gateway_mock' } };
+}
+const routes: Record<string,BetaOperation> = { '/api/v1/transcribe':'transcription', '/api/v1/generate-answer':'answer_generation', '/api/v1/analyze-practice':'practice_analysis' };
+export function createGatewayServer(options: GatewayServerOptions): http.Server {
+  const { safety:config, store } = options;
+  const modeValid = options.upstreamMode === 'mock' || options.upstreamMode === 'live';
+  const ready = () => modeValid && validSafetyConfig(config) && store?.path === resolve(config.storePath) && store.ready()
+    && (options.upstreamMode === 'mock' || (options.isLiveCallAuthorized === true && Boolean(options.openAiKey?.trim()) && !options.mockUpstream));
+  const active = new Map<string,number>(); let globalActive = 0;
+  const minuteCounts = new Map<string,{ minute:number; count:number }>();
+  const handle = async (req: http.IncomingMessage,res: http.ServerResponse) => {
+    const requestId='gw_'+randomUUID(), started=Date.now();
+    let tokenId: string | undefined, operation: BetaOperation | undefined, acquired=false, dispatched=false, bytes=0;
+    let outcome='INTERNAL_ERROR'; const controller=new AbortController();
+    const send = (status: number,data: unknown) => {
+      if (res.destroyed || res.writableEnded) return;
+      res.writeHead(status,{ 'Content-Type':'application/json','Cache-Control':'no-store','Connection':'close','X-Content-Type-Options':'nosniff' }); res.end(JSON.stringify(data));
+    };
+    res.on('finish',() => { if (!req.complete) req.destroy(); });
+    res.on('close',() => { if (!res.writableEnded) controller.abort(); });
+    try {
+      const path=(req.url||'').split('?')[0];
+      if (req.method==='GET' && ['/health','/api/v1/health'].includes(path)) { send(200,{status:'healthy'}); return; }
+      if (req.method==='GET' && ['/readiness','/api/v1/readiness'].includes(path)) { const safe=ready(); send(safe?200:503,{status:safe?'ready':'not_ready'}); return; }
+      operation=Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined; const access=path==='/api/v1/access' && req.method==='GET';
+      if (!access && (!operation || req.method!=='POST')) { send(404,{error_code:'NOT_FOUND',request_id:requestId}); return; }
+      if (!ready()) throw new GatewayError('SERVICE_NOT_READY');
+      const token=store!.authenticate(req.headers.authorization); tokenId=token.id;
+      if (access) { send(200,{status:'configured',upstream_mode:options.upstreamMode}); outcome='success'; return; }
+      const minute=Math.floor(Date.now()/60000);
+      for (const [id,value] of minuteCounts) if (value.minute!==minute) minuteCounts.delete(id);
+      const rate=minuteCounts.get(tokenId)||{minute,count:0};
+      if (rate.count>=config!.requestsPerMinute) throw new GatewayError('RATE_LIMITED');
+      rate.count++; minuteCounts.set(tokenId,rate);
+      const type=req.headers['content-type']||'', audio=operation==='transcription';
+      if (audio ? !/^multipart\/form-data(?:\s*;|$)/i.test(type) : !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(type)) throw new GatewayError('UNSUPPORTED_MEDIA');
+      if (req.headers['content-encoding'] && req.headers['content-encoding']!=='identity') throw new GatewayError('UNSUPPORTED_MEDIA');
+      const max=audio?config!.maxAudioBytes+16384:config!.maxJsonBytes;
+      if (req.headers['content-length'] && Number(req.headers['content-length'])>max) throw new GatewayError('REQUEST_TOO_LARGE');
+      if ((active.get(tokenId)||0)>=config!.perTokenConcurrency || globalActive>=config!.globalConcurrency) throw new GatewayError('CONCURRENCY_LIMIT');
+      active.set(tokenId,(active.get(tokenId)||0)+1); globalActive++; acquired=true;
+      if (req.headers.expect?.toLowerCase()==='100-continue') res.writeContinue();
+      const raw=await readBoundedBody(req,max,config!.bodyTimeoutMs); bytes=raw.length;
+      const input=parseBetaRequest(operation!,raw,type,config!); input.requestId=requestId;
+      if (controller.signal.aborted) throw new GatewayError('REQUEST_TIMEOUT');
+      const beforeDispatch=() => { store!.reserve(tokenId!,operation!,requestId,config!); dispatched=true; };
+      let output: any; const timeoutMs=audio?config!.asrTimeoutMs:config!.llmTimeoutMs;
+      if (options.upstreamMode==='mock') {
+        const timer=setTimeout(() => controller.abort(),timeoutMs);
         try {
-          payload = rawBody.length > 0 ? JSON.parse(rawBody.toString('utf8')) : {};
-        } catch (err: any) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
-          return;
-        }
-
-        // =====================================================================
-        // Operation 2: POST /api/v1/generate-answer (AnswerGen: gpt-5.6-luna)
-        // =====================================================================
-        if (pathname === '/api/v1/generate-answer') {
-          const request = payload as AnswerGenerationRequest;
-          log(`[AnswerGen] Request ${request.requestId}: generating answer for family ${request.questionFamilyId || 'unknown'} (mode: ${upstreamMode})`);
-
-          if (upstreamMode === 'mock') {
-            const output: AnswerGenerationOutput = {
-              schema_version: '1.0',
-              status: 'ready',
-              answer: "On weekends, I often go to the neighborhood park near my house. It's a peaceful place with lots of green trees and walking trails. I usually walk along the path, listen to music, and enjoy the fresh air.",
-              expressions: [
-                {
-                  english_expression: 'neighborhood park',
-                  meaning_ko: '집 근처 동네 공원',
-                  usage_example: 'I often take a walk in the neighborhood park.',
-                  source_type: 'ai_suggested_expression',
-                },
-                {
-                  english_expression: 'peaceful place',
-                  meaning_ko: '평화롭고 조용한 장소',
-                  usage_example: 'The park is a very peaceful place.',
-                  source_type: 'ai_suggested_expression',
-                },
-                {
-                  english_expression: 'walking trails',
-                  meaning_ko: '산책로',
-                  usage_example: 'There are nice walking trails along the lake.',
-                  source_type: 'ai_suggested_expression',
-                },
-              ],
-              coach_notes: [
-                {
-                  kind: 'story_flow',
-                  message_ko: '주말에 공원에 가는 이유와 주로 하는 활동을 자연스럽게 설명했습니다.',
-                  evidence_source: 'recommended_answer',
-                  origin: 'ai_suggestion',
-                },
-              ],
-              provider_metadata: {
-                provider: 'openai',
-                model: 'gpt-5.6-luna',
-                style: request.requestedStyle || 'simple',
-              },
-            };
-            res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify(output));
-            return;
-          }
-
-          // Live mode
-          const output = await answerGenProvider!.generateAnswer(request);
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify(output));
-          return;
-        }
-
-        // =====================================================================
-        // Operation 3: POST /api/v1/analyze-practice (PracticeAnalysis: gpt-5.6-luna)
-        // =====================================================================
-        if (pathname === '/api/v1/analyze-practice') {
-          const request = payload as PracticeAnalysisRequest;
-          log(`[PracticeAnalysis] Request ${request.requestId}: analyzing practice attempt (mode: ${upstreamMode})`);
-
-          if (upstreamMode === 'mock') {
-            if (request.isRecallSpeaking) {
-              if (!request.recallContext || !request.presentedQuestionSnapshot?.promptEn || !request.answerVersionUsed?.id ||
-                  !request.answerVersionUsed.answerText || !request.transcriptUsed?.text) {
-                res.writeHead(400); res.end(JSON.stringify({ error: 'Recall context required' })); return;
-              }
-              const output = mockRecallAnalysis(request);
-              if (!validatePracticeAnalysisOutput(output, request).valid) throw new Error('Invalid mock recall contract');
-              mockLedger.push({ operation: 'practice_analysis', requestId: request.requestId,
-                ...request.recallContext, variantId: request.presentedQuestionSnapshot.variantId,
-                answerVersionId: request.answerVersionUsed.id, taskType: request.presentedQuestionSnapshot.taskType,
-                questionSha256: hash(request.presentedQuestionSnapshot.promptEn),
-                answerSha256: hash(request.answerVersionUsed.answerText), baselinePresent: Boolean(request.baselineTranscriptText),
-                baselineSha256: request.baselineTranscriptText ? hash(request.baselineTranscriptText) : null,
-                recallSha256: hash(request.transcriptUsed.text), helpState: request.helpState });
-              res.writeHead(200, { 'Content-Type': 'application/json' });
-              res.end(JSON.stringify(output)); return;
-            }
-            const output: PracticeAnalysisOutput = {
-              schema_version: '1.0',
-              status: 'ready',
-              question_fit: 'well_matched',
-              evidence_backed_corrections: [],
-              better_expressions: [
-                {
-                  english_expression: 'enjoy the fresh air',
-                  meaning_ko: '상쾌한 공기를 즐기다',
-                  usage_example: 'I love to sit on the bench and enjoy the fresh air.',
-                  source_type: 'ai_suggested_expression',
-                },
-              ],
-              next_practice_suggestion: '다음 회차에서는 공원에서 느끼는 기분이나 계절의 변화를 한 문장 더 덧붙여보세요.',
-              provider_metadata: {
-                provider: 'openai',
-                model: 'gpt-5.6-luna',
-              },
-            };
-            res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify(output));
-            return;
-          }
-
-          // Live mode
-          const output = await practiceAnalysisProvider!.analyzePractice(request);
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify(output));
-          return;
-        }
-
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: `Not found: ${pathname}` }));
-      } catch (err: any) {
-        const isUnauthorized = err.message?.includes('LIVE_CALL_UNAUTHORIZED');
-        res.writeHead(isUnauthorized ? 403 : 500, { 'Content-Type': 'application/json' });
-        res.end(
-          JSON.stringify({
-            error: err.message,
-            error_code: isUnauthorized ? 'LIVE_CALL_UNAUTHORIZED' : 'GATEWAY_ERROR',
-          })
-        );
+          beforeDispatch();
+          output=await Promise.race([(options.mockUpstream||mockBetaUpstream)(operation!,input,controller.signal),
+            new Promise<never>((_,reject) => controller.signal.addEventListener('abort',() => reject(new GatewayError('UPSTREAM_TIMEOUT')),{once:true}))]);
+        } finally { clearTimeout(timer); }
+      } else {
+        const adapterConfig={apiKey:options.openAiKey,isLiveCallAuthorized:true,timeoutMs,signal:controller.signal,betaBeforeDispatch:beforeDispatch};
+        output=audio?await new ServerOpenAiGptTranscribeProvider(adapterConfig).transcribe(input)
+          : operation==='answer_generation'?await new ServerOpenAiLunaAnswerGenerationProvider(adapterConfig).generateAnswer(input)
+          : await new ServerOpenAiLunaPracticeAnalysisProvider(adapterConfig).analyzePractice(input);
       }
-    });
-  });
-
+      const validation=audio?validateTranscriptionOutput(output):operation==='answer_generation'?validateAnswerGenerationOutput(output,input):validatePracticeAnalysisOutput(output,input);
+      if (!validation.valid || output.status!=='ready') throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
+      outcome='success'; send(200,output);
+    } catch (error) {
+      const safe=error instanceof GatewayError?new GatewayError(error.code,requestId):new GatewayError(dispatched?'UPSTREAM_ERROR':'INTERNAL_ERROR',requestId);
+      outcome=safe.code; send(safe.status,safe.toJSON());
+    } finally {
+      if (acquired) { globalActive--; const remaining=(active.get(tokenId!)||1)-1; if (remaining) active.set(tokenId!,remaining); else active.delete(tokenId!); }
+      if (dispatched) { try { store!.finish(requestId,(['success','UPSTREAM_TIMEOUT','UPSTREAM_ERROR','INVALID_UPSTREAM_OUTPUT'].includes(outcome)?outcome:'INTERNAL_ERROR') as any); } catch { /* Never refund an uncertain dispatch. */ } }
+      if (operation || tokenId) {
+        try { (options.onLog||console.log)(JSON.stringify({requestId,operation,tokenId,outcome,latencyMs:Date.now()-started,bytes})); } catch { /* Logs cannot crash handling. */ }
+      }
+    }
+  };
+  const server=http.createServer({maxHeaderSize:8192,headersTimeout:config?.headerTimeoutMs||10000,requestTimeout:config?.bodyTimeoutMs||30000,connectionsCheckingInterval:1000},(req,res) => { void handle(req,res); });
+  server.on('checkContinue',(req,res) => { void handle(req,res); });
+  server.maxConnections=(config?.globalConcurrency||3)*4+8; server.keepAliveTimeout=1000;
+  server.on('clientError',(_error,socket) => { if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'); else socket.destroy(); });
   return server;
 }

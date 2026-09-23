@@ -221,7 +221,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         variant,
         audioAsset: recordedAsset,
         requestedStyle: 'simple',
-        providers: createGatewayAiProviders('http://127.0.0.1:3000'),
+        providers: createGatewayAiProviders(),
         onProgress: (stage) => {
           setPipelineProgress(getLearningProgressCopy(stage));
         },
@@ -293,7 +293,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     return `${mins.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  const pipelineErrorCopy = pipelineError ? getPipelineErrorCopy(pipelineError.stage) : null;
+  const pipelineErrorCopy = pipelineError ? getPipelineErrorCopy(pipelineError.stage, pipelineError) : null;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -441,6 +441,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                   {/* Recommended answer result */}
                   {pipelineResult ? (
                     <View style={styles.pipelineResultCard}>
+                        {pipelineResult.answerGeneration.provider_metadata?.provider === 'gateway_mock' ? <Text>예시 응답이며 실제 음성 분석 결과가 아닙니다.</Text> : null}
                       <Text style={styles.pipelineResultHeader}>
                         추천 답변과 AI 피드백을 저장했어요
                       </Text>

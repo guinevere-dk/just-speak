@@ -1,36 +1,29 @@
-/**
- * runGateway.ts
- * Standalone Gateway Server Runner
- * 
- * Invariants:
- * - Default: mock upstream mode, isLiveCallAuthorized = false (fails closed).
- * - Live mode requires BOTH OPENAI_UPSTREAM_MODE=live AND OPENAI_LIVE_AUTHORIZED=1.
- * - Loads .env.local on the server using loadBenchmarkEnv (credentials never touch the client).
- */
-
+import { mkdirSync } from 'fs';
+import { dirname, resolve } from 'path';
 import { createGatewayServer } from './gatewayServer';
-import { loadBenchmarkEnv } from '../ai/benchmark/benchmarkEnv';
+import { safetyConfigFromEnv } from './betaConfig';
+import { BetaStore } from './betaStore';
 
-// Safely load local environment variables on the server (override: false)
-loadBenchmarkEnv();
-
-const PORT = parseInt(process.env.PORT || '3000', 10);
-const UPSTREAM_MODE = (process.env.OPENAI_UPSTREAM_MODE === 'live' || process.env.UPSTREAM_MODE === 'live') ? 'live' : 'mock';
-const IS_LIVE_AUTHORIZED = UPSTREAM_MODE === 'live' && (process.env.OPENAI_LIVE_AUTHORIZED === '1' || process.env.OPENAI_LIVE_AUTHORIZED === 'true');
-
-const server = createGatewayServer({
-  port: PORT,
-  upstreamMode: UPSTREAM_MODE,
-  isLiveCallAuthorized: IS_LIVE_AUTHORIZED,
-  onLog: (msg) => {
-    console.log(`[${new Date().toISOString()}] ${msg}`);
-  },
-});
-
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`=======================================================`);
-  console.log(` App Gateway listening on http://0.0.0.0:${PORT}`);
-  console.log(` Upstream Mode: ${UPSTREAM_MODE}`);
-  console.log(` Live Calls Authorized: ${IS_LIVE_AUTHORIZED}`);
-  console.log(`=======================================================`);
-});
+// Deliberately no dotenv/benchmark credential loader. Mock never reads a provider key.
+const requestedMode=process.env.OPENAI_UPSTREAM_MODE || (process.env.BETA_ENV==='production'?'':'mock');
+if (!['mock','live'].includes(requestedMode) || (process.env.BETA_ENV==='production' && requestedMode!=='live')) {
+  console.error('Gateway configuration invalid'); process.exitCode=1;
+} else {
+  const mode=requestedMode as 'mock'|'live';
+  const safety=safetyConfigFromEnv(process.env,mode);
+  const port=Number(process.env.PORT||3000);
+  let store: BetaStore | undefined;
+  try {
+    if (safety) { const path=resolve(safety.storePath); mkdirSync(dirname(path),{recursive:true,mode:0o700}); store=new BetaStore(path); }
+  } catch { console.error('Beta store unavailable; AI routes disabled'); }
+  if (!Number.isInteger(port) || port<1 || port>65535) { store?.close(); console.error('Gateway port invalid'); process.exitCode=1; }
+  else {
+    const server=createGatewayServer({upstreamMode:mode,safety,store,
+      openAiKey:mode==='live'?process.env.OPENAI_API_KEY:undefined,
+      isLiveCallAuthorized:mode==='live' && process.env.OPENAI_LIVE_AUTHORIZED==='1'});
+    server.listen(port,process.env.BETA_BIND_HOST||'127.0.0.1',() => console.log(JSON.stringify({event:'gateway_listening',port,mode})));
+    const shutdown=() => { server.close(() => { store?.close(); process.exit(0); }); setTimeout(() => process.exit(1),5000).unref(); };
+    process.on('SIGINT',shutdown); process.on('SIGTERM',shutdown);
+    server.on('error',() => { console.error('Gateway listener unavailable'); store?.close(); process.exitCode=1; });
+  }
+}

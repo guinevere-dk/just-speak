@@ -20,6 +20,7 @@
  */
 
 import { IDatabase } from '../data/databaseInterface';
+import { GatewayError } from '../ai/contracts/gatewayError';
 import { assertVariantFamily } from '../domain/questionCatalog';
 import { assertStoredVariantFamily } from '../data/questionProvenance';
 import {
@@ -135,6 +136,8 @@ async function executeWithSingleRetry<T>(
       return result;
     } catch (err: any) {
       lastError = err;
+      // Permanent auth/limit/input failures need learner action, not another upload.
+      if (err instanceof GatewayError && !err.retryable) throw new PipelineError(stage, err.message, attempt, err);
       if (attempt === 2) {
         throw new PipelineError(
           stage,

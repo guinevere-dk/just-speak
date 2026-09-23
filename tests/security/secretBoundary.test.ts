@@ -21,7 +21,7 @@ import {
   ServerOpenAiLunaAnswerGenerationProvider,
   ServerOpenAiLunaPracticeAnalysisProvider,
 } from '../../src/server/serverOpenAiAdapters';
-import { createGatewayServer } from '../../src/server/gatewayServer';
+import { createGatewayServer } from '../../src/server/verificationGatewayServer';
 import {
   GatewayTranscriptionProvider,
   GatewayAnswerGenerationProvider,

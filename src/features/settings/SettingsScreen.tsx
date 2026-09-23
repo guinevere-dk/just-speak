@@ -3,6 +3,7 @@ import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } fr
 import { CatalogFamily } from '../../domain/questionCatalog';
 import { TopicPreferences, toggleTopicPreference } from '../../domain/topicPreferences';
 import { getActiveTopicOptions } from '../../data/topics';
+import { BetaAccessSection } from './BetaAccessSection';
 
 interface SettingsScreenProps {
   onBack: () => void;
@@ -75,6 +76,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
           </View>
           {message ? <Text style={styles.message}>{message}</Text> : null}
         </View>
+        <BetaAccessSection />
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>학습 데이터</Text>
           <Text style={styles.description}>질문노트와 녹음은 이 기기에 저장됩니다.</Text>

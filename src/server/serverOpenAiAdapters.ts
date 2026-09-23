@@ -14,11 +14,14 @@
  * SAFETY INVARIANTS:
  * - Hard execution guard: isLiveCallAuthorized = false by default.
  * - Throws LIVE_CALL_UNAUTHORIZED if an unauthorized network request is attempted.
- * - Maximum budget enforcement: max 2 attempts per operation, max 6 total calls across all operations.
+ * - Verification: max 2 attempts per operation, max 6 total calls. Beta uses a persistent
+ *   quota reservation supplied by the authenticated gateway instead of this process-global breaker.
  * - Zero leakage: Credentials and private audio streams are never printed to terminal or saved in logs.
  */
 
 import * as fs from 'fs';
+import { GatewayError } from '../ai/contracts/gatewayError';
+import { upstreamDeadline } from './upstreamDeadline';
 import {
   TranscriptionProvider,
   AnswerGenerationProvider,
@@ -115,6 +118,10 @@ export interface ServerOpenAiConfig {
   readonly apiKey?: string;
   readonly baseUrl?: string;
   readonly isLiveCallAuthorized?: boolean;
+  readonly timeoutMs?: number;
+  readonly signal?: AbortSignal;
+  /** Beta gateway reserves its persistent quota immediately before dispatch. */
+  readonly betaBeforeDispatch?: () => void;
 }
 
 export interface ServerTranscriptionRequest extends TranscriptionRequest {
@@ -311,11 +318,17 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
   private readonly apiKey: string | undefined;
   private readonly baseUrl: string;
   public readonly isLiveCallAuthorized: boolean;
+  private readonly timeoutMs: number;
+  private readonly signal?: AbortSignal;
+  private readonly betaBeforeDispatch?: () => void;
 
   constructor(config: ServerOpenAiConfig = {}) {
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
     this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
     this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
+    this.timeoutMs = config.timeoutMs ?? 45000;
+    this.signal = config.signal;
+    this.betaBeforeDispatch = config.betaBeforeDispatch;
   }
 
   async transcribe(request: TranscriptionRequest | ServerTranscriptionRequest): Promise<TranscriptionOutput> {
@@ -329,13 +342,13 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
       throw new Error('SERVER_API_KEY_REQUIRED: OpenAI API key is missing in gateway process environment.');
     }
 
-    const check = globalLiveCallTracker.canMakeCall('transcription');
+    const check = this.betaBeforeDispatch ? { allowed: true, attemptNumber: 1, reason: undefined } : globalLiveCallTracker.canMakeCall('transcription');
     if (!check.allowed) {
       throw new Error(check.reason);
     }
 
     const attemptNumber = check.attemptNumber;
-    globalLiveCallTracker.incrementAttempt('transcription');
+    if (!this.betaBeforeDispatch) globalLiveCallTracker.incrementAttempt('transcription');
 
     const startTime = Date.now();
     const startTimestamp = new Date(startTime).toISOString();
@@ -357,6 +370,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
       throw new Error('No audio bytes provided for transcription.');
     }
 
+    const deadline = upstreamDeadline(this.timeoutMs, this.signal);
     let httpStatus = 0;
     let openaiRequestId: string | undefined;
 
@@ -366,8 +380,11 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
       formData.append('file', blob, filename);
       formData.append('model', 'gpt-transcribe');
 
+      if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+      this.betaBeforeDispatch?.();
       const response = await fetch(`${this.baseUrl}/audio/transcriptions`, {
         method: 'POST',
+        signal: deadline.signal,
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
         },
@@ -380,7 +397,8 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
       const endTimestamp = new Date().toISOString();
 
       if (!response.ok) {
-        const errBody = await response.text();
+        await response.body?.cancel();
+        const errBody = 'Upstream request failed';
         const entry: LiveCallLedgerEntry = {
           operation: 'transcription',
           attemptNumber,
@@ -395,7 +413,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
           errorClass: `HTTP_${httpStatus}`,
           errorMessage: errBody.slice(0, 300),
         };
-        globalLiveCallTracker.recordCall(entry);
+        if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
         throw new Error(`OpenAI gpt-transcribe failed with HTTP ${httpStatus}: ${errBody.slice(0, 300)}`);
       }
 
@@ -427,10 +445,10 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
           httpStatus,
           success: false,
           errorClass: 'CONTRACT_VALIDATION_ERROR',
-          errorMessage: validation.errors?.join('; '),
+          errorMessage: 'Output contract invalid',
         };
-        globalLiveCallTracker.recordCall(entry);
-        throw new Error(`Transcription output contract validation failed: ${validation.errors?.join('; ')}`);
+        if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
+        throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       }
 
       const audioDurationSec = request.audioAsset?.duration_ms
@@ -452,7 +470,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
           audioDurationSec,
         },
       };
-      globalLiveCallTracker.recordCall(entry);
+      if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
 
       return output;
     } catch (err: any) {
@@ -471,12 +489,15 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
           httpStatus: 0,
           success: false,
           errorClass: 'NETWORK_OR_CLIENT_ERROR',
-          errorMessage: err.message,
+          errorMessage: 'Network or client error',
         };
-        globalLiveCallTracker.recordCall(entry);
+        if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
       }
-      throw err;
-    }
+      if (err instanceof GatewayError) throw err;
+      if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+      if (err instanceof SyntaxError) throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
+      throw new GatewayError('UPSTREAM_ERROR');
+    } finally { deadline.dispose(); }
   }
 }
 
@@ -490,11 +511,17 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
   private readonly apiKey: string | undefined;
   private readonly baseUrl: string;
   public readonly isLiveCallAuthorized: boolean;
+  private readonly timeoutMs: number;
+  private readonly signal?: AbortSignal;
+  private readonly betaBeforeDispatch?: () => void;
 
   constructor(config: ServerOpenAiConfig = {}) {
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
     this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
     this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
+    this.timeoutMs = config.timeoutMs ?? 45000;
+    this.signal = config.signal;
+    this.betaBeforeDispatch = config.betaBeforeDispatch;
   }
 
   async generateAnswer(request: AnswerGenerationRequest): Promise<AnswerGenerationOutput> {
@@ -508,13 +535,13 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       throw new Error('SERVER_API_KEY_REQUIRED: OpenAI API key is missing in gateway process environment.');
     }
 
-    const check = globalLiveCallTracker.canMakeCall('answer_generation');
+    const check = this.betaBeforeDispatch ? { allowed: true, attemptNumber: 1, reason: undefined } : globalLiveCallTracker.canMakeCall('answer_generation');
     if (!check.allowed) {
       throw new Error(check.reason);
     }
 
     const attemptNumber = check.attemptNumber;
-    globalLiveCallTracker.incrementAttempt('answer_generation');
+    if (!this.betaBeforeDispatch) globalLiveCallTracker.incrementAttempt('answer_generation');
 
     const startTime = Date.now();
     const startTimestamp = new Date(startTime).toISOString();
@@ -540,12 +567,16 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       },
     };
 
+    const deadline = upstreamDeadline(this.timeoutMs, this.signal);
     let httpStatus = 0;
     let openaiRequestId: string | undefined;
 
     try {
+      if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+      this.betaBeforeDispatch?.();
       const response = await fetch(`${this.baseUrl}/responses`, {
         method: 'POST',
+        signal: deadline.signal,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${this.apiKey}`,
@@ -559,7 +590,8 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       const endTimestamp = new Date().toISOString();
 
       if (!response.ok) {
-        const errBody = await response.text();
+        await response.body?.cancel();
+        const errBody = 'Upstream request failed';
         const entry: LiveCallLedgerEntry = {
           operation: 'answer_generation',
           attemptNumber,
@@ -574,7 +606,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
           errorClass: `HTTP_${httpStatus}`,
           errorMessage: errBody.slice(0, 300),
         };
-        globalLiveCallTracker.recordCall(entry);
+        if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
         throw new Error(`OpenAI Responses API error (${httpStatus}): ${errBody.slice(0, 300)}`);
       }
 
@@ -599,8 +631,8 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
           errorClass: 'EMPTY_OUTPUT_TEXT',
           errorMessage: 'Responses API returned no output text',
         };
-        globalLiveCallTracker.recordCall(entry);
-        throw new Error('Responses API returned no output text');
+        if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
+        throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       }
 
       const parsed = JSON.parse(rawJsonText);
@@ -632,15 +664,15 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
           httpStatus,
           success: false,
           errorClass: 'CONTRACT_VALIDATION_ERROR',
-          errorMessage: validation.errors?.join('; '),
+          errorMessage: 'Output contract invalid',
           usage: {
             inputTokens: inTokens,
             outputTokens: outTokens,
             totalTokens: inTokens + outTokens,
           },
         };
-        globalLiveCallTracker.recordCall(entry);
-        throw new Error(`AnswerGeneration contract validation failed: ${validation.errors?.join('; ')}`);
+        if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
+        throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       }
 
       const entry: LiveCallLedgerEntry = {
@@ -660,7 +692,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
           totalTokens: inTokens + outTokens,
         },
       };
-      globalLiveCallTracker.recordCall(entry);
+      if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
 
       return output;
     } catch (err: any) {
@@ -679,12 +711,15 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
           httpStatus: 0,
           success: false,
           errorClass: 'NETWORK_OR_CLIENT_ERROR',
-          errorMessage: err.message,
+          errorMessage: 'Network or client error',
         };
-        globalLiveCallTracker.recordCall(entry);
+        if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
       }
-      throw err;
-    }
+      if (err instanceof GatewayError) throw err;
+      if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+      if (err instanceof SyntaxError) throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
+      throw new GatewayError('UPSTREAM_ERROR');
+    } finally { deadline.dispose(); }
   }
 }
 
@@ -698,11 +733,17 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
   private readonly apiKey: string | undefined;
   private readonly baseUrl: string;
   public readonly isLiveCallAuthorized: boolean;
+  private readonly timeoutMs: number;
+  private readonly signal?: AbortSignal;
+  private readonly betaBeforeDispatch?: () => void;
 
   constructor(config: ServerOpenAiConfig = {}) {
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
     this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
     this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
+    this.timeoutMs = config.timeoutMs ?? 45000;
+    this.signal = config.signal;
+    this.betaBeforeDispatch = config.betaBeforeDispatch;
   }
 
   async analyzePractice(request: PracticeAnalysisRequest): Promise<PracticeAnalysisOutput> {
@@ -716,13 +757,13 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
       throw new Error('SERVER_API_KEY_REQUIRED: OpenAI API key is missing in gateway process environment.');
     }
 
-    const check = globalLiveCallTracker.canMakeCall('practice_analysis');
+    const check = this.betaBeforeDispatch ? { allowed: true, attemptNumber: 1, reason: undefined } : globalLiveCallTracker.canMakeCall('practice_analysis');
     if (!check.allowed) {
       throw new Error(check.reason);
     }
 
     const attemptNumber = check.attemptNumber;
-    globalLiveCallTracker.incrementAttempt('practice_analysis');
+    if (!this.betaBeforeDispatch) globalLiveCallTracker.incrementAttempt('practice_analysis');
 
     const startTime = Date.now();
     const startTimestamp = new Date(startTime).toISOString();
@@ -748,12 +789,16 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
       },
     };
 
+    const deadline = upstreamDeadline(this.timeoutMs, this.signal);
     let httpStatus = 0;
     let openaiRequestId: string | undefined;
 
     try {
+      if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+      this.betaBeforeDispatch?.();
       const response = await fetch(`${this.baseUrl}/responses`, {
         method: 'POST',
+        signal: deadline.signal,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${this.apiKey}`,
@@ -767,7 +812,8 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
       const endTimestamp = new Date().toISOString();
 
       if (!response.ok) {
-        const errBody = await response.text();
+        await response.body?.cancel();
+        const errBody = 'Upstream request failed';
         const entry: LiveCallLedgerEntry = {
           operation: 'practice_analysis',
           attemptNumber,
@@ -782,7 +828,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
           errorClass: `HTTP_${httpStatus}`,
           errorMessage: errBody.slice(0, 300),
         };
-        globalLiveCallTracker.recordCall(entry);
+        if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
         throw new Error(`OpenAI Responses API error (${httpStatus}): ${errBody.slice(0, 300)}`);
       }
 
@@ -807,8 +853,8 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
           errorClass: 'EMPTY_OUTPUT_TEXT',
           errorMessage: 'Responses API returned no output text',
         };
-        globalLiveCallTracker.recordCall(entry);
-        throw new Error('Responses API returned no output text');
+        if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
+        throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       }
 
       const parsed = JSON.parse(rawJsonText);
@@ -840,15 +886,15 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
           httpStatus,
           success: false,
           errorClass: 'CONTRACT_VALIDATION_ERROR',
-          errorMessage: validation.errors?.join('; '),
+          errorMessage: 'Output contract invalid',
           usage: {
             inputTokens: inTokens,
             outputTokens: outTokens,
             totalTokens: inTokens + outTokens,
           },
         };
-        globalLiveCallTracker.recordCall(entry);
-        throw new Error(`PracticeAnalysis contract validation failed: ${validation.errors?.join('; ')}`);
+        if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
+        throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       }
 
       const entry: LiveCallLedgerEntry = {
@@ -868,7 +914,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
           totalTokens: inTokens + outTokens,
         },
       };
-      globalLiveCallTracker.recordCall(entry);
+      if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
 
       return output;
     } catch (err: any) {
@@ -887,11 +933,14 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
           httpStatus: 0,
           success: false,
           errorClass: 'NETWORK_OR_CLIENT_ERROR',
-          errorMessage: err.message,
+          errorMessage: 'Network or client error',
         };
-        globalLiveCallTracker.recordCall(entry);
+        if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
       }
-      throw err;
-    }
+      if (err instanceof GatewayError) throw err;
+      if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+      if (err instanceof SyntaxError) throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
+      throw new GatewayError('UPSTREAM_ERROR');
+    } finally { deadline.dispose(); }
   }
 }

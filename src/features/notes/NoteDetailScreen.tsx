@@ -41,6 +41,7 @@ import { AudioService } from '../../services/audioService';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contracts';
 import { executeRecallAnalysisPipeline } from '../../services/recallAnalysisService';
 import { createGatewayAiProviders } from '../../ai/adapters/gatewayAiProvider';
+import { findGatewayError } from '../../ai/contracts/gatewayError';
 import { getQuestionFitCopy, getRecallHelpCopy, getRecallProgressCopy } from '../ux/learnerCopy';
 
 interface NoteDetailScreenProps {
@@ -203,8 +204,8 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
       });
 
       await loadData();
-    } catch {
-      Alert.alert('AI 피드백을 만들지 못했어요', '잠시 후 다시 시도해 주세요.');
+    } catch (error) {
+      Alert.alert('AI 피드백을 만들지 못했어요', findGatewayError(error)?.message || '잠시 후 다시 시도해 주세요.');
       await loadData();
     } finally {
       setAnalyzingAttemptId(null);
@@ -355,6 +356,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 </TouchableOpacity>
 
                 {showInitialFeedback ? <>
+                  {parsedAnswerGen?.provider_metadata?.provider === 'gateway_mock' ? <Text style={styles.recordTranscriptText}>예시 응답이며 실제 음성 분석 결과가 아닙니다.</Text> : null}
                 <View style={styles.recordSection}>
                   <Text style={styles.recordSectionTitle}>내가 말한 내용</Text>
                   <Text style={styles.recordTranscriptText}>{learningRecord.transcript_raw}</Text>

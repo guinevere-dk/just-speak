@@ -1,6 +1,10 @@
-jest.mock('expo-file-system/legacy', () => ({ uploadAsync: jest.fn(require('./helpers/mockNativeUpload').uploadAsync) }));
+jest.mock('expo-file-system/legacy', () => {
+  const uploadAsync=jest.fn(require('./helpers/mockNativeUpload').uploadAsync);
+  return {uploadAsync,createUploadTask:(url: string,uri: string,options: any) => ({uploadAsync:() => uploadAsync(url,uri,options),cancelAsync:async () => {}})};
+});
+import { testGatewayAccess } from './helpers/testGatewayAccess';
 import { AddressInfo } from 'net';
-import { createGatewayServer } from '../src/server/gatewayServer';
+import { createGatewayServer } from '../src/server/verificationGatewayServer';
 import { createGatewayAiProviders } from '../src/ai/adapters/gatewayAiProvider';
 import { createNodeTestDatabase, NodeDatabaseAdapter } from '../src/data/nodeDatabase';
 import { executeRecallAnalysisPipeline } from '../src/services/recallAnalysisService';
@@ -18,7 +22,7 @@ describe('Recall gateway real HTTP, mock upstream only',()=>{
     const asrSpy=jest.spyOn(ServerOpenAiGptTranscribeProvider.prototype,'transcribe');
     const paSpy=jest.spyOn(ServerOpenAiLunaPracticeAnalysisProvider.prototype,'analyzePractice');
     try {
-      const f=await recallFixture(db,baseline,true),providers=createGatewayAiProviders(url);
+      const f=await recallFixture(db,baseline,true),providers=createGatewayAiProviders(url,testGatewayAccess);
       const before=await (await fetch(url+'/api/v1/mock-ledger')).json();
       const result=await executeRecallAnalysisPipeline({db,practiceAttemptId:f.attempt.id,providers});
       const after=await (await fetch(url+'/api/v1/mock-ledger')).json();
@@ -50,7 +54,7 @@ describe('Recall gateway real HTTP, mock upstream only',()=>{
     const native=require('expo-file-system/legacy');
     native.uploadAsync.mockRejectedValueOnce(new Error('upload failed'));
     const before=await (await fetch(url+'/api/v1/mock-ledger')).json();
-    await expect(createGatewayAiProviders(url).transcriptionProvider.transcribe({requestId:'failed',audioAsset:{uri:'file:///missing.m4a',duration_ms:2,file_size_bytes:5,mime_type:'audio/m4a'}})).rejects.toThrow('upload failed');
+    await expect(createGatewayAiProviders(url,testGatewayAccess).transcriptionProvider.transcribe({requestId:'failed',audioAsset:{uri:'file:///missing.m4a',duration_ms:2,file_size_bytes:5,mime_type:'audio/m4a'}})).rejects.toMatchObject({code:'CONNECTION_ERROR'});
     expect(await (await fetch(url+'/api/v1/mock-ledger')).json()).toEqual(before);
   });
   test('future live schema uses the same operation and recall-specific coaching boundaries without invocation',()=>{

@@ -1,5 +1,11 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P5 베타 Gateway 인증·비용 경계 (2026-09-23)
+
+`runGateway.ts`는 환경 파일을 자동 로드하지 않는다. 새 `gatewayServer`는 본문 읽기 전에 개별 Bearer 코드를 인증하고, `BetaStore`의 별도 서버 SQLite에서 SHA-256 해시·폐기 상태·UTC 일일 사용량을 유지한다. 업스트림 직전 IMMEDIATE 트랜잭션으로 ASR/LLM 및 전체 시도 수를 함께 예약한다. 전송한 실패·시간 초과는 차감 취소하지 않는다. 동시성은 업로드부터 완료까지 점유하며 단일 Node 프로세스 운영을 전제로 한다. live는 모든 한도·영속 경로·서버 키·명시적 실행 허가가 있어야 ready다.
+
+Android `BetaCredentialsModule`은 Keystore AES-GCM 키와 no-backup 암호문 파일을 사용한다. 설정의 코드 입력·검증 이후 모든 AI 요청은 `GatewayTransport`가 동일하게 인증하고, 안전한 오류 코드만 한국어로 표시한다. 학습 SQLite·Document 녹음·기존 연습 회차 규칙은 바꾸지 않았다. 전역 2회 검증 한도와 기존 HTTP 테스트는 `verificationGatewayServer`로 분리되어 beta 운영 경로에 적용되지 않는다. [상세 운영 및 로컬 MOCK 실증](P5_MVP_BETA_GATEWAY_SAFETY.md).
+
 ## P4 MVP 사용성 정리 (2026-09-23)
 
 화면 전용 `learnerCopy` 모듈이 내부 AI 처리 단계, 오류 종류, 질문 적합도, 보조 여부를 짧은 한국어 문구로 변환한다. 파이프라인 단계와 저장 계약은 그대로 유지하며 기술 코드는 화면에 렌더링하지 않는다. AI가 만든 결과는 `추천 답변`, 사용자가 실제 연습에 선택한 텍스트는 `연습 대본`으로 구분한다.
