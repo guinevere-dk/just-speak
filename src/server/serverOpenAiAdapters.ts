@@ -22,6 +22,7 @@
 import * as fs from 'fs';
 import { GatewayError } from '../ai/contracts/gatewayError';
 import { upstreamDeadline } from './upstreamDeadline';
+import { BetaUpstreamTelemetry } from './betaUpstreamTelemetry';
 import {
   TranscriptionProvider,
   AnswerGenerationProvider,
@@ -357,6 +358,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
     let audioBuffer: Buffer | null = (request as ServerTranscriptionRequest).audioBuffer || null;
     let filename = (request as ServerTranscriptionRequest).filename || 'recording.m4a';
     const mimeType = request.audioAsset?.mime_type || 'audio/m4a';
+    const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('transcription', request.requestId, request.audioAsset?.duration_ms) : undefined;
 
     if (!audioBuffer && request.audioAsset?.uri) {
       const uri = request.audioAsset.uri;
@@ -382,6 +384,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
 
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
       this.betaBeforeDispatch?.();
+      telemetry?.sent();
       const response = await fetch(`${this.baseUrl}/audio/transcriptions`, {
         method: 'POST',
         signal: deadline.signal,
@@ -393,6 +396,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
 
       httpStatus = response.status;
       openaiRequestId = response.headers.get('x-request-id') || undefined;
+      telemetry?.response(httpStatus, openaiRequestId);
       const latencyMs = Date.now() - startTime;
       const endTimestamp = new Date().toISOString();
 
@@ -472,8 +476,10 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
       };
       if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
 
+      telemetry?.succeeded();
       return output;
     } catch (err: any) {
+      telemetry?.failed(err, deadline.signal.aborted);
       if (httpStatus === 0) {
         const latencyMs = Date.now() - startTime;
         const endTimestamp = new Date().toISOString();
@@ -497,7 +503,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
       if (err instanceof SyntaxError) throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       throw new GatewayError('UPSTREAM_ERROR');
-    } finally { deadline.dispose(); }
+    } finally { telemetry?.finish(); deadline.dispose(); }
   }
 }
 
@@ -547,6 +553,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
     const startTimestamp = new Date(startTime).toISOString();
 
     const userContent = `Question (EN): ${request.promptEn}\nQuestion (KO): ${request.promptKo || ''}\nUser Story: ${request.originalStoryText}\nRequested Style: ${request.requestedStyle}`;
+    const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('answer_generation', request.requestId) : undefined;
 
     const payload = {
       model: 'gpt-5.6-luna',
@@ -574,6 +581,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
     try {
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
       this.betaBeforeDispatch?.();
+      telemetry?.sent();
       const response = await fetch(`${this.baseUrl}/responses`, {
         method: 'POST',
         signal: deadline.signal,
@@ -586,6 +594,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
 
       httpStatus = response.status;
       openaiRequestId = response.headers.get('x-request-id') || undefined;
+      telemetry?.response(httpStatus, openaiRequestId);
       const latencyMs = Date.now() - startTime;
       const endTimestamp = new Date().toISOString();
 
@@ -612,6 +621,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
 
       const data: any = await response.json();
       const usage = data.usage || {};
+      telemetry?.receivedUsage(data.usage);
       const inTokens = usage.input_tokens || usage.prompt_tokens || 0;
       const outTokens = usage.output_tokens || usage.completion_tokens || 0;
 
@@ -694,8 +704,10 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       };
       if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
 
+      telemetry?.succeeded();
       return output;
     } catch (err: any) {
+      telemetry?.failed(err, deadline.signal.aborted);
       if (httpStatus === 0) {
         const latencyMs = Date.now() - startTime;
         const endTimestamp = new Date().toISOString();
@@ -719,7 +731,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
       if (err instanceof SyntaxError) throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       throw new GatewayError('UPSTREAM_ERROR');
-    } finally { deadline.dispose(); }
+    } finally { telemetry?.finish(); deadline.dispose(); }
   }
 }
 
@@ -769,6 +781,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
     const startTimestamp = new Date(startTime).toISOString();
 
     const userContent = JSON.stringify(request);
+    const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('practice_analysis', request.requestId) : undefined;
 
     const payload = {
       model: 'gpt-5.6-luna',
@@ -796,6 +809,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
     try {
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
       this.betaBeforeDispatch?.();
+      telemetry?.sent();
       const response = await fetch(`${this.baseUrl}/responses`, {
         method: 'POST',
         signal: deadline.signal,
@@ -808,6 +822,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
 
       httpStatus = response.status;
       openaiRequestId = response.headers.get('x-request-id') || undefined;
+      telemetry?.response(httpStatus, openaiRequestId);
       const latencyMs = Date.now() - startTime;
       const endTimestamp = new Date().toISOString();
 
@@ -834,6 +849,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
 
       const data: any = await response.json();
       const usage = data.usage || {};
+      telemetry?.receivedUsage(data.usage);
       const inTokens = usage.input_tokens || usage.prompt_tokens || 0;
       const outTokens = usage.output_tokens || usage.completion_tokens || 0;
 
@@ -916,8 +932,10 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
       };
       if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
 
+      telemetry?.succeeded();
       return output;
     } catch (err: any) {
+      telemetry?.failed(err, deadline.signal.aborted);
       if (httpStatus === 0) {
         const latencyMs = Date.now() - startTime;
         const endTimestamp = new Date().toISOString();
@@ -941,6 +959,6 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
       if (err instanceof SyntaxError) throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       throw new GatewayError('UPSTREAM_ERROR');
-    } finally { deadline.dispose(); }
+    } finally { telemetry?.finish(); deadline.dispose(); }
   }
 }
