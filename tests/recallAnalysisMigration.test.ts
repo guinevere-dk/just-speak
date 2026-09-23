@@ -21,13 +21,14 @@ test('installed P3 v2 migrates without data loss; ASR survives failure, close/re
     expect((await migrateDatabase(db)).previousVersion).toBe(2);
     expect(await historySnapshot(db)).toEqual(before);
     expect((await migrateDatabase(db)).actionsApplied).toEqual([]);
-    const transcribe=jest.fn(async()=>({schema_version:'1.0' as const,status:'ready' as const,transcript_raw:MOCK_RECALL_TRANSCRIPT}));
-    const analyzePractice=jest.fn(async(req)=>mockRecallAnalysis(req));
-    analyzePractice.mockRejectedValueOnce(new Error('analysis failed'));
+    const dispatched: string[]=[];
+    const transcribe=jest.fn(async()=>{dispatched.push('asr');return {schema_version:'1.0' as const,status:'ready' as const,transcript_raw:MOCK_RECALL_TRANSCRIPT};});
+    const analyzePractice=jest.fn(async(req)=>{dispatched.push('practice_analysis');if(dispatched.filter(op=>op==='practice_analysis').length===1)throw new Error('analysis failed');return mockRecallAnalysis(req);});
     const providers={transcriptionProvider:{providerName:'test',transcribe},practiceAnalysisProvider:{providerName:'test',analyzePractice}};
     await expect(executeRecallAnalysisPipeline({db,practiceAttemptId:f.attempt.id,providers})).rejects.toThrow();
     const failed=await getPracticeAttemptAnalysis(db,f.attempt.id);
     expect(failed?.recall_transcript_raw).toBe(MOCK_RECALL_TRANSCRIPT);
+    expect(dispatched).toEqual(['asr','practice_analysis']);
     // Represents process death while downstream stage owns the record.
     await db.runAsync("UPDATE practice_attempt_analyses SET status = 'analyzing', run_owner = 'previous_process';");
     raw.close(); raw=new Database(path); raw.pragma('foreign_keys = ON'); db=new NodeDatabaseAdapter(raw);
@@ -35,6 +36,8 @@ test('installed P3 v2 migrates without data loss; ASR survives failure, close/re
     const result=await executeRecallAnalysisPipeline({db,practiceAttemptId:f.attempt.id,providers});
     expect(transcribe).toHaveBeenCalledTimes(1);
     expect(analyzePractice).toHaveBeenCalledTimes(2);
+    // A resumed paid path would reserve only the new analysis attempt.
+    expect(dispatched).toEqual(['asr','practice_analysis','practice_analysis']);
     expect(await historySnapshot(db)).toEqual(before);
     raw.close(); raw=new Database(path); raw.pragma('foreign_keys = ON'); db=new NodeDatabaseAdapter(raw);
     await migrateDatabase(db);

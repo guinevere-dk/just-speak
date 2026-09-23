@@ -1,5 +1,6 @@
 import { GatewayError } from '../ai/contracts/gatewayError';
 import type { BetaOperation } from './betaStore';
+import type { PracticeDiagnostic } from './practiceAnalysisDiagnostics';
 
 const count = (value: unknown): number | undefined =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
@@ -12,6 +13,7 @@ export class BetaUpstreamTelemetry {
   private usage?: { inputTokens?: number; cachedInputTokens?: number; outputTokens?: number };
   private success = false;
   private errorCode?: string;
+  private diagnostic?: PracticeDiagnostic;
   private finished = false;
   constructor(
     private readonly operation: BetaOperation,
@@ -36,6 +38,7 @@ export class BetaUpstreamTelemetry {
     };
   }
   succeeded() { this.success = true; }
+  diagnosed(value: PracticeDiagnostic) { if (this.operation === 'practice_analysis' && !this.diagnostic) this.diagnostic = value; }
   failed(error: unknown, timedOut: boolean) {
     this.errorCode = timedOut ? 'UPSTREAM_TIMEOUT'
       : error instanceof SyntaxError ? 'INVALID_UPSTREAM_OUTPUT'
@@ -53,6 +56,7 @@ export class BetaUpstreamTelemetry {
         openaiRequestId: this.openaiRequestId, httpStatus: this.httpStatus,
         startTimestamp: new Date(this.started).toISOString(), latencyMs: Date.now() - this.started,
         success: this.success, errorCode: this.success ? undefined : this.errorCode,
+        diagnostic: this.success ? undefined : this.diagnostic,
         usage: this.operation === 'transcription'
           ? { audioDurationSec: duration === undefined ? undefined : duration / 1000 } : this.usage,
       }));

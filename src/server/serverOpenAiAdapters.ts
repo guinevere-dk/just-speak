@@ -23,6 +23,7 @@ import * as fs from 'fs';
 import { GatewayError } from '../ai/contracts/gatewayError';
 import { upstreamDeadline } from './upstreamDeadline';
 import { BetaUpstreamTelemetry } from './betaUpstreamTelemetry';
+import { missingPracticeTextDiagnostic, practiceJsonParseDiagnostic, practiceValidationDiagnostic } from './practiceAnalysisDiagnostics';
 import {
   TranscriptionProvider,
   AnswerGenerationProvider,
@@ -870,10 +871,16 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
           errorMessage: 'Responses API returned no output text',
         };
         if (!this.betaBeforeDispatch) globalLiveCallTracker.recordCall(entry);
+        telemetry?.diagnosed(missingPracticeTextDiagnostic(data, Boolean(request.isRecallSpeaking)));
         throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       }
 
-      const parsed = JSON.parse(rawJsonText);
+      let parsed: any;
+      try { parsed = JSON.parse(rawJsonText); }
+      catch (error) {
+        telemetry?.diagnosed(practiceJsonParseDiagnostic(data, Boolean(request.isRecallSpeaking)));
+        throw error;
+      }
       const output: PracticeAnalysisOutput = {
         ...parsed,
         schema_version: parsed.schema_version,
@@ -890,6 +897,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
 
       const validation = validatePracticeAnalysisOutput(output, request);
       if (!validation.valid) {
+        telemetry?.diagnosed(practiceValidationDiagnostic(validation.errors, Boolean(request.isRecallSpeaking)));
         const entry: LiveCallLedgerEntry = {
           operation: 'practice_analysis',
           attemptNumber,
@@ -935,6 +943,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
       telemetry?.succeeded();
       return output;
     } catch (err: any) {
+      if (err instanceof SyntaxError) telemetry?.diagnosed(practiceJsonParseDiagnostic(undefined, Boolean(request.isRecallSpeaking)));
       telemetry?.failed(err, deadline.signal.aborted);
       if (httpStatus === 0) {
         const latencyMs = Date.now() - startTime;
