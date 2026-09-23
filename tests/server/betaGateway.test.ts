@@ -169,7 +169,7 @@ describe('Beta gateway — real local HTTP, MOCK upstream, persistent operationa
     expect(store.globalUsage()).toBe(0);
     expect(safetyConfigFromEnv({},'live')).toBeUndefined();
     const completeLiveEnv: Record<string,string> = {
-      BETA_AUTH_ENABLED:'1',BETA_STORE_PATH:store.path,
+      BETA_AUTH_ENABLED:'1',BETA_PERSISTENT_ROOT:dir,BETA_STORE_PATH:store.path,
       BETA_DAILY_ASR_LIMIT:'20',BETA_DAILY_LLM_LIMIT:'40',BETA_GLOBAL_DAILY_LIMIT:'300',
       BETA_REQUESTS_PER_MINUTE:'12',BETA_PER_TOKEN_CONCURRENCY:'1',BETA_GLOBAL_CONCURRENCY:'3',
       BETA_MAX_AUDIO_BYTES:String(4*1024*1024),BETA_MAX_JSON_BYTES:String(64*1024),
@@ -177,10 +177,12 @@ describe('Beta gateway — real local HTTP, MOCK upstream, persistent operationa
       BETA_ASR_TIMEOUT_MS:'45000',BETA_LLM_TIMEOUT_MS:'30000',
     };
     expect(safetyConfigFromEnv(completeLiveEnv,'live')).toBeDefined();
-    for (const required of ['BETA_AUTH_ENABLED','BETA_STORE_PATH','BETA_DAILY_ASR_LIMIT','BETA_GLOBAL_DAILY_LIMIT']) {
+    for (const required of ['BETA_AUTH_ENABLED','BETA_PERSISTENT_ROOT','BETA_STORE_PATH','BETA_DAILY_ASR_LIMIT','BETA_GLOBAL_DAILY_LIMIT']) {
       const incomplete={...completeLiveEnv}; delete incomplete[required];
       expect(safetyConfigFromEnv(incomplete,'live')).toBeUndefined();
     }
+    expect(safetyConfigFromEnv({...completeLiveEnv,BETA_STORE_PATH:'.local-beta/gateway.sqlite'},'live')).toBeUndefined();
+    expect(safetyConfigFromEnv({...completeLiveEnv,BETA_PERSISTENT_ROOT:store.path},'live')).toBeUndefined();
     expect(safetyConfigFromEnv({BETA_AUTH_ENABLED:'0'},'mock')).toBeUndefined();
     expect(safetyConfigFromEnv({BETA_MAX_AUDIO_BYTES:'Infinity'},'mock')).toBeUndefined();
   });

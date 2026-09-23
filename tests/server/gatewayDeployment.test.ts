@@ -1,0 +1,183 @@
+import { execFileSync, spawn, ChildProcess } from 'child_process';
+import { createServer } from 'http';
+import { mkdtempSync, readFileSync, rmSync, existsSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join, resolve, sep } from 'path';
+import { randomUUID } from 'crypto';
+import Database from 'better-sqlite3';
+import { BetaStore } from '../../src/server/betaStore';
+import { mockSafetyConfig } from '../../src/server/betaConfig';
+import { GatewayError } from '../../src/ai/contracts/gatewayError';
+import { createGatewayShutdown } from '../../src/server/gracefulShutdown';
+import { listenLocalHttp } from '../helpers/localHttp';
+
+const { backupStore, verifyStore } = require('../../deploy/gateway/backup.cjs');
+const root = resolve(__dirname, '../..');
+let artifact: string;
+beforeAll(() => {
+  const impossibleStore=join(tmpdir(),'just-speak-build-must-not-open-'+randomUUID()+'.sqlite');
+  const build = () => JSON.parse(execFileSync(process.execPath, ['scripts/buildBetaGateway.cjs'], {
+    cwd: root, encoding: 'utf8', env:{...process.env,BETA_STORE_PATH:impossibleStore},
+  }));
+  const first = build(), second = build();
+  expect(first.artifactId).toBe(second.artifactId);
+  expect(existsSync(impossibleStore)).toBe(false);
+  artifact = join(root, first.directory);
+}, 20000);
+
+test('graceful shutdown stops HTTP admission, closes the store after drain, and has a five-second hard bound', () => {
+  let drained: (() => void) | undefined, timeout: (() => void) | undefined;
+  const server={close:jest.fn(callback => {drained=callback;})}, store={close:jest.fn()}, exit=jest.fn();
+  const shutdown=createGatewayShutdown(server as any,store,exit,(callback,milliseconds) => {
+    expect(milliseconds).toBe(5000); timeout=callback; return {unref:jest.fn()};
+  });
+  shutdown(); shutdown();
+  expect(server.close).toHaveBeenCalledTimes(1); expect(store.close).not.toHaveBeenCalled();
+  drained!(); expect(store.close).toHaveBeenCalledTimes(1); expect(exit).toHaveBeenCalledWith(0);
+  timeout!(); expect(exit).toHaveBeenCalledWith(1);
+});
+
+test('deterministic artifact has a locked server-only dependency closure and no verification server/mobile/secret files', () => {
+  const manifest = JSON.parse(readFileSync(join(artifact, 'artifact.json'), 'utf8'));
+  const lock = JSON.parse(readFileSync(join(artifact, 'package-lock.json'), 'utf8'));
+  expect(Object.keys(lock.packages)).toEqual(['', 'node_modules/better-sqlite3', 'node_modules/node-addon-api']);
+  expect(lock.packages['node_modules/better-sqlite3'].dev).toBeUndefined();
+  expect(lock.packages['node_modules/better-sqlite3'].version).toBe('13.0.3');
+  const names = Object.keys(manifest.files);
+  expect(names).toContain('app/src/server/runGateway.js');
+  expect(names).toContain('app/scripts/betaToken.js');
+  expect(names).toContain('render.yaml');
+  expect(names.some(name => /verificationGateway|android|benchmark|node_modules|\.token$|\.sqlite$|^\.env$/.test(name))).toBe(false);
+  for (const name of [...names,'artifact.json']) {
+    const contents=readFileSync(join(artifact,name),'utf8');
+    expect(contents).not.toMatch(/C:[\\/]|C:\\Users\\|Guiny/i);
+  }
+  expect(readFileSync(join(artifact,'.node-version'),'utf8').trim()).toBe('24.21.0');
+  const blueprint=readFileSync(join(artifact,'render.yaml'),'utf8');
+  for (const expected of ['type: web','runtime: node','region: singapore','plan: 0.5c-512mb','numInstances: 1',
+    'mountPath: /var/data','sizeGB: 1','healthCheckPath: /readiness','BETA_PERSISTENT_ROOT','BETA_STORE_PATH']) expect(blueprint).toContain(expected);
+  expect(blueprint).toContain('npm ci --omit=dev --ignore-scripts');
+  expect(blueprint).toContain('OPENAI_API_KEY\n        sync: false');
+  expect(blueprint).not.toMatch(/sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}|jmb_[A-Za-z0-9_-]{43}/);
+  const checked = JSON.parse(execFileSync(process.execPath, ['check.cjs'], { cwd: artifact, encoding: 'utf8' }));
+  expect(checked.status).toBe('artifact_runtime_ok');
+});
+
+describe('SQLite deployment backups', () => {
+  let dir: string;
+  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'just-speak-deploy-backup-')); });
+  afterEach(() => {
+    // Delete only this test's uniquely created directory, within the system temp root.
+    if (!dir.startsWith(resolve(tmpdir()) + sep)) throw new Error('Unsafe test cleanup');
+    rmSync(dir, { recursive: true, force: true });
+  });
+  test('online snapshot includes committed WAL, preserves revocations/quotas and can reopen independently', async () => {
+    const file = join(dir, 'source.sqlite'), target = join(dir, 'snapshot.sqlite');
+    const store = new BetaStore(file), config = mockSafetyConfig(file);
+    const a = store.create('A'), b = store.create('B');
+    try {
+      store.reserve(a.record.id, 'transcription', 'attempt-a', config);
+      store.reserve(b.record.id, 'answer_generation', 'attempt-b', config);
+      store.revoke(b.record.id);
+      const schemaCheck=new Database(file,{readonly:true});
+      try { expect(schemaCheck.pragma('user_version',{simple:true})).toBe(0); }
+      finally { schemaCheck.close(); }
+      expect(existsSync(file + '-wal')).toBe(true);
+      const result = await backupStore(file, target);
+      expect(result.status).toBe('backed_up');
+      expect(result.sha256).toMatch(/^[a-f0-9]{64}$/);
+      const restored = new BetaStore(target);
+      try {
+        expect(restored.authenticate('Bearer ' + a.token).id).toBe(a.record.id);
+        expect(() => restored.authenticate('Bearer ' + b.token)).toThrow(new GatewayError('AUTH_REVOKED'));
+        expect(restored.usage(a.record.id).asr).toBe(1);
+        expect(restored.usage(b.record.id).llm).toBe(1);
+        expect(restored.globalUsage()).toBe(2);
+        expect(readFileSync(target).includes(Buffer.from(a.token))).toBe(false);
+      } finally { restored.close(); }
+      expect(verifyStore(file)).toEqual({ status: 'verified' });
+    } finally { store.close(); }
+  });
+  test('backup refuses missing/unrelated/corrupt sources and never overwrites an existing destination', async () => {
+    const missing = join(dir, 'missing.sqlite'), output = join(dir, 'output.sqlite');
+    await expect(backupStore(missing, output)).rejects.toThrow();
+    expect(existsSync(missing)).toBe(false);
+    const wrong = join(dir, 'wrong.sqlite'), db = new Database(wrong);
+    db.exec('CREATE TABLE user_learning(id TEXT)'); db.close();
+    await expect(backupStore(wrong, output)).rejects.toThrow();
+    const corrupt = join(dir, 'corrupt.sqlite'); writeFileSync(corrupt, 'not sqlite');
+    await expect(backupStore(corrupt, output)).rejects.toThrow();
+    const valid = join(dir, 'valid.sqlite'), store = new BetaStore(valid); store.close();
+    writeFileSync(output, 'preserve this file');
+    await expect(backupStore(valid, output)).rejects.toThrow();
+    expect(readFileSync(output, 'utf8')).toBe('preserve this file');
+    await expect(backupStore(valid, valid)).rejects.toThrow();
+    expect(verifyStore(valid).status).toBe('verified');
+  });
+});
+
+test('compiled entry point MOCK requests survive process restart with persistent quotas/revocation; live without secret stays closed', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'just-speak-deploy-process-')), file = join(dir, 'gateway.sqlite');
+  let child: ChildProcess | undefined;
+  const portProbe = createServer();
+  const url = await listenLocalHttp(portProbe), port = new URL(url).port;
+  await new Promise<void>(done => portProbe.close(() => done()));
+  const store = new BetaStore(file), a = store.create('process-A'), b = store.create('process-B');
+  const stop = async () => {
+    if (!child || child.exitCode !== null) return child?.exitCode;
+    const stopped = new Promise<number|null>(done => child!.once('exit', code => done(code)));
+    child.kill('SIGTERM'); const code=await stopped; child = undefined; return code;
+  };
+  const start = async (live = false, host?: string) => {
+    const env: NodeJS.ProcessEnv = { ...process.env, BETA_ENV: live ? 'production' : 'test',
+      OPENAI_UPSTREAM_MODE: live ? 'live' : 'mock', BETA_PERSISTENT_ROOT:dir, BETA_STORE_PATH: file, PORT: port };
+    if (host) env.BETA_BIND_HOST=host; else delete env.BETA_BIND_HOST;
+    delete env.OPENAI_API_KEY; delete env.OPENAI_LIVE_AUTHORIZED;
+    // Any upstream fetch in this child is a hard failure. Only parent->loopback HTTP is allowed.
+    child = spawn(process.execPath, ['-e', "global.fetch=()=>{throw new Error('OUTBOUND_FORBIDDEN')};require(process.argv[1])", join(artifact, 'app/src/server/runGateway.js')],
+      { cwd: artifact, env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    return new Promise<{host:string;port:number}>((done, reject) => {
+      const timer = setTimeout(() => reject(new Error('Local gateway did not start')), 5000);
+      child!.once('exit', () => { clearTimeout(timer); reject(new Error('Local gateway exited')); });
+      let pending=''; child!.stdout!.on('data', data => {
+        pending+=data.toString();
+        for (const line of pending.split(/\r?\n/)) if (line.includes('gateway_listening')) {
+          clearTimeout(timer); const event=JSON.parse(line); done({host:event.host,port:event.port});
+        }
+      });
+    });
+  };
+  const generate = (token: string) => fetch(url + '/api/v1/generate-answer', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requestId: 'deploy-test', promptEn: 'Describe your home.', taskType: 'description', originalStoryText: 'I live in a small home.', requestedStyle: 'simple' }),
+  });
+  try {
+    expect(await start()).toEqual({host:'127.0.0.1',port:Number(port)});
+    expect((await fetch(url + '/readiness')).status).toBe(200);
+    expect((await generate(a.token)).status).toBe(200);
+    store.revoke(b.record.id); expect([0,null]).toContain(await stop());
+    const rebuilt=JSON.parse(execFileSync(process.execPath,['scripts/buildBetaGateway.cjs'],{cwd:root,encoding:'utf8'}));
+    expect(join(root,rebuilt.directory)).toBe(artifact);
+    expect(await start(false,'0.0.0.0')).toEqual({host:'0.0.0.0',port:Number(port)});
+    expect((await generate(b.token)).status).toBe(403);
+    expect(store.usage(a.record.id).llm).toBe(1);
+    expect(store.globalUsage()).toBe(1);
+    expect((await generate(a.token)).status).toBe(200);
+    expect(store.globalUsage()).toBe(2);
+    expect([0,null]).toContain(await stop()); await start(true,'0.0.0.0');
+    expect((await fetch(url + '/health')).status).toBe(200);
+    expect((await fetch(url + '/readiness')).status).toBe(503);
+    expect((await generate(a.token)).status).toBe(503);
+    expect(store.globalUsage()).toBe(2);
+    expect([0,null]).toContain(await stop());
+    const reopened=new BetaStore(file); try {
+      expect(reopened.authenticate('Bearer '+a.token).id).toBe(a.record.id);
+      expect(() => reopened.authenticate('Bearer '+b.token)).toThrow(new GatewayError('AUTH_REVOKED'));
+      expect(reopened.usage(a.record.id).llm).toBe(2); expect(reopened.globalUsage()).toBe(2);
+    } finally { reopened.close(); }
+  } finally {
+    await stop(); store.close();
+    if (!dir.startsWith(resolve(tmpdir()) + sep)) throw new Error('Unsafe test cleanup');
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 20000);

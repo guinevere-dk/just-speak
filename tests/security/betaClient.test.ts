@@ -39,6 +39,8 @@ test('client accepts only allowlisted errors, hides raw diagnostics and persists
   expect(rejected).toHaveBeenCalledWith('revoked');
   await expect(transport.decode(500,'<html>raw error</html>')).rejects.toMatchObject({code:'CONNECTION_ERROR'});
   expect(() => new GatewayTransport({gatewayBaseUrl:'http://example.com'}).url('/api/v1/access')).toThrow(GatewayError);
+  expect(new GatewayTransport({gatewayBaseUrl:'https://assigned-host.example'}).url('/api/v1/access')).toBe('https://assigned-host.example/api/v1/access');
+  expect(new GatewayTransport({gatewayBaseUrl:'http://127.0.0.1:3000'}).url('/api/v1/access')).toBe('http://127.0.0.1:3000/api/v1/access');
 });
 test('native credential service uses protected module only and does not require auth for status',async () => {
   const native=require('react-native').NativeModules.BetaCredentials;

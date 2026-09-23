@@ -10,6 +10,7 @@
     "test:online:provider-capability": "node scripts/runOnlineProviderCapabilityTest.cjs",
     "typecheck": "tsc --noEmit",
     "gateway:beta": "node -r ts-node/register src/server/runGateway.ts",
+    "gateway:build": "node scripts/buildBetaGateway.cjs",
     "beta:token:create": "node -r ts-node/register scripts/betaToken.ts create",
     "beta:token:list": "node -r ts-node/register scripts/betaToken.ts list",
     "beta:token:revoke": "node -r ts-node/register scripts/betaToken.ts revoke",

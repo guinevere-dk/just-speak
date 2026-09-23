@@ -3,6 +3,7 @@ import { dirname, resolve } from 'path';
 import { createGatewayServer } from './gatewayServer';
 import { safetyConfigFromEnv } from './betaConfig';
 import { BetaStore } from './betaStore';
+import { createGatewayShutdown } from './gracefulShutdown';
 
 // Deliberately no dotenv/benchmark credential loader. Mock never reads a provider key.
 const requestedMode=process.env.OPENAI_UPSTREAM_MODE || (process.env.BETA_ENV==='production'?'':'mock');
@@ -18,11 +19,12 @@ if (!['mock','live'].includes(requestedMode) || (process.env.BETA_ENV==='product
   } catch { console.error('Beta store unavailable; AI routes disabled'); }
   if (!Number.isInteger(port) || port<1 || port>65535) { store?.close(); console.error('Gateway port invalid'); process.exitCode=1; }
   else {
+    const host=process.env.BETA_BIND_HOST||'127.0.0.1';
     const server=createGatewayServer({upstreamMode:mode,safety,store,
       openAiKey:mode==='live'?process.env.OPENAI_API_KEY:undefined,
       isLiveCallAuthorized:mode==='live' && process.env.OPENAI_LIVE_AUTHORIZED==='1'});
-    server.listen(port,process.env.BETA_BIND_HOST||'127.0.0.1',() => console.log(JSON.stringify({event:'gateway_listening',port,mode})));
-    const shutdown=() => { server.close(() => { store?.close(); process.exit(0); }); setTimeout(() => process.exit(1),5000).unref(); };
+    server.listen(port,host,() => console.log(JSON.stringify({event:'gateway_listening',host,port,mode})));
+    const shutdown=createGatewayShutdown(server,store);
     process.on('SIGINT',shutdown); process.on('SIGTERM',shutdown);
     server.on('error',() => { console.error('Gateway listener unavailable'); store?.close(); process.exitCode=1; });
   }

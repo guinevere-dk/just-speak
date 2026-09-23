@@ -1,0 +1,15 @@
+{
+  "name": "just-speak-beta-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=24 <25" },
+  "scripts": {
+    "start": "node app/src/server/runGateway.js",
+    "check": "node check.cjs",
+    "beta:token:create": "node app/scripts/betaToken.js create",
+    "beta:token:list": "node app/scripts/betaToken.js list",
+    "beta:token:revoke": "node app/scripts/betaToken.js revoke",
+    "beta:backup": "node backup.cjs"
+  },
+  "dependencies": { "better-sqlite3": "13.0.3" }
+}

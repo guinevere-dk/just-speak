@@ -1,0 +1,64 @@
+# Reviewable Render Blueprint for the future P5-03B deployment.
+# Do not sync this Blueprint without Product Owner approval.
+services:
+  - type: web
+    name: just-speak-beta-gateway
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    numInstances: 1
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --omit=dev --ignore-scripts --no-audit --no-fund && node check.cjs
+    startCommand: umask 077 && exec node app/src/server/runGateway.js
+    healthCheckPath: /readiness
+    disk:
+      name: beta-operations
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 24.21.0
+      - key: NODE_ENV
+        value: production
+      - key: SKIP_INSTALL_DEPS
+        value: 'true'
+      - key: BETA_ENV
+        value: production
+      - key: OPENAI_UPSTREAM_MODE
+        value: live
+      - key: OPENAI_LIVE_AUTHORIZED
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: BETA_BIND_HOST
+        value: 0.0.0.0
+      - key: BETA_AUTH_ENABLED
+        value: '1'
+      - key: BETA_PERSISTENT_ROOT
+        value: /var/data
+      - key: BETA_STORE_PATH
+        value: /var/data/just-speak/gateway.sqlite
+      - key: BETA_DAILY_ASR_LIMIT
+        value: '20'
+      - key: BETA_DAILY_LLM_LIMIT
+        value: '40'
+      - key: BETA_GLOBAL_DAILY_LIMIT
+        value: '300'
+      - key: BETA_REQUESTS_PER_MINUTE
+        value: '12'
+      - key: BETA_PER_TOKEN_CONCURRENCY
+        value: '1'
+      - key: BETA_GLOBAL_CONCURRENCY
+        value: '3'
+      - key: BETA_MAX_AUDIO_BYTES
+        value: '4194304'
+      - key: BETA_MAX_JSON_BYTES
+        value: '65536'
+      - key: BETA_BODY_TIMEOUT_MS
+        value: '30000'
+      - key: BETA_HEADER_TIMEOUT_MS
+        value: '10000'
+      - key: BETA_ASR_TIMEOUT_MS
+        value: '45000'
+      - key: BETA_LLM_TIMEOUT_MS
+        value: '30000'
