@@ -39,6 +39,7 @@ import {
   PracticeAnalysisRequest,
   PracticeAnalysisOutput,
   validatePracticeAnalysisOutput,
+  deriveUsedLearnedExpressions,
 } from '../ai/contracts';
 
 export interface LiveCallLedgerEntry {
@@ -238,14 +239,13 @@ export const RECALL_PRACTICE_ANALYSIS_JSON_SCHEMA = {
     attempt_summary: { type: 'string' },
     improvements_from_baseline: { type: 'array', items: { type: 'string' } },
     maintained_strengths: { type: 'array', items: { type: 'string' } },
-    used_learned_expressions: { type: 'array', description: 'Exact strings copied from recommendedExpressions only when those phrases occur in transcriptUsed.text (case-insensitive); [] if none qualify.', items: { type: 'string' } },
     next_focus_point: { type: 'string' },
     comparison_evidence: { type: 'array', items: { type: 'object', properties: {
       before_quote: { type: 'string' }, after_quote: { type: 'string' }
     }, required: ['before_quote','after_quote'], additionalProperties: false } },
   },
   required: [...PRACTICE_ANALYSIS_JSON_SCHEMA.required, 'comparison_mode','assistance','assistance_note',
-    'attempt_summary','improvements_from_baseline','maintained_strengths','used_learned_expressions',
+    'attempt_summary','improvements_from_baseline','maintained_strengths',
     'next_focus_point','comparison_evidence'],
 } as const;
 
@@ -257,7 +257,6 @@ Otherwise use baseline_comparison and only claim observed textual differences wi
 Do not claim improved acoustic fluency, pronunciation, accent, stress, intonation, clarity or any numeric/OPIc score.
 Respect assistance from recallContext: ASSISTED_RECALL means the script was partly consulted, not unaided recall; no penalty.
 Keep coaching in Korean: a short summary, at most three improvements, retained strengths, at most two corrections, and one next focus.
-For used_learned_expressions, recommendedExpressions is the only allowed candidate bank. Copy each selected candidate string exactly, character-for-character, from that array; do not translate, paraphrase, inflect, or return its explanation or example sentence. Include a candidate only when that same phrase occurs as a contiguous substring of transcriptUsed.text, ignoring letter case only. If no candidate qualifies or recommendedExpressions is empty, return []. Never invent an item merely to fill the array.
 `;
 
 export const ANSWER_GENERATION_SYSTEM_PROMPT = `You are an AI English speaking coach for the Just Speak app. Based on the user's Korean story, generate a natural English answer script ("answer"), up to 3 key expressions ("expressions"), coach notes ("coach_notes"), and a follow-up question ("follow_up_question").
@@ -781,7 +780,9 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
     const startTime = Date.now();
     const startTimestamp = new Date(startTime).toISOString();
 
-    const userContent = JSON.stringify(request);
+    // Expression reuse is computed locally; Luna only needs the coaching inputs.
+    const { recommendedExpressions: _localCandidates, ...recallModelRequest } = request;
+    const userContent = JSON.stringify(request.isRecallSpeaking ? recallModelRequest : request);
     const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('practice_analysis', request.requestId) : undefined;
 
     const payload = {
@@ -889,6 +890,9 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
         evidence_backed_corrections: parsed.evidence_backed_corrections || [],
         better_expressions: parsed.better_expressions || [],
         next_practice_suggestion: parsed.next_practice_suggestion,
+        ...(request.isRecallSpeaking ? {
+          used_learned_expressions: deriveUsedLearnedExpressions(request.recommendedExpressions, request.transcriptUsed.text),
+        } : {}),
         provider_metadata: {
           provider: 'openai',
           model: 'gpt-5.6-luna',

@@ -1,4 +1,4 @@
-import { PracticeAnalysisRequest, PracticeAnalysisOutput } from '../ai/contracts';
+import { PracticeAnalysisRequest, PracticeAnalysisOutput, deriveUsedLearnedExpressions } from '../ai/contracts';
 
 export const MOCK_RECALL_TRANSCRIPT = 'Unlike my childhood home, my current home is close to work. For example, I can walk to my office in ten minutes. This gives me more free time.';
 
@@ -19,7 +19,7 @@ export function mockRecallAnalysis(request: PracticeAnalysisRequest): PracticeAn
     improvements_from_baseline: newExample ? ['처음 답변에는 없던 “For example” 문장으로 구체적인 사례를 덧붙였습니다.'] : [],
     comparison_evidence: newExample ? [{ before_quote: before.slice(0, 100), after_quote: example }] : [],
     maintained_strengths: example ? ['“For example”로 사례를 연결했습니다.'] : ['이번 전사에 담긴 핵심 내용을 중심으로 다음 답변을 준비해 보세요.'],
-    used_learned_expressions: (request.recommendedExpressions || []).filter(e => after.toLowerCase().includes(e.toLowerCase())).slice(0, 3),
+    used_learned_expressions: deriveUsedLearnedExpressions(request.recommendedExpressions, after),
     evidence_backed_corrections: [],
     next_focus_point: request.presentedQuestionSnapshot.taskType === 'comparison'
       ? '두 대상의 차이가 나에게 어떤 의미인지 이유를 한 문장 덧붙여 보세요.'

@@ -79,6 +79,12 @@ export interface PracticeAnalysisOutput {
   telemetry?: TelemetryLog;
 }
 
+/** Literal recall evidence only; keep the historical candidate order and strings. */
+export function deriveUsedLearnedExpressions(candidates: readonly string[] | undefined, recallTranscriptRaw: string): string[] {
+  const transcript = recallTranscriptRaw.toLowerCase();
+  return (candidates || []).filter(expression => transcript.includes(expression.toLowerCase()));
+}
+
 export function validatePracticeAnalysisOutput(
   output: any,
   request?: PracticeAnalysisRequest
@@ -143,7 +149,7 @@ export function validatePracticeAnalysisOutput(
       if (typeof expression !== 'string') continue; // The field-type check below reports this safely.
       if (!request.recommendedExpressions?.includes(expression)) {
         errors.push('Expression is not in the learned expression bank');
-      } else if (!request.transcriptUsed.text.toLowerCase().includes(expression.toLowerCase())) {
+      } else if (!deriveUsedLearnedExpressions([expression], request.transcriptUsed.text).length) {
         errors.push('Learned expression is not present in the recall transcript');
       }
     }

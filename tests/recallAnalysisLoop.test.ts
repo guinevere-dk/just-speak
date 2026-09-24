@@ -29,6 +29,7 @@ describe('P3 recall analysis: durable stages and historical provenance', () => {
     expect(result.transcription_schema_version).toBe('1.0');
     expect(result.analysis_schema_version).toBe('1.1');
     expect(JSON.parse(result.practice_analysis_json!).comparison_evidence).toHaveLength(1);
+    expect(JSON.parse(result.practice_analysis_json!).used_learned_expressions).toEqual(['close to work']);
     expect(await historySnapshot(db)).toEqual(before);
     expect(p.transcriptionProvider.transcribe).toHaveBeenCalledTimes(1);
     expect(p.practiceAnalysisProvider.analyzePractice).toHaveBeenCalledTimes(1);
@@ -96,6 +97,7 @@ describe('P3 recall analysis: durable stages and historical provenance', () => {
     expect(req.presentedQuestionSnapshot.promptEn).toBe(f.attempt.prompt_snapshot);
     expect(req.presentedQuestionSnapshot.taskType).toBe('comparison');
     expect(req.recommendedExpressions).toEqual(['close to work']);
+    expect(mockRecallAnalysis(req).used_learned_expressions).toEqual(['close to work']);
     expect(validatePracticeAnalysisOutput({ ...mockRecallAnalysis(req), used_learned_expressions: ['close to work'] }, req).valid).toBe(true);
     expect(validatePracticeAnalysisOutput({ ...mockRecallAnalysis(req), used_learned_expressions: ['Other answer'] }, req).errors)
       .toContain('Expression is not in the learned expression bank');

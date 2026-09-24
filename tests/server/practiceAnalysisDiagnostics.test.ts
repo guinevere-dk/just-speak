@@ -5,6 +5,9 @@ import { mockRecallAnalysis, MOCK_RECALL_TRANSCRIPT } from '../../src/server/moc
 import { PracticeAnalysisRequest } from '../../src/ai/contracts';
 import { practiceValidationDiagnostic } from '../../src/server/practiceAnalysisDiagnostics';
 import { listenLocalHttp } from '../helpers/localHttp';
+import { createNodeTestDatabase, NodeDatabaseAdapter } from '../../src/data/nodeDatabase';
+import { executeRecallAnalysisPipeline } from '../../src/services/recallAnalysisService';
+import { recallFixture } from '../helpers/recallFixture';
 
 const request: PracticeAnalysisRequest = {
   requestId:'gw_'+randomUUID(), isRecallSpeaking:true,
@@ -15,7 +18,7 @@ const request: PracticeAnalysisRequest = {
   helpState:'script_hidden', recallContext:{practiceAttemptId:'synthetic-attempt',noteId:'synthetic-note',familyId:'synthetic-family',assistance:'UNAIDED_RECALL'},
 };
 const validOutput = () => {
-  const { provider_metadata: _metadata, ...output } = mockRecallAnalysis(request);
+  const { provider_metadata: _metadata, used_learned_expressions: _derived, ...output } = mockRecallAnalysis(request);
   return { ...output, better_expressions:[], next_practice_suggestion:'Add one concrete detail next time.' };
 };
 const envelope = (text: string, status='completed') => ({ status,
@@ -42,10 +45,11 @@ describe('production Recall Responses extraction and validation, local synthetic
   test('P3-era synthetic 1.1 shape traverses actual extraction, parse, local validation and succeeds',async()=>{
     const result=await invoke();
     expect(result.status).toBe('ready'); expect(result.schema_version).toBe('1.1');
-    expect(capturedPayload.input[0].content).toContain('Copy each selected candidate string exactly');
-    expect(capturedPayload.input[0].content).toContain('return []');
-    expect(JSON.parse(capturedPayload.input[1].content).recommendedExpressions).toEqual(['close to work']);
-    expect(capturedPayload.text.format.schema.properties.used_learned_expressions.description).toContain('Exact strings copied');
+    expect(capturedPayload.input[0].content).not.toContain('used_learned_expressions');
+    expect(JSON.parse(capturedPayload.input[1].content)).not.toHaveProperty('recommendedExpressions');
+    expect(capturedPayload.text.format.schema.properties).not.toHaveProperty('used_learned_expressions');
+    expect(capturedPayload.text.format.schema.required).not.toContain('used_learned_expressions');
+    expect(result.used_learned_expressions).toEqual(['close to work']);
     expect(logs).toHaveLength(1);expect(JSON.parse(logs[0])).toMatchObject({operation:'practice_analysis',success:true,httpStatus:200});
     expect(diagnostic()).toBeUndefined();
   });
@@ -69,15 +73,41 @@ describe('production Recall Responses extraction and validation, local synthetic
     expect(result).toMatchObject({failureClass:'UPSTREAM_SEMANTIC_VALIDATION_FAILED',issues:[{code:'QUOTE_NOT_IN_TRANSCRIPT',path:'evidence_backed_corrections[].original_quote'}]});
     expect(JSON.stringify(result)).not.toContain('PRIVATE_QUOTE');
   });
-  test.each<[string, PracticeAnalysisRequest, string]>([
-    ['not in bank', request, 'EXPRESSION_NOT_IN_LEARNED_BANK'],
-    ['not in recall', {...request,recommendedExpressions:[...request.recommendedExpressions!, 'PRIVATE_EXPRESSION']}, 'EXPRESSION_NOT_PRESENT_IN_RECALL'],
-  ])('%s is distinguished in production adapter telemetry without logging the value',async(_name,input,code)=>{
+  test('even a nonconforming model expression field cannot override deterministic recall evidence',async()=>{
     reply=envelope(JSON.stringify({...validOutput(),used_learned_expressions:['PRIVATE_EXPRESSION']}));
-    await expect(invoke(input)).rejects.toMatchObject({code:'INVALID_UPSTREAM_OUTPUT'});
-    expect(diagnostic()).toMatchObject({failureClass:'UPSTREAM_SEMANTIC_VALIDATION_FAILED',
-      validationStage:'semantic',issues:[{code,path:'used_learned_expressions[]'}]});
+    const result=await invoke({...request,recommendedExpressions:['close to work','PRIVATE_EXPRESSION']});
+    expect(result.used_learned_expressions).toEqual(['close to work']);
+    expect(diagnostic()).toBeUndefined();
     expect(logs).toHaveLength(1);
     expect(logs[0]).not.toContain('PRIVATE_EXPRESSION');
+    expect(logs[0]).not.toContain(MOCK_RECALL_TRANSCRIPT);
+  });
+
+  test('a taught but absent expression yields [] without an upstream validation failure',async()=>{
+    const result=await invoke({...request,recommendedExpressions:['PRIVATE_EXPRESSION']});
+    expect(result.status).toBe('ready');
+    expect(result.used_learned_expressions).toEqual([]);
+    expect(diagnostic()).toBeUndefined();
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).not.toContain('PRIVATE_EXPRESSION');
+  });
+
+  test('synthetic Responses output merges deterministic expressions and persists final Recall 1.1',async()=>{
+    const db=await createNodeTestDatabase() as NodeDatabaseAdapter;
+    try {
+      const fixture=await recallFixture(db,true,false);
+      const result=await executeRecallAnalysisPipeline({db,practiceAttemptId:fixture.attempt.id,providers:{
+        transcriptionProvider:{providerName:'local-fixture',transcribe:async()=>({schema_version:'1.0',status:'ready',transcript_raw:MOCK_RECALL_TRANSCRIPT})},
+        practiceAnalysisProvider:new ServerOpenAiLunaPracticeAnalysisProvider({apiKey:'synthetic-test-only',baseUrl,isLiveCallAuthorized:true,
+          betaBeforeDispatch:()=>{},timeoutMs:1000}),
+      }});
+      const saved=JSON.parse(result.practice_analysis_json!);
+      expect(result.status).toBe('completed');
+      expect(result.analysis_schema_version).toBe('1.1');
+      expect(saved.used_learned_expressions).toEqual(['close to work']);
+      expect(capturedPayload.text.format.schema.properties).not.toHaveProperty('used_learned_expressions');
+      expect(logs).toHaveLength(1);
+      expect(logs[0]).not.toContain(MOCK_RECALL_TRANSCRIPT);
+    } finally { db.db.close(); }
   });
 });

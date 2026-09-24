@@ -1,4 +1,4 @@
-import { PracticeAnalysisRequest, validatePracticeAnalysisOutput } from '../src/ai/contracts';
+import { PracticeAnalysisRequest, deriveUsedLearnedExpressions, validatePracticeAnalysisOutput } from '../src/ai/contracts';
 import { mockRecallAnalysis } from '../src/server/mockRecallAnalysis';
 import { practiceValidationDiagnostic } from '../src/server/practiceAnalysisDiagnostics';
 import { RECALL_COACHING_INSTRUCTIONS, RECALL_PRACTICE_ANALYSIS_JSON_SCHEMA } from '../src/server/serverOpenAiAdapters';
@@ -68,17 +68,41 @@ describe('used learned expressions: one historical bank and literal recall evide
     expect(JSON.stringify(diagnostic)).not.toContain(request.transcriptUsed.text);
   });
 
-  test('strict outer schema is a string array; prompt and field description require exact eligible copies and []', () => {
-    const field = RECALL_PRACTICE_ANALYSIS_JSON_SCHEMA.properties.used_learned_expressions;
-    expect(field.type).toBe('array');
-    expect(field.items).toEqual({ type: 'string' });
-    expect(field.description).toContain('Exact strings copied from recommendedExpressions');
-    expect(field.description).toContain('[] if none qualify');
-    expect(RECALL_COACHING_INSTRUCTIONS).toContain('Copy each selected candidate string exactly');
-    expect(RECALL_COACHING_INSTRUCTIONS).toContain('contiguous substring of transcriptUsed.text');
-    expect(RECALL_COACHING_INSTRUCTIONS).toContain('ignoring letter case only');
-    expect(RECALL_COACHING_INSTRUCTIONS).toContain('return []');
-    expect(RECALL_COACHING_INSTRUCTIONS).toContain('do not translate, paraphrase, inflect');
+  test('Luna schema and prompt no longer ask for a server-derived field', () => {
+    expect(RECALL_PRACTICE_ANALYSIS_JSON_SCHEMA.properties).not.toHaveProperty('used_learned_expressions');
+    expect(RECALL_PRACTICE_ANALYSIS_JSON_SCHEMA.required).not.toContain('used_learned_expressions');
+    expect(RECALL_COACHING_INSTRUCTIONS).not.toContain('used_learned_expressions');
+    expect(RECALL_COACHING_INSTRUCTIONS).not.toContain('recommendedExpressions');
+  });
+
+  test('derivation preserves canonical strings and bank order with case-only matching', () => {
+    expect(deriveUsedLearnedExpressions(request.recommendedExpressions, request.transcriptUsed.text))
+      .toEqual(['I tend to', 'close to work']);
+    expect(deriveUsedLearnedExpressions(['close to work', 'I tend to'], request.transcriptUsed.text))
+      .toEqual(['close to work', 'I tend to']);
+  });
+
+  test('absent taught candidate is omitted instead of rejecting the whole analysis', () => {
+    const selected = deriveUsedLearnedExpressions(['take a walk', 'I tend to'], request.transcriptUsed.text);
+    expect(selected).toEqual(['I tend to']);
+    expect(check(selected).valid).toBe(true);
+  });
+
+  test('derivation keeps literal punctuation and inflection policy unchanged', () => {
+    expect(deriveUsedLearnedExpressions(['I tend to'], 'I TEND TO go.')).toEqual(['I tend to']);
+    expect(deriveUsedLearnedExpressions(['I tend to'], 'I tend, to go.')).toEqual([]);
+    expect(deriveUsedLearnedExpressions(['take a walk'], 'I took a walk.')).toEqual([]);
+    expect(deriveUsedLearnedExpressions(['I tend to'], 'I  tend to go.')).toEqual([]);
+    expect(deriveUsedLearnedExpressions(['can’t go'], "I can't go.")).toEqual([]);
+    expect(deriveUsedLearnedExpressions(['café'], 'cafe\u0301')).toEqual([]);
+    expect(deriveUsedLearnedExpressions(['in'], 'inside')).toEqual(['in']); // No token boundary rule.
+  });
+
+  test('empty bank/transcript produce []; duplicate bank entries keep existing source order', () => {
+    expect(deriveUsedLearnedExpressions([], request.transcriptUsed.text)).toEqual([]);
+    expect(deriveUsedLearnedExpressions(['I tend to'], '')).toEqual([]);
+    expect(deriveUsedLearnedExpressions(['I tend to', 'I tend to'], request.transcriptUsed.text))
+      .toEqual(['I tend to', 'I tend to']);
   });
 
   test('local MOCK producer and validator agree on canonical candidates', () => {
