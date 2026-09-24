@@ -45,7 +45,8 @@ function safeIssue(error: string): Issue {
   if (/^Standalone coaching/.test(error)) return { code:'UNSUPPORTED_IMPROVEMENT_CLAIM', path:'coaching', stage:'semantic' };
   if (/^Assisted recall cannot/.test(error)) return { code:'ASSISTANCE_CLAIM_CONTRADICTION', path:'coaching', stage:'semantic' };
   if (/^Recall coaching must stay compact/.test(error)) return { code:'RECALL_ITEM_LIMIT', path:'coaching', stage:'semantic' };
-  if (/^Expression reuse must be grounded/.test(error)) return { code:'EXPRESSION_NOT_GROUNDED', path:'used_learned_expressions[]', stage:'semantic' };
+  if (/^Expression is not in the learned expression bank/.test(error)) return { code:'EXPRESSION_NOT_IN_LEARNED_BANK', path:'used_learned_expressions[]', stage:'semantic' };
+  if (/^Learned expression is not present in the recall transcript/.test(error)) return { code:'EXPRESSION_NOT_PRESENT_IN_RECALL', path:'used_learned_expressions[]', stage:'semantic' };
   if (/^Administrative field/.test(error)) return { code:'ADMIN_FIELD_FORBIDDEN', path:'output', stage:'semantic' };
   if (/^Acoustic\/scoring field/.test(error)) return { code:'ACOUSTIC_FIELD_FORBIDDEN', path:'output', stage:'semantic' };
   if (/^Recall coaching requires schema|^schema_version must/.test(error)) return { code:'SCHEMA_VERSION', path:'schema_version', stage:'schema' };

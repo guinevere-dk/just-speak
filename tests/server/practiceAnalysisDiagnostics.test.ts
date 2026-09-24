@@ -23,21 +23,29 @@ const envelope = (text: string, status='completed') => ({ status,
   output:[{type:'message',content:[{type:'output_text',text}]}] });
 
 describe('production Recall Responses extraction and validation, local synthetic upstream only', () => {
-  let server: ReturnType<typeof createServer>, baseUrl: string, reply: unknown, logs: string[], logSpy: jest.SpyInstance;
+  let server: ReturnType<typeof createServer>, baseUrl: string, reply: unknown, logs: string[], logSpy: jest.SpyInstance, capturedPayload: any;
   beforeEach(async () => {
-    reply=envelope(JSON.stringify(validOutput())); logs=[];
+    reply=envelope(JSON.stringify(validOutput())); logs=[]; capturedPayload=undefined;
     logSpy=jest.spyOn(console,'log').mockImplementation(line=>logs.push(String(line)));
-    server=createServer((req,res)=>{ req.resume(); res.writeHead(200,{'Content-Type':'application/json','x-request-id':'req_synthetic'});res.end(JSON.stringify(reply)); });
+    server=createServer(async(req,res)=>{
+      let body=''; for await (const chunk of req) body+=chunk.toString();
+      capturedPayload=JSON.parse(body);
+      res.writeHead(200,{'Content-Type':'application/json','x-request-id':'req_synthetic'});res.end(JSON.stringify(reply));
+    });
     baseUrl=await listenLocalHttp(server);
   });
   afterEach(async()=>{ logSpy.mockRestore(); server.closeAllConnections(); await new Promise<void>(resolve=>server.close(()=>resolve())); });
-  const invoke=()=>new ServerOpenAiLunaPracticeAnalysisProvider({apiKey:'synthetic-test-only',baseUrl,isLiveCallAuthorized:true,
-    betaBeforeDispatch:()=>{},timeoutMs:1000}).analyzePractice(request);
+  const invoke=(input=request)=>new ServerOpenAiLunaPracticeAnalysisProvider({apiKey:'synthetic-test-only',baseUrl,isLiveCallAuthorized:true,
+    betaBeforeDispatch:()=>{},timeoutMs:1000}).analyzePractice(input);
   const diagnostic=()=>JSON.parse(logs.find(line=>line.includes('beta_upstream_attempt'))||'{}').diagnostic;
 
   test('P3-era synthetic 1.1 shape traverses actual extraction, parse, local validation and succeeds',async()=>{
     const result=await invoke();
     expect(result.status).toBe('ready'); expect(result.schema_version).toBe('1.1');
+    expect(capturedPayload.input[0].content).toContain('Copy each selected candidate string exactly');
+    expect(capturedPayload.input[0].content).toContain('return []');
+    expect(JSON.parse(capturedPayload.input[1].content).recommendedExpressions).toEqual(['close to work']);
+    expect(capturedPayload.text.format.schema.properties.used_learned_expressions.description).toContain('Exact strings copied');
     expect(logs).toHaveLength(1);expect(JSON.parse(logs[0])).toMatchObject({operation:'practice_analysis',success:true,httpStatus:200});
     expect(diagnostic()).toBeUndefined();
   });
@@ -60,5 +68,16 @@ describe('production Recall Responses extraction and validation, local synthetic
     const result=practiceValidationDiagnostic(['evidence_backed_corrections[0].original_quote "PRIVATE_QUOTE" does not exist in the analyzed transcript (raw)'],true);
     expect(result).toMatchObject({failureClass:'UPSTREAM_SEMANTIC_VALIDATION_FAILED',issues:[{code:'QUOTE_NOT_IN_TRANSCRIPT',path:'evidence_backed_corrections[].original_quote'}]});
     expect(JSON.stringify(result)).not.toContain('PRIVATE_QUOTE');
+  });
+  test.each<[string, PracticeAnalysisRequest, string]>([
+    ['not in bank', request, 'EXPRESSION_NOT_IN_LEARNED_BANK'],
+    ['not in recall', {...request,recommendedExpressions:[...request.recommendedExpressions!, 'PRIVATE_EXPRESSION']}, 'EXPRESSION_NOT_PRESENT_IN_RECALL'],
+  ])('%s is distinguished in production adapter telemetry without logging the value',async(_name,input,code)=>{
+    reply=envelope(JSON.stringify({...validOutput(),used_learned_expressions:['PRIVATE_EXPRESSION']}));
+    await expect(invoke(input)).rejects.toMatchObject({code:'INVALID_UPSTREAM_OUTPUT'});
+    expect(diagnostic()).toMatchObject({failureClass:'UPSTREAM_SEMANTIC_VALIDATION_FAILED',
+      validationStage:'semantic',issues:[{code,path:'used_learned_expressions[]'}]});
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).not.toContain('PRIVATE_EXPRESSION');
   });
 });

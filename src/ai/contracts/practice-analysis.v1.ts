@@ -140,8 +140,12 @@ export function validatePracticeAnalysisOutput(
     if (assistance === 'ASSISTED_RECALL' && /대본 없이|unaided|without.*script/i.test(coaching)) errors.push('Assisted recall cannot be described as unaided');
     if (output.evidence_backed_corrections?.length > 2 || improvements.length > 3) errors.push('Recall coaching must stay compact');
     for (const expression of output.used_learned_expressions || []) {
-      if (typeof expression !== 'string' || !request.recommendedExpressions?.includes(expression) ||
-          !request.transcriptUsed.text.toLowerCase().includes(expression.toLowerCase())) errors.push('Expression reuse must be grounded in practiced and recalled text');
+      if (typeof expression !== 'string') continue; // The field-type check below reports this safely.
+      if (!request.recommendedExpressions?.includes(expression)) {
+        errors.push('Expression is not in the learned expression bank');
+      } else if (!request.transcriptUsed.text.toLowerCase().includes(expression.toLowerCase())) {
+        errors.push('Learned expression is not present in the recall transcript');
+      }
     }
   }
 

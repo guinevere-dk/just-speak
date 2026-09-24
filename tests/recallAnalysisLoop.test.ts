@@ -96,6 +96,9 @@ describe('P3 recall analysis: durable stages and historical provenance', () => {
     expect(req.presentedQuestionSnapshot.promptEn).toBe(f.attempt.prompt_snapshot);
     expect(req.presentedQuestionSnapshot.taskType).toBe('comparison');
     expect(req.recommendedExpressions).toEqual(['close to work']);
+    expect(validatePracticeAnalysisOutput({ ...mockRecallAnalysis(req), used_learned_expressions: ['close to work'] }, req).valid).toBe(true);
+    expect(validatePracticeAnalysisOutput({ ...mockRecallAnalysis(req), used_learned_expressions: ['Other answer'] }, req).errors)
+      .toContain('Expression is not in the learned expression bank');
     await expect(db.runAsync('UPDATE practice_attempt_analyses SET answer_version_id = ?;', [v2.id])).rejects.toThrow();
   });
 
