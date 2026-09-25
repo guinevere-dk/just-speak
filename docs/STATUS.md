@@ -1,5 +1,13 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P5-MVP-06C Private beta RC audit (2026-09-25)
+
+- **P5-MVP-06C PASS**. Fold8 (`SM-F971N`, Android 17)에서 정상 RSA 승인으로 ADB 연결을 복구하고, canonical beta.2 위에 동일 DKSoft signer의 `1.0.0-beta.3` / versionCode 4를 데이터 삭제 없이 설치했다.
+- RC source: `e5dd79580ce156a7ff9a75ff0578da922543bca1`; tag: `p5-private-beta-rc-pass`. 정확한 APK 식별 정보와 검증 범위는 [RC 감사 보고서](P5_PRIVATE_BETA_RC_AUDIT.md)에 기록했다.
+- Fold8에서 새 답변 두 번, 기존 노트가 있어도 새 Speaking 진입, 즉시 해당 노트 이동, 중복 제출 방어, 안전한 Back, 노트에서 10회 읽기, 이후 기록 10회·선택 대본 보존, 최신 녹음 재생과 실제 접힘/펼침을 확인했다. 별도 빈 에뮬레이터에서는 clean install과 첫 AI 고지/취소를 검증했다.
+- 타입 검사와 51개 테스트 스위트(601 통과, 온라인 전용 2 스킵)가 통과했다. Expo doctor는 19/21이며 기존 native config 동기화와 패치 버전 권고 2건은 보고서에 남겼다.
+- MOCK 요청은 총 6회, OpenAI 호출 0회. 테스트 코드 폐기·기기 제거 완료, LIVE OFF와 외부 배포 미시작 유지. 기존 P1B 변경 3개와 준비 문서 2개를 보존했다. 06B PASS 유지, ADB unauthorized 해소, Flip5 재검증 불필요.
+
 ## P5-MVP-06B 말하기 → 답변노트 흐름 재정렬 (2026-09-25)
 
 - Home의 정상 말하기 시작은 기존 노트·대본·연습 이력과 관계없이 선택한 질문의 새 답변 녹음으로 진입한다. Recall은 답변노트에서만 시작한다.
