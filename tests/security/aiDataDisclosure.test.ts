@@ -3,6 +3,7 @@ import Database from 'better-sqlite3';
 import { mkdtempSync, rmSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+import ts from 'typescript';
 import { AI_DATA_DISCLOSURE_VERSION as VERSION, BETA_SUPPORT_CONTACT, disclosureSections } from '../../src/config/aiDataDisclosure';
 import { createDisclosureAcknowledgement, DisclosureActionGate, DisclosureState, requireCurrentDisclosure } from '../../src/services/aiDataDisclosure';
 import { createGatewayAiProviders } from '../../src/ai/adapters/gatewayAiProvider';
@@ -133,7 +134,26 @@ describe('central provider boundary blocks before serialization/native multipart
 
 test('screen wiring gates only AI actions; review and cancellation remain accessible', () => {
   const read = (path: string) => readFileSync(join(__dirname, '../../src', path), 'utf8');
-  expect(read('features/story/InitialStoryScreen.tsx')).toContain('disclosure.run(executePipeline)');
+  const screen = ts.createSourceFile('Speaking.tsx', read('features/story/InitialStoryScreen.tsx'),
+    ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const pipelineCalls: ts.CallExpression[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node) && node.expression.getText(screen) === 'executeLearningPipeline') pipelineCalls.push(node);
+    ts.forEachChild(node, visit);
+  };
+  visit(screen);
+  expect(pipelineCalls.length).toBeGreaterThan(0);
+  for (const call of pipelineCalls) {
+    let ancestor: ts.Node | undefined = call.parent;
+    let insideDisclosureAction = false;
+    while (ancestor) {
+      if (ts.isArrowFunction(ancestor) && ts.isCallExpression(ancestor.parent) &&
+          ancestor.parent.expression.getText(screen) === 'disclosure.run' &&
+          ancestor.parent.arguments[0] === ancestor) insideDisclosureAction = true;
+      ancestor = ancestor.parent;
+    }
+    expect(insideDisclosureAction).toBe(true);
+  }
   expect(read('features/notes/NoteDetailScreen.tsx')).toContain('disclosure.run(() => requestRecallAnalysis(attempt))');
   expect(read('features/settings/SettingsScreen.tsx')).toContain('settings-ai-data-disclosure');
   expect(read('features/settings/AiDataDisclosure.tsx')).toContain('onRequestClose={onCancel}');
