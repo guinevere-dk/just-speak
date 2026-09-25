@@ -394,8 +394,9 @@ export async function executeLearningPipeline(
          VALUES (?, ?, ?, ?, ?, ?, ?);`,
         [avId, note.id, answerGenOutput.answer!.trim(), nextVersion, 'ai_generated', requestedStyle, now]
       );
+      // Preserve an explicitly selected practice answer on an existing note.
       await txn.runAsync(
-        `INSERT OR REPLACE INTO note_current_answers (note_id, answer_version_id, updated_at)
+        `INSERT OR IGNORE INTO note_current_answers (note_id, answer_version_id, updated_at)
          VALUES (?, ?, ?);`,
         [note.id, avId, now]
       );

@@ -52,13 +52,13 @@ export default function App() {
   // Parameters for sub-screens
   const [selectedFamily, setSelectedFamily] = useState<QuestionFamily | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<QuestionVariant | null>(null);
-  const [storyInputMode, setStoryInputMode] = useState<'audio' | 'text'>('audio');
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
+  const [selectedLearningRecordId, setSelectedLearningRecordId] = useState<string | null>(null);
   const [selectedAnswerVersionId, setSelectedAnswerVersionId] = useState<string | null>(null);
   const [selectedQuestionId, setSelectedQuestionId] = useState(ACTIVE_QUESTION_VARIANTS[0].id);
   const [topicPreferences, setTopicPreferences] = useState<TopicPreferences>(ALL_TOPIC_PREFERENCES);
-  const [recallFromHome, setRecallFromHome] = useState(false);
   const openingQuestionRef = useRef(false);
+  const speakingBusyRef = useRef(false);
 
   useEffect(() => {
     async function setupApp() {
@@ -89,6 +89,7 @@ export default function App() {
   useEffect(() => {
     const onBackPress = () => {
       if (activeScreen === 'initial_story') {
+        if (speakingBusyRef.current) return true;
         setActiveScreen('home');
         return true;
       }
@@ -97,11 +98,6 @@ export default function App() {
         return true;
       }
       if (activeScreen === 'ten_read' || activeScreen === 'recall_speaking') {
-        if (activeScreen === 'recall_speaking' && recallFromHome) {
-          setRecallFromHome(false);
-          setActiveScreen('home');
-          return true;
-        }
         if (selectedNoteId) {
           setActiveScreen('note_detail');
           return true;
@@ -116,7 +112,7 @@ export default function App() {
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
     return () => subscription.remove();
-  }, [activeScreen, selectedNoteId, recallFromHome]);
+  }, [activeScreen, selectedNoteId]);
 
   const handleStartSpeaking = async (family: QuestionFamily, variant: QuestionVariant) => {
     if (!db || !profile || openingQuestionRef.current) return;
@@ -125,20 +121,8 @@ export default function App() {
       const entry = await resolveSpeakingEntry(db, profile.id, family, variant);
       setSelectedFamily(entry.family);
       setSelectedVariant(entry.variant);
-      if (entry.kind === 'initial') {
-        setStoryInputMode('audio');
-        setActiveScreen('initial_story');
-      } else if (entry.kind === 'recall') {
-        setSelectedNoteId(entry.noteId);
-        setSelectedAnswerVersionId(entry.answerVersionId);
-        setRecallFromHome(true);
-        setActiveScreen('recall_speaking');
-      } else {
-        setSelectedNoteId(entry.noteId);
-        setCurrentTab('notes');
-        setActiveScreen('note_detail');
-        Alert.alert('대본이 필요해요', '이 질문노트의 최초 이야기는 보존되어 있습니다. 대본을 준비한 뒤 다시 말하기를 시작할 수 있습니다.');
-      }
+      setSelectedLearningRecordId(null);
+      setActiveScreen('initial_story');
     } catch {
       Alert.alert('질문을 열지 못했어요', '잠시 후 다시 시도해 주세요.');
     } finally {
@@ -214,12 +198,13 @@ export default function App() {
             userId={profile.id}
             family={selectedFamily}
             variant={selectedVariant}
-            initialMode={storyInputMode}
-            onStorySaved={(noteId) => {
+            onStorySaved={(noteId, learningRecordId) => {
               setSelectedNoteId(noteId);
+              setSelectedLearningRecordId(learningRecordId);
               setCurrentTab('notes');
               setActiveScreen('note_detail');
             }}
+            onBusyChange={busy => { speakingBusyRef.current = busy; }}
             onCancel={() => setActiveScreen('home')}
           />
         );
@@ -231,6 +216,7 @@ export default function App() {
             userId={profile.id}
             onSelectNote={(noteId) => {
               setSelectedNoteId(noteId);
+              setSelectedLearningRecordId(null);
               setActiveScreen('note_detail');
             }}
             onGoHome={() => {
@@ -250,6 +236,7 @@ export default function App() {
             db={db}
             userId={profile.id}
             noteId={selectedNoteId}
+            learningRecordId={selectedLearningRecordId}
             onBack={() => setActiveScreen('notes_list')}
             onStartTenRead={(noteId, avId) => {
               setSelectedNoteId(noteId);
@@ -259,7 +246,6 @@ export default function App() {
             onStartRecallSpeaking={(noteId, avId) => {
               setSelectedNoteId(noteId);
               setSelectedAnswerVersionId(avId);
-              setRecallFromHome(false);
               setActiveScreen('recall_speaking');
             }}
           />
@@ -282,7 +268,6 @@ export default function App() {
             onStartRecallSpeaking={(noteId, avId) => {
               setSelectedNoteId(noteId);
               setSelectedAnswerVersionId(avId);
-              setRecallFromHome(false);
               setActiveScreen('recall_speaking');
             }}
             onExit={() => setActiveScreen('note_detail')}
@@ -299,17 +284,12 @@ export default function App() {
             db={db}
             noteId={selectedNoteId}
             answerVersionId={selectedAnswerVersionId}
-            questionOverride={recallFromHome ? selectedVariant || undefined : undefined}
             onFinishSpeaking={(noteId) => {
               setSelectedNoteId(noteId);
               setCurrentTab('notes');
-              setRecallFromHome(false);
               setActiveScreen('note_detail');
             }}
-            onExit={() => {
-              setActiveScreen(recallFromHome ? 'home' : 'note_detail');
-              setRecallFromHome(false);
-            }}
+            onExit={() => setActiveScreen('note_detail')}
           />
         );
 

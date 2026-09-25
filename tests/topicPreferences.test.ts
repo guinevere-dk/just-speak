@@ -155,7 +155,7 @@ test('disabling PARK changes Home discovery only; note, answer and speaking hist
       .toEqual(snapshot);
     const homeVariant = eligible.variants.find(variant => variant.id === 'var_home_comp_1')!;
     const homeFamily = eligible.families.find(family => family.id === homeVariant.family_id)!;
-    expect(await resolveSpeakingEntry(db, user.id, homeFamily, homeVariant)).toMatchObject({ kind: 'initial' });
+    expect(await resolveSpeakingEntry(db, user.id, homeFamily, homeVariant)).toMatchObject({ kind: 'new_answer' });
     expect(fetchSpy).not.toHaveBeenCalled();
   } finally { fetchSpy.mockRestore(); db.db.close(); }
 });

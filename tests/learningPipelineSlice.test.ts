@@ -25,6 +25,10 @@ import {
   getLearningRecordById,
   getNoteCurrentAnswer,
   getInitialStoryByNote,
+  getLearningRecordForNote,
+  saveInitialStoryAndNote,
+  getNotePracticeAttempts,
+  completeSpeakingAttempt,
 } from '../src/data/repository';
 import { AudioAsset, QuestionFamily, QuestionVariant } from '../src/domain/types';
 import { FakeAiQualityProvider } from '../src/ai/adapters/fakeAiQualityProvider';
@@ -77,6 +81,51 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
   // 1. Pipeline Success
   // =========================================================================
   describe('1. Pipeline Success Flow', () => {
+    test('new answer on an existing note saves a distinct current result without replacing the selected practice script or history', async () => {
+      const original = await saveInitialStoryAndNote(db, {
+        userId, familyId: family.id, questionVariantId: variant.id,
+        promptSnapshot: variant.prompt_en, variantVersion: variant.variant_version,
+        inputType: 'text', storyText: 'Original preserved story',
+        initialScriptContent: 'My selected practice script',
+      });
+      const priorPractice = await completeSpeakingAttempt(db, {
+        noteId: original.note.id, answerVersionId: original.answerVersion!.id,
+        questionVariantId: variant.id, promptSnapshot: variant.prompt_en,
+        variantVersion: variant.variant_version,
+        audioAsset: { ...makeMockAudioAsset('aud_prior_practice'), category: 'practice_speaking' },
+        clientActionId: 'prior-practice', scriptOpened: false,
+      });
+      const provider = new FakeAiQualityProvider({ customTranscript: 'A new answer for this question.' });
+      const result = await executeLearningPipeline({
+        db, userId, family, variant, audioAsset: makeMockAudioAsset('aud_second_answer'),
+        providers: { transcriptionProvider: provider, answerGenerationProvider: provider, practiceAnalysisProvider: provider },
+      });
+      expect(result.note.id).toBe(original.note.id);
+      expect((await getInitialStoryByNote(db, original.note.id))?.story_text).toBe('Original preserved story');
+      expect((await getNoteCurrentAnswer(db, original.note.id))?.id).toBe(original.answerVersion?.id);
+      expect((await getLearningRecordForNote(db, original.note.id, result.learningRecord.id))?.transcript_raw).toBe('A new answer for this question.');
+      expect(await getLearningRecordForNote(db, 'another_note', result.learningRecord.id)).toBeNull();
+      expect(await getLearningRecordsByNote(db, original.note.id)).toHaveLength(1);
+      expect((await getNotePracticeAttempts(db, original.note.id)).map(attempt => attempt.id)).toEqual([priorPractice.attempt.id]);
+    });
+
+    test('failed AI leaves no completed answer and retry stores one result', async () => {
+      const asset = makeMockAudioAsset('aud_retry_answer');
+      const failedProvider = new FakeAiQualityProvider({ answerGenMode: 'simulate_failure' });
+      await expect(executeLearningPipeline({
+        db, userId, family, variant, audioAsset: asset,
+        providers: { transcriptionProvider: failedProvider, answerGenerationProvider: failedProvider, practiceAnalysisProvider: failedProvider },
+      })).rejects.toMatchObject({ stage: 'answer_generation_error' });
+      expect(await db.getFirstAsync('SELECT COUNT(*) AS count FROM question_learning_records;')).toEqual({ count: 0 });
+      expect(await db.getFirstAsync('SELECT COUNT(*) AS count FROM answer_versions;')).toEqual({ count: 0 });
+      const provider = new FakeAiQualityProvider();
+      const retried = await executeLearningPipeline({
+        db, userId, family, variant, audioAsset: asset,
+        providers: { transcriptionProvider: provider, answerGenerationProvider: provider, practiceAnalysisProvider: provider },
+      });
+      expect((await getLearningRecordsByNote(db, retried.note.id)).map(record => record.id)).toEqual([retried.learningRecord.id]);
+    });
+
     test('executes recording -> ASR -> TranscriptRaw -> AnswerGen -> PracticeAnalysis -> local persistence', async () => {
       const audioAsset = makeMockAudioAsset();
       const fakeProvider = new FakeAiQualityProvider({

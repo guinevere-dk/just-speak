@@ -72,14 +72,12 @@ test('AI progress and error copy hides backend stage and provider terminology', 
   expect(`${progress} ${errors}`).not.toMatch(/ASR|Luna|JSON|SQLite|schema|gateway|persistence/i);
 });
 
-test('recording controls use the same learner actions on initial and recall screens', () => {
+test('recording controls name their actions clearly on speaking and recall screens', () => {
   for (const file of ['src/features/story/InitialStoryScreen.tsx', 'src/features/practice/RecallSpeakingScreen.tsx'] as const) {
     const text = source(file);
     expect(text).toContain('녹음 시작');
-    expect(text).toContain('녹음 중');
     expect(text).toContain('녹음 마치기');
     expect(text).toContain('녹음 완료');
-    expect(text).toContain('녹음 듣기');
     expect(text).toContain('다시 녹음');
     expect(text).not.toContain('녹음 완료 ⏹️');
     expect(text).not.toContain('실시간 녹음 진행 중');

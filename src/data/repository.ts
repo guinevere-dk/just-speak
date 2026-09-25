@@ -781,9 +781,20 @@ export async function getLatestLearningRecordByNote(
   return await db.getFirstAsync<QuestionLearningRecord>(
     `SELECT * FROM question_learning_records
      WHERE note_id = ?
-     ORDER BY completed_at DESC
+     ORDER BY completed_at DESC, rowid DESC
      LIMIT 1;`,
     [noteId]
+  );
+}
+
+export async function getLearningRecordForNote(
+  db: IDatabase,
+  noteId: string,
+  recordId: string
+): Promise<QuestionLearningRecord | null> {
+  return await db.getFirstAsync<QuestionLearningRecord>(
+    'SELECT * FROM question_learning_records WHERE id = ? AND note_id = ?;',
+    [recordId, noteId]
   );
 }
 

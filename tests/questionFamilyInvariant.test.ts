@@ -59,7 +59,7 @@ test('same Family reuses one note and v1 across A1/A2; switching explicitly to v
   const { note, answerVersion: v1, user } = await createNote(a1.variant);
   const first = await speak(note.id, v1!.id, a1.variant, 'first');
   const entry = await resolveSpeakingEntry(db, user.id, a2.family, a2.variant);
-  expect(entry).toMatchObject({ kind: 'recall', noteId: note.id, answerVersionId: v1!.id, variant: a2.variant });
+  expect(entry).toMatchObject({ kind: 'new_answer', variant: a2.variant });
   const screen = await loadRecallQuestionContext(db, note.id, v1!.id, a2.variant);
   expect(screen.question).toEqual({ questionVariantId: a2.variant.id, promptSnapshot: a2.variant.prompt_en, variantVersion: 1 });
   const second = await speak(note.id, v1!.id, a2.variant, 'second');
@@ -68,7 +68,7 @@ test('same Family reuses one note and v1 across A1/A2; switching explicitly to v
   const v2 = await createAnswerVersion(db, note.id, 'A revised scaffold for the same destination.', 'user_written');
   expect((await getNoteCurrentAnswer(db, note.id))?.id).toBe(v1!.id);
   await switchCurrentAnswerVersion(db, note.id, v2.id);
-  expect(await resolveSpeakingEntry(db, user.id, a2.family, a2.variant)).toMatchObject({ answerVersionId: v2.id });
+  expect(await resolveSpeakingEntry(db, user.id, a2.family, a2.variant)).toMatchObject({ kind: 'new_answer', variant: a2.variant });
   const third = await speak(note.id, v2.id, a2.variant, 'third');
   expect(third.attempt.answer_version_id).toBe(v2.id);
   expect(await db.getAllAsync('SELECT * FROM practice_attempts WHERE id != ? ORDER BY id;', [third.attempt.id])).toEqual(before);
@@ -82,7 +82,7 @@ test('same HOME topic with a different intent starts its own note flow and rejec
   await syncQuestionCatalog(db, homeCatalog);
   const { user } = await createNote(homeDescriptionVariant);
   const before = await history();
-  expect(await resolveSpeakingEntry(db, user.id, homeComparison.family, homeComparison.variant, homeCatalog)).toMatchObject({ kind: 'initial' });
+  expect(await resolveSpeakingEntry(db, user.id, homeComparison.family, homeComparison.variant, homeCatalog)).toMatchObject({ kind: 'new_answer' });
   await expect(resolveSpeakingEntry(db, user.id, homeDescriptionFamily, homeComparison.variant, homeCatalog)).rejects.toThrow(/Family/);
   expect(await history()).toEqual(before);
 });
@@ -177,7 +177,7 @@ test('old park history, P2 records, read sessions, analyses and audio survive ca
   expect(restored.question).toEqual({ questionVariantId: oldVariant.id, promptSnapshot: oldVariant.prompt_en, variantVersion: 1 });
   expect((await getRecallAnalysisContext(db, oldAttempt.attempt.id)).answer.id).toBe(answer!.id);
   const replacement = getActiveCatalogQuestion(QUESTION_CATALOG, 'var_park_neighborhood_1');
-  expect(await resolveSpeakingEntry(db, user.id, replacement.family, replacement.variant)).toMatchObject({ kind: 'initial' });
+  expect(await resolveSpeakingEntry(db, user.id, replacement.family, replacement.variant)).toMatchObject({ kind: 'new_answer' });
   await expect(loadRecallQuestionContext(db, note.id, answer!.id, replacement.variant)).rejects.toThrow(/Family/);
   const otherLegacy = legacyCatalog.variants.find(variant => variant.id === 'var_park_1')!;
   await expect(speak(note.id, answer!.id, otherLegacy, 'legacy-cross-prompt')).rejects.toThrow(/처음 답한 질문/);

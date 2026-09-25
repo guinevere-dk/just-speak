@@ -18,7 +18,7 @@ test('empty beta profile can discover a question, save its first offline Note, a
     const variant = catalog.variants[0];
     const family = catalog.families.find(item => item.id === variant.family_id)!;
     expect(variant.prompt_en.trim().length).toBeGreaterThan(0);
-    expect(await resolveSpeakingEntry(db, profile.id, family, variant)).toMatchObject({ kind: 'initial', variant });
+    expect(await resolveSpeakingEntry(db, profile.id, family, variant)).toMatchObject({ kind: 'new_answer', variant });
     const saved = await saveInitialStoryAndNote(db, {
       userId: profile.id, familyId: family.id, questionVariantId: variant.id,
       promptSnapshot: variant.prompt_en, variantVersion: variant.variant_version,
@@ -27,7 +27,7 @@ test('empty beta profile can discover a question, save its first offline Note, a
     });
     const before = await getAllUserNotesWithSummary(db, profile.id);
     expect(before).toHaveLength(1);
-    expect(await resolveSpeakingEntry(db, profile.id, family, variant)).toMatchObject({ kind: 'recall', noteId: saved.note.id });
+    expect(await resolveSpeakingEntry(db, profile.id, family, variant)).toMatchObject({ kind: 'new_answer', variant });
     await migrateDatabase(db);
     expect((await getOrCreateLocalProfile(db)).id).toBe(profile.id);
     expect(await getAllUserNotesWithSummary(db, profile.id)).toEqual(before);

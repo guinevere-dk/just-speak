@@ -14,6 +14,7 @@ import {
 import { IDatabase } from '../../data/databaseInterface';
 import {
   QuestionFamily,
+  QuestionVariant,
   UserQuestionNote,
   AnswerVersion,
   InitialStory,
@@ -34,6 +35,7 @@ import {
   switchCurrentAnswerVersion,
   getAudioAssetById,
   getLatestLearningRecordByNote,
+  getLearningRecordForNote,
   getActiveReadingSession,
   getPracticeAttemptAnalysesForNote,
 } from '../../data/repository';
@@ -49,6 +51,7 @@ interface NoteDetailScreenProps {
   db: IDatabase;
   userId: string;
   noteId: string;
+  learningRecordId?: string | null;
   onBack: () => void;
   onStartTenRead: (noteId: string, answerVersionId: string) => void;
   onStartRecallSpeaking: (noteId: string, answerVersionId: string) => void;
@@ -58,6 +61,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
   db,
   userId,
   noteId,
+  learningRecordId,
   onBack,
   onStartTenRead,
   onStartRecallSpeaking,
@@ -87,6 +91,8 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
   // Persisted initial feedback state
   const [learningRecord, setLearningRecord] = useState<QuestionLearningRecord | null>(null);
+  const [learningAudio, setLearningAudio] = useState<AudioAsset | null>(null);
+  const [submittedPrompt, setSubmittedPrompt] = useState<string | null>(null);
   const [parsedAnswerGen, setParsedAnswerGen] = useState<AnswerGenerationOutput | null>(null);
   const [parsedPracticeAnalysis, setParsedPracticeAnalysis] = useState<PracticeAnalysisOutput | null>(null);
 
@@ -95,7 +101,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
   const [expandedAnalysisId, setExpandedAnalysisId] = useState<string | null>(null);
   const [analyzingAttemptId, setAnalyzingAttemptId] = useState<string | null>(null);
   const [analysisProgressMsg, setAnalysisProgressMsg] = useState<string | null>(null);
-  const [showInitialFeedback, setShowInitialFeedback] = useState(false);
+  const [showInitialFeedback, setShowInitialFeedback] = useState(Boolean(learningRecordId));
 
   const loadData = async () => {
     setLoading(true);
@@ -150,8 +156,17 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
       setAudioAssetsMap(assetsMap);
 
       // Restore persisted learning record for this question
-      const record = await getLatestLearningRecordByNote(db, noteId);
+      const record = learningRecordId
+        ? await getLearningRecordForNote(db, noteId, learningRecordId)
+        : await getLatestLearningRecordByNote(db, noteId);
       setLearningRecord(record);
+      setLearningAudio(record?.audio_asset_id ? await getAudioAssetById(db, record.audio_asset_id) : null);
+      if (record) {
+        const question = await db.getFirstAsync<QuestionVariant>('SELECT * FROM question_variants WHERE id = ?;', [record.question_variant_id]);
+        setSubmittedPrompt(question?.prompt_en || null);
+      } else {
+        setSubmittedPrompt(null);
+      }
       if (record) {
         try {
           const ag = JSON.parse(record.answer_generation_json);
@@ -221,7 +236,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
     return () => {
       AudioService.stopPlayback();
     };
-  }, [noteId]);
+  }, [noteId, learningRecordId]);
 
   const handleSwitchVersion = async (avId: string) => {
     try {
@@ -349,10 +364,10 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
             {learningRecord ? (
               <View style={styles.learningRecordCard}>
                 <TouchableOpacity style={styles.learningRecordHeader} onPress={() => setShowInitialFeedback(value => !value)}
-                  accessibilityRole="button" accessibilityLabel={showInitialFeedback ? '처음 답변과 AI 피드백 접기' : '처음 답변과 AI 피드백 보기'}
+                  accessibilityRole="button" accessibilityLabel={showInitialFeedback ? '답변과 AI 피드백 접기' : '답변과 AI 피드백 보기'}
                   accessibilityState={{ expanded: showInitialFeedback }}>
                   <Text style={styles.learningRecordTitle}>
-                    처음 답변과 AI 피드백
+                    답변과 AI 피드백
                   </Text>
                   <Text style={styles.learningRecordDate}>
                     {showInitialFeedback ? '접기' : '보기'}
@@ -361,10 +376,23 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
                 {showInitialFeedback ? <>
                   {parsedAnswerGen?.provider_metadata?.provider === 'gateway_mock' ? <Text style={styles.recordTranscriptText}>예시 응답이며 실제 음성 분석 결과가 아닙니다.</Text> : null}
+                {submittedPrompt ? <View style={styles.recordSection}>
+                  <Text style={styles.recordSectionTitle}>질문</Text>
+                  <Text style={styles.recordTranscriptText}>{submittedPrompt}</Text>
+                </View> : null}
                 <View style={styles.recordSection}>
                   <Text style={styles.recordSectionTitle}>내가 말한 내용</Text>
                   <Text style={styles.recordTranscriptText}>{learningRecord.transcript_raw}</Text>
+                  {learningAudio ? <TouchableOpacity onPress={() => handlePlayAudio(learningAudio)}
+                    accessibilityRole="button" accessibilityLabel="제출한 답변 녹음 재생 또는 정지">
+                    <Text style={styles.audioPlayBtnText}>{playingAssetId === learningAudio.id ? '듣기 중지' : '녹음 듣기'}</Text>
+                  </TouchableOpacity> : null}
                 </View>
+
+                {parsedAnswerGen?.answer ? <View style={styles.recordSection}>
+                  <Text style={styles.recordSectionTitle}>추천 답변</Text>
+                  <Text style={styles.recordTranscriptText}>{parsedAnswerGen.answer}</Text>
+                </View> : null}
 
                 {/* 2. Key Expressions */}
                 {parsedAnswerGen?.expressions && parsedAnswerGen.expressions.length > 0 ? (

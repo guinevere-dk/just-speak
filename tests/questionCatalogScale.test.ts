@@ -102,7 +102,7 @@ test('all pilot Family variants reuse only their own note; same-topic HOME descr
       questionVariantId: currentHome.id, promptSnapshot: currentHome.prompt_en, variantVersion: 1,
       inputType: 'text', storyText: 'Current-home story', initialScriptContent: 'Current-home answer' });
     const comparisonFamily = ACTIVE_QUESTION_FAMILIES.find(family => family.id === comparison.family_id)!;
-    expect(await resolveSpeakingEntry(db, user.id, comparisonFamily, comparison)).toMatchObject({ kind: 'initial' });
+    expect(await resolveSpeakingEntry(db, user.id, comparisonFamily, comparison)).toMatchObject({ kind: 'new_answer' });
     for (const family of ACTIVE_QUESTION_FAMILIES) {
       const variants = ACTIVE_QUESTION_VARIANTS.filter(variant => variant.family_id === family.id);
       const first = variants[0];
@@ -111,7 +111,7 @@ test('all pilot Family variants reuse only their own note; same-topic HOME descr
         inputType: 'text', storyText: `Story for ${family.id}`, initialScriptContent: `Scaffold for ${family.id}`,
       });
       for (const variant of variants) {
-        expect(await resolveSpeakingEntry(db, user.id, family, variant)).toMatchObject({ kind: 'recall', noteId: saved.note.id, answerVersionId: saved.answerVersion!.id });
+        expect(await resolveSpeakingEntry(db, user.id, family, variant)).toMatchObject({ kind: 'new_answer', variant });
         const screen = await loadRecallQuestionContext(db, saved.note.id, saved.answerVersion!.id, variant);
         expect(screen.question).toEqual({ questionVariantId: variant.id, promptSnapshot: variant.prompt_en, variantVersion: variant.variant_version });
       }
@@ -158,7 +158,7 @@ test('P4-02 database gains pilot content and review metadata while user history 
       .toEqual({ question_variant_id: variant.id, prompt_snapshot: variant.prompt_en, answer_version_id: saved.answerVersion!.id });
     const second = ACTIVE_QUESTION_VARIANTS.find(item => item.id === 'var_park_frequent_2')!;
     expect(await resolveSpeakingEntry(db, user.id, ACTIVE_QUESTION_FAMILIES.find(family => family.id === second.family_id)!, second))
-      .toMatchObject({ kind: 'recall', noteId: saved.note.id, answerVersionId: saved.answerVersion!.id });
+      .toMatchObject({ kind: 'new_answer', variant: second });
   } finally { db.db.close(); }
 });
 
@@ -180,7 +180,7 @@ test('retired travel experience history survives sync without reuse by either co
       .toEqual({ family_id: old.family_id, prompt_en: old.prompt_en, source_type: old.source_type, production_eligible: 0 });
     for (const id of ['var_travel_unexpected_problem_1', 'var_travel_difficult_challenge_1']) {
       const { family, variant } = getActiveCatalogQuestion(QUESTION_CATALOG, id);
-      expect(await resolveSpeakingEntry(db, user.id, family, variant)).toMatchObject({ kind: 'initial' });
+      expect(await resolveSpeakingEntry(db, user.id, family, variant)).toMatchObject({ kind: 'new_answer' });
     }
   } finally { db.db.close(); }
 });

@@ -138,13 +138,13 @@ test('secondary actions and speaking entry perform no write or provider call', a
   button(tree, '뜻 보기').props.onPress!();
   await button(tree, '다른 질문 보기').props.onPress!();
   const entry = await resolveSpeakingEntry(db, 'user', SEED_FAMILIES[0], chosen);
-  expect(entry).toEqual({ kind: 'initial', family: SEED_FAMILIES[0], variant: chosen });
+  expect(entry).toEqual({ kind: 'new_answer', family: SEED_FAMILIES[0], variant: chosen });
   expect(runAsync).not.toHaveBeenCalled();
   expect(fetchSpy).not.toHaveBeenCalled();
   fetchSpy.mockRestore();
 });
 
-test('existing family note opens another speaking attempt with selected question identity', async () => {
+test('existing family note and answer still open a new answer with selected question identity', async () => {
   const fetchSpy = jest.spyOn(global, 'fetch');
   const note = { id: 'note_existing', family_id: SEED_FAMILIES[0].id, user_id: 'user' };
   const answer = { id: 'answer_existing', note_id: note.id };
@@ -153,7 +153,8 @@ test('existing family note opens another speaking attempt with selected question
   const db = { getFirstAsync, runAsync } as unknown as IDatabase;
   const chosen = SEED_VARIANTS[1];
   const entry = await resolveSpeakingEntry(db, 'user', SEED_FAMILIES[0], chosen);
-  expect(entry).toEqual({ kind: 'recall', family: SEED_FAMILIES[0], variant: chosen, noteId: note.id, answerVersionId: answer.id });
+  expect(entry).toEqual({ kind: 'new_answer', family: SEED_FAMILIES[0], variant: chosen });
+  expect(getFirstAsync).not.toHaveBeenCalled();
   expect(runAsync).not.toHaveBeenCalled();
   expect(fetchSpy).not.toHaveBeenCalled();
   fetchSpy.mockRestore();
@@ -174,11 +175,11 @@ test('speaking attempt uses the exact Home variant even when the note began with
   expect(resolveRecallQuestion(undefined, originalStory).questionVariantId).toBe(originalStory.question_variant_id);
 });
 
-test('existing note without a script remains the same note and requests script preparation', async () => {
+test('existing note without a script also opens a new answer', async () => {
   const getFirstAsync = jest.fn().mockResolvedValueOnce({ id: 'note_existing', family_id: SEED_FAMILIES[0].id, user_id: 'user' }).mockResolvedValueOnce(null);
   const runAsync = jest.fn();
   const entry = await resolveSpeakingEntry({ getFirstAsync, runAsync } as unknown as IDatabase, 'user', SEED_FAMILIES[0], SEED_VARIANTS[0]);
-  expect(entry.kind).toBe('needs_answer');
-  expect(entry).toHaveProperty('noteId', 'note_existing');
+  expect(entry.kind).toBe('new_answer');
+  expect(getFirstAsync).not.toHaveBeenCalled();
   expect(runAsync).not.toHaveBeenCalled();
 });
