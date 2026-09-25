@@ -1,0 +1,23 @@
+const { parseAndVerify } = require('../../scripts/verifyAndroidRelease.cjs');
+const policy = require('../../android/signing-policy.json');
+const certs = `Verifies\nNumber of signers: 1\nSigner #1 certificate SHA-256 digest: ${policy.certificateSha256.toLowerCase()}\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): true\n`;
+const badge = "package: name='com.justspeak.app' versionCode='3' versionName='1.0.0-beta.2' platformBuildVersionName='16'";
+
+test('accepts only the DKSoft identity and intended package/version, including colon normalization', () => {
+  expect(parseAndVerify(certs, badge, 3, '1.0.0-beta.2')).toMatchObject({ certificateSha256: policy.certificateSha256, versionCode: 3, schemes: { v2: true, v3: true } });
+  expect(parseAndVerify(certs.replace(policy.certificateSha256.toLowerCase(), policy.certificateSha256.match(/../g).join(':')), badge, 3, '1.0.0-beta.2').certificateSha256).toBe(policy.certificateSha256);
+});
+test('rejects the actual prior Just Speak debug signer before distribution', () => {
+  expect(() => parseAndVerify(certs.replace(policy.certificateSha256.toLowerCase(), 'fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c'), badge, 3, '1.0.0-beta.2')).toThrow('ANDROID_SIGNER_MISMATCH');
+});
+test.each([
+  ['multiple signers', certs.replace('signers: 1', 'signers: 2'), badge],
+  ['absent certificate', 'Number of signers: 1', badge],
+  ['wrong package', certs, badge.replace('com.justspeak.app', 'com.justspeak.app.beta')],
+  ['stale version', certs, badge.replace("versionCode='3'", "versionCode='2'")],
+  ['wrong version name', certs, badge.replace('beta.2', 'beta.1')],
+  ['debuggable', certs, `${badge}\napplication-debuggable`],
+  ['missing v2', certs.replace('v2 scheme (APK Signature Scheme v2): true', 'v2 scheme (APK Signature Scheme v2): false'), badge],
+])('rejects %s', (_label, certificateText, packageText) => {
+  expect(() => parseAndVerify(certificateText, packageText, 3, '1.0.0-beta.2')).toThrow();
+});

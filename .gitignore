@@ -54,6 +54,7 @@ artifacts/benchmark/stage1_targeted_retest_*.json
 *.keystore
 *.p8
 *.p12
+*.password.dpapi
 *.key
 
 # Logs and scratch

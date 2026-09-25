@@ -1,0 +1,6 @@
+{
+  "applicationId": "com.justspeak.app",
+  "storeType": "PKCS12",
+  "alias": "dksoft-upload",
+  "certificateSha256": "CF31291854BE72B363C2CA93D7E164C37FFC797EF2CF5D7294E21AD8971D115B"
+}

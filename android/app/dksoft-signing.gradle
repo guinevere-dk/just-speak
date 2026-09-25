@@ -1,0 +1,63 @@
+import groovy.json.JsonSlurper
+import java.security.KeyStore
+import java.security.MessageDigest
+
+// Public identity only. Credentials are supplied to this build process, never to the APK.
+def policy = new JsonSlurper().parse(rootProject.file('signing-policy.json'))
+def signingPath = System.getenv('DKSOFT_SIGNING_STORE_FILE')
+def signingAlias = System.getenv('DKSOFT_SIGNING_KEY_ALIAS')
+def storeSecret = System.getenv('DKSOFT_SIGNING_STORE_PASSWORD')
+def keySecret = System.getenv('DKSOFT_SIGNING_KEY_PASSWORD')
+
+android.signingConfigs.create('dksoft') {
+    storeType = policy.storeType
+    storeFile = signingPath ? new File(signingPath) : null
+    storePassword = storeSecret
+    keyAlias = signingAlias
+    keyPassword = keySecret
+}
+
+def verifyIdentity = {
+    if (!signingPath || !signingAlias || !storeSecret || !keySecret) {
+        throw new GradleException('DKSOFT_SIGNING_REQUIRED: release credentials are missing.')
+    }
+    if (gradle.startParameter.configurationCacheRequested) {
+        throw new GradleException('DKSOFT_SIGNING_CACHE_FORBIDDEN: use --no-configuration-cache.')
+    }
+    if (gradle.startParameter.logLevel == LogLevel.DEBUG) {
+        throw new GradleException('DKSOFT_SIGNING_DEBUG_LOG_FORBIDDEN.')
+    }
+    char[] storeChars = storeSecret.toCharArray()
+    char[] keyChars = keySecret.toCharArray()
+    try {
+        def keyFile = new File(signingPath)
+        def repoPath = rootProject.projectDir.parentFile.canonicalFile.toPath()
+        if (!keyFile.isAbsolute() || !keyFile.isFile() || keyFile.canonicalFile.toPath().startsWith(repoPath)) {
+            throw new IllegalArgumentException('External key required')
+        }
+        if (signingAlias != policy.alias) throw new IllegalArgumentException('Alias mismatch')
+        def store = KeyStore.getInstance(policy.storeType)
+        keyFile.withInputStream { stream -> store.load(stream, storeChars) }
+        if (!store.isKeyEntry(signingAlias) || store.getKey(signingAlias, keyChars) == null) {
+            throw new IllegalArgumentException('Private key unavailable')
+        }
+        def certificate = store.getCertificate(signingAlias)
+        certificate.checkValidity()
+        def fingerprint = MessageDigest.getInstance('SHA-256').digest(certificate.encoded).encodeHex().toString().toUpperCase(Locale.ROOT)
+        if (fingerprint != policy.certificateSha256) throw new IllegalArgumentException('Signer mismatch')
+    } catch (Exception ignored) {
+        // Do not attach provider exceptions: they may contain paths or credential-related details.
+        throw new GradleException('DKSOFT_SIGNING_INVALID: external key, credentials or certificate rejected.')
+    } finally {
+        Arrays.fill(storeChars, (char) 0)
+        Arrays.fill(keyChars, (char) 0)
+    }
+}
+
+tasks.register('verifyDksoftSigning') { doLast { verifyIdentity() } }
+// Check the resolved graph, including aggregate/abbreviated/direct packaging tasks and cached outputs.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.allTasks.any { it.project == project && it.name.toLowerCase(Locale.ROOT).contains('release') }) {
+        verifyIdentity()
+    }
+}
