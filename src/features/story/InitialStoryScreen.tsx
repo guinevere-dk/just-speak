@@ -28,6 +28,7 @@ import {
   PipelineError,
 } from '../../services/learningPipelineService';
 import { createGatewayAiProviders } from '../../ai/adapters/gatewayAiProvider';
+import { useAiDisclosure } from '../settings/AiDataDisclosure';
 import { getLearningProgressCopy, getPipelineErrorCopy, getQuestionFitCopy } from '../ux/learnerCopy';
 
 interface InitialStoryScreenProps {
@@ -50,6 +51,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   onCancel,
 }) => {
   const [mode, setMode] = useState<'audio' | 'text'>(initialMode);
+  const disclosure = useAiDisclosure();
   const [storyText, setStoryText] = useState('');
   const [scriptText, setScriptText] = useState('');
   const [scriptSourceType, setScriptSourceType] = useState<AnswerSourceType>('user_written');
@@ -203,7 +205,8 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     setAiNotice(result.error_message || null);
   };
 
-  const handleExecutePipeline = async () => {
+  const handleExecutePipeline = () => disclosure.run(executePipeline);
+  const executePipeline = async () => {
     if (!recordedAsset) {
       Alert.alert('녹음 필요', '먼저 처음 이야기를 녹음해 주세요.');
       return;
@@ -297,6 +300,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
   return (
     <SafeAreaView style={styles.container}>
+      {disclosure.notice}
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Navigation Bar */}
         <View style={styles.navBar}>

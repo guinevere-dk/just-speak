@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { CatalogFamily } from '../../domain/questionCatalog';
 import { TopicPreferences, toggleTopicPreference } from '../../domain/topicPreferences';
 import { getActiveTopicOptions } from '../../data/topics';
 import { BetaAccessSection } from './BetaAccessSection';
+import { useAiDisclosure } from './AiDataDisclosure';
+import { aiDataDisclosure } from '../../services/aiDataDisclosure';
+import { AI_DATA_DISCLOSURE_VERSION } from '../../config/aiDataDisclosure';
 
 interface SettingsScreenProps {
   onBack: () => void;
@@ -14,6 +17,13 @@ interface SettingsScreenProps {
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferences, activeFamilies, onPreferenceChange }) => {
   const [saving, setSaving] = useState(false);
+  const disclosure = useAiDisclosure(true);
+  const [acknowledged, setAcknowledged] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    void aiDataDisclosure.readVersion().then(version => { if (mounted) setAcknowledged(version === AI_DATA_DISCLOSURE_VERSION); }).catch(() => {});
+    return () => { mounted = false; };
+  }, []);
   const [message, setMessage] = useState<string | null>(null);
   const topics = getActiveTopicOptions(activeFamilies);
 
@@ -40,6 +50,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
 
   return (
     <SafeAreaView style={styles.container}>
+      {disclosure.notice}
       <ScrollView contentContainerStyle={styles.content}>
         <TouchableOpacity style={styles.back} onPress={onBack} disabled={saving} accessibilityRole="button" accessibilityLabel="말하기 화면으로 돌아가기"
           accessibilityState={{ disabled: saving }} testID="settings-back-home">
@@ -77,6 +88,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
           {message ? <Text style={styles.message}>{message}</Text> : null}
         </View>
         <BetaAccessSection />
+        <TouchableOpacity style={styles.section} accessibilityRole="button" testID="settings-ai-data-disclosure"
+          onPress={() => void disclosure.run(async () => { setAcknowledged(true); })}>
+          <Text style={styles.sectionTitle}>AI 데이터 처리 안내</Text>
+          <Text style={styles.description}>전송하는 정보와 보관 방식을 다시 확인할 수 있어요.</Text>
+          {acknowledged && <Text style={styles.description}>확인 완료</Text>}
+        </TouchableOpacity>
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>학습 데이터</Text>
           <Text style={styles.description}>질문노트와 녹음은 이 기기에 저장됩니다.</Text>

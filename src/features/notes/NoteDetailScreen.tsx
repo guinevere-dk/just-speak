@@ -41,6 +41,7 @@ import { AudioService } from '../../services/audioService';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contracts';
 import { executeRecallAnalysisPipeline } from '../../services/recallAnalysisService';
 import { createGatewayAiProviders } from '../../ai/adapters/gatewayAiProvider';
+import { useAiDisclosure } from '../settings/AiDataDisclosure';
 import { findGatewayError } from '../../ai/contracts/gatewayError';
 import { getQuestionFitCopy, getRecallHelpCopy, getRecallProgressCopy } from '../ux/learnerCopy';
 
@@ -62,6 +63,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
   onStartRecallSpeaking,
 }) => {
   const [activeTab, setActiveTab] = useState<'answer' | 'history'>('answer');
+  const disclosure = useAiDisclosure();
   const [loading, setLoading] = useState(true);
 
   // Data
@@ -182,7 +184,8 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
     }
   };
 
-  const handleRequestRecallAnalysis = async (attempt: PracticeAttempt) => {
+  const handleRequestRecallAnalysis = (attempt: PracticeAttempt) => disclosure.run(() => requestRecallAnalysis(attempt));
+  const requestRecallAnalysis = async (attempt: PracticeAttempt) => {
     if (analyzingAttemptId) return;
     setExpandedAnalysisId(attempt.id);
     setAnalyzingAttemptId(attempt.id);
@@ -274,6 +277,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
   return (
     <SafeAreaView style={styles.container}>
+      {disclosure.notice}
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack} style={styles.backButton} accessibilityRole="button" accessibilityLabel="답변노트 목록으로 돌아가기">

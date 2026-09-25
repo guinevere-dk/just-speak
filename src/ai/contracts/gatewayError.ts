@@ -1,5 +1,7 @@
 /** Public wire contract. Never put provider/SQL messages in this envelope. */
 export const GATEWAY_ERRORS = {
+  DATA_PROCESSING_DISCLOSURE_REQUIRED: [400, false, 'AI 처리 안내를 먼저 확인해 주세요.'],
+  DATA_PROCESSING_DISCLOSURE_SAVE_FAILED: [500, false, '안내 확인을 저장하지 못했어요. 다시 시도해 주세요.'],
   AUTH_REQUIRED: [401, false, '베타 접속 코드가 필요합니다.'],
   AUTH_INVALID: [401, false, '베타 접속 코드를 확인해 주세요.'],
   AUTH_REVOKED: [403, false, '이 베타 접속 코드는 더 이상 사용할 수 없습니다.'],

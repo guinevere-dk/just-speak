@@ -1,9 +1,11 @@
 import { GatewayError, isGatewayErrorCode } from '../contracts/gatewayError';
+import { requireCurrentDisclosure } from '../../services/aiDataDisclosure';
 export interface GatewayClientConfig {
   readonly gatewayBaseUrl: string;
   readonly getAccessToken?: () => Promise<string | null>;
   readonly onAccessRejected?: (status: 'invalid'|'revoked') => Promise<void>;
   readonly timeoutMs?: number;
+  readonly getAcknowledgedDisclosureVersion?: () => Promise<number | null>;
 }
 /** All three operations and access validation share credential/header/error handling. */
 export class GatewayTransport {
@@ -35,6 +37,8 @@ export class GatewayTransport {
     return data;
   }
   async json(path: string, request?: unknown): Promise<any> {
+    // Only credential validation carries no learning data. All other/future paths fail closed.
+    if (path !== '/api/v1/access' || request !== undefined) await requireCurrentDisclosure(this.config.getAcknowledgedDisclosureVersion);
     const url=this.url(path), headers=await this.headers();
     const controller=new AbortController(), timer=setTimeout(() => controller.abort(),this.config.timeoutMs??90000);
     try {
@@ -44,6 +48,7 @@ export class GatewayTransport {
     finally { clearTimeout(timer); }
   }
   async upload(path: string, uri: string, parameters: Record<string,string>, mimeType: string): Promise<any> {
+    await requireCurrentDisclosure(this.config.getAcknowledgedDisclosureVersion);
     const url=this.url(path), headers=await this.headers(); // Before opening native file/upload.
     let task: any, timer: ReturnType<typeof setTimeout> | undefined;
     try {

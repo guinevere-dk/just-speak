@@ -18,13 +18,14 @@ import { ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS } from '../../src/da
 import { executeLearningPipeline } from '../../src/services/learningPipelineService';
 import { executeRecallAnalysisPipeline } from '../../src/services/recallAnalysisService';
 import { recallFixture } from '../helpers/recallFixture';
+import { testGatewayAccess } from '../helpers/testGatewayAccess';
 
 const audio={requestId:'synthetic',audioAsset:{uri:'file:///synthetic.m4a',duration_ms:1000,file_size_bytes:24,mime_type:'audio/m4a'}};
 beforeEach(() => jest.clearAllMocks());
 
 test('missing credential blocks ASR before native upload and both JSON operations before fetch',async () => {
   const fetchSpy=jest.spyOn(global,'fetch');
-  const p=createGatewayAiProviders('http://127.0.0.1:3000',{getAccessToken:async () => null});
+  const p=createGatewayAiProviders('http://127.0.0.1:3000',{...testGatewayAccess,getAccessToken:async () => null});
   try {
     await expect(p.transcriptionProvider.transcribe(audio)).rejects.toMatchObject({code:'AUTH_REQUIRED'});
     await expect(p.answerGenerationProvider.generateAnswer({} as any)).rejects.toMatchObject({code:'AUTH_REQUIRED'});
@@ -54,7 +55,7 @@ test('native credential service uses protected module only and does not require 
 test('native upload is cancelled at client deadline',async () => {
   const cancelAsync=jest.fn().mockResolvedValue(undefined);
   require('expo-file-system/legacy').createUploadTask.mockReturnValue({uploadAsync:() => new Promise(() => {}),cancelAsync});
-  const providers=createGatewayAiProviders('http://127.0.0.1:3000',{getAccessToken:async () => 'jmb_'+randomBytes(32).toString('base64url'),timeoutMs:20});
+  const providers=createGatewayAiProviders('http://127.0.0.1:3000',{...testGatewayAccess,getAccessToken:async () => 'jmb_'+randomBytes(32).toString('base64url'),timeoutMs:20});
   await expect(providers.transcriptionProvider.transcribe(audio)).rejects.toMatchObject({code:'REQUEST_TIMEOUT'});
   expect(cancelAsync).toHaveBeenCalledTimes(1);
 });
@@ -76,7 +77,7 @@ test('authenticated GatewayAiProvider executes initial + recall against mock HTT
         const res=await fetch(endpoint,{method:'POST',headers:options.headers,body:form});return {status:res.status,body:await res.text()};
       },
     }));
-    const providers=createGatewayAiProviders(url,{getAccessToken:async () => issued.token,onAccessRejected:async () => {}});
+    const providers=createGatewayAiProviders(url,{...testGatewayAccess,getAccessToken:async () => issued.token,onAccessRejected:async () => {}});
     const profile=await getOrCreateLocalProfile(db),variant=ACTIVE_QUESTION_VARIANTS[0],family=ACTIVE_QUESTION_FAMILIES.find(f => f.id===variant.family_id)!;
     const asset={id:'aud_beta_test',file_uri:audio.audioAsset.uri,relative_path:'synthetic.m4a',duration_ms:1000,file_size_bytes:24,mime_type:'audio/m4a',category:'initial_story' as const,state:'verified' as const,created_at:new Date().toISOString()};
     const initial=await executeLearningPipeline({db,userId:profile.id,family,variant,audioAsset:asset,providers});
