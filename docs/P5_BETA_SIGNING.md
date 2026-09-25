@@ -1,14 +1,14 @@
-# P5-MVP-05B — DKSoft shared Android signing
+# P5-MVP-05B–05E — DKSoft signing and private-beta APK source
 
 Date: 2026-09-25. Base application commit: `9827c5ed9ca12709e672fc23c7618049dcbab3d8`, branch `p1-ai-quality-spike`.
 
 ## Verdict and scope
 
-**P5_MVP05B_SIGNING_IMPLEMENTED; P5_MVP05C_INDEPENDENT_RECOVERY_PASS.** Release signing, actual dedicated-emulator N→N+1 update, independent private Google Drive backup, signing with its downloaded recovery copy and an independently stored password, recovery-version update, local-state preservation, and offline validation passed. Before the P5-05D commit, frozen-source rebuild and tag, B0-3 remained **IMPLEMENTED_NOT_FROZEN**. This record alone does not authorize external beta distribution.
+**P5_MVP05B_SIGNING_IMPLEMENTED; P5_MVP05C_INDEPENDENT_RECOVERY_PASS.** Release signing, actual dedicated-emulator N→N+1 update, independent private Google Drive backup, signing with its downloaded recovery copy and an independently stored password, recovery-version update, local-state preservation, and offline validation passed. P5-05D committed the signing implementation; P5-05E committed the Release endpoint and produced the canonical APK below. This record alone does not authorize external beta distribution.
 
 Strategy is **A-Shared**: `com.justspeak.app` with the existing DKSoft shared signing identity. This supersedes the new app-specific key proposal in the preserved P5-05A preparation document. No key, keystore, password, replacement identity, beta package suffix, or signing-test product flavor was created. No private-key export occurred.
 
-The P5-05B/05C APKs below were built from the base commit plus the then-uncommitted signing candidate and the already-existing, preserved Gateway URL working-tree configuration. They are not described as artifacts of a clean committed revision. Those verification runs made no commit, staging, push, tag, distribution, Render change, Play Console change, or AI request. P5-05D separately rebuilds from the exact signing commit before accepting the final APK.
+The P5-05B/05C APKs below were built from the base commit plus the then-uncommitted signing candidate and the already-existing Gateway URL working-tree configuration. They are not described as artifacts of a clean committed revision. Those verification runs made no commit, staging, push, tag, distribution, Render change, Play Console change, or AI request. The later exact-commit builds and their distinct results are recorded separately below.
 
 ## Existing organization-approved signer evidence
 
@@ -32,7 +32,7 @@ The canonical keystore was copied only for the explicitly approved remote backup
 
 ### Public identity and authoritative version
 
-`android/signing-policy.json` contains only public metadata: expected applicationId, PKCS12 store type, alias, certificate SHA-256. `android/app/build.gradle` remains the authoritative native APK version source; final candidate is **3 / 1.0.0-beta.2**. Beta N was built as 2 / 1.0.0-beta.1 before changing only the native version values for N+1. `app.json`/package.json retain the existing 1.0.0 marketing/package version and do not introduce a competing Android versionCode. The signed APK and installed package metadata are checked independently.
+`android/signing-policy.json` contains only public metadata: expected applicationId, PKCS12 store type, alias, certificate SHA-256. `android/app/build.gradle` remains the authoritative native APK version source; the canonical beta build is **3 / 1.0.0-beta.2**. Beta N was built as 2 / 1.0.0-beta.1 before changing only the native version values for N+1. `app.json`/package.json retain the existing 1.0.0 marketing/package version and do not introduce a competing Android versionCode. The signed APK and installed package metadata are checked independently.
 
 ### Secure loading and fail-closed signing
 
@@ -76,8 +76,10 @@ All artifacts below: package `com.justspeak.app`, one signer, certificate SHA-25
 | Final primary-key rebuild | 3 / 1.0.0-beta.2 | 79,489,194 | `8bf0ba5ca954a279e85cf2027135109d0ab20a9caeb07089c4ece235609cc3f9` |
 | Independent-credential Drive recovery build | 5 / 1.0.0-beta.independent-recovery-test | 79,489,214 | `8a404eb072fe09543599a3b8f0d8f47d6864689f6a9cd3a38d2ecbc22541a173` |
 | P5-05C final primary-key rebuild | 3 / 1.0.0-beta.2 | 79,489,194 | `8bf0ba5ca954a279e85cf2027135109d0ab20a9caeb07089c4ece235609cc3f9` |
+| P5-05D exact signing-commit build — **REJECTED** | 3 / 1.0.0-beta.2 | 79,489,162 | `ea1f19d37019a44aeff01b66bd69000d7e9d9ff9559cb32e7bc9585f9d5fa95b` |
+| P5-05E canonical endpoint-source build | 3 / 1.0.0-beta.2 | 79,489,810 | `fd018bb18398a4bf8c880a52036e3e1be2b71d9912e19a00d4e6a5babe605174` |
 
-Final candidate path: `android/app/build/outputs/apk/release/app-release.apk` (ignored). Evidence copies: `.local-beta/signing/beta-2.apk`, `beta-3.apk`; installed Beta N+1 `base.apk` was independently pulled from the dedicated emulator and passed the same checker with the same file hash. **NOT DISTRIBUTED.**
+Canonical APK path: `android/app/build/outputs/apk/release/app-release.apk` (ignored). Earlier evidence copies: `.local-beta/signing/beta-2.apk`, `beta-3.apk`; installed Beta N+1 `base.apk` was independently pulled from the dedicated emulator and passed the same checker with the same file hash. **NOT DISTRIBUTED.**
 
 ## Dedicated emulator update proof
 
@@ -137,7 +139,15 @@ The resulting recovery APK passed the independent package/signature gate: `com.j
 
 On the dedicated **emulator-5580**, `adb install -r` updated version 4 to 5 successfully without uninstalling or clearing data. The existing `home`/`music` topic selections and AI-disclosure acknowledgement remained visible immediately after update and after force-stop/cold launch. The old version-4 signing and local-state proof therefore survived an additional update signed with the Drive key and independently sourced password. No physical SM-F731N signing transition was attempted.
 
-After verification, only the temporary P5-05C downloaded P12 copy was deleted. The canonical primary P12, its DPAPI credential, the private Google Drive P12 backup, and the owner's password-manager entry remain. Native source version was restored to **3 / 1.0.0-beta.2** for a final build using the normal primary/DPAPI path. No recovery password was persisted for a later session. The separate P5-05D freeze must verify its committed-source rebuild before clearing B0-3; no external beta APK distribution is authorized by this evidence alone.
+After verification, only the temporary P5-05C downloaded P12 copy was deleted. The canonical primary P12, its DPAPI credential, the private Google Drive P12 backup, and the owner's password-manager entry remain. Native source version was restored to **3 / 1.0.0-beta.2** for a final build using the normal primary/DPAPI path. No recovery password was persisted for a later session. At that point B0-3 still required committed-source verification; no external beta APK distribution was authorized.
+
+## P5-05D/05E — committed-source artifact correction
+
+P5-05D committed exactly the nine signing files as `246a06c322db95e77b27a067e7e3fd6185eeda02` and pushed that branch normally. An isolated build from that exact commit passed package and DKSoft signature verification, but yielded SHA-256 `ea1f19d37019a44aeff01b66bd69000d7e9d9ff9559cb32e7bc9585f9d5fa95b` and an **effective localhost Gateway**. It was **REJECTED and NOT DISTRIBUTED**. The earlier `8bf0ba5ca954a279e85cf2027135109d0ab20a9caeb07089c4ece235609cc3f9` APK contained the Render endpoint only because of an uncommitted source change; it remains a pre-freeze validation artifact, **not canonical**. The signing PASS tag was withheld at this point.
+
+P5-05E committed the centralized endpoint correction and one focused regression test as **canonical beta APK source commit `5ecc16cc82551aa16f96a6ac2090242256c86153`**. Development selects local HTTP. Release selects `https://just-speak-beta-gateway.onrender.com`; missing, malformed, public HTTP, and loopback beta URLs are rejected before Gateway requests. Both beta access and AI providers consume the same resolved configuration. Tests execute the release resolution and rejection cases; the isolated `:app:createBundleReleaseJsAndAssets` Release build embeds the Render hostname. A development localhost string can also appear in the bundle because both branches are present; it is not the selected Release endpoint. No network request was needed to verify configuration.
+
+The **canonical APK** was built in isolation from the exact `5ecc16cc82551aa16f96a6ac2090242256c86153` source using the normal primary DKSoft signing path. It is `com.justspeak.app`, **3 / 1.0.0-beta.2**, **79,489,810 bytes**, SHA-256 **`fd018bb18398a4bf8c880a52036e3e1be2b71d9912e19a00d4e6a5babe605174`**. `apksigner` verified one signer, the pinned DKSoft certificate, v2=true, and a non-debuggable APK. The later signing-evidence commit changes this document only; it is **not** the APK source revision. A dedicated emulator remained on version 5, so installing this version 3 APK would require a downgrade or data disturbance and was deliberately skipped. The physical SM-F731N was not installed over or cleared. No APK was distributed.
 
 ## Security and physical-device preservation
 
@@ -145,9 +155,10 @@ After verification, only the temporary P5-05C downloaded P12 copy was deleted. T
 - Actual protected signing password and encrypted blob were compared in memory against tracked files, new candidate code, final APK decompressed entries, and signing logs without printing matching values. Private-key file/header patterns were also checked.
 - Repository signing secret/private key: **NOT_FOUND**. APK signing secret/private key/credential blob: **NOT_FOUND**. Signing-log secret: **NOT_FOUND**.
 - APK OpenAI-key and beta-bearer patterns: **NOT_FOUND**. Public certificate is intentionally present. These scans are evidence against accidental inclusion, not a claim that arbitrary obfuscation can be detected.
+- The P5-05E canonical APK was separately scanned: keystore/credential/PEM entries, the actual signing password and encrypted DPAPI value, OpenAI-key-like strings, and issued-token-shaped strings were **NOT_FOUND**. The public Render hostname, support contact and signing certificate are expected public metadata.
 - No API key loaded, no beta credential changed, no analytics or user-content logging added. No new dependency.
 - Physical SM-F731N received only read-only package inspection. Version remained 1 / 1.0.0; lastUpdateTime remained **2026-09-25 10:46:28**. No uninstall, clear-data, DKSoft-signed install, force-stop, or signer-transition test on that phone. Existing developer learning data was not accessed/modified by this task.
-- P1B 3 files, existing `src/config/gateway.ts`, and uncommitted P5-05A prep document preserved; no staging/reset/stash/delete.
+- During P5-05B/05C, the P1B 3 files, then-uncommitted `src/config/gateway.ts`, and P5-05A prep document were preserved without staging/reset/stash/delete. P5-05E later committed only the scoped endpoint correction and its focused test; P1B and prep documents remain untouched.
 
 ## Validation
 
@@ -162,6 +173,8 @@ After verification, only the temporary P5-05C downloaded P12 copy was deleted. T
 | Actual APK signing/package checks | PASS |
 | Gateway build | PASS; local artifact `3d8be614e158f71b5b5a4ba8960dc9cce8a0009744c506a7165e61bf7f84ecf5` |
 | Full default suite | 49 suites, 585 PASS, 2 online-only SKIPPED |
+| P5-05E endpoint configuration and full default suite | 12 focused endpoint cases; 50 suites, 597 PASS, 2 online-only SKIPPED |
+| P5-05E exact-source APK and effective Release endpoint | PASS; `5ecc16cc82551aa16f96a6ac2090242256c86153` / Render HTTPS |
 | P1B benchmark diff | 0 |
 | OpenAI / Render mutation / Play mutation | 0 / 0 / 0 |
 
@@ -171,7 +184,7 @@ Existing tests emitted some `Access is denied` messages but no test failed; no c
 
 The sideload APK directly uses this DKSoft signer; updates now depend on compatible package/signing identity. Future Play App Signing enrollment must explicitly account for it. Upload-key and Play app-signing-key roles need separate review at onboarding; `dksoft-upload` as a name does not decide the role. No Play project, enrollment, key import, rotation, or package registration was performed or promised. The prior 05A official-source record remains background only; this task does not claim guaranteed Play migration.
 
-## Exact candidate diff
+## P5-05D signing source commit
 
 1. `.gitignore` — protect DPAPI credential file extension.
 2. `android/app/build.gradle` — apply DKSoft signing, remove release debug fallback, final version 3 / beta.2.
@@ -183,4 +196,4 @@ The sideload APK directly uses this DKSoft signer; updates now depend on compati
 8. `tests/security/androidSigning.test.ts` — signer/package/version regression checks.
 9. `docs/P5_BETA_SIGNING.md` — this evidence and recovery boundary.
 
-These are the exact nine files for the P5-05D selective signing commit. `docs/P5_BETA_SIGNING_PREP.md` is preserved prior work, not part of that commit. A committed-source rebuild must match the identity above; if its APK hash changes, this evidence requires an explicit follow-up rather than silently treating the pre-commit hash as final. B0-1 and B0-4 were already CLEARED. External beta distribution requires a separate release-candidate audit even after B0-3 freezes.
+These were the exact nine files in commit `246a06c322db95e77b27a067e7e3fd6185eeda02`. `docs/P5_BETA_SIGNING_PREP.md` remains prior uncommitted work outside that commit. The committed-source hash differed from pre-freeze evidence because the Render endpoint was not yet committed; P5-05E corrected that separately. B0-1 and B0-4 were already CLEARED. Even after the signing milestone tag, external beta distribution requires a separate release-candidate audit.
