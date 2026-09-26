@@ -18,8 +18,8 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
   const [items, setItems] = useState<AnswerItem[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(false);
   const [search, setSearch] = useState(''), [searchOpen, setSearchOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
-  const [mode, setMode] = useState<'recent' | 'topic'>('recent');
-  const [sort, setSort] = useState<AnswerSort>('recent'), [topic, setTopic] = useState<string | null>(null);
+  const [mode, setMode] = useState<'recent' | 'topic'>('topic');
+  const [sort, setSort] = useState<AnswerSort>('recent');
   const [legacy, setLegacy] = useState<{ id: string; title_ko: string }[]>([]);
   const gutter = layoutForWindow(useWindowDimensions().width).gutter;
 
@@ -37,9 +37,9 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
 
   const currentSortConfig = SORT_OPTIONS.find(o => o.id === sort) || SORT_OPTIONS[0];
 
-  const filtered = filterAnswers(items, search, mode === 'topic' ? topic : null, sort);
+  const filtered = filterAnswers(items, search, null, sort);
   const groups = [...new Set(filtered.map(item => item.topic))];
-  const grouping = mode === 'topic' && !topic;
+  const grouping = mode === 'topic' && !search.trim();
 
   return (
     <Screen>
@@ -102,7 +102,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
               <View style={styles.modeSegment}>
                 <TouchableOpacity
                   style={[styles.modeBtn, mode === 'recent' && styles.modeBtnActive]}
-                  onPress={() => { setMode('recent'); setTopic(null); }}
+                  onPress={() => setMode('recent')}
                   accessibilityRole="button"
                   accessibilityLabel="최근순 답변 보기"
                   testID="notes-mode-recent"
@@ -111,7 +111,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.modeBtn, mode === 'topic' && styles.modeBtnActive]}
-                  onPress={() => { setMode('topic'); setTopic(null); }}
+                  onPress={() => setMode('topic')}
                   accessibilityRole="button"
                   accessibilityLabel="주제별 답변 보기"
                   testID="notes-mode-topic"
@@ -120,18 +120,6 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
                 </TouchableOpacity>
               </View>
 
-              {topic && mode === 'topic' ? (
-                <TouchableOpacity
-                  style={styles.topicBreadcrumb}
-                  onPress={() => setTopic(null)}
-                  accessibilityRole="button"
-                  accessibilityLabel="전체 주제로 돌아가기"
-                >
-                  <Icon name="arrow-left" size={14} color={colors.ink} />
-                  <Text style={styles.topicBreadcrumbText} numberOfLines={1}>{topicLabel(topic)}</Text>
-                  <Icon name="x" size={12} color={colors.muted} />
-                </TouchableOpacity>
-              ) : null}
             </View>
 
             {/* Expandable Search Input */}
@@ -166,21 +154,26 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
               <View style={styles.folderList}>
                 {groups.map(id => {
                   const answers = filtered.filter(item => item.topic === id);
-                  const count = answers.reduce((total, item) => total + item.reading_count + item.speaking_count, 0);
+                  const reading = answers.reduce((total, item) => total + item.reading_count, 0);
+                  const speaking = answers.reduce((total, item) => total + item.speaking_count, 0);
                   return (
                     <TouchableOpacity
                       key={id}
                       style={styles.folderCard}
-                      onPress={() => setTopic(id)}
+                      onPress={() => onSelectNote(answers[0].note_id, answers[0].id, answers.map(answer => answer.id))}
                       accessibilityRole="button"
                       accessibilityLabel={topicLabel(id) + ' 답변 보기'}
+                      testID={'notes-topic-' + id}
                     >
                       <View style={styles.folderIconWrap}>
                         <Icon name="folder" color={colors.ink} size={18} />
                       </View>
                       <View style={styles.folderTextWrap}>
-                        <Text style={styles.folderTitle}>{topicLabel(id)}</Text>
-                        <Text style={styles.folderMeta}>답변 {answers.length}개 · 연습 {count}회</Text>
+                        <View style={styles.folderTopRow}>
+                          <Text style={styles.folderTitle}>{topicLabel(id)}</Text>
+                          <Text style={styles.folderMeta}>답변 {answers.length}개</Text>
+                        </View>
+                        <Text style={styles.folderMeta}>읽기 {reading}회 · 말하기 {speaking}회</Text>
                       </View>
                       <Icon name="chevron-right" size={18} color={colors.muted} />
                     </TouchableOpacity>
@@ -213,7 +206,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
           </TouchableOpacity>
         )}
         ListEmptyComponent={
-          !grouping && !loading && !error ? (
+          !loading && !error && (grouping ? groups.length === 0 : filtered.length === 0) ? (
             <View style={styles.emptyCard}>
               <Text style={styles.emptyTitle}>
                 {items.length ? '검색 결과가 없어요.' : '첫 답변을 남겨 보세요.'}
@@ -365,23 +358,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.ink,
   },
-  topicBreadcrumb: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: colors.soft,
-    borderRadius: radius.full,
-    paddingHorizontal: space.sm + 2,
-    paddingVertical: 5,
-    borderWidth: 1,
-    borderColor: colors.line,
-    maxWidth: 160,
-  },
-  topicBreadcrumbText: {
-    ...type.caption,
-    fontWeight: '600',
-    color: colors.ink,
-  },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -432,6 +408,7 @@ const styles = StyleSheet.create({
   folderTextWrap: {
     flex: 1,
   },
+  folderTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   folderTitle: {
     ...type.heading,
     fontSize: 15,

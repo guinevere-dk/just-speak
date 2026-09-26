@@ -13,7 +13,9 @@ export const audioTime = (seconds: number) => {
   return `${m}:${s.toString().padStart(2, '0')}`;
 };
 
-export function AudioPlayback({ asset, active = true, compactActions }: { asset: AudioAsset; active?: boolean; compactActions?: React.ReactNode }) {
+export function AudioPlayback({ asset, active = true, compactActions, leadingCompactAction }: {
+  asset: AudioAsset; active?: boolean; compactActions?: React.ReactNode; leadingCompactAction?: React.ReactNode;
+}) {
   const player = useRef<AudioPlayer | null>(null);
   const lock = useRef(false);
   const generation = useRef(0);
@@ -73,8 +75,10 @@ export function AudioPlayback({ asset, active = true, compactActions }: { asset:
       </View>
       {compactActions ? (
         <View style={styles.actionsRow}>
+          {leadingCompactAction}
           <ActionButton
             label={playing ? '일시정지' : '듣기'}
+            icon={playing ? 'pause' : 'play'}
             variant="secondary"
             onPress={() => void toggle()}
             testID="audio-playback"

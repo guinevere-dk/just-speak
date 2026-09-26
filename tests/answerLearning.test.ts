@@ -138,3 +138,12 @@ test('vocabulary only uses structured expressions, retains meanings, examples, a
   const noExample = expression('a phrase'); delete (noExample as any).usage_example;
   expect(collectVocabulary([withExpressions(items[0], [noExample])])[0].sources[0].example).toBe('');
 });
+
+test('new coaching output keeps takeaway expression provenance tied to the submitted answer', async () => {
+  const item = (await getAnswerItems(db, userId)).find(answer => answer.id === second.id)!;
+  const coached = { ...item, answer_generation_json: JSON.stringify({ schema_version: '1.1', status: 'ready',
+    answer: 'That was normal back then.', expressions: [{ english_expression: 'back then', meaning_ko: '그때는',
+      usage_example: 'That was normal back then.', source_type: 'ai_suggested_expression' }] }) };
+  expect(collectVocabulary([coached])).toMatchObject([{ expression: 'back then', sources: [{ recordId: second.id,
+    example: 'That was normal back then.' }] }]);
+});

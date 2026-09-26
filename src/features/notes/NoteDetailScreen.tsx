@@ -158,7 +158,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
     }
   }
 
-  if (analysis?.better_expressions) {
+  if (analysis?.better_expressions && answer?.schema_version !== '1.1') {
     for (const exp of analysis.better_expressions) {
       const key = `${exp.english_expression.trim().toLowerCase()}::${exp.meaning_ko.trim()}::${exp.source_type}::analysis`;
       if (!seenExp.has(key)) {
@@ -222,6 +222,8 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
                 db={db}
                 recordId={current.id}
                 script={script}
+                readingCount={current.reading_count}
+                speakingCount={current.speaking_count}
                 active={active}
                 registerLeaveGuard={registerPractice}
                 onSaved={async () => {

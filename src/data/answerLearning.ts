@@ -3,7 +3,7 @@ import { AnswerVersion, AudioAsset, PracticeAttempt, QuestionLearningRecord } fr
 import { createAnswerVersion, createAudioAsset } from './repository';
 import { TOPIC_DISPLAY } from './topics';
 
-export const topicLabel = (topic: string) => TOPIC_DISPLAY.find(t => t.id === topic)?.labelKo || topic;
+export const topicLabel = (topic: string) => TOPIC_DISPLAY.find(t => t.id === topic)?.labelKo || '기타 주제';
 
 export interface AnswerItem extends QuestionLearningRecord {
   topic: string; title_ko: string; prompt_en: string; meaning_ko: string; variant_version: number;
@@ -107,7 +107,7 @@ export interface VocabularySource { recordId: string; noteId: string; topic: str
 export interface VocabularyItem { key: string; expression: string; meaning: string; sources: VocabularySource[] }
 export function structuredExpressions(item: AnswerItem): VocabularyItem[] {
   let output: any; try { output = JSON.parse(item.answer_generation_json); } catch { return []; }
-  if (output?.schema_version !== '1.0' || output.status !== 'ready' || !Array.isArray(output.expressions)) return [];
+  if (!['1.0', '1.1'].includes(output?.schema_version) || output.status !== 'ready' || !Array.isArray(output.expressions)) return [];
   return output.expressions.filter((e: any) => typeof e?.english_expression === 'string' && e.english_expression.trim() && typeof e.meaning_ko === 'string' && e.meaning_ko.trim()
     && (e.source_type === 'user_actual_expression' || e.source_type === 'ai_suggested_expression'))
     .map((e: any) => ({ key: JSON.stringify([e.english_expression.trim().toLocaleLowerCase(), e.meaning_ko.trim()]),

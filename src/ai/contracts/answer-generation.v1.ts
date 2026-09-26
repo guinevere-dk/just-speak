@@ -40,12 +40,18 @@ export interface CoachNoteItem {
   origin: 'user_expression' | 'ai_suggestion';
 }
 
+export type FeedbackCard =
+  | { type: 'core_diagnosis' | 'intent_recovery' | 'story_flow' | 'next_practice'; title_ko: string; message_ko: string }
+  | { type: 'corrections'; title_ko: string; corrections: Array<{ original: string; improved: string; reason_ko: string }> };
+
 export interface AnswerGenerationOutput {
-  schema_version: '1.0';
+  schema_version: '1.0' | '1.1';
   status: AnalysisStatus;
   answer?: string;
   expressions?: ExpressionItem[]; // max 3
   coach_notes?: CoachNoteItem[];
+  question_alignment?: 'on_question' | 'needs_redirect';
+  feedback_cards?: FeedbackCard[];
   follow_up_question?: string;
   error_message?: string;
   provider_metadata?: {
@@ -67,6 +73,8 @@ export function validateAnswerGenerationOutput(
 
   // 관리 필드 침범 검사
   errors.push(...checkNoAdministrativeFields(output, 'AnswerGenerationOutput'));
+
+  if (output.schema_version === '1.1') return validateCoachingOutput(output, errors, request);
 
   if (output.schema_version !== '1.0') {
     errors.push('schema_version must be "1.0"');
@@ -170,6 +178,50 @@ export function validateAnswerGenerationOutput(
     }
   }
 
+  return { valid: errors.length === 0, errors };
+}
+
+function validateCoachingOutput(output: any, errors: string[], request?: AnswerGenerationRequest): ValidationResult {
+  const keys = new Set(['schema_version','status','answer','expressions','feedback_cards','question_alignment','provider_metadata','telemetry']);
+  for (const key of Object.keys(output)) if (!keys.has(key)) errors.push(`Unexpected coaching field: ${key}`);
+  if (output.status !== 'ready') errors.push('coaching status must be ready');
+  if (typeof output.answer !== 'string' || !output.answer.trim()) errors.push('answer must be a non-empty practice script');
+  if (!['on_question', 'needs_redirect'].includes(output.question_alignment)) errors.push('question_alignment is required');
+  const cards = output.feedback_cards;
+  if (!Array.isArray(cards) || cards.length < 1 || cards.length > 5) errors.push('feedback_cards must contain 1–5 useful cards');
+  else cards.forEach((card: any, i: number) => {
+    if (!card || typeof card !== 'object' || typeof card.title_ko !== 'string' || !card.title_ko.trim()) {
+      errors.push(`feedback_cards[${i}] needs a title`); return;
+    }
+    if (card.type === 'corrections') {
+      if (Object.keys(card).some(key => !['type','title_ko','corrections'].includes(key))) errors.push(`feedback_cards[${i}] has an unexpected field`);
+      if (!Array.isArray(card.corrections) || card.corrections.length < 1 || card.corrections.length > 5) errors.push(`feedback_cards[${i}] needs 1–5 corrections`);
+      else card.corrections.forEach((correction: any, j: number) => {
+        if (Object.keys(correction || {}).some(key => !['original','improved','reason_ko'].includes(key)) ||
+          !['original','improved','reason_ko'].every(key => typeof correction?.[key] === 'string' && correction[key].trim()))
+          errors.push(`feedback_cards[${i}].corrections[${j}] is invalid`);
+        else if (request && !request.originalStoryText.toLocaleLowerCase().includes(correction.original.trim().toLocaleLowerCase()))
+          errors.push(`feedback_cards[${i}].corrections[${j}].original is not in user speech`);
+      });
+    } else if (['core_diagnosis','intent_recovery','story_flow','next_practice'].includes(card.type)) {
+      if (Object.keys(card).some(key => !['type','title_ko','message_ko'].includes(key)) || typeof card.message_ko !== 'string' || !card.message_ko.trim())
+        errors.push(`feedback_cards[${i}] needs a useful message`);
+    } else errors.push(`feedback_cards[${i}] has an unknown type`);
+  });
+  if (output.question_alignment === 'needs_redirect' && cards?.[0]?.type !== 'core_diagnosis')
+    errors.push('off-question feedback must start with core_diagnosis');
+  if (Array.isArray(cards) && cards.filter((card: any) => card.type === 'next_practice').length > 1)
+    errors.push('at most one next-practice point');
+  const expressions = output.expressions;
+  if (!Array.isArray(expressions) || expressions.length < 1 || expressions.length > 3) errors.push('expressions must contain 1–3 takeaways');
+  else expressions.forEach((expression: any, i: number) => {
+    if (!expression || Object.keys(expression).some(key => !['english_expression','meaning_ko','usage_example','source_type'].includes(key)) ||
+      !['english_expression','meaning_ko','usage_example'].every(key => typeof expression[key] === 'string' && expression[key].trim()) ||
+      !['user_actual_expression','ai_suggested_expression'].includes(expression.source_type)) errors.push(`expressions[${i}] is invalid`);
+    else if (typeof output.answer === 'string' && !output.answer.includes(expression.usage_example))
+      errors.push(`expressions[${i}].usage_example must appear verbatim in answer`);
+  });
+  if (output.telemetry) errors.push(...validateTelemetryLog(output.telemetry).errors.map(e => `telemetry: ${e}`));
   return { valid: errors.length === 0, errors };
 }
 
@@ -411,4 +463,3 @@ export function materializeAnswerGeneration(
     errors: [],
   };
 }
-

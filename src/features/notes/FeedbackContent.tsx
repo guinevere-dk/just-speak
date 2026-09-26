@@ -174,6 +174,20 @@ export function FeedbackCarousel({
 
   const items: Array<{ id: string; category: string; title?: string; content: React.ReactNode }> = [];
 
+  if (answer?.schema_version === '1.1') {
+    for (const [i, card] of (answer.feedback_cards || []).entries()) {
+      items.push({ id: `coaching-${i}`, category: card.title_ko,
+        content: card.type === 'corrections' ? <View style={styles.correctionsList}>
+          {card.corrections.map((correction, j) => <View key={j} style={styles.correctionItem}>
+            <Text style={styles.originalQuote}>"{correction.original}"</Text>
+            <Text style={styles.suggestedCorrection}>→ {correction.improved}</Text>
+            {correction.reason_ko ? <Text style={styles.correctionReason}>{correction.reason_ko}</Text> : null}
+          </View>)}
+        </View> : <Text style={styles.cardBody}>{card.message_ko}</Text>,
+      });
+    }
+  } else {
+
   if (analysis?.attempt_summary && !analysis.question_fit) {
     items.push({ id: 'summary', category: '답변 요약', content: <Text style={styles.cardBody}>{analysis.attempt_summary}</Text> });
   }
@@ -288,6 +302,7 @@ export function FeedbackCarousel({
         <Text style={styles.cardBody}>{answer.follow_up_question}</Text>
       ),
     });
+  }
   }
 
   if (items.length === 0) {

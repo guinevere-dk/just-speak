@@ -5,6 +5,7 @@ import { AudioPlayback } from '../src/ui/AudioPlayback';
 import { AnswerPractice } from '../src/features/practice/AnswerPractice';
 import { VocabularyRow } from '../src/features/expressions/ExpressionsScreen';
 import { NoteDetailScreen } from '../src/features/notes/NoteDetailScreen';
+import { NotesListScreen } from '../src/features/notes/NotesListScreen';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../src/ai/contracts';
 import { RecordingDraft } from '../src/services/recordingDraft';
 import { DraftState } from '../src/services/recordingDraft';
@@ -43,6 +44,7 @@ jest.mock('react-native', () => ({
   },
   ActivityIndicator: 'ActivityIndicator',
   ScrollView: 'ScrollView',
+  FlatList: 'FlatList',
 }));
 jest.mock('expo-file-system', () => ({ Paths: {}, File: jest.fn(), Directory: jest.fn() }));
 jest.mock('expo-audio', () => ({
@@ -67,12 +69,15 @@ type UiNode = React.ReactElement<{
   testID?: string;
   label?: string;
   compactActions?: React.ReactNode;
+  leadingCompactAction?: React.ReactNode;
   asset?: unknown;
   scriptVisible?: boolean;
   showReadyMeter?: boolean;
   startLabel?: string;
   statusText?: string;
   style?: unknown;
+  ListHeaderComponent?: React.ReactNode;
+  data?: unknown[];
 }>;
 
 function collectNodes(root: React.ReactNode): UiNode[] {
@@ -176,6 +181,24 @@ describe('FeedbackCarousel component', () => {
 
     const allText = collectNodes(element).map(n => React.Children.toArray(n.props.children).join('')).join(' ');
     expect(allText).toContain('저장된 피드백이 없어요');
+  });
+
+  test('new coaching cards are content-driven and suppress historical rubric cards', () => {
+    const answer: AnswerGenerationOutput = { schema_version: '1.1', status: 'ready',
+      answer: 'We take our dog to a cafe on weekends.', question_alignment: 'needs_redirect',
+      feedback_cards: [{ type: 'core_diagnosis', title_ko: '먼저 질문', message_ko: '질문은 집에서 보낸 하루인데 답은 평소 주말이에요.' },
+        { type: 'corrections', title_ko: '표현', corrections: [{ original: 'I grew a dog', improved: 'I have a dog', reason_ko: '기르는 의미' }] }],
+      expressions: [{ english_expression: 'on weekends', meaning_ko: '주말마다',
+        usage_example: 'We take our dog to a cafe on weekends.', source_type: 'ai_suggested_expression' }] };
+    const render = () => { mockHookCursor = 0; return FeedbackCarousel({ analysis: sampleAnalysis, answer }) as React.ReactElement; };
+    let tree = render();
+    expect(renderedText(tree)).toContain('1 / 2');
+    expect(renderedText(tree)).toContain('질문은 집에서 보낸 하루');
+    expect(renderedText(tree)).not.toContain('질문 적합도');
+    expect(renderedText(tree)).not.toContain(answer.answer);
+    findByTestId(tree, 'feedback-next-btn')?.props.onPress?.();
+    tree = render();
+    expect(renderedText(tree)).toContain('I have a dog');
   });
 });
 
@@ -369,27 +392,51 @@ test('saved practice offers a fresh ready attempt while keeping the same script 
   let tree = render();
   const hiddenScript = findByTestId(tree, 'practice-script-text');
   expect(hiddenScript?.props.children).toBe(props.script.content);
-  expect(findByTestId(tree, 'practice-script-overlay')).toBeDefined();
-  let panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
-  let controls = RecorderPanel(panel.props as any) as React.ReactElement;
-  expect(findByTestId(controls, 'practice-repeat')?.props.label).toBe('한 번 더 연습');
-  expect(findByTestId(controls, 'record-start')).toBeUndefined();
-  expect(collectNodes(controls).find(n => n.type === AudioPlayback)?.props.asset).toBe(savedAsset);
-  findByTestId(tree, 'practice-toggle-script')?.props.onPress?.();
+  expect(findByTestId(tree, 'practice-script-overlay')).toBeUndefined();
+  expect(findByTestId(tree, 'practice-completed-counts')).toBeDefined();
+  let playback = collectNodes(tree).find(n => n.type === AudioPlayback)!;
+  expect(playback.props.asset).toBe(savedAsset);
+  expect(findByTestId(playback.props.compactActions as React.ReactElement, 'practice-repeat')?.props.label).toBe('한 번 더');
+  expect(findByTestId(playback.props.leadingCompactAction as React.ReactElement, 'practice-completed-script')?.props.label).toBe('대본');
+  mockHookCursor = 0;
+  const row = AudioPlayback(playback.props as any) as React.ReactElement;
+  expect(['대본', '듣기', '한 번 더'].every(label => collectNodes(row).some(n => n.props.label === label))).toBe(true);
+  findByTestId(playback.props.leadingCompactAction as React.ReactElement, 'practice-completed-script')?.props.onPress?.();
   tree = render();
   expect(findByTestId(tree, 'practice-script-text')?.props.children).toBe(hiddenScript?.props.children);
   expect(findByTestId(tree, 'practice-script-overlay')).toBeUndefined();
-  const toggleStyle = findByTestId(tree, 'practice-toggle-script')?.props.style as any;
-  expect(toggleStyle.position).toBe('absolute');
-  panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
-  controls = RecorderPanel(panel.props as any) as React.ReactElement;
-  await findByTestId(controls, 'practice-repeat')?.props.onPress?.();
+  playback = collectNodes(tree).find(n => n.type === AudioPlayback)!;
+  findByTestId(playback.props.compactActions as React.ReactElement, 'practice-repeat')?.props.onPress?.();
+  await Promise.resolve();
   expect(discard).toHaveBeenCalledTimes(1);
   tree = render();
   expect(findByTestId(tree, 'practice-script-overlay')).toBeDefined();
-  panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
+  const panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
   expect(panel.props).toMatchObject({ scriptVisible: false, statusText: '말하기 준비' });
   expect(mockPracticeDraft.start).not.toHaveBeenCalled();
+});
+
+test('answer notes default to Korean topic cards and enter one-answer-at-a-time detail context', () => {
+  const items = [
+    { id: 'a1', note_id: 'n1', topic: 'home', prompt_en: 'Question one', transcript_raw: 'Answer one',
+      created_at: '2026-09-27', reading_count: 2, speaking_count: 1, answer_generation_json: '{}' },
+    { id: 'a2', note_id: 'n1', topic: 'home', prompt_en: 'Question two', transcript_raw: 'Answer two',
+      created_at: '2026-09-26', reading_count: 1, speaking_count: 3, answer_generation_json: '{}' },
+    { id: 'a3', note_id: 'n2', topic: 'travel', prompt_en: 'Travel question', transcript_raw: 'Travel answer',
+      created_at: '2026-09-25', reading_count: 0, speaking_count: 1, answer_generation_json: '{}' },
+  ];
+  mockHookValues = [items, false, false, '', false, false, 'topic', 'recent', []]; mockHookCursor = 0;
+  const onSelectNote = jest.fn();
+  const tree = NotesListScreen({ db: {} as any, userId: 'u1', active: true, refresh: 0,
+    onSelectNote, onGoHome: jest.fn() }) as React.ReactElement;
+  const list = collectNodes(tree).find(n => n.type === 'FlatList')!;
+  expect(list.props.data).toEqual([]);
+  const header = list.props.ListHeaderComponent as React.ReactElement;
+  expect(renderedText(header)).toContain('집');
+  expect(renderedText(header)).toContain('읽기 3회 · 말하기 4회');
+  expect(renderedText(header)).not.toContain('Question one');
+  findByTestId(header, 'notes-topic-home')?.props.onPress?.();
+  expect(onSelectNote).toHaveBeenCalledWith('n1', 'a1', ['a1', 'a2']);
 });
 
 test('answer detail keeps practice in its script section without replacing the page header', () => {

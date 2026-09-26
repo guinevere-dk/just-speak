@@ -6,12 +6,13 @@ import { saveAnswerPractice } from '../../data/answerLearning';
 import { RegisterLeaveGuard } from '../../services/recordingDraft';
 import { confirmRecordingLeave, useRecordingDraft } from '../../ui/useRecordingDraft';
 import { RecorderPanel } from '../../ui/RecorderPanel';
+import { AudioPlayback } from '../../ui/AudioPlayback';
 import { ActionButton, Icon } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 
-export function AnswerPractice({ db, recordId, script, active, registerLeaveGuard, onSaved, onExit }: {
+export function AnswerPractice({ db, recordId, script, active, registerLeaveGuard, onSaved, onExit, readingCount = 0, speakingCount = 0 }: {
   db: IDatabase; recordId: string; script: AnswerVersion; active: boolean; registerLeaveGuard: RegisterLeaveGuard;
-  onSaved: () => Promise<void>; onExit?: () => void;
+  onSaved: () => Promise<void>; onExit?: () => void; readingCount?: number; speakingCount?: number;
 }) {
   const [visible, setVisible] = useState(false);
   const [message, setMessage] = useState('');
@@ -28,7 +29,7 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
     try {
       await saveAnswerPractice(db, recordId, script.id, completed.asset, completed.scriptWasVisibleDuringRecording);
       draft.markCommitted();
-      setMessage(completed.scriptWasVisibleDuringRecording ? '읽기 1회를 기록했어요.' : '말하기 1회를 기록했어요.');
+      setMessage('');
       await onSaved();
     } catch {
       Alert.alert('연습을 저장하지 못했어요', '녹음은 남아 있어요. 저장을 다시 눌러 주세요.');
@@ -69,7 +70,7 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
         <Text style={[styles.scriptText, !visible && styles.scriptBlurred]} aria-hidden={!visible} testID="practice-script-text">
           {script.content}
         </Text>
-        {!visible ? (
+        {state.committed ? null : !visible ? (
           <View style={styles.blurOverlay} testID="practice-script-overlay">
             <ActionButton label="대본 보기" variant="secondary" icon="eye" onPress={toggleScript}
               testID="practice-toggle-script"
@@ -84,13 +85,23 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
         )}
       </View>
 
-      {message ? (
+      {message && !state.committed ? (
         <View style={styles.messageBanner}>
           <Text style={styles.messageText} accessibilityLiveRegion="polite">{message}</Text>
         </View>
       ) : null}
 
-      <RecorderPanel
+      {state.committed && state.asset ? <>
+        <Text style={styles.completedSummary} testID="practice-completed-counts">
+          말하기 {speakingCount}회 · 읽기 {readingCount}회
+        </Text>
+        <AudioPlayback asset={state.asset} active={active && !saving}
+          leadingCompactAction={<ActionButton label="대본" icon={visible ? 'eye-off' : 'eye'}
+            variant="secondary" onPress={toggleScript} testID="practice-completed-script" style={styles.completedAction} />}
+          compactActions={<ActionButton label="한 번 더" icon="rotate-ccw" variant="primary"
+            onPress={() => void repeatPractice()} testID="practice-repeat" style={styles.completedAction} />}
+        />
+      </> : <RecorderPanel
         draft={draft}
         state={state}
         active={active}
@@ -101,8 +112,7 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
         showReadyMeter
         inline
         onCompleted={save}
-        onRepeatPractice={repeatPractice}
-      />
+      />}
 
       {state.phase === 'recorded' && !state.committed ? (
         <ActionButton
@@ -167,4 +177,6 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontWeight: '700',
   },
+  completedSummary: { ...type.small, color: colors.ink, fontWeight: '700' },
+  completedAction: { flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 4 },
 });
