@@ -1,0 +1,116 @@
+import { IDatabase } from './databaseInterface';
+import { AnswerVersion, AudioAsset, PracticeAttempt, QuestionLearningRecord } from '../domain/types';
+import { createAnswerVersion, createAudioAsset } from './repository';
+import { TOPIC_DISPLAY } from './topics';
+
+export const topicLabel = (topic: string) => TOPIC_DISPLAY.find(t => t.id === topic)?.labelKo || topic;
+
+export interface AnswerItem extends QuestionLearningRecord {
+  topic: string; title_ko: string; prompt_en: string; meaning_ko: string; variant_version: number;
+  reading_count: number; speaking_count: number;
+}
+export type AnswerSort = 'recent' | 'least' | 'most';
+export async function getAnswerItems(db: IDatabase, userId: string): Promise<AnswerItem[]> {
+  return db.getAllAsync<AnswerItem>(`SELECT r.*, f.topic,f.title_ko,v.prompt_en,v.meaning_ko,v.variant_version,
+    (SELECT COUNT(*) FROM answer_practice_attempts o JOIN practice_attempts a ON a.id=o.attempt_id
+      JOIN practice_sessions s ON s.id=a.session_id WHERE o.learning_record_id=r.id AND s.type='reading') reading_count,
+    (SELECT COUNT(*) FROM answer_practice_attempts o JOIN practice_attempts a ON a.id=o.attempt_id
+      JOIN practice_sessions s ON s.id=a.session_id WHERE o.learning_record_id=r.id AND s.type='speaking') speaking_count
+    FROM question_learning_records r JOIN user_question_notes n ON n.id=r.note_id
+    JOIN question_families f ON f.id=n.family_id JOIN question_variants v ON v.id=r.question_variant_id
+    WHERE n.user_id=? ORDER BY r.created_at DESC,r.id DESC`, [userId]);
+}
+export function filterAnswers(items: AnswerItem[], search: string, topic: string | null, sort: AnswerSort): AnswerItem[] {
+  const query = search.trim().toLocaleLowerCase();
+  return items.filter(item => (!topic || item.topic === topic) && (!query ||
+    [item.title_ko, item.topic, topicLabel(item.topic), item.prompt_en, item.transcript_raw, ...structuredExpressions(item).flatMap(e => [e.expression, e.meaning])]
+      .some(text => text.toLocaleLowerCase().includes(query)))).sort((a, b) => {
+        const count = a.reading_count + a.speaking_count - b.reading_count - b.speaking_count;
+        return (sort === 'least' ? count : sort === 'most' ? -count : 0) || b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id);
+      });
+}
+export async function registerAnswerScript(db: IDatabase, record: QuestionLearningRecord) {
+  if (record.answer_version_id) await db.runAsync(`INSERT OR IGNORE INTO submitted_answer_scripts
+    (answer_version_id,learning_record_id,note_id) VALUES (?,?,?)`, [record.answer_version_id, record.id, record.note_id]);
+}
+export async function getSelectedAnswerScript(db: IDatabase, recordId: string): Promise<AnswerVersion | null> {
+  return db.getFirstAsync<AnswerVersion>(`SELECT v.* FROM submitted_answer_selections s JOIN answer_versions v ON v.id=s.answer_version_id
+    WHERE s.learning_record_id=?`, [recordId]);
+}
+export async function selectAnswerScript(db: IDatabase, recordId: string, versionId: string) {
+  await db.runAsync(`INSERT INTO submitted_answer_selections VALUES (?,?,?) ON CONFLICT(learning_record_id)
+    DO UPDATE SET answer_version_id=excluded.answer_version_id,updated_at=excluded.updated_at`, [recordId, versionId, new Date().toISOString()]);
+}
+export async function addAnswerScript(db: IDatabase, record: QuestionLearningRecord, content: string) {
+  // createAnswerVersion owns its own transaction. An unselected version left after an error is harmless.
+  const version = await createAnswerVersion(db, record.note_id, content, 'user_written', 'simple', false);
+  await db.runAsync('INSERT INTO submitted_answer_scripts VALUES (?,?,?)', [version.id, record.id, record.note_id]);
+  return version;
+}
+export interface AnswerAttempt extends PracticeAttempt { type: 'reading' | 'speaking' }
+export async function getAnswerAttempts(db: IDatabase, recordId: string): Promise<AnswerAttempt[]> {
+  return db.getAllAsync<AnswerAttempt>(`SELECT a.*,s.type FROM answer_practice_attempts o JOIN practice_attempts a ON a.id=o.attempt_id
+    JOIN practice_sessions s ON s.id=a.session_id WHERE o.learning_record_id=? ORDER BY a.completed_at DESC,a.id DESC`, [recordId]);
+}
+/** No AI dependency. One verified completed recording, one atomic ledger entry, one classification. */
+export async function saveAnswerPractice(db: IDatabase, recordId: string, versionId: string, audio: AudioAsset, scriptWasVisible: boolean): Promise<PracticeAttempt> {
+  if (audio.state !== 'verified' || !audio.duration_ms || audio.duration_ms <= 0 || audio.file_size_bytes <= 0 || audio.category !== 'practice_speaking') throw new Error('INVALID_PRACTICE_AUDIO');
+  const key = 'practice:' + audio.id;
+  return db.withExclusiveTransactionAsync(async txn => {
+    const existing = await txn.getFirstAsync<PracticeAttempt & { learning_record_id: string }>(`SELECT a.*,o.learning_record_id FROM practice_attempts a
+      JOIN answer_practice_attempts o ON o.attempt_id=a.id WHERE a.idempotency_key=?`, [key]);
+    if (existing) {
+      if (existing.learning_record_id !== recordId || existing.answer_version_id !== versionId || existing.audio_asset_id !== audio.id) throw new Error('PRACTICE_OWNER_MISMATCH');
+      return existing;
+    }
+    const record = await txn.getFirstAsync<QuestionLearningRecord & { prompt_en: string; variant_version: number }>(`SELECT r.*,v.prompt_en,v.variant_version
+      FROM question_learning_records r JOIN question_variants v ON v.id=r.question_variant_id
+      JOIN user_question_notes n ON n.id=r.note_id AND n.family_id=v.family_id
+      JOIN submitted_answer_selections c ON c.learning_record_id=r.id AND c.answer_version_id=? WHERE r.id=?`, [versionId, recordId]);
+    if (!record) throw new Error('PRACTICE_OWNER_MISMATCH');
+    const type = scriptWasVisible ? 'reading' : 'speaking', now = new Date().toISOString();
+    let session = type === 'reading' ? await txn.getFirstAsync<{ id: string }>(`SELECT s.id FROM practice_sessions s JOIN answer_practice_sessions o ON o.session_id=s.id
+      WHERE o.learning_record_id=? AND s.answer_version_id=? AND s.type='reading' AND s.status IN ('in_progress','paused')`, [recordId, versionId]) : null;
+    if (!session) {
+      session = { id: 'session_' + audio.id };
+      await txn.runAsync('INSERT INTO practice_sessions VALUES (?,?,?,?,?,?,?,?)', [session.id, record.note_id, versionId, type, type === 'reading' ? 10 : 1, 'in_progress', now, now]);
+      await txn.runAsync('INSERT INTO answer_practice_sessions VALUES (?,?,?)', [session.id, recordId, versionId]);
+    }
+    const rounds = await txn.getFirstAsync<{ n: number }>('SELECT COALESCE(MAX(round_number),0) n FROM practice_attempts WHERE session_id=?', [session.id]);
+    const round = (rounds?.n || 0) + 1;
+    if (round > (type === 'reading' ? 10 : 1)) throw new Error('SESSION_ALREADY_COMPLETED');
+    await createAudioAsset(txn, audio);
+    const attempt: PracticeAttempt = { id: 'attempt_' + audio.id, session_id: session.id, round_number: round,
+      completion_id: 'completion_' + audio.id, idempotency_key: key, question_variant_id: record.question_variant_id,
+      prompt_snapshot: record.prompt_en, variant_version: record.variant_version, answer_version_id: versionId,
+      audio_asset_id: audio.id, help_level: scriptWasVisible ? 'full' : 'hidden', script_opened: scriptWasVisible ? 1 : 0, self_confirmed: 1, completed_at: now };
+    await txn.runAsync(`INSERT INTO practice_attempts (id,session_id,round_number,completion_id,idempotency_key,question_variant_id,prompt_snapshot,
+      variant_version,answer_version_id,audio_asset_id,help_level,script_opened,self_confirmed,completed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [attempt.id,session.id,round,attempt.completion_id,key,record.question_variant_id,record.prompt_en,record.variant_version,versionId,audio.id,attempt.help_level,attempt.script_opened,1,now]);
+    await txn.runAsync('INSERT INTO answer_practice_attempts VALUES (?,?,?)', [attempt.id,session.id,recordId]);
+    await txn.runAsync('UPDATE practice_sessions SET status=?,updated_at=? WHERE id=?', [round === (type === 'reading' ? 10 : 1) ? 'completed' : 'in_progress', now, session.id]);
+    return attempt;
+  });
+}
+export interface VocabularySource { recordId: string; noteId: string; topic: string; question: string; date: string; example: string; mock: boolean }
+export interface VocabularyItem { key: string; expression: string; meaning: string; sources: VocabularySource[] }
+export function structuredExpressions(item: AnswerItem): VocabularyItem[] {
+  let output: any; try { output = JSON.parse(item.answer_generation_json); } catch { return []; }
+  if (output?.schema_version !== '1.0' || output.status !== 'ready' || !Array.isArray(output.expressions)) return [];
+  return output.expressions.filter((e: any) => typeof e?.english_expression === 'string' && e.english_expression.trim() && typeof e.meaning_ko === 'string' && e.meaning_ko.trim()
+    && (e.source_type === 'user_actual_expression' || e.source_type === 'ai_suggested_expression'))
+    .map((e: any) => ({ key: JSON.stringify([e.english_expression.trim().toLocaleLowerCase(), e.meaning_ko.trim()]),
+      expression: e.english_expression.trim(), meaning: e.meaning_ko.trim(), sources: [{ recordId: item.id, noteId: item.note_id,
+        topic: item.topic, question: item.prompt_en, date: item.created_at, example: typeof e.usage_example === 'string' ? e.usage_example : '',
+        mock: output.provider_metadata?.provider === 'gateway_mock' }] }));
+}
+export function collectVocabulary(items: AnswerItem[]): VocabularyItem[] {
+  const entries = new Map<string, VocabularyItem>();
+  for (const item of items) for (const entry of structuredExpressions(item)) {
+    const previous = entries.get(entry.key);
+    if (previous) {
+      for (const source of entry.sources) if (!previous.sources.some(s => s.recordId === source.recordId && s.example === source.example)) previous.sources.push(source);
+    } else entries.set(entry.key, entry);
+  }
+  return [...entries.values()];
+}

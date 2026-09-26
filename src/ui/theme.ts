@@ -1,7 +1,7 @@
 export const colors = {
-  canvas: '#F7F8FA', surface: '#FFFFFF', ink: '#202735', muted: '#566174',
-  line: '#DCE1E8', primary: '#4548B8', soft: '#ECEEFA', danger: '#B42335',
-  dangerSoft: '#FFF0F1', success: '#24745B', disabled: '#E2E5EC',
+  canvas: '#FAF6EF', surface: '#FFFCF7', ink: '#302B27', muted: '#71645A',
+  line: '#E4D9CC', primary: '#A4402C', soft: '#F8E4D7', danger: '#AA382E',
+  dangerSoft: '#FCE8DE', success: '#386A50', disabled: '#E8DED3',
 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 export const radius = 12;

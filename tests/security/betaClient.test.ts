@@ -36,7 +36,7 @@ test('missing credential blocks ASR before native upload and both JSON operation
 test('client accepts only allowlisted errors, hides raw diagnostics and persists revoked status without exposing token',async () => {
   const rejected=jest.fn().mockResolvedValue(undefined);
   const transport=new GatewayTransport({gatewayBaseUrl:'http://localhost:3000',onAccessRejected:rejected});
-  await expect(transport.decode(403,JSON.stringify({error_code:'AUTH_REVOKED',message:'SQL and raw upstream payload',stack:'secret'}))).rejects.toMatchObject({code:'AUTH_REVOKED',message:'이 베타 접속 코드는 더 이상 사용할 수 없습니다.'});
+  await expect(transport.decode(403,JSON.stringify({error_code:'AUTH_REVOKED',message:'SQL and raw upstream payload',stack:'secret'}))).rejects.toMatchObject({code:'AUTH_REVOKED',message:'베타 이용 권한이 종료됐어요. 저장된 학습 기록은 계속 볼 수 있어요.'});
   expect(rejected).toHaveBeenCalledWith('revoked');
   await expect(transport.decode(500,'<html>raw error</html>')).rejects.toMatchObject({code:'CONNECTION_ERROR'});
   expect(() => new GatewayTransport({gatewayBaseUrl:'http://example.com'}).url('/api/v1/access')).toThrow(GatewayError);

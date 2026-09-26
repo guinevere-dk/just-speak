@@ -8,6 +8,11 @@
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.justspeak.app",
+      "intentFilters": [{
+        "action": "VIEW", "autoVerify": true,
+        "category": ["BROWSABLE", "DEFAULT"],
+        "data": [{ "scheme": "https", "host": "just-speak-beta-gateway.onrender.com", "path": "/activate" }]
+      }],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

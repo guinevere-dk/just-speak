@@ -14,6 +14,7 @@
     "beta:token:create": "node -r ts-node/register scripts/betaToken.ts create",
     "beta:token:list": "node -r ts-node/register scripts/betaToken.ts list",
     "beta:token:revoke": "node -r ts-node/register scripts/betaToken.ts revoke",
+    "beta:invitation:create": "node -r ts-node/register scripts/betaInvitation.ts",
     "review:stage2": "npx ts-node scripts/runHumanReviewServer.ts"
   },
   "dependencies": {

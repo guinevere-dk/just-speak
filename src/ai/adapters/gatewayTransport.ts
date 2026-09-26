@@ -28,7 +28,7 @@ export class GatewayTransport {
     try { data=JSON.parse(body); } catch { throw new GatewayError(status>=200 && status<300?'INVALID_UPSTREAM_OUTPUT':'CONNECTION_ERROR'); }
     if (status<200 || status>=300) {
       const code=isGatewayErrorCode(data?.error_code)?data.error_code:'CONNECTION_ERROR';
-      if (code==='AUTH_INVALID' || code==='AUTH_REVOKED') {
+      if (code==='AUTH_INVALID' || code==='AUTH_REVOKED' || code==='AUTH_EXPIRED') {
         const mark=this.config.onAccessRejected || ((state: 'invalid'|'revoked') => require('../../services/betaCredentialStore').betaCredentialStore.markInvalid(state));
         await mark(code==='AUTH_REVOKED'?'revoked':'invalid');
       }

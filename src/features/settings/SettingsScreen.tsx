@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { Icon, PageScroll, Screen, ScreenHeader, ui } from '../../ui/primitives';
 import { colors, layoutForWindow, space, type } from '../../ui/theme';
@@ -19,6 +19,8 @@ interface SettingsScreenProps {
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferences, activeFamilies, onPreferenceChange }) => {
   const [saving, setSaving] = useState(false);
+  const [developerTools, setDeveloperTools] = useState(false);
+  const versionTaps = useRef({ count: 0, time: 0 });
   const { width, fontScale } = useWindowDimensions();
   const { stack } = layoutForWindow(width, fontScale);
   const disclosure = useAiDisclosure(true);
@@ -88,8 +90,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
           </View>
           {message ? <Text style={styles.message}>{message}</Text> : null}
         </View>
-        <Text style={styles.groupTitle}>베타 연결</Text>
-        <BetaAccessSection />
         <Text style={styles.groupTitle}>개인정보·데이터</Text>
         <TouchableOpacity style={ui.section} accessibilityRole="button" testID="settings-ai-data-disclosure"
           accessibilityLabel="AI 데이터 처리 안내 열기"
@@ -101,6 +101,20 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
           <Text style={styles.sectionTitle}>학습 데이터</Text>
           <Text style={styles.description}>질문노트와 녹음은 이 기기에 저장됩니다.</Text>
         </View>
+        <Text style={styles.groupTitle}>앱 정보</Text>
+        <TouchableOpacity style={ui.section} accessibilityRole="button" accessibilityLabel="앱 버전" testID="app-version"
+          onPress={() => {
+            const now = Date.now();
+            versionTaps.current = { count: now - versionTaps.current.time > 4000 ? 1 : versionTaps.current.count + 1, time: now };
+            if (versionTaps.current.count >= 7) { setDeveloperTools(value => !value); versionTaps.current.count = 0; }
+          }}>
+          <Text style={styles.sectionTitle}>그냥 말해</Text><Text style={styles.description}>1.0.0 · 비공개 베타</Text>
+        </TouchableOpacity>
+        {developerTools ? <View testID="developer-tools">
+          <Text style={styles.groupTitle}>개발 도구</Text>
+          <Text style={styles.description}>이 화면은 이용 권한을 부여하지 않습니다. 모든 요청은 서버에서 인증과 한도를 확인합니다.</Text>
+          <BetaAccessSection />
+        </View> : null}
       </PageScroll>
     </Screen>
   );

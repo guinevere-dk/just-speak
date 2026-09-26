@@ -429,6 +429,8 @@ export async function executeLearningPipeline(
       };
 
       await saveQuestionLearningRecord(txn, learningRecord);
+      await txn.runAsync('INSERT INTO submitted_answer_scripts (answer_version_id,learning_record_id,note_id) VALUES (?,?,?)',
+        [answerVersion.id, learningRecord.id, note.id]);
 
       return {
         note,

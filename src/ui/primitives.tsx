@@ -62,22 +62,22 @@ export function ActionButton({ label, icon, variant = 'primary', busy = false, d
   </TouchableOpacity>;
 }
 
-export function RecordingControl({ recording, ready = false, busy = false, seconds, onPress, testID }: {
-  recording: boolean; ready?: boolean; busy?: boolean; seconds: number; onPress: () => void; testID?: string;
+export function RecordingControl({ recording, paused = false, ready = false, busy = false, seconds, onPress, testID }: {
+  recording: boolean; paused?: boolean; ready?: boolean; busy?: boolean; seconds: number; onPress: () => void; testID?: string;
 }) {
   const { height } = useWindowDimensions();
   const label = recording ? '녹음 마치기' : ready ? '다시 녹음' : '녹음 시작';
   const time = `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${Math.floor(seconds % 60).toString().padStart(2, '0')}`;
   return <View style={[ui.recordArea, height < 720 && ui.compactRecordArea]}>
     <Text style={[ui.recordStatus, recording && { color: colors.danger }]} accessibilityLiveRegion="polite">
-      {busy ? recording ? '녹음을 저장하고 있어요...' : '녹음을 준비하고 있어요...' : recording ? '녹음 중' : ready ? '녹음 완료' : '편하게 말해 보세요'}
+      {busy ? recording ? '녹음을 저장하고 있어요...' : '녹음을 준비하고 있어요...' : paused ? '일시정지됨' : recording ? '녹음 중' : ready ? '녹음 완료' : '편하게 말해 보세요'}
     </Text>
     <Text style={ui.timer} accessibilityLabel={`녹음 시간 ${time}`}>{time}</Text>
     <TouchableOpacity onPress={onPress} disabled={busy} testID={testID} accessibilityRole="button"
       accessibilityLabel={label} accessibilityState={{ disabled: busy, busy }}
       style={[ui.recordButton, ready && ui.recordReady, recording && ui.recordActive, busy && ui.disabled]}>
       {busy ? <ActivityIndicator color={colors.primary} /> :
-        <Icon name={recording ? 'square' : ready ? 'rotate-ccw' : 'mic'} size={32} color={ready ? colors.primary : colors.surface} />}
+          <Icon name={recording ? 'square' : ready ? 'rotate-ccw' : 'mic'} size={32} color={recording ? colors.surface : ready ? colors.primary : colors.surface} />}
     </TouchableOpacity>
     <Text style={ui.recordLabel}>{label}</Text>
   </View>;

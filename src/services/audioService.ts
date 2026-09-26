@@ -16,6 +16,7 @@ import { QuestionSpeechService } from './questionSpeechService';
 export const DOCUMENT_RECORDING_OPTIONS: RecordingOptions = {
   ...RecordingPresets.HIGH_QUALITY,
   directory: 'document',
+  isMeteringEnabled: true,
 };
 
 /**
@@ -60,6 +61,8 @@ export class AudioService {
   private static recorder: any = null;
   private static activePlayer: AudioPlayer | null = null;
   private static recordingStartTime: number = 0;
+  private static recordingError = false;
+  private static recordingListener: { remove(): void } | null = null;
 
   static async requestMicPermission(): Promise<boolean> {
     const current = await getRecordingPermissionsAsync();
@@ -87,21 +90,47 @@ export class AudioService {
     await setAudioModeAsync({
       allowsRecording: true,
       playsInSilentMode: true,
+      allowsBackgroundRecording: false,
     });
 
-    if (this.recorder) {
-      try {
-        await this.recorder.stop();
-      } catch {
-        // ignore
-      }
-    }
+    this.stopPlayback();
+    if (this.recorder) await this.discardRecording();
 
     const platformOptions = resolvePlatformRecordingOptions(DOCUMENT_RECORDING_OPTIONS);
     this.recorder = new AudioModule.AudioRecorder(platformOptions);
-    await this.recorder.prepareToRecordAsync(DOCUMENT_RECORDING_OPTIONS);
-    this.recordingStartTime = Date.now();
+    this.recordingError = false;
+    this.recordingListener = this.recorder.addListener?.('recordingStatusUpdate', (event: { hasError: boolean }) => {
+      if (event.hasError) this.recordingError = true;
+    }) ?? null;
+    try {
+      await this.recorder.prepareToRecordAsync(platformOptions);
+      this.recordingStartTime = Date.now();
+      this.recorder.record();
+    } catch (error) { await this.discardRecording(); throw error; }
+  }
+
+  static getRecordingState(): { durationMillis: number; metering?: number; isRecording: boolean; canRecord: boolean; hasError: boolean } {
+    const state = this.recorder?.getStatus?.();
+    return { durationMillis: state?.durationMillis ?? 0, metering: state?.metering,
+      isRecording: state?.isRecording ?? false, canRecord: state?.canRecord ?? false, hasError: this.recordingError };
+  }
+  static async pauseRecording(): Promise<void> {
+    if (!this.recorder || this.recordingError) throw new Error('NO_ACTIVE_RECORDER');
+    this.recorder.pause();
+  }
+  static async resumeRecording(): Promise<void> {
+    if (!this.recorder || this.recordingError || !await this.hasMicPermission()) throw new Error('PERMISSION_DENIED');
     this.recorder.record();
+  }
+  static async discardRecording(): Promise<void> {
+    const recorder = this.recorder;
+    if (!recorder) return;
+    this.recorder = null;
+    this.recordingListener?.remove(); this.recordingListener = null;
+    try { await recorder.stop(); } catch { /* A failed native recorder can still be released. */ }
+    const uri = recorder.uri;
+    recorder.release?.(); this.recordingStartTime = 0;
+    if (uri) await FileStorageService.deleteFileSafe(uri);
   }
 
   static async stopRecordingAndVerify(category: 'initial_story' | 'practice_speaking'): Promise<AudioAsset> {
@@ -112,12 +141,13 @@ export class AudioService {
     const status = typeof this.recorder.getStatus === 'function' ? this.recorder.getStatus() : null;
     const statusMs = status?.durationMillis;
     const currentTimeMs = typeof this.recorder.currentTime === 'number' ? Math.round(this.recorder.currentTime * 1000) : 0;
-    const wallClockMs = this.recordingStartTime > 0 ? Date.now() - this.recordingStartTime : 0;
-    const calculatedDuration = Math.max(statusMs || 0, currentTimeMs || 0, wallClockMs || 0);
-    const duration_ms = Math.max(calculatedDuration, 100);
+    const duration_ms = statusMs ?? currentTimeMs;
+    if (this.recordingError || duration_ms <= 0) throw new Error('RECORDING_FILE_INVALID_OR_EMPTY');
 
     await this.recorder.stop();
     const uri = this.recorder.uri;
+    this.recordingListener?.remove(); this.recordingListener = null;
+    this.recorder.release?.();
     this.recorder = null;
     this.recordingStartTime = 0;
 
@@ -127,6 +157,7 @@ export class AudioService {
 
     const verification = await FileStorageService.verifyRecordedFile(uri);
     if (!verification.exists || verification.sizeBytes <= 0) {
+      await FileStorageService.deleteFileSafe(uri);
       throw new Error('RECORDING_FILE_INVALID_OR_EMPTY');
     }
 
@@ -188,6 +219,7 @@ export class AudioService {
   }
 
   static async playAudio(fileUri: string): Promise<AudioPlayer> {
+    if (this.recorder) throw new Error('RECORDING_IN_PROGRESS');
     const exists = await FileStorageService.checkFileExists(fileUri);
     if (!exists) {
       throw new Error('FILE_MISSING_ON_DISK');

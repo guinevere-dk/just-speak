@@ -14,8 +14,9 @@ import { IDatabase } from './databaseInterface';
 import { SCHEMA_SQL } from './schema';
 import { RECALL_ANALYSIS_SCHEMA_SQL } from './recallAnalysisSchema';
 import { seedDatabase } from './seedData';
+import { ANSWER_OWNERSHIP_SCHEMA_SQL, ANSWER_OWNERSHIP_BACKFILL_SQL } from './answerOwnershipSchema';
 
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 6;
 
 export interface MigrationResult {
   previousVersion: number;
@@ -167,6 +168,14 @@ export async function migrateDatabase(db: IDatabase): Promise<MigrationResult> {
   }
 
   // Content additions do not need a schema-version bump. Preserve existing rows.
+  if (previousVersion < 6) {
+    await db.withExclusiveTransactionAsync(async txn => {
+      await txn.execAsync(ANSWER_OWNERSHIP_SCHEMA_SQL);
+      await txn.execAsync(ANSWER_OWNERSHIP_BACKFILL_SQL);
+      await txn.execAsync('PRAGMA user_version = 6;');
+    });
+    actionsApplied.push('answer_ownership_added_without_rewriting_legacy');
+  }
   await seedDatabase(db);
 
   // 5. Update PRAGMA user_version to current version

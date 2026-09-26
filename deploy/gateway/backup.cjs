@@ -6,12 +6,13 @@ const path = require('path');
 const crypto = require('crypto');
 const Database = require('better-sqlite3');
 const tables = ['beta_tokens', 'upstream_attempts', 'usage_windows'];
+const activationTables = ['beta_activations', 'beta_install_sessions', ...tables].sort();
 function verifyStore(file) {
   const db = new Database(file, { readonly: true, fileMustExist: true });
   try {
     if (db.pragma('application_id', { simple: true }) !== 0x4a4d4247) throw new Error('Wrong store');
     const actual = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(row => row.name);
-    if (JSON.stringify(actual) !== JSON.stringify(tables)) throw new Error('Wrong schema');
+    if (![tables, activationTables].some(expected => JSON.stringify(actual) === JSON.stringify(expected))) throw new Error('Wrong schema');
     if (db.pragma('integrity_check', { simple: true }) !== 'ok' || db.pragma('foreign_key_check').length) throw new Error('Store integrity failed');
     return { status: 'verified' };
   } finally { db.close(); }

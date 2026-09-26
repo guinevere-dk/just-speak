@@ -148,6 +148,6 @@ describe('P3 recall analysis: durable stages and historical provenance', () => {
     expect(p.practiceAnalysisProvider.analyzePractice).not.toHaveBeenCalled();
     const source=require('fs').readFileSync(require('path').join(__dirname,'../src/features/notes/NoteDetailScreen.tsx'),'utf8');
     expect(source.slice(source.indexOf('const loadData'),source.indexOf('const handleRequestRecallAnalysis'))).not.toContain('executeRecallAnalysisPipeline');
-    expect(source.match(/await executeRecallAnalysisPipeline/g)).toHaveLength(1);
+    expect(source).not.toContain('executeRecallAnalysisPipeline');
   });
 });

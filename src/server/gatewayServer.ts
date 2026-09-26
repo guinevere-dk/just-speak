@@ -13,6 +13,8 @@ import { ServerOpenAiGptTranscribeProvider, ServerOpenAiLunaAnswerGenerationProv
 export interface GatewayServerOptions {
   upstreamMode: 'mock' | 'live'; safety?: BetaSafetyConfig; store?: BetaStore;
   openAiKey?: string; isLiveCallAuthorized?: boolean; onLog?: (entry: string) => void;
+  /** Public release signer fingerprints, never private signing keys. */
+  appLinkFingerprints?: string[];
   /** MOCK mode only; tests must honor cancellation. Never accepted by live readiness. */
   mockUpstream?: (operation: BetaOperation, request: any, signal: AbortSignal) => Promise<any>;
 }
@@ -32,6 +34,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
     && (options.upstreamMode === 'mock' || (options.isLiveCallAuthorized === true && Boolean(options.openAiKey?.trim()) && !options.mockUpstream));
   const active = new Map<string,number>(); let globalActive = 0;
   const minuteCounts = new Map<string,{ minute:number; count:number }>();
+  let activationMinute = -1, activationCount = 0, activationActive = 0;
   const handle = async (req: http.IncomingMessage,res: http.ServerResponse) => {
     const requestId='gw_'+randomUUID(), started=Date.now();
     let tokenId: string | undefined, operation: BetaOperation | undefined, acquired=false, dispatched=false, bytes=0;
@@ -46,6 +49,35 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       const path=(req.url||'').split('?')[0];
       if (req.method==='GET' && ['/health','/api/v1/health'].includes(path)) { send(200,{status:'healthy'}); return; }
       if (req.method==='GET' && ['/readiness','/api/v1/readiness'].includes(path)) { const safe=ready(); send(safe?200:503,{status:safe?'ready':'not_ready'}); return; }
+      if (req.method === 'GET' && path === '/.well-known/assetlinks.json') {
+        const fingerprints = options.appLinkFingerprints || [];
+        if (!fingerprints.length || fingerprints.some(f => !/^(?:[A-F0-9]{2}:){31}[A-F0-9]{2}$/.test(f))) { send(404,{error_code:'NOT_FOUND'}); return; }
+        send(200,[{ relation:['delegate_permission/common.handle_all_urls'], target:{ namespace:'android_app', package_name:'com.justspeak.app', sha256_cert_fingerprints:fingerprints } }]); return;
+      }
+      if (req.method === 'GET' && path === '/activate') {
+        res.writeHead(200, { 'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer',
+          'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'", 'X-Content-Type-Options':'nosniff' });
+        res.end('<!doctype html><html lang="ko"><meta name="viewport" content="width=device-width,initial-scale=1"><title>그냥 말해 베타 초대</title><h1>그냥 말해 베타 초대</h1><p>앱을 설치한 뒤 전달받은 초대 링크를 다시 눌러 주세요. 앱이 열리지 않으면 초대 담당자에게 알려 주세요.</p></html>'); return;
+      }
+      if (req.method === 'POST' && path === '/api/v1/activate') {
+        if (!ready()) throw new GatewayError('SERVICE_NOT_READY');
+        const minute = Math.floor(Date.now()/60000);
+        if (activationMinute !== minute) { activationMinute = minute; activationCount = 0; }
+        // Global bound also works behind a proxy without trusting spoofable forwarded IPs.
+        if (++activationCount > 20) throw new GatewayError('RATE_LIMITED');
+        if (activationActive >= 2) throw new GatewayError('CONCURRENCY_LIMIT');
+        if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] || '') || req.headers['content-encoding']) throw new GatewayError('UNSUPPORTED_MEDIA');
+        if (req.headers['content-length'] && Number(req.headers['content-length']) > 1024) throw new GatewayError('REQUEST_TOO_LARGE');
+        activationActive++;
+        try {
+          if (req.headers.expect?.toLowerCase() === '100-continue') res.writeContinue();
+          const raw = await readBoundedBody(req,1024,config!.bodyTimeoutMs);
+          let input: any; try { input = JSON.parse(raw.toString('utf8')); } catch { throw new GatewayError('ACTIVATION_INVALID'); }
+          if (!input || Object.keys(input).length !== 1 || typeof input.reference !== 'string') throw new GatewayError('ACTIVATION_INVALID');
+          const session = store!.redeemActivation(input.reference);
+          send(200,session); outcome='success'; return;
+        } finally { activationActive--; }
+      }
       operation=Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined; const access=path==='/api/v1/access' && req.method==='GET';
       if (!access && (!operation || req.method!=='POST')) { send(404,{error_code:'NOT_FOUND',request_id:requestId}); return; }
       if (!ready()) throw new GatewayError('SERVICE_NOT_READY');

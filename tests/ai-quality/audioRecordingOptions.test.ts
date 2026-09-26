@@ -95,7 +95,7 @@ describe('AudioService Platform Recording Options Resolution', () => {
     expect(resolved.numberOfChannels).toBe(2);
     expect(resolved.bitRate).toBe(128000);
     expect(resolved.directory).toBe('document');
-    expect(resolved.isMeteringEnabled).toBe(false);
+    expect(resolved.isMeteringEnabled).toBe(true);
 
     // Platform-specific fields MUST be hoisted to root for Kotlin MediaRecorder
     expect(resolved.outputFormat).toBe('mpeg4');

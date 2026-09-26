@@ -1,4 +1,5 @@
 import { RECALL_ANALYSIS_SCHEMA_SQL } from './recallAnalysisSchema';
+import { ANSWER_OWNERSHIP_SCHEMA_SQL } from './answerOwnershipSchema';
 
 export const SCHEMA_SQL = `
 PRAGMA foreign_keys = ON;
@@ -150,4 +151,5 @@ CREATE TABLE IF NOT EXISTS question_learning_records (
 CREATE INDEX IF NOT EXISTS idx_learning_records_note_id ON question_learning_records(note_id);
 
 ${RECALL_ANALYSIS_SCHEMA_SQL}
+${ANSWER_OWNERSHIP_SCHEMA_SQL}
 `;

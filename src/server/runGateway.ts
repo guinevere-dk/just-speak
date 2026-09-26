@@ -21,6 +21,7 @@ if (!['mock','live'].includes(requestedMode) || (process.env.BETA_ENV==='product
   else {
     const host=process.env.BETA_BIND_HOST||'127.0.0.1';
     const server=createGatewayServer({upstreamMode:mode,safety,store,
+      appLinkFingerprints: process.env.ANDROID_APP_LINK_SHA256?.split(',').map((value: string) => value.trim()),
       openAiKey:mode==='live'?process.env.OPENAI_API_KEY:undefined,
       isLiveCallAuthorized:mode==='live' && process.env.OPENAI_LIVE_AUTHORIZED==='1'});
     server.listen(port,host,() => console.log(JSON.stringify({event:'gateway_listening',host,port,mode})));

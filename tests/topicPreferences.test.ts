@@ -120,7 +120,7 @@ test('a pre-preference v4 database gains only the settings table and retains its
   try {
     const user = await getOrCreateLocalProfile(db);
     await db.execAsync('DROP TABLE topic_preferences; PRAGMA user_version = 4;');
-    expect((await migrateDatabase(db)).actionsApplied).toEqual(['topic_preferences_created', 'user_version_updated_to_5']);
+    expect((await migrateDatabase(db)).actionsApplied).toEqual(['topic_preferences_created', 'answer_ownership_added_without_rewriting_legacy', 'user_version_updated_to_6']);
     expect(await db.getFirstAsync('SELECT * FROM local_profiles WHERE id = ?;', [user.id])).toEqual(user);
     expect(await loadTopicPreferences(db, user.id)).toEqual({ mode: 'ALL_TOPICS', selectedTopicIds: [] });
     expect((await migrateDatabase(db)).actionsApplied).toEqual([]);

@@ -1,5 +1,13 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P5-MVP-07B 학습 UX / 내비게이션 재정렬 (2026-09-26)
+
+- **P5-MVP-07B PASS.** 허가받은 Flip5(SM-F731N)에서 같은 서명의 표준 07B debug APK를 데이터 유지 교체 설치하고 A–P 수용 검증을 마쳤다. 운영 Verified App Link E2E는 다음 private-beta RC 감사의 필수 항목이며 07B blocker는 아니다. 외부 배포와 P5-MVP-08은 시작하지 않았다.
+- 영속 4탭(말하기·답변노트·단어장·설정), 제자리 녹음·실제 metering·pause/resume·재생·탭 이탈 가드, 제출별 목록/좌우 전환/대본 선택/AI 없는 읽기·말하기 연습, 저장된 표현의 출처 기반 단어장, 따뜻한 크림/테라코타 테마를 구현했다.
+- DB v6은 제출별 소유권 계층을 추가한다. Flip5 PRE v5의 기존 39개 연습·9개 대본·7개 선택 포인터·14개 실제 오디오 파일의 hash를 최종 v6에서도 보존했다. 검증용 MOCK 제출 1개와 AI 없는 완료 연습 3개만 추가되어 제출 6→7, 연습 39→42, 오디오 14→18이다. 34회만 확실한 과거 제출에 연결하고 5회는 이전 기록으로 유지한다.
+- 정상 설정에서 수동 코드를 제거하고 개발 도구로 이동했다. HTTPS 일회성 초대→설치 session credential, 서버 만료/폐기/한도, 기존 Keystore 저장을 구현했다. 운영 도메인 배포·서명 fingerprint·verified App Link의 종단 검증은 아직 하지 않았다.
+- Flip5에서 실제 녹음 미터·pause/resume·재생, 탭/잠금 안전 동작, 답변별 탐색·연습·단어장·설정, 콜드 재시작을 확인했다. TypeScript, 56개 스위트(645 통과·온라인 전용 2 스킵), 표준 로컬 Android debug 빌드 통과. Expo doctor 19/21은 기존 patch/native-sync 권고만 남는다. QA credential을 폐기하고 기기 기존 암호문을 복원했다. MOCK ON / LIVE OFF / OpenAI 호출 0 유지. [A–S 구현·검증 보고서](P5_UX_LEARNING_NAVIGATION_REALIGN.md).
+
 ## P5-MVP-07 UI / 반응형 기반 (2026-09-25 구현, 2026-09-26 실기기 완료)
 
 - **P5-MVP-07 PASS.** Android safe-area/IME 공통 셸, 560/680dp 중앙 본문 폭, Feather 아이콘, 질문·녹음·제출 위계, 노트·연습 화면, 설정 3개 그룹과 중복 문구를 정리했다.

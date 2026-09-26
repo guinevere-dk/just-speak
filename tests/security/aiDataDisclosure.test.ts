@@ -154,7 +154,10 @@ test('screen wiring gates only AI actions; review and cancellation remain access
     }
     expect(insideDisclosureAction).toBe(true);
   }
-  expect(read('features/notes/NoteDetailScreen.tsx')).toContain('disclosure.run(() => requestRecallAnalysis(attempt))');
+  // 07B practice and historical feedback reads no longer request any new AI operation.
+  for (const file of ['features/notes/NoteDetailScreen.tsx', 'features/notes/PracticeHistory.tsx', 'features/practice/AnswerPractice.tsx']) {
+    expect(read(file)).not.toMatch(/executeRecallAnalysisPipeline|createGatewayAiProviders|\.fetch\(/);
+  }
   expect(read('features/settings/SettingsScreen.tsx')).toContain('settings-ai-data-disclosure');
   expect(read('features/settings/AiDataDisclosure.tsx')).toContain('onRequestClose={onCancel}');
   expect(read('features/settings/AiDataDisclosure.tsx')).toContain("next !== 'active'");

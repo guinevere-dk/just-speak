@@ -1,5 +1,19 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P5-MVP-07B 학습 UX 재정렬 (2026-09-26, PASS)
+
+루트는 말하기/답변노트/단어장/설정 4개 화면을 유지하고 비활성 화면을 숨긴다. 상세를 열어도 단일 하단 탭 바가 남는다. 명시적 이동은 현재 화면의 비동기 LeaveGuard를 통과하며 native 녹음 pause 뒤 확인창을 띄운다. 취소는 원래 활성 녹음만 resume하고, 수동 paused 상태는 유지한다. Record/Save/Submit은 진행 중 작업을 잠가 연타를 차단한다.
+
+`RecordingDraft`와 `RecorderPanel`이 실제 expo-audio recorder, Document 초안 파일, 저장 파일 소유권, native metering/duration, pause/resume/재녹음/실패 복구를 공유한다. expo-audio Android의 foreground 자동 재개를 피하려고 background에서는 미저장 초안으로 종료하며 자동 집계하지 않는다. 권한 창이 끝난 후 앱이 active라면 시작 중인 녹음을 종료하지 않는다. `AudioPlayback`은 시간·진행·pause를 제공하고 inactive/정리 시 native player를 해제한다.
+
+질문 Family의 노트·최초 이야기·기존 대본 선택 포인터는 유지한다. 스키마 v6은 `submitted_answer_scripts`, `submitted_answer_selections`, `answer_practice_sessions`, `answer_practice_attempts`와 composite FK를 추가해 제출 ID별 대본 및 연습을 분리한다. 유일한 버전 참조로 확인되는 과거 기록만 연결하고 나머지는 이전 질문노트에서 읽는다. 새 제출은 기존 선택 대본이나 연습 횟수를 가져오지 않는다.
+
+07B의 새 정상 연습 경로는 AI 호출 없이 검증된 녹음 종료를 1회로 저장한다. 활성 녹음 중 대본이 한 번이라도 보이면 reading, 계속 숨겼으면 speaking이다. 오디오 ID 기반 멱등 키와 `UNIQUE(session_id,round_number)`를 유지하며 음성/회차/제출 소유권을 원자적으로 저장한다. 예전 10회 세션과 저장 분석은 보존한다. 새 10개 개별 reading은 한 세션을 완성한다. 이 규칙은 본 마일스톤의 명시 요청에 따른 기존 일반 연습 규칙의 확장이다.
+
+단어장은 저장된 구조화 expressions만 결정론적으로 합치고 원문 예문과 모든 제출 출처를 유지한다. 정상 설정의 수동 접속 코드 입력은 버전 7회 탭의 개발 도구로 옮겼다. HTTPS `/activate#ref=…` 일회성 reference는 서버에서 hash/만료/폐기/재사용을 검사하고 임의 설치 session credential을 발급한다. 기존 Android Keystore/no-backup 저장과 AI 인증/quota/고지 경계를 유지한다. 공개 서명 fingerprint가 설정될 때만 assetlinks.json을 제공한다.
+
+사용자 허가 후 Flip5에 동일 서명 debug APK를 데이터 보존 교체 설치해 PRE v5→POST v6, 기존 14개 음성 해시, 실기기 A–P UX, 콜드 재시작을 확인했다. 완료 연습은 읽기 2회·말하기 1회만 추가되고, localhost MOCK 제출 1회에는 Gateway 세 작업만 실행됐다. TypeScript와 56개 스위트(645 통과·2 스킵), Android build가 통과했다. 기존 베타 암호문/상태 파일 및 표준 APK를 복원했다. 운영 verified App Link E2E는 다음 private-beta RC 감사에서 정확한 서명 산출물로 필수 검증한다. 외부 배포·LIVE 활성화는 하지 않았다. 상세한 A–S 결과와 증거는 [07B 보고서](P5_UX_LEARNING_NAVIGATION_REALIGN.md)에 기록한다.
+
 ## P5-MVP-07 UI / 반응형 기반 (2026-09-25)
 
 `src/ui/theme.ts`는 색상·간격·글자 위계와 실제 window width/fontScale 기반 배치를 제공한다. `primitives.tsx`의 Screen은 중앙 560dp(Home/Speaking) 또는 680dp(노트/연습/설정) 최대 폭을 적용한다. 좁은 창은 16dp, 일반 창은 24dp 여백이며 주제 항목은 360dp 미만 또는 fontScale 1.3 이상에서 한 열이다. 720dp 미만의 짧은 창에서는 녹음 영역 간격만 줄이고 글자·터치 영역을 유지한다.

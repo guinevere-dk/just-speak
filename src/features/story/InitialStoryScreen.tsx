@@ -1,149 +1,81 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { ActionButton, PageScroll, RecordingControl, Screen, ScreenHeader, ui } from '../../ui/primitives';
-import { colors, layoutForWindow, space, type } from '../../ui/theme';
+import { ActivityIndicator, AppState, Text, useWindowDimensions, View } from 'react-native';
+import { ActionButton, PageScroll, Screen, ui } from '../../ui/primitives';
+import { colors, layoutForWindow, type } from '../../ui/theme';
 import { IDatabase } from '../../data/databaseInterface';
-import { AudioAsset, QuestionFamily, QuestionVariant } from '../../domain/types';
-import { AudioService } from '../../services/audioService';
-import { FileStorageService } from '../../services/fileStorage';
+import { QuestionFamily, QuestionVariant } from '../../domain/types';
+import { RegisterLeaveGuard } from '../../services/recordingDraft';
 import { executeLearningPipeline, PipelineError } from '../../services/learningPipelineService';
 import { createGatewayAiProviders } from '../../ai/adapters/gatewayAiProvider';
+import { QuestionSpeechService } from '../../services/questionSpeechService';
 import { useAiDisclosure } from '../settings/AiDataDisclosure';
 import { getLearningProgressCopy, getPipelineErrorCopy } from '../ux/learnerCopy';
 import { SpeakingSubmission } from './speakingSubmission';
+import { resolveSpeakingEntry } from '../home/resolveSpeakingEntry';
+import { useRecordingDraft } from '../../ui/useRecordingDraft';
+import { RecorderPanel } from '../../ui/RecorderPanel';
 
 interface InitialStoryScreenProps {
-  db: IDatabase;
-  userId: string;
-  family: QuestionFamily;
-  variant: QuestionVariant;
+  db: IDatabase; userId: string; family: QuestionFamily; variant: QuestionVariant;
+  active: boolean; registerLeaveGuard: RegisterLeaveGuard; onNextQuestion: () => void;
   onStorySaved: (noteId: string, learningRecordId: string) => void;
-  onBusyChange: (busy: boolean) => void;
-  onCancel: () => void;
 }
 
-/** A normal speaking entry records one new answer. Practice starts in the answer note. */
-export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({ db, userId, family, variant, onStorySaved, onBusyChange, onCancel }) => {
+/** The Speaking destination itself always records a NEW answer, including existing notes. */
+export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({ db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved }) => {
   const disclosure = useAiDisclosure();
-  const [recording, setRecording] = useState(false);
-  const [starting, setStarting] = useState(false);
-  const [stopping, setStopping] = useState(false);
-  const [asset, setAsset] = useState<AudioAsset | null>(null);
-  const [progress, setProgress] = useState<string | null>(null);
-  const [error, setError] = useState<PipelineError | null>(null);
-  const [seconds, setSeconds] = useState(0);
-  const { width } = useWindowDimensions();
-  const layout = layoutForWindow(width);
   const submissionRef = useRef(new SpeakingSubmission());
-  const audioUriRef = useRef<string | null>(null);
-
+  const disclosurePending = useRef(false);
+  const { draft, state } = useRecordingDraft('initial_story', active, registerLeaveGuard,
+    () => disclosurePending.current || submissionRef.current.isBusy);
+  const [progress, setProgress] = useState<string | null>(null), [error, setError] = useState<PipelineError | null>(null);
+  const [meaning, setMeaning] = useState(false), [listening, setListening] = useState(false);
+  const [speechError, setSpeechError] = useState<string | null>(null);
+  const layout = layoutForWindow(useWindowDimensions().width);
+  const editable = state.phase === 'ready' && !progress;
   useEffect(() => {
-    if (!recording) return;
-    const started = Date.now();
-    setSeconds(0);
-    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
-    return () => clearInterval(timer);
-  }, [recording]);
-
-  useEffect(() => () => {
-    AudioService.stopPlayback();
-    if (!submissionRef.current.isCompleted && audioUriRef.current) void FileStorageService.deleteFileSafe(audioUriRef.current);
-  }, []);
-
-  const startRecording = async () => {
-    if (starting || stopping || recording || submissionRef.current.isBusy || submissionRef.current.isCompleted) return;
-    setStarting(true);
-    onBusyChange(true);
-    try {
-      await AudioService.startRecording();
-      setRecording(true);
-      setError(null);
-    } catch (cause: any) {
-      onBusyChange(false);
-      Alert.alert('녹음을 시작하지 못했어요', cause?.message === 'PERMISSION_DENIED'
-        ? '설정에서 마이크 권한을 허용한 뒤 다시 시도해 주세요.' : '잠시 후 다시 시도해 주세요.');
-    } finally {
-      setStarting(false);
-    }
-  };
-
-  const stopRecording = async () => {
-    if (!recording || stopping) return;
-    setStopping(true);
-    try {
-      const next = await AudioService.stopRecordingAndVerify('initial_story');
-      if (audioUriRef.current && audioUriRef.current !== next.file_uri) {
-        await FileStorageService.deleteFileSafe(audioUriRef.current);
-      }
-      audioUriRef.current = next.file_uri;
-      setAsset(next);
-      setRecording(false);
-      setError(null);
-    } catch {
-      setRecording(false);
-      Alert.alert('녹음을 저장하지 못했어요', '다시 녹음해 주세요.');
-    } finally {
-      setStopping(false);
-      onBusyChange(false);
-    }
-  };
-
-  const submit = () => {
-    if (!asset || submissionRef.current.isBusy || submissionRef.current.isCompleted) return;
-    disclosure.run(async () => {
-      if (submissionRef.current.isBusy || submissionRef.current.isCompleted) return;
-      onBusyChange(true);
-      setError(null);
-      setProgress('답변을 정리하고 있어요...');
+    const listener = QuestionSpeechService.addStateListener(event => setListening(event.state === 'speaking'));
+    const background = AppState.addEventListener('change', value => { if (value !== 'active') void QuestionSpeechService.stopQuestionSpeech(); });
+    if (!active) void QuestionSpeechService.stopQuestionSpeech();
+    return () => { listener.remove(); background.remove(); void QuestionSpeechService.stopQuestionSpeech(); };
+  }, [active]);
+  const submit = async () => {
+    if (!state.asset || state.phase !== 'recorded' || submissionRef.current.isBusy || submissionRef.current.isCompleted || disclosurePending.current) return;
+    disclosurePending.current = true;
+    try { await disclosure.run(async () => {
+      setError(null); setProgress('답변을 정리하고 있어요...');
       try {
         await submissionRef.current.submit(() => executeLearningPipeline({
-          db, userId, family, variant, audioAsset: asset, requestedStyle: 'simple',
-          providers: createGatewayAiProviders(),
-          onProgress: stage => setProgress(getLearningProgressCopy(stage)),
-        }), result => onStorySaved(result.note.id, result.learningRecord.id));
+          db, userId, family, variant, audioAsset: state.asset!, requestedStyle: 'simple',
+          providers: createGatewayAiProviders(), onProgress: stage => setProgress(getLearningProgressCopy(stage)),
+        }), result => { draft.markCommitted(); onStorySaved(result.note.id, result.learningRecord.id); });
       } catch (cause: any) {
         setError(cause instanceof PipelineError ? cause : new PipelineError('recording_error', cause?.message || String(cause)));
-      } finally {
-        onBusyChange(false);
-        setProgress(null);
-      }
-    });
+      } finally { setProgress(null); }
+    }); } finally { disclosurePending.current = false; }
   };
-
-  const cancel = () => {
-    if (submissionRef.current.isBusy || recording || starting || stopping) return;
-    onCancel();
-  };
-
   const errorCopy = error ? getPipelineErrorCopy(error.stage, error) : null;
-  const busy = Boolean(progress) || starting || stopping;
   return <Screen focus>
     {disclosure.notice}
-    <ScreenHeader title="질문에 답하기" onBack={cancel} disabled={busy || recording} backLabel="취소하고 돌아가기" />
     <PageScroll>
-      <Text style={[styles.question, { fontSize: layout.questionSize, lineHeight: layout.questionLine }]}>{variant.prompt_en}</Text>
-      <Text style={styles.meaning}>{variant.meaning_ko}</Text>
-      {progress ? <View style={styles.status} accessibilityLiveRegion="polite">
-        <ActivityIndicator size="large" color={colors.primary} /><Text style={ui.heading}>{progress}</Text>
-        <Text style={ui.muted}>완료되면 답변노트가 열립니다.</Text>
-      </View> : <RecordingControl recording={recording} ready={Boolean(asset)} busy={starting || stopping}
-        seconds={recording ? seconds : (asset?.duration_ms || 0) / 1000}
-        onPress={recording ? stopRecording : startRecording} testID={recording ? 'record-stop' : 'record-start'} />}
-      {asset && !recording ? <ActionButton label={progress ? '답변 정리 중...' : '답변 제출'} icon="arrow-right"
-        onPress={submit} busy={busy} accessibilityLabel="답변 제출" testID="speaking-submit" /> : null}
-      {errorCopy ? <View style={styles.error} accessibilityRole="alert">
-        <Text style={styles.errorTitle}>{errorCopy.title}</Text><Text>{errorCopy.message}</Text>
-        <Text style={styles.message}>녹음은 이 화면에 남아 있어요. 다시 제출할 수 있습니다.</Text>
-      </View> : null}
+      <Text style={[type.title, { color: colors.ink, marginBottom: 28 }]}>그냥 말해</Text>
+      <Text style={ui.muted}>오늘의 질문</Text>
+      <Text style={{ fontSize: layout.questionSize, lineHeight: layout.questionLine, color: colors.ink, fontWeight: '600', marginVertical: 16 }}>{variant.prompt_en}</Text>
+      {meaning ? <Text style={ui.muted}>{variant.meaning_ko}</Text> : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <ActionButton label={listening ? '질문 듣기 중지' : '질문 듣기'} icon="volume-2" variant="quiet" disabled={!editable}
+          testID="home-listen-question" onPress={() => void (async () => {
+            try { if (listening) await QuestionSpeechService.stopQuestionSpeech(); else await QuestionSpeechService.speakQuestion(variant.prompt_en); }
+            catch { setSpeechError('이 기기에서는 질문 음성을 재생할 수 없습니다.'); }
+          })()} />
+        <ActionButton label={meaning ? '뜻 숨기기' : '뜻 보기'} variant="quiet" onPress={() => setMeaning(!meaning)} />
+      </View>
+      {speechError ? <Text style={ui.muted}>{speechError}</Text> : null}
+      {progress ? <View style={{ paddingVertical: 32, gap: 16 }}><ActivityIndicator color={colors.primary} /><Text style={ui.heading}>{progress}</Text></View> :
+        <RecorderPanel draft={draft} state={state} active={active} beforeStart={async () => { await resolveSpeakingEntry(db, userId, family, variant); setError(null); }} />}
+      {state.asset && state.phase === 'recorded' ? <ActionButton label="AI 피드백 받기" icon="arrow-right" onPress={() => void submit()} busy={Boolean(progress)} testID="speaking-submit" /> : null}
+      {editable ? <ActionButton label="다른 질문" icon="refresh-cw" variant="quiet" onPress={() => void QuestionSpeechService.stopQuestionSpeech().then(onNextQuestion)} /> : null}
+      {errorCopy ? <View style={ui.section} accessibilityRole="alert"><Text style={ui.heading}>{errorCopy.title}</Text><Text style={ui.body}>{errorCopy.message}</Text><Text style={ui.muted}>녹음은 남아 있어요. 다시 제출할 수 있습니다.</Text></View> : null}
     </PageScroll>
   </Screen>;
 };
-
-const styles = StyleSheet.create({
-  question: { fontWeight: '600', color: colors.ink, marginBottom: space.md },
-  meaning: { ...type.small, color: colors.muted, marginBottom: space.lg },
-  message: { color: colors.ink, fontSize: 14, marginTop: 14 },
-  status: { alignItems: 'center', paddingVertical: space.xxl, gap: space.lg },
-  error: { backgroundColor: colors.dangerSoft, padding: 16, borderRadius: 12, marginTop: 20 },
-  errorTitle: { color: colors.danger, fontWeight: '700', marginBottom: 8 },
-});

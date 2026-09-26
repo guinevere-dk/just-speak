@@ -1,196 +1,64 @@
-import { ActionButton, Icon, PageScroll, SafeWindow, Screen, ScreenHeader, ui } from '../../ui/primitives';
-import { colors, radius, space, type } from '../../ui/theme';
-import React, { useState, useEffect } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  FlatList,
-  ActivityIndicator,
-} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
-import { getAllUserNotesWithSummary } from '../../data/repository';
-import { QuestionFamily, UserQuestionNote, AnswerVersion, PracticeSummary } from '../../domain/types';
+import { AnswerItem, AnswerSort, filterAnswers, getAnswerItems, topicLabel } from '../../data/answerLearning';
+import { ActionButton, Icon, Screen, ui } from '../../ui/primitives';
+import { ChoiceRow } from '../../ui/ChoiceRow';
+import { colors, layoutForWindow } from '../../ui/theme';
 
-interface NoteItemData {
-  note: UserQuestionNote;
-  family: QuestionFamily;
-  currentAnswer: AnswerVersion | null;
-  summary: PracticeSummary;
-}
-
-interface NotesListScreenProps {
-  db: IDatabase;
-  userId: string;
-  onSelectNote: (noteId: string) => void;
-  onGoHome: () => void;
-}
-
-export const NotesListScreen: React.FC<NotesListScreenProps> = ({
-  db,
-  userId,
-  onSelectNote,
-  onGoHome,
-}) => {
-  const [notes, setNotes] = useState<NoteItemData[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
-
-  const loadNotes = async () => {
+export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onGoHome }: {
+  db: IDatabase; userId: string; active: boolean; refresh: number;
+  onSelectNote: (noteId: string, recordId: string | null, contextIds?: string[]) => void; onGoHome: () => void;
+}) {
+  const [items, setItems] = useState<AnswerItem[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(false);
+  const [search, setSearch] = useState(''), [mode, setMode] = useState<'recent' | 'topic'>('recent');
+  const [sort, setSort] = useState<AnswerSort>('recent'), [topic, setTopic] = useState<string | null>(null);
+  const [legacy, setLegacy] = useState<{ id: string; title_ko: string }[]>([]);
+  const gutter = layoutForWindow(useWindowDimensions().width).gutter;
+  const load = async () => {
     setLoading(true);
-    setLoadError(false);
     try {
-      const data = await getAllUserNotesWithSummary(db, userId);
-      setNotes(data);
-    } catch {
-      setLoadError(true);
-    } finally {
-      setLoading(false);
-    }
+      setItems(await getAnswerItems(db, userId));
+      setLegacy(await db.getAllAsync<{ id: string; title_ko: string }>(`SELECT n.id,f.title_ko FROM user_question_notes n JOIN question_families f ON f.id=n.family_id
+        WHERE n.user_id=? AND NOT EXISTS(SELECT 1 FROM question_learning_records r WHERE r.note_id=n.id) ORDER BY n.updated_at DESC`, [userId]));
+      setError(false);
+    } catch { setError(true); } finally { setLoading(false); }
   };
-
-  useEffect(() => {
-    loadNotes();
-  }, []);
-
-  const renderItem = ({ item }: { item: NoteItemData }) => {
-    const { note, family, summary } = item;
-    const hasPracticed = summary.total_practice_count > 0;
-    const dateStr = hasPracticed && summary.last_practice_date
-      ? summary.last_practice_date.substring(0, 10)
-      : note.created_at.substring(0, 10);
-
-    return (
-      <TouchableOpacity
-        style={styles.noteItem}
-        onPress={() => onSelectNote(note.id)}
-        accessibilityRole="button"
-        accessibilityLabel={`질문노트: ${family.title_ko}`}
-      >
-        <View style={styles.itemHeader}>
-          <Text style={styles.noteTitle} numberOfLines={2}>
-            {family.title_ko}
-          </Text>
-          <Icon name="chevron-right" size={20} />
-        </View>
-
-        <Text style={styles.noteSubtitle}>
-          {hasPracticed
-            ? `${dateStr} · 연습 ${summary.total_practice_count}회 (읽기 ${summary.reading_count} · 말하기 ${summary.speaking_count})`
-            : `작성일 ${dateStr} · 연습 0회`}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
-
-  return (
-    <Screen style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>답변노트</Text>
-        <Text style={styles.subtitle}>말한 답변을 모으고, 내 표현으로 연습해요.</Text>
-      </View>
-
-      {loading ? (
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
-      ) : loadError ? (
-        <PageScroll contentContainerStyle={styles.emptyContainer}>
-          <Text style={styles.emptyTitle}>답변노트를 불러오지 못했어요</Text>
-          <Text style={styles.emptyDesc}>잠시 후 다시 시도해 주세요.</Text>
-          <TouchableOpacity style={styles.homeButton} onPress={loadNotes} accessibilityRole="button" accessibilityLabel="답변노트 다시 불러오기">
-            <Text style={styles.homeButtonText}>다시 시도하기</Text>
-          </TouchableOpacity>
-        </PageScroll>
-      ) : notes.length === 0 ? (
-        <PageScroll contentContainerStyle={styles.emptyContainer}>
-          <Icon name="book-open" size={40} color={colors.primary} />
-          <Text style={styles.emptyTitle}>첫 답변을 남겨 보세요</Text>
-          <Text style={styles.emptyDesc}>
-            질문에 답하면 이곳에 답변과 연습 기록이 쌓여요.
-          </Text>
-          <TouchableOpacity
-            style={styles.homeButton}
-            onPress={onGoHome}
-            accessibilityRole="button"
-            accessibilityLabel="홈으로 이동하여 질문 선택하기"
-          >
-            <Text style={styles.homeButtonText}>질문 선택하러 가기</Text>
-          </TouchableOpacity>
-        </PageScroll>
-      ) : (
-        <FlatList
-          data={notes}
-          keyExtractor={(item) => item.note.id}
-          renderItem={renderItem}
-          contentContainerStyle={styles.listContent}
-          onRefresh={loadNotes}
-          refreshing={loading}
-        />
-      )}
-    </Screen>
-  );
-};
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.canvas,
-  },
-  header: { padding: space.xl, gap: space.sm, },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: colors.ink,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: colors.muted,
-    marginTop: 2,
-  },
-  listContent: { paddingHorizontal: space.xl, paddingBottom: space.xxl, },
-  noteItem: { paddingVertical: space.xl, borderBottomWidth: 1, borderBottomColor: colors.line, },
-  itemHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  noteTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.ink,
-    flex: 1,
-  },
-  noteSubtitle: {
-    fontSize: 14,
-    color: colors.muted,
-    lineHeight: 22,
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emptyContainer: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: space.xl, gap: space.md, },
-  emptyTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: colors.ink,
-    marginBottom: 8,
-  },
-  emptyDesc: {
-    fontSize: 14,
-    color: colors.muted,
-    textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 20,
-  },
-  homeButton: { ...ui.action, ...ui.primary, },
-  homeButtonText: {
-    color: colors.surface,
-    fontWeight: '700',
-    fontSize: 14,
-  },
-});
+  useEffect(() => { if (active) void load(); }, [db, userId, active, refresh]);
+  const filtered = filterAnswers(items, search, mode === 'topic' ? topic : null, sort);
+  const groups = [...new Set(filtered.map(item => item.topic))];
+  const grouping = mode === 'topic' && !topic;
+  return <Screen>
+    <FlatList data={grouping ? [] : filtered} keyExtractor={item => item.id}
+      contentContainerStyle={{ padding: gutter, paddingBottom: 32 }} keyboardShouldPersistTaps="handled"
+      onRefresh={() => void load()} refreshing={loading}
+      ListHeaderComponent={<View style={{ gap: 12 }}>
+        <Text style={[ui.heading, { fontSize: 24 }]}>답변노트</Text>
+        <TextInput value={search} onChangeText={setSearch} accessibilityLabel="답변노트 검색" placeholder="질문, 주제, 말한 내용 검색"
+          placeholderTextColor={colors.muted} style={{ borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 14, minHeight: 52, color: colors.ink, fontSize: 16 }} />
+        <ChoiceRow label="답변 보기" value={mode} options={[{ value: 'recent', label: '최근' }, { value: 'topic', label: '주제별' }]}
+          onChange={value => { setMode(value); setTopic(null); }} />
+        <ChoiceRow label="답변 정렬" value={sort} options={[{ value: 'recent', label: '최근 답변순' }, { value: 'least', label: '연습 적은 순' }, { value: 'most', label: '연습 많은 순' }]} onChange={setSort} />
+        {topic && mode === 'topic' ? <ActionButton label={topicLabel(topic) + ' · 전체 주제 보기'} variant="quiet" icon="arrow-left" onPress={() => setTopic(null)} /> : null}
+        {error ? <ActionButton label="답변노트 다시 불러오기" onPress={() => void load()} /> : null}
+        {loading && !items.length ? <ActivityIndicator color={colors.primary} /> : null}
+        {grouping ? groups.map(id => {
+          const answers = filtered.filter(item => item.topic === id);
+          const count = answers.reduce((total, item) => total + item.reading_count + item.speaking_count, 0);
+          return <TouchableOpacity key={id} style={ui.section} onPress={() => setTopic(id)} accessibilityRole="button" accessibilityLabel={topicLabel(id) + ' 답변 보기'}>
+            <Icon name="folder" color={colors.primary} /><Text style={ui.heading}>{topicLabel(id)}</Text><Text style={ui.muted}>답변 {answers.length}개 · 연습 {count}회</Text>
+          </TouchableOpacity>;
+        }) : null}
+      </View>}
+      renderItem={({ item }) => <TouchableOpacity style={ui.section} accessibilityRole="button" accessibilityLabel={item.title_ko + ' 답변 보기'}
+        onPress={() => onSelectNote(item.note_id, item.id, filtered.map(answer => answer.id))}>
+        <Text style={ui.muted}>{topicLabel(item.topic)} · {item.created_at.slice(0, 10)}</Text><Text style={ui.heading}>{item.prompt_en}</Text>
+        <Text style={ui.body} numberOfLines={2}>{item.transcript_raw}</Text>
+        <Text style={ui.muted}>읽기 {item.reading_count}회 · 말하기 {item.speaking_count}회</Text>
+      </TouchableOpacity>}
+      ListEmptyComponent={!grouping && !loading && !error ? <View style={ui.section}><Text style={ui.body}>{items.length ? '검색 결과가 없어요.' : '첫 답변을 남겨 보세요.'}</Text><ActionButton label="말하기로 이동" onPress={onGoHome} /></View> : null}
+      ListFooterComponent={<>{legacy.filter(n => !search || n.title_ko.includes(search)).map(n => <TouchableOpacity key={n.id} style={ui.section} accessibilityRole="button"
+        onPress={() => onSelectNote(n.id, null)}><Text style={ui.heading}>{n.title_ko}</Text><Text style={ui.muted}>이전 질문노트 · 대본과 기록 보기</Text></TouchableOpacity>)}</>}
+    />
+  </Screen>;
+}
