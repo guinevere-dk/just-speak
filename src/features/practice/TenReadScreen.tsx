@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#10B981',
   },
   progressSubText: { ...type.small, color: colors.muted, },
-  scriptCard: { backgroundColor: colors.surface, borderRadius: radius, padding: space.xl, marginBottom: space.xl, },
+  scriptCard: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space.xl, marginBottom: space.xl, },
   scriptHeader: { gap: space.sm, marginBottom: space.lg, },
   scriptBadge: {
     fontSize: 14,

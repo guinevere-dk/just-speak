@@ -43,9 +43,9 @@ export function ScreenHeader({ title, onBack, backLabel = '돌아가기', disabl
   return <View style={ui.header}>
     <TouchableOpacity style={ui.iconButton} onPress={onBack} disabled={disabled} testID={testID}
       accessibilityRole="button" accessibilityLabel={backLabel} accessibilityState={{ disabled }}>
-      <Icon name="arrow-left" color={disabled ? colors.muted : colors.ink} />
+      <Icon name="arrow-left" size={24} color={disabled ? colors.muted : colors.ink} />
     </TouchableOpacity>
-    <Text style={ui.headerTitle} accessibilityRole="header">{title}</Text>
+    <Text style={ui.headerTitle} accessibilityRole="header" numberOfLines={1}>{title}</Text>
   </View>;
 }
 
@@ -55,9 +55,9 @@ export function ActionButton({ label, icon, variant = 'primary', busy = false, d
   const color = inactive ? colors.muted : variant === 'primary' ? colors.surface : colors.primary;
   return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} {...props}
     accessibilityState={{ ...props.accessibilityState, disabled: Boolean(inactive), busy }} disabled={inactive}
-    style={[ui.action, variant === 'primary' ? ui.primary : variant === 'secondary' ? ui.secondary : undefined,
+    style={[ui.action, variant === 'primary' ? ui.primary : variant === 'secondary' ? ui.secondary : ui.quiet,
       inactive && variant === 'primary' && ui.disabled, style]}>
-    {busy ? <ActivityIndicator color={color} /> : icon ? <Icon name={icon} color={color} size={20} /> : null}
+    {busy ? <ActivityIndicator size="small" color={color} /> : icon ? <Icon name={icon} color={color} size={18} /> : null}
     <Text style={[ui.actionText, { color }]}>{label}</Text>
   </TouchableOpacity>;
 }
@@ -86,22 +86,27 @@ export function RecordingControl({ recording, paused = false, ready = false, bus
 export const ui = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.canvas },
   column: { width: '100%', alignSelf: 'center' },
-  scroll: { flexGrow: 1, paddingTop: space.lg, paddingBottom: space.xxl },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, paddingVertical: space.sm, gap: space.sm },
-  headerTitle: { ...type.heading, color: colors.ink, flex: 1, paddingRight: space.lg },
-  iconButton: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  action: { minHeight: 52, borderRadius: radius, padding: space.md, flexDirection: 'row', gap: space.sm, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: colors.primary }, secondary: { backgroundColor: colors.soft },
+  scroll: { flexGrow: 1, paddingTop: space.md, paddingBottom: space.xxxl },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.xs, paddingVertical: space.sm, gap: space.xs },
+  headerTitle: { ...type.heading, color: colors.ink, flex: 1, paddingRight: space.md },
+  iconButton: { minWidth: 44, minHeight: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  action: { minHeight: 50, borderRadius: radius.md, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', gap: space.sm, alignItems: 'center', justifyContent: 'center' },
+  primary: { backgroundColor: colors.primary },
+  secondary: { backgroundColor: colors.soft },
+  quiet: { backgroundColor: 'transparent' },
   disabled: { backgroundColor: colors.disabled },
-  actionText: { fontSize: 16, lineHeight: 24, fontWeight: '700', textAlign: 'center', flexShrink: 1 },
-  section: { paddingVertical: space.xl, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, gap: space.sm },
-  heading: { ...type.heading, color: colors.ink }, body: { ...type.body, color: colors.ink },
+  actionText: { fontSize: 15, lineHeight: 22, fontWeight: '700', textAlign: 'center', flexShrink: 1 },
+  section: { paddingVertical: space.lg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, gap: space.sm },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: space.lg, marginVertical: space.xs, gap: space.sm },
+  heading: { ...type.heading, color: colors.ink },
+  body: { ...type.body, color: colors.ink },
   muted: { ...type.small, color: colors.muted },
-  recordArea: { alignItems: 'center', paddingVertical: space.xl, gap: space.md },
-  compactRecordArea: { paddingVertical: space.lg, gap: space.sm },
+  recordArea: { alignItems: 'center', paddingVertical: space.lg, gap: space.md },
+  compactRecordArea: { paddingVertical: space.md, gap: space.sm },
   recordStatus: { ...type.small, fontWeight: '600', color: colors.muted },
-  timer: { fontSize: 32, lineHeight: 42, color: colors.ink, fontVariant: ['tabular-nums'] },
-  recordButton: { width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
-  recordReady: { backgroundColor: colors.soft }, recordActive: { backgroundColor: colors.danger },
+  timer: { fontSize: 34, lineHeight: 44, color: colors.ink, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  recordButton: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  recordReady: { backgroundColor: colors.soft },
+  recordActive: { backgroundColor: colors.danger },
   recordLabel: { ...type.small, color: colors.ink, fontWeight: '600' },
 });

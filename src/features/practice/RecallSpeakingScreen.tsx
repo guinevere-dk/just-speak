@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.primary,
   },
-  scriptVisibleBox: { backgroundColor: colors.surface, padding: space.lg, borderRadius: radius, marginBottom: space.md, },
+  scriptVisibleBox: { backgroundColor: colors.surface, padding: space.lg, borderRadius: radius.md, marginBottom: space.md, },
   scriptText: {
     fontSize: 16,
     lineHeight: 24,

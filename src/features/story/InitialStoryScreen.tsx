@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ActionButton, PageScroll, Screen, ui } from '../../ui/primitives';
-import { colors, layoutForWindow, type } from '../../ui/theme';
+import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { IDatabase } from '../../data/databaseInterface';
 import { QuestionFamily, QuestionVariant } from '../../domain/types';
 import { RegisterLeaveGuard } from '../../services/recordingDraft';
@@ -22,7 +22,9 @@ interface InitialStoryScreenProps {
 }
 
 /** The Speaking destination itself always records a NEW answer, including existing notes. */
-export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({ db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved }) => {
+export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
+  db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved,
+}) => {
   const disclosure = useAiDisclosure();
   const submissionRef = useRef(new SpeakingSubmission());
   const disclosurePending = useRef(false);
@@ -33,49 +35,235 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({ db, user
   const [speechError, setSpeechError] = useState<string | null>(null);
   const layout = layoutForWindow(useWindowDimensions().width);
   const editable = state.phase === 'ready' && !progress;
+
   useEffect(() => {
     const listener = QuestionSpeechService.addStateListener(event => setListening(event.state === 'speaking'));
     const background = AppState.addEventListener('change', value => { if (value !== 'active') void QuestionSpeechService.stopQuestionSpeech(); });
     if (!active) void QuestionSpeechService.stopQuestionSpeech();
     return () => { listener.remove(); background.remove(); void QuestionSpeechService.stopQuestionSpeech(); };
   }, [active]);
+
   const submit = async () => {
     if (!state.asset || state.phase !== 'recorded' || submissionRef.current.isBusy || submissionRef.current.isCompleted || disclosurePending.current) return;
     disclosurePending.current = true;
-    try { await disclosure.run(async () => {
-      setError(null); setProgress('답변을 정리하고 있어요...');
-      try {
-        await submissionRef.current.submit(() => executeLearningPipeline({
-          db, userId, family, variant, audioAsset: state.asset!, requestedStyle: 'simple',
-          providers: createGatewayAiProviders(), onProgress: stage => setProgress(getLearningProgressCopy(stage)),
-        }), result => { draft.markCommitted(); onStorySaved(result.note.id, result.learningRecord.id); });
-      } catch (cause: any) {
-        setError(cause instanceof PipelineError ? cause : new PipelineError('recording_error', cause?.message || String(cause)));
-      } finally { setProgress(null); }
-    }); } finally { disclosurePending.current = false; }
+    try {
+      await disclosure.run(async () => {
+        setError(null);
+        setProgress('답변을 정리하고 있어요...');
+        try {
+          await submissionRef.current.submit(() => executeLearningPipeline({
+            db, userId, family, variant, audioAsset: state.asset!, requestedStyle: 'simple',
+            providers: createGatewayAiProviders(), onProgress: stage => setProgress(getLearningProgressCopy(stage)),
+          }), result => { draft.markCommitted(); onStorySaved(result.note.id, result.learningRecord.id); });
+        } catch (cause: any) {
+          setError(cause instanceof PipelineError ? cause : new PipelineError('recording_error', cause?.message || String(cause)));
+        } finally { setProgress(null); }
+      });
+    } finally { disclosurePending.current = false; }
   };
+
   const errorCopy = error ? getPipelineErrorCopy(error.stage, error) : null;
-  return <Screen focus>
-    {disclosure.notice}
-    <PageScroll>
-      <Text style={[type.title, { color: colors.ink, marginBottom: 28 }]}>그냥 말해</Text>
-      <Text style={ui.muted}>오늘의 질문</Text>
-      <Text style={{ fontSize: layout.questionSize, lineHeight: layout.questionLine, color: colors.ink, fontWeight: '600', marginVertical: 16 }}>{variant.prompt_en}</Text>
-      {meaning ? <Text style={ui.muted}>{variant.meaning_ko}</Text> : null}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <ActionButton label={listening ? '질문 듣기 중지' : '질문 듣기'} icon="volume-2" variant="quiet" disabled={!editable}
-          testID="home-listen-question" onPress={() => void (async () => {
-            try { if (listening) await QuestionSpeechService.stopQuestionSpeech(); else await QuestionSpeechService.speakQuestion(variant.prompt_en); }
-            catch { setSpeechError('이 기기에서는 질문 음성을 재생할 수 없습니다.'); }
-          })()} />
-        <ActionButton label={meaning ? '뜻 숨기기' : '뜻 보기'} variant="quiet" onPress={() => setMeaning(!meaning)} />
-      </View>
-      {speechError ? <Text style={ui.muted}>{speechError}</Text> : null}
-      {progress ? <View style={{ paddingVertical: 32, gap: 16 }}><ActivityIndicator color={colors.primary} /><Text style={ui.heading}>{progress}</Text></View> :
-        <RecorderPanel draft={draft} state={state} active={active} beforeStart={async () => { await resolveSpeakingEntry(db, userId, family, variant); setError(null); }} />}
-      {state.asset && state.phase === 'recorded' ? <ActionButton label="AI 피드백 받기" icon="arrow-right" onPress={() => void submit()} busy={Boolean(progress)} testID="speaking-submit" /> : null}
-      {editable ? <ActionButton label="다른 질문" icon="refresh-cw" variant="quiet" onPress={() => void QuestionSpeechService.stopQuestionSpeech().then(onNextQuestion)} /> : null}
-      {errorCopy ? <View style={ui.section} accessibilityRole="alert"><Text style={ui.heading}>{errorCopy.title}</Text><Text style={ui.body}>{errorCopy.message}</Text><Text style={ui.muted}>녹음은 남아 있어요. 다시 제출할 수 있습니다.</Text></View> : null}
-    </PageScroll>
-  </Screen>;
+
+  return (
+    <Screen focus>
+      {disclosure.notice}
+      <PageScroll>
+        <View style={styles.headerArea}>
+          <Text style={styles.brandTitle}>그냥 말해</Text>
+        </View>
+
+        <View style={styles.questionCard}>
+          <View style={styles.badgeRow}>
+            <View style={styles.topicBadge}>
+              <Text style={styles.topicBadgeText}>{family.title_ko || '오늘의 질문'}</Text>
+            </View>
+          </View>
+          <Text style={[styles.questionText, { fontSize: layout.questionSize, lineHeight: layout.questionLine }]}>
+            {variant.prompt_en}
+          </Text>
+          {meaning ? (
+            <View style={styles.meaningBox}>
+              <Text style={styles.meaningText}>{variant.meaning_ko}</Text>
+            </View>
+          ) : null}
+          <View style={styles.questionActions}>
+            <ActionButton
+              label={listening ? '질문 듣기 중지' : '질문 듣기'}
+              icon="volume-2"
+              variant="quiet"
+              disabled={!editable}
+              testID="home-listen-question"
+              onPress={() => void (async () => {
+                try {
+                  if (listening) await QuestionSpeechService.stopQuestionSpeech();
+                  else await QuestionSpeechService.speakQuestion(variant.prompt_en);
+                } catch {
+                  setSpeechError('이 기기에서는 질문 음성을 재생할 수 없습니다.');
+                }
+              })()}
+            />
+            <ActionButton
+              label={meaning ? '뜻 숨기기' : '뜻 보기'}
+              variant="quiet"
+              icon={meaning ? 'eye-off' : 'eye'}
+              onPress={() => setMeaning(!meaning)}
+            />
+          </View>
+          {speechError ? <Text style={styles.errorText}>{speechError}</Text> : null}
+        </View>
+
+        {progress ? (
+          <View style={styles.progressCard}>
+            <ActivityIndicator size="large" color={colors.primary} />
+            <Text style={styles.progressText}>{progress}</Text>
+          </View>
+        ) : (
+          <RecorderPanel
+            draft={draft}
+            state={state}
+            active={active}
+            beforeStart={async () => {
+              await resolveSpeakingEntry(db, userId, family, variant);
+              setError(null);
+            }}
+          />
+        )}
+
+        {state.asset && state.phase === 'recorded' && !progress ? (
+          <ActionButton
+            label="AI 피드백 받기"
+            icon="arrow-right"
+            onPress={() => void submit()}
+            busy={Boolean(progress)}
+            testID="speaking-submit"
+            style={styles.submitButton}
+          />
+        ) : null}
+
+        {editable ? (
+          <ActionButton
+            label="다른 질문"
+            icon="refresh-cw"
+            variant="quiet"
+            onPress={() => void QuestionSpeechService.stopQuestionSpeech().then(onNextQuestion)}
+            style={styles.nextQuestionButton}
+          />
+        ) : null}
+
+        {errorCopy ? (
+          <View style={styles.alertCard} accessibilityRole="alert">
+            <Text style={styles.alertTitle}>{errorCopy.title}</Text>
+            <Text style={styles.alertMessage}>{errorCopy.message}</Text>
+            <Text style={styles.alertCaption}>녹음은 남아 있어요. 다시 제출할 수 있습니다.</Text>
+          </View>
+        ) : null}
+      </PageScroll>
+    </Screen>
+  );
 };
+
+const styles = StyleSheet.create({
+  headerArea: {
+    paddingVertical: space.sm,
+    marginBottom: space.sm,
+  },
+  brandTitle: {
+    fontSize: 24,
+    lineHeight: 32,
+    fontWeight: '700',
+    color: colors.ink,
+    letterSpacing: -0.5,
+  },
+  questionCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: space.lg,
+    marginVertical: space.sm,
+    gap: space.md,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  topicBadge: {
+    backgroundColor: colors.soft,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.full,
+  },
+  topicBadgeText: {
+    ...type.caption,
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  questionText: {
+    color: colors.ink,
+    fontWeight: '600',
+    letterSpacing: -0.3,
+  },
+  meaningBox: {
+    backgroundColor: colors.surfaceSubtle,
+    borderRadius: radius.md,
+    padding: space.md,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.primary,
+  },
+  meaningText: {
+    ...type.body,
+    color: colors.inkSubtle,
+  },
+  questionActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space.sm,
+  },
+  errorText: {
+    ...type.caption,
+    color: colors.danger,
+  },
+  progressCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: space.xxl,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.lg,
+    marginVertical: space.lg,
+  },
+  progressText: {
+    ...type.heading,
+    color: colors.ink,
+    textAlign: 'center',
+  },
+  submitButton: {
+    marginTop: space.md,
+  },
+  nextQuestionButton: {
+    marginVertical: space.md,
+  },
+  alertCard: {
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    padding: space.lg,
+    marginVertical: space.md,
+    gap: space.xs,
+  },
+  alertTitle: {
+    ...type.heading,
+    color: colors.danger,
+  },
+  alertMessage: {
+    ...type.body,
+    color: colors.ink,
+  },
+  alertCaption: {
+    ...type.small,
+    color: colors.muted,
+  },
+});

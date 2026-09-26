@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
 import { AudioAsset, PracticeAttempt, PracticeAttemptAnalysis, AnswerVersion, InitialStory } from '../../domain/types';
 import { AudioPlayback } from '../../ui/AudioPlayback';
 import { ActionButton, ui } from '../../ui/primitives';
+import { colors, radius, space, type } from '../../ui/theme';
 import { AnalysisContent, parseStored } from './FeedbackContent';
 
 export function PracticeHistory({ db, recordId, noteId, active, refresh = 0, legacy = false }: {
@@ -15,6 +16,7 @@ export function PracticeHistory({ db, recordId, noteId, active, refresh = 0, leg
   const [scripts, setScripts] = useState<AnswerVersion[]>([]);
   const [story, setStory] = useState<InitialStory | null>(null), [selectedId, setSelectedId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null), [error, setError] = useState(false);
+
   useEffect(() => {
     let current = true;
     void (async () => {
@@ -30,23 +32,182 @@ export function PracticeHistory({ db, recordId, noteId, active, refresh = 0, leg
         const versions = legacy ? await db.getAllAsync<AnswerVersion>('SELECT * FROM answer_versions WHERE note_id=? ORDER BY version_number', [noteId]) : [];
         const initial = legacy ? await db.getFirstAsync<InitialStory>('SELECT * FROM initial_stories WHERE note_id=?', [noteId]) : null;
         const selected = legacy ? await db.getFirstAsync<{ answer_version_id: string }>('SELECT answer_version_id FROM note_current_answers WHERE note_id=?', [noteId]) : null;
-        if (current) { setAttempts(rows); setAssets(Object.fromEntries(allAssets.map(a => [a.id, a]))); setAnalyses(saved); setScripts(versions); setStory(initial); setSelectedId(selected?.answer_version_id || null); setError(false); }
+        if (current) {
+          setAttempts(rows);
+          setAssets(Object.fromEntries(allAssets.map(a => [a.id, a])));
+          setAnalyses(saved);
+          setScripts(versions);
+          setStory(initial);
+          setSelectedId(selected?.answer_version_id || null);
+          setError(false);
+        }
       } catch { if (current) setError(true); }
-    })(); return () => { current = false; };
+    })();
+    return () => { current = false; };
   }, [db, recordId, noteId, refresh, legacy]);
-  return <View style={{ gap: 12 }}>
-    <Text style={ui.heading}>{legacy ? '이전 질문노트 기록' : '연습 기록'}</Text>
-    {error ? <Text style={ui.muted}>기록을 불러오지 못했어요. 다시 열어 주세요.</Text> : null}
-    {legacy ? <Text style={ui.muted}>제출 답변을 확정할 수 없는 과거 연습은 여기에 보관합니다.</Text> : null}
-    {story ? <View style={ui.section}><Text style={ui.heading}>최초 이야기</Text><Text style={ui.muted}>{story.prompt_snapshot}</Text><Text style={ui.body}>{story.story_text}</Text>
-      {story.audio_asset_id && assets[story.audio_asset_id] ? <AudioPlayback asset={assets[story.audio_asset_id]} active={active} /> : null}</View> : null}
-    {scripts.map(script => <View key={script.id} style={ui.section}><Text style={ui.muted}>{script.version_number}번째 대본{script.id === selectedId ? ' · 이전 선택 대본' : ''}</Text><Text style={ui.body}>{script.content}</Text></View>)}
-    {!attempts.length ? <Text style={ui.muted}>아직 연습 기록이 없어요.</Text> : null}
-    {attempts.map(attempt => <View key={attempt.id} style={ui.section}>
-      <Text style={ui.body}>{attempt.type === 'reading' ? '읽기' : '말하기'} · {attempt.completed_at.slice(0, 10)}</Text>
-      {attempt.audio_asset_id && assets[attempt.audio_asset_id] ? <AudioPlayback asset={assets[attempt.audio_asset_id]} active={active} /> : null}
-      {analyses.some(a => a.practice_attempt_id === attempt.id) ? <ActionButton variant="quiet" label={expanded === attempt.id ? '저장된 피드백 접기' : '저장된 피드백 보기'} onPress={() => setExpanded(expanded === attempt.id ? null : attempt.id)} /> : null}
-      {expanded === attempt.id ? analyses.filter(a => a.practice_attempt_id === attempt.id).map(a => <View key={a.id}><Text style={ui.body}>{a.recall_transcript_raw}</Text><AnalysisContent analysis={parseStored(a.practice_analysis_json)} /></View>) : null}
-    </View>)}
-  </View>;
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.heading}>{legacy ? '이전 질문노트 기록' : '연습 기록'}</Text>
+      {error ? <Text style={styles.errorText}>기록을 불러오지 못했어요. 다시 열어 주세요.</Text> : null}
+      {legacy ? <Text style={styles.legacyCaption}>제출 답변을 확정할 수 없는 과거 연습은 여기에 보관합니다.</Text> : null}
+
+      {story ? (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>최초 이야기</Text>
+          <Text style={styles.promptSnapshot}>{story.prompt_snapshot}</Text>
+          <Text style={styles.storyText}>{story.story_text}</Text>
+          {story.audio_asset_id && assets[story.audio_asset_id] ? (
+            <AudioPlayback asset={assets[story.audio_asset_id]} active={active} />
+          ) : null}
+        </View>
+      ) : null}
+
+      {scripts.map(script => (
+        <View key={script.id} style={styles.card}>
+          <Text style={styles.scriptHeader}>
+            {script.version_number}번째 대본{script.id === selectedId ? ' · 이전 선택 대본' : ''}
+          </Text>
+          <Text style={styles.scriptContent}>{script.content}</Text>
+        </View>
+      ))}
+
+      {!attempts.length && !story && !scripts.length ? (
+        <Text style={styles.emptyText}>아직 연습 기록이 없어요.</Text>
+      ) : null}
+
+      {attempts.map(attempt => {
+        const isReading = attempt.type === 'reading';
+        return (
+          <View key={attempt.id} style={styles.attemptCard}>
+            <View style={styles.attemptHeader}>
+              <View style={[styles.typeBadge, isReading ? styles.readingBadge : styles.speakingBadge]}>
+                <Text style={[styles.typeBadgeText, isReading ? styles.readingText : styles.speakingText]}>
+                  {isReading ? '읽기' : '말하기'}
+                </Text>
+              </View>
+              <Text style={styles.dateText}>{attempt.completed_at.slice(0, 10)}</Text>
+            </View>
+            {attempt.audio_asset_id && assets[attempt.audio_asset_id] ? (
+              <AudioPlayback asset={assets[attempt.audio_asset_id]} active={active} />
+            ) : null}
+            {analyses.some(a => a.practice_attempt_id === attempt.id) ? (
+              <ActionButton
+                variant="quiet"
+                label={expanded === attempt.id ? '저장된 피드백 접기' : '저장된 피드백 보기'}
+                icon={expanded === attempt.id ? 'chevron-up' : 'chevron-down'}
+                onPress={() => setExpanded(expanded === attempt.id ? null : attempt.id)}
+              />
+            ) : null}
+            {expanded === attempt.id ? (
+              analyses.filter(a => a.practice_attempt_id === attempt.id).map(a => (
+                <View key={a.id} style={styles.savedFeedback}>
+                  <Text style={styles.transcriptText}>{a.recall_transcript_raw}</Text>
+                  <AnalysisContent analysis={parseStored(a.practice_analysis_json)} />
+                </View>
+              ))
+            ) : null}
+          </View>
+        );
+      })}
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    gap: space.md,
+  },
+  heading: {
+    ...type.heading,
+    color: colors.ink,
+  },
+  errorText: {
+    ...type.small,
+    color: colors.danger,
+  },
+  legacyCaption: {
+    ...type.caption,
+    color: colors.muted,
+  },
+  emptyText: {
+    ...type.small,
+    color: colors.muted,
+  },
+  card: {
+    backgroundColor: colors.surfaceSubtle,
+    borderRadius: radius.md,
+    padding: space.md,
+    gap: space.sm,
+  },
+  cardTitle: {
+    ...type.subheading,
+    color: colors.ink,
+  },
+  promptSnapshot: {
+    ...type.caption,
+    color: colors.muted,
+  },
+  storyText: {
+    ...type.body,
+    color: colors.ink,
+  },
+  scriptHeader: {
+    ...type.caption,
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  scriptContent: {
+    ...type.body,
+    color: colors.ink,
+  },
+  attemptCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: space.md,
+    gap: space.sm,
+  },
+  attemptHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  typeBadge: {
+    paddingHorizontal: space.sm + 2,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+  },
+  readingBadge: {
+    backgroundColor: colors.soft,
+  },
+  speakingBadge: {
+    backgroundColor: colors.successSoft,
+  },
+  typeBadgeText: {
+    ...type.caption,
+    fontWeight: '700',
+  },
+  readingText: {
+    color: colors.primary,
+  },
+  speakingText: {
+    color: colors.success,
+  },
+  dateText: {
+    ...type.caption,
+    color: colors.muted,
+  },
+  savedFeedback: {
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    paddingTop: space.sm,
+    gap: space.sm,
+  },
+  transcriptText: {
+    ...type.body,
+    fontStyle: 'italic',
+    color: colors.inkSubtle,
+  },
+});

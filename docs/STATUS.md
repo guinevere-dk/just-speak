@@ -1,5 +1,12 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P5-MVP-07C 따뜻한 말하기·차분한 영어 노트 UI 폴리시 (2026-09-26)
+
+- **P5-MVP-07C PASS.** 07B 체크포인트(`p5-ux-learning-navigation-realign-pass`) 이후 "따뜻한 말하기 공간 + 차분한 영어 노트" 방향의 시각적 디자인 폴리시를 적용했다.
+- 크림 `#FAF6EF`, 아이보리 `#FFFCF7`, 테라코타 `#A4402C`, 애프리콧 `#F8E4D7`, 딥 차콜 `#2D2723` 색상 팔레트와 일관된 둥근 모서리/여백 토큰을 확립했다.
+- 말하기(Ready/Recording/Recorded), 답변노트(목록/검색/폴더/피드백/연습), 단어장(출처 카드/필터), 설정(3개 그룹/개발도구), 하단 탭 바, 안전영역 전반의 시각적 위계와 타이포그래피를 정돈했다.
+- TypeScript 0 에러, 56개 테스트 스위트(645 통과, 2 스킵), `git diff --check` 0 에러 통과. DB 스키마, AI 모델 경계, 라이브 차단(MOCK ON, LIVE OFF) 불변 유지.
+
 ## P5-MVP-07B 학습 UX / 내비게이션 재정렬 (2026-09-26)
 
 - **P5-MVP-07B PASS.** 허가받은 Flip5(SM-F731N)에서 같은 서명의 표준 07B debug APK를 데이터 유지 교체 설치하고 A–P 수용 검증을 마쳤다. 운영 Verified App Link E2E는 다음 private-beta RC 감사의 필수 항목이며 07B blocker는 아니다. 외부 배포와 P5-MVP-08은 시작하지 않았다.

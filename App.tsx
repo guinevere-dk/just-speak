@@ -109,15 +109,71 @@ function AppContent() {
       onSource={(noteId, recordId) => void navigate(() => openAnswer(noteId, recordId))} /></View>
     <View style={panel('settings')}><SettingsScreen onBack={() => changeTab('speaking')} preferences={preferences}
       activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences} /></View>
-    <View testID="primary-navigation" style={{ flexDirection: 'row', minHeight: 64, width: '100%', maxWidth: 680,
-      alignSelf: 'center', paddingVertical: 8, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line }}>
-      {destinations.map(destination => <TouchableOpacity key={destination.id} accessibilityRole="tab"
-        accessibilityLabel={destination.label + ' 탭'} accessibilityState={{ selected: tab === destination.id }}
-        testID={'tab-' + destination.id} onPress={() => changeTab(destination.id)}
-        style={{ flex: 1, minHeight: 48, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-        <Icon name={destination.icon} color={tab === destination.id ? colors.primary : colors.muted} />
-        <Text style={{ color: tab === destination.id ? colors.primary : colors.muted, fontSize: 13, fontWeight: '600' }}>{destination.label}</Text>
-      </TouchableOpacity>)}
+    <View testID="primary-navigation" style={styles.tabBar}>
+      {destinations.map(destination => {
+        const isSelected = tab === destination.id;
+        return (
+          <TouchableOpacity
+            key={destination.id}
+            accessibilityRole="tab"
+            accessibilityLabel={destination.label + ' 탭'}
+            accessibilityState={{ selected: isSelected }}
+            testID={'tab-' + destination.id}
+            onPress={() => changeTab(destination.id)}
+            style={styles.tabButton}
+          >
+            <View style={[styles.tabIconWrap, isSelected && styles.tabIconWrapSelected]}>
+              <Icon
+                name={destination.icon}
+                size={20}
+                color={isSelected ? colors.primary : colors.muted}
+              />
+            </View>
+            <Text
+              style={[
+                styles.tabLabel,
+                { color: isSelected ? colors.primary : colors.muted, fontWeight: isSelected ? '700' : '500' },
+              ]}
+            >
+              {destination.label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
     </View>
   </View>;
 }
+
+const styles = {
+  tabBar: {
+    flexDirection: 'row' as const,
+    minHeight: 60,
+    width: '100%' as const,
+    maxWidth: 680,
+    alignSelf: 'center' as const,
+    paddingTop: 6,
+    paddingBottom: 8,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  tabButton: {
+    flex: 1,
+    minHeight: 46,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: 3,
+  },
+  tabIconWrap: {
+    paddingHorizontal: 12,
+    paddingVertical: 2,
+    borderRadius: 12,
+  },
+  tabIconWrapSelected: {
+    backgroundColor: colors.soft,
+  },
+  tabLabel: {
+    fontSize: 12,
+    lineHeight: 16,
+  },
+};

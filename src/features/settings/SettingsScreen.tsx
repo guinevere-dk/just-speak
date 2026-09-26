@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { Icon, PageScroll, Screen, ScreenHeader, ui } from '../../ui/primitives';
-import { colors, layoutForWindow, space, type } from '../../ui/theme';
+import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { CatalogFamily } from '../../domain/questionCatalog';
 import { TopicPreferences, toggleTopicPreference } from '../../domain/topicPreferences';
 import { getActiveTopicOptions } from '../../data/topics';
@@ -25,11 +25,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
   const { stack } = layoutForWindow(width, fontScale);
   const disclosure = useAiDisclosure(true);
   const [acknowledged, setAcknowledged] = useState(false);
+
   useEffect(() => {
     let mounted = true;
     void aiDataDisclosure.readVersion().then(version => { if (mounted) setAcknowledged(version === AI_DATA_DISCLOSURE_VERSION); }).catch(() => {});
     return () => { mounted = false; };
   }, []);
+
   const [message, setMessage] = useState<string | null>(null);
   const topics = getActiveTopicOptions(activeFamilies);
 
@@ -60,28 +62,40 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
       <ScreenHeader title="설정" onBack={onBack} disabled={saving} backLabel="말하기 화면으로 돌아가기" testID="settings-back-home" />
       <PageScroll>
         <Text style={styles.groupTitle}>학습</Text>
-        <View style={ui.section}>
+        <View style={styles.card}>
           <Text style={styles.sectionTitle}>연습 주제</Text>
           <Text style={styles.description}>연습할 주제를 고르세요. 질문노트와 이전 기록은 그대로 볼 수 있어요.</Text>
-          <TouchableOpacity style={[styles.allOption, preferences.mode === 'ALL_TOPICS' && styles.selectedOption]}
+          <TouchableOpacity
+            style={[styles.allOption, preferences.mode === 'ALL_TOPICS' && styles.selectedOption]}
             onPress={() => void apply({ mode: 'ALL_TOPICS', selectedTopicIds: [] })}
-            disabled={saving || preferences.mode === 'ALL_TOPICS'} accessibilityRole="radio"
+            disabled={saving || preferences.mode === 'ALL_TOPICS'}
+            accessibilityRole="radio"
             accessibilityState={{ checked: preferences.mode === 'ALL_TOPICS', disabled: saving || preferences.mode === 'ALL_TOPICS' }}
-            accessibilityLabel="전체 주제 선택" testID="settings-all-topics">
+            accessibilityLabel="전체 주제 선택"
+            testID="settings-all-topics"
+          >
             <Text style={styles.optionText}>전체 주제</Text>
             <Icon name={preferences.mode === 'ALL_TOPICS' ? 'check-circle' : 'circle'} color={colors.primary} size={20} />
           </TouchableOpacity>
-          <Text style={styles.hint}>{preferences.mode === 'ALL_TOPICS'
-            ? '주제를 누르면 직접 선택으로 바뀝니다.'
-            : `선택한 주제 ${preferences.selectedTopicIds.length}개`}</Text>
+          <Text style={styles.hint}>
+            {preferences.mode === 'ALL_TOPICS'
+              ? '주제를 누르면 직접 선택으로 바뀝니다.'
+              : `선택한 주제 ${preferences.selectedTopicIds.length}개`}
+          </Text>
           <View style={styles.topicGrid}>
             {topics.map(topic => {
               const checked = preferences.mode === 'CUSTOM' && preferences.selectedTopicIds.includes(topic.id);
               return (
-                <TouchableOpacity key={topic.id} style={[styles.topicOption, stack && { width: '100%' }, checked && styles.selectedOption]}
-                  onPress={() => toggle(topic.id)} disabled={saving} accessibilityRole="checkbox"
-                  accessibilityState={{ checked, disabled: saving }} accessibilityLabel={`주제 선택: ${topic.labelKo}`}
-                  testID={`settings-topic-${topic.id}`}>
+                <TouchableOpacity
+                  key={topic.id}
+                  style={[styles.topicOption, stack && { width: '100%' }, checked && styles.selectedOption]}
+                  onPress={() => toggle(topic.id)}
+                  disabled={saving}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked, disabled: saving }}
+                  accessibilityLabel={`주제 선택: ${topic.labelKo}`}
+                  testID={`settings-topic-${topic.id}`}
+                >
                   <Text style={styles.topicText}>{topic.labelKo}</Text>
                   <Icon name={checked ? 'check-square' : 'square'} color={checked ? colors.primary : colors.muted} size={20} />
                 </TouchableOpacity>
@@ -90,50 +104,162 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
           </View>
           {message ? <Text style={styles.message}>{message}</Text> : null}
         </View>
+
         <Text style={styles.groupTitle}>개인정보·데이터</Text>
-        <TouchableOpacity style={ui.section} accessibilityRole="button" testID="settings-ai-data-disclosure"
+        <TouchableOpacity
+          style={styles.card}
+          accessibilityRole="button"
+          testID="settings-ai-data-disclosure"
           accessibilityLabel="AI 데이터 처리 안내 열기"
-          onPress={() => void disclosure.run(async () => { setAcknowledged(true); })}>
-          <View style={styles.row}><Text style={styles.rowTitle}>AI 데이터 처리 안내</Text><Icon name="chevron-right" /></View>
-          <Text style={styles.description}>{acknowledged ? '확인 완료 · 전송 정보와 보관 방식 다시 보기' : '전송하는 정보와 보관 방식 확인하기'}</Text>
+          onPress={() => void disclosure.run(async () => { setAcknowledged(true); })}
+        >
+          <View style={styles.row}>
+            <Text style={styles.rowTitle}>AI 데이터 처리 안내</Text>
+            <Icon name="chevron-right" size={20} color={colors.muted} />
+          </View>
+          <Text style={styles.description}>
+            {acknowledged ? '확인 완료 · 전송 정보와 보관 방식 다시 보기' : '전송하는 정보와 보관 방식 확인하기'}
+          </Text>
         </TouchableOpacity>
-        <View style={ui.section}>
+
+        <View style={styles.card}>
           <Text style={styles.sectionTitle}>학습 데이터</Text>
           <Text style={styles.description}>질문노트와 녹음은 이 기기에 저장됩니다.</Text>
         </View>
+
         <Text style={styles.groupTitle}>앱 정보</Text>
-        <TouchableOpacity style={ui.section} accessibilityRole="button" accessibilityLabel="앱 버전" testID="app-version"
+        <TouchableOpacity
+          style={styles.card}
+          accessibilityRole="button"
+          accessibilityLabel="앱 버전"
+          testID="app-version"
           onPress={() => {
             const now = Date.now();
             versionTaps.current = { count: now - versionTaps.current.time > 4000 ? 1 : versionTaps.current.count + 1, time: now };
             if (versionTaps.current.count >= 7) { setDeveloperTools(value => !value); versionTaps.current.count = 0; }
-          }}>
-          <Text style={styles.sectionTitle}>그냥 말해</Text><Text style={styles.description}>1.0.0 · 비공개 베타</Text>
+          }}
+        >
+          <Text style={styles.sectionTitle}>그냥 말해</Text>
+          <Text style={styles.description}>1.0.0 · 비공개 베타</Text>
         </TouchableOpacity>
-        {developerTools ? <View testID="developer-tools">
-          <Text style={styles.groupTitle}>개발 도구</Text>
-          <Text style={styles.description}>이 화면은 이용 권한을 부여하지 않습니다. 모든 요청은 서버에서 인증과 한도를 확인합니다.</Text>
-          <BetaAccessSection />
-        </View> : null}
+
+        {developerTools ? (
+          <View testID="developer-tools" style={styles.devSection}>
+            <Text style={styles.groupTitle}>개발 도구</Text>
+            <Text style={styles.description}>
+              이 화면은 이용 권한을 부여하지 않습니다. 모든 요청은 서버에서 인증과 한도를 확인합니다.
+            </Text>
+            <BetaAccessSection />
+          </View>
+        ) : null}
       </PageScroll>
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  groupTitle: { ...type.small, color: colors.primary, fontWeight: '700', marginTop: space.xl },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  rowTitle: { ...type.body, color: colors.ink, fontWeight: '600', flex: 1 },
-  sectionTitle: { color: colors.ink, fontSize: 16, fontWeight: '700', marginBottom: 8 },
-  description: { color: colors.muted, fontSize: 14, lineHeight: 22 },
-  allOption: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    borderWidth: 1, borderColor: colors.line, borderRadius: 10, paddingHorizontal: 14, marginTop: 16 },
-  selectedOption: { borderColor: colors.primary, backgroundColor: colors.soft },
-  optionText: { color: colors.ink, fontSize: 15, fontWeight: '600' },
-  hint: { color: colors.muted, fontSize: 14, marginTop: 12, marginBottom: 10 },
-  topicGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  topicOption: { width: '48%', minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    borderWidth: 1, borderColor: colors.line, borderRadius: 10, paddingHorizontal: 12, marginBottom: 10 },
-  topicText: { color: colors.ink, fontSize: 15, lineHeight: 23, flex: 1, paddingVertical: 10, paddingRight: 8 },
-  message: { color: '#B45309', fontSize: 14, marginTop: 4 },
+  groupTitle: {
+    ...type.caption,
+    color: colors.primary,
+    fontWeight: '700',
+    marginTop: space.lg,
+    marginBottom: space.xs,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: space.lg,
+    marginVertical: space.xs,
+    gap: space.xs,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
+  rowTitle: {
+    ...type.heading,
+    fontSize: 16,
+    color: colors.ink,
+    flex: 1,
+  },
+  sectionTitle: {
+    ...type.heading,
+    fontSize: 16,
+    color: colors.ink,
+    marginBottom: 4,
+  },
+  description: {
+    ...type.body,
+    fontSize: 14,
+    lineHeight: 22,
+    color: colors.muted,
+  },
+  allOption: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.md,
+    paddingHorizontal: space.md,
+    marginTop: space.sm,
+    backgroundColor: colors.surface,
+  },
+  selectedOption: {
+    borderColor: colors.primary,
+    backgroundColor: colors.soft,
+  },
+  optionText: {
+    ...type.body,
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.ink,
+  },
+  hint: {
+    ...type.caption,
+    color: colors.muted,
+    marginTop: space.sm,
+    marginBottom: space.xs,
+  },
+  topicGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
+  topicOption: {
+    width: '48%',
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.md,
+    paddingHorizontal: space.md,
+    backgroundColor: colors.surface,
+  },
+  topicText: {
+    ...type.body,
+    fontSize: 14,
+    color: colors.ink,
+    flex: 1,
+    paddingRight: space.xs,
+  },
+  message: {
+    ...type.small,
+    color: colors.danger,
+    marginTop: space.xs,
+  },
+  devSection: {
+    marginTop: space.md,
+    gap: space.sm,
+  },
 });

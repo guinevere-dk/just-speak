@@ -1,18 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { AudioPlayer } from 'expo-audio';
 import { AudioAsset } from '../domain/types';
 import { AudioService } from '../services/audioService';
-import { ActionButton, ui } from './primitives';
-import { colors } from './theme';
+import { ActionButton } from './primitives';
+import { colors, radius, space, type } from './theme';
 
-export const audioTime = (seconds: number) => `${Math.floor(seconds / 60)}:${Math.floor(seconds % 60).toString().padStart(2, '0')}`;
+export const audioTime = (seconds: number) => {
+  const safe = Math.max(0, Math.floor(seconds || 0));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+};
+
 export function AudioPlayback({ asset, active = true }: { asset: AudioAsset; active?: boolean }) {
   const player = useRef<AudioPlayer | null>(null);
   const lock = useRef(false);
   const generation = useRef(0);
   const [time, setTime] = useState(0), [playing, setPlaying] = useState(false);
   const duration = (asset.duration_ms || 0) / 1000;
+
   useEffect(() => {
     generation.current++;
     if (!active) { AudioService.stopPlayback(); player.current = null; setPlaying(false); }
@@ -24,6 +31,7 @@ export function AudioPlayback({ asset, active = true }: { asset: AudioAsset; act
     }, 200);
     return () => { generation.current++; clearInterval(timer); if (player.current) AudioService.stopPlayback(); player.current = null; };
   }, [asset.id, active]);
+
   const toggle = async () => {
     if (lock.current || !active) return;
     lock.current = true;
@@ -37,9 +45,68 @@ export function AudioPlayback({ asset, active = true }: { asset: AudioAsset; act
     } catch { player.current = null; setPlaying(false); Alert.alert('녹음을 재생하지 못했어요', '이 기기에 녹음 파일이 있는지 확인해 주세요.'); }
     finally { lock.current = false; }
   };
-  return <View style={{ gap: 8 }}>
-    <ActionButton label={playing ? '재생 일시정지' : '녹음 듣기'} icon={playing ? 'pause' : 'play'} variant="secondary" onPress={() => void toggle()} testID="audio-playback" disabled={!active || asset.state === 'missing'} />
-    <View style={{ height: 3, backgroundColor: colors.line }}><View style={{ height: 3, backgroundColor: colors.primary, width: `${Math.min(100, duration ? time / duration * 100 : 0)}%` }} /></View>
-    <Text style={ui.muted}>{audioTime(time)} / {audioTime(duration)}{asset.state === 'missing' ? ' · 녹음 파일을 찾을 수 없어요' : ''}</Text>
-  </View>;
+
+  const progressPercent = duration > 0 ? Math.min(100, Math.max(0, (time / duration) * 100)) : 0;
+
+  return (
+    <View style={styles.card}>
+      <ActionButton
+        label={playing ? '재생 일시정지' : '녹음 듣기'}
+        icon={playing ? 'pause' : 'play'}
+        variant="secondary"
+        onPress={() => void toggle()}
+        testID="audio-playback"
+        disabled={!active || asset.state === 'missing'}
+      />
+      <View style={styles.track}>
+        <View style={[styles.progress, { width: `${progressPercent}%` }]} />
+      </View>
+      <View style={styles.footer}>
+        <Text style={styles.timeText}>
+          {audioTime(time)} / {audioTime(duration)}
+        </Text>
+        {asset.state === 'missing' ? (
+          <Text style={styles.missingText}>녹음 파일을 찾을 수 없어요</Text>
+        ) : null}
+      </View>
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: space.md,
+    gap: space.sm,
+    marginVertical: space.xs,
+  },
+  track: {
+    height: 4,
+    backgroundColor: colors.line,
+    borderRadius: 2,
+    overflow: 'hidden',
+    marginTop: space.xs,
+  },
+  progress: {
+    height: '100%',
+    backgroundColor: colors.primary,
+    borderRadius: 2,
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  timeText: {
+    ...type.small,
+    color: colors.muted,
+    fontVariant: ['tabular-nums'],
+  },
+  missingText: {
+    ...type.caption,
+    color: colors.danger,
+  },
+});
