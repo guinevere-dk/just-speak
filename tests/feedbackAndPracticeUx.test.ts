@@ -67,6 +67,7 @@ type UiNode = React.ReactElement<{
   testID?: string;
   label?: string;
   compactActions?: React.ReactNode;
+  asset?: unknown;
   scriptVisible?: boolean;
   showReadyMeter?: boolean;
   startLabel?: string;
@@ -352,6 +353,42 @@ test('practice enters an idle blurred ready state and reveal before Record chang
   tree = render();
   panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
   expect(panel.props).toMatchObject({ scriptVisible: true, statusText: '읽기 준비' });
+  expect(mockPracticeDraft.start).not.toHaveBeenCalled();
+});
+
+test('saved practice offers a fresh ready attempt while keeping the same script layout and saved audio', async () => {
+  const savedAsset = { id: 'saved-practice', file_uri: 'file:///saved-practice.m4a', relative_path: 'saved-practice.m4a',
+    duration_ms: 2400, file_size_bytes: 1024, mime_type: 'audio/m4a', category: 'practice_speaking',
+    state: 'verified', created_at: '2026-09-26' };
+  mockPracticeState = { phase: 'recorded', asset: savedAsset, committed: true, scriptWasVisibleDuringRecording: false } as DraftState;
+  const discard = jest.fn(async () => { mockPracticeState = { phase: 'ready', asset: null, committed: false, scriptWasVisibleDuringRecording: false }; });
+  mockPracticeDraft = { showScript: jest.fn(), discard, start: jest.fn(), snapshot: () => mockPracticeState } as unknown as RecordingDraft;
+  const props = { db: {} as any, recordId: 'answer-1', script: { id: 'script-1', content: 'The same actual script stays mounted.' } as any,
+    active: true, registerLeaveGuard: jest.fn(), onSaved: jest.fn(async () => {}) };
+  const render = () => { mockHookCursor = 0; return AnswerPractice(props) as React.ReactElement; };
+  let tree = render();
+  const hiddenScript = findByTestId(tree, 'practice-script-text');
+  expect(hiddenScript?.props.children).toBe(props.script.content);
+  expect(findByTestId(tree, 'practice-script-overlay')).toBeDefined();
+  let panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
+  let controls = RecorderPanel(panel.props as any) as React.ReactElement;
+  expect(findByTestId(controls, 'practice-repeat')?.props.label).toBe('한 번 더 연습');
+  expect(findByTestId(controls, 'record-start')).toBeUndefined();
+  expect(collectNodes(controls).find(n => n.type === AudioPlayback)?.props.asset).toBe(savedAsset);
+  findByTestId(tree, 'practice-toggle-script')?.props.onPress?.();
+  tree = render();
+  expect(findByTestId(tree, 'practice-script-text')?.props.children).toBe(hiddenScript?.props.children);
+  expect(findByTestId(tree, 'practice-script-overlay')).toBeUndefined();
+  const toggleStyle = findByTestId(tree, 'practice-toggle-script')?.props.style as any;
+  expect(toggleStyle.position).toBe('absolute');
+  panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
+  controls = RecorderPanel(panel.props as any) as React.ReactElement;
+  await findByTestId(controls, 'practice-repeat')?.props.onPress?.();
+  expect(discard).toHaveBeenCalledTimes(1);
+  tree = render();
+  expect(findByTestId(tree, 'practice-script-overlay')).toBeDefined();
+  panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
+  expect(panel.props).toMatchObject({ scriptVisible: false, statusText: '말하기 준비' });
   expect(mockPracticeDraft.start).not.toHaveBeenCalled();
 });
 

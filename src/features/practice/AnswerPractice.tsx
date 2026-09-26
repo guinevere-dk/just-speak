@@ -47,6 +47,13 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
     setVisible(next);
   };
 
+  const repeatPractice = async () => {
+    if (!state.committed || savingRef.current) return;
+    await draft.discard();
+    setVisible(false);
+    setMessage('');
+  };
+
   const exit = async () => {
     try { if (await draft.requestLeave(confirmRecordingLeave, visible)) onExit?.(); }
     catch { Alert.alert('연습을 닫지 못했어요', '녹음을 확인한 뒤 다시 시도해 주세요.'); }
@@ -59,21 +66,21 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
         <Icon name="x" size={18} color={colors.muted} />
       </TouchableOpacity> : null}
       <View style={styles.scriptArea}>
-        <Text style={[styles.scriptText, !visible && styles.scriptBlurred]} aria-hidden={!visible}>
+        <Text style={[styles.scriptText, !visible && styles.scriptBlurred]} aria-hidden={!visible} testID="practice-script-text">
           {script.content}
         </Text>
         {!visible ? (
-          <View style={styles.blurOverlay}>
+          <View style={styles.blurOverlay} testID="practice-script-overlay">
             <ActionButton label="대본 보기" variant="secondary" icon="eye" onPress={toggleScript}
               testID="practice-toggle-script"
               disabled={saving || state.phase === 'starting' || state.phase === 'stopping'} />
           </View>
         ) : (
-          <View style={styles.scriptVisibleFooter}>
-            <ActionButton label="대본 숨기기" variant="quiet" icon="eye-off" onPress={toggleScript}
-              testID="practice-toggle-script"
-              disabled={saving || state.phase === 'starting' || state.phase === 'stopping'} />
-          </View>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="대본 숨기기" onPress={toggleScript}
+            disabled={saving || state.phase === 'starting' || state.phase === 'stopping'}
+            style={styles.scriptVisibleToggle} testID="practice-toggle-script">
+            <Icon name="eye-off" size={20} color={colors.muted} />
+          </TouchableOpacity>
         )}
       </View>
 
@@ -94,6 +101,7 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
         showReadyMeter
         inline
         onCompleted={save}
+        onRepeatPractice={repeatPractice}
       />
 
       {state.phase === 'recorded' && !state.committed ? (
@@ -144,9 +152,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: space.md,
   },
-  scriptVisibleFooter: {
-    alignItems: 'flex-end',
-    marginTop: space.xs,
+  scriptVisibleToggle: {
+    position: 'absolute', top: 0, right: 0, width: 44, height: 44,
+    alignItems: 'center', justifyContent: 'center',
   },
   messageBanner: {
     backgroundColor: colors.soft,

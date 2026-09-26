@@ -49,6 +49,32 @@ test.each([true, false])('one completed recording has one answer-specific count;
   expect(attempt.audio_asset_id).toBe('practice');
   expect((await getSelectedAnswerScript(db, first.id))?.id).toBe(first.answer_version_id);
 });
+
+test('repeat speaking saves once under the same answer and script without replacing prior audio', async () => {
+  const prior = await saveAnswerPractice(db, second.id, second.answer_version_id!, recording('prior-speaking'), false);
+  expect((await getAnswerItems(db, userId)).find(a => a.id === second.id)?.speaking_count).toBe(1);
+  // Ready, recording, cancellation and playback do not write to the practice ledger.
+  expect(await getAnswerAttempts(db, second.id)).toHaveLength(1);
+  const next = await saveAnswerPractice(db, second.id, second.answer_version_id!, recording('repeat-speaking'), false);
+  await saveAnswerPractice(db, second.id, second.answer_version_id!, recording('repeat-speaking'), false);
+  const attempts = await getAnswerAttempts(db, second.id);
+  expect(attempts).toHaveLength(2);
+  expect(attempts.map(a => a.audio_asset_id).sort()).toEqual(['prior-speaking', 'repeat-speaking']);
+  expect(attempts.map(a => a.answer_version_id)).toEqual([second.answer_version_id, second.answer_version_id]);
+  expect(next.session_id).not.toBe(prior.session_id);
+  expect((await getAnswerItems(db, userId)).find(a => a.id === second.id)).toMatchObject({ speaking_count: 2, reading_count: 0 });
+  expect(await db.getFirstAsync('SELECT file_uri FROM audio_assets WHERE id=?', ['prior-speaking']))
+    .toMatchObject({ file_uri: 'file:///documents/prior-speaking.m4a' });
+});
+
+test('repeat with revealed script increments reading only and keeps the earlier attempt', async () => {
+  await saveAnswerPractice(db, second.id, second.answer_version_id!, recording('prior-reading'), true);
+  const before = await getAnswerAttempts(db, second.id);
+  expect(before).toHaveLength(1);
+  await saveAnswerPractice(db, second.id, second.answer_version_id!, recording('repeat-reading'), true);
+  expect((await getAnswerItems(db, userId)).find(a => a.id === second.id)).toMatchObject({ reading_count: 2, speaking_count: 0 });
+  expect((await getAnswerAttempts(db, second.id)).map(a => a.audio_asset_id).sort()).toEqual(['prior-reading', 'repeat-reading']);
+});
 test('ten individual reading recordings complete a session and next reading starts a new one', async () => {
   const attempts = [];
   for (let n = 0; n < 11; n++) attempts.push(await saveAnswerPractice(db, first.id, first.answer_version_id!, recording('read' + n), true));

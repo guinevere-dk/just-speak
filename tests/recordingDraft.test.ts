@@ -69,6 +69,15 @@ test('successful replacement cleans only the old unsaved draft; saved audio surv
   await draft.start(); await draft.stop(); await draft.discard();
   expect(remove).not.toHaveBeenCalledWith(asset('two').file_uri);
 });
+test('repeat-ready reset and cancellation never remove the previously committed audio', async () => {
+  const { draft, remove } = fixture();
+  await draft.start(false); await draft.stop(); draft.markCommitted();
+  await draft.discard();
+  expect(draft.snapshot()).toMatchObject({ phase: 'ready', asset: null, committed: false });
+  expect(remove).not.toHaveBeenCalled();
+  await draft.requestLeave(async () => true);
+  expect(remove).not.toHaveBeenCalled();
+});
 test('backgrounding the dialog prevents its cancel from resuming the microphone', async () => {
   const { draft, audio } = fixture(); await draft.start();
   expect(await draft.requestLeave(async () => { await draft.interrupt(); return false; })).toBe(false);

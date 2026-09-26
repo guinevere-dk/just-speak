@@ -6,10 +6,10 @@ import { ActionButton } from './primitives';
 import { AudioPlayback } from './AudioPlayback';
 import { colors, radius, space, type } from './theme';
 
-export function RecorderPanel({ draft, state, active, disabled = false, scriptVisible = false, statusText, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onCompleted, onSubmit }: {
+export function RecorderPanel({ draft, state, active, disabled = false, scriptVisible = false, statusText, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onCompleted, onRepeatPractice, onSubmit }: {
   draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; scriptVisible?: boolean;
   statusText?: string; startLabel?: string; showReadyMeter?: boolean; inline?: boolean;
-  beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>; onSubmit?: () => Promise<void>;
+  beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>; onRepeatPractice?: () => Promise<void>; onSubmit?: () => Promise<void>;
 }) {
   const [seconds, setSeconds] = useState(0), [meter, setMeter] = useState<number | undefined>();
   const [preparing, setPreparing] = useState(false);
@@ -183,14 +183,21 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
               />
             </> : undefined}
           />
-          {!onSubmit ? <ActionButton
+          {!onSubmit ? state.committed && onRepeatPractice ? <ActionButton
+            label="한 번 더 연습"
+            icon="rotate-ccw"
+            variant="primary"
+            disabled={busy}
+            onPress={() => void act(onRepeatPractice)}
+            testID="practice-repeat"
+          /> : !state.committed ? <ActionButton
             label="다시 녹음"
             icon="rotate-ccw"
             variant="secondary"
             disabled={busy}
             onPress={() => void act(start)}
             testID="record-start"
-          /> : null}
+          /> : null : null}
         </View>
       ) : (
         <View style={[styles.readyBox, inline && styles.inlineReadyBox]}>
