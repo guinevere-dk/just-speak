@@ -246,9 +246,13 @@ describe('RecorderPanel simultaneous controls and state flow', () => {
     expect(stopBtn).toBeDefined();
     expect(stopBtn?.props.label).toBe('정지');
 
-    // Verify speaking status badge
+    const info = findByTestId(element, 'recorder-info-row');
+    expect(info).toBeDefined();
+    expect(collectNodes(info).some(n => n.props.accessibilityLabel === '실제 마이크 입력 크기')).toBe(true);
+    expect(collectNodes(info).some(n => n.props.accessibilityLabel === '녹음 시간 00:00')).toBe(true);
     const allText = collectNodes(element).map(n => React.Children.toArray(n.props.children).join('')).join(' ');
     expect(allText).toContain('말하기 중');
+    expect(allText.match(/말하기 중/g)).toHaveLength(1);
   });
 
   test('paused phase displays both Resume and Stop controls simultaneously', () => {
@@ -271,8 +275,9 @@ describe('RecorderPanel simultaneous controls and state flow', () => {
     expect(pauseResumeBtn?.props.label).toBe('계속하기');
     expect(stopBtn).toBeDefined();
 
-    const allText = collectNodes(element).map(n => React.Children.toArray(n.props.children).join('')).join(' ');
-    expect(allText).toContain('일시정지됨');
+    const info = findByTestId(element, 'recorder-info-row');
+    expect(collectNodes(info).some(n => n.props.accessibilityLabel === '녹음 일시정지')).toBe(true);
+    expect(renderedText(element)).not.toContain('일시정지됨');
   });
 
   test('script visible during recording displays 읽기 중 status', () => {
@@ -326,16 +331,19 @@ test('practice enters an idle blurred ready state and reveal before Record chang
     active: true, registerLeaveGuard: jest.fn(), onSaved: jest.fn(async () => {}) };
   const render = () => { mockHookCursor = 0; return AnswerPractice(props) as React.ReactElement; };
   let tree = render();
-  expect(renderedText(tree)).toContain('말하기 준비');
+  expect(findByTestId(tree, 'practice-script-card')).toBeDefined();
+  expect(findByTestId(tree, 'practice-exit')).toBeUndefined();
+  expect(renderedText(tree)).not.toContain('연습 닫기');
   const script = collectNodes(tree).find(n => n.props.children === 'Recommended script.');
   expect(script?.props.style).toBeDefined();
   let panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
-  expect(panel.props).toMatchObject({ showReadyMeter: true, startLabel: '녹음', scriptVisible: false, statusText: '말하기 준비' });
+  expect(panel.props).toMatchObject({ showReadyMeter: true, startLabel: '녹음', scriptVisible: false, statusText: '말하기 준비', inline: true });
   mockHookValues = []; mockHookCursor = 0;
   let controls = RecorderPanel(panel.props as any) as React.ReactElement;
   expect(findByTestId(controls, 'record-start')?.props.label).toBe('녹음');
   expect(findByTestId(controls, 'record-stop')).toBeUndefined();
   expect(collectNodes(controls).some(n => n.props.accessibilityLabel === '마이크 입력 대기 중')).toBe(true);
+  expect(findByTestId(controls, 'recorder-info-row')).toBeDefined();
   expect(mockPracticeDraft.start).not.toHaveBeenCalled();
 
   mockHookValues = []; mockHookCursor = 0;
@@ -345,6 +353,23 @@ test('practice enters an idle blurred ready state and reveal before Record chang
   panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
   expect(panel.props).toMatchObject({ scriptVisible: true, statusText: '읽기 준비' });
   expect(mockPracticeDraft.start).not.toHaveBeenCalled();
+});
+
+test('answer detail keeps practice in its script section without replacing the page header', () => {
+  const record = { id: 'a1', note_id: 'n1', topic: 'home', prompt_en: 'Describe your home.', created_at: '2026-09-26T00:00:00Z',
+    reading_count: 0, speaking_count: 0, answer_generation_json: '{}', practice_analysis_json: '{}', answer_version_id: 'recommended' };
+  const script = { id: 'recommended', content: 'I live in a quiet neighborhood.' };
+  mockHookValues = [[record], false, false, script, null, 0, true, false, false, false]; mockHookCursor = 0;
+  const tree = NoteDetailScreen({ db: {} as any, userId: 'u1', noteId: 'n1', learningRecordId: 'a1', contextIds: ['a1'],
+    active: true, registerLeaveGuard: jest.fn(), onBack: jest.fn(), onAnswerChange: jest.fn(), onDataChange: jest.fn() }) as React.ReactElement;
+  const section = findByTestId(tree, 'practice-script-section');
+  expect(section).toBeDefined();
+  expect(collectNodes(section).some(n => n.type === AnswerPractice)).toBe(true);
+  expect(renderedText(tree)).toContain('Describe your home.');
+  expect(renderedText(tree)).toContain('연습 대본');
+  expect(collectNodes(tree).some(n => n.type === FeedbackCarousel)).toBe(true);
+  expect(collectNodes(tree).some(n => n.type === CompactExpressionsList)).toBe(true);
+  expect(renderedText(tree)).not.toContain('연습 닫기');
 });
 
 test('vocabulary row uses stored expression, meaning and example without a source navigation action', () => {

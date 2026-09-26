@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioPlayer } from 'expo-audio';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
 import { AnswerItem, getAnswerItems, getDefaultPracticeScript, topicLabel } from '../../data/answerLearning';
 import { AnswerVersion, AudioAsset } from '../../domain/types';
@@ -29,7 +29,6 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
 
   const localGuard = useRef<LeaveGuard | null>(null), moving = useRef(false);
   const originalPlayer = useRef<AudioPlayer | null>(null);
-  const scrollRef = useRef<ScrollView | null>(null), practiceTop = useRef(0);
   const registerPractice = useCallback<RegisterLeaveGuard>(guard => { localGuard.current = guard; }, []);
   const current = items.find(item => item.id === learningRecordId) || (!learningRecordId ? items.find(item => item.note_id === noteId) : null);
 
@@ -200,26 +199,25 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
         </TouchableOpacity>
       </View>
 
-      <PageScroll key={current.id} scrollRef={scrollRef}>
+      <PageScroll key={current.id}>
         {/* Compact Context */}
         <View style={styles.questionHeader}>
           <Text style={styles.contextMeta}>
             {topicLabel(current.topic)} · {current.created_at.slice(0, 10)} · 읽기 {current.reading_count}회 · 말하기 {current.speaking_count}회
           </Text>
-          <Text style={styles.promptText} numberOfLines={isPracticing ? 1 : undefined}>{current.prompt_en}</Text>
+          <Text style={styles.promptText}>{current.prompt_en}</Text>
         </View>
 
         {/* ============================================================ */}
         {/* SECTION 1: 연습 대본 (Practice Script First) */}
         {/* ============================================================ */}
-        <View style={styles.sectionWrap} onLayout={event => { practiceTop.current = event.nativeEvent.layout.y; }}>
+        <View style={styles.sectionWrap} testID="practice-script-section">
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>연습 대본</Text>
           </View>
 
           {isPracticing && script ? (
-            <View style={styles.embeddedPracticeWrap}>
-              <AnswerPractice
+            <AnswerPractice
                 key={current.id + ':' + script.id}
                 db={db}
                 recordId={current.id}
@@ -232,10 +230,9 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
                   onDataChange();
                 }}
                 onExit={() => setIsPracticing(false)}
-              />
-            </View>
+            />
           ) : script ? (
-            <View style={styles.scriptCard}>
+            <View style={styles.scriptCard} testID="practice-script-card">
               <Text style={styles.scriptText}>{script.content}</Text>
 
               {/* Controls row: Listen to script, Listen to original recording, Start practice */}
@@ -270,10 +267,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
                   label="연습하기"
                   icon="mic"
                   variant="primary"
-                  onPress={() => {
-                    setIsPracticing(true);
-                    requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: practiceTop.current, animated: true }));
-                  }}
+                  onPress={() => setIsPracticing(true)}
                   testID="practice-start-btn"
                   style={styles.practiceBtn}
                 />
@@ -433,9 +427,6 @@ const styles = StyleSheet.create({
   practiceBtn: {
     minHeight: 40,
     paddingHorizontal: space.lg,
-  },
-  embeddedPracticeWrap: {
-    marginTop: space.xs,
   },
   noScriptCard: {
     backgroundColor: colors.surface,

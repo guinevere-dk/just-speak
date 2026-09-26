@@ -6,9 +6,9 @@ import { ActionButton } from './primitives';
 import { AudioPlayback } from './AudioPlayback';
 import { colors, radius, space, type } from './theme';
 
-export function RecorderPanel({ draft, state, active, disabled = false, scriptVisible = false, statusText, startLabel = '녹음 시작', showReadyMeter = false, beforeStart, onCompleted, onSubmit }: {
+export function RecorderPanel({ draft, state, active, disabled = false, scriptVisible = false, statusText, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onCompleted, onSubmit }: {
   draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; scriptVisible?: boolean;
-  statusText?: string; startLabel?: string; showReadyMeter?: boolean;
+  statusText?: string; startLabel?: string; showReadyMeter?: boolean; inline?: boolean;
   beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>; onSubmit?: () => Promise<void>;
 }) {
   const [seconds, setSeconds] = useState(0), [meter, setMeter] = useState<number | undefined>();
@@ -94,9 +94,9 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
   const time = `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${Math.floor(seconds % 60).toString().padStart(2, '0')}`;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, inline && styles.inlineContainer]}>
       {stopConfirm ? (
-        <View style={styles.confirmBox} testID="stop-confirm-dialog" accessibilityRole="alert">
+        <View style={[styles.confirmBox, inline && styles.inlinePanel]} testID="stop-confirm-dialog" accessibilityRole="alert">
           <Text style={styles.confirmTitle}>녹음을 마치겠습니까?</Text>
           <Text style={styles.confirmSubtitle}>지금까지 녹음한 내용을 저장합니다.</Text>
           <View style={styles.confirmButtons}>
@@ -117,37 +117,20 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
           </View>
         </View>
       ) : recording || paused ? (
-        <View style={styles.activePanel}>
-          <Text style={[styles.statusBadge, recording && styles.statusBadgeRecording]}>
-            {statusText || (recording ? '녹음 중' : '일시정지됨')}
-          </Text>
-          <Text style={styles.timer} accessibilityLabel={`녹음 시간 ${time}`}>{time}</Text>
-
-          <View
-            accessibilityLabel={paused ? '녹음 일시정지' : '실제 마이크 입력 크기'}
-            style={styles.meterRow}
-          >
-            {Array.from({ length: 16 }, (_, i) => {
-              const barHeight = 6 + Math.sin((i / 15) * Math.PI) * 16;
-              const isLit = !paused && i / 16 < level;
-              return (
-                <View
-                  key={i}
-                  style={[
-                    styles.meterBar,
-                    {
-                      height: barHeight,
-                      backgroundColor: isLit ? colors.ink : colors.line,
-                    },
-                  ]}
-                />
-              );
-            })}
+        <View style={[styles.activePanel, inline && styles.inlinePanel]}>
+          <View style={styles.infoRow} testID="recorder-info-row">
+            <Text style={styles.timer} accessibilityLabel={`녹음 시간 ${time}`}>{time}</Text>
+            <View accessibilityLabel={paused ? '녹음 일시정지' : '실제 마이크 입력 크기'} style={styles.meterRow}>
+              {Array.from({ length: 16 }, (_, i) => {
+                const barHeight = 6 + Math.sin((i / 15) * Math.PI) * 16;
+                const isLit = !paused && i / 16 < level;
+                return <View key={i} style={[styles.meterBar, {
+                  height: barHeight, backgroundColor: isLit ? colors.ink : colors.line,
+                }]} />;
+              })}
+            </View>
+            {statusText ? <Text style={styles.inlineStatus} numberOfLines={1}>{statusText}</Text> : null}
           </View>
-          <Text style={styles.meterCaption}>
-            {paused ? '일시정지됨' : meter === undefined ? '마이크 입력 크기를 읽는 중이에요' : '내 목소리 크기'}
-          </Text>
-
           {/* Simultaneous Pause / Resume and Stop buttons */}
           <View style={styles.controlRow}>
             <ActionButton
@@ -169,12 +152,13 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
               style={styles.controlBtn}
             />
           </View>
-          <ActionButton
+          {!inline ? <ActionButton
             label="이번 녹음 취소"
             variant="quiet"
             disabled={busy}
             onPress={() => void act(() => draft.cancelReplacement())}
-          />
+            style={styles.cancelBtn}
+          /> : null}
         </View>
       ) : state.asset ? (
         <View style={styles.recordedBox}>
@@ -209,11 +193,14 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
           /> : null}
         </View>
       ) : (
-        <View style={styles.readyBox}>
-          <Text style={styles.readyPrompt}>{statusText || '편하게 말해 보세요'}</Text>
-          {showReadyMeter ? <View style={styles.meterRow} accessibilityLabel="마이크 입력 대기 중">
-            {Array.from({ length: 16 }, (_, i) => <View key={i} style={[styles.meterBar, { height: 6 + Math.sin((i / 15) * Math.PI) * 16, backgroundColor: colors.line }]} />)}
-          </View> : null}
+        <View style={[styles.readyBox, inline && styles.inlineReadyBox]}>
+          {showReadyMeter ? <View style={styles.infoRow} testID="recorder-info-row">
+            <Text style={styles.timer} accessibilityLabel="녹음 시간 00:00">00:00</Text>
+            <View style={styles.meterRow} accessibilityLabel="마이크 입력 대기 중">
+              {Array.from({ length: 16 }, (_, i) => <View key={i} style={[styles.meterBar, { height: 6 + Math.sin((i / 15) * Math.PI) * 16, backgroundColor: colors.line }]} />)}
+            </View>
+            {statusText ? <Text style={styles.inlineStatus} numberOfLines={1}>{statusText}</Text> : null}
+          </View> : <Text style={styles.readyPrompt}>{statusText || '편하게 말해 보세요'}</Text>}
           <ActionButton
             label={startLabel}
             icon="mic"
@@ -234,6 +221,7 @@ const styles = StyleSheet.create({
   container: {
     gap: space.md,
   },
+  inlineContainer: { gap: space.xs },
   confirmBox: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -268,45 +256,34 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.line,
-    padding: space.lg,
-    alignItems: 'center',
-    gap: space.md,
+    padding: space.md,
+    gap: space.sm,
   },
-  statusBadge: {
-    ...type.small,
-    fontWeight: '700',
-    color: colors.muted,
-    paddingHorizontal: space.md,
-    paddingVertical: space.xs,
-    borderRadius: radius.full,
-    backgroundColor: colors.soft,
-  },
-  statusBadgeRecording: {
-    color: colors.danger,
-    backgroundColor: colors.dangerSoft,
-  },
+  inlinePanel: { borderWidth: 0, padding: 0, backgroundColor: 'transparent' },
+  infoRow: { flexDirection: 'row', alignItems: 'center', width: '100%', gap: space.sm },
   timer: {
-    fontSize: 34,
-    lineHeight: 44,
+    fontSize: 20,
+    lineHeight: 28,
     color: colors.ink,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   meterRow: {
-    height: 36,
+    height: 28,
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
+    gap: 2,
   },
   meterBar: {
-    width: 6,
+    flex: 1,
+    minWidth: 2,
+    maxWidth: 6,
     borderRadius: radius.full,
   },
-  meterCaption: {
-    ...type.caption,
-    color: colors.muted,
-  },
+  inlineStatus: { ...type.caption, color: colors.muted, flexShrink: 0 },
   controlRow: {
     flexDirection: 'row',
     width: '100%',
@@ -314,12 +291,18 @@ const styles = StyleSheet.create({
   },
   controlBtn: {
     flex: 1,
+    minWidth: 0,
+    minHeight: 44,
+    paddingVertical: space.xs,
+    paddingHorizontal: space.xs,
   },
+  cancelBtn: { alignSelf: 'center', minHeight: 32, paddingVertical: 0 },
   readyBox: {
     alignItems: 'center',
     gap: space.md,
     paddingVertical: space.lg,
   },
+  inlineReadyBox: { paddingVertical: 0, gap: space.sm },
   readyPrompt: {
     ...type.small,
     color: colors.muted,
