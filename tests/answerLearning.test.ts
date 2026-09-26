@@ -3,7 +3,7 @@ import { IDatabase } from '../src/data/databaseInterface';
 import { recallFixture, historySnapshot } from './helpers/recallFixture';
 import { createAnswerVersion, getNoteCurrentAnswer, saveQuestionLearningRecord } from '../src/data/repository';
 import { migrateDatabase } from '../src/data/migrations';
-import { AnswerItem, collectVocabulary, filterAnswers, getAnswerItems, getAnswerAttempts, getSelectedAnswerScript, registerAnswerScript, saveAnswerPractice, selectAnswerScript } from '../src/data/answerLearning';
+import { AnswerItem, addAnswerScript, collectVocabulary, filterAnswers, getAnswerItems, getAnswerAttempts, getDefaultPracticeScript, getSelectedAnswerScript, registerAnswerScript, saveAnswerPractice, selectAnswerScript } from '../src/data/answerLearning';
 import { AudioAsset, QuestionLearningRecord } from '../src/domain/types';
 
 let db: IDatabase;
@@ -20,6 +20,25 @@ beforeEach(async () => {
 });
 afterEach(() => (db as any).db.close());
 const recording = (id: string) => ({ ...audio, id, file_uri: 'file:///documents/' + id + '.m4a' });
+test('recommendation is immediately usable without selecting a script or rewriting selection data', async () => {
+  await db.runAsync('DELETE FROM submitted_answer_selections WHERE learning_record_id=?', [second.id]);
+  expect((await getDefaultPracticeScript(db, second))?.id).toBe(second.answer_version_id);
+  expect(await getSelectedAnswerScript(db, second.id)).toBeNull();
+  await saveAnswerPractice(db, second.id, second.answer_version_id!, recording('direct'), false);
+  expect(await getSelectedAnswerScript(db, second.id)).toBeNull();
+  expect((await getAnswerAttempts(db, second.id))[0]).toMatchObject({ answer_version_id: second.answer_version_id, help_level: 'hidden' });
+});
+test('legacy custom selection and its practice ownership survive recommendation-first practice', async () => {
+  const custom = await addAnswerScript(db, second, 'A historical custom script.');
+  await selectAnswerScript(db, second.id, custom.id);
+  await saveAnswerPractice(db, second.id, custom.id, recording('legacy'), true);
+  expect((await getDefaultPracticeScript(db, second))?.id).toBe(second.answer_version_id);
+  await saveAnswerPractice(db, second.id, second.answer_version_id!, recording('recommended'), false);
+  expect((await getSelectedAnswerScript(db, second.id))?.id).toBe(custom.id);
+  const attempts = await getAnswerAttempts(db, second.id);
+  expect(attempts.map(a => [a.answer_version_id, a.type]).sort()).toEqual([[custom.id, 'reading'], [second.answer_version_id, 'speaking']].sort());
+  expect(await db.getFirstAsync('SELECT id FROM answer_versions WHERE id=?', [custom.id])).not.toBeNull();
+});
 test.each([true, false])('one completed recording has one answer-specific count; visible=%s', async visible => {
   const attempt = await saveAnswerPractice(db, second.id, second.answer_version_id!, recording('practice'), visible);
   await Promise.all(Array.from({ length: 3 }, () => saveAnswerPractice(db, second.id, second.answer_version_id!, recording('practice'), visible)));

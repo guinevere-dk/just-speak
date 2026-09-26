@@ -10,6 +10,24 @@ function fixture() {
   const draft = new RecordingDraft(audio, remove, 'practice_speaking');
   return { audio, remove, draft };
 }
+test('practice ready is idle; visibility at Record starts a reading attempt without any earlier microphone work', async () => {
+  const { draft, audio } = fixture();
+  draft.showScript(true);
+  expect(draft.snapshot()).toMatchObject({ phase: 'ready', asset: null, scriptWasVisibleDuringRecording: false });
+  expect(audio.startRecording).not.toHaveBeenCalled();
+  await draft.start(true);
+  expect(audio.startRecording).toHaveBeenCalledTimes(1);
+  expect(draft.snapshot()).toMatchObject({ phase: 'recording', scriptWasVisibleDuringRecording: true });
+});
+test('hidden Record stays speaking, while reveal during active recording makes the attempt reading', async () => {
+  const { draft } = fixture();
+  await draft.start(false);
+  expect(draft.snapshot().scriptWasVisibleDuringRecording).toBe(false);
+  draft.showScript(true);
+  draft.showScript(false);
+  await draft.requestStop(async () => true);
+  expect(draft.snapshot()).toMatchObject({ phase: 'recorded', scriptWasVisibleDuringRecording: true });
+});
 test('ready / start / pause / resume / stop retains one recording and active script exposure', async () => {
   const { draft, audio } = fixture();
   await Promise.all([draft.start(false), draft.start(false)]);

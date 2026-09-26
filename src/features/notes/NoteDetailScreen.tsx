@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioPlayer } from 'expo-audio';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
-import { AnswerItem, addAnswerScript, getAnswerItems, getSelectedAnswerScript, selectAnswerScript, topicLabel } from '../../data/answerLearning';
+import { AnswerItem, getAnswerItems, getDefaultPracticeScript, topicLabel } from '../../data/answerLearning';
 import { AnswerVersion, AudioAsset } from '../../domain/types';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contracts';
 import { AudioService } from '../../services/audioService';
@@ -20,15 +20,14 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
   onAnswerChange: (noteId: string, recordId: string) => void; onDataChange: () => void;
 }) {
   const [items, setItems] = useState<AnswerItem[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(false);
-  const [script, setScript] = useState<AnswerVersion | null>(null), [versions, setVersions] = useState<AnswerVersion[]>([]);
+  const [script, setScript] = useState<AnswerVersion | null>(null);
   const [audio, setAudio] = useState<AudioAsset | null>(null), [refresh, setRefresh] = useState(0);
-  const [editing, setEditing] = useState(false), [text, setText] = useState(''), [saving, setSaving] = useState(false);
   const [isPracticing, setIsPracticing] = useState(false);
   const [isSpeakingScript, setIsSpeakingScript] = useState(false);
   const [isPlayingOriginal, setIsPlayingOriginal] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
 
-  const localGuard = useRef<LeaveGuard | null>(null), moving = useRef(false), savingRef = useRef(false);
+  const localGuard = useRef<LeaveGuard | null>(null), moving = useRef(false);
   const originalPlayer = useRef<AudioPlayer | null>(null);
   const scrollRef = useRef<ScrollView | null>(null), practiceTop = useRef(0);
   const registerPractice = useCallback<RegisterLeaveGuard>(guard => { localGuard.current = guard; }, []);
@@ -37,14 +36,13 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
   const load = async () => {
     const rows = await getAnswerItems(db, userId); setItems(rows);
     const row = rows.find(item => item.id === learningRecordId) || (!learningRecordId ? rows.find(item => item.note_id === noteId) : null);
-    setScript(row ? await getSelectedAnswerScript(db, row.id) : null);
+    setScript(row ? await getDefaultPracticeScript(db, row) : null);
     setAudio(row?.audio_asset_id ? await db.getFirstAsync<AudioAsset>('SELECT * FROM audio_assets WHERE id=?', [row.audio_asset_id]) : null);
-    setVersions(row ? await db.getAllAsync<AnswerVersion>('SELECT v.* FROM submitted_answer_scripts s JOIN answer_versions v ON v.id=s.answer_version_id WHERE s.learning_record_id=? ORDER BY v.version_number', [row.id]) : []);
     setError(false);
   };
 
   useEffect(() => {
-    setLoading(true); setEditing(false); setIsPracticing(false);
+    setLoading(true); setIsPracticing(false);
     setIsPlayingOriginal(false);
     setIsSpeakingScript(false);
     void load().catch(() => setError(true)).finally(() => setLoading(false));
@@ -79,12 +77,12 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
 
   useEffect(() => {
     if (!active) return;
-    registerLeaveGuard(async () => !savingRef.current && (!localGuard.current || await localGuard.current()));
+    registerLeaveGuard(async () => !localGuard.current || await localGuard.current());
     return () => registerLeaveGuard(null);
   }, [active, registerLeaveGuard]);
 
   const move = async (action: () => void) => {
-    if (moving.current || savingRef.current) return;
+    if (moving.current) return;
     moving.current = true;
     try {
       if (localGuard.current && !await localGuard.current()) return;
@@ -104,22 +102,6 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
   const switchAnswer = (offset: number) => {
     const next = context[position + offset];
     if (next) void move(() => { onAnswerChange(next.note_id, next.id); });
-  };
-
-  const select = async (id: string) => {
-    if (!current || savingRef.current) return;
-    savingRef.current = true; setSaving(true);
-    try { await selectAnswerScript(db, current.id, id); await load(); }
-    catch { Alert.alert('대본을 선택하지 못했어요', '다시 시도해 주세요.'); }
-    finally { savingRef.current = false; setSaving(false); }
-  };
-
-  const saveScript = async () => {
-    if (!current || !text.trim() || savingRef.current) return;
-    savingRef.current = true; setSaving(true);
-    try { await addAnswerScript(db, current, text.trim()); setEditing(false); setText(''); await load(); }
-    catch { Alert.alert('대본을 저장하지 못했어요', '다시 시도해 주세요.'); }
-    finally { savingRef.current = false; setSaving(false); }
   };
 
   const toggleScriptSpeech = async () => {
@@ -189,16 +171,16 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
 
   return (
     <Screen>
-      <ScreenHeader title={topicLabel(current.topic)} onBack={onBack} disabled={saving} backLabel="답변노트 목록으로 돌아가기" />
+      <ScreenHeader title={topicLabel(current.topic)} onBack={onBack} backLabel="답변노트 목록으로 돌아가기" />
 
       {/* Explicit Answer Navigation Bar (Swipe removed for answers) */}
       <View style={styles.answerSelectorBar} testID="answer-carousel">
         <TouchableOpacity
           onPress={() => switchAnswer(-1)}
-          disabled={position <= 0 || saving}
+          disabled={position <= 0}
           accessibilityLabel="이전 답변"
           accessibilityRole="button"
-          style={[styles.answerNavBtn, (position <= 0 || saving) && styles.answerNavDisabled]}
+          style={[styles.answerNavBtn, position <= 0 && styles.answerNavDisabled]}
           testID="answer-prev"
         >
           <Icon name="chevron-left" size={20} color={position <= 0 ? colors.disabledText : colors.ink} />
@@ -208,10 +190,10 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
         </Text>
         <TouchableOpacity
           onPress={() => switchAnswer(1)}
-          disabled={position >= context.length - 1 || saving}
+          disabled={position >= context.length - 1}
           accessibilityLabel="다음 답변"
           accessibilityRole="button"
-          style={[styles.answerNavBtn, (position >= context.length - 1 || saving) && styles.answerNavDisabled]}
+          style={[styles.answerNavBtn, position >= context.length - 1 && styles.answerNavDisabled]}
           testID="answer-next"
         >
           <Icon name="chevron-right" size={20} color={position >= context.length - 1 ? colors.disabledText : colors.ink} />
@@ -233,23 +215,6 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
         <View style={styles.sectionWrap} onLayout={event => { practiceTop.current = event.nativeEvent.layout.y; }}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>연습 대본</Text>
-            {versions.length > 1 && !isPracticing ? (
-              <View style={styles.versionPills}>
-                {versions.map(v => (
-                  <TouchableOpacity
-                    key={v.id}
-                    onPress={() => void select(v.id)}
-                    style={[styles.versionPill, v.id === script?.id && styles.versionPillSelected]}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${v.version_number}번째 대본`}
-                  >
-                    <Text style={[styles.versionPillText, v.id === script?.id && styles.versionPillTextSelected]}>
-                      {v.version_number}번
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            ) : null}
           </View>
 
           {isPracticing && script ? (
@@ -265,7 +230,6 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
                   await load();
                   setRefresh(n => n + 1);
                   onDataChange();
-                  setIsPracticing(false);
                 }}
                 onExit={() => setIsPracticing(false)}
               />
@@ -317,49 +281,9 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
             </View>
           ) : (
             <View style={styles.noScriptCard}>
-              <Text style={styles.noScriptText}>연습할 대본을 선택해 주세요.</Text>
-              {current.answer_version_id ? (
-                <ActionButton
-                  label="추천 답변으로 연습"
-                  variant="primary"
-                  onPress={() => void select(current.answer_version_id!)}
-                  busy={saving}
-                />
-              ) : null}
+              <Text style={styles.noScriptText}>저장된 추천 답변이 아직 없어요.</Text>
             </View>
           )}
-
-          {/* Optional: Add custom script */}
-          {!isPracticing ? (
-            <View style={styles.scriptEditRow}>
-              <ActionButton
-                label={editing ? '대본 작성 취소' : '새 대본 직접 추가'}
-                variant="quiet"
-                icon={editing ? 'x' : 'plus'}
-                onPress={() => setEditing(!editing)}
-                disabled={saving}
-              />
-              {editing ? (
-                <View style={styles.editorBox}>
-                  <TextInput
-                    multiline
-                    value={text}
-                    onChangeText={setText}
-                    accessibilityLabel="새 연습 대본 내용"
-                    placeholder="연습할 영어 대본을 직접 입력해 보세요"
-                    placeholderTextColor={colors.muted}
-                    style={styles.editorInput}
-                  />
-                  <ActionButton
-                    label="대본 저장"
-                    onPress={() => void saveScript()}
-                    busy={saving}
-                    disabled={!text.trim()}
-                  />
-                </View>
-              ) : null}
-            </View>
-          ) : null}
         </View>
 
         {/* ============================================================ */}
@@ -466,27 +390,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.ink,
   },
-  versionPills: {
-    flexDirection: 'row',
-    gap: space.xs,
-  },
-  versionPill: {
-    paddingHorizontal: space.sm,
-    paddingVertical: 2,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfaceSubtle,
-  },
-  versionPillSelected: {
-    backgroundColor: colors.ink,
-  },
-  versionPillText: {
-    ...type.caption,
-    fontWeight: '600',
-    color: colors.muted,
-  },
-  versionPillTextSelected: {
-    color: colors.surface,
-  },
   scriptCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -547,25 +450,6 @@ const styles = StyleSheet.create({
     ...type.body,
     color: colors.muted,
     textAlign: 'center',
-  },
-  scriptEditRow: {
-    marginTop: space.xs,
-  },
-  editorBox: {
-    gap: space.sm,
-    marginTop: space.xs,
-  },
-  editorInput: {
-    minHeight: 100,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    padding: space.md,
-    color: colors.ink,
-    fontSize: 15,
-    lineHeight: 22,
-    textAlignVertical: 'top',
-    backgroundColor: colors.surface,
   },
   historyWrap: {
     marginTop: space.lg,

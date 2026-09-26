@@ -126,19 +126,9 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
               await resolveSpeakingEntry(db, userId, family, variant);
               setError(null);
             }}
+            onSubmit={submit}
           />
         )}
-
-        {state.asset && state.phase === 'recorded' && !progress ? (
-          <ActionButton
-            label="AI 피드백 받기"
-            icon="arrow-right"
-            onPress={() => void submit()}
-            busy={Boolean(progress)}
-            testID="speaking-submit"
-            style={styles.submitButton}
-          />
-        ) : null}
 
         {editable ? (
           <ActionButton
@@ -238,9 +228,6 @@ const styles = StyleSheet.create({
     ...type.heading,
     color: colors.ink,
     textAlign: 'center',
-  },
-  submitButton: {
-    marginTop: space.md,
   },
   nextQuestionButton: {
     marginVertical: space.md,

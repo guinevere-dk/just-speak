@@ -1,6 +1,10 @@
 import React from 'react';
 import { FeedbackCarousel, CompactExpressionsList } from '../src/features/notes/FeedbackContent';
 import { RecorderPanel } from '../src/ui/RecorderPanel';
+import { AudioPlayback } from '../src/ui/AudioPlayback';
+import { AnswerPractice } from '../src/features/practice/AnswerPractice';
+import { VocabularyRow } from '../src/features/expressions/ExpressionsScreen';
+import { NoteDetailScreen } from '../src/features/notes/NoteDetailScreen';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../src/ai/contracts';
 import { RecordingDraft } from '../src/services/recordingDraft';
 import { DraftState } from '../src/services/recordingDraft';
@@ -8,6 +12,8 @@ import { DraftState } from '../src/services/recordingDraft';
 let mockHookValues: unknown[] = [];
 let mockHookCursor = 0;
 let mockPanRelease: ((event: unknown, gesture: { dx: number; dy: number }) => void) | undefined;
+let mockPracticeState: DraftState;
+let mockPracticeDraft: RecordingDraft;
 
 jest.mock('react', () => ({
   ...jest.requireActual('react'),
@@ -20,6 +26,7 @@ jest.mock('react', () => ({
   },
   useEffect: jest.fn(),
   useRef: (value: unknown) => ({ current: value }),
+  useCallback: (callback: unknown) => callback,
 }));
 jest.mock('react-native', () => ({
   useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }),
@@ -48,6 +55,10 @@ jest.mock('expo-audio', () => ({
 }));
 jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }));
 jest.mock('@expo/vector-icons/Feather', () => 'Feather');
+jest.mock('../src/ui/useRecordingDraft', () => ({
+  useRecordingDraft: () => ({ draft: mockPracticeDraft, state: mockPracticeState }),
+  confirmRecordingLeave: jest.fn(),
+}));
 
 type UiNode = React.ReactElement<{
   children?: React.ReactNode;
@@ -55,6 +66,12 @@ type UiNode = React.ReactElement<{
   accessibilityLabel?: string;
   testID?: string;
   label?: string;
+  compactActions?: React.ReactNode;
+  scriptVisible?: boolean;
+  showReadyMeter?: boolean;
+  startLabel?: string;
+  statusText?: string;
+  style?: unknown;
 }>;
 
 function collectNodes(root: React.ReactNode): UiNode[] {
@@ -276,4 +293,80 @@ describe('RecorderPanel simultaneous controls and state flow', () => {
     const allText = collectNodes(element).map(n => React.Children.toArray(n.props.children).join('')).join(' ');
     expect(allText).toContain('읽기 중');
   });
+
+  test('completed speaking keeps playback, re-record and submit in one compact action row', async () => {
+    const submit = jest.fn(async () => {});
+    const draft = { ...mockDraft, start: jest.fn(async () => {}) } as unknown as RecordingDraft;
+    const state: DraftState = { phase: 'recorded', asset: {
+      id: 'saved', file_uri: 'file:///saved.m4a', relative_path: 'saved.m4a', duration_ms: 2400,
+      file_size_bytes: 1024, mime_type: 'audio/m4a', category: 'initial_story', state: 'verified', created_at: '2026-09-26',
+    }, committed: false, scriptWasVisibleDuringRecording: false };
+    const tree = RecorderPanel({ draft, state, active: true, onSubmit: submit }) as React.ReactElement;
+    const playback = collectNodes(tree).find(n => n.type === AudioPlayback);
+    expect(playback?.props.compactActions).toBeDefined();
+    const actions = collectNodes(playback?.props.compactActions);
+    expect(actions.find(n => n.props.testID === 'record-start')?.props.label).toBe('다시 녹음');
+    expect(actions.find(n => n.props.testID === 'speaking-submit')?.props.accessibilityLabel).toBe('AI 피드백 받기');
+    actions.find(n => n.props.testID === 'speaking-submit')?.props.onPress?.();
+    expect(submit).toHaveBeenCalledTimes(1);
+    actions.find(n => n.props.testID === 'record-start')?.props.onPress?.();
+    await Promise.resolve();
+    expect(draft.start).toHaveBeenCalledTimes(1);
+    mockHookValues = []; mockHookCursor = 0;
+    const audioTree = AudioPlayback({ asset: state.asset!, compactActions: playback?.props.compactActions }) as React.ReactElement;
+    expect(findByTestId(audioTree, 'audio-playback')?.props.label).toBe('듣기');
+    expect(renderedText(audioTree)).toContain('0:00 / 0:02');
+  });
+});
+
+test('practice enters an idle blurred ready state and reveal before Record changes the pending classification', () => {
+  mockPracticeState = { phase: 'ready', asset: null, committed: false, scriptWasVisibleDuringRecording: false };
+  mockPracticeDraft = { showScript: jest.fn(), start: jest.fn(async () => {}), snapshot: () => mockPracticeState } as unknown as RecordingDraft;
+  const props = { db: {} as any, recordId: 'answer', script: { id: 'recommended', content: 'Recommended script.' } as any,
+    active: true, registerLeaveGuard: jest.fn(), onSaved: jest.fn(async () => {}) };
+  const render = () => { mockHookCursor = 0; return AnswerPractice(props) as React.ReactElement; };
+  let tree = render();
+  expect(renderedText(tree)).toContain('말하기 준비');
+  const script = collectNodes(tree).find(n => n.props.children === 'Recommended script.');
+  expect(script?.props.style).toBeDefined();
+  let panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
+  expect(panel.props).toMatchObject({ showReadyMeter: true, startLabel: '녹음', scriptVisible: false, statusText: '말하기 준비' });
+  mockHookValues = []; mockHookCursor = 0;
+  let controls = RecorderPanel(panel.props as any) as React.ReactElement;
+  expect(findByTestId(controls, 'record-start')?.props.label).toBe('녹음');
+  expect(findByTestId(controls, 'record-stop')).toBeUndefined();
+  expect(collectNodes(controls).some(n => n.props.accessibilityLabel === '마이크 입력 대기 중')).toBe(true);
+  expect(mockPracticeDraft.start).not.toHaveBeenCalled();
+
+  mockHookValues = []; mockHookCursor = 0;
+  tree = render();
+  findByTestId(tree, 'practice-toggle-script')?.props.onPress?.();
+  tree = render();
+  panel = collectNodes(tree).find(n => n.type === RecorderPanel)!;
+  expect(panel.props).toMatchObject({ scriptVisible: true, statusText: '읽기 준비' });
+  expect(mockPracticeDraft.start).not.toHaveBeenCalled();
+});
+
+test('vocabulary row uses stored expression, meaning and example without a source navigation action', () => {
+  const item = { key: 'plan', expression: 'plan to go', meaning: '~하려고 계획하다', sources: [
+    { recordId: 'a1', noteId: 'n1', topic: 'home', question: 'Original question', date: '2026-09-26', example: 'We planned to go to Italy.', mock: true },
+  ] };
+  const tree = VocabularyRow({ item, topic: 'all' }) as React.ReactElement;
+  expect(renderedText(tree)).toContain('plan to go');
+  expect(renderedText(tree)).toContain('~하려고 계획하다');
+  expect(renderedText(tree)).toContain('We planned to go to Italy.');
+  expect(renderedText(tree)).not.toContain('출처 답변 보기');
+  expect(item.sources[0].recordId).toBe('a1');
+});
+
+test('answer detail exposes the recommended script and practice action without selection or editing steps', () => {
+  const record = { id: 'a1', note_id: 'n1', topic: 'home', prompt_en: 'Describe your home.', created_at: '2026-09-26T00:00:00Z',
+    reading_count: 0, speaking_count: 0, answer_generation_json: '{}', practice_analysis_json: '{}', answer_version_id: 'recommended' };
+  const script = { id: 'recommended', content: 'I live in a quiet neighborhood.' };
+  mockHookValues = [[record], false, false, script, null, 0, false, false, false, false]; mockHookCursor = 0;
+  const tree = NoteDetailScreen({ db: {} as any, userId: 'u1', noteId: 'n1', learningRecordId: 'a1', contextIds: ['a1'],
+    active: true, registerLeaveGuard: jest.fn(), onBack: jest.fn(), onAnswerChange: jest.fn(), onDataChange: jest.fn() }) as React.ReactElement;
+  expect(renderedText(tree)).toContain('I live in a quiet neighborhood.');
+  expect(findByTestId(tree, 'practice-start-btn')).toBeDefined();
+  expect(collectNodes(tree).some(n => n.props.label === '추천 답변으로 연습' || n.props.label === '새 대본 직접 추가')).toBe(false);
 });

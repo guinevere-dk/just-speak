@@ -6,8 +6,18 @@ import { ActionButton, Icon, Screen, ui } from '../../ui/primitives';
 import { ChoiceRow } from '../../ui/ChoiceRow';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 
-export function ExpressionsScreen({ db, userId, active, refresh, onSource }: {
-  db: IDatabase; userId: string; active: boolean; refresh: number; onSource: (noteId: string, recordId: string) => void;
+export function VocabularyRow({ item, topic }: { item: VocabularyItem; topic: string }) {
+  const example = item.sources.find(s => (topic === 'all' || s.topic === topic) && s.example)?.example;
+  return <View style={styles.itemRow}>
+    <Text style={styles.expressionLine} numberOfLines={1}>
+      <Text style={styles.expressionTitle}>{item.expression}</Text> — {item.meaning}
+    </Text>
+    {example ? <Text style={styles.exampleText} numberOfLines={1}>"{example}"</Text> : null}
+  </View>;
+}
+
+export function ExpressionsScreen({ db, userId, active, refresh }: {
+  db: IDatabase; userId: string; active: boolean; refresh: number;
 }) {
   const [items, setItems] = useState<VocabularyItem[]>([]), [search, setSearch] = useState(''), [topic, setTopic] = useState('all');
   const [error, setError] = useState(false), [loading, setLoading] = useState(false);
@@ -93,40 +103,7 @@ export function ExpressionsScreen({ db, userId, active, refresh, onSource }: {
             </View>
           ) : null
         }
-        renderItem={({ item }) => (
-          <View style={styles.itemCard}>
-            <View style={styles.itemMain}>
-              <Text style={styles.expressionTitle}>{item.expression}</Text>
-              <Text style={styles.expressionMeaning}>{item.meaning}</Text>
-            </View>
-
-            {item.sources.filter(s => topic === 'all' || s.topic === topic).map((source, i) => (
-              <View key={source.recordId + ':' + i} style={styles.sourceBox}>
-                {source.example ? (
-                  <View style={styles.exampleCallout}>
-                    <Text style={styles.exampleText}>"{source.example}"</Text>
-                  </View>
-                ) : null}
-                <View style={styles.sourceMeta}>
-                  <View style={styles.topicPill}>
-                    <Text style={styles.topicPillText}>{topicLabel(source.topic)}</Text>
-                  </View>
-                  <Text style={styles.dateText}>
-                    {source.date.slice(0, 10)}{source.mock ? ' · 예시 응답' : ''}
-                  </Text>
-                </View>
-                <Text style={styles.questionPrompt} numberOfLines={2}>{source.question}</Text>
-                <ActionButton
-                  label="출처 답변 보기"
-                  variant="quiet"
-                  icon="arrow-up-right"
-                  onPress={() => onSource(source.noteId, source.recordId)}
-                  style={styles.sourceButton}
-                />
-              </View>
-            ))}
-          </View>
-        )}
+        renderItem={({ item }) => <VocabularyRow item={item} topic={topic} />}
       />
     </Screen>
   );
@@ -167,76 +144,22 @@ const styles = StyleSheet.create({
     fontSize: 15,
     paddingVertical: space.sm,
   },
-  itemCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.lg,
-    marginVertical: space.xs,
-    gap: space.md,
+  itemRow: {
+    paddingVertical: space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+    gap: 2,
   },
-  itemMain: {
-    gap: 4,
+  expressionLine: {
+    ...type.body,
+    color: colors.ink,
   },
   expressionTitle: {
-    fontSize: 18,
-    lineHeight: 26,
     fontWeight: '700',
-    color: colors.primary,
-  },
-  expressionMeaning: {
-    ...type.body,
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.ink,
-  },
-  sourceBox: {
-    backgroundColor: colors.surfaceSubtle,
-    borderRadius: radius.md,
-    padding: space.md,
-    gap: space.sm,
-  },
-  exampleCallout: {
-    borderLeftWidth: 3,
-    borderLeftColor: colors.primary,
-    paddingLeft: space.sm,
   },
   exampleText: {
-    ...type.body,
-    fontSize: 14,
-    lineHeight: 22,
-    fontStyle: 'italic',
-    color: colors.ink,
-  },
-  sourceMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-  },
-  topicPill: {
-    backgroundColor: colors.soft,
-    paddingHorizontal: space.sm,
-    paddingVertical: 2,
-    borderRadius: radius.full,
-  },
-  topicPillText: {
-    ...type.caption,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  dateText: {
-    ...type.caption,
+    ...type.small,
     color: colors.muted,
-  },
-  questionPrompt: {
-    ...type.caption,
-    color: colors.inkSubtle,
-  },
-  sourceButton: {
-    alignSelf: 'flex-start',
-    minHeight: 36,
-    paddingHorizontal: 0,
   },
   emptyCard: {
     backgroundColor: colors.surface,

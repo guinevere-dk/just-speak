@@ -40,7 +40,7 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
 
   const toggleScript = () => {
     const next = !visible;
-    if (next && (state.phase === 'recording' || state.phase === 'paused') && !state.scriptWasVisibleDuringRecording) {
+    if (next && state.phase === 'recording' && !state.scriptWasVisibleDuringRecording) {
       setMessage('이번 연습은 읽기로 기록돼요.');
     }
     draft.showScript(next);
@@ -56,7 +56,7 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
     <View style={styles.container}>
       <View style={styles.scriptHeader}>
         <View style={styles.statusPill}>
-          <Text style={styles.statusPillText}>{isReading ? '읽기 중' : '말하기 중'}</Text>
+          <Text style={styles.statusPillText}>{state.phase === 'ready' ? (visible ? '읽기 준비' : '말하기 준비') : isReading ? '읽기 중' : '말하기 중'}</Text>
         </View>
         {onExit ? (
           <ActionButton
@@ -111,7 +111,9 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
         active={active}
         disabled={saving}
         scriptVisible={visible}
-        statusText={isReading ? '읽기 중' : '말하기 중'}
+        statusText={state.phase === 'ready' ? (visible ? '읽기 준비' : '말하기 준비') : isReading ? '읽기 중' : '말하기 중'}
+        startLabel="녹음"
+        showReadyMeter
         onCompleted={save}
       />
 

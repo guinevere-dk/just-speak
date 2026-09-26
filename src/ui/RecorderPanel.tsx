@@ -6,9 +6,10 @@ import { ActionButton } from './primitives';
 import { AudioPlayback } from './AudioPlayback';
 import { colors, radius, space, type } from './theme';
 
-export function RecorderPanel({ draft, state, active, disabled = false, scriptVisible = false, statusText, beforeStart, onCompleted }: {
+export function RecorderPanel({ draft, state, active, disabled = false, scriptVisible = false, statusText, startLabel = '녹음 시작', showReadyMeter = false, beforeStart, onCompleted, onSubmit }: {
   draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; scriptVisible?: boolean;
-  statusText?: string; beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>;
+  statusText?: string; startLabel?: string; showReadyMeter?: boolean;
+  beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>; onSubmit?: () => Promise<void>;
 }) {
   const [seconds, setSeconds] = useState(0), [meter, setMeter] = useState<number | undefined>();
   const [preparing, setPreparing] = useState(false);
@@ -177,21 +178,44 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
         </View>
       ) : state.asset ? (
         <View style={styles.recordedBox}>
-          <AudioPlayback key={state.asset.id} asset={state.asset} active={active && !busy} />
-          <ActionButton
+          <AudioPlayback key={state.asset.id} asset={state.asset} active={active && !busy}
+            compactActions={onSubmit ? <>
+              <ActionButton
+                label="다시 녹음"
+                variant="secondary"
+                disabled={busy}
+                onPress={() => void act(start)}
+                testID="record-start"
+                style={styles.compactAction}
+              />
+              <ActionButton
+                label="AI 피드백"
+                accessibilityLabel="AI 피드백 받기"
+                variant="primary"
+                disabled={busy}
+                onPress={() => void onSubmit()}
+                testID="speaking-submit"
+                style={styles.compactAction}
+              />
+            </> : undefined}
+          />
+          {!onSubmit ? <ActionButton
             label="다시 녹음"
             icon="rotate-ccw"
             variant="secondary"
             disabled={busy}
             onPress={() => void act(start)}
             testID="record-start"
-          />
+          /> : null}
         </View>
       ) : (
         <View style={styles.readyBox}>
           <Text style={styles.readyPrompt}>{statusText || '편하게 말해 보세요'}</Text>
+          {showReadyMeter ? <View style={styles.meterRow} accessibilityLabel="마이크 입력 대기 중">
+            {Array.from({ length: 16 }, (_, i) => <View key={i} style={[styles.meterBar, { height: 6 + Math.sin((i / 15) * Math.PI) * 16, backgroundColor: colors.line }]} />)}
+          </View> : null}
           <ActionButton
-            label="녹음 시작"
+            label={startLabel}
             icon="mic"
             variant="primary"
             disabled={busy}
@@ -305,6 +329,13 @@ const styles = StyleSheet.create({
     minWidth: 160,
   },
   recordedBox: {
-    gap: space.md,
+    gap: space.xs,
+  },
+  compactAction: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 44,
+    paddingHorizontal: 4,
+    paddingVertical: space.xs,
   },
 });

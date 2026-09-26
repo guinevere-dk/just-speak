@@ -13,7 +13,7 @@ export const audioTime = (seconds: number) => {
   return `${m}:${s.toString().padStart(2, '0')}`;
 };
 
-export function AudioPlayback({ asset, active = true }: { asset: AudioAsset; active?: boolean }) {
+export function AudioPlayback({ asset, active = true, compactActions }: { asset: AudioAsset; active?: boolean; compactActions?: React.ReactNode }) {
   const player = useRef<AudioPlayer | null>(null);
   const lock = useRef(false);
   const generation = useRef(0);
@@ -49,15 +49,17 @@ export function AudioPlayback({ asset, active = true }: { asset: AudioAsset; act
   const progressPercent = duration > 0 ? Math.min(100, Math.max(0, (time / duration) * 100)) : 0;
 
   return (
-    <View style={styles.card}>
-      <ActionButton
-        label={playing ? '재생 일시정지' : '녹음 듣기'}
-        icon={playing ? 'pause' : 'play'}
-        variant="secondary"
-        onPress={() => void toggle()}
-        testID="audio-playback"
-        disabled={!active || asset.state === 'missing'}
-      />
+    <View style={[styles.card, compactActions ? styles.compactCard : null]}>
+      {!compactActions ? (
+        <ActionButton
+          label={playing ? '재생 일시정지' : '녹음 듣기'}
+          icon={playing ? 'pause' : 'play'}
+          variant="secondary"
+          onPress={() => void toggle()}
+          testID="audio-playback"
+          disabled={!active || asset.state === 'missing'}
+        />
+      ) : null}
       <View style={styles.track}>
         <View style={[styles.progress, { width: `${progressPercent}%` }]} />
       </View>
@@ -69,6 +71,19 @@ export function AudioPlayback({ asset, active = true }: { asset: AudioAsset; act
           <Text style={styles.missingText}>녹음 파일을 찾을 수 없어요</Text>
         ) : null}
       </View>
+      {compactActions ? (
+        <View style={styles.actionsRow}>
+          <ActionButton
+            label={playing ? '일시정지' : '듣기'}
+            variant="secondary"
+            onPress={() => void toggle()}
+            testID="audio-playback"
+            disabled={!active || asset.state === 'missing'}
+            style={styles.compactAction}
+          />
+          {compactActions}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -82,6 +97,22 @@ const styles = StyleSheet.create({
     padding: space.md,
     gap: space.sm,
     marginVertical: space.xs,
+  },
+  compactCard: {
+    padding: space.sm,
+    gap: space.xs,
+    marginVertical: 0,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    gap: 4,
+  },
+  compactAction: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 44,
+    paddingHorizontal: 4,
+    paddingVertical: space.xs,
   },
   track: {
     height: 4,

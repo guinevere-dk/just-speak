@@ -37,6 +37,15 @@ export async function getSelectedAnswerScript(db: IDatabase, recordId: string): 
   return db.getFirstAsync<AnswerVersion>(`SELECT v.* FROM submitted_answer_selections s JOIN answer_versions v ON v.id=s.answer_version_id
     WHERE s.learning_record_id=?`, [recordId]);
 }
+/** The recommendation is the canonical practice script; legacy selections remain stored for history and fallback. */
+export async function getDefaultPracticeScript(db: IDatabase, record: QuestionLearningRecord): Promise<AnswerVersion | null> {
+  if (record.answer_version_id) {
+    const recommended = await db.getFirstAsync<AnswerVersion>('SELECT * FROM answer_versions WHERE id=? AND note_id=?',
+      [record.answer_version_id, record.note_id]);
+    if (recommended) return recommended;
+  }
+  return getSelectedAnswerScript(db, record.id);
+}
 export async function selectAnswerScript(db: IDatabase, recordId: string, versionId: string) {
   await db.runAsync(`INSERT INTO submitted_answer_selections VALUES (?,?,?) ON CONFLICT(learning_record_id)
     DO UPDATE SET answer_version_id=excluded.answer_version_id,updated_at=excluded.updated_at`, [recordId, versionId, new Date().toISOString()]);
@@ -66,7 +75,9 @@ export async function saveAnswerPractice(db: IDatabase, recordId: string, versio
     const record = await txn.getFirstAsync<QuestionLearningRecord & { prompt_en: string; variant_version: number }>(`SELECT r.*,v.prompt_en,v.variant_version
       FROM question_learning_records r JOIN question_variants v ON v.id=r.question_variant_id
       JOIN user_question_notes n ON n.id=r.note_id AND n.family_id=v.family_id
-      JOIN submitted_answer_selections c ON c.learning_record_id=r.id AND c.answer_version_id=? WHERE r.id=?`, [versionId, recordId]);
+      JOIN answer_versions script ON script.id=? AND script.note_id=r.note_id
+      LEFT JOIN submitted_answer_selections c ON c.learning_record_id=r.id
+      WHERE r.id=? AND (r.answer_version_id=script.id OR c.answer_version_id=script.id)`, [versionId, recordId]);
     if (!record) throw new Error('PRACTICE_OWNER_MISMATCH');
     const type = scriptWasVisible ? 'reading' : 'speaking', now = new Date().toISOString();
     let session = type === 'reading' ? await txn.getFirstAsync<{ id: string }>(`SELECT s.id FROM practice_sessions s JOIN answer_practice_sessions o ON o.session_id=s.id
