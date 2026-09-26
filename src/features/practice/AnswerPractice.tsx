@@ -4,17 +4,22 @@ import { IDatabase } from '../../data/databaseInterface';
 import { AnswerVersion } from '../../domain/types';
 import { saveAnswerPractice } from '../../data/answerLearning';
 import { RegisterLeaveGuard } from '../../services/recordingDraft';
-import { useRecordingDraft } from '../../ui/useRecordingDraft';
+import { confirmRecordingLeave, useRecordingDraft } from '../../ui/useRecordingDraft';
 import { RecorderPanel } from '../../ui/RecorderPanel';
 import { ActionButton, ui } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 
-export function AnswerPractice({ db, recordId, script, active, registerLeaveGuard, onSaved }: {
-  db: IDatabase; recordId: string; script: AnswerVersion; active: boolean; registerLeaveGuard: RegisterLeaveGuard; onSaved: () => Promise<void>;
+export function AnswerPractice({ db, recordId, script, active, registerLeaveGuard, onSaved, onExit }: {
+  db: IDatabase; recordId: string; script: AnswerVersion; active: boolean; registerLeaveGuard: RegisterLeaveGuard;
+  onSaved: () => Promise<void>; onExit?: () => void;
 }) {
-  const [visible, setVisible] = useState(true), [message, setMessage] = useState(''), [saving, setSaving] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
-  const { draft, state } = useRecordingDraft('practice_speaking', active, registerLeaveGuard, () => savingRef.current, visible);
+  const { draft, state } = useRecordingDraft('practice_speaking', active, registerLeaveGuard, () => savingRef.current, false);
+
+  const isReading = state.scriptWasVisibleDuringRecording || visible;
 
   const save = async () => {
     const completed = draft.snapshot();
@@ -35,32 +40,62 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
 
   const toggleScript = () => {
     const next = !visible;
-    if (next && state.phase === 'recording' && !state.scriptWasVisibleDuringRecording) {
+    if (next && (state.phase === 'recording' || state.phase === 'paused') && !state.scriptWasVisibleDuringRecording) {
       setMessage('이번 연습은 읽기로 기록돼요.');
     }
     draft.showScript(next);
     setVisible(next);
   };
 
+  const exit = async () => {
+    try { if (await draft.requestLeave(confirmRecordingLeave, visible)) onExit?.(); }
+    catch { Alert.alert('연습을 닫지 못했어요', '녹음을 확인한 뒤 다시 시도해 주세요.'); }
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.scriptHeader}>
-        <Text style={styles.sectionTitle}>연습 대본</Text>
-        <ActionButton
-          label={visible ? '대본 숨기기' : '대본 보기'}
-          variant="secondary"
-          icon={visible ? 'eye-off' : 'eye'}
-          onPress={toggleScript}
-          testID="practice-toggle-script"
-          disabled={saving || state.phase === 'starting' || state.phase === 'stopping'}
-        />
+        <View style={styles.statusPill}>
+          <Text style={styles.statusPillText}>{isReading ? '읽기 중' : '말하기 중'}</Text>
+        </View>
+        {onExit ? (
+          <ActionButton
+            label="연습 닫기"
+            variant="quiet"
+            icon="x"
+            onPress={() => void exit()}
+            disabled={saving}
+          />
+        ) : null}
       </View>
 
-      <View style={[styles.scriptCard, !visible && styles.scriptCardHidden]}>
-        {visible ? (
-          <Text style={styles.scriptText}>{script.content}</Text>
+      <View style={styles.scriptCard}>
+        <Text style={[styles.scriptText, !visible && styles.scriptBlurred]} aria-hidden={!visible}>
+          {script.content}
+        </Text>
+        {!visible ? (
+          <View style={styles.blurOverlay}>
+            <Text style={styles.blurNotice}>대본 없이 편하게 말해 보세요</Text>
+            <ActionButton
+              label="대본 보기"
+              variant="secondary"
+              icon="eye"
+              onPress={toggleScript}
+              testID="practice-toggle-script"
+              disabled={saving || state.phase === 'starting' || state.phase === 'stopping'}
+            />
+          </View>
         ) : (
-          <Text style={styles.placeholderText}>대본 없이 편하게 말해 보세요.</Text>
+          <View style={styles.scriptVisibleFooter}>
+            <ActionButton
+              label="대본 숨기기"
+              variant="quiet"
+              icon="eye-off"
+              onPress={toggleScript}
+              testID="practice-toggle-script"
+              disabled={saving || state.phase === 'starting' || state.phase === 'stopping'}
+            />
+          </View>
         )}
       </View>
 
@@ -76,6 +111,7 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
         active={active}
         disabled={saving}
         scriptVisible={visible}
+        statusText={isReading ? '읽기 중' : '말하기 중'}
         onCompleted={save}
       />
 
@@ -101,9 +137,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  sectionTitle: {
-    ...type.heading,
-    fontSize: 17,
+  statusPill: {
+    backgroundColor: colors.soft,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.full,
+  },
+  statusPillText: {
+    ...type.small,
+    fontWeight: '700',
     color: colors.ink,
   },
   scriptCard: {
@@ -112,24 +154,40 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     padding: space.lg,
-    minHeight: 100,
+    minHeight: 120,
     justifyContent: 'center',
-  },
-  scriptCardHidden: {
-    backgroundColor: colors.surfaceSubtle,
-    borderStyle: 'dashed',
-    alignItems: 'center',
+    position: 'relative',
+    overflow: 'hidden',
   },
   scriptText: {
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 17,
+    lineHeight: 28,
     color: colors.ink,
     letterSpacing: -0.2,
   },
-  placeholderText: {
-    ...type.body,
+  scriptBlurred: {
+    opacity: 0.08,
+  },
+  blurOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(255, 255, 255, 0.75)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.sm,
+    padding: space.md,
+  },
+  blurNotice: {
+    ...type.small,
     color: colors.muted,
-    textAlign: 'center',
+    fontWeight: '500',
+  },
+  scriptVisibleFooter: {
+    alignItems: 'flex-end',
+    marginTop: space.xs,
   },
   messageBanner: {
     backgroundColor: colors.soft,

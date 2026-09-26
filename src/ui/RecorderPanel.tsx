@@ -2,16 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { AudioService } from '../services/audioService';
 import { DraftState, RecordingDraft } from '../services/recordingDraft';
-import { ActionButton, RecordingControl, ui } from './primitives';
+import { ActionButton } from './primitives';
 import { AudioPlayback } from './AudioPlayback';
 import { colors, radius, space, type } from './theme';
 
-export function RecorderPanel({ draft, state, active, disabled = false, scriptVisible = false, beforeStart, onCompleted }: {
+export function RecorderPanel({ draft, state, active, disabled = false, scriptVisible = false, statusText, beforeStart, onCompleted }: {
   draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; scriptVisible?: boolean;
-  beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>;
+  statusText?: string; beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>;
 }) {
   const [seconds, setSeconds] = useState(0), [meter, setMeter] = useState<number | undefined>();
   const [preparing, setPreparing] = useState(false);
+  const [stopConfirm, setStopConfirm] = useState(false);
+  const stopDecision = React.useRef<((confirmed: boolean) => void) | null>(null);
+  const scriptVisibleRef = React.useRef(scriptVisible);
+  scriptVisibleRef.current = scriptVisible;
+  const stopping = React.useRef(false);
   const starting = React.useRef(false);
   const recording = state.phase === 'recording', paused = state.phase === 'paused';
   const busy = disabled || preparing || state.phase === 'starting' || state.phase === 'stopping';
@@ -25,6 +30,20 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
     };
     poll(); const timer = setInterval(poll, 120); return () => clearInterval(timer);
   }, [recording, paused, draft]);
+
+  // Reset confirmation state if phase changes externally (e.g. discard, background)
+  useEffect(() => {
+    if (!recording && !paused) {
+      stopDecision.current?.(false);
+      stopDecision.current = null;
+      setStopConfirm(false);
+    }
+  }, [recording, paused]);
+
+  useEffect(() => () => {
+    stopDecision.current?.(false);
+    stopDecision.current = null;
+  }, []);
 
   const act = async (work: () => Promise<void>) => {
     try { await work(); } catch (e: any) {
@@ -40,34 +59,76 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
     finally { starting.current = false; setPreparing(false); }
   };
 
-  const stop = async () => {
-    await draft.stop();
-    if (draft.snapshot().phase === 'recorded' && !draft.snapshot().committed) await onCompleted?.();
+  const handleRequestStop = async () => {
+    if ((!recording && !paused) || stopping.current) return;
+    stopping.current = true;
+    try {
+      const completed = await draft.requestStop(() => new Promise<boolean>(resolve => {
+        stopDecision.current = resolve;
+        setStopConfirm(true);
+      }), () => scriptVisibleRef.current);
+      if (completed && draft.snapshot().phase === 'recorded' && !draft.snapshot().committed) {
+        await onCompleted?.();
+      }
+    } finally {
+      stopping.current = false;
+      setStopConfirm(false);
+      stopDecision.current = null;
+    }
+  };
+
+  const handleStopCancel = () => {
+    stopDecision.current?.(false);
+    stopDecision.current = null;
+    setStopConfirm(false);
+  };
+
+  const handleStopFinalize = () => {
+    stopDecision.current?.(true);
+    stopDecision.current = null;
+    setStopConfirm(false);
   };
 
   const level = meter === undefined ? 0 : Math.max(0, Math.min(1, (meter + 60) / 60));
+  const time = `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${Math.floor(seconds % 60).toString().padStart(2, '0')}`;
 
   return (
     <View style={styles.container}>
-      <RecordingControl
-        recording={recording || paused}
-        paused={paused}
-        ready={Boolean(state.asset)}
-        busy={busy}
-        seconds={recording || paused ? seconds : (state.asset?.duration_ms || 0) / 1000}
-        onPress={() => void act(recording || paused ? stop : start)}
-        testID={recording || paused ? 'record-stop' : 'record-start'}
-      />
-
-      {recording || paused ? (
+      {stopConfirm ? (
+        <View style={styles.confirmBox} testID="stop-confirm-dialog" accessibilityRole="alert">
+          <Text style={styles.confirmTitle}>녹음을 마치겠습니까?</Text>
+          <Text style={styles.confirmSubtitle}>지금까지 녹음한 내용을 저장합니다.</Text>
+          <View style={styles.confirmButtons}>
+            <ActionButton
+              label="계속 녹음"
+              variant="secondary"
+              onPress={handleStopCancel}
+              testID="stop-confirm-cancel"
+              style={styles.confirmBtn}
+            />
+            <ActionButton
+              label="녹음 마치기"
+              variant="primary"
+              onPress={handleStopFinalize}
+              testID="stop-confirm-finalize"
+              style={styles.confirmBtn}
+            />
+          </View>
+        </View>
+      ) : recording || paused ? (
         <View style={styles.activePanel}>
+          <Text style={[styles.statusBadge, recording && styles.statusBadgeRecording]}>
+            {statusText || (recording ? '녹음 중' : '일시정지됨')}
+          </Text>
+          <Text style={styles.timer} accessibilityLabel={`녹음 시간 ${time}`}>{time}</Text>
+
           <View
             accessibilityLabel={paused ? '녹음 일시정지' : '실제 마이크 입력 크기'}
             style={styles.meterRow}
           >
             {Array.from({ length: 16 }, (_, i) => {
-              const barHeight = 8 + Math.sin((i / 15) * Math.PI) * 18;
-              const isLit = i / 16 < level;
+              const barHeight = 6 + Math.sin((i / 15) * Math.PI) * 16;
+              const isLit = !paused && i / 16 < level;
               return (
                 <View
                   key={i}
@@ -75,7 +136,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
                     styles.meterBar,
                     {
                       height: barHeight,
-                      backgroundColor: isLit ? colors.primary : colors.line,
+                      backgroundColor: isLit ? colors.ink : colors.line,
                     },
                   ]}
                 />
@@ -85,26 +146,62 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
           <Text style={styles.meterCaption}>
             {paused ? '일시정지됨' : meter === undefined ? '마이크 입력 크기를 읽는 중이에요' : '내 목소리 크기'}
           </Text>
-          <View style={styles.activeActions}>
+
+          {/* Simultaneous Pause / Resume and Stop buttons */}
+          <View style={styles.controlRow}>
             <ActionButton
-              label={paused ? '녹음 계속하기' : '녹음 일시정지'}
+              label={paused ? '계속하기' : '일시정지'}
               icon={paused ? 'mic' : 'pause'}
               variant="secondary"
               disabled={busy}
               onPress={() => void act(() => paused ? draft.resume(scriptVisible) : draft.pause())}
               testID="record-pause-resume"
+              style={styles.controlBtn}
             />
             <ActionButton
-              label="이번 녹음 취소"
-              variant="quiet"
+              label="정지"
+              icon="square"
+              variant="primary"
               disabled={busy}
-              onPress={() => void act(() => draft.cancelReplacement())}
+              onPress={() => void act(handleRequestStop)}
+              testID="record-stop"
+              style={styles.controlBtn}
             />
           </View>
+          <ActionButton
+            label="이번 녹음 취소"
+            variant="quiet"
+            disabled={busy}
+            onPress={() => void act(() => draft.cancelReplacement())}
+          />
         </View>
       ) : state.asset ? (
-        <AudioPlayback key={state.asset.id} asset={state.asset} active={active && !busy} />
-      ) : null}
+        <View style={styles.recordedBox}>
+          <AudioPlayback key={state.asset.id} asset={state.asset} active={active && !busy} />
+          <ActionButton
+            label="다시 녹음"
+            icon="rotate-ccw"
+            variant="secondary"
+            disabled={busy}
+            onPress={() => void act(start)}
+            testID="record-start"
+          />
+        </View>
+      ) : (
+        <View style={styles.readyBox}>
+          <Text style={styles.readyPrompt}>{statusText || '편하게 말해 보세요'}</Text>
+          <ActionButton
+            label="녹음 시작"
+            icon="mic"
+            variant="primary"
+            disabled={busy}
+            busy={busy}
+            onPress={() => void act(start)}
+            testID="record-start"
+            style={styles.startBtn}
+          />
+        </View>
+      )}
     </View>
   );
 }
@@ -112,6 +209,35 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
 const styles = StyleSheet.create({
   container: {
     gap: space.md,
+  },
+  confirmBox: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: space.xl,
+    alignItems: 'center',
+    gap: space.md,
+  },
+  confirmTitle: {
+    ...type.heading,
+    fontSize: 18,
+    color: colors.ink,
+    textAlign: 'center',
+  },
+  confirmSubtitle: {
+    ...type.small,
+    color: colors.muted,
+    textAlign: 'center',
+  },
+  confirmButtons: {
+    flexDirection: 'row',
+    gap: space.sm,
+    width: '100%',
+    marginTop: space.xs,
+  },
+  confirmBtn: {
+    flex: 1,
   },
   activePanel: {
     backgroundColor: colors.surface,
@@ -121,6 +247,26 @@ const styles = StyleSheet.create({
     padding: space.lg,
     alignItems: 'center',
     gap: space.md,
+  },
+  statusBadge: {
+    ...type.small,
+    fontWeight: '700',
+    color: colors.muted,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.full,
+    backgroundColor: colors.soft,
+  },
+  statusBadgeRecording: {
+    color: colors.danger,
+    backgroundColor: colors.dangerSoft,
+  },
+  timer: {
+    fontSize: 34,
+    lineHeight: 44,
+    color: colors.ink,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   meterRow: {
     height: 36,
@@ -137,8 +283,28 @@ const styles = StyleSheet.create({
     ...type.caption,
     color: colors.muted,
   },
-  activeActions: {
+  controlRow: {
+    flexDirection: 'row',
     width: '100%',
     gap: space.sm,
+  },
+  controlBtn: {
+    flex: 1,
+  },
+  readyBox: {
+    alignItems: 'center',
+    gap: space.md,
+    paddingVertical: space.lg,
+  },
+  readyPrompt: {
+    ...type.small,
+    color: colors.muted,
+    textAlign: 'center',
+  },
+  startBtn: {
+    minWidth: 160,
+  },
+  recordedBox: {
+    gap: space.md,
   },
 });

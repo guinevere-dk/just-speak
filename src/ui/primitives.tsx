@@ -31,9 +31,9 @@ export function Screen({ focus = false, style, ...props }: ViewProps & { focus?:
   return <View {...props} style={[ui.fill, ui.column, { maxWidth: focus ? layout.focusMax : layout.readingMax }, style]} />;
 }
 
-export function PageScroll({ contentContainerStyle, ...props }: ScrollViewProps) {
+export function PageScroll({ contentContainerStyle, scrollRef, ...props }: ScrollViewProps & { scrollRef?: React.Ref<ScrollView> }) {
   const { width } = useWindowDimensions();
-  return <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" {...props}
+  return <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" {...props}
     contentContainerStyle={[ui.scroll, { paddingHorizontal: layoutForWindow(width).gutter }, contentContainerStyle]} />;
 }
 

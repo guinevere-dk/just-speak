@@ -139,4 +139,28 @@ export class RecordingDraft {
       return true;
     } finally { this.confirming = false; }
   }
+  async requestStop(confirm: () => Promise<boolean>, scriptVisible: boolean | (() => boolean) = false): Promise<boolean> {
+    if (this.confirming) return false;
+    this.confirming = true;
+    const generation = this.generation;
+    try {
+      if (this.pending) await this.pending.catch(() => {});
+      const wasActive = this.state.phase === 'recording';
+      if (!wasActive && this.state.phase !== 'paused') return false;
+      if (wasActive) {
+        try { await this.pause(); } catch { await this.cancelReplacement(); return false; }
+      }
+      const shouldFinalize = await confirm();
+      if (shouldFinalize) {
+        if (generation !== this.generation || this.state.phase !== 'paused') return false;
+        await this.stop();
+        return this.snapshot().phase === 'recorded';
+      } else {
+        if (wasActive && generation === this.generation) {
+          await this.resume(typeof scriptVisible === 'function' ? scriptVisible() : scriptVisible);
+        }
+        return false;
+      }
+    } finally { this.confirming = false; }
+  }
 }

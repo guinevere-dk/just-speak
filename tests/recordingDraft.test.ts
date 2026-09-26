@@ -81,3 +81,90 @@ test('permission dialog during start does not complete the recording once the ap
   const background = draft.background(() => false); finish(); await start; await background;
   expect(draft.snapshot().phase).toBe('recording'); expect(audio.stopRecordingAndVerify).not.toHaveBeenCalled();
 });
+
+test('requestStop on active recording pauses native mic, prompts confirm, and resumes if canceled', async () => {
+  const { draft, audio } = fixture();
+  await draft.start(false);
+  const confirm = jest.fn(async () => {
+    expect(draft.snapshot().phase).toBe('paused');
+    expect(audio.pauseRecording).toHaveBeenCalledTimes(1);
+    return false;
+  });
+  const result = await draft.requestStop(confirm);
+  expect(result).toBe(false);
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(audio.resumeRecording).toHaveBeenCalledTimes(1);
+  expect(draft.snapshot().phase).toBe('recording');
+});
+
+test('requestStop on manually paused recording remains paused if canceled', async () => {
+  const { draft, audio } = fixture();
+  await draft.start(false);
+  await draft.pause();
+  audio.pauseRecording.mockClear();
+  const confirm = jest.fn(async () => {
+    expect(draft.snapshot().phase).toBe('paused');
+    return false;
+  });
+  const result = await draft.requestStop(confirm);
+  expect(result).toBe(false);
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(audio.pauseRecording).not.toHaveBeenCalled();
+  expect(audio.resumeRecording).not.toHaveBeenCalled();
+  expect(draft.snapshot().phase).toBe('paused');
+});
+
+test('stop cancellation uses the latest script visibility when recording resumes', async () => {
+  const { draft } = fixture();
+  await draft.start(false);
+  let scriptVisible = false;
+  await draft.requestStop(async () => { scriptVisible = true; return false; }, () => scriptVisible);
+  expect(draft.snapshot()).toMatchObject({ phase: 'recording', scriptWasVisibleDuringRecording: true });
+});
+
+test('requestStop on confirm finalizes recording and records script exposure', async () => {
+  const { draft, audio } = fixture();
+  await draft.start(false);
+  draft.showScript(true);
+  const confirm = jest.fn(async () => true);
+  const result = await draft.requestStop(confirm);
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(audio.stopRecordingAndVerify).toHaveBeenCalledTimes(1);
+  expect(result).toBe(true);
+  expect(draft.snapshot().asset?.id).toBe('one');
+  expect(draft.snapshot()).toMatchObject({ phase: 'recorded', scriptWasVisibleDuringRecording: true });
+});
+
+test('stop confirmation canceled by background never resumes or finalizes a second time', async () => {
+  const { draft, audio } = fixture();
+  await draft.start();
+  expect(await draft.requestStop(async () => { await draft.background(); return true; })).toBe(false);
+  expect(audio.stopRecordingAndVerify).toHaveBeenCalledTimes(1);
+  expect(audio.resumeRecording).not.toHaveBeenCalled();
+  expect(draft.snapshot()).toMatchObject({ phase: 'recorded', committed: false });
+});
+
+test('simultaneous stop requests show only one confirmation and finalize once', async () => {
+  const { draft, audio } = fixture();
+  await draft.start();
+  let decide!: (value: boolean) => void;
+  const confirm = jest.fn(() => new Promise<boolean>(resolve => { decide = resolve; }));
+  const first = draft.requestStop(confirm);
+  for (let i = 0; i < 10 && !confirm.mock.calls.length; i++) await Promise.resolve();
+  expect(confirm).toHaveBeenCalledTimes(1);
+  const second = draft.requestStop(confirm);
+  expect(await second).toBe(false);
+  decide(true);
+  expect(await first).toBe(true);
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(audio.stopRecordingAndVerify).toHaveBeenCalledTimes(1);
+});
+
+test('requestStop when not recording or paused returns false immediately without prompt', async () => {
+  const { draft, audio } = fixture();
+  const confirm = jest.fn(async () => true);
+  const result = await draft.requestStop(confirm);
+  expect(result).toBe(false);
+  expect(confirm).not.toHaveBeenCalled();
+  expect(audio.stopRecordingAndVerify).not.toHaveBeenCalled();
+});
