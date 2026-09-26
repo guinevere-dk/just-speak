@@ -13,11 +13,14 @@ import { QuestionSpeechController } from '../src/services/questionSpeechService'
 
 jest.mock('react', () => ({ ...jest.requireActual('react'), useState: jest.fn(), useEffect: jest.fn() }));
 jest.mock('react-native', () => ({
+  useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }),
   SafeAreaView: 'SafeAreaView', ScrollView: 'ScrollView', Text: 'Text',
   TouchableOpacity: 'TouchableOpacity', View: 'View',
   AppState: { addEventListener: jest.fn(() => ({ remove: jest.fn() })) },
   StyleSheet: { create: (styles: unknown) => styles },
 }));
+jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }));
+jest.mock('@expo/vector-icons/Feather', () => 'Feather');
 
 type UiNode = React.ReactElement<{ children?: React.ReactNode; onPress?: () => void | Promise<void>; accessibilityLabel?: string; testID?: string }>;
 let meaningVisible = false;

@@ -4,12 +4,16 @@ import {
   Text,
   View,
   TouchableOpacity,
-  SafeAreaView,
   ActivityIndicator,
   BackHandler,
   StatusBar,
   Alert,
 } from 'react-native';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
+import Feather from '@expo/vector-icons/Feather';
+import { Icon, SafeWindow } from './src/ui/primitives';
+import { colors } from './src/ui/theme';
 import { IDatabase } from './src/data/databaseInterface';
 import { getDatabase } from './src/data/database';
 import { getOrCreateLocalProfile, reconcileAudioAssets } from './src/data/repository';
@@ -40,6 +44,11 @@ type ScreenType =
   | 'settings';
 
 export default function App() {
+  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow><AppContent /></SafeWindow></SafeAreaProvider>;
+}
+
+function AppContent() {
+  const [iconsLoaded, iconError] = useFonts(Feather.font);
   const [db, setDb] = useState<IDatabase | null>(null);
   const [profile, setProfile] = useState<LocalProfile | null>(null);
   const [initLoading, setInitLoading] = useState(true);
@@ -147,21 +156,21 @@ export default function App() {
     setSelectedQuestionId(current => retainEligibleQuestionId(current, eligible.variants));
   };
 
-  if (initLoading) {
+  if (initLoading || (!iconsLoaded && !iconError)) {
     return (
-      <SafeAreaView style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#4F46E5" />
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>앱을 준비하고 있어요...</Text>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (initError || !db || !profile) {
     return (
-      <SafeAreaView style={styles.centerContainer}>
+      <View style={styles.centerContainer}>
         <Text style={styles.errorTitle}>앱을 열지 못했어요</Text>
         <Text style={styles.errorText}>{initError || '앱을 다시 열어 주세요.'}</Text>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -302,8 +311,8 @@ export default function App() {
   const showBottomTabs = activeScreen === 'home' || activeScreen === 'notes_list';
 
   return (
-    <SafeAreaView style={styles.appContainer}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <View style={styles.appContainer}>
+      <StatusBar barStyle="dark-content" />
 
       {/* Screen Body */}
       <View style={styles.body}>{renderCurrentScreen()}</View>
@@ -319,7 +328,7 @@ export default function App() {
             accessibilityState={{ selected: currentTab === 'speaking' }}
             testID="tab-speaking"
           >
-            <Text style={[styles.tabIcon, currentTab === 'speaking' && styles.activeTabIcon]}>🎙️</Text>
+            <Icon name="mic" color={currentTab === 'speaking' ? colors.primary : colors.muted} />
             <Text style={[styles.tabLabel, currentTab === 'speaking' && styles.activeTabLabel]}>말하기</Text>
           </TouchableOpacity>
 
@@ -331,20 +340,20 @@ export default function App() {
             accessibilityState={{ selected: currentTab === 'notes' }}
             testID="tab-answer-notes"
           >
-            <Text style={[styles.tabIcon, currentTab === 'notes' && styles.activeTabIcon]}>📝</Text>
+            <Icon name="book-open" color={currentTab === 'notes' ? colors.primary : colors.muted} />
             <Text style={[styles.tabLabel, currentTab === 'notes' && styles.activeTabLabel]}>답변노트</Text>
           </TouchableOpacity>
 
         </View>
       ) : null}
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   appContainer: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.canvas,
   },
   body: {
     flex: 1,
@@ -353,33 +362,36 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: colors.canvas,
     padding: 20,
   },
   loadingText: {
     marginTop: 14,
     fontSize: 15,
-    color: '#4B5563',
+    color: colors.muted,
     fontWeight: '600',
   },
   errorTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#DC2626',
+    color: colors.danger,
     marginBottom: 8,
   },
   errorText: {
     fontSize: 14,
-    color: '#4B5563',
+    color: colors.muted,
     textAlign: 'center',
   },
   bottomBar: {
     flexDirection: 'row',
-    height: 110,
-    paddingBottom: 48,
-    backgroundColor: '#FFFFFF',
+    minHeight: 64,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+    paddingVertical: 8,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: colors.line,
     justifyContent: 'space-around',
     alignItems: 'center',
   },
@@ -390,21 +402,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 6,
   },
-  tabIcon: {
-    fontSize: 20,
-    marginBottom: 2,
-    opacity: 0.6,
-  },
-  activeTabIcon: {
-    opacity: 1,
-  },
   tabLabel: {
-    fontSize: 11,
-    color: '#9CA3AF',
+    fontSize: 14,
+    color: colors.muted,
     fontWeight: '600',
   },
   activeTabLabel: {
-    color: '#4F46E5',
+    color: colors.primary,
     fontWeight: '700',
   },
 });

@@ -1,5 +1,12 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P5-MVP-07 UI / 반응형 기반 (2026-09-25 구현, 2026-09-26 실기기 완료)
+
+- **P5-MVP-07 PASS.** Android safe-area/IME 공통 셸, 560/680dp 중앙 본문 폭, Feather 아이콘, 질문·녹음·제출 위계, 노트·연습 화면, 설정 3개 그룹과 중복 문구를 정리했다.
+- 좁은 320dp, 일반 약 411dp, 넓은 840dp Android 에뮬레이터의 주요 화면을 실제 캡처로 검증했다. 타입 검사 및 52개 스위트(611 통과, 온라인 전용 2 스킵) 통과. Expo 기존 권고만 유지하며 prebuild/패치 업그레이드는 하지 않았다.
+- 9월 26일 잠금 해제 후 Flip5(SM-F731N, Android 16)에서 실제 녹음·MOCK 제출·중복 탭 방어·기존 노트 이동·읽기/Recall·설정·두 입력 화면의 키보드·3버튼 내비게이션·콜드 재시작 후 재생을 확인했다. 기존 연습 기록 39건·선택 대본 7개와 녹음 13개의 해시를 보존했다. **Flip5가 기본 실기기이며 Fold8은 필요하지 않다.**
+- MOCK/LIVE OFF, 고지 의미, Gateway/서명/모델/DB 경계와 기존 P1B 변경을 보존했다. 기존 암호화 접속 코드와 일반 디버그 APK를 복원하고 임시 코드·서버·ADB reverse를 정리했다. PASS 체크포인트 태그는 `p5-ui-responsive-foundation-pass`이며 외부 배포는 하지 않는다. 기존 beta.3 RC는 보존된 과거 증거이며 향후 배포 전 새 최종 빌드·감사가 필요하다. [구현·검증·화면 증거](P5_UI_RESPONSIVE_FOUNDATION.md).
+
 ## P5-MVP-06C Private beta RC audit (2026-09-25)
 
 - **P5-MVP-06C PASS**. Fold8 (`SM-F971N`, Android 17)에서 정상 RSA 승인으로 ADB 연결을 복구하고, canonical beta.2 위에 동일 DKSoft signer의 `1.0.0-beta.3` / versionCode 4를 데이터 삭제 없이 설치했다.

@@ -1,0 +1,62 @@
+import React from 'react';
+import fs from 'fs';
+import path from 'path';
+import { layoutForWindow } from '../src/ui/theme';
+import { ActionButton, PageScroll, SafeWindow, Screen } from '../src/ui/primitives';
+
+let mockWidth = 320;
+let mockKeyboard = false;
+jest.mock('react', () => ({ ...jest.requireActual('react'), useState: (value: unknown) => [value, jest.fn()], useEffect: jest.fn() }));
+jest.mock('react-native', () => ({
+  useWindowDimensions: () => ({ width: mockWidth, height: 640, fontScale: 1 }),
+  Keyboard: { isVisible: () => mockKeyboard }, Platform: { OS: 'android' },
+  KeyboardAvoidingView: 'KeyboardAvoidingView', View: 'View', ScrollView: 'ScrollView',
+  Text: 'Text', TouchableOpacity: 'TouchableOpacity', ActivityIndicator: 'ActivityIndicator',
+  StyleSheet: { create: (styles: unknown) => styles },
+}));
+jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }));
+jest.mock('@expo/vector-icons/Feather', () => 'Feather');
+
+test.each([320, 360, 412, 600, 840, 1200])('window %i keeps a bounded single column', width => {
+  mockWidth = width;
+  const layout = layoutForWindow(width);
+  expect(layout.readingMax).toBeLessThanOrEqual(680);
+  expect(layout.focusMax).toBeLessThanOrEqual(560);
+  const screen = Screen({ children: null });
+  expect(screen.props.style).toContainEqual({ maxWidth: 680 });
+  expect(layout.wide).toBe(width >= 600);
+  expect(width - layout.gutter * 2).toBeGreaterThanOrEqual(288);
+});
+
+test('narrow windows and enlarged text stack topic controls', () => {
+  expect(layoutForWindow(320).stack).toBe(true);
+  expect(layoutForWindow(412, 1.5).stack).toBe(true);
+  expect(layoutForWindow(412, 1).stack).toBe(false);
+});
+
+test('insets belong to the root, and IME does not get an extra bottom inset', () => {
+  mockKeyboard = false;
+  expect(SafeWindow({ children: null }).props.edges).toEqual(['top', 'left', 'right', 'bottom']);
+  mockKeyboard = true;
+  expect(SafeWindow({ children: null }).props.edges).toEqual(['top', 'left', 'right']);
+  expect(SafeWindow({ children: null }).props.children.props.behavior).toBe('height');
+  expect(Screen({ children: null }).type).toBe('View');
+  expect(PageScroll({ children: null }).props.keyboardShouldPersistTaps).toBe('handled');
+});
+
+test('busy primary actions prevent press and communicate state', () => {
+  const action = ActionButton({ label: '답변 제출', busy: true });
+  expect(action.props.disabled).toBe(true);
+  expect(action.props.accessibilityState).toMatchObject({ disabled: true, busy: true });
+});
+
+test('production screens have no decorative pictographic emoji or core safe-area imports', () => {
+  const files = ['App.tsx', ...['home/HomeScreen', 'story/InitialStoryScreen', 'notes/NotesListScreen',
+    'notes/NoteDetailScreen', 'practice/TenReadScreen', 'practice/RecallSpeakingScreen',
+    'settings/SettingsScreen', 'settings/AiDataDisclosure', 'expressions/ExpressionsScreen'].map(f => `src/features/${f}.tsx`)];
+  for (const file of files) {
+    const source = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
+    expect(source).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(source).not.toMatch(/import\s*\{[^}]*SafeAreaView[^}]*\}\s*from\s*'react-native'/);
+  }
+});

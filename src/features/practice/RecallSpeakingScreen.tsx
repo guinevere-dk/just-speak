@@ -1,11 +1,11 @@
+import { ActionButton, Icon, PageScroll, SafeWindow, Screen, ScreenHeader, ui } from '../../ui/primitives';
+import { colors, radius, space, type } from '../../ui/theme';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   StyleSheet,
   Text,
   View,
   TouchableOpacity,
-  ScrollView,
-  SafeAreaView,
   Alert,
   ActivityIndicator,
 } from 'react-native';
@@ -193,42 +193,35 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#4F46E5" />
-      </SafeAreaView>
+      <Screen style={styles.centerContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </Screen>
     );
   }
 
   if (loadError) {
     return (
-      <SafeAreaView style={styles.centerContainer}>
+      <Screen style={styles.centerContainer}>
         <Text>{loadError}</Text>
         <TouchableOpacity style={styles.exitBtn} onPress={onExit} accessibilityRole="button" accessibilityLabel="돌아가기">
           <Text style={styles.exitText}>돌아가기</Text>
         </TouchableOpacity>
-      </SafeAreaView>
+      </Screen>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={onExit} style={styles.exitBtn} accessibilityRole="button" accessibilityLabel="나가기">
-          <Text style={styles.exitText}>✕ 나가기</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>대본 없이 다시 말하기</Text>
-        <View style={{ width: 48 }} />
-      </View>
+    <Screen style={styles.container}>
+      <ScreenHeader title="대본 없이 다시 말하기" onBack={onExit} backLabel="나가기" />
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <PageScroll>
         <View style={styles.selectedQuestion}>
-          <Text style={styles.selectedQuestionLabel}>질문</Text>
+
           <Text style={styles.selectedQuestionText}>{questionOverride?.prompt_en || initialStory?.prompt_snapshot}</Text>
         </View>
         {/* Info Banner */}
         <View style={styles.infoBanner}>
-          <Text style={styles.infoTitle}>질문에 답해 보세요</Text>
+
           <Text style={styles.infoDesc}>
             기억나는 내용으로 말해 보세요. 필요하면 대본을 잠깐 확인할 수 있어요.
           </Text>
@@ -249,13 +242,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
             <View style={styles.scriptVisibleBox}>
               <Text style={styles.scriptText}>{answerVersion?.content}</Text>
             </View>
-          ) : (
-            <View style={styles.scriptHiddenBox}>
-              <Text style={styles.hiddenNoticeText}>
-                대본 없이 먼저 말해 보세요.
-              </Text>
-            </View>
-          )}
+          ) : null}
 
           <TouchableOpacity
             style={styles.toggleScriptBtn}
@@ -271,7 +258,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
 
         {/* Real Recording Section */}
         <View style={styles.recordingSection}>
-          <Text style={styles.sectionLabel}>내 목소리 녹음</Text>
+
 
           <View style={styles.recordBox}>
             {isRecording ? (
@@ -322,9 +309,9 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
                 accessibilityState={{ disabled: isRecordingStarting, busy: isRecordingStarting }}
                 testID="recall-start-recording"
               >
-                {isRecordingStarting ? <ActivityIndicator color="#4F46E5" /> : <Text style={styles.micIcon}>🎙️</Text>}
+                {isRecordingStarting ? <ActivityIndicator color={colors.primary} /> : <View style={ui.recordButton}><Icon name="mic" size={32} color={colors.surface} /></View>}
                 <Text style={styles.startBtnTitle}>{isRecordingStarting ? '녹음을 준비하고 있어요...' : '녹음 시작'}</Text>
-                <Text style={styles.startBtnDesc}>질문에 답해 보세요</Text>
+
               </TouchableOpacity>
             )}
           </View>
@@ -342,7 +329,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
             testID="recall-save-attempt"
           >
             {isSaving ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.surface} />
             ) : isSaved ? (
               <Text style={styles.saveAttemptBtnText}>답변노트에 저장됨</Text>
             ) : (
@@ -350,33 +337,22 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
             )}
           </TouchableOpacity>
         ) : null}
-      </ScrollView>
-    </SafeAreaView>
+      </PageScroll>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  selectedQuestion: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 12, marginBottom: 16 },
-  selectedQuestionLabel: { fontSize: 13, color: '#4F46E5', fontWeight: '700', marginBottom: 8 },
-  selectedQuestionText: { fontSize: 17, lineHeight: 25, color: '#111827', fontWeight: '600' },
+  selectedQuestion: { marginBottom: space.lg },
+  selectedQuestionText: { fontSize: 22, lineHeight: 32, color: colors.ink, fontWeight: '600' },
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: colors.canvas,
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
   },
   exitBtn: {
     minHeight: 48,
@@ -386,35 +362,11 @@ const styles = StyleSheet.create({
   },
   exitText: {
     fontSize: 15,
-    color: '#6B7280',
+    color: colors.muted,
     fontWeight: '600',
   },
-  headerTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  content: {
-    padding: 20,
-    paddingBottom: 40,
-  },
-  infoBanner: {
-    backgroundColor: '#EEF2FF',
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 20,
-  },
-  infoTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#4338CA',
-    marginBottom: 4,
-  },
-  infoDesc: {
-    fontSize: 13,
-    color: '#4B5563',
-    lineHeight: 19,
-  },
+  infoBanner: { marginBottom: space.lg, },
+  infoDesc: { ...type.small, color: colors.muted, },
   scriptSection: {
     marginBottom: 24,
   },
@@ -427,111 +379,55 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1F2937',
+    color: colors.ink,
   },
   peekedBadge: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: colors.soft,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 4,
   },
   peekedBadgeText: {
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '700',
-    color: '#4338CA',
+    color: colors.primary,
   },
-  scriptVisibleBox: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1.5,
-    borderColor: '#4F46E5',
-    marginBottom: 10,
-  },
+  scriptVisibleBox: { backgroundColor: colors.surface, padding: space.lg, borderRadius: radius, marginBottom: space.md, },
   scriptText: {
     fontSize: 16,
     lineHeight: 24,
-    color: '#111827',
+    color: colors.ink,
   },
-  scriptHiddenBox: {
-    backgroundColor: '#F3F4F6',
-    borderRadius: 12,
-    padding: 20,
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  hiddenNoticeText: {
-    fontSize: 13,
-    color: '#6B7280',
-    textAlign: 'center',
-    lineHeight: 18,
-  },
-  toggleScriptBtn: {
-    alignSelf: 'center',
-    paddingVertical: 6,
-  },
+  toggleScriptBtn: { ...ui.action, ...ui.secondary, },
   toggleScriptBtnText: {
-    fontSize: 13,
-    color: '#4F46E5',
+    fontSize: 14,
+    color: colors.primary,
     fontWeight: '600',
   },
   recordingSection: {
     marginBottom: 24,
   },
-  recordBox: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 20,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    marginTop: 8,
-    minHeight: 160,
-    justifyContent: 'center',
-  },
-  startBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    minWidth: 160,
-    minHeight: 120,
-  },
-  micIcon: {
-    fontSize: 48,
-    marginBottom: 8,
-  },
-  startBtnTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#DC2626',
-  },
-  startBtnDesc: {
-    fontSize: 12,
-    color: '#9CA3AF',
-    marginTop: 4,
-  },
+  recordBox: { alignItems: 'center', paddingVertical: space.lg, },
+  startBtn: { ...ui.action, flexDirection: 'column', gap: space.lg, },
+  startBtnTitle: { ...type.body, color: colors.ink, fontWeight: '600', },
   recordingActive: {
     alignItems: 'center',
   },
   recordingPulse: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#DC2626',
+    color: colors.danger,
     marginBottom: 6,
   },
   timerText: {
     fontSize: 32,
     fontWeight: '800',
-    color: '#111827',
+    color: colors.ink,
     marginBottom: 16,
   },
-  stopBtn: {
-    backgroundColor: '#DC2626',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 10,
-  },
+  stopBtn: { ...ui.action, backgroundColor: colors.danger, },
   stopBtnText: {
-    color: '#FFFFFF',
+    color: colors.surface,
     fontWeight: '700',
     fontSize: 15,
   },
@@ -545,50 +441,21 @@ const styles = StyleSheet.create({
     color: '#059669',
     marginBottom: 4,
   },
-  recordedSub: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginBottom: 16,
-  },
-  playbackRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  playBtn: {
-    backgroundColor: '#10B981',
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    borderRadius: 8,
-  },
-  playBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 14,
-  },
-  reRecordBtn: {
-    backgroundColor: '#F3F4F6',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-  },
+  playbackRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.md, },
+  playBtn: { ...ui.action, ...ui.secondary, },
+  playBtnText: { ...ui.actionText, color: colors.primary, },
+  reRecordBtn: { ...ui.action, },
   reRecordBtnText: {
-    color: '#4B5563',
+    color: colors.muted,
     fontWeight: '600',
     fontSize: 14,
   },
-  saveAttemptBtn: {
-    backgroundColor: '#4F46E5',
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
+  saveAttemptBtn: { ...ui.action, backgroundColor: colors.primary, },
   disabledBtn: {
     opacity: 0.6,
   },
   saveAttemptBtnText: {
-    color: '#FFFFFF',
+    color: colors.surface,
     fontSize: 16,
     fontWeight: '700',
   },

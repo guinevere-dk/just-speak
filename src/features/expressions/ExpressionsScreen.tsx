@@ -1,9 +1,10 @@
 ﻿import React from 'react';
-import { StyleSheet, Text, View, SafeAreaView } from 'react-native';
+import { Icon, Screen } from '../../ui/primitives';
+import { StyleSheet, Text, View } from 'react-native';
 
 export const ExpressionsScreen: React.FC = () => {
   return (
-    <SafeAreaView style={styles.container}>
+    <Screen style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>표현장</Text>
         <Text style={styles.subtitle}>나만의 핵심 표현과 복습 카드</Text>
@@ -11,14 +12,14 @@ export const ExpressionsScreen: React.FC = () => {
 
       <View style={styles.content}>
         <View style={styles.card}>
-          <Text style={styles.icon}>💡</Text>
+          <Icon name="bookmark" size={40} />
           <Text style={styles.cardTitle}>아직 저장한 표현이 없어요</Text>
           <Text style={styles.cardDesc}>
             답변노트의 추천 답변과 유용한 표현을 확인해 주세요.
           </Text>
         </View>
       </View>
-    </SafeAreaView>
+    </Screen>
   );
 };
 

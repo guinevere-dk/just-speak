@@ -1,5 +1,13 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P5-MVP-07 UI / 반응형 기반 (2026-09-25)
+
+`src/ui/theme.ts`는 색상·간격·글자 위계와 실제 window width/fontScale 기반 배치를 제공한다. `primitives.tsx`의 Screen은 중앙 560dp(Home/Speaking) 또는 680dp(노트/연습/설정) 최대 폭을 적용한다. 좁은 창은 16dp, 일반 창은 24dp 여백이며 주제 항목은 360dp 미만 또는 fontScale 1.3 이상에서 한 열이다. 720dp 미만의 짧은 창에서는 녹음 영역 간격만 줄이고 글자·터치 영역을 유지한다.
+
+앱 루트와 독립 native Modal에만 `SafeAreaProvider`/`SafeWindow`를 둔다. 화면 내부는 safe-area를 다시 적용하지 않는다. 네이티브 상하좌우 inset 값을 그대로 따르고, IME 표시 때 bottom inset을 제외한다. Android edge-to-edge에서 adjustResize만으로 버튼이 가려지는 현상을 확인해 KeyboardAvoidingView의 height 동작과 스크롤을 사용했다. 기본 edge-to-edge/네이티브 설정은 변경하지 않았다.
+
+Feather 아이콘을 expo-font로 번들 로드하며 PageScroll, ScreenHeader, ActionButton, RecordingControl을 공유한다. 경과 시간은 녹음 상태의 실제 경과 시간 표시이며 연습 횟수나 저장 규칙에 관여하지 않는다. 피드백 계약·고지 의미·선택 대본·제출/연습의 도메인 책임은 기존 그대로다. 2026-09-26 Flip5 실기기와 기존 세 화면 폭 에뮬레이터 검증이 완료됐다. [검증 결과 및 데이터 보존 증거](P5_UI_RESPONSIVE_FOUNDATION.md).
+
 ## P5-MVP-06B 말하기와 답변노트 책임 (2026-09-25)
 
 resolveSpeakingEntry는 활성 질문의 Family·Variant 일치와 문구 버전을 확인하고 항상 새 답변 진입을 반환한다. 정상 Home 경로는 기존 노트 유무를 조회해 Recall로 바꾸지 않는다. 말하기 화면은 영구 Document 녹음을 제출한 뒤 기존 ASR → 추천 답변 → 텍스트 기반 피드백 파이프라인을 실행한다. 성공한 단일 SQLite 트랜잭션의 question_learning_records.id를 노트 상세에 전달하므로 동일 시각의 과거 결과를 열지 않는다. 실패하면 화면의 녹음을 유지하고 성공 이동을 하지 않는다.

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { AppState, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppState, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { ActionButton, Icon, PageScroll, Screen, ui } from '../../ui/primitives';
+import { colors, layoutForWindow, space, type } from '../../ui/theme';
 import { QuestionFamily, QuestionVariant } from '../../domain/types';
 import { getNextQuestionId, getSelectedQuestion } from './homeQuestionFlow';
 import { QuestionSpeechController } from '../../services/questionSpeechService';
@@ -17,6 +19,8 @@ interface HomeScreenProps {
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ selectedQuestionId, eligibleFamilies, eligibleVariants, onQuestionChange, onStartSpeaking, onSettings, questionSpeech }) => {
   const [showMeaning, setShowMeaning] = useState(false);
+  const { width } = useWindowDimensions();
+  const layout = layoutForWindow(width);
   const [speechAvailable, setSpeechAvailable] = useState<boolean | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [speechMessage, setSpeechMessage] = useState<string | null>(null);
@@ -95,62 +99,55 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ selectedQuestionId, elig
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <Screen focus>
+      <PageScroll>
         <View style={styles.header}>
           <Text style={styles.brand}>그냥 말해</Text>
-          <TouchableOpacity style={styles.settings} onPress={openSettings} accessibilityRole="button" accessibilityLabel="설정 열기">
-            <Text style={styles.settingsText}>설정</Text>
+          <TouchableOpacity style={ui.iconButton} onPress={openSettings} accessibilityRole="button" accessibilityLabel="설정 열기">
+            <Icon name="settings" />
           </TouchableOpacity>
         </View>
         <View style={styles.questionBlock}>
           <Text style={styles.eyebrow}>오늘의 질문</Text>
-          <Text style={styles.prompt} accessibilityLabel={`영어 질문: ${variant.prompt_en}`}>{variant.prompt_en}</Text>
+          <Text style={[styles.prompt, { fontSize: layout.questionSize, lineHeight: layout.questionLine }]} accessibilityLabel={`영어 질문: ${variant.prompt_en}`}>{variant.prompt_en}</Text>
           {showMeaning ? <View style={styles.meaningBox}><Text style={styles.meaning}>{variant.meaning_ko}</Text></View> : null}
         </View>
-        <TouchableOpacity style={[styles.primaryButton, starting && styles.disabledButton]} onPress={startSpeaking}
-          disabled={starting} accessibilityRole="button" accessibilityLabel="말하기 시작"
-          accessibilityState={{ disabled: starting, busy: starting }} testID="home-start-speaking">
-          <Text style={styles.primaryButtonText}>{starting ? '질문을 열고 있어요...' : '말하기 시작'}</Text>
-        </TouchableOpacity>
+        <ActionButton label={starting ? '질문을 열고 있어요...' : '말하기 시작'} icon="mic" onPress={startSpeaking}
+          busy={starting} accessibilityLabel="말하기 시작" testID="home-start-speaking" />
         <View style={styles.secondaryRow}>
           <TouchableOpacity style={styles.secondaryButton} onPress={toggleQuestionSpeech}
             disabled={speechAvailable !== true} accessibilityRole="button"
             accessibilityLabel={speaking ? '질문 듣기 중지' : '질문 듣기'}
             accessibilityState={{ disabled: speechAvailable !== true, busy: speaking }} testID="home-listen-question">
-            <Text style={[styles.secondaryText, speechAvailable !== true && styles.disabledText]}>{speaking ? '⏹ 듣기 중지' : '🔊 질문 듣기'}</Text>
+            <Icon name={speaking ? 'square' : 'volume-2'} size={20} />
+            <Text style={[styles.secondaryText, speechAvailable !== true && styles.disabledText]}>{speaking ? '듣기 중지' : '질문 듣기'}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.secondaryButton} onPress={() => setShowMeaning((value) => !value)} accessibilityRole="button" accessibilityLabel={showMeaning ? '뜻 숨기기' : '뜻 보기'} accessibilityState={{ expanded: showMeaning }} testID="home-toggle-meaning">
+            <Icon name="type" size={20} />
             <Text style={styles.secondaryText}>{showMeaning ? '뜻 숨기기' : '뜻 보기'}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.secondaryButton} onPress={changeQuestion} accessibilityRole="button" accessibilityLabel="다른 질문 보기" testID="home-next-question">
+            <Icon name="refresh-cw" size={20} />
             <Text style={styles.secondaryText}>다른 질문</Text>
           </TouchableOpacity>
         </View>
         {speechMessage ? <Text style={styles.speechMessage}>{speechMessage}</Text> : null}
-      </ScrollView>
-    </SafeAreaView>
+      </PageScroll>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
-  content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 18, paddingBottom: 32 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 48 },
-  brand: { fontSize: 20, fontWeight: '800', color: '#111827' },
-  settings: { minHeight: 44, minWidth: 48, justifyContent: 'center', alignItems: 'center' },
-  settingsText: { fontSize: 14, color: '#6B7280', fontWeight: '600' },
-  questionBlock: { marginBottom: 32 },
-  eyebrow: { fontSize: 14, color: '#4F46E5', fontWeight: '700', marginBottom: 18 },
-  prompt: { fontSize: 27, lineHeight: 38, fontWeight: '700', color: '#111827' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.xxl },
+  brand: { ...type.heading, color: colors.ink },
+  questionBlock: { marginBottom: space.xxl },
+  eyebrow: { ...type.small, color: colors.primary, fontWeight: '700', marginBottom: space.lg },
+  prompt: { fontSize: 27, lineHeight: 38, fontWeight: '700', color: colors.ink },
   meaningBox: { marginTop: 22, borderLeftWidth: 3, borderLeftColor: '#C7D2FE', paddingLeft: 14 },
-  meaning: { fontSize: 16, lineHeight: 25, color: '#4B5563' },
-  primaryButton: { minHeight: 60, borderRadius: 14, backgroundColor: '#4F46E5', alignItems: 'center', justifyContent: 'center', padding: 12 },
-  primaryButtonText: { color: '#FFFFFF', fontSize: 19, fontWeight: '700' },
-  disabledButton: { opacity: 0.6 },
+  meaning: { fontSize: 16, lineHeight: 25, color: colors.muted },
   secondaryRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 16, flexWrap: 'wrap' },
-  secondaryButton: { minHeight: 48, minWidth: 104, paddingHorizontal: 10, justifyContent: 'center', alignItems: 'center' },
-  secondaryText: { color: '#4B5563', fontSize: 14, fontWeight: '600' },
-  disabledText: { color: '#9CA3AF' },
-  speechMessage: { color: '#B45309', fontSize: 13, lineHeight: 20, textAlign: 'center', marginTop: 6 },
+  secondaryButton: { minHeight: 48, paddingHorizontal: 8, gap: 6, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
+  secondaryText: { color: colors.muted, fontSize: 14, fontWeight: '600' },
+  disabledText: { color: colors.muted },
+  speechMessage: { color: '#B45309', fontSize: 14, lineHeight: 22, textAlign: 'center', marginTop: 6 },
 });

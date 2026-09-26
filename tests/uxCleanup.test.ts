@@ -74,7 +74,8 @@ test('AI progress and error copy hides backend stage and provider terminology', 
 
 test('recording controls name their actions clearly on speaking and recall screens', () => {
   for (const file of ['src/features/story/InitialStoryScreen.tsx', 'src/features/practice/RecallSpeakingScreen.tsx'] as const) {
-    const text = source(file);
+    const text = source(file) + (file === 'src/features/story/InitialStoryScreen.tsx'
+      ? fs.readFileSync(path.resolve(__dirname, '../src/ui/primitives.tsx'), 'utf8') : '');
     expect(text).toContain('녹음 시작');
     expect(text).toContain('녹음 마치기');
     expect(text).toContain('녹음 완료');

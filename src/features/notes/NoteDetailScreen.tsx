@@ -1,11 +1,12 @@
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ActionButton, Icon, PageScroll, SafeWindow, Screen, ScreenHeader, ui } from '../../ui/primitives';
+import { colors, radius, space, type } from '../../ui/theme';
 import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
   View,
   TouchableOpacity,
-  ScrollView,
-  SafeAreaView,
   TextInput,
   Modal,
   Alert,
@@ -284,25 +285,16 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#4F46E5" />
-      </SafeAreaView>
+      <Screen style={styles.centerContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </Screen>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <Screen style={styles.container}>
       {disclosure.notice}
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={onBack} style={styles.backButton} accessibilityRole="button" accessibilityLabel="답변노트 목록으로 돌아가기">
-          <Text style={styles.backText}>← 목록</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>
-          {family?.title_ko || '질문노트'}
-        </Text>
-        <View style={{ width: 48 }} />
-      </View>
+      <ScreenHeader title={family?.title_ko || '답변노트'} onBack={onBack} backLabel="답변노트 목록으로 돌아가기" />
 
       {/* Tabs */}
       <View style={styles.tabBar}>
@@ -310,10 +302,10 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
           style={[styles.tabItem, activeTab === 'answer' && styles.activeTabItem]}
           onPress={() => setActiveTab('answer')}
           accessibilityRole="tab"
-          accessibilityLabel="연습 대본 탭"
+          accessibilityLabel="답변과 연습 탭"
           accessibilityState={{ selected: activeTab === 'answer' }}
         >
-          <Text style={[styles.tabText, activeTab === 'answer' && styles.activeTabText]}>연습 대본</Text>
+          <Text style={[styles.tabText, activeTab === 'answer' && styles.activeTabText]}>답변·연습</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -329,7 +321,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <PageScroll>
         {activeTab === 'answer' ? (
           <View>
             {/* Current Answer Script */}
@@ -360,6 +352,48 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
               </View>
             )}
 
+            {/* Practice Action Section */}
+            <View style={styles.practiceCard}>
+
+              <TouchableOpacity
+                style={[styles.practicePrimaryBtn, !currentAnswer && styles.disabledBtn]}
+                disabled={!currentAnswer}
+                onPress={() => currentAnswer && onStartTenRead(noteId, currentAnswer.id)}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  activeReadingProgress && activeReadingProgress.completedCount > 0
+                    ? `10번 읽기 이어하기 ${activeReadingProgress.completedCount}회 완료`
+                    : '10번 읽기 시작'
+                }
+                accessibilityState={{ disabled: !currentAnswer }}
+                testID="note-start-ten-reads"
+              >
+                <Icon name="book-open" color={colors.surface} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.practiceBtnTitle}>
+                    {activeReadingProgress && activeReadingProgress.completedCount > 0
+                      ? `10번 읽기 이어하기 (${activeReadingProgress.completedCount}/10)`
+                      : '10번 읽기 시작'}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.practiceSecondaryBtn, !currentAnswer && styles.disabledBtn]}
+                disabled={!currentAnswer}
+                onPress={() => currentAnswer && onStartRecallSpeaking(noteId, currentAnswer.id)}
+                accessibilityRole="button"
+                accessibilityLabel="대본 없이 다시 말하기"
+                accessibilityState={{ disabled: !currentAnswer }}
+                testID="note-start-recall-speaking"
+              >
+                <Icon name="mic" color={colors.primary} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.practiceBtnTitleSecondary}>대본 없이 다시 말하기</Text>
+                </View>
+              </TouchableOpacity>
+            </View>
+
             {/* Initial response and feedback */}
             {learningRecord ? (
               <View style={styles.learningRecordCard}>
@@ -383,7 +417,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 <View style={styles.recordSection}>
                   <Text style={styles.recordSectionTitle}>내가 말한 내용</Text>
                   <Text style={styles.recordTranscriptText}>{learningRecord.transcript_raw}</Text>
-                  {learningAudio ? <TouchableOpacity onPress={() => handlePlayAudio(learningAudio)}
+                  {learningAudio ? <TouchableOpacity style={styles.audioPlayBtn} onPress={() => handlePlayAudio(learningAudio)}
                     accessibilityRole="button" accessibilityLabel="제출한 답변 녹음 재생 또는 정지">
                     <Text style={styles.audioPlayBtnText}>{playingAssetId === learningAudio.id ? '듣기 중지' : '녹음 듣기'}</Text>
                   </TouchableOpacity> : null}
@@ -412,7 +446,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 {parsedPracticeAnalysis ? (
                   <View style={styles.recordSection}>
                     <Text style={styles.recordSectionTitle}>AI 피드백</Text>
-                    <Text style={{ fontSize: 12, color: '#64748b', marginBottom: 6 }}>
+                    <Text style={{ fontSize: 14, color: '#64748b', marginBottom: 6 }}>
                       말한 내용을 글로 옮긴 뒤 만든 피드백입니다. 발음과 억양은 평가하지 않습니다.
                     </Text>
                     <View style={styles.recordFitRow}>
@@ -481,57 +515,6 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
               </TouchableOpacity>
             </View>
 
-            {/* Practice Action Section */}
-            <View style={styles.practiceCard}>
-              <Text style={styles.practiceCardTitle}>연습 시작하기</Text>
-              <Text style={styles.practiceCardDesc}>
-                10번 소리 내어 읽은 뒤, 대본 없이 다시 말해 보세요.
-              </Text>
-
-              <TouchableOpacity
-                style={[styles.practicePrimaryBtn, !currentAnswer && styles.disabledBtn]}
-                disabled={!currentAnswer}
-                onPress={() => currentAnswer && onStartTenRead(noteId, currentAnswer.id)}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  activeReadingProgress && activeReadingProgress.completedCount > 0
-                    ? `10번 읽기 이어하기 ${activeReadingProgress.completedCount}회 완료`
-                    : '10번 읽기 시작'
-                }
-                accessibilityState={{ disabled: !currentAnswer }}
-                testID="note-start-ten-reads"
-              >
-                <Text style={styles.practiceBtnIcon}>📖</Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.practiceBtnTitle}>
-                    {activeReadingProgress && activeReadingProgress.completedCount > 0
-                      ? `10번 읽기 이어하기 (${activeReadingProgress.completedCount}/10)`
-                      : '10번 읽기 시작'}
-                  </Text>
-                  <Text style={styles.practiceBtnSub}>
-                    {activeReadingProgress && activeReadingProgress.completedCount > 0
-                      ? `진행 중인 읽기 연습이 있습니다. (현재 ${activeReadingProgress.completedCount}회 완료)`
-                : '연습 대본을 보며 소리 내어 10번 연습합니다'}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.practiceSecondaryBtn, !currentAnswer && styles.disabledBtn]}
-                disabled={!currentAnswer}
-                onPress={() => currentAnswer && onStartRecallSpeaking(noteId, currentAnswer.id)}
-                accessibilityRole="button"
-                accessibilityLabel="대본 없이 다시 말하기"
-                accessibilityState={{ disabled: !currentAnswer }}
-                testID="note-start-recall-speaking"
-              >
-                <Text style={styles.practiceBtnIcon}>🎙️</Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.practiceBtnTitleSecondary}>대본 없이 다시 말하기</Text>
-              <Text style={styles.practiceBtnSubSecondary}>기억나는 내용으로 질문에 답해 봅니다</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
           </View>
         ) : (
           <View>
@@ -563,7 +546,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                     accessibilityLabel="처음 이야기 음성 재생 또는 정지"
                   >
                     <Text style={styles.audioPlayBtnText}>
-                      {playingAssetId === initialStoryAudio.id ? '정지 ⏹️' : '녹음 듣기 ▶️'}
+                      {playingAssetId === initialStoryAudio.id ? '듣기 중지' : '녹음 듣기'}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -608,7 +591,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                     <View style={styles.attemptHeader}>
                       <View style={[styles.attemptTypeBadge, isSpeaking ? styles.speakingBadge : styles.readingBadge]}>
                         <Text style={isSpeaking ? styles.speakingBadgeText : styles.readingBadgeText}>
-                          {isSpeaking ? '🎙️ 다시 말하기' : `📖 읽기 회차 (${att.round_number}/10)`}
+                          {isSpeaking ? '다시 말하기' : `읽기 회차 (${att.round_number}/10)`}
                         </Text>
                       </View>
                       <Text style={styles.attemptTime}>
@@ -646,7 +629,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                           if (isAnalyzing) {
                             return (
                               <View style={styles.analysisProgressBox}>
-                                <ActivityIndicator size="small" color="#2563EB" />
+                                <ActivityIndicator size="small" color={colors.primary} />
                                 <Text style={styles.analysisProgressText}>
                                   {analysisProgressMsg || getRecallProgressCopy(analysis?.status)}
                                 </Text>
@@ -687,7 +670,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
                             return (
                               <View style={styles.recallAnalysisBox}>
-                                <TouchableOpacity onPress={() => setExpandedAnalysisId(null)} accessibilityRole="button" accessibilityLabel="피드백 접기"><Text style={styles.recallItemText}>피드백 접기 ▲</Text></TouchableOpacity>
+                                <TouchableOpacity onPress={() => setExpandedAnalysisId(null)} accessibilityRole="button" accessibilityLabel="피드백 접기"><Text style={styles.recallItemText}>피드백 접기</Text></TouchableOpacity>
                                 <View style={styles.recallAnalysisHeader}>
                                   <Text style={styles.recallAnalysisTitle}>AI 피드백</Text>
                                   <View style={styles.completedBadge}>
@@ -786,7 +769,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                               accessibilityRole="button"
                               accessibilityLabel="AI 말하기 피드백 받기"
                             >
-                              <Text style={styles.analyzeBtnText}>🤖 AI 피드백 받기</Text>
+                            <Text style={styles.analyzeBtnText}>AI 피드백 받기</Text>
                             </TouchableOpacity>
                           );
                         })()}
@@ -798,12 +781,12 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
             )}
           </View>
         )}
-      </ScrollView>
+      </PageScroll>
 
       {/* New Version Modal */}
-      <Modal visible={modalVisible} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+      <Modal visible={modalVisible} animationType="slide" onRequestClose={() => { if (!isSubmittingVersion) setModalVisible(false); }} statusBarTranslucent navigationBarTranslucent>
+        <SafeAreaProvider><SafeWindow><Screen>
+          <PageScroll>
             <Text style={styles.modalTitle}>새 연습 대본 추가</Text>
             <Text style={styles.modalDesc}>
               새 대본을 추가해도 이전 대본과 연습 기록은 그대로 남아 있어요.
@@ -812,9 +795,10 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
             <TextInput
               style={styles.modalInput}
               multiline
+              accessibilityLabel="새 연습 대본 내용"
               numberOfLines={5}
               placeholder="새로운 영어 대본을 입력하세요."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={colors.muted}
               value={newVersionText}
               onChangeText={setNewVersionText}
             />
@@ -822,6 +806,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
             <View style={styles.modalButtonRow}>
               <TouchableOpacity
                 style={styles.modalCancelBtn}
+                disabled={isSubmittingVersion}
                 onPress={() => setModalVisible(false)}
                 accessibilityRole="button"
               accessibilityLabel="연습 대본 작성 취소"
@@ -840,55 +825,28 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                 <Text style={styles.modalSaveBtnText}>대본 저장</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
+          </PageScroll>
+        </Screen></SafeWindow></SafeAreaProvider>
       </Modal>
-    </SafeAreaView>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: colors.canvas,
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  backButton: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-  },
-  backText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#4F46E5',
-  },
-  headerTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#111827',
-    maxWidth: 240,
-  },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: colors.line,
   },
   tabItem: {
     flex: 1,
@@ -899,20 +857,16 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   activeTabItem: {
-    borderBottomColor: '#4F46E5',
+    borderBottomColor: colors.primary,
   },
   tabText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#6B7280',
+    color: colors.muted,
   },
   activeTabText: {
-    color: '#4F46E5',
+    color: colors.primary,
     fontWeight: '700',
-  },
-  content: {
-    padding: 16,
-    paddingBottom: 40,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -923,47 +877,30 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1F2937',
+    color: colors.ink,
   },
   versionBadgeRow: {
     flexDirection: 'row',
     gap: 6,
   },
   versionBadge: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: colors.soft,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 4,
-  },
-  versionBadgeText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#4F46E5',
   },
   sourceBadge: {
     backgroundColor: '#F3F4F6',
   },
   sourceBadgeText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
-    color: '#4B5563',
+    color: colors.muted,
   },
-  scriptBox: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 18,
-    borderWidth: 1.5,
-    borderColor: '#4F46E5',
-    marginBottom: 16,
-  },
-  scriptText: {
-    fontSize: 16,
-    lineHeight: 25,
-    color: '#111827',
-    fontWeight: '500',
-  },
+  scriptBox: { backgroundColor: colors.surface, borderRadius: radius, padding: space.xl, marginBottom: space.lg, },
+  scriptText: { ...type.body, fontSize: 18, lineHeight: 29, color: colors.ink, },
   emptyScriptBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 24,
     alignItems: 'center',
@@ -971,14 +908,14 @@ const styles = StyleSheet.create({
   },
   emptyScriptText: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: colors.muted,
   },
   versionSwitcherSection: {
     marginBottom: 16,
   },
   subSectionTitle: {
-    fontSize: 13,
-    color: '#4B5563',
+    fontSize: 14,
+    color: colors.muted,
     fontWeight: '600',
     marginBottom: 6,
   },
@@ -987,25 +924,18 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  versionChip: {
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
+  versionChip: { ...ui.action, ...ui.secondary, maxWidth: '100%', },
   activeVersionChip: {
-    backgroundColor: '#EEF2FF',
-    borderColor: '#4F46E5',
+    backgroundColor: colors.soft,
+    borderColor: colors.primary,
   },
   versionChipText: {
-    fontSize: 12,
-    color: '#4B5563',
+    fontSize: 14,
+    color: colors.muted,
     fontWeight: '600',
   },
   activeVersionChipText: {
-    color: '#4F46E5',
+    color: colors.primary,
     fontWeight: '700',
   },
   versionButtonsRow: {
@@ -1013,105 +943,29 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 24,
   },
-  newVersionBtn: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
+  newVersionBtn: { ...ui.action, ...ui.secondary, flex: 1, },
   newVersionBtnText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
-    color: '#374151',
+    color: colors.ink,
   },
-  fixtureBtn: {
-    flex: 1,
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1,
-    borderColor: '#FCD34D',
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  fixtureBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#92400E',
-  },
-  practiceCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  practiceCardTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 4,
-  },
-  practiceCardDesc: {
-    fontSize: 13,
-    color: '#6B7280',
-    marginBottom: 16,
-    lineHeight: 18,
-  },
-  practicePrimaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#4F46E5',
-    padding: 14,
-    borderRadius: 12,
-    marginBottom: 10,
-  },
-  practiceSecondaryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#E5E7EB',
-  },
-  practiceBtnIcon: {
-    fontSize: 24,
-    marginRight: 12,
-  },
+  practiceCard: { marginBottom: space.xxl, },
+  practicePrimaryBtn: { ...ui.action, ...ui.primary, marginBottom: space.sm, },
+  practiceSecondaryBtn: { ...ui.action, ...ui.secondary, },
   practiceBtnTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  practiceBtnSub: {
-    fontSize: 12,
-    color: '#E0E7FF',
-    marginTop: 2,
+    color: colors.surface,
   },
   practiceBtnTitleSecondary: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1F2937',
-  },
-  practiceBtnSubSecondary: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginTop: 2,
+    color: colors.ink,
   },
   disabledBtn: {
     opacity: 0.5,
   },
-  initialStoryCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    marginBottom: 16,
-  },
+  initialStoryCard: { paddingVertical: space.lg, marginBottom: space.lg, },
   initialStoryHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1121,89 +975,52 @@ const styles = StyleSheet.create({
   initialStoryTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1F2937',
-  },
-  immutableBadge: {
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  immutableBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#6B7280',
+    color: colors.ink,
   },
   promptSnapshotText: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 14,
+    color: colors.muted,
     marginBottom: 8,
     fontStyle: 'italic',
   },
-  initialStoryText: {
-    fontSize: 14,
-    lineHeight: 21,
-    color: '#374151',
-    marginBottom: 10,
-  },
+  initialStoryText: { ...type.body, color: colors.ink, },
   audioItemBox: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: colors.canvas,
     padding: 12,
     borderRadius: 8,
     marginTop: 6,
   },
   audioLabel: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 14,
+    color: colors.muted,
     marginBottom: 8,
   },
-  audioPlayBtn: {
-    backgroundColor: '#10B981',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 6,
-    alignSelf: 'flex-start',
-  },
-  audioPlayBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 12,
-  },
-  summaryCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    marginBottom: 20,
-  },
+  audioPlayBtn: { ...ui.action, ...ui.secondary, alignSelf: 'flex-start', },
+  audioPlayBtnText: { ...ui.actionText, color: colors.primary, },
+  summaryCard: { paddingVertical: space.lg, marginBottom: space.lg, },
   summaryCardTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1F2937',
+    color: colors.ink,
     marginBottom: 12,
   },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginBottom: 10,
-  },
+  summaryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, justifyContent: 'space-around', },
   summaryBox: {
     alignItems: 'center',
   },
   summaryValue: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#4F46E5',
+    color: colors.primary,
   },
   summaryLabel: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 14,
+    color: colors.muted,
     marginTop: 2,
   },
   aiCountNotice: {
-    fontSize: 11,
-    color: '#9CA3AF',
+    fontSize: 14,
+    color: colors.muted,
     textAlign: 'center',
     borderTopWidth: 1,
     borderTopColor: '#F3F4F6',
@@ -1211,58 +1028,43 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   emptyAttemptsBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 24,
     alignItems: 'center',
   },
   emptyAttemptsText: {
-    fontSize: 13,
-    color: '#9CA3AF',
+    fontSize: 14,
+    color: colors.muted,
   },
-  attemptCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    marginTop: 10,
-  },
-  attemptHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
+  attemptCard: { paddingVertical: space.lg, borderBottomWidth: 1, borderBottomColor: colors.line, gap: space.sm, },
+  attemptHeader: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, alignItems: 'center', },
   attemptTypeBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   readingBadge: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: colors.soft,
   },
   readingBadgeText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
-    color: '#4F46E5',
+    color: colors.primary,
   },
   speakingBadge: {
     backgroundColor: '#FDF2F8',
   },
   speakingBadgeText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: '#DB2777',
   },
-  attemptTime: {
-    fontSize: 11,
-    color: '#9CA3AF',
-  },
+  attemptTime: { ...type.small, color: colors.muted, },
   attemptPrompt: {
-    fontSize: 13,
-    color: '#4B5563',
-    lineHeight: 18,
+    fontSize: 14,
+    color: colors.muted,
+    lineHeight: 22,
     marginBottom: 6,
   },
   speakingDetails: {
@@ -1272,157 +1074,58 @@ const styles = StyleSheet.create({
     borderTopColor: '#F3F4F6',
   },
   scriptOpenedText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
-    color: '#6B7280',
+    color: colors.muted,
     marginBottom: 6,
   },
-  attemptAudioBtn: {
-    backgroundColor: '#10B981',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 6,
-    alignSelf: 'flex-start',
-  },
-  attemptAudioBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 11,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  modalContent: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 20,
-  },
+  attemptAudioBtn: { ...ui.action, ...ui.secondary, alignSelf: 'flex-start', },
+  attemptAudioBtnText: { ...ui.actionText, color: colors.primary, },
   modalTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#111827',
+    color: colors.ink,
     marginBottom: 6,
   },
   modalDesc: {
-    fontSize: 13,
-    color: '#6B7280',
-    lineHeight: 18,
+    fontSize: 14,
+    color: colors.muted,
+    lineHeight: 22,
     marginBottom: 14,
   },
-  modalInput: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    padding: 12,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlignVertical: 'top',
-    minHeight: 120,
-    marginBottom: 16,
-  },
-  modalButtonRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 10,
-  },
-  modalCancelBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-  },
+  modalInput: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius, padding: space.lg, ...type.body, color: colors.ink, textAlignVertical: 'top', minHeight: 160, marginVertical: space.lg, },
+  modalButtonRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: space.sm, },
+  modalCancelBtn: { ...ui.action, },
   modalCancelBtnText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: colors.muted,
     fontWeight: '600',
   },
-  modalSaveBtn: {
-    backgroundColor: '#4F46E5',
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    borderRadius: 8,
-  },
+  modalSaveBtn: { ...ui.action, ...ui.primary, },
   modalSaveBtnText: {
-    color: '#FFFFFF',
+    color: colors.surface,
     fontWeight: '700',
     fontSize: 14,
   },
-  learningRecordCard: {
-    backgroundColor: '#F0FDF4',
-    borderColor: '#86EFAC',
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 16,
-  },
-  learningRecordHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#DCFCE7',
-    paddingBottom: 6,
-  },
-  learningRecordTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#15803D',
-  },
-  learningRecordDate: {
-    fontSize: 11,
-    color: '#65A30D',
-  },
-  recordSection: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  recordSectionTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#4B5563',
-    marginBottom: 6,
-  },
-  recordTranscriptText: {
-    fontSize: 13,
-    color: '#1F2937',
-    lineHeight: 19,
-    fontStyle: 'italic',
-  },
-  recordExprItem: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 6,
-    padding: 6,
-    marginBottom: 4,
-  },
-  recordExprEng: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#4338CA',
-  },
-  recordExprKo: {
-    fontSize: 12,
-    color: '#4B5563',
-  },
-  recordExprUsage: {
-    fontSize: 11,
-    color: '#6B7280',
-    fontStyle: 'italic',
-  },
+  learningRecordCard: { marginBottom: space.xl, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: space.lg, },
+  learningRecordHeader: { minHeight: 48, flexDirection: 'row', gap: space.sm, alignItems: 'center', marginBottom: space.lg, },
+  learningRecordTitle: { ...type.heading, color: colors.ink, flex: 1, },
+  learningRecordDate: { ...type.small, color: colors.primary, },
+  recordSection: { marginBottom: space.xl, gap: space.sm, },
+  recordSectionTitle: { ...type.body, color: colors.ink, fontWeight: '700', },
+  recordTranscriptText: { ...type.body, color: colors.ink, },
+  recordExprItem: { paddingVertical: space.md, gap: space.xs, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line, },
+  recordExprEng: { ...type.body, color: colors.primary, fontWeight: '600', },
+  recordExprKo: { ...type.small, color: colors.muted, },
+  recordExprUsage: { ...type.small, color: colors.muted, },
   recordFitRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 6,
   },
   recordFitLabel: {
-    fontSize: 12,
-    color: '#4B5563',
+    fontSize: 14,
+    color: colors.muted,
     marginRight: 6,
   },
   recordFitBadge: {
@@ -1432,46 +1135,16 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   recordFitBadgeText: {
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '700',
     color: '#15803D',
   },
-  recordCorrectionItem: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#FDE68A',
-    borderWidth: 1,
-    borderRadius: 6,
-    padding: 6,
-    marginBottom: 4,
-  },
-  recordCorrectionQuote: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#B45309',
-  },
-  recordCorrectionSuggested: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#15803D',
-  },
-  recordCorrectionReason: {
-    fontSize: 11,
-    color: '#4B5563',
-  },
-  recordNextText: {
-    fontSize: 12,
-    color: '#1E40AF',
-    marginTop: 4,
-    fontWeight: '600',
-  },
-  recallAnalysisBox: {
-    marginTop: 10,
-    backgroundColor: '#F0FDF4',
-    borderWidth: 1,
-    borderColor: '#BBF7D0',
-    borderRadius: 8,
-    padding: 10,
-  },
+  recordCorrectionItem: { backgroundColor: colors.soft, padding: space.lg, borderRadius: radius, marginBottom: space.sm, gap: space.sm, },
+  recordCorrectionQuote: { ...type.body, color: colors.muted, },
+  recordCorrectionSuggested: { ...type.body, color: colors.primary, fontWeight: '600', },
+  recordCorrectionReason: { ...type.small, color: colors.muted, },
+  recordNextText: { ...type.body, color: colors.ink, marginTop: space.md, },
+  recallAnalysisBox: { marginTop: space.lg, gap: space.md, },
   recallAnalysisHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1479,7 +1152,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   recallAnalysisTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: '#166534',
   },
@@ -1490,31 +1163,13 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   completedBadgeText: {
-    fontSize: 10,
+    fontSize: 14,
     fontWeight: '700',
     color: '#15803D',
   },
-  recallTranscriptCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 6,
-    padding: 8,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  analyzeBtn: {
-    marginTop: 8,
-    backgroundColor: '#2563EB',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 6,
-    alignItems: 'center',
-  },
-  analyzeBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '700',
-  },
+  recallTranscriptCard: { backgroundColor: colors.surface, padding: space.lg, borderRadius: radius, },
+  analyzeBtn: { ...ui.action, ...ui.secondary, marginTop: space.md, },
+  analyzeBtnText: { ...ui.actionText, color: colors.primary, },
   analysisProgressBox: {
     marginTop: 8,
     flexDirection: 'row',
@@ -1525,47 +1180,27 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   analysisProgressText: {
-    fontSize: 12,
-    color: '#1D4ED8',
+    fontSize: 14,
+    color: colors.primary,
     flex: 1,
   },
   analysisErrorBox: {
     marginTop: 8,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.dangerSoft,
     borderColor: '#FECACA',
     borderWidth: 1,
     padding: 8,
     borderRadius: 6,
   },
   analysisErrorText: {
-    fontSize: 12,
-    color: '#B91C1C',
+    fontSize: 14,
+    color: colors.danger,
     marginBottom: 6,
   },
-  retryAnalyzeBtn: {
-    backgroundColor: '#DC2626',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 4,
-    alignSelf: 'flex-start',
-  },
-  retryAnalyzeBtnText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  recallItemTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#374151',
-    marginTop: 4,
-    marginBottom: 2,
-  },
-  recallItemText: {
-    fontSize: 12,
-    color: '#4B5563',
-    lineHeight: 18,
-  },
+  retryAnalyzeBtn: { ...ui.action, ...ui.secondary, },
+  retryAnalyzeBtnText: { ...ui.actionText, color: colors.primary, },
+  recallItemTitle: { ...type.body, color: colors.ink, fontWeight: '700', marginTop: space.md, },
+  recallItemText: { ...type.body, color: colors.muted, },
   recallChipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1579,7 +1214,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   recallChipText: {
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '600',
     color: '#15803D',
   },

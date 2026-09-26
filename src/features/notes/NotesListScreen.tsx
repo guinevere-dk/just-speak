@@ -1,3 +1,5 @@
+import { ActionButton, Icon, PageScroll, SafeWindow, Screen, ScreenHeader, ui } from '../../ui/primitives';
+import { colors, radius, space, type } from '../../ui/theme';
 import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
@@ -5,7 +7,6 @@ import {
   View,
   TouchableOpacity,
   FlatList,
-  SafeAreaView,
   ActivityIndicator,
 } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
@@ -71,7 +72,7 @@ export const NotesListScreen: React.FC<NotesListScreenProps> = ({
           <Text style={styles.noteTitle} numberOfLines={2}>
             {family.title_ko}
           </Text>
-          <Text style={styles.arrowIcon}>›</Text>
+          <Icon name="chevron-right" size={20} />
         </View>
 
         <Text style={styles.noteSubtitle}>
@@ -84,30 +85,30 @@ export const NotesListScreen: React.FC<NotesListScreenProps> = ({
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <Screen style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>답변노트</Text>
-        <Text style={styles.subtitle}>나의 질문별 연습 기록과 대본</Text>
+        <Text style={styles.subtitle}>말한 답변을 모으고, 내 표현으로 연습해요.</Text>
       </View>
 
       {loading ? (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#4F46E5" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : loadError ? (
-        <View style={styles.emptyContainer}>
+        <PageScroll contentContainerStyle={styles.emptyContainer}>
           <Text style={styles.emptyTitle}>답변노트를 불러오지 못했어요</Text>
           <Text style={styles.emptyDesc}>잠시 후 다시 시도해 주세요.</Text>
           <TouchableOpacity style={styles.homeButton} onPress={loadNotes} accessibilityRole="button" accessibilityLabel="답변노트 다시 불러오기">
             <Text style={styles.homeButtonText}>다시 시도하기</Text>
           </TouchableOpacity>
-        </View>
+        </PageScroll>
       ) : notes.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyIcon}>📝</Text>
-          <Text style={styles.emptyTitle}>아직 작성한 질문노트가 없습니다</Text>
+        <PageScroll contentContainerStyle={styles.emptyContainer}>
+          <Icon name="book-open" size={40} color={colors.primary} />
+          <Text style={styles.emptyTitle}>첫 답변을 남겨 보세요</Text>
           <Text style={styles.emptyDesc}>
-            홈 화면에서 질문을 선택하고 처음 이야기를 남겨보세요.
+            질문에 답하면 이곳에 답변과 연습 기록이 쌓여요.
           </Text>
           <TouchableOpacity
             style={styles.homeButton}
@@ -117,7 +118,7 @@ export const NotesListScreen: React.FC<NotesListScreenProps> = ({
           >
             <Text style={styles.homeButtonText}>질문 선택하러 가기</Text>
           </TouchableOpacity>
-        </View>
+        </PageScroll>
       ) : (
         <FlatList
           data={notes}
@@ -128,49 +129,28 @@ export const NotesListScreen: React.FC<NotesListScreenProps> = ({
           refreshing={loading}
         />
       )}
-    </SafeAreaView>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: colors.canvas,
   },
-  header: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 14,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
+  header: { padding: space.xl, gap: space.sm, },
   title: {
     fontSize: 24,
     fontWeight: '800',
-    color: '#111827',
+    color: colors.ink,
   },
   subtitle: {
-    fontSize: 13,
-    color: '#6B7280',
+    fontSize: 14,
+    color: colors.muted,
     marginTop: 2,
   },
-  listContent: {
-    padding: 16,
-    gap: 12,
-  },
-  noteItem: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 1,
-  },
+  listContent: { paddingHorizontal: space.xl, paddingBottom: space.xxl, },
+  noteItem: { paddingVertical: space.xl, borderBottomWidth: 1, borderBottomColor: colors.line, },
   itemHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -180,55 +160,36 @@ const styles = StyleSheet.create({
   noteTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1F2937',
+    color: colors.ink,
     flex: 1,
   },
-  arrowIcon: {
-    fontSize: 20,
-    color: '#9CA3AF',
-    marginLeft: 8,
-  },
   noteSubtitle: {
-    fontSize: 13,
-    color: '#4B5563',
-    lineHeight: 18,
+    fontSize: 14,
+    color: colors.muted,
+    lineHeight: 22,
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 32,
-  },
-  emptyIcon: {
-    fontSize: 48,
-    marginBottom: 16,
-  },
+  emptyContainer: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: space.xl, gap: space.md, },
   emptyTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#374151',
+    color: colors.ink,
     marginBottom: 8,
   },
   emptyDesc: {
     fontSize: 14,
-    color: '#6B7280',
+    color: colors.muted,
     textAlign: 'center',
-    lineHeight: 20,
+    lineHeight: 22,
     marginBottom: 20,
   },
-  homeButton: {
-    backgroundColor: '#4F46E5',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 10,
-  },
+  homeButton: { ...ui.action, ...ui.primary, },
   homeButtonText: {
-    color: '#FFFFFF',
+    color: colors.surface,
     fontWeight: '700',
     fontSize: 14,
   },

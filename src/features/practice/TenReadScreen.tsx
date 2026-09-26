@@ -1,11 +1,11 @@
+import { ActionButton, Icon, PageScroll, SafeWindow, Screen, ScreenHeader, ui } from '../../ui/primitives';
+import { colors, radius, space, type } from '../../ui/theme';
 import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
   View,
   TouchableOpacity,
-  ScrollView,
-  SafeAreaView,
   Alert,
   ActivityIndicator,
 } from 'react-native';
@@ -131,24 +131,17 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#4F46E5" />
-      </SafeAreaView>
+      <Screen style={styles.centerContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </Screen>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={onExit} style={styles.exitBtn} accessibilityRole="button" accessibilityLabel="중단하고 나가기">
-          <Text style={styles.exitText}>✕ 중단</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>10번 읽기</Text>
-        <View style={{ width: 48 }} />
-      </View>
+    <Screen style={styles.container}>
+      <ScreenHeader title="10번 읽기" onBack={onExit} backLabel="중단하고 나가기" />
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <PageScroll>
         {/* Progress Bar & Counter */}
         <View style={styles.progressCard} accessibilityRole="progressbar"
           accessibilityValue={{ min: 0, max: 10, now: completedCount, text: `${completedCount} / 10` }}>
@@ -189,7 +182,7 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
         {/* Action Button Section */}
         {isCompleted ? (
           <View style={styles.completeCard}>
-            <Text style={styles.completeTitle}>10번 읽기 완료</Text>
+            <Text style={styles.completeTitle}>이제 기억하며 말해 볼까요?</Text>
             <Text style={styles.completeDesc}>
               이제 대본 없이 질문에 다시 답해 보세요.
             </Text>
@@ -201,7 +194,7 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
               accessibilityLabel="대본 없이 다시 말하기 시작"
               testID="reading-start-recall"
             >
-              <Text style={styles.speakingBtnIcon}>🎙️</Text>
+              <Icon name="mic" color={colors.surface} />
               <Text style={styles.speakingBtnText}>대본 없이 다시 말하기</Text>
             </TouchableOpacity>
 
@@ -226,10 +219,10 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
               testID="reading-complete-round"
             >
               {isSubmitting ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color={colors.surface} />
               ) : (
                 <>
-                  <Text style={styles.readBtnIcon}>✓</Text>
+                  <Icon name="check" color={colors.surface} />
                   <Text style={styles.readBtnText}>한 번 읽었어요 ({currentRound}회차)</Text>
                 </>
               )}
@@ -241,63 +234,26 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
               accessibilityRole="button"
               accessibilityLabel="일시정지 후 나가기"
             >
-              <Text style={styles.pauseBtnText}>일시정지하고 나가기 (이어하기 가능)</Text>
+              <Text style={styles.pauseBtnText}>나중에 이어하기</Text>
             </TouchableOpacity>
           </View>
         )}
-      </ScrollView>
-    </SafeAreaView>
+      </PageScroll>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: colors.canvas,
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  exitBtn: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-  },
-  exitText: {
-    fontSize: 15,
-    color: '#6B7280',
-    fontWeight: '600',
-  },
-  headerTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  content: {
-    padding: 20,
-    paddingBottom: 40,
-  },
-  progressCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    marginBottom: 16,
-  },
+  progressCard: { marginBottom: space.xl, gap: space.sm, },
   progressTextRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -307,127 +263,71 @@ const styles = StyleSheet.create({
   progressLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#4B5563',
+    color: colors.muted,
   },
   progressCounter: {
     fontSize: 16,
-    color: '#6B7280',
+    color: colors.muted,
     fontWeight: '600',
   },
   progressHighlight: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#4F46E5',
+    color: colors.primary,
   },
   progressBarTrack: {
     height: 10,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: colors.line,
     borderRadius: 5,
     overflow: 'hidden',
     marginBottom: 8,
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#4F46E5',
+    backgroundColor: colors.primary,
     borderRadius: 5,
   },
   progressBarComplete: {
     backgroundColor: '#10B981',
   },
-  progressSubText: {
-    fontSize: 12,
-    color: '#6B7280',
-  },
-  scriptCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1.5,
-    borderColor: '#4F46E5',
-    marginBottom: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  scriptHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
+  progressSubText: { ...type.small, color: colors.muted, },
+  scriptCard: { backgroundColor: colors.surface, borderRadius: radius, padding: space.xl, marginBottom: space.xl, },
+  scriptHeader: { gap: space.sm, marginBottom: space.lg, },
   scriptBadge: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
-    color: '#4F46E5',
-    backgroundColor: '#EEF2FF',
+    color: colors.primary,
+    backgroundColor: colors.soft,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 4,
   },
   familyTitle: {
-    fontSize: 13,
-    color: '#6B7280',
+    fontSize: 14,
+    color: colors.muted,
     fontWeight: '500',
   },
   scriptText: {
     fontSize: 18,
     lineHeight: 28,
-    color: '#111827',
+    color: colors.ink,
     fontWeight: '600',
   },
   actionSection: {
     gap: 12,
   },
-  readBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#4F46E5',
-    paddingVertical: 18,
-    borderRadius: 14,
-    shadowColor: '#4F46E5',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  readBtnIcon: {
-    fontSize: 20,
-    color: '#FFFFFF',
-    fontWeight: '800',
-    marginRight: 8,
-  },
-  readBtnText: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
+  readBtn: { ...ui.action, ...ui.primary, },
+  readBtnText: { ...ui.actionText, color: colors.surface, },
   disabledBtn: {
     opacity: 0.6,
   },
-  pauseBtn: {
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
+  pauseBtn: { ...ui.action, },
   pauseBtnText: {
-    fontSize: 13,
-    color: '#6B7280',
+    fontSize: 14,
+    color: colors.muted,
     fontWeight: '600',
   },
-  completeCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 24,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#D1FAE5',
-    gap: 12,
-  },
-  completeIcon: {
-    fontSize: 48,
-  },
+  completeCard: { alignItems: 'center', gap: space.lg, },
   completeTitle: {
     fontSize: 20,
     fontWeight: '800',
@@ -435,35 +335,18 @@ const styles = StyleSheet.create({
   },
   completeDesc: {
     fontSize: 14,
-    color: '#4B5563',
+    color: colors.muted,
     textAlign: 'center',
-    lineHeight: 20,
+    lineHeight: 22,
     marginBottom: 8,
   },
-  speakingBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#059669',
-    paddingVertical: 16,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    width: '100%',
-    justifyContent: 'center',
-  },
-  speakingBtnIcon: {
-    fontSize: 20,
-    marginRight: 8,
-  },
-  speakingBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 16,
-  },
+  speakingBtn: { ...ui.action, ...ui.primary, width: '100%', },
+  speakingBtnText: { ...ui.actionText, color: colors.surface, },
   doneBtn: {
     paddingVertical: 12,
   },
   doneBtnText: {
-    color: '#6B7280',
+    color: colors.muted,
     fontSize: 14,
     fontWeight: '600',
   },
