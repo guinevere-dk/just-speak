@@ -12,6 +12,7 @@ import { AudioAssetRef } from './transcript.v1';
 import { TelemetryLog, validateTelemetryLog } from './telemetry.v1';
 
 export interface TranscriptionRequest {
+  submissionId?: string;
   requestId: string;
   audioAsset: AudioAssetRef;
   localeHints?: string[]; // e.g. ['ko-KR', 'en-US']

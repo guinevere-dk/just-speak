@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomUUID } from 'crypto';
 import { resolve } from 'path';
 import { GatewayError } from '../ai/contracts/gatewayError';
 import { BetaSafetyConfig } from './betaConfig';
+import { CLOSED_BETA_TABLES, ClosedBetaStore } from './closedBetaStore';
 
 export type BetaOperation = 'transcription' | 'answer_generation' | 'practice_analysis';
 export interface BetaToken { id: string; label: string; created_at: string; revoked_at: string | null; asr_limit: number | null; llm_limit: number | null }
@@ -13,18 +14,20 @@ const digest = (token: string) => createHash('sha256').update(token).digest('hex
 export class BetaStore {
   readonly path: string;
   private db: Database.Database;
-  constructor(path: string, private readonly now: () => Date = () => new Date()) {
+  readonly participation: ClosedBetaStore;
+  constructor(path: string, private readonly now: () => Date = () => new Date(), retentionDays = 180) {
     if (!path || path === ':memory:') throw new Error('Persistent beta store required');
     this.path = resolve(path);
     this.db = new Database(this.path);
     const applicationId = this.db.pragma('application_id', { simple: true });
     const tables = this.db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all() as { name: string }[];
-    if ((applicationId !== 0 && applicationId !== 0x4a4d4247) || tables.some(t => !['beta_tokens','usage_windows','upstream_attempts','beta_activations','beta_install_sessions'].includes(t.name))) {
+    if ((applicationId !== 0 && applicationId !== 0x4a4d4247) || tables.some(t => !['beta_tokens','usage_windows','upstream_attempts','beta_activations','beta_install_sessions',...CLOSED_BETA_TABLES].includes(t.name))) {
       this.db.close(); throw new Error('Not a beta operational database');
     }
     this.db.pragma('application_id = 1246577223');
     this.db.pragma('journal_mode = WAL'); this.db.pragma('synchronous = FULL');
     this.db.pragma('foreign_keys = ON'); this.db.pragma('busy_timeout = 5000');
+    this.db.pragma('secure_delete = ON');
     this.db.exec(`CREATE TABLE IF NOT EXISTS beta_tokens (
       id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, label TEXT NOT NULL,
       created_at TEXT NOT NULL, revoked_at TEXT, asr_limit INTEGER, llm_limit INTEGER);
@@ -41,6 +44,7 @@ export class BetaStore {
       CREATE TABLE IF NOT EXISTS beta_install_sessions (
         token_id TEXT PRIMARY KEY REFERENCES beta_tokens(id), session_id TEXT NOT NULL UNIQUE,
         activation_id TEXT NOT NULL UNIQUE REFERENCES beta_activations(id), expires_at TEXT NOT NULL);`);
+    this.participation = new ClosedBetaStore(this.db, now, retentionDays);
   }
   ready(): boolean {
     try {
@@ -57,14 +61,14 @@ export class BetaStore {
     this.db.prepare('INSERT INTO beta_tokens VALUES (?, ?, ?, ?, ?, ?, ?)').run(record.id,digest(token),label,record.created_at,null,record.asr_limit,record.llm_limit);
     return { token, record };
   }
-  authenticate(header?: string): BetaToken {
+  authenticate(header?: string, allowRevokedStatus = false): BetaToken {
     if (!header) throw new GatewayError('AUTH_REQUIRED');
     const match = /^Bearer (\S+)$/.exec(header);
     if (!match || !tokenPattern.test(match[1])) throw new GatewayError('AUTH_INVALID');
     const row = this.db.prepare('SELECT id,label,created_at,revoked_at,asr_limit,llm_limit FROM beta_tokens WHERE token_hash = ?').get(digest(match[1])) as BetaToken | undefined;
     if (!row) throw new GatewayError('AUTH_INVALID');
-    if (row.revoked_at) throw new GatewayError('AUTH_REVOKED');
-    this.assertSessionActive(row.id);
+    if (row.revoked_at && !allowRevokedStatus) throw new GatewayError('AUTH_REVOKED');
+    if (!allowRevokedStatus) this.assertSessionActive(row.id);
     return row;
   }
   private assertSessionActive(id: string) {
@@ -83,7 +87,7 @@ export class BetaStore {
   revokeActivation(id: string) {
     return this.db.prepare('UPDATE beta_activations SET revoked_at=COALESCE(revoked_at,?) WHERE id=?').run(this.now().toISOString(),id).changes > 0;
   }
-  redeemActivation(reference: string): { credential: string; session_id: string; expires_at: string } {
+  redeemActivation(reference: string, termsVersion?: unknown, accepted?: unknown): { credential: string; session_id: string; expires_at: string } {
     if (typeof reference !== 'string' || !/^jma_[A-Za-z0-9_-]{43}$/.test(reference)) throw new GatewayError('ACTIVATION_INVALID');
     return this.db.transaction(() => {
       const row = this.db.prepare('SELECT * FROM beta_activations WHERE reference_hash=?').get(digest(reference)) as
@@ -94,6 +98,7 @@ export class BetaStore {
       const expires_at = new Date(now.getTime() + row.session_lifetime_ms).toISOString();
       this.db.prepare('INSERT INTO beta_install_sessions VALUES (?,?,?,?)').run(issued.record.id, session_id, row.id, expires_at);
       this.db.prepare('UPDATE beta_activations SET redeemed_at=? WHERE id=?').run(now.toISOString(), row.id);
+      this.participation.accept(issued.record.id, termsVersion, accepted);
       return { credential: issued.token, session_id, expires_at };
     }).immediate();
   }
@@ -102,7 +107,8 @@ export class BetaStore {
   }
   list(): Array<BetaToken & { usage: { asr: number; llm: number } }> {
     return (this.db.prepare('SELECT id,label,created_at,revoked_at,asr_limit,llm_limit FROM beta_tokens ORDER BY created_at,id').all() as BetaToken[])
-      .map(row => ({ ...row, usage: this.usage(row.id) }));
+      .map(row => ({ ...row, usage: this.usage(row.id), participation:this.participation.status(row.id),
+        activation_status:this.db.prepare('SELECT 1 FROM beta_install_sessions WHERE token_id=?').get(row.id)?'activated':'manual' }));
   }
   private count(owner: string, bucket: string, day = this.now().toISOString().slice(0,10)): number {
     return (this.db.prepare('SELECT attempts FROM usage_windows WHERE day=? AND owner=? AND bucket=?').get(day,owner,bucket) as { attempts: number } | undefined)?.attempts ?? 0;
@@ -117,6 +123,7 @@ export class BetaStore {
       if (!token) throw new GatewayError('AUTH_INVALID');
       if (token.revoked_at) throw new GatewayError('AUTH_REVOKED');
       this.assertSessionActive(id);
+      this.participation.assertActive(id);
       const bucket = operation === 'transcription' ? 'asr' : 'llm';
       const limit = bucket === 'asr' ? Math.min(config.perTokenDailyAsr, token.asr_limit ?? config.perTokenDailyAsr)
         : Math.min(config.perTokenDailyLlm, token.llm_limit ?? config.perTokenDailyLlm);

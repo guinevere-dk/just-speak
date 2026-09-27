@@ -1,3 +1,4 @@
+import { betaGenerationInput } from '../helpers/closedBeta';
 import { Server } from 'http';
 import { mkdtempSync, readFileSync, rmSync } from 'fs';
 import { join } from 'path';
@@ -15,7 +16,7 @@ beforeEach(async () => {
   url = await listenLocalHttp(server);
 });
 afterEach(async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); store.close(); rmSync(dir, { recursive: true, force: true }); });
-const redeem = (reference: string) => fetch(url + '/api/v1/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference }) });
+const redeem = (reference: string) => fetch(url + '/api/v1/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference,terms_version:'1',accepted:true }) });
 test('one-time redemption is atomic, credential authenticates MOCK AI, quotas/revocation/log redaction remain enforced', async () => {
   const invitation = store.createActivation('test');
   const results = await Promise.all([redeem(invitation.reference), redeem(invitation.reference)]);
@@ -23,7 +24,7 @@ test('one-time redemption is atomic, credential authenticates MOCK AI, quotas/re
   const session = await results.find(r => r.status === 200)!.json();
   expect(session.session_id).toMatch(/^install_/);
   const headers = { Authorization: 'Bearer ' + session.credential, 'Content-Type': 'application/json' };
-  const response = await fetch(url + '/api/v1/generate-answer', { method: 'POST', headers, body: JSON.stringify({ requestId: 'synthetic', promptEn: 'Describe home.', taskType: 'description', originalStoryText: 'I live near work.', requestedStyle: 'simple' }) });
+  const response = await fetch(url + '/api/v1/generate-answer', { method: 'POST', headers, body: JSON.stringify(betaGenerationInput()) });
   expect(response.status).toBe(200); expect((await response.json()).provider_metadata.provider).toBe('gateway_mock');
   const token = store.authenticate(headers.Authorization); expect(store.usage(token.id).llm).toBe(1);
   store.revoke(token.id);
@@ -37,17 +38,17 @@ test('expired/revoked/malformed invitation cannot redeem; expired sessions canno
   expect((await redeem(expired.reference)).status).toBe(401);
   const revoked = store.createActivation('revoked'); store.revokeActivation(revoked.id);
   expect((await redeem(revoked.reference)).status).toBe(401); expect((await redeem('wrong')).status).toBe(401);
-  const invite = store.createActivation('session', 1000, 1000), session = store.redeemActivation(invite.reference);
+  const invite = store.createActivation('session', 1000, 1000), session = store.redeemActivation(invite.reference,'1',true);
   const token = store.authenticate('Bearer ' + session.credential); now = new Date(now.getTime() + 1001);
   expect(() => store.authenticate('Bearer ' + session.credential)).toThrow(expect.objectContaining({ code: 'AUTH_EXPIRED' }));
   expect(() => store.reserve(token.id, 'transcription', 'expired', mockSafetyConfig(store.path))).toThrow(expect.objectContaining({ code: 'AUTH_EXPIRED' }));
 });
 test('redemption persists across store reopen, bearer is scoped to a fresh server installation session', () => {
-  const invitation = store.createActivation('reopen'), session = store.redeemActivation(invitation.reference), path = store.path;
+  const invitation = store.createActivation('reopen'), session = store.redeemActivation(invitation.reference,'1',true), path = store.path;
   store.close(); store = new BetaStore(path, () => now);
   expect(() => store.redeemActivation(invitation.reference)).toThrow();
   expect(store.authenticate('Bearer ' + session.credential)).toBeDefined();
-  const second = store.redeemActivation(store.createActivation('second').reference);
+  const second = store.redeemActivation(store.createActivation('second').reference,'1',true);
   expect(second.session_id).not.toBe(session.session_id); expect(second.credential).not.toBe(session.credential);
 });
 test('activation bounded rate/body never dispatches AI; missing signer keeps domain verification unavailable', async () => {

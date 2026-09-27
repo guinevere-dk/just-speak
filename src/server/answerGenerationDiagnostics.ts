@@ -20,8 +20,8 @@ export interface AnswerProcessingResult {
 }
 /** Explicit evaluation hook. Production never supplies this observer or stores raw content. */
 export interface AnswerGenerationEvaluationObserver {
-  captureRaw(input: { caseId: string; model: 'gpt-5.6-luna'; httpStatus: number; responseBody: string }): Promise<void> | void;
-  captureResult(input: { caseId: string; model: 'gpt-5.6-luna'; httpStatus: number; result: AnswerProcessingResult }): Promise<void> | void;
+  captureRaw(input: { caseId: string; model: 'gpt-5.6-luna' | 'gpt-5.6-terra'; httpStatus: number; responseBody: string }): Promise<void> | void;
+  captureResult(input: { caseId: string; model: 'gpt-5.6-luna' | 'gpt-5.6-terra'; httpStatus: number; result: AnswerProcessingResult }): Promise<void> | void;
 }
 
 const kind = (value: unknown): string => value === undefined ? 'missing' : value === null ? 'null'
@@ -36,7 +36,7 @@ const tokenCount = (value: unknown): number | undefined =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
 
 /** Classifies a Responses API AnswerGeneration result without logging or persisting private content. */
-export function processAnswerGenerationResponse(body: string, request: AnswerGenerationRequest): AnswerProcessingResult {
+export function processAnswerGenerationResponse(body: string, request: AnswerGenerationRequest, model: string = 'gpt-5.6-luna'): AnswerProcessingResult {
   let envelope: unknown;
   try { envelope = JSON.parse(body); }
   catch { return fail('json_parse', [issue('PROVIDER_BODY_JSON', 'provider.body', 'JSON object', body)]); }
@@ -114,7 +114,7 @@ export function processAnswerGenerationResponse(body: string, request: AnswerGen
     question_alignment: parsed.question_alignment as 'on_question' | 'needs_redirect',
     feedback_cards: parsed.feedback_cards as AnswerGenerationOutput['feedback_cards'],
     expressions: parsed.expressions as AnswerGenerationOutput['expressions'],
-    provider_metadata: { provider: 'openai', model: 'gpt-5.6-luna', style: request.requestedStyle } };
+    provider_metadata: { provider: 'openai', model, style: request.requestedStyle } };
   const validation = validateAnswerGenerationOutput(output, request);
   if (!validation.valid) {
     // The validator can embed user quotes in its error strings. Map them to fixed codes only.

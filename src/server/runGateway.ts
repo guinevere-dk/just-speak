@@ -15,7 +15,7 @@ if (!['mock','live'].includes(requestedMode) || (process.env.BETA_ENV==='product
   const port=Number(process.env.PORT||3000);
   let store: BetaStore | undefined;
   try {
-    if (safety) { const path=resolve(safety.storePath); mkdirSync(dirname(path),{recursive:true,mode:0o700}); store=new BetaStore(path); }
+    if (safety) { const path=resolve(safety.storePath); mkdirSync(dirname(path),{recursive:true,mode:0o700}); store=new BetaStore(path, undefined, Number(process.env.BETA_EVAL_RETENTION_DAYS || 180)); }
   } catch { console.error('Beta store unavailable; AI routes disabled'); }
   if (!Number.isInteger(port) || port<1 || port>65535) { store?.close(); console.error('Gateway port invalid'); process.exitCode=1; }
   else {
@@ -25,6 +25,9 @@ if (!['mock','live'].includes(requestedMode) || (process.env.BETA_ENV==='product
       openAiKey:mode==='live'?process.env.OPENAI_API_KEY:undefined,
       isLiveCallAuthorized:mode==='live' && process.env.OPENAI_LIVE_AUTHORIZED==='1'});
     server.listen(port,host,() => console.log(JSON.stringify({event:'gateway_listening',host,port,mode})));
+    store?.participation.purge();
+    const retentionTimer=setInterval(()=>{try{store?.participation.purge();}catch{console.error('Evaluation retention cleanup failed');}},3600000);
+    retentionTimer.unref();server.once('close',()=>clearInterval(retentionTimer));
     const shutdown=createGatewayShutdown(server,store);
     process.on('SIGINT',shutdown); process.on('SIGTERM',shutdown);
     server.on('error',() => { console.error('Gateway listener unavailable'); store?.close(); process.exitCode=1; });

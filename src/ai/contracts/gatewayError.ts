@@ -1,5 +1,9 @@
 /** Public wire contract. Never put provider/SQL messages in this envelope. */
 export const GATEWAY_ERRORS = {
+  BETA_CONSENT_REQUIRED: [403, false, '설정에서 베타 테스트 참여 안내에 동의해 주세요.'],
+  BETA_QUOTA_EXHAUSTED: [429, false, '이번 베타에서 제공된 AI 피드백 50회를 모두 사용했어요. 저장된 노트와 연습은 계속 이용할 수 있어요.'],
+  BETA_COMPLETION_PENDING: [409, false, '저장된 답변의 완료 확인이 필요해요. 답변노트를 연 뒤 다시 시도해 주세요.'],
+  BETA_RESULT_EXPIRED: [410, false, '이 답변의 서버 보관 기간이 끝났어요. 기기에 저장된 답변은 계속 볼 수 있어요.'],
   DATA_PROCESSING_DISCLOSURE_REQUIRED: [400, false, 'AI 처리 안내를 먼저 확인해 주세요.'],
   DATA_PROCESSING_DISCLOSURE_SAVE_FAILED: [500, false, '안내 확인을 저장하지 못했어요. 다시 시도해 주세요.'],
   AUTH_REQUIRED: [401, false, '베타 초대 링크를 열어 이용 권한을 확인해 주세요.'],

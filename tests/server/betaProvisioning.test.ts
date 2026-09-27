@@ -1,3 +1,4 @@
+import { createConsentedToken } from '../helpers/closedBeta';
 import { execFileSync } from 'child_process';
 import { mkdtempSync, readFileSync, rmSync, existsSync } from 'fs';
 import { tmpdir } from 'os';
@@ -30,7 +31,7 @@ test('UTC quota windows persist, per-token ASR/LLM buckets differ, and competing
   let date=new Date('2026-09-23T23:59:59Z');
   const one=new BetaStore(path,() => date),two=new BetaStore(path,() => date),config={...mockSafetyConfig(path),perTokenDailyAsr:1};
   try {
-    const token=one.create('race');
+    const token=createConsentedToken(one,'race');
     one.reserve(token.record.id,'transcription','one',config);
     expect(() => two.reserve(token.record.id,'transcription','two',config)).toThrow();
     two.reserve(token.record.id,'answer_generation','three',config);

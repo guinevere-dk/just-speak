@@ -1,3 +1,4 @@
+import { PRODUCT_AI_MODELS } from '../config/aiModels';
 /**
  * serverOpenAiAdapters.ts
  * Server-Side OpenAI Adapters for App Gateway (v1.0)
@@ -543,7 +544,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
 // =============================================================================
 export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGenerationProvider {
   public readonly providerName = 'openai';
-  public readonly modelId = 'gpt-5.6-luna';
+  public readonly modelId: 'gpt-5.6-luna' | 'gpt-5.6-terra';
 
   private readonly apiKey: string | undefined;
   private readonly baseUrl: string;
@@ -553,7 +554,8 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
   private readonly betaBeforeDispatch?: () => void;
   private readonly evaluation?: AnswerGenerationEvaluationObserver;
 
-  constructor(config: ServerOpenAiConfig = {}) {
+  constructor(config: ServerOpenAiConfig = {}, model: 'gpt-5.6-luna' | 'gpt-5.6-terra' = 'gpt-5.6-luna') {
+    this.modelId = model;
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
     this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
     this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
@@ -586,10 +588,10 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
     const startTimestamp = new Date(startTime).toISOString();
 
     const userContent = `Question (EN): ${request.promptEn}\nQuestion (KO): ${request.promptKo || ''}\nUser Story: ${request.originalStoryText}\nRequested Style: ${request.requestedStyle}`;
-    const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('answer_generation', request.requestId) : undefined;
+    const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('answer_generation', request.requestId, undefined, console.log, this.modelId) : undefined;
 
     const payload = {
-      model: 'gpt-5.6-luna',
+      model: this.modelId,
       input: [
         { role: 'system', content: ANSWER_GENERATION_SYSTEM_PROMPT },
         { role: 'user', content: userContent },
@@ -636,15 +638,15 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       if (!response.ok) {
         if (this.evaluation) {
           const responseBody = await response.text();
-          await this.evaluation.captureRaw({ caseId: request.requestId, model: 'gpt-5.6-luna', httpStatus, responseBody });
-          await this.evaluation.captureResult({ caseId: request.requestId, model: 'gpt-5.6-luna', httpStatus,
+          await this.evaluation.captureRaw({ caseId: request.requestId, model: this.modelId, httpStatus, responseBody });
+          await this.evaluation.captureResult({ caseId: request.requestId, model: this.modelId, httpStatus,
             result: { diagnostic: { failure_stage: 'http_provider', issues: [{ code: 'HTTP_STATUS', path: 'provider.status', expected: '2xx', received: 'number' }] } } });
         } else await response.body?.cancel();
         const errBody = 'Upstream request failed';
         const entry: LiveCallLedgerEntry = {
           operation: 'answer_generation',
           attemptNumber,
-          modelId: 'gpt-5.6-luna',
+          modelId: this.modelId,
           gatewayRequestId: request.requestId,
           openaiRequestId,
           startTimestamp,
@@ -660,18 +662,18 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       }
 
       const responseBody = await response.text();
-      await this.evaluation?.captureRaw({ caseId: request.requestId, model: 'gpt-5.6-luna', httpStatus, responseBody });
-      const processed = processAnswerGenerationResponse(responseBody, request);
+      await this.evaluation?.captureRaw({ caseId: request.requestId, model: this.modelId, httpStatus, responseBody });
+      const processed = processAnswerGenerationResponse(responseBody, request, this.modelId);
       telemetry?.receivedUsage({ input_tokens: processed.usage?.input_tokens, output_tokens: processed.usage?.output_tokens,
         input_tokens_details: { cached_tokens: processed.usage?.cached_tokens } });
-      await this.evaluation?.captureResult({ caseId: request.requestId, model: 'gpt-5.6-luna', httpStatus, result: processed });
+      await this.evaluation?.captureResult({ caseId: request.requestId, model: this.modelId, httpStatus, result: processed });
       const inTokens = processed.usage?.input_tokens || 0;
       const outTokens = processed.usage?.output_tokens || 0;
       if (processed.diagnostic || !processed.output) {
         const entry: LiveCallLedgerEntry = {
           operation: 'answer_generation',
           attemptNumber,
-          modelId: 'gpt-5.6-luna',
+          modelId: this.modelId,
           gatewayRequestId: request.requestId,
           openaiRequestId,
           startTimestamp,
@@ -692,10 +694,13 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       }
 
       const output = processed.output;
+      output.telemetry = {provider:'openai',model:this.modelId,operation:'answer_generation',started_at:startTimestamp,
+        finished_at:endTimestamp,latency_ms:latencyMs,input_units_or_tokens:processed.usage?.input_tokens,
+        output_units_or_tokens:processed.usage?.output_tokens,retry_count:0,success_or_failure:'success',schema_validation_result:'passed'};
       const entry: LiveCallLedgerEntry = {
         operation: 'answer_generation',
         attemptNumber,
-        modelId: 'gpt-5.6-luna',
+        modelId: this.modelId,
         gatewayRequestId: request.requestId,
         openaiRequestId,
         startTimestamp,
@@ -716,7 +721,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
     } catch (err: any) {
       telemetry?.failed(err, deadline.signal.aborted);
       if (dispatched && httpStatus === 0) await this.evaluation?.captureResult({ caseId: request.requestId,
-        model: 'gpt-5.6-luna', httpStatus: 0, result: { diagnostic: { failure_stage: 'http_provider',
+        model: this.modelId, httpStatus: 0, result: { diagnostic: { failure_stage: 'http_provider',
           issues: [{ code: deadline.signal.aborted ? 'UPSTREAM_TIMEOUT' : 'NETWORK_OR_PROVIDER_ERROR', path: 'provider.transport' }] } } });
       if (httpStatus === 0) {
         const latencyMs = Date.now() - startTime;
@@ -724,7 +729,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
         const entry: LiveCallLedgerEntry = {
           operation: 'answer_generation',
           attemptNumber,
-          modelId: 'gpt-5.6-luna',
+          modelId: this.modelId,
           gatewayRequestId: request.requestId,
           openaiRequestId,
           startTimestamp,
@@ -984,4 +989,8 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
       throw new GatewayError('UPSTREAM_ERROR');
     } finally { telemetry?.finish(); deadline.dispose(); }
   }
+}
+/** Canonical single-pass product provider. Historical Luna evaluation remains explicit. */
+export class ServerOpenAiTerraAnswerGenerationProvider extends ServerOpenAiLunaAnswerGenerationProvider {
+  constructor(config: ServerOpenAiConfig = {}) { super(config, PRODUCT_AI_MODELS.answerGeneration); }
 }

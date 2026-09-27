@@ -13,6 +13,7 @@ import { getLearningProgressCopy, getPipelineErrorCopy } from '../ux/learnerCopy
 import { SpeakingSubmission } from './speakingSubmission';
 import { resolveSpeakingEntry } from '../home/resolveSpeakingEntry';
 import { useRecordingDraft } from '../../ui/useRecordingDraft';
+import { getBetaParticipation, onBetaChange, syncBetaCompletions } from '../../services/betaParticipationService';
 import { RecorderPanel } from '../../ui/RecorderPanel';
 
 interface InitialStoryScreenProps {
@@ -34,6 +35,8 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const [meaning, setMeaning] = useState(false), [listening, setListening] = useState(false);
   const [speechError, setSpeechError] = useState<string | null>(null);
   const layout = layoutForWindow(useWindowDimensions().width);
+  const [remaining,setRemaining]=useState<number|null>(null);
+  useEffect(()=>{const refresh=()=>{void getBetaParticipation().then(s=>setRemaining(s.remaining)).catch(()=>{});};if(active)refresh();return onBetaChange(refresh);},[active]);
   const editable = state.phase === 'ready' && !progress;
 
   useEffect(() => {
@@ -44,10 +47,11 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   }, [active]);
 
   const submit = async () => {
-    if (!state.asset || state.phase !== 'recorded' || submissionRef.current.isBusy || submissionRef.current.isCompleted || disclosurePending.current) return;
+    if (remaining === 0 || !state.asset || state.phase !== 'recorded' || submissionRef.current.isBusy || submissionRef.current.isCompleted || disclosurePending.current) return;
     disclosurePending.current = true;
     try {
       await disclosure.run(async () => {
+        await syncBetaCompletions(db);
         setError(null);
         setProgress('답변을 정리하고 있어요...');
         try {
@@ -112,6 +116,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           {speechError ? <Text style={styles.errorText}>{speechError}</Text> : null}
         </View>
 
+        {remaining!==null?<Text style={ui.muted}>{remaining===0?'이번 베타에서 제공된 AI 피드백 50회를 모두 사용했어요. 저장된 노트와 연습은 계속 이용할 수 있어요.':`AI 피드백 ${remaining}회 남음`}</Text>:null}
         {progress ? (
           <View style={styles.progressCard}>
             <ActivityIndicator size="large" color={colors.primary} />
@@ -127,6 +132,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
               setError(null);
             }}
             onSubmit={submit}
+            submitDisabled={remaining === 0}
           />
         )}
 

@@ -5,19 +5,21 @@ import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { CatalogFamily } from '../../domain/questionCatalog';
 import { TopicPreferences, toggleTopicPreference } from '../../domain/topicPreferences';
 import { getActiveTopicOptions } from '../../data/topics';
+import { BetaParticipationSection } from './BetaParticipationSection';
 import { BetaAccessSection } from './BetaAccessSection';
 import { useAiDisclosure } from './AiDataDisclosure';
 import { aiDataDisclosure } from '../../services/aiDataDisclosure';
 import { AI_DATA_DISCLOSURE_VERSION } from '../../config/aiDataDisclosure';
 
 interface SettingsScreenProps {
+  active?: boolean;
   onBack: () => void;
   preferences: TopicPreferences;
   activeFamilies: readonly CatalogFamily[];
   onPreferenceChange: (next: TopicPreferences) => Promise<void>;
 }
 
-export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferences, activeFamilies, onPreferenceChange }) => {
+export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active, onBack, preferences, activeFamilies, onPreferenceChange }) => {
   const [saving, setSaving] = useState(false);
   const [developerTools, setDeveloperTools] = useState(false);
   const versionTaps = useRef({ count: 0, time: 0 });
@@ -106,6 +108,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onBack, preferen
         </View>
 
         <Text style={styles.groupTitle}>개인정보·데이터</Text>
+        <BetaParticipationSection active={active} />
         <TouchableOpacity
           style={styles.card}
           accessibilityRole="button"

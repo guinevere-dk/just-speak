@@ -169,10 +169,8 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
       expect(result.answerVersion.source_type).toBe('ai_generated');
 
       // 4. Verify PracticeAnalysis
-      expect(result.practiceAnalysis).toBeDefined();
-      expect(result.practiceAnalysis.status).toBe('ready');
-      expect(result.practiceAnalysis.question_fit).toBe('well_matched');
-      expect(result.practiceAnalysis.evidence_backed_corrections).toBeDefined();
+      expect(result.practiceAnalysis).toBeNull();
+      expect(fakeProvider.practiceAnalysisCalls).toBe(0);
 
       // 5. Verify Learning Record was saved
       expect(result.learningRecord).toBeDefined();
@@ -225,8 +223,8 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
       expect(parsedAnswerGen.answer).toBe(initialRun.answerGeneration.answer);
 
       const parsedPracticeAnalysis = JSON.parse(restoredRecord!.practice_analysis_json);
-      expect(parsedPracticeAnalysis.status).toBe('ready');
-      expect(parsedPracticeAnalysis.question_fit).toBe(initialRun.practiceAnalysis.question_fit);
+      expect(parsedPracticeAnalysis).toBeNull();
+      expect(initialRun.practiceAnalysis).toBeNull();
 
       // Step 4: Verify current answer version in DB
       const currentAnswer = await getNoteCurrentAnswer(db, noteId);
@@ -324,7 +322,7 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
       expect(fakeProvider.practiceAnalysisCalls).toBe(0);
     });
 
-    test('PracticeAnalysis failure surfaces as practice_analysis_error after AnswerGen succeeds', async () => {
+    test('new-answer pipeline never calls legacy PracticeAnalysis even if that provider would fail', async () => {
       const audioAsset = makeMockAudioAsset('aud_panal_fail');
       const fakeProvider = new FakeAiQualityProvider({
         practiceAnalysisMode: 'simulate_failure',
@@ -353,9 +351,8 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
       expect(fakeProvider.answerGenCalls).toBe(1);
 
       // PracticeAnalysis failed after 2 attempts
-      expect(caughtError).not.toBeNull();
-      expect(caughtError!.stage).toBe('practice_analysis_error');
-      expect(fakeProvider.practiceAnalysisCalls).toBe(2);
+      expect(caughtError).toBeNull();
+      expect(fakeProvider.practiceAnalysisCalls).toBe(0);
     });
   });
 
@@ -385,7 +382,7 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
       // ASR was attempted twice, then succeeded!
       expect(fakeProvider.asrCalls).toBe(2);
       expect(fakeProvider.answerGenCalls).toBe(1);
-      expect(fakeProvider.practiceAnalysisCalls).toBe(1);
+      expect(fakeProvider.practiceAnalysisCalls).toBe(0);
       expect(result.transcriptRaw).toBeDefined();
     });
 
@@ -410,7 +407,7 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
 
       expect(fakeProvider.asrCalls).toBe(1);
       expect(fakeProvider.answerGenCalls).toBe(2);
-      expect(fakeProvider.practiceAnalysisCalls).toBe(1);
+      expect(fakeProvider.practiceAnalysisCalls).toBe(0);
       expect(result.answerGeneration).toBeDefined();
     });
 
@@ -513,7 +510,7 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
       expect(gwTranscribe.providerName).toBe('app_gateway');
 
       const gwAnswerGen = new GatewayAnswerGenerationProvider({ gatewayBaseUrl: 'http://localhost:3300' });
-      expect(gwAnswerGen.modelId).toBe('gpt-5.6-luna');
+      expect(gwAnswerGen.modelId).toBe('gpt-5.6-terra');
       expect(gwAnswerGen.providerName).toBe('app_gateway');
 
       const gwPracticeAnal = new GatewayPracticeAnalysisProvider({ gatewayBaseUrl: 'http://localhost:3300' });
@@ -616,8 +613,7 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
       expect(result.transcriptRaw.text).toContain('park');
       expect(result.answerGeneration.status).toBe('ready');
       expect(result.answerGeneration.provider_metadata?.model).toBe('gpt-5.6-luna');
-      expect(result.practiceAnalysis.status).toBe('ready');
-      expect(result.practiceAnalysis.provider_metadata?.model).toBe('gpt-5.6-luna');
+      expect(result.practiceAnalysis).toBeNull();
       expect(result.learningRecord).toBeDefined();
 
       const loaded = await getLatestLearningRecordByNote(db, result.note.id);

@@ -1,5 +1,6 @@
 import * as http from 'http';
-import { randomUUID } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
+import { ANSWER_PROMPT_REVISION, PRODUCT_AI_MODELS } from '../config/aiModels';
 import { resolve } from 'path';
 import { BetaSafetyConfig, validSafetyConfig } from './betaConfig';
 import { BetaOperation, BetaStore } from './betaStore';
@@ -8,7 +9,7 @@ import { parseBetaRequest, readBoundedBody } from './betaRequest';
 import { FakeAiQualityProvider } from '../ai/adapters/fakeAiQualityProvider';
 import { mockRecallAnalysis, MOCK_RECALL_TRANSCRIPT } from './mockRecallAnalysis';
 import { validateTranscriptionOutput, validateAnswerGenerationOutput, validatePracticeAnalysisOutput } from '../ai/contracts';
-import { ServerOpenAiGptTranscribeProvider, ServerOpenAiLunaAnswerGenerationProvider, ServerOpenAiLunaPracticeAnalysisProvider } from './serverOpenAiAdapters';
+import { ANSWER_GENERATION_SYSTEM_PROMPT, ServerOpenAiGptTranscribeProvider, ServerOpenAiTerraAnswerGenerationProvider, ServerOpenAiLunaPracticeAnalysisProvider } from './serverOpenAiAdapters';
 
 export interface GatewayServerOptions {
   upstreamMode: 'mock' | 'live'; safety?: BetaSafetyConfig; store?: BetaStore;
@@ -18,12 +19,17 @@ export interface GatewayServerOptions {
   /** MOCK mode only; tests must honor cancellation. Never accepted by live readiness. */
   mockUpstream?: (operation: BetaOperation, request: any, signal: AbortSignal) => Promise<any>;
 }
-export async function mockBetaUpstream(operation: BetaOperation, request: any, signal: AbortSignal) {
+export async function mockBetaUpstream(operation: BetaOperation, request: any, signal: AbortSignal): Promise<any> {
   if (signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
   const fake = new FakeAiQualityProvider({ simulatedLatencyMs:0, customTranscript:MOCK_RECALL_TRANSCRIPT });
   const output = operation === 'transcription' ? await fake.transcribe(request)
     : operation === 'answer_generation' ? await fake.generateAnswer(request)
     : request.isRecallSpeaking ? mockRecallAnalysis(request) : await fake.analyzePractice(request);
+  if (operation === 'answer_generation') return { schema_version:'1.1', status:'ready',
+    answer:'I enjoy spending time at home. It helps me relax.', question_alignment:'on_question',
+    feedback_cards:[{type:'next_practice',title_ko:'예시 피드백',message_ko:'연결 확인용 예시입니다. 실제 답변 분석 결과가 아닙니다.'}],
+    expressions:[{english_expression:'spend time at home',meaning_ko:'집에서 시간을 보내다',usage_example:'I enjoy spending time at home.',source_type:'ai_suggested_expression'}],
+    provider_metadata:{provider:'gateway_mock',model:PRODUCT_AI_MODELS.answerGeneration,style:request.requestedStyle} };
   return { ...output, provider_metadata:{ ...output.provider_metadata, provider:'gateway_mock' } };
 }
 const routes: Record<string,BetaOperation> = { '/api/v1/transcribe':'transcription', '/api/v1/generate-answer':'answer_generation', '/api/v1/analyze-practice':'practice_analysis' };
@@ -73,21 +79,42 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
           if (req.headers.expect?.toLowerCase() === '100-continue') res.writeContinue();
           const raw = await readBoundedBody(req,1024,config!.bodyTimeoutMs);
           let input: any; try { input = JSON.parse(raw.toString('utf8')); } catch { throw new GatewayError('ACTIVATION_INVALID'); }
-          if (!input || Object.keys(input).length !== 1 || typeof input.reference !== 'string') throw new GatewayError('ACTIVATION_INVALID');
-          const session = store!.redeemActivation(input.reference);
+          if (!input || Object.keys(input).some(k => !['reference','terms_version','accepted'].includes(k)) || typeof input.reference !== 'string') throw new GatewayError('ACTIVATION_INVALID');
+          const session = store!.redeemActivation(input.reference,input.terms_version,input.accepted);
           send(200,session); outcome='success'; return;
         } finally { activationActive--; }
       }
       operation=Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined; const access=path==='/api/v1/access' && req.method==='GET';
-      if (!access && (!operation || req.method!=='POST')) { send(404,{error_code:'NOT_FOUND',request_id:requestId}); return; }
+      const betaRoute = ['/api/v1/beta/status','/api/v1/beta/consent','/api/v1/beta/withdraw','/api/v1/beta/complete','/api/v1/beta/signal','/api/v1/beta/vote'].includes(path);
+      if (!access && !betaRoute && (!operation || req.method!=='POST')) { send(404,{error_code:'NOT_FOUND',request_id:requestId}); return; }
       if (!ready()) throw new GatewayError('SERVICE_NOT_READY');
-      const token=store!.authenticate(req.headers.authorization); tokenId=token.id;
+      const token=store!.authenticate(req.headers.authorization,betaRoute && path==='/api/v1/beta/status'); tokenId=token.id;
       if (access) { send(200,{status:'configured',upstream_mode:options.upstreamMode}); outcome='success'; return; }
       const minute=Math.floor(Date.now()/60000);
       for (const [id,value] of minuteCounts) if (value.minute!==minute) minuteCounts.delete(id);
       const rate=minuteCounts.get(tokenId)||{minute,count:0};
       if (rate.count>=config!.requestsPerMinute) throw new GatewayError('RATE_LIMITED');
       rate.count++; minuteCounts.set(tokenId,rate);
+      if (betaRoute) {
+        if (path==='/api/v1/beta/status' && req.method==='GET') { send(200,store!.participation.status(tokenId)); outcome='success'; return; }
+        if(req.method!=='POST' || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']||'') || req.headers['content-encoding']) throw new GatewayError('INVALID_REQUEST');
+        const body=await readBoundedBody(req,2048,config!.bodyTimeoutMs);
+        let data:any; try { data=JSON.parse(body.toString('utf8')); } catch { throw new GatewayError('INVALID_REQUEST'); }
+        if(!data || typeof data!=='object' || Array.isArray(data)) throw new GatewayError('INVALID_REQUEST');
+        let result:any={status:'saved'};
+        if(path.endsWith('/consent')) result=store!.participation.accept(tokenId,data.terms_version,data.accepted);
+        else if(path.endsWith('/withdraw')) {
+          if(data.confirmed!==true) throw new GatewayError('INVALID_REQUEST');
+          result=store!.participation.withdraw(tokenId);
+        } else {
+          if(!/^eval_[a-f0-9-]{36}$/.test(data.id||'') || typeof data.submission_id!=='string' || data.submission_id.length>128) throw new GatewayError('INVALID_REQUEST');
+          if(path.endsWith('/complete')) result=store!.participation.complete(tokenId,data.id,data.submission_id);
+          else if(path.endsWith('/vote')) result=store!.participation.vote(tokenId,data.id,data.submission_id);
+          else store!.participation.signal(tokenId,data);
+        }
+        send(200,result); outcome='success'; return;
+      }
+      store!.participation.assertActive(tokenId);
       const type=req.headers['content-type']||'', audio=operation==='transcription';
       if (audio ? !/^multipart\/form-data(?:\s*;|$)/i.test(type) : !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(type)) throw new GatewayError('UNSUPPORTED_MEDIA');
       if (req.headers['content-encoding'] && req.headers['content-encoding']!=='identity') throw new GatewayError('UNSUPPORTED_MEDIA');
@@ -98,6 +125,17 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       if (req.headers.expect?.toLowerCase()==='100-continue') res.writeContinue();
       const raw=await readBoundedBody(req,max,config!.bodyTimeoutMs); bytes=raw.length;
       const input=parseBetaRequest(operation!,raw,type,config!); input.requestId=requestId;
+      store!.participation.purge();
+      if(operation==='transcription') {
+        const transcript=store!.participation.cachedTranscript(tokenId,input.submissionId);
+        if(transcript) {send(200,{schema_version:'1.0',status:'ready',transcript_raw:transcript,
+          provider_metadata:{provider:'gateway_cached',model:PRODUCT_AI_MODELS.transcription}});outcome='success';return;}
+      }
+      if(operation==='answer_generation') {
+        const cached=store!.participation.cached(tokenId,input);
+        if(cached) { send(200,cached); outcome='success'; return; }
+      }
+      store!.participation.assertAllowance(tokenId,input.submissionId);
       if (controller.signal.aborted) throw new GatewayError('REQUEST_TIMEOUT');
       const beforeDispatch=() => { store!.reserve(tokenId!,operation!,requestId,config!); dispatched=true; };
       let output: any; const timeoutMs=audio?config!.asrTimeoutMs:config!.llmTimeoutMs;
@@ -111,11 +149,18 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       } else {
         const adapterConfig={apiKey:options.openAiKey,isLiveCallAuthorized:true,timeoutMs,signal:controller.signal,betaBeforeDispatch:beforeDispatch};
         output=audio?await new ServerOpenAiGptTranscribeProvider(adapterConfig).transcribe(input)
-          : operation==='answer_generation'?await new ServerOpenAiLunaAnswerGenerationProvider(adapterConfig).generateAnswer(input)
+          : operation==='answer_generation' ? await new ServerOpenAiTerraAnswerGenerationProvider(adapterConfig).generateAnswer(input)
           : await new ServerOpenAiLunaPracticeAnalysisProvider(adapterConfig).analyzePractice(input);
       }
       const validation=audio?validateTranscriptionOutput(output):operation==='answer_generation'?validateAnswerGenerationOutput(output,input):validatePracticeAnalysisOutput(output,input);
       if (!validation.valid || output.status!=='ready') throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
+      if(controller.signal.aborted) throw new GatewayError('REQUEST_TIMEOUT');
+      if(operation==='answer_generation') output=store!.participation.prepare(tokenId,input,output,{
+        provider:options.upstreamMode==='mock'?'gateway_mock':PRODUCT_AI_MODELS.provider, model:PRODUCT_AI_MODELS.answerGeneration,
+        prompt_hash:createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex'), prompt_revision:ANSWER_PROMPT_REVISION,
+        schema_version:'1.1', latency_ms:Date.now()-started,
+        input_tokens:output.telemetry?.input_units_or_tokens,output_tokens:output.telemetry?.output_units_or_tokens,
+      });
       outcome='success'; send(200,output);
     } catch (error) {
       const safe=error instanceof GatewayError?new GatewayError(error.code,requestId):new GatewayError(dispatched?'UPSTREAM_ERROR':'INTERNAL_ERROR',requestId);

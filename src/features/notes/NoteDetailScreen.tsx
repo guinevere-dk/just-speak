@@ -11,6 +11,7 @@ import { LeaveGuard, RegisterLeaveGuard } from '../../services/recordingDraft';
 import { ActionButton, Icon, PageScroll, Screen, ScreenHeader, ui } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 import { CompactExpressionsList, FeedbackCarousel, parseStored } from './FeedbackContent';
+import { FeedbackSignal } from './FeedbackSignal';
 import { PracticeHistory } from './PracticeHistory';
 import { AnswerPractice } from '../practice/AnswerPractice';
 
@@ -265,6 +266,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
         {/* ============================================================ */}
         <View style={styles.sectionWrap}>
           <FeedbackCarousel analysis={analysis} answer={answer} />
+          <FeedbackSignal db={db} recordId={current.id} answer={answer} />
         </View>
 
         {/* ============================================================ */}

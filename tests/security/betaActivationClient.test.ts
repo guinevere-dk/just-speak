@@ -13,13 +13,13 @@ test.each(['http://just-speak-beta-gateway.onrender.com/activate#ref=', 'justspe
 test('canonical link sends only one-time reference, saves only resulting credential securely, and never calls AI', async () => {
   const request = jest.fn(async () => ({ ok: true, json: async () => ({ credential, session_id: 'install_' + 'a'.repeat(36), expires_at: new Date(Date.now() + 100000).toISOString() }) } as Response));
   const save = jest.fn(async () => {});
-  await activateBetaLink(link, { request, save });
-  expect(request).toHaveBeenCalledTimes(1); expect(request.mock.calls[0]).toEqual([ACTIVATION_ORIGIN + '/api/v1/activate', expect.objectContaining({ redirect: 'error', body: JSON.stringify({ reference }) })]);
+  await activateBetaLink(link, { request, save }, true);
+  expect(request).toHaveBeenCalledTimes(1); expect(request.mock.calls[0]).toEqual([ACTIVATION_ORIGIN + '/api/v1/activate', expect.objectContaining({ redirect: 'error', body: JSON.stringify({ reference, accepted:true, terms_version:'1' }) })]);
   expect(save).toHaveBeenCalledWith(credential);
 });
 test('failed activation and secure storage failure do not claim success or fall back to plaintext', async () => {
   const save = jest.fn(async () => {}), request = jest.fn(async () => ({ ok: false, json: async () => ({ error_code: 'ACTIVATION_INVALID' }) } as Response));
-  await expect(activateBetaLink(link, { request, save })).rejects.toMatchObject({ code: 'ACTIVATION_INVALID' }); expect(save).not.toHaveBeenCalled();
+  await expect(activateBetaLink(link, { request, save }, true)).rejects.toMatchObject({ code: 'ACTIVATION_INVALID' }); expect(save).not.toHaveBeenCalled();
 });
 test('expiry updates secure credential status and uses learner-facing error', async () => {
   const reject = jest.fn(async () => {}), transport = new GatewayTransport({ gatewayBaseUrl: ACTIVATION_ORIGIN, onAccessRejected: reject });

@@ -20,6 +20,7 @@ export class BetaUpstreamTelemetry {
     private readonly gatewayRequestId: string,
     private readonly audioDurationMs?: number,
     private readonly log: (entry: string) => void = console.log,
+    private readonly model?: string,
   ) {}
   /** Called after successful quota reservation, immediately before fetch. */
   sent() { this.started = Date.now(); }
@@ -51,7 +52,7 @@ export class BetaUpstreamTelemetry {
     try {
       this.log(JSON.stringify({
         event: 'beta_upstream_attempt', operation: this.operation,
-        modelId: this.operation === 'transcription' ? 'gpt-transcribe' : 'gpt-5.6-luna',
+        modelId: this.model ?? (this.operation === 'transcription' ? 'gpt-transcribe' : 'gpt-5.6-luna'),
         gatewayRequestId: /^gw_[a-f0-9-]{36}$/.test(this.gatewayRequestId) ? this.gatewayRequestId : undefined,
         openaiRequestId: this.openaiRequestId, httpStatus: this.httpStatus,
         startTimestamp: new Date(this.started).toISOString(), latencyMs: Date.now() - this.started,

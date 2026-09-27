@@ -3,6 +3,7 @@ import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
 import { AnswerVersion } from '../../domain/types';
 import { saveAnswerPractice } from '../../data/answerLearning';
+import { reportBetaPractice } from '../../services/betaParticipationService';
 import { RegisterLeaveGuard } from '../../services/recordingDraft';
 import { confirmRecordingLeave, useRecordingDraft } from '../../ui/useRecordingDraft';
 import { RecorderPanel } from '../../ui/RecorderPanel';
@@ -29,6 +30,7 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
     try {
       await saveAnswerPractice(db, recordId, script.id, completed.asset, completed.scriptWasVisibleDuringRecording);
       draft.markCommitted();
+      void reportBetaPractice(db,recordId);
       setMessage('');
       await onSaved();
     } catch {

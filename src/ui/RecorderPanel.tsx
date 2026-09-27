@@ -6,8 +6,8 @@ import { ActionButton } from './primitives';
 import { AudioPlayback } from './AudioPlayback';
 import { colors, radius, space, type } from './theme';
 
-export function RecorderPanel({ draft, state, active, disabled = false, scriptVisible = false, statusText, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onCompleted, onRepeatPractice, onSubmit }: {
-  draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; scriptVisible?: boolean;
+export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, statusText, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onCompleted, onRepeatPractice, onSubmit }: {
+  draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; submitDisabled?: boolean; scriptVisible?: boolean;
   statusText?: string; startLabel?: string; showReadyMeter?: boolean; inline?: boolean;
   beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>; onRepeatPractice?: () => Promise<void>; onSubmit?: () => Promise<void>;
 }) {
@@ -176,7 +176,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, scriptVi
                 label="AI 피드백"
                 accessibilityLabel="AI 피드백 받기"
                 variant="primary"
-                disabled={busy}
+                disabled={busy || submitDisabled}
                 onPress={() => void onSubmit()}
                 testID="speaking-submit"
                 style={styles.compactAction}

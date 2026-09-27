@@ -1,5 +1,13 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## 현재 Closed Beta 경로 — P5-MVP-09A
+
+- 모델 설정: `src/config/aiModels.ts`; 신규 답변은 ASR → Terra 1-pass → 로컬 transaction → 서버 완료 확인. 정상 경로의 PracticeAnalysis는 제거, 역사 데이터는 유지.
+- 참여/총 50회 원장/평가 데이터: `src/server/closedBetaStore.ts` (기존 운영 SQLite additive migration 1). UI 참여 약관과 서비스 AI 처리 안내는 별도 gate.
+- 평가 풀에는 정확한 질문/답변/출력/모델 메타데이터와 thumbs/연습 총계만 저장. 음성/인증정보 제외. Settings 철회는 평가 사본 삭제와 접근 종료, 로컬 학습 유지.
+- 운영·retention·export·검증은 [09A 문서](P5_CLOSED_BETA_EVALUATION_PIPELINE_09A.md). 공개 출시 선택 동의는 문서만 작성했으며 미구현이다.
+- MOCK ON / LIVE OFF. 아래의 Luna/3단계 기술 설명은 해당 역사 체크포인트의 기록이다.
+
 ## P5-MVP-07C 따뜻한 말하기·차분한 영어 노트 UI 폴리시 (2026-09-26, PASS)
 
 07B 아키텍처 및 도메인 모델을 유지하면서 "Headspace-like 따뜻함 + Bear-like 텍스트 명료성"을 반영한 시각적 리팩토링을 수행했다.

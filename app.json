@@ -2,7 +2,7 @@
   "expo": {
     "name": "그냥 말해",
     "slug": "just-speak",
-    "version": "1.0.0-beta.4-qa.7",
+    "version": "1.0.0-beta.5-qa.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",

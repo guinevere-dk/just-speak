@@ -6,19 +6,19 @@
  * recording
  * → ASR (gpt-transcribe)
  * → TranscriptRaw
- * → AnswerGeneration (gpt-5.6-luna)
- * → PracticeAnalysis (gpt-5.6-luna)
+ * → AnswerGeneration (gpt-5.6-terra, schema 1.1)
  * → UI
  * → local learning record (SQLite persistence)
  * 
  * Frozen Failure & Retry Policy:
  * - ASR failure: retry at most ONCE (max 2 attempts total). Then surface ASR error. Do NOT invoke Luna.
  * - AnswerGeneration failure: retry at most ONCE (max 2 attempts total). Then surface AnswerGeneration error. Do NOT invoke PracticeAnalysis.
- * - PracticeAnalysis failure: retry at most ONCE (max 2 attempts total). Then surface PracticeAnalysis error.
+ * - PracticeAnalysis is not invoked for a new answer; historical results remain readable.
  * - Schema validation failure / malformed JSON counts as an operation failure and follows the same one-retry policy.
  * - Distinct errors: recording_error, asr_error, answer_generation_error, practice_analysis_error, persistence_error.
  */
 
+import { completeBetaAnswer } from './betaParticipationService';
 import { IDatabase } from '../data/databaseInterface';
 import { GatewayError } from '../ai/contracts/gatewayError';
 import { assertVariantFamily } from '../domain/questionCatalog';
@@ -104,7 +104,7 @@ export interface LearningPipelineResult {
   story?: InitialStory;
   transcriptRaw: TranscriptRaw;
   answerGeneration: AnswerGenerationOutput;
-  practiceAnalysis: PracticeAnalysisOutput;
+  practiceAnalysis: PracticeAnalysisOutput | null;
   answerVersion: AnswerVersion;
   learningRecord: QuestionLearningRecord;
 }
@@ -184,10 +184,21 @@ export async function executeLearningPipeline(
     );
   }
 
+  const existing = await db.getFirstAsync<QuestionLearningRecord>('SELECT * FROM question_learning_records WHERE id=?',['learning_'+audioAsset.id]);
+  if (existing) {
+    const note = await db.getFirstAsync<UserQuestionNote>('SELECT * FROM user_question_notes WHERE id=? AND user_id=? AND family_id=?',[existing.note_id,userId,family.id]);
+    if(!note || existing.question_variant_id!==variant.id) throw new PipelineError('persistence_error','SUBMISSION_OWNER_MISMATCH');
+    const answerVersion = await db.getFirstAsync<AnswerVersion>('SELECT * FROM answer_versions WHERE id=?',[existing.answer_version_id]);
+    const answerGeneration:AnswerGenerationOutput = JSON.parse(existing.answer_generation_json);
+    await completeBetaAnswer(db,existing.id,answerGeneration);
+    return {note,answerVersion:answerVersion!,learningRecord:existing,answerGeneration,practiceAnalysis:null,
+      transcriptRaw:{id:'tr_'+audioAsset.id,text:existing.transcript_raw,audio_asset_ref:{uri:audioAsset.file_uri,duration_ms:audioAsset.duration_ms||0,file_size_bytes:audioAsset.file_size_bytes,mime_type:audioAsset.mime_type},created_at:existing.created_at}};
+  }
+
   const defaultFakeProvider = new FakeAiQualityProvider();
   const asrProvider = providers?.transcriptionProvider ?? defaultFakeProvider;
   const answerGenProvider = providers?.answerGenerationProvider ?? defaultFakeProvider;
-  const practiceAnalysisProvider = providers?.practiceAnalysisProvider ?? defaultFakeProvider;
+
 
   // =========================================================================
   // Stage 1: ASR Transcription (gpt-transcribe)
@@ -195,7 +206,8 @@ export async function executeLearningPipeline(
   onProgress?.('transcribing', '음성 인식(ASR) 진행 중 (gpt-transcribe)...');
 
   const asrRequest: TranscriptionRequest = {
-    requestId: generateId('req_asr'),
+    requestId: 'asr_' + audioAsset.id,
+    submissionId: 'learning_' + audioAsset.id,
     audioAsset: {
       uri: audioAsset.file_uri,
       duration_ms: audioAsset.duration_ms || 0,
@@ -231,12 +243,14 @@ export async function executeLearningPipeline(
   };
 
   // =========================================================================
-  // Stage 2: AnswerGeneration (gpt-5.6-luna)
+  // Stage 2: AnswerGeneration (gpt-5.6-terra)
   // =========================================================================
-  onProgress?.('generating_answer', '추천 답변 대본 생성 중 (gpt-5.6-luna)...');
+  onProgress?.('generating_answer', '추천 답변 대본 생성 중 (gpt-5.6-terra)...');
 
   const answerGenRequest: AnswerGenerationRequest = {
-    requestId: generateId('req_gen'),
+    requestId: 'gen_' + audioAsset.id,
+    submissionId: 'learning_' + audioAsset.id,
+    topicId: family.topic,
     questionFamilyId: family.id,
     variantId: variant.id,
     promptEn: variant.prompt_en,
@@ -258,43 +272,8 @@ export async function executeLearningPipeline(
     (output) => validateAnswerGenerationOutput(output, answerGenRequest)
   );
 
-  // =========================================================================
-  // Stage 3: PracticeAnalysis (gpt-5.6-luna)
-  // =========================================================================
-  onProgress?.('analyzing_practice', '발화 분석 및 피드백 생성 중 (gpt-5.6-luna)...');
-
-  const practiceAnalysisRequest: PracticeAnalysisRequest = {
-    requestId: generateId('req_panal'),
-    presentedQuestionSnapshot: {
-      variantId: variant.id,
-      promptEn: variant.prompt_en,
-      promptKo: variant.meaning_ko,
-      taskType: family.task_type,
-    },
-    transcriptUsed: {
-      type: 'raw',
-      text: transcriptRaw.text,
-    },
-    rawTranscriptText: transcriptRaw.text,
-    answerVersionUsed: {
-      id: 'pending_answer_version',
-      answerText: answerGenOutput.answer!,
-      style: requestedStyle,
-    },
-    helpState: 'script_hidden',
-  };
-
-  const practiceAnalysisOutput = await executeWithSingleRetry<PracticeAnalysisOutput>(
-    'practice_analysis_error',
-    async (_attempt) => {
-      const output = await practiceAnalysisProvider.analyzePractice(practiceAnalysisRequest);
-      if (output.status !== 'ready') {
-        throw new Error(output.error_message || `PracticeAnalysis status is ${output.status}`);
-      }
-      return output;
-    },
-    (output) => validatePracticeAnalysisOutput(output, practiceAnalysisRequest)
-  );
+  // schema 1.1 already supplies coaching. No PracticeAnalysis call for a new answer.
+  const practiceAnalysisOutput = null;
 
   // =========================================================================
   // Stage 4: Per-Question Local Persistence (SQLite)
@@ -412,7 +391,7 @@ export async function executeLearningPipeline(
       };
 
       // 5. Persist QuestionLearningRecord
-      const learningRecordId = generateId('qlr');
+      const learningRecordId = 'learning_' + audioAsset.id;
       const learningRecord: QuestionLearningRecord = {
         id: learningRecordId,
         note_id: note.id,
@@ -443,6 +422,7 @@ export async function executeLearningPipeline(
       };
     });
 
+    await completeBetaAnswer(db,result.learningRecord.id,answerGenOutput);
     onProgress?.('completed', '학습 결과가 성공적으로 저장되었습니다.');
     return result;
   } catch (err: any) {

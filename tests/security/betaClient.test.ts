@@ -1,3 +1,4 @@
+import { createConsentedToken, betaGenerationInput } from '../helpers/closedBeta';
 jest.mock('expo-file-system/legacy',() => ({createUploadTask:jest.fn()}));
 jest.mock('react-native',() => ({NativeModules:{BetaCredentials:{getToken:jest.fn(),getStatus:jest.fn(),saveToken:jest.fn(),markInvalid:jest.fn(),clearToken:jest.fn()}}}));
 import { randomBytes } from 'crypto';
@@ -61,7 +62,7 @@ test('native upload is cancelled at client deadline',async () => {
 });
 test('authenticated GatewayAiProvider executes initial + recall against mock HTTP, and a permanent auth error is not retried',async () => {
   const dir=mkdtempSync(join(tmpdir(),'just-speak-client-test-')),store=new BetaStore(join(dir,'ops.sqlite'));
-  const issued=store.create('client-test'),config={...mockSafetyConfig(store.path),requestsPerMinute:100};
+  const issued=createConsentedToken(store,'client-test'),config={...mockSafetyConfig(store.path),requestsPerMinute:100};
   const server=createGatewayServer({upstreamMode:'mock',store,safety:config,onLog:() => {}});
   const db=await createNodeTestDatabase() as NodeDatabaseAdapter;
   const url=await listenLocalHttp(server);
@@ -81,12 +82,12 @@ test('authenticated GatewayAiProvider executes initial + recall against mock HTT
     const profile=await getOrCreateLocalProfile(db),variant=ACTIVE_QUESTION_VARIANTS[0],family=ACTIVE_QUESTION_FAMILIES.find(f => f.id===variant.family_id)!;
     const asset={id:'aud_beta_test',file_uri:audio.audioAsset.uri,relative_path:'synthetic.m4a',duration_ms:1000,file_size_bytes:24,mime_type:'audio/m4a',category:'initial_story' as const,state:'verified' as const,created_at:new Date().toISOString()};
     const initial=await executeLearningPipeline({db,userId:profile.id,family,variant,audioAsset:asset,providers});
-    expect(initial.answerGeneration.provider_metadata?.provider).toBe('gateway_mock');expect(store.usage(issued.record.id)).toEqual({asr:1,llm:2});
+    expect(initial.answerGeneration.provider_metadata?.provider).toBe('gateway_mock');expect(store.usage(issued.record.id)).toEqual({asr:1,llm:1});
     const recall=await recallFixture(db,true,false);
     const result=await executeRecallAnalysisPipeline({db,practiceAttemptId:recall.attempt.id,providers});
-    expect(result.status).toBe('completed');expect(store.usage(issued.record.id)).toEqual({asr:2,llm:3});expect(seen).toEqual(['authorized','authorized']);
+    expect(result.status).toBe('completed');expect(store.usage(issued.record.id)).toEqual({asr:2,llm:2});expect(seen).toEqual(['authorized','authorized']);
     const noAccess=jest.fn().mockRejectedValue(new GatewayError('AUTH_REQUIRED'));
-    await expect(executeLearningPipeline({db,userId:profile.id,family,variant,audioAsset:asset,providers:{...providers,transcriptionProvider:{providerName:'test',transcribe:noAccess}}})).rejects.toMatchObject({attemptsMade:1});
+    await expect(executeLearningPipeline({db,userId:profile.id,family,variant,audioAsset:{...asset,id:'another_submission'},providers:{...providers,transcriptionProvider:{providerName:'test',transcribe:noAccess}}})).rejects.toMatchObject({attemptsMade:1});
     expect(noAccess).toHaveBeenCalledTimes(1);
   } finally {db.db.close();server.closeAllConnections();await new Promise<void>(r => server.close(() => r()));store.close();rmSync(dir,{recursive:true,force:true});}
 });

@@ -1,3 +1,4 @@
+import { createConsentedToken, betaGenerationInput } from '../helpers/closedBeta';
 import { execFileSync, spawn, ChildProcess } from 'child_process';
 import { createServer } from 'http';
 import { mkdtempSync, readFileSync, rmSync, existsSync, writeFileSync } from 'fs';
@@ -74,7 +75,7 @@ describe('SQLite deployment backups', () => {
   test('online snapshot includes committed WAL, preserves revocations/quotas and can reopen independently', async () => {
     const file = join(dir, 'source.sqlite'), target = join(dir, 'snapshot.sqlite');
     const store = new BetaStore(file), config = mockSafetyConfig(file);
-    const a = store.create('A'), b = store.create('B');
+    const a = createConsentedToken(store,'A'), b = createConsentedToken(store,'B');
     try {
       store.reserve(a.record.id, 'transcription', 'attempt-a', config);
       store.reserve(b.record.id, 'answer_generation', 'attempt-b', config);
@@ -122,7 +123,7 @@ test('compiled entry point MOCK requests survive process restart with persistent
   const portProbe = createServer();
   const url = await listenLocalHttp(portProbe), port = new URL(url).port;
   await new Promise<void>(done => portProbe.close(() => done()));
-  const store = new BetaStore(file), a = store.create('process-A'), b = store.create('process-B');
+  const store = new BetaStore(file), a = createConsentedToken(store,'process-A'), b = createConsentedToken(store,'process-B');
   const stop = async () => {
     if (!child || child.exitCode !== null) return child?.exitCode;
     const stopped = new Promise<number|null>(done => child!.once('exit', code => done(code)));
@@ -149,7 +150,7 @@ test('compiled entry point MOCK requests survive process restart with persistent
   };
   const generate = (token: string) => fetch(url + '/api/v1/generate-answer', {
     method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ requestId: 'deploy-test', promptEn: 'Describe your home.', taskType: 'description', originalStoryText: 'I live in a small home.', requestedStyle: 'simple' }),
+    body: JSON.stringify(betaGenerationInput()),
   });
   try {
     expect(await start()).toEqual({host:'127.0.0.1',port:Number(port)});

@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P5-MVP-09A Closed Beta 준비 (2026-09-27)
+
+현재 canonical 신규 답변 경로는 gpt-transcribe → gpt-5.6-terra 1-pass → 로컬 저장이다. 중복 PracticeAnalysis 호출을 제거했고, 반복 연습은 NO AI다. 참여 약관 v1/명시적 동의, 서버 총 50회 성공 원장, 음성을 제외한 평가 풀, thumbs/연습 집계, 철회와 보존기간 삭제를 추가했다. 제품은 MOCK / LIVE OFF이며 외부 테스터는 시작하지 않았다. 상세 구현·검증·후속 차단 조건은 [09A 보고서](P5_CLOSED_BETA_EVALUATION_PIPELINE_09A.md)를 따른다. 아래 문단들은 이전 단계의 역사 기록이다.
+
 ## P5-MVP-07C 따뜻한 말하기·차분한 영어 노트 UI 폴리시 (2026-09-26)
 
 - **P5-MVP-07C PASS.** 07B 체크포인트(`p5-ux-learning-navigation-realign-pass`) 이후 "따뜻한 말하기 공간 + 차분한 영어 노트" 방향의 시각적 디자인 폴리시를 적용했다.

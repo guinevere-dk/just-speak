@@ -22,6 +22,7 @@ import { NotesListScreen } from './src/features/notes/NotesListScreen';
 import { NoteDetailScreen } from './src/features/notes/NoteDetailScreen';
 import { ExpressionsScreen } from './src/features/expressions/ExpressionsScreen';
 import { SettingsScreen } from './src/features/settings/SettingsScreen';
+import { syncBetaCompletions } from './src/services/betaParticipationService';
 import { useBetaActivation } from './src/features/settings/useBetaActivation';
 
 type Tab = 'speaking' | 'notes' | 'vocabulary' | 'settings';
@@ -33,7 +34,7 @@ export default function App() {
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow><AppContent /></SafeWindow></SafeAreaProvider>;
 }
 function AppContent() {
-  useBetaActivation();
+  const betaNotice = useBetaActivation();
   const [iconsLoaded, iconError] = useFonts(Feather.font);
   const [db, setDb] = useState<IDatabase | null>(null), [profile, setProfile] = useState<LocalProfile | null>(null);
   const [initError, setInitError] = useState(false);
@@ -56,6 +57,7 @@ function AppContent() {
         setPreferences(stored);
         setQuestionId(current => retainEligibleQuestionId(current, getEligibleQuestionCatalog(QUESTION_CATALOG, stored).variants));
         setProfile(user); setDb(database);
+        void syncBetaCompletions(database).catch(()=>{});
       } catch { setInitError(true); }
     })();
   }, []);
@@ -89,6 +91,7 @@ function AppContent() {
   const openAnswer = (noteId: string, recordId: string | null, contextIds?: string[]) => { setNote({ noteId, recordId, contextIds }); setTab('notes'); };
   const panel = (id: Tab) => ({ flex: 1, display: tab === id ? 'flex' as const : 'none' as const });
   return <View style={ui.fill}>
+    {betaNotice}
     <StatusBar barStyle="dark-content" />
     <View style={panel('speaking')}>
       <InitialStoryScreen key={variant.id + ':' + speakingGeneration} db={db} userId={profile.id} family={family} variant={variant}
@@ -106,7 +109,7 @@ function AppContent() {
         onDataChange={() => setRefresh(value => value + 1)} onBack={() => void navigate(() => setNote(null))} /> : null}
     </View>
     <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={tab === 'vocabulary'} refresh={refresh} /></View>
-    <View style={panel('settings')}><SettingsScreen onBack={() => changeTab('speaking')} preferences={preferences}
+    <View style={panel('settings')}><SettingsScreen active={tab === 'settings'} onBack={() => changeTab('speaking')} preferences={preferences}
       activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences} /></View>
     <View testID="primary-navigation" style={styles.tabBar}>
       {destinations.map(destination => {

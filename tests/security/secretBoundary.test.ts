@@ -215,7 +215,7 @@ describe('Security Negative & Isolation Tests', () => {
         expect(result.learningRecord.transcript_raw).toBeDefined();
         expect(fakeProvider.asrCalls).toBe(1);
         expect(fakeProvider.answerGenCalls).toBe(1);
-        expect(fakeProvider.practiceAnalysisCalls).toBe(1);
+        expect(fakeProvider.practiceAnalysisCalls).toBe(0);
       } finally {
         if (originalKey) {
           process.env.OPENAI_API_KEY = originalKey;

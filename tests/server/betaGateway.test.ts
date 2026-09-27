@@ -1,3 +1,4 @@
+import { createConsentedToken, betaGenerationInput } from '../helpers/closedBeta';
 import { createServer, request as httpRequest, Server } from 'http';
 import { listenLocalHttp } from '../helpers/localHttp';
 import { mkdtempSync, readFileSync, rmSync } from 'fs';
@@ -27,11 +28,11 @@ describe('Beta gateway — real local HTTP, MOCK upstream, persistent operationa
   beforeEach(async () => {
     dir=mkdtempSync(join(tmpdir(),'just-speak-beta-test-')); store=new BetaStore(join(dir,'operations.sqlite'));
     config={...mockSafetyConfig(store.path),requestsPerMinute:100}; logs=[];
-    a=store.create('tester-a'); b=store.create('tester-b'); c=store.create('tester-c'); await start();
+    a=createConsentedToken(store,'tester-a'); b=createConsentedToken(store,'tester-b'); c=createConsentedToken(store,'tester-c'); await start();
   });
   afterEach(async () => { await stop(); store.close(); rmSync(dir,{recursive:true,force:true}); });
   const auth=(token:string) => ({Authorization:`Bearer ${token}`});
-  const generate=(token:string, text=generation.originalStoryText) => fetch(url+'/api/v1/generate-answer',{method:'POST',headers:{...auth(token),'Content-Type':'application/json'},body:JSON.stringify({...generation,originalStoryText:text})});
+  const generate=(token:string, text=generation.originalStoryText) => fetch(url+'/api/v1/generate-answer',{method:'POST',headers:{...auth(token),'Content-Type':'application/json'},body:JSON.stringify({...betaGenerationInput(),originalStoryText:text})});
   const code=async (res:Response, expected:string) => { expect((await res.json()).error_code).toBe(expected); };
 
   test('A/B/C isolation, revocation and >2 sequential calls are independent of verification breaker',async () => {
@@ -64,13 +65,13 @@ describe('Beta gateway — real local HTTP, MOCK upstream, persistent operationa
     await code(await generate(c.token),'DAILY_QUOTA_EXCEEDED'); expect(store.usage(c.record.id).llm).toBe(0);
   });
   test('token-specific override and all persistent counts/statuses survive gateway/store reopen',async () => {
-    const limited=store.create('limited',1,1);
+    const limited=createConsentedToken(store,'limited',1,1);
     expect((await generate(limited.token)).status).toBe(200); store.revoke(b.record.id);
     const path=store.path; await stop(); store.close();
     store=new BetaStore(path); await start();
     await code(await generate(limited.token),'DAILY_QUOTA_EXCEEDED'); await code(await generate(b.token),'AUTH_REVOKED');
     expect((await generate(a.token)).status).toBe(200);
-    const rotated=store.create('tester-b-rotated'); expect((await generate(rotated.token)).status).toBe(200);
+    const rotated=createConsentedToken(store,'tester-b-rotated'); expect((await generate(rotated.token)).status).toBe(200);
     const listing=JSON.stringify(store.list());
     for (const token of [a.token,b.token,c.token,limited.token,rotated.token]) {
       expect(listing.includes(token)).toBe(false);
