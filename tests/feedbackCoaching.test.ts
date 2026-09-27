@@ -79,4 +79,7 @@ test('old 1.0 records remain valid and the new schema separates one script from 
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/Do not fabricate a missing event/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/FIRST/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/natural adult conversation/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/ONE biggest communication problem/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/opening sentence says the opposite/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/specific scene, detail, or intent/);
 });
