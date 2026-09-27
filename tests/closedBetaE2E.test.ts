@@ -20,6 +20,7 @@ import {executeLearningPipeline} from '../src/services/learningPipelineService';
 import {createGatewayAiProviders} from '../src/ai/adapters/gatewayAiProvider';
 import {getBetaParticipation,sendBetaSignal,reportBetaPractice,withdrawBetaParticipation,syncBetaCompletions} from '../src/services/betaParticipationService';
 import {AudioAsset} from '../src/domain/types';
+import Database from 'better-sqlite3';
 
 test('MOCK E2E: invite → explicit consent → 50 → saved answer → 49 → signal → local practice → restart → withdraw → local preservation',async()=>{
   const dir=mkdtempSync(join(tmpdir(),'just-speak-09a-e2e-'));let store=new BetaStore(join(dir,'ops.sqlite'));
@@ -48,10 +49,14 @@ test('MOCK E2E: invite → explicit consent → 50 → saved answer → 49 → s
     expect(await getBetaParticipation()).toMatchObject({remaining:49,used:1});
     await executeLearningPipeline(params);expect(calls).toHaveLength(2);
     await sendBetaSignal(ref,{kind:'vote',helpful:false,reason:'invented_facts'});
+    const operational=new Database(store.path);
+    operational.prepare('UPDATE beta_participation SET quota_limit=1').run();
+    expect(await getBetaParticipation()).toMatchObject({remaining:0,used:1});
     const practice={...audio,id:'synthetic_practice',category:'practice_speaking' as const};
     await saveAnswerPractice(db,answer.learningRecord.id,answer.answerVersion.id,practice,false);
     await reportBetaPractice(db,answer.learningRecord.id);
     expect(store.participation.export()[0]).toMatchObject({helpful:false,negative_reason:'invented_facts',speaking_count:1,reading_count:0});
+    operational.prepare('UPDATE beta_participation SET quota_limit=50').run();operational.close();
     const path=store.path;await stop();store.close();store=new BetaStore(path);
     server=createGatewayServer({upstreamMode:'mock',store,safety:mockSafetyConfig(path),onLog:s=>logs.push(s)});mockGatewayUrl=await listenLocalHttp(server);
     await syncBetaCompletions(db);expect(await getBetaParticipation()).toMatchObject({used:1,remaining:49});

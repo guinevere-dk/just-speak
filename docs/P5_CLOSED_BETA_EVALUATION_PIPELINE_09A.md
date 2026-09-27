@@ -51,12 +51,12 @@ Confirmed withdrawal atomically stamps withdrawal, revokes beta access, deletes 
 Commands (server build includes this CLI; no dotenv/inference dependency):
 
 ```sh
-node deploy/gateway/.build/app/scripts/exportModelEvaluationPool.js summary --store PATH
-node deploy/gateway/.build/app/scripts/exportModelEvaluationPool.js purge --store PATH
-node deploy/gateway/.build/app/scripts/exportModelEvaluationPool.js export --store PATH --output .local-beta/evaluation-exports/review.jsonl --limit 100 --thumbs-down --reason invented_facts
+node dist/beta-gateway/ARTIFACT_ID/app/scripts/exportModelEvaluationPool.js summary --store PATH
+node dist/beta-gateway/ARTIFACT_ID/app/scripts/exportModelEvaluationPool.js purge --store PATH
+node dist/beta-gateway/ARTIFACT_ID/app/scripts/exportModelEvaluationPool.js export --store PATH --output .local-beta/evaluation-exports/review.jsonl --limit 100 --thumbs-down --reason invented_facts
 ```
 
-Optional filters: `--since`, `--until`, `--family`, `--topic`. Limit 1–1000. Exclusive output creation under ignored `.local-beta/evaluation-exports`; no credentials or audio. Summary contains participation/quota/auth state, no transcripts. Withdrawn, revoked or outdated-consent records are ineligible. No export automatically invokes any model.
+Replace `ARTIFACT_ID` with the directory returned by `scripts/buildBetaGateway.cjs`; the Render checkout records its selected directory in `dist/beta-gateway-selected`. Run exports from the repository root so the ignored output boundary resolves correctly. Optional filters: `--since`, `--until`, `--family`, `--topic`. Limit 1–1000. Exclusive output creation under ignored `.local-beta/evaluation-exports`; no credentials or audio. Summary contains participation/quota/auth state, no transcripts. Withdrawn, revoked or outdated-consent records are ineligible. No export automatically invokes any model.
 
 Public-release optional consent is documented separately in `POST_LAUNCH_MODEL_EVAL_CONSENT_PLAN.md` and is NOT implemented.
 
@@ -64,18 +64,80 @@ Public-release optional consent is documented separately in `POST_LAUNCH_MODEL_E
 
 Automated E2E runs actual client pipeline/services against an HTTP MOCK gateway and real SQLite: declined invitation → acceptance → 50 → persisted answer → 49 → down/invented_facts → local practice aggregate → server restart → withdrawal → AI rejection → local records preserved. Native audio transfer is synthetic in this automated test; it is not a real speech/ASR-quality test.
 
-Final test/build/device/deployment/Drive evidence is recorded in the milestone completion section after execution. APK line: versionCode 12, `1.0.0-beta.5-qa.1`, package `com.justspeak.app`, existing DKSoft signer. No external-beta PASS is claimed.
+Final evidence is recorded below. No external-beta PASS is claimed.
 
 ## User QA checklist
 
-- [ ] Invitation first shows participation notice and 50 free feedbacks.
-- [ ] Text evaluation scope, possible personal information and exclusion of audio are clear.
-- [ ] Accept/decline are explicit; acceptance activates without code entry.
-- [ ] Separate pre-AI processing notice still appears when needed.
-- [ ] Remaining allowance is visible and decreases once after a saved answer.
-- [ ] Thumbs and optional short reasons are natural in Answer Note.
-- [ ] Settings shows terms/data/withdrawal and a confirmation.
-- [ ] Existing repeat practice, notes, Vocabulary and audio remain intact.
+- [ ] 초대 링크 후 베타 참여 안내가 먼저 보이는가.
+- [ ] AI 피드백 50회 무료가 명확한가.
+- [ ] 평가에 쓰이는 질문·전사·생성 결과·학습 반응 항목이 이해되는가.
+- [ ] 음성 원본은 평가 데이터에서 제외한다고 명확히 안내하는가.
+- [ ] 동의와 참여하지 않기 선택이 모두 명확한가.
+- [ ] 동의 후 코드 입력 없이 활성화되는가.
+- [ ] 남은 횟수가 보이고 성공한 새 답변에 한 번만 줄어드는가.
+- [ ] 답변노트의 도움됐어요/아쉬워요 아이콘이 자연스러운가.
+- [ ] 아쉬워요의 짧은 이유 선택이 이해되는가.
+- [ ] 설정에서 참여 상태·데이터 안내·철회 확인이 보이는가.
+- [ ] 기존 반복 연습과 완료 후 가로 버튼 행이 유지되는가.
+- [ ] 기존 답변노트·단어장·녹음이 유지되는가.
+
+## Milestone completion — 2026-09-27
+
+Implementation source: `a36ea29ae2f0b587b98a27ae4f3516e1bb4abfbd`. The subsequent evidence commit adds documentation and the explicit quota-zero local-practice regression assertion only; APK and server executable source remain this implementation commit. Milestone tag: `p5-closed-beta-evaluation-pipeline-ready`.
+
+### Automated results
+
+| Gate | Result |
+| --- | --- |
+| Focused server: closedBeta09A, betaGateway, betaActivation, gatewayDeployment | 4 suites / 42 passed |
+| Focused client/security/pipeline: betaClient, betaActivationClient, secretBoundary, learningPipelineSlice | 4 suites / 38 passed |
+| Client-to-server MOCK E2E | 1 suite / 2 passed |
+| Focused total | 9 suites / 82 passed |
+| TypeScript | PASS |
+| Full Jest (`npm test -- --maxWorkers=2`) | 63 suites / 743 passed / 2 skipped, 745 total |
+| Diff whitespace check | PASS |
+| Local Android release build | PASS; 1m26s |
+| Expo dependency check | Up to date |
+| Expo doctor | 20/21; existing native-folder/app-config sync warning |
+
+The full suite in a single Windows process (`--runInBand`) exited with native status `-1073740791` twice. The complete two-worker run passed twice; no tests were removed. Final logs are ignored at `.local-beta/09a-focused-checkpoint.log`, `.local-beta/09a/focused-results.json` and `.local-beta/09a-full-workers.log`.
+
+### Deployed MOCK and canonical APK E2E
+
+Render deployment `dep-dash2jfpn0mc738cjh0g` completed from `a36ea29` using the existing service/storage/signing architecture. An initial deploy stopped at the old source hash guard; only that pinned build hash was updated. Final runtime flags were verified: `OPENAI_UPSTREAM_MODE=mock`, `OPENAI_LIVE_AUTHORIZED=0`, `BETA_ENV=test`. No production secret was changed and automatic deploy remains off.
+
+Canonical APK was installed with data preservation on the existing API 36 `JustSpeakSigningApi36` emulator. The physical Flip5 installation/data were untouched. The test invitation was owner-only, short-lived and used exactly once. No external invitations were created.
+
+| Step | Result and evidence |
+| --- | --- |
+| Invite / first notice | PASS; explicit app-targeted Android link delivery reached the notice. Default OS verified App Link resolution remains a 09B gate. |
+| Decline then accept | PASS; decline did not consume the invitation; accept activated without manual code. |
+| Initial allowance | PASS; 50 shown. |
+| Separate AI notice | PASS; processing notice appeared separately before first transmission. |
+| New recorded answer / MOCK feedback | PASS; one MOCK ASR + one MOCK generation; no PracticeAnalysis. |
+| Allowance 50 to 49 | PASS; one durable successful completion; duplicate behavior additionally covered by HTTP/SQLite integration. |
+| Down vote / invented facts | PASS; server stored helpful=false and invented_facts. |
+| Local speaking practice | PASS; server aggregate reading=0, speaking=1. Completed controls remained one horizontal row. |
+| Cold app restart | PASS; 49 remaining and saved note/practice persisted. |
+| Confirmed withdrawal | PASS; Settings showed withdrawn; server revoked test access and returned zero evaluation rows. |
+| Future AI rejection | PASS; deployed allowance gate returned AUTH_REVOKED; authenticated HTTP rejection is also covered by E2E tests. |
+| Local learning preservation | PASS; whole learning DB SHA-256 identical before/after withdrawal, two permanent audio hashes identical, note and speaking count still visible. |
+| Quota zero / local practice | PASS in automated client/server E2E with a one-slot fixture limit; production remains 50. |
+
+Local learning database before/after hash: `E2FFB2046199D4D21E76AB75C62AADAFC4AD5C407037963EE6B75967F183ECE2`. Native recordings remain on the emulator; no voice file was copied into the evaluation pool. Ignored evidence: `.local-beta/09a/`, `.local-beta/ux07b/09a-*.xml` and PNG captures. Owner test access was revoked through the tested withdrawal flow.
+
+### Canonical QA artifact and private delivery
+
+- Filename: `just-speak-1.0.0-beta.5-qa.1.apk`
+- Package: `com.justspeak.app`; versionCode **12**; versionName **1.0.0-beta.5-qa.1**.
+- Local path: `.local-beta/qa/just-speak-1.0.0-beta.5-qa.1.apk` (80,570,611 bytes).
+- APK SHA-256: `E1F779BF1CC085EA46036B818A2CB7E0A6608063E7E4AD615A707E596852847B`.
+- DKSoft signer SHA-256: `CF31291854BE72B363C2CA93D7E164C37FFC797EF2CF5D7294E21AD8971D115B`.
+- Private Drive: `My Drive/ChatGPT/just-speak/qa/`; [APK](https://drive.google.com/file/d/16MYs53wjIrzK4skJOM8s8TNtVhcWo557/view) and [manifest](https://drive.google.com/file/d/1FqiXaENbUzdMZjnLo_LcviRRMnukvamW/view).
+- Both uploads verified owner-only, shared=false; earlier artifacts were not overwritten.
+- Source/secret boundary tests and unpacked APK scan found no OpenAI key, reusable beta master credential or invitation reference in the artifact. Normal log and export privacy boundaries passed synthetic tests. This does not negate the separate browser tool-output exposure incident below.
+
+Real provider usage: **AnswerGeneration 0 / ASR 0 / PracticeAnalysis 0**. Product **MOCK ON / LIVE OFF**. External testers **NOT STARTED**. Verdict: **P5-MVP-09A CLOSED BETA PIPELINE READY**; this is preparation, not external-beta release approval.
 
 ## Remaining external-beta gates
 
