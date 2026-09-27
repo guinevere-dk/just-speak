@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, '..');
 const outputDir = path.join(root, '.local-beta', 'feedback-review');
 const samplePath = path.join(root, 'docs', '피드백_Sample.md');
 const packPath = path.join(outputDir, 'P5_FEEDBACK_REAL_REVIEW.md');
+const ledgerPath = path.join(outputDir, 'P5_FEEDBACK_REAL_REVIEW_ATTEMPTS.json');
 const source = fs.readFileSync(samplePath, 'utf8');
 const sections = source.split(/^# .*피드백\s*$/m).map(part => part.trim()).filter(Boolean);
 if (sections.length !== 5) throw new Error(`EXPECTED_FIVE_CASES: found ${sections.length}`);
@@ -23,9 +24,10 @@ const guidance = [
 const cases = sections.map((section, index) => {
   const questionBlock = section.split('## 문제')[1]?.split('## 답변')[0]?.trim();
   const answer = section.split('## 답변')[1]?.split('## 피드백')[0]?.trim();
+  const reference = section.split('## 피드백')[1]?.trim();
   const question = questionBlock?.match(/[“"]([^”"]+)[”"]/)?.[1];
-  if (!question || !answer) throw new Error(`INVALID_SAMPLE_CASE_${index + 1}`);
-  return { number: index + 1, question, answer, guidance: guidance[index] };
+  if (!question || !answer || !reference) throw new Error(`INVALID_SAMPLE_CASE_${index + 1}`);
+  return { number: index + 1, question, answer, reference, guidance: guidance[index] };
 });
 
 function structuralChecks(output: AnswerGenerationOutput, request: AnswerGenerationRequest, caseNumber: number): string[] {
@@ -44,26 +46,29 @@ function structuralChecks(output: AnswerGenerationOutput, request: AnswerGenerat
   return checks;
 }
 
-function renderPack(outputs: Array<AnswerGenerationOutput | null>) {
+function renderPack(outputs: Array<AnswerGenerationOutput | null>, attempts: Array<{ caseNumber: number; status: string; error?: string }> = []) {
   const lines = ['# P5 피드백 실제 모델 검토', '', '모델: gpt-5.6-luna · AnswerGeneration만 사용 · ASR 없음',
-    '', '상태: ' + (outputs.every(Boolean) ? '실제 출력 5건 생성됨. 언어 품질은 사용자 검토 대기.' : 'REAL FEEDBACK REVIEW AUTHORIZATION REQUIRED'),
+    '', '상태: ' + (attempts.length === 0 ? 'REAL FEEDBACK REVIEW AUTHORIZATION REQUIRED' :
+      `실 API 호출 ${attempts.length}/5건, 정상 출력 ${outputs.filter(Boolean).length}건. 언어 품질은 사용자 검토 대기.`),
     '', '샘플 피드백은 코칭 행동의 기준이며, 동일 문장 재현을 요구하지 않습니다.', ''];
   for (const item of cases) {
     const output = outputs[item.number - 1];
+    const attempt = attempts.find(entry => entry.caseNumber === item.number);
     const request: AnswerGenerationRequest = { requestId: `p5-08b-review-${item.number}`, promptEn: item.question,
       taskType: 'description', originalStoryText: item.answer, requestedStyle: 'simple' };
     lines.push(`## 사례 ${item.number}`, '', '### A. Question', '', item.question, '', '### B. User Answer', '', item.answer,
-      '', '### C. Reference feedback characteristics', '', item.guidance, '', '### D. New model practice script', '',
-      output?.answer || '실제 모델 호출 승인 대기', '', '### E. New feedback cards', '');
+      '', '### C. Reference feedback characteristics', '', item.guidance, '', '<details><summary>원본 참고 피드백</summary>', '',
+      item.reference, '', '</details>', '', '### D. New model practice script', '',
+      output?.answer || (attempt ? `출력 없음 (${attempt.status}${attempt.error ? `: ${attempt.error}` : ''})` : '호출 전'), '', '### E. New feedback cards', '');
     if (output?.feedback_cards) for (const card of output.feedback_cards) {
       lines.push(`- **${card.type} — ${card.title_ko}**: ${'message_ko' in card ? card.message_ko : card.corrections.map(c => `${c.original} → ${c.improved} (${c.reason_ko})`).join('; ')}`);
-    } else lines.push('실제 모델 호출 승인 대기');
+    } else lines.push(attempt ? '출력 없음' : '호출 전');
     lines.push('', '### F. Takeaway expressions', '');
     if (output?.expressions) for (const expression of output.expressions) lines.push(`- **${expression.english_expression}** — ${expression.meaning_ko}\n  - ${expression.usage_example}`);
-    else lines.push('실제 모델 호출 승인 대기');
+    else lines.push(attempt ? '출력 없음' : '호출 전');
     lines.push('', '### Structural checks', '');
     if (output) lines.push(...structuralChecks(output, request, item.number).map(check => `- ${check}`));
-    else lines.push('- 실제 출력 생성 후 실행');
+    else lines.push('- 실제 출력 없음: 구조 검사 불가');
     lines.push('');
   }
   fs.mkdirSync(outputDir, { recursive: true });
@@ -74,6 +79,7 @@ function renderPack(outputs: Array<AnswerGenerationOutput | null>) {
 async function main() {
   const mode = process.argv[2] || 'prepare';
   if (mode === 'prepare') {
+    if (fs.existsSync(ledgerPath)) throw new Error('REVIEW_ALREADY_DISPATCHED: preserve the completed review pack');
     process.stdout.write(`${renderPack(cases.map(() => null))}\n`);
     return;
   }
@@ -82,6 +88,11 @@ async function main() {
     throw new Error('REAL_FEEDBACK_REVIEW_AUTHORIZATION_REQUIRED');
   }
   if (!process.env.OPENAI_API_KEY) throw new Error('SERVER_API_KEY_REQUIRED');
+  // A durable ledger is created before the first request so a crash cannot cause a second run.
+  fs.mkdirSync(outputDir, { recursive: true });
+  if (fs.existsSync(ledgerPath)) throw new Error('REVIEW_ATTEMPTS_ALREADY_EXIST: never repeat these five calls');
+  const attempts: Array<{ caseNumber: number; status: string; error?: string }> = [];
+  fs.writeFileSync(ledgerPath, JSON.stringify(attempts, null, 2), { flag: 'wx' });
   let calls = 0;
   const provider = new ServerOpenAiLunaAnswerGenerationProvider({ isLiveCallAuthorized: true,
     betaBeforeDispatch: () => { if (++calls > 5) throw new Error('FIVE_CALL_CAP_EXCEEDED'); } });
@@ -89,8 +100,20 @@ async function main() {
   for (const item of cases) {
     const request: AnswerGenerationRequest = { requestId: `p5-08b-review-${item.number}`, promptEn: item.question,
       taskType: 'description', originalStoryText: item.answer, requestedStyle: 'simple' };
-    try { outputs[item.number - 1] = await provider.generateAnswer(request); }
-    finally { renderPack(outputs); }
+    const attempt = { caseNumber: item.number, status: 'dispatch_reserved' };
+    attempts.push(attempt);
+    fs.writeFileSync(ledgerPath, JSON.stringify(attempts, null, 2));
+    try {
+      outputs[item.number - 1] = await provider.generateAnswer(request);
+      fs.writeFileSync(path.join(outputDir, `case-${item.number}-output.json`), JSON.stringify(outputs[item.number - 1], null, 2));
+      attempt.status = 'completed';
+    } catch (error) {
+      attempt.status = 'failed';
+      (attempt as { error?: string }).error = error instanceof Error ? error.message : 'UNKNOWN_ERROR';
+    } finally {
+      fs.writeFileSync(ledgerPath, JSON.stringify(attempts, null, 2));
+      renderPack(outputs, attempts);
+    }
   }
   process.stdout.write(`${packPath}\nCalls dispatched: ${calls}\n`);
 }
