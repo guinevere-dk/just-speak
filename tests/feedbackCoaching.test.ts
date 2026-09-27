@@ -79,18 +79,29 @@ test('old 1.0 records remain valid and the new schema separates one script from 
   expect(JSON.stringify(ANSWER_GENERATION_COACHING_JSON_SCHEMA)).not.toContain('score');
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/Do not fabricate a missing event/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/FIRST/);
-  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/common, easy-to-repeat adult spoken English/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/more common everyday spoken phrase/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/ONE biggest communication problem/);
-  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/opening claim, conclusion, timeline, or central comparison contradicts/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/opening claim, main comparison, conclusion, or timeline says the opposite/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/specific scene, detail, or intent/);
 });
 
 test.each([
   ['homebody: retain intent but rebuild broken wording', [/Preserve the learner's facts, intended meaning/, /Do NOT preserve malformed grammar/, /silently check every practice-script sentence/i]],
   ['whole day at home: diagnose routine drift without fiction', [/materially drifts from the question/, /core_diagnosis card FIRST/, /Do not fabricate a missing event/]],
-  ['dog and fur: recover uncertain mixed-language intent', [/If Korean, self-correction, or a searched-for word/, /intent_recovery card with uncertainty/, /Never claim certainty/]],
-  ['past honeymoon trip: spoken narrative with selective tense fixes', [/specific anecdotes/, /tense, direct translation/, /common, easy-to-repeat adult spoken English/]],
-  ['technology comparison: elevate reversal and reject calques', [/central comparison contradicts/, /CORE communication issue/, /Reject awkward calques/, /recommend memorizing each exact phrase/]],
+  ['dog and fur: recover uncertain mixed-language intent', [/If Korean, self-correction, or a searched-for word/, /intent_recovery card with clear uncertainty/, /Never claim certainty/]],
+  ['past honeymoon trip: spoken narrative with selective tense fixes', [/specific anecdotes/, /tense, direct translation/, /rich may use slightly richer vocabulary/, /must remain idiomatic spoken English/]],
+  ['technology comparison: elevate reversal and reject calques', [/main comparison, conclusion, or timeline says the opposite/, /FIRST feedback card MUST normally be a specific core_diagnosis/, /Reject awkward calques/, /worth memorizing/]],
 ] as const)('%s is represented in the coaching contract', (_case, principles) => {
+  for (const principle of principles) expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(principle);
+});
+
+test.each([
+  ['uncertain source meaning is not a new concrete fact', [/Separate language repair from factual inference/, /uncertain fragment is NOT evidence for a specific new place, activity, person, or action/, /omit a nonessential detail from the practice script/, /intent_recovery card with clear uncertainty/]],
+  ['clear language errors can still be repaired', [/confidently repair broken wording when context strongly establishes the meaning/, /Preserve the learner's facts, intended meaning/, /Do NOT preserve malformed grammar/]],
+  ['the final script is consistent as a whole', [/read the WHOLE practice script as one answer/, /direct contradictions/, /reversed comparison direction/, /incompatible timelines/, /phone\/technology claims/, /tense\/time claims that change meaning/, /omit or generalize the uncertain detail/]],
+  ['central reversal precedes correction without forcing ordinary diagnoses', [/FIRST feedback card MUST normally be a specific core_diagnosis/, /Do not bury it only in corrections/, /Do not add a core_diagnosis for ordinary grammar errors/]],
+  ['spoken simplicity applies at both levels', [/more common everyday spoken phrase/, /shorter, easier to retrieve under speaking pressure/, /Requested Style simple strongly favors high-frequency conversational chunks/, /rich may use slightly richer vocabulary/, /must remain idiomatic spoken English/]],
+  ['takeaways follow the final script and remain reusable', [/Finalize the truthful, natural practice script FIRST/, /reasonably compact, memorable chunks/, /reusable across other spoken answers/, /worth memorizing/, /Never keep bad wording in the script to supply an expression/]],
+] as const)('%s has an explicit prompt rule', (_behavior, principles) => {
   for (const principle of principles) expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(principle);
 });
