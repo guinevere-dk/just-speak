@@ -1,14 +1,19 @@
 /** Evaluation-only five-case review. `prepare` is offline; dispatch requires separate paid-call approval. */
 import * as fs from 'fs';
 import * as path from 'path';
+import { createHash } from 'crypto';
 import { AnswerGenerationOutput, AnswerGenerationRequest, validateAnswerGenerationOutput } from '../src/ai/contracts';
-import { ServerOpenAiLunaAnswerGenerationProvider } from '../src/server/serverOpenAiAdapters';
+import { ANSWER_GENERATION_SYSTEM_PROMPT, ServerOpenAiLunaAnswerGenerationProvider } from '../src/server/serverOpenAiAdapters';
+import { createFeedbackEvaluationCapture } from './feedbackEvaluationCapture';
 
 const root = path.resolve(__dirname, '..');
-const outputDir = path.join(root, '.local-beta', 'feedback-review');
+const runId = process.env.JUST_SPEAK_FEEDBACK_EVAL_RUN_ID || 'p5-08d-next';
+if (!/^[a-z0-9-]{1,50}$/.test(runId)) throw new Error('INVALID_EVALUATION_RUN_ID');
+const outputDir = path.join(root, '.local-beta', 'feedback-eval', runId);
 const samplePath = path.join(root, 'docs', '피드백_Sample.md');
 const packPath = path.join(outputDir, 'P5_FEEDBACK_REAL_REVIEW.md');
 const ledgerPath = path.join(outputDir, 'P5_FEEDBACK_REAL_REVIEW_ATTEMPTS.json');
+const promptHash = createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex');
 const source = fs.readFileSync(samplePath, 'utf8');
 const sections = source.split(/^# .*피드백\s*$/m).map(part => part.trim()).filter(Boolean);
 if (sections.length !== 5) throw new Error(`EXPECTED_FIVE_CASES: found ${sections.length}`);
@@ -47,14 +52,15 @@ function structuralChecks(output: AnswerGenerationOutput, request: AnswerGenerat
 }
 
 function renderPack(outputs: Array<AnswerGenerationOutput | null>, attempts: Array<{ caseNumber: number; status: string; error?: string }> = []) {
-  const lines = ['# P5 피드백 실제 모델 검토', '', '모델: gpt-5.6-luna · AnswerGeneration만 사용 · ASR 없음',
+  const lines = ['# P5 피드백 실제 모델 검토', '', `실행: ${runId} · 모델: gpt-5.6-luna · AnswerGeneration만 사용 · ASR 없음`,
+    `프롬프트 SHA-256: ${promptHash}`,
     '', '상태: ' + (attempts.length === 0 ? 'REAL FEEDBACK REVIEW AUTHORIZATION REQUIRED' :
       `실 API 호출 ${attempts.length}/5건, 정상 출력 ${outputs.filter(Boolean).length}건. 언어 품질은 사용자 검토 대기.`),
     '', '샘플 피드백은 코칭 행동의 기준이며, 동일 문장 재현을 요구하지 않습니다.', ''];
   for (const item of cases) {
     const output = outputs[item.number - 1];
     const attempt = attempts.find(entry => entry.caseNumber === item.number);
-    const request: AnswerGenerationRequest = { requestId: `p5-08b-review-${item.number}`, promptEn: item.question,
+    const request: AnswerGenerationRequest = { requestId: `case-${item.number}`, promptEn: item.question,
       taskType: 'description', originalStoryText: item.answer, requestedStyle: 'simple' };
     lines.push(`## 사례 ${item.number}`, '', '### A. Question', '', item.question, '', '### B. User Answer', '', item.answer,
       '', '### C. Reference feedback characteristics', '', item.guidance, '', '<details><summary>원본 참고 피드백</summary>', '',
@@ -69,6 +75,13 @@ function renderPack(outputs: Array<AnswerGenerationOutput | null>, attempts: Arr
     lines.push('', '### Structural checks', '');
     if (output) lines.push(...structuralChecks(output, request, item.number).map(check => `- ${check}`));
     else lines.push('- 실제 출력 없음: 구조 검사 불가');
+    const diagnosticPath = path.join(outputDir, `case-${item.number}-diagnostic.json`);
+    if (fs.existsSync(diagnosticPath)) {
+      const diagnostic = JSON.parse(fs.readFileSync(diagnosticPath, 'utf8'));
+      lines.push(`- 처리 단계: ${diagnostic.failure_stage || 'success'}`);
+      for (const entry of diagnostic.issues || []) lines.push(`- ${entry.code}: ${entry.path}`);
+      lines.push(`- 토큰: 입력 ${diagnostic.usage?.input_tokens ?? '미상'}, 출력 ${diagnostic.usage?.output_tokens ?? '미상'}`);
+    }
     lines.push('');
   }
   fs.mkdirSync(outputDir, { recursive: true });
@@ -84,7 +97,7 @@ async function main() {
     return;
   }
   if (mode !== 'dispatch-five') throw new Error('USE_PREPARE_OR_DISPATCH_FIVE');
-  if (process.env.JUST_SPEAK_REAL_FEEDBACK_REVIEW_AUTHORIZATION !== 'APPROVED_5_CALLS') {
+  if (process.env.JUST_SPEAK_FEEDBACK_EVAL_AUTHORIZATION !== `APPROVED:${runId}:5`) {
     throw new Error('REAL_FEEDBACK_REVIEW_AUTHORIZATION_REQUIRED');
   }
   if (!process.env.OPENAI_API_KEY) throw new Error('SERVER_API_KEY_REQUIRED');
@@ -95,10 +108,11 @@ async function main() {
   fs.writeFileSync(ledgerPath, JSON.stringify(attempts, null, 2), { flag: 'wx' });
   let calls = 0;
   const provider = new ServerOpenAiLunaAnswerGenerationProvider({ isLiveCallAuthorized: true,
-    betaBeforeDispatch: () => { if (++calls > 5) throw new Error('FIVE_CALL_CAP_EXCEEDED'); } });
+    betaBeforeDispatch: () => { if (++calls > 5) throw new Error('FIVE_CALL_CAP_EXCEEDED'); },
+    answerGenerationEvaluation: createFeedbackEvaluationCapture(outputDir, promptHash) });
   const outputs: Array<AnswerGenerationOutput | null> = cases.map(() => null);
   for (const item of cases) {
-    const request: AnswerGenerationRequest = { requestId: `p5-08b-review-${item.number}`, promptEn: item.question,
+    const request: AnswerGenerationRequest = { requestId: `case-${item.number}`, promptEn: item.question,
       taskType: 'description', originalStoryText: item.answer, requestedStyle: 'simple' };
     const attempt = { caseNumber: item.number, status: 'dispatch_reserved' };
     attempts.push(attempt);

@@ -212,6 +212,9 @@ function validateCoachingOutput(output: any, errors: string[], request?: AnswerG
     errors.push('off-question feedback must start with core_diagnosis');
   if (Array.isArray(cards) && cards.filter((card: any) => card.type === 'next_practice').length > 1)
     errors.push('at most one next-practice point');
+  if (typeof output.answer === 'string' && output.answer.trim() && Array.isArray(cards) &&
+      cards.some((card: any) => typeof card?.message_ko === 'string' && card.message_ko.includes(output.answer.trim())))
+    errors.push('practice script must not be repeated wholesale in a feedback card');
   const expressions = output.expressions;
   if (!Array.isArray(expressions) || expressions.length < 1 || expressions.length > 3) errors.push('expressions must contain 1–3 takeaways');
   else expressions.forEach((expression: any, i: number) => {

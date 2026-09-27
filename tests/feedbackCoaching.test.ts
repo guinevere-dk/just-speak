@@ -63,6 +63,7 @@ test('off-question diagnosis is first; filler, invented example, score and exces
   expect(validateAnswerGenerationOutput({ ...base, feedback_cards: [message('core_diagnosis', ' ')] }).valid).toBe(false);
   expect(validateAnswerGenerationOutput({ ...base, expressions: [example('Invented sentence.', 'take our dog', '데려가다')] }).valid).toBe(false);
   expect(validateAnswerGenerationOutput({ ...base, score: 3 }).valid).toBe(false);
+  expect(validateAnswerGenerationOutput({ ...base, feedback_cards: [message('story_flow', `중복: ${base.answer}`)] }).valid).toBe(false);
   expect(validateAnswerGenerationOutput({ ...base, feedback_cards: [{ type: 'corrections', title_ko: '교정', corrections:
     Array.from({ length: 6 }, () => ({ original: 'x', improved: 'y', reason_ko: '이유' })) }] }).valid).toBe(false);
   expect(validateAnswerGenerationOutput({ ...base, feedback_cards: [{ type: 'corrections', title_ko: '교정',
@@ -78,8 +79,18 @@ test('old 1.0 records remain valid and the new schema separates one script from 
   expect(JSON.stringify(ANSWER_GENERATION_COACHING_JSON_SCHEMA)).not.toContain('score');
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/Do not fabricate a missing event/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/FIRST/);
-  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/natural adult conversation/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/common, easy-to-repeat adult spoken English/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/ONE biggest communication problem/);
-  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/opening sentence says the opposite/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/opening claim, conclusion, timeline, or central comparison contradicts/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/specific scene, detail, or intent/);
+});
+
+test.each([
+  ['homebody: retain intent but rebuild broken wording', [/Preserve the learner's facts, intended meaning/, /Do NOT preserve malformed grammar/, /silently check every practice-script sentence/i]],
+  ['whole day at home: diagnose routine drift without fiction', [/materially drifts from the question/, /core_diagnosis card FIRST/, /Do not fabricate a missing event/]],
+  ['dog and fur: recover uncertain mixed-language intent', [/If Korean, self-correction, or a searched-for word/, /intent_recovery card with uncertainty/, /Never claim certainty/]],
+  ['past honeymoon trip: spoken narrative with selective tense fixes', [/specific anecdotes/, /tense, direct translation/, /common, easy-to-repeat adult spoken English/]],
+  ['technology comparison: elevate reversal and reject calques', [/central comparison contradicts/, /CORE communication issue/, /Reject awkward calques/, /recommend memorizing each exact phrase/]],
+] as const)('%s is represented in the coaching contract', (_case, principles) => {
+  for (const principle of principles) expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(principle);
 });
