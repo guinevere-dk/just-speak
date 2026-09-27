@@ -3,7 +3,7 @@ import { IDatabase } from '../src/data/databaseInterface';
 import { recallFixture, historySnapshot } from './helpers/recallFixture';
 import { createAnswerVersion, getNoteCurrentAnswer, saveQuestionLearningRecord } from '../src/data/repository';
 import { migrateDatabase } from '../src/data/migrations';
-import { AnswerItem, addAnswerScript, collectVocabulary, filterAnswers, getAnswerItems, getAnswerAttempts, getDefaultPracticeScript, getSelectedAnswerScript, registerAnswerScript, saveAnswerPractice, selectAnswerScript } from '../src/data/answerLearning';
+import { AnswerItem, addAnswerScript, collectVocabulary, filterAnswers, getAnswerItems, getAnswerAttempts, getDefaultPracticeScript, getLearningExpressions, getSelectedAnswerScript, registerAnswerScript, saveAnswerPractice, selectAnswerScript } from '../src/data/answerLearning';
 import { AudioAsset, QuestionLearningRecord } from '../src/domain/types';
 
 let db: IDatabase;
@@ -146,4 +146,30 @@ test('new coaching output keeps takeaway expression provenance tied to the submi
       usage_example: 'That was normal back then.', source_type: 'ai_suggested_expression' }] }) };
   expect(collectVocabulary([coached])).toMatchObject([{ expression: 'back then', sources: [{ recordId: second.id,
     example: 'That was normal back then.' }] }]);
+});
+
+test('historical detail and vocabulary include the same answer and analysis expressions', async () => {
+  const item = (await getAnswerItems(db, userId)).find(answer => answer.id === second.id)!;
+  const expression = (english_expression: string, usage_example: string) => ({
+    english_expression, meaning_ko: '여행을 미루다', usage_example, source_type: 'ai_suggested_expression',
+  });
+  const historical = { ...item,
+    answer_generation_json: JSON.stringify({ schema_version: '1.0', status: 'ready', expressions: [
+      expression('plan to go', 'We planned to go to Italy.'), expression('delay the trip', 'We delayed the trip.'),
+    ] }),
+    practice_analysis_json: JSON.stringify({ schema_version: '1.0', status: 'ready', better_expressions: [
+      expression('postpone the trip', 'We had to postpone the trip.'),
+    ] }),
+  };
+  expect(getLearningExpressions(historical).map(e => e.english_expression))
+    .toEqual(['plan to go', 'delay the trip', 'postpone the trip']);
+  const vocabulary = collectVocabulary([historical]);
+  expect(vocabulary.map(e => e.expression)).toEqual(['plan to go', 'delay the trip', 'postpone the trip']);
+  expect(vocabulary[2].sources).toMatchObject([{ recordId: second.id, source_group: 'analysis',
+    example: 'We had to postpone the trip.' }]);
+  expect(collectVocabulary([{ ...historical, answer_generation_json: '{}' }]).map(e => e.expression))
+    .toEqual(['postpone the trip']);
+  const modern = { ...historical, answer_generation_json: JSON.stringify({ schema_version: '1.1', status: 'ready',
+    expressions: [expression('plan to go', 'We planned to go to Italy.')] }) };
+  expect(collectVocabulary([modern]).map(e => e.expression)).toEqual(['plan to go']);
 });

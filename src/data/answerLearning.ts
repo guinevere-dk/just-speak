@@ -2,6 +2,7 @@ import { IDatabase } from './databaseInterface';
 import { AnswerVersion, AudioAsset, PracticeAttempt, QuestionLearningRecord } from '../domain/types';
 import { createAnswerVersion, createAudioAsset } from './repository';
 import { TOPIC_DISPLAY } from './topics';
+import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../ai/contracts';
 
 export const topicLabel = (topic: string) => TOPIC_DISPLAY.find(t => t.id === topic)?.labelKo || '기타 주제';
 
@@ -103,24 +104,49 @@ export async function saveAnswerPractice(db: IDatabase, recordId: string, versio
     return attempt;
   });
 }
-export interface VocabularySource { recordId: string; noteId: string; topic: string; question: string; date: string; example: string; mock: boolean }
+export interface LearningExpression {
+  english_expression: string; meaning_ko: string; usage_example?: string;
+  source_type?: string; source_group: 'answer' | 'analysis'; mock: boolean;
+}
+export function getLearningExpressions(item: AnswerItem): LearningExpression[] {
+  let answer: AnswerGenerationOutput | null = null, analysis: PracticeAnalysisOutput | null = null;
+  try { answer = JSON.parse(item.answer_generation_json); } catch { /* No saved answer output. */ }
+  try { analysis = item.practice_analysis_json ? JSON.parse(item.practice_analysis_json) : null; } catch { /* No valid analysis output. */ }
+  const seen = new Set<string>();
+  const result: LearningExpression[] = [];
+  const add = (entries: AnswerGenerationOutput['expressions'], source_group: 'answer' | 'analysis', mock: boolean) => {
+    if (!Array.isArray(entries)) return;
+    for (const exp of entries) {
+      if (typeof exp?.english_expression !== 'string' || !exp.english_expression.trim() ||
+          typeof exp.meaning_ko !== 'string' || !exp.meaning_ko.trim()) continue;
+      const key = `${exp.english_expression.trim().toLowerCase()}::${exp.meaning_ko.trim()}::${exp.source_type}::${source_group}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push({ ...exp, source_group, mock });
+    }
+  };
+  if (answer && ['1.0', '1.1'].includes(answer.schema_version) && answer.status === 'ready')
+    add(answer.expressions, 'answer', answer.provider_metadata?.provider === 'gateway_mock');
+  // Historical 1.0 detail cards also show PracticeAnalysis suggestions. 1.1 intentionally does not.
+  if (answer?.schema_version !== '1.1' && analysis && ['1.0', '1.1'].includes(analysis.schema_version) && analysis.status === 'ready')
+    add(analysis.better_expressions, 'analysis', analysis.provider_metadata?.provider === 'gateway_mock');
+  return result;
+}
+export interface VocabularySource { recordId: string; noteId: string; topic: string; question: string; date: string; example: string; mock: boolean; source_group: 'answer' | 'analysis' }
 export interface VocabularyItem { key: string; expression: string; meaning: string; sources: VocabularySource[] }
 export function structuredExpressions(item: AnswerItem): VocabularyItem[] {
-  let output: any; try { output = JSON.parse(item.answer_generation_json); } catch { return []; }
-  if (!['1.0', '1.1'].includes(output?.schema_version) || output.status !== 'ready' || !Array.isArray(output.expressions)) return [];
-  return output.expressions.filter((e: any) => typeof e?.english_expression === 'string' && e.english_expression.trim() && typeof e.meaning_ko === 'string' && e.meaning_ko.trim()
-    && (e.source_type === 'user_actual_expression' || e.source_type === 'ai_suggested_expression'))
-    .map((e: any) => ({ key: JSON.stringify([e.english_expression.trim().toLocaleLowerCase(), e.meaning_ko.trim()]),
+  return getLearningExpressions(item)
+    .map(e => ({ key: JSON.stringify([e.english_expression.trim().toLocaleLowerCase(), e.meaning_ko.trim()]),
       expression: e.english_expression.trim(), meaning: e.meaning_ko.trim(), sources: [{ recordId: item.id, noteId: item.note_id,
-        topic: item.topic, question: item.prompt_en, date: item.created_at, example: typeof e.usage_example === 'string' ? e.usage_example : '',
-        mock: output.provider_metadata?.provider === 'gateway_mock' }] }));
+      topic: item.topic, question: item.prompt_en, date: item.created_at, example: typeof e.usage_example === 'string' ? e.usage_example : '',
+        mock: e.mock, source_group: e.source_group }] }));
 }
 export function collectVocabulary(items: AnswerItem[]): VocabularyItem[] {
   const entries = new Map<string, VocabularyItem>();
   for (const item of items) for (const entry of structuredExpressions(item)) {
     const previous = entries.get(entry.key);
     if (previous) {
-      for (const source of entry.sources) if (!previous.sources.some(s => s.recordId === source.recordId && s.example === source.example)) previous.sources.push(source);
+      for (const source of entry.sources) if (!previous.sources.some(s => s.recordId === source.recordId && s.example === source.example && s.source_group === source.source_group)) previous.sources.push(source);
     } else entries.set(entry.key, entry);
   }
   return [...entries.values()];

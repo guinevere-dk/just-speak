@@ -492,7 +492,7 @@ test('family detail keeps original variant questions separate while paging its a
 
 test('vocabulary row uses stored expression, meaning and example without a source navigation action', () => {
   const item = { key: 'plan', expression: 'plan to go', meaning: '~하려고 계획하다', sources: [
-    { recordId: 'a1', noteId: 'n1', topic: 'home', question: 'Original question', date: '2026-09-26', example: 'We planned to go to Italy.', mock: true },
+    { recordId: 'a1', noteId: 'n1', topic: 'home', question: 'Original question', date: '2026-09-26', example: 'We planned to go to Italy.', mock: true, source_group: 'answer' as const },
   ] };
   const tree = VocabularyRow({ item, topic: 'all' }) as React.ReactElement;
   expect(renderedText(tree)).toContain('plan to go');

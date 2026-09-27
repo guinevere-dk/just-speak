@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioPlayer } from 'expo-audio';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
-import { AnswerItem, getAnswerItems, getDefaultPracticeScript, topicLabel } from '../../data/answerLearning';
+import { AnswerItem, getAnswerItems, getDefaultPracticeScript, getLearningExpressions, topicLabel } from '../../data/answerLearning';
 import { AnswerVersion, AudioAsset } from '../../domain/types';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contracts';
 import { AudioService } from '../../services/audioService';
@@ -144,29 +144,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
   const answer = parseStored<AnswerGenerationOutput>(current.answer_generation_json);
   const analysis = parseStored<PracticeAnalysisOutput>(current.practice_analysis_json);
 
-  // Combine unique expressions from AnswerGeneration and PracticeAnalysis
-  const combinedExpressions: Array<{ english_expression: string; meaning_ko: string; usage_example?: string; source_type?: string; source_group?: 'answer' | 'analysis' }> = [];
-  const seenExp = new Set<string>();
-
-  if (answer?.expressions) {
-    for (const exp of answer.expressions) {
-      const key = `${exp.english_expression.trim().toLowerCase()}::${exp.meaning_ko.trim()}::${exp.source_type}::answer`;
-      if (!seenExp.has(key)) {
-        seenExp.add(key);
-        combinedExpressions.push({ ...exp, source_group: 'answer' });
-      }
-    }
-  }
-
-  if (analysis?.better_expressions && answer?.schema_version !== '1.1') {
-    for (const exp of analysis.better_expressions) {
-      const key = `${exp.english_expression.trim().toLowerCase()}::${exp.meaning_ko.trim()}::${exp.source_type}::analysis`;
-      if (!seenExp.has(key)) {
-        seenExp.add(key);
-        combinedExpressions.push({ ...exp, source_group: 'analysis' });
-      }
-    }
-  }
+  const combinedExpressions = getLearningExpressions(current);
 
   return (
     <Screen>
