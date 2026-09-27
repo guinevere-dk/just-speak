@@ -95,7 +95,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
   };
 
   const context = contextIds?.length ? contextIds.map(id => items.find(item => item.id === id)).filter((item): item is AnswerItem => Boolean(item))
-    : items.filter(item => item.topic === current?.topic);
+    : items.filter(item => item.family_id === current?.family_id);
   const position = context.findIndex(item => item.id === current?.id);
 
   const switchAnswer = (offset: number) => {
@@ -170,7 +170,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
 
   return (
     <Screen>
-      <ScreenHeader title={topicLabel(current.topic)} onBack={onBack} backLabel="답변노트 목록으로 돌아가기" />
+      <ScreenHeader title={current.title_ko} onBack={onBack} backLabel="답변노트 유형 목록으로 돌아가기" />
 
       {/* Explicit Answer Navigation Bar (Swipe removed for answers) */}
       <View style={styles.answerSelectorBar} testID="answer-carousel">

@@ -6,12 +6,12 @@ import { TOPIC_DISPLAY } from './topics';
 export const topicLabel = (topic: string) => TOPIC_DISPLAY.find(t => t.id === topic)?.labelKo || '기타 주제';
 
 export interface AnswerItem extends QuestionLearningRecord {
-  topic: string; title_ko: string; prompt_en: string; meaning_ko: string; variant_version: number;
+  family_id: string; topic: string; title_ko: string; prompt_en: string; meaning_ko: string; variant_version: number;
   reading_count: number; speaking_count: number;
 }
 export type AnswerSort = 'recent' | 'least' | 'most';
 export async function getAnswerItems(db: IDatabase, userId: string): Promise<AnswerItem[]> {
-  return db.getAllAsync<AnswerItem>(`SELECT r.*, f.topic,f.title_ko,v.prompt_en,v.meaning_ko,v.variant_version,
+  return db.getAllAsync<AnswerItem>(`SELECT r.*, f.id family_id,f.topic,f.title_ko,v.prompt_en,v.meaning_ko,v.variant_version,
     (SELECT COUNT(*) FROM answer_practice_attempts o JOIN practice_attempts a ON a.id=o.attempt_id
       JOIN practice_sessions s ON s.id=a.session_id WHERE o.learning_record_id=r.id AND s.type='reading') reading_count,
     (SELECT COUNT(*) FROM answer_practice_attempts o JOIN practice_attempts a ON a.id=o.attempt_id

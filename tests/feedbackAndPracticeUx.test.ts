@@ -68,6 +68,7 @@ type UiNode = React.ReactElement<{
   accessibilityLabel?: string;
   testID?: string;
   label?: string;
+  title?: string;
   compactActions?: React.ReactNode;
   leadingCompactAction?: React.ReactNode;
   asset?: unknown;
@@ -78,6 +79,7 @@ type UiNode = React.ReactElement<{
   style?: unknown;
   ListHeaderComponent?: React.ReactNode;
   data?: unknown[];
+  renderItem?: ({ item }: { item: any }) => React.ReactNode;
 }>;
 
 function collectNodes(root: React.ReactNode): UiNode[] {
@@ -416,31 +418,43 @@ test('saved practice offers a fresh ready attempt while keeping the same script 
   expect(mockPracticeDraft.start).not.toHaveBeenCalled();
 });
 
-test('answer notes default to Korean topic cards and enter one-answer-at-a-time detail context', () => {
+test('answer notes browse Korean topic then family before opening exact answer context', () => {
   const items = [
-    { id: 'a1', note_id: 'n1', topic: 'home', prompt_en: 'Question one', transcript_raw: 'Answer one',
+    { id: 'a1', note_id: 'n1', family_id: 'home-comparison', title_ko: '집의 과거와 현재 비교', topic: 'home', prompt_en: 'Question one', transcript_raw: 'Answer one',
       created_at: '2026-09-27', reading_count: 2, speaking_count: 1, answer_generation_json: '{}' },
-    { id: 'a2', note_id: 'n1', topic: 'home', prompt_en: 'Question two', transcript_raw: 'Answer two',
+    { id: 'a2', note_id: 'n1', family_id: 'home-comparison', title_ko: '집의 과거와 현재 비교', topic: 'home', prompt_en: 'Question two', transcript_raw: 'Answer two',
       created_at: '2026-09-26', reading_count: 1, speaking_count: 3, answer_generation_json: '{}' },
-    { id: 'a3', note_id: 'n2', topic: 'travel', prompt_en: 'Travel question', transcript_raw: 'Travel answer',
+    { id: 'a3', note_id: 'n2', family_id: 'travel-memory', title_ko: '기억에 남는 여행', topic: 'travel', prompt_en: 'Travel question', transcript_raw: 'Travel answer',
       created_at: '2026-09-25', reading_count: 0, speaking_count: 1, answer_generation_json: '{}' },
   ];
-  mockHookValues = [items, false, false, '', false, false, 'topic', 'recent', []]; mockHookCursor = 0;
+  mockHookValues = [items, false, false, '', false, false, 'topic', 'recent', null, []]; mockHookCursor = 0;
   const onSelectNote = jest.fn();
-  const tree = NotesListScreen({ db: {} as any, userId: 'u1', active: true, refresh: 0,
-    onSelectNote, onGoHome: jest.fn() }) as React.ReactElement;
-  const list = collectNodes(tree).find(n => n.type === 'FlatList')!;
+  const render = () => { mockHookCursor = 0; return NotesListScreen({ db: {} as any, userId: 'u1', active: true, refresh: 0,
+    onSelectNote, onGoHome: jest.fn() }) as React.ReactElement; };
+  let list = collectNodes(render()).find(n => n.type === 'FlatList')!;
   expect(list.props.data).toEqual([]);
-  const header = list.props.ListHeaderComponent as React.ReactElement;
+  let header = list.props.ListHeaderComponent as React.ReactElement;
   expect(renderedText(header)).toContain('집');
   expect(renderedText(header)).toContain('읽기 3회 · 말하기 4회');
   expect(renderedText(header)).not.toContain('Question one');
   findByTestId(header, 'notes-topic-home')?.props.onPress?.();
+  expect(onSelectNote).not.toHaveBeenCalled();
+  list = collectNodes(render()).find(n => n.type === 'FlatList')!;
+  expect(list.props.data).toHaveLength(1);
+  const familyCard = list.props.renderItem?.({ item: list.props.data?.[0] }) as React.ReactElement;
+  expect(renderedText(familyCard)).toContain('집의 과거와 현재 비교');
+  expect(renderedText(familyCard)).not.toContain('Question one');
+  findByTestId(familyCard, 'notes-family-home-comparison')?.props.onPress?.();
   expect(onSelectNote).toHaveBeenCalledWith('n1', 'a1', ['a1', 'a2']);
+  header = list.props.ListHeaderComponent as React.ReactElement;
+  findByTestId(header, 'notes-mode-recent')?.props.onPress?.();
+  list = collectNodes(render()).find(n => n.type === 'FlatList')!;
+  expect(list.props.data).toHaveLength(2);
+  expect(list.props.data?.map((family: any) => family.titleKo)).toEqual(['집의 과거와 현재 비교', '기억에 남는 여행']);
 });
 
 test('answer detail keeps practice in its script section without replacing the page header', () => {
-  const record = { id: 'a1', note_id: 'n1', topic: 'home', prompt_en: 'Describe your home.', created_at: '2026-09-26T00:00:00Z',
+  const record = { id: 'a1', note_id: 'n1', family_id: 'home-comparison', title_ko: '집의 과거와 현재 비교', topic: 'home', prompt_en: 'Describe your home.', created_at: '2026-09-26T00:00:00Z',
     reading_count: 0, speaking_count: 0, answer_generation_json: '{}', practice_analysis_json: '{}', answer_version_id: 'recommended' };
   const script = { id: 'recommended', content: 'I live in a quiet neighborhood.' };
   mockHookValues = [[record], false, false, script, null, 0, true, false, false, false]; mockHookCursor = 0;
@@ -454,6 +468,26 @@ test('answer detail keeps practice in its script section without replacing the p
   expect(collectNodes(tree).some(n => n.type === FeedbackCarousel)).toBe(true);
   expect(collectNodes(tree).some(n => n.type === CompactExpressionsList)).toBe(true);
   expect(renderedText(tree)).not.toContain('연습 닫기');
+});
+
+test('family detail keeps original variant questions separate while paging its answers', async () => {
+  const base = { note_id: 'n1', family_id: 'home-comparison', title_ko: '집의 과거와 현재 비교', topic: 'home',
+    reading_count: 0, speaking_count: 0, answer_generation_json: '{}', practice_analysis_json: '{}' };
+  const first = { ...base, id: 'a1', prompt_en: 'How is your current home different?', created_at: '2026-09-27' };
+  const second = { ...base, id: 'a2', prompt_en: 'Compare your childhood home.', created_at: '2026-09-26' };
+  mockHookValues = [[first, second], false, false, null, null, 0, false, false, false, false]; mockHookCursor = 0;
+  const onAnswerChange = jest.fn();
+  const tree = NoteDetailScreen({ db: {} as any, userId: 'u1', noteId: 'n1', learningRecordId: 'a1',
+    contextIds: ['a1', 'a2'], active: true, registerLeaveGuard: jest.fn(), onBack: jest.fn(),
+    onAnswerChange, onDataChange: jest.fn() }) as React.ReactElement;
+  expect(collectNodes(tree).some(node => node.props.title === '집의 과거와 현재 비교')).toBe(true);
+  expect(renderedText(tree)).toContain('How is your current home different?');
+  expect(renderedText(tree)).not.toContain('Compare your childhood home.');
+  expect(React.Children.toArray(findByTestId(tree, 'answer-position-text')?.props.children).join('')).toBe('답변 1 / 2');
+  findByTestId(tree, 'answer-next')?.props.onPress?.();
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(onAnswerChange).toHaveBeenCalledWith('n1', 'a2');
 });
 
 test('vocabulary row uses stored expression, meaning and example without a source navigation action', () => {
