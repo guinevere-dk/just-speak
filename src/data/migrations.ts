@@ -16,8 +16,9 @@ import { RECALL_ANALYSIS_SCHEMA_SQL } from './recallAnalysisSchema';
 import { seedDatabase } from './seedData';
 import { ANSWER_OWNERSHIP_SCHEMA_SQL, ANSWER_OWNERSHIP_BACKFILL_SQL } from './answerOwnershipSchema';
 import { QUALITY_SIGNAL_SCHEMA_SQL } from './qualitySignalSchema';
+import { FEEDBACK_REVEAL_SCHEMA_SQL } from './feedbackRevealSchema';
 
-export const CURRENT_SCHEMA_VERSION = 7;
+export const CURRENT_SCHEMA_VERSION = 8;
 
 export interface MigrationResult {
   previousVersion: number;
@@ -183,6 +184,18 @@ export async function migrateDatabase(db: IDatabase): Promise<MigrationResult> {
       await txn.execAsync('PRAGMA user_version = 7;');
     });
     actionsApplied.push('quality_signal_foundation_added');
+  }
+  if (previousVersion < 8) {
+    const migratedAt = new Date().toISOString();
+    await db.withExclusiveTransactionAsync(async txn => {
+      await txn.execAsync(FEEDBACK_REVEAL_SCHEMA_SQL);
+      // Every answer that predates this migration is legacy and must open directly.
+      await txn.runAsync(`INSERT OR IGNORE INTO feedback_reveal_state
+        (submitted_answer_id,progress_index,feedback_reveal_started_at,feedback_reveal_completed_at,created_at,updated_at)
+        SELECT id,0,?,?,created_at,? FROM question_learning_records`, [migratedAt, migratedAt, migratedAt]);
+      await txn.execAsync('PRAGMA user_version = 8;');
+    });
+    actionsApplied.push('feedback_reveal_state_added_with_legacy_bypass');
   }
   await seedDatabase(db);
 

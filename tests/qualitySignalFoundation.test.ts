@@ -28,9 +28,9 @@ async function fixture(){
 
 afterEach(()=>jest.restoreAllMocks());
 
-test('v7 migration is additive and defaults both improvement consents OFF',async()=>{
+test('v8 database preserves the v7 quality foundation and defaults both improvement consents OFF',async()=>{
   const {raw,db}=await fixture();
-  expect(CURRENT_SCHEMA_VERSION).toBe(7);expect((await db.getFirstAsync<any>('PRAGMA user_version'))?.user_version).toBe(7);
+  expect(CURRENT_SCHEMA_VERSION).toBe(8);expect((await db.getFirstAsync<any>('PRAGMA user_version'))?.user_version).toBe(8);
   expect(await getQualityConsent(db,'quality_user')).toMatchObject({text_allowed:0,audio_allowed:0,first_prompt_state:'pending'});
   expect(await db.getFirstAsync<any>('SELECT COUNT(*) n FROM question_learning_records')).toEqual({n:1});raw.close();
 });

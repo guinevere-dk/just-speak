@@ -4,6 +4,7 @@ import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contrac
 import { Icon } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 import { getQuestionFitCopy } from '../ux/learnerCopy';
+import { AtomicFeedbackItem, normalizeFeedbackToAtomicItems } from './atomicFeedback';
 
 export function parseStored<T>(json: string | null | undefined): T | null {
   try { return json ? JSON.parse(json) : null; } catch { return null; }
@@ -175,16 +176,8 @@ export function FeedbackCarousel({
   const items: Array<{ id: string; category: string; title?: string; content: React.ReactNode }> = [];
 
   if (answer?.schema_version === '1.1') {
-    for (const [i, card] of (answer.feedback_cards || []).entries()) {
-      items.push({ id: `coaching-${i}`, category: card.title_ko,
-        content: card.type === 'corrections' ? <View style={styles.correctionsList}>
-          {card.corrections.map((correction, j) => <View key={j} style={styles.correctionItem}>
-            <Text style={styles.originalQuote}>"{correction.original}"</Text>
-            <Text style={styles.suggestedCorrection}>→ {correction.improved}</Text>
-            {correction.reason_ko ? <Text style={styles.correctionReason}>{correction.reason_ko}</Text> : null}
-          </View>)}
-        </View> : <Text style={styles.cardBody}>{card.message_ko}</Text>,
-      });
+    for (const item of normalizeFeedbackToAtomicItems(answer)) {
+      items.push({ id: item.key, category: item.title, content: AtomicFeedbackBody({ item }) });
     }
   } else {
 
@@ -382,6 +375,20 @@ export function FeedbackCarousel({
       </View>
     </View>
   );
+}
+
+export function AtomicFeedbackBody({ item }: { item: AtomicFeedbackItem }) {
+  return item.sourceQuote || item.improvedExpression ? <View style={styles.atomicBody}>
+    {item.sourceQuote ? <View style={styles.atomicPair}>
+      <Text style={styles.atomicLabel}>원문</Text>
+      <Text style={styles.originalQuote}>"{item.sourceQuote}"</Text>
+    </View> : null}
+    {item.improvedExpression ? <View style={styles.atomicPair}>
+      <Text style={styles.atomicLabel}>추천</Text>
+      <Text style={styles.suggestedCorrection}>{item.improvedExpression}</Text>
+    </View> : null}
+    <Text style={styles.cardBody}>{item.explanation}</Text>
+  </View> : <Text style={styles.cardBody}>{item.explanation}</Text>;
 }
 
 export function CompactExpressionsList({
@@ -709,6 +716,17 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: space.sm,
     gap: 2,
+  },
+  atomicBody: {
+    gap: space.sm,
+  },
+  atomicPair: {
+    gap: 2,
+  },
+  atomicLabel: {
+    ...type.caption,
+    color: colors.muted,
+    fontWeight: '700',
   },
   coachList: {
     gap: space.xs,

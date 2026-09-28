@@ -1,5 +1,13 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P5-MVP-09D 원자 피드백 reveal (2026-09-28)
+
+`atomicFeedback.ts`는 저장된 AnswerGeneration schema 1.1을 바꾸지 않고 일반 카드는 한 항목, corrections 배열은 원소별 한 항목으로 펼친다. 최대 10개를 importance와 원래 순서로 결정론적으로 고르며 병합하지 않는다. source quote는 exact 후 NFKC/case/whitespace/punctuation-safe match를 시도하고 오직 유일한 span만 반환한다. 실패·중복은 highlight 없음으로 처리하며 서버 결과 validation이나 retry 조건이 아니다.
+
+DB v8 `feedback_reveal_state`는 새 submitted answer의 started/progress/completed를 별도로 저장한다. 학습 기록 transaction이 신규 row를 incomplete로 만들고, v7→v8 migration은 이미 존재하는 모든 row를 completed로 backfill한다. `FeedbackRevealGate`는 새 결과에서 transcript→모든 atomic item→`연습 대본 보기`를 강제하되 back/navigation 이탈은 허용하고 완료로 간주하지 않는다. 완료 또는 legacy row는 기존 Answer Note를 바로 렌더링한다.
+
+`FeedbackSignal`은 저장 전 두 reaction, thumbs-down 임시 modal, 저장 후 compact locked summary, 명시적 edit/cancel 상태를 사용한다. 기존 `saveQualitySignal`의 한 행 upsert와 09C consent/server contract는 변경하지 않았다. confirmation animation은 local save promise 성공 뒤 한 번만 실행하고 hydration에서 replay하지 않으며 reduced motion을 따른다. 자세한 계약은 [P5_FEEDBACK_REVEAL_EXPERIENCE.md](P5_FEEDBACK_REVEAL_EXPERIENCE.md)에 기록한다.
+
 ## P5 Play zero-input authorization (2026-09-28)
 
 `PlayIntegrityModule`은 앱 설치별 무작위 `jmi_` 식별자를 앱 전용 SharedPreferences에 보존하고, Gateway가 발급한 256-bit nonce로 classic Play Integrity token을 요청한다. 클라이언트의 `playAccessService`는 로컬 bearer가 없을 때 challenge와 verify 두 요청을 한 번만 실행하고, 성공한 `jmb_` credential을 기존 Keystore AES-GCM 저장소에 넣는다. `GatewayTransport`의 모든 AI/베타 API는 같은 credential 경계를 사용한다.

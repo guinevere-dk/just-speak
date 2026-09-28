@@ -420,6 +420,9 @@ export async function executeLearningPipeline(
       };
 
       await saveQuestionLearningRecord(txn, learningRecord);
+      await txn.runAsync(`INSERT INTO feedback_reveal_state
+        (submitted_answer_id,progress_index,feedback_reveal_started_at,feedback_reveal_completed_at,created_at,updated_at)
+        VALUES (?,0,NULL,NULL,?,?)`, [learningRecord.id, now, now]);
       await txn.runAsync('INSERT INTO submitted_answer_scripts (answer_version_id,learning_record_id,note_id) VALUES (?,?,?)',
         [answerVersion.id, learningRecord.id, note.id]);
       const qm=answerGenOutput.beta_evaluation?.quality_metadata;

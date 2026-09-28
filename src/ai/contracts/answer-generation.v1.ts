@@ -231,8 +231,10 @@ function validateCoachingOutput(output: any, errors: string[], request?: AnswerG
         if (Object.keys(correction || {}).some(key => !['original','improved','reason_ko'].includes(key)) ||
           !['original','improved','reason_ko'].every(key => typeof correction?.[key] === 'string' && correction[key].trim()))
           errors.push(`feedback_cards[${i}].corrections[${j}] is invalid`);
-        else if (request && !request.originalStoryText.toLocaleLowerCase().includes(correction.original.trim().toLocaleLowerCase()))
-          errors.push(`feedback_cards[${i}].corrections[${j}].original is not in user speech`);
+        // A source quote is useful for UI linking, but a harmless punctuation or
+        // ASR normalization mismatch must not invalidate an otherwise safe result.
+        // The client performs deterministic, unambiguous matching and simply
+        // omits highlighting when the quote cannot be mapped.
       });
     } else if (['core_diagnosis','intent_recovery','story_flow','next_practice'].includes(card.type)) {
       if (Object.keys(card).some(key => !['type','title_ko','message_ko'].includes(key)) || typeof card.message_ko !== 'string' || !card.message_ko.trim())

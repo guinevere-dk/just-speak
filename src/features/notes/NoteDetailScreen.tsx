@@ -12,6 +12,7 @@ import { ActionButton, Icon, PageScroll, Screen, ScreenHeader, ui } from '../../
 import { colors, radius, space, type } from '../../ui/theme';
 import { CompactExpressionsList, FeedbackCarousel, parseStored } from './FeedbackContent';
 import { FeedbackSignal } from './FeedbackSignal';
+import { FeedbackRevealGate } from './FeedbackRevealGate';
 import { PracticeHistory } from './PracticeHistory';
 import { AnswerPractice } from '../practice/AnswerPractice';
 
@@ -187,6 +188,8 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
           <Text style={styles.promptText}>{current.prompt_en}</Text>
         </View>
 
+        <FeedbackRevealGate db={db} recordId={current.id} transcript={current.transcript_raw} answer={answer}>
+
         {/* ============================================================ */}
         {/* SECTION 1: 연습 대본 (Practice Script First) */}
         {/* ============================================================ */}
@@ -298,6 +301,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
             </View>
           ) : null}
         </View>
+        </FeedbackRevealGate>
       </PageScroll>
     </Screen>
   );

@@ -1,5 +1,11 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P5-MVP-09D Feedback Reveal & Atomic Coaching Experience (2026-09-28)
+
+09C `p5-quality-signal-foundation-pass` 동결 체크포인트 위에서 schema 1.1을 유지하는 원자 피드백 adapter, transcript-first 필수 reveal, SQLite v8 진행/완료 상태, legacy 답변 bypass를 구현했다. 한 correction은 한 카드이며 최대 10개만 표시한다. 인용문은 유일한 exact/정규화 match일 때만 중립색으로 강조하고, match 실패는 카드나 AnswerGeneration을 폐기하지 않는다. 정상 Answer Note는 reveal 완료 뒤 연습 대본→원자 피드백→익힐 표현→연습/기록 순서를 유지한다.
+
+Quality Signal은 아쉬움 사유를 임시 모달로 표시하고 저장 뒤 이유가 포함된 compact locked summary로 접는다. `피드백 바꾸기`에서만 edit할 수 있고 취소 시 기존 값이 유지된다. fresh save에만 250–420ms 문자 reveal과 Feather thumb 1회 animation을 실행하며 hydration/reduced-motion에서는 즉시 표시한다. schema 1.1, 09C privacy/auth/export/Play Integrity 의미, `gpt-transcribe`/`gpt-5.6-terra`, Practice AI 없음은 유지했다. 새 prompt attribution은 `p5-09d-f50a0d1` / `f50a0d1a662e8d5226c728f4eb99b3b4ff03ddf727c169c122335d5fe2784dc4`이다. v17 `1.0.0-beta.5-play.5` signed AAB 준비만 수행하며 Render/Play 게시를 하지 않는다. 상세: [09D 설계·호환성](P5_FEEDBACK_REVEAL_EXPERIENCE.md).
+
 ## P5-MVP-09B-A Play zero-input authorization (2026-09-28)
 
 v14의 `AUTH_REQUIRED -> 베타 초대 링크` 정상 사용자 경로를 폐기하고, 서버 nonce에 바인딩된 Play Integrity classic verdict로 install-scoped credential을 자동 발급하는 v15 (`1.0.0-beta.5-play.3`)을 구현했다. Gateway는 `PLAY_RECOGNIZED`, `LICENSED`, package `com.justspeak.app`, Play App Signing SHA-256, `versionCode >= 15`, freshness를 모두 서버에서 확인한다. 폐기·만료·50회 quota·동의·속도/동시성 제한과 Keystore 저장은 유지하며 `/activate`는 개발/호환 경로로만 남긴다. 타입 검사, 67개 스위트(763 통과·2 스킵), Kotlin 컴파일, Gateway 빌드 및 signed v15 AAB 검증을 통과했다. Play Integrity API와 Cloud project 연결은 완료됐지만 Gateway 서비스 계정 배포, Internal testing 게시, 실제 Play 설치 E2E는 아직 남아 있으므로 **PASS 아님**이다. 상세: [09B-A 보고서](P5_PLAY_ZERO_INPUT_AUTH_09B_A.md).
