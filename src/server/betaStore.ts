@@ -21,7 +21,7 @@ export class BetaStore {
     this.db = new Database(this.path);
     const applicationId = this.db.pragma('application_id', { simple: true });
     const tables = this.db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all() as { name: string }[];
-    if ((applicationId !== 0 && applicationId !== 0x4a4d4247) || tables.some(t => !['beta_tokens','usage_windows','upstream_attempts','beta_activations','beta_install_sessions',...CLOSED_BETA_TABLES].includes(t.name))) {
+    if ((applicationId !== 0 && applicationId !== 0x4a4d4247) || tables.some(t => !['beta_tokens','usage_windows','upstream_attempts','beta_activations','beta_install_sessions','play_integrity_challenges','beta_play_install_sessions',...CLOSED_BETA_TABLES].includes(t.name))) {
       this.db.close(); throw new Error('Not a beta operational database');
     }
     this.db.pragma('application_id = 1246577223');
@@ -43,7 +43,15 @@ export class BetaStore {
         session_lifetime_ms INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS beta_install_sessions (
         token_id TEXT PRIMARY KEY REFERENCES beta_tokens(id), session_id TEXT NOT NULL UNIQUE,
-        activation_id TEXT NOT NULL UNIQUE REFERENCES beta_activations(id), expires_at TEXT NOT NULL);`);
+        activation_id TEXT NOT NULL UNIQUE REFERENCES beta_activations(id), expires_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS play_integrity_challenges (
+        id TEXT PRIMARY KEY, nonce_hash TEXT NOT NULL UNIQUE, install_hash TEXT NOT NULL,
+        created_at TEXT NOT NULL, expires_at TEXT NOT NULL, consumed_at TEXT);
+      CREATE TABLE IF NOT EXISTS beta_play_install_sessions (
+        install_hash TEXT PRIMARY KEY, token_id TEXT NOT NULL UNIQUE REFERENCES beta_tokens(id),
+        session_id TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL, verified_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL, package_name TEXT NOT NULL, certificate_sha256 TEXT NOT NULL,
+        version_code INTEGER NOT NULL);`);
     this.participation = new ClosedBetaStore(this.db, now, retentionDays);
   }
   ready(): boolean {
@@ -61,6 +69,11 @@ export class BetaStore {
     this.db.prepare('INSERT INTO beta_tokens VALUES (?, ?, ?, ?, ?, ?, ?)').run(record.id,digest(token),label,record.created_at,null,record.asr_limit,record.llm_limit);
     return { token, record };
   }
+  private rotateCredential(id: string): string {
+    const token='jmb_'+randomBytes(32).toString('base64url');
+    if(this.db.prepare('UPDATE beta_tokens SET token_hash=? WHERE id=? AND revoked_at IS NULL').run(digest(token),id).changes!==1) throw new GatewayError('AUTH_REVOKED');
+    return token;
+  }
   authenticate(header?: string, allowRevokedStatus = false): BetaToken {
     if (!header) throw new GatewayError('AUTH_REQUIRED');
     const match = /^Bearer (\S+)$/.exec(header);
@@ -74,6 +87,8 @@ export class BetaStore {
   private assertSessionActive(id: string) {
     const session = this.db.prepare('SELECT expires_at FROM beta_install_sessions WHERE token_id=?').get(id) as { expires_at: string } | undefined;
     if (session && session.expires_at <= this.now().toISOString()) throw new GatewayError('AUTH_EXPIRED');
+    const playSession=this.db.prepare('SELECT expires_at FROM beta_play_install_sessions WHERE token_id=?').get(id) as {expires_at:string}|undefined;
+    if(playSession&&playSession.expires_at<=this.now().toISOString())throw new GatewayError('AUTH_EXPIRED');
   }
   /** Local operator only. The invitation is a short-lived capability, stored as a hash. */
   createActivation(label: string, lifetimeMs = 15 * 60_000, sessionLifetimeMs = 30 * 86400_000) {
@@ -100,6 +115,37 @@ export class BetaStore {
       this.db.prepare('UPDATE beta_activations SET redeemed_at=? WHERE id=?').run(now.toISOString(), row.id);
       this.participation.accept(issued.record.id, termsVersion, accepted);
       return { credential: issued.token, session_id, expires_at };
+    }).immediate();
+  }
+  createPlayChallenge(installId:string,lifetimeMs=5*60_000){
+    if(!/^jmi_[A-Za-z0-9_-]{43}$/.test(installId)||!Number.isSafeInteger(lifetimeMs)||lifetimeMs<30_000||lifetimeMs>10*60_000)throw new GatewayError('PLAY_VERIFICATION_FAILED');
+    const now=this.now(),id='pic_'+randomUUID(),nonce=randomBytes(32).toString('base64url'),expiresAt=new Date(now.getTime()+lifetimeMs).toISOString();
+    this.db.prepare('INSERT INTO play_integrity_challenges VALUES (?,?,?,?,?,NULL)').run(id,digest(nonce),digest(installId),now.toISOString(),expiresAt);
+    this.db.prepare('DELETE FROM play_integrity_challenges WHERE expires_at<?').run(new Date(now.getTime()-86400_000).toISOString());
+    return{challenge_id:id,nonce,expires_at:expiresAt};
+  }
+  assertPlayChallenge(challengeId:string,installId:string,nonce:string){
+    if(!/^pic_[a-f0-9-]{36}$/.test(challengeId)||!/^jmi_[A-Za-z0-9_-]{43}$/.test(installId)||!/^[A-Za-z0-9_-]{43}$/.test(nonce))throw new GatewayError('PLAY_VERIFICATION_FAILED');
+    const row=this.db.prepare('SELECT expires_at,consumed_at,nonce_hash,install_hash FROM play_integrity_challenges WHERE id=?').get(challengeId) as any;
+    if(!row||row.consumed_at||row.expires_at<=this.now().toISOString()||row.nonce_hash!==digest(nonce)||row.install_hash!==digest(installId))throw new GatewayError('PLAY_VERIFICATION_FAILED');
+  }
+  completePlayBootstrap(input:{challengeId:string;installId:string;nonce:string;packageName:string;certificateSha256:string;versionCode:number;sessionLifetimeMs?:number}){
+    return this.db.transaction(()=>{
+      this.assertPlayChallenge(input.challengeId,input.installId,input.nonce);
+      const now=this.now(),nowIso=now.toISOString(),installHash=digest(input.installId);
+      if(this.db.prepare('UPDATE play_integrity_challenges SET consumed_at=? WHERE id=? AND consumed_at IS NULL').run(nowIso,input.challengeId).changes!==1)throw new GatewayError('PLAY_VERIFICATION_FAILED');
+      const existing=this.db.prepare(`SELECT s.*,t.revoked_at FROM beta_play_install_sessions s JOIN beta_tokens t ON t.id=s.token_id WHERE s.install_hash=?`).get(installHash) as any;
+      const lifetime=input.sessionLifetimeMs??30*86400_000,expiresAt=new Date(now.getTime()+lifetime).toISOString();
+      if(existing?.revoked_at)throw new GatewayError('AUTH_REVOKED');
+      if(existing){
+        const credential=this.rotateCredential(existing.token_id);
+        this.db.prepare('UPDATE beta_play_install_sessions SET verified_at=?,expires_at=?,package_name=?,certificate_sha256=?,version_code=? WHERE install_hash=?')
+          .run(nowIso,expiresAt,input.packageName,input.certificateSha256,input.versionCode,installHash);
+        return{credential,session_id:existing.session_id,expires_at:expiresAt};
+      }
+      const issued=this.create('play-install-'+randomBytes(6).toString('hex')),sessionId='install_'+randomUUID();
+      this.db.prepare('INSERT INTO beta_play_install_sessions VALUES (?,?,?,?,?,?,?,?,?)').run(installHash,issued.record.id,sessionId,nowIso,nowIso,expiresAt,input.packageName,input.certificateSha256,input.versionCode);
+      return{credential:issued.token,session_id:sessionId,expires_at:expiresAt};
     }).immediate();
   }
   revoke(id: string): boolean {

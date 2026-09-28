@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P5-MVP-09B-A Play zero-input authorization (2026-09-28)
+
+v14의 `AUTH_REQUIRED -> 베타 초대 링크` 정상 사용자 경로를 폐기하고, 서버 nonce에 바인딩된 Play Integrity classic verdict로 install-scoped credential을 자동 발급하는 v15 (`1.0.0-beta.5-play.3`)을 구현했다. Gateway는 `PLAY_RECOGNIZED`, `LICENSED`, package `com.justspeak.app`, Play App Signing SHA-256, `versionCode >= 15`, freshness를 모두 서버에서 확인한다. 폐기·만료·50회 quota·동의·속도/동시성 제한과 Keystore 저장은 유지하며 `/activate`는 개발/호환 경로로만 남긴다. 타입 검사, 67개 스위트(763 통과·2 스킵), Kotlin 컴파일, Gateway 빌드 및 signed v15 AAB 검증을 통과했다. Play Integrity API와 Cloud project 연결은 완료됐지만 Gateway 서비스 계정 배포, Internal testing 게시, 실제 Play 설치 E2E는 아직 남아 있으므로 **PASS 아님**이다. 상세: [09B-A 보고서](P5_PLAY_ZERO_INPUT_AUTH_09B_A.md).
+
 ## P5-MVP-09B-A VERORY Play Internal continuation (2026-09-28)
 
 브랜드를 `VERORY`로 확정하고 package/applicationId `com.justspeak.app` 및 기존 DKSoft Play App Signing 연속성을 유지했다. versionCode 14 (`1.0.0-beta.5-play.2`)는 개발자 전용 Internal testing에 게시되어 내부 테스터에게 제공 중이며, v13은 교체된 역사 버전으로 보존된다. 기본 Store listing의 앱 이름 `VERORY`는 draft에 저장했다. MOCK ON / LIVE OFF / 실추론 0, assetlinks 200, 타입·집중·전체 테스트와 AAB 보안 검사를 통과했다. 최종 PASS는 사용자가 돌아온 뒤 격리된 Play 환경에서 실제 Play 설치·Verified App Link·zero-input activation·Pre-AI 고지를 확인할 때까지 보류한다. 상세: [VERORY Play Internal continuation](P5_PLAY_INTERNAL_BRANDING_CONTINUATION.md).

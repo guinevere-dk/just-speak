@@ -3,6 +3,7 @@ import { GATEWAY_BASE_URL } from '../config/gateway';
 import { BETA_TERMS_VERSION, BetaParticipationStatus } from '../config/closedBeta';
 import { IDatabase } from '../data/databaseInterface';
 import { AnswerGenerationOutput } from '../ai/contracts';
+import { GatewayError } from '../ai/contracts/gatewayError';
 
 const transport = () => new GatewayTransport({gatewayBaseUrl:GATEWAY_BASE_URL});
 const listeners = new Set<() => void>();
@@ -11,6 +12,12 @@ export const onBetaChange = (fn:()=>void) => { listeners.add(fn); return ()=>{li
 export async function getBetaParticipation(): Promise<BetaParticipationStatus> { return transport().json('/api/v1/beta/status'); }
 export async function acceptBetaParticipation() {
   const result=await transport().json('/api/v1/beta/consent',{accepted:true,terms_version:BETA_TERMS_VERSION}); notifyBetaChange(); return result;
+}
+export async function ensureBetaParticipation() {
+  const status=await getBetaParticipation();
+  if(status.status==='consent_required')return acceptBetaParticipation();
+  if(status.status==='withdrawn')throw new GatewayError('BETA_CONSENT_REQUIRED');
+  return status;
 }
 export async function withdrawBetaParticipation() {
   const result=await transport().json('/api/v1/beta/withdraw',{confirmed:true}); notifyBetaChange(); return result;

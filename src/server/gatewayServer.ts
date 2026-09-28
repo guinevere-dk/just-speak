@@ -10,12 +10,15 @@ import { FakeAiQualityProvider } from '../ai/adapters/fakeAiQualityProvider';
 import { mockRecallAnalysis, MOCK_RECALL_TRANSCRIPT } from './mockRecallAnalysis';
 import { validateTranscriptionOutput, validateAnswerGenerationOutput, validatePracticeAnalysisOutput } from '../ai/contracts';
 import { ANSWER_GENERATION_SYSTEM_PROMPT, ServerOpenAiGptTranscribeProvider, ServerOpenAiTerraAnswerGenerationProvider, ServerOpenAiLunaPracticeAnalysisProvider } from './serverOpenAiAdapters';
+import { defaultPlayIntegrityPolicy, PlayIntegrityPolicy, PlayIntegrityVerifier, validatePlayIntegrityVerdict } from './playIntegrity';
 
 export interface GatewayServerOptions {
   upstreamMode: 'mock' | 'live'; safety?: BetaSafetyConfig; store?: BetaStore;
   openAiKey?: string; isLiveCallAuthorized?: boolean; onLog?: (entry: string) => void;
   /** Public release signer fingerprints, never private signing keys. */
   appLinkFingerprints?: string[];
+  playIntegrityVerifier?: PlayIntegrityVerifier;
+  playIntegrityPolicy?: PlayIntegrityPolicy;
   /** MOCK mode only; tests must honor cancellation. Never accepted by live readiness. */
   mockUpstream?: (operation: BetaOperation, request: any, signal: AbortSignal) => Promise<any>;
 }
@@ -41,6 +44,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
   const active = new Map<string,number>(); let globalActive = 0;
   const minuteCounts = new Map<string,{ minute:number; count:number }>();
   let activationMinute = -1, activationCount = 0, activationActive = 0;
+  let bootstrapMinute = -1, bootstrapCount = 0, bootstrapActive = 0;
   const handle = async (req: http.IncomingMessage,res: http.ServerResponse) => {
     const requestId='gw_'+randomUUID(), started=Date.now();
     let tokenId: string | undefined, operation: BetaOperation | undefined, acquired=false, dispatched=false, bytes=0;
@@ -64,6 +68,35 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         res.writeHead(200, { 'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer',
           'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'", 'X-Content-Type-Options':'nosniff' });
       res.end('<!doctype html><html lang="ko"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERORY 베타 초대</title><h1>VERORY 베타 초대</h1><p>앱을 설치한 뒤 전달받은 초대 링크를 다시 눌러 주세요. 앱이 열리지 않으면 초대 담당자에게 알려 주세요.</p></html>'); return;
+      }
+      if(req.method==='POST'&&(path==='/api/v1/play-bootstrap/challenge'||path==='/api/v1/play-bootstrap/verify')){
+        if(!ready())throw new GatewayError('SERVICE_NOT_READY');
+        if(!options.playIntegrityVerifier)throw new GatewayError('PLAY_BOOTSTRAP_UNAVAILABLE');
+        const minute=Math.floor(Date.now()/60000);if(bootstrapMinute!==minute){bootstrapMinute=minute;bootstrapCount=0;}
+        if(++bootstrapCount>30)throw new GatewayError('RATE_LIMITED');
+        if(bootstrapActive>=3)throw new GatewayError('CONCURRENCY_LIMIT');
+        if(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']||'')||req.headers['content-encoding'])throw new GatewayError('INVALID_REQUEST');
+        if(req.headers['content-length']&&Number(req.headers['content-length'])>24*1024)throw new GatewayError('REQUEST_TOO_LARGE');
+        bootstrapActive++;
+        try{
+          if(req.headers.expect?.toLowerCase()==='100-continue')res.writeContinue();
+          const raw=await readBoundedBody(req,24*1024,config!.bodyTimeoutMs);let input:any;
+          try{input=JSON.parse(raw.toString('utf8'));}catch{throw new GatewayError('PLAY_VERIFICATION_FAILED');}
+          if(!input||typeof input!=='object'||Array.isArray(input))throw new GatewayError('PLAY_VERIFICATION_FAILED');
+          if(path.endsWith('/challenge')){
+            if(Object.keys(input).some(k=>k!=='install_id')||typeof input.install_id!=='string')throw new GatewayError('PLAY_VERIFICATION_FAILED');
+            send(200,store!.createPlayChallenge(input.install_id));outcome='success';return;
+          }
+          if(Object.keys(input).some(k=>!['challenge_id','install_id','nonce','integrity_token'].includes(k))||
+              !['challenge_id','install_id','nonce','integrity_token'].every(k=>typeof input[k]==='string'))throw new GatewayError('PLAY_VERIFICATION_FAILED');
+          store!.assertPlayChallenge(input.challenge_id,input.install_id,input.nonce);
+          let verdict;try{verdict=await options.playIntegrityVerifier.decode(input.integrity_token);}catch{throw new GatewayError('PLAY_VERIFICATION_FAILED');}
+          const policy=options.playIntegrityPolicy||defaultPlayIntegrityPolicy();
+          if(!validatePlayIntegrityVerdict(verdict,input.nonce,policy))throw new GatewayError('PLAY_VERIFICATION_FAILED');
+          const session=store!.completePlayBootstrap({challengeId:input.challenge_id,installId:input.install_id,nonce:input.nonce,
+            packageName:policy.packageName,certificateSha256:policy.certificateSha256,versionCode:Number(verdict.appIntegrity!.versionCode)});
+          send(200,session);outcome='success';return;
+        }finally{bootstrapActive--;}
       }
       if (req.method === 'POST' && path === '/api/v1/activate') {
         if (!ready()) throw new GatewayError('SERVICE_NOT_READY');

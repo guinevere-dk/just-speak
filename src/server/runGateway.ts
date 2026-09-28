@@ -4,6 +4,7 @@ import { createGatewayServer } from './gatewayServer';
 import { safetyConfigFromEnv } from './betaConfig';
 import { BetaStore } from './betaStore';
 import { createGatewayShutdown } from './gracefulShutdown';
+import { playIntegrityVerifierFromEnv } from './playIntegrity';
 
 // Deliberately no dotenv/benchmark credential loader. Mock never reads a provider key.
 const requestedMode=process.env.OPENAI_UPSTREAM_MODE || (process.env.BETA_ENV==='production'?'':'mock');
@@ -22,6 +23,7 @@ if (!['mock','live'].includes(requestedMode) || (process.env.BETA_ENV==='product
     const host=process.env.BETA_BIND_HOST||'127.0.0.1';
     const server=createGatewayServer({upstreamMode:mode,safety,store,
       appLinkFingerprints: process.env.ANDROID_APP_LINK_SHA256?.split(',').map((value: string) => value.trim()),
+      playIntegrityVerifier:playIntegrityVerifierFromEnv(process.env),
       openAiKey:mode==='live'?process.env.OPENAI_API_KEY:undefined,
       isLiveCallAuthorized:mode==='live' && process.env.OPENAI_LIVE_AUTHORIZED==='1'});
     server.listen(port,host,() => console.log(JSON.stringify({event:'gateway_listening',host,port,mode})));

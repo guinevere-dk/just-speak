@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const Database = require('better-sqlite3');
 const tables = ['beta_tokens', 'upstream_attempts', 'usage_windows'];
-const activationTables = ['beta_activations', 'beta_install_sessions', ...tables].sort();
+const activationTables = ['beta_activations', 'beta_install_sessions', 'play_integrity_challenges', 'beta_play_install_sessions', ...tables].sort();
 const evaluationTables = [...activationTables,'beta_schema_migrations','beta_participation','beta_feedback_receipts','beta_prepared_feedback','beta_evaluation_items'].sort();
 function verifyStore(file) {
   const db = new Database(file, { readonly: true, fileMustExist: true });

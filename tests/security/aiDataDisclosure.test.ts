@@ -163,7 +163,7 @@ test('screen wiring gates only AI actions; review and cancellation remain access
   expect(read('features/settings/AiDataDisclosure.tsx')).toContain("next !== 'active'");
   expect(read('features/settings/AiDataDisclosure.tsx')).toContain('<PageScroll>');
   expect(read('ui/primitives.tsx')).toContain('<ScrollView');
-  expect(disclosureSections().map(s => s.title)).toEqual(['처리하는 정보', '처리 경로', '앱 서버 보관', '기기 저장', 'OpenAI API', '국외 처리', '사용자의 선택', '주의', '문의']);
+  expect(disclosureSections().map(s => s.title)).toEqual(['처리하는 정보', '무료 내부 베타 참여', '처리 경로', '앱 서버 보관', '기기 저장', 'OpenAI API', '국외 처리', '사용자의 선택', '주의', '문의']);
   expect(BETA_SUPPORT_CONTACT).toBe('support.dksoft@gmail.com');
   expect(disclosureSections().find(section => section.title === '문의')?.body).toBe('support.dksoft@gmail.com');
 });

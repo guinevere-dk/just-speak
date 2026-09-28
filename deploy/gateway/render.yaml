@@ -23,12 +23,14 @@ services:
       - key: SKIP_INSTALL_DEPS
         value: 'true'
       - key: BETA_ENV
-        value: production
+        value: test
       - key: OPENAI_UPSTREAM_MODE
-        value: live
+        value: mock
       - key: OPENAI_LIVE_AUTHORIZED
-        sync: false
+        value: '0'
       - key: OPENAI_API_KEY
+        sync: false
+      - key: GOOGLE_PLAY_INTEGRITY_SERVICE_ACCOUNT_JSON
         sync: false
       - key: BETA_BIND_HOST
         value: 0.0.0.0

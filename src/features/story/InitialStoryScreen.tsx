@@ -13,7 +13,7 @@ import { getLearningProgressCopy, getPipelineErrorCopy } from '../ux/learnerCopy
 import { SpeakingSubmission } from './speakingSubmission';
 import { resolveSpeakingEntry } from '../home/resolveSpeakingEntry';
 import { useRecordingDraft } from '../../ui/useRecordingDraft';
-import { getBetaParticipation, onBetaChange, syncBetaCompletions } from '../../services/betaParticipationService';
+import { ensureBetaParticipation, getBetaParticipation, onBetaChange, syncBetaCompletions } from '../../services/betaParticipationService';
 import { RecorderPanel } from '../../ui/RecorderPanel';
 import { BRAND_NAME } from '../../config/brand';
 
@@ -52,16 +52,17 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     disclosurePending.current = true;
     try {
       await disclosure.run(async () => {
-        await syncBetaCompletions(db);
         setError(null);
         setProgress('답변을 정리하고 있어요...');
         try {
+          await ensureBetaParticipation();
+          await syncBetaCompletions(db);
           await submissionRef.current.submit(() => executeLearningPipeline({
             db, userId, family, variant, audioAsset: state.asset!, requestedStyle: 'simple',
             providers: createGatewayAiProviders(), onProgress: stage => setProgress(getLearningProgressCopy(stage)),
           }), result => { draft.markCommitted(); onStorySaved(result.note.id, result.learningRecord.id); });
         } catch (cause: any) {
-          setError(cause instanceof PipelineError ? cause : new PipelineError('recording_error', cause?.message || String(cause)));
+          setError(cause instanceof PipelineError ? cause : new PipelineError('asr_error', cause?.message || String(cause), 1, cause));
         } finally { setProgress(null); }
       });
     } finally { disclosurePending.current = false; }

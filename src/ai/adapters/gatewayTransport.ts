@@ -21,7 +21,7 @@ export class GatewayTransport {
     return base+path;
   }
   async headers() {
-    const getToken=this.config.getAccessToken || (() => require('../../services/betaCredentialStore').betaCredentialStore.getToken());
+    const getToken=this.config.getAccessToken || (() => require('../../services/playAccessService').getOrBootstrapBetaAccess());
     const token=await getToken();
     if (!token) throw new GatewayError('AUTH_REQUIRED');
     if (!/^jmb_[A-Za-z0-9_-]{43}$/.test(token)) throw new GatewayError('AUTH_INVALID');

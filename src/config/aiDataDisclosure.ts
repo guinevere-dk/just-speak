@@ -1,4 +1,5 @@
 import { BRAND_NAME } from './brand';
+import { BETA_PARTICIPATION_NOTICE } from './closedBeta';
 
 export const AI_DATA_DISCLOSURE_VERSION = 2;
 // Set only from the operator's explicitly supplied public beta support contact.
@@ -6,7 +7,7 @@ export const BETA_SUPPORT_CONTACT = 'support.dksoft@gmail.com';
 export const OPENAI_DATA_POLICY_URL = 'https://developers.openai.com/api/docs/guides/your-data';
 export const AI_DISCLOSURE_COPY = {
   title: 'AI 처리 전 안내',
-  body: 'AI 답변과 피드백을 만들기 위해 녹음 파일과 학습에 필요한 텍스트를 인터넷으로 전송합니다.',
+  body: 'AI 답변과 피드백을 만들기 위해 녹음 파일과 학습에 필요한 텍스트를 인터넷으로 전송합니다. 확인하면 무료 내부 베타의 평가 데이터 처리에도 동의합니다.',
   route: `전송 경로: 이 기기 → ${BRAND_NAME} HTTPS 서버 → OpenAI API`,
   choice: '취소하면 전송되지 않으며, 질문 듣기·읽기 연습·저장된 기록 등 로컬 기능은 계속 사용할 수 있습니다.',
   cancel: '취소', confirm: '확인하고 계속', details: '자세히 보기',
@@ -15,6 +16,7 @@ export const AI_DISCLOSURE_COPY = {
 export function disclosureSections() {
   return [
     { title: '처리하는 정보', body: '음성을 글로 바꿀 때는 선택한 녹음을 보냅니다. AI 답변과 피드백을 만들 때는 질문, 음성에서 변환된 텍스트, 필요한 기존 답변과 연습 문맥을 보냅니다. 다시 말하기에는 비교할 최초 이야기, 당시 연습 대본과 대본 참고 여부도 포함됩니다. 요청한 기능에 필요한 정보만 전송합니다.' },
+    { title: '무료 내부 베타 참여', body: BETA_PARTICIPATION_NOTICE },
     { title: '처리 경로', body: `이 기기 → ${BRAND_NAME} HTTPS 서버 → OpenAI API. 음성을 글로 바꾸고 추천 답변과 텍스트 기반 피드백을 만드는 데 사용합니다. AI 결과는 틀릴 수 있으며, 발음이나 억양을 평가하지 않습니다.` },
     { title: '앱 서버 보관', body: '서비스 처리 중 녹음은 메모리에서 사용하고 파일이나 데이터베이스에 보관하지 않습니다. 별도의 무료 베타 참여에 동의한 경우에는 질문·전사 텍스트·생성 결과·학습 반응의 평가용 사본을 보관합니다. 음성 원본은 평가 사본에 포함하지 않습니다. 기본 보관 기간은 180일이며 설정에서 베타 참여를 철회하면 평가 사본을 삭제합니다. 접속 코드를 확인하기 위한 정보, 사용량, 요청 구분 번호·처리 시각·결과 등 운영 정보는 보관합니다. 진단 로그에는 처리 시간·오류 종류·사용량 등이 남으며, 녹음·문장·접속 코드 원문은 기록하지 않습니다.' },
     { title: '기기 저장', body: '저장한 녹음, 이야기와 전사문, 추천 답변·연습 대본, 읽기 횟수, 다시 말하기 기록과 피드백, 주제 설정은 이 기기에 보관합니다. AI 처리를 요청하면 필요한 자료의 사본이 전송됩니다. 기기 간 동기화와 앱 안의 전체 데이터 삭제 기능은 없습니다. Android 설정에서 앱 데이터를 지우거나 앱을 삭제하면 기기의 저장 자료가 삭제됩니다. 이 작업은 이미 전송된 제공업체의 자료를 삭제하는 기능이 아닙니다.' },

@@ -23,7 +23,7 @@ test('failed activation and secure storage failure do not claim success or fall 
 });
 test('expiry updates secure credential status and uses learner-facing error', async () => {
   const reject = jest.fn(async () => {}), transport = new GatewayTransport({ gatewayBaseUrl: ACTIVATION_ORIGIN, onAccessRejected: reject });
-  await expect(transport.decode(401, JSON.stringify({ error_code: 'AUTH_EXPIRED' }))).rejects.toThrow('베타 이용 기간');
+  await expect(transport.decode(401, JSON.stringify({ error_code: 'AUTH_EXPIRED' }))).rejects.toThrow('이용 권한을 확인하지 못했어요');
   expect(reject).toHaveBeenCalledWith('invalid');
 });
 test('manual code component is guarded by intentional developer entry; APK contains verified HTTPS filter only', () => {

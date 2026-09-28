@@ -1,5 +1,13 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P5 Play zero-input authorization (2026-09-28)
+
+`PlayIntegrityModule`은 앱 설치별 무작위 `jmi_` 식별자를 앱 전용 SharedPreferences에 보존하고, Gateway가 발급한 256-bit nonce로 classic Play Integrity token을 요청한다. 클라이언트의 `playAccessService`는 로컬 bearer가 없을 때 challenge와 verify 두 요청을 한 번만 실행하고, 성공한 `jmb_` credential을 기존 Keystore AES-GCM 저장소에 넣는다. `GatewayTransport`의 모든 AI/베타 API는 같은 credential 경계를 사용한다.
+
+Gateway는 Google 서비스 계정 JWT로 `playintegrity` OAuth scope를 얻고 `decodeIntegrityToken`을 호출한다. 서버 정책은 nonce/요청 package/freshness, `PLAY_RECOGNIZED`, verdict package, Play App Signing certificate digest, `versionCode >= 15`, `LICENSED`를 검사한다. challenge는 5분·1회성이고 nonce/install ID는 해시만 저장한다. install session은 폐기·만료 가능하며 재검증 시 token만 회전하고 quota와 참여 상태는 유지한다. 폐기된 install은 자동 재발급하지 않는다. `/activate`는 제거하지 않았지만 정상 Play 경로에서 호출하지 않는다.
+
+첫 AI 제출의 기존 Pre-AI 고지에는 무료 내부 베타 참여 안내가 함께 표시되고, 확인 뒤 서버 consent를 자동 기록한다. 따라서 인증 UI를 새로 추가하지 않으면서 데이터 처리 고지와 beta consent를 모두 유지한다. 일반 권한 실패 문구는 초대 링크/코드를 언급하지 않는다. 자세한 구현·검증 및 남은 실제 Play 수용 조건은 [09B-A 보고서](P5_PLAY_ZERO_INPUT_AUTH_09B_A.md)를 따른다.
+
 ## 현재 Closed Beta 경로 — P5-MVP-09A
 
 - 모델 설정: `src/config/aiModels.ts`; 신규 답변은 ASR → Terra 1-pass → 로컬 transaction → 서버 완료 확인. 정상 경로의 PracticeAnalysis는 제거, 역사 데이터는 유지.
