@@ -28,7 +28,8 @@ export function validatePlayIntegrityVerdict(verdict: PlayIntegrityVerdict, expe
     && app?.appRecognitionVerdict==='PLAY_RECOGNIZED' && app?.packageName===policy.packageName
     && Number.isSafeInteger(version) && version>=policy.minimumVersionCode
     && (app?.certificateSha256Digest||[]).includes(certificateBase64url(policy.certificateSha256))
-    && verdict.accountDetails?.appLicensingVerdict==='LICENSED';
+    && verdict.accountDetails?.appLicensingVerdict==='LICENSED'
+    && (verdict.deviceIntegrity?.deviceRecognitionVerdict||[]).includes('MEETS_DEVICE_INTEGRITY');
 }
 
 interface ServiceAccountCredentials { client_email:string; private_key:string; token_uri?:string }

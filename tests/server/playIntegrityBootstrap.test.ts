@@ -44,6 +44,7 @@ test.each([
   ['wrong package',(n:string)=>({...validVerdict(n),appIntegrity:{...validVerdict(n).appIntegrity,packageName:'com.attacker.app'}})],
   ['wrong signer',(n:string)=>({...validVerdict(n),appIntegrity:{...validVerdict(n).appIntegrity,certificateSha256Digest:['wrong']}})],
   ['obsolete v14',(n:string)=>({...validVerdict(n),appIntegrity:{...validVerdict(n).appIntegrity,versionCode:'14'}})],
+  ['untrusted device',(n:string)=>({...validVerdict(n),deviceIntegrity:{deviceRecognitionVerdict:[]}})],
 ])('invalid Play attestation is denied: %s',async(_label,make)=>{
   verdict=make;const result=await bootstrap();expect(result.response.status).toBe(403);expect(result.body.error_code).toBe('PLAY_VERIFICATION_FAILED');
 });
