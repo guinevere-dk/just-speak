@@ -87,12 +87,21 @@ Reduced-motion state disables letter-by-letter and scale animation. The saved su
 
 This milestone does not add pronunciation/accent/grammar scores, OPIc prediction, model routing, fine-tuning, audio upload, Golden Set automation, analytics, gamification, per-card reactions, or forced reveal for historical answers. It does not redesign unrelated screens or change 09C consent, privacy, Play Integrity, quota, authentication, revocation, or export semantics. Render deployment and Google Play publication are outside this checkpoint.
 
+## Local validation checkpoint
+
+- TypeScript: pass.
+- Jest: 75 suites passed; 822 tests passed and 2 were skipped.
+- Focused fixture QA: 3, 6, and 10 cards; long transcript; unique, missing, and ambiguous source; short and long coaching content; large font; reduced motion; and 320dp/Flip-class, 411dp, and wide layouts.
+- The 320dp resumed reveal keeps the recommendation, explanation, final CTA, transcript context, and bottom navigation within their safe regions.
+- Gateway package: artifact `13d63350555d5b03202130cd6d0f85093497ee880193c306a593478973c8977a`; runtime check passed on Node 24.15.0 from implementation revision `dfa67cc27d5e39251b48a1b01768a0583fe6a73f`.
+- Real implementation calls: ASR 0, AnswerGeneration 0, PracticeAnalysis 0.
+
 ## Prepared Play artifact
 
 - Package: `com.justspeak.app`
 - Version: `1.0.0-beta.5-play.6` (`versionCode 18`)
 - AAB: `.local-beta/09d-e/play-aab/VERORY-internal-v18.aab`
-- SHA-256: recorded after the signed candidate build
+- SHA-256: `BC762165D0C6DC1F46C319951C2174E4AA08E5BB4E38BB4BB0907F659519992B`
 - Upload certificate SHA-256: `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`
 - Debuggable: `false`
 - Published: no; the live v17 Internal Testing and Render deployment are unchanged
