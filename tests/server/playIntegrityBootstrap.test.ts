@@ -41,7 +41,7 @@ test('valid Play-recognized licensed v15 bootstrap automatically issues an insta
   expect(diagnostics.map(entry=>entry.stage)).toEqual(['challenge_issued','token_received','challenge_validated','google_decode_succeeded','verdict_validated','credential_issued']);
   expect(diagnostics.find(entry=>entry.stage==='verdict_validated')).toMatchObject({packageName:PLAY_PACKAGE_NAME,versionCode:'15',
     appRecognitionVerdict:'PLAY_RECOGNIZED',appLicensingVerdict:'LICENSED',deviceRecognitionVerdict:['MEETS_DEVICE_INTEGRITY'],
-    nonceMatch:true,timestampFresh:true,internalFailureCode:null});
+    nonceMatch:true,noncePresence:'PRESENT',nonceRelation:'EXACT',requestHashPresent:false,timestampFresh:true,internalFailureCode:null});
   expect(logs.join('\n')).not.toContain(integrityToken);expect(logs.join('\n')).not.toContain(result.body.credential);
 });
 
@@ -51,6 +51,16 @@ test('Google decode failures log only sanitized HTTP and internal codes',async()
   const entry=logs.map(line=>JSON.parse(line)).find(value=>value.stage==='google_decode_failed');
   expect(entry).toMatchObject({googleHttpStatus:403,googleErrorCode:'PERMISSION_DENIED',internalFailureCode:'PLAY_TOKEN_DECODE_FAILED'});
   expect(logs.join('\n')).not.toContain(integrityToken);
+});
+
+test('nonce diagnostics distinguish a missing classic nonce from a standard request hash without logging either value',async()=>{
+  verdict=n=>{const value=validVerdict(n);value.requestDetails={requestPackageName:PLAY_PACKAGE_NAME,
+    requestHash:'synthetic-request-hash',timestampMillis:String(now.getTime())};return value;};
+  const result=await bootstrap();expect(result.response.status).toBe(403);
+  const entry=logs.map(line=>JSON.parse(line)).find(value=>value.stage==='verdict_validated');
+  expect(entry).toMatchObject({nonceMatch:false,noncePresence:'MISSING',nonceRelation:'MISSING',requestHashPresent:true,
+    internalFailureCode:'NONCE_MISMATCH'});
+  expect(logs.join('\n')).not.toContain('synthetic-request-hash');
 });
 
 test.each([

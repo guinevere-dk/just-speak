@@ -5,7 +5,7 @@ export const PLAY_APP_SIGNING_SHA256 = 'CF31291854BE72B363C2CA93D7E164C37FFC797E
 export const PLAY_MIN_VERSION_CODE = 15;
 
 export interface PlayIntegrityVerdict {
-  requestDetails?: { requestPackageName?: string; nonce?: string; timestampMillis?: string };
+  requestDetails?: { requestPackageName?: string; nonce?: string; requestHash?: string; timestampMillis?: string };
   appIntegrity?: { appRecognitionVerdict?: string; packageName?: string; certificateSha256Digest?: string[]; versionCode?: string };
   accountDetails?: { appLicensingVerdict?: string };
   deviceIntegrity?: { deviceRecognitionVerdict?: string[] };
@@ -23,7 +23,8 @@ export interface PlayIntegrityEvaluation {
     packageName: string|null; versionCode: string|null; appRecognitionVerdict: string|null;
     appLicensingVerdict: string|null; deviceRecognitionVerdict: string[]; timestampAgeMs: number|null;
     timestampFresh: boolean; nonceMatch: boolean; requestPackageMatch: boolean; appPackageMatch: boolean;
-    certificateMatch: boolean;
+    certificateMatch: boolean; noncePresence: 'PRESENT'|'MISSING'; requestHashPresent: boolean;
+    nonceRelation: 'EXACT'|'EQUIVALENT_BASE64URL'|'DOUBLE_ENCODED'|'DIFFERENT'|'MISSING';
   };
 }
 export const defaultPlayIntegrityPolicy = (): PlayIntegrityPolicy => ({ packageName:PLAY_PACKAGE_NAME,
@@ -34,6 +35,16 @@ const certificateBase64url = (hex: string) => Buffer.from(hex, 'hex').toString('
 const safeLabel = (value: unknown): string|null => typeof value==='string'&&/^[A-Z0-9_]{1,64}$/.test(value)?value:null;
 const safePackage = (value: unknown): string|null => typeof value==='string'&&/^[A-Za-z0-9._]{1,255}$/.test(value)?value:null;
 const safeVersion = (value: unknown): string|null => typeof value==='string'&&/^\d{1,10}$/.test(value)?value:null;
+const nonceRelation=(actual:unknown,expected:string):PlayIntegrityEvaluation['sanitized']['nonceRelation']=>{
+  if(typeof actual!=='string')return'MISSING';
+  if(actual===expected)return'EXACT';
+  if(actual===Buffer.from(expected,'utf8').toString('base64url'))return'DOUBLE_ENCODED';
+  try{
+    if(/^[A-Za-z0-9_-]+={0,2}$/.test(actual)&&Buffer.from(actual,'base64url').equals(Buffer.from(expected,'base64url')))
+      return'EQUIVALENT_BASE64URL';
+  }catch{/* Malformed decoded fields remain different. */}
+  return'DIFFERENT';
+};
 export function evaluatePlayIntegrityVerdict(verdict: PlayIntegrityVerdict, expectedNonce: string,
   policy: PlayIntegrityPolicy, now=Date.now()): PlayIntegrityEvaluation {
   const details=verdict.requestDetails,app=verdict.appIntegrity,timestamp=Number(details?.timestampMillis),version=Number(app?.versionCode);
@@ -43,9 +54,12 @@ export function evaluatePlayIntegrityVerdict(verdict: PlayIntegrityVerdict, expe
   const appPackageMatch=app?.packageName===policy.packageName;
   const certificateMatch=(app?.certificateSha256Digest||[]).includes(certificateBase64url(policy.certificateSha256));
   const deviceRecognitionVerdict=(verdict.deviceIntegrity?.deviceRecognitionVerdict||[]).map(safeLabel).filter((v):v is string=>Boolean(v));
+  const noncePresence:PlayIntegrityEvaluation['sanitized']['noncePresence']=typeof details?.nonce==='string'?'PRESENT':'MISSING';
+  const requestHashPresent=typeof details?.requestHash==='string';
   const sanitized={packageName:safePackage(app?.packageName)||safePackage(details?.requestPackageName),versionCode:safeVersion(app?.versionCode),
     appRecognitionVerdict:safeLabel(app?.appRecognitionVerdict),appLicensingVerdict:safeLabel(verdict.accountDetails?.appLicensingVerdict),
-    deviceRecognitionVerdict,timestampAgeMs,timestampFresh,nonceMatch,requestPackageMatch,appPackageMatch,certificateMatch};
+    deviceRecognitionVerdict,timestampAgeMs,timestampFresh,nonceMatch,requestPackageMatch,appPackageMatch,certificateMatch,
+    noncePresence,requestHashPresent,nonceRelation:nonceRelation(details?.nonce,expectedNonce)};
   let code:PlayIntegrityDiagnosticCode='VERDICT_VALID';
   if(!requestPackageMatch||!appPackageMatch)code='PACKAGE_MISMATCH';
   else if(!nonceMatch)code='NONCE_MISMATCH';
