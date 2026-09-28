@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P5-MVP-09B-A VERORY Play Internal continuation (2026-09-28)
+
+브랜드를 `VERORY`로 확정하고 package/applicationId `com.justspeak.app` 및 기존 DKSoft Play App Signing 연속성을 유지했다. versionCode 14 (`1.0.0-beta.5-play.2`)는 개발자 전용 Internal testing에 게시되어 내부 테스터에게 제공 중이며, v13은 교체된 역사 버전으로 보존된다. 기본 Store listing의 앱 이름 `VERORY`는 draft에 저장했다. MOCK ON / LIVE OFF / 실추론 0, assetlinks 200, 타입·집중·전체 테스트와 AAB 보안 검사를 통과했다. 최종 PASS는 사용자가 돌아온 뒤 격리된 Play 환경에서 실제 Play 설치·Verified App Link·zero-input activation·Pre-AI 고지를 확인할 때까지 보류한다. 상세: [VERORY Play Internal continuation](P5_PLAY_INTERNAL_BRANDING_CONTINUATION.md).
+
 ## P5-MVP-09A Closed Beta 준비 (2026-09-27)
 
 현재 canonical 신규 답변 경로는 gpt-transcribe → gpt-5.6-terra 1-pass → 로컬 저장이다. 중복 PracticeAnalysis 호출을 제거했고, 반복 연습은 NO AI다. 참여 약관 v1/명시적 동의, 서버 총 50회 성공 원장, 음성을 제외한 평가 풀, thumbs/연습 집계, 철회와 보존기간 삭제를 추가했다. 제품은 MOCK / LIVE OFF이며 외부 테스터는 시작하지 않았다. 상세 구현·검증·후속 차단 조건은 [09A 보고서](P5_CLOSED_BETA_EVALUATION_PIPELINE_09A.md)를 따른다. 아래 문단들은 이전 단계의 역사 기록이다.
