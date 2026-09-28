@@ -46,10 +46,15 @@ test('new reveal persists started/progress, does not complete on leaving, and co
 });
 
 test('reveal UI is transcript-first, mandatory, resumable, and has no bypass control', () => {
-  const source = readFileSync('src/features/notes/FeedbackRevealGate.tsx','utf8');
+  const gate = readFileSync('src/features/notes/FeedbackRevealGate.tsx','utf8');
+  const transcriptStage = readFileSync('src/features/notes/TranscriptStage.tsx','utf8');
+  const floatingCard = readFileSync('src/features/notes/FloatingCoachingCard.tsx','utf8');
+  const source = `${gate}\n${transcriptStage}\n${floatingCard}`;
   for (const contract of ['내가 이렇게 말했어요','피드백 보기','연습 대본 보기','feedback-reveal-prev','feedback-reveal-next','saveFeedbackRevealProgress','completeFeedbackReveal']) expect(source).toContain(contract);
   expect(source).not.toMatch(/건너뛰기|모두 보기|view all/i);
-  expect(source.indexOf('내가 이렇게 말했어요')).toBeLessThan(source.indexOf('feedback-reveal-card'));
+  expect(gate.indexOf('<TranscriptStage')).toBeLessThan(gate.indexOf('<FloatingCoachingCard'));
+  expect(transcriptStage).toContain('transcript-persistent-stage');
+  expect(floatingCard).toContain('floating-coaching-card');
 });
 
 test('normal answer note places practice script before persistent atomic feedback after reveal', () => {

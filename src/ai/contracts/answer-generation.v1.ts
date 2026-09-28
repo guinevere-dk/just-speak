@@ -249,13 +249,13 @@ function validateCoachingOutput(output: any, errors: string[], request?: AnswerG
       cards.some((card: any) => typeof card?.message_ko === 'string' && card.message_ko.includes(output.answer.trim())))
     errors.push('practice script must not be repeated wholesale in a feedback card');
   const expressions = output.expressions;
-  if (!Array.isArray(expressions) || expressions.length < 1 || expressions.length > 3) errors.push('expressions must contain 1–3 takeaways');
+  // Repertoire quality is soft: the gateway may omit weak sentence-like or
+  // ungrounded items without rejecting the otherwise useful generation.
+  if (!Array.isArray(expressions) || expressions.length > 3) errors.push('expressions must contain at most 3 takeaways');
   else expressions.forEach((expression: any, i: number) => {
     if (!expression || Object.keys(expression).some(key => !['english_expression','meaning_ko','usage_example','source_type'].includes(key)) ||
       !['english_expression','meaning_ko','usage_example'].every(key => typeof expression[key] === 'string' && expression[key].trim()) ||
       !['user_actual_expression','ai_suggested_expression'].includes(expression.source_type)) errors.push(`expressions[${i}] is invalid`);
-    else if (typeof output.answer === 'string' && !output.answer.includes(expression.usage_example))
-      errors.push(`expressions[${i}].usage_example must appear verbatim in answer`);
   });
   if (output.telemetry) errors.push(...validateTelemetryLog(output.telemetry).errors.map(e => `telemetry: ${e}`));
   return { valid: errors.length === 0, errors };

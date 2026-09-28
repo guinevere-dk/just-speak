@@ -29,11 +29,19 @@ test.each([
     { original: ['I live'], improved: 'I live near work.', reason_ko: '자연스럽게' }] }] }), 'schema_parse', 'CORRECTION_FIELD'],
   ['too many expressions', envelope({ ...valid(), expressions: Array.from({ length: 4 }, () => valid().expressions[0]) }), 'schema_parse', 'EXPRESSIONS_COUNT'],
   ['unsupported schema', envelope({ ...valid(), schema_version: '9.0' }), 'unsupported_schema_version', 'SCHEMA_VERSION_UNSUPPORTED'],
-  ['example absent from script', envelope({ ...valid(), expressions: [{ ...valid().expressions[0], usage_example: 'PRIVATE_EXAMPLE' }] }), 'semantic_validation', 'EXAMPLE_NOT_IN_SCRIPT'],
 ] as const)('%s has a safe processing stage', (_name, raw, stage, code) => {
   const result = processAnswerGenerationResponse(raw, request);
   expect(result.diagnostic).toMatchObject({ failure_stage: stage, issues: [{ code }] });
   expect(JSON.stringify(result.diagnostic)).not.toMatch(/PRIVATE_MISSING_QUOTE|PRIVATE_EXAMPLE|I live near work/);
+});
+
+test('an unmatched repertoire example is omitted as a soft quality issue without rejecting the answer', () => {
+  const result = processAnswerGenerationResponse(envelope({ ...valid(), expressions: [
+    { ...valid().expressions[0], usage_example: 'PRIVATE_EXAMPLE' },
+  ] }), request);
+  expect(result.diagnostic).toBeUndefined();
+  expect(result.output?.expressions).toEqual([]);
+  expect(result.softQualityIssues).toEqual([{ code: 'REPERTOIRE_EXPRESSION_NOT_IN_EXAMPLE', path: 'expressions[0]' }]);
 });
 
 test('an unmatched correction quote preserves a valid result and delegates optional highlighting to the client', () => {

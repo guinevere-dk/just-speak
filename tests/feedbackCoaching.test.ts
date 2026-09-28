@@ -52,7 +52,7 @@ test.each(fixtures)('$name produces a valid content-driven coaching structure', 
   expect(output).not.toHaveProperty('score');
 });
 
-test('off-question diagnosis is first; filler, invented example, score and excessive corrections are rejected', () => {
+test('off-question diagnosis is first; structural violations are rejected while weak repertoire stays soft', () => {
   const base = {
     schema_version: '1.1', status: 'ready', question_alignment: 'needs_redirect',
     answer: 'We take our dog to a cafe.',
@@ -61,7 +61,7 @@ test('off-question diagnosis is first; filler, invented example, score and exces
   };
   expect(validateAnswerGenerationOutput({ ...base, feedback_cards: [message('next_practice', '다시 해 봐요.')] }).valid).toBe(false);
   expect(validateAnswerGenerationOutput({ ...base, feedback_cards: [message('core_diagnosis', ' ')] }).valid).toBe(false);
-  expect(validateAnswerGenerationOutput({ ...base, expressions: [example('Invented sentence.', 'take our dog', '데려가다')] }).valid).toBe(false);
+  expect(validateAnswerGenerationOutput({ ...base, expressions: [example('Invented sentence.', 'take our dog', '데려가다')] }).valid).toBe(true);
   expect(validateAnswerGenerationOutput({ ...base, score: 3 }).valid).toBe(false);
   expect(validateAnswerGenerationOutput({ ...base, feedback_cards: [message('story_flow', `중복: ${base.answer}`)] }).valid).toBe(false);
   expect(validateAnswerGenerationOutput({ ...base, feedback_cards: [{ type: 'corrections', title_ko: '교정', corrections:
@@ -90,7 +90,7 @@ test.each([
   ['whole day at home: diagnose routine drift without fiction', [/materially drifts from the question/, /core_diagnosis card FIRST/, /Do not fabricate a missing event/]],
   ['dog and fur: recover uncertain mixed-language intent', [/If Korean, self-correction, or a searched-for word/, /intent_recovery card with clear uncertainty/, /Never claim certainty/]],
   ['past honeymoon trip: spoken narrative with selective tense fixes', [/specific anecdotes/, /tense, direct translation/, /rich may use slightly richer vocabulary/, /must remain idiomatic spoken English/]],
-  ['technology comparison: elevate reversal and reject calques', [/main comparison, conclusion, or timeline says the opposite/, /FIRST feedback card MUST normally be a specific core_diagnosis/, /Reject awkward calques/, /worth memorizing/]],
+  ['technology comparison: elevate reversal and reject calques', [/main comparison, conclusion, or timeline says the opposite/, /FIRST feedback card MUST normally be a specific core_diagnosis/, /awkward calques/, /worth remembering/]],
 ] as const)('%s is represented in the coaching contract', (_case, principles) => {
   for (const principle of principles) expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(principle);
 });
@@ -101,7 +101,7 @@ test.each([
   ['the final script is consistent as a whole', [/read the WHOLE practice script as one answer/, /direct contradictions/, /reversed comparison direction/, /incompatible timelines/, /phone\/technology claims/, /tense\/time claims that change meaning/, /omit or generalize the uncertain detail/]],
   ['central reversal precedes correction without forcing ordinary diagnoses', [/FIRST feedback card MUST normally be a specific core_diagnosis/, /Do not bury it only in corrections/, /Do not add a core_diagnosis for ordinary grammar errors/]],
   ['spoken simplicity applies at both levels', [/more common everyday spoken phrase/, /shorter, easier to retrieve under speaking pressure/, /Requested Style simple strongly favors high-frequency conversational chunks/, /rich may use slightly richer vocabulary/, /must remain idiomatic spoken English/]],
-  ['takeaways follow the final script and remain reusable', [/Finalize the truthful, natural practice script FIRST/, /reasonably compact, memorable chunks/, /reusable across other spoken answers/, /worth memorizing/, /Never keep bad wording in the script to supply an expression/]],
+  ['takeaways follow the final script and remain reusable', [/Finalize the truthful, natural practice script FIRST/, /short, natural, reusable SPOKEN chunk/, /several unrelated speaking topics/, /worth remembering/, /Never keep bad wording in the script merely to supply an expression/]],
 ] as const)('%s has an explicit prompt rule', (_behavior, principles) => {
   for (const principle of principles) expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(principle);
 });

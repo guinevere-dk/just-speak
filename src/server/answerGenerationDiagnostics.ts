@@ -1,4 +1,5 @@
 import { AnswerGenerationOutput, AnswerGenerationRequest, validateAnswerGenerationOutput } from '../ai/contracts';
+import { normalizeRepertoireExpressions } from './repertoireQuality';
 
 export type AnswerFailureStage = 'http_provider' | 'missing_model_content' | 'json_parse' |
   'schema_parse' | 'semantic_validation' | 'unsupported_schema_version' | 'unexpected_provider_envelope';
@@ -15,6 +16,8 @@ export interface AnswerDiagnostic {
 export interface AnswerProcessingResult {
   output?: AnswerGenerationOutput;
   diagnostic?: AnswerDiagnostic;
+  /** Non-fatal, content-free repertoire cleanup signals for evaluation only. */
+  softQualityIssues?: AnswerDiagnosticIssue[];
   raw_model_content?: string;
   usage?: { input_tokens?: number; output_tokens?: number; cached_tokens?: number };
 }
@@ -98,8 +101,8 @@ export function processAnswerGenerationResponse(body: string, request: AnswerGen
     });
   }
   if (!Array.isArray(parsed.expressions)) shape.push(issue('EXPRESSIONS_TYPE', 'expressions', 'array', parsed.expressions));
-  else if (parsed.expressions.length < 1 || parsed.expressions.length > 3)
-    shape.push(issue('EXPRESSIONS_COUNT', 'expressions', '1–3 items', parsed.expressions));
+  else if (parsed.expressions.length > 3)
+    shape.push(issue('EXPRESSIONS_COUNT', 'expressions', '0–3 structurally valid items', parsed.expressions));
   else parsed.expressions.forEach((expression, i) => {
     if (!object(expression)) { shape.push(issue('EXPRESSION_TYPE', `expressions[${i}]`, 'object', expression)); return; }
     for (const key of ['english_expression', 'meaning_ko', 'usage_example'])
@@ -110,17 +113,20 @@ export function processAnswerGenerationResponse(body: string, request: AnswerGen
   });
   if (shape.length) return fail('schema_parse', shape.slice(0, 12), content, usage);
 
+  const repertoire = normalizeRepertoireExpressions(
+    parsed.answer as string,
+    parsed.expressions as NonNullable<AnswerGenerationOutput['expressions']>,
+  );
   const output: AnswerGenerationOutput = { schema_version: '1.1', status: 'ready', answer: parsed.answer as string,
     question_alignment: parsed.question_alignment as 'on_question' | 'needs_redirect',
     feedback_cards: parsed.feedback_cards as AnswerGenerationOutput['feedback_cards'],
-    expressions: parsed.expressions as AnswerGenerationOutput['expressions'],
+    expressions: repertoire.expressions,
     provider_metadata: { provider: 'openai', model, style: request.requestedStyle } };
   const validation = validateAnswerGenerationOutput(output, request);
   if (!validation.valid) {
     // The validator can embed user quotes in its error strings. Map them to fixed codes only.
     const issues = validation.errors.slice(0, 12).map(error => {
       if (error.includes('.original is not in user speech')) return issue('QUOTE_NOT_IN_USER_SPEECH', 'feedback_cards[].corrections[].original');
-      if (error.includes('.usage_example must appear verbatim')) return issue('EXAMPLE_NOT_IN_SCRIPT', 'expressions[].usage_example');
       if (error.includes('off-question feedback must start')) return issue('QUESTION_DRIFT_NOT_FIRST', 'feedback_cards[0].type');
       if (error.includes('at most one next-practice')) return issue('NEXT_PRACTICE_COUNT', 'feedback_cards');
       if (error.includes('practice script must not be repeated wholesale')) return issue('SCRIPT_DUPLICATED_IN_CARD', 'feedback_cards[].message_ko');
@@ -129,5 +135,6 @@ export function processAnswerGenerationResponse(body: string, request: AnswerGen
     const semantic = issues.every(entry => entry.code !== 'CONTRACT_VALIDATION');
     return fail(semantic ? 'semantic_validation' : 'schema_parse', issues, content, usage);
   }
-  return { output, raw_model_content: content, usage };
+  return { output, raw_model_content: content, usage,
+    softQualityIssues: repertoire.issues.map(entry => issue(entry.code, `expressions[${entry.index}]`)) };
 }

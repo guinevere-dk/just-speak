@@ -1,28 +1,37 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { AnswerGenerationOutput } from '../../ai/contracts';
 import { IDatabase } from '../../data/databaseInterface';
 import { completeFeedbackReveal, getFeedbackRevealState, saveFeedbackRevealProgress, startFeedbackReveal } from '../../services/feedbackRevealService';
 import { ActionButton, Icon, ui } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
-import { AtomicFeedbackBody } from './FeedbackContent';
 import { matchTranscriptSource, normalizeFeedbackToAtomicItems } from './atomicFeedback';
+import { FloatingCoachingCard } from './FloatingCoachingCard';
+import { revealStageLayout } from './feedbackRevealLayout';
+import { TranscriptStage } from './TranscriptStage';
 
 type GateMode = 'loading' | 'legacy' | 'intro' | 'feedback' | 'complete';
 
-export function FeedbackRevealGate({ db, recordId, transcript, answer, children }: React.PropsWithChildren<{
+export function FeedbackRevealGate({ db, recordId, transcript, answer, onRevealFocus, children }: React.PropsWithChildren<{
   db: IDatabase;
   recordId: string;
   transcript: string;
   answer: AnswerGenerationOutput | null;
+  /** Brings the persistent stage into the parent viewport once, never per card. */
+  onRevealFocus?: (contentOffsetY: number, animated: boolean) => void;
 }>) {
   const items = useMemo(() => normalizeFeedbackToAtomicItems(answer), [answer]);
   const [mode, setMode] = useState<GateMode>('loading');
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [highlightVisible, setHighlightVisible] = useState(false);
+  const [cardHeight, setCardHeight] = useState(0);
+  const [stageY, setStageY] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
+  const stageFocused = useRef(false);
   const cardAnim = useRef(new Animated.Value(1)).current;
-  const transcriptScroll = useRef<ScrollView | null>(null);
+  const { height, fontScale } = useWindowDimensions();
+  const layout = revealStageLayout(height, fontScale);
 
   useEffect(() => {
     let mounted = true;
@@ -40,101 +49,134 @@ export function FeedbackRevealGate({ db, recordId, transcript, answer, children 
     return () => { mounted = false; subscription?.remove(); };
   }, [db, recordId, items.length]);
 
+  useEffect(() => {
+    if (stageFocused.current || stageY === null || reducedMotion === null || (mode !== 'intro' && mode !== 'feedback')) return;
+    stageFocused.current = true;
+    onRevealFocus?.(Math.max(0, stageY - space.sm), !reducedMotion);
+  }, [mode, onRevealFocus, reducedMotion, stageY]);
+
   const current = items[index];
   const match = current ? matchTranscriptSource(transcript, current.sourceQuote) : null;
 
   useEffect(() => {
-    if (mode !== 'feedback') return;
-    if (reducedMotion === null) return;
+    if (mode !== 'feedback' || reducedMotion === null || !current) return;
     cardAnim.stopAnimation();
-    if (match && transcript.length > 0) {
-      const ratio = match.start / transcript.length;
-      transcriptScroll.current?.scrollTo({ y: Math.max(0, ratio * 220 - 40), animated: !reducedMotion });
+    setHighlightVisible(true);
+    if (reducedMotion) {
+      cardAnim.setValue(1);
+      setBusy(false);
+      return;
     }
-    if (reducedMotion) { cardAnim.setValue(1); return; }
     cardAnim.setValue(0);
-    Animated.timing(cardAnim, { toValue: 1, duration: 180, useNativeDriver: true }).start();
-  }, [cardAnim, index, match?.start, mode, reducedMotion, transcript.length]);
+    Animated.sequence([
+      Animated.delay(70),
+      Animated.timing(cardAnim, { toValue: 0.72, duration: 130, useNativeDriver: true }),
+      Animated.timing(cardAnim, { toValue: 1, duration: 70, useNativeDriver: true }),
+    ]).start(() => setBusy(false));
+  }, [cardAnim, current?.key, index, mode, reducedMotion]);
 
   if (mode === 'loading') return <View style={styles.loading} testID="feedback-reveal-loading"><ActivityIndicator color={colors.primary} /></View>;
   if (mode === 'legacy' || mode === 'complete') return <>{children}</>;
 
   const begin = async () => {
-    if (busy) return;
+    if (busy || !items.length) return;
     setBusy(true);
-    try { await startFeedbackReveal(db, recordId); setMode('feedback'); } finally { setBusy(false); }
+    try { await startFeedbackReveal(db, recordId); setMode('feedback'); }
+    catch { setBusy(false); }
   };
-  const previous = async () => {
-    if (busy || index <= 0) return;
-    const next = index - 1; setIndex(next);
-  };
-  const next = async () => {
-    if (busy || index >= items.length - 1) return;
-    const nextIndex = index + 1;
+
+  const exitCurrentCard = () => new Promise<void>(resolve => {
+    if (reducedMotion) { cardAnim.setValue(0); resolve(); return; }
+    Animated.timing(cardAnim, { toValue: 0, duration: 90, useNativeDriver: true }).start(() => resolve());
+  });
+
+  const moveTo = async (nextIndex: number, persist: boolean) => {
+    if (busy || nextIndex < 0 || nextIndex >= items.length) return;
     setBusy(true);
-    try { await saveFeedbackRevealProgress(db, recordId, nextIndex); setIndex(nextIndex); } finally { setBusy(false); }
+    try {
+      await exitCurrentCard();
+      setHighlightVisible(false);
+      if (persist) await saveFeedbackRevealProgress(db, recordId, nextIndex);
+      setIndex(nextIndex);
+    } catch {
+      cardAnim.setValue(1);
+      setHighlightVisible(true);
+      setBusy(false);
+    }
   };
+
   const finish = async () => {
     if (busy) return;
     setBusy(true);
-    try { await completeFeedbackReveal(db, recordId, Math.max(0, items.length - 1)); setMode('complete'); } finally { setBusy(false); }
+    try {
+      await exitCurrentCard();
+      setHighlightVisible(false);
+      await completeFeedbackReveal(db, recordId, Math.max(0, items.length - 1));
+      setMode('complete');
+    } catch {
+      cardAnim.setValue(1);
+      setHighlightVisible(true);
+      setBusy(false);
+    }
   };
 
-  return <View style={styles.wrap} testID="mandatory-feedback-reveal">
-    <View style={styles.transcriptSection}>
-      <Text style={styles.eyebrow}>내가 이렇게 말했어요</Text>
-      <ScrollView ref={transcriptScroll} style={styles.transcriptPanel} contentContainerStyle={styles.transcriptContent}
-        nestedScrollEnabled accessibilityLabel={`내가 말한 내용. ${transcript}`}>
-        <Text style={styles.transcriptText}>
-          {match ? <>
-            {transcript.slice(0, match.start)}
-            <Text style={styles.highlight}>{transcript.slice(match.start, match.end)}</Text>
-            {transcript.slice(match.end)}
-          </> : transcript}
-        </Text>
-      </ScrollView>
-    </View>
+  const reservedBottom = mode === 'feedback'
+    ? Math.min(layout.cardMaxHeight, Math.max(190, cardHeight || Math.round(layout.cardMaxHeight * 0.82))) + space.lg
+    : 190;
+
+  return <View style={[styles.revealStage, { height: layout.stageHeight }]} testID="mandatory-feedback-reveal"
+    onLayout={event => setStageY(event.nativeEvent.layout.y)}>
+    <TranscriptStage
+      transcript={transcript}
+      match={match}
+      highlightVisible={mode === 'feedback' && highlightVisible}
+      activationKey={current?.key || 'intro'}
+      reducedMotion={Boolean(reducedMotion)}
+      bottomPadding={mode === 'feedback' ? layout.transcriptBottomPadding : 220}
+      reservedBottom={reservedBottom}
+    />
 
     {mode === 'intro' ? <View style={styles.introCard} testID="feedback-reveal-intro">
       <Icon name="message-circle" color={colors.ink} />
       <Text style={styles.introTitle}>말한 내용을 먼저 확인했어요</Text>
       <Text style={ui.muted}>이제 꼭 필요한 피드백을 한 가지씩 볼게요.</Text>
       <ActionButton label="피드백 보기" variant="primary" busy={busy} onPress={() => void begin()} testID="feedback-reveal-start" />
-    </View> : <>
-      <View style={styles.progressRow}>
-        <Text style={styles.progress} testID="feedback-reveal-progress">{items.length ? index + 1 : 0} / {items.length}</Text>
-      </View>
-      {current ? <Animated.View testID="feedback-reveal-card" style={[styles.card, { opacity: cardAnim,
-        transform: [{ translateY: cardAnim.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) },
-          { scale: cardAnim.interpolate({ inputRange: [0, 1], outputRange: [0.99, 1] }) }] }] }>
-        <Text style={styles.cardTitle}>{current.title}</Text>
-        <AtomicFeedbackBody item={current} />
-      </Animated.View> : <View style={styles.card}><Text style={ui.muted}>표시할 피드백이 없어요.</Text></View>}
-      <View style={styles.actions}>
-        {index > 0 ? <ActionButton label="이전" icon="chevron-left" variant="secondary" disabled={busy}
-          onPress={() => void previous()} testID="feedback-reveal-prev" /> : <View />}
-        {index < items.length - 1 ? <ActionButton label="다음" icon="chevron-right" variant="primary" busy={busy}
-          onPress={() => void next()} testID="feedback-reveal-next" /> : <ActionButton label="연습 대본 보기" icon="arrow-right"
-          variant="primary" busy={busy} onPress={() => void finish()} testID="feedback-reveal-finish" />}
-      </View>
-    </>}
+    </View> : null}
+
+    {mode === 'feedback' ? <>
+      <View pointerEvents="none" style={[styles.scrim, { height: reservedBottom + space.md }]} testID="feedback-reveal-soft-scrim" />
+      {current ? <FloatingCoachingCard
+        item={current}
+        index={index}
+        total={items.length}
+        hasMatchedSource={Boolean(match)}
+        animatedValue={cardAnim}
+        maxHeight={layout.cardMaxHeight}
+        busy={busy}
+        onPrevious={() => void moveTo(index - 1, false)}
+        onNext={() => void moveTo(index + 1, true)}
+        onFinish={() => void finish()}
+        onHeight={setCardHeight}
+      /> : <View style={styles.emptyCard}><Text style={ui.muted}>표시할 피드백이 없어요.</Text></View>}
+    </> : null}
   </View>;
 }
 
 const styles = StyleSheet.create({
   loading: { minHeight: 220, alignItems: 'center', justifyContent: 'center' },
-  wrap: { gap: space.lg, paddingBottom: space.xl },
-  transcriptSection: { gap: space.sm },
-  eyebrow: { ...type.heading, fontSize: 16, color: colors.ink },
-  transcriptPanel: { maxHeight: 260, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
-  transcriptContent: { padding: space.lg },
-  transcriptText: { ...type.body, color: colors.ink, lineHeight: 27 },
-  highlight: { backgroundColor: colors.soft, textDecorationLine: 'underline', textDecorationColor: colors.muted },
-  introCard: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: space.lg, gap: space.sm, backgroundColor: colors.surface },
+  revealStage: { position: 'relative', width: '100%', paddingBottom: space.sm },
+  introCard: {
+    position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm, zIndex: 2, elevation: 4,
+    borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: space.lg, gap: space.sm,
+    backgroundColor: colors.surface,
+  },
   introTitle: { ...type.subheading, color: colors.ink },
-  progressRow: { alignItems: 'center' },
-  progress: { ...type.small, fontWeight: '700', fontVariant: ['tabular-nums'], color: colors.ink },
-  card: { minHeight: 170, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: space.lg, gap: space.md, backgroundColor: colors.surface },
-  cardTitle: { ...type.subheading, color: colors.ink },
-  actions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
+  scrim: {
+    position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 1, borderRadius: radius.lg,
+    backgroundColor: 'rgba(20,20,20,0.045)',
+  },
+  emptyCard: {
+    position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm, padding: space.lg,
+    borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface,
+  },
 });

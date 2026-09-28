@@ -377,11 +377,21 @@ export function FeedbackCarousel({
   );
 }
 
-export function AtomicFeedbackBody({ item }: { item: AtomicFeedbackItem }) {
+export function AtomicFeedbackBody({
+  item,
+  showSourceQuote = true,
+  strikeSourceQuote = true,
+}: {
+  item: AtomicFeedbackItem;
+  /** Mandatory reveal uses the highlighted transcript as its canonical source. */
+  showSourceQuote?: boolean;
+  /** Unmatched reveal fallbacks are context, not redline/error markup. */
+  strikeSourceQuote?: boolean;
+}) {
   return item.sourceQuote || item.improvedExpression ? <View style={styles.atomicBody}>
-    {item.sourceQuote ? <View style={styles.atomicPair}>
+    {showSourceQuote && item.sourceQuote ? <View style={styles.atomicPair} testID="atomic-source-fallback">
       <Text style={styles.atomicLabel}>원문</Text>
-      <Text style={styles.originalQuote}>"{item.sourceQuote}"</Text>
+      <Text style={strikeSourceQuote ? styles.originalQuote : styles.sourceContext}>"{item.sourceQuote}"</Text>
     </View> : null}
     {item.improvedExpression ? <View style={styles.atomicPair}>
       <Text style={styles.atomicLabel}>추천</Text>
@@ -520,6 +530,10 @@ const styles = StyleSheet.create({
     ...type.small,
     color: colors.muted,
     textDecorationLine: 'line-through',
+  },
+  sourceContext: {
+    ...type.small,
+    color: colors.inkSubtle,
   },
   suggestedCorrection: {
     fontSize: 16,

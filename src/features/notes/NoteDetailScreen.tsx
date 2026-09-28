@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioPlayer } from 'expo-audio';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
 import { AnswerItem, getAnswerItems, getDefaultPracticeScript, getLearningExpressions, topicLabel } from '../../data/answerLearning';
 import { AnswerVersion, AudioAsset } from '../../domain/types';
@@ -31,6 +31,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
 
   const localGuard = useRef<LeaveGuard | null>(null), moving = useRef(false);
   const originalPlayer = useRef<AudioPlayer | null>(null);
+  const pageScroll = useRef<ScrollView | null>(null);
   const registerPractice = useCallback<RegisterLeaveGuard>(guard => { localGuard.current = guard; }, []);
   const current = items.find(item => item.id === learningRecordId) || (!learningRecordId ? items.find(item => item.note_id === noteId) : null);
 
@@ -179,7 +180,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
         </TouchableOpacity>
       </View>
 
-      <PageScroll key={current.id}>
+      <PageScroll key={current.id} scrollRef={pageScroll}>
         {/* Compact Context */}
         <View style={styles.questionHeader}>
           <Text style={styles.contextMeta}>
@@ -188,7 +189,9 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
           <Text style={styles.promptText}>{current.prompt_en}</Text>
         </View>
 
-        <FeedbackRevealGate db={db} recordId={current.id} transcript={current.transcript_raw} answer={answer}>
+        <FeedbackRevealGate db={db} recordId={current.id} transcript={current.transcript_raw} answer={answer}
+          onRevealFocus={(contentOffsetY, animated) => requestAnimationFrame(() =>
+            pageScroll.current?.scrollTo({ y: contentOffsetY, animated }))}>
 
         {/* ============================================================ */}
         {/* SECTION 1: 연습 대본 (Practice Script First) */}

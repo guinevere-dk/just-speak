@@ -1,7 +1,7 @@
 # P5 Feedback Reveal & Atomic Coaching Experience
 
-Task: `P5-MVP-09D`
-Source checkpoint target: `p5-feedback-reveal-ready`
+Task: `P5-MVP-09D-E`
+Source checkpoint target: `p5-feedback-reveal-polish-ready`
 
 ## Product rationale
 
@@ -38,6 +38,16 @@ The reveal has no skip, view-all, or direct Answer Note action. Previous is avai
 
 The v7→v8 migration is additive. It creates a completed reveal row for every record already present at migration time, so historical notes are never forced through the new onboarding flow. Notes, scripts, practice ownership, recordings/audio metadata, vocabulary, quality consent, and quality signals are not rewritten.
 
+## Floating reveal model
+
+The mandatory first pass treats the transcript as one persistent stage. It is mounted once and remains readable while only the active source highlight and scroll position change. The coaching item is an absolutely positioned floating card inside a bounded stage, not another section appended to the document. A soft neutral scrim, restrained elevation, and compact maximum height detach the coaching card without hiding the transcript or bottom navigation.
+
+Moving between cards is deliberately sequenced: the current card exits, its highlight clears, the next safe span is located and gently scrolled into the unobscured viewport when needed, the new neutral highlight appears, and the next card lands. Manual transcript scrolling remains available and auto-scroll does nothing when the target is already adequately visible. Previous restores the prior highlight and card; leaving or using system back never marks the reveal complete.
+
+Matched source text is canonical in the transcript. The floating card therefore omits the duplicate `원문` block and never strikes the source through. For an unmatched or ambiguous source, no span is guessed; the card remains usable and may show its stored source quote as a small neutral fallback without strike-through. Abstract core, story-flow, and next-practice cards need no artificial highlight.
+
+Card entry is a one-shot 180–270 ms fade/pop sequence (`0.96 → 1.02 → 1`) and exit is a short 90 ms fade/scale transition. Reduced motion uses immediate state without spring or scale bounce. There is no sound, confetti, animation loop, or new haptic dependency. The card is vertically scroll-safe for larger fonts, and its accessibility label includes progress, coaching title, recommendation, and explanation; navigation controls retain logical focus order.
+
 ## Normal Answer Note
 
 After reveal completion, the established learning-center order remains:
@@ -49,13 +59,17 @@ After reveal completion, the established learning-center order remains:
 
 The persistent feedback carousel uses the same atomic adapter, so it cannot reconstruct a multi-correction mega-card.
 
-## Spoken-English and fact rules
+## Spoken-English, repertoire, and fact rules
 
-The canonical models remain `gpt-transcribe` and `gpt-5.6-terra`; Practice AI remains absent. The 09D prompt revision is `p5-09d-f50a0d1`, SHA-256 `f50a0d1a662e8d5226c728f4eb99b3b4ff03ddf727c169c122335d5fe2784dc4`.
+The canonical models remain `gpt-transcribe` and `gpt-5.6-terra`; Practice AI remains absent. The deployed 09D prompt remains historical revision `p5-09d-f50a0d1`, SHA-256 `f50a0d1a662e8d5226c728f4eb99b3b4ff03ddf727c169c122335d5fe2784dc4`. New 09D-E generation uses revision `p5-09d-e-7568ce6`, SHA-256 `7568ce6c8de016a19df0a0a86fad9205746fe39352142c12b148434c19820229` after deployment; this checkpoint does not deploy it.
 
-The prompt now explicitly prefers natural adult spoken English over textbook-like, formal, written, academic, or literal wording. It favors common phrases that are easy to retrieve aloud and short reusable repertoire chunks over question-specific templates or unnecessarily advanced idioms. It still preserves the learner's supported facts and meaning. Missing details must be requested from the learner, not filled with plausible inventions.
+The prompt explicitly prefers natural adult spoken English over textbook-like, formal, written, academic, or literal wording. Repertoire is defined as 1–3 short, portable spoken chunks or patterns—preferably roughly 1–8 words—not copied practice-script sentences. Before selecting an item, the model checks that it is shorter than a normal answer sentence, reusable in several unrelated topics, natural in adult conversation, worth remembering, and supported by the answer or practice script. Topic-specific nouns, long clauses, academic transitions, and mechanically sliced fragments are discouraged. A corrected sentence is not automatically repertoire.
 
-Historical Quality Cases keep their original prompt version/hash. Only newly generated 09D cases receive the new attribution.
+Usage examples should preferably be exact practice-script sentences containing the selected expression as an exact or safely normalized span. A deterministic server normalizer preserves exact provenance when it can map safely, removes duplicate or clearly sentence-like weak items, and never invents a replacement chunk. Expression length, sentence-likeness, and example alignment are soft quality diagnostics: they neither invalidate the otherwise usable AnswerGeneration result nor trigger an LLM retry. It is acceptable to retain fewer than three items, including none, rather than manufacture a weak expression.
+
+The prompt still preserves the learner's supported facts and meaning. Missing details must be requested from the learner, not filled with plausible inventions.
+
+Historical Quality Cases and saved repertoire remain unchanged with their original prompt version/hash. Only newly generated 09D-E cases receive the new attribution.
 
 ## Quality Signal locked/edit UX
 
@@ -76,9 +90,9 @@ This milestone does not add pronunciation/accent/grammar scores, OPIc prediction
 ## Prepared Play artifact
 
 - Package: `com.justspeak.app`
-- Version: `1.0.0-beta.5-play.5` (`versionCode 17`)
-- AAB: `.local-beta/09b-a/play-aab/VERORY-internal-v17.aab`
-- SHA-256: `7B82B96693A4033C7FABE425C5E95BF766134958D7699B6A373B82B22EF9C1CE`
+- Version: `1.0.0-beta.5-play.6` (`versionCode 18`)
+- AAB: `.local-beta/09d-e/play-aab/VERORY-internal-v18.aab`
+- SHA-256: recorded after the signed candidate build
 - Upload certificate SHA-256: `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`
 - Debuggable: `false`
-- Published: no
+- Published: no; the live v17 Internal Testing and Render deployment are unchanged
