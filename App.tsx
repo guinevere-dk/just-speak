@@ -109,7 +109,7 @@ function AppContent() {
         onDataChange={() => setRefresh(value => value + 1)} onBack={() => void navigate(() => setNote(null))} /> : null}
     </View>
     <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={tab === 'vocabulary'} refresh={refresh} /></View>
-    <View style={panel('settings')}><SettingsScreen active={tab === 'settings'} onBack={() => changeTab('speaking')} preferences={preferences}
+    <View style={panel('settings')}><SettingsScreen active={tab === 'settings'} db={db} userId={profile.id} onBack={() => changeTab('speaking')} preferences={preferences}
       activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences} /></View>
     <View testID="primary-navigation" style={styles.tabBar}>
       {destinations.map(destination => {

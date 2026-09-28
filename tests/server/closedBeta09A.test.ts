@@ -20,6 +20,7 @@ async function prepare(tokenId:string,request=betaGenerationInput()) {
   return {request,output:store.participation.prepare(tokenId,request,output,metadata)};
 }
 async function complete(tokenId:string,request=betaGenerationInput()) {
+  store.quality.consent(tokenId,true,false);
   const result=await prepare(tokenId,request),ref=result.output.beta_evaluation!;
   store.participation.complete(tokenId,ref.id,ref.submission_id);return result;
 }
@@ -44,7 +45,7 @@ test('generated but undelivered/canceled result costs zero; unique acknowledged 
   const {record}=createConsentedToken(store,'test');const {request,output}=await prepare(record.id),ref=output.beta_evaluation!;
   expect(store.participation.status(record.id).used).toBe(0);expect(store.participation.export()).toHaveLength(0);
   expect(store.participation.cached(record.id,request)).toEqual(output);
-  store.participation.complete(record.id,ref.id,ref.submission_id);store.participation.complete(record.id,ref.id,ref.submission_id);
+  store.quality.consent(record.id,true,false);store.participation.complete(record.id,ref.id,ref.submission_id);store.participation.complete(record.id,ref.id,ref.submission_id);
   const path=store.path;store.close();store=new BetaStore(path,()=>now);
   store.participation.complete(record.id,ref.id,ref.submission_id);
   expect(store.participation.status(record.id)).toMatchObject({used:1,remaining:49});

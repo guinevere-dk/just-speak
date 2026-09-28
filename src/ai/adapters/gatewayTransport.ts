@@ -43,7 +43,7 @@ export class GatewayTransport {
   async json(path: string, request?: unknown): Promise<any> {
     // Only credential validation carries no learning data. All other/future paths fail closed.
     const controlOnly = (path === '/api/v1/access' && request === undefined) ||
-      ['/api/v1/beta/status','/api/v1/beta/consent','/api/v1/beta/withdraw'].includes(path);
+      ['/api/v1/beta/status','/api/v1/beta/consent','/api/v1/beta/withdraw','/api/v1/quality/status','/api/v1/quality/consent'].includes(path);
     if (!controlOnly) await requireCurrentDisclosure(this.config.getAcknowledgedDisclosureVersion);
     const url=this.url(path), headers=await this.headers();
     const controller=new AbortController(), timer=setTimeout(() => controller.abort(),this.config.timeoutMs??90000);

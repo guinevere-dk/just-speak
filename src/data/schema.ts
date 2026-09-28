@@ -1,5 +1,6 @@
 import { RECALL_ANALYSIS_SCHEMA_SQL } from './recallAnalysisSchema';
 import { ANSWER_OWNERSHIP_SCHEMA_SQL } from './answerOwnershipSchema';
+import { QUALITY_SIGNAL_SCHEMA_SQL } from './qualitySignalSchema';
 
 export const SCHEMA_SQL = `
 PRAGMA foreign_keys = ON;
@@ -152,4 +153,5 @@ CREATE INDEX IF NOT EXISTS idx_learning_records_note_id ON question_learning_rec
 
 ${RECALL_ANALYSIS_SCHEMA_SQL}
 ${ANSWER_OWNERSHIP_SCHEMA_SQL}
+${QUALITY_SIGNAL_SCHEMA_SQL}
 `;

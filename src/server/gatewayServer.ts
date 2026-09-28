@@ -133,7 +133,8 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       }
       operation=Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined; const access=path==='/api/v1/access' && req.method==='GET';
       const betaRoute = ['/api/v1/beta/status','/api/v1/beta/consent','/api/v1/beta/withdraw','/api/v1/beta/complete','/api/v1/beta/signal','/api/v1/beta/vote'].includes(path);
-      if (!access && !betaRoute && (!operation || req.method!=='POST')) { send(404,{error_code:'NOT_FOUND',request_id:requestId}); return; }
+      const qualityRoute=['/api/v1/quality/status','/api/v1/quality/consent','/api/v1/quality/case','/api/v1/quality/signal','/api/v1/quality/practice','/api/v1/quality/case/delete'].includes(path);
+      if (!access && !betaRoute && !qualityRoute && (!operation || req.method!=='POST')) { send(404,{error_code:'NOT_FOUND',request_id:requestId}); return; }
       if (!ready()) throw new GatewayError('SERVICE_NOT_READY');
       const token=store!.authenticate(req.headers.authorization,betaRoute && path==='/api/v1/beta/status'); tokenId=token.id;
       if (access) { send(200,{status:'configured',upstream_mode:options.upstreamMode}); outcome='success'; return; }
@@ -142,6 +143,21 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       const rate=minuteCounts.get(tokenId)||{minute,count:0};
       if (rate.count>=config!.requestsPerMinute) throw new GatewayError('RATE_LIMITED');
       rate.count++; minuteCounts.set(tokenId,rate);
+      if(qualityRoute) {
+        store!.participation.assertActive(tokenId);
+        if(path==='/api/v1/quality/status'&&req.method==='GET'){send(200,store!.quality.status(tokenId));outcome='success';return;}
+        if(req.method!=='POST'||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']||'')||req.headers['content-encoding'])throw new GatewayError('INVALID_REQUEST');
+        const raw=await readBoundedBody(req,config!.maxJsonBytes,config!.bodyTimeoutMs);bytes=raw.length;
+        let data:any;try{data=JSON.parse(raw.toString('utf8'));}catch{throw new GatewayError('INVALID_REQUEST');}
+        if(!data||typeof data!=='object'||Array.isArray(data))throw new GatewayError('INVALID_REQUEST');
+        let result:any;
+        if(path.endsWith('/consent'))result=store!.quality.consent(tokenId,data.text_allowed,data.audio_allowed);
+        else if(path.endsWith('/signal'))result=store!.quality.saveSignal(tokenId,data);
+        else if(path.endsWith('/practice'))result=store!.quality.savePractice(tokenId,data);
+        else if(path.endsWith('/delete'))result=store!.quality.deleteCase(tokenId,data.submitted_answer_id);
+        else result=store!.quality.saveCase(tokenId,data);
+        send(200,result);outcome='success';return;
+      }
       if (betaRoute) {
         if (path==='/api/v1/beta/status' && req.method==='GET') { send(200,store!.participation.status(tokenId)); outcome='success'; return; }
         if(req.method!=='POST' || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']||'') || req.headers['content-encoding']) throw new GatewayError('INVALID_REQUEST');

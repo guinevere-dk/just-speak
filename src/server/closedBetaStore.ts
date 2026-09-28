@@ -90,7 +90,11 @@ export class ClosedBetaStore {
       if(!item) throw new GatewayError('BETA_RESULT_EXPIRED');
       const payload=JSON.parse(item.payload), {output,metadata,...identity}=payload;
       if(hash(identity)!==hash(this.identity(request))) throw new GatewayError('INVALID_REQUEST');
-      return {...output,beta_evaluation:{id:receipt.evaluation_id,submission_id:request.submissionId}};
+      return {...output,beta_evaluation:{id:receipt.evaluation_id,submission_id:request.submissionId,quality_metadata:{
+        prompt_hash:metadata.prompt_hash,prompt_version:metadata.prompt_revision,generation_latency_ms:metadata.latency_ms,
+        ...(metadata.input_tokens===undefined?{}:{input_tokens:metadata.input_tokens}),
+        ...(metadata.output_tokens===undefined?{}:{output_tokens:metadata.output_tokens}),
+      }}};
     }
     if (row.fingerprint !== hash(this.identity(request))) throw new GatewayError('INVALID_REQUEST');
     const output=JSON.parse(row.payload).output;
@@ -110,7 +114,11 @@ export class ClosedBetaStore {
           : {type:card.type,title_ko:card.title_ko,message_ko:card.message_ko}), question_alignment:output.question_alignment,
         expressions:output.expressions!.map(e=>({english_expression:e.english_expression,meaning_ko:e.meaning_ko,usage_example:e.usage_example,source_type:e.source_type})),
         provider_metadata:{provider:metadata.provider, model:metadata.model, style:request.requestedStyle} };
-      const clientOutput = {...clean, beta_evaluation:{id,submission_id:request.submissionId!}};
+      const clientOutput = {...clean, beta_evaluation:{id,submission_id:request.submissionId!,quality_metadata:{
+        prompt_hash:metadata.prompt_hash,prompt_version:metadata.prompt_revision,generation_latency_ms:metadata.latency_ms,
+        ...(metadata.input_tokens===undefined?{}:{input_tokens:metadata.input_tokens}),
+        ...(metadata.output_tokens===undefined?{}:{output_tokens:metadata.output_tokens}),
+      }}};
       const payload = { ...this.identity(request), output:clientOutput, metadata };
       this.db.prepare('INSERT INTO beta_prepared_feedback VALUES(?,?,?,?,?,?)').run(tokenId,request.submissionId,hash(this.identity(request)),id,JSON.stringify(payload),this.now().toISOString());
       return clientOutput;
@@ -128,8 +136,9 @@ export class ClosedBetaStore {
       const participant = this.db.prepare('SELECT participant_id FROM beta_participation WHERE token_id=?').get(tokenId) as any;
       this.db.prepare('INSERT INTO beta_feedback_receipts VALUES(?,?,?,?)').run(tokenId,submissionId,id,this.now().toISOString());
       const payload = JSON.parse(row.payload);
-      // An overdue local-save acknowledgement still counts once after text retention expires.
-      if(payload.output){
+      const qualityAllowed=(this.db.prepare('SELECT text_allowed FROM quality_consents WHERE participant_id=?').get(participant.participant_id) as any)?.text_allowed===1;
+      // The receipt remains operational quota/idempotency data. A reviewable content copy requires separate opt-in.
+      if(payload.output&&qualityAllowed){
         delete payload.output.beta_evaluation;
         this.db.prepare('INSERT INTO beta_evaluation_items(id,participant_id,submission_id,payload,generated_at) VALUES(?,?,?,?,?)').run(id,participant.participant_id,submissionId,JSON.stringify(payload),row.prepared_at);
       }
@@ -183,11 +192,12 @@ export class ClosedBetaStore {
     this.purge();
     if (!Number.isSafeInteger(filter.limit??100) || (filter.limit??100)<1 || (filter.limit??100)>1000) throw new Error('Export limit 1–1000');
     for (const date of [filter.since,filter.until]) if (date && !Number.isFinite(Date.parse(date))) throw new Error('Invalid export date');
-    const where = ['p.withdrawn_at IS NULL','p.terms_version=?', 't.revoked_at IS NULL']; const args: any[] = [BETA_TERMS_VERSION];
+    const where = ['p.withdrawn_at IS NULL','p.terms_version=?', 't.revoked_at IS NULL','q.text_allowed=1']; const args: any[] = [BETA_TERMS_VERSION];
     for (const [clause,value] of [['e.generated_at>=?',filter.since],['e.generated_at<=?',filter.until],["json_extract(e.payload,'$.family')=?",filter.family],["json_extract(e.payload,'$.topic')=?",filter.topic],['e.negative_reason=?',filter.reason]] as const) if(value) { where.push(clause); args.push(value); }
     if(filter.thumbsDown) where.push('e.helpful=0');
     const rows = this.db.prepare(`SELECT e.* FROM beta_evaluation_items e JOIN beta_participation p ON p.participant_id=e.participant_id
-      JOIN beta_tokens t ON t.id=p.token_id WHERE ${where.join(' AND ')} ORDER BY e.generated_at,e.id LIMIT ?`).all(...args,filter.limit??100) as any[];
+      JOIN beta_tokens t ON t.id=p.token_id JOIN quality_consents q ON q.participant_id=p.participant_id
+      WHERE ${where.join(' AND ')} ORDER BY e.generated_at,e.id LIMIT ?`).all(...args,filter.limit??100) as any[];
     return rows.map(r => ({evaluation_item_id:r.id, participant_ref:r.participant_id, ...JSON.parse(r.payload), generated_at:r.generated_at,
       helpful:r.helpful===null?null:Boolean(r.helpful),negative_reason:r.negative_reason,voted_at:r.voted_at,
       reading_count:r.reading_count,speaking_count:r.speaking_count,last_practiced_at:r.last_practiced_at}));

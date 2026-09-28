@@ -15,8 +15,9 @@ import { SCHEMA_SQL } from './schema';
 import { RECALL_ANALYSIS_SCHEMA_SQL } from './recallAnalysisSchema';
 import { seedDatabase } from './seedData';
 import { ANSWER_OWNERSHIP_SCHEMA_SQL, ANSWER_OWNERSHIP_BACKFILL_SQL } from './answerOwnershipSchema';
+import { QUALITY_SIGNAL_SCHEMA_SQL } from './qualitySignalSchema';
 
-export const CURRENT_SCHEMA_VERSION = 6;
+export const CURRENT_SCHEMA_VERSION = 7;
 
 export interface MigrationResult {
   previousVersion: number;
@@ -175,6 +176,13 @@ export async function migrateDatabase(db: IDatabase): Promise<MigrationResult> {
       await txn.execAsync('PRAGMA user_version = 6;');
     });
     actionsApplied.push('answer_ownership_added_without_rewriting_legacy');
+  }
+  if (previousVersion < 7) {
+    await db.withExclusiveTransactionAsync(async txn => {
+      await txn.execAsync(QUALITY_SIGNAL_SCHEMA_SQL);
+      await txn.execAsync('PRAGMA user_version = 7;');
+    });
+    actionsApplied.push('quality_signal_foundation_added');
   }
   await seedDatabase(db);
 

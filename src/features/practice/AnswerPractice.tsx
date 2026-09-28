@@ -3,7 +3,7 @@ import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
 import { AnswerVersion } from '../../domain/types';
 import { saveAnswerPractice } from '../../data/answerLearning';
-import { reportBetaPractice } from '../../services/betaParticipationService';
+import { reportQualityPractice as reportBetaPractice } from '../../services/qualitySignalService';
 import { RegisterLeaveGuard } from '../../services/recordingDraft';
 import { confirmRecordingLeave, useRecordingDraft } from '../../ui/useRecordingDraft';
 import { RecorderPanel } from '../../ui/RecorderPanel';
@@ -11,8 +11,8 @@ import { AudioPlayback } from '../../ui/AudioPlayback';
 import { ActionButton, Icon } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 
-export function AnswerPractice({ db, recordId, script, active, registerLeaveGuard, onSaved, onExit, readingCount = 0, speakingCount = 0 }: {
-  db: IDatabase; recordId: string; script: AnswerVersion; active: boolean; registerLeaveGuard: RegisterLeaveGuard;
+export function AnswerPractice({ db, userId, recordId, script, active, registerLeaveGuard, onSaved, onExit, readingCount = 0, speakingCount = 0 }: {
+  db: IDatabase; userId?: string; recordId: string; script: AnswerVersion; active: boolean; registerLeaveGuard: RegisterLeaveGuard;
   onSaved: () => Promise<void>; onExit?: () => void; readingCount?: number; speakingCount?: number;
 }) {
   const [visible, setVisible] = useState(false);
@@ -30,7 +30,7 @@ export function AnswerPractice({ db, recordId, script, active, registerLeaveGuar
     try {
       await saveAnswerPractice(db, recordId, script.id, completed.asset, completed.scriptWasVisibleDuringRecording);
       draft.markCommitted();
-      void reportBetaPractice(db,recordId);
+      if(userId)void reportBetaPractice(db,userId,recordId);
       setMessage('');
       await onSaved();
     } catch {

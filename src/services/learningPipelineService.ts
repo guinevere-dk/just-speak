@@ -19,6 +19,9 @@
  */
 
 import { completeBetaAnswer } from './betaParticipationService';
+import { APP_VERSION, ANDROID_VERSION_CODE } from '../config/appVersion';
+import { topicLabel } from '../data/answerLearning';
+import { uploadQualityCaseIfConsented } from './qualitySignalService';
 import { IDatabase } from '../data/databaseInterface';
 import { GatewayError } from '../ai/contracts/gatewayError';
 import { assertVariantFamily } from '../domain/questionCatalog';
@@ -191,6 +194,7 @@ export async function executeLearningPipeline(
     const answerVersion = await db.getFirstAsync<AnswerVersion>('SELECT * FROM answer_versions WHERE id=?',[existing.answer_version_id]);
     const answerGeneration:AnswerGenerationOutput = JSON.parse(existing.answer_generation_json);
     await completeBetaAnswer(db,existing.id,answerGeneration);
+    void uploadQualityCaseIfConsented(db,userId,existing.id);
     return {note,answerVersion:answerVersion!,learningRecord:existing,answerGeneration,practiceAnalysis:null,
       transcriptRaw:{id:'tr_'+audioAsset.id,text:existing.transcript_raw,audio_asset_ref:{uri:audioAsset.file_uri,duration_ms:audioAsset.duration_ms||0,file_size_bytes:audioAsset.file_size_bytes,mime_type:audioAsset.mime_type},created_at:existing.created_at}};
   }
@@ -216,9 +220,12 @@ export async function executeLearningPipeline(
     },
   };
 
+  let asrAttempts=0;
+  const asrStarted=Date.now();
   const asrOutput = await executeWithSingleRetry<TranscriptionOutput>(
     'asr_error',
-    async (_attempt) => {
+    async (attempt) => {
+      asrAttempts=attempt;
       const output = await asrProvider.transcribe(asrRequest);
       if (output.status !== 'ready') {
         throw new Error(output.error_message || `ASR status is ${output.status}`);
@@ -227,6 +234,7 @@ export async function executeLearningPipeline(
     },
     (output) => validateTranscriptionOutput(output)
   );
+  const asrLatencyMs=Date.now()-asrStarted;
 
   // Form invariant TranscriptRaw
   const transcriptRaw: TranscriptRaw = {
@@ -260,9 +268,12 @@ export async function executeLearningPipeline(
     requestedStyle,
   };
 
+  let answerAttempts=0;
+  const generationStarted=Date.now();
   const answerGenOutput = await executeWithSingleRetry<AnswerGenerationOutput>(
     'answer_generation_error',
-    async (_attempt) => {
+    async (attempt) => {
+      answerAttempts=attempt;
       const output = await answerGenProvider.generateAnswer(answerGenRequest);
       if (output.status !== 'ready') {
         throw new Error(output.error_message || `AnswerGeneration status is ${output.status}`);
@@ -271,6 +282,7 @@ export async function executeLearningPipeline(
     },
     (output) => validateAnswerGenerationOutput(output, answerGenRequest)
   );
+  const generationLatencyMs=Date.now()-generationStarted;
 
   // schema 1.1 already supplies coaching. No PracticeAnalysis call for a new answer.
   const practiceAnalysisOutput = null;
@@ -410,6 +422,20 @@ export async function executeLearningPipeline(
       await saveQuestionLearningRecord(txn, learningRecord);
       await txn.runAsync('INSERT INTO submitted_answer_scripts (answer_version_id,learning_record_id,note_id) VALUES (?,?,?)',
         [answerVersion.id, learningRecord.id, note.id]);
+      const qm=answerGenOutput.beta_evaluation?.quality_metadata;
+      await txn.runAsync(`INSERT INTO quality_case_metadata (
+        submitted_answer_id,topic_id,topic_display_name,question_family_id,question_family_display_name,
+        question_variant_id,question_snapshot,question_variant_version,asr_provider,asr_model,answer_provider,answer_model,
+        prompt_hash,prompt_version,feedback_schema_version,app_version,app_version_code,asr_latency_ms,generation_latency_ms,
+        input_tokens,output_tokens,asr_retry_count,generation_retry_count,success_state,created_at
+      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,[
+        learningRecord.id,family.topic,topicLabel(family.topic),family.id,family.title_ko,variant.id,variant.prompt_en,variant.variant_version,
+        transcriptRaw.provider_metadata?.provider??asrProvider.providerName,transcriptRaw.provider_metadata?.model??null,
+        answerGenOutput.provider_metadata?.provider??answerGenProvider.providerName,answerGenOutput.provider_metadata?.model??null,
+        qm?.prompt_hash??null,qm?.prompt_version??null,answerGenOutput.schema_version,APP_VERSION,ANDROID_VERSION_CODE,
+        asrLatencyMs,qm?.generation_latency_ms??generationLatencyMs,qm?.input_tokens??null,qm?.output_tokens??null,
+        Math.max(0,asrAttempts-1),Math.max(0,answerAttempts-1),'success',now,
+      ]);
 
       return {
         note,
@@ -423,6 +449,7 @@ export async function executeLearningPipeline(
     });
 
     await completeBetaAnswer(db,result.learningRecord.id,answerGenOutput);
+    void uploadQualityCaseIfConsented(db,userId,result.learningRecord.id);
     onProgress?.('completed', '학습 결과가 성공적으로 저장되었습니다.');
     return result;
   } catch (err: any) {

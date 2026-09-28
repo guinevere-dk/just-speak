@@ -35,6 +35,7 @@ test('MOCK E2E: invite → explicit consent → 50 → saved answer → 49 → s
     await expect(activateBetaLink(link,dependencies,false)).rejects.toMatchObject({code:'BETA_CONSENT_REQUIRED'});
     expect(store.list()).toEqual([]);expect(calls).toEqual([]);
     await activateBetaLink(link,dependencies,true);expect(await getBetaParticipation()).toMatchObject({remaining:50,used:0});
+    store.quality.consent(store.authenticate('Bearer '+mockCredential).id,true,false);
     require('expo-file-system/legacy').createUploadTask.mockImplementation((endpoint:string,_uri:string,options:any)=>({cancelAsync:async()=>{},uploadAsync:async()=>{
       const form=new FormData();for(const[k,v]of Object.entries(options.parameters))form.append(k,String(v));
       form.append('file',new Blob([Buffer.from([0,0,0,24,102,116,121,112,77,52,65,32])],{type:'audio/m4a'}),'synthetic.m4a');

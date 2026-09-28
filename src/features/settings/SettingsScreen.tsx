@@ -11,16 +11,21 @@ import { useAiDisclosure } from './AiDataDisclosure';
 import { aiDataDisclosure } from '../../services/aiDataDisclosure';
 import { AI_DATA_DISCLOSURE_VERSION } from '../../config/aiDataDisclosure';
 import { BRAND_NAME } from '../../config/brand';
+import { APP_VERSION } from '../../config/appVersion';
+import { IDatabase } from '../../data/databaseInterface';
+import { QualityImprovementSection } from './QualityImprovementSection';
 
 interface SettingsScreenProps {
   active?: boolean;
+  db: IDatabase;
+  userId: string;
   onBack: () => void;
   preferences: TopicPreferences;
   activeFamilies: readonly CatalogFamily[];
   onPreferenceChange: (next: TopicPreferences) => Promise<void>;
 }
 
-export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active, onBack, preferences, activeFamilies, onPreferenceChange }) => {
+export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active, db, userId, onBack, preferences, activeFamilies, onPreferenceChange }) => {
   const [saving, setSaving] = useState(false);
   const [developerTools, setDeveloperTools] = useState(false);
   const versionTaps = useRef({ count: 0, time: 0 });
@@ -110,6 +115,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active, onBack, 
 
         <Text style={styles.groupTitle}>개인정보·데이터</Text>
         <BetaParticipationSection active={active} />
+        <QualityImprovementSection db={db} userId={userId} active={active} />
         <TouchableOpacity
           style={styles.card}
           accessibilityRole="button"
@@ -144,7 +150,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active, onBack, 
           }}
         >
           <Text style={styles.sectionTitle}>{BRAND_NAME}</Text>
-          <Text style={styles.description}>1.0.0 · 비공개 베타</Text>
+          <Text style={styles.description}>{APP_VERSION} · 비공개 베타</Text>
         </TouchableOpacity>
 
         {developerTools ? (

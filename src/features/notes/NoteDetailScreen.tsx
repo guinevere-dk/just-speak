@@ -199,6 +199,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
             <AnswerPractice
                 key={current.id + ':' + script.id}
                 db={db}
+                userId={userId}
                 recordId={current.id}
                 script={script}
                 readingCount={current.reading_count}
@@ -266,7 +267,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
         {/* ============================================================ */}
         <View style={styles.sectionWrap}>
           <FeedbackCarousel analysis={analysis} answer={answer} />
-          <FeedbackSignal db={db} recordId={current.id} answer={answer} />
+          <FeedbackSignal db={db} userId={userId} recordId={current.id} answer={answer} />
         </View>
 
         {/* ============================================================ */}

@@ -4,6 +4,7 @@ import { resolve } from 'path';
 import { GatewayError } from '../ai/contracts/gatewayError';
 import { BetaSafetyConfig } from './betaConfig';
 import { CLOSED_BETA_TABLES, ClosedBetaStore } from './closedBetaStore';
+import { QUALITY_TABLES, QualityStore } from './qualityStore';
 
 export type BetaOperation = 'transcription' | 'answer_generation' | 'practice_analysis';
 export interface BetaToken { id: string; label: string; created_at: string; revoked_at: string | null; asr_limit: number | null; llm_limit: number | null }
@@ -15,13 +16,14 @@ export class BetaStore {
   readonly path: string;
   private db: Database.Database;
   readonly participation: ClosedBetaStore;
+  readonly quality: QualityStore;
   constructor(path: string, private readonly now: () => Date = () => new Date(), retentionDays = 180) {
     if (!path || path === ':memory:') throw new Error('Persistent beta store required');
     this.path = resolve(path);
     this.db = new Database(this.path);
     const applicationId = this.db.pragma('application_id', { simple: true });
     const tables = this.db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all() as { name: string }[];
-    if ((applicationId !== 0 && applicationId !== 0x4a4d4247) || tables.some(t => !['beta_tokens','usage_windows','upstream_attempts','beta_activations','beta_install_sessions','play_integrity_challenges','beta_play_install_sessions',...CLOSED_BETA_TABLES].includes(t.name))) {
+    if ((applicationId !== 0 && applicationId !== 0x4a4d4247) || tables.some(t => !['beta_tokens','usage_windows','upstream_attempts','beta_activations','beta_install_sessions','play_integrity_challenges','beta_play_install_sessions',...CLOSED_BETA_TABLES,...QUALITY_TABLES].includes(t.name))) {
       this.db.close(); throw new Error('Not a beta operational database');
     }
     this.db.pragma('application_id = 1246577223');
@@ -53,6 +55,7 @@ export class BetaStore {
         expires_at TEXT NOT NULL, package_name TEXT NOT NULL, certificate_sha256 TEXT NOT NULL,
         version_code INTEGER NOT NULL);`);
     this.participation = new ClosedBetaStore(this.db, now, retentionDays);
+    this.quality = new QualityStore(this.db,now,retentionDays);
   }
   ready(): boolean {
     try {

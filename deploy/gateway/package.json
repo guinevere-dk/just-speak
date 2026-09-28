@@ -10,7 +10,8 @@
     "beta:token:list": "node app/scripts/betaToken.js list",
     "beta:token:revoke": "node app/scripts/betaToken.js revoke",
     "beta:invitation:create": "node app/scripts/betaInvitation.js",
-    "beta:backup": "node backup.cjs"
+    "beta:backup": "node backup.cjs",
+    "quality:export": "node app/scripts/exportQualityCases.js"
   },
   "dependencies": { "better-sqlite3": "13.0.3" }
 }

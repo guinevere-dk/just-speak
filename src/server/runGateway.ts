@@ -27,8 +27,8 @@ if (!['mock','live'].includes(requestedMode) || (process.env.BETA_ENV==='product
       openAiKey:mode==='live'?process.env.OPENAI_API_KEY:undefined,
       isLiveCallAuthorized:mode==='live' && process.env.OPENAI_LIVE_AUTHORIZED==='1'});
     server.listen(port,host,() => console.log(JSON.stringify({event:'gateway_listening',host,port,mode})));
-    store?.participation.purge();
-    const retentionTimer=setInterval(()=>{try{store?.participation.purge();}catch{console.error('Evaluation retention cleanup failed');}},3600000);
+    store?.participation.purge();store?.quality.purge();
+    const retentionTimer=setInterval(()=>{try{store?.participation.purge();store?.quality.purge();}catch{console.error('Evaluation retention cleanup failed');}},3600000);
     retentionTimer.unref();server.once('close',()=>clearInterval(retentionTimer));
     const shutdown=createGatewayShutdown(server,store);
     process.on('SIGINT',shutdown); process.on('SIGTERM',shutdown);
