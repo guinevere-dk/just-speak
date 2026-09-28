@@ -35,14 +35,18 @@ const certificateBase64url = (hex: string) => Buffer.from(hex, 'hex').toString('
 const safeLabel = (value: unknown): string|null => typeof value==='string'&&/^[A-Z0-9_]{1,64}$/.test(value)?value:null;
 const safePackage = (value: unknown): string|null => typeof value==='string'&&/^[A-Za-z0-9._]{1,255}$/.test(value)?value:null;
 const safeVersion = (value: unknown): string|null => typeof value==='string'&&/^\d{1,10}$/.test(value)?value:null;
+const canonicalBase64url=(value:unknown):string|undefined=>{
+  if(typeof value!=='string'||!/^[-_A-Za-z0-9]+={0,2}$/.test(value))return undefined;
+  const unpadded=value.replace(/=+$/,'');
+  try{const canonical=Buffer.from(value,'base64url').toString('base64url');return canonical===unpadded?canonical:undefined;}
+  catch{return undefined;}
+};
 const nonceRelation=(actual:unknown,expected:string):PlayIntegrityEvaluation['sanitized']['nonceRelation']=>{
   if(typeof actual!=='string')return'MISSING';
   if(actual===expected)return'EXACT';
   if(actual===Buffer.from(expected,'utf8').toString('base64url'))return'DOUBLE_ENCODED';
-  try{
-    if(/^[A-Za-z0-9_-]+={0,2}$/.test(actual)&&Buffer.from(actual,'base64url').equals(Buffer.from(expected,'base64url')))
-      return'EQUIVALENT_BASE64URL';
-  }catch{/* Malformed decoded fields remain different. */}
+  const actualCanonical=canonicalBase64url(actual),expectedCanonical=canonicalBase64url(expected);
+  if(actualCanonical&&actualCanonical===expectedCanonical)return'EQUIVALENT_BASE64URL';
   return'DIFFERENT';
 };
 export function evaluatePlayIntegrityVerdict(verdict: PlayIntegrityVerdict, expectedNonce: string,
@@ -50,7 +54,8 @@ export function evaluatePlayIntegrityVerdict(verdict: PlayIntegrityVerdict, expe
   const details=verdict.requestDetails,app=verdict.appIntegrity,timestamp=Number(details?.timestampMillis),version=Number(app?.versionCode);
   const timestampAgeMs=Number.isFinite(timestamp)?now-timestamp:null;
   const timestampFresh=timestampAgeMs!==null&&timestampAgeMs>=-30_000&&timestampAgeMs<=policy.maximumVerdictAgeMs;
-  const nonceMatch=details?.nonce===expectedNonce,requestPackageMatch=details?.requestPackageName===policy.packageName;
+  const relation=nonceRelation(details?.nonce,expectedNonce);
+  const nonceMatch=relation==='EXACT'||relation==='EQUIVALENT_BASE64URL',requestPackageMatch=details?.requestPackageName===policy.packageName;
   const appPackageMatch=app?.packageName===policy.packageName;
   const certificateMatch=(app?.certificateSha256Digest||[]).includes(certificateBase64url(policy.certificateSha256));
   const deviceRecognitionVerdict=(verdict.deviceIntegrity?.deviceRecognitionVerdict||[]).map(safeLabel).filter((v):v is string=>Boolean(v));
@@ -59,7 +64,7 @@ export function evaluatePlayIntegrityVerdict(verdict: PlayIntegrityVerdict, expe
   const sanitized={packageName:safePackage(app?.packageName)||safePackage(details?.requestPackageName),versionCode:safeVersion(app?.versionCode),
     appRecognitionVerdict:safeLabel(app?.appRecognitionVerdict),appLicensingVerdict:safeLabel(verdict.accountDetails?.appLicensingVerdict),
     deviceRecognitionVerdict,timestampAgeMs,timestampFresh,nonceMatch,requestPackageMatch,appPackageMatch,certificateMatch,
-    noncePresence,requestHashPresent,nonceRelation:nonceRelation(details?.nonce,expectedNonce)};
+    noncePresence,requestHashPresent,nonceRelation:relation};
   let code:PlayIntegrityDiagnosticCode='VERDICT_VALID';
   if(!requestPackageMatch||!appPackageMatch)code='PACKAGE_MISMATCH';
   else if(!nonceMatch)code='NONCE_MISMATCH';

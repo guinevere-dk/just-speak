@@ -63,6 +63,21 @@ test('nonce diagnostics distinguish a missing classic nonce from a standard requ
   expect(logs.join('\n')).not.toContain('synthetic-request-hash');
 });
 
+test('canonical-equivalent Base64URL nonce is accepted without weakening nonce binding',async()=>{
+  verdict=n=>validVerdict(n+'=');
+  const result=await bootstrap();expect(result.response.status).toBe(200);
+  const entry=logs.map(line=>JSON.parse(line)).find(value=>value.stage==='verdict_validated');
+  expect(entry).toMatchObject({nonceMatch:true,noncePresence:'PRESENT',nonceRelation:'EQUIVALENT_BASE64URL',
+    requestHashPresent:false,internalFailureCode:null});
+});
+
+test('different nonce bytes remain denied',async()=>{
+  verdict=n=>validVerdict((n[0]==='A'?'B':'A')+n.slice(1));
+  const result=await bootstrap();expect(result.response.status).toBe(403);
+  const entry=logs.map(line=>JSON.parse(line)).find(value=>value.stage==='verdict_validated');
+  expect(entry).toMatchObject({nonceMatch:false,nonceRelation:'DIFFERENT',internalFailureCode:'NONCE_MISMATCH'});
+});
+
 test.each([
   ['unlicensed','UNLICENSED',(n:string)=>({...validVerdict(n),accountDetails:{appLicensingVerdict:'UNLICENSED'}})],
   ['wrong package','PACKAGE_MISMATCH',(n:string)=>({...validVerdict(n),appIntegrity:{...validVerdict(n).appIntegrity,packageName:'com.attacker.app'}})],
