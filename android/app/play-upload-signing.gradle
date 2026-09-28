@@ -55,8 +55,9 @@ def verifyPlayUploadIdentity = {
 }
 
 tasks.register('verifyPlayUploadSigning') { doLast { verifyPlayUploadIdentity() } }
-gradle.taskGraph.whenReady { graph ->
-    if (graph.allTasks.any { it.project == project && it.name.toLowerCase(Locale.ROOT).contains('playrelease') }) {
+gradle.taskGraph.whenReady {
+    def requested = gradle.startParameter.taskNames*.toLowerCase(Locale.ROOT)
+    if (requested.any { it.contains('playrelease') || it.endsWith('verifyplayuploadsigning') }) {
         verifyPlayUploadIdentity()
     }
 }

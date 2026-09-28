@@ -28,6 +28,9 @@ test('keeps direct APK and Play upload signing identities separate', () => {
   const gradle = readFileSync('android/app/build.gradle', 'utf8');
   expect(gradle).toMatch(/release\s*\{[\s\S]*?signingConfig signingConfigs\.dksoft/);
   expect(gradle).toMatch(/playRelease\s*\{[\s\S]*?signingConfig signingConfigs\.playUpload/);
+  const uploadGradle = readFileSync('android/app/play-upload-signing.gradle', 'utf8');
+  expect(uploadGradle).toContain('gradle.startParameter.taskNames');
+  expect(uploadGradle).not.toContain('graph.allTasks.any');
   expect(uploadPolicy.applicationId).toBe(policy.applicationId);
   expect(uploadPolicy.certificateSha256).toBe('E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0');
   expect(uploadPolicy.certificateSha256).not.toBe(policy.certificateSha256);
