@@ -124,10 +124,20 @@ export class BetaStore {
     this.db.prepare('DELETE FROM play_integrity_challenges WHERE expires_at<?').run(new Date(now.getTime()-86400_000).toISOString());
     return{challenge_id:id,nonce,expires_at:expiresAt};
   }
-  assertPlayChallenge(challengeId:string,installId:string,nonce:string){
-    if(!/^pic_[a-f0-9-]{36}$/.test(challengeId)||!/^jmi_[A-Za-z0-9_-]{43}$/.test(installId)||!/^[A-Za-z0-9_-]{43}$/.test(nonce))throw new GatewayError('PLAY_VERIFICATION_FAILED');
+  diagnosePlayChallenge(challengeId:string,installId:string,nonce:string){
+    if(!/^pic_[a-f0-9-]{36}$/.test(challengeId)||!/^jmi_[A-Za-z0-9_-]{43}$/.test(installId)||!/^[A-Za-z0-9_-]{43}$/.test(nonce))
+      return{valid:false,code:'CHALLENGE_FORMAT_INVALID',nonceMatch:false,bindingMatch:false};
     const row=this.db.prepare('SELECT expires_at,consumed_at,nonce_hash,install_hash FROM play_integrity_challenges WHERE id=?').get(challengeId) as any;
-    if(!row||row.consumed_at||row.expires_at<=this.now().toISOString()||row.nonce_hash!==digest(nonce)||row.install_hash!==digest(installId))throw new GatewayError('PLAY_VERIFICATION_FAILED');
+    if(!row)return{valid:false,code:'CHALLENGE_NOT_FOUND',nonceMatch:false,bindingMatch:false};
+    const nonceMatch=row.nonce_hash===digest(nonce),bindingMatch=row.install_hash===digest(installId);
+    if(row.consumed_at)return{valid:false,code:'CHALLENGE_REPLAYED',nonceMatch,bindingMatch};
+    if(row.expires_at<=this.now().toISOString())return{valid:false,code:'CHALLENGE_EXPIRED',nonceMatch,bindingMatch};
+    if(!nonceMatch)return{valid:false,code:'NONCE_MISMATCH',nonceMatch,bindingMatch};
+    if(!bindingMatch)return{valid:false,code:'INSTALL_BINDING_MISMATCH',nonceMatch,bindingMatch};
+    return{valid:true,code:'CHALLENGE_VALID',nonceMatch,bindingMatch};
+  }
+  assertPlayChallenge(challengeId:string,installId:string,nonce:string){
+    if(!this.diagnosePlayChallenge(challengeId,installId,nonce).valid)throw new GatewayError('PLAY_VERIFICATION_FAILED');
   }
   completePlayBootstrap(input:{challengeId:string;installId:string;nonce:string;packageName:string;certificateSha256:string;versionCode:number;sessionLifetimeMs?:number}){
     return this.db.transaction(()=>{

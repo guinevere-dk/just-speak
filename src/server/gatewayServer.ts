@@ -10,7 +10,7 @@ import { FakeAiQualityProvider } from '../ai/adapters/fakeAiQualityProvider';
 import { mockRecallAnalysis, MOCK_RECALL_TRANSCRIPT } from './mockRecallAnalysis';
 import { validateTranscriptionOutput, validateAnswerGenerationOutput, validatePracticeAnalysisOutput } from '../ai/contracts';
 import { ANSWER_GENERATION_SYSTEM_PROMPT, ServerOpenAiGptTranscribeProvider, ServerOpenAiTerraAnswerGenerationProvider, ServerOpenAiLunaPracticeAnalysisProvider } from './serverOpenAiAdapters';
-import { defaultPlayIntegrityPolicy, PlayIntegrityPolicy, PlayIntegrityVerifier, validatePlayIntegrityVerdict } from './playIntegrity';
+import { defaultPlayIntegrityPolicy, evaluatePlayIntegrityVerdict, PlayIntegrityDecodeError, PlayIntegrityPolicy, PlayIntegrityVerifier } from './playIntegrity';
 
 export interface GatewayServerOptions {
   upstreamMode: 'mock' | 'live'; safety?: BetaSafetyConfig; store?: BetaStore;
@@ -49,6 +49,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
     const requestId='gw_'+randomUUID(), started=Date.now();
     let tokenId: string | undefined, operation: BetaOperation | undefined, acquired=false, dispatched=false, bytes=0;
     let outcome='INTERNAL_ERROR'; const controller=new AbortController();
+    const logPlay=(stage:string,details:Record<string,unknown>={})=>{try{(options.onLog||console.log)(JSON.stringify({event:'play_integrity_bootstrap',requestId,stage,...details}));}catch{/* Diagnostics cannot affect authorization. */}};
     const send = (status: number,data: unknown) => {
       if (res.destroyed || res.writableEnded) return;
       res.writeHead(status,{ 'Content-Type':'application/json','Cache-Control':'no-store','Connection':'close','X-Content-Type-Options':'nosniff' }); res.end(JSON.stringify(data));
@@ -85,16 +86,29 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
           if(!input||typeof input!=='object'||Array.isArray(input))throw new GatewayError('PLAY_VERIFICATION_FAILED');
           if(path.endsWith('/challenge')){
             if(Object.keys(input).some(k=>k!=='install_id')||typeof input.install_id!=='string')throw new GatewayError('PLAY_VERIFICATION_FAILED');
-            send(200,store!.createPlayChallenge(input.install_id));outcome='success';return;
+            const challenge=store!.createPlayChallenge(input.install_id);logPlay('challenge_issued',{internalFailureCode:null});
+            send(200,challenge);outcome='success';return;
           }
           if(Object.keys(input).some(k=>!['challenge_id','install_id','nonce','integrity_token'].includes(k))||
               !['challenge_id','install_id','nonce','integrity_token'].every(k=>typeof input[k]==='string'))throw new GatewayError('PLAY_VERIFICATION_FAILED');
-          store!.assertPlayChallenge(input.challenge_id,input.install_id,input.nonce);
-          let verdict;try{verdict=await options.playIntegrityVerifier.decode(input.integrity_token);}catch{throw new GatewayError('PLAY_VERIFICATION_FAILED');}
+          logPlay('token_received',{tokenPresent:input.integrity_token.length>0,tokenLengthAccepted:input.integrity_token.length>=100&&input.integrity_token.length<=20_000});
+          const challengeDiagnostic=store!.diagnosePlayChallenge(input.challenge_id,input.install_id,input.nonce);
+          logPlay('challenge_validated',{nonceMatch:challengeDiagnostic.nonceMatch,bindingMatch:challengeDiagnostic.bindingMatch,
+            internalFailureCode:challengeDiagnostic.valid?null:challengeDiagnostic.code});
+          if(!challengeDiagnostic.valid)throw new GatewayError('PLAY_VERIFICATION_FAILED');
+          let verdict;try{verdict=await options.playIntegrityVerifier.decode(input.integrity_token);}
+          catch(error){const diagnostic=error instanceof PlayIntegrityDecodeError?error:undefined;
+            logPlay('google_decode_failed',{googleHttpStatus:diagnostic?.httpStatus??null,googleErrorCode:diagnostic?.googleErrorCode??null,
+              internalFailureCode:diagnostic?.diagnosticCode||'PLAY_DECODE_FAILED'});throw new GatewayError('PLAY_VERIFICATION_FAILED');}
+          logPlay('google_decode_succeeded',{internalFailureCode:null});
           const policy=options.playIntegrityPolicy||defaultPlayIntegrityPolicy();
-          if(!validatePlayIntegrityVerdict(verdict,input.nonce,policy))throw new GatewayError('PLAY_VERIFICATION_FAILED');
-          const session=store!.completePlayBootstrap({challengeId:input.challenge_id,installId:input.install_id,nonce:input.nonce,
-            packageName:policy.packageName,certificateSha256:policy.certificateSha256,versionCode:Number(verdict.appIntegrity!.versionCode)});
+          const evaluation=evaluatePlayIntegrityVerdict(verdict,input.nonce,policy);
+          logPlay('verdict_validated',{...evaluation.sanitized,internalFailureCode:evaluation.valid?null:evaluation.code});
+          if(!evaluation.valid)throw new GatewayError('PLAY_VERIFICATION_FAILED');
+          let session;try{session=store!.completePlayBootstrap({challengeId:input.challenge_id,installId:input.install_id,nonce:input.nonce,
+            packageName:policy.packageName,certificateSha256:policy.certificateSha256,versionCode:Number(verdict.appIntegrity!.versionCode)});}
+          catch(error){logPlay('credential_issue_failed',{internalFailureCode:error instanceof GatewayError?error.code:'SESSION_ISSUE_FAILED'});throw error;}
+          logPlay('credential_issued',{internalFailureCode:null});
           send(200,session);outcome='success';return;
         }finally{bootstrapActive--;}
       }
