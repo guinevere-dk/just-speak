@@ -10,6 +10,7 @@ import { BetaAccessSection } from './BetaAccessSection';
 import { useAiDisclosure } from './AiDataDisclosure';
 import { aiDataDisclosure } from '../../services/aiDataDisclosure';
 import { AI_DATA_DISCLOSURE_VERSION } from '../../config/aiDataDisclosure';
+import { BRAND_NAME } from '../../config/brand';
 
 interface SettingsScreenProps {
   active?: boolean;
@@ -142,7 +143,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active, onBack, 
             if (versionTaps.current.count >= 7) { setDeveloperTools(value => !value); versionTaps.current.count = 0; }
           }}
         >
-          <Text style={styles.sectionTitle}>그냥 말해</Text>
+          <Text style={styles.sectionTitle}>{BRAND_NAME}</Text>
           <Text style={styles.description}>1.0.0 · 비공개 베타</Text>
         </TouchableOpacity>
 

@@ -1,5 +1,6 @@
 import { GatewayError, isGatewayErrorCode } from '../contracts/gatewayError';
 import { requireCurrentDisclosure } from '../../services/aiDataDisclosure';
+import { isDevelopmentLoopbackHost } from '../../config/networkHost';
 export interface GatewayClientConfig {
   readonly gatewayBaseUrl: string;
   readonly getAccessToken?: () => Promise<string | null>;
@@ -13,7 +14,10 @@ export class GatewayTransport {
   url(path: string) {
     const base=this.config.gatewayBaseUrl.replace(/\/$/,'');
     const parsed=new URL(base);
-    if (parsed.username || parsed.password || parsed.search || parsed.hash || (parsed.protocol!=='https:' && !(parsed.protocol==='http:' && ['127.0.0.1','localhost','10.0.2.2','[::1]'].includes(parsed.hostname)))) throw new GatewayError('SERVICE_NOT_READY');
+    if (parsed.username || parsed.password || parsed.search || parsed.hash ||
+        (parsed.protocol!=='https:' && !(parsed.protocol==='http:' && isDevelopmentLoopbackHost(parsed.hostname)))) {
+      throw new GatewayError('SERVICE_NOT_READY');
+    }
     return base+path;
   }
   async headers() {

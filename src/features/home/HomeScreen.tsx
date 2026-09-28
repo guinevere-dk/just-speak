@@ -6,6 +6,7 @@ import { QuestionFamily, QuestionVariant } from '../../domain/types';
 import { getNextQuestionId, getSelectedQuestion } from './homeQuestionFlow';
 import { QuestionSpeechController } from '../../services/questionSpeechService';
 import { playOrStopCurrentQuestion, stopSpeechForHomeExit, stopSpeechThenChangeQuestion, stopSpeechThenStartSpeaking } from './questionSpeechFlow';
+import { BRAND_NAME } from '../../config/brand';
 
 interface HomeScreenProps {
   selectedQuestionId: string;
@@ -102,7 +103,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ selectedQuestionId, elig
     <Screen focus>
       <PageScroll>
         <View style={styles.header}>
-          <Text style={styles.brand}>그냥 말해</Text>
+          <Text style={styles.brand}>{BRAND_NAME}</Text>
           <TouchableOpacity style={ui.iconButton} onPress={openSettings} accessibilityRole="button" accessibilityLabel="설정 열기">
             <Icon name="settings" />
           </TouchableOpacity>

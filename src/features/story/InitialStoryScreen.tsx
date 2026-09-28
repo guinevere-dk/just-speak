@@ -15,6 +15,7 @@ import { resolveSpeakingEntry } from '../home/resolveSpeakingEntry';
 import { useRecordingDraft } from '../../ui/useRecordingDraft';
 import { getBetaParticipation, onBetaChange, syncBetaCompletions } from '../../services/betaParticipationService';
 import { RecorderPanel } from '../../ui/RecorderPanel';
+import { BRAND_NAME } from '../../config/brand';
 
 interface InitialStoryScreenProps {
   db: IDatabase; userId: string; family: QuestionFamily; variant: QuestionVariant;
@@ -73,7 +74,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
       {disclosure.notice}
       <PageScroll>
         <View style={styles.headerArea}>
-          <Text style={styles.brandTitle}>그냥 말해</Text>
+          <Text style={styles.brandTitle}>{BRAND_NAME}</Text>
         </View>
 
         <View style={styles.questionCard}>

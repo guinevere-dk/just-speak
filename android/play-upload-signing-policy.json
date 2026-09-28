@@ -1,0 +1,6 @@
+{
+  "applicationId": "com.justspeak.app",
+  "storeType": "PKCS12",
+  "alias": "just-speak-play-upload",
+  "certificateSha256": "E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0"
+}

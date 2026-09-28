@@ -2,8 +2,10 @@ import { GATEWAY_BASE_URL, resolveGatewayBaseUrl } from '../../src/config/gatewa
 
 const betaUrl = 'https://just-speak-beta-gateway.onrender.com';
 
-test('development keeps its local-only endpoint', () => {
-  expect(resolveGatewayBaseUrl(true, undefined)).toBe('http://127.0.0.1:3000');
+test('development uses only an explicit local endpoint and otherwise keeps the safe remote default', () => {
+  expect(resolveGatewayBaseUrl(true, 'http://127.0.0.1:3000')).toBe('http://127.0.0.1:3000');
+  expect(resolveGatewayBaseUrl(true, betaUrl)).toBe(betaUrl);
+  expect(() => resolveGatewayBaseUrl(true, undefined)).toThrow('BETA_GATEWAY_URL_INVALID');
 });
 
 test('release resolves the configured Render HTTPS endpoint', () => {

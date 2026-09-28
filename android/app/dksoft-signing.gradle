@@ -57,7 +57,8 @@ def verifyIdentity = {
 tasks.register('verifyDksoftSigning') { doLast { verifyIdentity() } }
 // Check the resolved graph, including aggregate/abbreviated/direct packaging tasks and cached outputs.
 gradle.taskGraph.whenReady { graph ->
-    if (graph.allTasks.any { it.project == project && it.name.toLowerCase(Locale.ROOT).contains('release') }) {
+    def appTasks = graph.allTasks.findAll { it.project == project }*.name*.toLowerCase(Locale.ROOT)
+    if (appTasks.any { it.endsWith('release') && !it.contains('playrelease') }) {
         verifyIdentity()
     }
 }

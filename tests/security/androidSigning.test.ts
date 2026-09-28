@@ -1,5 +1,7 @@
 const { parseAndVerify } = require('../../scripts/verifyAndroidRelease.cjs');
 const policy = require('../../android/signing-policy.json');
+const uploadPolicy = require('../../android/play-upload-signing-policy.json');
+const { readFileSync } = require('fs');
 const certs = `Verifies\nNumber of signers: 1\nSigner #1 certificate SHA-256 digest: ${policy.certificateSha256.toLowerCase()}\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): true\n`;
 const badge = "package: name='com.justspeak.app' versionCode='3' versionName='1.0.0-beta.2' platformBuildVersionName='16'";
 
@@ -20,4 +22,13 @@ test.each([
   ['missing v2', certs.replace('v2 scheme (APK Signature Scheme v2): true', 'v2 scheme (APK Signature Scheme v2): false'), badge],
 ])('rejects %s', (_label, certificateText, packageText) => {
   expect(() => parseAndVerify(certificateText, packageText, 3, '1.0.0-beta.2')).toThrow();
+});
+
+test('keeps direct APK and Play upload signing identities separate', () => {
+  const gradle = readFileSync('android/app/build.gradle', 'utf8');
+  expect(gradle).toMatch(/release\s*\{[\s\S]*?signingConfig signingConfigs\.dksoft/);
+  expect(gradle).toMatch(/playRelease\s*\{[\s\S]*?signingConfig signingConfigs\.playUpload/);
+  expect(uploadPolicy.applicationId).toBe(policy.applicationId);
+  expect(uploadPolicy.certificateSha256).toBe('E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0');
+  expect(uploadPolicy.certificateSha256).not.toBe(policy.certificateSha256);
 });

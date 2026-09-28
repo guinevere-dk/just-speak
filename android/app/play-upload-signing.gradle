@@ -1,0 +1,62 @@
+import groovy.json.JsonSlurper
+import java.security.KeyStore
+import java.security.MessageDigest
+
+// This key authenticates Play uploads only. Google Play delivers APKs signed by
+// the separate DKSoft app-signing key recorded in signing-policy.json.
+def playPolicy = new JsonSlurper().parse(rootProject.file('play-upload-signing-policy.json'))
+def playSigningPath = System.getenv('PLAY_UPLOAD_SIGNING_STORE_FILE')
+def playSigningAlias = System.getenv('PLAY_UPLOAD_SIGNING_KEY_ALIAS')
+def playStoreSecret = System.getenv('PLAY_UPLOAD_SIGNING_STORE_PASSWORD')
+def playKeySecret = System.getenv('PLAY_UPLOAD_SIGNING_KEY_PASSWORD')
+
+android.signingConfigs.create('playUpload') {
+    storeType = playPolicy.storeType
+    storeFile = playSigningPath ? new File(playSigningPath) : null
+    storePassword = playStoreSecret
+    keyAlias = playSigningAlias
+    keyPassword = playKeySecret
+}
+
+def verifyPlayUploadIdentity = {
+    if (!playSigningPath || !playSigningAlias || !playStoreSecret || !playKeySecret) {
+        throw new GradleException('PLAY_UPLOAD_SIGNING_REQUIRED: upload credentials are missing.')
+    }
+    if (gradle.startParameter.configurationCacheRequested) {
+        throw new GradleException('PLAY_UPLOAD_SIGNING_CACHE_FORBIDDEN: use --no-configuration-cache.')
+    }
+    if (gradle.startParameter.logLevel == LogLevel.DEBUG) {
+        throw new GradleException('PLAY_UPLOAD_SIGNING_DEBUG_LOG_FORBIDDEN.')
+    }
+    char[] storeChars = playStoreSecret.toCharArray()
+    char[] keyChars = playKeySecret.toCharArray()
+    try {
+        def keyFile = new File(playSigningPath)
+        def repoPath = rootProject.projectDir.parentFile.canonicalFile.toPath()
+        if (!keyFile.isAbsolute() || !keyFile.isFile() || keyFile.canonicalFile.toPath().startsWith(repoPath)) {
+            throw new IllegalArgumentException('External key required')
+        }
+        if (playSigningAlias != playPolicy.alias) throw new IllegalArgumentException('Alias mismatch')
+        def store = KeyStore.getInstance(playPolicy.storeType)
+        keyFile.withInputStream { stream -> store.load(stream, storeChars) }
+        if (!store.isKeyEntry(playSigningAlias) || store.getKey(playSigningAlias, keyChars) == null) {
+            throw new IllegalArgumentException('Private key unavailable')
+        }
+        def certificate = store.getCertificate(playSigningAlias)
+        certificate.checkValidity()
+        def fingerprint = MessageDigest.getInstance('SHA-256').digest(certificate.encoded).encodeHex().toString().toUpperCase(Locale.ROOT)
+        if (fingerprint != playPolicy.certificateSha256) throw new IllegalArgumentException('Signer mismatch')
+    } catch (Exception ignored) {
+        throw new GradleException('PLAY_UPLOAD_SIGNING_INVALID: external key, credentials or certificate rejected.')
+    } finally {
+        Arrays.fill(storeChars, (char) 0)
+        Arrays.fill(keyChars, (char) 0)
+    }
+}
+
+tasks.register('verifyPlayUploadSigning') { doLast { verifyPlayUploadIdentity() } }
+gradle.taskGraph.whenReady { graph ->
+    if (graph.allTasks.any { it.project == project && it.name.toLowerCase(Locale.ROOT).contains('playrelease') }) {
+        verifyPlayUploadIdentity()
+    }
+}
