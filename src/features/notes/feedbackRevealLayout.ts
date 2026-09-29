@@ -49,3 +49,26 @@ export function revealStageLayout(windowHeight: number, fontScale: number) {
     transcriptBottomPadding: cardMaxHeight + 40,
   };
 }
+
+export function speakingRevealModalLayout(
+  windowWidth: number,
+  windowHeight: number,
+  fontScale: number,
+  insetTop = 0,
+  insetBottom = 0,
+) {
+  const horizontalMargin = windowWidth <= 340 ? 12 : 20;
+  const availableHeight = Math.max(400, windowHeight - insetTop - insetBottom - 92);
+  const modalHeight = Math.min(700, availableHeight);
+  const cardRatio = fontScale >= 1.3 ? 0.62 : windowHeight < 720 ? 0.58 : 0.5;
+  const cardMaxHeight = Math.round(modalHeight * cardRatio);
+  return {
+    horizontalMargin,
+    modalWidth: Math.min(620, Math.max(0, windowWidth - horizontalMargin * 2)),
+    modalHeight,
+    cardMaxHeight,
+    transcriptBottomPadding: cardMaxHeight + 44,
+    overlayBottomPadding: Math.max(68, insetBottom + 64),
+    overlayTopPadding: Math.max(16, insetTop + 12),
+  };
+}

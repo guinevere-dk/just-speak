@@ -24,6 +24,8 @@ import { ExpressionsScreen } from './src/features/expressions/ExpressionsScreen'
 import { SettingsScreen } from './src/features/settings/SettingsScreen';
 import { syncBetaCompletions } from './src/services/betaParticipationService';
 import { useBetaActivation } from './src/features/settings/useBetaActivation';
+import { getFeedbackRevealState, getPendingFeedbackRevealAnswer, PendingFeedbackRevealAnswer } from './src/services/feedbackRevealService';
+import { SpeakingFeedbackRevealModal } from './src/features/story/SpeakingFeedbackRevealModal';
 
 type Tab = 'speaking' | 'notes' | 'vocabulary' | 'settings';
 const destinations: { id: Tab; label: string; icon: IconName }[] = [
@@ -40,6 +42,7 @@ function AppContent() {
   const [initError, setInitError] = useState(false);
   const [tab, setTab] = useState<Tab>('speaking');
   const [note, setNote] = useState<{ noteId: string; recordId: string | null; contextIds?: string[] } | null>(null);
+  const [pendingFeedbackReveal, setPendingFeedbackReveal] = useState<PendingFeedbackRevealAnswer | null>(null);
   const [speakingGeneration, setSpeakingGeneration] = useState(0);
   const [refresh, setRefresh] = useState(0);
   const [questionId, setQuestionId] = useState(ACTIVE_QUESTION_VARIANTS[0].id);
@@ -53,10 +56,11 @@ function AppContent() {
       try {
         const database = await getDatabase(), user = await getOrCreateLocalProfile(database);
         const stored = await loadTopicPreferences(database, user.id);
+        const pendingReveal = await getPendingFeedbackRevealAnswer(database, user.id);
         await reconcileAudioAssets(database, uri => FileStorageService.checkFileExists(uri));
         setPreferences(stored);
         setQuestionId(current => retainEligibleQuestionId(current, getEligibleQuestionCatalog(QUESTION_CATALOG, stored).variants));
-        setProfile(user); setDb(database);
+        setPendingFeedbackReveal(pendingReveal); setProfile(user); setDb(database);
         void syncBetaCompletions(database).catch(()=>{});
       } catch { setInitError(true); }
     })();
@@ -69,15 +73,19 @@ function AppContent() {
       await QuestionSpeechService.stopQuestionSpeech(); AudioService.stopPlayback(); action();
     } finally { navigating.current = false; }
   };
-  const changeTab = (next: Tab) => { if (next !== tab) void navigate(() => setTab(next)); };
+  const changeTab = (next: Tab) => {
+    if (pendingFeedbackReveal) return;
+    if (next !== tab) void navigate(() => setTab(next));
+  };
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (pendingFeedbackReveal) return true;
       if (tab === 'notes' && note) { void navigate(() => setNote(null)); return true; }
       if (tab !== 'speaking') { changeTab('speaking'); return true; }
       void navigate(() => BackHandler.exitApp()); return true;
     });
     return () => subscription.remove();
-  }, [tab, note]);
+  }, [tab, note, pendingFeedbackReveal]);
   const applyPreferences = async (next: TopicPreferences) => {
     if (!db || !profile) return;
     const saved = await saveTopicPreferences(db, profile.id, next);
@@ -88,7 +96,21 @@ function AppContent() {
   if (!db || !profile || (!iconsLoaded && !iconError)) return <View style={[ui.fill, { justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;
   const eligible = getEligibleQuestionCatalog(QUESTION_CATALOG, preferences);
   const { family, variant } = getSelectedQuestion(questionId, eligible.families, eligible.variants);
-  const openAnswer = (noteId: string, recordId: string | null, contextIds?: string[]) => { setNote({ noteId, recordId, contextIds }); setTab('notes'); };
+  const openAnswerDirect = (noteId: string, recordId: string | null, contextIds?: string[]) => {
+    setNote({ noteId, recordId, contextIds }); setTab('notes');
+  };
+  const openAnswer = async (noteId: string, recordId: string | null, contextIds?: string[]) => {
+    if (recordId) {
+      const reveal = await getFeedbackRevealState(db, recordId);
+      if (reveal && !reveal.feedback_reveal_completed_at) {
+        setNote(null);
+        setTab('speaking');
+        setPendingFeedbackReveal({ noteId, recordId });
+        return;
+      }
+    }
+    openAnswerDirect(noteId, recordId, contextIds);
+  };
   const panel = (id: Tab) => ({ flex: 1, display: tab === id ? 'flex' as const : 'none' as const });
   return <View style={ui.fill}>
     {betaNotice}
@@ -97,15 +119,19 @@ function AppContent() {
       <InitialStoryScreen key={variant.id + ':' + speakingGeneration} db={db} userId={profile.id} family={family} variant={variant}
         active={tab === 'speaking'} registerLeaveGuard={registerSpeaking}
         onNextQuestion={() => setQuestionId(getNextQuestionId(variant.id, eligible.variants))}
-        onStorySaved={(noteId, recordId) => { setSpeakingGeneration(value => value + 1); setRefresh(value => value + 1); openAnswer(noteId, recordId); }} />
+        onStorySaved={(noteId, recordId) => {
+          setRefresh(value => value + 1);
+          setPendingFeedbackReveal({ noteId, recordId });
+        }} />
     </View>
     <View style={panel('notes')}>
       <View style={{ flex: 1, display: note ? 'none' : 'flex' }}>
-        <NotesListScreen db={db} userId={profile.id} active={tab === 'notes' && !note} refresh={refresh} onSelectNote={openAnswer} onGoHome={() => changeTab('speaking')} />
+        <NotesListScreen db={db} userId={profile.id} active={tab === 'notes' && !note} refresh={refresh}
+          onSelectNote={(noteId, recordId, contextIds) => void openAnswer(noteId, recordId, contextIds)} onGoHome={() => changeTab('speaking')} />
       </View>
       {note ? <NoteDetailScreen db={db} userId={profile.id} noteId={note.noteId} learningRecordId={note.recordId}
         active={tab === 'notes'} registerLeaveGuard={registerNotes} contextIds={note.contextIds}
-        onAnswerChange={(noteId, recordId) => setNote({ noteId, recordId, contextIds: note.contextIds })}
+        onAnswerChange={(noteId, recordId) => void openAnswer(noteId, recordId, note.contextIds)}
         onDataChange={() => setRefresh(value => value + 1)} onBack={() => void navigate(() => setNote(null))} /> : null}
     </View>
     <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={tab === 'vocabulary'} refresh={refresh} /></View>
@@ -143,6 +169,17 @@ function AppContent() {
         );
       })}
     </View>
+    {pendingFeedbackReveal ? <SpeakingFeedbackRevealModal
+      db={db}
+      userId={profile.id}
+      pending={pendingFeedbackReveal}
+      onCompleted={(noteId, recordId) => {
+        setPendingFeedbackReveal(null);
+        setSpeakingGeneration(value => value + 1);
+        setRefresh(value => value + 1);
+        openAnswerDirect(noteId, recordId);
+      }}
+    /> : null}
   </View>;
 }
 

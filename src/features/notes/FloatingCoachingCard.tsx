@@ -1,5 +1,5 @@
 import React from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 import { AtomicFeedbackItem } from './atomicFeedback';
@@ -14,8 +14,7 @@ export function FloatingCoachingCard({
   maxHeight,
   busy,
   onPrevious,
-  onNext,
-  onFinish,
+  onAdvance,
   onHeight,
 }: {
   item: AtomicFeedbackItem;
@@ -26,8 +25,7 @@ export function FloatingCoachingCard({
   maxHeight: number;
   busy: boolean;
   onPrevious: () => void;
-  onNext: () => void;
-  onFinish: () => void;
+  onAdvance: () => void;
   onHeight: (height: number) => void;
 }) {
   const accessibilityText = [
@@ -40,32 +38,43 @@ export function FloatingCoachingCard({
   return <Animated.View
     testID="floating-coaching-card"
     onLayout={event => onHeight(event.nativeEvent.layout.height)}
-    style={[styles.card, { height: maxHeight, maxHeight, opacity: animatedValue, transform: [
+    style={[styles.card, { maxHeight, opacity: animatedValue, transform: [
       { translateY: animatedValue.interpolate({ inputRange: [0, 0.72, 1], outputRange: [10, -1, 0] }) },
       { scale: animatedValue.interpolate({ inputRange: [0, 0.72, 1], outputRange: [0.96, 1.02, 1] }) },
     ] }]}
   >
-    <View style={styles.coachingContent} accessible accessibilityLabel={accessibilityText}>
-      <View style={styles.header}>
-        <Text style={styles.progress} testID="feedback-reveal-progress">{index + 1} / {total}</Text>
-        <Text style={styles.title}>{item.title}</Text>
-      </View>
-      <ScrollView style={styles.bodyScroll} contentContainerStyle={styles.body} nestedScrollEnabled>
+    <ScrollView
+      style={[styles.bodyScroll, { maxHeight: Math.max(80, maxHeight - (index > 0 ? 68 : 12)) }]}
+      contentContainerStyle={styles.body}
+      nestedScrollEnabled
+    >
+      <Pressable
+        style={styles.coachingContent}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityText}
+        accessibilityHint={index < total - 1 ? '다음 피드백 보기' : '답변노트로 이동'}
+        disabled={busy}
+        onPress={onAdvance}
+        testID={index < total - 1 ? 'feedback-reveal-next' : 'feedback-reveal-finish'}
+      >
+        <View style={styles.header}>
+          <Text style={styles.progress} testID="feedback-reveal-progress">{index + 1} / {total}</Text>
+          <Text style={styles.title}>{item.title}</Text>
+        </View>
         <AtomicFeedbackBody
           item={item}
           showSourceQuote={!hasMatchedSource}
           strikeSourceQuote={false}
         />
-      </ScrollView>
-    </View>
-    <View style={styles.actions}>
-      {index > 0 ? <ActionButton label="이전" icon="chevron-left" variant="quiet" disabled={busy}
-        onPress={onPrevious} testID="feedback-reveal-prev" /> : <View style={styles.actionPlaceholder} />}
-      {index < total - 1 ? <ActionButton label="다음" icon="chevron-right" variant="primary" busy={busy}
-        onPress={onNext} testID="feedback-reveal-next" style={styles.primaryAction} /> :
-        <ActionButton label="연습 대본 보기" icon="arrow-right" variant="primary" busy={busy}
-          onPress={onFinish} testID="feedback-reveal-finish" style={styles.primaryAction} />}
-    </View>
+        <Text style={styles.tapHint}>
+          {index + 1} / {total} · {index < total - 1 ? '탭해서 다음' : '탭하면 답변노트로 이동'}
+        </Text>
+      </Pressable>
+    </ScrollView>
+    {index > 0 ? <View style={styles.actions}>
+      <ActionButton label="이전" icon="chevron-left" variant="quiet" disabled={busy}
+        onPress={onPrevious} testID="feedback-reveal-prev" />
+    </View> : null}
   </Animated.View>;
 }
 
@@ -93,7 +102,6 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   coachingContent: {
-    flex: 1,
     minHeight: 0,
     gap: space.sm,
   },
@@ -108,26 +116,25 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   bodyScroll: {
-    flex: 1,
+    flexGrow: 0,
     minHeight: 0,
   },
   body: {
     paddingBottom: space.xs,
   },
+  tapHint: {
+    ...type.caption,
+    color: colors.muted,
+    fontWeight: '600',
+    textAlign: 'right',
+  },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     gap: space.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.lineSubtle,
     paddingTop: space.sm,
-  },
-  actionPlaceholder: {
-    minWidth: 72,
-  },
-  primaryAction: {
-    minHeight: 44,
-    flexShrink: 1,
   },
 });

@@ -9,6 +9,16 @@ export interface FeedbackRevealState {
   updated_at: string;
 }
 
+export interface PendingFeedbackRevealAnswer {
+  recordId: string;
+  noteId: string;
+}
+
+export interface FeedbackRevealAnswerData extends PendingFeedbackRevealAnswer {
+  transcript: string;
+  answerGenerationJson: string;
+}
+
 export async function startFeedbackReveal(db: IDatabase, recordId: string) {
   const timestamp = new Date().toISOString();
   await db.runAsync(`UPDATE feedback_reveal_state SET feedback_reveal_started_at=COALESCE(feedback_reveal_started_at,?),updated_at=?
@@ -20,10 +30,40 @@ export async function getFeedbackRevealState(db: IDatabase, recordId: string) {
   return db.getFirstAsync<FeedbackRevealState>('SELECT * FROM feedback_reveal_state WHERE submitted_answer_id=?', [recordId]);
 }
 
+/**
+ * The incomplete reveal row is the durable pending-route marker. New submits
+ * keep their exact id in memory; this query is only the process-restart path.
+ * Oldest-first is deterministic if an older v18 install left more than one
+ * incomplete row, and never infers ownership from the latest note timestamp.
+ */
+export async function getPendingFeedbackRevealAnswer(db: IDatabase, userId: string) {
+  const row = await db.getFirstAsync<{ submitted_answer_id: string; note_id: string }>(`SELECT s.submitted_answer_id,r.note_id
+    FROM feedback_reveal_state s
+    JOIN question_learning_records r ON r.id=s.submitted_answer_id
+    JOIN user_question_notes n ON n.id=r.note_id
+    WHERE n.user_id=? AND s.feedback_reveal_completed_at IS NULL
+    ORDER BY s.created_at ASC,s.submitted_answer_id ASC LIMIT 1`, [userId]);
+  return row ? { recordId: row.submitted_answer_id, noteId: row.note_id } : null;
+}
+
+export async function getFeedbackRevealAnswerData(db: IDatabase, userId: string, recordId: string) {
+  const row = await db.getFirstAsync<{
+    id: string; note_id: string; transcript_raw: string; answer_generation_json: string;
+  }>(`SELECT r.id,r.note_id,r.transcript_raw,r.answer_generation_json
+    FROM question_learning_records r JOIN user_question_notes n ON n.id=r.note_id
+    WHERE r.id=? AND n.user_id=?`, [recordId, userId]);
+  return row ? {
+    recordId: row.id,
+    noteId: row.note_id,
+    transcript: row.transcript_raw,
+    answerGenerationJson: row.answer_generation_json,
+  } : null;
+}
+
 export async function saveFeedbackRevealProgress(db: IDatabase, recordId: string, progressIndex: number) {
   if (!Number.isSafeInteger(progressIndex) || progressIndex < 0) throw new Error('INVALID_FEEDBACK_REVEAL_PROGRESS');
   const timestamp = new Date().toISOString();
-  await db.runAsync(`UPDATE feedback_reveal_state SET progress_index=MAX(progress_index,?),updated_at=?
+  await db.runAsync(`UPDATE feedback_reveal_state SET progress_index=?,updated_at=?
     WHERE submitted_answer_id=? AND feedback_reveal_completed_at IS NULL`, [progressIndex, timestamp, recordId]);
   return getFeedbackRevealState(db, recordId);
 }

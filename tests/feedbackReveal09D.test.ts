@@ -2,7 +2,7 @@ import Database from 'better-sqlite3';
 import { readFileSync } from 'fs';
 import { NodeDatabaseAdapter } from '../src/data/nodeDatabase';
 import { CURRENT_SCHEMA_VERSION, migrateDatabase } from '../src/data/migrations';
-import { completeFeedbackReveal, getFeedbackRevealState, saveFeedbackRevealProgress, startFeedbackReveal } from '../src/services/feedbackRevealService';
+import { completeFeedbackReveal, getFeedbackRevealState, getPendingFeedbackRevealAnswer, saveFeedbackRevealProgress, startFeedbackReveal } from '../src/services/feedbackRevealService';
 
 async function databaseWithAnswer() {
   const raw = new Database(':memory:');
@@ -38,21 +38,30 @@ test('new reveal persists started/progress, does not complete on leaving, and co
   await saveFeedbackRevealProgress(db,'r09d',2);
   await saveFeedbackRevealProgress(db,'r09d',1);
   const resumed = await getFeedbackRevealState(db,'r09d');
-  expect(resumed).toMatchObject({ progress_index: 2, feedback_reveal_completed_at: null });
+  expect(resumed).toMatchObject({ progress_index: 1, feedback_reveal_completed_at: null });
   await completeFeedbackReveal(db,'r09d',6);
   expect(await getFeedbackRevealState(db,'r09d')).toMatchObject({ progress_index: 6 });
   expect((await getFeedbackRevealState(db,'r09d'))?.feedback_reveal_completed_at).not.toBeNull();
   raw.close();
 });
 
+test('incomplete reveal row restores the exact owned answer after process restart', async () => {
+  const { raw, db, t } = await databaseWithAnswer();
+  await db.runAsync('INSERT INTO feedback_reveal_state VALUES(?,?,NULL,NULL,?,?)', ['r09d',0,t,t]);
+  expect(await getPendingFeedbackRevealAnswer(db, 'u09d')).toEqual({ recordId: 'r09d', noteId: 'n09d' });
+  expect(await getPendingFeedbackRevealAnswer(db, 'someone-else')).toBeNull();
+  raw.close();
+});
+
 test('reveal UI is transcript-first, mandatory, resumable, and has no bypass control', () => {
-  const gate = readFileSync('src/features/notes/FeedbackRevealGate.tsx','utf8');
+  const modal = readFileSync('src/features/story/SpeakingFeedbackRevealModal.tsx','utf8');
   const transcriptStage = readFileSync('src/features/notes/TranscriptStage.tsx','utf8');
   const floatingCard = readFileSync('src/features/notes/FloatingCoachingCard.tsx','utf8');
-  const source = `${gate}\n${transcriptStage}\n${floatingCard}`;
-  for (const contract of ['내가 이렇게 말했어요','피드백 보기','연습 대본 보기','feedback-reveal-prev','feedback-reveal-next','saveFeedbackRevealProgress','completeFeedbackReveal']) expect(source).toContain(contract);
+  const source = `${modal}\n${transcriptStage}\n${floatingCard}`;
+  for (const contract of ['내가 이렇게 말했어요','speaking-feedback-reveal-modal','feedback-reveal-prev','feedback-reveal-next','saveFeedbackRevealProgress','completeFeedbackReveal']) expect(source).toContain(contract);
   expect(source).not.toMatch(/건너뛰기|모두 보기|view all/i);
-  expect(gate.indexOf('<TranscriptStage')).toBeLessThan(gate.indexOf('<FloatingCoachingCard'));
+  expect(source).not.toContain('label="피드백 보기"');
+  expect(modal.indexOf('<TranscriptStage')).toBeLessThan(modal.indexOf('<FloatingCoachingCard'));
   expect(transcriptStage).toContain('transcript-persistent-stage');
   expect(floatingCard).toContain('floating-coaching-card');
 });
@@ -60,5 +69,5 @@ test('reveal UI is transcript-first, mandatory, resumable, and has no bypass con
 test('normal answer note places practice script before persistent atomic feedback after reveal', () => {
   const source = readFileSync('src/features/notes/NoteDetailScreen.tsx','utf8');
   expect(source.indexOf('practice-script-section')).toBeLessThan(source.indexOf('<FeedbackCarousel'));
-  expect(source).toContain('<FeedbackRevealGate');
+  expect(source).not.toContain('FeedbackRevealGate');
 });

@@ -1,11 +1,21 @@
 # P5 Feedback Reveal & Atomic Coaching Experience
 
-Task: `P5-MVP-09D-E`
-Source checkpoint target: `p5-feedback-reveal-polish-ready`
+Task: `P5-MVP-09D-G`
+Source checkpoint target: `p5-speaking-feedback-reveal-ready`
 
 ## Product rationale
 
-New AI results no longer open as an already-finished Answer Note. The learner first sees the ASR transcript, then every selected coaching point one at a time, and only after the final point moves to the practice script and normal Answer Note. This preserves VERORY's question-note model while making the transition from the learner's own speech to the improved script understandable.
+New AI results no longer enter Answer Note before coaching. Speaking owns answering and the mandatory first coaching pass; Answer Note owns the saved script, reference feedback, repertoire, practice, and history. After a successful submission, the learner remains on Speaking while the transcript popup and every selected coaching point appear automatically. Only the final coaching-card tap completes the reveal and opens the exact saved Answer Note.
+
+## Speaking-hosted ownership (09D-G)
+
+The canonical route is `Speaking → transcript popup + floating coaching card → exact Answer Note`. Submission persists the result normally but does not select the Answer Note tab. The client retains the exact submitted-answer and note IDs rather than guessing from the latest timestamp. The transcript popup opens automatically, followed by the first coaching card after a short controlled beat; there is no intermediate `피드백 보기` action.
+
+The native modal keeps Speaking as the selected underlying context and blocks backdrop, swipe, close-button, bottom-tab, and ordinary Android Back bypass. Back moves to the previous coaching point when possible and otherwise remains in the reveal. The coaching card itself is the primary next target. Its secondary hint reads `N / TOTAL · 탭해서 다음`, while the final item announces that tapping opens Answer Note.
+
+On the final tap, the client persists reveal completion, dismisses both overlay layers, and navigates to the exact submitted Answer Note at its normal top state. Attempts to open an incomplete result from elsewhere are intercepted and rehosted in the Speaking modal. Answer Note contains no mandatory-reveal gate and never replays a completed first pass.
+
+Process restart recovery queries the existing SQLite v8 reveal row joined to its owned note and restores the transcript, saved index, and highlight without re-uploading audio, regenerating AI output, or duplicating a result. Fresh submissions still use their exact in-memory IDs. No schema migration was required. A structurally valid result with zero atomic items receives one local generic completion card so it cannot trap the learner; this fallback makes no AI call.
 
 ## Atomic feedback rule
 
@@ -38,11 +48,11 @@ The reveal has no skip, view-all, or direct Answer Note action. Previous is avai
 
 The v7→v8 migration is additive. It creates a completed reveal row for every record already present at migration time, so historical notes are never forced through the new onboarding flow. Notes, scripts, practice ownership, recordings/audio metadata, vocabulary, quality consent, and quality signals are not rewritten.
 
-## Floating reveal model
+## Speaking modal and floating reveal model
 
-The mandatory first pass treats the transcript as one persistent stage. It is mounted once and remains readable while only the active source highlight and scroll position change. The coaching item is an absolutely positioned floating card inside a bounded stage, not another section appended to the document. A soft neutral scrim, restrained elevation, and compact maximum height detach the coaching card without hiding the transcript or bottom navigation.
+The mandatory first pass treats the transcript popup as one persistent stage above the Speaking screen. It is mounted once and remains readable while only the active source highlight and internal scroll position change. The coaching item is an absolutely positioned floating card above that popup, not another section appended to a document. A soft neutral scrim, restrained elevation, popup margins, and compact maximum height preserve the three-layer model: Speaking, transcript popup, coaching card.
 
-Moving between cards is deliberately sequenced: the current card exits, its highlight clears, the next safe span is located and gently scrolled into the unobscured viewport when needed, the new neutral highlight appears, and the next card lands. Manual transcript scrolling remains available and auto-scroll does nothing when the target is already adequately visible. Previous restores the prior highlight and card; leaving or using system back never marks the reveal complete.
+Moving between cards is deliberately sequenced: the current card exits, its highlight clears, the next safe span is located and gently scrolled inside the popup into the unobscured viewport when needed, the new neutral highlight appears, and the next card lands. Manual transcript scrolling remains available and auto-scroll does nothing when the target is already adequately visible. Previous restores the prior highlight and card; backgrounding, restart, or system Back never marks the reveal complete.
 
 Matched source text is canonical in the transcript. The floating card therefore omits the duplicate `원문` block and never strikes the source through. For an unmatched or ambiguous source, no span is guessed; the card remains usable and may show its stored source quote as a small neutral fallback without strike-through. Abstract core, story-flow, and next-practice cards need no artificial highlight.
 
@@ -96,7 +106,7 @@ This milestone does not add pronunciation/accent/grammar scores, OPIc prediction
 - Gateway package: artifact `13d63350555d5b03202130cd6d0f85093497ee880193c306a593478973c8977a`; runtime check passed on Node 24.15.0 from implementation revision `dfa67cc27d5e39251b48a1b01768a0583fe6a73f`.
 - Real implementation calls: ASR 0, AnswerGeneration 0, PracticeAnalysis 0.
 
-## Prepared Play artifact
+## Historical 09D-E Play artifact
 
 - Package: `com.justspeak.app`
 - Version: `1.0.0-beta.5-play.6` (`versionCode 18`)
@@ -104,4 +114,26 @@ This milestone does not add pronunciation/accent/grammar scores, OPIc prediction
 - SHA-256: `BC762165D0C6DC1F46C319951C2174E4AA08E5BB4E38BB4BB0907F659519992B`
 - Upload certificate SHA-256: `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`
 - Debuggable: `false`
-- Published: no; the live v17 Internal Testing and Render deployment are unchanged
+- This artifact was subsequently published as the current v18 Internal Testing build; it remains historical and is not rebuilt by 09D-G.
+
+## 09D-G release boundary
+
+09D-G is client-only. The deployed Render source, prompt revision `p5-09d-e-7568ce6`, models, Quality Signal architecture, and SQLite schema 8 are unchanged. The next candidate is `1.0.0-beta.5-play.7` (`versionCode 19`) and must remain unpublished until explicit approval.
+
+## 09D-G local validation checkpoint
+
+- Focused reveal/routing suites: 6 passed, 51 tests passed.
+- TypeScript: pass.
+- Full Jest: 76 suites passed; 830 tests passed and 2 were skipped.
+- `git diff --check`: pass (line-ending notices only).
+- Schema: remains v8; no migration.
+- Signed Play AAB: `.local-beta/09d-g/play-aab/VERORY-internal-v19.aab`.
+- Package/version: `com.justspeak.app`, `1.0.0-beta.5-play.7` (`versionCode 19`).
+- AAB SHA-256: `172DCBB8E06A6BEDEF9CA39EAD4148A14664410896BAE8270B66651EB4690602`.
+- Upload certificate SHA-256: `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`.
+- Debuggable: false.
+- Published: no. Render deployed: no.
+
+A sanitized seven-card fixture was exercised on a local emulator using a same-signature update without uninstalling or clearing storage. It confirmed Speaking remained selected behind the modal, the transcript popup and first coaching card opened automatically, matched text highlighted without source duplication, tapping the title/recommendation/explanation advanced, Previous restored and persisted the prior index, process death restored card 4/7 and its highlight, and final-card tap persisted completion before opening the exact Answer Note. The emulator database was restored from its pre-QA backup afterward.
+
+Expo diagnostics reproduced only the existing non-blocking native/prebuild synchronization advisory and patch-level recommendations (`expo` 57.0.23 → 57.0.26; `expo-asset` 57.0.17 → 57.0.18). No dependency maintenance was included in this client routing milestone.
