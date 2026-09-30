@@ -1,11 +1,41 @@
 import { createHash } from 'crypto';
 import { ANSWER_PROMPT_REVISION, PRODUCT_AI_MODELS } from '../src/config/aiModels';
 import { ANSWER_GENERATION_SYSTEM_PROMPT } from '../src/server/serverOpenAiAdapters';
+import { PARK_SELECTED_PRIORITY_ISSUE_TYPES } from './fixtures/feedbackPriority09H';
 
-test('09D-E prompt has explicit immutable attribution and preserves canonical models', () => {
-  expect(ANSWER_PROMPT_REVISION).toBe('p5-09d-e-7568ce6');
-  expect(createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex')).toBe('7568ce6c8de016a19df0a0a86fad9205746fe39352142c12b148434c19820229');
+test('09D-H prompt has explicit immutable attribution and preserves canonical models', () => {
+  expect(ANSWER_PROMPT_REVISION).toBe('p5-09d-h-9072212');
+  expect(createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex')).toBe('9072212331a0c7425fac9f6add846fa17446299f5ffa267ca00e7f089c2de6c3');
   expect(PRODUCT_AI_MODELS).toEqual({ provider: 'openai', transcription: 'gpt-transcribe', answerGeneration: 'gpt-5.6-terra' });
+});
+
+test('prompt spends limited feedback attention on the highest-value issues first', () => {
+  for (const principle of [
+    /learner attention as a scarce budget/,
+    /What is MOST WORTH correcting for this learner/,
+    /\(1\) question fit, core intent, or central contradiction/,
+    /\(2\) meaning and communication clarity/,
+    /\(3\) high-value unnatural spoken English/,
+    /\(4\) story flow only when it materially improves communication/,
+    /optional intensifier/,
+    /already-natural sentence made only slightly nicer/,
+    /Do not pad the result to a target count/,
+  ]) expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(principle);
+});
+
+test('park-style micro-polish cannot outrank materially awkward spoken constructions', () => {
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/A simple easy-to-correct sentence is not automatically worth learner attention/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/translated or test-like opening as a high-value spoken-naturalness issue/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT.indexOf('(1) question fit')).toBeLessThan(
+    ANSWER_GENERATION_SYSTEM_PROMPT.indexOf('(5) useful naturalness polish'),
+  );
+  expect(PARK_SELECTED_PRIORITY_ISSUE_TYPES).toEqual([
+    'MEANING_CLARITY',
+    'BROKEN_LOCATIVE_STRUCTURE',
+    'TEST_LIKE_OPENING',
+    'WRONG_SPOKEN_COLLOCATION',
+  ]);
+  expect(PARK_SELECTED_PRIORITY_ISSUE_TYPES).not.toContain('OPTIONAL_INTENSIFIER_POLISH');
 });
 
 test('prompt prefers natural adult spoken English and reusable repertoire over textbook wording', () => {

@@ -1,5 +1,11 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P5-MVP-09D-H Anchored Coaching & Feedback Priority (2026-09-30)
+
+v19의 Speaking-hosted 필수 reveal 흐름을 유지하면서 피드백 표시를 `OVERALL_START`, `SOURCE_ANCHORED`, `WRAP_UP_END`, `SAFE_FLOATING_FALLBACK`으로 분리했다. 유일하게 매칭된 source는 실제 텍스트 line 측정값을 사용해 highlight 바로 아래에 카드를 배치하고, 선택된 source 피드백은 저장 결과를 바꾸지 않은 채 transcript 위치 순서로 보여준다. overall/wrap-up은 가짜 source를 만들지 않으며 ambiguous/unmatched 항목도 안전한 위치에 보존한다.
+
+AnswerGeneration은 learner attention budget을 명시해 question fit → meaning clarity → 중요한 회화 표현 → 의미 있는 story flow → 작은 polish 순으로 제한된 카드를 선택하고 filler를 만들지 않는다. 새 prompt attribution은 `p5-09d-h-9072212` / `9072212331a0c7425fac9f6add846fa17446299f5ffa267ca00e7f089c2de6c3`이며 모델과 schema 8은 그대로다. TypeScript, 전체 77개 Jest 스위트(844 통과·2 스킵), signed v20 AAB 및 320dp/큰 글꼴 sanitized fixture QA를 통과했다. v20 `1.0.0-beta.5-play.8` 후보만 준비하며 Render/Play에는 배포하지 않는다. 상세: [09D 설계·호환성](P5_FEEDBACK_REVEAL_EXPERIENCE.md).
+
 ## P5-MVP-09D Feedback Reveal & Atomic Coaching Experience (2026-09-28)
 
 09C `p5-quality-signal-foundation-pass` 동결 체크포인트 위에서 schema 1.1을 유지하는 원자 피드백 adapter, transcript-first 필수 reveal, SQLite v8 진행/완료 상태, legacy 답변 bypass를 구현했다. 한 correction은 한 카드이며 최대 10개만 표시한다. 인용문은 유일한 exact/정규화 match일 때만 중립색으로 강조하고, match 실패는 카드나 AnswerGeneration을 폐기하지 않는다. 정상 Answer Note는 reveal 완료 뒤 연습 대본→원자 피드백→익힐 표현→연습/기록 순서를 유지한다.

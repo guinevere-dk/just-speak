@@ -3,7 +3,7 @@ import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { ActionButton } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 import { AtomicFeedbackItem } from './atomicFeedback';
-import { AtomicFeedbackBody } from './FeedbackContent';
+import { FeedbackAnchorMode, feedbackCategoryLabel } from './feedbackRevealAnchors';
 
 export function FloatingCoachingCard({
   item,
@@ -11,6 +11,8 @@ export function FloatingCoachingCard({
   total,
   hasMatchedSource,
   animatedValue,
+  anchorTop,
+  anchorMode,
   maxHeight,
   busy,
   onPrevious,
@@ -22,29 +24,35 @@ export function FloatingCoachingCard({
   total: number;
   hasMatchedSource: boolean;
   animatedValue: Animated.Value;
+  anchorTop: number;
+  anchorMode: FeedbackAnchorMode;
   maxHeight: number;
   busy: boolean;
   onPrevious: () => void;
   onAdvance: () => void;
   onHeight: (height: number) => void;
 }) {
+  const categoryLabel = feedbackCategoryLabel(item);
   const accessibilityText = [
     `피드백 ${index + 1} / ${total}`,
-    item.title,
+    categoryLabel,
     item.improvedExpression ? `추천 표현: ${item.improvedExpression}` : '',
+    !item.improvedExpression ? item.title : '',
     item.explanation,
   ].filter(Boolean).join('. ');
 
   return <Animated.View
     testID="floating-coaching-card"
     onLayout={event => onHeight(event.nativeEvent.layout.height)}
-    style={[styles.card, { maxHeight, opacity: animatedValue, transform: [
+    accessibilityLabel={`${accessibilityText}. ${index < total - 1 ? '다음 피드백 보기' : '답변노트로 이동'}`}
+    style={[styles.card, { top: anchorTop, maxHeight, opacity: animatedValue, transform: [
       { translateY: animatedValue.interpolate({ inputRange: [0, 0.72, 1], outputRange: [10, -1, 0] }) },
       { scale: animatedValue.interpolate({ inputRange: [0, 0.72, 1], outputRange: [0.96, 1.02, 1] }) },
     ] }]}
+    accessibilityValue={{ text: `${anchorMode}, ${index + 1} / ${total}` }}
   >
     <ScrollView
-      style={[styles.bodyScroll, { maxHeight: Math.max(80, maxHeight - (index > 0 ? 68 : 12)) }]}
+      style={[styles.bodyScroll, { maxHeight: Math.max(72, maxHeight - (index > 0 ? 96 : 76)) }]}
       contentContainerStyle={styles.body}
       nestedScrollEnabled
     >
@@ -57,24 +65,34 @@ export function FloatingCoachingCard({
         onPress={onAdvance}
         testID={index < total - 1 ? 'feedback-reveal-next' : 'feedback-reveal-finish'}
       >
-        <View style={styles.header}>
-          <Text style={styles.progress} testID="feedback-reveal-progress">{index + 1} / {total}</Text>
-          <Text style={styles.title}>{item.title}</Text>
+        <View style={styles.categoryPill}>
+          <Text style={styles.categoryText}>{categoryLabel}</Text>
         </View>
-        <AtomicFeedbackBody
-          item={item}
-          showSourceQuote={!hasMatchedSource}
-          strikeSourceQuote={false}
-        />
+        {item.improvedExpression
+          ? <Text style={styles.recommendation}>{item.improvedExpression}</Text>
+          : <Text style={styles.title}>{item.title}</Text>}
+        {!hasMatchedSource && item.sourceQuote ? <View style={styles.sourceFallback} testID="atomic-source-fallback">
+          <Text style={styles.sourceFallbackLabel}>말한 표현</Text>
+          <Text style={styles.sourceFallbackText}>{item.sourceQuote}</Text>
+        </View> : null}
+        <Text style={styles.explanation}>{item.explanation}</Text>
+      </Pressable>
+    </ScrollView>
+    <View style={[styles.footer, index > 0 && styles.footerWithPrevious]}>
+      {index > 0 ? <ActionButton label="이전" icon="chevron-left" variant="quiet" disabled={busy}
+        onPress={onPrevious} testID="feedback-reveal-prev" /> : null}
+      <Pressable
+        accessible={false}
+        disabled={busy}
+        onPress={onAdvance}
+        style={styles.progressAction}
+        testID="feedback-reveal-progress"
+      >
         <Text style={styles.tapHint}>
           {index + 1} / {total} · {index < total - 1 ? '탭해서 다음' : '탭하면 답변노트로 이동'}
         </Text>
       </Pressable>
-    </ScrollView>
-    {index > 0 ? <View style={styles.actions}>
-      <ActionButton label="이전" icon="chevron-left" variant="quiet" disabled={busy}
-        onPress={onPrevious} testID="feedback-reveal-prev" />
-    </View> : null}
+    </View>
   </Animated.View>;
 }
 
@@ -83,7 +101,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: space.sm,
     right: space.sm,
-    bottom: space.sm,
     zIndex: 3,
     elevation: 10,
     shadowColor: '#000000',
@@ -92,28 +109,58 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 7 },
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     backgroundColor: colors.surface,
-    padding: space.lg,
-    gap: space.sm,
+    padding: space.xl,
+    gap: space.md,
     overflow: 'hidden',
-  },
-  header: {
-    gap: 3,
   },
   coachingContent: {
     minHeight: 0,
-    gap: space.sm,
+    gap: space.md,
   },
-  progress: {
+  categoryPill: {
+    alignSelf: 'flex-start',
+    borderRadius: radius.full,
+    backgroundColor: colors.surfaceSubtle,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+  },
+  categoryText: {
+    ...type.caption,
+    color: colors.inkSubtle,
+    fontWeight: '700',
+  },
+  title: {
+    ...type.heading,
+    color: colors.ink,
+  },
+  recommendation: {
+    ...type.title,
+    color: colors.ink,
+    fontSize: 22,
+    lineHeight: 30,
+  },
+  explanation: {
+    ...type.body,
+    color: colors.inkSubtle,
+  },
+  sourceFallback: {
+    gap: space.xs,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceSubtle,
+    padding: space.md,
+  },
+  sourceFallbackLabel: {
     ...type.caption,
     color: colors.muted,
     fontWeight: '700',
-    fontVariant: ['tabular-nums'],
   },
-  title: {
-    ...type.subheading,
-    color: colors.ink,
+  sourceFallbackText: {
+    ...type.small,
+    color: colors.inkSubtle,
   },
   bodyScroll: {
     flexGrow: 0,
@@ -128,11 +175,18 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'right',
   },
-  actions: {
+  progressAction: {
+    flex: 1,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
     gap: space.sm,
+  },
+  footerWithPrevious: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.lineSubtle,
     paddingTop: space.sm,

@@ -8,6 +8,89 @@ export interface RevealScrollInput {
   reservedBottom: number;
 }
 
+export interface MeasuredTranscriptLine {
+  text: string;
+  y: number;
+  height: number;
+}
+
+export interface MeasuredSourceBounds {
+  top: number;
+  bottom: number;
+}
+
+/** Maps a source span onto actual native text lines instead of character-count pixels. */
+export function getMeasuredSourceBounds(
+  transcript: string,
+  matchStart: number,
+  matchEnd: number,
+  lines: MeasuredTranscriptLine[],
+): MeasuredSourceBounds | null {
+  if (!transcript || matchStart < 0 || matchEnd <= matchStart || !lines.length) return null;
+  let searchFrom = 0;
+  let top = Number.POSITIVE_INFINITY;
+  let bottom = Number.NEGATIVE_INFINITY;
+  for (const line of lines) {
+    const lineText = line.text || '';
+    let start = lineText ? transcript.indexOf(lineText, searchFrom) : searchFrom;
+    if (start < 0) start = searchFrom;
+    const end = Math.min(transcript.length, start + lineText.length);
+    if (matchStart < end && matchEnd > start) {
+      top = Math.min(top, line.y);
+      bottom = Math.max(bottom, line.y + line.height);
+    }
+    searchFrom = Math.max(searchFrom, end);
+  }
+  return Number.isFinite(top) && Number.isFinite(bottom) ? { top, bottom } : null;
+}
+
+export type LayoutAnchorMode = 'OVERALL_START' | 'SOURCE_ANCHORED' | 'WRAP_UP_END' | 'SAFE_FLOATING_FALLBACK';
+
+export function getAnchoredCardTop(input: {
+  mode: LayoutAnchorMode;
+  panelTop: number;
+  viewportHeight: number;
+  scrollY: number;
+  sourceBottom?: number;
+  transcriptBottom: number;
+  cardHeight: number;
+  gap: number;
+}): number {
+  const { mode, panelTop, viewportHeight, scrollY, sourceBottom, transcriptBottom, cardHeight, gap } = input;
+  if (mode === 'OVERALL_START') return panelTop + gap;
+  if (mode === 'SOURCE_ANCHORED' && sourceBottom !== undefined) {
+    return panelTop + sourceBottom - scrollY + gap;
+  }
+  if (mode === 'WRAP_UP_END') return panelTop + transcriptBottom - scrollY + gap;
+  return panelTop + Math.max(gap, viewportHeight - cardHeight - gap);
+}
+
+export function getMeasuredAnchorScrollTarget(input: {
+  mode: LayoutAnchorMode;
+  contentHeight: number;
+  viewportHeight: number;
+  scrollY: number;
+  sourceTop?: number;
+  sourceBottom?: number;
+  cardHeight: number;
+  gap: number;
+}): number | null {
+  const { mode, contentHeight, viewportHeight, scrollY, sourceTop, sourceBottom, cardHeight, gap } = input;
+  if (contentHeight <= 0 || viewportHeight <= 0) return null;
+  const maxScroll = Math.max(0, contentHeight - viewportHeight);
+  if (mode === 'OVERALL_START') return scrollY > gap ? 0 : null;
+  if (mode === 'WRAP_UP_END') return Math.abs(scrollY - maxScroll) > 2 ? maxScroll : null;
+  if (mode !== 'SOURCE_ANCHORED' || sourceTop === undefined || sourceBottom === undefined) return null;
+
+  const safeTop = scrollY + gap;
+  const requiredBottom = sourceBottom + gap + cardHeight + gap;
+  if (sourceTop < safeTop) return Math.max(0, Math.min(maxScroll, sourceTop - gap));
+  if (requiredBottom > scrollY + viewportHeight) {
+    return Math.max(0, Math.min(maxScroll, requiredBottom - viewportHeight));
+  }
+  return null;
+}
+
 /**
  * Returns a gentle scroll destination only when the active source is outside
  * the part of the transcript that is not covered by the floating card.

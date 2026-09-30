@@ -1,5 +1,13 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P5-MVP-09D-H 앵커 피드백과 우선순위 (2026-09-30)
+
+`feedbackRevealAnchors.ts`는 source match와 semantic category를 독립적으로 해석해 네 anchor mode를 결정하고, presentation에서만 overall → transcript-offset source cards → safe fallback → wrap-up 순으로 배열한다. `TranscriptStage`는 React Native `onTextLayout` line bounds를 source span에 대응시켜 highlight 아래 12dp 간격으로 card top을 계산한다. source와 card가 modal viewport에 함께 들어오지 않을 때만 내부 ScrollView를 이동하며, actual measurement 전에는 기존 보수적 character estimate만 fallback으로 사용한다. `FloatingCoachingCard`는 neutral category pill, English recommendation, Korean explanation, compact progress의 위계를 사용하며 source match가 있을 때 원문을 복제하지 않는다.
+
+AnswerGeneration prompt는 feedback slot을 attention budget으로 정의하고 question fit/core contradiction, meaning clarity, important unnatural spoken English, material story flow, minor polish 순서를 명시한다. 작은 intensifier나 이미 자연스러운 문장의 미세 개선은 더 큰 문제가 남아 있을 때 선택하지 않으며, 목표 개수를 채우지 않는다. revision/hash는 `p5-09d-h-9072212` / `9072212331a0c7425fac9f6add846fa17446299f5ffa267ca00e7f089c2de6c3`다. 저장 schema, Speaking-hosted routing, Quality Signal, repertoire/fact rules, 모델은 변경하지 않았다.
+
+검증은 TypeScript, focused 10개 스위트 97개 테스트, 전체 77개 스위트 844개 통과(2개 스킵), diff 검사, signed Play AAB를 포함한다. sanitized emulator fixture에서 opening/source/fallback/wrap-up anchor, Previous 복원, 큰 글꼴, 320dp compact footer와 bottom-nav safe region을 확인했다. 후보는 `com.justspeak.app` versionCode 20 / `1.0.0-beta.5-play.8`이며 schema 8과 기존 데이터를 변경하지 않는다. 외부 AI 호출, Render 배포, Play 게시는 수행하지 않는다.
+
 ## P5-MVP-09D 원자 피드백 reveal (2026-09-28)
 
 `atomicFeedback.ts`는 저장된 AnswerGeneration schema 1.1을 바꾸지 않고 일반 카드는 한 항목, corrections 배열은 원소별 한 항목으로 펼친다. 최대 10개를 importance와 원래 순서로 결정론적으로 고르며 병합하지 않는다. source quote는 exact 후 NFKC/case/whitespace/punctuation-safe match를 시도하고 오직 유일한 span만 반환한다. 실패·중복은 highlight 없음으로 처리하며 서버 결과 validation이나 retry 조건이 아니다.

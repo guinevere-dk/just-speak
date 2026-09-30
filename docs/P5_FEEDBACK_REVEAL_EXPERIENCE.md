@@ -1,7 +1,7 @@
 # P5 Feedback Reveal & Atomic Coaching Experience
 
-Task: `P5-MVP-09D-G`
-Source checkpoint target: `p5-speaking-feedback-reveal-ready`
+Task: `P5-MVP-09D-H`
+Source checkpoint target: `p5-anchored-coaching-priority-ready`
 
 ## Product rationale
 
@@ -57,6 +57,27 @@ Moving between cards is deliberately sequenced: the current card exits, its high
 Matched source text is canonical in the transcript. The floating card therefore omits the duplicate `원문` block and never strikes the source through. For an unmatched or ambiguous source, no span is guessed; the card remains usable and may show its stored source quote as a small neutral fallback without strike-through. Abstract core, story-flow, and next-practice cards need no artificial highlight.
 
 Card entry is a one-shot 180–270 ms fade/pop sequence (`0.96 → 1.02 → 1`) and exit is a short 90 ms fade/scale transition. Reduced motion uses immediate state without spring or scale bounce. There is no sound, confetti, animation loop, or new haptic dependency. The card is vertically scroll-safe for larger fonts, and its accessibility label includes progress, coaching title, recommendation, and explanation; navigation controls retain logical focus order.
+
+## Anchored top-to-bottom coaching journey (09D-H)
+
+Mandatory coaching remains hosted by Speaking, but its placement is no longer a generic bottom overlay. `FeedbackAnchorResolver` assigns one of four presentation-only modes without mutating stored schema 1.1 output:
+
+- `OVERALL_START`: at most one meaningful core/question-fit/meaning overview, below the transcript header with no fabricated highlight;
+- `SOURCE_ANCHORED`: a uniquely matched source span is highlighted and the card is placed 12dp below its measured native text-line bounds;
+- `WRAP_UP_END`: at most one next-practice synthesis, after the final transcript content with no fabricated highlight;
+- `SAFE_FLOATING_FALLBACK`: unmatched or ambiguous source-oriented feedback stays visible in a stable neutral position without guessed coordinates.
+
+The display adapter preserves selection quality as a separate concern, then renders the opening overview, source-linked cards sorted by ascending transcript offset, safe fallbacks, and the wrap-up. Next and Previous move the card and highlight as one unit. The transcript scrolls only when the measured source-plus-card region does not fit; bottom padding provides real scroll room without scrolling the underlying Speaking page. Native line measurements, rather than character-count coordinate math, determine the primary placement. Character estimation remains only a safe pre-measurement fallback.
+
+The popup now has a calmer near-white surface, 24dp-class top/side spacing, a stronger title/body hierarchy, a subtle border/elevation, larger radius, and readable line height. The coaching card uses a neutral category pill, the recommended English as its strongest element, a secondary Korean explanation, and compact `N / TOTAL · 탭해서 다음` guidance. Matched cards still omit duplicated source and strike-through. Large-font content remains internally scrollable; TalkBack announces progress, category, recommendation, explanation, and next/final action. Reduced motion keeps identical semantics with immediate/simple-fade state.
+
+## Feedback attention budget and priority (09D-H)
+
+Feedback selection asks what is most worth correcting, not merely what can be corrected. Candidate priority is question fit/core intent, meaning or communication clarity, high-value unnatural spoken English, material story-flow improvement, then useful naturalness polish. Before spending each limited card, the model checks whether another issue would yield more learner improvement. Optional intensifiers, tiny stylistic upgrades, already-natural sentences made only slightly nicer, minor article/preposition trivia, and textbook grammar details must not displace stronger issues. Dynamic count and the 10-card maximum remain, with no target minimum or padding.
+
+The sanitized park regression protects this attention-budget behavior: a materially test-like opening, wrong collocation, unclear quantity/construction, and broken locative structure outrank an optional intensifier such as changing an already understandable location sentence only to add “right.” The fixture protects issue priority rather than hardcoding those strings into production selection logic. Source-linked presentation is then independently reordered by transcript position.
+
+The new immutable prompt revision is `p5-09d-h-9072212`, SHA-256 `9072212331a0c7425fac9f6add846fa17446299f5ffa267ca00e7f089c2de6c3`. Historical `p5-09d-e-7568ce6` cases retain their original attribution. Models remain `gpt-transcribe` and `gpt-5.6-terra`; Practice AI remains absent. Repertoire, fact preservation, and soft-validation rules are unchanged.
 
 ## Normal Answer Note
 
@@ -137,3 +158,19 @@ This milestone does not add pronunciation/accent/grammar scores, OPIc prediction
 A sanitized seven-card fixture was exercised on a local emulator using a same-signature update without uninstalling or clearing storage. It confirmed Speaking remained selected behind the modal, the transcript popup and first coaching card opened automatically, matched text highlighted without source duplication, tapping the title/recommendation/explanation advanced, Previous restored and persisted the prior index, process death restored card 4/7 and its highlight, and final-card tap persisted completion before opening the exact Answer Note. The emulator database was restored from its pre-QA backup afterward.
 
 Expo diagnostics reproduced only the existing non-blocking native/prebuild synchronization advisory and patch-level recommendations (`expo` 57.0.23 → 57.0.26; `expo-asset` 57.0.17 → 57.0.18). No dependency maintenance was included in this client routing milestone.
+
+## 09D-H local validation checkpoint
+
+- Anchor/priority focused validation: 10 suites passed, 97 tests passed.
+- TypeScript: pass.
+- Full Jest: 77 suites passed; 844 tests passed and 2 were skipped.
+- `git diff --check`: pass (line-ending notices only).
+- Schema: remains v8; no migration and no stored model output rewrite.
+- Prompt attribution: `p5-09d-h-9072212` / `9072212331a0c7425fac9f6add846fa17446299f5ffa267ca00e7f089c2de6c3`.
+- Signed Play candidate: `.local-beta/09d-h/play-aab/VERORY-internal-v20.aab`.
+- Package/version: `com.justspeak.app`, `1.0.0-beta.5-play.8` (`versionCode 20`).
+- AAB SHA-256: `E50F2EF3A4A33F2A1AF9BF07D1E853C8CB4C3774EBBFF356AA9A56B401DE946F`.
+- Upload certificate SHA-256: `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`; debuggable is false.
+- Sanitized local fixture QA covered opening, unique-source, later-source, safe-fallback, wrap-up, Previous restore, large-font, and 320dp compact-footer states. The active source remains visible above its card, long card content scrolls internally, and the card does not cover bottom navigation.
+- Real implementation calls: ASR 0, AnswerGeneration 0, PracticeAnalysis 0.
+- Published: no. Render deployed: no.

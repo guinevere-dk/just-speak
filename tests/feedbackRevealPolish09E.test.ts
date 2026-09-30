@@ -1,5 +1,5 @@
 import { readFileSync } from 'fs';
-import { getTranscriptScrollTarget, speakingRevealModalLayout } from '../src/features/notes/feedbackRevealLayout';
+import { getMeasuredAnchorScrollTarget, getTranscriptScrollTarget, speakingRevealModalLayout } from '../src/features/notes/feedbackRevealLayout';
 
 const modal = readFileSync('src/features/story/SpeakingFeedbackRevealModal.tsx', 'utf8');
 const stage = readFileSync('src/features/notes/TranscriptStage.tsx', 'utf8');
@@ -20,8 +20,8 @@ test('mandatory reveal keeps one persistent transcript stage and floats the acti
 
 test('matched source stays canonical in transcript while unmatched source has a neutral fallback', () => {
   expect(stage).toContain('transcript-active-highlight');
-  expect(card).toContain('showSourceQuote={!hasMatchedSource}');
-  expect(card).toContain('strikeSourceQuote={false}');
+  expect(card).toContain('!hasMatchedSource && item.sourceQuote');
+  expect(card).toContain('atomic-source-fallback');
   expect(card).not.toMatch(/textDecorationLine:\s*'line-through'/);
 });
 
@@ -53,6 +53,13 @@ test('auto-scroll source estimate excludes floating-card padding from transcript
   expect(target!).toBeLessThan(1200);
 });
 
+test('measured source and card are moved together only when the viewport cannot contain them', () => {
+  expect(getMeasuredAnchorScrollTarget({ mode: 'SOURCE_ANCHORED', contentHeight: 1600, viewportHeight: 600,
+    scrollY: 200, sourceTop: 280, sourceBottom: 320, cardHeight: 220, gap: 12 })).toBeNull();
+  expect(getMeasuredAnchorScrollTarget({ mode: 'SOURCE_ANCHORED', contentHeight: 1600, viewportHeight: 600,
+    scrollY: 0, sourceTop: 520, sourceBottom: 560, cardHeight: 220, gap: 12 })).toBe(204);
+});
+
 test.each([
   [320, 640, 1],
   [411, 844, 1],
@@ -63,13 +70,13 @@ test.each([
   expect(layout.modalWidth).toBeLessThanOrEqual(width - layout.horizontalMargin * 2);
   expect(layout.cardMaxHeight).toBeLessThan(layout.modalHeight);
   expect(layout.transcriptBottomPadding).toBeGreaterThan(layout.cardMaxHeight);
-  expect(card).toContain('bottom: space.sm');
-  expect(card).toContain('{ maxHeight, opacity: animatedValue');
+  expect(card).not.toContain('bottom: space.sm');
+  expect(card).toContain('{ top: anchorTop, maxHeight, opacity: animatedValue');
   expect(card).toContain("overflow: 'hidden'");
   expect(card).toContain("position: 'absolute'");
   expect(card).toContain('bodyScroll: {\n    flexGrow: 0');
-  expect(card).toContain('maxHeight: Math.max(80, maxHeight - (index > 0 ? 68 : 12))');
-  expect(card).not.toMatch(/actions:\s*\{[\s\S]{0,120}position:\s*'absolute'/);
+  expect(card).toContain('maxHeight: Math.max(72, maxHeight - (index > 0 ? 96 : 76))');
+  expect(card).not.toMatch(/footer:\s*\{[\s\S]{0,160}position:\s*'absolute'/);
   expect(modal).toContain("position: 'relative'");
 });
 
