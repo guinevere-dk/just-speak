@@ -211,6 +211,26 @@ The historical READY record above remains the pre-deployment local validation ch
 - Prompt attribution: `p5-09d-i-ae62f22` / `ae62f22f37b012915f6c32f3f6625a89d5462c9c678087ddeff130a02594c79c`.
 - Google Play: `com.justspeak.app` version `1.0.0-beta.5-play.9` (`versionCode 21`) is published to Internal Testing only.
 - Production and Open Testing remain inactive.
-- Real Play-installed v21 physical-device acceptance is still pending.
+- Real Play-installed v21 physical-device acceptance was still pending at this deployment checkpoint.
 
-This checkpoint records deployment completion only. P5-MVP-09D is **not** PASS/FROZEN until the pending real-device v21 E2E acceptance is completed and reviewed.
+This checkpoint recorded deployment completion only and did not, by itself, close P5-MVP-09D.
+
+## Final 09D product-owner acceptance and freeze
+
+The product owner subsequently completed and accepted the real Play-installed v21 E2E experience. With implementation READY, the 09D-I Render prompt live, v21 available through Google Play Internal Testing, and the real-device UX accepted, P5-MVP-09D is closed as **PASS / FROZEN** with no remaining 09D blocker.
+
+This final close records product-owner acceptance of the previously implemented, deployed, and exercised v21 experience. It does not claim a new independent device evidence packet, additional device logs, committed screenshots, ADB evidence, or new server evidence beyond the recorded QA and deployment history.
+
+### Frozen canonical experience
+
+- Speaking owns the first coaching experience: record → submit → AI processing → remain on Speaking → transcript popup.
+- PREVIEW shows the full user transcript first, with no highlight, feedback card, or progress change, until the user taps `피드백 시작`.
+- COACHING shows dynamic atomic feedback with one teaching point per card. Every selected item is mandatory; there is no Skip or View All.
+- `OVERALL_START` presents a dominant overall issue without a fake source link. `SOURCE_ANCHORED` follows safely matched transcript spans in source order. `WRAP_UP_END` gives an actionable next-attempt plan. `SAFE_FLOATING_FALLBACK` preserves unmatched or ambiguous feedback without guessing a highlight.
+- COMPLETE persists reveal completion, closes the popup, and opens the exact Answer Note. Completed and historical notes do not replay the mandatory reveal.
+- Natural adult spoken English, high-value feedback selection, short reusable repertoire, fact preservation, and the compact locked Quality Signal edit flow remain frozen parts of 09D.
+- Zero atomic feedback remains a safe local completion-message path rather than a deadlock. Repertoire may legitimately contain zero items rather than invented filler.
+
+### Outside the 09D boundary
+
+P5-MVP-09E-A Question Discovery & Review Pool Foundation is the next unstarted milestone. Deterministic question order, adjacent similar Family/Variant items, excessive `다른 질문` tapping, and discovery/review pool separation belong to 09E-A and are not 09D blockers. No question-discovery or review-scheduler implementation is included in this freeze checkpoint.

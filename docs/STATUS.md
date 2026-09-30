@@ -2,9 +2,11 @@
 
 ## P5-MVP-09D-I Transcript Preview & Dominant Coaching (2026-09-30)
 
+**P5-MVP-09D PASS / FROZEN.** Render의 09D-I prompt와 Google Play Internal Testing v21 배포 뒤, 제품 오너가 실제 Play 설치 기기의 v21 E2E 경험을 최종 승인했다. 이 종결은 기존 구현·배포·QA 이력에 대한 product-owner acceptance를 기록하며, 별도의 독립 device evidence packet이나 새 로그·스크린샷·ADB 증거를 추가로 확보했다고 주장하지 않는다. 09D의 남은 blocker는 없다.
+
 Speaking-hosted anchored reveal 앞에 transcript-only PREVIEW를 추가했다. `피드백 시작` 전에는 highlight/card/progress가 없고, 기존 schema-8 started/completed timestamp로 PREVIEW·COACHING·COMPLETE를 복원한다. preview 열람은 progress를 바꾸지 않으며 Answer Note bypass와 추가 AI 호출도 없다.
 
-AnswerGeneration은 question/task fulfillment, central meaning, dominant story balance를 expression polish보다 먼저 비교해 실제 dominant issue만 첫 OVERALL_START로 사용한다. 전체 문제가 없는 답변에는 overview를 강제하지 않고, final wrap-up은 opening을 반복하지 않는 실행 계획이다. 새 prompt attribution은 `p5-09d-i-ae62f22` / `ae62f22f37b012915f6c32f3f6625a89d5462c9c678087ddeff130a02594c79c`이며 모델과 schema 8은 그대로다. 다음 미착수 milestone은 P5-MVP-09E-A Question Discovery & Review Pool Foundation이다.
+AnswerGeneration은 question/task fulfillment, central meaning, dominant story balance를 expression polish보다 먼저 비교해 실제 dominant issue만 첫 OVERALL_START로 사용한다. 전체 문제가 없는 답변에는 overview를 강제하지 않고, final wrap-up은 opening을 반복하지 않는 실행 계획이다. 새 prompt attribution은 `p5-09d-i-ae62f22` / `ae62f22f37b012915f6c32f3f6625a89d5462c9c678087ddeff130a02594c79c`이며 모델과 schema 8은 그대로다. 다음 미착수 milestone은 P5-MVP-09E-A Question Discovery & Review Pool Foundation이며, 질문 discovery/review 분리는 09D blocker가 아니다.
 
 ## P5-MVP-09D-H Anchored Coaching & Feedback Priority (2026-09-30)
 
