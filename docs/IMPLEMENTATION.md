@@ -1,5 +1,11 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P5-MVP-09D-I transcript preview와 dominant coaching (2026-09-30)
+
+Speaking-hosted modal은 `PREVIEW → COACHING → COMPLETE` phase를 명시적으로 구분한다. 신규 row의 기존 `feedback_reveal_started_at=NULL`을 PREVIEW로 사용하고 `피드백 시작` 성공 시에만 started timestamp를 기록한다. 따라서 preview의 열람·background·process death는 progress 0이나 첫 card 열람으로 취급되지 않으며, 재시작은 preview 또는 저장된 coaching index를 정확히 복원한다. schema는 8로 유지하고 추가 AI 호출이나 Answer Note 우회는 없다.
+
+AnswerGeneration은 atomic correction 전에 단 하나의 dominant task-fulfillment/communication/story-balance 문제가 있는지 판단한다. 있으면 첫 `core_diagnosis`로, 없으면 overall filler 없이 source correction으로 시작한다. opening은 가장 큰 문제를 설명하고 wrap-up은 다음 시도의 실행 계획을 제공하며 verbatim 중복하지 않는다. 새 revision/hash는 `p5-09d-i-ae62f22` / `ae62f22f37b012915f6c32f3f6625a89d5462c9c678087ddeff130a02594c79c`다. 모델, repertoire, fact safety, Quality Signal은 변경하지 않았다.
+
 ## P5-MVP-09D-H 앵커 피드백과 우선순위 (2026-09-30)
 
 `feedbackRevealAnchors.ts`는 source match와 semantic category를 독립적으로 해석해 네 anchor mode를 결정하고, presentation에서만 overall → transcript-offset source cards → safe fallback → wrap-up 순으로 배열한다. `TranscriptStage`는 React Native `onTextLayout` line bounds를 source span에 대응시켜 highlight 아래 12dp 간격으로 card top을 계산한다. source와 card가 modal viewport에 함께 들어오지 않을 때만 내부 ScrollView를 이동하며, actual measurement 전에는 기존 보수적 character estimate만 fallback으로 사용한다. `FloatingCoachingCard`는 neutral category pill, English recommendation, Korean explanation, compact progress의 위계를 사용하며 source match가 있을 때 원문을 복제하지 않는다.

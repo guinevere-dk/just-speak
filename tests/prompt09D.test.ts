@@ -2,10 +2,11 @@ import { createHash } from 'crypto';
 import { ANSWER_PROMPT_REVISION, PRODUCT_AI_MODELS } from '../src/config/aiModels';
 import { ANSWER_GENERATION_SYSTEM_PROMPT } from '../src/server/serverOpenAiAdapters';
 import { PARK_SELECTED_PRIORITY_ISSUE_TYPES } from './fixtures/feedbackPriority09H';
+import { BALANCED_CASE_EXPECTS_OVERALL, MOVIE_DOMINANT_ISSUE } from './fixtures/dominantCoaching09I';
 
-test('09D-H prompt has explicit immutable attribution and preserves canonical models', () => {
-  expect(ANSWER_PROMPT_REVISION).toBe('p5-09d-h-9072212');
-  expect(createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex')).toBe('9072212331a0c7425fac9f6add846fa17446299f5ffa267ca00e7f089c2de6c3');
+test('09D-I prompt has explicit immutable attribution and preserves canonical models', () => {
+  expect(ANSWER_PROMPT_REVISION).toBe('p5-09d-i-ae62f22');
+  expect(createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex')).toBe('ae62f22f37b012915f6c32f3f6625a89d5462c9c678087ddeff130a02594c79c');
   expect(PRODUCT_AI_MODELS).toEqual({ provider: 'openai', transcription: 'gpt-transcribe', answerGeneration: 'gpt-5.6-terra' });
 });
 
@@ -13,10 +14,11 @@ test('prompt spends limited feedback attention on the highest-value issues first
   for (const principle of [
     /learner attention as a scarce budget/,
     /What is MOST WORTH correcting for this learner/,
-    /\(1\) question fit, core intent, or central contradiction/,
-    /\(2\) meaning and communication clarity/,
-    /\(3\) high-value unnatural spoken English/,
-    /\(4\) story flow only when it materially improves communication/,
+    /\(1\) question fit, task fulfillment, or central contradiction/,
+    /\(2\) central meaning and communication clarity/,
+    /\(3\) a dominant story-balance or organization problem/,
+    /\(4\) high-value unnatural spoken English/,
+    /\(5\) other story flow only when it materially improves communication/,
     /optional intensifier/,
     /already-natural sentence made only slightly nicer/,
     /Do not pad the result to a target count/,
@@ -27,7 +29,7 @@ test('park-style micro-polish cannot outrank materially awkward spoken construct
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/A simple easy-to-correct sentence is not automatically worth learner attention/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/translated or test-like opening as a high-value spoken-naturalness issue/);
   expect(ANSWER_GENERATION_SYSTEM_PROMPT.indexOf('(1) question fit')).toBeLessThan(
-    ANSWER_GENERATION_SYSTEM_PROMPT.indexOf('(5) useful naturalness polish'),
+    ANSWER_GENERATION_SYSTEM_PROMPT.indexOf('(6) optional naturalness polish'),
   );
   expect(PARK_SELECTED_PRIORITY_ISSUE_TYPES).toEqual([
     'MEANING_CLARITY',
@@ -36,6 +38,28 @@ test('park-style micro-polish cannot outrank materially awkward spoken construct
     'WRONG_SPOKEN_COLLOCATION',
   ]);
   expect(PARK_SELECTED_PRIORITY_ISSUE_TYPES).not.toContain('OPTIONAL_INTENSIFIER_POLISH');
+});
+
+test('dominant question-fit or story-balance issue becomes optional first overall coaching', () => {
+  expect(MOVIE_DOMINANT_ISSUE).toEqual({
+    issueType: 'DOMINANT_STORY_BALANCE',
+    anchorMode: 'OVERALL_START',
+    outranks: 'EXPRESSION_MICRO_POLISH',
+  });
+  expect(BALANCED_CASE_EXPECTS_OVERALL).toBe(false);
+  for (const principle of [
+    /Is there one issue that most affects whether this answer satisfies the question or communicates the intended story/,
+    /spending disproportionate time on secondary plot\/details/,
+    /make one concrete core_diagnosis the FIRST overall feedback item/,
+    /If NO, omit core_diagnosis/,
+    /do not force a generic overall card/,
+  ]) expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(principle);
+});
+
+test('opening diagnosis and final wrap-up have distinct non-duplicating jobs', () => {
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/opening core_diagnosis explains WHAT the biggest issue is/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/final next_practice point explains WHAT TO DO on the next attempt/);
+  expect(ANSWER_GENERATION_SYSTEM_PROMPT).toMatch(/must never repeat it verbatim/);
 });
 
 test('prompt prefers natural adult spoken English and reusable repertoire over textbook wording', () => {

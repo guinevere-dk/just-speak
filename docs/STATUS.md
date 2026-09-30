@@ -1,5 +1,11 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## P5-MVP-09D-I Transcript Preview & Dominant Coaching (2026-09-30)
+
+Speaking-hosted anchored reveal 앞에 transcript-only PREVIEW를 추가했다. `피드백 시작` 전에는 highlight/card/progress가 없고, 기존 schema-8 started/completed timestamp로 PREVIEW·COACHING·COMPLETE를 복원한다. preview 열람은 progress를 바꾸지 않으며 Answer Note bypass와 추가 AI 호출도 없다.
+
+AnswerGeneration은 question/task fulfillment, central meaning, dominant story balance를 expression polish보다 먼저 비교해 실제 dominant issue만 첫 OVERALL_START로 사용한다. 전체 문제가 없는 답변에는 overview를 강제하지 않고, final wrap-up은 opening을 반복하지 않는 실행 계획이다. 새 prompt attribution은 `p5-09d-i-ae62f22` / `ae62f22f37b012915f6c32f3f6625a89d5462c9c678087ddeff130a02594c79c`이며 모델과 schema 8은 그대로다. 다음 미착수 milestone은 P5-MVP-09E-A Question Discovery & Review Pool Foundation이다.
+
 ## P5-MVP-09D-H Anchored Coaching & Feedback Priority (2026-09-30)
 
 v19의 Speaking-hosted 필수 reveal 흐름을 유지하면서 피드백 표시를 `OVERALL_START`, `SOURCE_ANCHORED`, `WRAP_UP_END`, `SAFE_FLOATING_FALLBACK`으로 분리했다. 유일하게 매칭된 source는 실제 텍스트 line 측정값을 사용해 highlight 바로 아래에 카드를 배치하고, 선택된 source 피드백은 저장 결과를 바꾸지 않은 채 transcript 위치 순서로 보여준다. overall/wrap-up은 가짜 source를 만들지 않으며 ambiguous/unmatched 항목도 안전한 위치에 보존한다.

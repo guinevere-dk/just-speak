@@ -51,11 +51,11 @@ test('mandatory reveal is a Speaking-hosted blocking modal and Answer Note is re
   expect(app.indexOf('<SpeakingFeedbackRevealModal')).toBeGreaterThan(app.indexOf('primary-navigation'));
 });
 
-test('transcript and first card open automatically without a feedback-view interstitial', () => {
-  expect(modal).toContain("setPhase('transcript')");
-  expect(modal).toContain("setPhase('feedback')");
-  expect(modal.indexOf("setPhase('transcript')")).toBeLessThan(modal.indexOf("setPhase('feedback')"));
-  expect(modal).toContain('await startFeedbackReveal');
+test('transcript preview opens automatically and coaching starts only from the explicit CTA', () => {
+  expect(modal).toContain("setPhase(restoredPhase === 'COACHING' ? 'coaching' : 'preview')");
+  expect(modal).toContain("phase === 'preview'");
+  expect(modal).toContain('label="피드백 시작"');
+  expect(modal).toMatch(/const beginCoaching[\s\S]*await startFeedbackReveal[\s\S]*setPhase\('coaching'\)/);
   expect(modal).not.toContain('피드백 보기');
   expect(speaking).not.toContain('SpeakingFeedbackRevealModal');
 });

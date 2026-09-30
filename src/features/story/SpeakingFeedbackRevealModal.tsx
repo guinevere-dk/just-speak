@@ -9,9 +9,11 @@ import {
   getFeedbackRevealAnswerData,
   getFeedbackRevealState,
   PendingFeedbackRevealAnswer,
+  resolveFeedbackRevealPhase,
   saveFeedbackRevealProgress,
   startFeedbackReveal,
 } from '../../services/feedbackRevealService';
+import { ActionButton } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 import { AtomicFeedbackItem, normalizeFeedbackToAtomicItems } from '../notes/atomicFeedback';
 import { orderFeedbackForReveal } from '../notes/feedbackRevealAnchors';
@@ -19,7 +21,7 @@ import { FloatingCoachingCard } from '../notes/FloatingCoachingCard';
 import { speakingRevealModalLayout } from '../notes/feedbackRevealLayout';
 import { TranscriptStage } from '../notes/TranscriptStage';
 
-type RevealPhase = 'loading' | 'transcript' | 'feedback' | 'finishing' | 'error';
+type RevealPhase = 'loading' | 'preview' | 'coaching' | 'finishing' | 'error';
 
 const EMPTY_FEEDBACK_FALLBACK: AtomicFeedbackItem = {
   key: 'feedback-safe-empty-fallback',
@@ -53,6 +55,7 @@ export function SpeakingFeedbackRevealModal({ db, userId, pending, onCompleted }
   const [cardHeight, setCardHeight] = useState(0);
   const [cardAnchorTop, setCardAnchorTop] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
+  const [transcriptReady, setTranscriptReady] = useState(false);
   const entranceStarted = useRef(false);
   const onCompletedRef = useRef(onCompleted);
   const transcriptAnim = useRef(new Animated.Value(0)).current;
@@ -84,7 +87,8 @@ export function SpeakingFeedbackRevealModal({ db, userId, pending, onCompleted }
     ]).then(([record, reveal, reduceMotion]) => {
       if (!mounted) return;
       if (!record || record.noteId !== pending.noteId || !reveal) { setPhase('error'); setBusy(false); return; }
-      if (reveal.feedback_reveal_completed_at) { onCompletedRef.current(record.noteId, record.recordId); return; }
+      const restoredPhase = resolveFeedbackRevealPhase(reveal);
+      if (restoredPhase === 'COMPLETE') { onCompletedRef.current(record.noteId, record.recordId); return; }
       const restoredAnswer = parseAnswer(record.answerGenerationJson);
       const restored = normalizeFeedbackToAtomicItems(restoredAnswer);
       const restoredCount = orderFeedbackForReveal(
@@ -94,28 +98,43 @@ export function SpeakingFeedbackRevealModal({ db, userId, pending, onCompleted }
       setData(record);
       setIndex(Math.min(Math.max(0, reveal.progress_index), restoredCount - 1));
       setReducedMotion(reduceMotion);
-      setPhase('transcript');
+      setPhase(restoredPhase === 'COACHING' ? 'coaching' : 'preview');
     }).catch(() => { if (mounted) { setPhase('error'); setBusy(false); } });
     const subscription = AccessibilityInfo.addEventListener?.('reduceMotionChanged', setReducedMotion);
     return () => { mounted = false; subscription?.remove(); };
   }, [db, pending.noteId, pending.recordId, userId]);
 
   useEffect(() => {
-    if (!data || reducedMotion === null || phase !== 'transcript' || entranceStarted.current) return;
+    if (!data || reducedMotion === null || (phase !== 'preview' && phase !== 'coaching') || entranceStarted.current) return;
     entranceStarted.current = true;
     let cancelled = false;
     void (async () => {
       transcriptAnim.setValue(0);
       await animateTo(transcriptAnim, 1, reducedMotion ? 80 : 210);
-      if (!reducedMotion) await new Promise(resolve => setTimeout(resolve, 140));
-      await startFeedbackReveal(db, data.recordId);
-      if (!cancelled) setPhase('feedback');
+      if (!cancelled) {
+        setTranscriptReady(true);
+        if (phase === 'preview') setBusy(false);
+      }
     })().catch(() => { if (!cancelled) { setPhase('error'); setBusy(false); } });
     return () => { cancelled = true; };
-  }, [data, db, phase, reducedMotion, transcriptAnim]);
+  }, [data, phase, reducedMotion, transcriptAnim]);
+
+  const beginCoaching = async () => {
+    if (!data || busy || phase !== 'preview') return;
+    setBusy(true);
+    try {
+      await startFeedbackReveal(db, data.recordId);
+      setCardAnchorTop(null);
+      setCardHeight(0);
+      setHighlightVisible(false);
+      setPhase('coaching');
+    } catch {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
-    if (phase !== 'feedback' || reducedMotion === null || !current || !currentReveal) return;
+    if (phase !== 'coaching' || !transcriptReady || reducedMotion === null || !current || !currentReveal) return;
     cardAnim.stopAnimation();
     const sourceAnchored = currentReveal.anchorMode === 'SOURCE_ANCHORED' && Boolean(match);
     setHighlightVisible(sourceAnchored);
@@ -128,7 +147,7 @@ export function SpeakingFeedbackRevealModal({ db, userId, pending, onCompleted }
       ]).start(() => setBusy(false));
     }, reducedMotion ? 0 : sourceAnchored ? 150 : 70);
     return () => clearTimeout(timer);
-  }, [cardAnim, current?.key, currentReveal, index, match, phase, reducedMotion]);
+  }, [cardAnim, current?.key, currentReveal, index, match, phase, reducedMotion, transcriptReady]);
 
   const exitCurrentCard = () => new Promise<void>(resolve => {
     if (reducedMotion) { cardAnim.setValue(0); resolve(); return; }
@@ -163,7 +182,7 @@ export function SpeakingFeedbackRevealModal({ db, userId, pending, onCompleted }
       await animateTo(transcriptAnim, 0, reducedMotion ? 60 : 140);
       onCompletedRef.current(data.noteId, data.recordId);
     } catch {
-      setPhase('feedback');
+      setPhase('coaching');
       transcriptAnim.setValue(1);
       cardAnim.setValue(1);
       setHighlightVisible(currentReveal?.anchorMode === 'SOURCE_ANCHORED' && Boolean(match));
@@ -172,11 +191,12 @@ export function SpeakingFeedbackRevealModal({ db, userId, pending, onCompleted }
   };
 
   const handleBack = () => {
-    if (phase === 'feedback' && index > 0 && !busy) void moveTo(index - 1);
+    if (phase === 'coaching' && index > 0 && !busy) void moveTo(index - 1);
   };
 
   const effectiveCardHeight = Math.min(layout.cardMaxHeight, Math.max(184, cardHeight || layout.cardMaxHeight));
-  const reservedBottom = effectiveCardHeight + space.md;
+  const isPreview = phase === 'preview';
+  const reservedBottom = isPreview ? layout.previewFooterHeight : effectiveCardHeight + space.md;
 
   return <Modal
     visible
@@ -201,17 +221,29 @@ export function SpeakingFeedbackRevealModal({ db, userId, pending, onCompleted }
         {data ? <>
           <TranscriptStage
             transcript={data.transcript}
-            match={match}
-            highlightVisible={phase === 'feedback' && highlightVisible}
-            activationKey={current?.key || 'empty'}
+            match={phase === 'coaching' ? match : null}
+            highlightVisible={phase === 'coaching' && highlightVisible}
+            activationKey={phase === 'coaching' ? current?.key || 'empty' : 'transcript-preview'}
             reducedMotion={Boolean(reducedMotion)}
-            bottomPadding={layout.transcriptBottomPadding}
+            bottomPadding={isPreview ? layout.previewBottomPadding : layout.transcriptBottomPadding}
             reservedBottom={reservedBottom}
-            anchorMode={currentReveal?.anchorMode || 'SAFE_FLOATING_FALLBACK'}
-            cardHeight={effectiveCardHeight}
+            anchorMode={phase === 'coaching' ? currentReveal?.anchorMode || 'SAFE_FLOATING_FALLBACK' : 'SAFE_FLOATING_FALLBACK'}
+            cardHeight={phase === 'coaching' ? effectiveCardHeight : 0}
             onAnchorTopChange={setCardAnchorTop}
           />
-          {phase === 'feedback' ? <>
+          {phase === 'preview' ? <View
+            style={[styles.previewFooter, { minHeight: layout.previewFooterHeight }]}
+            testID="transcript-preview-actions"
+          >
+            <ActionButton
+              label="피드백 시작"
+              icon="arrow-right"
+              busy={busy}
+              onPress={() => void beginCoaching()}
+              testID="feedback-preview-start"
+            />
+          </View> : null}
+          {phase === 'coaching' ? <>
             <FloatingCoachingCard
               item={current}
               index={index}
@@ -270,4 +302,14 @@ const styles = StyleSheet.create({
   loadingText: { ...type.body, color: colors.muted, textAlign: 'center' },
   errorTitle: { ...type.heading, color: colors.ink, textAlign: 'center' },
   errorBody: { ...type.body, color: colors.muted, textAlign: 'center' },
+  previewFooter: {
+    position: 'absolute',
+    zIndex: 2,
+    left: space.xl,
+    right: space.xl,
+    bottom: space.lg,
+    justifyContent: 'flex-end',
+    paddingTop: space.md,
+    backgroundColor: colors.surface,
+  },
 });

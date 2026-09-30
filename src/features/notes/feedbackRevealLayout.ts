@@ -151,6 +151,8 @@ export function speakingRevealModalLayout(
     modalHeight,
     cardMaxHeight,
     transcriptBottomPadding: cardMaxHeight + 44,
+    previewFooterHeight: fontScale >= 1.3 ? 104 : 86,
+    previewBottomPadding: fontScale >= 1.3 ? 124 : 106,
     overlayBottomPadding: Math.max(68, insetBottom + 64),
     overlayTopPadding: Math.max(16, insetTop + 12),
   };

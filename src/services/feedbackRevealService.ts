@@ -9,6 +9,21 @@ export interface FeedbackRevealState {
   updated_at: string;
 }
 
+export type FeedbackRevealPhase = 'PREVIEW' | 'COACHING' | 'COMPLETE';
+
+/**
+ * The existing nullable timestamps are the durable phase boundary. Keeping the
+ * phase derived here lets preview survive process death without a schema 9
+ * migration or a second source of truth.
+ */
+export function resolveFeedbackRevealPhase(
+  state: Pick<FeedbackRevealState, 'feedback_reveal_started_at' | 'feedback_reveal_completed_at'>,
+): FeedbackRevealPhase {
+  if (state.feedback_reveal_completed_at) return 'COMPLETE';
+  if (state.feedback_reveal_started_at) return 'COACHING';
+  return 'PREVIEW';
+}
+
 export interface PendingFeedbackRevealAnswer {
   recordId: string;
   noteId: string;

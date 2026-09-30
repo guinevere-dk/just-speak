@@ -163,7 +163,7 @@ export function TranscriptStage({
         metrics.current.scrollY = event.nativeEvent.contentOffset.y;
         updateAnchorTop();
       }}
-      accessibilityLabel={`내가 말한 내용. ${transcript}`}
+      accessibilityLabel={`내가 이렇게 말했어요. AI가 인식한 답변입니다. ${transcript}`}
     >
       <Text style={styles.transcriptText} onLayout={event => {
         metrics.current.textHeight = event.nativeEvent.layout.height;

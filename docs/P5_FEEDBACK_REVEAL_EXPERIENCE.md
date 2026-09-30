@@ -1,21 +1,27 @@
 # P5 Feedback Reveal & Atomic Coaching Experience
 
-Task: `P5-MVP-09D-H`
-Source checkpoint target: `p5-anchored-coaching-priority-ready`
+Task: `P5-MVP-09D-I`
+Source checkpoint target: `p5-transcript-preview-coaching-ready`
 
 ## Product rationale
 
-New AI results no longer enter Answer Note before coaching. Speaking owns answering and the mandatory first coaching pass; Answer Note owns the saved script, reference feedback, repertoire, practice, and history. After a successful submission, the learner remains on Speaking while the transcript popup and every selected coaching point appear automatically. Only the final coaching-card tap completes the reveal and opens the exact saved Answer Note.
+New AI results no longer enter Answer Note before coaching. Speaking owns answering and the mandatory first coaching pass; Answer Note owns the saved script, reference feedback, repertoire, practice, and history. After a successful submission, the learner remains on Speaking and first sees only the complete recognized transcript. Coaching starts only after the learner taps `피드백 시작`. Only the final coaching-card tap completes the reveal and opens the exact saved Answer Note.
 
 ## Speaking-hosted ownership (09D-G)
 
-The canonical route is `Speaking → transcript popup + floating coaching card → exact Answer Note`. Submission persists the result normally but does not select the Answer Note tab. The client retains the exact submitted-answer and note IDs rather than guessing from the latest timestamp. The transcript popup opens automatically, followed by the first coaching card after a short controlled beat; there is no intermediate `피드백 보기` action.
+The canonical route is `Speaking → transcript preview → anchored coaching → exact Answer Note`. Submission persists the result normally but does not select the Answer Note tab. The client retains the exact submitted-answer and note IDs rather than guessing from the latest timestamp. The transcript popup opens automatically; it does not expose the first correction until the explicit `피드백 시작` action.
 
 The native modal keeps Speaking as the selected underlying context and blocks backdrop, swipe, close-button, bottom-tab, and ordinary Android Back bypass. Back moves to the previous coaching point when possible and otherwise remains in the reveal. The coaching card itself is the primary next target. Its secondary hint reads `N / TOTAL · 탭해서 다음`, while the final item announces that tapping opens Answer Note.
 
 On the final tap, the client persists reveal completion, dismisses both overlay layers, and navigates to the exact submitted Answer Note at its normal top state. Attempts to open an incomplete result from elsewhere are intercepted and rehosted in the Speaking modal. Answer Note contains no mandatory-reveal gate and never replays a completed first pass.
 
 Process restart recovery queries the existing SQLite v8 reveal row joined to its owned note and restores the transcript, saved index, and highlight without re-uploading audio, regenerating AI output, or duplicating a result. Fresh submissions still use their exact in-memory IDs. No schema migration was required. A structurally valid result with zero atomic items receives one local generic completion card so it cannot trap the learner; this fallback makes no AI call.
+
+## Transcript preview and reveal phases (09D-I)
+
+The mandatory flow has three explicit product phases: `PREVIEW`, `COACHING`, and `COMPLETE`. They are derived from the existing schema-8 timestamps rather than persisted in a new column: incomplete with `feedback_reveal_started_at = NULL` is PREVIEW, started but incomplete is COACHING, and a completion timestamp is COMPLETE. This keeps app restart and process-death restoration deterministic without schema 9.
+
+PREVIEW renders the stable transcript stage, no source match, no highlight, no coaching card, and no `0 / N` progress. The modal reserves a scroll-safe footer for the single `피드백 시작` CTA. Merely opening, reading, backgrounding, or restoring preview does not start feedback, increment progress, or unlock Answer Note. Tapping the CTA first persists `feedback_reveal_started_at`, then activates the existing anchored first item. A restart before that tap returns to preview; a restart after it restores the saved coaching index and its source anchor. Neither route dispatches AI.
 
 ## Atomic feedback rule
 
@@ -71,13 +77,17 @@ The display adapter preserves selection quality as a separate concern, then rend
 
 The popup now has a calmer near-white surface, 24dp-class top/side spacing, a stronger title/body hierarchy, a subtle border/elevation, larger radius, and readable line height. The coaching card uses a neutral category pill, the recommended English as its strongest element, a secondary Korean explanation, and compact `N / TOTAL · 탭해서 다음` guidance. Matched cards still omit duplicated source and strike-through. Large-font content remains internally scrollable; TalkBack announces progress, category, recommendation, explanation, and next/final action. Reduced motion keeps identical semantics with immediate/simple-fade state.
 
-## Feedback attention budget and priority (09D-H)
+## Dominant coaching and attention budget (09D-I)
 
-Feedback selection asks what is most worth correcting, not merely what can be corrected. Candidate priority is question fit/core intent, meaning or communication clarity, high-value unnatural spoken English, material story-flow improvement, then useful naturalness polish. Before spending each limited card, the model checks whether another issue would yield more learner improvement. Optional intensifiers, tiny stylistic upgrades, already-natural sentences made only slightly nicer, minor article/preposition trivia, and textbook grammar details must not displace stronger issues. Dynamic count and the 10-card maximum remain, with no target minimum or padding.
+Feedback selection asks what is most worth correcting, not merely what can be corrected. Before atomic corrections, the model decides whether one issue dominates task fulfillment or communication. Question drift, missing central content, meaning reversal, a missing comparison, or secondary plot/detail crowding out the requested personal reason can become the single first `core_diagnosis`/`OVERALL_START`. A balanced on-question answer receives no manufactured overview.
+
+Candidate priority is question fit/task fulfillment, central meaning or communication clarity, dominant story balance/organization, high-value unnatural spoken English, other material story flow, then optional naturalness polish. Before spending each limited card, the model checks whether another unresolved issue would yield more learner improvement. Optional intensifiers, tiny stylistic upgrades, already-natural sentences made only slightly nicer, minor article/preposition trivia, and textbook grammar details must not displace stronger issues. Dynamic count and the 10-card maximum remain, with no target minimum or padding.
 
 The sanitized park regression protects this attention-budget behavior: a materially test-like opening, wrong collocation, unclear quantity/construction, and broken locative structure outrank an optional intensifier such as changing an already understandable location sentence only to add “right.” The fixture protects issue priority rather than hardcoding those strings into production selection logic. Source-linked presentation is then independently reordered by transcript position.
 
-The new immutable prompt revision is `p5-09d-h-9072212`, SHA-256 `9072212331a0c7425fac9f6add846fa17446299f5ffa267ca00e7f089c2de6c3`. Historical `p5-09d-e-7568ce6` cases retain their original attribution. Models remain `gpt-transcribe` and `gpt-5.6-terra`; Practice AI remains absent. Repertoire, fact preservation, and soft-validation rules are unchanged.
+The opening overview explains what the biggest issue is. The optional final `next_practice` instead gives a concrete next-attempt plan and must not repeat the opening verbatim or act as a second diagnosis. The sanitized movie fixture protects this distinction and ensures long secondary plot explanation with an underdeveloped personal reason is eligible to outrank expression micro-polish. A separate balanced fixture protects the valid zero-overall case.
+
+The new immutable prompt revision is `p5-09d-i-ae62f22`, SHA-256 `ae62f22f37b012915f6c32f3f6625a89d5462c9c678087ddeff130a02594c79c`. Historical `p5-09d-h-9072212` and earlier cases retain their original attribution. Models remain `gpt-transcribe` and `gpt-5.6-terra`; Practice AI remains absent. Repertoire, fact preservation, and soft-validation rules are unchanged.
 
 ## Normal Answer Note
 
@@ -172,5 +182,22 @@ Expo diagnostics reproduced only the existing non-blocking native/prebuild synch
 - AAB SHA-256: `E50F2EF3A4A33F2A1AF9BF07D1E853C8CB4C3774EBBFF356AA9A56B401DE946F`.
 - Upload certificate SHA-256: `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`; debuggable is false.
 - Sanitized local fixture QA covered opening, unique-source, later-source, safe-fallback, wrap-up, Previous restore, large-font, and 320dp compact-footer states. The active source remains visible above its card, long card content scrolls internally, and the card does not cover bottom navigation.
+- Real implementation calls: ASR 0, AnswerGeneration 0, PracticeAnalysis 0.
+- Published: no. Render deployed: no.
+
+## 09D-I local validation checkpoint
+
+- Reveal phases: PREVIEW, COACHING, and COMPLETE are derived from the existing schema-8 reveal timestamps; no migration was added.
+- Focused preview/coaching/priority validation: 8 suites passed, 80 tests passed.
+- TypeScript: pass.
+- Full Jest: 78 suites passed; 855 tests passed and 2 were skipped.
+- `git diff --check`: pass (line-ending notices only).
+- Gateway package build/runtime: pass with the 09D-I prompt contract; no live upstream call was made.
+- Prompt attribution: `p5-09d-i-ae62f22` / `ae62f22f37b012915f6c32f3f6625a89d5462c9c678087ddeff130a02594c79c`.
+- Signed Play candidate: `.local-beta/09d-i/play-aab/VERORY-internal-v21.aab`.
+- Package/version: `com.justspeak.app`, `1.0.0-beta.5-play.9` (`versionCode 21`).
+- AAB SHA-256: `9233F290625B1CF3B37D7F9157138FA032C1864DB6D7FBD7444DED7F2E4654A7`.
+- Upload certificate SHA-256: `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`; debuggable is false.
+- Sanitized emulator QA confirmed transcript-only Preview, explicit `피드백 시작`, no highlight/card/progress before start, Previous restore, six-card mandatory traversal, final exact-Answer-Note transition, Preview restoration after process restart, and item restoration after coaching had started. The emulator database was restored from its pre-QA backup afterward.
 - Real implementation calls: ASR 0, AnswerGeneration 0, PracticeAnalysis 0.
 - Published: no. Render deployed: no.
