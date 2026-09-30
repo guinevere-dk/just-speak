@@ -201,3 +201,16 @@ Expo diagnostics reproduced only the existing non-blocking native/prebuild synch
 - Sanitized emulator QA confirmed transcript-only Preview, explicit `피드백 시작`, no highlight/card/progress before start, Previous restore, six-card mandatory traversal, final exact-Answer-Note transition, Preview restoration after process restart, and item restoration after coaching had started. The emulator database was restored from its pre-QA backup afterward.
 - Real implementation calls: ASR 0, AnswerGeneration 0, PracticeAnalysis 0.
 - Published: no. Render deployed: no.
+
+## 09D-I deployment checkpoint
+
+The historical READY record above remains the pre-deployment local validation checkpoint. Deployment subsequently completed from source commit `ea92bd3a7cd99d7453113dc47365f683d8777efe` without changing the product source, prompt, models, database schema, or Quality Signal architecture.
+
+- Render: deployed and live with `BETA_ENV=test`, live upstream authorization, health HTTP 200, and readiness HTTP 200.
+- Models: ASR `gpt-transcribe`; AnswerGeneration `gpt-5.6-terra`; Practice AI remains absent.
+- Prompt attribution: `p5-09d-i-ae62f22` / `ae62f22f37b012915f6c32f3f6625a89d5462c9c678087ddeff130a02594c79c`.
+- Google Play: `com.justspeak.app` version `1.0.0-beta.5-play.9` (`versionCode 21`) is published to Internal Testing only.
+- Production and Open Testing remain inactive.
+- Real Play-installed v21 physical-device acceptance is still pending.
+
+This checkpoint records deployment completion only. P5-MVP-09D is **not** PASS/FROZEN until the pending real-device v21 E2E acceptance is completed and reviewed.
