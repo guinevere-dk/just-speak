@@ -1,0 +1,157 @@
+import React from 'react';
+import { AppContent } from '../App';
+import { createNodeTestDatabase, NodeDatabaseAdapter } from '../src/data/nodeDatabase';
+import { getDatabase } from '../src/data/database';
+import { getOrCreateLocalProfile } from '../src/data/repository';
+import { QUESTION_CATALOG } from '../src/data/questions';
+import { discoveryKey } from '../src/services/questionDiscoveryState';
+import { completeFeedbackReveal } from '../src/services/feedbackRevealService';
+
+jest.mock('react', () => ({ ...jest.requireActual('react'), useState: jest.fn(), useRef: jest.fn(), useEffect: jest.fn(), useCallback: (fn: unknown) => fn }));
+jest.mock('react-native', () => ({ ActivityIndicator: 'ActivityIndicator', StatusBar: 'StatusBar', Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View', BackHandler: { addEventListener: jest.fn(() => ({ remove() {} })), exitApp: jest.fn() } }));
+jest.mock('react-native-safe-area-context', () => ({ SafeAreaProvider: 'SafeAreaProvider' }));
+jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
+jest.mock('@expo/vector-icons/Feather', () => ({ font: {} }));
+jest.mock('../src/ui/primitives', () => ({ Icon: 'Icon', SafeWindow: 'SafeWindow', ui: {} }));
+jest.mock('../src/data/database', () => ({ getDatabase: jest.fn() }));
+jest.mock('../src/data/repository', () => ({ ...jest.requireActual('../src/data/repository'), reconcileAudioAssets: jest.fn(async () => undefined) }));
+jest.mock('../src/services/fileStorage', () => ({ FileStorageService: { checkFileExists: jest.fn(async () => true) } }));
+jest.mock('../src/services/questionSpeechService', () => ({ QuestionSpeechService: { stopQuestionSpeech: jest.fn(async () => undefined) } }));
+jest.mock('../src/services/audioService', () => ({ AudioService: { stopPlayback: jest.fn() } }));
+jest.mock('../src/services/betaParticipationService', () => ({ syncBetaCompletions: jest.fn(async () => undefined) }));
+jest.mock('../src/features/settings/useBetaActivation', () => ({ useBetaActivation: () => null }));
+jest.mock('../src/features/story/InitialStoryScreen', () => ({ InitialStoryScreen: 'InitialStoryScreen' }));
+jest.mock('../src/features/story/SpeakingFeedbackRevealModal', () => ({ SpeakingFeedbackRevealModal: 'SpeakingFeedbackRevealModal' }));
+jest.mock('../src/features/notes/NotesListScreen', () => ({ NotesListScreen: 'NotesListScreen' }));
+jest.mock('../src/features/notes/NoteDetailScreen', () => ({ NoteDetailScreen: 'NoteDetailScreen' }));
+jest.mock('../src/features/expressions/ExpressionsScreen', () => ({ ExpressionsScreen: 'ExpressionsScreen' }));
+jest.mock('../src/features/settings/SettingsScreen', () => ({ SettingsScreen: 'SettingsScreen' }));
+jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemAsync: jest.fn(), setItemAsync: jest.fn() } }));
+const kv = require('expo-sqlite/kv-store').default;
+
+/** Executes AppContent and its handlers/effects with deterministic hook slots; native child screens are stubbed. */
+class AppHarness {
+  private slots: any[] = [];
+  private dependencies: any[][] = [];
+  private effects: (() => void)[] = [];
+  private cursor = 0;
+  private effectCursor = 0;
+  tree: React.ReactNode;
+  render() {
+    this.cursor = 0; this.effectCursor = 0;
+    (React.useState as jest.Mock).mockImplementation((initial: any) => {
+      const i = this.cursor++; if (!(i in this.slots)) this.slots[i] = initial;
+      return [this.slots[i], (next: any) => { this.slots[i] = typeof next === 'function' ? next(this.slots[i]) : next; }];
+    });
+    (React.useRef as jest.Mock).mockImplementation((initial: any) => {
+      const i = this.cursor++; if (!(i in this.slots)) this.slots[i] = { current: initial }; return this.slots[i];
+    });
+    (React.useEffect as jest.Mock).mockImplementation((fn: () => void, deps: any[]) => {
+      const i = this.effectCursor++, previous = this.dependencies[i];
+      if (!previous || deps.some((v, j) => !Object.is(v, previous[j]))) { this.dependencies[i] = deps; this.effects.push(fn); }
+    });
+    this.tree = AppContent();
+    const effects = this.effects.splice(0); effects.forEach(fn => fn());
+    return this;
+  }
+  async settle() {
+    for (let i = 0; i < 15; i++) { await new Promise(done => setImmediate(done)); this.render(); }
+    return this;
+  }
+  all(node: React.ReactNode = this.tree): React.ReactElement<any>[] {
+    if (!React.isValidElement(node)) return [];
+    const element = node as React.ReactElement<any>;
+    return [element, ...React.Children.toArray(element.props.children).flatMap(n => this.all(n))];
+  }
+  find(type: string) { return this.all().find(n => n.type === type)!; }
+  id(id: string) { return this.all().find(n => n.props.testID === id); }
+}
+let db: NodeDatabaseAdapter, values: Map<string, string>;
+beforeEach(async () => {
+  db = await createNodeTestDatabase() as NodeDatabaseAdapter; values = new Map();
+  (getDatabase as jest.Mock).mockResolvedValue(db);
+  kv.getItemAsync.mockReset().mockImplementation(async (key: string) => values.get(key) ?? null);
+  kv.setItemAsync.mockReset().mockImplementation(async (key: string, value: string) => { values.set(key, value); });
+});
+afterEach(() => db.db.close());
+async function submit(userId: string, variantId: string, recordId = 'submitted') {
+  const variant = QUESTION_CATALOG.variants.find(v => v.id === variantId)!;
+  const noteId = 'note_' + recordId;
+  await db.runAsync('INSERT INTO user_question_notes VALUES(?,?,?,?,?)', [noteId, userId, variant.family_id, 't', 't']);
+  await db.runAsync('INSERT INTO question_learning_records VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', [recordId, noteId, variant.id, null, null, null, null, 'committed', '{}', '{}', 't', 't']);
+  return noteId;
+}
+test('App boot uses starter once and real next handler persists diverse Family before display; tab return is not a visit', async () => {
+  const app = await new AppHarness().render().settle();
+  expect(app.find('InitialStoryScreen').props.variant.id).toBe('var_travel_desc_1');
+  const initialFamily = app.find('InitialStoryScreen').props.family.id;
+  app.find('InitialStoryScreen').props.onNextQuestion(); await app.settle();
+  expect(app.find('InitialStoryScreen').props.family.id).not.toBe(initialFamily);
+  const state = [...values.values()][0];
+  app.id('tab-notes')!.props.onPress(); await app.settle();
+  app.id('tab-speaking')!.props.onPress(); await app.settle();
+  expect([...values.values()][0]).toBe(state);
+  const restart = await new AppHarness().render().settle();
+  expect(restart.find('InitialStoryScreen').props.variant.id).toBe(app.find('InitialStoryScreen').props.variant.id);
+});
+test('App persistence failure retains old screen, disables recording and offers retry', async () => {
+  const app = await new AppHarness().render().settle(); const id = app.find('InitialStoryScreen').props.variant.id;
+  kv.setItemAsync.mockRejectedValueOnce(Error('disk full'));
+  app.find('InitialStoryScreen').props.onNextQuestion(); await app.settle();
+  expect(app.find('InitialStoryScreen').props.variant.id).toBe(id);
+  expect(app.find('InitialStoryScreen').props.discoveryBusy).toBe(true);
+  expect(app.id('discovery-retry')).toBeDefined();
+  app.id('discovery-retry')!.props.onPress(); await app.settle();
+  expect(app.find('InitialStoryScreen').props.discoveryBusy).toBe(false);
+  expect(app.find('InitialStoryScreen').props.variant.id).not.toBe(id);
+});
+test('App pending reveal cold boot does not allocate behind modal; completion routes exact Answer Note, discovery resumes on return', async () => {
+  const user = await getOrCreateLocalProfile(db);
+  const noteId = await submit(user.id, 'var_travel_desc_1');
+  await db.runAsync('INSERT INTO feedback_reveal_state VALUES(?,?,NULL,NULL,?,?)', ['submitted', 0, 't', 't']);
+  const app = await new AppHarness().render().settle();
+  expect(app.find('SpeakingFeedbackRevealModal').props.pending).toEqual({ noteId, recordId: 'submitted' });
+  expect(app.find('InitialStoryScreen')).toBeUndefined(); expect(kv.setItemAsync).not.toHaveBeenCalled();
+  await completeFeedbackReveal(db, 'submitted', 0);
+  app.find('SpeakingFeedbackRevealModal').props.onCompleted(noteId, 'submitted'); await app.settle();
+  expect(app.find('NoteDetailScreen').props.learningRecordId).toBe('submitted'); expect(kv.setItemAsync).not.toHaveBeenCalled();
+  app.id('tab-speaking')!.props.onPress(); await app.settle();
+  expect(app.find('InitialStoryScreen').props.family.id).not.toBe('fam_travel_desc');
+});
+test('App submit handler retains current host throughout coaching and before-record revalidation excludes committed Family', async () => {
+  const app = await new AppHarness().render().settle();
+  const user = await getOrCreateLocalProfile(db); const speaking = app.find('InitialStoryScreen');
+  const noteId = await submit(user.id, speaking.props.variant.id);
+  await expect(speaking.props.beforeRecord()).rejects.toThrow('QUESTION_NO_LONGER_DISCOVERABLE'); await app.settle();
+  expect(app.find('InitialStoryScreen').props.family.id).not.toBe(speaking.props.family.id);
+  const current = app.find('InitialStoryScreen');
+  const nextNote = await submit(user.id, current.props.variant.id, 'second');
+  await db.runAsync('INSERT INTO feedback_reveal_state VALUES(?,?,NULL,NULL,?,?)', ['second', 0, 't', 't']);
+  const state = values.get(discoveryKey(user.id));
+  current.props.onStorySaved(nextNote, 'second'); await app.settle();
+  expect(app.find('InitialStoryScreen').props.variant.id).toBe(current.props.variant.id);
+  expect(app.find('InitialStoryScreen').props.active).toBe(false); expect(values.get(discoveryKey(user.id))).toBe(state);
+  expect(app.find('SpeakingFeedbackRevealModal').props.pending.recordId).toBe('second');
+  expect(noteId).toBe('note_submitted');
+});
+test('App exhausted pool renders explicit topic/review actions and no question fallback', async () => {
+  const user = await getOrCreateLocalProfile(db);
+  const families = QUESTION_CATALOG.families.filter(f => f.selection_status === 'active');
+  for (const family of families) await submit(user.id, QUESTION_CATALOG.variants.find(v => v.family_id === family.id)!.id, family.id);
+  const app = await new AppHarness().render().settle();
+  expect(app.find('InitialStoryScreen')).toBeUndefined(); expect(app.id('discovery-exhausted')).toBeDefined();
+  app.id('discovery-review')!.props.onPress(); await app.settle(); expect(app.find('NotesListScreen').props.active).toBe(true);
+  app.id('tab-speaking')!.props.onPress(); await app.settle();
+  app.id('discovery-topics')!.props.onPress(); await app.settle(); expect(app.find('SettingsScreen').props.active).toBe(true);
+});
+test('App topic preference handler selects only requested topics, one remaining Family disables alternatives', async () => {
+  const app = await new AppHarness().render().settle();
+  await app.find('SettingsScreen').props.onPreferenceChange({ mode: 'CUSTOM', selectedTopicIds: ['music'] }); await app.settle();
+  expect(app.find('InitialStoryScreen').props.family.topic).toBe('music');
+  const user = await getOrCreateLocalProfile(db);
+  const music = QUESTION_CATALOG.families.filter(f => f.topic === 'music');
+  const currentFamily = app.find('InitialStoryScreen').props.family.id;
+  for (const f of music.filter(f => f.id !== currentFamily)) await submit(user.id, QUESTION_CATALOG.variants.find(v => v.family_id === f.id)!.id, f.id);
+  app.id('tab-notes')!.props.onPress(); await app.settle(); app.id('tab-speaking')!.props.onPress(); await app.settle();
+  expect(app.find('InitialStoryScreen').props.hasAlternative).toBe(false);
+});
