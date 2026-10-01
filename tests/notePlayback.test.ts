@@ -1,4 +1,4 @@
-import { NotePlayback, NotePlaybackState, NoteAudioStatus } from '../src/services/notePlayback';
+import { NotePlayback, NotePlaybackState, NoteAudioStatus, NoteAudioPlayer } from '../src/services/notePlayback';
 const deferred = <T>() => { let resolve!: (value: T) => void; let reject!: (error: Error) => void; const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
 function fixture() {
   const states: NotePlaybackState[] = [];
@@ -12,7 +12,7 @@ function fixture() {
     }),
   };
   const emit = (status: NoteAudioStatus) => { player.currentStatus = status; [...listeners].forEach(listener => listener(status)); };
-  const deps = { speak: jest.fn(async (_: string) => {}), stopSpeech: jest.fn(async () => {}), play: jest.fn(async (_: string) => player), stopAudio: jest.fn() };
+  const deps = { speak: jest.fn(async (_: string) => {}), stopSpeech: jest.fn(async () => {}), play: jest.fn(async (_: string, beforeLoad: (player: NoteAudioPlayer) => boolean) => { beforeLoad(player); return player; }), stopAudio: jest.fn() };
   return { states, player, deps, emit, listeners, playback: new NotePlayback(deps, s => states.push(s)) };
 }
 test('known missing file differs from unknown failure; only another press retries', async () => {
@@ -25,7 +25,7 @@ test('known missing file differs from unknown failure; only another press retrie
   await f.playback.toggle('original', 'saved'); expect(f.deps.play).toHaveBeenCalledTimes(3);
 });
 test('rapid presses start once; cancellation disposes late player without reviving UI', async () => {
-  const f = fixture(), hold = deferred<typeof f.player>(); f.deps.play.mockReturnValue(hold.promise);
+  const f = fixture(), hold = deferred<typeof f.player>(); f.deps.play.mockImplementation((_uri, beforeLoad) => hold.promise.then(player => { beforeLoad(player); return player; }));
   const pending = f.playback.toggle('original', 'saved'); await Promise.resolve();
   await f.playback.toggle('original', 'saved'); f.playback.cancel();
   hold.resolve(f.player); await pending;
@@ -57,7 +57,7 @@ test('native stop idle while starting speech does not swallow the new speech sta
 test.each(['script', 'original'] as const)('second %s toggle cancels the advertised Stop while native start is pending', async kind => {
   const f = fixture(), speech = deferred<void>(), audio = deferred<typeof f.player>();
   if (kind === 'script') f.deps.speak.mockReturnValue(speech.promise);
-  else f.deps.play.mockReturnValue(audio.promise);
+  else f.deps.play.mockImplementation((_uri, beforeLoad) => audio.promise.then(player => { beforeLoad(player); return player; }));
   const pending = f.playback.toggle(kind, 'stored'); await Promise.resolve();
   expect(f.states.at(-1)?.kind).toBe(kind);
   const stopsBefore = f.deps.stopSpeech.mock.calls.length;
@@ -73,7 +73,7 @@ test.each(['script', 'original'] as const)('second %s toggle cancels the adverti
 test('slow first-load polling retains Stop through idle/loading until playing and second tap stops instead of restarting', async () => {
   const f = fixture(), hold = deferred<typeof f.player>();
   f.player.playing = false; f.player.currentStatus.playbackState = 'idle';
-  f.deps.play.mockReturnValue(hold.promise);
+  f.deps.play.mockImplementation((_uri, beforeLoad) => hold.promise.then(player => { beforeLoad(player); return player; }));
   const pending = f.playback.toggle('original', 'synthetic-108.9-seconds'); await Promise.resolve();
   for (let i = 0; i < 8; i++) f.playback.poll();
   expect(f.states.at(-1)?.kind).toBe('original');
@@ -128,4 +128,18 @@ test('cancel removes status subscription and ignores a callback already queued b
   const stale = f.player.addListener.mock.calls[0][1]; f.playback.cancel();
   stale({ playbackState: 'idle', didJustFinish: false, error: 'late' }); f.playback.poll();
   expect(f.listeners.size).toBe(0); expect(f.states.at(-1)).toEqual({ kind: null, error: null });
+});
+
+test('error emitted during preparation before play returns is captured even when later snapshot discards error', async () => {
+  const f = fixture();
+  f.deps.play.mockImplementation(async (_uri, beforeLoad) => {
+    expect(beforeLoad(f.player)).toBe(true);
+    f.emit({ playbackState: 'idle', didJustFinish: false, error: 'EARLY_DECODER_ERROR' });
+    // Installed native currentStatus returns null for error even after the one-shot error event.
+    f.player.currentStatus = { playbackState: 'idle', didJustFinish: false, error: null };
+    return f.player;
+  });
+  await f.playback.toggle('original', 'synthetic-invalid-decoder'); f.playback.poll();
+  expect(f.states.at(-1)?.kind).toBeNull(); expect(f.states.at(-1)?.error).toContain('다시 눌러');
+  expect(f.listeners.size).toBe(0); expect(f.deps.play).toHaveBeenCalledTimes(1);
 });

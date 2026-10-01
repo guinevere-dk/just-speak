@@ -13,7 +13,7 @@ export type NotePlaybackState = { kind: 'script' | 'original' | null; error: str
 export interface NotePlaybackDependencies {
   speak(text: string): Promise<void>;
   stopSpeech(): Promise<void>;
-  play(uri: string): Promise<NoteAudioPlayer>;
+  play(uri: string, beforeLoad: (player: NoteAudioPlayer) => boolean): Promise<NoteAudioPlayer>;
   stopAudio(): void;
 }
 export class NotePlayback {
@@ -68,14 +68,22 @@ export class NotePlayback {
         if (generation !== this.generation) return;
       }
       else {
-        const player = await this.deps.play(value);
+        const player = await this.deps.play(value, player => {
+          if (generation !== this.generation || this.kind !== 'original') return false;
+          this.player = player;
+          const subscription = player.addListener('playbackStatusUpdate', status => this.audioStatus(player, generation, status));
+          if (generation !== this.generation || player !== this.player || this.kind !== 'original') {
+            try { subscription.remove(); } catch { /* best-effort listener cleanup */ }
+            return false;
+          }
+          this.statusSubscription = subscription;
+          return true;
+        });
         if (generation !== this.generation) {
           try { player.pause(); player.release(); } catch { /* best-effort stale player cleanup */ }
           return;
         }
-        this.player = player;
-        this.statusSubscription = player.addListener('playbackStatusUpdate', status => this.audioStatus(player, generation, status));
-        // A very short source may have reached its terminal state before listener attachment.
+        // Terminal events during preparation have already detached the player; never reattach it.
         this.poll();
       }
     } catch (error) {

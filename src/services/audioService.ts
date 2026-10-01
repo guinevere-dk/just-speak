@@ -218,7 +218,7 @@ export class AudioService {
     };
   }
 
-  static async playAudio(fileUri: string): Promise<AudioPlayer> {
+  static async playAudio(fileUri: string, beforeLoad?: (player: AudioPlayer) => boolean): Promise<AudioPlayer> {
     if (this.recorder) throw new Error('RECORDING_IN_PROGRESS');
     const exists = await FileStorageService.checkFileExists(fileUri);
     if (!exists) {
@@ -239,10 +239,22 @@ export class AudioService {
       playsInSilentMode: true,
     });
 
-    const player = createAudioPlayer(fileUri);
-    player.play();
+    // A supplied source prepares in the native constructor. The note path subscribes first.
+    const player = createAudioPlayer(beforeLoad ? null : fileUri);
     this.activePlayer = player;
-    return player;
+    try {
+      if (beforeLoad) {
+        if (!beforeLoad(player)) throw new Error('PLAYBACK_CANCELLED');
+        player.replace(fileUri);
+      }
+      // A synchronous preparation error may have stopped/released this player via its listener.
+      if (this.activePlayer !== player) throw new Error('PLAYBACK_CANCELLED');
+      player.play();
+      return player;
+    } catch (error) {
+      if (this.activePlayer === player) this.stopPlayback();
+      throw error;
+    }
   }
 
   static stopPlayback(): void {
