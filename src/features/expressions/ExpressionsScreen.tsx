@@ -31,9 +31,9 @@ export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenS
   </View>;
 }
 
-export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource }: {
+export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, sourceError }: {
   db: IDatabase; userId: string; active: boolean; refresh: number;
-  onOpenSource?: (source: VocabularySource) => void;
+  onOpenSource?: (source: VocabularySource) => void; sourceError?: string | null;
 }) {
   const [items, setItems] = useState<VocabularyItem[]>([]), [search, setSearch] = useState(''), [topic, setTopic] = useState('all');
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
@@ -103,6 +103,7 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource }:
               />
             ) : null}
 
+            {sourceError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" testID="vocabulary-source-error" style={ui.body}>{sourceError}</Text> : null}
             {error ? <ActionButton label="단어장 다시 불러오기" onPress={() => void load()} /> : null}
           </View>
         }

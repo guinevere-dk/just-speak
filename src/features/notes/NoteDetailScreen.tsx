@@ -15,9 +15,9 @@ import { FeedbackSignal } from './FeedbackSignal';
 import { PracticeHistory } from './PracticeHistory';
 import { AnswerPractice } from '../practice/AnswerPractice';
 
-export function NoteDetailScreen({ db, userId, noteId, learningRecordId, contextIds, active, registerLeaveGuard, onBack, onAnswerChange, onDataChange }: {
+export function NoteDetailScreen({ db, userId, noteId, learningRecordId, contextIds, active, registerLeaveGuard, onBack, backLabel, onAnswerChange, onDataChange }: {
   db: IDatabase; userId: string; noteId: string; learningRecordId?: string | null; contextIds?: string[];
-  active: boolean; registerLeaveGuard: RegisterLeaveGuard; onBack: () => void;
+  active: boolean; registerLeaveGuard: RegisterLeaveGuard; onBack: () => void; backLabel?: string;
   onAnswerChange: (noteId: string, recordId: string) => void; onDataChange: () => void;
 }) {
   const [items, setItems] = useState<AnswerItem[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(false);
@@ -114,7 +114,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
 
   return (
     <Screen>
-      <ScreenHeader title={current.title_ko} onBack={onBack} backLabel="답변노트 유형 목록으로 돌아가기" />
+      <ScreenHeader title={current.title_ko} onBack={onBack} backLabel={backLabel ?? '답변노트 유형 목록으로 돌아가기'} />
 
       {/* Explicit Answer Navigation Bar (Swipe removed for answers) */}
       <View style={styles.answerSelectorBar} testID="answer-carousel">

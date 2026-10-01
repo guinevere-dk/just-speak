@@ -35,3 +35,12 @@ test('speech error event is visible; stopping and completion never retry', async
   await f.playback.toggle('original', 'saved'); f.player.playing = false; f.playback.poll();
   expect(f.states.at(-1)).toEqual({ kind: null, error: null }); expect(f.deps.play).toHaveBeenCalledTimes(1);
 });
+
+test('native stop idle while starting speech does not swallow the new speech state', async () => {
+  const f = fixture(), hold = deferred<void>(); f.deps.speak.mockReturnValue(hold.promise);
+  const pending = f.playback.toggle('script', 'stored'); await Promise.resolve();
+  f.playback.speechState('idle'); f.playback.speechState('speaking');
+  expect(f.states.at(-1)?.kind).toBe('script');
+  hold.resolve(); await pending; f.playback.speechState('idle');
+  expect(f.states.at(-1)?.kind).toBeNull();
+});

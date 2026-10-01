@@ -1,0 +1,37 @@
+# VERORY trust and wordbook slice — offline evidence
+
+Stacked base: `p5-09e-a-discovery-review-foundation` at `777c0ef8d9fa83b8832fd0211f5866e2fca9ac7c`. This change excludes 09EA implementation from its PR diff. The docs-only acceptance commit records the user-reported v22 scope separately.
+
+AI processing copy now distinguishes optional/default-OFF quality consent and local practice. Disclosure version 2, acknowledgement keys, gate behavior, server and consent defaults are unchanged. Audio is ephemeral for requested transcription and excluded from quality collection. Playback uses existing native services with truthful missing-file/general errors, explicit press to retry, rapid-start suppression and stale completion cleanup; speech error events are handled.
+
+Wordbook expansion shows full stored meanings and per-source examples (or an honest missing-example message), questions, dates and mock attribution. Each action selects its exact note/record pair. Ownership is re-read through `getAnswerItems`; missing/foreign pairs stay on the wordbook. Routing uses `openAnswer` and mandatory Speaking reveal. Screen and hardware Back return to the same mounted wordbook and FlatList, retaining search/topic/expanded state and its scroll instance. The existing note practice entry is reused. Opening/listening does not create practice counts or recordings.
+
+## Verification (cloud Linux)
+
+- Baseline full Jest: 879 passed / 2 skipped / 12 failed, 77 passed suites / 5 failed suites.
+- Final full Jest: 890 passed / 2 skipped / 12 failed, 78 passed suites / 5 failed suites. Exact failure-name sets are equal; no newly failing test. The approved earlier 11-failure report is historical and is not used as an exemption.
+- Focused regressions: 20 suites / 188 tests passed (09C, discovery, reveal, security, wordbook, playback and offline practice).
+- Baseline and final `npm run typecheck`: passed. `git diff --check`: passed.
+- New tests cover playback late resolution/rejection, rapid presses, missing file versus unknown error, native speech events, exact multiple sources, absent examples, missing/foreign records, Android/screen Back, pending reveal, mounted wordbook state, and zero practice counts from navigation. Existing answerLearning offline practice, 09C consent/security, discovery and reveal tests are included in focused regressions.
+- Default test boundary blocks external fetch; only local synthetic upstreams are used. No live AI, cloud build, deployment, device install, version/tag or merge. Optional Quality Signal can send nonblocking events: this slice promises zero ASR/AnswerGeneration/PracticeAnalysis from practice, not zero network of every kind.
+
+## Reproduced failures
+
+The first eight are unavailable historical audio/gold/provider fixtures. Four diagnostics failures are Linux cleanup assertions using a Windows `\\` path separator (`TEST_TEMP_PATH_OUTSIDE_TMPDIR`). No unrelated tests or fixtures were changed.
+
+- `ai-quality/stage1Runner.test.ts` — JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite Dry-Run Execution Mode & Gold Manifest Integrity runStage1Benchmark in dry-run mode completes with 0 attempted calls and estimated spend <= $2.00
+- `ai-quality/stage1Runner.test.ts` — JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite Dry-Run Execution Mode & Gold Manifest Integrity checkStage1RunnerPreflight loads exact 5 human verified transcripts from gold manifest with zero fallback
+- `ai-quality/stage1Runner.test.ts` — JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite Execution Verdict Separation & Failure Forensics Integrity Dry-run execution exposes execution_verdict = NOT_EXECUTED (dry-run is not execution)
+- `ai-quality/stage1Runner.test.ts` — JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite Provider Capability & Exact Outbound Model ID Integrity Provider capability snapshot exists and confirms model visibility without secret leakage
+- `ai-quality/stage1Runner.test.ts` — JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite DeepSeek Model Registry & Planned Canary Preflight (Research Only) DeepSeek preflight reports BLOCKED_MISSING_DEEPSEEK_CREDENTIAL when DEEPSEEK_API_KEY is not set
+- `ai-quality/targetedRetestPrep.test.ts` — JM-P1B-MISTRAL-QWEN-TARGETED-RETEST-PREP: Guardrails & Configuration 4. Preflight & Budget Safeguards Preflight succeeds in dry-run mode and returns TARGETED_RETEST_DRY_RUN_READY
+- `server/answerGenerationDiagnostics.test.ts` — explicit evaluation capture against a local synthetic upstream invalid output retains raw response and sanitized stage, with no secrets
+- `server/answerGenerationDiagnostics.test.ts` — explicit evaluation capture against a local synthetic upstream production path stores no raw response without the explicit observer
+- `server/answerGenerationDiagnostics.test.ts` — explicit evaluation capture against a local synthetic upstream successful evaluation stores parsed output and token usage alongside raw response
+- `server/answerGenerationDiagnostics.test.ts` — explicit evaluation capture against a local synthetic upstream HTTP/provider failure is classified only in evaluation artifacts
+- `server/blindFeedbackComparison08H.test.ts` — the exact five reference inputs and balanced 20-slot schedule are fixed
+- `ai-quality/qwenRetest.test.ts` — JM-P1B-QWEN-FINAL-RETEST: Guardrails & Matrix Specification 3. Preflight & Budget Safeguards Preflight succeeds in dry-run mode and returns QWEN_RETEST_DRY_RUN_READY
+
+## Remaining device QA
+
+No supported native preview/browser/device is exposed in this environment; no screenshots were generated. Hook/controller and source evidence is not device evidence. On an authorized device, verify long meaning/example expansion, multiple-source choice, search/topic/expanded-row and exact scroll restoration after both Back paths, local TTS failure/event recovery, missing recording message, rapid play/stop and record/navigation races, and offline practice. Native audio/TTS timing and actual FlatList scroll position still require this device check.

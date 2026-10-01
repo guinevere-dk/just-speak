@@ -20,7 +20,7 @@ export class NotePlayback {
   speechState(state: 'idle' | 'speaking' | 'error') {
     if (this.kind !== 'script') return;
     if (state === 'error') { this.kind = null; this.publish({ kind: null, error: '대본을 읽지 못했어요. 대본 듣기를 다시 눌러 주세요.' }); }
-    else if (state === 'idle') { this.kind = null; this.publish({ kind: null, error: null }); }
+    else if (state === 'idle' && !this.busy) { this.kind = null; this.publish({ kind: null, error: null }); }
   }
   poll() {
     if (this.kind === 'original' && this.player && !this.player.playing) {

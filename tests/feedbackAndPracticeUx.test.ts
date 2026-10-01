@@ -3,7 +3,7 @@ import { FeedbackCarousel, CompactExpressionsList } from '../src/features/notes/
 import { RecorderPanel } from '../src/ui/RecorderPanel';
 import { AudioPlayback } from '../src/ui/AudioPlayback';
 import { AnswerPractice } from '../src/features/practice/AnswerPractice';
-import { VocabularyRow } from '../src/features/expressions/ExpressionsScreen';
+import { VocabularyRow, ExpressionsScreen } from '../src/features/expressions/ExpressionsScreen';
 import { NoteDetailScreen } from '../src/features/notes/NoteDetailScreen';
 import { NotesListScreen } from '../src/features/notes/NotesListScreen';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../src/ai/contracts';
@@ -530,4 +530,19 @@ test('expanded vocabulary preserves multiple exact sources and never invents a m
   findByTestId(tree, 'vocabulary-source-1')?.props.onPress?.();
   expect(open.mock.calls).toEqual([[source], [second]]);
   findByTestId(tree, 'vocabulary-expand')?.props.onPress?.(); expect(toggle).toHaveBeenCalledTimes(1);
+});
+
+test('wordbook keeps search, topic and expansion when hidden and returned; list instance is preserved', () => {
+  const source = { recordId: 'a1', noteId: 'n1', topic: 'home', question: 'Question', date: 't', example: 'Stored', mock: false, source_group: 'answer' as const };
+  const item = { key: 'k', expression: 'stored', meaning: 'Meaning', sources: [source] };
+  mockHookValues = [[item], 'stored', 'home', 'k', false, false];
+  const render = (active: boolean) => { mockHookCursor = 0; return ExpressionsScreen({ db: {} as any, userId: 'u', active, refresh: 0, onOpenSource: jest.fn() }); };
+  const list = (tree: React.ReactElement) => collectNodes(tree).find(n => n.type === 'FlatList' as any)!;
+  const before = list(render(true)); const hidden = list(render(false)); const after = list(render(true));
+  expect(after.key).toBe(before.key); expect(hidden.type).toBe(before.type);
+  expect(after.props.data).toEqual([item]);
+  const row = after.props.renderItem!({ item }) as React.ReactElement<any>;
+  expect(row.props.expanded).toBe(true); expect(row.props.topic).toBe('home');
+  expect(mockHookValues[1]).toBe('stored');
+  expect(after.props).not.toHaveProperty('initialScrollIndex');
 });

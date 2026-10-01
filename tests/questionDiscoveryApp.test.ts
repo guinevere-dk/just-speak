@@ -155,3 +155,60 @@ test('App topic preference handler selects only requested topics, one remaining 
   app.id('tab-notes')!.props.onPress(); await app.settle(); app.id('tab-speaking')!.props.onPress(); await app.settle();
   expect(app.find('InitialStoryScreen').props.hasAlternative).toBe(false);
 });
+
+test('wordbook source opens exact owned record; screen and Android Back return to mounted wordbook', async () => {
+  const user = await getOrCreateLocalProfile(db);
+  const noteId = await submit(user.id, 'var_travel_desc_1', 'older');
+  await db.runAsync('INSERT INTO question_learning_records SELECT ?,note_id,question_variant_id,audio_asset_id,answer_version_id,practice_session_id,practice_attempt_id,transcript_raw,answer_generation_json,practice_analysis_json,created_at,completed_at FROM question_learning_records WHERE id=?', ['newer', 'older']);
+  const app = await new AppHarness().render().settle();
+  app.id('tab-vocabulary')!.props.onPress(); await app.settle();
+  const wordbook = app.find('ExpressionsScreen');
+  const source = { noteId, recordId: 'older' };
+  wordbook.props.onOpenSource(source); await app.settle();
+  expect(app.find('NoteDetailScreen').props.learningRecordId).toBe('older');
+  app.find('NoteDetailScreen').props.onBack(); await app.settle();
+  expect(app.find('ExpressionsScreen').props.active).toBe(true);
+  expect(app.find('ExpressionsScreen').key).toBe(wordbook.key);
+  app.find('ExpressionsScreen').props.onOpenSource(source); await app.settle();
+  const back = require('react-native').BackHandler.addEventListener.mock.calls.at(-1)[1];
+  expect(back()).toBe(true); await app.settle();
+  expect(app.find('ExpressionsScreen').props.active).toBe(true);
+  expect(app.find('NoteDetailScreen')).toBeUndefined();
+  expect(require('react-native').BackHandler.exitApp).not.toHaveBeenCalled();
+  expect(await db.getFirstAsync('SELECT COUNT(*) count FROM practice_attempts')).toEqual({ count: 0 });
+});
+test('wordbook missing, mismatched and foreign source stay on wordbook without latest-record fallback', async () => {
+  const user = await getOrCreateLocalProfile(db);
+  const noteId = await submit(user.id, 'var_travel_desc_1', 'owned');
+  const app = await new AppHarness().render().settle();
+  app.id('tab-vocabulary')!.props.onPress(); await app.settle();
+  for (const source of [{ noteId, recordId: 'gone' }, { noteId: 'wrong-note', recordId: 'owned' }]) {
+    app.find('ExpressionsScreen').props.onOpenSource(source); await app.settle();
+    expect(app.find('ExpressionsScreen').props.active).toBe(true);
+    expect(app.find('ExpressionsScreen').props.sourceError).toContain('찾을 수 없어요');
+    expect(app.find('NoteDetailScreen')).toBeUndefined();
+  }
+  // Current-user ownership is part of getAnswerItems' join, even when an ID still exists.
+  await db.runAsync('INSERT INTO local_profiles VALUES(?,?,?,?)', [user.id + '_other', 'Other user', 't', 't']);
+  await db.runAsync('UPDATE user_question_notes SET user_id=? WHERE id=?', [user.id + '_other', noteId]);
+  app.find('ExpressionsScreen').props.onOpenSource({ noteId, recordId: 'owned' }); await app.settle();
+  expect(app.find('ExpressionsScreen').props.active).toBe(true);
+  expect(app.find('ExpressionsScreen').props.sourceError).toContain('찾을 수 없어요');
+});
+test('wordbook source pending reveal routes through Speaking before the exact answer, then Back returns', async () => {
+  const user = await getOrCreateLocalProfile(db);
+  const noteId = await submit(user.id, 'var_travel_desc_1', 'pending-source');
+  const app = await new AppHarness().render().settle();
+  app.id('tab-vocabulary')!.props.onPress(); await app.settle();
+  await db.runAsync('INSERT INTO feedback_reveal_state VALUES(?,?,NULL,NULL,?,?)', ['pending-source', 0, 't', 't']);
+  app.find('ExpressionsScreen').props.onOpenSource({ noteId, recordId: 'pending-source' }); await app.settle();
+  expect(app.find('SpeakingFeedbackRevealModal').props.pending).toEqual({ noteId, recordId: 'pending-source' });
+  expect(app.find('NoteDetailScreen')).toBeUndefined();
+  app.id('tab-notes')!.props.onPress(); await app.settle();
+  expect(app.find('NoteDetailScreen')).toBeUndefined();
+  await completeFeedbackReveal(db, 'pending-source', 0);
+  app.find('SpeakingFeedbackRevealModal').props.onCompleted(noteId, 'pending-source'); await app.settle();
+  expect(app.find('NoteDetailScreen').props.learningRecordId).toBe('pending-source');
+  app.find('NoteDetailScreen').props.onBack(); await app.settle();
+  expect(app.find('ExpressionsScreen').props.active).toBe(true);
+});
