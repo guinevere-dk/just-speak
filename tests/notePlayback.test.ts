@@ -44,3 +44,19 @@ test('native stop idle while starting speech does not swallow the new speech sta
   hold.resolve(); await pending; f.playback.speechState('idle');
   expect(f.states.at(-1)?.kind).toBeNull();
 });
+
+test.each(['script', 'original'] as const)('second %s toggle cancels the advertised Stop while native start is pending', async kind => {
+  const f = fixture(), speech = deferred<void>(), audio = deferred<typeof f.player>();
+  if (kind === 'script') f.deps.speak.mockReturnValue(speech.promise);
+  else f.deps.play.mockReturnValue(audio.promise);
+  const pending = f.playback.toggle(kind, 'stored'); await Promise.resolve();
+  expect(f.states.at(-1)?.kind).toBe(kind);
+  const stopsBefore = f.deps.stopSpeech.mock.calls.length;
+  await f.playback.toggle(kind, 'stored');
+  expect(f.deps.stopSpeech).toHaveBeenCalledTimes(stopsBefore + 1);
+  expect(f.states.at(-1)).toEqual({ kind: null, error: null });
+  if (kind === 'script') speech.resolve(); else audio.resolve(f.player);
+  await pending;
+  expect(f.states.at(-1)).toEqual({ kind: null, error: null });
+  if (kind === 'original') expect(f.player.release).toHaveBeenCalledTimes(1);
+});

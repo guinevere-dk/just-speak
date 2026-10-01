@@ -28,14 +28,18 @@ export class NotePlayback {
     }
   }
   async toggle(kind: 'script' | 'original', value: string) {
-    if (this.busy) return;
     if (this.kind === kind) { this.cancel(); return; }
+    if (this.busy) return;
     this.cancel(); const generation = this.generation; this.busy = true;
     try {
       await this.deps.stopSpeech();
       if (generation !== this.generation) return;
       this.kind = kind; this.publish({ kind, error: null });
-      if (kind === 'script') await this.deps.speak(value);
+      if (kind === 'script') {
+        await this.deps.speak(value);
+        // Shared speech cancellation invalidates native queued starts. Do not stop a newer caller here.
+        if (generation !== this.generation) return;
+      }
       else {
         const player = await this.deps.play(value);
         if (generation !== this.generation) {

@@ -4,7 +4,7 @@ Stacked base: `p5-09e-a-discovery-review-foundation` at `777c0ef8d9fa83b8832fd02
 
 AI processing copy now distinguishes optional/default-OFF quality consent and local practice. Disclosure version 2, acknowledgement keys, gate behavior, server and consent defaults are unchanged. Audio is ephemeral for requested transcription and excluded from quality collection. Playback uses existing native services with truthful missing-file/general errors, explicit press to retry, rapid-start suppression and stale completion cleanup; speech error events are handled.
 
-Wordbook expansion shows full stored meanings and per-source examples (or an honest missing-example message), questions, dates and mock attribution. Each action selects its exact note/record pair. Ownership is re-read through `getAnswerItems`; missing/foreign pairs stay on the wordbook. Routing uses `openAnswer` and mandatory Speaking reveal. Screen and hardware Back return to the same mounted wordbook and FlatList, retaining search/topic/expanded state and its scroll instance. The existing note practice entry is reused. Opening/listening does not create practice counts or recordings.
+Wordbook expansion shows full stored meanings and per-source examples (or an honest missing-example message), questions, dates and mock attribution. Each action selects its exact note/record pair. Ownership is re-read through `getAnswerItems`; missing/foreign pairs stay on the wordbook. Routing uses `openAnswer` and mandatory Speaking reveal. Screen and hardware Back return to the mounted wordbook and FlatList, retaining search/topic/expanded state. The JS test proves hook-state and component identity only; actual native scroll restoration remains unverified. The existing note practice entry is reused. Opening/listening does not create practice counts or recordings.
 
 ## Verification (cloud Linux)
 
@@ -17,7 +17,7 @@ Wordbook expansion shows full stored meanings and per-source examples (or an hon
 
 ## Reproduced failures
 
-The first eight are unavailable historical audio/gold/provider fixtures. Four diagnostics failures are Linux cleanup assertions using a Windows `\\` path separator (`TEST_TEMP_PATH_OUTSIDE_TMPDIR`). No unrelated tests or fixtures were changed.
+Eight total failures are related to unavailable historical audio/gold/provider fixtures. Four diagnostics failures are Linux cleanup assertions using a Windows `\\` path separator (`TEST_TEMP_PATH_OUTSIDE_TMPDIR`). No unrelated tests or fixtures were changed.
 
 - `ai-quality/stage1Runner.test.ts` — JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite Dry-Run Execution Mode & Gold Manifest Integrity runStage1Benchmark in dry-run mode completes with 0 attempted calls and estimated spend <= $2.00
 - `ai-quality/stage1Runner.test.ts` — JM-P1B Stage 1 Guarded Runner & 58-Call Matrix Suite Dry-Run Execution Mode & Gold Manifest Integrity checkStage1RunnerPreflight loads exact 5 human verified transcripts from gold manifest with zero fallback
@@ -35,3 +35,13 @@ The first eight are unavailable historical audio/gold/provider fixtures. Four di
 ## Remaining device QA
 
 No supported native preview/browser/device is exposed in this environment; no screenshots were generated. Hook/controller and source evidence is not device evidence. On an authorized device, verify long meaning/example expansion, multiple-source choice, search/topic/expanded-row and exact scroll restoration after both Back paths, local TTS failure/event recovery, missing recording message, rapid play/stop and record/navigation races, and offline practice. Native audio/TTS timing and actual FlatList scroll position still require this device check.
+
+## Playback cancellation review correction
+
+Review confirmed two in-scope issues: an advertised Stop press was discarded while native start was pending, and queued TTS could start after navigation/practice cancellation. The native queued-start weakness existed at the base and is hardened here rather than attributed to this slice as a new regression.
+
+Native `speak()` waits in `withReadyEngine` and only resolves after `engine.speak`; stopping after that promise resolves cannot prevent a late start. `QuestionSpeechModule` now captures a cancellation generation on the same main queue as `stop`, checks it before any queued `engine.speak`, and filters utterance events by active utterance ID on that queue. The shared JS service also guards its awaited pre-stop, preventing a cancelled continuation from enqueuing a later native request. Existing engine, offline voice choice and public service API remain intact. Stale note completion does not issue another global stop that could cancel a newer Home caller. Same-kind Stop is handled before the busy guard for both original audio and TTS.
+
+Focused cancellation/shared-caller checks: 6 suites / 53 tests passed, covering deferred engine readiness, stale completion, both double-toggle Stop actions, shared Home/question/recording callers and utterance filtering. Tests use a native bridge timing model and source guards; they are not Android execution. No `kotlinc`/`gradle` executable or configured Android SDK was available, so no native compile or device run was attempted and no toolchain was installed. Actual first-use TTS initialization, event ordering and record/navigation overlap remain required device QA.
+
+Corrected aggregate rerun after final reviewer findings: **897 passed / 2 skipped / the identical 12 baseline failures**, 79 passed suites / 5 failed suites. Typecheck and diff check passed. The raw baseline, initial-final and corrected-final Jest JSON files are preserved in `/workspace/verory-evidence`, with SHA-256 digests, exact file/test-name sets and equality comparison in `failure-set-comparison.json`. This location is a cloud-workspace evidence artifact, not a repository/device artifact. Native scroll remains unverified.
