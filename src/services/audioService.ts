@@ -64,6 +64,25 @@ export class AudioService {
   private static recordingError = false;
   private static recordingListener: { remove(): void } | null = null;
 
+  private static playbackGeneration = 0;
+  private static recordingStarting = false;
+  private static audioModeTail: Promise<void> = Promise.resolve();
+
+  private static configureAudioMode(mode: Parameters<typeof setAudioModeAsync>[0], eligible?: () => boolean): Promise<void> {
+    const operation = this.audioModeTail.then(async () => {
+      if (eligible && !eligible()) throw new Error('PLAYBACK_CANCELLED');
+      await setAudioModeAsync(mode);
+    });
+    this.audioModeTail = operation.catch(() => {});
+    return operation;
+  }
+
+  private static releasePlayer(player: Pick<AudioPlayer, 'pause' | 'release'>) {
+    if (this.activePlayer === player) this.activePlayer = null;
+    try { player.pause(); } catch { /* best-effort cleanup of this owner only */ }
+    try { player.release(); } catch { /* best-effort cleanup of this owner only */ }
+  }
+
   static async requestMicPermission(): Promise<boolean> {
     const current = await getRecordingPermissionsAsync();
     if (current.granted) return true;
@@ -77,36 +96,41 @@ export class AudioService {
   }
 
   static async startRecording(): Promise<void> {
-    // Defense in depth: no microphone route may begin while the device narrator is active.
-    await QuestionSpeechService.stopQuestionSpeech();
-    const hasPerm = await this.hasMicPermission();
-    if (!hasPerm) {
-      const granted = await this.requestMicPermission();
-      if (!granted) {
-        throw new Error('PERMISSION_DENIED');
-      }
-    }
-
-    await setAudioModeAsync({
-      allowsRecording: true,
-      playsInSilentMode: true,
-      allowsBackgroundRecording: false,
-    });
-
-    this.stopPlayback();
-    if (this.recorder) await this.discardRecording();
-
-    const platformOptions = resolvePlatformRecordingOptions(DOCUMENT_RECORDING_OPTIONS);
-    this.recorder = new AudioModule.AudioRecorder(platformOptions);
-    this.recordingError = false;
-    this.recordingListener = this.recorder.addListener?.('recordingStatusUpdate', (event: { hasError: boolean }) => {
-      if (event.hasError) this.recordingError = true;
-    }) ?? null;
+    if (this.recordingStarting) throw new Error('RECORDING_IN_PROGRESS');
+    this.recordingStarting = true;
+    this.playbackGeneration++;
     try {
-      await this.recorder.prepareToRecordAsync(platformOptions);
-      this.recordingStartTime = Date.now();
-      this.recorder.record();
-    } catch (error) { await this.discardRecording(); throw error; }
+      // Defense in depth: no microphone route may begin while the device narrator is active.
+      await QuestionSpeechService.stopQuestionSpeech();
+      const hasPerm = await this.hasMicPermission();
+      if (!hasPerm) {
+        const granted = await this.requestMicPermission();
+        if (!granted) {
+          throw new Error('PERMISSION_DENIED');
+        }
+      }
+
+      await this.configureAudioMode({
+        allowsRecording: true,
+        playsInSilentMode: true,
+        allowsBackgroundRecording: false,
+      });
+
+      this.stopPlayback();
+      if (this.recorder) await this.discardRecording();
+
+      const platformOptions = resolvePlatformRecordingOptions(DOCUMENT_RECORDING_OPTIONS);
+      this.recorder = new AudioModule.AudioRecorder(platformOptions);
+      this.recordingError = false;
+      this.recordingListener = this.recorder.addListener?.('recordingStatusUpdate', (event: { hasError: boolean }) => {
+        if (event.hasError) this.recordingError = true;
+      }) ?? null;
+      try {
+        await this.recorder.prepareToRecordAsync(platformOptions);
+        this.recordingStartTime = Date.now();
+        this.recorder.record();
+      } catch (error) { await this.discardRecording(); throw error; }
+    } finally { this.recordingStarting = false; }
   }
 
   static getRecordingState(): { durationMillis: number; metering?: number; isRecording: boolean; canRecord: boolean; hasError: boolean } {
@@ -218,54 +242,51 @@ export class AudioService {
     };
   }
 
-  static async playAudio(fileUri: string, beforeLoad?: (player: AudioPlayer) => boolean): Promise<AudioPlayer> {
-    if (this.recorder) throw new Error('RECORDING_IN_PROGRESS');
+  static async playAudio(fileUri: string, beforeLoad?: (player: AudioPlayer) => boolean,
+    canStart: () => boolean = () => true): Promise<AudioPlayer> {
+    if (this.recorder || this.recordingStarting) throw new Error('RECORDING_IN_PROGRESS');
+    if (!canStart()) throw new Error('PLAYBACK_CANCELLED');
+    const generation = ++this.playbackGeneration;
+    const eligible = () => generation === this.playbackGeneration && canStart() && !this.recorder && !this.recordingStarting;
+    const assertEligible = () => { if (!eligible()) throw new Error('PLAYBACK_CANCELLED'); };
+
     const exists = await FileStorageService.checkFileExists(fileUri);
-    if (!exists) {
-      throw new Error('FILE_MISSING_ON_DISK');
-    }
-
-    if (this.activePlayer) {
-      try {
-        this.activePlayer.pause();
-        this.activePlayer.release();
-      } catch {
-        // ignore
-      }
-    }
-
-    await setAudioModeAsync({
-      allowsRecording: false,
-      playsInSilentMode: true,
-    });
+    assertEligible();
+    if (!exists) throw new Error('FILE_MISSING_ON_DISK');
+    // Do not touch a newer owner after any awaited check or queued mode operation.
+    if (this.activePlayer) this.releasePlayer(this.activePlayer);
+    await this.configureAudioMode({ allowsRecording: false, playsInSilentMode: true }, eligible);
+    assertEligible();
 
     // A supplied source prepares in the native constructor. The note path subscribes first.
     const player = createAudioPlayer(beforeLoad ? null : fileUri);
-    this.activePlayer = player;
+    let assigned = false;
     try {
+      assertEligible();
+      this.activePlayer = player; assigned = true;
       if (beforeLoad) {
         if (!beforeLoad(player)) throw new Error('PLAYBACK_CANCELLED');
+        assertEligible();
         player.replace(fileUri);
       }
-      // A synchronous preparation error may have stopped/released this player via its listener.
+      assertEligible();
       if (this.activePlayer !== player) throw new Error('PLAYBACK_CANCELLED');
       player.play();
+      assertEligible();
       return player;
     } catch (error) {
-      if (this.activePlayer === player) this.stopPlayback();
+      if (!assigned || this.activePlayer === player) this.releasePlayer(player);
       throw error;
     }
   }
 
-  static stopPlayback(): void {
-    if (this.activePlayer) {
-      try {
-        this.activePlayer.pause();
-        this.activePlayer.release();
-      } catch {
-        // ignore
-      }
-      this.activePlayer = null;
+  static stopPlayback(expectedPlayer?: Pick<AudioPlayer, 'pause' | 'release'>): void {
+    // Scoped note cleanup must not invalidate a newer request or stop a different player.
+    if (expectedPlayer) {
+      if (this.activePlayer === expectedPlayer) this.releasePlayer(expectedPlayer);
+      return;
     }
+    this.playbackGeneration++;
+    if (this.activePlayer) this.releasePlayer(this.activePlayer);
   }
 }

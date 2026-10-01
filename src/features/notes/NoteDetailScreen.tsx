@@ -34,7 +34,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
   if (!playback.current) playback.current = new NotePlayback({
     speak: text => QuestionSpeechService.speakQuestion(text),
     stopSpeech: () => QuestionSpeechService.stopQuestionSpeech(),
-    play: (uri, beforeLoad) => AudioService.playAudio(uri, beforeLoad), stopAudio: () => AudioService.stopPlayback(),
+    play: (uri, beforeLoad, canStart) => AudioService.playAudio(uri, beforeLoad, canStart), stopAudio: player => AudioService.stopPlayback(player),
   }, state => {
     setIsSpeakingScript(state.kind === 'script'); setIsPlayingOriginal(state.kind === 'original');
     setPlaybackError(state.error);

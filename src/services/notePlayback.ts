@@ -13,8 +13,8 @@ export type NotePlaybackState = { kind: 'script' | 'original' | null; error: str
 export interface NotePlaybackDependencies {
   speak(text: string): Promise<void>;
   stopSpeech(): Promise<void>;
-  play(uri: string, beforeLoad: (player: NoteAudioPlayer) => boolean): Promise<NoteAudioPlayer>;
-  stopAudio(): void;
+  play(uri: string, beforeLoad: (player: NoteAudioPlayer) => boolean, canStart: () => boolean): Promise<NoteAudioPlayer>;
+  stopAudio(player: NoteAudioPlayer): void;
 }
 export class NotePlayback {
   private generation = 0;
@@ -29,8 +29,9 @@ export class NotePlayback {
     try { subscription?.remove(); } catch { /* best-effort listener cleanup */ }
   }
   cancel() {
+    const player = this.player;
     this.generation++; this.kind = null; this.detachPlayer();
-    this.deps.stopAudio(); void this.deps.stopSpeech();
+    if (player) this.deps.stopAudio(player); void this.deps.stopSpeech();
     this.publish({ kind: null, error: null });
   }
   speechState(state: 'idle' | 'speaking' | 'error') {
@@ -43,7 +44,7 @@ export class NotePlayback {
     const failed = typeof status.error === 'string';
     if (!failed && !status.didJustFinish && status.playbackState !== 'ended') return;
     // playing=false also describes preparation, buffering and pause, never completion by itself.
-    this.detachPlayer(); this.kind = null; this.deps.stopAudio();
+    this.detachPlayer(); this.kind = null; this.deps.stopAudio(player);
     this.publish({ kind: null, error: failed ? '녹음을 재생하지 못했어요. 내 녹음 듣기를 다시 눌러 주세요.' : null });
   }
   poll() {
@@ -78,7 +79,7 @@ export class NotePlayback {
           }
           this.statusSubscription = subscription;
           return true;
-        });
+        }, () => generation === this.generation && this.kind === 'original');
         if (generation !== this.generation) {
           try { player.pause(); player.release(); } catch { /* best-effort stale player cleanup */ }
           return;
@@ -88,8 +89,9 @@ export class NotePlayback {
       }
     } catch (error) {
       if (generation !== this.generation) return;
+      const player = this.player;
       this.kind = null; this.detachPlayer();
-      if (kind === 'original') this.deps.stopAudio();
+      if (kind === 'original' && player) this.deps.stopAudio(player);
       this.publish({ kind: null, error: kind === 'script'
         ? '대본을 읽지 못했어요. 대본 듣기를 다시 눌러 주세요.'
         : error instanceof Error && error.message === 'FILE_MISSING_ON_DISK'
