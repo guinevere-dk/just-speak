@@ -5,14 +5,15 @@ import { getDatabase } from '../src/data/database';
 import { getOrCreateLocalProfile } from '../src/data/repository';
 import { QUESTION_CATALOG } from '../src/data/questions';
 import { discoveryKey } from '../src/services/questionDiscoveryState';
+import { loadTopicPreferences } from '../src/data/topicPreferences';
 import { completeFeedbackReveal } from '../src/services/feedbackRevealService';
 
 jest.mock('react', () => ({ ...jest.requireActual('react'), useState: jest.fn(), useRef: jest.fn(), useEffect: jest.fn(), useCallback: (fn: unknown) => fn }));
-jest.mock('react-native', () => ({ ActivityIndicator: 'ActivityIndicator', StatusBar: 'StatusBar', Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View', BackHandler: { addEventListener: jest.fn(() => ({ remove() {} })), exitApp: jest.fn() } }));
+jest.mock('react-native', () => ({ StyleSheet: { create: (styles: unknown) => styles }, useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }), ActivityIndicator: 'ActivityIndicator', StatusBar: 'StatusBar', Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View', BackHandler: { addEventListener: jest.fn(() => ({ remove() {} })), exitApp: jest.fn() } }));
 jest.mock('react-native-safe-area-context', () => ({ SafeAreaProvider: 'SafeAreaProvider' }));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('@expo/vector-icons/Feather', () => ({ font: {} }));
-jest.mock('../src/ui/primitives', () => ({ Icon: 'Icon', SafeWindow: 'SafeWindow', ui: {} }));
+jest.mock('../src/ui/primitives', () => ({ Screen: 'Screen', ScreenHeader: 'ScreenHeader', PageScroll: 'PageScroll', Icon: 'Icon', SafeWindow: 'SafeWindow', ui: {} }));
 jest.mock('../src/data/database', () => ({ getDatabase: jest.fn() }));
 jest.mock('../src/data/repository', () => ({ ...jest.requireActual('../src/data/repository'), reconcileAudioAssets: jest.fn(async () => undefined) }));
 jest.mock('../src/services/fileStorage', () => ({ FileStorageService: { checkFileExists: jest.fn(async () => true) } }));
@@ -26,6 +27,12 @@ jest.mock('../src/features/notes/NotesListScreen', () => ({ NotesListScreen: 'No
 jest.mock('../src/features/notes/NoteDetailScreen', () => ({ NoteDetailScreen: 'NoteDetailScreen' }));
 jest.mock('../src/features/expressions/ExpressionsScreen', () => ({ ExpressionsScreen: 'ExpressionsScreen' }));
 jest.mock('../src/features/settings/SettingsScreen', () => ({ SettingsScreen: 'SettingsScreen' }));
+jest.mock('../src/features/settings/BetaParticipationSection', () => ({ BetaParticipationSection: 'BetaParticipationSection' }));
+jest.mock('../src/features/settings/BetaAccessSection', () => ({ BetaAccessSection: 'BetaAccessSection' }));
+jest.mock('../src/features/settings/QualityImprovementSection', () => ({ QualityImprovementSection: 'QualityImprovementSection' }));
+jest.mock('../src/features/settings/AiDataDisclosure', () => ({ useAiDisclosure: () => ({ notice: null }) }));
+jest.mock('../src/services/aiDataDisclosure', () => ({ aiDataDisclosure: { readVersion: jest.fn(async () => null) } }));
+const RealSettingsScreen = jest.requireActual('../src/features/settings/SettingsScreen').SettingsScreen;
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemAsync: jest.fn(), setItemAsync: jest.fn() } }));
 const kv = require('expo-sqlite/kv-store').default;
 
@@ -37,6 +44,7 @@ class AppHarness {
   private cursor = 0;
   private effectCursor = 0;
   tree: React.ReactNode;
+  constructor(private component: () => React.ReactNode = AppContent) {}
   render() {
     this.cursor = 0; this.effectCursor = 0;
     (React.useState as jest.Mock).mockImplementation((initial: any) => {
@@ -50,7 +58,7 @@ class AppHarness {
       const i = this.effectCursor++, previous = this.dependencies[i];
       if (!previous || deps.some((v, j) => !Object.is(v, previous[j]))) { this.dependencies[i] = deps; this.effects.push(fn); }
     });
-    this.tree = AppContent();
+    this.tree = this.component();
     const effects = this.effects.splice(0); effects.forEach(fn => fn());
     return this;
   }
@@ -211,4 +219,51 @@ test('wordbook source pending reveal routes through Speaking before the exact an
   expect(app.find('NoteDetailScreen').props.learningRecordId).toBe('pending-source');
   app.find('NoteDetailScreen').props.onBack(); await app.settle();
   expect(app.find('ExpressionsScreen').props.active).toBe(true);
+});
+
+test.each(['preferences', 'discovery'] as const)('Settings receives %s persistence failure and retry preserves discovery history', async failure => {
+  const app = await new AppHarness().render().settle();
+  const user = await getOrCreateLocalProfile(db);
+  app.id('tab-settings')!.props.onPress(); await app.settle();
+  const oldVariant = app.find('InitialStoryScreen').props.variant.id;
+  const oldHistory = values.get(discoveryKey(user.id));
+  const previous = app.find('SettingsScreen').props.preferences;
+  const next = { mode: 'CUSTOM', selectedTopicIds: ['music'] };
+  const error = Error('disk full');
+  if (failure === 'preferences') jest.spyOn(db, 'runAsync').mockRejectedValueOnce(error);
+  else kv.setItemAsync.mockRejectedValueOnce(error);
+  await expect(app.find('SettingsScreen').props.onPreferenceChange(next)).rejects.toBe(error);
+  await app.settle();
+  expect(app.find('SettingsScreen').props.active).toBe(true);
+  expect(app.find('InitialStoryScreen').props.variant.id).toBe(oldVariant);
+  expect(values.get(discoveryKey(user.id))).toBe(oldHistory);
+  expect(app.find('InitialStoryScreen').props.discoveryBusy).toBe(true);
+  expect(await loadTopicPreferences(db, user.id)).toEqual(failure === 'preferences' ? previous : next);
+  if (failure === 'discovery') {
+    kv.setItemAsync.mockRejectedValueOnce(error);
+    app.id('discovery-retry')!.props.onPress(); await app.settle();
+    expect(values.get(discoveryKey(user.id))).toBe(oldHistory);
+    expect(app.find('InitialStoryScreen').props.discoveryBusy).toBe(true);
+  }
+  await app.find('SettingsScreen').props.onPreferenceChange(next); await app.settle();
+  expect(app.find('InitialStoryScreen').props.family.topic).toBe('music');
+  expect(app.find('InitialStoryScreen').props.discoveryBusy).toBe(false);
+  const restart = await new AppHarness().render().settle();
+  expect(restart.find('InitialStoryScreen').props.variant.id).toBe(app.find('InitialStoryScreen').props.variant.id);
+});
+
+test('Settings displays failed topic application, enables explicit retry and clears error after success', async () => {
+  const onPreferenceChange = jest.fn().mockRejectedValueOnce(Error('disk full')).mockResolvedValueOnce(undefined);
+  const settings = new AppHarness(() => RealSettingsScreen({
+    db, userId: 'test', onBack() {}, active: true,
+    preferences: { mode: 'ALL_TOPICS', selectedTopicIds: [] },
+    activeFamilies: QUESTION_CATALOG.families, onPreferenceChange,
+  })).render();
+  settings.id('settings-topic-music')!.props.onPress(); await settings.settle();
+  expect(settings.all().some(node => node.props.children === '주제 선택을 적용하지 못했어요. 다시 시도해 주세요.')).toBe(true);
+  expect(settings.id('settings-topic-music')!.props.disabled).toBe(false);
+  expect(onPreferenceChange).toHaveBeenCalledTimes(1);
+  settings.id('settings-topic-music')!.props.onPress(); await settings.settle();
+  expect(onPreferenceChange).toHaveBeenCalledTimes(2);
+  expect(settings.all().some(node => node.props.children === '주제 선택을 적용하지 못했어요. 다시 시도해 주세요.')).toBe(false);
 });

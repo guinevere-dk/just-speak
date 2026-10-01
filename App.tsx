@@ -89,7 +89,11 @@ export function AppContent() {
       if (persistPreferences) setPreferences(effective);
       const snapshot = await discoverySession.current.transition(effective, skip);
       if (snapshot && !snapshot.blockedByReveal) { setDiscovery(snapshot.selection); setDiscoveryError(false); discoveryRetry.current = null; }
-    } catch { discoveryRetry.current = { next, skip, persistPreferences }; setDiscoveryError(true); }
+    } catch (error) {
+      discoveryRetry.current = { next, skip, persistPreferences }; setDiscoveryError(true);
+      // Settings owns its visible save error; background/Next retries remain handled here.
+      if (persistPreferences) throw error;
+    }
     finally { discoveryTransition.current = false; setDiscoveryBusy(false); }
   };
   useEffect(() => {
@@ -169,7 +173,7 @@ export function AppContent() {
       {!selected && discoveryBusy ? <ActivityIndicator color={colors.primary} /> : null}
       {discoveryError ? <View style={ui.section} accessibilityRole="alert">
         <Text style={ui.body}>질문을 저장하지 못했어요. 다시 시도해 주세요.</Text>
-        <TouchableOpacity testID="discovery-retry" onPress={() => void updateDiscovery(discoveryRetry.current?.next ?? preferences, discoveryRetry.current?.skip ?? false, discoveryRetry.current?.persistPreferences ?? false)} disabled={discoveryBusy}><Text style={ui.body}>다시 시도</Text></TouchableOpacity>
+        <TouchableOpacity testID="discovery-retry" onPress={() => void updateDiscovery(discoveryRetry.current?.next ?? preferences, discoveryRetry.current?.skip ?? false, discoveryRetry.current?.persistPreferences ?? false).catch(() => {})} disabled={discoveryBusy}><Text style={ui.body}>다시 시도</Text></TouchableOpacity>
       </View> : null}
       {selected ? <InitialStoryScreen key={selected.variant.id + ':' + speakingGeneration} db={db} userId={profile.id} family={selected.family} variant={selected.variant}
         active={tab === 'speaking' && !pendingFeedbackReveal} registerLeaveGuard={registerSpeaking}
