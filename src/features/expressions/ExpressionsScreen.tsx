@@ -1,25 +1,42 @@
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import { collectVocabulary, getAnswerItems, topicLabel, VocabularyItem } from '../../data/answerLearning';
+import { collectVocabulary, getAnswerItems, topicLabel, VocabularyItem, VocabularySource } from '../../data/answerLearning';
 import { IDatabase } from '../../data/databaseInterface';
 import { ActionButton, Icon, Screen, ui } from '../../ui/primitives';
 import { ChoiceRow } from '../../ui/ChoiceRow';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 
-export function VocabularyRow({ item, topic }: { item: VocabularyItem; topic: string }) {
-  const example = item.sources.find(s => (topic === 'all' || s.topic === topic) && s.example)?.example;
+export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenSource }: {
+  item: VocabularyItem; topic: string; expanded?: boolean; onToggle?: () => void;
+  onOpenSource?: (source: VocabularySource) => void;
+}) {
+  const sources = item.sources.filter(s => topic === 'all' || s.topic === topic);
+  const example = sources.find(s => s.example)?.example;
   return <View style={styles.itemRow}>
-    <Text style={styles.expressionLine} numberOfLines={1}>
-      <Text style={styles.expressionTitle}>{item.expression}</Text> — {item.meaning}
-    </Text>
-    {example ? <Text style={styles.exampleText} numberOfLines={1}>"{example}"</Text> : null}
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.expression + ' 자세히 보기'}
+      accessibilityState={{ expanded }} onPress={onToggle} testID="vocabulary-expand">
+      <Text style={styles.expressionLine} numberOfLines={expanded ? undefined : 1}>
+        <Text style={styles.expressionTitle}>{item.expression}</Text> — {item.meaning}
+      </Text>
+      {!expanded && example ? <Text style={styles.exampleText} numberOfLines={1}>"{example}"</Text> : null}
+      <Text style={styles.exampleText}>{expanded ? '접기' : '자세히 보기'}</Text>
+    </TouchableOpacity>
+    {expanded ? sources.map((source, index) => <View key={source.recordId + ':' + source.source_group + ':' + index} style={ui.section}>
+      {source.example ? <Text style={styles.exampleText}>"{source.example}"</Text> : <Text style={styles.exampleText}>저장된 예문이 없어요.</Text>}
+      <Text style={styles.exampleText}>{topicLabel(source.topic)} · {source.date.slice(0, 10)}{source.mock ? ' · 예시 데이터' : ''}</Text>
+      <Text style={styles.exampleText}>{source.question}</Text>
+      {onOpenSource ? <ActionButton label="출처 답변 보기" variant="secondary" testID={'vocabulary-source-' + index}
+        onPress={() => onOpenSource(source)} /> : null}
+    </View>) : null}
   </View>;
 }
 
-export function ExpressionsScreen({ db, userId, active, refresh }: {
+export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource }: {
   db: IDatabase; userId: string; active: boolean; refresh: number;
+  onOpenSource?: (source: VocabularySource) => void;
 }) {
   const [items, setItems] = useState<VocabularyItem[]>([]), [search, setSearch] = useState(''), [topic, setTopic] = useState('all');
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const [error, setError] = useState(false), [loading, setLoading] = useState(false);
   const gutter = layoutForWindow(useWindowDimensions().width).gutter;
 
@@ -103,7 +120,9 @@ export function ExpressionsScreen({ db, userId, active, refresh }: {
             </View>
           ) : null
         }
-        renderItem={({ item }) => <VocabularyRow item={item} topic={topic} />}
+        extraData={expandedKey}
+        renderItem={({ item }) => <VocabularyRow item={item} topic={topic} expanded={expandedKey === item.key}
+          onToggle={() => setExpandedKey(previous => previous === item.key ? null : item.key)} onOpenSource={onOpenSource} />}
       />
     </Screen>
   );
