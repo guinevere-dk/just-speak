@@ -34,9 +34,10 @@ export class MemoryEntitlementProjection {
   private generations = new Map<string, number>();
   private readonly policy: EntitlementPolicy;
   constructor(private verifier: PurchaseVerifier, policy: EntitlementPolicy) {
-    if (!validId(policy.packageName) || !policy.productIds.length || !policy.productIds.every(validId)
-      || !Number.isSafeInteger(policy.maxVerificationAgeMs) || policy.maxVerificationAgeMs <= 0) throw new Error('INVALID_POLICY');
-    this.policy = { ...policy, productIds: [...policy.productIds] };
+    const captured = { packageName: policy.packageName, productIds: [...policy.productIds], maxVerificationAgeMs: policy.maxVerificationAgeMs };
+    if (!validId(captured.packageName) || !captured.productIds.length || !captured.productIds.every(validId)
+      || !Number.isSafeInteger(captured.maxVerificationAgeMs) || captured.maxVerificationAgeMs <= 0) throw new Error('INVALID_POLICY');
+    this.policy = captured;
   }
   async refresh(accountId: string, purchaseRef: string): Promise<void> {
     if (!validId(accountId) || !validId(purchaseRef)) throw new Error('INVALID_IDENTITY');
@@ -47,14 +48,21 @@ export class MemoryEntitlementProjection {
     // While verification is outstanding (or fails), cached eligibility is withheld.
     this.snapshots.delete(purchaseRef);
     try {
-      const result = await this.verifier.query(purchaseRef);
+      const raw = await this.verifier.query(purchaseRef);
       if (this.generations.get(purchaseRef) !== generation) return;
-      if (!result || result.purchaseRef !== purchaseRef || result.accountId !== accountId
+      if (!raw) throw new Error('VERIFICATION_MISMATCH');
+      // Read only the contracted primitives once. Getter-backed adapter output cannot
+      // change ownership/state between validation and storage or retain extra raw metadata.
+      const result: VerifiedPurchaseSnapshot = { purchaseRef: raw.purchaseRef, accountId: raw.accountId,
+        packageName: raw.packageName, productId: raw.productId, state: raw.state,
+        expiresAtMs: raw.expiresAtMs, verifiedAtMs: raw.verifiedAtMs };
+      if (this.generations.get(purchaseRef) !== generation) return;
+      if (result.purchaseRef !== purchaseRef || result.accountId !== accountId
         || result.packageName !== this.policy.packageName || !this.policy.productIds.includes(result.productId)
         || !states.includes(result.state) || !Number.isSafeInteger(result.expiresAtMs) || result.expiresAtMs < 0
         || !Number.isSafeInteger(result.verifiedAtMs) || result.verifiedAtMs < 0) throw new Error('VERIFICATION_MISMATCH');
       this.owners.set(purchaseRef, accountId);
-      this.snapshots.set(purchaseRef, { ...result });
+      this.snapshots.set(purchaseRef, result);
     } catch (error) {
       if (this.generations.get(purchaseRef) === generation) this.snapshots.delete(purchaseRef);
       throw error;

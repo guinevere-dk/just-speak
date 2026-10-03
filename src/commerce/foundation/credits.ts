@@ -20,11 +20,13 @@ export class MemoryCreditLedger {
   private jobs = new Map<string, CreditJob>();
   constructor(allocations: readonly CreditAllocation[]) {
     const periods = new Set<string>();
-    for (const allocation of allocations) {
+    for (const raw of allocations) {
+      const allocation: CreditAllocation = { allocationId: raw.allocationId, accountId: raw.accountId,
+        periodId: raw.periodId, credits: raw.credits };
       const key = JSON.stringify([allocation.accountId, allocation.periodId]);
       if (![allocation.allocationId, allocation.accountId, allocation.periodId].every(validId) || !positive(allocation.credits)
         || this.allocations.has(allocation.allocationId) || periods.has(key)) throw new Error('INVALID_ALLOCATION');
-      this.allocations.set(allocation.allocationId, { ...allocation }); periods.add(key);
+      this.allocations.set(allocation.allocationId, allocation); periods.add(key);
     }
   }
   private key(accountId: string, jobId: string) { return JSON.stringify([accountId, jobId]); }
@@ -38,7 +40,10 @@ export class MemoryCreditLedger {
     }
     return { available: allocation.credits - reserved - committed, reserved, committed };
   }
-  reserve(input: Omit<CreditJob, 'status'>): CreditJob {
+  reserve(raw: Omit<CreditJob, 'status'>): CreditJob {
+    // Validate and store the same captured primitives, never reread caller getters.
+    const input: Omit<CreditJob, 'status'> = { allocationId: raw.allocationId, accountId: raw.accountId,
+      jobId: raw.jobId, fingerprint: raw.fingerprint, credits: raw.credits };
     if (![input.allocationId, input.accountId, input.jobId, input.fingerprint].every(validId) || !positive(input.credits))
       throw new Error('INVALID_JOB');
     const allocation = this.allocations.get(input.allocationId);

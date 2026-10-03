@@ -121,6 +121,36 @@ test('old query rejection cannot erase a newer verified result; restart has no r
   expect(model.decision(signedIn(), 'fixture-purchase', now).eligibleInModel).toBe(true);
   expect(new MemoryEntitlementProjection(verifier, policy).decision(signedIn(), 'fixture-purchase', now).eligibleInModel).toBe(false);
 });
+test('getter-backed verifier cannot replace validated purchase ownership or state during storage', async () => {
+  const verifier = new FakeVerifier(), model = new MemoryEntitlementProjection(verifier, policy);
+  let accountReads = 0, stateReads = 0;
+  verifier.query.mockResolvedValueOnce({ ...snapshot(),
+    get accountId() { return ++accountReads === 1 ? 'account-a' : 'other'; },
+    get state() { return ++stateReads === 1 ? 'revoked' as const : 'active' as const; },
+  });
+  await model.refresh('account-a', 'fixture-purchase');
+  expect(accountReads).toBe(1); expect(stateReads).toBe(1);
+  expect(model.decision(signedIn(), 'fixture-purchase', now).eligibleInModel).toBe(false);
+  expect(model.decision(signedIn('other'), 'fixture-purchase', now).eligibleInModel).toBe(false);
+  await expect(model.refresh('other', 'fixture-purchase')).rejects.toThrow('PURCHASE_OWNER_MISMATCH');
+});
+test('unknown verifier fields are not read or retained, even when an enumerable getter throws', async () => {
+  const verifier = new FakeVerifier(), model = new MemoryEntitlementProjection(verifier, policy);
+  const raw = { ...snapshot() };
+  Object.defineProperty(raw, 'rawProviderMetadata', { enumerable: true, get() { throw Error('raw metadata accessed'); } });
+  verifier.query.mockResolvedValueOnce(raw);
+  await model.refresh('account-a', 'fixture-purchase');
+  expect(model.decision(signedIn(), 'fixture-purchase', now).eligibleInModel).toBe(true);
+});
+test('expired or logged-out account stays denied after a delayed successful provider callback', async () => {
+  const verifier = new FakeVerifier(), model = new MemoryEntitlementProjection(verifier, policy), delayed = deferred<VerifiedPurchaseSnapshot>();
+  verifier.query.mockReturnValueOnce(delayed.promise);
+  const pending = model.refresh('account-a', 'fixture-purchase');
+  const loggedOut = planAccountLogout(signedIn()).nextState;
+  delayed.resolve({ ...snapshot(), verifiedAtMs: 2_000, expiresAtMs: 3_000 }); await pending;
+  expect(model.decision(signedIn(), 'fixture-purchase', 2_000).reason).toBe('account_required');
+  expect(model.decision(loggedOut, 'fixture-purchase', 2_000).reason).toBe('account_required');
+});
 
 const allocation = { allocationId: 'fixture-period-a', accountId: 'account-a', periodId: 'period-a', credits: 3 };
 const job = { allocationId: allocation.allocationId, accountId: allocation.accountId, jobId: 'job-a', fingerprint: 'operation-input-digest', credits: 1 };
@@ -176,4 +206,14 @@ test('mutable callers cannot alter allocations/jobs; a new instance loses jobs a
   const restarted = new MemoryCreditLedger([allocation]);
   expect(() => restarted.commit(job.accountId, job.jobId)).toThrow('UNKNOWN_JOB');
   expect(restarted.balance(allocation.allocationId).available).toBe(3);
+});
+test.each([-100, NaN, Infinity])('getter-backed allocations and reservations cannot inject %s credits or grow the validated balance', changedCredits => {
+  let allocationReads = 0, creditReads = 0;
+  const ledger = new MemoryCreditLedger([{ ...allocation, get credits() { return ++allocationReads === 1 ? 3 : 999; } }]);
+  const captured = ledger.reserve({ ...job, get credits() { return ++creditReads <= 2 ? 1 : changedCredits; } });
+  expect(allocationReads).toBe(1); expect(creditReads).toBe(1);
+  expect(captured.credits).toBe(1);
+  expect(ledger.balance(allocation.allocationId)).toEqual({ available: 2, reserved: 1, committed: 0 });
+  ledger.commit(job.accountId, job.jobId);
+  expect(ledger.balance(allocation.allocationId)).toEqual({ available: 2, reserved: 0, committed: 1 });
 });

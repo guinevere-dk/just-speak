@@ -8,6 +8,8 @@ The entitlement projection accepts only the verifier's queried snapshot and chec
 
 The credit model separates reserved, committed, released and refunded jobs. The same account/job identity is immutable across amounts, inputs and periods. Final failure releases a reservation; explicit refund reverses a commit once. Terminal jobs never silently restart. This model is synchronous within one instance only: process restart loses jobs, and two instances cannot safely share allocations. It must not be shipped as durable billing.
 
+Independent read-only review of the initial foundation reproduced getter-backed inputs changing purchase account/state or credit amounts between validation and storage. The follow-up captures only contracted primitive fields once and validates/stores those same values, including allocation/policy configuration. Tests cover cross-account/state replacement, negative/NaN/infinite reservations, and unknown provider metadata. Delayed verifier completion still cannot make a guest or expired account eligible. Logout remains a plan; actual session revocation, cache invalidation and cancellation of in-flight account work must be implemented and tested before integration.
+
 Before integration:
 
 - Choose and approve account provider/product policy. Verify signed ID tokens on the server; define session refresh, expiry and revocation. Client AccountState is not authentication evidence.
