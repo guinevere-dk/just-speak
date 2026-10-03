@@ -4,7 +4,8 @@ import { basename, dirname, isAbsolute, parse, resolve } from 'path';
 import { AccountState, hasActiveAccountSession } from '../foundation/identity';
 import { CreditJob, CreditStatus } from '../foundation/credits';
 import { EntitlementPolicy, PurchaseVerifier, VerifiedPurchaseSnapshot } from '../foundation/entitlements';
-import { COMMERCE_APPLICATION_ID, COMMERCE_SCHEMA_VERSION, COMMERCE_TABLE_SQL } from './schema';
+import { COMMERCE_APPLICATION_ID, COMMERCE_SCHEMA_VERSION, COMMERCE_TABLE_SQL, COMMERCE_V1_TABLE_SQL } from './schema';
+import type { ResultReceiptInput, ResultReceipt, ResultReconciliation } from './resultReceipt';
 
 const id = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
 const integer = (value: unknown, minimum = 0): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum;
@@ -15,6 +16,17 @@ type PurchaseRow = { purchase_ref: string; account_id: string; package_name: str
 type AllocationRow = { allocation_id: string; account_id: string; purchase_ref: string; period_id: string; source_grant: string;
   total: number; available: number; starts_at: number; expires_at: number };
 type JobRow = { account_id: string; job_id: string; allocation_id: string; fingerprint: string; credits: number; status: CreditStatus };
+type ResultRow = { account_id:string; job_id:string; result_id:string; result_sha256:string;
+  status:ResultReceipt['status']; processed_at:number; acknowledged_at:number|null };
+const resultView = (row:ResultRow): ResultReceipt => ({ accountId:row.account_id,jobId:row.job_id,
+  resultId:row.result_id,resultSha256:row.result_sha256,status:row.status,
+  processedAtMs:row.processed_at,acknowledgedAtMs:row.acknowledged_at });
+const captureResult = (raw:ResultReceiptInput): ResultReceiptInput => {
+  const value = { resultId:raw.resultId,resultSha256:raw.resultSha256 };
+  if (typeof value.resultId !== 'string' || value.resultId.length !== 36 || !/^res_[a-f0-9]{32}$/.test(value.resultId)
+    || typeof value.resultSha256 !== 'string' || value.resultSha256.length !== 64 || !/^[a-f0-9]{64}$/.test(value.resultSha256)) throw Error('INVALID_RESULT_RECEIPT');
+  return value;
+};
 export interface DurableAllocation {
   allocationId: string; accountId: string; purchaseRef: string; periodId: string; sourceGrant: string;
   credits: number; startsAtMs: number; expiresAtMs: number;
@@ -46,23 +58,39 @@ export class SqliteCommerceRepository {
     this.db = new Database(file);
     try {
       this.db.pragma('busy_timeout = 5000');
+      this.db.pragma('foreign_keys = ON');
       this.db.transaction(() => {
         const appId = this.db.pragma('application_id', { simple: true });
         const version = this.db.pragma('user_version', { simple: true });
         const objects = this.db.prepare("SELECT name,type,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").all() as {name:string;type:string;sql:string}[];
+        const exactSchema = (tables:Record<string,string>) => objects.length === Object.keys(tables).length
+          && objects.every(o => o.type === 'table' && Object.prototype.hasOwnProperty.call(tables,o.name)
+            && normalizedSql(o.sql) === normalizedSql(tables[o.name]));
         if ((appId === 0 || appId === COMMERCE_APPLICATION_ID) && version === 0 && objects.length === 0) {
           for (const sql of Object.values(COMMERCE_TABLE_SQL)) this.db.exec(sql);
           this.db.pragma(`application_id = ${COMMERCE_APPLICATION_ID}`);
           this.db.pragma(`user_version = ${COMMERCE_SCHEMA_VERSION}`);
-        } else if (appId !== COMMERCE_APPLICATION_ID || version !== COMMERCE_SCHEMA_VERSION
-          || objects.length !== Object.keys(COMMERCE_TABLE_SQL).length
-          || objects.some(o => o.type !== 'table' || !Object.prototype.hasOwnProperty.call(COMMERCE_TABLE_SQL, o.name)
-            || normalizedSql(o.sql) !== normalizedSql(COMMERCE_TABLE_SQL[o.name]))) throw Error('NOT_COMMERCE_DATABASE');
+        } else if (appId === COMMERCE_APPLICATION_ID && version === 1 && exactSchema(COMMERCE_V1_TABLE_SQL)) {
+          this.assertIntegrity();
+          for (const [name,sql] of Object.entries(COMMERCE_TABLE_SQL))
+            if (!Object.prototype.hasOwnProperty.call(COMMERCE_V1_TABLE_SQL,name)) this.db.exec(sql);
+          // Legacy jobs gain no invented admission or completion evidence.
+          this.db.pragma(`user_version = ${COMMERCE_SCHEMA_VERSION}`);
+        } else if (appId !== COMMERCE_APPLICATION_ID || version !== COMMERCE_SCHEMA_VERSION || !exactSchema(COMMERCE_TABLE_SQL))
+          throw Error('NOT_COMMERCE_DATABASE');
+        this.assertIntegrity();
       }).immediate();
       this.db.pragma('journal_mode = WAL'); this.db.pragma('synchronous = FULL'); this.db.pragma('foreign_keys = ON');
       this.db.pragma('secure_delete = ON');
-      if (this.db.pragma('integrity_check', { simple: true }) !== 'ok' || (this.db.pragma('foreign_key_check') as unknown[]).length) throw Error('COMMERCE_INTEGRITY_FAILED');
     } catch (error) { this.db.close(); throw error; }
+  }
+  private assertIntegrity() {
+    if (this.db.pragma('integrity_check', { simple:true }) !== 'ok' || (this.db.pragma('foreign_key_check') as unknown[]).length)
+      throw Error('COMMERCE_INTEGRITY_FAILED');
+  }
+  private accountRevision(accountId:string): number {
+    const row = this.db.prepare('SELECT revision FROM commerce_accounts WHERE account_id=?').get(accountId) as {revision:number}|undefined;
+    if (!row) throw Error('UNKNOWN_ACCOUNT'); return row.revision;
   }
   private time() { const value = this.now(); if (!integer(value)) throw Error('INVALID_CLOCK'); return value; }
   private account(state: AccountState, time: number): string {
@@ -185,20 +213,94 @@ export class SqliteCommerceRepository {
       this.assertAllocation(this.allocation(value.allocationId),accountId,time);
       if (this.db.prepare('UPDATE commerce_allocations SET available=available-? WHERE allocation_id=? AND available>=?').run(value.credits,value.allocationId,value.credits).changes !== 1) throw Error('INSUFFICIENT_CREDITS');
       this.db.prepare('INSERT INTO commerce_jobs VALUES(?,?,?,?,?,?)').run(accountId,value.jobId,value.allocationId,value.fingerprint,value.credits,'reserved');
+      this.db.prepare('INSERT INTO commerce_job_admissions VALUES(?,?,?)').run(accountId,value.jobId,this.accountRevision(accountId));
       this.event(accountId,value.jobId,'reserved',time);
       return jobView(this.job(accountId,value.jobId)!);
     }).immediate();
   }
+  /** Compatibility lookup for an already committed job. First commit requires completeResult; never backfill legacy evidence. */
   commit(account: AccountState, jobId: string): CreditJob {
-    const time = this.time(), accountId = this.account(account,time);
-    return this.transition(accountId,jobId,'committed', () => {
-      const admittedAt = this.time();
-      if (this.account(account,admittedAt) !== accountId) throw Error('ACCOUNT_CHANGED');
-      this.assertAllocation(this.allocation(this.job(accountId,jobId)!.allocation_id),accountId,admittedAt);
-    });
+    if (!id(jobId)) throw Error('INVALID_IDENTITY');
+    return this.db.transaction(() => {
+      const accountId = this.account(account,this.time()), current = this.job(accountId,jobId);
+      if (!current) throw Error('UNKNOWN_JOB');
+      if (current.status === 'committed') return jobView(current);
+      throw Error(current.status === 'reserved' ? 'RESULT_RECEIPT_REQUIRED' : 'INVALID_CREDIT_TRANSITION');
+    }).immediate();
   }
   release(accountId: string, jobId: string) { return this.transition(accountId,jobId,'released'); }
   refund(accountId: string, jobId: string) { return this.transition(accountId,jobId,'refunded'); }
+  private result(accountId:string,jobId:string) {
+    return this.db.prepare('SELECT * FROM commerce_result_receipts WHERE account_id=? AND job_id=?').get(accountId,jobId) as ResultRow|undefined;
+  }
+  private admission(accountId:string,jobId:string) {
+    return this.db.prepare('SELECT account_revision FROM commerce_job_admissions WHERE account_id=? AND job_id=?')
+      .get(accountId,jobId) as {account_revision:number}|undefined;
+  }
+  /** Only call after the trusted result owner has retained the result. This transaction stores metadata, not that payload. */
+  completeResult(account:AccountState,jobId:string,raw:ResultReceiptInput): ResultReceipt {
+    const value = captureResult(raw);
+    if (!id(jobId)) throw Error('INVALID_IDENTITY');
+    return this.db.transaction(() => {
+      const time = this.time(), accountId = this.account(account,time), current = this.job(accountId,jobId);
+      if (!current) throw Error('UNKNOWN_JOB');
+      const existing = this.result(accountId,jobId);
+      if (existing) {
+        if (existing.result_id !== value.resultId || existing.result_sha256 !== value.resultSha256) throw Error('RESULT_IDEMPOTENCY_CONFLICT');
+        if (current.status !== 'committed' || existing.status === 'withdrawn') throw Error('RESULT_WITHDRAWN');
+        return resultView(existing); // Paid result recovery needs ownership/session, not a new entitlement or charge.
+      }
+      if (current.status !== 'reserved') throw Error('RESULT_RECEIPT_REQUIRED');
+      const admission = this.admission(accountId,jobId);
+      if (!admission) throw Error('RESULT_ADMISSION_REQUIRED');
+      if (admission.account_revision !== this.accountRevision(accountId)) throw Error('ACCOUNT_CHANGED');
+      this.assertAllocation(this.allocation(current.allocation_id),accountId,time);
+      this.db.prepare('INSERT INTO commerce_result_receipts VALUES(?,?,?,?,?,?,?)')
+        .run(accountId,jobId,value.resultId,value.resultSha256,'processed',time,null);
+      this.transition(accountId,jobId,'committed');
+      return resultView(this.result(accountId,jobId)!);
+    }).immediate();
+  }
+  /** Explicit client acknowledgement. Replaying it never commits or charges credits. */
+  acknowledgeResult(account:AccountState,jobId:string,raw:ResultReceiptInput): ResultReceipt {
+    const value = captureResult(raw);
+    if (!id(jobId)) throw Error('INVALID_IDENTITY');
+    return this.db.transaction(() => {
+      const time = this.time(), accountId = this.account(account,time), receipt = this.result(accountId,jobId);
+      if (!receipt) throw Error('RESULT_RECEIPT_REQUIRED');
+      if (receipt.result_id !== value.resultId || receipt.result_sha256 !== value.resultSha256) throw Error('RESULT_IDEMPOTENCY_CONFLICT');
+      if (this.job(accountId,jobId)?.status !== 'committed' || receipt.status === 'withdrawn') throw Error('RESULT_WITHDRAWN');
+      if (receipt.status === 'processed') {
+        if (time < receipt.processed_at) throw Error('INVALID_RESULT_CLOCK');
+        this.db.prepare("UPDATE commerce_result_receipts SET status='acknowledged',acknowledged_at=? WHERE account_id=? AND job_id=?")
+          .run(time,accountId,jobId);
+      }
+      return resultView(this.result(accountId,jobId)!);
+    }).immediate();
+  }
+  /** Owned restart lookup. Stale pending reservations are released; unresolved provider work is never redispatched here. */
+  reconcileResult(account:AccountState,jobId:string): ResultReconciliation {
+    if (!id(jobId)) throw Error('INVALID_IDENTITY');
+    return this.db.transaction(() => {
+      const time = this.time(), accountId = this.account(account,time);
+      let current = this.job(accountId,jobId);
+      if (!current) throw Error('UNKNOWN_JOB');
+      const receipt = this.result(accountId,jobId), admission = this.admission(accountId,jobId);
+      if (current.status === 'reserved') {
+        const allocation = this.allocation(current.allocation_id);
+        const stale = admission && (admission.account_revision !== this.accountRevision(accountId)
+          || !allocation || allocation.starts_at > time || allocation.expires_at <= time
+          || !this.eligible(this.purchase(allocation.purchase_ref),accountId,time));
+        if (stale) { this.transition(accountId,jobId,'released'); current = this.job(accountId,jobId)!; }
+      }
+      const state:ResultReconciliation['state'] = current.status === 'released' ? 'released'
+        : current.status === 'refunded' ? 'refunded'
+        : current.status === 'committed' && receipt && receipt.status !== 'withdrawn'
+          ? receipt.status === 'acknowledged' ? 'acknowledged' : 'recover_processed'
+          : current.status === 'reserved' && admission ? 'pending_result' : 'legacy_reconciliation';
+      return { job:jobView(current),receipt:receipt ? resultView(receipt) : null,state };
+    }).immediate();
+  }
   private transition(accountId: string, jobId: string, next: CreditStatus, before?: () => void): CreditJob {
     if (!id(accountId) || !id(jobId)) throw Error('INVALID_IDENTITY');
     return this.db.transaction(() => {
@@ -209,6 +311,7 @@ export class SqliteCommerceRepository {
       before?.();
       if (next === 'released' || next === 'refunded') this.db.prepare('UPDATE commerce_allocations SET available=available+? WHERE allocation_id=?').run(current.credits,current.allocation_id);
       this.db.prepare('UPDATE commerce_jobs SET status=? WHERE account_id=? AND job_id=?').run(next,accountId,jobId);
+      if (next === 'refunded') this.db.prepare("UPDATE commerce_result_receipts SET status='withdrawn' WHERE account_id=? AND job_id=?").run(accountId,jobId);
       this.event(accountId,jobId,next,this.time());
       return jobView(this.job(accountId,jobId)!);
     }).immediate();

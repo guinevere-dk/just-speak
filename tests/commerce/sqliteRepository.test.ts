@@ -18,6 +18,7 @@ const snapshot = (accountId = 'a'): VerifiedPurchaseSnapshot => ({ accountId, pu
 const allocation: DurableAllocation = { allocationId: 'allocation-a', accountId: 'a', purchaseRef: 'purchase-a',
   periodId: 'period-a', sourceGrant: 'provider-cycle-a', credits: 3, startsAtMs: 900, expiresAtMs: 2_000 };
 const job = { allocationId: allocation.allocationId, accountId: 'a', jobId: 'job-a', fingerprint: 'fixture-digest', credits: 1 };
+const result = { resultId:'res_'+'a'.repeat(32),resultSha256:'b'.repeat(64) };
 let root: string, file: string, now: number, repositories: SqliteCommerceRepository[];
 function open() { const repo = new SqliteCommerceRepository(file, root, policy, () => now); repositories.push(repo); return repo; }
 beforeEach(() => { root = mkdtempSync(join(tmpdir(),'verory-commerce-')); file = join(root,'commerce.sqlite'); now = 1_000; repositories = []; });
@@ -33,13 +34,13 @@ test('dedicated schema and durable receipts survive close/reopen; repeated grant
   const repo = await ready(); repo.reserve(account(),job); repo.close();
   const second = open(); expect(second.balance('a',allocation.allocationId).ledgerAvailable).toBe(2);
   second.grantAllocation(account(),allocation); second.reserve(account(),job);
-  second.commit(account(),job.jobId); second.commit(account(),job.jobId); second.close();
+  second.completeResult(account(),job.jobId,result); second.completeResult(account(),job.jobId,result); second.close();
   const third = open(); third.refund('a',job.jobId); third.refund('a',job.jobId);
   expect(third.reserve(account(),job).status).toBe('refunded');
   expect(third.balance('a',allocation.allocationId)).toEqual({ total:3,ledgerAvailable:3,spendableInModel:3 });
   const inspection = new Database(file,{ readonly:true });
   expect(inspection.pragma('application_id',{ simple:true })).toBe(COMMERCE_APPLICATION_ID);
-  expect(inspection.pragma('user_version',{ simple:true })).toBe(1);
+  expect(inspection.pragma('user_version',{ simple:true })).toBe(2);
   expect(inspection.prepare('SELECT COUNT(*) n FROM commerce_credit_events').get()).toEqual({ n:3 });
   inspection.close();
 });
@@ -65,7 +66,7 @@ test.each(['foreign-id','foreign-table','future-version','altered-schema'])('%s 
     const db = new Database(file);
     if (scenario === 'foreign-id') db.pragma('application_id = 1234');
     if (scenario === 'foreign-table') db.exec('CREATE TABLE local_profiles(id TEXT)');
-    if (scenario === 'future-version') { db.pragma(`application_id = ${COMMERCE_APPLICATION_ID}`); db.pragma('user_version = 2'); }
+    if (scenario === 'future-version') { db.pragma(`application_id = ${COMMERCE_APPLICATION_ID}`); db.pragma('user_version = 3'); }
     db.close();
   }
   const before = readFileSync(file);
@@ -78,12 +79,12 @@ test('failed ledger write rolls back balance, receipt and status together', asyn
   expect(repo.balance('a',allocation.allocationId).ledgerAvailable).toBe(3);
   expect(() => repo.release('a',job.jobId)).toThrow('UNKNOWN_JOB');
   injection.exec('DROP TRIGGER fail_event'); injection.close();
-  repo.reserve(account(),job); repo.commit(account(),job.jobId);
+  repo.reserve(account(),job); repo.completeResult(account(),job.jobId,result);
   expect(repo.balance('a',allocation.allocationId).ledgerAvailable).toBe(2);
 });
 test('two connections share balances and release/refund receipts; changed input/amount/period is rejected', async () => {
   const first = await ready(), second = open(); first.reserve(account(),job); second.reserve(account(),job);
-  second.commit(account(),job.jobId); first.refund('a',job.jobId); second.refund('a',job.jobId);
+  second.completeResult(account(),job.jobId,result); first.refund('a',job.jobId); second.refund('a',job.jobId);
   expect(first.balance('a',allocation.allocationId).ledgerAvailable).toBe(3);
   for (const changed of [{ credits:2 },{ fingerprint:'other' },{ allocationId:'future-period' }]) {
     expect(() => second.reserve(account(),{ ...job,...changed })).toThrow('IDEMPOTENCY_CONFLICT');
@@ -105,7 +106,7 @@ test('negative/NaN/fractional/unsafe credit inputs and conflicting cycle grants 
   expect(reads).toBe(1);
 });
 test('refund restores only the expired allocation quantity, never current-period rights or expired entitlement', async () => {
-  const repo = await ready(); repo.reserve(account(),job); repo.commit(account(),job.jobId);
+  const repo = await ready(); repo.reserve(account(),job); repo.completeResult(account(),job.jobId,result);
   const current = { ...allocation,allocationId:'current',periodId:'period-b',sourceGrant:'cycle-b',startsAtMs:2_000,expiresAtMs:3_000 };
   repo.grantAllocation(account(),current); now = 2_000;
   repo.refund('a',job.jobId);
@@ -118,7 +119,7 @@ test('refund restores only the expired allocation quantity, never current-period
 });
 test('late commit after expiry fails and can release its old reservation; late completion cannot charge after release', async () => {
   const repo = await ready(); repo.reserve(account(),job); now = 2_000;
-  expect(() => repo.commit(account(),job.jobId)).toThrow('ALLOCATION_EXPIRED');
+  expect(() => repo.completeResult(account(),job.jobId,result)).toThrow('ALLOCATION_EXPIRED');
   repo.release('a',job.jobId); repo.close(); const restored = open();
   expect(restored.balance('a',allocation.allocationId).spendableInModel).toBe(0);
   expect(() => restored.commit(account(),job.jobId)).toThrow('INVALID_CREDIT_TRANSITION');
