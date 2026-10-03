@@ -19,17 +19,20 @@ import { BRAND_NAME } from '../../config/brand';
 
 interface InitialStoryScreenProps {
   db: IDatabase; userId: string; family: QuestionFamily; variant: QuestionVariant;
-  active: boolean; registerLeaveGuard: RegisterLeaveGuard; onNextQuestion: () => void;
+  active: boolean; registerLeaveGuard: RegisterLeaveGuard; onNextQuestion: () => void | Promise<void>;
+  discoveryBusy?: boolean; hasAlternative?: boolean; beforeRecord?: () => Promise<void>;
   onStorySaved: (noteId: string, learningRecordId: string) => void;
 }
 
 /** The Speaking destination itself always records a NEW answer, including existing notes. */
 export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
-  db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved,
+  db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved, discoveryBusy = false, hasAlternative = true, beforeRecord,
 }) => {
   const disclosure = useAiDisclosure();
   const submissionRef = useRef(new SpeakingSubmission());
   const disclosurePending = useRef(false);
+  const nextQuestionPending = useRef(false);
+  const [switchingQuestion, setSwitchingQuestion] = useState(false);
   const { draft, state } = useRecordingDraft('initial_story', active, registerLeaveGuard,
     () => disclosurePending.current || submissionRef.current.isBusy);
   const [progress, setProgress] = useState<string | null>(null), [error, setError] = useState<PipelineError | null>(null);
@@ -38,7 +41,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const layout = layoutForWindow(useWindowDimensions().width);
   const [remaining,setRemaining]=useState<number|null>(null);
   useEffect(()=>{const refresh=()=>{void getBetaParticipation().then(s=>setRemaining(s.remaining)).catch(()=>{});};if(active)refresh();return onBetaChange(refresh);},[active]);
-  const editable = state.phase === 'ready' && !progress;
+  const editable = state.phase === 'ready' && !progress && !discoveryBusy && !switchingQuestion;
 
   useEffect(() => {
     const listener = QuestionSpeechService.addStateListener(event => setListening(event.state === 'speaking'));
@@ -47,6 +50,15 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     return () => { listener.remove(); background.remove(); void QuestionSpeechService.stopQuestionSpeech(); };
   }, [active]);
 
+  const nextQuestion = async () => {
+    if (nextQuestionPending.current || discoveryBusy || !hasAlternative || draft.snapshot().phase !== 'ready') return;
+    nextQuestionPending.current = true; setSwitchingQuestion(true);
+    try {
+      await QuestionSpeechService.stopQuestionSpeech();
+      if (draft.snapshot().phase === 'ready') await onNextQuestion();
+    } catch { setSpeechError('질문을 바꾸지 못했어요. 다시 시도해 주세요.'); }
+    finally { nextQuestionPending.current = false; setSwitchingQuestion(false); }
+  };
   const submit = async () => {
     if (remaining === 0 || !state.asset || state.phase !== 'recorded' || submissionRef.current.isBusy || submissionRef.current.isCompleted || disclosurePending.current) return;
     disclosurePending.current = true;
@@ -129,7 +141,10 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             draft={draft}
             state={state}
             active={active}
+            disabled={discoveryBusy || switchingQuestion}
             beforeStart={async () => {
+              if (nextQuestionPending.current || discoveryBusy) throw new Error('QUESTION_SELECTION_IN_PROGRESS');
+              await beforeRecord?.();
               await resolveSpeakingEntry(db, userId, family, variant);
               setError(null);
             }}
@@ -138,12 +153,14 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           />
         )}
 
-        {editable ? (
+        {state.phase === 'ready' && !progress ? (
           <ActionButton
             label="다른 질문"
+            disabled={!editable || !hasAlternative}
+            testID="discovery-next"
             icon="refresh-cw"
             variant="quiet"
-            onPress={() => void QuestionSpeechService.stopQuestionSpeech().then(onNextQuestion)}
+            onPress={() => void nextQuestion()}
             style={styles.nextQuestionButton}
           />
         ) : null}

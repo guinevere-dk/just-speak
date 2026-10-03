@@ -10,10 +10,11 @@ import { getDatabase } from './src/data/database';
 import { getOrCreateLocalProfile, reconcileAudioAssets } from './src/data/repository';
 import { FileStorageService } from './src/services/fileStorage';
 import { LocalProfile } from './src/domain/types';
-import { ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS, QUESTION_CATALOG } from './src/data/seedData';
+import { ACTIVE_QUESTION_FAMILIES, QUESTION_CATALOG } from './src/data/seedData';
 import { loadTopicPreferences, saveTopicPreferences } from './src/data/topicPreferences';
-import { ALL_TOPIC_PREFERENCES, getEligibleQuestionCatalog, retainEligibleQuestionId, TopicPreferences } from './src/domain/topicPreferences';
-import { getNextQuestionId, getSelectedQuestion } from './src/features/home/homeQuestionFlow';
+import { ALL_TOPIC_PREFERENCES, TopicPreferences } from './src/domain/topicPreferences';
+import { DiscoverySelection } from './src/domain/questionDiscovery';
+import { QuestionDiscoverySession } from './src/services/questionDiscoveryState';
 import { QuestionSpeechService } from './src/services/questionSpeechService';
 import { AudioService } from './src/services/audioService';
 import { LeaveGuard } from './src/services/recordingDraft';
@@ -35,7 +36,7 @@ const destinations: { id: Tab; label: string; icon: IconName }[] = [
 export default function App() {
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow><AppContent /></SafeWindow></SafeAreaProvider>;
 }
-function AppContent() {
+export function AppContent() {
   const betaNotice = useBetaActivation();
   const [iconsLoaded, iconError] = useFonts(Feather.font);
   const [db, setDb] = useState<IDatabase | null>(null), [profile, setProfile] = useState<LocalProfile | null>(null);
@@ -45,7 +46,12 @@ function AppContent() {
   const [pendingFeedbackReveal, setPendingFeedbackReveal] = useState<PendingFeedbackRevealAnswer | null>(null);
   const [speakingGeneration, setSpeakingGeneration] = useState(0);
   const [refresh, setRefresh] = useState(0);
-  const [questionId, setQuestionId] = useState(ACTIVE_QUESTION_VARIANTS[0].id);
+  const [discovery, setDiscovery] = useState<DiscoverySelection>({ kind: 'exhausted' });
+  const [discoveryBusy, setDiscoveryBusy] = useState(false);
+  const [discoveryError, setDiscoveryError] = useState(false);
+  const discoverySession = useRef<QuestionDiscoverySession | null>(null);
+  const discoveryTransition = useRef(false);
+  const discoveryRetry = useRef<{ next: TopicPreferences; skip: boolean; persistPreferences: boolean } | null>(null);
   const [preferences, setPreferences] = useState<TopicPreferences>(ALL_TOPIC_PREFERENCES);
   const guards = useRef<Partial<Record<Tab, LeaveGuard | null>>>({});
   const navigating = useRef(false);
@@ -54,19 +60,40 @@ function AppContent() {
   useEffect(() => {
     void (async () => {
       try {
-        const database = await getDatabase(), user = await getOrCreateLocalProfile(database);
+        const database = await getDatabase();
+        const existing = await database.getFirstAsync<LocalProfile>('SELECT * FROM local_profiles LIMIT 1;');
+        const user = await getOrCreateLocalProfile(database);
         const stored = await loadTopicPreferences(database, user.id);
         const pendingReveal = await getPendingFeedbackRevealAnswer(database, user.id);
         await reconcileAudioAssets(database, uri => FileStorageService.checkFileExists(uri));
         setPreferences(stored);
-        setQuestionId(current => retainEligibleQuestionId(current, getEligibleQuestionCatalog(QUESTION_CATALOG, stored).variants));
+        const session = new QuestionDiscoverySession(database, user.id, QUESTION_CATALOG, undefined, undefined, !existing);
+        discoverySession.current = session;
+        if (!pendingReveal) {
+          try { const snapshot = await session.transition(stored); if (snapshot) setDiscovery(snapshot.selection); }
+          catch { setDiscoveryError(true); }
+        }
         setPendingFeedbackReveal(pendingReveal); setProfile(user); setDb(database);
         void syncBetaCompletions(database).catch(()=>{});
       } catch { setInitError(true); }
     })();
   }, []);
+  const updateDiscovery = async (next: TopicPreferences = preferences, skip = false, persistPreferences = false) => {
+    if (discoveryTransition.current || pendingFeedbackReveal || !discoverySession.current) return;
+    discoveryTransition.current = true; setDiscoveryBusy(true);
+    try {
+      const effective = persistPreferences && db && profile ? await saveTopicPreferences(db, profile.id, next) : next;
+      if (persistPreferences) setPreferences(effective);
+      const snapshot = await discoverySession.current.transition(effective, skip);
+      if (snapshot && !snapshot.blockedByReveal) { setDiscovery(snapshot.selection); setDiscoveryError(false); discoveryRetry.current = null; }
+    } catch { discoveryRetry.current = { next, skip, persistPreferences }; setDiscoveryError(true); }
+    finally { discoveryTransition.current = false; setDiscoveryBusy(false); }
+  };
+  useEffect(() => {
+    if (db && profile && tab === 'speaking' && !pendingFeedbackReveal) void updateDiscovery();
+  }, [db, profile, tab, pendingFeedbackReveal]);
   const navigate = async (action: () => void) => {
-    if (navigating.current) return;
+    if (navigating.current || discoveryTransition.current) return;
     navigating.current = true;
     try {
       if (guards.current[tab] && !await guards.current[tab]!()) return;
@@ -88,14 +115,11 @@ function AppContent() {
   }, [tab, note, pendingFeedbackReveal]);
   const applyPreferences = async (next: TopicPreferences) => {
     if (!db || !profile) return;
-    const saved = await saveTopicPreferences(db, profile.id, next);
-    setPreferences(saved);
-    setQuestionId(current => retainEligibleQuestionId(current, getEligibleQuestionCatalog(QUESTION_CATALOG, saved).variants));
+    await updateDiscovery(next, false, true);
   };
   if (initError) return <View style={ui.section}><Text style={ui.heading}>앱을 열지 못했어요</Text><Text style={ui.body}>앱을 다시 열어 주세요.</Text></View>;
   if (!db || !profile || (!iconsLoaded && !iconError)) return <View style={[ui.fill, { justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;
-  const eligible = getEligibleQuestionCatalog(QUESTION_CATALOG, preferences);
-  const { family, variant } = getSelectedQuestion(questionId, eligible.families, eligible.variants);
+  const selected = discovery.kind === 'selected' ? discovery : null;
   const openAnswerDirect = (noteId: string, recordId: string | null, contextIds?: string[]) => {
     setNote({ noteId, recordId, contextIds }); setTab('notes');
   };
@@ -116,13 +140,28 @@ function AppContent() {
     {betaNotice}
     <StatusBar barStyle="dark-content" />
     <View style={panel('speaking')}>
-      <InitialStoryScreen key={variant.id + ':' + speakingGeneration} db={db} userId={profile.id} family={family} variant={variant}
-        active={tab === 'speaking'} registerLeaveGuard={registerSpeaking}
-        onNextQuestion={() => setQuestionId(getNextQuestionId(variant.id, eligible.variants))}
+      {!selected && discoveryBusy ? <ActivityIndicator color={colors.primary} /> : null}
+      {discoveryError ? <View style={ui.section} accessibilityRole="alert">
+        <Text style={ui.body}>질문을 저장하지 못했어요. 다시 시도해 주세요.</Text>
+        <TouchableOpacity testID="discovery-retry" onPress={() => void updateDiscovery(discoveryRetry.current?.next ?? preferences, discoveryRetry.current?.skip ?? false, discoveryRetry.current?.persistPreferences ?? false)} disabled={discoveryBusy}><Text style={ui.body}>다시 시도</Text></TouchableOpacity>
+      </View> : null}
+      {selected ? <InitialStoryScreen key={selected.variant.id + ':' + speakingGeneration} db={db} userId={profile.id} family={selected.family} variant={selected.variant}
+        active={tab === 'speaking' && !pendingFeedbackReveal} registerLeaveGuard={registerSpeaking}
+        discoveryBusy={discoveryBusy || discoveryError} hasAlternative={selected.hasAlternative}
+        beforeRecord={async () => {
+          if (discoveryTransition.current || pendingFeedbackReveal || !await discoverySession.current?.canRecord(preferences, selected.variant.id)) {
+            await updateDiscovery(); throw new Error('QUESTION_NO_LONGER_DISCOVERABLE');
+          }
+        }}
+        onNextQuestion={() => updateDiscovery(preferences, true)}
         onStorySaved={(noteId, recordId) => {
           setRefresh(value => value + 1);
           setPendingFeedbackReveal({ noteId, recordId });
-        }} />
+        }} /> : !pendingFeedbackReveal && !discoveryError && !discoveryBusy ? <View style={ui.section} testID="discovery-exhausted">
+          <Text style={ui.heading}>선택한 주제의 새 질문을 모두 답했어요</Text>
+          <TouchableOpacity testID="discovery-topics" onPress={() => changeTab('settings')}><Text style={ui.body}>주제 설정</Text></TouchableOpacity>
+          <TouchableOpacity testID="discovery-review" onPress={() => changeTab('notes')}><Text style={ui.body}>답변노트에서 복습</Text></TouchableOpacity>
+        </View> : null}
     </View>
     <View style={panel('notes')}>
       <View style={{ flex: 1, display: note ? 'none' : 'flex' }}>
@@ -175,6 +214,7 @@ function AppContent() {
       pending={pendingFeedbackReveal}
       onCompleted={(noteId, recordId) => {
         setPendingFeedbackReveal(null);
+        setDiscovery({ kind: 'exhausted' }); setDiscoveryBusy(true);
         setSpeakingGeneration(value => value + 1);
         setRefresh(value => value + 1);
         openAnswerDirect(noteId, recordId);
