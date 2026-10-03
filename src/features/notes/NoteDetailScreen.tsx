@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AudioPlayer } from 'expo-audio';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
 import { AnswerItem, getAnswerItems, getDefaultPracticeScript, getLearningExpressions, topicLabel } from '../../data/answerLearning';
 import { AnswerVersion, AudioAsset } from '../../domain/types';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contracts';
+import { NotePlayback } from '../../services/notePlayback';
 import { AudioService } from '../../services/audioService';
 import { QuestionSpeechService } from '../../services/questionSpeechService';
 import { LeaveGuard, RegisterLeaveGuard } from '../../services/recordingDraft';
@@ -15,9 +15,9 @@ import { FeedbackSignal } from './FeedbackSignal';
 import { PracticeHistory } from './PracticeHistory';
 import { AnswerPractice } from '../practice/AnswerPractice';
 
-export function NoteDetailScreen({ db, userId, noteId, learningRecordId, contextIds, active, registerLeaveGuard, onBack, onAnswerChange, onDataChange }: {
+export function NoteDetailScreen({ db, userId, noteId, learningRecordId, contextIds, active, registerLeaveGuard, onBack, backLabel, onAnswerChange, onDataChange }: {
   db: IDatabase; userId: string; noteId: string; learningRecordId?: string | null; contextIds?: string[];
-  active: boolean; registerLeaveGuard: RegisterLeaveGuard; onBack: () => void;
+  active: boolean; registerLeaveGuard: RegisterLeaveGuard; onBack: () => void; backLabel?: string;
   onAnswerChange: (noteId: string, recordId: string) => void; onDataChange: () => void;
 }) {
   const [items, setItems] = useState<AnswerItem[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(false);
@@ -29,7 +29,16 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
   const [showHistory, setShowHistory] = useState(false);
 
   const localGuard = useRef<LeaveGuard | null>(null), moving = useRef(false);
-  const originalPlayer = useRef<AudioPlayer | null>(null);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const playback = useRef<NotePlayback | null>(null);
+  if (!playback.current) playback.current = new NotePlayback({
+    speak: text => QuestionSpeechService.speakQuestion(text),
+    stopSpeech: () => QuestionSpeechService.stopQuestionSpeech(),
+    play: (uri, beforeLoad, canStart) => AudioService.playAudio(uri, beforeLoad, canStart), stopAudio: player => AudioService.stopPlayback(player),
+  }, state => {
+    setIsSpeakingScript(state.kind === 'script'); setIsPlayingOriginal(state.kind === 'original');
+    setPlaybackError(state.error);
+  });
   const registerPractice = useCallback<RegisterLeaveGuard>(guard => { localGuard.current = guard; }, []);
   const current = items.find(item => item.id === learningRecordId) || (!learningRecordId ? items.find(item => item.note_id === noteId) : null);
 
@@ -47,33 +56,16 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
     setIsSpeakingScript(false);
     void load().catch(() => setError(true)).finally(() => setLoading(false));
     return () => {
-      AudioService.stopPlayback();
-      originalPlayer.current = null;
-      void QuestionSpeechService.stopQuestionSpeech();
+      playback.current?.cancel();
     };
   }, [db, noteId, learningRecordId]);
 
   useEffect(() => {
-    const listener = QuestionSpeechService.addStateListener(event => {
-      setIsSpeakingScript(event.state === 'speaking');
-    });
-    return () => {
-      listener.remove();
-      void QuestionSpeechService.stopQuestionSpeech();
-      AudioService.stopPlayback();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!isPlayingOriginal) return;
-    const timer = setInterval(() => {
-      if (!originalPlayer.current?.playing) {
-        originalPlayer.current = null;
-        setIsPlayingOriginal(false);
-      }
-    }, 250);
-    return () => clearInterval(timer);
-  }, [isPlayingOriginal]);
+    if (!active || isPracticing) { playback.current?.cancel(); return; }
+    const listener = QuestionSpeechService.addStateListener(event => playback.current?.speechState(event.state));
+    const timer = setInterval(() => playback.current?.poll(), 250);
+    return () => { listener.remove(); clearInterval(timer); playback.current?.cancel(); };
+  }, [active, isPracticing, noteId, learningRecordId]);
 
   useEffect(() => {
     if (!active) return;
@@ -86,7 +78,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
     moving.current = true;
     try {
       if (localGuard.current && !await localGuard.current()) return;
-      AudioService.stopPlayback();
+      playback.current?.cancel();
       await QuestionSpeechService.stopQuestionSpeech();
       setIsPracticing(false);
       action();
@@ -105,37 +97,10 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
   };
 
   const toggleScriptSpeech = async () => {
-    if (isSpeakingScript) {
-      await QuestionSpeechService.stopQuestionSpeech();
-      setIsSpeakingScript(false);
-    } else if (script?.content) {
-      try {
-        AudioService.stopPlayback();
-        setIsPlayingOriginal(false);
-        setIsSpeakingScript(true);
-        await QuestionSpeechService.speakQuestion(script.content);
-      } catch {
-        setIsSpeakingScript(false);
-      }
-    }
+    if (active && script?.content) await playback.current?.toggle('script', script.content);
   };
-
   const toggleOriginalPlayback = async () => {
-    if (isPlayingOriginal) {
-      AudioService.stopPlayback();
-      originalPlayer.current = null;
-      setIsPlayingOriginal(false);
-    } else if (audio) {
-      try {
-        await QuestionSpeechService.stopQuestionSpeech();
-        setIsSpeakingScript(false);
-        setIsPlayingOriginal(true);
-        originalPlayer.current = await AudioService.playAudio(audio.file_uri);
-      } catch {
-        originalPlayer.current = null;
-        setIsPlayingOriginal(false);
-      }
-    }
+    if (active && audio) await playback.current?.toggle('original', audio.file_uri);
   };
 
   if (loading) return <Screen><View style={styles.centerContainer}><ActivityIndicator color={colors.primary} /></View></Screen>;
@@ -149,7 +114,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
 
   return (
     <Screen>
-      <ScreenHeader title={current.title_ko} onBack={onBack} backLabel="답변노트 유형 목록으로 돌아가기" />
+      <ScreenHeader title={current.title_ko} onBack={onBack} backLabel={backLabel ?? '답변노트 유형 목록으로 돌아가기'} />
 
       {/* Explicit Answer Navigation Bar (Swipe removed for answers) */}
       <View style={styles.answerSelectorBar} testID="answer-carousel">
@@ -217,6 +182,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
             <View style={styles.scriptCard} testID="practice-script-card">
               <Text style={styles.scriptText}>{script.content}</Text>
 
+              {playbackError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" testID="note-playback-error" style={ui.body}>{playbackError}</Text> : null}
               {/* Controls row: Listen to script, Listen to original recording, Start practice */}
               <View style={styles.scriptFooter}>
                 <View style={styles.audioActionGroup}>
@@ -249,7 +215,7 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
                   label="연습하기"
                   icon="mic"
                   variant="primary"
-                  onPress={() => setIsPracticing(true)}
+                  onPress={() => { playback.current?.cancel(); setIsPracticing(true); }}
                   testID="practice-start-btn"
                   style={styles.practiceBtn}
                 />

@@ -1,5 +1,11 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## P5-MVP-09E-A accepted foundation (2026-10-01)
+
+The product owner reported real Play v22 (`play.10`) acceptance for existing notes/audio, discovery diversity, restart restoration, answered-family exclusion and exact original-note access. Frozen 09D base `d647e041`; discovery `972fb885`; final source `777c0ef8`. Focused final verification: 15 suites / 110 passed. Earlier full verification: 880 passed / 2 skipped / 11 baseline-reproduced failures; no final full rerun or CI checks. This is scoped acceptance, not exhaustive QA. No tag or merge. [Evidence and limits](P5_DISCOVERY_REVIEW_FOUNDATION.md).
+
+09C quality improvement consent is optional and defaults OFF; AI processing confirmation is a separate gate. Repeated practice is local and requests no ASR, AnswerGeneration or PracticeAnalysis. Optional quality signals can emit nonblocking events. Earlier descriptions of mandatory quality collection and Practice AI below are historical.
+
 ## P5-MVP-09D-I transcript preview와 dominant coaching (2026-09-30)
 
 Speaking-hosted modal은 `PREVIEW → COACHING → COMPLETE` phase를 명시적으로 구분한다. 신규 row의 기존 `feedback_reveal_started_at=NULL`을 PREVIEW로 사용하고 `피드백 시작` 성공 시에만 started timestamp를 기록한다. 따라서 preview의 열람·background·process death는 progress 0이나 첫 card 열람으로 취급되지 않으며, 재시작은 preview 또는 저장된 coaching index를 정확히 복원한다. schema는 8로 유지하고 추가 AI 호출이나 Answer Note 우회는 없다.
@@ -28,7 +34,7 @@ DB v8 `feedback_reveal_state`는 새 submitted answer의 started/progress/comple
 
 Gateway는 Google 서비스 계정 JWT로 `playintegrity` OAuth scope를 얻고 `decodeIntegrityToken`을 호출한다. 서버 정책은 nonce/요청 package/freshness, `PLAY_RECOGNIZED`, verdict package, Play App Signing certificate digest, `versionCode >= 15`, `LICENSED`를 검사한다. challenge는 5분·1회성이고 nonce/install ID는 해시만 저장한다. install session은 폐기·만료 가능하며 재검증 시 token만 회전하고 quota와 참여 상태는 유지한다. 폐기된 install은 자동 재발급하지 않는다. `/activate`는 제거하지 않았지만 정상 Play 경로에서 호출하지 않는다.
 
-첫 AI 제출의 기존 Pre-AI 고지에는 무료 내부 베타 참여 안내가 함께 표시되고, 확인 뒤 서버 consent를 자동 기록한다. 따라서 인증 UI를 새로 추가하지 않으면서 데이터 처리 고지와 beta consent를 모두 유지한다. 일반 권한 실패 문구는 초대 링크/코드를 언급하지 않는다. 자세한 구현·검증 및 남은 실제 Play 수용 조건은 [09B-A 보고서](P5_PLAY_ZERO_INPUT_AUTH_09B_A.md)를 따른다.
+09B-A 당시 첫 AI 고지/참여 흐름은 역사 기록이다. 현재 09C에서는 AI 처리 확인과 선택적 품질 개선 동의를 분리하며 품질 동의 기본값은 OFF다. 일반 권한 실패 문구는 초대 링크/코드를 언급하지 않는다. 자세한 구현·검증 및 남은 실제 Play 수용 조건은 [09B-A 보고서](P5_PLAY_ZERO_INPUT_AUTH_09B_A.md)를 따른다.
 
 ## 현재 Closed Beta 경로 — P5-MVP-09A
 

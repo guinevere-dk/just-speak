@@ -5,6 +5,7 @@ import { useFonts } from 'expo-font';
 import Feather from '@expo/vector-icons/Feather';
 import { Icon, IconName, SafeWindow, ui } from './src/ui/primitives';
 import { colors } from './src/ui/theme';
+import { getAnswerItems, VocabularySource } from './src/data/answerLearning';
 import { IDatabase } from './src/data/databaseInterface';
 import { getDatabase } from './src/data/database';
 import { getOrCreateLocalProfile, reconcileAudioAssets } from './src/data/repository';
@@ -43,6 +44,8 @@ export function AppContent() {
   const [initError, setInitError] = useState(false);
   const [tab, setTab] = useState<Tab>('speaking');
   const [note, setNote] = useState<{ noteId: string; recordId: string | null; contextIds?: string[] } | null>(null);
+  const [wordbookReturn, setWordbookReturn] = useState(false);
+  const [sourceError, setSourceError] = useState<string | null>(null);
   const [pendingFeedbackReveal, setPendingFeedbackReveal] = useState<PendingFeedbackRevealAnswer | null>(null);
   const [speakingGeneration, setSpeakingGeneration] = useState(0);
   const [refresh, setRefresh] = useState(0);
@@ -86,33 +89,37 @@ export function AppContent() {
       if (persistPreferences) setPreferences(effective);
       const snapshot = await discoverySession.current.transition(effective, skip);
       if (snapshot && !snapshot.blockedByReveal) { setDiscovery(snapshot.selection); setDiscoveryError(false); discoveryRetry.current = null; }
-    } catch { discoveryRetry.current = { next, skip, persistPreferences }; setDiscoveryError(true); }
+    } catch (error) {
+      discoveryRetry.current = { next, skip, persistPreferences }; setDiscoveryError(true);
+      // Settings owns its visible save error; background/Next retries remain handled here.
+      if (persistPreferences) throw error;
+    }
     finally { discoveryTransition.current = false; setDiscoveryBusy(false); }
   };
   useEffect(() => {
     if (db && profile && tab === 'speaking' && !pendingFeedbackReveal) void updateDiscovery();
   }, [db, profile, tab, pendingFeedbackReveal]);
-  const navigate = async (action: () => void) => {
+  const navigate = async (action: () => void | Promise<void>) => {
     if (navigating.current || discoveryTransition.current) return;
     navigating.current = true;
     try {
       if (guards.current[tab] && !await guards.current[tab]!()) return;
-      await QuestionSpeechService.stopQuestionSpeech(); AudioService.stopPlayback(); action();
+      await QuestionSpeechService.stopQuestionSpeech(); AudioService.stopPlayback(); await action();
     } finally { navigating.current = false; }
   };
   const changeTab = (next: Tab) => {
     if (pendingFeedbackReveal) return;
-    if (next !== tab) void navigate(() => setTab(next));
+    if (next !== tab) void navigate(() => { setWordbookReturn(false); setTab(next); });
   };
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (pendingFeedbackReveal) return true;
-      if (tab === 'notes' && note) { void navigate(() => setNote(null)); return true; }
+      if (tab === 'notes' && note) { void navigate(() => { setNote(null); if (wordbookReturn) { setTab('vocabulary'); setWordbookReturn(false); } }); return true; }
       if (tab !== 'speaking') { changeTab('speaking'); return true; }
       void navigate(() => BackHandler.exitApp()); return true;
     });
     return () => subscription.remove();
-  }, [tab, note, pendingFeedbackReveal]);
+  }, [tab, note, pendingFeedbackReveal, wordbookReturn]);
   const applyPreferences = async (next: TopicPreferences) => {
     if (!db || !profile) return;
     await updateDiscovery(next, false, true);
@@ -124,6 +131,7 @@ export function AppContent() {
     setNote({ noteId, recordId, contextIds }); setTab('notes');
   };
   const openAnswer = async (noteId: string, recordId: string | null, contextIds?: string[]) => {
+    if (pendingFeedbackReveal) return;
     if (recordId) {
       const reveal = await getFeedbackRevealState(db, recordId);
       if (reveal && !reveal.feedback_reveal_completed_at) {
@@ -135,6 +143,28 @@ export function AppContent() {
     }
     openAnswerDirect(noteId, recordId, contextIds);
   };
+  const openWordbookSource = async (source: VocabularySource) => {
+    await navigate(async () => {
+      if (pendingFeedbackReveal) return;
+      setSourceError(null);
+      try {
+        // Resolve the selected pair against the current user's records. Never substitute a newer answer.
+        const rows = await getAnswerItems(db, profile.id);
+        if (!rows.some(row => row.id === source.recordId && row.note_id === source.noteId)) {
+          setSourceError('출처 답변을 찾을 수 없어요. 단어장을 다시 불러와 주세요.'); return;
+        }
+        setWordbookReturn(true);
+        await openAnswer(source.noteId, source.recordId, [source.recordId]);
+      } catch {
+        setWordbookReturn(false);
+        setSourceError('출처 답변을 열지 못했어요. 다시 눌러 주세요.');
+      }
+    });
+  };
+  const backFromAnswer = () => void navigate(() => {
+    setNote(null);
+    if (wordbookReturn) { setTab('vocabulary'); setWordbookReturn(false); }
+  });
   const panel = (id: Tab) => ({ flex: 1, display: tab === id ? 'flex' as const : 'none' as const });
   return <View style={ui.fill}>
     {betaNotice}
@@ -143,7 +173,7 @@ export function AppContent() {
       {!selected && discoveryBusy ? <ActivityIndicator color={colors.primary} /> : null}
       {discoveryError ? <View style={ui.section} accessibilityRole="alert">
         <Text style={ui.body}>질문을 저장하지 못했어요. 다시 시도해 주세요.</Text>
-        <TouchableOpacity testID="discovery-retry" onPress={() => void updateDiscovery(discoveryRetry.current?.next ?? preferences, discoveryRetry.current?.skip ?? false, discoveryRetry.current?.persistPreferences ?? false)} disabled={discoveryBusy}><Text style={ui.body}>다시 시도</Text></TouchableOpacity>
+        <TouchableOpacity testID="discovery-retry" onPress={() => void updateDiscovery(discoveryRetry.current?.next ?? preferences, discoveryRetry.current?.skip ?? false, discoveryRetry.current?.persistPreferences ?? false).catch(() => {})} disabled={discoveryBusy}><Text style={ui.body}>다시 시도</Text></TouchableOpacity>
       </View> : null}
       {selected ? <InitialStoryScreen key={selected.variant.id + ':' + speakingGeneration} db={db} userId={profile.id} family={selected.family} variant={selected.variant}
         active={tab === 'speaking' && !pendingFeedbackReveal} registerLeaveGuard={registerSpeaking}
@@ -171,9 +201,9 @@ export function AppContent() {
       {note ? <NoteDetailScreen db={db} userId={profile.id} noteId={note.noteId} learningRecordId={note.recordId}
         active={tab === 'notes'} registerLeaveGuard={registerNotes} contextIds={note.contextIds}
         onAnswerChange={(noteId, recordId) => void openAnswer(noteId, recordId, note.contextIds)}
-        onDataChange={() => setRefresh(value => value + 1)} onBack={() => void navigate(() => setNote(null))} /> : null}
+        onDataChange={() => setRefresh(value => value + 1)} onBack={backFromAnswer} backLabel={wordbookReturn ? '단어장으로 돌아가기' : undefined} /> : null}
     </View>
-    <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={tab === 'vocabulary'} refresh={refresh} /></View>
+    <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={tab === 'vocabulary'} refresh={refresh} onOpenSource={source => void openWordbookSource(source)} sourceError={sourceError} /></View>
     <View style={panel('settings')}><SettingsScreen active={tab === 'settings'} db={db} userId={profile.id} onBack={() => changeTab('speaking')} preferences={preferences}
       activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences} /></View>
     <View testID="primary-navigation" style={styles.tabBar}>

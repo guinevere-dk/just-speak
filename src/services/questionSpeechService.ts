@@ -19,6 +19,7 @@ export interface QuestionSpeechController {
 const nativeQuestionSpeech = NativeModules?.QuestionSpeech as NativeQuestionSpeech | undefined;
 
 class NativeQuestionSpeechService implements QuestionSpeechController {
+  private generation = 0;
   async isAvailable(): Promise<boolean> {
     if (!nativeQuestionSpeech) return false;
     try {
@@ -30,11 +31,15 @@ class NativeQuestionSpeechService implements QuestionSpeechController {
 
   async speakQuestion(text: string): Promise<void> {
     if (!nativeQuestionSpeech) throw new Error('LOCAL_ENGLISH_VOICE_UNAVAILABLE');
+    const generation = ++this.generation;
     await nativeQuestionSpeech.stop();
+    if (generation !== this.generation) return;
+    // Native stop invalidates requests waiting for engine readiness; it must do so before recording starts.
     await nativeQuestionSpeech.speak(text, 'en-US');
   }
 
   async stopQuestionSpeech(): Promise<void> {
+    this.generation++;
     if (!nativeQuestionSpeech) return;
     try {
       await nativeQuestionSpeech.stop();

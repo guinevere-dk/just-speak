@@ -3,7 +3,7 @@ import { FeedbackCarousel, CompactExpressionsList } from '../src/features/notes/
 import { RecorderPanel } from '../src/ui/RecorderPanel';
 import { AudioPlayback } from '../src/ui/AudioPlayback';
 import { AnswerPractice } from '../src/features/practice/AnswerPractice';
-import { VocabularyRow } from '../src/features/expressions/ExpressionsScreen';
+import { VocabularyRow, ExpressionsScreen } from '../src/features/expressions/ExpressionsScreen';
 import { NoteDetailScreen } from '../src/features/notes/NoteDetailScreen';
 import { NotesListScreen } from '../src/features/notes/NotesListScreen';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../src/ai/contracts';
@@ -490,15 +490,18 @@ test('family detail keeps original variant questions separate while paging its a
   expect(onAnswerChange).toHaveBeenCalledWith('n1', 'a2');
 });
 
-test('vocabulary row uses stored expression, meaning and example without a source navigation action', () => {
+test('expanded vocabulary row offers its exact stored source and full example', () => {
   const item = { key: 'plan', expression: 'plan to go', meaning: '~하려고 계획하다', sources: [
     { recordId: 'a1', noteId: 'n1', topic: 'home', question: 'Original question', date: '2026-09-26', example: 'We planned to go to Italy.', mock: true, source_group: 'answer' as const },
   ] };
-  const tree = VocabularyRow({ item, topic: 'all' }) as React.ReactElement;
+  const onOpenSource = jest.fn();
+  const tree = VocabularyRow({ item, topic: 'all', expanded: true, onOpenSource }) as React.ReactElement;
   expect(renderedText(tree)).toContain('plan to go');
   expect(renderedText(tree)).toContain('~하려고 계획하다');
   expect(renderedText(tree)).toContain('We planned to go to Italy.');
-  expect(renderedText(tree)).not.toContain('출처 답변 보기');
+  expect(collectNodes(tree).some(n => n.props.label === '출처 답변 보기')).toBe(true);
+  findByTestId(tree, 'vocabulary-source-0')?.props.onPress?.();
+  expect(onOpenSource).toHaveBeenCalledWith(item.sources[0]);
   expect(item.sources[0].recordId).toBe('a1');
 });
 
@@ -512,4 +515,34 @@ test('answer detail exposes the recommended script and practice action without s
   expect(renderedText(tree)).toContain('I live in a quiet neighborhood.');
   expect(findByTestId(tree, 'practice-start-btn')).toBeDefined();
   expect(collectNodes(tree).some(n => n.props.label === '추천 답변으로 연습' || n.props.label === '새 대본 직접 추가')).toBe(false);
+});
+
+test('expanded vocabulary preserves multiple exact sources and never invents a missing example', () => {
+  const source = { recordId: 'old', noteId: 'n1', topic: 'home', question: 'Exact old question', date: '2026-09-26', example: '', mock: false, source_group: 'analysis' as const };
+  const second = { ...source, recordId: 'new', noteId: 'n2', question: 'Exact second question', example: 'A stored example', mock: true };
+  const item = { key: 'k', expression: 'stored', meaning: 'A full stored meaning', sources: [source, second] };
+  const open = jest.fn(), toggle = jest.fn();
+  const tree = VocabularyRow({ item, topic: 'all', expanded: true, onOpenSource: open, onToggle: toggle });
+  expect(renderedText(tree)).toContain('저장된 예문이 없어요.');
+  expect(renderedText(tree)).toContain('Exact old question');
+  expect(renderedText(tree)).toContain('Exact second question');
+  findByTestId(tree, 'vocabulary-source-0')?.props.onPress?.();
+  findByTestId(tree, 'vocabulary-source-1')?.props.onPress?.();
+  expect(open.mock.calls).toEqual([[source], [second]]);
+  findByTestId(tree, 'vocabulary-expand')?.props.onPress?.(); expect(toggle).toHaveBeenCalledTimes(1);
+});
+
+test('wordbook keeps search, topic and expansion when hidden and returned; list instance is preserved', () => {
+  const source = { recordId: 'a1', noteId: 'n1', topic: 'home', question: 'Question', date: 't', example: 'Stored', mock: false, source_group: 'answer' as const };
+  const item = { key: 'k', expression: 'stored', meaning: 'Meaning', sources: [source] };
+  mockHookValues = [[item], 'stored', 'home', 'k', false, false];
+  const render = (active: boolean) => { mockHookCursor = 0; return ExpressionsScreen({ db: {} as any, userId: 'u', active, refresh: 0, onOpenSource: jest.fn() }); };
+  const list = (tree: React.ReactElement) => collectNodes(tree).find(n => n.type === 'FlatList' as any)!;
+  const before = list(render(true)); const hidden = list(render(false)); const after = list(render(true));
+  expect(after.key).toBe(before.key); expect(hidden.type).toBe(before.type);
+  expect(after.props.data).toEqual([item]);
+  const row = after.props.renderItem!({ item }) as React.ReactElement<any>;
+  expect(row.props.expanded).toBe(true); expect(row.props.topic).toBe('home');
+  expect(mockHookValues[1]).toBe('stored');
+  expect(after.props).not.toHaveProperty('initialScrollIndex');
 });

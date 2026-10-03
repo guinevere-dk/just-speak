@@ -49,7 +49,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active, db, user
     try {
       await onPreferenceChange(next);
     } catch {
-      setMessage('주제 선택을 저장하지 못했어요. 다시 시도해 주세요.');
+      setMessage('주제 선택을 적용하지 못했어요. 다시 시도해 주세요.');
     } finally {
       setSaving(false);
     }

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import ts from 'typescript';
-import { AI_DATA_DISCLOSURE_VERSION as VERSION, BETA_SUPPORT_CONTACT, disclosureSections } from '../../src/config/aiDataDisclosure';
+import { AI_DATA_DISCLOSURE_VERSION as VERSION, BETA_SUPPORT_CONTACT, AI_DISCLOSURE_COPY, disclosureSections } from '../../src/config/aiDataDisclosure';
 import { createDisclosureAcknowledgement, DisclosureActionGate, DisclosureState, requireCurrentDisclosure } from '../../src/services/aiDataDisclosure';
 import { createGatewayAiProviders } from '../../src/ai/adapters/gatewayAiProvider';
 import { GatewayTransport } from '../../src/ai/adapters/gatewayTransport';
@@ -167,3 +167,16 @@ test('screen wiring gates only AI actions; review and cancellation remain access
   expect(BETA_SUPPORT_CONTACT).toBe('support.dksoft@gmail.com');
   expect(disclosureSections().find(section => section.title === '문의')?.body).toBe('support.dksoft@gmail.com');
 });
+
+ test('processing confirmation is separate from optional default-OFF quality collection and local practice', () => {
+  expect(VERSION).toBe(2);
+  expect(AI_DISCLOSURE_COPY.body).toContain('선택적인 품질 개선 동의와는 별개');
+  const text = disclosureSections().map(s => s.body).join('\n');
+  expect(text).toContain('기본값은 OFF');
+  expect(text).toContain('허용하지 않아도 AI 기능');
+  expect(text).toContain('연습은 기기에서 진행하며 AI 전송이나 분석을 요청하지 않습니다');
+  expect(text).toContain('녹음은 메모리에서 사용');
+  expect(text).toContain('음성 원본은 평가 사본에 포함하지 않습니다');
+  expect(text).not.toContain('다시 말하기에는 비교할 최초 이야기');
+  expect(AI_DISCLOSURE_COPY.body).not.toContain('평가 데이터 처리에도 동의');
+ });

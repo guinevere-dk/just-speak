@@ -20,6 +20,8 @@ class QuestionSpeechModule(private val context: ReactApplicationContext) : React
   private var initializing = false
   private val pending = mutableListOf<(Boolean) -> Unit>()
   private var utteranceSequence = 0
+  private var speechGeneration = 0
+  private var activeUtteranceId: String? = null
 
   override fun getName() = "QuestionSpeech"
 
@@ -30,6 +32,14 @@ class QuestionSpeechModule(private val context: ReactApplicationContext) : React
     }
     context.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
       .emit("QuestionSpeechState", payload)
+  }
+
+  private fun emitForUtterance(utteranceId: String?, state: String, message: String? = null) {
+    mainHandler.post {
+      if (utteranceId == null || utteranceId != activeUtteranceId) return@post
+      if (state != "speaking") activeUtteranceId = null
+      emit(state, message)
+    }
   }
 
   private fun selectInstalledEnglishVoice(engine: TextToSpeech): Boolean {
@@ -62,12 +72,12 @@ class QuestionSpeechModule(private val context: ReactApplicationContext) : React
             tts = created
             Log.i("QuestionSpeech", "ready voice=${created!!.voice?.name} locale=${created!!.voice?.locale?.toLanguageTag()} networkRequired=${created!!.voice?.isNetworkConnectionRequired}")
             created!!.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-              override fun onStart(utteranceId: String?) = emit("speaking")
-              override fun onDone(utteranceId: String?) = emit("idle")
+              override fun onStart(utteranceId: String?) = emitForUtterance(utteranceId, "speaking")
+              override fun onDone(utteranceId: String?) = emitForUtterance(utteranceId, "idle")
               @Deprecated("Deprecated in Android")
-              override fun onError(utteranceId: String?) = emit("error", "TTS_PLAYBACK_FAILED")
-              override fun onError(utteranceId: String?, errorCode: Int) = emit("error", "TTS_PLAYBACK_FAILED")
-              override fun onStop(utteranceId: String?, interrupted: Boolean) = emit("idle")
+              override fun onError(utteranceId: String?) = emitForUtterance(utteranceId, "error", "TTS_PLAYBACK_FAILED")
+              override fun onError(utteranceId: String?, errorCode: Int) = emitForUtterance(utteranceId, "error", "TTS_PLAYBACK_FAILED")
+              override fun onStop(utteranceId: String?, interrupted: Boolean) = emitForUtterance(utteranceId, "idle")
             })
           } else {
             created?.shutdown()
@@ -91,30 +101,44 @@ class QuestionSpeechModule(private val context: ReactApplicationContext) : React
       promise.reject("EMPTY_QUESTION", "Question text is empty")
       return
     }
-    withReadyEngine { available ->
-      val engine = tts
-      if (!available || engine == null) {
-        promise.reject("LOCAL_ENGLISH_VOICE_UNAVAILABLE", "No installed offline English TTS voice")
-        return@withReadyEngine
+    mainHandler.post {
+      // Capture on the same queue as stop(), before waiting for engine initialization.
+      val generation = speechGeneration
+      withReadyEngine { available ->
+        if (generation != speechGeneration) {
+          promise.resolve(null)
+          return@withReadyEngine
+        }
+        val engine = tts
+        if (!available || engine == null) {
+          promise.reject("LOCAL_ENGLISH_VOICE_UNAVAILABLE", "No installed offline English TTS voice")
+          return@withReadyEngine
+        }
+        // The bridge requests en-US. A different installed English voice is accepted if en-US is absent.
+        val requested = Locale.forLanguageTag(locale)
+        val preferred = engine.voices.orEmpty().firstOrNull {
+          it.locale.toLanguageTag().equals(requested.toLanguageTag(), ignoreCase = true) && !it.isNetworkConnectionRequired
+        }
+        if (preferred != null) engine.voice = preferred
+        engine.stop()
+        utteranceSequence += 1
+        Log.i("QuestionSpeech", "speak utterance=question-$utteranceSequence locale=${engine.voice?.locale?.toLanguageTag()} text=$text")
+        activeUtteranceId = "question-$utteranceSequence"
+        val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, activeUtteranceId)
+        if (result == TextToSpeech.SUCCESS) promise.resolve(null)
+        else {
+          activeUtteranceId = null
+          promise.reject("TTS_PLAYBACK_FAILED", "Android TTS rejected the utterance")
+        }
       }
-      // The bridge requests en-US. A different installed English voice is accepted if en-US is absent.
-      val requested = Locale.forLanguageTag(locale)
-      val preferred = engine.voices.orEmpty().firstOrNull {
-        it.locale.toLanguageTag().equals(requested.toLanguageTag(), ignoreCase = true) && !it.isNetworkConnectionRequired
-      }
-      if (preferred != null) engine.voice = preferred
-      engine.stop()
-      utteranceSequence += 1
-      Log.i("QuestionSpeech", "speak utterance=question-$utteranceSequence locale=${engine.voice?.locale?.toLanguageTag()} text=$text")
-      val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "question-$utteranceSequence")
-      if (result == TextToSpeech.SUCCESS) promise.resolve(null)
-      else promise.reject("TTS_PLAYBACK_FAILED", "Android TTS rejected the utterance")
     }
   }
 
   @ReactMethod
   fun stop(promise: Promise) {
     mainHandler.post {
+      speechGeneration += 1
+      activeUtteranceId = null
       tts?.stop()
       Log.i("QuestionSpeech", "stop")
       emit("idle")
@@ -128,6 +152,8 @@ class QuestionSpeechModule(private val context: ReactApplicationContext) : React
 
   override fun invalidate() {
     mainHandler.post {
+      speechGeneration += 1
+      activeUtteranceId = null
       tts?.stop()
       tts?.shutdown()
       tts = null
