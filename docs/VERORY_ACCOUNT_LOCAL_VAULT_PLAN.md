@@ -1,6 +1,6 @@
 # VERORY account and device vault: proposed implementation contract
 
-2026-10-03. Planning only; production implementation awaits the parent task's authorization. No provider configuration, credentials, remote writes, builds, deployment or live inference are authorized by this document.
+2026-10-03 historical planning record. The parent subsequently authorized the disabled offline foundation; its implemented schema, validation and remaining gates are recorded in [the foundation report](VERORY_ACCOUNT_LOCAL_VAULT_FOUNDATION_REPORT.md). The proposal below is retained as design evidence, including earlier schema alternatives; it is not an account activation instruction. No provider configuration, credentials, remote writes, builds, deployment or live inference are authorized by this document.
 
 ## Verified baseline
 
