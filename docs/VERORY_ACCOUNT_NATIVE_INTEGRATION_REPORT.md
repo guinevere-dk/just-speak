@@ -1,5 +1,7 @@
 # VERORY gated account/native-vault integration
 
+Historical evidence below describes commit `069b8ca`. Current public provider and disabled server-account follow-up state is recorded in [configuration gates](VERORY_AUTH_CONFIGURATION_GATES.md) and [server report](VERORY_SERVER_ACCOUNT_INTEGRATION_REPORT.md). The parent reports a Windows native compatibility patch compiled successfully, but its Library transfer to this Linux checkout failed; those native fixes are not yet applied here.
+
 2026-10-04. Source commit **`069b8ca0b522b22a372f9f32d88c37c1e0e7d182`**, local branch `local/verory-account-vault-plan`, based on PR3 `12d8e6f4bfc5527702b7ef4318fe05b04142279a` through the previously reviewed offline foundation. This is a prepared, disabled source candidate. **No new Internal Testing build/upload was made. Live v23 does not include these changes.**
 
 ## Implemented source
