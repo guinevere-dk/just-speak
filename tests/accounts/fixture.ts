@@ -1,3 +1,4 @@
+import fs = require('fs');
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -11,6 +12,19 @@ import { NodeLocalAudioIdentity, openNodeVaultRegistry } from '../../src/account
 import { AudioAsset, QuestionLearningRecord } from '../../src/domain/types';
 export const accountA={issuer:'synthetic-project',subject:'synthetic-account-a'};
 export const accountB={issuer:'synthetic-project',subject:'synthetic-account-b'};
+// Windows Node cannot fsync a directory. This is an explicit synthetic fixture
+// boundary, not a durability claim or a change to the fail-closed Node adapter.
+// Actual regular-file fsync and every DB/audio operation remain real.
+async function openFixtureRegistry(...args: Parameters<typeof openNodeVaultRegistry>) {
+  if (process.platform !== 'win32') return openNodeVaultRegistry(...args);
+  const actualSync = fs.fsyncSync;
+  const directorySync = jest.spyOn(fs, 'fsyncSync').mockImplementation(fd => {
+    if (!fs.fstatSync(fd).isDirectory()) actualSync(fd);
+  });
+  try { return await openNodeVaultRegistry(...args); }
+  finally { directorySync.mockRestore(); }
+}
+
 export async function vaultFixture() {
   const root=mkdtempSync(join(tmpdir(),'verory-vault-'));
   const recordings=join(root,'recordings');mkdirSync(recordings);
@@ -24,7 +38,7 @@ export async function vaultFixture() {
   await db.runAsync('UPDATE question_learning_records SET answer_generation_json=? WHERE id=?',[JSON.stringify(output),'baseline']);
   await registerAnswerScript(db,(await db.getFirstAsync<QuestionLearningRecord>('SELECT * FROM question_learning_records WHERE id=?',['baseline']))!);
   await db.runAsync('INSERT INTO feedback_reveal_state VALUES(?,?,?,?,?,?)',['baseline',2,'2026-10-03T00:00:00Z',null,'2026-10-03T00:00:00Z','2026-10-03T00:00:00Z']);
-  let storage=await openNodeVaultRegistry(root,db,randomUUID);
+  let storage=await openFixtureRegistry(root,db,randomUUID);
   const audioIdentity=new NodeLocalAudioIdentity(recordings);
   let coordinator=new LocalVaultCoordinator(storage.registry,audioIdentity);
   const recording=(id:string):AudioAsset=>{
@@ -38,7 +52,7 @@ export async function vaultFixture() {
   };
   const reopen=async()=>{
     coordinator.current.invalidate();storage.close();
-    storage=await openNodeVaultRegistry(root,db,randomUUID);
+    storage=await openFixtureRegistry(root,db,randomUUID);
     coordinator=new LocalVaultCoordinator(storage.registry,audioIdentity);
     return coordinator;
   };

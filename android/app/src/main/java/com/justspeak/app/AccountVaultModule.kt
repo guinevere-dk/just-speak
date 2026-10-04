@@ -119,8 +119,18 @@ class AccountVaultModule(private val context: ReactApplicationContext) : ReactCo
     return id
   }
   private fun syncDirectory(root: File) {
-    val fd = Os.open(root.path, OsConstants.O_RDONLY or OsConstants.O_DIRECTORY, 0)
-    try { Os.fsync(fd) } finally { Os.close(fd) }
+    val expected = Os.lstat(root.path)
+    if (!OsConstants.S_ISDIR(expected.st_mode) || root.canonicalFile != root)
+      fail("VAULT_STORAGE_ROOT_UNSAFE")
+    // O_DIRECTORY is not exposed by the public Android OsConstants API.
+    // Keep no-follow protection and verify the opened descriptor before fsync.
+    val fd = Os.open(root.path, OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW or OsConstants.O_CLOEXEC, 0)
+    try {
+      val opened = Os.fstat(fd)
+      if (!OsConstants.S_ISDIR(opened.st_mode) || opened.st_dev != expected.st_dev || opened.st_ino != expected.st_ino)
+        fail("VAULT_STORAGE_ROOT_UNSAFE")
+      Os.fsync(fd)
+    } finally { Os.close(fd) }
   }
 
   /** Downgrade guard only: do not use getNoBackupFilesDir(), which may mkdir on a read. */

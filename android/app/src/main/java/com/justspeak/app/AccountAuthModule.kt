@@ -71,7 +71,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     val id = context.resources.getIdentifier(name, "bool", context.packageName)
     return id != 0 && context.resources.getBoolean(id)
   }
-  private fun initialize(): FirebaseAuth? {
+  private fun configuredAuth(): FirebaseAuth? {
     auth?.let { return it }
     if (!enabled("verory_auth_enabled")) return null
     val expected = text("verory_auth_project_id") ?: return null
@@ -103,7 +103,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
   }
   private fun reject(promise: Promise, code: String = "AUTH_FAILED") { promise.reject(code, code) }
   private fun ready(promise: Promise): FirebaseAuth? {
-    val sdk = initialize()
+    val sdk = configuredAuth()
     if (sdk == null) reject(promise, "AUTH_NOT_CONFIGURED")
     return sdk
   }
@@ -131,7 +131,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     emit(identity(user))
   }
 
-  @ReactMethod fun configured(promise: Promise) = onMain { promise.resolve(initialize() != null) }
+  @ReactMethod fun configured(promise: Promise) = onMain { promise.resolve(configuredAuth() != null) }
   @ReactMethod fun current(promise: Promise) = onMain {
     val sdk = ready(promise) ?: return@onMain
     if (pendingSignIn) { reject(promise, "AUTH_BUSY"); return@onMain }
@@ -160,7 +160,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     if (!enabled("verory_google_auth_enabled") || clientId == null || !clientId.endsWith(".apps.googleusercontent.com")) {
       reject(promise, "AUTH_GOOGLE_NOT_CONFIGURED"); return@onMain
     }
-    val activity = currentActivity
+    val activity = context.currentActivity
     if (activity == null) { reject(promise); return@onMain }
     if (beginSignIn(promise) == null) return@onMain
     val captured = generation
