@@ -1,3 +1,4 @@
+import { getVaultLearning, authorizeVaultAudio } from '../../accounts/learningAccess';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
@@ -21,17 +22,25 @@ export function PracticeHistory({ db, recordId, noteId, active, refresh = 0, leg
     let current = true;
     void (async () => {
       try {
-        const rows = await db.getAllAsync<PracticeAttempt & { type: string }>(legacy
+        const scoped=getVaultLearning(db);
+        const history=scoped?await scoped.getPracticeHistory(noteId,recordId,legacy):null;
+        let rows:(PracticeAttempt & {type:string})[],allAssets:AudioAsset[],saved:PracticeAttemptAnalysis[],versions:AnswerVersion[],initial:InitialStory|null,selected:{answer_version_id:string}|null;
+        if(history){
+          rows=history.attempts as (PracticeAttempt & {type:string})[];allAssets=history.assets;saved=history.analyses;
+          versions=legacy?history.scripts:[];initial=legacy?history.initial:null;selected=history.selected?{answer_version_id:history.selected.id}:null;
+        }else{
+        rows = await db.getAllAsync<PracticeAttempt & { type: string }>(legacy
           ? `SELECT a.*,s.type FROM practice_attempts a JOIN practice_sessions s ON s.id=a.session_id WHERE s.note_id=?
              AND NOT EXISTS(SELECT 1 FROM answer_practice_attempts o WHERE o.attempt_id=a.id) ORDER BY a.completed_at DESC`
           : `SELECT a.*,s.type FROM answer_practice_attempts o JOIN practice_attempts a ON a.id=o.attempt_id JOIN practice_sessions s ON s.id=a.session_id
              WHERE o.learning_record_id=? ORDER BY a.completed_at DESC`, [legacy ? noteId : recordId]);
-        const allAssets = await db.getAllAsync<AudioAsset>(`SELECT DISTINCT x.* FROM audio_assets x LEFT JOIN practice_attempts a ON a.audio_asset_id=x.id
+        allAssets = await db.getAllAsync<AudioAsset>(`SELECT DISTINCT x.* FROM audio_assets x LEFT JOIN practice_attempts a ON a.audio_asset_id=x.id
           LEFT JOIN practice_sessions s ON s.id=a.session_id LEFT JOIN initial_stories i ON i.audio_asset_id=x.id WHERE s.note_id=? OR i.note_id=?`, [noteId, noteId]);
-        const saved = await db.getAllAsync<PracticeAttemptAnalysis>(`SELECT p.* FROM practice_attempt_analyses p JOIN practice_attempts a ON a.id=p.practice_attempt_id JOIN practice_sessions s ON s.id=a.session_id WHERE s.note_id=?`, [noteId]);
-        const versions = legacy ? await db.getAllAsync<AnswerVersion>('SELECT * FROM answer_versions WHERE note_id=? ORDER BY version_number', [noteId]) : [];
-        const initial = legacy ? await db.getFirstAsync<InitialStory>('SELECT * FROM initial_stories WHERE note_id=?', [noteId]) : null;
-        const selected = legacy ? await db.getFirstAsync<{ answer_version_id: string }>('SELECT answer_version_id FROM note_current_answers WHERE note_id=?', [noteId]) : null;
+        saved = await db.getAllAsync<PracticeAttemptAnalysis>(`SELECT p.* FROM practice_attempt_analyses p JOIN practice_attempts a ON a.id=p.practice_attempt_id JOIN practice_sessions s ON s.id=a.session_id WHERE s.note_id=?`, [noteId]);
+        versions = legacy ? await db.getAllAsync<AnswerVersion>('SELECT * FROM answer_versions WHERE note_id=? ORDER BY version_number', [noteId]) : [];
+        initial = legacy ? await db.getFirstAsync<InitialStory>('SELECT * FROM initial_stories WHERE note_id=?', [noteId]) : null;
+        selected = legacy ? await db.getFirstAsync<{ answer_version_id: string }>('SELECT answer_version_id FROM note_current_answers WHERE note_id=?', [noteId]) : null;
+        }
         if (current) {
           setAttempts(rows);
           setAssets(Object.fromEntries(allAssets.map(a => [a.id, a])));
@@ -58,7 +67,7 @@ export function PracticeHistory({ db, recordId, noteId, active, refresh = 0, leg
           <Text style={styles.promptSnapshot}>{story.prompt_snapshot}</Text>
           <Text style={styles.storyText}>{story.story_text}</Text>
           {story.audio_asset_id && assets[story.audio_asset_id] ? (
-            <AudioPlayback asset={assets[story.audio_asset_id]} active={active} />
+            <AudioPlayback authorize={asset=>authorizeVaultAudio(db,asset)} asset={assets[story.audio_asset_id]} active={active} />
           ) : null}
         </View>
       ) : null}
@@ -89,7 +98,7 @@ export function PracticeHistory({ db, recordId, noteId, active, refresh = 0, leg
               <Text style={styles.dateText}>{attempt.completed_at.slice(0, 10)}</Text>
             </View>
             {attempt.audio_asset_id && assets[attempt.audio_asset_id] ? (
-              <AudioPlayback asset={assets[attempt.audio_asset_id]} active={active} />
+              <AudioPlayback authorize={asset=>authorizeVaultAudio(db,asset)} asset={assets[attempt.audio_asset_id]} active={active} />
             ) : null}
             {analyses.some(a => a.practice_attempt_id === attempt.id) ? (
               <ActionButton

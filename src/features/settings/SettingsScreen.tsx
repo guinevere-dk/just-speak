@@ -16,6 +16,7 @@ import { IDatabase } from '../../data/databaseInterface';
 import { QualityImprovementSection } from './QualityImprovementSection';
 
 interface SettingsScreenProps {
+  accountSection?:React.ReactNode;
   active?: boolean;
   db: IDatabase;
   userId: string;
@@ -25,7 +26,7 @@ interface SettingsScreenProps {
   onPreferenceChange: (next: TopicPreferences) => Promise<void>;
 }
 
-export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active, db, userId, onBack, preferences, activeFamilies, onPreferenceChange }) => {
+export const SettingsScreen: React.FC<SettingsScreenProps> = ({ accountSection, active, db, userId, onBack, preferences, activeFamilies, onPreferenceChange }) => {
   const [saving, setSaving] = useState(false);
   const [developerTools, setDeveloperTools] = useState(false);
   const versionTaps = useRef({ count: 0, time: 0 });
@@ -69,6 +70,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ active, db, user
       {disclosure.notice}
       <ScreenHeader title="설정" onBack={onBack} disabled={saving} backLabel="말하기 화면으로 돌아가기" testID="settings-back-home" />
       <PageScroll>
+        {accountSection}
         <Text style={styles.groupTitle}>학습</Text>
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>연습 주제</Text>

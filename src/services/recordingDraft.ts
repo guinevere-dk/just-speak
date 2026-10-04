@@ -2,6 +2,8 @@ import { AudioAsset } from '../domain/types';
 
 export type RecordingPhase = 'ready' | 'starting' | 'recording' | 'paused' | 'stopping' | 'recorded';
 export interface RecordingPort {
+  getRecordingState?(): {durationMillis:number;metering?:number;isRecording:boolean;canRecord:boolean;hasError:boolean};
+  authorizePlayback?(asset:AudioAsset):Promise<AudioAsset>;
   startRecording(): Promise<void>;
   pauseRecording(): Promise<void>;
   resumeRecording(): Promise<void>;
@@ -28,6 +30,8 @@ export class RecordingDraft {
   private ownsRecorder = false;
   private previousVisibility: boolean | null = null;
   constructor(private audio: RecordingPort, private remove: (uri: string) => Promise<void>, private category: AudioAsset['category']) {}
+  recordingStatus = () => this.audio.getRecordingState?.();
+  authorizePlayback = (asset:AudioAsset) => this.audio.authorizePlayback?.(asset) ?? Promise.resolve(asset);
   snapshot = () => this.state;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private update(patch: Partial<DraftState>) { this.state = { ...this.state, ...patch }; this.listeners.forEach(fn => fn()); }

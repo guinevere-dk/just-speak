@@ -1,3 +1,4 @@
+import { getVaultSession } from '../accounts/learningAccess';
 import { IDatabase } from '../data/databaseInterface';
 import { getSubmittedQuestions } from '../data/questionDiscovery';
 import { QuestionCatalog } from '../domain/questionCatalog';
@@ -35,6 +36,7 @@ export class QuestionDiscoverySession {
   constructor(private db: IDatabase, private userId: string, private catalog: QuestionCatalog,
     private storage: DiscoveryStorage = discoveryStorage, private rng: () => number = Math.random, private freshProfile = false) {}
   async transition(preferences: TopicPreferences, skip = false): Promise<DiscoverySnapshot | null> {
+    getVaultSession(this.db)?.assertActive();
     if (this.busy) return null;
     this.busy = true;
     try {
@@ -49,7 +51,9 @@ export class QuestionDiscoverySession {
         f.id === this.catalog.variants.find(v => v.id === state.currentVariantId)?.family_id)?.topic);
       const next = { ...visitDiscoveryQuestion(state, selection, skip), starterConsumed: true as const };
       // Also persists sanitized history and the one-time starter allocation as one atomic value.
+      getVaultSession(this.db)?.assertActive();
       await this.storage.setItemAsync(discoveryKey(this.userId), JSON.stringify(next));
+      getVaultSession(this.db)?.assertActive();
       this.state = next;
       this.freshProfile = false;
       return { state: next, selection, blockedByReveal: false };

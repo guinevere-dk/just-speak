@@ -1,3 +1,4 @@
+import { getVaultLearning, getScopedRecording } from '../accounts/learningAccess';
 import { IDatabase } from './databaseInterface';
 import { AnswerVersion, AudioAsset, PracticeAttempt, QuestionLearningRecord } from '../domain/types';
 import { createAnswerVersion, createAudioAsset } from './repository';
@@ -12,6 +13,8 @@ export interface AnswerItem extends QuestionLearningRecord {
 }
 export type AnswerSort = 'recent' | 'least' | 'most';
 export async function getAnswerItems(db: IDatabase, userId: string): Promise<AnswerItem[]> {
+  const scoped=getVaultLearning(db,userId);if(scoped)return scoped.getAnswerItems();
+
   return db.getAllAsync<AnswerItem>(`SELECT r.*, f.id family_id,f.topic,f.title_ko,v.prompt_en,v.meaning_ko,v.variant_version,
     (SELECT COUNT(*) FROM answer_practice_attempts o JOIN practice_attempts a ON a.id=o.attempt_id
       JOIN practice_sessions s ON s.id=a.session_id WHERE o.learning_record_id=r.id AND s.type='reading') reading_count,
@@ -30,16 +33,22 @@ export function filterAnswers(items: AnswerItem[], search: string, topic: string
         return (sort === 'least' ? count : sort === 'most' ? -count : 0) || b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id);
       });
 }
-export async function registerAnswerScript(db: IDatabase, record: QuestionLearningRecord) {
+export async function registerAnswerScript(db: IDatabase, record: QuestionLearningRecord):Promise<void> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.registerAnswerScript(record.id);
+
   if (record.answer_version_id) await db.runAsync(`INSERT OR IGNORE INTO submitted_answer_scripts
     (answer_version_id,learning_record_id,note_id) VALUES (?,?,?)`, [record.answer_version_id, record.id, record.note_id]);
 }
 export async function getSelectedAnswerScript(db: IDatabase, recordId: string): Promise<AnswerVersion | null> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getSelectedAnswerScript(recordId);
+
   return db.getFirstAsync<AnswerVersion>(`SELECT v.* FROM submitted_answer_selections s JOIN answer_versions v ON v.id=s.answer_version_id
     WHERE s.learning_record_id=?`, [recordId]);
 }
 /** The recommendation is the canonical practice script; legacy selections remain stored for history and fallback. */
 export async function getDefaultPracticeScript(db: IDatabase, record: QuestionLearningRecord): Promise<AnswerVersion | null> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getDefaultPracticeScript(record.id);
+
   if (record.answer_version_id) {
     const recommended = await db.getFirstAsync<AnswerVersion>('SELECT * FROM answer_versions WHERE id=? AND note_id=?',
       [record.answer_version_id, record.note_id]);
@@ -47,11 +56,15 @@ export async function getDefaultPracticeScript(db: IDatabase, record: QuestionLe
   }
   return getSelectedAnswerScript(db, record.id);
 }
-export async function selectAnswerScript(db: IDatabase, recordId: string, versionId: string) {
+export async function selectAnswerScript(db: IDatabase, recordId: string, versionId: string):Promise<void> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.selectAnswerScript(recordId,versionId);
+
   await db.runAsync(`INSERT INTO submitted_answer_selections VALUES (?,?,?) ON CONFLICT(learning_record_id)
     DO UPDATE SET answer_version_id=excluded.answer_version_id,updated_at=excluded.updated_at`, [recordId, versionId, new Date().toISOString()]);
 }
-export async function addAnswerScript(db: IDatabase, record: QuestionLearningRecord, content: string) {
+export async function addAnswerScript(db: IDatabase, record: QuestionLearningRecord, content: string):Promise<AnswerVersion> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.addAnswerScript(record.id,content);
+
   // createAnswerVersion owns its own transaction. An unselected version left after an error is harmless.
   const version = await createAnswerVersion(db, record.note_id, content, 'user_written', 'simple', false);
   await db.runAsync('INSERT INTO submitted_answer_scripts VALUES (?,?,?)', [version.id, record.id, record.note_id]);
@@ -59,11 +72,15 @@ export async function addAnswerScript(db: IDatabase, record: QuestionLearningRec
 }
 export interface AnswerAttempt extends PracticeAttempt { type: 'reading' | 'speaking' }
 export async function getAnswerAttempts(db: IDatabase, recordId: string): Promise<AnswerAttempt[]> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getAnswerAttempts(recordId);
+
   return db.getAllAsync<AnswerAttempt>(`SELECT a.*,s.type FROM answer_practice_attempts o JOIN practice_attempts a ON a.id=o.attempt_id
     JOIN practice_sessions s ON s.id=a.session_id WHERE o.learning_record_id=? ORDER BY a.completed_at DESC,a.id DESC`, [recordId]);
 }
 /** No AI dependency. One verified completed recording, one atomic ledger entry, one classification. */
 export async function saveAnswerPractice(db: IDatabase, recordId: string, versionId: string, audio: AudioAsset, scriptWasVisible: boolean): Promise<PracticeAttempt> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.saveAnswerPractice(recordId,versionId,getScopedRecording(db,audio),scriptWasVisible);
+
   if (audio.state !== 'verified' || !audio.duration_ms || audio.duration_ms <= 0 || audio.file_size_bytes <= 0 || audio.category !== 'practice_speaking') throw new Error('INVALID_PRACTICE_AUDIO');
   const key = 'practice:' + audio.id;
   return db.withExclusiveTransactionAsync(async txn => {

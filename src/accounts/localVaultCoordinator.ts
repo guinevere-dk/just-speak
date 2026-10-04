@@ -1,3 +1,4 @@
+import { registerInternalServiceDatabase } from './learningAccess';
 import { IDatabase } from '../data/databaseInterface';
 import { GuestConnectionDecision, LocalAudioIdentity, StableAccount, VaultAccessError, VaultSnapshot, captureAccount } from './contracts';
 import { LocalVaultRegistry } from './localVaultRegistry';
@@ -20,7 +21,7 @@ export class VaultSession {
     this.#snapshot=Object.freeze({...snapshot});
     this.learning=new ScopedLearningRepository(action=>this.#transaction(action),snapshot.profileId,audio,async(identity,uri,allowAbsent)=>{
       this.assertActive();await this.#registry.registerRecordingOwner(this.#snapshot,identity,uri,audio,allowAbsent);this.assertActive();
-    });
+    },{assertActive:()=>this.assertActive(),request:work=>this.request(()=>work()),bindServices:db=>registerInternalServiceDatabase(db,this)});
   }
   assertActive() { if (!this.#active) throw new VaultAccessError('VAULT_SESSION_STALE'); }
   invalidate() {

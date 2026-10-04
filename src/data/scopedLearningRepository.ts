@@ -4,21 +4,24 @@ import * as answers from './answerLearning';
 import * as reveal from '../services/feedbackRevealService';
 import { getSubmittedQuestions } from './questionDiscovery';
 import { loadTopicPreferences, saveTopicPreferences } from './topicPreferences';
-import { AudioAsset, PracticeAttemptAnalysis, QuestionLearningRecord } from '../domain/types';
+import { AudioAsset, PracticeAttemptAnalysis, QuestionLearningRecord, LocalProfile, UserQuestionNote, AnswerVersion, QuestionFamily } from '../domain/types';
 import { QualityConsentState, QualitySignalReason, QualitySignalState } from '../config/qualitySignal';
 import { LocalAudioIdentity, VaultAccessError, VaultRecordingDraft, VaultRecordingReservation } from '../accounts/contracts';
 
 type CheckDraft=(identity:string,uri:string,requireReservation?:boolean)=>Promise<void>;
+type Lifecycle={assertActive():void;request<T>(work:()=>Promise<T>):Promise<T>;bindServices(db:IDatabase):void};
 type Transactions = <T>(action: (db: IDatabase,checkDraft:CheckDraft) => Promise<T>) => Promise<T>;
 const capture = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 const deny = (): never => { throw new VaultAccessError('VAULT_ACCESS_DENIED'); };
 
-/** Complete OFFLINE storage boundary. No raw DB, arbitrary SQL, provider, file
- * deletion or UI entrypoint is exposed. Legacy single-profile APIs stay unwired
- * from account scopes until integration is separately authorized.
+/** Scoped learning boundary. UI callers receive vetted operations and opaque
+ * recording handles. Pipeline SQL ports remain private to the existing vetted
+ * orchestrator; network stages release storage locks and capture this session.
+ * No arbitrary SQL or file deletion is exposed to UI callers.
  */
 export class ScopedLearningRepository {
   #transaction: Transactions;
+  #lifecycle:Lifecycle;
   #fileChecks=new WeakMap<IDatabase,CheckDraft>();
   #profileId: string;
   #audioIdentity: LocalAudioIdentity;
@@ -26,7 +29,8 @@ export class ScopedLearningRepository {
   #draftIdentities=new WeakMap<AudioAsset,string>();
   #reservations=new WeakMap<VaultRecordingReservation,string>();
   #reserveDraft:(identity:string,uri:string,allowAbsent:boolean)=>Promise<void>;
-  constructor(transaction: Transactions, profileId: string, audioIdentity:LocalAudioIdentity, reserveDraft:(identity:string,uri:string,allowAbsent:boolean)=>Promise<void>) {
+  constructor(transaction: Transactions, profileId: string, audioIdentity:LocalAudioIdentity, reserveDraft:(identity:string,uri:string,allowAbsent:boolean)=>Promise<void>,lifecycle:Lifecycle) {
+    this.#lifecycle=lifecycle;
     this.#transaction=action=>transaction((db,checkFile)=>{
       this.#fileChecks.set(db,checkFile);return action(db,checkFile);
     });this.#profileId=profileId;this.#audioIdentity=audioIdentity;this.#reserveDraft=reserveDraft;
@@ -122,6 +126,7 @@ export class ScopedLearningRepository {
     const draft=Object.freeze({kind:'vault_recording_draft' as const});
     this.#draftIdentities.set(asset,identity);this.#drafts.set(draft,Object.freeze(asset));return draft;
   }
+  getRecordingDraftAudio(handle:VaultRecordingDraft) {const asset=this.draft(handle);return this.#transaction(async(db,checkFile)=>{await checkFile(this.#draftIdentities.get(asset)!,asset.file_uri);await this.recording(db,asset);return asset;});}
   private draft(handle:VaultRecordingDraft):AudioAsset {return this.#drafts.get(handle)??deny();}
   private async record(db:IDatabase,id:string) { await this.owned(db,'record',id); return (await notes.getLearningRecordById(db,id))!; }
   private async inputRecord(db:IDatabase,raw:QuestionLearningRecord) {
@@ -139,7 +144,57 @@ export class ScopedLearningRepository {
   private recordRead<T>(recordId:string,read:(db:IDatabase,record:QuestionLearningRecord,checkDraft:CheckDraft)=>Promise<T>) {
     return this.#transaction(async(db,checkDraft)=>{const record=await this.record(db,recordId);return read(db,record,checkDraft);});
   }
-  getLocalProfile() { return this.#transaction(db=>db.getFirstAsync('SELECT * FROM local_profiles WHERE id=?',[this.#profileId])); }
+  executeNewAnswer(raw:Omit<import('../services/learningPipelineService').ExecuteLearningPipelineParams,'db'|'userId'|'audioAsset'> & {recording:VaultRecordingDraft}):Promise<import('../services/learningPipelineService').LearningPipelineResult> {
+    const {recording,providers,onProgress,...input}=raw,asset=this.draft(recording),value=capture(input);
+    if(!providers?.transcriptionProvider||!providers.answerGenerationProvider)throw Error('VAULT_EXPLICIT_PROVIDERS_REQUIRED');
+    if(value.practiceSessionId||value.practiceAttemptId)throw Error('VAULT_NEW_ANSWER_PRACTICE_LINK_DENIED');
+    const authorize=()=>this.#transaction(async(db,checkFile)=>{await checkFile(this.#draftIdentities.get(asset)!,asset.file_uri);await this.recording(db,asset);});
+    // This private port is used ONLY by the existing vetted orchestrator. Each
+    // operation uses a short owner transaction; network work holds no DB locks.
+    const db:IDatabase={
+      execAsync:async()=>{throw Error('VAULT_PIPELINE_DDL_DENIED');},
+      getFirstAsync:<T>(sql:string,params?:any[])=>this.#transaction(txn=>txn.getFirstAsync<T>(sql,params)),
+      getAllAsync:<T>(sql:string,params?:any[])=>this.#transaction(txn=>txn.getAllAsync<T>(sql,params)),
+      runAsync:(sql,params)=>this.#transaction(txn=>txn.runAsync(sql,params)),
+      withExclusiveTransactionAsync:<T>(action:(txn:IDatabase)=>Promise<T>)=>this.#transaction(async(txn,checkFile)=>{
+        await checkFile(this.#draftIdentities.get(asset)!,asset.file_uri);await this.recording(txn,asset);return action(txn);
+      }),
+    };
+    this.#lifecycle.bindServices(db);
+    const transcription=providers.transcriptionProvider,generation=providers.answerGenerationProvider;
+    return this.#lifecycle.request(async()=>{
+      await authorize();this.#lifecycle.assertActive();
+      const guardedProviders={transcriptionProvider:{providerName:transcription.providerName,transcribe:(request:Parameters<typeof transcription.transcribe>[0])=>this.#lifecycle.request(async()=>{
+        await authorize();this.#lifecycle.assertActive();const result=await transcription.transcribe(request);this.#lifecycle.assertActive();return result;
+      })},answerGenerationProvider:{providerName:generation.providerName,generateAnswer:(request:Parameters<typeof generation.generateAnswer>[0])=>this.#lifecycle.request(async()=>{
+        await authorize();this.#lifecycle.assertActive();const result=await generation.generateAnswer(request);this.#lifecycle.assertActive();return result;
+      })}};
+      const pipeline=await import('../services/learningPipelineService');this.#lifecycle.assertActive();
+      return pipeline.executeLearningPipeline({...value,providers:guardedProviders,onProgress:(...args)=>{this.#lifecycle.assertActive();onProgress?.(...args);},db,userId:this.#profileId,audioAsset:asset});
+    });
+  }
+  authorizeAudioUri(uri:string):Promise<void> {
+    return this.#transaction(async(db,checkFile)=>{
+      const identity=await this.#audioIdentity.identity(uri);
+      const assets=await db.getAllAsync<AudioAsset>('SELECT * FROM audio_assets');
+      const matching:AudioAsset[]=[];
+      for(const asset of assets)if(await this.#audioIdentity.identity(asset.file_uri)===identity)matching.push(asset);
+      if(matching.length){for(const asset of matching)await this.audio(db,asset.id);await checkFile(identity,uri,false);}
+      else await checkFile(identity,uri,true);
+    });
+  }
+  getNoteById(id:string) {return this.noteRead(id,db=>db.getFirstAsync<UserQuestionNote>('SELECT * FROM user_question_notes WHERE id=?',[id]));}
+  getAnswerVersionForNote(noteId:string,id:string) {return this.noteRead(noteId,async db=>{await this.owned(db,'version',id,noteId);return db.getFirstAsync<AnswerVersion>('SELECT * FROM answer_versions WHERE id=?',[id]);});}
+  getQuestionFamilyForNote(noteId:string) {return this.noteRead(noteId,db=>db.getFirstAsync<QuestionFamily>('SELECT f.* FROM question_families f JOIN user_question_notes n ON n.family_id=f.id WHERE n.id=?',[noteId]));}
+  getLegacyNotes() {return this.#transaction(db=>db.getAllAsync<{id:string;family_id:string;updated_at:string;topic:string;title_ko:string}>(`SELECT n.id,n.family_id,n.updated_at,f.topic,f.title_ko FROM user_question_notes n JOIN question_families f ON f.id=n.family_id WHERE n.user_id=? AND NOT EXISTS(SELECT 1 FROM question_learning_records r WHERE r.note_id=n.id) ORDER BY n.updated_at DESC`,[this.#profileId]));}
+  getRecallQuestionContext(noteId:string,answerVersionId:string,override?:import('../domain/types').QuestionVariant) {
+    const selected=override?capture(override):undefined;
+    return this.noteRead(noteId,async db=>{
+      await this.owned(db,'version',answerVersionId,noteId);
+      return import('../features/practice/recallQuestion').then(m=>m.loadRecallQuestionContext(db,noteId,answerVersionId,selected));
+    });
+  }
+  getLocalProfile() { return this.#transaction(db=>db.getFirstAsync<LocalProfile>('SELECT * FROM local_profiles WHERE id=?',[this.#profileId])); }
   getQuestionFamilies() { return this.#transaction(notes.getQuestionFamilies); }
   getQuestionVariantsByFamily(id:string) { return this.#transaction(db=>notes.getQuestionVariantsByFamily(db,id)); }
   getUserNoteByFamily(id:string) { return this.#transaction(db=>notes.getUserNoteByFamily(db,this.#profileId,id)); }
@@ -197,23 +252,23 @@ export class ScopedLearningRepository {
   updatePracticeAttemptAnalysisStatus(id:string,...args:Parameters<typeof notes.updatePracticeAttemptAnalysisStatus> extends [unknown,unknown,...infer P]?P:never) {
     const values=capture(args);return this.#transaction(async db=>{await this.owned(db,'attempt',id);return notes.updatePracticeAttemptAnalysisStatus(db,id,...values);});
   }
-  registerAnswerScript(id:string) {return this.recordRead(id,(db,row)=>answers.registerAnswerScript(db,row));}
+  registerAnswerScript(id:string):Promise<void> {return this.recordRead(id,(db,row)=>answers.registerAnswerScript(db,row));}
   getSelectedAnswerScript(id:string) {return this.recordRead(id,db=>answers.getSelectedAnswerScript(db,id));}
   getDefaultPracticeScript(id:string) {return this.recordRead(id,(db,row)=>answers.getDefaultPracticeScript(db,row));}
-  selectAnswerScript(id:string,versionId:string) {return this.recordRead(id,async(db,row)=>{await this.owned(db,'version',versionId,row.note_id);return answers.selectAnswerScript(db,id,versionId);});}
-  addAnswerScript(id:string,content:string) {return this.recordRead(id,(db,row)=>answers.addAnswerScript(db,row,content));}
+  selectAnswerScript(id:string,versionId:string):Promise<void> {return this.recordRead(id,async(db,row)=>{await this.owned(db,'version',versionId,row.note_id);return answers.selectAnswerScript(db,id,versionId);});}
+  addAnswerScript(id:string,content:string):Promise<AnswerVersion> {return this.recordRead(id,(db,row)=>answers.addAnswerScript(db,row,content));}
   getAnswerAttempts(id:string) {return this.recordRead(id,db=>answers.getAnswerAttempts(db,id));}
   saveAnswerPractice(id:string,versionId:string,draft:VaultRecordingDraft,visible:boolean) {
     const asset=this.draft(draft);
     return this.recordRead(id,async(db,row,checkDraft)=>{await this.owned(db,'version',versionId,row.note_id);await checkDraft(this.#draftIdentities.get(asset)!,asset.file_uri);await this.recording(db,asset);return answers.saveAnswerPractice(db,id,versionId,asset,visible);});
   }
-  getFeedbackRevealState(id:string) {return this.recordRead(id,db=>reveal.getFeedbackRevealState(db,id));}
+  getFeedbackRevealState(id:string):Promise<reveal.FeedbackRevealState|null> {return this.recordRead(id,db=>reveal.getFeedbackRevealState(db,id));}
   getPendingFeedbackRevealAnswer() {return this.#transaction(db=>reveal.getPendingFeedbackRevealAnswer(db,this.#profileId));}
-  getFeedbackRevealAnswerData(id:string) {return this.recordRead(id,db=>reveal.getFeedbackRevealAnswerData(db,this.#profileId,id));}
-  startFeedbackReveal(id:string) {return this.recordRead(id,db=>reveal.startFeedbackReveal(db,id));}
-  saveFeedbackRevealProgress(id:string,index:number) {return this.recordRead(id,db=>reveal.saveFeedbackRevealProgress(db,id,index));}
-  completeFeedbackReveal(id:string,index:number) {return this.recordRead(id,db=>reveal.completeFeedbackReveal(db,id,index));}
-  getQualityConsent() {return this.#transaction(async db=>(await db.getFirstAsync<QualityConsentState>('SELECT * FROM quality_improvement_consents WHERE user_id=?',[this.#profileId]))??{user_id:this.#profileId,text_allowed:0,audio_allowed:0,first_prompt_state:'pending',updated_at:''});}
+  getFeedbackRevealAnswerData(id:string):Promise<reveal.FeedbackRevealAnswerData|null> {return this.recordRead(id,db=>reveal.getFeedbackRevealAnswerData(db,this.#profileId,id));}
+  startFeedbackReveal(id:string):Promise<reveal.FeedbackRevealState|null> {return this.recordRead(id,db=>reveal.startFeedbackReveal(db,id));}
+  saveFeedbackRevealProgress(id:string,index:number):Promise<reveal.FeedbackRevealState|null> {return this.recordRead(id,db=>reveal.saveFeedbackRevealProgress(db,id,index));}
+  completeFeedbackReveal(id:string,index:number):Promise<reveal.FeedbackRevealState|null> {return this.recordRead(id,db=>reveal.completeFeedbackReveal(db,id,index));}
+  getQualityConsent():Promise<QualityConsentState> {return this.#transaction(async db=>(await db.getFirstAsync<QualityConsentState>('SELECT * FROM quality_improvement_consents WHERE user_id=?',[this.#profileId]))??{user_id:this.#profileId,text_allowed:0,audio_allowed:0,first_prompt_state:'pending',updated_at:''});}
   setQualityConsent(text:boolean,audio:boolean,prompt?:QualityConsentState['first_prompt_state']) {
     if(audio&&!text)throw Error('AUDIO_CONSENT_REQUIRES_TEXT_CONSENT');
     if(prompt!==undefined&&!['pending','allowed','dismissed'].includes(prompt))throw Error('INVALID_QUALITY_PROMPT');
@@ -237,24 +292,24 @@ export class ScopedLearningRepository {
     SUM(CASE WHEN s.type='reading' THEN 1 ELSE 0 END) reading_count,SUM(CASE WHEN s.type='speaking' THEN 1 ELSE 0 END) speaking_count,
     COUNT(*) practice_attempt_count,MAX(a.completed_at) latest_practice_at FROM answer_practice_attempts o JOIN practice_attempts a ON a.id=o.attempt_id
     JOIN practice_sessions s ON s.id=a.session_id WHERE o.learning_record_id=?`,[id])}));}
-  getPracticeHistory(noteId:string,recordId?:string) {
+  getPracticeHistory(noteId:string,recordId?:string,legacy=false) {
     return this.noteRead(noteId,async db=>{
-      if(recordId)await this.owned(db,'record',recordId,noteId);
-      const attempts=recordId?await answers.getAnswerAttempts(db,recordId):await notes.getNotePracticeAttempts(db,noteId);
+      const selectedRecord=recordId?await this.record(db,recordId):null;
+      if(selectedRecord&&selectedRecord.note_id!==noteId)throw Error('VAULT_ACCESS_DENIED');
+      const attempts=legacy?await db.getAllAsync<import('../domain/types').PracticeAttempt & {type:string}>(`SELECT a.*,s.type FROM practice_attempts a JOIN practice_sessions s ON s.id=a.session_id WHERE s.note_id=? AND NOT EXISTS(SELECT 1 FROM answer_practice_attempts o WHERE o.attempt_id=a.id) ORDER BY a.completed_at DESC`,[noteId]):recordId?await answers.getAnswerAttempts(db,recordId):await notes.getNotePracticeAttempts(db,noteId);
       const initial=await notes.getInitialStoryByNote(db,noteId);
       const assets:AudioAsset[]=[];
-      for(const id of new Set([...attempts.map(a=>a.audio_asset_id),initial?.audio_asset_id].filter((id):id is string=>Boolean(id))))assets.push(await this.audio(db,id));
+      for(const id of new Set([...attempts.map(a=>a.audio_asset_id),initial?.audio_asset_id,selectedRecord?.audio_asset_id].filter((id):id is string=>Boolean(id))))assets.push(await this.audio(db,id));
       return {attempts,assets,initial,scripts:await notes.getAnswerVersionsByNote(db,noteId),selected:await notes.getNoteCurrentAnswer(db,noteId),
         analyses:await notes.getPracticeAttemptAnalysesForNote(db,noteId)};
     });
   }
-  getRecallAnalysisContext(id:string) {
+  getRecallAnalysisContext(id:string):Promise<{attempt:import('../domain/types').PracticeAttempt & {note_id:string;family_id:string;task_type:string};answer:AnswerVersion;audio:AudioAsset;baseline:string|undefined;expressions:string[]}> {
     return this.#transaction(async db=>{
-      const owned=await this.owned(db,'attempt',id);
-      const attempt=await db.getFirstAsync<{answer_version_id:string;audio_asset_id:string}>('SELECT answer_version_id,audio_asset_id FROM practice_attempts WHERE id=?',[id]);
-      await this.owned(db,'version',attempt!.answer_version_id,owned.note_id);
-      return {attempt,answer:await db.getFirstAsync('SELECT * FROM answer_versions WHERE id=?',[attempt!.answer_version_id]),
-        audio:await this.audio(db,attempt!.audio_asset_id),records:await notes.getLearningRecordsByNote(db,owned.note_id)};
+      await this.owned(db,'attempt',id);
+      const attempt=await db.getFirstAsync<{audio_asset_id:string}>('SELECT audio_asset_id FROM practice_attempts WHERE id=?',[id]);
+      if(!attempt?.audio_asset_id)throw Error('VAULT_ACCESS_DENIED');await this.audio(db,attempt.audio_asset_id);
+      return import('../services/recallAnalysisService').then(m=>m.getRecallAnalysisContext(db,id));
     });
   }
   /** Owned local preparation only: no dispatch, no silent opt-in, no recording
@@ -262,6 +317,7 @@ export class ScopedLearningRepository {
    */
   prepareQualityCase(id:string) {
     return this.recordRead(id,async(db,record)=>{
+      if(record.audio_asset_id)await this.audio(db,record.audio_asset_id);
       const consent=await db.getFirstAsync<QualityConsentState>('SELECT * FROM quality_improvement_consents WHERE user_id=?',[this.#profileId]);
       if(!consent?.text_allowed)return null;
       return {record,metadata:await db.getFirstAsync('SELECT * FROM quality_case_metadata WHERE submitted_answer_id=?',[id]),

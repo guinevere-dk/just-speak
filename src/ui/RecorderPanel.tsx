@@ -25,7 +25,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
   useEffect(() => {
     if (!recording && !paused) { setMeter(undefined); return; }
     const poll = () => {
-      const status = AudioService.getRecordingState();
+      const status = draft.recordingStatus() ?? AudioService.getRecordingState();
       setSeconds(status.durationMillis / 1000); setMeter(recording ? status.metering : undefined);
       if (recording && (!status.isRecording || !status.canRecord || status.hasError)) void draft.interrupt();
     };
@@ -162,7 +162,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
         </View>
       ) : state.asset ? (
         <View style={styles.recordedBox}>
-          <AudioPlayback key={state.asset.id} asset={state.asset} active={active && !busy}
+          <AudioPlayback authorize={draft.authorizePlayback} key={state.asset.id} asset={state.asset} active={active && !busy}
             compactActions={onSubmit ? <>
               <ActionButton
                 label="다시 녹음"

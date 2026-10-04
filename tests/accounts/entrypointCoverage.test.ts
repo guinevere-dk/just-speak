@@ -19,7 +19,16 @@ test('every exported learning-storage/service callable remains explicitly scoped
       expect(typeof ScopedLearningRepository.prototype[target as keyof ScopedLearningRepository]).toBe('function');
   }
 });
-test('account foundation stays disabled and is not imported by app, gateway or legacy storage/services',()=>{
-  const files=['App.tsx','src/server/gatewayServer.ts',...Object.keys(VAULT_ENTRYPOINT_INVENTORY)];
-  for(const file of files)expect(readFileSync(resolve(__dirname,'../..',file),'utf8')).not.toMatch(/from\s+['"][^'"]*(?:accounts\/|scopedLearningRepository)/);
+test('account activation remains gated and mobile app never imports Node fixture adapters',()=>{
+  expect(readFileSync(resolve(__dirname,'../../src/accounts/contracts.ts'),'utf8')).toMatch(/ACCOUNT_VAULT_ENABLED = false/);
+  for(const file of ['App.tsx','src/accounts/AccountAppBoundary.tsx','src/server/gatewayServer.ts'])
+    expect(readFileSync(resolve(__dirname,'../..',file),'utf8')).not.toMatch(/from\s+['"][^'"]*(?:nodeVaultStorage|nodeDatabase)/);
+});
+
+test('disabled account flag checks ownership metadata before legacy database startup and preview reauthorizes drafts',()=>{
+  const app=readFileSync(resolve(__dirname,'../../App.tsx'),'utf8');
+  expect(app.indexOf('await hasNativeVaultOwnershipMetadata()')).toBeLessThan(app.indexOf('const database = vault?'));
+  expect(app).toContain("throw Error('VAULT_ACTIVATION_REQUIRED')");
+  const panel=readFileSync(resolve(__dirname,'../../src/ui/RecorderPanel.tsx'),'utf8');
+  expect(panel).toContain('<AudioPlayback authorize={draft.authorizePlayback}');
 });

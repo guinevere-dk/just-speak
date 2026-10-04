@@ -42,5 +42,5 @@ export const VAULT_ENTRYPOINT_INVENTORY:Record<string,Record<string,Target>>={
     syncBetaCompletions:'getPendingBetaCompletions',sendBetaSignal:'blocked_remote',getBetaVote:'blocked_remote',reportBetaPractice:'getPracticeReportingData',
   },
   'src/services/recallAnalysisService.ts':{getRecallAnalysisContext:'getRecallAnalysisContext',executeRecallAnalysisPipeline:'blocked_remote'},
-  'src/services/learningPipelineService.ts':{executeLearningPipeline:'blocked_remote'},
+  'src/services/learningPipelineService.ts':{executeLearningPipeline:'executeNewAnswer'},
 };
