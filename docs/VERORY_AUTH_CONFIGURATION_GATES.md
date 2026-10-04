@@ -6,11 +6,41 @@ The client uses normal Firebase Authentication SDK email/password sign-in and Go
 
 ## Current gate state
 
-The parent provider worker now reports the dedicated public project **`verory`**, Spark plan, with Email/Password enabled and passwordless email disabled. Google, Firestore, Storage and Analytics were not configured. Public provider page: https://console.firebase.google.com/project/verory/authentication/providers. This is parent-supplied Console evidence; this checkout made no provider call. Android registration/configuration, reviewer account and server ADC remain absent. `AccountAuth.configured()` returns false unless the owner explicitly supplies both `verory_auth_enabled` (boolean true) and `verory_auth_project_id` (string) plus Firebase Android resources whose project ID matches exactly. Missing configuration initializes no named SDK app and makes no auth network request. Google additionally needs `verory_google_auth_enabled` true and a valid `default_web_client_id`. Neither readiness boolean is provided in this change. These configuration flags are release/configuration gates, not authentication or server authorization.
+The parent provider worker now reports the dedicated public project **`verory`**, Spark plan, with Email/Password enabled and passwordless email disabled. Google, Firestore, Storage and Analytics were not configured. Public provider page: https://console.firebase.google.com/project/verory/authentication/providers. This is parent-supplied Console evidence; no Firebase Authentication or real-user operation was performed here. Android registration and external client configuration are now verified as described below; reviewer access and runtime server ADC remain separate gates. `AccountAuth.configured()` returns false unless the owner explicitly supplies both `verory_auth_enabled` (boolean true) and `verory_auth_project_id` (string) plus Firebase Android resources whose project ID matches exactly. Missing configuration initializes no named SDK app and makes no auth network request. Google additionally needs `verory_google_auth_enabled` true and a valid `default_web_client_id`. Neither readiness boolean is provided in this change. These configuration flags are release/configuration gates, not authentication or server authorization.
 
-The source registers the native module in the existing React package and removes Firebase's merged `FirebaseInitProvider` with `tools:node="remove"` so generated resources cannot automatically initialize a default SDK app while explicit gates are disabled; this module initializes its named app itself. Actual merged-manifest and Kotlin compilation remain unverified. Account UI must remain unavailable until vault, note/audio/history, cache, transport and lifecycle isolation pass native/device verification too. Firebase readiness alone cannot activate account isolation.
+The source registers the native module in the existing React package and removes Firebase's merged `FirebaseInitProvider` with `tools:node="remove"` so generated resources cannot automatically initialize a default SDK app while explicit gates are disabled; this module initializes its named app itself. The disabled integration debug build now verifies Kotlin compilation and removal of this provider from the packaged manifest; provider/device E2E remains unverified. Account UI must remain unavailable until vault, note/audio/history, cache, transport and lifecycle isolation pass native/device verification too. Firebase readiness alone cannot activate account isolation.
 
 ## Owner configuration and verification
+
+### External Android client config (2026-10-04 follow-up)
+
+The registered Android client is `com.justspeak.app`, app ID
+`1:14422954741:android:22bd27e05c1055b2076bbc`, project `verory` / `14422954741`.
+Its official CLI config was recovered using an existing authorized account and
+is stored outside the Git worktree. No client API key is committed or logged.
+
+Supply the optional Gradle property `-PveroryFirebaseConfigFile=<absolute-external-json-path>`.
+`scripts/firebaseAndroidClientConfig.cjs` validates the exact project, number,
+app ID and build package, rejects ambiguous clients/server secrets/unsafe paths,
+and generates only the required Firebase Android resources under ignored
+`android/app/build/generated/res/veroryFirebaseClient`. The mapping follows
+[Firebase's documented manual XML resource generation](https://firebase.google.com/docs/android/google-services-plugin-and-file#values-in-the-xml-files).
+No Google-services plugin, additional dependency or configuration file copy into
+source is needed. An invalid supplied file rejects the build with a redacted error.
+The declared generation task runs before resource builds and after `clean`.
+It declares the helper, optional external JSON, package identity and generated
+directory as inputs/outputs, performs validation on every invocation, and is
+not remotely build-cacheable. Unchanged XML retains its timestamp for downstream
+incremental resource reuse. Generated paths must remain under ignored Android
+`build` directories; an unsupported relocated build path fails closed.
+Omitting the property removes previous injected resource values on the next
+resource build. Both native auth readiness booleans remain false even
+with a valid config. Account vault and billing UI also remain disabled.
+
+This replaces the earlier missing Android-registration/config gate only.
+Server ADC, session/entitlement integration, reviewer access and approved
+device/provider acceptance remain pending. Client config alone permits none
+of those operations and does not enable authentication.
 
 1. Use the owner-approved dedicated project `verory`. Existing unrelated projects must not be repurposed. Further project/user/client credential or security-setting operations still require the appropriate owner authorization.
 2. Register or verify the Android application with exact application ID **`com.justspeak.app`**. Verify the current Play App Signing SHA-1/SHA-256 fingerprints in Play Console and register the relevant fingerprints with Firebase. An upload-key fingerprint is not a substitute for the installed Play app signing certificate. Register development certificate fingerprints only when that testing route is intended and approved.
@@ -36,6 +66,6 @@ Requested reviewer email: **`test.dksoft@gmail.com`**. Support contact: **`suppo
 
 ## SDK sources and offline evidence
 
-Dependencies are pinned from official [Firebase Android setup](https://firebase.google.com/docs/auth/android/start), [Firebase email/password guide](https://firebase.google.com/docs/auth/android/password-auth), [Firebase Google sign-in guide](https://firebase.google.com/docs/auth/android/google-signin) and [Android Credential Manager API](https://developer.android.com/reference/androidx/credentials/CredentialManager): Firebase BoM **34.19.0**, `firebase-auth` managed by the BoM, Credential Manager **1.3.0**, Google ID **1.1.1**. See also [Firebase server ID-token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens), [server session/revocation management](https://firebase.google.com/docs/auth/admin/manage-sessions) and [Firebase API key guidance](https://firebase.google.com/docs/projects/api-keys).
+Dependencies are pinned from official [Firebase Android setup](https://firebase.google.com/docs/auth/android/start), [Firebase email/password guide](https://firebase.google.com/docs/auth/android/password-auth), [Firebase Google sign-in guide](https://firebase.google.com/docs/auth/android/google-signin) and [Android Credential Manager API](https://developer.android.com/reference/androidx/credentials/CredentialManager): Firebase BoM **34.7.0**, resolved `firebase-auth` **24.0.1** compatible with the existing Kotlin compiler, Credential Manager **1.3.0**, Google ID **1.1.1**. See also [Firebase server ID-token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens), [server session/revocation management](https://firebase.google.com/docs/auth/admin/manage-sessions) and [Firebase API key guidance](https://firebase.google.com/docs/projects/api-keys).
 
 `tests/accounts/authProvider.test.ts` exercises missing configuration with no native calls, strict identity validation, immutable issuer/UID with same-email separation, ordinary SDK forwarding, fresh token delegation, Google configuration rejection, concurrent sign-in, immediate logout notification, late success/failure rejection, external logout/switch invalidation, observer cleanup, and safe error redaction. All data and bridge responses are synthetic; no provider/network request is made.
