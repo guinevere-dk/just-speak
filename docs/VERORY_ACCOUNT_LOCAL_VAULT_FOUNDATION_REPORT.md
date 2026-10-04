@@ -1,5 +1,7 @@
 # VERORY offline account/local-vault foundation
 
+Historical foundation checkpoint. The later authorized native/session/UI source integration and current activation gates are recorded in [the integration report](VERORY_ACCOUNT_NATIVE_INTEGRATION_REPORT.md).
+
 2026-10-04. Implemented on LOCAL branch `local/verory-account-vault-plan`, off verified PR3 `12d8e6f4bfc5527702b7ef4318fe05b04142279a`. Design evidence is committed in `b491a91`; reviewed source/tests are committed in `5c1bf77`. This report covers the parent-authorized offline foundation only. No account UI, authentication, reviewer access or release is activated.
 
 ## Implemented behavior
