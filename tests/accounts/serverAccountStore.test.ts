@@ -1,9 +1,9 @@
 import Database from 'better-sqlite3';
 import { randomUUID } from 'crypto';
-import { linkSync, lstatSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'fs';
+import { chmodSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { SqliteAccountStore, ACCOUNT_STORE_APPLICATION_ID, ACCOUNT_STORE_TABLES, ACCOUNT_STORE_INDEXES, ACCOUNT_REQUEST_LIMIT_PER_INSTALL, ACCOUNT_HISTORY_RETENTION_MS, ACCOUNT_PURGE_BATCH_PER_TABLE } from '../../src/server/accounts/sqliteAccountStore';
+import { SqliteAccountStore, accountStorePathIsContained, ACCOUNT_STORE_APPLICATION_ID, ACCOUNT_STORE_TABLES, ACCOUNT_STORE_INDEXES, ACCOUNT_REQUEST_LIMIT_PER_INSTALL, ACCOUNT_HISTORY_RETENTION_MS, ACCOUNT_PURGE_BATCH_PER_TABLE } from '../../src/server/accounts/sqliteAccountStore';
 import { GatewayError } from '../../src/ai/contracts/gatewayError';
 import type { AccountInstallProof } from '../../src/server/accounts/contracts';
 import type { VerifiedFirebaseIdentity } from '../../src/server/accounts/firebaseTokenVerifier';
@@ -20,7 +20,9 @@ afterEach(()=>{try{store.close();}catch{}rmSync(root,{recursive:true,force:true}
 
 test('real persistent STRICT database reopens with stable issuer/subject identity across installations',()=>{
   const install=proof(),a=login(install);expect(a.sessionToken).toMatch(/^vas_[A-Za-z0-9_-]{43}$/);
-  expect(lstatSync(path).mode & 0o777).toBe(0o600);
+  expect(lstatSync(path).isFile()).toBe(true);
+  // NTFS ACLs cannot be inferred from Windows' POSIX-looking mode bits.
+  if(process.platform!=='win32')expect(lstatSync(path).mode & 0o777).toBe(0o600);
   expect(a.principal.obfuscatedAccountId).toMatch(/^[0-9a-f]{64}$/);
   expect(store.authenticate(install,a.sessionToken).principal).toEqual(a.principal);
   store.close();store=new SqliteAccountStore(path,root,()=>time);
@@ -209,5 +211,65 @@ test('canonical path and every SQLite sidecar reject symlinks/hardlinks without 
     symlinkSync(target,path+suffix);
     code(()=>new SqliteAccountStore(path,root),'AUTH_INVALID');expect(readFileSync(target,'utf8')).toBe('preserved');rmSync(path+suffix);rmSync(target);
   }
-  code(()=>new SqliteAccountStore(path,root+'/.'),'AUTH_INVALID');code(()=>new SqliteAccountStore(join(root,'..','outside.sqlite'),root),'AUTH_INVALID');
+  code(()=>new SqliteAccountStore(path,root+'/.'),'AUTH_INVALID');
+});
+test('real root escape is rejected before any outside file or SQLite sidecar is created',()=>{
+  const parent=mkdtempSync(join(tmpdir(),'verory-account-containment-'));
+  try {
+    const allowed=join(parent,'allowed');mkdirSync(allowed,{mode:0o700});
+    const outside=join(parent,'outside.sqlite');
+    const candidates=[outside,allowed+'/../outside.sqlite',allowed+'\\..\\outside.sqlite',allowed+'/..\\outside.sqlite',allowed+'\\../outside.sqlite'];
+    for(const candidate of candidates){
+      code(()=>new SqliteAccountStore(candidate,allowed),'AUTH_INVALID');
+      for(const suffix of ['','-wal','-shm','-journal'])expect(existsSync(outside+suffix)).toBe(false);
+      expect(existsSync(candidate)).toBe(false);
+    }
+    const original=join(parent,'original');writeFileSync(original,'preserved');
+    const alias=join(allowed,'linked-parent');symlinkSync(parent,alias,'junction');
+    code(()=>new SqliteAccountStore(join(alias,'outside.sqlite'),allowed),'AUTH_INVALID');
+    expect(existsSync(outside)).toBe(false);expect(readFileSync(original,'utf8')).toBe('preserved');
+  }finally{rmSync(parent,{recursive:true,force:true});}
+});
+test.each([
+  ['posix','/vault/accounts.sqlite','/vault',true],
+  ['posix','/outside.sqlite','/vault',false],
+  ['posix','/vault2/accounts.sqlite','/vault',false],
+  ['posix','/vault/../outside.sqlite','/vault',false],
+  ['posix','/vault/..\\outside.sqlite','/vault',false],
+  ['posix','/vault/C:/outside.sqlite','/vault',false],
+  ['posix','relative.sqlite','/vault',false],
+  ['win32','C:\\vault\\accounts.sqlite','C:\\vault',true],
+  ['win32','C:\\vault\\nested\\accounts.sqlite','C:\\vault',true],
+  ['win32','C:\\outside.sqlite','C:\\vault',false],
+  ['win32','C:\\vault2\\accounts.sqlite','C:\\vault',false],
+  ['win32','C:\\vault\\..\\outside.sqlite','C:\\vault',false],
+  ['win32','C:\\vault/..\\outside.sqlite','C:\\vault',false],
+  ['win32','C:/vault/../outside.sqlite','C:\\vault',false],
+  ['win32','D:\\outside.sqlite','C:\\vault',false],
+  ['win32','C:accounts.sqlite','C:\\vault',false],
+  ['win32','\\\\server\\share\\accounts.sqlite','C:\\vault',false],
+  ['win32','\\\\server\\share\\accounts.sqlite','\\\\server\\share',false],
+  ['win32','\\\\?\\C:\\vault\\accounts.sqlite','C:\\vault',false],
+  ['win32','\\\\.\\C:\\vault\\accounts.sqlite','C:\\vault',false],
+  ['win32','C:\\vault\\accounts.sqlite:stream','C:\\vault',false],
+  ['win32','C:\\vault\\folder.\\accounts.sqlite','C:\\vault',false],
+  ['win32','C:\\vault\\folder \\accounts.sqlite','C:\\vault',false],
+  ['win32','C:\\vault\\NUL.sqlite','C:\\vault',false],
+  ['win32','C:\\vault\\COM¹.sqlite','C:\\vault',false],
+  ['win32','C:\\vault\\LPT².sqlite','C:\\vault',false],
+  ['win32','C:\\vault\\CONIN$.sqlite','C:\\vault',false],
+  ['win32','C:\\vault\\CONOUT$.sqlite','C:\\vault',false],
+  ['win32','C:\\accounts.sqlite','C:\\',false],
+] as const)('canonical containment %s %s', (style,file,allowed,expected)=>{
+  expect(accountStorePathIsContained(file,allowed,style)).toBe(expected);
+});
+test('POSIX privacy rejects an existing broadly readable DB without repairing permissions',()=>{
+  if(process.platform==='win32'){
+    // Real containment and database tests still run on Windows; production
+    // runtime separately rejects Windows because mode bits cannot prove ACLs.
+    expect(lstatSync(path).isFile()).toBe(true);return;
+  }
+  store.close();chmodSync(path,0o640);const before=readFileSync(path);
+  try{code(()=>new SqliteAccountStore(path,root),'AUTH_INVALID');expect(readFileSync(path)).toEqual(before);expect(lstatSync(path).mode & 0o777).toBe(0o640);}
+  finally{chmodSync(path,0o600);}
 });

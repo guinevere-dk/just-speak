@@ -117,6 +117,16 @@ test('disabled runtime uses no default account path or SDK and opens no account 
   expect(accountRuntimeFromEnv({ FIREBASE_PROJECT_ID: 'verory' }, beta)).toBeUndefined();
   expect(() => accountRuntimeFromEnv({ VERORY_ACCOUNT_AUTH_ENABLED: '1', FIREBASE_PROJECT_ID: 'verory' }, beta)).toThrow('ACCOUNT_CONFIGURATION_INCOMPLETE');
 });
+test('account deployment rejects Windows before creating a DB because Node modes cannot verify NTFS ACLs',()=>{
+  const platform=Object.getOwnPropertyDescriptor(process,'platform')!;
+  Object.defineProperty(process,'platform',{...platform,value:'win32'});
+  const target=join(dir,'runtime-not-created.sqlite');
+  try{
+    expect(()=>accountRuntimeFromEnv({VERORY_ACCOUNT_AUTH_ENABLED:'1',FIREBASE_PROJECT_ID:'verory',
+      VERORY_ACCOUNT_STORE_PATH:target,VERORY_ACCOUNT_PERSISTENT_ROOT:dir},beta)).toThrow('ACCOUNT_PLATFORM_UNSUPPORTED');
+    const fs=require('fs');expect(fs.existsSync(target)).toBe(false);expect(verify).not.toHaveBeenCalled();
+  }finally{Object.defineProperty(process,'platform',platform);}
+});
 async function httpFixture(enabled = true, requestsPerMinute = 50) {
   const i = install(); const logs: string[] = [];
   server = createGatewayServer({ upstreamMode: 'mock', store: beta,

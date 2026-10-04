@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { closeSync, constants, lstatSync, openSync, realpathSync } from 'fs';
-import { dirname, isAbsolute, parse, relative, resolve } from 'path';
+import { dirname, posix, win32 } from 'path';
 import { GatewayError } from '../../ai/contracts/gatewayError';
 import type { AccountInstallProof, AccountSessionView, ExchangeTicket, IssuedServerAccountSession, ServerAccountPrincipal } from './contracts';
 import type { VerifiedFirebaseIdentity } from './firebaseTokenVerifier';
@@ -69,13 +69,35 @@ const hash=(token:string)=>createHash('sha256').update(token).digest('hex');
 const normalize=(sql:string)=>sql.replace(/\s+/g,' ').trim();
 const stringIdentity=(v:unknown,max:number):v is string=>typeof v==='string' && v.length>0 && v.length<=max && v.trim()===v && !/[\x00-\x1f\x7f-\x9f]/.test(v);
 function safeLeaf(path:string) {
-  try {const stat=lstatSync(path);if(!stat.isFile() || stat.isSymbolicLink() || stat.nlink!==1)invalid();}
+  try {
+    const stat=lstatSync(path);
+    if(!stat.isFile() || stat.isSymbolicLink() || stat.nlink!==1)invalid();
+    // Windows mode bits do not describe NTFS ACLs. Production runtime rejects
+    // Windows rather than treating a successful chmod/open mode as privacy.
+    if(process.platform!=='win32' && ((stat.mode & 0o777)!==0o600 ||
+      (typeof process.getuid==='function' && stat.uid!==process.getuid())))invalid();
+  }
   catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
 }
+/** Lexical boundary used before ANY file creation. Explicit styles allow the
+ * same production predicate to be tested with Windows paths on a POSIX host.
+ * Only canonical local paths are accepted; UNC/device namespaces are excluded.
+ */
+export function accountStorePathIsContained(path:string,root:string,style:'posix'|'win32'=process.platform==='win32'?'win32':'posix'):boolean {
+  const api=style==='win32'?win32:posix;
+  const canonical=(value:string)=>{
+    if(typeof value!=='string' || !api.isAbsolute(value) || api.resolve(value)!==value || /[\x00-\x1f\x7f]/.test(value))return false;
+    if(style==='win32' ? !/^[A-Za-z]:\\/.test(value) : value.includes('\\'))return false;
+    const parts=value.slice(style==='win32'?3:1).split(/[\\/]/);
+    return parts.every(part=>!!part && part!=='.' && part!=='..' && !part.includes(':') &&
+      (style!=='win32' || (!/[. ]$/.test(part) && !/^(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|$)/i.test(part))));
+  };
+  if(!canonical(root) || !canonical(path) || root===api.parse(root).root)return false;
+  const inside=api.relative(root,path);
+  return !!inside && !api.isAbsolute(inside) && !inside.split(/[\\/]/).some(part=>part==='..');
+}
 function safePath(path:string,root:string) {
-  if(!isAbsolute(path) || !isAbsolute(root) || resolve(root)===parse(root).root || resolve(root)!==root || resolve(path)!==path)invalid();
-  const inside=relative(root,path);
-  if(!inside || inside==='..' || inside.startsWith('../') || isAbsolute(inside))invalid();
+  if(!accountStorePathIsContained(path,root))invalid();
   if(realpathSync(root)!==root || !lstatSync(root).isDirectory() || realpathSync(dirname(path))!==dirname(path))invalid();
   for(const suffix of ['','-wal','-shm','-journal'])safeLeaf(path+suffix);
 }
