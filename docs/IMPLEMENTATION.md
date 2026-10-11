@@ -1,8 +1,8 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
-## VERORY 그래프 검증과 내부 테스트 v24 준비 — 2026-10-11
+## VERORY 그래프 검증과 내부 테스트 v24 게시 — 2026-10-11
 
-기존 ai-cost-telemetry 그래프 변경을 보존해 시간별/누적 추정 비용, 호출·실패·재시도·이상 시각, 원화 환율 가정과 원장 관측 표시를 보완했다. 최종 타입 검사 및 관련 12 suite / 113 tests 통과. Play Console의 내부 트랙·최대 업로드 코드 23을 확인해 후보를 24 / 1.0.0-beta.5-play.12로 올렸다. signed build와 게시 결과는 [실행 기록](VERORY_INTERNAL_RELEASE_2026-10-11.md)에 갱신한다. 기존 gcloud Play 403 원인은 ACCESS_TOKEN_SCOPE_INSUFFICIENT. 콘솔은 기존 로그인으로 접근 가능하며 API scope 변경은 수행하지 않았다. Render Logs·실제 원장은 아직 읽지 못했으므로 감시 활성화가 아니다. [운영 점검 방법·그래프 한계](VERORY_AI_CALL_MONITOR_2026-10-11.md).
+기존 ai-cost-telemetry 그래프 변경을 보존해 시간별/누적 추정 비용, 호출·실패·재시도·이상 시각, 원화 환율 가정과 원장 관측 표시를 보완했다. 최종 타입 검사 및 관련 12 suite / 113 tests 통과. Play Console의 내부 트랙·최대 업로드 코드 23을 확인해 후보를 24 / 1.0.0-beta.5-play.12로 올렸다. 기존 서명으로 로컬 AAB를 빌드해 내부 트랙 v24 게시를 완료했고 콘솔의 내부 테스터 제공 상태를 확인했다. 허용 전체 84 suite / 861 PASS / 4 기존 실패 / 2 skip, 신규 assertion 실패 0이며 단일 native 종료 재검증 후 미해결 infrastructure failure 0이다. Gateway는 배포하지 않았고 운영 감시는 비활성이다. [AAB·artifact·게시 증거와 정확한 차단 단계](VERORY_INTERNAL_RELEASE_2026-10-11.md). 기존 gcloud Play 403 원인은 ACCESS_TOKEN_SCOPE_INSUFFICIENT. 콘솔은 기존 로그인으로 접근 가능하며 API scope 변경은 수행하지 않았다. Render Logs·실제 원장은 아직 읽지 못했으므로 감시 활성화가 아니다. [운영 점검 방법·그래프 한계](VERORY_AI_CALL_MONITOR_2026-10-11.md).
 
 
 ## VERORY AI 호출 로컬 관측 2026-10-11

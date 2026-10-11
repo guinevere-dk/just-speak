@@ -1,15 +1,70 @@
 # VERORY 내부 테스트 실행 기록 — 2026-10-11
 
-현재 단계: v24 후보 빌드 전. 게시 완료 기록은 후속 검증 후 갱신한다.
+Google Play **내부 테스트 게시 완료**. 운영 데이터 연결·감시 활성화·Gateway 배포는 **미완료**다.
 
-- 작업 브랜치: codex/ai-cost-telemetry; 시작 HEAD: 5b37cfeda3af80ac582aeacd565f9e72a470e526.
-- Play Console의 현재 내부 트랙: 23 (1.0.0-beta.5-play.11), 내부 테스터에게 제공됨.
-- 전체 업로드 App Bundle 최대 versionCode: 23. 새 후보: 24 / 1.0.0-beta.5-play.12.
-- 기존 v23 AAB는 업로드하지 않음. 기존 upload certificate 및 package com.justspeak.app 유지.
-- 짧은 로컬 native staging 절차: 환경변수 ORG_GRADLE_PROJECT_veroryNativeBuildStagingDirectory=C:\Temp\v24telemetry 설정 뒤 scripts/buildAndroidPlayBundle.ps1 실행. 기존 dpapi 서명 wrapper는 비밀값을 출력하지 않으며 AAB JAR 서명과 기존 SHA-256 정책을 확인한다. EAS/유료 클라우드 빌드 없음.
-- Gateway는 별도 서비스. 기록상 대상 just-speak-beta-gateway / srv-dapr62s9v7es739l8ejg / Singapore / 단일 instance / 기존 /var/data/just-speak/gateway.sqlite. 현재 운영 대상·mode·deployed revision·repo/build procedure는 인증된 콘솔에서 확인하지 못했다. 이 상태에서 임의 deploy하지 않는다.
-- 운영 데이터 연결과 반복 점검 경계: [모니터 실행 기록](VERORY_AI_CALL_MONITOR_2026-10-11.md).
-- 최종 타입 PASS. 관련 12 suite / 113 tests PASS.
-- 허용 범위 전체 회귀: 초기 실행 84 suite / 861 PASS / 4 기존 실패 / 2 skip / native infrastructure failure 0. 최종 버전 변경 뒤 전체 재실행 결과를 갱신한다.
-- 기존 실패 4개는 저장된 baseline의 이름·정규화 assertion 원인과 모두 일치: feedbackRevealPolish09E의 320/411/840 layout 문자열 3개 및 undefined의 reference document 부재 1개. 제외 6 suite: stage1Runner, targetedRetestPrep, qwenRetest, localApiEnv, durableAudioExport, stage2Runner. 기본 인증파일·과거 개인 오디오 접근 때문에 제외; 유료 네트워크 테스트를 실행하지 않는다.
-- Expo install --check PASS (offline 검사의 신뢰도 경고 포함). expo-doctor 20/21; non-CNG native/app.json 동기화 경고 1개. prebuild나 보안/환경 변경으로 경고를 숨기지 않음.
+기존 `codex/ai-cost-telemetry` worktree의 시작 HEAD 5b37cfeda3af80ac582aeacd565f9e72a470e526와 미커밋 그래프 9파일을 이어서 검토했다. 원래 Documents checkout의 소스·미커밋 자료는 reset/덮어쓰기하지 않았다. 모델·프롬프트·재시도·차감·계정 삭제·보존 정책도 변경하지 않았다.
+
+## 실제 내부 게시
+
+| 항목 | 확인 결과 |
+| --- | --- |
+| package | com.justspeak.app |
+| 기존 트랙/업로드 최대 코드 | 23 / 1.0.0-beta.5-play.11, 기존 내부 테스터에게 제공 중 |
+| 새 versionCode / versionName | **24 / 1.0.0-beta.5-play.12** |
+| 최종 콘솔 상태 | **내부 테스터에게 제공됨**, 트랙 활성, 최신 출시 버전 24 |
+| 콘솔 게시 시각 | 2026-10-11 11:56 Asia/Seoul |
+| 검토 표시 | 검토되지 않음 (내부 테스트 콘솔 표시) |
+| release ID | 12; internal track ID 4700984984265510346 |
+| 소스 commit | 2c7e5c970cdf95a587178ed988dee1d6b2ada609 |
+| 고정 AAB | .local-beta/review-release/VERORY-internal-v24-2c7e5c9.aab |
+| 크기 | 55,044,018 bytes |
+| AAB SHA-256 | 22737B0903D0CF22906E4EC9226DB1AE2ABDB65E3E210DE176CE2B25273B21ED |
+| 기존 업로드 certificate SHA-256 | E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0 |
+| debuggable | false |
+
+[확인한 내부 트랙](https://play.google.com/console/u/0/developers/5516672297480411452/app/4973768779653733615/tracks/4700984984265510346?tab=releases). `.local-beta/review-release/play-internal-v24.jpg`와 identity.json에 비밀 없는 게시 증거를 보존했다. App Bundle 준비와 게시를 구분하여 기록했고, v23 후보는 업로드하지 않았다. 신규 Play scope/키·권한 변경 없이 기존 Console 로그인으로 수행했다. 공개 출시나 기존 사용자 edit 삭제는 하지 않았다.
+
+Play 업로드·검증이 새 AAB를 정확히 24/play.12로 인식했다. 전화/태블릿 등 지원 기기의 감소·증가는 0이다. 비차단 경고 1개는 R8/proguard 가독화 파일 부재이며 이 작업에서 난독화 설정을 바꾸지 않았다. 실제 Play 기기의 설치·LIVE AI 실행은 이번 작업에서 수행하지 않았다. 유료 AI 테스트는 0이다.
+
+짧은 로컬 빌드 절차:
+
+```powershell
+$env:ORG_GRADLE_PROJECT_veroryNativeBuildStagingDirectory='C:\Temp\v24telemetry'
+./scripts/buildAndroidPlayBundle.ps1
+```
+
+기존 성공한 native staging 옵션과 외부 DPAPI upload-signing wrapper를 사용했다. offline Gradle, JAR 서명, 기존 certificate policy, package/version/debuggable 검증을 통과했다. immutable AAB 복사본 hash도 원본과 일치한다. client bundle 검사에서 발급된 sk-proj/sk-svcacct/jmb 패턴 없음, root .env 파일 0, 기존 HTTPS Gateway URL 존재를 확인했다. EAS·유료 클라우드 빌드·새 인증정보 생성 없음.
+
+## Gateway와 운영 연결
+
+Gateway artifact `056e5f2a23ed25ea74650ca99866588bcd9189f6a02db0944132a53aec437ac7`, 70 files, sourceRevision=2c7e5c970cdf95a587178ed988dee1d6b2ada609. 로컬 Node 24.15.0 / better-sqlite3 13.0.3 / payload hash / 메모리 SQLite 검사를 통과했다. Render Linux/Node 24.21.0 환경의 빌드·실행 검사는 미실행이다. `dist/beta-gateway/<artifactId>` 준비와 운영 deploy를 구분한다.
+
+기록상 기존 대상은 just-speak-beta-gateway / srv-dapr62s9v7es739l8ejg / Singapore / 단일 instance / 기존 /var/data/just-speak/gateway.sqlite다. 과거 배포 문서는 mobile repository의 p1-ai-quality-spike branch 직접 배포를 기록하며, artifact 준비 runbook은 별도 private artifact repository 및 immutable commit 수동 배포를 설명한다. 현재 적용된 repo/branch/build/start command·runtime mode·deployed revision·기존 disk·다른 서비스와의 공유 여부를 인증된 콘솔에서 확인하지 못했다. 따라서 어느 절차도 임의로 선택하거나 운영에 배포하지 않았다.
+
+실제 Render Logs·차감 원장은 아직 읽지 못했다. RENDER_API_KEY/RENDER_API_TOKEN 또는 CLI가 제공되지 않았고 기존 Dashboard가 로그인 화면이다. 자동 승인 검토가 로그인 버튼 클릭을 불확실한 인증 동작으로 거절했고 사용자의 직접 기존 로그인 완료를 기다린다. 기존 인증 기반 읽기 외에 새 키/권한/외부 전송을 만들지 않았다. 공개 health 200을 운영 계측 근거로 사용하지 않았다. **운영 감시 비활성; 마지막 실제 운영 데이터 시각 미확인**이다.
+
+현재 Play API의 안전한 실제 오류는 HTTP403/code403/PERMISSION_DENIED/ACCESS_TOKEN_SCOPE_INSUFFICIENT/googleapis.com이다. 임시 edit 생성 요청이 거부되어 새 edit는 생성되지 않았다. API enabled/app permission/package 문제까지는 이 응답으로 판단할 수 없다. 사용자는 이후 scope 추가 재인증을 승인했지만 Console 접근이 성공해 추가 인증 범위 변경을 실행할 필요가 없었다.
+
+남은 정확한 단계: Render 기존 계정 직접 로그인 → 해당 service identity/현재 mode/revision/repo/build/start/disk/테스트 영향 확인 → 기존 Logs의 실제 비용 이벤트와 readonly 원장 COUNT 읽기 → 대상이 확정된 기존 VERORY 테스트 Gateway에 검증 artifact의 승인된 수동 배포 절차 적용 → 유료 테스트 호출 없이 운영에서 발생하는 새 이벤트의 source/mode/version/freshness 재확인. 지속 읽기에 기존 인증 지원이 없어서 새 자격증명·권한 확대·새 외부 전송이 필요하면 해당 단계만 별도 승인받는다.
+
+## 최종 검증
+
+| 검사 | 결과 |
+| --- | --- |
+| TypeScript --noEmit | PASS |
+| 관련 회귀 | 12 suite / 113 PASS / 0 fail / 0 skip |
+| 허용 범위 전체 | 84 suite / 861 PASS / 4 기존 실패 / 2 skip |
+| 신규 assertion 실패 | 0; 기존 4개의 이름·정규화 원인 모두 저장된 baseline과 일치 |
+| Native 프로세스 종료 | practiceAnalysisDiagnostics 1건, 같은 소스의 단독 재실행 12 PASS / exit 0; 최종 미해결 infrastructure failure 0 |
+| 제외 | stage1Runner, targetedRetestPrep, qwenRetest, localApiEnv, durableAudioExport, stage2Runner 6 suite (기본 인증파일/과거 개인 오디오 접근) |
+| Expo install --check | PASS; offline validation 신뢰도 경고 |
+| Expo doctor | 20/21; 기존 non-CNG native/app.json 동기화 경고 1개 |
+| diff --check | PASS |
+| 모바일/데스크톱 그래프 | 390×844 / 1280×1000; 가로 overflow 없음, 보이는 SVG 3개, 합성/누락/단절/원화 가정 표기 확인 |
+| 미실행 | 유료 AI 테스트, 실기기 Play v24 설치/E2E, Render Linux deploy/runtime/로그/원장 검증 |
+
+기존 실패는 feedbackRevealPolish09E의 320/411/840 레이아웃 문자열 assertion 3개와 tests/server/blindFeedbackComparison08H.test.ts의 docs/피드백_Sample.md reference document 부재 1개다. 실제 UI 신규 실패로 분류하지 않는다. 이전 전체 963 PASS/11 fail 기록을 이번 전체 실행 결과로 주장하지 않는다.
+
+그래프의 공식 요금·시간 구간·원화 가정·영수증/원장 구분과 dot의 안전한 반복 명령·필요 환경·15분 freshness 경계는 [모니터 점검 방법](VERORY_AI_CALL_MONITOR_2026-10-11.md)의 승인된 후속 작업 절을 따른다. 현재 반복 경로는 기존 인증된 Console에서 선별한 메모리 JSONL의 수동 snapshot이며 지속 자동 감시 연결이 아니다.
+
+화면 증거: .local-beta/review-graphs/demo.html, desktop.jpg, mobile.jpg는 **합성 데모**다. disconnected.html/disconnected.jpg는 현재 운영 데이터를 확보하지 못한 상태이며 0원/정상으로 표시하지 않는다. 이 로컬 증거는 Git에 원시 이벤트·음성·비밀정보를 새로 저장하지 않는다.

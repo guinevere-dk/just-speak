@@ -118,3 +118,5 @@ $selectedCostJsonLines | node -r ts-node/register scripts/costMonitor.ts --from 
 보고 생성 시각(lastCheckAt), 마지막 데이터(lastDataAt), 마지막 live 제출(lastLiveDataAt)을 각각 확인한다. 기준 15분을 넘은 데이터는 stale이며 unknown coverage/빈 구간/모드 미확인을 정상으로 바꾸지 않는다. 서비스가 성공 응답을 반환해도 이벤트가 없으면 운영 비용 연결은 미확인이다.
 
 화면 검증: In-app Browser desktop 1280×1000 및 mobile 390×844; 실제 viewport의 scrollbar 제외 clientWidth/scrollWidth는 각각 1265/1265, 375/375이며 보이는 그래프 3개. 합성/관측 없음/비용 미확인/단절 표기를 확인했다. `.local-beta/review-graphs/demo.html`, disconnected.html, desktop.jpg, mobile.jpg는 비공개 로컬 증거이고 합성 화면은 실제 운영 데이터가 아니다.
+
+최종 내부 게시 결과: v24 / 1.0.0-beta.5-play.12, 내부 테스터에게 제공됨, 2026-10-11 11:56 KST. 최종 관련 12 suite / 113 PASS; 허용 전체 84 suite / 861 PASS / 4 기존 실패 / 2 skip, 신규 assertion 실패 0. Windows native 종료 1건은 해당 12-test suite를 별도 프로세스로 재실행해 PASS/exit 0을 확인했다. 남은 infrastructure failure 0. Gateway artifact는 오프라인 검증까지만 완료했고 운영 배포·운영 데이터 읽기·감시 활성화는 미완료다. 실제 게시 증거와 source/AAB/artifact SHA는 내부 출시 실행 기록을 따른다.
