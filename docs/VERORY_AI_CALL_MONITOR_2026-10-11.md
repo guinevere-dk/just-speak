@@ -130,3 +130,11 @@ readonly 원장 COUNT는 from `2026-10-10T03:35:54.376Z`, until/checkedAt `2026-
 현재 배포에 compiled ledger script가 없으므로 기존 Web Shell에서 manifest-selected artifact의 `better-sqlite3`만 직접 require하고 DB를 readonly/fileMustExist/query_only로 열어 기존 COUNT 쿼리만 수행했다. 환경 전체 출력이나 process secrets 조회는 하지 않는다. dot은 기존 로그인된 Console의 Logs 검색 및 Web Shell에서 같은 숫자 집계를 재실행할 수 있다. 자동 수집/API 인증은 아직 없으며 브라우저 세션·토큰을 추출하지 않는다. 인증이 만료되면 사용자 직접 기존 로그인으로 복구한다.
 
 운영 로그에는 12:33–12:34 KST Play Integrity UNEVALUATED / PACKAGE_MISMATCH 거절이 관측됐다. 공급사 AI 비용 이벤트가 아니므로 비용 폭주/실패율에 넣지 않는다. 보안 verdict 정책을 바꾸지 않는다. 현재 LIVE 서비스의 계측 교체안·짧은 중단 영향·정확한 source/artifact는 [출시 후속 실행 기록](VERORY_INTERNAL_RELEASE_2026-10-11.md)의 최신 절을 따른다.
+
+현재 legacy 배포에서 실제 성공한 원장 반복 명령 (기존 인가된 Render Web Shell 전용; node/compiled artifact/better-sqlite3/기존 disk 필요):
+
+```sh
+node -e 'const fs=require("fs"),path=require("path");try{const root=fs.readFileSync("dist/beta-gateway-selected","utf8").trim(),Database=require(path.resolve(root,"node_modules/better-sqlite3")),db=new Database("/var/data/just-speak/gateway.sqlite",{readonly:true,fileMustExist:true}),until=new Date().toISOString(),from=new Date(Date.now()-86400000).toISOString();db.pragma("query_only = ON");const row=db.prepare("SELECT COUNT(*) AS count FROM beta_feedback_receipts WHERE completed_at >= ? AND completed_at < ?").get(from,until);console.log(JSON.stringify({event:"cost_monitor_ledger",count:row.count,from,until,checkedAt:until,modeScope:"mixed_or_unknown"}));db.close();}catch{console.log("READ_DIAGNOSTIC_FAILED");process.exitCode=1;}'
+```
+
+로컬 monitor CLI의 from/until을 이 JSON의 값과 정확히 맞춘다. compiled script가 검증 배포된 이후에는 앞서 기록한 `node app/scripts/costLedgerSummary.js --from ... --until ...` 명령을 사용한다. 두 방식 모두 새 DB/개인 행 조회/AI 호출이 없다. `.local-beta/render-read/actual-summary.jpg`에서 실제 원장 0건과 비용·호출·신선도 미확인 표기를 확인했다. 원장 snapshot 조회 시각은 12:35:54 KST이며 15분 이후 오래된 조회다.
