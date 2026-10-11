@@ -1,0 +1,20 @@
+{
+  "implementationSource": "ba41d530405fbda46cf72a661240a7220728b882",
+  "installedCandidate": {"versionCode": 29, "versionName": "1.0.0-beta.5-dev.auth.4", "sameDebugSignatureVerified": true, "installSucceeded": true},
+  "apk": {"bytes": 155701174, "sha256": "0f96a05732e8f9438ca6878ea5028c1a2a3eb2c1ec5d08bac46483fc160ebdb7"},
+  "checks": {"typecheck": "pass", "jestSuites": 124, "jestPassed": 1530, "jestSkipped": 2, "jestFailed": 0, "jestExitCode": 0, "androidOfflineBuild": "pass"},
+  "observedAt": "2026-10-11T10:42:07.597Z",
+  "shellExecution": "success",
+  "adbExecution": "success",
+  "coldRestart": "success",
+  "state": {"phase": "guest_connection_decision", "firebaseAuthenticatedConfirmed": true, "emailVerifiedConfirmed": true, "sdkForcedTokenRefreshConfirmedByController": true, "vaultInitializationError": false, "safeError": null, "guestLearningRecordUnits": 8, "connectOptionVisible": true, "keepGuestOptionVisible": true, "requiresHumanDecision": true},
+  "earlierPreLoginPreservationQa": {"visibleNoteFamilyCards": 7, "visibleVocabularyRows": 6, "sameMetricAsGuestLearningRecordUnits": false},
+  "accountIdentifiersOrCredentialsOutput": false,
+  "privateScreenshotTaken": false,
+  "guestOwnershipChoicePerformed": false,
+  "logoutPerformed": false,
+  "privateUploadPerformed": false,
+  "aiOrPaymentInvoked": false,
+  "stagingAccountAuthorityConnected": false,
+  "runtimeConfigOrOAuthPermissionChanged": false
+}
