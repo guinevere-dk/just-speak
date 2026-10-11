@@ -187,13 +187,19 @@ export class BetaStore {
   globalUsage() { return this.count('global','all'); }
   /** Commit synchronously immediately before dispatch. No await between admission and increment. */
   reserve(id: string, operation: BetaOperation, requestId: string, config: BetaSafetyConfig): void {
+    this.reserveWithParticipation(id,operation,requestId,config,()=>this.participation.assertActive(id));
+  }
+  reserveAccount(id:string,operation:BetaOperation,requestId:string,config:BetaSafetyConfig,assertAccountParticipation:()=>void):void {
+    this.reserveWithParticipation(id,operation,requestId,config,assertAccountParticipation);
+  }
+  private reserveWithParticipation(id:string,operation:BetaOperation,requestId:string,config:BetaSafetyConfig,assertParticipation:()=>void):void {
     this.db.transaction(() => {
       const startedAt = this.now().toISOString(), day = startedAt.slice(0,10);
       const token = this.db.prepare('SELECT * FROM beta_tokens WHERE id = ?').get(id) as BetaToken | undefined;
       if (!token) throw new GatewayError('AUTH_INVALID');
       if (token.revoked_at) throw new GatewayError('AUTH_REVOKED');
       this.assertSessionActive(id);
-      this.participation.assertActive(id);
+      assertParticipation();
       const bucket = operation === 'transcription' ? 'asr' : 'llm';
       const limit = bucket === 'asr' ? Math.min(config.perTokenDailyAsr, token.asr_limit ?? config.perTokenDailyAsr)
         : Math.min(config.perTokenDailyLlm, token.llm_limit ?? config.perTokenDailyLlm);

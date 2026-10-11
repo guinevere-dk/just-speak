@@ -3,6 +3,7 @@ import { vaultFixture, accountA, accountB } from './fixture';
 import { createVaultDatabase } from '../../src/accounts/learningAccess';
 import { VaultAccountController } from '../../src/accounts/vaultAccountController';
 import type { AuthProvider, AuthenticatedAccount } from '../../src/accounts/authProvider';
+import {AccountAuthError} from '../../src/accounts/authProvider';
 import { getAnswerItems, getDefaultPracticeScript } from '../../src/data/answerLearning';
 import { getAudioAssetById, getLearningRecordById } from '../../src/data/repository';
 import { getFeedbackRevealState } from '../../src/services/feedbackRevealService';
@@ -12,18 +13,36 @@ import { GatewayTransport } from '../../src/ai/adapters/gatewayTransport';
 
 let f:Awaited<ReturnType<typeof vaultFixture>>;
 let controller:VaultAccountController;
-const a={...accountA,email:'synthetic-a@example.invalid'},b={...accountB,email:'synthetic-b@example.invalid'};
+const a={...accountA,email:'synthetic-a@example.invalid',emailVerified:true,providers:['password']},b={...accountB,email:'synthetic-b@example.invalid',emailVerified:true,providers:['password']};
 function authFixture(configured=true) {
   let account:AuthenticatedAccount|null=null;let next:AuthenticatedAccount=a;
   const listeners=new Set<(account:AuthenticatedAccount|null)=>void>();
   const auth:AuthProvider={configured:jest.fn(async()=>configured),current:jest.fn(async()=>account),
     signInEmail:jest.fn(async()=>account=next),signInGoogle:jest.fn(async()=>account=next),signOut:jest.fn(async()=>{account=null;}),
+    signUpEmail:jest.fn(async()=>account=next),sendEmailVerification:jest.fn(async()=>{}),reloadCurrent:jest.fn(async()=>account),sendPasswordResetEmail:jest.fn(async()=>{}),
+    reauthenticateEmail:jest.fn(async()=>account=next),linkGoogle:jest.fn(async()=>account=next),
     getIdToken:jest.fn(async()=> 'synthetic-token'),onAuthChanged:listener=>{listeners.add(listener);return()=>{listeners.delete(listener);};}};
   return {auth,choose:(value:AuthenticatedAccount)=>{next=value;},emit:(value:AuthenticatedAccount|null)=>{account=value;listeners.forEach(l=>l(value));}};
 }
 beforeEach(async()=>{f=await vaultFixture();});
 afterEach(async()=>{controller?.dispose();f.close();});
 function start(auth:AuthProvider,cleanup=async()=>{}) {return controller=new VaultAccountController(f.storage.registry,f.coordinator,auth,cleanup);}
+
+test('unverified signup cannot claim guest records or issue AI credentials; explicit refresh requires a later ownership decision',async()=>{
+  const provider=authFixture();provider.choose({...a,emailVerified:false});start(provider.auth);await controller.restore();const before=await f.snapshot(),hash=f.hash();
+  await controller.signUpEmail('synthetic@example.invalid','synthetic-input');expect(controller.snapshot().phase).toBe('verification');expect(controller.snapshot().session).toBeNull();
+  expect(await f.storage.registry.account(a)).toBeNull();await expect(controller.getIdToken()).rejects.toThrow('AUTH_REQUIRED');expect(provider.auth.getIdToken).not.toHaveBeenCalled();
+  await controller.sendEmailVerification();expect(provider.auth.sendEmailVerification).toHaveBeenCalledTimes(1);
+  provider.auth.reloadCurrent=jest.fn(async()=>{provider.emit(a);return a;});await controller.reloadVerification();
+  expect(controller.snapshot().phase).toBe('connection');expect(await f.storage.registry.account(a)).toBeNull();
+  await controller.logout();expect((await controller.snapshot().session!.learning.getAnswerItems())[0].id).toBe('baseline');expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);
+});
+test('cancelled Google sign-in recovers the same guest scope; password reset never claims data',async()=>{
+  const provider=authFixture();start(provider.auth);await controller.restore();const hash=f.hash();
+  provider.auth.signInGoogle=jest.fn(async()=>{throw new AccountAuthError('AUTH_CANCELLED');});
+  await expect(controller.signInGoogle()).rejects.toMatchObject({code:'AUTH_CANCELLED'});expect(controller.snapshot()).toMatchObject({phase:'ready',account:null,authError:'AUTH_CANCELLED'});
+  await controller.sendPasswordResetEmail('synthetic@example.invalid');expect(await f.storage.registry.account(a)).toBeNull();expect(f.hash()).toBe(hash);
+});
 
 test('unconfigured provider preserves guest practice and scoped UI rejects all arbitrary SQL',async()=>{
   const provider=authFixture(false);start(provider.auth);await controller.restore();

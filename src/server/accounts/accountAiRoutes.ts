@@ -8,9 +8,10 @@ import {validateTranscriptionOutput,validateAnswerGenerationOutput,validatePract
 import type {AccountSessionService,AccountRequestAuthority} from './accountSessionService';
 import type {SqliteAllowanceLedger} from '../billing/allowanceLedger';
 import type {SqliteAccountAiResults} from './accountAiResults';
+import type {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 export interface AccountAiContext {
   operation:BetaOperation;safety:BetaSafetyConfig;
-  execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void)=>void):Promise<any>;
+  execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void)=>void,assertParticipation:()=>void):Promise<any>;
 }
 const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_:-]{1,128}$/.test(v);
 const canonical=(v:any):any=>Buffer.isBuffer(v)?createHash('sha256').update(v).digest('hex'):Array.isArray(v)?v.map(canonical)
@@ -18,7 +19,7 @@ const canonical=(v:any):any=>Buffer.isBuffer(v)?createHash('sha256').update(v).d
 const digest=(v:any)=>createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
 /** Mounted only with verified account/purchase authority and explicit encrypted result store.
  * ASR + one final generation/analysis share one reservation. No client success/grant authority. */
-export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allowances:SqliteAllowanceLedger;results:SqliteAccountAiResults;
+export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allowances:SqliteAllowanceLedger;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
   refreshAllowance(authority:AccountRequestAuthority):Promise<void>}){
   return async(req:IncomingMessage,res:ServerResponse,ctx:AccountAiContext)=>{
     const controller=new AbortController(),cancel=()=>controller.abort(),onClose=()=>{if(!res.writableEnded)cancel();};
@@ -33,6 +34,8 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       if(!['answer_generation','practice_analysis'].includes(final as string)||(ctx.operation!=='transcription'&&ctx.operation!==final))throw new GatewayError('INVALID_REQUEST');
       authority=await Promise.race([deps.accounts.authenticate(req.headers.authorization,session,token,controller.signal),timeout]);
       const p=authority.principal;account=p.account.identity.accountId;
+      const assertParticipation=()=>{authority!.assertCurrent();deps.participation.assertActive(p);};
+      assertParticipation();
       const type=req.headers['content-type']??'',audio=ctx.operation==='transcription',max=audio?ctx.safety.maxAudioBytes+16384:ctx.safety.maxJsonBytes;
       if(req.headers['content-encoding']||(audio?!/^multipart\/form-data(?:\s*;|$)/i.test(type):!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(type)))throw new GatewayError('UNSUPPORTED_MEDIA');
       if(req.headers['content-length']&&Number(req.headers['content-length'])>max)throw new GatewayError('REQUEST_TOO_LARGE');
@@ -62,7 +65,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
         authority!.assertCurrent();deps.allowances.assertReserved(p,job!);
         if(!deps.results.claim(account!,job!,p.account.session.sessionId,final as BetaOperation,ctx.operation,fingerprint))throw Error('ACCOUNT_RESULT_PENDING');claimed=true;
         safetyAdmission();dispatch=true;
-      }),timeout]);
+      },assertParticipation),timeout]);
       const valid=ctx.operation==='transcription'?validateTranscriptionOutput(output):ctx.operation==='answer_generation'?validateAnswerGenerationOutput(output,input):validatePracticeAnalysisOutput(output,input);
       if(!valid.valid||output.status!=='ready'){
         deps.results.fail(account,job,ctx.operation);deps.allowances.releaseUndispatched(account,job);throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
@@ -73,7 +76,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
         await Promise.race([deps.refreshAllowance(authority),timeout]);authority.assertCurrent();
         const retained=deps.results.recover(account,job,ctx.operation);deps.allowances.complete(p,job,retained.resultId,retained.sha256);
       }
-      authority.assertCurrent();send(200,output);
+      assertParticipation();send(200,output);
     }catch(error){
       // Safety admission reports definite pre-dispatch failure; unknown provider errors/timeouts keep reservations pending.
       if(account&&job&&claimed&&!retained&&error instanceof GatewayError&&((!dispatch&&['DAILY_QUOTA_EXCEEDED','BETA_CONSENT_REQUIRED','AUTH_REVOKED','AUTH_EXPIRED'].includes(error.code))||error.code==='INVALID_UPSTREAM_OUTPUT')){

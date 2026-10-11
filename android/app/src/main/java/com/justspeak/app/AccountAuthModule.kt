@@ -25,6 +25,8 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.GoogleAuthProvider
 import java.util.concurrent.Executor
 
@@ -95,6 +97,10 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     putString("issuer", "https://securetoken.google.com/$projectId")
     putString("subject", user.uid)
     putString("email", user.email)
+    putBoolean("emailVerified", user.isEmailVerified)
+    putArray("providers", Arguments.createArray().apply {
+      user.providerData.map { it.providerId }.filter { it == "password" || it == "google.com" }.distinct().forEach { pushString(it) }
+    })
   }
   private fun emit(value: WritableMap?) {
     if (observers > 0 && !invalidated && context.hasActiveReactInstance())
@@ -114,7 +120,14 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     pendingSignIn = true
     return sdk
   }
-  private fun finishSignIn(sdk: FirebaseAuth, captured: Long, promise: Promise, successful: Boolean) {
+  private fun errorCode(error: Exception?): String = when ((error as? FirebaseAuthException)?.errorCode) {
+    "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL", "ERROR_EMAIL_ALREADY_IN_USE", "ERROR_CREDENTIAL_ALREADY_IN_USE", "ERROR_PROVIDER_ALREADY_LINKED" -> "AUTH_ACCOUNT_CONFLICT"
+    "ERROR_REQUIRES_RECENT_LOGIN" -> "AUTH_REAUTH_REQUIRED"
+    "ERROR_WEAK_PASSWORD" -> "AUTH_WEAK_PASSWORD"
+    "ERROR_TOO_MANY_REQUESTS" -> "AUTH_RATE_LIMITED"
+    else -> "AUTH_FAILED"
+  }
+  private fun finishSignIn(sdk: FirebaseAuth, captured: Long, promise: Promise, successful: Boolean, error: Exception? = null) {
     pendingSignIn = false
     googleCancellation = null
     if (captured != generation || invalidated) {
@@ -125,7 +138,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
       return
     }
     val user = sdk.currentUser
-    if (!successful || user == null || !allowed(user)) { reject(promise); return }
+    if (!successful || user == null || !allowed(user)) { reject(promise, errorCode(error)); return }
     observedUid = user.uid
     promise.resolve(identity(user))
     emit(identity(user))
@@ -150,19 +163,85 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     val captured = generation
     try {
       sdk.signInWithEmailAndPassword(email.trim(), password).addOnCompleteListener(executor) { task ->
-        finishSignIn(sdk, captured, promise, task.isSuccessful)
+        finishSignIn(sdk, captured, promise, task.isSuccessful, task.exception)
       }
     } catch (_: Exception) { finishSignIn(sdk, captured, promise, false) }
   }
-  @ReactMethod fun signInGoogle(promise: Promise) = onMain {
+  @ReactMethod fun signUpEmail(email: String, password: String, promise: Promise) = onMain {
+    if (email.isBlank() || email.length > 320 || password.length < 8) { reject(promise, "AUTH_WEAK_PASSWORD"); return@onMain }
+    val sdk = beginSignIn(promise) ?: return@onMain
+    val captured = generation
+    try {
+      sdk.createUserWithEmailAndPassword(email.trim(), password).addOnCompleteListener(executor) { task ->
+        finishSignIn(sdk, captured, promise, task.isSuccessful, task.exception)
+      }
+    } catch (error: Exception) { finishSignIn(sdk, captured, promise, false, error) }
+  }
+  private fun sameUser(sdk: FirebaseAuth, user: FirebaseUser, captured: Long): Boolean =
+    captured == generation && sdk.currentUser?.uid == user.uid && !pendingSignIn && !invalidated
+  @ReactMethod fun sendEmailVerification(promise: Promise) = onMain {
     val sdk = ready(promise) ?: return@onMain
+    val user = sdk.currentUser
+    if (user == null || !allowed(user)) { reject(promise, "AUTH_REQUIRED"); return@onMain }
+    if (pendingSignIn) { reject(promise, "AUTH_BUSY"); return@onMain }
+    val captured = generation
+    if (user.isEmailVerified) { promise.resolve(null); return@onMain }
+    user.sendEmailVerification().addOnCompleteListener(executor) { task ->
+      if (!sameUser(sdk, user, captured)) reject(promise, "AUTH_SESSION_STALE")
+      else if (task.isSuccessful) promise.resolve(null) else reject(promise, errorCode(task.exception))
+    }
+  }
+  @ReactMethod fun reloadCurrent(promise: Promise) = onMain {
+    val sdk = ready(promise) ?: return@onMain
+    if (pendingSignIn) { reject(promise, "AUTH_BUSY"); return@onMain }
+    val user = sdk.currentUser
+    if (user == null) { promise.resolve(null); return@onMain }
+    val captured = generation
+    user.reload().addOnCompleteListener(executor) { reload ->
+      if (!sameUser(sdk, user, captured)) reject(promise, "AUTH_SESSION_STALE")
+      else if (!reload.isSuccessful) reject(promise, errorCode(reload.exception))
+      else user.getIdToken(true).addOnCompleteListener(executor) { token ->
+        if (!sameUser(sdk, user, captured)) reject(promise, "AUTH_SESSION_STALE")
+        else if (token.isSuccessful && allowed(user)) promise.resolve(identity(user)) else reject(promise, "AUTH_REQUIRED")
+      }
+    }
+  }
+  @ReactMethod fun sendPasswordResetEmail(email: String, promise: Promise) = onMain {
+    val sdk = ready(promise) ?: return@onMain
+    if (email.isBlank() || email.length > 320) { reject(promise); return@onMain }
+    val captured = generation
+    sdk.sendPasswordResetEmail(email.trim()).addOnCompleteListener(executor) { task ->
+      if (captured != generation || invalidated) reject(promise, "AUTH_SESSION_STALE")
+      // Do not reveal whether an address exists.
+      else if (task.isSuccessful || (task.exception as? FirebaseAuthException)?.errorCode == "ERROR_USER_NOT_FOUND") promise.resolve(null)
+      else reject(promise, errorCode(task.exception))
+    }
+  }
+  @ReactMethod fun reauthenticateEmail(password: String, promise: Promise) = onMain {
+    val sdk = ready(promise) ?: return@onMain
+    val user = sdk.currentUser
+    val email = user?.email
+    if (user == null || email == null || password.isEmpty() || !user.providerData.any { it.providerId == "password" }) { reject(promise, "AUTH_REQUIRED"); return@onMain }
+    if (beginSignIn(promise) == null) return@onMain
+    val captured = generation
+    user.reauthenticate(EmailAuthProvider.getCredential(email, password)).addOnCompleteListener(executor) { task ->
+      finishSignIn(sdk, captured, promise, task.isSuccessful && sdk.currentUser?.uid == user.uid, task.exception)
+    }
+  }
+  @ReactMethod fun signInGoogle(promise: Promise) = onMain { google(promise, false) }
+  @ReactMethod fun linkGoogle(promise: Promise) = onMain { google(promise, true) }
+  private fun google(promise: Promise, link: Boolean) {
+    val sdk = ready(promise) ?: return
+    val original = sdk.currentUser
+    if (link && (original == null || !original.isEmailVerified)) { reject(promise, "AUTH_EMAIL_UNVERIFIED"); return }
+    if (link && (System.currentTimeMillis() - (original?.metadata?.lastSignInTimestamp ?: 0L) > 300_000L)) { reject(promise, "AUTH_REAUTH_REQUIRED"); return }
     val clientId = text("default_web_client_id")
     if (!enabled("verory_google_auth_enabled") || clientId == null || !clientId.endsWith(".apps.googleusercontent.com")) {
-      reject(promise, "AUTH_GOOGLE_NOT_CONFIGURED"); return@onMain
+      reject(promise, "AUTH_GOOGLE_NOT_CONFIGURED"); return
     }
     val activity = context.currentActivity
-    if (activity == null) { reject(promise); return@onMain }
-    if (beginSignIn(promise) == null) return@onMain
+    if (activity == null) { reject(promise); return }
+    if (beginSignIn(promise) == null) return
     val captured = generation
     val signal = CancellationSignal().also { googleCancellation = it }
     try {
@@ -179,8 +258,12 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
                 finishSignIn(sdk, captured, promise, false); return
               }
               val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
-              sdk.signInWithCredential(GoogleAuthProvider.getCredential(token, null))
-                .addOnCompleteListener(executor) { task -> finishSignIn(sdk, captured, promise, task.isSuccessful) }
+              val proof = GoogleAuthProvider.getCredential(token, null)
+              val task = if (link) original!!.linkWithCredential(proof) else sdk.signInWithCredential(proof)
+              task.addOnCompleteListener(executor) { result ->
+                if (link && sdk.currentUser?.uid != original?.uid) sdk.signOut()
+                finishSignIn(sdk, captured, promise, result.isSuccessful && (!link || sdk.currentUser?.uid == original?.uid), result.exception)
+              }
             } catch (_: Exception) { finishSignIn(sdk, captured, promise, false) }
           }
           override fun onError(error: GetCredentialException) {
@@ -196,6 +279,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     if (pendingSignIn) { reject(promise, "AUTH_BUSY"); return@onMain }
     val user = sdk.currentUser
     if (user == null || !allowed(user)) { reject(promise, "AUTH_REQUIRED"); return@onMain }
+    if (!user.isEmailVerified) { reject(promise, "AUTH_EMAIL_UNVERIFIED"); return@onMain }
     val captured = generation
     user.getIdToken(forceRefresh).addOnCompleteListener(executor) { task ->
       if (captured != generation || sdk.currentUser?.uid != user.uid || pendingSignIn || invalidated) reject(promise, "AUTH_SESSION_STALE")

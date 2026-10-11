@@ -3,6 +3,7 @@ import type { AuthenticatedAccount } from './authProvider';
 import { ServerAccountClient, ServerAccountClientDependencies } from './serverAccountClient';
 import type { BillingAccountClient } from '../commerce/billing/subscriptionClient';
 import type { AllowanceView } from '../commerce/billing/allowancePolicy';
+import {ACCOUNT_SERVICE_VERSION,AccountServiceView} from '../config/accountService';
 /** Account and install credentials remain in memory and are captured to one vault epoch.
  * A client response displays status only; the server owns all grants/AI admission. */
 export class AccountCommerceClient implements BillingAccountClient {
@@ -19,6 +20,13 @@ export class AccountCommerceClient implements BillingAccountClient {
   sessionKey(){try{this.vault.assertActive();return this.ready?this.sessionId:null;}catch{return null;}}
   async gatewayHeaders(){if(!this.sessionKey())throw Error('ACCOUNT_REQUIRED');return this.auth.headers();}
   async request<T>(path:'/api/v1/billing/status'|'/api/v1/billing/verify',body?:{purchaseToken:string}):Promise<T>{return this.json(path,body);}
+  private serviceView(raw:AccountServiceView):AccountServiceView{
+    if(!raw||raw.version!==ACCOUNT_SERVICE_VERSION||typeof raw.accepted!=='boolean'||raw.researchRequired!==false
+      ||(raw.accepted?(!Number.isSafeInteger(raw.acceptedAtMs)||raw.acceptedAtMs!<0||raw.acceptedAtMs!>(this.deps.now??Date.now)()):raw.acceptedAtMs!==null))throw Error('BILLING_UNAVAILABLE');
+    return {version:raw.version,accepted:raw.accepted,acceptedAtMs:raw.acceptedAtMs,researchRequired:false};
+  }
+  async serviceStatus(){return this.serviceView(await this.json<AccountServiceView>('/api/v1/account/service/status'));}
+  async acceptService(version:number){if(version!==ACCOUNT_SERVICE_VERSION)throw Error('ACCOUNT_SERVICE_VERSION_CHANGED');return this.serviceView(await this.json<AccountServiceView>('/api/v1/account/service/consent',{terms_version:version,accepted:true}));}
   async allowance():Promise<AllowanceView>{
     const raw=await this.json<AllowanceView>('/api/v1/billing/allowance');
     if(!raw||!['free','paid'].includes(raw.plan)||raw.total!==(raw.plan==='free'?3:33)||!Number.isSafeInteger(raw.remaining)||raw.remaining<0||raw.remaining>raw.total

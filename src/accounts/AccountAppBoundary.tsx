@@ -36,7 +36,7 @@ export function AccountAppBoundary({render}:{render:(session:VaultSession,accoun
 function ActiveAccountApp({controller,render}:{controller:VaultAccountController;render:(session:VaultSession,section:React.ReactNode,generation:number)=>React.ReactNode}) {
   const state=useSyncExternalStore(controller.subscribe,controller.snapshot);
   if(state.phase==='connection')return <GuestConnectionDialog key={state.generation} controller={controller} state={state}/>;
-  if(state.phase==='error')return <View style={ui.section}><Text style={ui.heading}>계정 상태를 확인하지 못했어요</Text><Text style={ui.body}>질문노트와 녹음은 삭제되지 않았어요.</Text><ActionButton label="다시 확인" onPress={()=>void controller.restore().catch(()=>{})}/></View>;
+  if(state.phase==='verification'||state.phase==='error')return <AccountSection controller={controller} state={state}/>;
   if(state.phase!=='ready'||!state.session)return <ActivityIndicator/>;
   return <AccountCommerceSection controller={controller} state={state} render={commerce=>render(state.session!,<><AccountSection controller={controller} state={state}/>{commerce}</>,state.generation)}/>;
 }

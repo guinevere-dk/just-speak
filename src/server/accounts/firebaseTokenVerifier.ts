@@ -102,6 +102,7 @@ export function firebaseTokenVerifierFromEnv(
         !allowedProviders.includes(firebase.sign_in_provider as string))
       throw new GatewayError('AUTH_INVALID');
     if (exp * 1000 <= timestamp) throw new GatewayError('AUTH_EXPIRED');
+    if(claims.email_verified!==true)throw new GatewayError('AUTH_EMAIL_UNVERIFIED');
     // No email/claim grant lookup, reviewer bypass or persisted bearer. The
     // service/store derives its own account key from verified issuer + UID.
     return Object.freeze({ issuer, subject: uid, provider: 'firebase', expiresAtMs: exp * 1000,

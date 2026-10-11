@@ -12,25 +12,28 @@ import {SubscriptionService} from '../../src/server/billing/subscriptionService'
 import {refreshAccountAllowance} from '../../src/server/billing/accountBillingRoutes';
 import {BillingLifecycleProcessor} from '../../src/server/billing/billingLifecycle';
 import {policy,playResponse,token} from '../helpers/billingFixtures';
+import {SqliteAccountServiceParticipation} from '../../src/server/accounts/accountServiceParticipation';
+import {ACCOUNT_SERVICE_VERSION} from '../../src/config/accountService';
+let participation:SqliteAccountServiceParticipation;
 let root:string,now:number,beta:BetaStore,accounts:SqliteAccountStore,service:AccountSessionService,ledger:SqliteAllowanceLedger,results:SqliteAccountAiResults;
 let server:Server,base:string,headers:Record<string,string>,issued:Awaited<ReturnType<AccountSessionService['exchange']>>,upstream:jest.Mock,safety:ReturnType<typeof mockSafetyConfig>;
 let subject:string,refresh:jest.Mock;
 const stop=async()=>{server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));};
 const start=async(enabled=true)=>{server=createGatewayServer({upstreamMode:'mock',store:beta,safety,accountSessions:service,onLog:()=>{},mockUpstream:(...args)=>upstream(...args),
-  accountAi:enabled?createAccountAiRoutes({accounts:service,allowances:ledger,results,refreshAllowance:refresh}):undefined});base=await listenLocalHttp(server);};
-const exchange=async()=>{const req='areq_'+randomUUID(),revision=service.challenge(headers.Authorization,req).revision;issued=await service.exchange(headers.Authorization,req,'fixture-id',revision);headers['X-Verory-Account-Session']=issued.sessionToken;};
+  accountParticipation:participation,accountAi:enabled?createAccountAiRoutes({accounts:service,allowances:ledger,results,participation,refreshAllowance:refresh}):undefined});base=await listenLocalHttp(server);};
+const exchange=async()=>{const req='areq_'+randomUUID(),revision=service.challenge(headers.Authorization,req).revision;issued=await service.exchange(headers.Authorization,req,'fixture-id',revision);headers['X-Verory-Account-Session']=issued.sessionToken;participation.accept(issued.principal,ACCOUNT_SERVICE_VERSION,true);};
 beforeEach(async()=>{
   root=mkdtempSync(join(tmpdir(),'verory-account-ai-'));now=Date.now();subject='fixture-A';
   beta=new BetaStore(join(root,'gateway.sqlite'),()=>new Date(now));accounts=new SqliteAccountStore(join(root,'accounts.sqlite'),root,()=>now);
   ledger=new SqliteAllowanceLedger(join(root,'allowances.sqlite'),root,()=>now);results=new SqliteAccountAiResults(join(root,'account-ai.sqlite'),root,Buffer.alloc(32,17),60000,()=>now);
+  participation=new SqliteAccountServiceParticipation(join(root,'account-service.sqlite'),root,()=>now);
   service=new AccountSessionService(accounts,{verify:async()=>({issuer:'https://securetoken.google.com/verory',subject,provider:'firebase',expiresAtMs:now+3600000,authenticatedAtMs:now-1000})},h=>beta.accountInstallProof(h),()=>now);
   const install='jmi_'+randomBytes(32).toString('base64url'),ch=beta.createPlayChallenge(install),credential=beta.completePlayBootstrap({challengeId:ch.challenge_id,installId:install,nonce:ch.nonce,packageName:PLAY_PACKAGE_NAME,certificateSha256:PLAY_APP_SIGNING_SHA256,versionCode:24}).credential;
-  const tokenId=beta.accountInstallProof('Bearer '+credential).tokenId;beta.participation.accept(tokenId,BETA_TERMS_VERSION,true);
   headers={Authorization:'Bearer '+credential,'X-Verory-Firebase-Token':'fixture-id','X-Verory-AI-Workflow':'answer_generation','Content-Type':'application/json'};await exchange();
   upstream=jest.fn(mockBetaUpstream);refresh=jest.fn(async(a)=>{a.assertCurrent();ledger.enroll(a.principal);});
   safety=mockSafetyConfig(beta.path);safety.requestsPerMinute=100;safety.perTokenConcurrency=3;safety.globalConcurrency=5;await start();
 });
-afterEach(async()=>{await stop();results.close();ledger.close();accounts.close();beta.close();rmSync(root,{recursive:true,force:true});});
+afterEach(async()=>{await stop();participation.close();results.close();ledger.close();accounts.close();beta.close();rmSync(root,{recursive:true,force:true});});
 const generate=(id='fixture-one',extra={})=>fetch(base+'/api/v1/generate-answer',{method:'POST',headers,body:JSON.stringify({...betaGenerationInput(),submissionId:id,...extra})});
 const balance=()=>ledger.status(issued.principal).remaining;
 const transcript=async(id='fixture-one')=>{
@@ -38,6 +41,14 @@ const transcript=async(id='fixture-one')=>{
   form.append('file',new Blob([Buffer.from([0,0,0,24,102,116,121,112,77,52,65,32])],{type:'audio/m4a'}),'fixture.m4a');
   const h={...headers};delete h['Content-Type'];return fetch(base+'/api/v1/transcribe',{method:'POST',headers:h,body:form});
 };
+
+test('ordinary verified account dispatches with service acceptance without beta/research consent; a fresh unaccepted account gets no grant',async()=>{
+  const installId=beta.accountInstallProof(headers.Authorization).tokenId,participationBefore=beta.participation.status(installId);expect(()=>beta.quality.status(installId)).toThrow(expect.objectContaining({code:'BETA_CONSENT_REQUIRED'}));
+  expect((await generate('ordinary-account')).status).toBe(200);expect(balance()).toBe(2);expect(beta.participation.status(installId)).toEqual(participationBefore);expect(()=>beta.quality.status(installId)).toThrow(expect.objectContaining({code:'BETA_CONSENT_REQUIRED'}));
+  subject='fixture-unaccepted';const req='areq_'+randomUUID(),revision=service.challenge(headers.Authorization,req).revision;issued=await service.exchange(headers.Authorization,req,'fixture-unaccepted-token',revision);headers['X-Verory-Account-Session']=issued.sessionToken;
+  const denied=await generate('unaccepted');expect(denied.status).toBe(403);expect(await denied.json()).toMatchObject({error_code:'ACCOUNT_SERVICE_CONSENT_REQUIRED'});
+  expect(()=>ledger.status(issued.principal)).toThrow('ACCOUNT_REQUIRED');expect(upstream).toHaveBeenCalledTimes(1);
+});
 test('actual HTTP flow charges once, restores lost success across reopen, rejects changed content and expires recovery',async()=>{
   const first=await generate();expect(first.status).toBe(200);const output=await first.json();expect(balance()).toBe(2);expect(upstream).toHaveBeenCalledTimes(1);
   await stop();results.close();ledger.close();results=new SqliteAccountAiResults(join(root,'account-ai.sqlite'),root,Buffer.alloc(32,17),60000,()=>now);ledger=new SqliteAllowanceLedger(join(root,'allowances.sqlite'),root,()=>now);await start();
@@ -97,10 +108,12 @@ test('server result storage encrypts synthetic payload; confirmed purchase revoc
 });
 test('account headers with missing mount fail closed; unchanged installation beta flow still succeeds',async()=>{
   await stop();await start(false);expect((await generate()).status).toBe(503);expect(upstream).not.toHaveBeenCalled();
+  beta.participation.accept(beta.accountInstallProof(headers.Authorization).tokenId,BETA_TERMS_VERSION,true);
   const response=await fetch(base+'/api/v1/generate-answer',{method:'POST',headers:{Authorization:headers.Authorization,'Content-Type':'application/json'},body:JSON.stringify(betaGenerationInput())});expect(response.status).toBe(200);expect(upstream).toHaveBeenCalledTimes(1);
 });
 test('direct account headers cannot bypass the research collection fence or change installation consent',async()=>{
   const tokenId=beta.accountInstallProof(headers.Authorization).tokenId;
+  beta.participation.accept(tokenId,BETA_TERMS_VERSION,true);
   const before=beta.quality.status(tokenId);
   expect((await fetch(base+'/api/v1/beta/status',{headers})).status).toBe(503);
   const consent=await fetch(base+'/api/v1/quality/consent',{method:'POST',headers,body:JSON.stringify({text_allowed:true,audio_allowed:true})});
@@ -118,7 +131,7 @@ test('real account AI HTTP refresh composes with the verified purchase ledger an
   try{
     ledger.enroll(authority.principal);
     await new SubscriptionService(policy,publisher,subscriptions,p=>authority.revalidate(p),(p,s)=>{authority.assertCurrent(p);ledger.reconcilePaid(p,s,s.allowancePeriodKey!);return undefined;},()=>now).verify(authority.principal,token);
-    refresh.mockImplementation(a=>refreshAccountAllowance({accounts:service,policy,publisher,subscriptions,allowances:ledger,now:()=>now},a));
+    refresh.mockImplementation(a=>refreshAccountAllowance({accounts:service,policy,publisher,subscriptions,allowances:ledger,participation,now:()=>now},a));
     expect((await generate('verified-paid')).status).toBe(200);expect(balance()).toBe(32);
     const calls=publisher.getSubscription.mock.calls.length;expect((await generate('verified-paid')).status).toBe(200);expect(publisher.getSubscription).toHaveBeenCalledTimes(calls);expect(upstream).toHaveBeenCalledTimes(1);
     const processor=new BillingLifecycleProcessor({policy,publisher,subscriptions,allowances:ledger,bindingForAccount:id=>accounts.billingBinding(id),voided:{listVoidedPurchases:async()=>({voidedPurchases:[]})},now:()=>now});

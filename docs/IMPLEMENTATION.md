@@ -1,5 +1,11 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## Email/Google lifecycle and non-beta service participation candidate — 2026-10-11
+
+Implemented official SDK email signup, explicit verification mail, reload/forced-token verification refresh, reset, sign-in/out and UID-preserving Google credential linking. Unverified email is blocked before local guest ownership connection and by the server SDK verifier before account/service/billing/AI access. General account service acceptance is versioned in a separate owned SQLite file; no beta/research consent is auto-created, no free credits before acceptance, and Integrity/rate/daily/concurrency admission remains mandatory. Free local practice/NoPracticeAI and existing models/prompts are preserved.
+
+Final typecheck PASS; whole offline Jest 123 suites / 1,517 PASS / 2 intentional online-only skips / 0 failures / exit 0. Android offline build and same-signer Flip5 v26 update PASS; native version `1.0.0-beta.5-dev.auth.1`, appId/firstInstallTime preserved, 7 notes and 6 visible vocabulary rows preserved, public login/signup/reset screens and cold relaunch captured. Expo dependencies match; doctor 20/21 with existing native/config sync warning. Actual Firebase signup/mail/Google success and authenticated consent screens are NOT device-verified: client config/provider/OAuth/signature/staging activation needs action-time owner approval. Gates remain disabled; no LIVE/Play/push/payment/private upload/deletion changes. [Implementation, verified evidence and exact approval handoff](VERORY_AUTH_LIFECYCLE_2026-10-11.md).
+
 ## Practice policy preserved; allowance scope correction — 2026-10-11
 
 No production code change. Product allowance covers successful new-answer AI feedback; repeated reading/speaking remains local, free and non-AI. Prior wording including recall analysis in the 33-use product was withdrawn; unused legacy/generic branches are not product activation. Synthetic bound free/paid accounts at zero AI balance still complete 10 reads + 2 speaking with no fetch/auth/allowance calls, no extra debit and no analysis rows. Typecheck PASS; related 7 suites/73 PASS; full offline 122 suites/1496 PASS/2 online-only skips/0 failures. Existing successful-order renewal, expiry-extension and duplicate-RTDN protections verified. [Policy correction and evidence](VERORY_PRACTICE_POLICY_CHECK_2026-10-11.md).

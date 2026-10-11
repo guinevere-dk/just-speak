@@ -6,13 +6,20 @@ export interface NativeAccountAuth {
   configured(): Promise<boolean>;
   current(): Promise<unknown>;
   signInEmail(email: string, password: string): Promise<unknown>;
+  signUpEmail(email:string,password:string):Promise<unknown>;
+  sendEmailVerification():Promise<void>;
+  reloadCurrent():Promise<unknown>;
+  sendPasswordResetEmail(email:string):Promise<void>;
+  reauthenticateEmail(password:string):Promise<unknown>;
+  linkGoogle():Promise<unknown>;
   signInGoogle(): Promise<unknown>;
   signOut(): Promise<void>;
   getIdToken(forceRefresh: boolean): Promise<string>;
 }
 export type AuthEvents = { subscribe(listener: (account: unknown) => void): () => void };
 const codes = new Set<AuthErrorCode>(['AUTH_NOT_CONFIGURED', 'AUTH_GOOGLE_NOT_CONFIGURED',
-  'AUTH_REQUIRED', 'AUTH_FAILED', 'AUTH_CANCELLED', 'AUTH_BUSY', 'AUTH_SESSION_STALE']);
+  'AUTH_REQUIRED', 'AUTH_FAILED', 'AUTH_CANCELLED', 'AUTH_BUSY', 'AUTH_SESSION_STALE',
+  'AUTH_EMAIL_UNVERIFIED','AUTH_ACCOUNT_CONFLICT','AUTH_REAUTH_REQUIRED','AUTH_WEAK_PASSWORD','AUTH_RATE_LIMITED']);
 const safeError = (error: unknown) => {
   const code = error && typeof error === 'object' && 'code' in error ? (error as { code: unknown }).code : null;
   return new AccountAuthError(typeof code === 'string' && codes.has(code as AuthErrorCode) ? code as AuthErrorCode : 'AUTH_FAILED');
@@ -26,7 +33,8 @@ function account(value: unknown): AuthenticatedAccount | null {
       candidate.subject.trim() !== candidate.subject || /[\x00-\x1f\x7f]/.test(candidate.subject) ||
       !(candidate.email === null || typeof candidate.email === 'string' && candidate.email.length <= 320))
     throw new AccountAuthError('AUTH_FAILED');
-  return Object.freeze({ issuer: candidate.issuer, subject: candidate.subject, email: candidate.email });
+  return Object.freeze({ issuer: candidate.issuer, subject: candidate.subject, email: candidate.email,
+    emailVerified:candidate.emailVerified===true,providers:Object.freeze(Array.isArray(candidate.providers)?candidate.providers.filter((p):p is string=>p==='password'||p==='google.com'):[]) });
 }
 export function createFirebaseAuthProvider(native?: NativeAccountAuth, events?: AuthEvents): AuthProvider {
   let generation = 0;
@@ -79,6 +87,30 @@ export function createFirebaseAuthProvider(native?: NativeAccountAuth, events?: 
       return value;
     }))!; } finally { signingIn = false; }
     },
+    signUpEmail:async(email,password)=>{
+      if(signingIn)throw new AccountAuthError('AUTH_BUSY');signingIn=true;
+      try{return remember(await request(async()=>{
+        if(!email.trim()||email.length>320||password.length<8)throw new AccountAuthError('AUTH_WEAK_PASSWORD');
+        const value=account(await (await requireNative()).signUpEmail(email.trim(),password));if(!value)throw new AccountAuthError('AUTH_FAILED');return value;
+      }))!;}finally{signingIn=false;}
+    },
+    sendEmailVerification:()=>request(async()=>{await (await requireNative()).sendEmailVerification();}),
+    reloadCurrent:async()=>remember(await request(async()=>account(await (await requireNative()).reloadCurrent()))),
+    sendPasswordResetEmail:email=>request(async()=>{if(!email.trim()||email.length>320)throw new AccountAuthError('AUTH_FAILED');await (await requireNative()).sendPasswordResetEmail(email.trim());}),
+    reauthenticateEmail:async password=>{
+      if(signingIn)throw new AccountAuthError('AUTH_BUSY');signingIn=true;
+      try{return await request(async()=>{
+      const bridge=await requireNative(),before=account(await bridge.current());if(!before||!password)throw new AccountAuthError('AUTH_REQUIRED');
+      const next=account(await bridge.reauthenticateEmail(password));if(!next||next.issuer!==before.issuer||next.subject!==before.subject)throw new AccountAuthError('AUTH_SESSION_STALE');return remember(next)!;
+      });}finally{signingIn=false;}
+    },
+    linkGoogle:async()=>{
+      if(signingIn)throw new AccountAuthError('AUTH_BUSY');signingIn=true;
+      try{return remember(await request(async()=>{
+        const bridge=await requireNative(),before=account(await bridge.current());if(!before||!before.emailVerified)throw new AccountAuthError('AUTH_EMAIL_UNVERIFIED');
+        const next=account(await bridge.linkGoogle());if(!next||next.issuer!==before.issuer||next.subject!==before.subject){await bridge.signOut();remember(null);publish(null);throw new AccountAuthError('AUTH_ACCOUNT_CONFLICT');}return next;
+      }))!;}finally{signingIn=false;}
+    },
     signOut: async () => {
       ++generation;
       observedKey = null;
@@ -86,7 +118,9 @@ export function createFirebaseAuthProvider(native?: NativeAccountAuth, events?: 
       try { if (native) await native.signOut(); } catch (error) { throw safeError(error); }
     },
     getIdToken: (forceRefresh = false) => request(async () => {
-      const token = await (await requireNative()).getIdToken(forceRefresh);
+      const bridge=await requireNative(),current=account(await bridge.current());
+      if(!current?.emailVerified)throw new AccountAuthError('AUTH_EMAIL_UNVERIFIED');
+      const token = await bridge.getIdToken(forceRefresh);
       if (typeof token !== 'string' || !token || token.length > 16384) throw new AccountAuthError('AUTH_FAILED');
       return token; // No token cache; Firebase SDK controls refresh/storage.
     }),

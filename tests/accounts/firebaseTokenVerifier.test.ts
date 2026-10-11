@@ -7,7 +7,7 @@ const project = 'synthetic-project';
 const timestamp = 1801632000000;
 const nowSeconds = timestamp / 1000;
 const claims = () => ({ iss: `https://securetoken.google.com/${project}`, aud: project,
-  uid: 'synthetic-uid', sub: 'synthetic-uid', exp: nowSeconds + 3600,
+  uid: 'synthetic-uid', sub: 'synthetic-uid', exp: nowSeconds + 3600,email_verified:true,
   iat: nowSeconds - 10, auth_time: nowSeconds - 120, firebase: { sign_in_provider: 'password' } });
 const configured = { VERORY_ACCOUNT_AUTH_ENABLED: '1', FIREBASE_PROJECT_ID: project };
 function fixture(env: Record<string, string | undefined> = configured) {
@@ -27,6 +27,16 @@ const syntheticToken = 'synthetic-opaque-sdk-input';
 const code = (value: unknown) => expect(value).toBeInstanceOf(GatewayError);
 
 describe('official Firebase Admin token verifier offline contract', () => {
+  test.each([false,undefined,'true',1])('server requires the SDK-verified boolean email claim %s',async verified=>{
+    const {verifier,verifyIdToken}=fixture();verifyIdToken.mockResolvedValue({...claims(),email_verified:verified});
+    await expect(verifier!.verify(syntheticToken)).rejects.toMatchObject({code:'AUTH_EMAIL_UNVERIFIED',status:403});
+    expect(verifyIdToken).toHaveBeenCalledWith(syntheticToken,true);
+  });
+  test('verification revocation after a valid request cannot reuse an earlier verified result',async()=>{
+    const {verifier,verifyIdToken}=fixture();await verifier!.verify(syntheticToken);
+    verifyIdToken.mockResolvedValue({...claims(),email_verified:false});await expect(verifier!.verify(syntheticToken)).rejects.toMatchObject({code:'AUTH_EMAIL_UNVERIFIED'});
+    verifyIdToken.mockResolvedValue(claims());await expect(verifier!.verify(syntheticToken)).resolves.toMatchObject({subject:'synthetic-uid'});expect(verifyIdToken).toHaveBeenCalledTimes(3);
+  });
   test.each([{}, { FIREBASE_PROJECT_ID: project }, { ...configured, VERORY_ACCOUNT_AUTH_ENABLED: '0' },
     { ...configured, VERORY_ACCOUNT_AUTH_ENABLED: 'true' }, { VERORY_ACCOUNT_AUTH_ENABLED: '1' },
     { ...configured, FIREBASE_PROJECT_ID: '' }, { ...configured, FIREBASE_PROJECT_ID: ' bad-project' },

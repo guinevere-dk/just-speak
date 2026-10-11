@@ -1,12 +1,14 @@
 import type { AuthProvider, AuthenticatedAccount } from './authProvider';
+import {AccountAuthError} from './authProvider';
 import type { GuestConnectionDecision } from './contracts';
 import type { LocalVaultRegistry } from './localVaultRegistry';
 import { LocalVaultCoordinator, VaultSession } from './localVaultCoordinator';
 import { activateGatewaySession } from './gatewaySession';
 export type AccountViewState = {
-  phase:'loading'|'ready'|'connection'|'error'; session:VaultSession|null;
+  phase:'loading'|'ready'|'connection'|'verification'|'error'; session:VaultSession|null;
   account:AuthenticatedAccount|null; configured:boolean; generation:number;
   connection:Omit<GuestConnectionDecision,'kind'>|null;
+  authError?:string;
 };
 /** One owner of provider identity and local sessions. Learning screens unmount
  * BEFORE sign-out/token refresh/claim awaits; no subscription or data deletion.
@@ -42,14 +44,23 @@ export class VaultAccountController {
   #invalidate() {
     this.#state.session?.invalidate();activateGatewaySession(null);
     const generation=this.#state.generation+1;
-    this.#publish({...this.#state,phase:'loading',session:null,generation,connection:null});return generation;
+    this.#publish({...this.#state,phase:'loading',session:null,generation,connection:null,authError:undefined});return generation;
   }
   #operate(action:(generation:number)=>Promise<void>) {
     if(this.#disposed)return Promise.reject(Error('VAULT_CONTROLLER_DISPOSED'));
     const generation=this.#invalidate();this.#busy++;
     const pending=this.#tail.then(async()=>{
       try {await this.#cleanup();this.#assert(generation);await action(generation);}
-      catch(error){try{this.#coordinator.current.invalidate();}catch{/* No session was minted. */}if(generation===this.#state.generation&&!this.#disposed)this.#publish({...this.#state,phase:'error',session:null});throw error;}
+      catch(error){
+        try{this.#coordinator.current.invalidate();}catch{/* No session was minted. */}
+        if(generation===this.#state.generation&&!this.#disposed){
+          this.#publish({...this.#state,phase:'error',session:null});
+          if(error instanceof AccountAuthError&&error.code!=='AUTH_SESSION_STALE'){
+            try{const configured=await this.#auth.configured();const current=configured?await this.#auth.current():null;await this.#resolve(generation,current,configured);this.#publish({...this.#state,authError:error.code});}catch{/* Failed recovery exposes no vault. */}
+          }
+        }
+        throw error;
+      }
       finally {this.#busy--;}
     });
     this.#tail=pending.catch(()=>{});return pending;
@@ -61,11 +72,12 @@ export class VaultAccountController {
   }
   async #verify(generation:number,account:AuthenticatedAccount) {
     const current=await this.#auth.current();this.#assert(generation);
-    if(current?.issuer!==account.issuer||current?.subject!==account.subject)throw Error('AUTH_SESSION_STALE');
+    if(current?.issuer!==account.issuer||current?.subject!==account.subject||(account.emailVerified===true&&current.emailVerified!==true))throw Error('AUTH_SESSION_STALE');
   }
   async #resolve(generation:number,account:AuthenticatedAccount|null,configured:boolean) {
     this.#assert(generation);
     if(!account){const guest=await this.#coordinator.guest();this.#ready(generation,guest,null,configured);return;}
+    if(account.emailVerified!==true){this.#publish({phase:'verification',session:null,account,configured,generation,connection:null});return;}
     if(await this.#registry.account(account)){await this.#verify(generation,account);const session=await this.#coordinator.login(account);await this.#verify(generation,account);this.#ready(generation,session,account,configured);return;}
     const guest=await this.#registry.guest(),count=await this.#registry.guestRecordCount();await this.#verify(generation,account);
     const connection={expectedGuestProfileId:guest.profileId,expectedRevision:guest.revision,expectedRecordCount:count};
@@ -86,12 +98,28 @@ export class VaultAccountController {
     if(!await this.#auth.configured())throw Error('AUTH_NOT_CONFIGURED');
     this.#authMutation='signIn';try{const account=await this.#auth.signInGoogle();this.#assert(generation);await this.#resolve(generation,account,true);}finally{this.#authMutation=null;}
   });}
+  signUpEmail(email:string,password:string){return this.#operate(async generation=>{
+    this.#authMutation='signIn';try{const account=await this.#auth.signUpEmail(email,password);this.#assert(generation);await this.#resolve(generation,account,true);}finally{this.#authMutation=null;}
+  });}
+  sendEmailVerification(){return this.#authAction(()=>this.#auth.sendEmailVerification());}
+  sendPasswordResetEmail(email:string){return this.#auth.sendPasswordResetEmail(email);}
+  reloadVerification(){return this.#operate(async generation=>{
+    const account=await this.#auth.reloadCurrent();this.#assert(generation);await this.#resolve(generation,account,await this.#auth.configured());
+  });}
+  reauthenticateEmail(password:string){return this.#operate(async generation=>{
+    const account=await this.#auth.reauthenticateEmail(password);this.#assert(generation);await this.#resolve(generation,account,true);
+  });}
+  linkGoogle(){return this.#operate(async generation=>{
+    const before=this.#state.account;if(!before||!before.emailVerified)throw new AccountAuthError('AUTH_EMAIL_UNVERIFIED');
+    this.#authMutation='signIn';try{const account=await this.#auth.linkGoogle();this.#assert(generation);if(account.issuer!==before.issuer||account.subject!==before.subject){await this.#auth.signOut();throw new AccountAuthError('AUTH_ACCOUNT_CONFLICT');}await this.#resolve(generation,account,true);}finally{this.#authMutation=null;}
+  });}
+  async #authAction(action:()=>Promise<void>){const state=this.#state;if(!state.account)throw Error('AUTH_REQUIRED');await this.#verify(state.generation,state.account);await action();await this.#verify(state.generation,state.account);}
   connect(kind:GuestConnectionDecision['kind']) {
     const account=this.#state.account,connection=this.#state.connection;
     if(this.#state.phase!=='connection'||!account||!connection)return Promise.reject(Error('VAULT_EXPLICIT_DECISION_REQUIRED'));
     return this.#operate(async generation=>{
       const current=await this.#auth.current();this.#assert(generation);
-      if(current?.issuer!==account.issuer||current?.subject!==account.subject)throw Error('VAULT_SESSION_STALE');
+      if(current?.issuer!==account.issuer||current?.subject!==account.subject||current.emailVerified!==true)throw Error('VAULT_SESSION_STALE');
       const session=await this.#coordinator.login(account,{...connection,kind});await this.#verify(generation,account);this.#ready(generation,session,account,true);
     });
   }
@@ -105,6 +133,7 @@ export class VaultAccountController {
   async getIdToken(forceRefresh=false):Promise<string> {
     const state=this.#state,session=state.session;session?.assertActive();
     if(state.phase!=='ready'||!session||!state.account)throw Error('AUTH_REQUIRED');
+    if(state.account.emailVerified!==true)throw Error('AUTH_EMAIL_UNVERIFIED');
     return session.request(async()=>{
       const current=await this.#auth.current();session.assertActive();
       if(current?.issuer!==state.account!.issuer||current?.subject!==state.account!.subject)throw Error('AUTH_SESSION_STALE');

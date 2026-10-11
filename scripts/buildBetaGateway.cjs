@@ -45,7 +45,7 @@ function build() {
     if (!(name.startsWith('src/server/') && !name.includes('verificationGatewayServer')) &&
         !name.startsWith('src/ai/contracts/') && !name.startsWith('src/data/questions/') &&
         !['src/domain/types.ts','src/domain/questionCatalog.ts','src/config/closedBeta.ts','src/config/qualitySignal.ts','src/config/aiModels.ts','scripts/exportModelEvaluationPool.ts','scripts/exportQualityCases.ts',
-          'src/commerce/foundation/identity.ts','src/commerce/foundation/entitlements.ts','src/commerce/billing/contracts.ts','src/commerce/billing/allowancePolicy.ts'].includes(name) &&
+          'src/commerce/foundation/identity.ts','src/commerce/foundation/entitlements.ts','src/commerce/billing/contracts.ts','src/commerce/billing/allowancePolicy.ts','src/config/accountService.ts'].includes(name) &&
         !['scripts/betaToken.ts', 'scripts/betaInvitation.ts', 'scripts/costMonitor.ts', 'scripts/costMonitorSynthetic.ts', 'scripts/costMonitorTimelineSynthetic.ts', 'scripts/costLedgerSummary.ts', 'src/config/betaActivation.ts', 'src/ai/adapters/aiProvider.ts', 'src/ai/adapters/fakeAiQualityProvider.ts'].includes(name)) {
       throw new Error('Unexpected server dependency: ' + name);
     }

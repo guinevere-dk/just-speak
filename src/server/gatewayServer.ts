@@ -16,6 +16,7 @@ import { createAccountRouteHandler, isAccountRoute } from './accounts/accountRou
 import type { AccountSessionService } from './accounts/accountSessionService';
 import { isAccountCommerceRoute } from './billing/accountBillingRoutes';
 import type {AccountAiContext} from './accounts/accountAiRoutes';
+import type {SqliteAccountServiceParticipation} from './accounts/accountServiceParticipation';
 
 export interface GatewayServerOptions {
   upstreamMode: 'mock' | 'live'; safety?: BetaSafetyConfig; store?: BetaStore;
@@ -27,6 +28,7 @@ export interface GatewayServerOptions {
   /** Optional, owner-configured Firebase account authority. Never replaces
    * install/Integrity/quota checks or grants AI/subscription entitlement. */
   accountSessions?: AccountSessionService;
+  accountParticipation?:SqliteAccountServiceParticipation;
   /** Optional verified account/ledger integration. Unset in the deployed runtime. */
   accountBilling?: (req:http.IncomingMessage,res:http.ServerResponse)=>Promise<void>;
   /** Explicit owner-configured account AI handler; never falls back to beta when account headers are present. */
@@ -60,7 +62,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
   let activationMinute = -1, activationCount = 0, activationActive = 0;
   let bootstrapMinute = -1, bootstrapCount = 0, bootstrapActive = 0;
   let notificationMinute=-1,notificationCount=0;
-  const accountHandler = options.accountSessions && createAccountRouteHandler(options.accountSessions);
+  const accountHandler = options.accountSessions && createAccountRouteHandler(options.accountSessions,options.accountParticipation);
   const handle = async (req: http.IncomingMessage,res: http.ServerResponse) => {
     const requestId='gw_'+randomUUID(), started=Date.now();
     let tokenId: string | undefined, operation: BetaOperation | undefined, acquired=false, dispatched=false, bytes=0;
@@ -151,9 +153,9 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         globalActive++; active.set(tokenId, (active.get(tokenId) || 0) + 1); acquired = true;
         if(accountAiRequest){
           operation=accountOperation;
-          await options.accountAi!(req,res,{operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch)=>{
+          await options.accountAi!(req,res,{operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch,assertParticipation)=>{
             input.requestId=requestId;
-            const admit=()=>{if(signal.aborted)throw new GatewayError('REQUEST_TIMEOUT');beforeDispatch(()=>{store!.reserve(tokenId!,operation!,requestId,config!);dispatched=true;});};
+            const admit=()=>{if(signal.aborted)throw new GatewayError('REQUEST_TIMEOUT');beforeDispatch(()=>{store!.reserveAccount(tokenId!,operation!,requestId,config!,assertParticipation);dispatched=true;});};
             if(options.upstreamMode==='mock'){
               const timeout=new AbortController(),abort=()=>timeout.abort();signal.addEventListener('abort',abort,{once:true});
               const timer=setTimeout(abort,operation==='transcription'?config!.asrTimeoutMs:config!.llmTimeoutMs);

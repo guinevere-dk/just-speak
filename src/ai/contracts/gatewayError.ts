@@ -1,5 +1,7 @@
 /** Public wire contract. Never put provider/SQL messages in this envelope. */
 export const GATEWAY_ERRORS = {
+  AUTH_EMAIL_UNVERIFIED: [403,false,'이메일 인증을 완료한 뒤 인증 상태를 다시 확인해 주세요.'],
+  ACCOUNT_SERVICE_CONSENT_REQUIRED: [403,false,'계정 서비스 이용 안내를 확인하고 동의해 주세요. 품질 연구 동의는 선택 사항입니다.'],
   ACCOUNT_ALLOWANCE_EXHAUSTED: [429, false, '이번 이용 횟수를 모두 사용했어요. 설정에서 잔여 횟수·갱신일·구독을 확인해 주세요.'],
   ACCOUNT_RESULT_PENDING: [409, false, '이 요청의 처리 결과를 확인 중이에요. 중복 실행하지 않고 보관된 결과를 확인합니다.'],
   ACCOUNT_RESULT_FAILED: [409, false, '이 요청은 완료되지 않았어요. 새 요청으로 다시 시작해 주세요.'],

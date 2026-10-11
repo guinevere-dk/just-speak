@@ -14,6 +14,7 @@ import { BRAND_NAME } from '../../config/brand';
 import { getAppBuildInfo } from '../../config/appVersion';
 import { IDatabase } from '../../data/databaseInterface';
 import { QualityImprovementSection } from './QualityImprovementSection';
+import { AccountSection } from './AccountSection';
 import { SubscriptionSection } from '../billing/SubscriptionSection';
 
 interface SettingsScreenProps {
@@ -71,7 +72,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ accountSection, 
       {disclosure.notice}
       <ScreenHeader title="설정" onBack={onBack} disabled={saving} backLabel="말하기 화면으로 돌아가기" testID="settings-back-home" />
       <PageScroll>
-        {accountSection??<View style={styles.card} testID="account-not-ready"><Text style={styles.sectionTitle}>계정</Text><Text style={styles.description}>로그인을 준비 중이에요. 기존 질문노트와 녹음은 이 기기에 보관돼요.</Text><SubscriptionSection client={null} accountSessionKey={null}/></View>}
+        {accountSection??<><AccountSection/><SubscriptionSection client={null} accountSessionKey={null}/></>}
         <Text style={styles.groupTitle}>학습</Text>
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>연습 주제</Text>

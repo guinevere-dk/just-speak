@@ -6,11 +6,13 @@ import type { SqliteSubscriptionStore } from './subscriptionStore';
 import type { SqliteAllowanceLedger } from './allowanceLedger';
 import { SubscriptionService } from './subscriptionService';
 import { createBillingRouteHandler } from './billingRoutes';
+import type {SqliteAccountServiceParticipation} from '../accounts/accountServiceParticipation';
+import {GatewayError} from '../../ai/contracts/gatewayError';
 export const ACCOUNT_COMMERCE_PATHS=['/api/v1/billing/status','/api/v1/billing/verify','/api/v1/billing/allowance'] as const;
 export const isAccountCommerceRoute=(path:string)=>(ACCOUNT_COMMERCE_PATHS as readonly string[]).includes(path);
-type Dependencies={accounts:AccountSessionService;policy:SubscriptionPolicy;publisher:PlayPublisher;subscriptions:SqliteSubscriptionStore;allowances:SqliteAllowanceLedger;now?:()=>number};
+type Dependencies={accounts:AccountSessionService;policy:SubscriptionPolicy;publisher:PlayPublisher;subscriptions:SqliteSubscriptionStore;allowances:SqliteAllowanceLedger;participation:SqliteAccountServiceParticipation;now?:()=>number};
 export async function refreshAccountAllowance(deps:Dependencies,authority:AccountRequestAuthority){
-  authority.assertCurrent();deps.allowances.enroll(authority.principal);deps.allowances.withholdPaid(authority.principal);
+  authority.assertCurrent();deps.participation.assertActive(authority.principal);deps.allowances.enroll(authority.principal);deps.allowances.withholdPaid(authority.principal);
   const subscriptions=new SubscriptionService(deps.policy,deps.publisher,deps.subscriptions,p=>authority.revalidate(p),(p,s)=>{
     authority.assertCurrent(p);
     if(!s.allowancePeriodKey){if(s.eligible)throw Error('ALLOWANCE_RENEWAL_EVIDENCE_REQUIRED');return undefined;}
@@ -34,7 +36,7 @@ export function createAccountBillingRoutes(deps:Dependencies) {
       if(typeof session!=='string'||typeof token!=='string'||token.length>8192)throw Error('ACCOUNT_REQUIRED');
       authority=await Promise.race([deps.accounts.authenticate(req.headers.authorization,session,token,controller.signal),timeout]);
       const captured=authority;
-      captured.assertCurrent();deps.allowances.enroll(captured.principal);
+      captured.assertCurrent();deps.participation.assertActive(captured.principal);deps.allowances.enroll(captured.principal);
       deps.allowances.withholdPaid(captured.principal);
       const subscriptions=new SubscriptionService(deps.policy,deps.publisher,deps.subscriptions,p=>captured.revalidate(p),(p,s)=>{
         captured.assertCurrent(p);
@@ -49,7 +51,8 @@ export function createAccountBillingRoutes(deps:Dependencies) {
         res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(view));return;
       }
       await Promise.race([createBillingRouteHandler({authorizeInstallAndQuota:async()=>({release:()=>{}}),authenticateAccount:async()=>captured.principal,subscriptions})(req,res),timeout]);
-    }catch{
+    }catch(error){
+      if(error instanceof GatewayError){if(!res.destroyed&&!res.writableEnded){res.writeHead(error.status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(error.toJSON()));}return;}
       if(!res.destroyed&&!res.writableEnded){res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({error_code:'BILLING_UNAVAILABLE'}));}
     }finally{clearTimeout(timer);cancel();authority?.dispose();req.off('aborted',cancel);res.off('close',onClose);}
   };

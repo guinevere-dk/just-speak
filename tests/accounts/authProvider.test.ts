@@ -3,7 +3,7 @@ import { AuthEvents, createFirebaseAuthProvider, NativeAccountAuth } from '../..
 
 // All identities, tokens and UI inputs below are synthetic. No Firebase project,
 // user, provider network request or persisted credential is used by these tests.
-const a = { issuer: 'https://securetoken.google.com/synthetic-project', subject: 'synthetic-a', email: 'a@example.invalid' };
+const a = { issuer: 'https://securetoken.google.com/synthetic-project', subject: 'synthetic-a', email: 'a@example.invalid',emailVerified:true,providers:['password'] };
 const b = { ...a, subject: 'synthetic-b', email: a.email };
 const input = () => ['synthetic', 'input'].join('-');
 function fixture() {
@@ -13,6 +13,8 @@ function fixture() {
   const native: NativeAccountAuth = {
     configured: jest.fn(async () => true), current: jest.fn(async () => a),
     signInEmail: jest.fn(async () => a), signInGoogle: jest.fn(async () => a),
+    signUpEmail:jest.fn(async()=>({...a,emailVerified:false})),sendEmailVerification:jest.fn(async()=>{}),reloadCurrent:jest.fn(async()=>a),
+    sendPasswordResetEmail:jest.fn(async()=>{}),reauthenticateEmail:jest.fn(async()=>a),linkGoogle:jest.fn(async()=>({...a,providers:['password','google.com']})),
     signOut: jest.fn(async () => undefined), getIdToken: jest.fn(async () => 'synthetic-opaque-token'),
   };
   return { native, provider: createFirebaseAuthProvider(native, events), events, unsubscribe,
@@ -26,6 +28,32 @@ const deferred = <T>() => {
 const tick = () => new Promise<void>(resolve => setImmediate(resolve));
 
 describe('Firebase SDK auth adapter offline boundaries', () => {
+  test('signup does not dispatch email automatically; verification refresh and reset use explicit SDK actions',async()=>{
+    const {native,provider}=fixture();const created=await provider.signUpEmail(' a@example.invalid ',input());
+    expect(created.emailVerified).toBe(false);expect(native.sendEmailVerification).not.toHaveBeenCalled();
+    native.current=jest.fn(async()=>created);await expect(provider.getIdToken()).rejects.toMatchObject({code:'AUTH_EMAIL_UNVERIFIED'});expect(native.getIdToken).not.toHaveBeenCalled();
+    await provider.sendEmailVerification();expect(native.sendEmailVerification).toHaveBeenCalledTimes(1);
+    expect(await provider.reloadCurrent()).toEqual(a);await provider.sendPasswordResetEmail(' a@example.invalid ');expect(native.sendPasswordResetEmail).toHaveBeenCalledWith('a@example.invalid');
+  });
+  test.each([false,undefined,'true'])('a missing/false/nonboolean bridge verification bit denies protected credentials %s',async verified=>{
+    const {native,provider}=fixture();native.current=jest.fn(async()=>({...a,emailVerified:verified}));await expect(provider.getIdToken()).rejects.toMatchObject({code:'AUTH_EMAIL_UNVERIFIED'});expect(native.getIdToken).not.toHaveBeenCalled();
+  });
+  test('explicit Google credential linking preserves UID; a collision never merges matching emails',async()=>{
+    const {native,provider}=fixture();await provider.reauthenticateEmail(input());expect(native.reauthenticateEmail).toHaveBeenCalledWith(input());
+    expect(await provider.linkGoogle()).toMatchObject({subject:a.subject,providers:['password','google.com']});
+    native.linkGoogle=jest.fn(async()=>b);await expect(provider.linkGoogle()).rejects.toMatchObject({code:'AUTH_ACCOUNT_CONFLICT'});
+    native.linkGoogle=jest.fn(async()=>{throw {code:'AUTH_ACCOUNT_CONFLICT',privateDiagnostic:input()};});await expect(provider.linkGoogle()).rejects.toEqual(new AccountAuthError('AUTH_ACCOUNT_CONFLICT'));
+  });
+  test('logout fences verification refresh and explicit credential linking results',async()=>{
+    const {native,provider}=fixture();const pending=deferred<unknown>();native.reloadCurrent=jest.fn(()=>pending.promise);
+    const refresh=provider.reloadCurrent(),denied=expect(refresh).rejects.toMatchObject({code:'AUTH_SESSION_STALE'});await tick();await provider.signOut();pending.resolve(a);await denied;
+    const linkPending=deferred<unknown>();native.linkGoogle=jest.fn(()=>linkPending.promise);
+    const linking=provider.linkGoogle(),linkDenied=expect(linking).rejects.toMatchObject({code:'AUTH_SESSION_STALE'});await tick();await provider.signOut();linkPending.resolve(a);await linkDenied;
+  });
+  test('weak signup and unverified Google linking stop before native account mutations',async()=>{
+    const {native,provider}=fixture();await expect(provider.signUpEmail('a@example.invalid','short')).rejects.toMatchObject({code:'AUTH_WEAK_PASSWORD'});expect(native.signUpEmail).not.toHaveBeenCalled();
+    native.current=jest.fn(async()=>({...a,emailVerified:false}));await expect(provider.linkGoogle()).rejects.toMatchObject({code:'AUTH_EMAIL_UNVERIFIED'});expect(native.linkGoogle).not.toHaveBeenCalled();
+  });
   test('missing native module has no identity fallback', async () => {
     const provider = createFirebaseAuthProvider();
     expect(await provider.configured()).toBe(false);
