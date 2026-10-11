@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Pressable, Text, View } from 'react-native';
+import { AppState, Linking, Text, View } from 'react-native';
 import { SubscriptionClient, SubscriptionClientState, SubscriptionOffer } from '../../commerce/billing/subscriptionClient';
 import { notifyBetaChange } from '../../services/betaParticipationService';
+import {ActionButton,ui} from '../../ui/primitives';
+import {space} from '../../ui/theme';
 
 const initial: SubscriptionClientState = { status: null, offers: [], pending: false };
 const stateCopy = {
@@ -15,12 +17,14 @@ const periodCopy = (period: string) => {
   const count = Number(match[1]), unit = ({ D: '일', W: '주', M: '개월', Y: '년' } as Record<string, string>)[match[2]];
   return count === 1 ? ({ D: '매일', W: '매주', M: '매월', Y: '매년' } as Record<string, string>)[match[2]] : `${count}${unit}마다`;
 };
-const errorCopy = (error: unknown) => {
+export const subscriptionErrorCopy = (error: unknown) => {
   const code = (error as any)?.code ?? (error instanceof Error ? error.message : '');
   if (code === 'PURCHASE_CANCELED') return '결제를 취소했어요.';
   if (code === 'PURCHASE_ACCOUNT_MISMATCH') return '이 구독을 구매한 VERORY 계정으로 로그인해 주세요.';
   if (code === 'PURCHASE_RESTORE_REQUIRED') return '구매 복원으로 결제 상태를 확인해 주세요.';
   if (code === 'OFFER_UNAVAILABLE') return '구독 가격이 변경되었거나 이용할 수 없어요. 다시 확인해 주세요.';
+  if (code === 'ACCOUNT_CHANGED' || code === 'ACCOUNT_REQUIRED') return '로그인 상태가 바뀌었어요. 현재 계정으로 다시 확인해 주세요.';
+  if (code === 'PURCHASE_IN_PROGRESS') return '구매 상태를 확인하고 있어요. 잠시 기다려 주세요.';
   return '구독을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.';
 };
 
@@ -32,7 +36,7 @@ export function SubscriptionSection({ client, accountSessionKey }: { client: Sub
     if (running.current) return;
     const generation = epoch.current; running.current = true; setBusy(true); setMessage(null);
     try { const value = await action(); if (epoch.current === generation) setState(value); }
-    catch (error) { if (epoch.current === generation) { setState(initial); setMessage(errorCopy(error)); } }
+    catch (error) { if (epoch.current === generation) { setState(initial); setMessage(subscriptionErrorCopy(error)); } }
     finally { if (epoch.current === generation) { running.current = false; setBusy(false); notifyBetaChange(); } }
   };
   useEffect(() => {
@@ -42,7 +46,7 @@ export function SubscriptionSection({ client, accountSessionKey }: { client: Sub
     void run(() => client.restore());
     const generation = epoch.current;
     const updates = client.subscribe(value => { if (epoch.current === generation) setState(value); }, error => {
-      if (epoch.current === generation) { setState(initial); setMessage(errorCopy(error)); }
+      if (epoch.current === generation) { setState(initial); setMessage(subscriptionErrorCopy(error)); }
     });
     const foreground = AppState.addEventListener('change', value => { if (value === 'active') void run(() => client.restore()); });
     return () => { epoch.current++; foreground.remove(); updates.remove(); client.clearAccount(); };
@@ -50,28 +54,27 @@ export function SubscriptionSection({ client, accountSessionKey }: { client: Sub
   const status = state.status, current = status?.subscriptions.find(s => s.eligible) ?? status?.subscriptions[0];
   const canPurchase = !status?.subscriptions.some(s => s.eligible || ['pending','hold','paused'].includes(s.state));
   const purchase = (offer: SubscriptionOffer) => { if (client) void run(() => client.purchase(offer)); };
-  return <View accessibilityLabel="구독" style={{ gap: 12 }}>
-    <Text style={{ fontSize: 18, fontWeight: '600' }}>구독</Text>
-    {!accountSessionKey ? <Text>로그인하면 구독을 확인하고 구매를 복원할 수 있어요.</Text>
-      : !client || status?.available === false ? <Text>구독을 준비 중이에요. 현재는 구매할 수 없어요.</Text>
+  return <View testID="subscription-section" accessibilityLabel="구독" style={{ gap: space.md }}>
+    <Text style={ui.heading}>구독</Text>
+    {!accountSessionKey ? <Text style={ui.body}>로그인하면 구독을 확인하고 구매를 복원할 수 있어요.</Text>
+      : !client || status?.available === false ? <Text style={ui.body}>구독을 준비 중이에요. 현재는 구매할 수 없어요.</Text>
       : <>
-        {current ? <Text>{!current.eligible && ['active','canceled','grace'].includes(current.state) ? '구독 상태를 다시 확인해 주세요.' : stateCopy[current.state]}</Text> : <Text>{busy ? '구독을 확인하고 있어요.' : '이용 가능한 구독을 확인해 주세요.'}</Text>}
-        {current && current.expiresAtMs > 0 ? <Text>만료일: {new Date(current.expiresAtMs).toLocaleDateString('ko-KR')}</Text> : null}
-        {current?.acknowledgementPending && current.eligible ? <Text>구매 확인을 마무리하고 있어요. 다시 확인하면 이어서 처리돼요.</Text> : null}
-        {canPurchase && state.offers.map(offer => <View key={`${offer.productId}:${offer.basePlanId}`} style={{ gap: 6 }}>
-          <Text>{periodCopy(offer.billingPeriod)} {offer.formattedPrice}</Text>
-          <Text>자동으로 갱신되며 Google Play에서 취소할 수 있어요.</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="구독 구매" accessibilityState={{ disabled: busy }} disabled={busy}
-            onPress={() => purchase(offer)} style={{ paddingVertical: 12 }}><Text>구독하기</Text></Pressable>
+        {current ? <Text style={ui.body}>{!current.eligible && ['active','canceled','grace'].includes(current.state) ? '구독 상태를 다시 확인해 주세요.' : stateCopy[current.state]}</Text> : <Text style={ui.body} accessibilityLiveRegion="polite">{busy ? '구독을 확인하고 있어요.' : '이용 가능한 구독을 확인해 주세요.'}</Text>}
+        {current && current.expiresAtMs > 0 ? <Text style={ui.body}>만료일: {new Date(current.expiresAtMs).toLocaleDateString('ko-KR')}</Text> : null}
+        {current?.acknowledgementPending && current.eligible ? <Text style={ui.muted}>구매 확인을 마무리하고 있어요. 다시 확인하면 이어서 처리돼요.</Text> : null}
+        {canPurchase && state.offers.map(offer => <View key={`${offer.productId}:${offer.basePlanId}`} style={{ gap: space.sm }}>
+          <Text style={ui.body}>{periodCopy(offer.billingPeriod)} {offer.formattedPrice}</Text>
+          <Text style={ui.muted}>자동으로 갱신되며 Google Play에서 취소할 수 있어요.</Text>
+          <ActionButton testID="subscription-purchase" label="구독하기" accessibilityLabel="구독 구매" disabled={busy} onPress={() => purchase(offer)}/>
         </View>)}
-        {status?.available && canPurchase && !state.offers.length && !busy ? <Text>현재 이용 가능한 구매 상품이 없어요.</Text> : null}
-        <Pressable accessibilityRole="button" accessibilityLabel="구독 구매 복원" accessibilityState={{ disabled: busy }} disabled={busy}
-          onPress={() => { if (client) void run(() => client.restore()); }} style={{ paddingVertical: 12 }}><Text>구매 복원 · 상태 확인</Text></Pressable>
-        {current ? <Pressable accessibilityRole="link" onPress={() => {
+        {status?.available && canPurchase && !state.offers.length && !busy ? <Text style={ui.body}>현재 이용 가능한 구매 상품이 없어요.</Text> : null}
+        <ActionButton testID="subscription-restore" label="구매 복원 · 상태 확인" accessibilityLabel="구독 구매 복원" variant="secondary" busy={busy} onPress={() => { if (client) void run(() => client.restore()); }}/>
+        {current ? <ActionButton testID="subscription-manage" label="Google Play에서 구독 관리" variant="quiet" disabled={busy} onPress={() => {
+          const generation=epoch.current;
           void Linking.openURL(`https://play.google.com/store/account/subscriptions?package=com.justspeak.app&sku=${encodeURIComponent(current.productId)}`)
-            .catch(() => setMessage('Google Play에서 구독을 관리해 주세요.'));
-        }} style={{ paddingVertical: 12 }}><Text>Google Play에서 구독 관리</Text></Pressable> : null}
+            .catch(() => {if(epoch.current===generation)setMessage('Google Play에서 구독을 관리해 주세요.');});
+        }}/> : null}
       </>}
-    {message ? <Text accessibilityLiveRegion="polite">{message}</Text> : null}
+    {message ? <Text style={ui.body} accessibilityRole="alert" accessibilityLiveRegion="polite">{message}</Text> : null}
   </View>;
 }

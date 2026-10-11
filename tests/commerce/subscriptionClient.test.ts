@@ -103,9 +103,56 @@ test('store event received during checkout is queued and reverified after checko
     const remove = jest.fn(); (store.subscribe as jest.Mock).mockImplementation((listener: () => void) => { callback = listener; return { remove }; });
     (store.purchaseSubscription as jest.Mock).mockImplementation(async () => purchase.promise);
     const listener = client.subscribe(jest.fn(), jest.fn()), purchasing = client.purchase(offer);
-    for (let i = 0; i < 8; i++) await Promise.resolve(); callback();
+    for (let i = 0; i < 8; i++) await Promise.resolve(); callback();callback();callback();
     purchase.resolve([{ purchaseToken: token, productIds: [offer.productId], state: 'purchased' }]); await purchasing;
     await jest.advanceTimersByTimeAsync(1000); expect(store.querySubscriptions).toHaveBeenCalledTimes(1);
     listener.remove(); expect(remove).toHaveBeenCalledTimes(1); expect(client.view().status).toBeNull();
   } finally { jest.useRealTimers(); }
+});
+
+test('account B can refresh while A is stalled, and late A completion cannot unlock or erase B',async()=>{
+  const {client,request,store,setSession}=setup(),old=deferred<any>(),offersB=deferred<SubscriptionOffer[]>();
+  request.mockImplementationOnce(async()=>old.promise).mockImplementation(async()=>({...status(),obfuscatedAccountId:'b'.repeat(64)}));
+  const loadingA=client.load(),rejectedA=expect(loadingA).rejects.toThrow('ACCOUNT_CHANGED');
+  setSession('session-B');client.clearAccount();(store.getSubscriptionOffers as jest.Mock).mockImplementation(async()=>offersB.promise);
+  const loadingB=client.load();await Promise.resolve();old.resolve(status());await rejectedA;
+  await expect(client.restore()).rejects.toThrow('PURCHASE_IN_PROGRESS');
+  offersB.resolve([offer]);expect((await loadingB).status?.obfuscatedAccountId).toBe('b'.repeat(64));expect(client.view().offers).toEqual([offer]);
+});
+
+test('an old offline rejection cannot erase the newly loaded account after an account switch',async()=>{
+  const {client,request,setSession}=setup(),old=deferred<any>();
+  request.mockImplementationOnce(async()=>old.promise).mockImplementation(async()=>({...status(),obfuscatedAccountId:'b'.repeat(64)}));
+  const loadingA=client.load(),rejectedA=expect(loadingA).rejects.toThrow('synthetic-offline');
+  setSession('session-B');client.clearAccount();await client.load();old.reject(Error('synthetic-offline'));await rejectedA;
+  expect(client.view().status?.obfuscatedAccountId).toBe('b'.repeat(64));expect(client.view().offers).toEqual([offer]);
+});
+
+test('checkout cancellation does not verify/grant, and a later explicit refresh recovers offers',async()=>{
+  const {client,store,request}=setup();(store.purchaseSubscription as jest.Mock).mockRejectedValue({code:'PURCHASE_CANCELED'});
+  await expect(client.purchase(offer)).rejects.toMatchObject({code:'PURCHASE_CANCELED'});
+  expect(request.mock.calls.some(([path])=>path.endsWith('/verify'))).toBe(false);expect(client.view()).toEqual({status:null,offers:[],pending:false});
+  expect((await client.load()).offers).toEqual([offer]);expect(store.purchaseSubscription).toHaveBeenCalledTimes(1);
+});
+
+test('offline refresh withdraws previously verified display rather than exposing cached eligibility',async()=>{
+  const {client,request,setStatus,store}=setup();setStatus(status([verified()]));await client.load();
+  request.mockRejectedValue(Error('synthetic-offline'));await expect(client.restore()).rejects.toThrow('synthetic-offline');
+  expect(client.view()).toEqual({status:null,offers:[],pending:false});expect(store.querySubscriptions).not.toHaveBeenCalled();
+});
+
+test('old account store-listener failure is suppressed after B becomes current',async()=>{
+  const {client,store,request,setSession}=setup(),old=deferred<any>();let callback!:()=>void;
+  (store.subscribe as jest.Mock).mockImplementation((fn:()=>void)=>{callback=fn;return {remove:jest.fn()};});
+  request.mockImplementationOnce(async()=>old.promise).mockImplementation(async()=>({...status(),obfuscatedAccountId:'b'.repeat(64)}));
+  const change=jest.fn(),error=jest.fn(),listener=client.subscribe(change,error);callback();
+  setSession('session-B');client.clearAccount();await client.load();old.reject(Error('synthetic-offline'));
+  for(let i=0;i<10;i++)await Promise.resolve();expect(error).not.toHaveBeenCalled();expect(change).not.toHaveBeenCalled();expect(client.view().status?.obfuscatedAccountId).toBe('b'.repeat(64));listener.remove();
+});
+
+test('a recreated client restores server-known subscription even when device purchase inventory is empty',async()=>{
+  const {account,store,setStatus}=setup();setStatus(status([verified('canceled',true)]));
+  const recreated=new SubscriptionClient(account,store);expect(recreated.view().status).toBeNull();
+  const value=await recreated.restore();expect(value.status?.subscriptions[0]).toMatchObject({state:'canceled',eligible:true});expect(store.querySubscriptions).toHaveBeenCalledTimes(1);
+  expect(store.purchaseSubscription).not.toHaveBeenCalled();expect(value).not.toHaveProperty('credits');
 });

@@ -14,4 +14,4 @@ export function playResponse(state = 'SUBSCRIPTION_STATE_ACTIVE', acknowledged =
     lineItems: [{ productId: 'fixture-subscription', expiryTime: new Date(100_000).toISOString(),
       autoRenewingPlan: { autoRenewEnabled: true }, offerDetails: { basePlanId: 'fixture-monthly' } }] };
 }
-export function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(yes => { resolve = yes; }); return { promise, resolve }; }
+export function deferred<T>() { let resolve!: (value: T) => void, reject!: (error:unknown) => void; const promise = new Promise<T>((yes,no) => { resolve = yes; reject=no; }); return { promise, resolve, reject }; }

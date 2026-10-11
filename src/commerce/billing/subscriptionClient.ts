@@ -21,6 +21,7 @@ export interface BillingAccountClient {
 }
 export interface SubscriptionClientState { status: BillingStatus | null; offers: SubscriptionOffer[]; pending: boolean }
 const denied: SubscriptionClientState = { status: null, offers: [], pending: false };
+type OperationTicket={session:string;generation:number};
 const safeText = (v: unknown, max: number): v is string => typeof v === 'string' && v.length > 0 && v.length <= max && !/[\x00-\x1f]/.test(v);
 const validView = (v: any): v is SubscriptionView => v && /^play_[a-f0-9]{64}$/.test(v.purchaseRef) && isProductId(v.productId) && isProductId(v.basePlanId)
   && ['pending','active','canceled','grace','hold','paused','expired','revoked','unknown'].includes(v.state)
@@ -40,10 +41,10 @@ export class SubscriptionClient {
   private generation = 0;
   private session: string | null = null;
   private state: SubscriptionClientState = { ...denied };
-  private inFlight = false;
+  private inFlight:OperationTicket|null = null;
   private queuedRestore = false;
   constructor(private readonly account: BillingAccountClient, private readonly store: BillingStoreClient) {}
-  clearAccount() { this.generation++; this.session = null; this.state = { ...denied }; this.queuedRestore = false; this.store.cancelPendingPurchase(); }
+  clearAccount() { this.generation++; this.session = null; this.state = { ...denied }; this.inFlight=null;this.queuedRestore = false; this.store.cancelPendingPurchase(); }
   view(): SubscriptionClientState {
     if (this.account.sessionKey() !== this.session) this.clearAccount();
     return { status: this.state.status && parseStatus(this.state.status), offers: this.state.offers.map(o => ({ ...o })), pending: this.state.pending };
@@ -51,14 +52,15 @@ export class SubscriptionClient {
   private begin() {
     const session = this.account.sessionKey();
     if (!session) { this.clearAccount(); throw Error('ACCOUNT_REQUIRED'); }
-    if (this.inFlight) throw Error('PURCHASE_IN_PROGRESS');
     if (session !== this.session) this.clearAccount();
-    this.session = session; this.inFlight = true;
-    return { session, generation: this.generation };
+    if (this.inFlight) throw Error('PURCHASE_IN_PROGRESS');
+    this.session = session;
+    const ticket={ session, generation: this.generation };this.inFlight=ticket;return ticket;
   }
   private current(ticket: { session: string; generation: number }) {
     if (ticket.generation !== this.generation || ticket.session !== this.account.sessionKey()) {
-      this.clearAccount(); throw Error('ACCOUNT_CHANGED');
+      // A response from a retired generation must not clear the new account.
+      if(ticket.generation===this.generation)this.clearAccount();throw Error('ACCOUNT_CHANGED');
     }
   }
   private async refresh(ticket: { session: string; generation: number }) {
@@ -88,8 +90,8 @@ export class SubscriptionClient {
   async load(): Promise<SubscriptionClientState> {
     const ticket = this.begin();
     try { await this.refresh(ticket); return this.view(); }
-    catch (error) { this.state = { ...denied }; throw error; }
-    finally { this.inFlight = false; }
+    catch (error) { if(ticket.generation===this.generation)this.state = { ...denied }; throw error; }
+    finally { if(this.inFlight===ticket)this.inFlight = null; }
   }
   async restore(): Promise<SubscriptionClientState> {
     const ticket = this.begin();
@@ -100,8 +102,8 @@ export class SubscriptionClient {
         await this.verifyPurchases(purchases, ticket); await this.refresh(ticket);
       }
       return this.view();
-    } catch (error) { this.state = { ...denied }; throw error; }
-    finally { this.inFlight = false; }
+    } catch (error) { if(ticket.generation===this.generation)this.state = { ...denied }; throw error; }
+    finally { if(this.inFlight===ticket)this.inFlight = null; }
   }
   async purchase(selected: SubscriptionOffer): Promise<SubscriptionClientState> {
     const selectedCopy = { ...selected }, ticket = this.begin();
@@ -119,8 +121,8 @@ export class SubscriptionClient {
         { priceAmountMicros: offer.priceAmountMicros, currencyCode: offer.currencyCode, billingPeriod: offer.billingPeriod });
       this.current(ticket); await this.verifyPurchases(purchases, ticket); await this.refresh(ticket);
       return this.view();
-    } catch (error) { this.state = { ...denied }; throw error; }
-    finally { this.inFlight = false; }
+    } catch (error) { if(ticket.generation===this.generation)this.state = { ...denied }; throw error; }
+    finally { if(this.inFlight===ticket)this.inFlight = null; }
   }
   /** Mount after login, remove on logout/unmount. Foreground handler should also call restore(). */
   subscribe(onChange: (state: SubscriptionClientState) => void, onError: (error: unknown) => void): { remove(): void } {
@@ -128,8 +130,10 @@ export class SubscriptionClient {
     const reconcile = async () => {
       if (removed || !this.account.sessionKey()) return;
       if (this.inFlight) { this.queuedRestore = true; return; }
-      try { const state = await this.restore(); if (!removed) onChange(state); }
-      catch (error) { if (!removed) onError(error); }
+      const session=this.account.sessionKey(),work=this.restore(),generation=this.generation;
+      const current=()=>!removed&&generation===this.generation&&session===this.account.sessionKey();
+      try { const state = await work; if (current()) onChange(state); }
+      catch (error) { if (current()) onError(error); }
     };
     const subscription = this.store.subscribe(() => { void reconcile(); });
     // Drain an event delivered during checkout once checkout's server verification has finished.
