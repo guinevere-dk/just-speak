@@ -20,7 +20,7 @@ An explicit staging endpoint factory obtains strict native Integrity proof into 
 
 ## Actual connection blockers
 
-1. Human selection of Render workspace **귀니비어's workspace** (`tea-dapqba8473hc73bt7u30`) is required by the read tool. Workspace listing succeeded; service inventory returned “no workspace selected.” No selection-dependent retry has been made.
+1. Resolved at 12:00 UTC: the parent task used the previously approved **귀니비어's workspace** (`tea-dapqba8473hc73bt7u30`) for read-only service inventory including previews. Only LIVE was returned; no separate staging was found in that workspace list. Other workspaces are not covered. Repeated workspace-selection approval is unnecessary. [Minimum staging approval proposal](VERORY_FREE_ONLY_STAGING_APPROVAL_2026-10-11.md).
 2. Existing non-LIVE HTTPS staging origin/service and approved verifier ADC/secret-file presence/path are unconfirmed. The known LIVE `srv-dapr62s9v7es739l8ejg` is excluded. No secrets should be supplied in chat.
 3. Publisher app-scoped authorization, exact product/base-plan IDs/status/price, existing authenticated RTDN resources, separately approved storage keys and retention decisions remain unconfirmed. Free-only staging validation can proceed without Publisher once authentication/install/storage are approved; paid operation cannot.
 4. Direct Debug Flip5 installation is not verified to satisfy strict Play-recognized/LICENSED/signer requirements. An approved installation path is necessary before actual staging E2E; security requirements are unchanged.

@@ -38,8 +38,8 @@
     "newServerConnectionDeviceQa": "not run; endpoint/settings/approved strict Play install unconfirmed"
   },
   "external": {
-    "renderWorkspace": "awaiting owner selection",
-    "existingStaging": "unconfirmed, not assumed absent",
+    "renderWorkspace": "resolved by parent task's prior approval; tea-dapqba8473hc73bt7u30",
+    "existingStaging": "parent read at 12:00 UTC returned only LIVE in this workspace; other workspaces unconfirmed",
     "firebaseStagingAdc": "unconfirmed, not assumed absent",
     "publisherPermissionsAndProducts": "unconfirmed, not assumed absent",
     "rtdnAndRecoveryStorage": "unconfirmed, not assumed absent",
