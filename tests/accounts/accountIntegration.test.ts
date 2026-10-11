@@ -10,6 +10,7 @@ import { getFeedbackRevealState } from '../../src/services/feedbackRevealService
 import { getQualityConsent, uploadQualityCaseIfConsented } from '../../src/services/qualitySignalService';
 import { syncBetaCompletions } from '../../src/services/betaParticipationService';
 import { GatewayTransport } from '../../src/ai/adapters/gatewayTransport';
+import { restoreInitialAccountState } from '../../src/accounts/accountRestoration';
 
 let f:Awaited<ReturnType<typeof vaultFixture>>;
 let controller:VaultAccountController;
@@ -27,6 +28,20 @@ function authFixture(configured=true) {
 beforeEach(async()=>{f=await vaultFixture();});
 afterEach(async()=>{controller?.dispose();f.close();});
 function start(auth:AuthProvider,cleanup=async()=>{}) {return controller=new VaultAccountController(f.storage.registry,f.coordinator,auth,cleanup);}
+
+test('initial persisted SDK-user event supersedes startup restoration without a fatal boundary or guest claim',async()=>{
+  const provider=authFixture();start(provider.auth);const before=await f.snapshot(),hash=f.hash();let first=true;
+  provider.auth.current=jest.fn(async()=>{if(first){first=false;provider.emit(a);}return a;});
+  const connection=new Promise<void>(resolve=>{const remove=controller.subscribe(()=>{if(controller.snapshot().phase==='connection'){remove();resolve();}});});
+  await restoreInitialAccountState(controller);await connection;
+  expect(controller.snapshot().account?.emailVerified).toBe(true);expect(controller.snapshot().session).toBeNull();
+  expect(await f.storage.registry.account(a)).toBeNull();expect(provider.auth.signOut).not.toHaveBeenCalled();
+  expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);
+});
+test.each([Error('VAULT_INITIALIZATION_MARKER_MISMATCH'),new AccountAuthError('AUTH_REQUIRED'),{message:'VAULT_SESSION_STALE'}])
+ ('initial restoration never suppresses a real failure or untyped error',async(error)=>{
+  await expect(restoreInitialAccountState({restore:async()=>{throw error;}})).rejects.toBe(error);
+});
 
 test('unverified signup cannot claim guest records or issue AI credentials; explicit refresh requires a later ownership decision',async()=>{
   const provider=authFixture();provider.choose({...a,emailVerified:false});start(provider.auth);await controller.restore();const before=await f.snapshot(),hash=f.hash();

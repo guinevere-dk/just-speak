@@ -10,6 +10,7 @@ import { openNativeVaultRegistry } from './nativeVaultStorage';
 import { LocalVaultCoordinator, VaultSession } from './localVaultCoordinator';
 import { VaultAccountController } from './vaultAccountController';
 import { AccountCommerceSection } from '../features/settings/AccountCommerceSection';
+import { restoreInitialAccountState } from './accountRestoration';
 
 export function AccountAppBoundary({render}:{render:(session:VaultSession,accountSection:React.ReactNode,generation:number)=>React.ReactNode}) {
   const [controller,setController]=useState<VaultAccountController|null>(null),[error,setError]=useState(false);
@@ -24,7 +25,7 @@ export function AccountAppBoundary({render}:{render:(session:VaultSession,accoun
           AudioService.stopPlayback();await QuestionSpeechService.stopQuestionSpeech();
         });
         if(!mounted){active.dispose();await close();return;}
-        setController(active);await active.restore();
+        setController(active);await restoreInitialAccountState(active);
       } catch {if(mounted)setError(true);}
     })();
     return()=>{mounted=false;active?.dispose();void close?.().catch(()=>{});};
