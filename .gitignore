@@ -40,6 +40,7 @@ artifacts/benchmark/stage1_targeted_retest_*.json
 !artifacts/benchmark/p1b_model_evidence_ledger.json
 
 # Environment and secrets
+google-services.json
 .local-beta/
 *.sqlite
 *.sqlite-wal
@@ -63,3 +64,5 @@ yarn-debug.*
 yarn-error.*
 *.log
 scratch/
+artifacts/recovery-20261011/
+artifacts/verification-20261011/*.adb-output

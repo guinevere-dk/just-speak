@@ -36,7 +36,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const costInvocation = useRef<{ assetId: string; id: string } | null>(null);
   const [switchingQuestion, setSwitchingQuestion] = useState(false);
   const { draft, state } = useRecordingDraft('initial_story', active, registerLeaveGuard,
-    () => disclosurePending.current || submissionRef.current.isBusy);
+    () => disclosurePending.current || submissionRef.current.isBusy, false, db);
   const [progress, setProgress] = useState<string | null>(null), [error, setError] = useState<PipelineError | null>(null);
   const [meaning, setMeaning] = useState(false), [listening, setListening] = useState(false);
   const [speechError, setSpeechError] = useState<string | null>(null);

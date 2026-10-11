@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-10-11T06:42:54.109Z",
+  "scope": "Local gated candidate; existing installed-device screenshots only; no candidate installation or deployment",
+  "baseRevision": "7fb7de1986dcbdd978e8c3ca2e273c826861883c",
+  "localBranch": "codex/account-subscription-integration",
+  "fullOffline": {
+    "startTime": "2026-10-11T06:33:37.058Z",
+    "suites": 118,
+    "passed": 1451,
+    "skipped": 2,
+    "failed": 0,
+    "success": true,
+    "skipNames": [
+      "JM-P1B Provider Capability & Model Availability Detector ONLINE ONLY: queries current provider model accessibility",
+      "JM-P1B Provider Capability & Model Availability Detector ONLINE ONLY: DeepSeek capability check handles missing credential"
+    ]
+  },
+  "finalClient": {
+    "passed": 3,
+    "failed": 0
+  },
+  "typecheck": "PASS",
+  "androidKotlinOffline": "PASS",
+  "billingSourceAndMergedManifest": "9.1.0",
+  "expoInstallCheck": "dependencies up to date; offline validation warning",
+  "expoDoctor": {
+    "passed": 20,
+    "total": 21,
+    "remaining": "non-CNG native folders/app.json config synchronization warning"
+  },
+  "device": {
+    "model": "SM-F731N",
+    "installedCode": 24,
+    "installedVersion": "1.0.0-beta.5-play.12",
+    "settingsDisplayedVersion": "1.0.0-beta.5-play.11",
+    "candidateInstalled": false,
+    "personalDataOpened": false
+  },
+  "forbiddenOperationsPerformed": [],
+  "evidence": [
+    {
+      "path": "scratch/account-commerce-full.json",
+      "bytes": 642499,
+      "sha256": "205b5800396b392ed46639fe6eeb9af547f8aaaeb7274dac8a1254d773ad8a7c"
+    },
+    {
+      "path": "scratch/account-commerce-focused.json",
+      "bytes": 161012,
+      "sha256": "f1ce80afc0d98a9d59821da455eaba133b2746618d07b5a87be96a761b51540e"
+    },
+    {
+      "path": "scratch/account-commerce-integration.json",
+      "bytes": 3827,
+      "sha256": "f0e796823eb71633767b5fa97d6cf511d281d0b49368ff328673d9d484694afc"
+    },
+    {
+      "path": "scratch/account-commerce-client-final.json",
+      "bytes": 1904,
+      "sha256": "e8bc804199106c7a355b7ed47ed81b0dbb38f3885b8b877f8eaa0844132a8abb"
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-existing-v24-baseline.png",
+      "bytes": 148046,
+      "sha256": "73bfaa6a2ef8a1f51784e64fef1be9d3177f94b45930d592a44330a68d5bcc22"
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-existing-v24-settings.png",
+      "bytes": 152129,
+      "sha256": "403d95f8a58e0041980b62cddfc336b75e1b7da855c867a2242c6dcb1a4d73a2"
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-existing-v24-settings-version.png",
+      "bytes": 198686,
+      "sha256": "a594b61e7efaeb97bbd5a754a3aefc3dee596a712c17d70493fb60fea7408910"
+    },
+    {
+      "path": "android/app/build/tmp/kotlin-classes/debug/com/justspeak/app/AppBuildInfoModule.class",
+      "bytes": 2527,
+      "sha256": "73d9bded000389b977dda81e74e38f63345750cee44d369a0b9777bb8e85831c"
+    },
+    {
+      "path": "android/app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml",
+      "bytes": 13997,
+      "sha256": "ae880627ae34cb7a14f3b21cb59cc1d22abc9f3961a68573f2296476690d747c"
+    },
+    {
+      "path": "scratch/account-candidate-export/metadata.json",
+      "bytes": 213,
+      "sha256": "71031a6eda81ff60343918f7981ccb0877401bfac442f3b960a59525caa9a5a3"
+    }
+  ],
+  "androidJsBundleExport": {
+    "status": "PASS",
+    "modules": 800,
+    "path": "scratch/account-candidate-export",
+    "installed": false
+  }
+}

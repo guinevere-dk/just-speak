@@ -19,7 +19,7 @@ export function AnswerPractice({ db, userId, recordId, script, active, registerL
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
-  const { draft, state } = useRecordingDraft('practice_speaking', active, registerLeaveGuard, () => savingRef.current, false);
+  const { draft, state } = useRecordingDraft('practice_speaking', active, registerLeaveGuard, () => savingRef.current, false, db);
 
   const isReading = state.scriptWasVisibleDuringRecording || visible;
 
@@ -97,7 +97,7 @@ export function AnswerPractice({ db, userId, recordId, script, active, registerL
         <Text style={styles.completedSummary} testID="practice-completed-counts">
           말하기 {speakingCount}회 · 읽기 {readingCount}회
         </Text>
-        <AudioPlayback asset={state.asset} active={active && !saving}
+        <AudioPlayback authorize={draft.authorizePlayback} asset={state.asset} active={active && !saving}
           leadingCompactAction={<ActionButton label="대본" icon={visible ? 'eye-off' : 'eye'}
             variant="secondary" onPress={toggleScript} testID="practice-completed-script" style={styles.completedAction} />}
           compactActions={<ActionButton label="한 번 더" icon="rotate-ccw" variant="primary"

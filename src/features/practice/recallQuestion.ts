@@ -1,3 +1,4 @@
+import { getVaultLearning } from '../../accounts/learningAccess';
 import { AnswerVersion, InitialStory, QuestionVariant } from '../../domain/types';
 import { IDatabase } from '../../data/databaseInterface';
 import { assertQuestionForNote } from '../../data/questionProvenance';
@@ -12,7 +13,8 @@ export function resolveRecallQuestion(override: QuestionVariant | undefined, ini
   throw new Error('이 질문의 저장된 내용을 찾을 수 없습니다.');
 }
 
-export async function loadRecallQuestionContext(db: IDatabase, noteId: string, answerVersionId: string, override?: QuestionVariant) {
+export async function loadRecallQuestionContext(db: IDatabase, noteId: string, answerVersionId: string, override?: QuestionVariant):Promise<{answer:AnswerVersion;story:InitialStory|null;question:{questionVariantId:string;promptSnapshot:string;variantVersion:number}}> {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getRecallQuestionContext(noteId,answerVersionId,override);
   const answer = await db.getFirstAsync<AnswerVersion>(
     'SELECT * FROM answer_versions WHERE id = ? AND note_id = ?;', [answerVersionId, noteId]
   );

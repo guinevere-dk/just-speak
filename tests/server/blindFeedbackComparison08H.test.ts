@@ -1,5 +1,4 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
+import { syntheticFeedbackCases, syntheticFeedbackMarkdown } from '../fixtures/syntheticFeedbackReferences';
 import { AnswerGenerationOutput, AnswerGenerationRequest } from '../../src/ai/contracts';
 import { ANSWER_GENERATION_SYSTEM_PROMPT } from '../../src/server/serverOpenAiAdapters';
 import {
@@ -20,9 +19,9 @@ const valid = (): AnswerGenerationOutput => ({ schema_version: '1.1', status: 'r
   provider_metadata: { provider: 'openai', model: 'gpt-5.6-luna', style: 'simple' } });
 const productShape = () => { const { provider_metadata: _metadata, ...rest } = valid(); return rest; };
 
-test('the exact five reference inputs and balanced 20-slot schedule are fixed', () => {
-  const source = readFileSync(join(__dirname, '..', '..', 'docs', '피드백_Sample.md'), 'utf8');
-  const cases = loadReferenceCases(source);
+test('the exact five synthetic parser inputs and balanced 20-slot schedule are fixed', () => {
+  const cases = loadReferenceCases(syntheticFeedbackMarkdown);
+  expect(cases).toEqual(syntheticFeedbackCases);
   expect(cases).toHaveLength(5);
   expect(cases.map(entry => entry.id)).toEqual([1, 2, 3, 4, 5]);
   expect(cases.every(entry => entry.question.length > 10 && entry.answer.length > 10)).toBe(true);
@@ -34,6 +33,13 @@ test('the exact five reference inputs and balanced 20-slot schedule are fixed', 
     expect(new Set(schedule.filter(entry => entry.caseId === caseId).map(entry => entry.system)).size).toBe(4);
   expect(schedule.slice(0, 4).map(entry => entry.system)).not.toEqual(schedule.slice(4, 8).map(entry => entry.system));
   expect(onePassUserContent(item)).toBe('Question (EN): Describe your home.\nQuestion (KO): \nUser Story: I live near work.\nRequested Style: simple');
+});
+
+test('reference parser rejects missing cases and malformed question/answer rather than fabricating a fallback', () => {
+  expect(() => loadReferenceCases('')).toThrow('EXPECTED_FIVE_REFERENCE_CASES');
+  expect(() => loadReferenceCases(syntheticFeedbackMarkdown.split('# 5번 피드백')[0])).toThrow('EXPECTED_FIVE_REFERENCE_CASES');
+  expect(() => loadReferenceCases(syntheticFeedbackMarkdown.replace('“Describe your home.”','unquoted'))).toThrow('INVALID_REFERENCE_CASE_1');
+  expect(() => loadReferenceCases(syntheticFeedbackMarkdown.replace('I live near work.',''))).toThrow('INVALID_REFERENCE_CASE_1');
 });
 
 test('blind mapping is a bijection and the editor only repairs the first pass', () => {

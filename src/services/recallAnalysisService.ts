@@ -1,3 +1,4 @@
+import { getVaultLearning } from '../accounts/learningAccess';
 import { IDatabase } from '../data/databaseInterface';
 import { AudioAsset, AnswerVersion, PracticeAttempt, PracticeAttemptAnalysis, AttemptAnalysisStatus, QuestionLearningRecord } from '../domain/types';
 import { getPracticeAttemptAnalysis, savePracticeAttemptAnalysis, updatePracticeAttemptAnalysisStatus } from '../data/repository';
@@ -19,6 +20,7 @@ export interface ExecuteRecallAnalysisParams {
 
 /** Resolve persisted historical provenance, never caller-supplied/current script context. */
 export async function getRecallAnalysisContext(db: IDatabase, attemptId: string) {
+  const scoped=getVaultLearning(db);if(scoped)return scoped.getRecallAnalysisContext(attemptId);
   const attempt = await db.getFirstAsync<PracticeAttempt & { note_id: string; family_id: string; task_type: string }>(
     `SELECT a.*, s.note_id, n.family_id, f.task_type FROM practice_attempts a
      JOIN practice_sessions s ON s.id = a.session_id
@@ -43,6 +45,7 @@ export async function getRecallAnalysisContext(db: IDatabase, attemptId: string)
 
 /** Only an explicit UI action calls this. Save each successful stage before proceeding. */
 export async function executeRecallAnalysisPipeline({ db, practiceAttemptId, providers, onProgress }: ExecuteRecallAnalysisParams): Promise<PracticeAttemptAnalysis> {
+  if(getVaultLearning(db))throw Error('VAULT_RECALL_AI_DISABLED');
   let record = await getPracticeAttemptAnalysis(db, practiceAttemptId);
   if (record?.status === 'completed') return record;
   const { attempt, answer, audio, baseline, expressions } = await getRecallAnalysisContext(db, practiceAttemptId);

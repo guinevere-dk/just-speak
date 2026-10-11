@@ -1,3 +1,17 @@
 /** Keep aligned with app.json and android/app/build.gradle for release artifacts. */
-export const APP_VERSION = '1.0.0-beta.5-play.11';
-export const ANDROID_VERSION_CODE = 23;
+export const APP_VERSION = '1.0.0-beta.5-play.12';
+export const ANDROID_VERSION_CODE = 24;
+
+export interface AppBuildInfo { version: string; buildNumber: number; source: 'native' | 'source' }
+export function resolveAppBuildInfo(native: unknown): AppBuildInfo {
+  const value = native as { versionName?: unknown; versionCode?: unknown } | null;
+  if (typeof value?.versionName === 'string' && value.versionName.length > 0 && value.versionName.length <= 128
+      && !/[\x00-\x1f\x7f]/.test(value.versionName) && Number.isSafeInteger(value.versionCode) && (value.versionCode as number) > 0)
+    return { version: value.versionName, buildNumber: value.versionCode as number, source: 'native' };
+  return { version: APP_VERSION, buildNumber: ANDROID_VERSION_CODE, source: 'source' };
+}
+/** Prefer the installed package to JS metadata, including after a JS update. */
+export function getAppBuildInfo(): AppBuildInfo {
+  try { return resolveAppBuildInfo(require('react-native').NativeModules?.AppBuildInfo); }
+  catch { return resolveAppBuildInfo(null); }
+}

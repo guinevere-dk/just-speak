@@ -1,5 +1,9 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## VERORY 버전·계정·구독 로컬 통합 — 2026-10-11
+
+`AppBuildInfo` native 모듈로 실제 설치 versionName/code를 제공하고 설정/quality metadata에 적용했다. 기존 계정/vault/Play Billing 9.1.0 통합을 telemetry 코드 위에 재사용했다. 선택적 account billing HTTP handler는 기존 installation Integrity/rate/concurrency와 Firebase account 재검증·동기 fence를 유지한다. 별도 allowances.sqlite 후보 원장은 최초=첫월무료3, 이후기념일무료3, 유료총33, provider renewal evidence·reservation/receipt 멱등성을 구현한다. runGateway/AI dispatch 및 UI feature gate는 활성화하지 않았다. 전체 offline 118 suite/1451 PASS/2 skip/0 fail와 Kotlin compile PASS; Expo doctor non-CNG 경고 1개 및 새 후보 실기기 QA 미검증. [경로·후보 정책·출시 차단](VERORY_ACCOUNT_SUBSCRIPTION_INTEGRATION_2026-10-11.md).
+
 ## LIVE Gateway 계측 배포 완료 — 2026-10-11 13:14 KST
 
 사용자 명시 승인으로 기존 Gateway를 검증된 source 2c7e5c9에 수동 고정 revision 배포했다. Render Deploy succeeded / Live, Linux Node 24.21.0 runtime 검사, LIVE mode 시작과 기존 readonly 원장 조회를 확인했다. 실제 artifact f8edcc...는 Windows 로컬 artifact의 git blob/LF 변환 manifest와 정확히 일치한다. 기존 source branch·mode/auth/limits·1 GB disk·Start Command 유지, 새 resource/key/paid AI test 없음. 최근 24시간 원장 0건(mixed_or_unknown), 비용 이벤트 검색은 비어 있어 실제 비용 시계열·지속 감시 활성화는 미확인이다. Play 내부 v24 게시 상태는 유지한다. [배포·운영 읽기·남은 단계](VERORY_INTERNAL_RELEASE_2026-10-11.md).

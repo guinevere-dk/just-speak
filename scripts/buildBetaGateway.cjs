@@ -44,7 +44,8 @@ function build() {
     const name = relative(source.fileName);
     if (!(name.startsWith('src/server/') && !name.includes('verificationGatewayServer')) &&
         !name.startsWith('src/ai/contracts/') && !name.startsWith('src/data/questions/') &&
-        !['src/domain/types.ts','src/domain/questionCatalog.ts','src/config/closedBeta.ts','src/config/qualitySignal.ts','src/config/aiModels.ts','scripts/exportModelEvaluationPool.ts','scripts/exportQualityCases.ts'].includes(name) &&
+        !['src/domain/types.ts','src/domain/questionCatalog.ts','src/config/closedBeta.ts','src/config/qualitySignal.ts','src/config/aiModels.ts','scripts/exportModelEvaluationPool.ts','scripts/exportQualityCases.ts',
+          'src/commerce/foundation/identity.ts','src/commerce/foundation/entitlements.ts','src/commerce/billing/contracts.ts','src/commerce/billing/allowancePolicy.ts'].includes(name) &&
         !['scripts/betaToken.ts', 'scripts/betaInvitation.ts', 'scripts/costMonitor.ts', 'scripts/costMonitorSynthetic.ts', 'scripts/costMonitorTimelineSynthetic.ts', 'scripts/costLedgerSummary.ts', 'src/config/betaActivation.ts', 'src/ai/adapters/aiProvider.ts', 'src/ai/adapters/fakeAiQualityProvider.ts'].includes(name)) {
       throw new Error('Unexpected server dependency: ' + name);
     }
@@ -56,7 +57,7 @@ function build() {
     payload['app/' + name] = content;
   });
   if (emitted.emitSkipped) throw new Error('Gateway compilation failed');
-  for (const name of ['package.json', '.node-version', '.gitignore', '.env.example', 'render.yaml', 'check.cjs', 'backup.cjs']) {
+  for (const name of ['package.json', '.npmrc', '.node-version', '.gitignore', '.env.example', 'render.yaml', 'check.cjs', 'backup.cjs']) {
     const source = 'deploy/gateway/' + name;
     payload[name] = fs.readFileSync(path.join(root, source), 'utf8').replace(/\r\n/g, '\n');
     sources[source] = sha(fs.readFileSync(path.join(root, source)));
@@ -65,17 +66,35 @@ function build() {
   const locked = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
   const pkg = JSON.parse(payload['package.json']);
   const packages = { '': { name: pkg.name, version: pkg.version, dependencies: pkg.dependencies, engines: pkg.engines } };
-  const pending = Object.keys(pkg.dependencies);
+  const resolveDependency = (parent, name) => {
+    let directory = parent;
+    while (directory) {
+      const candidate = directory + '/node_modules/' + name;
+      if (locked.packages[candidate]) return candidate;
+      const cut = directory.lastIndexOf('/'); directory = cut < 0 ? '' : directory.slice(0, cut);
+    }
+    const candidate = 'node_modules/' + name;
+    if (!locked.packages[candidate]) throw new Error('Missing locked runtime dependency: ' + name);
+    return candidate;
+  };
+  const pending = Object.keys(pkg.dependencies).map(name => resolveDependency('', name));
   while (pending.length) {
-    const name = pending.shift(), key = 'node_modules/' + name;
+    const key = pending.shift();
     if (packages[key]) continue;
     const entry = locked.packages[key];
-    if (!entry || !entry.integrity || entry.optionalDependencies || entry.peerDependencies || entry.hasInstallScript) throw new Error('Review runtime dependency: ' + name);
+    // Firebase's pinned closure includes optional Firestore/Storage metadata
+    // required for npm ci consistency. .npmrc and the Blueprint omit optional
+    // libraries and disable ALL dependency scripts, including @firebase/util's
+    // config-generating postinstall. No Firebase service is provisioned here.
+    if (!entry || !entry.integrity || entry.link) throw new Error('Review runtime dependency: ' + key);
     const { dev, devOptional, ...runtime } = entry;
     packages[key] = runtime;
-    pending.push(...Object.keys(entry.dependencies || {}));
+    for (const name of Object.keys({ ...entry.dependencies, ...entry.optionalDependencies })) pending.push(resolveDependency(key, name));
+    for (const name of Object.keys(entry.peerDependencies || {}))
+      if (!entry.peerDependenciesMeta?.[name]?.optional) pending.push(resolveDependency(key, name));
   }
   if (packages['node_modules/better-sqlite3'].version !== pkg.dependencies['better-sqlite3']) throw new Error('Root lock mismatch');
+  if (packages['node_modules/firebase-admin'].version !== '14.5.0' || pkg.dependencies['firebase-admin'] !== '14.5.0') throw new Error('Firebase SDK lock mismatch');
   payload['package-lock.json'] = json({ name: pkg.name, version: pkg.version, lockfileVersion: 3, requires: true, packages });
   sources['package-lock.json'] = sha(fs.readFileSync(path.join(root, 'package-lock.json')));
   sources['scripts/buildBetaGateway.cjs'] = sha(fs.readFileSync(__filename));

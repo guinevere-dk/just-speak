@@ -1,3 +1,4 @@
+import { getVaultLearning } from '../../accounts/learningAccess';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
@@ -29,7 +30,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
     setLoading(true);
     try {
       setItems(await getAnswerItems(db, userId));
-      setLegacy(await db.getAllAsync<LegacyFamilyNote>(`SELECT n.id,n.family_id,n.updated_at,f.topic,f.title_ko FROM user_question_notes n JOIN question_families f ON f.id=n.family_id
+      setLegacy(getVaultLearning(db,userId)?await getVaultLearning(db,userId)!.getLegacyNotes():await db.getAllAsync<LegacyFamilyNote>(`SELECT n.id,n.family_id,n.updated_at,f.topic,f.title_ko FROM user_question_notes n JOIN question_families f ON f.id=n.family_id
         WHERE n.user_id=? AND NOT EXISTS(SELECT 1 FROM question_learning_records r WHERE r.note_id=n.id) ORDER BY n.updated_at DESC`, [userId]));
       setError(false);
     } catch { setError(true); } finally { setLoading(false); }

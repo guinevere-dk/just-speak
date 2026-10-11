@@ -7,7 +7,7 @@ import com.facebook.react.uimanager.ViewManager
 
 class QuestionSpeechPackage : ReactPackage {
   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
-    listOf(QuestionSpeechModule(reactContext), BetaCredentialsModule(reactContext), PlayIntegrityModule(reactContext))
+    listOf(QuestionSpeechModule(reactContext), BetaCredentialsModule(reactContext), PlayIntegrityModule(reactContext), AppBuildInfoModule(reactContext), AccountVaultModule(reactContext), AccountAuthModule(reactContext))
 
   override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> = emptyList()
 }

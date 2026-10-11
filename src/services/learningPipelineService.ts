@@ -1,3 +1,4 @@
+import { getVaultLearning, getScopedRecording } from '../accounts/learningAccess';
 /**
  * learningPipelineService.ts
  * End-to-End Vertical Slice Pipeline Service (v1.0)
@@ -19,7 +20,7 @@
  */
 
 import { completeBetaAnswer } from './betaParticipationService';
-import { APP_VERSION, ANDROID_VERSION_CODE } from '../config/appVersion';
+import { getAppBuildInfo } from '../config/appVersion';
 import { topicLabel } from '../data/answerLearning';
 import { uploadQualityCaseIfConsented } from './qualitySignalService';
 import { IDatabase } from '../data/databaseInterface';
@@ -178,6 +179,8 @@ export async function executeLearningPipeline(
     onProgress,
   } = params;
 
+  const scoped=getVaultLearning(db,userId);
+  if(scoped){const {db:_db,userId:_user,audioAsset:_audio,...input}=params;return scoped.executeNewAnswer({...input,recording:getScopedRecording(db,audioAsset)});}
   // Reject incompatible question/answer intent before any provider is invoked.
   assertVariantFamily(family.id, variant);
   await assertStoredVariantFamily(db, family.id, variant.id);
@@ -434,6 +437,7 @@ export async function executeLearningPipeline(
       await txn.runAsync('INSERT INTO submitted_answer_scripts (answer_version_id,learning_record_id,note_id) VALUES (?,?,?)',
         [answerVersion.id, learningRecord.id, note.id]);
       const qm=answerGenOutput.beta_evaluation?.quality_metadata;
+      const build=getAppBuildInfo();
       await txn.runAsync(`INSERT INTO quality_case_metadata (
         submitted_answer_id,topic_id,topic_display_name,question_family_id,question_family_display_name,
         question_variant_id,question_snapshot,question_variant_version,asr_provider,asr_model,answer_provider,answer_model,
@@ -443,7 +447,7 @@ export async function executeLearningPipeline(
         learningRecord.id,family.topic,topicLabel(family.topic),family.id,family.title_ko,variant.id,variant.prompt_en,variant.variant_version,
         transcriptRaw.provider_metadata?.provider??asrProvider.providerName,transcriptRaw.provider_metadata?.model??null,
         answerGenOutput.provider_metadata?.provider??answerGenProvider.providerName,answerGenOutput.provider_metadata?.model??null,
-        qm?.prompt_hash??null,qm?.prompt_version??null,answerGenOutput.schema_version,APP_VERSION,ANDROID_VERSION_CODE,
+        qm?.prompt_hash??null,qm?.prompt_version??null,answerGenOutput.schema_version,build.version,build.buildNumber,
         asrLatencyMs,qm?.generation_latency_ms??generationLatencyMs,qm?.input_tokens??null,qm?.output_tokens??null,
         Math.max(0,asrAttempts-1),Math.max(0,answerAttempts-1),'success',now,
       ]);
@@ -460,7 +464,7 @@ export async function executeLearningPipeline(
     });
 
     await completeBetaAnswer(db,result.learningRecord.id,answerGenOutput);
-    void uploadQualityCaseIfConsented(db,userId,result.learningRecord.id);
+    void uploadQualityCaseIfConsented(db,userId,result.learningRecord.id).catch(()=>{});
     onProgress?.('completed', '학습 결과가 성공적으로 저장되었습니다.');
     return result;
   } catch (err: any) {

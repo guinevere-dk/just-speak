@@ -1,3 +1,4 @@
+import { getVaultLearning } from '../../accounts/learningAccess';
 import { ActionButton, Icon, PageScroll, SafeWindow, Screen, ScreenHeader, ui } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 import React, { useState, useEffect } from 'react';
@@ -60,7 +61,7 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
       const atts = await getSessionAttempts(db, sess.id);
       setAttempts(atts);
 
-      const av = await db.getFirstAsync<AnswerVersion>(
+      const av = getVaultLearning(db)?await getVaultLearning(db)!.getAnswerVersionForNote(noteId,answerVersionId):await db.getFirstAsync<AnswerVersion>(
         'SELECT * FROM answer_versions WHERE id = ?;',
         [answerVersionId]
       );
@@ -69,12 +70,12 @@ export const TenReadScreen: React.FC<TenReadScreenProps> = ({
       const story = await getInitialStoryByNote(db, noteId);
       setInitialStory(story);
 
-      const note = await db.getFirstAsync<UserQuestionNote>(
+      const note = getVaultLearning(db)?await getVaultLearning(db)!.getNoteById(noteId):await db.getFirstAsync<UserQuestionNote>(
         'SELECT * FROM user_question_notes WHERE id = ?;',
         [noteId]
       );
       if (note) {
-        const fam = await db.getFirstAsync<QuestionFamily>(
+        const fam = getVaultLearning(db)?await getVaultLearning(db)!.getQuestionFamilyForNote(noteId):await db.getFirstAsync<QuestionFamily>(
           'SELECT * FROM question_families WHERE id = ?;',
           [note.family_id]
         );

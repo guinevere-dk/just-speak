@@ -1,0 +1,43 @@
+import type { VaultSession } from './localVaultCoordinator';
+import type { AuthenticatedAccount } from './authProvider';
+import { ServerAccountClient, ServerAccountClientDependencies } from './serverAccountClient';
+import type { BillingAccountClient } from '../commerce/billing/subscriptionClient';
+import type { AllowanceView } from '../commerce/billing/allowancePolicy';
+/** Account and install credentials remain in memory and are captured to one vault epoch.
+ * A client response displays status only; the server owns all grants/AI admission. */
+export class AccountCommerceClient implements BillingAccountClient {
+  private readonly auth:ServerAccountClient;
+  private ready=false;
+  private sessionId:string|null=null;
+  private readonly fetcher:typeof fetch;
+  private readonly removeInvalidation:()=>void;
+  constructor(private readonly vault:VaultSession,identity:AuthenticatedAccount,private readonly deps:ServerAccountClientDependencies){
+    this.auth=new ServerAccountClient(vault,identity,deps);this.fetcher=deps.fetch??fetch;
+    this.removeInvalidation=vault.onInvalidate(()=>{this.ready=false;this.sessionId=null;});
+  }
+  async connect(){const p=await this.auth.exchange();this.vault.assertActive();this.sessionId=p.account.session.sessionId;this.ready=true;}
+  sessionKey(){try{this.vault.assertActive();return this.ready?this.sessionId:null;}catch{return null;}}
+  async request<T>(path:'/api/v1/billing/status'|'/api/v1/billing/verify',body?:{purchaseToken:string}):Promise<T>{return this.json(path,body);}
+  async allowance():Promise<AllowanceView>{
+    const raw=await this.json<AllowanceView>('/api/v1/billing/allowance');
+    if(!raw||!['free','paid'].includes(raw.plan)||raw.total!==(raw.plan==='free'?3:33)||!Number.isSafeInteger(raw.remaining)||raw.remaining<0||raw.remaining>raw.total
+      ||!Number.isSafeInteger(raw.renewsAtMs)||raw.renewsAtMs<=(this.deps.now??Date.now)()||raw.exhausted!==(raw.remaining===0))throw Error('BILLING_UNAVAILABLE');
+    return {plan:raw.plan,total:raw.total,remaining:raw.remaining,renewsAtMs:raw.renewsAtMs,exhausted:raw.exhausted};
+  }
+  private async json<T>(path:string,body?:unknown):Promise<T>{
+    const session=this.sessionKey();if(!session)throw Error('ACCOUNT_REQUIRED');
+    return this.vault.request(async signal=>{
+      const controller=new AbortController(),cancel=()=>controller.abort();signal.addEventListener('abort',cancel,{once:true});
+      const timer=setTimeout(cancel,15000);
+      try {
+        const headers=await this.auth.headers();this.vault.assertActive();if(session!==this.sessionKey())throw Error('ACCOUNT_CHANGED');
+        if(controller.signal.aborted)throw Error('BILLING_UNAVAILABLE');
+        const response=await this.fetcher(this.deps.baseUrl+path,{method:body?'POST':'GET',signal:controller.signal,redirect:'error',
+          headers:{...headers,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+        const text=await response.text();this.vault.assertActive();if(session!==this.sessionKey()||text.length>16384||!response.ok)throw Error('BILLING_UNAVAILABLE');
+        try{return JSON.parse(text);}catch{throw Error('BILLING_UNAVAILABLE');}
+      }finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
+    });
+  }
+  dispose(){this.ready=false;this.sessionId=null;this.removeInvalidation();this.auth.dispose();}
+}

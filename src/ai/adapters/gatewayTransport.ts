@@ -1,7 +1,9 @@
+import { captureGatewayEpoch, captureGatewaySession, assertGatewayAccountConfigured } from '../../accounts/gatewaySession';
 import { GatewayError, isGatewayErrorCode } from '../contracts/gatewayError';
 import { requireCurrentDisclosure } from '../../services/aiDataDisclosure';
 import { isDevelopmentLoopbackHost } from '../../config/networkHost';
 export interface GatewayClientConfig {
+  readonly session?:import('../../accounts/localVaultCoordinator').VaultSession;
   readonly gatewayBaseUrl: string;
   readonly getAccessToken?: () => Promise<string | null>;
   readonly onAccessRejected?: (status: 'invalid'|'revoked') => Promise<void>;
@@ -10,7 +12,14 @@ export interface GatewayClientConfig {
 }
 /** All three operations and access validation share credential/header/error handling. */
 export class GatewayTransport {
-  constructor(private readonly config: GatewayClientConfig) {}
+  private readonly session:import('../../accounts/localVaultCoordinator').VaultSession|null;
+  private readonly epoch=captureGatewayEpoch();
+  constructor(private readonly config: GatewayClientConfig) {this.session=config.session??captureGatewaySession();}
+  private assertScope() {
+    if(this.epoch!==captureGatewayEpoch()||(!this.session&&captureGatewaySession()))throw Error('VAULT_SESSION_STALE');
+    this.session?.assertActive();
+    try{assertGatewayAccountConfigured(this.session);}catch{throw new GatewayError('SERVICE_NOT_READY');}
+  }
   url(path: string) {
     const base=this.config.gatewayBaseUrl.replace(/\/$/,'');
     const parsed=new URL(base);
@@ -21,13 +30,16 @@ export class GatewayTransport {
     return base+path;
   }
   async headers() {
+    this.assertScope();
     const getToken=this.config.getAccessToken || (() => require('../../services/playAccessService').getOrBootstrapBetaAccess());
     const token=await getToken();
+    this.assertScope();
     if (!token) throw new GatewayError('AUTH_REQUIRED');
     if (!/^jmb_[A-Za-z0-9_-]{43}$/.test(token)) throw new GatewayError('AUTH_INVALID');
     return { Authorization:`Bearer ${token}` };
   }
   async decode(status: number, body: string): Promise<any> {
+    this.assertScope();
     let data: any;
     try { data=JSON.parse(body); } catch { throw new GatewayError(status>=200 && status<300?'INVALID_UPSTREAM_OUTPUT':'CONNECTION_ERROR'); }
     if (status<200 || status>=300) {
@@ -38,7 +50,7 @@ export class GatewayTransport {
       }
       throw new GatewayError(code,typeof data?.request_id==='string' && /^gw_[a-f0-9-]{36}$/.test(data.request_id)?data.request_id:undefined);
     }
-    return data;
+    this.assertScope();return data;
   }
   async json(path: string, request?: unknown): Promise<any> {
     // Only credential validation carries no learning data. All other/future paths fail closed.
@@ -47,26 +59,34 @@ export class GatewayTransport {
     if (!controlOnly) await requireCurrentDisclosure(this.config.getAcknowledgedDisclosureVersion);
     const url=this.url(path), headers=await this.headers();
     const controller=new AbortController(), timer=setTimeout(() => controller.abort(),this.config.timeoutMs??90000);
+    const remove=this.session?.onInvalidate(()=>controller.abort());
     try {
+      this.assertScope();
       const res=await fetch(url,{method:request===undefined?'GET':'POST',headers:{...headers,'Content-Type':'application/json'},body:request===undefined?undefined:JSON.stringify(request),signal:controller.signal,redirect:'error'});
-      return await this.decode(res.status,await res.text());
-    } catch (error) { if (error instanceof GatewayError) throw error; throw new GatewayError(controller.signal.aborted?'REQUEST_TIMEOUT':'CONNECTION_ERROR'); }
-    finally { clearTimeout(timer); }
+      this.assertScope();return await this.decode(res.status,await res.text());
+    } catch (error) { this.session?.assertActive();if (error instanceof GatewayError) throw error; throw new GatewayError(controller.signal.aborted?'REQUEST_TIMEOUT':'CONNECTION_ERROR'); }
+    finally { remove?.();clearTimeout(timer); }
   }
   async upload(path: string, uri: string, parameters: Record<string,string>, mimeType: string): Promise<any> {
     await requireCurrentDisclosure(this.config.getAcknowledgedDisclosureVersion);
     const url=this.url(path), headers=await this.headers(); // Before opening native file/upload.
+    let remove:(()=>void)|undefined;
     let task: any, timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const fs=require('expo-file-system/legacy');
       if (typeof fs.createUploadTask!=='function') throw new GatewayError('INTERNAL_ERROR');
+      if(this.session)await this.session.learning.authorizeAudioUri(uri);
+      this.assertScope();
       task=fs.createUploadTask(url,uri,{httpMethod:'POST',uploadType:1,fieldName:'file',mimeType,headers,parameters,sessionType:0});
+      this.assertScope();
+      remove=this.session?.onInvalidate(()=>task.cancelAsync());
       const result: any=await Promise.race([task.uploadAsync(),new Promise((_,reject) => {
         timer=setTimeout(() => { void task.cancelAsync().catch(() => {}); reject(new GatewayError('REQUEST_TIMEOUT')); },this.config.timeoutMs??90000);
       })]);
+      this.assertScope();
       if (!result) throw new GatewayError('REQUEST_TIMEOUT');
       return await this.decode(result.status,result.body);
-    } catch (error) { if (error instanceof GatewayError) throw error; throw new GatewayError('CONNECTION_ERROR'); }
-    finally { if (timer) clearTimeout(timer); }
+    } catch (error) { this.session?.assertActive();if (error instanceof GatewayError) throw error; throw new GatewayError('CONNECTION_ERROR'); }
+    finally { remove?.();if (timer) clearTimeout(timer); }
   }
 }

@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## VERORY 버전·계정·구독 로컬 통합 — 2026-10-11
+
+canonical telemetry 7fb7de1 기준 독립 clone에서 기존 계정/결제 PR #3~#6을 재사용했다. 설정/quality metadata의 버전을 설치 native versionName/code 기준으로 수정하고, 서버 인증에 묶인 billing HTTP 통합·후보 무료3/유료총33 원장·멱등 receipt를 추가했다. 전체 offline 118 suite / 1451 PASS / 2 기존 online skip / 0 fail, typecheck·Gateway packaging·Android Kotlin offline compile PASS. Expo doctor 20/21이며 기존 non-CNG config 동기화 경고 1개다. Flip5 기존 설치 v24/play.12에서 설정 play.11 오류를 캡처했다. 새 후보는 설치하지 않았으며 계정/구독 게이트 유지, AI 계정 차감·durable payload delivery 미연결, auth/Publisher 권한·RTDN·삭제 요청·동일 signer 실기기 QA는 출시 차단이다. 원격 push/merge/Play 게시/LIVE 변경 없음. [구현·정확한 검증·남은 단계](VERORY_ACCOUNT_SUBSCRIPTION_INTEGRATION_2026-10-11.md).
+
 ## LIVE Gateway 계측 배포 완료 — 2026-10-11 13:14 KST
 
 사용자 명시 승인으로 기존 Gateway를 검증된 source 2c7e5c9에 수동 고정 revision 배포했다. Render Deploy succeeded / Live, Linux Node 24.21.0 runtime 검사, LIVE mode 시작과 기존 readonly 원장 조회를 확인했다. 실제 artifact f8edcc...는 Windows 로컬 artifact의 git blob/LF 변환 manifest와 정확히 일치한다. 기존 source branch·mode/auth/limits·1 GB disk·Start Command 유지, 새 resource/key/paid AI test 없음. 최근 24시간 원장 0건(mixed_or_unknown), 비용 이벤트 검색은 비어 있어 실제 비용 시계열·지속 감시 활성화는 미확인이다. Play 내부 v24 게시 상태는 유지한다. [배포·운영 읽기·남은 단계](VERORY_INTERNAL_RELEASE_2026-10-11.md).

@@ -26,9 +26,15 @@ import {
   runStage1QwenRetestPreflightBenchmark,
 } from '../../src/ai/benchmark/stage1Runner.v1';
 import { BENCHMARK_FIXTURES } from './fixtures/benchmarkCorpus';
+import { createStage1TestCorpus } from '../helpers/stage1Corpus';
+
+jest.mock('../../src/ai/benchmark/benchmarkEnv', () => ({ loadBenchmarkEnv: jest.fn() }));
 
 describe('JM-P1B-QWEN-FINAL-RETEST: Guardrails & Matrix Specification', () => {
   const originalEnv = { ...process.env };
+  let corpus: ReturnType<typeof createStage1TestCorpus>;
+  beforeAll(() => { corpus = createStage1TestCorpus(); });
+  afterAll(() => { corpus.dispose(); });
 
   afterEach(() => {
     process.env = { ...originalEnv };
@@ -114,6 +120,7 @@ describe('JM-P1B-QWEN-FINAL-RETEST: Guardrails & Matrix Specification', () => {
   describe('3. Preflight & Budget Safeguards', () => {
     test('Preflight succeeds in dry-run mode and returns QWEN_RETEST_DRY_RUN_READY', async () => {
       const summary = await runStage1QwenRetestPreflightBenchmark({
+        audioDir: corpus.audioDir,
         dryRun: true,
         userBudgetApproved: true,
         dataHandlingApproved: true,

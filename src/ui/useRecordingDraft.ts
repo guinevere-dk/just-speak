@@ -1,3 +1,5 @@
+import { getVaultSession } from '../accounts/learningAccess';
+import type { IDatabase } from '../data/databaseInterface';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Alert, AppState } from 'react-native';
 import { AudioAsset } from '../domain/types';
@@ -12,9 +14,13 @@ export function confirmRecordingLeave(): Promise<boolean> {
   ], { cancelable: false }));
 }
 export function useRecordingDraft(category: AudioAsset['category'], active: boolean, register: RegisterLeaveGuard,
-  blocked: () => boolean, scriptVisible = false) {
+  blocked: () => boolean, scriptVisible = false, db?:IDatabase) {
   const draftRef = useRef<RecordingDraft | null>(null);
-  if (!draftRef.current) draftRef.current = new RecordingDraft(AudioService, FileStorageService.deleteFileSafe, category);
+  if (!draftRef.current) {
+    const session=db?getVaultSession(db):null;
+    const port=session?require('../accounts/nativeVaultRecording').createScopedRecordingPort(session):AudioService;
+    draftRef.current = new RecordingDraft(port,session?async()=>{}:FileStorageService.deleteFileSafe,category);
+  }
   const draft = draftRef.current;
   const state = useSyncExternalStore(draft.subscribe, draft.snapshot);
   const current = useRef({ blocked, scriptVisible }); current.current = { blocked, scriptVisible };
