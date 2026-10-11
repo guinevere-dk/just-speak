@@ -1,0 +1,14 @@
+{
+  "library_file_id": "libfile_5b103e2b233c819199d459c4c540c980",
+  "file_id": "file_0000000053348209b40b4809c000fba1",
+  "version": 0,
+  "file_name": "VERORY_FREE_ONLY_STAGING_APPROVAL_2026-10-11.md",
+  "library_path": "/VERORY_FREE_ONLY_STAGING_APPROVAL_2026-10-11.md",
+  "status": "succeeded",
+  "savedSourceCandidate": "d2e46397ac6b8f0811c3778ac177a66bc49ca943",
+  "containsCredentialBytes": false,
+  "localXattrsApplied": false,
+  "localXattrLimitation": "Windows Python os.setxattr unavailable",
+  "localIdentitySidecar": "scratch/library-staging-approval-20261011/library-identity.json",
+  "localXattrsSidecar": "scratch/library-staging-approval-20261011/xattrs.json"
+}

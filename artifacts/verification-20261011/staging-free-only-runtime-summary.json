@@ -1,0 +1,13 @@
+{
+  "sourceRevision": "d2e46397ac6b8f0811c3778ac177a66bc49ca943",
+  "entrypoint": "app/src/server/runAccountStaging.js",
+  "checks": {"typecheck": "pass", "jestSuites": 127, "jestPassed": 1562, "jestSkipped": 2, "jestFailed": 0, "jestExitCode": 0, "jestSeconds": 33.467, "gatewayBuild": "pass"},
+  "artifactId": "d44d433da61c84502dbe97f9dd72f7736b8dcb0410652a31c37d6e83e1a05e72",
+  "payloadFiles": 95,
+  "stage": "2 of 5: local runtime verified; actual staging unconnected",
+  "verified": ["real localhost synthetic authenticated consent/free allowance", "store reopen preserves grant", "readiness failure clears client authority and retry preserves grant", "AI/collection/admin/RTDN/query/method blocked", "Expect-continue AI body rejected before upload", "mock-only fixed isolated config", "private staging paths and existing bytes preserved", "inert entrypoint import and unsupported/incomplete runtime fails closed"],
+  "notVerified": ["Linux Render host startup/ACL/disk performance", "actual verifier ADC/permission", "actual Play Integrity credential/verdict", "real staging/device E2E", "actual test checkout/restore/renewal/expiry"],
+  "boundaries": {"liveEntrypointChanged": false, "newResourcesCreated": false, "newCredentialOrGrantCreated": false, "persistentAuthenticationConfigured": false, "credentialTransferredToStaging": false, "publisherOrAiMounted": false, "purgeOrAccountDeletionMounted": false, "remotePushOrDeploy": false, "deviceChanged": false},
+  "credentialDistinction": "Android google-services.json and Debug keystore are not Firebase verifier ADC or Play Integrity server credentials; approved existing secret supply path remains unconfirmed",
+  "workspaceInventory": "parent read 12:00 UTC found only LIVE in tea-dapqba8473hc73bt7u30; other workspaces unconfirmed"
+}
