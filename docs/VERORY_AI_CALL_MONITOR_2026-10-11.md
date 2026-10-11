@@ -138,3 +138,29 @@ node -e 'const fs=require("fs"),path=require("path");try{const root=fs.readFileS
 ```
 
 로컬 monitor CLI의 from/until을 이 JSON의 값과 정확히 맞춘다. compiled script가 검증 배포된 이후에는 앞서 기록한 `node app/scripts/costLedgerSummary.js --from ... --until ...` 명령을 사용한다. 두 방식 모두 새 DB/개인 행 조회/AI 호출이 없다. `.local-beta/render-read/actual-summary.jpg`에서 실제 원장 0건과 비용·호출·신선도 미확인 표기를 확인했다. 원장 snapshot 조회 시각은 12:35:54 KST이며 15분 이후 오래된 조회다.
+
+## LIVE Gateway 계측 배포 후 반복 점검 — 2026-10-11 13:14 KST
+
+사용자 명시 승인으로 기존 Gateway를 source 2c7e5c9에 수동 고정 revision 배포했다. Console Deploy succeeded / Live, Linux Node 24.21.0 runtime/hash 검사, mode=live 시작, 기존 /var/data와 readonly 원장 조회를 검증했다. 실제 호스트 artifact f8edcc301e9ed2f4d83d6c658162194f706ca237b8d8e5645e73d22f32bae233은 로컬 056e5f...를 같은 git blob source와 LF payload로 재계산한 manifest와 정확히 일치한다. 자세한 deploy ID/시각/digest는 [실행 기록](VERORY_INTERNAL_RELEASE_2026-10-11.md)을 따른다.
+
+배포된 CLI의 **기존 인가된 Web Shell** 반복 명령이다. Web Shell 기본 작업 디렉터리는 ~/project/src이고 artifact 선택 파일이 그 아래에 있으므로 먼저 artifact root로 이동한다. from/until은 확인할 실제 UTC 구간으로 바꾼다.
+
+```sh
+cd "$(cat dist/beta-gateway-selected)" && node app/scripts/costLedgerSummary.js --from 2026-10-10T04:14:27.243Z --until 2026-10-11T04:14:27.243Z
+```
+
+Shell에 다시 접속해 repository root에 있을 때만 위 cd를 실행한다. 이미 artifact root면 node 부분만 실행한다. SELECT COUNT(*)만 읽으며 환경 전체·keys·tokens·개인 행을 출력하지 않는다. 실제 성공 결과: count=0, modeScope=mixed_or_unknown, checkedAt=2026-10-11T04:14:27.332Z. 공급사 요금·live 차감 분모·개별 차감 여부와 별도다.
+
+비용 Logs는 service 고정 ID의 Application Logs에서 beta_upstream(started 포함)와 beta_success_receipt를 각각 검색한다. 이번 배포 뒤 Last hour 검색은 둘 다 No matching logs다. coverage complete/연결 정상/0원으로 바꾸지 않는다. 새로운 실제 로그가 생겼을 때만 세 allowlisted 이벤트 JSON을 임시 메모리 목록으로 CLI stdin에 전달하고 from/until을 원장 구간과 일치시킨다. root .env나 새 API 키를 읽지 않는다. 개인 음성·원문·원시 로그 파일은 저장하지 않는다. token/session 추출이나 신규 외부 전송 없이 기존 Console 인증을 반복 사용하며 로그인 만료는 사용자 직접 기존 로그인으로 복구한다.
+
+`.local-beta/render-read/post-deploy.json` / post-deploy.html은 실제 원장 숫자를 반영한 비공개 보고서다. lastCheckAt=2026-10-11T04:14:56.092Z, 비용 lastDataAt/lastLiveDataAt=null, actual ledger checkedAt=2026-10-11T04:14:27.332Z. 15분 뒤 오래된 원장 snapshot이다. source=disconnected는 **비용 이벤트 입력 미확보**이며 Render 계정/원장 접근 성공과 구분한다. 비용 시계열·지속 감시는 아직 활성화 확인이 아니다. 합성 demo는 운영 데이터로 섞지 않는다.
+
+현재 새 자격증명·권한·자동 schedule·수집 저장소 없이 기존 인증 기반 수동 운영 읽기만 가능하다. 실제 자연 발생 정상 제출의 provider telemetryVersion=2와 eventTimestamp/live mode/usage를 관측하면 수동 snapshot을 갱신한다. paid AI test/자동 차단/모델·프롬프트·정책 변경은 없다.
+
+운영 Linux 모니터 CLI 연결 검증도 성공했다(2026-10-11 13:18 KST). 새 Web Shell의 repository root에서 다음과 같이 실행하면 전체 raw log/DB 파일 없이 원장 숫자만 직접 집계한다. 비용 이벤트 없이 원장만 pipe하므로 비용 source=disconnected / lastDataAt=null / observation_incomplete가 정상적인 결과이며 비용 0원을 뜻하지 않는다.
+
+```sh
+cd "$(cat dist/beta-gateway-selected)" && node app/scripts/costLedgerSummary.js --from 2026-10-10T04:14:27.243Z --until 2026-10-11T04:14:27.243Z | node app/scripts/costMonitor.js --from 2026-10-10T04:14:27.243Z --until 2026-10-11T04:14:27.243Z --coverage unknown
+```
+
+실제 결과 ledger checkedAt=2026-10-11T04:18:01.530Z, lastCheckAt=2026-10-11T04:18:01.531Z, count=0/mixed_or_unknown/stale=false, 비용 lastDataAt/lastLiveDataAt/confirmedCurrencyCost=null. 이 조회도 15분 뒤 stale이다. 새 snapshot에서는 from/until을 변경하고 ledger와 비용 시작 cohort가 다른 의미임을 유지한다. 로컬 actual post-deploy 화면 desktop/mobile의 가로 overflow 없음을 확인했고 화면 파일은 .local-beta/render-read/post-deploy.jpg / post-deploy-mobile.jpg다.

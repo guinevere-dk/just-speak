@@ -1,5 +1,9 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## LIVE Gateway 계측 배포 완료 — 2026-10-11 13:14 KST
+
+사용자 명시 승인으로 기존 Gateway를 검증된 source 2c7e5c9에 수동 고정 revision 배포했다. Render Deploy succeeded / Live, Linux Node 24.21.0 runtime 검사, LIVE mode 시작과 기존 readonly 원장 조회를 확인했다. 실제 artifact f8edcc...는 Windows 로컬 artifact의 git blob/LF 변환 manifest와 정확히 일치한다. 기존 source branch·mode/auth/limits·1 GB disk·Start Command 유지, 새 resource/key/paid AI test 없음. 최근 24시간 원장 0건(mixed_or_unknown), 비용 이벤트 검색은 비어 있어 실제 비용 시계열·지속 감시 활성화는 미확인이다. Play 내부 v24 게시 상태는 유지한다. [배포·운영 읽기·남은 단계](VERORY_INTERNAL_RELEASE_2026-10-11.md).
+
 ## Render 실제 읽기 검증 — 2026-10-11 12:38 KST
 
 기존 로그인으로 Logs·Web Shell·실제 readonly 원장 COUNT 읽기에 성공했다. 원장은 최근 24시간 0건(mixed_or_unknown)이며 비용 0원이 아니다. 실제 Gateway는 ea92bd3 / test 환경 / LIVE mode, Node 24.21.0, 기존 1 GB disk다. 최근 7일 비용 이벤트 검색은 비어 있어 비용 freshness·감시 활성화는 미확인이다. 신규 계측 Gateway 교체안은 준비했으며 LIVE 단일 instance 중단 영향에 대한 별도 배포 승인을 기다린다. 최근 Play Integrity UNEVALUATED/PACKAGE_MISMATCH 거절도 관측됐다. [정확한 읽기 증거·배포안](VERORY_INTERNAL_RELEASE_2026-10-11.md).

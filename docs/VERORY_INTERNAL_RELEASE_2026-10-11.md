@@ -1,6 +1,6 @@
 # VERORY 내부 테스트 실행 기록 — 2026-10-11
 
-Google Play **내부 테스트 게시 완료**. 기존 Render 인증으로 Logs·readonly 원장 읽기에는 성공했다. 비용 이벤트 데이터·지속 감시·Gateway 배포는 **미완료**다. 최신 읽기 증거와 배포안은 문서 마지막 절을 따른다.
+Google Play **내부 테스트 게시 완료**. 기존 Render 인증으로 Logs·readonly 원장 읽기에 성공했고 승인된 LIVE Gateway 교체 배포도 **완료**했다. 실제 비용 이벤트 데이터·지속 감시는 **미확인**이다. 최신 배포·원장·artifact 증거는 문서 마지막 절을 따른다.
 
 기존 `codex/ai-cost-telemetry` worktree의 시작 HEAD 5b37cfeda3af80ac582aeacd565f9e72a470e526와 미커밋 그래프 9파일을 이어서 검토했다. 원래 Documents checkout의 소스·미커밋 자료는 reset/덮어쓰기하지 않았다. 모델·프롬프트·재시도·차감·계정 삭제·보존 정책도 변경하지 않았다.
 
@@ -88,3 +88,38 @@ Gateway artifact `056e5f2a23ed25ea74650ca99866588bcd9189f6a02db0944132a53aec437a
 현재 Build Command의 첫 고정 SHA만 `ea92bd3...`에서 위 `2c7e5c...`로 바꾸고 기존 공식 Console의 Manual Deploy → Deploy a specific commit에 동일한 전체 SHA를 지정한다. 기존 source branch는 유지해 일반 최신 branch 배포가 고정 SHA 검사를 통과하지 못하도록 한다. Start Command는 `umask 077 && cd "$(cat dist/beta-gateway-selected)" && exec node app/src/server/runGateway.js`를 유지한다. 배포 시 실제 Linux build/runtime check, artifact ID/sourceRevision/hash, gateway_listening mode, readonly 원장 동일 구간 COUNT를 재확인한다. 유료 AI 테스트 대신 자연 발생 비용 이벤트를 확인한다.
 
 기존 disk가 있는 단일 LIVE instance 교체이므로 짧은 서비스 중단과 진행 중 요청 중단 가능성이 있다. 이전 실행 승인은 Play 내부 게시를 명시했고 실제 LIVE Gateway 교체는 별도 승인으로 확정한다. **현재 이 교체안은 실행하지 않았다.** 실패 시 기존 `ea92bd3...` 고정 build SHA와 기존 성공 revision을 복구하며 DB rollback/초기화는 하지 않는다. Play Integrity 거절을 해결하는 배포로 주장하지 않는다.
+
+## 승인된 LIVE Gateway 교체 배포 완료 — 2026-10-11 13:14 KST
+
+사용자가 준비된 기존 LIVE Gateway 계측 배포를 명시 승인했다. 기존 인가된 Console에서 Build Command 첫 고정 SHA만 2c7e5c970cdf95a587178ed988dee1d6b2ada609으로 바꾸고 Manual Deploy → Deploy a specific commit에서 동일한 전체 SHA/commit title을 선택해 실행했다. source branch p1-ai-quality-spike, Start Command, 기존 mode/auth/limits/disk/플랜은 그대로다. 새 credential·scope·resource·유료 AI 테스트·public Play rollout 없음.
+
+| 실제 운영 검증 | 결과 |
+| --- | --- |
+| service / deploy | srv-dapr62s9v7es739l8ejg / dep-db5go2o473hc73b3q420 |
+| sourceRevision | 2c7e5c970cdf95a587178ed988dee1d6b2ada609 |
+| Console 상태 | **Deploy succeeded / Live** |
+| Console 배포 시작 / duration | 2026-10-11 13:09:47 KST / 1m13s |
+| 실제 시작 / live log | 13:10:53 gateway_listening, mode=live; 13:11:00 service live |
+| runtime / compiler | Linux Node 24.21.0 / TypeScript 6.0.3 |
+| 운영 artifact ID | f8edcc301e9ed2f4d83d6c658162194f706ca237b8d8e5645e73d22f32bae233 |
+| files / payload digest | 70 files / 41ea84a715e77e8312fc49aed0926dbdc09ce1a20ad6211b26678919aca981f0 (manifest.files JSON SHA-256) |
+| 빌드·실행 검사 | npm ci + artifact_runtime_ok; 새 Web Shell에서도 check.cjs PASS |
+| 실제 mode / 환경 | LIVE / BETA_ENV=test / 기존 live authorization=true |
+| 기존 자원 | 0.5c-512mb / 기존 1 GB /var/data / 기존 gateway.sqlite; 새 instance mpnww |
+| 동일 원장 구간 재조회 | 2026-10-10T03:35:54.376Z–2026-10-11T03:35:54.376Z, COUNT=0 일치; checkedAt=2026-10-11T04:11:59.123Z |
+| 최신 24시간 원장 | 2026-10-10T04:14:27.243Z–2026-10-11T04:14:27.243Z, COUNT=0, checkedAt=2026-10-11T04:14:27.332Z |
+| 비용 로그 검색 | 배포 후 Last hour beta_upstream / beta_success_receipt 각각 No matching logs |
+
+운영 artifact ID와 Windows 로컬 056e5f...의 차이를 조사했다. 동일 sourceRevision의 git blob(LF) source hash와 로컬 payload의 CRLF→LF만 반영해 manifest를 재계산하자 **f8edcc... 전체 ID와 payload digest가 운영 결과와 정확히 일치**했다. payload 줄바꿈 차이 파일은 betaStore.js, closedBetaStore.js, qualityStore.js, serverOpenAiAdapters.js 4개다. 소스/model/prompt/정책 변경을 추가한 것이 아니다. 원래 immutable 로컬 artifact는 수정하지 않았다.
+
+새 compiled costLedgerSummary.js를 실제 운영 Web Shell에서 실행해 readonly/fileMustExist/query_only 숫자 조회에 성공했다. 같은 디스크·DB 경로와 구간 COUNT를 확인했으나 모든 개인 행의 hash 보존을 별도로 검증했다고 주장하지 않는다. DB 파일/개인 행을 다운로드하거나 reset/restore/백업하지 않았다. health 200만으로 계측 성공을 주장하지 않는다.
+
+배포 성공 증거: `.local-beta/render-read/gateway-deployed.jpg`. 실제 원장 반영 보고서: `post-deploy.json`, `post-deploy.html`, 보고 생성 2026-10-11T04:14:56.092Z. 원장은 mixed_or_unknown이며 live receipt·비용 분모·invoice와 별도다. 비용 마지막 데이터/lastLiveDataAt은 null이고 coverage unknown이다. empty input의 disconnected는 비용 이벤트 입력이 확보되지 않았다는 뜻이며 Render 기존 로그인·원장 읽기 성공과 구분한다. **계측 배포와 운영 읽기 경로는 확인, 실제 비용 시계열·지속 감시 활성화는 아직 미확인**이다.
+
+최종 source runtime 코드는 이전 검증한 2c7e5c9 그대로다. 최종 코드 타입 검사/관련 113 PASS/허용 전체 861 PASS·4 기존 실패·2 skip/신규 실패0 기록을 유지하며 이번 단계의 새 Linux runtime/hash/원장 읽기를 추가한다. 모바일 Play v24를 재빌드/재게시하지 않았고 기존 내부 테스트 24 / 1.0.0-beta.5-play.12는 유지한다. 실제 Play 설치·LIVE E2E는 미실행이다.
+
+남은 정확한 확인: 기존 정상 테스트 사용에서 자연 발생한 beta_upstream_attempt_started/attempt와 beta_success_receipt를 기존 Console로 읽고 telemetryVersion=2 / live / provider units / eventTimestamp / invocation을 확인한 뒤 개인 식별자를 출력하지 않는 CLI stdin 집계를 갱신한다. 유료 시험 호출을 임의로 만들어 연결을 증명하지 않는다. 이전 Play Integrity UNEVALUATED/PACKAGE_MISMATCH 거절의 실제 기기 설치/라이선스 원인은 별도 확인 대상이며 보안 완화로 해결하지 않는다. 자동 수집/새 credential 없이 현재 기존 인증의 수동 반복 읽기만 확보됐다.
+
+추가 검증(13:18 KST): 운영 Linux에서 compiled costLedgerSummary stdout을 compiled costMonitor stdin에 직접 pipe해 기존 원장 → 모니터 집계 연결을 실행했다. count=0, mixed_or_unknown, ledger checkedAt=2026-10-11T04:18:01.530Z, lastCheckAt=2026-10-11T04:18:01.531Z, lastDataAt/lastLiveDataAt/confirmedCurrencyCost=null, verdict=observation_incomplete를 확인했다. 위 동일 구간이며 합성 이벤트는 없다. 운영 CLI로 이 상태를 정상/0원으로 바꾸지 않는 것까지 검증했다.
+
+실제 원장 snapshot 화면을 desktop 1280×1000 및 mobile 390×844에서 확인했다. clientWidth/scrollWidth 1265/1265 및 375/375, 보이는 SVG 각각 3개로 가로 overflow 없다. 비용/호출/실패율/이상 시각은 미확인, 실제 원장만 0건/mixed_or_unknown/조회 시각을 표시한다. `.local-beta/render-read/post-deploy.jpg`, post-deploy-mobile.jpg는 **실제 원장 집계·비용 미관측** 화면이며 synthetic 화면이 아니다. 잠시 사용한 미리보기는 명시적 127.0.0.1만 bind하고 보고서 한 파일만 제공했으며 검증 뒤 종료했다.
