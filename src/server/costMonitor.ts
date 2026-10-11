@@ -20,7 +20,8 @@ export interface CostMonitorOptions {
   /** Operator evidence only; a snapshot never proves a continuously connected monitor. */
   coverage: 'complete' | 'partial' | 'unknown';
   thresholds?: Partial<CostMonitorThresholds>;
-  baseline?: { liveCalls: number; durationMs: number; coverage: 'complete' | 'partial' | 'unknown'; source: string };
+  baseline?: { liveCalls: number; durationMs: number; coverage: 'complete' | 'partial' | 'unknown'; source: string;
+    from?: string; until?: string; temporalCoverage?: string; reportVersion?: number };
   /** Aggregate quota ledger only. It is not a supplier invoice and does not match individual attempts. */
   ledger?: { count: number; from: string; until: string; checkedAt: string; modeScope: 'live' | 'mixed_or_unknown' };
 }
@@ -129,10 +130,18 @@ export function monitorCostEvents(events: readonly Record<string, any>[], option
   }
   signal('api_attempt_without_observed_success_receipt', oldUnreceiptedRequests,
     options.coverage === 'complete' && options.source !== 'disconnected' ? 'suspected' : 'info');
+  const unitsStates = Object.fromEntries(['complete_units','partial_units','unknown_units','invalid','conflicted_units']
+    .map(state => [state,live.filter(a => a.costMeasurement === state).length]));
+  const clientDurationOnlyAttempts = live.filter(a => a.operation === 'transcription' && a.usage.audioDurationSec === null
+    && typeof a.clientAudioDurationSec === 'number' && Number.isFinite(a.clientAudioDurationSec) && a.clientAudioDurationSec >= 0).length;
   const baseline = options.baseline;
+  const baselineFrom = timestamp(baseline?.from), baselineUntil = timestamp(baseline?.until);
   const comparableBaseline = baseline && validCount(baseline.liveCalls) && baseline.liveCalls >= thresholds.minimumBaselineCalls
     && baseline.durationMs === until - from && baseline.coverage === 'complete' && options.coverage === 'complete'
-    && baseline.source === options.source && options.source !== 'disconnected' && unplaced === 0;
+    && baseline.source === options.source && options.source !== 'disconnected' && unplaced === 0
+    && baseline.reportVersion === 1 && baseline.temporalCoverage === 'placed_events_only'
+    && baselineFrom !== null && baselineUntil !== null && baselineUntil <= from
+    && baselineUntil - baselineFrom === until - from;
   const spikeRatio = comparableBaseline ? live.length / baseline!.liveCalls : null;
   if (spikeRatio !== null && spikeRatio >= thresholds.spikeRatio) signal('live_call_spike_observed', live.length, 'suspected');
   else if (!comparableBaseline) signal('spike_baseline_unavailable');
@@ -164,7 +173,7 @@ export function monitorCostEvents(events: readonly Record<string, any>[], option
     normalSubmission: { liveCalls: live.length, knownTerminals: terminal.length, failures: failed, failureRate,
       unknownOutcomes: live.length - terminal.length, completedUnitAttempts: measured.length - incompleteUsage,
       incompleteUnitAttempts: incompleteUsage, missingUsageRate, linkedInvocations: invocations.size,
-      oldUnreceiptedRequests, spikeRatio },
+      oldUnreceiptedRequests, spikeRatio, unitsStates, clientDurationOnlyAttempts },
     liveObservedUnits: submissionSummary.byMode.live.usage,
     liveLedgerReceipts: ledgerUsable ? ledger!.count : null,
     ledgerReconciliation: ledgerUsable ? 'aggregate_only_no_attempt_match' : 'unverified',

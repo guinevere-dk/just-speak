@@ -71,7 +71,8 @@ test('receipt absence waits for grace, does not infer paid invoice or authoritat
 
 test('no comparable baseline is guidance; only complete same-duration same-source adequate baseline permits spike suspicion',()=>{
   const events=Array.from({length:9},(_,n)=>attempt(String(n),n+1));
-  const base={liveCalls:2,durationMs:Date.parse(options.until)-Date.parse(options.from),coverage:'complete' as const,source:options.source};
+  const base={liveCalls:2,durationMs:Date.parse(options.until)-Date.parse(options.from),coverage:'complete' as const,source:options.source,
+    from:new Date(Date.parse(options.from)-(Date.parse(options.until)-Date.parse(options.from))).toISOString(),until:options.from,reportVersion:1,temporalCoverage:'placed_events_only'};
   expect(codes(monitorCostEvents(events,{...options,baseline:base}))).not.toContain('live_call_spike_observed');
   expect(codes(monitorCostEvents(events,{...options,baseline:base,thresholds:{minimumBaselineCalls:2}}))).toContain('live_call_spike_observed');
   expect(codes(monitorCostEvents(events,{...options,baseline:{...base,durationMs:1},thresholds:{minimumBaselineCalls:2}}))).not.toContain('live_call_spike_observed');
@@ -130,4 +131,24 @@ test('dispatch-start cohort reconciles delayed finishes and receipts outside the
   const r=monitorCostEvents([...paired(end),{...receipt,eventTimestamp:'2026-10-11T01:21:00.000Z'}],cutoff);
   expect(r.normalSubmission).toMatchObject({liveCalls:1,knownTerminals:1,oldUnreceiptedRequests:0});
   expect(r.lastDataAt).toBe('2026-10-11T01:21:00.000Z');
+});
+
+
+test('overlapping, undated, and temporally unverified baseline reports cannot establish a spike',()=>{
+  const events=Array.from({length:9},(_,n)=>attempt(String(n),n+1));
+  const base={liveCalls:2,durationMs:Date.parse(options.until)-Date.parse(options.from),coverage:'complete' as const,source:options.source,
+    from:new Date(Date.parse(options.from)-(Date.parse(options.until)-Date.parse(options.from))).toISOString(),until:options.from,reportVersion:1,temporalCoverage:'placed_events_only'};
+  for(const invalid of [{...base,from:options.from,until:options.until},{...base,from:undefined},{...base,temporalCoverage:'unverified'},{...base,reportVersion:3}]) {
+    expect(codes(monitorCostEvents(events,{...options,baseline:invalid,thresholds:{minimumBaselineCalls:2}}))).not.toContain('live_call_spike_observed');
+  }
+});
+
+test('partial, unknown, invalid and conflicted unit observations remain separate from confirmed currency cost',()=>{
+  const partial=attempt('partial',1,'answer_generation',1,{usage:{inputTokens:100}});
+  const invalid=attempt('invalid',2,'answer_generation',1,{usage:{inputTokens:100,cachedInputTokens:110,cacheWriteTokens:0,outputTokens:10}});
+  const legacy=attempt('legacy',3,'transcription',1,{telemetryVersion:undefined,providerUsageType:undefined,audioDurationSource:undefined,usage:{audioDurationSec:99}});
+  const conflicting=attempt('conflicted',4);
+  const r=monitorCostEvents([partial,invalid,legacy,conflicting,{...conflicting,outcome:'failure'}],options);
+  expect(r.normalSubmission.unitsStates).toEqual({complete_units:0,partial_units:1,unknown_units:1,invalid:1,conflicted_units:1});
+  expect(r.normalSubmission.clientDurationOnlyAttempts).toBe(1);expect(r.confirmedCurrencyCost).toBeNull();
 });

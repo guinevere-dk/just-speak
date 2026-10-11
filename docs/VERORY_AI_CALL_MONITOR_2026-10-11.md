@@ -17,7 +17,7 @@ GUI는 `MXC launcher: cannot locate required Windows platform directory: HRESULT
 - gateway dispatch ID 기준으로 시작/종료를 합치고 중복·역순을 멱등 처리한다. 같은 논리 시도의 다른 실제 전송은 별도 API 시도다. 종료·identity 충돌은 마지막 값으로 덮지 않고 결과/사용량 미확인으로 둔다.
 - 기간은 **전송 시작 cohort**다. 같은 전송의 늦게 도착한 종료/영수증을 현재 보이는 범위에서 대사한다. 청구서 기간 또는 차감 완료 기간과 같다고 가정하지 않는다.
 - 실패율 분모는 알려진 정상 제출 live 종료 성공+실패뿐이다. 종료 누락·상충·unknown outcome과 mock/unknown mode는 분모에서 제외한다.
-- 급증은 같은 길이/출처의 완전한 비교 구간과 충분한 live 기준 표본이 있어야 의심으로 표시한다. 기준이 없으면 안내다.
+- 급증은 현재 구간보다 앞서 끝나는 겹치지 않은 동일 길이/출처/version의 완전한 비교 구간과 충분한 live 기준 표본이 있어야 의심으로 표시한다. 기준이 없으면 안내다.
 - 영수증 없는 API 시도는 유예기간 이후에도 **관측 영수증 없음**이다. 실제 원장 미차감이나 공급사 접수·청구를 확정하지 않는다. 로그 범위 미확인이면 안내 수준이다.
 - 마지막 로컬 점검, 마지막 데이터, 마지막 live 제출 시간을 구분한다. 무활동/누락/단절/오래된 snapshot은 정상 또는 회복으로 표시하지 않는다. 수동 snapshot은 지속 연결을 증명하지 않는다.
 - 과거 ASR의 client duration은 `legacy_client`; version 2 + `provider_usage` + `duration` 조건을 만족하는 공급사 사용량만 provider units다. 사용량 완료와 통화 비용 확정은 별개다.
@@ -60,9 +60,11 @@ readonly/fileMustExist와 SQLite query_only를 사용하고 SQL은 `SELECT COUNT
 
 ## 실행 기록
 
-- 타입 검사 통과. 관련 11개 스위트 140개 통과. 모니터/원장 합성 검증 2개 스위트 14개 통과.
-- 안전한 전체: 83개 스위트, 846개 통과·4개 기존 실패·2개 스킵. 이미 동일 ea79d1b baseline에서 재현한 4개 실패 이름과 일치한다. `docs/피드백_Sample.md` 누락 1개 및 CRLF/LF 문자열 assertion 3개이며 본 작업과 관계없다.
-- 인증 파일/과거 개인 오디오를 자동 조회하는 벤치마크 6개 스위트는 제외했다. 이전 전체 963/11의 7개 다른 실패를 재실행했다는 의미가 아니다.
-- 검증 범위 신규 실패 0. 실제 공급사 AI 요청, 새 유료 빌드/서비스, 새로운 로그인/키/scope 요청 0.
-- Library 합성 보고서: `libfile_649c525d561c8191b4d796436116b999`, `/verory-ai-monitor-demo.html`, version 0. 저장 성공. Windows는 `os.setxattr`를 지원하지 않아 로컬 xattr 기록만 실패했고 Library ID는 실행 작업 폴더의 JSON 기록으로 보존했다.
-- 비용 계측의 이전 19파일 diff는 모니터 추가 전의 수정 증거로 보존한다. 최종 전체 구현은 이 브랜치의 커밋을 기준으로 검토한다.
+- 최종 타입 검사 통과. 관련 11개 스위트 142개 통과. 모니터/원장 합성 검증 16개 포함.
+- 안전한 전체: 83개 스위트, 848개 통과·4개 기존 실패·2개 스킵. 동일 ea79d1b baseline에서 재현한 4개 실패 이름과 일치한다. docs/피드백_Sample.md 누락 1개 및 CRLF/LF 문자열 assertion 3개다.
+- 단일 Jest 프로세스의 Windows native 종료(-1073740791) 때문에 스위트를 각각 새 프로세스로 격리해 최종 집계했다. 최종 격리 실행의 infrastructure failure는 0이다. 검증 범위 신규 실패 0. 인증 파일/과거 개인 오디오를 자동 조회하는 벤치마크 6개 스위트는 제외했다.
+- 급증 기준은 현재 구간보다 앞서 끝난 동일 길이/출처/version의 완전한 구간만 비교하며 시간 provenance 미확인·겹침은 안내다. 사용량은 완료/부분/미확인/무결성 오류/충돌, client duration만 있는 ASR을 나누어 표시한다.
+- 실제 공급사 AI 요청, 새 유료 빌드/서비스, 새 로그인/키/scope 요청 0.
+- Library 합성 보고서: libfile_649c525d561c8191b4d796436116b999, /verory-ai-monitor-demo.html, version 1. 저장 성공. Windows의 os.setxattr 미지원 때문에 로컬 xattr 기록만 실패했고 ID/version 매핑은 실행 작업 폴더 JSON에 보존했다.
+- 최초 AAB는 CMake/Ninja의 Windows 260자 object 경로 제한으로 실패했다. 저장소의 기존 veroryNativeBuildStagingDirectory 옵션으로 짧은 native staging 재시도를 준비한다. 현재 Play 버전/업로드 적격성은 미확인이다.
+- 기존 19파일 diff는 모니터 추가 전 비용 계측 수정 증거로 보존한다. 최종 전체 구현은 이 브랜치 커밋을 기준으로 검토한다.

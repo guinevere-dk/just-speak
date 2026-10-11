@@ -17,7 +17,8 @@ async function main() {
   if(values.has('--thresholds')) options.thresholds=costMonitorThresholds(JSON.parse(readFileSync(values.get('--thresholds')!,'utf8')));
   if(values.has('--baseline')) {
     const r=JSON.parse(readFileSync(values.get('--baseline')!,'utf8'));
-    options.baseline={liveCalls:r.normalSubmission?.liveCalls,durationMs:r.window?.durationMs,coverage:r.coverage,source:r.source};
+    options.baseline={liveCalls:r.normalSubmission?.liveCalls,durationMs:r.window?.durationMs,coverage:r.coverage,source:r.source,
+      from:r.window?.from,until:r.window?.until,temporalCoverage:r.temporalCoverage,reportVersion:r.reportVersion};
   }
   const events:Record<string,any>[]=[]; let discardedLines=0;
   if(demo) events.push(...syntheticCostMonitorEvents(now));
