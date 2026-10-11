@@ -69,7 +69,7 @@ export function SubscriptionSection({ client, accountSessionKey }: { client: Sub
         </View>)}
         {status?.available && canPurchase && !state.offers.length && !busy ? <Text style={ui.body}>현재 이용 가능한 구매 상품이 없어요.</Text> : null}
         <ActionButton testID="subscription-restore" label="구매 복원 · 상태 확인" accessibilityLabel="구독 구매 복원" variant="secondary" busy={busy} onPress={() => { if (client) void run(() => client.restore()); }}/>
-        {current ? <ActionButton testID="subscription-manage" label="Google Play에서 구독 관리" variant="quiet" disabled={busy} onPress={() => {
+        {current ? <ActionButton testID="subscription-manage" label="Google Play 구독 관리" accessibilityRole="link" variant="quiet" disabled={busy} onPress={() => {
           const generation=epoch.current;
           void Linking.openURL(`https://play.google.com/store/account/subscriptions?package=com.justspeak.app&sku=${encodeURIComponent(current.productId)}`)
             .catch(() => {if(epoch.current===generation)setMessage('Google Play에서 구독을 관리해 주세요.');});
