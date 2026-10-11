@@ -1,0 +1,51 @@
+{
+  "implementationSource": "1fce6c35ccd1f4389b07bffaedc226e0bb09d3bb",
+  "branch": "codex/account-subscription-integration",
+  "checks": {
+    "typecheck": "pass",
+    "jestSuites": 126,
+    "jestPassed": 1555,
+    "jestSkipped": 2,
+    "jestFailed": 0,
+    "jestExitCode": 0,
+    "jestSeconds": 33.389,
+    "gatewayPackage": "pass"
+  },
+  "gatewayPackage": {
+    "artifactId": "a7449f6cb9ed95b8fc463bb0d2062f0140217bbdbda108139ce903acb42d92c6",
+    "directory": "dist/beta-gateway/a7449f6cb9ed95b8fc463bb0d2062f0140217bbdbda108139ce903acb42d92c6",
+    "payloadFiles": 93,
+    "deployed": false,
+    "runtimeAccountMountChanged": false
+  },
+  "integration": {
+    "transport": "localhost HTTP with an exact synthetic HTTPS-origin mapping",
+    "firebase": "synthetic official-SDK seam; no ADC or real token used",
+    "publisher": "synthetic responses; no real purchases",
+    "upstream": "mock; no paid AI or personal audio",
+    "storage": "temporary synthetic SQLite and encrypted result receipts",
+    "serverEndpointSuppliedToApp": false,
+    "checkoutEnabled": false,
+    "stagingInstallProof": "memory-only; separate from persistent LIVE credential",
+    "freeGrant": "initial equals first monthly grant of 3",
+    "paidGrant": "33 total including spent free usage, no additional free3",
+    "productPolicyFinalized": false
+  },
+  "device": {
+    "changedInThisServerConnectionTask": false,
+    "lastVerifiedInstalledVersionCode": 30,
+    "lastVerifiedInstalledVersionName": "1.0.0-beta.5-dev.auth.5",
+    "newServerConnectionDeviceQa": "not run; endpoint/settings/approved strict Play install unconfirmed"
+  },
+  "external": {
+    "renderWorkspace": "awaiting owner selection",
+    "existingStaging": "unconfirmed, not assumed absent",
+    "firebaseStagingAdc": "unconfirmed, not assumed absent",
+    "publisherPermissionsAndProducts": "unconfirmed, not assumed absent",
+    "rtdnAndRecoveryStorage": "unconfirmed, not assumed absent",
+    "previousAccessDenialsRetried": false,
+    "newCredentialOrGrantCreated": false,
+    "liveSettingsOrDeploymentChanged": false,
+    "remotePushOrPlayPublication": false
+  }
+}
