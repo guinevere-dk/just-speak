@@ -1,0 +1,156 @@
+{
+  "createdAt": "2026-10-11T10:23:17.213Z",
+  "source": "a6c3b32ef312ddeea4b05748062b3ef33b610798",
+  "branch": "codex/account-subscription-integration",
+  "configValidation": {
+    "status": "validated_user_provided_existing_config",
+    "projectId": "verory",
+    "projectNumber": "14422954741",
+    "appId": "1:14422954741:android:22bd27e05c1055b2076bbc",
+    "packageName": "com.justspeak.app",
+    "webClientPresent": true,
+    "webClientProjectNumberMatched": true,
+    "androidDebugSignatureMapped": true,
+    "debugSha1": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625",
+    "originalPreserved": true,
+    "externalBuildConfigPath": "C:\\Temp\\verory-approved-google-v28\\google-services.json",
+    "configFingerprint": "26b1565786c57938d47cfb6e821f2bf66a8fec78e1a978930a42467bc82cf242",
+    "provider403Retried": false,
+    "newKeyOAuthGrantOrPermissionCreated": false
+  },
+  "humanProviderEvidence": {
+    "emailPassword": "parent_observed_enabled_in_human_Console_screenshot",
+    "google": "human_reports_Console_settings_complete",
+    "providerApiReadRetried": false
+  },
+  "tests": {
+    "typecheck": "pass",
+    "wholeJest": {
+      "suites": 124,
+      "passed": 1526,
+      "skipped": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "mode": "maxWorkers=2"
+    },
+    "androidOfflineBuild": "pass",
+    "lastExpoDoctor": {
+      "passed": 19,
+      "total": 21,
+      "rerun": false,
+      "dependenciesChanged": false
+    }
+  },
+  "apk": {
+    "path": "android/app/build/outputs/apk/debug/app-debug.apk",
+    "bytes": 155700330,
+    "sha256": "3f7ed9edfa839fe61d30a039af329822b08cc0ea2f77445db8263613031227cf",
+    "sameDebugSignatureVerified": true,
+    "installMode": "adb install -r --no-streaming",
+    "installed": true
+  },
+  "preservationQaBeforeLogin": {
+    "checkedAt": "2026-10-11T10:18:21.299Z",
+    "package": "com.justspeak.app",
+    "device": "SM-F731N",
+    "coldPid": "26662",
+    "fields": {
+      "versionCode": "28",
+      "versionName": "1.0.0-beta.5-dev.auth.3",
+      "firstInstallTime": "2026-09-18 14:50:41",
+      "lastUpdateTime": "2026-10-11 19:17:11",
+      "appId": "10351"
+    },
+    "forms": [
+      {
+        "mode": "login",
+        "visible": true,
+        "emptyInputSubmitDisabled": true
+      },
+      {
+        "mode": "signup",
+        "visible": true,
+        "emptyInputSubmitDisabled": true
+      },
+      {
+        "mode": "reset",
+        "visible": true,
+        "emptyInputSubmitDisabled": true
+      }
+    ],
+    "nativeClientConfigAvailable": true,
+    "accountVaultStartupPassed": true,
+    "googleLoginButtonEnabled": true,
+    "notes": 7,
+    "vocabularyVisible": 6,
+    "privateContentPersisted": false,
+    "realAuthenticationAttempted": false
+  },
+  "officialEntry": {
+    "checkedAt": "2026-10-11T10:21:27.031Z",
+    "googleButtonEnabled": true,
+    "officialCredentialUiVisible": true,
+    "officialSystemComponent": "com.android.credentialmanager/com.android.credentialmanager.CredentialSelectorActivity",
+    "accountSelectedByAutomation": false,
+    "accountIdentifiersReadOrCaptured": false,
+    "credentialUiScreenshotTaken": false,
+    "authSuccessConfirmed": false,
+    "userHandoffRequired": true,
+    "stagingAccountAuthorityConnected": false,
+    "implicitPrivateUploadPerformed": false
+  },
+  "captures": [
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v28-settings-account.png",
+      "bytes": 181477,
+      "sha256": "f7d8a628732085f86fadd982924dce7c898aec927028498a309797e51c095184",
+      "visuallyInspected": true,
+      "publicPreLoginUiOnly": true
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v28-settings-version.png",
+      "bytes": 201990,
+      "sha256": "8a654322554806c9762dc495381c11351d581bace23085ad27d08c194c0cfc54",
+      "visuallyInspected": true,
+      "publicPreLoginUiOnly": true
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v28-login.png",
+      "bytes": 53445,
+      "sha256": "176ba4ac63de3c1727b955ad3b5413f263a88c587e462608f7da4de83ce53b0a",
+      "visuallyInspected": true,
+      "publicPreLoginUiOnly": true
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v28-signup.png",
+      "bytes": 102645,
+      "sha256": "47ec7a5a03ff363e9e2d3a7837f539f29a2f3d863d48d74cf492f0beb3f5a802",
+      "visuallyInspected": true,
+      "publicPreLoginUiOnly": true
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v28-reset.png",
+      "bytes": 54208,
+      "sha256": "372883e62264d9d2aa9245fc5adb6d8642dfee65b53cc135da8202f50377cdaf",
+      "visuallyInspected": true,
+      "publicPreLoginUiOnly": true
+    }
+  ],
+  "nextHumanStep": "Select the intended Google account directly in the open official selector on Flip5.",
+  "firebaseAuthSuccessConfirmed": false,
+  "stagingServerAccountAuthorityConnected": false,
+  "commerceEnabled": false,
+  "ownerConnectionImplicit": false,
+  "cloudPrivateUploadPerformed": false,
+  "paidAiOrPaymentPerformed": false,
+  "noChanges": [
+    "original_config",
+    "new_key_OAuth_grant_permissions",
+    "provider_403_access_retry",
+    "Play_Integrity",
+    "LIVE_deploy_config",
+    "Play_publication",
+    "remote_push_merge",
+    "data_delete_reset"
+  ]
+}
