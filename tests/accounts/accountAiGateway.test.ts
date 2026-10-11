@@ -99,6 +99,15 @@ test('account headers with missing mount fail closed; unchanged installation bet
   await stop();await start(false);expect((await generate()).status).toBe(503);expect(upstream).not.toHaveBeenCalled();
   const response=await fetch(base+'/api/v1/generate-answer',{method:'POST',headers:{Authorization:headers.Authorization,'Content-Type':'application/json'},body:JSON.stringify(betaGenerationInput())});expect(response.status).toBe(200);expect(upstream).toHaveBeenCalledTimes(1);
 });
+test('direct account headers cannot bypass the research collection fence or change installation consent',async()=>{
+  const tokenId=beta.accountInstallProof(headers.Authorization).tokenId;
+  const before=beta.quality.status(tokenId);
+  expect((await fetch(base+'/api/v1/beta/status',{headers})).status).toBe(503);
+  const consent=await fetch(base+'/api/v1/quality/consent',{method:'POST',headers,body:JSON.stringify({text_allowed:true,audio_allowed:true})});
+  expect(consent.status).toBe(503);expect(beta.quality.status(tokenId)).toEqual(before);expect(upstream).not.toHaveBeenCalled();
+  const guest={Authorization:headers.Authorization,'Content-Type':'application/json'};
+  expect((await fetch(base+'/api/v1/quality/consent',{method:'POST',headers:guest,body:JSON.stringify({text_allowed:false,audio_allowed:false})})).status).toBe(200);
+});
 test('real account AI HTTP refresh composes with the verified purchase ledger and background hold/renewal processing',async()=>{
   const subscriptions=new SqliteSubscriptionStore(join(root,'subscriptions.sqlite'),root,Buffer.alloc(32,25));
   let state='SUBSCRIPTION_STATE_ACTIVE',order='fixture-order-1';const publisher={getSubscription:jest.fn(async()=>{

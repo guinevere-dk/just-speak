@@ -1,5 +1,7 @@
 # VERORY account AI and billing lifecycle candidate — 2026-10-11
 
+Latest follow-up: [activation matrix, speaking preflight fix, preserved aggregate counts and current QA](VERORY_ACCOUNT_ACTIVATION_MATRIX_2026-10-11.md). This report retains the earlier f75d675 evidence and APK hash; use the follow-up JSON for the final rebuilt APK.
+
 This continues local integration commit `9ff76e7` on `codex/account-subscription-integration`.
 The earlier [integration report](VERORY_ACCOUNT_SUBSCRIPTION_INTEGRATION_2026-10-11.md) is a historical snapshot; this report supersedes its AI-dispatch, RTDN and candidate-device status.
 No remote push/merge, Play publication, LIVE Gateway deployment/configuration, OAuth grant, new credential, actual payment or paid AI call was performed.

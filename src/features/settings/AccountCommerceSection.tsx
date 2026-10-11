@@ -8,6 +8,7 @@ import { AllowanceView, allowanceCopy } from '../../commerce/billing/allowancePo
 import { GATEWAY_BASE_URL } from '../../config/gateway';
 import { getOrBootstrapBetaAccess } from '../../services/playAccessService';
 import { ActionButton, ui } from '../../ui/primitives';
+import {onBetaChange} from '../../services/betaParticipationService';
 import {bindAccountGateway} from '../../accounts/gatewaySession';
 
 /** Disabled by default until account + server authority + allowance dispatch + Play QA are ready. */
@@ -27,8 +28,9 @@ export function AccountCommerceSection({controller,state,render}:{controller:Vau
       unbind=bindAccountGateway(state.session!,account);
       billing=new SubscriptionClient(account,androidBillingStore());setClient(billing);setKey(account.sessionKey());await refresh();
     }catch{if(active)setError(true);}})();
+    const removeAllowanceChange=onBetaChange(()=>{if(account?.sessionKey())void refresh();});
     const foreground=AppState.addEventListener('change',s=>{if(s==='active'&&account?.sessionKey())void refresh();});
-    return()=>{active=false;foreground.remove();unbind?.();billing?.clearAccount();account?.dispose();};
+    return()=>{active=false;removeAllowanceChange();foreground.remove();unbind?.();billing?.clearAccount();account?.dispose();};
   },[state.session,state.generation,controller,attempt]);
   const copy=allowance&&allowanceCopy(allowance);
   const section=<View style={ui.section} testID="account-commerce-section">

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Pressable, Text, View } from 'react-native';
 import { SubscriptionClient, SubscriptionClientState, SubscriptionOffer } from '../../commerce/billing/subscriptionClient';
+import { notifyBetaChange } from '../../services/betaParticipationService';
 
 const initial: SubscriptionClientState = { status: null, offers: [], pending: false };
 const stateCopy = {
@@ -32,7 +33,7 @@ export function SubscriptionSection({ client, accountSessionKey }: { client: Sub
     const generation = epoch.current; running.current = true; setBusy(true); setMessage(null);
     try { const value = await action(); if (epoch.current === generation) setState(value); }
     catch (error) { if (epoch.current === generation) { setState(initial); setMessage(errorCopy(error)); } }
-    finally { if (epoch.current === generation) { running.current = false; setBusy(false); } }
+    finally { if (epoch.current === generation) { running.current = false; setBusy(false); notifyBetaChange(); } }
   };
   useEffect(() => {
     epoch.current++; running.current = false; setState(initial); setBusy(false); setMessage(null);

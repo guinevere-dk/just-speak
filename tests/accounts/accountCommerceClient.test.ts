@@ -4,6 +4,7 @@ import { AccountCommerceClient } from '../../src/accounts/accountCommerceClient'
 import type { VaultSession } from '../../src/accounts/localVaultCoordinator';
 import {activateGatewaySession,assertGatewayAccountConfigured,bindAccountGateway} from '../../src/accounts/gatewaySession';
 import {GatewayTransport} from '../../src/ai/adapters/gatewayTransport';
+import {getSpeakingAllowance,ensureSpeakingAllowance} from '../../src/services/speakingAllowanceService';
 let f:Awaited<ReturnType<typeof vaultFixture>>,vault:VaultSession,client:AccountCommerceClient,fetcher:jest.Mock;
 const principal={account:{kind:'signed_in',identity:{...accountA,provider:'firebase',accountId:'fixture-account'},session:{accountId:'fixture-account',sessionId:'fixture-session',expiresAtMs:Date.now()+900000,revoked:false}},obfuscatedAccountId:'b'.repeat(64)};
 beforeEach(async()=>{
@@ -48,4 +49,21 @@ test('account rejection does not revoke installation access, and account data ca
   await expect(transport.decode(401,JSON.stringify({error_code:'AUTH_REVOKED'}))).rejects.toMatchObject({code:'AUTH_REVOKED'});expect(mark).not.toHaveBeenCalled();
   const before=fetcher.mock.calls.length;await expect(transport.json('/api/v1/quality/case',{synthetic:'fixture'})).rejects.toMatchObject({code:'SERVICE_NOT_READY'});
   expect(fetcher).toHaveBeenCalledTimes(before);unbind();
+});
+test('speaking uses the bound account allowance, reports exhaustion, and never calls installation beta consent',async()=>{
+  await client.connect();const unbind=bindAccountGateway(vault,client);activateGatewaySession(vault);
+  expect(await getSpeakingAllowance()).toMatchObject({remaining:2,account:{plan:'free',total:3}});
+  await ensureSpeakingAllowance();
+  fetcher.mockResolvedValueOnce(new Response(JSON.stringify({plan:'paid',total:33,remaining:0,renewsAtMs:Date.now()+86400000,exhausted:true})));
+  await expect(ensureSpeakingAllowance()).rejects.toMatchObject({code:'ACCOUNT_ALLOWANCE_EXHAUSTED'});
+  expect(fetcher.mock.calls.map(call=>call[0]).some(url=>url.includes('/beta/'))).toBe(false);unbind();
+  await expect(getSpeakingAllowance()).rejects.toMatchObject({code:'SERVICE_NOT_READY'});
+});
+test('a delayed balance from the previous account epoch cannot update the speaking screen',async()=>{
+  await client.connect();const unbind=bindAccountGateway(vault,client);activateGatewaySession(vault);
+  let resolve!:(response:Response)=>void;
+  fetcher.mockImplementationOnce(()=>new Promise<Response>(r=>resolve=r));
+  const pending=getSpeakingAllowance(),denied=expect(pending).rejects.toThrow('VAULT_SESSION_STALE');
+  await new Promise(r=>setTimeout(r,0));activateGatewaySession(null);
+  resolve(new Response(JSON.stringify({plan:'free',total:3,remaining:2,renewsAtMs:Date.now()+86400000,exhausted:false})));await denied;unbind();
 });

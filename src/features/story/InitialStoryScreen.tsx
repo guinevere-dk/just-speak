@@ -13,7 +13,9 @@ import { getLearningProgressCopy, getPipelineErrorCopy } from '../ux/learnerCopy
 import { SpeakingSubmission } from './speakingSubmission';
 import { resolveSpeakingEntry } from '../home/resolveSpeakingEntry';
 import { useRecordingDraft } from '../../ui/useRecordingDraft';
-import { ensureBetaParticipation, getBetaParticipation, onBetaChange, syncBetaCompletions } from '../../services/betaParticipationService';
+import { onBetaChange, notifyBetaChange, syncBetaCompletions } from '../../services/betaParticipationService';
+import { getSpeakingAllowance, ensureSpeakingAllowance } from '../../services/speakingAllowanceService';
+import { AllowanceView, allowanceCopy } from '../../commerce/billing/allowancePolicy';
 import { RecorderPanel } from '../../ui/RecorderPanel';
 import { BRAND_NAME } from '../../config/brand';
 import { createCostInvocationId } from '../../ai/contracts/costTrace';
@@ -42,7 +44,8 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const [speechError, setSpeechError] = useState<string | null>(null);
   const layout = layoutForWindow(useWindowDimensions().width);
   const [remaining,setRemaining]=useState<number|null>(null);
-  useEffect(()=>{const refresh=()=>{void getBetaParticipation().then(s=>setRemaining(s.remaining)).catch(()=>{});};if(active)refresh();return onBetaChange(refresh);},[active]);
+  const [accountAllowance,setAccountAllowance]=useState<AllowanceView|null>(null);
+  useEffect(()=>{let mounted=true;const refresh=()=>{void getSpeakingAllowance().then(s=>{if(mounted){setRemaining(s.remaining);setAccountAllowance(s.account);}}).catch(()=>{if(mounted){setRemaining(null);setAccountAllowance(null);}});};if(active)refresh();const remove=onBetaChange(refresh);return()=>{mounted=false;remove();};},[active]);
   const editable = state.phase === 'ready' && !progress && !discoveryBusy && !switchingQuestion;
 
   useEffect(() => {
@@ -69,7 +72,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         setError(null);
         setProgress('답변을 정리하고 있어요...');
         try {
-          await ensureBetaParticipation();
+          await ensureSpeakingAllowance();
           await syncBetaCompletions(db);
           await submissionRef.current.submit(() => {
             const previous = costInvocation.current?.assetId === state.asset!.id ? costInvocation.current.id : undefined;
@@ -83,7 +86,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           }, result => { draft.markCommitted(); onStorySaved(result.note.id, result.learningRecord.id); });
         } catch (cause: any) {
           setError(cause instanceof PipelineError ? cause : new PipelineError('asr_error', cause?.message || String(cause), 1, cause));
-        } finally { setProgress(null); }
+        } finally { setProgress(null); notifyBetaChange(); }
       });
     } finally { disclosurePending.current = false; }
   };
@@ -138,7 +141,8 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           {speechError ? <Text style={styles.errorText}>{speechError}</Text> : null}
         </View>
 
-        {remaining!==null?<Text style={ui.muted}>{remaining===0?'이번 베타에서 제공된 AI 피드백 50회를 모두 사용했어요. 저장된 노트와 연습은 계속 이용할 수 있어요.':`AI 피드백 ${remaining}회 남음`}</Text>:null}
+        {accountAllowance?<View testID="speaking-account-allowance"><Text style={ui.muted}>{allowanceCopy(accountAllowance).balance}</Text><Text style={ui.muted}>{allowanceCopy(accountAllowance).renewal}</Text>{accountAllowance.exhausted?<Text style={ui.body}>{allowanceCopy(accountAllowance).notice} 설정에서 구독을 확인할 수 있어요.</Text>:null}</View>:null}
+        {remaining!==null&&!accountAllowance?<Text style={ui.muted}>{remaining===0?'이번 베타에서 제공된 AI 피드백 50회를 모두 사용했어요. 저장된 노트와 연습은 계속 이용할 수 있어요.':`AI 피드백 ${remaining}회 남음`}</Text>:null}
         {progress ? (
           <View style={styles.progressCard}>
             <ActivityIndicator size="large" color={colors.primary} />

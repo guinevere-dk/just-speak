@@ -1,0 +1,166 @@
+{
+  "checkedAt": "2026-10-11T08:24:23.579Z",
+  "baseCommit": "f75d6756d8909c5a427826c9c8704da40323fd0e",
+  "branch": "codex/account-subscription-integration",
+  "sourceManifest": {
+    "src/accounts/gatewaySession.ts": "7c8b7299341147e23b0e7b15d4d4c8e5d4b6c6c34f92580954f0646a25825598",
+    "src/features/billing/SubscriptionSection.tsx": "0804178093b192dda3d1997fcea9fb9969a5c8d0eb4f8f5d56e018ef2a07c1ba",
+    "src/features/settings/AccountCommerceSection.tsx": "f33bf6a16878223085255821120241cbc58a23281534bb196e5ddbdbb7029e88",
+    "src/features/story/InitialStoryScreen.tsx": "84cc0509a563594b94b9216616ea943908a0aa9c32c89edfc8cdbe8375926289",
+    "src/server/gatewayServer.ts": "b2aaaac9688166266656d83ac0e1023225b88a299aa79cfe94f3b4fe91498d25",
+    "src/services/speakingAllowanceService.ts": "6aaf43f30ef6efea09a1a669eb7b9c163bb4756ddf3615b533786060b096369a"
+  },
+  "checks": {
+    "typecheck": "PASS",
+    "fullJest": {
+      "passed": 1493,
+      "failed": 0,
+      "suites": 121,
+      "skipped": 2,
+      "rawJsonSha256": "0d0b5f19f8b4a4e23af39e8cbab1ad409b089d230e007ae071f0f0376e00e694"
+    },
+    "focused": {
+      "passed": 46,
+      "suites": 5
+    },
+    "androidBuild": "PASS; assembleDebug offline, standalone Hermes"
+  },
+  "apk": {
+    "path": "android/app/build/outputs/apk/debug/app-debug.apk",
+    "size": 157753125,
+    "sha256": "45430a2877e8204b801ab66a361b4fcf7fefd36064fdcb2d8cab36b31738ed5a",
+    "signerSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "update": "adb install -r --no-streaming Success; no uninstall/reset"
+  },
+  "device": {
+    "checkedAt": "2026-10-11T08:22:46.452Z",
+    "package": "com.justspeak.app",
+    "device": "SM-F731N",
+    "coldPid": "6835",
+    "fields": {
+      "versionCode": "25",
+      "versionName": "1.0.0-beta.5-dev.accounts.1",
+      "firstInstallTime": "2026-09-18 14:50:41",
+      "lastUpdateTime": "2026-10-11 17:19:40",
+      "appId": "10351"
+    },
+    "notes": {
+      "uniqueFamilyCards": 7,
+      "scope": "recent list, three viewports, IDs counted in memory only; no detail opened"
+    },
+    "vocabulary": {
+      "visibleRows": 6,
+      "scope": "initial vocabulary list only; no expansion or source detail"
+    }
+  },
+  "nativeResources": {
+    "verory_auth_enabled": {
+      "present": true,
+      "enabled": false
+    },
+    "verory_google_auth_enabled": {
+      "present": true,
+      "enabled": false
+    },
+    "verory_auth_project_id": {
+      "present": false
+    },
+    "default_web_client_id": {
+      "present": false
+    },
+    "google_app_id": {
+      "present": false
+    },
+    "project_id": {
+      "present": false
+    },
+    "google_api_key": {
+      "present": false
+    }
+  },
+  "screenshots": [
+    {
+      "path": "artifacts/verification-20261011/flip5-activation-v25-cold-relaunch.png",
+      "sha256": "dc5efbba3caa9e527fee2a4db38dda7492a62f8f592d9ca865d6afdc42719b78"
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-activation-v25-settings-version.png",
+      "sha256": "8b3e99e0af4f21f9dd19676a35dac4789292537796a08421fc73aeb2ab7c7936"
+    }
+  ],
+  "library": {
+    "status": "succeeded",
+    "library_file_id": "libfile_f7388ab8f7b481919eeed15b2622dffe",
+    "file_id": "file_000000009f288206827ef7cde28dda15",
+    "file_name": "flip5-candidate-v25-settings-version.png",
+    "version": 0,
+    "size": 234116,
+    "sourcePath": "artifacts/verification-20261011/flip5-candidate-v25-settings-version.png",
+    "sourceSha256": "b60d60231b8268a53097d4b3568ff75c96828fde82bf7eacc4d31695736b464f",
+    "note": "Cloud save confirmed. Local xattr unavailable on Windows; returned IDs retained in sidecar. Image predates final speaking wiring patch; same native version."
+  },
+  "external": {
+    "firebase": {
+      "project": "verory",
+      "projectNumber": "14422954741",
+      "androidAppId": "1:14422954741:android:22bd27e05c1055b2076bbc",
+      "registeredSdkConfig": "exists; raw config not persisted",
+      "registeredOAuthClientIds": 0,
+      "registeredSigningFingerprints": 0,
+      "emailPasswordProvider": "UNCONFIRMED; one read HTTP 403; no retry",
+      "googleProvider": "UNCONFIRMED; one read HTTP 403; no retry",
+      "globalOAuthConsent": "UNCONFIRMED"
+    },
+    "authVerifier": {
+      "email": "verory-auth-verifier@verory.iam.gserviceaccount.com",
+      "role": "projects/verory/roles/veroryAuthVerifier",
+      "includedPermissions": [
+        "firebaseauth.users.get"
+      ],
+      "bindingCondition": null,
+      "existingUserManagedKeyCount": 1,
+      "keyCreatedAt": "2026-10-05T03:54:42Z",
+      "runtimeAdc": "UNCONFIRMED; no private key read"
+    },
+    "pubsub": {
+      "project": "verory",
+      "topics": 0,
+      "subscriptions": 0,
+      "read": "successful lists, no next page",
+      "otherProjectsOrPlayConsoleTopic": "UNCONFIRMED"
+    },
+    "play": {
+      "publisherPrincipal": "UNCONFIRMED",
+      "skuBasePlanPrice": "UNCONFIRMED; no local default product",
+      "actualPurchase": "NOT_RUN"
+    },
+    "productionEncryptionAndRetention": "UNCONFIRMED; no key generation/deletion"
+  },
+  "gates": {
+    "accountVault": false,
+    "accountCommerce": false,
+    "nativeAuth": false,
+    "nativeGoogleAuth": false,
+    "runGatewayBillingMounted": false,
+    "runGatewayAccountAiMounted": false,
+    "runGatewayRtdnMounted": false
+  },
+  "remainingLocalBoundary": "New account participation/terms flow is missing. Existing installation BetaStore participation remains mandatory; synthetic account AI tests explicitly accepted it. No auto consent or bypass.",
+  "sleepWindow": {
+    "owner": "parent task",
+    "startUtc": "2026-10-11T07:58:07Z",
+    "endUtc": "2026-10-11T08:58:07Z",
+    "status": "child finished authorized QA and stops at policy/authority boundary; no claim entire hour completed"
+  },
+  "externalMutations": {
+    "remotePush": false,
+    "merge": false,
+    "playPublish": false,
+    "liveDeployOrConfig": false,
+    "newCredentialOrGrant": false,
+    "paidAi": false,
+    "payment": false,
+    "personalAudioUpload": false,
+    "userDataDeleteOrReset": false
+  }
+}

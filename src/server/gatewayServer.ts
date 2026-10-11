@@ -194,6 +194,10 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       const qualityRoute=['/api/v1/quality/status','/api/v1/quality/consent','/api/v1/quality/case','/api/v1/quality/signal','/api/v1/quality/practice','/api/v1/quality/case/delete'].includes(path);
       if (!access && !betaRoute && !qualityRoute && (!operation || req.method!=='POST')) { send(404,{error_code:'NOT_FOUND',request_id:requestId}); return; }
       if (!ready()) throw new GatewayError('SERVICE_NOT_READY');
+      // Account data/consent cannot silently enter installation-only collection, even if a
+      // direct client bypasses the transport fence. A separately scoped handler is required.
+      if((betaRoute||qualityRoute)&&(req.headers['x-verory-account-session']||req.headers['x-verory-firebase-token']||req.headers['x-verory-ai-workflow']))
+        throw new GatewayError('SERVICE_NOT_READY');
       const token=store!.authenticate(req.headers.authorization,betaRoute && path==='/api/v1/beta/status'); tokenId=token.id;
       if (access) { send(200,{status:'configured',upstream_mode:options.upstreamMode}); outcome='success'; return; }
       const minute=Math.floor(Date.now()/60000);
