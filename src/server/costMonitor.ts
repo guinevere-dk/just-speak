@@ -1,4 +1,5 @@
 import { summarizeCostEvents } from './costTelemetry';
+import { buildCostTimeline } from './costTimeline';
 
 export interface CostMonitorThresholds {
   maxCallsPerStage: number; maxCallsPerInvocation: number;
@@ -19,6 +20,8 @@ export interface CostMonitorOptions {
   source: 'synthetic' | 'operator_snapshot' | 'disconnected';
   /** Operator evidence only; a snapshot never proves a continuously connected monitor. */
   coverage: 'complete' | 'partial' | 'unknown';
+  /** Optional operator assumption, never a market quote or settled KRW bill. */
+  usdKrw?: number;
   thresholds?: Partial<CostMonitorThresholds>;
   baseline?: { liveCalls: number; durationMs: number; coverage: 'complete' | 'partial' | 'unknown'; source: string;
     from?: string; until?: string; temporalCoverage?: string; reportVersion?: number };
@@ -52,7 +55,8 @@ export function monitorCostEvents(events: readonly Record<string, any>[], option
   const now = timestamp(options.now), from = timestamp(options.from), until = timestamp(options.until);
   if (now === null || from === null || until === null || from >= until || until > now
     || !['synthetic', 'operator_snapshot', 'disconnected'].includes(options.source)
-    || !['complete', 'partial', 'unknown'].includes(options.coverage)) throw new Error('Invalid monitor window/source');
+    || !['complete', 'partial', 'unknown'].includes(options.coverage)
+    || options.usdKrw !== undefined && (!Number.isFinite(options.usdKrw) || options.usdKrw <= 0)) throw new Error('Invalid monitor window/source');
   const thresholds = costMonitorThresholds(options.thresholds);
   const signals: Signal[] = [];
   const signal = (code: string, count = 1, level: Signal['level'] = 'info') => { if (count) signals.push({ code, count, level }); };
@@ -170,11 +174,17 @@ export function monitorCostEvents(events: readonly Record<string, any>[], option
     lastLiveDataAt: lastLiveData === null ? null : new Date(lastLiveData).toISOString(),
     window: { from: new Date(from).toISOString(), until: new Date(until).toISOString(), durationMs: until - from },
     thresholds, modeCounts,
+    timeline: buildCostTimeline(live, inWindow, {...options, coverage: unplaced ? 'unknown' : options.coverage}, thresholds),
     normalSubmission: { liveCalls: live.length, knownTerminals: terminal.length, failures: failed, failureRate,
       unknownOutcomes: live.length - terminal.length, completedUnitAttempts: measured.length - incompleteUsage,
       incompleteUnitAttempts: incompleteUsage, missingUsageRate, linkedInvocations: invocations.size,
       oldUnreceiptedRequests, spikeRatio, unitsStates, clientDurationOnlyAttempts },
     liveObservedUnits: submissionSummary.byMode.live.usage,
+    ledgerObservation: ledger && validCount(ledger.count) && ledger.from === options.from && ledger.until === options.until
+      && timestamp(ledger.checkedAt) !== null && timestamp(ledger.checkedAt)! <= now
+      && ['live','mixed_or_unknown'].includes(ledger.modeScope)
+      ? {count:ledger.count, modeScope:ledger.modeScope, checkedAt:ledger.checkedAt,
+        stale:now - timestamp(ledger.checkedAt)! > thresholds.staleAfterMs} : null,
     liveLedgerReceipts: ledgerUsable ? ledger!.count : null,
     ledgerReconciliation: ledgerUsable ? 'aggregate_only_no_attempt_match' : 'unverified',
     confirmedCurrencyCost: null, supplierInvoiceStatus: 'unavailable',

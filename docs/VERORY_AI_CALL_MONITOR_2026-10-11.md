@@ -68,3 +68,53 @@ readonly/fileMustExist와 SQLite query_only를 사용하고 SQL은 `SELECT COUNT
 - Library 합성 보고서: libfile_649c525d561c8191b4d796436116b999, /verory-ai-monitor-demo.html, version 1. 저장 성공. Windows의 os.setxattr 미지원 때문에 로컬 xattr 기록만 실패했고 ID/version 매핑은 실행 작업 폴더 JSON에 보존했다.
 - 최초 AAB는 CMake/Ninja의 Windows 260자 object 경로 제한으로 실패했다. 저장소의 기존 veroryNativeBuildStagingDirectory 옵션으로 짧은 native staging 재시도를 준비한다. 현재 Play 버전/업로드 적격성은 미확인이다.
 - 기존 19파일 diff는 모니터 추가 전 비용 계측 수정 증거로 보존한다. 최종 전체 구현은 이 브랜치 커밋을 기준으로 검토한다.
+
+
+## 그래프와 API 접근 후속 기록 — 2026-10-11
+
+시간별 USD 사용량 기반 추정 비용(ASR/생성), 구간 내 알려진 누적 합계, live 전송·알려진 실패·자동/수동 재시도 추이, 이상 시각/이유의 정적 SVG 보고서를 추가했다. 개인 원문·음성·ID는 출력하지 않는다. 누락/단절 시간은 null과 선의 단절로 보존하며 비용 0이나 정상으로 채우지 않는다. unknown 결과는 실패율 분모에서 제외한다. 시간 미확인 로그가 있으면 시간별 급증의 신뢰 판정도 내려간다.
+
+요금은 OpenAI 공식 모델 문서의 공개 standard 스냅샷이다. gpt-transcribe $0.0045/분; gpt-5.6-terra 입력/캐시읽기/캐시쓰기/출력 $2/$0.2/$2.5/$12 per 1M; gpt-5.6-luna $0.2/$0.02/$0.25/$1.2 per 1M. 입력 >272K에는 입력 2배·출력 1.5배. 확인 시각 및 로컬 적용 시작은 2026-10-11T02:03:19Z, 적용 끝은 2026-10-12T02:03:19Z이며 이후 재검증 전에는 금액을 미확인으로 둔다. 공식 변경 효력일은 문서에서 확인되지 않아 null이다. 계약/tier/지역/세금/공급사 청구서 대사는 하지 않았다. 정확한 invoice로 표시하지 않는다. FX 가정이 없어 KRW는 표시하지 않는다. 모델·단위·요금·날짜가 미확인인 부분은 이유별 숫자를 남기고 알려진 부분 합계와 분리한다.
+
+공식 근거: [GPT-Transcribe](https://developers.openai.com/api/docs/models/gpt-transcribe), [GPT-5.6 Terra](https://developers.openai.com/api/docs/models/gpt-5.6-terra), [GPT-5.6 Luna](https://developers.openai.com/api/docs/models/gpt-5.6-luna). 공개 문서의 가격 확인만 수행했으며 유료 AI API 호출은 0이다.
+
+합성 CLI는 결정론적 시뮬레이션 시각 2026-10-11T12:00Z와 9시간을 기본으로 사용하며 SYNTHETIC/데모로 표시한다. 실제 운영 확인 시각과 혼동하지 않는다. 모니터 source는 수동 operator_snapshot이며 지속 연결을 의미하지 않는다.
+
+후속 접근 진단에서 Render CLI/connector와 프로세스 RENDER_API_KEY/RENDER_API_TOKEN은 확인되지 않았다(값은 읽거나 출력하지 않았다). 따라서 Render API 인증 없는 접근을 시도하지 않았으며 실제 Logs 읽기·실제 runtime mode·deployed revision·운영 freshness는 계속 미확인이다. 공개 health 응답은 비용 소스 연결 근거로 쓰지 않는다. 공식 읽기 경로는 GET https://api.render.com/v1/logs, 기존 ownerId와 검증된 service resource, 시간 범위, type=app 및 세 비용 event text 필터다. 기존 인가된 API 인증이 필요하며 새 키/권한 추가는 사용자 승인을 기다린다. [Render Logs API](https://api-docs.render.com/reference/list-logs).
+
+Play의 이전 HTTP403은 원본 Google code/status/reason을 보존하지 않아 원인을 특정할 수 없다. 계정·프로젝트 CLI metadata 조회와 임시 Play edit 생성/삭제를 통한 안전 오류 재조회는 자동 승인 검토에서 거절됐다. 각각 인증정보 조회 금지 및 읽기 전용 범위 밖 외부 부작용이라는 이유였다. 우회/재인증/권한 확장 없이 사용자 승인을 요청했다. 현재 Internal versionCode를 읽지 못했으므로 v23 AAB 적격성·버전 중복을 단정하거나 업로드하지 않았다. API disabled/package mismatch/app permission/OAuth scope 중 어떤 원인인지 아직 판정 불가다.
+
+검증: 설치된 의존성으로 타입 검사 PASS; 관련 5개 오프라인 suite 58개 PASS(새 그래프 테스트 10개). 전체 83 suite 회귀는 이번 후속에서 반복하지 않았다; 이전 5b37cfe의 848 PASS/4 기존 실패/2 skip은 그 revision의 기록이다. Chrome headless의 새 인증 없는 임시 프로필로 desktop 1280px 및 mobile 390px를 렌더링하고 가로 overflow 없음과 합성/단절 표기를 확인했다. 개인 브라우저 GUI/프로필은 접근하지 않았다. 새 관측 automation, 운영 감시 활성화, Gateway deploy, Play 게시, 유료 호출은 없다. 이전 1시간 작업창은 연장하지 않았다.
+
+## 승인된 내부 테스트 후속 작업 — 2026-10-11
+
+원래 Documents 작업 폴더는 보존하고 기존 `codex/ai-cost-telemetry` worktree의 5b37cfeda3af80ac582aeacd565f9e72a470e526 및 미커밋 그래프 9파일을 이어서 검토했다. 같은 모델의 공식 문서를 재조회해 공개 요금 스냅샷을 확인했다. 모델·프롬프트·재시도·차감·보존·계정 삭제 정책은 변경하지 않았다.
+
+그래프의 단계 초과 표식도 request/invocation/logical attempt 연결이 모두 있을 때만 생성한다. 정상 2호출, 여러 수동 invocation, 중복 로그가 폭주 표식이 되지 않는 회귀를 추가했다. 실제 원장의 mixed_or_unknown 숫자는 live 성공 영수증 로그와 별도로 표시하고 조회 시각과 stale 상태를 남긴다. 개별 호출에 원장 차감이나 청구를 귀속하지 않는다.
+
+`--usd-krw`는 선택적인 운영자 환율 가정이다. 예시 1400은 시장 환율 조회값이 아니며 합성 데모에만 명시적으로 사용했다. 옵션이 없으면 원화는 미확인이다. USD 비용이 미확인이면 환율을 넣어도 원화를 0으로 채우지 않는다. 공식 요금 출처 링크를 화면에 표시하며 외부 자산·스크립트는 CSP로 차단한다. 원문·음성·식별자 저장은 추가하지 않았다.
+
+기존 gcloud 인증으로 승인된 임시 edit 생성 요청을 수행한 실제 응답: HTTP 403, code=403, status=PERMISSION_DENIED, googleapis.com reason=ACCESS_TOKEN_SCOPE_INSUFFICIENT. edit가 생성되지 않아 폐기할 edit도 없다. 토큰·키와 원본 오류 본문은 출력/저장하지 않았다. API 활성화·app permission·package 적격성은 이 403만으로 판정하지 않는다.
+
+기존 Play Console 로그인은 정상 접근했다. `com.justspeak.app`, 내부 트랙 활성, `23 (1.0.0-beta.5-play.11)` 내부 테스터 제공 중과 모든 App Bundle 목록의 최대 versionCode 23을 확인했다. 기존 v23 후보는 중복이므로 app.json과 native 버전을 `24 / 1.0.0-beta.5-play.12`로 올렸다. 최종 빌드·게시 결과는 [내부 출시 실행 기록](VERORY_INTERNAL_RELEASE_2026-10-11.md)을 따른다.
+
+Render의 프로세스 RENDER_API_KEY/RENDER_API_TOKEN 및 CLI는 제공되지 않았고, 기존 Dashboard는 로그인 화면이었다. 자동 승인 검토가 로그인 버튼 클릭을 불확실한 인증 동작으로 거절했다. 사용자의 직접 기존 로그인 완료 전까지 Logs/실제 원장/배포 revision/runtime mode를 읽었다고 주장하지 않는다. 공개 health는 운영 계측 증거로 사용하지 않았다. 신규 인증정보/외부 전송/유료 AI 테스트/감시 automation을 만들지 않았다.
+
+### dot 반복 점검의 현재 경계
+
+운영 읽기에 아직 성공하지 않아 감시 활성화 상태가 아니다. 현재 확보된 반복 경로는 **기존 인가된 비공개 Render Console**에서 해당 서비스 Logs의 세 이벤트를 시간 범위별로 선택한 메모리 JSONL을 기존 CLI stdin에 전달하는 수동 snapshot이다. 전체 로그·DB·사용자 오디오를 export 파일로 저장하지 않는다. snapshot만으로 지속 연결이나 범위 complete를 주장하지 않는다.
+
+```powershell
+# 설치된 Node/ts-node, 실제 운영 비용 이벤트의 메모리 목록이 필요하다.
+# from/until은 확인한 운영 구간으로 바꾸며 --demo를 넣지 않는다.
+$selectedCostJsonLines | node -r ts-node/register scripts/costMonitor.ts --from 2026-10-11T02:00:00.000Z --until 2026-10-11T03:00:00.000Z --coverage unknown --json .local-beta/ai-monitor-summary.json --html .local-beta/ai-monitor-summary.html
+# 원화 추정이 필요할 때만 --usd-krw <운영자 가정>을 추가한다.
+```
+
+안전한 원장 읽기는 기존 인증된 Render Shell에서 `costLedgerSummary`의 SELECT COUNT(*)만 수행한다. 해당 스크립트가 배포된 revision인지 먼저 확인한다. 로컬 source에 파일이 있다는 이유로 운영에 있다고 가정하지 않는다. DB readonly/fileMustExist/query_only와 completed_at 반열린 구간 조건을 유지한다. modeScope=mixed_or_unknown이며 live 비용 분모에 쓰지 않는다.
+
+기존 API 인증이 이미 제공되는 환경에서는 공식 [Logs API](https://api-docs.render.com/reference/list-logs)의 GET /v1/logs, ownerId, 고정 검증된 resource=srv-dapr62s9v7es739l8ejg, type=app, 세 비용 이벤트 text 필터, startTime/endTime을 사용한다. hasMore/nextStartTime/nextEndTime 페이지 경계를 확인하고 원시 응답은 메모리에서 처리한다. owner/service identity 확인과 실제 200 로그 읽기 전에 연결 활성화로 보고하지 않는다. 토큰을 명령행·stdout·보고서에 넣지 않는다. 지속 읽기에 새 자격증명 또는 로그인 재사용 지원이 필요하면 별도 승인 단계다. 인증 없는 API 호출이나 브라우저 세션 추출은 사용하지 않는다.
+
+보고 생성 시각(lastCheckAt), 마지막 데이터(lastDataAt), 마지막 live 제출(lastLiveDataAt)을 각각 확인한다. 기준 15분을 넘은 데이터는 stale이며 unknown coverage/빈 구간/모드 미확인을 정상으로 바꾸지 않는다. 서비스가 성공 응답을 반환해도 이벤트가 없으면 운영 비용 연결은 미확인이다.
+
+화면 검증: In-app Browser desktop 1280×1000 및 mobile 390×844; 실제 viewport의 scrollbar 제외 clientWidth/scrollWidth는 각각 1265/1265, 375/375이며 보이는 그래프 3개. 합성/관측 없음/비용 미확인/단절 표기를 확인했다. `.local-beta/review-graphs/demo.html`, disconnected.html, desktop.jpg, mobile.jpg는 비공개 로컬 증거이고 합성 화면은 실제 운영 데이터가 아니다.

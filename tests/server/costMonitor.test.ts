@@ -102,7 +102,7 @@ test('aggregate JSON and HTML contain no arbitrary event content, identities or 
   expect(serialized).not.toContain(secret);expect(serialized).not.toContain(key(1));
   const demo=monitorCostEvents(syntheticCostMonitorEvents(now),{...options,source:'synthetic'});
   expect(renderCostMonitorHtml(demo)).toContain('SYNTHETIC / 데모');
-  expect(renderCostMonitorHtml(demo)).not.toMatch(/<script|https?:\/\//);
+  expect(renderCostMonitorHtml(demo)).not.toMatch(/<script|<img|<iframe|url\(/);
   expect(demo.normalSubmission.liveCalls).toBe(7);
 });
 

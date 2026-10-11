@@ -1,5 +1,10 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## VERORY 그래프 검증과 내부 테스트 v24 준비 — 2026-10-11
+
+기존 ai-cost-telemetry 그래프 변경을 보존해 시간별/누적 추정 비용, 호출·실패·재시도·이상 시각, 원화 환율 가정과 원장 관측 표시를 보완했다. 최종 타입 검사 및 관련 12 suite / 113 tests 통과. Play Console의 내부 트랙·최대 업로드 코드 23을 확인해 후보를 24 / 1.0.0-beta.5-play.12로 올렸다. signed build와 게시 결과는 [실행 기록](VERORY_INTERNAL_RELEASE_2026-10-11.md)에 갱신한다. 기존 gcloud Play 403 원인은 ACCESS_TOKEN_SCOPE_INSUFFICIENT. 콘솔은 기존 로그인으로 접근 가능하며 API scope 변경은 수행하지 않았다. Render Logs·실제 원장은 아직 읽지 못했으므로 감시 활성화가 아니다. [운영 점검 방법·그래프 한계](VERORY_AI_CALL_MONITOR_2026-10-11.md).
+
+
 ## VERORY AI 호출 로컬 관측 2026-10-11
 
 정상 제출 live의 가명 비용 이벤트를 읽는 offline 숫자 집계·비공개 HTML 보고서를 추가했다. 정상 2전송, 단계별 자동 재시도 2/실행별 4와 수동 invocation을 구분하고, 종료 unknown·mock 혼합·시간/연결 누락·상충·원장 모드 미확인을 정상/확정 비용으로 바꾸지 않는다. 자동차단·새 공개 endpoint·개인 원문/음성 수집·보존 변경 없음. 타입 검사와 관련 11개 스위트 142개 통과. 안전한 전체 회귀 83개 스위트에서 848개 통과·4개 기존 실패·2개 스킵이며 실행 범위의 신규 실패는 0이다. 인증·개인 오디오 조회 스위트 6개는 제외했다. 현재 운영 Render Logs와 Play 내부 트랙 연결은 GUI MXC 오류 및 기존 Play API HTTP 403으로 미확인이고 게시 완료가 아니다. [범위·정확한 읽기 경로·반복 명령·출시 제약](VERORY_AI_CALL_MONITOR_2026-10-11.md).
