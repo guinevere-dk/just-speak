@@ -35,9 +35,11 @@ function validateClientConfig(config, packageName) {
     verory_auth_project_id: EXPECTED.projectId,
     ...(webClients.length ? { default_web_client_id: webClients[0].client_id } : {}) };
 }
-function writeClientResources({ repositoryRoot, configFile, packageName = EXPECTED.packageName, outputDirectory }) {
+function writeClientResources({ repositoryRoot, configFile, packageName = EXPECTED.packageName, outputDirectory,
+  developmentAuth = false, buildType = 'release' }) {
   const root = fs.realpathSync(repositoryRoot);
-  if (packageName !== EXPECTED.packageName) invalid();
+  if (packageName !== EXPECTED.packageName || typeof developmentAuth !== 'boolean' ||
+    !['debug', 'release'].includes(buildType) || developmentAuth && (buildType !== 'debug' || configFile === undefined)) invalid();
   let strings = {};
   if (configFile !== undefined) {
     if (typeof configFile !== 'string' || !path.isAbsolute(configFile)) invalid();
@@ -48,8 +50,10 @@ function writeClientResources({ repositoryRoot, configFile, packageName = EXPECT
   }
   const escape = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const xml = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' +
-    // Configuration never grants activation. Both gates remain closed, even with a Web OAuth client.
-    '  <bool name="verory_auth_enabled">false</bool>\n  <bool name="verory_google_auth_enabled">false</bool>\n' +
+    // Owner-approved, explicit debug opt-in only; client configuration alone grants no activation.
+    `  <bool name="verory_auth_enabled">${developmentAuth}</bool>\n` +
+    `  <bool name="verory_account_vault_enabled">${developmentAuth}</bool>\n` +
+    `  <bool name="verory_google_auth_enabled">${developmentAuth && !!strings.default_web_client_id}</bool>\n` +
     Object.entries(strings).map(([name, value]) => `  <string name="${name}" translatable="false">${escape(value)}</string>\n`).join('') + '</resources>\n';
   const generatedRoot = outputDirectory ?? path.join(root, 'android/app/build/generated/res/veroryFirebaseClient');
   if (typeof generatedRoot !== 'string' || !path.isAbsolute(generatedRoot) ||
@@ -78,7 +82,7 @@ function writeClientResources({ repositoryRoot, configFile, packageName = EXPECT
     try { fs.writeFileSync(pending, xml, { flag: 'wx', mode: 0o600 }); fs.renameSync(pending, output); }
     finally { if (fs.existsSync(pending)) fs.unlinkSync(pending); }
   }
-  return { configured: configFile !== undefined, activationEnabled: false };
+  return { configured: configFile !== undefined, activationEnabled: developmentAuth };
 }
 if (require.main === module) {
   try {
@@ -88,6 +92,11 @@ if (require.main === module) {
       if (args[i] === '--input') options.configFile = args[i + 1];
       else if (args[i] === '--package') options.packageName = args[i + 1];
       else if (args[i] === '--output-directory') options.outputDirectory = args[i + 1];
+      else if (args[i] === '--development-auth') {
+        if (!['true', 'false'].includes(args[i + 1])) invalid();
+        options.developmentAuth = args[i + 1] === 'true';
+      }
+      else if (args[i] === '--build-type') options.buildType = args[i + 1];
       else invalid();
       if (!args[i + 1]) invalid();
     }

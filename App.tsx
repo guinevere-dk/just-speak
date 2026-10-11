@@ -1,5 +1,6 @@
 import { hasNativeVaultOwnershipMetadata } from './src/accounts/nativeVaultStorage';
 import { ACCOUNT_VAULT_ENABLED } from './src/accounts/contracts';
+import { getAccountDevelopmentFlags } from './src/config/accountDevelopment';
 import { AccountAppBoundary } from './src/accounts/AccountAppBoundary';
 import { createVaultDatabase } from './src/accounts/learningAccess';
 import type { VaultSession } from './src/accounts/localVaultCoordinator';
@@ -40,7 +41,7 @@ const destinations: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'vocabulary', label: '단어장', icon: 'bookmark' }, { id: 'settings', label: '설정', icon: 'settings' },
 ];
 export default function App() {
-  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow><>{ACCOUNT_VAULT_ENABLED?<AccountAppBoundary render={(session,accountSection,generation)=><AppContent key={generation} vault={session} accountSection={accountSection}/>}/>:<AppContent/>}</></SafeWindow></SafeAreaProvider>;
+  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow><>{ACCOUNT_VAULT_ENABLED||getAccountDevelopmentFlags().vaultEnabled?<AccountAppBoundary render={(session,accountSection,generation)=><AppContent key={generation} vault={session} accountSection={accountSection}/>}/>:<AppContent/>}</></SafeWindow></SafeAreaProvider>;
 }
 export function AppContent({vault,accountSection}:{vault?:VaultSession;accountSection?:React.ReactNode}={}) {
   const betaNotice = useBetaActivation();

@@ -16,13 +16,15 @@ abstract class GenerateVeroryFirebaseClientResources extends DefaultTask {
     abstract RegularFileProperty getExternalConfigFile()
     @Optional @Input abstract Property<String> getConfigPath()
     @Input abstract Property<String> getApplicationPackage()
+    @Input abstract Property<Boolean> getDevelopmentAccountAuth()
     @Internal abstract DirectoryProperty getRepositoryRoot()
     @OutputDirectory abstract DirectoryProperty getOutputDirectory()
     @Inject abstract ExecOperations getExecOperations()
 
     @TaskAction void generate() {
         def command = ['node', generatorScript.get().asFile.absolutePath,
-            '--package', applicationPackage.get(), '--output-directory', outputDirectory.get().asFile.absolutePath]
+            '--package', applicationPackage.get(), '--output-directory', outputDirectory.get().asFile.absolutePath,
+            '--development-auth', developmentAccountAuth.get().toString(), '--build-type', 'debug']
         if (configPath.isPresent()) command.addAll(['--input', configPath.get()])
         // Capture process output; never include config values or subprocess errors in logs.
         try {
@@ -42,10 +44,21 @@ abstract class GenerateVeroryFirebaseClientResources extends DefaultTask {
 
 def veroryRepoRoot = rootProject.projectDir.parentFile
 def veroryClientPath = providers.gradleProperty('veroryFirebaseConfigFile')
+def veroryDevelopmentAuth = providers.gradleProperty('veroryDevelopmentAccountAuth').map {
+    if (!(it in ['true', 'false'])) throw new GradleException('INVALID_DEVELOPMENT_ACCOUNT_AUTH_FLAG')
+    it == 'true'
+}.orElse(false)
+// Never package an enabled development configuration into any release task graph.
+gradle.taskGraph.whenReady { graph ->
+    if (veroryDevelopmentAuth.get() && graph.allTasks.any { it.name.toLowerCase().contains('release') }) {
+        throw new GradleException('DEVELOPMENT_ACCOUNT_AUTH_REQUIRES_DEBUG_BUILD')
+    }
+}
 def veroryClientResources = tasks.register('generateVeroryFirebaseClientResources', GenerateVeroryFirebaseClientResources) {
     generatorScript.set(new File(veroryRepoRoot, 'scripts/firebaseAndroidClientConfig.cjs'))
     repositoryRoot.set(veroryRepoRoot)
     applicationPackage.set(android.defaultConfig.applicationId)
+    developmentAccountAuth.set(veroryDevelopmentAuth)
     configPath.set(veroryClientPath)
     externalConfigFile.set(layout.file(veroryClientPath.map { new File(it) }))
     outputDirectory.set(layout.buildDirectory.dir('generated/res/veroryFirebaseClient'))

@@ -3,6 +3,7 @@ import { Modal, Text, TextInput, View } from 'react-native';
 import { ActionButton, PageScroll, SafeWindow, ui } from '../../ui/primitives';
 import { colors, radius, space } from '../../ui/theme';
 import type { AccountViewState, VaultAccountController } from '../../accounts/vaultAccountController';
+import { getAccountDevelopmentFlags } from '../../config/accountDevelopment';
 
 export const DEVICE_ONLY_ACCOUNT_COPY='프로젝트와 녹음은 이 기기에만 저장됩니다. 로그인해도 다른 기기로 동기화하거나 업로드하지 않습니다. 로그아웃하면 해당 계정 기록이 숨겨지며 같은 계정으로 다시 로그인하면 이 기기에서 복원됩니다.';
 export function authErrorCopy(error:unknown):string {
@@ -19,6 +20,7 @@ const inputStyle={borderWidth:1,borderColor:colors.line,borderRadius:radius.md,p
 export function AccountSection({controller,state}:{controller?:VaultAccountController;state?:AccountViewState}) {
   const [mode,setMode]=useState<Mode|null>(null),[email,setEmail]=useState(''),[secret,setSecret]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const locked=useRef(false),configured=!!controller&&state?.configured===true,account=state?.account;
+  const googleConfigured=configured&&getAccountDevelopmentFlags().googleEnabled;
   const choose=(next:Mode|null)=>{setSecret('');setMessage('');setMode(next);};
   const run=async(action:()=>Promise<void>,success?:string)=>{if(locked.current)return;locked.current=true;setBusy(true);setMessage('');try{await action();if(success)setMessage(success);else setMode(null);}catch(error){setMessage(authErrorCopy(error));}finally{setSecret('');locked.current=false;setBusy(false);}};
   const submit=()=>{if(!controller||!configured||!mode)return;const input=secret;setSecret('');
@@ -32,6 +34,7 @@ export function AccountSection({controller,state}:{controller?:VaultAccountContr
     <Text style={ui.heading}>계정</Text><Text style={ui.body}>{account?.email??(account?'로그인됨':'게스트로 사용 중')}</Text>
     <Text style={ui.muted}>{DEVICE_ONLY_ACCOUNT_COPY}</Text>
     {!configured?<Text accessibilityRole="alert" style={ui.muted}>이 빌드는 로그인 설정 승인을 기다리고 있어요. 이메일 화면을 확인할 수 있으며 가입·메일 발송·Google 로그인은 아직 실행되지 않습니다.</Text>:null}
+    {configured&&!googleConfigured?<Text accessibilityRole="alert" style={ui.muted}>Google 로그인 설정을 기다리고 있어요. 이메일로 로그인하거나 가입할 수 있어요.</Text>:null}
     {account?<>
       {account.emailVerified!==true?<View testID="account-verification">
         <Text style={ui.heading}>이메일 인증이 필요해요</Text><Text style={ui.body}>인증 전에는 계정 기록 연결·AI 이용·구독 권한을 사용할 수 없어요. 인증 메일의 링크를 연 뒤 아래에서 확인해 주세요.</Text>
@@ -40,14 +43,14 @@ export function AccountSection({controller,state}:{controller?:VaultAccountContr
       </View>:account.providers?.includes('password')&&!account.providers?.includes('google.com')?<>
         <Text style={ui.muted}>현재 계정에 Google 로그인 방법을 직접 연결합니다. 동일한 이메일이어도 별도 계정의 기록·구독을 자동으로 합치지 않아요.</Text>
         <ActionButton testID="account-reauth-open" label="기존 비밀번호 확인" variant="quiet" disabled={busy} onPress={()=>choose('reauth')}/>
-        <ActionButton testID="account-google-link" label="현재 계정에 Google 연결" variant="secondary" disabled={!configured||busy} onPress={()=>void run(()=>controller!.linkGoogle())}/>
+        <ActionButton testID="account-google-link" label="현재 계정에 Google 연결" variant="secondary" disabled={!googleConfigured||busy} onPress={()=>void run(()=>controller!.linkGoogle())}/>
       </>:null}
       <ActionButton testID="account-logout" label="로그아웃 · 게스트로 돌아가기" variant="quiet" disabled={busy} onPress={()=>void run(()=>controller!.logout())}/>
     </>:<>
       <ActionButton testID="account-email-open" label="이메일로 로그인" variant="secondary" disabled={busy} onPress={()=>choose('login')}/>
       <ActionButton testID="account-signup-open" label="이메일로 가입" variant="quiet" disabled={busy} onPress={()=>choose('signup')}/>
       <ActionButton testID="account-reset-open" label="비밀번호 재설정" variant="quiet" disabled={busy} onPress={()=>choose('reset')}/>
-      <ActionButton testID="account-google-login" label="Google로 로그인" variant="secondary" disabled={!configured||busy} onPress={()=>void run(()=>controller!.signInGoogle())}/>
+      <ActionButton testID="account-google-login" label="Google로 로그인" variant="secondary" disabled={!googleConfigured||busy} onPress={()=>void run(()=>controller!.signInGoogle())}/>
     </>}
     {message&&!mode?<Text accessibilityRole="alert" style={ui.body}>{message}</Text>:null}
     {state?.authError&&!message?<Text accessibilityRole="alert" style={ui.body}>{authErrorCopy({code:state.authError})}</Text>:null}

@@ -53,7 +53,10 @@ export function AccountCommerceSection({controller,state,render}:{controller:Vau
     </View>:null}
     {copy?<><Text style={ui.heading}>{copy.balance}</Text><Text style={ui.body}>{copy.renewal}</Text><Text style={ui.muted}>{copy.notice}</Text></>:null}
     {error?<><Text style={ui.body}>이용 횟수와 구독을 확인하지 못했어요. 인터넷 연결을 확인해 주세요.</Text><ActionButton label="다시 확인" variant="quiet" onPress={()=>setAttempt(v=>v+1)}/></>:null}
-    <SubscriptionSection client={client} accountSessionKey={state.account?key??`unready-${state.generation}`:null}/>
+    {ACCOUNT_COMMERCE_ENABLED?<SubscriptionSection client={client} accountSessionKey={state.account?key??`unready-${state.generation}`:null}/>:<>
+      <Text style={ui.heading}>구독</Text><Text style={ui.body}>계정 AI와 구독은 연결 준비 중이에요. 이 빌드에서는 구매하거나 구매를 복원할 수 없어요.</Text>
+      <Text style={ui.muted}>로그인과 이 기기의 기록 보관은 사용할 수 있어요. 저장된 노트의 읽기·말하기 연습은 계속 무료예요.</Text>
+    </>}
   </View>;
   return <>{render?render(section):section}</>;
 }

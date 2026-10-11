@@ -74,8 +74,8 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     return id != 0 && context.resources.getBoolean(id)
   }
   private fun configuredAuth(): FirebaseAuth? {
+    if (!BuildConfig.DEBUG || !enabled("verory_auth_enabled")) return null
     auth?.let { return it }
-    if (!enabled("verory_auth_enabled")) return null
     val expected = text("verory_auth_project_id") ?: return null
     if (!Regex("^[a-z][a-z0-9-]{4,28}[a-z0-9]$").matches(expected)) return null
     val options = FirebaseOptions.fromResource(context) ?: return null

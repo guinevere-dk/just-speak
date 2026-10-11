@@ -102,3 +102,30 @@ test('unchanged validation preserves output timestamps for downstream incrementa
   writeClientResources({ repositoryRoot, configFile: input });
   expect(require('fs').statSync(output).mtimeMs).toBe(first);
 });
+
+test('explicit debug opt-in enables email/vault but keeps Google closed without an existing Web client', () => {
+  expect(writeClientResources({ repositoryRoot, configFile: input, developmentAuth: true, buildType: 'debug' }))
+    .toEqual({ configured: true, activationEnabled: true });
+  const xml=readFileSync(output,'utf8');
+  expect(xml).toContain('<bool name="verory_auth_enabled">true</bool>');
+  expect(xml).toContain('<bool name="verory_account_vault_enabled">true</bool>');
+  expect(xml).toContain('<bool name="verory_google_auth_enabled">false</bool>');
+  writeClientResources({repositoryRoot});
+  expect(readFileSync(output,'utf8')).toContain('<bool name="verory_account_vault_enabled">false</bool>');
+});
+test('Google debug opt-in uses only an already validated existing Web OAuth client', () => {
+  const value=config();value.client[0].oauth_client=[{client_type:3,client_id:'123-existing.apps.googleusercontent.com'}];
+  writeFileSync(input,JSON.stringify(value));
+  writeClientResources({repositoryRoot,configFile:input,developmentAuth:true,buildType:'debug'});
+  expect(readFileSync(output,'utf8')).toContain('<bool name="verory_google_auth_enabled">true</bool>');
+});
+test.each([
+  {developmentAuth:true}, {developmentAuth:true,buildType:'debug'},
+  {developmentAuth:'true',buildType:'debug',hasConfig:true},
+  {developmentAuth:true,buildType:'release',hasConfig:true},
+  {developmentAuth:true,buildType:'other',hasConfig:true},
+])('missing config, release or nonboolean debug opt-in fails before writing resources: %j', options=>{
+  expect(()=>writeClientResources({repositoryRoot,...options,...(options.hasConfig?{configFile:input}:{})}))
+    .toThrow('FIREBASE_CLIENT_CONFIG_INVALID');
+  expect(existsSync(output)).toBe(false);
+});
