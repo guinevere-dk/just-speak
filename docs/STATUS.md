@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## Owner-approved Debug auth/vault activation and Flip5 v27 — 2026-10-11
+
+Existing Firebase Android app Debug SHA-1/SHA-256 registrations succeeded; existing client config was validated outside Git. Explicit Debug-only auth/vault opt-in, strict native gates and Release rejection are implemented at `164db3a`. Google stays disabled because the matched SDK config has no existing Web client; prior provider reads were service HTTP403 and were not retried or bypassed. Provider enablement and real auth success remain unconfirmed. Final v27 same-signer update/cold launch/public forms/native version PASS; 7 notes and 6 visible vocabulary rows preserved; dedicated no-backup registry presence confirmed without content reads. Typecheck PASS; final complete offline Jest 124 suites/1526 PASS/2 skips/0 failures/exit0 (2 workers after two incomplete Windows native terminations); APK and Gateway packaging/runtime PASS. Latest online Expo doctor 19/21: existing non-CNG warning and 3 current patch mismatches, no dependency changes. No LIVE/Play/push/new OAuth/key/permission/payment/private upload/deletion. [Exact implementation, evidence and administrator handoff](VERORY_APPROVED_DEBUG_AUTH_2026-10-11.md).
+
 ## Email/Google lifecycle and non-beta service participation candidate — 2026-10-11
 
 Implemented official SDK email signup, explicit verification mail, reload/forced-token verification refresh, reset, sign-in/out and UID-preserving Google credential linking. Unverified email is blocked before local guest ownership connection and by the server SDK verifier before account/service/billing/AI access. General account service acceptance is versioned in a separate owned SQLite file; no beta/research consent is auto-created, no free credits before acceptance, and Integrity/rate/daily/concurrency admission remains mandatory. Free local practice/NoPracticeAI and existing models/prompts are preserved.

@@ -1,0 +1,225 @@
+{
+  "createdAt": "2026-10-11T09:54:32.129Z",
+  "implementationSource": "164db3abb2a48d4a9a96fde8e3d3985601e076ad",
+  "branch": "codex/account-subscription-integration",
+  "firebase": {
+    "project": "verory",
+    "package": "com.justspeak.app",
+    "appId": "1:14422954741:android:22bd27e05c1055b2076bbc",
+    "publicSigningRegistrations": [
+      {
+        "name": "projects/verory/androidApps/1:14422954741:android:22bd27e05c1055b2076bbc/sha/d0909c09ecc1d1fd",
+        "shaHash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625",
+        "certType": "SHA_1"
+      },
+      {
+        "name": "projects/verory/androidApps/1:14422954741:android:22bd27e05c1055b2076bbc/sha/9a60f42613f5b897",
+        "shaHash": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+        "certType": "SHA_256"
+      }
+    ],
+    "existingClientConfigValidated": true,
+    "emailPasswordProviderState": "unknown_existing_service_403_not_retried",
+    "googleProviderState": "unknown_existing_service_403_not_retried",
+    "matchingAndroidExistingWebOAuthClient": false,
+    "globalWebOAuthInventory": "unknown",
+    "newCredentialsOrOAuthClientsCreated": false
+  },
+  "gates": {
+    "defaultVault": false,
+    "defaultCommerce": false,
+    "approvedDebugAuth": true,
+    "approvedDebugVault": true,
+    "google": false,
+    "releaseDevelopmentActivationRejected": true,
+    "stagingConnected": false,
+    "liveConfigChanged": false
+  },
+  "checks": {
+    "typecheck": {
+      "status": "pass"
+    },
+    "wholeJest": {
+      "status": "pass",
+      "suites": 124,
+      "passed": 1526,
+      "skipped": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "mode": "maxWorkers=2",
+      "log": "scratch/auth-v27-jest-workers.log"
+    },
+    "previousPostCopyRunInBandAttempts": [
+      {
+        "log": "scratch/auth-v27-jest-confirmed.log",
+        "exitCode": -1073740791,
+        "complete": false
+      },
+      {
+        "log": "scratch/auth-v27-jest-final.log",
+        "exitCode": -1073740791,
+        "complete": false
+      }
+    ],
+    "android": {
+      "status": "pass",
+      "mode": "offline",
+      "log": "scratch/auth-v27-android-confirmed.log"
+    },
+    "expoDoctor": {
+      "passed": 19,
+      "total": 21,
+      "exitCode": 1,
+      "issues": [
+        "existing_non_CNG_config_sync",
+        "current_expo_asset_sqlite_patch_mismatch"
+      ],
+      "dependenciesChanged": false
+    },
+    "offlineExpoInstallCheck": {
+      "status": "up_to_date",
+      "warning": "offline_validation_unreliable"
+    },
+    "gateway": {
+      "artifactId": "92ffb5bd5aa2fe6b0e4a7f082dc1879946a884a4370202a8737885ee66886d3a",
+      "files": 92,
+      "runtime": "artifact_runtime_ok",
+      "node": "24.15.0",
+      "deployed": false
+    }
+  },
+  "apk": {
+    "path": "android/app/build/outputs/apk/debug/app-debug.apk",
+    "bytes": 157808661,
+    "sha256": "bfad8e38b99c2bab8f497f4324267ba0582e9c8be17f832b9c1cce8b34e869e2",
+    "sameDebugCertificateVerified": true,
+    "installMode": "adb install -r --no-streaming",
+    "installed": true
+  },
+  "device": {
+    "checkedAt": "2026-10-11T09:51:34.268Z",
+    "package": "com.justspeak.app",
+    "device": "SM-F731N",
+    "coldPid": "22567",
+    "fields": {
+      "versionCode": "27",
+      "versionName": "1.0.0-beta.5-dev.auth.2",
+      "firstInstallTime": "2026-09-18 14:50:41",
+      "lastUpdateTime": "2026-10-11 18:50:10",
+      "appId": "10351"
+    },
+    "forms": [
+      {
+        "mode": "login",
+        "visible": true,
+        "emptyInputSubmitDisabled": true
+      },
+      {
+        "mode": "signup",
+        "visible": true,
+        "emptyInputSubmitDisabled": true
+      },
+      {
+        "mode": "reset",
+        "visible": true,
+        "emptyInputSubmitDisabled": true
+      }
+    ],
+    "nativeClientConfigAvailable": true,
+    "accountVaultStartupPassed": true,
+    "googleExternalSubmitDisabled": true,
+    "notes": 7,
+    "vocabularyVisible": 6,
+    "privateContentPersisted": false,
+    "realAuthenticationAttempted": false
+  },
+  "nativeRegistry": {
+    "contentRead": false,
+    "files": [
+      {
+        "name": "verory_local_vaults_v1.db",
+        "present": true
+      },
+      {
+        "name": "verory_local_vaults_v1.marker.json",
+        "present": true
+      }
+    ]
+  },
+  "captures": [
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v27-signup.png",
+      "bytes": 102381,
+      "sha256": "50821d8a1b6a983b1b841bc20deead934af47aa02d605f4dbde83f798d9ed095",
+      "visuallyInspected": true,
+      "publicUiOnly": true
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v27-login.png",
+      "bytes": 53411,
+      "sha256": "b8cfface683151640e0886f1899316ee1f2dbaf75a228b5811435b2ad1a958cd",
+      "visuallyInspected": true,
+      "publicUiOnly": true
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v27-reset.png",
+      "bytes": 53927,
+      "sha256": "1427d6b85769075c55df5014afa25c34b2899b9f3496d80669ff99dbc4e7f4d1",
+      "visuallyInspected": true,
+      "publicUiOnly": true
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v27-settings-account.png",
+      "bytes": 189030,
+      "sha256": "74632c2079a33bc07509ca9ed3595aa23b15745e4d7e97910f3973f8b8a47853",
+      "visuallyInspected": true,
+      "publicUiOnly": true
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v27-settings-version.png",
+      "bytes": 200644,
+      "sha256": "4efb28f3fdbdd6989221f7d7d82b4802582331c12f689796f26469d27b196727",
+      "visuallyInspected": true,
+      "publicUiOnly": true
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v27-cold-relaunch.png",
+      "bytes": 149757,
+      "sha256": "89f96a1c304e59b6a3b3d7dd6bb7d0a4fa4afb94c9d4f3489ecf9b1b5e908a4b",
+      "visuallyInspected": true,
+      "publicUiOnly": true
+    }
+  ],
+  "library": [
+    {
+      "status": "succeeded",
+      "fileName": "flip5-auth-v26-signup.png",
+      "library_file_id": "libfile_0152e0b9bf8081918d2e66ce12213d50",
+      "file_id": "file_0000000006108206b55b7c45d6455cd5",
+      "current_version_number": 0
+    },
+    {
+      "status": "succeeded",
+      "fileName": "flip5-auth-v26-settings-version.png",
+      "library_file_id": "libfile_02ea460101548191a0a2d5e9c3550987",
+      "file_id": "file_000000003200820989f48cefdf4bb7f8",
+      "current_version_number": 0
+    }
+  ],
+  "blocked": [
+    "provider_admin_confirmation",
+    "existing_approved_Web_OAuth_config",
+    "secure_human_device_auth_handoff",
+    "approved_staging_server_auth_and_billing_configuration"
+  ],
+  "noActions": [
+    "remote_push_merge",
+    "Play_publication",
+    "LIVE_deploy_config_policy_change",
+    "new_key_OAuth_grant_permissions",
+    "actual_signup_mail_login_payment_paid_AI",
+    "private_audio_upload",
+    "data_delete_reset",
+    "denied_worktree_or_retention_access_retry"
+  ]
+}
