@@ -1,6 +1,6 @@
 # VERORY 내부 테스트 실행 기록 — 2026-10-11
 
-Google Play **내부 테스트 게시 완료**. 운영 데이터 연결·감시 활성화·Gateway 배포는 **미완료**다.
+Google Play **내부 테스트 게시 완료**. 기존 Render 인증으로 Logs·readonly 원장 읽기에는 성공했다. 비용 이벤트 데이터·지속 감시·Gateway 배포는 **미완료**다. 최신 읽기 증거와 배포안은 문서 마지막 절을 따른다.
 
 기존 `codex/ai-cost-telemetry` worktree의 시작 HEAD 5b37cfeda3af80ac582aeacd565f9e72a470e526와 미커밋 그래프 9파일을 이어서 검토했다. 원래 Documents checkout의 소스·미커밋 자료는 reset/덮어쓰기하지 않았다. 모델·프롬프트·재시도·차감·계정 삭제·보존 정책도 변경하지 않았다.
 
@@ -68,3 +68,23 @@ Gateway artifact `056e5f2a23ed25ea74650ca99866588bcd9189f6a02db0944132a53aec437a
 그래프의 공식 요금·시간 구간·원화 가정·영수증/원장 구분과 dot의 안전한 반복 명령·필요 환경·15분 freshness 경계는 [모니터 점검 방법](VERORY_AI_CALL_MONITOR_2026-10-11.md)의 승인된 후속 작업 절을 따른다. 현재 반복 경로는 기존 인증된 Console에서 선별한 메모리 JSONL의 수동 snapshot이며 지속 자동 감시 연결이 아니다.
 
 화면 증거: .local-beta/review-graphs/demo.html, desktop.jpg, mobile.jpg는 **합성 데모**다. disconnected.html/disconnected.jpg는 현재 운영 데이터를 확보하지 못한 상태이며 0원/정상으로 표시하지 않는다. 이 로컬 증거는 Git에 원시 이벤트·음성·비밀정보를 새로 저장하지 않는다.
+
+## Render 기존 로그인 후 읽기 검증 — 2026-10-11 12:38 KST
+
+사용자가 직접 기존 Render 로그인 완료를 알린 뒤 같은 Dashboard에서 기존 프로젝트·서비스·Logs·Web Shell·Disk를 읽었다. 이전 로그인 차단은 해소됐다. 새 인증정보·권한·외부 전송은 만들지 않았다.
+
+- 현재 서비스: `just-speak-beta-gateway` / `srv-dapr62s9v7es739l8ejg`, Singapore, `0.5c-512mb`, Web Shell의 단일 instance `f4rhq`. 프로젝트에는 서비스 1개가 표시된다. Console environment 이름은 Production이지만 실제 프로세스는 `BETA_ENV=test`, `OPENAI_UPSTREAM_MODE=live`, 기존 live authorization=true다.
+- 실제 deployed source: `ea92bd3a7cd99d7453113dc47365f683d8777efe`, deploy `dep-dauci8lg1s2s73cdiup0`; 원격 `guinevere-dk/just-speak`, branch `p1-ai-quality-spike`. 준비 runbook의 별도 artifact repository 방식이 아니라 현재 Console에 설정된 원본 저장소 고정 revision 빌드 방식이다.
+- Node 24.21.0, 기존 1 GB disk `/var/data`, 실제 DB `/var/data/just-speak/gateway.sqlite`. 배포된 artifact에 `costLedgerSummary.js`는 아직 없다.
+- 기존 Web Shell에서 artifact의 better-sqlite3를 사용해 DB를 `readonly:true,fileMustExist:true`로 열고 `query_only = ON` 후 `SELECT COUNT(*) AS count FROM beta_feedback_receipts WHERE completed_at >= ? AND completed_at < ?`만 실행했다. 성공: **0건**, 구간 `2026-10-10T03:35:54.376Z` 이상 `2026-10-11T03:35:54.376Z` 미만, checkedAt `2026-10-11T03:35:54.376Z`. 모드 provenance가 없는 `mixed_or_unknown` 실제 원장 숫자다. 비용 0원·live 성공 수·개별 차감 대사로 해석하지 않는다. 개인 행/DB 파일/원문/음성을 읽거나 저장하지 않았다.
+- 운영 Application Logs 읽기도 성공했다. 최근 24시간 및 7일의 `beta_upstream` 검색은 `No matching logs`다. coverage는 unknown이고 비용 마지막 데이터 시각은 null이다. 빈 검색을 0원/정상으로 바꾸지 않는다. 새 계측의 started/version-2/receipt 스트림은 아직 배포되지 않았다.
+- 실제 최근 로그 2026-10-11 12:33:09–12:34:49 KST에는 Play Integrity Google decode 성공 후 `UNEVALUATED`, versionCode=null, appPackageMatch=false, certificateMatch=false, `PACKAGE_MISMATCH` 거절이 보인다. request package/nonce/timestamp 검사는 성공했다. 앱 설치 경로·Google verdict의 정확한 원인은 이 로그만으로 확정하지 않는다. v24 게시 여부와 별개의 실제 기기 인증 문제다. 보안 검사 완화나 새 유료 AI 호출은 하지 않는다.
+- `.local-beta/render-read/summary.json` / `summary.html`은 합성 아닌 실제 원장 집계를 반영한다. 비용 그래프는 데이터 미확인으로 남긴다. 지속 비용 감시 활성화는 아직 아니다.
+
+### 검토 가능한 Gateway 교체안
+
+기존 LIVE 테스트 Gateway를 source `2c7e5c970cdf95a587178ed988dee1d6b2ada609`으로 수동 고정 revision 배포한다. 이미 생성·검증한 artifact ID는 `056e5f2a23ed25ea74650ca99866588bcd9189f6a02db0944132a53aec437ac7`이다. 현재 운영 revision 대비 server diff는 비용 trace/usage 진단과 보고서이며 모델 설정·prompt·runGateway·원장/재시도·보존 구현은 변경되지 않았다. runtime dependency lock, source policy, 기존 인증과 disk를 유지한다. 새 서비스·유료 플랜·새 키를 만들지 않는다.
+
+현재 Build Command의 첫 고정 SHA만 `ea92bd3...`에서 위 `2c7e5c...`로 바꾸고 기존 공식 Console의 Manual Deploy → Deploy a specific commit에 동일한 전체 SHA를 지정한다. 기존 source branch는 유지해 일반 최신 branch 배포가 고정 SHA 검사를 통과하지 못하도록 한다. Start Command는 `umask 077 && cd "$(cat dist/beta-gateway-selected)" && exec node app/src/server/runGateway.js`를 유지한다. 배포 시 실제 Linux build/runtime check, artifact ID/sourceRevision/hash, gateway_listening mode, readonly 원장 동일 구간 COUNT를 재확인한다. 유료 AI 테스트 대신 자연 발생 비용 이벤트를 확인한다.
+
+기존 disk가 있는 단일 LIVE instance 교체이므로 짧은 서비스 중단과 진행 중 요청 중단 가능성이 있다. 이전 실행 승인은 Play 내부 게시를 명시했고 실제 LIVE Gateway 교체는 별도 승인으로 확정한다. **현재 이 교체안은 실행하지 않았다.** 실패 시 기존 `ea92bd3...` 고정 build SHA와 기존 성공 revision을 복구하며 DB rollback/초기화는 하지 않는다. Play Integrity 거절을 해결하는 배포로 주장하지 않는다.

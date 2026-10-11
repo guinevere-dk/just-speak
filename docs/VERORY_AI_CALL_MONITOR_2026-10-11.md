@@ -120,3 +120,13 @@ $selectedCostJsonLines | node -r ts-node/register scripts/costMonitor.ts --from 
 화면 검증: In-app Browser desktop 1280×1000 및 mobile 390×844; 실제 viewport의 scrollbar 제외 clientWidth/scrollWidth는 각각 1265/1265, 375/375이며 보이는 그래프 3개. 합성/관측 없음/비용 미확인/단절 표기를 확인했다. `.local-beta/review-graphs/demo.html`, disconnected.html, desktop.jpg, mobile.jpg는 비공개 로컬 증거이고 합성 화면은 실제 운영 데이터가 아니다.
 
 최종 내부 게시 결과: v24 / 1.0.0-beta.5-play.12, 내부 테스터에게 제공됨, 2026-10-11 11:56 KST. 최종 관련 12 suite / 113 PASS; 허용 전체 84 suite / 861 PASS / 4 기존 실패 / 2 skip, 신규 assertion 실패 0. Windows native 종료 1건은 해당 12-test suite를 별도 프로세스로 재실행해 PASS/exit 0을 확인했다. 남은 infrastructure failure 0. Gateway artifact는 오프라인 검증까지만 완료했고 운영 배포·운영 데이터 읽기·감시 활성화는 미완료다. 실제 게시 증거와 source/AAB/artifact SHA는 내부 출시 실행 기록을 따른다.
+
+## Render 인증된 실제 읽기 검증 — 2026-10-11 12:38 KST
+
+이전 로그인 차단은 사용자의 직접 기존 로그인으로 해소됐다. 기존 service `srv-dapr62s9v7es739l8ejg`의 Logs와 Web Shell 읽기에 실제 성공했다. deployed revision `ea92bd3a7cd99d7453113dc47365f683d8777efe`, Node 24.21.0, test 환경 / LIVE mode, 기존 `/var/data` 1 GB disk를 확인했다. 새 비용 계측은 아직 미배포다.
+
+readonly 원장 COUNT는 from `2026-10-10T03:35:54.376Z`, until/checkedAt `2026-10-11T03:35:54.376Z`에서 0건이었다. 이는 실제 mixed_or_unknown 원장 숫자이며 비용 0원 또는 live 비용 분모가 아니다. Application Logs의 24시간·7일 `beta_upstream` 검색은 No matching logs다. 비용 coverage unknown / lastDataAt null / 지속 감시 비활성을 유지한다. 실제 원장 집계를 반영한 비공개 보고서는 `.local-beta/render-read/summary.json`과 `summary.html`이다. 원시 운영 로그·개인 행·DB 파일은 보존하지 않았다.
+
+현재 배포에 compiled ledger script가 없으므로 기존 Web Shell에서 manifest-selected artifact의 `better-sqlite3`만 직접 require하고 DB를 readonly/fileMustExist/query_only로 열어 기존 COUNT 쿼리만 수행했다. 환경 전체 출력이나 process secrets 조회는 하지 않는다. dot은 기존 로그인된 Console의 Logs 검색 및 Web Shell에서 같은 숫자 집계를 재실행할 수 있다. 자동 수집/API 인증은 아직 없으며 브라우저 세션·토큰을 추출하지 않는다. 인증이 만료되면 사용자 직접 기존 로그인으로 복구한다.
+
+운영 로그에는 12:33–12:34 KST Play Integrity UNEVALUATED / PACKAGE_MISMATCH 거절이 관측됐다. 공급사 AI 비용 이벤트가 아니므로 비용 폭주/실패율에 넣지 않는다. 보안 verdict 정책을 바꾸지 않는다. 현재 LIVE 서비스의 계측 교체안·짧은 중단 영향·정확한 source/artifact는 [출시 후속 실행 기록](VERORY_INTERNAL_RELEASE_2026-10-11.md)의 최신 절을 따른다.
