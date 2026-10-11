@@ -1,0 +1,167 @@
+{
+  "checkedAt": "2026-10-11T22:25:12Z",
+  "serviceId": "srv-dapr62s9v7es739l8ejg",
+  "repo": "https://github.com/guinevere-dk/just-speak",
+  "branch": "p1-ai-quality-spike",
+  "autoDeploy": "no",
+  "autoDeployTrigger": "off",
+  "plan": "0.5c-512mb",
+  "disk": {
+    "id": "dsk-dapr6349v7es739l8fc0",
+    "mountPath": "/var/data",
+    "name": "disk",
+    "sizeGB": 1
+  },
+  "buildGuardSource": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+  "sourcePinIsEqualityCheckNotGitCheckout": true,
+  "instances": 1,
+  "metrics": {
+    "cpu_usage": {
+      "unit": "cpu",
+      "samples": 13,
+      "min": 0.00027486,
+      "max": 0.00032610333,
+      "latest": {
+        "timestamp": "2026-10-11T22:23:53.272Z",
+        "value": 0.00028199668
+      },
+      "from": "2026-10-11T21:23:53.272Z",
+      "to": "2026-10-11T22:23:53.272Z"
+    },
+    "cpu_limit": {
+      "unit": "cpu",
+      "samples": 13,
+      "min": 0.5,
+      "max": 0.5,
+      "latest": {
+        "timestamp": "2026-10-11T22:23:53.504Z",
+        "value": 0.5
+      },
+      "from": "2026-10-11T21:23:53.504Z",
+      "to": "2026-10-11T22:23:53.504Z"
+    },
+    "memory_usage": {
+      "unit": "bytes",
+      "samples": 13,
+      "min": 56655870,
+      "max": 57176064,
+      "latest": {
+        "timestamp": "2026-10-11T22:23:53.737Z",
+        "value": 56655870
+      },
+      "from": "2026-10-11T21:23:53.737Z",
+      "to": "2026-10-11T22:23:53.737Z"
+    },
+    "memory_limit": {
+      "unit": "bytes",
+      "samples": 13,
+      "min": 536870900,
+      "max": 536870900,
+      "latest": {
+        "timestamp": "2026-10-11T22:23:53.96Z",
+        "value": 536870900
+      },
+      "from": "2026-10-11T21:23:53.96Z",
+      "to": "2026-10-11T22:23:53.96Z"
+    },
+    "instance_count": {
+      "unit": "unitless",
+      "samples": 13,
+      "min": 1,
+      "max": 1,
+      "latest": {
+        "timestamp": "2026-10-11T22:23:54.403Z",
+        "value": 1
+      },
+      "from": "2026-10-11T21:23:54.403Z",
+      "to": "2026-10-11T22:23:54.403Z"
+    },
+    "memoryObservedPeakPercent": 10.649872064215065,
+    "memoryObservedPeakHeadroomMiB": 457.4726448059082,
+    "cpuObservedPeakPercent": 0.065220666
+  },
+  "diskUsageMeasured": false,
+  "currentLiveDeploy": {
+    "id": "dep-db5go2o473hc73b3q420",
+    "status": "live",
+    "commit": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "finishedAt": "2026-10-11T04:11:00.387463Z"
+  },
+  "remoteBranchSnapshot": {
+    "branch": "p1-ai-quality-spike",
+    "head": "ea79d1b9545124faea1329c6c9db3d2784d02d24",
+    "existingIntegrationBranchPublished": false
+  },
+  "secretValuesQueried": false,
+  "credentialFileReread": false,
+  "operationalMutationsPerformed": false,
+  "exactSecretFileTriggeredCommitSelectionOfficiallyUnspecified": true,
+  "automaticDeployMaySelectBranchHeadIsRiskInference": true,
+  "sourceReview": {
+    "candidate": "d016d0fb0446f471f14c8ddaf11e88a0e3fa863a",
+    "baseline": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "total": {
+      "files": 242,
+      "added": 16188,
+      "deleted": 229,
+      "binaryFiles": 27
+    },
+    "serverContractsDeployBuild": {
+      "files": 30,
+      "added": 2006,
+      "deleted": 17
+    },
+    "dependencies": {
+      "files": 2,
+      "added": 1895,
+      "deleted": 24
+    },
+    "appNative": {
+      "files": 79,
+      "added": 4365,
+      "deleted": 102
+    },
+    "tests": {
+      "suites": 131,
+      "passed": 1594,
+      "skipped": 2,
+      "failed": 0
+    },
+    "docs": {
+      "files": 26,
+      "added": 1590,
+      "deleted": 17
+    },
+    "verificationArtifacts": {
+      "files": 43,
+      "added": 1432,
+      "deleted": 0,
+      "binaryFiles": 27
+    },
+    "otherTooling": {
+      "files": 4,
+      "added": 337,
+      "deleted": 0
+    },
+    "unchanged": [
+      "src/server/serverOpenAiAdapters.ts",
+      "src/config/aiModels.ts",
+      "src/server/playIntegrity.ts",
+      "src/server/betaConfig.ts",
+      "src/server/gracefulShutdown.ts"
+    ],
+    "localPackage": {
+      "artifactId": "bc8292b7b39c123fb6a9bbf4f94f8905b0c5f7d3f5d523bddfaf5728f79660fb",
+      "files": 96,
+      "source": "d016d0fb0446f471f14c8ddaf11e88a0e3fa863a",
+      "linuxArtifactNotYetBuilt": true,
+      "byteHashMayDifferByLineEndings": true
+    }
+  },
+  "proposedBranchNamesReadAsAbsent": true,
+  "proposedBranchAbsenceMustBeRecheckedBeforeWriting": true,
+  "servicePatchSupportedByOfficialDocs": true,
+  "servicePatchMutationToolExposedInCurrentCatalog": false,
+  "renderCliOnPath": false,
+  "executionRouteForNoDeployConfigUpdateStillRequiresConfirmation": true
+}

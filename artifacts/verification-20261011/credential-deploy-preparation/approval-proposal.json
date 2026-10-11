@@ -1,0 +1,75 @@
+{
+  "proposalOnly": true,
+  "noExecutionAuthorized": true,
+  "targetServiceId": "srv-dapr62s9v7es739l8ejg",
+  "existingWorkspaceId": "tea-dapqba8473hc73bt7u30",
+  "phaseA": {
+    "purpose": "Preserve operating source while owner directly adds the verifier Secret File",
+    "proposedNewRemoteBranch": "verory-gateway-stable-2c7e5c9",
+    "branchMustPointExactlyTo": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "neverOverwriteExistingRef": true,
+    "proposedNoDeployServicePatch": {
+      "branch": "verory-gateway-stable-2c7e5c9",
+      "autoDeployTrigger": "off"
+    },
+    "existingBuildCommandGuardRetained": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "ownerOnlyEnvironmentSave": {
+      "key": "GOOGLE_APPLICATION_CREDENTIALS",
+      "value": "/etc/secrets/verory-auth-verifier.json",
+      "saveAction": "Save only"
+    },
+    "ownerOnlySecretFile": {
+      "filename": "verory-auth-verifier.json",
+      "contentsHandledOnlyByOwner": true,
+      "noContentsIncludedHere": true,
+      "saveAction": "Save Changes",
+      "automaticDeployAndDowntimeRequireApproval": true
+    },
+    "expectedDeploySource": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "proposedRestarts": 1,
+    "noNewAccountStoresOrFirebaseCallsInThisPhase": true,
+    "noDeployServiceConfigExecutionRouteConfirmed": false
+  },
+  "phaseB": {
+    "purpose": "Separate cumulative canary source review; activation prerequisites remain missing",
+    "proposedNewRemoteBranch": "verory-account-canary-d016d0f",
+    "branchMustPointExactlyTo": "d016d0fb0446f471f14c8ddaf11e88a0e3fa863a",
+    "neverOverwriteExistingRef": true,
+    "proposedNoDeployServicePatch": {
+      "branch": "verory-account-canary-d016d0f",
+      "autoDeployTrigger": "off",
+      "serviceDetails": {
+        "envSpecificDetails": {
+          "buildCommand": "test \"$(git rev-parse HEAD)\" = d016d0fb0446f471f14c8ddaf11e88a0e3fa863a && npm ci --include=dev --ignore-scripts --no-audit --no-fund && node -e 'require(\"fs\").rmSync(\"dist/beta-gateway\",{recursive:true,force:true}); const r=require(\"./scripts/buildBetaGateway.cjs\").build(); require(\"fs\").writeFileSync(\"dist/beta-gateway-selected\",r.directory+\"\\n\"); console.log(JSON.stringify(r));' && cd \"$(cat dist/beta-gateway-selected)\" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund && node check.cjs",
+          "startCommand": "umask 077 && cd \"$(cat dist/beta-gateway-selected)\" && exec node app/src/server/runGateway.js"
+        }
+      }
+    },
+    "publicGatesForStandbyOnly": {
+      "VERORY_ACCOUNT_CANARY_ENABLED": "0",
+      "VERORY_ACCOUNT_AUTH_ENABLED": "0"
+    },
+    "manualDeploySpecificCommit": "d016d0fb0446f471f14c8ddaf11e88a0e3fa863a",
+    "standbyBeforeActivation": true,
+    "noAutomaticSecretFileSourceSelectionAssumed": true,
+    "activationApprovalNotReadyWithout": [
+      "actual_disk_headroom",
+      "public_runtime_mode_limits_and_gates",
+      "strict_valid_existing_Play_install_proof",
+      "owned_account_and_install_allowlists",
+      "approved_new_auth_store_cleanup_and_retention_scope",
+      "reviewed_explicit_client_endpoint_build"
+    ]
+  },
+  "rollback": {
+    "currentSuccessfulDeploy": "dep-db5go2o473hc73b3q420",
+    "source": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "cachedArtifactAvailabilityUnverified": true,
+    "postRollbackConfigurationMustPointStableRefAndRestoreSourceGuard": true,
+    "disksAndNewCanaryLedgersDoNotRollBack": true,
+    "secretRemovalOrKeyRevocationNotAssumedOrAuthorized": true,
+    "neverRestoreWholeDiskSnapshotAsCanaryRollback": true
+  },
+  "proposedBranchNamesReadAsAbsent": true,
+  "proposedBranchAbsenceMustBeRecheckedBeforeWriting": true
+}
