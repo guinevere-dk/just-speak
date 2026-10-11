@@ -1,0 +1,71 @@
+{
+  "implementationSource": "c432f56d51b6dd0c28d015077557a1f4b36701f9",
+  "installedCandidate": {
+    "versionCode": 30,
+    "versionName": "1.0.0-beta.5-dev.auth.5",
+    "sameDebugSignatureVerified": true,
+    "installSucceeded": true,
+    "originalFirstInstallTime": "2026-09-18 14:50:41"
+  },
+  "apk": {
+    "bytes": 157808137,
+    "sha256": "cbe6e20d8ef778eb07a5f8834254912ce926573fa3d1da03bd6f508f812f0aa7"
+  },
+  "checks": {
+    "typecheck": "pass",
+    "jestSuites": 124,
+    "jestPassed": 1538,
+    "jestSkipped": 2,
+    "jestFailed": 0,
+    "jestExitCode": 0,
+    "androidOfflineBuild": "pass"
+  },
+  "coldRelaunch": {
+    "checkedAt": "2026-10-11T11:14:05.210Z",
+    "authenticatedReady": true,
+    "guestConnectionPromptAbsent": true,
+    "userConnectedScopeVisible": true,
+    "notesVisibleFamilyCards": 7,
+    "vocabularyVisibleRows": 6,
+    "ownershipConnectionRepeatedByAutomation": false,
+    "logoutPerformed": false,
+    "privateDetailsOpened": false,
+    "privateUploadPerformed": false,
+    "safeAccountScreenshotPath": null,
+    "fullAuthenticatedAccountScreenshotSaved": false,
+    "privateTextSaved": false,
+    "capturePrivacyRule": "all_visible_text_must_match_static_allowlist",
+    "stagingConnected": false
+  },
+  "syntheticFirstAccountFlow": {
+    "verifiedEntry": "pass",
+    "unverifiedAndCancelledBlocked": "pass",
+    "emptyGuest": "pass",
+    "laterAccountIsolation": "pass",
+    "concurrentAndDuplicateBinding": "pass",
+    "interruptionAndRetry": "pass",
+    "sdkSwitchAndReturnToPreviousIdentity": "pass"
+  },
+  "historicalUiReproduction": {
+    "actualDeviceScreenshot": false,
+    "synthetic": true,
+    "path": "artifacts/verification-20261011/previous-connection-screen-synthetic.png",
+    "libraryFileId": "libfile_f8934cdcc4f081918669595b1fdf838b",
+    "fileId": "file_0000000013608206a7e3cd2f722663d7",
+    "version": 0,
+    "cloudSave": "succeeded",
+    "windowsXattrWriteback": "unsupported",
+    "metadataSidecarRetained": true
+  },
+  "followUpSpacingImplemented": false,
+  "serviceConsentChanged": false,
+  "commerceActivated": false,
+  "stagingConnected": false,
+  "remotePushOrMerge": false,
+  "playPublication": false,
+  "liveChanges": false,
+  "paymentOrPaidAi": false,
+  "privateDataUpload": false,
+  "newCredentialsGrantsPermissions": false,
+  "dataResetOrDeletion": false
+}
