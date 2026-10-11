@@ -1,4 +1,5 @@
 import {randomBytes,randomUUID} from 'crypto';import {join} from 'path';import type {Server} from 'http';
+import {request as httpRequest} from 'http';
 import {vaultFixture} from './fixture';import {VaultAccountController} from '../../src/accounts/vaultAccountController';
 import type {AuthProvider,AuthenticatedAccount} from '../../src/accounts/authProvider';
 import {AccountServerConnection} from '../../src/accounts/accountServerConnection';
@@ -13,6 +14,7 @@ import {SqliteAccountServiceParticipation} from '../../src/server/accounts/accou
 import {SqliteAllowanceLedger} from '../../src/server/billing/allowanceLedger';
 import {SqliteSubscriptionStore} from '../../src/server/billing/subscriptionStore';import {SqliteAccountAiResults} from '../../src/server/accounts/accountAiResults';
 import {createAccountGatewayComposition,CANDIDATE_ACCOUNT_POLICY_ID} from '../../src/server/accounts/accountGatewayComposition';
+import {createStagingFreeOnlyServer} from '../../src/server/accounts/freeOnlyStagingRuntime';
 import {listenLocalHttp} from '../helpers/localHttp';import {policy,playResponse} from '../helpers/billingFixtures';import {betaGenerationInput} from '../helpers/closedBeta';
 const origin='https://account-staging.example.invalid';
 const a:AuthenticatedAccount={issuer:'https://securetoken.google.com/verory',subject:'synthetic-A',email:null,emailVerified:true,providers:['google.com']};
@@ -23,17 +25,19 @@ let beta:BetaStore,accounts:SqliteAccountStore,service:AccountSessionService,par
 let subscriptions:SqliteSubscriptionStore,results:SqliteAccountAiResults,server:Server|undefined,base:string,install:string;
 let providerState:string,order:string,publisher:{getSubscription:jest.Mock;acknowledgeSubscription:jest.Mock},fetcher:jest.Mock,upstream:jest.Mock;
 let bindings:Map<string,string>;
+let stagingReady:boolean;
 const stop=async()=>{if(server){server.closeAllConnections();await new Promise<void>(r=>server!.close(()=>r()));server=undefined;}};
-const start=async(paid=false,ai=false)=>{
+const start=async(paid=false,ai=false,staging=false)=>{
   const config=mockSafetyConfig(beta.path);config.requestsPerMinute=200;config.perTokenConcurrency=8;config.globalConcurrency=8;
   const parts=createAccountGatewayComposition({accounts:service,participation,allowances:ledger,candidatePolicyId:CANDIDATE_ACCOUNT_POLICY_ID,
     ...(paid?{policy,publisher,subscriptions}:{}),...(ai?{results}:{}),now:()=>now});
-  server=createGatewayServer({upstreamMode:'mock',store:beta,safety:config,...parts,onLog:()=>{},mockUpstream:(...args)=>upstream(...args)});base=await listenLocalHttp(server);
+  server=staging?createStagingFreeOnlyServer({store:beta,safety:config,accounts:service,participation,allowances:ledger,playIntegrityVerifier:{decode:async()=>{throw Error('synthetic-unused-verdict');}},now:()=>now,isReady:()=>stagingReady,onLog:()=>{}})
+    :createGatewayServer({upstreamMode:'mock',store:beta,safety:config,...parts,onLog:()=>{},mockUpstream:(...args)=>upstream(...args)});base=await listenLocalHttp(server);
 };
 const connect=(requestTimeoutMs?:number)=>{connection=new AccountServerConnection(controller.snapshot().session!,controller.snapshot().account!,{
   baseUrl:origin+'/',getInstallToken:async()=>install,getIdToken:()=>controller.getIdToken(true),newRequestId:()=> 'areq_'+randomUUID(),now:()=>now,fetch:fetcher,requestTimeoutMs});return connection;};
 beforeEach(async()=>{
-  f=await vaultFixture();now=Date.now();current=null;next=a;verifyEmail=true;providerState='SUBSCRIPTION_STATE_ACTIVE';order='fixture-order-1';bindings=new Map();
+  f=await vaultFixture();now=Date.now();current=null;next=a;verifyEmail=true;stagingReady=true;providerState='SUBSCRIPTION_STATE_ACTIVE';order='fixture-order-1';bindings=new Map();
   const auth:AuthProvider={configured:async()=>true,current:async()=>current,signInGoogle:async()=>current=next,signInEmail:async()=>current=next,
     signUpEmail:async()=>current=next,signOut:async()=>{current=null;},reloadCurrent:async()=>current,sendEmailVerification:async()=>{},sendPasswordResetEmail:async()=>{},
     reauthenticateEmail:async()=>current=next,linkGoogle:async()=>current=next,getIdToken:async()=>current!.subject,onAuthChanged:()=>()=>{}};
@@ -67,6 +71,29 @@ test('v30 auto-owned local records stay intact; free-only server connects withou
   await expect(c.client.request('/api/v1/billing/verify',{purchaseToken:'fixture-token'})).rejects.toThrow('BILLING_UNAVAILABLE');
   await c.retry();expect(c.snapshot().allowance?.remaining).toBe(3);expect(publisher.getSubscription).not.toHaveBeenCalled();
   expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);
+});
+test('staging-only listener mounts verified consent/free allowance and rejects AI, collection, admin and RTDN paths',async()=>{
+  await stop();await start(false,false,true);const c=connect();await c.connect();await c.accept(c.snapshot().service!.version);expect(c.snapshot().allowance?.remaining).toBe(3);
+  expect((await fetch(base+'/readiness')).status).toBe(200);
+  for(const path of ['/api/v1/generate-answer','/api/v1/transcribe','/api/v1/analyze-practice','/api/v1/quality/consent','/api/v1/beta/consent','/api/v1/billing/rtdn','/activate','/api/v1/account/service/status?x=1']){
+    const response=await fetch(base+path,{method:'POST',headers:await c.client.gatewayHeaders()});expect(response.status).toBe(404);
+  }
+  expect((await fetch(base+'/api/v1/billing/allowance',{method:'POST'})).status).toBe(405);
+  await expect(c.client.request('/api/v1/billing/verify',{purchaseToken:'fixture-token'})).rejects.toThrow('BILLING_UNAVAILABLE');
+  await stop();ledger.close();participation.close();ledger=new SqliteAllowanceLedger(join(f.root,'allowances.sqlite'),f.root,()=>now);participation=new SqliteAccountServiceParticipation(join(f.root,'account-service.sqlite'),f.root,()=>now);
+  await start(false,false,true);await c.retry();expect(c.snapshot()).toMatchObject({phase:'ready',allowance:{remaining:3}});expect(upstream).not.toHaveBeenCalled();expect(publisher.getSubscription).not.toHaveBeenCalled();
+});
+test('staging readiness failure blocks account requests, clears client authority and recovers without an extra grant',async()=>{
+  await stop();await start(false,false,true);const c=connect();await c.connect();await c.accept(c.snapshot().service!.version);stagingReady=false;
+  expect((await fetch(base+'/readiness')).status).toBe(503);expect((await fetch(base+'/health')).status).toBe(200);
+  await expect(c.connect()).rejects.toThrow('BILLING_UNAVAILABLE');expect(c.snapshot().allowance).toBeNull();expect(accountGatewayHeaders(controller.snapshot().session!)).toBeUndefined();
+  stagingReady=true;await c.retry();expect(c.snapshot().allowance?.remaining).toBe(3);
+});
+test('staging rejects Expect-continue AI before a body can be uploaded',async()=>{
+  await stop();await start(false,false,true);let continued=false;
+  const status=await new Promise<number>((resolve,reject)=>{const req=httpRequest(base+'/api/v1/transcribe',{method:'POST',headers:{Expect:'100-continue','Content-Length':'100','Content-Type':'application/json'}},res=>{res.resume();res.once('end',()=>resolve(res.statusCode!));});
+    req.on('continue',()=>{continued=true;req.end('x'.repeat(100));});req.on('error',reject);req.flushHeaders();});
+  expect(status).toBe(404);expect(continued).toBe(false);expect(upstream).not.toHaveBeenCalled();
 });
 test('new-answer mock dispatch debits once, survives reconnect and server store reopen, and later account cannot receive A allowance/data',async()=>{
   await stop();await start(false,true);const c=connect();await c.connect();await c.accept(c.snapshot().service!.version);
