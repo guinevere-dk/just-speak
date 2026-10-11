@@ -14,6 +14,7 @@ export class GatewayTranscriptionProvider implements TranscriptionProvider {
     return this.transport.upload('/api/v1/transcribe',request.audioAsset.uri,{
       requestId:request.requestId,duration_ms:String(request.audioAsset.duration_ms||0),
       ...(request.submissionId?{submissionId:request.submissionId}:{}),
+      ...(request.costTrace?{costTrace:JSON.stringify(request.costTrace)}:{}),
       file_size_bytes:String(request.audioAsset.file_size_bytes||0),mime_type:request.audioAsset.mime_type||'audio/m4a',
     },request.audioAsset.mime_type||'audio/m4a');
   }

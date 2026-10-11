@@ -100,6 +100,10 @@ export interface ExecuteLearningPipelineParams {
     practiceAnalysisProvider?: PracticeAnalysisProvider;
   };
   onProgress?: (stage: PipelineStage, message: string) => void;
+  /** Diagnostic attribution only; does not affect retries or successful debits. */
+  costRetryKind?: 'initial' | 'manual';
+  costInvocationId?: string;
+  costRetryOfInvocationId?: string;
 }
 
 export interface LearningPipelineResult {
@@ -202,6 +206,10 @@ export async function executeLearningPipeline(
   const defaultFakeProvider = new FakeAiQualityProvider();
   const asrProvider = providers?.transcriptionProvider ?? defaultFakeProvider;
   const answerGenProvider = providers?.answerGenerationProvider ?? defaultFakeProvider;
+  const costInvocationId = params.costInvocationId ?? generateId('cost');
+  const costTrace = (attempt: number) => ({ invocationId: costInvocationId, attemptNumber: attempt as 1 | 2,
+    retryKind: attempt === 2 ? 'automatic' as const : params.costRetryKind ?? 'initial' as const,
+    retryOfInvocationId: params.costRetryOfInvocationId });
 
 
   // =========================================================================
@@ -226,7 +234,7 @@ export async function executeLearningPipeline(
     'asr_error',
     async (attempt) => {
       asrAttempts=attempt;
-      const output = await asrProvider.transcribe(asrRequest);
+      const output = await asrProvider.transcribe({ ...asrRequest, costTrace: costTrace(attempt) });
       if (output.status !== 'ready') {
         throw new Error(output.error_message || `ASR status is ${output.status}`);
       }
@@ -274,7 +282,7 @@ export async function executeLearningPipeline(
     'answer_generation_error',
     async (attempt) => {
       answerAttempts=attempt;
-      const output = await answerGenProvider.generateAnswer(answerGenRequest);
+      const output = await answerGenProvider.generateAnswer({ ...answerGenRequest, costTrace: costTrace(attempt) });
       if (output.status !== 'ready') {
         throw new Error(output.error_message || `AnswerGeneration status is ${output.status}`);
       }

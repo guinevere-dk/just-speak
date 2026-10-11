@@ -27,7 +27,7 @@ function fileNames(directory, prefix = '') {
 function build() {
   const virtualOutput = path.join(root, 'dist', 'beta-gateway-emit');
   const payload = {}, sources = {};
-  const program = ts.createProgram(['src/server/runGateway.ts', 'scripts/betaToken.ts', 'scripts/betaInvitation.ts', 'scripts/exportModelEvaluationPool.ts','scripts/exportQualityCases.ts'].map(p => path.join(root, p)), {
+  const program = ts.createProgram(['src/server/runGateway.ts', 'scripts/betaToken.ts', 'scripts/betaInvitation.ts', 'scripts/costMonitor.ts', 'scripts/costLedgerSummary.ts', 'scripts/exportModelEvaluationPool.ts','scripts/exportQualityCases.ts'].map(p => path.join(root, p)), {
     target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS,
     moduleResolution: ts.ModuleResolutionKind.Node10, ignoreDeprecations: '6.0',
     rootDir: root, outDir: virtualOutput, strict: true, esModuleInterop: true,
@@ -45,7 +45,7 @@ function build() {
     if (!(name.startsWith('src/server/') && !name.includes('verificationGatewayServer')) &&
         !name.startsWith('src/ai/contracts/') && !name.startsWith('src/data/questions/') &&
         !['src/domain/types.ts','src/domain/questionCatalog.ts','src/config/closedBeta.ts','src/config/qualitySignal.ts','src/config/aiModels.ts','scripts/exportModelEvaluationPool.ts','scripts/exportQualityCases.ts'].includes(name) &&
-        !['scripts/betaToken.ts', 'scripts/betaInvitation.ts', 'src/config/betaActivation.ts', 'src/ai/adapters/aiProvider.ts', 'src/ai/adapters/fakeAiQualityProvider.ts'].includes(name)) {
+        !['scripts/betaToken.ts', 'scripts/betaInvitation.ts', 'scripts/costMonitor.ts', 'scripts/costMonitorSynthetic.ts', 'scripts/costLedgerSummary.ts', 'src/config/betaActivation.ts', 'src/ai/adapters/aiProvider.ts', 'src/ai/adapters/fakeAiQualityProvider.ts'].includes(name)) {
       throw new Error('Unexpected server dependency: ' + name);
     }
     sources[name] = sha(fs.readFileSync(source.fileName));

@@ -11,10 +11,12 @@
 
 import { AnalysisStatus, ValidationResult, checkNoAdministrativeFields } from './common.v1';
 import { TelemetryLog, validateTelemetryLog } from './telemetry.v1';
+import { CostTrace } from './costTrace';
 
 export type AnswerStyle = 'simple' | 'rich';
 
 export interface AnswerGenerationRequest {
+  costTrace?: CostTrace;
   requestId: string;
   submissionId?: string;
   topicId?: string;

@@ -11,6 +11,7 @@ import { mockRecallAnalysis, MOCK_RECALL_TRANSCRIPT } from './mockRecallAnalysis
 import { validateTranscriptionOutput, validateAnswerGenerationOutput, validatePracticeAnalysisOutput } from '../ai/contracts';
 import { ANSWER_GENERATION_SYSTEM_PROMPT, ServerOpenAiGptTranscribeProvider, ServerOpenAiTerraAnswerGenerationProvider, ServerOpenAiLunaPracticeAnalysisProvider } from './serverOpenAiAdapters';
 import { defaultPlayIntegrityPolicy, evaluatePlayIntegrityVerdict, PlayIntegrityDecodeError, PlayIntegrityPolicy, PlayIntegrityVerifier } from './playIntegrity';
+import { costContext, costRequestKey, logCostEvent } from './costTelemetry';
 
 export interface GatewayServerOptions {
   upstreamMode: 'mock' | 'live'; safety?: BetaSafetyConfig; store?: BetaStore;
@@ -171,7 +172,12 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
           result=store!.participation.withdraw(tokenId);
         } else {
           if(!/^eval_[a-f0-9-]{36}$/.test(data.id||'') || typeof data.submission_id!=='string' || data.submission_id.length>128) throw new GatewayError('INVALID_REQUEST');
-          if(path.endsWith('/complete')) result=store!.participation.complete(tokenId,data.id,data.submission_id);
+          if(path.endsWith('/complete')) {
+            result=store!.participation.complete(tokenId,data.id,data.submission_id);
+            logCostEvent(options.onLog||console.log,'beta_success_receipt',{
+              requestKey:costRequestKey(tokenId,data.submission_id), gatewayRequestId:requestId,
+              upstreamMode:options.upstreamMode });
+          }
           else if(path.endsWith('/vote')) result=store!.participation.vote(tokenId,data.id,data.submission_id);
           else store!.participation.signal(tokenId,data);
         }
@@ -188,15 +194,20 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       if (req.headers.expect?.toLowerCase()==='100-continue') res.writeContinue();
       const raw=await readBoundedBody(req,max,config!.bodyTimeoutMs); bytes=raw.length;
       const input=parseBetaRequest(operation!,raw,type,config!); input.requestId=requestId;
+      const cost = costContext(tokenId,input.submissionId,input.costTrace,operation!,
+        operation==='answer_generation'?createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex'):null,
+        operation==='answer_generation'?ANSWER_PROMPT_REVISION:null);
+      const reused = () => logCostEvent(options.onLog||console.log,'beta_result_reused',{
+        ...cost,gatewayRequestId:requestId,operation,upstreamMode:options.upstreamMode });
       store!.participation.purge();
       if(operation==='transcription') {
         const transcript=store!.participation.cachedTranscript(tokenId,input.submissionId);
-        if(transcript) {send(200,{schema_version:'1.0',status:'ready',transcript_raw:transcript,
+        if(transcript) {reused();send(200,{schema_version:'1.0',status:'ready',transcript_raw:transcript,
           provider_metadata:{provider:'gateway_cached',model:PRODUCT_AI_MODELS.transcription}});outcome='success';return;}
       }
       if(operation==='answer_generation') {
         const cached=store!.participation.cached(tokenId,input);
-        if(cached) { send(200,cached); outcome='success'; return; }
+        if(cached) { reused();send(200,cached); outcome='success'; return; }
       }
       store!.participation.assertAllowance(tokenId,input.submissionId);
       if (controller.signal.aborted) throw new GatewayError('REQUEST_TIMEOUT');
@@ -210,7 +221,8 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
             new Promise<never>((_,reject) => controller.signal.addEventListener('abort',() => reject(new GatewayError('UPSTREAM_TIMEOUT')),{once:true}))]);
         } finally { clearTimeout(timer); }
       } else {
-        const adapterConfig={apiKey:options.openAiKey,isLiveCallAuthorized:true,timeoutMs,signal:controller.signal,betaBeforeDispatch:beforeDispatch};
+        const adapterConfig={apiKey:options.openAiKey,isLiveCallAuthorized:true,timeoutMs,signal:controller.signal,betaBeforeDispatch:beforeDispatch,
+          betaTelemetry:{context:cost,log:options.onLog||console.log}};
         output=audio?await new ServerOpenAiGptTranscribeProvider(adapterConfig).transcribe(input)
           : operation==='answer_generation' ? await new ServerOpenAiTerraAnswerGenerationProvider(adapterConfig).generateAnswer(input)
           : await new ServerOpenAiLunaPracticeAnalysisProvider(adapterConfig).analyzePractice(input);

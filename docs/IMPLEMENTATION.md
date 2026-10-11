@@ -1,5 +1,18 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## VERORY AI 호출 로컬 관측 2026-10-11
+
+정상 제출 live의 가명 비용 이벤트를 읽는 offline 숫자 집계·비공개 HTML 보고서를 추가했다. 정상 2전송, 단계별 자동 재시도 2/실행별 4와 수동 invocation을 구분하고, 종료 unknown·mock 혼합·시간/연결 누락·상충·원장 모드 미확인을 정상/확정 비용으로 바꾸지 않는다. 자동차단·새 공개 endpoint·개인 원문/음성 수집·보존 변경 없음. 타입 검사와 관련 11개 스위트 140개 통과. 안전한 전체 회귀 83개 스위트에서 846개 통과·4개 기존 실패·2개 스킵이며 실행 범위의 신규 실패는 0이다. 인증·개인 오디오 조회 스위트 6개는 제외했다. 현재 운영 Render Logs와 Play 내부 트랙 연결은 GUI MXC 오류 및 기존 Play API HTTP 403으로 미확인이고 게시 완료가 아니다. [범위·정확한 읽기 경로·반복 명령·출시 제약](VERORY_AI_CALL_MONITOR_2026-10-11.md).
+
+
+## VERORY 비용 계측 후속 수정·검증 2026-10-11
+
+2026-10-11 후속 검토에서 과거 ASR 길이 출처 오인과 혼합 모드 분모 오염을 수정했다. 새 비용 이벤트는 telemetryVersion=2이며 공급사 duration 사용량은 명시적 provider_usage 출처와 duration 타입까지 확인한다. 집계는 live/mock/unknown별 시도·영수증·사용량과 요청 행을 분리하며 모드 누락·충돌을 추정하지 않는다. 타입 검사, 관련 9개 스위트 126개 통과. 인증 파일·과거 개인 오디오를 자동 조회하는 벤치마크 6개 스위트를 제외한 전체는 81개 스위트에서 832개 통과·4개 기존 실패·2개 스킵이다. 기존 ea79d1b9 worktree에서 접근 제한을 건드리지 않는 실패 2개 스위트의 4개 이름·원인을 재현했고 실행 범위 신규 실패는 0이다. 이전 전체 11개 실패 중 나머지 7개는 이번에 재실행하지 않았다. 유료 호출·설치·커밋·push·병합·배포 없음. [변경 근거·실행 범위·검증 기록](VERORY_REQUEST_AI_COST_TELEMETRY_2026-10-09.md).
+
+## VERORY 요청별 AI 비용 계측 최종 검토 2026-10-10
+
+정상 제출은 기존 submissionId에 진단 전용 costTrace를 연결한다. 서버는 소유자/제출/실행/단계/시도 ID의 가명 해시를 기록한다. 집계는 중복·역순에 독립적이며 상충 종료는 unknown/conflicted_units, 누락 값·확인된 값 없는 부분합은 null이다. observedSuccessReceipts는 관측치이며 차감 권한은 기존 성공 원장에 있다. 정상 HTTP 오류 본문은 원래 취소 경로를 유지한다. 캐시·추론은 입력/출력에 중복 합산하지 않는다. 새 DB·외부 수집기·보존 정책, 기존 성공 원장·재시도·차감 변경은 없다. [이벤트 계약·최종 검증·diff](VERORY_REQUEST_AI_COST_TELEMETRY_2026-10-09.md).
+
 ## P5-MVP-09E-A accepted foundation (2026-10-01)
 
 The product owner reported real Play v22 (`play.10`) acceptance for existing notes/audio, discovery diversity, restart restoration, answered-family exclusion and exact original-note access. Frozen 09D base `d647e041`; discovery `972fb885`; final source `777c0ef8`. Focused final verification: 15 suites / 110 passed. Earlier full verification: 880 passed / 2 skipped / 11 baseline-reproduced failures; no final full rerun or CI checks. This is scoped acceptance, not exhaustive QA. No tag or merge. [Evidence and limits](P5_DISCOVERY_REVIEW_FOUNDATION.md).

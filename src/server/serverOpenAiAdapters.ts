@@ -24,6 +24,7 @@ import * as fs from 'fs';
 import { GatewayError } from '../ai/contracts/gatewayError';
 import { upstreamDeadline } from './upstreamDeadline';
 import { BetaUpstreamTelemetry } from './betaUpstreamTelemetry';
+import { CostContext } from './costTelemetry';
 import { missingPracticeTextDiagnostic, practiceJsonParseDiagnostic, practiceValidationDiagnostic } from './practiceAnalysisDiagnostics';
 import { AnswerGenerationEvaluationObserver, processAnswerGenerationResponse } from './answerGenerationDiagnostics';
 import {
@@ -127,6 +128,7 @@ export interface ServerOpenAiConfig {
   readonly signal?: AbortSignal;
   /** Beta gateway reserves its persistent quota immediately before dispatch. */
   readonly betaBeforeDispatch?: () => void;
+  readonly betaTelemetry?: { context: CostContext; log: (entry: string) => void };
   /** Only the local, controlled AnswerGeneration evaluation harness supplies this. */
   readonly answerGenerationEvaluation?: AnswerGenerationEvaluationObserver;
 }
@@ -360,6 +362,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
   private readonly timeoutMs: number;
   private readonly signal?: AbortSignal;
   private readonly betaBeforeDispatch?: () => void;
+  private readonly betaTelemetry?: ServerOpenAiConfig['betaTelemetry'];
 
   constructor(config: ServerOpenAiConfig = {}) {
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
@@ -368,6 +371,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
     this.timeoutMs = config.timeoutMs ?? 45000;
     this.signal = config.signal;
     this.betaBeforeDispatch = config.betaBeforeDispatch;
+    this.betaTelemetry = config.betaTelemetry;
   }
 
   async transcribe(request: TranscriptionRequest | ServerTranscriptionRequest): Promise<TranscriptionOutput> {
@@ -396,7 +400,8 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
     let audioBuffer: Buffer | null = (request as ServerTranscriptionRequest).audioBuffer || null;
     let filename = (request as ServerTranscriptionRequest).filename || 'recording.m4a';
     const mimeType = request.audioAsset?.mime_type || 'audio/m4a';
-    const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('transcription', request.requestId, request.audioAsset?.duration_ms) : undefined;
+    const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('transcription', request.requestId,
+      request.audioAsset?.duration_ms, this.betaTelemetry?.log, this.modelId, this.betaTelemetry?.context) : undefined;
 
     if (!audioBuffer && request.audioAsset?.uri) {
       const uri = request.audioAsset.uri;
@@ -439,6 +444,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
       const endTimestamp = new Date().toISOString();
 
       if (!response.ok) {
+        // Preserve the original HTTP error path; a diagnostic body read must not wait for timeout.
         await response.body?.cancel();
         const errBody = 'Upstream request failed';
         const entry: LiveCallLedgerEntry = {
@@ -459,7 +465,10 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
         throw new Error(`OpenAI gpt-transcribe failed with HTTP ${httpStatus}: ${errBody.slice(0, 300)}`);
       }
 
-      const data: any = await response.json();
+      const body = await response.text();
+      telemetry?.responseBodyReceived();
+      const data: any = JSON.parse(body);
+      telemetry?.receivedProviderMetadata(data);
       const rawText = (data.text || '').trim();
 
       const output: TranscriptionOutput = {
@@ -559,6 +568,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
   private readonly signal?: AbortSignal;
   private readonly betaBeforeDispatch?: () => void;
   private readonly evaluation?: AnswerGenerationEvaluationObserver;
+  private readonly betaTelemetry?: ServerOpenAiConfig['betaTelemetry'];
 
   constructor(config: ServerOpenAiConfig = {}, model: 'gpt-5.6-luna' | 'gpt-5.6-terra' = 'gpt-5.6-luna') {
     this.modelId = model;
@@ -569,6 +579,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
     this.signal = config.signal;
     this.betaBeforeDispatch = config.betaBeforeDispatch;
     this.evaluation = config.answerGenerationEvaluation;
+    this.betaTelemetry = config.betaTelemetry;
   }
 
   async generateAnswer(request: AnswerGenerationRequest): Promise<AnswerGenerationOutput> {
@@ -594,7 +605,8 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
     const startTimestamp = new Date(startTime).toISOString();
 
     const userContent = `Question (EN): ${request.promptEn}\nQuestion (KO): ${request.promptKo || ''}\nUser Story: ${request.originalStoryText}\nRequested Style: ${request.requestedStyle}`;
-    const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('answer_generation', request.requestId, undefined, console.log, this.modelId) : undefined;
+    const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('answer_generation', request.requestId,
+      undefined, this.betaTelemetry?.log, this.modelId, this.betaTelemetry?.context) : undefined;
 
     const payload = {
       model: this.modelId,
@@ -644,6 +656,8 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       if (!response.ok) {
         if (this.evaluation) {
           const responseBody = await response.text();
+          telemetry?.responseBodyReceived();
+          try { telemetry?.receivedProviderMetadata(JSON.parse(responseBody)); } catch { /* Numeric metadata unavailable. */ }
           await this.evaluation.captureRaw({ caseId: request.requestId, model: this.modelId, httpStatus, responseBody });
           await this.evaluation.captureResult({ caseId: request.requestId, model: this.modelId, httpStatus,
             result: { diagnostic: { failure_stage: 'http_provider', issues: [{ code: 'HTTP_STATUS', path: 'provider.status', expected: '2xx', received: 'number' }] } } });
@@ -668,10 +682,11 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
       }
 
       const responseBody = await response.text();
+      telemetry?.responseBodyReceived();
       await this.evaluation?.captureRaw({ caseId: request.requestId, model: this.modelId, httpStatus, responseBody });
       const processed = processAnswerGenerationResponse(responseBody, request, this.modelId);
-      telemetry?.receivedUsage({ input_tokens: processed.usage?.input_tokens, output_tokens: processed.usage?.output_tokens,
-        input_tokens_details: { cached_tokens: processed.usage?.cached_tokens } });
+      try { telemetry?.receivedProviderMetadata(JSON.parse(responseBody)); } catch { /* Invalid body leaves usage unknown. */ }
+      telemetry?.validationFailed(processed.diagnostic?.failure_stage);
       await this.evaluation?.captureResult({ caseId: request.requestId, model: this.modelId, httpStatus, result: processed });
       const inTokens = processed.usage?.input_tokens || 0;
       const outTokens = processed.usage?.output_tokens || 0;

@@ -16,6 +16,7 @@ import { useRecordingDraft } from '../../ui/useRecordingDraft';
 import { ensureBetaParticipation, getBetaParticipation, onBetaChange, syncBetaCompletions } from '../../services/betaParticipationService';
 import { RecorderPanel } from '../../ui/RecorderPanel';
 import { BRAND_NAME } from '../../config/brand';
+import { createCostInvocationId } from '../../ai/contracts/costTrace';
 
 interface InitialStoryScreenProps {
   db: IDatabase; userId: string; family: QuestionFamily; variant: QuestionVariant;
@@ -32,6 +33,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const submissionRef = useRef(new SpeakingSubmission());
   const disclosurePending = useRef(false);
   const nextQuestionPending = useRef(false);
+  const costInvocation = useRef<{ assetId: string; id: string } | null>(null);
   const [switchingQuestion, setSwitchingQuestion] = useState(false);
   const { draft, state } = useRecordingDraft('initial_story', active, registerLeaveGuard,
     () => disclosurePending.current || submissionRef.current.isBusy);
@@ -69,10 +71,16 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         try {
           await ensureBetaParticipation();
           await syncBetaCompletions(db);
-          await submissionRef.current.submit(() => executeLearningPipeline({
-            db, userId, family, variant, audioAsset: state.asset!, requestedStyle: 'simple',
-            providers: createGatewayAiProviders(), onProgress: stage => setProgress(getLearningProgressCopy(stage)),
-          }), result => { draft.markCommitted(); onStorySaved(result.note.id, result.learningRecord.id); });
+          await submissionRef.current.submit(() => {
+            const previous = costInvocation.current?.assetId === state.asset!.id ? costInvocation.current.id : undefined;
+            const invocationId = createCostInvocationId();
+            costInvocation.current = { assetId: state.asset!.id, id: invocationId };
+            return executeLearningPipeline({
+              db, userId, family, variant, audioAsset: state.asset!, requestedStyle: 'simple',
+              costInvocationId: invocationId, costRetryKind: previous ? 'manual' : 'initial', costRetryOfInvocationId: previous,
+              providers: createGatewayAiProviders(), onProgress: stage => setProgress(getLearningProgressCopy(stage)),
+            });
+          }, result => { draft.markCommitted(); onStorySaved(result.note.id, result.learningRecord.id); });
         } catch (cause: any) {
           setError(cause instanceof PipelineError ? cause : new PipelineError('asr_error', cause?.message || String(cause), 1, cause));
         } finally { setProgress(null); }

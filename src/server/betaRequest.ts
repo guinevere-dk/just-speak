@@ -4,6 +4,7 @@ import { extractBoundary, parseMultipartFormData } from './multipartParser';
 import { BetaOperation } from './betaStore';
 import { BetaSafetyConfig } from './betaConfig';
 import { QUESTION_CATALOG } from '../data/questions';
+import { parseCostTrace } from '../ai/contracts/costTrace';
 
 export function readBoundedBody(req: IncomingMessage, max: number, timeoutMs: number): Promise<Buffer> {
   return new Promise((resolve,reject) => {
@@ -28,13 +29,14 @@ export function parseBetaRequest(operation: BetaOperation, raw: Buffer, contentT
     if (!boundary) throw new GatewayError('INVALID_REQUEST');
     const parsed = parseMultipartFormData(raw,boundary), file = parsed.files.file;
     if (!file || !file.size || !str(parsed.fields.requestId,128)) throw new GatewayError('INVALID_REQUEST');
-    if (Object.keys(parsed.fields).some(k => !['requestId','submissionId','duration_ms','file_size_bytes','mime_type'].includes(k))) throw new GatewayError('INVALID_REQUEST');
+    if (Object.keys(parsed.fields).some(k => !['requestId','submissionId','costTrace','duration_ms','file_size_bytes','mime_type'].includes(k))) throw new GatewayError('INVALID_REQUEST');
     if (!['audio/m4a','audio/mp4'].includes(file.mimeType.toLowerCase()) || file.size < 12 || file.data.subarray(4,8).toString('ascii') !== 'ftyp') throw new GatewayError('UNSUPPORTED_MEDIA');
     if (file.size > config.maxAudioBytes) throw new GatewayError('REQUEST_TOO_LARGE');
     const duration = Number(parsed.fields.duration_ms);
     if (!Number.isFinite(duration) || duration <= 0) throw new GatewayError('INVALID_REQUEST');
     if(parsed.fields.submissionId && !/^[A-Za-z0-9_:-]{1,128}$/.test(parsed.fields.submissionId)) throw new GatewayError('INVALID_REQUEST');
-    return { requestId:parsed.fields.requestId, submissionId:parsed.fields.submissionId, audioAsset:{ uri:'', duration_ms:duration, file_size_bytes:file.size, mime_type:'audio/m4a' }, audioBuffer:file.data, filename:'recording.m4a' };
+    let costTrace; try { costTrace=parseCostTrace(JSON.parse(parsed.fields.costTrace || 'null')); } catch { /* Optional diagnostics only. */ }
+    return { requestId:parsed.fields.requestId, submissionId:parsed.fields.submissionId, costTrace, audioAsset:{ uri:'', duration_ms:duration, file_size_bytes:file.size, mime_type:'audio/m4a' }, audioBuffer:file.data, filename:'recording.m4a' };
   }
   let value: any;
   try { value = JSON.parse(raw.toString('utf8')); } catch { throw new GatewayError('INVALID_REQUEST'); }

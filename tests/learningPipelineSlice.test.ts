@@ -80,6 +80,40 @@ describe('P2-MVP-VS-01: End-to-End Vertical Slice Pipeline', () => {
   // =========================================================================
   // 1. Pipeline Success
   // =========================================================================
+  test.each(['transcription','generation'] as const)('cost linkage follows the real %s automatic retry without changing call/debit behavior', async stage => {
+    const provider = new FakeAiQualityProvider({ simulatedLatencyMs:0 });
+    const asr = jest.spyOn(provider,'transcribe');
+    const gen = jest.spyOn(provider,'generateAnswer');
+    (stage === 'transcription' ? asr : gen).mockRejectedValueOnce(new Error('synthetic retry'));
+    const params = { db,userId,family,variant,audioAsset:makeMockAudioAsset('aud_cost_'+stage),
+      providers:{transcriptionProvider:provider,answerGenerationProvider:provider,practiceAnalysisProvider:provider} };
+    await executeLearningPipeline(params);
+    const attempts = stage === 'transcription' ? asr.mock.calls : gen.mock.calls;
+    expect(attempts).toHaveLength(2);
+    expect(attempts[0][0].costTrace).toMatchObject({attemptNumber:1,retryKind:'initial'});
+    expect(attempts[1][0].costTrace).toEqual({...attempts[0][0].costTrace,attemptNumber:2,retryKind:'automatic'});
+    expect(asr.mock.calls[0][0].costTrace?.invocationId).toBe(gen.mock.calls[0][0].costTrace?.invocationId);
+    expect(asr.mock.calls[0][0].submissionId).toBe(gen.mock.calls[0][0].submissionId);
+    const asrCount=asr.mock.calls.length,genCount=gen.mock.calls.length;
+    await executeLearningPipeline(params);
+    expect(asr).toHaveBeenCalledTimes(asrCount);expect(gen).toHaveBeenCalledTimes(genCount);
+  });
+
+  test('cost linkage preserves manual parent across a failed pipeline; requery adds no provider calls', async()=>{
+    const provider = new FakeAiQualityProvider({simulatedLatencyMs:0});
+    const gen=jest.spyOn(provider,'generateAnswer').mockRejectedValueOnce(new Error('synthetic'))
+      .mockRejectedValueOnce(new Error('synthetic'));
+    const asr=jest.spyOn(provider,'transcribe');
+    const params={db,userId,family,variant,audioAsset:makeMockAudioAsset('aud_cost_manual'),
+      providers:{transcriptionProvider:provider,answerGenerationProvider:provider,practiceAnalysisProvider:provider}};
+    await expect(executeLearningPipeline({...params,costInvocationId:'cost_pipeline_01'})).rejects.toMatchObject({stage:'answer_generation_error',attemptsMade:2});
+    await executeLearningPipeline({...params,costInvocationId:'cost_pipeline_02',costRetryKind:'manual',costRetryOfInvocationId:'cost_pipeline_01'});
+    expect(gen.mock.calls[2][0].costTrace).toEqual({invocationId:'cost_pipeline_02',attemptNumber:1,retryKind:'manual',retryOfInvocationId:'cost_pipeline_01'});
+    expect(asr.mock.calls[1][0].costTrace).toEqual(gen.mock.calls[2][0].costTrace);
+    expect(gen.mock.calls[0][0].submissionId).toBe(gen.mock.calls[2][0].submissionId);
+    await executeLearningPipeline(params);expect(asr).toHaveBeenCalledTimes(2);expect(gen).toHaveBeenCalledTimes(3);
+  });
+
   describe('1. Pipeline Success Flow', () => {
     test('new answer on an existing note saves a distinct current result without replacing the selected practice script or history', async () => {
       const original = await saveInitialStoryAndNote(db, {

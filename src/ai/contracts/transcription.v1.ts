@@ -10,8 +10,10 @@
 import { AnalysisStatus, ValidationResult, checkNoAdministrativeFields } from './common.v1';
 import { AudioAssetRef } from './transcript.v1';
 import { TelemetryLog, validateTelemetryLog } from './telemetry.v1';
+import { CostTrace } from './costTrace';
 
 export interface TranscriptionRequest {
+  costTrace?: CostTrace;
   submissionId?: string;
   requestId: string;
   audioAsset: AudioAssetRef;

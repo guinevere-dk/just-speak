@@ -19,7 +19,7 @@ export interface AnswerProcessingResult {
   /** Non-fatal, content-free repertoire cleanup signals for evaluation only. */
   softQualityIssues?: AnswerDiagnosticIssue[];
   raw_model_content?: string;
-  usage?: { input_tokens?: number; output_tokens?: number; cached_tokens?: number };
+  usage?: { input_tokens?: number; output_tokens?: number; cached_tokens?: number; cache_write_tokens?: number; reasoning_tokens?: number };
 }
 /** Explicit evaluation hook. Production never supplies this observer or stores raw content. */
 export interface AnswerGenerationEvaluationObserver {
@@ -46,10 +46,14 @@ export function processAnswerGenerationResponse(body: string, request: AnswerGen
   if (!object(envelope)) return fail('unexpected_provider_envelope',
     [issue('PROVIDER_ENVELOPE_TYPE', 'provider', 'object', envelope)]);
   const usageObject = object(envelope.usage) ? envelope.usage : {};
-  const inputDetails = object(usageObject.input_tokens_details) ? usageObject.input_tokens_details : {};
+  const inputDetailsValue = usageObject.input_tokens_details ?? usageObject.prompt_tokens_details;
+  const inputDetails = object(inputDetailsValue) ? inputDetailsValue : {};
+  const outputDetailsValue = usageObject.output_tokens_details ?? usageObject.completion_tokens_details;
+  const outputDetails = object(outputDetailsValue) ? outputDetailsValue : {};
   const usage = { input_tokens: tokenCount(usageObject.input_tokens ?? usageObject.prompt_tokens),
     output_tokens: tokenCount(usageObject.output_tokens ?? usageObject.completion_tokens),
-    cached_tokens: tokenCount(inputDetails.cached_tokens) };
+    cached_tokens: tokenCount(inputDetails.cached_tokens), cache_write_tokens: tokenCount(inputDetails.cache_write_tokens),
+    reasoning_tokens: tokenCount(outputDetails.reasoning_tokens) };
   let content: string | undefined;
   if (typeof envelope.output_text === 'string' && envelope.output_text.trim()) content = envelope.output_text;
   else if (Array.isArray(envelope.output)) {
