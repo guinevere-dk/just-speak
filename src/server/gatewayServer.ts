@@ -33,6 +33,10 @@ export interface GatewayServerOptions {
   accountBilling?: (req:http.IncomingMessage,res:http.ServerResponse)=>Promise<void>;
   /** Explicit owner-configured account AI handler; never falls back to beta when account headers are present. */
   accountAi?: (req:http.IncomingMessage,res:http.ServerResponse,ctx:AccountAiContext)=>Promise<void>;
+  /** Optional small account canary budget; never raises existing limits. */
+  accountRequestBudget?:{maximumActive:number;reservedGlobalSlots:number;maximumRequestsPerMinute:number};
+  accountInstallAdmission?:(header:string|undefined)=>void;
+  readinessCheck?:()=>boolean;
   /** Separately OIDC-authenticated Pub/Sub mount. Unset in runGateway; never accepts installation/Firebase auth. */
   billingNotifications?:(req:http.IncomingMessage,res:http.ServerResponse)=>Promise<void>;
   /** MOCK mode only; tests must honor cancellation. Never accepted by live readiness. */
@@ -54,18 +58,22 @@ export async function mockBetaUpstream(operation: BetaOperation, request: any, s
 const routes: Record<string,BetaOperation> = { '/api/v1/transcribe':'transcription', '/api/v1/generate-answer':'answer_generation', '/api/v1/analyze-practice':'practice_analysis' };
 export function createGatewayServer(options: GatewayServerOptions): http.Server {
   const { safety:config, store } = options;
+  const budget=options.accountRequestBudget;
+  if(budget&&(!config||!Number.isSafeInteger(budget.maximumActive)||budget.maximumActive!==1||budget.reservedGlobalSlots!==1
+    ||config.globalConcurrency<=budget.reservedGlobalSlots||!Number.isSafeInteger(budget.maximumRequestsPerMinute)||budget.maximumRequestsPerMinute<1||budget.maximumRequestsPerMinute>12))throw Error('ACCOUNT_BUDGET_INVALID');
   const modeValid = options.upstreamMode === 'mock' || options.upstreamMode === 'live';
-  const ready = () => modeValid && validSafetyConfig(config) && store?.path === resolve(config.storePath) && store.ready()
+  const ready = () => modeValid && validSafetyConfig(config) && store?.path === resolve(config.storePath) && store.ready() && (options.readinessCheck?.()??true)
     && (options.upstreamMode === 'mock' || (options.isLiveCallAuthorized === true && Boolean(options.openAiKey?.trim()) && !options.mockUpstream));
   const active = new Map<string,number>(); let globalActive = 0;
   const minuteCounts = new Map<string,{ minute:number; count:number }>();
   let activationMinute = -1, activationCount = 0, activationActive = 0;
   let bootstrapMinute = -1, bootstrapCount = 0, bootstrapActive = 0;
   let notificationMinute=-1,notificationCount=0;
+  let accountActive=0,accountMinute=-1,accountCount=0;
   const accountHandler = options.accountSessions && createAccountRouteHandler(options.accountSessions,options.accountParticipation);
   const handle = async (req: http.IncomingMessage,res: http.ServerResponse) => {
     const requestId='gw_'+randomUUID(), started=Date.now();
-    let tokenId: string | undefined, operation: BetaOperation | undefined, acquired=false, dispatched=false, bytes=0;
+    let tokenId: string | undefined, operation: BetaOperation | undefined, acquired=false, acquiredAccount=false, dispatched=false, bytes=0;
     let outcome='INTERNAL_ERROR'; const controller=new AbortController();
     const logPlay=(stage:string,details:Record<string,unknown>={})=>{try{(options.onLog||console.log)(JSON.stringify({event:'play_integrity_bootstrap',requestId,stage,...details}));}catch{/* Diagnostics cannot affect authorization. */}};
     const send = (status: number,data: unknown) => {
@@ -142,8 +150,15 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       if (isAccountRoute(path)||isAccountCommerceRoute(path)||accountAiRequest) {
         const handler=accountAiRequest?options.accountAi:isAccountCommerceRoute(path)?options.accountBilling:accountHandler;
         if (!ready() || !handler) throw new GatewayError('SERVICE_NOT_READY');
+        options.accountInstallAdmission?.(req.headers.authorization);
         tokenId = store!.accountInstallProof(req.headers.authorization).tokenId;
         const minute = Math.floor(Date.now() / 60_000);
+        if(budget){
+          if(accountMinute!==minute){accountMinute=minute;accountCount=0;}
+          if(accountCount>=budget.maximumRequestsPerMinute)throw new GatewayError('RATE_LIMITED');
+          if(accountActive>=budget.maximumActive||globalActive>=config!.globalConcurrency-budget.reservedGlobalSlots)throw new GatewayError('CONCURRENCY_LIMIT');
+          accountCount++;
+        }
         for (const [id, value] of minuteCounts) if (value.minute !== minute) minuteCounts.delete(id);
         const rate = minuteCounts.get(tokenId) || { minute, count: 0 };
         if (rate.count >= config!.requestsPerMinute) throw new GatewayError('RATE_LIMITED');
@@ -151,6 +166,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         if (globalActive >= config!.globalConcurrency || (active.get(tokenId) || 0) >= config!.perTokenConcurrency)
           throw new GatewayError('CONCURRENCY_LIMIT');
         globalActive++; active.set(tokenId, (active.get(tokenId) || 0) + 1); acquired = true;
+        if(budget){accountActive++;acquiredAccount=true;}
         if(accountAiRequest){
           operation=accountOperation;
           await options.accountAi!(req,res,{operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch,assertParticipation)=>{
@@ -304,6 +320,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       const safe=error instanceof GatewayError?new GatewayError(error.code,requestId):new GatewayError(dispatched?'UPSTREAM_ERROR':'INTERNAL_ERROR',requestId);
       outcome=safe.code; send(safe.status,safe.toJSON());
     } finally {
+      if(acquiredAccount)accountActive--;
       if (acquired) { globalActive--; if(tokenId){const remaining=(active.get(tokenId)||1)-1; if (remaining) active.set(tokenId,remaining); else active.delete(tokenId);} }
       if (dispatched) { try { store!.finish(requestId,(['success','UPSTREAM_TIMEOUT','UPSTREAM_ERROR','INVALID_UPSTREAM_OUTPUT'].includes(outcome)?outcome:'INTERNAL_ERROR') as any); } catch { /* Never refund an uncertain dispatch. */ } }
       if (operation || tokenId) {

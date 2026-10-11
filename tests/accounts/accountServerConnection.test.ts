@@ -1,5 +1,6 @@
 import {randomBytes,randomUUID} from 'crypto';import {join} from 'path';import type {Server} from 'http';
 import {request as httpRequest} from 'http';
+import {readFileSync,existsSync} from 'fs';import {createHash} from 'crypto';
 import {vaultFixture} from './fixture';import {VaultAccountController} from '../../src/accounts/vaultAccountController';
 import type {AuthProvider,AuthenticatedAccount} from '../../src/accounts/authProvider';
 import {AccountServerConnection} from '../../src/accounts/accountServerConnection';
@@ -15,6 +16,9 @@ import {SqliteAllowanceLedger} from '../../src/server/billing/allowanceLedger';
 import {SqliteSubscriptionStore} from '../../src/server/billing/subscriptionStore';import {SqliteAccountAiResults} from '../../src/server/accounts/accountAiResults';
 import {createAccountGatewayComposition,CANDIDATE_ACCOUNT_POLICY_ID} from '../../src/server/accounts/accountGatewayComposition';
 import {createStagingFreeOnlyServer} from '../../src/server/accounts/freeOnlyStagingRuntime';
+import {prepareAccountTestStoreDirectory} from '../../src/server/accounts/freeOnlyStagingRuntime';
+import {createAccountCanaryComposition,canaryIdentityHash,canaryInstallHash} from '../../src/server/accounts/accountCanaryRuntime';
+import type {FirebaseTokenVerifier} from '../../src/server/accounts/firebaseTokenVerifier';
 import {listenLocalHttp} from '../helpers/localHttp';import {policy,playResponse} from '../helpers/billingFixtures';import {betaGenerationInput} from '../helpers/closedBeta';
 const origin='https://account-staging.example.invalid';
 const a:AuthenticatedAccount={issuer:'https://securetoken.google.com/verory',subject:'synthetic-A',email:null,emailVerified:true,providers:['google.com']};
@@ -26,10 +30,16 @@ let subscriptions:SqliteSubscriptionStore,results:SqliteAccountAiResults,server:
 let providerState:string,order:string,publisher:{getSubscription:jest.Mock;acknowledgeSubscription:jest.Mock},fetcher:jest.Mock,upstream:jest.Mock;
 let bindings:Map<string,string>;
 let stagingReady:boolean;
+let sdkVerifier:FirebaseTokenVerifier,canaryStores:{accounts:SqliteAccountStore;participation:SqliteAccountServiceParticipation;ledger:SqliteAllowanceLedger}|undefined;
+// SHM read marks are transient locks, not durable database content.
+const databaseHash=(path:string)=>createHash('sha256').update(Buffer.concat(['','-wal'].filter(s=>existsSync(path+s)).map(s=>readFileSync(path+s)))).digest('hex');
 const stop=async()=>{if(server){server.closeAllConnections();await new Promise<void>(r=>server!.close(()=>r()));server=undefined;}};
-const start=async(paid=false,ai=false,staging=false)=>{
-  const config=mockSafetyConfig(beta.path);config.requestsPerMinute=200;config.perTokenConcurrency=8;config.globalConcurrency=8;
-  const parts=createAccountGatewayComposition({accounts:service,participation,allowances:ledger,candidatePolicyId:CANDIDATE_ACCOUNT_POLICY_ID,
+const start=async(paid=false,ai=false,staging=false,canary=false)=>{
+  const config=mockSafetyConfig(beta.path);config.requestsPerMinute=200;config.perTokenConcurrency=canary?2:8;config.globalConcurrency=canary?2:8;
+  if(canary&&!canaryStores){const root=prepareAccountTestStoreDirectory(f.root,'verory-account-canary');canaryStores={accounts:new SqliteAccountStore(join(root,'accounts.sqlite'),root,()=>now),participation:new SqliteAccountServiceParticipation(join(root,'account-service.sqlite'),root,()=>now),ledger:new SqliteAllowanceLedger(join(root,'allowances.sqlite'),root,()=>now)};}
+  const parts=canary?createAccountCanaryComposition({store:canaryStores!.accounts,verifier:sdkVerifier,installProof:h=>beta.accountInstallProof(h),participation:canaryStores!.participation,allowances:canaryStores!.ledger,
+    identities:[canaryIdentityHash({issuer:a.issuer,subject:a.subject})],installs:[canaryInstallHash(beta.accountInstallProof('Bearer '+install))],now:()=>now})
+    :createAccountGatewayComposition({accounts:service,participation,allowances:ledger,candidatePolicyId:CANDIDATE_ACCOUNT_POLICY_ID,
     ...(paid?{policy,publisher,subscriptions}:{}),...(ai?{results}:{}),now:()=>now});
   server=staging?createStagingFreeOnlyServer({store:beta,safety:config,accounts:service,participation,allowances:ledger,playIntegrityVerifier:{decode:async()=>{throw Error('synthetic-unused-verdict');}},now:()=>now,isReady:()=>stagingReady,onLog:()=>{}})
     :createGatewayServer({upstreamMode:'mock',store:beta,safety:config,...parts,onLog:()=>{},mockUpstream:(...args)=>upstream(...args)});base=await listenLocalHttp(server);
@@ -50,7 +60,7 @@ beforeEach(async()=>{
       expect(checkRevoked).toBe(true);return {uid:subject,sub:subject,aud:'verory',iss:a.issuer,exp:Math.floor(now/1000)+3600,iat:Math.floor(now/1000)-1,
         auth_time:Math.floor(now/1000)-2,email_verified:verifyEmail,firebase:{sign_in_provider:'google.com'}};}})
   }),()=>now)!;
-  service=new AccountSessionService(accounts,verify,h=>beta.accountInstallProof(h),()=>now);
+  sdkVerifier=verify;service=new AccountSessionService(accounts,verify,h=>beta.accountInstallProof(h),()=>now);
   const id='jmi_'+randomBytes(32).toString('base64url'),ch=beta.createPlayChallenge(id);
   install=beta.completePlayBootstrap({challengeId:ch.challenge_id,installId:id,nonce:ch.nonce,packageName:PLAY_PACKAGE_NAME,certificateSha256:PLAY_APP_SIGNING_SHA256,versionCode:24}).credential;
   publisher={getSubscription:jest.fn(async()=>{const r=playResponse(providerState);r.externalAccountIdentifiers.obfuscatedExternalAccountId=bindings.get(a.subject);
@@ -61,7 +71,7 @@ beforeEach(async()=>{
   fetcher=jest.fn(async(url:string,opts:RequestInit)=>{expect(new URL(url).origin).toBe(origin);const response=await fetch(base+new URL(url).pathname,opts);
     if(url.endsWith('/account/session')&&response.ok){const value=await response.clone().json();bindings.set(value.principal.account.identity.subject,value.principal.obfuscatedAccountId);}return response;});await start();
 });
-afterEach(async()=>{connection?.dispose();connection=undefined;controller.dispose();await stop();results.close();subscriptions.close();ledger.close();participation.close();accounts.close();beta.close();f.close();});
+afterEach(async()=>{connection?.dispose();connection=undefined;controller.dispose();await stop();canaryStores?.ledger.close();canaryStores?.participation.close();canaryStores?.accounts.close();canaryStores=undefined;results.close();subscriptions.close();ledger.close();participation.close();accounts.close();beta.close();f.close();});
 
 test('v30 auto-owned local records stay intact; free-only server connects without Publisher, requires consent, and coalesces duplicate callbacks',async()=>{
   const before=await f.snapshot(),hash=f.hash(),c=connect();await Promise.all([c.connect(),c.connect()]);
@@ -71,6 +81,44 @@ test('v30 auto-owned local records stay intact; free-only server connects withou
   await expect(c.client.request('/api/v1/billing/verify',{purchaseToken:'fixture-token'})).rejects.toThrow('BILLING_UNAVAILABLE');
   await c.retry();expect(c.snapshot().allowance?.remaining).toBe(3);expect(publisher.getSubscription).not.toHaveBeenCalled();
   expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);
+});
+test('existing-server canary preserves operating install/account/allowance bytes and local records; only its isolated free grant survives relogin/restart',async()=>{
+  await stop();await start(false,false,false,true);const installHash=databaseHash(beta.path),accountHash=databaseHash(accounts.path),ledgerHash=databaseHash(join(f.root,'allowances.sqlite')),before=await f.snapshot(),audio=f.hash();
+  const c=connect();await c.connect();await c.accept(c.snapshot().service!.version);await c.retry();expect(c.snapshot().allowance?.remaining).toBe(3);
+  expect(accounts.installRevision(beta.accountInstallProof('Bearer '+install))).toBe(0);
+  expect(databaseHash(beta.path)).toBe(installHash);expect(databaseHash(accounts.path)).toBe(accountHash);expect(databaseHash(join(f.root,'allowances.sqlite'))).toBe(ledgerHash);
+  await stop();canaryStores!.ledger.close();const root=join(f.root,'verory-account-canary');canaryStores!.ledger=new SqliteAllowanceLedger(join(root,'allowances.sqlite'),root,()=>now);await start(false,false,false,true);await c.retry();expect(c.snapshot().allowance?.remaining).toBe(3);
+  expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(audio);expect(upstream).not.toHaveBeenCalled();expect(publisher.getSubscription).not.toHaveBeenCalled();
+});
+test('an approved installation cannot grant an unapproved SDK identity; old operating account sessions remain untouched',async()=>{
+  await stop();await start(false,false,false,true);await controller.logout();next=b;await controller.signInGoogle();const c=connect();
+  await expect(c.connect()).rejects.toThrow('ACCOUNT_AUTHORIZATION_INVALID');expect(c.snapshot().allowance).toBeNull();expect(accounts.installRevision(beta.accountInstallProof('Bearer '+install))).toBe(0);
+  expect(publisher.getSubscription).not.toHaveBeenCalled();expect(upstream).not.toHaveBeenCalled();
+});
+test('unapproved installs are rejected before canary rate/session admission; operating beta status remains accessible',async()=>{
+  await stop();await start(false,false,false,true);const freshId='jmi_'+randomBytes(32).toString('base64url'),ch=beta.createPlayChallenge(freshId),other=beta.completePlayBootstrap({challengeId:ch.challenge_id,installId:freshId,nonce:ch.nonce,packageName:PLAY_PACKAGE_NAME,certificateSha256:PLAY_APP_SIGNING_SHA256,versionCode:24}).credential;
+  for(let i=0;i<13;i++){const r=await fetch(base+'/api/v1/account/challenge',{method:'POST',headers:{Authorization:'Bearer '+other,'Content-Type':'application/json'},body:JSON.stringify({request_id:'areq_'+randomUUID()})});expect(r.status).toBe(401);}
+  const c=connect();await c.connect();expect(c.snapshot().phase).toBe('consent');expect((await fetch(base+'/api/v1/beta/status',{headers:{Authorization:'Bearer '+other}})).status).toBe(200);
+});
+test('canary admits at most one pending SDK exchange and releases its slot while ordinary status stays available',async()=>{
+  await stop();const original=sdkVerifier;let entered!:()=>void,release!:()=>void;
+  const pending=new Promise<void>(r=>entered=r),gate=new Promise<void>(r=>release=r);
+  sdkVerifier={verify:async token=>{entered();await gate;return original.verify(token);}};await start(false,false,false,true);
+  const c=connect(),connecting=c.connect();await pending;
+  try{
+    const blocked=await fetch(base+'/api/v1/account/challenge',{method:'POST',headers:{Authorization:'Bearer '+install,'Content-Type':'application/json'},body:JSON.stringify({request_id:'areq_'+randomUUID()})});
+    expect(blocked.status).toBe(429);expect((await blocked.json()).error_code).toBe('CONCURRENCY_LIMIT');
+    expect((await fetch(base+'/api/v1/beta/status',{headers:{Authorization:'Bearer '+install}})).status).toBe(200);
+  }finally{release();await connecting;}
+  await c.accept(c.snapshot().service!.version);expect(c.snapshot().allowance?.remaining).toBe(3);expect(upstream).not.toHaveBeenCalled();
+});
+test('canary minute budget is capped at twelve without blocking ordinary installation status',async()=>{
+  await stop();await start(false,false,false,true);
+  // Authenticated-but-malformed requests still consume the small canary budget.
+  for(let i=0;i<12;i++)expect((await fetch(base+'/api/v1/account/challenge',{method:'POST',headers:{Authorization:'Bearer '+install,'Content-Type':'application/json'},body:'{}'})).status).toBe(400);
+  const blocked=await fetch(base+'/api/v1/account/challenge',{method:'POST',headers:{Authorization:'Bearer '+install,'Content-Type':'application/json'},body:'{}'});
+  expect(blocked.status).toBe(429);expect((await blocked.json()).error_code).toBe('RATE_LIMITED');
+  expect((await fetch(base+'/api/v1/beta/status',{headers:{Authorization:'Bearer '+install}})).status).toBe(200);expect(upstream).not.toHaveBeenCalled();
 });
 test('staging-only listener mounts verified consent/free allowance and rejects AI, collection, admin and RTDN paths',async()=>{
   await stop();await start(false,false,true);const c=connect();await c.connect();await c.accept(c.snapshot().service!.version);expect(c.snapshot().allowance?.remaining).toBe(3);
