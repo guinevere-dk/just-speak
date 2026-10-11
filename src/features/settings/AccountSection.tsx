@@ -54,7 +54,7 @@ export function AccountSection({controller,state}:{controller?:VaultAccountContr
     </>}
     {message&&!mode?<Text accessibilityRole="alert" style={ui.body}>{message}</Text>:null}
     {state?.authError&&!message?<Text accessibilityRole="alert" style={ui.body}>{authErrorCopy({code:state.authError})}</Text>:null}
-    {state?.phase==='error'?<ActionButton label="로그인 상태 다시 확인" variant="quiet" onPress={()=>void run(()=>controller!.restore())}/>:null}
+    {state?.phase==='error'?<><Text accessibilityRole="alert" style={ui.body}>계정 기록을 안전하게 열지 못했어요. 기록은 삭제하지 않았어요. 로그인 상태와 저장 공간을 다시 확인해 주세요.</Text><ActionButton label="로그인 상태 다시 확인" variant="quiet" onPress={()=>void run(()=>controller!.restore())}/></>:null}
     <Modal visible={mode!==null} transparent={false} onRequestClose={()=>{if(!busy)choose(null);}}>
       <SafeWindow><PageScroll><View style={ui.section}>
         <Text style={ui.heading}>{title}</Text>
@@ -67,17 +67,5 @@ export function AccountSection({controller,state}:{controller?:VaultAccountContr
         <ActionButton testID="account-form-cancel" label="닫기" variant="quiet" disabled={busy} onPress={()=>choose(null)}/>
       </View></PageScroll></SafeWindow>
     </Modal>
-  </View>;
-}
-export function GuestConnectionDialog({controller,state}:{controller:VaultAccountController;state:AccountViewState}) {
-  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
-  const run=async(action:()=>Promise<void>)=>{if(busy)return;setBusy(true);setMessage('');try{await action();}catch{setMessage('연결할 기록을 다시 확인해 주세요.');}finally{setBusy(false);}};
-  return <View style={ui.section} testID="guest-account-connection" accessibilityRole="alert">
-    <Text style={ui.heading}>이 기기의 {state.connection?.expectedRecordCount??0}개 기록을 계정에 연결할까요?</Text>
-    <Text style={ui.body}>기존 프로젝트의 로컬 소유자를 변경합니다. 다른 계정의 기록은 합치지 않습니다.</Text><Text style={ui.muted}>{DEVICE_ONLY_ACCOUNT_COPY}</Text>
-    <ActionButton testID="guest-account-connect" label="이 계정에 연결" disabled={busy} onPress={()=>void run(()=>controller.connect('connect'))}/>
-    <ActionButton testID="guest-account-separate" label="게스트에 남겨두기" variant="secondary" disabled={busy} onPress={()=>void run(()=>controller.connect('separate'))}/>
-    <ActionButton testID="guest-account-cancel" label="취소" variant="quiet" disabled={busy} onPress={()=>void run(()=>controller.logout())}/>
-    {message?<Text style={ui.body}>{message}</Text>:null}
   </View>;
 }

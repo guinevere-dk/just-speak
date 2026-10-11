@@ -143,35 +143,55 @@ export class LocalVaultRegistry {
     });
   }
   async establishAccount(raw: StableAccount, rawDecision: GuestConnectionDecision): Promise<VaultSnapshot> {
-    const account=captureAccount(raw),key = ownerKey({kind:'account',account});
     const decision = { kind:rawDecision.kind, expectedGuestProfileId:rawDecision.expectedGuestProfileId,
       expectedRevision:rawDecision.expectedRevision, expectedRecordCount:rawDecision.expectedRecordCount };
     if (!['connect','separate'].includes(decision.kind) || !Number.isSafeInteger(decision.expectedRecordCount) || decision.expectedRecordCount < 0)
       throw Error('VAULT_EXPLICIT_DECISION_REQUIRED');
+    return this.establish(raw,decision,()=>{});
+  }
+  /** Only the first account on this installation receives its unowned guest
+   * profile. Later accounts and relogins never import any newer guest records.
+   * The choice and all binding writes share one exclusive metadata transaction.
+   */
+  establishAccountAutomatically(raw:StableAccount,assertCurrent:()=>void):Promise<VaultSnapshot> {
+    return this.establish(raw,null,assertCurrent);
+  }
+  private async establish(raw:StableAccount,decision:GuestConnectionDecision|null,assertCurrent:()=>void):Promise<VaultSnapshot> {
+    const account=captureAccount(raw),key=ownerKey({kind:'account',account});
+    assertCurrent();
     const existing = await this.account(account);
+    assertCurrent();
     if (existing) return existing; // Retry/relogin never imports newer guest records.
     // Creation precedes metadata commit. An interrupted/losing claim leaves an
     // empty UNBOUND profile, never chosen via LIMIT 1 and never deleted.
     const newProfileId = await LocalVaultRegistry.createProfile(this.learning, this.newId);
+    assertCurrent();
     return this.registry.withExclusiveTransactionAsync(async txn => {
       const state = await this.validate(txn);
+      assertCurrent();
       const retry = await txn.getFirstAsync<{ profile_id: string }>('SELECT profile_id FROM vault_bindings WHERE owner_key=?', [key]);
+      assertCurrent();
       if (retry) return Object.freeze({ profileId: retry.profile_id, ownerKey:key, revision:state.revision });
-      if (state.revision !== decision.expectedRevision || state.guest_profile_id !== decision.expectedGuestProfileId)
+      if (decision && (state.revision !== decision.expectedRevision || state.guest_profile_id !== decision.expectedGuestProfileId))
         throw Error('VAULT_CONNECTION_DECISION_STALE');
       const count = await this.learning.getFirstAsync<{ n: number }>(`SELECT
         (SELECT COUNT(*) FROM question_learning_records r JOIN user_question_notes n ON n.id=r.note_id WHERE n.user_id=?) +
         (SELECT COUNT(*) FROM user_question_notes n WHERE n.user_id=? AND NOT EXISTS(SELECT 1 FROM question_learning_records r WHERE r.note_id=n.id)) n`,
       [state.guest_profile_id,state.guest_profile_id]);
-      if (count!.n !== decision.expectedRecordCount) throw Error('VAULT_CONNECTION_DECISION_STALE');
-      const profileId = decision.kind === 'connect' ? state.guest_profile_id : newProfileId;
-      if (decision.kind === 'connect') {
-        await txn.runAsync('UPDATE vault_bindings SET owner_key=? WHERE profile_id=? AND owner_key=?', [key,profileId,'guest']);
-        await txn.runAsync('INSERT INTO vault_bindings VALUES(?,?)', [newProfileId,'guest']);
-        await txn.runAsync('UPDATE vault_state SET guest_profile_id=?,revision=revision+1 WHERE singleton_id=1', [newProfileId]);
+      assertCurrent();
+      if (decision && count!.n !== decision.expectedRecordCount) throw Error('VAULT_CONNECTION_DECISION_STALE');
+      const accounts=await txn.getFirstAsync<{n:number}>("SELECT COUNT(*) n FROM vault_bindings WHERE owner_key!='guest'");
+      assertCurrent();
+      const connect=decision ? decision.kind==='connect' : accounts!.n===0;
+      const write=async(sql:string,params?:any[])=>{assertCurrent();await txn.runAsync(sql,params);assertCurrent();};
+      const profileId = connect ? state.guest_profile_id : newProfileId;
+      if (connect) {
+        await write('UPDATE vault_bindings SET owner_key=? WHERE profile_id=? AND owner_key=?', [key,profileId,'guest']);
+        await write('INSERT INTO vault_bindings VALUES(?,?)', [newProfileId,'guest']);
+        await write('UPDATE vault_state SET guest_profile_id=?,revision=revision+1 WHERE singleton_id=1', [newProfileId]);
       } else {
-        await txn.runAsync('INSERT INTO vault_bindings VALUES(?,?)', [newProfileId,key]);
-        await txn.runAsync('UPDATE vault_state SET revision=revision+1 WHERE singleton_id=1');
+        await write('INSERT INTO vault_bindings VALUES(?,?)', [newProfileId,key]);
+        await write('UPDATE vault_state SET revision=revision+1 WHERE singleton_id=1');
       }
       return Object.freeze({profileId,ownerKey:key,revision:state.revision+1});
     });

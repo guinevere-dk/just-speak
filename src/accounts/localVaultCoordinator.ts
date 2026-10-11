@@ -92,6 +92,10 @@ export class LocalVaultCoordinator {
   }
   guest() { return this.transition(()=>this.registry.guest()); }
   logout() { return this.guest(); }
+  loginAutomatically(raw:StableAccount,assertCurrent:()=>void) {
+    const account=captureAccount(raw);
+    return this.transition(()=>this.registry.establishAccountAutomatically(account,assertCurrent));
+  }
   login(raw: StableAccount, decision?: GuestConnectionDecision) {
     const account=captureAccount(raw);
     return this.transition(async()=> {

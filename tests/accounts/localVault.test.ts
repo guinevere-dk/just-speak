@@ -98,7 +98,7 @@ test('corrupt marker JSON denies reopen rather than creating another guest',asyn
   writeFileSync(fixture.storage.markerPath,'not JSON');
   await expect(fixture.coordinator.guest()).rejects.toThrow();
 });
-test('interrupted claim rolls back BOTH ownership writes after profile creation; orphan is invisible and retry succeeds',async()=>{
+test.each([false,true])('interrupted claim (automatic=%s) rolls back ownership writes; restart retry succeeds once',async automatic=>{
   const native=new Database(fixture.storage.registryPath),adapter=new NodeDatabaseAdapter(native);
   native.pragma('foreign_keys=ON');
   const registry=await LocalVaultRegistry.open(adapter,fixture.db,new NodeVaultMarker(fixture.storage.markerPath),randomUUID);
@@ -110,15 +110,39 @@ test('interrupted claim rolls back BOTH ownership writes after profile creation;
   });
   try {
     const decision={kind:'connect' as const,expectedGuestProfileId:guest.profileId,expectedRevision:guest.revision,expectedRecordCount:1};
-    await expect(registry.establishAccount(accountA,decision)).rejects.toThrow('synthetic interruption');spy.mockRestore();
+    const claim=()=>automatic?registry.establishAccountAutomatically(accountA,()=>{}):registry.establishAccount(accountA,decision);
+    await expect(claim()).rejects.toThrow('synthetic interruption');spy.mockRestore();
     expect(await registry.account(accountA)).toBeNull();expect((await registry.guest()).profileId).toBe(guest.profileId);
     expect(await fixture.snapshot()).toBe(before);
     expect((await fixture.db.getAllAsync('SELECT * FROM local_profiles'))).toHaveLength(2);
-    const recovered=await registry.establishAccount(accountA,decision);
+    const reopened=await LocalVaultRegistry.open(adapter,fixture.db,new NodeVaultMarker(fixture.storage.markerPath),randomUUID);
+    const recovered=automatic?await reopened.establishAccountAutomatically(accountA,()=>{}):await reopened.establishAccount(accountA,decision);
     expect(recovered.profileId).toBe(guest.profileId);
-    expect((await registry.establishAccount(accountA,decision)).profileId).toBe(recovered.profileId);
+    expect((await claim()).profileId).toBe(recovered.profileId);
     expect((await fixture.db.getAllAsync('SELECT * FROM local_profiles'))).toHaveLength(3);
   } finally {spy.mockRestore();native.close();}
+});
+test('automatic concurrent A/B claims allocate distinct scopes and repeated callbacks never rebind guest data',async()=>{
+  const registry=fixture.storage.registry,guest=await registry.guest(),before=await fixture.snapshot(),hash=fixture.hash();
+  const [a,b]=await Promise.all([registry.establishAccountAutomatically(accountA,()=>{}),registry.establishAccountAutomatically(accountB,()=>{})]);
+  expect(a.profileId).not.toBe(b.profileId);expect([a.profileId,b.profileId].filter(id=>id===guest.profileId)).toHaveLength(1);
+  const revision=(await registry.guest()).revision;
+  const duplicates=await Promise.all([registry.establishAccountAutomatically(accountA,()=>{}),registry.establishAccountAutomatically(accountA,()=>{})]);
+  expect(duplicates.map(v=>v.profileId)).toEqual([a.profileId,a.profileId]);expect((await registry.guest()).revision).toBe(revision);
+  expect(await fixture.snapshot()).toBe(before);expect(fixture.hash()).toBe(hash);
+});
+test('an invalidated callback aborts the automatic binding transaction after the ownership write',async()=>{
+  const native=new Database(fixture.storage.registryPath),adapter=new NodeDatabaseAdapter(native);native.pragma('foreign_keys=ON');
+  const registry=await LocalVaultRegistry.open(adapter,fixture.db,new NodeVaultMarker(fixture.storage.markerPath),randomUUID),guest=await registry.guest();
+  let stale=false;const run=adapter.runAsync.bind(adapter);
+  const spy=jest.spyOn(adapter,'runAsync').mockImplementation(async(sql,params)=>{
+    const result=await run(sql,params);if(sql.startsWith('UPDATE vault_bindings SET owner_key='))stale=true;return result;
+  });
+  try{
+    await expect(registry.establishAccountAutomatically(accountA,()=>{if(stale)throw Error('VAULT_SESSION_STALE');})).rejects.toThrow('VAULT_SESSION_STALE');
+    spy.mockRestore();expect(await registry.account(accountA)).toBeNull();expect((await registry.guest()).profileId).toBe(guest.profileId);
+    expect((await registry.establishAccountAutomatically(accountA,()=>{})).profileId).toBe(guest.profileId);
+  }finally{spy.mockRestore();native.close();}
 });
 test('concurrent A/B decisions cannot claim the same guest; duplicate same-account calls remain idempotent',async()=>{
   const g=await fixture.storage.registry.guest();
