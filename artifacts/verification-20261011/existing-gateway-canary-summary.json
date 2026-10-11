@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-11",
+  "stage": "2/5",
+  "scope": "User-approved local implementation and mock validation of the existing-server limited account integration option; no operational activation",
+  "sourceRevision": "164f1f5ea59ddd6843ebd855601ec4be158447b7",
+  "liveBaselineRevision": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+  "targetServiceId": "srv-dapr62s9v7es739l8ejg",
+  "candidateDisabledByDefault": true,
+  "allowlistMaxAccounts": 2,
+  "allowlistMaxInstalls": 2,
+  "maximumActiveAccountRequests": 1,
+  "maximumAccountRequestsPerMinute": 12,
+  "minimumGlobalSlotsReservedFromCanary": 1,
+  "stores": ["/var/data/verory-account-canary/accounts.sqlite", "/var/data/verory-account-canary/account-service.sqlite", "/var/data/verory-account-canary/allowances.sqlite"],
+  "typecheck": {"result": "PASS", "exitCode": 0},
+  "offlineJest": {"result": "PASS", "suitesPassed": 129, "testsPassed": 1572, "testsSkipped": 2, "testsFailed": 0, "elapsedSeconds": 58.591, "exitCode": 0},
+  "gatewayPackage": {"result": "PASS", "artifactId": "58b583e30f76065059066f2ef27ec29b25446243109a877497d186922dfb0844", "fileCount": 96, "node": "24.15.0", "runtimeHashSqliteCheck": "PASS"},
+  "liveComparison": {"scope": "src/server, src/ai/contracts, deploy/gateway, scripts/buildBetaGateway.cjs", "filesChanged": 30, "linesAdded": 2006, "linesRemoved": 17, "unchanged": ["src/server/serverOpenAiAdapters.ts", "src/config/aiModels.ts", "src/server/playIntegrity.ts", "src/server/betaConfig.ts", "src/server/gracefulShutdown.ts"]},
+  "checks": ["Official-SDK synthetic verification with revocation check and server-only issuer/UID allowlist", "Unapproved installation rejected before admission/rate/session mutation", "Operating Beta/account/allowance database and WAL content unchanged by canary account flow", "SQLite SHM transient lock metadata excluded from durable content comparison", "Local note snapshot and audio hash preserved", "Canary free3 grant survives relogin and ledger reopen without stacking", "Concurrent exchange limited to one while ordinary installation status remains available with total global capacity two", "Twelve-request canary minute cap leaves ordinary installation status available", "Disabled descriptor/runtime performs no token persistence, bootstrap, resource creation or credential loading"],
+  "notPerformed": ["LIVE settings or deployment", "Remote push or merge", "New staging service or disk", "Actual SDK ADC or Play proof integration", "Linux host startup or ACL verification", "Payment, Publisher or paid AI invocation", "Personal recording upload", "Existing record deletion, reset, backup copy or retention change", "New Flip5 install or screenshots"],
+  "remaining": ["Approved existing verifier ADC supply path", "Strict valid existing Play install proof and approved account/install hashes", "Operating capacity and current general account runtime check", "Approval of exact remote delivery/deploy SHA, restart impact, persistent test identity/consent/allowance scope and retention", "Actual stage2 E2E then stage3 purchases, stage4 UI and stage5 final Play install release QA"],
+  "lastDeviceQa": {"versionCode": 30, "versionName": "1.0.0-beta.5-dev.auth.5", "newDeviceChanges": false}
+}

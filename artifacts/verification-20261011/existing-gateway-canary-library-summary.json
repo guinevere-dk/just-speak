@@ -1,0 +1,18 @@
+{
+  "date": "2026-10-11",
+  "operation": "create",
+  "status": "succeeded",
+  "library_file_id": "libfile_8cede440d5a08191a3b8c034bfa412c7",
+  "file_id": "file_00000000d5b882069be668c3306cb861",
+  "current_version_number": 0,
+  "path": "/VERORY_EXISTING_GATEWAY_CANARY_APPROVAL_2026-10-11.md",
+  "file_size_bytes": 11493,
+  "sourceRevision": "164f1f5ea59ddd6843ebd855601ec4be158447b7",
+  "content": "Existing Gateway limited-account local candidate, costs/isolation/state writes/restart/rollback/actual activation blockers",
+  "secret_material_included": false,
+  "local_identity": {
+    "method": "complete metadata/xattrs retained in ignored scratch sidecar",
+    "native_xattrs": "unsupported by Windows Python os.setxattr; Library save itself succeeded",
+    "retry_or_workaround": false
+  }
+}
