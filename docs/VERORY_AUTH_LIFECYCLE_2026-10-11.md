@@ -58,3 +58,10 @@ Flip5 `SM-F731N`에서 버전 `1.0.0-beta.5-dev.auth.1` / code **26**, appId **1
 | 출시 | 서비스 고지 version 1 문구·3/33회/월 가격·갱신 기준, 기존 계정 삭제/자료 보존/외부 삭제 요청 경로 및 Data Safety를 별도 승인·검토. 삭제/보존 접근 거절은 재시도하지 않았다. 실제 결제·유료 AI·private voice 업로드·새 Play 게시·push/merge는 이번 QA에 포함하지 않는다. |
 
 외부 승인 전에 가능한 로컬 구현과 mock 검증은 완료했다. 실제 사용할 수 있는 로그인으로 활성화됐다고 보고하지 않는다.
+
+
+## 로컬 인계 식별자
+
+구현 커밋 `4252a050d2bcd0068b7a60523ff1bc6dc4ea563b`, branch `codex/account-subscription-integration`. Gateway artifact `e3d16e5b663598e39df2ec098d856943c45ae2e10f25ce90d010ef3ecab5de83` / 92 files, sourceRevision 동일, Node 24.15.0 runtime/hash check PASS. 배포하지 않았다. 이후 증거 기록 커밋은 문서·메타데이터만 바꾼다. [기계 판독 검증 기록](../artifacts/verification-20261011/auth-lifecycle-v26-summary.json).
+
+Firebase의 프로젝트 전체 provider/one-account-per-email 설정은 조회 403으로 검증하지 못했다. 앱은 이메일로 소유자·원장·자료를 매핑하지 않으며 SDK가 반환한 검증된 issuer+UID만 사용한다. 실제 provider 연결 동작은 승인된 설정에서 추가 실기기 확인이 필요하다.

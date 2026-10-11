@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "createdAt": "2026-10-11T09:26:25.650Z",
+  "branch": "codex/account-subscription-integration",
+  "codeRevision": "4252a050d2bcd0068b7a60523ff1bc6dc4ea563b",
+  "tests": {
+    "typecheck": "PASS",
+    "full": {
+      "suites": 123,
+      "passed": 1517,
+      "skipped": 2,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "authLifecycleRelated": {
+      "suites": 6,
+      "passed": 124
+    },
+    "httpBodyAndContinue": {
+      "suites": 1,
+      "passed": 7
+    },
+    "externalProviderCalls": 0,
+    "onlineTestsRun": false
+  },
+  "expo": {
+    "dependencyCheck": "versions match; offline validation caveat",
+    "doctor": {
+      "passed": 20,
+      "total": 21,
+      "remaining": "existing native/non-CNG config sync warning"
+    }
+  },
+  "android": {
+    "versionCode": 26,
+    "versionName": "1.0.0-beta.5-dev.auth.1",
+    "build": "assembleDebug --offline PASS",
+    "apkSha256": "4e69ab70c4eb0a78051d763637da34f65ba4edb8e1533d6d47565dc78bd34a56",
+    "apkBytes": 157803409,
+    "signerSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "signerSha1": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625",
+    "firebaseConfigInjected": false,
+    "authEnabled": false,
+    "googleEnabled": false
+  },
+  "flip5": {
+    "checkedAt": "2026-10-11T09:14:18.572Z",
+    "package": "com.justspeak.app",
+    "device": "SM-F731N",
+    "coldPid": "16284",
+    "fields": {
+      "versionCode": "26",
+      "versionName": "1.0.0-beta.5-dev.auth.1",
+      "firstInstallTime": "2026-09-18 14:50:41",
+      "lastUpdateTime": "2026-10-11 18:12:56",
+      "appId": "10351"
+    },
+    "forms": [
+      {
+        "mode": "login",
+        "visible": true,
+        "externalSubmitDisabled": true
+      },
+      {
+        "mode": "signup",
+        "visible": true,
+        "externalSubmitDisabled": true
+      },
+      {
+        "mode": "reset",
+        "visible": true,
+        "externalSubmitDisabled": true
+      }
+    ],
+    "googleExternalSubmitDisabled": true,
+    "notes": 7,
+    "vocabularyVisible": 6,
+    "privateContentPersisted": false,
+    "realAuthenticationAttempted": false
+  },
+  "gateway": {
+    "artifactId": "e3d16e5b663598e39df2ec098d856943c45ae2e10f25ce90d010ef3ecab5de83",
+    "directory": "dist/beta-gateway/e3d16e5b663598e39df2ec098d856943c45ae2e10f25ce90d010ef3ecab5de83",
+    "files": 92,
+    "sourceRevision": "4252a050d2bcd0068b7a60523ff1bc6dc4ea563b",
+    "runtime": "artifact_runtime_ok Node 24.15.0 / pinned SQLite",
+    "deployed": false
+  },
+  "screens": [
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v26-cold-relaunch.png",
+      "sha256": "6542d6fb84df554243ddf9a3a78df380c002bc8190177ea02dde8005b198e455"
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v26-login.png",
+      "sha256": "8edcb10306be967503a1c0900a6a651a535f5dd00659c4f34abf5b622cd120f4"
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v26-reset.png",
+      "sha256": "5896b7e7f97cbbc0445e52d3306bc7330aa8d8762d5057baa4152a264448eac4"
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v26-settings-account.png",
+      "sha256": "6a70b33aa509d90e36b775e2723462877009cd307a91873319825176950a87f2"
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v26-settings-version.png",
+      "sha256": "af9b215d0e033f40a0a0ea3783ab232906bd361c13a9c706d2c0b7104c37bfe4"
+    },
+    {
+      "path": "artifacts/verification-20261011/flip5-auth-v26-signup.png",
+      "sha256": "64431f92b91b66a3f38dcc5bcf789a67f65a86c9a2bc0161e6daaf43e295f596"
+    }
+  ],
+  "release": {
+    "remotePush": false,
+    "merge": false,
+    "playPublication": false,
+    "liveGatewayChanged": false,
+    "realPayment": false,
+    "paidAi": false,
+    "privateVoiceUpload": false,
+    "dataDeletion": false,
+    "dataReset": false
+  },
+  "blockers": [
+    "Action-time approval of existing Firebase client config injection/native/vault activation",
+    "Owner Console provider status confirmation; previous 403 not retried",
+    "Existing Google Web OAuth client inventory and explicit Firebase Debug SHA registration approval",
+    "Approved non-LIVE HTTPS staging URL and existing verifier credential/ADC path",
+    "User-owned secure real account/password/Google selection handoff",
+    "Service notice/product/UTC monthly-anchor and account deletion/retention release review"
+  ]
+}
