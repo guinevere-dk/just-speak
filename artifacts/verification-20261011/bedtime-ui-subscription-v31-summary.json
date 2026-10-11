@@ -1,0 +1,228 @@
+{
+  "recordedAt": "2026-10-11T15:21:48.104Z",
+  "requestedWindow": {
+    "start": "2026-10-11T14:23:29Z",
+    "deadline": "2026-10-11T20:23:29Z",
+    "displayTimezone": "Asia/Seoul",
+    "finishEarlyAfterBoundedWorkAuthorized": true,
+    "parentOwnsSleepWindowFollowup": true,
+    "sixHoursMonitoringClaimed": false
+  },
+  "repository": "guinevere-dk/just-speak",
+  "branch": "codex/account-subscription-integration",
+  "sourceRevision": "d016d0fb0446f471f14c8ddaf11e88a0e3fa863a",
+  "mainImplementationRevision": "26632bbaef33c55aa87dab8305df7bc932cf6cc8",
+  "baseline": "7b9a6cda2abba9f3ab7b187ac6de40fb51280f81",
+  "changedSourceFiles": [
+    "android/app/build.gradle",
+    "app.json",
+    "scripts/drawAccountUiSynthetic.py",
+    "scripts/renderAccountUiSynthetic.cjs",
+    "src/accounts/AccountAppBoundary.tsx",
+    "src/commerce/billing/subscriptionClient.ts",
+    "src/config/appVersion.ts",
+    "src/features/billing/SubscriptionSection.tsx",
+    "src/features/settings/AccountCommerceSection.tsx",
+    "src/features/settings/AccountSection.tsx",
+    "tests/accounts/accountFormUi.test.ts",
+    "tests/commerce/subscriptionClient.test.ts",
+    "tests/commerce/subscriptionUi.test.ts",
+    "tests/helpers/billingFixtures.ts"
+  ],
+  "releaseStage": "2/5_actual_server_connection_waiting",
+  "independentWorkCompleted": [
+    "stage4_account_ui_spacing_and_form_states",
+    "stage3_synthetic_subscription_errors_and_account_generation_isolation"
+  ],
+  "validation": {
+    "typecheck": "pass",
+    "jest": {
+      "suitesPassed": 131,
+      "testsPassed": 1594,
+      "testsSkipped": 2,
+      "testsFailed": 0,
+      "skipReason": "intentional_online_only_tests",
+      "seconds": 54.882
+    },
+    "android": {
+      "status": "pass",
+      "versionCode": 31,
+      "versionName": "1.0.0-beta.5-dev.ui.1",
+      "offline": true,
+      "noDotenv": true,
+      "noExpoTelemetry": true,
+      "apkSha256": "0c9f4aa1d791d39f14318fe8a1e101baaf2ec5d2ccff96fd79d56c691c72c8d6",
+      "signerSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+      "newKeyCreated": false
+    },
+    "gateway": {
+      "status": "pass",
+      "artifactId": "bc8292b7b39c123fb6a9bbf4f94f8905b0c5f7d3f5d523bddfaf5728f79660fb",
+      "sourceRevision": "d016d0fb0446f471f14c8ddaf11e88a0e3fa863a",
+      "files": 96,
+      "node": "24.15.0",
+      "sqliteAndHashesChecked": true
+    },
+    "expoOfflineDependencyCheck": {
+      "status": "pass",
+      "dependencies": "up_to_date",
+      "limitation": "tool_warns_offline_validation_unreliable"
+    },
+    "expoDoctor": {
+      "freshRun": false,
+      "reason": "no_local_cached_executable_and_no_new_dependency_download",
+      "priorNativeConfigSyncWarningUnclosed": true
+    }
+  },
+  "flip5": {
+    "checkedAt": "2026-10-11T15:19:13.747Z",
+    "sourceRevision": "d016d0fb0446f471f14c8ddaf11e88a0e3fa863a",
+    "deviceModel": "SM-F731N",
+    "versionCode": 31,
+    "versionName": "1.0.0-beta.5-dev.ui.1",
+    "inPlaceUpdate": true,
+    "firstInstallTimeUnchanged": true,
+    "googleSessionUnchanged": true,
+    "automaticOwnershipPromptAbsent": true,
+    "fourTabsAfterColdRelaunch": true,
+    "notesBefore": 7,
+    "notesAfter": 7,
+    "vocabularyVisibleBefore": 6,
+    "vocabularyVisibleAfter": 6,
+    "fontChecks": [
+      {
+        "scale": 1.5,
+        "fourTabsVisible": true,
+        "emailBounds": [
+          72,
+          468,
+          1008,
+          554
+        ],
+        "horizontalAccountGutter": true,
+        "logoutAccessible": true
+      },
+      {
+        "scale": 2,
+        "fourTabsVisible": true,
+        "emailBounds": [
+          72,
+          492,
+          1008,
+          712
+        ],
+        "horizontalAccountGutter": true,
+        "logoutAccessible": true
+      }
+    ],
+    "fontScaleRestored": true,
+    "logoutPerformed": false,
+    "loginPerformed": false,
+    "privateDataSaved": false,
+    "actualScreenshotSaved": false,
+    "privateDetailsOpened": false,
+    "paidAiCalled": false,
+    "realPurchaseCalled": false,
+    "nativeLoggedOutFormsAndIme": "not_checked_to_preserve_existing_google_session"
+  },
+  "settingsNativeVersion": {
+    "checkedAt": "2026-10-11T15:20:27.719Z",
+    "settingsNativeVersionMatchesInstalled": true,
+    "expectedVersion": "1.0.0-beta.5-dev.ui.1",
+    "expectedBuild": 31,
+    "privateTextSaved": false,
+    "actualScreenshotSaved": false
+  },
+  "syntheticComparisons": {
+    "count": 6,
+    "baseline": "7b9a6cda2abba9f3ab7b187ac6de40fb51280f81",
+    "sourceRevision": "d016d0fb0446f471f14c8ddaf11e88a0e3fa863a",
+    "method": "inert_actual_React_component_trees_then_Pillow_approximate_layout_diagrams",
+    "actualBrowserOrDeviceScreenshots": false,
+    "actualAuthOrBillingCalled": false,
+    "allExplicitlyLabeledSynthetic": true,
+    "library": {
+      "status": "blocked",
+      "stage": "helper_tool_discovery_before_preparation",
+      "reason": "Library prepare_uploads is not available",
+      "preparedBatchAttempts": 1,
+      "directFallbackAttempted": false,
+      "successfulLibraryIds": [],
+      "uncertainWrites": false,
+      "files": [
+        {
+          "path": "artifacts/verification-20261011/bedtime-ui-v31/verification-320.png",
+          "sha256": "abf5a60ef2c0e641bae65c57c1d92c213107337252f8b197fc39337581db8e12",
+          "synthetic": true,
+          "containsActualUserData": false,
+          "status": "not_saved_to_library"
+        },
+        {
+          "path": "artifacts/verification-20261011/bedtime-ui-v31/form-840.png",
+          "sha256": "6fe114a81d407e8f36288fa8b9930014c5b4bcc75c64c59cf94518f71accbfaa",
+          "synthetic": true,
+          "containsActualUserData": false,
+          "status": "not_saved_to_library"
+        },
+        {
+          "path": "artifacts/verification-20261011/bedtime-ui-v31/keyboard-320-scale2.png",
+          "sha256": "f3ee6397bf8a0c142150c4fd00127881465af6d753c1274b5605dbb5b7d73620",
+          "synthetic": true,
+          "containsActualUserData": false,
+          "status": "not_saved_to_library"
+        },
+        {
+          "path": "artifacts/verification-20261011/bedtime-ui-v31/busy-412.png",
+          "sha256": "2cf1d529cde6fd3e4b1f9056bfd7a788f81f3810db931a5d2d567f47a8910f1a",
+          "synthetic": true,
+          "containsActualUserData": false,
+          "status": "not_saved_to_library"
+        },
+        {
+          "path": "artifacts/verification-20261011/bedtime-ui-v31/error-320-scale2.png",
+          "sha256": "f6a5a7d6fa378fb6308d37d88d1d3030d3620649aa0f81cba183524a837f7405",
+          "synthetic": true,
+          "containsActualUserData": false,
+          "status": "not_saved_to_library"
+        },
+        {
+          "path": "artifacts/verification-20261011/bedtime-ui-v31/subscription-pending-320.png",
+          "sha256": "287636e08dbda07dc49864d9814d232904acb7ef30e91cbfe64247af736270a1",
+          "synthetic": true,
+          "containsActualUserData": false,
+          "status": "not_saved_to_library"
+        }
+      ]
+    }
+  },
+  "remaining": {
+    "stage2": "ADC_Secret_Files_and_existing_server_actual_connection_deferred_until_tomorrow",
+    "stage3": "actual_Play_test_purchase_restore_RTDN_renewal_cancel_expiry_unverified",
+    "stage4": "logged_out_native_IME_accessibility_and_folded_small_window_interaction_unverified_to_preserve_Google_session",
+    "stage5": "strict_Play_proof_server_activation_and_final_private_test_transition_unperformed",
+    "library": "prepared_helper_API_unavailable_no_direct_fallback"
+  },
+  "boundaries": {
+    "liveChanged": false,
+    "liveSource": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "push": false,
+    "merge": false,
+    "playPublished": false,
+    "newCredential": false,
+    "newGrantOrPermission": false,
+    "newCloudResource": false,
+    "realAuthAction": false,
+    "realPurchase": false,
+    "paidAi": false,
+    "privateUpload": false,
+    "personalScreenshot": false,
+    "deleteOrReset": false,
+    "backupOrRetentionChange": false,
+    "deniedAccessRetried": false,
+    "defaultAccountEndpointSupplied": false,
+    "defaultCheckoutEnabled": false,
+    "practiceAiFreePreserved": true,
+    "modelsPromptsAndIntegrityUnchanged": true
+  },
+  "report": "docs/VERORY_BEDTIME_UI_SUBSCRIPTION_V31_2026-10-11.md"
+}

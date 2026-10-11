@@ -1,0 +1,53 @@
+{
+  "status": "blocked",
+  "stage": "helper_tool_discovery_before_preparation",
+  "reason": "Library prepare_uploads is not available",
+  "preparedBatchAttempts": 1,
+  "directFallbackAttempted": false,
+  "successfulLibraryIds": [],
+  "uncertainWrites": false,
+  "files": [
+    {
+      "path": "artifacts/verification-20261011/bedtime-ui-v31/verification-320.png",
+      "sha256": "abf5a60ef2c0e641bae65c57c1d92c213107337252f8b197fc39337581db8e12",
+      "synthetic": true,
+      "containsActualUserData": false,
+      "status": "not_saved_to_library"
+    },
+    {
+      "path": "artifacts/verification-20261011/bedtime-ui-v31/form-840.png",
+      "sha256": "6fe114a81d407e8f36288fa8b9930014c5b4bcc75c64c59cf94518f71accbfaa",
+      "synthetic": true,
+      "containsActualUserData": false,
+      "status": "not_saved_to_library"
+    },
+    {
+      "path": "artifacts/verification-20261011/bedtime-ui-v31/keyboard-320-scale2.png",
+      "sha256": "f3ee6397bf8a0c142150c4fd00127881465af6d753c1274b5605dbb5b7d73620",
+      "synthetic": true,
+      "containsActualUserData": false,
+      "status": "not_saved_to_library"
+    },
+    {
+      "path": "artifacts/verification-20261011/bedtime-ui-v31/busy-412.png",
+      "sha256": "2cf1d529cde6fd3e4b1f9056bfd7a788f81f3810db931a5d2d567f47a8910f1a",
+      "synthetic": true,
+      "containsActualUserData": false,
+      "status": "not_saved_to_library"
+    },
+    {
+      "path": "artifacts/verification-20261011/bedtime-ui-v31/error-320-scale2.png",
+      "sha256": "f6a5a7d6fa378fb6308d37d88d1d3030d3620649aa0f81cba183524a837f7405",
+      "synthetic": true,
+      "containsActualUserData": false,
+      "status": "not_saved_to_library"
+    },
+    {
+      "path": "artifacts/verification-20261011/bedtime-ui-v31/subscription-pending-320.png",
+      "sha256": "287636e08dbda07dc49864d9814d232904acb7ef30e91cbfe64247af736270a1",
+      "synthetic": true,
+      "containsActualUserData": false,
+      "status": "not_saved_to_library"
+    }
+  ]
+}

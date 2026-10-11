@@ -1,0 +1,90 @@
+{
+  "synthetic": true,
+  "method": "Pillow approximate diagrams from actual inert React component trees; not screenshots or proof of native layout",
+  "cases": [
+    {
+      "case": "busy-412",
+      "variant": "before",
+      "naturalContentHeight": 365.0,
+      "visibleHeight": 672,
+      "scrollRequired": false
+    },
+    {
+      "case": "busy-412",
+      "variant": "after",
+      "naturalContentHeight": 443.0,
+      "visibleHeight": 672,
+      "scrollRequired": false
+    },
+    {
+      "case": "error-320-scale2",
+      "variant": "before",
+      "naturalContentHeight": 1936,
+      "visibleHeight": 582,
+      "scrollRequired": true
+    },
+    {
+      "case": "error-320-scale2",
+      "variant": "after",
+      "naturalContentHeight": 2084,
+      "visibleHeight": 582,
+      "scrollRequired": true
+    },
+    {
+      "case": "form-840",
+      "variant": "before",
+      "naturalContentHeight": 338,
+      "visibleHeight": 632,
+      "scrollRequired": false
+    },
+    {
+      "case": "form-840",
+      "variant": "after",
+      "naturalContentHeight": 342,
+      "visibleHeight": 632,
+      "scrollRequired": false
+    },
+    {
+      "case": "keyboard-320-scale2",
+      "variant": "before",
+      "naturalContentHeight": 572,
+      "visibleHeight": 366,
+      "scrollRequired": true
+    },
+    {
+      "case": "keyboard-320-scale2",
+      "variant": "after",
+      "naturalContentHeight": 580,
+      "visibleHeight": 366,
+      "scrollRequired": true
+    },
+    {
+      "case": "subscription-pending-320",
+      "variant": "before",
+      "naturalContentHeight": 268.0,
+      "visibleHeight": 622,
+      "scrollRequired": false
+    },
+    {
+      "case": "subscription-pending-320",
+      "variant": "after",
+      "naturalContentHeight": 280.0,
+      "visibleHeight": 622,
+      "scrollRequired": false
+    },
+    {
+      "case": "verification-320",
+      "variant": "before",
+      "naturalContentHeight": 506,
+      "visibleHeight": 582,
+      "scrollRequired": false
+    },
+    {
+      "case": "verification-320",
+      "variant": "after",
+      "naturalContentHeight": 584,
+      "visibleHeight": 582,
+      "scrollRequired": true
+    }
+  ]
+}

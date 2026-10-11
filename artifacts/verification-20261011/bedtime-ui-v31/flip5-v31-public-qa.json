@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-10-11T15:19:13.747Z",
+  "sourceRevision": "d016d0fb0446f471f14c8ddaf11e88a0e3fa863a",
+  "deviceModel": "SM-F731N",
+  "versionCode": 31,
+  "versionName": "1.0.0-beta.5-dev.ui.1",
+  "inPlaceUpdate": true,
+  "firstInstallTimeUnchanged": true,
+  "googleSessionUnchanged": true,
+  "automaticOwnershipPromptAbsent": true,
+  "fourTabsAfterColdRelaunch": true,
+  "notesBefore": 7,
+  "notesAfter": 7,
+  "vocabularyVisibleBefore": 6,
+  "vocabularyVisibleAfter": 6,
+  "fontChecks": [
+    {
+      "scale": 1.5,
+      "fourTabsVisible": true,
+      "emailBounds": [
+        72,
+        468,
+        1008,
+        554
+      ],
+      "horizontalAccountGutter": true,
+      "logoutAccessible": true
+    },
+    {
+      "scale": 2,
+      "fourTabsVisible": true,
+      "emailBounds": [
+        72,
+        492,
+        1008,
+        712
+      ],
+      "horizontalAccountGutter": true,
+      "logoutAccessible": true
+    }
+  ],
+  "fontScaleRestored": true,
+  "logoutPerformed": false,
+  "loginPerformed": false,
+  "privateDataSaved": false,
+  "actualScreenshotSaved": false,
+  "privateDetailsOpened": false,
+  "paidAiCalled": false,
+  "realPurchaseCalled": false,
+  "nativeLoggedOutFormsAndIme": "not_checked_to_preserve_existing_google_session"
+}

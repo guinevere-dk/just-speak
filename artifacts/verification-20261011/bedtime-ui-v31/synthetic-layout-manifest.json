@@ -1,0 +1,51 @@
+{
+  "synthetic": true,
+  "baseline": "7b9a6cda2abba9f3ab7b187ac6de40fb51280f81",
+  "sourceRevision": "d016d0fb0446f471f14c8ddaf11e88a0e3fa863a",
+  "workingTreeUiChanges": false,
+  "method": "React component source transpilation with inert hooks and synthetic fixtures into approximate HTML layout; not native rendering",
+  "cases": [
+    {
+      "file": "verification-320.html",
+      "width": 320,
+      "height": 640,
+      "fontScale": 1,
+      "syntheticKeyboard": false
+    },
+    {
+      "file": "form-840.html",
+      "width": 840,
+      "height": 690,
+      "fontScale": 1,
+      "syntheticKeyboard": false
+    },
+    {
+      "file": "keyboard-320-scale2.html",
+      "width": 320,
+      "height": 640,
+      "fontScale": 2,
+      "syntheticKeyboard": true
+    },
+    {
+      "file": "busy-412.html",
+      "width": 412,
+      "height": 730,
+      "fontScale": 1.5,
+      "syntheticKeyboard": false
+    },
+    {
+      "file": "error-320-scale2.html",
+      "width": 320,
+      "height": 640,
+      "fontScale": 2,
+      "syntheticKeyboard": false
+    },
+    {
+      "file": "subscription-pending-320.html",
+      "width": 320,
+      "height": 680,
+      "fontScale": 1.5,
+      "syntheticKeyboard": false
+    }
+  ]
+}

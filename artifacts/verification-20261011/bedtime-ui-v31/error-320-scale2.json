@@ -1,0 +1,554 @@
+{
+  "synthetic": true,
+  "scenario": {
+    "id": "error-320-scale2",
+    "title": "계정 오류 · 320px / 글자 200%",
+    "width": 320,
+    "height": 640,
+    "fontScale": 2,
+    "keyboard": false
+  },
+  "trees": {
+    "before": {
+      "type": "View",
+      "style": {
+        "paddingVertical": 16,
+        "borderBottomWidth": 0.5,
+        "borderBottomColor": "#E5E5E7",
+        "gap": 8
+      },
+      "contentStyle": {},
+      "testID": "account-section",
+      "disabled": false,
+      "children": [
+        {
+          "type": "Text",
+          "style": {
+            "fontSize": 18,
+            "lineHeight": 26,
+            "fontWeight": "700",
+            "color": "#1A1A1A"
+          },
+          "contentStyle": {},
+          "disabled": false,
+          "children": [
+            "계정"
+          ]
+        },
+        {
+          "type": "Text",
+          "style": {
+            "fontSize": 16,
+            "lineHeight": 26,
+            "color": "#1A1A1A"
+          },
+          "contentStyle": {},
+          "disabled": false,
+          "children": [
+            "synthetic.long.account.display@example.invalid"
+          ]
+        },
+        {
+          "type": "Text",
+          "style": {
+            "fontSize": 14,
+            "lineHeight": 22,
+            "color": "#737373"
+          },
+          "contentStyle": {},
+          "disabled": false,
+          "children": [
+            "프로젝트와 녹음은 이 기기에만 저장됩니다. 로그인해도 다른 기기로 동기화하거나 업로드하지 않습니다. 로그아웃하면 해당 계정 기록이 숨겨지며 같은 계정으로 다시 로그인하면 이 기기에서 복원됩니다."
+          ]
+        },
+        {
+          "type": "View",
+          "style": {},
+          "contentStyle": {},
+          "testID": "account-verification",
+          "disabled": false,
+          "children": [
+            {
+              "type": "Text",
+              "style": {
+                "fontSize": 18,
+                "lineHeight": 26,
+                "fontWeight": "700",
+                "color": "#1A1A1A"
+              },
+              "contentStyle": {},
+              "disabled": false,
+              "children": [
+                "이메일 인증이 필요해요"
+              ]
+            },
+            {
+              "type": "Text",
+              "style": {
+                "fontSize": 16,
+                "lineHeight": 26,
+                "color": "#1A1A1A"
+              },
+              "contentStyle": {},
+              "disabled": false,
+              "children": [
+                "인증 전에는 계정 기록 연결·AI 이용·구독 권한을 사용할 수 없어요. 인증 메일의 링크를 연 뒤 아래에서 확인해 주세요."
+              ]
+            },
+            {
+              "type": "TouchableOpacity",
+              "style": {
+                "minHeight": 50,
+                "borderRadius": 12,
+                "paddingHorizontal": 16,
+                "paddingVertical": 12,
+                "flexDirection": "row",
+                "gap": 8,
+                "alignItems": "center",
+                "justifyContent": "center",
+                "backgroundColor": "#1A1A1A"
+              },
+              "contentStyle": {},
+              "testID": "account-send-verification",
+              "disabled": false,
+              "children": [
+                {
+                  "type": "Text",
+                  "style": {
+                    "fontSize": 15,
+                    "lineHeight": 22,
+                    "fontWeight": "700",
+                    "textAlign": "center",
+                    "flexShrink": 1,
+                    "color": "#FFFFFF"
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    "인증 메일 보내기"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "TouchableOpacity",
+              "style": {
+                "minHeight": 50,
+                "borderRadius": 12,
+                "paddingHorizontal": 16,
+                "paddingVertical": 12,
+                "flexDirection": "row",
+                "gap": 8,
+                "alignItems": "center",
+                "justifyContent": "center",
+                "backgroundColor": "#F0F0F2"
+              },
+              "contentStyle": {},
+              "testID": "account-refresh-verification",
+              "disabled": false,
+              "children": [
+                {
+                  "type": "Text",
+                  "style": {
+                    "fontSize": 15,
+                    "lineHeight": 22,
+                    "fontWeight": "700",
+                    "textAlign": "center",
+                    "flexShrink": 1,
+                    "color": "#1A1A1A"
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    "인증 완료 확인"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TouchableOpacity",
+          "style": {
+            "minHeight": 50,
+            "borderRadius": 12,
+            "paddingHorizontal": 16,
+            "paddingVertical": 12,
+            "flexDirection": "row",
+            "gap": 8,
+            "alignItems": "center",
+            "justifyContent": "center",
+            "backgroundColor": "transparent"
+          },
+          "contentStyle": {},
+          "testID": "account-logout",
+          "disabled": false,
+          "children": [
+            {
+              "type": "Text",
+              "style": {
+                "fontSize": 15,
+                "lineHeight": 22,
+                "fontWeight": "700",
+                "textAlign": "center",
+                "flexShrink": 1,
+                "color": "#1A1A1A"
+              },
+              "contentStyle": {},
+              "disabled": false,
+              "children": [
+                "로그아웃 · 게스트로 돌아가기"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Text",
+          "style": {
+            "fontSize": 16,
+            "lineHeight": 26,
+            "color": "#1A1A1A"
+          },
+          "contentStyle": {},
+          "disabled": false,
+          "children": [
+            "로그인 상태가 바뀌었어요. 다시 로그인해 주세요."
+          ]
+        },
+        {
+          "type": "Text",
+          "style": {
+            "fontSize": 16,
+            "lineHeight": 26,
+            "color": "#1A1A1A"
+          },
+          "contentStyle": {},
+          "disabled": false,
+          "children": [
+            "계정 기록을 안전하게 열지 못했어요. 기록은 삭제하지 않았어요. 로그인 상태와 저장 공간을 다시 확인해 주세요."
+          ]
+        },
+        {
+          "type": "TouchableOpacity",
+          "style": {
+            "minHeight": 50,
+            "borderRadius": 12,
+            "paddingHorizontal": 16,
+            "paddingVertical": 12,
+            "flexDirection": "row",
+            "gap": 8,
+            "alignItems": "center",
+            "justifyContent": "center",
+            "backgroundColor": "transparent"
+          },
+          "contentStyle": {},
+          "disabled": false,
+          "children": [
+            {
+              "type": "Text",
+              "style": {
+                "fontSize": 15,
+                "lineHeight": 22,
+                "fontWeight": "700",
+                "textAlign": "center",
+                "flexShrink": 1,
+                "color": "#1A1A1A"
+              },
+              "contentStyle": {},
+              "disabled": false,
+              "children": [
+                "로그인 상태 다시 확인"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "after": {
+      "type": "View",
+      "style": {
+        "flex": 1,
+        "backgroundColor": "#FBFBFB",
+        "width": "100%",
+        "alignSelf": "center",
+        "maxWidth": 560
+      },
+      "contentStyle": {},
+      "disabled": false,
+      "children": [
+        {
+          "type": "ScrollView",
+          "style": {},
+          "contentStyle": {
+            "flexGrow": 1,
+            "paddingTop": 12,
+            "paddingBottom": 40,
+            "paddingHorizontal": 16
+          },
+          "testID": "account-state-page",
+          "disabled": false,
+          "children": [
+            {
+              "type": "View",
+              "style": {
+                "paddingVertical": 16,
+                "borderBottomWidth": 0.5,
+                "borderBottomColor": "#E5E5E7",
+                "gap": 8
+              },
+              "contentStyle": {},
+              "testID": "account-section",
+              "disabled": false,
+              "children": [
+                {
+                  "type": "Text",
+                  "style": {
+                    "fontSize": 18,
+                    "lineHeight": 26,
+                    "fontWeight": "700",
+                    "color": "#1A1A1A"
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    "계정"
+                  ]
+                },
+                {
+                  "type": "Text",
+                  "style": {
+                    "fontSize": 16,
+                    "lineHeight": 26,
+                    "color": "#1A1A1A",
+                    "minWidth": 0,
+                    "flexShrink": 1
+                  },
+                  "contentStyle": {},
+                  "testID": "account-email-display",
+                  "disabled": false,
+                  "children": [
+                    "synthetic.long.account.display@example.invalid"
+                  ]
+                },
+                {
+                  "type": "Text",
+                  "style": {
+                    "fontSize": 14,
+                    "lineHeight": 22,
+                    "color": "#737373"
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    "프로젝트와 녹음은 이 기기에만 저장됩니다. 로그인해도 다른 기기로 동기화하거나 업로드하지 않습니다. 로그아웃하면 해당 계정 기록이 숨겨지며 같은 계정으로 다시 로그인하면 이 기기에서 복원됩니다."
+                  ]
+                },
+                {
+                  "type": "View",
+                  "style": {},
+                  "contentStyle": {},
+                  "testID": "account-verification",
+                  "disabled": false,
+                  "children": [
+                    {
+                      "type": "Text",
+                      "style": {
+                        "fontSize": 18,
+                        "lineHeight": 26,
+                        "fontWeight": "700",
+                        "color": "#1A1A1A"
+                      },
+                      "contentStyle": {},
+                      "disabled": false,
+                      "children": [
+                        "이메일 인증이 필요해요"
+                      ]
+                    },
+                    {
+                      "type": "Text",
+                      "style": {
+                        "fontSize": 16,
+                        "lineHeight": 26,
+                        "color": "#1A1A1A"
+                      },
+                      "contentStyle": {},
+                      "disabled": false,
+                      "children": [
+                        "인증 전에는 계정 기록 연결·AI 이용·구독 권한을 사용할 수 없어요. 인증 메일의 링크를 연 뒤 아래에서 확인해 주세요."
+                      ]
+                    },
+                    {
+                      "type": "TouchableOpacity",
+                      "style": {
+                        "minHeight": 50,
+                        "borderRadius": 12,
+                        "paddingHorizontal": 16,
+                        "paddingVertical": 12,
+                        "flexDirection": "row",
+                        "gap": 8,
+                        "alignItems": "center",
+                        "justifyContent": "center",
+                        "backgroundColor": "#1A1A1A"
+                      },
+                      "contentStyle": {},
+                      "testID": "account-send-verification",
+                      "disabled": false,
+                      "children": [
+                        {
+                          "type": "Text",
+                          "style": {
+                            "fontSize": 15,
+                            "lineHeight": 22,
+                            "fontWeight": "700",
+                            "textAlign": "center",
+                            "flexShrink": 1,
+                            "color": "#FFFFFF"
+                          },
+                          "contentStyle": {},
+                          "disabled": false,
+                          "children": [
+                            "인증 메일 보내기"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "TouchableOpacity",
+                      "style": {
+                        "minHeight": 50,
+                        "borderRadius": 12,
+                        "paddingHorizontal": 16,
+                        "paddingVertical": 12,
+                        "flexDirection": "row",
+                        "gap": 8,
+                        "alignItems": "center",
+                        "justifyContent": "center",
+                        "backgroundColor": "#F0F0F2"
+                      },
+                      "contentStyle": {},
+                      "testID": "account-refresh-verification",
+                      "disabled": false,
+                      "children": [
+                        {
+                          "type": "Text",
+                          "style": {
+                            "fontSize": 15,
+                            "lineHeight": 22,
+                            "fontWeight": "700",
+                            "textAlign": "center",
+                            "flexShrink": 1,
+                            "color": "#1A1A1A"
+                          },
+                          "contentStyle": {},
+                          "disabled": false,
+                          "children": [
+                            "인증 완료 확인"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "TouchableOpacity",
+                  "style": {
+                    "minHeight": 50,
+                    "borderRadius": 12,
+                    "paddingHorizontal": 16,
+                    "paddingVertical": 12,
+                    "flexDirection": "row",
+                    "gap": 8,
+                    "alignItems": "center",
+                    "justifyContent": "center",
+                    "backgroundColor": "transparent"
+                  },
+                  "contentStyle": {},
+                  "testID": "account-logout",
+                  "disabled": false,
+                  "children": [
+                    {
+                      "type": "Text",
+                      "style": {
+                        "fontSize": 15,
+                        "lineHeight": 22,
+                        "fontWeight": "700",
+                        "textAlign": "center",
+                        "flexShrink": 1,
+                        "color": "#1A1A1A"
+                      },
+                      "contentStyle": {},
+                      "disabled": false,
+                      "children": [
+                        "로그아웃 · 게스트로 돌아가기"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "Text",
+                  "style": {
+                    "fontSize": 16,
+                    "lineHeight": 26,
+                    "color": "#1A1A1A"
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    "로그인 상태가 바뀌었어요. 다시 로그인해 주세요."
+                  ]
+                },
+                {
+                  "type": "Text",
+                  "style": {
+                    "fontSize": 16,
+                    "lineHeight": 26,
+                    "color": "#1A1A1A"
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    "계정 기록을 안전하게 열지 못했어요. 기록은 삭제하지 않았어요. 로그인 상태와 저장 공간을 다시 확인해 주세요."
+                  ]
+                },
+                {
+                  "type": "TouchableOpacity",
+                  "style": {
+                    "minHeight": 50,
+                    "borderRadius": 12,
+                    "paddingHorizontal": 16,
+                    "paddingVertical": 12,
+                    "flexDirection": "row",
+                    "gap": 8,
+                    "alignItems": "center",
+                    "justifyContent": "center",
+                    "backgroundColor": "transparent"
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    {
+                      "type": "Text",
+                      "style": {
+                        "fontSize": 15,
+                        "lineHeight": 22,
+                        "fontWeight": "700",
+                        "textAlign": "center",
+                        "flexShrink": 1,
+                        "color": "#1A1A1A"
+                      },
+                      "contentStyle": {},
+                      "disabled": false,
+                      "children": [
+                        "로그인 상태 다시 확인"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

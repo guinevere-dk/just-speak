@@ -1,0 +1,244 @@
+{
+  "synthetic": true,
+  "scenario": {
+    "id": "subscription-pending-320",
+    "title": "구독 pending · 320px / 글자 150% (합성)",
+    "width": 320,
+    "height": 680,
+    "fontScale": 1.5,
+    "keyboard": false
+  },
+  "trees": {
+    "before": {
+      "type": "View",
+      "style": {
+        "flex": 1,
+        "backgroundColor": "#FBFBFB",
+        "width": "100%",
+        "alignSelf": "center",
+        "maxWidth": 560
+      },
+      "contentStyle": {},
+      "disabled": false,
+      "children": [
+        {
+          "type": "ScrollView",
+          "style": {},
+          "contentStyle": {
+            "flexGrow": 1,
+            "paddingTop": 12,
+            "paddingBottom": 40,
+            "paddingHorizontal": 16
+          },
+          "disabled": false,
+          "children": [
+            {
+              "type": "View",
+              "style": {
+                "gap": 12
+              },
+              "contentStyle": {},
+              "disabled": false,
+              "children": [
+                {
+                  "type": "Text",
+                  "style": {
+                    "fontSize": 18,
+                    "fontWeight": "600"
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    "구독"
+                  ]
+                },
+                {
+                  "type": "Text",
+                  "style": {},
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    "결제를 기다리고 있어요."
+                  ]
+                },
+                {
+                  "type": "Pressable",
+                  "style": {
+                    "paddingVertical": 12
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    {
+                      "type": "Text",
+                      "style": {},
+                      "contentStyle": {},
+                      "disabled": false,
+                      "children": [
+                        "구매 복원 · 상태 확인"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "Pressable",
+                  "style": {
+                    "paddingVertical": 12
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    {
+                      "type": "Text",
+                      "style": {},
+                      "contentStyle": {},
+                      "disabled": false,
+                      "children": [
+                        "Google Play에서 구독 관리"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "after": {
+      "type": "View",
+      "style": {
+        "flex": 1,
+        "backgroundColor": "#FBFBFB",
+        "width": "100%",
+        "alignSelf": "center",
+        "maxWidth": 560
+      },
+      "contentStyle": {},
+      "disabled": false,
+      "children": [
+        {
+          "type": "ScrollView",
+          "style": {},
+          "contentStyle": {
+            "flexGrow": 1,
+            "paddingTop": 12,
+            "paddingBottom": 40,
+            "paddingHorizontal": 16
+          },
+          "disabled": false,
+          "children": [
+            {
+              "type": "View",
+              "style": {
+                "gap": 12
+              },
+              "contentStyle": {},
+              "testID": "subscription-section",
+              "disabled": false,
+              "children": [
+                {
+                  "type": "Text",
+                  "style": {
+                    "fontSize": 18,
+                    "lineHeight": 26,
+                    "fontWeight": "700",
+                    "color": "#1A1A1A"
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    "구독"
+                  ]
+                },
+                {
+                  "type": "Text",
+                  "style": {
+                    "fontSize": 16,
+                    "lineHeight": 26,
+                    "color": "#1A1A1A"
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    "결제를 기다리고 있어요."
+                  ]
+                },
+                {
+                  "type": "TouchableOpacity",
+                  "style": {
+                    "minHeight": 50,
+                    "borderRadius": 12,
+                    "paddingHorizontal": 16,
+                    "paddingVertical": 12,
+                    "flexDirection": "row",
+                    "gap": 8,
+                    "alignItems": "center",
+                    "justifyContent": "center",
+                    "backgroundColor": "#F0F0F2"
+                  },
+                  "contentStyle": {},
+                  "testID": "subscription-restore",
+                  "disabled": false,
+                  "children": [
+                    {
+                      "type": "Text",
+                      "style": {
+                        "fontSize": 15,
+                        "lineHeight": 22,
+                        "fontWeight": "700",
+                        "textAlign": "center",
+                        "flexShrink": 1,
+                        "color": "#1A1A1A"
+                      },
+                      "contentStyle": {},
+                      "disabled": false,
+                      "children": [
+                        "구매 복원 · 상태 확인"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "TouchableOpacity",
+                  "style": {
+                    "minHeight": 50,
+                    "borderRadius": 12,
+                    "paddingHorizontal": 16,
+                    "paddingVertical": 12,
+                    "flexDirection": "row",
+                    "gap": 8,
+                    "alignItems": "center",
+                    "justifyContent": "center",
+                    "backgroundColor": "transparent"
+                  },
+                  "contentStyle": {},
+                  "testID": "subscription-manage",
+                  "disabled": false,
+                  "children": [
+                    {
+                      "type": "Text",
+                      "style": {
+                        "fontSize": 15,
+                        "lineHeight": 22,
+                        "fontWeight": "700",
+                        "textAlign": "center",
+                        "flexShrink": 1,
+                        "color": "#1A1A1A"
+                      },
+                      "contentStyle": {},
+                      "disabled": false,
+                      "children": [
+                        "Google Play 구독 관리"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

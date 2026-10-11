@@ -1,0 +1,402 @@
+{
+  "synthetic": true,
+  "scenario": {
+    "id": "busy-412",
+    "title": "진행 중 · 412px / 글자 150%",
+    "width": 412,
+    "height": 730,
+    "fontScale": 1.5,
+    "keyboard": false
+  },
+  "trees": {
+    "before": {
+      "type": "Modal",
+      "style": {},
+      "contentStyle": {},
+      "disabled": false,
+      "children": [
+        {
+          "type": "SafeAreaView",
+          "style": {
+            "flex": 1,
+            "backgroundColor": "#FBFBFB"
+          },
+          "contentStyle": {},
+          "disabled": false,
+          "children": [
+            {
+              "type": "KeyboardAvoidingView",
+              "style": {
+                "flex": 1,
+                "backgroundColor": "#FBFBFB"
+              },
+              "contentStyle": {},
+              "disabled": false,
+              "children": [
+                {
+                  "type": "ScrollView",
+                  "style": {},
+                  "contentStyle": {
+                    "flexGrow": 1,
+                    "paddingTop": 12,
+                    "paddingBottom": 40,
+                    "paddingHorizontal": 24
+                  },
+                  "disabled": false,
+                  "children": [
+                    {
+                      "type": "View",
+                      "style": {
+                        "paddingVertical": 16,
+                        "borderBottomWidth": 0.5,
+                        "borderBottomColor": "#E5E5E7",
+                        "gap": 8
+                      },
+                      "contentStyle": {},
+                      "disabled": false,
+                      "children": [
+                        {
+                          "type": "Text",
+                          "style": {
+                            "fontSize": 18,
+                            "lineHeight": 26,
+                            "fontWeight": "700",
+                            "color": "#1A1A1A"
+                          },
+                          "contentStyle": {},
+                          "disabled": false,
+                          "children": [
+                            "이메일로 로그인"
+                          ]
+                        },
+                        {
+                          "type": "TextInput",
+                          "style": {
+                            "borderWidth": 1,
+                            "borderColor": "#E5E5E7",
+                            "borderRadius": 12,
+                            "padding": 12,
+                            "minHeight": 48,
+                            "color": "#1A1A1A"
+                          },
+                          "contentStyle": {},
+                          "testID": "account-email",
+                          "value": "synthetic@example.invalid",
+                          "placeholder": "이메일",
+                          "disabled": true,
+                          "children": []
+                        },
+                        {
+                          "type": "TextInput",
+                          "style": {
+                            "borderWidth": 1,
+                            "borderColor": "#E5E5E7",
+                            "borderRadius": 12,
+                            "padding": 12,
+                            "minHeight": 48,
+                            "color": "#1A1A1A"
+                          },
+                          "contentStyle": {},
+                          "testID": "account-password",
+                          "value": "",
+                          "placeholder": "비밀번호",
+                          "disabled": true,
+                          "children": []
+                        },
+                        {
+                          "type": "TouchableOpacity",
+                          "style": {
+                            "minHeight": 50,
+                            "borderRadius": 12,
+                            "paddingHorizontal": 16,
+                            "paddingVertical": 12,
+                            "flexDirection": "row",
+                            "gap": 8,
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "backgroundColor": "#E0E0E0"
+                          },
+                          "contentStyle": {},
+                          "testID": "account-email-login",
+                          "disabled": true,
+                          "children": [
+                            {
+                              "type": "Text",
+                              "style": {
+                                "fontSize": 15,
+                                "lineHeight": 22,
+                                "fontWeight": "700",
+                                "textAlign": "center",
+                                "flexShrink": 1,
+                                "color": "#737373"
+                              },
+                              "contentStyle": {},
+                              "disabled": false,
+                              "children": [
+                                "로그인"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "TouchableOpacity",
+                          "style": {
+                            "minHeight": 50,
+                            "borderRadius": 12,
+                            "paddingHorizontal": 16,
+                            "paddingVertical": 12,
+                            "flexDirection": "row",
+                            "gap": 8,
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "backgroundColor": "transparent"
+                          },
+                          "contentStyle": {},
+                          "testID": "account-form-cancel",
+                          "disabled": true,
+                          "children": [
+                            {
+                              "type": "Text",
+                              "style": {
+                                "fontSize": 15,
+                                "lineHeight": 22,
+                                "fontWeight": "700",
+                                "textAlign": "center",
+                                "flexShrink": 1,
+                                "color": "#737373"
+                              },
+                              "contentStyle": {},
+                              "disabled": false,
+                              "children": [
+                                "닫기"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "after": {
+      "type": "Modal",
+      "style": {},
+      "contentStyle": {},
+      "disabled": false,
+      "children": [
+        {
+          "type": "SafeAreaView",
+          "style": {
+            "flex": 1,
+            "backgroundColor": "#FBFBFB"
+          },
+          "contentStyle": {},
+          "disabled": false,
+          "children": [
+            {
+              "type": "KeyboardAvoidingView",
+              "style": {
+                "flex": 1,
+                "backgroundColor": "#FBFBFB"
+              },
+              "contentStyle": {},
+              "disabled": false,
+              "children": [
+                {
+                  "type": "View",
+                  "style": {
+                    "flex": 1,
+                    "backgroundColor": "#FBFBFB",
+                    "width": "100%",
+                    "alignSelf": "center",
+                    "maxWidth": 560
+                  },
+                  "contentStyle": {},
+                  "disabled": false,
+                  "children": [
+                    {
+                      "type": "ScrollView",
+                      "style": {},
+                      "contentStyle": {
+                        "flexGrow": 1,
+                        "paddingTop": 12,
+                        "paddingBottom": 40,
+                        "paddingHorizontal": 24
+                      },
+                      "testID": "account-form-scroll",
+                      "disabled": false,
+                      "children": [
+                        {
+                          "type": "View",
+                          "style": {
+                            "paddingVertical": 16,
+                            "borderBottomWidth": 0.5,
+                            "borderBottomColor": "#E5E5E7",
+                            "gap": 8
+                          },
+                          "contentStyle": {},
+                          "disabled": false,
+                          "children": [
+                            {
+                              "type": "Text",
+                              "style": {
+                                "fontSize": 18,
+                                "lineHeight": 26,
+                                "fontWeight": "700",
+                                "color": "#1A1A1A"
+                              },
+                              "contentStyle": {},
+                              "disabled": false,
+                              "children": [
+                                "이메일로 로그인"
+                              ]
+                            },
+                            {
+                              "type": "TextInput",
+                              "style": {
+                                "borderWidth": 1,
+                                "borderColor": "#E5E5E7",
+                                "borderRadius": 12,
+                                "paddingVertical": 12,
+                                "paddingHorizontal": 16,
+                                "minHeight": 50,
+                                "minWidth": 0,
+                                "color": "#1A1A1A",
+                                "fontSize": 16
+                              },
+                              "contentStyle": {},
+                              "testID": "account-email",
+                              "value": "synthetic@example.invalid",
+                              "placeholder": "이메일",
+                              "disabled": true,
+                              "children": []
+                            },
+                            {
+                              "type": "TextInput",
+                              "style": {
+                                "borderWidth": 1,
+                                "borderColor": "#E5E5E7",
+                                "borderRadius": 12,
+                                "paddingVertical": 12,
+                                "paddingHorizontal": 16,
+                                "minHeight": 50,
+                                "minWidth": 0,
+                                "color": "#1A1A1A",
+                                "fontSize": 16
+                              },
+                              "contentStyle": {},
+                              "testID": "account-password",
+                              "value": "",
+                              "placeholder": "비밀번호",
+                              "disabled": true,
+                              "children": []
+                            },
+                            {
+                              "type": "Text",
+                              "style": {
+                                "fontSize": 14,
+                                "lineHeight": 22,
+                                "color": "#737373"
+                              },
+                              "contentStyle": {},
+                              "disabled": false,
+                              "children": [
+                                "계정을 확인하고 있어요. 창을 닫아도 진행 중인 요청은 완료될 수 있어요."
+                              ]
+                            },
+                            {
+                              "type": "TouchableOpacity",
+                              "style": {
+                                "minHeight": 50,
+                                "borderRadius": 12,
+                                "paddingHorizontal": 16,
+                                "paddingVertical": 12,
+                                "flexDirection": "row",
+                                "gap": 8,
+                                "alignItems": "center",
+                                "justifyContent": "center",
+                                "backgroundColor": "#E0E0E0"
+                              },
+                              "contentStyle": {},
+                              "testID": "account-email-login",
+                              "disabled": true,
+                              "children": [
+                                {
+                                  "type": "ActivityIndicator",
+                                  "style": {},
+                                  "contentStyle": {},
+                                  "disabled": false,
+                                  "children": []
+                                },
+                                {
+                                  "type": "Text",
+                                  "style": {
+                                    "fontSize": 15,
+                                    "lineHeight": 22,
+                                    "fontWeight": "700",
+                                    "textAlign": "center",
+                                    "flexShrink": 1,
+                                    "color": "#737373"
+                                  },
+                                  "contentStyle": {},
+                                  "disabled": false,
+                                  "children": [
+                                    "로그인"
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "TouchableOpacity",
+                              "style": {
+                                "minHeight": 50,
+                                "borderRadius": 12,
+                                "paddingHorizontal": 16,
+                                "paddingVertical": 12,
+                                "flexDirection": "row",
+                                "gap": 8,
+                                "alignItems": "center",
+                                "justifyContent": "center",
+                                "backgroundColor": "transparent"
+                              },
+                              "contentStyle": {},
+                              "testID": "account-form-cancel",
+                              "disabled": false,
+                              "children": [
+                                {
+                                  "type": "Text",
+                                  "style": {
+                                    "fontSize": 15,
+                                    "lineHeight": 22,
+                                    "fontWeight": "700",
+                                    "textAlign": "center",
+                                    "flexShrink": 1,
+                                    "color": "#1A1A1A"
+                                  },
+                                  "contentStyle": {},
+                                  "disabled": false,
+                                  "children": [
+                                    "닫기"
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
