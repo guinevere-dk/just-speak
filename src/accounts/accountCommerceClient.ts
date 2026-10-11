@@ -10,14 +10,17 @@ export class AccountCommerceClient implements BillingAccountClient {
   private readonly auth:ServerAccountClient;
   private ready=false;
   private sessionId:string|null=null;
+  private expiresAtMs=0;
   private readonly fetcher:typeof fetch;
   private readonly removeInvalidation:()=>void;
+  private readonly origin:string;
   constructor(private readonly vault:VaultSession,identity:AuthenticatedAccount,private readonly deps:ServerAccountClientDependencies){
-    this.auth=new ServerAccountClient(vault,identity,deps);this.fetcher=deps.fetch??fetch;
+    this.auth=new ServerAccountClient(vault,identity,deps);this.fetcher=deps.fetch??fetch;this.origin=new URL(deps.baseUrl).origin;
     this.removeInvalidation=vault.onInvalidate(()=>{this.ready=false;this.sessionId=null;});
   }
-  async connect(){const p=await this.auth.exchange();this.vault.assertActive();this.sessionId=p.account.session.sessionId;this.ready=true;}
-  sessionKey(){try{this.vault.assertActive();return this.ready?this.sessionId:null;}catch{return null;}}
+  async connect(){this.ready=false;this.sessionId=null;const p=await this.auth.exchange();this.vault.assertActive();this.sessionId=p.account.session.sessionId;this.expiresAtMs=p.account.session.expiresAtMs;this.ready=true;}
+  sessionKey(){try{this.vault.assertActive();return this.ready&&this.expiresAtMs>(this.deps.now??Date.now)()?this.sessionId:null;}catch{return null;}}
+  gatewayOrigin(){return this.origin;}
   async gatewayHeaders(){if(!this.sessionKey())throw Error('ACCOUNT_REQUIRED');return this.auth.headers();}
   async request<T>(path:'/api/v1/billing/status'|'/api/v1/billing/verify',body?:{purchaseToken:string}):Promise<T>{return this.json(path,body);}
   private serviceView(raw:AccountServiceView):AccountServiceView{
@@ -37,15 +40,16 @@ export class AccountCommerceClient implements BillingAccountClient {
     const session=this.sessionKey();if(!session)throw Error('ACCOUNT_REQUIRED');
     return this.vault.request(async signal=>{
       const controller=new AbortController(),cancel=()=>controller.abort();signal.addEventListener('abort',cancel,{once:true});
-      const timer=setTimeout(cancel,15000);
-      try {
+      const stopped=new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(Error('BILLING_UNAVAILABLE')),{once:true}));
+      const timer=setTimeout(cancel,this.deps.requestTimeoutMs??15000);
+      try {return await Promise.race([stopped,(async()=>{
         const headers=await this.auth.headers();this.vault.assertActive();if(session!==this.sessionKey())throw Error('ACCOUNT_CHANGED');
         if(controller.signal.aborted)throw Error('BILLING_UNAVAILABLE');
-        const response=await this.fetcher(this.deps.baseUrl+path,{method:body?'POST':'GET',signal:controller.signal,redirect:'error',
+        const response=await this.fetcher(this.origin+path,{method:body?'POST':'GET',signal:controller.signal,redirect:'error',
           headers:{...headers,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
         const text=await response.text();this.vault.assertActive();if(session!==this.sessionKey()||text.length>16384||!response.ok)throw Error('BILLING_UNAVAILABLE');
         try{return JSON.parse(text);}catch{throw Error('BILLING_UNAVAILABLE');}
-      }finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
+      })()]);}finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
     });
   }
   dispose(){this.ready=false;this.sessionId=null;this.removeInvalidation();this.auth.dispose();}

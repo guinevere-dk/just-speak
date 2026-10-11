@@ -10,6 +10,7 @@ export interface ServerAccountClientDependencies {
   newRequestId(): string | Promise<string>;
   fetch?: typeof fetch;
   now?: () => number;
+  requestTimeoutMs?: number;
 }
 function fail(): never { throw Error('ACCOUNT_AUTHORIZATION_INVALID'); }
 const requestId = (value: unknown): value is string => typeof value === 'string' && /^areq_[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
@@ -29,10 +30,13 @@ export class ServerAccountClient {
   readonly #fetch: typeof fetch;
   readonly #now: () => number;
   readonly #identity: Readonly<AuthenticatedAccount>;
+  readonly #timeoutMs:number;
   constructor(private readonly session: VaultSession, identity: AuthenticatedAccount, private readonly deps: ServerAccountClientDependencies) {
     const url = new URL(deps.baseUrl);
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') fail();
     this.#base = url.origin; this.#fetch = deps.fetch ?? fetch; this.#now = deps.now ?? Date.now;
+    this.#timeoutMs=deps.requestTimeoutMs??15000;
+    if(!Number.isInteger(this.#timeoutMs)||this.#timeoutMs<1||this.#timeoutMs>30000)fail();
     this.#identity = Object.freeze({ ...identity });
     if (session.snapshot.ownerKey !== JSON.stringify([identity.issuer, identity.subject])) fail();
     this.#remove = session.onInvalidate(() => this.dispose());
@@ -53,24 +57,36 @@ export class ServerAccountClient {
       session: Object.freeze({ sessionId: s.sessionId, accountId: s.accountId, expiresAtMs: s.expiresAtMs, revoked: false }) }),
       obfuscatedAccountId: p.obfuscatedAccountId });
   }
+  async #value<T>(work:Promise<T>,signal?:AbortSignal):Promise<T>{
+    if(signal?.aborted)fail();let reject!:(error:Error)=>void;
+    const stopped=new Promise<never>((_,stop)=>{reject=stop;}),cancel=()=>reject(Error('ACCOUNT_AUTHORIZATION_INVALID'));
+    signal?.addEventListener('abort',cancel,{once:true});const timer=setTimeout(cancel,this.#timeoutMs);
+    try{return await Promise.race([work,stopped]);}finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
+  }
   async #json(path: string, body: unknown, install: string, signal: AbortSignal) {
-    const response = await this.#fetch(this.#base + path, { method: 'POST', signal, redirect: 'error',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + install }, body: JSON.stringify(body) });
-    if (!response.ok) fail();
-    const text = await response.text();
-    if (text.length > 16_384) fail();
-    try { return JSON.parse(text); } catch { return fail(); }
+    if(signal.aborted)fail();
+    const controller=new AbortController(),cancel=()=>controller.abort();signal.addEventListener('abort',cancel,{once:true});
+    const stopped=new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(Error('ACCOUNT_AUTHORIZATION_INVALID')),{once:true}));
+    const timer=setTimeout(cancel,this.#timeoutMs);
+    try{return await Promise.race([stopped,(async()=>{
+      const response = await this.#fetch(this.#base + path, { method: 'POST', signal:controller.signal, redirect: 'error',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + install }, body: JSON.stringify(body) });
+      if (!response.ok) fail();
+      const text = await response.text();
+      if (text.length > 16_384) fail();
+      try { return JSON.parse(text); } catch { return fail(); }
+    })()]);}finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
   }
   async exchange(): Promise<ServerAccountPrincipal> {
     this.#assert(); const generation = ++this.#generation; this.#issued = null;
-    const nonce = await this.deps.newRequestId(); this.#assert(generation); if (!requestId(nonce)) fail();
+    const nonce = await this.#value(Promise.resolve(this.deps.newRequestId())); this.#assert(generation); if (!requestId(nonce)) fail();
     return this.session.request(async signal => {
-      const install = await this.deps.getInstallToken(); this.#assert(generation);
+      const install = await this.#value(this.deps.getInstallToken(),signal); this.#assert(generation);
       if (!install || !/^jmb_[A-Za-z0-9_-]{43}$/.test(install)) fail();
       this.#pending = { requestId: nonce, install };
       const challenge = await this.#json('/api/v1/account/challenge', { request_id: nonce }, install, signal); this.#assert(generation);
       if (challenge?.requestId !== nonce || !Number.isSafeInteger(challenge.revision) || challenge.revision < 0 || !stringId(challenge.installSessionId)) fail();
-      const token = await this.deps.getIdToken(); this.#assert(generation);
+      const token = await this.#value(this.deps.getIdToken(),signal); this.#assert(generation);
       const result = await this.#json('/api/v1/account/session', { request_id: nonce, expected_revision: challenge.revision, id_token: token }, install, signal);
       this.#assert(generation);
       if (!result || result.requestId !== nonce || typeof result.sessionToken !== 'string' || !/^vas_[A-Za-z0-9_-]{43}$/.test(result.sessionToken)) fail();
@@ -83,8 +99,8 @@ export class ServerAccountClient {
     this.#assert(); const issued = this.#issued, pending = this.#pending;
     if (!issued || !pending) return fail();
     this.#principal(issued.principal);
-    return this.session.request(async () => {
-      const token = await this.deps.getIdToken(); this.#assert();
+    return this.session.request(async signal => {
+      const token = await this.#value(this.deps.getIdToken(),signal); this.#assert();
       if (this.#issued !== issued || this.#pending !== pending) fail();
       return Object.freeze({ Authorization: 'Bearer ' + pending.install,
         'X-Verory-Account-Session': issued.sessionToken, 'X-Verory-Firebase-Token': token });
@@ -105,7 +121,7 @@ export class ServerAccountClient {
           c.account.session.expiresAtMs !== o.account.session.expiresAtMs || c.account.session.revoked !== false ||
           c.obfuscatedAccountId !== o.obfuscatedAccountId) return false;
       return await this.session.request(async signal => {
-        const token = await this.deps.getIdToken(); this.#assert();
+        const token = await this.#value(this.deps.getIdToken(),signal); this.#assert();
         const result = await this.#json('/api/v1/account/status', { session_token: issued.sessionToken, id_token: token }, pending.install, signal);
         this.#assert(); if (this.#issued !== issued || this.#pending !== pending) return false;
         const latest = this.#principal(result?.principal);

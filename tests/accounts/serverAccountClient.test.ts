@@ -83,3 +83,18 @@ test('server principal extra fields are discarded and provider-neutral billing c
   expect(await client!.revalidate(captured)).toBe(true);
   captured.account.identity.subject = accountB.subject; expect(await client!.revalidate(captured)).toBe(false);
 });
+test('an offline/hanging challenge is bounded, aborted and retryable without publishing late authority',async()=>{
+  let signal!:AbortSignal;
+  fetcher.mockImplementationOnce((_url:string,options:RequestInit)=>{signal=options.signal!;return new Promise(()=>{});});
+  client=new ServerAccountClient(session,{...accountA,email:null},{baseUrl:'https://gateway.example.invalid',getInstallToken:async()=>install,getIdToken:token,
+    newRequestId:()=> 'areq_'+randomUUID(),fetch:fetcher,requestTimeoutMs:20});
+  await expect(client.exchange()).rejects.toThrow('ACCOUNT_AUTHORIZATION_INVALID');expect(signal.aborted).toBe(true);expect(await client.revalidate()).toBe(false);
+  expect((await client.exchange()).account.identity.subject).toBe(accountA.subject);
+});
+test('a hanging SDK token is bounded and its late completion cannot send an account exchange',async()=>{
+  let release!:(value:string)=>void;token.mockImplementationOnce(()=>new Promise<string>(r=>release=r));
+  client=new ServerAccountClient(session,{...accountA,email:null},{baseUrl:'https://gateway.example.invalid',getInstallToken:async()=>install,getIdToken:token,
+    newRequestId:()=> 'areq_'+randomUUID(),fetch:fetcher,requestTimeoutMs:20});
+  await expect(client.exchange()).rejects.toThrow('ACCOUNT_AUTHORIZATION_INVALID');release('synthetic-late-token');await new Promise(r=>setTimeout(r,0));
+  expect(fetcher.mock.calls.some(([url])=>url.endsWith('/account/session'))).toBe(false);expect(await client.revalidate()).toBe(false);
+});

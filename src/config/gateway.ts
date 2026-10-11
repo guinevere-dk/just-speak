@@ -2,6 +2,7 @@
 import { isDevelopmentLoopbackHost } from './networkHost';
 
 const PRIVATE_BETA_GATEWAY_URL = 'https://just-speak-beta-gateway.onrender.com';
+export const PRODUCTION_GATEWAY_ORIGIN=PRIVATE_BETA_GATEWAY_URL;
 
 export function resolveGatewayBaseUrl(isDevelopment: boolean, betaUrl: string | undefined): string {
   if (!betaUrl || betaUrl.trim() !== betaUrl) throw new Error('BETA_GATEWAY_URL_INVALID');

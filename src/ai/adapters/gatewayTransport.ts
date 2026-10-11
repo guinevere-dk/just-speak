@@ -21,7 +21,8 @@ export class GatewayTransport {
     try{assertGatewayAccountConfigured(this.session);}catch{throw new GatewayError('SERVICE_NOT_READY');}
   }
   url(path: string) {
-    const base=this.config.gatewayBaseUrl.replace(/\/$/,'');
+    this.assertScope();
+    const base=(accountGatewayHeaders(this.session)?.gatewayOrigin()??this.config.gatewayBaseUrl).replace(/\/$/,'');
     const parsed=new URL(base);
     if (parsed.username || parsed.password || parsed.search || parsed.hash ||
         (parsed.protocol!=='https:' && !(parsed.protocol==='http:' && isDevelopmentLoopbackHost(parsed.hostname)))) {

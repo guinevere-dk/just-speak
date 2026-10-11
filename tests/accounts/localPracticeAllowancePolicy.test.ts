@@ -20,7 +20,7 @@ test.each(['free','paid'] as const)('%s account can repeat local reading/speakin
   const account=await f.claim(accountA),db=createVaultDatabase(account);
   const headers=jest.fn(async()=>{throw Error('practice must not authenticate to AI');});
   const allowance=jest.fn(async()=>{throw Error('practice must not query AI allowance');});
-  const unbind=bindAccountGateway(account,{sessionKey:()=> 'fixture-session',gatewayHeaders:headers,allowance});activateGatewaySession(account);
+  const unbind=bindAccountGateway(account,{sessionKey:()=> 'fixture-session',gatewayOrigin:()=> 'https://fixture.invalid',gatewayHeaders:headers,allowance});activateGatewaySession(account);
   const network=jest.spyOn(global,'fetch').mockImplementation(async()=>{throw Error('practice must remain local');});
   try {
     const reading=await getOrCreateReadingSession(db,f.f.note.id,f.f.answer.id);
