@@ -275,6 +275,12 @@ export class SqliteAccountStore {
     const session=Object.freeze({sessionId,accountId:account.account_id,expiresAtMs,revoked:false as const});
     return Object.freeze({account:Object.freeze({kind:'signed_in' as const,identity,session}),obfuscatedAccountId:account.obfuscated_account_id});
   }
+  /** Worker uses only the existing server-owned pseudonymous Play binding; no interactive session is invented. */
+  billingBinding(accountId:string){
+    if(!identifier(accountId))invalid();
+    const row=this.db.prepare('SELECT obfuscated_account_id,disabled_at_ms FROM accounts WHERE account_id=?').get(accountId) as {obfuscated_account_id:string;disabled_at_ms:number|null}|undefined;
+    if(!row||row.disabled_at_ms!==null)invalid();return row.obfuscated_account_id;
+  }
   revokeAccount(accountId:string) {
     if(!identifier(accountId))invalid();
     this.db.transaction(()=>{const time=this.timestamp();this.db.prepare('UPDATE accounts SET disabled_at_ms=COALESCE(disabled_at_ms,?) WHERE account_id=?').run(time,accountId);this.db.prepare('UPDATE account_sessions SET revoked_at_ms=COALESCE(revoked_at_ms,?) WHERE account_id=?').run(time,accountId);}).immediate();

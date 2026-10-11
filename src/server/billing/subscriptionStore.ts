@@ -56,6 +56,7 @@ export class SqliteSubscriptionStore {
     } catch (error) { this.db.close(); this.key.fill(0); throw error; }
   }
   private row(ref: string) { return this.db.prepare('SELECT * FROM billing_subscriptions WHERE purchase_ref=?').get(ref) as Row | undefined; }
+  boundOwner(token:string){if(!isPurchaseToken(token))throw Error('INVALID_PURCHASE_TOKEN');const r=this.row(purchaseReference(token));return r?.bound?r.account_id:null;}
   private accountRevision(accountId: string) {
     const row = this.db.prepare('SELECT revision FROM billing_accounts WHERE account_id=?').get(accountId) as { revision: number } | undefined;
     if (!row) throw Error('ACCOUNT_REQUIRED'); return row.revision;

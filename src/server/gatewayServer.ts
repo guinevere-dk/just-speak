@@ -15,6 +15,7 @@ import { costContext, costRequestKey, logCostEvent } from './costTelemetry';
 import { createAccountRouteHandler, isAccountRoute } from './accounts/accountRoutes';
 import type { AccountSessionService } from './accounts/accountSessionService';
 import { isAccountCommerceRoute } from './billing/accountBillingRoutes';
+import type {AccountAiContext} from './accounts/accountAiRoutes';
 
 export interface GatewayServerOptions {
   upstreamMode: 'mock' | 'live'; safety?: BetaSafetyConfig; store?: BetaStore;
@@ -28,6 +29,10 @@ export interface GatewayServerOptions {
   accountSessions?: AccountSessionService;
   /** Optional verified account/ledger integration. Unset in the deployed runtime. */
   accountBilling?: (req:http.IncomingMessage,res:http.ServerResponse)=>Promise<void>;
+  /** Explicit owner-configured account AI handler; never falls back to beta when account headers are present. */
+  accountAi?: (req:http.IncomingMessage,res:http.ServerResponse,ctx:AccountAiContext)=>Promise<void>;
+  /** Separately OIDC-authenticated Pub/Sub mount. Unset in runGateway; never accepts installation/Firebase auth. */
+  billingNotifications?:(req:http.IncomingMessage,res:http.ServerResponse)=>Promise<void>;
   /** MOCK mode only; tests must honor cancellation. Never accepted by live readiness. */
   mockUpstream?: (operation: BetaOperation, request: any, signal: AbortSignal) => Promise<any>;
 }
@@ -54,6 +59,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
   const minuteCounts = new Map<string,{ minute:number; count:number }>();
   let activationMinute = -1, activationCount = 0, activationActive = 0;
   let bootstrapMinute = -1, bootstrapCount = 0, bootstrapActive = 0;
+  let notificationMinute=-1,notificationCount=0;
   const accountHandler = options.accountSessions && createAccountRouteHandler(options.accountSessions);
   const handle = async (req: http.IncomingMessage,res: http.ServerResponse) => {
     const requestId='gw_'+randomUUID(), started=Date.now();
@@ -79,6 +85,13 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         res.writeHead(200, { 'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer',
           'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'", 'X-Content-Type-Options':'nosniff' });
       res.end('<!doctype html><html lang="ko"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERORY 베타 초대</title><h1>VERORY 베타 초대</h1><p>앱을 설치한 뒤 전달받은 초대 링크를 다시 눌러 주세요. 앱이 열리지 않으면 초대 담당자에게 알려 주세요.</p></html>'); return;
+      }
+      if(path==='/api/v1/billing/rtdn'){
+        if(!ready()||!options.billingNotifications)throw new GatewayError('SERVICE_NOT_READY');
+        const minute=Math.floor(Date.now()/60000);if(notificationMinute!==minute){notificationMinute=minute;notificationCount=0;}
+        if(++notificationCount>30)throw new GatewayError('RATE_LIMITED');
+        if(globalActive>=config!.globalConcurrency)throw new GatewayError('CONCURRENCY_LIMIT');
+        globalActive++;acquired=true;await options.billingNotifications(req,res);outcome=res.statusCode<400?'success':'INTERNAL_ERROR';return;
       }
       if(req.method==='POST'&&(path==='/api/v1/play-bootstrap/challenge'||path==='/api/v1/play-bootstrap/verify')){
         if(!ready())throw new GatewayError('SERVICE_NOT_READY');
@@ -122,8 +135,10 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
           send(200,session);outcome='success';return;
         }finally{bootstrapActive--;}
       }
-      if (isAccountRoute(path)||isAccountCommerceRoute(path)) {
-        const handler=isAccountCommerceRoute(path)?options.accountBilling:accountHandler;
+      const accountOperation=Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined;
+      const accountAiRequest=!!accountOperation&&!!(req.headers['x-verory-account-session']||req.headers['x-verory-firebase-token']||req.headers['x-verory-ai-workflow']);
+      if (isAccountRoute(path)||isAccountCommerceRoute(path)||accountAiRequest) {
+        const handler=accountAiRequest?options.accountAi:isAccountCommerceRoute(path)?options.accountBilling:accountHandler;
         if (!ready() || !handler) throw new GatewayError('SERVICE_NOT_READY');
         tokenId = store!.accountInstallProof(req.headers.authorization).tokenId;
         const minute = Math.floor(Date.now() / 60_000);
@@ -134,7 +149,26 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         if (globalActive >= config!.globalConcurrency || (active.get(tokenId) || 0) >= config!.perTokenConcurrency)
           throw new GatewayError('CONCURRENCY_LIMIT');
         globalActive++; active.set(tokenId, (active.get(tokenId) || 0) + 1); acquired = true;
-        await handler(req, res); outcome = 'success'; return;
+        if(accountAiRequest){
+          operation=accountOperation;
+          await options.accountAi!(req,res,{operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch)=>{
+            input.requestId=requestId;
+            const admit=()=>{if(signal.aborted)throw new GatewayError('REQUEST_TIMEOUT');beforeDispatch(()=>{store!.reserve(tokenId!,operation!,requestId,config!);dispatched=true;});};
+            if(options.upstreamMode==='mock'){
+              const timeout=new AbortController(),abort=()=>timeout.abort();signal.addEventListener('abort',abort,{once:true});
+              const timer=setTimeout(abort,operation==='transcription'?config!.asrTimeoutMs:config!.llmTimeoutMs);
+              try{admit();return await Promise.race([(options.mockUpstream||mockBetaUpstream)(operation!,input,timeout.signal),
+                new Promise<never>((_,reject)=>timeout.signal.addEventListener('abort',()=>reject(new GatewayError('UPSTREAM_TIMEOUT')),{once:true}))]);}
+              finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
+            }
+            const cost=costContext(tokenId!,input.submissionId,input.costTrace,operation!,operation==='answer_generation'?createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex'):null,operation==='answer_generation'?ANSWER_PROMPT_REVISION:null);
+            const adapter={apiKey:options.openAiKey,isLiveCallAuthorized:true,timeoutMs:operation==='transcription'?config!.asrTimeoutMs:config!.llmTimeoutMs,
+              signal,betaBeforeDispatch:admit,betaTelemetry:{context:cost,log:options.onLog||console.log}};
+            return operation==='transcription'?new ServerOpenAiGptTranscribeProvider(adapter).transcribe(input):operation==='answer_generation'?
+              new ServerOpenAiTerraAnswerGenerationProvider(adapter).generateAnswer(input):new ServerOpenAiLunaPracticeAnalysisProvider(adapter).analyzePractice(input);
+          }});
+        }else await (handler as (req:http.IncomingMessage,res:http.ServerResponse)=>Promise<void>)(req,res);
+        outcome=res.statusCode<400?'success':'INTERNAL_ERROR';return;
       }
       if (req.method === 'POST' && path === '/api/v1/activate') {
         if (!ready()) throw new GatewayError('SERVICE_NOT_READY');
@@ -264,7 +298,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       const safe=error instanceof GatewayError?new GatewayError(error.code,requestId):new GatewayError(dispatched?'UPSTREAM_ERROR':'INTERNAL_ERROR',requestId);
       outcome=safe.code; send(safe.status,safe.toJSON());
     } finally {
-      if (acquired) { globalActive--; const remaining=(active.get(tokenId!)||1)-1; if (remaining) active.set(tokenId!,remaining); else active.delete(tokenId!); }
+      if (acquired) { globalActive--; if(tokenId){const remaining=(active.get(tokenId)||1)-1; if (remaining) active.set(tokenId,remaining); else active.delete(tokenId);} }
       if (dispatched) { try { store!.finish(requestId,(['success','UPSTREAM_TIMEOUT','UPSTREAM_ERROR','INVALID_UPSTREAM_OUTPUT'].includes(outcome)?outcome:'INTERNAL_ERROR') as any); } catch { /* Never refund an uncertain dispatch. */ } }
       if (operation || tokenId) {
         try { (options.onLog||console.log)(JSON.stringify({requestId,operation,tokenId,outcome,latencyMs:Date.now()-started,bytes})); } catch { /* Logs cannot crash handling. */ }

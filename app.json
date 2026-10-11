@@ -2,13 +2,13 @@
   "expo": {
     "name": "VERORY",
     "slug": "just-speak",
-    "version": "1.0.0-beta.5-play.12",
+    "version": "1.0.0-beta.5-dev.accounts.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.justspeak.app",
-      "versionCode": 24,
+      "versionCode": 25,
       "intentFilters": [{
         "action": "VIEW", "autoVerify": true,
         "category": ["BROWSABLE", "DEFAULT"],

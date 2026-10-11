@@ -17,10 +17,11 @@ const SQL={
     PRIMARY KEY(account_id,job_id), UNIQUE(result_id), FOREIGN KEY(account_id,period_id) REFERENCES allowance_periods(account_id,period_id),
     CHECK((state='committed' AND result_id IS NOT NULL AND result_sha256 IS NOT NULL) OR (state!='committed' AND result_id IS NULL AND result_sha256 IS NULL)))`,
 };
+const REVOCATIONS='CREATE TABLE allowance_revocations (purchase_ref TEXT NOT NULL,period_id TEXT NOT NULL,PRIMARY KEY(purchase_ref,period_id))';
 type Period={account_id:string;period_id:string;plan:'free'|'paid';total:number;available:number;starts_at:number;expires_at:number;purchase_ref:string|null;verified_at:number|null;eligible:number};
 type Job={account_id:string;job_id:string;period_id:string;fingerprint:string;revision:number;state:'reserved'|'committed'|'released';result_id:string|null;result_sha256:string|null};
 const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_:-]{1,160}$/.test(v);
-/** Local integration candidate only. Never opened from runGateway or an AI route.
+/** Local integration candidate only. Not mounted by runGateway; explicit account AI factories use it.
  * All principal/snapshot inputs belong to the verified SERVER authority, not request JSON.
  * One host/local disk. No learning/beta/commerce database is opened or migrated. */
 export class SqliteAllowanceLedger {
@@ -36,9 +37,11 @@ export class SqliteAllowanceLedger {
       this.db.transaction(()=>{
         const objects=this.db.prepare("SELECT name,type,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").all() as {name:string;type:string;sql:string}[];
         const app=this.db.pragma('application_id',{simple:true}),version=this.db.pragma('user_version',{simple:true});
-        if(app===0&&version===0&&!objects.length){Object.values(SQL).forEach(s=>this.db.exec(s));this.db.pragma(`application_id=${APP_ID}`);this.db.pragma('user_version=1');}
-        else if(app!==APP_ID||version!==1||objects.length!==Object.keys(SQL).length||!objects.every(o=>o.type==='table'&&Object.hasOwn(SQL,o.name)
-          &&o.sql.replace(/\s+/g,' ').trim()===SQL[o.name as keyof typeof SQL].replace(/\s+/g,' ').trim()))throw Error('NOT_ALLOWANCE_DATABASE');
+        const matches=(expected:Record<string,string>)=>objects.length===Object.keys(expected).length&&objects.every(o=>o.type==='table'&&Object.hasOwn(expected,o.name)
+          &&o.sql.replace(/\s+/g,' ').trim()===expected[o.name].replace(/\s+/g,' ').trim());
+        if(app===0&&version===0&&!objects.length){Object.values(SQL).forEach(s=>this.db.exec(s));this.db.exec(REVOCATIONS);this.db.pragma(`application_id=${APP_ID}`);this.db.pragma('user_version=2');}
+        else if(app===APP_ID&&version===1&&matches(SQL)){this.db.exec(REVOCATIONS);this.db.pragma('user_version=2');}
+        else if(app!==APP_ID||version!==2||!matches({...SQL,allowance_revocations:REVOCATIONS}))throw Error('NOT_ALLOWANCE_DATABASE');
         if(this.db.pragma('integrity_check',{simple:true})!=='ok'||(this.db.pragma('foreign_key_check') as unknown[]).length)throw Error('ALLOWANCE_INTEGRITY_FAILED');
       }).immediate();
       this.db.pragma('journal_mode=WAL');this.db.pragma('synchronous=FULL');
@@ -68,6 +71,7 @@ export class SqliteAllowanceLedger {
     if(s.verifiedAtMs>n||n-s.verifiedAtMs>30_000)throw Error('ALLOWANCE_EVIDENCE_STALE');
     this.db.transaction(()=>{
       this.owner(account);
+      if(this.purchaseBlocked(s.purchaseRef,period))throw Error('PURCHASE_REVOKED');
       const foreign=this.db.prepare('SELECT account_id FROM allowance_periods WHERE purchase_ref=? AND account_id!=?').get(s.purchaseRef,account);
       if(foreign)throw Error('PURCHASE_ACCOUNT_MISMATCH');
       const old=this.row(account,period);
@@ -79,16 +83,19 @@ export class SqliteAllowanceLedger {
       if(!eligible)return;
       const active=this.db.prepare("SELECT 1 FROM allowance_periods WHERE account_id=? AND plan='paid' AND eligible=1 AND expires_at>?").get(account,n);
       if(active)throw Error('MULTIPLE_PAID_PERIODS_UNSUPPORTED');
-      const prior=this.db.prepare("SELECT 1 FROM allowance_periods WHERE account_id=? AND plan='paid'").get(account);
+      const prior=this.db.prepare("SELECT MAX(expires_at) expiry FROM allowance_periods WHERE account_id=? AND plan='paid'").get(account) as {expiry:number|null};
       const free=freeAllowancePeriod(this.owner(account).enrolled_at,n);
       if(this.db.prepare("SELECT 1 FROM allowance_jobs WHERE account_id=? AND state='reserved'").get(account))throw Error('ALLOWANCE_JOBS_PENDING');
-      const spent=prior?0:(this.db.prepare("SELECT COUNT(*) n FROM allowance_jobs WHERE account_id=? AND period_id=? AND state!='released'").get(account,free.periodId) as {n:number}).n;
+      // A resumed subscription after a genuinely new free window includes that window's usage.
+      // Renewal of a previous paid window must not deduct historical free usage a second time.
+      const includeFree=prior.expiry===null||free.startsAtMs>=prior.expiry;
+      const spent=includeFree?(this.db.prepare("SELECT COUNT(*) n FROM allowance_jobs WHERE account_id=? AND period_id=? AND state!='released'").get(account,free.periodId) as {n:number}).n:0;
       this.db.prepare('INSERT INTO allowance_periods VALUES(?,?,?,?,?,?,?,?,?,?)').run(account,period,'paid',33,Math.max(0,33-spent),n,s.expiresAtMs,s.purchaseRef,s.verifiedAtMs,1);
     }).immediate();
   }
   private current(account:string):Period {
     const n=this.time(),owner=this.owner(account);
-    const paid=this.db.prepare("SELECT * FROM allowance_periods WHERE account_id=? AND plan='paid' AND expires_at>? ORDER BY starts_at DESC LIMIT 1").get(account,n) as Period|undefined;
+    const paid=this.db.prepare("SELECT * FROM allowance_periods WHERE account_id=? AND plan='paid' AND expires_at>? ORDER BY eligible DESC,starts_at DESC,period_id DESC LIMIT 1").get(account,n) as Period|undefined;
     // An unavailable/stale paid state cannot silently become a second free allowance.
     if(paid){if(!paid.eligible||paid.verified_at===null||paid.verified_at>n||n-paid.verified_at>30_000)throw Error('ALLOWANCE_REVERIFY_REQUIRED');return paid;}
     const free=freeAllowancePeriod(owner.enrolled_at,n);
@@ -100,6 +107,27 @@ export class SqliteAllowanceLedger {
   status(p:BillingPrincipal):AllowanceView {return this.db.transaction(()=>{
     const r=this.current(this.account(p));return {plan:r.plan,total:r.total,remaining:r.available,renewsAtMs:r.expires_at,exhausted:r.available===0};
   }).immediate();}
+  purchaseBlocked(ref:string,period='*'){return !!this.db.prepare("SELECT 1 FROM allowance_revocations WHERE purchase_ref=? AND period_id IN('*',?)").get(ref,period);}
+  withholdAccount(account:string){if(!id(account))throw Error('ACCOUNT_REQUIRED');this.db.prepare("UPDATE allowance_periods SET eligible=0 WHERE account_id=? AND plan='paid'").run(account);}
+  /** Only server-verified voided/revoked purchase processing calls this. No refund/payment action. */
+  revokePurchase(ref:string,period='*'){
+    if(!/^play_[a-f0-9]{64}$/.test(ref)||(period!=='*'&&!/^paid:[a-f0-9]{64}$/.test(period)))throw Error('ALLOWANCE_EVIDENCE_INVALID');
+    this.db.transaction(()=>{
+      if(!this.db.prepare('INSERT OR IGNORE INTO allowance_revocations VALUES(?,?)').run(ref,period).changes)return;
+      this.db.prepare('UPDATE allowance_accounts SET revision=revision+1 WHERE account_id IN(SELECT account_id FROM allowance_periods WHERE purchase_ref=?)').run(ref);
+      this.db.prepare("UPDATE allowance_periods SET eligible=0 WHERE purchase_ref=? AND (?='*' OR period_id=?)").run(ref,period,period);
+    }).immediate();
+  }
+  jobInfo(p:BillingPrincipal,jobId:string){
+    const account=this.account(p),job=this.job(account,jobId);
+    if(!job)return null;const period=this.row(account,job.period_id)!;
+    return {...job,purchaseRef:period.purchase_ref};
+  }
+  assertReserved(p:BillingPrincipal,jobId:string){
+    this.db.transaction(()=>{const account=this.account(p),job=this.job(account,jobId);
+      if(!job||job.state!=='reserved'||job.revision!==this.owner(account).revision||this.current(account).period_id!==job.period_id)throw Error('ALLOWANCE_ADMISSION_STALE');
+    }).immediate();
+  }
   reserve(p:BillingPrincipal,jobId:string,fingerprint:string){
     if(!id(jobId)||!/^[a-f0-9]{64}$/.test(fingerprint))throw Error('INVALID_ALLOWANCE_JOB');
     return this.db.transaction(()=>{
@@ -122,7 +150,8 @@ export class SqliteAllowanceLedger {
       this.db.prepare("UPDATE allowance_jobs SET state='committed',result_id=?,result_sha256=? WHERE account_id=? AND job_id=?").run(resultId,sha256,account,jobId);return {resultId};
     }).immediate();
   }
-  /** Only a trusted dispatcher may release a definitely NOT dispatched/retained job. No timeout auto-refunds. */
+  /** Only a trusted dispatcher may release proven non-dispatch or terminal invalid output.
+   * A retained/committed success or uncertain provider timeout must never be released. */
   releaseUndispatched(account:string,jobId:string){this.db.transaction(()=>{
     const job=this.job(account,jobId);if(!job||job.state!=='reserved')return;
     this.db.prepare("UPDATE allowance_jobs SET state='released' WHERE account_id=? AND job_id=?").run(account,jobId);

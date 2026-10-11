@@ -1,0 +1,88 @@
+import type {IncomingMessage,ServerResponse} from 'http';
+import {createHash} from 'crypto';
+import type {BetaSafetyConfig} from '../betaConfig';
+import type {BetaOperation} from '../betaStore';
+import {parseBetaRequest,readBoundedBody} from '../betaRequest';
+import {GatewayError} from '../../ai/contracts/gatewayError';
+import {validateTranscriptionOutput,validateAnswerGenerationOutput,validatePracticeAnalysisOutput} from '../../ai/contracts';
+import type {AccountSessionService,AccountRequestAuthority} from './accountSessionService';
+import type {SqliteAllowanceLedger} from '../billing/allowanceLedger';
+import type {SqliteAccountAiResults} from './accountAiResults';
+export interface AccountAiContext {
+  operation:BetaOperation;safety:BetaSafetyConfig;
+  execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void)=>void):Promise<any>;
+}
+const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_:-]{1,128}$/.test(v);
+const canonical=(v:any):any=>Buffer.isBuffer(v)?createHash('sha256').update(v).digest('hex'):Array.isArray(v)?v.map(canonical)
+  :v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().filter(k=>!['requestId','costTrace'].includes(k)).map(k=>[k,canonical(v[k])])):v;
+const digest=(v:any)=>createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
+/** Mounted only with verified account/purchase authority and explicit encrypted result store.
+ * ASR + one final generation/analysis share one reservation. No client success/grant authority. */
+export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allowances:SqliteAllowanceLedger;results:SqliteAccountAiResults;
+  refreshAllowance(authority:AccountRequestAuthority):Promise<void>}){
+  return async(req:IncomingMessage,res:ServerResponse,ctx:AccountAiContext)=>{
+    const controller=new AbortController(),cancel=()=>controller.abort(),onClose=()=>{if(!res.writableEnded)cancel();};
+    req.once('aborted',cancel);res.once('close',onClose);
+    const timeout=new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(new GatewayError('UPSTREAM_TIMEOUT')),{once:true}));void timeout.catch(()=>{});
+    const timer=setTimeout(cancel,ctx.safety.bodyTimeoutMs+ctx.safety.asrTimeoutMs+ctx.safety.llmTimeoutMs+30000);
+    let authority:AccountRequestAuthority|undefined,account:string|undefined,job:string|undefined,claimed=false,dispatch=false,retained=false;
+    const send=(status:number,data:unknown)=>{if(!res.destroyed&&!res.writableEnded){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));}};
+    try{
+      const session=req.headers['x-verory-account-session'],token=req.headers['x-verory-firebase-token'],final=req.headers['x-verory-ai-workflow'];
+      if(req.method!=='POST'||typeof session!=='string'||typeof token!=='string'||token.length>8192)throw new GatewayError('AUTH_REQUIRED');
+      if(!['answer_generation','practice_analysis'].includes(final as string)||(ctx.operation!=='transcription'&&ctx.operation!==final))throw new GatewayError('INVALID_REQUEST');
+      authority=await Promise.race([deps.accounts.authenticate(req.headers.authorization,session,token,controller.signal),timeout]);
+      const p=authority.principal;account=p.account.identity.accountId;
+      const type=req.headers['content-type']??'',audio=ctx.operation==='transcription',max=audio?ctx.safety.maxAudioBytes+16384:ctx.safety.maxJsonBytes;
+      if(req.headers['content-encoding']||(audio?!/^multipart\/form-data(?:\s*;|$)/i.test(type):!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(type)))throw new GatewayError('UNSUPPORTED_MEDIA');
+      if(req.headers['content-length']&&Number(req.headers['content-length'])>max)throw new GatewayError('REQUEST_TOO_LARGE');
+      if(req.headers.expect?.toLowerCase()==='100-continue')res.writeContinue();
+      const raw=await readBoundedBody(req,max,ctx.safety.bodyTimeoutMs),input=parseBetaRequest(ctx.operation,raw,type,ctx.safety);
+      if(!id(input.submissionId))throw new GatewayError('INVALID_REQUEST');job=String(input.submissionId);
+      const fingerprint=digest(input),flowFingerprint=digest([job,final]);
+      authority.assertCurrent();deps.allowances.enroll(p);
+      const prior=deps.allowances.jobInfo(p,job);deps.results.check(account,job,p.account.session.sessionId,final as BetaOperation,prior?.state==='committed');
+      if(prior?.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
+      const stage=deps.results.stage(account,job,ctx.operation,fingerprint);
+      if(stage==='failed'||prior?.state==='released')throw Error('ACCOUNT_RESULT_FAILED');
+      if(stage==='dispatched')throw Error('ACCOUNT_RESULT_PENDING');
+      if(stage==='retained'){
+        const retained=deps.results.recover(account,job,ctx.operation);
+        if(ctx.operation!=='transcription'&&prior?.state!=='committed'){
+          await Promise.race([deps.refreshAllowance(authority),timeout]);if(!await Promise.race([authority.revalidate(),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
+          deps.allowances.complete(p,job,retained.resultId,retained.sha256);
+        }
+        authority.assertCurrent();send(200,retained.output);return;
+      }
+      if(prior?.state==='committed')throw Error('ACCOUNT_RESULT_CONFLICT');
+      await Promise.race([deps.refreshAllowance(authority),timeout]);authority.assertCurrent();
+      const reservation=deps.allowances.reserve(p,job,flowFingerprint);
+      if(reservation.kind==='replay')deps.allowances.assertReserved(p,job);
+      const output=await Promise.race([ctx.execute(input,controller.signal,safetyAdmission=>{
+        authority!.assertCurrent();deps.allowances.assertReserved(p,job!);
+        if(!deps.results.claim(account!,job!,p.account.session.sessionId,final as BetaOperation,ctx.operation,fingerprint))throw Error('ACCOUNT_RESULT_PENDING');claimed=true;
+        safetyAdmission();dispatch=true;
+      }),timeout]);
+      const valid=ctx.operation==='transcription'?validateTranscriptionOutput(output):ctx.operation==='answer_generation'?validateAnswerGenerationOutput(output,input):validatePracticeAnalysisOutput(output,input);
+      if(!valid.valid||output.status!=='ready'){
+        deps.results.fail(account,job,ctx.operation);deps.allowances.releaseUndispatched(account,job);throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
+      }
+      deps.results.retain(account,job,ctx.operation,output);retained=true;
+      if(!await Promise.race([authority.revalidate(),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
+      if(ctx.operation!=='transcription'){
+        await Promise.race([deps.refreshAllowance(authority),timeout]);authority.assertCurrent();
+        const retained=deps.results.recover(account,job,ctx.operation);deps.allowances.complete(p,job,retained.resultId,retained.sha256);
+      }
+      authority.assertCurrent();send(200,output);
+    }catch(error){
+      // Safety admission reports definite pre-dispatch failure; unknown provider errors/timeouts keep reservations pending.
+      if(account&&job&&claimed&&!retained&&error instanceof GatewayError&&((!dispatch&&['DAILY_QUOTA_EXCEEDED','BETA_CONSENT_REQUIRED','AUTH_REVOKED','AUTH_EXPIRED'].includes(error.code))||error.code==='INVALID_UPSTREAM_OUTPUT')){
+        deps.results.fail(account,job,ctx.operation);deps.allowances.releaseUndispatched(account,job);
+      }
+      const code=error instanceof Error?error.message:'';
+      const mapped:Record<string,string>={ALLOWANCE_EXHAUSTED:'ACCOUNT_ALLOWANCE_EXHAUSTED',ACCOUNT_RESULT_PENDING:'ACCOUNT_RESULT_PENDING',ACCOUNT_RESULT_FAILED:'ACCOUNT_RESULT_FAILED',
+        ACCOUNT_RESULT_CONFLICT:'ACCOUNT_RESULT_CONFLICT',IDEMPOTENCY_CONFLICT:'ACCOUNT_RESULT_CONFLICT',ACCOUNT_RESULT_EXPIRED:'ACCOUNT_RESULT_EXPIRED',PURCHASE_REVOKED:'ACCOUNT_PURCHASE_REVOKED'};
+      const safe=error instanceof GatewayError?error:new GatewayError((mapped[code]??(dispatch&&!retained?'UPSTREAM_ERROR':'SERVICE_NOT_READY')) as any);send(safe.status,safe.toJSON());
+    }finally{clearTimeout(timer);cancel();authority?.dispose();req.off('aborted',cancel);res.off('close',onClose);}
+  };
+}

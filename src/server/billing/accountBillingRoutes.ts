@@ -8,10 +8,19 @@ import { SubscriptionService } from './subscriptionService';
 import { createBillingRouteHandler } from './billingRoutes';
 export const ACCOUNT_COMMERCE_PATHS=['/api/v1/billing/status','/api/v1/billing/verify','/api/v1/billing/allowance'] as const;
 export const isAccountCommerceRoute=(path:string)=>(ACCOUNT_COMMERCE_PATHS as readonly string[]).includes(path);
+type Dependencies={accounts:AccountSessionService;policy:SubscriptionPolicy;publisher:PlayPublisher;subscriptions:SqliteSubscriptionStore;allowances:SqliteAllowanceLedger;now?:()=>number};
+export async function refreshAccountAllowance(deps:Dependencies,authority:AccountRequestAuthority){
+  authority.assertCurrent();deps.allowances.enroll(authority.principal);deps.allowances.withholdPaid(authority.principal);
+  const subscriptions=new SubscriptionService(deps.policy,deps.publisher,deps.subscriptions,p=>authority.revalidate(p),(p,s)=>{
+    authority.assertCurrent(p);
+    if(!s.allowancePeriodKey){if(s.eligible)throw Error('ALLOWANCE_RENEWAL_EVIDENCE_REQUIRED');return undefined;}
+    deps.allowances.reconcilePaid(p,s,s.allowancePeriodKey);return undefined;
+  },deps.now);
+  await subscriptions.status(authority.principal);authority.assertCurrent();
+}
 /** Optional local integration mount. Gateway MUST hold the existing valid Play
  * install/rate/concurrency admission for the whole handler. No runtime/env activation. */
-export function createAccountBillingRoutes(deps:{accounts:AccountSessionService;policy:SubscriptionPolicy;publisher:PlayPublisher;
-  subscriptions:SqliteSubscriptionStore;allowances:SqliteAllowanceLedger;now?:()=>number}) {
+export function createAccountBillingRoutes(deps:Dependencies) {
   return async(req:IncomingMessage,res:ServerResponse)=>{
     let authority:AccountRequestAuthority|undefined;
     const controller=new AbortController(),cancel=()=>controller.abort();

@@ -19,6 +19,7 @@ export type HelpState = 'script_hidden' | 'script_peeked';
 
 export interface PracticeAnalysisRequest {
   requestId: string;
+  submissionId?: string;
   presentedQuestionSnapshot: {
     variantId: string;
     promptEn: string;

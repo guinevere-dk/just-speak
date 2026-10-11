@@ -80,7 +80,7 @@ export async function executeRecallAnalysisPipeline({ db, practiceAttemptId, pro
       }
       await updatePracticeAttemptAnalysisStatus(db, attempt.id, 'transcribing', { error_message: null, error_stage: null });
       onProgress?.('transcribing', '저장된 녹음을 전사하는 중...');
-      const output = await providers.transcriptionProvider.transcribe({ requestId: 'req_asr_recall_' + id(),
+      const output = await providers.transcriptionProvider.transcribe({ requestId: 'req_asr_recall_' + id(), submissionId:'recall_'+attempt.id,
         audioAsset: { uri: audio.file_uri, duration_ms: audio.duration_ms, file_size_bytes: audio.file_size_bytes, mime_type: audio.mime_type } });
       const validation = validateTranscriptionOutput(output);
       if (!validation.valid || output.status !== 'ready') throw new Error('전사 응답을 확인할 수 없습니다.');
@@ -93,7 +93,7 @@ export async function executeRecallAnalysisPipeline({ db, practiceAttemptId, pro
     await updatePracticeAttemptAnalysisStatus(db, attempt.id, 'analyzing', { error_message: null, error_stage: null });
     onProgress?.('analyzing', '전사 내용을 바탕으로 피드백을 만드는 중...');
     const request: PracticeAnalysisRequest = {
-      requestId: 'req_pa_recall_' + id(), isRecallSpeaking: true,
+      requestId: 'req_pa_recall_' + id(), submissionId:'recall_'+attempt.id, isRecallSpeaking: true,
       recallContext: { practiceAttemptId: attempt.id, noteId: attempt.note_id, familyId: attempt.family_id,
         assistance: attempt.script_opened ? 'ASSISTED_RECALL' : 'UNAIDED_RECALL' },
       presentedQuestionSnapshot: { variantId: attempt.question_variant_id, promptEn: attempt.prompt_snapshot, taskType: attempt.task_type },

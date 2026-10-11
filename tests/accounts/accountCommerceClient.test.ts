@@ -2,6 +2,8 @@ import { randomUUID } from 'crypto';
 import { vaultFixture,accountA } from './fixture';
 import { AccountCommerceClient } from '../../src/accounts/accountCommerceClient';
 import type { VaultSession } from '../../src/accounts/localVaultCoordinator';
+import {activateGatewaySession,assertGatewayAccountConfigured,bindAccountGateway} from '../../src/accounts/gatewaySession';
+import {GatewayTransport} from '../../src/ai/adapters/gatewayTransport';
 let f:Awaited<ReturnType<typeof vaultFixture>>,vault:VaultSession,client:AccountCommerceClient,fetcher:jest.Mock;
 const principal={account:{kind:'signed_in',identity:{...accountA,provider:'firebase',accountId:'fixture-account'},session:{accountId:'fixture-account',sessionId:'fixture-session',expiresAtMs:Date.now()+900000,revoked:false}},obfuscatedAccountId:'b'.repeat(64)};
 beforeEach(async()=>{
@@ -15,7 +17,7 @@ beforeEach(async()=>{
   });
   client=new AccountCommerceClient(vault,{...accountA,email:null},{baseUrl:'https://fixture.invalid',getInstallToken:async()=>'jmb_'+'a'.repeat(43),getIdToken:async()=>'fixture-id-token',newRequestId:()=>Promise.resolve('areq_'+randomUUID()),fetch:fetcher});
 });
-afterEach(()=>{client.dispose();f.close();});
+afterEach(()=>{activateGatewaySession(null);client.dispose();f.close();});
 test('verified account exchange attaches captured account AND install credentials; response only describes allowance',async()=>{
   await client.connect();expect(client.sessionKey()).toBe('fixture-session');expect(await client.allowance()).toMatchObject({remaining:2,total:3});
   const options=fetcher.mock.calls.at(-1)![1];expect(options.headers).toMatchObject({Authorization:'Bearer jmb_'+'a'.repeat(43),'X-Verory-Account-Session':'vas_'+'b'.repeat(43),'X-Verory-Firebase-Token':'fixture-id-token'});expect(options.redirect).toBe('error');
@@ -31,4 +33,19 @@ test('malformed unlimited/negative/expired response cannot become UI allowance',
     {plan:'free',total:3,remaining:-1,renewsAtMs:Date.now()+100000,exhausted:false},{plan:'free',total:3,remaining:1,renewsAtMs:0,exhausted:false}]){
     fetcher.mockResolvedValueOnce(new Response(JSON.stringify(raw)));await expect(client.allowance()).rejects.toThrow('BILLING_UNAVAILABLE');
   }
+});
+test('verified exchange binds the captured account transport; logout removes its authority',async()=>{
+  expect(()=>assertGatewayAccountConfigured(vault)).toThrow('ACCOUNT_GATEWAY_NOT_CONFIGURED');
+  expect(()=>bindAccountGateway(vault,client)).toThrow('ACCOUNT_GATEWAY_NOT_CONFIGURED');
+  await client.connect();const unbind=bindAccountGateway(vault,client);activateGatewaySession(vault);
+  const transport=new GatewayTransport({session:vault,gatewayBaseUrl:'https://fixture.invalid'});
+  expect(await transport.headers()).toMatchObject({'X-Verory-Account-Session':'vas_'+'b'.repeat(43),'X-Verory-Firebase-Token':'fixture-id-token'});
+  vault.invalidate();await expect(transport.headers()).rejects.toThrow('VAULT_SESSION_STALE');unbind();
+});
+test('account rejection does not revoke installation access, and account data cannot enter beta research routes',async()=>{
+  await client.connect();const unbind=bindAccountGateway(vault,client);activateGatewaySession(vault);const mark=jest.fn();
+  const transport=new GatewayTransport({session:vault,gatewayBaseUrl:'https://fixture.invalid',onAccessRejected:mark});
+  await expect(transport.decode(401,JSON.stringify({error_code:'AUTH_REVOKED'}))).rejects.toMatchObject({code:'AUTH_REVOKED'});expect(mark).not.toHaveBeenCalled();
+  const before=fetcher.mock.calls.length;await expect(transport.json('/api/v1/quality/case',{synthetic:'fixture'})).rejects.toMatchObject({code:'SERVICE_NOT_READY'});
+  expect(fetcher).toHaveBeenCalledTimes(before);unbind();
 });

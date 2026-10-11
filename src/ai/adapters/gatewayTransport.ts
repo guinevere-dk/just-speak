@@ -1,4 +1,4 @@
-import { captureGatewayEpoch, captureGatewaySession, assertGatewayAccountConfigured } from '../../accounts/gatewaySession';
+import { captureGatewayEpoch, captureGatewaySession, assertGatewayAccountConfigured,accountGatewayHeaders } from '../../accounts/gatewaySession';
 import { GatewayError, isGatewayErrorCode } from '../contracts/gatewayError';
 import { requireCurrentDisclosure } from '../../services/aiDataDisclosure';
 import { isDevelopmentLoopbackHost } from '../../config/networkHost';
@@ -31,6 +31,8 @@ export class GatewayTransport {
   }
   async headers() {
     this.assertScope();
+    const account=accountGatewayHeaders(this.session);
+    if(account){const headers=await account.gatewayHeaders();this.assertScope();return headers;}
     const getToken=this.config.getAccessToken || (() => require('../../services/playAccessService').getOrBootstrapBetaAccess());
     const token=await getToken();
     this.assertScope();
@@ -46,30 +48,39 @@ export class GatewayTransport {
       const code=isGatewayErrorCode(data?.error_code)?data.error_code:'CONNECTION_ERROR';
       if (code==='AUTH_INVALID' || code==='AUTH_REVOKED' || code==='AUTH_EXPIRED') {
         const mark=this.config.onAccessRejected || ((state: 'invalid'|'revoked') => require('../../services/betaCredentialStore').betaCredentialStore.markInvalid(state));
-        await mark(code==='AUTH_REVOKED'?'revoked':'invalid');
+        // Firebase/account rejection must not invalidate the independent installation credential.
+        if(!accountGatewayHeaders(this.session))await mark(code==='AUTH_REVOKED'?'revoked':'invalid');
       }
       throw new GatewayError(code,typeof data?.request_id==='string' && /^gw_[a-f0-9-]{36}$/.test(data.request_id)?data.request_id:undefined);
     }
     this.assertScope();return data;
   }
   async json(path: string, request?: unknown): Promise<any> {
+    this.assertScope();
+    // Installation-only research/consent receipts cannot accept another account's data.
+    // They need their own account-scoped authority before account collection is enabled.
+    if(accountGatewayHeaders(this.session)&&!['/api/v1/access','/api/v1/generate-answer','/api/v1/analyze-practice'].includes(path))throw new GatewayError('SERVICE_NOT_READY');
     // Only credential validation carries no learning data. All other/future paths fail closed.
     const controlOnly = (path === '/api/v1/access' && request === undefined) ||
       ['/api/v1/beta/status','/api/v1/beta/consent','/api/v1/beta/withdraw','/api/v1/quality/status','/api/v1/quality/consent'].includes(path);
     if (!controlOnly) await requireCurrentDisclosure(this.config.getAcknowledgedDisclosureVersion);
     const url=this.url(path), headers=await this.headers();
+    const workflow=accountGatewayHeaders(this.session)&&path==='/api/v1/generate-answer'?'answer_generation':accountGatewayHeaders(this.session)&&path==='/api/v1/analyze-practice'?'practice_analysis':null;
     const controller=new AbortController(), timer=setTimeout(() => controller.abort(),this.config.timeoutMs??90000);
     const remove=this.session?.onInvalidate(()=>controller.abort());
     try {
       this.assertScope();
-      const res=await fetch(url,{method:request===undefined?'GET':'POST',headers:{...headers,'Content-Type':'application/json'},body:request===undefined?undefined:JSON.stringify(request),signal:controller.signal,redirect:'error'});
+      const res=await fetch(url,{method:request===undefined?'GET':'POST',headers:{...headers,'Content-Type':'application/json',...(workflow?{'X-Verory-AI-Workflow':workflow}:{})},body:request===undefined?undefined:JSON.stringify(request),signal:controller.signal,redirect:'error'});
       this.assertScope();return await this.decode(res.status,await res.text());
     } catch (error) { this.session?.assertActive();if (error instanceof GatewayError) throw error; throw new GatewayError(controller.signal.aborted?'REQUEST_TIMEOUT':'CONNECTION_ERROR'); }
     finally { remove?.();clearTimeout(timer); }
   }
   async upload(path: string, uri: string, parameters: Record<string,string>, mimeType: string): Promise<any> {
+    this.assertScope();
+    if(accountGatewayHeaders(this.session)&&path!=='/api/v1/transcribe')throw new GatewayError('SERVICE_NOT_READY');
     await requireCurrentDisclosure(this.config.getAcknowledgedDisclosureVersion);
     const url=this.url(path), headers=await this.headers(); // Before opening native file/upload.
+    const workflow=accountGatewayHeaders(this.session)&&path==='/api/v1/transcribe'?(parameters.submissionId?.startsWith('recall_')?'practice_analysis':'answer_generation'):null;
     let remove:(()=>void)|undefined;
     let task: any, timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -77,7 +88,7 @@ export class GatewayTransport {
       if (typeof fs.createUploadTask!=='function') throw new GatewayError('INTERNAL_ERROR');
       if(this.session)await this.session.learning.authorizeAudioUri(uri);
       this.assertScope();
-      task=fs.createUploadTask(url,uri,{httpMethod:'POST',uploadType:1,fieldName:'file',mimeType,headers,parameters,sessionType:0});
+      task=fs.createUploadTask(url,uri,{httpMethod:'POST',uploadType:1,fieldName:'file',mimeType,headers:{...headers,...(workflow?{'X-Verory-AI-Workflow':workflow}:{})},parameters,sessionType:0});
       this.assertScope();
       remove=this.session?.onInvalidate(()=>task.cancelAsync());
       const result: any=await Promise.race([task.uploadAsync(),new Promise((_,reject) => {

@@ -17,6 +17,7 @@ export class AccountCommerceClient implements BillingAccountClient {
   }
   async connect(){const p=await this.auth.exchange();this.vault.assertActive();this.sessionId=p.account.session.sessionId;this.ready=true;}
   sessionKey(){try{this.vault.assertActive();return this.ready?this.sessionId:null;}catch{return null;}}
+  async gatewayHeaders(){if(!this.sessionKey())throw Error('ACCOUNT_REQUIRED');return this.auth.headers();}
   async request<T>(path:'/api/v1/billing/status'|'/api/v1/billing/verify',body?:{purchaseToken:string}):Promise<T>{return this.json(path,body);}
   async allowance():Promise<AllowanceView>{
     const raw=await this.json<AllowanceView>('/api/v1/billing/allowance');

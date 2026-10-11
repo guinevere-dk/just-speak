@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
+import { APP_VERSION, ANDROID_VERSION_CODE } from '../src/config/appVersion';
 import {
   BRAND_NAME,
   BRAND_PHILOSOPHY,
@@ -27,7 +28,7 @@ test('canonical VERORY identity and copy are fixed', () => {
 test('launcher, Expo config, canonical UI, disclosure, and invitation use VERORY', () => {
   const app = JSON.parse(read('app.json')).expo;
   expect(app.name).toBe('VERORY');
-  expect(app.version).toBe('1.0.0-beta.5-play.12');
+  expect(app.version).toBe(APP_VERSION);
   expect(app.android.package).toBe('com.justspeak.app');
   expect(read('android/app/src/main/res/values/strings.xml')).toContain('<string name="app_name">VERORY</string>');
   for (const path of [
@@ -45,6 +46,6 @@ test('current source contains no retired Korean brand while technical identity s
   }
   const gradle = read('android/app/build.gradle');
   expect(gradle).toContain("applicationId 'com.justspeak.app'");
-  expect(gradle).toContain('versionCode 24');
-  expect(gradle).toContain('versionName "1.0.0-beta.5-play.12"');
+  expect(gradle).toContain(`versionCode ${ANDROID_VERSION_CODE}`);
+  expect(gradle).toContain(`versionName "${APP_VERSION}"`);
 });

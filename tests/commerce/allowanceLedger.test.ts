@@ -80,10 +80,29 @@ test('expired paid period cannot add free answers in an overlapping anniversary 
   const s=open();s.enroll(p());s.reconcilePaid(p(),paid(),'renewal-1');now+=86400000;
   expect(()=>s.status(p())).toThrow('ALLOWANCE_RENEWAL_REQUIRED');now=Date.UTC(2026,1,28,12);expect(s.status(p()).remaining).toBe(3);
 });
+test('resubscription includes free usage after the prior paid period ended instead of adding 33 on top',()=>{
+  const s=open();s.enroll(p());spend(s,1);s.reconcilePaid(p(),paid(),'renewal-1');
+  now=Date.UTC(2026,1,28,12);expect(s.status(p()).remaining).toBe(3);spend(s,2);spend(s,3);
+  s.reconcilePaid(p(),paid(),'renewal-2');expect(s.status(p())).toMatchObject({plan:'paid',total:33,remaining:31});
+  s.reconcilePaid(p(),paid(),'renewal-2');expect(s.status(p()).remaining).toBe(31);
+});
 test('reject foreign/learning database and cross-directory targets before schema mutation',()=>{
   const file=join(root,'allowances.sqlite'),db=new Database(file);db.exec('CREATE TABLE learning(note TEXT)');db.close();
   expect(()=>open()).toThrow('NOT_ALLOWANCE_DATABASE');const check=new Database(file);expect(check.pragma('user_version',{simple:true})).toBe(0);check.close();
   expect(()=>new SqliteAllowanceLedger(join(root,'..','allowances.sqlite'),root)).toThrow('INVALID_ALLOWANCE_PATH');
+});
+test('only an exact owned v1 ledger upgrades; balances and committed receipts survive v2 migration',()=>{
+  const s=open();s.enroll(p());spend(s,1);s.close();stores=[];
+  const db=new Database(join(root,'allowances.sqlite'));db.exec('DROP TABLE allowance_revocations');db.pragma('user_version=1');db.close();
+  const migrated=open();expect(migrated.status(p()).remaining).toBe(2);
+  expect(migrated.reserve(p(),'job-1',hash)).toMatchObject({kind:'replay',state:'committed',resultId:receipt(1)});
+  const check=new Database(join(root,'allowances.sqlite'),{readonly:true});expect(check.pragma('user_version',{simple:true})).toBe(2);check.close();
+});
+test('altered v1 schema is rejected without migrating or changing its rows',()=>{
+  const s=open();s.enroll(p());spend(s,1);s.close();stores=[];
+  const file=join(root,'allowances.sqlite'),db=new Database(file);db.exec('DROP TABLE allowance_revocations; CREATE TABLE unexpected(private TEXT)');db.pragma('user_version=1');db.close();
+  expect(()=>open()).toThrow('NOT_ALLOWANCE_DATABASE');const check=new Database(file);
+  expect(check.pragma('user_version',{simple:true})).toBe(1);expect(check.prepare('SELECT available FROM allowance_periods').get()).toEqual({available:2});check.close();
 });
 test('exhaustion copy shows balance, renewal timezone and no automatic extra charge',()=>{
   const copy=allowanceCopy({plan:'free',total:3,remaining:0,renewsAtMs:now,exhausted:true});

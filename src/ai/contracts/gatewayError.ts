@@ -1,5 +1,11 @@
 /** Public wire contract. Never put provider/SQL messages in this envelope. */
 export const GATEWAY_ERRORS = {
+  ACCOUNT_ALLOWANCE_EXHAUSTED: [429, false, '이번 이용 횟수를 모두 사용했어요. 설정에서 잔여 횟수·갱신일·구독을 확인해 주세요.'],
+  ACCOUNT_RESULT_PENDING: [409, false, '이 요청의 처리 결과를 확인 중이에요. 중복 실행하지 않고 보관된 결과를 확인합니다.'],
+  ACCOUNT_RESULT_FAILED: [409, false, '이 요청은 완료되지 않았어요. 새 요청으로 다시 시작해 주세요.'],
+  ACCOUNT_RESULT_CONFLICT: [409, false, '이 요청의 내용이나 계정 세션이 변경되었어요.'],
+  ACCOUNT_RESULT_EXPIRED: [410, false, '서버의 결과 보관 기간이 끝났어요. 기기에 저장된 기록은 계속 볼 수 있어요.'],
+  ACCOUNT_PURCHASE_REVOKED: [403, false, '구독 권한을 확인할 수 없어요. 설정에서 구매 상태를 확인해 주세요.'],
   BETA_CONSENT_REQUIRED: [403, false, '설정에서 베타 테스트 참여 안내에 동의해 주세요.'],
   BETA_QUOTA_EXHAUSTED: [429, false, '이번 베타에서 제공된 AI 피드백 50회를 모두 사용했어요. 저장된 노트와 연습은 계속 이용할 수 있어요.'],
   BETA_COMPLETION_PENDING: [409, false, '저장된 답변의 완료 확인이 필요해요. 답변노트를 연 뒤 다시 시도해 주세요.'],

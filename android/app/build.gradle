@@ -99,14 +99,16 @@ android {
         applicationId 'com.justspeak.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 24
-        versionName "1.0.0-beta.5-play.12"
+        versionCode 25
+        versionName "1.0.0-beta.5-dev.accounts.1"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
     signingConfigs {
         debug {
-            storeFile file('debug.keystore')
+            // A directly authorized existing key can sign a data-preserving local update.
+            // Never copy a user's keystore into the checkout or alter Play signing.
+            storeFile file(findProperty('veroryDebugKeystoreFile') ?: 'debug.keystore')
             storePassword 'android'
             keyAlias 'androiddebugkey'
             keyPassword 'android'
