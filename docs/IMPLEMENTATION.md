@@ -1,5 +1,9 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## Practice policy preserved; allowance scope correction — 2026-10-11
+
+No production code change. Product allowance covers successful new-answer AI feedback; repeated reading/speaking remains local, free and non-AI. Prior wording including recall analysis in the 33-use product was withdrawn; unused legacy/generic branches are not product activation. Synthetic bound free/paid accounts at zero AI balance still complete 10 reads + 2 speaking with no fetch/auth/allowance calls, no extra debit and no analysis rows. Typecheck PASS; related 7 suites/73 PASS; full offline 122 suites/1496 PASS/2 online-only skips/0 failures. Existing successful-order renewal, expiry-extension and duplicate-RTDN protections verified. [Policy correction and evidence](VERORY_PRACTICE_POLICY_CHECK_2026-10-11.md).
+
 ## Account activation follow-up and preservation QA — 2026-10-11
 
 Bound-account speaking allowance/preflight now replaces installation beta calls for signed-in scopes; server also rejects account headers on installation research/consent routes. Gates remain disabled. Latest standalone same-signer Flip5 v25 update, native version capture and cold relaunch PASS; 7 note cards and 6 visible vocabulary rows reconfirmed without exporting private content. Whole offline Jest: 121 suites / 1493 passed / 2 intentional online skips / 0 failed; typecheck and offline Android build PASS. Library save confirmed. Read-only Firebase/SA/RTDN inventory and exact current/unknown/missing activation matrix are recorded; provider reads returned 403 and were not retried. New account participation flow remains a launch blocker; no automatic consent or safety bypass. [Current activation matrix and evidence](VERORY_ACCOUNT_ACTIVATION_MATRIX_2026-10-11.md).

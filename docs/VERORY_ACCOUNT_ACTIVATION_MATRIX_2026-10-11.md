@@ -55,7 +55,9 @@
 
 현재 무료 기간에서 2회를 쓴 뒤 유료로 업그레이드하면 **31/33회**가 남는다. 실제 성공 order ID + purchase reference의 해시가 새 유료 기간을 식별한다. 새 갱신은 한 번만 새 33회를 부여하고 restore/중복 알림/grace 만료 연장만으로 다시 지급하지 않는다. 유료 만료 뒤 새 무료 기간에서 사용한 횟수도 재구독 시 공제한다. 만료 시 겹치는 무료 anniversary 구간에서는 무료 3회를 즉시 추가하지 않으며 다음 eligible 경계부터 적용한다. 불확실한 pending 작업이 있으면 업그레이드를 차단한다.
 
-확정할 선택은 UTC 가입일 기준 대 한국 calendar 월, 유료 만료 후 겹침 처리, 불확실 작업 수동 조정 UX, 총 33회에 answer-generation과 recall-analysis가 함께 포함되는 설명, supported resubscribe 범위다. linked replacement token/Play-center 외부 resubscribe/prepaid/installments/offer는 현재 fail closed다. 네트워크가 없거나 Publisher paid 검증이 신선하지 않으면 유료 권한을 허용하지 않으며, 임의 추가 결제·무제한 제공은 없다.
+현재 제품의 무료 3회/유료 총 33회 이용 단위는 **신규 답변 AI 피드백 성공**이다. 기존 읽기·다시 말하기·반복 연습은 **AI 호출 없이 무료이며 추가 차감이 없다**. 이전 보고에서 recall-analysis까지 33회 상품 범위에 포함한다고 쓴 것은 잘못된 설명이며 철회한다. 미사용 legacy recall service와 미장착 범용 서버 factory의 분석 분기는 제품의 연습 화면에 연결되지 않았고, 상품 기능으로 승인되거나 활성화되지 않았다.
+
+확정할 선택은 UTC 가입일 기준 대 한국 calendar 월, 유료 만료 후 겹침 처리, 불확실 작업 수동 조정 UX, supported resubscribe 범위다. Practice AI 추가는 이번 로그인·구독 개발 승인 범위가 아니다. linked replacement token/Play-center 외부 resubscribe/prepaid/installments/offer는 현재 fail closed다. 네트워크가 없거나 Publisher paid 검증이 신선하지 않으면 유료 권한을 허용하지 않으며, 임의 추가 결제·무제한 제공은 없다.
 
 ## 가장 작은 다음 승인 단위
 

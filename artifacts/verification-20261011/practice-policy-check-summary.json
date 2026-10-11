@@ -1,0 +1,47 @@
+{
+  "checkedAt": "2026-10-11T08:38:00.166Z",
+  "productionCodeRevision": "633e7ec1a7620e6efecc7c5b2dceec331164ef02",
+  "productionChanges": [],
+  "productUnit": "successful new-answer AI feedback",
+  "practicePolicy": "NO AI; local repeated reading/speaking is free and never spends allowance",
+  "genericLegacyRecall": "unwired to shipped features; unmounted server factory branch and synthetic tests only; not a subscription feature",
+  "typecheck": "PASS",
+  "focused": {
+    "suites": 7,
+    "passed": 73,
+    "failed": 0,
+    "rawJsonSha256": "1f6c56088e1f0c34e32ec37e3fb079d81c07d4aa0224b28f6e1e56161419876b"
+  },
+  "full": {
+    "suites": 122,
+    "passed": 1496,
+    "failed": 0,
+    "skipped": 2,
+    "rawJsonSha256": "0e72985ba1ba1d76863cdf4391189cf9aa67fa3fc295c9cad12f632ff3c9071f"
+  },
+  "addedCases": [
+    "free account at zero allowance: local 10 reads + 2 speaking, duplicate-save idempotency, fetch/allowance/auth calls zero, ledger unchanged, analyses zero",
+    "paid account at zero allowance: same preservation checks",
+    "all shipped practice/history feature sources have no legacy recall AI/provider/allowance preflight imports or calls"
+  ],
+  "renewal": {
+    "identity": "sha256(JSON([purchaseReference(token), lineItems[0].latestSuccessfulOrderId]))",
+    "preconditions": [
+      "server account session verified/revalidated",
+      "matching obfuscated account binding",
+      "approved singleton product/base plan",
+      "eligible active/canceled/grace and unexpired fresh evidence"
+    ],
+    "notRenewalIdentity": [
+      "expiryTime",
+      "RTDN messageId/type/eventTime",
+      "top-level latestOrderId"
+    ],
+    "pending": "purchase PENDING/PENDING_PURCHASE_CANCELED/unknown is not eligible; acknowledgement pending after verified successful purchase is distinct",
+    "validation": "existing synthetic Publisher/ledger/HTTP/RTDN tests passed; no actual Play failed payment tested"
+  },
+  "noNewExternalSetup": true,
+  "noPaidCalls": true,
+  "noReinstall": true,
+  "activation": "still gated; previous authority/product/privacy blockers remain"
+}
