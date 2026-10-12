@@ -1,0 +1,83 @@
+{
+  "sourceRevision": "e8922724baa6fc1c4f31ec099c216f7ff8c63aea",
+  "packages": [
+    {
+      "kind": "unsigned-internal-aab",
+      "sourceRevision": "e8922724baa6fc1c4f31ec099c216f7ff8c63aea",
+      "path": ".local-beta/internal-play-canary/unsigned-preview/VERORY-internal-code32-unconfirmed-e892272.aab",
+      "sha256": "886827e1780cc68de18408e817438379f11ec2b654344f8de1ccb57558dcf34b",
+      "bytes": 25742557,
+      "zipSignatureEntryCount": 0,
+      "uploadReady": false,
+      "installed": false,
+      "versionCode": 32,
+      "versionCollisionVerified": false,
+      "unsignedPreview": true
+    },
+    {
+      "kind": "unsigned-internal-apk",
+      "sourceRevision": "e8922724baa6fc1c4f31ec099c216f7ff8c63aea",
+      "path": ".local-beta/internal-play-canary/unsigned-preview/VERORY-internal-code32-unconfirmed-e892272.apk",
+      "sha256": "25f86f5c1fc5570ccdcb059a1313065bbc048a1d240aa57f41d070ff0754b780",
+      "bytes": 34835896,
+      "zipSignatureEntryCount": 0,
+      "uploadReady": false,
+      "installed": false,
+      "versionCode": 32,
+      "versionCollisionVerified": false,
+      "unsignedPreview": true
+    },
+    {
+      "kind": "repaired-debug-apk",
+      "sourceRevision": "e8922724baa6fc1c4f31ec099c216f7ff8c63aea",
+      "path": ".local-beta/internal-play-canary/debug-canary/VERORY-debug-canary-v32-e892272.apk",
+      "sha256": "74f0ea96668b2587af63c32be61620e8eaf2987646dbeb16f9aa7c0e60c10624",
+      "bytes": 60573715,
+      "zipSignatureEntryCount": 0,
+      "uploadReady": false,
+      "installed": false,
+      "versionCode": 32,
+      "versionCollisionVerified": false,
+      "unsignedPreview": false,
+      "apkSignatureVerified": true,
+      "certificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c"
+    }
+  ],
+  "securityPatternFindings": [],
+  "clientApiKeyExpectedInNativeResources": true,
+  "actualPlayUploadCredentialsRead": false,
+  "actualPlayProofVerified": false,
+  "deviceUiCaptured": false,
+  "deviceChanged": false,
+  "serverSourceChanged": false,
+  "validation": {
+    "typecheck": "PASS",
+    "offlineSuites": 137,
+    "offlineTestsPassed": 1627,
+    "intentionalOnlineSkips": 2,
+    "failed": 0,
+    "gradleDefaultReleaseClosed": "PASS",
+    "gradleNegativeCombinationsPassed": 5,
+    "wrapperSyntheticProcessTestsPassed": 3,
+    "internalReleasePackaging": "PASS 37s",
+    "repairedDebugPackaging": "PASS 37s",
+    "explicitVersionMetadataOverride": "PASS: test-only33 reaches BuildConfig and manifest; Console collision unconfirmed; preview32 package unchanged"
+  },
+  "nativeInternalRelease": {
+    "debuggable": false,
+    "canary": true,
+    "auth": true,
+    "vault": true,
+    "google": true,
+    "package": "com.justspeak.app",
+    "versionName": "1.0.0-beta.5-dev.canary.1.internal-play.preview"
+  },
+  "repairedDebugSignerSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+  "supersededDebugSha256": "02f2c3dd345aeb15cd1cbcbb5759dcfb4ef8b91d91e10673ff4ffed1c4ced28c",
+  "remaining": [
+    "Console versionCode collision check",
+    "existing owner DPAPI signing access untested; documented v24 flow reused",
+    "safe approved Play-signed install path preserving Flip5 Debug records",
+    "existing service host/disk/exact owner and strict session hashes"
+  ]
+}
