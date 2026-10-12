@@ -4,7 +4,8 @@ import {readFileSync,existsSync} from 'fs';import {createHash} from 'crypto';
 import {vaultFixture} from './fixture';import {VaultAccountController} from '../../src/accounts/vaultAccountController';
 import type {AuthProvider,AuthenticatedAccount} from '../../src/accounts/authProvider';
 import {AccountServerConnection} from '../../src/accounts/accountServerConnection';
-import {accountGatewayHeaders} from '../../src/accounts/gatewaySession';
+import {accountGatewayHeaders,activateGatewaySession} from '../../src/accounts/gatewaySession';
+import {ensureSpeakingAllowance} from '../../src/services/speakingAllowanceService';
 import {GatewayTransport} from '../../src/ai/adapters/gatewayTransport';
 import {BetaStore} from '../../src/server/betaStore';import {mockSafetyConfig} from '../../src/server/betaConfig';
 import {createGatewayServer,mockBetaUpstream} from '../../src/server/gatewayServer';
@@ -44,8 +45,8 @@ const start=async(paid=false,ai=false,staging=false,canary=false)=>{
   server=staging?createStagingFreeOnlyServer({store:beta,safety:config,accounts:service,participation,allowances:ledger,playIntegrityVerifier:{decode:async()=>{throw Error('synthetic-unused-verdict');}},now:()=>now,isReady:()=>stagingReady,onLog:()=>{}})
     :createGatewayServer({upstreamMode:'mock',store:beta,safety:config,...parts,onLog:()=>{},mockUpstream:(...args)=>upstream(...args)});base=await listenLocalHttp(server);
 };
-const connect=(requestTimeoutMs?:number)=>{connection=new AccountServerConnection(controller.snapshot().session!,controller.snapshot().account!,{
-  baseUrl:origin+'/',getInstallToken:async()=>install,getIdToken:()=>controller.getIdToken(true),newRequestId:()=> 'areq_'+randomUUID(),now:()=>now,fetch:fetcher,requestTimeoutMs});return connection;};
+const connect=(requestTimeoutMs?:number,connectionOnly=false)=>{connection=new AccountServerConnection(controller.snapshot().session!,controller.snapshot().account!,{
+  baseUrl:origin+'/',getInstallToken:async()=>install,getIdToken:()=>controller.getIdToken(true),newRequestId:()=> 'areq_'+randomUUID(),now:()=>now,fetch:fetcher,requestTimeoutMs,connectionOnly});return connection;};
 beforeEach(async()=>{
   f=await vaultFixture();now=Date.now();current=null;next=a;verifyEmail=true;stagingReady=true;providerState='SUBSCRIPTION_STATE_ACTIVE';order='fixture-order-1';bindings=new Map();
   const auth:AuthProvider={configured:async()=>true,current:async()=>current,signInGoogle:async()=>current=next,signInEmail:async()=>current=next,
@@ -71,7 +72,22 @@ beforeEach(async()=>{
   fetcher=jest.fn(async(url:string,opts:RequestInit)=>{expect(new URL(url).origin).toBe(origin);const response=await fetch(base+new URL(url).pathname,opts);
     if(url.endsWith('/account/session')&&response.ok){const value=await response.clone().json();bindings.set(value.principal.account.identity.subject,value.principal.obfuscatedAccountId);}return response;});await start();
 });
-afterEach(async()=>{connection?.dispose();connection=undefined;controller.dispose();await stop();canaryStores?.ledger.close();canaryStores?.participation.close();canaryStores?.accounts.close();canaryStores=undefined;results.close();subscriptions.close();ledger.close();participation.close();accounts.close();beta.close();f.close();});
+afterEach(async()=>{activateGatewaySession(null);connection?.dispose();connection=undefined;controller.dispose();await stop();canaryStores?.ledger.close();canaryStores?.participation.close();canaryStores?.accounts.close();canaryStores=undefined;results.close();subscriptions.close();ledger.close();participation.close();accounts.close();beta.close();f.close();});
+
+test('connection-only canary shows verified free3 but rejects AI/upload before token lookup, disclosure or network',async()=>{
+  await stop();await start(false,false,false,true);const before=await f.snapshot(),audio=f.hash();
+  const vault=controller.snapshot().session!;activateGatewaySession(vault);
+  const c=connect(undefined,true);await c.connect();await c.accept(c.snapshot().service!.version);
+  expect(c.snapshot()).toMatchObject({phase:'ready',allowance:{total:3,remaining:3}});
+  expect(accountGatewayHeaders(vault)).toBeUndefined();
+  const token=jest.fn(async()=>install),disclosure=jest.fn(async()=>1),transport=new GatewayTransport({session:vault,gatewayBaseUrl:origin,getAccessToken:token,getAcknowledgedDisclosureVersion:disclosure});
+  const count=fetcher.mock.calls.length;
+  await expect(ensureSpeakingAllowance()).rejects.toMatchObject({code:'SERVICE_NOT_READY'});
+  await expect(transport.json('/api/v1/generate-answer',betaGenerationInput())).rejects.toMatchObject({code:'SERVICE_NOT_READY'});
+  await expect(transport.upload('/api/v1/transcribe','file:///synthetic-not-opened.m4a',{},'audio/mp4')).rejects.toMatchObject({code:'SERVICE_NOT_READY'});
+  expect(token).not.toHaveBeenCalled();expect(disclosure).not.toHaveBeenCalled();expect(fetcher).toHaveBeenCalledTimes(count);expect(upstream).not.toHaveBeenCalled();
+  expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(audio);
+});
 
 test('v30 auto-owned local records stay intact; free-only server connects without Publisher, requires consent, and coalesces duplicate callbacks',async()=>{
   const before=await f.snapshot(),hash=f.hash(),c=connect();await Promise.all([c.connect(),c.connect()]);

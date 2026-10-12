@@ -14,7 +14,7 @@ export const canaryIdentityHash=(identity:Pick<VerifiedFirebaseIdentity,'issuer'
 export const canaryInstallHash=(proof:Pick<AccountInstallProof,'sessionId'>)=>createHash('sha256').update(proof.sessionId).digest('hex');
 const hashes=(raw:string|undefined)=>{
   let list:unknown;try{list=JSON.parse(raw??'');}catch{throw Error('CANARY_CONFIGURATION_INVALID');}
-  if(!Array.isArray(list)||list.length<1||list.length>2||list.some(v=>typeof v!=='string'||!/^([a-f0-9]{64})$/.test(v))||new Set(list).size!==list.length)throw Error('CANARY_CONFIGURATION_INVALID');
+  if(!Array.isArray(list)||list.length!==1||list.some(v=>typeof v!=='string'||!/^([a-f0-9]{64})$/.test(v)))throw Error('CANARY_CONFIGURATION_INVALID');
   return Object.freeze([...list]) as readonly string[];
 };
 /** Metadata only. Disabled means no credential/store/native/network work. */
@@ -33,7 +33,7 @@ export function readAccountCanaryConfig(env:Readonly<Record<string,string|undefi
 export function createAccountCanaryComposition(deps:{store:SqliteAccountStore;verifier:FirebaseTokenVerifier;installProof:(header?:string)=>AccountInstallProof;
   participation:SqliteAccountServiceParticipation;allowances:SqliteAllowanceLedger;identities:readonly string[];installs:readonly string[];now?:()=>number}){
   const identities=new Set(deps.identities),installs=new Set(deps.installs);
-  if(!identities.size||identities.size>2||!installs.size||installs.size>2)throw Error('CANARY_CONFIGURATION_INVALID');
+  if(deps.identities.length!==1||deps.installs.length!==1||identities.size!==1||installs.size!==1)throw Error('CANARY_CONFIGURATION_INVALID');
   const verify:FirebaseTokenVerifier={verify:async raw=>{const identity=await deps.verifier.verify(raw);
     if(identity.issuer!=='https://securetoken.google.com/verory'||!identities.has(canaryIdentityHash(identity)))throw new GatewayError('AUTH_INVALID');return identity;}};
   const installProof=(header?:string)=>{const proof=deps.installProof(header);

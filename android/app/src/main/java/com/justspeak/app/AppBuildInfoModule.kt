@@ -17,7 +17,8 @@ class AppBuildInfoModule(private val context: ReactApplicationContext) : ReactCo
     "versionCode" to BuildConfig.VERSION_CODE,
     "isDebugBuild" to BuildConfig.DEBUG,
     "developmentAccountVaultEnabled" to developmentFlag("verory_account_vault_enabled"),
-    "developmentGoogleAuthEnabled" to developmentFlag("verory_google_auth_enabled")
+    "developmentGoogleAuthEnabled" to developmentFlag("verory_google_auth_enabled"),
+    "developmentAccountCanaryEnabled" to developmentFlag("verory_account_canary_enabled")
   )
   @ReactMethod fun accountRequestId(promise: Promise) { promise.resolve("areq_" + UUID.randomUUID().toString()) }
 }

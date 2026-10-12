@@ -14,8 +14,10 @@ export class AccountServerConnection {
   readonly client:AccountCommerceClient;
   #state:AccountServerState={phase:'idle',service:null,allowance:null};
   #listeners=new Set<()=>void>();#closed=false;#pending:Promise<void>|null=null;#unbind:(()=>void)|undefined;#remove:()=>void;
-  constructor(private readonly vault:VaultSession,identity:AuthenticatedAccount,deps:ServerAccountClientDependencies){
+  readonly #connectionOnly:boolean;
+  constructor(private readonly vault:VaultSession,identity:AuthenticatedAccount,deps:ServerAccountClientDependencies&{readonly connectionOnly?:boolean}){
     if(identity.emailVerified!==true)throw Error('AUTH_EMAIL_UNVERIFIED');
+    this.#connectionOnly=deps.connectionOnly===true;
     this.client=new AccountCommerceClient(vault,identity,deps);this.#remove=vault.onInvalidate(()=>this.dispose());
   }
   snapshot=()=>this.#state;
@@ -33,7 +35,9 @@ export class AccountServerConnection {
     const service=await this.client.serviceStatus();this.#assert();
     if(!service.accepted){this.#unbind?.();this.#unbind=undefined;this.#publish({phase:'consent',service,allowance:null});return;}
     const allowance=await this.client.allowance();this.#assert();
-    const previous=this.#unbind;this.#unbind=bindAccountGateway(this.vault,this.client);previous?.();this.#publish({phase:'ready',service,allowance});
+    // Free connection canary may inspect consent/allowance but must never
+    // authorize an AI transport or audio upload from the learning UI.
+    const previous=this.#unbind;this.#unbind=this.#connectionOnly?undefined:bindAccountGateway(this.vault,this.client);previous?.();this.#publish({phase:'ready',service,allowance});
   }
   connect(){return this.#operate(()=>this.#load());}
   retry(){return this.#operate(async()=>{this.#unbind?.();this.#unbind=undefined;await this.client.connect();this.#assert();await this.#load();});}

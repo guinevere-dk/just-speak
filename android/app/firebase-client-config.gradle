@@ -48,8 +48,21 @@ def veroryDevelopmentAuth = providers.gradleProperty('veroryDevelopmentAccountAu
     if (!(it in ['true', 'false'])) throw new GradleException('INVALID_DEVELOPMENT_ACCOUNT_AUTH_FLAG')
     it == 'true'
 }.orElse(false)
+def veroryDevelopmentCanary = providers.gradleProperty('veroryDevelopmentAccountCanary').map {
+    if (!(it in ['true', 'false'])) throw new GradleException('INVALID_DEVELOPMENT_ACCOUNT_CANARY_FLAG')
+    it == 'true'
+}.orElse(false)
+android.buildTypes.debug.resValue 'bool', 'verory_account_canary_enabled', veroryDevelopmentCanary.get().toString()
+android.buildTypes.release.resValue 'bool', 'verory_account_canary_enabled', 'false'
+android.buildTypes.playRelease.resValue 'bool', 'verory_account_canary_enabled', 'false'
 // Never package an enabled development configuration into any release task graph.
 gradle.taskGraph.whenReady { graph ->
+    if (veroryDevelopmentCanary.get() && !veroryDevelopmentAuth.get()) {
+        throw new GradleException('DEVELOPMENT_CANARY_REQUIRES_ACCOUNT_AUTH')
+    }
+    if (veroryDevelopmentCanary.get() && graph.allTasks.any { it.name.toLowerCase().contains('release') }) {
+        throw new GradleException('DEVELOPMENT_ACCOUNT_CANARY_REQUIRES_DEBUG_BUILD')
+    }
     if (veroryDevelopmentAuth.get() && graph.allTasks.any { it.name.toLowerCase().contains('release') }) {
         throw new GradleException('DEVELOPMENT_ACCOUNT_AUTH_REQUIRES_DEBUG_BUILD')
     }
