@@ -1,7 +1,12 @@
 param(
     [string]$KeystorePath = (Join-Path $env:USERPROFILE 'Documents\Codex\private-signing\just-speak-play\just-speak-play-upload.p12'),
     [string]$CredentialPath = (Join-Path $env:USERPROFILE 'Documents\Codex\private-signing\just-speak-play\just-speak-play-upload.password.dpapi'),
-    [ValidateSet('Build','VerifyConfig')][string]$Mode = 'Build'
+    [ValidateSet('Build','VerifyConfig')][string]$Mode = 'Build',
+    [switch]$InternalPlayCanary,
+    [int]$InternalVersionCode = 0,
+    [string]$FirebaseConfigFile,
+    [string]$NativeBuildStagingDirectory,
+    [ValidateSet('', 'arm64-v8a', 'armeabi-v7a,arm64-v8a,x86,x86_64')][string]$ReactNativeArchitectures = ''
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -14,6 +19,13 @@ $names = @('PLAY_UPLOAD_SIGNING_STORE_FILE','PLAY_UPLOAD_SIGNING_STORE_PASSWORD'
     'EXPO_NO_DOTENV','EXPO_OFFLINE','EXPO_NO_TELEMETRY','GRADLE_USER_HOME')
 foreach ($name in $names) { $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 try {
+    # Require an operator-supplied Console-checked code before reading signing
+    # inputs. The wrapper cannot establish remote version availability itself.
+    if ($Mode -eq 'Build' -and (($InternalPlayCanary -and
+        ($InternalVersionCode -lt 1 -or $InternalVersionCode -gt 2100000000 -or !$FirebaseConfigFile)) -or
+        (!$InternalPlayCanary -and ($InternalVersionCode -ne 0 -or $FirebaseConfigFile)))) {
+        throw 'Internal Play version/configuration required.'
+    }
     $repoPath = [IO.Path]::GetFullPath($repoRoot).TrimEnd('\','/') + [IO.Path]::DirectorySeparatorChar
     foreach ($path in @($KeystorePath, $CredentialPath)) {
         if (!(Test-Path -LiteralPath $path -PathType Leaf) -or
@@ -35,11 +47,20 @@ try {
     $env:EXPO_OFFLINE = '1'
     $env:EXPO_NO_TELEMETRY = '1'
     $env:GRADLE_USER_HOME = Join-Path $env:USERPROFILE '.gradle'
-    $task = if ($Mode -eq 'VerifyConfig') { ':app:verifyPlayUploadSigning' } else { ':app:bundlePlayRelease' }
-    $buildOutput = & (Join-Path $repoRoot 'android\gradlew.bat') -p (Join-Path $repoRoot 'android') $task --offline --no-daemon --no-configuration-cache --console=plain 2>&1
+    $variant = if ($InternalPlayCanary) { 'internalPlayRelease' } else { 'playRelease' }
+    $task = if ($Mode -eq 'VerifyConfig') { ':app:verifyPlayUploadSigning' } else { ':app:bundle' + $variant.Substring(0,1).ToUpperInvariant() + $variant.Substring(1) }
+    $gradleArguments = @('-p',(Join-Path $repoRoot 'android'),$task,'--offline','--no-daemon','--no-configuration-cache','--console=plain')
+    if ($InternalPlayCanary -and $Mode -eq 'Build') {
+        $gradleArguments += @('-PveroryInternalPlayAccountCanary=true',
+            ('-PveroryInternalPlayVersionCode=' + $InternalVersionCode),
+            ('-PveroryFirebaseConfigFile=' + $FirebaseConfigFile))
+    }
+    if ($NativeBuildStagingDirectory) { $gradleArguments += '-PveroryNativeBuildStagingDirectory=' + $NativeBuildStagingDirectory }
+    if ($ReactNativeArchitectures) { $gradleArguments += '-PreactNativeArchitectures=' + $ReactNativeArchitectures }
+    $buildOutput = & (Join-Path $repoRoot 'android\gradlew.bat') @gradleArguments 2>&1
     $buildExit = $LASTEXITCODE
     $safeLog = (($buildOutput | ForEach-Object { [string]$_ }) -join [Environment]::NewLine).Replace($plain, '[REDACTED]')
-    $logDir = Join-Path $repoRoot '.local-beta\09b-a\play-aab'
+    $logDir = Join-Path $repoRoot $(if ($InternalPlayCanary) { '.local-beta\internal-play-canary\signed' } else { '.local-beta\09b-a\play-aab' })
     New-Item -ItemType Directory -Force -Path $logDir | Out-Null
     [IO.File]::WriteAllText((Join-Path $logDir 'gradle-redacted.log'), $safeLog)
     if ($buildExit -ne 0) { throw 'Play bundle build rejected.' }
@@ -55,7 +76,7 @@ try {
         return
     }
 
-    $bundle = Join-Path $repoRoot 'android\app\build\outputs\bundle\playRelease\app-playRelease.aab'
+    $bundle = Join-Path $repoRoot ('android\app\build\outputs\bundle\' + $variant + '\app-' + $variant + '.aab')
     if (!(Test-Path -LiteralPath $bundle -PathType Leaf)) { throw 'Play bundle missing.' }
     $jdkBin = Split-Path -Parent (Get-Command java.exe -ErrorAction Stop).Source
     $jarVerify = & (Join-Path $jdkBin 'jarsigner.exe') -verify $bundle 2>&1
@@ -68,7 +89,8 @@ try {
 
     # AGP's bundle input manifest is the authoritative source used to produce the
     # binary manifest in this exact AAB. Play independently revalidates it on upload.
-    $manifestPath = Join-Path $repoRoot 'android\app\build\intermediates\merged_manifests\playRelease\processPlayReleaseManifest\AndroidManifest.xml'
+    $capitalVariant = $variant.Substring(0,1).ToUpperInvariant() + $variant.Substring(1)
+    $manifestPath = Join-Path $repoRoot ('android\app\build\intermediates\merged_manifests\' + $variant + '\process' + $capitalVariant + 'Manifest\AndroidManifest.xml')
     if (!(Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw 'Bundle manifest unavailable.' }
     $manifest = Get-Content -Raw -LiteralPath $manifestPath
     $package = [regex]::Match($manifest, '<manifest[\s\S]*?\bpackage="([^"]+)"').Groups[1].Value
@@ -77,6 +99,7 @@ try {
     $gradleText = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'android\app\build.gradle')
     $expectedCode = [regex]::Match($gradleText, 'versionCode\s+(\d+)').Groups[1].Value
     $expectedVersion = [regex]::Match($gradleText, 'versionName\s+"([^"]+)"').Groups[1].Value
+    if ($InternalPlayCanary) { $expectedCode = [string]$InternalVersionCode; $expectedVersion += '.internal-play.canary' }
     if ($package -ne $policy.applicationId -or $versionCode -ne $expectedCode -or $versionName -ne $expectedVersion -or
         $manifest -match 'android:debuggable="true"') {
         throw 'Bundle package, version, or debuggable state mismatch.'
@@ -90,6 +113,9 @@ try {
         sha256 = (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash
         uploadCertificateSha256 = $fingerprint
         debuggable = $false
+        internalPlayCanary = [bool]$InternalPlayCanary
+        consoleVersionConflictVerifiedByThisScript = $false
+        sourceRevision = (& git -C $repoRoot rev-parse HEAD)
     }
     $identity | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $logDir 'identity.json') -Encoding utf8
     $identity | ConvertTo-Json
