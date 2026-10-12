@@ -57,7 +57,11 @@ def verifyPlayUploadIdentity = {
 tasks.register('verifyPlayUploadSigning') { doLast { verifyPlayUploadIdentity() } }
 gradle.taskGraph.whenReady {
     def requested = gradle.startParameter.taskNames*.toLowerCase(Locale.ROOT)
-    if (requested.any { it.contains('playrelease') || it.endsWith('verifyplayuploadsigning') }) {
+    def unsignedInternalPreview = project.findProperty('veroryInternalPlayUnsignedPreview') == 'true'
+    // Only the dedicated unsigned preview has no signer. It cannot be uploaded;
+    // normal Play release and explicit signing verification remain unchanged.
+    if (requested.any { it.endsWith('verifyplayuploadsigning') ||
+        it.contains('playrelease') && !(it.contains('internalplayrelease') && unsignedInternalPreview) }) {
         verifyPlayUploadIdentity()
     }
 }

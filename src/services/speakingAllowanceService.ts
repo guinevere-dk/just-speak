@@ -2,9 +2,11 @@ import { accountGatewayHeaders, captureGatewayEpoch, captureGatewaySession } fro
 import { GatewayError } from '../ai/contracts/gatewayError';
 import type { AllowanceView } from '../commerce/billing/allowancePolicy';
 import { ensureBetaParticipation, getBetaParticipation } from './betaParticipationService';
+import {assertCanaryAiUnavailable} from '../config/accountCanaryBoundary';
 
 /** Display/preflight only. Every AI dispatch still requires fresh server authority. */
 export async function getSpeakingAllowance(): Promise<{remaining:number;account:AllowanceView|null}> {
+  assertCanaryAiUnavailable();
   const session=captureGatewaySession(),epoch=captureGatewayEpoch();
   const assertCurrent=()=>{session?.assertActive();if(epoch!==captureGatewayEpoch()||session!==captureGatewaySession())throw Error('VAULT_SESSION_STALE');};
   assertCurrent();
@@ -16,6 +18,7 @@ export async function getSpeakingAllowance(): Promise<{remaining:number;account:
   const beta=await getBetaParticipation();assertCurrent();return {remaining:beta.remaining,account:null};
 }
 export async function ensureSpeakingAllowance() {
+  assertCanaryAiUnavailable();
   const session=captureGatewaySession();session?.assertActive();
   if(session&&session.snapshot.ownerKey!=='guest') {
     const value=await getSpeakingAllowance();

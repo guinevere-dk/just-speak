@@ -1,6 +1,6 @@
 import { createConsentedToken, betaGenerationInput } from '../helpers/closedBeta';
 jest.mock('expo-file-system/legacy',() => ({createUploadTask:jest.fn()}));
-jest.mock('react-native',() => ({NativeModules:{BetaCredentials:{getToken:jest.fn(),getStatus:jest.fn(),saveToken:jest.fn(),markInvalid:jest.fn(),clearToken:jest.fn()}}}));
+jest.mock('react-native',() => ({Platform:{OS:'android'},NativeModules:{BetaCredentials:{getToken:jest.fn(),getStatus:jest.fn(),saveToken:jest.fn(),markInvalid:jest.fn(),clearToken:jest.fn()}}}));
 import { randomBytes } from 'crypto';
 import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';

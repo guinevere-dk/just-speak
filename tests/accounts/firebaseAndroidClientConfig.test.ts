@@ -119,6 +119,30 @@ test('Google debug opt-in uses only an already validated existing Web OAuth clie
   writeClientResources({repositoryRoot,configFile:input,developmentAuth:true,buildType:'debug'});
   expect(readFileSync(output,'utf8')).toContain('<bool name="verory_google_auth_enabled">true</bool>');
 });
+test('only explicit internal Play variant activates Google/vault and reverting to ordinary release clears all gates',()=>{
+  const value=config();value.client[0].oauth_client=[{client_type:3,client_id:'123-existing.apps.googleusercontent.com'}];
+  writeFileSync(input,JSON.stringify(value));
+  expect(writeClientResources({repositoryRoot,configFile:input,internalPlayCanary:true,buildType:'internalPlayRelease'}))
+    .toEqual({configured:true,activationEnabled:true});
+  expect(readFileSync(output,'utf8')).toContain('<bool name="verory_google_auth_enabled">true</bool>');
+  writeClientResources({repositoryRoot,configFile:input,buildType:'release'});
+  const xml=readFileSync(output,'utf8');for(const gate of ['auth','account_vault','google_auth'])
+    expect(xml).toContain(`<bool name="verory_${gate}_enabled">false</bool>`);
+});
+test.each([
+  {internalPlayCanary:true,buildType:'debug',hasConfig:true},
+  {internalPlayCanary:true,buildType:'release',hasConfig:true},
+  {internalPlayCanary:true,buildType:'internalPlayRelease'},
+  {internalPlayCanary:'true',buildType:'internalPlayRelease',hasConfig:true},
+  {internalPlayCanary:true,developmentAuth:true,buildType:'internalPlayRelease',hasConfig:true},
+])('internal opt-in cannot mix variants, strings, missing configuration or Debug auth: %j',options=>{
+  expect(()=>writeClientResources({repositoryRoot,...options,...(options.hasConfig?{configFile:input}:{})}))
+    .toThrow('FIREBASE_CLIENT_CONFIG_INVALID');expect(existsSync(output)).toBe(false);
+});
+test('internal Play missing existing Web client fails before writing resources',()=>{
+  expect(()=>writeClientResources({repositoryRoot,configFile:input,internalPlayCanary:true,buildType:'internalPlayRelease'}))
+    .toThrow('FIREBASE_CLIENT_CONFIG_INVALID');expect(existsSync(output)).toBe(false);
+});
 test.each([
   {developmentAuth:true}, {developmentAuth:true,buildType:'debug'},
   {developmentAuth:'true',buildType:'debug',hasConfig:true},

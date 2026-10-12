@@ -1,0 +1,39 @@
+// A separate internal-test variant; ordinary release/playRelease stay closed.
+def strictFlag = { String name -> providers.gradleProperty(name).map {
+    if (!(it in ['true', 'false'])) throw new GradleException('INVALID_INTERNAL_PLAY_CANARY_FLAG')
+    it == 'true'
+}.orElse(false) }
+def internalCanary = strictFlag('veroryInternalPlayAccountCanary')
+def unsignedPreview = strictFlag('veroryInternalPlayUnsignedPreview')
+def candidateCode = providers.gradleProperty('veroryInternalPlayVersionCode').map {
+    if (!(it ==~ /[1-9][0-9]{0,9}/) || it.toLong() > 2100000000L) throw new GradleException('INVALID_INTERNAL_PLAY_VERSION_CODE')
+    it.toInteger()
+}
+android.defaultConfig.buildConfigField 'boolean', 'VERORY_INTERNAL_PLAY_ACCOUNT_CANARY', 'false'
+android.buildTypes.create('internalPlayRelease') {
+    initWith android.buildTypes.playRelease
+    matchingFallbacks = ['playRelease', 'release']
+    signingConfig = unsignedPreview.get() ? null : android.signingConfigs.playUpload
+    buildConfigField 'boolean', 'VERORY_INTERNAL_PLAY_ACCOUNT_CANARY', internalCanary.get().toString()
+    resValue 'bool', 'verory_internal_play_account_canary_enabled', internalCanary.get().toString()
+    versionNameSuffix = unsignedPreview.get() ? '.internal-play.preview' : '.internal-play.canary'
+}
+for (name in ['debug', 'release', 'playRelease']) {
+    android.buildTypes.getByName(name).resValue 'bool', 'verory_internal_play_account_canary_enabled', 'false'
+}
+androidComponents.onVariants(androidComponents.selector().withBuildType('internalPlayRelease')) { variant ->
+    if (candidateCode.isPresent()) variant.outputs.each { it.versionCode.set(candidateCode.get()) }
+}
+gradle.taskGraph.whenReady { graph ->
+    def appTasks = graph.allTasks.findAll { it.project == project }*.name*.toLowerCase(Locale.ROOT)
+    def internalTasks = appTasks.any { it.contains('internalplayrelease') }
+    def otherVariants = appTasks.any { !it.contains('internalplayrelease') &&
+        (it.contains('debug') || it.contains('release')) }
+    if ((internalCanary.get() || unsignedPreview.get() || candidateCode.isPresent()) && (!internalTasks || otherVariants)) {
+        throw new GradleException('INTERNAL_PLAY_CANARY_REQUIRES_ISOLATED_VARIANT')
+    }
+    if (internalTasks && !internalCanary.get()) throw new GradleException('INTERNAL_PLAY_CANARY_EXPLICIT_OPT_IN_REQUIRED')
+    if (internalTasks && !unsignedPreview.get() && !candidateCode.isPresent()) {
+        throw new GradleException('INTERNAL_PLAY_CONSOLE_VERSION_CODE_REQUIRED')
+    }
+}

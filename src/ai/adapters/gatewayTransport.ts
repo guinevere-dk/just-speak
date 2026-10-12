@@ -2,6 +2,7 @@ import { captureGatewayEpoch, captureGatewaySession, assertGatewayAccountConfigu
 import { GatewayError, isGatewayErrorCode } from '../contracts/gatewayError';
 import { requireCurrentDisclosure } from '../../services/aiDataDisclosure';
 import { isDevelopmentLoopbackHost } from '../../config/networkHost';
+import {assertCanaryAiUnavailable} from '../../config/accountCanaryBoundary';
 export interface GatewayClientConfig {
   readonly session?:import('../../accounts/localVaultCoordinator').VaultSession;
   readonly gatewayBaseUrl: string;
@@ -16,6 +17,7 @@ export class GatewayTransport {
   private readonly epoch=captureGatewayEpoch();
   constructor(private readonly config: GatewayClientConfig) {this.session=config.session??captureGatewaySession();}
   private assertScope() {
+    assertCanaryAiUnavailable();
     if(this.epoch!==captureGatewayEpoch()||(!this.session&&captureGatewaySession()))throw Error('VAULT_SESSION_STALE');
     this.session?.assertActive();
     try{assertGatewayAccountConfigured(this.session);}catch{throw new GatewayError('SERVICE_NOT_READY');}

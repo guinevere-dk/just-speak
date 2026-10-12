@@ -36,10 +36,12 @@ function validateClientConfig(config, packageName) {
     ...(webClients.length ? { default_web_client_id: webClients[0].client_id } : {}) };
 }
 function writeClientResources({ repositoryRoot, configFile, packageName = EXPECTED.packageName, outputDirectory,
-  developmentAuth = false, buildType = 'release' }) {
+  developmentAuth = false, internalPlayCanary = false, buildType = 'release' }) {
   const root = fs.realpathSync(repositoryRoot);
   if (packageName !== EXPECTED.packageName || typeof developmentAuth !== 'boolean' ||
-    !['debug', 'release'].includes(buildType) || developmentAuth && (buildType !== 'debug' || configFile === undefined)) invalid();
+    typeof internalPlayCanary !== 'boolean' || !['debug', 'release', 'internalPlayRelease'].includes(buildType) ||
+    developmentAuth && (buildType !== 'debug' || configFile === undefined) ||
+    internalPlayCanary && (buildType !== 'internalPlayRelease' || developmentAuth || configFile === undefined)) invalid();
   let strings = {};
   if (configFile !== undefined) {
     if (typeof configFile !== 'string' || !path.isAbsolute(configFile)) invalid();
@@ -48,12 +50,14 @@ function writeClientResources({ repositoryRoot, configFile, packageName = EXPECT
     if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 65536 || within(root, canonical)) invalid();
     strings = validateClientConfig(JSON.parse(fs.readFileSync(canonical, 'utf8').replace(/^\uFEFF/, '')), packageName);
   }
+  if(internalPlayCanary&&!strings.default_web_client_id)invalid();
+  const activationEnabled=developmentAuth||internalPlayCanary;
   const escape = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const xml = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' +
-    // Owner-approved, explicit debug opt-in only; client configuration alone grants no activation.
-    `  <bool name="verory_auth_enabled">${developmentAuth}</bool>\n` +
-    `  <bool name="verory_account_vault_enabled">${developmentAuth}</bool>\n` +
-    `  <bool name="verory_google_auth_enabled">${developmentAuth && !!strings.default_web_client_id}</bool>\n` +
+    // Explicit native Debug/internal-Play opt-in; a client config alone never activates auth.
+    `  <bool name="verory_auth_enabled">${activationEnabled}</bool>\n` +
+    `  <bool name="verory_account_vault_enabled">${activationEnabled}</bool>\n` +
+    `  <bool name="verory_google_auth_enabled">${activationEnabled && !!strings.default_web_client_id}</bool>\n` +
     Object.entries(strings).map(([name, value]) => `  <string name="${name}" translatable="false">${escape(value)}</string>\n`).join('') + '</resources>\n';
   const generatedRoot = outputDirectory ?? path.join(root, 'android/app/build/generated/res/veroryFirebaseClient');
   if (typeof generatedRoot !== 'string' || !path.isAbsolute(generatedRoot) ||
@@ -82,7 +86,7 @@ function writeClientResources({ repositoryRoot, configFile, packageName = EXPECT
     try { fs.writeFileSync(pending, xml, { flag: 'wx', mode: 0o600 }); fs.renameSync(pending, output); }
     finally { if (fs.existsSync(pending)) fs.unlinkSync(pending); }
   }
-  return { configured: configFile !== undefined, activationEnabled: developmentAuth };
+  return { configured: configFile !== undefined, activationEnabled };
 }
 if (require.main === module) {
   try {
@@ -97,6 +101,10 @@ if (require.main === module) {
         options.developmentAuth = args[i + 1] === 'true';
       }
       else if (args[i] === '--build-type') options.buildType = args[i + 1];
+      else if (args[i] === '--internal-play-canary') {
+        if (!['true', 'false'].includes(args[i + 1])) invalid();
+        options.internalPlayCanary = args[i + 1] === 'true';
+      }
       else invalid();
       if (!args[i + 1]) invalid();
     }

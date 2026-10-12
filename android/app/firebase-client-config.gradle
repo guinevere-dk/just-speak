@@ -17,6 +17,7 @@ abstract class GenerateVeroryFirebaseClientResources extends DefaultTask {
     @Optional @Input abstract Property<String> getConfigPath()
     @Input abstract Property<String> getApplicationPackage()
     @Input abstract Property<Boolean> getDevelopmentAccountAuth()
+    @Input abstract Property<Boolean> getInternalPlayCanary()
     @Internal abstract DirectoryProperty getRepositoryRoot()
     @OutputDirectory abstract DirectoryProperty getOutputDirectory()
     @Inject abstract ExecOperations getExecOperations()
@@ -24,7 +25,9 @@ abstract class GenerateVeroryFirebaseClientResources extends DefaultTask {
     @TaskAction void generate() {
         def command = ['node', generatorScript.get().asFile.absolutePath,
             '--package', applicationPackage.get(), '--output-directory', outputDirectory.get().asFile.absolutePath,
-            '--development-auth', developmentAccountAuth.get().toString(), '--build-type', 'debug']
+            '--development-auth', developmentAccountAuth.get().toString(),
+            '--internal-play-canary', internalPlayCanary.get().toString(),
+            '--build-type', internalPlayCanary.get() ? 'internalPlayRelease' : 'debug']
         if (configPath.isPresent()) command.addAll(['--input', configPath.get()])
         // Capture process output; never include config values or subprocess errors in logs.
         try {
@@ -52,11 +55,19 @@ def veroryDevelopmentCanary = providers.gradleProperty('veroryDevelopmentAccount
     if (!(it in ['true', 'false'])) throw new GradleException('INVALID_DEVELOPMENT_ACCOUNT_CANARY_FLAG')
     it == 'true'
 }.orElse(false)
+def veroryInternalPlayCanary = providers.gradleProperty('veroryInternalPlayAccountCanary').map {
+    if (!(it in ['true', 'false'])) throw new GradleException('INVALID_INTERNAL_PLAY_CANARY_FLAG')
+    it == 'true'
+}.orElse(false)
 android.buildTypes.debug.resValue 'bool', 'verory_account_canary_enabled', veroryDevelopmentCanary.get().toString()
 android.buildTypes.release.resValue 'bool', 'verory_account_canary_enabled', 'false'
 android.buildTypes.playRelease.resValue 'bool', 'verory_account_canary_enabled', 'false'
+android.buildTypes.internalPlayRelease.resValue 'bool', 'verory_account_canary_enabled', veroryInternalPlayCanary.get().toString()
 // Never package an enabled development configuration into any release task graph.
 gradle.taskGraph.whenReady { graph ->
+    if (veroryInternalPlayCanary.get() && (veroryDevelopmentAuth.get() || veroryDevelopmentCanary.get())) {
+        throw new GradleException('ACCOUNT_CANARY_BUILD_MODES_MUST_NOT_MIX')
+    }
     if (veroryDevelopmentCanary.get() && !veroryDevelopmentAuth.get()) {
         throw new GradleException('DEVELOPMENT_CANARY_REQUIRES_ACCOUNT_AUTH')
     }
@@ -72,6 +83,7 @@ def veroryClientResources = tasks.register('generateVeroryFirebaseClientResource
     repositoryRoot.set(veroryRepoRoot)
     applicationPackage.set(android.defaultConfig.applicationId)
     developmentAccountAuth.set(veroryDevelopmentAuth)
+    internalPlayCanary.set(veroryInternalPlayCanary)
     configPath.set(veroryClientPath)
     externalConfigFile.set(layout.file(veroryClientPath.map { new File(it) }))
     outputDirectory.set(layout.buildDirectory.dir('generated/res/veroryFirebaseClient'))

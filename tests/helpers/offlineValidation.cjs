@@ -15,3 +15,6 @@ if (process.env.RUN_ONLINE_PROVIDER_CAPABILITY !== '1') {
     if (externalAttempts !== 0) throw new Error(`Default tests attempted ${externalAttempts} external fetch request(s)`);
   });
 }
+// Pure Node suites have no Android bridge. Native-specific suites override this
+// empty bridge explicitly; production native failures are never swallowed.
+jest.mock('react-native', () => ({Platform:{OS:'android'},NativeModules:{}}));

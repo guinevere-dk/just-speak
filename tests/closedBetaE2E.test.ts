@@ -1,6 +1,6 @@
 let mockGatewayUrl='http://127.0.0.1:3000',mockCredential:string|null=null;
 jest.mock('../src/config/gateway',()=>({get GATEWAY_BASE_URL(){return mockGatewayUrl;}}));
-jest.mock('react-native',()=>({NativeModules:{BetaCredentials:{getToken:async()=>mockCredential,getStatus:async()=>mockCredential?'configured':'not_configured',saveToken:async(t:string)=>{mockCredential=t;},markInvalid:async()=>{},clearToken:async()=>{mockCredential=null;}}}}));
+jest.mock('react-native',()=>({Platform:{OS:'android'},NativeModules:{BetaCredentials:{getToken:async()=>mockCredential,getStatus:async()=>mockCredential?'configured':'not_configured',saveToken:async(t:string)=>{mockCredential=t;},markInvalid:async()=>{},clearToken:async()=>{mockCredential=null;}}}}));
 jest.mock('expo-sqlite/kv-store',()=>({default:{getItemAsync:async()=>JSON.stringify({acknowledged_version:2})}}));
 jest.mock('expo-file-system/legacy',()=>({createUploadTask:jest.fn()}));
 import {mkdtempSync,rmSync,readFileSync} from 'fs';

@@ -2,6 +2,8 @@ import { GatewayError, isGatewayErrorCode } from '../ai/contracts/gatewayError';
 import { GATEWAY_BASE_URL,PRODUCTION_GATEWAY_ORIGIN,resolveGatewayBaseUrl } from '../config/gateway';
 import { betaCredentialStore } from './betaCredentialStore';
 import { notifyBetaChange } from './betaParticipationService';
+import {assertCanaryAiUnavailable} from '../config/accountCanaryBoundary';
+import {getInternalPlayAccountCanaryEnabled} from '../config/accountDevelopment';
 
 interface NativePlayIntegrity { getInstallId():Promise<string>; requestToken(nonce:string):Promise<string> }
 const native=():NativePlayIntegrity|undefined=>require('react-native').NativeModules?.PlayIntegrity;
@@ -32,6 +34,7 @@ async function acquirePlayAccess(dependencies:Omit<Dependencies,'save'>,baseUrl:
   return {token:session.credential as string,expiresAtMs:Date.parse(session.expires_at)};
 }
 export async function bootstrapPlayAccess(dependencies:Dependencies=defaults()):Promise<string>{
+  assertCanaryAiUnavailable();
   const granted=await acquirePlayAccess(dependencies,GATEWAY_BASE_URL);
   await dependencies.save(granted.token);notifyBetaChange();return granted.token;
 }
@@ -43,6 +46,7 @@ export function createStagingPlayAccess(origin:string,dependencies?:Omit<Depende
   const base=resolveGatewayBaseUrl(false,origin);if(base===PRODUCTION_GATEWAY_ORIGIN)throw new GatewayError('SERVICE_NOT_READY');
   let granted:{token:string;expiresAtMs:number}|null=null,pending:Promise<string>|null=null;
   return async()=>{
+    assertCanaryAiUnavailable();
     if(granted&&granted.expiresAtMs>Date.now())return granted.token;
     if(!pending)pending=acquirePlayAccess(dependencies??defaults(),base).then(value=>{granted=value;return value.token;}).finally(()=>{pending=null;});
     return pending;
@@ -50,7 +54,27 @@ export function createStagingPlayAccess(origin:string,dependencies?:Omit<Depende
 }
 
 let pending:Promise<string>|undefined;
+let internalPending:Promise<string>|undefined;
+/** Account connection only in the explicit internal-Play variant. Fresh proof
+ * still goes through the existing strict server verifier; no AI/consent calls.
+ * Existing credentials are reused, never forcibly rotated or cleared. */
+export async function getInternalPlayCanaryInstallAccess():Promise<string>{
+  if(!getInternalPlayAccountCanaryEnabled())throw new GatewayError('SERVICE_NOT_READY');
+  const status=await betaCredentialStore.getStatus();
+  if(status==='revoked')throw new GatewayError('AUTH_REVOKED');
+  if(status==='invalid')throw new GatewayError('AUTH_INVALID');
+  if(status==='configured'){
+    const token=await betaCredentialStore.getToken();
+    if(!token||!/^jmb_[A-Za-z0-9_-]{43}$/.test(token))throw new GatewayError('AUTH_INVALID');return token;
+  }
+  if(!internalPending)internalPending=(async()=>{
+    const granted=await acquirePlayAccess(defaults(),PRODUCTION_GATEWAY_ORIGIN);
+    await betaCredentialStore.saveToken(granted.token);return granted.token;
+  })().finally(()=>{internalPending=undefined;});
+  return internalPending;
+}
 export async function getOrBootstrapBetaAccess():Promise<string>{
+  assertCanaryAiUnavailable();
   const status=await betaCredentialStore.getStatus();
   if(status==='revoked')throw new GatewayError('AUTH_REVOKED');
   if(status==='configured'){
