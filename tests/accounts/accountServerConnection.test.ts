@@ -233,3 +233,23 @@ test('composed candidate never activates or charges the generic practice-analysi
   const response=await fetch(base+'/api/v1/analyze-practice',{method:'POST',headers:{...await c.client.gatewayHeaders(),'Content-Type':'application/json','X-Verory-AI-Workflow':'practice_analysis'},body:'{}'});
   expect(response.status).toBe(503);expect(upstream).not.toHaveBeenCalled();expect((await c.client.allowance()).remaining).toBe(3);
 });
+
+test('isolated canary rejects forged paid callbacks and direct AI after relaunch without minting or consuming permission',async()=>{
+  await stop();await start(false,false,false,true);const c=connect(undefined,true);
+  await c.connect();await c.accept(c.snapshot().service!.version);
+  const h=await c.client.gatewayHeaders();
+  expect(await c.client.request('/api/v1/billing/status')).toEqual({available:false,obfuscatedAccountId:null,products:[],subscriptions:[]});
+  const rejected=await fetch(base+'/api/v1/billing/verify',{method:'POST',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify({purchaseToken:'fixture-token',state:'purchased',eligible:true,total:33,account:{kind:'signed_in'}})});
+  expect(rejected.status).toBe(503);expect(await rejected.json()).toEqual({error_code:'BILLING_UNAVAILABLE'});
+  expect((await fetch(base+'/api/v1/generate-answer',{method:'POST',headers:{...h,'Content-Type':'application/json','X-Verory-AI-Workflow':'answer_generation'},body:JSON.stringify({...betaGenerationInput(),submissionId:'forged-paid'})})).status).toBe(503);
+  expect((await c.client.allowance()).remaining).toBe(3);
+  await stop();const root=join(f.root,'verory-account-canary');
+  canaryStores!.ledger.close();canaryStores!.participation.close();canaryStores!.accounts.close();
+  canaryStores={accounts:new SqliteAccountStore(join(root,'accounts.sqlite'),root,()=>now),participation:new SqliteAccountServiceParticipation(join(root,'account-service.sqlite'),root,()=>now),ledger:new SqliteAllowanceLedger(join(root,'allowances.sqlite'),root,()=>now)};
+  await start(false,false,false,true);await c.retry();
+  expect(c.snapshot().allowance).toMatchObject({plan:'free',total:3,remaining:3});
+  expect(await c.client.request('/api/v1/billing/status')).toEqual({available:false,obfuscatedAccountId:null,products:[],subscriptions:[]});
+  await expect(c.client.request('/api/v1/billing/verify',{purchaseToken:'fixture-token'})).rejects.toThrow('BILLING_UNAVAILABLE');
+  expect((await c.client.allowance()).remaining).toBe(3);expect(upstream).not.toHaveBeenCalled();
+  expect(publisher.getSubscription).not.toHaveBeenCalled();expect(publisher.acknowledgeSubscription).not.toHaveBeenCalled();
+});

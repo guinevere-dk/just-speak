@@ -23,7 +23,7 @@ Debug SHA256 **6a9daacb2ca58d021ef524296618e994680db85321bf75fdea6a0d2782c72f5d*
 | source/검사 | 정식149 suites/1715 PASS/2 skips/0fail,TypeScript·두 빌드 PASS | 서명·게시 대상 source/hash가 달라지면 새 검증 |
 | Console 버전 | 게시24/play.12 source2c7e5c9,새번호 미확인 | 실제 모든 트랙 최고code 확인 후 번호 선택; 번호를 추측하지 않음 |
 | provider | 전용 UI password/current SDK/authorized Google;새Google grant 자동 fallback 없음 | Google-only 전용 구현 완료; 실제 기존 승인 계정 선택·설정 확인 및 첫 Firebase 계정 생성 영향은 별도 승인 필요 |
-| restore | VRYTR2/소유권/빈target/멱등성 합성 PASS | 새 restore-capable Play가 실제 배포된 독립 환경에서 동일owner 복원·재실행 proof |
+| restore | VRYTR2/소유권/빈target/멱등성 합성 PASS; Flip5만 시험 대상, Fold8 제외; 분리 합성 namespace+실제 controller 재시작 검사 추가 | 실제 Play 개인자료 복원은 미검증. 별도 폰을 요구하지 않고 원본 Debug 유지; 합성 성공으로 삭제/서명 전환 gate를 통과시키지 않음 |
 | 서명 | Debugfac와 PlayCF31 다름,uploadE7 별개 | Debug 제거·Play 교체는 백업·독립copy·freshrestore 확인 뒤 별도 최종 승인 |
 | 구독 | free-only canary 구매차단,클라이언트/서버/원장 합성 PASS | product/base-plan/실제 KRW가격/tester/Publisher·RTDN·ack 실제 검증; credentials/grants 확대는 별도 승인 |
 | 운영 | LIVE/source2c7e5c9 및 release2/5 유지 | LIVE 시험변경 금지; 서버·비용·게시 범위를 따로 보고 |

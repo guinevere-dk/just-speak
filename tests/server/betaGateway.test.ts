@@ -35,6 +35,14 @@ describe('Beta gateway — real local HTTP, MOCK upstream, persistent operationa
   const generate=(token:string, text=generation.originalStoryText) => fetch(url+'/api/v1/generate-answer',{method:'POST',headers:{...auth(token),'Content-Type':'application/json'},body:JSON.stringify({...betaGenerationInput(),originalStoryText:text})});
   const code=async (res:Response, expected:string) => { expect((await res.json()).error_code).toBe(expected); };
 
+  test('a live-mode listener cannot promote injected mock success into operational readiness or consumption',async()=>{
+    await stop();const fixture=jest.fn(mockBetaUpstream);
+    await start({upstreamMode:'live',openAiKey:'synthetic-do-not-call',isLiveCallAuthorized:true,mockUpstream:fixture});
+    expect((await fetch(url+'/health')).status).toBe(200);expect((await fetch(url+'/readiness')).status).toBe(503);
+    expect((await generate(a.token)).status).toBe(503);expect(fixture).not.toHaveBeenCalled();
+    expect(store.usage(a.record.id).llm).toBe(0);expect(store.globalUsage()).toBe(0);
+    expect(globalLiveCallTracker.getEntries()).toEqual([]);
+  });
   test('A/B/C isolation, revocation and >2 sequential calls are independent of verification breaker',async () => {
     config.perTokenDailyLlm=2;
     expect((await generate(a.token)).status).toBe(200); expect((await generate(a.token)).status).toBe(200);

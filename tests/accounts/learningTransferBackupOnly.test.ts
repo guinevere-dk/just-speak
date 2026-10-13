@@ -7,6 +7,10 @@ import {createNodeTestDatabase,NodeDatabaseAdapter} from '../../src/data/nodeDat
 import {openNodeVaultRegistry,NodeLocalAudioIdentity} from '../../src/accounts/nodeVaultStorage';
 import {LocalVaultCoordinator} from '../../src/accounts/localVaultCoordinator';
 import {TRANSFER_TABLES} from '../../src/accounts/learningTransfer';
+import {TransferWorkspaceController} from '../../src/accounts/transferWorkspaceController';
+import type {AuthProvider} from '../../src/accounts/authProvider';
+import {recallFixture} from '../helpers/recallFixture';
+import {pathToFileURL} from 'url';
 const mockBridge:any={};
 jest.mock('react-native',()=>({Platform:{OS:'android'},NativeModules:{get LearningTransfer(){return mockBridge;}}}));
 import {exportLocalLearning,restoreLocalLearning} from '../../src/accounts/learningTransferService';
@@ -54,8 +58,22 @@ beforeEach(async()=>{
   await openTarget();configure();
 });
 afterEach(()=>{trap?.mockRestore();extraTraps.forEach(spy=>spy.mockRestore());storage.close();db.db.close();source.close();rmSync(root,{recursive:true,force:true});});
-async function archiveAndBlock(){
-  const session=await source.claim(accountA);
+const workspace=(mode:'backup'|'restore',sourceSide=false)=>{
+  const account={...accountA,email:null,emailVerified:true};
+  const authFactory=jest.fn(()=>({configured:async()=>true,current:async()=>account,currentIdentity:async()=>account,getIdToken:async()=>'synthetic-sdk-only'}) as AuthProvider);
+  // Handle lifetime belongs to this host fixture. Controller teardown is still
+  // real, but deliberately cannot close another harness's SQLite connection.
+  const storageFactory=jest.fn(async()=>({registry:sourceSide?source.storage.registry:storage.registry,coordinator:sourceSide?source.coordinator:coordinator,close:async()=>{}}));
+  const value=new TransferWorkspaceController({auth:authFactory,storage:storageFactory,observe:async()=>()=>{}},mode);
+  return {value,authFactory,storageFactory};
+};
+const ready=async(value:TransferWorkspaceController,kind:'connect'|'separate'|'existing')=>{
+  await value.authenticate('current',true);await value.prepareLocal(true);await value.chooseLocal(kind,true);expect(value.view().step).toBe('ready');
+};
+async function archiveAndBlock(useWorkspace=false){
+  const selected=useWorkspace?workspace('backup',true):undefined;
+  if(selected){expect(selected.authFactory).not.toHaveBeenCalled();expect(selected.storageFactory).not.toHaveBeenCalled();await ready(selected.value,'connect');}
+  const session=selected?selected.value.snapshot().session!:await source.claim(accountA);
   const generated={schema_version:'1.1',status:'ready',answer:'Synthetic script',expressions:Array.from({length:6},(_,i)=>({english_expression:'synthetic phrase '+i,korean_meaning:'합성 뜻 '+i})),feedback_cards:[{title:'Synthetic',body:'Preserve this'}]};
   await source.db.runAsync("UPDATE question_learning_records SET answer_generation_json=? WHERE id='baseline'",[JSON.stringify(generated)]);
   await source.db.runAsync('INSERT INTO topic_preferences VALUES(?,?,?)',[session.snapshot.profileId,'ALL_TOPICS','[]']);
@@ -63,7 +81,7 @@ async function archiveAndBlock(){
   await source.db.runAsync('INSERT INTO practice_attempt_analyses(id,practice_attempt_id,answer_version_id,recall_transcript_raw,practice_analysis_json,status,created_at,updated_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?)',['synthetic-analysis',source.f.attempt.id,source.f.answer.id,'Synthetic recall','{"status":"ready","feedback":"preserve"}','completed','2026-10-13','2026-10-13','2026-10-13']);
   const expected=await session.learning.captureTransfer(),originalHash=hash(readFileSync(source.original));
   writeFileSync(join(process.cwd(),'scratch/learning-transfer-memory-metadata.json'),JSON.stringify(expected.data));
-  await exportLocalLearning(controller(session),password);session.invalidate();
+  await exportLocalLearning(selected?.value??controller(session),password);session.invalidate();selected?.value.dispose();
   const actual=fs.readFileSync;
   trap=jest.spyOn(fs,'readFileSync').mockImplementation(((path:any,...args:any[])=>{
     const requested=typeof path==='string'?resolve(path):path instanceof URL?fileURLToPath(path):undefined;
@@ -79,6 +97,38 @@ async function archiveAndBlock(){
 }
 const omit=new Set(['id','user_id','note_id','audio_asset_id','answer_version_id','session_id','practice_session_id','practice_attempt_id','attempt_id','learning_record_id','submitted_answer_id','completion_id','idempotency_key','file_uri','relative_path']);
 const semantic=(rows:any[])=>rows.map(row=>JSON.stringify(Object.fromEntries(Object.entries(row).filter(([k])=>!omit.has(k)).sort(([a],[b])=>a.localeCompare(b))))).sort();
+
+test('two isolated synthetic namespaces retain originals and guest data through real workspace restore, interrupted restart and replay',async()=>{
+  const originalNote=await source.db.getFirstAsync('SELECT * FROM user_question_notes WHERE id=?',[source.f.note.id]);
+  const {originalHash}=await archiveAndBlock(true);
+  // An unrelated synthetic guest stays in the target namespace. A restore
+  // binds a separate empty account instead of claiming or overwriting it.
+  const guest=await recallFixture(db),guestFile=join(recordings,'guest-sentinel.m4a');
+  writeFileSync(guestFile,Buffer.from('synthetic-target-guest-audio'));
+  await db.runAsync('UPDATE audio_assets SET file_uri=?,file_size_bytes=? WHERE id=?',[pathToFileURL(guestFile).href,readFileSync(guestFile).length,guest.audio.id]);
+  const guestRow=await db.getFirstAsync('SELECT * FROM user_question_notes WHERE id=?',[guest.note.id]);
+  const selected=workspace('restore');
+  expect(selected.authFactory).not.toHaveBeenCalled();expect(selected.storageFactory).not.toHaveBeenCalled();
+  await ready(selected.value,'separate');expect(selected.value.view()).toMatchObject({notes:0,guestCount:1});
+  interrupt=0;await expect(restoreLocalLearning(selected.value,password)).rejects.toThrow();
+  expect(await db.getAllAsync('SELECT * FROM user_question_notes WHERE user_id=?',[selected.value.snapshot().session!.snapshot.profileId])).toHaveLength(0);
+  selected.value.dispose();storage.close();db.db.close();interrupt=-1;await openTarget();
+  const cold=workspace('restore');await ready(cold.value,'existing');
+  const result=await restoreLocalLearning(cold.value,password);expect(result.repeated).toBe(false);
+  const scoped=await cold.value.snapshot().session!.learning.captureTransfer();expect(scoped.data.rows.user_question_notes).toHaveLength(1);
+  expect(scoped.data.rows.user_question_notes[0].id).not.toBe(source.f.note.id);
+  expect(hash(readFileSync(fileURLToPath(scoped.audio[0].fileUri)))).toBe(originalHash);
+  expect(await db.getFirstAsync('SELECT * FROM user_question_notes WHERE id=?',[guest.note.id])).toEqual(guestRow);
+  expect(readFileSync(guestFile).toString()).toBe('synthetic-target-guest-audio');
+  const files=readdirSync(recordings),calls=stageCalls;
+  expect((await restoreLocalLearning(cold.value,password)).repeated).toBe(true);
+  expect(stageCalls).toBe(calls);expect(readdirSync(recordings)).toEqual(files);expect(sourceReads+hostReads).toBe(0);
+  cold.value.dispose();trap?.mockRestore();trap=undefined;extraTraps.forEach(spy=>spy.mockRestore());extraTraps=[];
+  expect(hash(readFileSync(source.original))).toBe(originalHash);
+  // Account binding and the intentionally enriched export fixtures can change
+  // metadata; original personal-content stand-ins and bytes stay present.
+  expect(await source.db.getFirstAsync('SELECT * FROM user_question_notes WHERE id=?',[source.f.note.id])).toEqual(originalNote);
+});
 
 test('streaming cipher authenticates complete order/end and archive bounds',()=>{
   const result=JSON.parse(execFileSync('java',['-Xmx96m','-cp',classpath,'com.justspeak.app.LearningStreamingCheck'],{encoding:'utf8',timeout:30_000}));

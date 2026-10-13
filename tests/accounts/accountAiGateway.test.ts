@@ -74,7 +74,10 @@ test('terminal invalid output releases once; definite daily safety rejection rel
 });
 test('uncertain provider failure never releases or redispatches, including reopened pending dispatch markers',async()=>{
   upstream.mockRejectedValueOnce(new GatewayError('UPSTREAM_TIMEOUT'));expect((await generate('uncertain')).status).toBe(504);expect(balance()).toBe(2);
-  expect((await generate('uncertain')).status).toBe(409);expect(upstream).toHaveBeenCalledTimes(1);
+  await stop();results.close();ledger.close();
+  results=new SqliteAccountAiResults(join(root,'account-ai.sqlite'),root,Buffer.alloc(32,17),60000,()=>now);
+  ledger=new SqliteAllowanceLedger(join(root,'allowances.sqlite'),root,()=>now);await start();
+  expect((await generate('uncertain')).status).toBe(409);expect(balance()).toBe(2);expect(upstream).toHaveBeenCalledTimes(1);
 });
 test('duplicate requests while a provider is running cannot dispatch or charge twice',async()=>{
   let release!:()=>void,started!:()=>void;const gate=new Promise<void>(r=>release=r),entered=new Promise<void>(r=>started=r);
@@ -91,6 +94,10 @@ test('adapter validation failure releases once but never permits redispatch of t
 test('retained result survives commit failure; retry completes receipt once without provider redispatch',async()=>{
   const complete=jest.spyOn(ledger,'complete');complete.mockImplementationOnce(()=>{throw Error('fixture-commit-failure');});
   expect((await generate('commit-failure')).status).toBe(503);expect(balance()).toBe(2);expect(upstream).toHaveBeenCalledTimes(1);
+  complete.mockRestore();await stop();results.close();ledger.close();
+  results=new SqliteAccountAiResults(join(root,'account-ai.sqlite'),root,Buffer.alloc(32,17),60000,()=>now);
+  ledger=new SqliteAllowanceLedger(join(root,'allowances.sqlite'),root,()=>now);await start();
+  expect((await generate('commit-failure')).status).toBe(200);expect(balance()).toBe(2);expect(upstream).toHaveBeenCalledTimes(1);
   expect((await generate('commit-failure')).status).toBe(200);expect(balance()).toBe(2);expect(upstream).toHaveBeenCalledTimes(1);
 });
 test('logout while provider is pending withholds result; B cannot recover A result; new A session cannot revive unfinished old admission',async()=>{
