@@ -1,0 +1,78 @@
+{
+  "recordedAtUtc": "2026-10-13T04:41:01.851378+00:00",
+  "authorization": "user confirmed same-signer update and aggregate counts/audio-size metadata at2026-10-13 03:56 UTC; excludes backups/content/audio/token/identity collection, migration/deletion/login/new credentials/network tests/server changes",
+  "candidateSource": "dd113997db3decb4127e0e6f099176758ce53b82",
+  "candidateEvidence": "f83e5d34c76b6fbb709656b36e1b5f77f5b7d7d6",
+  "candidate": {
+    "versionCode": 32,
+    "versionName": "1.0.0-beta.5-dev.canary.1",
+    "sha256": "52ada31fed55a6521640910ad35986920cac8e3190496780dc7f7d9935e43994",
+    "hashMatchesFrozenManifest": true,
+    "debugSignerMatchesInstalled": true
+  },
+  "device": {
+    "approvedHostMatched": true,
+    "approvedSerialMatched": true,
+    "model": "SM-F731N",
+    "sdk": 36,
+    "connectedAtPreflight": true,
+    "otherDevices": 0
+  },
+  "installedBefore": {
+    "versionCode": 31,
+    "versionName": "1.0.0-beta.5-dev.ui.1",
+    "firstInstallTime": "2026-09-18 14:50:41",
+    "lastUpdateTime": "2026-10-12 00:15:24",
+    "debuggable": true,
+    "signerSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "readOnlyRunAsAvailable": true
+  },
+  "preInstallAggregates": null,
+  "audio8MiB12MiBFit": "unverified; no successful aggregate result",
+  "installation": {
+    "attempts": 0,
+    "completed": false,
+    "downgradeAttempt": false,
+    "postInstallMetadata": null,
+    "firstInstallTimeAfterComparison": "not applicable; installation not attempted"
+  },
+  "blocker": {
+    "stage": "run-as app UID execution of generated native count/stat-only helper from its cache",
+    "safeFailure": {
+      "error": "NATIVE_EXECUTION_FAILED",
+      "exitCode": 1,
+      "permissionRefusal": true
+    },
+    "javaHelperAttempt": "independent app_process terminated134 without aggregate response; no successful metadata result",
+    "permissionRefusalConfirmed": true,
+    "deviceOperationsStopped": true,
+    "noRootAlternateIdentityLinkerOrDatabaseCopyFallback": true
+  },
+  "privacy": {
+    "rawRecordTextReturnedOrCopied": false,
+    "audioBytesReadPlayedCopiedUploaded": false,
+    "authTokenKeyIdentityStoreReadOrCopied": false,
+    "staticInstalledApkCopiedForCertificateOnly": true,
+    "mainAppUiFirebaseOrLoginStartedByTask": false
+  },
+  "deviceTemporaryDiagnostics": {
+    "codeOnlyFilesAdded": true,
+    "noDataSnapshotOrBackupCreated": true,
+    "leftInCacheAfterStop": true,
+    "reason": "stop immediately on execution refusal; no further device cleanup/changes",
+    "nativeCodeSha256": "a48fbc7e213fe3bee1b1eedef7e60140c153a4a4ada033d34c2287d240a4e2fe",
+    "latestDexCodeSha256": "4b149c24891a0ee19073aba913235d806b3d1f98290e7986fc46e24ca802fae5"
+  },
+  "boundaries": {
+    "updateInstall": 0,
+    "appUninstallDataClear": 0,
+    "actualBackupExportMoveRestore": 0,
+    "originalDataDelete": 0,
+    "actualPaymentPaidAiNewCredentials": 0,
+    "liveServerChangesPushDeploy": 0,
+    "newAppPermissionsOrSelinuxPolicy": 0,
+    "releaseGate": "2/5 unchanged"
+  },
+  "next": "review an app-contained read-only aggregate method or direct human aggregate confirmation; the denied helper execution must not be retried/bypassed; do not install latest candidate until pre-install requirements or a revised scope are approved",
+  "historicalCounts": "earlier7 notes/6 vocabulary are historical; not asserted as current counts"
+}

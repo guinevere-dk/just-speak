@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## Flip5 approved-update preflight blocked before install — 2026-10-13
+
+Approved device/model/API36 and candidate dd11399 hash verified. Actual installed v31/dev.ui.1 and candidate v32 have the same Debug signer; firstInstallTime2026-09-18 14:50:41. Required count/size helper execution was refused by Android; no bypass or further device action. Install attempts0; current counts and8MiB/12MiB fit unverified. No app UI/auth/backup/data move/delete/payment/AI/server change. Code-only temporary diagnostics remain in cache after immediate stop. Release2/5 unchanged. [Exact result and next boundary](VERORY_FLIP5_UPDATE_PREFLIGHT_2026-10-13.md).
+
 ## Streaming learning transfer and memory attribution — 2026-10-13
 
 Source `dd113997db3decb4127e0e6f099176758ce53b82`, new local branch `codex/local-learning-transfer-streaming`; previous branch/source/builds preserved. VRYTR2 uses64KiB GCM chunks, authenticated final+EOF before metadata/publication/DB, raw audio and private quarantine; ownership/path/journal/atomic receipt safeguards remain. Old503MiB was sampled used heap including fixture/uncollected objects, not RSS/reserved/live restore RAM. V1 retained delta41-43MiB; v2 controlled delta7.1-7.4MiB. Three 4MiBJSON input shapes up to12MiB/1024assets pass96MiB JVM; large scoped DB restore holds native state through commit. No phone memory guarantee. TypeScript,140 suites/1651 PASS/2 skips, native format18 and legacy9+7, Debug/unsigned internal builds PASS. Temporary12MiB cap unchanged; real data fit/Flip5 QA and release gate2/5 remain unresolved. No actual data/device/grant/push/Play/LIVE action. [Report and evidence](VERORY_STREAMING_LEARNING_TRANSFER_2026-10-13.md).
