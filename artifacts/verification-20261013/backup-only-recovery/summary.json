@@ -1,0 +1,263 @@
+{
+  "sourceRevision": "04258176d5eaa958be8bf75864d75cfc9821668e",
+  "originalReviewedRevision": "5d0201484d52287c704aa2106eb1f85710b4919d",
+  "localOnly": true,
+  "backupOnly": {
+    "integrationTestsPassed": 3,
+    "relatedTestsPassed": 21,
+    "sourceReadAttempts": 0,
+    "targetInitiallyEmpty": true,
+    "tableCounts": {
+      "user_question_notes": 1,
+      "initial_stories": 1,
+      "answer_versions": 1,
+      "note_current_answers": 1,
+      "practice_sessions": 1,
+      "question_learning_records": 1,
+      "practice_attempts": 1,
+      "practice_attempt_analyses": 1,
+      "submitted_answer_scripts": 1,
+      "submitted_answer_selections": 0,
+      "answer_practice_sessions": 0,
+      "answer_practice_attempts": 0,
+      "feedback_reveal_state": 1,
+      "quality_signals": 1,
+      "topic_preferences": 1,
+      "audio_assets": 1
+    },
+    "allTableSemanticContentsCompared": true,
+    "audioCount": 1,
+    "syntheticAudioSha256": "111e025005f5cc9424c83adb33bf88d920ea863c88f0d27ef0bcb814536ff575",
+    "audioHashAndFreshDestinationCompared": true,
+    "fullLearningDatabaseAndRegistryClosedReopened": true,
+    "repeatedImportAddedRowsOrFiles": 0,
+    "wrongAccountWrongPasswordCorruptionTruncationBeforeMaterialization": "PASS",
+    "publishThenSqlInterruptionAndReopenRetry": "PASS",
+    "originalSyntheticAudioHashUnchangedBeforeFixtureCleanup": true,
+    "audioBytesAreGeneratedFixtureNotPlayableRecording": true
+  },
+  "independentReview": {
+    "fixedOriginal": "5d0201484d52287c704aa2106eb1f85710b4919d",
+    "findings": [
+      {
+        "severity": "P1",
+        "originalLocation": "LearningTransferModule.kt:138,167",
+        "cause": "actual recorder MIME audio/m4a absent from importer allowlist and extension selection",
+        "fix": "shared production codec supports audio/m4a and validates supported MIME before export source reads"
+      },
+      {
+        "severity": "P2",
+        "originalLocation": "LearningTransferModule.kt:199-200",
+        "cause": "SAF export success before durable file synchronization",
+        "fix": "openFileDescriptor wt, write/flush/fd.sync and stream close before success"
+      }
+    ],
+    "followup": "review confirmed both code causes fixed; no new confirmed defect; actual Android durability unverified"
+  },
+  "memory": {
+    "measurement": "local JDK21 JVM, production cipher and codec, cached org.json 20180813; not Android ART or Flip5",
+    "limitStatus": "12MiB temporary; actual user sizes not read and suitability unverified",
+    "heapMiB": 512,
+    "samplerIntervalMs": 1,
+    "notUniversalWorstCaseProof": true,
+    "mayMissBriefPeaks": true,
+    "boundary": "12MiB audio, 4MiB logical UTF8 JSON; 24MiB accepted plaintext including trailing whitespace",
+    "runs": [
+      {
+        "samplingIntervalMs": 1,
+        "ciphertextBytes": 25165874,
+        "runtime": "local JVM; not Android/Flip5",
+        "heapMaxBytes": 536870912,
+        "audioCount": 2,
+        "logicalJsonBytes": 4194304,
+        "audioBytes": 12582912,
+        "sampledPeakUsedHeapBytes": 210543248,
+        "passed": true,
+        "exportedFrameBytes": 20971867,
+        "authenticatedPlaintextBytes": 25165824,
+        "baselineUsedHeapBytes": 56981688,
+        "elapsedMs": 2595,
+        "condition": "2 assets; default compact strings"
+      },
+      {
+        "samplingIntervalMs": 1,
+        "ciphertextBytes": 25165874,
+        "runtime": "local JVM; not Android/Flip5",
+        "heapMaxBytes": 536870912,
+        "audioCount": 2,
+        "logicalJsonBytes": 4194304,
+        "audioBytes": 12582912,
+        "sampledPeakUsedHeapBytes": 249976448,
+        "passed": true,
+        "exportedFrameBytes": 20971867,
+        "authenticatedPlaintextBytes": 25165824,
+        "baselineUsedHeapBytes": 60767336,
+        "elapsedMs": 2680,
+        "condition": "2 assets; forced UTF16 via -XX:-CompactStrings"
+      },
+      {
+        "samplingIntervalMs": 1,
+        "ciphertextBytes": 25165874,
+        "runtime": "local JVM; not Android/Flip5",
+        "heapMaxBytes": 536870912,
+        "audioCount": 1024,
+        "logicalJsonBytes": 4194304,
+        "audioBytes": 12582912,
+        "sampledPeakUsedHeapBytes": 527033480,
+        "passed": true,
+        "exportedFrameBytes": 21090329,
+        "authenticatedPlaintextBytes": 25165824,
+        "baselineUsedHeapBytes": 77510784,
+        "elapsedMs": 2650,
+        "condition": "1024 assets; forced UTF16 via -XX:-CompactStrings"
+      }
+    ]
+  },
+  "platformMocks": [
+    "Firebase SDK session/token checks",
+    "SAF picker/document provider",
+    "Android Os identity and directory fsync",
+    "Windows registry directory fsync"
+  ],
+  "boundaries": {
+    "actualUserDataReadCopyExportRestoreDelete": 0,
+    "deviceInstallUninstallReset": 0,
+    "newAuthGrantCredentials": 0,
+    "actualPaymentPaidAiPrivateUpload": 0,
+    "pushMergePlayPublishLiveDeploy": 0,
+    "libraryUpload": 0,
+    "serverModelsPromptsIntegritySigningManifestChangesFrom5d": false,
+    "releaseGate": "2/5 unchanged"
+  },
+  "remaining": [
+    "actual Flip5 SAF sync support, storage removal/power failure durability, picker, app restart, playback and ART memory QA",
+    "actual user record/audio sizes against temporary cap; no truncation or partial export",
+    "explicit approval for user data access/copy and same-signer Debug update, chosen storage/password handling",
+    "approved restore-capable Play target, Console-confirmed version and existing account login",
+    "actual migration/uninstall/fresh Play install/new installation credentials separately approved",
+    "strict own-install proof, real SDK verifier and Play billing remain closed/pending",
+    "Library prior preparation block preserved; no retry or upload"
+  ],
+  "verification": {
+    "typecheck": "PASS",
+    "relatedTransfer": {
+      "suites": 3,
+      "passed": 21
+    },
+    "fullSplitCoverage": {
+      "sourceRevision": "04258176d5eaa958be8bf75864d75cfc9821668e",
+      "method": "preserved successful first three 20-suite processes; remaining suites in five-suite fresh processes, isolated retry only for process failure",
+      "listed": 140,
+      "covered": 140,
+      "coverageExact": true,
+      "suites": 140,
+      "passed": 1648,
+      "skipped": 2,
+      "failed": 0,
+      "failures": []
+    },
+    "incompleteLargeJestProcesses": "0xC0000409 before summary; exact runtime cause unverified; not counted as PASS",
+    "debugBuild": "PASS in 65s",
+    "unsignedInternalBuild": "PASS in 64s",
+    "debugSigner": "PASS matches approved prior certificate",
+    "internalApkSigning": "unsigned; apksigner exit1 missing META-INF/MANIFEST.MF expected",
+    "syntheticUi": "prior three source-rendered states retained; no UI change or actual device capture"
+  },
+  "nativeMetadata": {
+    "package": "com.justspeak.app",
+    "versionCode": 32,
+    "debugVersion": "1.0.0-beta.5-dev.canary.1",
+    "internalVersion": "1.0.0-beta.5-dev.canary.1.internal-play.preview",
+    "abi": "arm64-v8a",
+    "minSdk": 24,
+    "featureRequiresSdk": 26,
+    "targetSdk": 36,
+    "debugCertificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "internalSigning": "unsigned preview",
+    "consoleVersionCollisionConfirmed": false
+  },
+  "artifacts": [
+    {
+      "path": ".local-beta/learning-transfer/04258176d5eaa958be8bf75864d75cfc9821668e/VERORY_0425817_debug.apk",
+      "bytes": 60609491,
+      "sha256": "c84c69cb8de188ca9fe33a76695079b5356465b5c795899d8fb9f97f771575f6",
+      "privateFileNameScan": "PASS (filename scan only)",
+      "bundledTransferUi": {
+        "transfer-export": true,
+        "transfer-verify": true,
+        "transfer-import": true,
+        "verifyImportSources": true
+      },
+      "nativeCompiledMarkers": {
+        "LearningTransferModule": true,
+        "LearningTransferArchiveCodec": true,
+        "audio/m4a": true
+      },
+      "aabSignatureFiles": null
+    },
+    {
+      "path": ".local-beta/learning-transfer/04258176d5eaa958be8bf75864d75cfc9821668e/VERORY_0425817_unsigned_internal.aab",
+      "bytes": 25768901,
+      "sha256": "87ff5853354339e6eebb731abe31c49b06a905ecadfc4b96ee4a456b6e6b28db",
+      "privateFileNameScan": "PASS (filename scan only)",
+      "bundledTransferUi": {
+        "transfer-export": true,
+        "transfer-verify": true,
+        "transfer-import": true,
+        "verifyImportSources": true
+      },
+      "nativeCompiledMarkers": {
+        "LearningTransferModule": true,
+        "LearningTransferArchiveCodec": true,
+        "audio/m4a": true
+      },
+      "aabSignatureFiles": []
+    },
+    {
+      "path": ".local-beta/learning-transfer/04258176d5eaa958be8bf75864d75cfc9821668e/VERORY_0425817_unsigned_internal.apk",
+      "bytes": 34888056,
+      "sha256": "78643ed33eb2ab013c336f8fd482c1dc404b3d1ab9265a2e701e29e9fa123214",
+      "privateFileNameScan": "PASS (filename scan only)",
+      "bundledTransferUi": {
+        "transfer-export": true,
+        "transfer-verify": true,
+        "transfer-import": true,
+        "verifyImportSources": true
+      },
+      "nativeCompiledMarkers": {
+        "LearningTransferModule": true,
+        "LearningTransferArchiveCodec": true,
+        "audio/m4a": true
+      },
+      "aabSignatureFiles": null
+    }
+  ],
+  "supersededPreservedCandidate": "5d0201484d52287c704aa2106eb1f85710b4919d: has reviewed MIME defect; do not use for migration",
+  "preservationCheck": {
+    "passed": true,
+    "previousArtifacts": [
+      {
+        "path": ".local-beta/learning-transfer/5d0201484d52287c704aa2106eb1f85710b4919d/VERORY-debug-code32-5d02014.apk",
+        "sha256": "7dd56bb8dab6625893712d89d616973000709d8408ad57f86b674aceb2edb33e"
+      },
+      {
+        "path": ".local-beta/learning-transfer/5d0201484d52287c704aa2106eb1f85710b4919d/VERORY-internal-code32-unconfirmed-5d02014.aab",
+        "sha256": "959414eae20d7da451eeb31f5008adb812222368643dc9c9e3272a15d48b407e"
+      },
+      {
+        "path": ".local-beta/learning-transfer/5d0201484d52287c704aa2106eb1f85710b4919d/VERORY-internal-code32-unconfirmed-5d02014.apk",
+        "sha256": "854e0299c9af958ce4946247fb275c734acf6bc29dbf365f75d1fe08c750a7cc"
+      },
+      {
+        "path": ".local-beta/internal-play-canary/unsigned-preview/VERORY-internal-code32-unconfirmed-e892272.aab",
+        "sha256": "886827e1780cc68de18408e817438379f11ec2b654344f8de1ccb57558dcf34b"
+      },
+      {
+        "path": ".local-beta/internal-play-canary/unsigned-preview/VERORY-internal-code32-unconfirmed-e892272.apk",
+        "sha256": "25f86f5c1fc5570ccdcb059a1313065bbc048a1d240aa57f41d070ff0754b780"
+      }
+    ],
+    "originalReviewZipSha256": "7aa0d6be584fa421549354d061cf6782d1b79ae1c02045c6c155f165797c5872",
+    "policyDiffFrom5dEmpty": true
+  }
+}

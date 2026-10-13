@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## Backup-only recovery and fixed-source review — 2026-10-13
+
+Source `04258176d5eaa958be8bf75864d75cfc9821668e` supersedes 5d02014: actual recorder audio/m4a now restores; SAF export synchronizes before success. Independent fixed-5d review found P1/P2, and follow-up confirmed both code causes fixed. Synthetic backup alone with source ENOENT/read attempts0 passes3 integrations, full DB+registry reopen, duplicate suppression, foreign/corrupt denial and interrupted retry. Full split coverage140 suites/1648 PASS/2 intentional skips/0 FAIL; TypeScript PASS. Local JVM boundary peak up to502.62MiB under512MiB; not Flip5/ART and not OOM safety. Temporary12MiB cap and actual-user fit remain unverified. Actual device/data/migration/publication and release gate2/5 remain unchanged. Old5d artifacts retained but superseded. [Evidence and remaining gates](VERORY_BACKUP_ONLY_RECOVERY_2026-10-13.md).
+
 ## Local learning transfer and single-phone source verification — 2026-10-13
 
 Local branch `codex/local-learning-transfer`, source `5d0201484d52287c704aa2106eb1f85710b4919d`: same-account encrypted local export, original-record/audio comparison without restore, empty-vault atomic restore, regenerated IDs and durable retry receipts. Existing e892272 internal Play source/artifacts and LIVE remain intact. TypeScript PASS; completed split offline validation covers 139 suites /1645 PASS /2 intentional skips; production Java cipher9/staging7 PASS. Final Debug and unsigned internal builds PASS; source-derived synthetic UI3. No actual record read/copy/restore, install/uninstall, new auth grant, push or deploy. API26+, audio8MiB each/12MiB total; real record sizes unverified. Migration and restore-capable Play publication require later approval; current Play/e892272 do not include restore. Release gate remains2/5. [Implementation, proof and exact remaining gates](VERORY_LOCAL_LEARNING_TRANSFER_2026-10-13.md).

@@ -1,5 +1,7 @@
 # Local learning export, verification and restore — 2026-10-13
 
+**Superseded candidate:** independent review found audio/m4a restore rejection and missing SAF file sync in 5d02014. Fixed source0425817 and backup-only evidence are in [the follow-up](VERORY_BACKUP_ONLY_RECOVERY_2026-10-13.md). Preserve this report/builds for audit; do not use the 5d02014 artifacts for migration.
+
 Implementation source: `5d0201484d52287c704aa2106eb1f85710b4919d`, local branch `codex/local-learning-transfer`. Based on `e7f9cbe`; existing internal Play source `e8922724baa6fc1c4f31ec099c216f7ff8c63aea` and its frozen preview artifacts remain intact. No remote push, publication or server activation.
 
 The human approved implementation and synthetic validation at 2026-10-12 23:23:34 UTC. Actual user-record export/copy/restore, device update/uninstall, backup-location selection, new installation credentials and migration remain outside this execution's authorization. All data tests used generated fixtures. The authorized existing Debug keystore was referenced directly for build; it was not copied or changed.

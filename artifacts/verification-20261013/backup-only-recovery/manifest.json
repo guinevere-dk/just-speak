@@ -1,0 +1,20 @@
+{
+  "sourceRevision": "04258176d5eaa958be8bf75864d75cfc9821668e",
+  "files": [
+    {
+      "path": "0425817_fix.diff",
+      "bytes": 39058,
+      "sha256": "46d7d4d5c7864d33e0d2cb73e31f30d696a4387eb5a8240433b6c8b130fe2191"
+    },
+    {
+      "path": "suite-coverage.json",
+      "bytes": 19579,
+      "sha256": "e600c8c20579ecd79980c4e82ef747e4b839640de946dd0b20b6beb4cd3594b7"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 10975,
+      "sha256": "29fa1d7ea10e4b22edeafe7822dd894b8aff09f4ab607ece6ecd63d32d8a4845"
+    }
+  ]
+}
