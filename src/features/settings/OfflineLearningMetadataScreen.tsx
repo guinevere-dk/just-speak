@@ -3,6 +3,8 @@ import {Text,View} from 'react-native';
 import {ActionButton,PageScroll,Screen,ui} from '../../ui/primitives';
 import {audioTransferSizeStatus,readLearningMetadata} from '../../accounts/learningMetadata';
 import type {LearningMetadata} from '../../accounts/learningMetadata';
+import {learningMetadataDiagnostic} from '../../accounts/learningMetadataDiagnostics';
+import type {MetadataDiagnostic} from '../../accounts/learningMetadataDiagnostics';
 
 export function LearningMetadataNumbers({value}:{value:LearningMetadata}){
   const status=audioTransferSizeStatus(value);
@@ -20,24 +22,26 @@ export function LearningMetadataNumbers({value}:{value:LearningMetadata}){
   </View>;
 }
 export function OfflineLearningMetadataScreen({allowed,onContinue}:{allowed:boolean;onContinue:()=>void}){
-  const [busy,setBusy]=useState(false),[value,setValue]=useState<LearningMetadata|null>(null),[failed,setFailed]=useState(false);
-  const locked=useRef(false),alive=useRef(true);
+  const [busy,setBusy]=useState(false),[value,setValue]=useState<LearningMetadata|null>(null),[failed,setFailed]=useState<MetadataDiagnostic|null>(null);
+  const locked=useRef(false),alive=useRef(true),stopped=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
   const inspect=async()=>{
-    if(!allowed||locked.current)return;locked.current=true;setBusy(true);setFailed(false);setValue(null);
+    if(!allowed||locked.current||stopped.current)return;locked.current=true;setBusy(true);setFailed(null);setValue(null);
     try{const next=await readLearningMetadata();if(alive.current)setValue(next);}
-    catch{if(alive.current)setFailed(true);}
+    catch(error){stopped.current=true;if(alive.current)setFailed(learningMetadataDiagnostic(error));}
     finally{locked.current=false;if(alive.current)setBusy(false);}
   };
   return <Screen><PageScroll testID="offline-metadata-screen"><View style={ui.section}>
     <Text style={ui.heading}>로컬 자료 숫자 확인</Text>
     <Text style={ui.muted}>Debug 검증용 화면 · 로그인 복원 전</Text>
     <Text style={ui.body}>버튼을 누르면 이 앱의 모든 로컬 프로필에 있는 자료 건수와 녹음 파일 크기만 확인해요. 노트·음성 내용이나 계정 정보는 표시하지 않아요. 로그인·백업·업로드는 시작하지 않아요.</Text>
-    <ActionButton testID="metadata-inspect" label="건수와 파일 크기 확인" disabled={!allowed||busy} busy={busy} onPress={()=>void inspect()}/>
+    <ActionButton testID="metadata-inspect" label="건수와 파일 크기 확인" disabled={!allowed||busy||!!failed} busy={busy} onPress={()=>void inspect()}/>
     {!allowed?<Text style={ui.muted}>이 빌드에서는 숫자 확인 기능을 사용할 수 없어요.</Text>:null}
     {failed?<Text testID="metadata-unavailable" accessibilityLiveRegion="polite" style={ui.muted}>기존 자료의 숫자를 확인하지 못했어요. 접근 제한이나 지원하지 않는 DB는 0으로 표시하지 않아요.</Text>:null}
+    {failed?<Text testID="metadata-diagnostic" style={ui.muted}>진단 종류: {failed.type} · 단계: {failed.stage} · 코드: {failed.code}</Text>:null}
+    {failed?.code==='ACCESS_DENIED'?<Text testID="metadata-access-stop" style={ui.muted}>접근이 거절되어 확인을 중단했어요. 재시도하거나 다른 경로로 접근하지 마세요.</Text>:null}
     {value?<LearningMetadataNumbers value={value}/>:null}
     <Text style={ui.muted}>일반 앱으로 이동하면 기존 로그인 확인과 온라인 요청이 시작될 수 있어요. 숫자 확인만 하려면 여기서 앱을 종료하세요.</Text>
-    <ActionButton testID="metadata-continue" label="일반 앱으로 이동" variant="secondary" disabled={busy||!allowed} onPress={()=>{if(!locked.current&&allowed)onContinue();}}/>
+    <ActionButton testID="metadata-continue" label="일반 앱으로 이동" variant="secondary" disabled={busy||!allowed||!!failed} onPress={()=>{if(!locked.current&&!stopped.current&&allowed&&!failed)onContinue();}}/>
   </View></PageScroll></Screen>;
 }

@@ -7,6 +7,9 @@ import java.util.Set;
 
 /** Shared numeric inventory policy. Backend supplies lstat/list only, never file bytes. */
 public final class LearningMetadataFiles {
+  public static final class InventoryLimit extends IllegalStateException {
+    public InventoryLimit() {super("METADATA_UNAVAILABLE");}
+  }
   public static final class Stat {
     public final boolean directory, regular, symlink;
     public final long uid, links, size;
@@ -40,12 +43,12 @@ public final class LearningMetadataFiles {
     if(s==null) {result.missing++;return;}
     if(!safe(file,root)||!s.regular||s.links!=1||s.size<0) {result.unsafe++;return;}
     result.files++;result.totalBytes=Math.addExact(result.totalBytes,s.size);result.maxFileBytes=Math.max(result.maxFileBytes,s.size);
-    if(result.totalBytes>9007199254740991L) throw new IllegalStateException("METADATA_UNAVAILABLE");
+    if(result.totalBytes>9007199254740991L) throw new InventoryLimit();
   }
   public Totals referenced(Iterable<File> files) throws Exception {
     Totals result=new Totals();Set<String> seen=new HashSet<>();int count=0;
     for(File file:files) {
-      if(++count>20000) throw new IllegalStateException("METADATA_UNAVAILABLE");
+      if(++count>20000) throw new InventoryLimit();
       File root=null;
       if(file!=null) for(File candidate:roots) if(file.getPath().startsWith(candidate.getPath()+File.separator)) {root=candidate;break;}
       if(root==null||file.getPath().contains(File.separator+".."+File.separator)||file.getPath().contains(File.separator+"."+File.separator)) {result.unsafe++;continue;}
@@ -62,13 +65,13 @@ public final class LearningMetadataFiles {
       ArrayDeque<File> queue=new ArrayDeque<>();queue.add(root);
       while(!queue.isEmpty()) {
         File file=queue.removeFirst();
-        if(++visited>20000) throw new IllegalStateException("METADATA_UNAVAILABLE");
+        if(++visited>20000) throw new InventoryLimit();
         Stat s=backend.stat(file);
         if(s==null) {result.missing++;continue;}
         if(!safe(file,root)) {result.unsafe++;continue;}
         if(s.directory) {
           File[] children=backend.list(file);
-          if(children==null||children.length>20000-visited-queue.size()) throw new IllegalStateException("METADATA_UNAVAILABLE");
+          if(children==null||children.length>20000-visited-queue.size()) throw new InventoryLimit();
           for(File child:children) {
             if(!file.equals(child.getParentFile())) throw new IllegalStateException("METADATA_UNAVAILABLE");
             queue.add(child);

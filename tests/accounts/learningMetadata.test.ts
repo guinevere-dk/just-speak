@@ -39,7 +39,12 @@ test('actual native aggregate SQL reads existing SQLite without modifying schema
   insert.run('n2','v',answer('1.0',[e]),JSON.stringify({schema_version:'1.0',status:'ready',better_expressions:[{...e,english_expression:'included'}]}),'dangling');
   insert.run('n1','v',answer('1.1',{not:'an array'}),'invalid JSON',null);db.close();
   const before=readFileSync(path);const ro=new Database(path,{readonly:true,fileMustExist:true});
-  try{ro.pragma('query_only=ON');ro.exec('BEGIN');
+  try{ro.pragma('query_only=ON');
+    // Model Android SQLiteSession's documented BEGIN reinterpretation. This
+    // host model does not execute Android; it exposes the prior test mismatch.
+    const androidExecSql=(sql:string)=>ro.exec(/^BEGIN\b/i.test(sql)?'BEGIN EXCLUSIVE':sql);
+    expect(()=>androidExecSql('BEGIN')).toThrow();
+    ro.exec('BEGIN DEFERRED');
     expect(ro.prepare(sql('VOCABULARY')).pluck().get()).toBe(3);
     expect(ro.prepare(sql('REFERENCES')).pluck().all().sort()).toEqual([null,'file:///synthetic/a'].sort());
     expect(ro.prepare('SELECT COUNT(DISTINCT user_id) FROM user_question_notes').pluck().get()).toBe(2);

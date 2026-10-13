@@ -1,4 +1,5 @@
 /** Aggregate-only bridge. Never opens Expo SQLite, restores auth, or accepts paths. */
+import {LearningMetadataError,nativeMetadataFailure} from './learningMetadataDiagnostics';
 export const METADATA_TABLES = ['audio_assets','user_question_notes','initial_stories','answer_versions','note_current_answers','practice_sessions','practice_attempts','question_learning_records','practice_attempt_analyses','submitted_answer_scripts','submitted_answer_selections','answer_practice_sessions','answer_practice_attempts','feedback_reveal_state','quality_signals','topic_preferences'] as const;
 export type AudioMetadata = {files:number;totalBytes:number;maxFileBytes:number;missing:number;unsafe:number};
 export type LearningMetadata = {schema:8;counts:Record<typeof METADATA_TABLES[number],number>;noteProfiles:number;noteFamilies:number;wordbook:number|null;referencedAssets:number;referencedAudio:AudioMetadata;storedAudio:AudioMetadata};
@@ -21,9 +22,14 @@ export function metadataPreviewAllowed(native:unknown) {
 }
 export async function readLearningMetadata():Promise<LearningMetadata> {
   const rn=require('react-native') as typeof import('react-native');
-  if(rn.Platform.OS!=='android'||!metadataPreviewAllowed(rn.NativeModules?.AppBuildInfo)||typeof rn.NativeModules?.LearningMetadata?.inspect!=='function')throw Error('METADATA_UNAVAILABLE');
-  const value:unknown=await rn.NativeModules.LearningMetadata.inspect();
-  validateLearningMetadata(value);return value;
+  if(rn.Platform.OS!=='android'||!metadataPreviewAllowed(rn.NativeModules?.AppBuildInfo)||typeof rn.NativeModules?.LearningMetadata?.inspect!=='function')throw new LearningMetadataError('BRIDGE_UNAVAILABLE','BRIDGE');
+  let value:unknown;
+  try{value=await rn.NativeModules.LearningMetadata.inspect();}catch{throw new LearningMetadataError('NATIVE_FAILURE_UNCLASSIFIED','BRIDGE');}
+  let failure:LearningMetadataError|null;
+  try{failure=nativeMetadataFailure(value);}catch{throw new LearningMetadataError('DIAGNOSTIC_INVALID','BRIDGE');}
+  if(failure)throw failure;
+  try{validateLearningMetadata(value);}catch{throw new LearningMetadataError('SNAPSHOT_INVALID','BRIDGE');}
+  return value;
 }
 /** Numeric size checks alone do not prove a complete, restorable backup. */
 export function audioTransferSizeStatus(value:LearningMetadata):'unknown'|'exceeds'|'within' {

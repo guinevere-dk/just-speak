@@ -35,7 +35,13 @@ test('inspection is explicit, suppresses repeat taps and prevents leaving during
   const inspect=find('metadata-inspect').props.onPress;inspect();inspect();find('metadata-continue').props.onPress();render();expect(mockNative.LearningMetadata.inspect).toHaveBeenCalledTimes(1);expect(onContinue).not.toHaveBeenCalled();expect(find('metadata-continue').props.disabled).toBe(true);
   resolve({schema:8,counts:Object.fromEntries(METADATA_TABLES.map(t=>[t,0])),noteProfiles:0,noteFamilies:0,wordbook:null,referencedAssets:0,referencedAudio:{files:0,totalBytes:0,maxFileBytes:0,missing:0,unsafe:0},storedAudio:{files:0,totalBytes:0,maxFileBytes:0,missing:0,unsafe:0}});await settle();expect(nodes(tree).some(n=>n.type.name==='LearningMetadataNumbers')).toBe(true);find('metadata-continue').props.onPress();expect(onContinue).toHaveBeenCalledTimes(1);
 });
-test('permission failure does not expose raw error/path or invent zero counts; late result after unmount does not write',async()=>{
+test('legacy failure does not expose raw error/path or invent zero counts and prevents retry or normal continuation',async()=>{
   mockNative.LearningMetadata.inspect.mockRejectedValue(Error('/private/path EACCES'));render();find('metadata-inspect').props.onPress();await settle();expect(find('metadata-unavailable')).toBeDefined();expect(JSON.stringify(tree)).not.toContain('/private/path');expect(find('metadata-numbers')).toBeUndefined();
-  let reject!:(e:any)=>void;mockNative.LearningMetadata.inspect.mockReturnValue(new Promise((_,r)=>reject=r));find('metadata-inspect').props.onPress();mockCleanups.splice(0).forEach(c=>c());const writes=mockWrites;reject(Error('private'));for(let i=0;i<10;i++)await Promise.resolve();expect(mockWrites).toBe(writes);
+  expect(JSON.stringify(find('metadata-diagnostic'))).toContain('NATIVE_FAILURE_UNCLASSIFIED');find('metadata-inspect').props.onPress();find('metadata-continue').props.onPress();expect(mockNative.LearningMetadata.inspect).toHaveBeenCalledTimes(1);expect(onContinue).not.toHaveBeenCalled();
+});
+test('typed access denial reports safe stage and stops even a cached handler before repaint',async()=>{
+  mockNative.LearningMetadata.inspect.mockResolvedValue({failure:{version:1,type:'STORAGE',stage:'DB_OPEN',code:'ACCESS_DENIED'}});render();const inspect=find('metadata-inspect').props.onPress,proceed=find('metadata-continue').props.onPress;inspect();for(let i=0;i<10;i++)await Promise.resolve();inspect();proceed();expect(mockNative.LearningMetadata.inspect).toHaveBeenCalledTimes(1);expect(onContinue).not.toHaveBeenCalled();render();expect(find('metadata-access-stop')).toBeDefined();expect(find('metadata-inspect').props.disabled).toBe(true);expect(find('metadata-continue').props.disabled).toBe(true);
+});
+test('unmounted pending diagnostic failure never writes state',async()=>{
+  let reject!:(e:any)=>void;mockNative.LearningMetadata.inspect.mockReturnValue(new Promise((_,r)=>reject=r));render();find('metadata-inspect').props.onPress();mockCleanups.splice(0).forEach(c=>c());const writes=mockWrites;reject(Error('private'));for(let i=0;i<10;i++)await Promise.resolve();expect(mockWrites).toBe(writes);
 });
