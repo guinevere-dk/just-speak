@@ -1,8 +1,8 @@
 {
   "sourceRevision": "dd113997db3decb4127e0e6f099176758ce53b82",
   "path": "VERORY_dd11399_STREAMING_REVIEW.zip",
-  "bytes": 48324,
-  "sha256": "9ed610f98d4d01a8c41084926b2844435a1e745a09642d4be51758e5f37b00b6",
-  "contents": "sanitized report/metrics/coverage/full delta and five current production sources; no APK/config/key/user data",
+  "bytes": 48252,
+  "sha256": "7008c2783ef6f5a771d3a5bc032f455d111ea17b8dc899d229b65ed1ed1fcfad",
+  "contents": "sanitized report/metrics/coverage/full delta and five exact Git production blobs; no APK/config/key/user data",
   "libraryUpload": false
 }
