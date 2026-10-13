@@ -8,7 +8,7 @@ import {
   getPendingFeedbackRevealAnswer,
 } from '../src/services/feedbackRevealService';
 
-const app = readFileSync('App.tsx', 'utf8');
+const app = readFileSync('AppMain.tsx', 'utf8');
 const speaking = readFileSync('src/features/story/InitialStoryScreen.tsx', 'utf8');
 const modal = readFileSync('src/features/story/SpeakingFeedbackRevealModal.tsx', 'utf8');
 const card = readFileSync('src/features/notes/FloatingCoachingCard.tsx', 'utf8');

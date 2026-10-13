@@ -21,12 +21,12 @@ test('every exported learning-storage/service callable remains explicitly scoped
 });
 test('account activation remains gated and mobile app never imports Node fixture adapters',()=>{
   expect(readFileSync(resolve(__dirname,'../../src/accounts/contracts.ts'),'utf8')).toMatch(/ACCOUNT_VAULT_ENABLED = false/);
-  for(const file of ['App.tsx','src/accounts/AccountAppBoundary.tsx','src/server/gatewayServer.ts'])
+  for(const file of ['App.tsx','AppMain.tsx','src/accounts/AccountAppBoundary.tsx','src/server/gatewayServer.ts'])
     expect(readFileSync(resolve(__dirname,'../..',file),'utf8')).not.toMatch(/from\s+['"][^'"]*(?:nodeVaultStorage|nodeDatabase)/);
 });
 
 test('disabled account flag checks ownership metadata before legacy database startup and preview reauthorizes drafts',()=>{
-  const app=readFileSync(resolve(__dirname,'../../App.tsx'),'utf8');
+  const app=readFileSync(resolve(__dirname,'../../AppMain.tsx'),'utf8');
   expect(app.indexOf('await hasNativeVaultOwnershipMetadata()')).toBeLessThan(app.indexOf('const database = vault?'));
   expect(app).toContain("throw Error('VAULT_ACTIVATION_REQUIRED')");
   const panel=readFileSync(resolve(__dirname,'../../src/ui/RecorderPanel.tsx'),'utf8');

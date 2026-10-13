@@ -7,7 +7,7 @@ import { speakingRevealModalLayout } from '../src/features/notes/feedbackRevealL
 
 const modal = readFileSync('src/features/story/SpeakingFeedbackRevealModal.tsx', 'utf8');
 const transcriptStage = readFileSync('src/features/notes/TranscriptStage.tsx', 'utf8');
-const app = readFileSync('App.tsx', 'utf8');
+const app = readFileSync('AppMain.tsx', 'utf8');
 
 function state(started: string | null, completed: string | null): FeedbackRevealState {
   return {
