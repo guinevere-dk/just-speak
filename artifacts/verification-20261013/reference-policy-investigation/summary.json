@@ -1,0 +1,59 @@
+{
+  "sourceRevision": "3a417ee02d7846ddf58d555f402ead316cb05673",
+  "baseRevision": "7339761e3f0cb660f4aee515c7da5e992c0c7cd8",
+  "branch": "codex/metadata-reference-policy",
+  "finding": "Confirmed source asymmetry in hardcoded alias normalization; actual21 reason is unobserved",
+  "actualCause": "UNVERIFIED",
+  "syntheticReproduction": {
+    "beforeUnsafe": 21,
+    "physicalFiles": 30,
+    "afterConfirmed": 21,
+    "afterUnsafe": 0,
+    "unreferencedFixtureFiles": 9,
+    "actualUserData": false
+  },
+  "safety": {
+    "onlyCurrentContextBases": true,
+    "canonicalIdentityProof": true,
+    "currentUidCheck": true,
+    "recordingRootsUnchanged": true,
+    "otherUserPackageCacheRegistryDenied": true,
+    "traversalLinksOwnerChecksRetained": true,
+    "permissionFailureAborts": true,
+    "rawPathsOrUserContentReported": false,
+    "storedUriOrRowMutation": false,
+    "registryAccess": false
+  },
+  "diagnostics": {
+    "fixedReasonBins": 12,
+    "numericOnly": true,
+    "binSumEqualsUnsafe": true,
+    "oldResultUnclassified": true
+  },
+  "validation": {
+    "relatedSuites": 5,
+    "relatedPassed": 36,
+    "relatedFailed": 0,
+    "javaAliasPolicy": 6,
+    "javaStatPolicy": 9,
+    "typecheck": "PASS",
+    "nativeCompile": "PASS",
+    "fullSuite": "NOT_REPEATED",
+    "nativeRuntime": "NOT_RUN"
+  },
+  "operations": {
+    "deviceCalls": 0,
+    "aggregations": 0,
+    "installations": 0,
+    "apkBuilds": 0,
+    "voiceReads": 0,
+    "backupExportRestore": 0,
+    "dataMovementDeletion": 0,
+    "login": 0,
+    "serverChanges": 0,
+    "push": 0
+  },
+  "nextMinimum": "Separately approved corrected build/update and one pathless numeric reason-bin observation; stop on access denial",
+  "actualTransferFit": "UNVERIFIED",
+  "releaseGate": "2/5"
+}

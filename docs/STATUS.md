@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## Source-only reference policy investigation — 2026-10-13
+
+Source3a417ee: reproduced old21-unsafe/30-physical fixture via asymmetric alias processing; normalized only current Context bases with canonical identity proof and unchanged roots/UID/link checks. Added12 pathless numeric reason bins; actual21 cause remains unknown, registry remains excluded, 30vs21 is not data-loss proof. Related5/36 PASS, Java6+9, TypeScript/native compile PASS. No device/APK/aggregate/auth/data/remote operations. [Investigation and minimal next boundary](VERORY_REFERENCE_POLICY_INVESTIGATION_2026-10-13.md).
+
 ## Corrected Flip5 metadata update and aggregate — 2026-10-13
 
 Source8abcf66: full143 suites/1669 PASS/2 skips/0 FAIL; typecheck and signed Debug build PASS. One approved same-signer/same-permissions update and one aggregate completed; installed public APK hash13880ecf… exactly matches fix, v32/UID/first-install continuity verified. Actual note7/submission7/SQLwordbook18; allowed recording-folder files30, sum9850755bytes, max2185178bytes. All21 references unsafe, so actual reference bytes/transfer fit remain unknown; reference0 is not empty audio. No retry/normal app/auth/backup/playback/remote changes. [Evidence and limits](VERORY_FLIP5_DIAGNOSTIC_UPDATE_2026-10-13.md).
