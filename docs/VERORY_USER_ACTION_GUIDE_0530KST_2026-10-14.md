@@ -1,6 +1,6 @@
 # 05:30 KST 직접 조작 가이드
 
-검증 기준: source **9b4e49fba9be5bb910a4891321e24c1dac1c7676**, branch **codex/isolated-learning-transfer**. 정식 149 suites 전체 검증 / 1,715 PASS / 2 intentional skips / 0 FAIL, TypeScript·Debug·unsigned internal Play 빌드 PASS. 실제 새 화면 캡처·설치·인증·개인자료 백업·복원·결제는 0회입니다. 이번 보고 마감은 **2026-10-14 05:30 KST (2026-10-13 20:30 UTC)**이며 이전 06:26 KST 마감을 대체합니다.
+검증 기준: runtime source **9b4e49fba9be5bb910a4891321e24c1dac1c7676**, branch **codex/isolated-learning-transfer**. 후속 통합 test/doc source **c999b631abf47e0304285f4e2635a519a101a4a3**의 정식 149 suites 전체 검증 / **1,718 PASS / 2 intentional skips / 0 FAIL**. 일부 Node 프로세스의 보고서 없는 종료 후 해당 suite를 새 프로세스로 재실행해 전체 coverage를 확인했습니다. 음성 게시 중단 assertion 보강 후 복원7개도 재검증했습니다. Runtime은 바뀌지 않아 TypeScript·Debug·unsigned internal Play 빌드 증거를 유지합니다. 실제 새 화면 캡처·설치·인증·개인자료 백업·복원·결제는 0회입니다. 이번 보고 마감은 **2026-10-14 05:30 KST (2026-10-13 20:30 UTC)**이며 이전 06:26 KST 마감을 대체합니다.
 
 새 Debug 후보: [VERORY_transfer_debug.apk](../.local-beta/isolated-transfer/9b4e49fba9be5bb910a4891321e24c1dac1c7676/VERORY_transfer_debug.apk), 60,781,995 bytes, SHA256 **6a9daacb2ca58d021ef524296618e994680db85321bf75fdea6a0d2782c72f5d**, signer **fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c**. 기존 승인 APK와 요청 권한이 같습니다. version32 / **1.0.0-beta.5-dev.canary.1.transfer-preview**는 개인 개발 preview이며 Console 번호 가용성은 미확인입니다. unsigned internal AAB는 설치·게시용이 아닙니다. 최종 AAB SHA256 **e7aa3a756842c214aa07da6267c136d378cc618400f63d0a268e76ba806f443e**, 25,805,010 bytes이며 실제 version32/internal-play.preview입니다. 현재 Flip5는 source5437d24의 기존 앱이며 이 새 후보가 설치된 상태가 아닙니다.
 
@@ -73,6 +73,7 @@ A 성공, 사용자 암호 재입력 가능, local 파일 재열기, offline 보
 - 저장 중 실패, 계정 변경, 프로세스 종료 뒤에는 선택한 공유 위치에 부분 암호화 파일이 남을 수 있다. 기존 문서 선택은 덮어쓸 가능성이 있으므로 반드시 새 이름을 사용한다. 실패 파일을 백업으로 취급하지 않고, 공유 파일 정리/삭제는 자동 승인된 범위가 아니다.
 - 잘못된 암호·손상·끝이 없는 부분 파일은 전체 인증 전 공개 최종 음성/학습 DB를 쓰지 않는다. 인증 중에는 승인한 private 임시 quarantine이 생성될 수 있으며 실패 시 정리된다. 프로세스 종료 후 새 방식의 현재 owner 임시 폴더 잔류만 다음 명시 전송에서 제한적으로 정리한다. 오래된 출처 불명 파일은 자동 삭제하지 않는다. 실제 Android kill/fsync/SAF 내구성은 미검증이며 파일 삭제가 보안 완전 삭제를 보장하지 않는다.
 - 계정이 바뀌면 이전 권한·집계를 회수하고 새 자료 준비를 요구한다. 동의 취소 후 오래된 버튼 핸들러·중복 탭은 새 요청을 만들지 않는다. 빈 대상이 아닌 복원 거부를 초기화/합치기/재설치로 해결하지 않는다.
+- 성공 후 같은 열린 복원 화면에서는 영수증을 확인해 중복 추가를 막는다. 성공 후 앱을 다시 열면 기존 notes/topic preference가 있는 owner는 빈 대상 제한 때문에 전용 화면 준비에서 거절된다. 서비스+registry 수준의 재개방 영수증 멱등성은 합성 검증했지만, 전용 화면의 성공 후 재시작 replay가 가능한 것으로 안내하지 않는다. 복원 중단으로 아직 빈 대상인 경우의 controller 재개방·재개는 검증했다.
 
 ## 정상 4탭 UI의 후속 확인
 

@@ -111,6 +111,8 @@ test('two isolated synthetic namespaces retain originals and guest data through 
   expect(selected.authFactory).not.toHaveBeenCalled();expect(selected.storageFactory).not.toHaveBeenCalled();
   await ready(selected.value,'separate');expect(selected.value.view()).toMatchObject({notes:0,guestCount:1});
   interrupt=0;await expect(restoreLocalLearning(selected.value,password)).rejects.toThrow();
+  expect(stageCalls).toBe(1);
+  expect(readdirSync(recordings).filter(name=>/^transfer-.*\.m4a$/.test(name))).toHaveLength(1);
   expect(await db.getAllAsync('SELECT * FROM user_question_notes WHERE user_id=?',[selected.value.snapshot().session!.snapshot.profileId])).toHaveLength(0);
   selected.value.dispose();storage.close();db.db.close();interrupt=-1;await openTarget();
   const cold=workspace('restore');await ready(cold.value,'existing');
