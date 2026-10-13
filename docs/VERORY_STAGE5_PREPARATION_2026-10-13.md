@@ -1,5 +1,7 @@
 # Play 전용 후보 및 폐쇄 테스트 준비
 
+현재 준비 기준: [한 대 기준 검증](VERORY_SINGLE_PHONE_READINESS_2026-10-13.md), [단일 후보 manifest](../artifacts/verification-20261013/single-phone/current-preparation.json). Flip5만 시험 대상이며 Fold8 제외. 별도 폰을 기본 요구하지 않고 원본 Debug 유지.
+
 source **9b4e49fba9be5bb910a4891321e24c1dac1c7676** / branch **codex/isolated-learning-transfer**. 로컬 unsigned internal Play preview와 signed Debug preview 빌드, 실제 패키지 manifest·DEX flag·해시 검증을 완료했습니다. 기기 설치·실계정·실자료·실구매·게시·push·LIVE 변경은 없습니다. [통합 검증](VERORY_TRANSFER_FAILURE_HARDENING_2026-10-13.md), [사용자 조작 가이드](VERORY_USER_ACTION_GUIDE_0530KST_2026-10-14.md).
 
 ## 빌드와 검증된 범위
@@ -20,7 +22,7 @@ Debug SHA256 **6a9daacb2ca58d021ef524296618e994680db85321bf75fdea6a0d2782c72f5d*
 
 | 항목 | 현재 확인 | 다음 확인 및 권한 |
 |---|---|---|
-| source/검사 | 정식149 suites/1715 PASS/2 skips/0fail,TypeScript·두 빌드 PASS | 서명·게시 대상 source/hash가 달라지면 새 검증 |
+| source/검사 | runtime9b 불변; 후속149 suites/1718 PASS/2 skips, Node 종료 재검증 포함; 강화 harness7 PASS/TypeScript PASS; runtime 두 빌드 증거 유지 | 실제 서명·게시 대상 source/hash 변경 시 새 검증. 현재 기준은 single-phone/current-preparation.json |
 | Console 버전 | 게시24/play.12 source2c7e5c9,새번호 미확인 | 실제 모든 트랙 최고code 확인 후 번호 선택; 번호를 추측하지 않음 |
 | provider | 전용 UI password/current SDK/authorized Google;새Google grant 자동 fallback 없음 | Google-only 전용 구현 완료; 실제 기존 승인 계정 선택·설정 확인 및 첫 Firebase 계정 생성 영향은 별도 승인 필요 |
 | restore | VRYTR2/소유권/빈target/멱등성 합성 PASS; Flip5만 시험 대상, Fold8 제외; 분리 합성 namespace+실제 controller 재시작 검사 추가 | 실제 Play 개인자료 복원은 미검증. 별도 폰을 요구하지 않고 원본 Debug 유지; 합성 성공으로 삭제/서명 전환 gate를 통과시키지 않음 |

@@ -1,0 +1,275 @@
+{
+  "runtimeSource": "9b4e49fba9be5bb910a4891321e24c1dac1c7676",
+  "fullSuiteSource": "c999b631abf47e0304285f4e2635a519a101a4a3",
+  "finalSupplementSource": "eedf39bc4850bace2d94806303b3831a7edcd9b2",
+  "listed": 149,
+  "coverageExact": true,
+  "suites": 149,
+  "passed": 1718,
+  "skipped": 2,
+  "failed": 0,
+  "method": "all listed suites in fresh five-suite Node processes; expose-gc only for synthetic measurement fixture baseline/end, never inside transfer; wrapper uses fake inputs and PowerShell7",
+  "processExitCaveat": "Three grouped Node processes and one isolated betaGateway process exited before a Jest report with Windows status 3221226505 (0xC0000409). All affected suites passed in fresh processes; betaGateway retry ran without --expose-gc. Cause was not identified; this is not a clean first-attempt run.",
+  "firstRun": "initial-full-run.json",
+  "finalSupplement": {
+    "file": "final-harness.json",
+    "suites": 1,
+    "passed": 7,
+    "failed": 0,
+    "change": "two assertions prove exactly one stage call and one published transfer audio before the injected interruption; production runtime unchanged"
+  },
+  "reports": [
+    {
+      "file": "single-phone-full-group-1.json",
+      "suites": 5,
+      "passed": 32,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-3.json",
+      "suites": 1,
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-4.json",
+      "suites": 1,
+      "passed": 21,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-5.json",
+      "suites": 1,
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-6.json",
+      "suites": 1,
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-7.json",
+      "suites": 1,
+      "passed": 29,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-8.json",
+      "suites": 5,
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-9.json",
+      "suites": 5,
+      "passed": 115,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-10.json",
+      "suites": 5,
+      "passed": 33,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-11.json",
+      "suites": 5,
+      "passed": 36,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-12.json",
+      "suites": 5,
+      "passed": 41,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-13.json",
+      "suites": 5,
+      "passed": 87,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-14.json",
+      "suites": 5,
+      "passed": 120,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-15.json",
+      "suites": 5,
+      "passed": 54,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-16.json",
+      "suites": 5,
+      "passed": 127,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-17.json",
+      "suites": 5,
+      "passed": 52,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-18.json",
+      "suites": 5,
+      "passed": 47,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-20.json",
+      "suites": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-21.json",
+      "suites": 1,
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-22.json",
+      "suites": 1,
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-23.json",
+      "suites": 1,
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-24.json",
+      "suites": 1,
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-25.json",
+      "suites": 5,
+      "passed": 120,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-26.json",
+      "suites": 5,
+      "passed": 96,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-27.json",
+      "suites": 5,
+      "passed": 57,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-28.json",
+      "suites": 5,
+      "passed": 46,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-29.json",
+      "suites": 5,
+      "passed": 39,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-30.json",
+      "suites": 5,
+      "passed": 63,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-31.json",
+      "suites": 5,
+      "passed": 32,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-32.json",
+      "suites": 5,
+      "passed": 55,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-33.json",
+      "suites": 5,
+      "passed": 61,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-34.json",
+      "suites": 5,
+      "passed": 31,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-36.json",
+      "suites": 1,
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-37.json",
+      "suites": 1,
+      "passed": 16,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-38.json",
+      "suites": 1,
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-isolated-39.json",
+      "suites": 1,
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-41.json",
+      "suites": 5,
+      "passed": 53,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-42.json",
+      "suites": 5,
+      "passed": 54,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-43.json",
+      "suites": 5,
+      "passed": 40,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-44.json",
+      "suites": 5,
+      "passed": 31,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-full-group-45.json",
+      "suites": 4,
+      "passed": 38,
+      "failed": 0
+    },
+    {
+      "file": "single-phone-beta-retry.json",
+      "suites": 1,
+      "passed": 17,
+      "failed": 0
+    }
+  ]
+}
