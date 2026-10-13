@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## Backup/restore approval plan only — 2026-10-13
+
+No device/data/auth/build execution. Existing backup code requires verified SDK owner and token refresh; normal entry auto-connects canary Gateway and transfer audio reader still lacks proven alias normalization. Proposed original-retaining local encrypted backup/reopen/hash verification first, user-only password/location and explicit auth/binding/temp-file scope; independent Play restore gate and encrypted offline copy next; Debug removal/Play transition requires separate final destructive consent. Publishedv24 lacks restore module; unsigned dd11399 is not new approved Play delivery. [Concrete plan and blockers](VERORY_BACKUP_RESTORE_APPROVAL_PLAN_2026-10-13.md).
+
 ## Flip5 reference normalization verified — 2026-10-13
 
 Source5437d24/runtime3a417ee: full143/1671 PASS/2 skips/0 FAIL; typecheck/Debug build PASS. One approved identical-signer/permissions update and one aggregate succeeded, installed APK hashd87e9a04… confirmed. Previous note7/submission7/SQLwordbook18/folder30/sum9850755/max2185178 unchanged. References21 now all confirmed, missing0/unsafe0/all12 reason bins0, sum6151975/max1758587bytes: within audio8MiB/12MiB/1024 caps. No raw paths/content/voice/registry/auth/backup/restore/remote changes; audio-cap proof is not full restore/preservation proof. [Actual verification](VERORY_FLIP5_REFERENCE_UPDATE_2026-10-13.md).

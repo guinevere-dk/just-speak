@@ -1,0 +1,62 @@
+{
+  "scope": "plan only; source and previously recorded anonymous evidence",
+  "baseRevision": "15604f775c00fe834bef161089c2bfdbd8113a8d",
+  "currentApkHasBackupCode": true,
+  "currentUiRequiresVerifiedAccount": true,
+  "tokenRefreshRequired": true,
+  "firstAccountMayBindGuest": true,
+  "normalAppMayAutoConnectLiveGateway": true,
+  "technicalPrerequisites": [
+    "Backup-only route without MainApp/Commerce/Gateway initialization",
+    "Apply proven Context alias resolver to transfer audio reader with no safety relaxation",
+    "Selected owner scope, JSON cap4MiB and free space80MiB",
+    "Local SAF close/reopen and same-owner encrypted archive verification",
+    "Published restore-capable Play target with confirmed Console version, actual app signer and same Firebase account"
+  ],
+  "phaseA": "Retain original; user-only password+local shared Downloads selection; encrypted export and reopen/logical+audio hash compare only; auth network and binding explicitly scoped",
+  "phaseB": "Separately approved encrypted offline PC/USB copy and independent Play restore test without deleting source",
+  "phaseC": "Separate final destructive approval after recovery gates; mismatched Debug/Play signer has no verified update lineage",
+  "playStatus": {
+    "publishedVersion": "24/play.12",
+    "publishedSource": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+    "backupModuleInPublishedSource": false,
+    "restoreCodeUnsignedCandidateSource": "dd113997db3decb4127e0e6f099176758ce53b82",
+    "newRestorePlayBuildPublished": false
+  },
+  "password": {
+    "userInputsOnly": true,
+    "neverInChatScreenshotAutomation": true,
+    "lengthRange": "12..128",
+    "cipher": "VRYTR2 AES256GCM + PBKDF2SHA256/210000",
+    "noEscrow": true,
+    "perfectJsMemoryErasureClaim": false
+  },
+  "data": {
+    "selectedOwnerOnly": true,
+    "linkedAudioOnly": true,
+    "folderOrphansNotAutomaticallyIncluded": true,
+    "authRegistryEntitlementsExcluded": true,
+    "learningVoiceServerUpload": false,
+    "authNetworkSeparateApproval": true,
+    "privateGeneratedQuarantineAndCleanupMustBeApproved": true
+  },
+  "actualAudioCapPass": {
+    "references": 21,
+    "totalBytes": 6151975,
+    "maxBytes": 1758587
+  },
+  "operations": {
+    "deviceCommands": 0,
+    "userDataReads": 0,
+    "audioReads": 0,
+    "backupExportRestore": 0,
+    "movementDeletion": 0,
+    "login": 0,
+    "serverChanges": 0,
+    "push": 0,
+    "codeChanges": 0,
+    "builds": 0
+  },
+  "actualBackupRestore": "NOT_RUN",
+  "releaseGate": "2/5"
+}
