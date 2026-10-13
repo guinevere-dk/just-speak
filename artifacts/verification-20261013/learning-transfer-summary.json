@@ -1,0 +1,133 @@
+{
+  "sourceRevision": "5d0201484d52287c704aa2106eb1f85710b4919d",
+  "branch": "codex/local-learning-transfer",
+  "baseRevision": "e7f9cbe01314931084107bc4e801b1b2ed458f32",
+  "preservedInternalPlaySource": "e8922724baa6fc1c4f31ec099c216f7ff8c63aea",
+  "localOnly": true,
+  "verification": {
+    "typecheck": "PASS",
+    "offlineMain": {
+      "suites": 138,
+      "passed": 1642,
+      "skipped": 2,
+      "failed": 0
+    },
+    "wrapperPowerShell7": {
+      "suites": 1,
+      "passed": 3,
+      "failed": 0,
+      "fakeSigningInputsOnly": true
+    },
+    "combined": {
+      "suites": 139,
+      "passed": 1645,
+      "skipped": 2,
+      "failed": 0
+    },
+    "newTransferTests": 18,
+    "javaCipherChecks": 9,
+    "javaStageChecks": 7,
+    "debugBuild": "PASS in 44s",
+    "unsignedInternalBuild": "PASS in 66s",
+    "expoOfflineCheck": "Dependencies up to date; tool warns offline validation is unreliable",
+    "syntheticUiCases": 3
+  },
+  "runtimeLimitations": {
+    "firstDefaultPowerShell5WrapperRun": "2 existing wrapper cases failed; other 138 suites passed",
+    "combinedPowerShell7Run": "terminated before summary with 0xC0000409; cause unverified",
+    "completedSplitRuns": "all suites covered; no wrapper source/signing-policy change"
+  },
+  "nativeMetadata": {
+    "package": "com.justspeak.app",
+    "versionCode": 32,
+    "debugVersion": "1.0.0-beta.5-dev.canary.1",
+    "internalVersion": "1.0.0-beta.5-dev.canary.1.internal-play.preview",
+    "abi": "arm64-v8a",
+    "minSdk": 24,
+    "featureRequiresSdk": 26,
+    "targetSdk": 36,
+    "debugCertificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "debugSignerMatchesPreviouslyApprovedCertificate": true,
+    "internalSigning": "unsigned preview",
+    "consoleVersionCollisionConfirmed": false
+  },
+  "artifacts": [
+    {
+      "path": ".local-beta/learning-transfer/5d0201484d52287c704aa2106eb1f85710b4919d/VERORY-debug-code32-5d02014.apk",
+      "bytes": 60609491,
+      "sha256": "7dd56bb8dab6625893712d89d616973000709d8408ad57f86b674aceb2edb33e",
+      "privateFileNameScan": "PASS",
+      "bundledTransferUi": {
+        "transfer-export": true,
+        "transfer-verify": true,
+        "transfer-import": true,
+        "verifyImportSources": true
+      },
+      "nativeTransferModule": true
+    },
+    {
+      "path": ".local-beta/learning-transfer/5d0201484d52287c704aa2106eb1f85710b4919d/VERORY-internal-code32-unconfirmed-5d02014.aab",
+      "bytes": 25768748,
+      "sha256": "959414eae20d7da451eeb31f5008adb812222368643dc9c9e3272a15d48b407e",
+      "privateFileNameScan": "PASS",
+      "bundledTransferUi": {
+        "transfer-export": true,
+        "transfer-verify": true,
+        "transfer-import": true,
+        "verifyImportSources": true
+      },
+      "nativeTransferModule": true
+    },
+    {
+      "path": ".local-beta/learning-transfer/5d0201484d52287c704aa2106eb1f85710b4919d/VERORY-internal-code32-unconfirmed-5d02014.apk",
+      "bytes": 34888056,
+      "sha256": "854e0299c9af958ce4946247fb275c734acf6bc29dbf365f75d1fe08c750a7cc",
+      "privateFileNameScan": "PASS",
+      "bundledTransferUi": {
+        "transfer-export": true,
+        "transfer-verify": true,
+        "transfer-import": true,
+        "verifyImportSources": true
+      },
+      "nativeTransferModule": true
+    }
+  ],
+  "preservedArtifacts": [
+    {
+      "path": ".local-beta/internal-play-canary/unsigned-preview/VERORY-internal-code32-unconfirmed-e892272.aab",
+      "sha256": "886827e1780cc68de18408e817438379f11ec2b654344f8de1ccb57558dcf34b"
+    },
+    {
+      "path": ".local-beta/internal-play-canary/unsigned-preview/VERORY-internal-code32-unconfirmed-e892272.apk",
+      "sha256": "25f86f5c1fc5570ccdcb059a1313065bbc048a1d240aa57f41d070ff0754b780"
+    }
+  ],
+  "limits": {
+    "audioCount": 1024,
+    "perAudioMiB": 8,
+    "totalAudioMiB": 12,
+    "plaintextMiB": 24,
+    "sourceJsonUtf8MiB": 4
+  },
+  "boundaries": {
+    "actualUserRecordReadCopyExportRestore": 0,
+    "deviceInstallUninstall": 0,
+    "actualAuthPaymentAiCalls": 0,
+    "remotePushPublicationDeploy": 0,
+    "newAuthGrantSecretOrPermissions": 0,
+    "localLearningSchemaVersion": 8,
+    "registryCopied": false,
+    "rightsTransferred": false,
+    "encryptedOwnerMetadataIncluded": true,
+    "serverModelPromptIntegritySigningManifestChanges": false
+  },
+  "remaining": [
+    "approve same-signer Debug update and real local export/verification, chosen storage and password handling",
+    "actual Flip5 SAF/filesystem restart/playback and record completeness QA",
+    "actual audio size versus format cap unverified",
+    "publish only a target containing this new restore code with approved signing and Console-confirmed version",
+    "actual migration/uninstall/fresh Play install/new installation credentials require approval",
+    "fresh same-account Play restore and real own-install Integrity/SDK verifier still pending",
+    "one-phone original comparison is not a successful Play restoration claim"
+  ]
+}

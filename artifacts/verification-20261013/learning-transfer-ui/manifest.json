@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "method": "inert React source to approximate HTML; no native SAF/font/IME claim",
+  "cases": [
+    {
+      "id": "guest-320",
+      "title": "로그인 전 · 합성",
+      "width": 320,
+      "scale": 1,
+      "guest": true
+    },
+    {
+      "id": "ready-412",
+      "title": "파일 저장·복원 · 합성",
+      "width": 412,
+      "scale": 1
+    },
+    {
+      "id": "repeat-320-scale2",
+      "title": "재복원 안내 · 글자 200% · 합성",
+      "width": 320,
+      "scale": 2
+    }
+  ]
+}
