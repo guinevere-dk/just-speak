@@ -1,5 +1,9 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## Transfer failure review hardening - 2026-10-13
+
+Independent review identified three P2 concerns: redundant forced refresh and process-death/partial-publication scratch residue. Cached SDK identity now supports repeated guards around one fresh token; fresh claims remain verified. Owner-local bounded scratch sweep runs only on explicit transfer actions; audio stages write private scratch before atomic publish and finally cleanup. Dedicated Google-authorized selection is connected with separate influence consent and no new-grant fallback; SDK first Firebase authentication may create an account and real use remains separately parked. Bottom-tab label bounds and10 source navigation/IME tests added. Related5/57 and Kotlin/TypeScript PASS; complete new revision/packages pending. No actual auth/userdata/device/remote activity.
+
 ## Isolated backup/restore workspace implementation - 2026-10-13
 
 Source7d579fc: explicit inert Debug/internal-only entry bypasses Main/Commerce/Gateway; separate auth/local-metadata/owner-binding/transfer consent, identity-only revocation, empty-target restore and shared canonical audio proof. All147 repository suites covered/1693 PASS/2 skips/0fail; TypeScript, signed Debug and unsigned internal Play builds PASS. APK2cc409ae matches existing fac signer and requested permissions; AAB3cd5d788 unsigned, preview32 not Console-confirmed. No new device install/auth/userbackup/restore/payment/paidAI/push/publish/LIVE change. Actual Firebase/picker/fold/Play restore/purchase remain parked; fresh Google-only dedicated-route auth missing. [Implementation and exact proof](VERORY_ISOLATED_TRANSFER_IMPLEMENTATION_2026-10-13.md), [05:30 KST operator guide](VERORY_USER_ACTION_GUIDE_0530KST_2026-10-14.md).

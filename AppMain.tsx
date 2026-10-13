@@ -278,6 +278,7 @@ const styles = {
   },
   tabButton: {
     flex: 1,
+    minWidth: 0,
     minHeight: 46,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
@@ -294,5 +295,8 @@ const styles = {
   tabLabel: {
     fontSize: 12,
     lineHeight: 16,
+    maxWidth: '100%' as const,
+    textAlign: 'center' as const,
+    flexShrink: 1,
   },
 };

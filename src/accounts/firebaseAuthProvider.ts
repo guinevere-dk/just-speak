@@ -5,6 +5,7 @@ import { AccountAuthError, AuthenticatedAccount, AuthErrorCode, AuthProvider } f
 export interface NativeAccountAuth {
   configured(): Promise<boolean>;
   current(): Promise<unknown>;
+  currentIdentity?():Promise<unknown>;
   signInEmail(email: string, password: string): Promise<unknown>;
   signUpEmail(email:string,password:string):Promise<unknown>;
   sendEmailVerification():Promise<void>;
@@ -13,6 +14,7 @@ export interface NativeAccountAuth {
   reauthenticateEmail(password:string):Promise<unknown>;
   linkGoogle():Promise<unknown>;
   signInGoogle(): Promise<unknown>;
+  signInGoogleAuthorized?():Promise<unknown>;
   signOut(): Promise<void>;
   getIdToken(forceRefresh: boolean): Promise<string>;
 }
@@ -68,6 +70,7 @@ export function createFirebaseAuthProvider(native?: NativeAccountAuth, events?: 
   return {
     configured: async () => { try { return native ? await native.configured() === true : false; } catch { return false; } },
     current: async () => remember(await request(async () => account(await (await requireNative()).current()))),
+    currentIdentity:async()=>remember(await request(async()=>{const bridge=await requireNative();return account(await (bridge.currentIdentity?bridge.currentIdentity():bridge.current()));})),
     signInEmail: async (email, password) => {
       if (signingIn) throw new AccountAuthError('AUTH_BUSY');
       signingIn = true;
@@ -86,6 +89,13 @@ export function createFirebaseAuthProvider(native?: NativeAccountAuth, events?: 
       if (!value) throw new AccountAuthError('AUTH_FAILED');
       return value;
     }))!; } finally { signingIn = false; }
+    },
+    signInGoogleAuthorized:async()=>{
+      if(signingIn)throw new AccountAuthError('AUTH_BUSY');signingIn=true;
+      try{return remember(await request(async()=>{
+        const bridge=await requireNative();if(!bridge.signInGoogleAuthorized)throw new AccountAuthError('AUTH_GOOGLE_NOT_CONFIGURED');
+        const value=account(await bridge.signInGoogleAuthorized());if(!value)throw new AccountAuthError('AUTH_FAILED');return value;
+      }))!;}finally{signingIn=false;}
     },
     signUpEmail:async(email,password)=>{
       if(signingIn)throw new AccountAuthError('AUTH_BUSY');signingIn=true;
@@ -118,10 +128,11 @@ export function createFirebaseAuthProvider(native?: NativeAccountAuth, events?: 
       try { if (native) await native.signOut(); } catch (error) { throw safeError(error); }
     },
     getIdToken: (forceRefresh = false) => request(async () => {
-      const bridge=await requireNative(),current=account(await bridge.current());
+      const bridge=await requireNative(),read=()=>bridge.currentIdentity?bridge.currentIdentity():bridge.current(),current=account(await read());
       if(!current?.emailVerified)throw new AccountAuthError('AUTH_EMAIL_UNVERIFIED');
       const token = await bridge.getIdToken(forceRefresh);
       if (typeof token !== 'string' || !token || token.length > 16384) throw new AccountAuthError('AUTH_FAILED');
+      const after=account(await read());if(!after?.emailVerified||after.issuer!==current.issuer||after.subject!==current.subject)throw new AccountAuthError('AUTH_SESSION_STALE');
       return token; // No token cache; Firebase SDK controls refresh/storage.
     }),
     onAuthChanged: listener => {

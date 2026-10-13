@@ -5,6 +5,8 @@ export interface AuthenticatedAccount extends StableAccount { readonly email: st
 export interface AuthProvider {
   configured(): Promise<boolean>;
   current(): Promise<AuthenticatedAccount | null>;
+  /** Cached SDK identity only; never establishes fresh authentication. */
+  currentIdentity?():Promise<AuthenticatedAccount|null>;
   signInEmail(email: string, password: string): Promise<AuthenticatedAccount>;
   signUpEmail(email: string, password: string): Promise<AuthenticatedAccount>;
   sendEmailVerification(): Promise<void>;
@@ -13,6 +15,8 @@ export interface AuthProvider {
   reauthenticateEmail(password:string): Promise<AuthenticatedAccount>;
   linkGoogle(): Promise<AuthenticatedAccount>;
   signInGoogle(): Promise<AuthenticatedAccount>;
+  /** Previously authorized Google accounts, no automatic new-grant fallback. */
+  signInGoogleAuthorized?():Promise<AuthenticatedAccount>;
   signOut(): Promise<void>;
   /** Send only to an authenticated HTTPS server which verifies Firebase issuer,
    * audience, signature, expiry and revocation; never trust client UID/email.

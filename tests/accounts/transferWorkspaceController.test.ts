@@ -35,3 +35,15 @@ test('cached consent from an older account generation cannot prepare storage or 
   await c.authenticate('current',true);const old=c.view().generation;await c.authenticate('current',true);await expect(c.prepareLocal(true,old)).rejects.toThrow('STALE');expect(deps.storage).not.toHaveBeenCalled();
   await c.prepareLocal(true);const choice=c.view().generation;changed();await expect(c.chooseLocal('connect',true,choice)).rejects.toThrow('STALE');expect(await f.storage.registry.account(accountA)).toBeNull();
 });
+test('Google-only authentication requires separate influence consent and authorized SDK method without touching storage',async()=>{
+ auth.signInGoogleAuthorized=jest.fn(async()=>({...current,providers:['google.com']}));
+ await expect(c.authenticate('google',true)).rejects.toThrow('CONSENT');expect(deps.auth).not.toHaveBeenCalled();
+ await c.authenticate('google',true,'','',true);expect(auth.signInGoogleAuthorized).toHaveBeenCalledTimes(1);expect(auth.signInGoogle).not.toHaveBeenCalled();expect(c.view().step).toBe('authenticated');expect(deps.storage).not.toHaveBeenCalled();
+});
+test('cached identity checks leave one fresh SDK current at explicit selection and one token request at transfer boundary',async()=>{
+ auth.currentIdentity=jest.fn(async()=>current);await c.authenticate('current',true);await c.prepareLocal(true);await c.chooseLocal('connect',true);
+ expect(auth.current).toHaveBeenCalledTimes(1);expect(auth.getIdToken).not.toHaveBeenCalled();expect(await c.getIdToken(true)).toBe('synthetic-token');expect(auth.getIdToken).toHaveBeenCalledTimes(1);expect(auth.current).toHaveBeenCalledTimes(1);
+});
+test('failed or unverified Google response leaves no binding and never switches to general Google sign-in',async()=>{
+ auth.signInGoogleAuthorized=jest.fn(async()=>({...current,emailVerified:false,providers:['google.com']}));await expect(c.authenticate('google',true,'','',true)).rejects.toThrow();expect(c.snapshot().session).toBeNull();expect(deps.storage).not.toHaveBeenCalled();expect(auth.signInGoogle).not.toHaveBeenCalled();
+});

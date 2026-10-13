@@ -174,9 +174,15 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     val captured = generation
     user.getIdToken(true).addOnCompleteListener(executor) { task ->
       if (captured != generation || sdk.currentUser?.uid != user.uid || pendingSignIn || invalidated) reject(promise, "AUTH_SESSION_STALE")
-      else if (task.isSuccessful && allowed(user)) promise.resolve(identity(user))
+      else if (task.isSuccessful && allowed(user) && (!user.isEmailVerified || task.result?.claims?.get("email_verified")==true)) promise.resolve(identity(user))
       else { sdk.signOut(); reject(promise, "AUTH_REQUIRED") }
     }
+  }
+  @ReactMethod fun currentIdentity(promise:Promise)=onMain {
+    val sdk=ready(promise)?:return@onMain
+    if(pendingSignIn){reject(promise,"AUTH_BUSY");return@onMain}
+    val user=sdk.currentUser
+    if(user==null)promise.resolve(null) else if(allowed(user))promise.resolve(identity(user)) else reject(promise,"AUTH_REQUIRED")
   }
   @ReactMethod fun signInEmail(email: String, password: String, promise: Promise) = onMain {
     if (email.isBlank() || email.length > 320 || password.isEmpty()) { reject(promise); return@onMain }
@@ -250,8 +256,9 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     }
   }
   @ReactMethod fun signInGoogle(promise: Promise) = onMain { google(promise, false) }
+  @ReactMethod fun signInGoogleAuthorized(promise:Promise)=onMain {google(promise,false,true)}
   @ReactMethod fun linkGoogle(promise: Promise) = onMain { google(promise, true) }
-  private fun google(promise: Promise, link: Boolean) {
+  private fun google(promise: Promise, link: Boolean, authorizedOnly:Boolean=false) {
     val sdk = ready(promise) ?: return
     val original = sdk.currentUser
     if (link && (original == null || !original.isEmailVerified)) { reject(promise, "AUTH_EMAIL_UNVERIFIED"); return }
@@ -267,7 +274,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     val signal = CancellationSignal().also { googleCancellation = it }
     try {
       val option = GetGoogleIdOption.Builder().setServerClientId(clientId)
-        .setFilterByAuthorizedAccounts(false).setAutoSelectEnabled(false).build()
+        .setFilterByAuthorizedAccounts(authorizedOnly).setAutoSelectEnabled(false).build()
       val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
       CredentialManager.create(activity).getCredentialAsync(activity, request, signal, executor,
         object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
@@ -304,7 +311,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     val captured = generation
     user.getIdToken(forceRefresh).addOnCompleteListener(executor) { task ->
       if (captured != generation || sdk.currentUser?.uid != user.uid || pendingSignIn || invalidated) reject(promise, "AUTH_SESSION_STALE")
-      else if (task.isSuccessful && !task.result?.token.isNullOrBlank()) promise.resolve(task.result!!.token)
+      else if (task.isSuccessful && task.result?.claims?.get("email_verified")==true && !task.result?.token.isNullOrBlank()) promise.resolve(task.result!!.token)
       else { sdk.signOut(); reject(promise, "AUTH_REQUIRED") }
     }
   }

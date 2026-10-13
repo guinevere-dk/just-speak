@@ -172,3 +172,22 @@ describe('Firebase SDK auth adapter offline boundaries', () => {
     expect(await createFirebaseAuthProvider({ ...native, configured: async () => { throw Error('offline'); } }).configured()).toBe(false);
   });
 });
+
+test('cached native identity replaces redundant forced current calls around one explicit token refresh',async()=>{
+ const {native,provider}=fixture();native.currentIdentity=jest.fn(async()=>a);
+ expect(await provider.currentIdentity!()).toEqual(a);expect(await provider.getIdToken(true)).toBe('synthetic-opaque-token');
+ expect(native.current).not.toHaveBeenCalled();expect(native.currentIdentity).toHaveBeenCalledTimes(3);expect(native.getIdToken).toHaveBeenCalledTimes(1);
+});
+test('account switch during explicit token refresh rejects token even without an observer',async()=>{
+ const {native}=fixture();let identity=a;native.currentIdentity=jest.fn(async()=>identity);native.getIdToken=jest.fn(async()=>{identity=b;return 'synthetic-opaque-token';});
+ await expect(createFirebaseAuthProvider(native).getIdToken(true)).rejects.toMatchObject({code:'AUTH_SESSION_STALE'});
+});
+test('authorized Google path never falls back to general Google selection or provider linking',async()=>{
+ const {native,provider}=fixture();await expect(provider.signInGoogleAuthorized!()).rejects.toMatchObject({code:'AUTH_GOOGLE_NOT_CONFIGURED'});
+ expect(native.signInGoogle).not.toHaveBeenCalled();expect(native.linkGoogle).not.toHaveBeenCalled();
+ native.signInGoogleAuthorized=jest.fn(async()=>({...a,providers:['google.com']}));expect((await provider.signInGoogleAuthorized!()).providers).toEqual(['google.com']);expect(native.signInGoogleAuthorized).toHaveBeenCalledTimes(1);
+});
+test('authorized Google cancellation remains safe and does not initiate another selection',async()=>{
+ const {native,provider}=fixture();native.signInGoogleAuthorized=jest.fn(async()=>{throw {code:'AUTH_CANCELLED',message:'synthetic-private-diagnostic'};});
+ await expect(provider.signInGoogleAuthorized!()).rejects.toEqual(new AccountAuthError('AUTH_CANCELLED'));expect(native.signInGoogle).not.toHaveBeenCalled();
+});

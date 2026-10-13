@@ -55,7 +55,8 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
   private fun directory(parent:File,name:String):File {
     val file=File(parent.canonicalFile,name)
     if(!file.exists()&&!file.mkdir())fail()
-    if(file.canonicalFile!=file||!OsConstants.S_ISDIR(Os.lstat(file.path).st_mode))fail()
+    val stat=Os.lstat(file.path)
+    if(file.canonicalFile!=file||!OsConstants.S_ISDIR(stat.st_mode)||stat.st_uid!=Process.myUid())fail()
     return file
   }
   private fun read(file:File,max:Int):ByteArray {
@@ -97,10 +98,20 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
     }
   }
   private fun requireSpace(){if(android.os.StatFs(context.filesDir.path).availableBytes<80L*1024*1024)throw IllegalStateException("TRANSFER_STORAGE_LOW")}
-  private fun ioFile():File{requireSpace();return File(directory(context.noBackupFilesDir,"learning_transfer_io"),"io-${UUID.randomUUID()}.pending")}
+  private fun scratchDirectory(owner:String,cleanup:Boolean):File {
+    val ownerHash=checkOwner(owner)
+    val scratchRoot=directory(directory(context.noBackupFilesDir,"learning_transfer_io"),ownerHash)
+    if(cleanup)LearningTransferScratch.sweep(scratchRoot,object:LearningTransferScratch.Checks {
+      override fun validate(file:File){safe(file)}
+      override fun delete(file:File)=file.delete()
+    }){checkOwner(owner)}
+    return scratchRoot
+  }
+  private fun ioFile(owner:String,cleanup:Boolean=false,checkSpace:Boolean=true):File{val root=scratchDirectory(owner,cleanup);if(checkSpace)requireSpace();return File(root,"io-${UUID.randomUUID()}.pending")}
   private fun discard(file:File?){if(file==null||!file.exists())return
     val parent=File(context.noBackupFilesDir.canonicalFile,"learning_transfer_io")
-    if(file.parentFile!=parent||!file.name.matches(Regex("io-[a-f0-9-]{36}\\.pending")))fail()
+    val actual=file.parentFile?:fail()
+    if((actual!=parent&&(actual.parentFile!=parent||!actual.name.matches(Regex("[a-f0-9]{64}"))))||!LearningTransferScratch.NAME.matcher(file.name).matches())fail()
     // Best-effort cleanup of this module's generated I/O files only. A failed
     // cleanup leaves private residue and must not strand the operation's busy flag.
     try{safe(file);file.delete()}catch(_:Exception){}
@@ -108,7 +119,8 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
   private fun clearOpened(){val file=openedFile;opened=null;openedDigest=null;openedFile=null;discard(file)}
   private fun publish(file:File,archive:File,audio:LearningStreamingArchive.Audio,owner:String){
     if(file.exists())fail()
-    val temp=File(file.parentFile,"transfer-${UUID.randomUUID()}.pending")
+    val temp=ioFile(owner,checkSpace=false)
+    try {
     val fd=Os.open(temp.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
     FileOutputStream(fd).use{output->
       LearningStreamingArchive.slice(checkedStream(archive,owner,false),audio).use{input->
@@ -120,6 +132,9 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
     checkOwner(owner);if(file.exists())fail();Os.rename(temp.path,file.path)
     val dirFd=Os.open(file.parentFile!!.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
     try{Os.fsync(dirFd)}finally{Os.close(dirFd)}
+    val sourceDirFd=Os.open(temp.parentFile!!.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
+    try{Os.fsync(sourceDirFd)}finally{Os.close(sourceDirFd)}
+    } finally {discard(temp)}
   }
   private fun json(bytes:ByteArray)=LearningTransferArchiveCodec.json(bytes)
   private fun audioFile(uri:String):File {
@@ -192,7 +207,7 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
             }
           }?:fail();checkOwner(work.owner);work.promise.resolve(true)
         }else{
-          val file=ioFile();quarantine=file
+          val file=ioFile(work.owner,true);quarantine=file
           val fd=Os.open(file.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
           FileOutputStream(fd).use{output->context.contentResolver.openInputStream(uri)?.use{input->
             LearningStreamingCipher.decrypt(input,output,work.password)
@@ -221,7 +236,7 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
   @ReactMethod fun exportFile(data:String,assets:String,owner:String,password:String,promise:Promise){
     if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
     submit(promise){var encrypted:File?=null;try{
-      checkOwner(owner);val file=ioFile();encrypted=file;val secret=password.toCharArray()
+      checkOwner(owner);clearOpened();val file=ioFile(owner,true);encrypted=file;val secret=password.toCharArray()
       val fd=Os.open(file.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
       try{FileOutputStream(fd).use{output->val writer=LearningStreamingCipher.encrypt(output,secret)
         try{LearningStreamingArchive.write(writer,data,assets,owner){uri->checkOwner(owner);checkedStream(audioFile(uri),owner)};writer.finish();output.flush();output.fd.sync()}finally{writer.abort()}

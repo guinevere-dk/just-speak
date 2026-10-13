@@ -72,3 +72,9 @@ test('invalid archive shape is discarded before materializing any audio or learn
   await expect(restoreLocalLearning(controller,password)).rejects.toThrow('TRANSFER_INVALID');
   expect(mockBridge.materializeImport).not.toHaveBeenCalled();expect(session.learning.restoreTransfer).not.toHaveBeenCalled();expect(mockBridge.forgetImport).toHaveBeenCalledTimes(1);
 });
+test('user document selection cancellation performs no restore/preflight/write and never becomes a successful backup',async()=>{
+ mockBridge.exportFile.mockRejectedValue({code:'TRANSFER_CANCELLED'});await expect(exportLocalLearning(controller,password)).rejects.toMatchObject({code:'TRANSFER_CANCELLED'});
+ expect(session.learning.restoreTransfer).not.toHaveBeenCalled();expect(mockBridge.materializeImport).not.toHaveBeenCalled();
+ mockBridge.prepareImport.mockRejectedValue({code:'TRANSFER_CANCELLED'});await expect(restoreLocalLearning(controller,password)).rejects.toMatchObject({code:'TRANSFER_CANCELLED'});
+ expect(session.learning.previewTransfer).not.toHaveBeenCalled();expect(session.learning.restoreTransfer).not.toHaveBeenCalled();expect(mockBridge.forgetImport).not.toHaveBeenCalled();
+});

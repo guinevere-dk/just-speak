@@ -54,3 +54,11 @@ test('transfer consent revocation and changed generation stop cached operation b
 test('pending preparation cannot update unmounted UI or disclose raw error',async()=>{
  let reject!:(e:any)=>void;controller.authenticate.mockImplementation(()=>new Promise((_,r)=>reject=r));render();find('transfer-auth-consent').props.onPress();render();find('transfer-auth-current').props.onPress();mockCleanups.splice(0).forEach(c=>c());const writes=mockWrites;reject(Error('/private/path secret'));await settle();expect(mockWrites).toBe(writes);expect(controller.dispose).toHaveBeenCalledTimes(1);
 });
+test('Google selection needs both permissions and a revoked cached handler cannot start native auth',async()=>{
+ render();find('transfer-auth-google').props.onPress();expect(controller.authenticate).not.toHaveBeenCalled();find('transfer-auth-consent').props.onPress();render();find('transfer-auth-google').props.onPress();expect(controller.authenticate).not.toHaveBeenCalled();
+ find('transfer-google-consent').props.onPress();render();const select=find('transfer-auth-google').props.onPress;find('transfer-google-consent').props.onPress();select();expect(controller.authenticate).not.toHaveBeenCalled();
+ find('transfer-google-consent').props.onPress();select();select();await settle();expect(controller.authenticate).toHaveBeenCalledTimes(1);expect(controller.authenticate).toHaveBeenCalledWith('google',true,'','',true);
+});
+test('Google-first-auth influence is displayed rather than promising existing Firebase account enforcement',()=>{
+ render();const text=nodes(tree).filter(n=>n.type==='Text').flatMap(n=>n.props.children).filter(v=>typeof v==='string').join(' ');expect(text).toContain('Firebase');expect(text).toContain('첫 인증이면 계정 기록이 생성');expect(find('transfer-auth-google').props.disabled).toBe(true);
+});

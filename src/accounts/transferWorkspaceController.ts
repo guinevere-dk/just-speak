@@ -27,17 +27,20 @@ export class TransferWorkspaceController {
   }
   async #verify(g:number){
     const selected=this.#state.account;if(!selected?.emailVerified||!this.#auth)throw Error('AUTH_REQUIRED');
-    const current=await this.#auth.current();this.#assert(g);
+    const current=await (this.#auth.currentIdentity?this.#auth.currentIdentity():this.#auth.current());this.#assert(g);
     if(!current?.emailVerified||current.issuer!==selected.issuer||current.subject!==selected.subject)throw Error('AUTH_SESSION_STALE');
   }
-  authenticate(method:'email'|'current',consent:boolean,email='',password=''){
+  authenticate(method:'email'|'current'|'google',consent:boolean,email='',password='',googleConsent=false){
     if(!consent) return Promise.reject(Error('TRANSFER_AUTH_CONSENT_REQUIRED'));
+    if(method==='google'&&!googleConsent)return Promise.reject(Error('TRANSFER_GOOGLE_CONSENT_REQUIRED'));
     return this.#work(async g=>{
       this.#revoke();this.#publish({step:'idle',account:null,existing:false,guestCount:0});
       this.#stop?.();this.#stop=undefined;this.#auth??=this.deps.auth();
       if(!await this.#auth.configured())throw Error('AUTH_NOT_CONFIGURED');this.#assert(g);
-      const account=await (method==='email'?this.#auth.signInEmail(email,password):this.#auth.current());this.#assert(g);
+      if(method==='google'&&!this.#auth.signInGoogleAuthorized)throw Error('AUTH_GOOGLE_NOT_CONFIGURED');
+      const account=await (method==='email'?this.#auth.signInEmail(email,password):method==='google'?this.#auth.signInGoogleAuthorized!():this.#auth.current());this.#assert(g);
       if(!account?.emailVerified)throw Error('AUTH_EMAIL_UNVERIFIED');
+      if(method==='google'&&!account.providers?.includes('google.com'))throw Error('AUTH_FAILED');
       this.#publish({step:'authenticated',account});await this.#verify(g);
       const stop=await this.deps.observe(this.#changed);if(this.#closed||g!==this.#state.generation){stop();throw Error('VAULT_SESSION_STALE');}this.#stop=stop;
     });
