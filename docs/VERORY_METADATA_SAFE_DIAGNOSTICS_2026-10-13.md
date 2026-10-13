@@ -45,3 +45,7 @@ The Debug page shows the safe type/stage/code. Any failed inspection locks both 
 - API signature verified in installed android-36 SDK; final Debug Kotlin compile PASS. No assemble/bundle task, new APK, emulator/device operation or Android runtime assertion was performed.
 
 The previous full142/1661 run belongs to the prior candidate. This targeted validation is for the new local diagnostic changes; no full-suite result or actual phone success is inferred. The remaining blocker is observing a safe diagnostic code on a separately approved future native build/run. Until then, actual failure cause, counts, byte totals and cap-fit remain UNVERIFIED. An ACCESS_DENIED result must stop, never trigger an alternate access path.
+
+## Subsequently authorized corrected validation
+
+One corrected APK update and one offline aggregate were subsequently authorized and completed; prior no-device statements describe the source-only phase. Full143/1669 PASS/2 skips and actual successful DB aggregation are recorded in [the corrected validation report](VERORY_FLIP5_DIAGNOSTIC_UPDATE_2026-10-13.md). Recording references remain21 unsafe, so transfer fit is unverified. No additional aggregate or update was attempted.

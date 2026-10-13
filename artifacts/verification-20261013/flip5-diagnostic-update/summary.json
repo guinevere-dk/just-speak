@@ -1,0 +1,99 @@
+{
+  "sourceRevision": "8abcf66ec9363ee730b97a713d0ba1e100b10591",
+  "branch": "codex/offline-metadata-diagnostics",
+  "approval": "Same approved data-preserving scope; one corrected update and one offline aggregation explicitly authorized by parent",
+  "apk": {
+    "sha256": "13880ecfc6e188f83a2c0de19ef1a086df9e91f12d5619cc237aab84f10a58f2",
+    "bytes": 60621579,
+    "signerSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "installedPublicApkHashMatches": true,
+    "beforeInstalledHash": "94597ed1da8603bb16efbb3b8177bc06d2da600e07c50d4bea5408e401ce25ed",
+    "requestedPermissionsUnchanged": true,
+    "networkAndAuthCodeScopeUnchanged": true,
+    "dataScopeUnchanged": true
+  },
+  "device": {
+    "serial": "R3CW70K1F9N",
+    "model": "SM-F731N",
+    "sdk": 36,
+    "versionCodeBefore": 32,
+    "versionCodeAfter": 32,
+    "versionName": "1.0.0-beta.5-dev.canary.1",
+    "appIdBefore": 10351,
+    "appIdAfter": 10351,
+    "firstInstallTimeDeviceBefore": "2026-09-18 14:50:41",
+    "firstInstallTimeDeviceAfter": "2026-09-18 14:50:41",
+    "lastUpdateTimeDeviceBefore": "2026-10-13 20:09:02",
+    "lastUpdateTimeDeviceAfter": "2026-10-13 20:49:34"
+  },
+  "operations": {
+    "updateAttemptsThisValidation": 1,
+    "installResult": "Success",
+    "installExitCode": 0,
+    "launch": "COLD",
+    "launchTimeMs": 610,
+    "inspectTapsThisValidation": 1,
+    "aggregationResult": "SUCCESS_WITH_UNRESOLVED_REFERENCES",
+    "normalAppContinuation": 0,
+    "credentialOrLoginCalls": 0,
+    "backupExportRestore": 0,
+    "dataMovementDeletion": 0,
+    "audioContentReadsOrPlayback": 0,
+    "paidAiPayment": 0,
+    "serverChanges": 0,
+    "externalCacheDiagnosticExecution": 0,
+    "additionalAggregationAttempts": 0
+  },
+  "observed": {
+    "profilesWithNotes": 1,
+    "profileFamilyGroups": 7,
+    "noteRows": 7,
+    "submittedAnswerRows": 7,
+    "wordbookSqlPerProfileUnique": 18,
+    "referencedAssets": 21,
+    "confirmedReferencedFiles": 0,
+    "confirmedReferencedTotalBytes": 0,
+    "confirmedReferencedMaxBytes": 0,
+    "referenceMissing": 0,
+    "referenceUnsafe": 21,
+    "storedFolderFiles": 30,
+    "storedFolderTotalBytes": 9850755,
+    "storedFolderMaxBytes": 2185178,
+    "storedFolderMissing": 0,
+    "storedFolderUnsafe": 0
+  },
+  "transferCap": {
+    "maxPerFileBytes": 8388608,
+    "maxTotalBytes": 12582912,
+    "maxFiles": 1024,
+    "storedFolderNumbersBelowAudioCaps": true,
+    "actualReferencedBytes": "UNVERIFIED",
+    "actualTransferFit": "UNVERIFIED_BECAUSE_21_UNSAFE_REFERENCES",
+    "logicalJsonSizeAndRestorability": "UNVERIFIED"
+  },
+  "validation": {
+    "suites": 143,
+    "passed": 1669,
+    "skipped": 2,
+    "failed": 0,
+    "coverageExact": true,
+    "typecheck": "PASS",
+    "debugBuild": "PASS",
+    "nativePolicyChecks": 11
+  },
+  "uiCapture": {
+    "uiXmlSaved": true,
+    "screenshotAttempts": 1,
+    "validPng": false,
+    "failureCode": "UI_CAPTURE_FAILED_STOP",
+    "rawCause": "UNVERIFIED",
+    "retried": false
+  },
+  "limitations": [
+    "No pre-install full aggregate baseline; appId/first-install continuity and update success do not prove every record/audio byte is preserved.",
+    "SQL wordbook18 uses different aggregation/filter/normalization units from earlier visible6, so no increase or preservation conclusion is inferred.",
+    "Reference21 all unsafe; displayed reference0 bytes means zero confirmed bytes, not empty source audio. No reason-specific URI/path observations were collected.",
+    "Stored folder30 counts regular files in the two allowed recording roots, including possible orphans; not a verified reference-to-file mapping.",
+    "No explicit OS/permission denial was reported by the successful aggregation; no packet-level network trace or voice-byte/hash/playback check was performed."
+  ]
+}

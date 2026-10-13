@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## Corrected Flip5 metadata update and aggregate — 2026-10-13
+
+Source8abcf66: full143 suites/1669 PASS/2 skips/0 FAIL; typecheck and signed Debug build PASS. One approved same-signer/same-permissions update and one aggregate completed; installed public APK hash13880ecf… exactly matches fix, v32/UID/first-install continuity verified. Actual note7/submission7/SQLwordbook18; allowed recording-folder files30, sum9850755bytes, max2185178bytes. All21 references unsafe, so actual reference bytes/transfer fit remain unknown; reference0 is not empty audio. No retry/normal app/auth/backup/playback/remote changes. [Evidence and limits](VERORY_FLIP5_DIAGNOSTIC_UPDATE_2026-10-13.md).
+
 ## Source-only aggregate diagnostics — 2026-10-13
 
 Source `13cdeaa` on separate `codex/offline-metadata-diagnostics`: confirmed Android raw BEGIN→EXCLUSIVE mismatch with OPEN_READONLY/query_only; repaired with API35+ read-only DEFERRED API and no fallback. Actual Flip5 cause remains unverified. Closed type/stage/code envelope excludes paths/messages/stacks/causes; failed inspection stops retry and normal continuation. Related5 suites/34 PASS, Java diagnostics2/stat9, TypeScript/native compile PASS. No new APK/device/auth/user-data/registry operation; LIVE/release2/5 unchanged. [Investigation and prerequisites](VERORY_METADATA_SAFE_DIAGNOSTICS_2026-10-13.md).
