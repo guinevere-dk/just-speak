@@ -7,9 +7,10 @@ import { loadTopicPreferences, saveTopicPreferences } from './topicPreferences';
 import { AudioAsset, PracticeAttemptAnalysis, QuestionLearningRecord, LocalProfile, UserQuestionNote, AnswerVersion, QuestionFamily } from '../domain/types';
 import { QualityConsentState, QualitySignalReason, QualitySignalState } from '../config/qualitySignal';
 import { LocalAudioIdentity, VaultAccessError, VaultRecordingDraft, VaultRecordingReservation } from '../accounts/contracts';
+import {captureLearningTransfer,restoreLearningTransfer,TransferAudio} from '../accounts/learningTransfer';
 
 type CheckDraft=(identity:string,uri:string,requireReservation?:boolean)=>Promise<void>;
-type Lifecycle={assertActive():void;request<T>(work:()=>Promise<T>):Promise<T>;bindServices(db:IDatabase):void};
+type Lifecycle={assertActive():void;request<T>(work:()=>Promise<T>):Promise<T>;bindServices(db:IDatabase):void;ownerKey():string};
 type Transactions = <T>(action: (db: IDatabase,checkDraft:CheckDraft) => Promise<T>) => Promise<T>;
 const capture = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 const deny = (): never => { throw new VaultAccessError('VAULT_ACCESS_DENIED'); };
@@ -20,6 +21,32 @@ const deny = (): never => { throw new VaultAccessError('VAULT_ACCESS_DENIED'); }
  * No arbitrary SQL or file deletion is exposed to UI callers.
  */
 export class ScopedLearningRepository {
+  async previewTransfer(data:unknown,digest:string){
+    if(this.#lifecycle.ownerKey()==='guest')throw Error('TRANSFER_OWNER_REQUIRED');
+    const raw=data as import('../accounts/learningTransfer').LearningTransfer;
+    require('../accounts/learningTransfer').validateTransferShape(raw);
+    const files=raw.rows.audio_assets.map(a=>({id:String(a.id),fileUri:'file:///transfer-preview/'+a.id,size:Number(a.file_size_bytes)}));
+    const ready=Symbol('transfer-preview');let result:Awaited<ReturnType<typeof restoreLearningTransfer>>|undefined;
+    try{await this.#transaction(async db=>{result=await restoreLearningTransfer(db,this.#profileId,raw,digest,files,()=>Date.now().toString(36)+'_'+Math.random().toString(36).slice(2),this.#lifecycle.ownerKey());throw ready;});}
+    catch(error){if(error!==ready)throw error;}
+    this.#lifecycle.assertActive();return result!;
+  }
+  async captureTransfer(){if(this.#lifecycle.ownerKey()==='guest')throw Error('TRANSFER_OWNER_REQUIRED');return this.#transaction(async db=>{
+    const snapshot=await captureLearningTransfer(db,this.#profileId,this.#lifecycle.ownerKey());
+    for(const asset of snapshot.audio)await this.audio(db,asset.id);
+    return snapshot;
+  });}
+  async restoreTransfer(data:unknown,digest:string,audio:TransferAudio[],newId:()=>string){
+    if(this.#lifecycle.ownerKey()==='guest')throw Error('TRANSFER_OWNER_REQUIRED');
+    if((data as any)?.owner!==this.#lifecycle.ownerKey())throw Error('TRANSFER_OWNER_MISMATCH');
+    const files=audio.map(a=>({...a}));
+    for(const file of files){this.#lifecycle.assertActive();if(!await this.#audioIdentity.isRecorded(file.fileUri))deny();
+      await this.#reserveDraft(await this.#audioIdentity.identity(file.fileUri),file.fileUri,false);}
+    return this.#transaction(async(db,check)=>{
+      for(const file of files)await check(await this.#audioIdentity.identity(file.fileUri),file.fileUri,true);
+      return restoreLearningTransfer(db,this.#profileId,data,digest,files,newId,this.#lifecycle.ownerKey());
+    });
+  }
   #transaction: Transactions;
   #lifecycle:Lifecycle;
   #fileChecks=new WeakMap<IDatabase,CheckDraft>();

@@ -12,6 +12,7 @@ import { LocalVaultCoordinator, VaultSession } from './localVaultCoordinator';
 import { VaultAccountController } from './vaultAccountController';
 import { AccountCommerceSection,AccountServerEndpoint } from '../features/settings/AccountCommerceSection';
 import { restoreInitialAccountState } from './accountRestoration';
+import {LearningTransferSection} from '../features/settings/LearningTransferSection';
 
 /** Only the app root owns safe-area/IME insets. Guard pages still need the
  * bounded, padded scroll column used by settings. */
@@ -51,5 +52,5 @@ function ActiveAccountApp({controller,render,serverEndpoint}:{controller:VaultAc
   const state=useSyncExternalStore(controller.subscribe,controller.snapshot);
   if(state.phase==='verification'||state.phase==='error')return <AccountStatePage><AccountSection controller={controller} state={state}/></AccountStatePage>;
   if(state.phase!=='ready'||!state.session)return <AccountLoadingPage/>;
-  return <AccountCommerceSection controller={controller} state={state} serverEndpoint={serverEndpoint} render={commerce=>render(state.session!,<><AccountSection controller={controller} state={state}/>{commerce}</>,state.generation)}/>;
+  return <AccountCommerceSection controller={controller} state={state} serverEndpoint={serverEndpoint} render={commerce=>render(state.session!,<><AccountSection controller={controller} state={state}/><LearningTransferSection controller={controller} state={state}/>{commerce}</>,state.generation)}/>;
 }
