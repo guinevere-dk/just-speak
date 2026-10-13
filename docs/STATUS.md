@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## Offline numeric preview before account restore — 2026-10-13
+
+Debug-only source `5ac80cd`, test-path follow-up `6b6357a`: cold entry defers normal app/auth/registry imports until explicit continuation. Numeric bridge uses fixed existing DB8 readonly SQL and audio lstat/list, distinguishes missing/unsafe/permission failure, and disables default corruption deletion. All142 listed suites /1661 PASS /2 intentional skips /0 FAIL after updating three existing source assertion paths; TypeScript, native policy9, same-signer Debug APK and Release opt-in guard PASS. No device calls or installation; real counts/cap fit and revised installation approval pending. Three synthetic HTML layouts; screenshot browser runtime unavailable. Release2/5 and LIVE unchanged. [Report](VERORY_OFFLINE_LEARNING_METADATA_2026-10-13.md).
+
 ## Flip5 approved-update preflight blocked before install — 2026-10-13
 
 Approved device/model/API36 and candidate dd11399 hash verified. Actual installed v31/dev.ui.1 and candidate v32 have the same Debug signer; firstInstallTime2026-09-18 14:50:41. Required count/size helper execution was refused by Android; no bypass or further device action. Install attempts0; current counts and8MiB/12MiB fit unverified. No app UI/auth/backup/data move/delete/payment/AI/server change. Code-only temporary diagnostics remain in cache after immediate stop. Release2/5 unchanged. [Exact result and next boundary](VERORY_FLIP5_UPDATE_PREFLIGHT_2026-10-13.md).

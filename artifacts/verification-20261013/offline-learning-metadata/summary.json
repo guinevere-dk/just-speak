@@ -1,0 +1,68 @@
+{
+  "codeRevision": "5ac80cddb5eeff859bf93c24038cc80708d5cb43",
+  "validationRevision": "6b6357a73a7e755b606bbe3fb123b1f610fe9488",
+  "method": "all listed suites in fresh groups of five, failed groups isolated; three old App.tsx source assertions moved to unchanged AppMain.tsx then rerun; runtime unchanged",
+  "listed": 142,
+  "covered": 142,
+  "coverageExact": true,
+  "suites": 142,
+  "passed": 1661,
+  "skipped": 2,
+  "failed": 0,
+  "resolvedInitialFailures": [
+    "tests/accounts/entrypointCoverage.test.ts",
+    "tests/speakingHostedReveal09G.test.ts",
+    "tests/transcriptPreview09I.test.ts"
+  ],
+  "branch": "codex/offline-learning-metadata",
+  "related": {
+    "suites": 4,
+    "passed": 28
+  },
+  "javaStatPolicy": {
+    "passed": 9,
+    "adapter": "synthetic lstat/list backend"
+  },
+  "typecheck": "PASS",
+  "normalAppBodyUnchanged": true,
+  "debugBuild": "PASS",
+  "releaseOptInGuard": "EXPECTED_REJECTION_PASS",
+  "expo": {
+    "result": "up to date",
+    "limitation": "offline check reports unreliable"
+  },
+  "apk": {
+    "path": ".local-beta/offline-learning-metadata/5ac80cddb5eeff859bf93c24038cc80708d5cb43/VERORY_5ac80cd_metadata_debug.apk",
+    "bytes": 60618375,
+    "sha256": "94597ed1da8603bb16efbb3b8177bc06d2da600e07c50d4bea5408e401ce25ed",
+    "signerSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "versionCode": 32,
+    "versionName": "1.0.0-beta.5-dev.canary.1",
+    "minSdk": 24,
+    "metadataFeatureMinSdk": 26,
+    "targetSdk": 36,
+    "abi": "arm64-v8a",
+    "metadataFlag": true,
+    "internalPlayCanary": false,
+    "consoleCollision": "UNVERIFIED"
+  },
+  "review": {
+    "remainingConfirmedIssues": 0,
+    "sourceOnly": true
+  },
+  "ui": {
+    "syntheticHTML": 3,
+    "screenshots": 0,
+    "captureBlocker": "browser kernel exited before navigation; Windows platform directory unavailable"
+  },
+  "device": {
+    "calls": 0,
+    "installAttempts": 0,
+    "realCounts": "UNVERIFIED",
+    "realAudioBytes": "UNVERIFIED",
+    "actualCapFit": "UNVERIFIED",
+    "approval": "PENDING_PARENT_REVISED_SCOPE"
+  },
+  "remoteChanges": 0,
+  "releaseGate": "2/5"
+}

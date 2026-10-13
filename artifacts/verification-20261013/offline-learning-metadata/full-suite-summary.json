@@ -1,0 +1,17 @@
+{
+  "codeRevision": "5ac80cddb5eeff859bf93c24038cc80708d5cb43",
+  "validationRevision": "6b6357a73a7e755b606bbe3fb123b1f610fe9488",
+  "method": "all listed suites in fresh groups of five, failed groups isolated; three old App.tsx source assertions moved to unchanged AppMain.tsx then rerun; runtime unchanged",
+  "listed": 142,
+  "covered": 142,
+  "coverageExact": true,
+  "suites": 142,
+  "passed": 1661,
+  "skipped": 2,
+  "failed": 0,
+  "resolvedInitialFailures": [
+    "tests/accounts/entrypointCoverage.test.ts",
+    "tests/speakingHostedReveal09G.test.ts",
+    "tests/transcriptPreview09I.test.ts"
+  ]
+}
