@@ -1,9 +1,9 @@
 # 아침 첫 3개 조치
 
-시험 폰은 **Flip5만**, 개인용 **Fold8 제외**입니다. 다른 폰을 마련할 필요는 없습니다. 자세한 버튼·암호·파일 선택·중단 기준은 [전체 가이드](VERORY_USER_ACTION_GUIDE_0530KST_2026-10-14.md)에 있습니다.
+시험 폰은 **Flip5만**, 개인용 **Fold8 제외**입니다. 별도 폰을 기본 조치로 요구하지 않습니다. [현재 업데이트/인계 기록](VERORY_APPROVED_BACKUP_UPDATE_HANDOFF_2026-10-14.md)이 이전 설치 전 기록을 대체합니다.
 
-1. **우리 작업 — 현재 후보와 검증 결과 확인.** runtime source9b4e49f의 기존 Debug 서명 APK와 unsigned internal AAB를 하나의 현재 준비 manifest로 지정합니다. 실제 Java 암호화·SQLite·전용 컨트롤러의 분리 합성 복원, 원본 접근0, 기존 guest 보존, 실패 뒤 DB 재개방·중복 복원 및 구독 출시 차단을 검증했습니다. 실제 Flip5 설치·인증·개인자료 복사는 하지 않았습니다. unsigned AAB는 게시 파일이 아닙니다. 원본 Debug 앱을 유지합니다.
-2. **사용자 결정 — 다음 실제 작업 범위와 상품 출시안.** 원하는 경우에만 같은 Debug 서명 데이터 보존 update, 기존 본인 계정 인증, 원본 유지 백업/재열기 중 수행할 범위를 결정합니다. 지금 추가 승인을 요청하거나 자동 실행하지 않습니다. 최초3=첫 달3, 이후 월무료3, 유료월총33/무료 추가 없음, 월12,900원은 합성 검증한 제안입니다. 가격·갱신 규칙·판매 약정은 출시 확정이 아닙니다. 암호·token·UID를 보내지 않습니다.
-3. **설정 확인 — 기존 Console 값부터 확인.** 다음 Play 후보에 필요한 최고 versionCode, 실제 product/base-plan과 KRW 가격, 기존 라이선스 tester, 기존 Firebase provider 및 signer를 확인해야 합니다. 확인값은 아직 미확인입니다. 새 credential/OAuth grant/권한 확대, 게시, LIVE 변경은 현재 범위 밖입니다. 기존 Play24에는 복원 기능이 없고 signer가 달라 안전한 직접 update가 불가능하므로 실제 Play 개인자료 복원이 검증되지 않는 동안 Debug 제거·초기화·서명 전환을 보류합니다.
+1. **우리 작업 — 승인된 동일서명 업데이트 완료.** runtime9b4e49f/SHA6a9daacb 후보의 기존 설치 APK와 signer 일치를 확인했고 install-r 1회 Success, 최초 설치시각 유지,32/transfer-preview와 앱 실행/프로세스를 확인했습니다. PNG 및 시작 label 자동 확인은 실패하여 비민감 UI 정상 표시를 확정하지 않았습니다. 추측 tap·auth·DB/녹음 읽기·백업은 하지 않고 화면/계층/키입력 수집을 멈췄습니다. 사용자가 화면 표시를 직접 확인합니다.
+2. **사용자 직접 입력 — 승인된 기존 본인 계정과 백업.** ‘백업·복원 전용 준비’가 보이면 ‘원본 유지 백업·재열기 검증 준비’로 갑니다. 사용자만 기존 본인 계정 확인/암호 입력을 수행하고 인증된 계정이 맞는지 확인합니다. 새 계정·grant로 우회하지 않습니다. metadata 소유범위가 노트7/참조21과 다르면 중단합니다. 백업 암호12~128자와 새 local Download 파일명은 사용자만 선택합니다. agent는 암호·token·UID·계정 선택 화면을 수집하지 않습니다. 실제 복원/원본 삭제는 하지 않습니다. [전체 순서](VERORY_USER_ACTION_GUIDE_0530KST_2026-10-14.md).
+3. **다음 별도 Console 단계 — 확정 출시안의 등록 준비.** 월12,900원/첫 달 무료3·이후 월무료3/유료월총33(무료 별도가산 없음)은 사용자 확정입니다. 기존 상품부터 확인하고 없다면 ID 초안 후보 verory_monthly_33/base-plan monthly를 검토합니다. 현재 Console 세션/ID 존재/가격/tester/Publisher·RTDN은 미확인입니다. 이번 turn에서는 Console을 제어하지 않았고 판매활성/게시/새권한/실결제/LIVE 변경은 보류합니다. 구매 닫힌 canary를 유지합니다.
 
-합성 harness는 추가 기기 없이 개발 결함을 검사하는 대안입니다. Android SAF/fsync·실제 Play signer·실제 계정/개인자료 복원 증명을 대신하지 않습니다. 현재 구매가 닫힌 canary를 그대로 유지하며 실제 결제·유료 AI·LIVE 배포를 진행하지 않습니다.
+149 suites/1718 PASS/2 skip와 강화 harness7 PASS는 local 합성 증거입니다. 현재 owner별 실제 건수와 Android SAF/fsync/실제 Play 개인자료 복원은 증명하지 않습니다. 원본 Debug와 자료를 유지합니다.

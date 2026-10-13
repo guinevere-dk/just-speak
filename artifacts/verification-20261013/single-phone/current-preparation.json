@@ -39,7 +39,7 @@
       "path": ".local-beta/isolated-transfer/9b4e49fba9be5bb910a4891321e24c1dac1c7676/VERORY_transfer_debug.apk",
       "bytes": 60781995,
       "sha256": "6a9daacb2ca58d021ef524296618e994680db85321bf75fdea6a0d2782c72f5d",
-      "installed": false,
+      "installed": true,
       "published": false
     },
     "internalUnsignedAab": {
@@ -61,7 +61,7 @@
   "liveChanged": false,
   "actualAuth": false,
   "actualPayment": false,
-  "actualDeviceOperations": false,
+  "actualDeviceOperations": true,
   "personalDataCopied": false,
   "playRestoreProven": false,
   "devices": {
@@ -72,5 +72,42 @@
   "fullSuiteSource": "c999b631abf47e0304285f4e2635a519a101a4a3",
   "finalSupplementSource": "eedf39bc4850bace2d94806303b3831a7edcd9b2",
   "testEvidence": "full-suite-summary.json",
-  "nativePackageEvidence": "../transfer-hardening/package-verification.json"
+  "nativePackageEvidence": "../transfer-hardening/package-verification.json",
+  "debugUpdate": {
+    "count": 1,
+    "method": "adb install -r",
+    "result": "Success",
+    "deviceModel": "SM-F731N",
+    "sameSignerVerifiedAgainstInstalledApk": true,
+    "firstInstallTimePreserved": "2026-09-18 14:50:41",
+    "previousVersionName": "1.0.0-beta.5-dev.canary.1",
+    "installedVersionName": "1.0.0-beta.5-dev.canary.1.transfer-preview",
+    "lastUpdateTimeDevice": "2026-10-14 07:01:51",
+    "launcherStatus": "ok",
+    "processAlive": true,
+    "publicUiConfirmed": false,
+    "pngCaptureValid": false,
+    "hierarchyExpectedEntryLabelsConfirmed": false,
+    "rawUiSaved": false,
+    "authActionPerformed": false,
+    "accountSelectionPerformed": false,
+    "localMetadataPrepared": false,
+    "userBackupCreated": false,
+    "personalRestorePerformed": false,
+    "currentOwnerCountsReverified": false,
+    "evidence": "../../../docs/VERORY_APPROVED_BACKUP_UPDATE_HANDOFF_2026-10-14.md"
+  },
+  "productDecision": {
+    "commercialTermsApproved": true,
+    "monthlyPriceKrw": 12900,
+    "initialEqualsFirstMonthFree": true,
+    "monthlyFree": 3,
+    "paidTotalIncludesFree": 33,
+    "consoleRegistered": false,
+    "saleActivated": false,
+    "candidateProductId": "verory_monthly_33",
+    "candidateBasePlanId": "monthly",
+    "actualIdsConfirmed": false,
+    "runtimeProductsConfigured": false
+  }
 }
