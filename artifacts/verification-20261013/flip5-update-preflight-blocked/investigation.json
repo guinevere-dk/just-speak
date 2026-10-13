@@ -1,0 +1,86 @@
+{
+  "recordedAtUtc": "2026-10-13T05:01:59.590341+00:00",
+  "scope": "local source/evidence/public documentation inspection only; no device execution/retry/install/permission modification/cleanup",
+  "exactLastCommand": "adb -s R3CW70K1F9N shell \"run-as com.justspeak.app /data/user/0/com.justspeak.app/cache/verory-metadata-native-8dd8c9b21f484d0aa4cac452d13892e9 10351\"",
+  "observedExitCode": 1,
+  "permissionKeywordDetector": {
+    "result": true,
+    "patterns": [
+      "permission denied",
+      "not permitted",
+      "avc: denied",
+      "eacces",
+      "eperm"
+    ],
+    "exactMatchedPatternNotRetained": true
+  },
+  "rawOsStderrRetained": false,
+  "exactErrnoOrSelinuxRule": "unavailable without new evidence; not invented or re-probed",
+  "blockedObject": "generated cache executable launch/loading under existing app UID; helper produced no own JSON result",
+  "inferenceBasis": "native main exits0 on success or prints METADATA_FAILED and exits2 on its UID/DB/file checks; host saw no JSON and exit1, so latest failure is before a normal main result and is not an observed SQLite/read denial",
+  "appLearningDatabaseAccessDenied": "not demonstrated; not ruled out; no successful direct DB aggregate result",
+  "existingRunAsProof": "pwd and generated-code write/chmod succeeded; proves some app-UID/cache access, not successful learning DB read",
+  "platformPolicy": {
+    "officialUrl": "https://developer.android.com/about/versions/10/behavior-changes-10#removed-execute-permission-for-app-home-directory",
+    "documented": "apps targeting29+ cannot directly execve binaries from writable app home; code should be packaged in APK",
+    "installedTargetSdk": 36,
+    "conclusion": "consistent explanation for cache exec denial; specific on-device DAC/SELinux/linker reason not established"
+  },
+  "uploadedCodeFiles": [
+    {
+      "path": "/data/user/0/com.justspeak.app/cache/verory-metadata-ad77ff5108604f74be70932e73222775.dex",
+      "type": "diagnostic Dex",
+      "modeCreated": "0400",
+      "bytes": 11196,
+      "sha256": "4b149c24891a0ee19073aba913235d806b3d1f98290e7986fc46e24ca802fae5",
+      "localUploadedCodeHashVerified": true
+    },
+    {
+      "path": "/data/user/0/com.justspeak.app/cache/verory-metadata-native-8dd8c9b21f484d0aa4cac452d13892e9",
+      "type": "diagnostic arm64 ELF plus bundled SQLite",
+      "modeCreated": "0500",
+      "bytes": 1219192,
+      "sha256": "a48fbc7e213fe3bee1b1eedef7e60140c153a4a4ada033d34c2287d240a4e2fe",
+      "localUploadedCodeHashVerified": true
+    },
+    {
+      "path": "cache/verory-metadata-<32hex>.dex",
+      "type": "initial diagnostic Dex",
+      "exactName": "not retained; helperPath state overwritten by subsequent generated Dex; no device listing to recover it"
+    }
+  ],
+  "fileContents": "compiled code, static count/stat SQL and SQLite library only; no query output/user record/voice/token/key material was embedded or written into these uploaded binaries",
+  "currentDevicePresence": "not rechecked; no cleanup/device call after refusal",
+  "existingUiReview": {
+    "notes": "topic folder answerCount and family answers.length appear; no scalar whole-note total; counts are submitted answers, not automatically notes/legacy-family count",
+    "vocabulary": "filtered FlatList of collected expressions; no scalar total displayed; virtualized viewport is not full count; do not dump rows/text to count",
+    "audio": "no stored-recording count/sum/max display or shell count endpoint in installed31/candidate32",
+    "version": "Settings getAppBuildInfo native version display already exists",
+    "coldStart": "AccountAppBoundary restore -> Firebase provider.current -> native current forces getIdToken(true), and failure may signOut; cold launch is not guaranteed auth/network inert"
+  },
+  "supportedApiReview": {
+    "possibleInOwnAppProcess": [
+      "existing db.getFirstAsync numeric SELECT aggregates under active scoped session",
+      "Expo FileSystem File.exists/File.size and Directory.list for validated owned paths, aggregate numbers only",
+      "Android SQLiteDatabase OPEN_READONLY/query_only for a reviewed app-contained diagnostic"
+    ],
+    "currentlyExposedExternalAggregateEndpoint": false,
+    "notAllowedShortcuts": [
+      "cache executable retry/linker/root/alternate UID",
+      "DB copy/pull or registry/auth store access",
+      "full captureTransfer/export/verify to derive counts",
+      "UI screenshot/XML containing personal rows",
+      "stopRecording/restoreInit/login to obtain sizes",
+      "treat File.size0 on unreadable/missing as valid empty/fit"
+    ],
+    "executionNow": false
+  },
+  "boundaries": {
+    "deviceCommandsThisInvestigation": 0,
+    "installAttempts": 0,
+    "permissionChanges": 0,
+    "cleanup": 0,
+    "sourceImplementationChanges": 0,
+    "rebuilds": 0
+  }
+}

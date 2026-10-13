@@ -1,5 +1,7 @@
 # Flip5 update preflight stopped before install — 2026-10-13
 
+**Follow-up clarification:** the retained evidence indicates cached diagnostic executable launch/loading refusal, not a demonstrated learning-DB access denial. Raw stderr was not preserved. [Exact command, known filenames, limits and source-only API review](VERORY_FLIP5_DIAGNOSTIC_REFUSAL_INVESTIGATION_2026-10-13.md).
+
 The user authorized the same-signer development update and record-count/audio-size metadata check at2026-10-13 03:56 UTC. Backups/export/migration/deletion/authentication/new credentials/payment/AI/server changes remain excluded.
 
 Approved desktop and Flip5 connection confirmed: SM-F731N, API36, exactly the expected device. Candidate dd11399/f83e5d3 APK SHA256 `52ada31fed55a6521640910ad35986920cac8e3190496780dc7f7d9935e43994` matches the frozen evidence. The actual installed static APK was read for its certificate only; no learning DB/audio/auth store was copied. Installed and candidate Debug certificate SHA256 are identical: `fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c`.
