@@ -6,17 +6,14 @@ import android.net.Uri
 import android.os.Build
 import android.system.Os
 import android.system.OsConstants
-import android.util.Base64
 import com.facebook.react.bridge.*
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import org.json.JSONArray
 import org.json.JSONObject
-import org.json.JSONTokener
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
-import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -32,10 +29,9 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
   @Volatile private var opened:JSONObject?=null
   @Volatile private var openedDigest:String?=null
   private val requestCode=59231
-  private val maxAudio=8*1024*1024
-  private val maxTotalAudio=12*1024*1024
+  private val maxAudio=LearningTransferArchiveCodec.MAX_AUDIO
   private fun fail():Nothing=throw IllegalStateException("TRANSFER_INVALID")
-  private fun hash(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
+  private fun hash(bytes:ByteArray)=LearningTransferArchiveCodec.hash(bytes)
   private fun checkOwner(owner:String):String {
     if(closed||Build.VERSION.SDK_INT<26)fail()
     val app=FirebaseApp.getApps(context).firstOrNull{it.name=="VERORY_ACCOUNT_AUTH"}?:fail()
@@ -88,15 +84,7 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
     val fd=Os.open(file.parentFile!!.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
     try{Os.fsync(fd)}finally{Os.close(fd)}
   }
-  private fun json(bytes:ByteArray):JSONObject {
-    if(bytes.size>LearningArchiveCipher.MAX_BYTES)fail()
-    val text=Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()
-    var depth=0;var quoted=false;var escaped=false
-    for(c in text){if(quoted){if(escaped)escaped=false else if(c=='\\')escaped=true else if(c=='"')quoted=false}
-      else if(c=='"')quoted=true else if(c=='{'||c=='['){depth++;if(depth>32)fail()}else if(c=='}'||c==']'){depth--;if(depth<0)fail()}}
-    if(depth!=0||quoted)fail()
-    val parser=JSONTokener(text);val value=parser.nextValue() as? JSONObject?:fail();if(parser.nextClean()!='\u0000')fail();return value
-  }
+  private fun json(bytes:ByteArray)=LearningTransferArchiveCodec.json(bytes)
   private fun audioFile(uri:String):File {
     val value=Uri.parse(uri);if(value.scheme!="file"||!value.authority.isNullOrEmpty()||value.query!=null||value.fragment!=null)fail()
     val file=File(value.path?:fail());safe(file)
@@ -105,48 +93,21 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
     return file
   }
   private fun frame(data:String,assets:String,owner:String):ByteArray {
-    val ownerHash=checkOwner(owner);val dataBytes=data.toByteArray(Charsets.UTF_8);if(dataBytes.size>4*1024*1024)fail()
-    val payload=json(dataBytes);val entries=JSONArray(assets)
-    if(payload.getString("owner")!=owner)fail()
-    if(entries.length()>1024||data.length>4*1024*1024)fail()
-    val expected=payload.getJSONObject("rows").getJSONArray("audio_assets");if(expected.length()!=entries.length())fail()
-    val audio=JSONObject();var total=0L
-    for(i in 0 until entries.length()){
-      checkOwner(owner);val entry=entries.getJSONObject(i);val id=entry.getString("id")
-      if(!id.matches(Regex("[A-Za-z0-9_-]{1,128}"))||audio.has(id))fail()
-      val metadata=(0 until expected.length()).map{expected.getJSONObject(it)}.singleOrNull{it.getString("id")==id}?:fail()
-      val bytes=read(audioFile(entry.getString("fileUri")),maxAudio)
-      if(bytes.size.toLong()!=entry.getLong("size")||bytes.size.toLong()!=metadata.getLong("file_size_bytes")||bytes.isEmpty())fail()
-      total+=bytes.size;if(total>maxTotalAudio)fail()
-      audio.put(id,JSONObject().put("sha256",hash(bytes)).put("size",bytes.size).put("base64",Base64.encodeToString(bytes,Base64.NO_WRAP)))
+    checkOwner(owner)
+    return LearningTransferArchiveCodec.create(data,assets,owner){uri,max->
+      checkOwner(owner);read(audioFile(uri),max)
     }
-    return JSONObject().put("format",1).put("ownerSha256",ownerHash).put("data",payload).put("audio",audio).toString().toByteArray(Charsets.UTF_8)
   }
   private fun localDocument(uri:Uri){
     if(uri.scheme!="content"||uri.authority !in listOf("com.android.externalstorage.documents","com.android.providers.downloads.documents"))fail()
   }
   private fun preview(bytes:ByteArray,owner:String):WritableMap {
-    val value=json(bytes);val ownerHash=checkOwner(owner)
-    if(value.length()!=4||value.getInt("format")!=1||value.getString("ownerSha256")!=ownerHash)fail()
-    val payload=value.getJSONObject("data")
-    if(payload.getInt("format")!=1||payload.getInt("schema")!=8||payload.getString("owner")!=owner)fail()
-    val audio=value.getJSONObject("audio");val expected=payload.getJSONObject("rows").getJSONArray("audio_assets")
-    if(audio.length()!=expected.length()||expected.length()>1024)fail()
-    val seen=mutableSetOf<String>();var total=0L
-    for(i in 0 until expected.length()){
-      val metadata=expected.getJSONObject(i);val id=metadata.getString("id")
-      if(!id.matches(Regex("[A-Za-z0-9_-]{1,128}"))||!seen.add(id)||metadata.getString("mime_type") !in listOf("audio/mp4","audio/x-m4a","audio/mpeg","audio/wav","audio/aac"))fail()
-      val entry=audio.getJSONObject(id);val encoded=entry.getString("base64")
-      if(entry.length()!=3||encoded.length>((maxAudio+2)/3)*4||!encoded.matches(Regex("[A-Za-z0-9+/]*={0,2}")))fail()
-      val content=Base64.decode(encoded,Base64.NO_WRAP);total+=content.size
-      if(content.isEmpty()||content.size>maxAudio||total>maxTotalAudio||Base64.encodeToString(content,Base64.NO_WRAP)!=encoded||content.size.toLong()!=entry.getLong("size")||content.size.toLong()!=metadata.getLong("file_size_bytes")||hash(content)!=entry.getString("sha256"))fail()
-    }
-    val digest=hash(bytes);opened=value;openedDigest=digest
+    checkOwner(owner);val value=LearningTransferArchiveCodec.open(bytes,owner)
+    val payload=value.getJSONObject("data");val digest=hash(bytes);opened=value;openedDigest=digest
     return Arguments.createMap().apply{putString("data",payload.toString());putString("digest",digest)}
   }
   private fun prepare(value:JSONObject,digest:String,owner:String):WritableMap {
-    val ownerHash=checkOwner(owner)
-    if(value.length()!=4||value.getInt("format")!=1||value.getString("ownerSha256")!=ownerHash)fail()
+    val ownerHash=checkOwner(owner);LearningTransferArchiveCodec.validate(value,owner)
     val payload=value.getJSONObject("data")
     val audio=value.getJSONObject("audio")
     val expected=payload.getJSONObject("rows").getJSONArray("audio_assets")
@@ -155,16 +116,12 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
     val root=directory(directory(context.noBackupFilesDir,"learning_transfer"),ownerHash+"-"+digest)
     val stateFile=File(root,"stage.json");val state=if(stateFile.exists())json(read(stateFile,1024*1024))else JSONObject().put("ownerSha256",ownerHash).put("digest",digest).put("files",JSONObject())
     if(state.getString("ownerSha256")!=ownerHash||state.getString("digest")!=digest)fail()
-    val files=state.getJSONObject("files");val output=Arguments.createArray();var total=0L
+    val files=state.getJSONObject("files");val output=Arguments.createArray()
     for(i in 0 until expected.length()){
       checkOwner(owner);val metadata=expected.getJSONObject(i);val id=metadata.getString("id")
       if(!id.matches(Regex("[A-Za-z0-9_-]{1,128}")))fail()
-      val entry=audio.getJSONObject(id);val encoded=entry.getString("base64")
-      if(encoded.length>((maxAudio+2)/3)*4||!encoded.matches(Regex("[A-Za-z0-9+/]*={0,2}")))fail()
-      val content=Base64.decode(encoded,Base64.NO_WRAP)
-      if(content.isEmpty()||content.size>maxAudio||Base64.encodeToString(content,Base64.NO_WRAP)!=encoded||content.size.toLong()!=entry.getLong("size")||content.size.toLong()!=metadata.getLong("file_size_bytes")||hash(content)!=entry.getString("sha256"))fail()
-      total+=content.size;if(total>maxTotalAudio)fail()
-      val extension=when(metadata.getString("mime_type")){"audio/mp4","audio/x-m4a"->"m4a";"audio/mpeg"->"mp3";"audio/wav"->"wav";"audio/aac"->"aac";else->fail()}
+      val content=LearningTransferArchiveCodec.audio(value,id)
+      val extension=LearningTransferArchiveCodec.extension(metadata.getString("mime_type"))
       val destination=directory(context.filesDir,"Audio")
       if(!files.has(id)){
         val reserved=File(destination,"transfer-${UUID.randomUUID()}.$extension")
@@ -196,7 +153,9 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
         localDocument(uri);checkOwner(work.owner)
         if(work.export){
           val content=work.encrypted?:fail()
-          context.contentResolver.openOutputStream(uri,"w")?.use{it.write(content);it.flush()}?:fail()
+          context.contentResolver.openFileDescriptor(uri,"wt")?.use{descriptor->
+            android.os.ParcelFileDescriptor.AutoCloseOutputStream(descriptor).use{it.write(content);it.flush();it.fd.sync()}
+          }?:fail()
           checkOwner(work.owner);work.promise.resolve(true)
         }else{
           val encrypted=context.contentResolver.openInputStream(uri)?.use{stream->
