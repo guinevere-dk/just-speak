@@ -1,0 +1,74 @@
+{
+  "sourceRevision": "9b4e49fba9be5bb910a4891321e24c1dac1c7676",
+  "branch": "codex/isolated-learning-transfer",
+  "files": [
+    {
+      "path": ".local-beta\\isolated-transfer\\9b4e49fba9be5bb910a4891321e24c1dac1c7676\\VERORY_transfer_debug.apk",
+      "bytes": 60781995,
+      "sha256": "6a9daacb2ca58d021ef524296618e994680db85321bf75fdea6a0d2782c72f5d"
+    },
+    {
+      "path": ".local-beta\\isolated-transfer\\9b4e49fba9be5bb910a4891321e24c1dac1c7676\\VERORY_transfer_internal_unsigned.aab",
+      "bytes": 25805010,
+      "sha256": "e7aa3a756842c214aa07da6267c136d378cc618400f63d0a268e76ba806f443e"
+    }
+  ],
+  "debug": {
+    "versionCode": 32,
+    "versionName": "1.0.0-beta.5-dev.canary.1.transfer-preview",
+    "certificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "permissionsExactApprovedPreviousApk": true,
+    "fields": {
+      "APPLICATION_ID": "\"com.justspeak.app\"",
+      "BUILD_TYPE": "\"debug\"",
+      "DEBUG": "false",
+      "IS_EDGE_TO_EDGE_ENABLED": "true",
+      "IS_HERMES_ENABLED": "true",
+      "IS_NEW_ARCHITECTURE_ENABLED": "true",
+      "REACT_NATIVE_RELEASE_LEVEL": "\"stable\"",
+      "VERORY_INTERNAL_PLAY_ACCOUNT_CANARY": "false",
+      "VERORY_OFFLINE_LEARNING_METADATA": "true",
+      "VERORY_TRANSFER_WORKSPACE": "true",
+      "VERSION_CODE": "32",
+      "VERSION_NAME": "\"1.0.0-beta.5-dev.canary.1.transfer-preview\""
+    },
+    "debugRuntimeTrueFromClinit": true
+  },
+  "internal": {
+    "unsigned": true,
+    "versionCode": 32,
+    "versionName": "1.0.0-beta.5-dev.canary.1.internal-play.preview",
+    "manifestProvenance": "actual AAB base resources/manifest converted with aapt2 for read-only inspection",
+    "fields": {
+      "APPLICATION_ID": "\"com.justspeak.app\"",
+      "BUILD_TYPE": "\"internalPlayRelease\"",
+      "DEBUG": "false",
+      "IS_EDGE_TO_EDGE_ENABLED": "true",
+      "IS_HERMES_ENABLED": "true",
+      "IS_NEW_ARCHITECTURE_ENABLED": "true",
+      "REACT_NATIVE_RELEASE_LEVEL": "\"stable\"",
+      "VERORY_INTERNAL_PLAY_ACCOUNT_CANARY": "true",
+      "VERORY_OFFLINE_LEARNING_METADATA": "false",
+      "VERORY_TRANSFER_WORKSPACE": "true",
+      "VERSION_CODE": "32",
+      "VERSION_NAME": "\"1.0.0-beta.5-dev.canary.1.internal-play.preview\""
+    }
+  },
+  "package": "com.justspeak.app",
+  "minSdk": 24,
+  "targetSdk": 36,
+  "transferNativeMinSdk": 26,
+  "metadataNativeMinSdk": 35,
+  "authNativeMethods": [
+    "currentIdentity",
+    "signInGoogleAuthorized"
+  ],
+  "googleAuthorizedFilterDoesNotGuaranteeExistingFirebaseUser": true,
+  "actualDeviceInstall": false,
+  "actualAuth": false,
+  "actualPersonalBackupRestore": false,
+  "actualPurchase": false,
+  "actualAndroidKillFsync": false,
+  "consoleVersionAvailability": false,
+  "pushPublishDeploy": false
+}

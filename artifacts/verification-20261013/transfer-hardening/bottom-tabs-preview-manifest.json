@@ -1,0 +1,120 @@
+{
+  "generatedAt": "2026-10-13T14:30:05.155Z",
+  "synthetic": true,
+  "sourceSha256": "4d42031453f60d65cc61ea0f94585fa8347a170620d8c35bcd3bbbe0e02a2763",
+  "sourceFile": "AppMain.tsx",
+  "themeSha256": "5be88b5c113eaf9d579ada485ae312f002ab9ea104f1c1300694555dc1b93c3e",
+  "method": "AST extraction of public destination/style declarations and navigation JSX only; no AppContent lifecycle execution",
+  "destinations": [
+    {
+      "id": "speaking",
+      "label": "말하기",
+      "icon": "mic"
+    },
+    {
+      "id": "notes",
+      "label": "답변노트",
+      "icon": "book-open"
+    },
+    {
+      "id": "vocabulary",
+      "label": "단어장",
+      "icon": "bookmark"
+    },
+    {
+      "id": "settings",
+      "label": "설정",
+      "icon": "settings"
+    }
+  ],
+  "styles": {
+    "tabBar": {
+      "flexDirection": "row",
+      "minHeight": 60,
+      "width": "100%",
+      "maxWidth": 680,
+      "alignSelf": "center",
+      "paddingTop": 6,
+      "paddingBottom": 8,
+      "backgroundColor": "#FFFFFF",
+      "borderTopWidth": 1,
+      "borderTopColor": "#E5E5E7"
+    },
+    "tabButton": {
+      "flex": 1,
+      "minWidth": 0,
+      "minHeight": 46,
+      "alignItems": "center",
+      "justifyContent": "center",
+      "gap": 3
+    },
+    "tabIconWrap": {
+      "paddingHorizontal": 12,
+      "paddingVertical": 2,
+      "borderRadius": 12
+    },
+    "tabIconWrapSelected": {
+      "backgroundColor": "#F0F0F2"
+    },
+    "tabLabel": {
+      "fontSize": 12,
+      "lineHeight": 16,
+      "maxWidth": "100%",
+      "textAlign": "center",
+      "flexShrink": 1
+    }
+  },
+  "cases": [
+    {
+      "file": "four-tabs-320.html",
+      "width": 320,
+      "height": 640,
+      "fontScale": 1,
+      "keyboard": false,
+      "selected": "speaking"
+    },
+    {
+      "file": "four-tabs-360.html",
+      "width": 360,
+      "height": 690,
+      "fontScale": 1,
+      "keyboard": false,
+      "selected": "notes"
+    },
+    {
+      "file": "four-tabs-840.html",
+      "width": 840,
+      "height": 690,
+      "fontScale": 1,
+      "keyboard": false,
+      "selected": "vocabulary"
+    },
+    {
+      "file": "four-tabs-320-scale2-short.html",
+      "width": 320,
+      "height": 260,
+      "fontScale": 2,
+      "keyboard": false,
+      "selected": "settings"
+    },
+    {
+      "file": "four-tabs-320-scale2-ime.html",
+      "width": 320,
+      "height": 640,
+      "fontScale": 2,
+      "keyboard": true,
+      "selected": "settings"
+    }
+  ],
+  "authCalls": 0,
+  "dataCalls": 0,
+  "deviceCalls": 0,
+  "networkCalls": 0,
+  "actualCapture": false,
+  "limits": [
+    "HTML approximate layout only",
+    "Native pixel/geometry/folding/font/TalkBack not verified",
+    "Viewport and260px keyboard are synthetic stress inputs",
+    "Content and icons are placeholders"
+  ]
+}

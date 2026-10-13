@@ -1,0 +1,34 @@
+# Transfer failure review and final local evidence
+
+Source **9b4e49fba9be5bb910a4891321e24c1dac1c7676**, branch **codex/isolated-learning-transfer**. Implementation revision51b4222 plus account-count reset9b4e49f supersede runtime7d579fc. No real authentication/account creation/grant, personal learning-data operation, device manipulation, payment/paid AI, push, publication or LIVE change was performed.
+
+An independent reviewer found three P2 concerns, with no confirmed critical/high defect: repeated forced token refresh, process-death plaintext scratch residue, and partial audio scratch residue. Changes preserve native SDK authentication, verified token claims and all existing server/Integrity/model/prompt policies.
+
+- Cached native currentIdentity checks UID/verified identity without token refresh. Authentication remains explicit and fresh; each transfer's actual token request remains forced and checks identity before and after. Native fresh-token checks require email_verified=true. Changing accounts also clears scoped aggregate counts immediately.
+- Google-only dedicated UI/controller/native connection is implemented. It requires auth consent and a separate influence confirmation, uses previously authorized Google accounts with auto-select disabled and no unfiltered fallback, and retains Google/Firebase SDK authentication. There is no REST workaround, provider link or email signup path. Previously authorized Google access does not prove that a Firebase user exists; SDK first Firebase sign-in may create a user. The UI and guide disclose this. Real selection/configuration and any account-creation influence remain separately parked. [Firebase SDK behavior](https://firebase.google.com/docs/auth/android/google-signin), [Credential Manager](https://developer.android.com/identity/sign-in/credential-manager-siwg).
+- New scratch files live under noBackup/learning_transfer_io/current-owner-hash. Only the next explicit transfer action sweeps that owner directory, with a256-file maximum, full-set preflight, generated UUID names and rechecked UID/regular/no-link/canonical/owner guards. Unknown, legacy unattributed and untracked other-owner files are preserved; original Audio is never scanned for cleanup. A known active in-memory quarantine may be discarded on operation replacement/teardown, as part of the original operation's temporary-copy cleanup.
+- Audio publication writes private owner scratch, verifies full size/hash, flushes/fsyncs, then atomically renames to the fresh final Audio path and syncs both directories. finally clears an unrenamed generated scratch file. This avoids introducing new partial files in the original Audio folder. Existing journal recovery/receipt/SQL behavior is reused. Android OS crash/directory-fsync durability is not proven by the host fixture.
+- Four-tab labels now have bounded width, center alignment and shrinking/wrapping. Source-level tests cover real AppContent selection/guards,320/360/840,200% text, short height and actual SafeWindow keyboard listener lifecycle. [Synthetic large-text tabs](../artifacts/verification-20261013/transfer-hardening/four-tabs-320-scale2-short.html) are not native screenshots.
+
+## Final verification
+
+All **149 repository suites** are covered once at fixed source9b4e49f: **1,715 passed,2 intentional skips,0 failed**. [Full summary](../artifacts/verification-20261013/transfer-hardening/full-suite-summary.json) and [inventory](../artifacts/verification-20261013/transfer-hardening/suite-inventory.json). An earlier evolving-source run used isolated retries after test-runner retained-heap and localhost blocked-port failures; the canonical frozen-source run passed all30 groups without retries. No limits or offline safeguards were relaxed.
+
+TypeScript PASS; Debug/native compile and signed Debug assembly PASS; unsigned internal Play assembly PASS. New JVM scratch tests execute12 real test-file checks, preserve original Audio and an unrelated owner folder, and reject unknown names, owner change, excessive count and deletion failure. Existing real Java cipher/codec/stage plus SQLite tests cover wrong password, partial/corrupt archive, complete final/EOF, source ENOENT, interrupted publication/SQL, reopen and duplicate suppression. SAF cancellation is synthetic; actual Android picker, process kill, fsync, fresh SDK login, folding, TalkBack and pixel layout remain unverified.
+
+Independent re-review found no new critical/high defect; its selected4-suite/57 result and review are [preserved](../artifacts/verification-20261013/transfer-hardening/independent-review.md). Related root runs also passed5/57 and3/23 before the canonical full run. These are local proofs, not actual SDK or user-data evidence.
+
+## New candidates
+
+[Package verification](../artifacts/verification-20261013/transfer-hardening/package-verification.json) proves actual manifest, DEX method/class/build flags, version, signature and hashes.
+
+| File | Bytes | SHA256 | Verified status |
+|---|---:|---|---|
+| [Debug APK](../.local-beta/isolated-transfer/9b4e49fba9be5bb910a4891321e24c1dac1c7676/VERORY_transfer_debug.apk) | 60,781,995 | 6a9daacb2ca58d021ef524296618e994680db85321bf75fdea6a0d2782c72f5d | existing fac61745 signer and exact prior requested permissions;32/transfer-preview;not installed |
+| [Internal AAB](../.local-beta/isolated-transfer/9b4e49fba9be5bb910a4891321e24c1dac1c7676/VERORY_transfer_internal_unsigned.aab) | 25,805,010 | e7aa3a756842c214aa07da6267c136d378cc618400f63d0a268e76ba806f443e | unsigned;32/internal-play.preview;not upload/install ready |
+
+Both are packagecom.justspeak.app/min24/target36. Native transfer requires26 and metadata35. Target remains the previously approved Flip5/API36; no new install or actual-device read occurred. AAB base manifest/resources were converted locally for read-only inspection; derived metadata APKs must never be installed. DEX includes currentIdentity/signInGoogleAuthorized/LearningTransferScratch; transfer/internal-canary flags and Debug dynamic initialization were checked. Private preview code32 is not a Console-confirmed public number.
+
+Published Play24 still lacks restoration. Debug/Play signers differ, final Console code/product/tester/Publisher/RTDN authority remain unconfirmed, and free-only canary purchase stays closed. LIVE/source2c7e5c9 and release2/5 are unchanged. Existing account-deletion/retention access denials were not retried or bypassed.
+
+[Updated full operator guide](VERORY_USER_ACTION_GUIDE_0530KST_2026-10-14.md) gives exact source labels, inputs, outcomes, stop conditions, time estimates and separate update/auth/backup/independent-restore/final-removal approval scopes. A failed SAF write may leave partial ciphertext; it is not a verified backup and deleting it is not automatically approved. Existing shared files must never be overwritten. Keep originals through successful reopen/source comparison and independent Play restoration.

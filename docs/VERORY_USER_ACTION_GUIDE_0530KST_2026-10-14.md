@@ -1,18 +1,18 @@
 # 05:30 KST 직접 조작 가이드
 
-검증 기준: source **7d579fc81a9a7f60ca9e94893ed27c233533d6aa**, branch **codex/isolated-learning-transfer**. 정식 147 suites 전체 검증 / 1,693 PASS / 2 intentional skips / 0 FAIL, TypeScript·Debug·unsigned internal Play 빌드 PASS. 실제 새 화면 캡처·설치·인증·개인자료 백업·복원·결제는 0회입니다. 이번 보고 마감은 **2026-10-14 05:30 KST (2026-10-13 20:30 UTC)**이며 이전 06:26 KST 마감을 대체합니다.
+검증 기준: source **9b4e49fba9be5bb910a4891321e24c1dac1c7676**, branch **codex/isolated-learning-transfer**. 정식 149 suites 전체 검증 / 1,715 PASS / 2 intentional skips / 0 FAIL, TypeScript·Debug·unsigned internal Play 빌드 PASS. 실제 새 화면 캡처·설치·인증·개인자료 백업·복원·결제는 0회입니다. 이번 보고 마감은 **2026-10-14 05:30 KST (2026-10-13 20:30 UTC)**이며 이전 06:26 KST 마감을 대체합니다.
 
-새 Debug 후보: [VERORY_transfer_debug.apk](../.local-beta/isolated-transfer/7d579fc81a9a7f60ca9e94893ed27c233533d6aa/VERORY_transfer_debug.apk), 58,570,084 bytes, SHA256 **2cc409ae7e654304b7dfbb3cddb0db9dd98b15fdf21c7d211fe60660a0b1b45d**, signer **fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c**. 기존 승인 APK와 요청 권한이 같습니다. version32 / **1.0.0-beta.5-dev.canary.1.transfer-preview**는 개인 개발 preview이며 Console 번호 가용성은 미확인입니다. unsigned internal AAB는 설치·게시용이 아닙니다. 현재 Flip5는 source5437d24의 기존 앱이며 이 새 후보가 설치된 상태가 아닙니다.
+새 Debug 후보: [VERORY_transfer_debug.apk](../.local-beta/isolated-transfer/9b4e49fba9be5bb910a4891321e24c1dac1c7676/VERORY_transfer_debug.apk), 60,781,995 bytes, SHA256 **6a9daacb2ca58d021ef524296618e994680db85321bf75fdea6a0d2782c72f5d**, signer **fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c**. 기존 승인 APK와 요청 권한이 같습니다. version32 / **1.0.0-beta.5-dev.canary.1.transfer-preview**는 개인 개발 preview이며 Console 번호 가용성은 미확인입니다. unsigned internal AAB는 설치·게시용이 아닙니다. 최종 AAB SHA256 **e7aa3a756842c214aa07da6267c136d378cc618400f63d0a268e76ba806f443e**, 25,805,010 bytes이며 실제 version32/internal-play.preview입니다. 현재 Flip5는 source5437d24의 기존 앱이며 이 새 후보가 설치된 상태가 아닙니다.
 
-[합성 320px 화면](../artifacts/verification-20261013/isolated-transfer/backup-320.html), [큰 글자·가상 키보드](../artifacts/verification-20261013/isolated-transfer/restore-320-scale2-keyboard.html)는 소스에서 만든 참고 화면이며 실제 기기 캡처가 아닙니다.
+[합성 320px 화면](../artifacts/verification-20261013/transfer-hardening/backup-320.html), [큰 글자·가상 키보드](../artifacts/verification-20261013/transfer-hardening/restore-320-scale2-keyboard.html)는 소스에서 만든 참고 화면이며 실제 기기 캡처가 아닙니다.
 
-이 가이드는 2026-10-13 작성 중 `TransferWorkspace.tsx` / `LearningTransferSection.tsx`의 정확한 소스 label을 기준으로 한다. 최종 통합 담당자가 소스/빌드/테스트를 확정한 뒤 갱신한다. **현재 Flip5 설치본에는 이 전용 시작 화면이 없다.** 새 APK를 설치했거나 실제 화면을 확인했다고 주장하지 않는다. 현재 원본 Debug 앱은 유지한다. 아래 단계는 잠자리 지시만으로 실행 승인된 개인 자료 작업이 아니다.
+이 가이드는 검증한 전용 화면 소스의 버튼·입력 label을 기준으로 한다. 실제 새 화면의 기기 캡처는 아직 없다. **현재 Flip5 설치본에는 이 전용 시작 화면이 없다.** 새 APK를 설치했거나 실제 화면을 확인했다고 주장하지 않는다. 현재 원본 Debug 앱은 유지한다. 아래 단계는 잠자리 지시만으로 실행 승인된 개인 자료 작업이 아니다.
 
 ## 가장 먼저 해야 할 선택 — 약5~10분
 
 1. 최종 보고에서 새 소스/Debug APK hash·기존 signer 일치·권한 불변·로컬/mock 검사 결과와 미검증 항목을 읽는다. unsigned AAB는 설치하지 않는다. 새 전용 APK 설치를 원하면 **같은 Debug 서명 업데이트1회**를 명시 승인한다. 앱 제거/데이터 초기화/다른 서명 설치는 승인 범위에 넣지 않는다.
-2. 백업에 사용할 **이미 존재하고 이메일 인증이 완료된 본인 계정**을 결정한다. 암호·UID·token을 채팅에 전달하지 않는다. 현재 기기 SDK에 이미 로그인된 그 계정을 확인하는 방법 또는 그 기존 계정의 email/password 인증만 구현돼 있다. Google-only 계정의 fresh Google 로그인/새가입/새 provider 연결은 이 전용 화면에서 지원하지 않는다. 필요하면 그 단계에서 멈춘다.
-3. 원본 유지 백업 검증을 원하면 다음 범위를 승인한다: 사용자 직접 기존계정 인증/토큰 갱신; local metadata registry 준비; 필요한 최초 guest 연결을 별도 선택; 선택 owner의 학습/참조 음성 내부 읽기; 새 로컬 암호화 파일1개 생성; 같은 파일 재열기 원본 비교; 생성 임시복사본 정리. LIVE 연결/AI/결제/개인자료 외부업로드/원본 이동·삭제/복원/새grant는 제외한다. UI의 확인 버튼만 누르는 것은 에이전트 실행 범위를 확대하는 외부 승인을 대신하지 않는다.
+2. 백업에 사용할 **이미 존재하고 이메일 인증이 완료된 본인 계정**을 결정한다. 암호·UID·token을 채팅에 전달하지 않는다. 현재 SDK 계정 확인, 기존 email/password, 기존 승인 Google 계정 선택을 구현했다. Google-only 전용 화면 연결은 완성했고 실제 계정 선택·기존 client/provider 설정 확인이 남았다. Google 승인 필터는 Firebase 기존 사용자임을 보장하지 않으며 첫 Firebase 인증이면 계정 기록이 생길 수 있다. 이미 존재하는 본인 Firebase 계정과 그 영향 범위를 별도로 승인한 경우에만 Google 경로를 사용한다. 새 Google grant로 자동 재시도하지 않는다. 삭제/보존 제한을 새 계정 생성으로 우회하지 않는다.
+3. 원본 유지 백업 검증을 원하면 다음 범위를 승인한다: 사용자 직접 기존계정 인증/토큰 갱신; local metadata registry 준비; 필요한 최초 guest 연결을 별도 선택; 선택 owner의 학습/참조 음성 내부 읽기; 새 로컬 암호화 파일1개 생성; 같은 파일 재열기 원본 비교; 현재 계정의 새 방식 임시 폴더에서 UUID 생성 파일을 제한적으로 정리; 이전 작업의 활성 임시 복사본은 종료 때 정리될 수 있음. 미추적 다른 계정 폴더·원본 Audio·출처 불명의 이전 임시 파일은 정리하지 않음. LIVE 연결/AI/결제/개인자료 외부업로드/원본 이동·삭제/복원/새grant는 제외한다. UI의 확인 버튼만 누르는 것은 에이전트 실행 범위를 확대하는 외부 승인을 대신하지 않는다.
 
 ## A. 원본을 유지한 백업과 재열기 검증 — 예상10~20분
 
@@ -23,12 +23,13 @@
 | 1 | `백업·복원 전용 준비` → `원본 유지 백업·재열기 검증 준비` | 일반 학습/Gateway/AI/결제 없이 준비 화면 | 일반 앱/서버 연결 화면이 보이거나 다른 시작 화면이면 중단 |
 | 2 | `기존 계정 인증·토큰 갱신을 허용` | 인증 action 활성화. 이 확인 전 SDK/DB 작업 없음 | 다른 계정 사용/새가입·Google grant 요청이 필요하면 중단 |
 | 3a | 이미 SDK에 원하는 계정이 있으면 `이미 로그인된 기존 SDK 계정 확인` | `선택된 인증 계정: … · 인증 완료` 표시 | 모르는 이메일, 미인증, SDK 계정 없음, 오류이면 자료 준비 금지 |
-| 3b | 대안: `기존 계정 이메일`, `기존 계정 비밀번호`를 직접 입력 → `이 기존 계정으로 인증` | 기존 email/password 계정 인증. 새 계정 생성 안 함 | Google-only 계정에 새 password provider 연결로 우회하지 않음 |
+| 3b | 대안: `기존 계정 이메일`, `계정 비밀번호 (백업 파일 암호와 다름)`를 직접 입력 → `이 기존 계정으로 인증` | 기존 email/password 계정 인증. 새 계정 생성 안 함 | Google-only 계정에 새 password provider 연결로 우회하지 않음 |
+| 3c | Google-only의 별도 승인된 경우: `Google 계정 선택·Firebase 인증 영향을 확인하고 허용` → `기존 승인 Google 계정 선택으로 인증` → 사용자가 기존 승인 Google 계정을 직접 선택 | SDK 로그인으로 verified 계정 표시. 신규 grant 선택으로 자동 fallback 없음 | 최초 Firebase 계정 생성 가능성을 승인하지 않았거나 기존 본인 계정인지 불확실하면 버튼을 누르지 않음. 새 grant/가입/계정 연결 화면이면 중단. 실제 선택기 모양은 미확인 |
 | 4 | 계정 표시를 확인 → `로컬 metadata 준비를 허용` → `소유권 선택 단계 준비` | 기존 DB/registry 확인 후 guest 기록 개수·소유 선택 표시 | 계정/범위 불확실, permission/storage failure이면 반복/우회 없이 중단 |
 | 5 | 기존 binding이면 `선택 계정의 기존 소유 자료만 열기`. 첫 연결이면 `guest 기록 N개를 선택 계정에 연결하기`의 변경 범위를 다시 확인 후 선택 | 선택 owner의 노트/참조 건수 표시; 원본 파일 이동·삭제 없음 | 원래 기대 전체 집계 노트7·참조21과 다르면 자동합치기 금지. 전체집계가 계정별 범위를 증명하지 않으므로 원인확인 전 중단 |
 | 6 | `guest를 유지하고 이 계정의 별도 빈 자료 만들기`는 원본 백업 목적에서 신중히 선택 | 별도 빈 owner 생성; guest 자료는 그대로 | 빈 owner0건을 원본7건의 백업으로 오인하지 않음. 이 선택은 소유권 metadata 변경이므로 별도 의도 필요 |
 | 7 | 소유범위/임시정리/auth 안내 확인 → `이 작업 범위를 확인하고 허용` → `기록 파일 비밀번호`에 새12~128자 암호 직접 입력 | secure 입력, 버튼 활성화. 암호 별도 사용자 보관 | 암호 잃으면 복구기능 없음. 채팅/캡처에 암호가 노출되면 작업 중단하고 사용자 안전한 재설정 판단 |
-| 8 | `로컬 기록 파일 저장` → Android 로컬 파일 선택기에서 공유 Download의 **새 이름** 선택 | 기본제안 `VERORY-learning.verorybackup`. 예: `VERORY-learning-20261014-0530.verorybackup`; 저장 성공 문구 | 실제 Samsung 파일 선택기의 메뉴 label은 미확인. Drive/cloud/app-private/Android-data/cache/기존 파일 덮어쓰기 금지. cloud provider는 코드가 거절 |
+| 8 | `로컬 기록 파일 저장` → Android 로컬 파일 선택기에서 공유 Download의 **새 이름** 선택 | 기본제안 `VERORY-learning.verorybackup`. 예: `VERORY-learning-20261014-0530.verorybackup`; 저장 완료 후에는 파일을 아직 검증된 백업으로 취급하지 않음 | 실제 Samsung 파일 선택기의 메뉴 label은 미확인. Drive/cloud/app-private/Android-data/cache/기존 파일 덮어쓰기 금지. cloud provider는 코드가 거절 |
 | 9 | 파일 선택기가 닫힌 뒤 **같은 암호를 다시 직접 입력** → `저장한 파일 원본 검증` → 방금 저장한 같은 파일 선택 | `파일이 현재 답변노트 N개·학습 기록·녹음 원본과 일치해요. 새 앱의 실제 복원은 별도로 확인해야 해요.` | 암호/owner/catalog/cap/공간/source 변경/SAF 오류면 중단. 원본 삭제·overwrite·재설치로 해결하지 않음 |
 | 10 | 별도 재시작 검증까지 승인한 경우에만 같은 계정/파일을 다시 선택하여 검증 | close/reopen과 재실행 시 암호화 파일 접근 확인 | 검증 성공은 Play 신규 앱 실제복원/기기분실/장기내구성 증명이 아님 |
 
@@ -59,6 +60,20 @@ A 성공, 사용자 암호 재입력 가능, local 파일 재열기, offline 보
 
 ## 최소 승인 문구의 예시
 
-승인한다면 source/hash와 대상이 달라지지 않았는지 먼저 확인하고 범위를 한 단계씩 지정합니다. 예: “위 source7d579fc와 SHA2cc409ae 후보를 내 Flip5 R3CW70K1F9N에 기존 Debug 앱을 지우지 않는 update1회로 설치하는 데 동의한다. 실제 자료·인증·백업은 아직 진행하지 않는다.” A의 인증·metadata 연결·백업·재열기 검증을 진행하려면 그 작업 범위와 본인 verified 계정을 별도로 확인합니다. 비밀번호·백업 암호·token·UID를 채팅으로 보내지 않습니다. B 독립 복원과 C 최종 삭제/Play 교체는 이 승인에 포함되지 않습니다.
+승인한다면 source/hash와 대상이 달라지지 않았는지 먼저 확인하고 범위를 한 단계씩 지정합니다. 예: “위 source9b4e49f와 SHA6a9daacb 후보를 내 기존 승인 Flip5에 기존 Debug 앱을 지우지 않는 update1회로 설치하는 데 동의한다. 실제 자료·인증·백업은 아직 진행하지 않는다.” A의 인증·metadata 연결·백업·재열기 검증을 진행하려면 그 작업 범위와 본인 verified 계정을 별도로 확인합니다. 비밀번호·백업 암호·token·UID를 채팅으로 보내지 않습니다. B 독립 복원과 C 최종 삭제/Play 교체는 이 승인에 포함되지 않습니다.
 
 접근 거절·계정 삭제/보존 제한·다른 계정 표시·권한 변경·비용 발생·기존 파일 덮어쓰기·기기 연결 대상 변경이 있으면 중단합니다. 재시도나 다른 경로로 우회하지 않습니다. 원본 Debug 앱과 원본 자료가 보존된 상태에서 필요한 다음 조작을 먼저 보고합니다.
+
+
+## 취소·실패·프로세스 종료의 의미
+
+- 파일 선택기에서 저장을 취소하면 성공 백업이 아니며 복원/DB 쓰기를 수행하지 않는다. 시작된 Firebase 요청은 UI를 닫아도 완료될 수 있으나 새 소유권을 자동 연결하지 않는다. 진행 중 전송을 중단하는 별도 앱 버튼은 현재 없으므로 원본을 유지하고 결과를 확인한다.
+- 저장 중 실패, 계정 변경, 프로세스 종료 뒤에는 선택한 공유 위치에 부분 암호화 파일이 남을 수 있다. 기존 문서 선택은 덮어쓸 가능성이 있으므로 반드시 새 이름을 사용한다. 실패 파일을 백업으로 취급하지 않고, 공유 파일 정리/삭제는 자동 승인된 범위가 아니다.
+- 잘못된 암호·손상·끝이 없는 부분 파일은 전체 인증 전 복원 파일/DB를 쓰지 않는다. 프로세스 종료 후 새 방식의 현재 owner 임시 폴더 잔류만 다음 명시 전송에서 제한적으로 정리한다. 오래된 출처 불명 파일은 자동 삭제하지 않는다. 실제 Android kill/fsync/SAF 내구성은 미검증이며 파일 삭제가 보안 완전 삭제를 보장하지 않는다.
+- 계정이 바뀌면 이전 권한·집계를 회수하고 새 자료 준비를 요구한다. 동의 취소 후 오래된 버튼 핸들러·중복 탭은 새 요청을 만들지 않는다. 빈 대상이 아닌 복원 거부를 초기화/합치기/재설치로 해결하지 않는다.
+
+## 정상 4탭 UI의 후속 확인
+
+현재 소스의 말하기·답변노트·단어장·설정 탭에 폭 제한·중앙 정렬·줄바꿈 제약을 추가했고, 320/360/840·글자2배·짧은 높이·선택/이동보류/키보드 show-hide-cleanup을 합성 검증했다. [4탭 큰 글자 참고](../artifacts/verification-20261013/transfer-hardening/four-tabs-320-scale2-short.html)는 실제 캡처가 아니다. 정상 화면은 전용 백업 화면에서 자동 열리지 않으며 실제 학습/서버/자료 읽기 범위가 별도 승인되기 전 전환하지 않는다. 후속 실기기 확인은 키보드 전후 여백, 4탭 표시·선택, 큰 글자 줄바꿈, 접고 펼친 뒤 선택 상태, TalkBack을 사용자와 승인한 기기에서 수행한다. 예상5~10분이며 이번 개발에서는 실기기 조작을 하지 않았다.
+
+Google 영향의 근거: [Firebase 공식 Google 인증 설명](https://firebase.google.com/docs/auth/android/google-signin), [Android Credential Manager 설명](https://developer.android.com/identity/sign-in/credential-manager-siwg). Google 승인 계정과 Firebase 기존 사용자 여부는 다른 조건이다. SDK 인증만으로 기존-only 사전 차단을 보장한다고 안내하지 않는다.

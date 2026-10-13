@@ -2,7 +2,7 @@
 
 ## Transfer failure review hardening - 2026-10-13
 
-Independent review identified three P2 concerns: redundant forced refresh and process-death/partial-publication scratch residue. Cached SDK identity now supports repeated guards around one fresh token; fresh claims remain verified. Owner-local bounded scratch sweep runs only on explicit transfer actions; audio stages write private scratch before atomic publish and finally cleanup. Dedicated Google-authorized selection is connected with separate influence consent and no new-grant fallback; SDK first Firebase authentication may create an account and real use remains separately parked. Bottom-tab label bounds and10 source navigation/IME tests added. Related5/57 and Kotlin/TypeScript PASS; complete new revision/packages pending. No actual auth/userdata/device/remote activity.
+Source9b4e49f: three independently identified P2 concerns fixed; cached identity around forced transfer token, authorized-Google UI with separate first-Firebase-account influence consent/no new-grant fallback, bounded owner-local generated scratch cleanup and atomic audio publication. Four-tab bounds/navigation/keyboard regression added; account reselection clears old counts. Canonical149 suites/1715 PASS/2 skips/0fail, TypeScript and both builds PASS. Debug6a9daacb matches fac signer/prior requested permissions; unsigned AABe7aa3a75 private32 preview. No auth/grant/userbackup/restore/device/payment/paidAI/remote operations. Actual SDK/SAF/kill/fsync/fold and Play/purchase gates remain. [Final proof](VERORY_TRANSFER_FAILURE_HARDENING_2026-10-13.md), [full05:30 guide](VERORY_USER_ACTION_GUIDE_0530KST_2026-10-14.md).
 
 ## Isolated backup/restore workspace implementation - 2026-10-13
 

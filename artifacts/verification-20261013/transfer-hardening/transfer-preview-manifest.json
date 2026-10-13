@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-10-13T14:30:04.838Z",
+  "synthetic": true,
+  "sourceHashes": {
+    "src/ui/theme.ts": "5be88b5c113eaf9d579ada485ae312f002ab9ea104f1c1300694555dc1b93c3e",
+    "src/ui/primitives.tsx": "b26e3939e1c6bbc6f88b876e5afa6178a778cc83a92ec9023d9686ab040616e4",
+    "src/features/settings/TransferWorkspace.tsx": "42af0d4ed6f71e82fa6ad935f22d5abbb963a9f7693ac8eba212b6b2f2194d66",
+    "src/features/settings/LearningTransferSection.tsx": "3c26533e69e317228c77411802b4699d551f62ece0f3be8487061e2211d7f51b"
+  },
+  "method": "actual TSX transpilation with inert mocked hooks into approximate static HTML; no browser/native rendering",
+  "cases": [
+    {
+      "file": "entry-320.html",
+      "width": 320,
+      "height": 640,
+      "fontScale": 1,
+      "keyboard": false,
+      "entry": true
+    },
+    {
+      "file": "backup-320.html",
+      "width": 320,
+      "height": 640,
+      "fontScale": 1,
+      "keyboard": false,
+      "mode": "backup"
+    },
+    {
+      "file": "backup-360.html",
+      "width": 360,
+      "height": 690,
+      "fontScale": 1,
+      "keyboard": false,
+      "mode": "backup"
+    },
+    {
+      "file": "backup-840.html",
+      "width": 840,
+      "height": 690,
+      "fontScale": 1,
+      "keyboard": false,
+      "mode": "backup"
+    },
+    {
+      "file": "restore-320-scale2-keyboard.html",
+      "width": 320,
+      "height": 640,
+      "fontScale": 2,
+      "keyboard": true,
+      "mode": "restore"
+    },
+    {
+      "file": "fold-height-320-scale2.html",
+      "width": 320,
+      "height": 260,
+      "fontScale": 2,
+      "keyboard": false,
+      "mode": "backup"
+    }
+  ],
+  "checks": [
+    {
+      "case": "entry-320.html",
+      "gutter": 16,
+      "contentWidth": 288,
+      "assertions": "root insets/IME height/taps/scroll/gutter/action min-height/wrappable labels/secure archive input/mode separation/untruncated text"
+    },
+    {
+      "case": "backup-320.html",
+      "gutter": 16,
+      "contentWidth": 288,
+      "assertions": "root insets/IME height/taps/scroll/gutter/action min-height/wrappable labels/secure archive input/mode separation/untruncated text"
+    },
+    {
+      "case": "backup-360.html",
+      "gutter": 24,
+      "contentWidth": 312,
+      "assertions": "root insets/IME height/taps/scroll/gutter/action min-height/wrappable labels/secure archive input/mode separation/untruncated text"
+    },
+    {
+      "case": "backup-840.html",
+      "gutter": 24,
+      "contentWidth": 632,
+      "assertions": "root insets/IME height/taps/scroll/gutter/action min-height/wrappable labels/secure archive input/mode separation/untruncated text"
+    },
+    {
+      "case": "restore-320-scale2-keyboard.html",
+      "gutter": 16,
+      "contentWidth": 288,
+      "assertions": "root insets/IME height/taps/scroll/gutter/action min-height/wrappable labels/secure archive input/mode separation/untruncated text"
+    },
+    {
+      "case": "fold-height-320-scale2.html",
+      "gutter": 16,
+      "contentWidth": 288,
+      "assertions": "root insets/IME height/taps/scroll/gutter/action min-height/wrappable labels/secure archive input/mode separation/untruncated text"
+    }
+  ],
+  "realOperationCalls": 0,
+  "deviceCalls": 0,
+  "captureAttempted": false,
+  "limits": [
+    "No browser geometry or pixel image captured",
+    "No Android/font/TalkBack/actual IME/fold render verified",
+    "Keyboard reserved height260 is arbitrary synthetic stress input",
+    "Synthetic account/count placeholders only"
+  ]
+}
