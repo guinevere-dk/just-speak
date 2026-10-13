@@ -1,7 +1,7 @@
 import fs = require('fs');
 import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,readdirSync} from 'fs';
 import {tmpdir} from 'os';import {join,resolve,delimiter} from 'path';import {fileURLToPath} from 'url';
-import {randomUUID,createHash} from 'crypto';import {execFileSync} from 'child_process';
+import {randomUUID,createHash} from 'crypto';import {execFileSync,spawn} from 'child_process';
 import {vaultFixture,accountA,accountB} from './fixture';
 import {createNodeTestDatabase,NodeDatabaseAdapter} from '../../src/data/nodeDatabase';
 import {openNodeVaultRegistry,NodeLocalAudioIdentity} from '../../src/accounts/nodeVaultStorage';
@@ -19,7 +19,7 @@ beforeAll(()=>{
   classes=mkdtempSync(join(tmpdir(),'verory-transfer-jvm-'));
   const jsonJar=join(process.env.USERPROFILE!,'.gradle/caches/modules-2/files-2.1/org.json/json/20180813/8566b2b0391d9d4479ea225645c6ed47ef17fe41/json-20180813.jar');
   classpath=classes+delimiter+jsonJar;
-  execFileSync('javac',['-encoding','UTF-8','-cp',jsonJar,'-d',classes,...['LearningArchiveCipher.java','LearningTransferArchiveCodec.java','LearningTransferAudioStage.java'].map(n=>join('android/app/src/main/java/com/justspeak/app',n)),'tests/native/LearningTransferHost.java'],{timeout:30000});
+  execFileSync('javac',['-encoding','UTF-8','-cp',jsonJar,'-d',classes,...['LearningArchiveCipher.java','LearningTransferArchiveCodec.java','LearningTransferAudioStage.java','LearningStreamingCipher.java','LearningStreamingArchive.java','LearningStreamingAudioStage.java'].map(n=>join('android/app/src/main/java/com/justspeak/app',n)),'tests/native/LearningTransferHost.java','tests/native/LearningStreamingCheck.java'],{timeout:30000});
 });
 afterAll(()=>rmSync(classes,{recursive:true,force:true}));
 let source:Awaited<ReturnType<typeof vaultFixture>>,root:string,backup:string,recordings:string;
@@ -29,7 +29,7 @@ let extraTraps:jest.SpyInstance[]=[];
 const password='synthetic-backup-only-password';
 const hash=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
 const host=(request:object)=>{
-  const result=JSON.parse(execFileSync('java',['-Xmx512m','-cp',classpath,'com.justspeak.app.LearningTransferHost'],{input:JSON.stringify(request),encoding:'utf8',timeout:30000,stdio:['pipe','pipe','pipe']}));
+  const result=JSON.parse(execFileSync('java',['-Xmx512m','-cp',classpath,'com.justspeak.app.LearningTransferHost'],{input:JSON.stringify(request),encoding:'utf8',timeout:30000,maxBuffer:16*1024*1024,stdio:['pipe','pipe','pipe']}));
   hostReads+=result.sourceReadAttempts;publications+=result.newPublications??0;return result;
 };
 async function openTarget(){
@@ -80,6 +80,11 @@ async function archiveAndBlock(){
 const omit=new Set(['id','user_id','note_id','audio_asset_id','answer_version_id','session_id','practice_session_id','practice_attempt_id','attempt_id','learning_record_id','submitted_answer_id','completion_id','idempotency_key','file_uri','relative_path']);
 const semantic=(rows:any[])=>rows.map(row=>JSON.stringify(Object.fromEntries(Object.entries(row).filter(([k])=>!omit.has(k)).sort(([a],[b])=>a.localeCompare(b))))).sort();
 
+test('streaming cipher authenticates complete order/end and archive bounds',()=>{
+  const result=JSON.parse(execFileSync('java',['-Xmx96m','-cp',classpath,'com.justspeak.app.LearningStreamingCheck'],{encoding:'utf8',timeout:30_000}));
+  expect(result.passed).toBe(18);writeFileSync('scratch/transfer-streaming-format-checks.json',JSON.stringify(result,null,2));
+});
+
 test('backup alone restores every table/audio with source ENOENT, full DB/registry reopen and duplicate suppression',async()=>{
   const {expected,originalHash}=await archiveAndBlock();const session=await fresh();
   const result=await restoreLocalLearning(controller(session),password);expect(result.repeated).toBe(false);
@@ -119,3 +124,57 @@ test('interruption after publishing an audio then after SQL writes resumes from 
   expect((await restoreLocalLearning(controller(session),password)).repeated).toBe(false);
   expect(readdirSync(recordings).filter(n=>n.endsWith('.m4a'))).toEqual(files);expect(sourceReads+hostReads).toBe(0);
 });
+
+test('quarantine changed after full authentication is rejected before public audio or SQL commit',async()=>{
+  await archiveAndBlock();const session=await fresh();
+  mockBridge.materializeImport=async(owner:string)=>host({mode:'stage',owner,password,backup,forbiddenSource:source.root,targetRoot:recordings,tamperQuarantine:true});
+  await expect(restoreLocalLearning(controller(session),password)).rejects.toThrow();
+  expect(readdirSync(recordings).filter(n=>n.endsWith('.m4a'))).toHaveLength(0);
+  expect(await db.getAllAsync('SELECT * FROM user_question_notes')).toHaveLength(0);
+  expect(sourceReads+hostReads).toBe(0);
+});
+
+test('12MiB streamed audio and large logical DB restore while native metadata remains held in a 128MiB JVM',async()=>{
+  writeFileSync(source.original,Buffer.alloc(8*1024*1024,3));
+  await source.db.runAsync('UPDATE audio_assets SET file_size_bytes=?',[8*1024*1024]);
+  const second=source.recording('synthetic_second'),secondPath=fileURLToPath(second.file_uri);writeFileSync(secondPath,Buffer.alloc(4*1024*1024,7));
+  const row:any=await source.db.getFirstAsync('SELECT * FROM audio_assets');Object.assign(row,{id:second.id,file_uri:second.file_uri,relative_path:second.relative_path,file_size_bytes:4*1024*1024});
+  const columns=Object.keys(row);await source.db.runAsync(`INSERT INTO audio_assets(${columns.join(',')}) VALUES(${columns.map(()=>'?').join(',')})`,Object.values(row) as any);
+  await source.db.runAsync("UPDATE question_learning_records SET audio_asset_id=? WHERE id='baseline'",[second.id]);
+  await source.db.runAsync('UPDATE initial_stories SET story_text=?',['s'.repeat(3.5*1024*1024)]);
+  const expected=await archiveAndBlock(),session=await fresh();
+  let processHeld:ReturnType<typeof spawn>|undefined,metric:any,completed:Promise<void>|undefined;
+  mockBridge.materializeImport=async(owner:string)=>{
+    stageCalls++;const child=spawn('java',['-Xmx128m','-XX:-CompactStrings','-cp',classpath,'com.justspeak.app.LearningTransferHost'],{stdio:['pipe','pipe','pipe']});processHeld=child;
+    let buffer='',stderr='',first=true;child.stdout!.setEncoding('utf8');child.stderr!.setEncoding('utf8');child.stderr!.on('data',chunk=>stderr+=chunk);
+    completed=new Promise<void>((yes,no)=>child.once('close',code=>code===0?yes():no(Error('synthetic held JVM exit '+code+' '+stderr))));completed.catch(()=>{});
+    const ready=new Promise<any>((yes,no)=>{
+      child.once('error',no);child.once('close',code=>{if(first)no(Error('synthetic held JVM early exit '+code+' '+stderr));});
+      child.stdout!.on('data',chunk=>{buffer+=chunk;let index:number;
+        while((index=buffer.indexOf('\n'))>=0){const value=JSON.parse(buffer.slice(0,index));buffer=buffer.slice(index+1);if(first){first=false;hostReads+=value.sourceReadAttempts;publications+=value.newPublications;yes(value);}else metric=value;}
+      });
+    });
+    child.stdin!.write(JSON.stringify({mode:'stageHold',owner,password,backup,forbiddenSource:source.root,targetRoot:recordings})+'\n');return ready;
+  };
+  mockBridge.forgetImport=async()=>{if(processHeld){processHeld.stdin!.end('COMMIT_FINISHED\n');await completed;}};
+  const baselineGcAvailable=typeof global.gc==='function';if(baselineGcAvailable)global.gc!();
+  const baseline=process.memoryUsage();let peak=baseline.heapUsed,external=baseline.external;
+  const sample=()=>{const memory=process.memoryUsage();peak=Math.max(peak,memory.heapUsed);external=Math.max(external,memory.external);};
+  const timer=setInterval(sample,5);
+  const sqlProbes=['runAsync','getAllAsync','getFirstAsync','execAsync'].map(name=>{
+    const original=(db as any)[name].bind(db);return jest.spyOn(db as any,name).mockImplementation((async(...args:any[])=>{sample();const result=await original(...args);sample();return result;}) as any);
+  });
+  try{
+    const result=await restoreLocalLearning(controller(session),password);sample();
+    sqlProbes.forEach(probe=>probe.mockRestore());clearInterval(timer);
+    const postOperationUsedHeapBytes=process.memoryUsage().heapUsed;if(baselineGcAvailable)global.gc!();
+    const postGcRetainedHeapUsedBytes=process.memoryUsage().heapUsed;
+    expect(result.repeated).toBe(false);expect(metric.nativeOpenedHeldAcrossDbCommit).toBe(true);expect(metric.heapMaxBytes).toBe(128*1024*1024);
+    expect(sourceReads+hostReads+metric.sourceReadAttempts).toBe(0);
+    expect((await session.learning.captureTransfer()).data.rows.initial_stories[0].story_text).toBe(expected.expected.data.rows.initial_stories[0].story_text);
+    const restored=await db.getAllAsync<{file_uri:string;file_size_bytes:number}>('SELECT file_uri,file_size_bytes FROM audio_assets');expect(restored.map(r=>r.file_size_bytes).sort((a,b)=>a-b)).toEqual([4*1024*1024,8*1024*1024]);
+    for(const audio of restored)expect(hash(readFileSync(fileURLToPath(audio.file_uri)))).toBe(hash(Buffer.alloc(audio.file_size_bytes,audio.file_size_bytes===8*1024*1024?3:7)));
+    expect(peak-baseline.heapUsed).toBeLessThan(128*1024*1024);
+    writeFileSync('scratch/transfer-streaming-large-db.json',JSON.stringify({synthetic:true,nativeOpenedHeldAcrossDbCommit:true,sourceReadAttempts:0,audioBytes:12*1024*1024,logicalJsonUtf8Bytes:Buffer.byteLength(JSON.stringify(expected.expected.data)),native:metric,node:{metric:'sampled Node used heap delta from explicit-GC fixture baseline; includes retained Jest/runtime and measurement probes; neither exact live allocation nor Android JS/RSS; SQLite native memory not measured',baselineGcAvailable,gcInsideTransfer:false,sqlBoundarySamples:true,assertionHashAllocationsOutsideMeasurement:true,postOperationUsedHeapBytes,postGcRetainedHeapUsedBytes,postGcRetainedDeltaFromFixtureBytes:postGcRetainedHeapUsedBytes-baseline.heapUsed,baselineHeapUsedBytes:baseline.heapUsed,sampledPeakHeapUsedBytes:peak,additionalSampledHeapBytes:peak-baseline.heapUsed,additionalExternalBytes:external-baseline.external,samplingIntervalMs:5},platform:'fake SDK/SAF/Os; actual shared streaming Java and scoped SQLite'},null,2));
+  }finally{sqlProbes.forEach(probe=>probe.mockRestore());clearInterval(timer);if(processHeld&&!processHeld.stdin!.writableEnded){processHeld.stdin!.end('COMMIT_FINISHED\n');await completed;}}
+},60_000);

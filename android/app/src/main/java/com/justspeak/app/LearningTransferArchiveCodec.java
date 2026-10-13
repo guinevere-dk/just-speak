@@ -17,7 +17,10 @@ public final class LearningTransferArchiveCodec {
   public interface Source { byte[] read(String uri,int max) throws Exception; }
   private static void require(boolean valid) throws Exception { if(!valid)throw new Exception("TRANSFER_INVALID"); }
   public static String hash(byte[] bytes) throws Exception {
-    byte[] digest=MessageDigest.getInstance("SHA-256").digest(bytes);char[] value=new char[digest.length*2];
+    return hashHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+  }
+  public static String hashHex(byte[] digest) {
+    char[] value=new char[digest.length*2];
     char[] hex="0123456789abcdef".toCharArray();
     for(int i=0;i<digest.length;i++){int b=digest[i]&255;value[i*2]=hex[b>>>4];value[i*2+1]=hex[b&15];}
     return new String(value);

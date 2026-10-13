@@ -22,11 +22,17 @@ import java.util.concurrent.Executors
  * file. Only the freshly authenticated same owner can resume a staged archive. */
 class LearningTransferModule(private val context:ReactApplicationContext):ReactContextBaseJavaModule(context) {
   private val io=Executors.newSingleThreadExecutor()
-  private data class Pending(val export:Boolean,val owner:String,val password:CharArray,val encrypted:ByteArray?,val promise:Promise)
+  private fun submit(promise:Promise,onRejected:()->Unit={},work:()->Unit){
+    fun rejected(){try{onRejected()}finally{busy.set(false);promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED")}}
+    if(closed){rejected();return}
+    try{io.execute{work()}}catch(_:java.util.concurrent.RejectedExecutionException){rejected()}
+  }
+  private data class Pending(val export:Boolean,val owner:String,val password:CharArray,val encrypted:File?,val promise:Promise)
   private var pending:Pending?=null
   private val busy=java.util.concurrent.atomic.AtomicBoolean(false)
   @Volatile private var closed=false
-  @Volatile private var opened:JSONObject?=null
+  @Volatile private var opened:LearningStreamingArchive.Opened?=null
+  @Volatile private var openedFile:File?=null
   @Volatile private var openedDigest:String?=null
   private val requestCode=59231
   private val maxAudio=LearningTransferArchiveCodec.MAX_AUDIO
@@ -75,14 +81,44 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
     val fd=Os.open(file.parentFile!!.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
     try{Os.fsync(fd)}finally{Os.close(fd)}
   }
-  private fun publish(file:File,bytes:ByteArray) {
-    // Only a generated, durably reserved absent destination reaches this path.
-    // An interrupted temporary write is never mistaken for a completed asset.
+  private fun checkedStream(file:File,owner:String?,complete:Boolean=true):java.io.InputStream {
+    safe(file);if(file.length()>LearningStreamingCipher.MAX_PLAIN)fail()
+    val fd=Os.open(file.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
+    val stream=FileInputStream(fd);val before=Os.fstat(fd);var consumed=0L
+    if(!OsConstants.S_ISREG(before.st_mode)||before.st_nlink!=1L){stream.close();fail()}
+    return object:java.io.FilterInputStream(stream){
+      override fun read():Int{owner?.let{checkOwner(it)};val n=stream.read();if(n>=0)consumed++;return n}
+      override fun read(bytes:ByteArray,offset:Int,length:Int):Int{owner?.let{checkOwner(it)};val n=stream.read(bytes,offset,length);if(n>0)consumed+=n;return n}
+      override fun skip(count:Long):Long{owner?.let{checkOwner(it)};val n=stream.skip(count);consumed+=n;return n}
+      override fun close(){try{owner?.let{checkOwner(it)};val after=Os.fstat(fd)
+        if(before.st_dev!=after.st_dev||before.st_ino!=after.st_ino||before.st_size!=after.st_size||before.st_mtime!=after.st_mtime||(complete&&consumed!=after.st_size))fail()
+      }finally{stream.close()}}
+    }
+  }
+  private fun requireSpace(){if(android.os.StatFs(context.filesDir.path).availableBytes<80L*1024*1024)throw IllegalStateException("TRANSFER_STORAGE_LOW")}
+  private fun ioFile():File{requireSpace();return File(directory(context.noBackupFilesDir,"learning_transfer_io"),"io-${UUID.randomUUID()}.pending")}
+  private fun discard(file:File?){if(file==null||!file.exists())return
+    val parent=File(context.noBackupFilesDir.canonicalFile,"learning_transfer_io")
+    if(file.parentFile!=parent||!file.name.matches(Regex("io-[a-f0-9-]{36}\\.pending")))fail()
+    // Best-effort cleanup of this module's generated I/O files only. A failed
+    // cleanup leaves private residue and must not strand the operation's busy flag.
+    try{safe(file);file.delete()}catch(_:Exception){}
+  }
+  private fun clearOpened(){val file=openedFile;opened=null;openedDigest=null;openedFile=null;discard(file)}
+  private fun publish(file:File,archive:File,audio:LearningStreamingArchive.Audio,owner:String){
     if(file.exists())fail()
     val temp=File(file.parentFile,"transfer-${UUID.randomUUID()}.pending")
-    writeNew(temp,bytes);if(file.exists())fail();Os.rename(temp.path,file.path)
-    val fd=Os.open(file.parentFile!!.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
-    try{Os.fsync(fd)}finally{Os.close(fd)}
+    val fd=Os.open(temp.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
+    FileOutputStream(fd).use{output->
+      LearningStreamingArchive.slice(checkedStream(archive,owner,false),audio).use{input->
+        val hash=java.security.MessageDigest.getInstance("SHA-256");val block=ByteArray(LearningStreamingCipher.CHUNK);var total=0;var n=input.read(block)
+        while(n>=0){checkOwner(owner);if(n==0)fail();output.write(block,0,n);hash.update(block,0,n);total+=n;n=input.read(block)}
+        if(total!=audio.size||LearningTransferArchiveCodec.hashHex(hash.digest())!=audio.sha256)fail()
+      };output.flush();output.fd.sync()
+    }
+    checkOwner(owner);if(file.exists())fail();Os.rename(temp.path,file.path)
+    val dirFd=Os.open(file.parentFile!!.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
+    try{Os.fsync(dirFd)}finally{Os.close(dirFd)}
   }
   private fun json(bytes:ByteArray)=LearningTransferArchiveCodec.json(bytes)
   private fun audioFile(uri:String):File {
@@ -92,86 +128,71 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
     if(roots.none{file.path.startsWith(it.path+File.separator)})fail()
     return file
   }
-  private fun frame(data:String,assets:String,owner:String):ByteArray {
-    checkOwner(owner)
-    return LearningTransferArchiveCodec.create(data,assets,owner){uri,max->
-      checkOwner(owner);read(audioFile(uri),max)
-    }
-  }
   private fun localDocument(uri:Uri){
     if(uri.scheme!="content"||uri.authority !in listOf("com.android.externalstorage.documents","com.android.providers.downloads.documents"))fail()
   }
-  private fun preview(bytes:ByteArray,owner:String):WritableMap {
-    checkOwner(owner);val value=LearningTransferArchiveCodec.open(bytes,owner)
-    val payload=value.getJSONObject("data");val digest=hash(bytes);opened=value;openedDigest=digest
-    return Arguments.createMap().apply{putString("data",payload.toString());putString("digest",digest)}
+  private fun preview(file:File,owner:String):WritableMap{
+    checkOwner(owner);val value=checkedStream(file,owner).use{LearningStreamingArchive.open(it,owner)}
+    checkOwner(owner);opened=value;openedFile=file;openedDigest=value.digest
+    return Arguments.createMap().apply{putString("data",value.data);putString("digest",value.digest)}
   }
-  private fun prepare(value:JSONObject,digest:String,owner:String):WritableMap {
-    val ownerHash=checkOwner(owner);LearningTransferArchiveCodec.validate(value,owner)
-    val payload=value.getJSONObject("data")
-    val audio=value.getJSONObject("audio")
-    val expected=payload.getJSONObject("rows").getJSONArray("audio_assets")
-    if(audio.length()!=expected.length()||audio.length()>1024)fail()
-    if(android.os.StatFs(context.filesDir.path).availableBytes < 50L*1024*1024)throw IllegalStateException("TRANSFER_STORAGE_LOW")
+  private fun prepare(value:LearningStreamingArchive.Opened,digest:String,owner:String):WritableMap{
+    val ownerHash=checkOwner(owner);requireSpace();val archive=openedFile?:fail()
     val root=directory(directory(context.noBackupFilesDir,"learning_transfer"),ownerHash+"-"+digest)
     val stateFile=File(root,"stage.json");val state=if(stateFile.exists())json(read(stateFile,1024*1024))else JSONObject().put("ownerSha256",ownerHash).put("digest",digest).put("files",JSONObject())
     if(state.getString("ownerSha256")!=ownerHash||state.getString("digest")!=digest)fail()
     val files=state.getJSONObject("files");val output=Arguments.createArray()
-    for(i in 0 until expected.length()){
-      checkOwner(owner);val metadata=expected.getJSONObject(i);val id=metadata.getString("id")
-      if(!id.matches(Regex("[A-Za-z0-9_-]{1,128}")))fail()
-      val content=LearningTransferArchiveCodec.audio(value,id)
-      val extension=LearningTransferArchiveCodec.extension(metadata.getString("mime_type"))
-      val destination=directory(context.filesDir,"Audio")
-      if(!files.has(id)){
-        val reserved=File(destination,"transfer-${UUID.randomUUID()}.$extension")
-        files.put(id,JSONObject().put("fileUri",Uri.fromFile(reserved).toString()));checkpoint(stateFile,state)
-      }
+    for(audio in value.audio){
+      checkOwner(owner);val id=audio.id;val extension=LearningTransferArchiveCodec.extension(audio.mime);val destination=directory(context.filesDir,"Audio")
+      if(!files.has(id)){files.put(id,JSONObject().put("fileUri",Uri.fromFile(File(destination,"transfer-${UUID.randomUUID()}.$extension")).toString()));checkpoint(stateFile,state)}
       val staged=files.getJSONObject(id);val uri=Uri.parse(staged.getString("fileUri"))
       if(uri.scheme!="file"||!uri.authority.isNullOrEmpty()||uri.query!=null||uri.fragment!=null)fail()
       val file=File(uri.path?:fail())
       if(file.parentFile!=destination||file.canonicalFile!=file||!file.name.matches(Regex("transfer-[a-f0-9-]{36}\\.$extension")))fail()
-      LearningTransferAudioStage.materialize(object:LearningTransferAudioStage.Storage{
+      LearningStreamingAudioStage.materialize(object:LearningStreamingAudioStage.Storage{
         override fun exists()=file.exists()
-        override fun read()=this@LearningTransferModule.read(safe(file),maxAudio)
+        override fun digest()=checkedStream(safe(file),owner).use{LearningStreamingArchive.digest(it,audio.size)}
         override fun identity():String{safe(file);val stat=Os.lstat(file.path);return "inode:${stat.st_dev}:${stat.st_ino}"}
-        override fun publish(bytes:ByteArray){checkOwner(owner);this@LearningTransferModule.publish(file,bytes)}
+        override fun publish(){this@LearningTransferModule.publish(file,archive,audio,owner)}
         override fun complete(identity:String){checkOwner(owner);staged.put("identity",identity);checkpoint(stateFile,state)}
-      },content,if(staged.has("identity"))staged.getString("identity")else null)
-      output.pushMap(Arguments.createMap().apply{putString("id",id);putString("fileUri",Uri.fromFile(file).toString());putDouble("size",content.size.toDouble())})
+      },audio.sha256,if(staged.has("identity"))staged.getString("identity")else null)
+      output.pushMap(Arguments.createMap().apply{putString("id",id);putString("fileUri",Uri.fromFile(file).toString());putDouble("size",audio.size.toDouble())})
     }
-    checkOwner(owner)
-    return Arguments.createMap().apply{putString("data",payload.toString());putString("digest",digest);putArray("audio",output)}
+    checkOwner(owner);return Arguments.createMap().apply{putString("data",value.data);putString("digest",digest);putArray("audio",output)}
   }
   private val listener=object:BaseActivityEventListener(){
     override fun onActivityResult(activity:Activity,request:Int,result:Int,data:Intent?){
       if(request!=requestCode)return
       val work=pending?:return;pending=null
-      if(result!=Activity.RESULT_OK||data?.data==null){work.password.fill('\u0000');work.encrypted?.fill(0);busy.set(false);work.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED");return}
+      if(result!=Activity.RESULT_OK||data?.data==null){work.password.fill('\u0000');discard(work.encrypted);busy.set(false);work.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED");return}
       val uri=data.data!!
-      io.execute{try{
+      submit(work.promise,{work.password.fill('\u0000');discard(work.encrypted)}){var quarantine:File?=null;try{
         localDocument(uri);checkOwner(work.owner)
         if(work.export){
           val content=work.encrypted?:fail()
           context.contentResolver.openFileDescriptor(uri,"wt")?.use{descriptor->
-            android.os.ParcelFileDescriptor.AutoCloseOutputStream(descriptor).use{it.write(content);it.flush();it.fd.sync()}
-          }?:fail()
-          checkOwner(work.owner);work.promise.resolve(true)
+            android.os.ParcelFileDescriptor.AutoCloseOutputStream(descriptor).use{output->
+              checkedStream(content,work.owner).use{input->val block=ByteArray(LearningStreamingCipher.CHUNK);var n=input.read(block)
+                while(n>=0){checkOwner(work.owner);if(n==0)fail();output.write(block,0,n);n=input.read(block)}}
+              output.flush();output.fd.sync()
+            }
+          }?:fail();checkOwner(work.owner);work.promise.resolve(true)
         }else{
-          val encrypted=context.contentResolver.openInputStream(uri)?.use{stream->
-            val buffer=java.io.ByteArrayOutputStream();val block=ByteArray(65536);var n=stream.read(block)
-            while(n>=0){buffer.write(block,0,n);if(buffer.size()>LearningArchiveCipher.MAX_BYTES+50)fail();n=stream.read(block)};buffer.toByteArray()
-          }?:fail()
-          val plain=LearningArchiveCipher.decrypt(encrypted,work.password)
-          try{work.promise.resolve(preview(plain,work.owner))}finally{plain.fill(0)}
+          val file=ioFile();quarantine=file
+          val fd=Os.open(file.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
+          FileOutputStream(fd).use{output->context.contentResolver.openInputStream(uri)?.use{input->
+            LearningStreamingCipher.decrypt(input,output,work.password)
+          }?:fail();output.flush();output.fd.sync()}
+          // No metadata parsing or public staging until authenticated final + EOF.
+          work.promise.resolve(preview(file,work.owner));quarantine=null
         }
-      }catch(_:Exception){work.promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}
-      finally{work.password.fill('\u0000');work.encrypted?.fill(0);busy.set(false)}}
+      }catch(error:Exception){work.promise.reject(if(error.message=="TRANSFER_UNSUPPORTED_FORMAT")"TRANSFER_UNSUPPORTED_FORMAT" else "TRANSFER_INVALID","TRANSFER_INVALID")}
+      finally{work.password.fill('\u0000');discard(quarantine);discard(work.encrypted);busy.set(false)}}
     }
   }
   init{context.addActivityEventListener(listener)}
   override fun getName()="LearningTransfer"
-  private fun launch(export:Boolean,owner:String,password:String,encrypted:ByteArray?,promise:Promise){
+  private fun launch(export:Boolean,owner:String,password:String,encrypted:File?,promise:Promise){
     context.runOnUiQueueThread{
       try{
         checkOwner(owner);if(pending!=null||password.length !in 12..128)fail()
@@ -180,41 +201,44 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
         val intent=Intent(if(export)Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
         if(export)intent.putExtra(Intent.EXTRA_TITLE,"VERORY-learning.verorybackup")
         activity.startActivityForResult(intent,requestCode)
-      }catch(_:Exception){encrypted?.fill(0);pending?.password?.fill('\u0000');pending=null;busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}
+      }catch(_:Exception){discard(encrypted);pending?.password?.fill('\u0000');pending=null;busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}
     }
   }
   @ReactMethod fun exportFile(data:String,assets:String,owner:String,password:String,promise:Promise){
     if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
-    io.execute{try{checkOwner(owner);val plain=frame(data,assets,owner)
-      val secret=password.toCharArray()
-      val encrypted=try{LearningArchiveCipher.encrypt(plain,secret)}finally{plain.fill(0);secret.fill('\u0000')}
-      launch(true,owner,password,encrypted,promise)
-    }catch(_:Exception){busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}
+    submit(promise){var encrypted:File?=null;try{
+      checkOwner(owner);val file=ioFile();encrypted=file;val secret=password.toCharArray()
+      val fd=Os.open(file.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
+      try{FileOutputStream(fd).use{output->val writer=LearningStreamingCipher.encrypt(output,secret)
+        try{LearningStreamingArchive.write(writer,data,assets,owner){uri->checkOwner(owner);checkedStream(audioFile(uri),owner)};writer.finish();output.flush();output.fd.sync()}finally{writer.abort()}
+      }}finally{secret.fill('\u0000')}
+      checkOwner(owner);launch(true,owner,password,file,promise);encrypted=null
+    }catch(_:Exception){discard(encrypted);busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}
   }
   @ReactMethod fun prepareImport(owner:String,password:String,promise:Promise){
-    if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return};opened=null;openedDigest=null;launch(false,owner,password,null,promise)
+    if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
+    submit(promise){try{clearOpened();launch(false,owner,password,null,promise)}catch(_:Exception){busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}
   }
   @ReactMethod fun materializeImport(owner:String,digest:String,promise:Promise){
     if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
-    io.execute{try{checkOwner(owner);if(digest!=openedDigest||!digest.matches(Regex("[a-f0-9]{64}")))fail();val frame=opened?:fail();promise.resolve(prepare(frame,digest,owner))}
+    submit(promise){try{checkOwner(owner);if(digest!=openedDigest||!digest.matches(Regex("[a-f0-9]{64}")))fail();val frame=opened?:fail();promise.resolve(prepare(frame,digest,owner))}
       catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}finally{busy.set(false)}}
   }
   @ReactMethod fun verifyImportSources(assets:String,owner:String,digest:String,promise:Promise){
     if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
-    io.execute{try{
+    submit(promise){try{
       checkOwner(owner);if(digest!=openedDigest||!digest.matches(Regex("[a-f0-9]{64}")))fail()
-      val frame=opened?:fail();val audio=frame.getJSONObject("audio");val entries=JSONArray(assets)
-      if(entries.length()!=audio.length()||entries.length()>1024)fail()
-      val seen=mutableSetOf<String>()
+      val frame=opened?:fail();val audio=frame.audio.associateBy{it.id};val entries=JSONArray(assets)
+      if(entries.length()!=audio.size||entries.length()>1024)fail();val seen=mutableSetOf<String>()
       for(i in 0 until entries.length()){
-        checkOwner(owner);val entry=entries.getJSONObject(i);val id=entry.getString("id")
-        if(!seen.add(id)||!audio.has(id))fail()
-        val bytes=read(audioFile(entry.getString("fileUri")),maxAudio);val archived=audio.getJSONObject(id)
-        if(bytes.size.toLong()!=entry.getLong("size")||bytes.size.toLong()!=archived.getLong("size")||hash(bytes)!=archived.getString("sha256"))fail()
+        checkOwner(owner);val entry=entries.getJSONObject(i);val id=entry.getString("id");val archived=audio[id]?:fail()
+        if(!seen.add(id)||entry.getLong("size")!=archived.size.toLong())fail()
+        val digest=checkedStream(audioFile(entry.getString("fileUri")),owner).use{LearningStreamingArchive.digest(it,archived.size)}
+        if(digest!=archived.sha256)fail()
       }
       checkOwner(owner);promise.resolve(true)
     }catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}finally{busy.set(false)}}
   }
-  @ReactMethod fun forgetImport(digest:String,promise:Promise){if(digest==openedDigest){opened=null;openedDigest=null};promise.resolve(null)}
-  override fun invalidate(){closed=true;opened=null;openedDigest=null;pending?.let{it.password.fill('\u0000');it.encrypted?.fill(0);it.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED")};pending=null;busy.set(false);context.removeActivityEventListener(listener);io.shutdown();super.invalidate()}
+  @ReactMethod fun forgetImport(digest:String,promise:Promise){submit(promise){try{if(digest==openedDigest)clearOpened();promise.resolve(null)}catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}}
+  override fun invalidate(){closed=true;clearOpened();pending?.let{it.password.fill('\u0000');discard(it.encrypted);it.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED")};pending=null;busy.set(false);context.removeActivityEventListener(listener);io.shutdown();super.invalidate()}
 }
