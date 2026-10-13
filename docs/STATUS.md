@@ -2,7 +2,7 @@
 
 ## Isolated backup/restore workspace implementation - 2026-10-13
 
-New opt-in Debug/internal-Play-only entry bypasses MainApp, Commerce and Gateway. Inert controller requires explicit existing-account authentication, separate local metadata preparation, explicit owner binding and mode-specific transfer consent. Restore preserves guest data and requires an empty owner target; observer invalidates identity without automatic token refresh. Shared canonical audio reference proof now protects the transfer reader. Related6 suites/61 PASS, TypeScript and Kotlin compile PASS; full regression/package validation pending. No new install, account/auth, personal backup, payment, upload, push or deployment. [Approval plan and remaining real gates](VERORY_BACKUP_RESTORE_APPROVAL_PLAN_2026-10-13.md).
+Source7d579fc: explicit inert Debug/internal-only entry bypasses Main/Commerce/Gateway; separate auth/local-metadata/owner-binding/transfer consent, identity-only revocation, empty-target restore and shared canonical audio proof. All147 repository suites covered/1693 PASS/2 skips/0fail; TypeScript, signed Debug and unsigned internal Play builds PASS. APK2cc409ae matches existing fac signer and requested permissions; AAB3cd5d788 unsigned, preview32 not Console-confirmed. No new device install/auth/userbackup/restore/payment/paidAI/push/publish/LIVE change. Actual Firebase/picker/fold/Play restore/purchase remain parked; fresh Google-only dedicated-route auth missing. [Implementation and exact proof](VERORY_ISOLATED_TRANSFER_IMPLEMENTATION_2026-10-13.md), [05:30 KST operator guide](VERORY_USER_ACTION_GUIDE_0530KST_2026-10-14.md).
 
 ## Backup/restore approval plan only — 2026-10-13
 

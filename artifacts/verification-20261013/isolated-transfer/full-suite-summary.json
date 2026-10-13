@@ -1,0 +1,14 @@
+{
+  "sourceRevision": "7d579fc81a9a7f60ca9e94893ed27c233533d6aa",
+  "scope": "repository tests directory; isolated scratch composition duplicate excluded and renamed .fixture.ts after completion",
+  "listed": 147,
+  "covered": 147,
+  "coverageExact": true,
+  "suites": 147,
+  "passed": 1693,
+  "skipped": 2,
+  "failed": 0,
+  "excludedScratchSuites": 1,
+  "resultStatusPassedSuites": 146,
+  "note": "One intentional all-pending suite has pending result status; all 147 repository suites are covered, and no suite/test failed. Initial 148 count included a duplicate scratch fixture (3 tests), excluded here."
+}

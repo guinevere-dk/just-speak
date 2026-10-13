@@ -1,0 +1,74 @@
+{
+  "sourceRevision": "7d579fc81a9a7f60ca9e94893ed27c233533d6aa",
+  "branch": "codex/isolated-learning-transfer",
+  "files": [
+    {
+      "path": ".local-beta\\isolated-transfer\\7d579fc81a9a7f60ca9e94893ed27c233533d6aa\\VERORY_transfer_debug.apk",
+      "size": 58570084,
+      "sha256": "2cc409ae7e654304b7dfbb3cddb0db9dd98b15fdf21c7d211fe60660a0b1b45d"
+    },
+    {
+      "path": ".local-beta\\isolated-transfer\\7d579fc81a9a7f60ca9e94893ed27c233533d6aa\\VERORY_transfer_internal_unsigned.aab",
+      "size": 25801905,
+      "sha256": "3cd5d7888e4d9fceba0bfe818723e37271d25d94e7c1054f5af7e9fc56865489"
+    }
+  ],
+  "debug": {
+    "package": "com.justspeak.app",
+    "versionCode": 32,
+    "versionName": "1.0.0-beta.5-dev.canary.1.transfer-preview",
+    "certificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "permissionsExactPreviousApprovedApk": true,
+    "debugRuntimeInitializationFromDex": true,
+    "fields": {
+      "APPLICATION_ID": "\"com.justspeak.app\"",
+      "BUILD_TYPE": "\"debug\"",
+      "DEBUG": "false",
+      "IS_EDGE_TO_EDGE_ENABLED": "true",
+      "IS_HERMES_ENABLED": "true",
+      "IS_NEW_ARCHITECTURE_ENABLED": "true",
+      "REACT_NATIVE_RELEASE_LEVEL": "\"stable\"",
+      "VERORY_INTERNAL_PLAY_ACCOUNT_CANARY": "false",
+      "VERORY_OFFLINE_LEARNING_METADATA": "true",
+      "VERORY_TRANSFER_WORKSPACE": "true",
+      "VERSION_CODE": "32",
+      "VERSION_NAME": "\"1.0.0-beta.5-dev.canary.1.transfer-preview\""
+    },
+    "dexEncodedDebugDefaultIsFalseButClinitSetsTrue": true,
+    "runtimeDebug": true
+  },
+  "internal": {
+    "unsigned": true,
+    "package": "com.justspeak.app",
+    "versionCode": 32,
+    "versionName": "1.0.0-beta.5-dev.canary.1.internal-play.preview",
+    "manifestProvenance": "actual AAB base manifest/resources converted by local aapt2; never install the derived metadata APK",
+    "fields": {
+      "APPLICATION_ID": "\"com.justspeak.app\"",
+      "BUILD_TYPE": "\"internalPlayRelease\"",
+      "DEBUG": "false",
+      "IS_EDGE_TO_EDGE_ENABLED": "true",
+      "IS_HERMES_ENABLED": "true",
+      "IS_NEW_ARCHITECTURE_ENABLED": "true",
+      "REACT_NATIVE_RELEASE_LEVEL": "\"stable\"",
+      "VERORY_INTERNAL_PLAY_ACCOUNT_CANARY": "true",
+      "VERORY_OFFLINE_LEARNING_METADATA": "false",
+      "VERORY_TRANSFER_WORKSPACE": "true",
+      "VERSION_CODE": "32",
+      "VERSION_NAME": "\"1.0.0-beta.5-dev.canary.1.internal-play.preview\""
+    }
+  },
+  "minimumSdk": 24,
+  "targetSdk": 36,
+  "consoleVersionAvailability": false,
+  "actualDeviceInstall": false,
+  "actualAuth": false,
+  "actualUserBackup": false,
+  "actualUserRestore": false,
+  "actualPurchase": false,
+  "push": false,
+  "publish": false,
+  "liveDeploy": false,
+  "learningMetadataMinimumSdk": 35,
+  "learningTransferNativeMinimumSdk": 26
+}
