@@ -34,7 +34,7 @@ export class TransferWorkspaceController {
     if(!consent) return Promise.reject(Error('TRANSFER_AUTH_CONSENT_REQUIRED'));
     if(method==='google'&&!googleConsent)return Promise.reject(Error('TRANSFER_GOOGLE_CONSENT_REQUIRED'));
     return this.#work(async g=>{
-      this.#revoke();this.#publish({step:'idle',account:null,existing:false,guestCount:0});
+      this.#revoke();this.#publish({step:'idle',account:null,existing:false,guestCount:0,notes:0,references:0});
       this.#stop?.();this.#stop=undefined;this.#auth??=this.deps.auth();
       if(!await this.#auth.configured())throw Error('AUTH_NOT_CONFIGURED');this.#assert(g);
       if(method==='google'&&!this.#auth.signInGoogleAuthorized)throw Error('AUTH_GOOGLE_NOT_CONFIGURED');

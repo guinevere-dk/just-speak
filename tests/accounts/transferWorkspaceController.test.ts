@@ -47,3 +47,7 @@ test('cached identity checks leave one fresh SDK current at explicit selection a
 test('failed or unverified Google response leaves no binding and never switches to general Google sign-in',async()=>{
  auth.signInGoogleAuthorized=jest.fn(async()=>({...current,emailVerified:false,providers:['google.com']}));await expect(c.authenticate('google',true,'','',true)).rejects.toThrow();expect(c.snapshot().session).toBeNull();expect(deps.storage).not.toHaveBeenCalled();expect(auth.signInGoogle).not.toHaveBeenCalled();
 });
+test('selecting another account clears old scoped aggregate counts before local preparation',async()=>{
+ await c.authenticate('current',true);await c.prepareLocal(true);await c.chooseLocal('connect',true);expect(c.view().notes).toBe(1);
+ current=identity(accountB);await c.authenticate('current',true);expect(c.view()).toMatchObject({step:'authenticated',notes:0,references:0,guestCount:0});expect(c.snapshot().session).toBeNull();
+});
