@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "method": "inert React source to approximate HTML; no native SAF/font/IME claim",
+  "cases": [
+    {
+      "id": "idle-320",
+      "title": "숫자 확인 전 · 합성 자료",
+      "width": 320,
+      "scale": 1
+    },
+    {
+      "id": "results-412",
+      "title": "누락 파일을 포함한 숫자 표시 · 합성 자료",
+      "width": 412,
+      "scale": 1
+    },
+    {
+      "id": "unavailable-320-scale2",
+      "title": "확인 불가 · 글자 200% · 합성 자료",
+      "width": 320,
+      "scale": 2
+    }
+  ]
+}

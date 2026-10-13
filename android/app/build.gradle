@@ -1,6 +1,7 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+apply from: "offline-learning-metadata.gradle"
 apply from: "dksoft-signing.gradle"
 apply from: "play-upload-signing.gradle"
 

@@ -1,0 +1,16 @@
+// Local diagnostic entry point only; never enabled in a publishing variant.
+def metadataPreview = providers.gradleProperty('veroryLocalLearningMetadataPreview').map {
+    if (!(it in ['true', 'false'])) throw new GradleException('INVALID_METADATA_PREVIEW_FLAG')
+    it == 'true'
+}.orElse(false)
+android.defaultConfig.buildConfigField 'boolean', 'VERORY_OFFLINE_LEARNING_METADATA', 'false'
+android.buildTypes.debug.buildConfigField 'boolean', 'VERORY_OFFLINE_LEARNING_METADATA', metadataPreview.get().toString()
+gradle.taskGraph.whenReady { graph ->
+    if (metadataPreview.get()) {
+        def tasks = graph.allTasks.findAll { it.project == project }*.name*.toLowerCase(Locale.ROOT)
+        if (!tasks.any { it.contains('debug') } || tasks.any { it.contains('release') } ||
+            findProperty('veroryDevelopmentAccountAuth') != 'true' || findProperty('veroryDevelopmentAccountCanary') != 'true') {
+            throw new GradleException('METADATA_PREVIEW_REQUIRES_ISOLATED_DEBUG_CANARY')
+        }
+    }
+}
