@@ -240,6 +240,22 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
     io.execute{try{checkOwner(owner);if(digest!=openedDigest||!digest.matches(Regex("[a-f0-9]{64}")))fail();val frame=opened?:fail();promise.resolve(prepare(frame,digest,owner))}
       catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}finally{busy.set(false)}}
   }
+  @ReactMethod fun verifyImportSources(assets:String,owner:String,digest:String,promise:Promise){
+    if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
+    io.execute{try{
+      checkOwner(owner);if(digest!=openedDigest||!digest.matches(Regex("[a-f0-9]{64}")))fail()
+      val frame=opened?:fail();val audio=frame.getJSONObject("audio");val entries=JSONArray(assets)
+      if(entries.length()!=audio.length()||entries.length()>1024)fail()
+      val seen=mutableSetOf<String>()
+      for(i in 0 until entries.length()){
+        checkOwner(owner);val entry=entries.getJSONObject(i);val id=entry.getString("id")
+        if(!seen.add(id)||!audio.has(id))fail()
+        val bytes=read(audioFile(entry.getString("fileUri")),maxAudio);val archived=audio.getJSONObject(id)
+        if(bytes.size.toLong()!=entry.getLong("size")||bytes.size.toLong()!=archived.getLong("size")||hash(bytes)!=archived.getString("sha256"))fail()
+      }
+      checkOwner(owner);promise.resolve(true)
+    }catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}finally{busy.set(false)}}
+  }
   @ReactMethod fun forgetImport(digest:String,promise:Promise){if(digest==openedDigest){opened=null;openedDigest=null};promise.resolve(null)}
   override fun invalidate(){closed=true;opened=null;openedDigest=null;pending?.let{it.password.fill('\u0000');it.encrypted?.fill(0);it.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED")};pending=null;busy.set(false);context.removeActivityEventListener(listener);io.shutdown();super.invalidate()}
 }

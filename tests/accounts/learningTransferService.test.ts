@@ -1,6 +1,6 @@
-const mockBridge={exportFile:jest.fn(),prepareImport:jest.fn(),materializeImport:jest.fn(),forgetImport:jest.fn()};
+const mockBridge={exportFile:jest.fn(),prepareImport:jest.fn(),verifyImportSources:jest.fn(),materializeImport:jest.fn(),forgetImport:jest.fn()};
 jest.mock('react-native',()=>({Platform:{OS:'android'},NativeModules:{get LearningTransfer(){return mockBridge;}}}));
-import {exportLocalLearning,restoreLocalLearning} from '../../src/accounts/learningTransferService';
+import {exportLocalLearning,restoreLocalLearning,verifyLocalLearning} from '../../src/accounts/learningTransferService';
 let session:any,state:any,controller:any;
 beforeEach(()=>{jest.clearAllMocks();mockBridge.forgetImport.mockResolvedValue(undefined);session={assertActive:jest.fn(),snapshot:{ownerKey:'["synthetic","ownerA"]'},learning:{captureTransfer:jest.fn(async()=>({data:{synthetic:true},audio:[]})),previewTransfer:jest.fn(),restoreTransfer:jest.fn()}};
   state={phase:'ready',session,generation:1,account:{emailVerified:true}};controller={snapshot:()=>state,getIdToken:jest.fn(async()=>'synthetic-token-excluded')};});
@@ -31,6 +31,32 @@ test('cleanup failure never hides the original validation failure',async()=>{
   mockBridge.prepareImport.mockResolvedValue({data:'{"format":99}',digest:'a'.repeat(64)});
   mockBridge.forgetImport.mockRejectedValueOnce(Error('synthetic bridge closed'));
   await expect(restoreLocalLearning(controller,password)).rejects.toThrow('TRANSFER_INVALID');
+});
+
+test('single-device verification compares current records and original audio without preflight/restore/file copies',async()=>{
+  const data=emptyArchive();session.learning.captureTransfer.mockResolvedValue({data,audio:[]});
+  mockBridge.prepareImport.mockResolvedValue({data:JSON.stringify(data),digest:'b'.repeat(64)});mockBridge.verifyImportSources.mockResolvedValue(true);
+  expect((await verifyLocalLearning(controller,password)).counts.user_question_notes).toBe(0);
+  expect(mockBridge.verifyImportSources).toHaveBeenCalledWith('[]',session.snapshot.ownerKey,'b'.repeat(64));
+  expect(session.learning.captureTransfer).toHaveBeenCalledTimes(2);
+  expect(session.learning.previewTransfer).not.toHaveBeenCalled();expect(session.learning.restoreTransfer).not.toHaveBeenCalled();
+  expect(mockBridge.materializeImport).not.toHaveBeenCalled();expect(mockBridge.forgetImport).toHaveBeenCalledTimes(1);
+});
+
+test('single-device verification rejects changed records or audio and clears plaintext RAM',async()=>{
+  const data=emptyArchive();mockBridge.prepareImport.mockResolvedValue({data:JSON.stringify(data),digest:'b'.repeat(64)});
+  session.learning.captureTransfer.mockResolvedValue({data:{...data,owner:'changed'},audio:[]});
+  await expect(verifyLocalLearning(controller,password)).rejects.toThrow('TRANSFER_SOURCE_CHANGED');expect(mockBridge.verifyImportSources).not.toHaveBeenCalled();
+  session.learning.captureTransfer.mockResolvedValue({data,audio:[]});mockBridge.verifyImportSources.mockResolvedValue(false);
+  await expect(verifyLocalLearning(controller,password)).rejects.toThrow('TRANSFER_SOURCE_CHANGED');
+  expect(mockBridge.materializeImport).not.toHaveBeenCalled();expect(mockBridge.forgetImport).toHaveBeenCalledTimes(2);
+});
+
+test('records edited during the audio comparison invalidate the pre-deletion verification result',async()=>{
+  const data=emptyArchive();mockBridge.prepareImport.mockResolvedValue({data:JSON.stringify(data),digest:'b'.repeat(64)});
+  session.learning.captureTransfer.mockResolvedValueOnce({data,audio:[]}).mockResolvedValueOnce({data:{...data,owner:'changed'},audio:[]});
+  mockBridge.verifyImportSources.mockResolvedValue(true);
+  await expect(verifyLocalLearning(controller,password)).rejects.toThrow('TRANSFER_SOURCE_CHANGED');expect(mockBridge.materializeImport).not.toHaveBeenCalled();
 });
 test('export force-checks existing identity and never places authentication token in payload',async()=>{
   await exportLocalLearning(controller,password);expect(controller.getIdToken).toHaveBeenCalledWith(true);

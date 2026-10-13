@@ -58,6 +58,10 @@ export function validateTransferShape(raw:unknown):asserts raw is LearningTransf
   for(const row of [...value.rows.user_question_notes,...value.catalog.question_variants])if(!familyIds.has(row.family_id))fail();
   for(const row of [...value.rows.initial_stories,...value.rows.practice_attempts,...value.rows.question_learning_records])if(!variantIds.has(row.question_variant_id))fail();
 }
+export function sameLearningTransfer(left:LearningTransfer,right:LearningTransfer){
+  const canonical=(value:any):any=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+  return JSON.stringify(canonical(left))===JSON.stringify(canonical(right));
+}
 const REFERENCES:Record<string,Table>={note_id:'user_question_notes',audio_asset_id:'audio_assets',answer_version_id:'answer_versions',session_id:'practice_sessions',practice_session_id:'practice_sessions',practice_attempt_id:'practice_attempts',attempt_id:'practice_attempts',learning_record_id:'question_learning_records',submitted_answer_id:'question_learning_records'};
 const RECEIPT_SQL='CREATE TABLE local_transfer_receipts (digest TEXT PRIMARY KEY NOT NULL, profile_id TEXT NOT NULL REFERENCES local_profiles(id), counts_json TEXT NOT NULL, completed_at TEXT NOT NULL)';
 /** Called only inside the existing binding + learning exclusive transaction.

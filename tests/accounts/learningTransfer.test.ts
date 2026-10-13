@@ -88,3 +88,13 @@ test('feedback and vocabulary survive while source and reintroduced receipt fiel
   const restored=JSON.parse(result.answer_generation_json);expect(restored.expressions).toEqual(content.expressions);
   expect(restored.account_evaluation).toBeUndefined();expect(restored.feedback_cards[0].body).toBe('Keep this meaning');
 });
+
+test('durable owner reservations survive reopening after rollback, and the successful receipt survives another restart',async()=>{
+  const {snapshot,files,b}=await prepared(),before=await target.snapshot();const run=target.db.runAsync.bind(target.db);
+  const spy=jest.spyOn(target.db,'runAsync').mockImplementation(async(sql,params)=>{const result=await run(sql,params);if(sql.startsWith('INSERT INTO answer_versions'))throw Error('synthetic interruption');return result;});
+  await expect(b.learning.restoreTransfer(snapshot.data,digest,files,randomUUID)).rejects.toThrow();spy.mockRestore();expect(await target.snapshot()).toBe(before);
+  await target.reopen();const resumed=await target.claim(accountA,'separate');
+  expect((await resumed.learning.restoreTransfer(snapshot.data,digest,files,randomUUID)).repeated).toBe(false);const committed=await target.snapshot();
+  await target.reopen();const again=await target.claim(accountA,'separate');
+  expect((await again.learning.previewTransfer(snapshot.data,digest)).repeated).toBe(true);expect(await target.snapshot()).toBe(committed);
+});
