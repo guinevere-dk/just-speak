@@ -1,0 +1,27 @@
+[
+  {
+    "file": "tests/questionDiscoveryApp.test.ts",
+    "passed": 13,
+    "failed": 0
+  },
+  {
+    "file": "tests/accounts/offlineLearningMetadataUi.test.ts",
+    "passed": 7,
+    "failed": 0
+  },
+  {
+    "file": "tests/accounts/learningMetadata.test.ts",
+    "passed": 5,
+    "failed": 0
+  },
+  {
+    "file": "tests/accounts/learningMetadataDiagnostics.test.ts",
+    "passed": 6,
+    "failed": 0
+  },
+  {
+    "file": "tests/accounts/entrypointCoverage.test.ts",
+    "passed": 3,
+    "failed": 0
+  }
+]

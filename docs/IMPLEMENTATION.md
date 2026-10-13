@@ -1,5 +1,9 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## Source-only aggregate diagnostics — 2026-10-13
+
+Source `13cdeaa` on separate `codex/offline-metadata-diagnostics`: confirmed Android raw BEGIN→EXCLUSIVE mismatch with OPEN_READONLY/query_only; repaired with API35+ read-only DEFERRED API and no fallback. Actual Flip5 cause remains unverified. Closed type/stage/code envelope excludes paths/messages/stacks/causes; failed inspection stops retry and normal continuation. Related5 suites/34 PASS, Java diagnostics2/stat9, TypeScript/native compile PASS. No new APK/device/auth/user-data/registry operation; LIVE/release2/5 unchanged. [Investigation and prerequisites](VERORY_METADATA_SAFE_DIAGNOSTICS_2026-10-13.md).
+
 ## Flip5 offline metadata APK update — 2026-10-13
 
 Explicit11:05UTC approval accepted missing pre-install aggregates. Same-signer/same-permissions v31→v32 `install -r` SUCCESS; unchanged appId/first-install time. Cold offline screen and one inspect tap verified; generic metadata-unavailable returned, so real counts/total/max/cap-fit remain unknown. No retry/normal app/auth/cache helper/backup/playback/delete/remote changes. Package evidence is not full data-preservation proof. [Report](VERORY_OFFLINE_LEARNING_METADATA_2026-10-13.md).

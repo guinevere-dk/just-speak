@@ -1,0 +1,63 @@
+{
+  "sourceRevision": "13cdeaaa38333d2660379a2371fe55f5df54f2f1",
+  "baseRevision": "9ce104ca0ba6dbb797124f735a2785453b1daa3b",
+  "branch": "codex/offline-metadata-diagnostics",
+  "scope": "source-only repair and synthetic verification; no new device observations",
+  "sourceFinding": {
+    "confirmed": "Android SQLiteSession reinterprets execSQL BEGIN as EXCLUSIVE; prior Node fixture used deferred BEGIN",
+    "actualFlip5Cause": "UNVERIFIED",
+    "newSnapshotApi": "beginTransactionReadOnly/endTransaction",
+    "diagnosticMinSdk": 35,
+    "writableOrRawSqlFallback": false
+  },
+  "diagnostics": {
+    "nativeCodes": 17,
+    "nativeStages": 13,
+    "keys": [
+      "version",
+      "type",
+      "stage",
+      "code"
+    ],
+    "rawPaths": false,
+    "rawMessages": false,
+    "errnoNumbers": false,
+    "stacks": false,
+    "causes": false,
+    "partialCounts": false,
+    "legacyErrorPropertiesRead": false,
+    "allFailedInspectionsStop": true,
+    "accessDeniedBypass": false
+  },
+  "validation": {
+    "relatedSuites": 5,
+    "relatedPassed": 34,
+    "relatedFailed": 0,
+    "typescript": "PASS",
+    "javaDiagnostics": 2,
+    "javaStatPolicy": 9,
+    "nativeKotlinCompile": "PASS",
+    "nativeRuntime": "NOT_RUN",
+    "readonlySQLiteModel": "PASS; explicitly a host Android semantic model, not Android execution",
+    "fullSuite": "NOT_REPEATED; previous full result applies to earlier runtime candidate"
+  },
+  "operations": {
+    "deviceCalls": 0,
+    "newInstallAttempts": 0,
+    "newApkBuilds": 0,
+    "userDataQueries": 0,
+    "ownerRegistryReads": 0,
+    "loginOrCredentialCalls": 0,
+    "backupOrDataMovement": 0,
+    "deletions": 0,
+    "paidCalls": 0,
+    "remoteChanges": 0
+  },
+  "actualMetadata": {
+    "cause": "UNVERIFIED",
+    "counts": "UNVERIFIED",
+    "audioBytes": "UNVERIFIED",
+    "capFit": "UNVERIFIED"
+  },
+  "releaseGate": "2/5"
+}
