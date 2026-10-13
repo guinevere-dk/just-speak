@@ -1,0 +1,968 @@
+diff --git a/android/app/src/main/java/com/justspeak/app/LearningArchiveCipher.java b/android/app/src/main/java/com/justspeak/app/LearningArchiveCipher.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..655a9205c3644c07f275c654876b172657f4eae6
+--- /dev/null
++++ b/android/app/src/main/java/com/justspeak/app/LearningArchiveCipher.java
+@@ -0,0 +1,36 @@
++package com.justspeak.app;
++import java.nio.ByteBuffer;
++import java.util.Arrays;
++import java.security.SecureRandom;
++import javax.crypto.Cipher;
++import javax.crypto.SecretKeyFactory;
++import javax.crypto.spec.GCMParameterSpec;
++import javax.crypto.spec.PBEKeySpec;
++import javax.crypto.spec.SecretKeySpec;
++
++/** Password-protected local learning file only. No application/auth keys. */
++public final class LearningArchiveCipher {
++  private static final byte[] MAGIC = new byte[]{86,82,89,84,82,49};
++  public static final int MAX_BYTES = 24*1024*1024;
++  private static byte[] crypt(int mode, byte[] data, char[] password, byte[] header) throws Exception {
++    if(password.length<12||password.length>128||data.length>MAX_BYTES+16)throw new Exception("TRANSFER_INVALID");
++    byte[] salt=Arrays.copyOfRange(header,6,22),iv=Arrays.copyOfRange(header,22,34);
++    PBEKeySpec spec=new PBEKeySpec(password,salt,210000,256);byte[] key=null;
++    try {
++      key=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
++      Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
++      cipher.init(mode,new SecretKeySpec(key,"AES"),new GCMParameterSpec(128,iv));cipher.updateAAD(header);
++      return cipher.doFinal(data);
++    } finally {spec.clearPassword();if(key!=null)Arrays.fill(key,(byte)0);}
++  }
++  public static byte[] encrypt(byte[] plain,char[] password) throws Exception {
++    if(plain.length>MAX_BYTES)throw new Exception("TRANSFER_TOO_LARGE");
++    byte[] header=new byte[34];new SecureRandom().nextBytes(header);System.arraycopy(MAGIC,0,header,0,6);
++    byte[] encrypted=crypt(Cipher.ENCRYPT_MODE,plain,password,header);
++    return ByteBuffer.allocate(header.length+encrypted.length).put(header).put(encrypted).array();
++  }
++  public static byte[] decrypt(byte[] input,char[] password) throws Exception {
++    if(input.length<50||input.length>MAX_BYTES+50||!Arrays.equals(Arrays.copyOf(input,6),MAGIC))throw new Exception("TRANSFER_INVALID");
++    return crypt(Cipher.DECRYPT_MODE,Arrays.copyOfRange(input,34,input.length),password,Arrays.copyOf(input,34));
++  }
++}
+diff --git a/android/app/src/main/java/com/justspeak/app/LearningTransferAudioStage.java b/android/app/src/main/java/com/justspeak/app/LearningTransferAudioStage.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..527c20f3690acefa1d3cdc9cf6d5781780c0a381
+--- /dev/null
++++ b/android/app/src/main/java/com/justspeak/app/LearningTransferAudioStage.java
+@@ -0,0 +1,24 @@
++package com.justspeak.app;
++import java.util.Arrays;
++
++/** A reserved destination is journaled before entry. Atomic publication keeps
++ * partial writes out of the final path; restart after publication reuses bytes.
++ * Android supplies contained, no-follow, single-link file operations. */
++public final class LearningTransferAudioStage {
++  public interface Storage {
++    boolean exists() throws Exception;
++    byte[] read() throws Exception;
++    String identity() throws Exception;
++    void publish(byte[] content) throws Exception;
++    void complete(String identity) throws Exception;
++  }
++  public static void materialize(Storage storage, byte[] content, String completedIdentity) throws Exception {
++    if (completedIdentity != null && !storage.exists()) throw new Exception("TRANSFER_INVALID");
++    if (!storage.exists()) storage.publish(content);
++    if (!Arrays.equals(storage.read(), content)) throw new Exception("TRANSFER_INVALID");
++    String identity = storage.identity();
++    if (identity == null || identity.isEmpty() || completedIdentity != null && !completedIdentity.equals(identity))
++      throw new Exception("TRANSFER_INVALID");
++    if (completedIdentity == null) storage.complete(identity);
++  }
++}
+diff --git a/android/app/src/main/java/com/justspeak/app/LearningTransferModule.kt b/android/app/src/main/java/com/justspeak/app/LearningTransferModule.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..824e154b87d853b13dbc9d1b366d56de61cae029
+--- /dev/null
++++ b/android/app/src/main/java/com/justspeak/app/LearningTransferModule.kt
+@@ -0,0 +1,261 @@
++package com.justspeak.app
++
++import android.app.Activity
++import android.content.Intent
++import android.net.Uri
++import android.os.Build
++import android.system.Os
++import android.system.OsConstants
++import android.util.Base64
++import com.facebook.react.bridge.*
++import com.google.firebase.FirebaseApp
++import com.google.firebase.auth.FirebaseAuth
++import org.json.JSONArray
++import org.json.JSONObject
++import org.json.JSONTokener
++import java.io.File
++import java.io.FileInputStream
++import java.io.FileOutputStream
++import java.security.MessageDigest
++import java.util.UUID
++import java.util.concurrent.Executors
++
++/** User-picked local document only. Private stages are generated here, never
++ * copied registry/marker/auth stores. Cipher authentication precedes any restore
++ * file. Only the freshly authenticated same owner can resume a staged archive. */
++class LearningTransferModule(private val context:ReactApplicationContext):ReactContextBaseJavaModule(context) {
++  private val io=Executors.newSingleThreadExecutor()
++  private data class Pending(val export:Boolean,val owner:String,val password:CharArray,val encrypted:ByteArray?,val promise:Promise)
++  private var pending:Pending?=null
++  private val busy=java.util.concurrent.atomic.AtomicBoolean(false)
++  @Volatile private var closed=false
++  @Volatile private var opened:JSONObject?=null
++  @Volatile private var openedDigest:String?=null
++  private val requestCode=59231
++  private val maxAudio=8*1024*1024
++  private val maxTotalAudio=12*1024*1024
++  private fun fail():Nothing=throw IllegalStateException("TRANSFER_INVALID")
++  private fun hash(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
++  private fun checkOwner(owner:String):String {
++    if(closed||Build.VERSION.SDK_INT<26)fail()
++    val app=FirebaseApp.getApps(context).firstOrNull{it.name=="VERORY_ACCOUNT_AUTH"}?:fail()
++    if(app.options.projectId!="verory")fail()
++    val user=FirebaseAuth.getInstance(app).currentUser?:fail()
++    if(!user.isEmailVerified||user.isAnonymous||owner!=JSONArray(listOf("https://securetoken.google.com/verory",user.uid)).toString())fail()
++    return hash(owner.toByteArray(Charsets.UTF_8))
++  }
++  private fun safe(file:File):File {
++    val stat=Os.lstat(file.path)
++    if(!OsConstants.S_ISREG(stat.st_mode)||stat.st_nlink!=1L||file.canonicalFile!=file)fail()
++    return file
++  }
++  private fun directory(parent:File,name:String):File {
++    val file=File(parent.canonicalFile,name)
++    if(!file.exists()&&!file.mkdir())fail()
++    if(file.canonicalFile!=file||!OsConstants.S_ISDIR(Os.lstat(file.path).st_mode))fail()
++    return file
++  }
++  private fun read(file:File,max:Int):ByteArray {
++    safe(file);if(file.length()>max)fail()
++    val fd=Os.open(file.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
++    return FileInputStream(fd).use{stream->
++      val before=Os.fstat(fd);val buffer=java.io.ByteArrayOutputStream();val block=ByteArray(65536);var n=stream.read(block)
++      if(!OsConstants.S_ISREG(before.st_mode)||before.st_nlink!=1L)fail()
++      while(n>=0){if(buffer.size().toLong()+n>max)fail();buffer.write(block,0,n);n=stream.read(block)}
++      val bytes=buffer.toByteArray()
++      val after=Os.fstat(fd)
++      if(bytes.size>max||before.st_ino!=after.st_ino||before.st_size!=after.st_size||before.st_mtime!=after.st_mtime||bytes.size.toLong()!=after.st_size)fail()
++      bytes
++    }
++  }
++  private fun writeNew(file:File,bytes:ByteArray) {
++    val fd=Os.open(file.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
++    FileOutputStream(fd).use{it.write(bytes);it.flush();it.fd.sync()}
++  }
++  private fun checkpoint(file:File,value:JSONObject) {
++    if(file.exists())safe(file)
++    val temp=File(file.parentFile,"checkpoint-${UUID.randomUUID()}.pending")
++    writeNew(temp,value.toString().toByteArray(Charsets.UTF_8));Os.rename(temp.path,file.path)
++    val fd=Os.open(file.parentFile!!.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
++    try{Os.fsync(fd)}finally{Os.close(fd)}
++  }
++  private fun publish(file:File,bytes:ByteArray) {
++    // Only a generated, durably reserved absent destination reaches this path.
++    // An interrupted temporary write is never mistaken for a completed asset.
++    if(file.exists())fail()
++    val temp=File(file.parentFile,"transfer-${UUID.randomUUID()}.pending")
++    writeNew(temp,bytes);if(file.exists())fail();Os.rename(temp.path,file.path)
++    val fd=Os.open(file.parentFile!!.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
++    try{Os.fsync(fd)}finally{Os.close(fd)}
++  }
++  private fun json(bytes:ByteArray):JSONObject {
++    if(bytes.size>LearningArchiveCipher.MAX_BYTES)fail()
++    val text=Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()
++    var depth=0;var quoted=false;var escaped=false
++    for(c in text){if(quoted){if(escaped)escaped=false else if(c=='\\')escaped=true else if(c=='"')quoted=false}
++      else if(c=='"')quoted=true else if(c=='{'||c=='['){depth++;if(depth>32)fail()}else if(c=='}'||c==']'){depth--;if(depth<0)fail()}}
++    if(depth!=0||quoted)fail()
++    val parser=JSONTokener(text);val value=parser.nextValue() as? JSONObject?:fail();if(parser.nextClean()!='\u0000')fail();return value
++  }
++  private fun audioFile(uri:String):File {
++    val value=Uri.parse(uri);if(value.scheme!="file"||!value.authority.isNullOrEmpty()||value.query!=null||value.fragment!=null)fail()
++    val file=File(value.path?:fail());safe(file)
++    val roots=listOf(File(context.filesDir,"Audio"),File(context.filesDir,"just_speak_recordings")).filter{it.exists()}.map{it.canonicalFile}
++    if(roots.none{file.path.startsWith(it.path+File.separator)})fail()
++    return file
++  }
++  private fun frame(data:String,assets:String,owner:String):ByteArray {
++    val ownerHash=checkOwner(owner);val dataBytes=data.toByteArray(Charsets.UTF_8);if(dataBytes.size>4*1024*1024)fail()
++    val payload=json(dataBytes);val entries=JSONArray(assets)
++    if(payload.getString("owner")!=owner)fail()
++    if(entries.length()>1024||data.length>4*1024*1024)fail()
++    val expected=payload.getJSONObject("rows").getJSONArray("audio_assets");if(expected.length()!=entries.length())fail()
++    val audio=JSONObject();var total=0L
++    for(i in 0 until entries.length()){
++      checkOwner(owner);val entry=entries.getJSONObject(i);val id=entry.getString("id")
++      if(!id.matches(Regex("[A-Za-z0-9_-]{1,128}"))||audio.has(id))fail()
++      val metadata=(0 until expected.length()).map{expected.getJSONObject(it)}.singleOrNull{it.getString("id")==id}?:fail()
++      val bytes=read(audioFile(entry.getString("fileUri")),maxAudio)
++      if(bytes.size.toLong()!=entry.getLong("size")||bytes.size.toLong()!=metadata.getLong("file_size_bytes")||bytes.isEmpty())fail()
++      total+=bytes.size;if(total>maxTotalAudio)fail()
++      audio.put(id,JSONObject().put("sha256",hash(bytes)).put("size",bytes.size).put("base64",Base64.encodeToString(bytes,Base64.NO_WRAP)))
++    }
++    return JSONObject().put("format",1).put("ownerSha256",ownerHash).put("data",payload).put("audio",audio).toString().toByteArray(Charsets.UTF_8)
++  }
++  private fun localDocument(uri:Uri){
++    if(uri.scheme!="content"||uri.authority !in listOf("com.android.externalstorage.documents","com.android.providers.downloads.documents"))fail()
++  }
++  private fun preview(bytes:ByteArray,owner:String):WritableMap {
++    val value=json(bytes);val ownerHash=checkOwner(owner)
++    if(value.length()!=4||value.getInt("format")!=1||value.getString("ownerSha256")!=ownerHash)fail()
++    val payload=value.getJSONObject("data")
++    if(payload.getInt("format")!=1||payload.getInt("schema")!=8||payload.getString("owner")!=owner)fail()
++    val audio=value.getJSONObject("audio");val expected=payload.getJSONObject("rows").getJSONArray("audio_assets")
++    if(audio.length()!=expected.length()||expected.length()>1024)fail()
++    val seen=mutableSetOf<String>();var total=0L
++    for(i in 0 until expected.length()){
++      val metadata=expected.getJSONObject(i);val id=metadata.getString("id")
++      if(!id.matches(Regex("[A-Za-z0-9_-]{1,128}"))||!seen.add(id)||metadata.getString("mime_type") !in listOf("audio/mp4","audio/x-m4a","audio/mpeg","audio/wav","audio/aac"))fail()
++      val entry=audio.getJSONObject(id);val encoded=entry.getString("base64")
++      if(entry.length()!=3||encoded.length>((maxAudio+2)/3)*4||!encoded.matches(Regex("[A-Za-z0-9+/]*={0,2}")))fail()
++      val content=Base64.decode(encoded,Base64.NO_WRAP);total+=content.size
++      if(content.isEmpty()||content.size>maxAudio||total>maxTotalAudio||Base64.encodeToString(content,Base64.NO_WRAP)!=encoded||content.size.toLong()!=entry.getLong("size")||content.size.toLong()!=metadata.getLong("file_size_bytes")||hash(content)!=entry.getString("sha256"))fail()
++    }
++    val digest=hash(bytes);opened=value;openedDigest=digest
++    return Arguments.createMap().apply{putString("data",payload.toString());putString("digest",digest)}
++  }
++  private fun prepare(value:JSONObject,digest:String,owner:String):WritableMap {
++    val ownerHash=checkOwner(owner)
++    if(value.length()!=4||value.getInt("format")!=1||value.getString("ownerSha256")!=ownerHash)fail()
++    val payload=value.getJSONObject("data")
++    val audio=value.getJSONObject("audio")
++    val expected=payload.getJSONObject("rows").getJSONArray("audio_assets")
++    if(audio.length()!=expected.length()||audio.length()>1024)fail()
++    if(android.os.StatFs(context.filesDir.path).availableBytes < 50L*1024*1024)throw IllegalStateException("TRANSFER_STORAGE_LOW")
++    val root=directory(directory(context.noBackupFilesDir,"learning_transfer"),ownerHash+"-"+digest)
++    val stateFile=File(root,"stage.json");val state=if(stateFile.exists())json(read(stateFile,1024*1024))else JSONObject().put("ownerSha256",ownerHash).put("digest",digest).put("files",JSONObject())
++    if(state.getString("ownerSha256")!=ownerHash||state.getString("digest")!=digest)fail()
++    val files=state.getJSONObject("files");val output=Arguments.createArray();var total=0L
++    for(i in 0 until expected.length()){
++      checkOwner(owner);val metadata=expected.getJSONObject(i);val id=metadata.getString("id")
++      if(!id.matches(Regex("[A-Za-z0-9_-]{1,128}")))fail()
++      val entry=audio.getJSONObject(id);val encoded=entry.getString("base64")
++      if(encoded.length>((maxAudio+2)/3)*4||!encoded.matches(Regex("[A-Za-z0-9+/]*={0,2}")))fail()
++      val content=Base64.decode(encoded,Base64.NO_WRAP)
++      if(content.isEmpty()||content.size>maxAudio||Base64.encodeToString(content,Base64.NO_WRAP)!=encoded||content.size.toLong()!=entry.getLong("size")||content.size.toLong()!=metadata.getLong("file_size_bytes")||hash(content)!=entry.getString("sha256"))fail()
++      total+=content.size;if(total>maxTotalAudio)fail()
++      val extension=when(metadata.getString("mime_type")){"audio/mp4","audio/x-m4a"->"m4a";"audio/mpeg"->"mp3";"audio/wav"->"wav";"audio/aac"->"aac";else->fail()}
++      val destination=directory(context.filesDir,"Audio")
++      if(!files.has(id)){
++        val reserved=File(destination,"transfer-${UUID.randomUUID()}.$extension")
++        files.put(id,JSONObject().put("fileUri",Uri.fromFile(reserved).toString()));checkpoint(stateFile,state)
++      }
++      val staged=files.getJSONObject(id);val uri=Uri.parse(staged.getString("fileUri"))
++      if(uri.scheme!="file"||!uri.authority.isNullOrEmpty()||uri.query!=null||uri.fragment!=null)fail()
++      val file=File(uri.path?:fail())
++      if(file.parentFile!=destination||file.canonicalFile!=file||!file.name.matches(Regex("transfer-[a-f0-9-]{36}\\.$extension")))fail()
++      LearningTransferAudioStage.materialize(object:LearningTransferAudioStage.Storage{
++        override fun exists()=file.exists()
++        override fun read()=this@LearningTransferModule.read(safe(file),maxAudio)
++        override fun identity():String{safe(file);val stat=Os.lstat(file.path);return "inode:${stat.st_dev}:${stat.st_ino}"}
++        override fun publish(bytes:ByteArray){checkOwner(owner);this@LearningTransferModule.publish(file,bytes)}
++        override fun complete(identity:String){checkOwner(owner);staged.put("identity",identity);checkpoint(stateFile,state)}
++      },content,if(staged.has("identity"))staged.getString("identity")else null)
++      output.pushMap(Arguments.createMap().apply{putString("id",id);putString("fileUri",Uri.fromFile(file).toString());putDouble("size",content.size.toDouble())})
++    }
++    checkOwner(owner)
++    return Arguments.createMap().apply{putString("data",payload.toString());putString("digest",digest);putArray("audio",output)}
++  }
++  private val listener=object:BaseActivityEventListener(){
++    override fun onActivityResult(activity:Activity,request:Int,result:Int,data:Intent?){
++      if(request!=requestCode)return
++      val work=pending?:return;pending=null
++      if(result!=Activity.RESULT_OK||data?.data==null){work.password.fill('\u0000');work.encrypted?.fill(0);busy.set(false);work.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED");return}
++      val uri=data.data!!
++      io.execute{try{
++        localDocument(uri);checkOwner(work.owner)
++        if(work.export){
++          val content=work.encrypted?:fail()
++          context.contentResolver.openOutputStream(uri,"w")?.use{it.write(content);it.flush()}?:fail()
++          checkOwner(work.owner);work.promise.resolve(true)
++        }else{
++          val encrypted=context.contentResolver.openInputStream(uri)?.use{stream->
++            val buffer=java.io.ByteArrayOutputStream();val block=ByteArray(65536);var n=stream.read(block)
++            while(n>=0){buffer.write(block,0,n);if(buffer.size()>LearningArchiveCipher.MAX_BYTES+50)fail();n=stream.read(block)};buffer.toByteArray()
++          }?:fail()
++          val plain=LearningArchiveCipher.decrypt(encrypted,work.password)
++          try{work.promise.resolve(preview(plain,work.owner))}finally{plain.fill(0)}
++        }
++      }catch(_:Exception){work.promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}
++      finally{work.password.fill('\u0000');work.encrypted?.fill(0);busy.set(false)}}
++    }
++  }
++  init{context.addActivityEventListener(listener)}
++  override fun getName()="LearningTransfer"
++  private fun launch(export:Boolean,owner:String,password:String,encrypted:ByteArray?,promise:Promise){
++    context.runOnUiQueueThread{
++      try{
++        checkOwner(owner);if(pending!=null||password.length !in 12..128)fail()
++        val activity=context.currentActivity?:fail()
++        pending=Pending(export,owner,password.toCharArray(),encrypted,promise)
++        val intent=Intent(if(export)Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
++        if(export)intent.putExtra(Intent.EXTRA_TITLE,"VERORY-learning.verorybackup")
++        activity.startActivityForResult(intent,requestCode)
++      }catch(_:Exception){encrypted?.fill(0);pending?.password?.fill('\u0000');pending=null;busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}
++    }
++  }
++  @ReactMethod fun exportFile(data:String,assets:String,owner:String,password:String,promise:Promise){
++    if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
++    io.execute{try{checkOwner(owner);val plain=frame(data,assets,owner)
++      val secret=password.toCharArray()
++      val encrypted=try{LearningArchiveCipher.encrypt(plain,secret)}finally{plain.fill(0);secret.fill('\u0000')}
++      launch(true,owner,password,encrypted,promise)
++    }catch(_:Exception){busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}
++  }
++  @ReactMethod fun prepareImport(owner:String,password:String,promise:Promise){
++    if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return};opened=null;openedDigest=null;launch(false,owner,password,null,promise)
++  }
++  @ReactMethod fun materializeImport(owner:String,digest:String,promise:Promise){
++    if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
++    io.execute{try{checkOwner(owner);if(digest!=openedDigest||!digest.matches(Regex("[a-f0-9]{64}")))fail();val frame=opened?:fail();promise.resolve(prepare(frame,digest,owner))}
++      catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}finally{busy.set(false)}}
++  }
++  @ReactMethod fun verifyImportSources(assets:String,owner:String,digest:String,promise:Promise){
++    if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
++    io.execute{try{
++      checkOwner(owner);if(digest!=openedDigest||!digest.matches(Regex("[a-f0-9]{64}")))fail()
++      val frame=opened?:fail();val audio=frame.getJSONObject("audio");val entries=JSONArray(assets)
++      if(entries.length()!=audio.length()||entries.length()>1024)fail()
++      val seen=mutableSetOf<String>()
++      for(i in 0 until entries.length()){
++        checkOwner(owner);val entry=entries.getJSONObject(i);val id=entry.getString("id")
++        if(!seen.add(id)||!audio.has(id))fail()
++        val bytes=read(audioFile(entry.getString("fileUri")),maxAudio);val archived=audio.getJSONObject(id)
++        if(bytes.size.toLong()!=entry.getLong("size")||bytes.size.toLong()!=archived.getLong("size")||hash(bytes)!=archived.getString("sha256"))fail()
++      }
++      checkOwner(owner);promise.resolve(true)
++    }catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}finally{busy.set(false)}}
++  }
++  @ReactMethod fun forgetImport(digest:String,promise:Promise){if(digest==openedDigest){opened=null;openedDigest=null};promise.resolve(null)}
++  override fun invalidate(){closed=true;opened=null;openedDigest=null;pending?.let{it.password.fill('\u0000');it.encrypted?.fill(0);it.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED")};pending=null;busy.set(false);context.removeActivityEventListener(listener);io.shutdown();super.invalidate()}
++}
+diff --git a/android/app/src/main/java/com/justspeak/app/QuestionSpeechPackage.kt b/android/app/src/main/java/com/justspeak/app/QuestionSpeechPackage.kt
+index 94107995c0c7a28ac416e3bf3192bb0a496a9f86..f884d4ad5884933316272f7b891efefef38e5dd2 100644
+--- a/android/app/src/main/java/com/justspeak/app/QuestionSpeechPackage.kt
++++ b/android/app/src/main/java/com/justspeak/app/QuestionSpeechPackage.kt
+@@ -7,7 +7,7 @@ import com.facebook.react.uimanager.ViewManager
+ 
+ class QuestionSpeechPackage : ReactPackage {
+   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
+-    listOf(QuestionSpeechModule(reactContext), BetaCredentialsModule(reactContext), PlayIntegrityModule(reactContext), AppBuildInfoModule(reactContext), AccountVaultModule(reactContext), AccountAuthModule(reactContext))
++    listOf(QuestionSpeechModule(reactContext), BetaCredentialsModule(reactContext), PlayIntegrityModule(reactContext), AppBuildInfoModule(reactContext), AccountVaultModule(reactContext), AccountAuthModule(reactContext), LearningTransferModule(reactContext))
+ 
+   override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> = emptyList()
+ }
+diff --git a/scripts/renderLearningTransferUiSynthetic.cjs b/scripts/renderLearningTransferUiSynthetic.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..175f614d42042a0b49689653285ea424c501639c
+--- /dev/null
++++ b/scripts/renderLearningTransferUiSynthetic.cjs
+@@ -0,0 +1,44 @@
++'use strict';
++// Source-derived inert React layout. No auth/storage effects or private data.
++const fs=require('fs'),path=require('path'),vm=require('vm'),ts=require('typescript'),React=require('react');
++const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts/verification-20261013/learning-transfer-ui');
++fs.mkdirSync(output,{recursive:true});let scenario,component,cursor,cache;
++const inert={...React,useEffect:()=>{},useRef:v=>({current:v}),useState:v=>{const i=cursor++;return [component==='LearningTransferSection'?scenario.slots[i]:v,()=>{}];}};
++const native={StyleSheet:{create:v=>v,hairlineWidth:.5},Platform:{OS:'android'},useWindowDimensions:()=>({width:scenario.width,height:1200,fontScale:scenario.scale}),Keyboard:{isVisible:()=>false},View:'View',Text:'Text',TextInput:'TextInput',TouchableOpacity:'TouchableOpacity',ActivityIndicator:'ActivityIndicator',ScrollView:'ScrollView'};
++const allowed=new Set(['src/ui/theme.ts','src/ui/primitives.tsx','src/features/settings/LearningTransferSection.tsx']);
++function load(file){if(cache[file])return cache[file].exports;const module={exports:{}};cache[file]=module;
++  const code=ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText;
++  function localRequire(id){if(id==='react')return {...inert,__esModule:true,default:inert};if(id==='react-native')return native;
++    if(id==='react-native-safe-area-context')return {};if(id==='@expo/vector-icons/Feather')return {__esModule:true,default:'Icon'};
++    const prefix=path.relative(root,path.resolve(path.dirname(path.join(root,file)),id)).replaceAll('\\','/');
++    const dependency=[prefix+'.ts',prefix+'.tsx'].find(f=>allowed.has(f));return dependency?load(dependency):{};
++  }
++  vm.runInNewContext(`(function(require,module,exports){${code}\n})`,{})(localRequire,module,module.exports);return module.exports;
++}
++const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
++const flatten=s=>Array.isArray(s)?Object.assign({},...s.map(flatten)):s||{};
++function css(style){return Object.entries(flatten(style)).filter(([,v])=>v!==undefined&&typeof v!=='object').map(([k,v])=>{
++  if(k==='paddingHorizontal'||k==='marginHorizontal'){const p=k.startsWith('padding')?'padding':'margin';return `${p}-left:${v}px;${p}-right:${v}px`;}
++  if(k==='paddingVertical'||k==='marginVertical'){const p=k.startsWith('padding')?'padding':'margin';return `${p}-top:${v}px;${p}-bottom:${v}px`;}
++  if(k==='fontSize'||k==='lineHeight')v*=scenario.scale;
++  return `${k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}:${typeof v==='number'&&!['fontWeight','opacity','flex','flexGrow','flexShrink'].includes(k)?v+'px':v}`;
++}).join(';');}
++function render(node){if(node==null||typeof node==='boolean')return '';if(Array.isArray(node))return node.map(render).join('');if(typeof node!=='object')return esc(node);
++  if(node.type===React.Fragment)return render(node.props.children);
++  if(typeof node.type==='function'){const previous=component,index=cursor;component=node.type.name;cursor=0;const result=render(node.type(node.props));component=previous;cursor=index;return result;}
++  const p=node.props||{},style=esc(css(p.style));
++  if(node.type==='ScrollView')return `<div class="view" style="${esc(css(p.contentContainerStyle))}">${render(p.children)}</div>`;
++  if(node.type==='TextInput')return `<input type="password" aria-label="${esc(p.accessibilityLabel)}" style="${style}" value="${'x'.repeat(p.value?.length||0)}" placeholder="${esc(p.placeholder)}" ${p.editable===false?'disabled':''}>`;
++  if(node.type==='ActivityIndicator')return '<span>⏳</span>';
++  const button=node.type==='TouchableOpacity',tag=button?'button':'div';
++  return `<${tag} class="${node.type==='Text'?'text':'view'}" style="${style}" ${button&&p.disabled?'disabled':''}>${render(p.children)}</${tag}>`;
++}
++const cases=[{id:'guest-320',title:'로그인 전 · 합성',width:320,scale:1,guest:true,slots:['',false,'']},{id:'ready-412',title:'파일 저장·복원 · 합성',width:412,scale:1,slots:['synthetic-passphrase',false,'']},{id:'repeat-320-scale2',title:'재복원 안내 · 글자 200% · 합성',width:320,scale:2,slots:['',false,'이미 복원한 파일이에요. 기록을 추가하지 않았어요.']}];
++for(scenario of cases){cache={};component='';cursor=0;const ui=load('src/ui/primitives.tsx');
++  const state={phase:'ready',generation:1,account:scenario.guest?null:{emailVerified:true},session:{snapshot:{ownerKey:scenario.guest?'guest':'synthetic-owner'}}};
++  const node=React.createElement(ui.PageScroll,null,React.createElement(load('src/features/settings/LearningTransferSection.tsx').LearningTransferSection,{controller:{snapshot:()=>state},state}));
++  const html=`<!doctype html><html lang="ko"><meta charset="utf-8"><title>${esc(scenario.title)}</title><style>*{box-sizing:border-box}body{margin:0;padding:20px;background:#eee;font-family:'Malgun Gothic',sans-serif}h1{font-size:18px}.note{font-size:12px;color:#555}.device{width:${scenario.width}px;background:#fff;border:1px solid #bbb}.view{display:flex;flex-direction:column;flex-shrink:0;min-width:0}.text{overflow-wrap:anywhere}button{font-family:inherit;border:0}input{width:100%;font-family:inherit;border-style:solid;background:#fff}</style><h1>${esc(scenario.title)}</h1><p class="note">소스 기반 합성 캡처 · 실제 기기/계정 아님 · 인증/저장 동작 없음</p><main class="device">${render(node)}</main></html>`;
++  fs.writeFileSync(path.join(output,scenario.id+'.html'),html);
++}
++fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify({synthetic:true,method:'inert React source to approximate HTML; no native SAF/font/IME claim',cases:cases.map(({slots,...c})=>c)},null,2));
++console.log(JSON.stringify({synthetic:true,directory:output,cases:cases.length}));
+diff --git a/src/accounts/AccountAppBoundary.tsx b/src/accounts/AccountAppBoundary.tsx
+index da6bb7d710dc129ad4d578e859a2df667dc1a127..105641929fe7dde08d11db8c62a649d8f97071ec 100644
+--- a/src/accounts/AccountAppBoundary.tsx
++++ b/src/accounts/AccountAppBoundary.tsx
+@@ -12,6 +12,7 @@ import { LocalVaultCoordinator, VaultSession } from './localVaultCoordinator';
+ import { VaultAccountController } from './vaultAccountController';
+ import { AccountCommerceSection,AccountServerEndpoint } from '../features/settings/AccountCommerceSection';
+ import { restoreInitialAccountState } from './accountRestoration';
++import {LearningTransferSection} from '../features/settings/LearningTransferSection';
+ 
+ /** Only the app root owns safe-area/IME insets. Guard pages still need the
+  * bounded, padded scroll column used by settings. */
+@@ -51,5 +52,5 @@ function ActiveAccountApp({controller,render,serverEndpoint}:{controller:VaultAc
+   const state=useSyncExternalStore(controller.subscribe,controller.snapshot);
+   if(state.phase==='verification'||state.phase==='error')return <AccountStatePage><AccountSection controller={controller} state={state}/></AccountStatePage>;
+   if(state.phase!=='ready'||!state.session)return <AccountLoadingPage/>;
+-  return <AccountCommerceSection controller={controller} state={state} serverEndpoint={serverEndpoint} render={commerce=>render(state.session!,<><AccountSection controller={controller} state={state}/>{commerce}</>,state.generation)}/>;
++  return <AccountCommerceSection controller={controller} state={state} serverEndpoint={serverEndpoint} render={commerce=>render(state.session!,<><AccountSection controller={controller} state={state}/><LearningTransferSection controller={controller} state={state}/>{commerce}</>,state.generation)}/>;
+ }
+diff --git a/src/accounts/learningTransfer.ts b/src/accounts/learningTransfer.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b52e715c0ccc4168981f0f18cb5f462acbc677f
+--- /dev/null
++++ b/src/accounts/learningTransfer.ts
+@@ -0,0 +1,112 @@
++import type {IDatabase} from '../data/databaseInterface';
++type Row=Record<string,string|number|null>;
++export const TRANSFER_TABLES=['audio_assets','user_question_notes','initial_stories','answer_versions','note_current_answers','practice_sessions','practice_attempts','question_learning_records','practice_attempt_analyses','submitted_answer_scripts','submitted_answer_selections','answer_practice_sessions','answer_practice_attempts','feedback_reveal_state','quality_signals','topic_preferences'] as const;
++type Table=typeof TRANSFER_TABLES[number];
++export type LearningTransfer={format:1;schema:8;owner:string;catalog:{question_families:Row[];question_variants:Row[]};rows:Record<Table,Row[]>};
++export type TransferAudio={id:string;fileUri:string;size:number};
++function fail():never{throw Error('TRANSFER_INVALID');}
++const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
++const select=async(db:IDatabase,table:string,column:string,ids:string[])=>ids.length?db.getAllAsync<Row>(`SELECT * FROM ${table} WHERE ${column} IN (${ids.map(()=>'?').join(',')}) ORDER BY 1`,ids):[];
++const ids=(rows:Row[],key='id')=>rows.map(r=>String(r[key]));
++const scrub=(value:any):any=>Array.isArray(value)?value.map(scrub):value&&typeof value==='object'?Object.fromEntries(Object.entries(value)
++  .filter(([key])=>!/(token|credential|private_key|password|beta_evaluation|account_evaluation|receipt|purchase|subscription|entitlement|costTrace|run_owner)/i.test(key))
++  .map(([key,v])=>[key,scrub(v)])):value;
++function portableRow(source:Row){
++  const row={...source};
++  for(const key of ['answer_generation_json','practice_analysis_json'])if(typeof row[key]==='string')row[key]=JSON.stringify(scrub(JSON.parse(String(row[key]))));
++  if('run_owner' in row){row.run_owner=null;if(row.status==='transcribing'||row.status==='analyzing')row.status=typeof row.recall_transcript_raw==='string'&&row.recall_transcript_raw.trim()?'transcribed':'not_started';}
++  return row;
++}
++export async function captureLearningTransfer(db:IDatabase,profile:string,owner:string){
++  if((await db.getFirstAsync<{user_version:number}>('PRAGMA user_version'))?.user_version!==8)fail();
++  const rows={} as LearningTransfer['rows'];
++  rows.user_question_notes=await select(db,'user_question_notes','user_id',[profile]);const notes=ids(rows.user_question_notes);
++  for(const table of ['initial_stories','answer_versions','note_current_answers','practice_sessions','question_learning_records'] as const)rows[table]=await select(db,table,'note_id',notes);
++  rows.practice_attempts=await select(db,'practice_attempts','session_id',ids(rows.practice_sessions));
++  rows.practice_attempt_analyses=await select(db,'practice_attempt_analyses','practice_attempt_id',ids(rows.practice_attempts));
++  for(const table of ['submitted_answer_scripts','submitted_answer_selections','answer_practice_sessions','answer_practice_attempts'] as const)rows[table]=await select(db,table,'learning_record_id',ids(rows.question_learning_records));
++  for(const table of ['feedback_reveal_state','quality_signals'] as const)rows[table]=await select(db,table,'submitted_answer_id',ids(rows.question_learning_records));
++  rows.topic_preferences=await select(db,'topic_preferences','user_id',[profile]);
++  const audioIds=[...new Set([...rows.initial_stories,...rows.practice_attempts,...rows.question_learning_records].map(r=>r.audio_asset_id).filter((v):v is string=>typeof v==='string'))];
++  rows.audio_assets=await select(db,'audio_assets','id',audioIds);if(rows.audio_assets.length!==audioIds.length)fail();
++  const audio=rows.audio_assets.map(r=>({id:String(r.id),fileUri:String(r.file_uri),size:Number(r.file_size_bytes)}));
++  const variants=await select(db,'question_variants','id',[...new Set([...rows.initial_stories,...rows.practice_attempts,...rows.question_learning_records].map(r=>String(r.question_variant_id)))]);
++  const families=await select(db,'question_families','id',[...new Set([...rows.user_question_notes.map(r=>String(r.family_id)),...variants.map(r=>String(r.family_id))])]);
++  for(const r of [...rows.user_question_notes,...rows.topic_preferences])r.user_id='OWNER';
++  for(const r of rows.audio_assets){r.file_uri='AUDIO:'+r.id;r.relative_path='AUDIO:'+r.id;}
++  rows.question_learning_records=rows.question_learning_records.map(portableRow);
++  rows.practice_attempt_analyses=rows.practice_attempt_analyses.map(portableRow);
++  const data:LearningTransfer={format:1,schema:8,owner,catalog:{question_families:families,question_variants:variants},rows};
++  validateTransferShape(data);return {data,audio};
++}
++export function validateTransferShape(raw:unknown):asserts raw is LearningTransfer{
++  const value=raw as LearningTransfer;
++  if(!value||JSON.stringify(Object.keys(value).sort())!==JSON.stringify(['catalog','format','owner','rows','schema'])||value.format!==1||value.schema!==8||typeof value.owner!=='string'||value.owner==='guest'||value.owner.length>1024||!value.rows||!value.catalog)fail();
++  if(JSON.stringify(Object.keys(value.rows).sort())!==JSON.stringify([...TRANSFER_TABLES].sort())||JSON.stringify(Object.keys(value.catalog).sort())!==JSON.stringify(['question_families','question_variants']))fail();
++  let count=0;
++  for(const list of [...Object.values(value.rows),...Object.values(value.catalog)]){
++    if(!Array.isArray(list)||list.length>20000)fail();count+=list.length;
++    for(const row of list){if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).length>40)fail();
++      for(const [key,v] of Object.entries(row))if(!/^[a-z][a-z0-9_]*$/.test(key)||(v!==null&&typeof v!=='string'&&typeof v!=='number')||typeof v==='number'&&!Number.isFinite(v))fail();
++    }
++  }
++  if(count>50000||JSON.stringify(value).length>4*1024*1024)fail();
++  for(const row of [...value.rows.user_question_notes,...value.rows.topic_preferences])if(row.user_id!=='OWNER')fail();
++  for(const row of value.rows.audio_assets)if(!id(row.id)||row.file_uri!=='AUDIO:'+row.id||row.relative_path!=='AUDIO:'+row.id||!Number.isSafeInteger(row.file_size_bytes)||Number(row.file_size_bytes)<=0)fail();
++  const familyIds=new Set(value.catalog.question_families.map(r=>r.id)),variantIds=new Set(value.catalog.question_variants.map(r=>r.id));
++  if(familyIds.size!==value.catalog.question_families.length||variantIds.size!==value.catalog.question_variants.length)fail();
++  for(const row of [...value.rows.user_question_notes,...value.catalog.question_variants])if(!familyIds.has(row.family_id))fail();
++  for(const row of [...value.rows.initial_stories,...value.rows.practice_attempts,...value.rows.question_learning_records])if(!variantIds.has(row.question_variant_id))fail();
++}
++export function sameLearningTransfer(left:LearningTransfer,right:LearningTransfer){
++  const canonical=(value:any):any=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
++  return JSON.stringify(canonical(left))===JSON.stringify(canonical(right));
++}
++const REFERENCES:Record<string,Table>={note_id:'user_question_notes',audio_asset_id:'audio_assets',answer_version_id:'answer_versions',session_id:'practice_sessions',practice_session_id:'practice_sessions',practice_attempt_id:'practice_attempts',attempt_id:'practice_attempts',learning_record_id:'question_learning_records',submitted_answer_id:'question_learning_records'};
++const RECEIPT_SQL='CREATE TABLE local_transfer_receipts (digest TEXT PRIMARY KEY NOT NULL, profile_id TEXT NOT NULL REFERENCES local_profiles(id), counts_json TEXT NOT NULL, completed_at TEXT NOT NULL)';
++/** Called only inside the existing binding + learning exclusive transaction.
++ * A fresh owner profile is required. Existing records/answers are never merged.
++ * The receipt and every learning row commit together; filesystem staging is
++ * resumable and remains invisible to learning screens until that commit. */
++export async function restoreLearningTransfer(db:IDatabase,profile:string,raw:unknown,digest:string,audio:TransferAudio[],newId:()=>string,expectedOwner:string){
++  validateTransferShape(raw);const data=raw;if(!/^[a-f0-9]{64}$/.test(digest)||!id(profile))fail();
++  if(data.owner!==expectedOwner||expectedOwner==='guest')throw Error('TRANSFER_OWNER_MISMATCH');
++  if((await db.getFirstAsync<{user_version:number}>('PRAGMA user_version'))?.user_version!==8)fail();
++  const existing=await db.getFirstAsync<{sql:string}>("SELECT sql FROM sqlite_master WHERE name='local_transfer_receipts'");
++  if(existing&&existing.sql.replace(/\s+/g,' ').trim()!==RECEIPT_SQL)fail();
++  if(!existing)await db.execAsync(RECEIPT_SQL);
++  const receipt=await db.getFirstAsync<{profile_id:string;counts_json:string}>('SELECT profile_id,counts_json FROM local_transfer_receipts WHERE digest=?',[digest]);
++  if(receipt){if(receipt.profile_id!==profile)throw Error('TRANSFER_OWNER_MISMATCH');return {repeated:true,counts:JSON.parse(receipt.counts_json)};}
++  if((await db.getFirstAsync<{n:number}>('SELECT COUNT(*) n FROM user_question_notes WHERE user_id=?',[profile]))!.n!==0)throw Error('TRANSFER_TARGET_NOT_EMPTY');
++  for(const table of ['question_families','question_variants'] as const)for(const row of data.catalog[table]){
++    if(!id(row.id))fail();const target=await db.getFirstAsync<Row>(`SELECT * FROM ${table} WHERE id=?`,[row.id]);
++    if(!target||Object.keys(target).length!==Object.keys(row).length||Object.keys(target).some(k=>target[k]!==row[k]))throw Error('TRANSFER_CATALOG_MISMATCH');
++  }
++  const mappings=new Map<Table,Map<string,string>>();const generated=new Set<string>();
++  const fresh=()=>{const value='tr_'+newId();if(!id(value)||generated.has(value))fail();generated.add(value);return value;};
++  for(const table of TRANSFER_TABLES){const map=new Map<string,string>();for(const row of data.rows[table])if('id' in row){if(!id(row.id)||map.has(row.id))fail();map.set(row.id,fresh());}mappings.set(table,map);}
++  const assets=new Map(audio.map(a=>[a.id,a]));if(assets.size!==audio.length||assets.size!==data.rows.audio_assets.length)fail();
++  const counts:Record<string,number>={};
++  for(const table of TRANSFER_TABLES){
++    const columns=await db.getAllAsync<{name:string;type:string;notnull:number}>(`PRAGMA table_info(${table})`);counts[table]=data.rows[table].length;
++    for(const source of data.rows[table]){
++      if(columns.length!==Object.keys(source).length||columns.some(c=>!(c.name in source)||source[c.name]===null&&c.notnull||source[c.name]!==null&&typeof source[c.name]!== (c.type==='INTEGER'?'number':'string')))fail();
++      const row=portableRow(source);if('id' in row)row.id=mappings.get(table)!.get(String(row.id))!;
++      for(const [key,kind] of Object.entries(REFERENCES))if(key in row&&row[key]!==null){const mapped=mappings.get(kind)!.get(String(row[key]));if(!mapped)fail();row[key]=mapped;}
++      if('user_id' in row)row.user_id=profile;
++      for(const key of ['completion_id','idempotency_key'])if(key in row)row[key]=fresh();
++      if(table==='audio_assets'){
++        const file=assets.get(String(source.id));if(!file||!file.fileUri.startsWith('file:///')||file.size!==source.file_size_bytes)fail();
++        row.file_uri=file.fileUri;row.relative_path=file.fileUri.split('/').pop()!;
++      }
++      if(table==='topic_preferences'){
++        const old=await db.getFirstAsync('SELECT user_id FROM topic_preferences WHERE user_id=?',[profile]);
++        if(old)throw Error('TRANSFER_TARGET_PREFERENCES_EXIST');
++      }
++      await db.runAsync(`INSERT INTO ${table}(${columns.map(c=>c.name).join(',')}) VALUES(${columns.map(()=>'?').join(',')})`,columns.map(c=>row[c.name]));
++    }
++  }
++  if((await db.getFirstAsync<{integrity_check:string}>('PRAGMA integrity_check'))?.integrity_check!=='ok'||(await db.getAllAsync('PRAGMA foreign_key_check')).length)fail();
++  await db.runAsync('INSERT INTO local_transfer_receipts VALUES(?,?,?,?)',[digest,profile,JSON.stringify(counts),new Date().toISOString()]);
++  return {repeated:false,counts};
++}
+diff --git a/src/accounts/learningTransferService.ts b/src/accounts/learningTransferService.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c82283f92113b857261cd8d0170d7019f515cdeb
+--- /dev/null
++++ b/src/accounts/learningTransferService.ts
+@@ -0,0 +1,44 @@
++import type {VaultAccountController} from './vaultAccountController';
++import {sameLearningTransfer,validateTransferShape,TransferAudio} from './learningTransfer';
++type Bridge={exportFile(data:string,audio:string,owner:string,password:string):Promise<boolean>;prepareImport(owner:string,password:string):Promise<{data:string;digest:string}>;verifyImportSources(audio:string,owner:string,digest:string):Promise<boolean>;materializeImport(owner:string,digest:string):Promise<{audio:TransferAudio[]}>;forgetImport(digest:string):Promise<void>};
++const native=():Bridge=>{const rn=require('react-native');const bridge=rn.Platform.OS==='android'&&rn.NativeModules?.LearningTransfer;if(!bridge)throw Error('TRANSFER_UNAVAILABLE');return bridge;};
++async function owner(controller:VaultAccountController,password:string){
++  const state=controller.snapshot(),session=state.session;
++  if(password.length<12||password.length>128||state.phase!=='ready'||!session||!state.account?.emailVerified||session.snapshot.ownerKey==='guest')throw Error('TRANSFER_OWNER_REQUIRED');
++  const assert=()=>{session.assertActive();if(controller.snapshot().session!==session||controller.snapshot().generation!==state.generation)throw Error('VAULT_SESSION_STALE');};
++  assert();await controller.getIdToken(true);assert();
++  return {session,assert};
++}
++export async function exportLocalLearning(controller:VaultAccountController,password:string){
++  const bound=await owner(controller,password);const snapshot=await bound.session.learning.captureTransfer();bound.assert();
++  await native().exportFile(JSON.stringify(snapshot.data),JSON.stringify(snapshot.audio),bound.session.snapshot.ownerKey,password);bound.assert();
++}
++export async function restoreLocalLearning(controller:VaultAccountController,password:string){
++  const bound=await owner(controller,password);const prepared=await native().prepareImport(bound.session.snapshot.ownerKey,password);
++  try{
++    bound.assert();
++    await controller.getIdToken(true);bound.assert();
++    const data=JSON.parse(prepared.data);validateTransferShape(data);
++    const preview=await bound.session.learning.previewTransfer(data,prepared.digest);bound.assert();
++    if(preview.repeated)return preview;
++    const files=await native().materializeImport(bound.session.snapshot.ownerKey,prepared.digest);bound.assert();
++    const result=await bound.session.learning.restoreTransfer(data,prepared.digest,files.audio,()=>Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)+'_'+Math.random().toString(36).slice(2));
++    bound.assert();return result;
++  }finally{await native().forgetImport(prepared.digest).catch(()=>{});}
++}
++/** Single-device pre-deletion check. Read-only comparison with this active
++ * owner's current logical records and original audio bytes, never a restore.
++ * Does not establish successful restoration in a future Play installation. */
++export async function verifyLocalLearning(controller:VaultAccountController,password:string){
++  const bound=await owner(controller,password);const prepared=await native().prepareImport(bound.session.snapshot.ownerKey,password);
++  try{
++    bound.assert();await controller.getIdToken(true);bound.assert();
++    const data=JSON.parse(prepared.data);validateTransferShape(data);
++    const current=await bound.session.learning.captureTransfer();bound.assert();
++    if(!sameLearningTransfer(data,current.data))throw Error('TRANSFER_SOURCE_CHANGED');
++    if(await native().verifyImportSources(JSON.stringify(current.audio),bound.session.snapshot.ownerKey,prepared.digest)!==true)throw Error('TRANSFER_SOURCE_CHANGED');
++    const final=await bound.session.learning.captureTransfer();bound.assert();
++    if(!sameLearningTransfer(data,final.data))throw Error('TRANSFER_SOURCE_CHANGED');
++    bound.assert();return {counts:Object.fromEntries(Object.entries(data.rows).map(([table,rows])=>[table,rows.length]))};
++  }finally{await native().forgetImport(prepared.digest).catch(()=>{});}
++}
+diff --git a/src/accounts/localVaultCoordinator.ts b/src/accounts/localVaultCoordinator.ts
+index 94e8754175ce40ccc6e6d078cf7fd47f19eedb5f..5d3cf9e0736637a06de3bc1c7335ba9fa364ffc1 100644
+--- a/src/accounts/localVaultCoordinator.ts
++++ b/src/accounts/localVaultCoordinator.ts
+@@ -21,7 +21,7 @@ export class VaultSession {
+     this.#snapshot=Object.freeze({...snapshot});
+     this.learning=new ScopedLearningRepository(action=>this.#transaction(action),snapshot.profileId,audio,async(identity,uri,allowAbsent)=>{
+       this.assertActive();await this.#registry.registerRecordingOwner(this.#snapshot,identity,uri,audio,allowAbsent);this.assertActive();
+-    },{assertActive:()=>this.assertActive(),request:work=>this.request(()=>work()),bindServices:db=>registerInternalServiceDatabase(db,this)});
++    },{assertActive:()=>this.assertActive(),request:work=>this.request(()=>work()),bindServices:db=>registerInternalServiceDatabase(db,this),ownerKey:()=>this.snapshot.ownerKey});
+   }
+   assertActive() { if (!this.#active) throw new VaultAccessError('VAULT_SESSION_STALE'); }
+   invalidate() {
+diff --git a/src/data/scopedLearningRepository.ts b/src/data/scopedLearningRepository.ts
+index ccca160abd36d71ed58691c5c5bc138af6801e1c..b9010128327990d8b33b2a4fa3168f5ec3253eb1 100644
+--- a/src/data/scopedLearningRepository.ts
++++ b/src/data/scopedLearningRepository.ts
+@@ -7,9 +7,10 @@ import { loadTopicPreferences, saveTopicPreferences } from './topicPreferences';
+ import { AudioAsset, PracticeAttemptAnalysis, QuestionLearningRecord, LocalProfile, UserQuestionNote, AnswerVersion, QuestionFamily } from '../domain/types';
+ import { QualityConsentState, QualitySignalReason, QualitySignalState } from '../config/qualitySignal';
+ import { LocalAudioIdentity, VaultAccessError, VaultRecordingDraft, VaultRecordingReservation } from '../accounts/contracts';
++import {captureLearningTransfer,restoreLearningTransfer,TransferAudio} from '../accounts/learningTransfer';
+ 
+ type CheckDraft=(identity:string,uri:string,requireReservation?:boolean)=>Promise<void>;
+-type Lifecycle={assertActive():void;request<T>(work:()=>Promise<T>):Promise<T>;bindServices(db:IDatabase):void};
++type Lifecycle={assertActive():void;request<T>(work:()=>Promise<T>):Promise<T>;bindServices(db:IDatabase):void;ownerKey():string};
+ type Transactions = <T>(action: (db: IDatabase,checkDraft:CheckDraft) => Promise<T>) => Promise<T>;
+ const capture = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+ const deny = (): never => { throw new VaultAccessError('VAULT_ACCESS_DENIED'); };
+@@ -20,6 +21,32 @@ const deny = (): never => { throw new VaultAccessError('VAULT_ACCESS_DENIED'); }
+  * No arbitrary SQL or file deletion is exposed to UI callers.
+  */
+ export class ScopedLearningRepository {
++  async previewTransfer(data:unknown,digest:string){
++    if(this.#lifecycle.ownerKey()==='guest')throw Error('TRANSFER_OWNER_REQUIRED');
++    const raw=data as import('../accounts/learningTransfer').LearningTransfer;
++    require('../accounts/learningTransfer').validateTransferShape(raw);
++    const files=raw.rows.audio_assets.map(a=>({id:String(a.id),fileUri:'file:///transfer-preview/'+a.id,size:Number(a.file_size_bytes)}));
++    const ready=Symbol('transfer-preview');let result:Awaited<ReturnType<typeof restoreLearningTransfer>>|undefined;
++    try{await this.#transaction(async db=>{result=await restoreLearningTransfer(db,this.#profileId,raw,digest,files,()=>Date.now().toString(36)+'_'+Math.random().toString(36).slice(2),this.#lifecycle.ownerKey());throw ready;});}
++    catch(error){if(error!==ready)throw error;}
++    this.#lifecycle.assertActive();return result!;
++  }
++  async captureTransfer(){if(this.#lifecycle.ownerKey()==='guest')throw Error('TRANSFER_OWNER_REQUIRED');return this.#transaction(async db=>{
++    const snapshot=await captureLearningTransfer(db,this.#profileId,this.#lifecycle.ownerKey());
++    for(const asset of snapshot.audio)await this.audio(db,asset.id);
++    return snapshot;
++  });}
++  async restoreTransfer(data:unknown,digest:string,audio:TransferAudio[],newId:()=>string){
++    if(this.#lifecycle.ownerKey()==='guest')throw Error('TRANSFER_OWNER_REQUIRED');
++    if((data as any)?.owner!==this.#lifecycle.ownerKey())throw Error('TRANSFER_OWNER_MISMATCH');
++    const files=audio.map(a=>({...a}));
++    for(const file of files){this.#lifecycle.assertActive();if(!await this.#audioIdentity.isRecorded(file.fileUri))deny();
++      await this.#reserveDraft(await this.#audioIdentity.identity(file.fileUri),file.fileUri,false);}
++    return this.#transaction(async(db,check)=>{
++      for(const file of files)await check(await this.#audioIdentity.identity(file.fileUri),file.fileUri,true);
++      return restoreLearningTransfer(db,this.#profileId,data,digest,files,newId,this.#lifecycle.ownerKey());
++    });
++  }
+   #transaction: Transactions;
+   #lifecycle:Lifecycle;
+   #fileChecks=new WeakMap<IDatabase,CheckDraft>();
+diff --git a/src/features/settings/LearningTransferSection.tsx b/src/features/settings/LearningTransferSection.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..e34e9145a33ee50120237dd5f4dfbac807f79b32
+--- /dev/null
++++ b/src/features/settings/LearningTransferSection.tsx
+@@ -0,0 +1,36 @@
++import React,{useEffect,useRef,useState} from 'react';
++import {Text,TextInput,View} from 'react-native';
++import {ActionButton,ui} from '../../ui/primitives';
++import {colors,radius,space} from '../../ui/theme';
++import type {VaultAccountController,AccountViewState} from '../../accounts/vaultAccountController';
++import {exportLocalLearning,restoreLocalLearning,verifyLocalLearning} from '../../accounts/learningTransferService';
++const inputStyle={borderWidth:1,borderColor:colors.line,borderRadius:radius.md,paddingVertical:space.md,paddingHorizontal:space.lg,minHeight:50,minWidth:0,color:colors.ink,fontSize:16};
++export function LearningTransferSection({controller,state}:{controller:VaultAccountController;state:AccountViewState}){
++  const [password,setPassword]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');const locked=useRef(false);
++  const alive=useRef(true);
++  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
++  useEffect(()=>{setMessage('');setPassword('');},[state.generation]);
++  const available=state.phase==='ready'&&state.account?.emailVerified===true&&!!state.session&&state.session.snapshot.ownerKey!=='guest';
++  const run=async(action:'export'|'restore'|'verify')=>{
++    if(locked.current||!available||password.length<12)return;locked.current=true;setBusy(true);setMessage('');
++    const generation=state.generation;
++    const report=(text:string)=>{if(alive.current&&controller.snapshot().generation===generation)setMessage(text);};
++    const captured=password;setPassword('');
++    try{if(action==='verify'){const result=await verifyLocalLearning(controller,captured);report(`파일이 현재 답변노트 ${result.counts.user_question_notes}개·학습 기록·녹음 원본과 일치해요. 새 앱의 실제 복원은 별도로 확인해야 해요.`);}
++    else if(action==='restore'){const result=await restoreLocalLearning(controller,captured);report(result.repeated?'이미 복원한 파일이에요. 기록을 추가하지 않았어요.':`답변노트 ${result.counts.user_question_notes}개와 학습 기록을 복원했어요.`);}else{await exportLocalLearning(controller,captured);report('암호화한 기록 파일을 저장했어요. 원래 기록은 그대로예요.');}}
++    catch(error){const code=(error as any)?.code??(error as Error)?.message;report(code==='TRANSFER_CANCELLED'?'파일 선택을 취소했어요.':code==='TRANSFER_TARGET_NOT_EMPTY'||code==='TRANSFER_TARGET_PREFERENCES_EXIST'?'복원할 계정에 이미 기록이나 학습 설정이 있어요. 덮어쓰지 않았어요.':'복원·저장을 완료하지 못했어요. 같은 로그인 계정, 파일 비밀번호와 파일 상태를 확인해 주세요. 원래 기록은 지우지 않았어요.');}
++    finally{locked.current=false;if(alive.current){setBusy(false);setPassword('');}}
++  };
++  return <View style={ui.section} testID="learning-transfer-section">
++    <Text style={ui.heading}>이 기기의 기록 파일</Text>
++    <Text style={ui.muted}>로그인한 내 계정의 답변노트·단어장·녹음을 암호화한 파일로 저장합니다. 이 기기 저장소를 선택해 주세요. 복원은 같은 계정의 비어 있는 기록 공간에서만 가능합니다. 로그인 토큰·접속 코드·구독 권한은 옮기지 않아요.</Text>
++    {!available?<Text style={ui.muted}>먼저 기존 계정으로 로그인하고 인증을 확인해 주세요.</Text>:null}
++    <TextInput testID="transfer-password" accessibilityLabel="기록 파일 비밀번호" secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete="off" importantForAutofill="noExcludeDescendants" maxLength={128} editable={!!available&&!busy} value={password} onChangeText={setPassword} placeholder="파일 비밀번호 (12자 이상)" style={inputStyle}/>
++    <Text style={ui.muted}>파일과 비밀번호를 따로 보관해 주세요. 비밀번호를 잃으면 파일을 복원할 수 없어요. 앱을 삭제하기 전에 저장한 파일을 다시 열어 원본과 일치하는지 검증해 주세요. 새 앱의 실제 복원은 별도로 확인해야 합니다.</Text>
++    <Text style={ui.muted}>현재 녹음은 파일당 8MB, 전체 12MB까지 저장할 수 있어요. 한도를 넘으면 저장을 중단하며 기록을 일부만 옮기지 않아요.</Text>
++    <ActionButton testID="transfer-export" label="로컬 기록 파일 저장" variant="secondary" disabled={!available||password.length<12||busy} busy={busy} onPress={()=>void run('export')}/>
++    <ActionButton testID="transfer-verify" label="저장한 파일 원본 검증" variant="secondary" disabled={!available||password.length<12||busy} onPress={()=>void run('verify')}/>
++    <ActionButton testID="transfer-import" label="로컬 기록 파일 복원" variant="secondary" disabled={!available||password.length<12||busy} onPress={()=>void run('restore')}/>
++    {message?<Text accessibilityLiveRegion="polite" style={ui.muted}>{message}</Text>:null}
++  </View>;
++}
+diff --git a/tests/accounts/learningTransfer.test.ts b/tests/accounts/learningTransfer.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fa8be422b43dd261c557110cea668a5b86d5770
+--- /dev/null
++++ b/tests/accounts/learningTransfer.test.ts
+@@ -0,0 +1,100 @@
++import {writeFileSync,readFileSync} from 'fs';import {join} from 'path';import {pathToFileURL} from 'url';import {randomUUID} from 'crypto';
++import {vaultFixture,accountA,accountB} from './fixture';
++import {restoreLearningTransfer} from '../../src/accounts/learningTransfer';
++let source:Awaited<ReturnType<typeof vaultFixture>>,target:Awaited<ReturnType<typeof vaultFixture>>;
++beforeEach(async()=>{source=await vaultFixture();target=await vaultFixture();await source.db.runAsync('UPDATE audio_assets SET file_size_bytes=?',[readFileSync(source.original).length]);});
++afterEach(()=>{source.close();target.close();});
++const digest='a'.repeat(64);
++async function prepared(){
++  const a=await source.claim(accountA),b=await target.claim(accountA,'separate');
++  const snapshot=await a.learning.captureTransfer();const files=snapshot.audio.map(asset=>{
++    const file=join(target.recordings,'transfer-'+randomUUID()+'.m4a');writeFileSync(file,readFileSync(source.original));
++    return {id:asset.id,fileUri:pathToFileURL(file).href,size:readFileSync(file).length};
++  });return {a,b,snapshot,files};
++}
++test('logical export preserves source bytes, isolates rows, excludes owner paths/consent/authority and imports atomically with fresh identities',async()=>{
++  const before=await source.snapshot(),hash=source.hash();const {b,snapshot,files}=await prepared();
++  expect(await source.snapshot()).toBe(before);expect(source.hash()).toBe(hash);
++  const text=JSON.stringify(snapshot.data);expect(text).not.toContain(source.root);expect(text).not.toContain('beta_evaluation');expect(text).not.toContain('quality_improvement_consents');
++  const originalGuest=await target.snapshot();const result=await b.learning.restoreTransfer(snapshot.data,digest,files,randomUUID);
++  expect(result.repeated).toBe(false);expect(result.counts.question_learning_records).toBe(1);
++  const records=await target.db.getAllAsync<any>('SELECT r.*,n.user_id FROM question_learning_records r JOIN user_question_notes n ON n.id=r.note_id WHERE n.user_id=?',[b.snapshot.profileId]);
++  expect(records[0].transcript_raw).toBe(snapshot.data.rows.question_learning_records[0].transcript_raw);
++  expect(records[0].id).not.toBe(snapshot.data.rows.question_learning_records[0].id);
++  expect(records[0].user_id).toBe(b.snapshot.profileId);
++  expect(await source.snapshot()).toBe(before);expect(source.hash()).toBe(hash);
++  const committed=await target.snapshot();expect((await b.learning.restoreTransfer(snapshot.data,digest,files,randomUUID)).repeated).toBe(true);
++  expect(await target.snapshot()).toBe(committed);expect(originalGuest).not.toBe(committed);
++  await target.coordinator.logout();const other=await target.claim(accountB,'separate');
++  await expect(other.learning.restoreTransfer(snapshot.data,digest,files,randomUUID)).rejects.toThrow();
++});
++test('corrupt references/schema/columns and transaction interruption roll back all learning rows and allow retry',async()=>{
++  const {b,snapshot,files}=await prepared(),before=await target.snapshot();
++  const broken=JSON.parse(JSON.stringify(snapshot.data));broken.rows.question_learning_records[0].note_id='foreign';
++  await expect(b.learning.restoreTransfer(broken,digest,files,randomUUID)).rejects.toThrow();expect(await target.snapshot()).toBe(before);
++  const unknown=JSON.parse(JSON.stringify(snapshot.data));unknown.rows.user_question_notes[0].credential='forbidden';
++  await expect(b.learning.restoreTransfer(unknown,digest,files,randomUUID)).rejects.toThrow();expect(await target.snapshot()).toBe(before);
++  await expect(b.learning.restoreTransfer({...snapshot.data,schema:9},digest,files,randomUUID)).rejects.toThrow();
++  let n=0;await expect(b.learning.restoreTransfer(snapshot.data,digest,files,()=>{if(++n===3)throw Error('synthetic interruption');return randomUUID();})).rejects.toThrow();expect(await target.snapshot()).toBe(before);
++  expect((await b.learning.restoreTransfer(snapshot.data,digest,files,randomUUID)).repeated).toBe(false);
++});
++test('nonempty target and catalog mismatch never overwrite existing records',async()=>{
++  const a=await source.claim(),t=await target.claim();const snapshot=await a.learning.captureTransfer(),before=await target.snapshot();
++  await expect(t.learning.restoreTransfer(snapshot.data,digest,[],randomUUID)).rejects.toThrow();expect(await target.snapshot()).toBe(before);
++  const empty=await target.claim(accountB,'separate');const broken=JSON.parse(JSON.stringify(snapshot.data));broken.catalog.question_variants[0].prompt_en='tampered';
++  await expect(target.db.withExclusiveTransactionAsync(db=>restoreLearningTransfer(db,empty.snapshot.profileId,broken,digest,[],randomUUID,broken.owner))).rejects.toThrow('TRANSFER_CATALOG_MISMATCH');
++});
++test('fresh other owner cannot preview or restore even with new unclaimed audio files',async()=>{
++  const {snapshot}=await prepared();const other=await target.claim(accountB,'separate'),before=await target.snapshot();
++  const files=snapshot.audio.map(a=>{const path=join(target.recordings,randomUUID()+'.m4a');writeFileSync(path,readFileSync(source.original));return {...a,fileUri:pathToFileURL(path).href};});
++  await expect(other.learning.previewTransfer(snapshot.data,digest)).rejects.toThrow('TRANSFER_OWNER_MISMATCH');
++  await expect(other.learning.restoreTransfer(snapshot.data,digest,files,randomUUID)).rejects.toThrow('TRANSFER_OWNER_MISMATCH');
++  expect(await target.snapshot()).toBe(before);
++});
++test('preflight always rolls back, and interruption after actual row writes resumes without duplicates',async()=>{
++  const {b,snapshot,files}=await prepared(),before=await target.snapshot();
++  expect((await b.learning.previewTransfer(snapshot.data,digest)).repeated).toBe(false);expect(await target.snapshot()).toBe(before);
++  const run=target.db.runAsync.bind(target.db);let interrupted=false;
++  const spy=jest.spyOn(target.db,'runAsync').mockImplementation(async(sql,params)=>{
++    const result=await run(sql,params);if(!interrupted&&sql.startsWith('INSERT INTO answer_versions')){interrupted=true;throw Error('synthetic mid-commit interruption');}return result;
++  });
++  await expect(b.learning.restoreTransfer(snapshot.data,digest,files,randomUUID)).rejects.toThrow();spy.mockRestore();
++  expect(interrupted).toBe(true);expect(await target.snapshot()).toBe(before);
++  await b.learning.restoreTransfer(snapshot.data,digest,files,randomUUID);const committed=await target.snapshot();
++  expect((await b.learning.previewTransfer(snapshot.data,digest)).repeated).toBe(true);expect(await target.snapshot()).toBe(committed);
++});
++test('logout during import invalidates the transaction and leaves all original rows for a fresh-session retry',async()=>{
++  const {b,snapshot,files}=await prepared(),before=await target.snapshot();const run=target.db.runAsync.bind(target.db);
++  let logout:Promise<unknown>|undefined;
++  const spy=jest.spyOn(target.db,'runAsync').mockImplementation(async(sql,params)=>{
++    const result=await run(sql,params);if(!logout&&sql.startsWith('INSERT INTO answer_versions'))logout=target.coordinator.logout();return result;
++  });
++  await expect(b.learning.restoreTransfer(snapshot.data,digest,files,randomUUID)).rejects.toThrow('VAULT_SESSION_STALE');spy.mockRestore();await logout;
++  expect(await target.snapshot()).toBe(before);const resumed=await target.claim(accountA,'separate');
++  expect((await resumed.learning.restoreTransfer(snapshot.data,digest,files,randomUUID)).repeated).toBe(false);
++});
++
++test('feedback and vocabulary survive while source and reintroduced receipt fields never become authority',async()=>{
++  const sourceRow=(await source.db.getFirstAsync<any>("SELECT answer_generation_json FROM question_learning_records WHERE id='baseline'"))!;
++  const content={...JSON.parse(sourceRow.answer_generation_json),expressions:[{expression:'synthetic useful phrase',meaning_ko:'합성 뜻'}],feedback_cards:[{title:'Synthetic feedback',body:'Keep this meaning',subscription:{token:'must-not-transfer'}}]};
++  await source.db.runAsync("UPDATE question_learning_records SET answer_generation_json=? WHERE id='baseline'",[JSON.stringify(content)]);
++  const {b,snapshot,files}=await prepared();const exported=JSON.parse(String(snapshot.data.rows.question_learning_records[0].answer_generation_json));
++  expect(exported.expressions).toEqual(content.expressions);expect(exported.feedback_cards[0].body).toBe('Keep this meaning');
++  expect(exported.beta_evaluation).toBeUndefined();expect(exported.feedback_cards[0].subscription).toBeUndefined();
++  exported.account_evaluation={receipt:'fabricated-client-only'};
++  snapshot.data.rows.question_learning_records[0].answer_generation_json=JSON.stringify(exported);
++  await b.learning.restoreTransfer(snapshot.data,digest,files,randomUUID);
++  const result=(await target.db.getFirstAsync<any>('SELECT r.answer_generation_json FROM question_learning_records r JOIN user_question_notes n ON n.id=r.note_id WHERE n.user_id=?',[b.snapshot.profileId]))!;
++  const restored=JSON.parse(result.answer_generation_json);expect(restored.expressions).toEqual(content.expressions);
++  expect(restored.account_evaluation).toBeUndefined();expect(restored.feedback_cards[0].body).toBe('Keep this meaning');
++});
++
++test('durable owner reservations survive reopening after rollback, and the successful receipt survives another restart',async()=>{
++  const {snapshot,files,b}=await prepared(),before=await target.snapshot();const run=target.db.runAsync.bind(target.db);
++  const spy=jest.spyOn(target.db,'runAsync').mockImplementation(async(sql,params)=>{const result=await run(sql,params);if(sql.startsWith('INSERT INTO answer_versions'))throw Error('synthetic interruption');return result;});
++  await expect(b.learning.restoreTransfer(snapshot.data,digest,files,randomUUID)).rejects.toThrow();spy.mockRestore();expect(await target.snapshot()).toBe(before);
++  await target.reopen();const resumed=await target.claim(accountA,'separate');
++  expect((await resumed.learning.restoreTransfer(snapshot.data,digest,files,randomUUID)).repeated).toBe(false);const committed=await target.snapshot();
++  await target.reopen();const again=await target.claim(accountA,'separate');
++  expect((await again.learning.previewTransfer(snapshot.data,digest)).repeated).toBe(true);expect(await target.snapshot()).toBe(committed);
++});
+diff --git a/tests/accounts/learningTransferService.test.ts b/tests/accounts/learningTransferService.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc8ecf1c534eff8888ef4d6d1c693575e3685c03
+--- /dev/null
++++ b/tests/accounts/learningTransferService.test.ts
+@@ -0,0 +1,74 @@
++const mockBridge={exportFile:jest.fn(),prepareImport:jest.fn(),verifyImportSources:jest.fn(),materializeImport:jest.fn(),forgetImport:jest.fn()};
++jest.mock('react-native',()=>({Platform:{OS:'android'},NativeModules:{get LearningTransfer(){return mockBridge;}}}));
++import {exportLocalLearning,restoreLocalLearning,verifyLocalLearning} from '../../src/accounts/learningTransferService';
++let session:any,state:any,controller:any;
++beforeEach(()=>{jest.clearAllMocks();mockBridge.forgetImport.mockResolvedValue(undefined);session={assertActive:jest.fn(),snapshot:{ownerKey:'["synthetic","ownerA"]'},learning:{captureTransfer:jest.fn(async()=>({data:{synthetic:true},audio:[]})),previewTransfer:jest.fn(),restoreTransfer:jest.fn()}};
++  state={phase:'ready',session,generation:1,account:{emailVerified:true}};controller={snapshot:()=>state,getIdToken:jest.fn(async()=>'synthetic-token-excluded')};});
++const password='synthetic-file-passphrase';
++test('guest/unverified login is blocked before SDK token or document selector',async()=>{
++  for(const invalid of [{...state,account:null},{...state,account:{emailVerified:false}},{...state,phase:'loading'}]){state=invalid;await expect(exportLocalLearning(controller,password)).rejects.toThrow('TRANSFER_OWNER_REQUIRED');}
++  expect(controller.getIdToken).not.toHaveBeenCalled();expect(mockBridge.exportFile).not.toHaveBeenCalled();
++});
++
++function emptyArchive(){return {format:1,schema:8,owner:session.snapshot.ownerKey,catalog:{question_families:[],question_variants:[]},rows:Object.fromEntries(require('../../src/accounts/learningTransfer').TRANSFER_TABLES.map((name:string)=>[name,[]]))};}
++
++test('completed archive retry checks SQL receipt and never materializes or inserts again',async()=>{
++  mockBridge.prepareImport.mockResolvedValue({data:JSON.stringify(emptyArchive()),digest:'a'.repeat(64)});
++  session.learning.previewTransfer.mockResolvedValue({repeated:true,counts:{user_question_notes:7}});
++  expect((await restoreLocalLearning(controller,password)).repeated).toBe(true);
++  expect(mockBridge.materializeImport).not.toHaveBeenCalled();expect(session.learning.restoreTransfer).not.toHaveBeenCalled();
++  expect(controller.getIdToken).toHaveBeenCalledTimes(2);expect(mockBridge.forgetImport).toHaveBeenCalledTimes(1);
++});
++
++test('account switch during picker clears decrypted RAM and prevents preflight/files/rows',async()=>{
++  mockBridge.prepareImport.mockImplementation(async()=>{state={...state,generation:2,session:null};return {data:JSON.stringify(emptyArchive()),digest:'a'.repeat(64)};});
++  await expect(restoreLocalLearning(controller,password)).rejects.toThrow('VAULT_SESSION_STALE');
++  expect(session.learning.previewTransfer).not.toHaveBeenCalled();expect(mockBridge.materializeImport).not.toHaveBeenCalled();
++  expect(mockBridge.forgetImport).toHaveBeenCalledTimes(1);
++});
++
++test('cleanup failure never hides the original validation failure',async()=>{
++  mockBridge.prepareImport.mockResolvedValue({data:'{"format":99}',digest:'a'.repeat(64)});
++  mockBridge.forgetImport.mockRejectedValueOnce(Error('synthetic bridge closed'));
++  await expect(restoreLocalLearning(controller,password)).rejects.toThrow('TRANSFER_INVALID');
++});
++
++test('single-device verification compares current records and original audio without preflight/restore/file copies',async()=>{
++  const data=emptyArchive();session.learning.captureTransfer.mockResolvedValue({data,audio:[]});
++  mockBridge.prepareImport.mockResolvedValue({data:JSON.stringify(data),digest:'b'.repeat(64)});mockBridge.verifyImportSources.mockResolvedValue(true);
++  expect((await verifyLocalLearning(controller,password)).counts.user_question_notes).toBe(0);
++  expect(mockBridge.verifyImportSources).toHaveBeenCalledWith('[]',session.snapshot.ownerKey,'b'.repeat(64));
++  expect(session.learning.captureTransfer).toHaveBeenCalledTimes(2);
++  expect(session.learning.previewTransfer).not.toHaveBeenCalled();expect(session.learning.restoreTransfer).not.toHaveBeenCalled();
++  expect(mockBridge.materializeImport).not.toHaveBeenCalled();expect(mockBridge.forgetImport).toHaveBeenCalledTimes(1);
++});
++
++test('single-device verification rejects changed records or audio and clears plaintext RAM',async()=>{
++  const data=emptyArchive();mockBridge.prepareImport.mockResolvedValue({data:JSON.stringify(data),digest:'b'.repeat(64)});
++  session.learning.captureTransfer.mockResolvedValue({data:{...data,owner:'changed'},audio:[]});
++  await expect(verifyLocalLearning(controller,password)).rejects.toThrow('TRANSFER_SOURCE_CHANGED');expect(mockBridge.verifyImportSources).not.toHaveBeenCalled();
++  session.learning.captureTransfer.mockResolvedValue({data,audio:[]});mockBridge.verifyImportSources.mockResolvedValue(false);
++  await expect(verifyLocalLearning(controller,password)).rejects.toThrow('TRANSFER_SOURCE_CHANGED');
++  expect(mockBridge.materializeImport).not.toHaveBeenCalled();expect(mockBridge.forgetImport).toHaveBeenCalledTimes(2);
++});
++
++test('records edited during the audio comparison invalidate the pre-deletion verification result',async()=>{
++  const data=emptyArchive();mockBridge.prepareImport.mockResolvedValue({data:JSON.stringify(data),digest:'b'.repeat(64)});
++  session.learning.captureTransfer.mockResolvedValueOnce({data,audio:[]}).mockResolvedValueOnce({data:{...data,owner:'changed'},audio:[]});
++  mockBridge.verifyImportSources.mockResolvedValue(true);
++  await expect(verifyLocalLearning(controller,password)).rejects.toThrow('TRANSFER_SOURCE_CHANGED');expect(mockBridge.materializeImport).not.toHaveBeenCalled();
++});
++test('export force-checks existing identity and never places authentication token in payload',async()=>{
++  await exportLocalLearning(controller,password);expect(controller.getIdToken).toHaveBeenCalledWith(true);
++  expect(mockBridge.exportFile).toHaveBeenCalledWith('{"synthetic":true}','[]',session.snapshot.ownerKey,password);
++  expect(JSON.stringify(mockBridge.exportFile.mock.calls)).not.toContain('synthetic-token-excluded');
++});
++test('account change during fresh identity check prevents any record read or document write',async()=>{
++  controller.getIdToken.mockImplementation(async()=>{state={...state,generation:2,session:null};return 'synthetic';});
++  await expect(exportLocalLearning(controller,password)).rejects.toThrow('VAULT_SESSION_STALE');expect(session.learning.captureTransfer).not.toHaveBeenCalled();expect(mockBridge.exportFile).not.toHaveBeenCalled();
++});
++test('invalid archive shape is discarded before materializing any audio or learning rows',async()=>{
++  mockBridge.prepareImport.mockResolvedValue({data:'{"format":99}',digest:'a'.repeat(64)});
++  await expect(restoreLocalLearning(controller,password)).rejects.toThrow('TRANSFER_INVALID');
++  expect(mockBridge.materializeImport).not.toHaveBeenCalled();expect(session.learning.restoreTransfer).not.toHaveBeenCalled();expect(mockBridge.forgetImport).toHaveBeenCalledTimes(1);
++});
+diff --git a/tests/native/LearningTransferNativeCheck.java b/tests/native/LearningTransferNativeCheck.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..aeeb6e6850858e4d0415498602b5b199e973288e
+--- /dev/null
++++ b/tests/native/LearningTransferNativeCheck.java
+@@ -0,0 +1,83 @@
++package com.justspeak.app;
++import java.nio.file.*;
++import java.nio.charset.StandardCharsets;
++import java.util.Arrays;
++import java.util.Comparator;
++import java.util.UUID;
++
++/** Synthetic JVM tests of the actual cipher and staging state machine.
++ * Android SAF, Os no-follow operations, Firebase and directory fsync are not
++ * replaced by these checks and still need approved device QA. */
++public final class LearningTransferNativeCheck {
++  static int cipher = 0, stage = 0;
++  interface Action { void run() throws Exception; }
++  static void yes(boolean value) { if (!value) throw new AssertionError(); }
++  static void rejects(Action action) throws Exception {
++    try { action.run(); throw new AssertionError("expected rejection"); }
++    catch (AssertionError e) { throw e; }
++    catch (Exception expected) { }
++  }
++  static final class Disk implements LearningTransferAudioStage.Storage {
++    final Path root, asset, journal;
++    boolean interruptBeforePublish, interruptAfterPublish, interruptCheckpoint;
++    int publications;
++    Disk(Path root) { this.root=root; asset=root.resolve("synthetic.m4a"); journal=root.resolve("identity.txt"); }
++    public boolean exists() { return Files.exists(asset); }
++    public byte[] read() throws Exception { return Files.readAllBytes(asset); }
++    public String identity() throws Exception { return String.valueOf(Files.readAttributes(asset,java.nio.file.attribute.BasicFileAttributes.class).fileKey()); }
++    public void publish(byte[] bytes) throws Exception {
++      Path pending=root.resolve(UUID.randomUUID()+".pending");
++      if (interruptBeforePublish) { Files.write(pending,new byte[]{1}); throw new Exception("synthetic partial temporary write"); }
++      Files.write(pending,bytes); Files.move(pending,asset,StandardCopyOption.ATOMIC_MOVE); publications++;
++      if (interruptAfterPublish) throw new Exception("synthetic process death before journal completion");
++    }
++    public void complete(String identity) throws Exception {
++      if (interruptCheckpoint) throw new Exception("synthetic checkpoint failure");
++      Files.writeString(journal,identity);
++    }
++    String completed() throws Exception { return Files.exists(journal)?Files.readString(journal):null; }
++  }
++  public static void main(String[] args) throws Exception {
++    char[] password="synthetic-file-password".toCharArray();
++    byte[] plain="{\"notes\":[\"합성 답변과 단어 😀\"],\"owner\":\"synthetic-only\"}".getBytes(StandardCharsets.UTF_8);
++    byte[] file=LearningArchiveCipher.encrypt(plain,password);
++    yes(Arrays.equals(plain,LearningArchiveCipher.decrypt(file,password))); cipher++;
++    yes(!Arrays.equals(file,LearningArchiveCipher.encrypt(plain,password))); cipher++;
++    rejects(()->LearningArchiveCipher.decrypt(file,"different-password".toCharArray())); cipher++;
++    byte[] corrupt=file.clone(); corrupt[corrupt.length-1]^=1; rejects(()->LearningArchiveCipher.decrypt(corrupt,password)); cipher++;
++    byte[] header=file.clone(); header[7]^=1; rejects(()->LearningArchiveCipher.decrypt(header,password)); cipher++;
++    rejects(()->LearningArchiveCipher.decrypt(Arrays.copyOf(file,file.length-2),password)); cipher++;
++    rejects(()->LearningArchiveCipher.encrypt(plain,"short".toCharArray())); cipher++;
++    rejects(()->LearningArchiveCipher.encrypt(new byte[LearningArchiveCipher.MAX_BYTES+1],password)); cipher++;
++    yes(!new String(file,StandardCharsets.ISO_8859_1).contains("synthetic-only")); cipher++;
++    Path temporary=Files.createTempDirectory("verory-transfer-synthetic-");
++    try {
++      byte[] audio="synthetic audio, never a personal recording".getBytes(StandardCharsets.UTF_8);
++      Disk partial=new Disk(Files.createDirectory(temporary.resolve("partial"))); partial.interruptBeforePublish=true;
++      rejects(()->LearningTransferAudioStage.materialize(partial,audio,null)); yes(!partial.exists());
++      Disk resumed=new Disk(partial.root); LearningTransferAudioStage.materialize(resumed,audio,null);
++      yes(Arrays.equals(resumed.read(),audio)); yes(resumed.publications==1); stage++;
++      Disk published=new Disk(Files.createDirectory(temporary.resolve("published"))); published.interruptAfterPublish=true;
++      rejects(()->LearningTransferAudioStage.materialize(published,audio,null)); String original=published.identity();
++      Disk restarted=new Disk(published.root); LearningTransferAudioStage.materialize(restarted,audio,null);
++      yes(restarted.publications==0); yes(original.equals(restarted.completed())); stage++;
++      Disk checkpoint=new Disk(Files.createDirectory(temporary.resolve("checkpoint"))); checkpoint.interruptCheckpoint=true;
++      rejects(()->LearningTransferAudioStage.materialize(checkpoint,audio,null));
++      Disk retry=new Disk(checkpoint.root); LearningTransferAudioStage.materialize(retry,audio,null);
++      yes(retry.publications==0); stage++;
++      String identity=restarted.completed(); LearningTransferAudioStage.materialize(restarted,audio,identity);
++      yes(restarted.publications==0); stage++;
++      Files.write(restarted.asset,new byte[]{2}); rejects(()->LearningTransferAudioStage.materialize(restarted,audio,identity)); stage++;
++      rejects(()->LearningTransferAudioStage.materialize(resumed,audio,"foreign-inode")); stage++;
++      Disk missing=new Disk(Files.createDirectory(temporary.resolve("missing")));
++      rejects(()->LearningTransferAudioStage.materialize(missing,audio,"completed-but-missing")); yes(!missing.exists()); stage++;
++    } finally {
++      try (java.util.stream.Stream<Path> paths=Files.walk(temporary)) {
++        for(Path path:paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
++      }
++      Arrays.fill(password,'\0'); Arrays.fill(plain,(byte)0);
++    }
++    System.out.println("NATIVE_ARCHIVE_CIPHER_CHECKS_PASS="+cipher);
++    System.out.println("NATIVE_AUDIO_STAGE_CHECKS_PASS="+stage);
++  }
++}

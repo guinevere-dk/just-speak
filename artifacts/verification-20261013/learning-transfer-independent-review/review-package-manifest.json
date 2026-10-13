@@ -1,0 +1,191 @@
+{
+  "sourceRevision": "5d0201484d52287c704aa2106eb1f85710b4919d",
+  "baseRevision": "e7f9cbe01314931084107bc4e801b1b2ed458f32",
+  "changedFiles": 14,
+  "diffLinesAdded": 846,
+  "diffLinesRemoved": 4,
+  "librarySaved": false,
+  "uploadAttemptedThisTask": false,
+  "actualUserDataRead": false,
+  "actualFileDeletion": false,
+  "deviceOperations": false,
+  "containsFullImplementationDiff": true,
+  "contextNotStandaloneProject": true,
+  "files": [
+    {
+      "path": "VERORY_5d02014_REVIEW_AND_MEMORY_LIMITS.md",
+      "bytes": 8081,
+      "sha256": "101ff1a38e1ebe661edbfba8fa0a6311f85764e6141bc7e5966f09e66a45b208"
+    },
+    {
+      "path": "VERORY_5d02014_full_implementation.diff",
+      "bytes": 82837,
+      "sha256": "538b66db4e96dd2fcc99e8247702132e02016dd7f31de9a30af23cdfbd087ae9"
+    },
+    {
+      "path": "context/jest.config.js",
+      "bytes": 381,
+      "sha256": "d37c0486278fda6cf78809336d8561dd1fe51e461a244eb2f83ee1062f67dfc3"
+    },
+    {
+      "path": "context/package.json",
+      "bytes": 1679,
+      "sha256": "8e2d57e9efbaea2ad2c582fd9ed2b5fbbdb2daf198fd4249727bb62520126cec"
+    },
+    {
+      "path": "context/src/accounts/contracts.ts",
+      "bytes": 2057,
+      "sha256": "a57e7ba85891cadd6e2ab55aca4fffd2c5f9e87635f076f29d45065ca44ada6a"
+    },
+    {
+      "path": "context/src/accounts/localVaultRegistry.ts",
+      "bytes": 15825,
+      "sha256": "e9421c8b190a8c01e8d35440376333c07da26ccbb74b90d5182a2ec5f64520c5"
+    },
+    {
+      "path": "context/src/accounts/nativeVaultStorage.ts",
+      "bytes": 6129,
+      "sha256": "a9a74ebcc56cf334be2625bd8c26bb0bc56cc2576a4a13652f6c75bf53d7a9f0"
+    },
+    {
+      "path": "context/src/accounts/nodeVaultStorage.ts",
+      "bytes": 4528,
+      "sha256": "b3707ac63c264c0862481192405c48a00f30702262a0911fc6084039155061de"
+    },
+    {
+      "path": "context/src/accounts/vaultAccountController.ts",
+      "bytes": 9901,
+      "sha256": "eab424a93b04102fc2deb7c98bcee8ca737af3bfe4641ada70f5ad49f73ef4e1"
+    },
+    {
+      "path": "context/src/data/answerOwnershipSchema.ts",
+      "bytes": 3205,
+      "sha256": "e961ccac7565baeaa30290a9250c64892d6ea8a015b6fcf03574fcac59e8f36f"
+    },
+    {
+      "path": "context/src/data/databaseInterface.ts",
+      "bytes": 384,
+      "sha256": "67c1ec830340cbe5b83347a4832988f4f9a02369823892c039df3d7d8f5cdf63"
+    },
+    {
+      "path": "context/src/data/feedbackRevealSchema.ts",
+      "bytes": 400,
+      "sha256": "d40e3071cf841628e24a2c3ad7723e4dcad3239ac404a85853042624d107e201"
+    },
+    {
+      "path": "context/src/data/migrations.ts",
+      "bytes": 9610,
+      "sha256": "f87ebf9fc365d1a2431391b89cdc73bf7cc27b99ffc84d2ab0832c4713c4710d"
+    },
+    {
+      "path": "context/src/data/qualitySignalSchema.ts",
+      "bytes": 2031,
+      "sha256": "466a388d38f54d26e28b22068d63a1b2da9cc94b0ae11f562b03bb1dac2bb73f"
+    },
+    {
+      "path": "context/src/data/recallAnalysisSchema.ts",
+      "bytes": 2248,
+      "sha256": "431e378e4a0fdaee4e01c8820f34167487fb0b0b517a3af3c6714b69926ec355"
+    },
+    {
+      "path": "context/src/data/schema.ts",
+      "bytes": 6476,
+      "sha256": "1c9e9d362a299e590d02b62b70ff4da4ae6087717aa3af5560d4c2eb90c6593e"
+    },
+    {
+      "path": "context/tests/accounts/fixture.ts",
+      "bytes": 4433,
+      "sha256": "9e09e3408d0d06e27ad657ec85b25babb804b3754a7f0d46de5ce1dbf3937f01"
+    },
+    {
+      "path": "context/tests/helpers/offlineValidation.cjs",
+      "bytes": 990,
+      "sha256": "ca066fe891591688a54fa65e14cc45ece7ea2875a5affcea44e2abbe4a7c6da9"
+    },
+    {
+      "path": "context/tests/helpers/recallFixture.ts",
+      "bytes": 2621,
+      "sha256": "6f457ec34400856a7ba317e3643ee6d9aecd12fca9a1270752d48426c189d4d7"
+    },
+    {
+      "path": "source/android/app/src/main/java/com/justspeak/app/LearningArchiveCipher.java",
+      "bytes": 2087,
+      "sha256": "3da53a8e12453bfd07b8a629b15614e5d390f038a3617629b45988ce96dd6788"
+    },
+    {
+      "path": "source/android/app/src/main/java/com/justspeak/app/LearningTransferAudioStage.java",
+      "bytes": 1212,
+      "sha256": "2bbb2dfec6bd0e0d4575ff8c8e0d10acdc7536b73cf07a0452d607f5a130ad8f"
+    },
+    {
+      "path": "source/android/app/src/main/java/com/justspeak/app/LearningTransferModule.kt",
+      "bytes": 17826,
+      "sha256": "b147221be009c18a1c275e6b7a4258ae06d1df3fa5da89d259097b0ef00c513f"
+    },
+    {
+      "path": "source/android/app/src/main/java/com/justspeak/app/QuestionSpeechPackage.kt",
+      "bytes": 732,
+      "sha256": "f7351a2e3ea3bf5285da24432588962e17e326240def380569ba7cf9e54361f0"
+    },
+    {
+      "path": "source/scripts/renderLearningTransferUiSynthetic.cjs",
+      "bytes": 5937,
+      "sha256": "955922dab44b26bba498504ec407ee9f510ad031d3a66c0e08c7f733f1d310cd"
+    },
+    {
+      "path": "source/src/accounts/AccountAppBoundary.tsx",
+      "bytes": 4370,
+      "sha256": "dc840a21c3cd49e1ec3001bd880acc3479cc74fa0133fd92a3e7851c031ed22e"
+    },
+    {
+      "path": "source/src/accounts/learningTransfer.ts",
+      "bytes": 11950,
+      "sha256": "7d7b5bfc86b2c62a4d858de51b996badfc974b136a6bc4e5f726583d9b4efeae"
+    },
+    {
+      "path": "source/src/accounts/learningTransferService.ts",
+      "bytes": 3940,
+      "sha256": "e127dfa8b4b740c936ac4aa638e562dd1e5d630d129a235a10ea7db88a810c16"
+    },
+    {
+      "path": "source/src/accounts/localVaultCoordinator.ts",
+      "bytes": 6396,
+      "sha256": "e15840ab47d6e61f395b3a7b29f5fa95a7b8ef8b9557d965a8061a311050a062"
+    },
+    {
+      "path": "source/src/data/scopedLearningRepository.ts",
+      "bytes": 31711,
+      "sha256": "8719d8ca82741918227b3d47762bd71424b4afc5a002da0d0071974524567553"
+    },
+    {
+      "path": "source/src/features/settings/LearningTransferSection.tsx",
+      "bytes": 4992,
+      "sha256": "d68e33584fd2106cf648f7c7464cb3d12b53e6bdc24f9db012aabde1a3780621"
+    },
+    {
+      "path": "source/tests/accounts/learningTransfer.test.ts",
+      "bytes": 10261,
+      "sha256": "9f9aacd0388c3cb25b32bed62d8c17b61f54a91b21697c27c0b2bac5cb3d8936"
+    },
+    {
+      "path": "source/tests/accounts/learningTransferService.test.ts",
+      "bytes": 6874,
+      "sha256": "5d6d11311ff0fba2abc6dd80f6168aff1c25e45585f881b8b1620aafeefd9f20"
+    },
+    {
+      "path": "source/tests/native/LearningTransferNativeCheck.java",
+      "bytes": 5846,
+      "sha256": "8dfd5bf79444bc3f5df7243ce2accc546e4c17ec9c1d9efe4bf775c11efadb13"
+    },
+    {
+      "path": "verification/learning-transfer-summary.json",
+      "bytes": 5124,
+      "sha256": "12dd267d95fdb44c3436e62477946ee2d097f9206250056ba42da5d33e8f94c2"
+    },
+    {
+      "path": "verification/report-sanitized.md",
+      "bytes": 10526,
+      "sha256": "aba3fd1138ba34bc620839f43c0c014787f290da3ca74f95ed59ccb37f78451e"
+    }
+  ]
+}
