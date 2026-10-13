@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Text,View} from 'react-native';
 import {ActionButton,PageScroll,Screen,ui} from '../../ui/primitives';
-import {audioTransferSizeStatus,readLearningMetadata} from '../../accounts/learningMetadata';
+import {audioTransferSizeStatus,readLearningMetadata,REFERENCE_ISSUES} from '../../accounts/learningMetadata';
 import type {LearningMetadata} from '../../accounts/learningMetadata';
 import {learningMetadataDiagnostic} from '../../accounts/learningMetadataDiagnostics';
 import type {MetadataDiagnostic} from '../../accounts/learningMetadataDiagnostics';
@@ -16,6 +16,7 @@ export function LearningMetadataNumbers({value}:{value:LearningMetadata}){
     <Text style={ui.body}>참조 녹음: {value.referencedAssets}개 · 확인된 파일: {value.referencedAudio.files}개</Text>
     <Text style={ui.body}>참조 녹음 합계: {value.referencedAudio.totalBytes} bytes · 최대: {value.referencedAudio.maxFileBytes} bytes</Text>
     <Text style={ui.body}>참조 파일 누락: {value.referencedAudio.missing}개 · 안전하게 확인 불가: {value.referencedAudio.unsafe}개</Text>
+    {value.referenceIssues?REFERENCE_ISSUES.filter(code=>value.referenceIssues![code]>0).map(code=><Text key={code} testID={`reference-issue-${code}`} style={ui.muted}>참조 판정 · {['ASSET_MISSING','URI_MISSING','URI_INVALID','PATH_TRAVERSAL','OUTSIDE_ALLOWED_ROOT'].includes(code)?'REFERENCES':'REFERENCED_AUDIO'} · {code}: {value.referenceIssues![code]}개</Text>):value.referencedAudio.unsafe>0?<Text style={ui.muted}>이전 집계 형식에는 세부 판정 코드가 없어요. 확인 불가 건수의 원인은 미확인입니다.</Text>:null}
     <Text style={ui.body}>녹음 폴더 전체: {value.storedAudio.files}개 · 합계: {value.storedAudio.totalBytes} bytes · 최대: {value.storedAudio.maxFileBytes} bytes</Text>
     <Text style={ui.body}>폴더 파일 누락: {value.storedAudio.missing}개 · 안전하게 확인 불가: {value.storedAudio.unsafe}개</Text>
     <Text style={ui.muted}>{status==='unknown'?'전송 크기 한도 충족 여부를 확인할 수 없어요.':status==='exceeds'?'참조 녹음이 현재 전송 크기 한도를 넘어요.':'확인한 참조 녹음 크기는 현재 한도 안이에요.'} 파일당 8 MiB, 합계 12 MiB, 1,024개 기준이며 전체 백업 가능 여부나 복원 성공을 보장하지 않아요.</Text>

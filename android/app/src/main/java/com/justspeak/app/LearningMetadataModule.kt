@@ -57,7 +57,11 @@ class LearningMetadataModule(private val context: ReactApplicationContext) : Rea
   @android.annotation.TargetApi(35)
   private fun inspectExisting(d: LearningMetadataDiagnostics.Context): WritableMap {
     d.step(Stage.DB_PATH)
-    val files=context.filesDir.canonicalFile
+    val declaredFiles=context.filesDir.absoluteFile
+    val files=declaredFiles.canonicalFile
+    val declaredStat=stat(declaredFiles) ?: fail(d,Code.PATH_UNSAFE)
+    if(!OsConstants.S_ISDIR(declaredStat.st_mode)||OsConstants.S_ISLNK(declaredStat.st_mode)||declaredStat.st_uid!=Process.myUid()) fail(d,Code.PATH_UNSAFE)
+    val referencePaths=try {LearningMetadataReferencePaths(declaredFiles,files) {it.canonicalFile}} catch(e: IllegalStateException) {fail(d,Code.PATH_UNSAFE)}
     val dbFile=File(files,"SQLite/just_speak_v1.db")
     // Do not create directories, initialize schema, or open the ownership registry.
     val dbStat=stat(dbFile) ?: fail(d,Code.DB_MISSING)
@@ -71,7 +75,7 @@ class LearningMetadataModule(private val context: ReactApplicationContext) : Rea
       override fun list(directory: File): Array<File> = directory.listFiles() ?: fail(d,Code.DIRECTORY_UNREADABLE)
       override fun canonical(file: File): File = file.canonicalFile
     },Process.myUid().toLong(),roots.toTypedArray())
-    val referenceFiles=mutableListOf<File?>();var references=0L
+    val referenceFiles=mutableListOf<LearningMetadataReferencePaths.Result>();var references=0L
     val counts=Arguments.createMap()
     var profiles=0L;var families=0L;var vocabulary:Long?=null
     // Android's default corruption handler can delete an existing database,
@@ -105,15 +109,13 @@ class LearningMetadataModule(private val context: ReactApplicationContext) : Rea
         db.rawQuery(LearningMetadataQueries.REFERENCES,null).use { cursor ->
           while(cursor.moveToNext()) {
             if(++references > 20000) fail(d,Code.INVENTORY_LIMIT)
-            val uri=if(cursor.isNull(0)) null else Uri.parse(cursor.getString(0))
-            if(uri==null || uri.scheme!="file" || !uri.authority.isNullOrEmpty() || uri.query!=null || uri.fragment!=null || uri.path==null) {referenceFiles.add(null);continue}
-            val original=File(uri.path!!).absoluteFile
-            // Normalize only the platform's own /data/data alias, not arbitrary symlinks.
-            val alias="/data/data/${context.packageName}/files/"
-            val file=if(original.path.startsWith(alias)) File(files,original.path.removePrefix(alias)) else original
-            val root=roots.firstOrNull { file.path.startsWith(it.path+File.separator) }
-            if(root==null || file.path.contains("/../") || file.path.contains("/./")) {referenceFiles.add(null);continue}
-            referenceFiles.add(file)
+            if(cursor.getInt(1)!=0) {referenceFiles.add(LearningMetadataReferencePaths.rejected(LearningMetadataFiles.Reason.ASSET_MISSING));continue}
+            if(cursor.isNull(0)) {referenceFiles.add(LearningMetadataReferencePaths.rejected(LearningMetadataFiles.Reason.URI_MISSING));continue}
+            val uri=Uri.parse(cursor.getString(0))
+            if(uri.scheme!="file" || !uri.authority.isNullOrEmpty() || uri.query!=null || uri.fragment!=null || uri.path==null) {
+              referenceFiles.add(LearningMetadataReferencePaths.rejected(LearningMetadataFiles.Reason.URI_INVALID));continue
+            }
+            referenceFiles.add(referencePaths.resolve(uri.path))
           }
         }
       } catch(e: Exception) {primary=e;throw e} finally {
@@ -122,7 +124,7 @@ class LearningMetadataModule(private val context: ReactApplicationContext) : Rea
       }
     }
     d.step(Stage.REFERENCED_AUDIO)
-    val referenced=inventory.referenced(referenceFiles)
+    val referenced=inventory.referencedResolved(referenceFiles)
     d.step(Stage.STORED_AUDIO)
     val stored=inventory.stored()
     d.step(Stage.OUTPUT)
@@ -130,6 +132,7 @@ class LearningMetadataModule(private val context: ReactApplicationContext) : Rea
       putInt("schema",8);putMap("counts",counts);putDouble("noteProfiles",profiles.toDouble());putDouble("noteFamilies",families.toDouble())
       if(vocabulary==null) putNull("wordbook") else putDouble("wordbook",vocabulary!!.toDouble())
       putDouble("referencedAssets",references.toDouble());putMap("referencedAudio",referenced.map());putMap("storedAudio",stored.map())
+      putMap("referenceIssues",Arguments.createMap().apply {for(reason in LearningMetadataFiles.Reason.values()) putDouble(reason.name,(referenced.reasons[reason]?:0L).toDouble())})
     }
   }
   private fun code(error: Exception): Code = when(error) {

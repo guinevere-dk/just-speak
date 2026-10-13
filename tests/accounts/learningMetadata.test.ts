@@ -1,7 +1,7 @@
 import {readFileSync,mkdtempSync,rmSync} from 'fs';
 import {join} from 'path';import {tmpdir} from 'os';
 import Database from 'better-sqlite3';
-import {METADATA_TABLES,validateLearningMetadata,metadataPreviewAllowed,metadataPreviewRequested,readLearningMetadata,audioTransferSizeStatus} from '../../src/accounts/learningMetadata';
+import {METADATA_TABLES,REFERENCE_ISSUES,validateLearningMetadata,metadataPreviewAllowed,metadataPreviewRequested,readLearningMetadata,audioTransferSizeStatus} from '../../src/accounts/learningMetadata';
 const mockNative:any={AppBuildInfo:{localLearningMetadataPreviewEnabled:true,isDebugBuild:true,developmentAccountVaultEnabled:true,developmentGoogleAuthEnabled:true,developmentAccountCanaryEnabled:true},LearningMetadata:{inspect:jest.fn()}};
 jest.mock('react-native',()=>({Platform:{OS:'android'},NativeModules:mockNative}));
 const fixture=()=>({schema:8,counts:Object.fromEntries(METADATA_TABLES.map(t=>[t,t==='user_question_notes'?3:0])),noteProfiles:2,noteFamilies:3,wordbook:4,referencedAssets:1,referencedAudio:{files:1,totalBytes:123,maxFileBytes:123,missing:0,unsafe:0},storedAudio:{files:2,totalBytes:789,maxFileBytes:666,missing:0,unsafe:0}});
@@ -11,6 +11,17 @@ test('bridge has no arguments and exposes only closed numeric aggregates',async(
 });
 test('inconsistent numeric snapshots are rejected before display',()=>{
   for(const v of [{...fixture(),noteProfiles:4},{...fixture(),noteFamilies:4},{...fixture(),referencedAssets:2},{...fixture(),referencedAudio:{...fixture().referencedAudio,missing:1}},{...fixture(),storedAudio:{...fixture().storedAudio,maxFileBytes:0}}])expect(()=>validateLearningMetadata(v)).toThrow('METADATA_UNAVAILABLE');
+});
+test('reason counters are closed numeric bins, sum to unsafe, and legacy unknown reasons remain unknown',()=>{
+  const f={...fixture(),referencedAssets:2,referencedAudio:{...fixture().referencedAudio,unsafe:1}};
+  validateLearningMetadata(f);expect(f).not.toHaveProperty('referenceIssues');expect(audioTransferSizeStatus(f)).toBe('unknown');
+  const reasons=Object.fromEntries(REFERENCE_ISSUES.map(code=>[code,code==='OUTSIDE_ALLOWED_ROOT'?1:0]));
+  validateLearningMetadata({...f,referenceIssues:reasons});
+  for(const values of [{...reasons,path:'private'},{...reasons,OUTSIDE_ALLOWED_ROOT:2},{...reasons,OUTSIDE_ALLOWED_ROOT:-1},{...reasons,OUTSIDE_ALLOWED_ROOT:'private'}])expect(()=>validateLearningMetadata({...f,referenceIssues:values})).toThrow();
+});
+test('native reason vocabulary matches the closed JS bins without dynamic filenames or freeform messages',()=>{
+  const java=readFileSync('android/app/src/main/java/com/justspeak/app/LearningMetadataFiles.java','utf8');
+  const reasons=java.match(/enum Reason \{ ([A-Z_, ]+) \}/)![1].split(',').map(v=>v.trim());expect(reasons).toEqual([...REFERENCE_ISSUES]);
 });
 test('preview opt-in and permission gate are exact booleans; release and partial config stay closed',async()=>{
   const flags=mockNative.AppBuildInfo;
@@ -47,6 +58,7 @@ test('actual native aggregate SQL reads existing SQLite without modifying schema
     ro.exec('BEGIN DEFERRED');
     expect(ro.prepare(sql('VOCABULARY')).pluck().get()).toBe(3);
     expect(ro.prepare(sql('REFERENCES')).pluck().all().sort()).toEqual([null,'file:///synthetic/a'].sort());
+    expect(ro.prepare(sql('REFERENCES')).all()).toEqual(expect.arrayContaining([{file_uri:null,asset_missing:1},{file_uri:'file:///synthetic/a',asset_missing:0}]));
     expect(ro.prepare('SELECT COUNT(DISTINCT user_id) FROM user_question_notes').pluck().get()).toBe(2);
     expect(()=>ro.exec('UPDATE user_question_notes SET user_id="other"')).toThrow();ro.exec('ROLLBACK');
   }finally{ro.close();expect(readFileSync(path)).toEqual(before);rmSync(root,{recursive:true,force:true});}
