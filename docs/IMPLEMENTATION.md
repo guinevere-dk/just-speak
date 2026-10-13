@@ -1,5 +1,9 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## Flip5 reference normalization verified — 2026-10-13
+
+Source5437d24/runtime3a417ee: full143/1671 PASS/2 skips/0 FAIL; typecheck/Debug build PASS. One approved identical-signer/permissions update and one aggregate succeeded, installed APK hashd87e9a04… confirmed. Previous note7/submission7/SQLwordbook18/folder30/sum9850755/max2185178 unchanged. References21 now all confirmed, missing0/unsafe0/all12 reason bins0, sum6151975/max1758587bytes: within audio8MiB/12MiB/1024 caps. No raw paths/content/voice/registry/auth/backup/restore/remote changes; audio-cap proof is not full restore/preservation proof. [Actual verification](VERORY_FLIP5_REFERENCE_UPDATE_2026-10-13.md).
+
 ## Source-only reference policy investigation — 2026-10-13
 
 Source3a417ee: reproduced old21-unsafe/30-physical fixture via asymmetric alias processing; normalized only current Context bases with canonical identity proof and unchanged roots/UID/link checks. Added12 pathless numeric reason bins; actual21 cause remains unknown, registry remains excluded, 30vs21 is not data-loss proof. Related5/36 PASS, Java6+9, TypeScript/native compile PASS. No device/APK/aggregate/auth/data/remote operations. [Investigation and minimal next boundary](VERORY_REFERENCE_POLICY_INVESTIGATION_2026-10-13.md).

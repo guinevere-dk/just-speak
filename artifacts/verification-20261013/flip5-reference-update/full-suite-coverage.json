@@ -1,0 +1,717 @@
+[
+  {
+    "file": "tests/accounts/accountAiGateway.test.ts",
+    "passed": 14,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/accountCommerceClient.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/accountDevelopment.test.ts",
+    "passed": 4,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/accountCanaryHostPreflight.test.ts",
+    "passed": 4,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/accountAiResults.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/accountFormUi.test.ts",
+    "passed": 5,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/accountIntegration.test.ts",
+    "passed": 21,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/accountServerConnection.test.ts",
+    "passed": 21,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/accountServiceParticipation.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/authProvider.test.ts",
+    "passed": 25,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/canaryAllStatesBoundary.test.ts",
+    "passed": 6,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/canaryConnectionUi.test.ts",
+    "passed": 2,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/entrypointCoverage.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/existingGatewayCanaryEndpoint.test.ts",
+    "passed": 2,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/developmentCanaryEndpoint.test.ts",
+    "passed": 2,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/firebaseTokenVerifier.test.ts",
+    "passed": 64,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/firebaseAndroidClientConfig.test.ts",
+    "passed": 33,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/learningMetadata.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/learningMetadataDiagnostics.test.ts",
+    "passed": 6,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/internalPlayCanaryAccess.test.ts",
+    "passed": 5,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/learningTransferBackupOnly.test.ts",
+    "passed": 6,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/localVault.test.ts",
+    "passed": 17,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/learningTransfer.test.ts",
+    "passed": 8,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/learningTransferService.test.ts",
+    "passed": 10,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/localPracticeAllowancePolicy.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/nativeVaultAdapters.test.ts",
+    "passed": 14,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/offlineLearningMetadataUi.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/nativeVaultRecordingRealScope.test.ts",
+    "passed": 1,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/nodeVaultMarkerDurability.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/nativeVaultLifecycleSource.test.ts",
+    "passed": 1,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/serverAccountStore.test.ts",
+    "passed": 51,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/scopedLearning.test.ts",
+    "passed": 14,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/serverAccountExchange.test.ts",
+    "passed": 15,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/serverAccountClient.test.ts",
+    "passed": 13,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/scopedPipeline.test.ts",
+    "passed": 4,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/benchmarkReadiness.test.ts",
+    "passed": 47,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/contracts.test.ts",
+    "passed": 44,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/audioCaptureHarness.test.ts",
+    "passed": 17,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/audioRecordingOptions.test.ts",
+    "passed": 4,
+    "skipped": 0
+  },
+  {
+    "file": "tests/accounts/stagingAccountEndpoint.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/humanReviewWorkflow.test.ts",
+    "passed": 26,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/durableAudioExport.test.ts",
+    "passed": 8,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/localApiEnv.test.ts",
+    "passed": 10,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/modelEvidenceLedger.test.ts",
+    "passed": 10,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/fixtures.test.ts",
+    "passed": 5,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/stage1Runner.test.ts",
+    "passed": 80,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/stage2ApprovalGate.test.ts",
+    "passed": 9,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/qwenRetest.test.ts",
+    "passed": 8,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/providerCapability.test.ts",
+    "passed": 3,
+    "skipped": 2
+  },
+  {
+    "file": "tests/ai-quality/stage1CorpusIsolation.test.ts",
+    "passed": 6,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/stage2Runner.test.ts",
+    "passed": 20,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/stage2Design.test.ts",
+    "passed": 24,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/targetedRetestPrep.test.ts",
+    "passed": 14,
+    "skipped": 0
+  },
+  {
+    "file": "tests/ai-quality/transcripts.test.ts",
+    "passed": 4,
+    "skipped": 0
+  },
+  {
+    "file": "tests/aiContract.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/answerLearning.test.ts",
+    "passed": 16,
+    "skipped": 0
+  },
+  {
+    "file": "tests/anchoredCoaching09H.test.ts",
+    "passed": 11,
+    "skipped": 0
+  },
+  {
+    "file": "tests/atomicFeedback09D.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/answerFamilyGroups.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/appVersion.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/audioPlaybackPreparation.test.ts",
+    "passed": 14,
+    "skipped": 0
+  },
+  {
+    "file": "tests/closedBetaE2E.test.ts",
+    "passed": 2,
+    "skipped": 0
+  },
+  {
+    "file": "tests/betaFreshProfile.test.ts",
+    "passed": 1,
+    "skipped": 0
+  },
+  {
+    "file": "tests/betaMicrophonePermission.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/branding.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/commerce/foundation.test.ts",
+    "passed": 34,
+    "skipped": 0
+  },
+  {
+    "file": "tests/commerce/accountBillingIntegration.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/commerce/billingLifecycle.test.ts",
+    "passed": 19,
+    "skipped": 0
+  },
+  {
+    "file": "tests/commerce/allowanceLedger.test.ts",
+    "passed": 20,
+    "skipped": 0
+  },
+  {
+    "file": "tests/commerce/billingRoutes.test.ts",
+    "passed": 12,
+    "skipped": 0
+  },
+  {
+    "file": "tests/commerce/resultReceipt.test.ts",
+    "passed": 25,
+    "skipped": 0
+  },
+  {
+    "file": "tests/commerce/subscriptionService.test.ts",
+    "passed": 30,
+    "skipped": 0
+  },
+  {
+    "file": "tests/commerce/subscriptionClient.test.ts",
+    "passed": 18,
+    "skipped": 0
+  },
+  {
+    "file": "tests/commerce/sqliteRepository.test.ts",
+    "passed": 20,
+    "skipped": 0
+  },
+  {
+    "file": "tests/commerce/playPublisher.test.ts",
+    "passed": 35,
+    "skipped": 0
+  },
+  {
+    "file": "tests/feedbackAndPracticeUx.test.ts",
+    "passed": 21,
+    "skipped": 0
+  },
+  {
+    "file": "tests/databaseMigration.test.ts",
+    "passed": 2,
+    "skipped": 0
+  },
+  {
+    "file": "tests/feedbackCoaching.test.ts",
+    "passed": 18,
+    "skipped": 0
+  },
+  {
+    "file": "tests/feedbackReveal09D.test.ts",
+    "passed": 5,
+    "skipped": 0
+  },
+  {
+    "file": "tests/commerce/subscriptionUi.test.ts",
+    "passed": 11,
+    "skipped": 0
+  },
+  {
+    "file": "tests/learningPipelineSlice.test.ts",
+    "passed": 20,
+    "skipped": 0
+  },
+  {
+    "file": "tests/homeEntryFlow.test.ts",
+    "passed": 9,
+    "skipped": 0
+  },
+  {
+    "file": "tests/fileStorageAndReconciliation.test.ts",
+    "passed": 4,
+    "skipped": 0
+  },
+  {
+    "file": "tests/feedbackRevealPolish09E.test.ts",
+    "passed": 11,
+    "skipped": 0
+  },
+  {
+    "file": "tests/helpers/tempPath.test.ts",
+    "passed": 2,
+    "skipped": 0
+  },
+  {
+    "file": "tests/notePlayback.test.ts",
+    "passed": 15,
+    "skipped": 0
+  },
+  {
+    "file": "tests/qualitySignalFoundation.test.ts",
+    "passed": 6,
+    "skipped": 0
+  },
+  {
+    "file": "tests/prompt09D.test.ts",
+    "passed": 8,
+    "skipped": 0
+  },
+  {
+    "file": "tests/practiceRules.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/qualitySignalUx09D.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/questionDiscoveryApp.test.ts",
+    "passed": 13,
+    "skipped": 0
+  },
+  {
+    "file": "tests/questionCatalogScale.test.ts",
+    "passed": 9,
+    "skipped": 0
+  },
+  {
+    "file": "tests/questionDiscovery.test.ts",
+    "passed": 16,
+    "skipped": 0
+  },
+  {
+    "file": "tests/questionAudio.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/questionCatalog.test.ts",
+    "passed": 18,
+    "skipped": 0
+  },
+  {
+    "file": "tests/questionFamilyInvariant.test.ts",
+    "passed": 8,
+    "skipped": 0
+  },
+  {
+    "file": "tests/readingPracticeLoop.test.ts",
+    "passed": 5,
+    "skipped": 0
+  },
+  {
+    "file": "tests/questionDiscoveryState.test.ts",
+    "passed": 11,
+    "skipped": 0
+  },
+  {
+    "file": "tests/questionSpeechCancellation.test.ts",
+    "passed": 5,
+    "skipped": 0
+  },
+  {
+    "file": "tests/questionDiscoveryScreen.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/recallSpeakingLoop.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/recordingDraft.test.ts",
+    "passed": 21,
+    "skipped": 0
+  },
+  {
+    "file": "tests/recallAnalysisLoop.test.ts",
+    "passed": 17,
+    "skipped": 0
+  },
+  {
+    "file": "tests/recallAnalysisMigration.test.ts",
+    "passed": 2,
+    "skipped": 0
+  },
+  {
+    "file": "tests/recallGateway.test.ts",
+    "passed": 8,
+    "skipped": 0
+  },
+  {
+    "file": "tests/security/aiDataDisclosure.test.ts",
+    "passed": 21,
+    "skipped": 0
+  },
+  {
+    "file": "tests/repertoireQuality09E.test.ts",
+    "passed": 11,
+    "skipped": 0
+  },
+  {
+    "file": "tests/security/betaActivationClient.test.ts",
+    "passed": 9,
+    "skipped": 0
+  },
+  {
+    "file": "tests/responsiveUi.test.ts",
+    "passed": 10,
+    "skipped": 0
+  },
+  {
+    "file": "tests/security/androidSigning.test.ts",
+    "passed": 10,
+    "skipped": 0
+  },
+  {
+    "file": "tests/security/secretBoundary.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/security/betaClient.test.ts",
+    "passed": 5,
+    "skipped": 0
+  },
+  {
+    "file": "tests/security/internalPlayBuildWrapper.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/security/playBootstrapClient.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/security/gatewayEndpointConfig.test.ts",
+    "passed": 12,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/betaGateway.test.ts",
+    "passed": 16,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/answerGenerationDiagnostics.test.ts",
+    "passed": 16,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/betaActivation.test.ts",
+    "passed": 4,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/appLinks.test.ts",
+    "passed": 6,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/accountCanaryRuntime.test.ts",
+    "passed": 4,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/closedBeta09A.test.ts",
+    "passed": 17,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/betaUpstreamTelemetry.test.ts",
+    "passed": 14,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/costEventReconciliation.test.ts",
+    "passed": 11,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/blindFeedbackComparison08H.test.ts",
+    "passed": 8,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/betaProvisioning.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/costTelemetry.test.ts",
+    "passed": 21,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/costMonitor.test.ts",
+    "passed": 15,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/costTimeline.test.ts",
+    "passed": 13,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/freeOnlyStagingRuntime.test.ts",
+    "passed": 4,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/costLedgerSummary.test.ts",
+    "passed": 1,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/gatewayDeployment.test.ts",
+    "passed": 5,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/playIntegrityBootstrap.test.ts",
+    "passed": 13,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/practiceAnalysisDiagnostics.test.ts",
+    "passed": 12,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/qualitySignalStore.test.ts",
+    "passed": 8,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/multipartParser.test.ts",
+    "passed": 2,
+    "skipped": 0
+  },
+  {
+    "file": "tests/sqliteSchema.test.ts",
+    "passed": 12,
+    "skipped": 0
+  },
+  {
+    "file": "tests/topicPreferences.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/speakingHostedReveal09G.test.ts",
+    "passed": 7,
+    "skipped": 0
+  },
+  {
+    "file": "tests/server/responsesDataMinimization.test.ts",
+    "passed": 3,
+    "skipped": 0
+  },
+  {
+    "file": "tests/speakingSubmission.test.ts",
+    "passed": 2,
+    "skipped": 0
+  },
+  {
+    "file": "tests/usedLearnedExpressionsContract.test.ts",
+    "passed": 13,
+    "skipped": 0
+  },
+  {
+    "file": "tests/uxCleanup.test.ts",
+    "passed": 6,
+    "skipped": 0
+  },
+  {
+    "file": "tests/transcriptPreview09I.test.ts",
+    "passed": 9,
+    "skipped": 0
+  }
+]

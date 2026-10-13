@@ -1,0 +1,118 @@
+{
+  "sourceRevision": "5437d240ca555cf2bf28b9f8b50d44ecc97e3f80",
+  "runtimeCodeRevision": "3a417ee02d7846ddf58d555f402ead316cb05673",
+  "branch": "codex/metadata-reference-policy",
+  "approval": "One corrected same-signer update and one numeric/reason-bin aggregate explicitly authorized",
+  "apk": {
+    "sha256": "d87e9a0439c0c875d9b2943b87db4660474bdde6b167d16e32c0d209824dbd91",
+    "bytes": 60622751,
+    "signerSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "installedPublicBaseHashMatches": true,
+    "beforeHash": "13880ecfc6e188f83a2c0de19ef1a086df9e91f12d5619cc237aab84f10a58f2",
+    "permissionsIdentical": true,
+    "allowedRootsAndDataScopeUnchanged": true
+  },
+  "device": {
+    "serial": "R3CW70K1F9N",
+    "model": "SM-F731N",
+    "sdk": 36,
+    "versionCode": 32,
+    "versionName": "1.0.0-beta.5-dev.canary.1",
+    "appIdBefore": 10351,
+    "appIdAfter": 10351,
+    "firstInstallTimeDeviceBefore": "2026-09-18 14:50:41",
+    "firstInstallTimeDeviceAfter": "2026-09-18 14:50:41",
+    "lastUpdateTimeDeviceBefore": "2026-10-13 20:49:34",
+    "lastUpdateTimeDeviceAfter": "2026-10-13 21:46:19",
+    "launch": "COLD",
+    "launchTimeMs": 616
+  },
+  "operations": {
+    "updateAttempts": 1,
+    "installResult": "Success",
+    "installExitCode": 0,
+    "inspectTaps": 1,
+    "additionalAggregates": 0,
+    "normalAppContinuation": 0,
+    "loginTokenRefreshNewCredential": 0,
+    "backupExportRestore": 0,
+    "movementDeletion": 0,
+    "audioContentReadsHashesPlayback": 0,
+    "aiOrServerChanges": 0,
+    "push": 0,
+    "externalCacheDiagnosticExecution": 0
+  },
+  "result": {
+    "aggregation": "SUCCESS",
+    "previous": {
+      "noteRows": 7,
+      "submittedRows": 7,
+      "wordbookSql": 18,
+      "storedFiles": 30,
+      "storedTotalBytes": 9850755,
+      "storedMaxBytes": 2185178,
+      "referencedAssets": 21,
+      "confirmedReferencedFiles": 0,
+      "referenceUnsafe": 21
+    },
+    "current": {
+      "profilesWithNotes": 1,
+      "profileFamilyGroups": 7,
+      "noteRows": 7,
+      "submittedRows": 7,
+      "wordbookSql": 18,
+      "referencedAssets": 21,
+      "confirmedReferencedFiles": 21,
+      "referencedTotalBytes": 6151975,
+      "referencedMaxBytes": 1758587,
+      "referenceMissing": 0,
+      "referenceUnsafe": 0,
+      "storedFiles": 30,
+      "storedTotalBytes": 9850755,
+      "storedMaxBytes": 2185178,
+      "storedMissing": 0,
+      "storedUnsafe": 0
+    },
+    "comparisonUnitsUnchanged": true,
+    "referenceSafetyResolved": true,
+    "reasonBins": {
+      "ASSET_MISSING": 0,
+      "URI_MISSING": 0,
+      "URI_INVALID": 0,
+      "PATH_TRAVERSAL": 0,
+      "OUTSIDE_ALLOWED_ROOT": 0,
+      "DUPLICATE_REFERENCE": 0,
+      "ROOT_INVALID": 0,
+      "OWNER_MISMATCH": 0,
+      "SYMBOLIC_LINK": 0,
+      "NOT_REGULAR": 0,
+      "HARD_LINK": 0,
+      "CANONICAL_MISMATCH": 0
+    },
+    "reasonEvidence": "unsafe total0 plus validated nonnegative bins with exact sum0 and no positive reason UI lines; fixed deployed source emits all12 bins",
+    "audioCapFit": "WITHIN",
+    "caps": {
+      "maxFiles": 1024,
+      "maxPerFileBytes": 8388608,
+      "maxTotalBytes": 12582912
+    }
+  },
+  "validation": {
+    "suites": 143,
+    "passed": 1671,
+    "skipped": 2,
+    "failed": 0,
+    "coverageExact": true,
+    "typecheck": "PASS",
+    "debugApkBuild": "PASS",
+    "javaReferenceAndStatChecks": 15
+  },
+  "limitations": [
+    "Counts/sums/max are the same as the previous approved aggregate, not a row-by-row or voice-byte/hash preservation proof.",
+    "30 folder files and21 references are different populations; no user file is designated lost or deleted.",
+    "Audio caps pass only; logical JSON size/free space/account authorization/backup durability/restorability remain unverified.",
+    "No raw original path, record content, voice or registry was observed; no packet-level network trace collected.",
+    "No screenshot retry; actual initial/result UI XML saved."
+  ],
+  "releaseGate": "2/5"
+}
