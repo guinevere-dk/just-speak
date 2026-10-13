@@ -1,5 +1,9 @@
 # IMPLEMENTATION.md — ‘그냥 말해’ P0 기술 구현 명세
 
+## Flip5 offline metadata APK update — 2026-10-13
+
+Explicit11:05UTC approval accepted missing pre-install aggregates. Same-signer/same-permissions v31→v32 `install -r` SUCCESS; unchanged appId/first-install time. Cold offline screen and one inspect tap verified; generic metadata-unavailable returned, so real counts/total/max/cap-fit remain unknown. No retry/normal app/auth/cache helper/backup/playback/delete/remote changes. Package evidence is not full data-preservation proof. [Report](VERORY_OFFLINE_LEARNING_METADATA_2026-10-13.md).
+
 ## Offline numeric preview before account restore — 2026-10-13
 
 Debug-only source `5ac80cd`, test-path follow-up `6b6357a`: cold entry defers normal app/auth/registry imports until explicit continuation. Numeric bridge uses fixed existing DB8 readonly SQL and audio lstat/list, distinguishes missing/unsafe/permission failure, and disables default corruption deletion. All142 listed suites /1661 PASS /2 intentional skips /0 FAIL after updating three existing source assertion paths; TypeScript, native policy9, same-signer Debug APK and Release opt-in guard PASS. No device calls or installation; real counts/cap fit and revised installation approval pending. Three synthetic HTML layouts; screenshot browser runtime unavailable. Release2/5 and LIVE unchanged. [Report](VERORY_OFFLINE_LEARNING_METADATA_2026-10-13.md).

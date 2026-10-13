@@ -1,0 +1,82 @@
+{
+  "approval": {
+    "timeUTC": "2026-10-13 11:05 UTC",
+    "userReply": "응 괜찮아. 진행해",
+    "scope": "same-signer data-preserving update despite missing pre-install aggregate baseline; app-internal offline numeric inspection only"
+  },
+  "device": {
+    "serial": "R3CW70K1F9N",
+    "model": "SM-F731N",
+    "sdk": 36
+  },
+  "apk": {
+    "source": "5ac80cddb5eeff859bf93c24038cc80708d5cb43",
+    "sha256": "94597ed1da8603bb16efbb3b8177bc06d2da600e07c50d4bea5408e401ce25ed",
+    "signerSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "matchesInstalledBefore": true,
+    "newRequestedPermissions": 0,
+    "requestedPermissionsEqual": true
+  },
+  "before": {
+    "versionCode": 31,
+    "versionName": "1.0.0-beta.5-dev.ui.1",
+    "appId": 10351,
+    "firstInstallTimeDevice": "2026-09-18 14:50:41",
+    "lastUpdateTimeDevice": "2026-10-12 00:15:24"
+  },
+  "install": {
+    "method": "adb install -r",
+    "attempts": 1,
+    "exitCode": 0,
+    "output": "Success",
+    "uninstall": false,
+    "reset": false
+  },
+  "after": {
+    "versionCode": 32,
+    "versionName": "1.0.0-beta.5-dev.canary.1",
+    "appId": 10351,
+    "firstInstallTimeDevice": "2026-09-18 14:50:41",
+    "lastUpdateTimeDevice": "2026-10-13 20:09:02",
+    "identityAndFirstInstallUnchanged": true
+  },
+  "ui": {
+    "launchState": "COLD",
+    "activity": "com.justspeak.app/.MainActivity",
+    "totalTimeMs": 862,
+    "firstScreen": "offline-metadata-screen",
+    "explicitInspectTaps": 1,
+    "result": "metadata-unavailable",
+    "message": "기존 자료의 숫자를 확인하지 못했어요. 접근 제한이나 지원하지 않는 DB는 0으로 표시하지 않아요.",
+    "rawCause": "NOT_EXPOSED_BY_BRIDGE_OR_UI",
+    "permissionDenialConfirmed": false,
+    "retried": false,
+    "normalAppContinuation": false,
+    "stoppedOnUnavailable": true,
+    "evidence": "before-ui.xml and result-ui.xml; static aggregate page only, no learning content"
+  },
+  "realMetadata": {
+    "noteRows": null,
+    "wordbook": null,
+    "referencedFiles": null,
+    "totalBytes": null,
+    "maxFileBytes": null,
+    "capFit": "UNVERIFIED",
+    "preservationCountComparison": "UNAVAILABLE_PRE_INSTALL_BASELINE"
+  },
+  "prohibitedActions": {
+    "externalCacheDiagnosticExecution": 0,
+    "normalAppEntry": 0,
+    "loginOrCredentialRefreshRequests": 0,
+    "backupOrRestore": 0,
+    "audioReadsOrPlayback": 0,
+    "dataDeletionOrMove": 0,
+    "paidAiOrPayment": 0,
+    "remoteChanges": 0
+  },
+  "limitations": [
+    "Successful package update and unchanged appId/first-install time do not establish all learning rows/audio bytes are unchanged.",
+    "UI generic failure does not distinguish schema, filesystem, SQLite, JSON-function, permission or bridge validation failure. No cause is inferred and no diagnostic retry was attempted.",
+    "No intentional network/auth path was entered; no packet-level network trace was collected."
+  ]
+}
