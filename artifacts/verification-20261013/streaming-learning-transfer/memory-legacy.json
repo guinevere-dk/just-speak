@@ -1,0 +1,149 @@
+{
+  "sourceRevision": "dd113997db3decb4127e0e6f099176758ce53b82",
+  "result": [
+    {
+      "fixtureBaselineUsedBytes": 10153000,
+      "audioCount": 2,
+      "logicalJsonBytes": 4194304,
+      "metric": "sampled used heap and explicit-GC retained checkpoints; neither RSS nor reserved heap; excludes JS/Android bridge",
+      "audioBytes": 12582912,
+      "vm": "OpenJDK 64-Bit Server VM",
+      "format": "legacy_v1",
+      "runtime": "21.0.11+10-LTS",
+      "phases": [
+        {
+          "phase": "fixture_baseline_after_warmup_gc",
+          "committedHeapBytes": 41943040,
+          "usedBytes": 10153000,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "export_frame_created",
+          "usedBeforeGcBytes": 431241336,
+          "committedHeapBytes": 122683392,
+          "sampledUsedPeakBytes": 431241336,
+          "postGcUsedBytes": 32243720,
+          "postGcDeltaFromFixtureBytes": 22090720,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "encrypted_pending_picker_plain_released",
+          "usedBeforeGcBytes": 76814528,
+          "committedHeapBytes": 115343360,
+          "sampledUsedPeakBytes": 76290240,
+          "postGcUsedBytes": 32246232,
+          "postGcDeltaFromFixtureBytes": 22093232,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "decrypted_before_parse",
+          "usedBeforeGcBytes": 78387704,
+          "committedHeapBytes": 115343360,
+          "sampledUsedPeakBytes": 77863416,
+          "postGcUsedBytes": 32247184,
+          "postGcDeltaFromFixtureBytes": 22094184,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "opened_base64_frame_plain_released",
+          "usedBeforeGcBytes": 209415920,
+          "committedHeapBytes": 188743680,
+          "sampledUsedPeakBytes": 308319664,
+          "postGcUsedBytes": 53253368,
+          "postGcDeltaFromFixtureBytes": 43100368,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "materialize_prevalidation",
+          "usedBeforeGcBytes": 76852520,
+          "committedHeapBytes": 188743680,
+          "sampledUsedPeakBytes": 97821976,
+          "postGcUsedBytes": 53253976,
+          "postGcDeltaFromFixtureBytes": 43100976,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "one_audio_decoded",
+          "usedBeforeGcBytes": 97820520,
+          "committedHeapBytes": 188743680,
+          "sampledUsedPeakBytes": 97820520,
+          "postGcUsedBytes": 62691776,
+          "postGcDeltaFromFixtureBytes": 52538776,
+          "maxHeapBytes": 536870912
+        }
+      ]
+    },
+    {
+      "fixtureBaselineUsedBytes": 10256576,
+      "audioCount": 1024,
+      "logicalJsonBytes": 4194304,
+      "metric": "sampled used heap and explicit-GC retained checkpoints; neither RSS nor reserved heap; excludes JS/Android bridge",
+      "audioBytes": 12582912,
+      "vm": "OpenJDK 64-Bit Server VM",
+      "format": "legacy_v1",
+      "runtime": "21.0.11+10-LTS",
+      "phases": [
+        {
+          "phase": "fixture_baseline_after_warmup_gc",
+          "committedHeapBytes": 41943040,
+          "usedBytes": 10256576,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "export_frame_created",
+          "usedBeforeGcBytes": 341833808,
+          "committedHeapBytes": 119537664,
+          "sampledUsedPeakBytes": 341833808,
+          "postGcUsedBytes": 32355976,
+          "postGcDeltaFromFixtureBytes": 22099400,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "encrypted_pending_picker_plain_released",
+          "usedBeforeGcBytes": 76929256,
+          "committedHeapBytes": 115343360,
+          "sampledUsedPeakBytes": 76929256,
+          "postGcUsedBytes": 32358048,
+          "postGcDeltaFromFixtureBytes": 22101472,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "decrypted_before_parse",
+          "usedBeforeGcBytes": 87179160,
+          "committedHeapBytes": 119537664,
+          "sampledUsedPeakBytes": 87179160,
+          "postGcUsedBytes": 32359192,
+          "postGcDeltaFromFixtureBytes": 22102616,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "opened_base64_frame_plain_released",
+          "usedBeforeGcBytes": 90570608,
+          "committedHeapBytes": 192937984,
+          "sampledUsedPeakBytes": 177066808,
+          "postGcUsedBytes": 55398968,
+          "postGcDeltaFromFixtureBytes": 45142392,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "materialize_prevalidation",
+          "usedBeforeGcBytes": 165534296,
+          "committedHeapBytes": 192937984,
+          "sampledUsedPeakBytes": 165501512,
+          "postGcUsedBytes": 55399576,
+          "postGcDeltaFromFixtureBytes": 45143000,
+          "maxHeapBytes": 536870912
+        },
+        {
+          "phase": "one_audio_decoded",
+          "usedBeforeGcBytes": 55923864,
+          "committedHeapBytes": 192937984,
+          "sampledUsedPeakBytes": 55923864,
+          "postGcUsedBytes": 55412496,
+          "postGcDeltaFromFixtureBytes": 45155920,
+          "maxHeapBytes": 536870912
+        }
+      ]
+    }
+  ]
+}

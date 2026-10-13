@@ -1,0 +1,26 @@
+{
+  "sourceRevision": "dd113997db3decb4127e0e6f099176758ce53b82",
+  "result": {
+    "checks": [
+      "multi_chunk_round_trip",
+      "fresh_salt_nonce_on_every_export",
+      "wrong_password",
+      "authenticated_header",
+      "data_tag",
+      "authenticated_final_tag",
+      "missing_final_record",
+      "truncated_body",
+      "bytes_after_final",
+      "reordered_chunks",
+      "invalid_length_-1",
+      "invalid_length_65537",
+      "unpublished_v1_explicitly_unsupported",
+      "plaintext_cap_before_overflow_write",
+      "raw_audio_archive_round_trip",
+      "foreign_encrypted_metadata_owner",
+      "audio_hash_footer",
+      "trailing_plaintext"
+    ],
+    "passed": 18
+  }
+}

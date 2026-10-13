@@ -1,5 +1,7 @@
 # Backup-only recovery and fixed-source review — 2026-10-13
 
+**Preserved v1 candidate:** current development is the isolated [streaming v2 candidate](VERORY_STREAMING_LEARNING_TRANSFER_2026-10-13.md). No actual user-data transfer is authorized; v1 imports are unsupported by v2. This report/source/builds remain audit evidence.
+
 Production/test source: `04258176d5eaa958be8bf75864d75cfc9821668e`, local branch `codex/local-learning-transfer`. The independent original review remains pinned to `5d0201484d52287c704aa2106eb1f85710b4919d`. This follow-up supersedes the 5d02014 candidate for use; its source, review ZIP and frozen builds are retained for audit. Existing e892272 internal previews and LIVE are preserved. No device or actual user-data operation occurred.
 
 ## Independent review and fixes

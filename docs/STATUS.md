@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## Streaming learning transfer and memory attribution — 2026-10-13
+
+Source `dd113997db3decb4127e0e6f099176758ce53b82`, new local branch `codex/local-learning-transfer-streaming`; previous branch/source/builds preserved. VRYTR2 uses64KiB GCM chunks, authenticated final+EOF before metadata/publication/DB, raw audio and private quarantine; ownership/path/journal/atomic receipt safeguards remain. Old503MiB was sampled used heap including fixture/uncollected objects, not RSS/reserved/live restore RAM. V1 retained delta41-43MiB; v2 controlled delta7.1-7.4MiB. Three 4MiBJSON input shapes up to12MiB/1024assets pass96MiB JVM; large scoped DB restore holds native state through commit. No phone memory guarantee. TypeScript,140 suites/1651 PASS/2 skips, native format18 and legacy9+7, Debug/unsigned internal builds PASS. Temporary12MiB cap unchanged; real data fit/Flip5 QA and release gate2/5 remain unresolved. No actual data/device/grant/push/Play/LIVE action. [Report and evidence](VERORY_STREAMING_LEARNING_TRANSFER_2026-10-13.md).
+
 ## Backup-only recovery and fixed-source review — 2026-10-13
 
 Source `04258176d5eaa958be8bf75864d75cfc9821668e` supersedes 5d02014: actual recorder audio/m4a now restores; SAF export synchronizes before success. Independent fixed-5d review found P1/P2, and follow-up confirmed both code causes fixed. Synthetic backup alone with source ENOENT/read attempts0 passes3 integrations, full DB+registry reopen, duplicate suppression, foreign/corrupt denial and interrupted retry. Full split coverage140 suites/1648 PASS/2 intentional skips/0 FAIL; TypeScript PASS. Local JVM boundary peak up to502.62MiB under512MiB; not Flip5/ART and not OOM safety. Temporary12MiB cap and actual-user fit remain unverified. Actual device/data/migration/publication and release gate2/5 remain unchanged. Old5d artifacts retained but superseded. [Evidence and remaining gates](VERORY_BACKUP_ONLY_RECOVERY_2026-10-13.md).

@@ -1,0 +1,572 @@
+{
+  "sourceRevision": "dd113997db3decb4127e0e6f099176758ce53b82",
+  "branch": "codex/local-learning-transfer-streaming",
+  "preservedPreviousBranch": {
+    "name": "codex/local-learning-transfer",
+    "head": "e7ebd5afb7784b37304d46e7b5fcadd8e6352ca6",
+    "productionSource": "04258176d5eaa958be8bf75864d75cfc9821668e"
+  },
+  "localOnly": true,
+  "memoryInterpretation": {
+    "originalPeakUsedHeapBytes": 527033480,
+    "originalBaselineUsedHeapBytes": 77510784,
+    "originalMetric": "Runtime.totalMemory - freeMemory, sampled used JVM heap; includes fixture, runtime and unreclaimed allocations; non-atomic reads",
+    "notReservedCommittedHeapRssOrPhoneMemory": true,
+    "notActualAdditionalLiveRestoreHeap": true,
+    "oldControlledPostGcRetainedDeltaMiB": "opened Base64 frame about41-43; one8MiB decoded about50",
+    "legacyRuns": [
+      {
+        "fixtureBaselineUsedBytes": 10153000,
+        "audioCount": 2,
+        "logicalJsonBytes": 4194304,
+        "metric": "sampled used heap and explicit-GC retained checkpoints; neither RSS nor reserved heap; excludes JS/Android bridge",
+        "audioBytes": 12582912,
+        "vm": "OpenJDK 64-Bit Server VM",
+        "format": "legacy_v1",
+        "runtime": "21.0.11+10-LTS",
+        "phases": [
+          {
+            "phase": "fixture_baseline_after_warmup_gc",
+            "committedHeapBytes": 41943040,
+            "usedBytes": 10153000,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "export_frame_created",
+            "usedBeforeGcBytes": 431241336,
+            "committedHeapBytes": 122683392,
+            "sampledUsedPeakBytes": 431241336,
+            "postGcUsedBytes": 32243720,
+            "postGcDeltaFromFixtureBytes": 22090720,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "encrypted_pending_picker_plain_released",
+            "usedBeforeGcBytes": 76814528,
+            "committedHeapBytes": 115343360,
+            "sampledUsedPeakBytes": 76290240,
+            "postGcUsedBytes": 32246232,
+            "postGcDeltaFromFixtureBytes": 22093232,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "decrypted_before_parse",
+            "usedBeforeGcBytes": 78387704,
+            "committedHeapBytes": 115343360,
+            "sampledUsedPeakBytes": 77863416,
+            "postGcUsedBytes": 32247184,
+            "postGcDeltaFromFixtureBytes": 22094184,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "opened_base64_frame_plain_released",
+            "usedBeforeGcBytes": 209415920,
+            "committedHeapBytes": 188743680,
+            "sampledUsedPeakBytes": 308319664,
+            "postGcUsedBytes": 53253368,
+            "postGcDeltaFromFixtureBytes": 43100368,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "materialize_prevalidation",
+            "usedBeforeGcBytes": 76852520,
+            "committedHeapBytes": 188743680,
+            "sampledUsedPeakBytes": 97821976,
+            "postGcUsedBytes": 53253976,
+            "postGcDeltaFromFixtureBytes": 43100976,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "one_audio_decoded",
+            "usedBeforeGcBytes": 97820520,
+            "committedHeapBytes": 188743680,
+            "sampledUsedPeakBytes": 97820520,
+            "postGcUsedBytes": 62691776,
+            "postGcDeltaFromFixtureBytes": 52538776,
+            "maxHeapBytes": 536870912
+          }
+        ]
+      },
+      {
+        "fixtureBaselineUsedBytes": 10256576,
+        "audioCount": 1024,
+        "logicalJsonBytes": 4194304,
+        "metric": "sampled used heap and explicit-GC retained checkpoints; neither RSS nor reserved heap; excludes JS/Android bridge",
+        "audioBytes": 12582912,
+        "vm": "OpenJDK 64-Bit Server VM",
+        "format": "legacy_v1",
+        "runtime": "21.0.11+10-LTS",
+        "phases": [
+          {
+            "phase": "fixture_baseline_after_warmup_gc",
+            "committedHeapBytes": 41943040,
+            "usedBytes": 10256576,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "export_frame_created",
+            "usedBeforeGcBytes": 341833808,
+            "committedHeapBytes": 119537664,
+            "sampledUsedPeakBytes": 341833808,
+            "postGcUsedBytes": 32355976,
+            "postGcDeltaFromFixtureBytes": 22099400,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "encrypted_pending_picker_plain_released",
+            "usedBeforeGcBytes": 76929256,
+            "committedHeapBytes": 115343360,
+            "sampledUsedPeakBytes": 76929256,
+            "postGcUsedBytes": 32358048,
+            "postGcDeltaFromFixtureBytes": 22101472,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "decrypted_before_parse",
+            "usedBeforeGcBytes": 87179160,
+            "committedHeapBytes": 119537664,
+            "sampledUsedPeakBytes": 87179160,
+            "postGcUsedBytes": 32359192,
+            "postGcDeltaFromFixtureBytes": 22102616,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "opened_base64_frame_plain_released",
+            "usedBeforeGcBytes": 90570608,
+            "committedHeapBytes": 192937984,
+            "sampledUsedPeakBytes": 177066808,
+            "postGcUsedBytes": 55398968,
+            "postGcDeltaFromFixtureBytes": 45142392,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "materialize_prevalidation",
+            "usedBeforeGcBytes": 165534296,
+            "committedHeapBytes": 192937984,
+            "sampledUsedPeakBytes": 165501512,
+            "postGcUsedBytes": 55399576,
+            "postGcDeltaFromFixtureBytes": 45143000,
+            "maxHeapBytes": 536870912
+          },
+          {
+            "phase": "one_audio_decoded",
+            "usedBeforeGcBytes": 55923864,
+            "committedHeapBytes": 192937984,
+            "sampledUsedPeakBytes": 55923864,
+            "postGcUsedBytes": 55412496,
+            "postGcDeltaFromFixtureBytes": 45155920,
+            "maxHeapBytes": 536870912
+          }
+        ]
+      }
+    ],
+    "streamingRuns": [
+      {
+        "uninterruptedSampledPeakUsedHeapBytes": 89421400,
+        "chunkBytes": 65536,
+        "ciphertextBytes": 5244660,
+        "format": "streaming_v2",
+        "runtime": "local JVM, not Android/Flip5; JS bridge/SQLite not measured here",
+        "sampledPeakDeltaFromFixtureBytes": 78130192,
+        "fixtureBaselineUsedHeapBytes": 11291208,
+        "postGcRetainedUsedBytes": 18712328,
+        "gcInsideTransfer": false,
+        "postGcRetainedDeltaFromFixtureBytes": 7421120,
+        "heapMaxBytes": 100663296,
+        "audioCount": 2,
+        "logicalJsonBytes": 4194304,
+        "audioBytes": 1048576,
+        "plaintextBytes": 5242990,
+        "passed": true,
+        "phases": [
+          {
+            "phase": "fixture_baseline",
+            "committedHeapBytes": 38797312,
+            "usedHeapBytes": 11291208,
+            "sampledUsedPeakBytes": 11815496,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "stream_export_complete",
+            "committedHeapBytes": 81788928,
+            "usedHeapBytes": 19968232,
+            "sampledUsedPeakBytes": 78376240,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "final_authenticated_quarantine",
+            "committedHeapBytes": 81788928,
+            "usedHeapBytes": 41988328,
+            "sampledUsedPeakBytes": 78376240,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "all_archive_hashes_validated",
+            "committedHeapBytes": 97517568,
+            "usedHeapBytes": 41887680,
+            "sampledUsedPeakBytes": 89421400,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "all_audio_stream_staged",
+            "committedHeapBytes": 97517568,
+            "usedHeapBytes": 41887680,
+            "sampledUsedPeakBytes": 89421400,
+            "maxHeapBytes": 100663296
+          }
+        ]
+      },
+      {
+        "uninterruptedSampledPeakUsedHeapBytes": 79439720,
+        "chunkBytes": 65536,
+        "ciphertextBytes": 16782516,
+        "format": "streaming_v2",
+        "runtime": "local JVM, not Android/Flip5; JS bridge/SQLite not measured here",
+        "sampledPeakDeltaFromFixtureBytes": 68147864,
+        "fixtureBaselineUsedHeapBytes": 11291856,
+        "postGcRetainedUsedBytes": 18720784,
+        "gcInsideTransfer": false,
+        "postGcRetainedDeltaFromFixtureBytes": 7428928,
+        "heapMaxBytes": 100663296,
+        "audioCount": 2,
+        "logicalJsonBytes": 4194304,
+        "audioBytes": 12582912,
+        "plaintextBytes": 16777326,
+        "passed": true,
+        "phases": [
+          {
+            "phase": "fixture_baseline",
+            "committedHeapBytes": 35651584,
+            "usedHeapBytes": 11291856,
+            "sampledUsedPeakBytes": 11805672,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "stream_export_complete",
+            "committedHeapBytes": 81788928,
+            "usedHeapBytes": 44099488,
+            "sampledUsedPeakBytes": 79439720,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "final_authenticated_quarantine",
+            "committedHeapBytes": 81788928,
+            "usedHeapBytes": 38773232,
+            "sampledUsedPeakBytes": 79439720,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "all_archive_hashes_validated",
+            "committedHeapBytes": 81788928,
+            "usedHeapBytes": 41953760,
+            "sampledUsedPeakBytes": 79439720,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "all_audio_stream_staged",
+            "committedHeapBytes": 81788928,
+            "usedHeapBytes": 41953760,
+            "sampledUsedPeakBytes": 79439720,
+            "maxHeapBytes": 100663296
+          }
+        ]
+      },
+      {
+        "uninterruptedSampledPeakUsedHeapBytes": 85999480,
+        "chunkBytes": 65536,
+        "ciphertextBytes": 16833534,
+        "format": "streaming_v2",
+        "runtime": "local JVM, not Android/Flip5; JS bridge/SQLite not measured here",
+        "sampledPeakDeltaFromFixtureBytes": 74611032,
+        "fixtureBaselineUsedHeapBytes": 11388448,
+        "postGcRetainedUsedBytes": 19178288,
+        "gcInsideTransfer": false,
+        "postGcRetainedDeltaFromFixtureBytes": 7789840,
+        "heapMaxBytes": 100663296,
+        "audioCount": 1024,
+        "logicalJsonBytes": 4194304,
+        "audioBytes": 12582912,
+        "plaintextBytes": 16828344,
+        "passed": true,
+        "phases": [
+          {
+            "phase": "fixture_baseline",
+            "committedHeapBytes": 38797312,
+            "usedHeapBytes": 11388448,
+            "sampledUsedPeakBytes": 11708808,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "stream_export_complete",
+            "committedHeapBytes": 88080384,
+            "usedHeapBytes": 49139248,
+            "sampledUsedPeakBytes": 81880048,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "final_authenticated_quarantine",
+            "committedHeapBytes": 88080384,
+            "usedHeapBytes": 47383512,
+            "sampledUsedPeakBytes": 81880048,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "all_archive_hashes_validated",
+            "committedHeapBytes": 88080384,
+            "usedHeapBytes": 44121864,
+            "sampledUsedPeakBytes": 81880048,
+            "maxHeapBytes": 100663296
+          },
+          {
+            "phase": "all_audio_stream_staged",
+            "committedHeapBytes": 89128960,
+            "usedHeapBytes": 69603848,
+            "sampledUsedPeakBytes": 85999480,
+            "maxHeapBytes": 100663296
+          }
+        ]
+      }
+    ],
+    "samplingIntervalMs": 1,
+    "heapLimitV2MiB": 96,
+    "forcedUtf16": true,
+    "gcInsideTransfer": false,
+    "gcOnlyBeforeBaselineAndAfterOperationsForAttribution": true,
+    "oomSuccessCatch": false,
+    "notUniversalWorstCaseBound": true,
+    "notArtFlip5Measurement": true,
+    "rssAndSqliteNativeMemoryNotMeasured": true,
+    "streamingProfileAdapter": "real generated JVM files and shared production stage; journal completion callback is synthetic/no-op; Android journal/Os/fsync is separate platform QA"
+  },
+  "largeDbOverlap": {
+    "synthetic": true,
+    "nativeOpenedHeldAcrossDbCommit": true,
+    "sourceReadAttempts": 0,
+    "audioBytes": 12582912,
+    "logicalJsonUtf8Bytes": 3675477,
+    "native": {
+      "gcInsideTransfer": false,
+      "nativeOpenedHeldAcrossDbCommit": true,
+      "heapMaxBytes": 134217728,
+      "postOperationUsedBytes": 43515904,
+      "postGcOnlyAfterDbCommit": true,
+      "postGcRetainedDeltaFromBaselineBytes": 7217640,
+      "peakDeltaFromBaselineBytes": 88147848,
+      "fixtureBaselineUsedHeapBytes": 3078264,
+      "sampledPeakUsedHeapBytes": 91226112,
+      "postGcRetainedUsedBytes": 10295904,
+      "sourceReadAttempts": 0
+    },
+    "node": {
+      "metric": "sampled Node used heap delta from explicit-GC fixture baseline; includes retained Jest/runtime and measurement probes; neither exact live allocation nor Android JS/RSS; SQLite native memory not measured",
+      "baselineGcAvailable": true,
+      "gcInsideTransfer": false,
+      "sqlBoundarySamples": true,
+      "assertionHashAllocationsOutsideMeasurement": true,
+      "postOperationUsedHeapBytes": 497609904,
+      "postGcRetainedHeapUsedBytes": 463929152,
+      "postGcRetainedDeltaFromFixtureBytes": 7109928,
+      "baselineHeapUsedBytes": 456819224,
+      "sampledPeakHeapUsedBytes": 546607248,
+      "additionalSampledHeapBytes": 89788024,
+      "additionalExternalBytes": 0,
+      "samplingIntervalMs": 5
+    },
+    "platform": "fake SDK/SAF/Os; actual shared streaming Java and scoped SQLite"
+  },
+  "verification": {
+    "typecheck": "PASS",
+    "relatedSuites": 3,
+    "relatedPassed": 24,
+    "backupOnlySuiteCases": 6,
+    "sharedFormatChecks": {
+      "checks": [
+        "multi_chunk_round_trip",
+        "fresh_salt_nonce_on_every_export",
+        "wrong_password",
+        "authenticated_header",
+        "data_tag",
+        "authenticated_final_tag",
+        "missing_final_record",
+        "truncated_body",
+        "bytes_after_final",
+        "reordered_chunks",
+        "invalid_length_-1",
+        "invalid_length_65537",
+        "unpublished_v1_explicitly_unsupported",
+        "plaintext_cap_before_overflow_write",
+        "raw_audio_archive_round_trip",
+        "foreign_encrypted_metadata_owner",
+        "audio_hash_footer",
+        "trailing_plaintext"
+      ],
+      "passed": 18
+    },
+    "legacyCipherChecks": 9,
+    "legacyStageChecks": 7,
+    "full": {
+      "sourceRevision": "dd113997db3decb4127e0e6f099176758ce53b82",
+      "method": "all listed suites in fresh five-suite Node processes; expose-gc only for synthetic measurement fixture baseline/end, never inside transfer; wrapper uses fake inputs and PowerShell7",
+      "listed": 140,
+      "covered": 140,
+      "coverageExact": true,
+      "suites": 140,
+      "passed": 1651,
+      "skipped": 2,
+      "failed": 0,
+      "failures": []
+    },
+    "debugBuild": "PASS in45s",
+    "unsignedInternalBuild": "PASS in64s",
+    "syntheticUi": "prior source-derived three captures retained; no UI change; no real device captures"
+  },
+  "format": {
+    "enclosing": "VRYTR2",
+    "logical": "format1/schema8",
+    "cipher": "AES256GCM per64KiB chunk, authenticated header/index/length/final flag, final record + EOF required",
+    "kdf": "PBKDF2HmacSHA256,210000,256bit",
+    "headerBytes": 30,
+    "saltBytes": 16,
+    "noncePrefixBytes": 8,
+    "indexBytes": 4,
+    "chunkBytes": 65536,
+    "v1Importer": "explicitly unsupported; unpublished candidate had no actual user backup in this work",
+    "rawAudioNoBase64": true,
+    "wholeFileAuthenticatedBeforeMetadataPreflightPublicationDbCommit": true,
+    "quarantineOnlyBeforeFinalAuthentication": true,
+    "freshEncryptionHeaderOnRetry": true
+  },
+  "limits": {
+    "perAudioMiB": 8,
+    "totalAudioMiB": 12,
+    "audioCount": 1024,
+    "logicalJsonUtf8MiB": 4,
+    "plaintextMiB": 24,
+    "ciphertextMaxBytes": 25173554,
+    "nativeFreeSpaceGateMiB": 80,
+    "actualUserDataFit": "unverified; cap remains temporary; no truncation or lowering"
+  },
+  "independentReview": {
+    "designAndStreamingCode": "no confirmed new cryptographic/data loss/account-mixing defect",
+    "teardownP2": "late executor rejection after invalidate; fixed by shared closed/rejection/busy/Promise/password/generated-file cleanup helper; reviewer confirmed code cause fixed",
+    "actualAndroidTeardown": "unverified"
+  },
+  "nativeMetadata": {
+    "package": "com.justspeak.app",
+    "versionCode": 32,
+    "debugVersion": "1.0.0-beta.5-dev.canary.1",
+    "internalVersion": "1.0.0-beta.5-dev.canary.1.internal-play.preview",
+    "abi": "arm64-v8a",
+    "minSdk": 24,
+    "featureRequiresSdk": 26,
+    "targetSdk": 36,
+    "debugCertificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "debugMatchesApprovedPriorSigner": true,
+    "internalSigning": "unsigned; expected apksigner exit1",
+    "consoleVersionCollisionConfirmed": false
+  },
+  "artifacts": [
+    {
+      "path": ".local-beta/learning-transfer-streaming/dd113997db3decb4127e0e6f099176758ce53b82/VERORY_dd11399_debug.apk",
+      "bytes": 60609491,
+      "sha256": "52ada31fed55a6521640910ad35986920cac8e3190496780dc7f7d9935e43994",
+      "privateFileNameScan": "PASS (filename only, not proof about every byte)",
+      "bundledUiMarkers": {
+        "transfer-export": true,
+        "transfer-verify": true,
+        "transfer-import": true,
+        "verifyImportSources": true
+      },
+      "nativeCompiledMarkers": {
+        "LearningTransferModule": true,
+        "LearningStreamingCipher": true,
+        "LearningStreamingArchive": true,
+        "LearningStreamingAudioStage": true,
+        "audio/m4a": true
+      }
+    },
+    {
+      "path": ".local-beta/learning-transfer-streaming/dd113997db3decb4127e0e6f099176758ce53b82/VERORY_dd11399_unsigned_internal.aab",
+      "bytes": 25776380,
+      "sha256": "359db6f996f01b6919de438b6774b1b06bffcd9ab0c4eeccb531d057961f6f96",
+      "privateFileNameScan": "PASS (filename only, not proof about every byte)",
+      "bundledUiMarkers": {
+        "transfer-export": true,
+        "transfer-verify": true,
+        "transfer-import": true,
+        "verifyImportSources": true
+      },
+      "nativeCompiledMarkers": {
+        "LearningTransferModule": true,
+        "LearningStreamingCipher": true,
+        "LearningStreamingArchive": true,
+        "LearningStreamingAudioStage": true,
+        "audio/m4a": true
+      }
+    },
+    {
+      "path": ".local-beta/learning-transfer-streaming/dd113997db3decb4127e0e6f099176758ce53b82/VERORY_dd11399_unsigned_internal.apk",
+      "bytes": 34888056,
+      "sha256": "ecb0a651b282b689152eff6d7de6234ef1c1b8c25104deaf59286438e2243c6c",
+      "privateFileNameScan": "PASS (filename only, not proof about every byte)",
+      "bundledUiMarkers": {
+        "transfer-export": true,
+        "transfer-verify": true,
+        "transfer-import": true,
+        "verifyImportSources": true
+      },
+      "nativeCompiledMarkers": {
+        "LearningTransferModule": true,
+        "LearningStreamingCipher": true,
+        "LearningStreamingArchive": true,
+        "LearningStreamingAudioStage": true,
+        "audio/m4a": true
+      }
+    }
+  ],
+  "preservedArtifacts": [
+    {
+      "path": ".local-beta/learning-transfer/5d0201484d52287c704aa2106eb1f85710b4919d/VERORY-debug-code32-5d02014.apk",
+      "sha256": "7dd56bb8dab6625893712d89d616973000709d8408ad57f86b674aceb2edb33e"
+    },
+    {
+      "path": ".local-beta/learning-transfer/5d0201484d52287c704aa2106eb1f85710b4919d/VERORY-internal-code32-unconfirmed-5d02014.aab",
+      "sha256": "959414eae20d7da451eeb31f5008adb812222368643dc9c9e3272a15d48b407e"
+    },
+    {
+      "path": ".local-beta/learning-transfer/5d0201484d52287c704aa2106eb1f85710b4919d/VERORY-internal-code32-unconfirmed-5d02014.apk",
+      "sha256": "854e0299c9af958ce4946247fb275c734acf6bc29dbf365f75d1fe08c750a7cc"
+    },
+    {
+      "path": ".local-beta/learning-transfer/04258176d5eaa958be8bf75864d75cfc9821668e/VERORY_0425817_debug.apk",
+      "sha256": "c84c69cb8de188ca9fe33a76695079b5356465b5c795899d8fb9f97f771575f6"
+    },
+    {
+      "path": ".local-beta/learning-transfer/04258176d5eaa958be8bf75864d75cfc9821668e/VERORY_0425817_unsigned_internal.aab",
+      "sha256": "87ff5853354339e6eebb731abe31c49b06a905ecadfc4b96ee4a456b6e6b28db"
+    },
+    {
+      "path": ".local-beta/learning-transfer/04258176d5eaa958be8bf75864d75cfc9821668e/VERORY_0425817_unsigned_internal.apk",
+      "sha256": "78643ed33eb2ab013c336f8fd482c1dc404b3d1ab9265a2e701e29e9fa123214"
+    }
+  ],
+  "policyDiffFrom042Empty": true,
+  "boundaries": {
+    "actualUserLearningDataReadCopyRestoreDelete": 0,
+    "deviceInstallUninstallReset": 0,
+    "actualAuthPaymentPaidAiVoiceUpload": 0,
+    "newActualCredentialsGrantPermissions": 0,
+    "pushMergePlayPublishLiveDeploy": 0,
+    "libraryUpload": 0,
+    "releaseGate": "2/5 unchanged"
+  },
+  "remaining": [
+    "actual Flip5/ART memory, SAF durable sync/picker/restart/playback/disk interruption and real record completeness QA",
+    "actual user sizes against temporary12MiB limit; no data migration with candidate now",
+    "explicit user-data/storage/password/device authorization",
+    "approved restore-capable Play target and Console-confirmed version/same-account login",
+    "strict own-install proof/real SDK verifier/Play billing and deployment/publication approval",
+    "private crash residue/cleanup retention QA",
+    "Library prior preparation block preserved without retry/bypass/upload"
+  ]
+}

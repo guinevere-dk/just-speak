@@ -1,0 +1,829 @@
+diff --git a/android/app/src/main/java/com/justspeak/app/LearningStreamingArchive.java b/android/app/src/main/java/com/justspeak/app/LearningStreamingArchive.java
+new file mode 100644
+index 0000000..02b9f7a
+--- /dev/null
++++ b/android/app/src/main/java/com/justspeak/app/LearningStreamingArchive.java
+@@ -0,0 +1,76 @@
++package com.justspeak.app;
++import java.io.*;
++import java.nio.charset.StandardCharsets;
++import java.security.*;
++import java.util.*;
++import org.json.*;
++
++/** Bounded logical JSON plus raw, streamed audio. No Base64 or whole file array.
++ * open() may only receive the completely authenticated quarantine plaintext. */
++public final class LearningStreamingArchive {
++  private static final byte[] MAGIC={86,82,89,84,68,50};
++  public interface Source { InputStream open(String uri)throws Exception; }
++  public static final class Audio {
++    public final String id,mime,sha256;public final int size;public final long offset;
++    Audio(String id,String mime,int size,long offset,String hash){this.id=id;this.mime=mime;this.size=size;this.offset=offset;this.sha256=hash;}
++  }
++  public static final class Opened {
++    public final String data,digest;public final List<Audio> audio;
++    Opened(String data,String digest,List<Audio> audio){this.data=data;this.digest=digest;this.audio=Collections.unmodifiableList(audio);}
++  }
++  private static void require(boolean yes)throws IOException{if(!yes)throw new IOException("TRANSFER_INVALID");}
++  private static String hex(byte[] bytes){char[] chars=new char[bytes.length*2],alphabet="0123456789abcdef".toCharArray();for(int i=0;i<bytes.length;i++){int b=bytes[i]&255;chars[i*2]=alphabet[b>>>4];chars[i*2+1]=alphabet[b&15];}return new String(chars);}
++  private static LinkedHashMap<String,JSONObject> metadata(JSONObject data,String owner)throws Exception{
++    require(data.getInt("format")==1&&data.getInt("schema")==8&&data.getString("owner").equals(owner));
++    JSONArray rows=data.getJSONObject("rows").getJSONArray("audio_assets");require(rows.length()<=1024);long total=0;
++    LinkedHashMap<String,JSONObject> result=new LinkedHashMap<>();
++    for(int i=0;i<rows.length();i++){JSONObject row=rows.getJSONObject(i);String id=row.getString("id");long size=row.getLong("file_size_bytes");
++      require(id.matches("[A-Za-z0-9_-]{1,128}")&&!result.containsKey(id));LearningTransferArchiveCodec.extension(row.getString("mime_type"));
++      require(size>0&&size<=LearningTransferArchiveCodec.MAX_AUDIO);total+=size;require(total<=LearningTransferArchiveCodec.MAX_TOTAL_AUDIO);result.put(id,row);}
++    return result;
++  }
++  public static void write(OutputStream output,String data,String assets,String owner,Source source)throws Exception{
++    byte[] json=data.getBytes(StandardCharsets.UTF_8);require(json.length<=4*1024*1024);
++    LinkedHashMap<String,JSONObject> expected=metadata(LearningTransferArchiveCodec.json(json),owner);JSONArray entries=new JSONArray(assets);require(entries.length()==expected.size());
++    // All descriptors are checked before opening any source.
++    Set<String> ids=new HashSet<>();for(int i=0;i<entries.length();i++){JSONObject entry=entries.getJSONObject(i);String id=entry.getString("id");require(expected.containsKey(id)&&ids.add(id)&&entry.getLong("size")==expected.get(id).getLong("file_size_bytes"));}
++    DataOutputStream out=new DataOutputStream(output);out.write(MAGIC);out.writeInt(json.length);out.write(json);out.writeInt(entries.length());
++    byte[] buffer=new byte[LearningStreamingCipher.CHUNK];
++    for(int i=0;i<entries.length();i++){JSONObject entry=entries.getJSONObject(i);String id=entry.getString("id");int size=expected.get(id).getInt("file_size_bytes");byte[] name=id.getBytes(StandardCharsets.UTF_8);
++      out.writeInt(name.length);out.write(name);out.writeInt(size);MessageDigest hash=MessageDigest.getInstance("SHA-256");int remaining=size;
++      try(InputStream in=source.open(entry.getString("fileUri"))){while(remaining>0){int n=in.read(buffer,0,Math.min(buffer.length,remaining));require(n>0);out.write(buffer,0,n);hash.update(buffer,0,n);remaining-=n;}require(in.read()==-1);}
++      out.write(hash.digest());
++    }
++    Arrays.fill(buffer,(byte)0);out.flush();
++  }
++  private static final class Counting extends FilterInputStream {
++    long count;Counting(InputStream in){super(in);}
++    @Override public int read()throws IOException{int n=in.read();if(n>=0)count++;require(count<=LearningStreamingCipher.MAX_PLAIN);return n;}
++    @Override public int read(byte[] bytes,int offset,int length)throws IOException{int n=in.read(bytes,offset,length);if(n>0)count+=n;require(count<=LearningStreamingCipher.MAX_PLAIN);return n;}
++  }
++  public static Opened open(InputStream input,String owner)throws Exception{
++    MessageDigest full=MessageDigest.getInstance("SHA-256");Counting count=new Counting(new DigestInputStream(input,full));DataInputStream in=new DataInputStream(count);
++    byte[] magic=new byte[6];in.readFully(magic);require(Arrays.equals(magic,MAGIC));int length=in.readInt();require(length>0&&length<=4*1024*1024);
++    byte[] json=new byte[length];in.readFully(json);JSONObject parsed=LearningTransferArchiveCodec.json(json);LinkedHashMap<String,JSONObject> expected=metadata(parsed,owner);
++    int number=in.readInt();require(number==expected.size());List<Audio> audio=new ArrayList<>();Set<String> ids=new HashSet<>();byte[] buffer=new byte[LearningStreamingCipher.CHUNK];
++    for(int i=0;i<number;i++){int nameLength=in.readInt();require(nameLength>0&&nameLength<=128);byte[] name=new byte[nameLength];in.readFully(name);String id=new String(name,StandardCharsets.UTF_8);
++      require(id.matches("[A-Za-z0-9_-]{1,128}")&&expected.containsKey(id)&&ids.add(id));int size=in.readInt();require(size==expected.get(id).getInt("file_size_bytes"));long offset=count.count;MessageDigest hash=MessageDigest.getInstance("SHA-256");int remaining=size;
++      while(remaining>0){int n=in.read(buffer,0,Math.min(buffer.length,remaining));require(n>0);hash.update(buffer,0,n);remaining-=n;}
++      byte[] saved=new byte[32];in.readFully(saved);require(MessageDigest.isEqual(saved,hash.digest()));audio.add(new Audio(id,expected.get(id).getString("mime_type"),size,offset,hex(saved)));
++    }
++    require(in.read()==-1);Arrays.fill(buffer,(byte)0);
++    return new Opened(new String(json,StandardCharsets.UTF_8),hex(full.digest()),audio);
++  }
++  public static String digest(InputStream input,int size)throws Exception{
++    MessageDigest hash=MessageDigest.getInstance("SHA-256");byte[] buffer=new byte[LearningStreamingCipher.CHUNK];int remaining=size;
++    while(remaining>0){int n=input.read(buffer,0,Math.min(buffer.length,remaining));require(n>0);hash.update(buffer,0,n);remaining-=n;}require(input.read()==-1);Arrays.fill(buffer,(byte)0);return hex(hash.digest());
++  }
++  /** Restrict a fresh private-file stream to a validated audio's offset/length. */
++  public static InputStream slice(InputStream input,Audio audio)throws Exception{
++    long left=audio.offset;while(left>0){long n=input.skip(left);if(n<=0){require(input.read()!=-1);n=1;}left-=n;}
++    return new FilterInputStream(input){int remaining=audio.size;
++      @Override public int read()throws IOException{if(remaining==0)return -1;int n=in.read();require(n>=0);remaining--;return n;}
++      @Override public int read(byte[] bytes,int offset,int length)throws IOException{if(length==0)return 0;if(remaining==0)return -1;int n=in.read(bytes,offset,Math.min(length,remaining));require(n>0);remaining-=n;return n;}
++    };
++  }
++}
+diff --git a/android/app/src/main/java/com/justspeak/app/LearningStreamingAudioStage.java b/android/app/src/main/java/com/justspeak/app/LearningStreamingAudioStage.java
+new file mode 100644
+index 0000000..9e6b97a
+--- /dev/null
++++ b/android/app/src/main/java/com/justspeak/app/LearningStreamingAudioStage.java
+@@ -0,0 +1,18 @@
++package com.justspeak.app;
++
++/** Streaming counterpart of the original production stage state machine. */
++public final class LearningStreamingAudioStage {
++  public interface Storage {
++    boolean exists()throws Exception;
++    String digest()throws Exception;
++    String identity()throws Exception;
++    void publish()throws Exception;
++    void complete(String identity)throws Exception;
++  }
++  public static void materialize(Storage storage,String expected,String recorded)throws Exception{
++    if(!storage.exists()){if(recorded!=null)throw new Exception("TRANSFER_INVALID");storage.publish();}
++    String before=storage.identity();if(recorded!=null&&!recorded.equals(before))throw new Exception("TRANSFER_INVALID");
++    if(!expected.equals(storage.digest())||!before.equals(storage.identity()))throw new Exception("TRANSFER_INVALID");
++    if(recorded==null)storage.complete(before);
++  }
++}
+diff --git a/android/app/src/main/java/com/justspeak/app/LearningStreamingCipher.java b/android/app/src/main/java/com/justspeak/app/LearningStreamingCipher.java
+new file mode 100644
+index 0000000..4f0efa3
+--- /dev/null
++++ b/android/app/src/main/java/com/justspeak/app/LearningStreamingCipher.java
+@@ -0,0 +1,72 @@
++package com.justspeak.app;
++import java.io.*;
++import java.nio.ByteBuffer;
++import java.security.SecureRandom;
++import java.util.Arrays;
++import javax.crypto.Cipher;
++import javax.crypto.SecretKeyFactory;
++import javax.crypto.spec.*;
++
++/** VRYTR2: independently bounded GCM chunks and an authenticated final record.
++ * Decryption output is quarantine only, unusable until final record + EOF pass.
++ * No CipherInputStream: authentication failures are never swallowed. */
++public final class LearningStreamingCipher {
++  public static final int CHUNK=64*1024, MAX_PLAIN=24*1024*1024;
++  public static final int MAX_CIPHER=MAX_PLAIN+((MAX_PLAIN+CHUNK-1)/CHUNK+1)*20+30;
++  private static final byte[] MAGIC={86,82,89,84,82,50};
++  private static byte[] key(byte[] header,char[] password)throws Exception{
++    if(password.length<12||password.length>128)throw new IOException("TRANSFER_INVALID");
++    PBEKeySpec spec=new PBEKeySpec(password,Arrays.copyOfRange(header,6,22),210000,256);
++    try{return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();}finally{spec.clearPassword();}
++  }
++  private static byte[] crypt(int mode,byte[] body,int length,byte[] header,byte[] key,int index,int plainLength,boolean end)throws Exception{
++    byte[] iv=ByteBuffer.allocate(12).put(header,22,8).putInt(index).array();
++    byte[] aad=ByteBuffer.allocate(39).put(header).putInt(index).putInt(plainLength).put((byte)(end?1:0)).array();
++    Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(mode,new SecretKeySpec(key,"AES"),new GCMParameterSpec(128,iv));cipher.updateAAD(aad);
++    return cipher.doFinal(body,0,length);
++  }
++  public static final class Writer extends OutputStream {
++    private final DataOutputStream out;private final byte[] header=new byte[30],buffer=new byte[CHUNK];
++    private byte[] key;private int buffered,index;private long total;private boolean finished;
++    private Writer(OutputStream out,char[] password)throws Exception{
++      this.out=new DataOutputStream(out);new SecureRandom().nextBytes(header);System.arraycopy(MAGIC,0,header,0,6);key=key(header,password);this.out.write(header);
++    }
++    private void record(boolean end)throws IOException{
++      if(index==Integer.MAX_VALUE)throw new IOException("TRANSFER_INVALID");
++      try{byte[] encrypted=crypt(Cipher.ENCRYPT_MODE,buffer,end?0:buffered,header,key,index++,end?0:buffered,end);
++        out.writeInt(end?0:buffered);out.write(encrypted);buffered=0;
++      }catch(IOException e){throw e;}catch(Exception e){throw new IOException("TRANSFER_INVALID",e);}
++    }
++    @Override public void write(int value)throws IOException{byte[] one={(byte)value};write(one,0,1);}
++    @Override public void write(byte[] bytes,int offset,int length)throws IOException{
++      if(finished||offset<0||length<0||offset>bytes.length-length)throw new IOException("TRANSFER_INVALID");
++      if(total+length>MAX_PLAIN)throw new IOException("TRANSFER_TOO_LARGE");total+=length;
++      while(length>0){int n=Math.min(length,CHUNK-buffered);System.arraycopy(bytes,offset,buffer,buffered,n);buffered+=n;offset+=n;length-=n;if(buffered==CHUNK)record(false);}
++    }
++    /** Caller syncs and closes its owned file after this succeeds. */
++    public void finish()throws IOException{
++      if(finished)throw new IOException("TRANSFER_INVALID");
++      try{if(buffered>0)record(false);record(true);out.flush();finished=true;}finally{Arrays.fill(buffer,(byte)0);Arrays.fill(key,(byte)0);}
++    }
++    public void abort(){finished=true;Arrays.fill(buffer,(byte)0);if(key!=null)Arrays.fill(key,(byte)0);}
++    @Override public void close()throws IOException{try{if(!finished)finish();}finally{out.close();}}
++  }
++  public static Writer encrypt(OutputStream output,char[] password)throws Exception{return new Writer(output,password);}
++  public static void decrypt(InputStream input,OutputStream quarantine,char[] password)throws Exception{
++    DataInputStream in=new DataInputStream(input);byte[] header=new byte[30];in.readFully(header);
++    if(!Arrays.equals(Arrays.copyOf(header,6),MAGIC))throw new IOException("TRANSFER_UNSUPPORTED_FORMAT");
++    byte[] key=key(header,password);int index=0;long total=0,cipherBytes=30;boolean shortSeen=false;
++    try{while(true){
++      int length=in.readInt();if(length<0||length>CHUNK||index==Integer.MAX_VALUE)throw new IOException("TRANSFER_INVALID");
++      if(length>0&&shortSeen)throw new IOException("TRANSFER_INVALID");if(length>0&&length<CHUNK)shortSeen=true;
++      total+=length;if(total>MAX_PLAIN)throw new IOException("TRANSFER_TOO_LARGE");
++      cipherBytes+=length+20;if(cipherBytes>MAX_CIPHER)throw new IOException("TRANSFER_TOO_LARGE");
++      byte[] encrypted=new byte[length+16];in.readFully(encrypted);
++      byte[] plain=crypt(Cipher.DECRYPT_MODE,encrypted,encrypted.length,header,key,index++,length,length==0);
++      try{if(plain.length!=length)throw new IOException("TRANSFER_INVALID");
++        if(length==0){if(in.read()!=-1)throw new IOException("TRANSFER_INVALID");quarantine.flush();return;}
++        quarantine.write(plain);
++      }finally{Arrays.fill(plain,(byte)0);}
++    }}finally{Arrays.fill(key,(byte)0);}
++  }
++}
+diff --git a/android/app/src/main/java/com/justspeak/app/LearningTransferArchiveCodec.java b/android/app/src/main/java/com/justspeak/app/LearningTransferArchiveCodec.java
+index 7c72aa5..2725237 100644
+--- a/android/app/src/main/java/com/justspeak/app/LearningTransferArchiveCodec.java
++++ b/android/app/src/main/java/com/justspeak/app/LearningTransferArchiveCodec.java
+@@ -17,7 +17,10 @@ public final class LearningTransferArchiveCodec {
+   public interface Source { byte[] read(String uri,int max) throws Exception; }
+   private static void require(boolean valid) throws Exception { if(!valid)throw new Exception("TRANSFER_INVALID"); }
+   public static String hash(byte[] bytes) throws Exception {
+-    byte[] digest=MessageDigest.getInstance("SHA-256").digest(bytes);char[] value=new char[digest.length*2];
++    return hashHex(MessageDigest.getInstance("SHA-256").digest(bytes));
++  }
++  public static String hashHex(byte[] digest) {
++    char[] value=new char[digest.length*2];
+     char[] hex="0123456789abcdef".toCharArray();
+     for(int i=0;i<digest.length;i++){int b=digest[i]&255;value[i*2]=hex[b>>>4];value[i*2+1]=hex[b&15];}
+     return new String(value);
+diff --git a/android/app/src/main/java/com/justspeak/app/LearningTransferModule.kt b/android/app/src/main/java/com/justspeak/app/LearningTransferModule.kt
+index 567b67f..ce5dd5e 100644
+--- a/android/app/src/main/java/com/justspeak/app/LearningTransferModule.kt
++++ b/android/app/src/main/java/com/justspeak/app/LearningTransferModule.kt
+@@ -22,11 +22,17 @@ import java.util.concurrent.Executors
+  * file. Only the freshly authenticated same owner can resume a staged archive. */
+ class LearningTransferModule(private val context:ReactApplicationContext):ReactContextBaseJavaModule(context) {
+   private val io=Executors.newSingleThreadExecutor()
+-  private data class Pending(val export:Boolean,val owner:String,val password:CharArray,val encrypted:ByteArray?,val promise:Promise)
++  private fun submit(promise:Promise,onRejected:()->Unit={},work:()->Unit){
++    fun rejected(){try{onRejected()}finally{busy.set(false);promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED")}}
++    if(closed){rejected();return}
++    try{io.execute{work()}}catch(_:java.util.concurrent.RejectedExecutionException){rejected()}
++  }
++  private data class Pending(val export:Boolean,val owner:String,val password:CharArray,val encrypted:File?,val promise:Promise)
+   private var pending:Pending?=null
+   private val busy=java.util.concurrent.atomic.AtomicBoolean(false)
+   @Volatile private var closed=false
+-  @Volatile private var opened:JSONObject?=null
++  @Volatile private var opened:LearningStreamingArchive.Opened?=null
++  @Volatile private var openedFile:File?=null
+   @Volatile private var openedDigest:String?=null
+   private val requestCode=59231
+   private val maxAudio=LearningTransferArchiveCodec.MAX_AUDIO
+@@ -75,14 +81,44 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
+     val fd=Os.open(file.parentFile!!.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
+     try{Os.fsync(fd)}finally{Os.close(fd)}
+   }
+-  private fun publish(file:File,bytes:ByteArray) {
+-    // Only a generated, durably reserved absent destination reaches this path.
+-    // An interrupted temporary write is never mistaken for a completed asset.
++  private fun checkedStream(file:File,owner:String?,complete:Boolean=true):java.io.InputStream {
++    safe(file);if(file.length()>LearningStreamingCipher.MAX_PLAIN)fail()
++    val fd=Os.open(file.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
++    val stream=FileInputStream(fd);val before=Os.fstat(fd);var consumed=0L
++    if(!OsConstants.S_ISREG(before.st_mode)||before.st_nlink!=1L){stream.close();fail()}
++    return object:java.io.FilterInputStream(stream){
++      override fun read():Int{owner?.let{checkOwner(it)};val n=stream.read();if(n>=0)consumed++;return n}
++      override fun read(bytes:ByteArray,offset:Int,length:Int):Int{owner?.let{checkOwner(it)};val n=stream.read(bytes,offset,length);if(n>0)consumed+=n;return n}
++      override fun skip(count:Long):Long{owner?.let{checkOwner(it)};val n=stream.skip(count);consumed+=n;return n}
++      override fun close(){try{owner?.let{checkOwner(it)};val after=Os.fstat(fd)
++        if(before.st_dev!=after.st_dev||before.st_ino!=after.st_ino||before.st_size!=after.st_size||before.st_mtime!=after.st_mtime||(complete&&consumed!=after.st_size))fail()
++      }finally{stream.close()}}
++    }
++  }
++  private fun requireSpace(){if(android.os.StatFs(context.filesDir.path).availableBytes<80L*1024*1024)throw IllegalStateException("TRANSFER_STORAGE_LOW")}
++  private fun ioFile():File{requireSpace();return File(directory(context.noBackupFilesDir,"learning_transfer_io"),"io-${UUID.randomUUID()}.pending")}
++  private fun discard(file:File?){if(file==null||!file.exists())return
++    val parent=File(context.noBackupFilesDir.canonicalFile,"learning_transfer_io")
++    if(file.parentFile!=parent||!file.name.matches(Regex("io-[a-f0-9-]{36}\\.pending")))fail()
++    // Best-effort cleanup of this module's generated I/O files only. A failed
++    // cleanup leaves private residue and must not strand the operation's busy flag.
++    try{safe(file);file.delete()}catch(_:Exception){}
++  }
++  private fun clearOpened(){val file=openedFile;opened=null;openedDigest=null;openedFile=null;discard(file)}
++  private fun publish(file:File,archive:File,audio:LearningStreamingArchive.Audio,owner:String){
+     if(file.exists())fail()
+     val temp=File(file.parentFile,"transfer-${UUID.randomUUID()}.pending")
+-    writeNew(temp,bytes);if(file.exists())fail();Os.rename(temp.path,file.path)
+-    val fd=Os.open(file.parentFile!!.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
+-    try{Os.fsync(fd)}finally{Os.close(fd)}
++    val fd=Os.open(temp.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
++    FileOutputStream(fd).use{output->
++      LearningStreamingArchive.slice(checkedStream(archive,owner,false),audio).use{input->
++        val hash=java.security.MessageDigest.getInstance("SHA-256");val block=ByteArray(LearningStreamingCipher.CHUNK);var total=0;var n=input.read(block)
++        while(n>=0){checkOwner(owner);if(n==0)fail();output.write(block,0,n);hash.update(block,0,n);total+=n;n=input.read(block)}
++        if(total!=audio.size||LearningTransferArchiveCodec.hashHex(hash.digest())!=audio.sha256)fail()
++      };output.flush();output.fd.sync()
++    }
++    checkOwner(owner);if(file.exists())fail();Os.rename(temp.path,file.path)
++    val dirFd=Os.open(file.parentFile!!.path,OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW,0)
++    try{Os.fsync(dirFd)}finally{Os.close(dirFd)}
+   }
+   private fun json(bytes:ByteArray)=LearningTransferArchiveCodec.json(bytes)
+   private fun audioFile(uri:String):File {
+@@ -92,86 +128,71 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
+     if(roots.none{file.path.startsWith(it.path+File.separator)})fail()
+     return file
+   }
+-  private fun frame(data:String,assets:String,owner:String):ByteArray {
+-    checkOwner(owner)
+-    return LearningTransferArchiveCodec.create(data,assets,owner){uri,max->
+-      checkOwner(owner);read(audioFile(uri),max)
+-    }
+-  }
+   private fun localDocument(uri:Uri){
+     if(uri.scheme!="content"||uri.authority !in listOf("com.android.externalstorage.documents","com.android.providers.downloads.documents"))fail()
+   }
+-  private fun preview(bytes:ByteArray,owner:String):WritableMap {
+-    checkOwner(owner);val value=LearningTransferArchiveCodec.open(bytes,owner)
+-    val payload=value.getJSONObject("data");val digest=hash(bytes);opened=value;openedDigest=digest
+-    return Arguments.createMap().apply{putString("data",payload.toString());putString("digest",digest)}
+-  }
+-  private fun prepare(value:JSONObject,digest:String,owner:String):WritableMap {
+-    val ownerHash=checkOwner(owner);LearningTransferArchiveCodec.validate(value,owner)
+-    val payload=value.getJSONObject("data")
+-    val audio=value.getJSONObject("audio")
+-    val expected=payload.getJSONObject("rows").getJSONArray("audio_assets")
+-    if(audio.length()!=expected.length()||audio.length()>1024)fail()
+-    if(android.os.StatFs(context.filesDir.path).availableBytes < 50L*1024*1024)throw IllegalStateException("TRANSFER_STORAGE_LOW")
++  private fun preview(file:File,owner:String):WritableMap{
++    checkOwner(owner);val value=checkedStream(file,owner).use{LearningStreamingArchive.open(it,owner)}
++    checkOwner(owner);opened=value;openedFile=file;openedDigest=value.digest
++    return Arguments.createMap().apply{putString("data",value.data);putString("digest",value.digest)}
++  }
++  private fun prepare(value:LearningStreamingArchive.Opened,digest:String,owner:String):WritableMap{
++    val ownerHash=checkOwner(owner);requireSpace();val archive=openedFile?:fail()
+     val root=directory(directory(context.noBackupFilesDir,"learning_transfer"),ownerHash+"-"+digest)
+     val stateFile=File(root,"stage.json");val state=if(stateFile.exists())json(read(stateFile,1024*1024))else JSONObject().put("ownerSha256",ownerHash).put("digest",digest).put("files",JSONObject())
+     if(state.getString("ownerSha256")!=ownerHash||state.getString("digest")!=digest)fail()
+     val files=state.getJSONObject("files");val output=Arguments.createArray()
+-    for(i in 0 until expected.length()){
+-      checkOwner(owner);val metadata=expected.getJSONObject(i);val id=metadata.getString("id")
+-      if(!id.matches(Regex("[A-Za-z0-9_-]{1,128}")))fail()
+-      val content=LearningTransferArchiveCodec.audio(value,id)
+-      val extension=LearningTransferArchiveCodec.extension(metadata.getString("mime_type"))
+-      val destination=directory(context.filesDir,"Audio")
+-      if(!files.has(id)){
+-        val reserved=File(destination,"transfer-${UUID.randomUUID()}.$extension")
+-        files.put(id,JSONObject().put("fileUri",Uri.fromFile(reserved).toString()));checkpoint(stateFile,state)
+-      }
++    for(audio in value.audio){
++      checkOwner(owner);val id=audio.id;val extension=LearningTransferArchiveCodec.extension(audio.mime);val destination=directory(context.filesDir,"Audio")
++      if(!files.has(id)){files.put(id,JSONObject().put("fileUri",Uri.fromFile(File(destination,"transfer-${UUID.randomUUID()}.$extension")).toString()));checkpoint(stateFile,state)}
+       val staged=files.getJSONObject(id);val uri=Uri.parse(staged.getString("fileUri"))
+       if(uri.scheme!="file"||!uri.authority.isNullOrEmpty()||uri.query!=null||uri.fragment!=null)fail()
+       val file=File(uri.path?:fail())
+       if(file.parentFile!=destination||file.canonicalFile!=file||!file.name.matches(Regex("transfer-[a-f0-9-]{36}\\.$extension")))fail()
+-      LearningTransferAudioStage.materialize(object:LearningTransferAudioStage.Storage{
++      LearningStreamingAudioStage.materialize(object:LearningStreamingAudioStage.Storage{
+         override fun exists()=file.exists()
+-        override fun read()=this@LearningTransferModule.read(safe(file),maxAudio)
++        override fun digest()=checkedStream(safe(file),owner).use{LearningStreamingArchive.digest(it,audio.size)}
+         override fun identity():String{safe(file);val stat=Os.lstat(file.path);return "inode:${stat.st_dev}:${stat.st_ino}"}
+-        override fun publish(bytes:ByteArray){checkOwner(owner);this@LearningTransferModule.publish(file,bytes)}
++        override fun publish(){this@LearningTransferModule.publish(file,archive,audio,owner)}
+         override fun complete(identity:String){checkOwner(owner);staged.put("identity",identity);checkpoint(stateFile,state)}
+-      },content,if(staged.has("identity"))staged.getString("identity")else null)
+-      output.pushMap(Arguments.createMap().apply{putString("id",id);putString("fileUri",Uri.fromFile(file).toString());putDouble("size",content.size.toDouble())})
++      },audio.sha256,if(staged.has("identity"))staged.getString("identity")else null)
++      output.pushMap(Arguments.createMap().apply{putString("id",id);putString("fileUri",Uri.fromFile(file).toString());putDouble("size",audio.size.toDouble())})
+     }
+-    checkOwner(owner)
+-    return Arguments.createMap().apply{putString("data",payload.toString());putString("digest",digest);putArray("audio",output)}
++    checkOwner(owner);return Arguments.createMap().apply{putString("data",value.data);putString("digest",digest);putArray("audio",output)}
+   }
+   private val listener=object:BaseActivityEventListener(){
+     override fun onActivityResult(activity:Activity,request:Int,result:Int,data:Intent?){
+       if(request!=requestCode)return
+       val work=pending?:return;pending=null
+-      if(result!=Activity.RESULT_OK||data?.data==null){work.password.fill('\u0000');work.encrypted?.fill(0);busy.set(false);work.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED");return}
++      if(result!=Activity.RESULT_OK||data?.data==null){work.password.fill('\u0000');discard(work.encrypted);busy.set(false);work.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED");return}
+       val uri=data.data!!
+-      io.execute{try{
++      submit(work.promise,{work.password.fill('\u0000');discard(work.encrypted)}){var quarantine:File?=null;try{
+         localDocument(uri);checkOwner(work.owner)
+         if(work.export){
+           val content=work.encrypted?:fail()
+           context.contentResolver.openFileDescriptor(uri,"wt")?.use{descriptor->
+-            android.os.ParcelFileDescriptor.AutoCloseOutputStream(descriptor).use{it.write(content);it.flush();it.fd.sync()}
+-          }?:fail()
+-          checkOwner(work.owner);work.promise.resolve(true)
++            android.os.ParcelFileDescriptor.AutoCloseOutputStream(descriptor).use{output->
++              checkedStream(content,work.owner).use{input->val block=ByteArray(LearningStreamingCipher.CHUNK);var n=input.read(block)
++                while(n>=0){checkOwner(work.owner);if(n==0)fail();output.write(block,0,n);n=input.read(block)}}
++              output.flush();output.fd.sync()
++            }
++          }?:fail();checkOwner(work.owner);work.promise.resolve(true)
+         }else{
+-          val encrypted=context.contentResolver.openInputStream(uri)?.use{stream->
+-            val buffer=java.io.ByteArrayOutputStream();val block=ByteArray(65536);var n=stream.read(block)
+-            while(n>=0){buffer.write(block,0,n);if(buffer.size()>LearningArchiveCipher.MAX_BYTES+50)fail();n=stream.read(block)};buffer.toByteArray()
+-          }?:fail()
+-          val plain=LearningArchiveCipher.decrypt(encrypted,work.password)
+-          try{work.promise.resolve(preview(plain,work.owner))}finally{plain.fill(0)}
++          val file=ioFile();quarantine=file
++          val fd=Os.open(file.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
++          FileOutputStream(fd).use{output->context.contentResolver.openInputStream(uri)?.use{input->
++            LearningStreamingCipher.decrypt(input,output,work.password)
++          }?:fail();output.flush();output.fd.sync()}
++          // No metadata parsing or public staging until authenticated final + EOF.
++          work.promise.resolve(preview(file,work.owner));quarantine=null
+         }
+-      }catch(_:Exception){work.promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}
+-      finally{work.password.fill('\u0000');work.encrypted?.fill(0);busy.set(false)}}
++      }catch(error:Exception){work.promise.reject(if(error.message=="TRANSFER_UNSUPPORTED_FORMAT")"TRANSFER_UNSUPPORTED_FORMAT" else "TRANSFER_INVALID","TRANSFER_INVALID")}
++      finally{work.password.fill('\u0000');discard(quarantine);discard(work.encrypted);busy.set(false)}}
+     }
+   }
+   init{context.addActivityEventListener(listener)}
+   override fun getName()="LearningTransfer"
+-  private fun launch(export:Boolean,owner:String,password:String,encrypted:ByteArray?,promise:Promise){
++  private fun launch(export:Boolean,owner:String,password:String,encrypted:File?,promise:Promise){
+     context.runOnUiQueueThread{
+       try{
+         checkOwner(owner);if(pending!=null||password.length !in 12..128)fail()
+@@ -180,41 +201,44 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
+         val intent=Intent(if(export)Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
+         if(export)intent.putExtra(Intent.EXTRA_TITLE,"VERORY-learning.verorybackup")
+         activity.startActivityForResult(intent,requestCode)
+-      }catch(_:Exception){encrypted?.fill(0);pending?.password?.fill('\u0000');pending=null;busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}
++      }catch(_:Exception){discard(encrypted);pending?.password?.fill('\u0000');pending=null;busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}
+     }
+   }
+   @ReactMethod fun exportFile(data:String,assets:String,owner:String,password:String,promise:Promise){
+     if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
+-    io.execute{try{checkOwner(owner);val plain=frame(data,assets,owner)
+-      val secret=password.toCharArray()
+-      val encrypted=try{LearningArchiveCipher.encrypt(plain,secret)}finally{plain.fill(0);secret.fill('\u0000')}
+-      launch(true,owner,password,encrypted,promise)
+-    }catch(_:Exception){busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}
++    submit(promise){var encrypted:File?=null;try{
++      checkOwner(owner);val file=ioFile();encrypted=file;val secret=password.toCharArray()
++      val fd=Os.open(file.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
++      try{FileOutputStream(fd).use{output->val writer=LearningStreamingCipher.encrypt(output,secret)
++        try{LearningStreamingArchive.write(writer,data,assets,owner){uri->checkOwner(owner);checkedStream(audioFile(uri),owner)};writer.finish();output.flush();output.fd.sync()}finally{writer.abort()}
++      }}finally{secret.fill('\u0000')}
++      checkOwner(owner);launch(true,owner,password,file,promise);encrypted=null
++    }catch(_:Exception){discard(encrypted);busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}
+   }
+   @ReactMethod fun prepareImport(owner:String,password:String,promise:Promise){
+-    if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return};opened=null;openedDigest=null;launch(false,owner,password,null,promise)
++    if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
++    submit(promise){try{clearOpened();launch(false,owner,password,null,promise)}catch(_:Exception){busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}
+   }
+   @ReactMethod fun materializeImport(owner:String,digest:String,promise:Promise){
+     if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
+-    io.execute{try{checkOwner(owner);if(digest!=openedDigest||!digest.matches(Regex("[a-f0-9]{64}")))fail();val frame=opened?:fail();promise.resolve(prepare(frame,digest,owner))}
++    submit(promise){try{checkOwner(owner);if(digest!=openedDigest||!digest.matches(Regex("[a-f0-9]{64}")))fail();val frame=opened?:fail();promise.resolve(prepare(frame,digest,owner))}
+       catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}finally{busy.set(false)}}
+   }
+   @ReactMethod fun verifyImportSources(assets:String,owner:String,digest:String,promise:Promise){
+     if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
+-    io.execute{try{
++    submit(promise){try{
+       checkOwner(owner);if(digest!=openedDigest||!digest.matches(Regex("[a-f0-9]{64}")))fail()
+-      val frame=opened?:fail();val audio=frame.getJSONObject("audio");val entries=JSONArray(assets)
+-      if(entries.length()!=audio.length()||entries.length()>1024)fail()
+-      val seen=mutableSetOf<String>()
++      val frame=opened?:fail();val audio=frame.audio.associateBy{it.id};val entries=JSONArray(assets)
++      if(entries.length()!=audio.size||entries.length()>1024)fail();val seen=mutableSetOf<String>()
+       for(i in 0 until entries.length()){
+-        checkOwner(owner);val entry=entries.getJSONObject(i);val id=entry.getString("id")
+-        if(!seen.add(id)||!audio.has(id))fail()
+-        val bytes=read(audioFile(entry.getString("fileUri")),maxAudio);val archived=audio.getJSONObject(id)
+-        if(bytes.size.toLong()!=entry.getLong("size")||bytes.size.toLong()!=archived.getLong("size")||hash(bytes)!=archived.getString("sha256"))fail()
++        checkOwner(owner);val entry=entries.getJSONObject(i);val id=entry.getString("id");val archived=audio[id]?:fail()
++        if(!seen.add(id)||entry.getLong("size")!=archived.size.toLong())fail()
++        val digest=checkedStream(audioFile(entry.getString("fileUri")),owner).use{LearningStreamingArchive.digest(it,archived.size)}
++        if(digest!=archived.sha256)fail()
+       }
+       checkOwner(owner);promise.resolve(true)
+     }catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}finally{busy.set(false)}}
+   }
+-  @ReactMethod fun forgetImport(digest:String,promise:Promise){if(digest==openedDigest){opened=null;openedDigest=null};promise.resolve(null)}
+-  override fun invalidate(){closed=true;opened=null;openedDigest=null;pending?.let{it.password.fill('\u0000');it.encrypted?.fill(0);it.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED")};pending=null;busy.set(false);context.removeActivityEventListener(listener);io.shutdown();super.invalidate()}
++  @ReactMethod fun forgetImport(digest:String,promise:Promise){submit(promise){try{if(digest==openedDigest)clearOpened();promise.resolve(null)}catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}}
++  override fun invalidate(){closed=true;clearOpened();pending?.let{it.password.fill('\u0000');discard(it.encrypted);it.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED")};pending=null;busy.set(false);context.removeActivityEventListener(listener);io.shutdown();super.invalidate()}
+ }
+diff --git a/tests/accounts/learningTransferBackupOnly.test.ts b/tests/accounts/learningTransferBackupOnly.test.ts
+index 5e17de7..7018262 100644
+--- a/tests/accounts/learningTransferBackupOnly.test.ts
++++ b/tests/accounts/learningTransferBackupOnly.test.ts
+@@ -1,7 +1,7 @@
+ import fs = require('fs');
+ import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,readdirSync} from 'fs';
+ import {tmpdir} from 'os';import {join,resolve,delimiter} from 'path';import {fileURLToPath} from 'url';
+-import {randomUUID,createHash} from 'crypto';import {execFileSync} from 'child_process';
++import {randomUUID,createHash} from 'crypto';import {execFileSync,spawn} from 'child_process';
+ import {vaultFixture,accountA,accountB} from './fixture';
+ import {createNodeTestDatabase,NodeDatabaseAdapter} from '../../src/data/nodeDatabase';
+ import {openNodeVaultRegistry,NodeLocalAudioIdentity} from '../../src/accounts/nodeVaultStorage';
+@@ -19,7 +19,7 @@ beforeAll(()=>{
+   classes=mkdtempSync(join(tmpdir(),'verory-transfer-jvm-'));
+   const jsonJar=join(process.env.USERPROFILE!,'.gradle/caches/modules-2/files-2.1/org.json/json/20180813/8566b2b0391d9d4479ea225645c6ed47ef17fe41/json-20180813.jar');
+   classpath=classes+delimiter+jsonJar;
+-  execFileSync('javac',['-encoding','UTF-8','-cp',jsonJar,'-d',classes,...['LearningArchiveCipher.java','LearningTransferArchiveCodec.java','LearningTransferAudioStage.java'].map(n=>join('android/app/src/main/java/com/justspeak/app',n)),'tests/native/LearningTransferHost.java'],{timeout:30000});
++  execFileSync('javac',['-encoding','UTF-8','-cp',jsonJar,'-d',classes,...['LearningArchiveCipher.java','LearningTransferArchiveCodec.java','LearningTransferAudioStage.java','LearningStreamingCipher.java','LearningStreamingArchive.java','LearningStreamingAudioStage.java'].map(n=>join('android/app/src/main/java/com/justspeak/app',n)),'tests/native/LearningTransferHost.java','tests/native/LearningStreamingCheck.java'],{timeout:30000});
+ });
+ afterAll(()=>rmSync(classes,{recursive:true,force:true}));
+ let source:Awaited<ReturnType<typeof vaultFixture>>,root:string,backup:string,recordings:string;
+@@ -29,7 +29,7 @@ let extraTraps:jest.SpyInstance[]=[];
+ const password='synthetic-backup-only-password';
+ const hash=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
+ const host=(request:object)=>{
+-  const result=JSON.parse(execFileSync('java',['-Xmx512m','-cp',classpath,'com.justspeak.app.LearningTransferHost'],{input:JSON.stringify(request),encoding:'utf8',timeout:30000,stdio:['pipe','pipe','pipe']}));
++  const result=JSON.parse(execFileSync('java',['-Xmx512m','-cp',classpath,'com.justspeak.app.LearningTransferHost'],{input:JSON.stringify(request),encoding:'utf8',timeout:30000,maxBuffer:16*1024*1024,stdio:['pipe','pipe','pipe']}));
+   hostReads+=result.sourceReadAttempts;publications+=result.newPublications??0;return result;
+ };
+ async function openTarget(){
+@@ -80,6 +80,11 @@ async function archiveAndBlock(){
+ const omit=new Set(['id','user_id','note_id','audio_asset_id','answer_version_id','session_id','practice_session_id','practice_attempt_id','attempt_id','learning_record_id','submitted_answer_id','completion_id','idempotency_key','file_uri','relative_path']);
+ const semantic=(rows:any[])=>rows.map(row=>JSON.stringify(Object.fromEntries(Object.entries(row).filter(([k])=>!omit.has(k)).sort(([a],[b])=>a.localeCompare(b))))).sort();
+ 
++test('streaming cipher authenticates complete order/end and archive bounds',()=>{
++  const result=JSON.parse(execFileSync('java',['-Xmx96m','-cp',classpath,'com.justspeak.app.LearningStreamingCheck'],{encoding:'utf8',timeout:30_000}));
++  expect(result.passed).toBe(18);writeFileSync('scratch/transfer-streaming-format-checks.json',JSON.stringify(result,null,2));
++});
++
+ test('backup alone restores every table/audio with source ENOENT, full DB/registry reopen and duplicate suppression',async()=>{
+   const {expected,originalHash}=await archiveAndBlock();const session=await fresh();
+   const result=await restoreLocalLearning(controller(session),password);expect(result.repeated).toBe(false);
+@@ -119,3 +124,57 @@ test('interruption after publishing an audio then after SQL writes resumes from
+   expect((await restoreLocalLearning(controller(session),password)).repeated).toBe(false);
+   expect(readdirSync(recordings).filter(n=>n.endsWith('.m4a'))).toEqual(files);expect(sourceReads+hostReads).toBe(0);
+ });
++
++test('quarantine changed after full authentication is rejected before public audio or SQL commit',async()=>{
++  await archiveAndBlock();const session=await fresh();
++  mockBridge.materializeImport=async(owner:string)=>host({mode:'stage',owner,password,backup,forbiddenSource:source.root,targetRoot:recordings,tamperQuarantine:true});
++  await expect(restoreLocalLearning(controller(session),password)).rejects.toThrow();
++  expect(readdirSync(recordings).filter(n=>n.endsWith('.m4a'))).toHaveLength(0);
++  expect(await db.getAllAsync('SELECT * FROM user_question_notes')).toHaveLength(0);
++  expect(sourceReads+hostReads).toBe(0);
++});
++
++test('12MiB streamed audio and large logical DB restore while native metadata remains held in a 128MiB JVM',async()=>{
++  writeFileSync(source.original,Buffer.alloc(8*1024*1024,3));
++  await source.db.runAsync('UPDATE audio_assets SET file_size_bytes=?',[8*1024*1024]);
++  const second=source.recording('synthetic_second'),secondPath=fileURLToPath(second.file_uri);writeFileSync(secondPath,Buffer.alloc(4*1024*1024,7));
++  const row:any=await source.db.getFirstAsync('SELECT * FROM audio_assets');Object.assign(row,{id:second.id,file_uri:second.file_uri,relative_path:second.relative_path,file_size_bytes:4*1024*1024});
++  const columns=Object.keys(row);await source.db.runAsync(`INSERT INTO audio_assets(${columns.join(',')}) VALUES(${columns.map(()=>'?').join(',')})`,Object.values(row) as any);
++  await source.db.runAsync("UPDATE question_learning_records SET audio_asset_id=? WHERE id='baseline'",[second.id]);
++  await source.db.runAsync('UPDATE initial_stories SET story_text=?',['s'.repeat(3.5*1024*1024)]);
++  const expected=await archiveAndBlock(),session=await fresh();
++  let processHeld:ReturnType<typeof spawn>|undefined,metric:any,completed:Promise<void>|undefined;
++  mockBridge.materializeImport=async(owner:string)=>{
++    stageCalls++;const child=spawn('java',['-Xmx128m','-XX:-CompactStrings','-cp',classpath,'com.justspeak.app.LearningTransferHost'],{stdio:['pipe','pipe','pipe']});processHeld=child;
++    let buffer='',stderr='',first=true;child.stdout!.setEncoding('utf8');child.stderr!.setEncoding('utf8');child.stderr!.on('data',chunk=>stderr+=chunk);
++    completed=new Promise<void>((yes,no)=>child.once('close',code=>code===0?yes():no(Error('synthetic held JVM exit '+code+' '+stderr))));completed.catch(()=>{});
++    const ready=new Promise<any>((yes,no)=>{
++      child.once('error',no);child.once('close',code=>{if(first)no(Error('synthetic held JVM early exit '+code+' '+stderr));});
++      child.stdout!.on('data',chunk=>{buffer+=chunk;let index:number;
++        while((index=buffer.indexOf('\n'))>=0){const value=JSON.parse(buffer.slice(0,index));buffer=buffer.slice(index+1);if(first){first=false;hostReads+=value.sourceReadAttempts;publications+=value.newPublications;yes(value);}else metric=value;}
++      });
++    });
++    child.stdin!.write(JSON.stringify({mode:'stageHold',owner,password,backup,forbiddenSource:source.root,targetRoot:recordings})+'\n');return ready;
++  };
++  mockBridge.forgetImport=async()=>{if(processHeld){processHeld.stdin!.end('COMMIT_FINISHED\n');await completed;}};
++  const baselineGcAvailable=typeof global.gc==='function';if(baselineGcAvailable)global.gc!();
++  const baseline=process.memoryUsage();let peak=baseline.heapUsed,external=baseline.external;
++  const sample=()=>{const memory=process.memoryUsage();peak=Math.max(peak,memory.heapUsed);external=Math.max(external,memory.external);};
++  const timer=setInterval(sample,5);
++  const sqlProbes=['runAsync','getAllAsync','getFirstAsync','execAsync'].map(name=>{
++    const original=(db as any)[name].bind(db);return jest.spyOn(db as any,name).mockImplementation((async(...args:any[])=>{sample();const result=await original(...args);sample();return result;}) as any);
++  });
++  try{
++    const result=await restoreLocalLearning(controller(session),password);sample();
++    sqlProbes.forEach(probe=>probe.mockRestore());clearInterval(timer);
++    const postOperationUsedHeapBytes=process.memoryUsage().heapUsed;if(baselineGcAvailable)global.gc!();
++    const postGcRetainedHeapUsedBytes=process.memoryUsage().heapUsed;
++    expect(result.repeated).toBe(false);expect(metric.nativeOpenedHeldAcrossDbCommit).toBe(true);expect(metric.heapMaxBytes).toBe(128*1024*1024);
++    expect(sourceReads+hostReads+metric.sourceReadAttempts).toBe(0);
++    expect((await session.learning.captureTransfer()).data.rows.initial_stories[0].story_text).toBe(expected.expected.data.rows.initial_stories[0].story_text);
++    const restored=await db.getAllAsync<{file_uri:string;file_size_bytes:number}>('SELECT file_uri,file_size_bytes FROM audio_assets');expect(restored.map(r=>r.file_size_bytes).sort((a,b)=>a-b)).toEqual([4*1024*1024,8*1024*1024]);
++    for(const audio of restored)expect(hash(readFileSync(fileURLToPath(audio.file_uri)))).toBe(hash(Buffer.alloc(audio.file_size_bytes,audio.file_size_bytes===8*1024*1024?3:7)));
++    expect(peak-baseline.heapUsed).toBeLessThan(128*1024*1024);
++    writeFileSync('scratch/transfer-streaming-large-db.json',JSON.stringify({synthetic:true,nativeOpenedHeldAcrossDbCommit:true,sourceReadAttempts:0,audioBytes:12*1024*1024,logicalJsonUtf8Bytes:Buffer.byteLength(JSON.stringify(expected.expected.data)),native:metric,node:{metric:'sampled Node used heap delta from explicit-GC fixture baseline; includes retained Jest/runtime and measurement probes; neither exact live allocation nor Android JS/RSS; SQLite native memory not measured',baselineGcAvailable,gcInsideTransfer:false,sqlBoundarySamples:true,assertionHashAllocationsOutsideMeasurement:true,postOperationUsedHeapBytes,postGcRetainedHeapUsedBytes,postGcRetainedDeltaFromFixtureBytes:postGcRetainedHeapUsedBytes-baseline.heapUsed,baselineHeapUsedBytes:baseline.heapUsed,sampledPeakHeapUsedBytes:peak,additionalSampledHeapBytes:peak-baseline.heapUsed,additionalExternalBytes:external-baseline.external,samplingIntervalMs:5},platform:'fake SDK/SAF/Os; actual shared streaming Java and scoped SQLite'},null,2));
++  }finally{sqlProbes.forEach(probe=>probe.mockRestore());clearInterval(timer);if(processHeld&&!processHeld.stdin!.writableEnded){processHeld.stdin!.end('COMMIT_FINISHED\n');await completed;}}
++},60_000);
+diff --git a/tests/native/LearningStreamingCheck.java b/tests/native/LearningStreamingCheck.java
+new file mode 100644
+index 0000000..7b9f3ba
+--- /dev/null
++++ b/tests/native/LearningStreamingCheck.java
+@@ -0,0 +1,38 @@
++package com.justspeak.app;
++import java.io.*;
++import java.util.*;
++import org.json.*;
++
++/** Negative-format checks use only generated small arrays and discard output.
++ * Large bounds use a null sink, never a full-size in-memory test archive. */
++public final class LearningStreamingCheck {
++  static char[] password="synthetic-stream-check-password".toCharArray();static JSONArray passed=new JSONArray();
++  interface Action {void run()throws Exception;}
++  static void rejects(String name,Action action)throws Exception{boolean failed=false;try{action.run();}catch(Exception expected){failed=true;}if(!failed)throw new AssertionError(name);passed.put(name);}
++  static byte[] encrypt(byte[] plain)throws Exception{ByteArrayOutputStream out=new ByteArrayOutputStream();LearningStreamingCipher.Writer writer=LearningStreamingCipher.encrypt(out,password);try{writer.write(plain);writer.finish();}finally{writer.abort();}return out.toByteArray();}
++  static byte[] decrypt(byte[] bytes,char[] secret)throws Exception{ByteArrayOutputStream out=new ByteArrayOutputStream();LearningStreamingCipher.decrypt(new ByteArrayInputStream(bytes),out,secret);return out.toByteArray();}
++  static void flipped(String name,byte[] original,int position)throws Exception{byte[] changed=original.clone();changed[position]^=1;rejects(name,()->decrypt(changed,password));}
++  public static void main(String[] args)throws Exception{
++    byte[] plain=new byte[LearningStreamingCipher.CHUNK*2+137];new Random(14).nextBytes(plain);byte[] encrypted=encrypt(plain);
++    if(!Arrays.equals(plain,decrypt(encrypted,password)))throw new AssertionError();passed.put("multi_chunk_round_trip");
++    if(Arrays.equals(encrypted,encrypt(plain)))throw new AssertionError();passed.put("fresh_salt_nonce_on_every_export");
++    rejects("wrong_password",()->decrypt(encrypted,"wrong-synthetic-password".toCharArray()));
++    flipped("authenticated_header",encrypted,10);flipped("data_tag",encrypted,34+100);flipped("authenticated_final_tag",encrypted,encrypted.length-1);
++    rejects("missing_final_record",()->decrypt(Arrays.copyOf(encrypted,encrypted.length-20),password));
++    rejects("truncated_body",()->decrypt(Arrays.copyOf(encrypted,encrypted.length-31),password));
++    byte[] appended=Arrays.copyOf(encrypted,encrypted.length+1);rejects("bytes_after_final",()->decrypt(appended,password));
++    int record=LearningStreamingCipher.CHUNK+20;byte[] reordered=encrypted.clone();System.arraycopy(encrypted,30+record,reordered,30,record);System.arraycopy(encrypted,30,reordered,30+record,record);rejects("reordered_chunks",()->decrypt(reordered,password));
++    for(int length:new int[]{-1,LearningStreamingCipher.CHUNK+1}){byte[] changed=encrypted.clone();java.nio.ByteBuffer.wrap(changed,30,4).putInt(length);rejects("invalid_length_"+length,()->decrypt(changed,password));}
++    byte[] old=LearningArchiveCipher.encrypt(new byte[]{1},password);rejects("unpublished_v1_explicitly_unsupported",()->decrypt(old,password));
++    LearningStreamingCipher.Writer bound=LearningStreamingCipher.encrypt(OutputStream.nullOutputStream(),password);
++    try{byte[] block=new byte[LearningStreamingCipher.CHUNK];for(int i=0;i<LearningStreamingCipher.MAX_PLAIN/block.length;i++)bound.write(block);rejects("plaintext_cap_before_overflow_write",()->bound.write(1));}finally{bound.abort();}
++    JSONObject data=new JSONObject().put("format",1).put("schema",8).put("owner","synthetic-owner").put("rows",new JSONObject().put("audio_assets",new JSONArray().put(new JSONObject().put("id","audio").put("mime_type","audio/m4a").put("file_size_bytes",8))));
++    String assets=new JSONArray().put(new JSONObject().put("id","audio").put("fileUri","synthetic:audio").put("size",8)).toString();ByteArrayOutputStream archive=new ByteArrayOutputStream();
++    LearningStreamingArchive.write(archive,data.toString(),assets,"synthetic-owner",uri->new ByteArrayInputStream("12345678".getBytes(java.nio.charset.StandardCharsets.UTF_8)));byte[] frame=archive.toByteArray();
++    LearningStreamingArchive.Opened opened=LearningStreamingArchive.open(new ByteArrayInputStream(frame),"synthetic-owner");if(opened.audio.size()!=1||opened.audio.get(0).size!=8)throw new AssertionError();passed.put("raw_audio_archive_round_trip");
++    rejects("foreign_encrypted_metadata_owner",()->LearningStreamingArchive.open(new ByteArrayInputStream(frame),"other-owner"));
++    byte[] footer=frame.clone();footer[footer.length-1]^=1;rejects("audio_hash_footer",()->LearningStreamingArchive.open(new ByteArrayInputStream(footer),"synthetic-owner"));
++    byte[] extra=Arrays.copyOf(frame,frame.length+1);rejects("trailing_plaintext",()->LearningStreamingArchive.open(new ByteArrayInputStream(extra),"synthetic-owner"));
++    Arrays.fill(password,'\0');System.out.write(new JSONObject().put("passed",passed.length()).put("checks",passed).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
++  }
++}
+diff --git a/tests/native/LearningStreamingMemoryProfile.java b/tests/native/LearningStreamingMemoryProfile.java
+new file mode 100644
+index 0000000..8e0f887
+--- /dev/null
++++ b/tests/native/LearningStreamingMemoryProfile.java
+@@ -0,0 +1,50 @@
++package com.justspeak.app;
++import java.io.*;
++import java.nio.file.*;
++import java.nio.charset.StandardCharsets;
++import java.lang.management.*;
++import java.util.*;
++import java.util.concurrent.atomic.*;
++import org.json.*;
++
++/** Uninterrupted fixed-heap run; GC is used only before sampling and afterward
++ * for retained-state attribution. No GC calls inside transfer operations. */
++public final class LearningStreamingMemoryProfile {
++  static final Runtime runtime=Runtime.getRuntime();static final AtomicLong peak=new AtomicLong();static final JSONArray phases=new JSONArray();
++  static long used(){return runtime.totalMemory()-runtime.freeMemory();}
++  static void phase(String name){MemoryUsage heap=ManagementFactory.getMemoryMXBean().getHeapMemoryUsage();phases.put(new JSONObject().put("phase",name).put("usedHeapBytes",heap.getUsed()).put("sampledUsedPeakBytes",peak.get()).put("committedHeapBytes",heap.getCommitted()).put("maxHeapBytes",heap.getMax()));}
++  static String[] fixture(String path,int count,int total)throws Exception{
++    String[] original=LearningTransferMemoryProfile.fixture(path,count);JSONObject data=new JSONObject(original[0]);JSONArray rows=data.getJSONObject("rows").getJSONArray("audio_assets"),entries=new JSONArray();
++    for(int i=0;i<count;i++){int size=count==2?(i==0?total*2/3:total-total*2/3):total/count;rows.getJSONObject(i).put("file_size_bytes",size);entries.put(new JSONObject().put("id","memory_"+i).put("fileUri","synthetic:"+i).put("size",size));}
++    JSONObject story=data.getJSONObject("rows").getJSONArray("initial_stories").getJSONObject(0);story.put("story_text","");story.put("story_text","a".repeat(4*1024*1024-data.toString().getBytes(StandardCharsets.UTF_8).length));
++    return new String[]{data.toString(),entries.toString(),data.getString("owner")};
++  }
++  public static void main(String[] args)throws Exception{
++    int count=Integer.parseInt(args[1]),total=Integer.parseInt(args[2])*1024*1024;String[] input=fixture(args[0],count,total);Path root=Files.createTempDirectory("verory-stream-profile-"),backup=root.resolve("backup"),plain=root.resolve("quarantine");
++    ByteArrayOutputStream warm=new ByteArrayOutputStream();LearningStreamingCipher.Writer w=LearningStreamingCipher.encrypt(warm,"synthetic-profile-password".toCharArray());w.write(1);w.finish();LearningStreamingCipher.decrypt(new ByteArrayInputStream(warm.toByteArray()),new ByteArrayOutputStream(),"synthetic-profile-password".toCharArray());warm=null;w=null;
++    System.gc();Thread.sleep(100);long baseline=ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();peak.set(used());AtomicBoolean run=new AtomicBoolean(true);
++    Thread sampler=new Thread(()->{while(run.get()){peak.accumulateAndGet(used(),Math::max);try{Thread.sleep(1);}catch(Exception ignored){}}});sampler.setDaemon(true);sampler.start();phase("fixture_baseline");
++    try{
++      try(OutputStream output=Files.newOutputStream(backup,StandardOpenOption.CREATE_NEW)){
++        LearningStreamingCipher.Writer writer=LearningStreamingCipher.encrypt(output,"synthetic-profile-password".toCharArray());
++        try{LearningStreamingArchive.write(writer,input[0],input[1],input[2],uri->{int index=Integer.parseInt(uri.substring(uri.indexOf(':')+1)),size=count==2?(index==0?total*2/3:total-total*2/3):total/count;
++          return new InputStream(){int left=size;Random random=new Random(index+13);
++            public int read(){if(left--<=0)return -1;return random.nextInt(256);}
++            public int read(byte[] bytes,int offset,int length){if(length==0)return 0;if(left==0)return -1;int n=Math.min(length,left);byte[] bounded=new byte[n];random.nextBytes(bounded);System.arraycopy(bounded,0,bytes,offset,n);left-=n;return n;}};
++        });writer.finish();}finally{writer.abort();}
++      }phase("stream_export_complete");
++      try(InputStream source=Files.newInputStream(backup);OutputStream output=Files.newOutputStream(plain,StandardOpenOption.CREATE_NEW)){LearningStreamingCipher.decrypt(source,output,"synthetic-profile-password".toCharArray());}phase("final_authenticated_quarantine");
++      LearningStreamingArchive.Opened opened;try(InputStream source=Files.newInputStream(plain)){opened=LearningStreamingArchive.open(source,input[2]);}phase("all_archive_hashes_validated");
++      for(LearningStreamingArchive.Audio audio:opened.audio){Path destination=root.resolve(audio.id+".m4a");LearningStreamingAudioStage.materialize(new LearningStreamingAudioStage.Storage(){
++        public boolean exists(){return Files.exists(destination);}
++        public String digest()throws Exception{try(InputStream source=Files.newInputStream(destination)){return LearningStreamingArchive.digest(source,audio.size);}}
++        public String identity()throws Exception{return String.valueOf(Files.readAttributes(destination,java.nio.file.attribute.BasicFileAttributes.class).fileKey());}
++        public void publish()throws Exception{try(InputStream source=LearningStreamingArchive.slice(Files.newInputStream(plain),audio);OutputStream output=Files.newOutputStream(destination,StandardOpenOption.CREATE_NEW)){byte[] buffer=new byte[LearningStreamingCipher.CHUNK];int n;while((n=source.read(buffer))>=0)output.write(buffer,0,n);}}
++        public void complete(String identity){}
++      },audio.sha256,null);}phase("all_audio_stream_staged");
++      long uninterruptedPeak=peak.get();System.gc();Thread.sleep(100);long retained=ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();java.lang.ref.Reference.reachabilityFence(input);java.lang.ref.Reference.reachabilityFence(opened);
++      run.set(false);sampler.join();JSONObject result=new JSONObject().put("format","streaming_v2").put("runtime","local JVM, not Android/Flip5; JS bridge/SQLite not measured here").put("audioCount",count).put("audioBytes",total).put("logicalJsonBytes",4*1024*1024).put("ciphertextBytes",Files.size(backup)).put("plaintextBytes",Files.size(plain)).put("chunkBytes",LearningStreamingCipher.CHUNK).put("fixtureBaselineUsedHeapBytes",baseline).put("uninterruptedSampledPeakUsedHeapBytes",uninterruptedPeak).put("sampledPeakDeltaFromFixtureBytes",uninterruptedPeak-baseline).put("postGcRetainedUsedBytes",retained).put("postGcRetainedDeltaFromFixtureBytes",retained-baseline).put("heapMaxBytes",runtime.maxMemory()).put("gcInsideTransfer",false).put("phases",phases).put("passed",true);
++      System.out.write(result.toString().getBytes(StandardCharsets.UTF_8));
++    }finally{run.set(false);try(java.util.stream.Stream<Path> files=Files.walk(root)){for(Path file:(Iterable<Path>)files.sorted(Comparator.reverseOrder())::iterator)Files.delete(file);}}
++  }
++}
+diff --git a/tests/native/LearningTransferHost.java b/tests/native/LearningTransferHost.java
+index 2085bed..fd25c7a 100644
+--- a/tests/native/LearningTransferHost.java
++++ b/tests/native/LearningTransferHost.java
+@@ -13,6 +13,8 @@ import org.json.JSONArray;
+  * Every request is stdin-only; fixture passwords are never command arguments. */
+ public final class LearningTransferHost {
+   static Path forbidden;static int attempts=0,published=0;
++  static final java.util.concurrent.atomic.AtomicLong heapPeak=new java.util.concurrent.atomic.AtomicLong();
++  static final java.util.concurrent.atomic.AtomicBoolean sampling=new java.util.concurrent.atomic.AtomicBoolean();
+   static void check(Path path)throws Exception{
+     if(forbidden!=null&&path.toAbsolutePath().normalize().startsWith(forbidden)){attempts++;throw new NoSuchFileException("synthetic source ENOENT");}
+     if(Files.exists(path,LinkOption.NOFOLLOW_LINKS)&&Files.isSymbolicLink(path))throw new Exception("TRANSFER_INVALID");
+@@ -30,46 +32,72 @@ public final class LearningTransferHost {
+     // separate device gate, not a guarantee supplied by this host adapter.
+   }
+   public static void main(String[] args)throws Exception{
+-    JSONObject request=new JSONObject(new String(System.in.readAllBytes(),StandardCharsets.UTF_8));
++    java.io.BufferedReader stdin=new java.io.BufferedReader(new java.io.InputStreamReader(System.in,StandardCharsets.UTF_8));
++    JSONObject request=new JSONObject(stdin.readLine());
+     if(request.has("forbiddenSource"))forbidden=Path.of(request.getString("forbiddenSource")).toAbsolutePath().normalize();
+     String mode=request.getString("mode"),owner=request.getString("owner");char[] password=request.getString("password").toCharArray();
+-    Path backup=Path.of(request.getString("backup"));JSONObject output=new JSONObject();
++    Path backup=Path.of(request.getString("backup"));JSONObject output=new JSONObject();boolean delivered=false;
++    long baseline=Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory();
++    if(mode.equals("stageHold")){sampling.set(true);Thread sample=new Thread(()->{while(sampling.get()){heapPeak.accumulateAndGet(Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory(),Math::max);try{Thread.sleep(1);}catch(Exception ignored){}}});sample.setDaemon(true);sample.start();}
++    Path quarantine=backup.resolveSibling(UUID.randomUUID()+".quarantine");
++    try{
+     if(mode.equals("export")){
+-      Path sourceRoot=Path.of(request.getString("sourceRoot")).toRealPath();
+-      byte[] plain=LearningTransferArchiveCodec.create(request.getString("data"),request.getString("audio"),owner,(uri,max)->{
+-        Path path=Path.of(URI.create(uri));if(!path.toRealPath().startsWith(sourceRoot))throw new Exception("TRANSFER_INVALID");return read(path,max);
+-      });writeNew(backup,LearningArchiveCipher.encrypt(plain,password));output.put("saved",true);
++      Path sourceRoot=Path.of(request.getString("sourceRoot")).toRealPath();check(backup);
++      try(FileChannel channel=FileChannel.open(backup,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE)){
++        java.io.OutputStream stream=java.nio.channels.Channels.newOutputStream(channel);LearningStreamingCipher.Writer writer=LearningStreamingCipher.encrypt(stream,password);
++        try{LearningStreamingArchive.write(writer,request.getString("data"),request.getString("audio"),owner,uri->{
++          Path path=Path.of(URI.create(uri));check(path);if(!path.toRealPath().startsWith(sourceRoot))throw new Exception("TRANSFER_INVALID");return Files.newInputStream(path);
++        });writer.finish();channel.force(true);}finally{writer.abort();}
++      };output.put("saved",true);
+     }else{
+-      byte[] plain=LearningArchiveCipher.decrypt(read(backup,LearningArchiveCipher.MAX_BYTES+50),password);
+-      JSONObject frame=LearningTransferArchiveCodec.open(plain,owner);String digest=LearningTransferArchiveCodec.hash(plain);
+-      output.put("data",frame.getJSONObject("data").toString()).put("digest",digest);
+-      if(mode.equals("stage")){
++      check(backup);check(quarantine);
++      try(java.io.InputStream input=Files.newInputStream(backup);FileChannel channel=FileChannel.open(quarantine,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE)){
++        LearningStreamingCipher.decrypt(input,java.nio.channels.Channels.newOutputStream(channel),password);channel.force(true);
++      }
++      LearningStreamingArchive.Opened frame;try(java.io.InputStream input=Files.newInputStream(quarantine)){frame=LearningStreamingArchive.open(input,owner);}
++      if(request.optBoolean("tamperQuarantine",false)){try(java.nio.channels.FileChannel file=java.nio.channels.FileChannel.open(quarantine,StandardOpenOption.WRITE)){file.position(frame.audio.get(0).offset);file.write(ByteBuffer.wrap(new byte[]{77}));file.force(true);}}
++      String digest=frame.digest;output.put("data",frame.data).put("digest",digest);
++      if(mode.equals("stage")||mode.equals("stageHold")){
+         Path root=Path.of(request.getString("targetRoot")).toRealPath();Path stateFile=root.resolve(digest+".stage.json");check(stateFile);
+         JSONObject state=Files.exists(stateFile)?LearningTransferArchiveCodec.json(read(stateFile,1024*1024)):new JSONObject().put("owner",owner).put("digest",digest).put("files",new JSONObject());
+         if(!state.getString("owner").equals(owner)||!state.getString("digest").equals(digest))throw new Exception("TRANSFER_INVALID");
+-        JSONObject files=state.getJSONObject("files");JSONArray plans=new JSONArray(),expected=frame.getJSONObject("data").getJSONObject("rows").getJSONArray("audio_assets");
+-        for(int i=0;i<expected.length();i++){
+-          JSONObject metadata=expected.getJSONObject(i);String id=metadata.getString("id"),extension=LearningTransferArchiveCodec.extension(metadata.getString("mime_type"));
+-          byte[] content=LearningTransferArchiveCodec.audio(frame,id);
++        JSONObject files=state.getJSONObject("files");JSONArray plans=new JSONArray();int current=0;
++        for(LearningStreamingArchive.Audio audio:frame.audio){
++          String id=audio.id,extension=LearningTransferArchiveCodec.extension(audio.mime);
+           if(!files.has(id)){files.put(id,new JSONObject().put("fileUri",root.resolve("transfer-"+UUID.randomUUID()+"."+extension).toUri().toString()));checkpoint(stateFile,state);}
+           JSONObject record=files.getJSONObject(id);Path path=Path.of(URI.create(record.getString("fileUri"))).normalize();
+-          if(!path.getParent().equals(root)||!path.getFileName().toString().matches("transfer-[a-f0-9-]{36}\\."+extension))throw new Exception("TRANSFER_INVALID");
+-          final int index=i;
+-          LearningTransferAudioStage.materialize(new LearningTransferAudioStage.Storage(){
++          if(!path.getParent().equals(root)||!path.getFileName().toString().matches("transfer-[a-f0-9-]{36}\\."+extension))throw new Exception("TRANSFER_INVALID");final int index=current++;
++          LearningStreamingAudioStage.materialize(new LearningStreamingAudioStage.Storage(){
+             public boolean exists()throws Exception{check(path);return Files.exists(path);}
+-            public byte[] read()throws Exception{return LearningTransferHost.read(path,LearningTransferArchiveCodec.MAX_AUDIO);}
++            public String digest()throws Exception{check(path);try(java.io.InputStream in=Files.newInputStream(path)){return LearningStreamingArchive.digest(in,audio.size);}}
+             public String identity()throws Exception{check(path);return String.valueOf(Files.readAttributes(path,java.nio.file.attribute.BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS).fileKey());}
+-            public void publish(byte[] body)throws Exception{
+-              Path temp=root.resolve(UUID.randomUUID()+".pending");writeNew(temp,body);Files.move(temp,path,StandardCopyOption.ATOMIC_MOVE);published++;
++            public void publish()throws Exception{
++              Path temp=root.resolve(UUID.randomUUID()+".pending");check(temp);java.security.MessageDigest hash=java.security.MessageDigest.getInstance("SHA-256");
++              try(java.io.InputStream in=LearningStreamingArchive.slice(Files.newInputStream(quarantine),audio);FileChannel out=FileChannel.open(temp,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE)){
++                byte[] block=new byte[LearningStreamingCipher.CHUNK];int n;
++                while((n=in.read(block))>=0){if(n==0)throw new Exception("TRANSFER_INVALID");hash.update(block,0,n);ByteBuffer bytes=ByteBuffer.wrap(block,0,n);while(bytes.hasRemaining())out.write(bytes);}
++                if(!LearningTransferArchiveCodec.hashHex(hash.digest()).equals(audio.sha256))throw new Exception("TRANSFER_INVALID");out.force(true);
++              }
++              Files.move(temp,path,StandardCopyOption.ATOMIC_MOVE);published++;
+               if(request.optInt("interruptAfterPublish",-1)==index)throw new Exception("SYNTHETIC_INTERRUPTION");
+             }
+             public void complete(String identity)throws Exception{record.put("identity",identity);checkpoint(stateFile,state);}
+-          },content,record.has("identity")?record.getString("identity"):null);
+-          plans.put(new JSONObject().put("id",id).put("fileUri",path.toUri().toString()).put("size",content.length));
++          },audio.sha256,record.has("identity")?record.getString("identity"):null);
++          plans.put(new JSONObject().put("id",id).put("fileUri",path.toUri().toString()).put("size",audio.size));
+         }
+         output.put("audio",plans).put("newPublications",published);
++        if(mode.equals("stageHold")){
++          output.put("sourceReadAttempts",attempts).put("nativeOpenedHeldAcrossDbCommit",true);
++          System.out.write((output.toString()+"\n").getBytes(StandardCharsets.UTF_8));System.out.flush();
++          if(!"COMMIT_FINISHED".equals(stdin.readLine()))throw new Exception("SYNTHETIC_HOLD_CANCELLED");
++          sampling.set(false);long postOperationUsed=Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory();System.gc();Thread.sleep(100);
++          long retained=java.lang.management.ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();java.lang.ref.Reference.reachabilityFence(frame);java.lang.ref.Reference.reachabilityFence(output);
++          JSONObject metric=new JSONObject().put("fixtureBaselineUsedHeapBytes",baseline).put("sampledPeakUsedHeapBytes",heapPeak.get()).put("peakDeltaFromBaselineBytes",heapPeak.get()-baseline).put("heapMaxBytes",Runtime.getRuntime().maxMemory()).put("postOperationUsedBytes",postOperationUsed).put("postGcRetainedUsedBytes",retained).put("postGcRetainedDeltaFromBaselineBytes",retained-baseline).put("postGcOnlyAfterDbCommit",true).put("sourceReadAttempts",attempts).put("gcInsideTransfer",false).put("nativeOpenedHeldAcrossDbCommit",true);
++          System.out.write((metric.toString()+"\n").getBytes(StandardCharsets.UTF_8));System.out.flush();delivered=true;
++        }
+       }
+     }
+-    java.util.Arrays.fill(password,'\0');output.put("sourceReadAttempts",attempts);System.out.write(output.toString().getBytes(StandardCharsets.UTF_8));
++    }finally{Files.deleteIfExists(quarantine);}
++    java.util.Arrays.fill(password,'\0');output.put("sourceReadAttempts",attempts);if(!delivered)System.out.write(output.toString().getBytes(StandardCharsets.UTF_8));
+   }
+ }
+diff --git a/tests/native/LearningTransferMemoryProfile.java b/tests/native/LearningTransferMemoryProfile.java
+new file mode 100644
+index 0000000..4b80db7
+--- /dev/null
++++ b/tests/native/LearningTransferMemoryProfile.java
+@@ -0,0 +1,54 @@
++package com.justspeak.app;
++import java.nio.file.*;
++import java.nio.charset.StandardCharsets;
++import java.lang.management.ManagementFactory;
++import java.lang.management.MemoryUsage;
++import java.util.*;
++import java.util.concurrent.atomic.*;
++import org.json.*;
++
++/** Legacy v1 attribution. Checkpoints use explicit GC solely to distinguish
++ * reachable state from uncollected temporary allocations, never as an app fix. */
++public final class LearningTransferMemoryProfile {
++  static final JSONArray phases=new JSONArray();static final AtomicLong peak=new AtomicLong();
++  static final Runtime runtime=Runtime.getRuntime();static long baseline;
++  static long used(){return runtime.totalMemory()-runtime.freeMemory();}
++  static void checkpoint(String name,Object keep)throws Exception{
++    long before=used();System.gc();Thread.sleep(100);
++    MemoryUsage heap=ManagementFactory.getMemoryMXBean().getHeapMemoryUsage();
++    phases.put(new JSONObject().put("phase",name).put("sampledUsedPeakBytes",peak.get()).put("usedBeforeGcBytes",before)
++      .put("postGcUsedBytes",heap.getUsed()).put("postGcDeltaFromFixtureBytes",heap.getUsed()-baseline)
++      .put("committedHeapBytes",heap.getCommitted()).put("maxHeapBytes",heap.getMax()));
++    java.lang.ref.Reference.reachabilityFence(keep);peak.set(used());
++  }
++  static String[] fixture(String path,int count)throws Exception{
++    JSONObject data=new JSONObject(Files.readString(Path.of(path),StandardCharsets.UTF_8));JSONArray old=data.getJSONObject("rows").getJSONArray("audio_assets"),rows=new JSONArray(),entries=new JSONArray();
++    for(int i=0;i<count;i++){int size=count==2?(i==0?8:4)*1024*1024:12*1024*1024/count;
++      JSONObject row=new JSONObject(old.getJSONObject(0).toString()).put("id","memory_"+i).put("file_uri","AUDIO:memory_"+i).put("relative_path","AUDIO:memory_"+i).put("file_size_bytes",size);
++      rows.put(row);entries.put(new JSONObject().put("id","memory_"+i).put("fileUri","synthetic:"+i).put("size",size));}
++    Set<String> originalIds=new HashSet<>();for(int i=0;i<old.length();i++)originalIds.add(old.getJSONObject(i).getString("id"));
++    data.getJSONObject("rows").put("audio_assets",rows);
++    for(Iterator<String> keys=data.getJSONObject("rows").keys();keys.hasNext();){JSONArray records=data.getJSONObject("rows").getJSONArray(keys.next());for(int i=0;i<records.length();i++){JSONObject row=records.getJSONObject(i);if(originalIds.contains(row.optString("audio_asset_id")))row.put("audio_asset_id","memory_0");}}
++    JSONObject story=data.getJSONObject("rows").getJSONArray("initial_stories").getJSONObject(0);story.put("story_text","");story.put("story_text","a".repeat(4*1024*1024-data.toString().getBytes(StandardCharsets.UTF_8).length));
++    return new String[]{data.toString(),entries.toString(),data.getString("owner")};
++  }
++  public static void main(String[] args)throws Exception{
++    int count=Integer.parseInt(args[1]);String[] input=fixture(args[0],count);
++    LearningArchiveCipher.decrypt(LearningArchiveCipher.encrypt(new byte[]{1},"synthetic-profile-password".toCharArray()),"synthetic-profile-password".toCharArray());
++    System.gc();Thread.sleep(100);baseline=ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();peak.set(used());
++    AtomicBoolean run=new AtomicBoolean(true);Thread sampler=new Thread(()->{while(run.get()){peak.accumulateAndGet(used(),Math::max);try{Thread.sleep(1);}catch(Exception ignored){}}});sampler.setDaemon(true);sampler.start();
++    phases.put(new JSONObject().put("phase","fixture_baseline_after_warmup_gc").put("usedBytes",baseline).put("committedHeapBytes",runtime.totalMemory()).put("maxHeapBytes",runtime.maxMemory()));
++    byte[] plain=LearningTransferArchiveCodec.create(input[0],input[1],input[2],(uri,max)->{int i=Integer.parseInt(uri.substring(uri.indexOf(':')+1));int n=count==2?(i==0?8:4)*1024*1024:12*1024*1024/count;byte[] bytes=new byte[n];new Random(i+13).nextBytes(bytes);return bytes;});
++    checkpoint("export_frame_created",plain);
++    byte[] encrypted=LearningArchiveCipher.encrypt(plain,"synthetic-profile-password".toCharArray());Arrays.fill(plain,(byte)0);plain=null;checkpoint("encrypted_pending_picker_plain_released",encrypted);
++    byte[] decoded=LearningArchiveCipher.decrypt(encrypted,"synthetic-profile-password".toCharArray());encrypted=null;checkpoint("decrypted_before_parse",decoded);
++    JSONObject opened=LearningTransferArchiveCodec.open(decoded,input[2]);Arrays.fill(decoded,(byte)0);decoded=null;checkpoint("opened_base64_frame_plain_released",opened);
++    LearningTransferArchiveCodec.validate(opened,input[2]);checkpoint("materialize_prevalidation",opened);
++    byte[] one=LearningTransferArchiveCodec.audio(opened,"memory_0");checkpoint("one_audio_decoded",new Object[]{opened,one});one=null;
++    java.lang.ref.Reference.reachabilityFence(input);java.lang.ref.Reference.reachabilityFence(opened);run.set(false);sampler.join();
++    JSONObject result=new JSONObject().put("format","legacy_v1").put("audioCount",count).put("audioBytes",12*1024*1024).put("logicalJsonBytes",4*1024*1024)
++      .put("metric","sampled used heap and explicit-GC retained checkpoints; neither RSS nor reserved heap; excludes JS/Android bridge")
++      .put("runtime",System.getProperty("java.runtime.version")).put("vm",System.getProperty("java.vm.name")).put("fixtureBaselineUsedBytes",baseline).put("phases",phases);
++    System.out.write(result.toString().getBytes(StandardCharsets.UTF_8));
++  }
++}
