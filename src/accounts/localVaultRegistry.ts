@@ -142,12 +142,12 @@ export class LocalVaultRegistry {
       return row!.n;
     });
   }
-  async establishAccount(raw: StableAccount, rawDecision: GuestConnectionDecision): Promise<VaultSnapshot> {
+  async establishAccount(raw: StableAccount, rawDecision: GuestConnectionDecision,assertCurrent:()=>void=()=>{}): Promise<VaultSnapshot> {
     const decision = { kind:rawDecision.kind, expectedGuestProfileId:rawDecision.expectedGuestProfileId,
       expectedRevision:rawDecision.expectedRevision, expectedRecordCount:rawDecision.expectedRecordCount };
     if (!['connect','separate'].includes(decision.kind) || !Number.isSafeInteger(decision.expectedRecordCount) || decision.expectedRecordCount < 0)
       throw Error('VAULT_EXPLICIT_DECISION_REQUIRED');
-    return this.establish(raw,decision,()=>{});
+    return this.establish(raw,decision,assertCurrent);
   }
   /** Only the first account on this installation receives its unowned guest
    * profile. Later accounts and relogins never import any newer guest records.

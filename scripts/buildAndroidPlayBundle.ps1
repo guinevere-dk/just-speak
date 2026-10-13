@@ -3,6 +3,7 @@ param(
     [string]$CredentialPath = (Join-Path $env:USERPROFILE 'Documents\Codex\private-signing\just-speak-play\just-speak-play-upload.password.dpapi'),
     [ValidateSet('Build','VerifyConfig')][string]$Mode = 'Build',
     [switch]$InternalPlayCanary,
+    [switch]$TransferWorkspace,
     [int]$InternalVersionCode = 0,
     [string]$FirebaseConfigFile,
     [string]$NativeBuildStagingDirectory,
@@ -19,6 +20,9 @@ $names = @('PLAY_UPLOAD_SIGNING_STORE_FILE','PLAY_UPLOAD_SIGNING_STORE_PASSWORD'
     'EXPO_NO_DOTENV','EXPO_OFFLINE','EXPO_NO_TELEMETRY','GRADLE_USER_HOME')
 foreach ($name in $names) { $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 try {
+    if ($TransferWorkspace -and (!$InternalPlayCanary -or $Mode -ne 'Build')) {
+        throw 'Transfer workspace requires an isolated internal Play build.'
+    }
     # Require an operator-supplied Console-checked code before reading signing
     # inputs. The wrapper cannot establish remote version availability itself.
     if ($Mode -eq 'Build' -and (($InternalPlayCanary -and
@@ -55,12 +59,13 @@ try {
             ('-PveroryInternalPlayVersionCode=' + $InternalVersionCode),
             ('-PveroryFirebaseConfigFile=' + $FirebaseConfigFile))
     }
+    if ($TransferWorkspace) { $gradleArguments += '-PveroryInternalPlayTransferWorkspace=true' }
     if ($NativeBuildStagingDirectory) { $gradleArguments += '-PveroryNativeBuildStagingDirectory=' + $NativeBuildStagingDirectory }
     if ($ReactNativeArchitectures) { $gradleArguments += '-PreactNativeArchitectures=' + $ReactNativeArchitectures }
     $buildOutput = & (Join-Path $repoRoot 'android\gradlew.bat') @gradleArguments 2>&1
     $buildExit = $LASTEXITCODE
     $safeLog = (($buildOutput | ForEach-Object { [string]$_ }) -join [Environment]::NewLine).Replace($plain, '[REDACTED]')
-    $logDir = Join-Path $repoRoot $(if ($InternalPlayCanary) { '.local-beta\internal-play-canary\signed' } else { '.local-beta\09b-a\play-aab' })
+    $logDir = Join-Path $repoRoot $(if ($TransferWorkspace) { '.local-beta\internal-play-transfer\signed' } elseif ($InternalPlayCanary) { '.local-beta\internal-play-canary\signed' } else { '.local-beta\09b-a\play-aab' })
     New-Item -ItemType Directory -Force -Path $logDir | Out-Null
     [IO.File]::WriteAllText((Join-Path $logDir 'gradle-redacted.log'), $safeLog)
     if ($buildExit -ne 0) { throw 'Play bundle build rejected.' }
@@ -114,6 +119,7 @@ try {
         uploadCertificateSha256 = $fingerprint
         debuggable = $false
         internalPlayCanary = [bool]$InternalPlayCanary
+        transferWorkspace = [bool]$TransferWorkspace
         consoleVersionConflictVerifiedByThisScript = $false
         sourceRevision = (& git -C $repoRoot rev-parse HEAD)
     }

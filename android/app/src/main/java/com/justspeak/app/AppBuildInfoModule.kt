@@ -16,6 +16,7 @@ class AppBuildInfoModule(private val context: ReactApplicationContext) : ReactCo
     "versionName" to BuildConfig.VERSION_NAME,
     "versionCode" to BuildConfig.VERSION_CODE,
     "isDebugBuild" to BuildConfig.DEBUG,
+    "transferWorkspaceEnabled" to ((BuildConfig.DEBUG || BuildConfig.VERORY_INTERNAL_PLAY_ACCOUNT_CANARY) && BuildConfig.VERORY_TRANSFER_WORKSPACE),
     "localLearningMetadataPreviewEnabled" to (BuildConfig.DEBUG && BuildConfig.VERORY_OFFLINE_LEARNING_METADATA),
     "developmentAccountVaultEnabled" to accountFlag("verory_account_vault_enabled"),
     "developmentGoogleAuthEnabled" to accountFlag("verory_google_auth_enabled"),

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Process
 import android.system.Os
 import android.system.OsConstants
 import com.facebook.react.bridge.*
@@ -48,7 +49,7 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
   }
   private fun safe(file:File):File {
     val stat=Os.lstat(file.path)
-    if(!OsConstants.S_ISREG(stat.st_mode)||stat.st_nlink!=1L||file.canonicalFile!=file)fail()
+    if(!OsConstants.S_ISREG(stat.st_mode)||stat.st_nlink!=1L||stat.st_uid!=Process.myUid()||file.canonicalFile!=file)fail()
     return file
   }
   private fun directory(parent:File,name:String):File {
@@ -123,9 +124,22 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
   private fun json(bytes:ByteArray)=LearningTransferArchiveCodec.json(bytes)
   private fun audioFile(uri:String):File {
     val value=Uri.parse(uri);if(value.scheme!="file"||!value.authority.isNullOrEmpty()||value.query!=null||value.fragment!=null)fail()
-    val file=File(value.path?:fail());safe(file)
-    val roots=listOf(File(context.filesDir,"Audio"),File(context.filesDir,"just_speak_recordings")).filter{it.exists()}.map{it.canonicalFile}
-    if(roots.none{file.path.startsWith(it.path+File.separator)})fail()
+    val declared=context.filesDir.absoluteFile;val canonical=declared.canonicalFile
+    val base=Os.lstat(declared.path)
+    if(!OsConstants.S_ISDIR(base.st_mode)||OsConstants.S_ISLNK(base.st_mode)||base.st_uid!=Process.myUid())fail()
+    val result=LearningMetadataReferencePaths(declared,canonical){it.canonicalFile}.resolve(value.path)
+    if(result.reason!=null)fail();val file=result.file?:fail()
+    safe(file)
+    val roots=listOf(File(canonical,"Audio"),File(canonical,"just_speak_recordings"))
+    val inventory=LearningMetadataFiles(object:LearningMetadataFiles.Backend{
+      override fun stat(file:File):LearningMetadataFiles.Stat? {
+        val s=try{Os.lstat(file.path)}catch(e:android.system.ErrnoException){if(e.errno==OsConstants.ENOENT)return null else throw e}
+        return LearningMetadataFiles.Stat(OsConstants.S_ISDIR(s.st_mode),OsConstants.S_ISREG(s.st_mode),OsConstants.S_ISLNK(s.st_mode),s.st_uid.toLong(),s.st_nlink,s.st_size)
+      }
+      override fun list(directory:File):Array<File> = fail()
+      override fun canonical(file:File)=file.canonicalFile
+    },Process.myUid().toLong(),roots.toTypedArray())
+    val checked=inventory.referencedResolved(listOf(result));if(checked.files!=1L||checked.missing!=0L||checked.unsafe!=0L)fail()
     return file
   }
   private fun localDocument(uri:Uri){

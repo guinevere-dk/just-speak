@@ -141,10 +141,11 @@ export function createFirebaseAuthProvider(native?: NativeAccountAuth, events?: 
 }
 
 /** Lazy import allows offline tests without evaluating React Native. */
-export function createNativeFirebaseAuthProvider(): AuthProvider {
+export function createNativeFirebaseAuthProvider(options:{observe?:boolean}={}): AuthProvider {
   const rn = require('react-native') as typeof import('react-native');
   const native = rn.NativeModules?.AccountAuth as NativeAccountAuth | undefined;
   if (!native) return createFirebaseAuthProvider();
+  if(options.observe===false)return createFirebaseAuthProvider(native);
   return createFirebaseAuthProvider(native, { subscribe: listener => {
     const subscription = new rn.NativeEventEmitter(rn.NativeModules.AccountAuth)
       .addListener('AccountAuthStateChanged', listener);

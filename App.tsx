@@ -8,6 +8,10 @@ import {OfflineLearningMetadataScreen} from './src/features/settings/OfflineLear
 export default function App(){
   const native=Platform.OS==='android'?NativeModules?.AppBuildInfo:null;
   const [normal,setNormal]=useState(false);
+  if(native?.transferWorkspaceEnabled===true){
+    const Workspace=require('./src/features/settings/TransferWorkspace').TransferWorkspaceEntry;
+    return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow><Workspace/></SafeWindow></SafeAreaProvider>;
+  }
   const bridge=NativeModules?.LearningMetadata;
   if((metadataPreviewRequested(native)||bridge?.previewEnabled===true)&&!normal){
     return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow>

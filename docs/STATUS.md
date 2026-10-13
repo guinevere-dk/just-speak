@@ -1,5 +1,9 @@
 # STATUS.md — ‘그냥 말해’ 구현 현황 및 로드맵
 
+## Isolated backup/restore workspace implementation - 2026-10-13
+
+New opt-in Debug/internal-Play-only entry bypasses MainApp, Commerce and Gateway. Inert controller requires explicit existing-account authentication, separate local metadata preparation, explicit owner binding and mode-specific transfer consent. Restore preserves guest data and requires an empty owner target; observer invalidates identity without automatic token refresh. Shared canonical audio reference proof now protects the transfer reader. Related6 suites/61 PASS, TypeScript and Kotlin compile PASS; full regression/package validation pending. No new install, account/auth, personal backup, payment, upload, push or deployment. [Approval plan and remaining real gates](VERORY_BACKUP_RESTORE_APPROVAL_PLAN_2026-10-13.md).
+
 ## Backup/restore approval plan only — 2026-10-13
 
 No device/data/auth/build execution. Existing backup code requires verified SDK owner and token refresh; normal entry auto-connects canary Gateway and transfer audio reader still lacks proven alias normalization. Proposed original-retaining local encrypted backup/reopen/hash verification first, user-only password/location and explicit auth/binding/temp-file scope; independent Play restore gate and encrypted offline copy next; Debug removal/Play transition requires separate final destructive consent. Publishedv24 lacks restore module; unsigned dd11399 is not new approved Play delivery. [Concrete plan and blockers](VERORY_BACKUP_RESTORE_APPROVAL_PLAN_2026-10-13.md).

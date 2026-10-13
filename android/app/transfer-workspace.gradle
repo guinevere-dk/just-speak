@@ -1,0 +1,18 @@
+def flag = { String name -> providers.gradleProperty(name).map {
+    if (!(it in ['true','false'])) throw new GradleException('INVALID_TRANSFER_WORKSPACE_FLAG')
+    it == 'true'
+}.orElse(false) }
+def debugWorkspace=flag('veroryLocalLearningTransferPreview')
+def internalWorkspace=flag('veroryInternalPlayTransferWorkspace')
+android.defaultConfig.buildConfigField 'boolean','VERORY_TRANSFER_WORKSPACE','false'
+android.buildTypes.debug.buildConfigField 'boolean','VERORY_TRANSFER_WORKSPACE',debugWorkspace.get().toString()
+if(debugWorkspace.get()) android.buildTypes.debug.versionNameSuffix='.transfer-preview'
+android.buildTypes.internalPlayRelease.buildConfigField 'boolean','VERORY_TRANSFER_WORKSPACE',internalWorkspace.get().toString()
+gradle.taskGraph.whenReady { graph ->
+    def tasks=graph.allTasks.findAll {it.project==project}*.name*.toLowerCase(Locale.ROOT)
+    if(debugWorkspace.get() && (!tasks.any{it.contains('debug')} || tasks.any{it.contains('release')} ||
+        findProperty('veroryDevelopmentAccountAuth')!='true' || findProperty('veroryDevelopmentAccountCanary')!='true' || findProperty('veroryLocalLearningMetadataPreview')!='true'))
+        throw new GradleException('TRANSFER_WORKSPACE_REQUIRES_ISOLATED_DEBUG_METADATA')
+    if(internalWorkspace.get() && (!tasks.any{it.contains('internalplayrelease')} || tasks.any{!it.contains('internalplayrelease')&&(it.contains('debug')||it.contains('release'))} || findProperty('veroryInternalPlayAccountCanary')!='true'))
+        throw new GradleException('TRANSFER_WORKSPACE_REQUIRES_ISOLATED_INTERNAL_CANARY')
+}

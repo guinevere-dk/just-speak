@@ -147,6 +147,7 @@ android {
 
 apply from: "internal-play-canary.gradle"
 apply from: "firebase-client-config.gradle"
+apply from: "transfer-workspace.gradle"
 
 // Apply static values from `gradle.properties` to the `android.packagingOptions`
 // Accepts values in comma delimited lists, example:

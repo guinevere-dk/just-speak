@@ -1,19 +1,20 @@
 import type {VaultAccountController} from './vaultAccountController';
+export type LearningTransferController=Pick<VaultAccountController,'snapshot'|'getIdToken'>;
 import {sameLearningTransfer,validateTransferShape,TransferAudio} from './learningTransfer';
 type Bridge={exportFile(data:string,audio:string,owner:string,password:string):Promise<boolean>;prepareImport(owner:string,password:string):Promise<{data:string;digest:string}>;verifyImportSources(audio:string,owner:string,digest:string):Promise<boolean>;materializeImport(owner:string,digest:string):Promise<{audio:TransferAudio[]}>;forgetImport(digest:string):Promise<void>};
 const native=():Bridge=>{const rn=require('react-native');const bridge=rn.Platform.OS==='android'&&rn.NativeModules?.LearningTransfer;if(!bridge)throw Error('TRANSFER_UNAVAILABLE');return bridge;};
-async function owner(controller:VaultAccountController,password:string){
+async function owner(controller:LearningTransferController,password:string){
   const state=controller.snapshot(),session=state.session;
   if(password.length<12||password.length>128||state.phase!=='ready'||!session||!state.account?.emailVerified||session.snapshot.ownerKey==='guest')throw Error('TRANSFER_OWNER_REQUIRED');
   const assert=()=>{session.assertActive();if(controller.snapshot().session!==session||controller.snapshot().generation!==state.generation)throw Error('VAULT_SESSION_STALE');};
   assert();await controller.getIdToken(true);assert();
   return {session,assert};
 }
-export async function exportLocalLearning(controller:VaultAccountController,password:string){
+export async function exportLocalLearning(controller:LearningTransferController,password:string){
   const bound=await owner(controller,password);const snapshot=await bound.session.learning.captureTransfer();bound.assert();
   await native().exportFile(JSON.stringify(snapshot.data),JSON.stringify(snapshot.audio),bound.session.snapshot.ownerKey,password);bound.assert();
 }
-export async function restoreLocalLearning(controller:VaultAccountController,password:string){
+export async function restoreLocalLearning(controller:LearningTransferController,password:string){
   const bound=await owner(controller,password);const prepared=await native().prepareImport(bound.session.snapshot.ownerKey,password);
   try{
     bound.assert();
@@ -29,7 +30,7 @@ export async function restoreLocalLearning(controller:VaultAccountController,pas
 /** Single-device pre-deletion check. Read-only comparison with this active
  * owner's current logical records and original audio bytes, never a restore.
  * Does not establish successful restoration in a future Play installation. */
-export async function verifyLocalLearning(controller:VaultAccountController,password:string){
+export async function verifyLocalLearning(controller:LearningTransferController,password:string){
   const bound=await owner(controller,password);const prepared=await native().prepareImport(bound.session.snapshot.ownerKey,password);
   try{
     bound.assert();await controller.getIdToken(true);bound.assert();

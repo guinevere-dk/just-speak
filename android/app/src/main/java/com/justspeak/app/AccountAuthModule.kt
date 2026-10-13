@@ -44,6 +44,16 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
   private var pendingSignIn = false
   private var googleCancellation: CancellationSignal? = null
   private var observers = 0
+  private var transferObservers=0
+  private var transferObservedUid:String?=null
+  private val transferListener=FirebaseAuth.AuthStateListener { sdk ->
+    val uid=sdk.currentUser?.uid
+    if(transferObservers>0 && !invalidated && uid!=transferObservedUid){
+      transferObservedUid=uid;++generation
+      if(context.hasActiveReactInstance())context.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+        .emit("AccountTransferIdentityChanged",Arguments.createMap().apply{putBoolean("changed",true)})
+    }
+  }
   private var invalidated = false
   private val authListener = FirebaseAuth.AuthStateListener { firebase ->
     if (observers > 0 && !invalidated && !pendingSignIn) {
@@ -145,6 +155,17 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
   }
 
   @ReactMethod fun configured(promise: Promise) = onMain { promise.resolve(configuredAuth() != null) }
+  // Invalidation only: cached SDK identity changes never trigger token refresh.
+  @ReactMethod fun startTransferObservation(promise:Promise)=onMain {
+    val sdk=ready(promise)?:return@onMain
+    if(transferObservers++==0){transferObservedUid=sdk.currentUser?.uid;sdk.addAuthStateListener(transferListener)}
+    promise.resolve(true)
+  }
+  @ReactMethod fun stopTransferObservation(promise:Promise)=onMain {
+    transferObservers=(transferObservers-1).coerceAtLeast(0)
+    if(transferObservers==0){auth?.removeAuthStateListener(transferListener);transferObservedUid=null}
+    promise.resolve(null)
+  }
   @ReactMethod fun current(promise: Promise) = onMain {
     val sdk = ready(promise) ?: return@onMain
     if (pendingSignIn) { reject(promise, "AUTH_BUSY"); return@onMain }
@@ -313,7 +334,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     if (observers == 0) auth?.removeAuthStateListener(authListener)
   }
   override fun invalidate() {
-    handler.post { ++generation; invalidated = true; googleCancellation?.cancel(); auth?.removeAuthStateListener(authListener); observers = 0 }
+    handler.post { ++generation; invalidated = true; googleCancellation?.cancel(); auth?.removeAuthStateListener(authListener);auth?.removeAuthStateListener(transferListener);transferObservers=0; observers = 0 }
     super.invalidate()
   }
 }

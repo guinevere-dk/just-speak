@@ -96,13 +96,13 @@ export class LocalVaultCoordinator {
     const account=captureAccount(raw);
     return this.transition(()=>this.registry.establishAccountAutomatically(account,assertCurrent));
   }
-  login(raw: StableAccount, decision?: GuestConnectionDecision) {
+  login(raw: StableAccount, decision?: GuestConnectionDecision,assertCurrent:()=>void=()=>{}) {
     const account=captureAccount(raw);
     return this.transition(async()=> {
-      const existing=await this.registry.account(account);
+      assertCurrent();const existing=await this.registry.account(account);assertCurrent();
       if (existing) return existing;
       if (!decision) throw Error('VAULT_EXPLICIT_DECISION_REQUIRED');
-      return this.registry.establishAccount(account,decision);
+      return this.registry.establishAccount(account,decision,assertCurrent);
     });
   }
 }

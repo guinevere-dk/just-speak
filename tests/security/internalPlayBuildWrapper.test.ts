@@ -34,6 +34,18 @@ windows('existing Play signing wrapper internal variant arguments',()=>{
     const log=readFileSync(join(repo,'.local-beta/internal-play-canary/signed/gradle-redacted.log'),'utf8');
     expect(log).toContain('[REDACTED]');expect(log).not.toContain(synthetic);
   });
+  test('transfer workspace requires internal Build and separates arguments and logs',()=>{
+    for(const flags of [['-TransferWorkspace'],['-TransferWorkspace','-InternalPlayCanary','-Mode','VerifyConfig']]){
+      expect(run(flags).status).toBe(1);expect(existsSync(join(repo,'android/argv.txt'))).toBe(false);
+    }
+    const result=run(['-TransferWorkspace','-InternalPlayCanary','-InternalVersionCode','33','-FirebaseConfigFile',config]);
+    expect(result.status).toBe(1);expect(result.stdout+result.stderr).not.toContain(synthetic);
+    const args=readFileSync(join(repo,'android/argv.txt'),'utf8');
+    expect(args).toContain(':app:bundleInternalPlayRelease');expect(args).toContain('-PveroryInternalPlayTransferWorkspace=true');
+    expect(args).toContain('-PveroryInternalPlayVersionCode=33');expect(args).not.toContain('veroryDevelopmentAccount');
+    const log=readFileSync(join(repo,'.local-beta/internal-play-transfer/signed/gradle-redacted.log'),'utf8');
+    expect(log).toContain('[REDACTED]');expect(log).not.toContain(synthetic);
+  });
   test('ordinary wrapper retains bundlePlayRelease and no internal activation',()=>{
     expect(run([]).status).toBe(1);const args=readFileSync(join(repo,'android/argv.txt'),'utf8');
     expect(args).toContain(':app:bundlePlayRelease');expect(args).not.toContain('veroryInternalPlay');
