@@ -1,0 +1,78 @@
+# Review only. Creating this paid service requires explicit resource/security approval.
+# Deploy only the content-addressed account-verification artifact, never the LIVE service.
+previews:
+  generation: 'off'
+services:
+  - type: web
+    name: just-speak-account-verification
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    numInstances: 1
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund && node check.cjs
+    startCommand: umask 077 && exec node app/src/server/runAccountVerification.js
+    healthCheckPath: /readiness
+    disk:
+      name: account-verification
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24.21.0"
+      - key: NODE_ENV
+        value: "production"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: VERORY_ACCOUNT_VERIFICATION_AUTHORIZED
+        value: "0"
+      - key: VERORY_VERIFICATION_PHASE
+        value: "bootstrap"
+      - key: VERORY_VERIFICATION_IDENTITIES_SHA256_JSON
+        value: "[]"
+      - key: VERORY_VERIFICATION_INSTALLS_SHA256_JSON
+        value: "[]"
+      - key: BETA_ENV
+        value: "test"
+      - key: OPENAI_UPSTREAM_MODE
+        value: "mock"
+      - key: OPENAI_LIVE_AUTHORIZED
+        value: "0"
+      - key: BETA_BIND_HOST
+        value: "0.0.0.0"
+      - key: BETA_AUTH_ENABLED
+        value: "1"
+      - key: BETA_PERSISTENT_ROOT
+        value: "/var/data"
+      - key: BETA_STORE_PATH
+        value: "/var/data/verory-account-verification/gateway.sqlite"
+      - key: BETA_DAILY_ASR_LIMIT
+        value: "3"
+      - key: BETA_DAILY_LLM_LIMIT
+        value: "3"
+      - key: BETA_GLOBAL_DAILY_LIMIT
+        value: "6"
+      - key: BETA_REQUESTS_PER_MINUTE
+        value: "12"
+      - key: BETA_PER_TOKEN_CONCURRENCY
+        value: "1"
+      - key: BETA_GLOBAL_CONCURRENCY
+        value: "3"
+      - key: BETA_MAX_AUDIO_BYTES
+        value: "4194304"
+      - key: BETA_MAX_JSON_BYTES
+        value: "65536"
+      - key: BETA_BODY_TIMEOUT_MS
+        value: "30000"
+      - key: BETA_HEADER_TIMEOUT_MS
+        value: "10000"
+      - key: BETA_ASR_TIMEOUT_MS
+        value: "45000"
+      - key: BETA_LLM_TIMEOUT_MS
+        value: "30000"
+      - key: VERORY_VERIFICATION_TARGET_SERVICE_ID
+        sync: false
+      - key: VERORY_VERIFICATION_ORIGIN
+        sync: false
+      - key: GOOGLE_PLAY_INTEGRITY_SERVICE_ACCOUNT_JSON
+        sync: false

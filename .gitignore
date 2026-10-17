@@ -1,0 +1,10 @@
+node_modules/
+.local-beta/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.token
+*.log

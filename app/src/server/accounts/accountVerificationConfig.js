@@ -1,0 +1,72 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.VERIFICATION_ROOT = void 0;
+exports.readAccountVerificationConfig = readAccountVerificationConfig;
+const path_1 = require("path");
+const betaConfig_1 = require("../betaConfig");
+exports.VERIFICATION_ROOT = '/var/data/verory-account-verification';
+const secret = (value) => !!value && /^\/etc\/secrets\/[A-Za-z0-9._-]+$/.test(value) && !value.includes('..');
+const hashList = (raw, min, max) => {
+    let value;
+    try {
+        value = JSON.parse(raw ?? '[]');
+    }
+    catch {
+        throw Error('VERIFICATION_CONFIGURATION_INVALID');
+    }
+    if (!Array.isArray(value) || value.length < min || value.length > max || new Set(value).size !== value.length || value.some(v => typeof v !== 'string' || !(/^[a-f0-9]{64}$/).test(v)))
+        throw Error('VERIFICATION_CONFIGURATION_INVALID');
+    return Object.freeze([...value]);
+};
+/** Metadata validation only. No key reads, SDK initialization, stores or network.
+ * A distinct Render service and private root are mandatory; LIVE is excluded. */
+function readAccountVerificationConfig(env) {
+    const fail = () => { throw Error('VERIFICATION_CONFIGURATION_INVALID'); };
+    const phase = env.VERORY_VERIFICATION_PHASE, origin = env.VERORY_VERIFICATION_ORIGIN;
+    if (env.VERORY_ACCOUNT_VERIFICATION_AUTHORIZED !== '1' || !['bootstrap', 'billing-only', 'ai-approved'].includes(phase) || env.BETA_ENV !== 'test'
+        || !/^srv-[a-z0-9]{10,40}$/.test(env.RENDER_SERVICE_ID ?? '') || env.RENDER_SERVICE_ID === 'srv-dapr62s9v7es739l8ejg' || env.RENDER_SERVICE_ID !== env.VERORY_VERIFICATION_TARGET_SERVICE_ID
+        || env.BETA_BIND_HOST !== '0.0.0.0' || env.BETA_PERSISTENT_ROOT !== '/var/data' || env.BETA_STORE_PATH !== path_1.posix.join(exports.VERIFICATION_ROOT, 'gateway.sqlite')
+        || env.FIREBASE_AUTH_EMULATOR_HOST !== undefined || env.VERORY_ACCOUNT_CANARY_ENABLED === '1' || !env.GOOGLE_PLAY_INTEGRITY_SERVICE_ACCOUNT_JSON)
+        fail();
+    let url;
+    try {
+        url = new URL(origin);
+    }
+    catch {
+        return fail();
+    }
+    if (url.protocol !== 'https:' || url.origin !== origin || url.username || url.password || url.search || url.hash || ['just-speak-beta-gateway.onrender.com', 'localhost', '127.0.0.1'].includes(url.hostname))
+        fail();
+    const ai = phase === 'ai-approved';
+    if (ai ? (env.VERORY_ACCOUNT_AI_EXECUTION_AUTHORIZED !== '1' || env.OPENAI_UPSTREAM_MODE !== 'live' || env.OPENAI_LIVE_AUTHORIZED !== '1' || !env.OPENAI_API_KEY?.trim())
+        : (env.OPENAI_UPSTREAM_MODE !== 'mock' || env.OPENAI_LIVE_AUTHORIZED !== '0' || env.OPENAI_API_KEY !== undefined || env.VERORY_ACCOUNT_AI_EXECUTION_AUTHORIZED === '1'))
+        fail();
+    const identities = hashList(env.VERORY_VERIFICATION_IDENTITIES_SHA256_JSON, phase === 'bootstrap' ? 0 : 1, 2), installs = hashList(env.VERORY_VERIFICATION_INSTALLS_SHA256_JSON, phase === 'bootstrap' ? 0 : 1, 1);
+    if (phase !== 'bootstrap') {
+        if (env.FIREBASE_PROJECT_ID !== 'verory' || env.VERORY_ACCOUNT_AUTH_ENABLED !== '1' || env.VERORY_GOOGLE_ACCOUNT_AUTH_ENABLED !== '1' || !secret(env.GOOGLE_APPLICATION_CREDENTIALS)
+            || !secret(env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE) || !secret(env.VERORY_SUBSCRIPTION_KEY_FILE) || env.VERORY_PLAY_ALLOW_TEST_PURCHASES !== '1'
+            || !/^[-a-z0-9]+@verory\.iam\.gserviceaccount\.com$/.test(env.VERORY_PLAY_PUBLISHER_EMAIL ?? '')
+            || env.VERORY_RTDN_AUDIENCE !== origin + '/api/v1/billing/rtdn' || !/^[-a-z0-9]+@verory\.iam\.gserviceaccount\.com$/.test(env.VERORY_RTDN_PUSH_EMAIL ?? '')
+            || env.VERORY_RTDN_SUBSCRIPTION !== 'projects/verory/subscriptions/verory-play-rtdn-push')
+            fail();
+        const files = [env.GOOGLE_APPLICATION_CREDENTIALS, env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE, env.VERORY_SUBSCRIPTION_KEY_FILE];
+        if (ai) {
+            if (!secret(env.VERORY_AI_RESULT_KEY_FILE) || !/^\d+$/.test(env.VERORY_AI_RESULT_TTL_MS ?? '') || Number(env.VERORY_AI_RESULT_TTL_MS) < 1 || Number(env.VERORY_AI_RESULT_TTL_MS) > 86400000)
+                fail();
+            files.push(env.VERORY_AI_RESULT_KEY_FILE);
+        }
+        if (new Set(files).size !== files.length || env.VERORY_PLAY_PUBLISHER_EMAIL === env.VERORY_RTDN_PUSH_EMAIL)
+            fail();
+    }
+    const reports = env.VERORY_AI_REPORTS_ENABLED === '1';
+    if (env.VERORY_AI_REPORTS_ENABLED !== undefined && !['0', '1'].includes(env.VERORY_AI_REPORTS_ENABLED))
+        fail();
+    if (reports && (phase === 'bootstrap' || !secret(env.VERORY_AI_REPORT_KEY_FILE) || !/^\d+$/.test(env.VERORY_AI_REPORT_TTL_MS ?? '') || Number(env.VERORY_AI_REPORT_TTL_MS) < 1 || Number(env.VERORY_AI_REPORT_TTL_MS) > 90 * 86400000
+        || [env.GOOGLE_APPLICATION_CREDENTIALS, env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE, env.VERORY_SUBSCRIPTION_KEY_FILE, env.VERORY_AI_RESULT_KEY_FILE].includes(env.VERORY_AI_REPORT_KEY_FILE)))
+        fail();
+    // Read all limits in strict/live mode even while AI is absent; no mock defaults.
+    const safety = (0, betaConfig_1.safetyConfigFromEnv)({ ...env }, 'live'), port = Number(env.PORT ?? 10000);
+    if (!safety || safety.globalConcurrency < 2 || !Number.isSafeInteger(port) || port < 1 || port > 65535)
+        fail();
+    return { phase, reports, root: exports.VERIFICATION_ROOT, origin: origin, identities, installs, safety: safety, port, host: '0.0.0.0' };
+}

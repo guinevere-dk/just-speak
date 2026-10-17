@@ -1,0 +1,146 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.openAccountVerificationRuntime = openAccountVerificationRuntime;
+const fs_1 = require("fs");
+const path_1 = require("path");
+const crypto_1 = require("crypto");
+const google_auth_library_1 = require("google-auth-library");
+const betaStore_1 = require("../betaStore");
+const playIntegrity_1 = require("../playIntegrity");
+const firebaseTokenVerifier_1 = require("./firebaseTokenVerifier");
+const sqliteAccountStore_1 = require("./sqliteAccountStore");
+const accountServiceParticipation_1 = require("./accountServiceParticipation");
+const allowanceLedger_1 = require("../billing/allowanceLedger");
+const subscriptionStore_1 = require("../billing/subscriptionStore");
+const accountDeletionRequests_1 = require("./accountDeletionRequests");
+const accountAiResults_1 = require("./accountAiResults");
+const playPublisher_1 = require("../billing/playPublisher");
+const billingLifecycle_1 = require("../billing/billingLifecycle");
+const aiReports_1 = require("./aiReports");
+const accountVerificationConfig_1 = require("./accountVerificationConfig");
+const accountVerificationServer_1 = require("./accountVerificationServer");
+const freeOnlyStagingRuntime_1 = require("./freeOnlyStagingRuntime");
+const privateBytes = (path, max) => {
+    const stat = (0, fs_1.lstatSync)(path);
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size > max || (stat.mode & 0o077) !== 0)
+        throw Error('VERIFICATION_SECRET_FILE_INVALID');
+    return (0, fs_1.readFileSync)(path);
+};
+const credentialMetadata = (path) => {
+    let value;
+    const bytes = privateBytes(path, 32768);
+    try {
+        value = JSON.parse(bytes.toString('utf8'));
+    }
+    catch {
+        throw Error('VERIFICATION_CREDENTIAL_INVALID');
+    }
+    finally {
+        bytes.fill(0);
+    }
+    if (value?.type !== 'service_account' || value.project_id !== 'verory' || typeof value.client_email !== 'string' || !value.private_key?.includes('BEGIN PRIVATE KEY'))
+        throw Error('VERIFICATION_CREDENTIAL_INVALID');
+    return { email: String(value.client_email) };
+};
+const key = (path) => { const raw = privateBytes(path, 128); try {
+    const hex = raw.toString('utf8').trim();
+    if (!/^[a-f0-9]{64}$/.test(hex))
+        throw Error('VERIFICATION_KEY_INVALID');
+    const bytes = Buffer.from(hex, 'hex');
+    if (bytes.every(v => v === bytes[0])) {
+        bytes.fill(0);
+        throw Error('VERIFICATION_KEY_INVALID');
+    }
+    return bytes;
+}
+finally {
+    raw.fill(0);
+} };
+/** The ONLY executable adapter. POSIX storage/privacy checks precede stores.
+ * Uses explicitly supplied existing credentials; never creates credentials or
+ * auto-enables any API/IAM/resource. runGateway and LIVE config are unchanged. */
+function openAccountVerificationRuntime(env) {
+    const config = (0, accountVerificationConfig_1.readAccountVerificationConfig)(env);
+    if (process.platform === 'win32')
+        throw Error('VERIFICATION_PLATFORM_UNSUPPORTED');
+    const opened = [], keys = [];
+    let closed = false;
+    const close = () => { if (closed)
+        return; closed = true; for (const store of opened.reverse())
+        store.close(); for (const bytes of keys)
+        bytes.fill(0); };
+    try {
+        const integrity = (0, playIntegrity_1.playIntegrityVerifierFromEnv)({ ...env });
+        if (!integrity)
+            throw Error('VERIFICATION_INTEGRITY_REQUIRED');
+        // Validate credential separation and secret metadata before creating data files.
+        let subscriptionKey, resultKey, reportKey;
+        if (config.phase !== 'bootstrap') {
+            if (env.GOOGLE_APPLICATION_CREDENTIALS !== process.env.GOOGLE_APPLICATION_CREDENTIALS)
+                throw Error('VERIFICATION_ADC_MISMATCH');
+            const auth = credentialMetadata(env.GOOGLE_APPLICATION_CREDENTIALS), publisher = credentialMetadata(env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE);
+            const integrityIdentity = JSON.parse(env.GOOGLE_PLAY_INTEGRITY_SERVICE_ACCOUNT_JSON).client_email;
+            if (auth.email !== 'verory-auth-verifier@verory.iam.gserviceaccount.com' || publisher.email !== env.VERORY_PLAY_PUBLISHER_EMAIL
+                || new Set([auth.email, publisher.email, integrityIdentity, env.VERORY_RTDN_PUSH_EMAIL]).size !== 4)
+                throw Error('VERIFICATION_CREDENTIAL_SEPARATION_REQUIRED');
+            subscriptionKey = key(env.VERORY_SUBSCRIPTION_KEY_FILE);
+            keys.push(subscriptionKey);
+            if (config.phase === 'ai-approved') {
+                resultKey = key(env.VERORY_AI_RESULT_KEY_FILE);
+                keys.push(resultKey);
+                if ((0, crypto_1.timingSafeEqual)(subscriptionKey, resultKey))
+                    throw Error('VERIFICATION_KEY_REUSE_DENIED');
+            }
+        }
+        if (config.reports) {
+            reportKey = key(env.VERORY_AI_REPORT_KEY_FILE);
+            const reused = keys.some(existing => (0, crypto_1.timingSafeEqual)(existing, reportKey));
+            keys.push(reportKey);
+            if (reused)
+                throw Error('VERIFICATION_KEY_REUSE_DENIED');
+        }
+        process.umask(0o077);
+        (0, freeOnlyStagingRuntime_1.prepareAccountTestStoreDirectory)('/var/data', 'verory-account-verification');
+        const store = new betaStore_1.BetaStore(config.safety.storePath);
+        opened.push(store);
+        let authority, ai;
+        if (config.phase !== 'bootstrap') {
+            const verifier = (0, firebaseTokenVerifier_1.firebaseTokenVerifierFromEnv)(env);
+            if (!verifier)
+                throw Error('VERIFICATION_AUTH_REQUIRED');
+            const accounts = new sqliteAccountStore_1.SqliteAccountStore((0, path_1.join)(config.root, 'accounts.sqlite'), config.root);
+            opened.push(accounts);
+            const deletions = new accountDeletionRequests_1.SqliteAccountDeletionRequests((0, path_1.join)(config.root, 'account-deletions.sqlite'), config.root);
+            opened.push(deletions);
+            const participation = new accountServiceParticipation_1.SqliteAccountServiceParticipation((0, path_1.join)(config.root, 'account-service.sqlite'), config.root);
+            opened.push(participation);
+            const allowances = new allowanceLedger_1.SqliteAllowanceLedger((0, path_1.join)(config.root, 'allowances.sqlite'), config.root);
+            opened.push(allowances);
+            const subscriptions = new subscriptionStore_1.SqliteSubscriptionStore((0, path_1.join)(config.root, 'subscriptions.sqlite'), config.root, subscriptionKey);
+            opened.push(subscriptions);
+            const access = new google_auth_library_1.GoogleAuth({ keyFile: env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE, scopes: ['https://www.googleapis.com/auth/androidpublisher'] });
+            const publisher = new playPublisher_1.GooglePlayPublisher(async () => { const token = await access.getAccessToken(); if (!token)
+                throw Error('PLAY_AUTH_UNAVAILABLE'); return token; });
+            authority = { deletions, accounts, verifier, participation, allowances, subscriptions, publisher, identities: config.identities, installs: config.installs,
+                notification: { subscription: env.VERORY_RTDN_SUBSCRIPTION, authenticate: new billingLifecycle_1.GooglePubSubPushAuthenticator(env.VERORY_RTDN_AUDIENCE, env.VERORY_RTDN_PUSH_EMAIL) } };
+            if (config.reports) {
+                const reports = new aiReports_1.SqliteAiReports((0, path_1.join)(config.root, 'ai-reports.sqlite'), config.root, reportKey, Number(env.VERORY_AI_REPORT_TTL_MS));
+                opened.push(reports);
+                authority.reports = reports;
+            }
+            if (config.phase === 'ai-approved') {
+                const results = new accountAiResults_1.SqliteAccountAiResults((0, path_1.join)(config.root, 'account-ai.sqlite'), config.root, resultKey, Number(env.VERORY_AI_RESULT_TTL_MS));
+                opened.push(results);
+                ai = { results, upstream: { upstreamMode: 'live', openAiKey: env.OPENAI_API_KEY, isLiveCallAuthorized: true } };
+            }
+        }
+        const server = (0, accountVerificationServer_1.createAccountVerificationServer)({ phase: config.phase, store, safety: config.safety, playIntegrityVerifier: integrity, isReady: () => !closed && store.ready(), authority, ai, acknowledgementRetries: true });
+        for (const bytes of keys)
+            bytes.fill(0);
+        return { server, close, host: config.host, port: config.port, phase: config.phase };
+    }
+    catch (error) {
+        close();
+        throw error;
+    }
+}
