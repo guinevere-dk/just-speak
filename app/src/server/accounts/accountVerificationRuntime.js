@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.openAccountVerificationRuntime = openAccountVerificationRuntime;
+const accountVerificationSecrets_1 = require("./accountVerificationSecrets");
 const fs_1 = require("fs");
 const path_1 = require("path");
 const crypto_1 = require("crypto");
@@ -22,7 +23,7 @@ const accountVerificationServer_1 = require("./accountVerificationServer");
 const freeOnlyStagingRuntime_1 = require("./freeOnlyStagingRuntime");
 const privateBytes = (path, max) => {
     const stat = (0, fs_1.lstatSync)(path);
-    if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size > max || (stat.mode & 0o077) !== 0)
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size > max || (typeof process.getuid === 'function' && stat.uid !== process.getuid()) || (stat.mode & 0o077) !== 0)
         throw Error('VERIFICATION_SECRET_FILE_INVALID');
     return (0, fs_1.readFileSync)(path);
 };
@@ -78,6 +79,8 @@ function openAccountVerificationRuntime(env) {
         if (config.phase !== 'bootstrap') {
             if (env.GOOGLE_APPLICATION_CREDENTIALS !== process.env.GOOGLE_APPLICATION_CREDENTIALS)
                 throw Error('VERIFICATION_ADC_MISMATCH');
+            if (config.stagedSecrets)
+                (0, accountVerificationSecrets_1.stageManagedVerificationSecrets)(env);
             const auth = credentialMetadata(env.GOOGLE_APPLICATION_CREDENTIALS), publisher = credentialMetadata(env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE);
             const integrityIdentity = JSON.parse(env.GOOGLE_PLAY_INTEGRITY_SERVICE_ACCOUNT_JSON).client_email;
             if (auth.email !== 'verory-auth-verifier@verory.iam.gserviceaccount.com' || publisher.email !== env.VERORY_PLAY_PUBLISHER_EMAIL

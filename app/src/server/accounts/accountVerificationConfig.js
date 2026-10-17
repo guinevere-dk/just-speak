@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.VERIFICATION_ROOT = void 0;
 exports.readAccountVerificationConfig = readAccountVerificationConfig;
+const accountVerificationSecrets_1 = require("./accountVerificationSecrets");
 const path_1 = require("path");
 const betaConfig_1 = require("../betaConfig");
 exports.VERIFICATION_ROOT = '/var/data/verory-account-verification';
@@ -23,6 +24,12 @@ const hashList = (raw, min, max) => {
 function readAccountVerificationConfig(env) {
     const fail = () => { throw Error('VERIFICATION_CONFIGURATION_INVALID'); };
     const phase = env.VERORY_VERIFICATION_PHASE, origin = env.VERORY_VERIFICATION_ORIGIN;
+    const stagedSecrets = env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED === '1';
+    if (env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED !== undefined && !['0', '1'].includes(env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED))
+        fail();
+    if (stagedSecrets && (phase !== 'billing-only' || env.RENDER !== 'true' || env.GOOGLE_APPLICATION_CREDENTIALS !== accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS.auth || env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE !== accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS.publisher || env.VERORY_SUBSCRIPTION_KEY_FILE !== accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS.subscription))
+        fail();
+    const credentialFile = (value) => secret(value) || (stagedSecrets && Object.values(accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS).includes(value));
     if (env.VERORY_ACCOUNT_VERIFICATION_AUTHORIZED !== '1' || !['bootstrap', 'billing-only', 'ai-approved'].includes(phase) || env.BETA_ENV !== 'test'
         || !/^srv-[a-z0-9]{10,40}$/.test(env.RENDER_SERVICE_ID ?? '') || env.RENDER_SERVICE_ID === 'srv-dapr62s9v7es739l8ejg' || env.RENDER_SERVICE_ID !== env.VERORY_VERIFICATION_TARGET_SERVICE_ID
         || env.BETA_BIND_HOST !== '0.0.0.0' || env.BETA_PERSISTENT_ROOT !== '/var/data' || env.BETA_STORE_PATH !== path_1.posix.join(exports.VERIFICATION_ROOT, 'gateway.sqlite')
@@ -43,8 +50,8 @@ function readAccountVerificationConfig(env) {
         fail();
     const identities = hashList(env.VERORY_VERIFICATION_IDENTITIES_SHA256_JSON, phase === 'bootstrap' ? 0 : 1, 2), installs = hashList(env.VERORY_VERIFICATION_INSTALLS_SHA256_JSON, phase === 'bootstrap' ? 0 : 1, 1);
     if (phase !== 'bootstrap') {
-        if (env.FIREBASE_PROJECT_ID !== 'verory' || env.VERORY_ACCOUNT_AUTH_ENABLED !== '1' || env.VERORY_GOOGLE_ACCOUNT_AUTH_ENABLED !== '1' || !secret(env.GOOGLE_APPLICATION_CREDENTIALS)
-            || !secret(env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE) || !secret(env.VERORY_SUBSCRIPTION_KEY_FILE) || env.VERORY_PLAY_ALLOW_TEST_PURCHASES !== '1'
+        if (env.FIREBASE_PROJECT_ID !== 'verory' || env.VERORY_ACCOUNT_AUTH_ENABLED !== '1' || env.VERORY_GOOGLE_ACCOUNT_AUTH_ENABLED !== '1' || !credentialFile(env.GOOGLE_APPLICATION_CREDENTIALS)
+            || !credentialFile(env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE) || !credentialFile(env.VERORY_SUBSCRIPTION_KEY_FILE) || env.VERORY_PLAY_ALLOW_TEST_PURCHASES !== '1'
             || !/^[-a-z0-9]+@verory\.iam\.gserviceaccount\.com$/.test(env.VERORY_PLAY_PUBLISHER_EMAIL ?? '')
             || env.VERORY_RTDN_AUDIENCE !== origin + '/api/v1/billing/rtdn' || !/^[-a-z0-9]+@verory\.iam\.gserviceaccount\.com$/.test(env.VERORY_RTDN_PUSH_EMAIL ?? '')
             || env.VERORY_RTDN_SUBSCRIPTION !== 'projects/verory/subscriptions/verory-play-rtdn-push')
@@ -68,5 +75,5 @@ function readAccountVerificationConfig(env) {
     const safety = (0, betaConfig_1.safetyConfigFromEnv)({ ...env }, 'live'), port = Number(env.PORT ?? 10000);
     if (!safety || safety.globalConcurrency < 2 || !Number.isSafeInteger(port) || port < 1 || port > 65535)
         fail();
-    return { phase, reports, root: exports.VERIFICATION_ROOT, origin: origin, identities, installs, safety: safety, port, host: '0.0.0.0' };
+    return { phase, reports, stagedSecrets, root: exports.VERIFICATION_ROOT, origin: origin, identities, installs, safety: safety, port, host: '0.0.0.0' };
 }

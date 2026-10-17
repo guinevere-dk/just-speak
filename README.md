@@ -24,9 +24,15 @@ existing service or use the LIVE gateway Blueprint.
    copied to this independent gateway. Enrollment requires a separately prepared
    client and approved Firebase/Play bootstrap; neither is claimed complete.
 4. With the dedicated Publisher and RTDN grants approved, configure billing-only.
-   Secure files must be regular single-link files in /etc/secrets with no group
-   or world permissions. Verify actual Render modes on the target; do not relax
-   them or expose file contents. Firebase auth, Integrity, Publisher and OIDC
+   The default reader accepts only private regular single-link files. Render's
+   managed Secret Files instead use root-owned read-only symlink projections.
+   For this host only, set VERORY_RENDER_SECRET_STAGING_AUTHORIZED=1 and the
+   exact three /var/data/verory-account-verification/secrets paths shown in
+   .env.example. The adapter verifies the kernel read-only mount, root ownership,
+   trusted version-directory paths, source permissions and four distinct
+   principals before copying into service-owned 0700/0600 regular files. It
+   never replaces an existing key, follows an arbitrary link or repairs unsafe
+   existing permissions. Keep this opt-in off in bootstrap. No values are logged. Firebase auth, Integrity, Publisher and OIDC
    push identities must be distinct. Reuse the approved auth-verifier credential;
    Publisher has one explicitly approved key, push has no JSON private key.
    The subscription encryption file contains a stable random 32-byte lower-case
