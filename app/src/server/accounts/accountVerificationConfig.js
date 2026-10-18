@@ -68,7 +68,7 @@ function readAccountVerificationConfig(env) {
     const reports = env.VERORY_AI_REPORTS_ENABLED === '1';
     if (env.VERORY_AI_REPORTS_ENABLED !== undefined && !['0', '1'].includes(env.VERORY_AI_REPORTS_ENABLED))
         fail();
-    if (reports && (phase === 'bootstrap' || !secret(env.VERORY_AI_REPORT_KEY_FILE) || !/^\d+$/.test(env.VERORY_AI_REPORT_TTL_MS ?? '') || Number(env.VERORY_AI_REPORT_TTL_MS) < 1 || Number(env.VERORY_AI_REPORT_TTL_MS) > 90 * 86400000
+    if (reports && (phase === 'bootstrap' || !(stagedSecrets ? env.VERORY_AI_REPORT_KEY_FILE === accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS.reports : secret(env.VERORY_AI_REPORT_KEY_FILE)) || !/^\d+$/.test(env.VERORY_AI_REPORT_TTL_MS ?? '') || Number(env.VERORY_AI_REPORT_TTL_MS) < 1 || Number(env.VERORY_AI_REPORT_TTL_MS) > 90 * 86400000
         || [env.GOOGLE_APPLICATION_CREDENTIALS, env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE, env.VERORY_SUBSCRIPTION_KEY_FILE, env.VERORY_AI_RESULT_KEY_FILE].includes(env.VERORY_AI_REPORT_KEY_FILE)))
         fail();
     // Read all limits in strict/live mode even while AI is absent; no mock defaults.

@@ -44,6 +44,7 @@ exports.VERIFICATION_SECRET_PATHS = Object.freeze({
     auth: exports.VERIFICATION_SECRET_DIRECTORY + '/verory-auth-verifier.json',
     publisher: exports.VERIFICATION_SECRET_DIRECTORY + '/verory-publisher.json',
     subscription: exports.VERIFICATION_SECRET_DIRECTORY + '/verory-subscription.hex',
+    reports: exports.VERIFICATION_SECRET_DIRECTORY + '/verory-ai-reports.hex',
 });
 /** Explicit opt-in adapter for Render's root-owned, read-only Kubernetes secret
  * projection. Runtime never consumes that symlink: validated bytes are published
@@ -60,7 +61,9 @@ function stageManagedVerificationSecrets(env, options = {}) {
         fail();
     const io = options.io ?? fs, uid = BigInt(options.uid ?? process.getuid?.() ?? -1), sourceUid = BigInt(options.sourceUid ?? 0);
     const managed = options.managedRoot ?? '/etc/secrets', store = options.storeRoot ?? '/var/data/verory-account-verification', target = join(store, 'secrets');
-    const defs = [{ role: 'auth', name: 'verory-auth-verifier.json', max: 32768 }, { role: 'publisher', name: 'verory-publisher.json', max: 32768 }, { role: 'subscription', name: 'verory-subscription.hex', max: 128 }];
+    const defs = [{ role: 'auth', name: 'verory-auth-verifier.json', max: 32768 }, { role: 'publisher', name: 'verory-publisher.json', max: 32768 }, { role: 'subscription', name: 'verory-subscription.hex', max: 128 }, ...(env.VERORY_AI_REPORTS_ENABLED === '1' ? [{ role: 'reports', name: 'verory-ai-reports.hex', max: 128 }] : [])];
+    if (env.VERORY_AI_REPORTS_ENABLED === '1' && env.VERORY_AI_REPORT_KEY_FILE !== exports.VERIFICATION_SECRET_PATHS.reports)
+        fail();
     const bytes = [], created = [];
     const stat = (p) => io.lstatSync(p, { bigint: true });
     const privateStat = (s, directory) => {
@@ -144,6 +147,20 @@ function stageManagedVerificationSecrets(env, options = {}) {
         }
         finally {
             key.fill(0);
+        }
+        if (env.VERORY_AI_REPORTS_ENABLED === '1') {
+            const reportHex = bytes[3].toString('utf8').trim();
+            if (!/^[a-f0-9]{64}$/.test(reportHex))
+                fail();
+            const reportKey = Buffer.from(reportHex, 'hex'), subscriptionKey = Buffer.from(hex, 'hex');
+            try {
+                if (reportKey.every(v => v === reportKey[0]) || (0, crypto_1.timingSafeEqual)(reportKey, subscriptionKey))
+                    fail();
+            }
+            finally {
+                reportKey.fill(0);
+                subscriptionKey.fill(0);
+            }
         }
         const mount = dirname(store);
         if (String(io.realpathSync(mount)) !== mount || !stat(mount).isDirectory() || stat(mount).isSymbolicLink())

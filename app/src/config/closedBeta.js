@@ -5,8 +5,8 @@ exports.NEGATIVE_REASONS = exports.BETA_PARTICIPATION_NOTICE = exports.BETA_FEED
 exports.BETA_TERMS_VERSION = '1';
 exports.BETA_FEEDBACK_LIMIT = 50;
 exports.BETA_PARTICIPATION_NOTICE = [
-    '이번 비공개 베타에서는 AI 피드백을 총 50회 무료로 이용할 수 있어요. 매월 초기화되는 한도가 아닙니다.',
-    'AI 피드백 제공과 중복 요청 방지, 한도·보안 관리를 위해 제출 식별자와 처리 결과를 제한된 기간 동안 처리합니다.',
+    '이번 비공개 베타에서는 피드백을 총 50회 무료로 이용할 수 있어요. 매월 초기화되는 한도가 아닙니다.',
+    '피드백 제공과 중복 요청 방지, 한도·보안 관리를 위해 제출 식별자와 처리 결과를 제한된 기간 동안 처리합니다.',
     'VERORY 품질 개선을 위한 질문·전사·피드백·평가 보관은 별도 선택 사항이며 설정에서 언제든 변경할 수 있습니다.',
     '품질 개선을 허용하지 않아도 베타 AI 기능을 사용할 수 있습니다. 녹음 원본은 별도 음성 동의 여부와 관계없이 이번 버전에서 중앙 업로드하지 않습니다.',
 ].join('\n\n');
