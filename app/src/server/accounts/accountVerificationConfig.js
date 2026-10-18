@@ -48,8 +48,17 @@ function readAccountVerificationConfig(env) {
     if (ai ? (env.VERORY_ACCOUNT_AI_EXECUTION_AUTHORIZED !== '1' || env.OPENAI_UPSTREAM_MODE !== 'live' || env.OPENAI_LIVE_AUTHORIZED !== '1' || !env.OPENAI_API_KEY?.trim())
         : (env.OPENAI_UPSTREAM_MODE !== 'mock' || env.OPENAI_LIVE_AUTHORIZED !== '0' || env.OPENAI_API_KEY !== undefined || env.VERORY_ACCOUNT_AI_EXECUTION_AUTHORIZED === '1'))
         fail();
+    // One-workflow is the original default. The separately selected internal-free
+    // profile only extends the test window/call ceilings; identity, install, account
+    // monthly allowance, credentials and encrypted retention stay unchanged.
+    const testProfile = env.VERORY_ACCOUNT_AI_TEST_PROFILE ?? 'one-workflow';
+    if (!['one-workflow', 'internal-free'].includes(testProfile))
+        fail();
+    const internalFree = ai && testProfile === 'internal-free';
+    if (!ai && testProfile !== 'one-workflow')
+        fail();
     const aiExecutionUntilMs = ai ? Number(env.VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS) : undefined;
-    if (ai && (!/^\d+$/.test(env.VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS ?? '') || !Number.isSafeInteger(aiExecutionUntilMs) || aiExecutionUntilMs < 1 || aiExecutionUntilMs > Date.now() + 3600000))
+    if (ai && (!/^\d+$/.test(env.VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS ?? '') || !Number.isSafeInteger(aiExecutionUntilMs) || aiExecutionUntilMs < 1 || aiExecutionUntilMs > Date.now() + (internalFree ? 7 * 86400000 : 3600000)))
         fail();
     const identities = hashList(env.VERORY_VERIFICATION_IDENTITIES_SHA256_JSON, phase === 'bootstrap' ? 0 : 1, 2), installs = hashList(env.VERORY_VERIFICATION_INSTALLS_SHA256_JSON, phase === 'bootstrap' ? 0 : 1, 1);
     if (phase !== 'bootstrap') {
@@ -76,9 +85,9 @@ function readAccountVerificationConfig(env) {
         fail();
     // Read all limits in strict/live mode even while AI is absent; no mock defaults.
     const safety = (0, betaConfig_1.safetyConfigFromEnv)({ ...env }, 'live'), port = Number(env.PORT ?? 10000);
-    if (ai && safety && (safety.perTokenDailyAsr > 1 || safety.perTokenDailyLlm > 1 || safety.globalDailyAttempts > 2))
+    if (ai && safety && (safety.perTokenDailyAsr > (internalFree ? 3 : 1) || safety.perTokenDailyLlm > (internalFree ? 3 : 1) || safety.globalDailyAttempts > (internalFree ? 6 : 2)))
         fail();
     if (!safety || safety.globalConcurrency < 2 || !Number.isSafeInteger(port) || port < 1 || port > 65535)
         fail();
-    return { phase, reports, stagedSecrets, aiExecutionUntilMs, root: exports.VERIFICATION_ROOT, origin: origin, identities, installs, safety: safety, port, host: '0.0.0.0' };
+    return { phase, reports, stagedSecrets, testProfile, aiExecutionUntilMs, root: exports.VERIFICATION_ROOT, origin: origin, identities, installs, safety: safety, port, host: '0.0.0.0' };
 }
