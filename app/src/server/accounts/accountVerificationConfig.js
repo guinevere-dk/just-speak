@@ -27,7 +27,7 @@ function readAccountVerificationConfig(env) {
     const stagedSecrets = env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED === '1';
     if (env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED !== undefined && !['0', '1'].includes(env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED))
         fail();
-    if (stagedSecrets && (phase !== 'billing-only' || env.RENDER !== 'true' || env.GOOGLE_APPLICATION_CREDENTIALS !== accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS.auth || env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE !== accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS.publisher || env.VERORY_SUBSCRIPTION_KEY_FILE !== accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS.subscription))
+    if (stagedSecrets && (!['billing-only', 'ai-approved'].includes(phase) || env.RENDER !== 'true' || env.GOOGLE_APPLICATION_CREDENTIALS !== accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS.auth || env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE !== accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS.publisher || env.VERORY_SUBSCRIPTION_KEY_FILE !== accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS.subscription))
         fail();
     const credentialFile = (value) => secret(value) || (stagedSecrets && Object.values(accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS).includes(value));
     if (env.VERORY_ACCOUNT_VERIFICATION_AUTHORIZED !== '1' || !['bootstrap', 'billing-only', 'ai-approved'].includes(phase) || env.BETA_ENV !== 'test'
@@ -48,6 +48,9 @@ function readAccountVerificationConfig(env) {
     if (ai ? (env.VERORY_ACCOUNT_AI_EXECUTION_AUTHORIZED !== '1' || env.OPENAI_UPSTREAM_MODE !== 'live' || env.OPENAI_LIVE_AUTHORIZED !== '1' || !env.OPENAI_API_KEY?.trim())
         : (env.OPENAI_UPSTREAM_MODE !== 'mock' || env.OPENAI_LIVE_AUTHORIZED !== '0' || env.OPENAI_API_KEY !== undefined || env.VERORY_ACCOUNT_AI_EXECUTION_AUTHORIZED === '1'))
         fail();
+    const aiExecutionUntilMs = ai ? Number(env.VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS) : undefined;
+    if (ai && (!/^\d+$/.test(env.VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS ?? '') || !Number.isSafeInteger(aiExecutionUntilMs) || aiExecutionUntilMs < 1 || aiExecutionUntilMs > Date.now() + 3600000))
+        fail();
     const identities = hashList(env.VERORY_VERIFICATION_IDENTITIES_SHA256_JSON, phase === 'bootstrap' ? 0 : 1, 2), installs = hashList(env.VERORY_VERIFICATION_INSTALLS_SHA256_JSON, phase === 'bootstrap' ? 0 : 1, 1);
     if (phase !== 'bootstrap') {
         if (env.FIREBASE_PROJECT_ID !== 'verory' || env.VERORY_ACCOUNT_AUTH_ENABLED !== '1' || env.VERORY_GOOGLE_ACCOUNT_AUTH_ENABLED !== '1' || !credentialFile(env.GOOGLE_APPLICATION_CREDENTIALS)
@@ -58,7 +61,7 @@ function readAccountVerificationConfig(env) {
             fail();
         const files = [env.GOOGLE_APPLICATION_CREDENTIALS, env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE, env.VERORY_SUBSCRIPTION_KEY_FILE];
         if (ai) {
-            if (!secret(env.VERORY_AI_RESULT_KEY_FILE) || !/^\d+$/.test(env.VERORY_AI_RESULT_TTL_MS ?? '') || Number(env.VERORY_AI_RESULT_TTL_MS) < 1 || Number(env.VERORY_AI_RESULT_TTL_MS) > 86400000)
+            if (!(stagedSecrets ? env.VERORY_AI_RESULT_KEY_FILE === accountVerificationSecrets_1.VERIFICATION_SECRET_PATHS.results : secret(env.VERORY_AI_RESULT_KEY_FILE)) || !/^\d+$/.test(env.VERORY_AI_RESULT_TTL_MS ?? '') || Number(env.VERORY_AI_RESULT_TTL_MS) < 1 || Number(env.VERORY_AI_RESULT_TTL_MS) > 86400000)
                 fail();
             files.push(env.VERORY_AI_RESULT_KEY_FILE);
         }
@@ -73,7 +76,9 @@ function readAccountVerificationConfig(env) {
         fail();
     // Read all limits in strict/live mode even while AI is absent; no mock defaults.
     const safety = (0, betaConfig_1.safetyConfigFromEnv)({ ...env }, 'live'), port = Number(env.PORT ?? 10000);
+    if (ai && safety && (safety.perTokenDailyAsr > 1 || safety.perTokenDailyLlm > 1 || safety.globalDailyAttempts > 2))
+        fail();
     if (!safety || safety.globalConcurrency < 2 || !Number.isSafeInteger(port) || port < 1 || port > 65535)
         fail();
-    return { phase, reports, stagedSecrets, root: exports.VERIFICATION_ROOT, origin: origin, identities, installs, safety: safety, port, host: '0.0.0.0' };
+    return { phase, reports, stagedSecrets, aiExecutionUntilMs, root: exports.VERIFICATION_ROOT, origin: origin, identities, installs, safety: safety, port, host: '0.0.0.0' };
 }

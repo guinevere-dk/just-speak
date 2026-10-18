@@ -15,6 +15,8 @@ const accountRoutes = { '/api/v1/account/ai-report': 'POST', '/api/v1/account/ch
 /** Explicit synthetic dependencies are supported by offline tests. The real
  * entrypoint never serves mocked AI for a user's arbitrary recording. */
 function createAccountVerificationServer(deps) {
+    if (deps.aiExecutionUntilMs !== undefined && (!Number.isSafeInteger(deps.aiExecutionUntilMs) || deps.aiExecutionUntilMs < 1))
+        throw Error('VERIFICATION_CONFIGURATION_INVALID');
     if (!['bootstrap', 'billing-only', 'ai-approved'].includes(deps.phase))
         throw Error('VERIFICATION_CONFIGURATION_INVALID');
     let composition = {}, processor;
@@ -51,9 +53,11 @@ function createAccountVerificationServer(deps) {
         server.removeAllListeners(event);
         server.on(event, (req, res) => {
             const path = req.url ?? '', aiPath = path === '/api/v1/transcribe' || path === '/api/v1/generate-answer';
-            const method = (Object.prototype.hasOwnProperty.call(publicRoutes, path) ? publicRoutes[path] : undefined) ?? (deps.phase !== 'bootstrap' && Object.prototype.hasOwnProperty.call(accountRoutes, path) ? accountRoutes[path] : undefined) ?? (deps.phase === 'ai-approved' && aiPath ? 'POST' : undefined);
-            const deniedAi = aiPath && (!req.headers['x-verory-account-session'] || !req.headers['x-verory-firebase-token'] || req.headers['x-verory-ai-workflow'] !== 'answer_generation');
-            const status = !method ? 404 : req.method !== method ? 405 : !deps.isReady() && path !== '/health' && path !== '/account-deletion' ? 503 : deniedAi ? 403 : 0;
+            const method = (Object.prototype.hasOwnProperty.call(publicRoutes, path) ? publicRoutes[path] : undefined) ?? (deps.phase !== 'bootstrap' && Object.prototype.hasOwnProperty.call(accountRoutes, path) ? accountRoutes[path] : undefined) ?? (deps.phase === 'ai-approved' && (aiPath || path === '/api/v1/account/ai-result') ? 'POST' : undefined);
+            const deniedAi = (aiPath || path === '/api/v1/account/ai-result') && (!req.headers['x-verory-account-session'] || !req.headers['x-verory-firebase-token'] || req.headers['x-verory-ai-workflow'] !== 'answer_generation');
+            // Expiry stops new provider dispatch; account/report reads and encrypted result recovery remain available.
+            const aiExpired = aiPath && deps.aiExecutionUntilMs !== undefined && (deps.now ?? Date.now)() >= deps.aiExecutionUntilMs;
+            const status = aiExpired ? 403 : !method ? 404 : req.method !== method ? 405 : !deps.isReady() && path !== '/health' && path !== '/account-deletion' ? 503 : deniedAi ? 403 : 0;
             if (status) {
                 res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Connection': 'close', 'X-Content-Type-Options': 'nosniff' });
                 res.once('finish', () => { if (!req.complete)

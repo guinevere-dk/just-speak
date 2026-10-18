@@ -71,3 +71,12 @@ Render managed Secret File은 verory-ai-reports.hex를 사용하고 VERORY_AI_RE
 별도 ai-reports.sqlite schema1에 AES-256-GCM으로 본문을 보존하고 계정 참조/중복 요청 키를 HMAC 처리한다. 인증된 계정당 하루10건/보관100건 한도이며 재시도는 같은 요청을 사용한다. 수신 문장은 사용자 제출 자료이며 모델/서버 원본의 진위 증명이 아니다. 검토 담당은 앱 내부에서 받은 receiptId 또는 명시적 운영자 capability인 listForReview/readForReview를 통해 확인하고 후속 조치한다. 외부 공개 inbox/관리 HTTP API는 없다. 접수와 검토/조치 완료를 구분한다.
 
 계정 삭제 executor에는 같은 reports 저장소를 전달해야 한다. 외부 보관/민원·분쟁으로 별도 보존할 최소 기록을 확인한 뒤 삭제를 실행하며, 새 저장소만으로 기존 유료 계정 삭제 제한을 해제하지 않는다. 운영자는 타이머/서버 재시작 정리, WAL/백업/지원 시스템 삭제와 검토 업무를 실제 검증해야 한다. 신고를 제3자 AI나 메일에 자동 전달하지 않는다.
+
+
+## Explicit one-workflow AI verification preparation (2026-10-18)
+
+No deployed activation is implied. The ai-approved phase now supports the same strictly validated Render staging adapter, with a separate stable managed Secret File verory-ai-results.hex and exact private VERORY_AI_RESULT_KEY_FILE=/var/data/verory-account-verification/secrets/verory-ai-results.hex. Existing authentication, Publisher, subscription and report files must remain byte-identical; result/subscription/report encryption keys must all differ. Existing private keys are never replaced, permission-repaired or auto-generated.
+
+Require explicit paid-call approval and secure operator entry of the existing OPENAI_API_KEY. Set VERORY_AI_RESULT_TTL_MS=3600000 for this test. Set VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS to an absolute epoch deadline no more than one hour ahead. Expiry denies new transcription/generation while keeping authenticated result recovery, account reads and reporting available. Live safety limits cannot exceed one ASR and one LLM per token/day, two provider dispatch attempts globally/day. Existing model and prompt policy remain unchanged. Missing API/key/retention/approval/deadline fails closed. The separate signed native AccountAiVerification opt-in permits only an authenticated bound account at the exact dedicated HTTPS origin; ordinary builds, installation-only access, existing LIVE, billing checkout and deletion remain closed.
+
+Only POST /api/v1/account/ai-result is added for authenticated account-owned receipt recovery in ai-approved; bootstrap/billing-only keep it closed. It reuses the existing account session/Firebase/install/workflow checks and never starts a provider call. Do not treat synthetic integration tests as actual phone/provider verification. API-key entry and separate result-key provisioning remain pending until explicitly completed.

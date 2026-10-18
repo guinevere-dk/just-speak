@@ -45,6 +45,7 @@ exports.VERIFICATION_SECRET_PATHS = Object.freeze({
     publisher: exports.VERIFICATION_SECRET_DIRECTORY + '/verory-publisher.json',
     subscription: exports.VERIFICATION_SECRET_DIRECTORY + '/verory-subscription.hex',
     reports: exports.VERIFICATION_SECRET_DIRECTORY + '/verory-ai-reports.hex',
+    results: exports.VERIFICATION_SECRET_DIRECTORY + '/verory-ai-results.hex',
 });
 /** Explicit opt-in adapter for Render's root-owned, read-only Kubernetes secret
  * projection. Runtime never consumes that symlink: validated bytes are published
@@ -54,15 +55,20 @@ function stageManagedVerificationSecrets(env, options = {}) {
     if (env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED !== '1')
         return;
     const fail = () => { throw Error('VERIFICATION_SECRET_STAGING_INVALID'); };
-    if (env.RENDER !== 'true' || env.VERORY_VERIFICATION_PHASE !== 'billing-only' || (options.platform ?? process.platform) === 'win32')
+    const ai = env.VERORY_VERIFICATION_PHASE === 'ai-approved';
+    if (ai && (env.VERORY_ACCOUNT_AI_EXECUTION_AUTHORIZED !== '1' || env.OPENAI_UPSTREAM_MODE !== 'live' || env.OPENAI_LIVE_AUTHORIZED !== '1' || !env.OPENAI_API_KEY?.trim()))
+        fail();
+    if (env.RENDER !== 'true' || !['billing-only', 'ai-approved'].includes(env.VERORY_VERIFICATION_PHASE ?? '') || (options.platform ?? process.platform) === 'win32')
         fail();
     const noFollow = options.noFollowFlag ?? fs.constants.O_NOFOLLOW;
     if (!Number.isSafeInteger(noFollow) || noFollow <= 0)
         fail();
     const io = options.io ?? fs, uid = BigInt(options.uid ?? process.getuid?.() ?? -1), sourceUid = BigInt(options.sourceUid ?? 0);
     const managed = options.managedRoot ?? '/etc/secrets', store = options.storeRoot ?? '/var/data/verory-account-verification', target = join(store, 'secrets');
-    const defs = [{ role: 'auth', name: 'verory-auth-verifier.json', max: 32768 }, { role: 'publisher', name: 'verory-publisher.json', max: 32768 }, { role: 'subscription', name: 'verory-subscription.hex', max: 128 }, ...(env.VERORY_AI_REPORTS_ENABLED === '1' ? [{ role: 'reports', name: 'verory-ai-reports.hex', max: 128 }] : [])];
+    const defs = [{ role: 'auth', name: 'verory-auth-verifier.json', max: 32768 }, { role: 'publisher', name: 'verory-publisher.json', max: 32768 }, { role: 'subscription', name: 'verory-subscription.hex', max: 128 }, ...(env.VERORY_AI_REPORTS_ENABLED === '1' ? [{ role: 'reports', name: 'verory-ai-reports.hex', max: 128 }] : []), ...(ai ? [{ role: 'results', name: 'verory-ai-results.hex', max: 128 }] : [])];
     if (env.VERORY_AI_REPORTS_ENABLED === '1' && env.VERORY_AI_REPORT_KEY_FILE !== exports.VERIFICATION_SECRET_PATHS.reports)
+        fail();
+    if (ai && env.VERORY_AI_RESULT_KEY_FILE !== exports.VERIFICATION_SECRET_PATHS.results)
         fail();
     const bytes = [], created = [];
     const stat = (p) => io.lstatSync(p, { bigint: true });
@@ -148,19 +154,21 @@ function stageManagedVerificationSecrets(env, options = {}) {
         finally {
             key.fill(0);
         }
-        if (env.VERORY_AI_REPORTS_ENABLED === '1') {
-            const reportHex = bytes[3].toString('utf8').trim();
-            if (!/^[a-f0-9]{64}$/.test(reportHex))
-                fail();
-            const reportKey = Buffer.from(reportHex, 'hex'), subscriptionKey = Buffer.from(hex, 'hex');
-            try {
-                if (reportKey.every(v => v === reportKey[0]) || (0, crypto_1.timingSafeEqual)(reportKey, subscriptionKey))
+        const encryptionKeys = [];
+        try {
+            for (let i = 2; i < defs.length; i++) {
+                const value = bytes[i].toString('utf8').trim();
+                if (!/^[a-f0-9]{64}$/.test(value))
+                    fail();
+                const next = Buffer.from(value, 'hex');
+                encryptionKeys.push(next);
+                if (next.every(v => v === next[0]) || encryptionKeys.slice(0, -1).some(prior => (0, crypto_1.timingSafeEqual)(prior, next)))
                     fail();
             }
-            finally {
-                reportKey.fill(0);
-                subscriptionKey.fill(0);
-            }
+        }
+        finally {
+            for (const value of encryptionKeys)
+                value.fill(0);
         }
         const mount = dirname(store);
         if (String(io.realpathSync(mount)) !== mount || !stat(mount).isDirectory() || stat(mount).isSymbolicLink())
