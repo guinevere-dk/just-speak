@@ -35,6 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.mockBetaUpstream = mockBetaUpstream;
 exports.createGatewayServer = createGatewayServer;
+const privacyPolicyPage_1 = require("./accounts/privacyPolicyPage");
 const http = __importStar(require("http"));
 const crypto_1 = require("crypto");
 const aiModels_1 = require("../config/aiModels");
@@ -105,6 +106,11 @@ function createGatewayServer(options) {
             controller.abort(); });
         try {
             const path = (req.url || '').split('?')[0];
+            if (req.method === 'GET' && path === '/privacy-policy') {
+                res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'" });
+                res.end((0, privacyPolicyPage_1.privacyPolicyPage)());
+                return;
+            }
             if (req.method === 'GET' && path === '/account-deletion') {
                 res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'" });
                 res.end((0, accountDeletionPage_1.accountDeletionPage)());

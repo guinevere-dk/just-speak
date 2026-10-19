@@ -12,7 +12,8 @@ const path_1 = require("path");
 const gatewayError_1 = require("../../ai/contracts/gatewayError");
 const accountService_1 = require("../../config/accountService");
 const APP_ID = 0x56415350;
-const AGE_SQL = "CREATE TABLE account_age_declarations (account_id TEXT PRIMARY KEY NOT NULL REFERENCES account_service_acceptance(account_id) ON DELETE CASCADE, band TEXT NOT NULL CHECK(band IN('14_18','19_plus')), guardian_permission INTEGER NOT NULL CHECK(guardian_permission IN(0,1)), policy_version INTEGER NOT NULL CHECK(policy_version>0), recorded_at_ms INTEGER NOT NULL CHECK(recorded_at_ms>=0), CHECK((band='14_18' AND guardian_permission=1) OR (band='19_plus' AND guardian_permission=0)))";
+const LEGACY_AGE_SQL = "CREATE TABLE account_age_declarations (account_id TEXT PRIMARY KEY NOT NULL REFERENCES account_service_acceptance(account_id) ON DELETE CASCADE, band TEXT NOT NULL CHECK(band IN('14_18','19_plus')), guardian_permission INTEGER NOT NULL CHECK(guardian_permission IN(0,1)), policy_version INTEGER NOT NULL CHECK(policy_version>0), recorded_at_ms INTEGER NOT NULL CHECK(recorded_at_ms>=0), CHECK((band='14_18' AND guardian_permission=1) OR (band='19_plus' AND guardian_permission=0)))";
+const AGE_SQL = "CREATE TABLE account_age_declarations (account_id TEXT PRIMARY KEY NOT NULL REFERENCES account_service_acceptance(account_id) ON DELETE CASCADE, band TEXT NOT NULL CHECK(band IN('14_18','16_18','19_plus')), guardian_permission INTEGER NOT NULL CHECK(guardian_permission IN(0,1)), policy_version INTEGER NOT NULL CHECK(policy_version>0), recorded_at_ms INTEGER NOT NULL CHECK(recorded_at_ms>=0), CHECK((band IN('14_18','16_18') AND guardian_permission=1) OR (band='19_plus' AND guardian_permission=0)))";
 const SQL = 'CREATE TABLE account_service_acceptance (account_id TEXT PRIMARY KEY NOT NULL, version INTEGER NOT NULL CHECK(version>0), accepted_at_ms INTEGER NOT NULL CHECK(accepted_at_ms>=0))';
 /** Explicit independent store. Never reads/migrates a learning, beta or account database.
  * Inputs are verified server principals. Acceptance grants no credits or research consent. */
@@ -47,15 +48,23 @@ class SqliteAccountServiceParticipation {
                     this.db.exec(SQL);
                     this.db.exec(AGE_SQL);
                     this.db.pragma(`application_id=${APP_ID}`);
-                    this.db.pragma('user_version=2');
+                    this.db.pragma('user_version=3');
                 }
                 else {
-                    const expected = schema === 1 ? { account_service_acceptance: SQL } : { account_service_acceptance: SQL, account_age_declarations: AGE_SQL };
-                    if (app !== APP_ID || ![1, 2].includes(schema) || objects.length !== Object.keys(expected).length || objects.some(o => o.type !== 'table' || !Object.hasOwn(expected, o.name) || o.sql !== expected[o.name]))
+                    const expected = schema === 1 ? { account_service_acceptance: SQL } : { account_service_acceptance: SQL, account_age_declarations: schema === 2 ? LEGACY_AGE_SQL : AGE_SQL };
+                    if (app !== APP_ID || ![1, 2, 3].includes(schema) || objects.length !== Object.keys(expected).length || objects.some(o => o.type !== 'table' || !Object.hasOwn(expected, o.name) || o.sql !== expected[o.name]))
                         throw Error('NOT_ACCOUNT_SERVICE_DATABASE');
                     if (schema === 1) {
                         this.db.exec(AGE_SQL);
-                        this.db.pragma('user_version=2');
+                        this.db.pragma('user_version=3');
+                    }
+                    if (schema === 2) {
+                        // Preserve the original self-declarations verbatim. A 14–18 receipt cannot prove 16+.
+                        this.db.exec('ALTER TABLE account_age_declarations RENAME TO account_age_declarations_legacy');
+                        this.db.exec(AGE_SQL);
+                        this.db.exec('INSERT INTO account_age_declarations SELECT * FROM account_age_declarations_legacy');
+                        this.db.exec('DROP TABLE account_age_declarations_legacy');
+                        this.db.pragma('user_version=3');
                     }
                 }
                 if (this.db.pragma('foreign_key_check').length)
@@ -97,13 +106,13 @@ class SqliteAccountServiceParticipation {
             throw new gatewayError_1.GatewayError('INVALID_REQUEST');
         const owner = this.account(p), now = this.now(), choice = { band: declaration.band, guardianPermission: declaration.guardianPermission };
         return this.db.transaction(() => {
-            const prior = this.db.prepare('SELECT version FROM account_service_acceptance WHERE account_id=?').get(owner), age = this.age(owner);
+            const prior = this.db.prepare('SELECT version,accepted_at_ms FROM account_service_acceptance WHERE account_id=?').get(owner), age = this.age(owner);
             if (prior?.version === this.version && age) {
                 if (age.band !== choice.band || age.guardianPermission !== choice.guardianPermission)
                     throw new gatewayError_1.GatewayError('INVALID_REQUEST');
                 return this.status(p);
             }
-            this.db.prepare('INSERT INTO account_service_acceptance VALUES(?,?,?) ON CONFLICT(account_id) DO UPDATE SET version=excluded.version,accepted_at_ms=excluded.accepted_at_ms').run(owner, this.version, now);
+            this.db.prepare('INSERT INTO account_service_acceptance VALUES(?,?,?) ON CONFLICT(account_id) DO UPDATE SET version=excluded.version,accepted_at_ms=excluded.accepted_at_ms').run(owner, this.version, prior?.version === this.version ? prior.accepted_at_ms : now);
             this.db.prepare('INSERT INTO account_age_declarations VALUES(?,?,?,?,?) ON CONFLICT(account_id) DO UPDATE SET band=excluded.band,guardian_permission=excluded.guardian_permission,policy_version=excluded.policy_version,recorded_at_ms=excluded.recorded_at_ms').run(owner, choice.band, choice.guardianPermission ? 1 : 0, accountAge_1.ACCOUNT_AGE_POLICY_VERSION, now);
             return this.status(p);
         }).immediate();

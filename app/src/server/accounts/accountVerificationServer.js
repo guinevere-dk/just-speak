@@ -9,7 +9,7 @@ const accountGatewayComposition_1 = require("./accountGatewayComposition");
 const approvedProduct_1 = require("../../commerce/billing/approvedProduct");
 const gatewayError_1 = require("../../ai/contracts/gatewayError");
 const hash = (value) => (0, crypto_1.createHash)('sha256').update(value).digest('hex');
-const publicRoutes = { '/account-deletion': 'GET', '/health': 'GET', '/readiness': 'GET', '/api/v1/play-bootstrap/challenge': 'POST', '/api/v1/play-bootstrap/verify': 'POST' };
+const publicRoutes = { '/privacy-policy': 'GET', '/account-deletion': 'GET', '/health': 'GET', '/readiness': 'GET', '/api/v1/play-bootstrap/challenge': 'POST', '/api/v1/play-bootstrap/verify': 'POST' };
 const accountRoutes = { '/api/v1/account/ai-report': 'POST', '/api/v1/account/challenge': 'POST', '/api/v1/account/session': 'POST', '/api/v1/account/status': 'POST', '/api/v1/account/logout': 'POST',
     '/api/v1/account/deletion/request': 'POST', '/api/v1/account/deletion/status': 'GET', '/api/v1/account/service/status': 'GET', '/api/v1/account/service/consent': 'POST', '/api/v1/account/service/age': 'POST', '/api/v1/billing/status': 'GET', '/api/v1/billing/allowance': 'GET', '/api/v1/billing/verify': 'POST', '/api/v1/billing/rtdn': 'POST' };
 /** Explicit synthetic dependencies are supported by offline tests. The real
@@ -67,7 +67,7 @@ function createAccountVerificationServer(deps) {
             const deniedAi = (aiPath || path === '/api/v1/account/ai-result') && (!req.headers['x-verory-account-session'] || !req.headers['x-verory-firebase-token'] || req.headers['x-verory-ai-workflow'] !== 'answer_generation');
             // Expiry stops new provider dispatch; account/report reads and encrypted result recovery remain available.
             const aiExpired = aiPath && deps.aiExecutionUntilMs !== undefined && (deps.now ?? Date.now)() >= deps.aiExecutionUntilMs;
-            const status = aiExpired ? 403 : !method ? 404 : req.method !== method ? 405 : !deps.isReady() && path !== '/health' && path !== '/account-deletion' ? 503 : deniedAi ? 403 : 0;
+            const status = aiExpired ? 403 : !method ? 404 : req.method !== method ? 405 : !deps.isReady() && path !== '/health' && path !== '/account-deletion' && path !== '/privacy-policy' ? 503 : deniedAi ? 403 : 0;
             if (status) {
                 res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Connection': 'close', 'X-Content-Type-Options': 'nosniff' });
                 res.once('finish', () => { if (!req.complete)
