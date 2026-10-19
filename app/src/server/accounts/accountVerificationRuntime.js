@@ -137,7 +137,7 @@ function openAccountVerificationRuntime(env) {
                 ai = { results, upstream: { upstreamMode: 'live', openAiKey: env.OPENAI_API_KEY, isLiveCallAuthorized: true } };
             }
         }
-        const server = (0, accountVerificationServer_1.createAccountVerificationServer)({ phase: config.phase, aiExecutionUntilMs: config.aiExecutionUntilMs, store, safety: config.safety, playIntegrityVerifier: integrity, isReady: () => !closed && store.ready(), authority, ai, acknowledgementRetries: true });
+        const server = (0, accountVerificationServer_1.createAccountVerificationServer)({ phase: config.phase, admissionPolicy: config.admissionPolicy, aiExecutionUntilMs: config.aiExecutionUntilMs, store, safety: config.safety, playIntegrityVerifier: integrity, isReady: () => !closed && store.ready(), authority, ai, acknowledgementRetries: true });
         for (const bytes of keys)
             bytes.fill(0);
         return { server, close, host: config.host, port: config.port, phase: config.phase };

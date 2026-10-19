@@ -52,15 +52,20 @@ function readAccountVerificationConfig(env) {
     // profile only extends the test window/call ceilings; identity, install, account
     // monthly allowance, credentials and encrypted retention stay unchanged.
     const testProfile = env.VERORY_ACCOUNT_AI_TEST_PROFILE ?? 'one-workflow';
-    if (!['one-workflow', 'internal-free'].includes(testProfile))
+    if (!['one-workflow', 'internal-free', 'closed-beta'].includes(testProfile))
+        fail();
+    const closedBeta = testProfile === 'closed-beta';
+    if (closedBeta && (!ai || env.VERORY_CLOSED_BETA_AUTHORIZED !== '1' || env.VERORY_CLOSED_BETA_ADMISSION !== 'play-licensed' || env.VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS !== '0'))
+        fail();
+    if (!closedBeta && (env.VERORY_CLOSED_BETA_AUTHORIZED === '1' || env.VERORY_CLOSED_BETA_ADMISSION !== undefined))
         fail();
     const internalFree = ai && testProfile === 'internal-free';
     if (!ai && testProfile !== 'one-workflow')
         fail();
-    const aiExecutionUntilMs = ai ? Number(env.VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS) : undefined;
-    if (ai && (!/^\d+$/.test(env.VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS ?? '') || !Number.isSafeInteger(aiExecutionUntilMs) || aiExecutionUntilMs < 1 || aiExecutionUntilMs > Date.now() + (internalFree ? 7 * 86400000 : 3600000)))
+    const aiExecutionUntilMs = ai && !closedBeta ? Number(env.VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS) : undefined;
+    if (ai && !closedBeta && (!/^\d+$/.test(env.VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS ?? '') || !Number.isSafeInteger(aiExecutionUntilMs) || aiExecutionUntilMs < 1 || aiExecutionUntilMs > Date.now() + (internalFree ? 7 * 86400000 : 3600000)))
         fail();
-    const identities = hashList(env.VERORY_VERIFICATION_IDENTITIES_SHA256_JSON, phase === 'bootstrap' ? 0 : 1, 2), installs = hashList(env.VERORY_VERIFICATION_INSTALLS_SHA256_JSON, phase === 'bootstrap' ? 0 : 1, 1);
+    const identities = hashList(env.VERORY_VERIFICATION_IDENTITIES_SHA256_JSON, closedBeta || phase === 'bootstrap' ? 0 : 1, closedBeta ? 0 : 2), installs = hashList(env.VERORY_VERIFICATION_INSTALLS_SHA256_JSON, closedBeta || phase === 'bootstrap' ? 0 : 1, closedBeta ? 0 : 1);
     if (phase !== 'bootstrap') {
         if (env.FIREBASE_PROJECT_ID !== 'verory' || env.VERORY_ACCOUNT_AUTH_ENABLED !== '1' || env.VERORY_GOOGLE_ACCOUNT_AUTH_ENABLED !== '1' || !credentialFile(env.GOOGLE_APPLICATION_CREDENTIALS)
             || !credentialFile(env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE) || !credentialFile(env.VERORY_SUBSCRIPTION_KEY_FILE) || env.VERORY_PLAY_ALLOW_TEST_PURCHASES !== '1'
@@ -85,9 +90,11 @@ function readAccountVerificationConfig(env) {
         fail();
     // Read all limits in strict/live mode even while AI is absent; no mock defaults.
     const safety = (0, betaConfig_1.safetyConfigFromEnv)({ ...env }, 'live'), port = Number(env.PORT ?? 10000);
-    if (ai && safety && (safety.perTokenDailyAsr > (internalFree ? 3 : 1) || safety.perTokenDailyLlm > (internalFree ? 3 : 1) || safety.globalDailyAttempts > (internalFree ? 6 : 2)))
+    if (ai && safety && (safety.perTokenDailyAsr > (closedBeta || internalFree ? 3 : 1) || safety.perTokenDailyLlm > (closedBeta || internalFree ? 3 : 1) || safety.globalDailyAttempts > (closedBeta ? 48 : internalFree ? 6 : 2)))
+        fail();
+    if (closedBeta && safety && (safety.requestsPerMinute > 12 || safety.perTokenConcurrency !== 1 || safety.globalConcurrency > 3))
         fail();
     if (!safety || safety.globalConcurrency < 2 || !Number.isSafeInteger(port) || port < 1 || port > 65535)
         fail();
-    return { phase, reports, stagedSecrets, testProfile, aiExecutionUntilMs, root: exports.VERIFICATION_ROOT, origin: origin, identities, installs, safety: safety, port, host: '0.0.0.0' };
+    return { phase, reports, stagedSecrets, testProfile, admissionPolicy: (closedBeta ? 'play-licensed' : 'allowlist'), aiExecutionUntilMs, root: exports.VERIFICATION_ROOT, origin: origin, identities, installs, safety: safety, port, host: '0.0.0.0' };
 }

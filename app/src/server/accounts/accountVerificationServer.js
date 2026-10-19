@@ -19,16 +19,22 @@ function createAccountVerificationServer(deps) {
         throw Error('VERIFICATION_CONFIGURATION_INVALID');
     if (!['bootstrap', 'billing-only', 'ai-approved'].includes(deps.phase))
         throw Error('VERIFICATION_CONFIGURATION_INVALID');
+    const admission = deps.admissionPolicy ?? 'allowlist';
+    if (!['allowlist', 'play-licensed'].includes(admission))
+        throw Error('VERIFICATION_AUTHORITY_REQUIRED');
+    const closedBeta = admission === 'play-licensed';
+    if (closedBeta && (deps.phase !== 'ai-approved' || deps.aiExecutionUntilMs !== undefined || deps.safety.perTokenDailyAsr > 3 || deps.safety.perTokenDailyLlm > 3 || deps.safety.globalDailyAttempts > 48 || deps.safety.requestsPerMinute > 12 || deps.safety.perTokenConcurrency !== 1 || deps.safety.globalConcurrency > 3))
+        throw Error('CLOSED_BETA_POLICY_INVALID');
     let composition = {}, processor;
     if (deps.phase !== 'bootstrap') {
         const a = deps.authority;
-        if (!a || a.identities.length < 1 || a.identities.length > 2 || a.installs.length !== 1
+        if (!a || (closedBeta ? (a.identities.length !== 0 || a.installs.length !== 0) : (a.identities.length < 1 || a.identities.length > 2 || a.installs.length !== 1))
             || new Set(a.identities).size !== a.identities.length || [...a.identities, ...a.installs].some(v => !(/^[a-f0-9]{64}$/).test(v)))
             throw Error('VERIFICATION_AUTHORITY_REQUIRED');
         const identities = new Set(a.identities), installs = new Set(a.installs);
-        const installProof = (header) => { const p = deps.store.accountInstallProof(header); if (!installs.has(hash(p.sessionId)))
+        const installProof = (header) => { const p = deps.store.accountInstallProof(header); if (!closedBeta && !installs.has(hash(p.sessionId)))
             throw new gatewayError_1.GatewayError('AUTH_INVALID'); return p; };
-        const verifier = { verify: async (token) => { const value = await a.verifier.verify(token); if (value.issuer !== 'https://securetoken.google.com/verory' || !identities.has(hash(JSON.stringify([value.issuer, value.subject]))))
+        const verifier = { verify: async (token) => { const value = await a.verifier.verify(token); if (value.issuer !== 'https://securetoken.google.com/verory' || (!closedBeta && !identities.has(hash(JSON.stringify([value.issuer, value.subject])))))
                 throw new gatewayError_1.GatewayError('AUTH_INVALID'); return value; } };
         const accounts = new accountSessionService_1.AccountSessionService(a.accounts, verifier, installProof, deps.now);
         const policy = { packageName: 'com.justspeak.app', products: [{ productId: approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.productId, basePlanId: approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.basePlanId }], allowTestPurchases: true, maxVerificationAgeMs: 30000 };
@@ -38,7 +44,11 @@ function createAccountVerificationServer(deps) {
         composition = { ...(0, accountGatewayComposition_1.createAccountGatewayComposition)({ accounts, participation: a.participation, allowances: a.allowances, subscriptions: a.subscriptions, publisher: a.publisher, policy, candidatePolicyId: accountGatewayComposition_1.CANDIDATE_ACCOUNT_POLICY_ID,
                 ...(deps.phase === 'ai-approved' ? { results: deps.ai.results } : {}), ...(a.deletions ? { deletions: a.deletions } : {}), ...(a.reports ? { reports: a.reports } : {}), now: deps.now }),
             billingNotifications: (0, billingLifecycle_1.createBillingNotificationHandler)({ ...a.notification, processor: processor, now: deps.now }),
-            accountInstallAdmission: header => { installProof(header); }, accountRequestBudget: { maximumActive: 1, reservedGlobalSlots: 1, maximumRequestsPerMinute: 12 } };
+            accountInstallAdmission: header => { installProof(header); },
+            // The old canary shares one 12/min bucket. Closed beta uses the existing
+            // verified-install 12/min, per-install concurrency and global concurrency
+            // fences, so one tester's login cannot consume every tester's login budget.
+            ...(!closedBeta ? { accountRequestBudget: { maximumActive: 1, reservedGlobalSlots: 1, maximumRequestsPerMinute: 12 } } : {}) };
     }
     let stopReports;
     const server = (0, gatewayServer_1.createGatewayServer)({ upstreamMode: 'mock', ...(deps.phase === 'ai-approved' ? deps.ai.upstream : {}), store: deps.store, safety: deps.safety,
