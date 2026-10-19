@@ -3,14 +3,15 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ACCOUNT_ROUTE_PATHS = void 0;
 exports.isAccountRoute = isAccountRoute;
 exports.createAccountRouteHandler = createAccountRouteHandler;
+const adminMonitor_1 = require("../../config/adminMonitor");
 const aiSafety_1 = require("../../config/aiSafety");
 const gatewayError_1 = require("../../ai/contracts/gatewayError");
 const betaRequest_1 = require("../betaRequest");
-exports.ACCOUNT_ROUTE_PATHS = [aiSafety_1.AI_REPORT_PATH, '/api/v1/account/challenge', '/api/v1/account/session', '/api/v1/account/status', '/api/v1/account/logout', '/api/v1/account/service/status', '/api/v1/account/service/consent', '/api/v1/account/service/age', '/api/v1/account/deletion/request', '/api/v1/account/deletion/status'];
+exports.ACCOUNT_ROUTE_PATHS = [adminMonitor_1.ADMIN_MONITOR_ACCESS, adminMonitor_1.ADMIN_MONITOR_STATUS, aiSafety_1.AI_REPORT_PATH, '/api/v1/account/challenge', '/api/v1/account/session', '/api/v1/account/status', '/api/v1/account/logout', '/api/v1/account/service/status', '/api/v1/account/service/consent', '/api/v1/account/service/age', '/api/v1/account/deletion/request', '/api/v1/account/deletion/status'];
 function isAccountRoute(path) { return exports.ACCOUNT_ROUTE_PATHS.includes(path); }
 /** Gateway enforces existing readiness, install authentication, rate and
  * concurrency admission before invoking this optional mounted handler. */
-function createAccountRouteHandler(service, participation, deletions, reports) {
+function createAccountRouteHandler(service, participation, deletions, reports, monitor) {
     return async (req, res) => {
         const send = (status, value) => {
             if (res.destroyed || res.writableEnded)
@@ -27,6 +28,44 @@ function createAccountRouteHandler(service, participation, deletions, reports) {
         let timer;
         let timeoutReject;
         try {
+            if (req.url === adminMonitor_1.ADMIN_MONITOR_ACCESS || req.url === adminMonitor_1.ADMIN_MONITOR_STATUS) {
+                if (!monitor)
+                    throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+                if (req.method !== 'GET' || req.headers['content-encoding'] || Number(req.headers['content-length'] ?? 0) !== 0 || req.headers['transfer-encoding'])
+                    throw new gatewayError_1.GatewayError('INVALID_REQUEST');
+                const session = req.headers['x-verory-account-session'], token = req.headers['x-verory-firebase-token'];
+                if (typeof session !== 'string' || typeof token !== 'string' || token.length > 8192)
+                    throw new gatewayError_1.GatewayError('AUTH_REQUIRED');
+                const timeout = new Promise((_, reject) => { timeoutReject = reject; });
+                timer = setTimeout(() => { cancel(); timeoutReject(new gatewayError_1.GatewayError('REQUEST_TIMEOUT')); }, 10000);
+                const authenticating = service.authenticate(req.headers.authorization, session, token, controller.signal);
+                void authenticating.then(a => { if (controller.signal.aborted)
+                    a.dispose(); }, () => { });
+                const authority = await Promise.race([authenticating, timeout]);
+                try {
+                    authority.assertCurrent();
+                    const admin = monitor.isAdmin(authority.principal);
+                    if (req.url === adminMonitor_1.ADMIN_MONITOR_ACCESS) {
+                        send(200, { admin });
+                        return;
+                    }
+                    if (!admin) {
+                        send(403, { error_code: 'NOT_FOUND' });
+                        return;
+                    }
+                    const view = await Promise.race([monitor.read(), timeout]);
+                    if (!await Promise.race([authority.revalidate(), timeout]))
+                        throw new gatewayError_1.GatewayError('AUTH_INVALID');
+                    authority.assertCurrent();
+                    if (controller.signal.aborted)
+                        throw new gatewayError_1.GatewayError('AUTH_INVALID');
+                    send(200, view);
+                    return;
+                }
+                finally {
+                    authority.dispose();
+                }
+            }
             const report = req.url === aiSafety_1.AI_REPORT_PATH;
             const deletion = req.url === '/api/v1/account/deletion/status' || req.url === '/api/v1/account/deletion/request';
             if (report || deletion || req.url === '/api/v1/account/service/status' || req.url === '/api/v1/account/service/consent' || req.url === '/api/v1/account/service/age') {

@@ -1,6 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.openAccountVerificationRuntime = openAccountVerificationRuntime;
+const appUpdatePolicy_1 = require("../appUpdatePolicy");
+const adminMonitor_1 = require("../admin/adminMonitor");
+const operationsStore_1 = require("../admin/operationsStore");
+const openAiCosts_1 = require("../admin/openAiCosts");
 const accountVerificationSecrets_1 = require("./accountVerificationSecrets");
 const fs_1 = require("fs");
 const path_1 = require("path");
@@ -61,7 +65,9 @@ finally {
  * Uses explicitly supplied existing credentials; never creates credentials or
  * auto-enables any API/IAM/resource. runGateway and LIVE config are unchanged. */
 function openAccountVerificationRuntime(env) {
-    const config = (0, accountVerificationConfig_1.readAccountVerificationConfig)(env);
+    const config = (0, accountVerificationConfig_1.readAccountVerificationConfig)(env), operationsConfig = (0, adminMonitor_1.operationsConfiguration)(env), updatePolicy = (0, appUpdatePolicy_1.appUpdatePolicy)(env);
+    if (operationsConfig && config.phase === 'bootstrap')
+        throw Error('OPERATIONS_CONFIG_INVALID');
     if (process.platform === 'win32')
         throw Error('VERIFICATION_PLATFORM_UNSUPPORTED');
     const opened = [], keys = [];
@@ -137,7 +143,16 @@ function openAccountVerificationRuntime(env) {
                 ai = { results, upstream: { upstreamMode: 'live', openAiKey: env.OPENAI_API_KEY, isLiveCallAuthorized: true } };
             }
         }
-        const server = (0, accountVerificationServer_1.createAccountVerificationServer)({ phase: config.phase, admissionPolicy: config.admissionPolicy, aiExecutionUntilMs: config.aiExecutionUntilMs, store, safety: config.safety, playIntegrityVerifier: integrity, isReady: () => !closed && store.ready(), authority, ai, acknowledgementRetries: true });
+        let operations;
+        if (operationsConfig && authority) {
+            operations = new operationsStore_1.OperationsStore((0, path_1.join)(config.root, 'operations.sqlite'), config.root);
+            opened.push(operations);
+            const ledger = operations;
+            const costs = new openAiCosts_1.OpenAiCosts(operationsConfig.costs ? { ...operationsConfig.costs, load: () => ledger.loadCosts(), save: v => ledger.saveCosts(v) } : null);
+            authority.operations = new adminMonitor_1.AdminMonitor(operationsConfig.identities, ledger, costs);
+        }
+        const onLog = operations ? (line) => { operations.observe(line); console.log(line); } : undefined;
+        const server = (0, accountVerificationServer_1.createAccountVerificationServer)({ appUpdatePolicy: updatePolicy, onLog, phase: config.phase, admissionPolicy: config.admissionPolicy, aiExecutionUntilMs: config.aiExecutionUntilMs, store, safety: config.safety, playIntegrityVerifier: integrity, isReady: () => !closed && store.ready(), authority, ai, acknowledgementRetries: true });
         for (const bytes of keys)
             bytes.fill(0);
         return { server, close, host: config.host, port: config.port, phase: config.phase };

@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createAccountVerificationServer = createAccountVerificationServer;
+const appUpdate_1 = require("../../config/appUpdate");
+const adminMonitor_1 = require("../../config/adminMonitor");
 const crypto_1 = require("crypto");
 const gatewayServer_1 = require("../gatewayServer");
 const accountSessionService_1 = require("./accountSessionService");
@@ -9,7 +11,7 @@ const accountGatewayComposition_1 = require("./accountGatewayComposition");
 const approvedProduct_1 = require("../../commerce/billing/approvedProduct");
 const gatewayError_1 = require("../../ai/contracts/gatewayError");
 const hash = (value) => (0, crypto_1.createHash)('sha256').update(value).digest('hex');
-const publicRoutes = { '/privacy-policy': 'GET', '/account-deletion': 'GET', '/health': 'GET', '/readiness': 'GET', '/api/v1/play-bootstrap/challenge': 'POST', '/api/v1/play-bootstrap/verify': 'POST' };
+const publicRoutes = { [appUpdate_1.APP_UPDATE_POLICY_PATH]: 'GET', '/privacy-policy': 'GET', '/account-deletion': 'GET', '/health': 'GET', '/readiness': 'GET', '/api/v1/play-bootstrap/challenge': 'POST', '/api/v1/play-bootstrap/verify': 'POST' };
 const accountRoutes = { '/api/v1/account/ai-report': 'POST', '/api/v1/account/challenge': 'POST', '/api/v1/account/session': 'POST', '/api/v1/account/status': 'POST', '/api/v1/account/logout': 'POST',
     '/api/v1/account/deletion/request': 'POST', '/api/v1/account/deletion/status': 'GET', '/api/v1/account/service/status': 'GET', '/api/v1/account/service/consent': 'POST', '/api/v1/account/service/age': 'POST', '/api/v1/billing/status': 'GET', '/api/v1/billing/allowance': 'GET', '/api/v1/billing/verify': 'POST', '/api/v1/billing/rtdn': 'POST' };
 /** Explicit synthetic dependencies are supported by offline tests. The real
@@ -43,6 +45,7 @@ function createAccountVerificationServer(deps) {
         processor = new billingLifecycle_1.BillingLifecycleProcessor({ policy, publisher: a.publisher, voided: a.publisher, subscriptions: a.subscriptions, allowances: a.allowances, bindingForAccount: id => a.accounts.billingBinding(id), now: deps.now });
         composition = { ...(0, accountGatewayComposition_1.createAccountGatewayComposition)({ accounts, participation: a.participation, allowances: a.allowances, subscriptions: a.subscriptions, publisher: a.publisher, policy, candidatePolicyId: accountGatewayComposition_1.CANDIDATE_ACCOUNT_POLICY_ID,
                 ...(deps.phase === 'ai-approved' ? { results: deps.ai.results } : {}), ...(a.deletions ? { deletions: a.deletions } : {}), ...(a.reports ? { reports: a.reports } : {}), now: deps.now }),
+            ...(a.operations ? { accountOperations: a.operations } : {}),
             billingNotifications: (0, billingLifecycle_1.createBillingNotificationHandler)({ ...a.notification, processor: processor, now: deps.now }),
             accountInstallAdmission: header => { installProof(header); },
             // The old canary shares one 12/min bucket. Closed beta uses the existing
@@ -52,7 +55,7 @@ function createAccountVerificationServer(deps) {
     }
     let stopReports;
     const server = (0, gatewayServer_1.createGatewayServer)({ upstreamMode: 'mock', ...(deps.phase === 'ai-approved' ? deps.ai.upstream : {}), store: deps.store, safety: deps.safety,
-        playIntegrityVerifier: deps.playIntegrityVerifier, onLog: deps.onLog, readinessCheck: deps.isReady, ...composition });
+        appUpdatePolicy: deps.appUpdatePolicy, playIntegrityVerifier: deps.playIntegrityVerifier, onLog: deps.onLog, readinessCheck: deps.isReady, ...composition });
     if (deps.authority?.reports) {
         server.once('listening', () => { stopReports = deps.authority.reports.startExpiryCleanup(); });
         server.once('close', () => stopReports?.());
@@ -63,7 +66,7 @@ function createAccountVerificationServer(deps) {
         server.removeAllListeners(event);
         server.on(event, (req, res) => {
             const path = req.url ?? '', aiPath = path === '/api/v1/transcribe' || path === '/api/v1/generate-answer';
-            const method = (Object.prototype.hasOwnProperty.call(publicRoutes, path) ? publicRoutes[path] : undefined) ?? (deps.phase !== 'bootstrap' && Object.prototype.hasOwnProperty.call(accountRoutes, path) ? accountRoutes[path] : undefined) ?? (deps.phase === 'ai-approved' && (aiPath || path === '/api/v1/account/ai-result') ? 'POST' : undefined);
+            const method = (deps.phase !== 'bootstrap' && deps.authority?.operations && (path === adminMonitor_1.ADMIN_MONITOR_ACCESS || path === adminMonitor_1.ADMIN_MONITOR_STATUS) ? 'GET' : undefined) ?? (Object.prototype.hasOwnProperty.call(publicRoutes, path) ? publicRoutes[path] : undefined) ?? (deps.phase !== 'bootstrap' && Object.prototype.hasOwnProperty.call(accountRoutes, path) ? accountRoutes[path] : undefined) ?? (deps.phase === 'ai-approved' && (aiPath || path === '/api/v1/account/ai-result') ? 'POST' : undefined);
             const deniedAi = (aiPath || path === '/api/v1/account/ai-result') && (!req.headers['x-verory-account-session'] || !req.headers['x-verory-firebase-token'] || req.headers['x-verory-ai-workflow'] !== 'answer_generation');
             // Expiry stops new provider dispatch; account/report reads and encrypted result recovery remain available.
             const aiExpired = aiPath && deps.aiExecutionUntilMs !== undefined && (deps.now ?? Date.now)() >= deps.aiExecutionUntilMs;

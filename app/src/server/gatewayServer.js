@@ -35,6 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.mockBetaUpstream = mockBetaUpstream;
 exports.createGatewayServer = createGatewayServer;
+const appUpdate_1 = require("../config/appUpdate");
 const privacyPolicyPage_1 = require("./accounts/privacyPolicyPage");
 const http = __importStar(require("http"));
 const crypto_1 = require("crypto");
@@ -84,7 +85,7 @@ function createGatewayServer(options) {
     let bootstrapMinute = -1, bootstrapCount = 0, bootstrapActive = 0;
     let notificationMinute = -1, notificationCount = 0;
     let accountActive = 0, accountMinute = -1, accountCount = 0;
-    const accountHandler = options.accountSessions && (0, accountRoutes_1.createAccountRouteHandler)(options.accountSessions, options.accountParticipation, options.accountDeletions, options.accountReports);
+    const accountHandler = options.accountSessions && (0, accountRoutes_1.createAccountRouteHandler)(options.accountSessions, options.accountParticipation, options.accountDeletions, options.accountReports, options.accountOperations);
     const handle = async (req, res) => {
         const requestId = 'gw_' + (0, crypto_1.randomUUID)(), started = Date.now();
         let tokenId, operation, acquired = false, acquiredAccount = false, dispatched = false, bytes = 0;
@@ -106,6 +107,10 @@ function createGatewayServer(options) {
             controller.abort(); });
         try {
             const path = (req.url || '').split('?')[0];
+            if (req.method === 'GET' && path === appUpdate_1.APP_UPDATE_POLICY_PATH) {
+                send(200, options.appUpdatePolicy ?? appUpdate_1.DEFAULT_UPDATE_POLICY);
+                return;
+            }
             if (req.method === 'GET' && path === '/privacy-policy') {
                 res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'" });
                 res.end((0, privacyPolicyPage_1.privacyPolicyPage)());
