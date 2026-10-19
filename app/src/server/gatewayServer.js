@@ -131,7 +131,7 @@ function createGatewayServer(options) {
             if (req.method === 'GET' && path === '/activate') {
                 res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
                     'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'", 'X-Content-Type-Options': 'nosniff' });
-                res.end('<!doctype html><html lang="ko"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERORY 베타 초대</title><h1>VERORY 베타 초대</h1><p>앱을 설치한 뒤 전달받은 초대 링크를 다시 눌러 주세요. 앱이 열리지 않으면 초대 담당자에게 알려 주세요.</p></html>');
+                res.end('<!doctype html><html lang="ko"><meta name="viewport" content="width=device-width,initial-scale=1"><title>매일 오픽 베타 초대</title><h1>매일 오픽 베타 초대</h1><p>앱을 설치한 뒤 전달받은 초대 링크를 다시 눌러 주세요. 앱이 열리지 않으면 초대 담당자에게 알려 주세요.</p></html>');
                 return;
             }
             if (path === '/api/v1/billing/rtdn') {

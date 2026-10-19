@@ -6,7 +6,7 @@ exports.createAccountRouteHandler = createAccountRouteHandler;
 const aiSafety_1 = require("../../config/aiSafety");
 const gatewayError_1 = require("../../ai/contracts/gatewayError");
 const betaRequest_1 = require("../betaRequest");
-exports.ACCOUNT_ROUTE_PATHS = [aiSafety_1.AI_REPORT_PATH, '/api/v1/account/challenge', '/api/v1/account/session', '/api/v1/account/status', '/api/v1/account/logout', '/api/v1/account/service/status', '/api/v1/account/service/consent', '/api/v1/account/deletion/request', '/api/v1/account/deletion/status'];
+exports.ACCOUNT_ROUTE_PATHS = [aiSafety_1.AI_REPORT_PATH, '/api/v1/account/challenge', '/api/v1/account/session', '/api/v1/account/status', '/api/v1/account/logout', '/api/v1/account/service/status', '/api/v1/account/service/consent', '/api/v1/account/service/age', '/api/v1/account/deletion/request', '/api/v1/account/deletion/status'];
 function isAccountRoute(path) { return exports.ACCOUNT_ROUTE_PATHS.includes(path); }
 /** Gateway enforces existing readiness, install authentication, rate and
  * concurrency admission before invoking this optional mounted handler. */
@@ -29,7 +29,7 @@ function createAccountRouteHandler(service, participation, deletions, reports) {
         try {
             const report = req.url === aiSafety_1.AI_REPORT_PATH;
             const deletion = req.url === '/api/v1/account/deletion/status' || req.url === '/api/v1/account/deletion/request';
-            if (report || deletion || req.url === '/api/v1/account/service/status' || req.url === '/api/v1/account/service/consent') {
+            if (report || deletion || req.url === '/api/v1/account/service/status' || req.url === '/api/v1/account/service/consent' || req.url === '/api/v1/account/service/age') {
                 if (report ? !reports : deletion ? !deletions : !participation)
                     throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
                 const status = req.url.endsWith('/status'), limit = report ? 12000 : 1024;
@@ -84,6 +84,15 @@ function createAccountRouteHandler(service, participation, deletions, reports) {
                         if (controller.signal.aborted)
                             throw new gatewayError_1.GatewayError('AUTH_INVALID');
                         send(202, { request: deletions.request(authority.principal) });
+                        return;
+                    }
+                    if (req.url === '/api/v1/account/service/age') {
+                        if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).sort().join(',') !== 'age_declaration,confirmed,expected_recorded_at_ms,terms_version')
+                            throw new gatewayError_1.GatewayError('INVALID_REQUEST');
+                        authority.assertCurrent();
+                        if (controller.signal.aborted)
+                            throw new gatewayError_1.GatewayError('AUTH_INVALID');
+                        send(200, participation.updateAge(authority.principal, body.terms_version, body.expected_recorded_at_ms, body.confirmed, body.age_declaration));
                         return;
                     }
                     if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).sort().join(',') !== 'accepted,age_declaration,terms_version')

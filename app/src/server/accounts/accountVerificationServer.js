@@ -11,7 +11,7 @@ const gatewayError_1 = require("../../ai/contracts/gatewayError");
 const hash = (value) => (0, crypto_1.createHash)('sha256').update(value).digest('hex');
 const publicRoutes = { '/account-deletion': 'GET', '/health': 'GET', '/readiness': 'GET', '/api/v1/play-bootstrap/challenge': 'POST', '/api/v1/play-bootstrap/verify': 'POST' };
 const accountRoutes = { '/api/v1/account/ai-report': 'POST', '/api/v1/account/challenge': 'POST', '/api/v1/account/session': 'POST', '/api/v1/account/status': 'POST', '/api/v1/account/logout': 'POST',
-    '/api/v1/account/deletion/request': 'POST', '/api/v1/account/deletion/status': 'GET', '/api/v1/account/service/status': 'GET', '/api/v1/account/service/consent': 'POST', '/api/v1/billing/status': 'GET', '/api/v1/billing/allowance': 'GET', '/api/v1/billing/verify': 'POST', '/api/v1/billing/rtdn': 'POST' };
+    '/api/v1/account/deletion/request': 'POST', '/api/v1/account/deletion/status': 'GET', '/api/v1/account/service/status': 'GET', '/api/v1/account/service/consent': 'POST', '/api/v1/account/service/age': 'POST', '/api/v1/billing/status': 'GET', '/api/v1/billing/allowance': 'GET', '/api/v1/billing/verify': 'POST', '/api/v1/billing/rtdn': 'POST' };
 /** Explicit synthetic dependencies are supported by offline tests. The real
  * entrypoint never serves mocked AI for a user's arbitrary recording. */
 function createAccountVerificationServer(deps) {

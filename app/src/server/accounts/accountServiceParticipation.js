@@ -108,6 +108,22 @@ class SqliteAccountServiceParticipation {
             return this.status(p);
         }).immediate();
     }
+    updateAge(p, version, expectedRecordedAtMs, confirmed, declaration) {
+        if (version !== this.version || confirmed !== true || !Number.isSafeInteger(expectedRecordedAtMs) || expectedRecordedAtMs < 0 || !(0, accountAge_1.eligibleAgeDeclaration)(declaration))
+            throw new gatewayError_1.GatewayError('INVALID_REQUEST');
+        const owner = this.account(p), choice = { band: declaration.band, guardianPermission: declaration.guardianPermission };
+        return this.db.transaction(() => {
+            const prior = this.status(p), age = prior.ageDeclaration;
+            if (!prior.accepted || !age)
+                throw new gatewayError_1.GatewayError('ACCOUNT_SERVICE_CONSENT_REQUIRED');
+            if (age.band === choice.band && age.guardianPermission === choice.guardianPermission)
+                return prior;
+            if (age.recordedAtMs !== expectedRecordedAtMs)
+                throw new gatewayError_1.GatewayError('INVALID_REQUEST');
+            this.db.prepare('UPDATE account_age_declarations SET band=?,guardian_permission=?,policy_version=?,recorded_at_ms=? WHERE account_id=?').run(choice.band, choice.guardianPermission ? 1 : 0, accountAge_1.ACCOUNT_AGE_POLICY_VERSION, this.now(), owner);
+            return this.status(p);
+        }).immediate();
+    }
     assertActive(p) { if (!this.status(p).accepted)
         throw new gatewayError_1.GatewayError('ACCOUNT_SERVICE_CONSENT_REQUIRED'); }
     deleteAccount(accountId) { if (!/^[A-Za-z0-9_:-]{1,160}$/.test(accountId))
