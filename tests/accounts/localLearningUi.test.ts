@@ -15,7 +15,7 @@ jest.mock('react',()=>({...jest.requireActual('react'),
  useRef:(initial:any)=>{const i=mockCursor++;return mockSlots[i]??(mockSlots[i]={current:initial});},useMemo:(f:any)=>f(),
  useEffect:(fn:()=>any)=>{const i=mockCursor++;if(!(i in mockSlots)){mockSlots[i]=true;mockEffects.push(()=>{const off=fn();if(off)mockCleanups.push(off);});}}
 }));
-jest.mock('react-native',()=>({BackHandler:{addEventListener:jest.fn(()=>({remove:jest.fn()}))},Text:'Text',View:'View',TouchableOpacity:'TouchableOpacity',ActivityIndicator:'Spinner',StyleSheet:{create:(s:any)=>s},useWindowDimensions:()=>({width:360,height:690,fontScale:1}),Alert:{alert:jest.fn()},AppState:{addEventListener:jest.fn(()=>({remove:jest.fn()}))},Linking:{getInitialURL:(...a:any[])=>mockForbidden(...a),addEventListener:(...a:any[])=>mockForbidden(...a)}}));
+jest.mock('react-native',()=>({BackHandler:{addEventListener:jest.fn(()=>({remove:jest.fn()}))},Text:'Text',View:'View',Modal:'Modal',TouchableOpacity:'TouchableOpacity',ActivityIndicator:'Spinner',StyleSheet:{create:(s:any)=>s},useWindowDimensions:()=>({width:360,height:690,fontScale:1}),Alert:{alert:jest.fn()},AppState:{addEventListener:jest.fn(()=>({remove:jest.fn()}))},Linking:{getInitialURL:(...a:any[])=>mockForbidden(...a),addEventListener:(...a:any[])=>mockForbidden(...a)}}));
 jest.mock('../../src/ai/contracts/costTrace',()=>({createCostInvocationId:()=> 'synthetic-cost-invocation'}));
 jest.mock('../../src/ui/primitives',()=>({ActionButton:'ActionButton',PageScroll:'PageScroll',Screen:'Screen',ScreenHeader:'ScreenHeader',Icon:'Icon',ui:{}}));
 jest.mock('../../src/ui/useRecordingDraft',()=>({useRecordingDraft:()=>({draft:mockDraft,state:mockState}),confirmRecordingLeave:jest.fn()}));
@@ -128,13 +128,22 @@ test('reading entry is explicit, hiding the script never changes completed readi
 });
 
 
-test.each(['ready','recorded'])('exhausted free allowance routes %s record/re-record to subscription without a submission or replacing the draft',async phase=>{
+test.each(['ready','recorded'])('exhausted %s recording shows a dismissible quota popup and subscribes only on explicit choice',async phase=>{
  mockAccountAi=true;mockState={phase,asset:phase==='recorded'?{id:'preserved-audio'}:null};
  const open=jest.fn(),runAnswer=jest.fn(),experience:any={controller:{runAnswer},state:{aiReady:true,allowance:{plan:'free',remaining:0,total:3,renewsAtMs:Date.now()+86400000,exhausted:true}}};
- render(()=>InitialStoryScreen({db:{} as any,userId:'owner',family:{title_ko:'Synthetic'} as any,variant:{prompt_en:'Synthetic?'} as any,active:true,localOnly:true,accountExperience:experience,onOpenSubscription:open,registerLeaveGuard:jest.fn(),onNextQuestion:jest.fn(),onStorySaved:jest.fn()}));
- expect(await nodes(tree).find(n=>n.type==='RecorderPanel').props.onRequestStart()).toBe(false);expect(open).toHaveBeenCalledTimes(1);
+ const props:any={db:{},userId:'owner',family:{title_ko:'Synthetic'},variant:{prompt_en:'Synthetic?'},active:true,localOnly:true,accountExperience:experience,onOpenSubscription:open,registerLeaveGuard:jest.fn(),onNextQuestion:jest.fn(),onStorySaved:jest.fn()};const draw=()=>InitialStoryScreen(props);
+ render(draw);expect(find('speaking-open-subscription')).toBeUndefined();expect(find('speaking-quota-dialog')).toBeUndefined();
+ expect(nodes(tree).some(n=>typeof n.props?.children==='string'&&n.props.children.includes('이번 달 무료 AI'))).toBe(false);
+ expect(await nodes(tree).find(n=>n.type==='RecorderPanel').props.onRequestStart()).toBe(false);render(draw);
+ expect(open).not.toHaveBeenCalled();expect(find('speaking-quota-dialog')).toBeDefined();expect(find('speaking-quota-title').props.children).toBe('이번 달 피드백을 모두 사용했어요.');expect(find('speaking-quota-balance').props.children).toEqual([0,' / ',3]);
+ if(phase==='recorded')find('speaking-quota-dialog').props.onRequestClose();else find('speaking-quota-close').props.onPress();render(draw);expect(find('speaking-quota-dialog')).toBeUndefined();expect(open).not.toHaveBeenCalled();
+ nodes(tree).find(n=>n.type==='RecorderPanel').props.onRequestStart();render(draw);find('speaking-quota-subscribe').props.onPress();render(draw);expect(open).toHaveBeenCalledTimes(1);expect(find('speaking-quota-dialog')).toBeUndefined();
  expect(runAnswer).not.toHaveBeenCalled();expect(mockPipeline).not.toHaveBeenCalled();expect(mockState.asset).toEqual(phase==='recorded'?{id:'preserved-audio'}:null);
- expect(find('speaking-open-subscription').props.label).toBe('구독 확인');
+});
+
+ test('exhausted paid quota has no unlaunched upgrade product and hidden tabs have no quota modal',()=>{
+ const experience:any={controller:{},state:{aiReady:true,allowance:{plan:'paid',remaining:0,total:33,exhausted:true}}};const props:any={db:{},userId:'owner',family:{},variant:{},active:true,localOnly:true,accountExperience:experience,registerLeaveGuard:jest.fn(),onNextQuestion:jest.fn(),onStorySaved:jest.fn()};const draw=()=>InitialStoryScreen(props);
+ render(draw);nodes(tree).find(n=>n.type==='RecorderPanel').props.onRequestStart();render(draw);expect(find('speaking-quota-balance').props.children).toEqual([0,' / ',33]);expect(find('speaking-quota-subscribe')).toBeUndefined();expect(JSON.stringify(tree)).not.toContain('업그레이드');props.active=false;render(draw);expect(find('speaking-quota-dialog')).toBeUndefined();
 });
 
 test('signed-in free allowance permits recording without checkout; local guest has recording and a compact login without AI submission',async()=>{

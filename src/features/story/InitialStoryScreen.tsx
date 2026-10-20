@@ -4,7 +4,7 @@ import {getVaultSession,getScopedRecording} from '../../accounts/learningAccess'
 import type {AccountExperienceHandle} from '../../accounts/accountExperience';
 import type {AuthenticatedAccount} from '../../accounts/authProvider';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, AppState, Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ActionButton, PageScroll, Screen, ui } from '../../ui/primitives';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { IDatabase } from '../../data/databaseInterface';
@@ -61,10 +61,13 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   useEffect(()=>{if(localOnly||accountExperience)return;let mounted=true;const refresh=()=>{void getSpeakingAllowance().then(s=>{if(mounted){setRemaining(s.remaining);setAccountAllowance(s.account);}}).catch(()=>{if(mounted){setRemaining(null);setAccountAllowance(null);}});};if(active)refresh();const remove=onBetaChange(refresh);return()=>{mounted=false;remove();};},[active,localOnly,accountExperience]);
   const displayedAllowance=accountExperience?accountExperience.state.allowance:accountAllowance;
   const displayedRemaining=accountExperience?displayedAllowance?.remaining??null:remaining;
+  const [quotaOpen,setQuotaOpen]=useState(false);
+  const recordingExhausted=!localPracticeOnly&&!!(displayedAllowance?.exhausted||displayedAllowance?.remaining===0);
+  useEffect(()=>{if(!active||!recordingExhausted)setQuotaOpen(false);},[active,recordingExhausted]);
   const requestRecording=()=>{
     if(!active)return false;
     if(localPracticeOnly)return true;
-    if(displayedAllowance?.exhausted||displayedAllowance?.remaining===0){onOpenSubscription?.();return false;}
+    if(recordingExhausted){setQuotaOpen(true);return false;}
     return true;
   };
   const retrySameAsset=!!state.asset&&attemptedAsset.current===state.asset.id;
@@ -183,9 +186,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         </View>
 
         {onCancelAdditional?<View style={ui.section}><Text style={ui.muted}>같은 질문에 새 답변을 남겨요.</Text><ActionButton testID="additional-answer-cancel" label="답변노트로 돌아가기" variant="quiet" onPress={onCancelAdditional}/></View>:null}
-        {displayedAllowance?.exhausted?<Text style={ui.body}>{displayedAllowance.plan==='free'?'이번 달 무료 AI 3회를 모두 사용했어요.':'이번 구독의 AI 이용 횟수를 모두 사용했어요.'}</Text>:null}
         {!accountExperience&&remaining===0&&!accountAllowance?<Text style={ui.muted}>이번 베타의 피드백을 모두 사용했어요. 저장된 노트와 연습은 계속 이용할 수 있어요.</Text>:null}
-        {displayedAllowance?.exhausted&&onOpenSubscription?<ActionButton testID="speaking-open-subscription" label={displayedAllowance.plan==='free'?'구독 확인':'구독 · 갱신일 확인'} variant="secondary" onPress={onOpenSubscription}/>:null}
         {progress ? (
           <View style={styles.progressCard}>
             <ActivityIndicator size="large" color={colors.primary} />
@@ -235,12 +236,29 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           </View>
         ) : null}
       </PageScroll>
+      {active&&recordingExhausted&&quotaOpen?<Modal testID="speaking-quota-dialog" visible transparent animationType="none" onRequestClose={()=>setQuotaOpen(false)}>
+        <View style={styles.quotaScrim}>
+          <View style={styles.quotaCard} accessibilityViewIsModal>
+            <ScrollView contentContainerStyle={styles.quotaContent}>
+              <Text testID="speaking-quota-title" accessibilityRole="header" style={styles.quotaTitle}>이번 달 피드백을 모두 사용했어요.</Text>
+              <Text testID="speaking-quota-balance" accessibilityLabel={`피드백 0 / ${displayedAllowance?.total}회 남음`} style={styles.quotaBalance}>{0}{' / '}{displayedAllowance?.total}</Text>
+              {displayedAllowance?.plan==='free'&&onOpenSubscription?<ActionButton testID="speaking-quota-subscribe" label="구독하러 가기" onPress={()=>{setQuotaOpen(false);onOpenSubscription();}}/>:null}
+              <ActionButton testID="speaking-quota-close" label="닫기" variant="secondary" onPress={()=>setQuotaOpen(false)}/>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>:null}
       {disclosure.notice}
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
+  quotaScrim: {flex:1,justifyContent:'center',alignItems:'center',padding:space.xl,backgroundColor:'rgba(0,0,0,0.4)'},
+  quotaCard: {width:'100%',maxWidth:420,maxHeight:'100%',borderRadius:radius.xl,backgroundColor:colors.surface,overflow:'hidden'},
+  quotaContent: {padding:space.xl,gap:space.lg},
+  quotaTitle: {...type.heading,color:colors.ink,textAlign:'center'},
+  quotaBalance: {fontSize:36,lineHeight:46,fontWeight:'700',color:colors.ink,textAlign:'center',marginBottom:space.sm},
   questionCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
