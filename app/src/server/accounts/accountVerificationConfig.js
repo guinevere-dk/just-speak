@@ -86,6 +86,11 @@ function readAccountVerificationConfig(env) {
         fail();
     if (env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' && (!closedBeta || !ai))
         fail();
+    const adaptiveAiLimits = env.VERORY_ADAPTIVE_AI_LIMITS_ENABLED === '1';
+    if (env.VERORY_ADAPTIVE_AI_LIMITS_ENABLED !== undefined && !['0', '1'].includes(env.VERORY_ADAPTIVE_AI_LIMITS_ENABLED))
+        fail();
+    if (adaptiveAiLimits && (!closedBeta || !ai || env.VERORY_SUBSCRIPTION_SALES_ENABLED !== '1'))
+        fail();
     const reports = env.VERORY_AI_REPORTS_ENABLED === '1';
     if (env.VERORY_AI_REPORTS_ENABLED !== undefined && !['0', '1'].includes(env.VERORY_AI_REPORTS_ENABLED))
         fail();
@@ -94,11 +99,11 @@ function readAccountVerificationConfig(env) {
         fail();
     // Read all limits in strict/live mode even while AI is absent; no mock defaults.
     const safety = (0, betaConfig_1.safetyConfigFromEnv)({ ...env }, 'live'), port = Number(env.PORT ?? 10000);
-    if (ai && safety && (safety.perTokenDailyAsr > (closedBeta && env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? 33 : closedBeta || internalFree ? 3 : 1) || safety.perTokenDailyLlm > (closedBeta && env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? 33 : closedBeta || internalFree ? 3 : 1) || safety.globalDailyAttempts > (closedBeta ? 48 : internalFree ? 6 : 2)))
+    if (ai && safety && (safety.perTokenDailyAsr > (adaptiveAiLimits ? 66 : closedBeta && env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? 33 : closedBeta || internalFree ? 3 : 1) || safety.perTokenDailyLlm > (adaptiveAiLimits ? 66 : closedBeta && env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? 33 : closedBeta || internalFree ? 3 : 1) || safety.globalDailyAttempts > (closedBeta ? 48 : internalFree ? 6 : 2)))
         fail();
     if (closedBeta && safety && (safety.requestsPerMinute > 12 || safety.perTokenConcurrency !== 1 || safety.globalConcurrency > 3))
         fail();
     if (!safety || safety.globalConcurrency < 2 || !Number.isSafeInteger(port) || port < 1 || port > 65535)
         fail();
-    return { phase, reports, stagedSecrets, testProfile, admissionPolicy: (closedBeta ? 'play-licensed' : 'allowlist'), aiExecutionUntilMs, root: exports.VERIFICATION_ROOT, origin: origin, identities, installs, safety: safety, port, host: '0.0.0.0' };
+    return { phase, reports, adaptiveAiLimits, stagedSecrets, testProfile, admissionPolicy: (closedBeta ? 'play-licensed' : 'allowlist'), aiExecutionUntilMs, root: exports.VERIFICATION_ROOT, origin: origin, identities, installs, safety: safety, port, host: '0.0.0.0' };
 }

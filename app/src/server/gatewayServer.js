@@ -287,10 +287,25 @@ function createGatewayServer(options) {
                 }
                 if (accountAiRequest) {
                     operation = accountOperation;
-                    await options.accountAi(req, res, { operation: operation, safety: config, execute: async (input, signal, beforeDispatch, assertParticipation) => {
+                    await options.accountAi(req, res, { operation: operation, safety: config, execute: async (input, signal, beforeDispatch, assertParticipation, identity) => {
                             input.requestId = requestId;
-                            const admit = () => { if (signal.aborted)
-                                throw new gatewayError_1.GatewayError('REQUEST_TIMEOUT'); beforeDispatch(() => { store.reserveAccount(tokenId, operation, requestId, config, assertParticipation); dispatched = true; }); };
+                            const admit = () => {
+                                if (signal.aborted)
+                                    throw new gatewayError_1.GatewayError('REQUEST_TIMEOUT');
+                                beforeDispatch(() => {
+                                    if (options.accountAttemptBudget && !identity)
+                                        throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+                                    let attemptBudget;
+                                    try {
+                                        attemptBudget = options.accountAttemptBudget?.(identity);
+                                    }
+                                    catch {
+                                        throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+                                    }
+                                    store.reserveAccount(tokenId, operation, requestId, config, assertParticipation, attemptBudget);
+                                    dispatched = true;
+                                });
+                            };
                             if (options.upstreamMode === 'mock') {
                                 const timeout = new AbortController(), abort = () => timeout.abort();
                                 signal.addEventListener('abort', abort, { once: true });

@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createAccountVerificationServer = createAccountVerificationServer;
+const adaptiveAiLimits_1 = require("../adaptiveAiLimits");
 const appUpdate_1 = require("../../config/appUpdate");
 const adminMonitor_1 = require("../../config/adminMonitor");
 const crypto_1 = require("crypto");
@@ -24,9 +25,12 @@ function createAccountVerificationServer(deps) {
     const admission = deps.admissionPolicy ?? 'allowlist';
     if (!['allowlist', 'play-licensed'].includes(admission))
         throw Error('VERIFICATION_AUTHORITY_REQUIRED');
-    const closedBeta = admission === 'play-licensed', dailyLimit = deps.authority?.sales ? 33 : 3;
+    const closedBeta = admission === 'play-licensed', dailyLimit = deps.adaptiveAiLimits ? 66 : deps.authority?.sales ? 33 : 3;
+    if (deps.adaptiveAiLimits && (!closedBeta || deps.phase !== 'ai-approved' || !deps.authority?.sales))
+        throw Error('CLOSED_BETA_POLICY_INVALID');
     if (closedBeta && (deps.phase !== 'ai-approved' || deps.aiExecutionUntilMs !== undefined || deps.safety.perTokenDailyAsr > dailyLimit || deps.safety.perTokenDailyLlm > dailyLimit || deps.safety.globalDailyAttempts > 48 || deps.safety.requestsPerMinute > 12 || deps.safety.perTokenConcurrency !== 1 || deps.safety.globalConcurrency > 3))
         throw Error('CLOSED_BETA_POLICY_INVALID');
+    let lastPaidCount = -1;
     let composition = {}, processor;
     if (deps.phase !== 'bootstrap') {
         const a = deps.authority;
@@ -47,6 +51,18 @@ function createAccountVerificationServer(deps) {
                 ...(deps.phase === 'ai-approved' ? { results: deps.ai.results } : {}), ...(a.deletions ? { deletions: a.deletions } : {}), ...(a.reports ? { reports: a.reports } : {}), now: deps.now }),
             ...(a.operations ? { accountOperations: a.operations } : {}),
             billingNotifications: (0, billingLifecycle_1.createBillingNotificationHandler)({ ...a.notification, processor: processor, now: deps.now }),
+            ...(deps.adaptiveAiLimits ? { accountAttemptBudget: identity => {
+                    const paid = a.subscriptions.activePaidAccountCount((deps.now ?? Date.now)(), approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.productId, approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.basePlanId);
+                    const value = (0, adaptiveAiLimits_1.accountAttemptBudget)(identity, paid);
+                    if (paid !== lastPaidCount) {
+                        lastPaidCount = paid;
+                        try {
+                            deps.onLog?.(JSON.stringify({ event: 'adaptive_ai_capacity', activePaidAccounts: paid, freeDailyAttempts: value.freeDailyAttempts, paidDailyAttempts: value.paidDailyAttempts, totalDailyAttempts: value.freeDailyAttempts + value.paidDailyAttempts }));
+                        }
+                        catch { /* Metadata logging cannot affect dispatch. */ }
+                    }
+                    return value;
+                } } : {}),
             accountInstallAdmission: header => { installProof(header); },
             // The old canary shares one 12/min bucket. Closed beta uses the existing
             // verified-install 12/min, per-install concurrency and global concurrency

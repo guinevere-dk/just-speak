@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BetaStore = void 0;
 const better_sqlite3_1 = __importDefault(require("better-sqlite3"));
+const adaptiveAiLimits_1 = require("./adaptiveAiLimits");
 const crypto_1 = require("crypto");
 const path_1 = require("path");
 const gatewayError_1 = require("../ai/contracts/gatewayError");
@@ -226,10 +227,10 @@ class BetaStore {
     reserve(id, operation, requestId, config) {
         this.reserveWithParticipation(id, operation, requestId, config, () => this.participation.assertActive(id));
     }
-    reserveAccount(id, operation, requestId, config, assertAccountParticipation) {
-        this.reserveWithParticipation(id, operation, requestId, config, assertAccountParticipation);
+    reserveAccount(id, operation, requestId, config, assertAccountParticipation, budget) {
+        this.reserveWithParticipation(id, operation, requestId, config, assertAccountParticipation, budget);
     }
-    reserveWithParticipation(id, operation, requestId, config, assertParticipation) {
+    reserveWithParticipation(id, operation, requestId, config, assertParticipation, budget) {
         this.db.transaction(() => {
             const startedAt = this.now().toISOString(), day = startedAt.slice(0, 10);
             const token = this.db.prepare('SELECT * FROM beta_tokens WHERE id = ?').get(id);
@@ -242,8 +243,31 @@ class BetaStore {
             const bucket = operation === 'transcription' ? 'asr' : 'llm';
             const limit = bucket === 'asr' ? Math.min(config.perTokenDailyAsr, token.asr_limit ?? config.perTokenDailyAsr)
                 : Math.min(config.perTokenDailyLlm, token.llm_limit ?? config.perTokenDailyLlm);
-            if (this.count(id, bucket, day) >= limit || this.count('global', 'all', day) >= config.globalDailyAttempts)
+            if (this.count(id, bucket, day) >= limit || !budget && this.count('global', 'all', day) >= config.globalDailyAttempts)
                 throw new gatewayError_1.GatewayError('DAILY_QUOTA_EXCEEDED');
+            if (budget) {
+                // Recompute fixed policy fields instead of trusting a caller-supplied ceiling.
+                const expected = (0, adaptiveAiLimits_1.accountAttemptBudget)(budget, budget.activePaidAccounts);
+                if (Object.keys(expected).some(k => expected[k] !== budget[k]))
+                    throw new gatewayError_1.GatewayError('SERVICE_NOT_READY');
+                const owner = 'account:' + digest(budget.accountId), stageOwner = owner + ':' + budget.plan;
+                const minute = 'minute:' + Math.floor(Date.parse(startedAt) / 60000), pool = 'adaptive:' + budget.plan;
+                if (this.count(stageOwner, bucket, day) >= budget.accountDailyStageAttempts)
+                    throw new gatewayError_1.GatewayError('DAILY_QUOTA_EXCEEDED');
+                if (this.count(owner, minute, day) >= budget.accountRequestsPerMinute)
+                    throw new gatewayError_1.GatewayError('RATE_LIMITED');
+                // UTC-day high-water prevents one expiration/refund from removing capacity
+                // already consumed by its owner and blocking other paying subscribers.
+                this.db.prepare(`INSERT INTO usage_windows VALUES (?,?,'ceiling',?) ON CONFLICT(day,owner,bucket)
+          DO UPDATE SET attempts=MAX(attempts,excluded.attempts)`).run(day, 'adaptive:paid', budget.paidDailyAttempts);
+                const poolLimit = budget.plan === 'paid' ? this.count('adaptive:paid', 'ceiling', day) : budget.freeDailyAttempts;
+                if (this.count(pool, 'all', day) >= poolLimit)
+                    throw new gatewayError_1.GatewayError('DAILY_QUOTA_EXCEEDED');
+                const add = this.db.prepare('INSERT INTO usage_windows VALUES (?,?,?,1) ON CONFLICT(day,owner,bucket) DO UPDATE SET attempts=attempts+1');
+                add.run(day, stageOwner, bucket);
+                add.run(day, owner, minute);
+                add.run(day, pool, 'all');
+            }
             const increment = this.db.prepare('INSERT INTO usage_windows VALUES (?,?,?,1) ON CONFLICT(day,owner,bucket) DO UPDATE SET attempts=attempts+1');
             increment.run(day, id, bucket);
             increment.run(day, 'global', 'all');

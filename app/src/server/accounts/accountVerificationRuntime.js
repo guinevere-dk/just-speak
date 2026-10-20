@@ -156,7 +156,7 @@ function openAccountVerificationRuntime(env) {
             authority.operations = new adminMonitor_1.AdminMonitor(operationsConfig.identities, ledger, costs);
         }
         const onLog = operations ? (line) => { operations.observe(line); console.log(line); } : undefined;
-        const server = (0, accountVerificationServer_1.createAccountVerificationServer)({ appUpdatePolicy: updatePolicy, onLog, phase: config.phase, admissionPolicy: config.admissionPolicy, aiExecutionUntilMs: config.aiExecutionUntilMs, store, safety: config.safety, playIntegrityVerifier: integrity, isReady: () => !closed && store.ready(), authority, ai, acknowledgementRetries: true });
+        const server = (0, accountVerificationServer_1.createAccountVerificationServer)({ appUpdatePolicy: updatePolicy, onLog, phase: config.phase, admissionPolicy: config.admissionPolicy, adaptiveAiLimits: config.adaptiveAiLimits, aiExecutionUntilMs: config.aiExecutionUntilMs, store, safety: config.safety, playIntegrityVerifier: integrity, isReady: () => !closed && store.ready(), authority, ai, acknowledgementRetries: true });
         for (const bytes of keys)
             bytes.fill(0);
         return { server, close, host: config.host, port: config.port, phase: config.phase };

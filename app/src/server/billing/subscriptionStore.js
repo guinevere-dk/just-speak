@@ -227,6 +227,22 @@ class SqliteSubscriptionStore {
             return [{ accountId: row.account_id, token, purchaseRef: row.purchase_ref, periodKey: value.allowancePeriodKey }];
         });
     }
+    /** Capacity inventory only: latest provider-verified, unexpired paid owners.
+     * A transient re-verification flag/logout does not erase a paid subscription.
+     * This snapshot NEVER authorizes a dispatch or grants an allowance. */
+    activePaidAccountCount(now, productId, basePlanId) {
+        if (this.closed || !Number.isSafeInteger(now) || now < 0 || !productId || !basePlanId)
+            throw Error('BILLING_UNAVAILABLE');
+        const row = this.db.prepare(`SELECT COUNT(DISTINCT account_id) n FROM billing_subscriptions WHERE bound=1
+      AND json_extract(snapshot,'$.eligible')=1
+      AND json_extract(snapshot,'$.state') IN('active','canceled','grace')
+      AND json_extract(snapshot,'$.expiresAtMs')>?
+      AND json_extract(snapshot,'$.verifiedAtMs')<=?
+      AND json_extract(snapshot,'$.productId')=? AND json_extract(snapshot,'$.basePlanId')=?`).get(now, now, productId, basePlanId);
+        if (!Number.isSafeInteger(row.n) || row.n < 0)
+            throw Error('BILLING_UNAVAILABLE');
+        return row.n;
+    }
     hasAccountRecords(accountId) { if (!/^[A-Za-z0-9_:-]{1,160}$/.test(accountId))
         throw Error('ACCOUNT_REQUIRED'); return !!this.db.prepare('SELECT 1 FROM billing_subscriptions WHERE account_id=? LIMIT 1').get(accountId); }
     deleteEmptyAccount(accountId) { if (this.hasAccountRecords(accountId))

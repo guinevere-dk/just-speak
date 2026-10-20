@@ -148,7 +148,7 @@ function createAccountAiRoutes(deps) {
                     claimed = true;
                     safetyAdmission();
                     dispatch = true;
-                }, assertParticipation), timeout]);
+                }, assertParticipation, { accountId: account, plan: deps.allowances.status(p).plan }), timeout]);
             const valid = ctx.operation === 'transcription' ? (0, contracts_1.validateTranscriptionOutput)(output) : ctx.operation === 'answer_generation' ? (0, contracts_1.validateAnswerGenerationOutput)(output, input) : (0, contracts_1.validatePracticeAnalysisOutput)(output, input);
             if (!valid.valid || output.status !== 'ready') {
                 deps.results.fail(account, job, ctx.operation);
@@ -179,7 +179,7 @@ function createAccountAiRoutes(deps) {
         }
         catch (error) {
             // Safety admission reports definite pre-dispatch failure; unknown provider errors/timeouts keep reservations pending.
-            if (account && job && claimed && !retained && error instanceof gatewayError_1.GatewayError && ((!dispatch && ['DAILY_QUOTA_EXCEEDED', 'BETA_CONSENT_REQUIRED', 'AUTH_REVOKED', 'AUTH_EXPIRED'].includes(error.code)) || error.code === 'INVALID_UPSTREAM_OUTPUT')) {
+            if (account && job && claimed && !retained && error instanceof gatewayError_1.GatewayError && ((!dispatch && ['DAILY_QUOTA_EXCEEDED', 'RATE_LIMITED', 'SERVICE_NOT_READY', 'BETA_CONSENT_REQUIRED', 'AUTH_REVOKED', 'AUTH_EXPIRED'].includes(error.code)) || error.code === 'INVALID_UPSTREAM_OUTPUT')) {
                 deps.results.fail(account, job, ctx.operation);
                 deps.allowances.releaseUndispatched(account, job);
             }
