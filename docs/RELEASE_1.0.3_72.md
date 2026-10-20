@@ -6,7 +6,7 @@
 - AAB SHA-256: `0287ed0c458c7f3cde8557e782d4b6e88086c363b46a0ee5b18496964ca98821`
 - Upload certificate SHA-256: `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`
 - Target: existing Google Play **closed Alpha** track, ID `4699491195921726534`.
-- Current state: 업로드·사전 검사 완료 / 검토 전송 접수 미확인 / 사용자 최종 버튼 실행 대기. Tester availability confirmed: False.
+- Current state: Google review in progress for Alpha 1.0.3 (72), confirmed 2026-10-21 after the user completed submission. Tester availability is not yet confirmed.
 
 ## Included behavior
 
@@ -25,6 +25,6 @@ The actual recording playback row submits feedback directly without the separate
 
 ## Services
 
-Subscriber-scaled AI dispatch limits and authentication request logging are already live on the existing services. Firebase email branding updates remain blocked by the provider's project template restriction. Existing public-facing name is 매일 오픽; no support inquiry was sent and no new credentials/resources were created.
+Subscriber-scaled AI dispatch limits and authentication request logging are already live on the existing services. Firebase email branding updates remain unapplied due to the provider's project template restriction; the user deferred this work on 2026-10-21. Existing public-facing name is 매일 오픽; no support inquiry was sent and no new credentials/resources were created.
 
 Evidence lives in the task workspace under `artifacts/closed-v72-20261020/` and the prior `artifacts/adaptive-ai-limits-20261020/full-tests.json`.
