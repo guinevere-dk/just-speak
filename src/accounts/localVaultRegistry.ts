@@ -1,10 +1,12 @@
+import {BACKUP_TABLE_SQL} from '../services/backupState';
+import {SUBMISSION_TABLE_SQL} from '../services/submissionJournal';
 import { IDatabase } from '../data/databaseInterface';
 import { LocalProfile } from '../domain/types';
 import { captureAccount, GuestConnectionDecision, LocalAudioIdentity, ownerKey, StableAccount, VaultInitializationMarker, VaultSnapshot } from './contracts';
 
 export const VAULT_REGISTRY_APPLICATION_ID = 0x56564c54;
-export const VAULT_REGISTRY_SCHEMA_VERSION = 1;
-export const VAULT_REGISTRY_TABLES = {
+export const VAULT_REGISTRY_SCHEMA_VERSION = 3;
+export const VAULT_REGISTRY_BASE_TABLES = {
   vault_bindings: `CREATE TABLE vault_bindings (
     profile_id TEXT PRIMARY KEY NOT NULL,
     owner_key TEXT NOT NULL UNIQUE CHECK(length(owner_key)>0)
@@ -21,6 +23,9 @@ export const VAULT_REGISTRY_TABLES = {
     profile_id TEXT NOT NULL REFERENCES vault_bindings(profile_id) ON DELETE RESTRICT
   )`,
 } as const;
+export const VAULT_REGISTRY_V2_TABLES={...VAULT_REGISTRY_BASE_TABLES,vault_submissions:SUBMISSION_TABLE_SQL} as const;
+export const VAULT_REGISTRY_TABLES={...VAULT_REGISTRY_V2_TABLES,vault_backups:BACKUP_TABLE_SQL} as const;
+
 type State = { installation_id: string; revision: number; guest_profile_id: string };
 const normalized = (s: string) => s.replace(/\s+/g, ' ').trim();
 const validId = (v: string) => typeof v === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(v);
@@ -67,10 +72,18 @@ export class LocalVaultRegistry {
         for (const sql of Object.values(VAULT_REGISTRY_TABLES)) await txn.execAsync(sql);
         await txn.runAsync('INSERT INTO vault_bindings VALUES(?,?)', [profileId, 'guest']);
         await txn.runAsync('INSERT INTO vault_state VALUES(1,?,?,?)', [installationId, 1, profileId]);
-        await txn.execAsync(`PRAGMA application_id=${VAULT_REGISTRY_APPLICATION_ID}; PRAGMA user_version=1;`);
+        await txn.execAsync(`PRAGMA application_id=${VAULT_REGISTRY_APPLICATION_ID}; PRAGMA user_version=3;`);
       });
     }
     const result = new LocalVaultRegistry(registry, learning, marker, installationId!, newId);
+    if(!fresh&&(schema===1||schema===2)){
+      await registry.withExclusiveTransactionAsync(async txn=>{
+        if((await txn.getFirstAsync<{user_version:number}>('PRAGMA user_version'))?.user_version===VAULT_REGISTRY_SCHEMA_VERSION){await result.validate(txn);return;}
+        await result.validate(txn,schema,schema===1?VAULT_REGISTRY_BASE_TABLES:VAULT_REGISTRY_V2_TABLES);
+        if(schema===1)await txn.execAsync(SUBMISSION_TABLE_SQL);await txn.execAsync(BACKUP_TABLE_SQL);await txn.execAsync('PRAGMA user_version=3;');
+        await result.validate(txn);
+      });
+    }
     await result.inspect();
     return result;
   }
@@ -80,20 +93,20 @@ export class LocalVaultRegistry {
     if (!validId(id)) throw Error('INVALID_VAULT_PROFILE_ID');
     const now = new Date().toISOString();
     await db.withExclusiveTransactionAsync(async txn => {
-      await txn.runAsync('INSERT INTO local_profiles VALUES(?,?,?,?)', [id, 'VERORY Learner', now, now]);
+      await txn.runAsync('INSERT INTO local_profiles VALUES(?,?,?,?)', [id, '매일 오픽 학습자', now, now]);
     });
     return id;
   }
 
-  private async validate(txn: IDatabase): Promise<State> {
+  private async validate(txn: IDatabase,expectedVersion=VAULT_REGISTRY_SCHEMA_VERSION,tables:Readonly<Record<string,string>>=VAULT_REGISTRY_TABLES): Promise<State> {
     if (await this.marker.read() !== this.installationId) throw Error('VAULT_INITIALIZATION_MARKER_MISMATCH');
     const version = await txn.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
     const app = await txn.getFirstAsync<{ application_id: number }>('PRAGMA application_id');
     const objects = await txn.getAllAsync<{ name: string; type: string; sql: string }>(
       "SELECT name,type,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'");
-    if (version?.user_version !== 1 || app?.application_id !== VAULT_REGISTRY_APPLICATION_ID || objects.length !== 3
-      || objects.some(o => o.type !== 'table' || !(o.name in VAULT_REGISTRY_TABLES)
-        || normalized(o.sql) !== normalized(VAULT_REGISTRY_TABLES[o.name as keyof typeof VAULT_REGISTRY_TABLES])))
+    if (version?.user_version !== expectedVersion || app?.application_id !== VAULT_REGISTRY_APPLICATION_ID || objects.length !== Object.keys(tables).length
+      || objects.some(o => o.type !== 'table' || !Object.prototype.hasOwnProperty.call(tables,o.name)
+        || normalized(o.sql) !== normalized(tables[o.name])))
       throw Error('VAULT_REGISTRY_SCHEMA_INVALID');
     const integrity = await txn.getFirstAsync<{ integrity_check: string }>('PRAGMA integrity_check');
     if (integrity?.integrity_check !== 'ok' || (await txn.getAllAsync('PRAGMA foreign_key_check')).length)
@@ -166,7 +179,7 @@ export class LocalVaultRegistry {
     // empty UNBOUND profile, never chosen via LIMIT 1 and never deleted.
     const newProfileId = await LocalVaultRegistry.createProfile(this.learning, this.newId);
     assertCurrent();
-    return this.registry.withExclusiveTransactionAsync(async txn => {
+    const snapshot=await this.registry.withExclusiveTransactionAsync(async txn => {
       const state = await this.validate(txn);
       assertCurrent();
       const retry = await txn.getFirstAsync<{ profile_id: string }>('SELECT profile_id FROM vault_bindings WHERE owner_key=?', [key]);
@@ -195,6 +208,9 @@ export class LocalVaultRegistry {
       }
       return Object.freeze({profileId,ownerKey:key,revision:state.revision+1});
     });
+    // Stale callers cannot receive a committed snapshot for another epoch.
+    assertCurrent();
+    return snapshot;
   }
   /** Keeps metadata ownership locked until the learning transaction completes. */
   async withBinding<T>(snapshot: VaultSnapshot, action: (learning: IDatabase, checkFile:(identity:string,uri:string,audio:LocalAudioIdentity,requireReservation?:boolean)=>Promise<void>) => Promise<T>): Promise<T> {
@@ -207,6 +223,15 @@ export class LocalVaultRegistry {
         if(await audio.identity(uri)!==identity || (requireReservation && (!owners.some(o=>o.profile_id===snapshot.profileId&&o.file_uri===uri) || !await audio.isRecorded(uri))))throw Error('VAULT_ACCESS_DENIED');
         for(const other of owners)if(other.profile_id!==snapshot.profileId && (other.file_uri===uri || await audio.identity(other.file_uri)===identity))throw Error('VAULT_ACCESS_DENIED');
       });
+    });
+  }
+  /** Private journal storage stays under the same owner/revision fence as learning data. */
+  async withSubmissionStore<T>(snapshot:VaultSnapshot,action:(db:IDatabase)=>Promise<T>,assertCurrent:()=>void){
+    return this.registry.withExclusiveTransactionAsync(async txn=>{
+      assertCurrent();const state=await this.validate(txn);assertCurrent();
+      const binding=await txn.getFirstAsync<{owner_key:string}>('SELECT owner_key FROM vault_bindings WHERE profile_id=?',[snapshot.profileId]);assertCurrent();
+      if(snapshot.ownerKey==='guest'||state.revision!==snapshot.revision||binding?.owner_key!==snapshot.ownerKey)throw Error('VAULT_BINDING_STALE');
+      const result=await action(txn);assertCurrent();return result;
     });
   }
   async registerRecordingOwner(snapshot:VaultSnapshot,identity:string,uri:string,audio:LocalAudioIdentity,allowAbsent=false) {

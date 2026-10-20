@@ -1,9 +1,11 @@
+import type {SqliteAiReports} from './aiReports';
 import {createAccountBillingRoutes,refreshAccountAllowance,AccountAllowanceDependencies} from '../billing/accountBillingRoutes';
 import {createAccountAiRoutes} from './accountAiRoutes';
 import type {SqliteAccountAiResults} from './accountAiResults';
 import type {GatewayServerOptions} from '../gatewayServer';
 import {GatewayError} from '../../ai/contracts/gatewayError';
 
+import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
 export const CANDIDATE_ACCOUNT_POLICY_ID='candidate-free3-paid33-anniversary-utc-v1' as const;
 /** Explicit resource composition. Does not read credentials, create stores,
  * purge data, configure providers, start a listener or modify a deployment.
@@ -13,13 +15,13 @@ export const CANDIDATE_ACCOUNT_POLICY_ID='candidate-free3-paid33-anniversary-utc
  */
 export function createAccountGatewayComposition(deps:AccountAllowanceDependencies&{
   candidatePolicyId:typeof CANDIDATE_ACCOUNT_POLICY_ID;
-  results?:SqliteAccountAiResults;
-}):Pick<GatewayServerOptions,'accountSessions'|'accountParticipation'|'accountBilling'|'accountAi'> {
+  results?:SqliteAccountAiResults;deletions?:SqliteAccountDeletionRequests;reports?:SqliteAiReports;
+}):Pick<GatewayServerOptions,'accountSessions'|'accountParticipation'|'accountBilling'|'accountAi'|'accountDeletions'|'accountReports'> {
   if(deps.candidatePolicyId!==CANDIDATE_ACCOUNT_POLICY_ID)throw Error('ACCOUNT_POLICY_DECISION_REQUIRED');
   const accountBilling=createAccountBillingRoutes(deps);
   const ai=deps.results&&createAccountAiRoutes({accounts:deps.accounts,allowances:deps.allowances,participation:deps.participation,
     results:deps.results,refreshAllowance:authority=>refreshAccountAllowance(deps,authority)});
-  return {accountSessions:deps.accounts,accountParticipation:deps.participation,accountBilling,
+  return {accountSessions:deps.accounts,accountParticipation:deps.participation,accountBilling,...(deps.deletions?{accountDeletions:deps.deletions}:{}),...(deps.reports?{accountReports:deps.reports}:{}),
     ...(ai?{accountAi:async(req,res,ctx)=>{
       // This product's allowance covers new-answer feedback only. The unused
       // generic recall-analysis foundation is deliberately not activated.

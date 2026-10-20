@@ -1,3 +1,4 @@
+import {checkpointPrivateStore} from './privateStoreCleanup';
 import Database from 'better-sqlite3';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { closeSync, constants, lstatSync, openSync, realpathSync } from 'fs';
@@ -7,11 +8,13 @@ import type { AccountInstallProof, AccountSessionView, ExchangeTicket, IssuedSer
 import type { VerifiedFirebaseIdentity } from './firebaseTokenVerifier';
 
 export const ACCOUNT_STORE_APPLICATION_ID=0x56415331;
-export const ACCOUNT_STORE_SCHEMA_VERSION=1;
+export const ACCOUNT_STORE_SCHEMA_VERSION=2;
 export const ACCOUNT_REQUEST_LIMIT_PER_INSTALL=256;
 export const ACCOUNT_HISTORY_RETENTION_MS=24*60*60_000;
 export const ACCOUNT_PURGE_BATCH_PER_TABLE=128;
+export const ACCOUNT_DELETION_FENCE_MS=ACCOUNT_HISTORY_RETENTION_MS;
 export const ACCOUNT_STORE_TABLES={
+  account_deletion_fences:`CREATE TABLE account_deletion_fences (identity_hash TEXT PRIMARY KEY NOT NULL CHECK(length(identity_hash)=64),expires_at_ms INTEGER NOT NULL CHECK(expires_at_ms>0)) STRICT`,
   accounts:`CREATE TABLE accounts (
     account_id TEXT PRIMARY KEY NOT NULL,
     issuer TEXT NOT NULL CHECK(length(issuer) BETWEEN 1 AND 256),
@@ -90,7 +93,7 @@ export function accountStorePathIsContained(path:string,root:string,style:'posix
     if(style==='win32' ? !/^[A-Za-z]:\\/.test(value) : value.includes('\\'))return false;
     const parts=value.slice(style==='win32'?3:1).split(/[\\/]/);
     return parts.every(part=>!!part && part!=='.' && part!=='..' && !part.includes(':') &&
-      (style!=='win32' || (!/[. ]$/.test(part) && !/^(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|$)/i.test(part))));
+      (style!=='win32' || (!/[. ]$/.test(part) && !/^(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9쨔짼쨀]|LPT[1-9쨔짼쨀])(?:\.|$)/i.test(part))));
   };
   if(!canonical(root) || !canonical(path) || root===api.parse(root).root)return false;
   const inside=api.relative(root,path);
@@ -122,17 +125,20 @@ export class SqliteAccountStore {
       const app=opened.pragma('application_id',{simple:true}),version=opened.pragma('user_version',{simple:true});
       const objects=opened.prepare("SELECT name,type,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY name").all() as {name:string;type:string;sql:string}[];
       const fresh=app===0 && version===0 && objects.length===0;
-      if(!fresh && (app!==ACCOUNT_STORE_APPLICATION_ID || version!==1 || objects.length!==8 || objects.filter(row=>row.type==='table').length!==4 || objects.some(row=>{
-        const definitions=row.type==='table'?ACCOUNT_STORE_TABLES:row.type==='index'?ACCOUNT_STORE_INDEXES:null;
-        return !definitions || !Object.prototype.hasOwnProperty.call(definitions,row.name) || normalize(row.sql)!==normalize((definitions as Record<string,string>)[row.name]);
-      })))invalid();
+      const definitions:Record<string,string>={...ACCOUNT_STORE_TABLES,...ACCOUNT_STORE_INDEXES};
+      const legacyDefinitions=Object.fromEntries(Object.entries(definitions).filter(([name])=>name!=='account_deletion_fences'));
+      const expected=version===1?legacyDefinitions:definitions;
+      if(!fresh && (app!==ACCOUNT_STORE_APPLICATION_ID || ![1,2].includes(version as number) || objects.length!==Object.keys(expected).length || objects.some(row=>
+        !['table','index'].includes(row.type)||!Object.hasOwn(expected,row.name)||normalize(row.sql)!==normalize(expected[row.name]))))invalid();
       if((opened.pragma('quick_check') as {quick_check:string}[]).some(row=>row.quick_check!=='ok'))invalid();
       opened.pragma('foreign_keys=ON');opened.pragma('synchronous=FULL');opened.pragma('busy_timeout=5000');
       if(fresh)opened.transaction(()=>{
         for(const sql of Object.values(ACCOUNT_STORE_TABLES))opened!.exec(sql);
         for(const sql of Object.values(ACCOUNT_STORE_INDEXES))opened!.exec(sql);
-        opened!.pragma(`application_id=${ACCOUNT_STORE_APPLICATION_ID}`);opened!.pragma('user_version=1');
+        opened!.pragma(`application_id=${ACCOUNT_STORE_APPLICATION_ID}`);opened!.pragma('user_version=2');
       }).immediate();
+      if(!fresh&&version===1)opened.transaction(()=>{opened!.exec(ACCOUNT_STORE_TABLES.account_deletion_fences);opened!.pragma('user_version=2');}).immediate();
+      opened.pragma('secure_delete=ON');
       if((opened.pragma('foreign_key_check') as unknown[]).length)invalid();
       opened.pragma('journal_mode=WAL');
       safePath(path,persistentRoot);
@@ -164,6 +170,7 @@ export class SqliteAccountStore {
     return current.generation;
   }
   private purgeRows(time:number,installTokenId?:string) {
+    this.db.prepare(`DELETE FROM account_deletion_fences WHERE identity_hash IN (SELECT identity_hash FROM account_deletion_fences WHERE expires_at_ms<=? ORDER BY expires_at_ms LIMIT ${ACCOUNT_PURGE_BATCH_PER_TABLE})`).run(time);
     const cutoff=time-ACCOUNT_HISTORY_RETENTION_MS;
     const scope=installTokenId===undefined?'':' AND install_token_id=?';
     const sessionParameters=installTokenId===undefined?[cutoff]:[cutoff,installTokenId];
@@ -181,7 +188,7 @@ export class SqliteAccountStore {
   /** Hourly-runtime seam; at most 128 sessions + 128 requests per invocation.
    * Current nonce/generation and pending/unexpired data are never reset or removed.
    */
-  purge(){return this.db.transaction(()=>this.purgeRows(this.timestamp())).immediate();}
+  purge(){const removed=this.db.transaction(()=>this.purgeRows(this.timestamp())).immediate();checkpointPrivateStore(this.db);return removed;}
   private admit(installTokenId:string,time:number) {
     this.purgeRows(time,installTokenId);
     const count=(this.db.prepare('SELECT count(*) AS count FROM exchange_requests WHERE install_token_id=?').get(installTokenId) as {count:number}).count;
@@ -212,6 +219,7 @@ export class SqliteAccountStore {
       if(identity.provider!=='firebase' || !stringIdentity(identity.issuer,256) || !stringIdentity(identity.subject,128) || !integer(identity.expiresAtMs) || !integer(identity.authenticatedAtMs) || identity.authenticatedAtMs>time)invalid();
       if(identity.expiresAtMs<=time || request.install_expires_at_ms<=time)throw new GatewayError('AUTH_EXPIRED');
       if(!integer(expiresAtMs) || expiresAtMs<=time || expiresAtMs>Math.min(identity.expiresAtMs,request.install_expires_at_ms,time+15*60_000))invalid();
+      if(this.db.prepare('SELECT 1 FROM account_deletion_fences WHERE identity_hash=? AND expires_at_ms>?').get(hash(JSON.stringify([identity.issuer,identity.subject])),time))throw new GatewayError('AUTH_REVOKED');
       let account=this.db.prepare('SELECT * FROM accounts WHERE issuer=? AND subject=?').get(identity.issuer,identity.subject) as AccountRow|undefined;
       if(account?.disabled_at_ms!==undefined && account.disabled_at_ms!==null)throw new GatewayError('AUTH_REVOKED');
       if(!account){
@@ -284,6 +292,23 @@ export class SqliteAccountStore {
   revokeAccount(accountId:string) {
     if(!identifier(accountId))invalid();
     this.db.transaction(()=>{const time=this.timestamp();this.db.prepare('UPDATE accounts SET disabled_at_ms=COALESCE(disabled_at_ms,?) WHERE account_id=?').run(time,accountId);this.db.prepare('UPDATE account_sessions SET revoked_at_ms=COALESCE(revoked_at_ms,?) WHERE account_id=?').run(time,accountId);}).immediate();
+  }
+  deletionIdentity(accountId:string){
+    if(!identifier(accountId))invalid();
+    const row=this.db.prepare('SELECT issuer,subject FROM accounts WHERE account_id=?').get(accountId) as {issuer:string;subject:string}|undefined;
+    return row?Object.freeze({...row}):null;
+  }
+  deleteAccountData(accountId:string){
+    if(!identifier(accountId))invalid();
+    this.db.transaction(()=>{
+      const row=this.db.prepare('SELECT issuer,subject,disabled_at_ms FROM accounts WHERE account_id=?').get(accountId) as {issuer:string;subject:string;disabled_at_ms:number|null}|undefined;
+      if(!row)return;if(row.disabled_at_ms===null)throw Error('ACCOUNT_DELETION_NOT_REVOKED');
+      // Scoped, bounded fence: no other account's login exchange is cancelled.
+      this.db.prepare('INSERT INTO account_deletion_fences VALUES(?,?) ON CONFLICT(identity_hash) DO UPDATE SET expires_at_ms=MAX(expires_at_ms,excluded.expires_at_ms)').run(hash(JSON.stringify([row.issuer,row.subject])),this.timestamp()+ACCOUNT_DELETION_FENCE_MS);
+      this.db.prepare('DELETE FROM account_sessions WHERE account_id=?').run(accountId);
+      this.db.prepare('DELETE FROM accounts WHERE account_id=?').run(accountId);
+    }).immediate();
+    checkpointPrivateStore(this.db);
   }
   close(){this.db.close();}
 }

@@ -33,7 +33,7 @@ export function BetaParticipationSection({active=true}:{active?:boolean}) {
     <BetaConsentNotice visible={notice} busy={busy} onAccept={()=>void accept()} onDecline={()=>setNotice(false)} />
     <Text style={ui.heading}>베타 테스트 참여</Text>
     <Text style={ui.body}>{status?.status==='active'?'참여 중':status?.status==='withdrawn'?'참여 철회됨':'참여 동의 필요'}</Text>
-    {status?<Text style={ui.muted}>약관 {status.terms_version||'미동의'} · AI 피드백 {status.remaining}회 남음 ({status.used}/{status.quota_limit} 사용)</Text>:null}
+    {status?<Text style={ui.muted}>약관 {status.terms_version||'미동의'} · 피드백 {status.remaining}회 남음 ({status.used}/{status.quota_limit} 사용)</Text>:null}
     <Text style={ui.muted}>평가에는 질문·답변 텍스트·생성 결과와 학습 반응을 사용합니다. 녹음 원본은 포함하지 않습니다.</Text>
     {status?.status==='consent_required'?<ActionButton label="참여 안내 보기" onPress={()=>setNotice(true)} />:null}
     {status?.status==='active'?<ActionButton label="베타 참여 철회" variant="quiet" onPress={withdraw} disabled={busy} />:null}

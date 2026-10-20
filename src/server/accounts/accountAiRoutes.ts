@@ -1,4 +1,5 @@
 import type {IncomingMessage,ServerResponse} from 'http';
+import type {AccountDispatchIdentity} from '../adaptiveAiLimits';
 import {createHash} from 'crypto';
 import type {BetaSafetyConfig} from '../betaConfig';
 import type {BetaOperation} from '../betaStore';
@@ -11,7 +12,7 @@ import type {SqliteAccountAiResults} from './accountAiResults';
 import type {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 export interface AccountAiContext {
   operation:BetaOperation;safety:BetaSafetyConfig;
-  execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void)=>void,assertParticipation:()=>void):Promise<any>;
+  execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void)=>void,assertParticipation:()=>void,identity?:AccountDispatchIdentity):Promise<any>;
 }
 const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_:-]{1,128}$/.test(v);
 const canonical=(v:any):any=>Buffer.isBuffer(v)?createHash('sha256').update(v).digest('hex'):Array.isArray(v)?v.map(canonical)
@@ -36,6 +37,37 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       const p=authority.principal;account=p.account.identity.accountId;
       const assertParticipation=()=>{authority!.assertCurrent();deps.participation.assertActive(p);};
       assertParticipation();
+      if(req.url==='/api/v1/account/ai-result'){
+        if(final!=='answer_generation'||req.headers['content-encoding']||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??''))throw new GatewayError('INVALID_REQUEST');
+        let body:any;try{body=JSON.parse((await readBoundedBody(req,1024,10000)).toString('utf8'));}catch{throw new GatewayError('INVALID_REQUEST');}
+        if(!body||Object.keys(body).sort().join(',')!=='job_id,operation'||!id(body.job_id)||!['transcription','answer_generation'].includes(body.operation))throw new GatewayError('INVALID_REQUEST');
+        job=body.job_id;const operation=body.operation as 'transcription'|'answer_generation',prior=deps.allowances.jobInfo(p,job!);
+        const state=deps.results.recoveryStage(account!,job!,operation);
+        if(!prior){send(200,{state:state.flow?'pending':'not_started'});return;}
+        if(prior.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
+        if(state.state==='expired')throw Error('ACCOUNT_RESULT_EXPIRED');
+        if(prior.state==='released'||state.state==='failed'){send(200,{state:'failed'});return;}
+        const validateReservation=async()=>{
+          await Promise.race([deps.refreshAllowance(authority!),timeout]);
+          if(!await Promise.race([authority!.revalidate(),timeout]))throw new GatewayError('AUTH_INVALID');
+          assertParticipation();deps.allowances.assertReserved(p,job!);
+        };
+        if(state.state==='retained'){
+          const result=deps.results.recover(account!,job!,operation);
+          if(operation==='answer_generation'&&prior.state==='committed'&&(prior.result_id!==result.resultId||prior.result_sha256!==result.sha256))throw Error('ACCOUNT_RESULT_CONFLICT');
+          if(prior.state!=='committed'){
+            await validateReservation();
+            if(operation==='answer_generation')deps.allowances.complete(p,job!,result.resultId,result.sha256);
+            else if(!deps.results.recoveryStage(account!,job!,'answer_generation').state)deps.results.resumeTranscribed(account!,job!,p.account.session.sessionId,()=>{assertParticipation();deps.allowances.assertReserved(p,job!);});
+          }
+          assertParticipation();send(200,{state:'ready',output:result.output});return;
+        }
+        if(!state.state&&operation==='answer_generation'&&prior.state==='reserved'&&deps.results.recoveryStage(account!,job!,'transcription').state==='retained'){
+          await validateReservation();deps.results.resumeTranscribed(account!,job!,p.account.session.sessionId,()=>{assertParticipation();deps.allowances.assertReserved(p,job!);});
+          send(200,{state:'not_started'});return;
+        }
+        assertParticipation();send(200,{state:'pending'});return;
+      }
       const type=req.headers['content-type']??'',audio=ctx.operation==='transcription',max=audio?ctx.safety.maxAudioBytes+16384:ctx.safety.maxJsonBytes;
       if(req.headers['content-encoding']||(audio?!/^multipart\/form-data(?:\s*;|$)/i.test(type):!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(type)))throw new GatewayError('UNSUPPORTED_MEDIA');
       if(req.headers['content-length']&&Number(req.headers['content-length'])>max)throw new GatewayError('REQUEST_TOO_LARGE');
@@ -47,6 +79,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       const prior=deps.allowances.jobInfo(p,job);deps.results.check(account,job,p.account.session.sessionId,final as BetaOperation,prior?.state==='committed');
       if(prior?.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
       const stage=deps.results.stage(account,job,ctx.operation,fingerprint);
+      if(stage==='expired')throw Error('ACCOUNT_RESULT_EXPIRED');
       if(stage==='failed'||prior?.state==='released')throw Error('ACCOUNT_RESULT_FAILED');
       if(stage==='dispatched')throw Error('ACCOUNT_RESULT_PENDING');
       if(stage==='retained'){
@@ -65,12 +98,14 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
         authority!.assertCurrent();deps.allowances.assertReserved(p,job!);
         if(!deps.results.claim(account!,job!,p.account.session.sessionId,final as BetaOperation,ctx.operation,fingerprint))throw Error('ACCOUNT_RESULT_PENDING');claimed=true;
         safetyAdmission();dispatch=true;
-      },assertParticipation),timeout]);
+      },assertParticipation,{accountId:account,plan:deps.allowances.status(p).plan}),timeout]);
       const valid=ctx.operation==='transcription'?validateTranscriptionOutput(output):ctx.operation==='answer_generation'?validateAnswerGenerationOutput(output,input):validatePracticeAnalysisOutput(output,input);
       if(!valid.valid||output.status!=='ready'){
         deps.results.fail(account,job,ctx.operation);deps.allowances.releaseUndispatched(account,job);throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       }
-      deps.results.retain(account,job,ctx.operation,output);retained=true;
+      // A deletion/revocation while the provider was pending must never recreate content.
+      try{authority.assertCurrent();}catch{throw new GatewayError('AUTH_INVALID');}
+      deps.participation.assertActive(p);deps.results.retain(account,job,ctx.operation,output);retained=true;
       if(!await Promise.race([authority.revalidate(),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
       if(ctx.operation!=='transcription'){
         await Promise.race([deps.refreshAllowance(authority),timeout]);authority.assertCurrent();
@@ -79,7 +114,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       assertParticipation();send(200,output);
     }catch(error){
       // Safety admission reports definite pre-dispatch failure; unknown provider errors/timeouts keep reservations pending.
-      if(account&&job&&claimed&&!retained&&error instanceof GatewayError&&((!dispatch&&['DAILY_QUOTA_EXCEEDED','BETA_CONSENT_REQUIRED','AUTH_REVOKED','AUTH_EXPIRED'].includes(error.code))||error.code==='INVALID_UPSTREAM_OUTPUT')){
+      if(account&&job&&claimed&&!retained&&error instanceof GatewayError&&((!dispatch&&['DAILY_QUOTA_EXCEEDED','RATE_LIMITED','SERVICE_NOT_READY','BETA_CONSENT_REQUIRED','AUTH_REVOKED','AUTH_EXPIRED'].includes(error.code))||error.code==='INVALID_UPSTREAM_OUTPUT')){
         deps.results.fail(account,job,ctx.operation);deps.allowances.releaseUndispatched(account,job);
       }
       const code=error instanceof Error?error.message:'';

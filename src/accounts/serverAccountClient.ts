@@ -1,10 +1,13 @@
 import type { AuthenticatedAccount } from './authProvider';
 import type { VaultSession } from './localVaultCoordinator';
 import type { IssuedServerAccountSession, ServerAccountPrincipal } from '../server/accounts/contracts';
+import {GatewayError,isGatewayErrorCode} from '../ai/contracts/gatewayError';
 
 export interface ServerAccountClientDependencies {
   baseUrl: string;
   getInstallToken(): Promise<string | null>;
+  /** Only the same strict proof provider may renew a server-rejected credential. */
+  refreshInstallToken?(rejected:string):Promise<string>;
   /** Must use the originating controller's captured SDK account/session checks. */
   getIdToken(): Promise<string>;
   newRequestId(): string | Promise<string>;
@@ -71,20 +74,36 @@ export class ServerAccountClient {
     try{return await Promise.race([stopped,(async()=>{
       const response = await this.#fetch(this.#base + path, { method: 'POST', signal:controller.signal, redirect: 'error',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + install }, body: JSON.stringify(body) });
-      if (!response.ok) fail();
       const text = await response.text();
       if (text.length > 16_384) fail();
-      try { return JSON.parse(text); } catch { return fail(); }
+      let data:any;try { data=JSON.parse(text); } catch { return fail(); }
+      if(!response.ok){
+        if(isGatewayErrorCode(data?.error_code)&&new GatewayError(data.error_code).status===response.status){const error=new GatewayError(data.error_code);error.message='ACCOUNT_AUTHORIZATION_INVALID';throw error;}
+        fail();
+      }
+      return data;
     })()]);}finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
   }
   async exchange(): Promise<ServerAccountPrincipal> {
     this.#assert(); const generation = ++this.#generation; this.#issued = null;
     const nonce = await this.#value(Promise.resolve(this.deps.newRequestId())); this.#assert(generation); if (!requestId(nonce)) fail();
     return this.session.request(async signal => {
-      const install = await this.#value(this.deps.getInstallToken(),signal); this.#assert(generation);
+      let install = await this.#value(this.deps.getInstallToken(),signal); this.#assert(generation);
       if (!install || !/^jmb_[A-Za-z0-9_-]{43}$/.test(install)) fail();
       this.#pending = { requestId: nonce, install };
-      const challenge = await this.#json('/api/v1/account/challenge', { request_id: nonce }, install, signal); this.#assert(generation);
+      let challenge:any;
+      try{challenge=await this.#json('/api/v1/account/challenge',{request_id:nonce},install,signal);}
+      catch(error){
+        this.#assert(generation);
+        if(!(error instanceof GatewayError)||!['AUTH_INVALID','AUTH_EXPIRED'].includes(error.code)||!this.deps.refreshInstallToken)throw error;
+        // Only the read-only challenge is repeated, once. Never replay session
+        // exchange, consent, purchases or feedback after an uncertain response.
+        install=await this.#value(this.deps.refreshInstallToken(install),signal);this.#assert(generation);
+        if(!/^jmb_[A-Za-z0-9_-]{43}$/.test(install))fail();
+        this.#pending={requestId:nonce,install};
+        challenge=await this.#json('/api/v1/account/challenge',{request_id:nonce},install,signal);
+      }
+      this.#assert(generation);
       if (challenge?.requestId !== nonce || !Number.isSafeInteger(challenge.revision) || challenge.revision < 0 || !stringId(challenge.installSessionId)) fail();
       const token = await this.#value(this.deps.getIdToken(),signal); this.#assert(generation);
       const result = await this.#json('/api/v1/account/session', { request_id: nonce, expected_revision: challenge.revision, id_token: token }, install, signal);

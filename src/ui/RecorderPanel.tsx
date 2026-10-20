@@ -6,9 +6,10 @@ import { ActionButton } from './primitives';
 import { AudioPlayback } from './AudioPlayback';
 import { colors, radius, space, type } from './theme';
 
-export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, statusText, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onCompleted, onRepeatPractice, onSubmit }: {
+export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, confirmStop = true, statusText, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onRequestStart, onCompleted, onRepeatPractice, onSubmit }: {
   draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; submitDisabled?: boolean; scriptVisible?: boolean;
-  statusText?: string; startLabel?: string; showReadyMeter?: boolean; inline?: boolean;
+  confirmStop?: boolean; statusText?: string; startLabel?: string; showReadyMeter?: boolean; inline?: boolean;
+  onRequestStart?: () => boolean | Promise<boolean>;
   beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>; onRepeatPractice?: () => Promise<void>; onSubmit?: () => Promise<void>;
 }) {
   const [seconds, setSeconds] = useState(0), [meter, setMeter] = useState<number | undefined>();
@@ -19,6 +20,10 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
   scriptVisibleRef.current = scriptVisible;
   const stopping = React.useRef(false);
   const starting = React.useRef(false);
+  const startScope=React.useRef({active,epoch:0,mounted:true});
+  if(startScope.current.active!==active)startScope.current.epoch++;
+  startScope.current.active=active;
+  useEffect(()=>{startScope.current.mounted=true;return()=>{startScope.current.mounted=false;startScope.current.epoch++;};},[]);
   const recording = state.phase === 'recording', paused = state.phase === 'paused';
   const busy = disabled || preparing || state.phase === 'starting' || state.phase === 'stopping';
 
@@ -54,9 +59,16 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
   };
 
   const start = async () => {
-    if (starting.current || busy) return;
+    if (starting.current || busy || !active) return;
+    const epoch=startScope.current.epoch;
     starting.current = true; setPreparing(true);
-    try { await draft.start(scriptVisible, beforeStart); }
+    try {
+      // A handled navigation/allowance decision happens before taking the microphone
+      // or replacing a retained draft, and is not a recording failure.
+      if(onRequestStart&&await onRequestStart()===false)return;
+      if(!startScope.current.mounted||!startScope.current.active||startScope.current.epoch!==epoch)return;
+      await draft.start(scriptVisible, beforeStart);
+    }
     finally { starting.current = false; setPreparing(false); }
   };
 
@@ -64,10 +76,10 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
     if ((!recording && !paused) || stopping.current) return;
     stopping.current = true;
     try {
-      const completed = await draft.requestStop(() => new Promise<boolean>(resolve => {
+      const completed = confirmStop ? await draft.requestStop(() => new Promise<boolean>(resolve => {
         stopDecision.current = resolve;
         setStopConfirm(true);
-      }), () => scriptVisibleRef.current);
+      }), () => scriptVisibleRef.current) : (await draft.stop(), draft.snapshot().phase === 'recorded');
       if (completed && draft.snapshot().phase === 'recorded' && !draft.snapshot().committed) {
         await onCompleted?.();
       }
@@ -101,7 +113,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
           <Text style={styles.confirmSubtitle}>지금까지 녹음한 내용을 저장합니다.</Text>
           <View style={styles.confirmButtons}>
             <ActionButton
-              label="계속 녹음"
+              label="취소"
               variant="secondary"
               onPress={handleStopCancel}
               testID="stop-confirm-cancel"
@@ -143,7 +155,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
               style={styles.controlBtn}
             />
             <ActionButton
-              label="정지"
+              label="녹음 마치기"
               icon="square"
               variant="primary"
               disabled={busy}
@@ -173,8 +185,8 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
                 style={styles.compactAction}
               />
               <ActionButton
-                label="AI 피드백"
-                accessibilityLabel="AI 피드백 받기"
+                label="피드백"
+                accessibilityLabel="피드백 받기"
                 variant="primary"
                 disabled={busy || submitDisabled}
                 onPress={() => void onSubmit()}
@@ -299,11 +311,11 @@ const styles = StyleSheet.create({
   controlBtn: {
     flex: 1,
     minWidth: 0,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: space.xs,
     paddingHorizontal: space.xs,
   },
-  cancelBtn: { alignSelf: 'center', minHeight: 32, paddingVertical: 0 },
+  cancelBtn: { alignSelf: 'center', minHeight: 48, paddingVertical: 0 },
   readyBox: {
     alignItems: 'center',
     gap: space.md,
@@ -324,7 +336,7 @@ const styles = StyleSheet.create({
   compactAction: {
     flex: 1,
     minWidth: 0,
-    minHeight: 44,
+    minHeight: 48,
     paddingHorizontal: 4,
     paddingVertical: space.xs,
   },

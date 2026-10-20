@@ -1,21 +1,21 @@
 {
   "expo": {
-    "name": "VERORY",
+    "name": "매일 오픽",
     "slug": "just-speak",
-    "version": "1.0.0-beta.5-dev.canary.1",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.justspeak.app",
-      "versionCode": 32,
+      "versionCode": 72,
       "intentFilters": [{
         "action": "VIEW", "autoVerify": true,
         "category": ["BROWSABLE", "DEFAULT"],
         "data": [{ "scheme": "https", "host": "just-speak-beta-gateway.onrender.com", "path": "/activate" }]
       }],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFFCF5",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -30,7 +30,9 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "OPIc 말하기 연습 및 녹음 저장을 위해 마이크 권한이 필요합니다."
+          "microphonePermission": "OPIc 말하기 연습 및 녹음 저장을 위해 마이크 권한이 필요합니다.",
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
         }
       ],
       [

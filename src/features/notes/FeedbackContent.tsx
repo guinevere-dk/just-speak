@@ -15,9 +15,6 @@ export function AnalysisContent({ analysis: a }: { analysis: PracticeAnalysisOut
 
   return (
     <View style={styles.container}>
-      <Text style={styles.disclaimerText}>
-        말한 내용을 글로 옮긴 뒤 만든 피드백입니다. 발음과 억양은 평가하지 않습니다.
-      </Text>
       {a.provider_metadata?.provider === 'gateway_mock' ? (
         <Text style={styles.mockBadge}>예시 피드백이며 실제 음성 분석 결과가 아닙니다.</Text>
       ) : null}
@@ -304,7 +301,6 @@ export function FeedbackCarousel({
         <View style={styles.carouselHeader}>
           <Text style={styles.sectionHeaderTitle}>피드백</Text>
         </View>
-        <Text style={styles.disclaimerText}>말한 내용을 글로 옮긴 뒤 만든 피드백입니다. 발음과 억양은 평가하지 않습니다.</Text>
         <View style={styles.carouselCard}>
           <Text style={styles.emptyText}>저장된 피드백이 없어요.</Text>
         </View>
@@ -329,7 +325,6 @@ export function FeedbackCarousel({
 
   return (
     <View style={styles.feedbackContainer} testID="feedback-carousel">
-      <Text style={styles.disclaimerText}>말한 내용을 글로 옮긴 뒤 만든 피드백입니다. 발음과 억양은 평가하지 않습니다.</Text>
       {analysis?.provider_metadata?.provider === 'gateway_mock' || answer?.provider_metadata?.provider === 'gateway_mock' ? (
         <Text style={styles.mockBadge}>예시 피드백이며 실제 음성 분석 결과가 아닙니다.</Text>
       ) : null}
@@ -380,18 +375,15 @@ export function FeedbackCarousel({
 export function AtomicFeedbackBody({
   item,
   showSourceQuote = true,
-  strikeSourceQuote = true,
 }: {
   item: AtomicFeedbackItem;
   /** Mandatory reveal uses the highlighted transcript as its canonical source. */
   showSourceQuote?: boolean;
-  /** Unmatched reveal fallbacks are context, not redline/error markup. */
-  strikeSourceQuote?: boolean;
 }) {
   return item.sourceQuote || item.improvedExpression ? <View style={styles.atomicBody}>
     {showSourceQuote && item.sourceQuote ? <View style={styles.atomicPair} testID="atomic-source-fallback">
       <Text style={styles.atomicLabel}>원문</Text>
-      <Text style={strikeSourceQuote ? styles.originalQuote : styles.sourceContext}>"{item.sourceQuote}"</Text>
+      <Text style={styles.originalQuote}>"{item.sourceQuote}"</Text>
     </View> : null}
     {item.improvedExpression ? <View style={styles.atomicPair}>
       <Text style={styles.atomicLabel}>추천</Text>
@@ -432,12 +424,13 @@ export function CompactExpressionsList({
                 onPress={() => setExpandedIndex(isExpanded ? null : idx)}
                 accessibilityRole="button"
                 accessibilityLabel={`${exp.english_expression}, 뜻: ${exp.meaning_ko}`}
-                style={styles.compactRow}
+                accessibilityState={{expanded:isExpanded}}
+                style={[styles.compactRow,isExpanded&&{flexDirection:'column',alignItems:'stretch',gap:space.sm}]}
                 testID={`expression-row-${idx}`}
               >
-                <Text style={styles.expressionEnglish} numberOfLines={1}>{exp.english_expression}</Text>
-                <View style={styles.expressionRightCol}>
-                  <Text style={styles.expressionMeaning} numberOfLines={1}>{exp.meaning_ko}</Text>
+                <Text style={[styles.expressionEnglish,isExpanded&&{flex:0}]} numberOfLines={isExpanded?undefined:1}>{exp.english_expression}</Text>
+                <View style={[styles.expressionRightCol,isExpanded&&{maxWidth:'100%'}]}>
+                  <Text style={[styles.expressionMeaning,{flexShrink:1},isExpanded&&{flex:1}]} numberOfLines={isExpanded?undefined:1}>{exp.meaning_ko}</Text>
                   <Icon name={isExpanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
                 </View>
               </TouchableOpacity>
@@ -466,11 +459,6 @@ const styles = StyleSheet.create({
   emptyText: {
     ...type.body,
     color: colors.muted,
-  },
-  disclaimerText: {
-    ...type.caption,
-    color: colors.muted,
-    lineHeight: 18,
   },
   mockBadge: {
     ...type.caption,
@@ -527,11 +515,6 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   originalQuote: {
-    ...type.small,
-    color: colors.muted,
-    textDecorationLine: 'line-through',
-  },
-  sourceContext: {
     ...type.small,
     color: colors.inkSubtle,
   },
@@ -666,8 +649,8 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   carouselArrowBtn: {
-    width: 32,
-    height: 32,
+    width: 48,
+    height: 48,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -779,7 +762,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: space.md,
     paddingVertical: space.md,
-    minHeight: 44,
+    minHeight: 48,
   },
   expressionEnglish: {
     ...type.body,

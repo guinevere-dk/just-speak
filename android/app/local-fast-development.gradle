@@ -1,0 +1,31 @@
+// Metro is only available in this separate, non-publishing development app.
+android.defaultConfig.buildConfigField 'boolean', 'VERORY_LOCAL_FAST_DEV', 'false'
+android.buildTypes.create('devLocal') {
+    initWith android.buildTypes.debug
+    matchingFallbacks = ['debug']
+    applicationIdSuffix = '.dev'
+    versionNameSuffix = '.local-dev'
+    debuggable = true
+    signingConfig = android.signingConfigs.debug
+    buildConfigField 'boolean', 'VERORY_LOCAL_FAST_DEV', 'true'
+    buildConfigField 'boolean', 'VERORY_TRANSFER_WORKSPACE', 'false'
+    buildConfigField 'boolean', 'VERORY_OFFLINE_LEARNING_METADATA', 'false'
+    buildConfigField 'boolean', 'VERORY_INTERNAL_PLAY_ACCOUNT_CANARY', 'false'
+    resValue 'string', 'app_name', 'VERORY DEV'
+    for (name in ['verory_account_canary_enabled','verory_account_vault_enabled',
+                  'verory_google_auth_enabled','verory_internal_play_account_canary_enabled']) {
+        resValue 'bool', name, 'false'
+    }
+}
+gradle.taskGraph.whenReady { graph ->
+    def appTasks = graph.allTasks.findAll { it.project == project }*.name*.toLowerCase(Locale.ROOT)
+    if (appTasks.any { it.contains('devlocal') }) {
+        if (appTasks.any { it.contains('release') || it.contains('bundle') } ||
+            ['veroryDevelopmentAccountAuth','veroryDevelopmentAccountCanary',
+             'veroryInternalPlayAccountCanary','veroryLocalLearningTransferPreview',
+             'veroryInternalPlayTransferWorkspace','veroryLocalLearningMetadataPreview'].any { findProperty(it) == 'true' } ||
+            findProperty('veroryFirebaseConfigFile')) {
+            throw new GradleException('LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK')
+        }
+    }
+}

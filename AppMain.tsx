@@ -1,3 +1,8 @@
+import {useAppUpdates,AppUpdateNotice} from './src/features/settings/AppUpdateSection';
+import {SubmissionRecoveryPanel} from './src/features/story/SubmissionRecoveryPanel';
+import type {SubmissionSummary} from './src/services/submissionJournal';
+import type {AccountExperienceHandle} from './src/accounts/accountExperience';
+import type {AuthenticatedAccount} from './src/accounts/authProvider';
 import { hasNativeVaultOwnershipMetadata } from './src/accounts/nativeVaultStorage';
 import { ACCOUNT_VAULT_ENABLED } from './src/accounts/contracts';
 import { getAccountDevelopmentFlags } from './src/config/accountDevelopment';
@@ -10,9 +15,9 @@ import { ActivityIndicator, BackHandler, Platform, StatusBar, Text, TouchableOpa
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import Feather from '@expo/vector-icons/Feather';
-import { Icon, IconName, SafeWindow, ui } from './src/ui/primitives';
+import { ActionButton, Icon, IconName, SafeWindow, ui } from './src/ui/primitives';
 import { colors } from './src/ui/theme';
-import { getAnswerItems, VocabularySource } from './src/data/answerLearning';
+import { getAnswerItems, getAnswerTaskContext, VocabularySource } from './src/data/answerLearning';
 import { IDatabase } from './src/data/databaseInterface';
 import { getDatabase } from './src/data/database';
 import { getOrCreateLocalProfile, getLearningRecordForNote, reconcileAudioAssets } from './src/data/repository';
@@ -30,27 +35,32 @@ import { InitialStoryScreen } from './src/features/story/InitialStoryScreen';
 import { NotesListScreen } from './src/features/notes/NotesListScreen';
 import { NoteDetailScreen } from './src/features/notes/NoteDetailScreen';
 import { ExpressionsScreen } from './src/features/expressions/ExpressionsScreen';
+import {ProfileScreen} from './src/features/profile/ProfileScreen';
+import {AccountStatusHeader} from './src/features/profile/AccountStatusHeader';
+import {useVisibleAccountStatus} from './src/features/profile/useVisibleAccountStatus';
+import {SettingsMenu,SettingsMenuRow} from './src/features/settings/SettingsMenu';
+import {ProfileAccountSection} from './src/features/profile/ProfileAccountSection';
 import { SettingsScreen } from './src/features/settings/SettingsScreen';
 import { syncBetaCompletions } from './src/services/betaParticipationService';
 import { useBetaActivation } from './src/features/settings/useBetaActivation';
 import { getFeedbackRevealState, getPendingFeedbackRevealAnswer, PendingFeedbackRevealAnswer } from './src/services/feedbackRevealService';
 import { SpeakingFeedbackRevealModal } from './src/features/story/SpeakingFeedbackRevealModal';
 
-type Tab = 'speaking' | 'notes' | 'vocabulary' | 'settings';
+type Tab = 'speaking' | 'notes' | 'vocabulary' | 'profile';
 const destinations: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'speaking', label: '말하기', icon: 'mic' }, { id: 'notes', label: '답변노트', icon: 'book-open' },
-  { id: 'vocabulary', label: '단어장', icon: 'bookmark' }, { id: 'settings', label: '설정', icon: 'settings' },
+  { id: 'vocabulary', label: '단어장', icon: 'bookmark' }, { id: 'profile', label: '내 정보', icon: 'user' },
 ];
 export default function App() {
   const serverEndpoint=useMemo(()=>getDevelopmentAccountCanaryEndpoint(),[]);
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow><>{ACCOUNT_VAULT_ENABLED||getAccountDevelopmentFlags().vaultEnabled?<AccountAppBoundary serverEndpoint={serverEndpoint} render={(session,accountSection,generation)=><AppContent key={generation} vault={session} accountSection={accountSection}/>}/>:<AppContent/>}</></SafeWindow></SafeAreaProvider>;
 }
-export function AppContent({vault,accountSection}:{vault?:VaultSession;accountSection?:React.ReactNode}={}) {
-  const betaNotice = useBetaActivation();
+export function AppContent({vault,accountSection,settingsSection,accountExperience,accountIdentity,localOnly=false,onExit,onOpenTransfer,initialTab,onTabChange,onRequestLogin}:{vault?:VaultSession;accountSection?:React.ReactNode;settingsSection?:React.ReactNode|((openBilling:()=>void)=>React.ReactNode);accountExperience?:AccountExperienceHandle;accountIdentity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null;localOnly?:boolean;onExit?:()=>void;onOpenTransfer?:()=>void;initialTab?:Tab;onTabChange?:(tab:Tab)=>void;onRequestLogin?:()=>void}={}) {
+  const betaNotice = useBetaActivation(!localOnly);
   const [iconsLoaded, iconError] = useFonts(Feather.font);
   const [db, setDb] = useState<IDatabase | null>(null), [profile, setProfile] = useState<LocalProfile | null>(null);
   const [initError, setInitError] = useState(false);
-  const [tab, setTab] = useState<Tab>('speaking');
+  const [tab, setTab] = useState<Tab>(initialTab??(localOnly?'notes':'speaking'));
   const [note, setNote] = useState<{ noteId: string; recordId: string | null; contextIds?: string[] } | null>(null);
   const [wordbookReturn, setWordbookReturn] = useState(false);
   const [sourceError, setSourceError] = useState<string | null>(null);
@@ -66,32 +76,60 @@ export function AppContent({vault,accountSection}:{vault?:VaultSession;accountSe
   const [preferences, setPreferences] = useState<TopicPreferences>(ALL_TOPIC_PREFERENCES);
   const guards = useRef<Partial<Record<Tab, LeaveGuard | null>>>({});
   const navigating = useRef(false);
+  const [settingsOpen,setSettingsOpen]=useState(false);
+  const [feedbackDeferred,setFeedbackDeferred]=useState(false);
+  const feedbackBlocking=!!pendingFeedbackReveal&&!feedbackDeferred;
+  const [selectedSubmission,setSelectedSubmission]=useState<string|null>(null);
+  const [submissionFailure,setSubmissionFailure]=useState<unknown>(null);
+  const [submissions,setSubmissions]=useState<SubmissionSummary[]>([]),[submissionRefresh,setSubmissionRefresh]=useState(0),[submissionLoadError,setSubmissionLoadError]=useState(false),[showSubmissionArchive,setShowSubmissionArchive]=useState(false);
+  const [additionalAnswer,setAdditionalAnswer]=useState<Awaited<ReturnType<typeof getAnswerTaskContext>>|null>(null),[additionalError,setAdditionalError]=useState<string|null>(null);
+  const [subscriptionRequest,setSubscriptionRequest]=useState(0);
+  const authenticated=!!vault&&vault.snapshot.ownerKey!=='guest'&&!!accountIdentity;
+  const commonAccountHeader=localOnly||!!accountIdentity||!!accountExperience;
+  const statusVisible=authenticated&&!!db&&!!profile&&(iconsLoaded||!!iconError)&&!initError&&tab!=='profile'&&!settingsOpen;
+  const retryAccountStatus=useVisibleAccountStatus(accountExperience,statusVisible);
+  const pendingSubmissions=submissions.filter(item=>!item.archived);
+  const showSubmissionRecovery=!!vault&&(pendingSubmissions.length>0||showSubmissionArchive);
+  const submissionBlocked=pendingSubmissions.length>0||submissionLoadError;
   const registerSpeaking = useCallback((guard: LeaveGuard | null) => { guards.current.speaking = guard; }, []);
   const registerNotes = useCallback((guard: LeaveGuard | null) => { guards.current.notes = guard; }, []);
   useEffect(() => {
+    let alive=true;
     void (async () => {
       try {
+        if(localOnly&&!vault)throw Error('VAULT_SESSION_REQUIRED');
         if(!vault&&Platform.OS==='android'&&await hasNativeVaultOwnershipMetadata())throw Error('VAULT_ACTIVATION_REQUIRED');
         const database = vault?createVaultDatabase(vault):await getDatabase();
         const existing = vault?(await vault.learning.getAnswerItems()).length>0:await database.getFirstAsync<LocalProfile>('SELECT * FROM local_profiles LIMIT 1;');
         const user = await getOrCreateLocalProfile(database);
         const stored = await loadTopicPreferences(database, user.id);
         const pendingReveal = await getPendingFeedbackRevealAnswer(database, user.id);
+        let savedSubmissions:SubmissionSummary[]=[],submissionReadFailed=false;
+        try{savedSubmissions=vault?await vault.learning.listSubmissions(true):[];}catch{submissionReadFailed=true;}
+        if(alive)setSubmissionLoadError(submissionReadFailed);
         if(!vault)await reconcileAudioAssets(database, uri => FileStorageService.checkFileExists(uri));
+        if(!alive)return;vault?.assertActive();
         setPreferences(stored);
         const session = new QuestionDiscoverySession(database, user.id, QUESTION_CATALOG, undefined, undefined, !existing);
         discoverySession.current = session;
-        if (!pendingReveal) {
-          try { const snapshot = await session.transition(stored); if (snapshot) setDiscovery(snapshot.selection); }
-          catch { setDiscoveryError(true); }
+        if (!pendingReveal && !submissionReadFailed && !savedSubmissions.some(item=>!item.archived)) {
+          try { const snapshot = await session.transition(stored); if (snapshot&&alive) {vault?.assertActive();setDiscovery(snapshot.selection);} }
+          catch { if(alive)setDiscoveryError(true); }
         }
-        setPendingFeedbackReveal(pendingReveal); setProfile(user); setDb(database);
-        void syncBetaCompletions(database).catch(()=>{});
-      } catch { setInitError(true); }
+        if(!alive)return;vault?.assertActive();
+        setSubmissions(savedSubmissions);setPendingFeedbackReveal(pendingReveal); setProfile(user); setDb(database);
+        if(!localOnly)void syncBetaCompletions(database).catch(()=>{});
+      } catch { if(alive)setInitError(true); }
     })();
-  }, [vault]);
+    return()=>{alive=false;discoverySession.current=null;};
+  }, [vault,localOnly]);
+  useEffect(()=>{
+    if(!vault)return;let alive=true;
+    void vault.learning.listSubmissions(true).then(items=>{if(alive){setSubmissions(items);setSubmissionLoadError(false);}}).catch(()=>{if(alive)setSubmissionLoadError(true);});
+    return()=>{alive=false;};
+  },[vault,submissionRefresh]);
   const updateDiscovery = async (next: TopicPreferences = preferences, skip = false, persistPreferences = false) => {
-    if (discoveryTransition.current || pendingFeedbackReveal || !discoverySession.current) return;
+    if (discoveryTransition.current || pendingFeedbackReveal || submissionBlocked || additionalAnswer&&!persistPreferences || !discoverySession.current) return;
     discoveryTransition.current = true; setDiscoveryBusy(true);
     try {
       const effective = persistPreferences && db && profile ? await saveTopicPreferences(db, profile.id, next) : next;
@@ -106,8 +144,12 @@ export function AppContent({vault,accountSection}:{vault?:VaultSession;accountSe
     finally { discoveryTransition.current = false; setDiscoveryBusy(false); }
   };
   useEffect(() => {
-    if (db && profile && tab === 'speaking' && !pendingFeedbackReveal) void updateDiscovery();
-  }, [db, profile, tab, pendingFeedbackReveal]);
+    if (db && profile && tab === 'speaking' && !pendingFeedbackReveal && !submissionBlocked) void updateDiscovery();
+  }, [db, profile, tab, pendingFeedbackReveal,submissionBlocked]);
+  const notesBack = useRef<null|(()=>Promise<boolean>)>(null);
+  const registerNotesBack = useCallback((handler:(()=>Promise<boolean>)|null)=>{notesBack.current=handler;},[]);
+  const updates=useAppUpdates();
+  const updateBlockedRef=useRef(false);
   const navigate = async (action: () => void | Promise<void>) => {
     if (navigating.current || discoveryTransition.current) return;
     navigating.current = true;
@@ -116,35 +158,49 @@ export function AppContent({vault,accountSection}:{vault?:VaultSession;accountSe
       await QuestionSpeechService.stopQuestionSpeech(); AudioService.stopPlayback(); await action();
     } finally { navigating.current = false; }
   };
+  const updateBlocked=feedbackBlocking||submissionBlocked||!!accountExperience?.state.busy;
+  updateBlockedRef.current=updateBlocked;
+  const installUpdate=()=>{if(updateBlocked)return;void navigate(async()=>{
+    if(updateBlockedRef.current)return;
+    setSettingsOpen(false);setTab('profile');onTabChange?.('profile');await updates.service.update();
+  });};
   const changeTab = (next: Tab) => {
-    if (pendingFeedbackReveal) return;
-    if (next !== tab) void navigate(() => { setWordbookReturn(false); setTab(next); });
+    if (feedbackBlocking||updates.state.phase==='updating') return;
+    if (next !== tab) void navigate(() => { setWordbookReturn(false); setSettingsOpen(false); setTab(next);onTabChange?.(next); });
   };
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (pendingFeedbackReveal) return true;
+      if (feedbackBlocking) return true;
+      if (updates.state.phase==='updating') return true;
+      if(showSubmissionArchive){setShowSubmissionArchive(false);return true;}
+      if (tab === 'profile' && settingsOpen) {setSettingsOpen(false);return true;}
       if (tab === 'notes' && note) { void navigate(() => { setNote(null); if (wordbookReturn) { setTab('vocabulary'); setWordbookReturn(false); } }); return true; }
+      if(tab==='notes'&&!note&&notesBack.current){
+        void navigate(async()=>{if(!await notesBack.current?.()){setTab('speaking');onTabChange?.('speaking');}});return true;
+      }
+      if(tab==='speaking'&&additionalAnswer){void navigate(()=>{setAdditionalAnswer(null);setTab('notes');onTabChange?.('notes');});return true;}
       if (tab !== 'speaking') { changeTab('speaking'); return true; }
-      void navigate(() => BackHandler.exitApp()); return true;
+      void navigate(() => {if(onExit)onExit();else BackHandler.exitApp();}); return true;
     });
     return () => subscription.remove();
-  }, [tab, note, pendingFeedbackReveal, wordbookReturn]);
+  }, [tab, note, feedbackBlocking, wordbookReturn,onExit,settingsOpen,showSubmissionArchive,additionalAnswer,updates.state.phase]);
   const applyPreferences = async (next: TopicPreferences) => {
     if (!db || !profile) return;
     await updateDiscovery(next, false, true);
   };
-  if (initError) return <View style={ui.section}><Text style={ui.heading}>앱을 열지 못했어요</Text><Text style={ui.body}>앱을 다시 열어 주세요.</Text></View>;
+  if (initError) return <View style={ui.section}><Text style={ui.heading}>앱을 열지 못했어요</Text><Text style={ui.body}>앱을 다시 열어 주세요.</Text>{onExit?<ActionButton label="자료 준비 화면으로 돌아가기" onPress={onExit}/>:null}</View>;
   if (!db || !profile || (!iconsLoaded && !iconError)) return <View style={[ui.fill, { justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;
-  const selected = discovery.kind === 'selected' ? discovery : null;
+  const selected = additionalAnswer?{...additionalAnswer,hasAlternative:false}:discovery.kind === 'selected' ? discovery : null;
   const openAnswerDirect = (noteId: string, recordId: string | null, contextIds?: string[]) => {
     setNote({ noteId, recordId, contextIds }); setTab('notes');
   };
   const openAnswer = async (noteId: string, recordId: string | null, contextIds?: string[]) => {
-    if (pendingFeedbackReveal) return;
+    if (feedbackBlocking) return;
     if (recordId) {
       if(vault&&!await getLearningRecordForNote(db,noteId,recordId))throw Error('VAULT_ACCESS_DENIED');
       const reveal = await getFeedbackRevealState(db, recordId);
       if (reveal && !reveal.feedback_reveal_completed_at) {
+        setFeedbackDeferred(false);
         setNote(null);
         setTab('speaking');
         setPendingFeedbackReveal({ noteId, recordId });
@@ -155,7 +211,7 @@ export function AppContent({vault,accountSection}:{vault?:VaultSession;accountSe
   };
   const openWordbookSource = async (source: VocabularySource) => {
     await navigate(async () => {
-      if (pendingFeedbackReveal) return;
+      if (feedbackBlocking) return;
       setSourceError(null);
       try {
         // Resolve the selected pair against the current user's records. Never substitute a newer answer.
@@ -171,51 +227,92 @@ export function AppContent({vault,accountSection}:{vault?:VaultSession;accountSe
       }
     });
   };
+  const startAdditionalAnswer=async(recordId:string)=>{
+    if(tab!=='notes'||note?.recordId!==recordId||feedbackBlocking||pendingFeedbackReveal||submissionBlocked)return;
+    await navigate(async()=>{
+      try{const task=await getAnswerTaskContext(db,profile.id,recordId);vault?.assertActive();setAdditionalError(null);setAdditionalAnswer(task);setSpeakingGeneration(n=>n+1);setTab('speaking');onTabChange?.('speaking');}
+      catch{setAdditionalError('새 답변을 준비하지 못했어요. 기존 답변은 그대로예요. 다시 눌러 주세요.');}
+    });
+  };
+  const cancelAdditionalAnswer=()=>void navigate(()=>{setAdditionalAnswer(null);setTab('notes');onTabChange?.('notes');});
   const backFromAnswer = () => void navigate(() => {
     setNote(null);
     if (wordbookReturn) { setTab('vocabulary'); setWordbookReturn(false); }
   });
+  const settingsAccountSection = settingsSection??(localOnly ? <View style={ui.section}>
+    <Text style={ui.heading}>이 기기의 학습 자료</Text>
+    <Text style={ui.body}>현재 계정의 질문노트·단어장·녹음과 연습 기록을 이용합니다.</Text>
+    {onExit ? <ActionButton testID="local-learning-open-transfer" label="자료 준비 화면으로 돌아가기"
+      variant="secondary" onPress={() => void navigate(onExit)} /> : null}
+  </View> : null);
   const panel = (id: Tab) => ({ flex: 1, display: tab === id ? 'flex' as const : 'none' as const });
-  return <View style={ui.fill}>
+  return <View style={ui.fill} pointerEvents={updates.state.phase==='updating'?'none':'auto'}>
     {betaNotice}
+    <AppUpdateNotice updates={updates} onUpdate={installUpdate} blocked={updateBlocked}/>
+    {commonAccountHeader&&tab!=='profile'&&!settingsOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={accountExperience?.state.allowance} loading={accountExperience?.state.phase==='connecting'||accountExperience?.state.operation==='connect'||accountExperience?.state.operation==='refresh'} error={accountExperience?.state.phase==='error'} needsConsent={accountExperience?.state.phase==='consent'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}/>:null}
+    {pendingFeedbackReveal&&feedbackDeferred?<View style={ui.section} testID="feedback-deferred">
+      <Text style={ui.body}>새 답변을 시작하기 전에 저장된 피드백을 확인해 주세요.</Text>
+      <ActionButton testID="feedback-resume" label="미완료 피드백 다시 확인" variant="secondary" onPress={()=>setFeedbackDeferred(false)}/>
+    </View>:null}
     <StatusBar barStyle="dark-content" />
+    {pendingSubmissions.length>0&&tab!=='speaking'&&tab!=='notes'&&!feedbackBlocking?<ActionButton testID="submission-open-pending" label="진행하던 답변 확인" variant="secondary" onPress={()=>changeTab('speaking')}/>:null}
     <View style={panel('speaking')}>
+      {submissionLoadError?<View style={ui.section}><Text style={ui.body}>제출 중인 기록을 확인하지 못했어요.</Text><ActionButton testID="submission-load-retry" label="다시 확인" onPress={()=>setSubmissionRefresh(n=>n+1)}/></View>:null}
+      {showSubmissionRecovery?<SubmissionRecoveryPanel vault={vault!} items={showSubmissionArchive?(selectedSubmission?submissions.filter(item=>item.jobId===selectedSubmission):submissions):pendingSubmissions} experience={accountExperience} initialFailure={submissionFailure} onOpenProfile={()=>changeTab('profile')} active={tab==='speaking'} registerLeaveGuard={registerSpeaking}
+        onChanged={()=>setSubmissionRefresh(n=>n+1)} onBack={()=>{setShowSubmissionArchive(false);setSelectedSubmission(null);setAdditionalAnswer(null);changeTab('notes');}}
+        onSaved={(noteId,recordId)=>{setSubmissionFailure(null);setNote(null);setAdditionalAnswer(null);setShowSubmissionArchive(false);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);}}/>:null}
       {!selected && discoveryBusy ? <ActivityIndicator color={colors.primary} /> : null}
       {discoveryError ? <View style={ui.section} accessibilityRole="alert">
         <Text style={ui.body}>질문을 저장하지 못했어요. 다시 시도해 주세요.</Text>
         <TouchableOpacity testID="discovery-retry" onPress={() => void updateDiscovery(discoveryRetry.current?.next ?? preferences, discoveryRetry.current?.skip ?? false, discoveryRetry.current?.persistPreferences ?? false).catch(() => {})} disabled={discoveryBusy}><Text style={ui.body}>다시 시도</Text></TouchableOpacity>
       </View> : null}
-      {selected ? <InitialStoryScreen key={selected.variant.id + ':' + speakingGeneration} db={db} userId={profile.id} family={selected.family} variant={selected.variant}
-        active={tab === 'speaking' && !pendingFeedbackReveal} registerLeaveGuard={registerSpeaking}
+      {selected && !feedbackDeferred && !showSubmissionRecovery && !submissionBlocked ? <InitialStoryScreen key={selected.variant.id + ':' + speakingGeneration} db={db} userId={profile.id} family={selected.family} variant={selected.variant}
+        active={tab === 'speaking' && !pendingFeedbackReveal} registerLeaveGuard={registerSpeaking} showAccountHeader={!commonAccountHeader}
+        onCancelAdditional={additionalAnswer?cancelAdditionalAnswer:undefined}
+        onSubmissionSettled={error=>{setSubmissionFailure(error);setSubmissionRefresh(n=>n+1);}} accountExperience={accountExperience} localOnly={localOnly} onOpenNotes={()=>changeTab('notes')}
+        accountIdentity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} onOpenSubscription={()=>setSubscriptionRequest(n=>n+1)} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}
         discoveryBusy={discoveryBusy || discoveryError} hasAlternative={selected.hasAlternative}
         beforeRecord={async () => {
-          if (discoveryTransition.current || pendingFeedbackReveal || !await discoverySession.current?.canRecord(preferences, selected.variant.id)) {
+          if(additionalAnswer){
+            if(pendingFeedbackReveal||submissionBlocked)throw Error('PENDING_LEARNING_WORK');
+            const fresh=await getAnswerTaskContext(db,profile.id,additionalAnswer.recordId);
+            if(fresh.noteId!==additionalAnswer.noteId||fresh.family.id!==additionalAnswer.family.id||fresh.variant.id!==additionalAnswer.variant.id||fresh.variant.variant_version!==additionalAnswer.variant.variant_version||fresh.variant.prompt_en!==additionalAnswer.variant.prompt_en)throw Error('ANSWER_TASK_CHANGED');
+            return;
+          }
+          if (discoveryTransition.current || pendingFeedbackReveal || submissionBlocked || !await discoverySession.current?.canRecord(preferences, selected.variant.id)) {
             await updateDiscovery(); throw new Error('QUESTION_NO_LONGER_DISCOVERABLE');
           }
         }}
         onNextQuestion={() => updateDiscovery(preferences, true)}
+        onLocalRecordingSaved={(noteId,recordId)=>{
+          setAdditionalAnswer(null);setDiscovery({kind:'exhausted'});setDiscoveryBusy(true);setSpeakingGeneration(value=>value+1);setRefresh(value=>value+1);openAnswerDirect(noteId,recordId);onTabChange?.('notes');
+        }}
         onStorySaved={(noteId, recordId) => {
+          setAdditionalAnswer(null);
           setRefresh(value => value + 1);
           setPendingFeedbackReveal({ noteId, recordId });
-        }} /> : !pendingFeedbackReveal && !discoveryError && !discoveryBusy ? <View style={ui.section} testID="discovery-exhausted">
+        }} /> : !pendingFeedbackReveal && !showSubmissionRecovery && !submissionBlocked && !discoveryError && !discoveryBusy ? <View style={ui.section} testID="discovery-exhausted">
           <Text style={ui.heading}>선택한 주제의 새 질문을 모두 답했어요</Text>
-          <TouchableOpacity testID="discovery-topics" onPress={() => changeTab('settings')}><Text style={ui.body}>주제 설정</Text></TouchableOpacity>
+          <TouchableOpacity testID="discovery-topics" onPress={() => void navigate(()=>{setTab('profile');onTabChange?.('profile');setSettingsOpen(true);})}><Text style={ui.body}>주제 설정</Text></TouchableOpacity>
           <TouchableOpacity testID="discovery-review" onPress={() => changeTab('notes')}><Text style={ui.body}>답변노트에서 복습</Text></TouchableOpacity>
         </View> : null}
     </View>
     <View style={panel('notes')}>
+      {additionalError?<Text testID="additional-answer-error" accessibilityRole="alert" style={ui.body}>{additionalError}</Text>:null}
       <View style={{ flex: 1, display: note ? 'none' : 'flex' }}>
-        <NotesListScreen db={db} userId={profile.id} active={tab === 'notes' && !note} refresh={refresh}
+        <NotesListScreen storedSubmissions={submissions} onOpenSubmission={job=>void navigate(()=>{setSubmissionFailure(null);setSelectedSubmission(job);setShowSubmissionArchive(true);setTab('speaking');onTabChange?.('speaking');})} registerBackHandler={registerNotesBack} db={db} userId={profile.id} active={tab === 'notes' && !note} refresh={refresh}
           onSelectNote={(noteId, recordId, contextIds) => void openAnswer(noteId, recordId, contextIds)} onGoHome={() => changeTab('speaking')} />
       </View>
-      {note ? <NoteDetailScreen db={db} userId={profile.id} noteId={note.noteId} learningRecordId={note.recordId}
-        active={tab === 'notes'} registerLeaveGuard={registerNotes} contextIds={note.contextIds}
+      {note ? <NoteDetailScreen feedbackBlocked={submissionBlocked||!!pendingFeedbackReveal} accountExperience={accountExperience} onOpenProfile={()=>changeTab('profile')} onOpenSubscription={()=>{setSubscriptionRequest(n=>n+1);changeTab('profile');}} onFeedbackPending={()=>setSubmissionRefresh(n=>n+1)} onFeedbackSaved={(noteId,recordId)=>{setNote(null);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);setTab('speaking');onTabChange?.('speaking');}} reporter={accountExperience?.controller} db={db} userId={profile.id} noteId={note.noteId} learningRecordId={note.recordId}
+        onNewAnswer={recordId=>void startAdditionalAnswer(recordId)} active={tab === 'notes'} localOnly={localOnly} registerLeaveGuard={registerNotes} contextIds={note.contextIds}
         onAnswerChange={(noteId, recordId) => void openAnswer(noteId, recordId, note.contextIds)}
         onDataChange={() => setRefresh(value => value + 1)} onBack={backFromAnswer} backLabel={wordbookReturn ? '단어장으로 돌아가기' : undefined} /> : null}
     </View>
     <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={tab === 'vocabulary'} refresh={refresh} onOpenSource={source => void openWordbookSource(source)} sourceError={sourceError} /></View>
-    <View style={panel('settings')}><SettingsScreen accountSection={accountSection} active={tab === 'settings'} db={db} userId={profile.id} onBack={() => changeTab('speaking')} preferences={preferences}
-      activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences} /></View>
+    <View style={panel('profile')}>
+      <View style={{flex:1,display:settingsOpen?'none':'flex'}}><ProfileScreen active={tab==='profile'&&!settingsOpen} experience={accountExperience} authenticated={!!vault&&vault.snapshot.ownerKey!=='guest'} onRequestLogin={onRequestLogin} subscriptionRequest={subscriptionRequest} accountSection={accountSection??<ProfileAccountSection/>} onSettings={()=>setSettingsOpen(true)}/></View>
+      {settingsOpen?<SettingsScreen updates={updates} onUpdate={installUpdate} localOnly={localOnly} accountSection={openBilling=><SettingsMenu testID="settings-account-menu">{onOpenTransfer?<SettingsMenuRow testID="settings-open-transfer" label="백업·복원" icon="folder" onPress={onOpenTransfer}/>:null}{submissions.some(item=>item.archived)?<SettingsMenuRow testID="settings-submission-archive" label="보관한 제출 녹음" icon="archive" onPress={()=>{setSelectedSubmission(null);setSubmissionFailure(null);setShowSubmissionArchive(true);setSettingsOpen(false);setTab('speaking');onTabChange?.('speaking');}}/>:null}{typeof settingsAccountSection==='function'?settingsAccountSection(openBilling):settingsAccountSection}</SettingsMenu>} active={tab==='profile'} db={db} userId={profile.id} onBack={()=>setSettingsOpen(false)} preferences={preferences} activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences}/>:null}
+    </View>
     <View testID="primary-navigation" style={styles.tabBar}>
       {destinations.map(destination => {
         const isSelected = tab === destination.id;
@@ -237,6 +334,7 @@ export function AppContent({vault,accountSection}:{vault?:VaultSession;accountSe
               />
             </View>
             <Text
+              textBreakStrategy="balanced"
               style={[
                 styles.tabLabel,
                 { color: isSelected ? colors.primary : colors.muted, fontWeight: isSelected ? '700' : '500' },
@@ -248,12 +346,13 @@ export function AppContent({vault,accountSection}:{vault?:VaultSession;accountSe
         );
       })}
     </View>
-    {pendingFeedbackReveal ? <SpeakingFeedbackRevealModal
+    {pendingFeedbackReveal && !feedbackDeferred ? <SpeakingFeedbackRevealModal reporter={accountExperience?.controller}
       db={db}
       userId={profile.id}
       pending={pendingFeedbackReveal}
+      onDefer={()=>{setFeedbackDeferred(true);setNote(null);setTab('notes');onTabChange?.('notes');}}
       onCompleted={(noteId, recordId) => {
-        setPendingFeedbackReveal(null);
+        setPendingFeedbackReveal(null);setFeedbackDeferred(false);
         setDiscovery({ kind: 'exhausted' }); setDiscoveryBusy(true);
         setSpeakingGeneration(value => value + 1);
         setRefresh(value => value + 1);

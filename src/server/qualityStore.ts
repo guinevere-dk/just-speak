@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import { createHash } from 'crypto';
 import { QUALITY_SIGNAL_REASONS } from '../config/qualitySignal';
+import { BETA_TERMS_VERSION } from '../config/closedBeta';
 import { GatewayError } from '../ai/contracts/gatewayError';
 
 export const QUALITY_TABLES = ['quality_consents','quality_cases','quality_signals','quality_practice_summaries'];
@@ -34,7 +35,10 @@ export class QualityStore {
         FOREIGN KEY(participant_id,submitted_answer_id) REFERENCES quality_cases(participant_id,submitted_answer_id) ON DELETE CASCADE);`);
   }
   private participant(tokenId:string) {
-    const row=this.db.prepare(`SELECT participant_id FROM beta_participation WHERE token_id=? AND withdrawn_at IS NULL`).get(tokenId) as any;
+    const row=this.db.prepare(`SELECT p.participant_id FROM beta_participation p
+      JOIN beta_tokens t ON t.id=p.token_id
+      WHERE p.token_id=? AND p.withdrawn_at IS NULL AND p.terms_version=? AND t.revoked_at IS NULL`)
+      .get(tokenId,BETA_TERMS_VERSION) as any;
     if(!row) throw new GatewayError('BETA_CONSENT_REQUIRED');
     return row.participant_id as string;
   }
@@ -118,9 +122,11 @@ export class QualityStore {
     if(!Number.isSafeInteger(limit)||limit<1||limit>10000) throw new Error('Export limit 1–10000');
     const rows=this.db.prepare(`SELECT c.*,s.helpful,s.reason_code,p.reading_count,p.speaking_count,p.practice_attempt_count,p.latest_practice_at
       FROM quality_cases c JOIN quality_consents x ON x.participant_id=c.participant_id AND x.text_allowed=1
+      JOIN beta_participation b ON b.participant_id=c.participant_id AND b.withdrawn_at IS NULL AND b.terms_version=?
+      JOIN beta_tokens t ON t.id=b.token_id AND t.revoked_at IS NULL
       LEFT JOIN quality_signals s ON s.participant_id=c.participant_id AND s.submitted_answer_id=c.submitted_answer_id
       LEFT JOIN quality_practice_summaries p ON p.participant_id=c.participant_id AND p.submitted_answer_id=c.submitted_answer_id
-      ORDER BY c.created_at,c.case_id LIMIT ?`).all(limit) as any[];
+      ORDER BY c.created_at,c.case_id LIMIT ?`).all(BETA_TERMS_VERSION,limit) as any[];
     return rows.map(row=>({case_id:row.case_id,quality_subject_id:'qs_'+hash(row.participant_id).slice(0,32),...JSON.parse(row.payload),
       helpful:row.helpful==null?null:Boolean(row.helpful),feedback_reason:row.reason_code??null,
       reading_count:row.reading_count??0,speaking_count:row.speaking_count??0,practice_attempt_count:row.practice_attempt_count??0,

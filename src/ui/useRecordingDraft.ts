@@ -8,8 +8,8 @@ import { FileStorageService } from '../services/fileStorage';
 import { RecordingDraft, RegisterLeaveGuard } from '../services/recordingDraft';
 
 export function confirmRecordingLeave(): Promise<boolean> {
-  return new Promise(resolve => Alert.alert('녹음을 멈추고 이동할까요?', '저장하지 않은 녹음은 지워집니다.', [
-    { text: '계속 녹음', style: 'cancel', onPress: () => resolve(false) },
+  return new Promise(resolve => Alert.alert('녹음을 멈추고 이동할까요?', '이동하면 저장하지 않은 녹음은 기록에 추가되지 않아요.', [
+    { text: '머무르기', style: 'cancel', onPress: () => resolve(false) },
     { text: '이동', style: 'destructive', onPress: () => resolve(true) },
   ], { cancelable: false }));
 }

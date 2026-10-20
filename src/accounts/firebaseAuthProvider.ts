@@ -1,3 +1,4 @@
+import {emailPasswordIssue} from './emailPasswordPolicy';
 import { AccountAuthError, AuthenticatedAccount, AuthErrorCode, AuthProvider } from './authProvider';
 
 /** Native SDK bridge. No REST authentication, token decoding, password storage,
@@ -20,7 +21,7 @@ export interface NativeAccountAuth {
 }
 export type AuthEvents = { subscribe(listener: (account: unknown) => void): () => void };
 const codes = new Set<AuthErrorCode>(['AUTH_NOT_CONFIGURED', 'AUTH_GOOGLE_NOT_CONFIGURED',
-  'AUTH_REQUIRED', 'AUTH_FAILED', 'AUTH_CANCELLED', 'AUTH_BUSY', 'AUTH_SESSION_STALE',
+  'AUTH_REQUIRED', 'AUTH_NETWORK_ERROR', 'AUTH_FAILED', 'AUTH_CANCELLED', 'AUTH_BUSY', 'AUTH_SESSION_STALE',
   'AUTH_EMAIL_UNVERIFIED','AUTH_ACCOUNT_CONFLICT','AUTH_REAUTH_REQUIRED','AUTH_WEAK_PASSWORD','AUTH_RATE_LIMITED']);
 const safeError = (error: unknown) => {
   const code = error && typeof error === 'object' && 'code' in error ? (error as { code: unknown }).code : null;
@@ -35,7 +36,9 @@ function account(value: unknown): AuthenticatedAccount | null {
       candidate.subject.trim() !== candidate.subject || /[\x00-\x1f\x7f]/.test(candidate.subject) ||
       !(candidate.email === null || typeof candidate.email === 'string' && candidate.email.length <= 320))
     throw new AccountAuthError('AUTH_FAILED');
+  const displayName=typeof candidate.displayName==='string'?candidate.displayName.replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,80):'';
   return Object.freeze({ issuer: candidate.issuer, subject: candidate.subject, email: candidate.email,
+    ...(displayName?{displayName}:{}),
     emailVerified:candidate.emailVerified===true,providers:Object.freeze(Array.isArray(candidate.providers)?candidate.providers.filter((p):p is string=>p==='password'||p==='google.com'):[]) });
 }
 export function createFirebaseAuthProvider(native?: NativeAccountAuth, events?: AuthEvents): AuthProvider {
@@ -100,7 +103,7 @@ export function createFirebaseAuthProvider(native?: NativeAccountAuth, events?: 
     signUpEmail:async(email,password)=>{
       if(signingIn)throw new AccountAuthError('AUTH_BUSY');signingIn=true;
       try{return remember(await request(async()=>{
-        if(!email.trim()||email.length>320||password.length<8)throw new AccountAuthError('AUTH_WEAK_PASSWORD');
+        if(!email.trim()||email.length>320||!!emailPasswordIssue(password))throw new AccountAuthError('AUTH_WEAK_PASSWORD');
         const value=account(await (await requireNative()).signUpEmail(email.trim(),password));if(!value)throw new AccountAuthError('AUTH_FAILED');return value;
       }))!;}finally{signingIn=false;}
     },

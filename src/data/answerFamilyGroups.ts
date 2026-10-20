@@ -65,3 +65,9 @@ export function topicSummaries(groups: readonly AnswerFamilyGroup[]) {
   }
   return [...summaries.values()].sort((a, b) => b.latestAt.localeCompare(a.latestAt) || a.topic.localeCompare(b.topic));
 }
+
+/** Select the newest exact answer hit; retain all sibling answers as navigation context. */
+export function answerFamilySelection(group:AnswerFamilyGroup,query:string){
+ const hit=query.trim()?filterAnswers(group.answers,query,null,'recent')[0]:undefined;
+ return {noteId:hit?.note_id??group.noteId,recordId:hit?.id??group.answers[0]?.id??null,contextIds:group.answers.map(a=>a.id)};
+}

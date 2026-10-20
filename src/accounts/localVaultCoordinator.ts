@@ -21,7 +21,7 @@ export class VaultSession {
     this.#snapshot=Object.freeze({...snapshot});
     this.learning=new ScopedLearningRepository(action=>this.#transaction(action),snapshot.profileId,audio,async(identity,uri,allowAbsent)=>{
       this.assertActive();await this.#registry.registerRecordingOwner(this.#snapshot,identity,uri,audio,allowAbsent);this.assertActive();
-    },{assertActive:()=>this.assertActive(),request:work=>this.request(()=>work()),bindServices:db=>registerInternalServiceDatabase(db,this),ownerKey:()=>this.snapshot.ownerKey});
+    },{assertActive:()=>this.assertActive(),request:work=>this.request(()=>work()),bindServices:db=>registerInternalServiceDatabase(db,this),ownerKey:()=>this.snapshot.ownerKey,submissions:work=>this.#registry.withSubmissionStore(this.#snapshot,work,()=>this.assertActive())});
   }
   assertActive() { if (!this.#active) throw new VaultAccessError('VAULT_SESSION_STALE'); }
   invalidate() {

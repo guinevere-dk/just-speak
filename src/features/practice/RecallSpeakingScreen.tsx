@@ -201,7 +201,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
 
       persistedRef.current = true;
       setIsSaved(true);
-      Alert.alert('연습을 저장했어요', '답변노트에서 녹음과 AI 피드백을 확인할 수 있어요.', [
+      Alert.alert('연습을 저장했어요', '답변노트에서 녹음과 피드백을 확인할 수 있어요.', [
         { text: '기록 확인하기', onPress: () => onFinishSpeaking(noteId) },
       ]);
     } catch {

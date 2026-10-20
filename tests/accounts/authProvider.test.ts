@@ -191,3 +191,23 @@ test('authorized Google cancellation remains safe and does not initiate another 
  const {native,provider}=fixture();native.signInGoogleAuthorized=jest.fn(async()=>{throw {code:'AUTH_CANCELLED',message:'synthetic-private-diagnostic'};});
  await expect(provider.signInGoogleAuthorized!()).rejects.toEqual(new AccountAuthError('AUTH_CANCELLED'));expect(native.signInGoogle).not.toHaveBeenCalled();
 });
+
+test('SDK display name is cosmetic, bounded and never substituted for provider identity',async()=>{
+ const {native,provider}=fixture();native.current=jest.fn(async()=>({...a,displayName:'  테스트 닉네임  '}));
+ const current=await provider.current();expect(current?.displayName).toBe('테스트 닉네임');expect(current?.issuer).toBe(a.issuer);expect(current?.subject).toBe(a.subject);
+ native.current=jest.fn(async()=>({...a,displayName:'x'.repeat(100)+'\n'}));expect((await provider.current())?.displayName).toHaveLength(80);
+ native.current=jest.fn(async()=>({...a,displayName:42}));expect((await provider.current())?.displayName).toBeUndefined();
+});
+
+
+test('native network failures remain sanitized retry errors without adapter sign-out',async()=>{
+ const {native,provider}=fixture();native.current=jest.fn(async()=>{throw {code:'AUTH_NETWORK_ERROR',privateDiagnostic:'synthetic-private-detail'};});
+ await expect(provider.current()).rejects.toEqual(new AccountAuthError('AUTH_NETWORK_ERROR'));expect(native.signOut).not.toHaveBeenCalled();
+});
+
+test.each([7,129])('signup length %s is rejected before any native account mutation',async length=>{
+ const {native,provider}=fixture();await expect(provider.signUpEmail('a@example.invalid','x'.repeat(length))).rejects.toMatchObject({code:'AUTH_WEAK_PASSWORD'});expect(native.signUpEmail).not.toHaveBeenCalled();
+});
+test.each(['a! 12345','x'.repeat(128)])('signup keeps valid length boundaries and input characters unchanged',async password=>{
+ const {native,provider}=fixture();await provider.signUpEmail('a@example.invalid',password);expect(native.signUpEmail).toHaveBeenCalledWith('a@example.invalid',password);
+});

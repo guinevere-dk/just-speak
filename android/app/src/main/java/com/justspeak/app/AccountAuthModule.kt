@@ -19,9 +19,10 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.modules.core.DeviceEventManagerModule
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -66,7 +67,12 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
         user.getIdToken(true).addOnCompleteListener(executor) { task ->
           if (captured == generation && firebase.currentUser?.uid == user.uid && !invalidated && !pendingSignIn) {
             if (task.isSuccessful && allowed(user)) emit(identity(user))
-            else { firebase.signOut(); emit(null) }
+            else {
+              // A failed refresh revokes JS access, but a transient failure must
+              // not erase the SDK account. current() exposes a closed retry gate.
+              if (task.isSuccessful || invalidSession(task.exception)) firebase.signOut()
+              emit(null)
+            }
           }
         }
       }
@@ -107,6 +113,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     putString("issuer", "https://securetoken.google.com/$projectId")
     putString("subject", user.uid)
     putString("email", user.email)
+    putString("displayName", user.displayName)
     putBoolean("emailVerified", user.isEmailVerified)
     putArray("providers", Arguments.createArray().apply {
       user.providerData.map { it.providerId }.filter { it == "password" || it == "google.com" }.distinct().forEach { pushString(it) }
@@ -130,7 +137,9 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     pendingSignIn = true
     return sdk
   }
-  private fun errorCode(error: Exception?): String = when ((error as? FirebaseAuthException)?.errorCode) {
+  private fun invalidSession(error: Exception?): Boolean = (error as? FirebaseAuthException)?.errorCode in setOf(
+    "ERROR_USER_DISABLED", "ERROR_USER_NOT_FOUND", "ERROR_INVALID_USER_TOKEN", "ERROR_USER_TOKEN_EXPIRED")
+  private fun errorCode(error: Exception?): String = if (error is FirebaseNetworkException) "AUTH_NETWORK_ERROR" else when ((error as? FirebaseAuthException)?.errorCode) {
     "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL", "ERROR_EMAIL_ALREADY_IN_USE", "ERROR_CREDENTIAL_ALREADY_IN_USE", "ERROR_PROVIDER_ALREADY_LINKED" -> "AUTH_ACCOUNT_CONFLICT"
     "ERROR_REQUIRES_RECENT_LOGIN" -> "AUTH_REAUTH_REQUIRED"
     "ERROR_WEAK_PASSWORD" -> "AUTH_WEAK_PASSWORD"
@@ -175,7 +184,10 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     user.getIdToken(true).addOnCompleteListener(executor) { task ->
       if (captured != generation || sdk.currentUser?.uid != user.uid || pendingSignIn || invalidated) reject(promise, "AUTH_SESSION_STALE")
       else if (task.isSuccessful && allowed(user) && (!user.isEmailVerified || task.result?.claims?.get("email_verified")==true)) promise.resolve(identity(user))
-      else { sdk.signOut(); reject(promise, "AUTH_REQUIRED") }
+      else {
+        if (task.isSuccessful || invalidSession(task.exception)) { sdk.signOut(); reject(promise, "AUTH_REQUIRED") }
+        else reject(promise, errorCode(task.exception))
+      }
     }
   }
   @ReactMethod fun currentIdentity(promise:Promise)=onMain {
@@ -195,7 +207,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     } catch (_: Exception) { finishSignIn(sdk, captured, promise, false) }
   }
   @ReactMethod fun signUpEmail(email: String, password: String, promise: Promise) = onMain {
-    if (email.isBlank() || email.length > 320 || password.length < 8) { reject(promise, "AUTH_WEAK_PASSWORD"); return@onMain }
+    if (email.isBlank() || email.length > 320 || password.length < 8 || password.length > 128) { reject(promise, "AUTH_WEAK_PASSWORD"); return@onMain }
     val sdk = beginSignIn(promise) ?: return@onMain
     val captured = generation
     try {
@@ -256,9 +268,11 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     }
   }
   @ReactMethod fun signInGoogle(promise: Promise) = onMain { google(promise, false) }
-  @ReactMethod fun signInGoogleAuthorized(promise:Promise)=onMain {google(promise,false,true)}
+  // Legacy bridge name retained for existing JS clients. Explicit Google button
+  // login must allow choosing another account, including a first-time account.
+  @ReactMethod fun signInGoogleAuthorized(promise:Promise)=onMain {google(promise,false)}
   @ReactMethod fun linkGoogle(promise: Promise) = onMain { google(promise, true) }
-  private fun google(promise: Promise, link: Boolean, authorizedOnly:Boolean=false) {
+  private fun google(promise: Promise, link: Boolean) {
     val sdk = ready(promise) ?: return
     val original = sdk.currentUser
     if (link && (original == null || !original.isEmailVerified)) { reject(promise, "AUTH_EMAIL_UNVERIFIED"); return }
@@ -273,8 +287,7 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     val captured = generation
     val signal = CancellationSignal().also { googleCancellation = it }
     try {
-      val option = GetGoogleIdOption.Builder().setServerClientId(clientId)
-        .setFilterByAuthorizedAccounts(authorizedOnly).setAutoSelectEnabled(false).build()
+      val option = GetSignInWithGoogleOption.Builder(clientId).build()
       val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
       CredentialManager.create(activity).getCredentialAsync(activity, request, signal, executor,
         object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
@@ -312,7 +325,10 @@ class AccountAuthModule(private val context: ReactApplicationContext) : ReactCon
     user.getIdToken(forceRefresh).addOnCompleteListener(executor) { task ->
       if (captured != generation || sdk.currentUser?.uid != user.uid || pendingSignIn || invalidated) reject(promise, "AUTH_SESSION_STALE")
       else if (task.isSuccessful && task.result?.claims?.get("email_verified")==true && !task.result?.token.isNullOrBlank()) promise.resolve(task.result!!.token)
-      else { sdk.signOut(); reject(promise, "AUTH_REQUIRED") }
+      else {
+        if (task.isSuccessful || invalidSession(task.exception)) { sdk.signOut(); reject(promise, "AUTH_REQUIRED") }
+        else reject(promise, errorCode(task.exception))
+      }
     }
   }
   @ReactMethod fun signOut(promise: Promise) = onMain {

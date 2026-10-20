@@ -168,3 +168,25 @@ export function collectVocabulary(items: AnswerItem[]): VocabularyItem[] {
   }
   return [...entries.values()];
 }
+
+export type ReadingProgress={sessionId:string|null;completed:number;target:10;finished:boolean};
+export async function getReadingProgress(db:IDatabase,recordId:string,versionId:string):Promise<ReadingProgress>{
+ const scoped=getVaultLearning(db);if(scoped)return scoped.getReadingProgress(recordId,versionId);
+ const row=await db.getFirstAsync<{id:string;completed:number;status:string}>(`SELECT s.id,s.status,COUNT(a.id) completed FROM practice_sessions s
+ JOIN answer_practice_sessions o ON o.session_id=s.id LEFT JOIN practice_attempts a ON a.session_id=s.id
+ WHERE o.learning_record_id=? AND s.answer_version_id=? AND s.type='reading'
+ GROUP BY s.id ORDER BY CASE WHEN s.status IN('in_progress','paused') THEN 0 ELSE 1 END,s.updated_at DESC,s.id DESC LIMIT 1`,[recordId,versionId]);
+ if(row&&(!Number.isInteger(row.completed)||row.completed<0||row.completed>10))throw Error('PRACTICE_PROGRESS_INVALID');
+ return {sessionId:row?.id??null,completed:row?.completed??0,target:10,finished:row?.status==='completed'&&row.completed===10};
+}
+/** Explicit answer task selection; never makes an already answered family discoverable automatically. */
+export async function getAnswerTaskContext(db:IDatabase,userId:string,recordId:string):Promise<{family:import('../domain/types').QuestionFamily;variant:import('../domain/types').QuestionVariant;noteId:string;recordId:string}>{
+ const scoped=getVaultLearning(db,userId);if(scoped)return scoped.getAnswerTaskContext(recordId);
+ return db.withExclusiveTransactionAsync(async txn=>{
+  const row=await txn.getFirstAsync<{note_id:string;family_id:string;question_variant_id:string}>(`SELECT r.note_id,n.family_id,r.question_variant_id FROM question_learning_records r JOIN user_question_notes n ON n.id=r.note_id WHERE r.id=? AND n.user_id=?`,[recordId,userId]);
+  if(!row)throw Error('ANSWER_TASK_NOT_FOUND');
+  const family=await txn.getFirstAsync<import('../domain/types').QuestionFamily>('SELECT * FROM question_families WHERE id=?',[row.family_id]);
+  const variant=await txn.getFirstAsync<import('../domain/types').QuestionVariant>('SELECT * FROM question_variants WHERE id=? AND family_id=?',[row.question_variant_id,row.family_id]);
+  if(!family||!variant)throw Error('ANSWER_TASK_NOT_FOUND');return {family,variant,noteId:row.note_id,recordId};
+ });
+}

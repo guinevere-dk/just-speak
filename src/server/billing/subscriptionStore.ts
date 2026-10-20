@@ -1,3 +1,4 @@
+import {checkpointPrivateStore} from '../accounts/privateStoreCleanup';
 import Database from 'better-sqlite3';
 import { createCipheriv, createDecipheriv, randomBytes } from 'crypto';
 import { lstatSync, realpathSync } from 'fs';
@@ -162,5 +163,30 @@ export class SqliteSubscriptionStore {
       } catch { throw Error('BILLING_TOKEN_UNAVAILABLE'); }
     });
   }
+  /** Bounded server-memory inventory; never emits raw tokens to a client/log. */
+  pendingAcknowledgements(now:number,limit=16):{accountId:string;token:string;purchaseRef:string;periodKey:string}[]{
+    if(this.closed||!Number.isSafeInteger(now)||now<0||!Number.isSafeInteger(limit)||limit<1||limit>16)throw Error('BILLING_UNAVAILABLE');
+    const rows=this.db.prepare("SELECT account_id,purchase_ref,snapshot FROM billing_subscriptions WHERE bound=1 AND verified=1 AND json_extract(snapshot,'$.acknowledgementPending')=1 AND json_extract(snapshot,'$.eligible')=1 AND json_extract(snapshot,'$.expiresAtMs')>? ORDER BY json_extract(snapshot,'$.verifiedAtMs'),purchase_ref LIMIT ?").all(now,limit) as {account_id:string;purchase_ref:string;snapshot:string}[];
+    return rows.flatMap(row=>{
+      const value=JSON.parse(row.snapshot) as SubscriptionView;if(!value.allowancePeriodKey)return [];
+      const token=this.tokensForAccount(row.account_id).find(token=>purchaseReference(token)===row.purchase_ref);
+      if(!token)throw Error('BILLING_UNAVAILABLE');return [{accountId:row.account_id,token,purchaseRef:row.purchase_ref,periodKey:value.allowancePeriodKey}];
+    });
+  }
+  /** Capacity inventory only: latest provider-verified, unexpired paid owners.
+   * A transient re-verification flag/logout does not erase a paid subscription.
+   * This snapshot NEVER authorizes a dispatch or grants an allowance. */
+  activePaidAccountCount(now:number,productId:string,basePlanId:string):number {
+    if(this.closed||!Number.isSafeInteger(now)||now<0||!productId||!basePlanId)throw Error('BILLING_UNAVAILABLE');
+    const row=this.db.prepare(`SELECT COUNT(DISTINCT account_id) n FROM billing_subscriptions WHERE bound=1
+      AND json_extract(snapshot,'$.eligible')=1
+      AND json_extract(snapshot,'$.state') IN('active','canceled','grace')
+      AND json_extract(snapshot,'$.expiresAtMs')>?
+      AND json_extract(snapshot,'$.verifiedAtMs')<=?
+      AND json_extract(snapshot,'$.productId')=? AND json_extract(snapshot,'$.basePlanId')=?`).get(now,now,productId,basePlanId) as {n:number};
+    if(!Number.isSafeInteger(row.n)||row.n<0)throw Error('BILLING_UNAVAILABLE');return row.n;
+  }
+  hasAccountRecords(accountId:string){if(!/^[A-Za-z0-9_:-]{1,160}$/.test(accountId))throw Error('ACCOUNT_REQUIRED');return !!this.db.prepare('SELECT 1 FROM billing_subscriptions WHERE account_id=? LIMIT 1').get(accountId);}
+  deleteEmptyAccount(accountId:string){if(this.hasAccountRecords(accountId))throw Error('ACCOUNT_DELETION_RETENTION_REVIEW_REQUIRED');this.db.prepare('DELETE FROM billing_accounts WHERE account_id=?').run(accountId);checkpointPrivateStore(this.db);}
   close() { if (!this.closed) { this.closed = true; this.db.close(); this.key.fill(0); } }
 }

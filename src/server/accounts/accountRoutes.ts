@@ -1,14 +1,19 @@
+import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS} from '../../config/adminMonitor';
+import type {AdminMonitor} from '../admin/adminMonitor';
+import {AI_REPORT_PATH,captureAiReport} from '../../config/aiSafety';
+import type {SqliteAiReports} from './aiReports';
 import type { IncomingMessage, ServerResponse } from 'http';
 import { GatewayError } from '../../ai/contracts/gatewayError';
 import { readBoundedBody } from '../betaRequest';
 import { AccountSessionService } from './accountSessionService';
 import type {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 
-export const ACCOUNT_ROUTE_PATHS = ['/api/v1/account/challenge', '/api/v1/account/session', '/api/v1/account/status', '/api/v1/account/logout','/api/v1/account/service/status','/api/v1/account/service/consent'] as const;
+import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
+export const ACCOUNT_ROUTE_PATHS = [ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,AI_REPORT_PATH, '/api/v1/account/challenge', '/api/v1/account/session', '/api/v1/account/status', '/api/v1/account/logout','/api/v1/account/service/status','/api/v1/account/service/consent','/api/v1/account/service/age','/api/v1/account/deletion/request','/api/v1/account/deletion/status'] as const;
 export function isAccountRoute(path: string): boolean { return (ACCOUNT_ROUTE_PATHS as readonly string[]).includes(path); }
 /** Gateway enforces existing readiness, install authentication, rate and
  * concurrency admission before invoking this optional mounted handler. */
-export function createAccountRouteHandler(service: AccountSessionService,participation?:SqliteAccountServiceParticipation) {
+export function createAccountRouteHandler(service: AccountSessionService,participation?:SqliteAccountServiceParticipation,deletions?:SqliteAccountDeletionRequests,reports?:SqliteAiReports,monitor?:AdminMonitor) {
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const send = (status: number, value: unknown) => {
       if (res.destroyed || res.writableEnded) return;
@@ -22,11 +27,32 @@ export function createAccountRouteHandler(service: AccountSessionService,partici
     let timer: ReturnType<typeof setTimeout> | undefined;
     let timeoutReject: ((error: GatewayError) => void) | undefined;
     try {
-      if(req.url==='/api/v1/account/service/status'||req.url==='/api/v1/account/service/consent'){
-        if(!participation)throw new GatewayError('SERVICE_NOT_READY');
-        const status=req.url.endsWith('/status');
+      if(req.url===ADMIN_MONITOR_ACCESS||req.url===ADMIN_MONITOR_STATUS){
+        if(!monitor)throw new GatewayError('SERVICE_NOT_READY');
+        if(req.method!=='GET'||req.headers['content-encoding']||Number(req.headers['content-length']??0)!==0||req.headers['transfer-encoding'])throw new GatewayError('INVALID_REQUEST');
+        const session=req.headers['x-verory-account-session'],token=req.headers['x-verory-firebase-token'];
+        if(typeof session!=='string'||typeof token!=='string'||token.length>8192)throw new GatewayError('AUTH_REQUIRED');
+        const timeout=new Promise<never>((_,reject)=>{timeoutReject=reject;});
+        timer=setTimeout(()=>{cancel();timeoutReject!(new GatewayError('REQUEST_TIMEOUT'));},10000);
+        const authenticating=service.authenticate(req.headers.authorization,session,token,controller.signal);
+        void authenticating.then(a=>{if(controller.signal.aborted)a.dispose();},()=>{});
+        const authority=await Promise.race([authenticating,timeout]);
+        try{
+          authority.assertCurrent();const admin=monitor.isAdmin(authority.principal);
+          if(req.url===ADMIN_MONITOR_ACCESS){send(200,{admin});return;}
+          if(!admin){send(403,{error_code:'NOT_FOUND'});return;}
+          const view=await Promise.race([monitor.read(),timeout]);
+          if(!await Promise.race([authority.revalidate(),timeout]))throw new GatewayError('AUTH_INVALID');
+          authority.assertCurrent();if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');send(200,view);return;
+        }finally{authority.dispose();}
+      }
+      const report=req.url===AI_REPORT_PATH;
+      const deletion=req.url==='/api/v1/account/deletion/status'||req.url==='/api/v1/account/deletion/request';
+      if(report||deletion||req.url==='/api/v1/account/service/status'||req.url==='/api/v1/account/service/consent'||req.url==='/api/v1/account/service/age'){
+        if(report?!reports:deletion?!deletions:!participation)throw new GatewayError('SERVICE_NOT_READY');
+        const status=req.url!.endsWith('/status'),limit=report?12000:1024;
         if(req.method!==(status?'GET':'POST')||req.headers['content-encoding'])throw new GatewayError('INVALID_REQUEST');
-        if(!status&&req.headers['content-length']&&Number(req.headers['content-length'])>1024)throw new GatewayError('REQUEST_TOO_LARGE');
+        if(!status&&req.headers['content-length']&&Number(req.headers['content-length'])>limit)throw new GatewayError('REQUEST_TOO_LARGE');
         const session=req.headers['x-verory-account-session'],token=req.headers['x-verory-firebase-token'];
         if(typeof session!=='string'||typeof token!=='string'||token.length>8192)throw new GatewayError('AUTH_REQUIRED');
         const timeout=new Promise<never>((_,reject)=>{timeoutReject=reject;});
@@ -34,14 +60,25 @@ export function createAccountRouteHandler(service: AccountSessionService,partici
         const authority=await Promise.race([service.authenticate(req.headers.authorization,session,token,controller.signal),timeout]);
         try{
           if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');
-          if(status){authority.assertCurrent();send(200,participation.status(authority.principal));return;}
+          if(status){authority.assertCurrent();send(200,deletion?{request:deletions!.status(authority.principal)}:participation!.status(authority.principal));return;}
           if(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']||''))throw new GatewayError('INVALID_REQUEST');
           if(req.headers.expect?.toLowerCase()==='100-continue')res.writeContinue();
-          const bytes=await Promise.race([readBoundedBody(req,1024,10000),timeout]);
+          const bytes=await Promise.race([readBoundedBody(req,limit,10000),timeout]);
           let body:any;try{body=JSON.parse(bytes.toString('utf8'));}catch{throw new GatewayError('INVALID_REQUEST');}
-          if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='accepted,terms_version')throw new GatewayError('INVALID_REQUEST');
+          if(report){let value;try{value=captureAiReport(body);}catch{throw new GatewayError('INVALID_REQUEST');}authority.assertCurrent();if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');send(202,reports!.receive(authority.principal.account.identity.accountId,value));return;}
+          if(deletion){
+            if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).join(',')!=='confirmed'||body.confirmed!==true)throw new GatewayError('INVALID_REQUEST');
+            authority.assertCurrent();if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');
+            send(202,{request:deletions!.request(authority.principal)});return;
+          }
+          if(req.url==='/api/v1/account/service/age'){
+            if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='age_declaration,confirmed,expected_recorded_at_ms,terms_version')throw new GatewayError('INVALID_REQUEST');
+            authority.assertCurrent();if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');
+            send(200,participation!.updateAge(authority.principal,body.terms_version,body.expected_recorded_at_ms,body.confirmed,body.age_declaration));return;
+          }
+          if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='accepted,age_declaration,terms_version')throw new GatewayError('INVALID_REQUEST');
           authority.assertCurrent();if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');
-          send(200,participation.accept(authority.principal,body.terms_version,body.accepted));return;
+          send(200,participation!.accept(authority.principal,body.terms_version,body.accepted,body.age_declaration));return;
         }finally{authority.dispose();}
       }
       if (req.method !== 'POST' || !isAccountRoute(req.url || '') || req.headers['content-encoding'] ||

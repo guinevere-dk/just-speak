@@ -49,7 +49,7 @@ test('canonical learner vocabulary is fixed and recall naming does not drift', (
     practiceScript: '연습 대본',
     tenReads: '10번 읽기',
     recallSpeaking: '대본 없이 다시 말하기',
-    aiFeedback: 'AI 피드백',
+    aiFeedback: '피드백',
   });
   expect(productUiSource).not.toContain('대본 숨기고 다시 말하기');
 });

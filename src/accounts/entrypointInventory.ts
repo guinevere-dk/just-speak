@@ -23,7 +23,9 @@ export const VAULT_ENTRYPOINT_INVENTORY:Record<string,Record<string,Target>>={
     getSelectedAnswerScript:'getSelectedAnswerScript',getDefaultPracticeScript:'getDefaultPracticeScript',selectAnswerScript:'selectAnswerScript',
     addAnswerScript:'addAnswerScript',getAnswerAttempts:'getAnswerAttempts',saveAnswerPractice:'saveAnswerPractice',
     getLearningExpressions:'pure',structuredExpressions:'pure',collectVocabulary:'pure',
+    getReadingProgress:'getReadingProgress',getAnswerTaskContext:'getAnswerTaskContext',
   },
+  'src/data/localSpokenAnswer.ts':{persistLocalSpokenAnswer:'blocked_admin'},
   'src/data/topicPreferences.ts':{saveTopicPreferences:'saveTopicPreferences',loadTopicPreferences:'loadTopicPreferences'},
   'src/data/questionDiscovery.ts':{getSubmittedQuestions:'getSubmittedQuestions'},
   'src/services/feedbackRevealService.ts':{

@@ -25,6 +25,6 @@ test('connection canary refuses purchase UI/store initialization even when a cal
 });
 test('canary consent describes connection verification without offering AI dispatch or real purchase',()=>{
   expect(accountConnectionCopy(true).accept).toBe('확인하고 계정 연결 검증하기');
-  expect(accountConnectionCopy(true).notice).toContain('새 AI 피드백·결제·구매 복원은 실행하지 않아요');
+  expect(accountConnectionCopy(true).notice).toContain('새 피드백·결제·구매 복원은 실행하지 않아요');
   expect(accountConnectionCopy(false).accept).toBe('확인하고 계정 AI 이용하기');
 });

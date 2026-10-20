@@ -33,7 +33,7 @@ react {
 
     /* Variants */
     // Bundle JS in debug build for offline standalone operation without Metro
-    debuggableVariants = []
+    debuggableVariants = ['devLocal']
 
     /* Bundling */
     //   A list containing the node command and its flags. Default is just 'node'.
@@ -100,8 +100,8 @@ android {
         applicationId 'com.justspeak.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 32
-        versionName "1.0.0-beta.5-dev.canary.1"
+        versionCode 72
+        versionName "1.0.3"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
@@ -148,6 +148,7 @@ android {
 apply from: "internal-play-canary.gradle"
 apply from: "firebase-client-config.gradle"
 apply from: "transfer-workspace.gradle"
+apply from: "local-fast-development.gradle"
 
 // Apply static values from `gradle.properties` to the `android.packagingOptions`
 // Accepts values in comma delimited lists, example:
@@ -174,6 +175,7 @@ dependencies {
     implementation("com.facebook.react:react-android")
     implementation("com.android.billingclient:billing:9.1.0")
     implementation("com.google.android.play:integrity:1.6.0")
+    implementation("com.google.android.play:app-update:2.1.0")
     // Auth remains unavailable without explicit verified owner configuration.
     // Versions pinned from Firebase's official Android setup documentation.
     implementation(platform("com.google.firebase:firebase-bom:34.7.0"))

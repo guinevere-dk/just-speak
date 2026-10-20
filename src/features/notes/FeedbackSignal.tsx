@@ -1,3 +1,4 @@
+import {qualityConsentStatusCopy} from '../../config/qualitySignal';
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AnswerGenerationOutput } from '../../ai/contracts';
@@ -79,8 +80,8 @@ export function FeedbackSignal({db,userId,recordId,answer}:{db:IDatabase;userId:
     } catch { setMessage('의견을 저장하지 못했어요. 학습 기록은 그대로예요.'); }
     finally{setBusy(false);}
   };
-  const allow=async()=>{if(busy)return;setBusy(true);try{await setQualityConsent(db,userId,true,false,'allowed');setShowConsent(false);void uploadQualityCaseIfConsented(db,userId,recordId);}finally{setBusy(false);}};
-  const later=async()=>{if(busy)return;setBusy(true);try{await dismissQualityConsentPrompt(db,userId);setShowConsent(false);}finally{setBusy(false);}};
+  const allow=async()=>{if(busy)return;setBusy(true);try{const consent=await setQualityConsent(db,userId,true,false,'allowed');setMessage(qualityConsentStatusCopy(consent));setShowConsent(false);void uploadQualityCaseIfConsented(db,userId,recordId).catch(()=>{});}catch{setMessage('선택을 저장하지 못했어요. 학습 기록은 그대로예요.');}finally{setBusy(false);}};
+  const later=async()=>{if(busy)return;setBusy(true);try{await dismissQualityConsentPrompt(db,userId);setShowConsent(false);}catch{setMessage('선택을 저장하지 못했어요. 학습 기록은 그대로예요.');}finally{setBusy(false);}};
   const saved=hydrated&&vote!==null&&!editing;
   const accessibilitySummary=vote===true?'피드백 도움됐어요. 피드백 바꾸기.':
     `피드백 아쉬워요.${reason?` 이유: ${QUALITY_SIGNAL_REASONS[reason]}.`:''} 피드백 바꾸기.`;
@@ -100,8 +101,8 @@ export function FeedbackSignal({db,userId,recordId,answer}:{db:IDatabase;userId:
     </>}
     {message?<Text style={ui.muted} accessibilityLiveRegion="polite">{message}</Text>:null}
     {showConsent?<View style={styles.consentCard} testID="quality-first-use-consent">
-      <Text style={ui.heading}>VERORY 개선에 도움을 주시겠어요?</Text>
-      <Text style={ui.muted}>질문·전사·AI 피드백·평가를 비식별화하여 피드백 품질 개선에 활용할 수 있어요. 선택 사항이며 나중에 설정에서 바꿀 수 있어요.</Text>
+      <Text style={ui.heading}>매일 오픽 개선에 도움을 주시겠어요?</Text>
+      <Text style={ui.muted}>질문·전사·피드백·평가 사본을 품질 개선에 활용할 수 있어요. 내용에 개인정보가 남을 수 있습니다. 선택 사항이며 나중에 설정에서 바꿀 수 있어요. 연결된 베타의 평가 사본은 기본 180일 보관하며 서버가 철회를 확인하면 정리합니다.</Text>
       <View style={styles.actions}><ActionButton label="나중에" variant="quiet" disabled={busy} onPress={()=>void later()} /><ActionButton label="허용" variant="primary" disabled={busy} onPress={()=>void allow()} /></View>
     </View>:null}
     <Modal visible={reasonPicker} transparent animationType="fade" onRequestClose={()=>setReasonPicker(false)}>

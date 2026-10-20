@@ -28,7 +28,8 @@ test('expiry updates secure credential status and uses learner-facing error', as
 });
 test('manual code component is guarded by intentional developer entry; APK contains verified HTTPS filter only', () => {
   const settings = fs.readFileSync('src/features/settings/SettingsScreen.tsx', 'utf8');
-  expect(settings).toContain('developerTools ?'); expect(settings.indexOf('<BetaAccessSection')).toBeGreaterThan(settings.indexOf('developerTools ?'));
+  const guard=/developerTools\s*&&\s*!localOnly\s*\?/.exec(settings);
+  expect(guard).not.toBeNull();expect(settings.indexOf('<BetaAccessSection')).toBeGreaterThan(guard!.index);
   const manifest = fs.readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
   expect(manifest).toContain('android:autoVerify="true"'); expect(manifest).toContain('android:path="/activate"');
   expect(manifest).not.toContain('android:scheme="justspeak"');

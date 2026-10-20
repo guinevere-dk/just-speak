@@ -1,0 +1,54 @@
+import type {ProviderCosts} from '../../config/adminMonitor';
+const DAY=86400000;
+export function utcMonthStart(now:number){const d=new Date(now);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);}
+/** Billing read only. Fixed vendor origin, explicit project, no model calls, no raw error/body logs. */
+export class OpenAiCosts {
+ private pending:Promise<ProviderCosts>|null=null;private cached:ProviderCosts|null=null;private attemptedAt:number|null=null;
+ constructor(private readonly config:{key:string;projectId:string;fetch?:typeof fetch;now?:()=>number;load?:()=>ProviderCosts|null;save?:(v:ProviderCosts)=>void}|null,private readonly now=Date.now){
+  if(config&&(!/^sk-admin-[A-Za-z0-9_-]{8,512}$/.test(config.key)||!/^proj_[A-Za-z0-9_-]{1,128}$/.test(config.projectId)))throw Error('OPERATIONS_COST_CONFIG_INVALID');
+ }
+ async read():Promise<ProviderCosts>{
+  const now=(this.config?.now??this.now)(),start=utcMonthStart(now),empty=(status:ProviderCosts['status']):ProviderCosts=>({status,currency:'usd',periodStartMs:start,periodEndMs:now,syncedAtMs:null,total:null,days:[]});
+  if(!this.config)return empty('unconfigured');
+  if(now-start<1000)return empty('unavailable');
+  if(this.pending)return this.pending;
+  if(!this.cached){try{this.cached=this.config.load?.()??null;}catch{/* Corrupt cache is not a zero balance. */}}
+  if(this.cached&&(this.cached.periodStartMs!==start||this.cached.syncedAtMs===null||this.cached.syncedAtMs>now))this.cached=null;
+  if(this.cached&&now-this.cached.syncedAtMs!<15*60000)return {...this.cached,days:this.cached.days.map(d=>({...d}))};
+  if(this.attemptedAt!==null&&now>=this.attemptedAt&&now-this.attemptedAt<60000)return this.cached?{...this.cached,status:'stale',days:this.cached.days.map(d=>({...d}))}:empty('unavailable');
+  this.attemptedAt=now;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+  const work=(async()=>{
+   try{
+    const fetcher=this.config!.fetch??fetch,totals=new Map<string,number>(),cursors=new Set<string>();let page:string|undefined;
+    for(let index=0;index<4;index++){
+     const url=new URL('https://api.openai.com/v1/organization/costs');
+     url.searchParams.set('start_time',String(start/1000));url.searchParams.set('end_time',String(Math.floor(now/1000)));url.searchParams.set('bucket_width','1d');url.searchParams.set('limit','31');
+     url.searchParams.append('project_ids',this.config!.projectId);url.searchParams.append('group_by','project_id');url.searchParams.append('group_by','line_item');if(page)url.searchParams.set('page',page);
+     const response=await fetcher(url.toString(),{method:'GET',headers:{Authorization:'Bearer '+this.config!.key},signal:controller.signal,redirect:'error'});
+     if(!response.ok||Number(response.headers.get('content-length')??0)>1048576)throw Error('COSTS_UNAVAILABLE');
+     const reader=response.body?.getReader();if(!reader)throw Error('COSTS_UNAVAILABLE');const chunks:Uint8Array[]=[];let size=0;
+     try{for(;;){const part=await reader.read();if(part.done)break;size+=part.value.length;if(size>1048576){await reader.cancel();throw Error('COSTS_UNAVAILABLE');}chunks.push(part.value);}}finally{reader.releaseLock();}
+     const raw=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+     if(raw?.object!=='page'||!Array.isArray(raw.data)||raw.data.length>31||typeof raw.has_more!=='boolean')throw Error('COSTS_UNAVAILABLE');
+     for(const bucket of raw.data){
+      if(bucket?.object!=='bucket'||!Number.isSafeInteger(bucket.start_time)||bucket.start_time*1000<start||bucket.start_time*1000>now||bucket.start_time*1000%DAY!==0||!Number.isSafeInteger(bucket.end_time)||bucket.end_time<=bucket.start_time||bucket.end_time>bucket.start_time+86400||!Array.isArray(bucket.results)||bucket.results.length>1000)throw Error('COSTS_UNAVAILABLE');
+      const date=new Date(bucket.start_time*1000).toISOString().slice(0,10);let nano=0;
+      if(totals.has(date))throw Error('COSTS_UNAVAILABLE');
+      for(const row of bucket.results){const amount=row?.amount;if(row?.object!=='organization.costs.result'||row.project_id!==this.config!.projectId||amount?.currency!=='usd'||typeof amount.value!=='number'||!Number.isFinite(amount.value)||Math.abs(amount.value)>1e6)throw Error('COSTS_UNAVAILABLE');nano+=Math.round(amount.value*1e9);if(!Number.isSafeInteger(nano))throw Error('COSTS_UNAVAILABLE');}
+      totals.set(date,nano);
+     }
+     if(!raw.has_more){
+      const days=[...totals].sort(([a],[b])=>a.localeCompare(b)).map(([dateUtc,nano])=>({dateUtc,amount:nano/1e9}));const nano=[...totals.values()].reduce((a,b)=>a+b,0);if(!Number.isSafeInteger(nano)||Math.abs(nano)>1e15)throw Error('COSTS_UNAVAILABLE');
+      const result:ProviderCosts={status:'available',currency:'usd',periodStartMs:start,periodEndMs:Math.max(start+1,now),syncedAtMs:now,total:nano/1e9,days};
+      this.config!.save?.(result);this.cached=result;return {...result,days:days.map(d=>({...d}))};
+     }
+     if(typeof raw.next_page!=='string'||!raw.next_page||raw.next_page.length>512||cursors.has(raw.next_page))throw Error('COSTS_UNAVAILABLE');page=raw.next_page;cursors.add(raw.next_page);
+    }
+    throw Error('COSTS_UNAVAILABLE');
+   }catch{return this.cached?{...this.cached,status:'stale' as const,days:this.cached.days.map(d=>({...d}))}:empty('unavailable');}
+   finally{clearTimeout(timer);}
+  })();this.pending=work;
+  try{return await work;}finally{if(this.pending===work)this.pending=null;}
+ }
+}

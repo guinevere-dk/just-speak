@@ -4,6 +4,9 @@ param(
     [ValidateSet('Build','VerifyConfig')][string]$Mode = 'Build',
     [switch]$InternalPlayCanary,
     [switch]$TransferWorkspace,
+    [switch]$AccountVerificationClient,
+    [switch]$AccountAiVerification,
+    [switch]$AccountBilling,
     [int]$InternalVersionCode = 0,
     [string]$FirebaseConfigFile,
     [string]$NativeBuildStagingDirectory,
@@ -20,6 +23,11 @@ $names = @('PLAY_UPLOAD_SIGNING_STORE_FILE','PLAY_UPLOAD_SIGNING_STORE_PASSWORD'
     'EXPO_NO_DOTENV','EXPO_OFFLINE','EXPO_NO_TELEMETRY','GRADLE_USER_HOME')
 foreach ($name in $names) { $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 try {
+    if ($AccountBilling -and (!$AccountVerificationClient -or !$AccountAiVerification)) { throw 'Billing requires a signed AI account client.' }
+    if ($AccountAiVerification -and !$AccountVerificationClient) { throw 'AI verification requires the signed dedicated verification client.' }
+    if ($AccountVerificationClient -and (!$InternalPlayCanary -or !$TransferWorkspace -or $Mode -ne 'Build')) {
+        throw 'Verification client requires an isolated internal transfer build.'
+    }
     if ($TransferWorkspace -and (!$InternalPlayCanary -or $Mode -ne 'Build')) {
         throw 'Transfer workspace requires an isolated internal Play build.'
     }
@@ -29,6 +37,22 @@ try {
         ($InternalVersionCode -lt 1 -or $InternalVersionCode -gt 2100000000 -or !$FirebaseConfigFile)) -or
         (!$InternalPlayCanary -and ($InternalVersionCode -ne 0 -or $FirebaseConfigFile)))) {
         throw 'Internal Play version/configuration required.'
+    }
+    # A shipped verification client must have one coherent version in every
+    # source; reject stale JS/Expo metadata before reading signing credentials.
+    if ($AccountVerificationClient) {
+        $expo = (Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'app.json') | ConvertFrom-Json).expo
+        $versionSource = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'src\config\appVersion.ts')
+        $gradleSource = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'android\app\build.gradle')
+        $sourceName = [regex]::Match($versionSource, "APP_VERSION = '([^']+)'").Groups[1].Value
+        $sourceCode = [regex]::Match($versionSource, 'ANDROID_VERSION_CODE = (\d+)').Groups[1].Value
+        $gradleName = [regex]::Match($gradleSource, 'versionName\s+"([^"]+)"').Groups[1].Value
+        $gradleCode = [regex]::Match($gradleSource, 'versionCode\s+(\d+)').Groups[1].Value
+        if ($expo.version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or $expo.version -cne $sourceName -or
+            $expo.version -cne $gradleName -or [string]$expo.android.versionCode -ne [string]$InternalVersionCode -or
+            $sourceCode -ne [string]$InternalVersionCode -or $gradleCode -ne [string]$InternalVersionCode) {
+            throw 'Release version metadata must agree with the Console-checked code.'
+        }
     }
     $repoPath = [IO.Path]::GetFullPath($repoRoot).TrimEnd('\','/') + [IO.Path]::DirectorySeparatorChar
     foreach ($path in @($KeystorePath, $CredentialPath)) {
@@ -60,12 +84,22 @@ try {
             ('-PveroryFirebaseConfigFile=' + $FirebaseConfigFile))
     }
     if ($TransferWorkspace) { $gradleArguments += '-PveroryInternalPlayTransferWorkspace=true' }
+    if ($AccountVerificationClient) { $gradleArguments += '-PveroryInternalPlayAccountVerificationClient=true' }
+    if ($AccountAiVerification) { $gradleArguments += '-PveroryInternalPlayAccountAiVerification=true' }
+    if ($AccountBilling) { $gradleArguments += '-PveroryInternalPlayAccountBilling=true' }
     if ($NativeBuildStagingDirectory) { $gradleArguments += '-PveroryNativeBuildStagingDirectory=' + $NativeBuildStagingDirectory }
     if ($ReactNativeArchitectures) { $gradleArguments += '-PreactNativeArchitectures=' + $ReactNativeArchitectures }
-    $buildOutput = & (Join-Path $repoRoot 'android\gradlew.bat') @gradleArguments 2>&1
-    $buildExit = $LASTEXITCODE
+    # Windows PowerShell 5 treats native stderr as RemoteException under Stop.
+    # Capture both streams first, redact, and judge only the real exit code.
+    $taskNativeErrorPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $buildOutput = & (Join-Path $repoRoot 'android\gradlew.bat') @gradleArguments 2>&1
+        $buildExit = $LASTEXITCODE
+    } finally { $ErrorActionPreference = $taskNativeErrorPreference }
+
     $safeLog = (($buildOutput | ForEach-Object { [string]$_ }) -join [Environment]::NewLine).Replace($plain, '[REDACTED]')
-    $logDir = Join-Path $repoRoot $(if ($TransferWorkspace) { '.local-beta\internal-play-transfer\signed' } elseif ($InternalPlayCanary) { '.local-beta\internal-play-canary\signed' } else { '.local-beta\09b-a\play-aab' })
+    $logDir = Join-Path $repoRoot $(if ($AccountVerificationClient) { '.local-beta\verification-client-20261017\signed' } elseif ($TransferWorkspace) { '.local-beta\internal-play-transfer\signed' } elseif ($InternalPlayCanary) { '.local-beta\internal-play-canary\signed' } else { '.local-beta\09b-a\play-aab' })
     New-Item -ItemType Directory -Force -Path $logDir | Out-Null
     [IO.File]::WriteAllText((Join-Path $logDir 'gradle-redacted.log'), $safeLog)
     if ($buildExit -ne 0) { throw 'Play bundle build rejected.' }
@@ -104,7 +138,7 @@ try {
     $gradleText = Get-Content -Raw -LiteralPath (Join-Path $repoRoot 'android\app\build.gradle')
     $expectedCode = [regex]::Match($gradleText, 'versionCode\s+(\d+)').Groups[1].Value
     $expectedVersion = [regex]::Match($gradleText, 'versionName\s+"([^"]+)"').Groups[1].Value
-    if ($InternalPlayCanary) { $expectedCode = [string]$InternalVersionCode; $expectedVersion += '.internal-play.canary' }
+    if ($InternalPlayCanary) { $expectedCode = [string]$InternalVersionCode; if (!$AccountVerificationClient) { $expectedVersion += '.internal-play.canary' } }
     if ($package -ne $policy.applicationId -or $versionCode -ne $expectedCode -or $versionName -ne $expectedVersion -or
         $manifest -match 'android:debuggable="true"') {
         throw 'Bundle package, version, or debuggable state mismatch.'
@@ -120,6 +154,9 @@ try {
         debuggable = $false
         internalPlayCanary = [bool]$InternalPlayCanary
         transferWorkspace = [bool]$TransferWorkspace
+        accountVerificationClient = [bool]$AccountVerificationClient
+        accountAiVerification = [bool]$AccountAiVerification
+        accountBilling = [bool]$AccountBilling
         consoleVersionConflictVerifiedByThisScript = $false
         sourceRevision = (& git -C $repoRoot rev-parse HEAD)
     }

@@ -1,3 +1,4 @@
+import type {SubscriptionSales} from './subscriptionSales';
 import {createHash} from 'crypto';
 import type {IncomingMessage,ServerResponse} from 'http';
 import {OAuth2Client} from 'google-auth-library';
@@ -48,7 +49,7 @@ export interface VoidedPurchaseReader {listVoidedPurchases(startMs:number,endMs:
  * It withholds a known purchase, publishes freshly queried source metadata and revokes confirmed orders.
  * A subsequent authenticated account request reconciles eligible benefits. */
 export class BillingLifecycleProcessor {
-  constructor(private readonly deps:{policy:SubscriptionPolicy;publisher:PlayPublisher;voided:VoidedPurchaseReader;subscriptions:SqliteSubscriptionStore;allowances:SqliteAllowanceLedger;
+  constructor(private readonly deps:{sales?:SubscriptionSales;policy:SubscriptionPolicy;publisher:PlayPublisher;voided:VoidedPurchaseReader;subscriptions:SqliteSubscriptionStore;allowances:SqliteAllowanceLedger;
     bindingForAccount(accountId:string):string;now?:()=>number}){}
   private active(signal?:AbortSignal){if(signal?.aborted)throw Error('RTDN_RETRY');}
   async process(n:PlayNotification,signal?:AbortSignal){
@@ -73,8 +74,27 @@ export class BillingLifecycleProcessor {
     const raw=await this.deps.publisher.getSubscription(n.token);this.active(signal);
     const snapshot=verifySubscriptionResponse(raw,n.token,binding,this.deps.policy,(this.deps.now??Date.now)());
     if(!this.deps.subscriptions.publish(ticket,n.token,binding,snapshot))throw Error('RTDN_RETRY');
-    if(!this.deps.subscriptions.reconcile(ticket,()=>{this.active(signal);if(snapshot.state==='revoked')this.deps.allowances.revokePurchase(snapshot.purchaseRef);return undefined;}))throw Error('RTDN_RETRY');
+    if(!this.deps.subscriptions.reconcile(ticket,()=>{this.active(signal);this.deps.sales?.record(owner,snapshot);if(snapshot.state==='revoked')this.deps.allowances.revokePurchase(snapshot.purchaseRef);return undefined;}))throw Error('RTDN_RETRY');
+    // Only a durably delivered SAME purchase period can be acknowledged while
+    // the app is closed. Pending/new unknown purchases need authenticated delivery.
+    if(snapshot.eligible&&snapshot.acknowledgementPending&&snapshot.allowancePeriodKey
+      &&this.deps.allowances.hasDeliveredPurchase(owner,snapshot.purchaseRef,snapshot.allowancePeriodKey)){
+      this.active(signal);if(!this.deps.subscriptions.verified(ticket)||this.deps.bindingForAccount(owner)!==binding)throw Error('RTDN_RETRY');
+      await this.deps.publisher.acknowledgeSubscription(snapshot.productId,n.token);this.active(signal);
+      if(this.deps.bindingForAccount(owner)!==binding||!this.deps.subscriptions.verified(ticket))throw Error('RTDN_RETRY');
+      this.deps.subscriptions.acknowledged(ticket);
+    }
   }
+  async retryAcknowledgements(signal?:AbortSignal){
+    const rows=this.deps.subscriptions.pendingAcknowledgements((this.deps.now??Date.now)());let failed=false;
+    for(const row of rows){
+      this.active(signal);
+      if(!this.deps.allowances.hasDeliveredPurchase(row.accountId,row.purchaseRef,row.periodKey))continue;
+      try{await this.process({kind:'subscription',token:row.token},signal);}catch{failed=true;}
+    }
+    this.active(signal);if(failed)throw Error('RTDN_RETRY');
+  }
+
 }
 export function createBillingNotificationHandler(deps:{subscription:string;authenticate:{verify(header:string|undefined):Promise<void>};processor:BillingLifecycleProcessor;now?:()=>number}){
   if(!/^projects\/[a-z0-9-]+\/subscriptions\/[A-Za-z0-9_.~-]+$/.test(deps.subscription))throw Error('RTDN_CONFIGURATION_REQUIRED');

@@ -16,7 +16,7 @@ export const ACCOUNT_COMMERCE_ENABLED=false;
 export type AccountServerEndpoint=Omit<ServerAccountClientDependencies,'getIdToken'>&{readonly mode?:'connection-canary'};
 export function accountConnectionCopy(canary:boolean){return canary?{
   accept:'확인하고 계정 연결 검증하기',
-  notice:'계정 연결·동의·무료 횟수 표시를 확인하는 테스트예요. 새 AI 피드백·결제·구매 복원은 실행하지 않아요. 저장된 기록의 연습은 계속 무료예요.'
+  notice:'계정 연결·동의·무료 횟수 표시를 확인하는 테스트예요. 새 피드백·결제·구매 복원은 실행하지 않아요. 저장된 기록의 연습은 계속 무료예요.'
 }:{accept:'확인하고 계정 AI 이용하기',notice:'동의하지 않아도 저장된 기록은 유지됩니다. 계정 AI와 구독은 이용 안내 확인 후 사용할 수 있어요.'};}
 export function AccountCommerceSection({controller,state,render,serverEndpoint,billingEnabled=ACCOUNT_COMMERCE_ENABLED}:{controller:VaultAccountController;state:AccountViewState;serverEndpoint?:AccountServerEndpoint;billingEnabled?:boolean;render?:(section:React.ReactNode)=>React.ReactNode}){
   const canary=serverEndpoint?.mode==='connection-canary',canPurchase=billingEnabled&&!canary,connectionCopy=accountConnectionCopy(canary);

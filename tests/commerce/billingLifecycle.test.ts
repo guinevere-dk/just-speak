@@ -81,3 +81,22 @@ test('official OIDC adapter requires exact signed Google audience/email/expiry; 
   await expect(new GooglePubSubPushAuthenticator(audience,email,{verifyIdToken} as any,()=>now).verify('Bearer fixture-token')).resolves.toBeUndefined();
   expect(()=>parsePlayNotification(envelope({testNotification:{version:'1.0'}},'fixture',{eventTimeMillis:'99999999'}),subscription,now)).toThrow();
 });
+
+
+test('ACK retry survives app closure/store reopen and only acknowledges an already delivered exact period without another grant',async()=>{
+ publisher.acknowledgeSubscription.mockRejectedValueOnce(Error('synthetic-ack-offline'));await service.status(p);
+ expect(subscriptions.pendingAcknowledgements(now)).toHaveLength(1);subscriptions.close();subscriptions=new SqliteSubscriptionStore(join(root,'subscriptions.sqlite'),root,Buffer.alloc(32,27));
+ processor=new BillingLifecycleProcessor({policy,publisher,voided,subscriptions,allowances:ledger,bindingForAccount:()=>binding,now:()=>now});
+ publisher.acknowledgeSubscription.mockClear();await processor.retryAcknowledgements();expect(publisher.acknowledgeSubscription).toHaveBeenCalledTimes(1);expect(subscriptions.pendingAcknowledgements(now)).toEqual([]);
+ const queried=publisher.getSubscription.mock.calls.length;await processor.retryAcknowledgements();expect(publisher.getSubscription).toHaveBeenCalledTimes(queried);
+ service=new SubscriptionService(policy,publisher,subscriptions,async()=>true,(a,s)=>{if(s.allowancePeriodKey)ledger.reconcilePaid(a,s,s.allowancePeriodKey);return undefined;},()=>now);
+ await service.status(p);expect(ledger.status(p).remaining).toBe(33);
+});
+
+test('background ACK failure remains durable for retry; hold or an undelivered new period never acknowledges or creates credits',async()=>{
+ publisher.acknowledgeSubscription.mockRejectedValueOnce(Error('synthetic-ack-offline'));await service.status(p);
+ publisher.acknowledgeSubscription.mockRejectedValueOnce(Error('synthetic-still-offline'));await expect(processor.retryAcknowledgements()).rejects.toThrow('RTDN_RETRY');expect(subscriptions.pendingAcknowledgements(now)).toHaveLength(1);
+ publisher.acknowledgeSubscription.mockClear();state='SUBSCRIPTION_STATE_ON_HOLD';await processor.retryAcknowledgements();expect(publisher.acknowledgeSubscription).not.toHaveBeenCalled();expect(subscriptions.pendingAcknowledgements(now)).toEqual([]);
+ state='SUBSCRIPTION_STATE_ACTIVE';orderId='synthetic-not-yet-delivered-order';await processor.process({kind:'subscription',token});expect(publisher.acknowledgeSubscription).not.toHaveBeenCalled();
+ const before=publisher.getSubscription.mock.calls.length;await processor.retryAcknowledgements();expect(publisher.getSubscription).toHaveBeenCalledTimes(before);expect(()=>ledger.status(p)).toThrow();
+});

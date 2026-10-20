@@ -9,22 +9,27 @@ const transport=(session?:import('../accounts/localVaultCoordinator').VaultSessi
 const now=()=>new Date().toISOString();
 
 export async function getQualityConsent(db:IDatabase,userId:string):Promise<QualityConsentState> {
-  const scoped=getVaultLearning(db,userId);if(scoped)return scoped.getQualityConsent();
+  const scoped=getVaultLearning(db,userId);if(scoped)return {...await scoped.getQualityConsent(),remote_status:'local_only'};
   const row=await db.getFirstAsync<QualityConsentState>('SELECT * FROM quality_improvement_consents WHERE user_id=?',[userId]);
-  return row??{user_id:userId,text_allowed:0,audio_allowed:0,first_prompt_state:'pending',updated_at:''};
+  return {...(row??{user_id:userId,text_allowed:0,audio_allowed:0,first_prompt_state:'pending' as const,updated_at:''}),remote_status:'unconfirmed'};
 }
 
-/** Local state is canonical for stopping uploads; remote sync is best effort and never gates VERORY. */
+/** Local OFF stops future collection immediately. A saved preference is never proof of remote consent/withdrawal. */
 export async function setQualityConsent(db:IDatabase,userId:string,textAllowed:boolean,audioAllowed:boolean,firstPromptState?:QualityConsentState['first_prompt_state']) {
-  const scoped=getVaultLearning(db,userId);if(scoped){await scoped.setQualityConsent(textAllowed,audioAllowed,firstPromptState);return scoped.getQualityConsent();}
+  const scoped=getVaultLearning(db,userId);if(scoped){await scoped.setQualityConsent(textAllowed,audioAllowed,firstPromptState);return {...await scoped.getQualityConsent(),remote_status:'local_only' as const};}
   if(audioAllowed&&!textAllowed) throw new Error('AUDIO_CONSENT_REQUIRES_TEXT_CONSENT');
+  const client=transport(getInternalServiceSession(db));
   const current=await getQualityConsent(db,userId),updated=now();
   const prompt=firstPromptState??(textAllowed?'allowed':current.first_prompt_state);
   await db.runAsync(`INSERT INTO quality_improvement_consents VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET
     text_allowed=excluded.text_allowed,audio_allowed=excluded.audio_allowed,first_prompt_state=excluded.first_prompt_state,updated_at=excluded.updated_at`,
     [userId,textAllowed?1:0,audioAllowed?1:0,prompt,updated]);
-  try{await transport().json('/api/v1/quality/consent',{text_allowed:textAllowed,audio_allowed:audioAllowed});}catch{/* Optional collection cannot block learning. */}
-  return getQualityConsent(db,userId);
+  let confirmed=false;
+  try{const result=await client.json('/api/v1/quality/consent',{text_allowed:textAllowed,audio_allowed:audioAllowed});
+    confirmed=result?.text_allowed===textAllowed&&result?.audio_allowed===audioAllowed;
+  }catch{/* Keep the durable local choice; never claim that remote revocation/deletion completed. */}
+  const saved=await getQualityConsent(db,userId);
+  return {...saved,remote_status:confirmed&&saved.updated_at===updated&&Boolean(saved.text_allowed)===textAllowed&&Boolean(saved.audio_allowed)===audioAllowed?'confirmed' as const:'unconfirmed' as const};
 }
 
 export async function dismissQualityConsentPrompt(db:IDatabase,userId:string) {

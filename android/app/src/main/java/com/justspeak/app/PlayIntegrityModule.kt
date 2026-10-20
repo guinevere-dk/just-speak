@@ -15,13 +15,22 @@ class PlayIntegrityModule(private val context: ReactApplicationContext) : ReactC
   override fun getName() = "PlayIntegrity"
 
   @ReactMethod @Synchronized
-  fun getInstallId(promise: Promise) {
+  fun getInstallId(promise: Promise) { resolveInstallId(identityStore, promise) }
+
+  @ReactMethod @Synchronized
+  fun getVerificationInstallId(promise: Promise) {
+    if (BuildConfig.DEBUG || !BuildConfig.VERORY_INTERNAL_PLAY_ACCOUNT_CANARY || !BuildConfig.VERORY_TRANSFER_WORKSPACE || !BuildConfig.VERORY_ACCOUNT_VERIFICATION_CLIENT) {
+      promise.reject("SERVICE_NOT_READY", "Verification client unavailable"); return
+    }
+    resolveInstallId(context.getSharedPreferences("verory_account_verification_install_identity", 0), promise)
+  }
+  private fun resolveInstallId(store: android.content.SharedPreferences, promise: Promise) {
     try {
-      val existing = identityStore.getString("install_id", null)
+      val existing = store.getString("install_id", null)
       if (existing != null && Regex("^jmi_[A-Za-z0-9_-]{43}$").matches(existing)) { promise.resolve(existing); return }
       val bytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
       val created = "jmi_" + Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
-      if (!identityStore.edit().putString("install_id", created).commit()) throw IllegalStateException()
+      if (!store.edit().putString("install_id", created).commit()) throw IllegalStateException()
       promise.resolve(created)
     } catch (_: Exception) { promise.reject("PLAY_IDENTITY_UNAVAILABLE", "Play identity unavailable") }
   }

@@ -1,0 +1,17 @@
+{
+  "name": "verory-account-verification",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node app/src/server/runAccountVerification.js",
+    "check": "node check.cjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.0.3",
+    "firebase-admin": "14.5.0",
+    "google-auth-library": "11.1.0"
+  }
+}

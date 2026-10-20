@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
 import { AnswerVersion } from '../../domain/types';
+import type {ReadingProgress} from '../../data/answerLearning';
 import { saveAnswerPractice } from '../../data/answerLearning';
 import { reportQualityPractice as reportBetaPractice } from '../../services/qualitySignalService';
 import { RegisterLeaveGuard } from '../../services/recordingDraft';
@@ -11,13 +12,15 @@ import { AudioPlayback } from '../../ui/AudioPlayback';
 import { ActionButton, Icon } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 
-export function AnswerPractice({ db, userId, recordId, script, active, registerLeaveGuard, onSaved, onExit, readingCount = 0, speakingCount = 0 }: {
+export function AnswerPractice({ initialMode='speaking',readingProgress,localOnly=false,db, userId, recordId, script, active, registerLeaveGuard, onSaved, onExit, readingCount = 0, speakingCount = 0 }: {
+  initialMode?:'reading'|'speaking';readingProgress?:ReadingProgress|null;localOnly?:boolean;
   db: IDatabase; userId?: string; recordId: string; script: AnswerVersion; active: boolean; registerLeaveGuard: RegisterLeaveGuard;
   onSaved: () => Promise<void>; onExit?: () => void; readingCount?: number; speakingCount?: number;
 }) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(initialMode==='reading');
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
+  const [refreshError,setRefreshError]=useState(false);
   const savingRef = useRef(false);
   const { draft, state } = useRecordingDraft('practice_speaking', active, registerLeaveGuard, () => savingRef.current, false, db);
 
@@ -30,15 +33,22 @@ export function AnswerPractice({ db, userId, recordId, script, active, registerL
     try {
       await saveAnswerPractice(db, recordId, script.id, completed.asset, completed.scriptWasVisibleDuringRecording);
       draft.markCommitted();
-      if(userId)void reportBetaPractice(db,userId,recordId);
+      if(userId&&!localOnly)void reportBetaPractice(db,userId,recordId);
       setMessage('');
-      await onSaved();
+      try{await onSaved();setRefreshError(false);}catch{setRefreshError(true);}
     } catch {
       Alert.alert('연습을 저장하지 못했어요', '녹음은 남아 있어요. 저장을 다시 눌러 주세요.');
     } finally {
       savingRef.current = false;
       setSaving(false);
     }
+  };
+
+  const retryRefresh=async()=>{
+    if(savingRef.current||!draft.snapshot().committed)return;
+    savingRef.current=true;setSaving(true);
+    try{await onSaved();setRefreshError(false);}catch{setRefreshError(true);}
+    finally{savingRef.current=false;setSaving(false);}
   };
 
   const toggleScript = () => {
@@ -50,10 +60,10 @@ export function AnswerPractice({ db, userId, recordId, script, active, registerL
     setVisible(next);
   };
 
-  const repeatPractice = async () => {
-    if (!state.committed || savingRef.current) return;
+  const repeatPractice = async (mode:'reading'|'speaking'=state.scriptWasVisibleDuringRecording?'reading':'speaking') => {
+    if (!state.committed || savingRef.current || refreshError) return;
     await draft.discard();
-    setVisible(false);
+    setVisible(mode==='reading');
     setMessage('');
   };
 
@@ -64,11 +74,11 @@ export function AnswerPractice({ db, userId, recordId, script, active, registerL
 
   return (
     <View style={styles.scriptCard} testID="practice-script-card">
-      {onExit ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="연습 닫기"
-        onPress={() => void exit()} disabled={saving} style={styles.exitButton} testID="practice-exit">
-        <Icon name="x" size={18} color={colors.muted} />
-      </TouchableOpacity> : null}
-      <View style={styles.scriptArea}>
+      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:space.sm}}>
+        {readingProgress?<Text testID="practice-reading-progress" style={[styles.messageText,{flex:1}]}>읽기 {readingProgress.completed} / 10</Text>:<View style={{flex:1}}/>}
+        {onExit ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="연습 닫기" onPress={()=>void exit()} disabled={saving} style={styles.exitButton} testID="practice-exit"><Icon name="x" size={18} color={colors.muted}/></TouchableOpacity>:null}
+      </View>
+      <View style={[styles.scriptArea,!visible&&styles.hiddenScriptArea]}>
         <Text style={[styles.scriptText, !visible && styles.scriptBlurred]} aria-hidden={!visible} testID="practice-script-text">
           {script.content}
         </Text>
@@ -93,15 +103,17 @@ export function AnswerPractice({ db, userId, recordId, script, active, registerL
         </View>
       ) : null}
 
+      {refreshError?<View accessibilityRole="alert" testID="practice-refresh-error"><Text style={styles.messageText}>연습은 저장됐어요. 표시를 새로 불러와 주세요.</Text><ActionButton label="저장 결과 다시 확인" testID="practice-refresh" variant="secondary" busy={saving} onPress={()=>void retryRefresh()}/></View>:null}
       {state.committed && state.asset ? <>
         <Text style={styles.completedSummary} testID="practice-completed-counts">
-          말하기 {speakingCount}회 · 읽기 {readingCount}회
+          말하기 {speakingCount} · 읽기 {readingCount}
         </Text>
+        {readingProgress?.finished&&state.scriptWasVisibleDuringRecording?<ActionButton testID="practice-next-speaking" label="대본 없이 말하기" variant="secondary" disabled={refreshError} onPress={()=>void repeatPractice('speaking')}/>:null}
         <AudioPlayback authorize={draft.authorizePlayback} asset={state.asset} active={active && !saving}
           leadingCompactAction={<ActionButton label="대본" icon={visible ? 'eye-off' : 'eye'}
             variant="secondary" onPress={toggleScript} testID="practice-completed-script" style={styles.completedAction} />}
           compactActions={<ActionButton label="한 번 더" icon="rotate-ccw" variant="primary"
-            onPress={() => void repeatPractice()} testID="practice-repeat" style={styles.completedAction} />}
+            onPress={() => void repeatPractice()} testID="practice-repeat" disabled={refreshError} style={styles.completedAction} />}
         />
       </> : <RecorderPanel
         draft={draft}
@@ -140,8 +152,8 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
   },
-  exitButton: { position: 'absolute', top: 4, right: 4, width: 36, height: 36,
-    alignItems: 'center', justifyContent: 'center', zIndex: 2 },
+  exitButton: { minWidth:44,minHeight:44,alignItems:'center',justifyContent:'center' },
+  hiddenScriptArea: { height:96,maxHeight:96,overflow:'hidden' },
   scriptArea: { minHeight: 72, justifyContent: 'center', position: 'relative' },
   scriptText: {
     fontSize: 17,

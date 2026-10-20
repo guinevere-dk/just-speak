@@ -4,6 +4,10 @@ import { migrateDatabase } from './migrations';
 export { seedDatabase } from './seedData';
 
 export class ExpoDatabaseAdapter implements IDatabase {
+  // Expo opens a separate native connection for each exclusive transaction.
+  // Queue work on this database port: post-save reads and journal completion
+  // must not race each other for its write lock. A rejection releases the queue.
+  private transactionTail: Promise<void> = Promise.resolve();
   constructor(public db: SQLite.SQLiteDatabase) {}
 
   async execAsync(sql: string): Promise<void> {
@@ -23,13 +27,17 @@ export class ExpoDatabaseAdapter implements IDatabase {
     return await this.db.getAllAsync<T>(sql, ...params);
   }
 
-  async withExclusiveTransactionAsync<T>(action: (txn: IDatabase) => Promise<T>): Promise<T> {
-    let result: T;
-    await this.db.withExclusiveTransactionAsync(async (nativeTxn) => {
-      const adapter = new ExpoDatabaseAdapter(nativeTxn as any);
-      result = await action(adapter);
+  withExclusiveTransactionAsync<T>(action: (txn: IDatabase) => Promise<T>): Promise<T> {
+    const work = this.transactionTail.then(async () => {
+      let result: T;
+      await this.db.withExclusiveTransactionAsync(async (nativeTxn) => {
+        const adapter = new ExpoDatabaseAdapter(nativeTxn as any);
+        result = await action(adapter);
+      });
+      return result!;
     });
-    return result!;
+    this.transactionTail = work.then(() => undefined, () => undefined);
+    return work;
   }
 }
 

@@ -186,3 +186,19 @@ test('compiled entry point MOCK requests survive process restart with persistent
     rmSync(dir, { recursive: true, force: true });
   }
 }, 20000);
+
+
+test('verification artifact defaults to its separate entrypoint, preserves opt-in=0 and cannot start or fetch with absent configuration',()=>{
+ const built=JSON.parse(execFileSync(process.execPath,['scripts/buildBetaGateway.cjs','--profile','account-verification'],{cwd:root,encoding:'utf8'}));
+ const directory=join(root,built.directory),manifest=JSON.parse(readFileSync(join(directory,'artifact.json'),'utf8')),pkg=JSON.parse(readFileSync(join(directory,'package.json'),'utf8'));
+ expect(directory).not.toBe(artifact);expect(manifest.deploymentProfile).toBe('account-verification');expect(pkg.scripts.start).toBe('node app/src/server/runAccountVerification.js');
+ expect(readFileSync(join(directory,'render.yaml'),'utf8')).toContain('name: just-speak-account-verification');
+ expect(readFileSync(join(directory,'render.yaml'),'utf8')).toContain('VERORY_ACCOUNT_VERIFICATION_AUTHORIZED\n        value: "0"');
+ expect(readFileSync(join(directory,'render.yaml'),'utf8')).not.toContain('OPENAI_API_KEY');
+ expect(JSON.parse(execFileSync(process.execPath,['check.cjs'],{cwd:directory,encoding:'utf8'})).status).toBe('artifact_runtime_ok');
+ const entry=join(directory,'app/src/server/runAccountVerification.js');
+ expect(execFileSync(process.execPath,['-e',"global.fetch=()=>{throw Error('OUTBOUND_FORBIDDEN')};require(process.argv[1]);console.log('inert')",entry],{cwd:directory,encoding:'utf8',timeout:5000})).toContain('inert');
+ const isolatedEnv={...process.env};delete isolatedEnv.VERORY_ACCOUNT_VERIFICATION_AUTHORIZED;
+ let exit:any;try{execFileSync(process.execPath,[entry],{cwd:directory,env:isolatedEnv,encoding:'utf8',timeout:5000,stdio:['ignore','pipe','pipe']});}catch(error){exit=error;}
+ expect(exit?.status).toBe(1);expect(String(exit?.stderr)).toContain('Account verification configuration unavailable');expect(String(exit?.stderr)).not.toMatch(/private_key|Bearer /);
+},20000);

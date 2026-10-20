@@ -58,10 +58,11 @@ export function validateTransferShape(raw:unknown):asserts raw is LearningTransf
   for(const row of [...value.rows.user_question_notes,...value.catalog.question_variants])if(!familyIds.has(row.family_id))fail();
   for(const row of [...value.rows.initial_stories,...value.rows.practice_attempts,...value.rows.question_learning_records])if(!variantIds.has(row.question_variant_id))fail();
 }
-export function sameLearningTransfer(left:LearningTransfer,right:LearningTransfer){
-  const canonical=(value:any):any=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
-  return JSON.stringify(canonical(left))===JSON.stringify(canonical(right));
+export function canonicalTransferJson(value:unknown):string{
+ const canonical=(v:any):any=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+ return JSON.stringify(canonical(value));
 }
+export function sameLearningTransfer(left:LearningTransfer,right:LearningTransfer){return canonicalTransferJson(left)===canonicalTransferJson(right);}
 const REFERENCES:Record<string,Table>={note_id:'user_question_notes',audio_asset_id:'audio_assets',answer_version_id:'answer_versions',session_id:'practice_sessions',practice_session_id:'practice_sessions',practice_attempt_id:'practice_attempts',attempt_id:'practice_attempts',learning_record_id:'question_learning_records',submitted_answer_id:'question_learning_records'};
 const RECEIPT_SQL='CREATE TABLE local_transfer_receipts (digest TEXT PRIMARY KEY NOT NULL, profile_id TEXT NOT NULL REFERENCES local_profiles(id), counts_json TEXT NOT NULL, completed_at TEXT NOT NULL)';
 /** Called only inside the existing binding + learning exclusive transaction.
@@ -83,8 +84,26 @@ export async function restoreLearningTransfer(db:IDatabase,profile:string,raw:un
     if(!target||Object.keys(target).length!==Object.keys(row).length||Object.keys(target).some(k=>target[k]!==row[k]))throw Error('TRANSFER_CATALOG_MISMATCH');
   }
   const mappings=new Map<Table,Map<string,string>>();const generated=new Set<string>();
-  const fresh=()=>{const value='tr_'+newId();if(!id(value)||generated.has(value))fail();generated.add(value);return value;};
-  for(const table of TRANSFER_TABLES){const map=new Map<string,string>();for(const row of data.rows[table])if('id' in row){if(!id(row.id)||map.has(row.id))fail();map.set(row.id,fresh());}mappings.set(table,map);}
+  const claim=(value:string)=>{if(!id(value)||generated.has(value))fail();generated.add(value);return value;};
+  const fresh=()=>claim('tr_'+newId());
+  for(const table of TRANSFER_TABLES){
+    const map=new Map<string,string>();
+    for(const row of data.rows[table])if('id' in row){
+      if(!id(row.id)||map.has(row.id))fail();
+      // Preserve the original recording/answer identity relationship ONLY for
+      // canonical, untouched local-only answers. Both identities are still new.
+      // Opaque legacy IDs and completed feedback are never rebound or adopted.
+      const localOnly=table==='question_learning_records'&&typeof row.audio_asset_id==='string'
+        &&row.id==='local_learning_'+row.audio_asset_id&&row.answer_version_id===null
+        &&row.practice_session_id===null&&row.practice_attempt_id===null&&row.transcript_raw===''
+        &&row.answer_generation_json==='null'&&row.practice_analysis_json==='null';
+      if(localOnly){
+        const audioId=mappings.get('audio_assets')!.get(String(row.audio_asset_id));if(!audioId)fail();
+        map.set(row.id,claim('local_learning_'+audioId));
+      }else map.set(row.id,fresh());
+    }
+    mappings.set(table,map);
+  }
   const assets=new Map(audio.map(a=>[a.id,a]));if(assets.size!==audio.length||assets.size!==data.rows.audio_assets.length)fail();
   const counts:Record<string,number>={};
   for(const table of TRANSFER_TABLES){

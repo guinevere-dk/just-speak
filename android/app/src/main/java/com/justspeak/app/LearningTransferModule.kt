@@ -28,7 +28,9 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
     if(closed){rejected();return}
     try{io.execute{work()}}catch(_:java.util.concurrent.RejectedExecutionException){rejected()}
   }
-  private data class Pending(val export:Boolean,val owner:String,val password:CharArray,val encrypted:File?,val promise:Promise)
+  private data class Pending(val export:Boolean,val owner:String,val password:CharArray,val encrypted:File?,val promise:Promise,val selectOnly:Boolean=false)
+  private data class Selected(val id:String,val owner:String,val uri:Uri,val expires:Long)
+  @Volatile private var selected:Selected?=null
   private var pending:Pending?=null
   private val busy=java.util.concurrent.atomic.AtomicBoolean(false)
   @Volatile private var closed=false
@@ -38,13 +40,22 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
   private val requestCode=59231
   private val maxAudio=LearningTransferArchiveCodec.MAX_AUDIO
   private fun fail():Nothing=throw IllegalStateException("TRANSFER_INVALID")
+  private fun reject(promise:Promise,error:Exception){
+    var cause:Throwable?=error
+    repeat(8){
+      val current=cause
+      if(current is android.system.ErrnoException && current.errno==OsConstants.ENOSPC){promise.reject("TRANSFER_STORAGE_LOW","TRANSFER_STORAGE_LOW");return}
+      cause=current?.cause
+    }
+    val code=LearningTransferFailure.code(error);promise.reject(code,code)
+  }
   private fun hash(bytes:ByteArray)=LearningTransferArchiveCodec.hash(bytes)
   private fun checkOwner(owner:String):String {
     if(closed||Build.VERSION.SDK_INT<26)fail()
     val app=FirebaseApp.getApps(context).firstOrNull{it.name=="VERORY_ACCOUNT_AUTH"}?:fail()
     if(app.options.projectId!="verory")fail()
     val user=FirebaseAuth.getInstance(app).currentUser?:fail()
-    if(!user.isEmailVerified||user.isAnonymous||owner!=JSONArray(listOf("https://securetoken.google.com/verory",user.uid)).toString())fail()
+    if(!user.isEmailVerified||user.isAnonymous||!LearningTransferOwnerKey.matches(owner,user.uid))fail()
     return hash(owner.toByteArray(Charsets.UTF_8))
   }
   private fun safe(file:File):File {
@@ -197,7 +208,10 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
       val uri=data.data!!
       submit(work.promise,{work.password.fill('\u0000');discard(work.encrypted)}){var quarantine:File?=null;try{
         localDocument(uri);checkOwner(work.owner)
-        if(work.export){
+        if(work.selectOnly){
+          val value=Selected(UUID.randomUUID().toString(),work.owner,uri,android.os.SystemClock.elapsedRealtime()+10*60*1000)
+          selected=value;work.promise.resolve(Arguments.createMap().apply{putString("selection",value.id)})
+        }else if(work.export){
           val content=work.encrypted?:fail()
           context.contentResolver.openFileDescriptor(uri,"wt")?.use{descriptor->
             android.os.ParcelFileDescriptor.AutoCloseOutputStream(descriptor).use{output->
@@ -207,51 +221,89 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
             }
           }?:fail();checkOwner(work.owner);work.promise.resolve(true)
         }else{
-          val file=ioFile(work.owner,true);quarantine=file
-          val fd=Os.open(file.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
-          FileOutputStream(fd).use{output->context.contentResolver.openInputStream(uri)?.use{input->
-            LearningStreamingCipher.decrypt(input,output,work.password)
-          }?:fail();output.flush();output.fd.sync()}
-          // No metadata parsing or public staging until authenticated final + EOF.
-          work.promise.resolve(preview(file,work.owner));quarantine=null
+          work.promise.resolve(decryptDocument(uri,work.owner,work.password))
         }
-      }catch(error:Exception){work.promise.reject(if(error.message=="TRANSFER_UNSUPPORTED_FORMAT")"TRANSFER_UNSUPPORTED_FORMAT" else "TRANSFER_INVALID","TRANSFER_INVALID")}
+      }catch(error:Exception){reject(work.promise,error)}
       finally{work.password.fill('\u0000');discard(quarantine);discard(work.encrypted);busy.set(false)}}
     }
   }
   init{context.addActivityEventListener(listener)}
   override fun getName()="LearningTransfer"
-  private fun launch(export:Boolean,owner:String,password:String,encrypted:File?,promise:Promise){
+  private fun launch(export:Boolean,owner:String,password:String,encrypted:File?,promise:Promise,selectOnly:Boolean=false){
     context.runOnUiQueueThread{
       try{
-        checkOwner(owner);if(pending!=null||password.length !in 12..128)fail()
+        checkOwner(owner);if(pending!=null||(!selectOnly&&password.length !in 12..128))fail()
         val activity=context.currentActivity?:fail()
-        pending=Pending(export,owner,password.toCharArray(),encrypted,promise)
-        val intent=Intent(if(export)Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
-        if(export)intent.putExtra(Intent.EXTRA_TITLE,"VERORY-learning.verorybackup")
+        pending=Pending(export,owner,password.toCharArray(),encrypted,promise,selectOnly)
+        val intent=LearningBackupDocuments.pickerIntent(export)
         activity.startActivityForResult(intent,requestCode)
-      }catch(_:Exception){discard(encrypted);pending?.password?.fill('\u0000');pending=null;busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}
+      }catch(error:Exception){discard(encrypted);pending?.password?.fill('\u0000');pending=null;busy.set(false);reject(promise,error)}
     }
+  }
+  @ReactMethod fun fingerprintSources(data:String,assets:String,owner:String,promise:Promise){
+    submit(promise){try{
+      checkOwner(owner)
+      val digest=java.security.MessageDigest.getInstance("SHA-256")
+      val sink=object:java.io.OutputStream(){override fun write(value:Int){};override fun write(bytes:ByteArray,offset:Int,length:Int){}}
+      java.security.DigestOutputStream(sink,digest).use{output->LearningStreamingArchive.write(output,data,assets,owner){uri->checkOwner(owner);checkedStream(audioFile(uri),owner)}}
+      checkOwner(owner);promise.resolve(digest.digest().joinToString(""){"%02x".format(it.toInt() and 255)})
+    }catch(error:Exception){reject(promise,error)}}
   }
   @ReactMethod fun exportFile(data:String,assets:String,owner:String,password:String,promise:Promise){
     if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
     submit(promise){var encrypted:File?=null;try{
-      checkOwner(owner);clearOpened();val file=ioFile(owner,true);encrypted=file;val secret=password.toCharArray()
+      checkOwner(owner);clearOpened();selected=null;val file=ioFile(owner,true);encrypted=file;val secret=password.toCharArray()
       val fd=Os.open(file.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
       try{FileOutputStream(fd).use{output->val writer=LearningStreamingCipher.encrypt(output,secret)
         try{LearningStreamingArchive.write(writer,data,assets,owner){uri->checkOwner(owner);checkedStream(audioFile(uri),owner)};writer.finish();output.flush();output.fd.sync()}finally{writer.abort()}
       }}finally{secret.fill('\u0000')}
-      checkOwner(owner);launch(true,owner,password,file,promise);encrypted=null
-    }catch(_:Exception){discard(encrypted);busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}
+      checkOwner(owner)
+      if(Build.VERSION.SDK_INT>=29){saveToVerory(file,owner);discard(file);encrypted=null;promise.resolve(true);busy.set(false)}
+      else{launch(true,owner,password,file,promise);encrypted=null}
+    }catch(error:Exception){discard(encrypted);busy.set(false);reject(promise,error)}}
   }
   @ReactMethod fun prepareImport(owner:String,password:String,promise:Promise){
     if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
-    submit(promise){try{clearOpened();launch(false,owner,password,null,promise)}catch(_:Exception){busy.set(false);promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}
+    submit(promise){try{clearOpened();launch(false,owner,password,null,promise)}catch(error:Exception){busy.set(false);reject(promise,error)}}
+  }
+  @android.annotation.TargetApi(29)
+  private fun saveToVerory(file:File,owner:String){
+    LearningBackupDocuments.save(context.contentResolver,object:LearningBackupDocuments.Source{
+      override fun check(){checkOwner(owner)}
+      override fun open():java.io.InputStream=checkedStream(file,owner)
+    })
+  }
+  private fun decryptDocument(uri:Uri,owner:String,password:CharArray):WritableMap{
+    localDocument(uri);checkOwner(owner);var quarantine:File?=null
+    try{
+      val file=ioFile(owner,true);quarantine=file
+      val fd=Os.open(file.path,OsConstants.O_WRONLY or OsConstants.O_CREAT or OsConstants.O_EXCL or OsConstants.O_NOFOLLOW,384)
+      FileOutputStream(fd).use{output->context.contentResolver.openInputStream(uri)?.use{input->
+        LearningStreamingCipher.decrypt(input,output,password)
+      }?:fail();output.flush();output.fd.sync()}
+      // Only authenticated final + EOF permits parsing; no restore is done here.
+      return preview(file,owner).also{quarantine=null}
+    }finally{discard(quarantine)}
+  }
+  @ReactMethod fun selectImport(owner:String,promise:Promise){
+    if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
+    submit(promise){try{checkOwner(owner);clearOpened();selected=null;launch(false,owner,"",null,promise,true)}catch(error:Exception){busy.set(false);reject(promise,error)}}
+  }
+  @ReactMethod fun prepareSelectedImport(owner:String,selection:String,password:String,promise:Promise){
+    if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
+    submit(promise){val secret=password.toCharArray();try{
+      checkOwner(owner);val value=selected?:fail()
+      if(value.id!=selection||value.owner!=owner||password.length !in 12..128||android.os.SystemClock.elapsedRealtime()>=value.expires)fail()
+      clearOpened();val result=decryptDocument(value.uri,owner,secret);checkOwner(owner);selected=null;promise.resolve(result)
+    }catch(error:Exception){reject(promise,error)}finally{secret.fill('\u0000');busy.set(false)}}
+  }
+  @ReactMethod fun cancelSelectedImport(selection:String,promise:Promise){
+    submit(promise){if(selected?.id==selection)selected=null;promise.resolve(null)}
   }
   @ReactMethod fun materializeImport(owner:String,digest:String,promise:Promise){
     if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
     submit(promise){try{checkOwner(owner);if(digest!=openedDigest||!digest.matches(Regex("[a-f0-9]{64}")))fail();val frame=opened?:fail();promise.resolve(prepare(frame,digest,owner))}
-      catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}finally{busy.set(false)}}
+      catch(error:Exception){reject(promise,error)}finally{busy.set(false)}}
   }
   @ReactMethod fun verifyImportSources(assets:String,owner:String,digest:String,promise:Promise){
     if(!busy.compareAndSet(false,true)){promise.reject("TRANSFER_BUSY","TRANSFER_BUSY");return}
@@ -266,8 +318,8 @@ class LearningTransferModule(private val context:ReactApplicationContext):ReactC
         if(digest!=archived.sha256)fail()
       }
       checkOwner(owner);promise.resolve(true)
-    }catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}finally{busy.set(false)}}
+    }catch(error:Exception){reject(promise,error)}finally{busy.set(false)}}
   }
-  @ReactMethod fun forgetImport(digest:String,promise:Promise){submit(promise){try{if(digest==openedDigest)clearOpened();promise.resolve(null)}catch(_:Exception){promise.reject("TRANSFER_INVALID","TRANSFER_INVALID")}}}
-  override fun invalidate(){closed=true;clearOpened();pending?.let{it.password.fill('\u0000');discard(it.encrypted);it.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED")};pending=null;busy.set(false);context.removeActivityEventListener(listener);io.shutdown();super.invalidate()}
+  @ReactMethod fun forgetImport(digest:String,promise:Promise){submit(promise){try{if(digest==openedDigest)clearOpened();promise.resolve(null)}catch(error:Exception){reject(promise,error)}}}
+  override fun invalidate(){closed=true;selected=null;clearOpened();pending?.let{it.password.fill('\u0000');discard(it.encrypted);it.promise.reject("TRANSFER_CANCELLED","TRANSFER_CANCELLED")};pending=null;busy.set(false);context.removeActivityEventListener(listener);io.shutdown();super.invalidate()}
 }

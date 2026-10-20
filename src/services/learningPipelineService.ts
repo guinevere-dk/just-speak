@@ -1,3 +1,4 @@
+import type {PipelineCheckpoint,SubmissionResultProvider} from './submissionJournal';
 import { getVaultLearning, getScopedRecording } from '../accounts/learningAccess';
 /**
  * learningPipelineService.ts
@@ -87,6 +88,10 @@ export class PipelineError extends Error {
 }
 
 export interface ExecuteLearningPipelineParams {
+  /** Internal owner-scoped checkpoint; UI facade callers cannot supply this. */
+  checkpoint?:PipelineCheckpoint;
+  /** Existing audio-only record, validated in the owner-scoped repository. */
+  sourceRecordId?:string;
   db: IDatabase;
   userId: string;
   family: QuestionFamily;
@@ -96,6 +101,7 @@ export interface ExecuteLearningPipelineParams {
   practiceSessionId?: string;
   practiceAttemptId?: string;
   providers?: {
+    resultProvider?:SubmissionResultProvider;
     transcriptionProvider?: TranscriptionProvider;
     answerGenerationProvider?: AnswerGenerationProvider;
     practiceAnalysisProvider?: PracticeAnalysisProvider;
@@ -180,7 +186,7 @@ export async function executeLearningPipeline(
   } = params;
 
   const scoped=getVaultLearning(db,userId);
-  if(scoped){const {db:_db,userId:_user,audioAsset:_audio,...input}=params;return scoped.executeNewAnswer({...input,recording:getScopedRecording(db,audioAsset)});}
+  if(scoped){if(params.checkpoint)throw Error('VAULT_ACCESS_DENIED');const {db:_db,userId:_user,audioAsset:_audio,checkpoint:_checkpoint,...input}=params;return scoped.executeNewAnswer({...input,recording:getScopedRecording(db,audioAsset)});}
   // Reject incompatible question/answer intent before any provider is invoked.
   assertVariantFamily(family.id, variant);
   await assertStoredVariantFamily(db, family.id, variant.id);
@@ -194,8 +200,14 @@ export async function executeLearningPipeline(
     );
   }
 
-  const existing = await db.getFirstAsync<QuestionLearningRecord>('SELECT * FROM question_learning_records WHERE id=?',['learning_'+audioAsset.id]);
-  if (existing) {
+  const recordId=params.sourceRecordId??'learning_'+audioAsset.id;
+  const existing = await db.getFirstAsync<QuestionLearningRecord>('SELECT * FROM question_learning_records WHERE id=?',[recordId]);
+  if(params.sourceRecordId){
+    if(!existing||recordId!=='local_learning_'+audioAsset.id||existing.audio_asset_id!==audioAsset.id||existing.question_variant_id!==variant.id||existing.practice_session_id||existing.practice_attempt_id)throw new PipelineError('persistence_error','SAVED_RECORDING_MISMATCH');
+    const owner=await db.getFirstAsync('SELECT id FROM user_question_notes WHERE id=? AND user_id=? AND family_id=?',[existing.note_id,userId,family.id]);
+    if(!owner||!existing.answer_version_id&&(existing.transcript_raw||existing.answer_generation_json!=='null'||existing.practice_analysis_json!=='null'))throw new PipelineError('persistence_error','SAVED_RECORDING_MISMATCH');
+  }
+  if (existing&&(!params.sourceRecordId||existing.answer_version_id)) {
     const note = await db.getFirstAsync<UserQuestionNote>('SELECT * FROM user_question_notes WHERE id=? AND user_id=? AND family_id=?',[existing.note_id,userId,family.id]);
     if(!note || existing.question_variant_id!==variant.id) throw new PipelineError('persistence_error','SUBMISSION_OWNER_MISMATCH');
     const answerVersion = await db.getFirstAsync<AnswerVersion>('SELECT * FROM answer_versions WHERE id=?',[existing.answer_version_id]);
@@ -236,12 +248,13 @@ export async function executeLearningPipeline(
   const asrOutput = await executeWithSingleRetry<TranscriptionOutput>(
     'asr_error',
     async (attempt) => {
-      asrAttempts=attempt;
-      const output = await asrProvider.transcribe({ ...asrRequest, costTrace: costTrace(attempt) });
-      if (output.status !== 'ready') {
-        throw new Error(output.error_message || `ASR status is ${output.status}`);
-      }
-      return output;
+      const invoke=async()=>{
+        asrAttempts=attempt;
+        const output=await asrProvider.transcribe({...asrRequest,costTrace:costTrace(attempt)});
+        if(output.status!=='ready')throw new Error(output.error_message||`ASR status is ${output.status}`);
+        return output;
+      };
+      return params.checkpoint?params.checkpoint.run('transcription',invoke,value=>value.status==='ready'&&validateTranscriptionOutput(value).valid):invoke();
     },
     (output) => validateTranscriptionOutput(output)
   );
@@ -284,12 +297,13 @@ export async function executeLearningPipeline(
   const answerGenOutput = await executeWithSingleRetry<AnswerGenerationOutput>(
     'answer_generation_error',
     async (attempt) => {
-      answerAttempts=attempt;
-      const output = await answerGenProvider.generateAnswer({ ...answerGenRequest, costTrace: costTrace(attempt) });
-      if (output.status !== 'ready') {
-        throw new Error(output.error_message || `AnswerGeneration status is ${output.status}`);
-      }
-      return output;
+      const invoke=async()=>{
+        answerAttempts=attempt;
+        const output=await answerGenProvider.generateAnswer({...answerGenRequest,costTrace:costTrace(attempt)});
+        if(output.status!=='ready')throw new Error(output.error_message||`AnswerGeneration status is ${output.status}`);
+        return output;
+      };
+      return params.checkpoint?params.checkpoint.run('answer_generation',invoke,value=>value.status==='ready'&&validateAnswerGenerationOutput(value,answerGenRequest).valid):invoke();
     },
     (output) => validateAnswerGenerationOutput(output, answerGenRequest)
   );
@@ -414,7 +428,11 @@ export async function executeLearningPipeline(
       };
 
       // 5. Persist QuestionLearningRecord
-      const learningRecordId = 'learning_' + audioAsset.id;
+      const learningRecordId = recordId;
+      if(params.sourceRecordId){
+        const source=await txn.getFirstAsync<QuestionLearningRecord>('SELECT * FROM question_learning_records WHERE id=?',[recordId]);
+        if(!source||source.note_id!==note.id||source.audio_asset_id!==audioAsset.id||source.question_variant_id!==variant.id||source.answer_version_id||source.practice_session_id||source.practice_attempt_id||source.transcript_raw||source.answer_generation_json!=='null'||source.practice_analysis_json!=='null')throw Error('SAVED_RECORDING_CHANGED');
+      }
       const learningRecord: QuestionLearningRecord = {
         id: learningRecordId,
         note_id: note.id,
@@ -426,11 +444,14 @@ export async function executeLearningPipeline(
         transcript_raw: transcriptRaw.text,
         answer_generation_json: JSON.stringify(answerGenOutput),
         practice_analysis_json: JSON.stringify(practiceAnalysisOutput),
-        created_at: now,
+        created_at: params.sourceRecordId?existing!.created_at:now,
         completed_at: now,
       };
 
-      await saveQuestionLearningRecord(txn, learningRecord);
+      if(params.sourceRecordId){
+        const changed=await txn.runAsync(`UPDATE question_learning_records SET answer_version_id=?,transcript_raw=?,answer_generation_json=?,practice_analysis_json=?,completed_at=? WHERE id=? AND answer_version_id IS NULL AND audio_asset_id=?`,[answerVersion.id,transcriptRaw.text,learningRecord.answer_generation_json,learningRecord.practice_analysis_json,now,recordId,audioAsset.id]);
+        if(changed.changes!==1)throw Error('SAVED_RECORDING_CHANGED');
+      }else await saveQuestionLearningRecord(txn, learningRecord);
       await txn.runAsync(`INSERT INTO feedback_reveal_state
         (submitted_answer_id,progress_index,feedback_reveal_started_at,feedback_reveal_completed_at,created_at,updated_at)
         VALUES (?,0,NULL,NULL,?,?)`, [learningRecord.id, now, now]);

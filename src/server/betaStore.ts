@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+import {AccountAttemptBudget,accountAttemptBudget} from './adaptiveAiLimits';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { resolve } from 'path';
 import { GatewayError } from '../ai/contracts/gatewayError';
@@ -189,10 +190,10 @@ export class BetaStore {
   reserve(id: string, operation: BetaOperation, requestId: string, config: BetaSafetyConfig): void {
     this.reserveWithParticipation(id,operation,requestId,config,()=>this.participation.assertActive(id));
   }
-  reserveAccount(id:string,operation:BetaOperation,requestId:string,config:BetaSafetyConfig,assertAccountParticipation:()=>void):void {
-    this.reserveWithParticipation(id,operation,requestId,config,assertAccountParticipation);
+  reserveAccount(id:string,operation:BetaOperation,requestId:string,config:BetaSafetyConfig,assertAccountParticipation:()=>void,budget?:AccountAttemptBudget):void {
+    this.reserveWithParticipation(id,operation,requestId,config,assertAccountParticipation,budget);
   }
-  private reserveWithParticipation(id:string,operation:BetaOperation,requestId:string,config:BetaSafetyConfig,assertParticipation:()=>void):void {
+  private reserveWithParticipation(id:string,operation:BetaOperation,requestId:string,config:BetaSafetyConfig,assertParticipation:()=>void,budget?:AccountAttemptBudget):void {
     this.db.transaction(() => {
       const startedAt = this.now().toISOString(), day = startedAt.slice(0,10);
       const token = this.db.prepare('SELECT * FROM beta_tokens WHERE id = ?').get(id) as BetaToken | undefined;
@@ -203,7 +204,24 @@ export class BetaStore {
       const bucket = operation === 'transcription' ? 'asr' : 'llm';
       const limit = bucket === 'asr' ? Math.min(config.perTokenDailyAsr, token.asr_limit ?? config.perTokenDailyAsr)
         : Math.min(config.perTokenDailyLlm, token.llm_limit ?? config.perTokenDailyLlm);
-      if (this.count(id,bucket,day) >= limit || this.count('global','all',day) >= config.globalDailyAttempts) throw new GatewayError('DAILY_QUOTA_EXCEEDED');
+      if (this.count(id,bucket,day) >= limit || !budget&&this.count('global','all',day) >= config.globalDailyAttempts) throw new GatewayError('DAILY_QUOTA_EXCEEDED');
+      if(budget){
+        // Recompute fixed policy fields instead of trusting a caller-supplied ceiling.
+        const expected=accountAttemptBudget(budget,budget.activePaidAccounts);
+        if(Object.keys(expected).some(k=>expected[k as keyof AccountAttemptBudget]!==budget[k as keyof AccountAttemptBudget]))throw new GatewayError('SERVICE_NOT_READY');
+        const owner='account:'+digest(budget.accountId),stageOwner=owner+':'+budget.plan;
+        const minute='minute:'+Math.floor(Date.parse(startedAt)/60000),pool='adaptive:'+budget.plan;
+        if(this.count(stageOwner,bucket,day)>=budget.accountDailyStageAttempts)throw new GatewayError('DAILY_QUOTA_EXCEEDED');
+        if(this.count(owner,minute,day)>=budget.accountRequestsPerMinute)throw new GatewayError('RATE_LIMITED');
+        // UTC-day high-water prevents one expiration/refund from removing capacity
+        // already consumed by its owner and blocking other paying subscribers.
+        this.db.prepare(`INSERT INTO usage_windows VALUES (?,?,'ceiling',?) ON CONFLICT(day,owner,bucket)
+          DO UPDATE SET attempts=MAX(attempts,excluded.attempts)`).run(day,'adaptive:paid',budget.paidDailyAttempts);
+        const poolLimit=budget.plan==='paid'?this.count('adaptive:paid','ceiling',day):budget.freeDailyAttempts;
+        if(this.count(pool,'all',day)>=poolLimit)throw new GatewayError('DAILY_QUOTA_EXCEEDED');
+        const add=this.db.prepare('INSERT INTO usage_windows VALUES (?,?,?,1) ON CONFLICT(day,owner,bucket) DO UPDATE SET attempts=attempts+1');
+        add.run(day,stageOwner,bucket);add.run(day,owner,minute);add.run(day,pool,'all');
+      }
       const increment = this.db.prepare('INSERT INTO usage_windows VALUES (?,?,?,1) ON CONFLICT(day,owner,bucket) DO UPDATE SET attempts=attempts+1');
       increment.run(day,id,bucket); increment.run(day,'global','all');
       this.db.prepare('INSERT INTO upstream_attempts VALUES (?,?,?,?,?)').run(requestId,id,operation,startedAt,'dispatch_started');

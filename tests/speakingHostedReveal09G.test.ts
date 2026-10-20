@@ -51,13 +51,10 @@ test('mandatory reveal is a Speaking-hosted blocking modal and Answer Note is re
   expect(app.indexOf('<SpeakingFeedbackRevealModal')).toBeGreaterThan(app.indexOf('primary-navigation'));
 });
 
-test('transcript preview opens automatically and coaching starts only from the explicit CTA', () => {
-  expect(modal).toContain("setPhase(restoredPhase === 'COACHING' ? 'coaching' : 'preview')");
-  expect(modal).toContain("phase === 'preview'");
-  expect(modal).toContain('label="피드백 시작"');
-  expect(modal).toMatch(/const beginCoaching[\s\S]*await startFeedbackReveal[\s\S]*setPhase\('coaching'\)/);
-  expect(modal).not.toContain('피드백 보기');
-  expect(speaking).not.toContain('SpeakingFeedbackRevealModal');
+test('the first coaching card opens automatically without another AI call or start CTA',()=>{
+ expect(modal).toContain("if(restoredPhase!=='COACHING')await startFeedbackReveal(db, record.recordId)");
+ expect(modal).toContain("setPhase('coaching')");expect(modal).not.toContain('feedback-preview-start');
+ expect(speaking).toContain('confirmStop={false}');expect(speaking).not.toContain('SpeakingFeedbackRevealModal');
 });
 
 test('card itself advances, final tap persists completion, and previous remains secondary', () => {
@@ -92,6 +89,7 @@ test('process restart resolves the explicit incomplete row and completion remove
 test('opening an incomplete note routes back to Speaking reveal instead of bypassing it', () => {
   expect(app).toMatch(/getFeedbackRevealState\(db, recordId\)[\s\S]*!reveal.feedback_reveal_completed_at/);
   expect(app).toMatch(/!reveal.feedback_reveal_completed_at[\s\S]*setTab\('speaking'\)[\s\S]*setPendingFeedbackReveal/);
-  expect(app).toContain('if (pendingFeedbackReveal) return;');
-  expect(app).toMatch(/hardwareBackPress[\s\S]*if \(pendingFeedbackReveal\) return true/);
+  expect(app).toContain('const feedbackBlocking=!!pendingFeedbackReveal&&!feedbackDeferred');
+  expect(app).toContain('if (feedbackBlocking) return;');
+  expect(app).toMatch(/hardwareBackPress[\s\S]*if \(feedbackBlocking\) return true/);
 });

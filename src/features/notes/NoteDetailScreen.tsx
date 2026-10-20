@@ -1,9 +1,14 @@
+import {SavedRecordingFeedback} from './SavedRecordingFeedback';
+import type {AccountExperienceHandle} from '../../accounts/accountExperience';
+import {getVaultSession} from '../../accounts/learningAccess';
+import {AiResultSafety,answerOriginLabel} from './AiResultSafety';
+import type {AiReporter} from '../../config/aiSafety';
 import { getVaultLearning, authorizeVaultAudio, isVaultDatabaseActive } from '../../accounts/learningAccess';
 import { getAudioAssetById } from '../../data/repository';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { IDatabase } from '../../data/databaseInterface';
-import { AnswerItem, getAnswerItems, getDefaultPracticeScript, getLearningExpressions, topicLabel } from '../../data/answerLearning';
+import { ReadingProgress, getReadingProgress, AnswerItem, getAnswerItems, getDefaultPracticeScript, getLearningExpressions, topicLabel } from '../../data/answerLearning';
 import { AnswerVersion, AudioAsset } from '../../domain/types';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../../ai/contracts';
 import { NotePlayback } from '../../services/notePlayback';
@@ -11,17 +16,22 @@ import { AudioService } from '../../services/audioService';
 import { QuestionSpeechService } from '../../services/questionSpeechService';
 import { LeaveGuard, RegisterLeaveGuard } from '../../services/recordingDraft';
 import { ActionButton, Icon, PageScroll, Screen, ScreenHeader, ui } from '../../ui/primitives';
-import { colors, radius, space, type } from '../../ui/theme';
+import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 import { CompactExpressionsList, FeedbackCarousel, parseStored } from './FeedbackContent';
 import { FeedbackSignal } from './FeedbackSignal';
 import { PracticeHistory } from './PracticeHistory';
+import {AudioPlayback} from '../../ui/AudioPlayback';
 import { AnswerPractice } from '../practice/AnswerPractice';
 
-export function NoteDetailScreen({ db, userId, noteId, learningRecordId, contextIds, active, registerLeaveGuard, onBack, backLabel, onAnswerChange, onDataChange }: {
+export function NoteDetailScreen({ feedbackBlocked=false,accountExperience,onFeedbackSaved,onFeedbackPending,onOpenProfile,onOpenSubscription,reporter,localOnly=false,db, userId, noteId, learningRecordId, contextIds, active, registerLeaveGuard, onBack, backLabel, onAnswerChange, onDataChange, onNewAnswer }: {
+  feedbackBlocked?:boolean;accountExperience?:AccountExperienceHandle;onFeedbackSaved?:(noteId:string,recordId:string)=>void;onFeedbackPending?:()=>void;onOpenProfile?:()=>void;onOpenSubscription?:()=>void;
+  reporter?:AiReporter;localOnly?:boolean; onNewAnswer?:(recordId:string)=>void;
   db: IDatabase; userId: string; noteId: string; learningRecordId?: string | null; contextIds?: string[];
   active: boolean; registerLeaveGuard: RegisterLeaveGuard; onBack: () => void; backLabel?: string;
   onAnswerChange: (noteId: string, recordId: string) => void; onDataChange: () => void;
 }) {
+  const {width,fontScale}=useWindowDimensions();
+  const stackActions=layoutForWindow(width,fontScale).stack;
   const [items, setItems] = useState<AnswerItem[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(false);
   const [script, setScript] = useState<AnswerVersion | null>(null);
   const [audio, setAudio] = useState<AudioAsset | null>(null), [refresh, setRefresh] = useState(0);
@@ -30,6 +40,8 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
   const [isPlayingOriginal, setIsPlayingOriginal] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
 
+  const [showOriginal,setShowOriginal]=useState(false),[moreOpen,setMoreOpen]=useState(false),[practiceMode,setPracticeMode]=useState<'reading'|'speaking'>('speaking'),[readingProgress,setReadingProgress]=useState<ReadingProgress|null>(null);
+  const loadEpoch=useRef(0);
   const localGuard = useRef<LeaveGuard | null>(null), moving = useRef(false);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const playbackSource=useRef({db,asset:audio});playbackSource.current={db,asset:audio};
@@ -50,20 +62,27 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
   const current = items.find(item => item.id === learningRecordId) || (!learningRecordId ? items.find(item => item.note_id === noteId) : null);
 
   const load = async () => {
-    const rows = await getAnswerItems(db, userId); setItems(rows);
-    const row = rows.find(item => item.id === learningRecordId) || (!learningRecordId ? rows.find(item => item.note_id === noteId) : null);
-    setScript(row ? await getDefaultPracticeScript(db, row) : null);
-    setAudio(row?.audio_asset_id ? await getAudioAssetById(db,row.audio_asset_id) : null);
-    setError(false);
+    const ticket=++loadEpoch.current,current=()=>ticket===loadEpoch.current&&isVaultDatabaseActive(db);
+    try{
+      const rows=await getAnswerItems(db,userId);
+      const row=rows.find(item=>item.id===learningRecordId)||(!learningRecordId?rows.find(item=>item.note_id===noteId):null);
+      const selectedScript=row?await getDefaultPracticeScript(db,row):null;
+      let progress:ReadingProgress|null=null;
+      try{progress=row&&selectedScript?await getReadingProgress(db,row.id,selectedScript.id):null;}catch{/* Existing notes remain accessible if progress cannot be read. */}
+      const originalAudio=row?.audio_asset_id?await getAudioAssetById(db,row.audio_asset_id):null;
+      if(!current())return;
+      setItems(rows);setScript(selectedScript);setReadingProgress(progress);setAudio(originalAudio);setError(false);
+    }catch(error){if(current())throw error;}
   };
 
   useEffect(() => {
-    setLoading(true); setIsPracticing(false);
+    setLoading(true); setIsPracticing(false);setShowOriginal(false);setMoreOpen(false);
     setIsPlayingOriginal(false);
     setIsSpeakingScript(false);
-    void load().catch(() => setError(true)).finally(() => setLoading(false));
+    const work=load(),ticket=loadEpoch.current;
+    void work.catch(()=>{if(ticket===loadEpoch.current)setError(true);}).finally(()=>{if(ticket===loadEpoch.current)setLoading(false);});
     return () => {
-      playback.current?.cancel();
+      loadEpoch.current++;playback.current?.cancel();
     };
   }, [db, noteId, learningRecordId]);
 
@@ -112,19 +131,21 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
 
   if (loading) return <Screen><View style={styles.centerContainer}><ActivityIndicator color={colors.primary} /></View></Screen>;
   if (error) return <Screen><ScreenHeader title="답변노트" onBack={onBack} /><View style={styles.errorContainer}><Text style={ui.body}>답변을 불러오지 못했어요. 목록에서 다시 열어 주세요.</Text></View></Screen>;
-  if (!current) return <Screen><ScreenHeader title="이전 질문노트" onBack={onBack} /><PageScroll><PracticeHistory db={db} noteId={noteId} active={active} legacy /></PageScroll></Screen>;
+  if (!current) return <Screen><ScreenHeader title="이전 질문노트" onBack={onBack} /><PageScroll><PracticeHistory reporter={reporter} db={db} noteId={noteId} active={active} legacy /></PageScroll></Screen>;
 
   const answer = parseStored<AnswerGenerationOutput>(current.answer_generation_json);
   const analysis = parseStored<PracticeAnalysisOutput>(current.practice_analysis_json);
 
   const combinedExpressions = getLearningExpressions(current);
 
+  const resumeReading=!!readingProgress&&readingProgress.completed>0&&!readingProgress.finished;
+
   return (
     <Screen>
-      <ScreenHeader title={current.title_ko} onBack={onBack} backLabel={backLabel ?? '답변노트 유형 목록으로 돌아가기'} />
+      <ScreenHeader title={current.title_ko} onBack={onBack} backLabel={backLabel ?? '답변노트 유형 목록으로 돌아가기'} actions={onNewAnswer?<TouchableOpacity testID="note-more" accessibilityRole="button" accessibilityLabel="답변 메뉴" accessibilityState={{expanded:moreOpen}} style={ui.iconButton} onPress={()=>setMoreOpen(v=>!v)}><Icon name="more-horizontal" color={colors.ink}/></TouchableOpacity>:null} />
 
       {/* Explicit Answer Navigation Bar (Swipe removed for answers) */}
-      <View style={styles.answerSelectorBar} testID="answer-carousel">
+      {context.length>1?<View style={styles.answerSelectorBar} testID="answer-carousel">
         <TouchableOpacity
           onPress={() => switchAnswer(-1)}
           disabled={position <= 0}
@@ -148,13 +169,14 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
         >
           <Icon name="chevron-right" size={20} color={position >= context.length - 1 ? colors.disabledText : colors.ink} />
         </TouchableOpacity>
-      </View>
+      </View>:null}
 
       <PageScroll key={current.id}>
+        {onNewAnswer&&moreOpen?<View style={ui.card}><ActionButton testID="note-new-answer" label="새 답변 추가" icon="plus" variant="quiet" onPress={()=>void move(()=>{setMoreOpen(false);onNewAnswer(current.id);})}/></View>:null}
         {/* Compact Context */}
         <View style={styles.questionHeader}>
           <Text style={styles.contextMeta}>
-            {topicLabel(current.topic)} · {current.created_at.slice(0, 10)} · 읽기 {current.reading_count}회 · 말하기 {current.speaking_count}회
+            {topicLabel(current.topic)} · {current.created_at.slice(0, 10)} · 읽기 {current.reading_count} · 말하기 {current.speaking_count}
           </Text>
           <Text style={styles.promptText}>{current.prompt_en}</Text>
         </View>
@@ -164,16 +186,19 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
         {/* ============================================================ */}
         <View style={styles.sectionWrap} testID="practice-script-section">
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>연습 대본</Text>
+            <Text style={styles.sectionTitle}>{script?'연습 대본':'답변 녹음'}</Text>
           </View>
 
           {isPracticing && script ? (
             <AnswerPractice
                 key={current.id + ':' + script.id}
                 db={db}
+                localOnly={localOnly}
                 userId={userId}
                 recordId={current.id}
                 script={script}
+                initialMode={practiceMode}
+                readingProgress={readingProgress}
                 readingCount={current.reading_count}
                 speakingCount={current.speaking_count}
                 active={active}
@@ -187,12 +212,14 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
             />
           ) : script ? (
             <View style={styles.scriptCard} testID="practice-script-card">
+              <Text testID="note-answer-origin" style={ui.muted}>{answerOriginLabel(script.source_type,answer?.provider_metadata?.provider)}</Text>
               <Text style={styles.scriptText}>{script.content}</Text>
 
               {playbackError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" testID="note-playback-error" style={ui.body}>{playbackError}</Text> : null}
+              {readingProgress?<Text testID="note-reading-progress" style={ui.muted}>읽기 {readingProgress.completed} / 10{readingProgress.finished?' · 대본 없이 말해 볼까요?':''}</Text>:<Text style={ui.muted}>읽기 진척을 확인하지 못했어요.</Text>}
               {/* Controls row: Listen to script, Listen to original recording, Start practice */}
-              <View style={styles.scriptFooter}>
-                <View style={styles.audioActionGroup}>
+              <View testID="note-script-actions" style={styles.scriptFooter}>
+                <View testID="note-audio-actions" style={[styles.audioActionGroup,{flexWrap:'wrap'}]}>
                   <TouchableOpacity
                     onPress={() => void toggleScriptSpeech()}
                     accessibilityRole="button"
@@ -218,42 +245,54 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
                   ) : null}
                 </View>
 
+                <View style={[styles.practiceActions,stackActions&&styles.scriptFooterStack]}>
+                <ActionButton style={{flex:stackActions?undefined:1}} testID="practice-reading-start" label={resumeReading?'읽기 이어하기':'읽기'} variant={resumeReading?'primary':'secondary'} onPress={()=>{playback.current?.cancel();setPracticeMode('reading');setIsPracticing(true);}}/>
                 <ActionButton
-                  label="연습하기"
+                  label="말하기"
+                  accessibilityLabel="대본 없이 말하기"
                   icon="mic"
-                  variant="primary"
-                  onPress={() => { playback.current?.cancel(); setIsPracticing(true); }}
+                  variant={resumeReading?'secondary':'primary'}
+                  onPress={() => { playback.current?.cancel();setPracticeMode('speaking'); setIsPracticing(true); }}
                   testID="practice-start-btn"
-                  style={styles.practiceBtn}
+                  style={[styles.practiceBtn,{flex:stackActions?undefined:1},stackActions&&styles.practiceBtnStack]}
                 />
+                </View>
               </View>
             </View>
           ) : (
             <View style={styles.noScriptCard}>
-              <Text style={styles.noScriptText}>저장된 추천 답변이 아직 없어요.</Text>
+              <Text style={styles.sectionTitle}>내 녹음</Text>
+              {audio?<AudioPlayback asset={audio} active={active} authorize={asset=>authorizeVaultAudio(db,asset)}/>:<Text style={styles.noScriptText}>녹음 파일을 확인하지 못했어요.</Text>}
             </View>
           )}
         </View>
 
+        {current.id==='local_learning_'+current.audio_asset_id&&!current.answer_version_id&&audio&&getVaultSession(db)?.snapshot.ownerKey!=='guest'&&getVaultSession(db)&&onFeedbackSaved?<SavedRecordingFeedback key={current.id} vault={getVaultSession(db)!} recordId={current.id} experience={accountExperience} active={active&&!feedbackBlocked} registerLeaveGuard={registerPractice} onSaved={onFeedbackSaved} onPending={onFeedbackPending??(()=>{})} onOpenProfile={onOpenProfile??(()=>{})} onOpenSubscription={onOpenSubscription??(()=>{})}/>:null}
+        {current.transcript_raw?<View style={ui.section}>
+          <TouchableOpacity testID="note-original-toggle" accessibilityRole="button" accessibilityLabel={showOriginal?'내 원문 접기':'내 원문 보기'} accessibilityState={{expanded:showOriginal}} style={styles.historyToggle} onPress={()=>setShowOriginal(v=>!v)}><Text style={styles.historyToggleText}>내 원문</Text><Icon name={showOriginal?'chevron-up':'chevron-down'} size={18}/></TouchableOpacity>
+          {showOriginal?<View testID="note-original-comparison" style={{gap:space.md}}><Text style={ui.body}>{current.transcript_raw}</Text></View>:null}
+        </View>:null}
+
         {/* ============================================================ */}
         {/* SECTION 2: 피드백 (Feedback Carousel) */}
         {/* ============================================================ */}
-        <View style={styles.sectionWrap}>
+        {answer||analysis?<View style={styles.sectionWrap}>
+
           <FeedbackCarousel analysis={analysis} answer={answer} />
-          <FeedbackSignal db={db} userId={userId} recordId={current.id} answer={answer} />
-        </View>
+          {!localOnly?<FeedbackSignal db={db} userId={userId} recordId={current.id} answer={answer} />:null}
+        </View>:null}
 
         {/* ============================================================ */}
         {/* SECTION 3: 익힐 표현 (Compact Expressions List) */}
         {/* ============================================================ */}
-        <View style={styles.sectionWrap}>
+        {combinedExpressions.length?<View style={styles.sectionWrap}>
           <CompactExpressionsList expressions={combinedExpressions} />
-        </View>
+        </View>:null}
 
         {/* ============================================================ */}
         {/* Past Attempts Accordion (Compact, Unobtrusive) */}
         {/* ============================================================ */}
-        <View style={styles.historyWrap}>
+        {script||current.reading_count+current.speaking_count>0?<View style={styles.historyWrap}>
           <TouchableOpacity
             style={styles.historyToggle}
             onPress={() => setShowHistory(!showHistory)}
@@ -261,16 +300,17 @@ export function NoteDetailScreen({ db, userId, noteId, learningRecordId, context
             accessibilityLabel={showHistory ? '지난 연습 기록 접기' : '지난 연습 기록 보기'}
           >
             <Text style={styles.historyToggleText}>
-              지난 연습 기록 ({current.reading_count + current.speaking_count}회)
+              연습 기록 {current.reading_count + current.speaking_count}
             </Text>
             <Icon name={showHistory ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
           </TouchableOpacity>
           {showHistory ? (
             <View style={styles.historyContent}>
-              <PracticeHistory db={db} noteId={current.note_id} recordId={current.id} active={active} refresh={refresh} />
+              <PracticeHistory reporter={reporter} db={db} noteId={current.note_id} recordId={current.id} active={active} refresh={refresh} />
             </View>
           ) : null}
-        </View>
+        </View>:null}
+        <AiResultSafety compact key={current.id} contextKey={current.id} active={active} answer={answer} analysis={analysis} reporter={reporter}/>
       </PageScroll>
     </Screen>
   );
@@ -296,8 +336,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   answerNavBtn: {
-    width: 36,
-    height: 36,
+    minWidth: 48,
+    minHeight: 48,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -326,7 +366,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   sectionWrap: {
-    marginTop: space.md,
+    marginTop: space.xl,
     gap: space.xs,
   },
   sectionHeader: {
@@ -354,21 +394,27 @@ const styles = StyleSheet.create({
     color: colors.ink,
     letterSpacing: -0.2,
   },
+  practiceActions: { flexDirection: 'row', gap: space.sm, alignItems: 'stretch' },
   scriptFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'column',
+    alignItems: 'stretch',
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.line,
     paddingTop: space.md,
     gap: space.sm,
   },
+  scriptFooterStack: { flexDirection: 'column', alignItems: 'stretch' },
+  audioActionGroupStack: { flexDirection: 'column', alignItems: 'stretch' },
+  practiceBtnStack: { alignSelf: 'stretch' },
   audioActionGroup: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
   },
   iconActionBtn: {
+    minHeight: 48,
+    minWidth: 48,
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -377,11 +423,12 @@ const styles = StyleSheet.create({
   },
   iconActionLabel: {
     ...type.caption,
+    flexShrink: 1,
     fontWeight: '600',
     color: colors.ink,
   },
   practiceBtn: {
-    minHeight: 40,
+    minHeight: 50,
     paddingHorizontal: space.lg,
   },
   noScriptCard: {
@@ -405,7 +452,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
   },
   historyToggle: {
-    flexDirection: 'row',
+    minHeight:48,    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: space.sm,

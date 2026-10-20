@@ -19,6 +19,7 @@ class MainApplication : Application(), ReactApplication {
   override val reactHost: ReactHost by lazy {
     ExpoReactHostFactory.getDefaultReactHost(
       context = applicationContext,
+      jsMainModulePath = if (BuildConfig.DEBUG && BuildConfig.VERORY_LOCAL_FAST_DEV) "index.local" else ".expo/.virtual-metro-entry",
       packageList =
         PackageList(this).packages.apply {
           // Packages that cannot be autolinked yet can be added manually here, for example:

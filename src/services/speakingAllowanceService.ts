@@ -6,8 +6,8 @@ import {assertCanaryAiUnavailable} from '../config/accountCanaryBoundary';
 
 /** Display/preflight only. Every AI dispatch still requires fresh server authority. */
 export async function getSpeakingAllowance(): Promise<{remaining:number;account:AllowanceView|null}> {
-  assertCanaryAiUnavailable();
   const session=captureGatewaySession(),epoch=captureGatewayEpoch();
+  assertCanaryAiUnavailable(accountGatewayHeaders(session)?.gatewayOrigin());
   const assertCurrent=()=>{session?.assertActive();if(epoch!==captureGatewayEpoch()||session!==captureGatewaySession())throw Error('VAULT_SESSION_STALE');};
   assertCurrent();
   if(session&&session.snapshot.ownerKey!=='guest') {
@@ -18,8 +18,8 @@ export async function getSpeakingAllowance(): Promise<{remaining:number;account:
   const beta=await getBetaParticipation();assertCurrent();return {remaining:beta.remaining,account:null};
 }
 export async function ensureSpeakingAllowance() {
-  assertCanaryAiUnavailable();
   const session=captureGatewaySession();session?.assertActive();
+  assertCanaryAiUnavailable(accountGatewayHeaders(session)?.gatewayOrigin());
   if(session&&session.snapshot.ownerKey!=='guest') {
     const value=await getSpeakingAllowance();
     if(value.remaining===0)throw new GatewayError('ACCOUNT_ALLOWANCE_EXHAUSTED');

@@ -172,7 +172,12 @@ export class ClosedBetaStore {
     return this.db.transaction(() => {
       const p = this.db.prepare('SELECT participant_id FROM beta_participation WHERE token_id=?').get(tokenId) as any;
       this.db.prepare('UPDATE beta_participation SET withdrawn_at=COALESCE(withdrawn_at,?) WHERE token_id=?').run(this.now().toISOString(),tokenId);
-      if (p) this.db.prepare('DELETE FROM beta_evaluation_items WHERE participant_id=?').run(p.participant_id);
+      if (p) {
+        // Delete the consent root so SQLite cascades to its cases, signals and
+        // practice summaries in this same withdrawal/revocation transaction.
+        this.db.prepare('DELETE FROM quality_consents WHERE participant_id=?').run(p.participant_id);
+        this.db.prepare('DELETE FROM beta_evaluation_items WHERE participant_id=?').run(p.participant_id);
+      }
       this.db.prepare('DELETE FROM beta_prepared_feedback WHERE token_id=?').run(tokenId);
       this.db.prepare('UPDATE beta_tokens SET revoked_at=COALESCE(revoked_at,?) WHERE id=?').run(this.now().toISOString(),tokenId);
       return {status:'withdrawn',evaluation_deletion:'completed'};

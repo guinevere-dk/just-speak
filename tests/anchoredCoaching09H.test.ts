@@ -101,7 +101,7 @@ test.each([
   expect(layout.transcriptBottomPadding).toBeGreaterThan(layout.cardMaxHeight);
   expect(stage).toContain('onTextLayout');
   expect(stage).toContain('getMeasuredAnchorScrollTarget');
-  expect(card).toContain('maxHeight: Math.max(72');
+  expect(card).toContain('maxHeight: Math.max(40');
 });
 
 test('card uses neutral user-facing categories, recommendation hierarchy and compact tap progress', () => {

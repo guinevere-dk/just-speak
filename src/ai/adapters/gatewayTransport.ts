@@ -17,7 +17,7 @@ export class GatewayTransport {
   private readonly epoch=captureGatewayEpoch();
   constructor(private readonly config: GatewayClientConfig) {this.session=config.session??captureGatewaySession();}
   private assertScope() {
-    assertCanaryAiUnavailable();
+    assertCanaryAiUnavailable(accountGatewayHeaders(this.session)?.gatewayOrigin());
     if(this.epoch!==captureGatewayEpoch()||(!this.session&&captureGatewaySession()))throw Error('VAULT_SESSION_STALE');
     this.session?.assertActive();
     try{assertGatewayAccountConfigured(this.session);}catch{throw new GatewayError('SERVICE_NOT_READY');}
@@ -62,13 +62,14 @@ export class GatewayTransport {
     this.assertScope();
     // Installation-only research/consent receipts cannot accept another account's data.
     // They need their own account-scoped authority before account collection is enabled.
-    if(accountGatewayHeaders(this.session)&&!['/api/v1/access','/api/v1/generate-answer','/api/v1/analyze-practice'].includes(path))throw new GatewayError('SERVICE_NOT_READY');
+    if(accountGatewayHeaders(this.session)&&!['/api/v1/access','/api/v1/generate-answer','/api/v1/analyze-practice','/api/v1/account/ai-result'].includes(path))throw new GatewayError('SERVICE_NOT_READY');
     // Only credential validation carries no learning data. All other/future paths fail closed.
-    const controlOnly = (path === '/api/v1/access' && request === undefined) ||
+    if(path==='/api/v1/account/ai-result'&&!accountGatewayHeaders(this.session))throw new GatewayError('SERVICE_NOT_READY');
+    const controlOnly = path==='/api/v1/account/ai-result'||(path === '/api/v1/access' && request === undefined) ||
       ['/api/v1/beta/status','/api/v1/beta/consent','/api/v1/beta/withdraw','/api/v1/quality/status','/api/v1/quality/consent'].includes(path);
-    if (!controlOnly) await requireCurrentDisclosure(this.config.getAcknowledgedDisclosureVersion);
+    if (!controlOnly) await requireCurrentDisclosure(this.config.getAcknowledgedDisclosureVersion,this.session);
     const url=this.url(path), headers=await this.headers();
-    const workflow=accountGatewayHeaders(this.session)&&path==='/api/v1/generate-answer'?'answer_generation':accountGatewayHeaders(this.session)&&path==='/api/v1/analyze-practice'?'practice_analysis':null;
+    const workflow=accountGatewayHeaders(this.session)&&['/api/v1/generate-answer','/api/v1/account/ai-result'].includes(path)?'answer_generation':accountGatewayHeaders(this.session)&&path==='/api/v1/analyze-practice'?'practice_analysis':null;
     const controller=new AbortController(), timer=setTimeout(() => controller.abort(),this.config.timeoutMs??90000);
     const remove=this.session?.onInvalidate(()=>controller.abort());
     try {
@@ -81,7 +82,7 @@ export class GatewayTransport {
   async upload(path: string, uri: string, parameters: Record<string,string>, mimeType: string): Promise<any> {
     this.assertScope();
     if(accountGatewayHeaders(this.session)&&path!=='/api/v1/transcribe')throw new GatewayError('SERVICE_NOT_READY');
-    await requireCurrentDisclosure(this.config.getAcknowledgedDisclosureVersion);
+    await requireCurrentDisclosure(this.config.getAcknowledgedDisclosureVersion,this.session);
     const url=this.url(path), headers=await this.headers(); // Before opening native file/upload.
     const workflow=accountGatewayHeaders(this.session)&&path==='/api/v1/transcribe'?(parameters.submissionId?.startsWith('recall_')?'practice_analysis':'answer_generation'):null;
     let remove:(()=>void)|undefined;

@@ -1,3 +1,4 @@
+import {checkpointPrivateStore} from '../accounts/privateStoreCleanup';
 import Database from 'better-sqlite3';
 import { lstatSync, realpathSync } from 'fs';
 import { basename, dirname, isAbsolute, parse, resolve } from 'path';
@@ -44,7 +45,7 @@ export class SqliteAllowanceLedger {
         else if(app!==APP_ID||version!==2||!matches({...SQL,allowance_revocations:REVOCATIONS}))throw Error('NOT_ALLOWANCE_DATABASE');
         if(this.db.pragma('integrity_check',{simple:true})!=='ok'||(this.db.pragma('foreign_key_check') as unknown[]).length)throw Error('ALLOWANCE_INTEGRITY_FAILED');
       }).immediate();
-      this.db.pragma('journal_mode=WAL');this.db.pragma('synchronous=FULL');
+      this.db.pragma('journal_mode=WAL');this.db.pragma('synchronous=FULL');this.db.pragma('secure_delete=ON');
     }catch(e){this.db.close();throw e;}
   }
   private time(){const n=this.now();if(!Number.isSafeInteger(n)||n<0)throw Error('ALLOWANCE_CLOCK_INVALID');return n;}
@@ -108,6 +109,11 @@ export class SqliteAllowanceLedger {
     const r=this.current(this.account(p));return {plan:r.plan,total:r.total,remaining:r.available,renewsAtMs:r.expires_at,exhausted:r.available===0};
   }).immediate();}
   purchaseBlocked(ref:string,period='*'){return !!this.db.prepare("SELECT 1 FROM allowance_revocations WHERE purchase_ref=? AND period_id IN('*',?)").get(ref,period);}
+  /** Delivery evidence only. A background ACK retry may not mint/revive credits. */
+  hasDeliveredPurchase(account:string,ref:string,periodKey:string){
+    if(!id(account)||!/^play_[a-f0-9]{64}$/.test(ref)||!(/^[a-f0-9]{64}$/).test(periodKey))return false;
+    return !!this.db.prepare("SELECT 1 FROM allowance_periods WHERE account_id=? AND period_id=? AND purchase_ref=? AND plan='paid' AND total=33").get(account,'paid:'+periodKey,ref);
+  }
   withholdAccount(account:string){if(!id(account))throw Error('ACCOUNT_REQUIRED');this.db.prepare("UPDATE allowance_periods SET eligible=0 WHERE account_id=? AND plan='paid'").run(account);}
   /** Only server-verified voided/revoked purchase processing calls this. No refund/payment action. */
   revokePurchase(ref:string,period='*'){
@@ -157,5 +163,16 @@ export class SqliteAllowanceLedger {
     this.db.prepare("UPDATE allowance_jobs SET state='released' WHERE account_id=? AND job_id=?").run(account,jobId);
     this.db.prepare('UPDATE allowance_periods SET available=MIN(total,available+1) WHERE account_id=? AND period_id=?').run(account,job.period_id);
   }).immediate();}
+  hasPaidRecords(accountId:string){if(!id(accountId))throw Error('ACCOUNT_REQUIRED');return !!this.db.prepare('SELECT 1 FROM allowance_periods WHERE account_id=? AND purchase_ref IS NOT NULL LIMIT 1').get(accountId);}
+  deleteFreeAccount(accountId:string){
+    if(!id(accountId))throw Error('ACCOUNT_REQUIRED');
+    this.db.transaction(()=>{
+      if(this.hasPaidRecords(accountId))throw Error('ACCOUNT_DELETION_RETENTION_REVIEW_REQUIRED');
+      this.db.prepare('DELETE FROM allowance_jobs WHERE account_id=?').run(accountId);
+      this.db.prepare('DELETE FROM allowance_periods WHERE account_id=?').run(accountId);
+      this.db.prepare('DELETE FROM allowance_accounts WHERE account_id=?').run(accountId);
+    }).immediate();
+    checkpointPrivateStore(this.db);
+  }
   close(){this.db.close();}
 }

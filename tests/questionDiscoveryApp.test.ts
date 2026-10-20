@@ -1,3 +1,5 @@
+jest.mock('../src/features/settings/AppUpdateSection',()=>({useAppUpdates:()=>({state:{phase:'idle',notify:false},service:{update:jest.fn(async()=>{}),check:jest.fn(async()=>{})}}),AppUpdateNotice:'AppUpdateNotice'}));
+jest.mock('../src/features/story/SubmissionRecoveryPanel',()=>({SubmissionRecoveryPanel:'SubmissionRecoveryPanel'}));
 import React from 'react';
 import { AppContent } from '../App';
 import { createNodeTestDatabase, NodeDatabaseAdapter } from '../src/data/nodeDatabase';
@@ -26,6 +28,7 @@ jest.mock('../src/features/story/SpeakingFeedbackRevealModal', () => ({ Speaking
 jest.mock('../src/features/notes/NotesListScreen', () => ({ NotesListScreen: 'NotesListScreen' }));
 jest.mock('../src/features/notes/NoteDetailScreen', () => ({ NoteDetailScreen: 'NoteDetailScreen' }));
 jest.mock('../src/features/expressions/ExpressionsScreen', () => ({ ExpressionsScreen: 'ExpressionsScreen' }));
+jest.mock('../src/features/profile/ProfileScreen',()=>({ProfileScreen:'ProfileScreen'}));
 jest.mock('../src/features/settings/SettingsScreen', () => ({ SettingsScreen: 'SettingsScreen' }));
 jest.mock('../src/features/settings/BetaParticipationSection', () => ({ BetaParticipationSection: 'BetaParticipationSection' }));
 jest.mock('../src/features/settings/BetaAccessSection', () => ({ BetaAccessSection: 'BetaAccessSection' }));
@@ -154,6 +157,7 @@ test('App exhausted pool renders explicit topic/review actions and no question f
 });
 test('App topic preference handler selects only requested topics, one remaining Family disables alternatives', async () => {
   const app = await new AppHarness().render().settle();
+  app.id('tab-profile')!.props.onPress();await app.settle();app.find('ProfileScreen').props.onSettings();await app.settle();
   await app.find('SettingsScreen').props.onPreferenceChange({ mode: 'CUSTOM', selectedTopicIds: ['music'] }); await app.settle();
   expect(app.find('InitialStoryScreen').props.family.topic).toBe('music');
   const user = await getOrCreateLocalProfile(db);
@@ -224,7 +228,7 @@ test('wordbook source pending reveal routes through Speaking before the exact an
 test.each(['preferences', 'discovery'] as const)('Settings receives %s persistence failure and retry preserves discovery history', async failure => {
   const app = await new AppHarness().render().settle();
   const user = await getOrCreateLocalProfile(db);
-  app.id('tab-settings')!.props.onPress(); await app.settle();
+  app.id('tab-profile')!.props.onPress(); await app.settle();app.find('ProfileScreen').props.onSettings();await app.settle();
   const oldVariant = app.find('InitialStoryScreen').props.variant.id;
   const oldHistory = values.get(discoveryKey(user.id));
   const previous = app.find('SettingsScreen').props.preferences;
@@ -259,6 +263,7 @@ test('Settings displays failed topic application, enables explicit retry and cle
     preferences: { mode: 'ALL_TOPICS', selectedTopicIds: [] },
     activeFamilies: QUESTION_CATALOG.families, onPreferenceChange,
   })).render();
+  settings.id('settings-section-topics')!.props.onPress(); await settings.settle();
   settings.id('settings-topic-music')!.props.onPress(); await settings.settle();
   expect(settings.all().some(node => node.props.children === '주제 선택을 적용하지 못했어요. 다시 시도해 주세요.')).toBe(true);
   expect(settings.id('settings-topic-music')!.props.disabled).toBe(false);

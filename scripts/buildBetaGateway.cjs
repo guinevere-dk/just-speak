@@ -24,10 +24,11 @@ function fileNames(directory, prefix = '') {
     return entry.isDirectory() ? fileNames(path.join(directory, entry.name), name) : [name];
   }).sort();
 }
-function build() {
+function build(profile = 'gateway') {
+  if (!['gateway','account-verification'].includes(profile)) throw new Error('Unknown deployment profile');
   const virtualOutput = path.join(root, 'dist', 'beta-gateway-emit');
   const payload = {}, sources = {};
-  const program = ts.createProgram(['src/server/runGateway.ts','src/server/runAccountStaging.ts','src/server/accounts/accountGatewayComposition.ts','src/server/billing/billingLifecycle.ts', 'scripts/betaToken.ts', 'scripts/betaInvitation.ts', 'scripts/costMonitor.ts', 'scripts/costLedgerSummary.ts', 'scripts/exportModelEvaluationPool.ts','scripts/exportQualityCases.ts'].map(p => path.join(root, p)), {
+  const program = ts.createProgram(['src/server/runGateway.ts','src/server/runAccountStaging.ts','src/server/runAccountVerification.ts','src/server/accounts/accountGatewayComposition.ts','src/server/accounts/accountDeletionExecutor.ts','src/server/billing/billingLifecycle.ts','src/server/billing/statutoryRetention.ts', 'scripts/betaToken.ts', 'scripts/betaInvitation.ts', 'scripts/costMonitor.ts', 'scripts/costLedgerSummary.ts', 'scripts/exportModelEvaluationPool.ts','scripts/exportQualityCases.ts'].map(p => path.join(root, p)), {
     target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS,
     moduleResolution: ts.ModuleResolutionKind.Node10, ignoreDeprecations: '6.0',
     rootDir: root, outDir: virtualOutput, strict: true, esModuleInterop: true,
@@ -45,7 +46,7 @@ function build() {
     if (!(name.startsWith('src/server/') && !name.includes('verificationGatewayServer')) &&
         !name.startsWith('src/ai/contracts/') && !name.startsWith('src/data/questions/') &&
         !['src/domain/types.ts','src/domain/questionCatalog.ts','src/config/closedBeta.ts','src/config/qualitySignal.ts','src/config/aiModels.ts','scripts/exportModelEvaluationPool.ts','scripts/exportQualityCases.ts',
-          'src/commerce/foundation/identity.ts','src/commerce/foundation/entitlements.ts','src/commerce/billing/contracts.ts','src/commerce/billing/allowancePolicy.ts','src/config/accountService.ts'].includes(name) &&
+          'src/commerce/foundation/identity.ts','src/commerce/foundation/entitlements.ts','src/commerce/billing/contracts.ts','src/commerce/billing/allowancePolicy.ts','src/commerce/billing/approvedProduct.ts','src/config/accountService.ts','src/config/accountAge.ts','src/config/privacyPolicy.ts','src/config/adminMonitor.ts','src/config/appUpdate.ts','src/config/statutoryRetention.ts','src/config/subscriptionContract.ts','src/config/subscriptionReceipts.ts','src/config/accountDeletion.ts','src/config/support.ts','src/config/aiSafety.ts'].includes(name) &&
         !['scripts/betaToken.ts', 'scripts/betaInvitation.ts', 'scripts/costMonitor.ts', 'scripts/costMonitorSynthetic.ts', 'scripts/costMonitorTimelineSynthetic.ts', 'scripts/costLedgerSummary.ts', 'src/config/betaActivation.ts', 'src/ai/adapters/aiProvider.ts', 'src/ai/adapters/fakeAiQualityProvider.ts'].includes(name)) {
       throw new Error('Unexpected server dependency: ' + name);
     }
@@ -58,7 +59,7 @@ function build() {
   });
   if (emitted.emitSkipped) throw new Error('Gateway compilation failed');
   for (const name of ['package.json', '.npmrc', '.node-version', '.gitignore', '.env.example', 'render.yaml', 'check.cjs', 'backup.cjs']) {
-    const source = 'deploy/gateway/' + name;
+    const source = (profile === 'account-verification' && ['package.json','.env.example','render.yaml'].includes(name) ? 'deploy/account-verification/' : 'deploy/gateway/') + name;
     payload[name] = fs.readFileSync(path.join(root, source), 'utf8').replace(/\r\n/g, '\n');
     sources[source] = sha(fs.readFileSync(path.join(root, source)));
   }
@@ -99,14 +100,19 @@ function build() {
   sources['package-lock.json'] = sha(fs.readFileSync(path.join(root, 'package-lock.json')));
   sources['scripts/buildBetaGateway.cjs'] = sha(fs.readFileSync(__filename));
   const sort = obj => Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+  if (profile === 'account-verification') {
+    const name = 'deploy/account-verification/README.md';
+    payload['README.md'] = fs.readFileSync(path.join(root, name), 'utf8').replace(/\r\n/g, '\n');
+    sources[name] = sha(fs.readFileSync(path.join(root, name)));
+  }
   for (const [name,data] of Object.entries(payload)) {
     if (path.isAbsolute(name) || name.includes('..') || /C:[\\/]|C:\\Users\\|Guiny/i.test(data)) throw new Error('Non-portable deployment content: ' + name);
   }
-  const manifest = json({ format: 1,
+  const manifest = json({ format: 1, deploymentProfile: profile,
     sourceRevision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
     compiler: ts.version, sources: sort(sources), files: sort(Object.fromEntries(Object.entries(payload).map(([p, data]) => [p, sha(data)]))),
   });
-  const artifactId = sha(manifest), output = path.join(root, 'dist', 'beta-gateway', artifactId);
+  const artifactId = sha(manifest), output = path.join(root, 'dist', profile === 'gateway' ? 'beta-gateway' : 'account-verification', artifactId);
   payload['artifact.json'] = manifest;
   // Content-addressed output: never delete or overwrite an existing artifact.
   if (fs.existsSync(output)) {
@@ -126,6 +132,10 @@ function build() {
 }
 module.exports = { build };
 if (require.main === module) {
-  try { console.log(JSON.stringify(build())); }
+  try {
+    const args = process.argv.slice(2);
+    if (args.length && !(args.length === 2 && args[0] === '--profile')) throw new Error('Unknown build arguments');
+    console.log(JSON.stringify(build(args[1] ?? 'gateway')));
+  }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

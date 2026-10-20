@@ -34,7 +34,7 @@ test('real persistent STRICT database reopens with stable issuer/subject identit
   const otherIssuer=login(proof('install-c','install-session-c'),identity('synthetic-uid-a','https://securetoken.google.com/other-project'));
   expect(otherIssuer.principal.account.identity.accountId).not.toBe(a.principal.account.identity.accountId);
   const db=new Database(path);expect(db.pragma('application_id',{simple:true})).toBe(ACCOUNT_STORE_APPLICATION_ID);
-  expect(db.pragma('user_version',{simple:true})).toBe(1);expect(db.prepare('PRAGMA table_list').all().filter((r:any)=>r.schema==='main' && r.name in ACCOUNT_STORE_TABLES).every((r:any)=>r.strict===1)).toBe(true);db.close();
+  expect(db.pragma('user_version',{simple:true})).toBe(2);expect(db.prepare('PRAGMA table_list').all().filter((r:any)=>r.schema==='main' && r.name in ACCOUNT_STORE_TABLES).every((r:any)=>r.strict===1)).toBe(true);db.close();
 });
 test('logout before first session HTTP admission leaves a durable tombstone and never revokes later B',()=>{
   const install=proof(),lateNonce=nonce(),capturedRevision=store.installRevision(install);expect(capturedRevision).toBe(0);
@@ -129,9 +129,9 @@ test('tampered exact schema, extra objects and broken foreign keys fail closed o
 });
 test('matching table names with changed definition or forged schema labels are not repaired',()=>{
   store.close();const db=new Database(path);db.pragma('application_id=0');db.close();code(()=>new SqliteAccountStore(path,root),'AUTH_INVALID');
-  const version=new Database(path);expect(version.pragma('application_id',{simple:true})).toBe(0);version.pragma(`application_id=${ACCOUNT_STORE_APPLICATION_ID}`);version.pragma('user_version=2');version.close();
+  const version=new Database(path);expect(version.pragma('application_id',{simple:true})).toBe(0);version.pragma(`application_id=${ACCOUNT_STORE_APPLICATION_ID}`);version.pragma('user_version=3');version.close();
   code(()=>new SqliteAccountStore(path,root),'AUTH_INVALID');
-  const altered=new Database(path);expect(altered.pragma('user_version',{simple:true})).toBe(2);altered.pragma('user_version=1');altered.exec('ALTER TABLE accounts ADD COLUMN unexpected TEXT');altered.close();
+  const altered=new Database(path);expect(altered.pragma('user_version',{simple:true})).toBe(3);altered.pragma('user_version=1');altered.exec('ALTER TABLE accounts ADD COLUMN unexpected TEXT');altered.close();
   code(()=>new SqliteAccountStore(path,root),'AUTH_INVALID');
   const unchanged=new Database(path);expect((unchanged.prepare('PRAGMA table_info(accounts)').all() as {name:string}[]).some(row=>row.name==='unexpected')).toBe(true);unchanged.close();
 });
@@ -255,8 +255,8 @@ test.each([
   ['win32','C:\\vault\\folder.\\accounts.sqlite','C:\\vault',false],
   ['win32','C:\\vault\\folder \\accounts.sqlite','C:\\vault',false],
   ['win32','C:\\vault\\NUL.sqlite','C:\\vault',false],
-  ['win32','C:\\vault\\COM¹.sqlite','C:\\vault',false],
-  ['win32','C:\\vault\\LPT².sqlite','C:\\vault',false],
+  ['win32','C:\\vault\\COM쨔.sqlite','C:\\vault',false],
+  ['win32','C:\\vault\\LPT짼.sqlite','C:\\vault',false],
   ['win32','C:\\vault\\CONIN$.sqlite','C:\\vault',false],
   ['win32','C:\\vault\\CONOUT$.sqlite','C:\\vault',false],
   ['win32','C:\\accounts.sqlite','C:\\',false],

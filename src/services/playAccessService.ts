@@ -1,3 +1,4 @@
+import {ACCOUNT_VERIFICATION_ORIGIN,getAccountVerificationClientEnabled} from '../config/accountVerificationClient';
 import { GatewayError, isGatewayErrorCode } from '../ai/contracts/gatewayError';
 import { GATEWAY_BASE_URL,PRODUCTION_GATEWAY_ORIGIN,resolveGatewayBaseUrl } from '../config/gateway';
 import { betaCredentialStore } from './betaCredentialStore';
@@ -12,26 +13,37 @@ const defaults=():Dependencies=>({request:fetch,getInstallId:async()=>{
   const module=native();if(!module)throw new GatewayError('PLAY_BOOTSTRAP_UNAVAILABLE');return module.getInstallId();
 },requestToken:async nonce=>{const module=native();if(!module)throw new GatewayError('PLAY_BOOTSTRAP_UNAVAILABLE');return module.requestToken(nonce);},save:betaCredentialStore.saveToken});
 
-async function post(path:string,body:unknown,request:typeof fetch,baseUrl=GATEWAY_BASE_URL){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30_000);
+async function abortable<T>(work:()=>Promise<T>,signal?:AbortSignal):Promise<T>{
+ if(signal?.aborted)throw new GatewayError('REQUEST_TIMEOUT');
+ if(!signal)return work();
+ let cancel!:()=>void;const stopped=new Promise<never>((_,reject)=>{cancel=()=>reject(new GatewayError('REQUEST_TIMEOUT'));});
+ signal.addEventListener('abort',cancel,{once:true});
+ try{return await Promise.race([stopped,work()]);}finally{signal.removeEventListener('abort',cancel);}
+}
+async function post(path:string,body:unknown,request:typeof fetch,baseUrl=GATEWAY_BASE_URL,signal?:AbortSignal){
+  if(signal?.aborted)throw new GatewayError('REQUEST_TIMEOUT');
+  const controller=new AbortController(),cancel=()=>controller.abort(),timer=setTimeout(cancel,30_000);
+  signal?.addEventListener('abort',cancel,{once:true});
   try{
-    const response=await request(baseUrl+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal,redirect:'error'});
-    const data:any=await response.json().catch(()=>({}));
-    if(!response.ok)throw new GatewayError(isGatewayErrorCode(data?.error_code)?data.error_code:'PLAY_VERIFICATION_FAILED');
-    return data;
+    return await abortable(async()=>{
+     const response=await request(baseUrl+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal,redirect:'error'});
+     const data:any=await response.json().catch(()=>({}));
+     if(!response.ok)throw new GatewayError(isGatewayErrorCode(data?.error_code)?data.error_code:'PLAY_VERIFICATION_FAILED');
+     return data;
+    },controller.signal);
   }catch(error){if(error instanceof GatewayError)throw error;throw new GatewayError(controller.signal.aborted?'REQUEST_TIMEOUT':'CONNECTION_ERROR');}
-  finally{clearTimeout(timer);}
+  finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
 }
 
-async function acquirePlayAccess(dependencies:Omit<Dependencies,'save'>,baseUrl:string){
-  const installId=await dependencies.getInstallId();
+async function acquirePlayAccess(dependencies:Omit<Dependencies,'save'>,baseUrl:string,signal?:AbortSignal){
+  const installId=await abortable(()=>dependencies.getInstallId(),signal);
   if(!/^jmi_[A-Za-z0-9_-]{43}$/.test(installId))throw new GatewayError('PLAY_VERIFICATION_FAILED');
-  const challenge=await post('/api/v1/play-bootstrap/challenge',{install_id:installId},dependencies.request,baseUrl);
-  if(!/^pic_[a-f0-9-]{36}$/.test(challenge?.challenge_id||'')||!/^[A-Za-z0-9_-]{43}$/.test(challenge?.nonce||'')||Date.parse(challenge?.expires_at||'')<=Date.now())throw new GatewayError('PLAY_VERIFICATION_FAILED');
-  let integrityToken:string;try{integrityToken=await dependencies.requestToken(challenge.nonce);}catch{throw new GatewayError('PLAY_VERIFICATION_FAILED');}
-  const session=await post('/api/v1/play-bootstrap/verify',{challenge_id:challenge.challenge_id,install_id:installId,nonce:challenge.nonce,integrity_token:integrityToken},dependencies.request,baseUrl);
-  if(!/^jmb_[A-Za-z0-9_-]{43}$/.test(session?.credential||'')||!/^install_[a-f0-9-]{36}$/.test(session?.session_id||'')||Date.parse(session?.expires_at||'')<=Date.now())throw new GatewayError('PLAY_VERIFICATION_FAILED');
-  return {token:session.credential as string,expiresAtMs:Date.parse(session.expires_at)};
+  const challenge=await post('/api/v1/play-bootstrap/challenge',{install_id:installId},dependencies.request,baseUrl,signal);
+  if(!/^pic_[a-f0-9-]{36}$/.test(challenge?.challenge_id||'')||!/^[A-Za-z0-9_-]{43}$/.test(challenge?.nonce||'')||(!Number.isFinite(Date.parse(challenge?.expires_at||''))||Date.parse(challenge.expires_at)<=Date.now()))throw new GatewayError('PLAY_VERIFICATION_FAILED');
+  let integrityToken:string;try{integrityToken=await abortable(()=>dependencies.requestToken(challenge.nonce),signal);}catch(error){if(signal?.aborted)throw new GatewayError('REQUEST_TIMEOUT');throw new GatewayError('PLAY_VERIFICATION_FAILED');}
+  const session=await post('/api/v1/play-bootstrap/verify',{challenge_id:challenge.challenge_id,install_id:installId,nonce:challenge.nonce,integrity_token:integrityToken},dependencies.request,baseUrl,signal);
+  if(!/^jmb_[A-Za-z0-9_-]{43}$/.test(session?.credential||'')||!/^install_[a-f0-9-]{36}$/.test(session?.session_id||'')||(!Number.isFinite(Date.parse(session?.expires_at||''))||Date.parse(session.expires_at)<=Date.now()))throw new GatewayError('PLAY_VERIFICATION_FAILED');
+  return {token:session.credential as string,expiresAtMs:Date.parse(session.expires_at),sessionId:session.session_id as string};
 }
 export async function bootstrapPlayAccess(dependencies:Dependencies=defaults()):Promise<string>{
   assertCanaryAiUnavailable();
@@ -59,7 +71,7 @@ let internalPending:Promise<string>|undefined;
  * still goes through the existing strict server verifier; no AI/consent calls.
  * Existing credentials are reused, never forcibly rotated or cleared. */
 export async function getInternalPlayCanaryInstallAccess():Promise<string>{
-  if(!getInternalPlayAccountCanaryEnabled())throw new GatewayError('SERVICE_NOT_READY');
+  if(!getInternalPlayAccountCanaryEnabled()||getAccountVerificationClientEnabled())throw new GatewayError('SERVICE_NOT_READY');
   const status=await betaCredentialStore.getStatus();
   if(status==='revoked')throw new GatewayError('AUTH_REVOKED');
   if(status==='invalid')throw new GatewayError('AUTH_INVALID');
@@ -82,4 +94,35 @@ export async function getOrBootstrapBetaAccess():Promise<string>{
   }
   if(!pending)pending=bootstrapPlayAccess().finally(()=>{pending=undefined;});
   return pending;
+}
+
+/** Exact isolated internal-Play client only. Fresh strict proof, memory-only
+ * credential and dedicated native install namespace; no LIVE storage/fallback.
+ * This narrow bootstrap path never changes the universal canary AI guard. */
+export function createVerificationPlayAccess(dependencies?:Omit<Dependencies,'save'>,attemptTimeoutMs=30000){
+ if(!Number.isInteger(attemptTimeoutMs)||attemptTimeoutMs<1||attemptTimeoutMs>30000)throw new GatewayError('SERVICE_NOT_READY');
+ let granted:Awaited<ReturnType<typeof acquirePlayAccess>>|null=null,pending:Promise<Awaited<ReturnType<typeof acquirePlayAccess>>>|null=null;
+ const acquire=async()=>{
+  if(!getAccountVerificationClientEnabled())throw new GatewayError('SERVICE_NOT_READY');
+  if(granted&&granted.expiresAtMs>Date.now())return granted;
+  if(!pending){
+   const deps=dependencies??{...defaults(),getInstallId:async()=>{
+    const module=require('react-native').NativeModules?.PlayIntegrity;
+    if(typeof module?.getVerificationInstallId!=='function')throw new GatewayError('PLAY_BOOTSTRAP_UNAVAILABLE');
+    return module.getVerificationInstallId();
+   }};
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),attemptTimeoutMs);
+   pending=acquirePlayAccess(deps,ACCOUNT_VERIFICATION_ORIGIN,controller.signal).then(value=>{if(controller.signal.aborted)throw new GatewayError('REQUEST_TIMEOUT');granted=value;return value;}).finally(()=>{clearTimeout(timer);pending=null;});
+  }
+  const value=await pending;
+  if(!getAccountVerificationClientEnabled())throw new GatewayError('SERVICE_NOT_READY');
+  return value;
+ };
+ return Object.freeze({getInstallToken:async()=>(await acquire()).token,getSessionId:async()=>(await acquire()).sessionId,
+  // A late rejection must not discard a newer successful proof. Concurrent
+  // refreshes share one strict attestation; revoked installs remain rejected.
+  refreshInstallToken:async(rejected:string)=>{
+   if(granted?.token===rejected)granted=null;
+   return (await acquire()).token;
+  }});
 }

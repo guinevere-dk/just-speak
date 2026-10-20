@@ -1,3 +1,5 @@
+import {AiResultSafety} from './AiResultSafety';
+import type {AiReporter} from '../../config/aiSafety';
 import { getVaultLearning, authorizeVaultAudio } from '../../accounts/learningAccess';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -8,8 +10,8 @@ import { ActionButton, ui } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 import { AnalysisContent, parseStored } from './FeedbackContent';
 
-export function PracticeHistory({ db, recordId, noteId, active, refresh = 0, legacy = false }: {
-  db: IDatabase; recordId?: string; noteId: string; active: boolean; refresh?: number; legacy?: boolean;
+export function PracticeHistory({ reporter,db, recordId, noteId, active, refresh = 0, legacy = false }: {
+  reporter?:AiReporter;db: IDatabase; recordId?: string; noteId: string; active: boolean; refresh?: number; legacy?: boolean;
 }) {
   const [attempts, setAttempts] = useState<(PracticeAttempt & { type: string })[]>([]);
   const [assets, setAssets] = useState<Record<string, AudioAsset>>({});
@@ -113,6 +115,7 @@ export function PracticeHistory({ db, recordId, noteId, active, refresh = 0, leg
                 <View key={a.id} style={styles.savedFeedback}>
                   <Text style={styles.transcriptText}>{a.recall_transcript_raw}</Text>
                   <AnalysisContent analysis={parseStored(a.practice_analysis_json)} />
+                  <AiResultSafety compact contextKey={a.id} analysis={parseStored(a.practice_analysis_json)} reporter={reporter} active={active}/>
                 </View>
               ))
             ) : null}

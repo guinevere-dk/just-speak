@@ -5,6 +5,8 @@
   "private": true,
   "scripts": {
     "start": "expo start",
+    "dev:android": "node scripts/androidFastDev.cjs",
+    "dev:android:rebuild": "node scripts/androidFastDev.cjs --rebuild",
     "android": "expo run:android",
     "test": "jest",
     "test:online:provider-capability": "node scripts/runOnlineProviderCapabilityTest.cjs",

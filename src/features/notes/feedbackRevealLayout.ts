@@ -144,7 +144,10 @@ export function speakingRevealModalLayout(
   const availableHeight = Math.max(400, windowHeight - insetTop - insetBottom - 92);
   const modalHeight = Math.min(700, availableHeight);
   const cardRatio = fontScale >= 1.3 ? 0.62 : windowHeight < 720 ? 0.58 : 0.5;
-  const cardMaxHeight = Math.round(modalHeight * cardRatio);
+  // Keep the heading, original wording and safety footer visible even with large text.
+  const footerHeight = fontScale >= 1.3 ? 72 : 52;
+  const sourceReserve = fontScale >= 1.3 ? 168 : 148;
+  const cardMaxHeight = Math.min(Math.round(modalHeight * cardRatio), Math.max(144, modalHeight - footerHeight - sourceReserve));
   return {
     horizontalMargin,
     modalWidth: Math.min(620, Math.max(0, windowWidth - horizontalMargin * 2)),

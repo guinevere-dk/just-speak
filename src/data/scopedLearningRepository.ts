@@ -1,3 +1,6 @@
+import {persistLocalSpokenAnswer,LocalSpokenQuestion} from './localSpokenAnswer';
+import {BackupJournal} from '../services/backupState';
+import {SubmissionJournal,SubmissionStore,SubmissionSummary} from '../services/submissionJournal';
 import { IDatabase } from './databaseInterface';
 import * as notes from './repository';
 import * as answers from './answerLearning';
@@ -10,7 +13,7 @@ import { LocalAudioIdentity, VaultAccessError, VaultRecordingDraft, VaultRecordi
 import {captureLearningTransfer,restoreLearningTransfer,TransferAudio} from '../accounts/learningTransfer';
 
 type CheckDraft=(identity:string,uri:string,requireReservation?:boolean)=>Promise<void>;
-type Lifecycle={assertActive():void;request<T>(work:()=>Promise<T>):Promise<T>;bindServices(db:IDatabase):void;ownerKey():string};
+type Lifecycle={assertActive():void;request<T>(work:()=>Promise<T>):Promise<T>;bindServices(db:IDatabase):void;ownerKey():string;submissions:SubmissionStore};
 type Transactions = <T>(action: (db: IDatabase,checkDraft:CheckDraft) => Promise<T>) => Promise<T>;
 const capture = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 const deny = (): never => { throw new VaultAccessError('VAULT_ACCESS_DENIED'); };
@@ -31,6 +34,10 @@ export class ScopedLearningRepository {
     catch(error){if(error!==ready)throw error;}
     this.#lifecycle.assertActive();return result!;
   }
+  private backupJournal(){return new BackupJournal(this.#lifecycle.submissions,this.#profileId,this.#lifecycle.ownerKey());}
+  readBackupState(){return this.backupJournal().read();}
+  recordBackupSaved(fingerprint:string){return this.backupJournal().saved(fingerprint);}
+  recordBackupVerified(fingerprint:string,digest:string,revision:number){return this.backupJournal().verified(fingerprint,digest,revision);}
   async captureTransfer(){if(this.#lifecycle.ownerKey()==='guest')throw Error('TRANSFER_OWNER_REQUIRED');return this.#transaction(async db=>{
     const snapshot=await captureLearningTransfer(db,this.#profileId,this.#lifecycle.ownerKey());
     for(const asset of snapshot.audio)await this.audio(db,asset.id);
@@ -46,6 +53,18 @@ export class ScopedLearningRepository {
       for(const file of files)await check(await this.#audioIdentity.identity(file.fileUri),file.fileUri,true);
       return restoreLearningTransfer(db,this.#profileId,data,digest,files,newId,this.#lifecycle.ownerKey());
     });
+  }
+  #submissionRuns=new Map<string,{signature:string;work:Promise<import('../services/learningPipelineService').LearningPipelineResult>}>();
+  private journal(){return new SubmissionJournal(this.#lifecycle.submissions,this.#profileId,this.#lifecycle.ownerKey());}
+  listSubmissions(includeArchived=false):Promise<SubmissionSummary[]>{if(this.#lifecycle.ownerKey()==='guest')return Promise.resolve([]);return this.journal().list(includeArchived);}
+  archiveSubmission(job:string){return this.journal().archive(job);}
+  reopenSubmission(job:string){return this.journal().reopen(job);}
+  async getSubmissionAudio(job:string){const row=await this.journal().load(job),asset=this.journal().audio(row);await this.#transaction(async(db,check)=>{await check(row.file_identity,asset.file_uri,true);await this.recording(db,asset);});return asset;}
+  async resumeSubmission(job:string,providers:NonNullable<import('../services/learningPipelineService').ExecuteLearningPipelineParams['providers']>,onProgress?:import('../services/learningPipelineService').ExecuteLearningPipelineParams['onProgress']){
+    const journal=this.journal(),row=await journal.load(job);if(row.status!=='pending')throw Error('SUBMISSION_NOT_PENDING');
+    const asset=await this.getSubmissionAudio(job),handle=Object.freeze({kind:'vault_recording_draft' as const});
+    this.#drafts.set(handle,Object.freeze(asset));this.#draftIdentities.set(asset,row.file_identity);
+    return this.executeNewAnswer({...journal.input(row),recording:handle,providers,onProgress});
   }
   #transaction: Transactions;
   #lifecycle:Lifecycle;
@@ -171,11 +190,44 @@ export class ScopedLearningRepository {
   private recordRead<T>(recordId:string,read:(db:IDatabase,record:QuestionLearningRecord,checkDraft:CheckDraft)=>Promise<T>) {
     return this.#transaction(async(db,checkDraft)=>{const record=await this.record(db,recordId);return read(db,record,checkDraft);});
   }
-  executeNewAnswer(raw:Omit<import('../services/learningPipelineService').ExecuteLearningPipelineParams,'db'|'userId'|'audioAsset'> & {recording:VaultRecordingDraft}):Promise<import('../services/learningPipelineService').LearningPipelineResult> {
+  /** Resolve only this account's saved audio-only answer; callers supply no URI or question. */
+  async prepareSavedAnswer(recordId:string){
+    if(this.#lifecycle.ownerKey()==='guest')return deny();
+    const saved=await this.#transaction(async db=>{
+      const record=await this.record(db,recordId);
+      if(record.id!=='local_learning_'+record.audio_asset_id||record.answer_version_id||record.practice_session_id||record.practice_attempt_id||record.transcript_raw||record.answer_generation_json!=='null'||record.practice_analysis_json!=='null')return deny();
+      const asset=await this.audio(db,record.audio_asset_id!);
+      const task=await answers.getAnswerTaskContext(db,this.#profileId,record.id);
+      return {asset,task,identity:await this.#audioIdentity.identity(asset.file_uri)};
+    });
+    await this.#reserveDraft(saved.identity,saved.asset.file_uri,false);
+    const row=await this.journal().prepare({family:saved.task.family,variant:saved.task.variant,sourceRecordId:recordId,requestedStyle:'simple'},saved.asset,saved.identity);
+    if(row.status==='archived')await this.journal().reopen(row.job_id);
+    if(row.status==='saved')throw Error('SUBMISSION_ALREADY_SAVED');
+    return row.job_id;
+  }
+  async prepareNewAnswer(input:import('../services/submissionJournal').SubmissionInput&{recording:VaultRecordingDraft}){
+    if(input.sourceRecordId)return deny();
+    const {recording,...value}=input,asset=this.draft(recording);
+    await this.#transaction(async(db,check)=>{await check(this.#draftIdentities.get(asset)!,asset.file_uri,true);await this.recording(db,asset);});
+    if(this.#lifecycle.ownerKey()==='guest')return null;
+    return (await this.journal().prepare(capture(value),asset,this.#draftIdentities.get(asset)!)).job_id;
+  }
+  executeNewAnswer(raw:Omit<import('../services/learningPipelineService').ExecuteLearningPipelineParams,'db'|'userId'|'audioAsset'|'checkpoint'> & {recording:VaultRecordingDraft}):Promise<import('../services/learningPipelineService').LearningPipelineResult> {
+    if('checkpoint' in raw)deny();
+    const asset=this.draft(raw.recording),signature=JSON.stringify([raw.family.id,raw.variant.id,raw.requestedStyle??'simple',raw.sourceRecordId??null,asset]);
+    const existing=this.#submissionRuns.get(asset.id);if(existing){if(existing.signature!==signature)deny();return existing.work;}
+    const work=this.runNewAnswer(raw);this.#submissionRuns.set(asset.id,{signature,work});
+    void work.finally(()=>{if(this.#submissionRuns.get(asset.id)?.work===work)this.#submissionRuns.delete(asset.id);}).catch(()=>{});return work;
+  }
+  private runNewAnswer(raw:Omit<import('../services/learningPipelineService').ExecuteLearningPipelineParams,'db'|'userId'|'audioAsset'|'checkpoint'> & {recording:VaultRecordingDraft}):Promise<import('../services/learningPipelineService').LearningPipelineResult> {
     const {recording,providers,onProgress,...input}=raw,asset=this.draft(recording),value=capture(input);
     if(!providers?.transcriptionProvider||!providers.answerGenerationProvider)throw Error('VAULT_EXPLICIT_PROVIDERS_REQUIRED');
     if(value.practiceSessionId||value.practiceAttemptId)throw Error('VAULT_NEW_ANSWER_PRACTICE_LINK_DENIED');
-    const authorize=()=>this.#transaction(async(db,checkFile)=>{await checkFile(this.#draftIdentities.get(asset)!,asset.file_uri);await this.recording(db,asset);});
+    const authorize=()=>this.#transaction(async(db,checkFile)=>{
+      await checkFile(this.#draftIdentities.get(asset)!,asset.file_uri);await this.recording(db,asset);
+      if(value.sourceRecordId){const source=await this.record(db,value.sourceRecordId);if(source.id!=='local_learning_'+asset.id||source.audio_asset_id!==asset.id||source.question_variant_id!==value.variant.id||source.practice_attempt_id||source.practice_session_id||!source.answer_version_id&&(source.transcript_raw||source.answer_generation_json!=='null'||source.practice_analysis_json!=='null'))return deny();}
+    });
     // This private port is used ONLY by the existing vetted orchestrator. Each
     // operation uses a short owner transaction; network work holds no DB locks.
     const db:IDatabase={
@@ -191,13 +243,18 @@ export class ScopedLearningRepository {
     const transcription=providers.transcriptionProvider,generation=providers.answerGenerationProvider;
     return this.#lifecycle.request(async()=>{
       await authorize();this.#lifecycle.assertActive();
+      const journal=this.#lifecycle.ownerKey()==='guest'?null:this.journal();
+      const saved=journal?await journal.prepare(value,asset,this.#draftIdentities.get(asset)!):null;
+      const resultProvider=providers.resultProvider?{recover:(...args:Parameters<NonNullable<typeof providers.resultProvider>['recover']>)=>this.#lifecycle.request(async()=>{await authorize();const result=await providers.resultProvider!.recover(...args);this.#lifecycle.assertActive();return result;})}:undefined;
+      const checkpoint=journal?journal.checkpoint(saved!.job_id,resultProvider):undefined;
       const guardedProviders={transcriptionProvider:{providerName:transcription.providerName,transcribe:(request:Parameters<typeof transcription.transcribe>[0])=>this.#lifecycle.request(async()=>{
         await authorize();this.#lifecycle.assertActive();const result=await transcription.transcribe(request);this.#lifecycle.assertActive();return result;
       })},answerGenerationProvider:{providerName:generation.providerName,generateAnswer:(request:Parameters<typeof generation.generateAnswer>[0])=>this.#lifecycle.request(async()=>{
         await authorize();this.#lifecycle.assertActive();const result=await generation.generateAnswer(request);this.#lifecycle.assertActive();return result;
       })}};
       const pipeline=await import('../services/learningPipelineService');this.#lifecycle.assertActive();
-      return pipeline.executeLearningPipeline({...value,providers:guardedProviders,onProgress:(...args)=>{this.#lifecycle.assertActive();onProgress?.(...args);},db,userId:this.#profileId,audioAsset:asset});
+      const result=await pipeline.executeLearningPipeline({...value,checkpoint,providers:guardedProviders,onProgress:(...args)=>{this.#lifecycle.assertActive();onProgress?.(...args);},db,userId:this.#profileId,audioAsset:asset});
+      if(journal)await journal.saved(saved!.job_id);return result;
     });
   }
   authorizeAudioUri(uri:string):Promise<void> {
@@ -231,6 +288,13 @@ export class ScopedLearningRepository {
   getPracticeSummaryByNote(id:string) { return this.noteRead(id,db=>notes.getPracticeSummaryByNote(db,id)); }
   getNotePracticeAttempts(id:string) { return this.noteRead(id,db=>notes.getNotePracticeAttempts(db,id)); }
   getAllUserNotesWithSummary() { return this.#transaction(db=>notes.getAllUserNotesWithSummary(db,this.#profileId)); }
+  async saveLocalSpokenAnswer(raw:LocalSpokenQuestion&{recording:VaultRecordingDraft}){
+    const {recording,...input}=raw,value=capture(input),asset=this.draft(recording);
+    return this.#transaction(async(db,check)=>{
+      await check(this.#draftIdentities.get(asset)!,asset.file_uri,true);await this.recording(db,asset);
+      return persistLocalSpokenAnswer(db,this.#profileId,value,asset);
+    });
+  }
   getAnswerItems() { return this.#transaction(db=>answers.getAnswerItems(db,this.#profileId)); }
   getSubmittedQuestions() { return this.#transaction(db=>getSubmittedQuestions(db,this.#profileId)); }
   loadTopicPreferences() { return this.#transaction(db=>loadTopicPreferences(db,this.#profileId)); }
@@ -250,6 +314,8 @@ export class ScopedLearningRepository {
   switchCurrentAnswerVersion(noteId:string,versionId:string) {return this.noteRead(noteId,async db=>{await this.owned(db,'version',versionId,noteId);return notes.switchCurrentAnswerVersion(db,noteId,versionId);});}
   getOrCreateReadingSession(noteId:string,versionId:string) {return this.noteRead(noteId,async db=>{await this.owned(db,'version',versionId,noteId);return notes.getOrCreateReadingSession(db,noteId,versionId);});}
   getActiveReadingSession(noteId:string,versionId:string) {return this.noteRead(noteId,async db=>{await this.owned(db,'version',versionId,noteId);return notes.getActiveReadingSession(db,noteId,versionId);});}
+  getReadingProgress(recordId:string,versionId:string){return this.recordRead(recordId,async(db,record)=>{await this.owned(db,'version',versionId,record.note_id);return answers.getReadingProgress(db,recordId,versionId);});}
+  getAnswerTaskContext(recordId:string){return this.recordRead(recordId,db=>answers.getAnswerTaskContext(db,this.#profileId,recordId));}
   getSessionAttempts(id:string) {return this.#transaction(async db=>{await this.owned(db,'session',id);return notes.getSessionAttempts(db,id);});}
   completeReadingRound(raw:Parameters<typeof notes.completeReadingRound>[1]) {
     const value=capture(raw);

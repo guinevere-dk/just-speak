@@ -1,3 +1,5 @@
+import {getAccountVerificationClientEnabled} from '../config/accountVerificationClient';
+import {createAccountVerificationEndpoint} from './accountVerificationClient';
 import {getAccountDevelopmentFlags,getInternalPlayAccountCanaryEnabled} from '../config/accountDevelopment';
 import {createExistingGatewayAccountCanaryEndpoint} from './existingGatewayCanaryEndpoint';
 import {getInternalPlayCanaryInstallAccess} from '../services/playAccessService';
@@ -5,6 +7,7 @@ import {getInternalPlayCanaryInstallAccess} from '../services/playAccessService'
  * construction. Server verification/proof/allowlists remain mandatory. */
 export function getDevelopmentAccountCanaryEndpoint(){
   if(!getAccountDevelopmentFlags().canaryEnabled)return undefined;
+  if(getAccountVerificationClientEnabled())return createAccountVerificationEndpoint();
   const endpoint=createExistingGatewayAccountCanaryEndpoint();
   return getInternalPlayAccountCanaryEnabled()?Object.freeze({...endpoint,getInstallToken:getInternalPlayCanaryInstallAccess}):endpoint;
 }

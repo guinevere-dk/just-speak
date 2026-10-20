@@ -45,7 +45,7 @@ async function openTarget(){
 const controller=(session:any)=>({snapshot:()=>({phase:'ready',account:{emailVerified:true},generation:1,session}),getIdToken:jest.fn(async()=>'synthetic-sdk-only')}) as any;
 const fresh=async(account=accountA)=>coordinator.loginAutomatically(account,()=>{});
 const configure=()=>{
-  mockBridge.exportFile=async(data:string,audio:string,owner:string,secret:string)=>host({mode:'export',data,audio,owner,password:secret,sourceRoot:source.root,backup});
+  mockBridge.exportFile=async(data:string,audio:string,owner:string,secret:string)=>host({mode:'export',data,audio,owner,password:secret,sourceRoot:source.root,backup}).saved===true;
   mockBridge.prepareImport=async(owner:string,secret:string)=>host({mode:'prepare',owner,password:secret,backup,forbiddenSource:source.root});
   mockBridge.materializeImport=async(owner:string)=>{stageCalls++;return host({mode:'stage',owner,password,backup,forbiddenSource:source.root,targetRoot:recordings,interruptAfterPublish:interrupt});};
   mockBridge.forgetImport=async()=>{};

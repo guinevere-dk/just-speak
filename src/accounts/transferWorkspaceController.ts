@@ -57,6 +57,19 @@ export class TransferWorkspaceController {
       await this.#verify(g);this.#publish({step:'choice',existing:!!binding,guestCount:count});
     });
   }
+  async #counts(g:number){
+    if(!this.#storage||!this.#session)throw Error('TRANSFER_PREPARATION_REQUIRED');
+    const session=this.#session;
+    const numbers=await this.#storage.registry.withBinding(session.snapshot,async db=>({
+        notes:(await db.getFirstAsync<{n:number}>('SELECT COUNT(*) n FROM user_question_notes WHERE user_id=?',[session.snapshot.profileId]))!.n,
+        references:(await db.getFirstAsync<{n:number}>(`SELECT COUNT(*) n FROM audio_assets WHERE id IN (
+          SELECT i.audio_asset_id FROM initial_stories i JOIN user_question_notes n ON n.id=i.note_id WHERE n.user_id=? UNION
+          SELECT a.audio_asset_id FROM practice_attempts a JOIN practice_sessions s ON s.id=a.session_id JOIN user_question_notes n ON n.id=s.note_id WHERE n.user_id=? UNION
+          SELECT r.audio_asset_id FROM question_learning_records r JOIN user_question_notes n ON n.id=r.note_id WHERE n.user_id=?)`,[session.snapshot.profileId,session.snapshot.profileId,session.snapshot.profileId]))!.n,
+        preferences:(await db.getFirstAsync<{n:number}>('SELECT COUNT(*) n FROM topic_preferences WHERE user_id=?',[session.snapshot.profileId]))!.n
+      }));this.#assert(g);
+    return numbers;
+  }
   chooseLocal(kind:'existing'|'connect'|'separate',consent:boolean,expectedGeneration=this.#state.generation){
     if(!consent)return Promise.reject(Error('TRANSFER_BINDING_CONSENT_REQUIRED'));
     if(expectedGeneration!==this.#state.generation)return Promise.reject(Error('TRANSFER_PREPARATION_STALE'));
@@ -68,16 +81,16 @@ export class TransferWorkspaceController {
       const decision=kind==='existing'?undefined:{kind,expectedGuestProfileId:this.#guest.profileId,expectedRevision:this.#guest.revision,expectedRecordCount:this.#state.guestCount};
       const session=await this.#storage.coordinator.login(account,decision,()=>this.#assert(g));this.#assert(g);this.#session=session;
       await this.#verify(g);
-      const numbers=await this.#storage.registry.withBinding(session.snapshot,async db=>({
-        notes:(await db.getFirstAsync<{n:number}>('SELECT COUNT(*) n FROM user_question_notes WHERE user_id=?',[session.snapshot.profileId]))!.n,
-        references:(await db.getFirstAsync<{n:number}>(`SELECT COUNT(*) n FROM audio_assets WHERE id IN (
-          SELECT i.audio_asset_id FROM initial_stories i JOIN user_question_notes n ON n.id=i.note_id WHERE n.user_id=? UNION
-          SELECT a.audio_asset_id FROM practice_attempts a JOIN practice_sessions s ON s.id=a.session_id JOIN user_question_notes n ON n.id=s.note_id WHERE n.user_id=? UNION
-          SELECT r.audio_asset_id FROM question_learning_records r JOIN user_question_notes n ON n.id=r.note_id WHERE n.user_id=?)`,[session.snapshot.profileId,session.snapshot.profileId,session.snapshot.profileId]))!.n,
-        preferences:(await db.getFirstAsync<{n:number}>('SELECT COUNT(*) n FROM topic_preferences WHERE user_id=?',[session.snapshot.profileId]))!.n
-      }));this.#assert(g);
+      const numbers=await this.#counts(g);
       if(this.#state.mode==='restore'&&(numbers.notes||numbers.preferences))throw Error('TRANSFER_TARGET_NOT_EMPTY');
       this.#publish({step:'ready',notes:numbers.notes,references:numbers.references});
+    });
+  }
+  refreshLocalSummary(expectedGeneration=this.#state.generation){
+    if(expectedGeneration!==this.#state.generation||this.#state.step!=='ready')return Promise.reject(Error('TRANSFER_PREPARATION_STALE'));
+    return this.#work(async g=>{
+      await this.#verify(g);const numbers=await this.#counts(g);await this.#verify(g);
+      this.#publish({notes:numbers.notes,references:numbers.references});
     });
   }
   async getIdToken(forceRefresh=false){

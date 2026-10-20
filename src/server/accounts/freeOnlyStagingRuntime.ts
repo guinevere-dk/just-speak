@@ -16,7 +16,7 @@ const routes:Readonly<Record<string,readonly string[]>>={
   '/health':['GET'],'/readiness':['GET'],
   '/api/v1/play-bootstrap/challenge':['POST'],'/api/v1/play-bootstrap/verify':['POST'],
   '/api/v1/account/challenge':['POST'],'/api/v1/account/session':['POST'],'/api/v1/account/status':['POST'],'/api/v1/account/logout':['POST'],
-  '/api/v1/account/service/status':['GET'],'/api/v1/account/service/consent':['POST'],
+  '/api/v1/account/service/status':['GET'],'/api/v1/account/service/consent':['POST'],'/api/v1/account/service/age':['POST'],
   '/api/v1/billing/status':['GET'],'/api/v1/billing/allowance':['GET'],'/api/v1/billing/verify':['POST'],
 };
 /** Separate staging listener only. Keep original install/rate/concurrency
@@ -63,8 +63,8 @@ export function readStagingFreeOnlyConfig(env:Readonly<Record<string,string|unde
 /** Creates only a dedicated staging child; never repairs/replaces an existing
  * directory, database or ACL. Direct helper is cross-platform testable; real
  * runtime below rejects Windows before directory/credential operations. */
-export function prepareAccountTestStoreDirectory(mountRoot:string,leaf:'verory-staging'|'verory-account-canary'){
-  if(!['verory-staging','verory-account-canary'].includes(leaf))throw Error('STAGING_STORAGE_INVALID');
+export function prepareAccountTestStoreDirectory(mountRoot:string,leaf:'verory-staging'|'verory-account-canary'|'verory-account-verification'){
+  if(!['verory-staging','verory-account-canary','verory-account-verification'].includes(leaf))throw Error('STAGING_STORAGE_INVALID');
   const mount=resolve(mountRoot),root=join(mount,leaf);
   if(mount===parse(mount).root||realpathSync(mount)!==mount||!lstatSync(mount).isDirectory())throw Error('STAGING_STORAGE_INVALID');
   try{mkdirSync(root,{mode:0o700});}catch(error){if((error as NodeJS.ErrnoException).code!=='EEXIST')throw error;}
@@ -73,7 +73,7 @@ export function prepareAccountTestStoreDirectory(mountRoot:string,leaf:'verory-s
       ||(process.platform!=='win32'&&((stat.mode&0o777)!==(directory?0o700:0o600)||(typeof process.getuid==='function'&&stat.uid!==process.getuid()))))throw Error('STAGING_STORAGE_INVALID');
   };
   if(realpathSync(root)!==root)throw Error('STAGING_STORAGE_INVALID');privateEntry(root,true);
-  for(const name of [...(leaf==='verory-staging'?['gateway.sqlite']:[]),'accounts.sqlite','account-service.sqlite','allowances.sqlite']){
+  for(const name of [...(leaf!=='verory-account-canary'?['gateway.sqlite']:[]),'accounts.sqlite','account-service.sqlite','allowances.sqlite',...(leaf==='verory-account-verification'?['subscriptions.sqlite','account-ai.sqlite','account-deletions.sqlite']:[])]){
     const file=join(root,name);
     try{const fd=openSync(file,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);closeSync(fd);}
     catch(error){if((error as NodeJS.ErrnoException).code!=='EEXIST')throw error;}

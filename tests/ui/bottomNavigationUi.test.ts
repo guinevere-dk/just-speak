@@ -1,3 +1,6 @@
+const mockUpdateInstall=jest.fn(async()=>{});
+jest.mock('../../src/features/settings/AppUpdateSection',()=>({useAppUpdates:()=>({state:{phase:'idle',notify:false},service:{update:mockUpdateInstall,check:jest.fn(async()=>{})}}),AppUpdateNotice:'AppUpdateNotice'}));
+jest.mock('../../src/features/story/SubmissionRecoveryPanel',()=>({SubmissionRecoveryPanel:'SubmissionRecoveryPanel'}));
 import React from 'react';
 import App,{AppContent} from '../../AppMain';
 import {Keyboard} from 'react-native';
@@ -46,6 +49,7 @@ jest.mock('../../src/features/story/SpeakingFeedbackRevealModal',()=>({SpeakingF
 jest.mock('../../src/features/notes/NotesListScreen',()=>({NotesListScreen:'NotesListScreen'}));
 jest.mock('../../src/features/notes/NoteDetailScreen',()=>({NoteDetailScreen:'NoteDetailScreen'}));
 jest.mock('../../src/features/expressions/ExpressionsScreen',()=>({ExpressionsScreen:'ExpressionsScreen'}));
+jest.mock('../../src/features/profile/ProfileScreen',()=>({ProfileScreen:'ProfileScreen'}));
 jest.mock('../../src/features/settings/SettingsScreen',()=>({SettingsScreen:'SettingsScreen'}));
 
 const flatten=(s:any):any=>Array.isArray(s)?Object.assign({},...s.filter(Boolean).map(flatten)):s||{};
@@ -68,8 +72,8 @@ afterEach(()=>expect(mockForbidden).not.toHaveBeenCalled());
 test.each([[320,640,1],[360,690,1],[840,690,1],[320,260,2],[360,640,2]] as const)('current four tabs at %s×%s scale%s have equal targets, bounded labels and selected semantics',(width,height,fontScale)=>{
  mockWindow={width,height,fontScale};render();
  const bar=find('primary-navigation'),tabs=nodes(bar).filter(n=>n.props?.accessibilityRole==='tab');
- expect(tabs.map(n=>n.props.testID)).toEqual(['tab-speaking','tab-notes','tab-vocabulary','tab-settings']);
- expect(tabs.map(n=>n.props.accessibilityLabel)).toEqual(['말하기 탭','답변노트 탭','단어장 탭','설정 탭']);
+ expect(tabs.map(n=>n.props.testID)).toEqual(['tab-speaking','tab-notes','tab-vocabulary','tab-profile']);
+ expect(tabs.map(n=>n.props.accessibilityLabel)).toEqual(['말하기 탭','답변노트 탭','단어장 탭','내 정보 탭']);
  expect(selected()).toEqual(['tab-speaking']);
  expect(flatten(bar.props.style)).toMatchObject({width:'100%',maxWidth:680,alignSelf:'center',flexDirection:'row'});
  expect(flatten(bar.props.style).height).toBeUndefined();expect(flatten(bar.props.style).minHeight).toBeGreaterThanOrEqual(60);
@@ -88,20 +92,20 @@ test.each([[320,640,1],[360,690,1],[840,690,1],[320,260,2],[360,640,2]] as const
 
 test('all four tab presses select exactly one tab and window/font changes preserve the selected panel',async()=>{
  render();find('tab-speaking').props.onPress();expect(QuestionSpeechService.stopQuestionSpeech).not.toHaveBeenCalled();
- for(const id of ['notes','vocabulary','settings','speaking']){
+ for(const id of ['notes','vocabulary','profile','speaking']){
    find('tab-'+id).props.onPress();await settle();expect(selected()).toEqual(['tab-'+id]);
  }
  expect(QuestionSpeechService.stopQuestionSpeech).toHaveBeenCalledTimes(4);expect(AudioService.stopPlayback).toHaveBeenCalledTimes(4);
- find('tab-settings').props.onPress();await settle();const originalDb=type('SettingsScreen').props.db;
+ find('tab-profile').props.onPress();await settle();type('ProfileScreen').props.onSettings();render();const originalDb=type('SettingsScreen').props.db;
  for(const dimensions of [{width:840,height:690,fontScale:1},{width:320,height:260,fontScale:2},{width:360,height:640,fontScale:1}]){
-   mockWindow=dimensions;render();expect(selected()).toEqual(['tab-settings']);expect(type('SettingsScreen').props.db).toBe(originalDb);expect(type('SettingsScreen').props.active).toBe(true);
+   mockWindow=dimensions;render();expect(selected()).toEqual(['tab-profile']);expect(type('SettingsScreen').props.db).toBe(originalDb);expect(type('SettingsScreen').props.active).toBe(true);
  }
 });
 
 test('pending leave guard rejects duplicate presses and denied leave retains the active tab',async()=>{
  render();let decide!:(allowed:boolean)=>void;const guard=jest.fn(()=>new Promise<boolean>(resolve=>decide=resolve));
  type('InitialStoryScreen').props.registerLeaveGuard(guard);
- const notes=find('tab-notes').props.onPress,settings=find('tab-settings').props.onPress;
+ const notes=find('tab-notes').props.onPress,settings=find('tab-profile').props.onPress;
  notes();settings();expect(guard).toHaveBeenCalledTimes(1);expect(selected()).toEqual(['tab-speaking']);
  decide(false);await settle();expect(selected()).toEqual(['tab-speaking']);expect(QuestionSpeechService.stopQuestionSpeech).not.toHaveBeenCalled();
  notes();decide(true);await settle();expect(selected()).toEqual(['tab-notes']);expect(QuestionSpeechService.stopQuestionSpeech).toHaveBeenCalledTimes(1);
@@ -110,7 +114,7 @@ test('pending leave guard rejects duplicate presses and denied leave retains the
 test('feedback reveal modal holds its host and blocks all other tab transitions',async()=>{
  mockSlots[7]={noteId:'synthetic-note',recordId:'synthetic-record'};render();
  expect(type('SpeakingFeedbackRevealModal')).toBeDefined();
- for(const id of ['notes','vocabulary','settings'])find('tab-'+id).props.onPress();
+ for(const id of ['notes','vocabulary','profile'])find('tab-'+id).props.onPress();
  await settle();expect(selected()).toEqual(['tab-speaking']);expect(QuestionSpeechService.stopQuestionSpeech).not.toHaveBeenCalled();expect(AudioService.stopPlayback).not.toHaveBeenCalled();
 });
 
@@ -133,3 +137,9 @@ test('normal App wraps its retained four-tab content in one root safe window, wi
  expect(nodes(app).filter(n=>n.type===SafeWindow)).toHaveLength(1);
  expect(nodes(app).some(n=>n.type===AppContent)).toBe(true);
 });
+
+ test('update respects an unsaved recording guard and cannot start during account feedback/purchase',async()=>{
+ render();type('InitialStoryScreen').props.registerLeaveGuard(async()=>false);type('AppUpdateNotice').props.onUpdate();await settle();expect(mockUpdateInstall).not.toHaveBeenCalled();
+ type('InitialStoryScreen').props.registerLeaveGuard(async()=>true);type('AppUpdateNotice').props.onUpdate();await settle();expect(mockUpdateInstall).toHaveBeenCalledTimes(1);
+ mockUpdateInstall.mockClear();mockCursor=0;tree=AppContent({accountExperience:{state:{busy:true}} as any});type('AppUpdateNotice').props.onUpdate();await settle();expect(mockUpdateInstall).not.toHaveBeenCalled();
+ });

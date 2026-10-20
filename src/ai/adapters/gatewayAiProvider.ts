@@ -1,3 +1,4 @@
+import type {SubmissionResultProvider,SubmissionOperation,SubmissionRecovery} from '../../services/submissionJournal';
 import { PRODUCT_AI_MODELS } from '../../config/aiModels';
 import { TranscriptionProvider, AnswerGenerationProvider, PracticeAnalysisProvider } from './aiProvider';
 import { TranscriptionRequest, TranscriptionOutput, AnswerGenerationRequest, AnswerGenerationOutput, PracticeAnalysisRequest, PracticeAnalysisOutput } from '../contracts';
@@ -31,7 +32,16 @@ export class GatewayPracticeAnalysisProvider implements PracticeAnalysisProvider
   constructor(config: GatewayClientConfig) { this.transport=new GatewayTransport(config); }
   analyzePractice(request: PracticeAnalysisRequest): Promise<PracticeAnalysisOutput> { return this.transport.json('/api/v1/analyze-practice',request); }
 }
+/** Lookup never uploads audio or calls a generation endpoint. */
+export class GatewaySubmissionResultProvider implements SubmissionResultProvider{
+ private transport:GatewayTransport;constructor(config:GatewayClientConfig){this.transport=new GatewayTransport({...config,timeoutMs:Math.min(config.timeoutMs??10000,10000)});}
+ async recover(jobId:string,operation:SubmissionOperation):Promise<SubmissionRecovery>{
+  const result=await this.transport.json('/api/v1/account/ai-result',{job_id:jobId,operation});
+  if(!result||!['ready','not_started','pending','failed','expired'].includes(result.state)||(result.state==='ready'&&!result.output))throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
+  return result;
+ }
+}
 export function createGatewayAiProviders(gatewayBaseUrl=GATEWAY_BASE_URL, access: Omit<GatewayClientConfig,'gatewayBaseUrl'>={}) {
   const config={gatewayBaseUrl,...access};
-  return { transcriptionProvider:new GatewayTranscriptionProvider(config),answerGenerationProvider:new GatewayAnswerGenerationProvider(config),practiceAnalysisProvider:new GatewayPracticeAnalysisProvider(config) };
+  return { resultProvider:new GatewaySubmissionResultProvider(config),transcriptionProvider:new GatewayTranscriptionProvider(config),answerGenerationProvider:new GatewayAnswerGenerationProvider(config),practiceAnalysisProvider:new GatewayPracticeAnalysisProvider(config) };
 }

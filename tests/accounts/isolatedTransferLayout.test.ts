@@ -6,14 +6,14 @@ let mockWindow={width:320,height:640,fontScale:1};
 let mockKeyboard=false;
 jest.mock('react',()=>({...jest.requireActual('react'),useState:(value:unknown)=>[value,jest.fn()],useRef:(value:unknown)=>({current:value}),useEffect:jest.fn(),useMemo:(f:()=>unknown)=>f(),useSyncExternalStore:(_:unknown,get:()=>unknown)=>get()}));
 jest.mock('react-native',()=>({
- useWindowDimensions:()=>mockWindow,Keyboard:{isVisible:()=>mockKeyboard,dismiss:jest.fn()},Platform:{OS:'android'},
+ useWindowDimensions:()=>mockWindow,BackHandler:{addEventListener:jest.fn(()=>({remove:jest.fn()}))},Keyboard:{isVisible:()=>mockKeyboard,dismiss:jest.fn()},Platform:{OS:'android'},
  NativeModules:{AppBuildInfo:{transferWorkspaceEnabled:true,isDebugBuild:true,developmentAccountVaultEnabled:true,developmentGoogleAuthEnabled:true}},
  KeyboardAvoidingView:'KeyboardAvoidingView',View:'View',ScrollView:'ScrollView',Text:'Text',TextInput:'TextInput',TouchableOpacity:'TouchableOpacity',ActivityIndicator:'ActivityIndicator',StyleSheet:{create:(s:unknown)=>s,hairlineWidth:.5},
 }));
 jest.mock('react-native-safe-area-context',()=>({SafeAreaView:'SafeAreaView'}));
 jest.mock('@expo/vector-icons/Feather',()=> 'Feather');
 jest.mock('../../src/accounts/transferWorkspaceNative',()=>({createTransferWorkspace:jest.fn(()=>{throw Error('MUST_NOT_CREATE_REAL_CONTROLLER');}),transferWorkspaceAllowed:()=>true}));
-jest.mock('../../src/accounts/learningTransferService',()=>({exportLocalLearning:jest.fn(),restoreLocalLearning:jest.fn(),verifyLocalLearning:jest.fn()}));
+jest.mock('../../src/accounts/learningTransferService',()=>({...jest.requireActual('../../src/accounts/learningTransferService'),readLocalBackupStatus:jest.fn(async()=>({savedAt:null,verifiedAt:null,state:'never'})),inspectLocalLearning:jest.fn(async()=>({notes:7,recordings:21,bytes:6151975,requiredFreeBytes:80*1024*1024,withinLimits:true})),exportLocalLearning:jest.fn(),restoreLocalLearning:jest.fn(),verifyLocalLearning:jest.fn()}));
 
 const flatten=(s:any):any=>Array.isArray(s)?Object.assign({},...s.filter(Boolean).map(flatten)):s||{};
 function expand(n:any):any {
@@ -26,7 +26,7 @@ const nodes=(n:any):any[]=>!n||typeof n!=='object'?[]:Array.isArray(n)?n.flatMap
 const controller=(mode:'backup'|'restore')=>({
  view:()=>({mode,step:'ready',generation:1,busy:false,account:{email:'synthetic@example.invalid',emailVerified:true},guestCount:7,notes:7,references:21}),
  subscribe:jest.fn(),snapshot:()=>({phase:'ready',generation:1,account:{emailVerified:true},session:{snapshot:{ownerKey:'synthetic-owner'}}}),
- dispose:jest.fn(),authenticate:jest.fn(),prepareLocal:jest.fn(),chooseLocal:jest.fn(),
+ refreshLocalSummary:jest.fn(async()=>{}),dispose:jest.fn(),authenticate:jest.fn(),prepareLocal:jest.fn(),chooseLocal:jest.fn(),
 }) as any;
 const render=(mode:'backup'|'restore')=>nodes(expand(React.createElement(SafeWindow,null,React.createElement(TransferWorkspace,{controller:controller(mode),mode}))));
 beforeEach(()=>{mockKeyboard=false;jest.clearAllMocks();});

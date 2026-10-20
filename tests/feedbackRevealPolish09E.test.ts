@@ -12,7 +12,8 @@ test('mandatory reveal keeps one persistent transcript stage and floats the acti
   expect(modal.indexOf('<TranscriptStage')).toBeLessThan(modal.indexOf('<FloatingCoachingCard'));
   expect(modal).toContain("position: 'relative'");
   expect(card).toContain("position: 'absolute'");
-  expect(card).toContain('elevation: 10');
+  expect(card).toContain('feedback-speech-tail');
+  expect(card).toContain('elevation: 2');
   expect(modal).not.toContain('<AtomicFeedbackBody');
   expect(modal).toContain('speaking-transcript-popup');
   expect(noteDetail).not.toContain('FeedbackRevealGate');
@@ -72,10 +73,10 @@ test.each([
   expect(layout.transcriptBottomPadding).toBeGreaterThan(layout.cardMaxHeight);
   expect(card).not.toContain('bottom: space.sm');
   expect(card).toContain('{ top: anchorTop, maxHeight, opacity: animatedValue');
-  expect(card).toContain("overflow: 'hidden'");
+  expect(card).toContain("overflow: 'visible'");
   expect(card).toContain("position: 'absolute'");
   expect(card).toContain('bodyScroll: {\n    flexGrow: 0');
-  expect(card).toContain('maxHeight: Math.max(72, maxHeight - (index > 0 ? 96 : 76))');
+  expect(card).toContain('maxHeight: Math.max(40, maxHeight - 88)');
   expect(card).not.toMatch(/footer:\s*\{[\s\S]{0,160}position:\s*'absolute'/);
   expect(modal).toContain("position: 'relative'");
 });

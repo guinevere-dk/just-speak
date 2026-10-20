@@ -198,12 +198,15 @@ describe('Beta gateway — real local HTTP, MOCK upstream, persistent operationa
 });
 
 test('production adapter cancels a local MOCK HTTP upstream; no real credential or OpenAI request',async () => {
-  let closed=false, sent=0;
-  const upstream=createServer((req,res) => {req.resume();res.on('close',() => {closed=true;});});
+  let closed=false, received=false, sent=0;
+  const upstream=createServer((req,res) => {received=true;req.resume();res.on('close',() => {closed=true;});});
   const baseUrl=await listenLocalHttp(upstream);
   try {
-    const provider=new ServerOpenAiLunaAnswerGenerationProvider({apiKey:'synthetic-unit-test-only',baseUrl,isLiveCallAuthorized:true,timeoutMs:40,betaBeforeDispatch:() => {sent++;}});
+    const provider=new ServerOpenAiLunaAnswerGenerationProvider({apiKey:'synthetic-unit-test-only',baseUrl,isLiveCallAuthorized:true,timeoutMs:500,betaBeforeDispatch:() => {sent++;}});
     await expect(provider.generateAnswer(generation as any)).rejects.toMatchObject({code:'UPSTREAM_TIMEOUT'});
-    await new Promise(r => setTimeout(r,20));expect(closed).toBe(true);expect(sent).toBe(1);
+    // Local connection setup and close notifications vary on loaded Windows hosts.
+    // Keep real in-flight cancellation assertions, without a single 20ms scheduling assumption.
+    for(let i=0;i<100&&!closed;i++)await new Promise(r=>setTimeout(r,20));
+    expect(received).toBe(true);expect(closed).toBe(true);expect(sent).toBe(1);
   } finally {upstream.closeAllConnections();await new Promise<void>(r => upstream.close(() => r()));}
 });

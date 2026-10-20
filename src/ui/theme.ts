@@ -10,6 +10,7 @@ export const colors = {
   primary: '#1A1A1A',
   primaryDark: '#000000',
   soft: '#F0F0F2',
+  feedbackHighlight: '#FFF29A',
   softHover: '#E4E4E7',
   danger: '#D32F2F',
   dangerSoft: '#FDECEA',

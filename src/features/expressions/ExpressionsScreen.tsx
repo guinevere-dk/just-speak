@@ -13,20 +13,21 @@ export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenS
   const sources = item.sources.filter(s => topic === 'all' || s.topic === topic);
   const example = sources.find(s => s.example)?.example;
   return <View style={styles.itemRow}>
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.expression + ' 자세히 보기'}
-      accessibilityState={{ expanded }} onPress={onToggle} testID="vocabulary-expand">
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.expression + (expanded ? ' 접기' : ' 자세히 보기')}
+      accessibilityState={{ expanded }} onPress={onToggle} testID="vocabulary-expand" style={styles.itemToggle}>
+      <View style={{flex:1,minWidth:0}}>
       <Text style={styles.expressionLine} numberOfLines={expanded ? undefined : 1}>
         <Text style={styles.expressionTitle}>{item.expression}</Text> — {item.meaning}
       </Text>
       {!expanded && example ? <Text style={styles.exampleText} numberOfLines={1}>"{example}"</Text> : null}
-      <Text style={styles.exampleText}>{expanded ? '접기' : '자세히 보기'}</Text>
+      </View>
+      <Icon name={expanded?'chevron-up':'chevron-down'} size={18} color={colors.muted}/>
     </TouchableOpacity>
     {expanded ? sources.map((source, index) => <View key={source.recordId + ':' + source.source_group + ':' + index} style={ui.section}>
       {source.example ? <Text style={styles.exampleText}>"{source.example}"</Text> : <Text style={styles.exampleText}>저장된 예문이 없어요.</Text>}
       <Text style={styles.exampleText}>{topicLabel(source.topic)} · {source.date.slice(0, 10)}{source.mock ? ' · 예시 데이터' : ''}</Text>
       <Text style={styles.exampleText}>{source.question}</Text>
-      {onOpenSource ? <ActionButton label="출처 답변 보기" variant="secondary" testID={'vocabulary-source-' + index}
-        onPress={() => onOpenSource(source)} /> : null}
+      {onOpenSource ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="출처 답변 보기" style={styles.sourceLink} testID={'vocabulary-source-' + index} onPress={() => onOpenSource(source)}><Text style={[ui.muted,{color:colors.ink}]}>출처 답변</Text><Icon name="arrow-up-right" size={18}/></TouchableOpacity> : null}
     </View>) : null}
   </View>;
 }
@@ -55,8 +56,10 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
   useEffect(() => { if (active) void load(); }, [db, userId, active, refresh]);
 
   const query = search.trim().toLocaleLowerCase();
-  const filtered = items.filter(item => (topic === 'all' || item.sources.some(s => s.topic === topic))
-    && (!query || [item.expression, item.meaning, ...item.sources.flatMap(s => [s.example, s.question, topicLabel(s.topic)])].some(text => text.toLocaleLowerCase().includes(query))));
+  const filtered = items.filter(item => {
+    const sources=item.sources.filter(s=>topic==='all'||s.topic===topic);
+    return sources.length>0&&(!query||[item.expression,item.meaning,...sources.flatMap(s=>[s.example,s.question,topicLabel(s.topic)])].some(text=>text.toLocaleLowerCase().includes(query)));
+  });
 
   const availableTopics = [...new Set(items.flatMap(item => item.sources.map(s => s.topic)))];
 
@@ -72,7 +75,6 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
         ListHeaderComponent={
           <View style={styles.header}>
             <Text style={styles.title}>단어장</Text>
-            <Text style={styles.subtitle}>내 답변에서 만난 표현을 모았어요.</Text>
 
             <View style={styles.searchBox}>
               <Icon name="search" size={18} color={colors.muted} />
@@ -85,7 +87,7 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
                 style={styles.searchInput}
               />
               {search ? (
-                <TouchableOpacity onPress={() => setSearch('')} accessibilityLabel="검색어 지우기">
+                <TouchableOpacity onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel="검색어 지우기" style={ui.iconButton}>
                   <Icon name="x" size={18} color={colors.muted} />
                 </TouchableOpacity>
               ) : null}
@@ -116,7 +118,7 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
               <Text style={styles.emptySubtitle}>
                 {items.length
                   ? '다른 검색어나 주제를 선택해 보세요.'
-                  : '답변 피드백에서 추천된 유용한 표현이 여기에 차곡차곡 쌓여요.'}
+                  : '답변에 나온 표현이 여기에 모여요.'}
               </Text>
             </View>
           ) : null
@@ -170,6 +172,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.line,
     gap: 2,
   },
+  itemToggle: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
+  sourceLink: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
   expressionLine: {
     ...type.body,
     color: colors.ink,

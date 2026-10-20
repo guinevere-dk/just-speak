@@ -15,6 +15,7 @@ export function FloatingCoachingCard({
   anchorMode,
   maxHeight,
   busy,
+  compact = false,
   onPrevious,
   onAdvance,
   onHeight,
@@ -28,6 +29,7 @@ export function FloatingCoachingCard({
   anchorMode: FeedbackAnchorMode;
   maxHeight: number;
   busy: boolean;
+  compact?: boolean;
   onPrevious: () => void;
   onAdvance: () => void;
   onHeight: (height: number) => void;
@@ -51,8 +53,9 @@ export function FloatingCoachingCard({
     ] }]}
     accessibilityValue={{ text: `${anchorMode}, ${index + 1} / ${total}` }}
   >
+    <View pointerEvents="none" testID="feedback-speech-tail" style={styles.tail}/>
     <ScrollView
-      style={[styles.bodyScroll, { maxHeight: Math.max(72, maxHeight - (index > 0 ? 96 : 76)) }]}
+      style={[styles.bodyScroll, { maxHeight: Math.max(40, maxHeight - 88) }]}
       contentContainerStyle={styles.body}
       nestedScrollEnabled
     >
@@ -65,9 +68,9 @@ export function FloatingCoachingCard({
         onPress={onAdvance}
         testID={index < total - 1 ? 'feedback-reveal-next' : 'feedback-reveal-finish'}
       >
-        <View style={styles.categoryPill}>
+        {!compact?<View style={styles.categoryPill}>
           <Text style={styles.categoryText}>{categoryLabel}</Text>
-        </View>
+        </View>:null}
         {item.improvedExpression
           ? <Text style={styles.recommendation}>{item.improvedExpression}</Text>
           : <Text style={styles.title}>{item.title}</Text>}
@@ -102,19 +105,20 @@ const styles = StyleSheet.create({
     left: space.sm,
     right: space.sm,
     zIndex: 3,
-    elevation: 10,
+    elevation: 2,
     shadowColor: '#000000',
-    shadowOpacity: 0.14,
-    shadowRadius: 16,
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
     shadowOffset: { width: 0, height: 7 },
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderWidth: 0,
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-    padding: space.xl,
-    gap: space.md,
-    overflow: 'hidden',
+    borderTopLeftRadius: radius.sm,
+    backgroundColor: colors.soft,
+    padding: space.lg,
+    gap: space.sm,
+    overflow: 'visible',
   },
+  tail: {position:'absolute',top:-5,left:24,width:14,height:14,backgroundColor:colors.soft,transform:[{rotate:'45deg'}]},
   coachingContent: {
     minHeight: 0,
     gap: space.md,
@@ -122,9 +126,7 @@ const styles = StyleSheet.create({
   categoryPill: {
     alignSelf: 'flex-start',
     borderRadius: radius.full,
-    backgroundColor: colors.surfaceSubtle,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
+    backgroundColor: colors.surface,
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
   },
@@ -140,8 +142,8 @@ const styles = StyleSheet.create({
   recommendation: {
     ...type.title,
     color: colors.ink,
-    fontSize: 22,
-    lineHeight: 30,
+    fontSize: 20,
+    lineHeight: 28,
   },
   explanation: {
     ...type.body,
@@ -149,9 +151,7 @@ const styles = StyleSheet.create({
   },
   sourceFallback: {
     gap: space.xs,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceSubtle,
-    padding: space.md,
+    paddingVertical: space.xs,
   },
   sourceFallbackLabel: {
     ...type.caption,

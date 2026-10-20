@@ -1,7 +1,9 @@
+const mockAcknowledgements=new Map<string,string>();
+import {aiDataDisclosure} from '../src/services/aiDataDisclosure';
 let mockGatewayUrl='http://127.0.0.1:3000',mockCredential:string|null=null;
 jest.mock('../src/config/gateway',()=>({get GATEWAY_BASE_URL(){return mockGatewayUrl;}}));
 jest.mock('react-native',()=>({Platform:{OS:'android'},NativeModules:{BetaCredentials:{getToken:async()=>mockCredential,getStatus:async()=>mockCredential?'configured':'not_configured',saveToken:async(t:string)=>{mockCredential=t;},markInvalid:async()=>{},clearToken:async()=>{mockCredential=null;}}}}));
-jest.mock('expo-sqlite/kv-store',()=>({default:{getItemAsync:async()=>JSON.stringify({acknowledged_version:2})}}));
+jest.mock('expo-sqlite/kv-store',()=>({default:{getItemAsync:async(k:string)=>mockAcknowledgements.get(k)??null,setItemAsync:async(k:string,v:string)=>{mockAcknowledgements.set(k,v);}}}));
 jest.mock('expo-file-system/legacy',()=>({createUploadTask:jest.fn()}));
 import {mkdtempSync,rmSync,readFileSync} from 'fs';
 import {tmpdir} from 'os';
@@ -43,6 +45,7 @@ test('MOCK E2E: invite → explicit consent → 50 → saved answer → 49 → s
     }}));
     const user=await getOrCreateLocalProfile(db),variant=ACTIVE_QUESTION_VARIANTS[0],family=ACTIVE_QUESTION_FAMILIES.find(f=>f.id===variant.family_id)!;
     const audio:AudioAsset={id:'synthetic_answer',file_uri:'file:///synthetic.m4a',relative_path:'synthetic.m4a',duration_ms:1000,file_size_bytes:12,mime_type:'audio/m4a',category:'initial_story',state:'verified',created_at:new Date().toISOString()};
+    mockAcknowledgements.clear();await aiDataDisclosure.acknowledge();
     const providers=createGatewayAiProviders(mockGatewayUrl);
     const params={db,userId:user.id,family,variant,audioAsset:audio,providers};
     const answer=await executeLearningPipeline(params),ref=answer.answerGeneration.beta_evaluation!;

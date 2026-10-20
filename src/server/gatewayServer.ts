@@ -1,3 +1,8 @@
+import {AccountDispatchIdentity,AccountAttemptBudget} from './adaptiveAiLimits';
+import {APP_UPDATE_POLICY_PATH,AppUpdatePolicy,DEFAULT_UPDATE_POLICY} from '../config/appUpdate';
+import type {AdminMonitor} from './admin/adminMonitor';
+import {privacyPolicyPage} from './accounts/privacyPolicyPage';
+import type {SqliteAiReports} from './accounts/aiReports';
 import * as http from 'http';
 import { createHash, randomUUID } from 'crypto';
 import { ANSWER_PROMPT_REVISION, PRODUCT_AI_MODELS } from '../config/aiModels';
@@ -18,7 +23,13 @@ import { isAccountCommerceRoute } from './billing/accountBillingRoutes';
 import type {AccountAiContext} from './accounts/accountAiRoutes';
 import type {SqliteAccountServiceParticipation} from './accounts/accountServiceParticipation';
 
+import type {SqliteAccountDeletionRequests} from './accounts/accountDeletionRequests';
+import {accountDeletionPage} from './accounts/accountDeletionPage';
 export interface GatewayServerOptions {
+  accountDeletions?:SqliteAccountDeletionRequests;
+  accountReports?:SqliteAiReports;
+  accountOperations?:AdminMonitor;
+  appUpdatePolicy?:AppUpdatePolicy;
   upstreamMode: 'mock' | 'live'; safety?: BetaSafetyConfig; store?: BetaStore;
   openAiKey?: string; isLiveCallAuthorized?: boolean; onLog?: (entry: string) => void;
   /** Public release signer fingerprints, never private signing keys. */
@@ -35,6 +46,7 @@ export interface GatewayServerOptions {
   accountAi?: (req:http.IncomingMessage,res:http.ServerResponse,ctx:AccountAiContext)=>Promise<void>;
   /** Optional small account canary budget; never raises existing limits. */
   accountRequestBudget?:{maximumActive:number;reservedGlobalSlots:number;maximumRequestsPerMinute:number};
+  accountAttemptBudget?:(identity:AccountDispatchIdentity)=>AccountAttemptBudget;
   accountInstallAdmission?:(header:string|undefined)=>void;
   readinessCheck?:()=>boolean;
   /** Separately OIDC-authenticated Pub/Sub mount. Unset in runGateway; never accepts installation/Firebase auth. */
@@ -70,7 +82,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
   let bootstrapMinute = -1, bootstrapCount = 0, bootstrapActive = 0;
   let notificationMinute=-1,notificationCount=0;
   let accountActive=0,accountMinute=-1,accountCount=0;
-  const accountHandler = options.accountSessions && createAccountRouteHandler(options.accountSessions,options.accountParticipation);
+  const accountHandler = options.accountSessions && createAccountRouteHandler(options.accountSessions,options.accountParticipation,options.accountDeletions,options.accountReports,options.accountOperations);
   const handle = async (req: http.IncomingMessage,res: http.ServerResponse) => {
     const requestId='gw_'+randomUUID(), started=Date.now();
     let tokenId: string | undefined, operation: BetaOperation | undefined, acquired=false, acquiredAccount=false, dispatched=false, bytes=0;
@@ -84,6 +96,9 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
     res.on('close',() => { if (!res.writableEnded) controller.abort(); });
     try {
       const path=(req.url||'').split('?')[0];
+      if(req.method==='GET'&&path===APP_UPDATE_POLICY_PATH){send(200,options.appUpdatePolicy??DEFAULT_UPDATE_POLICY);return;}
+      if(req.method==='GET'&&path==='/privacy-policy'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"});res.end(privacyPolicyPage());return;}
+      if(req.method==='GET'&&path==='/account-deletion'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"});res.end(accountDeletionPage());return;}
       if (req.method==='GET' && ['/health','/api/v1/health'].includes(path)) { send(200,{status:'healthy'}); return; }
       if (req.method==='GET' && ['/readiness','/api/v1/readiness'].includes(path)) { const safe=ready(); send(safe?200:503,{status:safe?'ready':'not_ready'}); return; }
       if (req.method === 'GET' && path === '/.well-known/assetlinks.json') {
@@ -94,7 +109,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       if (req.method === 'GET' && path === '/activate') {
         res.writeHead(200, { 'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer',
           'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'", 'X-Content-Type-Options':'nosniff' });
-      res.end('<!doctype html><html lang="ko"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VERORY 베타 초대</title><h1>VERORY 베타 초대</h1><p>앱을 설치한 뒤 전달받은 초대 링크를 다시 눌러 주세요. 앱이 열리지 않으면 초대 담당자에게 알려 주세요.</p></html>'); return;
+      res.end('<!doctype html><html lang="ko"><meta name="viewport" content="width=device-width,initial-scale=1"><title>매일 오픽 베타 초대</title><h1>매일 오픽 베타 초대</h1><p>앱을 설치한 뒤 전달받은 초대 링크를 다시 눌러 주세요. 앱이 열리지 않으면 초대 담당자에게 알려 주세요.</p></html>'); return;
       }
       if(path==='/api/v1/billing/rtdn'){
         if(!ready()||!options.billingNotifications)throw new GatewayError('SERVICE_NOT_READY');
@@ -145,8 +160,9 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
           send(200,session);outcome='success';return;
         }finally{bootstrapActive--;}
       }
-      const accountOperation=Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined;
-      const accountAiRequest=!!accountOperation&&!!(req.headers['x-verory-account-session']||req.headers['x-verory-firebase-token']||req.headers['x-verory-ai-workflow']);
+      const accountRecovery=path==='/api/v1/account/ai-result';
+      const accountOperation=accountRecovery?'answer_generation' as const:Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined;
+      const accountAiRequest=accountRecovery||!!accountOperation&&!!(req.headers['x-verory-account-session']||req.headers['x-verory-firebase-token']||req.headers['x-verory-ai-workflow']);
       if (isAccountRoute(path)||isAccountCommerceRoute(path)||accountAiRequest) {
         const handler=accountAiRequest?options.accountAi:isAccountCommerceRoute(path)?options.accountBilling:accountHandler;
         if (!ready() || !handler) throw new GatewayError('SERVICE_NOT_READY');
@@ -169,9 +185,12 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         if(budget){accountActive++;acquiredAccount=true;}
         if(accountAiRequest){
           operation=accountOperation;
-          await options.accountAi!(req,res,{operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch,assertParticipation)=>{
+          await options.accountAi!(req,res,{operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch,assertParticipation,identity)=>{
             input.requestId=requestId;
-            const admit=()=>{if(signal.aborted)throw new GatewayError('REQUEST_TIMEOUT');beforeDispatch(()=>{store!.reserveAccount(tokenId!,operation!,requestId,config!,assertParticipation);dispatched=true;});};
+            const admit=()=>{if(signal.aborted)throw new GatewayError('REQUEST_TIMEOUT');beforeDispatch(()=>{if(options.accountAttemptBudget&&!identity)throw new GatewayError('SERVICE_NOT_READY');
+              let attemptBudget:AccountAttemptBudget|undefined;
+              try{attemptBudget=options.accountAttemptBudget?.(identity!);}catch{throw new GatewayError('SERVICE_NOT_READY');}
+              store!.reserveAccount(tokenId!,operation!,requestId,config!,assertParticipation,attemptBudget);dispatched=true;});};
             if(options.upstreamMode==='mock'){
               const timeout=new AbortController(),abort=()=>timeout.abort();signal.addEventListener('abort',abort,{once:true});
               const timer=setTimeout(abort,operation==='transcription'?config!.asrTimeoutMs:config!.llmTimeoutMs);

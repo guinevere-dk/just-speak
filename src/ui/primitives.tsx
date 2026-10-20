@@ -37,8 +37,8 @@ export function PageScroll({ contentContainerStyle, scrollRef, ...props }: Scrol
     contentContainerStyle={[ui.scroll, { paddingHorizontal: layoutForWindow(width).gutter }, contentContainerStyle]} />;
 }
 
-export function ScreenHeader({ title, onBack, backLabel = '돌아가기', disabled = false, testID }: {
-  title: string; onBack: () => void; backLabel?: string; disabled?: boolean; testID?: string;
+export function ScreenHeader({ title, onBack, backLabel = '돌아가기', disabled = false, testID, actions }: {
+  title: string; onBack: () => void; backLabel?: string; disabled?: boolean; testID?: string; actions?: React.ReactNode;
 }) {
   return <View style={ui.header}>
     <TouchableOpacity style={ui.iconButton} onPress={onBack} disabled={disabled} testID={testID}
@@ -46,6 +46,7 @@ export function ScreenHeader({ title, onBack, backLabel = '돌아가기', disabl
       <Icon name="arrow-left" size={24} color={disabled ? colors.muted : colors.ink} />
     </TouchableOpacity>
     <Text style={ui.headerTitle} accessibilityRole="header" numberOfLines={1}>{title}</Text>
+    {actions}
   </View>;
 }
 
@@ -89,7 +90,7 @@ export const ui = StyleSheet.create({
   scroll: { flexGrow: 1, paddingTop: space.md, paddingBottom: space.xxxl },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.xs, paddingVertical: space.sm, gap: space.xs },
   headerTitle: { ...type.heading, color: colors.ink, flex: 1, paddingRight: space.md },
-  iconButton: { minWidth: 44, minHeight: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  iconButton: { minWidth: 48, minHeight: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   action: { minHeight: 50, borderRadius: radius.md, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', gap: space.sm, alignItems: 'center', justifyContent: 'center' },
   primary: { backgroundColor: colors.primary },
   secondary: { backgroundColor: colors.soft },

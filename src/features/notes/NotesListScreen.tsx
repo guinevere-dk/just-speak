@@ -1,9 +1,12 @@
+import {StoredSubmissionList} from './StoredSubmissionList';
+import type {SubmissionSummary} from '../../services/submissionJournal';
 import { getVaultLearning } from '../../accounts/learningAccess';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import type {RegisterLeaveGuard} from '../../services/recordingDraft';
 import { IDatabase } from '../../data/databaseInterface';
 import { AnswerItem, AnswerSort, getAnswerItems, topicLabel } from '../../data/answerLearning';
-import { AnswerFamilyGroup, LegacyFamilyNote, browseAnswerFamilies, groupAnswerFamilies, topicSummaries } from '../../data/answerFamilyGroups';
+import { AnswerFamilyGroup, LegacyFamilyNote, answerFamilySelection, browseAnswerFamilies, groupAnswerFamilies, topicSummaries } from '../../data/answerFamilyGroups';
 import { ActionButton, Icon, Screen } from '../../ui/primitives';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 
@@ -13,18 +16,23 @@ const SORT_OPTIONS: { id: AnswerSort; label: string; short: string }[] = [
   { id: 'most', label: '연습 많은 순', short: '연습 많은순' },
 ];
 
-export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onGoHome }: {
+export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onGoHome, registerBackHandler, storedSubmissions=[], onOpenSubmission }: {
   db: IDatabase; userId: string; active: boolean; refresh: number;
-  onSelectNote: (noteId: string, recordId: string | null, contextIds?: string[]) => void; onGoHome: () => void;
+  storedSubmissions?:SubmissionSummary[];onOpenSubmission?:(job:string)=>void;
+  onSelectNote: (noteId: string, recordId: string | null, contextIds?: string[]) => void; onGoHome: () => void; registerBackHandler?: RegisterLeaveGuard;
 }) {
   const [items, setItems] = useState<AnswerItem[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(false);
-  const [search, setSearch] = useState(''), [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const [sortOpen, setSortOpen] = useState(false);
-  const [mode, setMode] = useState<'recent' | 'topic'>('topic');
+  const [mode, setMode] = useState<'recent' | 'topic'>('recent');
   const [sort, setSort] = useState<AnswerSort>('recent');
   const [topic, setTopic] = useState<string | null>(null);
   const [legacy, setLegacy] = useState<LegacyFamilyNote[]>([]);
-  const gutter = layoutForWindow(useWindowDimensions().width).gutter;
+  const {width,fontScale}=useWindowDimensions();
+  const layout=layoutForWindow(width,fontScale);
+  const gutter=layout.gutter;
+  const folderColumns=layout.wide&&!layout.stack?3:2;
+  const folderWidth=(Math.min(width,layout.readingMax)-2*gutter-space.md*(folderColumns-1))/folderColumns;
 
   const load = async () => {
     setLoading(true);
@@ -44,8 +52,20 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
   const visibleFamilies = browseAnswerFamilies(families, search, mode === 'topic' ? topic : null, sort);
   const topics = topicSummaries(families);
   const grouping = mode === 'topic' && !topic && !search.trim();
-  const openFamily = (family: AnswerFamilyGroup) => onSelectNote(family.noteId,
-    family.answers[0]?.id || null, family.answers.map(answer => answer.id));
+  useEffect(()=>{
+    if(!active||!registerBackHandler)return;
+    registerBackHandler(async()=>{
+      if(sortOpen){setSortOpen(false);return true;}
+      if(search.trim()){setSearch('');return true;}
+      if(mode==='topic'&&topic){setTopic(null);return true;}
+      return false;
+    });
+    return()=>registerBackHandler(null);
+  },[active,registerBackHandler,sortOpen,search,mode,topic]);
+  const openFamily = (family: AnswerFamilyGroup) => {
+    const selected=answerFamilySelection(family,search);
+    onSelectNote(selected.noteId,selected.recordId,selected.contextIds);
+  };
 
   return (
     <Screen>
@@ -58,7 +78,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
         refreshing={loading}
         ListHeaderComponent={
           <View style={styles.header}>
-            <View style={styles.topRow}>
+            <View style={[styles.topRow,layout.stack&&{flexWrap:'wrap',gap:space.xs}]}>
               <Text style={styles.title}>답변노트</Text>
               <View style={styles.headerRightControls}>
                 {!grouping && (
@@ -70,20 +90,30 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
                     testID="notes-sort-toggle"
                   >
                     <Icon name="sliders" size={13} color={colors.ink} />
-                    <Text style={styles.sortToggleText}>{currentSortConfig.short}</Text>
+                    {sort!=='recent'?<Text style={styles.sortToggleText}>{currentSortConfig.short}</Text>:null}
                   </TouchableOpacity>
                 )}
-                <TouchableOpacity
-                  style={[styles.searchIconBtn, (searchOpen || search.length > 0) && styles.searchIconBtnActive]}
-                  onPress={() => setSearchOpen(prev => !prev)}
-                  accessibilityRole="button"
-                  accessibilityLabel="검색창 열기/닫기"
-                  testID="notes-search-toggle"
-                >
-                  <Icon name="search" size={16} color={(searchOpen || search.length > 0) ? colors.ink : colors.muted} />
-                </TouchableOpacity>
               </View>
             </View>
+
+            {onOpenSubmission?<StoredSubmissionList items={storedSubmissions} onOpen={onOpenSubmission}/>:null}
+            <View testID="notes-search" style={styles.searchBox}>
+                <Icon name="search" size={16} color={colors.muted} />
+                <TextInput
+                  value={search}
+                  onChangeText={setSearch}
+                  accessibilityLabel="답변노트 검색"
+                  placeholder="답변 검색"
+                  placeholderTextColor={colors.muted}
+                  style={styles.searchInput}
+                />
+                {search ? (
+                  <TouchableOpacity onPress={() => setSearch('')} accessibilityLabel="검색어 지우기" accessibilityRole="button" testID="notes-search-clear" style={styles.clearSearchBtn}>
+                    <Icon name="x" size={14} color={colors.muted} />
+                  </TouchableOpacity>
+                ) : null}
+            </View>
+
 
             {sortOpen && !grouping ? (
               <View style={styles.sortMenu} testID="notes-sort-menu">
@@ -108,18 +138,20 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
               <View style={styles.modeSegment}>
                 <TouchableOpacity
                   style={[styles.modeBtn, mode === 'recent' && styles.modeBtnActive]}
-                  onPress={() => { setMode('recent'); setTopic(null); }}
+                  onPress={() => { setMode('recent'); setTopic(null); setSortOpen(false); }}
                   accessibilityRole="button"
                   accessibilityLabel="최근순 답변 보기"
+                  accessibilityState={{selected:mode==='recent'}}
                   testID="notes-mode-recent"
                 >
                   <Text style={[styles.modeBtnText, mode === 'recent' && styles.modeBtnTextActive]}>최근</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.modeBtn, mode === 'topic' && styles.modeBtnActive]}
-                  onPress={() => { setMode('topic'); setTopic(null); }}
+                  onPress={() => { setMode('topic'); setTopic(null); setSortOpen(false); }}
                   accessibilityRole="button"
                   accessibilityLabel="주제별 답변 보기"
+                  accessibilityState={{selected:mode==='topic'}}
                   testID="notes-mode-topic"
                 >
                   <Text style={[styles.modeBtnText, mode === 'topic' && styles.modeBtnTextActive]}>주제별</Text>
@@ -136,28 +168,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
 
             </View>
 
-            {/* Expandable Search Input */}
-            {(searchOpen || search.length > 0) ? (
-              <View style={styles.searchBox}>
-                <Icon name="search" size={16} color={colors.muted} />
-                <TextInput
-                  value={search}
-                  onChangeText={setSearch}
-                  accessibilityLabel="답변노트 검색"
-                  placeholder="유형, 주제, 말한 내용 검색"
-                  placeholderTextColor={colors.muted}
-                  style={styles.searchInput}
-                  autoFocus={searchOpen && search.length === 0}
-                />
-                {search ? (
-                  <TouchableOpacity onPress={() => setSearch('')} accessibilityLabel="검색어 지우기" style={styles.clearSearchBtn}>
-                    <Icon name="x" size={14} color={colors.muted} />
-                  </TouchableOpacity>
-                ) : null}
-              </View>
-            ) : null}
-
-            {error ? <ActionButton label="답변노트 다시 불러오기" onPress={() => void load()} /> : null}
+            {error ? <ActionButton testID="notes-retry" label="답변노트 다시 불러오기" onPress={() => void load()} /> : null}
             {loading && !items.length ? (
               <View style={styles.loadingContainer}>
                 <ActivityIndicator color={colors.primary} />
@@ -165,29 +176,23 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
             ) : null}
 
             {grouping ? (
-              <View style={styles.folderList}>
+              <View testID="notes-topic-folders" style={styles.folderList}>
                 {topics.map(summary => {
                   const id = summary.topic;
                   return (
                     <TouchableOpacity
                       key={id}
-                      style={styles.folderCard}
+                      style={[styles.folderCard,{width:folderWidth}]}
                       onPress={() => setTopic(id)}
                       accessibilityRole="button"
-                      accessibilityLabel={topicLabel(id) + ' 답변 보기'}
+                      accessibilityLabel={`${topicLabel(id)} 폴더, 답변 ${summary.answerCount}개`}
                       testID={'notes-topic-' + id}
                     >
-                      <View style={styles.folderIconWrap}>
-                        <Icon name="folder" color={colors.ink} size={18} />
-                      </View>
+                      <View style={styles.folderIconWrap}><Icon name="folder" color={colors.ink} size={28}/></View>
                       <View style={styles.folderTextWrap}>
-                        <View style={styles.folderTopRow}>
-                          <Text style={styles.folderTitle}>{topicLabel(id)}</Text>
-                          <Text style={styles.folderMeta}>답변 {summary.answerCount}개</Text>
-                        </View>
-                        <Text style={styles.folderMeta}>읽기 {summary.readingCount}회 · 말하기 {summary.speakingCount}회</Text>
+                        <Text style={styles.folderTitle}>{topicLabel(id)}</Text>
+                        <Text style={styles.folderMeta}>답변 {summary.answerCount}</Text>
                       </View>
-                      <Icon name="chevron-right" size={18} color={colors.muted} />
                     </TouchableOpacity>
                   );
                 })}
@@ -199,25 +204,23 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
           <TouchableOpacity
             style={styles.noteCard}
             accessibilityRole="button"
-            accessibilityLabel={`${topicLabel(family.topic)}: ${family.titleKo} 유형 보기`}
+            accessibilityLabel={`${topicLabel(family.topic)}: ${family.titleKo}, 답변 ${family.answers.length}, 읽기 ${family.readingCount}, 말하기 ${family.speakingCount}. 유형 보기`}
             onPress={() => openFamily(family)}
             testID={'notes-family-' + family.familyId}
           >
-            <Text style={styles.familyTitle}>{family.titleKo}</Text>
-            <View style={styles.cardMetaRow}>
-              <View style={styles.topicBadge}>
-                <Text style={styles.topicBadgeText}>{topicLabel(family.topic)}</Text>
-              </View>
-              <Text style={styles.metaDot}>·</Text>
-              <Text style={styles.dateText}>최근 답변 {family.latestAt.slice(0, 10)}</Text>
-              <Text style={styles.metaDot}>·</Text>
-              <Text style={styles.practiceCountText}>답변 {family.answers.length}개</Text>
+            <View style={styles.noteTitleRow}>
+              <View style={styles.topicBadge}><Text style={styles.topicBadgeText}>{topicLabel(family.topic)}</Text></View>
+              <Text style={styles.familyTitle} numberOfLines={fontScale>=1.3?undefined:1} ellipsizeMode="tail">{family.titleKo}</Text>
+              <Text style={styles.answerCount}>답변 {family.answers.length}</Text>
             </View>
-            <Text style={styles.folderMeta}>읽기 {family.readingCount}회 · 말하기 {family.speakingCount}회</Text>
+            <View style={styles.cardMetaRow}>
+              <Text style={styles.dateText}>최근 {family.latestAt.slice(5,10).replace('-','.')}</Text>
+              <Text style={styles.practiceCountText}>읽기 {family.readingCount} · 말하기 {family.speakingCount}</Text>
+            </View>
           </TouchableOpacity>
         )}
         ListEmptyComponent={
-          !loading && !error && (grouping ? topics.length === 0 : visibleFamilies.length === 0) ? (
+          !loading && !error && !storedSubmissions.length && (grouping ? topics.length === 0 : visibleFamilies.length === 0) ? (
             <View style={styles.emptyCard}>
               <Text style={styles.emptyTitle}>
                 {families.length ? '검색 결과가 없어요.' : '첫 답변을 남겨 보세요.'}
@@ -252,6 +255,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.xs,
   },
   title: {
+    flexShrink:1,
     ...type.title,
     fontSize: 22,
     color: colors.ink,
@@ -262,6 +266,9 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   sortToggle: {
+    minWidth:48,
+    justifyContent:'center',
+    minHeight:48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -285,6 +292,7 @@ const styles = StyleSheet.create({
     padding: space.xs,
   },
   sortOption: {
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -302,27 +310,13 @@ const styles = StyleSheet.create({
   sortOptionTextSelected: {
     fontWeight: '700',
   },
-  searchIconBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.soft,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  searchIconBtnActive: {
-    backgroundColor: colors.surface,
-    borderColor: colors.ink,
-  },
   toolbarRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
     marginVertical: 2,
   },
-  topicBack: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingVertical: space.xs },
+  topicBack: { minHeight:48, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingVertical: space.xs },
   topicBackText: { ...type.small, color: colors.ink, fontWeight: '700' },
   modeSegment: {
     flexDirection: 'row',
@@ -333,6 +327,8 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   modeBtn: {
+    minHeight: 48,
+    justifyContent: 'center',
     paddingHorizontal: space.md,
     paddingVertical: 5,
     borderRadius: radius.full,
@@ -361,55 +357,52 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radius.md,
-    paddingHorizontal: space.sm + 4,
-    minHeight: 40,
-    gap: space.xs,
+    paddingLeft: space.md,
+    paddingRight: 0,
+    minHeight: 48,
+    gap: space.sm,
     marginTop: space.xs,
   },
   searchInput: {
     flex: 1,
     color: colors.ink,
-    fontSize: 14,
-    paddingVertical: space.xs,
+    fontSize: 15,
+    paddingVertical: space.sm,
   },
   clearSearchBtn: {
-    padding: space.xs,
+    minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center',
   },
   loadingContainer: {
     paddingVertical: space.xl,
     alignItems: 'center',
   },
   folderList: {
-    gap: space.xs,
-    marginVertical: space.xs,
+    flexDirection:'row',
+    flexWrap:'wrap',
+    alignItems:'stretch',
+    gap:space.md,
+    marginVertical:space.sm,
   },
   folderCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.md,
-    padding: space.sm + 2,
-    gap: space.sm,
+    minWidth:0,
+    minHeight:136,
+    backgroundColor:colors.surface,
+    borderWidth:1,
+    borderColor:colors.line,
+    borderRadius:radius.lg,
+    padding:space.lg,
+    gap:space.md,
   },
   folderIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.sm,
-    backgroundColor: colors.soft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width:48,
+    height:42,
+    borderRadius:radius.sm,
+    backgroundColor:colors.soft,
+    alignItems:'center',
+    justifyContent:'center',
   },
-  folderTextWrap: {
-    flex: 1,
-  },
-  folderTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  folderTitle: {
-    ...type.heading,
-    fontSize: 15,
-    color: colors.ink,
-  },
+  folderTextWrap: {minWidth:0,gap:space.xs},
+  folderTitle: {...type.subheading,color:colors.ink,flexShrink:1},
   folderMeta: {
     ...type.small,
     fontSize: 12,
@@ -417,47 +410,23 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   noteCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space.sm + 4,
-    marginVertical: 3,
-    gap: 4,
+    backgroundColor:colors.surface,
+    borderRadius:radius.md,
+    borderWidth:1,
+    borderColor:colors.line,
+    minHeight:76,
+    padding:space.md,
+    marginVertical:3,
+    gap:space.sm,
   },
-  familyTitle: { ...type.subheading, color: colors.ink, fontSize: 15 },
-  cardMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  topicBadge: {
-    backgroundColor: colors.soft,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: radius.sm,
-  },
-  topicBadgeText: {
-    ...type.caption,
-    fontSize: 11,
-    color: colors.ink,
-    fontWeight: '700',
-  },
-  metaDot: {
-    fontSize: 11,
-    color: colors.muted,
-  },
-  dateText: {
-    ...type.caption,
-    fontSize: 11,
-    color: colors.muted,
-  },
-  practiceCountText: {
-    ...type.caption,
-    fontSize: 11,
-    color: colors.muted,
-    fontWeight: '600',
-  },
+  noteTitleRow:{flexDirection:'row',alignItems:'center',gap:space.sm},
+  familyTitle:{...type.subheading,color:colors.ink,fontSize:15,flex:1,minWidth:0},
+  answerCount:{...type.caption,color:colors.ink,fontWeight:'600',flexShrink:0},
+  cardMetaRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:space.sm},
+  topicBadge:{backgroundColor:colors.soft,paddingHorizontal:6,paddingVertical:2,borderRadius:radius.sm,flexShrink:0},
+  topicBadgeText:{...type.caption,color:colors.ink,fontWeight:'600'},
+  dateText:{...type.caption,color:colors.muted},
+  practiceCountText:{...type.caption,color:colors.muted},
   emptyCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,

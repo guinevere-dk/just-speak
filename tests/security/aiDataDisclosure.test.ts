@@ -23,6 +23,25 @@ function fixture(version: number | null = null) {
 function deferred() { let resolve!: () => void; const promise = new Promise<void>(r => { resolve = r; }); return { promise, resolve }; }
 
 describe('durable acknowledgement and screen action orchestration', () => {
+  test('visible inline notice and one explicit feedback tap persist before dispatch, with no second confirmation',async()=>{
+    const f=fixture(),hold=deferred(),action=jest.fn(async()=>{expect(await f.ack.readVersion()).toBe(VERSION);});
+    f.storage.setItemAsync.mockImplementationOnce(async(k,v)=>{await hold.promise;f.data.set(k,v);});
+    const work=f.gate.run(action,false,true);await Promise.resolve();await Promise.resolve();
+    expect(action).not.toHaveBeenCalled();const duplicate=f.gate.run(action,false,true);hold.resolve();await Promise.all([work,duplicate]);
+    expect(action).toHaveBeenCalledTimes(1);expect(f.storage.setItemAsync).toHaveBeenCalledTimes(1);
+    await f.gate.run(action,false,true);expect(action).toHaveBeenCalledTimes(2);expect(f.storage.setItemAsync).toHaveBeenCalledTimes(1);
+  });
+  test('inline read/write failures send nothing and allow an explicit feedback retry',async()=>{
+    const f=fixture(),action=jest.fn(async()=>{});
+    f.storage.getItemAsync.mockRejectedValueOnce(Error('PRIVATE'));await f.gate.run(action,false,true);expect(action).not.toHaveBeenCalled();
+    f.storage.setItemAsync.mockRejectedValueOnce(Error('PRIVATE'));await f.gate.run(action,false,true);expect(action).not.toHaveBeenCalled();
+    expect(JSON.stringify(f.states)).not.toContain('PRIVATE');await f.gate.run(action,false,true);expect(action).toHaveBeenCalledTimes(1);
+  });
+  test('background cancellation during inline save never dispatches a late request',async()=>{
+    const f=fixture(),hold=deferred(),action=jest.fn(async()=>{});
+    f.storage.setItemAsync.mockImplementationOnce(async(k,v)=>{await hold.promise;f.data.set(k,v);});
+    const work=f.gate.run(action,false,true);await Promise.resolve();await Promise.resolve();f.gate.cancel();hold.resolve();await work;expect(action).not.toHaveBeenCalled();
+  });
   test.each(['initial', 'recall'])('%s: cancel sends nothing, confirm resumes exactly once, later action needs no prompt', async () => {
     const f = fixture(), action = jest.fn(async () => {});
     await f.gate.run(action); expect(f.states.at(-1)?.phase).toBe('prompt'); expect(action).not.toHaveBeenCalled();
@@ -74,10 +93,10 @@ describe('durable acknowledgement and screen action orchestration', () => {
     const one = f.gate.run(first); await f.gate.run(second); hold.resolve(); await one; await f.gate.confirm();
     expect(first).toHaveBeenCalledTimes(1); expect(second).not.toHaveBeenCalled();
   });
-  test('Settings review is available even after acknowledgement; its confirmation performs no AI action', async () => {
+  test('Settings review is available even after acknowledgement; review cannot save a confirmation or run an AI action', async () => {
     const f = fixture(VERSION), close = jest.fn(async () => {});
     await f.gate.run(close, true); expect(f.states.at(-1)?.phase).toBe('prompt');
-    expect(close).not.toHaveBeenCalled(); await f.gate.confirm(); expect(close).toHaveBeenCalledTimes(1);
+    expect(close).not.toHaveBeenCalled(); await f.gate.confirm(); expect(close).not.toHaveBeenCalled();expect(f.storage.setItemAsync).not.toHaveBeenCalled();
   });
   test('acknowledgement survives a real SQLite close/reopen without touching the learning schema', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'disclosure-')), path = join(dir, 'preferences.sqlite');
@@ -163,13 +182,14 @@ test('screen wiring gates only AI actions; review and cancellation remain access
   expect(read('features/settings/AiDataDisclosure.tsx')).toContain("next !== 'active'");
   expect(read('features/settings/AiDataDisclosure.tsx')).toContain('<PageScroll>');
   expect(read('ui/primitives.tsx')).toContain('<ScrollView');
-  expect(disclosureSections().map(s => s.title)).toEqual(['처리하는 정보', '무료 내부 베타 참여', '처리 경로', '앱 서버 보관', '기기 저장', 'OpenAI API', '국외 처리', '사용자의 선택', '주의', '문의']);
+  expect(disclosureSections().map(s => s.title)).toEqual(['처리하는 정보', '계정·구독 정보', '처리 경로', '앱 서버 보관', '선택적 품질 개선', '기기 저장·백업·삭제', 'AI 결과 신고', '거래기록 보존', 'OpenAI API', '국외 처리', '사용자의 선택', '주의', '문의']);
   expect(BETA_SUPPORT_CONTACT).toBe('support.dksoft@gmail.com');
-  expect(disclosureSections().find(section => section.title === '문의')?.body).toBe('support.dksoft@gmail.com');
+  const contact=disclosureSections().find(section => section.title === '문의')?.body;
+  for(const value of ['운영자: 디케이 소프트(DK Soft)','사업자등록번호: 566-63-01071','대표자: 신동권','연락처: 010-5483-0311','사업장 주소: 경기도 평택시 고덕국제1로 50, 825동 1502호(고덕동, 호반써밋고덕신도시)','통신판매업 신고번호: 2026-경기송탄-0137','신고기관: 경기도 평택시','개인정보 문의 담당: DKSoft Support팀','support.dksoft@gmail.com'])expect(contact).toContain(value);
 });
 
  test('processing confirmation is separate from optional default-OFF quality collection and local practice', () => {
-  expect(VERSION).toBe(2);
+  expect(VERSION).toBe(4);
   expect(AI_DISCLOSURE_COPY.body).toContain('선택적인 품질 개선 동의와는 별개');
   const text = disclosureSections().map(s => s.body).join('\n');
   expect(text).toContain('기본값은 OFF');
@@ -180,3 +200,8 @@ test('screen wiring gates only AI actions; review and cancellation remain access
   expect(text).not.toContain('다시 말하기에는 비교할 최초 이야기');
   expect(AI_DISCLOSURE_COPY.body).not.toContain('평가 데이터 처리에도 동의');
  });
+
+test('current notice describes recovery storage and does not reuse the separate 50-use invitation program',()=>{
+ const text=disclosureSections().map(s=>s.body).join('\n');expect(text).toContain('암호화하여 1시간');expect(text).toContain('완전한 익명화를 보장하지 않습니다');
+ expect(text).toContain('백업');expect(text).toContain('국외 이전 동의로 취급하지');expect(text).not.toMatch(/총 50회|서버.*텍스트.*보관하지/);
+});

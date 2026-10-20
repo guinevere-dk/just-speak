@@ -1,0 +1,209 @@
+import {captureSubscriptionSaleReadiness,PurchaseReviewTicket,SubscriptionSaleReadiness,SubscriptionSeller,sameReviewedOffer,SUBSCRIPTION_TERMS_VERSION} from '../config/subscriptionTerms';
+import {AccountAgeDeclaration} from '../config/accountAge';
+import {getConnectionCanaryBuild} from '../config/accountDevelopment';
+import {ACCOUNT_VERIFICATION_ORIGIN,getAccountVerificationClientEnabled,getAccountAiVerificationEnabled,getAccountBillingEnabled} from '../config/accountVerificationClient';
+import {isApprovedMonthlyOffer} from '../commerce/billing/approvedProduct';
+import {AccountServerConnection,AccountServerState} from './accountServerConnection';
+import type {AuthenticatedAccount} from './authProvider';
+import type {VaultSession} from './localVaultCoordinator';
+import type {ServerAccountClientDependencies} from './serverAccountClient';
+import {SubscriptionClient,BillingStoreClient,SubscriptionClientState,SubscriptionOffer} from '../commerce/billing/subscriptionClient';
+import {GatewayError} from '../ai/contracts/gatewayError';
+
+class PurchasePreflightError extends Error {}
+export type AccountExperienceEndpoint=Omit<ServerAccountClientDependencies,'getIdToken'>&{readonly mode?:'connection-canary'};
+export type AccountExperienceConfiguration={endpoint:AccountExperienceEndpoint;aiEnabled?:boolean;billingEnabled?:boolean;deletionRequestsEnabled?:boolean;aiReportsEnabled?:boolean;saleReadiness?:SubscriptionSaleReadiness;createStore?:()=>BillingStoreClient};
+export type AccountExperienceState=AccountServerState&{busy:boolean;operation?:string|null;error:boolean;message:string|null;billing:SubscriptionClientState|null;aiReady:boolean;billingError?:boolean;billingReady:boolean;purchaseReady:boolean;seller:Readonly<SubscriptionSeller>|null;connectionOnly:boolean};
+export type AccountExperienceHandle={controller:AccountExperience;state:AccountExperienceState};
+
+/** One account-scoped coordinator shared by the compact profile and speaking.
+ * Construction is inert; the signed-in profile starts status connection.
+ * Consent, AI and purchases remain explicit. Local balances and Play callbacks
+ * never grant server AI authority. */
+export class AccountExperience {
+  readonly connection:AccountServerConnection;
+  #state:AccountExperienceState;#listeners=new Set<()=>void>();#closed=false;
+  #pending:{kind:string;work:Promise<void>}|null=null;
+  #lastStatusAt:number|null=null;
+  #adminLane:Promise<unknown>=Promise.resolve();
+  #deletionRequest:Promise<import('../config/accountDeletion').AccountDeletionReceipt>|null=null;
+  #billing:SubscriptionClient|undefined;#billingView:SubscriptionClientState|null=null;
+  #billingError=false;
+  #removeBilling:(()=>void)|undefined;#removeConnection:()=>void;#removeVault:()=>void;
+  #seller:Readonly<SubscriptionSeller>|null;
+  #review:{ticket:PurchaseReviewTicket;offer:SubscriptionOffer;session:string;version:number}|null=null;
+  readonly #canary:boolean;readonly #ai:boolean;readonly #purchase:boolean;
+  constructor(readonly vault:VaultSession,identity:AuthenticatedAccount,getIdToken:()=>Promise<string>,private readonly config:AccountExperienceConfiguration){
+    this.#canary=config.endpoint.mode==='connection-canary'||getConnectionCanaryBuild();this.#ai=config.aiEnabled===true&&(!this.#canary||config.endpoint.mode==='connection-canary'&&config.endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN&&getAccountAiVerificationEnabled());
+    this.#purchase=config.billingEnabled===true&&(!this.#canary||config.endpoint.mode==='connection-canary'&&config.endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN&&getAccountBillingEnabled());this.#seller=captureSubscriptionSaleReadiness(config.saleReadiness);
+    this.connection=new AccountServerConnection(vault,identity,{...config.endpoint,getIdToken,connectionOnly:!this.#ai});
+    this.#state={...this.connection.snapshot(),busy:false,error:false,message:null,billing:null,aiReady:false,billingReady:false,purchaseReady:false,seller:this.#seller,connectionOnly:this.#canary&&!this.#ai};
+    this.#removeConnection=this.connection.subscribe(()=>this.#update());this.#removeVault=vault.onInvalidate(()=>this.dispose());
+  }
+  snapshot=()=>this.#state;
+  subscribe=(fn:()=>void)=>{this.#listeners.add(fn);return()=>{this.#listeners.delete(fn);};};
+  #assert(){this.vault.assertActive();if(this.#closed)throw Error('ACCOUNT_EXPERIENCE_CLOSED');}
+  #update(error=false,message:string|null=null){
+    if(this.#closed)return;
+    const server=this.connection.snapshot(),busy=!!this.#pending;
+    const ready=server.phase==='ready'&&!error,reading=this.#pending?.kind==='refresh'||this.#pending?.kind==='resume';
+    this.#state={...server,phase:error?'error':server.phase,allowance:ready?server.allowance:null,busy,operation:this.#pending?.kind??null,error,message,
+      billingError:this.#billingError,billing:ready?this.#billingView:null,aiReady:ready&&(!busy||reading)&&this.#ai,
+      billingReady:ready&&!busy&&this.#purchase&&!!this.#billingView?.status?.available,purchaseReady:ready&&!busy&&this.#purchase&&!!this.#seller&&!!this.#billingView?.status?.available,seller:this.#seller,connectionOnly:this.#canary&&!this.#ai};
+    this.#listeners.forEach(fn=>fn());
+  }
+  #run(kind:string,action:()=>Promise<void>):Promise<void>{
+    this.#assert();if(this.#pending)return this.#pending.kind===kind?this.#pending.work:Promise.reject(Error('ACCOUNT_OPERATION_BUSY'));
+    // Defer the action until the operation ticket is published, fencing double taps.
+    let failed=false,message:string|null=null;
+    const work=Promise.resolve().then(()=>{this.#assert();return action();}).catch(error=>{failed=!(error instanceof PurchasePreflightError||((error as {code?:string})?.code==='ACCOUNT_ALLOWANCE_EXHAUSTED'&&this.connection.snapshot().allowance?.exhausted));message=accountExperienceErrorCopy(error);throw error;}).finally(()=>{
+      if(this.#pending?.work===work){if(!failed&&this.connection.snapshot().phase==='ready')this.#lastStatusAt=(this.config.endpoint.now??Date.now)();this.#pending=null;this.#update(failed,message);}
+    });
+    this.#pending={kind,work};this.#update();return work;
+  }
+  async #loadBilling(restore=false){
+    this.#assert();if(!this.#purchase||this.connection.snapshot().phase!=='ready')return;
+    if(this.#canary)await this.connection.client.subscriptionReceipts();
+    if(!this.#billing){
+      if(!this.config.createStore)throw Error('BILLING_UNAVAILABLE');
+      this.#billing=new SubscriptionClient(this.connection.client,this.config.createStore());
+      const subscription=this.#billing.subscribe(view=>{
+        if(this.#closed)return;this.#billingView=view;void this.refresh().catch(()=>{});
+      },()=>{if(!this.#closed){this.#billingView=null;this.#update(true);}});
+      this.#removeBilling=()=>subscription.remove();
+    }
+    this.#billingView=await (restore?this.#billing.restore():this.#billing.load());this.#assert();
+  }
+  // User-initiated reports have their own capability. The approved dedicated
+  // verification build may report without opening AI execution or checkout.
+  aiReportsAvailable(){return this.config.aiReportsEnabled===true&&!this.#closed&&(!this.#canary||
+    this.config.endpoint.mode==='connection-canary'&&this.config.endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN&&getAccountVerificationClientEnabled());}
+  async submitAiReport(request:import('../config/aiSafety').AiReportRequest){
+    this.#assert();if(!this.aiReportsAvailable())throw Error('AI_REPORT_UNAVAILABLE');
+    if(!this.connection.client.sessionKey())await this.connection.client.connect();
+    this.#assert();if(!this.aiReportsAvailable())throw Error('AI_REPORT_UNAVAILABLE');
+    const receipt=await this.connection.client.submitAiReport(request);this.#assert();return receipt;
+  }
+  deletionRequestsAvailable(){return this.config.deletionRequestsEnabled===true&&!this.#canary;}
+  requestDeletion():Promise<import('../config/accountDeletion').AccountDeletionReceipt>{
+    this.#assert();if(this.#deletionRequest)return this.#deletionRequest;
+    if(!this.deletionRequestsAvailable())return Promise.reject(Error('ACCOUNT_DELETION_UNAVAILABLE'));
+    let receipt:import('../config/accountDeletion').AccountDeletionReceipt|undefined;
+    const work=this.#run('deletion-request',async()=>{
+      if(!this.connection.client.sessionKey())await this.connection.client.connect();
+      this.#assert();receipt=await this.connection.client.requestDeletion();this.#assert();
+    }).then(()=>{this.#assert();if(!receipt)throw Error('ACCOUNT_DELETION_STATUS_UNCONFIRMED');return receipt;})
+      .finally(()=>{if(this.#deletionRequest===work)this.#deletionRequest=null;});
+    this.#deletionRequest=work;return work;
+  }
+  async #tryLoadBilling(){try{await this.#loadBilling();this.#billingError=false;}catch{this.#billingView=null;this.#billingError=true;}}
+  connect(){this.cancelPurchaseReview();return this.#run('connect',async()=>{await this.connection.connect();await this.#tryLoadBilling();});}
+  refresh(){this.cancelPurchaseReview();return this.#run('refresh',async()=>{await this.connection.refresh();await this.#tryLoadBilling();});}
+  /** Foreground is a cheap status read, never a Play purchase restore. Recent
+   * results and active feedback/checkout are left alone; failures do not loop. */
+  resume(){
+    this.#assert();if(this.#pending||this.#review||this.connection.snapshot().phase!=='ready')return Promise.resolve();
+    const now=(this.config.endpoint.now??Date.now)();if(this.#lastStatusAt!==null&&now>=this.#lastStatusAt&&now-this.#lastStatusAt<60000)return Promise.resolve();
+    return this.#run('resume',()=>this.connection.refresh());
+  }
+  /** Administrative reads share the account operation slot, including any
+   * expired-session renewal. Their failure cannot revoke feedback readiness or
+   * make an old allowance appear freshly verified. No background polling. */
+  #administrativeRead<T>(action:()=>Promise<T>):Promise<T>{
+    this.#assert();const work=this.#adminLane.then(async()=>{
+      while(this.#pending){try{await this.#pending.work;}catch{/* Re-check authoritative state below. */}this.#assert();}
+      this.#assert();if(this.connection.snapshot().phase!=='ready'||this.#review)throw Error('ACCOUNT_OPERATION_BUSY');
+      let result!:T;
+      const ticket=Promise.resolve().then(async()=>{this.#assert();result=await action();this.#assert();}).finally(()=>{
+        if(this.#pending?.work===ticket){this.#pending=null;this.#update();}
+      });
+      this.#pending={kind:'operations',work:ticket};this.#update();await ticket;return result;
+    });this.#adminLane=work.catch(()=>{});return work;
+  }
+  subscriptionReceipts(){return this.#administrativeRead(()=>this.connection.client.subscriptionReceipts());}
+  operationsAccess(){return this.#administrativeRead(()=>this.connection.client.operationsAccess());}
+  operationsStatus(){return this.#administrativeRead(()=>this.connection.client.operationsStatus());}
+  accept(version:number,age?:AccountAgeDeclaration){this.cancelPurchaseReview();return this.#run('accept',async()=>{await this.connection.accept(version,age);await this.#tryLoadBilling();});}
+  updateAge(age:AccountAgeDeclaration){this.cancelPurchaseReview();return this.#run('age-update',async()=>{await this.connection.updateAge(age);await this.#tryLoadBilling();});}
+  restore(){this.cancelPurchaseReview();return this.#run('restore',async()=>{
+    if(!this.#purchase)throw Error('BILLING_UNAVAILABLE');
+    await this.connection.connect();if(this.connection.snapshot().phase!=='ready')return;
+    await this.#loadBilling(true);await this.connection.connect();
+  });}
+  cancelPurchaseReview(){this.#review=null;}
+  /** Inert account/session/offer-bound capability. Closing or refreshing invalidates it. */
+  reviewPurchase(offer:SubscriptionOffer):PurchaseReviewTicket{
+    this.#assert();this.cancelPurchaseReview();
+    if(this.#pending||!this.#purchase||!this.#billing||this.connection.snapshot().phase!=='ready'||!isApprovedMonthlyOffer(offer))throw Error('BILLING_UNAVAILABLE');
+    if(this.connection.snapshot().service?.ageDeclaration?.band!=='19_plus')throw new PurchasePreflightError('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
+    if(!this.#seller)throw new PurchasePreflightError('SUBSCRIPTION_SALE_NOT_READY');
+    const session=this.connection.client.sessionKey();
+    if(!session||!this.#billingView?.offers.some(v=>sameReviewedOffer(v,offer)))throw Error('OFFER_UNAVAILABLE');
+    const ticket=Object.freeze({kind:'subscription_purchase_review' as const});
+    this.#review={ticket,offer:{...offer},session,version:SUBSCRIPTION_TERMS_VERSION};return ticket;
+  }
+  purchase(offer:SubscriptionOffer,review?:PurchaseReviewTicket){const selected={...offer};return this.#run('purchase',async()=>{
+    if(!isApprovedMonthlyOffer(selected)||!this.#purchase||!this.#billing||this.connection.snapshot().phase!=='ready')throw Error('BILLING_UNAVAILABLE');
+    if(this.connection.snapshot().service?.ageDeclaration?.band!=='19_plus')throw new PurchasePreflightError('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
+    if(!this.#seller)throw new PurchasePreflightError('SUBSCRIPTION_SALE_NOT_READY');
+    const acknowledged=this.#review;this.cancelPurchaseReview();
+    if(!acknowledged||acknowledged.ticket!==review||acknowledged.version!==SUBSCRIPTION_TERMS_VERSION||acknowledged.session!==this.connection.client.sessionKey()
+      ||!sameReviewedOffer(acknowledged.offer,selected))throw new PurchasePreflightError('PURCHASE_TERMS_REQUIRED');
+    this.#billingView=await this.#billing.purchase(selected);this.#assert();await this.connection.connect();
+  });}
+  /** A retry of the SAME durable audio/job may resolve an already charged receipt
+   * at zero remaining. The server still rejects a new job or mismatching input. */
+  async #waitForStatus(){
+    const pending=this.#pending;if(pending&&['connect','refresh','resume','operations'].includes(pending.kind)){try{await pending.work;}catch(error){if(pending.kind!=='operations')throw error;}}
+    this.#assert();
+  }
+  async #answerPreflight(replay:boolean,reuseRecent=false){
+    if(!this.#ai)throw new GatewayError('SERVICE_NOT_READY');
+    const cached=this.connection.snapshot(),now=(this.config.endpoint.now??Date.now)();
+    // This is only a display/preflight shortcut. Every actual dispatch still
+    // validates auth, consent and the durable allowance on the server.
+    if(!reuseRecent||this.#lastStatusAt===null||now<this.#lastStatusAt||now-this.#lastStatusAt>=60000||!this.connection.client.sessionKey()
+      ||cached.phase!=='ready'||!cached.allowance||cached.allowance.exhausted||cached.allowance.renewsAtMs<=now)await this.connection.refresh();
+    this.#assert();
+    const view=this.connection.snapshot();if(view.phase!=='ready'||!view.allowance)throw new GatewayError('SERVICE_NOT_READY');
+    if(view.allowance.exhausted&&!replay)throw new GatewayError('ACCOUNT_ALLOWANCE_EXHAUSTED');
+  }
+  async beforeAnswer(replay=false){await this.#waitForStatus();return this.#run(replay?'answer-replay':'answer-new',()=>this.#answerPreflight(replay));}
+  /** Hold the same account operation through dispatch and final balance read.
+   * A foreground refresh cannot consume the server's single request slot or
+   * replace a session while its feedback is running. Durable job IDs still
+   * own charging/replay on the server. Never retry the AI action here. */
+  async runAnswer<T>(replay:boolean,action:()=>Promise<T>):Promise<T>{
+    await this.#waitForStatus();this.#assert();if(this.#pending)throw Error('ACCOUNT_OPERATION_BUSY');
+    let result!:T,failure:unknown,failed=false;
+    await this.#run('feedback',async()=>{
+      await this.#answerPreflight(replay,true);
+      try{result=await action();}catch(error){failed=true;failure=error;}
+      finally{try{this.#assert();await this.connection.refresh();}catch{/* A saved result survives an uncertain balance read. */}}
+    });
+    this.#assert();if(failed)throw failure;return result;
+  }
+  dispose(){
+    if(this.#closed)return;this.cancelPurchaseReview();this.#closed=true;this.#removeBilling?.();this.#billing?.clearAccount();this.#removeConnection?.();this.#removeVault?.();this.connection.dispose();
+    this.#state={...this.#state,phase:'closed',service:null,allowance:null,billing:null,busy:false,operation:null,error:false,aiReady:false,billingReady:false,purchaseReady:false,seller:null};
+    this.#listeners.forEach(fn=>fn());this.#listeners.clear();
+  }
+}
+
+/** Only fixed UI copy is exposed. Tokens, provider errors and raw response bodies
+ * are never retained in the view state. */
+export function accountExperienceErrorCopy(error:unknown){
+  const code=(error as {code?:string})?.code??(error instanceof Error?error.message:'');
+  if(code==='PURCHASE_TERMS_REQUIRED')return '현재 가격과 구독 조건을 다시 확인해 주세요.';
+  if(code==='SUBSCRIPTION_SALE_NOT_READY')return '유료 판매에 필요한 표시와 거래기록 준비를 확인 중이에요.';
+  if(code==='GUARDIAN_PURCHASE_APPROVAL_REQUIRED')return '새 구독 결제는 보호자 결제 동의 절차를 준비 중이에요.';
+  if(code==='ACCOUNT_AGE_REQUIRED')return '연령대와 필요한 보호자 허락 여부를 확인해 주세요.';
+  if(code==='PURCHASE_CANCELED')return '결제를 취소했어요.';
+  if(code==='PURCHASE_ACCOUNT_MISMATCH')return '이 구독을 구매한 매일 오픽 계정으로 로그인해 주세요.';
+  if(code==='OFFER_UNAVAILABLE')return '가격이 변경되었거나 이용할 수 없는 요금제예요. 다시 확인해 주세요.';
+  if(code==='PURCHASE_RESTORE_REQUIRED')return '구매 복원으로 결제 상태를 확인해 주세요.';
+  if(code==='ACCOUNT_ALLOWANCE_EXHAUSTED')return '이번 AI 이용 횟수를 모두 사용했어요. 내 정보에서 다음 갱신을 확인해 주세요.';
+  if(code==='RATE_LIMITED')return '잠시 후 다시 확인해 주세요.';
+  if(code==='CONCURRENCY_LIMIT')return '진행 중인 요청이 끝나면 다시 확인해 주세요.';
+  return '계정 서비스를 확인하지 못했어요. 다시 확인해 주세요.';
+}

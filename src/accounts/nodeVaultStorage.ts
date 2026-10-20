@@ -68,7 +68,8 @@ export class NodeLocalAudioIdentity implements LocalAudioIdentity {
     }
     const rel=relative(this.#root,file);
     if(!rel || rel==='..' || rel.startsWith('../') || isAbsolute(rel) || !basename(file))throw Error('VAULT_AUDIO_PATH_UNSAFE');
-    const s=statSync(file);if(!s.isFile())throw Error('VAULT_AUDIO_NOT_FILE');
+    // Preserve 64-bit file IDs: Number rounding can alias two distinct recordings.
+    const s=statSync(file,{bigint:true});if(!s.isFile())throw Error('VAULT_AUDIO_NOT_FILE');
     return `inode:${s.dev}:${s.ino}`;
   }
   async isRecorded(uri:string) {return !(await this.identity(uri)).startsWith('absent:');}

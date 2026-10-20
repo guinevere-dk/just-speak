@@ -4,19 +4,29 @@ def strictFlag = { String name -> providers.gradleProperty(name).map {
     it == 'true'
 }.orElse(false) }
 def internalCanary = strictFlag('veroryInternalPlayAccountCanary')
+def verificationClient = strictFlag('veroryInternalPlayAccountVerificationClient')
+def aiVerification = strictFlag('veroryInternalPlayAccountAiVerification')
+def billingEnabled = strictFlag('veroryInternalPlayAccountBilling')
+
 def unsignedPreview = strictFlag('veroryInternalPlayUnsignedPreview')
 def candidateCode = providers.gradleProperty('veroryInternalPlayVersionCode').map {
     if (!(it ==~ /[1-9][0-9]{0,9}/) || it.toLong() > 2100000000L) throw new GradleException('INVALID_INTERNAL_PLAY_VERSION_CODE')
     it.toInteger()
 }
 android.defaultConfig.buildConfigField 'boolean', 'VERORY_INTERNAL_PLAY_ACCOUNT_CANARY', 'false'
+android.defaultConfig.buildConfigField 'boolean', 'VERORY_ACCOUNT_VERIFICATION_CLIENT', 'false'
+android.defaultConfig.buildConfigField 'boolean', 'VERORY_ACCOUNT_AI_VERIFICATION', 'false'
+android.defaultConfig.buildConfigField 'boolean', 'VERORY_ACCOUNT_BILLING', 'false'
 android.buildTypes.create('internalPlayRelease') {
     initWith android.buildTypes.playRelease
     matchingFallbacks = ['playRelease', 'release']
     signingConfig = unsignedPreview.get() ? null : android.signingConfigs.playUpload
     buildConfigField 'boolean', 'VERORY_INTERNAL_PLAY_ACCOUNT_CANARY', internalCanary.get().toString()
+    buildConfigField 'boolean', 'VERORY_ACCOUNT_VERIFICATION_CLIENT', verificationClient.get().toString()
+    buildConfigField 'boolean', 'VERORY_ACCOUNT_AI_VERIFICATION', aiVerification.get().toString()
+    buildConfigField 'boolean', 'VERORY_ACCOUNT_BILLING', billingEnabled.get().toString()
     resValue 'bool', 'verory_internal_play_account_canary_enabled', internalCanary.get().toString()
-    versionNameSuffix = unsignedPreview.get() ? '.internal-play.preview' : '.internal-play.canary'
+    versionNameSuffix = unsignedPreview.get() ? '.internal-play.preview' : verificationClient.get() ? '' : '.internal-play.canary'
 }
 for (name in ['debug', 'release', 'playRelease']) {
     android.buildTypes.getByName(name).resValue 'bool', 'verory_internal_play_account_canary_enabled', 'false'
@@ -29,7 +39,14 @@ gradle.taskGraph.whenReady { graph ->
     def internalTasks = appTasks.any { it.contains('internalplayrelease') }
     def otherVariants = appTasks.any { !it.contains('internalplayrelease') &&
         (it.contains('debug') || it.contains('release')) }
-    if ((internalCanary.get() || unsignedPreview.get() || candidateCode.isPresent()) && (!internalTasks || otherVariants)) {
+    if (billingEnabled.get() && (!verificationClient.get() || !aiVerification.get() || unsignedPreview.get())) throw new GradleException('BILLING_REQUIRES_SIGNED_AI_ACCOUNT_CLIENT')
+    if (aiVerification.get() && (!verificationClient.get() || unsignedPreview.get())) {
+        throw new GradleException('AI_VERIFICATION_REQUIRES_SIGNED_VERIFICATION_CLIENT')
+    }
+    if (verificationClient.get() && (!internalCanary.get() || findProperty('veroryInternalPlayTransferWorkspace')!='true')) {
+        throw new GradleException('VERIFICATION_CLIENT_REQUIRES_INTERNAL_TRANSFER_CANARY')
+    }
+    if ((internalCanary.get() || verificationClient.get() || aiVerification.get() || billingEnabled.get() || unsignedPreview.get() || candidateCode.isPresent()) && (!internalTasks || otherVariants)) {
         throw new GradleException('INTERNAL_PLAY_CANARY_REQUIRES_ISOLATED_VARIANT')
     }
     if (internalTasks && !internalCanary.get()) throw new GradleException('INTERNAL_PLAY_CANARY_EXPLICIT_OPT_IN_REQUIRED')

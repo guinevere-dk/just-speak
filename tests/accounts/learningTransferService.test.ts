@@ -1,8 +1,8 @@
-const mockBridge={exportFile:jest.fn(),prepareImport:jest.fn(),verifyImportSources:jest.fn(),materializeImport:jest.fn(),forgetImport:jest.fn()};
+const mockBridge={selectImport:jest.fn(),prepareSelectedImport:jest.fn(),cancelSelectedImport:jest.fn(async()=>{}),exportFile:jest.fn(),prepareImport:jest.fn(),verifyImportSources:jest.fn(),materializeImport:jest.fn(),forgetImport:jest.fn()};
 jest.mock('react-native',()=>({Platform:{OS:'android'},NativeModules:{get LearningTransfer(){return mockBridge;}}}));
-import {exportLocalLearning,restoreLocalLearning,verifyLocalLearning} from '../../src/accounts/learningTransferService';
+import {exportLocalLearning,restoreLocalLearning,verifyLocalLearning,selectLocalLearningFile,forgetLocalLearningSelection} from '../../src/accounts/learningTransferService';
 let session:any,state:any,controller:any;
-beforeEach(()=>{jest.clearAllMocks();mockBridge.forgetImport.mockResolvedValue(undefined);session={assertActive:jest.fn(),snapshot:{ownerKey:'["synthetic","ownerA"]'},learning:{captureTransfer:jest.fn(async()=>({data:{synthetic:true},audio:[]})),previewTransfer:jest.fn(),restoreTransfer:jest.fn()}};
+beforeEach(()=>{jest.clearAllMocks();mockBridge.exportFile.mockResolvedValue(true);mockBridge.forgetImport.mockResolvedValue(undefined);session={assertActive:jest.fn(),snapshot:{ownerKey:'["synthetic","ownerA"]'},learning:{captureTransfer:jest.fn(async()=>({data:emptyArchive(),audio:[]})),previewTransfer:jest.fn(),restoreTransfer:jest.fn()}};
   state={phase:'ready',session,generation:1,account:{emailVerified:true}};controller={snapshot:()=>state,getIdToken:jest.fn(async()=>'synthetic-token-excluded')};});
 const password='synthetic-file-passphrase';
 test('guest/unverified login is blocked before SDK token or document selector',async()=>{
@@ -60,7 +60,7 @@ test('records edited during the audio comparison invalidate the pre-deletion ver
 });
 test('export force-checks existing identity and never places authentication token in payload',async()=>{
   await exportLocalLearning(controller,password);expect(controller.getIdToken).toHaveBeenCalledWith(true);
-  expect(mockBridge.exportFile).toHaveBeenCalledWith('{"synthetic":true}','[]',session.snapshot.ownerKey,password);
+  expect(mockBridge.exportFile).toHaveBeenCalledWith(JSON.stringify(emptyArchive()),'[]',session.snapshot.ownerKey,password);
   expect(JSON.stringify(mockBridge.exportFile.mock.calls)).not.toContain('synthetic-token-excluded');
 });
 test('account change during fresh identity check prevents any record read or document write',async()=>{
@@ -77,4 +77,18 @@ test('user document selection cancellation performs no restore/preflight/write a
  expect(session.learning.restoreTransfer).not.toHaveBeenCalled();expect(mockBridge.materializeImport).not.toHaveBeenCalled();
  mockBridge.prepareImport.mockRejectedValue({code:'TRANSFER_CANCELLED'});await expect(restoreLocalLearning(controller,password)).rejects.toMatchObject({code:'TRANSFER_CANCELLED'});
  expect(session.learning.previewTransfer).not.toHaveBeenCalled();expect(session.learning.restoreTransfer).not.toHaveBeenCalled();expect(mockBridge.forgetImport).not.toHaveBeenCalled();
+});
+
+test('a non-success bridge response never becomes a confirmed file save',async()=>{mockBridge.exportFile.mockResolvedValueOnce(false);await expect(exportLocalLearning(controller,password)).rejects.toThrow('TRANSFER_SAVE_UNCONFIRMED');});
+
+test('file-first selection neither decrypts nor restores until its password is supplied; restore uses the exact selected file once',async()=>{
+ mockBridge.selectImport.mockResolvedValue({selection:'12345678-1234-1234-1234-123456789abc'});const ticket=await selectLocalLearningFile(controller);
+ expect(mockBridge.prepareSelectedImport).not.toHaveBeenCalled();expect(mockBridge.prepareImport).not.toHaveBeenCalled();expect(session.learning.restoreTransfer).not.toHaveBeenCalled();
+ mockBridge.prepareSelectedImport.mockResolvedValue({data:JSON.stringify(emptyArchive()),digest:'c'.repeat(64)});session.learning.previewTransfer.mockResolvedValue({repeated:true,counts:{user_question_notes:0}});
+ await restoreLocalLearning(controller,password,ticket);expect(mockBridge.prepareSelectedImport).toHaveBeenCalledWith(session.snapshot.ownerKey,'12345678-1234-1234-1234-123456789abc',password);expect(mockBridge.prepareImport).not.toHaveBeenCalled();expect(mockBridge.cancelSelectedImport).toHaveBeenCalledTimes(1);
+ await expect(restoreLocalLearning(controller,password,ticket)).rejects.toThrow('VAULT_SESSION_STALE');expect(mockBridge.prepareSelectedImport).toHaveBeenCalledTimes(1);
+});
+test('cancelled selected file cannot be replayed and an account change during decrypt clears private staging',async()=>{
+ mockBridge.selectImport.mockResolvedValue({selection:'12345678-1234-1234-1234-123456789abc'});const ticket=await selectLocalLearningFile(controller);await forgetLocalLearningSelection(ticket);await expect(restoreLocalLearning(controller,password,ticket)).rejects.toThrow('VAULT_SESSION_STALE');expect(mockBridge.prepareSelectedImport).not.toHaveBeenCalled();
+ const next=await selectLocalLearningFile(controller);mockBridge.prepareSelectedImport.mockImplementationOnce(async()=>{state={...state,generation:2};return {data:JSON.stringify(emptyArchive()),digest:'d'.repeat(64)};});await expect(restoreLocalLearning(controller,password,next)).rejects.toThrow('VAULT_SESSION_STALE');expect(mockBridge.forgetImport).toHaveBeenCalledWith('d'.repeat(64));expect(session.learning.previewTransfer).not.toHaveBeenCalled();
 });

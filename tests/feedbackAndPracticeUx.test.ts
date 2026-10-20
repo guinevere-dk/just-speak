@@ -270,7 +270,7 @@ describe('RecorderPanel simultaneous controls and state flow', () => {
     expect(pauseResumeBtn).toBeDefined();
     expect(pauseResumeBtn?.props.label).toBe('일시정지');
     expect(stopBtn).toBeDefined();
-    expect(stopBtn?.props.label).toBe('정지');
+    expect(stopBtn?.props.label).toBe('녹음 마치기');
 
     const info = findByTestId(element, 'recorder-info-row');
     expect(info).toBeDefined();
@@ -337,7 +337,7 @@ describe('RecorderPanel simultaneous controls and state flow', () => {
     expect(playback?.props.compactActions).toBeDefined();
     const actions = collectNodes(playback?.props.compactActions);
     expect(actions.find(n => n.props.testID === 'record-start')?.props.label).toBe('다시 녹음');
-    expect(actions.find(n => n.props.testID === 'speaking-submit')?.props.accessibilityLabel).toBe('AI 피드백 받기');
+    expect(actions.find(n => n.props.testID === 'speaking-submit')?.props.accessibilityLabel).toBe('피드백 받기');
     actions.find(n => n.props.testID === 'speaking-submit')?.props.onPress?.();
     expect(submit).toHaveBeenCalledTimes(1);
     actions.find(n => n.props.testID === 'record-start')?.props.onPress?.();
@@ -427,15 +427,19 @@ test('answer notes browse Korean topic then family before opening exact answer c
     { id: 'a3', note_id: 'n2', family_id: 'travel-memory', title_ko: '기억에 남는 여행', topic: 'travel', prompt_en: 'Travel question', transcript_raw: 'Travel answer',
       created_at: '2026-09-25', reading_count: 0, speaking_count: 1, answer_generation_json: '{}' },
   ];
-  mockHookValues = [items, false, false, '', false, false, 'topic', 'recent', null, []]; mockHookCursor = 0;
+  mockHookValues = [items, false, false, '', false]; mockHookCursor = 0;
   const onSelectNote = jest.fn();
   const render = () => { mockHookCursor = 0; return NotesListScreen({ db: {} as any, userId: 'u1', active: true, refresh: 0,
     onSelectNote, onGoHome: jest.fn() }) as React.ReactElement; };
   let list = collectNodes(render()).find(n => n.type === 'FlatList')!;
-  expect(list.props.data).toEqual([]);
+  expect(list.props.data?.map((family:any)=>family.familyId)).toEqual(['home-comparison','travel-memory']);
   let header = list.props.ListHeaderComponent as React.ReactElement;
+  findByTestId(header,'notes-mode-topic')?.props.onPress?.();
+  list=collectNodes(render()).find(n=>n.type==='FlatList')!;
+  expect(list.props.data).toEqual([]);
+  header=list.props.ListHeaderComponent as React.ReactElement;
   expect(renderedText(header)).toContain('집');
-  expect(renderedText(header)).toContain('읽기 3회 · 말하기 4회');
+  expect(renderedText(header)).toContain('답변 2');
   expect(renderedText(header)).not.toContain('Question one');
   findByTestId(header, 'notes-topic-home')?.props.onPress?.();
   expect(onSelectNote).not.toHaveBeenCalled();
@@ -466,7 +470,7 @@ test('answer detail keeps practice in its script section without replacing the p
   expect(renderedText(tree)).toContain('Describe your home.');
   expect(renderedText(tree)).toContain('연습 대본');
   expect(collectNodes(tree).some(n => n.type === FeedbackCarousel)).toBe(true);
-  expect(collectNodes(tree).some(n => n.type === CompactExpressionsList)).toBe(true);
+  expect(collectNodes(tree).some(n => n.type === CompactExpressionsList)).toBe(false);
   expect(renderedText(tree)).not.toContain('연습 닫기');
 });
 
@@ -499,7 +503,7 @@ test('expanded vocabulary row offers its exact stored source and full example', 
   expect(renderedText(tree)).toContain('plan to go');
   expect(renderedText(tree)).toContain('~하려고 계획하다');
   expect(renderedText(tree)).toContain('We planned to go to Italy.');
-  expect(collectNodes(tree).some(n => n.props.label === '출처 답변 보기')).toBe(true);
+  expect(collectNodes(tree).some(n => n.props.accessibilityLabel === '출처 답변 보기')).toBe(true);
   findByTestId(tree, 'vocabulary-source-0')?.props.onPress?.();
   expect(onOpenSource).toHaveBeenCalledWith(item.sources[0]);
   expect(item.sources[0].recordId).toBe('a1');
@@ -545,4 +549,18 @@ test('wordbook keeps search, topic and expansion when hidden and returned; list 
   expect(row.props.expanded).toBe(true); expect(row.props.topic).toBe('home');
   expect(mockHookValues[1]).toBe('stored');
   expect(after.props).not.toHaveProperty('initialScrollIndex');
+});
+
+
+test('explicit original comparison follows this submitted answer without writes, and reading/speaking choose clear entry modes',()=>{
+ const record={id:'stage4-answer',note_id:'stage4-note',family_id:'home',title_ko:'Synthetic',topic:'home',prompt_en:'Question?',transcript_raw:'The exact original words for this answer.',created_at:'2026-10-17',reading_count:7,speaking_count:1,answer_generation_json:'{}',practice_analysis_json:'{}'};
+ const script={id:'stage4-script',note_id:'stage4-note',content:'A separately stored recommended script.',source_type:'ai_generated'};
+ mockHookValues=[[record],false,false,script,null,0,false,false,false,false,false,false,'speaking',{sessionId:'s',completed:7,target:10,finished:false}];
+ const props:any={db:{},userId:'synthetic',noteId:record.note_id,learningRecordId:record.id,active:true,registerLeaveGuard:jest.fn(),onBack:jest.fn(),onAnswerChange:jest.fn(),onDataChange:jest.fn()};
+ const draw=()=>{mockHookCursor=0;return NoteDetailScreen(props);};let tree=draw();expect(findByTestId(tree,'note-original-comparison')).toBeUndefined();
+ expect(findByTestId(tree,'practice-reading-start')!.props).toMatchObject({label:'읽기 이어하기',variant:'primary'});expect(findByTestId(tree,'practice-start-btn')!.props).toMatchObject({variant:'secondary'});
+ findByTestId(tree,'note-original-toggle')!.props.onPress!();tree=draw();expect(renderedText(tree)).toContain(record.transcript_raw);expect(renderedText(tree)).toContain(script.content);expect((findByTestId(tree,'note-reading-progress')!.props.children as any[]).join('')).toContain('7 / 10');
+ findByTestId(tree,'practice-reading-start')!.props.onPress!();tree=draw();const practice=collectNodes(tree).find(n=>n.type===AnswerPractice) as any;expect(practice.props.initialMode).toBe('reading');expect(practice.props.readingProgress.completed).toBe(7);expect(props.onDataChange).not.toHaveBeenCalled();
+ mockHookValues[6]=false;tree=draw();findByTestId(tree,'practice-start-btn')!.props.onPress!();tree=draw();expect((collectNodes(tree).find(n=>n.type===AnswerPractice) as any).props.initialMode).toBe('speaking');
+ mockHookValues[6]=false;mockHookValues[13]={sessionId:'s',completed:10,target:10,finished:true};tree=draw();expect(findByTestId(tree,'practice-reading-start')!.props).toMatchObject({label:'읽기',variant:'secondary'});expect(findByTestId(tree,'practice-start-btn')!.props).toMatchObject({variant:'primary'});expect(props.onDataChange).not.toHaveBeenCalled();
 });

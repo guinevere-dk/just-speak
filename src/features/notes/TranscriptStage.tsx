@@ -37,7 +37,10 @@ export function TranscriptStage({
   anchorMode,
   cardHeight,
   onAnchorTopChange,
+  plain = false,
+  footerInset = 0,
 }: {
+  plain?: boolean; footerInset?: number;
   transcript: string;
   match: TranscriptMatch | null;
   highlightVisible: boolean;
@@ -78,7 +81,7 @@ export function TranscriptStage({
       ? Math.max(...metrics.current.lines.map(line => line.y + line.height))
       : metrics.current.textHeight;
     const transcriptBottom = metrics.current.textY + lineBottom;
-    const top = getAnchoredCardTop({
+    const anchoredTop = getAnchoredCardTop({
       mode: anchorMode,
       panelTop: metrics.current.panelY,
       viewportHeight: metrics.current.viewportHeight,
@@ -88,6 +91,9 @@ export function TranscriptStage({
       cardHeight,
       gap: space.md,
     });
+    const panelTop = metrics.current.panelY + space.md;
+    const lastVisibleTop = metrics.current.panelY + metrics.current.viewportHeight - cardHeight;
+    const top = Math.max(panelTop, Math.min(anchoredTop, Math.max(panelTop,lastVisibleTop)));
     if (lastAnchorTop.current === null || Math.abs(lastAnchorTop.current - top) > 0.5) {
       lastAnchorTop.current = top;
       onAnchorTopChangeRef.current(top);
@@ -142,11 +148,11 @@ export function TranscriptStage({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cardHeight]);
 
-  return <View style={styles.stage} testID="transcript-persistent-stage">
+  return <View style={[styles.stage,{bottom:footerInset}]} testID="transcript-persistent-stage">
     <Text style={styles.eyebrow}>내가 이렇게 말했어요</Text>
     <ScrollView
       ref={scrollRef}
-      style={styles.transcriptPanel}
+      style={[styles.transcriptPanel,plain&&styles.plainPanel]}
       contentContainerStyle={[styles.transcriptContent, { paddingBottom: bottomPadding }]}
       nestedScrollEnabled
       scrollEventThrottle={32}
@@ -206,6 +212,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     backgroundColor: colors.surface,
   },
+  plainPanel: {borderWidth:0,borderRadius:0,backgroundColor: 'transparent'},
   transcriptContent: {
     paddingHorizontal: space.xl,
     paddingTop: space.xl,
@@ -216,10 +223,8 @@ const styles = StyleSheet.create({
     lineHeight: 27,
   },
   highlight: {
-    backgroundColor: colors.soft,
+    backgroundColor: colors.feedbackHighlight,
     color: colors.ink,
     fontWeight: '600',
-    textDecorationLine: 'underline',
-    textDecorationColor: colors.muted,
   },
 });

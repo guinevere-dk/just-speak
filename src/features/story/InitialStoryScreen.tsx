@@ -1,3 +1,8 @@
+import {FeedbackBugReport} from './FeedbackBugReport';
+import {feedbackFailure} from './feedbackFailure';
+import {getVaultSession,getScopedRecording} from '../../accounts/learningAccess';
+import type {AccountExperienceHandle} from '../../accounts/accountExperience';
+import type {AuthenticatedAccount} from '../../accounts/authProvider';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ActionButton, PageScroll, Screen, ui } from '../../ui/primitives';
@@ -9,43 +14,60 @@ import { executeLearningPipeline, PipelineError } from '../../services/learningP
 import { createGatewayAiProviders } from '../../ai/adapters/gatewayAiProvider';
 import { QuestionSpeechService } from '../../services/questionSpeechService';
 import { useAiDisclosure } from '../settings/AiDataDisclosure';
-import { getLearningProgressCopy, getPipelineErrorCopy } from '../ux/learnerCopy';
+import { getLearningProgressCopy } from '../ux/learnerCopy';
 import { SpeakingSubmission } from './speakingSubmission';
 import { resolveSpeakingEntry } from '../home/resolveSpeakingEntry';
 import { useRecordingDraft } from '../../ui/useRecordingDraft';
 import { onBetaChange, notifyBetaChange, syncBetaCompletions } from '../../services/betaParticipationService';
 import { getSpeakingAllowance, ensureSpeakingAllowance } from '../../services/speakingAllowanceService';
-import { AllowanceView, allowanceCopy } from '../../commerce/billing/allowancePolicy';
+import { AllowanceView } from '../../commerce/billing/allowancePolicy';
 import { RecorderPanel } from '../../ui/RecorderPanel';
-import { BRAND_NAME } from '../../config/brand';
+import {AccountStatusHeader} from '../profile/AccountStatusHeader';
 import { createCostInvocationId } from '../../ai/contracts/costTrace';
 
 interface InitialStoryScreenProps {
+  showAccountHeader?:boolean; accountIdentity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null; accountExperience?:AccountExperienceHandle; localOnly?: boolean; onOpenNotes?:()=>void; onOpenSubscription?:()=>void; onRequestLogin?:()=>void;
   db: IDatabase; userId: string; family: QuestionFamily; variant: QuestionVariant;
   active: boolean; registerLeaveGuard: RegisterLeaveGuard; onNextQuestion: () => void | Promise<void>;
   discoveryBusy?: boolean; hasAlternative?: boolean; beforeRecord?: () => Promise<void>;
+  onLocalRecordingSaved?:(noteId:string,recordId:string)=>void;
+  onSubmissionSettled?:(error:unknown)=>void; onCancelAdditional?:()=>void;
   onStorySaved: (noteId: string, learningRecordId: string) => void;
 }
 
 /** The Speaking destination itself always records a NEW answer, including existing notes. */
 export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
-  db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved, discoveryBusy = false, hasAlternative = true, beforeRecord,
+  showAccountHeader=true,accountIdentity,accountExperience,localOnly=false,onOpenNotes,onOpenSubscription,onRequestLogin,db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved, discoveryBusy = false, hasAlternative = true, beforeRecord,onSubmissionSettled,onCancelAdditional,onLocalRecordingSaved,
 }) => {
-  const disclosure = useAiDisclosure();
+  const disclosure = useAiDisclosure(false,true);
+  // Readiness is transient: a signed-in account must not turn into a local-only
+  // recorder during refresh/offline errors. The submit preflight still owns AI authority.
+  const localPracticeOnly=localOnly&&(!accountExperience||accountExperience.state.connectionOnly===true);
+  const attemptedAsset=useRef<string|null>(null);
   const submissionRef = useRef(new SpeakingSubmission());
-  const disclosurePending = useRef(false);
+  const disclosurePending = useRef(false),localSavePending=useRef(false);
   const nextQuestionPending = useRef(false);
   const costInvocation = useRef<{ assetId: string; id: string } | null>(null);
   const [switchingQuestion, setSwitchingQuestion] = useState(false);
   const { draft, state } = useRecordingDraft('initial_story', active, registerLeaveGuard,
-    () => disclosurePending.current || submissionRef.current.isBusy, false, db);
+    () => localSavePending.current || disclosurePending.current || submissionRef.current.isBusy, false, db);
   const [progress, setProgress] = useState<string | null>(null), [error, setError] = useState<PipelineError | null>(null);
   const [meaning, setMeaning] = useState(false), [listening, setListening] = useState(false);
   const [speechError, setSpeechError] = useState<string | null>(null);
+  const [savingLocal,setSavingLocal]=useState(false),[localSaveError,setLocalSaveError]=useState('');
   const layout = layoutForWindow(useWindowDimensions().width);
   const [remaining,setRemaining]=useState<number|null>(null);
   const [accountAllowance,setAccountAllowance]=useState<AllowanceView|null>(null);
-  useEffect(()=>{let mounted=true;const refresh=()=>{void getSpeakingAllowance().then(s=>{if(mounted){setRemaining(s.remaining);setAccountAllowance(s.account);}}).catch(()=>{if(mounted){setRemaining(null);setAccountAllowance(null);}});};if(active)refresh();const remove=onBetaChange(refresh);return()=>{mounted=false;remove();};},[active]);
+  useEffect(()=>{if(localOnly||accountExperience)return;let mounted=true;const refresh=()=>{void getSpeakingAllowance().then(s=>{if(mounted){setRemaining(s.remaining);setAccountAllowance(s.account);}}).catch(()=>{if(mounted){setRemaining(null);setAccountAllowance(null);}});};if(active)refresh();const remove=onBetaChange(refresh);return()=>{mounted=false;remove();};},[active,localOnly,accountExperience]);
+  const displayedAllowance=accountExperience?accountExperience.state.allowance:accountAllowance;
+  const displayedRemaining=accountExperience?displayedAllowance?.remaining??null:remaining;
+  const requestRecording=()=>{
+    if(!active)return false;
+    if(localPracticeOnly)return true;
+    if(displayedAllowance?.exhausted||displayedAllowance?.remaining===0){onOpenSubscription?.();return false;}
+    return true;
+  };
+  const retrySameAsset=!!state.asset&&attemptedAsset.current===state.asset.id;
   const editable = state.phase === 'ready' && !progress && !discoveryBusy && !switchingQuestion;
 
   useEffect(() => {
@@ -65,41 +87,55 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     finally { nextQuestionPending.current = false; setSwitchingQuestion(false); }
   };
   const submit = async () => {
-    if (remaining === 0 || !state.asset || state.phase !== 'recorded' || submissionRef.current.isBusy || submissionRef.current.isCompleted || disclosurePending.current) return;
+    if (localPracticeOnly || error || (displayedRemaining === 0&&!retrySameAsset) || !state.asset || state.phase !== 'recorded' || submissionRef.current.isBusy || submissionRef.current.isCompleted || disclosurePending.current) return;
     disclosurePending.current = true;
     try {
       await disclosure.run(async () => {
         setError(null);
         setProgress('답변을 정리하고 있어요...');
+        let submissionError:unknown=null;
         try {
-          await ensureSpeakingAllowance();
-          await syncBetaCompletions(db);
-          await submissionRef.current.submit(() => {
+          const scope=getVaultSession(db);
+          if(scope&&scope.snapshot.ownerKey!=='guest')await scope.learning.prepareNewAnswer({family,variant,requestedStyle:'simple',recording:getScopedRecording(db,state.asset!)});
+          const dispatch=async()=>{
+           attemptedAsset.current=state.asset!.id;
+           await submissionRef.current.submit(() => {
             const previous = costInvocation.current?.assetId === state.asset!.id ? costInvocation.current.id : undefined;
             const invocationId = createCostInvocationId();
             costInvocation.current = { assetId: state.asset!.id, id: invocationId };
             return executeLearningPipeline({
               db, userId, family, variant, audioAsset: state.asset!, requestedStyle: 'simple',
               costInvocationId: invocationId, costRetryKind: previous ? 'manual' : 'initial', costRetryOfInvocationId: previous,
-              providers: createGatewayAiProviders(), onProgress: stage => setProgress(getLearningProgressCopy(stage)),
+              providers: accountExperience?createGatewayAiProviders(undefined,{session:accountExperience.controller.vault}):createGatewayAiProviders(), onProgress: stage => setProgress(getLearningProgressCopy(stage)),
             });
-          }, result => { draft.markCommitted(); onStorySaved(result.note.id, result.learningRecord.id); });
+           }, result => { draft.markCommitted(); onStorySaved(result.note.id, result.learningRecord.id); });
+          };
+          if(accountExperience)await accountExperience.controller.runAnswer(attemptedAsset.current===state.asset!.id,dispatch);
+          else{await ensureSpeakingAllowance();await syncBetaCompletions(db);await dispatch();}
         } catch (cause: any) {
+          submissionError=cause;
           setError(cause instanceof PipelineError ? cause : new PipelineError('asr_error', cause?.message || String(cause), 1, cause));
-        } finally { setProgress(null); notifyBetaChange(); }
+        } finally { setProgress(null); notifyBetaChange();onSubmissionSettled?.(submissionError); }
       });
     } finally { disclosurePending.current = false; }
   };
 
-  const errorCopy = error ? getPipelineErrorCopy(error.stage, error) : null;
+  const saveLocal=async()=>{
+    if(!active||!localPracticeOnly||localSavePending.current||state.phase!=='recorded'||!state.asset||state.committed)return;
+    localSavePending.current=true;setSavingLocal(true);setLocalSaveError('');
+    try{
+      const scope=getVaultSession(db);if(!scope)throw Error('LOCAL_VAULT_REQUIRED');scope.assertActive();
+      const result=await scope.learning.saveLocalSpokenAnswer({familyId:family.id,variantId:variant.id,promptSnapshot:variant.prompt_en,variantVersion:variant.variant_version,recording:getScopedRecording(db,state.asset)});
+      scope.assertActive();draft.markCommitted();onLocalRecordingSaved?.(result.note.id,result.learningRecord.id);
+    }catch{setLocalSaveError(draft.snapshot().committed?'녹음은 저장됐어요. 답변노트에서 확인해 주세요.':'녹음을 저장하지 못했어요. 현재 녹음은 남아 있어요. 다시 시도해 주세요.');}
+    finally{localSavePending.current=false;setSavingLocal(false);}
+  };
+  const errorCopy = error ? feedbackFailure(error) : null;
 
   return (
     <Screen focus>
-      {disclosure.notice}
       <PageScroll>
-        <View style={styles.headerArea}>
-          <Text style={styles.brandTitle}>{BRAND_NAME}</Text>
-        </View>
+        {showAccountHeader?<AccountStatusHeader inset={false} identity={accountIdentity} allowance={displayedAllowance} remaining={displayedRemaining} onRequestLogin={onRequestLogin}/>:null}
 
         <View style={styles.questionCard}>
           <View style={styles.badgeRow}>
@@ -117,7 +153,9 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           ) : null}
           <View style={styles.questionActions}>
             <ActionButton
-              label={listening ? '질문 듣기 중지' : '질문 듣기'}
+              label={listening ? '중지' : '듣기'}
+              accessibilityLabel={listening ? '질문 듣기 중지' : '질문 듣기'}
+              style={{minHeight:48,paddingHorizontal:space.sm,paddingVertical:space.sm}}
               icon="volume-2"
               variant="quiet"
               disabled={!editable}
@@ -132,7 +170,10 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
               })()}
             />
             <ActionButton
-              label={meaning ? '뜻 숨기기' : '뜻 보기'}
+              label={meaning ? '뜻 숨기기' : '뜻'}
+              accessibilityLabel={meaning ? '뜻 숨기기' : '뜻 보기'}
+              accessibilityState={{expanded:meaning}}
+              style={{minHeight:48,paddingHorizontal:space.sm,paddingVertical:space.sm}}
               variant="quiet"
               icon={meaning ? 'eye-off' : 'eye'}
               onPress={() => setMeaning(!meaning)}
@@ -141,8 +182,10 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
           {speechError ? <Text style={styles.errorText}>{speechError}</Text> : null}
         </View>
 
-        {accountAllowance?<View testID="speaking-account-allowance"><Text style={ui.muted}>{allowanceCopy(accountAllowance).balance}</Text><Text style={ui.muted}>{allowanceCopy(accountAllowance).renewal}</Text>{accountAllowance.exhausted?<Text style={ui.body}>{allowanceCopy(accountAllowance).notice} 설정에서 구독을 확인할 수 있어요.</Text>:null}</View>:null}
-        {remaining!==null&&!accountAllowance?<Text style={ui.muted}>{remaining===0?'이번 베타에서 제공된 AI 피드백 50회를 모두 사용했어요. 저장된 노트와 연습은 계속 이용할 수 있어요.':`AI 피드백 ${remaining}회 남음`}</Text>:null}
+        {onCancelAdditional?<View style={ui.section}><Text style={ui.muted}>같은 질문에 새 답변을 남겨요.</Text><ActionButton testID="additional-answer-cancel" label="답변노트로 돌아가기" variant="quiet" onPress={onCancelAdditional}/></View>:null}
+        {displayedAllowance?.exhausted?<Text style={ui.body}>{displayedAllowance.plan==='free'?'이번 달 무료 AI 3회를 모두 사용했어요.':'이번 구독의 AI 이용 횟수를 모두 사용했어요.'}</Text>:null}
+        {!accountExperience&&remaining===0&&!accountAllowance?<Text style={ui.muted}>이번 베타의 피드백을 모두 사용했어요. 저장된 노트와 연습은 계속 이용할 수 있어요.</Text>:null}
+        {displayedAllowance?.exhausted&&onOpenSubscription?<ActionButton testID="speaking-open-subscription" label={displayedAllowance.plan==='free'?'구독 확인':'구독 · 갱신일 확인'} variant="secondary" onPress={onOpenSubscription}/>:null}
         {progress ? (
           <View style={styles.progressCard}>
             <ActivityIndicator size="large" color={colors.primary} />
@@ -153,18 +196,25 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             draft={draft}
             state={state}
             active={active}
-            disabled={discoveryBusy || switchingQuestion}
+            disabled={discoveryBusy || switchingQuestion || savingLocal}
             beforeStart={async () => {
               if (nextQuestionPending.current || discoveryBusy) throw new Error('QUESTION_SELECTION_IN_PROGRESS');
               await beforeRecord?.();
               await resolveSpeakingEntry(db, userId, family, variant);
               setError(null);
             }}
-            onSubmit={submit}
-            submitDisabled={remaining === 0}
+            onRequestStart={requestRecording}
+            confirmStop={false}
+            onSubmit={localPracticeOnly?undefined:submit}
+            onRepeatPractice={localPracticeOnly?async()=>{await draft.discard();setLocalSaveError('');}:undefined}
+            submitDisabled={!!error||(displayedRemaining === 0&&!retrySameAsset)}
           />
         )}
 
+        {localPracticeOnly?<View testID="local-speaking-home">
+          {state.phase==='recorded'&&!state.committed?<ActionButton testID="local-recording-save" label="녹음 저장" icon="check" busy={savingLocal} onPress={()=>void saveLocal()}/>:null}
+          {localSaveError?<Text accessibilityRole="alert" style={ui.body}>{localSaveError}</Text>:null}
+        </View>:null}
         {state.phase === 'ready' && !progress ? (
           <ActionButton
             label="다른 질문"
@@ -179,28 +229,18 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
 
         {errorCopy ? (
           <View style={styles.alertCard} accessibilityRole="alert">
-            <Text style={styles.alertTitle}>{errorCopy.title}</Text>
+            <Text style={styles.alertTitle}>피드백을 마치지 못했어요</Text>
             <Text style={styles.alertMessage}>{errorCopy.message}</Text>
-            <Text style={styles.alertCaption}>녹음은 남아 있어요. 다시 제출할 수 있습니다.</Text>
+            <FeedbackBugReport reporter={accountExperience?.controller} screen="recording-feedback" code={errorCopy.code} contextKey={state.asset?.id??variant.id}/>
           </View>
         ) : null}
       </PageScroll>
+      {disclosure.notice}
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  headerArea: {
-    paddingVertical: space.sm,
-    marginBottom: space.sm,
-  },
-  brandTitle: {
-    fontSize: 24,
-    lineHeight: 32,
-    fontWeight: '700',
-    color: colors.ink,
-    letterSpacing: -0.5,
-  },
   questionCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,

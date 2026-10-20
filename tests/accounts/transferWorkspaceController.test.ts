@@ -51,3 +51,12 @@ test('selecting another account clears old scoped aggregate counts before local 
  await c.authenticate('current',true);await c.prepareLocal(true);await c.chooseLocal('connect',true);expect(c.view().notes).toBe(1);
  current=identity(accountB);await c.authenticate('current',true);expect(c.view()).toMatchObject({step:'authenticated',notes:0,references:0,guestCount:0});expect(c.snapshot().session).toBeNull();
 });
+
+test('returning from local practice refreshes scoped counts without recreating or mutating the selected vault',async()=>{
+ await c.authenticate('current',true);await c.prepareLocal(true);await c.chooseLocal('connect',true);const session=c.snapshot().session!,generation=c.view().generation,hash=f.hash();
+ await f.db.runAsync('UPDATE initial_stories SET audio_asset_id=NULL');await f.db.runAsync('UPDATE practice_attempts SET audio_asset_id=NULL');await f.db.runAsync('UPDATE question_learning_records SET audio_asset_id=NULL');
+ const before=await f.snapshot();await c.refreshLocalSummary(generation);expect(c.view()).toMatchObject({step:'ready',notes:1,references:0,busy:false});
+ expect(c.snapshot().session).toBe(session);expect(()=>session.assertActive()).not.toThrow();expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);expect(auth.getIdToken).not.toHaveBeenCalled();
+ await expect(c.refreshLocalSummary(generation)).rejects.toThrow('STALE');
+ current=identity(accountB);await expect(c.refreshLocalSummary()).rejects.toThrow();expect(c.snapshot().session).toBeNull();
+});

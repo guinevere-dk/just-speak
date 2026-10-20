@@ -22,15 +22,15 @@ public final class LearningStreamingArchive {
   private static String hex(byte[] bytes){char[] chars=new char[bytes.length*2],alphabet="0123456789abcdef".toCharArray();for(int i=0;i<bytes.length;i++){int b=bytes[i]&255;chars[i*2]=alphabet[b>>>4];chars[i*2+1]=alphabet[b&15];}return new String(chars);}
   private static LinkedHashMap<String,JSONObject> metadata(JSONObject data,String owner)throws Exception{
     require(data.getInt("format")==1&&data.getInt("schema")==8&&data.getString("owner").equals(owner));
-    JSONArray rows=data.getJSONObject("rows").getJSONArray("audio_assets");require(rows.length()<=1024);long total=0;
+    JSONArray rows=data.getJSONObject("rows").getJSONArray("audio_assets");if(rows.length()>1024)throw new IOException("TRANSFER_LIMIT_EXCEEDED");long total=0;
     LinkedHashMap<String,JSONObject> result=new LinkedHashMap<>();
     for(int i=0;i<rows.length();i++){JSONObject row=rows.getJSONObject(i);String id=row.getString("id");long size=row.getLong("file_size_bytes");
       require(id.matches("[A-Za-z0-9_-]{1,128}")&&!result.containsKey(id));LearningTransferArchiveCodec.extension(row.getString("mime_type"));
-      require(size>0&&size<=LearningTransferArchiveCodec.MAX_AUDIO);total+=size;require(total<=LearningTransferArchiveCodec.MAX_TOTAL_AUDIO);result.put(id,row);}
+      require(size>0);if(size>LearningTransferArchiveCodec.MAX_AUDIO)throw new IOException("TRANSFER_LIMIT_EXCEEDED");total+=size;if(total>LearningTransferArchiveCodec.MAX_TOTAL_AUDIO)throw new IOException("TRANSFER_LIMIT_EXCEEDED");result.put(id,row);}
     return result;
   }
   public static void write(OutputStream output,String data,String assets,String owner,Source source)throws Exception{
-    byte[] json=data.getBytes(StandardCharsets.UTF_8);require(json.length<=4*1024*1024);
+    byte[] json=data.getBytes(StandardCharsets.UTF_8);if(json.length>4*1024*1024)throw new IOException("TRANSFER_LIMIT_EXCEEDED");
     LinkedHashMap<String,JSONObject> expected=metadata(LearningTransferArchiveCodec.json(json),owner);JSONArray entries=new JSONArray(assets);require(entries.length()==expected.size());
     // All descriptors are checked before opening any source.
     Set<String> ids=new HashSet<>();for(int i=0;i<entries.length();i++){JSONObject entry=entries.getJSONObject(i);String id=entry.getString("id");require(expected.containsKey(id)&&ids.add(id)&&entry.getLong("size")==expected.get(id).getLong("file_size_bytes"));}

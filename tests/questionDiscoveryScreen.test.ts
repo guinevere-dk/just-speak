@@ -1,3 +1,4 @@
+jest.mock('react-native-safe-area-context',()=>({SafeAreaProvider:'SafeAreaProvider'}));
 import React from 'react';
 import { InitialStoryScreen } from '../src/features/story/InitialStoryScreen';
 import { QUESTION_CATALOG } from '../src/data/questions';

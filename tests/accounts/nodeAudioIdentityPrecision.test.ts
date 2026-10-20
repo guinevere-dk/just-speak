@@ -1,0 +1,6 @@
+import {mkdtempSync,writeFileSync,rmSync,statSync} from 'fs';import {join,resolve,sep} from 'path';import {tmpdir} from 'os';import {pathToFileURL} from 'url';import {NodeLocalAudioIdentity} from '../../src/accounts/nodeVaultStorage';
+test('physical audio identity preserves distinct 64-bit inode values instead of rounding them into the same owner',async()=>{
+ const root=mkdtempSync(join(tmpdir(),'verory-inode-precision-')),a=join(root,'a.m4a'),b=join(root,'b.m4a');writeFileSync(a,'SYNTHETIC_A');writeFileSync(b,'SYNTHETIC_B');const realStat=statSync;
+ const spy=jest.spyOn(require('fs'),'statSync').mockImplementation(((path:any,options?:any)=>{const original=(realStat as any)(path,options);const n=String(path)===a?9007199254740992n:String(path)===b?9007199254740993n:null;return n===null?original:{...original,isFile:()=>true,dev:options?.bigint?1n:1,ino:options?.bigint?n:Number(n)};}) as any);
+ try{const audio=new NodeLocalAudioIdentity(root);expect(await audio.identity(pathToFileURL(a).href)).not.toBe(await audio.identity(pathToFileURL(b).href));}finally{spy.mockRestore();if(!root.startsWith(resolve(tmpdir())+sep))throw Error('UNSAFE_TEST_CLEANUP');rmSync(root,{recursive:true,force:true});}
+});
