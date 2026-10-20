@@ -55,6 +55,14 @@ class SubscriptionService {
     async verify(principal, token) {
         principal = capturePrincipal(principal);
         const accountId = await this.account(principal);
+        return this.verifyCurrent(principal, token, accountId);
+    }
+    /** The caller has just revalidated this captured principal. Revalidate again
+     * after each external provider await; synchronous source-store fences do not
+     * need additional Firebase round trips. There is no cross-request cache. */
+    async verifyCurrent(principal, token, accountId) {
+        if (!hasActiveAccountSession(principal.account, this.now()) || principal.account.kind !== 'signed_in' || principal.account.identity.accountId !== accountId)
+            throw Error('ACCOUNT_REQUIRED');
         if (!this.policy.products.length)
             throw Error('BILLING_UNAVAILABLE');
         this.store.registerAccount(accountId);
@@ -78,25 +86,29 @@ class SubscriptionService {
             return this.reconcileVerifiedEntitlement(principal, Object.freeze({ ...snapshot }));
         }))
             throw Error('VERIFICATION_SUPERSEDED');
-        if (await this.account(principal) !== accountId || !this.store.verified(ticket))
+        if (!this.store.verified(ticket))
             throw Error('VERIFICATION_SUPERSEDED');
         // Durably verified entitlement precedes acknowledgement. No credit grant, AI permission or payment-success side effect.
         if (snapshot.eligible && snapshot.acknowledgementPending) {
+            let acknowledged = false;
             try {
                 await this.publisher.acknowledgeSubscription(snapshot.productId, token);
-                if (await this.account(principal) !== accountId)
-                    throw Error('ACCOUNT_REQUIRED');
+                acknowledged = true;
+            }
+            catch { /* Durable pending metadata survives provider failure. */ }
+            // A failed ACK was still an external await: recheck provider revocation
+            // as well as the local revision before returning any eligible response.
+            if (await this.account(principal) !== accountId)
+                throw Error('ACCOUNT_REQUIRED');
+            if (!this.store.verified(ticket))
+                throw Error('VERIFICATION_SUPERSEDED');
+            if (acknowledged) {
                 this.store.acknowledged(ticket);
                 snapshot.acknowledgementPending = false;
             }
-            catch (error) {
-                if (error instanceof Error && error.message === 'ACCOUNT_REQUIRED')
-                    throw error;
-                // Durable pending metadata survives restart; status/restore requery Google and retry acknowledgement.
-            }
         }
         // An account revocation while Google was awaited must not produce a usable response.
-        if (await this.account(principal) !== accountId)
+        if (!hasActiveAccountSession(principal.account, this.now()))
             throw Error('ACCOUNT_REQUIRED');
         if (!this.store.verified(ticket))
             throw Error('VERIFICATION_SUPERSEDED');
@@ -113,8 +125,9 @@ class SubscriptionService {
         // Requery all known purchases, including hold/expired subscriptions absent from the device's owned inventory.
         // On provider failure the request fails; stale eligible state is never returned.
         for (const token of tokens)
-            subscriptions.push(await this.verify(principal, token));
-        await this.account(principal);
+            subscriptions.push(await this.verifyCurrent(principal, token, accountId));
+        if (!hasActiveAccountSession(principal.account, this.now()))
+            throw Error('ACCOUNT_REQUIRED');
         if (!subscriptions.every(snapshot => this.store.matchesVerified(accountId, snapshot)))
             throw Error('VERIFICATION_SUPERSEDED');
         const time = this.now();
