@@ -23,11 +23,12 @@ export function ProfileMembershipSection({planLabel,experience,active=false,auth
   useEffect(()=>{cancelReview();return()=>{experience?.controller.cancelPurchaseReview?.();};},[experience?.controller]);
 
   const handledSubscriptionRequest=useRef(0);
-  const openPlan=()=>{if(!authenticated){setPlanOpen(false);onRequestLogin?.();return;}cancelReview();setGuideOpen(false);setRestoreOpen(false);setDetailsOpen(false);setSupportOpen(false);setReviewError(false);setPlanOpen(true);};
+  const openPlan=()=>{if(!active)return;if(!authenticated){setPlanOpen(false);onRequestLogin?.();return;}cancelReview();setGuideOpen(false);setRestoreOpen(false);setDetailsOpen(false);setSupportOpen(false);setReviewError(false);setPlanOpen(true);};
   useEffect(()=>{
-    if(subscriptionRequest<=handledSubscriptionRequest.current)return;
+    if(!active||subscriptionRequest<=handledSubscriptionRequest.current)return;
     handledSubscriptionRequest.current=subscriptionRequest;openPlan();
-  },[subscriptionRequest,authenticated]);
+  },[subscriptionRequest,authenticated,active]);
+  useEffect(()=>{if(!active)closePlan();},[active]);
   useEffect(()=>{if(!authenticated)closePlan();},[authenticated]);
   const state=experience?.state,allowance=state?.allowance;
   // Opening Profile is the explicit status-read action. Hidden tabs and mounting
@@ -45,7 +46,7 @@ export function ProfileMembershipSection({planLabel,experience,active=false,auth
   const renewalAt=allowance?.plan==='paid'&&current?.state==='canceled'?current.expiresAtMs:allowance?.renewsAtMs;
   const subscribed=!!state?.billing?.status?.subscriptions.some(value=>value.eligible);
   const restricted=!!state?.billing?.status?.subscriptions.some(value=>['pending','hold','paused'].includes(value.state));
-  const canPurchase=!!(planOpen&&!guideOpen&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.billingReady&&state.purchaseReady&&state.seller&&state.service?.ageDeclaration?.band==='19_plus'&&offer&&!subscribed&&!restricted);
+  const canPurchase=!!(active&&planOpen&&!guideOpen&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.billingReady&&state.purchaseReady&&state.seller&&state.service?.ageDeclaration?.band==='19_plus'&&offer&&!subscribed&&!restricted);
   useEffect(()=>{if(!canPurchase)cancelReview();},[canPurchase]);
   const manageSubscription=()=>void Linking.openURL('https://play.google.com/store/account/subscriptions?sku=verory_monthly_33&package=com.justspeak.app').catch(()=>setReviewError(true));
   const run=async(action:()=>Promise<void>)=>{try{await action();}catch{/* Render only the coordinator's sanitized error state. */}};
@@ -66,7 +67,7 @@ export function ProfileMembershipSection({planLabel,experience,active=false,auth
     </View>
     {authenticated&&!planOpen&&state?.phase!=='ready'?<AccountServiceGate experience={experience} hideUnavailable compactStatus/>:null}
     <ActionButton testID="profile-subscribe" label={subscribed?"구독 관리":"구독하기"} disabled={!authenticated&&!onRequestLogin} onPress={openPlan}/>
-    <Modal testID="profile-plan-preview" visible={planOpen&&authenticated} transparent animationType="slide" onRequestClose={closePlan}>
+    <Modal testID="profile-plan-preview" visible={active&&planOpen&&authenticated} transparent animationType="slide" onRequestClose={closePlan}>
       <View style={styles.scrim}><View style={styles.sheet}>
         <SafeAreaView edges={['bottom','left','right']}>
           <ScrollView contentContainerStyle={{padding:space.xl,gap:space.xl}}>

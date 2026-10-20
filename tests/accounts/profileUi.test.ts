@@ -57,10 +57,10 @@ test('missing nickname leaves no incomplete profile prompt',()=>{
  expect(id('profile-nickname')).toBeUndefined();expect(id('profile-account-display').props.children).toBe('synthetic@example.invalid');
 });
 test('subscribe opens a closable plan preview, never a checkout or an invented balance',()=>{
- draw(()=>ProfileMembershipSection({authenticated:true}));expect(id('profile-ai-balance').props.accessibilityLabel).toBe('피드백 횟수 확인 전');expect(id('profile-subscription-status').props.children).toBe('확인 전');
- expect(id('profile-plan-unavailable')).toBeUndefined();id('profile-subscribe').props.onPress();draw(()=>ProfileMembershipSection({authenticated:true}));
+ draw(()=>ProfileMembershipSection({active:true,authenticated:true}));expect(id('profile-ai-balance').props.accessibilityLabel).toBe('피드백 횟수 확인 전');expect(id('profile-subscription-status').props.children).toBe('확인 전');
+ expect(id('profile-plan-unavailable')).toBeUndefined();id('profile-subscribe').props.onPress();draw(()=>ProfileMembershipSection({active:true,authenticated:true}));
  expect(id('profile-plan-unavailable').type).toBe('Text');expect(id('profile-plan-unavailable').props.onPress).toBeUndefined();expect(nodes(tree).some(n=>n.props?.testID==='subscription-purchase')).toBe(false);
- id('profile-plan-close').props.onPress();draw(()=>ProfileMembershipSection({authenticated:true}));expect(id('profile-plan-unavailable')).toBeUndefined();
+ id('profile-plan-close').props.onPress();draw(()=>ProfileMembershipSection({active:true,authenticated:true}));expect(id('profile-plan-unavailable')).toBeUndefined();
 });
 
 test('closing the provider popup cancels cached provider taps without starting authentication',()=>{
@@ -73,35 +73,35 @@ test('closing the provider popup cancels cached provider taps without starting a
 
 test('verified allowance drives both compact cards, while pending purchases cannot launch a second checkout',()=>{
  const experience:any={controller:{purchase:jest.fn(),restore:jest.fn()},state:{phase:'ready',busy:false,service:{ageDeclaration:{band:'19_plus',guardianPermission:false}},allowance:{plan:'free',remaining:2,total:3},billingReady:true,billing:{status:{subscriptions:[{state:'pending',eligible:false}]},offers:[]}}};
- draw(()=>ProfileMembershipSection({experience,authenticated:true}));expect(id('profile-subscription-status').props.children).toBe('Free');expect(id('profile-ai-balance').props.accessibilityLabel).toBe('피드백 2 / 3회 남음');
- id('profile-subscribe').props.onPress();draw(()=>ProfileMembershipSection({experience,authenticated:true}));expect(id('profile-plan-pending')).toBeDefined();expect(id('subscription-purchase')).toBeUndefined();
- id('subscription-guide-open').props.onPress();draw(()=>ProfileMembershipSection({experience,authenticated:true}));id('subscription-restore-toggle').props.onPress();draw(()=>ProfileMembershipSection({experience,authenticated:true}));id('subscription-restore').props.onPress();expect(experience.controller.restore).toHaveBeenCalledTimes(1);
+ draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));expect(id('profile-subscription-status').props.children).toBe('Free');expect(id('profile-ai-balance').props.accessibilityLabel).toBe('피드백 2 / 3회 남음');
+ id('profile-subscribe').props.onPress();draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));expect(id('profile-plan-pending')).toBeDefined();expect(id('subscription-purchase')).toBeUndefined();
+ id('subscription-guide-open').props.onPress();draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));id('subscription-restore-toggle').props.onPress();draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));id('subscription-restore').props.onPress();expect(experience.controller.restore).toHaveBeenCalledTimes(1);
 });
 
 test('only the approved exact monthly33 offer is exposed, and subscription preview never starts checkout on open',()=>{
  const approved=require('../../src/commerce/billing/approvedProduct').APPROVED_MONTHLY_SUBSCRIPTION;
  const offer={...approved,formattedPrice:'₩12,900',offerToken:'synthetic-offer'};
  const experience:any={controller:{purchase:jest.fn(async()=>{}),reviewPurchase:jest.fn(()=>({kind:'subscription_purchase_review'})),cancelPurchaseReview:jest.fn()},state:{phase:'ready',busy:false,service:{ageDeclaration:{band:'19_plus',guardianPermission:false}},allowance:{plan:'free',remaining:3,total:3},billingReady:true,purchaseReady:true,seller:syntheticSubscriptionSale.seller,billing:{status:{subscriptions:[]},offers:[offer]}}};
- draw(()=>ProfileMembershipSection({experience,authenticated:true}));id('profile-subscribe').props.onPress();draw(()=>ProfileMembershipSection({experience,authenticated:true}));expect(experience.controller.purchase).not.toHaveBeenCalled();
+ draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));id('profile-subscribe').props.onPress();draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));expect(experience.controller.purchase).not.toHaveBeenCalled();
  expect(id('subscription-purchase').props.label).toBe('구독하기');
  expect(id('subscription-purchase').props.disabled).toBe(true);id('subscription-purchase').props.onPress();expect(experience.controller.purchase).not.toHaveBeenCalled();
  expect(id('subscription-offer-card').props.accessibilityState.checked).toBe(false);
- id('subscription-offer-card').props.onPress();draw(()=>ProfileMembershipSection({experience,authenticated:true}));
+ id('subscription-offer-card').props.onPress();draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));
  expect(id('subscription-offer-card').props.accessibilityState.checked).toBe(true);expect(experience.controller.purchase).not.toHaveBeenCalled();
  expect(nodes(tree).some(n=>n.type===SubscriptionTermsDetails)).toBe(false);
  expect(id('subscription-details-toggle')).toBeUndefined();expect(id('subscription-restore')).toBeUndefined();expect(id('profile-support-toggle')).toBeUndefined();
- const stalePurchase=id('subscription-purchase').props.onPress;id('subscription-guide-open').props.onPress();draw(()=>ProfileMembershipSection({experience,authenticated:true}));stalePurchase();expect(experience.controller.purchase).not.toHaveBeenCalled();
- id('subscription-details-toggle').props.onPress();draw(()=>ProfileMembershipSection({experience,authenticated:true}));expect(nodes(tree).some(n=>n.type===SubscriptionTermsDetails)).toBe(true);
- id('subscription-guide-back').props.onPress();draw(()=>ProfileMembershipSection({experience,authenticated:true}));id('subscription-offer-card').props.onPress();draw(()=>ProfileMembershipSection({experience,authenticated:true}));
+ const stalePurchase=id('subscription-purchase').props.onPress;id('subscription-guide-open').props.onPress();draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));stalePurchase();expect(experience.controller.purchase).not.toHaveBeenCalled();
+ id('subscription-details-toggle').props.onPress();draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));expect(nodes(tree).some(n=>n.type===SubscriptionTermsDetails)).toBe(true);
+ id('subscription-guide-back').props.onPress();draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));id('subscription-offer-card').props.onPress();draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));
  const purchase=id('subscription-purchase').props.onPress;purchase();purchase();expect(experience.controller.purchase).toHaveBeenCalledTimes(1);
  expect(experience.controller.purchase).toHaveBeenCalledWith(offer,expect.objectContaining({kind:'subscription_purchase_review'}));
- experience.state.billing.offers=[{...offer,priceAmountMicros:'9900000000'}];draw(()=>ProfileMembershipSection({experience,authenticated:true}));expect(id('subscription-purchase')).toBeUndefined();
+ experience.state.billing.offers=[{...offer,priceAmountMicros:'9900000000'}];draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));expect(id('subscription-purchase')).toBeUndefined();
 });
 
 test('unknown account state never displays free or paid benefits and busy checkout does not expose purchase controls',()=>{
  const experience:any={controller:{},state:{phase:'connecting',busy:true,allowance:null,billingReady:false,billing:null}};
- draw(()=>ProfileMembershipSection({experience,authenticated:true}));expect(id('profile-subscription-status').props.children).toBe('확인 전');expect(id('profile-ai-balance').props.accessibilityLabel).toBe('피드백 횟수 확인 전');
- id('profile-subscribe').props.onPress();draw(()=>ProfileMembershipSection({experience,authenticated:true}));expect(id('subscription-purchase')).toBeUndefined();expect(id('subscription-restore')).toBeUndefined();
+ draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));expect(id('profile-subscription-status').props.children).toBe('확인 전');expect(id('profile-ai-balance').props.accessibilityLabel).toBe('피드백 횟수 확인 전');
+ id('profile-subscribe').props.onPress();draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));expect(id('subscription-purchase')).toBeUndefined();expect(id('subscription-restore')).toBeUndefined();
 });
 
 
@@ -139,7 +139,7 @@ const sub=(state:string,expiresAtMs:number,eligible=false,verifiedAtMs=expiresAt
 test.each(['pending','hold','paused'])('current %s outranks old expiry independently of array ordering and displays the matching state',state=>{
  const old=sub('expired',Date.UTC(2026,9,1)),current=sub(state,Date.UTC(2026,10,1));expect(currentSubscription([old,current])).toBe(current);expect(currentSubscription([current,old])).toBe(current);
  const experience:any={controller:{},state:{phase:'ready',busy:false,billingReady:true,billing:{offers:[],status:{available:true,subscriptions:[old,current]}}}};
- mockSlots=[true];draw(()=>ProfileMembershipSection({experience,authenticated:true}));expect(id('profile-plan-pending').props.children).not.toContain('만료');
+ mockSlots=[true];draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));expect(id('profile-plan-pending').props.children).not.toContain('만료');
  const text=JSON.stringify(tree);expect(text).not.toContain(new Date(old.expiresAtMs).toLocaleDateString('ko-KR'));expect(id('subscription-purchase')).toBeUndefined();
 });
 test('eligible receipt wins over pending; recent expired selection is stable and input array is preserved',()=>{
@@ -147,24 +147,24 @@ test('eligible receipt wins over pending; recent expired selection is stable and
  const values=[expired,pending,active,recent];expect(currentSubscription(values)).toBe(active);expect(values).toEqual([expired,pending,active,recent]);expect(currentSubscription([expired,recent])).toBe(recent);expect(currentSubscription([])).toBeUndefined();
 });
 test.each([['purchase','결제 확인'],['restore','구매 복원'],['refresh','상태 확인']])('busy %s shows its operation rather than an unavailable product', (operation,copy)=>{
- const experience:any={controller:{},state:{phase:'connecting',busy:true,operation,billingReady:false}};mockSlots=[true];draw(()=>ProfileMembershipSection({experience,authenticated:true}));
+ const experience:any={controller:{},state:{phase:'connecting',busy:true,operation,billingReady:false}};mockSlots=[true];draw(()=>ProfileMembershipSection({active:true,experience,authenticated:true}));
  expect(id('profile-billing-progress').props.children).toContain(copy);expect(id('profile-plan-unavailable')).toBeUndefined();expect(id('subscription-purchase')).toBeUndefined();expect(id('subscription-restore')).toBeUndefined();
 });
 
 
 test('logged-out subscribe opens the existing login choice instead of a disabled plan preview or checkout',()=>{
- const requestLogin=jest.fn(),render=()=>ProfileMembershipSection({authenticated:false,onRequestLogin:requestLogin});
+ const requestLogin=jest.fn(),render=()=>ProfileMembershipSection({active:true,authenticated:false,onRequestLogin:requestLogin});
  draw(render);expect(id('profile-subscribe').props.disabled).toBe(false);id('profile-subscribe').props.onPress();draw(render);
  expect(requestLogin).toHaveBeenCalledTimes(1);expect(id('profile-plan-unavailable')).toBeUndefined();expect(id('subscription-purchase')).toBeUndefined();
  expect(id('profile-ai-balance').props.accessibilityLabel).toBe('피드백 횟수 확인 전');
 });
 test('authenticated account with no service configuration keeps the plan preview and never asks for login again',()=>{
- const requestLogin=jest.fn(),render=()=>ProfileMembershipSection({authenticated:true,onRequestLogin:requestLogin});
+ const requestLogin=jest.fn(),render=()=>ProfileMembershipSection({active:true,authenticated:true,onRequestLogin:requestLogin});
  draw(render);id('profile-subscribe').props.onPress();draw(render);expect(id('profile-plan-unavailable')).toBeDefined();expect(requestLogin).not.toHaveBeenCalled();
 });
 test('an explicit subscription request opens once, closes without reopening, and never starts checkout',()=>{
  const purchase=jest.fn(),experience:any={controller:{purchase},state:{phase:'ready',allowance:{plan:'free',total:3,remaining:0},billingReady:false}};
- let request=0;const render=()=>ProfileMembershipSection({authenticated:true,experience,subscriptionRequest:request});draw(render);
+ let request=0;const render=()=>ProfileMembershipSection({active:true,authenticated:true,experience,subscriptionRequest:request});draw(render);
  request=1;draw(render);draw(render);expect(id('profile-plan-close')).toBeDefined();expect(purchase).not.toHaveBeenCalled();
  id('profile-plan-close').props.onPress();draw(render);expect(id('profile-plan-close')).toBeUndefined();
  request=2;draw(render);draw(render);expect(id('profile-plan-close')).toBeDefined();expect(purchase).not.toHaveBeenCalled();
@@ -185,7 +185,7 @@ test('profile forwards explicit authentication and login/plan requests without d
 test('closing, reopening or changing a selected offer invalidates cached purchase taps',()=>{
  const approved=require('../../src/commerce/billing/approvedProduct').APPROVED_MONTHLY_SUBSCRIPTION,offer={...approved,formattedPrice:'₩12,900',offerToken:'synthetic-offer'};
  const experience:any={controller:{purchase:jest.fn(async()=>{}),reviewPurchase:jest.fn(()=>({kind:'subscription_purchase_review'})),cancelPurchaseReview:jest.fn()},state:{phase:'ready',busy:false,service:{ageDeclaration:{band:'19_plus'}},purchaseReady:true,seller:syntheticSubscriptionSale.seller,billingReady:true,billing:{status:{subscriptions:[]},offers:[offer]}}};
- const render=()=>ProfileMembershipSection({experience,authenticated:true});draw(render);id('profile-subscribe').props.onPress();draw(render);id('subscription-offer-card').props.onPress();draw(render);
+ const render=()=>ProfileMembershipSection({active:true,experience,authenticated:true});draw(render);id('profile-subscribe').props.onPress();draw(render);id('subscription-offer-card').props.onPress();draw(render);
  const cached=id('subscription-purchase').props.onPress;
  id('profile-plan-close').props.onPress();cached();expect(experience.controller.purchase).not.toHaveBeenCalled();
  id('profile-subscribe').props.onPress();draw(render);expect(id('subscription-purchase').props.disabled).toBe(true);
@@ -198,13 +198,13 @@ test('closing, reopening or changing a selected offer invalidates cached purchas
 
 test('missing sale readiness hides new checkout while retaining restore and public support',()=>{
  const approved=require('../../src/commerce/billing/approvedProduct').APPROVED_MONTHLY_SUBSCRIPTION,experience:any={controller:{restore:jest.fn(async()=>{})},state:{phase:'ready',busy:false,service:{ageDeclaration:{band:'19_plus'}},purchaseReady:false,billingReady:true,billing:{status:{subscriptions:[]},offers:[{...approved,formattedPrice:'₩12,900',offerToken:'synthetic-offer'}]}}};
- const render=()=>ProfileMembershipSection({experience,authenticated:true});draw(render);id('profile-subscribe').props.onPress();draw(render);expect(id('subscription-sale-not-ready')).toBeDefined();expect(id('subscription-purchase')).toBeUndefined();id('subscription-guide-open').props.onPress();draw(render);id('subscription-restore-toggle').props.onPress();draw(render);id('subscription-restore').props.onPress();expect(experience.controller.restore).toHaveBeenCalledTimes(1);
+ const render=()=>ProfileMembershipSection({active:true,experience,authenticated:true});draw(render);id('profile-subscribe').props.onPress();draw(render);expect(id('subscription-sale-not-ready')).toBeDefined();expect(id('subscription-purchase')).toBeUndefined();id('subscription-guide-open').props.onPress();draw(render);id('subscription-restore-toggle').props.onPress();draw(render);id('subscription-restore').props.onPress();expect(experience.controller.restore).toHaveBeenCalledTimes(1);
 });
 
 
 test.each([['free','active','무료 횟수 갱신'],['paid','canceled','유료 이용 종료']])('counter timing for %s/%s never implies another automatic charge', (plan,providerState,label)=>{
  const end=Date.UTC(2026,10,17),experience:any={controller:{},state:{phase:'ready',busy:false,allowance:{plan,total:plan==='free'?3:33,remaining:1,renewsAtMs:end},billing:{offers:[],status:{subscriptions:plan==='paid'?[sub(providerState,end,true)]:[]}}}};
- const render=()=>ProfileMembershipSection({experience,authenticated:true});draw(render);id('profile-subscribe').props.onPress();draw(render);
+ const render=()=>ProfileMembershipSection({active:true,experience,authenticated:true});draw(render);id('profile-subscribe').props.onPress();draw(render);
  if(plan==='free'){expect(id('profile-renewal')).toBeUndefined();return;}
  expect(id('profile-renewal').props.children.join('')).toContain(label);expect(id('profile-renewal').props.children.join('')).not.toContain('다음 갱신');
 });
@@ -240,7 +240,7 @@ test('old welcome taps cannot start another account generation',()=>{
 });
 test('profile retries from a compact labelled icon without inventing a failed balance',async()=>{
  const experience:any={controller:{connect:jest.fn(async()=>{}),refresh:jest.fn(async()=>{})},state:{phase:'error',busy:false,error:true,message:'계정 서비스를 확인하지 못했어요.',allowance:null}};
- const render=()=>ProfileMembershipSection({experience,authenticated:true});draw(render);
+ const render=()=>ProfileMembershipSection({active:true,experience,authenticated:true});draw(render);
  expect(id('profile-feedback-refresh').type).toBe('TouchableOpacity');
  expect(id('profile-feedback-refresh').props.accessibilityLabel).toBe('피드백 횟수 다시 확인');
  expect(id('profile-ai-balance').props.accessibilityLabel).toBe('피드백 횟수 확인 전');
@@ -256,6 +256,17 @@ test('profile retries from a compact labelled icon without inventing a failed ba
 test('account operation progress keeps the receipt component mounted so its late read can display',()=>{
  const {SubscriptionReceiptList}=require('../../src/features/billing/SubscriptionReceiptList');
  const experience:any={controller:{cancelPurchaseReview:jest.fn()},state:{phase:'ready',busy:false,billingReady:true,billing:{status:{available:true,subscriptions:[]},offers:[]}}};
- const render=()=>ProfileMembershipSection({experience,authenticated:true});mockSlots=[true];draw(render);expect(nodes(tree).some(n=>n.type===SubscriptionReceiptList)).toBe(false);id('subscription-guide-open').props.onPress();draw(render);expect(nodes(tree).some(n=>n.type===SubscriptionReceiptList)).toBe(true);
+ const render=()=>ProfileMembershipSection({active:true,experience,authenticated:true});mockSlots=[true];draw(render);expect(nodes(tree).some(n=>n.type===SubscriptionReceiptList)).toBe(false);id('subscription-guide-open').props.onPress();draw(render);expect(nodes(tree).some(n=>n.type===SubscriptionReceiptList)).toBe(true);
  experience.state={...experience.state,busy:true,operation:'operations',billingReady:false};draw(render);expect(nodes(tree).some(n=>n.type===SubscriptionReceiptList)).toBe(true);
+});
+
+
+test('hidden profile defers external subscription requests and cannot leave an invisible modal intercepting touches',()=>{
+ let active=false,request=1;const experience:any={controller:{cancelPurchaseReview:jest.fn()},state:{phase:'ready',billingReady:false}};
+ const render=()=>ProfileMembershipSection({active,authenticated:true,experience,subscriptionRequest:request});draw(render);draw(render);
+ expect(id('profile-plan-preview').props.visible).toBe(false);active=true;draw(render);draw(render);expect(id('profile-plan-preview').props.visible).toBe(true);
+ active=false;draw(render);draw(render);expect(id('profile-plan-preview').props.visible).toBe(false);
+ active=true;draw(render);draw(render);expect(id('profile-plan-preview').props.visible).toBe(false);
+ request=2;draw(render);draw(render);expect(id('profile-plan-preview').props.visible).toBe(true);
+ id('profile-plan-close').props.onPress();draw(render);expect(id('profile-plan-preview').props.visible).toBe(false);
 });

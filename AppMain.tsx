@@ -168,6 +168,13 @@ export function AppContent({vault,accountSection,settingsSection,accountExperien
     if (feedbackBlocking||updates.state.phase==='updating') return;
     if (next !== tab) void navigate(() => { setWordbookReturn(false); setSettingsOpen(false); setTab(next);onTabChange?.(next); });
   };
+  const openSubscription = () => {
+    if(feedbackBlocking||updates.state.phase==='updating')return;
+    void navigate(()=>{
+      setWordbookReturn(false);setSettingsOpen(false);setTab('profile');onTabChange?.('profile');
+      setSubscriptionRequest(n=>n+1);
+    });
+  };
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (feedbackBlocking) return true;
@@ -270,7 +277,7 @@ export function AppContent({vault,accountSection,settingsSection,accountExperien
         active={tab === 'speaking' && !pendingFeedbackReveal} registerLeaveGuard={registerSpeaking} showAccountHeader={!commonAccountHeader}
         onCancelAdditional={additionalAnswer?cancelAdditionalAnswer:undefined}
         onSubmissionSettled={error=>{setSubmissionFailure(error);setSubmissionRefresh(n=>n+1);}} accountExperience={accountExperience} localOnly={localOnly} onOpenNotes={()=>changeTab('notes')}
-        accountIdentity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} onOpenSubscription={()=>setSubscriptionRequest(n=>n+1)} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}
+        accountIdentity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} onOpenSubscription={openSubscription} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}
         discoveryBusy={discoveryBusy || discoveryError} hasAlternative={selected.hasAlternative}
         beforeRecord={async () => {
           if(additionalAnswer){
@@ -303,7 +310,7 @@ export function AppContent({vault,accountSection,settingsSection,accountExperien
         <NotesListScreen storedSubmissions={submissions} onOpenSubmission={job=>void navigate(()=>{setSubmissionFailure(null);setSelectedSubmission(job);setShowSubmissionArchive(true);setTab('speaking');onTabChange?.('speaking');})} registerBackHandler={registerNotesBack} db={db} userId={profile.id} active={tab === 'notes' && !note} refresh={refresh}
           onSelectNote={(noteId, recordId, contextIds) => void openAnswer(noteId, recordId, contextIds)} onGoHome={() => changeTab('speaking')} />
       </View>
-      {note ? <NoteDetailScreen feedbackBlocked={submissionBlocked||!!pendingFeedbackReveal} accountExperience={accountExperience} onOpenProfile={()=>changeTab('profile')} onOpenSubscription={()=>{setSubscriptionRequest(n=>n+1);changeTab('profile');}} onFeedbackPending={()=>setSubmissionRefresh(n=>n+1)} onFeedbackSaved={(noteId,recordId)=>{setNote(null);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);setTab('speaking');onTabChange?.('speaking');}} reporter={accountExperience?.controller} db={db} userId={profile.id} noteId={note.noteId} learningRecordId={note.recordId}
+      {note ? <NoteDetailScreen feedbackBlocked={submissionBlocked||!!pendingFeedbackReveal} accountExperience={accountExperience} onOpenProfile={()=>changeTab('profile')} onOpenSubscription={openSubscription} onFeedbackPending={()=>setSubmissionRefresh(n=>n+1)} onFeedbackSaved={(noteId,recordId)=>{setNote(null);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);setTab('speaking');onTabChange?.('speaking');}} reporter={accountExperience?.controller} db={db} userId={profile.id} noteId={note.noteId} learningRecordId={note.recordId}
         onNewAnswer={recordId=>void startAdditionalAnswer(recordId)} active={tab === 'notes'} localOnly={localOnly} registerLeaveGuard={registerNotes} contextIds={note.contextIds}
         onAnswerChange={(noteId, recordId) => void openAnswer(noteId, recordId, note.contextIds)}
         onDataChange={() => setRefresh(value => value + 1)} onBack={backFromAnswer} backLabel={wordbookReturn ? '단어장으로 돌아가기' : undefined} /> : null}

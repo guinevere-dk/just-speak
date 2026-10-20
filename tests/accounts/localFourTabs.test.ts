@@ -173,10 +173,15 @@ test('same-question Android Back respects recording cancellation then returns to
  allow=true;back=require('react-native').BackHandler.addEventListener.mock.calls.at(-1)[1];back();back();await h.settle();expect(selected(h)).toEqual(['tab-notes']);expect(h.type('NoteDetailScreen').props.learningRecordId).toBe('baseline');expect(exit).not.toHaveBeenCalled();expect(require('react-native').BackHandler.exitApp).not.toHaveBeenCalled();expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);
 });
 
-test('subscription request leaves speaking and its retained draft mounted without invoking leave/discard guard',async()=>{
+test('subscription navigation respects a retained recording guard and opens only in the visible profile, then tabs remain usable',async()=>{
  const vault=await f.claim(accountA),h=await app(()=>AppContent({vault,localOnly:true})).render().settle();h.id('tab-speaking').props.onPress();await h.settle();
- const entry=h.type('InitialStoryScreen'),leave=jest.fn(async()=>false),request=h.type('ProfileScreen').props.subscriptionRequest;entry.props.registerLeaveGuard(leave);entry.props.onOpenSubscription();await h.settle();
- expect(selected(h)).toEqual(['tab-speaking']);expect(h.type('InitialStoryScreen').key).toBe(entry.key);expect(h.type('ProfileScreen').props.subscriptionRequest).toBe(request+1);expect(leave).not.toHaveBeenCalled();expect(h.type('ProfileScreen').props.authenticated).toBe(true);expect(h.type('InitialStoryScreen').props.onRequestLogin).toBeUndefined();
+ const entry=h.type('InitialStoryScreen'),request=h.type('ProfileScreen').props.subscriptionRequest;let allow=false;
+ const leave=jest.fn(async()=>allow);entry.props.registerLeaveGuard(leave);entry.props.onOpenSubscription();await h.settle();
+ expect(selected(h)).toEqual(['tab-speaking']);expect(h.type('ProfileScreen').props.subscriptionRequest).toBe(request);expect(leave).toHaveBeenCalledTimes(1);
+ allow=true;h.type('InitialStoryScreen').props.onOpenSubscription();await h.settle();
+ expect(selected(h)).toEqual(['tab-profile']);expect(h.type('ProfileScreen').props.active).toBe(true);expect(h.type('ProfileScreen').props.subscriptionRequest).toBe(request+1);
+ expect(h.type('InitialStoryScreen').key).toBe(entry.key);h.id('tab-notes').props.onPress();await h.settle();expect(selected(h)).toEqual(['tab-notes']);
+ h.id('tab-speaking').props.onPress();await h.settle();expect(selected(h)).toEqual(['tab-speaking']);
 });
 
 test('saved guest audio opens its note without an AI reveal and reopens through notes after restart',async()=>{
