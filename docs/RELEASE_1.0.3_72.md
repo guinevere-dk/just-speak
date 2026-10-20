@@ -6,7 +6,7 @@
 - AAB SHA-256: `0287ed0c458c7f3cde8557e782d4b6e88086c363b46a0ee5b18496964ca98821`
 - Upload certificate SHA-256: `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`
 - Target: existing Google Play **closed Alpha** track, ID `4699491195921726534`.
-- Current state: AAB uploaded and release saved; Google quick checks running. Review acceptance and tester availability are not yet confirmed.
+- Current state: 업로드·사전 검사 완료 / 검토 전송 접수 미확인 / 사용자 최종 버튼 실행 대기. Tester availability confirmed: False.
 
 ## Included behavior
 
