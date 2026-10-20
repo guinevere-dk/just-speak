@@ -13,8 +13,8 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {ActionButton,Icon,ui} from '../../ui/primitives';
 import {colors,radius,space,type} from '../../ui/theme';
 
-/** Opening the plan preview is inert. Only explicit service/purchase actions
- * use the account-scoped coordinator; balances always come from the server. */
+/** Opening the plan loads the store catalog on demand, without checkout.
+ * Balances always come from the separately verified server allowance. */
 export function ProfileMembershipSection({planLabel,experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0}:{planLabel?:string|null;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number}={}){
   const [planOpen,setPlanOpen]=useState(false),[review,setReview]=useState<{offer:SubscriptionOffer;ticket:PurchaseReviewTicket}|null>(null),[reviewError,setReviewError]=useState(false),[supportOpen,setSupportOpen]=useState(false),[detailsOpen,setDetailsOpen]=useState(false),[guideOpen,setGuideOpen]=useState(false),[restoreOpen,setRestoreOpen]=useState(false);
   const activeReview=useRef<{offer:SubscriptionOffer;ticket:PurchaseReviewTicket}|null>(null);
@@ -38,13 +38,20 @@ export function ProfileMembershipSection({planLabel,experience,active=false,auth
   },[active,authenticated,experience?.controller,state?.phase]);
   useEffect(()=>{if(state?.phase!=='ready'||(state.busy&&state.operation!=='purchase'))cancelReview();},[state?.phase,state?.busy,state?.operation]);
 
+  useEffect(()=>{
+    if(!active||!planOpen||!authenticated||!experience||state?.phase!=='ready'||state.busy||state.billing||state.billingError)return;
+    let current=true;
+    void Promise.resolve().then(()=>{if(current)return experience.controller.loadBilling?.();}).catch(()=>{});
+    return()=>{current=false;};
+  },[active,planOpen,authenticated,experience?.controller,state?.phase,state?.busy,state?.billing,state?.billingError]);
+
   const label=allowance?(allowance.plan==='paid'?'구독':'Free'):(planLabel??'확인 전');
   const offer=state?.billing?.offers.find(isApprovedMonthlyOffer);
   useEffect(()=>{cancelReview();},[offer?.offerToken,offer?.formattedPrice,offer?.priceAmountMicros]);
   const current=currentSubscription(state?.billing?.status?.subscriptions);
   const renewalLabel=allowance?.plan==='free'?'무료 횟수 갱신':current?.state==='canceled'?'유료 이용 종료':'이용 횟수 갱신';
   const renewalAt=allowance?.plan==='paid'&&current?.state==='canceled'?current.expiresAtMs:allowance?.renewsAtMs;
-  const subscribed=!!state?.billing?.status?.subscriptions.some(value=>value.eligible);
+  const subscribed=state?.billing?!!state.billing.status?.subscriptions.some(value=>value.eligible):allowance?.plan==='paid';
   const restricted=!!state?.billing?.status?.subscriptions.some(value=>['pending','hold','paused'].includes(value.state));
   const canPurchase=!!(active&&planOpen&&!guideOpen&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&state.billingReady&&state.purchaseReady&&state.seller&&state.service?.ageDeclaration?.band==='19_plus'&&offer&&!subscribed&&!restricted);
   useEffect(()=>{if(!canPurchase)cancelReview();},[canPurchase]);

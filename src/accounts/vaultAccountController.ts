@@ -74,16 +74,19 @@ export class VaultAccountController {
     try{this.#assert(generation);}catch(error){session.invalidate();throw error;}activateGatewaySession(session);
     this.#publish({phase:'ready',session,account,configured,generation});
   }
-  async #verify(generation:number,account:AuthenticatedAccount) {
-    const current=await this.#auth.current();this.#assert(generation);
+  async #verify(generation:number,account:AuthenticatedAccount,identityOnly=false) {
+    const current=await (identityOnly&&this.#auth.currentIdentity?this.#auth.currentIdentity():this.#auth.current());this.#assert(generation);
     if(current?.issuer!==account.issuer||current?.subject!==account.subject||(account.emailVerified===true&&current.emailVerified!==true))throw Error('AUTH_SESSION_STALE');
   }
-  async #resolve(generation:number,account:AuthenticatedAccount|null,configured:boolean,allowEstablish=true) {
+  async #resolve(generation:number,account:AuthenticatedAccount|null,configured:boolean,allowEstablish=true,alreadyVerified=false) {
     this.#assert(generation);
     if(!account){const guest=await this.#coordinator.guest();this.#ready(generation,guest,null,configured);return;}
     if(account.emailVerified!==true){this.#publish({phase:'verification',session:null,account,configured,generation});return;}
     if(!allowEstablish&&!await this.#registry.account(account))throw Error('AUTH_SESSION_STALE');
-    await this.#verify(generation,account);
+    // One fresh provider verification precedes local ownership work. Across
+    // storage awaits, SDK identity + generation fence the same account; do not
+    // force another network token refresh for each local identity check.
+    await this.#verify(generation,account,alreadyVerified);
     let session:VaultSession;
     if(this.options.separateNewAccounts){
       const existing=await this.#registry.account(account);this.#assert(generation);
@@ -91,7 +94,7 @@ export class VaultAccountController {
       const count=guest?await this.#registry.guestRecordCount():0;this.#assert(generation);
       session=await this.#coordinator.login(account,guest?{kind:'separate',expectedGuestProfileId:guest.profileId,expectedRevision:guest.revision,expectedRecordCount:count}:undefined,()=>this.#assert(generation));
     }else session=await this.#coordinator.loginAutomatically(account,()=>this.#assert(generation));
-    await this.#verify(generation,account);this.#ready(generation,session,account,configured);
+    await this.#verify(generation,account,true);this.#ready(generation,session,account,configured);
 
   }
   restore() {return this.#operate(async generation=>{
@@ -103,7 +106,7 @@ export class VaultAccountController {
       this.#assert(generation);this.#publish({...this.#state,account:cached,configured});throw error;
     }
     this.#assert(generation);this.#publish({...this.#state,account,configured});
-    await this.#resolve(generation,account,configured);
+    await this.#resolve(generation,account,configured,true,true);
   },false);}
   signInEmail(email:string,password:string) {return this.#operate(async generation=>{
     if(!await this.#auth.configured())throw Error('AUTH_NOT_CONFIGURED');

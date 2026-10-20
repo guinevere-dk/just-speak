@@ -270,3 +270,13 @@ test('hidden profile defers external subscription requests and cannot leave an i
  request=2;draw(render);draw(render);expect(id('profile-plan-preview').props.visible).toBe(true);
  id('profile-plan-close').props.onPress();draw(render);expect(id('profile-plan-preview').props.visible).toBe(false);
 });
+
+
+test('store catalog loads once when the authenticated active subscription sheet opens, not on profile entry',async()=>{
+ const experience:any={controller:{loadBilling:jest.fn(async()=>{}),cancelPurchaseReview:jest.fn()},state:{phase:'ready',busy:false,billing:null,billingError:false,allowance:{plan:'paid',remaining:32,total:33}}};
+ let active=true;const render=()=>ProfileMembershipSection({experience,active,authenticated:true});draw(render);await Promise.resolve();
+ expect(experience.controller.loadBilling).not.toHaveBeenCalled();expect(id('profile-subscribe').props.label).toBe('구독 관리');
+ id('profile-subscribe').props.onPress();draw(render);await Promise.resolve();draw(render);await Promise.resolve();expect(experience.controller.loadBilling).toHaveBeenCalledTimes(1);
+ experience.state={...experience.state,billingError:true};draw(render);active=false;draw(render);active=true;draw(render);await Promise.resolve();
+ expect(experience.controller.loadBilling).toHaveBeenCalledTimes(1);
+});

@@ -299,3 +299,21 @@ test.each([false,true])('signup requests verification mail once and remains isol
  provider.auth.sendEmailVerification=jest.fn(async()=>{});await controller.sendEmailVerification();expect(controller.snapshot().verificationMailStatus).toBe('sent');expect(provider.auth.signUpEmail).toHaveBeenCalledTimes(1);expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);
  provider.auth.reloadCurrent=jest.fn(async()=>{provider.emit(a);return a;});await controller.reloadVerification();expect(controller.snapshot().phase).toBe('ready');expect((await controller.snapshot().session!.learning.getAnswerItems())[0].id).toBe('baseline');expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);
 });
+
+
+test('restoration performs one fresh authentication while local SDK identity fences storage awaits',async()=>{
+ const provider=authFixture();provider.emit(a);provider.auth.currentIdentity=jest.fn(async()=>a);start(provider.auth);
+ const before=await f.snapshot(),hash=f.hash();await controller.restore();
+ expect(controller.snapshot()).toMatchObject({phase:'ready',account:a});
+ expect(provider.auth.current).toHaveBeenCalledTimes(1);expect(provider.auth.currentIdentity).toHaveBeenCalledTimes(2);
+ expect(provider.auth.getIdToken).not.toHaveBeenCalled();expect(await f.snapshot()).toBe(before);expect(f.hash()).toBe(hash);
+});
+
+test.each([null,b,{...a,emailVerified:false}])('a changed SDK identity after storage cannot publish a restored vault: %j',async changed=>{
+ await f.claim(accountA);const provider=authFixture();provider.emit(a);let identity:any=a;
+ provider.auth.currentIdentity=jest.fn(async()=>identity);start(provider.auth);
+ const login=jest.spyOn(f.coordinator,'loginAutomatically');const original=login.getMockImplementation()!;
+ login.mockImplementation(async(...args:any[])=>{const session=await (original as any).apply(f.coordinator,args);identity=changed;return session;});
+ await expect(controller.restore()).rejects.toThrow('AUTH_SESSION_STALE');
+ expect(controller.snapshot().session).toBeNull();expect(provider.auth.current).toHaveBeenCalledTimes(1);
+});

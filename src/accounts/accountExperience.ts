@@ -12,7 +12,7 @@ import {GatewayError} from '../ai/contracts/gatewayError';
 
 class PurchasePreflightError extends Error {}
 export type AccountExperienceEndpoint=Omit<ServerAccountClientDependencies,'getIdToken'>&{readonly mode?:'connection-canary'};
-export type AccountExperienceConfiguration={endpoint:AccountExperienceEndpoint;aiEnabled?:boolean;billingEnabled?:boolean;deletionRequestsEnabled?:boolean;aiReportsEnabled?:boolean;saleReadiness?:SubscriptionSaleReadiness;createStore?:()=>BillingStoreClient};
+export type AccountExperienceConfiguration={endpoint:AccountExperienceEndpoint;aiEnabled?:boolean;billingEnabled?:boolean;deletionRequestsEnabled?:boolean;aiReportsEnabled?:boolean;deferBillingUntilRequested?:boolean;saleReadiness?:SubscriptionSaleReadiness;createStore?:()=>BillingStoreClient};
 export type AccountExperienceState=AccountServerState&{busy:boolean;operation?:string|null;error:boolean;message:string|null;billing:SubscriptionClientState|null;aiReady:boolean;billingError?:boolean;billingReady:boolean;purchaseReady:boolean;seller:Readonly<SubscriptionSeller>|null;connectionOnly:boolean};
 export type AccountExperienceHandle={controller:AccountExperience;state:AccountExperienceState};
 
@@ -28,7 +28,7 @@ export class AccountExperience {
   #adminLane:Promise<unknown>=Promise.resolve();
   #deletionRequest:Promise<import('../config/accountDeletion').AccountDeletionReceipt>|null=null;
   #billing:SubscriptionClient|undefined;#billingView:SubscriptionClientState|null=null;
-  #billingError=false;
+  #billingError=false;#billingRequested=false;
   #removeBilling:(()=>void)|undefined;#removeConnection:()=>void;#removeVault:()=>void;
   #seller:Readonly<SubscriptionSeller>|null;
   #review:{ticket:PurchaseReviewTicket;offer:SubscriptionOffer;session:string;version:number}|null=null;
@@ -57,7 +57,7 @@ export class AccountExperience {
     // Defer the action until the operation ticket is published, fencing double taps.
     let failed=false,message:string|null=null;
     const work=Promise.resolve().then(()=>{this.#assert();return action();}).catch(error=>{failed=!(error instanceof PurchasePreflightError||((error as {code?:string})?.code==='ACCOUNT_ALLOWANCE_EXHAUSTED'&&this.connection.snapshot().allowance?.exhausted));message=accountExperienceErrorCopy(error);throw error;}).finally(()=>{
-      if(this.#pending?.work===work){if(!failed&&this.connection.snapshot().phase==='ready')this.#lastStatusAt=(this.config.endpoint.now??Date.now)();this.#pending=null;this.#update(failed,message);}
+      if(this.#pending?.work===work){if(!failed&&kind!=='billing'&&this.connection.snapshot().phase==='ready')this.#lastStatusAt=(this.config.endpoint.now??Date.now)();this.#pending=null;this.#update(failed,message);}
     });
     this.#pending={kind,work};this.#update();return work;
   }
@@ -96,7 +96,16 @@ export class AccountExperience {
       .finally(()=>{if(this.#deletionRequest===work)this.#deletionRequest=null;});
     this.#deletionRequest=work;return work;
   }
-  async #tryLoadBilling(){try{await this.#loadBilling();this.#billingError=false;}catch{this.#billingView=null;this.#billingError=true;}}
+  async #tryLoadBilling(){
+    if(this.config.deferBillingUntilRequested&&!this.#billingRequested)return;
+    try{await this.#loadBilling();this.#billingError=false;}catch{this.#billingView=null;this.#billingError=true;}
+  }
+  /** Store catalog/receipts are only needed in the subscription sheet. Startup
+   * still waits for fresh server consent and allowance, including paid checks. */
+  loadBilling(){this.cancelPurchaseReview();return this.#run('billing',async()=>{
+    if(this.connection.snapshot().phase!=='ready')throw Error('BILLING_UNAVAILABLE');
+    this.#billingRequested=true;await this.#tryLoadBilling();
+  });}
   connect(){this.cancelPurchaseReview();return this.#run('connect',async()=>{await this.connection.connect();await this.#tryLoadBilling();});}
   refresh(){this.cancelPurchaseReview();return this.#run('refresh',async()=>{await this.connection.refresh();await this.#tryLoadBilling();});}
   /** Foreground is a cheap status read, never a Play purchase restore. Recent
@@ -127,7 +136,7 @@ export class AccountExperience {
   updateAge(age:AccountAgeDeclaration){this.cancelPurchaseReview();return this.#run('age-update',async()=>{await this.connection.updateAge(age);await this.#tryLoadBilling();});}
   restore(){this.cancelPurchaseReview();return this.#run('restore',async()=>{
     if(!this.#purchase)throw Error('BILLING_UNAVAILABLE');
-    await this.connection.connect();if(this.connection.snapshot().phase!=='ready')return;
+    this.#billingRequested=true;await this.connection.connect();if(this.connection.snapshot().phase!=='ready')return;
     await this.#loadBilling(true);await this.connection.connect();
   });}
   cancelPurchaseReview(){this.#review=null;}

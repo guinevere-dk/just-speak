@@ -312,7 +312,7 @@ test('recent display status skips duplicate preflight reads but revoked server c
  await expect(e.runAnswer(false,async()=>{const response=await sendExperienceAnswer(e,'revoked-recent-cache');if(!response.ok)throw Error('SERVER_REJECTED');return response.json();})).rejects.toThrow('SERVER_REJECTED');
  expect(upstream).not.toHaveBeenCalled();expect(e.snapshot().aiReady).toBe(false);
 });
-function experienceFixture(canary=false,saleReady=true){
+function experienceFixture(canary=false,saleReady=true,deferBillingUntilRequested=false){
   let listener=()=>{};
   const store:BillingStoreClient={getSubscriptionOffers:jest.fn(async()=>[{...approvedOffer}]),querySubscriptions:jest.fn(async()=>[]),
     purchaseSubscription:jest.fn(async()=>[{purchaseToken:'fixture-approved-token',productIds:[approvedOffer.productId],state:'purchased' as const}]),
@@ -320,7 +320,7 @@ function experienceFixture(canary=false,saleReady=true){
   const createStore=jest.fn(()=>store);
   experience=new AccountExperience(controller.snapshot().session!,controller.snapshot().account!,()=>controller.getIdToken(true),{
     endpoint:{baseUrl:origin+'/',getInstallToken:async()=>install,newRequestId:()=> 'areq_'+randomUUID(),now:()=>now,fetch:fetcher,...(canary?{mode:'connection-canary' as const}:{})},
-    aiEnabled:true,billingEnabled:true,...(saleReady?{saleReadiness:syntheticSubscriptionSale}:{}),createStore});
+    aiEnabled:true,billingEnabled:true,deferBillingUntilRequested,...(saleReady?{saleReadiness:syntheticSubscriptionSale}:{}),createStore});
   return {experience,store,createStore,event:()=>listener()};
 }
 async function sendExperienceAnswer(value:AccountExperience,submissionId:string){
@@ -545,4 +545,40 @@ test('closed beta rejects unauthenticated AI POST before SDK, publisher, upstrea
  approvedCatalog=true;await stop();await start(true,true,false,false,'ai-approved',true);const c=connect();await c.connect();await c.accept(c.snapshot().service!.version,{band:'19_plus',guardianPermission:false});const before=await c.client.allowance(),sdkBefore=verificationSdkCalls;
  for(const path of ['/api/v1/transcribe','/api/v1/generate-answer','/api/v1/account/ai-result'])expect((await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status).toBe(403);
  expect(verificationSdkCalls).toBe(sdkBefore);expect(upstream).not.toHaveBeenCalled();expect(publisher.getSubscription).not.toHaveBeenCalled();expect(await c.client.allowance()).toEqual(before);
+});
+
+
+test('startup reads fresh consent and allowance without receipts, billing status, native catalog or checkout',async()=>{
+ approvedCatalog=true;await stop();await start(true,true);
+ const c=connect();await c.connect();await c.accept(c.snapshot().service!.version,{band:'19_plus',guardianPermission:false});c.dispose();
+ const {experience:e,store,createStore}=experienceFixture(false,true,true);fetcher.mockClear();await e.connect();
+ expect(e.snapshot()).toMatchObject({phase:'ready',busy:false,aiReady:true,billing:null,billingReady:false,allowance:{total:3,remaining:3}});
+ const paths=fetcher.mock.calls.map(([url])=>new URL(url).pathname);
+ expect(paths).toEqual(['/api/v1/account/challenge','/api/v1/account/session','/api/v1/account/service/status','/api/v1/billing/allowance']);
+ expect(createStore).not.toHaveBeenCalled();expect(store.getSubscriptionOffers).not.toHaveBeenCalled();expect(upstream).not.toHaveBeenCalled();
+ let finish!:(offers:any[])=>void;(store.getSubscriptionOffers as jest.Mock).mockImplementation(()=>new Promise(r=>finish=r));
+ const loading=e.loadBilling();expect(e.loadBilling()).toBe(loading);
+ for(let i=0;i<50&&!finish;i++)await new Promise(r=>setImmediate(r));expect(finish).toBeDefined();
+ expect(e.snapshot()).toMatchObject({phase:'ready',operation:'billing',allowance:{remaining:3}});
+ finish([{...approvedOffer}]);await loading;
+ expect(e.snapshot()).toMatchObject({phase:'ready',busy:false,billingReady:true});expect(store.getSubscriptionOffers).toHaveBeenCalledTimes(1);
+ expect(store.querySubscriptions).not.toHaveBeenCalled();expect(store.purchaseSubscription).not.toHaveBeenCalled();
+});
+
+test('deferred catalog failure preserves verified allowance and never grants or dispatches feedback',async()=>{
+ approvedCatalog=true;await stop();await start(true,true);const {experience:e,store}=experienceFixture(false,true,true);
+ await e.connect();await e.accept(e.snapshot().service!.version,{band:'19_plus',guardianPermission:false});
+ expect(store.getSubscriptionOffers).not.toHaveBeenCalled();
+ (store.getSubscriptionOffers as jest.Mock).mockRejectedValue(Error('synthetic-store-offline'));await e.loadBilling();
+ expect(e.snapshot()).toMatchObject({phase:'ready',busy:false,error:false,billingError:true,billingReady:false,aiReady:true,allowance:{remaining:3}});
+ expect(upstream).not.toHaveBeenCalled();expect(store.purchaseSubscription).not.toHaveBeenCalled();
+});
+
+test('account switch fences a late on-demand catalog response',async()=>{
+ approvedCatalog=true;await stop();await start(true);const {experience:e,store}=experienceFixture(false,true,true);
+ await e.connect();await e.accept(e.snapshot().service!.version,{band:'19_plus',guardianPermission:false});
+ let finish!:(offers:any[])=>void;(store.getSubscriptionOffers as jest.Mock).mockImplementation(()=>new Promise(r=>finish=r));
+ const loading=e.loadBilling().catch(()=>{});for(let i=0;i<50&&!finish;i++)await new Promise(r=>setImmediate(r));expect(finish).toBeDefined();
+ await controller.logout();next=b;await controller.signInGoogle();finish([{...approvedOffer}]);await loading;
+ expect(e.snapshot()).toMatchObject({phase:'closed',allowance:null,billing:null,purchaseReady:false});expect(store.purchaseSubscription).not.toHaveBeenCalled();
 });
