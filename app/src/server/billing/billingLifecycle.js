@@ -133,7 +133,7 @@ class BillingLifecycleProcessor {
         const snapshot = (0, playPublisher_1.verifySubscriptionResponse)(raw, n.token, binding, this.deps.policy, (this.deps.now ?? Date.now)());
         if (!this.deps.subscriptions.publish(ticket, n.token, binding, snapshot))
             throw Error('RTDN_RETRY');
-        if (!this.deps.subscriptions.reconcile(ticket, () => { this.active(signal); if (snapshot.state === 'revoked')
+        if (!this.deps.subscriptions.reconcile(ticket, () => { this.active(signal); this.deps.sales?.record(owner, snapshot); if (snapshot.state === 'revoked')
             this.deps.allowances.revokePurchase(snapshot.purchaseRef); return undefined; }))
             throw Error('RTDN_RETRY');
         // Only a durably delivered SAME purchase period can be acknowledged while

@@ -82,6 +82,10 @@ function readAccountVerificationConfig(env) {
         if (new Set(files).size !== files.length || env.VERORY_PLAY_PUBLISHER_EMAIL === env.VERORY_RTDN_PUSH_EMAIL)
             fail();
     }
+    if (env.VERORY_SUBSCRIPTION_SALES_ENABLED !== undefined && !['0', '1'].includes(env.VERORY_SUBSCRIPTION_SALES_ENABLED))
+        fail();
+    if (env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' && (!closedBeta || !ai))
+        fail();
     const reports = env.VERORY_AI_REPORTS_ENABLED === '1';
     if (env.VERORY_AI_REPORTS_ENABLED !== undefined && !['0', '1'].includes(env.VERORY_AI_REPORTS_ENABLED))
         fail();
@@ -90,7 +94,7 @@ function readAccountVerificationConfig(env) {
         fail();
     // Read all limits in strict/live mode even while AI is absent; no mock defaults.
     const safety = (0, betaConfig_1.safetyConfigFromEnv)({ ...env }, 'live'), port = Number(env.PORT ?? 10000);
-    if (ai && safety && (safety.perTokenDailyAsr > (closedBeta || internalFree ? 3 : 1) || safety.perTokenDailyLlm > (closedBeta || internalFree ? 3 : 1) || safety.globalDailyAttempts > (closedBeta ? 48 : internalFree ? 6 : 2)))
+    if (ai && safety && (safety.perTokenDailyAsr > (closedBeta && env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? 33 : closedBeta || internalFree ? 3 : 1) || safety.perTokenDailyLlm > (closedBeta && env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? 33 : closedBeta || internalFree ? 3 : 1) || safety.globalDailyAttempts > (closedBeta ? 48 : internalFree ? 6 : 2)))
         fail();
     if (closedBeta && safety && (safety.requestsPerMinute > 12 || safety.perTokenConcurrency !== 1 || safety.globalConcurrency > 3))
         fail();

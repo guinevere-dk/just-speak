@@ -13,7 +13,7 @@ const gatewayError_1 = require("../../ai/contracts/gatewayError");
 const hash = (value) => (0, crypto_1.createHash)('sha256').update(value).digest('hex');
 const publicRoutes = { [appUpdate_1.APP_UPDATE_POLICY_PATH]: 'GET', '/privacy-policy': 'GET', '/account-deletion': 'GET', '/health': 'GET', '/readiness': 'GET', '/api/v1/play-bootstrap/challenge': 'POST', '/api/v1/play-bootstrap/verify': 'POST' };
 const accountRoutes = { '/api/v1/account/ai-report': 'POST', '/api/v1/account/challenge': 'POST', '/api/v1/account/session': 'POST', '/api/v1/account/status': 'POST', '/api/v1/account/logout': 'POST',
-    '/api/v1/account/deletion/request': 'POST', '/api/v1/account/deletion/status': 'GET', '/api/v1/account/service/status': 'GET', '/api/v1/account/service/consent': 'POST', '/api/v1/account/service/age': 'POST', '/api/v1/billing/status': 'GET', '/api/v1/billing/allowance': 'GET', '/api/v1/billing/verify': 'POST', '/api/v1/billing/rtdn': 'POST' };
+    '/api/v1/account/deletion/request': 'POST', '/api/v1/account/deletion/status': 'GET', '/api/v1/account/service/status': 'GET', '/api/v1/account/service/consent': 'POST', '/api/v1/account/service/age': 'POST', '/api/v1/billing/receipts': 'GET', '/api/v1/billing/status': 'GET', '/api/v1/billing/allowance': 'GET', '/api/v1/billing/verify': 'POST', '/api/v1/billing/rtdn': 'POST' };
 /** Explicit synthetic dependencies are supported by offline tests. The real
  * entrypoint never serves mocked AI for a user's arbitrary recording. */
 function createAccountVerificationServer(deps) {
@@ -24,8 +24,8 @@ function createAccountVerificationServer(deps) {
     const admission = deps.admissionPolicy ?? 'allowlist';
     if (!['allowlist', 'play-licensed'].includes(admission))
         throw Error('VERIFICATION_AUTHORITY_REQUIRED');
-    const closedBeta = admission === 'play-licensed';
-    if (closedBeta && (deps.phase !== 'ai-approved' || deps.aiExecutionUntilMs !== undefined || deps.safety.perTokenDailyAsr > 3 || deps.safety.perTokenDailyLlm > 3 || deps.safety.globalDailyAttempts > 48 || deps.safety.requestsPerMinute > 12 || deps.safety.perTokenConcurrency !== 1 || deps.safety.globalConcurrency > 3))
+    const closedBeta = admission === 'play-licensed', dailyLimit = deps.authority?.sales ? 33 : 3;
+    if (closedBeta && (deps.phase !== 'ai-approved' || deps.aiExecutionUntilMs !== undefined || deps.safety.perTokenDailyAsr > dailyLimit || deps.safety.perTokenDailyLlm > dailyLimit || deps.safety.globalDailyAttempts > 48 || deps.safety.requestsPerMinute > 12 || deps.safety.perTokenConcurrency !== 1 || deps.safety.globalConcurrency > 3))
         throw Error('CLOSED_BETA_POLICY_INVALID');
     let composition = {}, processor;
     if (deps.phase !== 'bootstrap') {
@@ -42,8 +42,8 @@ function createAccountVerificationServer(deps) {
         const policy = { packageName: 'com.justspeak.app', products: [{ productId: approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.productId, basePlanId: approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.basePlanId }], allowTestPurchases: true, maxVerificationAgeMs: 30000 };
         if (deps.phase === 'ai-approved' && !deps.ai)
             throw Error('VERIFICATION_AI_CONFIGURATION_REQUIRED');
-        processor = new billingLifecycle_1.BillingLifecycleProcessor({ policy, publisher: a.publisher, voided: a.publisher, subscriptions: a.subscriptions, allowances: a.allowances, bindingForAccount: id => a.accounts.billingBinding(id), now: deps.now });
-        composition = { ...(0, accountGatewayComposition_1.createAccountGatewayComposition)({ accounts, participation: a.participation, allowances: a.allowances, subscriptions: a.subscriptions, publisher: a.publisher, policy, candidatePolicyId: accountGatewayComposition_1.CANDIDATE_ACCOUNT_POLICY_ID,
+        processor = new billingLifecycle_1.BillingLifecycleProcessor({ sales: a.sales, policy, publisher: a.publisher, voided: a.publisher, subscriptions: a.subscriptions, allowances: a.allowances, bindingForAccount: id => a.accounts.billingBinding(id), now: deps.now });
+        composition = { ...(0, accountGatewayComposition_1.createAccountGatewayComposition)({ sales: a.sales, accounts, participation: a.participation, allowances: a.allowances, subscriptions: a.subscriptions, publisher: a.publisher, policy, candidatePolicyId: accountGatewayComposition_1.CANDIDATE_ACCOUNT_POLICY_ID,
                 ...(deps.phase === 'ai-approved' ? { results: deps.ai.results } : {}), ...(a.deletions ? { deletions: a.deletions } : {}), ...(a.reports ? { reports: a.reports } : {}), now: deps.now }),
             ...(a.operations ? { accountOperations: a.operations } : {}),
             billingNotifications: (0, billingLifecycle_1.createBillingNotificationHandler)({ ...a.notification, processor: processor, now: deps.now }),
@@ -121,6 +121,7 @@ function createAccountVerificationServer(deps) {
     if (deps.authority) {
         let timer;
         const clean = () => { try {
+            deps.authority.sales?.purgeExpired();
             deps.authority.accounts.purge();
             deps.authority.deletions?.purgeCompleted();
         }

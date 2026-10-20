@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.openAccountVerificationRuntime = openAccountVerificationRuntime;
+const subscriptionSales_1 = require("../billing/subscriptionSales");
 const appUpdatePolicy_1 = require("../appUpdatePolicy");
 const adminMonitor_1 = require("../admin/adminMonitor");
 const operationsStore_1 = require("../admin/operationsStore");
@@ -130,7 +131,10 @@ function openAccountVerificationRuntime(env) {
             const access = new google_auth_library_1.GoogleAuth({ keyFile: env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE, scopes: ['https://www.googleapis.com/auth/androidpublisher'] });
             const publisher = new playPublisher_1.GooglePlayPublisher(async () => { const token = await access.getAccessToken(); if (!token)
                 throw Error('PLAY_AUTH_UNAVAILABLE'); return token; });
-            authority = { deletions, accounts, verifier, participation, allowances, subscriptions, publisher, identities: config.identities, installs: config.installs,
+            const sales = env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? new subscriptionSales_1.SubscriptionSales((0, path_1.join)(config.root, 'subscription-sales.sqlite'), config.root, subscriptionKey) : undefined;
+            if (sales)
+                opened.push(sales);
+            authority = { sales, deletions, accounts, verifier, participation, allowances, subscriptions, publisher, identities: config.identities, installs: config.installs,
                 notification: { subscription: env.VERORY_RTDN_SUBSCRIPTION, authenticate: new billingLifecycle_1.GooglePubSubPushAuthenticator(env.VERORY_RTDN_AUDIENCE, env.VERORY_RTDN_PUSH_EMAIL) } };
             if (config.reports) {
                 const reports = new aiReports_1.SqliteAiReports((0, path_1.join)(config.root, 'ai-reports.sqlite'), config.root, reportKey, Number(env.VERORY_AI_REPORT_TTL_MS));

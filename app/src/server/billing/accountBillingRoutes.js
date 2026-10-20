@@ -6,7 +6,7 @@ exports.createAccountBillingRoutes = createAccountBillingRoutes;
 const subscriptionService_1 = require("./subscriptionService");
 const billingRoutes_1 = require("./billingRoutes");
 const gatewayError_1 = require("../../ai/contracts/gatewayError");
-exports.ACCOUNT_COMMERCE_PATHS = ['/api/v1/billing/status', '/api/v1/billing/verify', '/api/v1/billing/allowance'];
+exports.ACCOUNT_COMMERCE_PATHS = ['/api/v1/billing/status', '/api/v1/billing/verify', '/api/v1/billing/allowance', '/api/v1/billing/receipts'];
 const isAccountCommerceRoute = (path) => exports.ACCOUNT_COMMERCE_PATHS.includes(path);
 exports.isAccountCommerceRoute = isAccountCommerceRoute;
 function billing(deps) {
@@ -30,6 +30,7 @@ async function refreshAccountAllowance(deps, authority) {
                 throw Error('ALLOWANCE_RENEWAL_EVIDENCE_REQUIRED');
             return undefined;
         }
+        deps.sales?.record(p.account.kind === 'signed_in' ? p.account.identity.accountId : '', s);
         deps.allowances.reconcilePaid(p, s, s.allowancePeriodKey);
         return undefined;
     }, deps.now);
@@ -54,11 +55,24 @@ function createAccountBillingRoutes(deps) {
         try {
             const session = req.headers['x-verory-account-session'], token = req.headers['x-verory-firebase-token'];
             if (typeof session !== 'string' || typeof token !== 'string' || token.length > 8192)
-                throw Error('ACCOUNT_REQUIRED');
+                throw new gatewayError_1.GatewayError('AUTH_REQUIRED');
             authority = await Promise.race([deps.accounts.authenticate(req.headers.authorization, session, token, controller.signal), timeout]);
             const captured = authority;
             if (!configured && req.url === '/api/v1/billing/verify')
                 throw Error('BILLING_UNAVAILABLE');
+            if (req.url === '/api/v1/billing/receipts') {
+                if (req.method !== 'GET' || !deps.sales)
+                    throw Error('BILLING_UNAVAILABLE');
+                captured.assertCurrent();
+                deps.participation.assertActive(captured.principal);
+                if (captured.principal.account.kind !== 'signed_in')
+                    throw Error('ACCOUNT_REQUIRED');
+                const receipts = deps.sales.list(captured.principal.account.identity.accountId);
+                captured.assertCurrent();
+                res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+                res.end(JSON.stringify({ receipts }));
+                return;
+            }
             captured.assertCurrent();
             deps.participation.assertActive(captured.principal);
             deps.allowances.enroll(captured.principal);
@@ -71,6 +85,7 @@ function createAccountBillingRoutes(deps) {
                         throw Error('ALLOWANCE_RENEWAL_EVIDENCE_REQUIRED');
                     return undefined;
                 }
+                deps.sales?.record(p.account.kind === 'signed_in' ? p.account.identity.accountId : '', s);
                 deps.allowances.reconcilePaid(p, s, s.allowancePeriodKey);
                 return undefined;
             }, deps.now);
