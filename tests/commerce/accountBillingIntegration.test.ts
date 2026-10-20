@@ -143,3 +143,16 @@ test('receipt journal commits before paid grant and ack; failed storage cannot r
  const stripped={...headers};delete stripped['X-Verory-Firebase-Token'];expect((await fetch(base+'/api/v1/billing/receipts',{headers:stripped})).status).toBe(401);
  const readAgain=await read();expect(await readAgain.json()).toEqual(receipt);
 });
+
+
+test('a short test subscription expiring inside the free window keeps account status readable without a new free grant',async()=>{
+ const expires=now+1000;
+ publisher.getSubscription.mockImplementation(async()=>{const raw=playResponse(providerState);raw.lineItems[0].productId=policy.products[0].productId;raw.lineItems[0].offerDetails.basePlanId=policy.products[0].basePlanId;raw.externalAccountIdentifiers.obfuscatedExternalAccountId=binding;raw.lineItems[0].expiryTime=new Date(expires).toISOString();raw.lineItems[0].latestSuccessfulOrderId=order;return raw;});
+ expect((await purchase()).status).toBe(200);expect(await (await allowance()).json()).toMatchObject({plan:'paid',remaining:33});
+ now=expires;providerState='SUBSCRIPTION_STATE_EXPIRED';verify.mockClear();
+ const response=await allowance();expect(response.status).toBe(200);
+ expect(await response.json()).toMatchObject({plan:'free',total:3,remaining:0,exhausted:true});
+ expect(verify.mock.calls.length).toBeLessThanOrEqual(4);
+ expect(await (await allowance()).json()).toMatchObject({remaining:0,exhausted:true});
+ expect(()=>ledger.reserve(issued.principal,'expired-must-not-dispatch','e'.repeat(64))).toThrow('ALLOWANCE_EXHAUSTED');
+});

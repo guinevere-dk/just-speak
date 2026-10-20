@@ -179,3 +179,28 @@ test('verified email/password principal preserves its real provider and requires
   revalidate.mockResolvedValue(false);
   await expect(service.verify(user, token)).rejects.toThrow('ACCOUNT_REQUIRED');
 });
+
+
+test('status verifies the account around external work without repeating remote checks between synchronous guards',async()=>{
+ const {service,revalidate,publisher}=setup();await service.verify(principal(),token);
+ publisher.getSubscription.mockResolvedValue({...playResponse(),acknowledgementState:'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'});
+ revalidate.mockClear();publisher.getSubscription.mockClear();
+ expect((await service.status(principal())).subscriptions[0].eligible).toBe(true);
+ expect(publisher.getSubscription).toHaveBeenCalledTimes(1);expect(revalidate.mock.calls.length).toBeLessThanOrEqual(3);
+ revalidate.mockResolvedValue(false);await expect(service.status(principal())).rejects.toThrow('ACCOUNT_REQUIRED');
+});
+
+test('provider-side account revocation while a subscription read is pending prevents publication',async()=>{
+ const {service,revalidate,publisher,deliver}=setup(),pending=deferred<unknown>();
+ publisher.getSubscription.mockImplementation(async()=>pending.promise);
+ const work=service.verify(principal(),token);await new Promise(resolve=>setImmediate(resolve));
+ revalidate.mockResolvedValue(false);pending.resolve(playResponse());
+ await expect(work).rejects.toThrow('ACCOUNT_REQUIRED');expect(deliver).not.toHaveBeenCalled();expect(publisher.acknowledgeSubscription).not.toHaveBeenCalled();
+});
+
+
+test('a failed acknowledgement still rechecks provider revocation before returning rights',async()=>{
+ const {service,revalidate,publisher}=setup();
+ publisher.acknowledgeSubscription.mockImplementation(async()=>{revalidate.mockResolvedValue(false);throw Error('SYNTHETIC_ACK_FAILURE');});
+ await expect(service.verify(principal(),token)).rejects.toThrow('ACCOUNT_REQUIRED');
+});

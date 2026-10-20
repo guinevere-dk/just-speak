@@ -78,7 +78,7 @@ test('an uncertain outstanding job blocks upgrade; only definite undispatched re
 });
 test('expired paid period cannot add free answers in an overlapping anniversary window',()=>{
   const s=open();s.enroll(p());s.reconcilePaid(p(),paid(),'renewal-1');now+=86400000;
-  expect(()=>s.status(p())).toThrow('ALLOWANCE_RENEWAL_REQUIRED');now=Date.UTC(2026,1,28,12);expect(s.status(p()).remaining).toBe(3);
+  expect(s.status(p())).toMatchObject({plan:'free',total:3,remaining:0,exhausted:true,renewsAtMs:Date.UTC(2026,1,28,12)});expect(()=>s.reserve(p(),'expired-no-new-grant',hash)).toThrow('ALLOWANCE_EXHAUSTED');expect(open().status(p()).remaining).toBe(0);now=Date.UTC(2026,1,28,12);expect(s.status(p()).remaining).toBe(3);
 });
 test('resubscription includes free usage after the prior paid period ended instead of adding 33 on top',()=>{
   const s=open();s.enroll(p());spend(s,1);s.reconcilePaid(p(),paid(),'renewal-1');
@@ -107,4 +107,16 @@ test('altered v1 schema is rejected without migrating or changing its rows',()=>
 test('exhaustion copy shows balance, renewal timezone and no automatic extra charge',()=>{
   const copy=allowanceCopy({plan:'free',total:3,remaining:0,renewsAtMs:now,exhausted:true});
   expect(copy.balance).toContain('0/3');expect(copy.renewal).toContain('UTC');expect(copy.notice).toContain('추가 결제는 자동으로 진행되지 않아요');
+});
+
+
+test('expired upgrade cannot spend credits left in the original free row',()=>{
+  const s=open();s.enroll(p());spend(s,1);
+  expect(s.status(p()).remaining).toBe(2);s.reconcilePaid(p(),paid(),'short-upgrade');
+  now+=86400000;expect(s.status(p())).toMatchObject({plan:'free',remaining:0});
+  const reopened=open();expect(()=>reopened.reserve(p(),'old-free-credit',hash)).toThrow('ALLOWANCE_EXHAUSTED');
+  expect(reopened.reserve(p(),'job-1',hash)).toMatchObject({kind:'replay',state:'committed'});
+  const db=new Database(join(root,'allowances.sqlite'),{readonly:true});
+  expect(db.prepare("SELECT available FROM allowance_periods WHERE plan='free'").get()).toEqual({available:2});db.close();
+  now=Date.UTC(2026,1,28,12);expect(reopened.status(p()).remaining).toBe(3);
 });

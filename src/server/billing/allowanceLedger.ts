@@ -101,7 +101,11 @@ export class SqliteAllowanceLedger {
     if(paid){if(!paid.eligible||paid.verified_at===null||paid.verified_at>n||n-paid.verified_at>30_000)throw Error('ALLOWANCE_REVERIFY_REQUIRED');return paid;}
     const free=freeAllowancePeriod(owner.enrolled_at,n);
     const overlap=this.db.prepare("SELECT MAX(expires_at) expiry FROM allowance_periods WHERE account_id=? AND plan='paid' AND expires_at>?").get(account,free.startsAtMs) as {expiry:number|null};
-    if(overlap.expiry!==null)throw Error('ALLOWANCE_RENEWAL_REQUIRED');
+    if(overlap.expiry!==null)return {account_id:account,period_id:free.periodId,plan:'free',total:3,available:0,
+      starts_at:free.startsAtMs,expires_at:free.expiresAtMs,purchase_ref:null,verified_at:null,eligible:1};
+    // A paid period already included this window's free uses. Expose exhaustion
+    // without a new grant or a login-blocking exception. No row is inserted or
+    // changed for that exhausted view; reserve still fails with zero available.
     this.db.prepare('INSERT OR IGNORE INTO allowance_periods VALUES(?,?,?,?,?,?,?,?,?,?)').run(account,free.periodId,'free',3,3,free.startsAtMs,free.expiresAtMs,null,null,1);
     return this.row(account,free.periodId)!;
   }
@@ -140,6 +144,7 @@ export class SqliteAllowanceLedger {
       const account=this.account(p),old=this.job(account,jobId);
       if(old){if(old.fingerprint!==fingerprint)throw Error('IDEMPOTENCY_CONFLICT');return {kind:'replay' as const,state:old.state,resultId:old.result_id};}
       const r=this.current(account);
+      if(r.available===0)throw Error('ALLOWANCE_EXHAUSTED');
       if(this.db.prepare('UPDATE allowance_periods SET available=available-1 WHERE account_id=? AND period_id=? AND available>0').run(account,r.period_id).changes!==1)throw Error('ALLOWANCE_EXHAUSTED');
       this.db.prepare('INSERT INTO allowance_jobs VALUES(?,?,?,?,?,?,?,?)').run(account,jobId,r.period_id,fingerprint,this.owner(account).revision,'reserved',null,null);
       return {kind:'admitted' as const,state:'reserved' as const,resultId:null};
