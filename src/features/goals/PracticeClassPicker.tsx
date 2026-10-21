@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState, findNodeHandle, Modal, PanResponder, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, AppState, findNodeHandle, GestureResponderEvent, Modal, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PRACTICE_CLASSES, PracticeClassId } from '../../domain/practiceGoal';
 import { ActionButton, Icon } from '../../ui/primitives';
@@ -12,6 +12,7 @@ export function PracticeClassPicker() {
   const [reducedMotion, setReducedMotion] = useState(true);
   const offset = useRef(new Animated.Value(0)).current, animating = useRef(false), saveLock = useRef(false), epoch = useRef(0);
   const visible=useRef(false),mounted=useRef(true);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const trigger = useRef<React.ElementRef<typeof TouchableOpacity>>(null), title = useRef<Text>(null);
   const { width, height, fontScale } = useWindowDimensions(), insets = useSafeAreaInsets();
   const cardWidth = Math.max(160, Math.min(248, width - insets.left - insets.right - 88));
@@ -34,10 +35,19 @@ export function PracticeClassPicker() {
       Animated.spring(offset, { toValue: 0, damping: 24, stiffness: 240, mass: 0.8, useNativeDriver: true }).start(() => { if (ticket === epoch.current) animating.current = false; });
     });
   };
-  const gestures = useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponder: (_event, state) => !busy && !animating.current && Math.abs(state.dx) > 12 && Math.abs(state.dx) > Math.abs(state.dy) * 1.5,
-    onPanResponderRelease: (_event, state) => { if (Math.abs(state.dx) > 48 || Math.abs(state.vx) > 0.6) move(state.dx < 0 ? 1 : -1); },
-  }), [open, busy, reducedMotion, cardWidth]);
+  const gestures = {
+    onTouchStart: (event: GestureResponderEvent) => {
+      const { pageX, pageY, touches } = event.nativeEvent;
+      swipeStart.current = touches.length === 1 ? { x: pageX, y: pageY } : null;
+    },
+    onTouchEnd: (event: GestureResponderEvent) => {
+      const start = swipeStart.current; swipeStart.current = null;
+      if (!start) return;
+      const dx = event.nativeEvent.pageX - start.x, dy = event.nativeEvent.pageY - start.y;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
+    },
+    onTouchCancel: () => { swipeStart.current = null; },
+  };
   const focus = (target: Parameters<typeof findNodeHandle>[0]) => { const node = target && findNodeHandle(target); if (node) AccessibilityInfo.setAccessibilityFocus(node); };
   const save = async () => {
     if (!visible.current || saveLock.current || animating.current) return;
@@ -63,7 +73,7 @@ export function PracticeClassPicker() {
       <View testID="practice-class-modal" accessibilityViewIsModal style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }}>
         <TouchableOpacity testID="practice-class-dismiss" accessible={false} importantForAccessibility="no" disabled={busy} onPress={close}
           style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} />
-        <View testID="practice-class-deck" style={{ width: cardWidth, height: cardHeight, marginLeft: 16 }} {...gestures.panHandlers}>
+        <View testID="practice-class-deck" style={{ width: cardWidth, height: cardHeight, marginLeft: 16 }} {...gestures}>
           {[3, 2, 1].map(depth => <View key={depth} testID={`practice-class-back-${depth}`} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants"
             style={[styles.card, { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: depth === 2 ? colors.soft : colors.surfaceSubtle,
               transform: [{ translateX: -depth * 7 }, { translateY: depth * 5 }, { rotate: `${-depth * (fontScale > 1.3 ? 1.5 : 3)}deg` }, { scale: 1 - depth * 0.015 }] }]}>
@@ -76,7 +86,7 @@ export function PracticeClassPicker() {
               <Text ref={title} testID="practice-class-name" accessibilityRole="header" style={{ fontSize: 26, lineHeight: 34, fontWeight: '700', letterSpacing: -1, color: colors.ink, flex: 1 }}>{item.name}</Text>
               <TouchableOpacity testID="practice-class-close" accessibilityRole="button" accessibilityLabel="반 선택 닫기" disabled={busy} onPress={close} style={styles.nav}><Icon name="x" size={18} color={colors.muted} /></TouchableOpacity>
             </View>
-            <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12, gap: 18 }}>
+            <ScrollView {...gestures} style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12, gap: 18 }}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, paddingVertical: 15, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.lineSubtle }}>
                 <View style={{ gap: 4 }}><Text style={type.caption}>녹음 시간</Text><Text style={styles.metric}>1분 30초</Text></View>
                 <View style={{ gap: 4 }}><Text style={type.caption}>목표 문장</Text><Text style={styles.metric}>{item.sentences}문장</Text></View>

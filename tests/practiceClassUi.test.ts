@@ -37,9 +37,9 @@ test('the deck opens on the saved class, shows three back cards, and browsing/cl
 });
 test('horizontal swipe changes one card, vertical movement belongs to scrolling, and all four classes are available', () => {
   open(); const deck = id('practice-class-deck').props;
-  expect(deck.onMoveShouldSetPanResponder({}, { dx: 15, dy: 50 })).toBe(false);
-  expect(deck.onMoveShouldSetPanResponder({}, { dx: 60, dy: 5 })).toBe(true);
-  deck.onPanResponderRelease({}, { dx: -75, vx: -1 }); draw(); expect(id('practice-class-name').props.children).toBe('중급반');
+  const touch = (pageX: number, pageY: number) => ({ nativeEvent: { pageX, pageY, touches: [{}] } });
+  deck.onTouchStart(touch(100, 100)); deck.onTouchEnd(touch(115, 150)); draw(); expect(id('practice-class-name').props.children).toBe('초급반');
+  deck.onTouchStart(touch(100, 100)); deck.onTouchEnd(touch(25, 105)); deck.onTouchEnd(touch(25, 105)); draw(); expect(id('practice-class-name').props.children).toBe('중급반');
   id('practice-class-next').props.onPress(); draw(); expect(id('practice-class-name').props.children).toBe('고급반');
   id('practice-class-next').props.onPress(); draw(); expect(id('practice-class-name').props.children).toBe('기초반');
 });

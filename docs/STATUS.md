@@ -2,7 +2,13 @@
 
 첨부한 카드 패의 겹침을 참고해 반 선택의 바텀시트·제목 영역·어두운 배경을 없앴다. 기존 화면 위에 최대 너비248의 작은 세로 카드와 뒤의 세 장만 보이며, 뒷장은 왼쪽으로 각도와 간격을 달리해 펼친다. 흑백 테마를 유지하고 닫기·이전/다음·점 표시·선택 버튼을 앞 카드 안에 넣었다. 바깥 터치는 저장 없이 닫고, 저장 중 바깥 터치도 닫기를 막는다. 큰 글자는 카드 높이를 늘리고 목표 본문만 스크롤하며 선택 버튼은 본문 밖에 유지한다.
 
-검증: TypeScript PASS, 반 선택/목표 관련2묶음12개 PASS, diff 공백 검사 PASS. 저장 중 닫기 차단·바깥 취소 뒤 오래된 저장 콜백 무효화·가로 넘김·큰 글자 스크롤 구조를 확인했다. 실제 컴포넌트 기반 합성 HTML을 갱신했으며 Android 실기기·시각 캡처 검증은 수행하지 않았다. 검증 자료: 대화 작업공간 `artifacts/practice-class-floating-20261022/{focused-tests.json,ui-preview.html}`.
+추가 검증에서 실제 Android 본문 위 가로 스와이프가 동작하지 않는 것을 발견했다. ScrollView의 네이티브 터치 처리로 부모 PanResponder에 이동이 전달되지 않아, 카드/본문의 터치 시작·종료 좌표로 충분한 가로 이동만 처리하도록 수정했다. 본문·카드에 종료 이벤트가 중복 전달돼도 한 번만 이동하고 세로 스크롤은 유지한다. 기존 DEV 계정 미리보기에 실제 목표 Provider와 선택기를 연결해 인증/외부 호출 없이 활성 DEV 게스트 보관함에서 점검 가능하게 했다.
+
+최종 관련 검증: TypeScript PASS, 카드/목표·프로필·탭·SQLite·DEV 경계6묶음94개 PASS. 읽기 전용 JustSpeakQa07D의 별도 com.justspeak.app.dev에서 실제21항목 PASS: 양방향 본문 스와이프, 네 반 순환, 바깥 취소 후 미저장, 명시 저장, Android Back, 프로세스 재시작 후 선택 유지, 320dp/글자180%의 본문 스크롤·선택/닫기 버튼 표시와 동작. 360dp 및 320dp/글자180%의 실제 Android 캡처를 검토했다. 개인 휴대폰은 사용하지 않았고 QA AVD는 읽기 전용으로 종료해 변경을 원본에 저장하지 않았다.
+
+전체 회귀 검사는 첫 워커2개 실행에서 OOM/프로세스 생성 실패/SQLite I/O 오류로 중단되어 통과 근거에서 제외했다. 메모리 상한을 둔 단일 프로세스를24묶음마다 재생성해 전체224묶음을 실행한 최종 결과는2497 PASS/2 skip/1 FAIL이다. 실패는 기존 learningTransferBackupOnly의12MiB 백업 복원 중 Node heap 증가128MiB 미만 측정1건이다. 단독 프로세스/명시 GC 기준점에서도 재현됐고, 이번 수정 전 커밋b3e69f1을 별도 사본에서 같은 조건으로 실행해 같은 측정 실패를 확인했다(나머지6개 백업 검사 PASS). 이 기존 실패를 숨기거나 한도를 완화하지 않았으며 전체 PASS로 주장하지 않는다. 비교 사본의 scratch 출력 폴더 누락으로 실행되지 않은 첫 시도는 근거에서 제외했다. 생성한 비교 사본·node_modules 연결은 정리했고 ZIP과 결과는 보존했다.
+
+Expo check/doctor는 기존 expo57.0.23/asset57.0.17/sqlite57.0.3과 권장57.0.31/57.0.20/57.0.4 차이 및 native/app.json 동기화 안내(19/21)를 보고했다. 의존성은 변경하지 않았다. 검증 자료: 대화 작업공간 `artifacts/practice-class-floating-20261022/{validation-summary.json,final-tests.json,android-checks.json,android-360-class2.png,android-320-font180-top.png,android-320-font180-scrolled.png,batched-summary.json,backup-isolated-tests.json,baseline-backup-tests.json,ui-preview.html}`.
 
 ## 연습 목표 반 선택·카드 UI — 2026-10-21 (별도 브랜치, 미배포)
 
