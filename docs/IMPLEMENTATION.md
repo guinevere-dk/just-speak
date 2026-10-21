@@ -6,6 +6,9 @@
 
 기존71~75의 화면은 서버 설정만으로 변경되지 않아76 설치가 한 번 필요하다. 새 정책/레이아웃은76부터 적용하며 이후 실제 제공되는 중요 업데이트에서 필수 팝업을 확인한다. 전체 검증·서명 빌드·내부 배포 결과는 대화 작업공간 artifacts/required-update-20261021을 따른다. 기존 Alpha와 심사 제출은 이번 내부 수정에서 바꾸지 않는다. 메일 문구 변경 보류 유지.
 
+
+검증·배포 완료: TypeScript·Expo 의존성 검사 PASS, 전체216묶음2436 PASS/2 skip/0 fail. Expo Doctor는 기존 native/app.json 동기화 안내1건(20/21)이며 실제 컴파일된 버전·브랜드·아이콘30개·앱 소스199개·기존 서명·권한 유지 검증을 통과했다. 로컬 오프라인 서명 빌드76의 SHA-256은 a35deb8b1e7add1b9c4b806941609494e42e0a66199ac05aada4e547ad0e88b8이다. 소스88f183e2a1e6c75930f624aa3350f499c34cc5e5를 push했고, 내부 트랙 release48에서 2026-10-21 11:56 KST 내부 테스터에게 제공됨을 확인했다. Alpha/심사는 변경하지 않았다. Render 환경변수는 기존 서비스에서 VERORY_UPDATE_IMPORTANT_VERSION_CODE=76, VERORY_UPDATE_NOTIFY_ALL=1 두 키만 merge했다. 자동 시작된 dep-dbc2irlg1s2s73bjv68g이 기존 서버3ac9411로 Live이며 공개 정책·health·readiness 모두200이다. 실제 기기의 새 필수 팝업·설치는 아직 검증하지 않았고76 설치 후 이후 중요 버전으로 확인해야 한다. 출시 증거·검증 결과는 artifacts/required-update-20261021/internal-release.png, release-result.json, validation-summary.json, candidate-verification.json, live-verification.json에 저장했다.
+
 ## 중요 업데이트 자동 안내 테스트 활성화 — 2026-10-21
 
 사용자가 빌드71에서 자동 업데이트 안내를 테스트하겠다고 요청해 승인된 기존 Render 서비스 srv-db9j7ndg1s2s738ts8mg의 VERORY_UPDATE_IMPORTANT_VERSION_CODE만 merge 방식으로 68→75 변경했다. notifyAll=false를 유지한다. 환경변수 업데이트가 배포 dep-dbc1q3vavr4c73ei5hv0을 자동 시작했고 같은 서버 커밋 3ac941105788e5cc3522ae9124687d7403d98a63으로 Live를 확인했다. /health·/readiness·공개 업데이트 정책 모두200, 실제 policy={version:1,importantVersionCode:75,notifyAll:false}. 기존 업데이트/공개 경로 테스트2묶음10개 PASS.
