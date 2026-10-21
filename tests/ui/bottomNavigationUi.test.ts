@@ -1,5 +1,6 @@
 const mockUpdateInstall=jest.fn(async()=>{});
-jest.mock('../../src/features/settings/AppUpdateSection',()=>({useAppUpdates:()=>({state:{phase:'idle',notify:false},service:{update:mockUpdateInstall,check:jest.fn(async()=>{})}}),AppUpdateNotice:'AppUpdateNotice'}));
+const mockUpdateBeginUse=jest.fn();
+jest.mock('../../src/features/settings/AppUpdateSection',()=>({useAppUpdates:()=>({state:{phase:'idle',notify:false},service:{update:mockUpdateInstall,beginUse:mockUpdateBeginUse,check:jest.fn(async()=>{})}}),AppUpdateNotice:'AppUpdateNotice'}));
 jest.mock('../../src/features/story/SubmissionRecoveryPanel',()=>({SubmissionRecoveryPanel:'SubmissionRecoveryPanel'}));
 import React from 'react';
 import App,{AppContent} from '../../AppMain';
@@ -143,3 +144,8 @@ test('normal App wraps its retained four-tab content in one root safe window, wi
  type('InitialStoryScreen').props.registerLeaveGuard(async()=>true);type('AppUpdateNotice').props.onUpdate();await settle();expect(mockUpdateInstall).toHaveBeenCalledTimes(1);
  mockUpdateInstall.mockClear();mockCursor=0;tree=AppContent({accountExperience:{state:{busy:true}} as any});type('AppUpdateNotice').props.onUpdate();await settle();expect(mockUpdateInstall).not.toHaveBeenCalled();
  });
+
+
+test('the first content interaction closes the late startup-notification window',()=>{
+ render();tree.props.onTouchStart();expect(mockUpdateBeginUse).toHaveBeenCalledTimes(1);
+});

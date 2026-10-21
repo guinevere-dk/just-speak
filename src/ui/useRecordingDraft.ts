@@ -6,6 +6,7 @@ import { AudioAsset } from '../domain/types';
 import { AudioService } from '../services/audioService';
 import { FileStorageService } from '../services/fileStorage';
 import { RecordingDraft, RegisterLeaveGuard } from '../services/recordingDraft';
+import {trackUpdateRecording} from '../services/updateRecordingGuard';
 
 export function confirmRecordingLeave(): Promise<boolean> {
   return new Promise(resolve => Alert.alert('녹음을 멈추고 이동할까요?', '이동하면 저장하지 않은 녹음은 기록에 추가되지 않아요.', [
@@ -22,6 +23,7 @@ export function useRecordingDraft(category: AudioAsset['category'], active: bool
     draftRef.current = new RecordingDraft(port,session?async()=>{}:FileStorageService.deleteFileSafe,category);
   }
   const draft = draftRef.current;
+  useEffect(()=>trackUpdateRecording(draft),[draft]);
   const state = useSyncExternalStore(draft.subscribe, draft.snapshot);
   const current = useRef({ blocked, scriptVisible }); current.current = { blocked, scriptVisible };
   useEffect(() => {

@@ -1,15 +1,18 @@
-import React,{useEffect,useRef,useState} from 'react';
-import {AppState,Text,TouchableOpacity,View} from 'react-native';
+import React,{useEffect,useRef,useState,useSyncExternalStore} from 'react';
+import {AppState,Modal,ScrollView,Text,View} from 'react-native';
 import {AppUpdateService,nativeAppUpdatePort} from '../../services/appUpdateService';
+import {subscribeUpdateRecording,updateRecordingBlocked} from '../../services/updateRecordingGuard';
 import {getAppBuildInfo} from '../../config/appVersion';
 import {ActionButton,ui} from '../../ui/primitives';
+import {colors,radius,space} from '../../ui/theme';
+import {SafeAreaView} from 'react-native-safe-area-context';
 export function useAppUpdates(){
  const reference=useRef<AppUpdateService|null>(null);
  if(!reference.current)reference.current=new AppUpdateService(nativeAppUpdatePort(),getAppBuildInfo().buildNumber);
  const service=reference.current;
  const [state,setState]=useState(service.snapshot());
  useEffect(()=>{const off=service.subscribe(()=>setState(service.snapshot()));void service.check();let previous=AppState?.currentState;
-  const listener=AppState?.addEventListener('change',next=>{if(next==='active'&&previous!=='active')void service.check();previous=next;});
+  const listener=AppState?.addEventListener('change',next=>{if(next==='active'&&previous!=='active'&&service.snapshot().presentation==='required')void service.check();previous=next;});
   return()=>{off();listener?.remove();service.close();};
  },[service]);return {service,state};
 }
@@ -20,18 +23,37 @@ export function AppUpdateSection({updates,onUpdate}:{updates:AppUpdates;onUpdate
   <ActionButton testID="app-update-check" label="업데이트 확인" busy={state.phase==='checking'} disabled={busy} variant="secondary" onPress={()=>void service.check(true)}/>
   {available?<ActionButton testID="app-update-install" label={state.info?.downloaded?'업데이트 후 다시 시작':'업데이트'} busy={state.phase==='updating'} disabled={busy} onPress={onUpdate}/>:null}
   {state.message?<Text accessibilityLiveRegion="polite" style={ui.muted}>{state.message}</Text>:null}
-  {state.phase==='error'||state.phase==='unavailable'?<ActionButton label="Play 스토어 열기" variant="quiet" onPress={()=>void service.openStore()}/>:null}
+  {state.phase==='error'||state.phase==='unavailable'?<ActionButton label="Play 스토어 열기" variant="secondary" onPress={()=>void service.openStore()}/>:null}
  </View>;
 }
-/** A small inline notice never steals microphone focus or restarts unfinished work. */
+/** An important Play-offered update gates use until installed. An in-flight
+ * recording (including its unsaved result), feedback or purchase finishes first. */
 export function AppUpdateNotice({updates,onUpdate,blocked}:{updates:AppUpdates;onUpdate:()=>void;blocked:boolean}){
- const {state}=updates;if(!state.notify)return null;
+ const {service,state}=updates;
+ const recording=useSyncExternalStore(subscribeUpdateRecording,updateRecordingBlocked);
+ const busy=state.phase==='checking'||state.phase==='updating';
+ if(!state.notify||!state.presentation)return null;
+ if(state.important&&state.presentation==='required'){
+  if(blocked||recording)return null;
+  return <Modal testID="app-update-required" visible transparent animationType="fade" onRequestClose={()=>{}}>
+   <SafeAreaView style={{flex:1,justifyContent:'center',padding:space.xl,backgroundColor:'rgba(0,0,0,0.4)'}}>
+    <View accessibilityViewIsModal style={{maxHeight:'90%',width:'100%',maxWidth:480,alignSelf:'center',backgroundColor:colors.surface,borderRadius:radius.lg}}>
+     <ScrollView contentContainerStyle={{padding:space.xl,gap:space.lg}}>
+      <Text accessibilityRole="header" style={ui.heading}>중요한 업데이트가 있어요</Text>
+      <Text style={ui.body}>업데이트 후 매일 오픽을 이용할 수 있어요.</Text>
+      {state.message?<Text testID="app-update-required-message" accessibilityLiveRegion="polite" style={ui.muted}>{state.message}</Text>:null}
+      <ActionButton testID="app-update-required-install" label={state.info?.downloaded?'업데이트 후 다시 시작':'지금 업데이트'} busy={busy} disabled={busy} onPress={onUpdate}/>
+      {state.phase==='error'||state.message?<ActionButton testID="app-update-required-store" label="Play 스토어에서 업데이트" variant="secondary" disabled={busy} onPress={()=>void service.openStore()}/>:null}
+     </ScrollView>
+    </View>
+   </SafeAreaView>
+  </Modal>;
+ }
  return <View style={[ui.section,{paddingVertical:0,paddingHorizontal:16}]} testID="app-update-notice">
-  <View style={{flexDirection:'row',alignItems:'center',gap:12,minHeight:48}}>
-   <Text style={[ui.muted,{flex:1}]}>{state.info?.inProgress?'진행 중인 업데이트가 있어요.':state.important?'중요한 업데이트가 있어요.':'새 업데이트가 있어요.'}</Text>
-   <TouchableOpacity accessibilityRole="button" accessibilityLabel="앱 업데이트" accessibilityState={{disabled:blocked||state.phase==='updating'}} testID="app-update-notice-install" disabled={blocked||state.phase==='checking'||state.phase==='updating'} onPress={onUpdate} style={{minHeight:48,justifyContent:'center'}}><Text style={ui.body}>{state.phase==='updating'?'진행 중':'업데이트'}</Text></TouchableOpacity>
+  <View style={{flexDirection:'row',alignItems:'center',gap:space.md,minHeight:48}}>
+   <Text style={[ui.muted,{flex:1}]}>{state.info?.inProgress?'진행 중인 업데이트가 있어요.':'새 업데이트가 있어요.'}</Text>
+   <ActionButton testID="app-update-notice-install" label="업데이트" variant="secondary" busy={state.phase==='updating'} disabled={blocked||recording||busy} onPress={onUpdate}/>
   </View>
   {state.message?<Text style={ui.muted}>{state.message}</Text>:null}
  </View>;
 }
-

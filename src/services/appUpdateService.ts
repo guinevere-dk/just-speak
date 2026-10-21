@@ -1,7 +1,7 @@
 import {AppUpdatePolicy,DEFAULT_UPDATE_POLICY,parseUpdatePolicy,APP_UPDATE_POLICY_PATH} from '../config/appUpdate';
 import {ACCOUNT_VERIFICATION_ORIGIN} from '../config/accountVerificationClient';
 export type PlayUpdateInfo={available:boolean;versionCode:number;priority:number;inProgress:boolean;downloaded:boolean;immediateAllowed:boolean};
-export type UpdateState={phase:'idle'|'checking'|'ready'|'unavailable'|'error'|'updating';info:PlayUpdateInfo|null;important:boolean;notify:boolean;message:string|null};
+export type UpdateState={phase:'idle'|'checking'|'ready'|'unavailable'|'error'|'updating';info:PlayUpdateInfo|null;important:boolean;notify:boolean;message:string|null;presentation:'required'|'notice'|null};
 export interface PlayUpdatePort{check():Promise<unknown>;start():Promise<string>;complete():Promise<unknown>;openStore():Promise<unknown>}
 export function parsePlayUpdateInfo(value:unknown):PlayUpdateInfo{
  const v=value as PlayUpdateInfo;
@@ -10,7 +10,8 @@ export function parsePlayUpdateInfo(value:unknown):PlayUpdateInfo{
 }
 export function updateOffer(info:PlayUpdateInfo,installed:number,policy:AppUpdatePolicy){
  const available=info.available&&info.versionCode>installed;
- const important=available&&(info.priority>=4||(policy.importantVersionCode>installed&&policy.importantVersionCode<=info.versionCode));
+ const offered=(info.available||info.inProgress||info.downloaded)&&info.versionCode>installed;
+ const important=offered&&(info.priority>=4||(policy.importantVersionCode>installed&&policy.importantVersionCode<=info.versionCode));
  return {available,important,notify:info.inProgress||info.downloaded||(available&&(important||policy.notifyAll))};
 }
 export async function fetchUpdatePolicy():Promise<AppUpdatePolicy>{
@@ -21,24 +22,34 @@ export async function fetchUpdatePolicy():Promise<AppUpdatePolicy>{
 }
 /** Quiet, single-flight availability reads. No AI calls, authentication or quota refresh. */
 export class AppUpdateService{
- private state:UpdateState={phase:'idle',info:null,important:false,notify:false,message:null};
+ private state:UpdateState={phase:'idle',info:null,important:false,notify:false,message:null,presentation:null};
  private listeners=new Set<()=>void>();private checkFlight:Promise<void>|null=null;private actionFlight:Promise<void>|null=null;
+ private launchWindow=true;private launchCheckStarted=false;
+ private lastPolicy:AppUpdatePolicy=DEFAULT_UPDATE_POLICY;
  private lastCheck=-Infinity;private closed=false;private generation=0;
  constructor(private port:PlayUpdatePort|null,private installed:number,private policy:()=>Promise<AppUpdatePolicy>=fetchUpdatePolicy,private now=Date.now){}
  snapshot=()=>this.state;
  subscribe=(fn:()=>void)=>{this.listeners.add(fn);return()=>{this.listeners.delete(fn);};};
  private set(patch:Partial<UpdateState>){if(this.closed)return;this.state={...this.state,...patch};this.listeners.forEach(fn=>fn());}
+ /** A late launch result must not interrupt a learner who already started using the app. */
+ beginUse(){this.launchWindow=false;}
+ private presentation(offer:{important:boolean;notify:boolean},atLaunch=false):UpdateState['presentation']{
+  if(!offer.notify)return null;
+  const desired=offer.important?'required':'notice';
+  return atLaunch&&this.launchWindow?desired:this.state.presentation===desired?desired:null;
+ }
  async check(manual=false):Promise<void>{
   if(this.closed||this.actionFlight)return;if(this.checkFlight)return this.checkFlight;
-  if(!manual&&this.now()-this.lastCheck<10*60*1000)return;
+  if(!manual&&!this.state.important&&this.now()-this.lastCheck<10*60*1000)return;
   if(!this.port){if(manual)this.set({phase:'unavailable',message:'Play 스토어에서 확인해 주세요.'});return;}
+  const atLaunch=!manual&&!this.launchCheckStarted;this.launchCheckStarted=true;
   this.lastCheck=this.now();const generation=this.generation;
   if(manual)this.set({phase:'checking',message:null});
   const work=(async()=>{try{
-   const [raw,policy]=await Promise.all([this.port!.check(),this.policy().catch(()=>DEFAULT_UPDATE_POLICY)]);
-   if(this.closed||generation!==this.generation)return;const info=parsePlayUpdateInfo(raw),offer=updateOffer(info,this.installed,policy);
-   this.set({phase:'ready',info,important:offer.important,notify:offer.notify,message:manual&&!offer.available&&!info.inProgress&&!info.downloaded?'현재 이용 가능한 최신 버전이에요.':null});
-  }catch{if(generation===this.generation)this.set({phase:'error',info:null,important:false,notify:false,message:manual?'업데이트를 확인하지 못했어요.':null});}})();
+   const [raw,policy]=await Promise.all([this.port!.check(),this.policy().then(parseUpdatePolicy).catch(()=>this.lastPolicy)]);
+   if(this.closed||generation!==this.generation)return;const info=parsePlayUpdateInfo(raw),offer=updateOffer(info,this.installed,policy);this.lastPolicy=policy;
+   this.set({phase:'ready',info,important:offer.important,notify:offer.notify,presentation:this.presentation(offer,atLaunch),message:manual&&!offer.available&&!info.inProgress&&!info.downloaded?'현재 이용 가능한 최신 버전이에요.':null});
+  }catch{if(generation===this.generation)this.set(this.state.important?{phase:'error',message:'업데이트를 확인하지 못했어요. 다시 시도해 주세요.'}:{phase:'error',info:null,important:false,notify:false,presentation:null,message:manual?'업데이트를 확인하지 못했어요.':null});}})();
   this.checkFlight=work;try{await work;}finally{if(this.checkFlight===work)this.checkFlight=null;}
  }
  async update():Promise<void>{
@@ -48,6 +59,9 @@ export class AppUpdateService{
   const work=(async()=>{try{
    // Refresh one-use Play data. Never restart from a stale availability response.
    const info=parsePlayUpdateInfo(await this.port!.check());if(this.closed)return;
+   const offer=updateOffer(info,this.installed,this.lastPolicy);
+   if(!(info.available||info.inProgress||info.downloaded)||info.versionCode<=this.installed){this.set({info,important:false,notify:false,presentation:null,message:'현재 이용 가능한 최신 버전이에요.'});return;}
+   this.set({info,important:offer.important,notify:offer.notify,presentation:this.presentation(offer)});
    if(info.downloaded){await this.port!.complete();return;}
    if((info.available&&info.versionCode>this.installed||info.inProgress)&&info.immediateAllowed){
     const result=await this.port!.start();if(result==='cancelled')this.set({message:'업데이트를 취소했어요.'});
