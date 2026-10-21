@@ -5,6 +5,7 @@ import { getPracticeAttemptAnalysis, savePracticeAttemptAnalysis, updatePractice
 import { TranscriptionProvider, PracticeAnalysisProvider } from '../ai/adapters/aiProvider';
 import { PracticeAnalysisRequest, validateTranscriptionOutput, validatePracticeAnalysisOutput } from '../ai/contracts';
 import { PipelineError } from './learningPipelineService';
+import { getAnswerPracticeGoal } from '../data/practiceGoals';
 
 const id = () => Date.now().toString(36) + '_' + Math.random().toString(36).slice(2);
 // One app process owns a run. A cold process reclaims an interrupted run;
@@ -93,6 +94,7 @@ export async function executeRecallAnalysisPipeline({ db, practiceAttemptId, pro
     await updatePracticeAttemptAnalysisStatus(db, attempt.id, 'analyzing', { error_message: null, error_stage: null });
     onProgress?.('analyzing', '전사 내용을 바탕으로 피드백을 만드는 중...');
     const request: PracticeAnalysisRequest = {
+      practiceGoal: await getAnswerPracticeGoal(db,answer.id),
       requestId: 'req_pa_recall_' + id(), submissionId:'recall_'+attempt.id, isRecallSpeaking: true,
       recallContext: { practiceAttemptId: attempt.id, noteId: attempt.note_id, familyId: attempt.family_id,
         assistance: attempt.script_opened ? 'ASSISTED_RECALL' : 'UNAIDED_RECALL' },

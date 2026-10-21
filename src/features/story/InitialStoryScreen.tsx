@@ -25,6 +25,9 @@ import { RecorderPanel } from '../../ui/RecorderPanel';
 import {AccountStatusHeader} from '../profile/AccountStatusHeader';
 import { createCostInvocationId } from '../../ai/contracts/costTrace';
 import { AnswerFlowHint } from './AnswerFlowHint';
+import { usePracticeGoal } from '../goals/PracticeGoalContext';
+import { PracticeGoalLabel } from '../goals/PracticeGoalLabel';
+import type { PracticeGoal } from '../../domain/practiceGoal';
 
 interface InitialStoryScreenProps {
   showAccountHeader?:boolean; accountIdentity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null; accountExperience?:AccountExperienceHandle; localOnly?: boolean; onOpenNotes?:()=>void; onOpenSubscription?:()=>void; onRequestLogin?:()=>void;
@@ -41,6 +44,8 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   showAccountHeader=true,accountIdentity,accountExperience,localOnly=false,onOpenNotes,onOpenSubscription,onRequestLogin,db, userId, family, variant, active, registerLeaveGuard, onNextQuestion, onStorySaved, discoveryBusy = false, hasAlternative = true, beforeRecord,onSubmissionSettled,onCancelAdditional,onLocalRecordingSaved,
 }) => {
   const disclosure = useAiDisclosure(false,true);
+  const goalContext=usePracticeGoal();
+  const recordingGoal=useRef<PracticeGoal|null>(null);
   // Readiness is transient: a signed-in account must not turn into a local-only
   // recorder during refresh/offline errors. The submit preflight still owns AI authority.
   const localPracticeOnly=localOnly&&(!accountExperience||accountExperience.state.connectionOnly===true);
@@ -66,7 +71,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
   const recordingExhausted=!localPracticeOnly&&!!(displayedAllowance?.exhausted||displayedAllowance?.remaining===0);
   useEffect(()=>{if(!active||!recordingExhausted)setQuotaOpen(false);},[active,recordingExhausted]);
   const requestRecording=()=>{
-    if(!active)return false;
+    if(!active||!goalContext.ready)return false;
     if(localPracticeOnly)return true;
     if(recordingExhausted){setQuotaOpen(true);return false;}
     return true;
@@ -100,7 +105,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         let submissionError:unknown=null;
         try {
           const scope=getVaultSession(db);
-          if(scope&&scope.snapshot.ownerKey!=='guest')await scope.learning.prepareNewAnswer({family,variant,requestedStyle:'simple',recording:getScopedRecording(db,state.asset!)});
+          if(scope&&scope.snapshot.ownerKey!=='guest')await scope.learning.prepareNewAnswer({family,variant,requestedStyle:'simple',practiceGoal:recordingGoal.current,recording:getScopedRecording(db,state.asset!)});
           const dispatch=async()=>{
            attemptedAsset.current=state.asset!.id;
            await submissionRef.current.submit(() => {
@@ -108,7 +113,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             const invocationId = createCostInvocationId();
             costInvocation.current = { assetId: state.asset!.id, id: invocationId };
             return executeLearningPipeline({
-              db, userId, family, variant, audioAsset: state.asset!, requestedStyle: 'simple',
+              db, userId, family, variant, audioAsset: state.asset!, requestedStyle: 'simple',practiceGoal:recordingGoal.current,
               costInvocationId: invocationId, costRetryKind: previous ? 'manual' : 'initial', costRetryOfInvocationId: previous,
               providers: accountExperience?createGatewayAiProviders(undefined,{session:accountExperience.controller.vault}):createGatewayAiProviders(), onProgress: stage => setProgress(getLearningProgressCopy(stage)),
             });
@@ -129,7 +134,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
     localSavePending.current=true;setSavingLocal(true);setLocalSaveError('');
     try{
       const scope=getVaultSession(db);if(!scope)throw Error('LOCAL_VAULT_REQUIRED');scope.assertActive();
-      const result=await scope.learning.saveLocalSpokenAnswer({familyId:family.id,variantId:variant.id,promptSnapshot:variant.prompt_en,variantVersion:variant.variant_version,recording:getScopedRecording(db,state.asset)});
+      const result=await scope.learning.saveLocalSpokenAnswer({familyId:family.id,variantId:variant.id,promptSnapshot:variant.prompt_en,variantVersion:variant.variant_version,practiceGoal:recordingGoal.current,recording:getScopedRecording(db,state.asset)});
       scope.assertActive();draft.markCommitted();onLocalRecordingSaved?.(result.note.id,result.learningRecord.id);
     }catch{setLocalSaveError(draft.snapshot().committed?'녹음은 저장됐어요. 답변노트에서 확인해 주세요.':'녹음을 저장하지 못했어요. 현재 녹음은 남아 있어요. 다시 시도해 주세요.');}
     finally{localSavePending.current=false;setSavingLocal(false);}
@@ -187,6 +192,8 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                 !progress && !discoveryBusy && !switchingQuestion && !savingLocal && !quotaOpen} />
           </View>
           {speechError ? <Text style={styles.errorText}>{speechError}</Text> : null}
+          <PracticeGoalLabel goal={state.phase==='ready'?goalContext.goal:recordingGoal.current} hint />
+          {goalContext.error?<View><Text style={ui.muted}>연습 목표를 확인하지 못했어요.</Text><ActionButton label="다시 확인" variant="quiet" onPress={goalContext.reload}/></View>:null}
         </View>
 
         {onCancelAdditional?<View style={ui.section}><Text style={ui.muted}>같은 질문에 새 답변을 남겨요.</Text><ActionButton testID="additional-answer-cancel" label="답변노트로 돌아가기" variant="quiet" onPress={onCancelAdditional}/></View>:null}
@@ -202,11 +209,14 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             state={state}
             active={active}
             readyPrompt={'한국어를 섞어도 괜찮아요.\n내 이야기로 편하게 말해보세요.'}
-            disabled={discoveryBusy || switchingQuestion || savingLocal}
+            goalSeconds={recordingGoal.current?.seconds}
+            disabled={discoveryBusy || switchingQuestion || savingLocal || !goalContext.ready}
             beforeStart={async () => {
               if (nextQuestionPending.current || discoveryBusy) throw new Error('QUESTION_SELECTION_IN_PROGRESS');
               await beforeRecord?.();
               await resolveSpeakingEntry(db, userId, family, variant);
+              if(!goalContext.ready)throw Error('PRACTICE_GOAL_UNAVAILABLE');
+              recordingGoal.current=goalContext.goal?{...goalContext.goal}:null;
               setError(null);
             }}
             onRequestStart={requestRecording}

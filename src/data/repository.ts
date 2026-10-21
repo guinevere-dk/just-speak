@@ -1,4 +1,5 @@
 import { getVaultLearning, getScopedRecording } from '../accounts/learningAccess';
+import { getAnswerPracticeGoal } from './practiceGoals';
 import { IDatabase } from './databaseInterface';
 import { assertQuestionForNote, assertStoredVariantFamily } from './questionProvenance';
 import {
@@ -87,12 +88,15 @@ export async function getNoteCurrentAnswer(
 ): Promise<AnswerVersion | null> {
   const scoped=getVaultLearning(db);if(scoped)return scoped.getNoteCurrentAnswer(noteId);
 
-  return await db.getFirstAsync<AnswerVersion>(
+  const version=await db.getFirstAsync<AnswerVersion>(
     `SELECT av.* FROM note_current_answers nca
      JOIN answer_versions av ON av.id = nca.answer_version_id AND av.note_id = nca.note_id
      WHERE nca.note_id = ?;`,
     [noteId]
   );
+  if(!version)return null;
+  const goal=await getAnswerPracticeGoal(db,version.id);
+  return goal?{...version,practice_goal:goal}:version;
 }
 
 export async function getAnswerVersionsByNote(
@@ -101,10 +105,11 @@ export async function getAnswerVersionsByNote(
 ): Promise<AnswerVersion[]> {
   const scoped=getVaultLearning(db);if(scoped)return scoped.getAnswerVersionsByNote(noteId);
 
-  return await db.getAllAsync<AnswerVersion>(
+  const versions=await db.getAllAsync<AnswerVersion>(
     'SELECT * FROM answer_versions WHERE note_id = ? ORDER BY version_number ASC;',
     [noteId]
   );
+  return Promise.all(versions.map(async version=>{const goal=await getAnswerPracticeGoal(db,version.id);return goal?{...version,practice_goal:goal}:version;}));
 }
 
 export async function getInitialStoryByNote(

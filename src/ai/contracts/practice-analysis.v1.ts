@@ -18,6 +18,7 @@ export type QuestionFit = 'well_matched' | 'partially_matched' | 'off_topic';
 export type HelpState = 'script_hidden' | 'script_peeked';
 
 export interface PracticeAnalysisRequest {
+  practiceGoal?: import('../../domain/practiceGoal').PracticeGoal | null;
   requestId: string;
   submissionId?: string;
   presentedQuestionSnapshot: {

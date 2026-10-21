@@ -5,6 +5,7 @@ import { BetaOperation } from './betaStore';
 import { BetaSafetyConfig } from './betaConfig';
 import { QUESTION_CATALOG } from '../data/questions';
 import { parseCostTrace } from '../ai/contracts/costTrace';
+import { isPracticeGoal } from '../domain/practiceGoal';
 
 export function readBoundedBody(req: IncomingMessage, max: number, timeoutMs: number): Promise<Buffer> {
   return new Promise((resolve,reject) => {
@@ -59,6 +60,7 @@ export function parseBetaRequest(operation: BetaOperation, raw: Buffer, contentT
       && (value.baselineTranscriptText == null || str(value.baselineTranscriptText))
       && (value.recommendedExpressions == null || (Array.isArray(value.recommendedExpressions) && value.recommendedExpressions.length <= 3 && value.recommendedExpressions.every((v: unknown) => str(v,1000))));
   }
+  if(value?.practiceGoal!=null&&!isPracticeGoal(value.practiceGoal))valid=false;
   if (!valid) throw new GatewayError('INVALID_REQUEST');
   return value;
 }

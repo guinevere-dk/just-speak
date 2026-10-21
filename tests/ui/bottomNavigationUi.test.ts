@@ -148,5 +148,5 @@ test('normal App wraps its retained four-tab content in one root safe window, wi
 
 
 test('the first content interaction closes the late startup-notification window',()=>{
- render();tree.props.onTouchStart();expect(mockUpdateBeginUse).toHaveBeenCalledTimes(1);
+ render();tree.props.children.props.onTouchStart();expect(mockUpdateBeginUse).toHaveBeenCalledTimes(1);
 });

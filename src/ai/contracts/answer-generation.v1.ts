@@ -16,6 +16,7 @@ import { CostTrace } from './costTrace';
 export type AnswerStyle = 'simple' | 'rich';
 
 export interface AnswerGenerationRequest {
+  practiceGoal?: import('../../domain/practiceGoal').PracticeGoal | null;
   costTrace?: CostTrace;
   requestId: string;
   submissionId?: string;

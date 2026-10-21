@@ -33,6 +33,7 @@ import { QuestionSpeechService } from './src/services/questionSpeechService';
 import { AudioService } from './src/services/audioService';
 import { LeaveGuard } from './src/services/recordingDraft';
 import { InitialStoryScreen } from './src/features/story/InitialStoryScreen';
+import { PracticeGoalProvider } from './src/features/goals/PracticeGoalContext';
 import { NotesListScreen } from './src/features/notes/NotesListScreen';
 import { NoteDetailScreen } from './src/features/notes/NoteDetailScreen';
 import { ExpressionsScreen } from './src/features/expressions/ExpressionsScreen';
@@ -254,7 +255,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       variant="secondary" onPress={() => void navigate(onExit)} /> : null}
   </View> : null);
   const panel = (id: Tab) => ({ flex: 1, display: tab === id ? 'flex' as const : 'none' as const });
-  return <View style={ui.fill} onTouchStart={()=>updates.service.beginUse?.()} pointerEvents={updates.state.phase==='updating'?'none':'auto'}>
+  return <PracticeGoalProvider db={db} userId={profile.id}><View style={ui.fill} onTouchStart={()=>updates.service.beginUse?.()} pointerEvents={updates.state.phase==='updating'?'none':'auto'}>
     {betaNotice}
     <AppUpdateNotice updates={updates} onUpdate={installUpdate} blocked={updateBlocked}/>
     {commonAccountHeader&&tab!=='profile'&&!settingsOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={accountExperience?.state.allowance} loading={accountExperience?.state.phase==='connecting'||accountExperience?.state.operation==='connect'||accountExperience?.state.operation==='refresh'} error={accountExperience?.state.phase==='error'} needsConsent={accountExperience?.state.phase==='consent'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}/>:null}
@@ -367,7 +368,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
         openAnswerDirect(noteId, recordId);
       }}
     /> : null}
-  </View>;
+  </View></PracticeGoalProvider>;
 }
 
 const styles = {

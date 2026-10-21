@@ -1,3 +1,19 @@
+## 연습 목표 반 선택 — 2026-10-21 (별도 브랜치, 미배포)
+
+`src/domain/practiceGoal.ts`는 version1 고정 목표(반1~4,90초,6/8/10/12문장)와 한국어 표시·코칭 컨텍스트를 정의한다. 능력 평가나 OPIc 등급이 아니다. 설정 미선택은 null로 유지한다. 실제 녹음 길이만 시간을 표시하며 전사 문장 수는 반복·필러·한국어만인 조각을 제외하는 보수적 추정이다. 전사가 불확실하면 개수를 표시하지 않는다. 음향 유창성·발음·억양을 판정하지 않는다.
+
+`practice_class_preferences`는 local_profiles 소유자별 현재 반을 저장하고, `practice_goal_snapshots(kind,entity_id)`의 복합 PK와 insert-only 검증은 audio/version별 당시 목표(null 포함)를 보존한다. 기존 schema8의 학습 테이블을 변경하지 않는 추가 테이블이다. UI는 기존 ScopedLearningRepository의 소유권/세션 검사 경로로만 접근한다. 현재 선택을 역사 조회의 fallback으로 사용하지 않는다. 생성 대본, 과거 대본 목록, 연습 화면에 당시 반을 라벨링하고 완료된 연습 오디오에는 사용한 대본의 목표를 연결한다.
+
+AppContent의 `PracticeGoalProvider`가 설정을 읽고 공유한다. InitialStoryScreen.beforeStart에서 목표를 복사하고 이후 녹음/제출은 그 복사본을 사용한다. 설정 읽기가 실패하면 새 녹음을 막고 재시도를 제공한다. 기존 진행 녹음은 현재 목표를 다시 조회해 바꾸지 않는다. SubmissionJournal.input_json에 목표를 함께 보존하며 resume 및 저장된 AI 결과의 재사용은 최초 입력의 목표를 사용한다. 저장된 로컬 녹음의 뒤늦은 피드백도 녹음 당시 목표 또는 null을 사용한다. 녹음/버전 목표의 저장은 학습 기록의 트랜잭션과 함께 이루어진다.
+
+PracticeClassPicker는 흑백 세로 카드 한 장과 뒤의 세 장, 순환 좌우 이동, 점 표시, 명시 저장을 제공한다. 저장 잠금·취소/백그라운드/언마운트 세대 검사·취소 뒤 오래된 콜백 무효화를 적용한다. 가로 제스처만 잡아 세로 본문 스크롤을 유지하며 모션 줄이기에서는 즉시 교체한다. 선택 버튼은 ScrollView 밖에 있고 안전영역 및 큰 글자를 수용한다. RecorderPanel.goalSeconds는 종료 안내만 추가하며 오디오 정지/파일/횟수 처리를 호출하지 않는다.
+
+AnswerGeneration/PracticeAnalysis 요청의 선택적 practiceGoal은 고정 객체 구조로 서버에서 검증한다. 동일한 기존 요청 안에 반별 발화량/완성도와 간결한 코칭 지시를 더한다. 목표가 없으면 기존 시스템 프롬프트 문자열도 그대로 유지한다. 베타 준비/완료 결과의 fingerprint에는 목표가 있을 때만 정규화된 목표를 넣어 기존 결과를 다른 목표로 재명명하지 못하게 한다. 계정 서버의 기존 요청 전체 fingerprint와 멱등성 정책을 유지한다. 서버 전용 빌드 허용 목록에는 의존성 없는 domain/practiceGoal.ts만 추가했으며 모바일 저장소/UI는 서버에 포함하지 않는다.
+
+LearningTransfer format1/schema8은 기존 rows/테이블 계약을 유지하고 선택적 version1 practiceGoals를 읽고 쓴다. 현재 소유자의 녹음/대본 ID에 포함된 목표만 내보내고, 복원은 고정 목표·중복·엔터티 소유권을 검증한 뒤 기존 ID 매핑에 맞춰 같은 트랜잭션으로 삽입한다. 현재 반 선택도 함께 보존한다. 목표가 없는 이전 백업은 계속 유효하며, 이 확장을 모르는 구버전 앱은 새 확장이 있는 백업을 읽지 못할 수 있다.
+
+검증 결과와 환경상의 한계는 STATUS.md의 같은 항목 및 대화 작업공간 artifacts/practice-class-20261021/validation-summary.json을 따른다. scripts/renderPracticeClassUiSynthetic.cjs는 실제 컴포넌트/스타일의 합성 HTML만 생성한다. 브라우저 정책 차단으로 시각 캡처 및 Android 실기기 검증은 미완료다.
+
 ## 말하기 답변 흐름 힌트 — 2026-10-21 (미배포)
 
 `src/data/answerFlowHints.ts`는 Family별 3단계 한국어 사고 가이드와 세부 과제별 Variant override를 포함한다. `getAnswerFlowHint`는 활성/출제 가능 카탈로그의 family·variant ID·version·prompt 일치 후에만 제공하며 topic/task_type에 의한 추측이나 AI 호출을 하지 않는다. 신규 질문은 출제 카탈로그 커버리지 테스트에 힌트 누락이 검출되므로 함께 작성해야 한다. 사용자 학습 DB 스키마나 질문 ID/버전은 변경하지 않는다.

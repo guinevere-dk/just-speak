@@ -1,12 +1,13 @@
 import type {IDatabase} from '../data/databaseInterface';
 import type {AudioAsset,QuestionFamily,QuestionVariant} from '../domain/types';
 import {GatewayError,findGatewayError} from '../ai/contracts/gatewayError';
+import { isPracticeGoal, PracticeGoal } from '../domain/practiceGoal';
 
 export type SubmissionOperation='transcription'|'answer_generation';
 export type SubmissionRecovery={state:'ready';output:unknown}|{state:'not_started'|'pending'|'failed'|'expired'};
 export interface SubmissionResultProvider{recover(jobId:string,operation:SubmissionOperation):Promise<SubmissionRecovery>}
 export interface PipelineCheckpoint{run<T>(stage:SubmissionOperation,invoke:()=>Promise<T>,valid:(value:T)=>boolean):Promise<T>}
-export type SubmissionInput={sourceRecordId?:string;family:QuestionFamily;variant:QuestionVariant;requestedStyle?:'simple'|'rich';costInvocationId?:string;costRetryKind?:'initial'|'manual';costRetryOfInvocationId?:string};
+export type SubmissionInput={practiceGoal?:PracticeGoal|null;sourceRecordId?:string;family:QuestionFamily;variant:QuestionVariant;requestedStyle?:'simple'|'rich';costInvocationId?:string;costRetryKind?:'initial'|'manual';costRetryOfInvocationId?:string};
 export type SubmissionRow={job_id:string;profile_id:string;owner_key:string;audio_id:string;file_uri:string;file_identity:string;status:'pending'|'archived'|'saved';
  asr_dispatched:number;answer_dispatched:number;input_json:string;audio_json:string;asr_json:string|null;answer_json:string|null;created_at:string;updated_at:string};
 export type SubmissionSummary={jobId:string;question:string;topic:string;createdAt:string;archived:boolean;readyToSave:boolean;stage:'prepared'|'asr_pending'|'answer_prepared'|'answer_pending'|'save_pending'};
@@ -29,6 +30,7 @@ export class SubmissionJournal{
  input(row:SubmissionRow){return parse<SubmissionInput>(row.input_json);}
  audio(row:SubmissionRow){const audio=parse<AudioAsset>(row.audio_json);if(audio.id!==row.audio_id||audio.file_uri!==row.file_uri||row.job_id!=='learning_'+audio.id)throw Error('SUBMISSION_PAYLOAD_INVALID');return audio;}
  async prepare(input:SubmissionInput,audio:AudioAsset,identity:string){
+  if(input.practiceGoal!=null&&!isPracticeGoal(input.practiceGoal))throw Error('PRACTICE_GOAL_INVALID');
   const job='learning_'+audio.id;
   return this.store(async db=>{
    const existing=await this.row(db,job);

@@ -1,5 +1,7 @@
 import type {PipelineCheckpoint,SubmissionResultProvider} from './submissionJournal';
 import { getVaultLearning, getScopedRecording } from '../accounts/learningAccess';
+import { isPracticeGoal } from '../domain/practiceGoal';
+import { getAnswerPracticeGoal, saveGoalSnapshot } from '../data/practiceGoals';
 /**
  * learningPipelineService.ts
  * End-to-End Vertical Slice Pipeline Service (v1.0)
@@ -88,6 +90,7 @@ export class PipelineError extends Error {
 }
 
 export interface ExecuteLearningPipelineParams {
+  practiceGoal?: import('../domain/practiceGoal').PracticeGoal | null;
   /** Internal owner-scoped checkpoint; UI facade callers cannot supply this. */
   checkpoint?:PipelineCheckpoint;
   /** Existing audio-only record, validated in the owner-scoped repository. */
@@ -179,6 +182,7 @@ export async function executeLearningPipeline(
     variant,
     audioAsset,
     requestedStyle = 'simple',
+    practiceGoal = null,
     practiceSessionId,
     practiceAttemptId,
     providers,
@@ -189,6 +193,7 @@ export async function executeLearningPipeline(
   if(scoped){if(params.checkpoint)throw Error('VAULT_ACCESS_DENIED');const {db:_db,userId:_user,audioAsset:_audio,checkpoint:_checkpoint,...input}=params;return scoped.executeNewAnswer({...input,recording:getScopedRecording(db,audioAsset)});}
   // Reject incompatible question/answer intent before any provider is invoked.
   assertVariantFamily(family.id, variant);
+  if(practiceGoal!==null&&!isPracticeGoal(practiceGoal))throw Error('PRACTICE_GOAL_INVALID');
   await assertStoredVariantFamily(db, family.id, variant.id);
 
   // Validate input recording asset
@@ -211,6 +216,7 @@ export async function executeLearningPipeline(
     const note = await db.getFirstAsync<UserQuestionNote>('SELECT * FROM user_question_notes WHERE id=? AND user_id=? AND family_id=?',[existing.note_id,userId,family.id]);
     if(!note || existing.question_variant_id!==variant.id) throw new PipelineError('persistence_error','SUBMISSION_OWNER_MISMATCH');
     const answerVersion = await db.getFirstAsync<AnswerVersion>('SELECT * FROM answer_versions WHERE id=?',[existing.answer_version_id]);
+    if(answerVersion)answerVersion.practice_goal=await getAnswerPracticeGoal(db,answerVersion.id);
     const answerGeneration:AnswerGenerationOutput = JSON.parse(existing.answer_generation_json);
     await completeBetaAnswer(db,existing.id,answerGeneration);
     void uploadQualityCaseIfConsented(db,userId,existing.id);
@@ -280,6 +286,7 @@ export async function executeLearningPipeline(
   onProgress?.('generating_answer', '추천 답변 대본 생성 중 (gpt-5.6-terra)...');
 
   const answerGenRequest: AnswerGenerationRequest = {
+    practiceGoal,
     requestId: 'gen_' + audioAsset.id,
     submissionId: 'learning_' + audioAsset.id,
     topicId: family.topic,
@@ -418,6 +425,7 @@ export async function executeLearningPipeline(
       );
 
       const answerVersion: AnswerVersion = {
+        practice_goal: practiceGoal,
         id: avId,
         note_id: note.id,
         content: answerGenOutput.answer!.trim(),
@@ -428,6 +436,8 @@ export async function executeLearningPipeline(
       };
 
       // 5. Persist QuestionLearningRecord
+      await saveGoalSnapshot(txn,'audio',audioAsset.id,practiceGoal);
+      await saveGoalSnapshot(txn,'version',avId,practiceGoal);
       const learningRecordId = recordId;
       if(params.sourceRecordId){
         const source=await txn.getFirstAsync<QuestionLearningRecord>('SELECT * FROM question_learning_records WHERE id=?',[recordId]);

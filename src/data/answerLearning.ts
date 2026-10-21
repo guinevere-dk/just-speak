@@ -4,6 +4,7 @@ import { AnswerVersion, AudioAsset, PracticeAttempt, QuestionLearningRecord } fr
 import { createAnswerVersion, createAudioAsset } from './repository';
 import { TOPIC_DISPLAY } from './topics';
 import { AnswerGenerationOutput, PracticeAnalysisOutput } from '../ai/contracts';
+import { getAnswerPracticeGoal, saveGoalSnapshot } from './practiceGoals';
 
 export const topicLabel = (topic: string) => TOPIC_DISPLAY.find(t => t.id === topic)?.labelKo || '기타 주제';
 
@@ -42,8 +43,9 @@ export async function registerAnswerScript(db: IDatabase, record: QuestionLearni
 export async function getSelectedAnswerScript(db: IDatabase, recordId: string): Promise<AnswerVersion | null> {
   const scoped=getVaultLearning(db);if(scoped)return scoped.getSelectedAnswerScript(recordId);
 
-  return db.getFirstAsync<AnswerVersion>(`SELECT v.* FROM submitted_answer_selections s JOIN answer_versions v ON v.id=s.answer_version_id
+  const selected = await db.getFirstAsync<AnswerVersion>(`SELECT v.* FROM submitted_answer_selections s JOIN answer_versions v ON v.id=s.answer_version_id
     WHERE s.learning_record_id=?`, [recordId]);
+  return selected ? {...selected,practice_goal:await getAnswerPracticeGoal(db,selected.id)} : null;
 }
 /** The recommendation is the canonical practice script; legacy selections remain stored for history and fallback. */
 export async function getDefaultPracticeScript(db: IDatabase, record: QuestionLearningRecord): Promise<AnswerVersion | null> {
@@ -52,7 +54,7 @@ export async function getDefaultPracticeScript(db: IDatabase, record: QuestionLe
   if (record.answer_version_id) {
     const recommended = await db.getFirstAsync<AnswerVersion>('SELECT * FROM answer_versions WHERE id=? AND note_id=?',
       [record.answer_version_id, record.note_id]);
-    if (recommended) return recommended;
+    if (recommended) return {...recommended,practice_goal:await getAnswerPracticeGoal(db,recommended.id)};
   }
   return getSelectedAnswerScript(db, record.id);
 }
@@ -67,8 +69,10 @@ export async function addAnswerScript(db: IDatabase, record: QuestionLearningRec
 
   // createAnswerVersion owns its own transaction. An unselected version left after an error is harmless.
   const version = await createAnswerVersion(db, record.note_id, content, 'user_written', 'simple', false);
+  const goal=record.answer_version_id?await getAnswerPracticeGoal(db,record.answer_version_id):null;
+  await saveGoalSnapshot(db,'version',version.id,goal);
   await db.runAsync('INSERT INTO submitted_answer_scripts VALUES (?,?,?)', [version.id, record.id, record.note_id]);
-  return version;
+  return {...version,practice_goal:goal};
 }
 export interface AnswerAttempt extends PracticeAttempt { type: 'reading' | 'speaking' }
 export async function getAnswerAttempts(db: IDatabase, recordId: string): Promise<AnswerAttempt[]> {
@@ -109,6 +113,7 @@ export async function saveAnswerPractice(db: IDatabase, recordId: string, versio
     const round = (rounds?.n || 0) + 1;
     if (round > (type === 'reading' ? 10 : 1)) throw new Error('SESSION_ALREADY_COMPLETED');
     await createAudioAsset(txn, audio);
+    await saveGoalSnapshot(txn,'audio',audio.id,await getAnswerPracticeGoal(txn,versionId));
     const attempt: PracticeAttempt = { id: 'attempt_' + audio.id, session_id: session.id, round_number: round,
       completion_id: 'completion_' + audio.id, idempotency_key: key, question_variant_id: record.question_variant_id,
       prompt_snapshot: record.prompt_en, variant_version: record.variant_version, answer_version_id: versionId,

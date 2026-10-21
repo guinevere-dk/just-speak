@@ -8,6 +8,8 @@ import * as reveal from '../services/feedbackRevealService';
 import { getSubmittedQuestions } from './questionDiscovery';
 import { loadTopicPreferences, saveTopicPreferences } from './topicPreferences';
 import { getVocabularyProgress, saveVocabularyRating } from './vocabularyStudy';
+import * as goals from './practiceGoals';
+import type { PracticeClassId } from '../domain/practiceGoal';
 import { AudioAsset, PracticeAttemptAnalysis, QuestionLearningRecord, LocalProfile, UserQuestionNote, AnswerVersion, QuestionFamily } from '../domain/types';
 import { QualityConsentState, QualitySignalReason, QualitySignalState } from '../config/qualitySignal';
 import { LocalAudioIdentity, VaultAccessError, VaultRecordingDraft, VaultRecordingReservation } from '../accounts/contracts';
@@ -202,7 +204,8 @@ export class ScopedLearningRepository {
       return {asset,task,identity:await this.#audioIdentity.identity(asset.file_uri)};
     });
     await this.#reserveDraft(saved.identity,saved.asset.file_uri,false);
-    const row=await this.journal().prepare({family:saved.task.family,variant:saved.task.variant,sourceRecordId:recordId,requestedStyle:'simple'},saved.asset,saved.identity);
+    const practiceGoal=await this.#transaction(db=>goals.readGoalSnapshot(db,'audio',saved.asset.id));
+    const row=await this.journal().prepare({family:saved.task.family,variant:saved.task.variant,sourceRecordId:recordId,requestedStyle:'simple',practiceGoal},saved.asset,saved.identity);
     if(row.status==='archived')await this.journal().reopen(row.job_id);
     if(row.status==='saved')throw Error('SUBMISSION_ALREADY_SAVED');
     return row.job_id;
@@ -216,7 +219,7 @@ export class ScopedLearningRepository {
   }
   executeNewAnswer(raw:Omit<import('../services/learningPipelineService').ExecuteLearningPipelineParams,'db'|'userId'|'audioAsset'|'checkpoint'> & {recording:VaultRecordingDraft}):Promise<import('../services/learningPipelineService').LearningPipelineResult> {
     if('checkpoint' in raw)deny();
-    const asset=this.draft(raw.recording),signature=JSON.stringify([raw.family.id,raw.variant.id,raw.requestedStyle??'simple',raw.sourceRecordId??null,asset]);
+    const asset=this.draft(raw.recording),signature=JSON.stringify([raw.family.id,raw.variant.id,raw.requestedStyle??'simple',raw.sourceRecordId??null,raw.practiceGoal??null,asset]);
     const existing=this.#submissionRuns.get(asset.id);if(existing){if(existing.signature!==signature)deny();return existing.work;}
     const work=this.runNewAnswer(raw);this.#submissionRuns.set(asset.id,{signature,work});
     void work.finally(()=>{if(this.#submissionRuns.get(asset.id)?.work===work)this.#submissionRuns.delete(asset.id);}).catch(()=>{});return work;
@@ -254,7 +257,8 @@ export class ScopedLearningRepository {
         await authorize();this.#lifecycle.assertActive();const result=await generation.generateAnswer(request);this.#lifecycle.assertActive();return result;
       })}};
       const pipeline=await import('../services/learningPipelineService');this.#lifecycle.assertActive();
-      const result=await pipeline.executeLearningPipeline({...value,checkpoint,providers:guardedProviders,onProgress:(...args)=>{this.#lifecycle.assertActive();onProgress?.(...args);},db,userId:this.#profileId,audioAsset:asset});
+      const frozenGoal=saved?journal!.input(saved).practiceGoal??null:value.practiceGoal??null;
+      const result=await pipeline.executeLearningPipeline({...value,practiceGoal:frozenGoal,checkpoint,providers:guardedProviders,onProgress:(...args)=>{this.#lifecycle.assertActive();onProgress?.(...args);},db,userId:this.#profileId,audioAsset:asset});
       if(journal)await journal.saved(saved!.job_id);return result;
     });
   }
@@ -300,6 +304,10 @@ export class ScopedLearningRepository {
   getSubmittedQuestions() { return this.#transaction(db=>getSubmittedQuestions(db,this.#profileId)); }
   loadTopicPreferences() { return this.#transaction(db=>loadTopicPreferences(db,this.#profileId)); }
   getVocabularyProgress(): ReturnType<typeof getVocabularyProgress> { return this.#transaction(db=>getVocabularyProgress(db,this.#profileId)); }
+  getPracticeGoal():Promise<import('../domain/practiceGoal').PracticeGoal|null> {return this.#transaction(db=>goals.getPracticeGoal(db,this.#profileId));}
+  setPracticeClass(id:PracticeClassId) {return this.#transaction(db=>goals.setPracticeClass(db,this.#profileId,id));}
+  getAudioPracticeGoal(id:string):Promise<import('../domain/practiceGoal').PracticeGoal|null> {return this.#transaction(async db=>{await this.audio(db,id);return goals.readGoalSnapshot(db,'audio',id);});}
+  getAnswerPracticeGoal(id:string):Promise<import('../domain/practiceGoal').PracticeGoal|null> {return this.#transaction(async db=>{await this.owned(db,'version',id);return goals.readGoalSnapshot(db,'version',id);});}
   saveVocabularyRating(key:string, exposureId:string, rating:Parameters<typeof saveVocabularyRating>[4]):ReturnType<typeof saveVocabularyRating> {
     return this.#transaction(db=>saveVocabularyRating(db,this.#profileId,key,exposureId,rating));
   }

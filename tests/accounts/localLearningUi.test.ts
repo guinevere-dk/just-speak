@@ -1,6 +1,7 @@
 jest.mock('react-native-safe-area-context',()=>({SafeAreaProvider:'SafeAreaProvider'}));
 jest.mock('../../src/accounts/learningAccess',()=>({...jest.requireActual('../../src/accounts/learningAccess'),getVaultSession:(db:any)=>mockScope??jest.requireActual('../../src/accounts/learningAccess').getVaultSession(db),getScopedRecording:()=>({kind:'vault_recording_draft'})}));
 import React from 'react';
+jest.mock('../../src/features/goals/PracticeGoalContext',()=>({usePracticeGoal:()=>({goal:null,ready:true,error:false,available:false})}));
 import {InitialStoryScreen} from '../../src/features/story/InitialStoryScreen';
 import {AccountStatusHeader} from '../../src/features/profile/AccountStatusHeader';
 import {SettingsScreen} from '../../src/features/settings/SettingsScreen';

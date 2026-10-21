@@ -58,6 +58,7 @@ export type AnswerSourceType = 'user_written' | 'development_fixture' | 'ai_gene
 export type AnswerStyle = 'simple' | 'rich';
 
 export interface AnswerVersion {
+  practice_goal?: import('./practiceGoal').PracticeGoal | null;
   id: string;
   note_id: string;
   content: string;

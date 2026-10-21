@@ -22,6 +22,7 @@ import { FeedbackSignal } from './FeedbackSignal';
 import { PracticeHistory } from './PracticeHistory';
 import {AudioPlayback} from '../../ui/AudioPlayback';
 import { AnswerPractice } from '../practice/AnswerPractice';
+import { PracticeGoalLabel, RecordingFacts } from '../goals/PracticeGoalLabel';
 
 export function NoteDetailScreen({ feedbackBlocked=false,accountExperience,onFeedbackSaved,onFeedbackPending,onOpenProfile,onOpenSubscription,reporter,localOnly=false,db, userId, noteId, learningRecordId, contextIds, active, registerLeaveGuard, onBack, backLabel, onAnswerChange, onDataChange, onNewAnswer }: {
   feedbackBlocked?:boolean;accountExperience?:AccountExperienceHandle;onFeedbackSaved?:(noteId:string,recordId:string)=>void;onFeedbackPending?:()=>void;onOpenProfile?:()=>void;onOpenSubscription?:()=>void;
@@ -179,6 +180,7 @@ export function NoteDetailScreen({ feedbackBlocked=false,accountExperience,onFee
             {topicLabel(current.topic)} · {current.created_at.slice(0, 10)} · 읽기 {current.reading_count} · 말하기 {current.speaking_count}
           </Text>
           <Text style={styles.promptText}>{current.prompt_en}</Text>
+          <RecordingFacts durationMs={audio?.duration_ms} transcript={current.transcript_raw} goal={script?.practice_goal}/>
         </View>
 
         {/* ============================================================ */}
@@ -213,6 +215,7 @@ export function NoteDetailScreen({ feedbackBlocked=false,accountExperience,onFee
           ) : script ? (
             <View style={styles.scriptCard} testID="practice-script-card">
               <Text testID="note-answer-origin" style={ui.muted}>{answerOriginLabel(script.source_type,answer?.provider_metadata?.provider)}</Text>
+              <PracticeGoalLabel goal={script.practice_goal} target />
               <Text style={styles.scriptText}>{script.content}</Text>
 
               {playbackError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" testID="note-playback-error" style={ui.body}>{playbackError}</Text> : null}
