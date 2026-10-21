@@ -7,6 +7,7 @@ import * as answers from './answerLearning';
 import * as reveal from '../services/feedbackRevealService';
 import { getSubmittedQuestions } from './questionDiscovery';
 import { loadTopicPreferences, saveTopicPreferences } from './topicPreferences';
+import { getVocabularyProgress, saveVocabularyRating } from './vocabularyStudy';
 import { AudioAsset, PracticeAttemptAnalysis, QuestionLearningRecord, LocalProfile, UserQuestionNote, AnswerVersion, QuestionFamily } from '../domain/types';
 import { QualityConsentState, QualitySignalReason, QualitySignalState } from '../config/qualitySignal';
 import { LocalAudioIdentity, VaultAccessError, VaultRecordingDraft, VaultRecordingReservation } from '../accounts/contracts';
@@ -298,6 +299,10 @@ export class ScopedLearningRepository {
   getAnswerItems() { return this.#transaction(db=>answers.getAnswerItems(db,this.#profileId)); }
   getSubmittedQuestions() { return this.#transaction(db=>getSubmittedQuestions(db,this.#profileId)); }
   loadTopicPreferences() { return this.#transaction(db=>loadTopicPreferences(db,this.#profileId)); }
+  getVocabularyProgress(): ReturnType<typeof getVocabularyProgress> { return this.#transaction(db=>getVocabularyProgress(db,this.#profileId)); }
+  saveVocabularyRating(key:string, exposureId:string, rating:Parameters<typeof saveVocabularyRating>[4]):ReturnType<typeof saveVocabularyRating> {
+    return this.#transaction(db=>saveVocabularyRating(db,this.#profileId,key,exposureId,rating));
+  }
   saveTopicPreferences(raw:Parameters<typeof saveTopicPreferences>[2]) {const value=capture(raw);return this.#transaction(db=>saveTopicPreferences(db,this.#profileId,value));}
   saveInitialStoryAndNote(raw:Omit<Parameters<typeof notes.saveInitialStoryAndNote>[1],'userId'|'audioAsset'|'audioAssetId'> & {recording?:VaultRecordingDraft}) {
     const {recording,...input}=raw;

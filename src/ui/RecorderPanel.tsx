@@ -6,9 +6,9 @@ import { ActionButton } from './primitives';
 import { AudioPlayback } from './AudioPlayback';
 import { colors, radius, space, type } from './theme';
 
-export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, confirmStop = true, statusText, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onRequestStart, onCompleted, onRepeatPractice, onSubmit }: {
+export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, confirmStop = true, statusText, readyPrompt, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onRequestStart, onCompleted, onRepeatPractice, onSubmit }: {
   draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; submitDisabled?: boolean; scriptVisible?: boolean;
-  confirmStop?: boolean; statusText?: string; startLabel?: string; showReadyMeter?: boolean; inline?: boolean;
+  confirmStop?: boolean; statusText?: string; readyPrompt?: string; startLabel?: string; showReadyMeter?: boolean; inline?: boolean;
   onRequestStart?: () => boolean | Promise<boolean>;
   beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>; onRepeatPractice?: () => Promise<void>; onSubmit?: () => Promise<void>;
 }) {
@@ -219,7 +219,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
               {Array.from({ length: 16 }, (_, i) => <View key={i} style={[styles.meterBar, { height: 6 + Math.sin((i / 15) * Math.PI) * 16, backgroundColor: colors.line }]} />)}
             </View>
             {statusText ? <Text style={styles.inlineStatus} numberOfLines={1}>{statusText}</Text> : null}
-          </View> : <Text style={styles.readyPrompt}>{statusText || '편하게 말해 보세요'}</Text>}
+          </View> : <Text style={styles.readyPrompt}>{readyPrompt ?? statusText ?? '편하게 말해 보세요'}</Text>}
           <ActionButton
             label={startLabel}
             icon="mic"

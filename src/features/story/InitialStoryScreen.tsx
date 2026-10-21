@@ -24,6 +24,7 @@ import { AllowanceView } from '../../commerce/billing/allowancePolicy';
 import { RecorderPanel } from '../../ui/RecorderPanel';
 import {AccountStatusHeader} from '../profile/AccountStatusHeader';
 import { createCostInvocationId } from '../../ai/contracts/costTrace';
+import { AnswerFlowHint } from './AnswerFlowHint';
 
 interface InitialStoryScreenProps {
   showAccountHeader?:boolean; accountIdentity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null; accountExperience?:AccountExperienceHandle; localOnly?: boolean; onOpenNotes?:()=>void; onOpenSubscription?:()=>void; onRequestLogin?:()=>void;
@@ -181,6 +182,9 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
               icon={meaning ? 'eye-off' : 'eye'}
               onPress={() => setMeaning(!meaning)}
             />
+            <AnswerFlowHint family={family} variant={variant}
+              available={active && (state.phase === 'ready' || state.phase === 'paused') &&
+                !progress && !discoveryBusy && !switchingQuestion && !savingLocal && !quotaOpen} />
           </View>
           {speechError ? <Text style={styles.errorText}>{speechError}</Text> : null}
         </View>
@@ -197,6 +201,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
             draft={draft}
             state={state}
             active={active}
+            readyPrompt={'한국어를 섞어도 괜찮아요.\n내 이야기로 편하게 말해보세요.'}
             disabled={discoveryBusy || switchingQuestion || savingLocal}
             beforeStart={async () => {
               if (nextQuestionPending.current || discoveryBusy) throw new Error('QUESTION_SELECTION_IN_PROGRESS');
