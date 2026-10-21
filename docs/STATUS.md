@@ -1,3 +1,9 @@
+## 중요 업데이트 자동 안내 테스트 활성화 — 2026-10-21
+
+사용자가 빌드71에서 자동 업데이트 안내를 테스트하겠다고 요청해 승인된 기존 Render 서비스 srv-db9j7ndg1s2s738ts8mg의 VERORY_UPDATE_IMPORTANT_VERSION_CODE만 merge 방식으로 68→75 변경했다. notifyAll=false를 유지한다. 환경변수 업데이트가 배포 dep-dbc1q3vavr4c73ei5hv0을 자동 시작했고 같은 서버 커밋 3ac941105788e5cc3522ae9124687d7403d98a63으로 Live를 확인했다. /health·/readiness·공개 업데이트 정책 모두200, 실제 policy={version:1,importantVersionCode:75,notifyAll:false}. 기존 업데이트/공개 경로 테스트2묶음10개 PASS.
+
+빌드71을 완전 종료 후 재실행해 실제 Play에서75를 제공하는 내부 테스터 계정으로 들어가면 앱 내 중요 업데이트 안내 대상이 된다. OS 푸시가 아니라 앱 화면 안내이며, Play에서75가 제공되지 않는 계정·기기는 안내하지 않는다. 이미75인 기기는 대상이 아니다. 기기에서 실제 표시 및 설치는 사용자 확인 전으로 남긴다. 아직75로 업데이트하지 말고 안내만 먼저 확인하면 된다. 새 앱 번들·서버 소스·심사 제출·리소스·다른 환경변수는 변경하지 않았다. 증거: 대화 작업공간 artifacts/update-notice-test-20261021/live-verification.json.
+
 ## 앱 시작의 중복 토큰 갱신·구독 상품 대기 축소 — 2026-10-21 / 1.0.6 (75)
 
 사용자가 74 변경사항을 Google 검토에 제출했다고 알렸고 Console에서도 Alpha74 검토 중을 확인했다. 새 작업은 앱 시작 속도 개선이다. 복원은 SDK의 새 인증 확인을 먼저 1회 완료한 뒤 로컬 저장소 작업 전후의 동일 계정·이메일 인증 상태·generation 검사에는 currentIdentity를 사용한다. currentIdentity 미지원 제공자는 기존 current 검사로 대체한다. 첫 인증 실패·계정 전환·로그아웃 시에는 계속 vault를 열지 않는다. 신규 로그인 등 다른 동작은 최초 current 검증을 유지하고 저장소 이후의 중복 강제 갱신만 제거한다.
