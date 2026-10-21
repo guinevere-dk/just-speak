@@ -25,3 +25,10 @@ test('a fixed account retry instruction replaces the failure line and accessibil
  expect(nodes(tree).filter(n=>n.type==='Text').map(n=>n.props.children)).toEqual(['매일 오픽',message]);
  expect(find(StartupCover({stage:'feedback',failureMessage:message}),'startup-status').props.children).toBe('피드백 확인 중');
 });
+
+
+test('the update stage uses the same brand cover before account checks, without invented progress',()=>{
+ const tree=StartupCover({stage:'update'});expect(find(tree,'startup-status').props.children).toBe('업데이트 확인 중');
+ expect(find(tree,'startup-progress').props.accessibilityValue).toMatchObject({min:0,max:1,now:0,text:'업데이트 확인 중'});
+ expect(find(tree,'startup-actions')).toBeUndefined();
+});

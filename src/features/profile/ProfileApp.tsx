@@ -25,6 +25,7 @@ import {ACCOUNT_VERIFICATION_ORIGIN,getAccountVerificationClientEnabled,getAccou
 import {AccountDeletionSection} from '../settings/AccountDeletionSection';
 
 import {AccountAppBoundary} from '../../accounts/AccountAppBoundary';
+import {AppUpdateBoundary} from '../settings/AppUpdateBoundary';
 
 import {AccountAgeSettings} from './AccountAgeSettings';
 
@@ -44,9 +45,9 @@ export function ProfileApp({services}:{services?:AccountExperienceConfiguration}
 
   if(Platform.OS!=='android'||!transferWorkspaceAllowed(NativeModules?.AppBuildInfo))return <Text>이 빌드에서는 계정 자료를 열 수 없어요.</Text>;
 
-  return <AccountAppBoundary localProfile render={(session,accountSection,generation,settingsSection,access)=>access?(!access.state.account||session.snapshot.ownerKey==='guest'?<LoginStartScreen key={generation} accountSection={<ProfileAccountSection controller={access.controller} state={access.state} mode="welcome"/>}/>:<ProfileServices controller={access.controller} state={access.state} configuration={configuration}>{experience=>transfer?<AccountBackupScreen controller={access.controller} state={access.state} onBack={()=>setTransfer(false)}/>:<AppContent key={generation} vault={session} localOnly accountSection={accountSection} initialTab={experience?.state.phase==='error'?'notes':tab} onTabChange={setTab}
+  return <AppUpdateBoundary>{appUpdates=><AccountAppBoundary localProfile render={(session,accountSection,generation,settingsSection,access)=>access?(!access.state.account||session.snapshot.ownerKey==='guest'?<LoginStartScreen key={generation} accountSection={<ProfileAccountSection controller={access.controller} state={access.state} mode="welcome"/>}/>:<ProfileServices controller={access.controller} state={access.state} configuration={configuration}>{experience=>transfer?<AccountBackupScreen controller={access.controller} state={access.state} onBack={()=>setTransfer(false)}/>:<AppContent key={generation} appUpdates={appUpdates} vault={session} localOnly accountSection={accountSection} initialTab={experience?.state.phase==='error'?'notes':tab} onTabChange={setTab}
 
-    accountExperience={experience} accountIdentity={access.state.account?{displayName:access.state.account.displayName,email:access.state.account.email}:null} onRequestLogin={access.requestLogin} settingsSection={openBilling=><>{settingsSection}<AccountDeletionSection key={generation} experience={experience} menuRow onOpenBilling={()=>{const now=access.controller.snapshot();if(now.phase!=='ready'||now.generation!==generation||now.session!==session)return;openBilling();}} onOpenBackup={()=>{const now=access.controller.snapshot();if(now.phase!=='ready'||now.generation!==generation||now.session!==session)return;setTab('profile');setTransfer(true);}}/><AdminMonitorSection experience={experience}/><AccountAgeSettings experience={experience} controller={access.controller} state={access.state}/></>} onOpenTransfer={()=>{setTab('profile');setTransfer(true);}}/>}</ProfileServices>):null}/>;
+    accountExperience={experience} accountIdentity={access.state.account?{displayName:access.state.account.displayName,email:access.state.account.email}:null} onRequestLogin={access.requestLogin} settingsSection={openBilling=><>{settingsSection}<AccountDeletionSection key={generation} experience={experience} menuRow onOpenBilling={()=>{const now=access.controller.snapshot();if(now.phase!=='ready'||now.generation!==generation||now.session!==session)return;openBilling();}} onOpenBackup={()=>{const now=access.controller.snapshot();if(now.phase!=='ready'||now.generation!==generation||now.session!==session)return;setTab('profile');setTransfer(true);}}/><AdminMonitorSection experience={experience}/><AccountAgeSettings experience={experience} controller={access.controller} state={access.state}/></>} onOpenTransfer={()=>{setTab('profile');setTransfer(true);}}/>}</ProfileServices>):null}/>}</AppUpdateBoundary>;
 
 }
 

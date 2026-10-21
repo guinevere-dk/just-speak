@@ -4,7 +4,7 @@ import {ActionButton,PageScroll,Screen} from '../../ui/primitives';
 import {colors,radius,space,type} from '../../ui/theme';
 import {BRAND_NAME} from '../../config/brand';
 
-type StartupStage='account'|'feedback';
+type StartupStage='update'|'account'|'feedback';
 
 /** A pulse indicates pending work, never an invented percentage or timer. */
 function PendingSegment(){
@@ -25,16 +25,16 @@ function PendingSegment(){
 /** Shared by local account restoration and its first server allowance read.
  * No network, navigation, minimum display time or account data lives here. */
 export function StartupCover({stage='account',failed=false,failureMessage,onRetry,onLocalRecords,onLogin}:{stage?:StartupStage;failed?:boolean;failureMessage?:string;onRetry?:()=>void;onLocalRecords?:()=>void;onLogin?:()=>void}){
- const index=stage==='account'?0:1;
- const status=failed?(failureMessage??(stage==='account'?'계정을 확인하지 못했어요.':'피드백을 확인하지 못했어요.')):(stage==='account'?'계정 확인 중':'피드백 확인 중');
+ const index=stage==='feedback'?1:0,steps=stage==='update'?[0]:[0,1];
+ const status=failed?(failureMessage??(stage==='account'?'계정을 확인하지 못했어요.':'피드백을 확인하지 못했어요.')):(stage==='update'?'업데이트 확인 중':stage==='account'?'계정 확인 중':'피드백 확인 중');
  return <Screen focus testID="startup-cover"><PageScroll testID="startup-cover-scroll" contentContainerStyle={styles.page}>
   <View style={styles.brand}>
    <Image source={require('../../../assets/brand/speaking-mark.png')} style={styles.mark} accessible={false} resizeMode="contain"/>
    <Text testID="startup-brand" accessibilityRole="header" style={styles.title}>{BRAND_NAME}</Text>
   </View>
   <View style={styles.preparation}>
-   <View testID="startup-progress" accessibilityRole="progressbar" accessibilityLabel="앱 시작 준비" accessibilityValue={{min:0,max:2,now:index,text:status}} accessibilityState={{busy:!failed}} style={styles.track}>
-    {[0,1].map(step=><View key={step} style={[styles.segment,step<index&&{backgroundColor:colors.ink}]}>{step===index&&!failed?<PendingSegment/>:null}</View>)}
+   <View testID="startup-progress" accessibilityRole="progressbar" accessibilityLabel="앱 시작 준비" accessibilityValue={{min:0,max:steps.length,now:index,text:status}} accessibilityState={{busy:!failed}} style={styles.track}>
+    {steps.map(step=><View key={step} style={[styles.segment,step<index&&{backgroundColor:colors.ink}]}>{step===index&&!failed?<PendingSegment/>:null}</View>)}
    </View>
    <Text testID="startup-status" accessibilityRole={failed?'alert':undefined} accessibilityLiveRegion="polite" style={styles.status}>{status}</Text>
    {failed?<View testID="startup-actions" style={{gap:space.sm}}>

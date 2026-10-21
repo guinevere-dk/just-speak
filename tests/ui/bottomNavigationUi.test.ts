@@ -4,6 +4,7 @@ jest.mock('../../src/features/settings/AppUpdateSection',()=>({useAppUpdates:()=
 jest.mock('../../src/features/story/SubmissionRecoveryPanel',()=>({SubmissionRecoveryPanel:'SubmissionRecoveryPanel'}));
 import React from 'react';
 import App,{AppContent} from '../../AppMain';
+import {AppUpdateBoundary} from '../../src/features/settings/AppUpdateBoundary';
 import {Keyboard} from 'react-native';
 import {SafeWindow,Screen,PageScroll} from '../../src/ui/primitives';
 import {QuestionSpeechService} from '../../src/services/questionSpeechService';
@@ -136,7 +137,7 @@ test('normal App wraps its retained four-tab content in one root safe window, wi
  mockCursor=0;const app=App();
  expect(app.type).toBe('SafeAreaProvider');expect(app.props.children.type).toBe(SafeWindow);
  expect(nodes(app).filter(n=>n.type===SafeWindow)).toHaveLength(1);
- expect(nodes(app).some(n=>n.type===AppContent)).toBe(true);
+ const gate=nodes(app).find(n=>n.type===AppUpdateBoundary);expect(gate).toBeDefined();expect(nodes(gate.props.children({service:{},state:{}})).some(n=>n.type===AppContent)).toBe(true);
 });
 
  test('update respects an unsaved recording guard and cannot start during account feedback/purchase',async()=>{

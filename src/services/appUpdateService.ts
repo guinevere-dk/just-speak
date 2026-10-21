@@ -41,7 +41,7 @@ export class AppUpdateService{
  async check(manual=false):Promise<void>{
   if(this.closed||this.actionFlight)return;if(this.checkFlight)return this.checkFlight;
   if(!manual&&!this.state.important&&this.now()-this.lastCheck<10*60*1000)return;
-  if(!this.port){if(manual)this.set({phase:'unavailable',message:'Play 스토어에서 확인해 주세요.'});return;}
+  if(!this.port){this.set({phase:'unavailable',message:manual?'Play 스토어에서 확인해 주세요.':null});return;}
   const atLaunch=!manual&&!this.launchCheckStarted;this.launchCheckStarted=true;
   this.lastCheck=this.now();const generation=this.generation;
   if(manual)this.set({phase:'checking',message:null});

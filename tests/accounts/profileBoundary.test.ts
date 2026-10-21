@@ -1,6 +1,7 @@
 jest.mock('../../src/features/settings/AdminMonitorSection',()=>({AdminMonitorSection:'AdminMonitorSection'}));
 import React from 'react';
 import {StartupCover} from '../../src/features/profile/StartupCover';
+import {AppUpdateBoundary} from '../../src/features/settings/AppUpdateBoundary';
 import {AccountAppBoundary,AccountLoadingPage} from '../../src/accounts/AccountAppBoundary';
 import {ProfileApp} from '../../src/features/profile/ProfileApp';
 import {LoginStartScreen} from '../../src/features/profile/LoginStartScreen';
@@ -25,11 +26,12 @@ jest.mock('../../AppMain',()=>({AppContent:'AppContent'}));
 let fixture:Awaited<ReturnType<typeof vaultFixture>>,tree:any;
 const draw=(render:any)=>{mockCursor=0;tree=AccountAppBoundary({localProfile:true,serverEndpoint:{mode:'connection-canary'} as any,render});mockActiveCursor=mockCursor;mockEffects.splice(0).forEach(fn=>fn());};
 const settle=async(render:any)=>{for(let i=0;i<12;i++){await new Promise(r=>setImmediate(r));draw(render);}};
+const profileRoot=()=>{const gate=ProfileApp();expect(gate.type).toBe(AppUpdateBoundary);return gate.props.children({service:{},state:{}});};
 const active=()=>{mockCursor=mockActiveCursor;return tree.type(tree.props);};
 beforeEach(async()=>{mockSlots=[];mockCursor=0;mockEffects=[];mockCleanups=[];jest.clearAllMocks();fixture=await vaultFixture();mockStorage={...fixture.storage,close:async()=>{}};mockAuth={configured:async()=>false,onAuthChanged:()=>()=>{}};});
 afterEach(()=>{mockCleanups.splice(0).forEach(fn=>fn());fixture.close();expect(mockForbidden).not.toHaveBeenCalled();});
 test('normal profile root passes only local account mode and never a canary endpoint',()=>{
- mockCursor=0;tree=ProfileApp();expect(tree.type).toBe(AccountAppBoundary);expect(tree.props.localProfile).toBe(true);expect(tree.props.serverEndpoint).toBeUndefined();
+ mockCursor=0;tree=ProfileApp();expect(tree.type).toBe(AppUpdateBoundary);tree=tree.props.children({service:{},state:{}});expect(tree.type).toBe(AccountAppBoundary);expect(tree.props.localProfile).toBe(true);expect(tree.props.serverEndpoint).toBeUndefined();
 });
 test('unconfigured guest gets four-tab render and settings while commerce remains unmounted even with an endpoint',async()=>{
  const render=jest.fn(()=> 'ScopedTabs');draw(render);await settle(render);active();expect(render).toHaveBeenCalledTimes(1);
@@ -77,14 +79,14 @@ test('subscription login requests reach only the provider-dialog counter and sta
  active();[,section]=render.mock.calls.at(-1) as unknown as any[];expect(section.props.loginRequest).toBe(1);expect(access.controller.snapshot().account).toBeNull();
 });
 test('profile composition forwards the boundary login request to ordinary tabs without invoking it',()=>{
- mockCursor=0;tree=ProfileApp();const requestLogin=jest.fn(),session={snapshot:{ownerKey:'synthetic-authenticated-owner'}},access={controller:{},state:{account:{displayName:'Synthetic learner',email:'synthetic@example.invalid',uid:'not-for-display'}},requestLogin};
+ mockCursor=0;tree=profileRoot();const requestLogin=jest.fn(),session={snapshot:{ownerKey:'synthetic-authenticated-owner'}},access={controller:{},state:{account:{displayName:'Synthetic learner',email:'synthetic@example.invalid',uid:'not-for-display'}},requestLogin};
  const services=tree.props.render(session,null,1,null,access),tabs=services.props.children(undefined);
  expect(tabs.props.initialTab).toBe('speaking');expect(tabs.props.onRequestLogin).toBe(requestLogin);expect(tabs.props.accountIdentity).toEqual({displayName:'Synthetic learner',email:'synthetic@example.invalid'});expect(requestLogin).not.toHaveBeenCalled();
 });
 
 
 test('production profile entry requires login and never mounts services or learning for a guest or mismatched owner',()=>{
- mockCursor=0;tree=ProfileApp();const render=tree.props.render,requestLogin=jest.fn(),controller={},session={snapshot:{ownerKey:'guest'}};
+ mockCursor=0;tree=profileRoot();const render=tree.props.render,requestLogin=jest.fn(),controller={},session={snapshot:{ownerKey:'guest'}};
  for(const account of [null,{displayName:'Synthetic learner',email:'synthetic@example.invalid'}]){
   const page=render(session,null,1,null,{controller,state:{account},requestLogin});expect(page.type).toBe(LoginStartScreen);expect(page.props.accountSection.type).toBe(ProfileAccountSection);expect(page.props.accountSection.props.mode).toBe('welcome');expect(page.props.accountSection.props.controller).toBe(controller);
  }
@@ -92,7 +94,7 @@ test('production profile entry requires login and never mounts services or learn
 });
 
 test('login-first composition preserves existing guest records through first login, logout and same-account restoration',async()=>{
- mockCursor=0;const composition=ProfileApp().props.render;mockSlots=[];mockCursor=0;mockEffects=[];
+ mockCursor=0;const composition=profileRoot().props.render;mockSlots=[];mockCursor=0;mockEffects=[];
  let account:any=null;const signed={...accountA,email:'synthetic@example.invalid',emailVerified:true};
  mockAuth={configured:async()=>true,current:async()=>account,onAuthChanged:()=>()=>{},signOut:async()=>{account=null;},signInGoogleAuthorized:jest.fn(async()=>account=signed),signInGoogle:jest.fn()};
  const before=await fixture.snapshot(),hash=fixture.hash(),render=jest.fn(composition);draw(render);await settle(render);const first=active();expect(first.type).toBe(LoginStartScreen);expect(render).not.toHaveBeenCalled();
@@ -102,7 +104,7 @@ test('login-first composition preserves existing guest records through first log
 });
 
 test('ordinary account settings omit enrollment diagnostics and retain only account actions',()=>{
- mockCursor=0;const app=ProfileApp();const state:any={phase:'ready',generation:1,session:{snapshot:{ownerKey:'account-a'}},account:{emailVerified:true}};
+ mockCursor=0;const app=profileRoot();const state:any={phase:'ready',generation:1,session:{snapshot:{ownerKey:'account-a'}},account:{emailVerified:true}};
  const access:any={controller:{},state,requestLogin:jest.fn()};const services:any=app.props.render(state.session,null,1,'account-actions',access);
  const content=services.props.children(undefined);const sections=content.props.settingsSection(jest.fn()).props.children;
  expect(sections).toHaveLength(4);expect(sections[2].type).toBe('AdminMonitorSection');expect(sections[0]).toBe('account-actions');expect(sections[1].props.menuRow).toBe(true);
@@ -110,14 +112,14 @@ test('ordinary account settings omit enrollment diagnostics and retain only acco
 
 test('deletion backup shortcut opens only the same active account backup route and ignores an old generation',()=>{
  const session:any={snapshot:{ownerKey:'account-a'}},state:any={phase:'ready',generation:1,session,account:{emailVerified:true}};let now=state;const controller:any={snapshot:()=>now};const access:any={controller,state,requestLogin:jest.fn()};
- mockCursor=0;let app=ProfileApp();let services:any=app.props.render(session,null,1,null,access);let content=services.props.children(undefined);const shortcut=content.props.settingsSection(jest.fn()).props.children[1].props.onOpenBackup;shortcut();
- mockCursor=0;app=ProfileApp();services=app.props.render(session,null,1,null,access);const backup=services.props.children(undefined);expect(backup.type.name).toBe('AccountBackupScreen');expect(backup.props.controller).toBe(controller);expect(backup.props.state.session).toBe(session);backup.props.onBack();
- now={...state,generation:2,session:{}};shortcut();mockCursor=0;app=ProfileApp();services=app.props.render(session,null,1,null,access);content=services.props.children(undefined);expect(content.type).toBe('AppContent');
+ mockCursor=0;let app=profileRoot();let services:any=app.props.render(session,null,1,null,access);let content=services.props.children(undefined);const shortcut=content.props.settingsSection(jest.fn()).props.children[1].props.onOpenBackup;shortcut();
+ mockCursor=0;app=profileRoot();services=app.props.render(session,null,1,null,access);const backup=services.props.children(undefined);expect(backup.type.name).toBe('AccountBackupScreen');expect(backup.props.controller).toBe(controller);expect(backup.props.state.session).toBe(session);backup.props.onBack();
+ now={...state,generation:2,session:{}};shortcut();mockCursor=0;app=profileRoot();services=app.props.render(session,null,1,null,access);content=services.props.children(undefined);expect(content.type).toBe('AppContent');
 });
 
 test('deletion subscription shortcut routes only the current account to billing settings without a server call',()=>{
  const session:any={snapshot:{ownerKey:'account-a'}},state:any={phase:'ready',generation:1,session,account:{emailVerified:true}};let now=state;const controller:any={snapshot:()=>now},access:any={controller,state,requestLogin:jest.fn()},openBilling=jest.fn();
- mockCursor=0;const app=ProfileApp(),services=app.props.render(session,null,1,null,access),content=services.props.children(undefined),action=content.props.settingsSection(openBilling).props.children[1].props.onOpenBilling;
+ mockCursor=0;const app=profileRoot(),services=app.props.render(session,null,1,null,access),content=services.props.children(undefined),action=content.props.settingsSection(openBilling).props.children[1].props.onOpenBilling;
  expect(openBilling).not.toHaveBeenCalled();action();expect(openBilling).toHaveBeenCalledTimes(1);now={...state,generation:2,session:{}};action();expect(openBilling).toHaveBeenCalledTimes(1);
 });
 
@@ -133,7 +135,7 @@ test('logged-out password authentication preserves an unkeyed login root through
  test('account restoration uses the shared first-stage cover without mounting learning',()=>{const page=AccountLoadingPage();expect(page.type).toBe(StartupCover);expect(page.props.stage).toBe('account');});
 
 test('explicit offline entry opens stored answer notes while a normal verified entry starts speaking',()=>{
- mockCursor=0;const app=ProfileApp(),session:any={snapshot:{ownerKey:'account-a'}},access:any={controller:{},state:{account:{emailVerified:true}},requestLogin:jest.fn()};
+ mockCursor=0;const app=profileRoot(),session:any={snapshot:{ownerKey:'account-a'}},access:any={controller:{},state:{account:{emailVerified:true}},requestLogin:jest.fn()};
  const services=app.props.render(session,null,1,null,access);
  expect(services.props.children({state:{phase:'error'}}).props.initialTab).toBe('notes');
  expect(services.props.children({state:{phase:'ready'}}).props.initialTab).toBe('speaking');

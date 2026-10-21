@@ -1,4 +1,5 @@
-import {useAppUpdates,AppUpdateNotice} from './src/features/settings/AppUpdateSection';
+import {useAppUpdates,AppUpdateNotice,AppUpdates} from './src/features/settings/AppUpdateSection';
+import {AppUpdateBoundary} from './src/features/settings/AppUpdateBoundary';
 import {SubmissionRecoveryPanel} from './src/features/story/SubmissionRecoveryPanel';
 import type {SubmissionSummary} from './src/services/submissionJournal';
 import type {AccountExperienceHandle} from './src/accounts/accountExperience';
@@ -53,9 +54,9 @@ const destinations: { id: Tab; label: string; icon: IconName }[] = [
 ];
 export default function App() {
   const serverEndpoint=useMemo(()=>getDevelopmentAccountCanaryEndpoint(),[]);
-  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow><>{ACCOUNT_VAULT_ENABLED||getAccountDevelopmentFlags().vaultEnabled?<AccountAppBoundary serverEndpoint={serverEndpoint} render={(session,accountSection,generation)=><AppContent key={generation} vault={session} accountSection={accountSection}/>}/>:<AppContent/>}</></SafeWindow></SafeAreaProvider>;
+  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><SafeWindow><AppUpdateBoundary>{appUpdates=><>{ACCOUNT_VAULT_ENABLED||getAccountDevelopmentFlags().vaultEnabled?<AccountAppBoundary serverEndpoint={serverEndpoint} render={(session,accountSection,generation)=><AppContent key={generation} vault={session} accountSection={accountSection} appUpdates={appUpdates}/>}/>:<AppContent appUpdates={appUpdates}/>}</>}</AppUpdateBoundary></SafeWindow></SafeAreaProvider>;
 }
-export function AppContent({vault,accountSection,settingsSection,accountExperience,accountIdentity,localOnly=false,onExit,onOpenTransfer,initialTab,onTabChange,onRequestLogin}:{vault?:VaultSession;accountSection?:React.ReactNode;settingsSection?:React.ReactNode|((openBilling:()=>void)=>React.ReactNode);accountExperience?:AccountExperienceHandle;accountIdentity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null;localOnly?:boolean;onExit?:()=>void;onOpenTransfer?:()=>void;initialTab?:Tab;onTabChange?:(tab:Tab)=>void;onRequestLogin?:()=>void}={}) {
+export function AppContent({appUpdates,vault,accountSection,settingsSection,accountExperience,accountIdentity,localOnly=false,onExit,onOpenTransfer,initialTab,onTabChange,onRequestLogin}:{appUpdates?:AppUpdates;vault?:VaultSession;accountSection?:React.ReactNode;settingsSection?:React.ReactNode|((openBilling:()=>void)=>React.ReactNode);accountExperience?:AccountExperienceHandle;accountIdentity?:Pick<AuthenticatedAccount,'email'|'displayName'>|null;localOnly?:boolean;onExit?:()=>void;onOpenTransfer?:()=>void;initialTab?:Tab;onTabChange?:(tab:Tab)=>void;onRequestLogin?:()=>void}={}) {
   const betaNotice = useBetaActivation(!localOnly);
   const [iconsLoaded, iconError] = useFonts(Feather.font);
   const [db, setDb] = useState<IDatabase | null>(null), [profile, setProfile] = useState<LocalProfile | null>(null);
@@ -148,7 +149,7 @@ export function AppContent({vault,accountSection,settingsSection,accountExperien
   }, [db, profile, tab, pendingFeedbackReveal,submissionBlocked]);
   const notesBack = useRef<null|(()=>Promise<boolean>)>(null);
   const registerNotesBack = useCallback((handler:(()=>Promise<boolean>)|null)=>{notesBack.current=handler;},[]);
-  const updates=useAppUpdates();
+  const updates=useAppUpdates(appUpdates);
   const updateBlockedRef=useRef(false);
   const navigate = async (action: () => void | Promise<void>) => {
     if (navigating.current || discoveryTransition.current) return;

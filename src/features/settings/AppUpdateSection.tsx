@@ -1,22 +1,22 @@
 import React,{useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {AppState,Modal,ScrollView,Text,View} from 'react-native';
-import {AppUpdateService,nativeAppUpdatePort} from '../../services/appUpdateService';
+import {AppUpdateService,nativeAppUpdatePort,UpdateState} from '../../services/appUpdateService';
 import {subscribeUpdateRecording,updateRecordingBlocked} from '../../services/updateRecordingGuard';
 import {getAppBuildInfo} from '../../config/appVersion';
 import {ActionButton,ui} from '../../ui/primitives';
 import {colors,radius,space} from '../../ui/theme';
 import {SafeAreaView} from 'react-native-safe-area-context';
-export function useAppUpdates(){
+export type AppUpdates={service:AppUpdateService;state:UpdateState};
+export function useAppUpdates(shared?:AppUpdates):AppUpdates{
  const reference=useRef<AppUpdateService|null>(null);
- if(!reference.current)reference.current=new AppUpdateService(nativeAppUpdatePort(),getAppBuildInfo().buildNumber);
- const service=reference.current;
+ if(!reference.current&&!shared)reference.current=new AppUpdateService(nativeAppUpdatePort(),getAppBuildInfo().buildNumber);
+ const service=shared?.service??reference.current!;
  const [state,setState]=useState(service.snapshot());
- useEffect(()=>{const off=service.subscribe(()=>setState(service.snapshot()));void service.check();let previous=AppState?.currentState;
+ useEffect(()=>{if(shared)return;const off=service.subscribe(()=>setState(service.snapshot()));void service.check();let previous=AppState?.currentState;
   const listener=AppState?.addEventListener('change',next=>{if(next==='active'&&previous!=='active'&&service.snapshot().presentation==='required')void service.check();previous=next;});
   return()=>{off();listener?.remove();service.close();};
- },[service]);return {service,state};
+ },[service,!!shared]);return shared??{service,state};
 }
-export type AppUpdates=ReturnType<typeof useAppUpdates>;
 export function AppUpdateSection({updates,onUpdate}:{updates:AppUpdates;onUpdate:()=>void}){
  const {service,state}=updates,busy=state.phase==='checking'||state.phase==='updating',available=!!state.info&&(state.info.available||state.info.inProgress||state.info.downloaded);
  return <View style={ui.section} testID="app-update-settings">
