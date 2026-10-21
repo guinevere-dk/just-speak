@@ -43,8 +43,8 @@ test('horizontal swipe changes one card, vertical movement belongs to scrolling,
   id('practice-class-next').props.onPress(); draw(); expect(id('practice-class-name').props.children).toBe('고급반');
   id('practice-class-next').props.onPress(); draw(); expect(id('practice-class-name').props.children).toBe('기초반');
 });
-test('a cached save callback after cancellation cannot change the goal',()=>{
-  open();const save=id('practice-class-save').props.onPress;id('practice-class-close').props.onPress();save();draw();
+test('tapping outside cancels without saving and invalidates a cached save callback',()=>{
+  open();const save=id('practice-class-save').props.onPress;id('practice-class-dismiss').props.onPress();save();draw();
   expect(mockContext.save).not.toHaveBeenCalled();expect(id('practice-class-modal')).toBeUndefined();
 });
 test('save is explicit and single-flight; the modal cannot close or change class during its write', async () => {
@@ -52,7 +52,7 @@ test('save is explicit and single-flight; the modal cannot close or change class
   open(); id('practice-class-next').props.onPress(); draw();
   const save = id('practice-class-save').props.onPress; save(); save(); draw();
   expect(mockContext.save).toHaveBeenCalledTimes(1); expect(mockContext.save).toHaveBeenCalledWith(3);
-  id('practice-class-close').props.onPress(); id('practice-class-next').props.onPress(); draw(); expect(id('practice-class-name').props.children).toBe('중급반');
+  id('practice-class-close').props.onPress(); id('practice-class-dismiss').props.onPress(); id('practice-class-next').props.onPress(); draw(); expect(id('practice-class-name').props.children).toBe('중급반');
   finish(); await Promise.resolve(); await Promise.resolve(); draw(); expect(id('practice-class-modal')).toBeUndefined();
 });
 test('a failed save keeps the selected preview for retry and background closes an unsaved deck', async () => {
@@ -61,9 +61,10 @@ test('a failed save keeps the selected preview for retry and background closes a
   expect(nodes(tree).some(node => node.props?.accessibilityRole === 'alert')).toBe(true);
   mockBackground('background'); draw(); expect(id('practice-class-modal')).toBeUndefined();
 });
-test('unselected goals are not assigned automatically and large text has scrollable content with a separate save action', () => {
+test('unselected goals stay unassigned; large text scrolls inside the card while its save action stays outside that scroll', () => {
   mockContext.goal = null; open(); expect(mockContext.save).not.toHaveBeenCalled();
   const scroll = nodes(tree).find(node => node.type === 'ScrollView');
   expect(scroll).toBeDefined(); expect(nodes(scroll).some(node => node.props?.testID === 'practice-class-save')).toBe(false);
+  expect(nodes(id('practice-class-front')).some(node => node.props?.testID === 'practice-class-save')).toBe(true);
   expect(id('practice-class-open').props.accessibilityLabel).toBe('연습 목표 선택');
 });

@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, AppState, findNodeHandle, Modal, PanRespon
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PRACTICE_CLASSES, PracticeClassId } from '../../domain/practiceGoal';
 import { ActionButton, Icon } from '../../ui/primitives';
-import { colors, radius, space, type } from '../../ui/theme';
+import { colors, type } from '../../ui/theme';
 import { usePracticeGoal } from './PracticeGoalContext';
 
 export function PracticeClassPicker() {
@@ -14,7 +14,8 @@ export function PracticeClassPicker() {
   const visible=useRef(false),mounted=useRef(true);
   const trigger = useRef<React.ElementRef<typeof TouchableOpacity>>(null), title = useRef<Text>(null);
   const { width, height, fontScale } = useWindowDimensions(), insets = useSafeAreaInsets();
-  const cardWidth = Math.max(200, Math.min(344, width - insets.left - insets.right - 72));
+  const cardWidth = Math.max(160, Math.min(248, width - insets.left - insets.right - 88));
+  const cardHeight = Math.min(fontScale > 1.3 ? 520 : Math.round(cardWidth * 1.65), height - insets.top - insets.bottom - 48);
   const close = () => { if (saveLock.current) return; visible.current=false;epoch.current++; offset.stopAnimation(); animating.current = false; setOpen(false); };
   useEffect(() => {
     let alive = true;mounted.current=true;
@@ -59,42 +60,39 @@ export function PracticeClassPicker() {
       </View>
     </TouchableOpacity>
     <Modal visible={open} transparent animationType="none" onRequestClose={close} onShow={() => focus(title.current)} onDismiss={() => focus(trigger.current)}>
-      <View testID="practice-class-modal" accessibilityViewIsModal style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.28)', justifyContent: 'flex-end', paddingTop: insets.top + 16 }}>
-        <View style={{ backgroundColor: colors.canvas, borderTopLeftRadius: 28, borderTopRightRadius: 28, width: '100%', maxWidth: 560, alignSelf: 'center', maxHeight: height - insets.top - 16, flexShrink: 1 }}>
-          <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.line, marginTop: 12 }} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, paddingTop: 8 }}>
-            <Text ref={title} accessibilityRole="header" style={{ ...type.heading, color: colors.ink, flex: 1 }}>연습할 반</Text>
-            <TouchableOpacity testID="practice-class-close" accessibilityRole="button" accessibilityLabel="반 선택 닫기" disabled={busy} onPress={close} style={styles.nav}><Icon name="x" size={20} color={colors.ink} /></TouchableOpacity>
-          </View>
-          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 34, paddingBottom: 16, alignItems: 'center', gap: 20 }}>
-            <View testID="practice-class-deck" style={{ width: cardWidth, marginRight: 14 }} {...gestures.panHandlers}>
-              {[3, 2, 1].map(depth => <View key={depth} testID={`practice-class-back-${depth}`} accessible={false} importantForAccessibility="no-hide-descendants"
-                style={[styles.card, { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: depth === 2 ? colors.soft : colors.surfaceSubtle,
-                  transform: [{ translateX: depth * 6 }, { translateY: -depth * 8 }, { rotate: `${depth * 1.1}deg` }] }]} />)}
-              <Animated.View testID="practice-class-front" style={[styles.card, { minHeight: fontScale > 1.3 ? undefined : 344, padding: 26, gap: 28, transform: [{ translateX: offset }, { rotate: offset.interpolate({ inputRange: [-400, 0, 400], outputRange: ['-5deg', '0deg', '5deg'] }) }] }]}>
-                <View style={{ gap: 8 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                    <Text testID="practice-class-name" accessibilityRole="header" style={{ fontSize: 32, lineHeight: 42, fontWeight: '700', letterSpacing: -1, color: colors.ink }}>{item.name}</Text>
-                    <Text style={{ ...type.caption, color: colors.muted }}>{context.goal?.classId===item.id?'선택한 반':String(item.id).padStart(2, '0')}</Text>
-                  </View>
-                </View>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24, paddingVertical: 18, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.lineSubtle }}>
-                  <View style={{ gap: 5 }}><Text style={type.caption}>녹음 시간</Text><Text style={styles.metric}>1분 30초</Text></View>
-                  <View style={{ gap: 5 }}><Text style={type.caption}>목표 문장</Text><Text style={styles.metric}>{item.sentences}문장</Text></View>
-                </View>
-                <Text testID="practice-class-description" style={{ ...type.body, color: colors.inkSubtle }}>{item.description}</Text>
-              </Animated.View>
+      <View testID="practice-class-modal" accessibilityViewIsModal style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }}>
+        <TouchableOpacity testID="practice-class-dismiss" accessible={false} importantForAccessibility="no" disabled={busy} onPress={close}
+          style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} />
+        <View testID="practice-class-deck" style={{ width: cardWidth, height: cardHeight, marginLeft: 16 }} {...gestures.panHandlers}>
+          {[3, 2, 1].map(depth => <View key={depth} testID={`practice-class-back-${depth}`} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants"
+            style={[styles.card, { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: depth === 2 ? colors.soft : colors.surfaceSubtle,
+              transform: [{ translateX: -depth * 7 }, { translateY: depth * 5 }, { rotate: `${-depth * (fontScale > 1.3 ? 1.5 : 3)}deg` }, { scale: 1 - depth * 0.015 }] }]}>
+            <View style={{ flex: 1, margin: 9, borderRadius: 11, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="layers" size={34} color={colors.line} />
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: cardWidth }}>
-              <TouchableOpacity testID="practice-class-prev" accessibilityRole="button" accessibilityLabel="이전 반" disabled={busy} onPress={() => move(-1)} style={styles.nav}><Icon name="chevron-left" size={20} color={colors.ink} /></TouchableOpacity>
-              <View accessible accessibilityLabel={`${item.name}, ${index + 1} / 4`} accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 7 }}>{PRACTICE_CLASSES.map((value, position) => <View key={value.id} style={{ width: position === index ? 20 : 6, height: 6, borderRadius: 3, backgroundColor: position === index ? colors.ink : colors.line }} />)}</View>
-              <TouchableOpacity testID="practice-class-next" accessibilityRole="button" accessibilityLabel="다음 반" disabled={busy} onPress={() => move(1)} style={styles.nav}><Icon name="chevron-right" size={20} color={colors.ink} /></TouchableOpacity>
+          </View>)}
+          <Animated.View testID="practice-class-front" style={[styles.card, { height: cardHeight, transform: [{ translateX: offset }, { rotate: offset.interpolate({ inputRange: [-400, 0, 400], outputRange: ['-5deg', '0deg', '5deg'] }) }] }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 18, paddingRight: 6, paddingTop: 8 }}>
+              <Text ref={title} testID="practice-class-name" accessibilityRole="header" style={{ fontSize: 26, lineHeight: 34, fontWeight: '700', letterSpacing: -1, color: colors.ink, flex: 1 }}>{item.name}</Text>
+              <TouchableOpacity testID="practice-class-close" accessibilityRole="button" accessibilityLabel="반 선택 닫기" disabled={busy} onPress={close} style={styles.nav}><Icon name="x" size={18} color={colors.muted} /></TouchableOpacity>
             </View>
-          </ScrollView>
-          <View style={{ paddingHorizontal: 24, paddingTop: 8, paddingBottom: Math.max(20, insets.bottom + 12), gap: 8 }}>
-            {message ? <Text accessibilityRole="alert" style={{ ...type.small, color: colors.danger }}>{message}</Text> : null}
-            <ActionButton testID="practice-class-save" label="이 반으로 선택" busy={busy} disabled={!context.ready} onPress={() => void save()} />
-          </View>
+            <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12, gap: 18 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, paddingVertical: 15, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.lineSubtle }}>
+                <View style={{ gap: 4 }}><Text style={type.caption}>녹음 시간</Text><Text style={styles.metric}>1분 30초</Text></View>
+                <View style={{ gap: 4 }}><Text style={type.caption}>목표 문장</Text><Text style={styles.metric}>{item.sentences}문장</Text></View>
+              </View>
+              <Text testID="practice-class-description" style={{ fontSize: 14, lineHeight: 22, color: colors.inkSubtle }}>{item.description}</Text>
+            </ScrollView>
+            <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 4 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <TouchableOpacity testID="practice-class-prev" accessibilityRole="button" accessibilityLabel="이전 반" disabled={busy} onPress={() => move(-1)} style={styles.nav}><Icon name="chevron-left" size={20} color={colors.ink} /></TouchableOpacity>
+                <View accessible accessibilityLabel={`${item.name}, ${index + 1} / 4`} accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 7 }}>{PRACTICE_CLASSES.map((value, position) => <View key={value.id} style={{ width: position === index ? 20 : 6, height: 6, borderRadius: 3, backgroundColor: position === index ? colors.ink : colors.line }} />)}</View>
+                <TouchableOpacity testID="practice-class-next" accessibilityRole="button" accessibilityLabel="다음 반" disabled={busy} onPress={() => move(1)} style={styles.nav}><Icon name="chevron-right" size={20} color={colors.ink} /></TouchableOpacity>
+              </View>
+              {message ? <Text accessibilityRole="alert" style={{ ...type.small, color: colors.danger }}>{message}</Text> : null}
+              <ActionButton testID="practice-class-save" label="이 반으로 선택" busy={busy} disabled={!context.ready} onPress={() => void save()} />
+            </View>
+          </Animated.View>
         </View>
       </View>
     </Modal>
@@ -103,6 +101,6 @@ export function PracticeClassPicker() {
 const styles = {
   miniCard: { position: 'absolute' as const, width: 27, height: 35, borderRadius: 6, borderWidth: 1, borderColor: colors.inkSubtle, backgroundColor: colors.surface },
   nav: { minWidth: 48, minHeight: 48, alignItems: 'center' as const, justifyContent: 'center' as const },
-  card: { borderRadius: radius.xl, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.05, shadowRadius: 18, elevation: 2 },
-  metric: { fontSize: 23, lineHeight: 32, fontWeight: '600' as const, letterSpacing: -0.6, color: colors.ink },
+  card: { borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.12, shadowRadius: 22, elevation: 8 },
+  metric: { fontSize: 21, lineHeight: 28, fontWeight: '600' as const, letterSpacing: -0.6, color: colors.ink },
 };

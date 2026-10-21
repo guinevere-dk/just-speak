@@ -46,7 +46,7 @@ function css(style) {
     if (['fontSize', 'lineHeight'].includes(key)) value *= scenario.scale;
     parts.push(`${key.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase())}:${typeof value === 'number' && !['flexGrow', 'flexShrink', 'fontWeight', 'opacity', 'zIndex'].includes(key) ? value + 'px' : value}`);
   }
-  if (flat.shadowOpacity) parts.push('box-shadow:0 8px 18px rgba(0,0,0,.05)');
+  if (flat.shadowOpacity) parts.push(`box-shadow:${flat.shadowOffset?.width || 0}px ${flat.shadowOffset?.height || 0}px ${flat.shadowRadius || 0}px rgba(0,0,0,${flat.shadowOpacity})`);
   return parts.join(';');
 }
 function render(node) {
@@ -57,7 +57,7 @@ function render(node) {
   if (typeof node.type === 'function') return render(node.type(node.props));
   const { children, style, testID, contentContainerStyle } = node.props || {};
   if (node.type === 'Modal') return node.props.visible ? `<div class="modal">${render(children)}</div>` : '';
-  if (node.type === 'Icon') return `<span class="icon">${node.props.name === 'x' ? '×' : node.props.name === 'chevron-left' ? '‹' : '›'}</span>`;
+  if (node.type === 'Icon') return `<span class="icon" style="font-size:${node.props.size || 22}px;color:${node.props.color || '#737373'}">${node.props.name === 'x' ? '×' : node.props.name === 'chevron-left' ? '‹' : node.props.name === 'layers' ? '◇' : '›'}</span>`;
   if (node.type === 'ScrollView') return `<div class="scroll" style="${escape(css(style))}"><div class="view" style="${escape(css(contentContainerStyle))}">${render(children)}</div></div>`;
   return `<div class="${node.type === 'Text' ? 'text' : 'view'}" data-testid="${escape(testID || '')}" style="${escape(css(style))}">${render(children)}</div>`;
 }
