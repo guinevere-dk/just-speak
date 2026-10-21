@@ -1,3 +1,7 @@
+## 구독 결제 수정판77 중요 업데이트 지정 — 2026-10-21
+
+사용자가 구독 결제 불가 수정판은 중요 업데이트인지 확인해 기존 승인된 Render 서비스의 VERORY_UPDATE_IMPORTANT_VERSION_CODE만76→77로 merge 변경했다. notifyAll=true는 유지했다. 자동 시작된 dep-dbc3ceuq1p3s73c5c5gg이 기존 서버3ac941105788e5cc3522ae9124687d7403d98a63으로 Live이며 공개 정책 {version:1,importantVersionCode:77,notifyAll:true}, health/readiness 모두200을 확인했다. 내부 트랙에서77을 실제 제공받는76 사용자는 다음 앱 실행 시 닫을 수 없는 필수 팝업 대상이고 사용 중 새 팝업은 만들지 않는다. 이전71~75는 이미 설치된 이전 안내 UI를 사용하므로77 설치 전에는 새 필수 팝업 레이아웃으로 바뀌지 않는다. 새 번들·Alpha·심사 제출은 변경하지 않았다. 실제 기기 팝업 표시는 아직 확인 전이다. 증거: 대화 작업공간 artifacts/checkout-handoff-20261021/important-policy-live.json.
+
 ## 구독 카드 선택→결제 시작 경합 수정 — 2026-10-21 / 1.0.8 (77)
 
 카드 선택 후 구독하기를 누르면 결제창이 열리지 않고 PURCHASE_TERMS_REQUIRED(현재 가격과 구독 조건을 다시 확인해 주세요)가 표시되는 오류를 실제 AccountExperience/SubscriptionClient와 로컬 서버 회귀 테스트에서 재현했다. 구매 작업은 microtask로 실행하지만 busy 상태는 먼저 동기 발행되며, 이때 UI canPurchase=false 효과가 선택 확인 정보를 취소할 수 있었다. purchase가 명시적인 클릭의 확인 정보를 busy 발행 전에 일회성으로 인계하고, 지연 작업에서도 승인 상품·판매자·연령·조건 버전·현재 계정 세션·표시 가격/offer 검증을 계속 수행하도록 수정했다. 구독창 자동 열기나 카드 선택만으로 구매하지 않으며 Play 실제 결제 전 최신 상품 검증과 중복 요청 single-flight를 유지한다. 이전 확인의 재사용과 인계 직후 계정 세션 변경도 차단하는 테스트를 포함한다.
