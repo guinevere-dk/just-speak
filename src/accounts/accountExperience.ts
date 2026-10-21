@@ -151,11 +151,14 @@ export class AccountExperience {
     const ticket=Object.freeze({kind:'subscription_purchase_review' as const});
     this.#review={ticket,offer:{...offer},session,version:SUBSCRIPTION_TERMS_VERSION};return ticket;
   }
-  purchase(offer:SubscriptionOffer,review?:PurchaseReviewTicket){const selected={...offer};return this.#run('purchase',async()=>{
+  purchase(offer:SubscriptionOffer,review?:PurchaseReviewTicket){const selected={...offer};
+    // Claim the explicit selection before #run publishes busy. That render may
+    // retire the UI review; it must not revoke the checkout just requested.
+    const acknowledged=this.#review;if(!this.#pending)this.cancelPurchaseReview();
+    return this.#run('purchase',async()=>{
     if(!isApprovedMonthlyOffer(selected)||!this.#purchase||!this.#billing||this.connection.snapshot().phase!=='ready')throw Error('BILLING_UNAVAILABLE');
     if(this.connection.snapshot().service?.ageDeclaration?.band!=='19_plus')throw new PurchasePreflightError('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
     if(!this.#seller)throw new PurchasePreflightError('SUBSCRIPTION_SALE_NOT_READY');
-    const acknowledged=this.#review;this.cancelPurchaseReview();
     if(!acknowledged||acknowledged.ticket!==review||acknowledged.version!==SUBSCRIPTION_TERMS_VERSION||acknowledged.session!==this.connection.client.sessionKey()
       ||!sameReviewedOffer(acknowledged.offer,selected))throw new PurchasePreflightError('PURCHASE_TERMS_REQUIRED');
     this.#billingView=await this.#billing.purchase(selected);this.#assert();await this.connection.connect();

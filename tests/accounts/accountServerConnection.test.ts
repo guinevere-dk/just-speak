@@ -582,3 +582,29 @@ test('account switch fences a late on-demand catalog response',async()=>{
  await controller.logout();next=b;await controller.signInGoogle();finish([{...approvedOffer}]);await loading;
  expect(e.snapshot()).toMatchObject({phase:'closed',allowance:null,billing:null,purchaseReady:false});expect(store.purchaseSubscription).not.toHaveBeenCalled();
 });
+
+test('checkout claims the selected terms before synchronous busy subscribers retire the UI review',async()=>{
+ approvedCatalog=true;await stop();await start(true);const {experience:e,store}=experienceFixture();await e.connect();await e.accept(e.snapshot().service!.version,{band:'19_plus',guardianPermission:false});
+ const review=e.reviewPurchase(approvedOffer);
+ // A busy render clears the card selection before the deferred purchase action runs.
+ const retireSelection=jest.fn(()=>{if(e.snapshot().busy&&e.snapshot().operation==='purchase')e.cancelPurchaseReview();});
+ const off=e.subscribe(retireSelection);
+ try{
+  const checkout=e.purchase(approvedOffer,review);
+  expect(retireSelection).toHaveBeenCalled();expect(store.purchaseSubscription).not.toHaveBeenCalled();
+  expect(e.purchase(approvedOffer,review)).toBe(checkout);
+  await checkout;expect(store.purchaseSubscription).toHaveBeenCalledTimes(1);
+  await expect(e.purchase(approvedOffer,review)).rejects.toThrow('PURCHASE_TERMS_REQUIRED');
+  expect(store.purchaseSubscription).toHaveBeenCalledTimes(1);
+ }finally{off();}
+});
+test('a claimed checkout still rejects a session change before the deferred action',async()=>{
+ approvedCatalog=true;await stop();await start(true);const {experience:e,store}=experienceFixture();await e.connect();await e.accept(e.snapshot().service!.version,{band:'19_plus',guardianPermission:false});
+ const review=e.reviewPurchase(approvedOffer),originalSession=e.connection.client.sessionKey();
+ const session=jest.spyOn(e.connection.client,'sessionKey');
+ const off=e.subscribe(()=>{if(e.snapshot().busy&&e.snapshot().operation==='purchase')session.mockReturnValue(originalSession+'-retired');});
+ try{
+  await expect(e.purchase(approvedOffer,review)).rejects.toThrow('PURCHASE_TERMS_REQUIRED');
+  expect(store.purchaseSubscription).not.toHaveBeenCalled();
+ }finally{off();session.mockRestore();}
+});
