@@ -1,12 +1,13 @@
-import { QUESTION_CATALOG } from '../src/data/questions';
+import { ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS, QUESTION_CATALOG } from '../src/data/questions';
 import { ALL_TOPIC_PREFERENCES } from '../src/domain/topicPreferences';
 import { buildDiscoveryPool, currentDiscoverySelection, DiscoveryState, getReviewFamilyIds, selectDiscoveryQuestion, visitDiscoveryQuestion } from '../src/domain/questionDiscovery';
 import { QuestionCatalog } from '../src/domain/questionCatalog';
 
 const empty: DiscoveryState = { schemaVersion: 1, starterConsumed: true, currentVariantId: null, recentVisits: [] };
 const pool = () => buildDiscoveryPool(QUESTION_CATALOG, ALL_TOPIC_PREFERENCES, []);
-test('production pool has 25 Families and 48 reviewed eligible Variants', () => {
-  expect(pool()).toHaveLength(25); expect(pool().flatMap(p => p.variants)).toHaveLength(48);
+test('production pool exposes every active reviewed Family and Variant', () => {
+  expect(pool()).toHaveLength(ACTIVE_QUESTION_FAMILIES.length);
+  expect(pool().flatMap(p => p.variants).map(v => v.id).sort()).toEqual(ACTIVE_QUESTION_VARIANTS.map(v => v.id).sort());
 });
 test('Family-first sampling does not weight by Variant count and ignores catalogue ordering', () => {
   const source = pool();

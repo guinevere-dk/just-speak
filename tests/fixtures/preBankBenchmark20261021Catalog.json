@@ -1,0 +1,3496 @@
+{
+  "catalog": {
+    "families": [
+      {
+        "id": "fam_travel_desc",
+        "answer_intent": "Describe one memorable visited travel destination and its distinctive features.",
+        "selection_status": "active",
+        "title_ko": "기억에 남는 여행 장소 묘사",
+        "topic": "travel",
+        "task_type": "description",
+        "version": 1
+      },
+      {
+        "id": "fam_travel_exp",
+        "answer_intent": "Narrate one problem or difficult challenge during travel, its events and outcome.",
+        "selection_status": "retired",
+        "title_ko": "여행 중 겪은 뜻밖의 문제와 해결",
+        "topic": "travel",
+        "task_type": "experience",
+        "version": 1
+      },
+      {
+        "id": "fam_travel_unexpected_problem",
+        "answer_intent": "Recount one unexpected problem during travel, the response and how it was resolved.",
+        "selection_status": "active",
+        "title_ko": "여행 중 겪은 뜻밖의 문제와 해결",
+        "topic": "travel",
+        "task_type": "problem_solution",
+        "version": 1
+      },
+      {
+        "id": "fam_travel_difficult_challenge",
+        "answer_intent": "Recount one difficult challenge during a trip from its beginning through its outcome; resolution of an unexpected problem is not required.",
+        "selection_status": "active",
+        "title_ko": "여행 중 겪은 어려운 일",
+        "topic": "travel",
+        "task_type": "experience",
+        "version": 1
+      },
+      {
+        "id": "fam_travel_hotel_inquiry",
+        "title_ko": "숙소에 필요한 정보 묻기",
+        "task_type": "roleplay",
+        "answer_intent": "Speak to hotel staff as a prospective guest and ask three questions about a planned stay; no staff replies or completed booking required.",
+        "topic": "travel",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_travel_booking_change",
+        "title_ko": "숙박 예약 일정 변경 요청하기",
+        "task_type": "roleplay",
+        "answer_intent": "Tell hotel staff that a travel schedule changed, request a booking change and propose two possible arrangements; this is direct roleplay, not a past-trip narrative.",
+        "topic": "travel",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_travel_responsible_visitors",
+        "title_ko": "관광객의 지역 배려에 대한 의견",
+        "task_type": "opinion",
+        "answer_intent": "Discuss one way tourism can affect local residents and recommend at least one practical action visitors can take to reduce negative effects.",
+        "topic": "travel",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_travel_first_trip_memory",
+        "title_ko": "처음 기억나는 여행 경험",
+        "task_type": "experience",
+        "answer_intent": "Recount an early trip remembered by the learner, including the setting, events and reaction; no overseas travel or problem is required.",
+        "topic": "travel",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_travel_planning_preference",
+        "title_ko": "여행 계획 방식의 선호와 이유",
+        "task_type": "preference_reason",
+        "answer_intent": "Choose detailed travel planning or a flexible plan and support the preference with personal reasons; no particular past trip required.",
+        "topic": "travel",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_music_routine",
+        "answer_intent": "Describe habitual music listening and preferred genres or artists.",
+        "selection_status": "active",
+        "title_ko": "음악 감상 습관과 좋아하는 장르",
+        "topic": "music",
+        "task_type": "description",
+        "version": 1
+      },
+      {
+        "id": "fam_music_outdoor_events_opinion",
+        "title_ko": "동네 야외 공연에 대한 의견",
+        "task_type": "opinion",
+        "answer_intent": "State a view on regular neighborhood outdoor concerts, weigh benefits and resident concerns, and suggest a way to balance them.",
+        "topic": "music",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_music_live_performance",
+        "title_ko": "현장에서 음악을 들었던 경험",
+        "task_type": "experience",
+        "answer_intent": "Recount one in-person live music performance, what happened and the personal reaction; no ticketed concert or professional venue required.",
+        "topic": "music",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_home_change",
+        "answer_intent": "Compare the childhood home with the current home using their key differences.",
+        "selection_status": "active",
+        "title_ko": "현재 집과 어릴 적 살던 집의 비교",
+        "topic": "home",
+        "task_type": "comparison",
+        "version": 1
+      },
+      {
+        "id": "fam_home_current_description",
+        "title_ko": "지금 사는 집의 모습",
+        "task_type": "description",
+        "answer_intent": "Describe the current home through its layout, rooms and atmosphere; no childhood comparison or past problem.",
+        "topic": "home",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_home_relaxing_routine",
+        "title_ko": "집에서 쉬는 평소 방식",
+        "task_type": "routine",
+        "answer_intent": "Explain the usual activities and sequence used to relax at home; no particular room or past occasion required.",
+        "topic": "home",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_home_shared_time_memory",
+        "title_ko": "집에서 다른 사람과 보낸 기억",
+        "task_type": "experience",
+        "answer_intent": "Recount one memorable occasion spent with other people at a home, including activities and personal significance; hosting or home ownership is not assumed.",
+        "topic": "home",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_park_routine",
+        "answer_intent": "Legacy mixed park scope; preserve original notes without automatic cross-prompt reuse.",
+        "selection_status": "retired",
+        "title_ko": "자주 가는 공원과 그곳에서 하는 활동",
+        "topic": "park",
+        "task_type": "description",
+        "version": 1
+      },
+      {
+        "id": "fam_park_frequent",
+        "title_ko": "자주 방문하는 공원과 평소 활동",
+        "topic": "park",
+        "task_type": "description",
+        "version": 1,
+        "answer_intent": "Describe the park the learner frequently visits and their usual activities there; it need not be local.",
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_park_neighborhood",
+        "title_ko": "동네 야외 공원의 풍경",
+        "topic": "park",
+        "task_type": "description",
+        "version": 1,
+        "answer_intent": "Describe the scenery of an outdoor park in the learner's neighborhood; frequent visits are not assumed.",
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_neighborhood_current_area",
+        "title_ko": "지금 사는 동네의 모습",
+        "task_type": "description",
+        "answer_intent": "Describe the current neighborhood through its streets, nearby places and atmosphere; no past comparison.",
+        "topic": "neighborhood",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_neighborhood_noticed_change",
+        "title_ko": "동네에서 눈에 띈 변화",
+        "task_type": "change_over_time",
+        "answer_intent": "Explain one change noticed in the neighborhood, contrasting that same feature before and after and its everyday effect.",
+        "topic": "neighborhood",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_neighborhood_lost_bag_help",
+        "title_ko": "분실한 가방을 찾도록 도움 요청하기",
+        "task_type": "roleplay",
+        "answer_intent": "Tell a community-center receptionist about a lost bag, describe it and the last-seen location, and ask for help; the bag need not be found.",
+        "topic": "neighborhood",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_neighborhood_budget_priority",
+        "title_ko": "동네 예산의 우선순위에 대한 의견",
+        "task_type": "opinion",
+        "answer_intent": "Under a limited community budget, prioritize park benches or community events, justify the choice and discuss one possible drawback; a hypothetical policy opinion, not a personal preference alone.",
+        "topic": "neighborhood",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_neighborhood_visitor_directions",
+        "title_ko": "방문객에게 길 안내하기",
+        "task_type": "roleplay",
+        "answer_intent": "Give a visitor direct directions from a park entrance to a nearby community center along a learner-chosen hypothetical route, with two landmarks and an arrival cue.",
+        "topic": "neighborhood",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_movies_memorable_viewing",
+        "title_ko": "기억에 남는 영화 감상 경험",
+        "task_type": "experience",
+        "answer_intent": "Recount one memorable occasion of watching a movie, including the situation and personal reaction; no required theater visit.",
+        "topic": "movies",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_movies_viewing_place_preference",
+        "title_ko": "영화 보기 좋아하는 장소와 이유",
+        "task_type": "preference_reason",
+        "answer_intent": "Choose watching movies at home or at a theater and explain reasons for that preference; no particular past event required.",
+        "topic": "movies",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_movies_sold_out_alternatives",
+        "title_ko": "매진된 영화 대신 볼 방법 제안하기",
+        "task_type": "roleplay",
+        "answer_intent": "Tell a friend the planned movie showing is sold out, propose two alternatives and ask which works; no past experience is required.",
+        "topic": "movies",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_movies_two_settings_comparison",
+        "title_ko": "집과 영화관의 감상 환경 비교",
+        "task_type": "comparison",
+        "answer_intent": "Compare watching movies at home and at a theater through viewing conditions and experience; choosing a preferred setting is not the task.",
+        "topic": "movies",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_cafes_familiar_place",
+        "title_ko": "가본 카페의 공간과 분위기",
+        "task_type": "description",
+        "answer_intent": "Describe one cafe the learner has visited, focusing on the space and atmosphere; no regular visits assumed.",
+        "topic": "cafes",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_cafes_memorable_visit",
+        "title_ko": "기억에 남는 카페 방문",
+        "task_type": "experience",
+        "answer_intent": "Recount one memorable cafe visit, what happened and why the occasion stands out; no companion or problem required.",
+        "topic": "cafes",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_cafes_place_order",
+        "title_ko": "카페에서 음료 주문하기",
+        "task_type": "roleplay",
+        "answer_intent": "Order one drink directly from cafe staff, state a preparation preference and ask its price; no real purchase or staff dialogue required.",
+        "topic": "cafes",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_shopping_everyday_routine",
+        "title_ko": "생활용품을 사는 평소 과정",
+        "task_type": "routine",
+        "answer_intent": "Explain the usual process for buying everyday necessities, from deciding what is needed to choosing and buying items; online or in person.",
+        "topic": "shopping",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_shopping_purchase_problem",
+        "title_ko": "구매한 물건의 문제와 대응",
+        "task_type": "problem_solution",
+        "answer_intent": "Recount one problem with a purchased item, what the learner did about it and the outcome; a successful refund is not required.",
+        "topic": "shopping",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_shopping_damaged_item_request",
+        "title_ko": "손상된 물건에 대한 처리 요청하기",
+        "task_type": "roleplay",
+        "answer_intent": "Address a seller about an item that arrived damaged and propose two possible remedies; no refund entitlement or successful outcome is assumed.",
+        "topic": "shopping",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_shopping_useful_item",
+        "title_ko": "일상에 유용한 물건 묘사",
+        "task_type": "description",
+        "answer_intent": "Describe one useful everyday physical item through appearance, use and usefulness; neither buying history nor a device/app is required.",
+        "topic": "shopping",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_transportation_regular_journey",
+        "title_ko": "자주 가는 곳까지 이동하는 방법",
+        "task_type": "routine",
+        "answer_intent": "Explain the usual journey to one regularly visited destination, including travel method and route; no work commute or vehicle ownership assumed.",
+        "topic": "transportation",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_transportation_unexpected_delay",
+        "title_ko": "이동 중 지연과 대응",
+        "task_type": "problem_solution",
+        "answer_intent": "Recount one unexpected delay during a journey, how the learner responded and the result; any travel method is allowed.",
+        "topic": "transportation",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_transportation_delay_message",
+        "title_ko": "약속에 늦는 상황과 대안 전하기",
+        "task_type": "roleplay",
+        "answer_intent": "Leave a friend a message about an unexpected travel delay and offer two ways to adjust the meeting; no specific transport mode is assumed.",
+        "topic": "transportation",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_transportation_two_methods",
+        "title_ko": "같은 목적지로 가는 두 방법 비교",
+        "task_type": "comparison",
+        "answer_intent": "Compare two possible ways to reach the same destination using time and convenience; no vehicle ownership or personal preference required.",
+        "topic": "transportation",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_exercise_regular_activity",
+        "title_ko": "평소 몸을 움직이는 활동",
+        "task_type": "routine",
+        "answer_intent": "Describe a physical activity done regularly, including when, where and the usual session; walking or stretching qualifies.",
+        "topic": "exercise",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_exercise_first_try",
+        "title_ko": "새로운 운동을 처음 해 본 경험",
+        "task_type": "experience",
+        "answer_intent": "Recount the first attempt at one physical activity, what happened and how it felt; no continuing routine or achievement required.",
+        "topic": "exercise",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_exercise_class_inquiry",
+        "title_ko": "운동 수업 정보 묻기",
+        "task_type": "roleplay",
+        "answer_intent": "Ask an exercise-class organizer three questions before joining; neither gym membership nor athletic experience is assumed.",
+        "topic": "exercise",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_technology_useful_app",
+        "title_ko": "일상에 도움이 되는 앱",
+        "task_type": "description",
+        "answer_intent": "Describe one useful app, how the learner uses it and its everyday benefit; no change-over-time or technical expertise required.",
+        "topic": "technology",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_technology_device_problem",
+        "title_ko": "기기나 앱의 문제에 대응한 경험",
+        "task_type": "problem_solution",
+        "answer_intent": "Recount one device or app malfunction, the response and outcome; no successful repair or technical knowledge required.",
+        "topic": "technology",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_technology_app_inquiry",
+        "title_ko": "앱 사용 전 필요한 정보 묻기",
+        "task_type": "roleplay",
+        "answer_intent": "Ask support three questions about a task-organizing app before trying it, covering features, cost and use across devices.",
+        "topic": "technology",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_technology_privacy_tradeoff",
+        "title_ko": "앱의 편리함과 개인정보에 대한 의견",
+        "task_type": "opinion",
+        "answer_intent": "Discuss the convenience/privacy tradeoff in everyday apps, explain a position, and suggest one precaution; no technical or legal expertise required.",
+        "topic": "technology",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_technology_communication_change",
+        "title_ko": "연락하는 방식의 변화",
+        "task_type": "change_over_time",
+        "answer_intent": "Explain a change in how the learner keeps in contact with people, contrasting an earlier period with now and its effect; no particular device is assumed.",
+        "topic": "technology",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_weather_preferred_season",
+        "title_ko": "좋아하는 계절과 그 이유",
+        "task_type": "preference_reason",
+        "answer_intent": "Choose one preferred season and explain the appeal of its weather and activities; no specific past event required.",
+        "topic": "weather",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_weather_outdoor_plan_problem",
+        "title_ko": "날씨 때문에 바뀐 야외 계획",
+        "task_type": "problem_solution",
+        "answer_intent": "Recount one past outdoor plan disrupted by weather, the response and outcome; no weather emergency or successful rescue required.",
+        "topic": "weather",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_free_time_day_off_routine",
+        "title_ko": "일정이 없는 날의 평소 일과",
+        "task_type": "routine",
+        "answer_intent": "Describe the usual flow of a day free of scheduled commitments, from morning through evening; not an ideal or exceptional holiday.",
+        "topic": "free_time",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_free_time_friend_invitation",
+        "title_ko": "친구에게 함께할 활동 제안하기",
+        "task_type": "roleplay",
+        "answer_intent": "Invite a friend to a free-time activity, suggest a time and place, and check availability; no acceptance or fixed activity is assumed.",
+        "topic": "free_time",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_free_time_self_introduction",
+        "title_ko": "나의 일상과 관심사 소개",
+        "task_type": "description",
+        "answer_intent": "Introduce oneself through current everyday life and one free-time interest; no occupation, age or identifying details required.",
+        "topic": "free_time",
+        "version": 1,
+        "selection_status": "active"
+      },
+      {
+        "id": "fam_free_time_leisure_change",
+        "title_ko": "어릴 때와 지금의 여가 변화",
+        "task_type": "change_over_time",
+        "answer_intent": "Describe one change in free-time activities from a younger age to now and what the change means for daily life.",
+        "topic": "free_time",
+        "version": 1,
+        "selection_status": "active"
+      }
+    ],
+    "variants": [
+      {
+        "id": "var_travel_desc_1",
+        "answer_task": "Memorable visited place: appearance and personal significance.",
+        "selection_status": "active",
+        "family_id": "fam_travel_desc",
+        "prompt_en": "Tell me about a memorable place you visited on a trip. What does it look like and why is it special?",
+        "meaning_ko": "여행에서 가본 곳 중 기억에 남는 장소를 묘사해 주세요. 어떤 모습이고 왜 특별한가요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_travel_desc_2",
+        "answer_task": "Impressive travel destination: description and memorable features.",
+        "selection_status": "active",
+        "family_id": "fam_travel_desc",
+        "prompt_en": "Describe a travel destination that left a deep impression on you. What stands out in your memory?",
+        "meaning_ko": "깊은 인상을 남긴 여행지를 묘사해 주세요. 기억에 가장 남는 것은 무엇인가요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_travel_exp_1",
+        "answer_task": "Unexpected travel problem and how it was resolved.",
+        "selection_status": "retired",
+        "family_id": "fam_travel_exp",
+        "prompt_en": "Talk about an unexpected problem you experienced while traveling. How did you resolve the situation?",
+        "meaning_ko": "여행 중 겪었던 뜻밖의 문제에 대해 이야기해 주세요. 그 상황을 어떻게 해결했나요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "development_only",
+        "production_eligible": 0
+      },
+      {
+        "id": "var_travel_exp_2",
+        "answer_task": "Difficult travel challenge: events from beginning to outcome.",
+        "selection_status": "retired",
+        "family_id": "fam_travel_exp",
+        "prompt_en": "Have you ever faced a difficult challenge during a trip? Tell me what happened from start to finish.",
+        "meaning_ko": "여행 중에 어려운 일을 겪은 적이 있나요? 처음부터 끝까지 어떤 일이 있었는지 말씀해 주세요.",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "development_only",
+        "production_eligible": 0
+      },
+      {
+        "id": "var_travel_unexpected_problem_1",
+        "answer_task": "Unexpected travel problem and how it was resolved.",
+        "selection_status": "active",
+        "family_id": "fam_travel_unexpected_problem",
+        "prompt_en": "Talk about an unexpected problem you experienced while traveling. How did you resolve the situation?",
+        "meaning_ko": "여행 중 겪었던 뜻밖의 문제에 대해 이야기해 주세요. 그 상황을 어떻게 해결했나요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1,
+        "replaces_variant_id": "var_travel_exp_1"
+      },
+      {
+        "id": "var_travel_difficult_challenge_1",
+        "answer_task": "Difficult travel challenge: events from beginning to outcome.",
+        "selection_status": "active",
+        "family_id": "fam_travel_difficult_challenge",
+        "prompt_en": "Have you ever faced a difficult challenge during a trip? Tell me what happened from start to finish.",
+        "meaning_ko": "여행 중에 어려운 일을 겪은 적이 있나요? 처음부터 끝까지 어떤 일이 있었는지 말씀해 주세요.",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1,
+        "replaces_variant_id": "var_travel_exp_2"
+      },
+      {
+        "id": "var_travel_hotel_inquiry_1",
+        "prompt_en": "You are considering a stay at a hotel. Speak to the hotel staff and ask three questions to get information you need before booking.",
+        "meaning_ko": "호텔에 머무는 것을 생각하고 있습니다. 호텔 직원에게 직접 말하듯 예약 전에 필요한 정보를 묻는 질문 세 가지를 해 주세요.",
+        "answer_task": "Hotel inquiry: address staff directly and ask three questions before booking.",
+        "family_id": "fam_travel_hotel_inquiry",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_travel_hotel_inquiry_2",
+        "prompt_en": "Imagine contacting a hotel about a possible stay. Ask the staff three questions that would help you decide whether to book a room.",
+        "meaning_ko": "숙박을 고려하며 호텔에 문의하는 상황입니다. 객실을 예약할지 결정하는 데 도움이 될 질문 세 가지를 직원에게 해 주세요.",
+        "answer_task": "The same prospective hotel stay and three information-seeking questions.",
+        "family_id": "fam_travel_hotel_inquiry",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_travel_booking_change_1",
+        "prompt_en": "Your travel schedule has changed after you booked a hotel. Speak to the hotel staff, explain the situation, and suggest two possible ways to change your booking.",
+        "meaning_ko": "호텔을 예약한 뒤 여행 일정이 바뀌었습니다. 직원에게 직접 상황을 설명하고 예약을 변경할 수 있는 방법 두 가지를 제안해 주세요.",
+        "answer_task": "Booking-change roleplay: explain the changed schedule and propose two arrangements to staff.",
+        "family_id": "fam_travel_booking_change",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_travel_booking_change_2",
+        "prompt_en": "Imagine you can no longer stay at a hotel on the dates you reserved because your travel plans changed. Contact the staff, explain why you need a change, and offer two alternatives.",
+        "meaning_ko": "여행 계획이 바뀌어 예약한 날짜에 호텔에 묵을 수 없는 상황입니다. 직원에게 변경이 필요한 이유를 설명하고 대안 두 가지를 제시해 주세요.",
+        "answer_task": "The same changed travel schedule and two alternative hotel booking arrangements.",
+        "family_id": "fam_travel_booking_change",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_travel_responsible_visitors_1",
+        "prompt_en": "What can visitors do to reduce the negative effects of tourism on local residents? Discuss one effect and explain at least one realistic action that tourists could take.",
+        "meaning_ko": "관광객은 지역 주민에게 미치는 부정적인 영향을 줄이기 위해 무엇을 할 수 있을까요? 영향 한 가지와 관광객이 실천할 수 있는 행동을 하나 이상 설명해 주세요.",
+        "answer_task": "Tourism opinion: one effect on local residents and at least one practical visitor action.",
+        "family_id": "fam_travel_responsible_visitors",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_travel_responsible_visitors_2",
+        "prompt_en": "How can tourists be more considerate of people living in the places they visit? Describe one possible problem for residents and recommend at least one practical way visitors could help.",
+        "meaning_ko": "관광객이 방문 지역의 주민을 더 배려하려면 어떻게 해야 할까요? 주민에게 생길 수 있는 문제 한 가지와 관광객이 도울 수 있는 현실적인 방법을 하나 이상 제안해 주세요.",
+        "answer_task": "The same resident-focused tourism issue and at least one realistic action by visitors.",
+        "family_id": "fam_travel_responsible_visitors",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_travel_first_trip_memory_1",
+        "prompt_en": "Tell me about one of the earliest trips you can remember. Where did you go, what happened during the trip, and how did you feel about it?",
+        "meaning_ko": "기억나는 이른 시기의 여행 하나를 이야기해 주세요. 어디에 갔고, 여행 중 어떤 일이 있었으며, 어떤 기분이 들었나요?",
+        "answer_task": "One early remembered trip: destination, events and personal reaction.",
+        "family_id": "fam_travel_first_trip_memory",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_travel_first_trip_memory_2",
+        "prompt_en": "Think back to an early travel experience you still remember. Describe where you went, what you did there, and your reaction to the experience.",
+        "meaning_ko": "지금도 기억나는 이른 시기의 여행 경험을 떠올려 보세요. 어디에 가서 무엇을 했고, 그 경험에 어떤 느낌을 받았는지 설명해 주세요.",
+        "answer_task": "The same early remembered trip, its activities and the learner's feelings.",
+        "family_id": "fam_travel_first_trip_memory",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_travel_planning_preference_1",
+        "prompt_en": "When planning a trip, do you prefer a detailed schedule or a flexible plan? Explain which approach suits you and why.",
+        "meaning_ko": "여행을 준비할 때 자세한 일정과 유연한 계획 중 어느 쪽을 더 좋아하나요? 자신에게 맞는 방식과 그 이유를 설명해 주세요.",
+        "answer_task": "Travel-planning preference: detailed versus flexible, with personal reasons.",
+        "family_id": "fam_travel_planning_preference",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_travel_planning_preference_2",
+        "prompt_en": "Would you rather organize each part of a trip in advance or leave room to decide along the way? Tell me which you prefer and what makes it right for you.",
+        "meaning_ko": "여행의 각 부분을 미리 정하는 것과 현장에서 결정할 여유를 두는 것 중 무엇을 더 좋아하나요? 선호하는 방식과 자신에게 맞는 이유를 말씀해 주세요.",
+        "answer_task": "The same detailed-or-flexible travel-planning preference and reasons.",
+        "family_id": "fam_travel_planning_preference",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_music_1",
+        "answer_task": "Preferred music and usual listening time/place.",
+        "selection_status": "active",
+        "family_id": "fam_music_routine",
+        "prompt_en": "What kind of music do you like listening to? When and where do you usually listen to music?",
+        "meaning_ko": "어떤 종류의 음악을 즐겨 듣나요? 주로 언제 어디서 음악을 듣나요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_music_2",
+        "answer_task": "Listening routine with preferred artists or genres.",
+        "selection_status": "active",
+        "family_id": "fam_music_routine",
+        "prompt_en": "Tell me about your music listening routine. Do you have any favorite artists or specific genres?",
+        "meaning_ko": "음악 감상 일과에 대해 이야기해 주세요. 특별히 좋아하는 아티스트나 장르가 있나요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_music_outdoor_events_opinion_1",
+        "prompt_en": "Should a neighborhood hold outdoor concerts regularly? Give your opinion, discuss a benefit and a concern for residents, and suggest a way to balance the two.",
+        "meaning_ko": "동네에서 야외 공연을 정기적으로 열어야 할까요? 자신의 의견과 주민에게 생길 이점·우려를 설명하고 둘 사이의 균형을 맞출 방법을 제안해 주세요.",
+        "answer_task": "Outdoor-concert opinion: a position, resident benefit and concern, and a balancing proposal.",
+        "family_id": "fam_music_outdoor_events_opinion",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_music_outdoor_events_opinion_2",
+        "prompt_en": "What do you think about having regular outdoor music events in a residential area? Explain a possible advantage and disadvantage for people living there, and recommend how the events could be managed.",
+        "meaning_ko": "주거 지역에서 정기적으로 야외 음악 행사를 여는 것을 어떻게 생각하나요? 주민에게 가능한 장점·단점을 설명하고 행사를 운영할 방법을 제안해 주세요.",
+        "answer_task": "The same recurring neighborhood music events and a recommendation balancing resident interests.",
+        "family_id": "fam_music_outdoor_events_opinion",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_music_live_performance_1",
+        "prompt_en": "Tell me about a time you listened to a live music performance in person. Where was it, what happened, and how did you feel about the experience?",
+        "meaning_ko": "현장에서 음악 공연을 직접 들었던 경험을 이야기해 주세요. 어디였고, 어떤 일이 있었으며, 어떤 기분이 들었나요?",
+        "answer_task": "One in-person live music experience: setting, events and feelings.",
+        "family_id": "fam_music_live_performance",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_music_live_performance_2",
+        "prompt_en": "Describe an occasion when you heard music performed live in front of you. Explain the setting, what you remember happening, and your reaction.",
+        "meaning_ko": "눈앞에서 연주되거나 불리는 음악을 들었던 때를 설명해 주세요. 당시 상황과 기억나는 일, 자신이 느낀 점을 이야기해 주세요.",
+        "answer_task": "The same live performance occasion, remembered events and personal reaction.",
+        "family_id": "fam_music_live_performance",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_home_comp_1",
+        "answer_task": "Compare childhood and current homes through key differences.",
+        "selection_status": "active",
+        "family_id": "fam_home_change",
+        "prompt_en": "Compare the home you lived in as a child to the home you live in now. What are the key differences?",
+        "meaning_ko": "어릴 적 살던 집과 현재 살고 있는 집을 비교해 주세요. 가장 큰 차이점은 무엇인가요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_home_comp_2",
+        "answer_task": "Describe differences between childhood and current homes.",
+        "selection_status": "active",
+        "family_id": "fam_home_change",
+        "prompt_en": "What noticeable changes exist between your childhood house and your current living space?",
+        "meaning_ko": "어릴 적 살던 가옥과 현재의 주거 공간 사이에 어떤 눈에 띄는 변화가 있나요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_home_current_description_1",
+        "prompt_en": "Describe the home you live in now. How is it laid out, and what are its main rooms or spaces like?",
+        "meaning_ko": "지금 사는 집을 묘사해 주세요. 공간은 어떻게 배치되어 있고, 주요 방이나 공간은 어떤 모습인가요?",
+        "answer_task": "Current home: layout and main spaces.",
+        "family_id": "fam_home_current_description",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_home_current_description_2",
+        "prompt_en": "Help me picture your current home. Tell me about the different spaces and the overall feel of the place.",
+        "meaning_ko": "현재 집의 모습을 떠올릴 수 있게 설명해 주세요. 여러 공간과 집의 전반적인 느낌을 이야기해 주세요.",
+        "answer_task": "The same current home described through its spaces and atmosphere.",
+        "family_id": "fam_home_current_description",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_home_relaxing_routine_1",
+        "prompt_en": "What do you usually do when you have time to relax at home? Describe your usual activities and how you spend that time.",
+        "meaning_ko": "집에서 쉴 시간이 생기면 보통 무엇을 하나요? 평소 하는 활동과 시간을 보내는 방식을 설명해 주세요.",
+        "answer_task": "Usual relaxation activities at home and how that time is spent.",
+        "family_id": "fam_home_relaxing_routine",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_home_relaxing_routine_2",
+        "prompt_en": "Tell me about your routine for unwinding at home. Walk me through the things you normally do to relax.",
+        "meaning_ko": "집에서 긴장을 풀고 쉬는 평소 방식을 이야기해 주세요. 보통 무엇을 하며 쉬는지 차례대로 설명해 주세요.",
+        "answer_task": "The same home relaxation routine and its usual sequence.",
+        "family_id": "fam_home_relaxing_routine",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_home_shared_time_memory_1",
+        "prompt_en": "Tell me about a memorable time you spent with other people at someone's home. What did you do together, and why do you remember that occasion?",
+        "meaning_ko": "누군가의 집에서 다른 사람들과 보낸 시간 중 기억에 남는 한 번을 이야기해 주세요. 함께 무엇을 했고, 왜 그때가 기억에 남나요?",
+        "answer_task": "One shared occasion at a home: activities together and reason it is memorable.",
+        "family_id": "fam_home_shared_time_memory",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_home_shared_time_memory_2",
+        "prompt_en": "Think of an occasion at a home when you spent time with others and made a lasting memory. Describe what happened and what made it meaningful to you.",
+        "meaning_ko": "집에서 다른 사람들과 시간을 보내며 기억이 남았던 때를 떠올려 보세요. 어떤 일이 있었고, 자신에게 어떤 의미였는지 설명해 주세요.",
+        "answer_task": "The same home-based shared occasion and its personal significance.",
+        "family_id": "fam_home_shared_time_memory",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_park_1",
+        "answer_task": "Frequently visited park and usual activities, not necessarily in the neighborhood.",
+        "selection_status": "retired",
+        "family_id": "fam_park_routine",
+        "prompt_en": "Describe a park you frequently visit. What activities do you typically do when you go there?",
+        "meaning_ko": "자주 방문하는 공원을 묘사해 주세요. 그곳에 가면 주로 어떤 활동을 하나요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "development_only",
+        "production_eligible": 0
+      },
+      {
+        "id": "var_park_2",
+        "answer_task": "Neighborhood outdoor park and scenery, not necessarily a frequently visited park.",
+        "selection_status": "retired",
+        "family_id": "fam_park_routine",
+        "prompt_en": "Tell me about the outdoor park in your neighborhood. What does the scenery look like?",
+        "meaning_ko": "동네에 있는 야외 공원에 대해 말씀해 주세요. 주변 풍경은 어떤 모습인가요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "development_only",
+        "production_eligible": 0
+      },
+      {
+        "id": "var_park_frequent_1",
+        "answer_task": "Frequently visited park and usual activities, not necessarily in the neighborhood.",
+        "selection_status": "active",
+        "family_id": "fam_park_frequent",
+        "prompt_en": "Describe a park you frequently visit. What activities do you typically do when you go there?",
+        "meaning_ko": "자주 방문하는 공원을 묘사해 주세요. 그곳에 가면 주로 어떤 활동을 하나요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1,
+        "replaces_variant_id": "var_park_1"
+      },
+      {
+        "id": "var_park_neighborhood_1",
+        "answer_task": "Neighborhood outdoor park and scenery, not necessarily a frequently visited park.",
+        "selection_status": "active",
+        "family_id": "fam_park_neighborhood",
+        "prompt_en": "Tell me about the outdoor park in your neighborhood. What does the scenery look like?",
+        "meaning_ko": "동네에 있는 야외 공원에 대해 말씀해 주세요. 주변 풍경은 어떤 모습인가요?",
+        "variant_version": 1,
+        "source_type": "original_development_fixture",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1,
+        "replaces_variant_id": "var_park_2"
+      },
+      {
+        "id": "var_park_frequent_2",
+        "family_id": "fam_park_frequent",
+        "prompt_en": "Tell me about a park you go to often. What is the park like, and how do you usually spend your time there?",
+        "meaning_ko": "자주 가는 공원에 대해 이야기해 주세요. 어떤 모습의 공원이고, 그곳에서 보통 무엇을 하며 시간을 보내나요?",
+        "answer_task": "The same frequently visited park, its features and usual activities; no neighborhood requirement.",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_park_neighborhood_2",
+        "family_id": "fam_park_neighborhood",
+        "prompt_en": "Describe an outdoor park in your neighborhood. What would someone see in and around that park?",
+        "meaning_ko": "동네에 있는 야외 공원을 묘사해 주세요. 그 공원 안과 주변에서 어떤 풍경을 볼 수 있나요?",
+        "answer_task": "The same neighborhood outdoor park and its scenery; no regular visits or activities assumed.",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_neighborhood_current_area_1",
+        "prompt_en": "Describe the neighborhood where you live. What places are nearby, and what is the area like?",
+        "meaning_ko": "지금 사는 동네를 묘사해 주세요. 주변에는 어떤 곳들이 있고, 동네 분위기는 어떤가요?",
+        "answer_task": "Current neighborhood: nearby places and atmosphere.",
+        "family_id": "fam_neighborhood_current_area",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_neighborhood_current_area_2",
+        "prompt_en": "Help me picture your neighborhood. Tell me about the streets, nearby places, and the general atmosphere.",
+        "meaning_ko": "동네의 모습을 떠올릴 수 있게 설명해 주세요. 거리와 주변 장소, 전반적인 분위기는 어떤가요?",
+        "answer_task": "Picture the current neighborhood using its streets, places and atmosphere.",
+        "family_id": "fam_neighborhood_current_area",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_neighborhood_noticed_change_1",
+        "prompt_en": "Tell me about one change you have noticed in your neighborhood. What was it like before, and how has the change affected daily life?",
+        "meaning_ko": "동네에서 눈에 띈 변화 한 가지를 이야기해 주세요. 예전에는 어땠고, 그 변화가 일상에 어떤 영향을 주었나요?",
+        "answer_task": "One neighborhood change: before, after and everyday effect.",
+        "family_id": "fam_neighborhood_noticed_change",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_neighborhood_noticed_change_2",
+        "prompt_en": "Think of something in your neighborhood that is different now. Describe how it used to be and what the change means for everyday life.",
+        "meaning_ko": "동네에서 지금은 달라진 것 한 가지를 떠올려 보세요. 예전 모습과 그 변화가 일상에 미친 영향을 설명해 주세요.",
+        "answer_task": "The same changed neighborhood feature, its earlier state and daily impact.",
+        "family_id": "fam_neighborhood_noticed_change",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_neighborhood_lost_bag_help_1",
+        "prompt_en": "You think you left your bag at a community center. Speak to the receptionist, describe the bag and where you last saw it, and ask for help finding it.",
+        "meaning_ko": "주민센터에 가방을 두고 온 것 같습니다. 안내 직원에게 직접 가방의 모습과 마지막으로 본 장소를 설명하고 찾는 데 도움을 요청해 주세요.",
+        "answer_task": "Lost-bag roleplay: describe the bag, last-seen place and a direct request for help.",
+        "family_id": "fam_neighborhood_lost_bag_help",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_neighborhood_lost_bag_help_2",
+        "prompt_en": "Imagine asking the front desk at a community center about a bag you may have left there. Explain what it looks like, say where you last had it, and ask what they can do to help.",
+        "meaning_ko": "주민센터 안내 데스크에 두고 왔을 수 있는 가방을 문의하는 상황입니다. 가방의 생김새와 마지막으로 가지고 있던 장소를 말하고 도움을 요청해 주세요.",
+        "answer_task": "The same possible bag loss at a community center and request to the front desk.",
+        "family_id": "fam_neighborhood_lost_bag_help",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_neighborhood_budget_priority_1",
+        "prompt_en": "If your neighborhood had a limited budget for either more park benches or more community events, which should come first? Explain your reasons and discuss one possible drawback of your choice.",
+        "meaning_ko": "동네의 한정된 예산으로 공원 벤치를 늘리거나 주민 행사를 늘릴 수 있다면 무엇을 우선해야 할까요? 이유를 설명하고 선택의 단점 한 가지도 이야기해 주세요.",
+        "answer_task": "Hypothetical community-budget opinion: choose between benches and events, give reasons and a drawback.",
+        "family_id": "fam_neighborhood_budget_priority",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_neighborhood_budget_priority_2",
+        "prompt_en": "Imagine your community can afford only one improvement: extra benches in its parks or additional local events. Which would you recommend prioritizing, why, and what disadvantage might that decision have?",
+        "meaning_ko": "동네에서 공원 벤치를 추가하거나 지역 행사를 늘리는 것 중 하나만 할 예산이 있다고 가정해 보세요. 무엇을 우선하라고 권하고, 이유와 예상되는 단점은 무엇인가요?",
+        "answer_task": "The same limited-budget choice, supported recommendation and possible disadvantage.",
+        "family_id": "fam_neighborhood_budget_priority",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_neighborhood_visitor_directions_1",
+        "prompt_en": "Imagine meeting a visitor at a park entrance. Give directions to a nearby community center. For this roleplay, choose a simple route, describe two landmarks along the way, and explain how to recognize the destination.",
+        "meaning_ko": "공원 입구에서 방문객을 만났다고 가정해 보세요. 가까운 주민센터까지 길을 안내해 주세요. 이 상황극에서는 간단한 경로를 정하고, 길을 찾는 데 도움이 될 눈에 띄는 장소 두 곳과 목적지에 도착했음을 알 수 있는 특징을 설명해 주세요.",
+        "answer_task": "Directions roleplay: park entrance to community center, a hypothetical route, two landmarks and an arrival cue.",
+        "family_id": "fam_neighborhood_visitor_directions",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_neighborhood_visitor_directions_2",
+        "prompt_en": "A visitor at the entrance to a park asks how to get to a community center nearby. Choose a simple route for this imagined situation and explain it directly to the visitor, including two landmarks and how to tell they have arrived.",
+        "meaning_ko": "공원 입구의 방문객이 근처 주민센터로 가는 길을 묻습니다. 가상의 상황에 맞게 간단한 경로를 정하고, 눈에 띄는 장소 두 곳과 도착 여부를 알아볼 특징을 포함해 방문객에게 직접 설명해 주세요.",
+        "answer_task": "The same imagined park-to-community-center route with two landmarks and a destination cue.",
+        "family_id": "fam_neighborhood_visitor_directions",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_movies_memorable_viewing_1",
+        "prompt_en": "Tell me about a memorable time you watched a movie. What did you watch, and what made that experience stay with you?",
+        "meaning_ko": "영화를 봤던 경험 중 기억에 남는 한 번을 이야기해 주세요. 어떤 영화를 봤고, 왜 그 경험이 기억에 남았나요?",
+        "answer_task": "One movie-viewing occasion, the movie and why the experience was memorable.",
+        "family_id": "fam_movies_memorable_viewing",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_movies_memorable_viewing_2",
+        "prompt_en": "Think of a movie-watching experience you still remember clearly. Describe the occasion and explain why it was memorable for you.",
+        "meaning_ko": "지금도 생생하게 기억나는 영화 감상 경험을 떠올려 보세요. 당시 상황과 그 경험이 기억에 남는 이유를 설명해 주세요.",
+        "answer_task": "The same movie-viewing occasion and its personal significance.",
+        "family_id": "fam_movies_memorable_viewing",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_movies_viewing_place_preference_1",
+        "prompt_en": "Would you rather watch a movie at home or at a theater? Explain your preference and what you enjoy about that setting.",
+        "meaning_ko": "집과 영화관 중 어디에서 영화를 보는 것을 더 좋아하나요? 선호하는 이유와 그 장소에서 즐기는 점을 설명해 주세요.",
+        "answer_task": "Home versus theater preference and reasons.",
+        "family_id": "fam_movies_viewing_place_preference",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_movies_viewing_place_preference_2",
+        "prompt_en": "When you can choose between watching a movie at home and going to a theater, which do you prefer? Tell me why it suits you.",
+        "meaning_ko": "집에서 보기와 영화관 가기 중 선택할 수 있다면 어느 쪽을 더 좋아하나요? 그 방식이 자신에게 잘 맞는 이유를 말씀해 주세요.",
+        "answer_task": "The same home-or-theater choice, supported by personal reasons.",
+        "family_id": "fam_movies_viewing_place_preference",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_movies_sold_out_alternatives_1",
+        "prompt_en": "You planned to see a movie with a friend, but that showing is sold out. Speak to your friend, explain the problem, suggest two alternatives, and ask which option works for them.",
+        "meaning_ko": "친구와 영화를 보기로 했지만 해당 상영 회차가 매진됐습니다. 친구에게 직접 문제를 설명하고 대안 두 가지를 제안한 뒤 어느 쪽이 괜찮은지 물어보세요.",
+        "answer_task": "Sold-out movie roleplay: explain the problem, give two options and ask the friend to choose.",
+        "family_id": "fam_movies_sold_out_alternatives",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_movies_sold_out_alternatives_2",
+        "prompt_en": "Imagine telling your friend that there are no tickets left for the movie showing you planned to attend together. Offer two other plans and ask which they would prefer.",
+        "meaning_ko": "친구와 함께 보려던 영화 상영 회차에 남은 표가 없다고 알리는 상황입니다. 다른 계획 두 가지를 제안하고 친구가 어느 쪽을 선호하는지 물어보세요.",
+        "answer_task": "The same sold-out showing and two alternative plans, addressed directly to the friend.",
+        "family_id": "fam_movies_sold_out_alternatives",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_movies_two_settings_comparison_1",
+        "prompt_en": "Compare watching a movie at home with watching one at a theater. How do the viewing conditions and the overall experience differ?",
+        "meaning_ko": "집에서 영화를 보는 것과 영화관에서 보는 것을 비교해 주세요. 감상 환경과 전체적인 경험은 어떻게 다른가요?",
+        "answer_task": "Home and theater movie viewing compared through conditions and overall experience.",
+        "family_id": "fam_movies_two_settings_comparison",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_movies_two_settings_comparison_2",
+        "prompt_en": "What differences are there between seeing a movie at home and going to a theater? Explain how the setting changes the way people experience a movie.",
+        "meaning_ko": "집에서 영화 보기와 영화관에 가기에는 어떤 차이가 있나요? 장소가 영화 감상 경험을 어떻게 바꾸는지 설명해 주세요.",
+        "answer_task": "The same two movie settings and the differences they make to viewing.",
+        "family_id": "fam_movies_two_settings_comparison",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_cafes_familiar_place_1",
+        "prompt_en": "Describe a cafe you have been to. What does the space look like, and what kind of atmosphere does it have?",
+        "meaning_ko": "가본 카페 한 곳을 묘사해 주세요. 공간은 어떻게 생겼고 어떤 분위기인가요?",
+        "answer_task": "One visited cafe: physical space and atmosphere.",
+        "family_id": "fam_cafes_familiar_place",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_cafes_familiar_place_2",
+        "prompt_en": "Picture a cafe you know from a visit. Tell me about its layout, surroundings, and overall feel.",
+        "meaning_ko": "방문해서 알고 있는 카페 한 곳을 떠올려 보세요. 공간 배치와 주변 모습, 전반적인 느낌을 이야기해 주세요.",
+        "answer_task": "The same visited cafe described through layout and atmosphere.",
+        "family_id": "fam_cafes_familiar_place",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_cafes_memorable_visit_1",
+        "prompt_en": "Tell me about a cafe visit you remember well. What happened during that visit, and why does it stand out?",
+        "meaning_ko": "기억에 남는 카페 방문을 이야기해 주세요. 그때 어떤 일이 있었고, 왜 특별히 기억에 남나요?",
+        "answer_task": "One cafe visit: events and reason it is memorable.",
+        "family_id": "fam_cafes_memorable_visit",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_cafes_memorable_visit_2",
+        "prompt_en": "Think of a memorable occasion at a cafe. Describe how you spent your time there and what made that visit special.",
+        "meaning_ko": "카페에서 보낸 기억에 남는 한때를 떠올려 보세요. 그곳에서 무엇을 하며 시간을 보냈고, 왜 특별한 방문이었나요?",
+        "answer_task": "The same cafe occasion, activities and personal significance.",
+        "family_id": "fam_cafes_memorable_visit",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_cafes_place_order_1",
+        "prompt_en": "Imagine you are ordering at a cafe. Speak to the staff, order one drink, explain one preference for how it is prepared, and ask how much it costs.",
+        "meaning_ko": "카페에서 주문하는 상황입니다. 직원에게 직접 말하듯 음료 하나를 주문하고, 만드는 방식에 대한 선호 한 가지를 말한 뒤 가격을 물어보세요.",
+        "answer_task": "Cafe transaction: one drink order, one preparation preference and a price question.",
+        "family_id": "fam_cafes_place_order",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_cafes_place_order_2",
+        "prompt_en": "You are at a cafe counter. Tell the staff which drink you would like, give one detail about how you want it made, and ask for the price.",
+        "meaning_ko": "카페 주문대에 있습니다. 직원에게 원하는 음료와 만드는 방식에 관한 세부 사항 한 가지를 말하고 가격을 물어보세요.",
+        "answer_task": "The same drink order, preparation detail and price question, addressed to cafe staff.",
+        "family_id": "fam_cafes_place_order",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_shopping_everyday_routine_1",
+        "prompt_en": "How do you usually shop for everyday necessities? Walk me through how you decide what to buy and how you make your purchases.",
+        "meaning_ko": "생활에 필요한 물건은 보통 어떻게 사나요? 무엇을 살지 정하는 것부터 구매까지 평소 과정을 설명해 주세요.",
+        "answer_task": "Usual necessities-shopping process, from planning to purchase.",
+        "family_id": "fam_shopping_everyday_routine",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_shopping_everyday_routine_2",
+        "prompt_en": "Describe your normal routine for buying things you need regularly. How do you prepare, choose the items, and buy them?",
+        "meaning_ko": "정기적으로 필요한 물건을 사는 평소 방식을 설명해 주세요. 어떻게 준비하고, 물건을 고르고, 구매하나요?",
+        "answer_task": "The same routine for planning, choosing and buying necessities.",
+        "family_id": "fam_shopping_everyday_routine",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_shopping_purchase_problem_1",
+        "prompt_en": "Tell me about a problem with something you bought. What was wrong, what did you do about it, and how did it turn out?",
+        "meaning_ko": "구매한 물건에 문제가 있었던 경험을 이야기해 주세요. 무엇이 문제였고, 어떻게 대응했으며, 결과는 어땠나요?",
+        "answer_task": "One purchased-item problem, response and outcome.",
+        "family_id": "fam_shopping_purchase_problem",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_shopping_purchase_problem_2",
+        "prompt_en": "Describe a time when an item you purchased had a problem. Explain the issue, the steps you took, and what happened in the end.",
+        "meaning_ko": "구매한 물건에 문제가 있었던 때를 설명해 주세요. 문제의 내용과 대응 과정, 최종 결과를 말씀해 주세요.",
+        "answer_task": "The same purchase problem from discovery through response to outcome.",
+        "family_id": "fam_shopping_purchase_problem",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_shopping_damaged_item_request_1",
+        "prompt_en": "An item you ordered has arrived damaged. Speak to the seller, explain what is wrong, and suggest two possible ways they could help resolve the problem.",
+        "meaning_ko": "주문한 물건이 손상된 채 도착했습니다. 판매자에게 직접 문제를 설명하고 도움받을 수 있는 처리 방법 두 가지를 제안해 주세요.",
+        "answer_task": "Damaged-order roleplay: explain the damage and propose two remedies to the seller.",
+        "family_id": "fam_shopping_damaged_item_request",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_shopping_damaged_item_request_2",
+        "prompt_en": "Imagine contacting a seller because a product was damaged when it was delivered. Describe the issue and ask for help by proposing two possible solutions.",
+        "meaning_ko": "배송된 제품이 손상되어 판매자에게 연락하는 상황입니다. 문제를 설명하고 가능한 해결 방법 두 가지를 제안하며 도움을 요청해 주세요.",
+        "answer_task": "The same damaged delivery and two requested solutions, addressed directly to the seller.",
+        "family_id": "fam_shopping_damaged_item_request",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_shopping_useful_item_1",
+        "prompt_en": "Describe an everyday object you find useful. What does it look like, how do you use it, and what makes it helpful?",
+        "meaning_ko": "일상에서 유용하게 쓰는 물건 하나를 묘사해 주세요. 어떤 모습이고, 어떻게 사용하며, 어떤 점이 도움이 되나요?",
+        "answer_task": "One everyday physical object: appearance, use and usefulness.",
+        "family_id": "fam_shopping_useful_item",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_shopping_useful_item_2",
+        "prompt_en": "Think of a useful item you use in daily life. Tell me about its appearance, the way you use it, and why it is useful to you.",
+        "meaning_ko": "일상에서 쓰는 유용한 물건 하나를 떠올려 보세요. 물건의 모습과 사용 방식, 자신에게 유용한 이유를 이야기해 주세요.",
+        "answer_task": "The same useful everyday object described through looks, use and practical value.",
+        "family_id": "fam_shopping_useful_item",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_transportation_regular_journey_1",
+        "prompt_en": "Choose a place you go to regularly. How do you usually get there? Describe your route and the way you travel.",
+        "meaning_ko": "정기적으로 가는 곳 한 곳을 골라 주세요. 보통 어떻게 가나요? 이동 경로와 방법을 설명해 주세요.",
+        "answer_task": "One regular journey: destination, route and travel method.",
+        "family_id": "fam_transportation_regular_journey",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_transportation_regular_journey_2",
+        "prompt_en": "Think of a trip you make often in your daily life. Take me through the usual journey from where you start to your destination.",
+        "meaning_ko": "일상에서 자주 이동하는 구간을 떠올려 보세요. 출발지에서 목적지까지 평소에 어떻게 가는지 차례대로 설명해 주세요.",
+        "answer_task": "The same everyday journey from starting point to destination.",
+        "family_id": "fam_transportation_regular_journey",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_transportation_unexpected_delay_1",
+        "prompt_en": "Tell me about a time you were unexpectedly delayed while getting somewhere. What caused the delay, and what did you do?",
+        "meaning_ko": "어딘가로 가던 중 예상치 못하게 지체된 경험을 이야기해 주세요. 원인은 무엇이었고, 어떻게 대응했나요?",
+        "answer_task": "One journey delay, its cause and the response.",
+        "family_id": "fam_transportation_unexpected_delay",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_transportation_unexpected_delay_2",
+        "prompt_en": "Describe a journey that took longer than you expected because of a delay. Explain what happened, how you handled it, and the outcome.",
+        "meaning_ko": "지연 때문에 예상보다 오래 걸린 이동 경험을 설명해 주세요. 어떤 일이 있었고, 어떻게 대응했으며, 결과는 어땠나요?",
+        "answer_task": "The same delayed journey, response and outcome.",
+        "family_id": "fam_transportation_unexpected_delay",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_transportation_delay_message_1",
+        "prompt_en": "You are on your way to meet a friend, but an unexpected travel delay means you will be late. Leave your friend a message explaining the situation and suggesting two ways to adjust your meeting.",
+        "meaning_ko": "친구를 만나러 가는 중 예상치 못한 이동 지연으로 늦게 됐습니다. 친구에게 상황을 설명하고 만남을 조정할 방법 두 가지를 제안하는 메시지를 남겨 주세요.",
+        "answer_task": "Delay-message roleplay: explain being late and propose two meeting adjustments.",
+        "family_id": "fam_transportation_delay_message",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_transportation_delay_message_2",
+        "prompt_en": "Imagine you cannot reach a meeting with your friend on time because your journey has been delayed. Speak a message to the friend, explain what happened, and offer two alternative arrangements.",
+        "meaning_ko": "이동이 지연되어 친구와의 약속에 제시간에 도착할 수 없는 상황입니다. 친구에게 무슨 일이 생겼는지 설명하고 대안 두 가지를 제안하는 메시지를 말해 주세요.",
+        "answer_task": "The same delayed journey and two adjustments, as a direct message to the friend.",
+        "family_id": "fam_transportation_delay_message",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_transportation_two_methods_1",
+        "prompt_en": "Choose one destination and compare two ways you could get there. How do the travel time and convenience differ?",
+        "meaning_ko": "목적지 한 곳을 고르고 그곳에 갈 수 있는 두 가지 방법을 비교해 주세요. 이동 시간과 편리함은 어떻게 다른가요?",
+        "answer_task": "Two travel methods for one destination compared by time and convenience.",
+        "family_id": "fam_transportation_two_methods",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_transportation_two_methods_2",
+        "prompt_en": "Think of a place you can reach in two different ways. Compare those options in terms of how long they take and how convenient they are.",
+        "meaning_ko": "서로 다른 두 방법으로 갈 수 있는 장소 한 곳을 떠올려 보세요. 두 방법을 걸리는 시간과 편리함을 기준으로 비교해 주세요.",
+        "answer_task": "The same destination and two travel options, using shared time and convenience criteria.",
+        "family_id": "fam_transportation_two_methods",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_exercise_regular_activity_1",
+        "prompt_en": "Tell me about a physical activity you do regularly, such as walking or stretching. When and where do you do it, and what is a typical session like?",
+        "meaning_ko": "걷기나 스트레칭처럼 평소에 몸을 움직이는 활동을 이야기해 주세요. 언제 어디서 하고, 보통 어떻게 진행하나요?",
+        "answer_task": "One regular physical activity: setting, timing and typical session.",
+        "family_id": "fam_exercise_regular_activity",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_exercise_regular_activity_2",
+        "prompt_en": "Describe your routine for one activity that keeps you moving. Explain when you do it, where you do it, and what you usually do during it.",
+        "meaning_ko": "몸을 움직이기 위해 하는 활동 하나의 평소 방식을 설명해 주세요. 언제 어디서 하며, 활동 중에는 보통 무엇을 하나요?",
+        "answer_task": "The same physical activity and its usual time, place and steps.",
+        "family_id": "fam_exercise_regular_activity",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_exercise_first_try_1",
+        "prompt_en": "Think of the first time you tried a new physical activity. What did you try, what happened, and how did you feel about it?",
+        "meaning_ko": "새로운 운동이나 신체 활동을 처음 해 본 때를 떠올려 보세요. 무엇을 시도했고, 어떤 일이 있었으며, 기분은 어땠나요?",
+        "answer_task": "One first attempt at a physical activity, events and feelings.",
+        "family_id": "fam_exercise_first_try",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_exercise_first_try_2",
+        "prompt_en": "Tell me about your first experience with an exercise or physical activity. Describe that occasion and your reaction to trying it.",
+        "meaning_ko": "운동이나 신체 활동을 처음 해 본 경험을 이야기해 주세요. 당시 상황과 직접 해 보면서 느낀 점을 설명해 주세요.",
+        "answer_task": "The same first activity experience and personal reaction.",
+        "family_id": "fam_exercise_first_try",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_exercise_class_inquiry_1",
+        "prompt_en": "You are thinking about joining an exercise class. Speak to the organizer and ask three questions to find out whether the class would suit you.",
+        "meaning_ko": "운동 수업에 참여할까 생각하고 있습니다. 담당자에게 직접 말하듯 자신에게 맞는 수업인지 알아보기 위한 질문 세 가지를 해 주세요.",
+        "answer_task": "Exercise class inquiry: three questions to the organizer about joining.",
+        "family_id": "fam_exercise_class_inquiry",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_exercise_class_inquiry_2",
+        "prompt_en": "Imagine asking about an exercise class you may join. Ask the person running it three questions that would help you decide.",
+        "meaning_ko": "참여를 고려 중인 운동 수업을 문의하는 상황입니다. 참여 여부를 결정하는 데 도움이 될 질문 세 가지를 수업 담당자에게 해 주세요.",
+        "answer_task": "The same possible class enrollment and three information-seeking questions.",
+        "family_id": "fam_exercise_class_inquiry",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_technology_useful_app_1",
+        "prompt_en": "Tell me about an app that is useful in your daily life. What does it do, how do you use it, and why is it helpful?",
+        "meaning_ko": "일상생활에 도움이 되는 앱 하나를 이야기해 주세요. 어떤 기능이 있고, 어떻게 사용하며, 왜 도움이 되나요?",
+        "answer_task": "One useful app: function, personal use and everyday benefit.",
+        "family_id": "fam_technology_useful_app",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_technology_useful_app_2",
+        "prompt_en": "Describe an app you use to make everyday life easier. Explain its main features and how they help you with something you do.",
+        "meaning_ko": "일상을 편하게 해 주는 앱 하나를 묘사해 주세요. 주요 기능과 그 기능이 자신의 활동에 어떻게 도움이 되는지 설명해 주세요.",
+        "answer_task": "The same app, its useful features and the learner's use of them.",
+        "family_id": "fam_technology_useful_app",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_technology_device_problem_1",
+        "prompt_en": "Tell me about a time a device or app did not work as expected. What was the problem, and what did you do about it?",
+        "meaning_ko": "기기나 앱이 예상대로 작동하지 않았던 경험을 이야기해 주세요. 무엇이 문제였고, 어떻게 대응했나요?",
+        "answer_task": "One device or app malfunction and the learner's response.",
+        "family_id": "fam_technology_device_problem",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_technology_device_problem_2",
+        "prompt_en": "Describe a problem you had while using a device or app. Explain what went wrong, how you handled it, and what happened afterward.",
+        "meaning_ko": "기기나 앱을 사용하다 겪은 문제를 설명해 주세요. 무엇이 잘못되었고, 어떻게 대응했으며, 그 후에는 어떻게 되었나요?",
+        "answer_task": "The same malfunction, response and outcome.",
+        "family_id": "fam_technology_device_problem",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_technology_app_inquiry_1",
+        "prompt_en": "You are considering an app for organizing your tasks. Contact its support team and ask three questions: one about its features, one about cost, and one about using it on different devices.",
+        "meaning_ko": "할 일을 정리하는 앱을 사용해 볼까 생각하고 있습니다. 고객지원 담당자에게 기능, 비용, 여러 기기에서의 사용에 관해 각각 하나씩 총 세 가지 질문을 해 주세요.",
+        "answer_task": "App inquiry: three direct questions covering features, cost and multiple-device use.",
+        "family_id": "fam_technology_app_inquiry",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_technology_app_inquiry_2",
+        "prompt_en": "Imagine asking the support team about a task-planning app you may use. Ask one question about what it can do, one about payment, and one about access from more than one device.",
+        "meaning_ko": "사용을 고려 중인 일정·할 일 정리 앱을 고객지원팀에 문의하는 상황입니다. 기능, 요금, 여러 기기에서의 접속에 관한 질문을 하나씩 해 주세요.",
+        "answer_task": "The same task-organizing app inquiry with one question in each of the three specified areas.",
+        "family_id": "fam_technology_app_inquiry",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_technology_privacy_tradeoff_1",
+        "prompt_en": "Some apps offer useful features in exchange for personal information. What should people consider before sharing it? Explain your view, discuss a benefit and a concern, and suggest one precaution.",
+        "meaning_ko": "일부 앱은 개인정보를 제공받는 대신 편리한 기능을 제공합니다. 정보를 공유하기 전에 무엇을 고려해야 할까요? 자신의 의견과 이점·우려를 설명하고 주의할 점 한 가지를 제안해 주세요.",
+        "answer_task": "App privacy opinion: a position, benefit, concern and one precaution.",
+        "family_id": "fam_technology_privacy_tradeoff",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_technology_privacy_tradeoff_2",
+        "prompt_en": "How should people balance convenience and privacy when using apps that ask for personal information? Give your opinion, explain a possible advantage and risk, and recommend one way to be careful.",
+        "meaning_ko": "개인정보를 요구하는 앱을 쓸 때 편리함과 사생활 보호를 어떻게 조절해야 할까요? 의견과 가능한 장점·위험을 설명하고 주의할 방법 한 가지를 권해 주세요.",
+        "answer_task": "The same everyday app convenience/privacy tradeoff and one practical precaution.",
+        "family_id": "fam_technology_privacy_tradeoff",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_technology_communication_change_1",
+        "prompt_en": "How has the way you keep in touch with people changed from an earlier period in your life to now? Describe what you did before, what you do now, and how the change affects you.",
+        "meaning_ko": "예전과 지금을 비교하면 사람들과 연락하는 방식이 어떻게 달라졌나요? 이전 방식과 현재 방식, 그 변화가 자신에게 미친 영향을 설명해 주세요.",
+        "answer_task": "Personal communication change: earlier method, current method and its effect.",
+        "family_id": "fam_technology_communication_change",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_technology_communication_change_2",
+        "prompt_en": "Think about how you communicated with people earlier in your life and how you communicate today. What has changed, and what difference has it made to your daily life?",
+        "meaning_ko": "예전에 사람들과 소통하던 방식과 오늘날의 방식을 떠올려 보세요. 무엇이 바뀌었고, 그 변화가 일상에 어떤 차이를 만들었나요?",
+        "answer_task": "The same earlier-to-current communication change and its everyday impact.",
+        "family_id": "fam_technology_communication_change",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_weather_preferred_season_1",
+        "prompt_en": "Which season do you enjoy most? Tell me about its weather and the things you like doing that make it your favorite.",
+        "meaning_ko": "어느 계절을 가장 좋아하나요? 그 계절의 날씨와 즐겨 하는 활동을 바탕으로 좋아하는 이유를 말씀해 주세요.",
+        "answer_task": "Preferred season, its weather and enjoyable activities.",
+        "family_id": "fam_weather_preferred_season",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_weather_preferred_season_2",
+        "prompt_en": "Describe your favorite season and explain why you look forward to it. How do the weather and your activities make it enjoyable?",
+        "meaning_ko": "가장 좋아하는 계절과 그 계절을 기다리는 이유를 설명해 주세요. 날씨와 활동이 어떤 즐거움을 주나요?",
+        "answer_task": "The same preferred season supported by weather and activity reasons.",
+        "family_id": "fam_weather_preferred_season",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_weather_outdoor_plan_problem_1",
+        "prompt_en": "Tell me about a time the weather disrupted an outdoor plan you had. What had you planned, what changed, how did you respond, and what happened in the end?",
+        "meaning_ko": "날씨 때문에 야외 계획에 차질이 생겼던 때를 이야기해 주세요. 원래 계획과 달라진 상황, 자신의 대응, 최종 결과는 무엇이었나요?",
+        "answer_task": "Past weather-related plan problem: original plan, disruption, response and outcome.",
+        "family_id": "fam_weather_outdoor_plan_problem",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_weather_outdoor_plan_problem_2",
+        "prompt_en": "Describe an occasion when you had to change an outdoor activity because of the weather. Explain the original plan, the problem, what you did, and how it turned out.",
+        "meaning_ko": "날씨 때문에 야외 활동을 바꿔야 했던 경험을 설명해 주세요. 원래 계획과 문제, 자신이 한 일과 결과를 이야기해 주세요.",
+        "answer_task": "The same weather-disrupted outdoor activity, response and final result.",
+        "family_id": "fam_weather_outdoor_plan_problem",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_free_time_day_off_routine_1",
+        "prompt_en": "When you have a day with no scheduled commitments, how do you usually spend it? Take me through a typical day from morning to evening.",
+        "meaning_ko": "정해진 일정이 없는 날에는 보통 어떻게 시간을 보내나요? 아침부터 저녁까지 평소 일과를 설명해 주세요.",
+        "answer_task": "Usual uncommitted day, in morning-to-evening order.",
+        "family_id": "fam_free_time_day_off_routine",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_free_time_day_off_routine_2",
+        "prompt_en": "Describe your usual routine on a day when your time is your own. What do you normally do as the day goes along?",
+        "meaning_ko": "시간을 자유롭게 쓸 수 있는 날의 평소 일과를 설명해 주세요. 하루 동안 보통 무엇을 하며 지내나요?",
+        "answer_task": "The same ordinary free day and its sequence of activities.",
+        "family_id": "fam_free_time_day_off_routine",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_free_time_friend_invitation_1",
+        "prompt_en": "You would like to do a free-time activity with a friend. Speak to the friend, invite them, suggest a time and place, and ask whether they can join you.",
+        "meaning_ko": "여가 활동을 친구와 함께하고 싶습니다. 친구에게 직접 말하듯 초대하고 시간과 장소를 제안한 뒤 함께할 수 있는지 물어보세요.",
+        "answer_task": "Invitation roleplay: propose an activity, time and place, then ask if the friend can join.",
+        "family_id": "fam_free_time_friend_invitation",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_free_time_friend_invitation_2",
+        "prompt_en": "Imagine inviting a friend to spend some free time doing an activity together. Tell them your idea, propose when and where to meet, and check if they are available.",
+        "meaning_ko": "친구에게 여가 시간을 함께 보내자고 제안하는 상황입니다. 활동 계획과 만날 시간·장소를 말하고 친구가 가능한지 확인해 주세요.",
+        "answer_task": "The same free-time invitation, proposed meeting details and availability question.",
+        "family_id": "fam_free_time_friend_invitation",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_free_time_self_introduction_1",
+        "prompt_en": "Introduce yourself by describing what your everyday life is like and one thing you enjoy doing in your free time.",
+        "meaning_ko": "평소 어떤 일상을 보내는지와 여가 시간에 즐기는 것 한 가지를 이야기하며 자신을 소개해 주세요.",
+        "answer_task": "Self-introduction through everyday life and one free-time interest.",
+        "family_id": "fam_free_time_self_introduction",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_free_time_self_introduction_2",
+        "prompt_en": "Help me get to know you. Tell me about your usual daily life and an activity you like to do when you have time to yourself.",
+        "meaning_ko": "자신을 알 수 있도록 평소 일상과 자유로운 시간에 즐겨 하는 활동 한 가지를 이야기해 주세요.",
+        "answer_task": "The same personal introduction, usual daily life and one enjoyable activity.",
+        "family_id": "fam_free_time_self_introduction",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_free_time_leisure_change_1",
+        "prompt_en": "Describe one way your free-time activities have changed since you were younger. What did you do then, what do you do now, and what does this change mean for your daily life?",
+        "meaning_ko": "어릴 때와 비교해 여가 활동이 달라진 점 한 가지를 설명해 주세요. 당시와 지금 각각 무엇을 하며, 그 변화가 일상에 어떤 의미인가요?",
+        "answer_task": "One personal leisure change: younger-age activity, current activity and daily significance.",
+        "family_id": "fam_free_time_leisure_change",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      },
+      {
+        "id": "var_free_time_leisure_change_2",
+        "prompt_en": "Think of something about the way you spend free time that is different from when you were younger. Compare then and now, and explain the effect on your life today.",
+        "meaning_ko": "어릴 때와 지금 여가 시간을 보내는 방식에서 달라진 점 한 가지를 떠올려 보세요. 이전과 현재를 비교하고 지금의 생활에 미친 영향을 설명해 주세요.",
+        "answer_task": "The same younger-to-current leisure change and its present-day effect.",
+        "family_id": "fam_free_time_leisure_change",
+        "variant_version": 1,
+        "selection_status": "active",
+        "source_type": "original_app_authored",
+        "review_status": "pilot_reviewed",
+        "production_eligible": 1
+      }
+    ]
+  },
+  "hints": {
+    "var_travel_desc_1": {
+      "focus": "가본 여행지 한 곳의 모습과 기억에 남는 점을 이야기해 보세요.",
+      "steps": [
+        [
+          "장소 떠올리기",
+          "여행에서 가본 곳 중 어떤 장소가 떠오르나요?"
+        ],
+        [
+          "눈에 보이는 모습",
+          "그곳의 풍경이나 모습에서 무엇이 눈에 띄었나요?"
+        ],
+        [
+          "기억에 남는 점",
+          "어떤 특징 때문에 그 장소가 특별하게 느껴졌나요?"
+        ]
+      ]
+    },
+    "var_travel_desc_2": {
+      "focus": "가본 여행지 한 곳의 모습과 기억에 남는 점을 이야기해 보세요.",
+      "steps": [
+        [
+          "장소 떠올리기",
+          "여행에서 가본 곳 중 어떤 장소가 떠오르나요?"
+        ],
+        [
+          "눈에 보이는 모습",
+          "그곳의 풍경이나 모습에서 무엇이 눈에 띄었나요?"
+        ],
+        [
+          "기억에 남는 점",
+          "어떤 특징 때문에 그 장소가 특별하게 느껴졌나요?"
+        ]
+      ]
+    },
+    "var_travel_unexpected_problem_1": {
+      "focus": "여행 중 생긴 뜻밖의 문제와 해결 과정을 이야기해 보세요.",
+      "steps": [
+        [
+          "문제가 생긴 상황",
+          "여행 중 어디에서 어떤 문제가 생겼나요?"
+        ],
+        [
+          "내가 한 대응",
+          "상황을 해결하려고 무엇을 했나요?"
+        ],
+        [
+          "마무리",
+          "어떤 과정을 거쳐 문제가 해결됐나요?"
+        ]
+      ]
+    },
+    "var_travel_difficult_challenge_1": {
+      "focus": "여행 중 어려웠던 일 하나를 처음부터 마무리까지 이야기해 보세요.",
+      "steps": [
+        [
+          "어려웠던 일",
+          "어떤 여행이었고, 무엇이 어렵게 느껴졌나요?"
+        ],
+        [
+          "그때의 과정",
+          "그 일이 시작된 뒤 어떤 일이 이어졌나요?"
+        ],
+        [
+          "마무리",
+          "그 일은 어떻게 끝났나요?"
+        ]
+      ],
+      "reassurance": "문제를 멋지게 해결한 경험이 아니어도 괜찮아요."
+    },
+    "var_travel_hotel_inquiry_1": {
+      "focus": "숙소 직원에게 직접 문의하듯 필요한 정보를 묻는 질문 세 가지를 해 보세요.",
+      "steps": [
+        [
+          "문의 상황",
+          "어떤 숙박을 알아보는지 짧게 알릴까요?"
+        ],
+        [
+          "질문 세 가지",
+          "예약 전에 확인하고 싶은 서로 다른 정보 세 가지는 무엇인가요?"
+        ],
+        [
+          "문의 마무리",
+          "세 가지를 모두 물었다면 어떻게 인사를 마칠까요?"
+        ]
+      ],
+      "reassurance": "상대방의 답변을 만들어 넣지 않아도 괜찮아요."
+    },
+    "var_travel_hotel_inquiry_2": {
+      "focus": "숙소 직원에게 직접 문의하듯 필요한 정보를 묻는 질문 세 가지를 해 보세요.",
+      "steps": [
+        [
+          "문의 상황",
+          "어떤 숙박을 알아보는지 짧게 알릴까요?"
+        ],
+        [
+          "질문 세 가지",
+          "예약 전에 확인하고 싶은 서로 다른 정보 세 가지는 무엇인가요?"
+        ],
+        [
+          "문의 마무리",
+          "세 가지를 모두 물었다면 어떻게 인사를 마칠까요?"
+        ]
+      ],
+      "reassurance": "상대방의 답변을 만들어 넣지 않아도 괜찮아요."
+    },
+    "var_travel_booking_change_1": {
+      "focus": "호텔 직원에게 일정 변경을 알리고 예약을 바꿀 대안 두 가지를 제안해 보세요.",
+      "steps": [
+        [
+          "상황 설명",
+          "어떤 일정이 바뀌어 예약 변경이 필요한가요?"
+        ],
+        [
+          "대안 두 가지",
+          "가능할 만한 변경 방법 두 가지를 어떻게 구분해 제안할까요?"
+        ],
+        [
+          "가능 여부 확인",
+          "제안한 방법을 이용할 수 있는지 직원에게 어떻게 확인할까요?"
+        ]
+      ],
+      "reassurance": "직원이 변경을 승인했다고 가정하지 않아도 괜찮아요."
+    },
+    "var_travel_booking_change_2": {
+      "focus": "호텔 직원에게 일정 변경을 알리고 예약을 바꿀 대안 두 가지를 제안해 보세요.",
+      "steps": [
+        [
+          "상황 설명",
+          "어떤 일정이 바뀌어 예약 변경이 필요한가요?"
+        ],
+        [
+          "대안 두 가지",
+          "가능할 만한 변경 방법 두 가지를 어떻게 구분해 제안할까요?"
+        ],
+        [
+          "가능 여부 확인",
+          "제안한 방법을 이용할 수 있는지 직원에게 어떻게 확인할까요?"
+        ]
+      ],
+      "reassurance": "직원이 변경을 승인했다고 가정하지 않아도 괜찮아요."
+    },
+    "var_travel_responsible_visitors_1": {
+      "focus": "관광이 주민에게 줄 수 있는 영향 한 가지와 관광객의 실천 방법을 말해 보세요.",
+      "steps": [
+        [
+          "문제 떠올리기",
+          "관광객의 방문으로 주민이 불편할 수 있는 점은 무엇인가요?"
+        ],
+        [
+          "영향 설명",
+          "그 문제가 주민의 일상에 어떤 영향을 줄 수 있을까요?"
+        ],
+        [
+          "실천 방법",
+          "관광객이 할 수 있는 현실적인 행동을 하나 이상 제안할까요?"
+        ]
+      ],
+      "reassurance": "통계나 전문 지식 없이도 이유를 붙여 자신의 의견을 말할 수 있어요."
+    },
+    "var_travel_responsible_visitors_2": {
+      "focus": "관광이 주민에게 줄 수 있는 영향 한 가지와 관광객의 실천 방법을 말해 보세요.",
+      "steps": [
+        [
+          "문제 떠올리기",
+          "관광객의 방문으로 주민이 불편할 수 있는 점은 무엇인가요?"
+        ],
+        [
+          "영향 설명",
+          "그 문제가 주민의 일상에 어떤 영향을 줄 수 있을까요?"
+        ],
+        [
+          "실천 방법",
+          "관광객이 할 수 있는 현실적인 행동을 하나 이상 제안할까요?"
+        ]
+      ],
+      "reassurance": "통계나 전문 지식 없이도 이유를 붙여 자신의 의견을 말할 수 있어요."
+    },
+    "var_travel_first_trip_memory_1": {
+      "focus": "기억나는 이른 시기의 여행 한 번과 그때 있었던 일, 느낌을 이야기해 보세요.",
+      "steps": [
+        [
+          "여행의 상황",
+          "언제쯤 어디로 갔던 여행이 떠오르나요?"
+        ],
+        [
+          "그때 있었던 일",
+          "그곳에서 무엇을 했고 어떤 일이 기억나나요?"
+        ],
+        [
+          "당시의 느낌",
+          "그 일을 겪으며 어떤 기분이 들었나요?"
+        ]
+      ],
+      "reassurance": "생애 첫 여행이나 해외여행이어야 하는 것은 아니에요."
+    },
+    "var_travel_first_trip_memory_2": {
+      "focus": "기억나는 이른 시기의 여행 한 번과 그때 있었던 일, 느낌을 이야기해 보세요.",
+      "steps": [
+        [
+          "여행의 상황",
+          "언제쯤 어디로 갔던 여행이 떠오르나요?"
+        ],
+        [
+          "그때 있었던 일",
+          "그곳에서 무엇을 했고 어떤 일이 기억나나요?"
+        ],
+        [
+          "당시의 느낌",
+          "그 일을 겪으며 어떤 기분이 들었나요?"
+        ]
+      ],
+      "reassurance": "생애 첫 여행이나 해외여행이어야 하는 것은 아니에요."
+    },
+    "var_travel_planning_preference_1": {
+      "focus": "자세한 일정과 유연한 계획 중 선호하는 방식과 나에게 맞는 이유를 말해 보세요.",
+      "steps": [
+        [
+          "선호하는 방식",
+          "여행 계획은 어느 쪽이 자신에게 더 잘 맞나요?"
+        ],
+        [
+          "그 방식의 좋은 점",
+          "어떤 점 때문에 그 방식을 좋아하나요?"
+        ],
+        [
+          "이유 구체화",
+          "그 장점이 여행할 때 어떻게 도움이 될까요?"
+        ]
+      ]
+    },
+    "var_travel_planning_preference_2": {
+      "focus": "자세한 일정과 유연한 계획 중 선호하는 방식과 나에게 맞는 이유를 말해 보세요.",
+      "steps": [
+        [
+          "선호하는 방식",
+          "여행 계획은 어느 쪽이 자신에게 더 잘 맞나요?"
+        ],
+        [
+          "그 방식의 좋은 점",
+          "어떤 점 때문에 그 방식을 좋아하나요?"
+        ],
+        [
+          "이유 구체화",
+          "그 장점이 여행할 때 어떻게 도움이 될까요?"
+        ]
+      ]
+    },
+    "var_music_1": {
+      "focus": "즐겨 듣는 음악과 평소 음악을 듣는 방식을 이야기해 보세요.",
+      "steps": [
+        [
+          "즐겨 듣는 음악",
+          "어떤 음악을 즐겨 듣나요?"
+        ],
+        [
+          "듣는 때와 장소",
+          "평소 언제, 어디에서 음악을 듣나요?"
+        ],
+        [
+          "평소 듣는 방식",
+          "그때 음악을 어떻게 즐기나요?"
+        ]
+      ]
+    },
+    "var_music_2": {
+      "focus": "음악을 듣는 평소 방식과 좋아하는 아티스트나 장르를 이야기해 보세요.",
+      "steps": [
+        [
+          "평소 듣는 방식",
+          "일상에서 음악을 보통 어떻게 듣나요?"
+        ],
+        [
+          "좋아하는 음악",
+          "특히 좋아하는 아티스트나 장르가 있나요?"
+        ],
+        [
+          "구체적인 모습",
+          "그 음악을 평소 어떻게 즐기는지 조금 더 이야기해 볼까요?"
+        ]
+      ]
+    },
+    "var_music_outdoor_events_opinion_1": {
+      "focus": "야외 공연에 대한 입장과 주민에게 생길 양면, 조절 방법을 이야기해 보세요.",
+      "steps": [
+        [
+          "나의 입장",
+          "동네에서 정기적으로 공연을 여는 것을 어떻게 생각하나요?"
+        ],
+        [
+          "장점과 우려",
+          "주민에게 좋은 점과 불편할 수 있는 점은 각각 무엇인가요?"
+        ],
+        [
+          "균형 잡는 방법",
+          "두 가지를 고려해 어떤 운영 방법을 제안하고 싶나요?"
+        ]
+      ],
+      "reassurance": "한쪽만 완전히 옳다고 결론내리지 않아도 괜찮아요."
+    },
+    "var_music_outdoor_events_opinion_2": {
+      "focus": "야외 공연에 대한 입장과 주민에게 생길 양면, 조절 방법을 이야기해 보세요.",
+      "steps": [
+        [
+          "나의 입장",
+          "동네에서 정기적으로 공연을 여는 것을 어떻게 생각하나요?"
+        ],
+        [
+          "장점과 우려",
+          "주민에게 좋은 점과 불편할 수 있는 점은 각각 무엇인가요?"
+        ],
+        [
+          "균형 잡는 방법",
+          "두 가지를 고려해 어떤 운영 방법을 제안하고 싶나요?"
+        ]
+      ],
+      "reassurance": "한쪽만 완전히 옳다고 결론내리지 않아도 괜찮아요."
+    },
+    "var_music_live_performance_1": {
+      "focus": "현장에서 음악을 들었던 한 번의 상황과 기억나는 일, 느낌을 이야기해 보세요.",
+      "steps": [
+        [
+          "공연의 상황",
+          "언제, 어디에서 어떤 음악을 직접 들었나요?"
+        ],
+        [
+          "기억나는 순간",
+          "그때 일어난 일 중 어떤 순간이 떠오르나요?"
+        ],
+        [
+          "나의 반응",
+          "그 순간 어떤 느낌이 들었나요?"
+        ]
+      ],
+      "reassurance": "유료 공연이나 큰 공연장이 아니어도 괜찮아요."
+    },
+    "var_music_live_performance_2": {
+      "focus": "현장에서 음악을 들었던 한 번의 상황과 기억나는 일, 느낌을 이야기해 보세요.",
+      "steps": [
+        [
+          "공연의 상황",
+          "언제, 어디에서 어떤 음악을 직접 들었나요?"
+        ],
+        [
+          "기억나는 순간",
+          "그때 일어난 일 중 어떤 순간이 떠오르나요?"
+        ],
+        [
+          "나의 반응",
+          "그 순간 어떤 느낌이 들었나요?"
+        ]
+      ],
+      "reassurance": "유료 공연이나 큰 공연장이 아니어도 괜찮아요."
+    },
+    "var_home_comp_1": {
+      "focus": "어릴 적 집과 지금 집을 같은 기준으로 비교해 보세요.",
+      "steps": [
+        [
+          "두 집 떠올리기",
+          "어릴 적 살던 집과 지금 집은 각각 어떤 집인가요?"
+        ],
+        [
+          "차이가 큰 부분",
+          "가장 눈에 띄는 차이 한 가지는 무엇인가요?"
+        ],
+        [
+          "같은 기준으로 비교",
+          "그 부분이 예전 집에서는 어땠고, 지금 집에서는 어떤가요?"
+        ]
+      ]
+    },
+    "var_home_comp_2": {
+      "focus": "어릴 적 집과 지금 집을 같은 기준으로 비교해 보세요.",
+      "steps": [
+        [
+          "두 집 떠올리기",
+          "어릴 적 살던 집과 지금 집은 각각 어떤 집인가요?"
+        ],
+        [
+          "차이가 큰 부분",
+          "가장 눈에 띄는 차이 한 가지는 무엇인가요?"
+        ],
+        [
+          "같은 기준으로 비교",
+          "그 부분이 예전 집에서는 어땠고, 지금 집에서는 어떤가요?"
+        ]
+      ]
+    },
+    "var_home_current_description_1": {
+      "focus": "지금 사는 집의 공간과 전체적인 모습을 이야기해 보세요.",
+      "steps": [
+        [
+          "집 소개",
+          "지금 어떤 집에서 살고 있나요?"
+        ],
+        [
+          "공간의 배치",
+          "주요 방이나 공간은 어떻게 배치되어 있나요?"
+        ],
+        [
+          "구체적인 모습",
+          "기억나는 공간의 모습이나 집의 분위기는 어떤가요?"
+        ]
+      ]
+    },
+    "var_home_current_description_2": {
+      "focus": "지금 사는 집의 공간과 전체적인 모습을 이야기해 보세요.",
+      "steps": [
+        [
+          "집 소개",
+          "지금 어떤 집에서 살고 있나요?"
+        ],
+        [
+          "공간의 배치",
+          "주요 방이나 공간은 어떻게 배치되어 있나요?"
+        ],
+        [
+          "구체적인 모습",
+          "기억나는 공간의 모습이나 집의 분위기는 어떤가요?"
+        ]
+      ]
+    },
+    "var_home_relaxing_routine_1": {
+      "focus": "집에서 쉴 때 평소 무엇을 하며 시간을 보내는지 이야기해 보세요.",
+      "steps": [
+        [
+          "쉬는 시간",
+          "집에서 쉴 시간이 생기면 보통 무엇부터 하나요?"
+        ],
+        [
+          "이어지는 활동",
+          "그다음에는 무엇을 하며 시간을 보내나요?"
+        ],
+        [
+          "쉬는 방식",
+          "그 활동을 보통 어떻게 즐기나요?"
+        ]
+      ]
+    },
+    "var_home_relaxing_routine_2": {
+      "focus": "집에서 쉴 때 평소 무엇을 하며 시간을 보내는지 이야기해 보세요.",
+      "steps": [
+        [
+          "쉬는 시간",
+          "집에서 쉴 시간이 생기면 보통 무엇부터 하나요?"
+        ],
+        [
+          "이어지는 활동",
+          "그다음에는 무엇을 하며 시간을 보내나요?"
+        ],
+        [
+          "쉬는 방식",
+          "그 활동을 보통 어떻게 즐기나요?"
+        ]
+      ]
+    },
+    "var_home_shared_time_memory_1": {
+      "focus": "집에서 다른 사람과 함께한 일과 그때가 기억에 남는 이유를 이야기해 보세요.",
+      "steps": [
+        [
+          "그때의 상황",
+          "어떤 집에서 누구와 시간을 보냈나요?"
+        ],
+        [
+          "함께한 일",
+          "함께 무엇을 했고 어떤 장면이 기억나나요?"
+        ],
+        [
+          "기억에 남는 이유",
+          "그 시간이 자신에게 어떤 의미였나요?"
+        ]
+      ],
+      "reassurance": "직접 손님을 초대했거나 큰 모임을 연 경험이 아니어도 괜찮아요."
+    },
+    "var_home_shared_time_memory_2": {
+      "focus": "집에서 다른 사람과 함께한 일과 그때가 기억에 남는 이유를 이야기해 보세요.",
+      "steps": [
+        [
+          "그때의 상황",
+          "어떤 집에서 누구와 시간을 보냈나요?"
+        ],
+        [
+          "함께한 일",
+          "함께 무엇을 했고 어떤 장면이 기억나나요?"
+        ],
+        [
+          "기억에 남는 이유",
+          "그 시간이 자신에게 어떤 의미였나요?"
+        ]
+      ],
+      "reassurance": "직접 손님을 초대했거나 큰 모임을 연 경험이 아니어도 괜찮아요."
+    },
+    "var_park_frequent_1": {
+      "focus": "자주 가는 공원의 모습과 그곳에서 평소 하는 활동을 이야기해 보세요.",
+      "steps": [
+        [
+          "공원 소개",
+          "자주 방문하는 공원은 어떤 곳인가요?"
+        ],
+        [
+          "공원의 모습",
+          "그 공원에서 눈에 띄는 공간이나 풍경은 무엇인가요?"
+        ],
+        [
+          "평소 하는 활동",
+          "그곳에 가면 보통 무엇을 하나요?"
+        ]
+      ]
+    },
+    "var_park_neighborhood_1": {
+      "focus": "동네 야외 공원의 풍경을 떠올릴 수 있게 이야기해 보세요.",
+      "steps": [
+        [
+          "공원 떠올리기",
+          "동네에 있는 야외 공원은 어떤 곳인가요?"
+        ],
+        [
+          "눈에 보이는 풍경",
+          "공원 안과 주변에서 어떤 모습이 보이나요?"
+        ],
+        [
+          "전체적인 인상",
+          "그 풍경은 어떤 분위기로 느껴지나요?"
+        ]
+      ]
+    },
+    "var_park_frequent_2": {
+      "focus": "자주 가는 공원의 모습과 그곳에서 평소 하는 활동을 이야기해 보세요.",
+      "steps": [
+        [
+          "공원 소개",
+          "자주 방문하는 공원은 어떤 곳인가요?"
+        ],
+        [
+          "공원의 모습",
+          "그 공원에서 눈에 띄는 공간이나 풍경은 무엇인가요?"
+        ],
+        [
+          "평소 하는 활동",
+          "그곳에 가면 보통 무엇을 하나요?"
+        ]
+      ]
+    },
+    "var_park_neighborhood_2": {
+      "focus": "동네 야외 공원의 풍경을 떠올릴 수 있게 이야기해 보세요.",
+      "steps": [
+        [
+          "공원 떠올리기",
+          "동네에 있는 야외 공원은 어떤 곳인가요?"
+        ],
+        [
+          "눈에 보이는 풍경",
+          "공원 안과 주변에서 어떤 모습이 보이나요?"
+        ],
+        [
+          "전체적인 인상",
+          "그 풍경은 어떤 분위기로 느껴지나요?"
+        ]
+      ]
+    },
+    "var_neighborhood_current_area_1": {
+      "focus": "지금 사는 동네의 주변 장소와 분위기를 이야기해 보세요.",
+      "steps": [
+        [
+          "동네 소개",
+          "지금 사는 동네는 어떤 곳인가요?"
+        ],
+        [
+          "거리와 주변 장소",
+          "거리에는 무엇이 보이고, 가까이에 어떤 장소가 있나요?"
+        ],
+        [
+          "동네 분위기",
+          "그런 모습들이 모여 어떤 분위기를 만드나요?"
+        ]
+      ]
+    },
+    "var_neighborhood_current_area_2": {
+      "focus": "지금 사는 동네의 주변 장소와 분위기를 이야기해 보세요.",
+      "steps": [
+        [
+          "동네 소개",
+          "지금 사는 동네는 어떤 곳인가요?"
+        ],
+        [
+          "거리와 주변 장소",
+          "거리에는 무엇이 보이고, 가까이에 어떤 장소가 있나요?"
+        ],
+        [
+          "동네 분위기",
+          "그런 모습들이 모여 어떤 분위기를 만드나요?"
+        ]
+      ]
+    },
+    "var_neighborhood_noticed_change_1": {
+      "focus": "동네에서 달라진 한 가지와 그 변화가 일상에 미친 영향을 이야기해 보세요.",
+      "steps": [
+        [
+          "달라진 한 가지",
+          "동네에서 어떤 변화가 눈에 띄었나요?"
+        ],
+        [
+          "예전과 지금",
+          "같은 장소나 대상이 예전에는 어땠고, 지금은 어떤가요?"
+        ],
+        [
+          "일상의 변화",
+          "그 변화로 평소 생활이 어떻게 달라졌나요?"
+        ]
+      ]
+    },
+    "var_neighborhood_noticed_change_2": {
+      "focus": "동네에서 달라진 한 가지와 그 변화가 일상에 미친 영향을 이야기해 보세요.",
+      "steps": [
+        [
+          "달라진 한 가지",
+          "동네에서 어떤 변화가 눈에 띄었나요?"
+        ],
+        [
+          "예전과 지금",
+          "같은 장소나 대상이 예전에는 어땠고, 지금은 어떤가요?"
+        ],
+        [
+          "일상의 변화",
+          "그 변화로 평소 생활이 어떻게 달라졌나요?"
+        ]
+      ]
+    },
+    "var_neighborhood_lost_bag_help_1": {
+      "focus": "안내 직원에게 가방의 특징·마지막으로 본 장소를 알리고 도움을 부탁해 보세요.",
+      "steps": [
+        [
+          "가방의 특징",
+          "어떤 가방인지 알아볼 수 있게 어떻게 설명할까요?"
+        ],
+        [
+          "마지막으로 본 장소",
+          "어디에 두고 왔을 수 있는지 어떻게 알릴까요?"
+        ],
+        [
+          "도움 요청",
+          "가방을 찾는 데 어떤 도움을 부탁하고 싶나요?"
+        ]
+      ],
+      "reassurance": "상황 속 가방을 떠올려 말하면 돼요. 찾았다는 결말은 필요하지 않아요."
+    },
+    "var_neighborhood_lost_bag_help_2": {
+      "focus": "안내 직원에게 가방의 특징·마지막으로 본 장소를 알리고 도움을 부탁해 보세요.",
+      "steps": [
+        [
+          "가방의 특징",
+          "어떤 가방인지 알아볼 수 있게 어떻게 설명할까요?"
+        ],
+        [
+          "마지막으로 본 장소",
+          "어디에 두고 왔을 수 있는지 어떻게 알릴까요?"
+        ],
+        [
+          "도움 요청",
+          "가방을 찾는 데 어떤 도움을 부탁하고 싶나요?"
+        ]
+      ],
+      "reassurance": "상황 속 가방을 떠올려 말하면 돼요. 찾았다는 결말은 필요하지 않아요."
+    },
+    "var_neighborhood_budget_priority_1": {
+      "focus": "한정된 예산에서 우선할 쪽을 고르고 근거와 예상되는 단점을 말해 보세요.",
+      "steps": [
+        [
+          "우선순위 선택",
+          "벤치와 주민 행사 중 무엇을 먼저 해야 한다고 생각하나요?"
+        ],
+        [
+          "선택의 근거",
+          "그 선택이 주민들에게 어떤 도움이 될까요?"
+        ],
+        [
+          "예상되는 단점",
+          "선택 때문에 아쉬워질 수 있는 점 한 가지는 무엇인가요?"
+        ]
+      ],
+      "reassurance": "실제 동네 예산을 알 필요는 없어요. 주어진 조건을 가정해 보세요."
+    },
+    "var_neighborhood_budget_priority_2": {
+      "focus": "한정된 예산에서 우선할 쪽을 고르고 근거와 예상되는 단점을 말해 보세요.",
+      "steps": [
+        [
+          "우선순위 선택",
+          "벤치와 주민 행사 중 무엇을 먼저 해야 한다고 생각하나요?"
+        ],
+        [
+          "선택의 근거",
+          "그 선택이 주민들에게 어떤 도움이 될까요?"
+        ],
+        [
+          "예상되는 단점",
+          "선택 때문에 아쉬워질 수 있는 점 한 가지는 무엇인가요?"
+        ]
+      ],
+      "reassurance": "실제 동네 예산을 알 필요는 없어요. 주어진 조건을 가정해 보세요."
+    },
+    "var_neighborhood_visitor_directions_1": {
+      "focus": "방문객에게 이동 경로와 눈에 띄는 장소 두 곳, 도착할 곳의 특징을 안내해 보세요.",
+      "steps": [
+        [
+          "간단한 이동 경로",
+          "공원 입구에서 주민센터까지 어떤 순서로 가면 될까요?"
+        ],
+        [
+          "눈에 띄는 장소 두 곳",
+          "길을 찾는 데 도움이 될 장소 두 곳은 무엇인가요?"
+        ],
+        [
+          "도착 확인",
+          "목적지에 도착했다는 것을 무엇으로 알아볼 수 있을까요?"
+        ]
+      ],
+      "reassurance": "실제 지도가 필요한 문제는 아니에요. 상황극 속 경로를 정해 안내해 보세요."
+    },
+    "var_neighborhood_visitor_directions_2": {
+      "focus": "방문객에게 이동 경로와 눈에 띄는 장소 두 곳, 도착할 곳의 특징을 안내해 보세요.",
+      "steps": [
+        [
+          "간단한 이동 경로",
+          "공원 입구에서 주민센터까지 어떤 순서로 가면 될까요?"
+        ],
+        [
+          "눈에 띄는 장소 두 곳",
+          "길을 찾는 데 도움이 될 장소 두 곳은 무엇인가요?"
+        ],
+        [
+          "도착 확인",
+          "목적지에 도착했다는 것을 무엇으로 알아볼 수 있을까요?"
+        ]
+      ],
+      "reassurance": "실제 지도가 필요한 문제는 아니에요. 상황극 속 경로를 정해 안내해 보세요."
+    },
+    "var_movies_memorable_viewing_1": {
+      "focus": "영화를 본 경험 한 번과 그때가 기억에 남는 이유를 이야기해 보세요.",
+      "steps": [
+        [
+          "그때의 상황",
+          "어떤 영화를 언제, 어디에서 봤나요?"
+        ],
+        [
+          "기억나는 순간",
+          "영화를 보던 때의 어떤 장면이나 순간이 떠오르나요?"
+        ],
+        [
+          "기억에 남는 이유",
+          "그 경험이 자신에게 어떤 느낌이나 의미였나요?"
+        ]
+      ],
+      "reassurance": "영화관에서 본 경험이 아니어도 괜찮아요."
+    },
+    "var_movies_memorable_viewing_2": {
+      "focus": "영화를 본 경험 한 번과 그때가 기억에 남는 이유를 이야기해 보세요.",
+      "steps": [
+        [
+          "그때의 상황",
+          "어떤 영화를 언제, 어디에서 봤나요?"
+        ],
+        [
+          "기억나는 순간",
+          "영화를 보던 때의 어떤 장면이나 순간이 떠오르나요?"
+        ],
+        [
+          "기억에 남는 이유",
+          "그 경험이 자신에게 어떤 느낌이나 의미였나요?"
+        ]
+      ],
+      "reassurance": "영화관에서 본 경험이 아니어도 괜찮아요."
+    },
+    "var_movies_viewing_place_preference_1": {
+      "focus": "집과 영화관 중 선호하는 쪽과 자신에게 잘 맞는 이유를 이야기해 보세요.",
+      "steps": [
+        [
+          "선호하는 쪽",
+          "선택할 수 있다면 집과 영화관 중 어디를 더 좋아하나요?"
+        ],
+        [
+          "나에게 맞는 이유",
+          "어떤 점 때문에 그곳에서 보기를 좋아하나요?"
+        ],
+        [
+          "구체적으로 즐기는 점",
+          "그 장소에서 영화를 볼 때 무엇을 특히 즐기나요?"
+        ]
+      ]
+    },
+    "var_movies_viewing_place_preference_2": {
+      "focus": "집과 영화관 중 선호하는 쪽과 자신에게 잘 맞는 이유를 이야기해 보세요.",
+      "steps": [
+        [
+          "선호하는 쪽",
+          "선택할 수 있다면 집과 영화관 중 어디를 더 좋아하나요?"
+        ],
+        [
+          "나에게 맞는 이유",
+          "어떤 점 때문에 그곳에서 보기를 좋아하나요?"
+        ],
+        [
+          "구체적으로 즐기는 점",
+          "그 장소에서 영화를 볼 때 무엇을 특히 즐기나요?"
+        ]
+      ]
+    },
+    "var_movies_sold_out_alternatives_1": {
+      "focus": "친구에게 매진 소식을 알리고 대안 두 가지와 선택 질문을 말해 보세요.",
+      "steps": [
+        [
+          "문제 알리기",
+          "함께 보려던 상영 회차가 매진됐다는 것을 어떻게 알릴까요?"
+        ],
+        [
+          "대안 두 가지",
+          "대신 할 수 있는 서로 다른 계획 두 가지는 무엇인가요?"
+        ],
+        [
+          "친구의 선택 묻기",
+          "친구에게 어느 계획이 괜찮은지 어떻게 물어볼까요?"
+        ]
+      ],
+      "reassurance": "친구의 대답을 대신 만들어 말하지 않아도 괜찮아요."
+    },
+    "var_movies_sold_out_alternatives_2": {
+      "focus": "친구에게 매진 소식을 알리고 대안 두 가지와 선택 질문을 말해 보세요.",
+      "steps": [
+        [
+          "문제 알리기",
+          "함께 보려던 상영 회차가 매진됐다는 것을 어떻게 알릴까요?"
+        ],
+        [
+          "대안 두 가지",
+          "대신 할 수 있는 서로 다른 계획 두 가지는 무엇인가요?"
+        ],
+        [
+          "친구의 선택 묻기",
+          "친구에게 어느 계획이 괜찮은지 어떻게 물어볼까요?"
+        ]
+      ],
+      "reassurance": "친구의 대답을 대신 만들어 말하지 않아도 괜찮아요."
+    },
+    "var_movies_two_settings_comparison_1": {
+      "focus": "집과 영화관을 같은 기준으로 살펴보고 감상 경험의 차이를 말해 보세요.",
+      "steps": [
+        [
+          "비교 기준",
+          "감상 환경에서 어떤 부분을 비교하고 싶나요?"
+        ],
+        [
+          "두 장소의 차이",
+          "그 부분이 집에서는 어떻고 영화관에서는 어떤가요?"
+        ],
+        [
+          "경험의 차이",
+          "환경이 달라지면 영화를 보는 느낌이나 방식은 어떻게 달라지나요?"
+        ]
+      ],
+      "reassurance": "반드시 더 좋아하는 쪽을 고를 필요는 없어요."
+    },
+    "var_movies_two_settings_comparison_2": {
+      "focus": "집과 영화관을 같은 기준으로 살펴보고 감상 경험의 차이를 말해 보세요.",
+      "steps": [
+        [
+          "비교 기준",
+          "감상 환경에서 어떤 부분을 비교하고 싶나요?"
+        ],
+        [
+          "두 장소의 차이",
+          "그 부분이 집에서는 어떻고 영화관에서는 어떤가요?"
+        ],
+        [
+          "경험의 차이",
+          "환경이 달라지면 영화를 보는 느낌이나 방식은 어떻게 달라지나요?"
+        ]
+      ],
+      "reassurance": "반드시 더 좋아하는 쪽을 고를 필요는 없어요."
+    },
+    "var_cafes_familiar_place_1": {
+      "focus": "가본 카페 한 곳의 공간과 분위기를 이야기해 보세요.",
+      "steps": [
+        [
+          "카페 떠올리기",
+          "가본 카페 중 어떤 곳이 떠오르나요?"
+        ],
+        [
+          "공간의 모습",
+          "카페 안의 공간은 어떻게 생겼나요?"
+        ],
+        [
+          "분위기",
+          "그 공간에 있으면 어떤 느낌이 드나요?"
+        ]
+      ]
+    },
+    "var_cafes_familiar_place_2": {
+      "focus": "방문해 본 카페의 공간 배치와 주변 모습, 전체적인 느낌을 이야기해 보세요.",
+      "steps": [
+        [
+          "카페 떠올리기",
+          "방문해 본 카페 중 어떤 곳이 떠오르나요?"
+        ],
+        [
+          "배치와 주변 모습",
+          "공간은 어떻게 배치되어 있고, 주변에는 무엇이 보이나요?"
+        ],
+        [
+          "전체적인 느낌",
+          "그곳은 어떤 분위기로 느껴지나요?"
+        ]
+      ]
+    },
+    "var_cafes_memorable_visit_1": {
+      "focus": "카페에서 무엇을 했고, 왜 그 방문이 기억에 남는지 이야기해 보세요.",
+      "steps": [
+        [
+          "그날의 상황",
+          "언제, 어떤 계기로 그 카페에 갔나요?"
+        ],
+        [
+          "그곳에서 보낸 시간",
+          "무엇을 했나요? 기억나는 장면 하나를 골라 보세요."
+        ],
+        [
+          "기억에 남는 이유",
+          "그 순간이 자신에게 어떤 느낌이나 의미였나요?"
+        ]
+      ],
+      "reassurance": "꼭 특별한 사건이 없어도 괜찮아요."
+    },
+    "var_cafes_memorable_visit_2": {
+      "focus": "카페에서 무엇을 했고, 왜 그 방문이 기억에 남는지 이야기해 보세요.",
+      "steps": [
+        [
+          "그날의 상황",
+          "언제, 어떤 계기로 그 카페에 갔나요?"
+        ],
+        [
+          "그곳에서 보낸 시간",
+          "무엇을 했나요? 기억나는 장면 하나를 골라 보세요."
+        ],
+        [
+          "기억에 남는 이유",
+          "그 순간이 자신에게 어떤 느낌이나 의미였나요?"
+        ]
+      ],
+      "reassurance": "꼭 특별한 사건이 없어도 괜찮아요."
+    },
+    "var_cafes_place_order_1": {
+      "focus": "직원에게 직접 말하듯 음료를 주문하고, 원하는 방식과 가격을 확인해 보세요.",
+      "steps": [
+        [
+          "음료 주문",
+          "어떤 음료 하나를 주문하고 싶나요?"
+        ],
+        [
+          "원하는 방식",
+          "만드는 방식에서 원하는 점 한 가지는 무엇인가요?"
+        ],
+        [
+          "가격 확인",
+          "직원에게 가격을 어떻게 물어볼까요?"
+        ]
+      ],
+      "reassurance": "직원의 대답이나 결제 장면까지 만들 필요는 없어요."
+    },
+    "var_cafes_place_order_2": {
+      "focus": "직원에게 직접 말하듯 음료를 주문하고, 원하는 방식과 가격을 확인해 보세요.",
+      "steps": [
+        [
+          "음료 주문",
+          "어떤 음료 하나를 주문하고 싶나요?"
+        ],
+        [
+          "원하는 방식",
+          "만드는 방식에서 원하는 점 한 가지는 무엇인가요?"
+        ],
+        [
+          "가격 확인",
+          "직원에게 가격을 어떻게 물어볼까요?"
+        ]
+      ],
+      "reassurance": "직원의 대답이나 결제 장면까지 만들 필요는 없어요."
+    },
+    "var_shopping_everyday_routine_1": {
+      "focus": "생활용품을 살 때 평소 준비하고 고르고 구매하는 과정을 이야기해 보세요.",
+      "steps": [
+        [
+          "구매 준비",
+          "필요한 물건을 어떻게 정하나요?"
+        ],
+        [
+          "물건 고르기",
+          "어디에서 어떤 기준으로 물건을 고르나요?"
+        ],
+        [
+          "구매하기",
+          "고른 물건을 보통 어떻게 구매하나요?"
+        ]
+      ],
+      "reassurance": "온라인이나 매장에서 사는 방식 모두 괜찮아요."
+    },
+    "var_shopping_everyday_routine_2": {
+      "focus": "생활용품을 살 때 평소 준비하고 고르고 구매하는 과정을 이야기해 보세요.",
+      "steps": [
+        [
+          "구매 준비",
+          "필요한 물건을 어떻게 정하나요?"
+        ],
+        [
+          "물건 고르기",
+          "어디에서 어떤 기준으로 물건을 고르나요?"
+        ],
+        [
+          "구매하기",
+          "고른 물건을 보통 어떻게 구매하나요?"
+        ]
+      ],
+      "reassurance": "온라인이나 매장에서 사는 방식 모두 괜찮아요."
+    },
+    "var_shopping_purchase_problem_1": {
+      "focus": "구매한 물건의 문제와 대응 과정, 결과를 이야기해 보세요.",
+      "steps": [
+        [
+          "문제 발견",
+          "어떤 물건을 샀고, 무엇이 문제였나요?"
+        ],
+        [
+          "내가 한 대응",
+          "문제를 알게 된 뒤 무엇을 했나요?"
+        ],
+        [
+          "그 후의 상황",
+          "그 대응 뒤에 어떤 결과가 있었나요?"
+        ]
+      ],
+      "reassurance": "환불이나 교환에 성공한 경험이 아니어도 괜찮아요."
+    },
+    "var_shopping_purchase_problem_2": {
+      "focus": "구매한 물건의 문제와 대응 과정, 결과를 이야기해 보세요.",
+      "steps": [
+        [
+          "문제 발견",
+          "어떤 물건을 샀고, 무엇이 문제였나요?"
+        ],
+        [
+          "내가 한 대응",
+          "문제를 알게 된 뒤 무엇을 했나요?"
+        ],
+        [
+          "그 후의 상황",
+          "그 대응 뒤에 어떤 결과가 있었나요?"
+        ]
+      ],
+      "reassurance": "환불이나 교환에 성공한 경험이 아니어도 괜찮아요."
+    },
+    "var_shopping_damaged_item_request_1": {
+      "focus": "판매자에게 손상 상태를 알리고 원하는 처리 방법 두 가지를 요청해 보세요.",
+      "steps": [
+        [
+          "문제 설명",
+          "어떤 물건이 어떤 상태로 도착했나요?"
+        ],
+        [
+          "처리 방법 두 가지",
+          "도움받고 싶은 서로 다른 처리 방법 두 가지는 무엇인가요?"
+        ],
+        [
+          "요청 마무리",
+          "어떤 도움을 줄 수 있는지 판매자에게 어떻게 확인할까요?"
+        ]
+      ],
+      "reassurance": "판매자의 승인이나 실제 환불 결과를 만들 필요는 없어요."
+    },
+    "var_shopping_damaged_item_request_2": {
+      "focus": "판매자에게 손상 상태를 알리고 원하는 처리 방법 두 가지를 요청해 보세요.",
+      "steps": [
+        [
+          "문제 설명",
+          "어떤 물건이 어떤 상태로 도착했나요?"
+        ],
+        [
+          "처리 방법 두 가지",
+          "도움받고 싶은 서로 다른 처리 방법 두 가지는 무엇인가요?"
+        ],
+        [
+          "요청 마무리",
+          "어떤 도움을 줄 수 있는지 판매자에게 어떻게 확인할까요?"
+        ]
+      ],
+      "reassurance": "판매자의 승인이나 실제 환불 결과를 만들 필요는 없어요."
+    },
+    "var_shopping_useful_item_1": {
+      "focus": "물건 하나의 모습과 사용하는 방식, 도움이 되는 점을 묘사해 보세요.",
+      "steps": [
+        [
+          "물건의 모습",
+          "어떤 물건이며 눈에 띄는 특징은 무엇인가요?"
+        ],
+        [
+          "사용하는 방식",
+          "그 물건을 평소 어떻게 쓰나요?"
+        ],
+        [
+          "도움이 되는 점",
+          "어떤 일을 할 때 그 물건이 유용한가요?"
+        ]
+      ]
+    },
+    "var_shopping_useful_item_2": {
+      "focus": "물건 하나의 모습과 사용하는 방식, 도움이 되는 점을 묘사해 보세요.",
+      "steps": [
+        [
+          "물건의 모습",
+          "어떤 물건이며 눈에 띄는 특징은 무엇인가요?"
+        ],
+        [
+          "사용하는 방식",
+          "그 물건을 평소 어떻게 쓰나요?"
+        ],
+        [
+          "도움이 되는 점",
+          "어떤 일을 할 때 그 물건이 유용한가요?"
+        ]
+      ]
+    },
+    "var_transportation_regular_journey_1": {
+      "focus": "자주 가는 곳까지 평소 어떤 방법과 경로로 이동하는지 이야기해 보세요.",
+      "steps": [
+        [
+          "출발지와 목적지",
+          "어디에서 출발해 어떤 곳으로 자주 가나요?"
+        ],
+        [
+          "이동 방법",
+          "보통 어떤 방법으로 이동하나요?"
+        ],
+        [
+          "이동 경로",
+          "출발해서 도착할 때까지 어떤 길이나 순서를 거치나요?"
+        ]
+      ]
+    },
+    "var_transportation_regular_journey_2": {
+      "focus": "자주 가는 곳까지 평소 어떤 방법과 경로로 이동하는지 이야기해 보세요.",
+      "steps": [
+        [
+          "출발지와 목적지",
+          "어디에서 출발해 어떤 곳으로 자주 가나요?"
+        ],
+        [
+          "이동 방법",
+          "보통 어떤 방법으로 이동하나요?"
+        ],
+        [
+          "이동 경로",
+          "출발해서 도착할 때까지 어떤 길이나 순서를 거치나요?"
+        ]
+      ]
+    },
+    "var_transportation_unexpected_delay_1": {
+      "focus": "이동 중 예상보다 지체된 경험과 그때의 대응을 이야기해 보세요.",
+      "steps": [
+        [
+          "이동하던 상황",
+          "어디로 가던 중 어떤 지연이 생겼나요?"
+        ],
+        [
+          "지연의 원인",
+          "무엇 때문에 예상보다 오래 걸렸나요?"
+        ],
+        [
+          "내가 한 대응",
+          "그 상황에서 무엇을 했나요?"
+        ]
+      ]
+    },
+    "var_transportation_unexpected_delay_2": {
+      "focus": "지연된 이동의 상황과 대응, 이후의 결과를 이야기해 보세요.",
+      "steps": [
+        [
+          "지연된 상황",
+          "어디로 가던 중 무엇 때문에 예상보다 오래 걸렸나요?"
+        ],
+        [
+          "내가 한 대응",
+          "그 상황에 어떻게 대응했나요?"
+        ],
+        [
+          "그 후의 상황",
+          "대응한 뒤에는 어떻게 되었나요?"
+        ]
+      ]
+    },
+    "var_transportation_delay_message_1": {
+      "focus": "친구에게 늦는 상황을 직접 알리고 만남을 조정할 대안 두 가지를 말해 보세요.",
+      "steps": [
+        [
+          "늦는 상황",
+          "이동 중 어떤 지연이 생겼는지 어떻게 알릴까요?"
+        ],
+        [
+          "대안 두 가지",
+          "약속을 조정할 수 있는 방법 두 가지는 무엇인가요?"
+        ],
+        [
+          "의견 확인",
+          "친구에게 가능한 방법을 알려 달라고 어떻게 부탁할까요?"
+        ]
+      ],
+      "reassurance": "자신이 익숙한 이동 방법을 떠올려도 괜찮아요."
+    },
+    "var_transportation_delay_message_2": {
+      "focus": "친구에게 늦는 상황을 직접 알리고 만남을 조정할 대안 두 가지를 말해 보세요.",
+      "steps": [
+        [
+          "늦는 상황",
+          "이동 중 어떤 지연이 생겼는지 어떻게 알릴까요?"
+        ],
+        [
+          "대안 두 가지",
+          "약속을 조정할 수 있는 방법 두 가지는 무엇인가요?"
+        ],
+        [
+          "의견 확인",
+          "친구에게 가능한 방법을 알려 달라고 어떻게 부탁할까요?"
+        ]
+      ],
+      "reassurance": "자신이 익숙한 이동 방법을 떠올려도 괜찮아요."
+    },
+    "var_transportation_two_methods_1": {
+      "focus": "한 목적지로 가는 두 방법을 이동 시간과 편리함이라는 같은 기준으로 비교해 보세요.",
+      "steps": [
+        [
+          "두 방법 고르기",
+          "어디로 가는 어떤 두 가지 방법을 비교할까요?"
+        ],
+        [
+          "걸리는 시간",
+          "두 방법은 이동 시간이 어떻게 다른가요?"
+        ],
+        [
+          "편리함",
+          "각 방법을 이용할 때 편하거나 불편한 점은 무엇인가요?"
+        ]
+      ]
+    },
+    "var_transportation_two_methods_2": {
+      "focus": "한 목적지로 가는 두 방법을 이동 시간과 편리함이라는 같은 기준으로 비교해 보세요.",
+      "steps": [
+        [
+          "두 방법 고르기",
+          "어디로 가는 어떤 두 가지 방법을 비교할까요?"
+        ],
+        [
+          "걸리는 시간",
+          "두 방법은 이동 시간이 어떻게 다른가요?"
+        ],
+        [
+          "편리함",
+          "각 방법을 이용할 때 편하거나 불편한 점은 무엇인가요?"
+        ]
+      ]
+    },
+    "var_exercise_regular_activity_1": {
+      "focus": "평소 하는 신체 활동 하나의 시간과 장소, 진행 방식을 이야기해 보세요.",
+      "steps": [
+        [
+          "활동 고르기",
+          "평소 몸을 움직이기 위해 어떤 활동을 하나요?"
+        ],
+        [
+          "시간과 장소",
+          "그 활동을 보통 언제, 어디에서 하나요?"
+        ],
+        [
+          "평소 진행 방식",
+          "한 번 활동할 때 무엇을 어떤 순서로 하나요?"
+        ]
+      ],
+      "reassurance": "걷기나 스트레칭처럼 가벼운 활동도 괜찮아요."
+    },
+    "var_exercise_regular_activity_2": {
+      "focus": "평소 하는 신체 활동 하나의 시간과 장소, 진행 방식을 이야기해 보세요.",
+      "steps": [
+        [
+          "활동 고르기",
+          "평소 몸을 움직이기 위해 어떤 활동을 하나요?"
+        ],
+        [
+          "시간과 장소",
+          "그 활동을 보통 언제, 어디에서 하나요?"
+        ],
+        [
+          "평소 진행 방식",
+          "한 번 활동할 때 무엇을 어떤 순서로 하나요?"
+        ]
+      ],
+      "reassurance": "걷기나 스트레칭처럼 가벼운 활동도 괜찮아요."
+    },
+    "var_exercise_first_try_1": {
+      "focus": "새로운 운동이나 신체 활동을 처음 해 본 때와 그때의 느낌을 이야기해 보세요.",
+      "steps": [
+        [
+          "처음 해 본 활동",
+          "어떤 활동을 처음 해 봤나요?"
+        ],
+        [
+          "그때 있었던 일",
+          "직접 해 보면서 어떤 일이 있었나요?"
+        ],
+        [
+          "나의 반응",
+          "처음 해 보니 어떤 기분이 들었나요?"
+        ]
+      ],
+      "reassurance": "지금까지 계속하는 활동이나 잘하게 된 경험이 아니어도 괜찮아요."
+    },
+    "var_exercise_first_try_2": {
+      "focus": "새로운 운동이나 신체 활동을 처음 해 본 때와 그때의 느낌을 이야기해 보세요.",
+      "steps": [
+        [
+          "처음 해 본 활동",
+          "어떤 활동을 처음 해 봤나요?"
+        ],
+        [
+          "그때 있었던 일",
+          "직접 해 보면서 어떤 일이 있었나요?"
+        ],
+        [
+          "나의 반응",
+          "처음 해 보니 어떤 기분이 들었나요?"
+        ]
+      ],
+      "reassurance": "지금까지 계속하는 활동이나 잘하게 된 경험이 아니어도 괜찮아요."
+    },
+    "var_exercise_class_inquiry_1": {
+      "focus": "수업 담당자에게 자신에게 필요한 정보를 묻는 질문 세 가지를 해 보세요.",
+      "steps": [
+        [
+          "관심 알리기",
+          "수업을 알아보고 있다는 말을 어떻게 시작할까요?"
+        ],
+        [
+          "질문 세 가지",
+          "참여를 결정하려면 무엇을 세 가지 확인하고 싶나요?"
+        ],
+        [
+          "문의 마무리",
+          "필요한 질문을 빠뜨리지 않았는지 확인하고 어떻게 끝낼까요?"
+        ]
+      ],
+      "reassurance": "운동을 잘하거나 헬스장에 다닌 경험이 없어도 괜찮아요."
+    },
+    "var_exercise_class_inquiry_2": {
+      "focus": "수업 담당자에게 자신에게 필요한 정보를 묻는 질문 세 가지를 해 보세요.",
+      "steps": [
+        [
+          "관심 알리기",
+          "수업을 알아보고 있다는 말을 어떻게 시작할까요?"
+        ],
+        [
+          "질문 세 가지",
+          "참여를 결정하려면 무엇을 세 가지 확인하고 싶나요?"
+        ],
+        [
+          "문의 마무리",
+          "필요한 질문을 빠뜨리지 않았는지 확인하고 어떻게 끝낼까요?"
+        ]
+      ],
+      "reassurance": "운동을 잘하거나 헬스장에 다닌 경험이 없어도 괜찮아요."
+    },
+    "var_technology_useful_app_1": {
+      "focus": "도움이 되는 앱 하나의 기능과 자신의 사용 방식, 좋은 점을 이야기해 보세요.",
+      "steps": [
+        [
+          "앱과 주요 기능",
+          "어떤 앱이며, 무엇을 할 수 있나요?"
+        ],
+        [
+          "내가 쓰는 방식",
+          "일상에서 그 기능을 어떻게 사용하나요?"
+        ],
+        [
+          "도움이 되는 점",
+          "그 앱이 자신의 어떤 일을 편하게 해 주나요?"
+        ]
+      ]
+    },
+    "var_technology_useful_app_2": {
+      "focus": "도움이 되는 앱 하나의 기능과 자신의 사용 방식, 좋은 점을 이야기해 보세요.",
+      "steps": [
+        [
+          "앱과 주요 기능",
+          "어떤 앱이며, 무엇을 할 수 있나요?"
+        ],
+        [
+          "내가 쓰는 방식",
+          "일상에서 그 기능을 어떻게 사용하나요?"
+        ],
+        [
+          "도움이 되는 점",
+          "그 앱이 자신의 어떤 일을 편하게 해 주나요?"
+        ]
+      ]
+    },
+    "var_technology_device_problem_1": {
+      "focus": "기기나 앱이 잘 작동하지 않았던 상황과 자신의 대응을 이야기해 보세요.",
+      "steps": [
+        [
+          "사용하던 상황",
+          "어떤 기기나 앱으로 무엇을 하던 중이었나요?"
+        ],
+        [
+          "발생한 문제",
+          "무엇이 예상대로 작동하지 않았나요?"
+        ],
+        [
+          "내가 한 대응",
+          "그 문제에 어떻게 대응했나요?"
+        ]
+      ],
+      "reassurance": "직접 수리에 성공하거나 기술 지식이 있어야 하는 것은 아니에요."
+    },
+    "var_technology_device_problem_2": {
+      "focus": "기기나 앱의 문제와 대응, 그 후의 상황을 이야기해 보세요.",
+      "steps": [
+        [
+          "발생한 문제",
+          "어떤 기기나 앱을 사용하다 무엇이 잘못됐나요?"
+        ],
+        [
+          "내가 한 대응",
+          "문제가 생긴 뒤 무엇을 했나요?"
+        ],
+        [
+          "그 후의 상황",
+          "대응한 뒤에는 어떻게 되었나요?"
+        ]
+      ],
+      "reassurance": "직접 수리에 성공하거나 기술 지식이 있어야 하는 것은 아니에요."
+    },
+    "var_technology_app_inquiry_1": {
+      "focus": "지원 담당자에게 기능·비용·여러 기기 사용에 관한 질문을 하나씩 해 보세요.",
+      "steps": [
+        [
+          "기능 질문",
+          "앱으로 할 수 있는 일 중 무엇이 궁금한가요?"
+        ],
+        [
+          "비용 질문",
+          "이용 비용에 관해 어떤 정보를 확인하고 싶나요?"
+        ],
+        [
+          "기기 사용 질문",
+          "여러 기기에서 사용하는 방식에 관해 무엇을 물어볼까요?"
+        ]
+      ],
+      "reassurance": "기술 지식이 없어도 돼요. 궁금한 점을 직접 물어보세요."
+    },
+    "var_technology_app_inquiry_2": {
+      "focus": "지원 담당자에게 기능·비용·여러 기기 사용에 관한 질문을 하나씩 해 보세요.",
+      "steps": [
+        [
+          "기능 질문",
+          "앱으로 할 수 있는 일 중 무엇이 궁금한가요?"
+        ],
+        [
+          "비용 질문",
+          "이용 비용에 관해 어떤 정보를 확인하고 싶나요?"
+        ],
+        [
+          "기기 사용 질문",
+          "여러 기기에서 사용하는 방식에 관해 무엇을 물어볼까요?"
+        ]
+      ],
+      "reassurance": "기술 지식이 없어도 돼요. 궁금한 점을 직접 물어보세요."
+    },
+    "var_technology_privacy_tradeoff_1": {
+      "focus": "앱의 편리함과 개인정보에 대한 입장·양면·주의할 방법을 이야기해 보세요.",
+      "steps": [
+        [
+          "나의 입장",
+          "정보를 공유하기 전에 무엇을 가장 중요하게 봐야 한다고 생각하나요?"
+        ],
+        [
+          "이점과 우려",
+          "편리한 점과 걱정되는 점을 각각 어떻게 설명할까요?"
+        ],
+        [
+          "주의할 방법",
+          "자신의 의견에 맞춰 어떤 주의 방법 한 가지를 제안하고 싶나요?"
+        ]
+      ],
+      "reassurance": "법률이나 기술 용어 없이 자신의 생각으로 이야기해도 괜찮아요."
+    },
+    "var_technology_privacy_tradeoff_2": {
+      "focus": "앱의 편리함과 개인정보에 대한 입장·양면·주의할 방법을 이야기해 보세요.",
+      "steps": [
+        [
+          "나의 입장",
+          "정보를 공유하기 전에 무엇을 가장 중요하게 봐야 한다고 생각하나요?"
+        ],
+        [
+          "이점과 우려",
+          "편리한 점과 걱정되는 점을 각각 어떻게 설명할까요?"
+        ],
+        [
+          "주의할 방법",
+          "자신의 의견에 맞춰 어떤 주의 방법 한 가지를 제안하고 싶나요?"
+        ]
+      ],
+      "reassurance": "법률이나 기술 용어 없이 자신의 생각으로 이야기해도 괜찮아요."
+    },
+    "var_technology_communication_change_1": {
+      "focus": "사람들과 연락하는 방식의 이전 모습·현재 모습·일상에 미친 영향을 이야기해 보세요.",
+      "steps": [
+        [
+          "이전 방식",
+          "예전에는 사람들과 주로 어떻게 연락했나요?"
+        ],
+        [
+          "지금의 방식",
+          "지금은 그 방식이 어떻게 달라졌나요?"
+        ],
+        [
+          "일상에 미친 영향",
+          "연락 방식이 바뀌면서 생활은 어떻게 달라졌나요?"
+        ]
+      ]
+    },
+    "var_technology_communication_change_2": {
+      "focus": "사람들과 연락하는 방식의 이전 모습·현재 모습·일상에 미친 영향을 이야기해 보세요.",
+      "steps": [
+        [
+          "이전 방식",
+          "예전에는 사람들과 주로 어떻게 연락했나요?"
+        ],
+        [
+          "지금의 방식",
+          "지금은 그 방식이 어떻게 달라졌나요?"
+        ],
+        [
+          "일상에 미친 영향",
+          "연락 방식이 바뀌면서 생활은 어떻게 달라졌나요?"
+        ]
+      ]
+    },
+    "var_weather_preferred_season_1": {
+      "focus": "좋아하는 계절의 날씨와 즐기는 활동을 바탕으로 이유를 이야기해 보세요.",
+      "steps": [
+        [
+          "좋아하는 계절",
+          "어느 계절을 가장 좋아하나요?"
+        ],
+        [
+          "날씨가 좋은 이유",
+          "그 계절의 날씨에서 어떤 점을 좋아하나요?"
+        ],
+        [
+          "즐기는 활동",
+          "그 계절에 무엇을 하는 것이 즐거운가요?"
+        ]
+      ]
+    },
+    "var_weather_preferred_season_2": {
+      "focus": "좋아하는 계절의 날씨와 즐기는 활동을 바탕으로 이유를 이야기해 보세요.",
+      "steps": [
+        [
+          "좋아하는 계절",
+          "어느 계절을 가장 좋아하나요?"
+        ],
+        [
+          "날씨가 좋은 이유",
+          "그 계절의 날씨에서 어떤 점을 좋아하나요?"
+        ],
+        [
+          "즐기는 활동",
+          "그 계절에 무엇을 하는 것이 즐거운가요?"
+        ]
+      ]
+    },
+    "var_weather_outdoor_plan_problem_1": {
+      "focus": "날씨가 야외 계획을 어떻게 바꿨고, 자신이 어떻게 대응했는지 이야기해 보세요.",
+      "steps": [
+        [
+          "원래 계획과 문제",
+          "무엇을 하려 했고, 어떤 날씨 때문에 문제가 생겼나요?"
+        ],
+        [
+          "내가 한 대응",
+          "계획을 바꾸거나 상황에 대응하려고 무엇을 했나요?"
+        ],
+        [
+          "그 후의 상황",
+          "그날의 활동은 어떻게 마무리됐나요?"
+        ]
+      ],
+      "reassurance": "큰 재난이나 특별한 사건이 아니라도 괜찮아요."
+    },
+    "var_weather_outdoor_plan_problem_2": {
+      "focus": "날씨가 야외 계획을 어떻게 바꿨고, 자신이 어떻게 대응했는지 이야기해 보세요.",
+      "steps": [
+        [
+          "원래 계획과 문제",
+          "무엇을 하려 했고, 어떤 날씨 때문에 문제가 생겼나요?"
+        ],
+        [
+          "내가 한 대응",
+          "계획을 바꾸거나 상황에 대응하려고 무엇을 했나요?"
+        ],
+        [
+          "그 후의 상황",
+          "그날의 활동은 어떻게 마무리됐나요?"
+        ]
+      ],
+      "reassurance": "큰 재난이나 특별한 사건이 아니라도 괜찮아요."
+    },
+    "var_free_time_day_off_routine_1": {
+      "focus": "정해진 일정이 없는 날의 평소 모습을 아침부터 저녁까지 이야기해 보세요.",
+      "steps": [
+        [
+          "아침 시간",
+          "일정이 없는 날에는 보통 아침을 어떻게 시작하나요?"
+        ],
+        [
+          "낮 시간",
+          "그다음에는 주로 무엇을 하며 지내나요?"
+        ],
+        [
+          "저녁과 마무리",
+          "저녁에는 무엇을 하고 하루를 어떻게 마치나요?"
+        ]
+      ],
+      "reassurance": "이상적인 휴일을 만들기보다 평소 모습을 떠올려 보세요."
+    },
+    "var_free_time_day_off_routine_2": {
+      "focus": "정해진 일정이 없는 날의 평소 모습을 아침부터 저녁까지 이야기해 보세요.",
+      "steps": [
+        [
+          "아침 시간",
+          "일정이 없는 날에는 보통 아침을 어떻게 시작하나요?"
+        ],
+        [
+          "낮 시간",
+          "그다음에는 주로 무엇을 하며 지내나요?"
+        ],
+        [
+          "저녁과 마무리",
+          "저녁에는 무엇을 하고 하루를 어떻게 마치나요?"
+        ]
+      ],
+      "reassurance": "이상적인 휴일을 만들기보다 평소 모습을 떠올려 보세요."
+    },
+    "var_free_time_friend_invitation_1": {
+      "focus": "친구에게 함께할 활동·시간·장소를 제안하고 가능한지 물어보세요.",
+      "steps": [
+        [
+          "함께할 활동",
+          "친구와 무엇을 함께하고 싶나요?"
+        ],
+        [
+          "시간과 장소",
+          "언제, 어디에서 만나자고 제안할까요?"
+        ],
+        [
+          "참여 가능 여부",
+          "친구가 함께할 수 있는지 어떻게 물어볼까요?"
+        ]
+      ],
+      "reassurance": "친구가 이미 동의했다고 가정하지 않아도 괜찮아요."
+    },
+    "var_free_time_friend_invitation_2": {
+      "focus": "친구에게 함께할 활동·시간·장소를 제안하고 가능한지 물어보세요.",
+      "steps": [
+        [
+          "함께할 활동",
+          "친구와 무엇을 함께하고 싶나요?"
+        ],
+        [
+          "시간과 장소",
+          "언제, 어디에서 만나자고 제안할까요?"
+        ],
+        [
+          "참여 가능 여부",
+          "친구가 함께할 수 있는지 어떻게 물어볼까요?"
+        ]
+      ],
+      "reassurance": "친구가 이미 동의했다고 가정하지 않아도 괜찮아요."
+    },
+    "var_free_time_self_introduction_1": {
+      "focus": "평소 일상과 좋아하는 활동 한 가지로 자신을 소개해 보세요.",
+      "steps": [
+        [
+          "평소 일상",
+          "요즘 하루를 보통 어떻게 보내나요?"
+        ],
+        [
+          "좋아하는 활동",
+          "자유로운 시간에 즐겨 하는 것 한 가지는 무엇인가요?"
+        ],
+        [
+          "나를 보여 주는 점",
+          "그 활동을 어떻게 즐기는지 조금 더 이야기해 볼까요?"
+        ]
+      ]
+    },
+    "var_free_time_self_introduction_2": {
+      "focus": "평소 일상과 좋아하는 활동 한 가지로 자신을 소개해 보세요.",
+      "steps": [
+        [
+          "평소 일상",
+          "요즘 하루를 보통 어떻게 보내나요?"
+        ],
+        [
+          "좋아하는 활동",
+          "자유로운 시간에 즐겨 하는 것 한 가지는 무엇인가요?"
+        ],
+        [
+          "나를 보여 주는 점",
+          "그 활동을 어떻게 즐기는지 조금 더 이야기해 볼까요?"
+        ]
+      ]
+    },
+    "var_free_time_leisure_change_1": {
+      "focus": "여가 활동에서 달라진 한 가지를 골라 이전과 현재, 일상의 차이를 말해 보세요.",
+      "steps": [
+        [
+          "어릴 때의 활동",
+          "어릴 때 여가 시간에 하던 어떤 활동이 떠오르나요?"
+        ],
+        [
+          "지금의 활동",
+          "지금은 그 시간을 어떻게 다르게 보내나요?"
+        ],
+        [
+          "일상의 차이",
+          "이 변화가 현재 생활에 어떤 영향을 주었나요?"
+        ]
+      ]
+    },
+    "var_free_time_leisure_change_2": {
+      "focus": "여가 활동에서 달라진 한 가지를 골라 이전과 현재, 일상의 차이를 말해 보세요.",
+      "steps": [
+        [
+          "어릴 때의 활동",
+          "어릴 때 여가 시간에 하던 어떤 활동이 떠오르나요?"
+        ],
+        [
+          "지금의 활동",
+          "지금은 그 시간을 어떻게 다르게 보내나요?"
+        ],
+        [
+          "일상의 차이",
+          "이 변화가 현재 생활에 어떤 영향을 주었나요?"
+        ]
+      ]
+    }
+  }
+}

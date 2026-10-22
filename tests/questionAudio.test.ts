@@ -71,8 +71,9 @@ test('CUSTOM-filtered and future questions use prompt_en directly without a para
   const log: string[] = [];
   const speech = speechMock(log);
   const eligible = getEligibleQuestionCatalog(QUESTION_CATALOG, { mode: 'CUSTOM', selectedTopicIds: ['music'] });
-  expect(eligible.variants.every(variant => variant.family_id === 'fam_music_routine')).toBe(true);
-  const selected = eligible.variants[1];
+  expect(eligible.variants.every(variant => eligible.families.some(
+    family => family.id === variant.family_id && family.topic === 'music'))).toBe(true);
+  const selected = eligible.variants.find(variant => variant.id === 'var_music_outdoor_events_opinion_1')!;
   await playOrStopCurrentQuestion(speech, selected.prompt_en, false);
   const futurePrompt = 'Describe a future catalog question exactly as written.';
   await playOrStopCurrentQuestion(speech, futurePrompt, false);

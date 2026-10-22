@@ -16,6 +16,18 @@ export const TOPIC_DISPLAY = [
   { id: 'technology', labelKo: '앱·기술' },
   { id: 'weather', labelKo: '날씨·계절' },
   { id: 'free_time', labelKo: '여가' },
+  { id: 'people', labelKo: '사람·관계' },
+  { id: 'work', labelKo: '일·직장' },
+  { id: 'study', labelKo: '공부·배움' },
+  { id: 'cooking', labelKo: '음식·요리' },
+  { id: 'restaurants', labelKo: '식당·외식' },
+  { id: 'health', labelKo: '건강·병원' },
+  { id: 'public_services', labelKo: '공공시설·생활서비스' },
+  { id: 'celebrations', labelKo: '행사·기념일' },
+  { id: 'sports', labelKo: '스포츠 관람' },
+  { id: 'environment', labelKo: '환경·생활습관' },
+  { id: 'clothing', labelKo: '옷·스타일' },
+  { id: 'media', labelKo: '방송·뉴스' },
 ] as const;
 
 export function getActiveTopicOptions(families: readonly CatalogFamily[]) {

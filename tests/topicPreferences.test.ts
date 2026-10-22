@@ -17,7 +17,7 @@ import { resolveSpeakingEntry } from '../src/features/home/resolveSpeakingEntry'
 
 const custom = (...selectedTopicIds: string[]): TopicPreferences => ({ mode: 'CUSTOM', selectedTopicIds });
 
-test('fresh user defaults to ALL_TOPICS without freezing the current 13 IDs in storage', async () => {
+test('fresh user defaults to ALL_TOPICS without freezing the current topic IDs in storage', async () => {
   const db = await createNodeTestDatabase() as NodeDatabaseAdapter;
   try {
     const user = await getOrCreateLocalProfile(db);
@@ -27,7 +27,7 @@ test('fresh user defaults to ALL_TOPICS without freezing the current 13 IDs in s
     const eligible = getEligibleQuestionCatalog(QUESTION_CATALOG, preference);
     expect(eligible.families).toHaveLength(ACTIVE_QUESTION_FAMILIES.length);
     expect(eligible.variants).toHaveLength(ACTIVE_QUESTION_VARIANTS.length);
-    expect(new Set(eligible.families.map(family => family.topic)).size).toBe(13);
+    expect(new Set(eligible.families.map(family => family.topic)).size).toBe(TOPIC_DISPLAY.length);
     expect(getActiveTopicOptions(eligible.families).map(topic => topic.id)).toEqual(TOPIC_DISPLAY.map(topic => topic.id));
     expect(getActiveTopicOptions(eligible.families).every(topic => topic.labelKo !== topic.id)).toBe(true);
   } finally { db.db.close(); }
@@ -36,7 +36,8 @@ test('fresh user defaults to ALL_TOPICS without freezing the current 13 IDs in s
 test('CUSTOM includes only active variants in selected topics, cycles without repeat and retains an eligible current ID', () => {
   const preference = custom('music', 'home');
   const eligible = getEligibleQuestionCatalog(QUESTION_CATALOG, preference);
-  expect(eligible.variants.length).toBe(8);
+  expect(eligible.variants.map(v => v.id).sort()).toEqual(ACTIVE_QUESTION_VARIANTS.filter(v =>
+    ACTIVE_QUESTION_FAMILIES.some(f => f.id === v.family_id && ['music', 'home'].includes(f.topic))).map(v => v.id).sort());
   expect(eligible.variants.every(variant => {
     const family = eligible.families.find(item => item.id === variant.family_id)!;
     return ['music', 'home'].includes(family.topic);
@@ -71,7 +72,7 @@ test('ALL_TOPICS automatically includes a future active Topic while CUSTOM does 
   expect(getActiveTopicOptions(all.families).at(-1)).toEqual({ id: 'new_topic', labelKo: '추가 주제 1' });
   const selected = getEligibleQuestionCatalog(expanded, custom('home', 'music'));
   expect(selected.variants.some(variant => variant.id === 'var_new_topic_description_1')).toBe(false);
-  expect(selected.variants).toHaveLength(8);
+  expect(selected.variants).toEqual(getEligibleQuestionCatalog(QUESTION_CATALOG, custom('home', 'music')).variants);
 });
 
 test('last selected Topic cannot be toggled off; stale-only CUSTOM safely becomes ALL_TOPICS', () => {

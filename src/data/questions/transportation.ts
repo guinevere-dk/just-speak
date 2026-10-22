@@ -21,4 +21,44 @@ export const transportationPack = defineReviewedPack('transportation', [
         meaning_ko: '지연 때문에 예상보다 오래 걸린 이동 경험을 설명해 주세요. 어떤 일이 있었고, 어떻게 대응했으며, 결과는 어땠나요?', answer_task: 'The same delayed journey, response and outcome.' },
     ],
   },
+  {
+    "id": "fam_transportation_delay_message",
+    "title_ko": "약속에 늦는 상황과 대안 전하기",
+    "task_type": "roleplay",
+    "answer_intent": "Leave a friend a message about an unexpected travel delay and offer two ways to adjust the meeting; no specific transport mode is assumed.",
+    "variants": [
+      {
+        "id": "var_transportation_delay_message_1",
+        "prompt_en": "You are on your way to meet a friend, but an unexpected travel delay means you will be late. Leave your friend a message explaining the situation and suggesting two ways to adjust your meeting.",
+        "meaning_ko": "친구를 만나러 가는 중 예상치 못한 이동 지연으로 늦게 됐습니다. 친구에게 상황을 설명하고 만남을 조정할 방법 두 가지를 제안하는 메시지를 남겨 주세요.",
+        "answer_task": "Delay-message roleplay: explain being late and propose two meeting adjustments."
+      },
+      {
+        "id": "var_transportation_delay_message_2",
+        "prompt_en": "Imagine you cannot reach a meeting with your friend on time because your journey has been delayed. Speak a message to the friend, explain what happened, and offer two alternative arrangements.",
+        "meaning_ko": "이동이 지연되어 친구와의 약속에 제시간에 도착할 수 없는 상황입니다. 친구에게 무슨 일이 생겼는지 설명하고 대안 두 가지를 제안하는 메시지를 말해 주세요.",
+        "answer_task": "The same delayed journey and two adjustments, as a direct message to the friend."
+      }
+    ]
+  },
+  {
+    "id": "fam_transportation_two_methods",
+    "title_ko": "같은 목적지로 가는 두 방법 비교",
+    "task_type": "comparison",
+    "answer_intent": "Compare two possible ways to reach the same destination using time and convenience; no vehicle ownership or personal preference required.",
+    "variants": [
+      {
+        "id": "var_transportation_two_methods_1",
+        "prompt_en": "Choose one destination and compare two ways you could get there. How do the travel time and convenience differ?",
+        "meaning_ko": "목적지 한 곳을 고르고 그곳에 갈 수 있는 두 가지 방법을 비교해 주세요. 이동 시간과 편리함은 어떻게 다른가요?",
+        "answer_task": "Two travel methods for one destination compared by time and convenience."
+      },
+      {
+        "id": "var_transportation_two_methods_2",
+        "prompt_en": "Think of a place you can reach in two different ways. Compare those options in terms of how long they take and how convenient they are.",
+        "meaning_ko": "서로 다른 두 방법으로 갈 수 있는 장소 한 곳을 떠올려 보세요. 두 방법을 걸리는 시간과 편리함을 기준으로 비교해 주세요.",
+        "answer_task": "The same destination and two travel options, using shared time and convenience criteria."
+      }
+    ]
+  },
 ]);

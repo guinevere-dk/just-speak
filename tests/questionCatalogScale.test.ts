@@ -17,11 +17,10 @@ const identity = ({ review_status, production_eligible, ...immutable }: Question
 const familyIdentity = ({ selection_status, ...immutable }: CatalogFamily) => immutable;
 const variantIdentity = ({ selection_status, review_status, production_eligible, ...immutable }: CatalogVariant) => immutable;
 
-test('pilot contains 24+ answer intents, 48–60 active prompts and 10+ topics with bounded families', () => {
+test('catalog contains 51+ answer intents, 100+ active prompts and 10+ topics with bounded families', () => {
   expect(validateQuestionCatalog(QUESTION_CATALOG)).toEqual([]);
-  expect(ACTIVE_QUESTION_FAMILIES.length).toBeGreaterThanOrEqual(24);
-  expect(ACTIVE_QUESTION_VARIANTS.length).toBeGreaterThanOrEqual(48);
-  expect(ACTIVE_QUESTION_VARIANTS.length).toBeLessThanOrEqual(60);
+  expect(ACTIVE_QUESTION_FAMILIES.length).toBeGreaterThanOrEqual(51);
+  expect(ACTIVE_QUESTION_VARIANTS.length).toBeGreaterThanOrEqual(100);
   expect(new Set(ACTIVE_QUESTION_FAMILIES.map(family => family.topic)).size).toBeGreaterThanOrEqual(10);
   for (const family of ACTIVE_QUESTION_FAMILIES) {
     const variants = ACTIVE_QUESTION_VARIANTS.filter(variant => variant.family_id === family.id);

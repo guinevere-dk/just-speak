@@ -13,11 +13,25 @@ import { technologyPack } from './technology';
 import { weatherPack } from './weather';
 import { freeTimePack } from './freeTime';
 
+import { peoplePack } from './people';
+import { workPack } from './work';
+import { studyPack } from './study';
+import { cookingPack } from './cooking';
+import { restaurantsPack } from './restaurants';
+import { healthPack } from './health';
+import { publicServicesPack } from './publicServices';
+import { celebrationsPack } from './celebrations';
+import { sportsPack } from './sports';
+import { environmentPack } from './environment';
+import { clothingPack } from './clothing';
+import { mediaPack } from './media';
+
 // Pack ordering affects presentation only, never IDs, Family semantics or history.
 // Add reviewed content to its pack; never infer answer reuse from a topic label.
 export const QUESTION_PACKS: readonly QuestionCatalog[] = [travelPack, musicPack, homePack, parkPack,
   neighborhoodPack, moviesPack, cafesPack, shoppingPack, transportationPack, exercisePack,
-  technologyPack, weatherPack, freeTimePack];
+  technologyPack, weatherPack, freeTimePack,
+  peoplePack, workPack, studyPack, cookingPack, restaurantsPack, healthPack, publicServicesPack, celebrationsPack, sportsPack, environmentPack, clothingPack, mediaPack];
 
 export const QUESTION_CATALOG: QuestionCatalog = {
   families: QUESTION_PACKS.flatMap(pack => pack.families),

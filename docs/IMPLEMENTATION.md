@@ -1,3 +1,29 @@
+## 문제은행 200문항·25주제 및 벤치마킹 — 2026-10-21 (미배포)
+
+12개 신규 defineReviewedPack과 기존 travel/freeTime 확장으로 신규 Family50·Variant100을 추가했다. 전체 활성 Family101·Variant200·Topic25이며 기존 ID·의도·본문·뜻·버전·출처·상태는 그대로다. 신규 주제는 TOPIC_DISPLAY에 라벨을 추가하고 질문 index에서 명시적으로 조합한다. 기존 Family 우선 출제와 ALL/CUSTOM 주제 경로를 사용하므로 특별한 유형 모드·DB 마이그레이션·서버 변경이 없다.
+
+answerFlowHints의 ID·버전 검토 등록100개와 과제별 한국어 가이드50개를 함께 추가했다. 롤플레이의 질문3개·대안2개 등 수량을 힌트에 유지하고, 새 비교·선호·과거 경험·직접 요청을 별도 Family로 구성했다. 기존100문항 카탈로그+힌트 fixture와 새 questionBankBenchmark20261021 테스트7개로 과거자료 정확 보존·새 주제 출제·기존CUSTOM 유지·힌트 검토·반복SQLite sync를 검사한다. topicPreferences 테스트의13주제 고정값은 실제 TOPIC_DISPLAY 길이로 교체했다.
+
+TypeScript PASS, 관련 8묶음 74 PASS, 최종 전체 224묶음 2492 PASS / 기존 온라인 2 skip / 0 FAIL. 최종 전체 검사는 한 번의 온전한 실행 결과이며 다른 실행과 합산하지 않았다. 초기 작성 단계에서 배열·객체 구분자 컴파일 오류와 직접 말하기 지시 검사 1건을 발견해 수정한 뒤 다시 검사했다. Expo install --check는 오프라인 PASS(도구의 오프라인 검증 신뢰도 안내 유지), Expo Doctor는 기존 native/app.json 설정 동기화 안내 1건으로 20/21이다. 실기기·새 문항의 실제 AI 응답 품질·독립적인 사람 검수는 수행하지 않았다.
+
+타 서비스의 공개 수와 집계 한계·향후300~500문항/150~250과제라는 제품 운영 제안은 QUESTION_BANK_BENCHMARK_20261021.md에 정리했다. 검증 증거와 전200문항·뜻·힌트 열람본은 대화 작업공간 artifacts/question-bank-benchmark-20261021에 있다.
+
+## 질문·힌트 확장 및 명시적 변형 검수 — 2026-10-21 (미배포)
+
+기존 12개 주제 팩에 26개 Family·52개 Variant를 추가해 전체 활성 51개 Family·100개 Variant·13개 Topic이 됐다. 기존 roleplay/opinion 타입을 사용해 내부 TASK_TYPES 9개 모두 커버하며 schema/enum/서버 변경은 없다. travel/music은 원본 history와 새 defineReviewedPack 결과를 합치며 기존 ID·내용·순서를 보존한다. 롤플레잉은 직접 상대에게 말하는 과제이고, 과거 문제 경험·비교·선호는 별도 Family로 유지한다.
+
+answerFlowHints.ts의 HINT_REVIEWED_VARIANT_VERSIONS는 모든 출제 Variant의 명시적인 힌트 검토 버전을 기록한다. resolver는 등록 버전과 카탈로그 활성/출제 가능 여부·Family·본문을 확인한 뒤 Family 가이드 또는 개별 override를 반환한다. 같은 의도라 해도 새 변형의 검토 등록 없이 일반 힌트를 자동 사용하지 않는다. 기존 변형 override와 48개 원문·뜻·힌트 스냅샷 회귀를 보존했다. 앞으로 질문·뜻·과제·힌트와 검토 버전을 한 세트로 추가한다.
+
+검증: TypeScript PASS, 집중90 PASS, 최종 223 suites/2485 PASS/2 skip/0 FAIL. 초기 전체의 음악 단일 Family 가정 1FAIL은 수정 후 관련9묶음90 PASS로 대체 대조했다. 모든 유형과 힌트 검토 커버리지, 선택 주제 내 신규 유형 출제, 기존 SQLite의 반복 sync에서 사용자 자료 및 FK 보존을 검사했다. 60문항 상한과 과거 48/8개 고정 집계는 확장 가능한 실제 집합 검사로 교체했다. Expo check PASS, 기존 Doctor20/21 유지. 실제 AI·실기기·배포는 미수행. 상세는 QUESTION_CATALOG_EXPANSION_20261021.md 및 대화 작업공간 artifacts/question-expansion-20261021의 검증 자료를 따른다.
+
+## 말하기 답변 흐름 힌트 — 2026-10-21 (미배포)
+
+`src/data/answerFlowHints.ts`는 Family별 3단계 한국어 사고 가이드와 세부 과제별 Variant override를 포함한다. `getAnswerFlowHint`는 활성/출제 가능 카탈로그의 family·variant ID·version·prompt 일치 후에만 제공하며 topic/task_type에 의한 추측이나 AI 호출을 하지 않는다. 신규 질문은 출제 카탈로그 커버리지 테스트에 힌트 누락이 검출되므로 함께 작성해야 한다. 사용자 학습 DB 스키마나 질문 ID/버전은 변경하지 않는다.
+
+`AnswerFlowHint.tsx`는 읽기 전용 바텀시트다. InitialStoryScreen이 active 및 ready/paused와 기존 busy/저장/질문 변경/소진 팝업 상태로 available을 결정한다. question key와 available이 바뀌면 열림 상태를 폐기하며 background에서도 닫는다. Android Back/닫기는 녹음 작업을 호출하지 않는다. 안전영역/큰 글자에 맞는 최대 높이, 스크롤 본문과 독립적인 닫기 영역, 모달 접근성/제목 포커스를 제공한다. 아이콘은 기존 Feather help-circle을 사용한다. RecorderPanel에는 선택적 readyPrompt만 추가해 말하기 화면에서 두 줄 한국어 혼용 안내를 전달하며 녹음 중 statusText·기존 연습 화면은 유지한다.
+
+검증: TypeScript PASS, focused 53 PASS, 전체 222 suites/2478 PASS/2 skip/0 FAIL. Expo check PASS, doctor 20/21의 기존 native 설정 안내 유지. 합성 컴포넌트 UI 검증이며 실제 기기 캡처/녹음은 수행하지 않았다. 상세 기록은 대화 작업공간 artifacts/speaking-hints-20261021을 따른다.
+
 ## 계정 확인 전에 앱 시작 업데이트 확인 — 2026-10-21 / 1.0.9 (78)
 
 사용자가 중요 업데이트 팝업이 계정/피드백 확인보다 먼저 떠야 한다고 지시했다. 기존 useAppUpdates가 AppContent 안에서 시작돼 ProfileApp의 AccountAppBoundary와 ProfileServices/가입 경계를 통과해야 조회할 수 있었다. AppUpdateBoundary를 ProfileApp과 일반 AppMain 진입의 계정 경계 바깥에 두고, 실행 시 한 번 Play/공개 정책을 먼저 읽도록 변경했다. 중요 업데이트면 계정/vault/피드백 자식을 마운트하지 않고 로고 위에 닫을 수 없는 기존 필수 팝업을 표시한다. 별도 로그인·계정 네트워크 없이 업데이트 버튼이 동작한다. 중요 업데이트가 없으면 같은 서비스와 상태를 AppContent/설정에 전달하며 계정 전환·백업·화면 이동으로 다시 생성/조회/종료하지 않는다. 일반 안내는 본 화면 상단을 유지한다. StartupCover에는 업데이트 확인 중 상태만 추가하며 기존 계정/피드백 상태는 유지한다.
