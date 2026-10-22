@@ -1,8 +1,13 @@
 import type {IDatabase} from '../data/databaseInterface';
+import { loadSurvey, writeSurvey } from '../data/opicSurvey';
+import { assertSurveyState, SurveyState } from '../domain/opicSurvey';
+import { isPracticeGoal, PracticeGoal } from '../domain/practiceGoal';
+import { getPracticeGoal, setPracticeClass, saveGoalSnapshot } from '../data/practiceGoals';
 type Row=Record<string,string|number|null>;
 export const TRANSFER_TABLES=['audio_assets','user_question_notes','initial_stories','answer_versions','note_current_answers','practice_sessions','practice_attempts','question_learning_records','practice_attempt_analyses','submitted_answer_scripts','submitted_answer_selections','answer_practice_sessions','answer_practice_attempts','feedback_reveal_state','quality_signals','topic_preferences'] as const;
 type Table=typeof TRANSFER_TABLES[number];
-export type LearningTransfer={format:1;schema:8;owner:string;catalog:{question_families:Row[];question_variants:Row[]};rows:Record<Table,Row[]>};
+export type LearningTransfer={format:1;schema:8;owner:string;catalog:{question_families:Row[];question_variants:Row[]};rows:Record<Table,Row[]>;survey?:SurveyState;
+ practiceGoals?:{version:1;preference:PracticeGoal|null;snapshots:{kind:'audio'|'version';entityId:string;goal:PracticeGoal|null}[]}};
 export type TransferAudio={id:string;fileUri:string;size:number};
 function fail():never{throw Error('TRANSFER_INVALID');}
 const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
@@ -37,11 +42,21 @@ export async function captureLearningTransfer(db:IDatabase,profile:string,owner:
   rows.question_learning_records=rows.question_learning_records.map(portableRow);
   rows.practice_attempt_analyses=rows.practice_attempt_analyses.map(portableRow);
   const data:LearningTransfer={format:1,schema:8,owner,catalog:{question_families:families,question_variants:variants},rows};
+  if(await db.getFirstAsync("SELECT name FROM sqlite_master WHERE type='table' AND name='practice_goal_snapshots'")){
+    const ownedAudio=new Set(ids(rows.audio_assets)),ownedVersions=new Set(ids(rows.answer_versions));
+    const stored=await db.getAllAsync<{kind:'audio'|'version';entity_id:string;goal_json:string}>('SELECT * FROM practice_goal_snapshots ORDER BY kind,entity_id');
+    const snapshots=stored.filter(row=>(row.kind==='audio'?ownedAudio:ownedVersions).has(row.entity_id)).map(row=>({kind:row.kind,entityId:row.entity_id,goal:JSON.parse(row.goal_json) as PracticeGoal|null}));
+    const preference=await getPracticeGoal(db,profile);
+    if(preference||snapshots.length)data.practiceGoals={version:1,preference,snapshots};
+  }
+  const survey=await loadSurvey(db,profile);
+  if(survey.revision>0)data.survey={...survey,prompt:'dismissed',promptRecordId:null};
   validateTransferShape(data);return {data,audio};
 }
 export function validateTransferShape(raw:unknown):asserts raw is LearningTransfer{
   const value=raw as LearningTransfer;
-  if(!value||JSON.stringify(Object.keys(value).sort())!==JSON.stringify(['catalog','format','owner','rows','schema'])||value.format!==1||value.schema!==8||typeof value.owner!=='string'||value.owner==='guest'||value.owner.length>1024||!value.rows||!value.catalog)fail();
+  if(!value||JSON.stringify(Object.keys(value).sort())!==JSON.stringify(['catalog','format','owner','rows','schema',...(Object.hasOwn(value,'survey')?['survey']:[]),...(Object.hasOwn(value,'practiceGoals')?['practiceGoals']:[])].sort())||value.format!==1||value.schema!==8||typeof value.owner!=='string'||value.owner==='guest'||value.owner.length>1024||!value.rows||!value.catalog)fail();
+  if(Object.hasOwn(value,'survey')){assertSurveyState(value.survey);if(value.survey!.prompt!=='dismissed'||value.survey!.promptRecordId!==null)fail();}
   if(JSON.stringify(Object.keys(value.rows).sort())!==JSON.stringify([...TRANSFER_TABLES].sort())||JSON.stringify(Object.keys(value.catalog).sort())!==JSON.stringify(['question_families','question_variants']))fail();
   let count=0;
   for(const list of [...Object.values(value.rows),...Object.values(value.catalog)]){
@@ -57,6 +72,15 @@ export function validateTransferShape(raw:unknown):asserts raw is LearningTransf
   if(familyIds.size!==value.catalog.question_families.length||variantIds.size!==value.catalog.question_variants.length)fail();
   for(const row of [...value.rows.user_question_notes,...value.catalog.question_variants])if(!familyIds.has(row.family_id))fail();
   for(const row of [...value.rows.initial_stories,...value.rows.practice_attempts,...value.rows.question_learning_records])if(!variantIds.has(row.question_variant_id))fail();
+  if(Object.hasOwn(value,'practiceGoals')){
+    const goals=value.practiceGoals;
+    if(!goals||Object.keys(goals).sort().join('|')!=='preference|snapshots|version'||goals.version!==1||goals.preference!==null&&!isPracticeGoal(goals.preference)||!Array.isArray(goals.snapshots)||goals.snapshots.length>20000)fail();
+    const audioIds=new Set(ids(value.rows.audio_assets)),versionIds=new Set(ids(value.rows.answer_versions)),seen=new Set<string>();
+    for(const snapshot of goals.snapshots){
+      if(!snapshot||Object.keys(snapshot).sort().join('|')!=='entityId|goal|kind'||!['audio','version'].includes(snapshot.kind)||!id(snapshot.entityId)||snapshot.goal!==null&&!isPracticeGoal(snapshot.goal)||!(snapshot.kind==='audio'?audioIds:versionIds).has(snapshot.entityId))fail();
+      const key=snapshot.kind+':'+snapshot.entityId;if(seen.has(key))fail();seen.add(key);
+    }
+  }
 }
 export function canonicalTransferJson(value:unknown):string{
  const canonical=(v:any):any=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
@@ -124,6 +148,14 @@ export async function restoreLearningTransfer(db:IDatabase,profile:string,raw:un
       }
       await db.runAsync(`INSERT INTO ${table}(${columns.map(c=>c.name).join(',')}) VALUES(${columns.map(()=>'?').join(',')})`,columns.map(c=>row[c.name]));
     }
+  }
+  if(data.practiceGoals){
+    if(data.practiceGoals.preference){if(await getPracticeGoal(db,profile))throw Error('TRANSFER_TARGET_PREFERENCES_EXIST');await setPracticeClass(db,profile,data.practiceGoals.preference.classId);}
+    for(const snapshot of data.practiceGoals.snapshots){const mapped=mappings.get(snapshot.kind==='audio'?'audio_assets':'answer_versions')!.get(snapshot.entityId);if(!mapped)fail();await saveGoalSnapshot(db,snapshot.kind,mapped,snapshot.goal);}
+  }
+  if(data.survey){
+    if((await loadSurvey(db,profile)).revision>0)throw Error('TRANSFER_TARGET_SURVEY_EXISTS');
+    await writeSurvey(db,profile,data.survey);
   }
   if((await db.getFirstAsync<{integrity_check:string}>('PRAGMA integrity_check'))?.integrity_check!=='ok'||(await db.getAllAsync('PRAGMA foreign_key_check')).length)fail();
   await db.runAsync('INSERT INTO local_transfer_receipts VALUES(?,?,?,?)',[digest,profile,JSON.stringify(counts),new Date().toISOString()]);

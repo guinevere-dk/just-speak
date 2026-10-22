@@ -1,6 +1,7 @@
 jest.mock('react-native-safe-area-context',()=>({SafeAreaProvider:'SafeAreaProvider'}));
 jest.mock('../../src/accounts/learningAccess',()=>({...jest.requireActual('../../src/accounts/learningAccess'),getVaultSession:(db:any)=>mockScope??jest.requireActual('../../src/accounts/learningAccess').getVaultSession(db),getScopedRecording:()=>({kind:'vault_recording_draft'})}));
 import React from 'react';
+jest.mock('../../src/features/goals/PracticeGoalContext',()=>({usePracticeGoal:()=>({goal:null,ready:true,error:false,available:false})}));
 import {InitialStoryScreen} from '../../src/features/story/InitialStoryScreen';
 import {AccountStatusHeader} from '../../src/features/profile/AccountStatusHeader';
 import {SettingsScreen} from '../../src/features/settings/SettingsScreen';
@@ -45,7 +46,8 @@ test('speaking tab allows guest local recording without duplicate navigation or 
  await settle();expect(find('local-speaking-home')).toBeDefined();const recorder=nodes(tree).find(n=>n.type==='RecorderPanel');expect(recorder).toBeDefined();expect(recorder.props.onSubmit).toBeUndefined();expect(recorder.props.onRequestStart()).toBe(true);expect(find('learning-feedback-count').props.children[0]).toBe('—');expect(find('local-speaking-open-notes')).toBeUndefined();expect(find('learning-login')).toBeUndefined();expect(open).not.toHaveBeenCalled();
 });
 test('local settings exposes privacy controls without mounting beta, billing or developer server tools',async()=>{
- const settings=()=>SettingsScreen({db:{} as any,userId:'synthetic-owner',active:true,localOnly:true,onBack:jest.fn(),preferences:{mode:'ALL_TOPICS',selectedTopicIds:[]},activeFamilies:[],onPreferenceChange:jest.fn(async()=>{})});
+ const openSurvey=jest.fn(),changePreferences=jest.fn(async()=>{});
+ const settings=()=>SettingsScreen({db:{} as any,userId:'synthetic-owner',active:true,localOnly:true,onBack:jest.fn(),onOpenSurvey:openSurvey,preferences:{mode:'ALL_TOPICS',selectedTopicIds:[]},activeFamilies:[],onPreferenceChange:changePreferences});
  render(settings);await settle();find('settings-section-about').props.onPress();render(settings);for(let i=0;i<7;i++)find('app-version').props.onPress();render(settings);find('settings-back-home').props.onBack();render(settings);
  for(const t of ['AccountSection','SubscriptionSection','BetaParticipationSection','BetaAccessSection'])expect(nodes(tree).some(n=>n.type===t)).toBe(false);
  expect(nodes(tree).some(n=>n.type==='QualityImprovementSection')).toBe(false);expect(find('settings-ai-data-disclosure')).toBeUndefined();
@@ -53,7 +55,7 @@ test('local settings exposes privacy controls without mounting beta, billing or 
  expect(nodes(tree).some(n=>n.type==='QualityImprovementSection')).toBe(true);expect(find('settings-ai-data-disclosure')).toBeDefined();
  expect(nodes(tree).some(n=>n.type==='BetaParticipationSection')).toBe(false);
  find('settings-back-home').props.onBack();render(settings);find('settings-section-topics').props.onPress();render(settings);
- expect(find('settings-all-topics')).toBeDefined();
+ expect(openSurvey).toHaveBeenCalledTimes(1);expect(changePreferences).not.toHaveBeenCalled();
 });
 test('ordinary local practice still saves once but never reports or uploads practice data',async()=>{
  mockState={phase:'recorded',asset:{id:'synthetic-recording'},scriptWasVisibleDuringRecording:true};const saved=jest.fn(async()=>{});

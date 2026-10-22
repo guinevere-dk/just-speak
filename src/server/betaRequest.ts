@@ -3,8 +3,9 @@ import { GatewayError } from '../ai/contracts/gatewayError';
 import { extractBoundary, parseMultipartFormData } from './multipartParser';
 import { BetaOperation } from './betaStore';
 import { BetaSafetyConfig } from './betaConfig';
-import { QUESTION_CATALOG } from '../data/questions';
+import { PRACTICE_CATALOG } from '../data/practiceCatalog';
 import { parseCostTrace } from '../ai/contracts/costTrace';
+import { isPracticeGoal } from '../domain/practiceGoal';
 
 export function readBoundedBody(req: IncomingMessage, max: number, timeoutMs: number): Promise<Buffer> {
   return new Promise((resolve,reject) => {
@@ -44,8 +45,8 @@ export function parseBetaRequest(operation: BetaOperation, raw: Buffer, contentT
   if (operation === 'answer_generation') {
     valid = valid && str(value.promptEn,4000) && str(value.taskType,64) && str(value.originalStoryText)
       && ['simple','rich'].includes(value.requestedStyle) && (value.promptKo == null || str(value.promptKo,4000));
-    const variant=QUESTION_CATALOG.variants.find(v=>v.id===value?.variantId);
-    const family=QUESTION_CATALOG.families.find(f=>f.id===value?.questionFamilyId);
+    const variant=PRACTICE_CATALOG.variants.find(v=>v.id===value?.variantId);
+    const family=PRACTICE_CATALOG.families.find(f=>f.id===value?.questionFamilyId);
     valid=valid && str(value.submissionId,128) && /^[A-Za-z0-9_:-]+$/.test(value.submissionId)
       && !!variant && !!family && variant.family_id===family.id && variant.prompt_en===value.promptEn && family.topic===value.topicId;
   } else {
@@ -59,6 +60,7 @@ export function parseBetaRequest(operation: BetaOperation, raw: Buffer, contentT
       && (value.baselineTranscriptText == null || str(value.baselineTranscriptText))
       && (value.recommendedExpressions == null || (Array.isArray(value.recommendedExpressions) && value.recommendedExpressions.length <= 3 && value.recommendedExpressions.every((v: unknown) => str(v,1000))));
   }
+  if(value?.practiceGoal!=null&&!isPracticeGoal(value.practiceGoal))valid=false;
   if (!valid) throw new GatewayError('INVALID_REQUEST');
   return value;
 }

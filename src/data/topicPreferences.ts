@@ -2,6 +2,8 @@ import { getVaultLearning, getScopedRecording } from '../accounts/learningAccess
 import { IDatabase } from './databaseInterface';
 import { QUESTION_CATALOG } from './questions';
 import { ALL_TOPIC_PREFERENCES, normalizeTopicPreferences, TopicPreferences } from '../domain/topicPreferences';
+import { loadSurvey } from './opicSurvey';
+import { surveyPreferences } from '../domain/opicSurvey';
 
 interface StoredTopicPreference {
   mode: string;
@@ -21,6 +23,9 @@ export async function saveTopicPreferences(db: IDatabase, userId: string, prefer
 
 export async function loadTopicPreferences(db: IDatabase, userId: string): Promise<TopicPreferences> {
   const scoped=getVaultLearning(db,userId);if(scoped)return scoped.loadTopicPreferences();
+
+  const survey = await loadSurvey(db, userId);
+  if (survey.applied) return surveyPreferences(survey.applied);
 
   const row = await db.getFirstAsync<StoredTopicPreference>(
     'SELECT mode, selected_topic_ids_json FROM topic_preferences WHERE user_id = ?;', [userId]);

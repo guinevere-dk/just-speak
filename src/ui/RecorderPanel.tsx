@@ -6,9 +6,9 @@ import { ActionButton } from './primitives';
 import { AudioPlayback } from './AudioPlayback';
 import { colors, radius, space, type } from './theme';
 
-export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, confirmStop = true, statusText, readyPrompt, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onRequestStart, onCompleted, onRepeatPractice, onSubmit }: {
+export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, confirmStop = true, statusText, readyPrompt, goalSeconds, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onRequestStart, onCompleted, onRepeatPractice, onSubmit }: {
   draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; submitDisabled?: boolean; scriptVisible?: boolean;
-  confirmStop?: boolean; statusText?: string; readyPrompt?: string; startLabel?: string; showReadyMeter?: boolean; inline?: boolean;
+  confirmStop?: boolean; statusText?: string; readyPrompt?: string; goalSeconds?:number; startLabel?: string; showReadyMeter?: boolean; inline?: boolean;
   onRequestStart?: () => boolean | Promise<boolean>;
   beforeStart?: () => Promise<void>; onCompleted?: () => Promise<void>; onRepeatPractice?: () => Promise<void>; onSubmit?: () => Promise<void>;
 }) {
@@ -144,6 +144,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
             {statusText ? <Text style={styles.inlineStatus} numberOfLines={1}>{statusText}</Text> : null}
           </View>
           {/* Simultaneous Pause / Resume and Stop buttons */}
+          {goalSeconds&&seconds>=goalSeconds?<Text testID="recording-goal-time" accessibilityLiveRegion="polite" style={styles.inlineStatus}>목표 시간이에요. 이야기를 마무리해 보세요.</Text>:null}
           <View style={styles.controlRow}>
             <ActionButton
               label={paused ? '계속하기' : '일시정지'}

@@ -1,4 +1,5 @@
 import {AiResultSafety} from './AiResultSafety';
+import { PracticeGoalLabel } from '../goals/PracticeGoalLabel';
 import type {AiReporter} from '../../config/aiSafety';
 import { getVaultLearning, authorizeVaultAudio } from '../../accounts/learningAccess';
 import React, { useEffect, useState } from 'react';
@@ -76,6 +77,7 @@ export function PracticeHistory({ reporter,db, recordId, noteId, active, refresh
 
       {scripts.map(script => (
         <View key={script.id} style={styles.card}>
+          <PracticeGoalLabel goal={script.practice_goal} target />
           <Text style={styles.scriptHeader}>
             {script.version_number}번째 대본{script.id === selectedId ? ' · 이전 선택 대본' : ''}
           </Text>

@@ -1,4 +1,5 @@
 import { PRODUCT_AI_MODELS } from '../config/aiModels';
+import { practiceGoalPrompt } from '../domain/practiceGoal';
 /**
  * serverOpenAiAdapters.ts
  * Server-Side OpenAI Adapters for App Gateway (v1.0)
@@ -611,7 +612,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
     const payload = {
       model: this.modelId,
       input: [
-        { role: 'system', content: ANSWER_GENERATION_SYSTEM_PROMPT },
+        { role: 'system', content: ANSWER_GENERATION_SYSTEM_PROMPT + (request.practiceGoal ? '\n' + practiceGoalPrompt(request.practiceGoal) : '') },
         { role: 'user', content: userContent },
       ],
       store: false,
@@ -824,7 +825,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
     const payload = {
       model: 'gpt-5.6-luna',
       input: [
-        { role: 'system', content: PRACTICE_ANALYSIS_SYSTEM_PROMPT + (request.isRecallSpeaking ? RECALL_COACHING_INSTRUCTIONS : '') },
+        { role: 'system', content: PRACTICE_ANALYSIS_SYSTEM_PROMPT + (request.isRecallSpeaking ? RECALL_COACHING_INSTRUCTIONS : '') + (request.practiceGoal ? '\n' + practiceGoalPrompt(request.practiceGoal) : '') },
         { role: 'user', content: userContent },
       ],
       store: false,

@@ -9,6 +9,7 @@ import { RegisterLeaveGuard } from '../../services/recordingDraft';
 import { confirmRecordingLeave, useRecordingDraft } from '../../ui/useRecordingDraft';
 import { RecorderPanel } from '../../ui/RecorderPanel';
 import { AudioPlayback } from '../../ui/AudioPlayback';
+import { PracticeGoalLabel } from '../goals/PracticeGoalLabel';
 import { ActionButton, Icon } from '../../ui/primitives';
 import { colors, radius, space, type } from '../../ui/theme';
 
@@ -74,6 +75,7 @@ export function AnswerPractice({ initialMode='speaking',readingProgress,localOnl
 
   return (
     <View style={styles.scriptCard} testID="practice-script-card">
+      <PracticeGoalLabel goal={script.practice_goal} target />
       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:space.sm}}>
         {readingProgress?<Text testID="practice-reading-progress" style={[styles.messageText,{flex:1}]}>읽기 {readingProgress.completed} / 10</Text>:<View style={{flex:1}}/>}
         {onExit ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="연습 닫기" onPress={()=>void exit()} disabled={saving} style={styles.exitButton} testID="practice-exit"><Icon name="x" size={18} color={colors.muted}/></TouchableOpacity>:null}
@@ -124,6 +126,7 @@ export function AnswerPractice({ initialMode='speaking',readingProgress,localOnl
         statusText={state.phase === 'ready' ? (visible ? '읽기 준비' : '말하기 준비') : isReading ? '읽기 중' : '말하기 중'}
         startLabel="녹음"
         showReadyMeter
+        goalSeconds={script.practice_goal?.seconds}
         inline
         onCompleted={save}
       />}

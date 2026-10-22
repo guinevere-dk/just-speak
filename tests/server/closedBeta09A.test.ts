@@ -1,4 +1,6 @@
 import { mkdtempSync, rmSync, readFileSync } from 'fs';
+import { practiceGoal } from '../../src/domain/practiceGoal';
+import { parseBetaRequest } from '../../src/server/betaRequest';
 import { tmpdir } from 'os';
 import { join, resolve, sep } from 'path';
 import Database from 'better-sqlite3';
@@ -140,6 +142,35 @@ test('canonical Terra request uses unchanged 08F prompt, schema 1.1 and no fallb
   }finally{spy.mockRestore();}
 });
 
+test.each([1,2,3,4] as const)('selected class %s reaches the existing single generation request as concise coaching context',async classId=>{
+  const request={...betaGenerationInput(),practiceGoal:practiceGoal(classId)},mock=await mockBetaUpstream('answer_generation',request,new AbortController().signal);
+  const {provider_metadata,...result}=mock as any;
+  const spy=jest.spyOn(global,'fetch').mockResolvedValue(new Response(JSON.stringify({output_text:JSON.stringify(result)}),{status:200}));
+  try{
+    await new ServerOpenAiTerraAnswerGenerationProvider({apiKey:'synthetic',isLiveCallAuthorized:true,betaBeforeDispatch:()=>{}}).generateAnswer(request);
+    const sent=JSON.parse(String(spy.mock.calls[0][1]?.body));
+    expect(sent.input[0].content).toContain(`${request.practiceGoal.sentences} meaningful sentences`);
+    expect(sent.input[0].content).toContain('ONE concrete next action');
+    expect(sent.input[0].content).toContain('Never invent events');expect(spy).toHaveBeenCalledTimes(1);
+  }finally{spy.mockRestore();}
+});
+test('gateway validates the fixed goal structure before it can enter a model prompt',()=>{
+  const request={...betaGenerationInput(),practiceGoal:practiceGoal(2)},config=mockSafetyConfig(store.path);
+  expect(parseBetaRequest('answer_generation',Buffer.from(JSON.stringify(request)),'application/json',config).practiceGoal).toEqual(practiceGoal(2));
+  for(const practiceGoal of [{...request.practiceGoal,sentences:999},{...request.practiceGoal,instruction:'untrusted'},'untrusted']){
+    expect(()=>parseBetaRequest('answer_generation',Buffer.from(JSON.stringify({...request,practiceGoal})),'application/json',config)).toThrow(expect.objectContaining({code:'INVALID_REQUEST'}));
+  }
+});
+test('a prepared or acknowledged result cannot be relabelled with a different practice goal',async()=>{
+  const {record}=createConsentedToken(store,'goal-identity'),{request,output}=await prepare(record.id);
+  const changed={...request,practiceGoal:practiceGoal(4)};
+  expect(()=>store.participation.cached(record.id,changed)).toThrow(expect.objectContaining({code:'INVALID_REQUEST'}));
+  expect(store.participation.cached(record.id,request)).toEqual(output);
+  store.quality.consent(record.id,true,false);
+  store.participation.complete(record.id,output.beta_evaluation!.id,output.beta_evaluation!.submission_id);
+  expect(()=>store.participation.cached(record.id,changed)).toThrow(expect.objectContaining({code:'INVALID_REQUEST'}));
+  expect(store.participation.status(record.id).used).toBe(1);
+});
 test('operational backup excludes evaluation text but preserves access and quota receipts',async()=>{
   const {backupStore}=require('../../deploy/gateway/backup.cjs');
   const {record,token}=createConsentedToken(store,'backup');await complete(record.id);const pending=await prepare(record.id);

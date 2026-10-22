@@ -66,8 +66,9 @@ export class ClosedBetaStore {
     if (pending >= status.remaining) throw new GatewayError('BETA_COMPLETION_PENDING');
   }
   private identity(request: AnswerGenerationRequest) {
+    const goal=request.practiceGoal?{version:request.practiceGoal.version,classId:request.practiceGoal.classId,seconds:request.practiceGoal.seconds,sentences:request.practiceGoal.sentences}:null;
     return { topic: request.topicId, family: request.questionFamilyId, variant: request.variantId, question: request.promptEn,
-      transcript: request.originalStoryText, style: request.requestedStyle };
+      transcript: request.originalStoryText, style: request.requestedStyle,...(goal?{practice_goal:goal}:{}) };
   }
   cachedTranscript(tokenId:string,submissionId?:string): string | undefined {
     if(!submissionId)return;

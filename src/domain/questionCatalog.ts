@@ -3,6 +3,8 @@ import { QuestionFamily, QuestionVariant, TASK_TYPES } from './types';
 export type CatalogSelectionStatus = 'active' | 'retired';
 
 export interface CatalogFamily extends QuestionFamily {
+  /** Available only through an explicitly applied survey. */
+  survey_only?: boolean;
   /** One reusable answer intent; topic alone never establishes compatibility. */
   answer_intent: string;
   selection_status: CatalogSelectionStatus;

@@ -3,12 +3,11 @@ import {PrivacyPolicyNotice} from './PrivacyPolicyNotice';
 import {SubscriptionSupport} from '../billing/SubscriptionTerms';
 import {AccountServiceNotice} from '../profile/AccountServiceNotice';
 import React, { useEffect, useRef, useState } from 'react';
-import { BackHandler, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { BackHandler, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Icon, PageScroll, Screen, ScreenHeader, ui } from '../../ui/primitives';
-import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
+import { colors, radius, space, type } from '../../ui/theme';
 import { CatalogFamily } from '../../domain/questionCatalog';
-import { TopicPreferences, toggleTopicPreference } from '../../domain/topicPreferences';
-import { getActiveTopicOptions } from '../../data/topics';
+import { TopicPreferences } from '../../domain/topicPreferences';
 import { BetaParticipationSection } from './BetaParticipationSection';
 import { BetaAccessSection } from './BetaAccessSection';
 import { useAiDisclosure } from './AiDataDisclosure';
@@ -18,6 +17,8 @@ import { IDatabase } from '../../data/databaseInterface';
 import { QualityImprovementSection } from './QualityImprovementSection';
 
 interface SettingsScreenProps {
+  onOpenSurvey?:()=>void;
+  surveySection?:React.ReactNode;
   updates?:AppUpdates;
   onUpdate?:()=>void;
   localOnly?:boolean;
@@ -31,10 +32,10 @@ interface SettingsScreenProps {
   onPreferenceChange: (next: TopicPreferences) => Promise<void>;
 }
 
-export const SettingsScreen: React.FC<SettingsScreenProps> = ({ updates,onUpdate,localOnly=false,accountSection, active, db, userId, onBack, preferences, activeFamilies, onPreferenceChange }) => {
-  const [saving, setSaving] = useState(false);
+export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onOpenSurvey,surveySection,updates,onUpdate,localOnly=false,accountSection, active, db, userId, onBack, preferences, activeFamilies, onPreferenceChange }) => {
+  const saving = false;
   const [detail,setDetail]=useState<'topics'|'privacy'|'billing'|'account'|'about'|null>(null);
-  const titles={topics:'연습 주제',privacy:'개인정보·데이터',billing:'구독·결제',account:'계정·백업',about:'앱 정보·업데이트'};
+  const titles={topics:'내 오픽 서베이',privacy:'개인정보·데이터',billing:'구독·결제',account:'계정·백업',about:'앱 정보·업데이트'};
   useEffect(()=>{
     if(!detail||active===false)return;
     const back=BackHandler.addEventListener('hardwareBackPress',()=>{if(!saving)setDetail(null);return true;});
@@ -42,32 +43,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ updates,onUpdate
   },[detail,active,saving]);
   const [developerTools, setDeveloperTools] = useState(false);
   const versionTaps = useRef({ count: 0, time: 0 });
-  const { width, fontScale } = useWindowDimensions();
-  const { stack } = layoutForWindow(width, fontScale);
   const disclosure = useAiDisclosure(true);
-  const [message, setMessage] = useState<string | null>(null);
-  const topics = getActiveTopicOptions(activeFamilies);
-
-  const apply = async (next: TopicPreferences) => {
-    setSaving(true);
-    setMessage(null);
-    try {
-      await onPreferenceChange(next);
-    } catch {
-      setMessage('주제 선택을 적용하지 못했어요. 다시 시도해 주세요.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const toggle = (topicId: string) => {
-    const next = toggleTopicPreference(preferences, topicId, activeFamilies);
-    if (next === preferences) {
-      setMessage('연습 주제를 하나 이상 선택해 주세요.');
-      return;
-    }
-    void apply(next);
-  };
 
   return (
     <Screen>
@@ -75,49 +51,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ updates,onUpdate
       <ScreenHeader title={detail?titles[detail]:"설정"} onBack={()=>detail?setDetail(null):onBack()} disabled={saving} backLabel={detail?"설정으로 돌아가기":"내 정보로 돌아가기"} testID="settings-back-home" />
       <PageScroll>
         {!detail?<View style={styles.menu}>
-          {(['topics','privacy','billing','account','about'] as const).map(key=><TouchableOpacity key={key} testID={'settings-section-'+key} accessibilityRole="button" accessibilityLabel={titles[key]} style={styles.menuRow} onPress={()=>setDetail(key)}>
+          {(['topics','privacy','billing','account','about'] as const).map(key=><TouchableOpacity key={key} testID={'settings-section-'+key} accessibilityRole="button" accessibilityLabel={titles[key]} style={styles.menuRow} onPress={()=>key==='topics'&&onOpenSurvey?onOpenSurvey():setDetail(key)}>
             <Icon name={key==='topics'?'grid':key==='privacy'?'shield':key==='billing'?'credit-card':key==='account'?'user':'info'} size={20} color={colors.ink}/>
             <Text style={[styles.rowTitle,{fontWeight:'500'}]}>{titles[key]}</Text>
-            {key==='topics'?<Text style={styles.description}>{preferences.mode==='ALL_TOPICS'?'전체':preferences.selectedTopicIds.length}</Text>:null}
+            {key==='topics'?<Text style={styles.description}>{preferences.surveyFamilyIds?'적용 중':'선택 사항'}</Text>:null}
             <Icon name="chevron-right" size={18} color={colors.muted}/>
           </TouchableOpacity>)}
         </View>:null}
         {detail==='account'?(typeof accountSection==='function'?accountSection(()=>setDetail('billing')):accountSection):null}
-        {detail==='topics'?<View style={styles.card}>
-          <TouchableOpacity
-            style={[styles.allOption, preferences.mode === 'ALL_TOPICS' && styles.selectedOption]}
-            onPress={() => void apply({ mode: 'ALL_TOPICS', selectedTopicIds: [] })}
-            disabled={saving || preferences.mode === 'ALL_TOPICS'}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: preferences.mode === 'ALL_TOPICS', disabled: saving || preferences.mode === 'ALL_TOPICS' }}
-            accessibilityLabel="전체 주제 선택"
-            testID="settings-all-topics"
-          >
-            <Text style={styles.optionText}>전체 주제</Text>
-            <Icon name={preferences.mode === 'ALL_TOPICS' ? 'check-circle' : 'circle'} color={colors.primary} size={20} />
-          </TouchableOpacity>
-          <View style={styles.topicGrid}>
-            {topics.map(topic => {
-              const checked = preferences.mode === 'CUSTOM' && preferences.selectedTopicIds.includes(topic.id);
-              return (
-                <TouchableOpacity
-                  key={topic.id}
-                  style={[styles.topicOption, stack && { width: '100%' }, checked && styles.selectedOption]}
-                  onPress={() => toggle(topic.id)}
-                  disabled={saving}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked, disabled: saving }}
-                  accessibilityLabel={`주제 선택: ${topic.labelKo}`}
-                  testID={`settings-topic-${topic.id}`}
-                >
-                  <Text style={styles.topicText}>{topic.labelKo}</Text>
-                  <Icon name={checked ? 'check-square' : 'square'} color={checked ? colors.primary : colors.muted} size={20} />
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-          {message ? <Text style={styles.message}>{message}</Text> : null}
-        </View>:null}
+        {detail==='topics'?surveySection:null}
 
         {detail==='privacy'?<>
         <PrivacyPolicyNotice/>

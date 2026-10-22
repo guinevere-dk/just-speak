@@ -18,6 +18,8 @@ const uiFiles = [
   'src/features/practice/TenReadScreen.tsx',
   'src/features/practice/RecallSpeakingScreen.tsx',
   'src/features/settings/SettingsScreen.tsx',
+  'src/features/survey/SurveyScreen.tsx',
+  'src/features/survey/SurveyEntry.tsx',
   'src/features/expressions/ExpressionsScreen.tsx',
 ] as const;
 
@@ -94,7 +96,7 @@ test('10-read completion leads directly to recall and key flow controls have sta
   expect(source('src/features/home/HomeScreen.tsx')).toContain('testID="home-start-speaking"');
   expect(source('src/features/home/HomeScreen.tsx')).toContain('testID="home-listen-question"');
   expect(source('src/features/practice/RecallSpeakingScreen.tsx')).toContain('testID="recall-save-attempt"');
-  expect(source('src/features/settings/SettingsScreen.tsx')).toContain('accessibilityState={{ checked, disabled: saving }}');
+  expect(source('src/features/survey/SurveyScreen.tsx')).toContain('accessibilityState={{ checked: selected, disabled: busy }}');
 });
 
 test('recall feedback distinguishes assisted and unaided practice without a score', () => {

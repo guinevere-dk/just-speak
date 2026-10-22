@@ -1,4 +1,8 @@
 import React from 'react';
+let mockGoalContext:any={goal:null,ready:true,error:false,available:false};
+jest.mock('../src/features/goals/PracticeGoalContext',()=>({usePracticeGoal:()=>mockGoalContext}));
+import { practiceGoal } from '../src/domain/practiceGoal';
+import { PracticeGoalLabel } from '../src/features/goals/PracticeGoalLabel';
 import { AnswerFlowHint } from '../src/features/story/AnswerFlowHint';
 import { InitialStoryScreen } from '../src/features/story/InitialStoryScreen';
 import { QUESTION_CATALOG } from '../src/data/questions';
@@ -35,7 +39,8 @@ jest.mock('../src/ui/primitives', () => ({ ActionButton: 'ActionButton', Icon: '
 jest.mock('../src/ui/RecorderPanel', () => ({ RecorderPanel: 'RecorderPanel' }));
 jest.mock('../src/ui/useRecordingDraft', () => ({ useRecordingDraft: jest.fn() }));
 jest.mock('../src/features/profile/AccountStatusHeader', () => ({ AccountStatusHeader: 'AccountStatusHeader' }));
-jest.mock('../src/features/settings/AiDataDisclosure', () => ({ useAiDisclosure: () => ({ notice: null }) }));
+jest.mock('../src/features/settings/AiDataDisclosure', () => ({ useAiDisclosure: () => ({ notice: null,run:async(work:()=>Promise<void>)=>work() }) }));
+jest.mock('../src/features/home/resolveSpeakingEntry',()=>({resolveSpeakingEntry:jest.fn(async()=>{})}));
 jest.mock('../src/services/learningPipelineService', () => ({ executeLearningPipeline: jest.fn(), PipelineError: class extends Error {} }));
 jest.mock('../src/ai/adapters/gatewayAiProvider', () => ({ createGatewayAiProviders: jest.fn() }));
 jest.mock('../src/services/questionSpeechService', () => ({ QuestionSpeechService: { stopQuestionSpeech: jest.fn(), addStateListener: () => ({ remove() {} }) } }));
@@ -56,10 +61,35 @@ const question = (id = 'var_cafes_memorable_visit_1') => {
   return { family: QUESTION_CATALOG.families.find(item => item.id === variant.family_id)!, variant };
 };
 beforeEach(() => {
+  mockGoalContext={goal:null,ready:true,error:false,available:false};
   mockSlots = []; mockDeps = []; mockEffects = []; mockCleanup = [];
   jest.clearAllMocks();
 });
 afterEach(() => mockCleanup.forEach(cleanup => cleanup?.()));
+
+test('recording captures its starting goal and submits that goal even after the profile preference changes',async()=>{
+  mockGoalContext={goal:practiceGoal(2),ready:true,error:false,available:true};
+  let state:any={phase:'ready',asset:null,committed:false,scriptWasVisibleDuringRecording:false};
+  const draft={snapshot:()=>state,markCommitted:jest.fn()};
+  (useRecordingDraft as jest.Mock).mockImplementation(()=>({draft,state}));
+  const controller={runAnswer:jest.fn(async(_retry:boolean,dispatch:()=>Promise<void>)=>dispatch())};
+  const props={...question(),db:{} as any,userId:'synthetic-user',active:true,registerLeaveGuard:jest.fn(),onNextQuestion:jest.fn(),onStorySaved:jest.fn(),accountExperience:{controller,state:{allowance:{remaining:3,total:3}}} as any};
+  draw(InitialStoryScreen,props);await nodes(tree).find(node=>node.type==='RecorderPanel').props.beforeStart();
+  state={...state,phase:'recorded',asset:{id:'synthetic-audio'}};mockGoalContext={...mockGoalContext,goal:practiceGoal(4)};
+  (executeLearningPipeline as jest.Mock).mockResolvedValueOnce({note:{id:'synthetic-note'},learningRecord:{id:'synthetic-record'}});
+  draw(InitialStoryScreen,props);
+  expect(nodes(tree).find(node=>node.type===PracticeGoalLabel).props.goal).toEqual(practiceGoal(2));
+  await nodes(tree).find(node=>node.type==='RecorderPanel').props.onSubmit();
+  expect(executeLearningPipeline).toHaveBeenCalledWith(expect.objectContaining({practiceGoal:practiceGoal(2)}));
+  expect(executeLearningPipeline).toHaveBeenCalledTimes(1);expect(draft.markCommitted).toHaveBeenCalledTimes(1);
+});
+test('a goal storage error blocks a new recording rather than silently using a guessed goal',()=>{
+  mockGoalContext={goal:null,ready:false,error:true,available:true,reload:jest.fn()};
+  const state={phase:'ready',asset:null};(useRecordingDraft as jest.Mock).mockReturnValue({draft:{snapshot:()=>state},state});
+  draw(InitialStoryScreen,{...question(),db:{},userId:'synthetic-user',active:true,registerLeaveGuard:jest.fn(),onNextQuestion:jest.fn(),onStorySaved:jest.fn()});
+  const recorder=nodes(tree).find(node=>node.type==='RecorderPanel');expect(recorder.props.disabled).toBe(true);expect(recorder.props.onRequestStart()).toBe(false);
+  expect(executeLearningPipeline).not.toHaveBeenCalled();
+});
 
 test('hint is opt-in; button and Android Back close it without dispatching feedback or changing a recording', () => {
   const props = { ...question(), available: true };

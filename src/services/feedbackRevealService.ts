@@ -1,5 +1,6 @@
 import { getVaultLearning, getScopedRecording } from '../accounts/learningAccess';
 import { IDatabase } from '../data/databaseInterface';
+import { getAudioPracticeGoal } from '../data/practiceGoals';
 
 export interface FeedbackRevealState {
   submitted_answer_id: string;
@@ -31,6 +32,8 @@ export interface PendingFeedbackRevealAnswer {
 }
 
 export interface FeedbackRevealAnswerData extends PendingFeedbackRevealAnswer {
+  durationMs?: number | null;
+  practiceGoal?: import('../domain/practiceGoal').PracticeGoal | null;
   transcript: string;
   answerGenerationJson: string;
 }
@@ -72,15 +75,17 @@ export async function getFeedbackRevealAnswerData(db: IDatabase, userId: string,
   const scoped=getVaultLearning(db,userId);if(scoped)return scoped.getFeedbackRevealAnswerData(recordId);
 
   const row = await db.getFirstAsync<{
-    id: string; note_id: string; transcript_raw: string; answer_generation_json: string;
-  }>(`SELECT r.id,r.note_id,r.transcript_raw,r.answer_generation_json
-    FROM question_learning_records r JOIN user_question_notes n ON n.id=r.note_id
+    id: string; note_id: string; transcript_raw: string; answer_generation_json: string;audio_asset_id:string|null;duration_ms:number|null;
+  }>(`SELECT r.id,r.note_id,r.transcript_raw,r.answer_generation_json,r.audio_asset_id,a.duration_ms
+    FROM question_learning_records r JOIN user_question_notes n ON n.id=r.note_id LEFT JOIN audio_assets a ON a.id=r.audio_asset_id
     WHERE r.id=? AND n.user_id=?`, [recordId, userId]);
   return row ? {
     recordId: row.id,
     noteId: row.note_id,
     transcript: row.transcript_raw,
     answerGenerationJson: row.answer_generation_json,
+    durationMs: row.duration_ms,
+    practiceGoal: row.audio_asset_id?await getAudioPracticeGoal(db,row.audio_asset_id):null,
   } : null;
 }
 

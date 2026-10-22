@@ -1,4 +1,5 @@
 import { QUESTION_CATALOG } from './questions';
+import { getSurveyAnswerFlowHint } from './surveyQuestions';
 import type { QuestionVariant } from '../domain/types';
 
 export interface AnswerFlowHint {
@@ -1779,6 +1780,7 @@ const VARIANT_HINTS: Readonly<Record<string, AnswerFlowHint>> = {
 };
 
 export function getAnswerFlowHint(familyId: string, variant: QuestionVariant): AnswerFlowHint | null {
+  if (variant.id.startsWith('var_survey_')) return getSurveyAnswerFlowHint(familyId, variant);
   if (HINT_REVIEWED_VARIANT_VERSIONS[variant.id] !== variant.variant_version) return null;
   const reviewed = QUESTION_CATALOG.variants.find(item => item.id === variant.id);
   if (!reviewed || reviewed.selection_status !== 'active' || reviewed.production_eligible !== 1 ||

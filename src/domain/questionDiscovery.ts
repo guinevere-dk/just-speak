@@ -28,7 +28,8 @@ export function buildDiscoveryPool(catalog: QuestionCatalog, preferences: TopicP
   const holdback = new Set(catalog.variants.filter(v => v.selection_status === 'active' && retiredPrompts.has(v.prompt_en))
     .map(v => v.family_id));
   return catalog.families.filter(f => f.selection_status === 'active' && !answered.has(f.id) && !holdback.has(f.id) &&
-    (preferences.mode === 'ALL_TOPICS' || preferences.selectedTopicIds.includes(f.topic)))
+    (preferences.surveyFamilyIds !== undefined ? preferences.surveyFamilyIds.includes(f.id) :
+      !f.survey_only && (preferences.mode === 'ALL_TOPICS' || preferences.selectedTopicIds.includes(f.topic))))
     .sort(byId).map(family => ({ family, variants: catalog.variants.filter(v => v.family_id === family.id &&
       v.selection_status === 'active' && v.production_eligible === 1 && v.review_status === 'pilot_reviewed').sort(byId) }))
     .filter(item => item.variants.length > 0);

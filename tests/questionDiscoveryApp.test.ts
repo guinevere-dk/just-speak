@@ -256,21 +256,18 @@ test.each(['preferences', 'discovery'] as const)('Settings receives %s persisten
   expect(restart.find('InitialStoryScreen').props.variant.id).toBe(app.find('InitialStoryScreen').props.variant.id);
 });
 
-test('Settings displays failed topic application, enables explicit retry and clears error after success', async () => {
-  const onPreferenceChange = jest.fn().mockRejectedValueOnce(Error('disk full')).mockResolvedValueOnce(undefined);
+test('Settings opens the shared survey without immediately changing preferences or creating a second editor', async () => {
+  const onPreferenceChange = jest.fn(),onOpenSurvey=jest.fn();
   const settings = new AppHarness(() => RealSettingsScreen({
     db, userId: 'test', onBack() {}, active: true,
     preferences: { mode: 'ALL_TOPICS', selectedTopicIds: [] },
-    activeFamilies: QUESTION_CATALOG.families, onPreferenceChange,
+    activeFamilies: QUESTION_CATALOG.families, onPreferenceChange,onOpenSurvey,
   })).render();
   settings.id('settings-section-topics')!.props.onPress(); await settings.settle();
-  settings.id('settings-topic-music')!.props.onPress(); await settings.settle();
-  expect(settings.all().some(node => node.props.children === '주제 선택을 적용하지 못했어요. 다시 시도해 주세요.')).toBe(true);
-  expect(settings.id('settings-topic-music')!.props.disabled).toBe(false);
-  expect(onPreferenceChange).toHaveBeenCalledTimes(1);
-  settings.id('settings-topic-music')!.props.onPress(); await settings.settle();
-  expect(onPreferenceChange).toHaveBeenCalledTimes(2);
-  expect(settings.all().some(node => node.props.children === '주제 선택을 적용하지 못했어요. 다시 시도해 주세요.')).toBe(false);
+  expect(onOpenSurvey).toHaveBeenCalledTimes(1);
+  expect(onPreferenceChange).not.toHaveBeenCalled();
+  expect(settings.id('settings-topic-music')).toBeUndefined();
+  expect(settings.id('settings-section-topics')!.props.accessibilityLabel).toBe('내 오픽 서베이');
 });
 
 test('Android startup with unavailable ownership probe fails before any legacy database read',async()=>{

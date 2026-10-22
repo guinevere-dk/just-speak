@@ -24,7 +24,12 @@ import { getDatabase } from './src/data/database';
 import { getOrCreateLocalProfile, getLearningRecordForNote, reconcileAudioAssets } from './src/data/repository';
 import { FileStorageService } from './src/services/fileStorage';
 import { LocalProfile } from './src/domain/types';
-import { ACTIVE_QUESTION_FAMILIES, QUESTION_CATALOG } from './src/data/seedData';
+import { ACTIVE_QUESTION_FAMILIES } from './src/data/seedData';
+import { PRACTICE_CATALOG as QUESTION_CATALOG } from './src/data/practiceCatalog';
+import { loadSurvey, mutateSurvey, offerSurveyAfterFeedback } from './src/data/opicSurvey';
+import { emptySurveyState, SurveyState } from './src/domain/opicSurvey';
+import { SurveyEntry, SurveyFeedbackPrompt } from './src/features/survey/SurveyEntry';
+import { isVaultDatabaseActive } from './src/accounts/learningAccess';
 import { loadTopicPreferences, saveTopicPreferences } from './src/data/topicPreferences';
 import { ALL_TOPIC_PREFERENCES, TopicPreferences } from './src/domain/topicPreferences';
 import { DiscoverySelection } from './src/domain/questionDiscovery';
@@ -33,6 +38,7 @@ import { QuestionSpeechService } from './src/services/questionSpeechService';
 import { AudioService } from './src/services/audioService';
 import { LeaveGuard } from './src/services/recordingDraft';
 import { InitialStoryScreen } from './src/features/story/InitialStoryScreen';
+import { PracticeGoalProvider } from './src/features/goals/PracticeGoalContext';
 import { NotesListScreen } from './src/features/notes/NotesListScreen';
 import { NoteDetailScreen } from './src/features/notes/NoteDetailScreen';
 import { ExpressionsScreen } from './src/features/expressions/ExpressionsScreen';
@@ -78,6 +84,11 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   const guards = useRef<Partial<Record<Tab, LeaveGuard | null>>>({});
   const navigating = useRef(false);
   const [settingsOpen,setSettingsOpen]=useState(false);
+  const [surveyOpen,setSurveyOpen]=useState(false);
+  const [surveyState,setSurveyState]=useState<SurveyState>(emptySurveyState);
+  const [surveyPromptBusy,setSurveyPromptBusy]=useState(false);
+  const [surveyPromptError,setSurveyPromptError]=useState<string|null>(null);
+  const surveyPromptLock=useRef(false);
   const [feedbackDeferred,setFeedbackDeferred]=useState(false);
   const feedbackBlocking=!!pendingFeedbackReveal&&!feedbackDeferred;
   const [selectedSubmission,setSelectedSubmission]=useState<string|null>(null);
@@ -104,13 +115,14 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
         const existing = vault?(await vault.learning.getAnswerItems()).length>0:await database.getFirstAsync<LocalProfile>('SELECT * FROM local_profiles LIMIT 1;');
         const user = await getOrCreateLocalProfile(database);
         const stored = await loadTopicPreferences(database, user.id);
+        const storedSurvey = await loadSurvey(database,user.id);
         const pendingReveal = await getPendingFeedbackRevealAnswer(database, user.id);
         let savedSubmissions:SubmissionSummary[]=[],submissionReadFailed=false;
         try{savedSubmissions=vault?await vault.learning.listSubmissions(true):[];}catch{submissionReadFailed=true;}
         if(alive)setSubmissionLoadError(submissionReadFailed);
         if(!vault)await reconcileAudioAssets(database, uri => FileStorageService.checkFileExists(uri));
         if(!alive)return;vault?.assertActive();
-        setPreferences(stored);
+        setPreferences(stored);setSurveyState(storedSurvey);
         const session = new QuestionDiscoverySession(database, user.id, QUESTION_CATALOG, undefined, undefined, !existing);
         discoverySession.current = session;
         if (!pendingReveal && !submissionReadFailed && !savedSubmissions.some(item=>!item.archived)) {
@@ -145,8 +157,8 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     finally { discoveryTransition.current = false; setDiscoveryBusy(false); }
   };
   useEffect(() => {
-    if (db && profile && tab === 'speaking' && !pendingFeedbackReveal && !submissionBlocked) void updateDiscovery();
-  }, [db, profile, tab, pendingFeedbackReveal,submissionBlocked]);
+    if (db && profile && !surveyOpen && tab === 'speaking' && !pendingFeedbackReveal && !submissionBlocked) void updateDiscovery();
+  }, [db, profile, tab, pendingFeedbackReveal,submissionBlocked,surveyOpen,preferences]);
   const notesBack = useRef<null|(()=>Promise<boolean>)>(null);
   const registerNotesBack = useCallback((handler:(()=>Promise<boolean>)|null)=>{notesBack.current=handler;},[]);
   const updates=useAppUpdates(appUpdates);
@@ -166,7 +178,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     setSettingsOpen(false);setTab('profile');onTabChange?.('profile');await updates.service.update();
   });};
   const changeTab = (next: Tab) => {
-    if (feedbackBlocking||updates.state.phase==='updating') return;
+    if (surveyOpen||feedbackBlocking||updates.state.phase==='updating') return;
     if (next !== tab) void navigate(() => { setWordbookReturn(false); setSettingsOpen(false); setTab(next);onTabChange?.(next); });
   };
   const openSubscription = () => {
@@ -178,6 +190,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
   };
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (surveyOpen) return false;
       if (feedbackBlocking) return true;
       if (updates.state.phase==='updating') return true;
       if(showSubmissionArchive){setShowSubmissionArchive(false);return true;}
@@ -191,13 +204,25 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       void navigate(() => {if(onExit)onExit();else BackHandler.exitApp();}); return true;
     });
     return () => subscription.remove();
-  }, [tab, note, feedbackBlocking, wordbookReturn,onExit,settingsOpen,showSubmissionArchive,additionalAnswer,updates.state.phase]);
+  }, [tab, note, feedbackBlocking, wordbookReturn,onExit,settingsOpen,showSubmissionArchive,additionalAnswer,updates.state.phase,surveyOpen]);
   const applyPreferences = async (next: TopicPreferences) => {
     if (!db || !profile) return;
     await updateDiscovery(next, false, true);
   };
+  const openSurvey = () => {
+    if(feedbackBlocking||updates.state.phase==='updating')return;
+    void navigate(()=>{setSurveyPromptError(null);setSurveyOpen(true);});
+  };
+  const dismissSurveyPrompt = async () => {
+    if(!db||!profile||surveyPromptLock.current)return;
+    surveyPromptLock.current=true;setSurveyPromptBusy(true);setSurveyPromptError(null);
+    try {const next=await mutateSurvey(db,profile.id,surveyState.revision,{kind:'dismiss'});if(isVaultDatabaseActive(db))setSurveyState(next);}
+    catch {if(isVaultDatabaseActive(db))setSurveyPromptError('안내를 숨기지 못했어요. 다시 눌러 주세요.');}
+    finally {surveyPromptLock.current=false;if(isVaultDatabaseActive(db))setSurveyPromptBusy(false);}
+  };
   if (initError) return <View style={ui.section}><Text style={ui.heading}>앱을 열지 못했어요</Text><Text style={ui.body}>앱을 다시 열어 주세요.</Text>{onExit?<ActionButton label="자료 준비 화면으로 돌아가기" onPress={onExit}/>:null}</View>;
   if (!db || !profile || (!iconsLoaded && !iconError)) return <View style={[ui.fill, { justifyContent: 'center' }]}><ActivityIndicator color={colors.primary} /></View>;
+  const SurveyScreen = surveyOpen ? (require('./src/features/survey/SurveyScreen') as typeof import('./src/features/survey/SurveyScreen')).SurveyScreen : null;
   const selected = additionalAnswer?{...additionalAnswer,hasAlternative:false}:discovery.kind === 'selected' ? discovery : null;
   const openAnswerDirect = (noteId: string, recordId: string | null, contextIds?: string[]) => {
     setNote({ noteId, recordId, contextIds }); setTab('notes');
@@ -254,7 +279,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       variant="secondary" onPress={() => void navigate(onExit)} /> : null}
   </View> : null);
   const panel = (id: Tab) => ({ flex: 1, display: tab === id ? 'flex' as const : 'none' as const });
-  return <View style={ui.fill} onTouchStart={()=>updates.service.beginUse?.()} pointerEvents={updates.state.phase==='updating'?'none':'auto'}>
+  return <PracticeGoalProvider db={db} userId={profile.id}><View style={ui.fill} onTouchStart={()=>updates.service.beginUse?.()} pointerEvents={updates.state.phase==='updating'?'none':'auto'}>
     {betaNotice}
     <AppUpdateNotice updates={updates} onUpdate={installUpdate} blocked={updateBlocked}/>
     {commonAccountHeader&&tab!=='profile'&&!settingsOpen?<AccountStatusHeader identity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} allowance={accountExperience?.state.allowance} loading={accountExperience?.state.phase==='connecting'||accountExperience?.state.operation==='connect'||accountExperience?.state.operation==='refresh'} error={accountExperience?.state.phase==='error'} needsConsent={accountExperience?.state.phase==='consent'} onRetry={accountExperience?retryAccountStatus:undefined} onOpenProfile={()=>changeTab('profile')} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}/>:null}
@@ -262,6 +287,10 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       <Text style={ui.body}>새 답변을 시작하기 전에 저장된 피드백을 확인해 주세요.</Text>
       <ActionButton testID="feedback-resume" label="미완료 피드백 다시 확인" variant="secondary" onPress={()=>setFeedbackDeferred(false)}/>
     </View>:null}
+    {surveyOpen&&SurveyScreen?<SurveyScreen key={profile.id} db={db} userId={profile.id} initial={surveyState} onChanged={state=>setSurveyState(current=>state.revision>=current.revision?state:current)} onClose={()=>setSurveyOpen(false)} onApplied={async state=>{
+      const next=await loadTopicPreferences(db,profile.id);if(!isVaultDatabaseActive(db))return;setSurveyState(state);setPreferences(next);setSurveyOpen(false);
+    }}/>:null}
+    <View style={{flex:1,display:surveyOpen?'none':'flex'}}>
     <StatusBar barStyle="dark-content" />
     {pendingSubmissions.length>0&&tab!=='speaking'&&tab!=='notes'&&!feedbackBlocking?<ActionButton testID="submission-open-pending" label="진행하던 답변 확인" variant="secondary" onPress={()=>changeTab('speaking')}/>:null}
     <View style={panel('speaking')}>
@@ -275,7 +304,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
         <TouchableOpacity testID="discovery-retry" onPress={() => void updateDiscovery(discoveryRetry.current?.next ?? preferences, discoveryRetry.current?.skip ?? false, discoveryRetry.current?.persistPreferences ?? false).catch(() => {})} disabled={discoveryBusy}><Text style={ui.body}>다시 시도</Text></TouchableOpacity>
       </View> : null}
       {selected && !feedbackDeferred && !showSubmissionRecovery && !submissionBlocked ? <InitialStoryScreen key={selected.variant.id + ':' + speakingGeneration} db={db} userId={profile.id} family={selected.family} variant={selected.variant}
-        active={tab === 'speaking' && !pendingFeedbackReveal} registerLeaveGuard={registerSpeaking} showAccountHeader={!commonAccountHeader}
+        active={!surveyOpen && tab === 'speaking' && !pendingFeedbackReveal} registerLeaveGuard={registerSpeaking} showAccountHeader={!commonAccountHeader}
         onCancelAdditional={additionalAnswer?cancelAdditionalAnswer:undefined}
         onSubmissionSettled={error=>{setSubmissionFailure(error);setSubmissionRefresh(n=>n+1);}} accountExperience={accountExperience} localOnly={localOnly} onOpenNotes={()=>changeTab('notes')}
         accountIdentity={vault?.snapshot.ownerKey==='guest'?null:accountIdentity} onOpenSubscription={openSubscription} onRequestLogin={onRequestLogin&&vault?.snapshot.ownerKey==='guest'?()=>void navigate(()=>{setSettingsOpen(false);setTab('profile');onTabChange?.('profile');onRequestLogin();}):undefined}
@@ -308,18 +337,18 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
     <View style={panel('notes')}>
       {additionalError?<Text testID="additional-answer-error" accessibilityRole="alert" style={ui.body}>{additionalError}</Text>:null}
       <View style={{ flex: 1, display: note ? 'none' : 'flex' }}>
-        <NotesListScreen storedSubmissions={submissions} onOpenSubmission={job=>void navigate(()=>{setSubmissionFailure(null);setSelectedSubmission(job);setShowSubmissionArchive(true);setTab('speaking');onTabChange?.('speaking');})} registerBackHandler={registerNotesBack} db={db} userId={profile.id} active={tab === 'notes' && !note} refresh={refresh}
+        <NotesListScreen storedSubmissions={submissions} onOpenSubmission={job=>void navigate(()=>{setSubmissionFailure(null);setSelectedSubmission(job);setShowSubmissionArchive(true);setTab('speaking');onTabChange?.('speaking');})} registerBackHandler={registerNotesBack} db={db} userId={profile.id} active={!surveyOpen && tab === 'notes' && !note} refresh={refresh}
           onSelectNote={(noteId, recordId, contextIds) => void openAnswer(noteId, recordId, contextIds)} onGoHome={() => changeTab('speaking')} />
       </View>
-      {note ? <NoteDetailScreen feedbackBlocked={submissionBlocked||!!pendingFeedbackReveal} accountExperience={accountExperience} onOpenProfile={()=>changeTab('profile')} onOpenSubscription={openSubscription} onFeedbackPending={()=>setSubmissionRefresh(n=>n+1)} onFeedbackSaved={(noteId,recordId)=>{setNote(null);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);setTab('speaking');onTabChange?.('speaking');}} reporter={accountExperience?.controller} db={db} userId={profile.id} noteId={note.noteId} learningRecordId={note.recordId}
-        onNewAnswer={recordId=>void startAdditionalAnswer(recordId)} active={tab === 'notes'} localOnly={localOnly} registerLeaveGuard={registerNotes} contextIds={note.contextIds}
+      {note ? <NoteDetailScreen surveyPrompt={surveyState.prompt==='available'&&surveyState.promptRecordId===note.recordId&&!surveyState.applied?<SurveyFeedbackPrompt onOpen={openSurvey} onDismiss={()=>void dismissSurveyPrompt()} busy={surveyPromptBusy} error={surveyPromptError}/>:null} feedbackBlocked={submissionBlocked||!!pendingFeedbackReveal} accountExperience={accountExperience} onOpenProfile={()=>changeTab('profile')} onOpenSubscription={openSubscription} onFeedbackPending={()=>setSubmissionRefresh(n=>n+1)} onFeedbackSaved={(noteId,recordId)=>{setNote(null);setRefresh(n=>n+1);setPendingFeedbackReveal({noteId,recordId});setFeedbackDeferred(false);setTab('speaking');onTabChange?.('speaking');}} reporter={accountExperience?.controller} db={db} userId={profile.id} noteId={note.noteId} learningRecordId={note.recordId}
+        onNewAnswer={recordId=>void startAdditionalAnswer(recordId)} active={!surveyOpen && tab === 'notes'} localOnly={localOnly} registerLeaveGuard={registerNotes} contextIds={note.contextIds}
         onAnswerChange={(noteId, recordId) => void openAnswer(noteId, recordId, note.contextIds)}
         onDataChange={() => setRefresh(value => value + 1)} onBack={backFromAnswer} backLabel={wordbookReturn ? '단어장으로 돌아가기' : undefined} /> : null}
     </View>
-    <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={tab === 'vocabulary'} refresh={refresh} onOpenSource={source => void openWordbookSource(source)} sourceError={sourceError} /></View>
+    <View style={panel('vocabulary')}><ExpressionsScreen db={db} userId={profile.id} active={!surveyOpen && tab === 'vocabulary'} refresh={refresh} onOpenSource={source => void openWordbookSource(source)} sourceError={sourceError} /></View>
     <View style={panel('profile')}>
-      <View style={{flex:1,display:settingsOpen?'none':'flex'}}><ProfileScreen active={tab==='profile'&&!settingsOpen} experience={accountExperience} authenticated={!!vault&&vault.snapshot.ownerKey!=='guest'} onRequestLogin={onRequestLogin} subscriptionRequest={subscriptionRequest} accountSection={accountSection??<ProfileAccountSection/>} onSettings={()=>setSettingsOpen(true)}/></View>
-      {settingsOpen?<SettingsScreen updates={updates} onUpdate={installUpdate} localOnly={localOnly} accountSection={openBilling=><SettingsMenu testID="settings-account-menu">{onOpenTransfer?<SettingsMenuRow testID="settings-open-transfer" label="백업·복원" icon="folder" onPress={onOpenTransfer}/>:null}{submissions.some(item=>item.archived)?<SettingsMenuRow testID="settings-submission-archive" label="보관한 제출 녹음" icon="archive" onPress={()=>{setSelectedSubmission(null);setSubmissionFailure(null);setShowSubmissionArchive(true);setSettingsOpen(false);setTab('speaking');onTabChange?.('speaking');}}/>:null}{typeof settingsAccountSection==='function'?settingsAccountSection(openBilling):settingsAccountSection}</SettingsMenu>} active={tab==='profile'} db={db} userId={profile.id} onBack={()=>setSettingsOpen(false)} preferences={preferences} activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences}/>:null}
+      <View style={{flex:1,display:settingsOpen?'none':'flex'}}><ProfileScreen surveySection={<SurveyEntry state={surveyState} onOpen={openSurvey}/>} active={!surveyOpen&&tab==='profile'&&!settingsOpen} experience={accountExperience} authenticated={!!vault&&vault.snapshot.ownerKey!=='guest'} onRequestLogin={onRequestLogin} subscriptionRequest={subscriptionRequest} accountSection={accountSection??<ProfileAccountSection/>} onSettings={()=>setSettingsOpen(true)}/></View>
+      {settingsOpen?<SettingsScreen onOpenSurvey={openSurvey} surveySection={<SurveyEntry state={surveyState} onOpen={openSurvey}/>} updates={updates} onUpdate={installUpdate} localOnly={localOnly} accountSection={openBilling=><SettingsMenu testID="settings-account-menu">{onOpenTransfer?<SettingsMenuRow testID="settings-open-transfer" label="백업·복원" icon="folder" onPress={onOpenTransfer}/>:null}{submissions.some(item=>item.archived)?<SettingsMenuRow testID="settings-submission-archive" label="보관한 제출 녹음" icon="archive" onPress={()=>{setSelectedSubmission(null);setSubmissionFailure(null);setShowSubmissionArchive(true);setSettingsOpen(false);setTab('speaking');onTabChange?.('speaking');}}/>:null}{typeof settingsAccountSection==='function'?settingsAccountSection(openBilling):settingsAccountSection}</SettingsMenu>} active={tab==='profile'} db={db} userId={profile.id} onBack={()=>setSettingsOpen(false)} preferences={preferences} activeFamilies={ACTIVE_QUESTION_FAMILIES} onPreferenceChange={applyPreferences}/>:null}
     </View>
     <View testID="primary-navigation" style={styles.tabBar}>
       {destinations.map(destination => {
@@ -360,6 +389,7 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
       pending={pendingFeedbackReveal}
       onDefer={()=>{setFeedbackDeferred(true);setNote(null);setTab('notes');onTabChange?.('notes');}}
       onCompleted={(noteId, recordId) => {
+        void offerSurveyAfterFeedback(db,profile.id,recordId).then(state=>{if(isVaultDatabaseActive(db))setSurveyState(current=>state.revision>=current.revision?state:current);}).catch(()=>{});
         setPendingFeedbackReveal(null);setFeedbackDeferred(false);
         setDiscovery({ kind: 'exhausted' }); setDiscoveryBusy(true);
         setSpeakingGeneration(value => value + 1);
@@ -367,7 +397,8 @@ export function AppContent({appUpdates,vault,accountSection,settingsSection,acco
         openAnswerDirect(noteId, recordId);
       }}
     /> : null}
-  </View>;
+    </View>
+  </View></PracticeGoalProvider>;
 }
 
 const styles = {

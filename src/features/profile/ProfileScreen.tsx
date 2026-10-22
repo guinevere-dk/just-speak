@@ -5,7 +5,7 @@ import {Icon,PageScroll,Screen,ui} from '../../ui/primitives';
 import {ProfileMembershipSection} from './ProfileMembershipSection';
 import {colors,space} from '../../ui/theme';
 
-export function ProfileScreen({accountSection,onSettings,experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0}:{accountSection:React.ReactNode;onSettings:()=>void;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number}){
+export function ProfileScreen({accountSection,onSettings,experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0,surveySection}:{accountSection:React.ReactNode;onSettings:()=>void;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;surveySection?:React.ReactNode}){
   return <Screen testID="profile-screen">
     <View style={[ui.header,{paddingHorizontal:space.lg}]}>
       <Text style={ui.headerTitle} accessibilityRole="header">내 정보</Text>
@@ -13,6 +13,7 @@ export function ProfileScreen({accountSection,onSettings,experience,active=false
     </View>
     <PageScroll testID="profile-scroll" contentContainerStyle={{gap:space.lg,paddingTop:space.lg}}>
       {accountSection}
+      {surveySection}
       <ProfileMembershipSection active={active} experience={experience} authenticated={authenticated} onRequestLogin={onRequestLogin} subscriptionRequest={subscriptionRequest}/>
     </PageScroll>
   </Screen>;

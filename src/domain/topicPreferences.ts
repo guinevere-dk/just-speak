@@ -1,8 +1,8 @@
 import { CatalogFamily, QuestionCatalog } from './questionCatalog';
 
-export type TopicPreferences =
+export type TopicPreferences = (
   | { mode: 'ALL_TOPICS'; selectedTopicIds: [] }
-  | { mode: 'CUSTOM'; selectedTopicIds: string[] };
+  | { mode: 'CUSTOM'; selectedTopicIds: string[] }) & { surveyFamilyIds?: string[] };
 
 export const ALL_TOPIC_PREFERENCES: TopicPreferences = { mode: 'ALL_TOPICS', selectedTopicIds: [] };
 
@@ -12,9 +12,13 @@ export function getActiveTopicIds(families: readonly CatalogFamily[]): string[] 
 
 /** Unknown and retired IDs are removed. An empty CUSTOM pool deterministically becomes ALL_TOPICS. */
 export function normalizeTopicPreferences(
-  preference: { mode: string; selectedTopicIds: readonly string[] },
+  preference: { mode: string; selectedTopicIds: readonly string[]; surveyFamilyIds?: readonly string[] },
   families: readonly CatalogFamily[],
 ): TopicPreferences {
+  if (preference.surveyFamilyIds !== undefined) {
+    const active = new Set(families.filter(f => f.selection_status === 'active').map(f => f.id));
+    return { mode: 'ALL_TOPICS', selectedTopicIds: [], surveyFamilyIds: [...new Set(preference.surveyFamilyIds.filter(id => active.has(id)))].sort() };
+  }
   if (preference.mode !== 'CUSTOM') return ALL_TOPIC_PREFERENCES;
   const active = new Set(getActiveTopicIds(families));
   const selectedTopicIds = [...new Set(preference.selectedTopicIds.filter(id => active.has(id)))].sort();
@@ -26,7 +30,8 @@ export function getEligibleQuestionCatalog(catalog: QuestionCatalog, preference:
   const normalized = normalizeTopicPreferences(preference, catalog.families);
   const enabled = normalized.mode === 'ALL_TOPICS'
     ? new Set(getActiveTopicIds(catalog.families)) : new Set(normalized.selectedTopicIds);
-  const families = catalog.families.filter(family => family.selection_status === 'active' && enabled.has(family.topic));
+  const families = catalog.families.filter(family => family.selection_status === 'active' &&
+    (normalized.surveyFamilyIds !== undefined ? normalized.surveyFamilyIds.includes(family.id) : !family.survey_only && enabled.has(family.topic)));
   const familyIds = new Set(families.map(family => family.id));
   const variants = catalog.variants.filter(variant => variant.selection_status === 'active' && familyIds.has(variant.family_id));
   if (!variants.length) throw new Error('No active questions available');

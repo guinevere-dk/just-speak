@@ -1,5 +1,6 @@
 jest.mock('react-native-safe-area-context',()=>({SafeAreaProvider:'SafeAreaProvider'}));
 import React from 'react';
+jest.mock('../src/features/goals/PracticeGoalContext',()=>({usePracticeGoal:()=>({goal:null,ready:true,error:false,available:false})}));
 import { InitialStoryScreen } from '../src/features/story/InitialStoryScreen';
 import { QUESTION_CATALOG } from '../src/data/questions';
 import { QuestionSpeechService } from '../src/services/questionSpeechService';

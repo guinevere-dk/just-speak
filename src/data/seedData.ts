@@ -1,11 +1,11 @@
 import { IDatabase } from './databaseInterface';
-import { QUESTION_CATALOG } from './questions';
 import { syncQuestionCatalog } from './syncQuestionCatalog';
+import { PRACTICE_CATALOG } from './practiceCatalog';
 
 // Compatibility exports: all content now lives in topic packs.
 export { QUESTION_CATALOG, ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS } from './questions';
-export const SEED_FAMILIES = QUESTION_CATALOG.families;
-export const SEED_VARIANTS = QUESTION_CATALOG.variants;
+export const SEED_FAMILIES = PRACTICE_CATALOG.families;
+export const SEED_VARIANTS = PRACTICE_CATALOG.variants;
 
 export const DEV_SAMPLE_ANSWERS: Record<string, { story: string; script: string }> = {
   fam_travel_desc: {
@@ -31,5 +31,5 @@ export const DEV_SAMPLE_ANSWERS: Record<string, { story: string; script: string 
 };
 
 export async function seedDatabase(db: IDatabase): Promise<void> {
-  await syncQuestionCatalog(db, QUESTION_CATALOG);
+  await syncQuestionCatalog(db, PRACTICE_CATALOG);
 }

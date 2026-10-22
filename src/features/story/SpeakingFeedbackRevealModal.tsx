@@ -23,6 +23,7 @@ import { orderFeedbackForReveal } from '../notes/feedbackRevealAnchors';
 import { FloatingCoachingCard } from '../notes/FloatingCoachingCard';
 import { speakingRevealModalLayout } from '../notes/feedbackRevealLayout';
 import { TranscriptStage } from '../notes/TranscriptStage';
+import { RecordingFacts } from '../goals/PracticeGoalLabel';
 
 type RevealPhase = 'loading' | 'coaching' | 'finishing' | 'error';
 
@@ -224,6 +225,7 @@ export function SpeakingFeedbackRevealModal({ reporter,db, userId, pending, onCo
         testID="speaking-transcript-popup"
       >
         {data && phase!=='error' ? <>
+          <View style={{paddingHorizontal:16}}><RecordingFacts durationMs={data.durationMs} transcript={data.transcript} goal={data.practiceGoal}/></View>
           <TranscriptStage
             transcript={data.transcript}
             match={phase === 'coaching' ? match : null}

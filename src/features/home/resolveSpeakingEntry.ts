@@ -1,6 +1,6 @@
 import { IDatabase } from '../../data/databaseInterface';
 import { QuestionFamily, QuestionVariant } from '../../domain/types';
-import { QUESTION_CATALOG } from '../../data/seedData';
+import { PRACTICE_CATALOG as QUESTION_CATALOG } from '../../data/practiceCatalog';
 import { QuestionCatalog, assertVariantFamily, getActiveCatalogQuestion } from '../../domain/questionCatalog';
 
 export type SpeakingEntry = { kind: 'new_answer'; family: QuestionFamily; variant: QuestionVariant };
