@@ -1,3 +1,15 @@
+## 네 기능 종합 검증·내부79 출시 준비 — 2026-10-23 (서버 작업공간 확인 대기)
+
+난이도·서베이·단어장·힌트를 통합한 실제 개발 원본을 동결해 검증했다. 전체228개 테스트 파일을 8개씩 독립 프로세스로 실행했고, 검증 사본에 빠진 기존 평가 JSON을 복사한 뒤 관련4묶음과 서버/버전 변경 영향 검사를 교체 집계했다. 새 서베이 gateway 검사를 포함해229묶음2539 PASS/기존 온라인2 skip/0 FAIL이며 중복 합산이나 단일 전체 실행 성공으로 주장하지 않는다. 최종 TypeScript PASS, Expo check 오프라인 PASS, Doctor20/21의 기존 native/app.json 동기화 안내 유지다.
+
+읽기 전용 JustSpeakQa07D/com.justspeak.app.dev에서 실제 Android UI를 조작했다. 네 반 순환·취소·저장·말하기 목표 반영, 힌트 Back, 서베이6단계·12개 적용·재시작 초안 복원·설정 진입, 단어카드 뒤집기·정답 평가·다음 카드와360/600dp·320dp/글자180%를 점검했다. 큰 글씨 검색 키보드/하단 복원과 단어장 설정·한글 우선 평가도 통과했다. 실제106,594ms/1,334,461bytes 녹음을 files/Audio에 저장하고 당시 초급반90초/8문장 목표 스냅샷과 함께 보존했다.90초 강제 종료 없이 안내만 표시, 일시정지 중 힌트, 프로세스 재시작 후 네이티브 재생 시계 증가를 확인했다. SQLite에는 반2·복습평가2행(쉽네1/어렵네1)·서베이 적용/초안이 유지되고 기존 연습 집계도 유지된다. DEV 도구 높이만 검증 사본에서 임시 축소 후 원본 해시로 복원했다. 초기 driver의 Activity 재생성/타이머 덤프 지연은 성공 근거에서 제외하고 복구 후 결과를 따로 보존했다.
+
+통합 점검 중 서버가 일반 QUESTION_CATALOG만 허용해 서베이 질문을 INVALID_REQUEST로 거절하는 결함을 수정했다. PRACTICE_CATALOG를 검증하도록 하고 패키저 allowlist를 확장했다. 실제 생성한 서버 JS에서 일반/서베이 전체350문항의 경계 파싱과 변조 차단 회귀, 패키지 무결성/SQLite 런타임 검사를 통과했다. 실제 AI 호출/과금은0이다.
+
+앱 소스cc5331ce7abf3fcd9db517583befbaaf2462d138를 codex/isolated-learning-transfer에 커밋·push했다. 로컬 서명1.1.0(79) AAB SHA256은dd08cce2d709fef20dd61978a5f40a1b9e960e4da6482d6f3e1e1e75c87281bc이며 실제 앱 소스227개·아이콘30개·기존 업로드 서명·권한 유지·개인 자료 제외를 검증했다. Play 내부 release51에 업로드/초안 저장했고 최종 검토에는 가독화 파일 관련 비차단 경고1건, 지원 기기 감소0건이다. **아직 저장 및 출시를 실행하지 않아 내부 테스터 제공 버전은78이다.** 서버 배포 브랜치의 수정본d7236a051580eb412d1fec527070115978904ce3는 로컬 준비만 했고 push/배포하지 않았다. Render 도구가 미선택 작업공간의 사용자 확인을 요구해 귀니비어's workspace 확인 질문이 대기 중이다. 확인 후 기존 서버 수정 배포/health/readiness 확인을 먼저 완료하고79 내부 출시를 진행한다. Alpha·중요 업데이트 정책·새 자원·클라우드 빌드·개인 기기/자료는 변경하지 않았다. 실계정 로그인·유료 AI 품질·실기기/iOS는 검증하지 않았다.
+
+근거: `C:/Users/Guiny/Documents/ChatGPT/just-speak/artifacts/final-review-20261023/validation-summary.json`, `verified-tests.json`, `candidate-verification.json`, `native-persistence.json`, Android 캡처 및 `play-draft-review.png`.
+
 ## 서베이 실제 Android 시각 검증 — 2026-10-23 (미배포)
 
 - 읽기 전용 `JustSpeakQa07D` / `com.justspeak.app.dev`에서 실제 최신 소스를 실행해 360dp·100%, 600dp·100%, 320dp·180%, 320dp·100%를 직접 조작·캡처했다. 프로필/설정 진입, 전체 6단계, 다열 재배치, 검색, 초안 프로세스 재시작 복원, 적용/11개 미완성 차단을 확인했다.
