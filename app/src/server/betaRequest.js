@@ -4,8 +4,9 @@ exports.readBoundedBody = readBoundedBody;
 exports.parseBetaRequest = parseBetaRequest;
 const gatewayError_1 = require("../ai/contracts/gatewayError");
 const multipartParser_1 = require("./multipartParser");
-const questions_1 = require("../data/questions");
+const practiceCatalog_1 = require("../data/practiceCatalog");
 const costTrace_1 = require("../ai/contracts/costTrace");
+const practiceGoal_1 = require("../domain/practiceGoal");
 function readBoundedBody(req, max, timeoutMs) {
     return new Promise((resolve, reject) => {
         const chunks = [];
@@ -77,8 +78,8 @@ function parseBetaRequest(operation, raw, contentType, config) {
     if (operation === 'answer_generation') {
         valid = valid && str(value.promptEn, 4000) && str(value.taskType, 64) && str(value.originalStoryText)
             && ['simple', 'rich'].includes(value.requestedStyle) && (value.promptKo == null || str(value.promptKo, 4000));
-        const variant = questions_1.QUESTION_CATALOG.variants.find(v => v.id === value?.variantId);
-        const family = questions_1.QUESTION_CATALOG.families.find(f => f.id === value?.questionFamilyId);
+        const variant = practiceCatalog_1.PRACTICE_CATALOG.variants.find(v => v.id === value?.variantId);
+        const family = practiceCatalog_1.PRACTICE_CATALOG.families.find(f => f.id === value?.questionFamilyId);
         valid = valid && str(value.submissionId, 128) && /^[A-Za-z0-9_:-]+$/.test(value.submissionId)
             && !!variant && !!family && variant.family_id === family.id && variant.prompt_en === value.promptEn && family.topic === value.topicId;
     }
@@ -94,6 +95,8 @@ function parseBetaRequest(operation, raw, contentType, config) {
                 && (value.baselineTranscriptText == null || str(value.baselineTranscriptText))
                 && (value.recommendedExpressions == null || (Array.isArray(value.recommendedExpressions) && value.recommendedExpressions.length <= 3 && value.recommendedExpressions.every((v) => str(v, 1000))));
     }
+    if (value?.practiceGoal != null && !(0, practiceGoal_1.isPracticeGoal)(value.practiceGoal))
+        valid = false;
     if (!valid)
         throw new gatewayError_1.GatewayError('INVALID_REQUEST');
     return value;

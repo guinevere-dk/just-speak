@@ -63,6 +63,26 @@ const homeAdditions = (0, pack_1.defineReviewedPack)('home', [
                 meaning_ko: '집에서 긴장을 풀고 쉬는 평소 방식을 이야기해 주세요. 보통 무엇을 하며 쉬는지 차례대로 설명해 주세요.', answer_task: 'The same home relaxation routine and its usual sequence.' },
         ],
     },
+    {
+        "id": "fam_home_shared_time_memory",
+        "title_ko": "집에서 다른 사람과 보낸 기억",
+        "task_type": "experience",
+        "answer_intent": "Recount one memorable occasion spent with other people at a home, including activities and personal significance; hosting or home ownership is not assumed.",
+        "variants": [
+            {
+                "id": "var_home_shared_time_memory_1",
+                "prompt_en": "Tell me about a memorable time you spent with other people at someone's home. What did you do together, and why do you remember that occasion?",
+                "meaning_ko": "누군가의 집에서 다른 사람들과 보낸 시간 중 기억에 남는 한 번을 이야기해 주세요. 함께 무엇을 했고, 왜 그때가 기억에 남나요?",
+                "answer_task": "One shared occasion at a home: activities together and reason it is memorable."
+            },
+            {
+                "id": "var_home_shared_time_memory_2",
+                "prompt_en": "Think of an occasion at a home when you spent time with others and made a lasting memory. Describe what happened and what made it meaningful to you.",
+                "meaning_ko": "집에서 다른 사람들과 시간을 보내며 기억이 남았던 때를 떠올려 보세요. 어떤 일이 있었고, 자신에게 어떤 의미였는지 설명해 주세요.",
+                "answer_task": "The same home-based shared occasion and its personal significance."
+            }
+        ]
+    },
 ]);
 exports.homePack = {
     families: [...homeHistory.families, ...homeAdditions.families],

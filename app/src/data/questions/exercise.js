@@ -23,4 +23,24 @@ exports.exercisePack = (0, pack_1.defineReviewedPack)('exercise', [
                 meaning_ko: '운동이나 신체 활동을 처음 해 본 경험을 이야기해 주세요. 당시 상황과 직접 해 보면서 느낀 점을 설명해 주세요.', answer_task: 'The same first activity experience and personal reaction.' },
         ],
     },
+    {
+        "id": "fam_exercise_class_inquiry",
+        "title_ko": "운동 수업 정보 묻기",
+        "task_type": "roleplay",
+        "answer_intent": "Ask an exercise-class organizer three questions before joining; neither gym membership nor athletic experience is assumed.",
+        "variants": [
+            {
+                "id": "var_exercise_class_inquiry_1",
+                "prompt_en": "You are thinking about joining an exercise class. Speak to the organizer and ask three questions to find out whether the class would suit you.",
+                "meaning_ko": "운동 수업에 참여할까 생각하고 있습니다. 담당자에게 직접 말하듯 자신에게 맞는 수업인지 알아보기 위한 질문 세 가지를 해 주세요.",
+                "answer_task": "Exercise class inquiry: three questions to the organizer about joining."
+            },
+            {
+                "id": "var_exercise_class_inquiry_2",
+                "prompt_en": "Imagine asking about an exercise class you may join. Ask the person running it three questions that would help you decide.",
+                "meaning_ko": "참여를 고려 중인 운동 수업을 문의하는 상황입니다. 참여 여부를 결정하는 데 도움이 될 질문 세 가지를 수업 담당자에게 해 주세요.",
+                "answer_task": "The same possible class enrollment and three information-seeking questions."
+            }
+        ]
+    },
 ]);

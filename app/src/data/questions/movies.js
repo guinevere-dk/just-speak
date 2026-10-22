@@ -23,4 +23,44 @@ exports.moviesPack = (0, pack_1.defineReviewedPack)('movies', [
                 meaning_ko: '집에서 보기와 영화관 가기 중 선택할 수 있다면 어느 쪽을 더 좋아하나요? 그 방식이 자신에게 잘 맞는 이유를 말씀해 주세요.', answer_task: 'The same home-or-theater choice, supported by personal reasons.' },
         ],
     },
+    {
+        "id": "fam_movies_sold_out_alternatives",
+        "title_ko": "매진된 영화 대신 볼 방법 제안하기",
+        "task_type": "roleplay",
+        "answer_intent": "Tell a friend the planned movie showing is sold out, propose two alternatives and ask which works; no past experience is required.",
+        "variants": [
+            {
+                "id": "var_movies_sold_out_alternatives_1",
+                "prompt_en": "You planned to see a movie with a friend, but that showing is sold out. Speak to your friend, explain the problem, suggest two alternatives, and ask which option works for them.",
+                "meaning_ko": "친구와 영화를 보기로 했지만 해당 상영 회차가 매진됐습니다. 친구에게 직접 문제를 설명하고 대안 두 가지를 제안한 뒤 어느 쪽이 괜찮은지 물어보세요.",
+                "answer_task": "Sold-out movie roleplay: explain the problem, give two options and ask the friend to choose."
+            },
+            {
+                "id": "var_movies_sold_out_alternatives_2",
+                "prompt_en": "Imagine telling your friend that there are no tickets left for the movie showing you planned to attend together. Offer two other plans and ask which they would prefer.",
+                "meaning_ko": "친구와 함께 보려던 영화 상영 회차에 남은 표가 없다고 알리는 상황입니다. 다른 계획 두 가지를 제안하고 친구가 어느 쪽을 선호하는지 물어보세요.",
+                "answer_task": "The same sold-out showing and two alternative plans, addressed directly to the friend."
+            }
+        ]
+    },
+    {
+        "id": "fam_movies_two_settings_comparison",
+        "title_ko": "집과 영화관의 감상 환경 비교",
+        "task_type": "comparison",
+        "answer_intent": "Compare watching movies at home and at a theater through viewing conditions and experience; choosing a preferred setting is not the task.",
+        "variants": [
+            {
+                "id": "var_movies_two_settings_comparison_1",
+                "prompt_en": "Compare watching a movie at home with watching one at a theater. How do the viewing conditions and the overall experience differ?",
+                "meaning_ko": "집에서 영화를 보는 것과 영화관에서 보는 것을 비교해 주세요. 감상 환경과 전체적인 경험은 어떻게 다른가요?",
+                "answer_task": "Home and theater movie viewing compared through conditions and overall experience."
+            },
+            {
+                "id": "var_movies_two_settings_comparison_2",
+                "prompt_en": "What differences are there between seeing a movie at home and going to a theater? Explain how the setting changes the way people experience a movie.",
+                "meaning_ko": "집에서 영화 보기와 영화관에 가기에는 어떤 차이가 있나요? 장소가 영화 감상 경험을 어떻게 바꾸는지 설명해 주세요.",
+                "answer_task": "The same two movie settings and the differences they make to viewing."
+            }
+        ]
+    },
 ]);

@@ -35,6 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ServerOpenAiTerraAnswerGenerationProvider = exports.ServerOpenAiLunaPracticeAnalysisProvider = exports.ServerOpenAiLunaAnswerGenerationProvider = exports.ServerOpenAiGptTranscribeProvider = exports.PRACTICE_ANALYSIS_SYSTEM_PROMPT = exports.ANSWER_GENERATION_SYSTEM_PROMPT = exports.RECALL_COACHING_INSTRUCTIONS = exports.RECALL_PRACTICE_ANALYSIS_JSON_SCHEMA = exports.PRACTICE_ANALYSIS_JSON_SCHEMA = exports.ANSWER_GENERATION_COACHING_JSON_SCHEMA = exports.ANSWER_GENERATION_JSON_SCHEMA = exports.globalLiveCallTracker = exports.LiveCallTracker = void 0;
 const aiModels_1 = require("../config/aiModels");
+const practiceGoal_1 = require("../domain/practiceGoal");
 /**
  * serverOpenAiAdapters.ts
  * Server-Side OpenAI Adapters for App Gateway (v1.0)
@@ -551,7 +552,7 @@ class ServerOpenAiLunaAnswerGenerationProvider {
         const payload = {
             model: this.modelId,
             input: [
-                { role: 'system', content: exports.ANSWER_GENERATION_SYSTEM_PROMPT },
+                { role: 'system', content: exports.ANSWER_GENERATION_SYSTEM_PROMPT + (request.practiceGoal ? '\n' + (0, practiceGoal_1.practiceGoalPrompt)(request.practiceGoal) : '') },
                 { role: 'user', content: userContent },
             ],
             store: false,
@@ -769,7 +770,7 @@ class ServerOpenAiLunaPracticeAnalysisProvider {
         const payload = {
             model: 'gpt-5.6-luna',
             input: [
-                { role: 'system', content: exports.PRACTICE_ANALYSIS_SYSTEM_PROMPT + (request.isRecallSpeaking ? exports.RECALL_COACHING_INSTRUCTIONS : '') },
+                { role: 'system', content: exports.PRACTICE_ANALYSIS_SYSTEM_PROMPT + (request.isRecallSpeaking ? exports.RECALL_COACHING_INSTRUCTIONS : '') + (request.practiceGoal ? '\n' + (0, practiceGoal_1.practiceGoalPrompt)(request.practiceGoal) : '') },
                 { role: 'user', content: userContent },
             ],
             store: false,

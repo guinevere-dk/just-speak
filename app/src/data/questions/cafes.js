@@ -23,4 +23,24 @@ exports.cafesPack = (0, pack_1.defineReviewedPack)('cafes', [
                 meaning_ko: '카페에서 보낸 기억에 남는 한때를 떠올려 보세요. 그곳에서 무엇을 하며 시간을 보냈고, 왜 특별한 방문이었나요?', answer_task: 'The same cafe occasion, activities and personal significance.' },
         ],
     },
+    {
+        "id": "fam_cafes_place_order",
+        "title_ko": "카페에서 음료 주문하기",
+        "task_type": "roleplay",
+        "answer_intent": "Order one drink directly from cafe staff, state a preparation preference and ask its price; no real purchase or staff dialogue required.",
+        "variants": [
+            {
+                "id": "var_cafes_place_order_1",
+                "prompt_en": "Imagine you are ordering at a cafe. Speak to the staff, order one drink, explain one preference for how it is prepared, and ask how much it costs.",
+                "meaning_ko": "카페에서 주문하는 상황입니다. 직원에게 직접 말하듯 음료 하나를 주문하고, 만드는 방식에 대한 선호 한 가지를 말한 뒤 가격을 물어보세요.",
+                "answer_task": "Cafe transaction: one drink order, one preparation preference and a price question."
+            },
+            {
+                "id": "var_cafes_place_order_2",
+                "prompt_en": "You are at a cafe counter. Tell the staff which drink you would like, give one detail about how you want it made, and ask for the price.",
+                "meaning_ko": "카페 주문대에 있습니다. 직원에게 원하는 음료와 만드는 방식에 관한 세부 사항 한 가지를 말하고 가격을 물어보세요.",
+                "answer_task": "The same drink order, preparation detail and price question, addressed to cafe staff."
+            }
+        ]
+    },
 ]);
