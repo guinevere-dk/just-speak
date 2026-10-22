@@ -545,7 +545,8 @@ test('wordbook keeps search, topic and expansion when hidden and returned; list 
   const before = list(render(true)); const hidden = list(render(false)); const after = list(render(true));
   expect(after.key).toBe(before.key); expect(hidden.type).toBe(before.type);
   expect(after.props.data).toEqual([item]);
-  const row = after.props.renderItem!({ item }) as React.ReactElement<any>;
+  const wrapper = after.props.renderItem!({ item }) as React.ReactElement<any>;
+  const row = collectNodes(wrapper).find(n => n.type === VocabularyRow)! as React.ReactElement<React.ComponentProps<typeof VocabularyRow>>;
   expect(row.props.expanded).toBe(true); expect(row.props.topic).toBe('home');
   expect(mockHookValues[1]).toBe('stored');
   expect(after.props).not.toHaveProperty('initialScrollIndex');

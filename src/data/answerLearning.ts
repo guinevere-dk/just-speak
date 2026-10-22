@@ -122,7 +122,7 @@ export async function saveAnswerPractice(db: IDatabase, recordId: string, versio
   });
 }
 export interface LearningExpression {
-  english_expression: string; meaning_ko: string; usage_example?: string;
+  english_expression: string; meaning_ko: string; usage_example?: string; usage_example_ko?: string;
   source_type?: string; source_group: 'answer' | 'analysis'; mock: boolean;
 }
 export function getLearningExpressions(item: AnswerItem): LearningExpression[] {
@@ -149,13 +149,14 @@ export function getLearningExpressions(item: AnswerItem): LearningExpression[] {
     add(analysis.better_expressions, 'analysis', analysis.provider_metadata?.provider === 'gateway_mock');
   return result;
 }
-export interface VocabularySource { recordId: string; noteId: string; topic: string; question: string; date: string; example: string; mock: boolean; source_group: 'answer' | 'analysis' }
+export interface VocabularySource { recordId: string; noteId: string; topic: string; question: string; date: string; example: string; exampleKo?: string; mock: boolean; source_group: 'answer' | 'analysis' }
 export interface VocabularyItem { key: string; expression: string; meaning: string; sources: VocabularySource[] }
 export function structuredExpressions(item: AnswerItem): VocabularyItem[] {
   return getLearningExpressions(item)
     .map(e => ({ key: JSON.stringify([e.english_expression.trim().toLocaleLowerCase(), e.meaning_ko.trim()]),
       expression: e.english_expression.trim(), meaning: e.meaning_ko.trim(), sources: [{ recordId: item.id, noteId: item.note_id,
       topic: item.topic, question: item.prompt_en, date: item.created_at, example: typeof e.usage_example === 'string' ? e.usage_example : '',
+        ...(typeof e.usage_example_ko === 'string' && e.usage_example_ko.trim() ? { exampleKo: e.usage_example_ko.trim() } : {}),
         mock: e.mock, source_group: e.source_group }] }));
 }
 export function collectVocabulary(items: AnswerItem[]): VocabularyItem[] {

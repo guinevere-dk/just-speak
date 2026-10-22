@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { FlatList, Keyboard, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { collectVocabulary, getAnswerItems, topicLabel, VocabularyItem, VocabularySource } from '../../data/answerLearning';
 import { IDatabase } from '../../data/databaseInterface';
-import { ActionButton, Icon, Screen, ui } from '../../ui/primitives';
-import { ChoiceRow } from '../../ui/ChoiceRow';
+import { ActionButton, Icon, SafeWindow, Screen, ui } from '../../ui/primitives';
+import { getVocabularyProgress, newVocabularyExposureId, pickVocabularyCard, saveVocabularyRating, shuffleVocabulary, VocabularyProgressMap, VocabularyRating } from '../../data/vocabularyStudy';
+import { VocabularyCard, VocabularyCounts, VocabularyDirection } from './VocabularyCard';
 import { colors, layoutForWindow, radius, space, type } from '../../ui/theme';
 
 export function VocabularyRow({ item, topic, expanded = false, onToggle, onOpenSource }: {
@@ -39,44 +40,99 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
   const [items, setItems] = useState<VocabularyItem[]>([]), [search, setSearch] = useState(''), [topic, setTopic] = useState('all');
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const [error, setError] = useState(false), [loading, setLoading] = useState(false);
-  const gutter = layoutForWindow(useWindowDimensions().width).gutter;
+  const [progress, setProgress] = useState<VocabularyProgressMap>({});
+  const [mode, setMode] = useState<'list' | 'cards'>('list');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [availableHeight, setAvailableHeight] = useState(0), [optionsOpen, setOptionsOpen] = useState(false);
+  const topicScroll = useRef<ScrollView>(null);
+  const topicBounds = useRef<Record<string, { x: number; width: number }>>({});
+  const topicViewport = useRef(0);
+  const [direction, setDirection] = useState<VocabularyDirection>('english');
+  const [mastered, setMastered] = useState(false), [cardKey, setCardKey] = useState<string | null>(null), [deal, setDeal] = useState(0);
+  const [restoring, setRestoring] = useState<string | null>(null);
+  const requests = useRef(0), scope = useRef({ db, userId, active });
+  const owner = useRef<{ db: IDatabase; userId: string } | null>({ db, userId });
+  const exposure = useRef({ signature: '', id: '' });
+  const pendingRestore = useRef<{ key: string; id: string } | null>(null);
+  scope.current = { db, userId, active };
+  const { width, height = 800, fontScale = 1 } = useWindowDimensions();
+  const gutter = layoutForWindow(width).gutter;
+  // Measure the screen below the shared header, rather than guessing from the device height.
+  const compactCards = mode === 'cards' && !searchOpen && (availableHeight || Math.max(0, height - 180)) < 320 + 64 * fontScale;
+  const closeOptions = () => { Keyboard.dismiss(); setOptionsOpen(false); };
+  useEffect(() => { setOptionsOpen(false); }, [active, compactCards, db, userId]);
 
   const load = async () => {
+    const request = ++requests.current;
     setLoading(true);
     try {
-      setItems(collectVocabulary(await getAnswerItems(db, userId)));
+      const [answers, savedProgress] = await Promise.all([getAnswerItems(db, userId), getVocabularyProgress(db, userId)]);
+      if (request !== requests.current || scope.current.db !== db || scope.current.userId !== userId) return;
+      owner.current = { db, userId };
+      setItems(shuffleVocabulary(collectVocabulary(answers)));
+      setProgress(savedProgress);
       setError(false);
     } catch {
-      setError(true);
+      if (request === requests.current) setError(true);
     } finally {
-      setLoading(false);
+      if (request === requests.current) setLoading(false);
     }
   };
 
-  useEffect(() => { if (active) void load(); }, [db, userId, active, refresh]);
+  useEffect(() => {
+    if (active) void load();
+    return () => { requests.current++; };
+  }, [db, userId, active, refresh]);
+  useEffect(() => {
+    setSearch(''); setTopic('all'); setExpandedKey(null); setMastered(false); setCardKey(null);
+    setRestoring(null); pendingRestore.current = null;
+  }, [db, userId]);
+  useEffect(() => { if (!active) setCardKey(null); }, [active]);
 
   const query = search.trim().toLocaleLowerCase();
-  const filtered = items.filter(item => {
+  const ownedItems = owner.current?.db === db && owner.current.userId === userId ? items : [];
+  const matching = ownedItems.filter(item => {
     const sources=item.sources.filter(s=>topic==='all'||s.topic===topic);
-    return sources.length>0&&(!query||[item.expression,item.meaning,...sources.flatMap(s=>[s.example,s.question,topicLabel(s.topic)])].some(text=>text.toLocaleLowerCase().includes(query)));
+    return sources.length>0&&(!query||[item.expression,item.meaning,...sources.flatMap(s=>[s.example,s.exampleKo??'',s.question,topicLabel(s.topic)])].some(text=>text.toLocaleLowerCase().includes(query)));
   });
+  const learning = matching.filter(item => !progress[item.key]?.mastered);
+  const filtered = mastered ? matching.filter(item => progress[item.key]?.mastered) : learning;
+  const current = matching.find(item => item.key === cardKey) ?? learning[0] ?? null;
+  const signature = JSON.stringify([userId, topic, query, direction, mode, current?.key, deal, active]);
+  if (exposure.current.signature !== signature) exposure.current = { signature, id: newVocabularyExposureId() };
+  const exposureId = exposure.current.id;
+  const rate = async (rating: VocabularyRating) => {
+    if (!current) return;
+    const saved = await saveVocabularyRating(db, userId, current.key, exposureId, rating);
+    if (scope.current.db !== db || scope.current.userId !== userId) throw Error('VOCABULARY_SCOPE_CHANGED');
+    if (scope.current.active && exposure.current.id === exposureId) setCardKey(current.key);
+    setProgress(saved);
+    // Keep the assessed card until the page turn chooses its successor.
+    ratedProgress.current = saved;
+  };
+  const ratedProgress = useRef(progress);
+  const next = () => {
+    setCardKey(pickVocabularyCard(matching, ratedProgress.current, current?.key)?.key ?? null);
+    setDeal(value => value + 1);
+  };
+  const showMastered = () => { setMastered(true); setMode('list'); };
+  const restore = async (item: VocabularyItem) => {
+    if (restoring) return;
+    if (!pendingRestore.current || pendingRestore.current.key !== item.key) pendingRestore.current = { key: item.key, id: newVocabularyExposureId() };
+    const pending = pendingRestore.current;
+    setRestoring(item.key);
+    try {
+      const saved = await saveVocabularyRating(db, userId, item.key, pending.id, 'restart');
+      if (scope.current.db === db && scope.current.userId === userId) { setProgress(saved); setError(false); pendingRestore.current = null; }
+    } catch { if (scope.current.db === db && scope.current.userId === userId) setError(true); }
+    finally { if (scope.current.db === db && scope.current.userId === userId) setRestoring(null); }
+  };
 
-  const availableTopics = [...new Set(items.flatMap(item => item.sources.map(s => s.topic)))];
+  const availableTopics = [...new Set(ownedItems.flatMap(item => item.sources.map(s => s.topic)))];
+  const masteredCount = ownedItems.filter(item => progress[item.key]?.mastered).length;
 
-  return (
-    <Screen>
-      <FlatList
-        data={filtered}
-        keyExtractor={item => item.key}
-        refreshing={loading}
-        onRefresh={() => void load()}
-        contentContainerStyle={[styles.listContent, { paddingHorizontal: gutter }]}
-        keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <Text style={styles.title}>단어장</Text>
-
-            <View style={styles.searchBox}>
+  const hasCard = mode === 'cards' && active && ownedItems.length > 0 && (matching.length > 0 || (!query && topic === 'all'));
+  const searchBox = <View style={styles.searchBox}>
               <Icon name="search" size={18} color={colors.muted} />
               <TextInput
                 value={search}
@@ -91,47 +147,175 @@ export function ExpressionsScreen({ db, userId, active, refresh, onOpenSource, s
                   <Icon name="x" size={18} color={colors.muted} />
                 </TouchableOpacity>
               ) : null}
-            </View>
-
-            {availableTopics.length > 0 ? (
-              <ChoiceRow
-                label="표현 주제"
-                value={topic}
-                onChange={setTopic}
-                options={[
+            </View>;
+  const topicFilters = availableTopics.length > 0 ? (
+              <ScrollView ref={topicScroll} horizontal onLayout={event => { topicViewport.current = event.nativeEvent.layout.width; }} showsHorizontalScrollIndicator={false} accessibilityLabel="표현 주제" testID="vocabulary-topic-scroll"
+                contentContainerStyle={styles.topics} keyboardShouldPersistTaps="handled">
+                {[
                   { value: 'all', label: '전체' },
                   ...availableTopics.map(id => ({ value: id, label: topicLabel(id) })),
-                ]}
-              />
-            ) : null}
+                ].map(option => <TouchableOpacity key={option.value} accessibilityRole="tab" accessibilityLabel={option.label}
+                  accessibilityState={{ selected: topic === option.value }}
+                  onLayout={event => { topicBounds.current[option.value] = event.nativeEvent.layout; }}
+                  onPress={() => {
+                    setTopic(option.value); setCardKey(null);
+                    const bounds = topicBounds.current[option.value];
+                    if (bounds) topicScroll.current?.scrollTo({ x: Math.max(0, bounds.x - (topicViewport.current - bounds.width) / 2), animated: true });
+                  }}
+                  style={[styles.topicButton, topic === option.value && styles.topicSelected]}>
+                  <Text style={[styles.topicText, topic === option.value && styles.topicSelectedText]}>{option.label}</Text>
+                </TouchableOpacity>)}
+              </ScrollView>
+            ) : null;
+  const directions = <View style={styles.directionRow}>
+    {(['english','korean'] as const).map(value => <TouchableOpacity key={value} accessibilityRole="tab"
+      accessibilityLabel={value === 'english' ? '영어 먼저' : '한글 먼저'} accessibilityState={{ selected: direction === value }}
+      testID={'vocabulary-direction-' + value} style={[styles.directionButton, direction === value && styles.segmentSelected]}
+      onPress={() => setDirection(value)}><Text style={[styles.segmentText, direction === value && styles.selectedText]}>
+        {value === 'english' ? '영어 먼저' : '한글 먼저'}</Text></TouchableOpacity>)}
+  </View>;
+  const masteredLink = <TouchableOpacity accessibilityRole="button" accessibilityLabel={mastered ? '공부할 표현 보기' : '외운 표현 보기'}
+    onPress={() => { closeOptions(); setMastered(value => !value); setMode('list'); }} style={styles.libraryLink} testID="vocabulary-mastered-toggle">
+    <Text style={styles.libraryLinkText}>{mastered ? '공부할 표현' : `외운 표현 ${masteredCount}`}</Text><Icon name="chevron-right" size={14} />
+  </TouchableOpacity>;
+  const notices = <>
+    {sourceError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" testID="vocabulary-source-error" style={ui.body}>{sourceError}</Text> : null}
+    {error ? <ActionButton label="단어장 다시 불러오기" onPress={() => void load()} /> : null}
+  </>;
+  const header = <View style={styles.header}>
+            <View style={styles.titleRow}>
+              <Text style={styles.title}>단어장</Text>
+              <View style={styles.titleActions}>
+              {mode === 'cards' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="단어장 검색 열기" testID="vocabulary-search-toggle"
+                onPress={() => { if (searchOpen) Keyboard.dismiss(); setSearchOpen(value => !value); }} style={styles.searchToggle}>
+                <Icon name="search" size={18} color={search ? colors.primary : colors.muted} />
+              </TouchableOpacity> : null}
+              <View style={styles.segment}>
+                {(['list','cards'] as const).map(value => <TouchableOpacity key={value} accessibilityRole="tab"
+                  accessibilityState={{ selected: mode === value }} accessibilityLabel={value === 'list' ? '목록' : '단어카드'}
+                  testID={'vocabulary-mode-' + value} onPress={() => { setMode(value); setSearchOpen(false); if (value === 'cards') { setMastered(false); setCardKey(null); } }}
+                  style={[styles.segmentButton, mode === value && styles.segmentSelected]}>
+                  {mode === 'list' ? <Icon name={value === 'list' ? 'list' : 'layers'} size={16} color={mode === value ? colors.ink : colors.muted} /> : null}
+                  <Text style={[styles.segmentText, mode === value && styles.selectedText]}>{value === 'list' ? '목록' : '카드'}</Text>
+                </TouchableOpacity>)}
+              </View>
+              </View>
+            </View>
 
-            {sourceError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" testID="vocabulary-source-error" style={ui.body}>{sourceError}</Text> : null}
-            {error ? <ActionButton label="단어장 다시 불러오기" onPress={() => void load()} /> : null}
-          </View>
-        }
-        ListEmptyComponent={
-          !loading && !error ? (
+
+    {mode === 'list' || searchOpen ? searchBox : null}
+    {topicFilters}
+    <View style={styles.libraryRow}>
+      {mode === 'cards' ? directions : <Text style={styles.libraryText}>{mastered ? `외운 표현 ${filtered.length}개` : `공부할 표현 ${learning.length}개`}</Text>}
+      {masteredLink}
+    </View>
+    {notices}
+  </View>;
+  const compactHeader = <View style={styles.compactHeader} testID="vocabulary-compact-header">
+    <View style={styles.compactToolbar}>
+      <TouchableOpacity testID="vocabulary-mode-list" accessibilityRole="button" accessibilityLabel="단어장 목록으로 돌아가기"
+        onPress={() => setMode('list')} style={styles.compactIcon}><Icon name="list" size={22} /></TouchableOpacity>
+      <TouchableOpacity testID="vocabulary-filter-toggle" accessibilityRole="button" accessibilityLabel="주제 및 카드 설정 열기"
+        onPress={() => setOptionsOpen(true)} style={styles.compactTopic}>
+        <Text numberOfLines={1} style={styles.compactTopicText}>{topic === 'all' ? '전체 주제' : topicLabel(topic)}</Text>
+        {query ? <Icon name="search" size={16} /> : null}<Icon name="chevron-down" size={16} />
+      </TouchableOpacity>
+      <TouchableOpacity testID="vocabulary-options-toggle" accessibilityRole="button" accessibilityLabel={'카드 설정, ' + (direction === 'english' ? '영어 먼저' : '한글 먼저')}
+        onPress={() => setOptionsOpen(true)} style={styles.compactIcon}><Icon name="sliders" size={22} /></TouchableOpacity>
+    </View>
+    {notices}
+  </View>;
+  const empty = (
+          !loading && !error && (mode === 'list' || matching.length === 0) ? (
             <View style={styles.emptyCard}>
               <Text style={styles.emptyTitle}>
-                {items.length ? '검색 결과가 없어요.' : '저장된 표현이 아직 없어요.'}
+                {mastered ? '외운 표현이 아직 없어요.' : !ownedItems.length ? '저장된 표현이 아직 없어요.' : matching.length && !learning.length ? '모두 외웠어요.' : '검색 결과가 없어요.'}
               </Text>
               <Text style={styles.emptySubtitle}>
-                {items.length
+                {ownedItems.length
                   ? '다른 검색어나 주제를 선택해 보세요.'
                   : '답변에 나온 표현이 여기에 모여요.'}
               </Text>
             </View>
           ) : null
-        }
-        extraData={expandedKey}
-        renderItem={({ item }) => <VocabularyRow item={item} topic={topic} expanded={expandedKey === item.key}
-          onToggle={() => setExpandedKey(previous => previous === item.key ? null : item.key)} onOpenSource={onOpenSource} />}
-      />
-    </Screen>
-  );
+        );
+  return <Screen onLayout={event => setAvailableHeight(Math.round(event.nativeEvent.layout.height))}>
+    {mode === 'cards' ? <View style={[styles.cardScreen, { paddingHorizontal: gutter }]} testID="vocabulary-card-screen">
+      {compactCards ? compactHeader : header}
+      {hasCard ? <VocabularyCard key={JSON.stringify([userId,topic,query,direction,active])} item={current} progress={current ? progress[current.key] : undefined}
+        topic={topic} direction={direction} compact={compactCards} exposureId={exposureId} onRate={rate} onNext={next} onShowMastered={showMastered} /> : empty}
+    </View> : <FlatList
+        data={filtered}
+        keyExtractor={item => item.key}
+        refreshing={loading}
+        onRefresh={() => void load()}
+        contentContainerStyle={[styles.listContent, { paddingHorizontal: gutter }]}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        extraData={[expandedKey, progress, mastered]}
+        renderItem={({ item }) => <View>
+          <VocabularyRow item={item} topic={topic} expanded={expandedKey === item.key}
+            onToggle={() => setExpandedKey(previous => previous === item.key ? null : item.key)} onOpenSource={onOpenSource} />
+          {progress[item.key] ? <View style={styles.rowProgress}><VocabularyCounts progress={progress[item.key]} /></View> : null}
+          {mastered ? <ActionButton label="다시 공부하기" testID="vocabulary-restart" variant="quiet" busy={restoring === item.key}
+            disabled={restoring !== null} onPress={() => void restore(item)} /> : null}
+        </View>}
+      />}
+    {compactCards && optionsOpen ? <Modal visible animationType="slide" onRequestClose={closeOptions}>
+      <SafeWindow>
+        <View style={[styles.optionsScreen, { paddingHorizontal: gutter }]} testID="vocabulary-options">
+          <View style={styles.optionsTitleRow}>
+            <Text accessibilityRole="header" style={styles.optionsTitle}>카드 설정</Text>
+            <TouchableOpacity testID="vocabulary-options-close" accessibilityRole="button" accessibilityLabel="카드 설정 닫기" onPress={closeOptions} style={styles.compactIcon}>
+              <Icon name="x" size={22} />
+            </TouchableOpacity>
+          </View>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.optionsContent}>
+            {searchBox}
+            <Text style={styles.optionLabel}>주제</Text>
+            {topicFilters}
+            <Text style={styles.optionLabel}>문제 언어</Text>
+            {directions}
+            {masteredLink}
+          </ScrollView>
+          <ActionButton testID="vocabulary-options-done" label="공부 계속하기" onPress={closeOptions} />
+        </View>
+      </SafeWindow>
+    </Modal> : null}
+    </Screen>;
 }
 
 const styles = StyleSheet.create({
+  compactHeader: { gap: space.xs, marginBottom: space.sm },
+  compactToolbar: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  compactIcon: { minWidth: 44, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  compactTopic: { flex: 1, minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs },
+  compactTopicText: { ...type.subheading, color: colors.ink, flexShrink: 1 },
+  optionsScreen: { flex: 1, paddingTop: space.sm, paddingBottom: space.lg, gap: space.md },
+  optionsTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  optionsTitle: { ...type.heading, color: colors.ink, flexShrink: 1 },
+  optionsContent: { gap: space.md, paddingBottom: space.xl },
+  optionLabel: { ...type.small, color: colors.inkSubtle },
+  cardScreen: { flex: 1, minHeight: 0, paddingTop: space.xs, paddingBottom: space.sm },
+  titleActions: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  searchToggle: { width: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  segment: { flexDirection: 'row', backgroundColor: colors.soft, padding: 3, borderRadius: radius.md },
+  segmentButton: { minHeight: 40, paddingHorizontal: space.sm, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.sm },
+  segmentSelected: { backgroundColor: colors.surface },
+  segmentText: { ...type.small, color: colors.muted }, selectedText: { color: colors.ink, fontWeight: '600' },
+  topics: { flexDirection: 'row', gap: space.sm, paddingVertical: space.xs, paddingRight: space.xl },
+  topicButton: { minHeight: 44, paddingHorizontal: space.lg, paddingVertical: 9, justifyContent: 'center', borderRadius: radius.full,
+    borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  topicSelected: { backgroundColor: '#E8F3EE', borderColor: '#197354' },
+  topicText: { ...type.small, color: colors.muted }, topicSelectedText: { color: '#17674D', fontWeight: '700' },
+  libraryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
+  libraryText: { ...type.caption }, libraryLink: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2 },
+  libraryLinkText: { ...type.caption, color: colors.inkSubtle },
+  directionRow: { flexDirection: 'row', alignSelf: 'flex-start', backgroundColor: colors.soft, borderRadius: radius.md, padding: 3 },
+  directionButton: { minHeight: 40, paddingHorizontal: space.sm, justifyContent: 'center', borderRadius: radius.sm },
+  rowProgress: { paddingVertical: space.sm },
   listContent: {
     paddingTop: space.md,
     paddingBottom: space.xxxl,
