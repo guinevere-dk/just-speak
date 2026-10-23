@@ -1,3 +1,9 @@
+## 내부79 서베이 서버 수정 배포 완료 — 2026-10-23
+
+사용자가 귀니비어's workspace 사용을 확인해 기존 just-speak-account-verification(srv-db9j7ndg1s2s738ts8mg)에 준비된 d7236a051580eb412d1fec527070115978904ce3를 push·배포했다. Build Command의 커밋 고정값만3ac9411→d7236a0으로 변경했으며 AutoDeploy Off·기존 인스턴스/디스크·비밀값·중요 업데이트 기준78/notifyAll=true를 유지했다. Render dep-dbdaklt9fdbs73af1itg가09:29:46 KST Live이고 실제 배포 로그의 artifact_runtime_ok/Node24.21.0/원본cc5331c와 /health200·/readiness200·공개 업데이트 정책200을 확인했다.
+
+서버는 일반200문항과 서베이150문항을 포함한 PRACTICE_CATALOG를 질문 정체성 검증에 사용하고 당시 연습 목표도 처리한다. 실제 생성된350개 질문 파싱·변조 차단과 패키지 무결성은 오프라인 검증을 따르며, 이번 배포 확인을 위해 실제 유료 AI를 호출하지 않았다. 내부테스트1.1.0(79)은 사용자가 출시했고 이미 테스터에게 제공 중이다. 아래의 서버 작업공간 확인/배포 대기 기록은 이 완료 기록으로 대체한다. Alpha·추가 앱 빌드·새 자원·개인 기기/DB/녹음 초기화는 없다. 증거: 대화 작업공간 artifacts/final-review-20261023/{server-release-result.json,server-public-checks.json,server-live.png,validation-summary.json}.
+
 ## 내부79 사용자 직접 출시 확인 — 2026-10-23
 
 사용자가 직접 출시를 완료했고 Play Console 내부 트랙 release51에서 매일 오픽1.1.0(79)이 내부 테스터에게 제공됨(게시일10월23일오전8:58)으로 확인됐다. 앱 출시 상태는 아래 초안 기록을 대체한다. 서베이 gateway 수정본d7236a0은 아직 서버 배포 전이며 Render 작업공간 사용자 확인 대기는 유지한다. 검증 요약의 play.published=true와 internal-release.png에 반영했다.
