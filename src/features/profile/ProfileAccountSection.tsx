@@ -56,7 +56,7 @@ export function ProfileAccountSection({controller,state,mode='summary',loginRequ
       </View>
     </View>:<View style={styles.identity}>
       <View style={{flex:1,minWidth:0,gap:space.xs}}>
-        {account?<><View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:space.sm}}><Text testID="profile-account-display" style={[styles.name,{flexShrink:1}]}>{account.email||'로그인된 계정'}</Text><PracticeClassPicker/></View>
+        {account?<><View style={{flexDirection:'row',alignItems:'center',gap:space.sm}}><Text testID="profile-account-display" style={[styles.name,{flex:1,minWidth:0}]}>{account.email||'로그인된 계정'}</Text><PracticeClassPicker/></View>
           <Text testID="profile-account-method" style={styles.email}>{account.providers?.includes('google.com')?'Google로 연결됨':account.providers?.includes('password')?'이메일로 연결됨':'로그인됨'}</Text>
         </>:<ActionButton testID="profile-login-open" label="로그인" style={{alignSelf:'flex-end',minWidth:104,paddingHorizontal:space.xl,maxWidth:'100%'}} busy={busy} onPress={()=>{if(!lock.current){loginVisible.current=true;setLoginOpen(true);}}}/>}
       </View>

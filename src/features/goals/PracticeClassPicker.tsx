@@ -63,10 +63,10 @@ export function PracticeClassPicker() {
       accessibilityLabel={context.goal ? `${PRACTICE_CLASSES[context.goal.classId - 1].name}, 반 변경` : '연습 목표 선택'}
       accessibilityState={{ expanded: open, disabled: !context.ready }} disabled={!context.ready}
       onPress={() => { if(!context.ready||saveLock.current)return;visible.current=true;epoch.current++; offset.setValue(0); setIndex((context.goal?.classId ?? 1) - 1); setMessage(''); setOpen(true); }}
-      style={{ minWidth: 52, minHeight: 52, alignItems: 'center', justifyContent: 'center' }}>
-      <View accessible={false} style={{ width: 31, height: 37 }}>
-        <View style={[styles.miniCard, { transform: [{ translateX: 5 }, { translateY: -3 }, { rotate: '10deg' }], backgroundColor: colors.soft }]} />
-        <View style={[styles.miniCard, { alignItems: 'center', justifyContent: 'center' }]}><Text style={{ fontSize: 16, fontWeight: '700', color: colors.ink }}>{context.goal?.classId ?? '—'}</Text></View>
+      style={{ minWidth: 76, minHeight: 52, flexShrink: 0, marginLeft: 'auto', paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' }}>
+      <View accessible={false}>
+        <View style={[styles.miniCard, { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, transform: [{ translateX: 3 }, { rotate: '6deg' }], backgroundColor: colors.soft }]} />
+        <View style={[styles.miniCard, { minWidth: 64, minHeight: 38, paddingHorizontal: 8, paddingVertical: 6, alignItems: 'center', justifyContent: 'center' }]}><Text testID="practice-class-current" style={{ fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.ink }}>{context.goal ? PRACTICE_CLASSES[context.goal.classId - 1].name : '반 선택'}</Text></View>
       </View>
     </TouchableOpacity>
     <Modal visible={open} transparent animationType="none" onRequestClose={close} onShow={() => focus(title.current)} onDismiss={() => focus(trigger.current)}>
@@ -109,7 +109,7 @@ export function PracticeClassPicker() {
   </>;
 }
 const styles = {
-  miniCard: { position: 'absolute' as const, width: 27, height: 35, borderRadius: 6, borderWidth: 1, borderColor: colors.inkSubtle, backgroundColor: colors.surface },
+  miniCard: { borderRadius: 6, borderWidth: 1, borderColor: colors.inkSubtle, backgroundColor: colors.surface },
   nav: { minWidth: 48, minHeight: 48, alignItems: 'center' as const, justifyContent: 'center' as const },
   card: { borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.12, shadowRadius: 22, elevation: 8 },
   metric: { fontSize: 21, lineHeight: 28, fontWeight: '600' as const, letterSpacing: -0.6, color: colors.ink },

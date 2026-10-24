@@ -28,10 +28,18 @@ const id = (name: string) => nodes(tree).find(node => node.props?.testID === nam
 const open = () => { draw(); id('practice-class-open').props.onPress(); draw(); };
 beforeEach(() => { mockSlots = []; mockDeps = []; mockEffects = []; mockCursor = mockEffectCursor = 0; mockContext.goal = practiceGoal(2); mockContext.ready = mockContext.available = true; mockContext.save.mockReset().mockResolvedValue(undefined); });
 
+test.each([[1, '기초반'], [2, '초급반'], [3, '중급반'], [4, '고급반']] as const)('the profile shows the full selected class name for class %s', (classId, name) => {
+  mockContext.goal = practiceGoal(classId); draw();
+  expect(id('practice-class-current').props.children).toBe(name);
+  expect(id('practice-class-open').props.accessibilityLabel).toBe(`${name}, 반 변경`);
+});
+
 test('the deck opens on the saved class, shows three back cards, and browsing/closing never saves', () => {
   open(); expect(id('practice-class-name').props.children).toBe('초급반');
+  expect(id('practice-class-current').props.children).toBe('초급반');
   for (const depth of [1, 2, 3]) expect(id(`practice-class-back-${depth}`)).toBeDefined();
   id('practice-class-next').props.onPress(); draw(); expect(id('practice-class-name').props.children).toBe('중급반');
+  expect(id('practice-class-current').props.children).toBe('초급반');
   id('practice-class-close').props.onPress(); draw(); expect(id('practice-class-modal')).toBeUndefined();
   expect(mockContext.save).not.toHaveBeenCalled(); open(); expect(id('practice-class-name').props.children).toBe('초급반');
 });
@@ -63,6 +71,7 @@ test('a failed save keeps the selected preview for retry and background closes a
 });
 test('unselected goals stay unassigned; large text scrolls inside the card while its save action stays outside that scroll', () => {
   mockContext.goal = null; open(); expect(mockContext.save).not.toHaveBeenCalled();
+  expect(id('practice-class-current').props.children).toBe('반 선택');
   const scroll = nodes(tree).find(node => node.type === 'ScrollView');
   expect(scroll).toBeDefined(); expect(nodes(scroll).some(node => node.props?.testID === 'practice-class-save')).toBe(false);
   expect(nodes(id('practice-class-front')).some(node => node.props?.testID === 'practice-class-save')).toBe(true);
