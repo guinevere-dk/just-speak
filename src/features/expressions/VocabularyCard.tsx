@@ -76,7 +76,7 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
   const measureKey = JSON.stringify([exposureId, answer, face?.title, face?.example, width, fontScale, fitStep]);
   const hasExample = !!face?.example || !item;
   const textHeight = measured.key === measureKey && measured.title !== undefined && (!hasExample || measured.example !== undefined)
-    ? measured.title + (hasExample ? measured.example! + 12 : 0) : 0;
+    ? measured.title + (hasExample ? measured.example! + 8 : 0) : 0;
   const overflow = wordsHeight > 0 && textHeight > wordsHeight - 8;
   useEffect(() => {
     if (overflow && fitStep < 4) setFitStep(value => value + 1);
@@ -94,9 +94,9 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
       <ScrollView ref={live ? wordScroll : undefined} testID={live ? 'vocabulary-card-content' : undefined} scrollEnabled={live && scrollNeeded} showsVerticalScrollIndicator={live && scrollNeeded}
         contentContainerStyle={[styles.words, scrollNeeded && styles.overflowWords]} keyboardShouldPersistTaps="handled">
         <Text testID={live ? 'vocabulary-card-title' : undefined} onTextLayout={live ? event => recordHeight('title', event.nativeEvent.lines) : undefined}
-          style={[styles.expression, { fontSize: 26 - fitStep * 2, lineHeight: 34 - fitStep * 2 }]}>{face?.title ?? '모두 외웠어요'}</Text>
+          style={[styles.expression, { fontSize: 20 - fitStep / 2, lineHeight: 28 - fitStep / 2 }]}>{face?.title ?? '모두 외웠어요'}</Text>
         {hasExample ? <Text testID={live ? 'vocabulary-card-example' : undefined} onTextLayout={live ? event => recordHeight('example', event.nativeEvent.lines) : undefined}
-          style={[styles.example, { fontSize: 18 - fitStep, lineHeight: 26 - fitStep }]}>
+          style={[styles.example, { fontSize: 15 - fitStep / 4, lineHeight: 23 - fitStep / 4 }]}>
           {face?.example ?? '외운 표현에서 다시 공부할 수 있어요.'}</Text> : null}
       </ScrollView>
     </View>
@@ -168,21 +168,21 @@ export function VocabularyCard({ item, progress, topic, direction, compact = fal
 }
 
 const styles = StyleSheet.create({
-  book: { flex: 1, minHeight: 0, width: '100%', maxWidth: 560, alignSelf: 'center', gap: space.sm },
-  viewport: { flex: 1, minHeight: 0, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
+  book: { flex: 1, minHeight: 0, width: '100%', maxWidth: 440, alignSelf: 'center', gap: space.sm },
+  viewport: { width: '100%', aspectRatio: 2, maxHeight: 220, flexShrink: 1, minHeight: 0, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
   turningPage: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: colors.surface, backfaceVisibility: 'hidden' },
   cardTouch: { flex: 1, minHeight: 0, borderRadius: radius.lg, overflow: 'hidden' },
-  pageContent: { flex: 1, minHeight: 0, padding: space.lg, paddingBottom: 26, gap: space.sm },
-  compactPage: { padding: space.md, paddingBottom: 18, gap: 6 },
+  pageContent: { flex: 1, minHeight: 0, padding: 10, paddingBottom: 14, gap: 6 },
+  compactPage: { padding: 8, paddingBottom: 12, gap: 6 },
   counts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: 2 },
   countText: { ...type.caption, color: colors.muted },
   wordArea: { flex: 1, minHeight: 0 },
-  words: { flexGrow: 1, justifyContent: 'center', paddingVertical: 4, gap: 12 },
+  words: { flexGrow: 1, justifyContent: 'center', paddingVertical: 4, gap: 8 },
   overflowWords: { justifyContent: 'flex-start' },
   expression: { fontWeight: '700', color: colors.ink, textAlign: 'center' },
   example: { color: colors.inkSubtle, textAlign: 'center' },
   corner: { position: 'absolute', bottom: -1, right: -1, width: 0, height: 0,
-    borderTopWidth: 24, borderRightWidth: 24, borderTopColor: '#E4EBE6', borderRightColor: colors.canvas },
+    borderTopWidth: 16, borderRightWidth: 16, borderTopColor: '#E4EBE6', borderRightColor: colors.canvas },
   actionDock: { minHeight: 50 },
   actions: { flexDirection: 'row', gap: space.sm },
   action: { flex: 1, minWidth: 0 },

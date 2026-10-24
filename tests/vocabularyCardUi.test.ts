@@ -112,7 +112,7 @@ test('text measured before its viewport height still triggers fitting when layou
   find('vocabulary-card-title').props.onTextLayout({ nativeEvent: { lines: [{ height: 100 }] } });
   find('vocabulary-card-example').props.onTextLayout({ nativeEvent: { lines: [{ height: 180 }] } }); render();
   find('vocabulary-word-area').props.onLayout({ nativeEvent: { layout: { height: 140 } } }); render(); render();
-  expect(find('vocabulary-card-title').props.style[1].fontSize).toBe(24);
+  expect(find('vocabulary-card-title').props.style[1].fontSize).toBe(19.5);
 });
 
 test('exceptionally long content scrolls only at the readable minimum and resets for the next question', async () => {
