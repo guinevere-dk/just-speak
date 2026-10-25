@@ -1,0 +1,50 @@
+import {randomUUID} from 'crypto';
+import {vaultFixture,accountA} from './fixture';
+import {AccountExperience} from '../../src/accounts/accountExperience';
+import {CREDIT_PACKS} from '../../src/commerce/billing/creditPacks';
+import {ACCOUNT_SERVICE_VERSION} from '../../src/config/accountService';
+import {ACCOUNT_AGE_POLICY_VERSION} from '../../src/config/accountAge';
+import {syntheticSubscriptionSale} from '../helpers/subscriptionLegalFixture';
+import {activateGatewaySession} from '../../src/accounts/gatewaySession';
+let f:Awaited<ReturnType<typeof vaultFixture>>,experience:AccountExperience,store:any,fetcher:jest.Mock;
+let free:number,paid:number,failed:boolean,now:number;
+const json=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status});
+beforeEach(async()=>{
+  f=await vaultFixture();const guest=await f.storage.registry.guest(),vault=await f.coordinator.login(accountA,{kind:'separate',expectedGuestProfileId:guest.profileId,expectedRevision:guest.revision,expectedRecordCount:await f.storage.registry.guestRecordCount()});
+  now=Date.now();free=1;paid=0;failed=false;
+  const principal={account:{kind:'signed_in',identity:{...accountA,provider:'firebase',accountId:'synthetic-credit-account'},session:{accountId:'synthetic-credit-account',sessionId:'synthetic-credit-session',expiresAtMs:now+900000,revoked:false}},obfuscatedAccountId:'b'.repeat(64)};
+  fetcher=jest.fn(async(url:string,opts:RequestInit)=>{
+    const body=opts.body?JSON.parse(opts.body as string):null;
+    if(url.endsWith('/challenge'))return json({requestId:body.request_id,revision:0,installSessionId:'synthetic-install'});
+    if(url.endsWith('/session'))return json({requestId:body.request_id,sessionToken:'vas_'+'b'.repeat(43),principal});
+    if(url.endsWith('/service/status'))return json({version:ACCOUNT_SERVICE_VERSION,accepted:true,acceptedAtMs:now-1000,researchRequired:false,ageDeclaration:{band:'19_plus',guardianPermission:false,assurance:'self_declared',policyVersion:ACCOUNT_AGE_POLICY_VERSION,recordedAtMs:now-1000}});
+    if(url.endsWith('/billing/allowance'))return failed?json({error_code:'BILLING_UNAVAILABLE'},503):json({model:'credit-packs',plan:paid?'paid':'free',total:3+paid,remaining:free+paid,freeRemaining:free,purchasedRemaining:paid,reserved:0,available:free+paid,refundDebt:0,exhausted:free+paid===0,renewsAtMs:now+86400000});
+    if(url.endsWith('/billing/status'))return json({model:'credit-packs',available:true,obfuscatedAccountId:'b'.repeat(64),products:CREDIT_PACKS.map(p=>({productId:p.productId})),purchases:[]});
+    if(url.endsWith('/logout'))return json({status:'signed_out'});
+    throw Error('UNEXPECTED_SYNTHETIC_REQUEST');
+  });
+  store={getCreditPackOffers:jest.fn(async()=>CREDIT_PACKS.map(p=>({...p,purchaseOptionId:'buy',offerToken:'synthetic-'+p.credits,formattedPrice:p.priceKrw.toLocaleString('ko-KR')+'원'}))),queryCreditPacks:jest.fn(async()=>[]),purchaseCreditPack:jest.fn(async()=>{throw Error('PURCHASE_CANCELED');}),cancelPendingPurchase:jest.fn(),subscribe:jest.fn(()=>({remove:jest.fn()}))};
+  experience=new AccountExperience(vault,{...accountA,email:null,emailVerified:true,providers:['google.com']},async()=>'synthetic-id-token',{endpoint:{baseUrl:'https://fixture.invalid/',getInstallToken:async()=>'jmb_'+'a'.repeat(43),newRequestId:()=>'areq_'+randomUUID(),fetch:fetcher,now:()=>now},billingModel:'credit-packs',billingEnabled:true,aiEnabled:true,deferBillingUntilRequested:true,saleReadiness:syntheticSubscriptionSale,createCreditStore:()=>store});
+});
+afterEach(()=>{experience.dispose();activateGatewaySession(null);f.close();});
+test('startup and refresh display current durable free and purchased balances without involving Play catalog or restore',async()=>{
+  await experience.connect();expect(experience.snapshot()).toMatchObject({phase:'ready',allowance:{model:'credit-packs',remaining:1},creditBilling:null});
+  free=2;paid=5;await experience.refresh();expect(experience.snapshot()).toMatchObject({phase:'ready',allowance:{remaining:7,freeRemaining:2,purchasedRemaining:5}});
+  expect(store.getCreditPackOffers).not.toHaveBeenCalled();expect(store.queryCreditPacks).not.toHaveBeenCalled();expect(store.purchaseCreditPack).not.toHaveBeenCalled();
+});
+test('a store outage after opening checkout cannot block a fresh balance read or turn it into an unverified value',async()=>{
+  await experience.connect();await experience.loadBilling();expect(experience.snapshot().purchaseReady).toBe(true);
+  store.getCreditPackOffers.mockRejectedValue(Error('SYNTHETIC_STORE_OFFLINE'));store.queryCreditPacks.mockRejectedValue(Error('SYNTHETIC_STORE_OFFLINE'));
+  const calls=store.getCreditPackOffers.mock.calls.length;free=0;paid=15;await experience.refresh();
+  expect(experience.snapshot()).toMatchObject({phase:'ready',error:false,allowance:{remaining:15,purchasedRemaining:15}});expect(store.getCreditPackOffers).toHaveBeenCalledTimes(calls);
+});
+test('failed balance reads remain explicit and a manual refresh recovers the account without inventing a zero balance',async()=>{
+  await experience.connect();failed=true;await expect(experience.refresh()).rejects.toThrow();expect(experience.snapshot()).toMatchObject({phase:'error',allowance:null});
+  failed=false;free=0;paid=30;await experience.refresh();expect(experience.snapshot()).toMatchObject({phase:'ready',error:false,allowance:{remaining:30}});
+  expect(fetcher.mock.calls.filter(([u])=>u.endsWith('/account/session'))).toHaveLength(2);
+});
+test('canceling Google checkout preserves the separately verified balance and does not mark account connection failed',async()=>{
+  await experience.connect();await experience.loadBilling();const offer=experience.snapshot().creditBilling!.offers[0],ticket=experience.reviewCreditPurchase(offer);
+  await expect(experience.purchaseCreditPack(offer,ticket)).rejects.toThrow('PURCHASE_CANCELED');
+  expect(experience.snapshot()).toMatchObject({phase:'ready',error:false,message:'결제를 취소했어요.',allowance:{remaining:1}});expect(store.purchaseCreditPack).toHaveBeenCalledTimes(1);
+});

@@ -63,7 +63,11 @@ export class AccountExperience {
     this.#assert();if(this.#pending)return this.#pending.kind===kind?this.#pending.work:Promise.reject(Error('ACCOUNT_OPERATION_BUSY'));
     // Defer the action until the operation ticket is published, fencing double taps.
     let failed=false,message:string|null=null;
-    const work=Promise.resolve().then(()=>{this.#assert();return action();}).catch(error=>{failed=!(error instanceof PurchasePreflightError||((error as {code?:string})?.code==='ACCOUNT_ALLOWANCE_EXHAUSTED'&&this.connection.snapshot().allowance?.exhausted));message=accountExperienceErrorCopy(error);throw error;}).finally(()=>{
+    const work=Promise.resolve().then(()=>{this.#assert();return action();}).catch(error=>{
+      const code=(error as {code?:string})?.code??(error instanceof Error?error.message:'');
+      const canceledCreditCheckout=this.config.billingModel==='credit-packs'&&kind==='purchase'&&code==='PURCHASE_CANCELED'&&this.connection.snapshot().phase==='ready';
+      failed=!(error instanceof PurchasePreflightError||canceledCreditCheckout||(code==='ACCOUNT_ALLOWANCE_EXHAUSTED'&&this.connection.snapshot().allowance?.exhausted));message=accountExperienceErrorCopy(error);throw error;
+    }).finally(()=>{
       if(this.#pending?.work===work){if(!failed&&kind!=='billing'&&this.connection.snapshot().phase==='ready')this.#lastStatusAt=(this.config.endpoint.now??Date.now)();this.#pending=null;this.#update(failed,message);}
     });
     this.#pending={kind,work};this.#update();return work;
@@ -109,7 +113,7 @@ export class AccountExperience {
     this.#deletionRequest=work;return work;
   }
   async #tryLoadBilling(){
-    if(this.config.deferBillingUntilRequested&&!this.#billingRequested&&this.config.billingModel!=='credit-packs')return;
+    if(this.config.deferBillingUntilRequested&&!this.#billingRequested)return;
     try{await this.#loadBilling(this.config.billingModel==='credit-packs');this.#billingError=false;}catch{this.#billingView=null;this.#creditView=null;this.#billingError=true;}
   }
   /** Store catalog/receipts are only needed in the subscription sheet. Startup
@@ -119,13 +123,13 @@ export class AccountExperience {
     this.#billingRequested=true;await this.#tryLoadBilling();
   });}
   connect(){this.cancelPurchaseReview();return this.#run('connect',async()=>{await this.connection.connect();await this.#tryLoadBilling();});}
-  refresh(){this.cancelPurchaseReview();return this.#run('refresh',async()=>{await this.connection.refresh();await this.#tryLoadBilling();});}
+  refresh(){this.cancelPurchaseReview();return this.#run('refresh',async()=>{await this.connection.refresh();if(this.config.billingModel!=='credit-packs')await this.#tryLoadBilling();});}
   /** Foreground is a cheap status read, never a Play purchase restore. Recent
    * results and active feedback/checkout are left alone; failures do not loop. */
   resume(){
     this.#assert();if(this.#pending||this.#review||this.#creditReview||this.connection.snapshot().phase!=='ready')return Promise.resolve();
     const now=(this.config.endpoint.now??Date.now)();if(this.#lastStatusAt!==null&&now>=this.#lastStatusAt&&now-this.#lastStatusAt<60000)return Promise.resolve();
-    return this.#run('resume',async()=>{await this.connection.refresh();if(this.config.billingModel==='credit-packs')await this.#tryLoadBilling();});
+    return this.#run('resume',async()=>{await this.connection.refresh();});
   }
   /** Administrative reads share the account operation slot, including any
    * expired-session renewal. Their failure cannot revoke feedback readiness or
