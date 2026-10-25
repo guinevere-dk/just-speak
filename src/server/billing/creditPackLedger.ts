@@ -26,7 +26,7 @@ const validId=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_:-]{1,1
 export class SqliteCreditPackLedger {
   readonly model='credit-packs' as const;
   private readonly db:Database.Database;private readonly key:Buffer;
-  constructor(path:string,rootPath:string,encryptionKey:Buffer,private readonly now:()=>number=Date.now,private readonly legacy?:SqliteAllowanceLedger){
+  constructor(path:string,rootPath:string,encryptionKey:Buffer,private readonly now:()=>number=Date.now,private readonly legacy?:SqliteAllowanceLedger,private readonly allowExpiredPaidHistory=false){
     const root=resolve(rootPath),file=resolve(path);
     const privateMode=(s:Stats)=>process.platform!=='win32'&&((s.mode&0o077)!==0||typeof process.getuid==='function'&&s.uid!==process.getuid());
     const unsafe=(p:string)=>{try{const s=lstatSync(p);return !s.isFile()||s.isSymbolicLink()||s.nlink!==1||privateMode(s);}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;return false;}};
@@ -53,7 +53,7 @@ export class SqliteCreditPackLedger {
   private encryptParts(cipher:CipherGCM,token:string){const body=Buffer.concat([cipher.update(token,'utf8'),cipher.final()]);return [cipher.getAuthTag(),body];}
   private decrypt(r:Purchase){try{const d=createDecipheriv('aes-256-gcm',this.key,r.encrypted_token.subarray(0,12));d.setAAD(Buffer.from(JSON.stringify([r.purchase_ref,r.account_id])));d.setAuthTag(r.encrypted_token.subarray(12,28));return Buffer.concat([d.update(r.encrypted_token.subarray(28)),d.final()]).toString('utf8');}catch{throw Error('BILLING_STORAGE_UNAVAILABLE');}}
   enroll(p:BillingPrincipal){const account=this.account(p);if(this.db.prepare('SELECT 1 FROM credit_accounts WHERE account_id=?').get(account))return;
-    const source=this.legacy?.creditMigration(p);
+    const source=this.legacy?.creditMigration(p,this.allowExpiredPaidHistory);
     this.db.transaction(()=>{if(this.db.prepare('SELECT 1 FROM credit_accounts WHERE account_id=?').get(account))return;
       this.db.prepare('INSERT INTO credit_accounts VALUES(?,?,0)').run(account,source?.enrolledAtMs??this.time());
       for(const j of source?.jobs??[])this.db.prepare('INSERT INTO credit_jobs VALUES(?,?,?,?,?,?,?,?,?)').run(account,j.job_id,j.period_id,null,j.fingerprint,0,j.state,j.result_id,j.result_sha256);

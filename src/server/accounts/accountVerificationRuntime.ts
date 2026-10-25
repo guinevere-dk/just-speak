@@ -75,7 +75,7 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    const publisher=new GooglePlayPublisher(async()=>{const token=await access.getAccessToken();if(!token)throw Error('PLAY_AUTH_UNAVAILABLE');return token;});
    let creditPacks:import('../billing/creditPackService').CreditPackDependencies|undefined;
    if(env.VERORY_BILLING_MODEL==='credit-packs'){
-    const ledger=new SqliteCreditPackLedger(join(config.root,'credit-packs.sqlite'),config.root,subscriptionKey!,Date.now,allowances);opened.push(ledger);
+    const ledger=new SqliteCreditPackLedger(join(config.root,'credit-packs.sqlite'),config.root,subscriptionKey!,Date.now,allowances,env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION==='1');opened.push(ledger);
     creditPacks={ledger,publisher,salesEnabled:env.VERORY_CREDIT_PACK_SALES_ENABLED==='1',allowTestPurchases:true};
    }
    const sales=env.VERORY_SUBSCRIPTION_SALES_ENABLED==='1'?new SubscriptionSales(join(config.root,'subscription-sales.sqlite'),config.root,subscriptionKey!):undefined;if(sales)opened.push(sales);

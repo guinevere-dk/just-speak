@@ -19,6 +19,8 @@ export function readAccountVerificationConfig(env:Readonly<Record<string,string|
  if(env.VERORY_CREDIT_PACK_SALES_ENABLED!==undefined&&!['0','1'].includes(env.VERORY_CREDIT_PACK_SALES_ENABLED))fail();
  if(env.VERORY_CREDIT_PACK_SALES_ENABLED==='1'&&(!packs||phase==='bootstrap'))fail();
  if(packs&&env.VERORY_SUBSCRIPTION_SALES_ENABLED==='1')fail();
+ if(env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION!==undefined&&!['0','1'].includes(env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION))fail();
+ if(env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION==='1'&&(!packs||phase==='bootstrap'))fail();
  const stagedSecrets=env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED==='1';
  if(env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED!==undefined&&!['0','1'].includes(env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED))fail();
  if(stagedSecrets&&(!['billing-only','ai-approved'].includes(phase)||env.RENDER!=='true'||env.GOOGLE_APPLICATION_CREDENTIALS!==VERIFICATION_SECRET_PATHS.auth||env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE!==VERIFICATION_SECRET_PATHS.publisher||env.VERORY_SUBSCRIPTION_KEY_FILE!==VERIFICATION_SECRET_PATHS.subscription))fail();

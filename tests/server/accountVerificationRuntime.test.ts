@@ -21,6 +21,8 @@ test('billing-only runtime config is inert, exact opt-in, independent of LIVE an
  {VERORY_RTDN_PUSH_EMAIL:env.VERORY_PLAY_PUBLISHER_EMAIL},{BETA_GLOBAL_CONCURRENCY:'1'},{BETA_MAX_AUDIO_BYTES:'999999999'}])expect(()=>readAccountVerificationConfig({...env,...change})).toThrow('VERIFICATION_CONFIGURATION_INVALID');
 });
 test('credit packs require explicit model and sale selection and cannot enable old subscription sales simultaneously',()=>{
+ expect(readAccountVerificationConfig({...env,VERORY_BILLING_MODEL:'credit-packs',VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION:'1'}).phase).toBe('billing-only');
+ for(const change of [{VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION:'1'},{VERORY_BILLING_MODEL:'credit-packs',VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION:'yes'}])expect(()=>readAccountVerificationConfig({...env,...change})).toThrow('VERIFICATION_CONFIGURATION_INVALID');
  expect(readAccountVerificationConfig({...env,VERORY_BILLING_MODEL:'credit-packs',VERORY_CREDIT_PACK_SALES_ENABLED:'0'}).phase).toBe('billing-only');
  for(const change of [{VERORY_BILLING_MODEL:'unknown'},{VERORY_CREDIT_PACK_SALES_ENABLED:'1'},{VERORY_BILLING_MODEL:'credit-packs',VERORY_CREDIT_PACK_SALES_ENABLED:'yes'},{VERORY_BILLING_MODEL:'credit-packs',VERORY_SUBSCRIPTION_SALES_ENABLED:'1'}])expect(()=>readAccountVerificationConfig({...env,...change})).toThrow('VERIFICATION_CONFIGURATION_INVALID');
 });

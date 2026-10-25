@@ -60,6 +60,20 @@ test('refund before verification leaves a durable tombstone; out of order callba
 test('refund worker confirms Voided API data, including consumed purchases missing from device inventory',async()=>{
   await server.verify(auth,token);publisher.listVoidedPurchases.mockResolvedValue({voidedPurchases:[{purchaseToken:token,voidedTimeMillis:String(now)}]});const worker=new CreditPackLifecycleProcessor({ledger,publisher,salesEnabled:false,allowTestPurchases:false,now:()=>now});await worker.process({kind:'voided',token,orderId:'GPA.synthetic-order',productType:2});expect(ledger.status(p()).purchasedRemaining).toBe(0);
 });
+test('reviewed expired legacy migration preserves jobs without granting expired credits and fences unresolved paid work',()=>{
+  const legacy=new SqliteAllowanceLedger(join(root,'allowances.sqlite'),root,()=>now);opened.push(legacy);
+  const setup=(id:string,ref:string)=>{const owner=p(id);legacy.enroll(owner);legacy.reconcilePaid(owner,{purchaseRef:'play_'+ref.repeat(64),productId:'legacy',basePlanId:'monthly',state:'active',expiresAtMs:now+1000,verifiedAtMs:now,eligible:true,acknowledgementPending:false},'renewal');return owner;};
+  const finished=setup('expired-finished','b'),pending=setup('expired-pending','c');
+  legacy.reserve(finished,'paid-result',hash);legacy.complete(finished,'paid-result',receipt(91),hash);legacy.reserve(pending,'paid-uncertain',hash);
+  const reviewed=new SqliteCreditPackLedger(join(root,'credit-packs.sqlite'),root,key,()=>now,legacy,true);opened.push(reviewed);
+  expect(()=>reviewed.enroll(finished)).toThrow('BILLING_MIGRATION_REVIEW_REQUIRED');
+  now+=1001;expect(()=>open(legacy).enroll(p('expired-finished'))).toThrow('BILLING_MIGRATION_REVIEW_REQUIRED');
+  reviewed.enroll(p('expired-finished'));reviewed.enroll(p('expired-finished'));
+  expect(reviewed.status(p('expired-finished'))).toMatchObject({freeRemaining:3,purchasedRemaining:0,refundDebt:0});
+  expect(reviewed.reserve(p('expired-finished'),'paid-result',hash)).toMatchObject({kind:'replay',state:'committed',resultId:receipt(91)});
+  expect(()=>reviewed.enroll(p('expired-pending'))).toThrow('BILLING_MIGRATION_REVIEW_REQUIRED');
+  expect(legacy.jobInfo(p('expired-pending'),'paid-uncertain')?.state).toBe('reserved');
+});
 test('free history migrates once preserving anchor and existing jobs, while paid migration requires explicit review',()=>{
   const legacy=new SqliteAllowanceLedger(join(root,'allowances.sqlite'),root,()=>now);opened.push(legacy);const migrated=p('legacy-free');legacy.enroll(migrated);legacy.reserve(migrated,'old',hash);legacy.complete(migrated,'old',receipt(80),hash);
   const destination=open(legacy);destination.enroll(migrated);destination.enroll(migrated);expect(destination.status(migrated).freeRemaining).toBe(2);expect(destination.reserve(migrated,'old',hash)).toMatchObject({kind:'replay',state:'committed'});
