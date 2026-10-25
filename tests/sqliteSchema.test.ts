@@ -268,7 +268,10 @@ describe('SQLite Schema & Repository Integration Tests (Node / better-sqlite3)',
 
   test('T05: Same family different variant is accumulated in 1 note; different family creates separate note', async () => {
     const profile = await getOrCreateLocalProfile(db);
-    const families = await getQuestionFamilies(db);
+    const allFamilies = await getQuestionFamilies(db);
+    // This scenario requires two wordings, rather than whichever Family sorts first.
+    const firstFamily = allFamilies.find(family => family.id === 'fam_travel_desc')!;
+    const families = [firstFamily, allFamilies.find(family => family.id !== firstFamily.id)!];
     const variantsFam0 = await getQuestionVariantsByFamily(db, families[0].id);
     const variantsFam1 = await getQuestionVariantsByFamily(db, families[1].id);
 

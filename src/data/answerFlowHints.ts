@@ -1,4 +1,5 @@
 import { QUESTION_CATALOG } from './questions';
+import { REPORTED_QUESTIONS } from './questions/reported';
 import { getSurveyAnswerFlowHint } from './surveyQuestions';
 import type { QuestionVariant } from '../domain/types';
 
@@ -14,6 +15,7 @@ export interface AnswerFlowHint {
 
 // Explicit editorial sign-off for sharing or overriding each question's guide.
 export const HINT_REVIEWED_VARIANT_VERSIONS: Readonly<Record<string, number>> = {
+  ...Object.fromEntries(REPORTED_QUESTIONS.map(entry => [`var_${entry.key}_1`, 1])),
   "var_travel_desc_1": 1,
   "var_travel_desc_2": 1,
   "var_travel_unexpected_problem_1": 1,
@@ -219,6 +221,7 @@ export const HINT_REVIEWED_VARIANT_VERSIONS: Readonly<Record<string, number>> = 
 // Authored for each answer intent. These are optional thinking prompts, never
 // sample answers or an official exam rubric. Do not fall back by topic/type.
 export const ANSWER_FLOW_HINTS: Readonly<Record<string, AnswerFlowHint>> = {
+  ...Object.fromEntries(REPORTED_QUESTIONS.map(entry => [`fam_${entry.key}`, { focus: entry.meaning, steps: entry.steps }])),
   fam_travel_desc: {
     focus: '가본 여행지 한 곳의 모습과 기억에 남는 점을 이야기해 보세요.',
     steps: [

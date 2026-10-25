@@ -1,5 +1,6 @@
 import { BACKGROUND_GROUPS, InterestGroup, SURVEY_GROUPS, SURVEY_INVENTORY_VERSION } from '../data/opicSurveyOptions';
 import type { TopicPreferences } from './topicPreferences';
+import { reportedSurveyFamilyIds } from '../data/reportedSurveyQuestions';
 export type BackgroundKey = typeof BACKGROUND_GROUPS[number]['id'];
 export type SurveyAnswers = Record<BackgroundKey, string | null> & Record<InterestGroup, string[]>;
 export interface SurveyState {
@@ -47,7 +48,7 @@ export function surveyFamilyIds(answers: SurveyAnswers): string[] {
   if (answers.work && answers.work !== 'none') ids.push('fam_work_workday_routine');
   if (answers.student === 'yes') ids.push('fam_survey_student_yes');
   if (answers.course && answers.course !== 'long_ago') ids.push(`fam_survey_course_${answers.course}`);
-  return ids;
+  return [...new Set([...ids, ...reportedSurveyFamilyIds(answers)])];
 }
 export function surveyPreferences(answers: SurveyAnswers): TopicPreferences {
   assertSurveyAnswers(answers);

@@ -25,6 +25,7 @@ import { RecorderPanel } from '../../ui/RecorderPanel';
 import {AccountStatusHeader} from '../profile/AccountStatusHeader';
 import { createCostInvocationId } from '../../ai/contracts/costTrace';
 import { AnswerFlowHint } from './AnswerFlowHint';
+import { QuestionMetadata } from '../../ui/QuestionMetadata';
 import { usePracticeGoal } from '../goals/PracticeGoalContext';
 import { PracticeGoalLabel } from '../goals/PracticeGoalLabel';
 import type { PracticeGoal } from '../../domain/practiceGoal';
@@ -147,6 +148,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         {showAccountHeader?<AccountStatusHeader inset={false} identity={accountIdentity} allowance={displayedAllowance} remaining={displayedRemaining} onRequestLogin={onRequestLogin}/>:null}
 
         <View style={styles.questionCard}>
+          <QuestionMetadata family={family} variant={variant}/>
           <View style={styles.badgeRow}>
             <View style={styles.topicBadge}>
               <Text style={styles.topicBadgeText}>{family.title_ko || '오늘의 질문'}</Text>

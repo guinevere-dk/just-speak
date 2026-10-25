@@ -120,7 +120,7 @@ test('changing question chooses a different valid variant and meaning never chan
   expect(SEED_VARIANTS.some((variant) => variant.id === nextId)).toBe(true);
   expect(nextId).not.toBe(chosen.id);
   expect(meaningVisible).toBe(false);
-  expect(getNextQuestionId(chosen.id, SEED_VARIANTS)).toBe(nextId);
+  expect(getNextQuestionId(chosen.id, ACTIVE_QUESTION_VARIANTS, ACTIVE_QUESTION_FAMILIES)).toBe(nextId);
 });
 
 test('controlled selection survives Home remount after visiting Notes', () => {

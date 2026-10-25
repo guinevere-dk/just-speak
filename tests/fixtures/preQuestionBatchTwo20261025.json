@@ -1,0 +1,1538 @@
+[
+  {
+    "family": {
+      "id": "fam_hotels_country_description",
+      "title_ko": "우리나라 호텔의 모습",
+      "task_type": "description",
+      "answer_intent": "What are hotels in your country generally like? Describe their rooms and facilities.",
+      "topic": "hotels",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_hotels_country_description_1",
+      "prompt_en": "What are hotels in your country generally like? Describe their rooms and facilities.",
+      "meaning_ko": "우리나라 호텔은 대체로 어떤 모습인가요? 객실과 시설을 설명해 주세요.",
+      "answer_task": "What are hotels in your country generally like? Describe their rooms and facilities.",
+      "family_id": "fam_hotels_country_description",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "우리나라 호텔은 대체로 어떤 모습인가요? 객실과 시설을 설명해 주세요.",
+      "steps": [
+        [
+          "호텔 떠올리기",
+          "알고 있는 호텔의 규모는 어떤가요?"
+        ],
+        [
+          "객실",
+          "방 안에는 무엇이 있나요?"
+        ],
+        [
+          "시설",
+          "객실 밖에는 어떤 시설이 있나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "영포자의 오픽 학습 과정과 시험 후기",
+      "url": "https://eveningdev.tistory.com/245",
+      "published": "2025-01-09",
+      "kind": "candidate_recollection",
+      "locator": "시험 후기: 두 번의 시험 문제 구성",
+      "note": "재활용 설명과 호텔 묘사·일과·경험을 회상한 개인 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_hotels_stay_routine",
+      "title_ko": "호텔에 머무는 동안의 일과",
+      "task_type": "routine",
+      "answer_intent": "Walk me through what you usually do during a hotel stay, from arrival until departure.",
+      "topic": "hotels",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_hotels_stay_routine_1",
+      "prompt_en": "Walk me through what you usually do during a hotel stay, from arrival until departure.",
+      "meaning_ko": "호텔에 도착해서 떠날 때까지 보통 무엇을 하는지 순서대로 이야기해 주세요.",
+      "answer_task": "Walk me through what you usually do during a hotel stay, from arrival until departure.",
+      "family_id": "fam_hotels_stay_routine",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "호텔에 도착해서 떠날 때까지 보통 무엇을 하는지 순서대로 이야기해 주세요.",
+      "steps": [
+        [
+          "도착",
+          "체크인하고 처음 무엇을 하나요?"
+        ],
+        [
+          "머무는 동안",
+          "방이나 공용 공간에서 어떻게 시간을 보내나요?"
+        ],
+        [
+          "떠나기",
+          "체크아웃하기 전에 무엇을 하나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "영포자의 오픽 학습 과정과 시험 후기",
+      "url": "https://eveningdev.tistory.com/245",
+      "published": "2025-01-09",
+      "kind": "candidate_recollection",
+      "locator": "시험 후기: 두 번의 시험 문제 구성",
+      "note": "재활용 설명과 호텔 묘사·일과·경험을 회상한 개인 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_hotels_stay_memory",
+      "title_ko": "호텔에서 있었던 특별한 일",
+      "task_type": "experience",
+      "answer_intent": "Recall a memorable incident during a hotel stay. Explain the situation, what happened, and how the stay ended.",
+      "topic": "hotels",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_hotels_stay_memory_1",
+      "prompt_en": "Recall a memorable incident during a hotel stay. Explain the situation, what happened, and how the stay ended.",
+      "meaning_ko": "호텔에 머물 때 있었던 기억에 남는 일을 떠올려 주세요. 상황과 사건, 마무리를 설명해 주세요.",
+      "answer_task": "Recall a memorable incident during a hotel stay. Explain the situation, what happened, and how the stay ended.",
+      "family_id": "fam_hotels_stay_memory",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "호텔에 머물 때 있었던 기억에 남는 일을 떠올려 주세요. 상황과 사건, 마무리를 설명해 주세요.",
+      "steps": [
+        [
+          "언제·어디서",
+          "어떤 이유로 그 호텔에 머물렀나요?"
+        ],
+        [
+          "벌어진 일",
+          "평소와 달랐던 일은 무엇인가요?"
+        ],
+        [
+          "마무리",
+          "그 일 이후 숙박은 어떻게 끝났나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "영포자의 오픽 학습 과정과 시험 후기",
+      "url": "https://eveningdev.tistory.com/245",
+      "published": "2025-01-09",
+      "kind": "candidate_recollection",
+      "locator": "시험 후기: 두 번의 시험 문제 구성",
+      "note": "재활용 설명과 호텔 묘사·일과·경험을 회상한 개인 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_environment_country_recycling",
+      "title_ko": "우리나라의 재활용 방식",
+      "task_type": "description",
+      "answer_intent": "Explain how recycling is organized where you live. What is collected, and how is collection arranged?",
+      "topic": "environment",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_environment_country_recycling_1",
+      "prompt_en": "Explain how recycling is organized where you live. What is collected, and how is collection arranged?",
+      "meaning_ko": "사는 곳의 재활용 체계를 설명해 주세요. 무엇을 수거하고, 수거는 어떻게 이루어지나요?",
+      "answer_task": "Explain how recycling is organized where you live. What is collected, and how is collection arranged?",
+      "family_id": "fam_environment_country_recycling",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "사는 곳의 재활용 체계를 설명해 주세요. 무엇을 수거하고, 수거는 어떻게 이루어지나요?",
+      "steps": [
+        [
+          "지역 기준",
+          "우리 동네를 기준으로 떠올려 볼까요?"
+        ],
+        [
+          "수거 품목",
+          "어떤 종류의 물건을 따로 모으나요?"
+        ],
+        [
+          "수거 방식",
+          "어디에 내놓고 누가 가져가나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "영포자의 오픽 학습 과정과 시험 후기",
+      "url": "https://eveningdev.tistory.com/245",
+      "published": "2025-01-09",
+      "kind": "candidate_recollection",
+      "locator": "시험 후기: 두 번의 시험 문제 구성",
+      "note": "재활용 설명과 호텔 묘사·일과·경험을 회상한 개인 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_banking_account_inquiry",
+      "title_ko": "계좌 개설에 관해 질문하기",
+      "task_type": "roleplay",
+      "answer_intent": "You want to open a bank account. Speak to an employee and ask three questions about opening and using it.",
+      "topic": "banking",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_banking_account_inquiry_1",
+      "prompt_en": "You want to open a bank account. Speak to an employee and ask three questions about opening and using it.",
+      "meaning_ko": "은행 계좌를 만들려고 합니다. 직원에게 개설과 이용에 관한 질문 세 가지를 직접 해보세요.",
+      "answer_task": "You want to open a bank account. Speak to an employee and ask three questions about opening and using it.",
+      "family_id": "fam_banking_account_inquiry",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "은행 계좌를 만들려고 합니다. 직원에게 개설과 이용에 관한 질문 세 가지를 직접 해보세요.",
+      "steps": [
+        [
+          "상황 말하기",
+          "어떤 목적으로 계좌가 필요한가요?"
+        ],
+        [
+          "질문 세 가지",
+          "준비물·이용 방법 등 서로 다른 내용을 물어보세요."
+        ],
+        [
+          "확인",
+          "필요한 정보를 확인하며 말을 마쳐보세요."
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 2주 독학 AL 후기",
+      "url": "https://dahyeda.tistory.com/4",
+      "published": "2023",
+      "kind": "candidate_recollection",
+      "locator": "시험 후기 > 3. 시험",
+      "note": "은행 계좌·카드 문제, 식료품점 경험, 음악 장르 비교를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_banking_card_not_working",
+      "title_ko": "새 카드의 이용 문제 문의하기",
+      "task_type": "roleplay",
+      "answer_intent": "Your new bank card will not work at a store. Call the bank, describe the failure, and ask how to resolve it.",
+      "topic": "banking",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_banking_card_not_working_1",
+      "prompt_en": "Your new bank card will not work at a store. Call the bank, describe the failure, and ask how to resolve it.",
+      "meaning_ko": "새 은행 카드가 상점에서 작동하지 않습니다. 은행에 전화해 문제를 설명하고 해결 방법을 물어보세요.",
+      "answer_task": "Your new bank card will not work at a store. Call the bank, describe the failure, and ask how to resolve it.",
+      "family_id": "fam_banking_card_not_working",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "새 은행 카드가 상점에서 작동하지 않습니다. 은행에 전화해 문제를 설명하고 해결 방법을 물어보세요.",
+      "steps": [
+        [
+          "이용 상황",
+          "어디에서 무엇을 하려던 중이었나요?"
+        ],
+        [
+          "문제 설명",
+          "카드를 사용할 때 무슨 일이 일어났나요?"
+        ],
+        [
+          "도움 요청",
+          "직원에게 어떤 확인과 도움을 요청할까요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 2주 독학 AL 후기",
+      "url": "https://dahyeda.tistory.com/4",
+      "published": "2023",
+      "kind": "candidate_recollection",
+      "locator": "시험 후기 > 3. 시험",
+      "note": "은행 계좌·카드 문제, 식료품점 경험, 음악 장르 비교를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_shopping_grocery_discovery",
+      "title_ko": "식료품점에서 낯선 물건을 발견한 경험",
+      "task_type": "experience",
+      "answer_intent": "Tell me about discovering an unfamiliar item while grocery shopping. What caught your attention, and what did you do?",
+      "topic": "shopping",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_shopping_grocery_discovery_1",
+      "prompt_en": "Tell me about discovering an unfamiliar item while grocery shopping. What caught your attention, and what did you do?",
+      "meaning_ko": "식료품을 사다가 낯선 물건을 발견했던 일을 이야기해 주세요. 무엇이 눈길을 끌었고 어떻게 했나요?",
+      "answer_task": "Tell me about discovering an unfamiliar item while grocery shopping. What caught your attention, and what did you do?",
+      "family_id": "fam_shopping_grocery_discovery",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "식료품을 사다가 낯선 물건을 발견했던 일을 이야기해 주세요. 무엇이 눈길을 끌었고 어떻게 했나요?",
+      "steps": [
+        [
+          "발견",
+          "무엇을 사러 어느 가게에 갔나요?"
+        ],
+        [
+          "특이한 점",
+          "그 물건의 어떤 점이 낯설었나요?"
+        ],
+        [
+          "내 행동",
+          "살펴보거나 물어본 뒤 어떻게 했나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 2주 독학 AL 후기",
+      "url": "https://dahyeda.tistory.com/4",
+      "published": "2023",
+      "kind": "candidate_recollection",
+      "locator": "시험 후기 > 3. 시험",
+      "note": "은행 계좌·카드 문제, 식료품점 경험, 음악 장르 비교를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_music_genres_comparison",
+      "title_ko": "서로 다른 음악 장르 비교",
+      "task_type": "comparison",
+      "answer_intent": "Choose two music genres you know. Compare their sound and the mood each creates.",
+      "topic": "music",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_music_genres_comparison_1",
+      "prompt_en": "Choose two music genres you know. Compare their sound and the mood each creates.",
+      "meaning_ko": "알고 있는 음악 장르 두 가지를 골라 소리의 특징과 각각 주는 느낌을 비교해 주세요.",
+      "answer_task": "Choose two music genres you know. Compare their sound and the mood each creates.",
+      "family_id": "fam_music_genres_comparison",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "알고 있는 음악 장르 두 가지를 골라 소리의 특징과 각각 주는 느낌을 비교해 주세요.",
+      "steps": [
+        [
+          "두 장르",
+          "어떤 음악 두 가지를 비교할까요?"
+        ],
+        [
+          "같은 기준",
+          "리듬이나 악기처럼 같은 기준으로 비교해 보세요."
+        ],
+        [
+          "분위기",
+          "각각 들을 때 어떤 기분이 드나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 2주 독학 AL 후기",
+      "url": "https://dahyeda.tistory.com/4",
+      "published": "2023",
+      "kind": "candidate_recollection",
+      "locator": "시험 후기 > 3. 시험",
+      "note": "은행 계좌·카드 문제, 식료품점 경험, 음악 장르 비교를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_cycling_favorite_route",
+      "title_ko": "자전거 타기 좋아하는 장소",
+      "task_type": "description",
+      "answer_intent": "Describe a place you enjoy cycling. What is the route like, and what can you see along it?",
+      "topic": "cycling",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_cycling_favorite_route_1",
+      "prompt_en": "Describe a place you enjoy cycling. What is the route like, and what can you see along it?",
+      "meaning_ko": "자전거 타기 좋아하는 장소를 묘사해 주세요. 길은 어떻고 주변에는 무엇이 보이나요?",
+      "answer_task": "Describe a place you enjoy cycling. What is the route like, and what can you see along it?",
+      "family_id": "fam_cycling_favorite_route",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "자전거 타기 좋아하는 장소를 묘사해 주세요. 길은 어떻고 주변에는 무엇이 보이나요?",
+      "steps": [
+        [
+          "장소",
+          "어디에 있는 길인가요?"
+        ],
+        [
+          "길의 모습",
+          "넓이와 경사, 바닥은 어떤가요?"
+        ],
+        [
+          "주변 풍경",
+          "달리는 동안 어떤 풍경이 보이나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 독학 13시간 IH 시험 후기",
+      "url": "https://flower0.tistory.com/811",
+      "published": "2024-05-19",
+      "kind": "candidate_recollection",
+      "locator": "오픽 시험에 나온 질문: 2024년 5월",
+      "note": "자전거 장소·활동·입문과 친척 집 열쇠 문제를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_cycling_ride_routine",
+      "title_ko": "자전거를 타는 평소 과정",
+      "task_type": "routine",
+      "answer_intent": "Describe your usual bike ride. How do you prepare, spend time riding, and finish?",
+      "topic": "cycling",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_cycling_ride_routine_1",
+      "prompt_en": "Describe your usual bike ride. How do you prepare, spend time riding, and finish?",
+      "meaning_ko": "평소 자전거 타는 과정을 설명해 주세요. 어떻게 준비하고, 타는 동안 무엇을 하며, 어떻게 마치나요?",
+      "answer_task": "Describe your usual bike ride. How do you prepare, spend time riding, and finish?",
+      "family_id": "fam_cycling_ride_routine",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "평소 자전거 타는 과정을 설명해 주세요. 어떻게 준비하고, 타는 동안 무엇을 하며, 어떻게 마치나요?",
+      "steps": [
+        [
+          "준비",
+          "출발하기 전 무엇을 챙기나요?"
+        ],
+        [
+          "타는 동안",
+          "어떤 속도로 가고 중간에는 무엇을 하나요?"
+        ],
+        [
+          "마치기",
+          "돌아와서는 무엇을 하나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 독학 13시간 IH 시험 후기",
+      "url": "https://flower0.tistory.com/811",
+      "published": "2024-05-19",
+      "kind": "candidate_recollection",
+      "locator": "오픽 시험에 나온 질문: 2024년 5월",
+      "note": "자전거 장소·활동·입문과 친척 집 열쇠 문제를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_cycling_first_interest",
+      "title_ko": "자전거에 처음 관심을 가진 계기",
+      "task_type": "experience",
+      "answer_intent": "How did you first become interested in cycling? Describe what started that interest and what you tried afterward.",
+      "topic": "cycling",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_cycling_first_interest_1",
+      "prompt_en": "How did you first become interested in cycling? Describe what started that interest and what you tried afterward.",
+      "meaning_ko": "자전거에 처음 어떻게 관심을 갖게 되었나요? 계기가 된 일과 그 후 시도한 것을 설명해 주세요.",
+      "answer_task": "How did you first become interested in cycling? Describe what started that interest and what you tried afterward.",
+      "family_id": "fam_cycling_first_interest",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "자전거에 처음 어떻게 관심을 갖게 되었나요? 계기가 된 일과 그 후 시도한 것을 설명해 주세요.",
+      "steps": [
+        [
+          "시작 시점",
+          "언제쯤 관심이 생겼나요?"
+        ],
+        [
+          "계기",
+          "어떤 사람이나 일이 영향을 주었나요?"
+        ],
+        [
+          "첫 행동",
+          "관심을 가진 뒤 무엇을 해봤나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 독학 13시간 IH 시험 후기",
+      "url": "https://flower0.tistory.com/811",
+      "published": "2024-05-19",
+      "kind": "candidate_recollection",
+      "locator": "오픽 시험에 나온 질문: 2024년 5월",
+      "note": "자전거 장소·활동·입문과 친척 집 열쇠 문제를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_home_missing_relative_key",
+      "title_ko": "친척 집 열쇠를 찾지 못한 상황",
+      "task_type": "roleplay",
+      "answer_intent": "You agreed to check on a relative’s empty home, but cannot find the key. Phone your relative and discuss two ways to get inside.",
+      "topic": "home",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_home_missing_relative_key_1",
+      "prompt_en": "You agreed to check on a relative’s empty home, but cannot find the key. Phone your relative and discuss two ways to get inside.",
+      "meaning_ko": "친척이 비운 집을 살펴주기로 했는데 열쇠가 없습니다. 친척에게 전화해 들어갈 방법 두 가지를 상의해 보세요.",
+      "answer_task": "You agreed to check on a relative’s empty home, but cannot find the key. Phone your relative and discuss two ways to get inside.",
+      "family_id": "fam_home_missing_relative_key",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "친척이 비운 집을 살펴주기로 했는데 열쇠가 없습니다. 친척에게 전화해 들어갈 방법 두 가지를 상의해 보세요.",
+      "steps": [
+        [
+          "상황",
+          "어디에 도착했고 무엇이 없나요?"
+        ],
+        [
+          "대안 두 가지",
+          "들어갈 수 있는 서로 다른 방법을 제안해 보세요."
+        ],
+        [
+          "의견 확인",
+          "친척에게 어느 방법이 가능한지 물어보세요."
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 독학 13시간 IH 시험 후기",
+      "url": "https://flower0.tistory.com/811",
+      "published": "2024-05-19",
+      "kind": "candidate_recollection",
+      "locator": "오픽 시험에 나온 질문: 2024년 5월",
+      "note": "자전거 장소·활동·입문과 친척 집 열쇠 문제를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_household_shared_chores",
+      "title_ko": "함께 사는 사람들의 집안일 분담",
+      "task_type": "routine",
+      "answer_intent": "How are chores shared in your household? Describe your responsibilities and what the other people usually do.",
+      "topic": "household",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_household_shared_chores_1",
+      "prompt_en": "How are chores shared in your household? Describe your responsibilities and what the other people usually do.",
+      "meaning_ko": "함께 사는 사람들은 집안일을 어떻게 나누나요? 본인과 다른 사람들이 보통 맡는 일을 설명해 주세요.",
+      "answer_task": "How are chores shared in your household? Describe your responsibilities and what the other people usually do.",
+      "family_id": "fam_household_shared_chores",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "함께 사는 사람들은 집안일을 어떻게 나누나요? 본인과 다른 사람들이 보통 맡는 일을 설명해 주세요.",
+      "steps": [
+        [
+          "사는 사람",
+          "지금 또는 함께 살았던 가정을 떠올려 보세요."
+        ],
+        [
+          "내 역할",
+          "나는 어떤 일을 얼마나 자주 하나요?"
+        ],
+        [
+          "다른 사람",
+          "다른 사람은 어떤 일을 맡나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 시험 후기와 문제: 2022년 6월",
+      "url": "https://englishexam.tistory.com/entry/오픽-시험-후기-및-시험-문제-22년-6월",
+      "published": "2022-06-07",
+      "kind": "candidate_recollection",
+      "locator": "오픽 기출문제",
+      "note": "가족의 집안일 분담·어린 시절 집안일·하지 못한 일의 결과를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_household_childhood_chores",
+      "title_ko": "어릴 때 맡았던 집안일",
+      "task_type": "experience",
+      "answer_intent": "What chores did you help with as a child? Recall how you learned one and how you felt about doing it.",
+      "topic": "household",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_household_childhood_chores_1",
+      "prompt_en": "What chores did you help with as a child? Recall how you learned one and how you felt about doing it.",
+      "meaning_ko": "어릴 때 어떤 집안일을 도왔나요? 한 가지를 어떻게 배웠는지, 할 때 기분은 어땠는지 떠올려 주세요.",
+      "answer_task": "What chores did you help with as a child? Recall how you learned one and how you felt about doing it.",
+      "family_id": "fam_household_childhood_chores",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "어릴 때 어떤 집안일을 도왔나요? 한 가지를 어떻게 배웠는지, 할 때 기분은 어땠는지 떠올려 주세요.",
+      "steps": [
+        [
+          "그때의 일",
+          "어느 나이에 어떤 일을 도왔나요?"
+        ],
+        [
+          "배운 과정",
+          "누가 어떻게 알려주었나요?"
+        ],
+        [
+          "느낌",
+          "그 일을 할 때 어떤 기분이었나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 시험 후기와 문제: 2022년 6월",
+      "url": "https://englishexam.tistory.com/entry/오픽-시험-후기-및-시험-문제-22년-6월",
+      "published": "2022-06-07",
+      "kind": "candidate_recollection",
+      "locator": "오픽 기출문제",
+      "note": "가족의 집안일 분담·어린 시절 집안일·하지 못한 일의 결과를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_household_unfinished_chore",
+      "title_ko": "집안일을 마치지 못했던 일",
+      "task_type": "problem_solution",
+      "answer_intent": "Recall a time you could not finish a household chore. What prevented you, what happened, and how did you respond?",
+      "topic": "household",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_household_unfinished_chore_1",
+      "prompt_en": "Recall a time you could not finish a household chore. What prevented you, what happened, and how did you respond?",
+      "meaning_ko": "집안일을 끝내지 못했던 일을 떠올려 주세요. 이유와 그로 인해 생긴 일, 대응을 설명해 주세요.",
+      "answer_task": "Recall a time you could not finish a household chore. What prevented you, what happened, and how did you respond?",
+      "family_id": "fam_household_unfinished_chore",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "집안일을 끝내지 못했던 일을 떠올려 주세요. 이유와 그로 인해 생긴 일, 대응을 설명해 주세요.",
+      "steps": [
+        [
+          "맡은 일",
+          "어떤 일을 해야 했나요?"
+        ],
+        [
+          "생긴 문제",
+          "왜 끝내지 못했고 어떤 일이 생겼나요?"
+        ],
+        [
+          "대응",
+          "그 뒤에 어떻게 처리했나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 시험 후기와 문제: 2022년 6월",
+      "url": "https://englishexam.tistory.com/entry/오픽-시험-후기-및-시험-문제-22년-6월",
+      "published": "2022-06-07",
+      "kind": "candidate_recollection",
+      "locator": "오픽 기출문제",
+      "note": "가족의 집안일 분담·어린 시절 집안일·하지 못한 일의 결과를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_clothing_country_styles",
+      "title_ko": "우리나라 사람들의 평소 옷차림",
+      "task_type": "description",
+      "answer_intent": "Describe everyday clothing in your country. How does what people wear vary between work and leisure?",
+      "topic": "clothing",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_clothing_country_styles_1",
+      "prompt_en": "Describe everyday clothing in your country. How does what people wear vary between work and leisure?",
+      "meaning_ko": "우리나라의 일상적인 옷차림을 설명해 주세요. 일할 때와 여가를 보낼 때 어떤 차이가 있나요?",
+      "answer_task": "Describe everyday clothing in your country. How does what people wear vary between work and leisure?",
+      "family_id": "fam_clothing_country_styles",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "우리나라의 일상적인 옷차림을 설명해 주세요. 일할 때와 여가를 보낼 때 어떤 차이가 있나요?",
+      "steps": [
+        [
+          "전체 모습",
+          "거리에서 자주 보이는 옷차림은 무엇인가요?"
+        ],
+        [
+          "일할 때",
+          "직장이나 학교에서는 무엇을 입나요?"
+        ],
+        [
+          "여가",
+          "쉬는 날에는 어떤 모습이 달라지나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "직접 응시하고 기록한 오픽 출제 질문 정리",
+      "url": "https://daebal.tistory.com/14",
+      "published": "2024-01-15",
+      "kind": "candidate_recollection",
+      "locator": "2023년 12월 / 2024년 2월 회상",
+      "note": "나라의 옷차림, 주거 문의·수리, 축제의 지역 문제를 기록한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_housing_rental_questions",
+      "title_ko": "집을 구하며 중개인에게 질문하기",
+      "task_type": "roleplay",
+      "answer_intent": "You are looking for a place to rent. Ask an agent three questions that would help you decide whether to visit a property.",
+      "topic": "housing",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_housing_rental_questions_1",
+      "prompt_en": "You are looking for a place to rent. Ask an agent three questions that would help you decide whether to visit a property.",
+      "meaning_ko": "살 집을 빌리려고 합니다. 집을 보러 갈지 결정할 수 있도록 중개인에게 질문 세 가지를 해보세요.",
+      "answer_task": "You are looking for a place to rent. Ask an agent three questions that would help you decide whether to visit a property.",
+      "family_id": "fam_housing_rental_questions",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "살 집을 빌리려고 합니다. 집을 보러 갈지 결정할 수 있도록 중개인에게 질문 세 가지를 해보세요.",
+      "steps": [
+        [
+          "찾는 집",
+          "어떤 집을 찾고 있는지 말해보세요."
+        ],
+        [
+          "질문 세 가지",
+          "비용·위치·조건 등 궁금한 내용을 나눠 물어보세요."
+        ],
+        [
+          "다음 단계",
+          "방문 가능 여부도 확인하며 마쳐보세요."
+        ]
+      ]
+    },
+    "source": {
+      "title": "직접 응시하고 기록한 오픽 출제 질문 정리",
+      "url": "https://daebal.tistory.com/14",
+      "published": "2024-01-15",
+      "kind": "candidate_recollection",
+      "locator": "2023년 12월 / 2024년 2월 회상",
+      "note": "나라의 옷차림, 주거 문의·수리, 축제의 지역 문제를 기록한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_housing_broken_window_call",
+      "title_ko": "깨진 창문 수리 상의하기",
+      "task_type": "roleplay",
+      "answer_intent": "A window in the home you are moving into is broken. Call a repair service, explain the damage, and discuss two possible arrangements.",
+      "topic": "housing",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_housing_broken_window_call_1",
+      "prompt_en": "A window in the home you are moving into is broken. Call a repair service, explain the damage, and discuss two possible arrangements.",
+      "meaning_ko": "이사할 집의 창문이 깨졌습니다. 수리 업체에 전화해 상태를 설명하고 처리 방법 두 가지를 상의해 보세요.",
+      "answer_task": "A window in the home you are moving into is broken. Call a repair service, explain the damage, and discuss two possible arrangements.",
+      "family_id": "fam_housing_broken_window_call",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "이사할 집의 창문이 깨졌습니다. 수리 업체에 전화해 상태를 설명하고 처리 방법 두 가지를 상의해 보세요.",
+      "steps": [
+        [
+          "고장 설명",
+          "어디에 있는 창문이 어떤 상태인가요?"
+        ],
+        [
+          "대안 두 가지",
+          "일정이나 처리 방식이 다른 대안을 제안해 보세요."
+        ],
+        [
+          "확인",
+          "가능한 방법과 방문 시간을 물어보세요."
+        ]
+      ]
+    },
+    "source": {
+      "title": "직접 응시하고 기록한 오픽 출제 질문 정리",
+      "url": "https://daebal.tistory.com/14",
+      "published": "2024-01-15",
+      "kind": "candidate_recollection",
+      "locator": "2023년 12월 / 2024년 2월 회상",
+      "note": "나라의 옷차림, 주거 문의·수리, 축제의 지역 문제를 기록한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_celebrations_local_disruption",
+      "title_ko": "축제로 생기는 동네 문제와 개선",
+      "task_type": "opinion",
+      "answer_intent": "What difficulties can a local festival create for residents? Discuss one issue and suggest a practical improvement.",
+      "topic": "celebrations",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_celebrations_local_disruption_1",
+      "prompt_en": "What difficulties can a local festival create for residents? Discuss one issue and suggest a practical improvement.",
+      "meaning_ko": "동네 축제가 주민에게 어떤 어려움을 줄 수 있나요? 문제 한 가지와 현실적인 개선 방법을 이야기해 주세요.",
+      "answer_task": "What difficulties can a local festival create for residents? Discuss one issue and suggest a practical improvement.",
+      "family_id": "fam_celebrations_local_disruption",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "동네 축제가 주민에게 어떤 어려움을 줄 수 있나요? 문제 한 가지와 현실적인 개선 방법을 이야기해 주세요.",
+      "steps": [
+        [
+          "문제 선택",
+          "소음이나 이동 불편 등 무엇이 떠오르나요?"
+        ],
+        [
+          "영향",
+          "주민의 일상에 어떤 영향을 주나요?"
+        ],
+        [
+          "개선",
+          "주민과 방문객에게 도움이 될 방법은 무엇인가요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "직접 응시하고 기록한 오픽 출제 질문 정리",
+      "url": "https://daebal.tistory.com/14",
+      "published": "2024-01-15",
+      "kind": "candidate_recollection",
+      "locator": "2023년 12월 / 2024년 2월 회상",
+      "note": "나라의 옷차림, 주거 문의·수리, 축제의 지역 문제를 기록한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_work_company_description",
+      "title_ko": "알고 있는 회사 소개",
+      "task_type": "description",
+      "answer_intent": "Introduce a company you know. What does it provide, who uses it, and how is it organized?",
+      "topic": "work",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_work_company_description_1",
+      "prompt_en": "Introduce a company you know. What does it provide, who uses it, and how is it organized?",
+      "meaning_ko": "알고 있는 회사를 소개해 주세요. 무엇을 제공하고, 누가 이용하며, 어떤 조직인가요?",
+      "answer_task": "Introduce a company you know. What does it provide, who uses it, and how is it organized?",
+      "family_id": "fam_work_company_description",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "알고 있는 회사를 소개해 주세요. 무엇을 제공하고, 누가 이용하며, 어떤 조직인가요?",
+      "steps": [
+        [
+          "회사",
+          "근무 경험이 없어도 알고 있는 회사를 골라보세요."
+        ],
+        [
+          "하는 일",
+          "어떤 제품이나 서비스를 제공하나요?"
+        ],
+        [
+          "구성",
+          "알고 있는 부서나 역할을 이야기해 보세요."
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 AL 시험 후기",
+      "url": "https://toronglife.tistory.com/191",
+      "published": "2020-10-23",
+      "kind": "candidate_recollection",
+      "locator": "시험 AL 기출 문제 > 어려운 문제 / 페인팅",
+      "note": "회사 소개·역사와 작품 비교·미술 관련 이슈를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_work_company_history",
+      "title_ko": "회사의 시작과 성장 과정",
+      "task_type": "change_over_time",
+      "answer_intent": "Describe how a company you know has developed. What was it like earlier, and what has changed as it grew?",
+      "topic": "work",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_work_company_history_1",
+      "prompt_en": "Describe how a company you know has developed. What was it like earlier, and what has changed as it grew?",
+      "meaning_ko": "알고 있는 회사의 발전 과정을 설명해 주세요. 예전에는 어땠고 성장하면서 무엇이 달라졌나요?",
+      "answer_task": "Describe how a company you know has developed. What was it like earlier, and what has changed as it grew?",
+      "family_id": "fam_work_company_history",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "알고 있는 회사의 발전 과정을 설명해 주세요. 예전에는 어땠고 성장하면서 무엇이 달라졌나요?",
+      "steps": [
+        [
+          "이전 모습",
+          "그 회사의 예전 모습으로 무엇을 알고 있나요?"
+        ],
+        [
+          "변화",
+          "제품이나 규모 등 무엇이 바뀌었나요?"
+        ],
+        [
+          "현재",
+          "지금은 어떤 회사가 되었나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 AL 시험 후기",
+      "url": "https://toronglife.tistory.com/191",
+      "published": "2020-10-23",
+      "kind": "candidate_recollection",
+      "locator": "시험 AL 기출 문제 > 어려운 문제 / 페인팅",
+      "note": "회사 소개·역사와 작품 비교·미술 관련 이슈를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_art_two_works_comparison",
+      "title_ko": "서로 다른 작가의 작품 비교",
+      "task_type": "comparison",
+      "answer_intent": "Choose works by two different artists. Compare their appearance, style, and the impressions they give you.",
+      "topic": "art",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_art_two_works_comparison_1",
+      "prompt_en": "Choose works by two different artists. Compare their appearance, style, and the impressions they give you.",
+      "meaning_ko": "서로 다른 작가의 작품을 골라 모습과 표현 방식, 각각 주는 인상을 비교해 주세요.",
+      "answer_task": "Choose works by two different artists. Compare their appearance, style, and the impressions they give you.",
+      "family_id": "fam_art_two_works_comparison",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "서로 다른 작가의 작품을 골라 모습과 표현 방식, 각각 주는 인상을 비교해 주세요.",
+      "steps": [
+        [
+          "작품 고르기",
+          "알고 있는 그림이나 사진 두 작품을 떠올려 보세요."
+        ],
+        [
+          "보이는 차이",
+          "색·형태·구성처럼 같은 기준으로 비교해 보세요."
+        ],
+        [
+          "느낌",
+          "각각 어떤 느낌을 주나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 AL 시험 후기",
+      "url": "https://toronglife.tistory.com/191",
+      "published": "2020-10-23",
+      "kind": "candidate_recollection",
+      "locator": "시험 AL 기출 문제 > 어려운 문제 / 페인팅",
+      "note": "회사 소개·역사와 작품 비교·미술 관련 이슈를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_art_debated_issue",
+      "title_ko": "미술 분야에서 의견이 갈리는 이슈",
+      "task_type": "opinion",
+      "answer_intent": "Discuss an art-related issue on which people disagree. Explain the different views and where you stand.",
+      "topic": "art",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_art_debated_issue_1",
+      "prompt_en": "Discuss an art-related issue on which people disagree. Explain the different views and where you stand.",
+      "meaning_ko": "미술 분야에서 의견이 갈리는 이슈를 이야기해 주세요. 서로 다른 관점과 본인의 생각을 설명해 주세요.",
+      "answer_task": "Discuss an art-related issue on which people disagree. Explain the different views and where you stand.",
+      "family_id": "fam_art_debated_issue",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "미술 분야에서 의견이 갈리는 이슈를 이야기해 주세요. 서로 다른 관점과 본인의 생각을 설명해 주세요.",
+      "steps": [
+        [
+          "이슈",
+          "미술을 접하며 궁금했던 논쟁은 무엇인가요?"
+        ],
+        [
+          "다른 관점",
+          "사람들이 각각 어떤 이유를 말하나요?"
+        ],
+        [
+          "내 의견",
+          "나는 어느 쪽에 가깝고 왜 그런가요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 AL 시험 후기",
+      "url": "https://toronglife.tistory.com/191",
+      "published": "2020-10-23",
+      "kind": "candidate_recollection",
+      "locator": "시험 AL 기출 문제 > 어려운 문제 / 페인팅",
+      "note": "회사 소개·역사와 작품 비교·미술 관련 이슈를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_geography_host_questions",
+      "title_ko": "방문할 지역의 지리 정보 묻기",
+      "task_type": "roleplay",
+      "answer_intent": "You will visit a friend abroad. Ask your friend three questions about the local landscape and getting around.",
+      "topic": "geography",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_geography_host_questions_1",
+      "prompt_en": "You will visit a friend abroad. Ask your friend three questions about the local landscape and getting around.",
+      "meaning_ko": "해외에 있는 친구를 방문할 예정입니다. 지역의 지형과 이동에 관해 친구에게 질문 세 가지를 해보세요.",
+      "answer_task": "You will visit a friend abroad. Ask your friend three questions about the local landscape and getting around.",
+      "family_id": "fam_geography_host_questions",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "해외에 있는 친구를 방문할 예정입니다. 지역의 지형과 이동에 관해 친구에게 질문 세 가지를 해보세요.",
+      "steps": [
+        [
+          "방문 상황",
+          "방문을 기대한다는 말로 시작해 볼까요?"
+        ],
+        [
+          "질문 세 가지",
+          "지형과 주변 이동에 관해 서로 다른 내용을 물어보세요."
+        ],
+        [
+          "준비",
+          "여행 전에 확인하고 싶은 점을 정리하며 마쳐보세요."
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 시험 후기: 국내여행·지리·음식",
+      "url": "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=19249",
+      "published": "2021-02-10",
+      "kind": "candidate_recollection",
+      "locator": "본문 11~15번 회상",
+      "note": "지리 질문·해외 지리 비교·식품 구매 변화·안전에 관한 회상. 익명 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_geography_travel_contrast",
+      "title_ko": "여행에서 느낀 지형의 차이",
+      "task_type": "comparison",
+      "answer_intent": "Think of a place abroad you have visited. How did its landscape differ from your home region?",
+      "topic": "geography",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_geography_travel_contrast_1",
+      "prompt_en": "Think of a place abroad you have visited. How did its landscape differ from your home region?",
+      "meaning_ko": "가본 해외 지역을 떠올려 주세요. 그곳의 지형은 본인이 사는 지역과 어떻게 달랐나요?",
+      "answer_task": "Think of a place abroad you have visited. How did its landscape differ from your home region?",
+      "family_id": "fam_geography_travel_contrast",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "가본 해외 지역을 떠올려 주세요. 그곳의 지형은 본인이 사는 지역과 어떻게 달랐나요?",
+      "steps": [
+        [
+          "두 지역",
+          "어느 여행지와 사는 곳을 비교할까요?"
+        ],
+        [
+          "지형",
+          "산·바다·평지 등에서 어떤 차이를 봤나요?"
+        ],
+        [
+          "인상",
+          "그 차이가 왜 기억에 남았나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 시험 후기: 국내여행·지리·음식",
+      "url": "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=19249",
+      "published": "2021-02-10",
+      "kind": "candidate_recollection",
+      "locator": "본문 11~15번 회상",
+      "note": "지리 질문·해외 지리 비교·식품 구매 변화·안전에 관한 회상. 익명 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_cooking_food_buying_change",
+      "title_ko": "사람들의 식품 구매 방식 변화",
+      "task_type": "change_over_time",
+      "answer_intent": "How has buying food changed in your community? Compare earlier shopping habits with what people do now.",
+      "topic": "cooking",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_cooking_food_buying_change_1",
+      "prompt_en": "How has buying food changed in your community? Compare earlier shopping habits with what people do now.",
+      "meaning_ko": "사는 지역에서 식품을 사는 방식은 어떻게 달라졌나요? 예전과 지금의 구매 습관을 비교해 주세요.",
+      "answer_task": "How has buying food changed in your community? Compare earlier shopping habits with what people do now.",
+      "family_id": "fam_cooking_food_buying_change",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "사는 지역에서 식품을 사는 방식은 어떻게 달라졌나요? 예전과 지금의 구매 습관을 비교해 주세요.",
+      "steps": [
+        [
+          "예전",
+          "예전에는 주로 어디에서 어떻게 샀나요?"
+        ],
+        [
+          "지금",
+          "현재는 어떤 방식이 늘었나요?"
+        ],
+        [
+          "변화 이유",
+          "왜 그런 변화가 생겼다고 생각하나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 시험 후기: 국내여행·지리·음식",
+      "url": "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=19249",
+      "published": "2021-02-10",
+      "kind": "candidate_recollection",
+      "locator": "본문 11~15번 회상",
+      "note": "지리 질문·해외 지리 비교·식품 구매 변화·안전에 관한 회상. 익명 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_cooking_food_safety_concern",
+      "title_ko": "사람들이 걱정하는 식품 안전",
+      "task_type": "opinion",
+      "answer_intent": "What food-safety concern do people around you discuss? Explain why it matters and your own view.",
+      "topic": "cooking",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_cooking_food_safety_concern_1",
+      "prompt_en": "What food-safety concern do people around you discuss? Explain why it matters and your own view.",
+      "meaning_ko": "주변 사람들이 이야기하는 식품 안전 우려는 무엇인가요? 중요한 이유와 본인의 생각을 설명해 주세요.",
+      "answer_task": "What food-safety concern do people around you discuss? Explain why it matters and your own view.",
+      "family_id": "fam_cooking_food_safety_concern",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "주변 사람들이 이야기하는 식품 안전 우려는 무엇인가요? 중요한 이유와 본인의 생각을 설명해 주세요.",
+      "steps": [
+        [
+          "걱정",
+          "음식을 고를 때 어떤 우려를 듣나요?"
+        ],
+        [
+          "이유",
+          "사람들은 무엇 때문에 걱정하나요?"
+        ],
+        [
+          "내 생각",
+          "나는 어떻게 생각하고 선택하나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 시험 후기: 국내여행·지리·음식",
+      "url": "https://gall.dcinside.com/mgallery/board/view/?id=opic&no=19249",
+      "published": "2021-02-10",
+      "kind": "candidate_recollection",
+      "locator": "본문 11~15번 회상",
+      "note": "지리 질문·해외 지리 비교·식품 구매 변화·안전에 관한 회상. 익명 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_weather_country_climate",
+      "title_ko": "우리나라의 전반적인 날씨",
+      "task_type": "description",
+      "answer_intent": "Describe the weather in your country across the year. What should a visitor expect in different seasons?",
+      "topic": "weather",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_weather_country_climate_1",
+      "prompt_en": "Describe the weather in your country across the year. What should a visitor expect in different seasons?",
+      "meaning_ko": "우리나라의 연중 날씨를 설명해 주세요. 방문객은 계절마다 어떤 날씨를 예상하면 되나요?",
+      "answer_task": "Describe the weather in your country across the year. What should a visitor expect in different seasons?",
+      "family_id": "fam_weather_country_climate",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "우리나라의 연중 날씨를 설명해 주세요. 방문객은 계절마다 어떤 날씨를 예상하면 되나요?",
+      "steps": [
+        [
+          "계절",
+          "일 년을 어떤 계절로 나눌 수 있나요?"
+        ],
+        [
+          "특징",
+          "각 계절의 기온과 비·눈은 어떤가요?"
+        ],
+        [
+          "방문객",
+          "방문하는 사람이 알아두면 좋을 특징은 무엇인가요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 첫 시험 IH 후기",
+      "url": "https://dev-with-precious-dreams.tistory.com/m/344",
+      "published": "2026-04-26",
+      "kind": "candidate_recollection",
+      "locator": "실전 질문/답변 복기: 3·5번",
+      "note": "기념일에 가는 곳과 나라의 날씨를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_celebrations_places_routine",
+      "title_ko": "기념일에 가는 곳과 하는 일",
+      "task_type": "routine",
+      "answer_intent": "Where do you usually go for an important celebration? Describe who joins you and how you spend the day.",
+      "topic": "celebrations",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_celebrations_places_routine_1",
+      "prompt_en": "Where do you usually go for an important celebration? Describe who joins you and how you spend the day.",
+      "meaning_ko": "중요한 기념일에는 보통 어디에 가나요? 누구와 함께하고 하루를 어떻게 보내는지 설명해 주세요.",
+      "answer_task": "Where do you usually go for an important celebration? Describe who joins you and how you spend the day.",
+      "family_id": "fam_celebrations_places_routine",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "중요한 기념일에는 보통 어디에 가나요? 누구와 함께하고 하루를 어떻게 보내는지 설명해 주세요.",
+      "steps": [
+        [
+          "기념일",
+          "본인에게 익숙한 날 하나를 골라보세요."
+        ],
+        [
+          "장소와 사람",
+          "누구와 어디에 가나요?"
+        ],
+        [
+          "하루 흐름",
+          "그곳에서 무엇을 하며 하루를 보내나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "오픽 첫 시험 IH 후기",
+      "url": "https://dev-with-precious-dreams.tistory.com/m/344",
+      "published": "2026-04-26",
+      "kind": "candidate_recollection",
+      "locator": "실전 질문/답변 복기: 3·5번",
+      "note": "기념일에 가는 곳과 나라의 날씨를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_industry_major_sector",
+      "title_ko": "우리나라의 대표 산업",
+      "task_type": "description",
+      "answer_intent": "Describe a well-known industry in your country. What does it produce, and why is it important locally?",
+      "topic": "industry",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_industry_major_sector_1",
+      "prompt_en": "Describe a well-known industry in your country. What does it produce, and why is it important locally?",
+      "meaning_ko": "우리나라의 잘 알려진 산업 하나를 설명해 주세요. 무엇을 생산하며 지역에서 왜 중요한가요?",
+      "answer_task": "Describe a well-known industry in your country. What does it produce, and why is it important locally?",
+      "family_id": "fam_industry_major_sector",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "우리나라의 잘 알려진 산업 하나를 설명해 주세요. 무엇을 생산하며 지역에서 왜 중요한가요?",
+      "steps": [
+        [
+          "산업",
+          "일상에서 접한 산업 하나를 골라보세요."
+        ],
+        [
+          "하는 일",
+          "어떤 제품이나 서비스를 만드나요?"
+        ],
+        [
+          "중요한 점",
+          "사람들의 일상과 일자리에 어떻게 연결되나요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "OPIC 시험 후기: 영화와 산업",
+      "url": "https://the-story-of-development-growth.tistory.com/25",
+      "published": "2021-09-11",
+      "kind": "candidate_recollection",
+      "locator": "영화 콤보 / 산업 콤보 (검색 색인에서도 확인)",
+      "note": "영화 관람 뒤의 활동, 대표 산업과 회사를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_industry_representative_company",
+      "title_ko": "대표 산업을 이끄는 회사",
+      "task_type": "description",
+      "answer_intent": "Choose a leading company in an industry you know. Explain its role in that industry and what makes it stand out.",
+      "topic": "industry",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_industry_representative_company_1",
+      "prompt_en": "Choose a leading company in an industry you know. Explain its role in that industry and what makes it stand out.",
+      "meaning_ko": "알고 있는 산업의 대표 회사를 골라 주세요. 그 산업에서 맡는 역할과 두드러지는 특징을 설명해 주세요.",
+      "answer_task": "Choose a leading company in an industry you know. Explain its role in that industry and what makes it stand out.",
+      "family_id": "fam_industry_representative_company",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "알고 있는 산업의 대표 회사를 골라 주세요. 그 산업에서 맡는 역할과 두드러지는 특징을 설명해 주세요.",
+      "steps": [
+        [
+          "산업과 회사",
+          "어떤 산업의 어느 회사를 말할까요?"
+        ],
+        [
+          "맡는 역할",
+          "그 산업에서 무엇을 제공하나요?"
+        ],
+        [
+          "특징",
+          "다른 회사와 구별되는 점은 무엇인가요?"
+        ]
+      ]
+    },
+    "source": {
+      "title": "OPIC 시험 후기: 영화와 산업",
+      "url": "https://the-story-of-development-growth.tistory.com/25",
+      "published": "2021-09-11",
+      "kind": "candidate_recollection",
+      "locator": "영화 콤보 / 산업 콤보 (검색 색인에서도 확인)",
+      "note": "영화 관람 뒤의 활동, 대표 산업과 회사를 회상한 후기."
+    }
+  },
+  {
+    "family": {
+      "id": "fam_movies_after_viewing_routine",
+      "title_ko": "영화를 본 뒤 하는 일",
+      "task_type": "routine",
+      "answer_intent": "What do you usually do after watching a movie? Describe the activities that follow and who you share them with.",
+      "topic": "movies",
+      "version": 1,
+      "selection_status": "active"
+    },
+    "variant": {
+      "id": "var_movies_after_viewing_routine_1",
+      "prompt_en": "What do you usually do after watching a movie? Describe the activities that follow and who you share them with.",
+      "meaning_ko": "영화를 본 뒤에는 보통 무엇을 하나요? 이어서 하는 활동과 함께하는 사람을 설명해 주세요.",
+      "answer_task": "What do you usually do after watching a movie? Describe the activities that follow and who you share them with.",
+      "family_id": "fam_movies_after_viewing_routine",
+      "variant_version": 1,
+      "selection_status": "active",
+      "source_type": "original_app_authored",
+      "review_status": "pilot_reviewed",
+      "production_eligible": 1
+    },
+    "hint": {
+      "focus": "영화를 본 뒤에는 보통 무엇을 하나요? 이어서 하는 활동과 함께하는 사람을 설명해 주세요.",
+      "steps": [
+        [
+          "직후",
+          "영화가 끝나면 처음 무엇을 하나요?"
+        ],
+        [
+          "이어서",
+          "감상을 나누거나 다른 활동을 하나요?"
+        ],
+        [
+          "함께하는 사람",
+          "혼자일 때와 누군가와 함께일 때를 떠올려 보세요."
+        ]
+      ]
+    },
+    "source": {
+      "title": "OPIC 시험 후기: 영화와 산업",
+      "url": "https://the-story-of-development-growth.tistory.com/25",
+      "published": "2021-09-11",
+      "kind": "candidate_recollection",
+      "locator": "영화 콤보 / 산업 콤보 (검색 색인에서도 확인)",
+      "note": "영화 관람 뒤의 활동, 대표 산업과 회사를 회상한 후기."
+    }
+  }
+]

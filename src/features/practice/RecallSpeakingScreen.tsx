@@ -23,6 +23,8 @@ import { completeSpeakingAttempt } from '../../data/repository';
 import { AudioService } from '../../services/audioService';
 import { FileStorageService } from '../../services/fileStorage';
 import { loadRecallQuestionContext, resolveRecallQuestion } from './recallQuestion';
+import { getRecallQuestionMetadata } from './recallQuestionMetadata';
+import { QuestionMetadata } from '../../ui/QuestionMetadata';
 
 interface RecallSpeakingScreenProps {
   db: IDatabase;
@@ -50,6 +52,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [answerVersion, setAnswerVersion] = useState<AnswerVersion | null>(null);
   const [initialStory, setInitialStory] = useState<InitialStory | null>(null);
+  const metadata = getRecallQuestionMetadata(questionOverride, initialStory);
 
   // Script peek state
   const [showScript, setShowScript] = useState(false);
@@ -242,6 +245,7 @@ export const RecallSpeakingScreen: React.FC<RecallSpeakingScreenProps> = ({
 
       <PageScroll>
         <View style={styles.selectedQuestion}>
+          {metadata ? <QuestionMetadata family={metadata.family} variant={metadata.variant}/> : null}
 
           <Text style={styles.selectedQuestionText}>{questionOverride?.prompt_en || initialStory?.prompt_snapshot}</Text>
         </View>

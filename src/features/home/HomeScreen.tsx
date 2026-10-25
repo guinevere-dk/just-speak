@@ -7,6 +7,7 @@ import { getNextQuestionId, getSelectedQuestion } from './homeQuestionFlow';
 import { QuestionSpeechController } from '../../services/questionSpeechService';
 import { playOrStopCurrentQuestion, stopSpeechForHomeExit, stopSpeechThenChangeQuestion, stopSpeechThenStartSpeaking } from './questionSpeechFlow';
 import { BRAND_NAME } from '../../config/brand';
+import { QuestionMetadata } from '../../ui/QuestionMetadata';
 
 interface HomeScreenProps {
   selectedQuestionId: string;
@@ -76,7 +77,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ selectedQuestionId, elig
     await stopSpeechThenChangeQuestion(questionSpeech, () => {
       setSpeaking(false);
       setShowMeaning(false);
-      onQuestionChange(getNextQuestionId(variant.id, eligibleVariants));
+      onQuestionChange(getNextQuestionId(variant.id, eligibleVariants, eligibleFamilies));
     });
   };
 
@@ -110,6 +111,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ selectedQuestionId, elig
         </View>
         <View style={styles.questionBlock}>
           <Text style={styles.eyebrow}>오늘의 질문</Text>
+          <View style={{marginBottom:space.md}}><QuestionMetadata family={family} variant={variant}/></View>
           <Text style={[styles.prompt, { fontSize: layout.questionSize, lineHeight: layout.questionLine }]} accessibilityLabel={`영어 질문: ${variant.prompt_en}`}>{variant.prompt_en}</Text>
           {showMeaning ? <View style={styles.meaningBox}><Text style={styles.meaning}>{variant.meaning_ko}</Text></View> : null}
         </View>
