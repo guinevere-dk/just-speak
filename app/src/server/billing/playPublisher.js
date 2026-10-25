@@ -141,7 +141,12 @@ class GooglePlayPublisher {
         if (!Number.isSafeInteger(startMs) || !Number.isSafeInteger(endMs) || startMs < 0 || endMs <= startMs || endMs - startMs > 30 * 86400000
             || (pageToken !== undefined && (typeof pageToken !== 'string' || !pageToken.length || pageToken.length > 4096)))
             throw Error('INVALID_VOIDED_WINDOW');
-        const query = new URLSearchParams({ type: '1', includeQuantityBasedPartialRefund: 'false', startTime: String(startMs), endTime: String(endMs), maxResults: '100' });
+        // Google's 30-day bound is evaluated after token acquisition/network transit.
+        // Sending exactly (our now - 30 days) becomes too old before it arrives.
+        // Its documented default start covers the complete provider-side 30 days.
+        const query = new URLSearchParams({ type: '1', includeQuantityBasedPartialRefund: 'false', endTime: String(endMs), maxResults: '100' });
+        if (endMs - startMs < 30 * 86400000)
+            query.set('startTime', String(startMs));
         if (pageToken)
             query.set('token', pageToken);
         return this.request('purchases/voidedpurchases?' + query.toString(), 'GET');
