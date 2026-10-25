@@ -1,3 +1,13 @@
+## 문제은행 503문항 서버 배포·Alpha 82 검토 전송 접수 — 2026-10-25
+
+사용자가 Chrome을 재시작한 뒤 연결이 복구됐다. 확인된 귀니비어's workspace의 기존 just-speak-account-verification에 cef148a479f044328eb87596509ff4dd36461867을 배포했다. Build Command의 커밋 고정값만 갱신하고 기존 시작 명령·자동 배포 Off·인스턴스·1GB 디스크·환경변수는 유지했다. 배포 dep-dbep759srm7s73cstq20은 14:29:37 KST Live이며 artifact_runtime_ok/Node 24.21.0/원본 9ffb710, 실제 /health 200·/readiness 200을 확인했다. 유료 AI 요청은 하지 않았다.
+
+검증된 매일 오픽 1.1.3(82) AAB를 기존 비공개 테스트 Alpha release11에 업로드하고 출시명·한국어 노트를 저장한 뒤 변경사항 1개 검토 전송을 확정했다. 게시 개요의 ‘검토 중인 변경사항’에 82가 표시된다. 현재 Google 빠른 자동 검사 실행 중이며 검사가 성공하면 심사로 전송되는 상태다. Google 심사 시작·승인·테스터 제공 완료는 아직 확인하지 않았다. 기존 관리형 게시·다른 게시 준비 항목·내부 트랙·국가·테스터는 유지했다. 지원 기기 감소 0건, 기존과 같은 가독화 파일 비차단 안내 1건이다.
+
+일반 503문항·404과제·50주제·67출처를 포함한다. 후기 기반 독립 작성 303문항과 기존 앱 작성 200문항이며 공식 기출 원문 검증 수는 0이다. 별도 서베이 전용 146문항은 유지한다. 전체 검증 235개 파일/2564 PASS/2 skip/0 FAIL, 실제 소스 TypeScript PASS. 실행 소스 9ffb710·검증 기록 296fded를 푸시했고 서명 빌드 SHA256은 8c6db81a43c8725998179561e3648b653c1147add67579773abc12cc7534a600이다.
+
+아래 브라우저 연결 실패/서버·Play 미배포 기록은 위의 실제 완료 범위로 갱신한다. 다음 작업은 Google 검사·심사 결과 확인 후 82만 게시하는 것이다. 증거: 대화 작업공간 artifacts/question-bank-deploy-20261025/{server-release-result.json,server-public-checks.json,render-live.jpg,play-result.json,play-review-submitted.jpg,validation-summary.json}.
+
 ## 문제은행 최신 배포 소스 통합 — 2026-10-25
 
 reported 팩·출처·50주제·기존 힌트에 303개 후기를 추가했다. 기존 서베이 힌트 resolver와 계정·녹음·진행 흐름을 유지하고 Home 및 실제 InitialStoryScreen에 QuestionMetadata를 연결했다. 구형 RecallSpeakingScreen에도 표시 helper를 추가했으나 현재 AppMain에서 사용하지 않아 해당 구형 화면과 helper는 AAB에 포함되지 않는다. recallQuestionMetadata는 저장된 ID·버전·영문이 정적 PRACTICE_CATALOG와 모두 일치해야 표시하며 DB 조회를 추가하지 않는다.
