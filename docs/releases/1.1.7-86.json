@@ -1,0 +1,38 @@
+{
+  "versionName": "1.1.7",
+  "versionCode": 86,
+  "sourceCommit": "2804af014f81521311c2db5a1dedad3c7d732ded",
+  "sourceBranch": "codex/isolated-learning-transfer",
+  "package": "com.justspeak.app",
+  "sha256": "678351ad3aa3da1628ecd9fa9d278dc5ad88f0e65c6f1281df795de12a99fb76",
+  "bytes": 26418047,
+  "uploadCertificateSha256": "E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0",
+  "play": {
+    "appId": "4973768779653733615",
+    "track": "closed-testing-alpha",
+    "trackId": "4699491195921726534",
+    "releaseId": 13,
+    "title": "매일 오픽 1.1.7 (86) 제목 배지·연습 목표 정리",
+    "status": "Google Play에서 테스터에게 제공",
+    "publishedAtObservedKST": "2026-10-26 06:58",
+    "availabilityObservedOnKST": "2026-10-26",
+    "availableToTestersConfirmed": true,
+    "publicationPerformedByThisFollowup": false,
+    "previousAutomatedSubmissionOutcome": "Upload and release save completed; review submission was not confirmed before browser control ended.",
+    "followupMethod": "Read-only Console observation while preparing v87; no v86 publication action was performed."
+  },
+  "validation": {
+    "frozenSourceFiles": 469,
+    "compiledSourceFilesMatched": 246,
+    "fullSuitesPassed": 239,
+    "fullTestsPassed": 2622,
+    "onlineTestsSkipped": 2,
+    "typecheck": "PASS",
+    "permissionsUnchangedFromV85": true,
+    "launcherIconsUnchanged": 25,
+    "architecture": "arm64-v8a",
+    "privateArtifactsBundled": 0
+  },
+  "buildEvidenceDirectory": "artifacts/speaking-ui-fix-release-20261025",
+  "availabilityEvidence": "artifacts/notes-header-release-20261026/alpha86-available-before-dom.txt"
+}
