@@ -68,6 +68,21 @@ test('raw token/URL errors, redirects and invalid JSON cannot leak provider deta
   const oversized = new GooglePlayPublisher(async () => 'fixture-access', 'com.justspeak.app', (async () => new Response('x'.repeat(128_001))) as any);
   await expect(oversized.getSubscription(token)).rejects.toThrow('PLAY_RESPONSE_INVALID');
 });
+test('30-day refund sweep uses provider default start so credential latency cannot make the window invalid',async()=>{
+  const end=Date.UTC(2026,9,25),window=30*86400000;let providerNow=end;
+  const request=jest.fn(async(url:string)=>{const q=new URL(url).searchParams;
+    if(q.has('startTime')&&Number(q.get('startTime'))<providerNow-window)return new Response('{}',{status:400});
+    return new Response(JSON.stringify({voidedPurchases:[]}));
+  });
+  const api=new GooglePlayPublisher(async()=>{providerNow+=500;return 'fixture-access';},'com.justspeak.app',request as any);
+  await expect(api.listVoidedPurchases(end-window,end)).resolves.toMatchObject({voidedPurchases:[]});
+  const q=new URL(request.mock.calls[0][0]).searchParams;
+  expect(q.has('startTime')).toBe(false);expect(q.get('endTime')).toBe(String(end));expect(q.get('type')).toBe('1');
+  await api.listVoidedPurchases(end-86400000,end,'fixture-page');
+  const short=new URL(request.mock.calls[1][0]).searchParams;
+  expect(short.get('startTime')).toBe(String(end-86400000));expect(short.get('token')).toBe('fixture-page');
+  await expect(api.listVoidedPurchases(end-window-1,end)).rejects.toThrow('INVALID_VOIDED_WINDOW');
+});
 test('credential acquisition has a bounded timeout and header injection fails before request', async () => {
   const request = jest.fn();
   const api = new GooglePlayPublisher(() => new Promise(() => {}), 'com.justspeak.app', request as any, 5);
