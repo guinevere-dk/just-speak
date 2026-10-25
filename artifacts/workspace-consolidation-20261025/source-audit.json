@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "releaseFiles": 444,
+  "releaseComparison": {
+    "exact": 344,
+    "lineEndingsOnly": 99,
+    "toolingOnly": 1
+  },
+  "productGitDiff": [],
+  "verifiedBackupFiles": 779,
+  "gitObjects": 5583,
+  "missingObjects": 0,
+  "gitAlternates": false,
+  "shallow": false,
+  "nodeModulesLinked": false,
+  "personalDataOpened": false
+}

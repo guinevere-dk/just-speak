@@ -1,3 +1,13 @@
+## 단일 작업 폴더와 v82 소스 통합 — 2026-10-25
+
+현재 루트를 v82 문서 포함 075d7bb 기준 `codex/isolated-learning-transfer`로 전환했다. 기존 d647e04의 미커밋·신규 변경 100파일을 로컬 archive/workspace-before-v82-20261025의 4a9e878에 보존하고 779파일 ZIP·독립 Git 번들을 검증했다. 9ffb710·075d7bb·cef148a·보존 커밋의 객체 5,583개에 누락이 없으며 현재 Git의 외부 alternates/shallow 의존성은 없다. 과거 candidate는 외부 Git object 저장소와 node_modules junction에 의존했지만 통합 루트는 독립돼 있다.
+
+src·Android·assets·App·app.json·deploy·package-lock은 v82와 동일한 Git 내용이다. 원래 루트의 문제은행은 이미 v82에 포함돼 있어 재적용하지 않았다. 기존 TypeScript 산출물 제외와 Jest roots/cache 설정을 최신 Jest의 PNG mapper와 결합했다. `.workspace-archive`, 원격 첨부, native 캐시와 local.properties를 Git에서 제외했다. `scripts/checkWorkspace.cjs`는 현재 경로, v82 ancestry, 계정·결제·관리자 소스 존재와 세 곳의 버전 일치를 읽기 전용 검사한다.
+
+129개 오래된 산출물/생성물 경로는 동일 볼륨 rename으로 보관했고 junction을 순회하거나 재귀 삭제하지 않았다. Git 추적 artifacts 및 실제 테스트 입력은 남겼다. 이전 Codex 폴더의 AGENTS 원문을 백업한 뒤 보관 위치 안내를 추가했다. 외부 서명·서비스 입력은 Git만으로 복구되지 않으므로 삭제하지 않았다. 의존성은 손상된 오프라인 npm 캐시 설치를 중단한 뒤, 잠금 패키지 구성이 같은 기존 배포 폴더에서 링크를 제외한 실제 파일을 복사했다. npm lock·버전 변화 없이 Node 모듈과 메모리 SQLite를 검증했다.
+
+최종 TypeScript 및 전체 Jest 235묶음/2,564 PASS/온라인2 skip/0 FAIL. Expo Doctor19/21·기존 패치권장3건 유지. 서버 account-verification 패키지 생성·runtime check 통과. 검증 자료는 `artifacts/workspace-consolidation-20261025`의 source-audit.json·verified-full-tests.json·server-comparison.json·cleanup-result.json을 따른다. 새 배포/AI 호출/개인 자료 변경은 없다. 복구 및 외부 입력 설명은 [WORKSPACE.md](WORKSPACE.md)에 있다.
+
 ## 문제은행 503문항 서버 배포·Alpha 82 검토 전송 접수 — 2026-10-25
 
 사용자가 Chrome을 재시작한 뒤 연결이 복구됐다. 확인된 귀니비어's workspace의 기존 just-speak-account-verification에 cef148a479f044328eb87596509ff4dd36461867을 배포했다. Build Command의 커밋 고정값만 갱신하고 기존 시작 명령·자동 배포 Off·인스턴스·1GB 디스크·환경변수는 유지했다. 배포 dep-dbep759srm7s73cstq20은 14:29:37 KST Live이며 artifact_runtime_ok/Node 24.21.0/원본 9ffb710, 실제 /health 200·/readiness 200을 확인했다. 유료 AI 요청은 하지 않았다.

@@ -4,6 +4,7 @@
   "main": "index.ts",
   "private": true,
   "scripts": {
+    "workspace:check": "node scripts/checkWorkspace.cjs",
     "start": "expo start",
     "dev:android": "node scripts/androidFastDev.cjs",
     "dev:android:rebuild": "node scripts/androidFastDev.cjs --rebuild",

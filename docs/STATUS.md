@@ -1,3 +1,15 @@
+## 1.1.3(82) 작업 폴더 통합 완료 — 2026-10-25
+
+공식 개발·검증·릴리스 소스를 `C:\Users\Guiny\Documents\ChatGPT\just-speak`로 통일했다. 현재 브랜치는 `codex/isolated-learning-transfer`이며 원격 075d7bb의 전체 이력을 가져왔다. 사용자가 82까지 배포됐다고 확인했고, 이번 작업은 기존 배포를 변경하지 않았다. 앱 실행 기준 9ffb710과 서버 cef148a, AAB SHA256은 `docs/releases/1.1.3-82.json`에 고정했다.
+
+이전 현재 폴더의 사용자 변경은 archive/workspace-before-v82-20261025의 4a9e878과 검증된 ZIP·Git 번들에 보존했다. 구형 앱 소스로 최신 계정·결제·관리자 구현을 덮어쓰지 않았다. 문제은행 503문항은 이미 82에 포함돼 있다. 제품 src·Android·assets·배포 설정·앱 버전·잠금 파일의 v82 대비 Git 내용 차이는 0이다. 동결 444파일 중 99개는 체크아웃 줄바꿈만 다르며 package.json에는 경로 검사 명령만 추가했다.
+
+오래된 미추적 산출물·소스 사본·생성물 129개 항목(50,708파일, 7,102,740,903바이트)을 `.workspace-archive/20261025`로 이동해 복구 가능하게 보관했다. 공간을 확보하기 위한 삭제는 하지 않았다. 테스트 입력과 Git 추적 artifacts는 유지했다. 외부 서명 키·클라이언트 설정·개인 DB·녹음은 보존했고 이전 Codex 폴더에는 보관 사본 안내만 추가했다. 현재 node_modules는 외부 링크가 아닌 독립 디렉토리다.
+
+최종 검증: TypeScript PASS, 전체 235묶음 2,564 PASS·기존 온라인 2 skip·0 FAIL. Expo Doctor 19/21과 기존 expo/expo-asset/expo-sqlite 패치 권장 3개는 동일하며 의존성 버전을 바꾸지 않았다. 서버 패키지 생성과 메모리 SQLite 기반 런타임 검사를 통과했다. 처음 샌드박스 실행은 localhost/임시 링크 제한으로 중단했고, 최종 수치는 `verified-full-tests.json`의 단일 전체 실행만 사용했다.
+
+작업 시작은 `npm run workspace:check`, 상세 기준·복구는 [WORKSPACE.md](WORKSPACE.md)를 따른다. 통합 증거는 `artifacts/workspace-consolidation-20261025/`에 있다. 이번 통합에서 실제 AI 요청, 개인 자료 초기화, 앱 빌드·업로드, 서버 배포를 수행하지 않았다. 상품 실험 모니터링 초안은 보관 상태다.
+
 ## 문제은행 503문항 서버 배포·Alpha 82 검토 전송 접수 — 2026-10-25
 
 사용자가 Chrome을 재시작한 뒤 연결이 복구됐다. 확인된 귀니비어's workspace의 기존 just-speak-account-verification에 cef148a479f044328eb87596509ff4dd36461867을 배포했다. Build Command의 커밋 고정값만 갱신하고 기존 시작 명령·자동 배포 Off·인스턴스·1GB 디스크·환경변수는 유지했다. 배포 dep-dbep759srm7s73cstq20은 14:29:37 KST Live이며 artifact_runtime_ok/Node 24.21.0/원본 9ffb710, 실제 /health 200·/readiness 200을 확인했다. 유료 AI 요청은 하지 않았다.

@@ -1,0 +1,28 @@
+{
+  "version": "1.1.3",
+  "versionCode": 82,
+  "package": "com.justspeak.app",
+  "appSourceCommit": "9ffb7109bd5d50e702fc337ae5aded1dd5c47947",
+  "appSourceWithDeploymentDocs": "075d7bb3cb5d5ed72bab7a1a4230b88173a95a9a",
+  "appRemoteBranch": "codex/isolated-learning-transfer",
+  "serverCommit": "cef148a479f044328eb87596509ff4dd36461867",
+  "serverRemoteBranch": "codex/account-verification-20261017",
+  "serverArtifactId": "d3e464c48de6d1987703bfa2d4b564093c7968c668e951058e3489a59fcae9a6",
+  "aabFile": "artifacts/question-bank-deploy-20261025/Maeil_OPIc_v82_question_bank_503.aab",
+  "aabSha256": "8c6db81a43c8725998179561e3648b653c1147add67579773abc12cc7534a600",
+  "aabBytes": 26399820,
+  "catalog": { "mainQuestions": 503, "answerTasks": 404, "topics": 50, "separateSurveyPrompts": 146 },
+  "buildScript": "scripts/buildAndroidPlayBundle.ps1",
+  "buildFlags": {
+    "InternalPlayCanary": true,
+    "TransferWorkspace": true,
+    "AccountVerificationClient": true,
+    "AccountAiVerification": true,
+    "AccountBilling": true,
+    "InternalVersionCode": 82,
+    "ReactNativeArchitectures": "arm64-v8a"
+  },
+  "externalInputsRequired": ["upload signing key", "DPAPI signing password", "Firebase Android client config", "Android SDK and JDK"],
+  "publication": { "userConfirmedDeployedOn": "2026-10-25", "consoleRecheckedDuringConsolidation": false },
+  "consolidationDeploysNewVersion": false
+}

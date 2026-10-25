@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-10-25",
+  "app": {
+    "repository_full_name": "guinevere-dk/just-speak",
+    "base": "075d7bb3cb5d5ed72bab7a1a4230b88173a95a9a",
+    "head": "codex/isolated-learning-transfer",
+    "status": "identical",
+    "ahead_by": 0,
+    "behind_by": 0,
+    "total_commits": 0,
+    "too_large": null,
+    "base_commit": {
+      "sha": "075d7bb3cb5d5ed72bab7a1a4230b88173a95a9a",
+      "url": "https://api.github.com/repos/guinevere-dk/just-speak/commits/075d7bb3cb5d5ed72bab7a1a4230b88173a95a9a",
+      "html_url": "https://github.com/guinevere-dk/just-speak/commit/075d7bb3cb5d5ed72bab7a1a4230b88173a95a9a"
+    },
+    "merge_base_commit": {
+      "sha": "075d7bb3cb5d5ed72bab7a1a4230b88173a95a9a",
+      "url": "https://api.github.com/repos/guinevere-dk/just-speak/commits/075d7bb3cb5d5ed72bab7a1a4230b88173a95a9a",
+      "html_url": "https://github.com/guinevere-dk/just-speak/commit/075d7bb3cb5d5ed72bab7a1a4230b88173a95a9a"
+    },
+    "files": []
+  },
+  "server": {
+    "repository_full_name": "guinevere-dk/just-speak",
+    "base": "cef148a479f044328eb87596509ff4dd36461867",
+    "head": "codex/account-verification-20261017",
+    "status": "identical",
+    "ahead_by": 0,
+    "behind_by": 0,
+    "total_commits": 0,
+    "too_large": null,
+    "base_commit": {
+      "sha": "cef148a479f044328eb87596509ff4dd36461867",
+      "url": "https://api.github.com/repos/guinevere-dk/just-speak/commits/cef148a479f044328eb87596509ff4dd36461867",
+      "html_url": "https://github.com/guinevere-dk/just-speak/commit/cef148a479f044328eb87596509ff4dd36461867"
+    },
+    "merge_base_commit": {
+      "sha": "cef148a479f044328eb87596509ff4dd36461867",
+      "url": "https://api.github.com/repos/guinevere-dk/just-speak/commits/cef148a479f044328eb87596509ff4dd36461867",
+      "html_url": "https://github.com/guinevere-dk/just-speak/commit/cef148a479f044328eb87596509ff4dd36461867"
+    },
+    "files": []
+  }
+}

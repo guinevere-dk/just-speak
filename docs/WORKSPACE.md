@@ -1,0 +1,57 @@
+# 작업 폴더와 배포 소스
+
+## 단일 기준
+
+2026-10-25부터 개발·검증·릴리스 준비는 `C:\Users\Guiny\Documents\ChatGPT\just-speak`에서 수행한다. 작업 시작 명령은 `npm run workspace:check`다. 소스 경로·v82 계보·Expo/Android/앱 표시 버전을 읽기 전용으로 검사한다. 현재 브랜치는 `codex/isolated-learning-transfer`다.
+
+이전 `C:\Users\Guiny\Documents\Codex\2026-10-11\task-2\just-speak`는 81 시점의 보존 사본이다. 최신 82는 현재 폴더 안의 `artifacts/question-bank-release-20261025/candidate`에서 완성돼 원격 배포 브랜치로 푸시됐다. 이번 통합은 해당 Git 이력을 현재 폴더로 가져왔다. 원래 폴더를 이동한 최초 결정 사유는 확인되지 않았고, 10월 19일 기록에는 이미 두 소스를 병행한 상태가 명시돼 있다.
+
+이전 폴더의 `AGENTS.md`와 `WORKSPACE_ARCHIVED.md`에는 현재 기준 경로를 표시했다. 원래 AGENTS 내용은 `.workspace-archive/20261025/legacy-location/AGENTS.md`에 보존했다. 이전 폴더의 코드·Git 이력·DB·설정은 수정하지 않았다.
+
+`artifacts` 안의 `candidate/work/before`와 `.workspace-archive`는 작업 원본이 아니다. Android의 짧은 경로 빌드 사본도 수정 원본으로 삼지 않는다. 빌드 사본에는 이 폴더의 검증된 소스를 복사하고 소스 커밋·빌드 인자·산출물 해시를 기록한다.
+
+## 1.1.3(82) 출처
+
+| 항목 | 기준 |
+|---|---|
+| 앱 실행 소스 | `9ffb7109bd5d50e702fc337ae5aded1dd5c47947` |
+| 검증·배포 문서 포함 통합 기준 | `075d7bb3cb5d5ed72bab7a1a4230b88173a95a9a` |
+| 앱 원격 브랜치 | `codex/isolated-learning-transfer` |
+| 서버 산출물 | `cef148a479f044328eb87596509ff4dd36461867` |
+| 서버 원격 브랜치 | `codex/account-verification-20261017` |
+| AAB SHA256 | `8c6db81a43c8725998179561e3648b653c1147add67579773abc12cc7534a600` |
+| 앱 표시 버전 | `1.1.3(82)` |
+
+통합 전 GitHub의 두 원격 브랜치가 위 커밋과 동일함을 읽기 전용 확인했다. 앱 동결 소스 444개, 서버 소스 155개, 서버 payload 154개 및 AAB 해시를 대조했다. 실행 소스 이후 문서 포함 커밋까지의 변경은 문서 2개·역사적 검사 2개다. 현재 폴더의 문제은행 503문항 작업은 이미 82에 포함돼 있다.
+
+사용자는 2026-10-25에 82까지 배포됐다고 확인했다. 저장된 Console 관찰은 검토 전송 접수 시점이며, 이번 폴더 통합에서 Play 상태를 다시 확인하거나 배포하지 않았다. 서버는 위 커밋의 Live 기록을 보존한다.
+
+## Git 밖에 있는 필수 항목
+
+Git에 보존된 것은 코드·정적 자료·공개 설정·검증 이력이다. 아래 항목은 Git 완전성만으로 삭제 가능하다고 판단하면 안 된다.
+
+- 업로드 서명 키와 DPAPI 암호: 기존 `Documents/Codex/private-signing/just-speak-play` 외부 보관 위치 유지. 내용을 Git이나 로그에 넣지 않는다.
+- Firebase Android 클라이언트 설정: 서명 스크립트가 저장소 밖의 파일을 요구한다. 82의 실제 입력 경로는 보존한 `build-client-input.json`을 따른다. 임시 경로여도 검증된 대체 보관 전에는 삭제하지 않는다.
+- 서버의 공급자 키·암호화 키·서비스 자격 증명·영구 DB 및 사용자의 Document 녹음: 통합·정리 대상이 아니다.
+- SDK/JDK 및 사용자 컴퓨터 설정: 설치·설정은 별도 환경이다. `android/local.properties`는 Git 제외한다.
+
+82의 빌드 인자는 `InternalPlayCanary`, `TransferWorkspace`, `AccountVerificationClient`, `AccountAiVerification`, `AccountBilling`, 버전 코드 82와 `arm64-v8a`다. 외부 설정·서명 입력 및 기록과 함께 사용해야 하며, 이미 사용한 버전 코드를 새 출시용으로 재사용하지 않는다.
+
+## 보존과 복구
+
+- 통합 전 현재 폴더의 Git 원래 HEAD는 `d647e041e5ecea3374751b931ed0f9b004d3b24b`다.
+- 사용자 변경과 신규 소스를 보존한 로컬 브랜치: `archive/workspace-before-v82-20261025`, 커밋 `4a9e87840a3e9d62dcfc6893e593b00e78f8b9d2`.
+- 서버 보존 브랜치: `archive/server-v82-20261025`.
+- `.workspace-archive/20261025/workspace-before.zip`과 `snapshot.json`에는 통합 전 파일 내용·SHA256이 있다. 삭제된 파일 상태도 기록했다.
+- 같은 폴더의 `workspace-all-refs-before.bundle`, `workspace-preserved.bundle`, `release-v82.bundle`, `server-v82.bundle`은 검증된 독립 Git 복구 번들이다. v82 후보 Git은 외부 object 저장소를 참조했으므로 번들로 그 의존성을 끊었다.
+- 오래된 미추적 작업 산출물은 `.workspace-archive/20261025/artifacts/`에 원래 폴더 이름으로 보관한다. 이동 목록은 `artifacts/workspace-consolidation-20261025/cleanup-result.json`을 따른다.
+
+복구가 필요하면 번들을 별도 폴더에 clone해서 필요한 파일을 대조·복사한다. 현재 작업 폴더를 `reset --hard`하거나 `clean -fd`하지 않는다. 보존 브랜치를 원격에 무조건 푸시하지 않는다.
+
+## 정리 범위
+
+테스트가 읽는 `artifacts/benchmark`·`artifacts/p1b-stage2`와 Git 추적 자료는 유지한다. 배포에 포함되지 않은 코드도 개발·검증 경로가 사용할 수 있으므로 `AppMain`, `src/dev`, 테스트·벤치마크 코드를 임의 제거하지 않는다. 중복 사본·생성물은 보관 영역으로 격리하고 TypeScript/Jest가 검사할 범위를 실제 소스·테스트로 한정한다.
+
+새로 생성되는 artifacts는 기본 Git 제외다. 기존 추적 자료는 계속 버전 관리하며, 새 재사용 테스트 입력은 `tests/fixtures`에 둔다. 필요한 배포·감사 메타데이터만 내용 검토 후 명시적으로 추적한다. 과거 산출물의 일회성 스크립트에는 이동 전 경로가 남아 있을 수 있으므로 재사용 시 보관 목록을 확인한다.
+
+모니터링 초안은 미완성 보관 자료이며 제품에 연결하지 않았다. 폴더 통합과 상품 실험 기능 구현은 별도 변경이다.

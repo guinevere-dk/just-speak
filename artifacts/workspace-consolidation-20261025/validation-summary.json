@@ -1,0 +1,71 @@
+{
+  "dateKst": "2026-10-25",
+  "status": "complete",
+  "canonicalRoot": "C:\\Users\\Guiny\\Documents\\ChatGPT\\just-speak",
+  "branch": "codex/isolated-learning-transfer",
+  "appVersion": "1.1.3",
+  "appVersionCode": 82,
+  "baselineCommit": "075d7bb3cb5d5ed72bab7a1a4230b88173a95a9a",
+  "appSourceCommit": "9ffb7109bd5d50e702fc337ae5aded1dd5c47947",
+  "deployedServerCommit": "cef148a479f044328eb87596509ff4dd36461867",
+  "preservationCommit": "4a9e87840a3e9d62dcfc6893e593b00e78f8b9d2",
+  "sourceAudit": {
+    "status": "passed",
+    "releaseFiles": 444,
+    "releaseComparison": {
+      "exact": 344,
+      "lineEndingsOnly": 99,
+      "toolingOnly": 1
+    },
+    "productGitDiff": [],
+    "verifiedBackupFiles": 779,
+    "gitObjects": 5583,
+    "missingObjects": 0,
+    "gitAlternates": false,
+    "shallow": false,
+    "nodeModulesLinked": false,
+    "personalDataOpened": false
+  },
+  "cleanup": {
+    "movedEntries": 129,
+    "files": 50708,
+    "bytes": 7102740903,
+    "deleteOperations": 0,
+    "followLinks": false
+  },
+  "externalLegacyChanges": [
+    "AGENTS.md: archive notice with original backed up",
+    "WORKSPACE_ARCHIVED.md: canonical location notice"
+  ],
+  "validation": {
+    "workspaceCheck": "passed",
+    "typeScript": "passed",
+    "dependencyTree": "passed",
+    "tests": {
+      "source": "verified-full-tests.json",
+      "suites": 235,
+      "passed": 2564,
+      "skipped": 2,
+      "failed": 0
+    },
+    "gatewayBuild": "passed",
+    "gatewayRuntimeCheck": "passed: in-memory SQLite; Node 24.15.0",
+    "gatewayPayload": {
+      "payloadFiles": 154,
+      "exact": 154,
+      "lineEndingsOnly": [],
+      "different": []
+    },
+    "expoDoctor": "19/21; unchanged native config sync advisory and patch version recommendations",
+    "expoInstallCheck": "expo 57.0.31, expo-asset 57.0.20, expo-sqlite 57.0.4 recommended; versions unchanged",
+    "initialSandboxRun": "interrupted: localhost access and temporary symlinks blocked; not included in final totals",
+    "dependencySetup": "offline npm cache failed; copied existing matching lockfile dependency set without junctions; independent root modules verified"
+  },
+  "paidAiCalls": 0,
+  "personalDataModified": false,
+  "signingInputsModified": false,
+  "newAppBuild": false,
+  "remotePush": false,
+  "newDeployment": false,
+  "monitoringConnected": false
+}

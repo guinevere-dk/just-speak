@@ -1,0 +1,527 @@
+{
+  "status": "complete",
+  "moves": [
+    {
+      "source": "artifacts/account-menu-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/account-menu-20261019"
+    },
+    {
+      "source": "artifacts/account-verification-provision-20261017",
+      "destination": ".workspace-archive/20261025/artifacts/account-verification-provision-20261017"
+    },
+    {
+      "source": "artifacts/adaptive-ai-limits-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/adaptive-ai-limits-20261020"
+    },
+    {
+      "source": "artifacts/admin-monitor-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/admin-monitor-20261019"
+    },
+    {
+      "source": "artifacts/ai-once-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/ai-once-20261018"
+    },
+    {
+      "source": "artifacts/app-update-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/app-update-20261019"
+    },
+    {
+      "source": "artifacts/auth-file-preflight-20261017",
+      "destination": ".workspace-archive/20261025/artifacts/auth-file-preflight-20261017"
+    },
+    {
+      "source": "artifacts/backup-button-width-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/backup-button-width-20261019"
+    },
+    {
+      "source": "artifacts/backup-ui-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/backup-ui-20261018"
+    },
+    {
+      "source": "artifacts/billing-resume-20261017",
+      "destination": ".workspace-archive/20261025/artifacts/billing-resume-20261017"
+    },
+    {
+      "source": "artifacts/bootstrap-deploy-20261017",
+      "destination": ".workspace-archive/20261025/artifacts/bootstrap-deploy-20261017"
+    },
+    {
+      "source": "artifacts/checkout-handoff-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/checkout-handoff-20261021"
+    },
+    {
+      "source": "artifacts/closed-beta-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/closed-beta-20261019"
+    },
+    {
+      "source": "artifacts/closed-v65-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/closed-v65-20261019"
+    },
+    {
+      "source": "artifacts/closed-v66-age16-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/closed-v66-age16-20261019"
+    },
+    {
+      "source": "artifacts/closed-v72-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/closed-v72-20261020"
+    },
+    {
+      "source": "artifacts/cloud-project-audit-20261017",
+      "destination": ".workspace-archive/20261025/artifacts/cloud-project-audit-20261017"
+    },
+    {
+      "source": "artifacts/credential-host-verification-20261017",
+      "destination": ".workspace-archive/20261025/artifacts/credential-host-verification-20261017"
+    },
+    {
+      "source": "artifacts/deletion-backup-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/deletion-backup-20261019"
+    },
+    {
+      "source": "artifacts/deletion-ui-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/deletion-ui-20261019"
+    },
+    {
+      "source": "artifacts/email-branding-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/email-branding-20261020"
+    },
+    {
+      "source": "artifacts/experiment-monitor-20261025-draft",
+      "destination": ".workspace-archive/20261025/artifacts/experiment-monitor-20261025-draft"
+    },
+    {
+      "source": "artifacts/feedback-button-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/feedback-button-20261020"
+    },
+    {
+      "source": "artifacts/feedback-count-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/feedback-count-20261018"
+    },
+    {
+      "source": "artifacts/feedback-flow-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/feedback-flow-20261018"
+    },
+    {
+      "source": "artifacts/feedback-status-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/feedback-status-20261018"
+    },
+    {
+      "source": "artifacts/final-readiness-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/final-readiness-20261019"
+    },
+    {
+      "source": "artifacts/final-review-20261023",
+      "destination": ".workspace-archive/20261025/artifacts/final-review-20261023"
+    },
+    {
+      "source": "artifacts/first-login-notice-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/first-login-notice-20261018"
+    },
+    {
+      "source": "artifacts/first-login-speaking-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/first-login-speaking-20261019"
+    },
+    {
+      "source": "artifacts/flip5-ui-v37-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/flip5-ui-v37-20261018"
+    },
+    {
+      "source": "artifacts/flip5-v38-test-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/flip5-v38-test-20261018"
+    },
+    {
+      "source": "artifacts/fold-recovery-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/fold-recovery-20261020"
+    },
+    {
+      "source": "artifacts/guest-local-recording-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/guest-local-recording-20261018"
+    },
+    {
+      "source": "artifacts/internal-v38-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v38-20261018"
+    },
+    {
+      "source": "artifacts/internal-v44-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v44-20261018"
+    },
+    {
+      "source": "artifacts/internal-v45-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v45-20261018"
+    },
+    {
+      "source": "artifacts/internal-v46-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v46-20261018"
+    },
+    {
+      "source": "artifacts/internal-v47-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v47-20261019"
+    },
+    {
+      "source": "artifacts/internal-v48-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v48-20261019"
+    },
+    {
+      "source": "artifacts/internal-v49-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v49-20261019"
+    },
+    {
+      "source": "artifacts/internal-v50-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v50-20261019"
+    },
+    {
+      "source": "artifacts/internal-v51-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v51-20261019"
+    },
+    {
+      "source": "artifacts/internal-v59-speaking-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v59-speaking-20261019"
+    },
+    {
+      "source": "artifacts/internal-v60-onboarding-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v60-onboarding-20261019"
+    },
+    {
+      "source": "artifacts/internal-v61-status-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v61-status-20261019"
+    },
+    {
+      "source": "artifacts/internal-v62-startup-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v62-startup-20261019"
+    },
+    {
+      "source": "artifacts/internal-v63-icon-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v63-icon-20261019"
+    },
+    {
+      "source": "artifacts/internal-v64-header-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v64-header-20261019"
+    },
+    {
+      "source": "artifacts/internal-v65-minimal-startup-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/internal-v65-minimal-startup-20261019"
+    },
+    {
+      "source": "artifacts/legal-review-20261017",
+      "destination": ".workspace-archive/20261025/artifacts/legal-review-20261017"
+    },
+    {
+      "source": "artifacts/login-diagnosis-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/login-diagnosis-20261019"
+    },
+    {
+      "source": "artifacts/login-flow-cleanup-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/login-flow-cleanup-20261018"
+    },
+    {
+      "source": "artifacts/login-reliability-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/login-reliability-20261021"
+    },
+    {
+      "source": "artifacts/login-shared-header-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/login-shared-header-20261018"
+    },
+    {
+      "source": "artifacts/maeil-opic-20261019",
+      "destination": ".workspace-archive/20261025/artifacts/maeil-opic-20261019"
+    },
+    {
+      "source": "artifacts/password-reset-audit-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/password-reset-audit-20261020"
+    },
+    {
+      "source": "artifacts/practice-class-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/practice-class-20261021"
+    },
+    {
+      "source": "artifacts/practice-class-apply-20261022",
+      "destination": ".workspace-archive/20261025/artifacts/practice-class-apply-20261022"
+    },
+    {
+      "source": "artifacts/practice-class-floating-20261022",
+      "destination": ".workspace-archive/20261025/artifacts/practice-class-floating-20261022"
+    },
+    {
+      "source": "artifacts/practice-class-label-20261024",
+      "destination": ".workspace-archive/20261025/artifacts/practice-class-label-20261024"
+    },
+    {
+      "source": "artifacts/practice-class-release-20261024",
+      "destination": ".workspace-archive/20261025/artifacts/practice-class-release-20261024"
+    },
+    {
+      "source": "artifacts/pre-release-ui-check-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/pre-release-ui-check-20261018"
+    },
+    {
+      "source": "artifacts/profile-feedback-fixes-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/profile-feedback-fixes-20261018"
+    },
+    {
+      "source": "artifacts/question-bank-benchmark-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/question-bank-benchmark-20261021"
+    },
+    {
+      "source": "artifacts/question-bank-growth-20261025",
+      "destination": ".workspace-archive/20261025/artifacts/question-bank-growth-20261025"
+    },
+    {
+      "source": "artifacts/question-bank-growth-20261025-batch2",
+      "destination": ".workspace-archive/20261025/artifacts/question-bank-growth-20261025-batch2"
+    },
+    {
+      "source": "artifacts/question-bank-growth-20261025-batch3",
+      "destination": ".workspace-archive/20261025/artifacts/question-bank-growth-20261025-batch3"
+    },
+    {
+      "source": "artifacts/question-bank-growth-20261025-batch3-summary.tmp",
+      "destination": ".workspace-archive/20261025/artifacts/question-bank-growth-20261025-batch3-summary.tmp"
+    },
+    {
+      "source": "artifacts/question-bank-growth-20261025-batch4",
+      "destination": ".workspace-archive/20261025/artifacts/question-bank-growth-20261025-batch4"
+    },
+    {
+      "source": "artifacts/question-bank-growth-20261025-batch5",
+      "destination": ".workspace-archive/20261025/artifacts/question-bank-growth-20261025-batch5"
+    },
+    {
+      "source": "artifacts/question-bank-publish-20261023",
+      "destination": ".workspace-archive/20261025/artifacts/question-bank-publish-20261023"
+    },
+    {
+      "source": "artifacts/question-bank-release-20261025",
+      "destination": ".workspace-archive/20261025/artifacts/question-bank-release-20261025"
+    },
+    {
+      "source": "artifacts/question-expansion-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/question-expansion-20261021"
+    },
+    {
+      "source": "artifacts/quota-popup-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/quota-popup-20261021"
+    },
+    {
+      "source": "artifacts/recording-feedback-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/recording-feedback-20261018"
+    },
+    {
+      "source": "artifacts/recording-quota-freeze-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/recording-quota-freeze-20261021"
+    },
+    {
+      "source": "artifacts/release-operations-20261017",
+      "destination": ".workspace-archive/20261025/artifacts/release-operations-20261017"
+    },
+    {
+      "source": "artifacts/report-feedback-ui-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/report-feedback-ui-20261018"
+    },
+    {
+      "source": "artifacts/report-live-connection-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/report-live-connection-20261018"
+    },
+    {
+      "source": "artifacts/report-release-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/report-release-20261018"
+    },
+    {
+      "source": "artifacts/required-update-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/required-update-20261021"
+    },
+    {
+      "source": "artifacts/reset-mail-icons-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/reset-mail-icons-20261020"
+    },
+    {
+      "source": "artifacts/reset-mail-investigation-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/reset-mail-investigation-20261021"
+    },
+    {
+      "source": "artifacts/restored-feedback-audit-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/restored-feedback-audit-20261018"
+    },
+    {
+      "source": "artifacts/saved-feedback-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/saved-feedback-20261018"
+    },
+    {
+      "source": "artifacts/speaking-header-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/speaking-header-20261018"
+    },
+    {
+      "source": "artifacts/speaking-hints-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/speaking-hints-20261021"
+    },
+    {
+      "source": "artifacts/startup-speed-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/startup-speed-20261021"
+    },
+    {
+      "source": "artifacts/store-benchmark-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/store-benchmark-20261021"
+    },
+    {
+      "source": "artifacts/store-promo-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/store-promo-20261021"
+    },
+    {
+      "source": "artifacts/store-promo-20261021-v2",
+      "destination": ".workspace-archive/20261025/artifacts/store-promo-20261021-v2"
+    },
+    {
+      "source": "artifacts/store-promo-20261021-v3",
+      "destination": ".workspace-archive/20261025/artifacts/store-promo-20261021-v3"
+    },
+    {
+      "source": "artifacts/subscription-buttons-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/subscription-buttons-20261020"
+    },
+    {
+      "source": "artifacts/subscription-guide-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/subscription-guide-20261020"
+    },
+    {
+      "source": "artifacts/subscription-open-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/subscription-open-20261020"
+    },
+    {
+      "source": "artifacts/subscription-ux-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/subscription-ux-20261020"
+    },
+    {
+      "source": "artifacts/survey-20261022",
+      "destination": ".workspace-archive/20261025/artifacts/survey-20261022"
+    },
+    {
+      "source": "artifacts/survey-emulator-20261023",
+      "destination": ".workspace-archive/20261025/artifacts/survey-emulator-20261023"
+    },
+    {
+      "source": "artifacts/ui-concept-20261024",
+      "destination": ".workspace-archive/20261025/artifacts/ui-concept-20261024"
+    },
+    {
+      "source": "artifacts/ui-concept-20261025-compact",
+      "destination": ".workspace-archive/20261025/artifacts/ui-concept-20261025-compact"
+    },
+    {
+      "source": "artifacts/ui-concept-20261025-depth",
+      "destination": ".workspace-archive/20261025/artifacts/ui-concept-20261025-depth"
+    },
+    {
+      "source": "artifacts/ui-concept-20261025-mono",
+      "destination": ".workspace-archive/20261025/artifacts/ui-concept-20261025-mono"
+    },
+    {
+      "source": "artifacts/ui-hierarchy-20261018",
+      "destination": ".workspace-archive/20261025/artifacts/ui-hierarchy-20261018"
+    },
+    {
+      "source": "artifacts/ui-simplification-20261017",
+      "destination": ".workspace-archive/20261025/artifacts/ui-simplification-20261017"
+    },
+    {
+      "source": "artifacts/update-first-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/update-first-20261021"
+    },
+    {
+      "source": "artifacts/update-notice-test-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/update-notice-test-20261021"
+    },
+    {
+      "source": "artifacts/verification-20261014",
+      "destination": ".workspace-archive/20261025/artifacts/verification-20261014"
+    },
+    {
+      "source": "artifacts/verification-20261015",
+      "destination": ".workspace-archive/20261025/artifacts/verification-20261015"
+    },
+    {
+      "source": "artifacts/verification-20261016",
+      "destination": ".workspace-archive/20261025/artifacts/verification-20261016"
+    },
+    {
+      "source": "artifacts/verification-20261017",
+      "destination": ".workspace-archive/20261025/artifacts/verification-20261017"
+    },
+    {
+      "source": "artifacts/verification-client-20261017",
+      "destination": ".workspace-archive/20261025/artifacts/verification-client-20261017"
+    },
+    {
+      "source": "artifacts/version-clarity-20261020",
+      "destination": ".workspace-archive/20261025/artifacts/version-clarity-20261020"
+    },
+    {
+      "source": "artifacts/vocabulary-cards-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/vocabulary-cards-20261021"
+    },
+    {
+      "source": "artifacts/vocabulary-commit-20261023",
+      "destination": ".workspace-archive/20261025/artifacts/vocabulary-commit-20261023"
+    },
+    {
+      "source": "artifacts/vocabulary-compact-20261022",
+      "destination": ".workspace-archive/20261025/artifacts/vocabulary-compact-20261022"
+    },
+    {
+      "source": "artifacts/vocabulary-emulator-20261021",
+      "destination": ".workspace-archive/20261025/artifacts/vocabulary-emulator-20261021"
+    },
+    {
+      "source": "artifacts/vocabulary-landscape-20261024",
+      "destination": ".workspace-archive/20261025/artifacts/vocabulary-landscape-20261024"
+    },
+    {
+      "source": "artifacts/vocabulary-refinement-20261022",
+      "destination": ".workspace-archive/20261025/artifacts/vocabulary-refinement-20261022"
+    },
+    {
+      "source": "artifacts/vocabulary-release-20261024",
+      "destination": ".workspace-archive/20261025/artifacts/vocabulary-release-20261024"
+    },
+    {
+      "source": "artifacts/vocabulary-screenshots-20261024",
+      "destination": ".workspace-archive/20261025/artifacts/vocabulary-screenshots-20261024"
+    },
+    {
+      "source": "artifacts/vocabulary-slim-20261024",
+      "destination": ".workspace-archive/20261025/artifacts/vocabulary-slim-20261024"
+    },
+    {
+      "source": "artifacts/vocabulary-visual-recheck-20261022",
+      "destination": ".workspace-archive/20261025/artifacts/vocabulary-visual-recheck-20261022"
+    },
+    {
+      "source": "dist",
+      "destination": ".workspace-archive/20261025/generated/dist"
+    },
+    {
+      "source": ".expo",
+      "destination": ".workspace-archive/20261025/generated/.expo"
+    },
+    {
+      "source": "android/build",
+      "destination": ".workspace-archive/20261025/generated/android/build"
+    },
+    {
+      "source": "android/app/build",
+      "destination": ".workspace-archive/20261025/generated/android/app/build"
+    },
+    {
+      "source": "android/.gradle",
+      "destination": ".workspace-archive/20261025/generated/android/.gradle"
+    },
+    {
+      "source": "android/app/.cxx",
+      "destination": ".workspace-archive/20261025/generated/android/app/.cxx"
+    }
+  ],
+  "movedEntries": 129,
+  "files": 50708,
+  "bytes": 7102740903,
+  "deleteOperations": 0,
+  "followLinks": false,
+  "externalFolderModified": false
+}

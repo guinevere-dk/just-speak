@@ -1,4 +1,9 @@
 node_modules/
+.workspace-archive/
+.codex-remote-attachments/
+# Generated reports and release outputs stay local. Existing tracked test inputs
+# remain versioned; put new reusable fixtures under tests/fixtures.
+/artifacts/
 .expo/
 dist/
 web-build/
@@ -7,6 +12,9 @@ web-build/
 android/build/
 android/app/build/
 android/.gradle/
+android/.cxx/
+android/app/.cxx/
+android/local.properties
 *.apk
 *.aab
 
