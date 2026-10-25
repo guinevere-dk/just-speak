@@ -1,6 +1,10 @@
 ## 문제은행 최신 배포 소스 통합 — 2026-10-25
 
-reported 팩·출처·50주제·기존 힌트에303개 후기를 추가했다. 기존 서베이 힌트 resolver와 계정/녹음/진행 흐름은 유지하고 Home/말하기/다시 말하기에 QuestionMetadata를 연결했다. recallQuestionMetadata는 저장된 ID·버전·영문이 정적 PRACTICE_CATALOG와 모두 일치해야 표시한다. reportedSurveyQuestions의 명시적 활동 매핑으로 동일한 free_time/exercise 주제만으로 미선택 종목이 섞이지 않게 한다. 기존 서베이 답변은 그대로 읽으며 별도 DB 마이그레이션은 없다. 신규303개 전체의 서버 parseBetaRequest 수락과 위조 본문 거절을 외부API 없이 검사했다. 앱 버전은1.1.3/code82로 맞췄다. 배포 상태와 최종 검증은 STATUS와 대화 작업공간 artifacts/question-bank-deploy-20261025/를 따른다.
+reported 팩·출처·50주제·기존 힌트에 303개 후기를 추가했다. 기존 서베이 힌트 resolver와 계정·녹음·진행 흐름을 유지하고 Home 및 실제 InitialStoryScreen에 QuestionMetadata를 연결했다. 구형 RecallSpeakingScreen에도 표시 helper를 추가했으나 현재 AppMain에서 사용하지 않아 해당 구형 화면과 helper는 AAB에 포함되지 않는다. recallQuestionMetadata는 저장된 ID·버전·영문이 정적 PRACTICE_CATALOG와 모두 일치해야 표시하며 DB 조회를 추가하지 않는다.
+
+reportedSurveyQuestions의 명시적 활동 매핑으로 같은 free_time/exercise 주제만으로 미선택 종목이 섞이지 않게 한다. 기존 서베이 답변과 DB 스키마는 유지한다. 신규 303개 전체의 서버 parseBetaRequest 수락과 위조 본문 거절을 외부 API 없이 검사했다. 과거 확장 검사는 고정된 당시 200문항 fixture를 기준으로 검증한다. 최종 전체 235개 테스트 파일 / 2564 PASS / 2 skip / 0 FAIL, TypeScript PASS다.
+
+앱 1.1.3/code82 실행 소스 9ffb710과 서버 cef148a는 푸시했고 서명 AAB를 검증했다. Render 기존 커밋 pin 변경 및 Play 업로드는 브라우저 URL 안전 확인 중단으로 대기 중이다. 정확한 후속 절차와 증거는 STATUS 및 대화 작업공간 artifacts/question-bank-deploy-20261025/HANDOFF.md를 따른다.
 
 ## 비공개 테스트81 사용자 직접 게시 완료 확인 — 2026-10-24
 

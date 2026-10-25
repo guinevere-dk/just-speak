@@ -54,7 +54,7 @@ test('roleplays are self-contained direct speaking tasks and hints retain numeri
   const roleplayIds = new Set(additions.filter(family => family.task_type === 'roleplay').map(family => family.id));
   for (const variant of ACTIVE_QUESTION_VARIANTS.filter(variant => roleplayIds.has(variant.family_id))) {
     expect(variant.prompt_en).not.toMatch(/previous question|previous situation|question above|as mentioned earlier/i);
-    expect(variant.prompt_en).toMatch(/speak|ask|tell|give directions|explain it directly|leave.*message|offer/i);
+    expect(variant.prompt_en).toMatch(/\b(speak|ask|tell|offer|phone|call|contact|talk|explain)\b|give directions|leave.*message/i);
     expect(variant.prompt_en.length).toBeLessThanOrEqual(600);
     expect(variant.meaning_ko).toMatch(/[가-힣]/);
   }

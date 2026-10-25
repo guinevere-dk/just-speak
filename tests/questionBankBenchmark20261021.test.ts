@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3';
 import before from './fixtures/preBankBenchmark20261021Catalog.json';
+import benchmark from './fixtures/preQuestionGrowth20261025.json';
 import { QUESTION_CATALOG, ACTIVE_QUESTION_FAMILIES, ACTIVE_QUESTION_VARIANTS } from '../src/data/questions';
 import { getAnswerFlowHint, HINT_REVIEWED_VARIANT_VERSIONS } from '../src/data/answerFlowHints';
 import { TOPIC_DISPLAY, getActiveTopicOptions } from '../src/data/topics';
@@ -15,14 +16,17 @@ import { loadTopicPreferences, saveTopicPreferences } from '../src/data/topicPre
 
 const previous = before.catalog as QuestionCatalog;
 const previousIds = new Set(previous.families.map(family => family.id));
-const additions = ACTIVE_QUESTION_FAMILIES.filter(family => !previousIds.has(family.id));
+// This historical cohort authored two wordings per task. Later recollections
+// intentionally add one wording each and have their own preservation/guide tests.
+const benchmarkIds = new Set(benchmark.families.map(family => family.id));
+const additions = ACTIVE_QUESTION_FAMILIES.filter(family => benchmarkIds.has(family.id) && !previousIds.has(family.id));
 const newTopics = ['people', 'work', 'study', 'cooking', 'restaurants', 'health',
   'public_services', 'celebrations', 'sports', 'environment', 'clothing', 'media'];
 
 test('bank expands by 50 distinct tasks and 100 wordings, covers 25 topics and retains all nine task types', () => {
   expect(ACTIVE_QUESTION_FAMILIES.length).toBeGreaterThanOrEqual(101);
   expect(ACTIVE_QUESTION_VARIANTS.length).toBeGreaterThanOrEqual(200);
-  expect(additions.length).toBeGreaterThanOrEqual(50);
+  expect(additions).toHaveLength(50);
   expect(new Set(ACTIVE_QUESTION_FAMILIES.map(f => f.topic)).size).toBeGreaterThanOrEqual(25);
   expect(new Set(ACTIVE_QUESTION_FAMILIES.map(f => f.task_type))).toEqual(new Set(TASK_TYPES));
   for (const topic of newTopics) {
