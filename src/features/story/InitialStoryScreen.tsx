@@ -148,12 +148,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         {showAccountHeader?<AccountStatusHeader inset={false} identity={accountIdentity} allowance={displayedAllowance} remaining={displayedRemaining} onRequestLogin={onRequestLogin}/>:null}
 
         <View style={styles.questionCard}>
-          <QuestionMetadata family={family} variant={variant}/>
-          <View style={styles.badgeRow}>
-            <View style={styles.topicBadge}>
-              <Text style={styles.topicBadgeText}>{family.title_ko || '오늘의 질문'}</Text>
-            </View>
-          </View>
+          <QuestionMetadata family={family} variant={variant} title={family.title_ko || '오늘의 질문'}/>
           <Text style={[styles.questionText, { fontSize: layout.questionSize, lineHeight: layout.questionLine }]}>
             {variant.prompt_en}
           </Text>
@@ -194,7 +189,7 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
                 !progress && !discoveryBusy && !switchingQuestion && !savingLocal && !quotaOpen} />
           </View>
           {speechError ? <Text style={styles.errorText}>{speechError}</Text> : null}
-          <PracticeGoalLabel goal={state.phase==='ready'?goalContext.goal:recordingGoal.current} hint />
+          <PracticeGoalLabel goal={state.phase==='ready'?goalContext.goal:recordingGoal.current} hint compact />
           {goalContext.error?<View><Text style={ui.muted}>연습 목표를 확인하지 못했어요.</Text><ActionButton label="다시 확인" variant="quiet" onPress={goalContext.reload}/></View>:null}
         </View>
 
@@ -284,21 +279,6 @@ const styles = StyleSheet.create({
     padding: space.lg,
     marginVertical: space.sm,
     gap: space.md,
-  },
-  badgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  topicBadge: {
-    backgroundColor: colors.soft,
-    paddingHorizontal: space.md,
-    paddingVertical: space.xs,
-    borderRadius: radius.full,
-  },
-  topicBadgeText: {
-    ...type.caption,
-    color: colors.primary,
-    fontWeight: '700',
   },
   questionText: {
     color: colors.ink,

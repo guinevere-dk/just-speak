@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { QuestionFamily, QuestionVariant } from '../domain/types';
 import { getQuestionPresentation } from '../data/questionPresentation';
 import { colors, radius, space, type } from './theme';
 
-export function QuestionMetadata({ family, variant }: { family: QuestionFamily; variant?: QuestionVariant }) {
+export function QuestionMetadata({ family, variant, title }: { family: QuestionFamily; variant?: QuestionVariant; title?: string }) {
   const labels = getQuestionPresentation(family, variant);
+  const { fontScale } = useWindowDimensions();
   const [linkError, setLinkError] = useState(false);
   return <View style={styles.container} testID="question-metadata">
     <View style={styles.row}>
@@ -13,6 +14,9 @@ export function QuestionMetadata({ family, variant }: { family: QuestionFamily; 
       <View style={styles.badge}><Text style={styles.badgeText} accessibilityLabel={`문제 유형: ${labels.taskLabel}`}>{labels.taskLabel}</Text></View>
       {labels.unexpected ? <View style={[styles.badge, styles.unexpected]}>
         <Text style={styles.unexpectedText} accessibilityLabel="돌발 주제 대비">돌발 대비</Text>
+      </View> : null}
+      {title ? <View style={[styles.badge, styles.titleBadge, fontScale >= 1.3 && styles.expandedTitle]}>
+        <Text style={styles.badgeText} numberOfLines={fontScale >= 1.3 ? undefined : 1} ellipsizeMode="tail" accessibilityLabel={`질문: ${title}`}>{title}</Text>
       </View> : null}
     </View>
     {labels.source ? <TouchableOpacity accessibilityRole="link" accessibilityLabel={`응시 후기 출처: ${labels.source.title}`}
@@ -26,7 +30,9 @@ export function QuestionMetadata({ family, variant }: { family: QuestionFamily; 
 
 const styles = StyleSheet.create({
   container: { gap: space.xs },
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: space.xs },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.xs },
+  titleBadge: { flex: 1, minWidth: 0 },
+  expandedTitle: { flexBasis: '100%' },
   badge: { backgroundColor: colors.soft, borderRadius: radius.md, paddingHorizontal: space.sm, paddingVertical: space.xs, maxWidth: '100%' },
   badgeText: { ...type.caption, color: colors.primary, fontWeight: '700', flexShrink: 1 },
   unexpected: { backgroundColor: colors.surfaceSubtle },

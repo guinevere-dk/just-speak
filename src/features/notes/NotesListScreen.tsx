@@ -97,44 +97,7 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
             </View>
 
             {onOpenSubmission?<StoredSubmissionList items={storedSubmissions} onOpen={onOpenSubmission}/>:null}
-            <View testID="notes-search" style={styles.searchBox}>
-                <Icon name="search" size={16} color={colors.muted} />
-                <TextInput
-                  value={search}
-                  onChangeText={setSearch}
-                  accessibilityLabel="답변노트 검색"
-                  placeholder="답변 검색"
-                  placeholderTextColor={colors.muted}
-                  style={styles.searchInput}
-                />
-                {search ? (
-                  <TouchableOpacity onPress={() => setSearch('')} accessibilityLabel="검색어 지우기" accessibilityRole="button" testID="notes-search-clear" style={styles.clearSearchBtn}>
-                    <Icon name="x" size={14} color={colors.muted} />
-                  </TouchableOpacity>
-                ) : null}
-            </View>
-
-
-            {sortOpen && !grouping ? (
-              <View style={styles.sortMenu} testID="notes-sort-menu">
-                {SORT_OPTIONS.map(option => (
-                  <TouchableOpacity
-                    key={option.id}
-                    onPress={() => { setSort(option.id); setSortOpen(false); }}
-                    accessibilityRole="button"
-                    accessibilityLabel={option.label}
-                    accessibilityState={{ selected: sort === option.id }}
-                    style={[styles.sortOption, sort === option.id && styles.sortOptionSelected]}
-                  >
-                    <Text style={[styles.sortOptionText, sort === option.id && styles.sortOptionTextSelected]}>{option.label}</Text>
-                    {sort === option.id ? <Icon name="check" size={14} color={colors.ink} /> : null}
-                  </TouchableOpacity>
-                ))}
-              </View>
-            ) : null}
-
-            {/* Compact Mode Switch Bar */}
-            <View style={styles.toolbarRow}>
+            <View style={[styles.toolbarRow, fontScale >= 1.3 && styles.toolbarStack]}>
               <View style={styles.modeSegment}>
                 <TouchableOpacity
                   style={[styles.modeBtn, mode === 'recent' && styles.modeBtnActive]}
@@ -157,16 +120,48 @@ export function NotesListScreen({ db, userId, active, refresh, onSelectNote, onG
                   <Text style={[styles.modeBtnText, mode === 'topic' && styles.modeBtnTextActive]}>주제별</Text>
                 </TouchableOpacity>
               </View>
-
-              {topic && mode === 'topic' ? (
-                <TouchableOpacity style={styles.topicBack} onPress={() => setTopic(null)}
-                  accessibilityRole="button" accessibilityLabel="전체 주제로 돌아가기" testID="notes-topic-back">
-                  <Icon name="arrow-left" size={16} color={colors.ink} />
-                  <Text style={styles.topicBackText}>{topicLabel(topic)}</Text>
-                </TouchableOpacity>
-              ) : null}
-
+              <View testID="notes-search" style={[styles.searchBox, fontScale >= 1.3 && styles.searchStack]}>
+                <Icon name="search" size={16} color={colors.muted} />
+                <TextInput
+                  value={search}
+                  onChangeText={setSearch}
+                  accessibilityLabel="답변노트 검색"
+                  placeholder="답변 검색"
+                  placeholderTextColor={colors.muted}
+                  style={styles.searchInput}
+                />
+                {search ? (
+                  <TouchableOpacity onPress={() => setSearch('')} accessibilityLabel="검색어 지우기" accessibilityRole="button" testID="notes-search-clear" style={styles.clearSearchBtn}>
+                    <Icon name="x" size={14} color={colors.muted} />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
             </View>
+            {sortOpen && !grouping ? (
+              <View style={styles.sortMenu} testID="notes-sort-menu">
+                {SORT_OPTIONS.map(option => (
+                  <TouchableOpacity
+                    key={option.id}
+                    onPress={() => { setSort(option.id); setSortOpen(false); }}
+                    accessibilityRole="button"
+                    accessibilityLabel={option.label}
+                    accessibilityState={{ selected: sort === option.id }}
+                    style={[styles.sortOption, sort === option.id && styles.sortOptionSelected]}
+                  >
+                    <Text style={[styles.sortOptionText, sort === option.id && styles.sortOptionTextSelected]}>{option.label}</Text>
+                    {sort === option.id ? <Icon name="check" size={14} color={colors.ink} /> : null}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : null}
+
+            {topic && mode === 'topic' ? (
+              <TouchableOpacity style={styles.topicBack} onPress={() => setTopic(null)}
+                accessibilityRole="button" accessibilityLabel="전체 주제로 돌아가기" testID="notes-topic-back">
+                <Icon name="arrow-left" size={16} color={colors.ink} />
+                <Text style={styles.topicBackText}>{topicLabel(topic)}</Text>
+              </TouchableOpacity>
+            ) : null}
 
             {error ? <ActionButton testID="notes-retry" label="답변노트 다시 불러오기" onPress={() => void load()} /> : null}
             {loading && !items.length ? (
@@ -312,14 +307,17 @@ const styles = StyleSheet.create({
   },
   toolbarRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
     gap: space.sm,
     marginVertical: 2,
   },
+  toolbarStack: { flexDirection: 'column' },
   topicBack: { minHeight:48, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingVertical: space.xs },
   topicBackText: { ...type.small, color: colors.ink, fontWeight: '700' },
   modeSegment: {
     flexDirection: 'row',
+    alignSelf: 'flex-start',
+    flexShrink: 0,
     backgroundColor: colors.soft,
     borderRadius: radius.full,
     padding: 3,
@@ -327,9 +325,11 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   modeBtn: {
+    minWidth: 48,
     minHeight: 48,
     justifyContent: 'center',
-    paddingHorizontal: space.md,
+    alignItems: 'center',
+    paddingHorizontal: space.sm,
     paddingVertical: 5,
     borderRadius: radius.full,
   },
@@ -351,24 +351,28 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   searchBox: {
+    flexGrow: 1,
+    flexBasis: 0,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radius.md,
-    paddingLeft: space.md,
-    paddingRight: 0,
+    paddingLeft: space.sm,
+    paddingRight: space.xs,
     minHeight: 48,
-    gap: space.sm,
-    marginTop: space.xs,
+    gap: space.xs,
   },
   searchInput: {
     flex: 1,
+    minWidth: 0,
     color: colors.ink,
-    fontSize: 15,
+    fontSize: 14,
     paddingVertical: space.sm,
   },
+  searchStack: { flexGrow: 0, flexBasis: 'auto' },
   clearSearchBtn: {
     minWidth:48,minHeight:48,alignItems:'center',justifyContent:'center',
   },
