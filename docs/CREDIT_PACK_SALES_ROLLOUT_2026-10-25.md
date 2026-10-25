@@ -26,3 +26,15 @@
 1일 조회는 정상이나 정확히 30일 전의 startTime은 요청 도착 시 이미 30일을 초과해 Google이 400/badRequest로 거절했다. 전체 30일 조회만 startTime을 생략해 [Google의 기본 30일 범위](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.voidedpurchases/list)를 사용한다. 명시적 짧은 범위·종료 시각·페이지 토큰·전체 환불 조회는 유지한다. 자격 증명 획득 중 제공자 시계가 진행하는 회귀 테스트로 재현·검증했다.
 
 상품 초안 세 개를 대한민국 일반 구매 `buy`로 등록했다. 일괄 가격 설정에서 11,900원이 12,000원으로 반올림됐으므로 판매 전 가격 셀을 실제 키 입력으로 수정하고 구매 옵션 저장까지 완료했다. 가격 확인은 Console 및 기존 읽기 전용 Publisher 자격 증명을 통한 Google 공식 GET으로 한다. 해당 자격 증명에 상품 수정 권한은 없어 API PATCH는 403으로 거절됐으며 권한을 확대하지 않았다.
+
+## 완료
+
+세 구매 옵션 모두 Console 및 Google 공식 GET에서 ACTIVE를 확인했다. 한국 2,900/6,900/11,900원·`buy`·수량1만 허용하며 새 국가 자동 판매는 없다. 앱은 기존 내부 테스트 1.1.4(83)를 사용한다.
+
+최종 산출물 `e0e6de099471857a28ee11c9d439729d1c09698ba8f6fbfa7e16417e462a82b1` / 소스 `6065f6f70f7ed2fc2fa522e65d90dfdcb5315044` / 서버 커밋 `4e1b54c6ebf53bd7ef6f347be3e65441c829563e` / Render deploy `dep-dbermtrrjlhs738m2i5g`는 17:19:40 KST Live다. health/readiness 200, credit ledger integrity=ok, 운영 30일 환불 조회 ok. 직접 실제 결제·AI 코칭·개인 기기 작업은 하지 않았다. 사용자 구매 후 지급·차감·복원 검증이 남는다.
+
+RTDN의 기존 `projects/verory/topics/verory-play-rtdn`을 유지하고 ‘정기 결제, 무효화된 구매, 모든 일회성 제품’으로 저장했다. 테스트 전송 버튼 실행은 개별 수신 ACK 검증과 구분한다.
+
+월 구독은 실제 조회에서 10월20일부터 ACTIVE였으므로 ‘초안 보존’이라는 과거 가정이 잘못됐음을 정정한다. 현재 `monthly-33`은 INACTIVE이며 신규 구매를 차단했다. 구독 상품·과거 원장은 보존한다. 서버의 구독 판매도 0이다.
+
+검증: 전체238묶음2,614 PASS/온라인2 skip/0 FAIL; 이후 환불 보완3묶음88 PASS/0 FAIL; TypeScript PASS. 근거는 `artifacts/credit-packs-live-20261025/{server-backup.json,full-tests.json,refund-regression-tests.json,refund-server-publication.json,live-verification.json,health-final.json,play-catalog-final.json,monthly-inactive-dom.txt}`다.

@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-25",
+  "status": "sales_enabled",
+  "app": { "version": "1.1.4", "versionCode": 83, "track": "internal-testing", "release": 52 },
+  "products": [
+    { "id": "verory_coaching_5", "credits": 5, "priceKRW": 2900, "option": "buy", "state": "ACTIVE", "region": "KR" },
+    { "id": "verory_coaching_15", "credits": 15, "priceKRW": 6900, "option": "buy", "state": "ACTIVE", "region": "KR" },
+    { "id": "verory_coaching_30", "credits": 30, "priceKRW": 11900, "option": "buy", "state": "ACTIVE", "region": "KR" }
+  ],
+  "monthly33": { "observedBefore": "ACTIVE since 2026-10-20", "finalState": "INACTIVE", "recordsPreserved": true },
+  "server": {
+    "sourceRevision": "6065f6f70f7ed2fc2fa522e65d90dfdcb5315044",
+    "deploymentCommit": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+    "artifactId": "e0e6de099471857a28ee11c9d439729d1c09698ba8f6fbfa7e16417e462a82b1",
+    "serviceId": "srv-db9j7ndg1s2s738ts8mg",
+    "deployId": "dep-dbermtrrjlhs738m2i5g",
+    "liveAt": "2026-10-25T08:19:40.605267Z",
+    "billingModel": "credit-packs", "creditPackSales": true, "subscriptionSales": false,
+    "reviewedExpiredHistoryMigration": true, "health": 200, "readiness": 200, "refundLookup": "ok",
+    "newPaidResources": false, "newCredentialsOrGrants": false
+  },
+  "validation": {
+    "fullSuitesPassed": 238, "fullTestsPassed": 2614, "onlineSkipped": 2,
+    "subsequentRefundSuitesPassed": 3, "subsequentRefundTestsPassed": 88,
+    "typecheck": "PASS", "backedUpStores": 10, "backupIntegrity": "ok",
+    "rtdnAllOneTimeProductsEnabled": true, "individualTestNotificationAckVerified": false,
+    "actualCustomerPurchasePerformed": false, "actualAiCoachingCalled": false, "deviceDataChanged": false
+  },
+  "evidenceDirectory": "artifacts/credit-packs-live-20261025"
+}
