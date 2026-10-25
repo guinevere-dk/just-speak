@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "deletedFiles": 95566,
+  "deletedBytes": 10687191548,
+  "trackedFilesPresent": 1429,
+  "preservedEntries": 35,
+  "productGitDiff": [],
+  "backupZipUnchanged": true,
+  "recoveryBundlesRetained": true,
+  "latestAabUnchanged": true,
+  "activeDependenciesIndependent": true,
+  "sqliteInMemory": "passed",
+  "focusedTests": {
+    "suites": 2,
+    "passed": 106,
+    "failed": 0
+  },
+  "paidAiCalls": 0,
+  "personalDataOpened": false,
+  "deploymentChanged": false
+}

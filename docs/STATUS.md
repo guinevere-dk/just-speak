@@ -1,3 +1,11 @@
+## 통합 후 오래된 산출물 실제 삭제 — 2026-10-25
+
+사용자의 후속 삭제 요청에 따라 보관했던 중복 소스 사본·이전 빌드 결과·쓰지 않는 의존성 캐시에서 95,566파일, 10,687,191,548바이트(약10.7GB)를 삭제했다. 삭제 범위는 현재 폴더 내부 `.workspace-archive/20261025/{artifacts,generated,node_modules-before}`의 검사된 개별 파일 목록으로 제한했다. 링크를 순회하지 않았고 비어 있는 폴더만 정리했다.
+
+복구 Git 번들·사용자 변경 ZIP·현재82 AAB·활성 node_modules·Git 추적 테스트 입력은 유지했다. 보관 영역에서도 DB·음성·서명/외부 설정·진행 중 모니터링 초안은 제외했다. 산출물 자체의 보관은 종료됐으므로 과거 경로가 존재한다고 가정하지 않는다. 이번 삭제에서 앱·서버 배포와 제품 코드는 변경하지 않았다.
+
+테스트 자료를 실제로 읽는 관련2묶음106 PASS/0 FAIL. 최종 삭제·보존 검증은 `artifacts/workspace-consolidation-20261025/deletion-result.json`과 `deletion-verification.json`을 따른다. 아래129개항목 보관 기록은 최초 통합 시점의 이력이며, 최종 보관 상태는 이 삭제 기록으로 갱신한다.
+
 ## 1.1.3(82) 작업 폴더 통합 완료 — 2026-10-25
 
 공식 개발·검증·릴리스 소스를 `C:\Users\Guiny\Documents\ChatGPT\just-speak`로 통일했다. 현재 브랜치는 `codex/isolated-learning-transfer`이며 원격 075d7bb의 전체 이력을 가져왔다. 사용자가 82까지 배포됐다고 확인했고, 이번 작업은 기존 배포를 변경하지 않았다. 앱 실행 기준 9ffb710과 서버 cef148a, AAB SHA256은 `docs/releases/1.1.3-82.json`에 고정했다.

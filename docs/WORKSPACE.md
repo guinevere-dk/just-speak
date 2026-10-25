@@ -44,13 +44,13 @@ Git에 보존된 것은 코드·정적 자료·공개 설정·검증 이력이�
 - 서버 보존 브랜치: `archive/server-v82-20261025`.
 - `.workspace-archive/20261025/workspace-before.zip`과 `snapshot.json`에는 통합 전 파일 내용·SHA256이 있다. 삭제된 파일 상태도 기록했다.
 - 같은 폴더의 `workspace-all-refs-before.bundle`, `workspace-preserved.bundle`, `release-v82.bundle`, `server-v82.bundle`은 검증된 독립 Git 복구 번들이다. v82 후보 Git은 외부 object 저장소를 참조했으므로 번들로 그 의존성을 끊었다.
-- 오래된 미추적 작업 산출물은 `.workspace-archive/20261025/artifacts/`에 원래 폴더 이름으로 보관한다. 이동 목록은 `artifacts/workspace-consolidation-20261025/cleanup-result.json`을 따른다.
+- 오래된 미추적 작업 산출물은 처음 보관 영역으로 이동했고, 사용자의 후속 삭제 요청에 따라 중복 사본·빌드 결과·이전 의존성 캐시를 정리했다. 최초 이동 목록은 `cleanup-result.json`, 최종 삭제 결과와 보존 항목은 `artifacts/workspace-consolidation-20261025/deletion-result.json`을 따른다. 삭제 후에는 과거 산출물 경로가 존재한다고 가정하지 않는다.
 
 복구가 필요하면 번들을 별도 폴더에 clone해서 필요한 파일을 대조·복사한다. 현재 작업 폴더를 `reset --hard`하거나 `clean -fd`하지 않는다. 보존 브랜치를 원격에 무조건 푸시하지 않는다.
 
 ## 정리 범위
 
-테스트가 읽는 `artifacts/benchmark`·`artifacts/p1b-stage2`와 Git 추적 자료는 유지한다. 배포에 포함되지 않은 코드도 개발·검증 경로가 사용할 수 있으므로 `AppMain`, `src/dev`, 테스트·벤치마크 코드를 임의 제거하지 않는다. 중복 사본·생성물은 보관 영역으로 격리하고 TypeScript/Jest가 검사할 범위를 실제 소스·테스트로 한정한다.
+테스트가 읽는 `artifacts/benchmark`·`artifacts/p1b-stage2`와 Git 추적 자료는 유지한다. 배포에 포함되지 않은 코드도 개발·검증 경로가 사용할 수 있으므로 `AppMain`, `src/dev`, 테스트·벤치마크 코드를 임의 제거하지 않는다. 중복 산출물은 배포 소스·복구 이력과 대조한 뒤 승인된 범위에서 삭제하고, TypeScript/Jest가 검사할 범위를 실제 소스·테스트로 한정한다. DB·음성·서명·외부 설정·복구 번들은 일괄 삭제 대상에서 제외한다. 링크는 순회하지 않는다.
 
 새로 생성되는 artifacts는 기본 Git 제외다. 기존 추적 자료는 계속 버전 관리하며, 새 재사용 테스트 입력은 `tests/fixtures`에 둔다. 필요한 배포·감사 메타데이터만 내용 검토 후 명시적으로 추적한다. 과거 산출물의 일회성 스크립트에는 이동 전 경로가 남아 있을 수 있으므로 재사용 시 보관 목록을 확인한다.
 

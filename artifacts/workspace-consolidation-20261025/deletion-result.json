@@ -1,0 +1,189 @@
+{
+  "status": "complete",
+  "files": 95566,
+  "bytes": 10687191548,
+  "emptyDirectoriesRemoved": 19585,
+  "preservedEntries": [
+    {
+      "path": ".workspace-archive/20261025/artifacts/account-verification-provision-20261017/local-credential-source-metadata.json",
+      "reason": "data_or_external_input",
+      "bytes": 4
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/account-verification-provision-20261017/primary-credential-source-metadata.json",
+      "reason": "data_or_external_input",
+      "bytes": 124
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/experiment-monitor-20261025-draft",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/final-review-20261023/candidate/.local-beta",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/final-review-20261023/candidate/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/final-review-20261023/candidate/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/final-review-20261023/server-candidate/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/first-login-speaking-20261019/verification/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/internal-v60-onboarding-20261019/work/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/practice-class-label-20261024/work/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/question-bank-publish-20261023/candidate/.local-beta",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/question-bank-publish-20261023/candidate/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/question-bank-publish-20261023/candidate/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/question-bank-release-20261025/candidate/.local-beta",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/question-bank-release-20261025/candidate/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/question-bank-release-20261025/candidate/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/subscription-open-20261020/work/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/subscription-open-20261020/work/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/survey-20261022/test-tmp/verory-vault-n1cIOW/recordings",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/survey-20261022/test-tmp/verory-vault-pUnVmc/recordings",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/survey-20261022/work/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-cards-20261021/work/.local-beta",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-cards-20261021/work/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-commit-20261023/candidate/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-commit-20261023/candidate/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-commit-20261023/candidate-v2/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-commit-20261023/candidate-v2/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-compact-20261022/work/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-compact-20261022/work/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-emulator-20261021/app/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-refinement-20261022/work/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-refinement-20261022/work/tests/ai-quality/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/artifacts/vocabulary-screenshots-20261024/work/node_modules",
+      "reason": "link_not_followed",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/node_modules-before/expo-audio/android/src/main/java/expo/modules/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    },
+    {
+      "path": ".workspace-archive/20261025/node_modules-before/expo-audio/local-maven-repo/expo/modules/audio",
+      "reason": "protected_directory",
+      "bytes": 0
+    }
+  ],
+  "recoveryFilesRetained": true,
+  "latestAabRetained": true,
+  "runtimeSourceChanged": false,
+  "recursiveDelete": false,
+  "followLinks": false,
+  "outsideWorkspaceDeleted": false
+}

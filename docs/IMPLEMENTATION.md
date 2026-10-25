@@ -1,3 +1,9 @@
+## 보관 산출물 실제 삭제 — 2026-10-25
+
+사용자가 오래된 산출물 삭제를 승인했다. 동일 작업 폴더 안의 보관된 artifacts·generated·node_modules-before만 대상으로 정규 절대 경로를 검사했다. 현재 제품 소스와9ffb710의 Git 차이0, 복구 ZIP SHA256, 최신82 AAB SHA256 및 필요한 Git 객체의 누락0을 확인한 뒤 삭제 목록을 생성했다. PowerShell의 개별 LiteralPath 삭제를 사용하고 재귀 삭제/링크 순회를 피했다. DB·음성·외부 입력·복구 번들과 진행 중 초안은 보존했다.
+
+95,566개 파일,10,687,191,548바이트를 삭제했다. 기존 산출물의 전체 사본은 더 이상 유지하지 않는다. 재사용 테스트 입력은 활성 artifacts에서 보존됐으며 관련2묶음106검사 PASS다. 실행 코드·버전·의존성 잠금 파일·배포 변경은 없고 최종 검증은 deletion-result.json/deletion-verification.json을 따른다.
+
 ## 단일 작업 폴더와 v82 소스 통합 — 2026-10-25
 
 현재 루트를 v82 문서 포함 075d7bb 기준 `codex/isolated-learning-transfer`로 전환했다. 기존 d647e04의 미커밋·신규 변경 100파일을 로컬 archive/workspace-before-v82-20261025의 4a9e878에 보존하고 779파일 ZIP·독립 Git 번들을 검증했다. 9ffb710·075d7bb·cef148a·보존 커밋의 객체 5,583개에 누락이 없으며 현재 Git의 외부 alternates/shallow 의존성은 없다. 과거 candidate는 외부 Git object 저장소와 node_modules junction에 의존했지만 통합 루트는 독립돼 있다.
