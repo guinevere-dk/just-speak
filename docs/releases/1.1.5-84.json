@@ -1,0 +1,43 @@
+{
+  "versionName": "1.1.5",
+  "versionCode": 84,
+  "sourceCommit": "139b49efd969d21361b0e3efa6ef8d1a0e1cbaea",
+  "sourceBranch": "codex/isolated-learning-transfer",
+  "package": "com.justspeak.app",
+  "sha256": "8caefd9bfc9f1154c929292986873ea28b83a432237f9be687f00d23884d19ca",
+  "bytes": 26417921,
+  "uploadCertificateSha256": "E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0",
+  "play": {
+    "appId": "4973768779653733615",
+    "track": "internal-testing",
+    "trackId": "4700984984265510346",
+    "releaseId": 53,
+    "title": "매일 오픽 1.1.5 (84) 코칭 구매 화면 개선",
+    "status": "내부 테스터에게 제공됨",
+    "publishedAtObservedKST": "2026-10-25 18:07",
+    "unsupportedDeviceIncrease": 0,
+    "nonBlockingDeobfuscationWarning": 1,
+    "otherTracksOrTestersChanged": false
+  },
+  "validation": {
+    "frozenSourceFiles": 469,
+    "compiledSourceFilesMatched": 246,
+    "fullSuitesPassed": 239,
+    "fullTestsPassed": 2621,
+    "onlineTestsSkipped": 2,
+    "subsequentUiSuitesPassed": 2,
+    "subsequentUiTestsPassed": 17,
+    "typecheck": "PASS",
+    "expoDoctor": "19/21, existing native/prebuild notice and three patch recommendations",
+    "permissionsUnchanged": true,
+    "launcherIconsUnchanged": 25,
+    "architecture": "arm64-v8a",
+    "privateArtifactsBundled": 0,
+    "visualMethod": "actual component/styles with synthetic data in approximate HTML, not Android capture",
+    "actualPurchaseOrAiCalled": false,
+    "phoneInstallOrPersonalDataChanged": false
+  },
+  "serverDeploymentChanged": false,
+  "productSalesChanged": false,
+  "evidenceDirectory": "artifacts/credit-packs-ui-20261025"
+}
