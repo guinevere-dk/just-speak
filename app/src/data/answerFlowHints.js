@@ -3,9 +3,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ANSWER_FLOW_HINTS = exports.HINT_REVIEWED_VARIANT_VERSIONS = void 0;
 exports.getAnswerFlowHint = getAnswerFlowHint;
 const questions_1 = require("./questions");
+const reported_1 = require("./questions/reported");
 const surveyQuestions_1 = require("./surveyQuestions");
 // Explicit editorial sign-off for sharing or overriding each question's guide.
 exports.HINT_REVIEWED_VARIANT_VERSIONS = {
+    ...Object.fromEntries(reported_1.REPORTED_QUESTIONS.map(entry => [`var_${entry.key}_1`, 1])),
     "var_travel_desc_1": 1,
     "var_travel_desc_2": 1,
     "var_travel_unexpected_problem_1": 1,
@@ -210,6 +212,7 @@ exports.HINT_REVIEWED_VARIANT_VERSIONS = {
 // Authored for each answer intent. These are optional thinking prompts, never
 // sample answers or an official exam rubric. Do not fall back by topic/type.
 exports.ANSWER_FLOW_HINTS = {
+    ...Object.fromEntries(reported_1.REPORTED_QUESTIONS.map(entry => [`fam_${entry.key}`, { focus: entry.meaning, steps: entry.steps }])),
     fam_travel_desc: {
         focus: '가본 여행지 한 곳의 모습과 기억에 남는 점을 이야기해 보세요.',
         steps: [

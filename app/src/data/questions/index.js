@@ -27,12 +27,13 @@ const sports_1 = require("./sports");
 const environment_1 = require("./environment");
 const clothing_1 = require("./clothing");
 const media_1 = require("./media");
+const reported_1 = require("./reported");
 // Pack ordering affects presentation only, never IDs, Family semantics or history.
 // Add reviewed content to its pack; never infer answer reuse from a topic label.
 exports.QUESTION_PACKS = [travel_1.travelPack, music_1.musicPack, home_1.homePack, park_1.parkPack,
     neighborhood_1.neighborhoodPack, movies_1.moviesPack, cafes_1.cafesPack, shopping_1.shoppingPack, transportation_1.transportationPack, exercise_1.exercisePack,
     technology_1.technologyPack, weather_1.weatherPack, freeTime_1.freeTimePack,
-    people_1.peoplePack, work_1.workPack, study_1.studyPack, cooking_1.cookingPack, restaurants_1.restaurantsPack, health_1.healthPack, publicServices_1.publicServicesPack, celebrations_1.celebrationsPack, sports_1.sportsPack, environment_1.environmentPack, clothing_1.clothingPack, media_1.mediaPack];
+    people_1.peoplePack, work_1.workPack, study_1.studyPack, cooking_1.cookingPack, restaurants_1.restaurantsPack, health_1.healthPack, publicServices_1.publicServicesPack, celebrations_1.celebrationsPack, sports_1.sportsPack, environment_1.environmentPack, clothing_1.clothingPack, media_1.mediaPack, reported_1.reportedPack];
 exports.QUESTION_CATALOG = {
     families: exports.QUESTION_PACKS.flatMap(pack => pack.families),
     variants: exports.QUESTION_PACKS.flatMap(pack => pack.variants),
