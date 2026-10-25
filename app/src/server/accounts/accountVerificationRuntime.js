@@ -17,6 +17,7 @@ const firebaseTokenVerifier_1 = require("./firebaseTokenVerifier");
 const sqliteAccountStore_1 = require("./sqliteAccountStore");
 const accountServiceParticipation_1 = require("./accountServiceParticipation");
 const allowanceLedger_1 = require("../billing/allowanceLedger");
+const creditPackLedger_1 = require("../billing/creditPackLedger");
 const subscriptionStore_1 = require("../billing/subscriptionStore");
 const accountDeletionRequests_1 = require("./accountDeletionRequests");
 const accountAiResults_1 = require("./accountAiResults");
@@ -67,10 +68,16 @@ finally {
  * auto-enables any API/IAM/resource. runGateway and LIVE config are unchanged. */
 function openAccountVerificationRuntime(env) {
     const config = (0, accountVerificationConfig_1.readAccountVerificationConfig)(env), operationsConfig = (0, adminMonitor_1.operationsConfiguration)(env), updatePolicy = (0, appUpdatePolicy_1.appUpdatePolicy)(env);
+    if (env.VERORY_BILLING_MODEL !== undefined && !['subscription', 'credit-packs'].includes(env.VERORY_BILLING_MODEL))
+        throw Error('BILLING_CONFIGURATION_INVALID');
+    if (env.VERORY_CREDIT_PACK_SALES_ENABLED !== undefined && !['0', '1'].includes(env.VERORY_CREDIT_PACK_SALES_ENABLED))
+        throw Error('BILLING_CONFIGURATION_INVALID');
     if (operationsConfig && config.phase === 'bootstrap')
         throw Error('OPERATIONS_CONFIG_INVALID');
     if (process.platform === 'win32')
         throw Error('VERIFICATION_PLATFORM_UNSUPPORTED');
+    if (env.VERORY_BILLING_MODEL !== 'credit-packs' && (0, fs_1.existsSync)((0, path_1.join)(config.root, 'credit-packs.sqlite')))
+        throw Error('BILLING_MODEL_ROLLBACK_REVIEW_REQUIRED');
     const opened = [], keys = [];
     let closed = false;
     const close = () => { if (closed)
@@ -131,10 +138,16 @@ function openAccountVerificationRuntime(env) {
             const access = new google_auth_library_1.GoogleAuth({ keyFile: env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE, scopes: ['https://www.googleapis.com/auth/androidpublisher'] });
             const publisher = new playPublisher_1.GooglePlayPublisher(async () => { const token = await access.getAccessToken(); if (!token)
                 throw Error('PLAY_AUTH_UNAVAILABLE'); return token; });
+            let creditPacks;
+            if (env.VERORY_BILLING_MODEL === 'credit-packs') {
+                const ledger = new creditPackLedger_1.SqliteCreditPackLedger((0, path_1.join)(config.root, 'credit-packs.sqlite'), config.root, subscriptionKey, Date.now, allowances, env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION === '1');
+                opened.push(ledger);
+                creditPacks = { ledger, publisher, salesEnabled: env.VERORY_CREDIT_PACK_SALES_ENABLED === '1', allowTestPurchases: true };
+            }
             const sales = env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? new subscriptionSales_1.SubscriptionSales((0, path_1.join)(config.root, 'subscription-sales.sqlite'), config.root, subscriptionKey) : undefined;
             if (sales)
                 opened.push(sales);
-            authority = { sales, deletions, accounts, verifier, participation, allowances, subscriptions, publisher, identities: config.identities, installs: config.installs,
+            authority = { creditPacks, sales, deletions, accounts, verifier, participation, allowances, subscriptions, publisher, identities: config.identities, installs: config.installs,
                 notification: { subscription: env.VERORY_RTDN_SUBSCRIPTION, authenticate: new billingLifecycle_1.GooglePubSubPushAuthenticator(env.VERORY_RTDN_AUDIENCE, env.VERORY_RTDN_PUSH_EMAIL) } };
             if (config.reports) {
                 const reports = new aiReports_1.SqliteAiReports((0, path_1.join)(config.root, 'ai-reports.sqlite'), config.root, reportKey, Number(env.VERORY_AI_REPORT_TTL_MS));

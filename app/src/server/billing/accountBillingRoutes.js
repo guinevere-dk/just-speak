@@ -3,6 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.isAccountCommerceRoute = exports.ACCOUNT_COMMERCE_PATHS = void 0;
 exports.refreshAccountAllowance = refreshAccountAllowance;
 exports.createAccountBillingRoutes = createAccountBillingRoutes;
+const creditPackService_1 = require("./creditPackService");
+const betaRequest_1 = require("../betaRequest");
 const subscriptionService_1 = require("./subscriptionService");
 const billingRoutes_1 = require("./billingRoutes");
 const gatewayError_1 = require("../../ai/contracts/gatewayError");
@@ -16,6 +18,12 @@ function billing(deps) {
     return supplied === 3 ? { policy: deps.policy, publisher: deps.publisher, subscriptions: deps.subscriptions } : null;
 }
 async function refreshAccountAllowance(deps, authority) {
+    if (deps.creditPacks) {
+        authority.assertCurrent();
+        deps.participation.assertActive(authority.principal);
+        deps.creditPacks.ledger.enroll(authority.principal);
+        return;
+    }
     const configured = billing(deps);
     authority.assertCurrent();
     deps.participation.assertActive(authority.principal);
@@ -40,7 +48,7 @@ async function refreshAccountAllowance(deps, authority) {
 /** Optional local integration mount. Gateway MUST hold the existing valid Play
  * install/rate/concurrency admission for the whole handler. No runtime/env activation. */
 function createAccountBillingRoutes(deps) {
-    const configured = billing(deps);
+    const configured = deps.creditPacks ? null : billing(deps);
     return async (req, res) => {
         let authority;
         const controller = new AbortController(), cancel = () => controller.abort();
@@ -58,6 +66,39 @@ function createAccountBillingRoutes(deps) {
                 throw new gatewayError_1.GatewayError('AUTH_REQUIRED');
             authority = await Promise.race([deps.accounts.authenticate(req.headers.authorization, session, token, controller.signal), timeout]);
             const captured = authority;
+            if (deps.creditPacks) {
+                captured.assertCurrent();
+                deps.participation.assertActive(captured.principal);
+                deps.creditPacks.ledger.enroll(captured.principal);
+                const service = new creditPackService_1.CreditPackService(deps.creditPacks), path = req.url;
+                let output;
+                if (path === '/api/v1/billing/verify' && req.method === 'POST') {
+                    if (req.headers['content-encoding'] || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] ?? ''))
+                        throw Error('INVALID_REQUEST');
+                    const body = JSON.parse((await (0, betaRequest_1.readBoundedBody)(req, 8192, 10000)).toString('utf8'));
+                    if (!body || Object.keys(body).join(',') !== 'purchaseToken')
+                        throw Error('INVALID_REQUEST');
+                    // Existing guardian purchase protection is separate from free AI access.
+                    if (deps.participation.status(captured.principal).ageDeclaration?.band !== '19_plus')
+                        throw Error('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
+                    output = await Promise.race([service.verify(captured, body.purchaseToken), timeout]);
+                }
+                else if (req.method === 'GET' && path === '/api/v1/billing/status')
+                    output = service.status(captured);
+                else if (req.method === 'GET' && path === '/api/v1/billing/allowance')
+                    output = deps.creditPacks.ledger.status(captured.principal);
+                else if (req.method === 'GET' && path === '/api/v1/billing/receipts')
+                    output = { model: 'credit-packs', receipts: deps.creditPacks.ledger.receipts(captured.principal) };
+                else {
+                    res.writeHead(405, { 'Cache-Control': 'no-store' });
+                    res.end();
+                    return;
+                }
+                captured.assertCurrent();
+                res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+                res.end(JSON.stringify(output));
+                return;
+            }
             if (!configured && req.url === '/api/v1/billing/verify')
                 throw Error('BILLING_UNAVAILABLE');
             if (req.url === '/api/v1/billing/receipts') {

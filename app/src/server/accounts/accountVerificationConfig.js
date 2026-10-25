@@ -24,6 +24,19 @@ const hashList = (raw, min, max) => {
 function readAccountVerificationConfig(env) {
     const fail = () => { throw Error('VERIFICATION_CONFIGURATION_INVALID'); };
     const phase = env.VERORY_VERIFICATION_PHASE, origin = env.VERORY_VERIFICATION_ORIGIN;
+    const packs = env.VERORY_BILLING_MODEL === 'credit-packs';
+    if (env.VERORY_BILLING_MODEL !== undefined && !['subscription', 'credit-packs'].includes(env.VERORY_BILLING_MODEL))
+        fail();
+    if (env.VERORY_CREDIT_PACK_SALES_ENABLED !== undefined && !['0', '1'].includes(env.VERORY_CREDIT_PACK_SALES_ENABLED))
+        fail();
+    if (env.VERORY_CREDIT_PACK_SALES_ENABLED === '1' && (!packs || phase === 'bootstrap'))
+        fail();
+    if (packs && env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1')
+        fail();
+    if (env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION !== undefined && !['0', '1'].includes(env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION))
+        fail();
+    if (env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION === '1' && (!packs || phase === 'bootstrap'))
+        fail();
     const stagedSecrets = env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED === '1';
     if (env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED !== undefined && !['0', '1'].includes(env.VERORY_RENDER_SECRET_STAGING_AUTHORIZED))
         fail();
@@ -89,7 +102,7 @@ function readAccountVerificationConfig(env) {
     const adaptiveAiLimits = env.VERORY_ADAPTIVE_AI_LIMITS_ENABLED === '1';
     if (env.VERORY_ADAPTIVE_AI_LIMITS_ENABLED !== undefined && !['0', '1'].includes(env.VERORY_ADAPTIVE_AI_LIMITS_ENABLED))
         fail();
-    if (adaptiveAiLimits && (!closedBeta || !ai || env.VERORY_SUBSCRIPTION_SALES_ENABLED !== '1'))
+    if (adaptiveAiLimits && (!closedBeta || !ai || env.VERORY_SUBSCRIPTION_SALES_ENABLED !== '1' && env.VERORY_CREDIT_PACK_SALES_ENABLED !== '1'))
         fail();
     const reports = env.VERORY_AI_REPORTS_ENABLED === '1';
     if (env.VERORY_AI_REPORTS_ENABLED !== undefined && !['0', '1'].includes(env.VERORY_AI_REPORTS_ENABLED))
@@ -99,7 +112,7 @@ function readAccountVerificationConfig(env) {
         fail();
     // Read all limits in strict/live mode even while AI is absent; no mock defaults.
     const safety = (0, betaConfig_1.safetyConfigFromEnv)({ ...env }, 'live'), port = Number(env.PORT ?? 10000);
-    if (ai && safety && (safety.perTokenDailyAsr > (adaptiveAiLimits ? 66 : closedBeta && env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? 33 : closedBeta || internalFree ? 3 : 1) || safety.perTokenDailyLlm > (adaptiveAiLimits ? 66 : closedBeta && env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' ? 33 : closedBeta || internalFree ? 3 : 1) || safety.globalDailyAttempts > (closedBeta ? 48 : internalFree ? 6 : 2)))
+    if (ai && safety && (safety.perTokenDailyAsr > (adaptiveAiLimits ? 66 : closedBeta && (env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' || env.VERORY_CREDIT_PACK_SALES_ENABLED === '1') ? 33 : closedBeta || internalFree ? 3 : 1) || safety.perTokenDailyLlm > (adaptiveAiLimits ? 66 : closedBeta && (env.VERORY_SUBSCRIPTION_SALES_ENABLED === '1' || env.VERORY_CREDIT_PACK_SALES_ENABLED === '1') ? 33 : closedBeta || internalFree ? 3 : 1) || safety.globalDailyAttempts > (closedBeta ? 48 : internalFree ? 6 : 2)))
         fail();
     if (closedBeta && safety && (safety.requestsPerMinute > 12 || safety.perTokenConcurrency !== 1 || safety.globalConcurrency > 3))
         fail();

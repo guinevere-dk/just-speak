@@ -22,6 +22,8 @@ function freeAllowancePeriod(enrolledAtMs, nowMs) {
     return { periodId: `free:${index}`, startsAtMs: boundary(index), expiresAtMs: boundary(index + 1) };
 }
 function allowanceCopy(view) {
+    if (view.model === 'credit-packs')
+        return { balance: `AI 코칭 ${view.remaining}회 남음 · 무료 ${view.freeRemaining}회 · 구매 ${view.purchasedRemaining}회`, renewal: `무료 횟수 갱신: ${new Date(view.renewsAtMs).toLocaleString('ko-KR', { timeZone: 'UTC' })} (UTC)`, notice: view.reserved ? `${view.reserved}회 처리 중이에요. 정상 결과 생성 후 확정돼요.` : '구매 횟수는 만료되지 않아요. 답변노트·복습·기존 피드백 열람은 무료예요.' };
     return { balance: `${view.plan === 'paid' ? '구독' : '무료'} 답변 ${view.remaining}/${view.total}회 남음`,
         renewal: `다음 갱신: ${new Date(view.renewsAtMs).toLocaleString('ko-KR', { timeZone: 'UTC' })} (UTC)`,
         notice: view.exhausted ? '이번 이용 횟수를 모두 사용했어요. 갱신일을 기다리거나 구독을 확인해 주세요. 추가 결제는 자동으로 진행되지 않아요.' :

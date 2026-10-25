@@ -42,9 +42,15 @@ function parsePlayNotification(body, subscription, now) {
     }
     if (kinds[0] === 'voidedPurchaseNotification') {
         const s = n.voidedPurchaseNotification;
-        if (s.productType !== 1 || s.refundType !== 1 || !(0, contracts_1.isPurchaseToken)(s.purchaseToken) || !order(s.orderId))
+        if (![1, 2].includes(s.productType) || s.refundType !== 1 || !(0, contracts_1.isPurchaseToken)(s.purchaseToken) || !order(s.orderId))
             throw Error('RTDN_UNSUPPORTED');
-        return { kind: 'voided', token: s.purchaseToken, orderId: s.orderId };
+        return { kind: 'voided', token: s.purchaseToken, orderId: s.orderId, ...(s.productType === 2 ? { productType: 2 } : {}) };
+    }
+    if (kinds[0] === 'oneTimeProductNotification') {
+        const s = n.oneTimeProductNotification;
+        if (s.version !== '1.0' || ![1, 2].includes(s.notificationType) || !(0, contracts_1.isPurchaseToken)(s.purchaseToken))
+            throw Error('RTDN_INVALID');
+        return { kind: 'product', token: s.purchaseToken };
     }
     // Pending refund review is not a refund and is never approved/declined automatically.
     throw Error('RTDN_UNSUPPORTED');
@@ -95,6 +101,8 @@ class BillingLifecycleProcessor {
         this.active(signal);
         if (n.kind === 'test')
             return;
+        if (n.kind === 'product' || n.kind === 'voided' && n.productType === 2)
+            throw Error('RTDN_UNSUPPORTED');
         const owner = this.deps.subscriptions.boundOwner(n.token);
         if (!owner)
             return; // No notification-based claiming or grant.

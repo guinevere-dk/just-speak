@@ -91,6 +91,15 @@ class SqliteAllowanceLedger {
     owner(account) { const r = this.db.prepare('SELECT * FROM allowance_accounts WHERE account_id=?').get(account); if (!r)
         throw Error('ACCOUNT_REQUIRED'); return r; }
     enroll(p) { const account = this.account(p); this.db.prepare('INSERT OR IGNORE INTO allowance_accounts(account_id,enrolled_at) VALUES(?,?)').run(account, this.time()); }
+    /** No legacy balances are converted. Reviewed expired periods retain job IDs;
+     * unexpired entitlements or unresolved paid work always require manual review. */
+    creditMigration(p, allowExpiredPaidHistory = false) {
+        const account = this.account(p);
+        this.enroll(p);
+        if (this.hasPaidRecords(account) && (!allowExpiredPaidHistory || this.db.prepare("SELECT 1 FROM allowance_periods WHERE account_id=? AND plan='paid' AND expires_at>? LIMIT 1").get(account, this.time()) || this.db.prepare("SELECT 1 FROM allowance_jobs j JOIN allowance_periods p USING(account_id,period_id) WHERE j.account_id=? AND p.plan='paid' AND j.state='reserved' LIMIT 1").get(account)))
+            throw Error('BILLING_MIGRATION_REVIEW_REQUIRED');
+        return { enrolledAtMs: this.owner(account).enrolled_at, jobs: this.db.prepare('SELECT * FROM allowance_jobs WHERE account_id=?').all(account) };
+    }
     invalidateAccount(account) {
         if (!id(account))
             throw Error('ACCOUNT_REQUIRED');

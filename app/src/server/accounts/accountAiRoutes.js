@@ -55,7 +55,7 @@ function createAccountAiRoutes(deps) {
                     send(200, { state: state.flow ? 'pending' : 'not_started' });
                     return;
                 }
-                if (prior.purchaseRef && deps.allowances.purchaseBlocked(prior.purchaseRef, prior.period_id))
+                if ((prior.state !== 'committed' || !('model' in deps.allowances)) && prior.purchaseRef && deps.allowances.purchaseBlocked(prior.purchaseRef, prior.period_id))
                     throw Error('PURCHASE_REVOKED');
                 if (state.state === 'expired')
                     throw Error('ACCOUNT_RESULT_EXPIRED');
@@ -111,7 +111,7 @@ function createAccountAiRoutes(deps) {
             deps.allowances.enroll(p);
             const prior = deps.allowances.jobInfo(p, job);
             deps.results.check(account, job, p.account.session.sessionId, final, prior?.state === 'committed');
-            if (prior?.purchaseRef && deps.allowances.purchaseBlocked(prior.purchaseRef, prior.period_id))
+            if ((prior?.state !== 'committed' || !('model' in deps.allowances)) && prior?.purchaseRef && deps.allowances.purchaseBlocked(prior.purchaseRef, prior.period_id))
                 throw Error('PURCHASE_REVOKED');
             const stage = deps.results.stage(account, job, ctx.operation, fingerprint);
             if (stage === 'expired')

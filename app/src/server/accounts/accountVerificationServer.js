@@ -7,6 +7,7 @@ const adminMonitor_1 = require("../../config/adminMonitor");
 const crypto_1 = require("crypto");
 const gatewayServer_1 = require("../gatewayServer");
 const accountSessionService_1 = require("./accountSessionService");
+const creditPackService_1 = require("../billing/creditPackService");
 const billingLifecycle_1 = require("../billing/billingLifecycle");
 const accountGatewayComposition_1 = require("./accountGatewayComposition");
 const approvedProduct_1 = require("../../commerce/billing/approvedProduct");
@@ -25,8 +26,8 @@ function createAccountVerificationServer(deps) {
     const admission = deps.admissionPolicy ?? 'allowlist';
     if (!['allowlist', 'play-licensed'].includes(admission))
         throw Error('VERIFICATION_AUTHORITY_REQUIRED');
-    const closedBeta = admission === 'play-licensed', dailyLimit = deps.adaptiveAiLimits ? 66 : deps.authority?.sales ? 33 : 3;
-    if (deps.adaptiveAiLimits && (!closedBeta || deps.phase !== 'ai-approved' || !deps.authority?.sales))
+    const closedBeta = admission === 'play-licensed', dailyLimit = deps.adaptiveAiLimits ? 66 : deps.authority?.sales || deps.authority?.creditPacks?.salesEnabled ? 33 : 3;
+    if (deps.adaptiveAiLimits && (!closedBeta || deps.phase !== 'ai-approved' || !deps.authority?.sales && !deps.authority?.creditPacks?.salesEnabled))
         throw Error('CLOSED_BETA_POLICY_INVALID');
     if (closedBeta && (deps.phase !== 'ai-approved' || deps.aiExecutionUntilMs !== undefined || deps.safety.perTokenDailyAsr > dailyLimit || deps.safety.perTokenDailyLlm > dailyLimit || deps.safety.globalDailyAttempts > 48 || deps.safety.requestsPerMinute > 12 || deps.safety.perTokenConcurrency !== 1 || deps.safety.globalConcurrency > 3))
         throw Error('CLOSED_BETA_POLICY_INVALID');
@@ -46,13 +47,13 @@ function createAccountVerificationServer(deps) {
         const policy = { packageName: 'com.justspeak.app', products: [{ productId: approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.productId, basePlanId: approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.basePlanId }], allowTestPurchases: true, maxVerificationAgeMs: 30000 };
         if (deps.phase === 'ai-approved' && !deps.ai)
             throw Error('VERIFICATION_AI_CONFIGURATION_REQUIRED');
-        processor = new billingLifecycle_1.BillingLifecycleProcessor({ sales: a.sales, policy, publisher: a.publisher, voided: a.publisher, subscriptions: a.subscriptions, allowances: a.allowances, bindingForAccount: id => a.accounts.billingBinding(id), now: deps.now });
-        composition = { ...(0, accountGatewayComposition_1.createAccountGatewayComposition)({ sales: a.sales, accounts, participation: a.participation, allowances: a.allowances, subscriptions: a.subscriptions, publisher: a.publisher, policy, candidatePolicyId: accountGatewayComposition_1.CANDIDATE_ACCOUNT_POLICY_ID,
+        processor = a.creditPacks ? new creditPackService_1.CreditPackLifecycleProcessor(a.creditPacks) : new billingLifecycle_1.BillingLifecycleProcessor({ sales: a.sales, policy, publisher: a.publisher, voided: a.publisher, subscriptions: a.subscriptions, allowances: a.allowances, bindingForAccount: id => a.accounts.billingBinding(id), now: deps.now });
+        composition = { ...(0, accountGatewayComposition_1.createAccountGatewayComposition)({ creditPacks: a.creditPacks, sales: a.sales, accounts, participation: a.participation, allowances: a.allowances, subscriptions: a.subscriptions, publisher: a.publisher, policy, candidatePolicyId: a.creditPacks ? accountGatewayComposition_1.CREDIT_PACK_ACCOUNT_POLICY_ID : accountGatewayComposition_1.CANDIDATE_ACCOUNT_POLICY_ID,
                 ...(deps.phase === 'ai-approved' ? { results: deps.ai.results } : {}), ...(a.deletions ? { deletions: a.deletions } : {}), ...(a.reports ? { reports: a.reports } : {}), now: deps.now }),
             ...(a.operations ? { accountOperations: a.operations } : {}),
             billingNotifications: (0, billingLifecycle_1.createBillingNotificationHandler)({ ...a.notification, processor: processor, now: deps.now }),
             ...(deps.adaptiveAiLimits ? { accountAttemptBudget: identity => {
-                    const paid = a.subscriptions.activePaidAccountCount((deps.now ?? Date.now)(), approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.productId, approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.basePlanId);
+                    const paid = a.creditPacks ? a.creditPacks.ledger.activePaidAccountCount() : a.subscriptions.activePaidAccountCount((deps.now ?? Date.now)(), approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.productId, approvedProduct_1.APPROVED_MONTHLY_SUBSCRIPTION.basePlanId);
                     const value = (0, adaptiveAiLimits_1.accountAttemptBudget)(identity, paid);
                     if (paid !== lastPaidCount) {
                         lastPaidCount = paid;

@@ -37,7 +37,7 @@ class AccountDeletionExecutor {
             check();
             d.assertExternalDeletionAndRetentionReady(accountId);
             check();
-            if (d.allowances.hasPaidRecords(accountId) || d.subscriptions?.hasAccountRecords(accountId))
+            if (d.allowances.hasPaidRecords(accountId) || d.creditPacks?.hasPaidRecords(accountId) || d.subscriptions?.hasAccountRecords(accountId))
                 throw Error('ACCOUNT_DELETION_RETENTION_REVIEW_REQUIRED');
             const identity = d.accounts.deletionIdentity(accountId);
             if (!ticket.identityDeleted && !identity)
@@ -56,6 +56,7 @@ class AccountDeletionExecutor {
             d.results?.deleteAccount(accountId);
             d.participation.deleteAccount(accountId);
             d.allowances.deleteFreeAccount(accountId);
+            d.creditPacks?.deleteFreeAccount(accountId);
             d.subscriptions?.deleteEmptyAccount(accountId);
             check();
             d.accounts.deleteAccountData(accountId);
