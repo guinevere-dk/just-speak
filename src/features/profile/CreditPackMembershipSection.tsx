@@ -29,6 +29,8 @@ export function CreditPackMembershipSection({experience,active=false,authenticat
   useEffect(()=>{if(!active||!authenticated)close();},[active,authenticated]);
   useEffect(()=>{if(active&&authenticated&&subscriptionRequest>handled.current){handled.current=subscriptionRequest;show();}},[subscriptionRequest,active,authenticated]);
   useEffect(()=>{if(active&&authenticated&&experience&&state?.phase==='idle'&&!state.busy)void run(()=>experience.controller.connect());},[active,authenticated,experience?.controller,state?.phase]);
+  // Opening during a balance read must load the catalog once that read ends.
+  useEffect(()=>{if(open&&active&&authenticated&&experience&&state?.phase==='ready'&&!state.busy&&!state.creditBilling&&!state.billingError)void run(()=>experience.controller.loadBilling());},[open,active,authenticated,experience?.controller,state?.phase,state?.busy,state?.creditBilling,state?.billingError]);
   const buy=(offer:CreditPackOffer)=>{
     const current=live.current;
     if(!panelOpen.current||!current.canBuy||checkoutRunning.current||!current.experience||!current.offers.some(o=>sameCreditOffer(o,offer)))return;
