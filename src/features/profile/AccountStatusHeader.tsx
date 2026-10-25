@@ -11,6 +11,7 @@ export function AccountStatusHeader({identity,allowance,remaining=allowance?.rem
   inset?:boolean;loading?:boolean;error?:boolean;needsConsent?:boolean;onRetry?:()=>void;onOpenProfile?:()=>void;onRequestLogin?:()=>void;
 }){
   const {width,fontScale=1}=useWindowDimensions();
+  const credits=allowance?.model==='credit-packs';
   return <View testID="learning-account-header" style={[styles.header,{paddingHorizontal:inset?layoutForWindow(width).gutter:0}]}>
     <View testID="learning-account-brand" style={[styles.brand,{minWidth:Math.ceil(36+100*Math.max(1,fontScale))}]}>
       <View style={styles.wordmark}>
@@ -20,9 +21,9 @@ export function AccountStatusHeader({identity,allowance,remaining=allowance?.rem
       {!identity&&onRequestLogin?<ActionButton testID="learning-login" label="로그인" variant="secondary" style={styles.login} onPress={onRequestLogin}/>:null}
     </View>
     <View style={styles.feedback}>
-      <View testID="learning-account-allowance" style={styles.balance} accessible accessibilityLiveRegion="polite" accessibilityLabel={loading&&remaining===null?'피드백 횟수 확인 중':remaining!==null?`피드백 ${remaining}${allowance?` / ${allowance.total}`:''}회 남음`:'피드백 횟수 확인 전'}>
-        <Text style={styles.label}>피드백</Text>
-        <View testID="learning-feedback-value-slot" style={{minHeight:Math.ceil(26*Math.max(1,fontScale)),justifyContent:'center'}}>{loading&&remaining===null?<ActivityIndicator testID="learning-feedback-loading" size="small" color={colors.ink}/>:<Text testID="learning-feedback-count" style={styles.count}>{remaining??'—'}{allowance?<Text style={styles.total}> / {allowance.total}</Text>:null}</Text>}</View>
+      <View testID="learning-account-allowance" style={styles.balance} accessible accessibilityLiveRegion="polite" accessibilityLabel={credits?`AI 코칭 ${remaining}회 남음, 무료 ${allowance.freeRemaining}회, 구매 ${allowance.purchasedRemaining}회${allowance.reserved?`, ${allowance.reserved}회 처리 중`:''}`:loading&&remaining===null?'피드백 횟수 확인 중':remaining!==null?`피드백 ${remaining}${allowance?` / ${allowance.total}`:''}회 남음`:'피드백 횟수 확인 전'}>
+        <Text style={styles.label}>{credits?'AI 코칭':'피드백'}</Text>
+        <View testID="learning-feedback-value-slot" style={{minHeight:Math.ceil(26*Math.max(1,fontScale)),justifyContent:'center'}}>{loading&&remaining===null?<ActivityIndicator testID="learning-feedback-loading" size="small" color={colors.ink}/>:<Text testID="learning-feedback-count" style={styles.count}>{remaining??'—'}{credits?<Text style={styles.total}>회</Text>:allowance?<Text style={styles.total}> / {allowance.total}</Text>:null}</Text>}</View>
       </View>
       {error&&onRetry&&!loading?<TouchableOpacity testID="learning-feedback-retry" accessibilityRole="button" accessibilityLabel="피드백 횟수 다시 확인" style={styles.action} onPress={onRetry}><Icon name="refresh-cw" size={18} color={colors.ink}/></TouchableOpacity>:null}
       {needsConsent&&onOpenProfile&&!loading?<TouchableOpacity testID="learning-feedback-open-profile" accessibilityRole="button" accessibilityLabel="AI 이용 안내 확인" style={styles.action} onPress={onOpenProfile}><Icon name="chevron-right" size={18} color={colors.ink}/></TouchableOpacity>:null}

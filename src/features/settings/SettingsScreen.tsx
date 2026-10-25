@@ -35,7 +35,7 @@ interface SettingsScreenProps {
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onOpenSurvey,surveySection,updates,onUpdate,localOnly=false,accountSection, active, db, userId, onBack, preferences, activeFamilies, onPreferenceChange }) => {
   const saving = false;
   const [detail,setDetail]=useState<'topics'|'privacy'|'billing'|'account'|'about'|null>(null);
-  const titles={topics:'내 오픽 서베이',privacy:'개인정보·데이터',billing:'구독·결제',account:'계정·백업',about:'앱 정보·업데이트'};
+  const titles={topics:'내 오픽 서베이',privacy:'개인정보·데이터',billing:'횟수권·결제',account:'계정·백업',about:'앱 정보·업데이트'};
   useEffect(()=>{
     if(!detail||active===false)return;
     const back=BackHandler.addEventListener('hardwareBackPress',()=>{if(!saving)setDetail(null);return true;});
@@ -80,7 +80,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onOpenSurvey,sur
         </TouchableOpacity>
 
         </>:null}
-        {detail==='billing'?<View style={styles.card}><SubscriptionSupport/></View>:null}
+        {detail==='billing'?<View style={styles.card}><Text style={ui.body}>자동 결제 없이 AI 코칭 횟수권을 구매할 수 있어요. 남은 구매 횟수는 로그인 계정에 유지돼요. 내 정보에서 잔액과 횟수권을 확인해 주세요.</Text><SubscriptionSupport creditPacks/></View>:null}
         {!detail?<Text testID="settings-installed-version" style={[styles.description,{textAlign:'center',marginTop:space.lg}]}>{BRAND_NAME} · {formatAppBuildInfo(getAppBuildInfo())}</Text>:null}
         {detail==='about'?<>
         <TouchableOpacity

@@ -1,4 +1,6 @@
 import type {SubscriptionSales} from './subscriptionSales';
+import {CreditPackService,CreditPackDependencies} from './creditPackService';
+import {readBoundedBody} from '../betaRequest';
 import type { IncomingMessage, ServerResponse } from 'http';
 import type { AccountSessionService, AccountRequestAuthority } from '../accounts/accountSessionService';
 import type { SubscriptionPolicy } from '../../commerce/billing/contracts';
@@ -11,13 +13,14 @@ import type {SqliteAccountServiceParticipation} from '../accounts/accountService
 import {GatewayError} from '../../ai/contracts/gatewayError';
 export const ACCOUNT_COMMERCE_PATHS=['/api/v1/billing/status','/api/v1/billing/verify','/api/v1/billing/allowance','/api/v1/billing/receipts'] as const;
 export const isAccountCommerceRoute=(path:string)=>(ACCOUNT_COMMERCE_PATHS as readonly string[]).includes(path);
-export type AccountAllowanceDependencies={sales?:SubscriptionSales;accounts:AccountSessionService;policy?:SubscriptionPolicy;publisher?:PlayPublisher;subscriptions?:SqliteSubscriptionStore;allowances:SqliteAllowanceLedger;participation:SqliteAccountServiceParticipation;now?:()=>number};
+export type AccountAllowanceDependencies={creditPacks?:CreditPackDependencies;sales?:SubscriptionSales;accounts:AccountSessionService;policy?:SubscriptionPolicy;publisher?:PlayPublisher;subscriptions?:SqliteSubscriptionStore;allowances:SqliteAllowanceLedger;participation:SqliteAccountServiceParticipation;now?:()=>number};
 function billing(deps:AccountAllowanceDependencies){
   const supplied=[deps.policy,deps.publisher,deps.subscriptions].filter(Boolean).length;
   if(supplied!==0&&supplied!==3)throw Error('BILLING_CONFIGURATION_INVALID');
   return supplied===3?{policy:deps.policy!,publisher:deps.publisher!,subscriptions:deps.subscriptions!}:null;
 }
 export async function refreshAccountAllowance(deps:AccountAllowanceDependencies,authority:AccountRequestAuthority){
+  if(deps.creditPacks){authority.assertCurrent();deps.participation.assertActive(authority.principal);deps.creditPacks.ledger.enroll(authority.principal);return;}
   const configured=billing(deps);
   authority.assertCurrent();deps.participation.assertActive(authority.principal);deps.allowances.enroll(authority.principal);deps.allowances.withholdPaid(authority.principal);
   if(!configured)return; // Any previously paid period remains withheld, never becomes extra free credits.
@@ -32,7 +35,7 @@ export async function refreshAccountAllowance(deps:AccountAllowanceDependencies,
 /** Optional local integration mount. Gateway MUST hold the existing valid Play
  * install/rate/concurrency admission for the whole handler. No runtime/env activation. */
 export function createAccountBillingRoutes(deps:AccountAllowanceDependencies) {
-  const configured=billing(deps);
+  const configured=deps.creditPacks?null:billing(deps);
   return async(req:IncomingMessage,res:ServerResponse)=>{
     let authority:AccountRequestAuthority|undefined;
     const controller=new AbortController(),cancel=()=>controller.abort();
@@ -46,6 +49,22 @@ export function createAccountBillingRoutes(deps:AccountAllowanceDependencies) {
       if(typeof session!=='string'||typeof token!=='string'||token.length>8192)throw new GatewayError('AUTH_REQUIRED');
       authority=await Promise.race([deps.accounts.authenticate(req.headers.authorization,session,token,controller.signal),timeout]);
       const captured=authority;
+      if(deps.creditPacks){
+        captured.assertCurrent();deps.participation.assertActive(captured.principal);deps.creditPacks.ledger.enroll(captured.principal);
+        const service=new CreditPackService(deps.creditPacks),path=req.url;let output:unknown;
+        if(path==='/api/v1/billing/verify'&&req.method==='POST'){
+          if(req.headers['content-encoding']||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??''))throw Error('INVALID_REQUEST');
+          const body=JSON.parse((await readBoundedBody(req,8192,10000)).toString('utf8'));
+          if(!body||Object.keys(body).join(',')!=='purchaseToken')throw Error('INVALID_REQUEST');
+          // Existing guardian purchase protection is separate from free AI access.
+          if(deps.participation.status(captured.principal).ageDeclaration?.band!=='19_plus')throw Error('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
+          output=await Promise.race([service.verify(captured,body.purchaseToken),timeout]);
+        }else if(req.method==='GET'&&path==='/api/v1/billing/status')output=service.status(captured);
+        else if(req.method==='GET'&&path==='/api/v1/billing/allowance')output=deps.creditPacks.ledger.status(captured.principal);
+        else if(req.method==='GET'&&path==='/api/v1/billing/receipts')output={model:'credit-packs',receipts:deps.creditPacks.ledger.receipts(captured.principal)};
+        else {res.writeHead(405,{'Cache-Control':'no-store'});res.end();return;}
+        captured.assertCurrent();res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(output));return;
+      }
       if(!configured&&req.url==='/api/v1/billing/verify')throw Error('BILLING_UNAVAILABLE');
       if(req.url==='/api/v1/billing/receipts'){
         if(req.method!=='GET'||!deps.sales)throw Error('BILLING_UNAVAILABLE');

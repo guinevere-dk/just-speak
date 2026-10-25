@@ -59,6 +59,11 @@ export class SqliteAllowanceLedger {
   private job(account:string,job:string){return this.db.prepare('SELECT * FROM allowance_jobs WHERE account_id=? AND job_id=?').get(account,job) as Job|undefined;}
   private owner(account:string){const r=this.db.prepare('SELECT * FROM allowance_accounts WHERE account_id=?').get(account) as {enrolled_at:number;revision:number}|undefined;if(!r)throw Error('ACCOUNT_REQUIRED');return r;}
   enroll(p:BillingPrincipal){const account=this.account(p);this.db.prepare('INSERT OR IGNORE INTO allowance_accounts(account_id,enrolled_at) VALUES(?,?)').run(account,this.time());}
+  /** Read-only migration source. Never invent a conversion for historical paid periods. */
+  creditMigration(p:BillingPrincipal){const account=this.account(p);this.enroll(p);
+    if(this.hasPaidRecords(account))throw Error('BILLING_MIGRATION_REVIEW_REQUIRED');
+    return {enrolledAtMs:this.owner(account).enrolled_at,jobs:this.db.prepare('SELECT * FROM allowance_jobs WHERE account_id=?').all(account) as Job[]};
+  }
   invalidateAccount(account:string){if(!id(account))throw Error('ACCOUNT_REQUIRED');this.db.transaction(()=>{
     this.db.prepare('UPDATE allowance_accounts SET revision=revision+1 WHERE account_id=?').run(account);
     this.db.prepare("UPDATE allowance_periods SET eligible=0 WHERE account_id=? AND plan='paid'").run(account);

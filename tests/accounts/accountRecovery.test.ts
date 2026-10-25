@@ -1,4 +1,7 @@
 import {randomUUID} from 'crypto';
+import {CREDIT_PACKS,CreditPackOffer} from '../../src/commerce/billing/creditPacks';
+import {CreditPackStoreClient} from '../../src/commerce/billing/creditPackClient';
+import {syntheticSubscriptionSale} from '../helpers/subscriptionLegalFixture';
 import {vaultFixture,accountA} from './fixture';
 import {AccountCommerceClient} from '../../src/accounts/accountCommerceClient';
 import {AccountExperience} from '../../src/accounts/accountExperience';
@@ -22,6 +25,27 @@ beforeEach(async()=>{
  });
 });
 afterEach(()=>{experience?.dispose();experience=undefined;client?.dispose();client=undefined;f.close();});
+async function creditExperience(seller=true){
+ let purchased=0;const original=fetcher.getMockImplementation()!;
+ fetcher.mockImplementation(async(url:string,options:RequestInit)=>{
+  if(url.endsWith('/billing/status'))return reply({model:'credit-packs',available:true,obfuscatedAccountId:'b'.repeat(64),products:CREDIT_PACKS.map(p=>({productId:p.productId})),purchases:[]});
+  if(url.endsWith('/billing/verify')){purchased=5;return reply({purchaseRef:'play_'+'c'.repeat(64),productId:CREDIT_PACKS[0].productId,state:'purchased',consumptionPending:false});}
+  if(url.endsWith('/allowance'))return reply({model:'credit-packs',plan:purchased?'paid':'free',total:3+purchased,remaining:3+purchased,freeRemaining:3,purchasedRemaining:purchased,reserved:0,available:3+purchased,refundDebt:0,exhausted:false,renewsAtMs:now+86400000});
+  return original(url,options);
+ });
+ const offer:CreditPackOffer={...CREDIT_PACKS[0],offerToken:'synthetic-credit-offer',purchaseOptionId:'buy',formattedPrice:'2,900원'};
+ const store:CreditPackStoreClient={getCreditPackOffers:jest.fn(async()=>[offer]),queryCreditPacks:jest.fn(async()=>[]),purchaseCreditPack:jest.fn(async()=>[{purchaseToken:'synthetic-credit-token',productIds:[offer.productId],state:'purchased' as const}]),cancelPendingPurchase:jest.fn(),subscribe:()=>({remove:jest.fn()})};
+ experience=new AccountExperience(vault,{...accountA,email:null,emailVerified:true},async()=>'synthetic-id',{endpoint:deps(),billingModel:'credit-packs',billingEnabled:true,aiEnabled:true,createCreditStore:()=>store,saleReadiness:seller?syntheticSubscriptionSale:undefined});await experience.connect();return {e:experience,offer,store};
+}
+test('credit pack account coordinator requires one-use current review and refreshes authoritative free/purchased balances',async()=>{
+ const {e,offer,store}=await creditExperience();expect(e.snapshot().allowance).toMatchObject({model:'credit-packs',freeRemaining:3,purchasedRemaining:0});
+ await expect(e.purchaseCreditPack(offer,{kind:'credit_pack_purchase_review'})).rejects.toThrow('PURCHASE_TERMS_REQUIRED');expect(store.purchaseCreditPack).not.toHaveBeenCalled();
+ const review=e.reviewCreditPurchase(offer);await e.purchaseCreditPack(offer,review);expect(store.purchaseCreditPack).toHaveBeenCalledTimes(1);expect(e.snapshot().allowance).toMatchObject({freeRemaining:3,purchasedRemaining:5,remaining:8});await expect(e.purchaseCreditPack(offer,review)).rejects.toThrow('PURCHASE_TERMS_REQUIRED');
+});
+test('closing or refreshing a credit purchase review fences checkout; missing sale readiness leaves balance and restore available',async()=>{
+ const {e,offer,store}=await creditExperience();let review=e.reviewCreditPurchase(offer);e.cancelPurchaseReview();await expect(e.purchaseCreditPack(offer,review)).rejects.toThrow('PURCHASE_TERMS_REQUIRED');review=e.reviewCreditPurchase(offer);await e.refresh();await expect(e.purchaseCreditPack(offer,review)).rejects.toThrow('PURCHASE_TERMS_REQUIRED');expect(store.purchaseCreditPack).not.toHaveBeenCalled();e.dispose();experience=undefined;
+ const next=await creditExperience(false);expect(next.e.snapshot().purchaseReady).toBe(false);expect(()=>next.e.reviewCreditPurchase(next.offer)).toThrow('SUBSCRIPTION_SALE_NOT_READY');await next.e.restore();expect(next.e.snapshot().allowance?.remaining).toBe(3);expect(next.store.purchaseCreditPack).not.toHaveBeenCalled();
+});
 test('rejected install challenge renews strict proof once and uses it for the subsequent exchange and headers',async()=>{
  const refresh=jest.fn(async()=>fresh),original=fetcher.getMockImplementation()!;
  fetcher.mockImplementation(async(url:string,options:RequestInit)=>url.endsWith('/challenge')&&(options.headers as any).Authorization==='Bearer '+install?reply({error_code:'AUTH_INVALID'},401):original(url,options));

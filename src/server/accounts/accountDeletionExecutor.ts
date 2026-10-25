@@ -4,6 +4,7 @@ import type {SqliteAccountStore} from './sqliteAccountStore';
 import type {SqliteAccountAiResults} from './accountAiResults';
 import type {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 import type {SqliteAllowanceLedger} from '../billing/allowanceLedger';
+import type {SqliteCreditPackLedger} from '../billing/creditPackLedger';
 import type {SqliteSubscriptionStore} from '../billing/subscriptionStore';
 import {SqliteAccountDeletionRequests} from './accountDeletionRequests';
 export interface AccountDeletionIdentityEraser {erase(identity:{issuer:string;subject:string}):Promise<void>;}
@@ -20,7 +21,7 @@ export function firebaseAccountIdentityEraser(auth:{app:{options:{projectId?:str
  * records require the still-pending retention policy; no cancellation/refund is invented. */
 export class AccountDeletionExecutor {
  constructor(private readonly deps:{requests:SqliteAccountDeletionRequests;accounts:SqliteAccountStore;results?:SqliteAccountAiResults;reports?:SqliteAiReports;
-  participation:SqliteAccountServiceParticipation;allowances:SqliteAllowanceLedger;subscriptions?:SqliteSubscriptionStore;
+  participation:SqliteAccountServiceParticipation;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;creditPacks?:SqliteCreditPackLedger;subscriptions?:SqliteSubscriptionStore;
   identity:AccountDeletionIdentityEraser;executionAuthorized:boolean;assertExternalDeletionAndRetentionReady(accountId:string):void}){
   if(deps.executionAuthorized!==true)throw Error('ACCOUNT_DELETION_AUTHORIZATION_REQUIRED');
  }
@@ -29,7 +30,7 @@ export class AccountDeletionExecutor {
   const {accountId,lease}=ticket,check=()=>d.requests.assertLease(requestId,lease);
   try{
    check();d.assertExternalDeletionAndRetentionReady(accountId);check();
-   if(d.allowances.hasPaidRecords(accountId)||d.subscriptions?.hasAccountRecords(accountId))throw Error('ACCOUNT_DELETION_RETENTION_REVIEW_REQUIRED');
+   if(d.allowances.hasPaidRecords(accountId)||d.creditPacks?.hasPaidRecords(accountId)||d.subscriptions?.hasAccountRecords(accountId))throw Error('ACCOUNT_DELETION_RETENTION_REVIEW_REQUIRED');
    const identity=d.accounts.deletionIdentity(accountId);
    if(!ticket.identityDeleted&&!identity)throw Error('ACCOUNT_DELETION_IDENTITY_PENDING');
    d.accounts.revokeAccount(accountId);check();
@@ -37,7 +38,7 @@ export class AccountDeletionExecutor {
    // Same owner, idempotent stages. A failure leaves a retryable receipt and can
    // never publish completion. A revoked authority cannot recreate AI content.
    check();d.reports?.deleteAccount(accountId);d.results?.deleteAccount(accountId);d.participation.deleteAccount(accountId);
-   d.allowances.deleteFreeAccount(accountId);d.subscriptions?.deleteEmptyAccount(accountId);
+   d.allowances.deleteFreeAccount(accountId);d.creditPacks?.deleteFreeAccount(accountId);d.subscriptions?.deleteEmptyAccount(accountId);
    check();d.accounts.deleteAccountData(accountId);return d.requests.complete(requestId,lease);
   }catch(error){d.requests.retry(requestId,lease);throw error;}
  }

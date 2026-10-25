@@ -63,13 +63,13 @@ class PlayBillingModule(private val context: ReactApplicationContext) : ReactCon
       })
     }
   }
-  private fun queryDetails(ids: List<String>, promise: Promise, failure: (() -> Unit)? = null, action: (List<ProductDetails>) -> Unit) {
+  private fun queryDetails(ids: List<String>, promise: Promise, failure: (() -> Unit)? = null, productType: String = BillingClient.ProductType.SUBS, action: (List<ProductDetails>) -> Unit) {
     var completed = false
     val fail = { if (failure != null) failure() else reject(promise) }
     val timeout = Runnable { if (!completed) { completed = true; fail() } }
     main.postDelayed(timeout, 15000)
     val params = QueryProductDetailsParams.newBuilder().setProductList(ids.map { id ->
-      QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.SUBS).build()
+      QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(productType).build()
     }).build()
     client.queryProductDetailsAsync(params) { result, details ->
       main.post {
@@ -77,6 +77,65 @@ class PlayBillingModule(private val context: ReactApplicationContext) : ReactCon
           completed = true; main.removeCallbacks(timeout)
           if (result.responseCode == BillingClient.BillingResponseCode.OK && !destroyed) action(details.productDetailsList) else fail()
         }
+      }
+    }
+  }
+  @ReactMethod
+  fun getCreditPackOffers(productIds: ReadableArray, promise: Promise) {
+    val ids = (0 until productIds.size()).map { productIds.getString(it) ?: "" }
+    if (ids.isEmpty() || ids.size > 3 || ids.any { it !in setOf("verory_coaching_5", "verory_coaching_15", "verory_coaching_30") }) { reject(promise); return }
+    connected(promise) {
+      queryDetails(ids, promise, productType = BillingClient.ProductType.INAPP) { products ->
+        val offers = Arguments.createArray()
+        products.forEach { product -> product.oneTimePurchaseOfferDetailsList.orEmpty().forEach { offer ->
+          if (offer.offerId == null && offer.rentalDetails == null && offer.preorderDetails == null && offer.purchaseOptionId == "buy" && !offer.offerToken.isNullOrEmpty()) {
+            offers.pushMap(Arguments.createMap().apply {
+              putString("productId", product.productId); putString("purchaseOptionId", offer.purchaseOptionId)
+              putString("offerToken", offer.offerToken); putString("formattedPrice", offer.formattedPrice)
+              putString("priceAmountMicros", offer.priceAmountMicros.toString()); putString("currencyCode", offer.priceCurrencyCode)
+            })
+          }
+        } }
+        promise.resolve(offers)
+      }
+    }
+  }
+  @ReactMethod
+  fun queryCreditPacks(promise: Promise) {
+    connected(promise) {
+      var completed = false
+      val timeout = Runnable { if (!completed) { completed = true; reject(promise) } }
+      main.postDelayed(timeout, 15000)
+      client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()) { result, purchases ->
+        main.post { if (!completed) {
+          completed = true; main.removeCallbacks(timeout)
+          if (result.responseCode == BillingClient.BillingResponseCode.OK && !destroyed) promise.resolve(purchasesArray(purchases)) else reject(promise)
+        } }
+      }
+    }
+  }
+  @ReactMethod
+  fun purchaseCreditPack(productId: String, purchaseOptionId: String, offerToken: String, obfuscatedAccountId: String,
+    expectedPriceMicros: String, expectedCurrency: String, promise: Promise) {
+    val prices = mapOf("verory_coaching_5" to "2900000000", "verory_coaching_15" to "6900000000", "verory_coaching_30" to "11900000000")
+    if (prices[productId] != expectedPriceMicros || purchaseOptionId != "buy" || expectedCurrency != "KRW" || offerToken.isEmpty() || offerToken.length > 4096 || !Regex("^[A-Za-z0-9_-]{16,64}$").matches(obfuscatedAccountId)) { reject(promise, "OFFER_UNAVAILABLE"); return }
+    val generation = sessionGeneration.get()
+    connected(promise) {
+      if (generation != sessionGeneration.get()) { reject(promise, "ACCOUNT_CHANGED"); return@connected }
+      if (purchasePromise != null) { reject(promise, "PURCHASE_IN_PROGRESS"); return@connected }
+      purchasePromise = promise; purchasingProduct = productId
+      purchaseTimeout = Runnable { finishPurchaseError("PURCHASE_RESTORE_REQUIRED") }.also { main.postDelayed(it, 180000) }
+      queryDetails(listOf(productId), promise, failure = { finishPurchaseError("PLAY_BILLING_UNAVAILABLE") }, productType = BillingClient.ProductType.INAPP) { products ->
+        if (generation != sessionGeneration.get()) { finishPurchaseError("ACCOUNT_CHANGED"); return@queryDetails }
+        val product = products.find { it.productId == productId }
+        val offer = product?.oneTimePurchaseOfferDetailsList?.find { it.purchaseOptionId == purchaseOptionId && it.offerToken == offerToken }
+        val activity = context.currentActivity
+        if (product == null || offer == null || activity == null || offer.offerId != null || offer.rentalDetails != null || offer.preorderDetails != null || offer.priceAmountMicros.toString() != expectedPriceMicros || offer.priceCurrencyCode != expectedCurrency) { finishPurchaseError("OFFER_UNAVAILABLE"); return@queryDetails }
+        val params = BillingFlowParams.newBuilder().setObfuscatedAccountId(obfuscatedAccountId)
+          .setProductDetailsParamsList(listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product).setOfferToken(offerToken).build())).build()
+        purchaseLaunched = true
+        val result = client.launchBillingFlow(activity, params)
+        if (result.responseCode != BillingClient.BillingResponseCode.OK) finishPurchaseError(if (result.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) "PURCHASE_RESTORE_REQUIRED" else "PLAY_BILLING_UNAVAILABLE")
       }
     }
   }

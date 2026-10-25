@@ -137,7 +137,7 @@ test.each(['ready','recorded'])('exhausted %s recording shows a dismissible quot
  render(draw);expect(find('speaking-open-subscription')).toBeUndefined();expect(find('speaking-quota-dialog')).toBeUndefined();
  expect(nodes(tree).some(n=>typeof n.props?.children==='string'&&n.props.children.includes('이번 달 무료 AI'))).toBe(false);
  expect(await nodes(tree).find(n=>n.type==='RecorderPanel').props.onRequestStart()).toBe(false);render(draw);
- expect(open).not.toHaveBeenCalled();expect(find('speaking-quota-dialog')).toBeDefined();expect(find('speaking-quota-title').props.children).toBe('이번 달 피드백을 모두 사용했어요.');expect(find('speaking-quota-balance').props.children).toEqual([0,' / ',3]);
+ expect(open).not.toHaveBeenCalled();expect(find('speaking-quota-dialog')).toBeDefined();expect(find('speaking-quota-title').props.children).toBe('이번 달 피드백을 모두 사용했어요.');expect(find('speaking-quota-balance').props.children).toBe('0 / 3');
  if(phase==='recorded')find('speaking-quota-dialog').props.onRequestClose();else find('speaking-quota-close').props.onPress();render(draw);expect(find('speaking-quota-dialog')).toBeUndefined();expect(open).not.toHaveBeenCalled();
  nodes(tree).find(n=>n.type==='RecorderPanel').props.onRequestStart();render(draw);find('speaking-quota-subscribe').props.onPress();render(draw);expect(open).toHaveBeenCalledTimes(1);expect(find('speaking-quota-dialog')).toBeUndefined();
  expect(runAnswer).not.toHaveBeenCalled();expect(mockPipeline).not.toHaveBeenCalled();expect(mockState.asset).toEqual(phase==='recorded'?{id:'preserved-audio'}:null);
@@ -145,7 +145,12 @@ test.each(['ready','recorded'])('exhausted %s recording shows a dismissible quot
 
  test('exhausted paid quota has no unlaunched upgrade product and hidden tabs have no quota modal',()=>{
  const experience:any={controller:{},state:{aiReady:true,allowance:{plan:'paid',remaining:0,total:33,exhausted:true}}};const props:any={db:{},userId:'owner',family:{},variant:{},active:true,localOnly:true,accountExperience:experience,registerLeaveGuard:jest.fn(),onNextQuestion:jest.fn(),onStorySaved:jest.fn()};const draw=()=>InitialStoryScreen(props);
- render(draw);nodes(tree).find(n=>n.type==='RecorderPanel').props.onRequestStart();render(draw);expect(find('speaking-quota-balance').props.children).toEqual([0,' / ',33]);expect(find('speaking-quota-subscribe')).toBeUndefined();expect(JSON.stringify(tree)).not.toContain('업그레이드');props.active=false;render(draw);expect(find('speaking-quota-dialog')).toBeUndefined();
+ render(draw);nodes(tree).find(n=>n.type==='RecorderPanel').props.onRequestStart();render(draw);expect(find('speaking-quota-balance').props.children).toBe('0 / 33');expect(find('speaking-quota-subscribe')).toBeUndefined();expect(JSON.stringify(tree)).not.toContain('업그레이드');props.active=false;render(draw);expect(find('speaking-quota-dialog')).toBeUndefined();
+});
+test('exhausted credit pack balance opens the same profile purchase flow without claiming a monthly paid renewal',()=>{
+ const open=jest.fn(),experience:any={controller:{},state:{aiReady:true,allowance:{model:'credit-packs',plan:'free',remaining:0,total:8,freeRemaining:0,purchasedRemaining:0,reserved:0,available:0,exhausted:true}}};
+ const props:any={db:{},userId:'owner',family:{},variant:{},active:true,localOnly:true,accountExperience:experience,onOpenSubscription:open,registerLeaveGuard:jest.fn(),onNextQuestion:jest.fn(),onStorySaved:jest.fn()};const draw=()=>InitialStoryScreen(props);
+ render(draw);nodes(tree).find(n=>n.type==='RecorderPanel').props.onRequestStart();render(draw);expect(find('speaking-quota-title').props.children).toBe('AI 코칭 횟수를 모두 사용했어요.');expect(find('speaking-quota-balance').props.children).toBe('0회 남음');expect(find('speaking-quota-subscribe').props.label).toBe('횟수권 보기');find('speaking-quota-subscribe').props.onPress();expect(open).toHaveBeenCalledTimes(1);
 });
 
 test('signed-in free allowance permits recording without checkout; local guest has recording and a compact login without AI submission',async()=>{
@@ -195,7 +200,7 @@ test('connection-only account preview remains local and never exposes provider d
 test('account settings callback opens subscription and payment support, whose cancellation and refund remain separate',()=>{
  let openBilling!:(()=>void);const account=(open:()=>void)=>{openBilling=open;return React.createElement("Text",{testID:"synthetic-account"});};
  const draw=()=>SettingsScreen({db:{} as any,userId:'synthetic-owner',localOnly:true,active:true,accountSection:account,onBack:jest.fn(),preferences:{mode:'ALL_TOPICS',selectedTopicIds:[]},activeFamilies:[],onPreferenceChange:jest.fn(async()=>{})});
- render(draw);find('settings-section-account').props.onPress();render(draw);expect(find('synthetic-account')).toBeDefined();openBilling();render(draw);expect(find('settings-back-home').props.title).toBe('구독·결제');expect(find('synthetic-account')).toBeUndefined();expect(nodes(tree).some(n=>n.type.name==='SubscriptionSupport')).toBe(true);find('settings-back-home').props.onBack();render(draw);expect(find('settings-section-billing')).toBeDefined();
+ render(draw);find('settings-section-account').props.onPress();render(draw);expect(find('synthetic-account')).toBeDefined();openBilling();render(draw);expect(find('settings-back-home').props.title).toBe('횟수권·결제');expect(find('synthetic-account')).toBeUndefined();expect(nodes(tree).some(n=>n.type.name==='SubscriptionSupport')).toBe(true);find('settings-back-home').props.onBack();render(draw);expect(find('settings-section-billing')).toBeDefined();
 });
 
 test('settings visibly exposes update controls and the installed build without hidden footer navigation',()=>{

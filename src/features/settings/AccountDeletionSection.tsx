@@ -44,9 +44,9 @@ export function AccountDeletionSection({experience,menuRow=false,onOpenBackup,on
        {onOpenBackup?<ActionButton testID="account-deletion-open-backup" label="백업하러 가기" icon="folder" variant="secondary" style={{alignSelf:'stretch'}} disabled={busy} onPress={goToBackup}/>:null}
       </View>
       <View style={{gap:space.sm}}>
-       <Text style={ui.muted}>구독 중이라면 구독·결제에서 갱신 취소와 환불을 각각 확인해 주세요.</Text>
-       <ActionButton testID="account-deletion-manage-subscription" label="구독 관리" icon="credit-card" variant="secondary" disabled={busy||!onOpenBilling} onPress={goToBilling}/>
-       <Text style={ui.muted}>계정 삭제로 구독이 취소되거나 자동 환불되지는 않아요.</Text>
+       <Text style={ui.muted}>구매한 횟수가 있다면 횟수권·결제에서 잔액과 환불 안내를 확인해 주세요.</Text>
+       <ActionButton testID="account-deletion-manage-subscription" label="횟수권·결제 확인" icon="credit-card" variant="secondary" disabled={busy||!onOpenBilling} onPress={goToBilling}/>
+       <Text style={ui.muted}>계정 삭제 요청만으로 구매 내역이 자동 환불되지는 않아요.</Text>
       </View>
       <View style={{gap:space.sm}}>
        {available?<ActionButton testID="account-deletion-submit" label="계정 삭제 요청" icon="user-x" busy={busy} disabled={busy} onPress={()=>void request(false)}/>:<ActionButton testID="account-deletion-email" label="이메일로 삭제 요청" icon="mail" busy={busy} disabled={busy} onPress={()=>void request(true)}/>}

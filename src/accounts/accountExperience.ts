@@ -9,11 +9,14 @@ import type {VaultSession} from './localVaultCoordinator';
 import type {ServerAccountClientDependencies} from './serverAccountClient';
 import {SubscriptionClient,BillingStoreClient,SubscriptionClientState,SubscriptionOffer} from '../commerce/billing/subscriptionClient';
 import {GatewayError} from '../ai/contracts/gatewayError';
+import {CreditPackClient,CreditPackClientState,CreditPackStoreClient} from '../commerce/billing/creditPackClient';
+import {CreditPackOffer,approvedCreditOffer,sameCreditOffer,CREDIT_PACK_TERMS_VERSION} from '../commerce/billing/creditPacks';
+export interface CreditPurchaseReview {readonly kind:'credit_pack_purchase_review';}
 
 class PurchasePreflightError extends Error {}
 export type AccountExperienceEndpoint=Omit<ServerAccountClientDependencies,'getIdToken'>&{readonly mode?:'connection-canary'};
-export type AccountExperienceConfiguration={endpoint:AccountExperienceEndpoint;aiEnabled?:boolean;billingEnabled?:boolean;deletionRequestsEnabled?:boolean;aiReportsEnabled?:boolean;deferBillingUntilRequested?:boolean;saleReadiness?:SubscriptionSaleReadiness;createStore?:()=>BillingStoreClient};
-export type AccountExperienceState=AccountServerState&{busy:boolean;operation?:string|null;error:boolean;message:string|null;billing:SubscriptionClientState|null;aiReady:boolean;billingError?:boolean;billingReady:boolean;purchaseReady:boolean;seller:Readonly<SubscriptionSeller>|null;connectionOnly:boolean};
+export type AccountExperienceConfiguration={billingModel?:'credit-packs';createCreditStore?:()=>CreditPackStoreClient;endpoint:AccountExperienceEndpoint;aiEnabled?:boolean;billingEnabled?:boolean;deletionRequestsEnabled?:boolean;aiReportsEnabled?:boolean;deferBillingUntilRequested?:boolean;saleReadiness?:SubscriptionSaleReadiness;createStore?:()=>BillingStoreClient};
+export type AccountExperienceState=AccountServerState&{billingModel?:'credit-packs';creditBilling?:CreditPackClientState|null;busy:boolean;operation?:string|null;error:boolean;message:string|null;billing:SubscriptionClientState|null;aiReady:boolean;billingError?:boolean;billingReady:boolean;purchaseReady:boolean;seller:Readonly<SubscriptionSeller>|null;connectionOnly:boolean};
 export type AccountExperienceHandle={controller:AccountExperience;state:AccountExperienceState};
 
 /** One account-scoped coordinator shared by the compact profile and speaking.
@@ -28,6 +31,8 @@ export class AccountExperience {
   #adminLane:Promise<unknown>=Promise.resolve();
   #deletionRequest:Promise<import('../config/accountDeletion').AccountDeletionReceipt>|null=null;
   #billing:SubscriptionClient|undefined;#billingView:SubscriptionClientState|null=null;
+  #credit:CreditPackClient|undefined;#creditView:CreditPackClientState|null=null;
+  #creditReview:{ticket:CreditPurchaseReview;offer:CreditPackOffer;session:string;version:number}|null=null;
   #billingError=false;#billingRequested=false;
   #removeBilling:(()=>void)|undefined;#removeConnection:()=>void;#removeVault:()=>void;
   #seller:Readonly<SubscriptionSeller>|null;
@@ -37,7 +42,7 @@ export class AccountExperience {
     this.#canary=config.endpoint.mode==='connection-canary'||getConnectionCanaryBuild();this.#ai=config.aiEnabled===true&&(!this.#canary||config.endpoint.mode==='connection-canary'&&config.endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN&&getAccountAiVerificationEnabled());
     this.#purchase=config.billingEnabled===true&&(!this.#canary||config.endpoint.mode==='connection-canary'&&config.endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN&&getAccountBillingEnabled());this.#seller=captureSubscriptionSaleReadiness(config.saleReadiness);
     this.connection=new AccountServerConnection(vault,identity,{...config.endpoint,getIdToken,connectionOnly:!this.#ai});
-    this.#state={...this.connection.snapshot(),busy:false,error:false,message:null,billing:null,aiReady:false,billingReady:false,purchaseReady:false,seller:this.#seller,connectionOnly:this.#canary&&!this.#ai};
+    this.#state={...this.connection.snapshot(),billingModel:config.billingModel,creditBilling:null,busy:false,error:false,message:null,billing:null,aiReady:false,billingReady:false,purchaseReady:false,seller:this.#seller,connectionOnly:this.#canary&&!this.#ai};
     this.#removeConnection=this.connection.subscribe(()=>this.#update());this.#removeVault=vault.onInvalidate(()=>this.dispose());
   }
   snapshot=()=>this.#state;
@@ -47,9 +52,11 @@ export class AccountExperience {
     if(this.#closed)return;
     const server=this.connection.snapshot(),busy=!!this.#pending;
     const ready=server.phase==='ready'&&!error,reading=this.#pending?.kind==='refresh'||this.#pending?.kind==='resume';
+    const available=this.config.billingModel==='credit-packs'?!!this.#creditView?.status?.available:!!this.#billingView?.status?.available;
     this.#state={...server,phase:error?'error':server.phase,allowance:ready?server.allowance:null,busy,operation:this.#pending?.kind??null,error,message,
+      billingModel:this.config.billingModel,creditBilling:ready?this.#creditView:null,
       billingError:this.#billingError,billing:ready?this.#billingView:null,aiReady:ready&&(!busy||reading)&&this.#ai,
-      billingReady:ready&&!busy&&this.#purchase&&!!this.#billingView?.status?.available,purchaseReady:ready&&!busy&&this.#purchase&&!!this.#seller&&!!this.#billingView?.status?.available,seller:this.#seller,connectionOnly:this.#canary&&!this.#ai};
+      billingReady:ready&&!busy&&this.#purchase&&available,purchaseReady:ready&&!busy&&this.#purchase&&!!this.#seller&&available,seller:this.#seller,connectionOnly:this.#canary&&!this.#ai};
     this.#listeners.forEach(fn=>fn());
   }
   #run(kind:string,action:()=>Promise<void>):Promise<void>{
@@ -63,6 +70,11 @@ export class AccountExperience {
   }
   async #loadBilling(restore=false){
     this.#assert();if(!this.#purchase||this.connection.snapshot().phase!=='ready')return;
+    if(this.config.billingModel==='credit-packs'){
+      if(!this.#credit){if(!this.config.createCreditStore)throw Error('BILLING_UNAVAILABLE');this.#credit=new CreditPackClient(this.connection.client,this.config.createCreditStore());
+        const sub=this.#credit.subscribe(view=>{if(!this.#closed){this.#creditView=view;void this.refresh().catch(()=>{});}},()=>{if(!this.#closed){this.#creditView=null;this.#billingError=true;this.#update();}});this.#removeBilling=()=>sub.remove();}
+      this.#creditView=await this.#credit.load(restore);this.#assert();return;
+    }
     if(this.#canary)await this.connection.client.subscriptionReceipts();
     if(!this.#billing){
       if(!this.config.createStore)throw Error('BILLING_UNAVAILABLE');
@@ -97,8 +109,8 @@ export class AccountExperience {
     this.#deletionRequest=work;return work;
   }
   async #tryLoadBilling(){
-    if(this.config.deferBillingUntilRequested&&!this.#billingRequested)return;
-    try{await this.#loadBilling();this.#billingError=false;}catch{this.#billingView=null;this.#billingError=true;}
+    if(this.config.deferBillingUntilRequested&&!this.#billingRequested&&this.config.billingModel!=='credit-packs')return;
+    try{await this.#loadBilling(this.config.billingModel==='credit-packs');this.#billingError=false;}catch{this.#billingView=null;this.#creditView=null;this.#billingError=true;}
   }
   /** Store catalog/receipts are only needed in the subscription sheet. Startup
    * still waits for fresh server consent and allowance, including paid checks. */
@@ -111,9 +123,9 @@ export class AccountExperience {
   /** Foreground is a cheap status read, never a Play purchase restore. Recent
    * results and active feedback/checkout are left alone; failures do not loop. */
   resume(){
-    this.#assert();if(this.#pending||this.#review||this.connection.snapshot().phase!=='ready')return Promise.resolve();
+    this.#assert();if(this.#pending||this.#review||this.#creditReview||this.connection.snapshot().phase!=='ready')return Promise.resolve();
     const now=(this.config.endpoint.now??Date.now)();if(this.#lastStatusAt!==null&&now>=this.#lastStatusAt&&now-this.#lastStatusAt<60000)return Promise.resolve();
-    return this.#run('resume',()=>this.connection.refresh());
+    return this.#run('resume',async()=>{await this.connection.refresh();if(this.config.billingModel==='credit-packs')await this.#tryLoadBilling();});
   }
   /** Administrative reads share the account operation slot, including any
    * expired-session renewal. Their failure cannot revoke feedback readiness or
@@ -121,7 +133,7 @@ export class AccountExperience {
   #administrativeRead<T>(action:()=>Promise<T>):Promise<T>{
     this.#assert();const work=this.#adminLane.then(async()=>{
       while(this.#pending){try{await this.#pending.work;}catch{/* Re-check authoritative state below. */}this.#assert();}
-      this.#assert();if(this.connection.snapshot().phase!=='ready'||this.#review)throw Error('ACCOUNT_OPERATION_BUSY');
+      this.#assert();if(this.connection.snapshot().phase!=='ready'||this.#review||this.#creditReview)throw Error('ACCOUNT_OPERATION_BUSY');
       let result!:T;
       const ticket=Promise.resolve().then(async()=>{this.#assert();result=await action();this.#assert();}).finally(()=>{
         if(this.#pending?.work===ticket){this.#pending=null;this.#update();}
@@ -139,7 +151,22 @@ export class AccountExperience {
     this.#billingRequested=true;await this.connection.connect();if(this.connection.snapshot().phase!=='ready')return;
     await this.#loadBilling(true);await this.connection.connect();
   });}
-  cancelPurchaseReview(){this.#review=null;}
+  cancelPurchaseReview(){this.#review=null;this.#creditReview=null;}
+  reviewCreditPurchase(offer:CreditPackOffer):CreditPurchaseReview{
+    this.#assert();this.cancelPurchaseReview();
+    if(this.#pending||!this.#purchase||!this.#credit||this.connection.snapshot().phase!=='ready'||!approvedCreditOffer(offer)||!this.#creditView?.status?.available)throw Error('BILLING_UNAVAILABLE');
+    if(this.connection.snapshot().service?.ageDeclaration?.band!=='19_plus')throw new PurchasePreflightError('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
+    if(!this.#seller)throw new PurchasePreflightError('SUBSCRIPTION_SALE_NOT_READY');
+    const session=this.connection.client.sessionKey();if(!session||!this.#creditView.offers.some(o=>sameCreditOffer(o,offer)))throw Error('OFFER_UNAVAILABLE');
+    const ticket=Object.freeze({kind:'credit_pack_purchase_review' as const});this.#creditReview={ticket,offer:{...offer},session,version:CREDIT_PACK_TERMS_VERSION};return ticket;
+  }
+  purchaseCreditPack(offer:CreditPackOffer,ticket:CreditPurchaseReview){const selected={...offer},review=this.#creditReview;if(!this.#pending)this.cancelPurchaseReview();return this.#run('purchase',async()=>{
+    if(this.config.billingModel!=='credit-packs'||!this.#purchase||!this.#credit||this.connection.snapshot().phase!=='ready'||!approvedCreditOffer(selected))throw Error('BILLING_UNAVAILABLE');
+    if(this.connection.snapshot().service?.ageDeclaration?.band!=='19_plus')throw new PurchasePreflightError('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
+    if(!this.#seller)throw new PurchasePreflightError('SUBSCRIPTION_SALE_NOT_READY');
+    if(!review||review.ticket!==ticket||review.session!==this.connection.client.sessionKey()||review.version!==CREDIT_PACK_TERMS_VERSION||!sameCreditOffer(review.offer,selected))throw new PurchasePreflightError('PURCHASE_TERMS_REQUIRED');
+    this.#creditView=await this.#credit.purchase(selected);this.#assert();await this.connection.connect();
+  });}
   /** Inert account/session/offer-bound capability. Closing or refreshing invalidates it. */
   reviewPurchase(offer:SubscriptionOffer):PurchaseReviewTicket{
     this.#assert();this.cancelPurchaseReview();
@@ -196,8 +223,8 @@ export class AccountExperience {
     this.#assert();if(failed)throw failure;return result;
   }
   dispose(){
-    if(this.#closed)return;this.cancelPurchaseReview();this.#closed=true;this.#removeBilling?.();this.#billing?.clearAccount();this.#removeConnection?.();this.#removeVault?.();this.connection.dispose();
-    this.#state={...this.#state,phase:'closed',service:null,allowance:null,billing:null,busy:false,operation:null,error:false,aiReady:false,billingReady:false,purchaseReady:false,seller:null};
+    if(this.#closed)return;this.cancelPurchaseReview();this.#closed=true;this.#removeBilling?.();this.#billing?.clearAccount();this.#credit?.clearAccount();this.#removeConnection?.();this.#removeVault?.();this.connection.dispose();
+    this.#state={...this.#state,phase:'closed',service:null,allowance:null,billing:null,creditBilling:null,busy:false,operation:null,error:false,aiReady:false,billingReady:false,purchaseReady:false,seller:null};
     this.#listeners.forEach(fn=>fn());this.#listeners.clear();
   }
 }
@@ -206,15 +233,15 @@ export class AccountExperience {
  * are never retained in the view state. */
 export function accountExperienceErrorCopy(error:unknown){
   const code=(error as {code?:string})?.code??(error instanceof Error?error.message:'');
-  if(code==='PURCHASE_TERMS_REQUIRED')return '현재 가격과 구독 조건을 다시 확인해 주세요.';
+  if(code==='PURCHASE_TERMS_REQUIRED')return '현재 가격과 구매 조건을 다시 확인해 주세요.';
   if(code==='SUBSCRIPTION_SALE_NOT_READY')return '유료 판매에 필요한 표시와 거래기록 준비를 확인 중이에요.';
-  if(code==='GUARDIAN_PURCHASE_APPROVAL_REQUIRED')return '새 구독 결제는 보호자 결제 동의 절차를 준비 중이에요.';
+  if(code==='GUARDIAN_PURCHASE_APPROVAL_REQUIRED')return '새 결제는 보호자 결제 동의 절차를 준비 중이에요.';
   if(code==='ACCOUNT_AGE_REQUIRED')return '연령대와 필요한 보호자 허락 여부를 확인해 주세요.';
   if(code==='PURCHASE_CANCELED')return '결제를 취소했어요.';
-  if(code==='PURCHASE_ACCOUNT_MISMATCH')return '이 구독을 구매한 매일 오픽 계정으로 로그인해 주세요.';
+  if(code==='PURCHASE_ACCOUNT_MISMATCH')return '이 횟수권을 구매한 매일 오픽 계정으로 로그인해 주세요.';
   if(code==='OFFER_UNAVAILABLE')return '가격이 변경되었거나 이용할 수 없는 요금제예요. 다시 확인해 주세요.';
   if(code==='PURCHASE_RESTORE_REQUIRED')return '구매 복원으로 결제 상태를 확인해 주세요.';
-  if(code==='ACCOUNT_ALLOWANCE_EXHAUSTED')return '이번 AI 이용 횟수를 모두 사용했어요. 내 정보에서 다음 갱신을 확인해 주세요.';
+  if(code==='ACCOUNT_ALLOWANCE_EXHAUSTED')return '이번 AI 이용 횟수를 모두 사용했어요. 내 정보에서 무료 횟수 갱신이나 횟수권을 확인해 주세요.';
   if(code==='RATE_LIMITED')return '잠시 후 다시 확인해 주세요.';
   if(code==='CONCURRENCY_LIMIT')return '진행 중인 요청이 끝나면 다시 확인해 주세요.';
   return '계정 서비스를 확인하지 못했어요. 다시 확인해 주세요.';

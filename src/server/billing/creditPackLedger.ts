@@ -1,0 +1,102 @@
+import Database from 'better-sqlite3';
+import {createCipheriv,createDecipheriv,randomBytes,CipherGCM} from 'crypto';
+import {lstatSync,realpathSync,openSync,closeSync,constants,Stats} from 'fs';
+import {basename,dirname,isAbsolute,resolve,parse} from 'path';
+import {freeAllowancePeriod,AllowanceView} from '../../commerce/billing/allowancePolicy';
+import {creditPack,CreditPackPurchase} from '../../commerce/billing/creditPacks';
+import type {BillingPrincipal} from './subscriptionService';
+import type {SqliteAllowanceLedger} from './allowanceLedger';
+import {purchaseReference} from './playPublisher';
+import {checkpointPrivateStore} from '../accounts/privateStoreCleanup';
+
+const APP_ID=0x5643504b;
+const SQL={
+  credit_accounts:`CREATE TABLE credit_accounts(account_id TEXT PRIMARY KEY NOT NULL,enrolled_at INTEGER NOT NULL,revision INTEGER NOT NULL DEFAULT 0)`,
+  credit_purchases:`CREATE TABLE credit_purchases(purchase_ref TEXT PRIMARY KEY NOT NULL,account_id TEXT NOT NULL REFERENCES credit_accounts(account_id),product_id TEXT NOT NULL,credits INTEGER NOT NULL CHECK(credits IN(5,15,30)),created_at INTEGER NOT NULL,encrypted_token BLOB NOT NULL,consumed INTEGER NOT NULL CHECK(consumed IN(0,1)),contract TEXT NOT NULL)`,
+  credit_revocations:`CREATE TABLE credit_revocations(purchase_ref TEXT PRIMARY KEY NOT NULL,revoked_at INTEGER NOT NULL)`,
+  credit_jobs:`CREATE TABLE credit_jobs(account_id TEXT NOT NULL REFERENCES credit_accounts(account_id),job_id TEXT NOT NULL,period_id TEXT NOT NULL,purchase_ref TEXT REFERENCES credit_purchases(purchase_ref),fingerprint TEXT NOT NULL,revision INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN('reserved','committed','released')),result_id TEXT UNIQUE,result_sha256 TEXT,PRIMARY KEY(account_id,job_id),CHECK((state='committed' AND result_id IS NOT NULL AND result_sha256 IS NOT NULL) OR (state!='committed' AND result_id IS NULL AND result_sha256 IS NULL)))`,
+};
+type Job={account_id:string;job_id:string;period_id:string;purchase_ref:string|null;fingerprint:string;revision:number;state:'reserved'|'committed'|'released';result_id:string|null;result_sha256:string|null};
+type Purchase={purchase_ref:string;account_id:string;product_id:string;credits:number;created_at:number;encrypted_token:Buffer;consumed:number};
+const validId=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_:-]{1,160}$/.test(v);
+/** Separate durable server DB. Old allowance/token stores stay intact. The first
+ * authenticated enrollment imports free history once; paid history requires an
+ * explicit migration decision. Purchase grant + encrypted consume retry + terms
+ * receipt commit atomically before the external consume call. */
+export class SqliteCreditPackLedger {
+  readonly model='credit-packs' as const;
+  private readonly db:Database.Database;private readonly key:Buffer;
+  constructor(path:string,rootPath:string,encryptionKey:Buffer,private readonly now:()=>number=Date.now,private readonly legacy?:SqliteAllowanceLedger){
+    const root=resolve(rootPath),file=resolve(path);
+    const privateMode=(s:Stats)=>process.platform!=='win32'&&((s.mode&0o077)!==0||typeof process.getuid==='function'&&s.uid!==process.getuid());
+    const unsafe=(p:string)=>{try{const s=lstatSync(p);return !s.isFile()||s.isSymbolicLink()||s.nlink!==1||privateMode(s);}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;return false;}};
+    if(!isAbsolute(path)||!isAbsolute(rootPath)||root===parse(root).root||basename(file)!=='credit-packs.sqlite'||dirname(file)!==root||realpathSync(root)!==root||['','-wal','-shm','-journal'].some(s=>unsafe(file+s)))throw Error('INVALID_CREDIT_PACK_PATH');
+    if(privateMode(lstatSync(root)))throw Error('INVALID_CREDIT_PACK_PATH');
+    if(!Buffer.isBuffer(encryptionKey)||encryptionKey.length!==32)throw Error('BILLING_KEY_REQUIRED');
+    try{const fd=openSync(file,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);closeSync(fd);}catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST')throw e;}
+    if(unsafe(file))throw Error('INVALID_CREDIT_PACK_PATH');this.key=Buffer.from(encryptionKey);this.db=new Database(file);
+    try{this.db.pragma('busy_timeout=5000');this.db.pragma('foreign_keys=ON');this.db.transaction(()=>{
+      const rows=this.db.prepare("SELECT name,type,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").all() as {name:string;type:string;sql:string}[];
+      const app=this.db.pragma('application_id',{simple:true}),version=this.db.pragma('user_version',{simple:true});
+      if(app===0&&version===0&&!rows.length){Object.values(SQL).forEach(s=>this.db.exec(s));this.db.pragma(`application_id=${APP_ID}`);this.db.pragma('user_version=1');}
+      else if(app!==APP_ID||version!==1||rows.length!==Object.keys(SQL).length||!rows.every(r=>r.type==='table'&&Object.hasOwn(SQL,r.name)&&r.sql.replace(/\s+/g,' ').trim()===SQL[r.name as keyof typeof SQL].replace(/\s+/g,' ').trim()))throw Error('NOT_CREDIT_PACK_DATABASE');
+      if(this.db.pragma('integrity_check',{simple:true})!=='ok'||(this.db.pragma('foreign_key_check') as unknown[]).length)throw Error('CREDIT_PACK_INTEGRITY_FAILED');
+    }).immediate();this.db.pragma('journal_mode=WAL');this.db.pragma('synchronous=FULL');this.db.pragma('secure_delete=ON');}
+    catch(e){this.db.close();this.key.fill(0);throw e;}
+  }
+  private time(){const n=this.now();if(!Number.isSafeInteger(n)||n<0)throw Error('ALLOWANCE_CLOCK_INVALID');return n;}
+  private account(p:BillingPrincipal){const a=p.account,n=this.time();if(a.kind!=='signed_in'||!validId(a.identity.accountId)||!a.identity.subject||!['firebase','google'].includes(a.identity.provider)||!validId(a.session.sessionId)||a.session.accountId!==a.identity.accountId||a.session.revoked!==false||!Number.isSafeInteger(a.session.expiresAtMs)||a.session.expiresAtMs<=n)throw Error('ACCOUNT_REQUIRED');return a.identity.accountId;}
+  private owner(account:string){const r=this.db.prepare('SELECT * FROM credit_accounts WHERE account_id=?').get(account) as {enrolled_at:number;revision:number}|undefined;if(!r)throw Error('ACCOUNT_REQUIRED');return r;}
+  private job(account:string,id:string){return this.db.prepare('SELECT * FROM credit_jobs WHERE account_id=? AND job_id=?').get(account,id) as Job|undefined;}
+  private count(sql:string,...args:unknown[]){return (this.db.prepare(sql).get(...args) as {n:number}).n;}
+  private crypt(token:string,ref:string,account:string){const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',this.key,iv);cipher.setAAD(Buffer.from(JSON.stringify([ref,account])));return Buffer.concat([iv,...this.encryptParts(cipher,token)]);}
+  private encryptParts(cipher:CipherGCM,token:string){const body=Buffer.concat([cipher.update(token,'utf8'),cipher.final()]);return [cipher.getAuthTag(),body];}
+  private decrypt(r:Purchase){try{const d=createDecipheriv('aes-256-gcm',this.key,r.encrypted_token.subarray(0,12));d.setAAD(Buffer.from(JSON.stringify([r.purchase_ref,r.account_id])));d.setAuthTag(r.encrypted_token.subarray(12,28));return Buffer.concat([d.update(r.encrypted_token.subarray(28)),d.final()]).toString('utf8');}catch{throw Error('BILLING_STORAGE_UNAVAILABLE');}}
+  enroll(p:BillingPrincipal){const account=this.account(p);if(this.db.prepare('SELECT 1 FROM credit_accounts WHERE account_id=?').get(account))return;
+    const source=this.legacy?.creditMigration(p);
+    this.db.transaction(()=>{if(this.db.prepare('SELECT 1 FROM credit_accounts WHERE account_id=?').get(account))return;
+      this.db.prepare('INSERT INTO credit_accounts VALUES(?,?,0)').run(account,source?.enrolledAtMs??this.time());
+      for(const j of source?.jobs??[])this.db.prepare('INSERT INTO credit_jobs VALUES(?,?,?,?,?,?,?,?,?)').run(account,j.job_id,j.period_id,null,j.fingerprint,0,j.state,j.result_id,j.result_sha256);
+    }).immediate();
+  }
+  private balances(account:string){const period=freeAllowancePeriod(this.owner(account).enrolled_at,this.time());
+    const freeUsed=this.count("SELECT COUNT(*) n FROM credit_jobs WHERE account_id=? AND purchase_ref IS NULL AND period_id=? AND state='committed'",account,period.periodId);
+    const freeReserved=this.count("SELECT COUNT(*) n FROM credit_jobs WHERE account_id=? AND purchase_ref IS NULL AND period_id=? AND state='reserved'",account,period.periodId);
+    const purchased=this.count('SELECT COALESCE(SUM(credits),0) n FROM credit_purchases WHERE account_id=? AND purchase_ref NOT IN(SELECT purchase_ref FROM credit_revocations)',account);
+    const paidUsed=this.count("SELECT COUNT(*) n FROM credit_jobs WHERE account_id=? AND purchase_ref IS NOT NULL AND state='committed'",account);
+    const paidReserved=this.count("SELECT COUNT(*) n FROM credit_jobs WHERE account_id=? AND purchase_ref IS NOT NULL AND state='reserved' AND purchase_ref NOT IN(SELECT purchase_ref FROM credit_revocations)",account);
+    return {period,purchased,free:Math.max(0,3-freeUsed),paid:Math.max(0,purchased-paidUsed),debt:Math.max(0,paidUsed-purchased),freeReserved,paidReserved};
+  }
+  status(p:BillingPrincipal):AllowanceView{return this.db.transaction(():AllowanceView=>{const b=this.balances(this.account(p)),remaining=b.free+b.paid,available=Math.max(0,b.free-b.freeReserved)+Math.max(0,b.paid-b.paidReserved);return {model:this.model,plan:b.paid>0?'paid':'free',total:3+b.purchased,remaining,renewsAtMs:b.period.expiresAtMs,exhausted:available===0,freeRemaining:b.free,purchasedRemaining:b.paid,reserved:b.freeReserved+b.paidReserved,available,refundDebt:b.debt};}).immediate();}
+  grant(p:BillingPrincipal,token:string,productId:string,contract:string){const account=this.account(p),ref=purchaseReference(token),pack=creditPack(productId);if(!pack||typeof contract!=='string'||contract.length>16384)throw Error('PURCHASE_PRODUCT_MISMATCH');
+    return this.db.transaction(()=>{this.owner(account);if(this.purchaseBlocked(ref))throw Error('PURCHASE_REVOKED');const old=this.db.prepare('SELECT * FROM credit_purchases WHERE purchase_ref=?').get(ref) as Purchase|undefined;
+      if(old){if(old.account_id!==account)throw Error('PURCHASE_ACCOUNT_MISMATCH');if(old.product_id!==productId)throw Error('PURCHASE_PRODUCT_MISMATCH');return false;}
+      this.db.prepare('INSERT INTO credit_purchases VALUES(?,?,?,?,?,?,0,?)').run(ref,account,productId,pack.credits,this.time(),this.crypt(token,ref,account),contract);return true;
+    }).immediate();
+  }
+  boundOwner(token:string){return (this.db.prepare('SELECT account_id FROM credit_purchases WHERE purchase_ref=?').get(purchaseReference(token)) as {account_id:string}|undefined)?.account_id??null;}
+  hasPurchase(ref:string){return !!this.db.prepare('SELECT 1 FROM credit_purchases WHERE purchase_ref=?').get(ref);}
+  isConsumed(ref:string){return (this.db.prepare('SELECT consumed FROM credit_purchases WHERE purchase_ref=?').get(ref) as {consumed:number}|undefined)?.consumed===1;}
+  activePaidAccountCount(){return this.count("SELECT COUNT(*) n FROM credit_accounts a WHERE (SELECT COALESCE(SUM(credits),0) FROM credit_purchases p WHERE p.account_id=a.account_id AND p.purchase_ref NOT IN(SELECT purchase_ref FROM credit_revocations))>(SELECT COUNT(*) FROM credit_jobs j WHERE j.account_id=a.account_id AND j.purchase_ref IS NOT NULL AND j.state='committed')");}
+  purchaseBlocked(ref:string,_period?:string){return !!this.db.prepare('SELECT 1 FROM credit_revocations WHERE purchase_ref=?').get(ref);}
+  consumed(ref:string){this.db.prepare('UPDATE credit_purchases SET consumed=1 WHERE purchase_ref=?').run(ref);}
+  pendingConsumptions(){return (this.db.prepare('SELECT * FROM credit_purchases WHERE consumed=0 AND purchase_ref NOT IN(SELECT purchase_ref FROM credit_revocations) ORDER BY created_at LIMIT 100').all() as Purchase[]).map(r=>({purchaseRef:r.purchase_ref,accountId:r.account_id,productId:r.product_id,token:this.decrypt(r)}));}
+  purchases(p:BillingPrincipal):CreditPackPurchase[]{return (this.db.prepare('SELECT * FROM credit_purchases WHERE account_id=? ORDER BY created_at DESC LIMIT 100').all(this.account(p)) as Purchase[]).map(r=>({purchaseRef:r.purchase_ref,productId:r.product_id,state:this.purchaseBlocked(r.purchase_ref)?'canceled':'purchased',consumptionPending:r.consumed===0&&!this.purchaseBlocked(r.purchase_ref)}));}
+  receipts(p:BillingPrincipal){return this.db.prepare('SELECT purchase_ref AS purchaseRef,product_id AS productId,credits,created_at AS purchasedAtMs,contract FROM credit_purchases WHERE account_id=? ORDER BY created_at DESC LIMIT 100').all(this.account(p));}
+  revokePurchase(ref:string,_period?:string){if(!/^play_[a-f0-9]{64}$/.test(ref))throw Error('ALLOWANCE_EVIDENCE_INVALID');this.db.transaction(()=>{this.db.prepare('INSERT OR IGNORE INTO credit_revocations VALUES(?,?)').run(ref,this.time());this.db.prepare("UPDATE credit_jobs SET state='released' WHERE purchase_ref=? AND state='reserved'").run(ref);}).immediate();}
+  reserve(p:BillingPrincipal,jobId:string,fingerprint:string){if(!validId(jobId)||!/^[a-f0-9]{64}$/.test(fingerprint))throw Error('INVALID_ALLOWANCE_JOB');return this.db.transaction(()=>{
+    const account=this.account(p),old=this.job(account,jobId);if(old){if(old.fingerprint!==fingerprint)throw Error('IDEMPOTENCY_CONFLICT');return {kind:'replay' as const,state:old.state,resultId:old.result_id};}
+    const b=this.balances(account);let ref:string|null=null,period=b.period.periodId;
+    if(b.free-b.freeReserved<=0){if(b.paid-b.paidReserved<=0)throw Error('ALLOWANCE_EXHAUSTED');const r=this.db.prepare("SELECT p.purchase_ref FROM credit_purchases p WHERE p.account_id=? AND p.purchase_ref NOT IN(SELECT purchase_ref FROM credit_revocations) AND p.credits>(SELECT COUNT(*) FROM credit_jobs j WHERE j.purchase_ref=p.purchase_ref AND j.state!='released') ORDER BY p.created_at,p.purchase_ref LIMIT 1").get(account) as {purchase_ref:string}|undefined;if(!r)throw Error('ALLOWANCE_EXHAUSTED');ref=r.purchase_ref;period='pack:'+ref;}
+    this.db.prepare('INSERT INTO credit_jobs VALUES(?,?,?,?,?,?,\'reserved\',NULL,NULL)').run(account,jobId,period,ref,fingerprint,this.owner(account).revision);return {kind:'admitted' as const,state:'reserved' as const,resultId:null};
+  }).immediate();}
+  jobInfo(p:BillingPrincipal,jobId:string){const j=this.job(this.account(p),jobId);return j?{...j,purchaseRef:j.purchase_ref}:null;}
+  assertReserved(p:BillingPrincipal,jobId:string){const account=this.account(p),j=this.job(account,jobId);if(!j||j.state!=='reserved'||j.revision!==this.owner(account).revision||j.purchase_ref&&this.purchaseBlocked(j.purchase_ref))throw Error('ALLOWANCE_ADMISSION_STALE');}
+  complete(p:BillingPrincipal,jobId:string,resultId:string,sha256:string){if(!/^res_[a-f0-9]{32}$/.test(resultId)||!/^[a-f0-9]{64}$/.test(sha256))throw Error('INVALID_RESULT_RECEIPT');return this.db.transaction(()=>{const account=this.account(p),j=this.job(account,jobId);if(!j)throw Error('UNKNOWN_JOB');if(j.state==='committed'){if(j.result_id!==resultId||j.result_sha256!==sha256)throw Error('RESULT_IDEMPOTENCY_CONFLICT');return {resultId};}this.assertReserved(p,jobId);this.db.prepare("UPDATE credit_jobs SET state='committed',result_id=?,result_sha256=? WHERE account_id=? AND job_id=?").run(resultId,sha256,account,jobId);return {resultId};}).immediate();}
+  releaseUndispatched(account:string,jobId:string){this.db.prepare("UPDATE credit_jobs SET state='released' WHERE account_id=? AND job_id=? AND state='reserved'").run(account,jobId);}
+  invalidateAccount(account:string){if(!validId(account))throw Error('ACCOUNT_REQUIRED');this.db.prepare('UPDATE credit_accounts SET revision=revision+1 WHERE account_id=?').run(account);}
+  withholdPaid(_p:BillingPrincipal){} withholdAccount(_account:string){}
+  hasPaidRecords(account:string){return !!this.db.prepare('SELECT 1 FROM credit_purchases WHERE account_id=? LIMIT 1').get(account);}
+  deleteFreeAccount(account:string){if(!validId(account))throw Error('ACCOUNT_REQUIRED');this.db.transaction(()=>{if(this.hasPaidRecords(account))throw Error('ACCOUNT_DELETION_RETENTION_REVIEW_REQUIRED');this.db.prepare('DELETE FROM credit_jobs WHERE account_id=?').run(account);this.db.prepare('DELETE FROM credit_accounts WHERE account_id=?').run(account);}).immediate();checkpointPrivateStore(this.db);}
+  close(){this.db.close();this.key.fill(0);}
+}

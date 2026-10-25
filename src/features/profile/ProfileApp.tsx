@@ -37,7 +37,7 @@ import {AccountAgeSettings} from './AccountAgeSettings';
 
 export function ProfileApp({services}:{services?:AccountExperienceConfiguration}={}){
 
-  const [configuration]=useState(()=>{const endpoint=getDevelopmentAccountCanaryEndpoint();return services??(endpoint?{endpoint,billingEnabled:getAccountBillingEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN,saleReadiness:getAccountBillingEnabled()?{seller:{...VERORY_REGISTERED_BUSINESS},contractDeliveryReady:true as const,statutoryRetentionReady:true as const}:undefined,aiEnabled:getAccountAiVerificationEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN,aiReportsEnabled:getAccountVerificationClientEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN}:undefined);});
+  const [configuration]=useState(()=>{const endpoint=getDevelopmentAccountCanaryEndpoint();return services??(endpoint?{endpoint,billingModel:'credit-packs' as const,billingEnabled:getAccountBillingEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN,saleReadiness:getAccountBillingEnabled()?{seller:{...VERORY_REGISTERED_BUSINESS},contractDeliveryReady:true as const,statutoryRetentionReady:true as const}:undefined,aiEnabled:getAccountAiVerificationEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN,aiReportsEnabled:getAccountVerificationClientEnabled()&&endpoint.baseUrl===ACCOUNT_VERIFICATION_ORIGIN}:undefined);});
 
   const [transfer,setTransfer]=useState(false);
 

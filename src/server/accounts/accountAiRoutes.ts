@@ -8,6 +8,7 @@ import {GatewayError} from '../../ai/contracts/gatewayError';
 import {validateTranscriptionOutput,validateAnswerGenerationOutput,validatePracticeAnalysisOutput} from '../../ai/contracts';
 import type {AccountSessionService,AccountRequestAuthority} from './accountSessionService';
 import type {SqliteAllowanceLedger} from '../billing/allowanceLedger';
+import type {SqliteCreditPackLedger} from '../billing/creditPackLedger';
 import type {SqliteAccountAiResults} from './accountAiResults';
 import type {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 export interface AccountAiContext {
@@ -20,7 +21,7 @@ const canonical=(v:any):any=>Buffer.isBuffer(v)?createHash('sha256').update(v).d
 const digest=(v:any)=>createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
 /** Mounted only with verified account/purchase authority and explicit encrypted result store.
  * ASR + one final generation/analysis share one reservation. No client success/grant authority. */
-export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allowances:SqliteAllowanceLedger;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
+export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
   refreshAllowance(authority:AccountRequestAuthority):Promise<void>}){
   return async(req:IncomingMessage,res:ServerResponse,ctx:AccountAiContext)=>{
     const controller=new AbortController(),cancel=()=>controller.abort(),onClose=()=>{if(!res.writableEnded)cancel();};
@@ -44,7 +45,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
         job=body.job_id;const operation=body.operation as 'transcription'|'answer_generation',prior=deps.allowances.jobInfo(p,job!);
         const state=deps.results.recoveryStage(account!,job!,operation);
         if(!prior){send(200,{state:state.flow?'pending':'not_started'});return;}
-        if(prior.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
+        if((prior.state!=='committed'||!('model' in deps.allowances))&&prior.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
         if(state.state==='expired')throw Error('ACCOUNT_RESULT_EXPIRED');
         if(prior.state==='released'||state.state==='failed'){send(200,{state:'failed'});return;}
         const validateReservation=async()=>{
@@ -77,7 +78,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       const fingerprint=digest(input),flowFingerprint=digest([job,final]);
       authority.assertCurrent();deps.allowances.enroll(p);
       const prior=deps.allowances.jobInfo(p,job);deps.results.check(account,job,p.account.session.sessionId,final as BetaOperation,prior?.state==='committed');
-      if(prior?.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
+      if((prior?.state!=='committed'||!('model' in deps.allowances))&&prior?.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
       const stage=deps.results.stage(account,job,ctx.operation,fingerprint);
       if(stage==='expired')throw Error('ACCOUNT_RESULT_EXPIRED');
       if(stage==='failed'||prior?.state==='released')throw Error('ACCOUNT_RESULT_FAILED');

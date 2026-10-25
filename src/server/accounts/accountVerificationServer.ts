@@ -14,11 +14,12 @@ import {SqliteAccountStore} from './sqliteAccountStore';
 import {AccountSessionService} from './accountSessionService';
 import {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 import {SqliteAllowanceLedger} from '../billing/allowanceLedger';
+import {CreditPackDependencies,CreditPackLifecycleProcessor} from '../billing/creditPackService';
 import {SqliteSubscriptionStore} from '../billing/subscriptionStore';
 import {SqliteAccountAiResults} from './accountAiResults';
 import {PlayPublisher} from '../billing/playPublisher';
 import {BillingLifecycleProcessor,createBillingNotificationHandler,VoidedPurchaseReader} from '../billing/billingLifecycle';
-import {createAccountGatewayComposition,CANDIDATE_ACCOUNT_POLICY_ID} from './accountGatewayComposition';
+import {createAccountGatewayComposition,CANDIDATE_ACCOUNT_POLICY_ID,CREDIT_PACK_ACCOUNT_POLICY_ID} from './accountGatewayComposition';
 import {APPROVED_MONTHLY_SUBSCRIPTION} from '../../commerce/billing/approvedProduct';
 import type {PlayIntegrityVerifier} from '../playIntegrity';
 import type {VerificationPhase} from './accountVerificationConfig';
@@ -29,7 +30,7 @@ const publicRoutes:Readonly<Record<string,string>>={[APP_UPDATE_POLICY_PATH]:'GE
 const accountRoutes:Readonly<Record<string,string>>={'/api/v1/account/ai-report':'POST','/api/v1/account/challenge':'POST','/api/v1/account/session':'POST','/api/v1/account/status':'POST','/api/v1/account/logout':'POST',
  '/api/v1/account/deletion/request':'POST','/api/v1/account/deletion/status':'GET','/api/v1/account/service/status':'GET','/api/v1/account/service/consent':'POST','/api/v1/account/service/age':'POST','/api/v1/billing/receipts':'GET','/api/v1/billing/status':'GET','/api/v1/billing/allowance':'GET','/api/v1/billing/verify':'POST','/api/v1/billing/rtdn':'POST'};
 export type VerificationDependencies={appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
- authority?:{sales?:SubscriptionSales;operations?:AdminMonitor;reports?:SqliteAiReports;deletions?:SqliteAccountDeletionRequests;accounts:SqliteAccountStore;verifier:FirebaseTokenVerifier;participation:SqliteAccountServiceParticipation;allowances:SqliteAllowanceLedger;subscriptions:SqliteSubscriptionStore;
+ authority?:{creditPacks?:CreditPackDependencies;sales?:SubscriptionSales;operations?:AdminMonitor;reports?:SqliteAiReports;deletions?:SqliteAccountDeletionRequests;accounts:SqliteAccountStore;verifier:FirebaseTokenVerifier;participation:SqliteAccountServiceParticipation;allowances:SqliteAllowanceLedger;subscriptions:SqliteSubscriptionStore;
   publisher:PlayPublisher&VoidedPurchaseReader;identities:readonly string[];installs:readonly string[];notification:{subscription:string;authenticate:{verify(header:string|undefined):Promise<void>}}};
  ai?:{results:SqliteAccountAiResults;upstream:Pick<GatewayServerOptions,'upstreamMode'|'openAiKey'|'isLiveCallAuthorized'|'mockUpstream'>};};
 /** Explicit synthetic dependencies are supported by offline tests. The real
@@ -39,11 +40,11 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
  if(!['bootstrap','billing-only','ai-approved'].includes(deps.phase))throw Error('VERIFICATION_CONFIGURATION_INVALID');
  const admission=deps.admissionPolicy??'allowlist';
  if(!['allowlist','play-licensed'].includes(admission))throw Error('VERIFICATION_AUTHORITY_REQUIRED');
- const closedBeta=admission==='play-licensed',dailyLimit=deps.adaptiveAiLimits?66:deps.authority?.sales?33:3;
- if(deps.adaptiveAiLimits&&(!closedBeta||deps.phase!=='ai-approved'||!deps.authority?.sales))throw Error('CLOSED_BETA_POLICY_INVALID');
+ const closedBeta=admission==='play-licensed',dailyLimit=deps.adaptiveAiLimits?66:deps.authority?.sales||deps.authority?.creditPacks?.salesEnabled?33:3;
+ if(deps.adaptiveAiLimits&&(!closedBeta||deps.phase!=='ai-approved'||!deps.authority?.sales&&!deps.authority?.creditPacks?.salesEnabled))throw Error('CLOSED_BETA_POLICY_INVALID');
  if(closedBeta&&(deps.phase!=='ai-approved'||deps.aiExecutionUntilMs!==undefined||deps.safety.perTokenDailyAsr>dailyLimit||deps.safety.perTokenDailyLlm>dailyLimit||deps.safety.globalDailyAttempts>48||deps.safety.requestsPerMinute>12||deps.safety.perTokenConcurrency!==1||deps.safety.globalConcurrency>3))throw Error('CLOSED_BETA_POLICY_INVALID');
  let lastPaidCount=-1;
- let composition:Partial<GatewayServerOptions>={},processor:BillingLifecycleProcessor|undefined;
+ let composition:Partial<GatewayServerOptions>={},processor:BillingLifecycleProcessor|CreditPackLifecycleProcessor|undefined;
  if(deps.phase!=='bootstrap'){
   const a=deps.authority;if(!a||(closedBeta?(a.identities.length!==0||a.installs.length!==0):(a.identities.length<1||a.identities.length>2||a.installs.length!==1))
     ||new Set(a.identities).size!==a.identities.length||[...a.identities,...a.installs].some(v=>!(/^[a-f0-9]{64}$/).test(v)))throw Error('VERIFICATION_AUTHORITY_REQUIRED');
@@ -53,13 +54,13 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
   const accounts=new AccountSessionService(a.accounts,verifier,installProof,deps.now);
   const policy={packageName:'com.justspeak.app',products:[{productId:APPROVED_MONTHLY_SUBSCRIPTION.productId,basePlanId:APPROVED_MONTHLY_SUBSCRIPTION.basePlanId}],allowTestPurchases:true,maxVerificationAgeMs:30000};
   if(deps.phase==='ai-approved'&&!deps.ai)throw Error('VERIFICATION_AI_CONFIGURATION_REQUIRED');
-  processor=new BillingLifecycleProcessor({sales:a.sales,policy,publisher:a.publisher,voided:a.publisher,subscriptions:a.subscriptions,allowances:a.allowances,bindingForAccount:id=>a.accounts.billingBinding(id),now:deps.now});
-  composition={...createAccountGatewayComposition({sales:a.sales,accounts,participation:a.participation,allowances:a.allowances,subscriptions:a.subscriptions,publisher:a.publisher,policy,candidatePolicyId:CANDIDATE_ACCOUNT_POLICY_ID,
+  processor=a.creditPacks?new CreditPackLifecycleProcessor(a.creditPacks):new BillingLifecycleProcessor({sales:a.sales,policy,publisher:a.publisher,voided:a.publisher,subscriptions:a.subscriptions,allowances:a.allowances,bindingForAccount:id=>a.accounts.billingBinding(id),now:deps.now});
+  composition={...createAccountGatewayComposition({creditPacks:a.creditPacks,sales:a.sales,accounts,participation:a.participation,allowances:a.allowances,subscriptions:a.subscriptions,publisher:a.publisher,policy,candidatePolicyId:a.creditPacks?CREDIT_PACK_ACCOUNT_POLICY_ID:CANDIDATE_ACCOUNT_POLICY_ID,
     ...(deps.phase==='ai-approved'?{results:deps.ai!.results}:{}),...(a.deletions?{deletions:a.deletions}:{}),...(a.reports?{reports:a.reports}:{}),now:deps.now}),
     ...(a.operations?{accountOperations:a.operations}:{}),
     billingNotifications:createBillingNotificationHandler({...a.notification,processor:processor!,now:deps.now}),
     ...(deps.adaptiveAiLimits?{accountAttemptBudget:identity=>{
-      const paid=a.subscriptions.activePaidAccountCount((deps.now??Date.now)(),APPROVED_MONTHLY_SUBSCRIPTION.productId,APPROVED_MONTHLY_SUBSCRIPTION.basePlanId);
+      const paid=a.creditPacks?a.creditPacks.ledger.activePaidAccountCount():a.subscriptions.activePaidAccountCount((deps.now??Date.now)(),APPROVED_MONTHLY_SUBSCRIPTION.productId,APPROVED_MONTHLY_SUBSCRIPTION.basePlanId);
       const value=accountAttemptBudget(identity,paid);
       if(paid!==lastPaidCount){lastPaidCount=paid;try{deps.onLog?.(JSON.stringify({event:'adaptive_ai_capacity',activePaidAccounts:paid,freeDailyAttempts:value.freeDailyAttempts,paidDailyAttempts:value.paidDailyAttempts,totalDailyAttempts:value.freeDailyAttempts+value.paidDailyAttempts}));}catch{/* Metadata logging cannot affect dispatch. */}}
       return value;

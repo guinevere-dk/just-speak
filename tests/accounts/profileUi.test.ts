@@ -1,3 +1,4 @@
+import {CreditPackMembershipSection} from '../../src/features/profile/CreditPackMembershipSection';
 import {EmailLoginDialog} from '../../src/features/profile/EmailLoginDialog';
 import {syntheticSubscriptionSale} from '../helpers/subscriptionLegalFixture';
 import {SubscriptionTermsDetails} from '../../src/features/billing/SubscriptionTerms';
@@ -23,7 +24,7 @@ test('profile gear is a labelled 44px target before login and does not trigger a
  const settings=jest.fn();draw(()=>ProfileScreen({accountSection:'synthetic-account-section',onSettings:settings}));
  expect(id('profile-open-settings').props.accessibilityLabel).toBe('설정 열기');expect(id('profile-open-settings').props.style).toMatchObject({minWidth:44,minHeight:44});
  id('profile-open-settings').props.onPress();expect(settings).toHaveBeenCalledTimes(1);
- expect(nodes(tree).some(n=>n.type===ProfileMembershipSection)).toBe(true);
+ expect(nodes(tree).some(n=>n.type===CreditPackMembershipSection)).toBe(true);
 });
 test('Google double press submits only once and no email or password input is mounted',async()=>{
  let finish!:()=>void;const controller:any={snapshot:()=>state,guestLoginInfo:jest.fn(async()=>({recordCount:0,connectToFirstAccount:true})),signInGoogle:jest.fn(()=>new Promise<void>(r=>finish=r))};
@@ -178,7 +179,7 @@ test('external login request shows provider choices only and a consumed request 
 });
 test('profile forwards explicit authentication and login/plan requests without deriving login state from server connection',()=>{
  const requestLogin=jest.fn();draw(()=>ProfileScreen({accountSection:null,onSettings:jest.fn(),authenticated:true,onRequestLogin:requestLogin,subscriptionRequest:4}));
- expect(nodes(tree).find(n=>n.type===ProfileMembershipSection).props).toMatchObject({authenticated:true,onRequestLogin:requestLogin,subscriptionRequest:4});
+ expect(nodes(tree).find(n=>n.type===CreditPackMembershipSection).props).toMatchObject({authenticated:true,onRequestLogin:requestLogin,subscriptionRequest:4});
 });
 
 

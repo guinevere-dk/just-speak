@@ -3,6 +3,7 @@ import React from 'react';
 import {Text,TouchableOpacity,View} from 'react-native';
 import {Icon,PageScroll,Screen,ui} from '../../ui/primitives';
 import {ProfileMembershipSection} from './ProfileMembershipSection';
+import {CreditPackMembershipSection} from './CreditPackMembershipSection';
 import {colors,space} from '../../ui/theme';
 
 export function ProfileScreen({accountSection,onSettings,experience,active=false,authenticated=false,onRequestLogin,subscriptionRequest=0,surveySection}:{accountSection:React.ReactNode;onSettings:()=>void;experience?:AccountExperienceHandle;active?:boolean;authenticated?:boolean;onRequestLogin?:()=>void;subscriptionRequest?:number;surveySection?:React.ReactNode}){
@@ -14,7 +15,7 @@ export function ProfileScreen({accountSection,onSettings,experience,active=false
     <PageScroll testID="profile-scroll" contentContainerStyle={{gap:space.lg,paddingTop:space.lg}}>
       {accountSection}
       {surveySection}
-      <ProfileMembershipSection active={active} experience={experience} authenticated={authenticated} onRequestLogin={onRequestLogin} subscriptionRequest={subscriptionRequest}/>
+      {experience&&experience.state.billingModel!=='credit-packs'?<ProfileMembershipSection active={active} experience={experience} authenticated={authenticated} onRequestLogin={onRequestLogin} subscriptionRequest={subscriptionRequest}/>:<CreditPackMembershipSection active={active} experience={experience} authenticated={authenticated} onRequestLogin={onRequestLogin} subscriptionRequest={subscriptionRequest}/>}
     </PageScroll>
   </Screen>;
 }

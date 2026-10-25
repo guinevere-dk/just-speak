@@ -7,6 +7,7 @@ import {GatewayError} from '../../ai/contracts/gatewayError';
 
 import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
 export const CANDIDATE_ACCOUNT_POLICY_ID='candidate-free3-paid33-anniversary-utc-v1' as const;
+export const CREDIT_PACK_ACCOUNT_POLICY_ID='free3-purchased-persistent-v1' as const;
 /** Explicit resource composition. Does not read credentials, create stores,
  * purge data, configure providers, start a listener or modify a deployment.
  * The policy ID records the operator's candidate selection, not product approval.
@@ -14,12 +15,12 @@ export const CANDIDATE_ACCOUNT_POLICY_ID='candidate-free3-paid33-anniversary-utc
  * remains absent unless an explicit encrypted result store is supplied.
  */
 export function createAccountGatewayComposition(deps:AccountAllowanceDependencies&{
-  candidatePolicyId:typeof CANDIDATE_ACCOUNT_POLICY_ID;
+  candidatePolicyId:typeof CANDIDATE_ACCOUNT_POLICY_ID|typeof CREDIT_PACK_ACCOUNT_POLICY_ID;
   results?:SqliteAccountAiResults;deletions?:SqliteAccountDeletionRequests;reports?:SqliteAiReports;
 }):Pick<GatewayServerOptions,'accountSessions'|'accountParticipation'|'accountBilling'|'accountAi'|'accountDeletions'|'accountReports'> {
-  if(deps.candidatePolicyId!==CANDIDATE_ACCOUNT_POLICY_ID)throw Error('ACCOUNT_POLICY_DECISION_REQUIRED');
+  if(deps.candidatePolicyId!==(deps.creditPacks?CREDIT_PACK_ACCOUNT_POLICY_ID:CANDIDATE_ACCOUNT_POLICY_ID))throw Error('ACCOUNT_POLICY_DECISION_REQUIRED');
   const accountBilling=createAccountBillingRoutes(deps);
-  const ai=deps.results&&createAccountAiRoutes({accounts:deps.accounts,allowances:deps.allowances,participation:deps.participation,
+  const ai=deps.results&&createAccountAiRoutes({accounts:deps.accounts,allowances:deps.creditPacks?.ledger??deps.allowances,participation:deps.participation,
     results:deps.results,refreshAllowance:authority=>refreshAccountAllowance(deps,authority)});
   return {accountSessions:deps.accounts,accountParticipation:deps.participation,accountBilling,...(deps.deletions?{accountDeletions:deps.deletions}:{}),...(deps.reports?{accountReports:deps.reports}:{}),
     ...(ai?{accountAi:async(req,res,ctx)=>{

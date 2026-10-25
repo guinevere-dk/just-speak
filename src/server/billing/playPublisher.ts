@@ -96,6 +96,8 @@ export class GooglePlayPublisher implements PlayPublisher {
     // Package authority is the server-configured API path; subscriptionsv2 has no package field to echo-check.
     return this.request(`purchases/subscriptionsv2/tokens/${encodeURIComponent(token)}`, 'GET');
   }
+  getProductPurchase(token:string){if(!isPurchaseToken(token))throw Error('INVALID_PURCHASE_TOKEN');return this.request(`purchases/productsv2/tokens/${encodeURIComponent(token)}`,'GET');}
+  async consumeProduct(productId:string,token:string){if(!isPurchaseToken(token)||!/^[a-z0-9][a-z0-9._-]{0,149}$/.test(productId))throw Error('INVALID_PURCHASE_TOKEN');await this.request(`purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(token)}:consume`,'POST');}
   /** Read-only voided subscription orders. No refund/revoke API mutation. */
   async listVoidedPurchases(startMs:number,endMs:number,pageToken?:string):Promise<unknown>{
     if(!Number.isSafeInteger(startMs)||!Number.isSafeInteger(endMs)||startMs<0||endMs<=startMs||endMs-startMs>30*86400000

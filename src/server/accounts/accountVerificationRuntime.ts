@@ -4,7 +4,7 @@ import {AdminMonitor,operationsConfiguration} from '../admin/adminMonitor';
 import {OperationsStore} from '../admin/operationsStore';
 import {OpenAiCosts} from '../admin/openAiCosts';
 import {stageManagedVerificationSecrets} from './accountVerificationSecrets';
-import {readFileSync,lstatSync} from 'fs';
+import {readFileSync,lstatSync,existsSync} from 'fs';
 import {join} from 'path';
 import {timingSafeEqual} from 'crypto';
 import {GoogleAuth} from 'google-auth-library';
@@ -14,6 +14,7 @@ import {firebaseTokenVerifierFromEnv} from './firebaseTokenVerifier';
 import {SqliteAccountStore} from './sqliteAccountStore';
 import {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 import {SqliteAllowanceLedger} from '../billing/allowanceLedger';
+import {SqliteCreditPackLedger} from '../billing/creditPackLedger';
 import {SqliteSubscriptionStore} from '../billing/subscriptionStore';
 import {SqliteAccountDeletionRequests} from './accountDeletionRequests';
 import {SqliteAccountAiResults} from './accountAiResults';
@@ -38,8 +39,11 @@ const key=(path:string)=>{const raw=privateBytes(path,128);try{const hex=raw.toS
  * auto-enables any API/IAM/resource. runGateway and LIVE config are unchanged. */
 export function openAccountVerificationRuntime(env:Readonly<Record<string,string|undefined>>){
  const config=readAccountVerificationConfig(env),operationsConfig=operationsConfiguration(env),updatePolicy=appUpdatePolicy(env);
+ if(env.VERORY_BILLING_MODEL!==undefined&&!['subscription','credit-packs'].includes(env.VERORY_BILLING_MODEL))throw Error('BILLING_CONFIGURATION_INVALID');
+ if(env.VERORY_CREDIT_PACK_SALES_ENABLED!==undefined&&!['0','1'].includes(env.VERORY_CREDIT_PACK_SALES_ENABLED))throw Error('BILLING_CONFIGURATION_INVALID');
  if(operationsConfig&&config.phase==='bootstrap')throw Error('OPERATIONS_CONFIG_INVALID');
  if(process.platform==='win32')throw Error('VERIFICATION_PLATFORM_UNSUPPORTED');
+ if(env.VERORY_BILLING_MODEL!=='credit-packs'&&existsSync(join(config.root,'credit-packs.sqlite')))throw Error('BILLING_MODEL_ROLLBACK_REVIEW_REQUIRED');
  const opened:{close():void}[]=[],keys:Buffer[]=[];let closed=false;
  const close=()=>{if(closed)return;closed=true;for(const store of opened.reverse())store.close();for(const bytes of keys)bytes.fill(0);};
  try{
@@ -69,8 +73,13 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    const subscriptions=new SqliteSubscriptionStore(join(config.root,'subscriptions.sqlite'),config.root,subscriptionKey!);opened.push(subscriptions);
    const access=new GoogleAuth({keyFile:env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE!,scopes:['https://www.googleapis.com/auth/androidpublisher']});
    const publisher=new GooglePlayPublisher(async()=>{const token=await access.getAccessToken();if(!token)throw Error('PLAY_AUTH_UNAVAILABLE');return token;});
+   let creditPacks:import('../billing/creditPackService').CreditPackDependencies|undefined;
+   if(env.VERORY_BILLING_MODEL==='credit-packs'){
+    const ledger=new SqliteCreditPackLedger(join(config.root,'credit-packs.sqlite'),config.root,subscriptionKey!,Date.now,allowances);opened.push(ledger);
+    creditPacks={ledger,publisher,salesEnabled:env.VERORY_CREDIT_PACK_SALES_ENABLED==='1',allowTestPurchases:true};
+   }
    const sales=env.VERORY_SUBSCRIPTION_SALES_ENABLED==='1'?new SubscriptionSales(join(config.root,'subscription-sales.sqlite'),config.root,subscriptionKey!):undefined;if(sales)opened.push(sales);
-   authority={sales,deletions,accounts,verifier,participation,allowances,subscriptions,publisher,identities:config.identities,installs:config.installs,
+   authority={creditPacks,sales,deletions,accounts,verifier,participation,allowances,subscriptions,publisher,identities:config.identities,installs:config.installs,
     notification:{subscription:env.VERORY_RTDN_SUBSCRIPTION!,authenticate:new GooglePubSubPushAuthenticator(env.VERORY_RTDN_AUDIENCE!,env.VERORY_RTDN_PUSH_EMAIL!)}};
    if(config.reports){const reports=new SqliteAiReports(join(config.root,'ai-reports.sqlite'),config.root,reportKey!,Number(env.VERORY_AI_REPORT_TTL_MS));opened.push(reports);authority.reports=reports;}
    if(config.phase==='ai-approved'){

@@ -7,7 +7,7 @@ import {isAccountBinding,isPurchaseToken,SubscriptionPolicy} from '../../commerc
 import {purchaseReference,verifySubscriptionResponse,PlayPublisher} from './playPublisher';
 import type {SqliteSubscriptionStore} from './subscriptionStore';
 import type {SqliteAllowanceLedger} from './allowanceLedger';
-export type PlayNotification={kind:'test'}|{kind:'subscription';token:string}|{kind:'voided';token:string;orderId:string};
+export type PlayNotification={kind:'test'}|{kind:'subscription';token:string}|{kind:'product';token:string}|{kind:'voided';token:string;orderId:string;productType?:2};
 const order=(s:unknown):s is string=>typeof s==='string'&&s.length>0&&s.length<=256&&!/[\x00-\x20\x7f]/.test(s);
 export function parsePlayNotification(body:any,subscription:string,now:number):PlayNotification {
   if(body?.subscription!==subscription||!body.message||typeof body.message.messageId!=='string'||!/^[A-Za-z0-9_-]{1,160}$/.test(body.message.messageId)
@@ -24,9 +24,10 @@ export function parsePlayNotification(body:any,subscription:string,now:number):P
     return {kind:'subscription',token:s.purchaseToken};
   }
   if(kinds[0]==='voidedPurchaseNotification'){
-    const s=n.voidedPurchaseNotification;if(s.productType!==1||s.refundType!==1||!isPurchaseToken(s.purchaseToken)||!order(s.orderId))throw Error('RTDN_UNSUPPORTED');
-    return {kind:'voided',token:s.purchaseToken,orderId:s.orderId};
+    const s=n.voidedPurchaseNotification;if(![1,2].includes(s.productType)||s.refundType!==1||!isPurchaseToken(s.purchaseToken)||!order(s.orderId))throw Error('RTDN_UNSUPPORTED');
+    return {kind:'voided',token:s.purchaseToken,orderId:s.orderId,...(s.productType===2?{productType:2 as const}:{})};
   }
+  if(kinds[0]==='oneTimeProductNotification'){const s=n.oneTimeProductNotification;if(s.version!=='1.0'||![1,2].includes(s.notificationType)||!isPurchaseToken(s.purchaseToken))throw Error('RTDN_INVALID');return {kind:'product',token:s.purchaseToken};}
   // Pending refund review is not a refund and is never approved/declined automatically.
   throw Error('RTDN_UNSUPPORTED');
 }
@@ -53,7 +54,7 @@ export class BillingLifecycleProcessor {
     bindingForAccount(accountId:string):string;now?:()=>number}){}
   private active(signal?:AbortSignal){if(signal?.aborted)throw Error('RTDN_RETRY');}
   async process(n:PlayNotification,signal?:AbortSignal){
-    this.active(signal);if(n.kind==='test')return;
+    this.active(signal);if(n.kind==='test')return;if(n.kind==='product'||n.kind==='voided'&&n.productType===2)throw Error('RTDN_UNSUPPORTED');
     const owner=this.deps.subscriptions.boundOwner(n.token);if(!owner)return; // No notification-based claiming or grant.
     this.deps.allowances.withholdAccount(owner);
     const binding=this.deps.bindingForAccount(owner);if(!isAccountBinding(binding))throw Error('RTDN_RETRY');
@@ -96,7 +97,7 @@ export class BillingLifecycleProcessor {
   }
 
 }
-export function createBillingNotificationHandler(deps:{subscription:string;authenticate:{verify(header:string|undefined):Promise<void>};processor:BillingLifecycleProcessor;now?:()=>number}){
+export function createBillingNotificationHandler(deps:{subscription:string;authenticate:{verify(header:string|undefined):Promise<void>};processor:Pick<BillingLifecycleProcessor,'process'>;now?:()=>number}){
   if(!/^projects\/[a-z0-9-]+\/subscriptions\/[A-Za-z0-9_.~-]+$/.test(deps.subscription))throw Error('RTDN_CONFIGURATION_REQUIRED');
   return async(req:IncomingMessage,res:ServerResponse)=>{
     const c=new AbortController(),abort=()=>c.abort(),closed=()=>{if(!res.writableEnded)abort();};req.once('aborted',abort);res.once('close',closed);

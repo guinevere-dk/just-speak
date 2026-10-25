@@ -1,0 +1,49 @@
+import type {BillingAccountClient,StorePurchase} from './subscriptionClient';
+import {CreditPackOffer,CreditPackPurchase,CreditPackStatus,approvedCreditOffer,creditPack,sameCreditOffer} from './creditPacks';
+import {isAccountBinding,isPurchaseToken} from './contracts';
+export interface CreditPackStoreClient {
+  getCreditPackOffers(ids:string[]):Promise<CreditPackOffer[]>;queryCreditPacks():Promise<StorePurchase[]>;
+  purchaseCreditPack(offer:CreditPackOffer,binding:string):Promise<StorePurchase[]>;
+  cancelPendingPurchase():void;subscribe(listener:()=>void):{remove():void};
+}
+export interface CreditPackClientState {status:CreditPackStatus|null;offers:CreditPackOffer[];pending:boolean;}
+const empty=():CreditPackClientState=>({status:null,offers:[],pending:false});
+function validPurchase(p:any):p is CreditPackPurchase{return !!p&&/^play_[a-f0-9]{64}$/.test(p.purchaseRef)&&!!creditPack(p.productId)&&['purchased','pending','canceled'].includes(p.state)&&typeof p.consumptionPending==='boolean';}
+function status(raw:any):CreditPackStatus{
+  if(!raw||raw.model!=='credit-packs'||typeof raw.available!=='boolean'||!Array.isArray(raw.products)||raw.products.length>3||!raw.products.every((p:any)=>!!creditPack(p?.productId))||new Set(raw.products.map((p:any)=>p.productId)).size!==raw.products.length||!Array.isArray(raw.purchases)||raw.purchases.length>100||!raw.purchases.every(validPurchase)||(raw.available?!raw.products.length||!isAccountBinding(raw.obfuscatedAccountId):raw.obfuscatedAccountId!==null||raw.products.length!==0))throw Error('BILLING_UNAVAILABLE');
+  return {model:'credit-packs',available:raw.available,obfuscatedAccountId:raw.obfuscatedAccountId,products:raw.products.map((p:any)=>({productId:p.productId})),purchases:raw.purchases.map((p:CreditPackPurchase)=>({...p}))};
+}
+/** Session fencing covers every await; store callbacks never grant local uses. */
+export class CreditPackClient {
+  private generation=0;private session:string|null=null;private state=empty();private operation:object|null=null;private queued=false;
+  constructor(private readonly account:BillingAccountClient,private readonly store:CreditPackStoreClient){}
+  clearAccount(){this.generation++;this.session=null;this.state=empty();this.operation=null;this.queued=false;this.store.cancelPendingPurchase();}
+  view(){if(this.session!==this.account.sessionKey())this.clearAccount();return {status:this.state.status&&status(this.state.status),offers:this.state.offers.map(o=>({...o})),pending:this.state.pending};}
+  private begin(){const session=this.account.sessionKey();if(!session)throw Error('ACCOUNT_REQUIRED');if(session!==this.session)this.clearAccount();if(this.operation)throw Error('PURCHASE_IN_PROGRESS');this.session=session;const t={generation:this.generation,session};this.operation=t;return t;}
+  private current(t:{generation:number;session:string}){if(t.generation!==this.generation||t.session!==this.account.sessionKey())throw Error('ACCOUNT_CHANGED');}
+  private async refresh(t:{generation:number;session:string}){const s=status(await this.account.request('/api/v1/billing/status'));this.current(t);this.state={status:s,offers:[],pending:s.purchases.some(p=>p.state==='pending')};if(!s.available)return;
+    const offers=await this.store.getCreditPackOffers(s.products.map(p=>p.productId));this.current(t);if(!Array.isArray(offers)||offers.length>32)throw Error('BILLING_UNAVAILABLE');
+    this.state.offers=offers.filter(o=>approvedCreditOffer(o)&&s.products.some(p=>p.productId===o.productId)).map(o=>({...o}));
+  }
+  private async verify(purchases:StorePurchase[],t:{generation:number;session:string}){this.current(t);if(!Array.isArray(purchases)||purchases.length>100)throw Error('BILLING_UNAVAILABLE');const seen=new Set<string>();
+    for(const p of purchases){if(!p||!isPurchaseToken(p.purchaseToken)||!Array.isArray(p.productIds))throw Error('BILLING_UNAVAILABLE');if(!p.productIds.some(id=>!!creditPack(id))||seen.has(p.purchaseToken))continue;seen.add(p.purchaseToken);
+      // Device pending state never causes a grant. It stays in Play inventory.
+      if(p.state!=='purchased'){this.state.pending=true;continue;}
+      const s=await this.account.request('/api/v1/billing/verify',{purchaseToken:p.purchaseToken});this.current(t);if(!validPurchase(s))throw Error('BILLING_UNAVAILABLE');
+    }
+  }
+  async load(restore=false){const t=this.begin();try{await this.refresh(t);if(restore){const purchases=await this.store.queryCreditPacks();this.current(t);await this.verify(purchases,t);const pending=this.state.pending;await this.refresh(t);this.state.pending=this.state.pending||pending;}return this.view();}catch(e){if(this.generation===t.generation)this.state=empty();throw e;}finally{if(this.operation===t)this.operation=null;}}
+  async purchase(selected:CreditPackOffer){const copy={...selected},t=this.begin();try{await this.refresh(t);const s=this.state.status,offer=this.state.offers.find(o=>sameCreditOffer(o,copy));if(!s?.available||!s.obfuscatedAccountId||!offer||!approvedCreditOffer(copy)||this.state.pending)throw Error('OFFER_UNAVAILABLE');this.current(t);
+    const purchases=await this.store.purchaseCreditPack(offer,s.obfuscatedAccountId);this.current(t);await this.verify(purchases,t);const pending=this.state.pending;await this.refresh(t);this.state.pending=this.state.pending||pending;return this.view();
+  }catch(e){if(this.generation===t.generation)this.state=empty();throw e;}finally{if(this.operation===t)this.operation=null;}}
+  subscribe(onChange:(view:CreditPackClientState)=>void,onError:(e:unknown)=>void){let removed=false;const reconcile=async()=>{if(removed||!this.account.sessionKey())return;if(this.operation){this.queued=true;return;}const session=this.account.sessionKey(),work=this.load(true),generation=this.generation;
+    try{const view=await work;if(!removed&&session===this.account.sessionKey()&&generation===this.generation)onChange(view);}catch(e){if(!removed&&session===this.account.sessionKey()&&generation===this.generation)onError(e);}};
+    const sub=this.store.subscribe(()=>void reconcile()),timer=setInterval(()=>{if(this.queued&&!this.operation){this.queued=false;void reconcile();}},1000);
+    return {remove:()=>{removed=true;clearInterval(timer);sub.remove();this.clearAccount();}};
+  }
+}
+export function androidCreditPackStore():CreditPackStoreClient{
+  const {NativeModules,NativeEventEmitter,Platform}=require('react-native'),n=NativeModules.PlayBilling;
+  if(Platform.OS!=='android'||!n?.getCreditPackOffers||!n?.purchaseCreditPack||!n?.queryCreditPacks)throw Error('BILLING_UNAVAILABLE');
+  return {getCreditPackOffers:ids=>n.getCreditPackOffers(ids),queryCreditPacks:()=>n.queryCreditPacks(),purchaseCreditPack:(o,id)=>n.purchaseCreditPack(o.productId,o.purchaseOptionId,o.offerToken,id,o.priceAmountMicros,o.currencyCode),cancelPendingPurchase:()=>n.cancelPendingPurchase(),subscribe:fn=>new NativeEventEmitter(n).addListener('PlayBillingPurchasesChanged',fn)};
+}

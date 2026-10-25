@@ -257,9 +257,9 @@ export const InitialStoryScreen: React.FC<InitialStoryScreenProps> = ({
         <View style={styles.quotaScrim}>
           <View style={styles.quotaCard} accessibilityViewIsModal>
             <ScrollView contentContainerStyle={styles.quotaContent}>
-              <Text testID="speaking-quota-title" accessibilityRole="header" style={styles.quotaTitle}>이번 달 피드백을 모두 사용했어요.</Text>
-              <Text testID="speaking-quota-balance" accessibilityLabel={`피드백 0 / ${displayedAllowance?.total}회 남음`} style={styles.quotaBalance}>{0}{' / '}{displayedAllowance?.total}</Text>
-              {displayedAllowance?.plan==='free'&&onOpenSubscription?<ActionButton testID="speaking-quota-subscribe" label="구독하러 가기" onPress={()=>{setQuotaOpen(false);onOpenSubscription();}}/>:null}
+              <Text testID="speaking-quota-title" accessibilityRole="header" style={styles.quotaTitle}>{displayedAllowance?.model==='credit-packs'?'AI 코칭 횟수를 모두 사용했어요.':'이번 달 피드백을 모두 사용했어요.'}</Text>
+              <Text testID="speaking-quota-balance" accessibilityLabel={displayedAllowance?.model==='credit-packs'?'AI 코칭 0회 남음':`피드백 0 / ${displayedAllowance?.total}회 남음`} style={styles.quotaBalance}>{displayedAllowance?.model==='credit-packs'?'0회 남음':`0 / ${displayedAllowance?.total}`}</Text>
+              {(displayedAllowance?.model==='credit-packs'||displayedAllowance?.plan==='free')&&onOpenSubscription?<ActionButton testID="speaking-quota-subscribe" label={displayedAllowance?.model==='credit-packs'?'횟수권 보기':'구독하러 가기'} onPress={()=>{setQuotaOpen(false);onOpenSubscription();}}/>:null}
               <ActionButton testID="speaking-quota-close" label="닫기" variant="secondary" onPress={()=>setQuotaOpen(false)}/>
             </ScrollView>
           </View>

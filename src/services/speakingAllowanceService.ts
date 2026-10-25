@@ -22,7 +22,7 @@ export async function ensureSpeakingAllowance() {
   assertCanaryAiUnavailable(accountGatewayHeaders(session)?.gatewayOrigin());
   if(session&&session.snapshot.ownerKey!=='guest') {
     const value=await getSpeakingAllowance();
-    if(value.remaining===0)throw new GatewayError('ACCOUNT_ALLOWANCE_EXHAUSTED');
+    if(value.account?.exhausted||value.remaining===0)throw new GatewayError('ACCOUNT_ALLOWANCE_EXHAUSTED');
     return;
   }
   await ensureBetaParticipation();

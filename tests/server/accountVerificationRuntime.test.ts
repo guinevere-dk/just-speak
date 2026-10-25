@@ -20,6 +20,10 @@ test('billing-only runtime config is inert, exact opt-in, independent of LIVE an
  {VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE:env.GOOGLE_APPLICATION_CREDENTIALS},{VERORY_SUBSCRIPTION_KEY_FILE:'/etc/secrets/../key'},{VERORY_RTDN_AUDIENCE:'https://attacker.invalid/api/v1/billing/rtdn'},
  {VERORY_RTDN_PUSH_EMAIL:env.VERORY_PLAY_PUBLISHER_EMAIL},{BETA_GLOBAL_CONCURRENCY:'1'},{BETA_MAX_AUDIO_BYTES:'999999999'}])expect(()=>readAccountVerificationConfig({...env,...change})).toThrow('VERIFICATION_CONFIGURATION_INVALID');
 });
+test('credit packs require explicit model and sale selection and cannot enable old subscription sales simultaneously',()=>{
+ expect(readAccountVerificationConfig({...env,VERORY_BILLING_MODEL:'credit-packs',VERORY_CREDIT_PACK_SALES_ENABLED:'0'}).phase).toBe('billing-only');
+ for(const change of [{VERORY_BILLING_MODEL:'unknown'},{VERORY_CREDIT_PACK_SALES_ENABLED:'1'},{VERORY_BILLING_MODEL:'credit-packs',VERORY_CREDIT_PACK_SALES_ENABLED:'yes'},{VERORY_BILLING_MODEL:'credit-packs',VERORY_SUBSCRIPTION_SALES_ENABLED:'1'}])expect(()=>readAccountVerificationConfig({...env,...change})).toThrow('VERIFICATION_CONFIGURATION_INVALID');
+});
 test('AI entry requires distinct execution approval, LIVE adapter and bounded explicit result retention/key; billing never silently upgrades',()=>{
  const ai={...env,VERORY_VERIFICATION_PHASE:'ai-approved',VERORY_ACCOUNT_AI_EXECUTION_AUTHORIZED:'1',VERORY_ACCOUNT_AI_EXECUTION_UNTIL_MS:String(Date.now()+3600000),BETA_DAILY_ASR_LIMIT:'1',BETA_DAILY_LLM_LIMIT:'1',BETA_GLOBAL_DAILY_LIMIT:'2',OPENAI_UPSTREAM_MODE:'live',OPENAI_LIVE_AUTHORIZED:'1',OPENAI_API_KEY:'synthetic-not-a-real-key',VERORY_AI_RESULT_KEY_FILE:'/etc/secrets/synthetic-result.hex',VERORY_AI_RESULT_TTL_MS:'3600000'};
  expect(readAccountVerificationConfig(ai).phase).toBe('ai-approved');

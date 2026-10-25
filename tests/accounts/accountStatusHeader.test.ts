@@ -20,3 +20,8 @@ test('a refresh keeps a verified zero visible instead of replacing it with a spi
  expect(id(tree,'learning-feedback-loading')).toBeUndefined();expect(id(tree,'learning-feedback-count').props.children[0]).toBe(0);
  expect(id(tree,'learning-account-allowance').props.accessibilityLabel).toBe('피드백 0 / 3회 남음');
 });
+test('credit packs show a persistent remaining count and announce free/purchased split and holds without a monthly denominator',()=>{
+ const tree=AccountStatusHeader({allowance:{model:'credit-packs',plan:'paid',total:33,remaining:7,freeRemaining:2,purchasedRemaining:5,reserved:1,available:6,refundDebt:0,exhausted:false,renewsAtMs:1}});
+ expect(id(tree,'learning-account-allowance').props.accessibilityLabel).toBe('AI 코칭 7회 남음, 무료 2회, 구매 5회, 1회 처리 중');
+ expect(id(tree,'learning-feedback-count').props.children[0]).toBe(7);expect(id(tree,'learning-feedback-count').props.children[1].props.children).toBe('회');
+});

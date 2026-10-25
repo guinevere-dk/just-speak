@@ -62,6 +62,11 @@ export class AccountCommerceClient implements BillingAccountClient {
   async acceptService(version:number,age?:AccountAgeDeclaration){if(!eligibleAgeDeclaration(age))throw Error('ACCOUNT_AGE_REQUIRED');if(version!==ACCOUNT_SERVICE_VERSION)throw Error('ACCOUNT_SERVICE_VERSION_CHANGED');return this.serviceView(await this.json<AccountServiceView>('/api/v1/account/service/consent',{terms_version:version,accepted:true,age_declaration:{...age}}));}
   async allowance():Promise<AllowanceView>{
     const raw=await this.json<AllowanceView>('/api/v1/billing/allowance');
+    if(raw?.model==='credit-packs'){
+      const counts=[raw.total,raw.remaining,raw.freeRemaining,raw.purchasedRemaining,raw.reserved,raw.available,raw.refundDebt];
+      if(!['free','paid'].includes(raw.plan)||!counts.every(n=>Number.isSafeInteger(n)&&n!>=0)||raw.total<3||raw.freeRemaining!>3||raw.remaining!==raw.freeRemaining!+raw.purchasedRemaining!||raw.remaining>raw.total||raw.available!>raw.remaining||raw.exhausted!==(raw.available===0)||!Number.isSafeInteger(raw.renewsAtMs)||raw.renewsAtMs<=(this.deps.now??Date.now)())throw Error('BILLING_UNAVAILABLE');
+      return {model:'credit-packs',plan:raw.plan,total:raw.total,remaining:raw.remaining,renewsAtMs:raw.renewsAtMs,exhausted:raw.exhausted,freeRemaining:raw.freeRemaining,purchasedRemaining:raw.purchasedRemaining,reserved:raw.reserved,available:raw.available,refundDebt:raw.refundDebt};
+    }
     if(!raw||!['free','paid'].includes(raw.plan)||raw.total!==(raw.plan==='free'?3:33)||!Number.isSafeInteger(raw.remaining)||raw.remaining<0||raw.remaining>raw.total
       ||!Number.isSafeInteger(raw.renewsAtMs)||raw.renewsAtMs<=(this.deps.now??Date.now)()||raw.exhausted!==(raw.remaining===0))throw Error('BILLING_UNAVAILABLE');
     return {plan:raw.plan,total:raw.total,remaining:raw.remaining,renewsAtMs:raw.renewsAtMs,exhausted:raw.exhausted};
@@ -88,7 +93,7 @@ export class AccountCommerceClient implements BillingAccountClient {
         if(controller.signal.aborted)throw Error('BILLING_UNAVAILABLE');
         const response=await this.fetcher(this.origin+path,{method:body?'POST':'GET',signal:controller.signal,redirect:'error',
           headers:{...headers,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
-        const text=await response.text();this.assert();if(session!==this.sessionKey()||text.length>(path==='/api/v1/billing/receipts'?131072:16384))throw Error('BILLING_UNAVAILABLE');
+        const text=await response.text();this.assert();if(session!==this.sessionKey()||text.length>(path==='/api/v1/billing/receipts'?131072:path==='/api/v1/billing/status'?65536:16384))throw Error('BILLING_UNAVAILABLE');
         let data:any;try{data=JSON.parse(text);}catch{throw Error('BILLING_UNAVAILABLE');}
         if(!response.ok){
           if(isGatewayErrorCode(data?.error_code)&&new GatewayError(data.error_code).status===response.status){
