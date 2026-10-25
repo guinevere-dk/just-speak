@@ -1,0 +1,42 @@
+{
+  "version": "1.1.4",
+  "versionCode": 83,
+  "package": "com.justspeak.app",
+  "appSourceCommit": "59e7b6f0b33ac4c5da6924438039783bc508dd39",
+  "appRemoteBranch": "codex/isolated-learning-transfer",
+  "aabFile": "artifacts/credit-packs-release-20261025/Maeil_OPIc_v83_credit_packs.aab",
+  "aabSha256": "fc0ca05f1bdddda0466c28e12ee3f04d1a6af6a8b008835e5ece6cea01002c10",
+  "aabBytes": 26416223,
+  "compiledLocalSourcesMatched": 246,
+  "buildScript": "scripts/buildAndroidPlayBundle.ps1",
+  "buildFlags": {
+    "InternalPlayCanary": true,
+    "TransferWorkspace": true,
+    "AccountVerificationClient": true,
+    "AccountAiVerification": true,
+    "AccountBilling": true,
+    "InternalVersionCode": 83,
+    "ReactNativeArchitectures": "arm64-v8a"
+  },
+  "publication": {
+    "track": "internal-testing",
+    "releaseId": "52",
+    "status": "available_to_internal_testers",
+    "consolePublishedAt": "2026-10-25T16:39:00+09:00",
+    "verifiedAt": "2026-10-25T16:41:16.877718+09:00"
+  },
+  "testScope": "Credit-pack UI and basic app flow; real credit-pack checkout and debit require later Play product registration and server migration.",
+  "serverDeployed": false,
+  "productsRegistered": false,
+  "salesActivated": false,
+  "validation": {
+    "priorFullTestsPassed": 2613,
+    "priorFullTestsSkipped": 2,
+    "releaseTestsPassed": 59,
+    "typecheckPassed": true,
+    "nativeBundleBuildPassed": true,
+    "permissionsUnchanged": true,
+    "uploadSignerUnchanged": true,
+    "supportedDevicesLost": 0
+  }
+}

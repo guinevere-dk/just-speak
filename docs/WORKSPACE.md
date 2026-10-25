@@ -1,5 +1,7 @@
 # 작업 폴더와 배포 소스
 
+최신 내부 테스트는 2026-10-25 출시한 1.1.4(83)이며 앱 소스는 `59e7b6f0b33ac4c5da6924438039783bc508dd39`다. [출시 기록](releases/1.1.4-83.json)을 따른다. 아래 82 기록은 통합·복구 기준 이력으로 보존한다. 83은 앱 내부 테스트만 출시했으며 서버·상품 판매 설정은 변경하지 않았다.
+
 ## 단일 기준
 
 2026-10-25부터 개발·검증·릴리스 준비는 `C:\Users\Guiny\Documents\ChatGPT\just-speak`에서 수행한다. 작업 시작 명령은 `npm run workspace:check`다. 소스 경로·v82 계보·Expo/Android/앱 표시 버전을 읽기 전용으로 검사한다. 현재 브랜치는 `codex/isolated-learning-transfer`다.
