@@ -57,7 +57,7 @@ test('deterministic artifact has a locked server-only dependency closure and no 
     const contents=readFileSync(join(artifact,name),'utf8');
     expect(contents).not.toMatch(/C:[\\/]|C:\\Users\\|Guiny/i);
   }
-  expect(readFileSync(join(artifact,'.node-version'),'utf8').trim()).toBe('24.21.0');
+  expect(readFileSync(join(artifact,'.node-version'),'utf8').trim()).toBe('24.22.1');
   const blueprint=readFileSync(join(artifact,'render.yaml'),'utf8');
   for (const expected of ['type: web','runtime: node','region: singapore','plan: 0.5c-512mb','numInstances: 1',
     'mountPath: /var/data','sizeGB: 1','healthCheckPath: /readiness','BETA_PERSISTENT_ROOT','BETA_STORE_PATH']) expect(blueprint).toContain(expected);

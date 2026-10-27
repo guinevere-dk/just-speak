@@ -1,3 +1,11 @@
+## Node 인증서 보안 패치 — 2026-10-27
+
+현재 계정·코칭 서버만 환경변수 `NODE_VERSION=24.22.1`로 merge 갱신했다. 사용자 승인 범위의 런타임 패치이며 고정 배포 커밋4e1b54c·원본6065f6f·artifact e0e6de0 및 기존 명령/디스크/자동배포Off/인증·과금 설정을 보존한다. 저장 시 시작한 dep-dbfu8uh42hec73d11e2g가08:39:15KST Live. 배포 로그에서 Node24.22.1·artifact_runtime_ok·ai-approved listener, 실제 health/readiness200을 확인했다. 실제 AI·구매 호출은 하지 않았다.
+
+로컬의 account-verification render.yaml/.env.example/README, 공유 gateway .node-version/render.yaml 및 기존 gatewayDeployment 검사 기대값을24.22.1로 맞췄다. 현재 서버 배포 브랜치에는 새 payload를 게시하지 않았다. TypeScript·기존 배포/SQLite/재시작6검사 PASS, Expo Doctor 기존19/21. 구형 게이트웨이·PC cloudflared 업데이트와 신규 운영 DB 백업은 이번 적용에 포함하지 않았다. [검증·배포 기록](releases/node-security-20261027.json)을 따른다.
+
+후속 승인된 Render Google 로그인으로 Web Shell에 접근해21:16:32KST 기존 운영 인스턴스7jwb2/Node v24.22.1의 기본 fetch·node:https를 별도 프로세스에서 실행했다. 권고 인증서2개는 각 경로에서 모두 CERT_REVOKED, Google Firebase 공개 서명키 정상 인증서는 두 경로200으로6검사 PASS다. TLS 검증 비활성=false, 추가CA 없음. 실제 인증된 앱 요청·유료 AI·구매 호출과는 구분한다. 실기기는 연결된 Flip5의 구형versionCode43만 메타데이터로 확인했고 최신앱 로그인·잔여횟수는 사용자 화면 확인 대기다.
+
 ## 답변노트 상단 위치·높이와 Alpha87 — 2026-10-26
 
 주제별 폴더에서도 정렬 버튼의 공간을 유지하고 투명 처리·터치 차단·접근성 제외로 제목 행 높이를 최근 모드와 같게 맞췄다. 전환 버튼과 검색은 기본48dp 부모 안의 배경을 위아래4dp씩 넣어40dp로 표시한다. 전환 버튼·입력·지우기는 세로 hitSlop으로 조작 영역을 확보하며 글자 크기·큰 글자의 자연스러운 높이 증가·검색어 유무의 행 높이를 유지한다.
