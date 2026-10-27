@@ -71,8 +71,17 @@
       "installedVersionCode": 43,
       "installedVersionName": "1.0.0-beta.5-dev.canary.1.internal-play.canary",
       "source": "ADB package metadata only; no UI input, installation, database or credential access",
-      "latestAppLoginAndAllowanceVerified": false,
-      "status": "Awaiting user screen confirmation; connected device has an older test build"
+      "connectedFlip5LoginAndAllowanceVerified": false,
+      "status": "Completed via user report on Fold8; the connected Flip5 was not the tested device",
+      "userConfirmation": {
+        "dateKST": "2026-10-27",
+        "reportedDevice": "Fold8",
+        "loginNormal": true,
+        "coachingAllowanceDisplayNormal": true,
+        "evidence": "User reported checking on Fold8 instead and confirmed both normal",
+        "installedAppVersionVerified": false,
+        "agentDirectlyObservedScreen": false
+      }
     }
   },
   "localTestEvidence": "artifacts/node-security-20261027-tests.json",

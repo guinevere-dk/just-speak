@@ -4,7 +4,7 @@
 
 로컬의 account-verification render.yaml/.env.example/README, 공유 gateway .node-version/render.yaml 및 기존 gatewayDeployment 검사 기대값을24.22.1로 맞췄다. 현재 서버 배포 브랜치에는 새 payload를 게시하지 않았다. TypeScript·기존 배포/SQLite/재시작6검사 PASS, Expo Doctor 기존19/21. 구형 게이트웨이·PC cloudflared 업데이트와 신규 운영 DB 백업은 이번 적용에 포함하지 않았다. [검증·배포 기록](releases/node-security-20261027.json)을 따른다.
 
-후속 승인된 Render Google 로그인으로 Web Shell에 접근해21:16:32KST 기존 운영 인스턴스7jwb2/Node v24.22.1의 기본 fetch·node:https를 별도 프로세스에서 실행했다. 권고 인증서2개는 각 경로에서 모두 CERT_REVOKED, Google Firebase 공개 서명키 정상 인증서는 두 경로200으로6검사 PASS다. TLS 검증 비활성=false, 추가CA 없음. 실제 인증된 앱 요청·유료 AI·구매 호출과는 구분한다. 실기기는 연결된 Flip5의 구형versionCode43만 메타데이터로 확인했고 최신앱 로그인·잔여횟수는 사용자 화면 확인 대기다.
+후속 승인된 Render Google 로그인으로 Web Shell에 접근해21:16:32KST 기존 운영 인스턴스7jwb2/Node v24.22.1의 기본 fetch·node:https를 별도 프로세스에서 실행했다. 권고 인증서2개는 각 경로에서 모두 CERT_REVOKED, Google Firebase 공개 서명키 정상 인증서는 두 경로200으로6검사 PASS다. TLS 검증 비활성=false, 추가CA 없음. 실제 인증된 앱 요청·유료 AI·구매 호출과는 구분한다. 연결된 Flip5의 구형versionCode43은 메타데이터만 확인했다. 이후 사용자가 폴드8에서 대신 로그인·코칭 잔여횟수 모두 정상을 확인했다. 이는 사용자 보고에 따른 실기기 확인 완료이며 폴드8의 설치 버전이나 화면을 에이전트가 직접 검증한 것은 아니다.
 
 ## 답변노트 상단 위치·높이와 Alpha87 — 2026-10-26
 
