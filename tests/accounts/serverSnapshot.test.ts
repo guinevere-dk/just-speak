@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 import {join,resolve,sep} from 'path';import {tmpdir} from 'os';
-import {readFileSync,writeFileSync,rmSync,copyFileSync,readdirSync,linkSync} from 'fs';
+import {readFileSync,writeFileSync,rmSync,copyFileSync,readdirSync,linkSync,renameSync} from 'fs';
 import {SnapshotLab} from '../helpers/snapshotLab';
 import {SqliteAccountStore} from '../../src/server/accounts/sqliteAccountStore';
 import {SqliteAccountDeletionRequests} from '../../src/server/accounts/accountDeletionRequests';
@@ -14,12 +14,12 @@ import {SubscriptionSales} from '../../src/server/billing/subscriptionSales';
 import {SqliteStatutoryRetention} from '../../src/server/billing/statutoryRetention';
 import {OperationsStore} from '../../src/server/admin/operationsStore';
 import {BetaStore} from '../../src/server/betaStore';
-import {CREDIT_PACKS} from '../../src/commerce/billing/creditPacks';
+import {CREDIT_PACKS,CREDIT_PACK_TERMS,CREDIT_PACK_TERMS_VERSION} from '../../src/commerce/billing/creditPacks';
 import {purchaseReference} from '../../src/server/billing/playPublisher';
 import {principal} from '../helpers/billingFixtures';
 import {AccountDeletionExecutor} from '../../src/server/accounts/accountDeletionExecutor';
 import {AccountDeletionEvidence,DELETION_EXTERNAL_SCOPES} from '../../src/server/accounts/accountDeletionEvidence';
-const now=Date.UTC(2026,9,30),account='va_00000000-0000-0000-0000-000000000001',fp='a'.repeat(64),key=Buffer.alloc(32,41);
+let now=Date.UTC(2026,9,30);const account='va_00000000-0000-0000-0000-000000000001',fp='a'.repeat(64),key=Buffer.alloc(32,41);
 let lab:SnapshotLab,opened:{close():void}[],credits:SqliteCreditPackLedger,results:SqliteAccountAiResults;
 const p=()=>{const v=principal(account);if(v.account.kind==='signed_in')v.account.session.expiresAtMs=now+3600000;return v;};
 function openAll(root:string,badKey=false){
@@ -51,11 +51,11 @@ function crossCheck(root:string){
   }
  }finally{Object.values(databases).forEach(db=>db.close());}
 }
-beforeEach(()=>{lab=new SnapshotLab();opened=[];const s=openAll(lab.source);credits=s.c;results=s.a;credits.enroll(p());
+beforeEach(()=>{now=Date.UTC(2026,9,30);lab=new SnapshotLab();opened=[];const s=openAll(lab.source);credits=s.c;results=s.a;credits.enroll(p());
  for(const [i,pack] of CREDIT_PACKS.entries()){const token='synthetic-token-'+i;credits.grant(p(),token,pack.productId,'{}');if(i!==2)credits.consumed(purchaseReference(token));}
  credits.discoverPurchase('synthetic-pending');credits.recordRecovery(purchaseReference('synthetic-pending'),'pending','PAYMENT_PENDING');
  credits.reserve(p(),'job',fp);results.claim(account,'job','session','answer_generation','answer_generation',fp);const r=results.retain(account,'job','answer_generation',{schema_version:'1.0',status:'ready',answer:'Synthetic answer.'});credits.complete(p(),'job',r.resultId,r.sha256);results.markSettlementApplied(account,'job','committed');
- credits.reserve(p(),'grace',fp);results.observeJob(account,'grace');credits.revokePurchase(purchaseReference('synthetic-revoked'));
+ credits.reserve(p(),'grace',fp);results.observeJob(account,'grace');credits.grant(p(),'synthetic-revoked',CREDIT_PACKS[0].productId,'{}');credits.consumed(purchaseReference('synthetic-revoked'));credits.revokePurchase(purchaseReference('synthetic-revoked'));
  s.r.receive(account,{requestId:'airq_'+'a'.repeat(32),kind:'answer',reason:'harmful',excerpt:'SYNTHETIC_PRIVATE_REPORT'});
  s.l.archive({id:'b'.repeat(64),accountId:account,category:'contract',occurredAtMs:now-1000,retentionStartAtMs:now,document:'SYNTHETIC_MINIMUM_LEGAL_RECORD'});lab.seal();
 });
@@ -136,4 +136,69 @@ test('disk capacity denial leaves source and personal fixture untouched',async()
 });
 test('unexpected additional store is not silently omitted',async()=>{
  const extra=new Database(join(lab.source,'unexpected.sqlite'));extra.close();await expect(lab.snapshot(crossCheck)).rejects.toThrow('INCOMPLETE_SET');
+});
+
+test.each(['entire-source','credit-packs.sqlite'] as const)('R4 source disaster %s never approves without independent watermarks',async missing=>{
+ const snap=await lab.snapshot(crossCheck);for(const s of opened.reverse())s.close();opened=[];
+ const source=missing==='entire-source'?lab.source:join(lab.source,missing),isolated=join(lab.root,'unavailable-fixture');
+ if(!resolve(source).startsWith(lab.root+sep)||!resolve(isolated).startsWith(lab.root+sep))throw Error('UNSAFE_TEST_MOVE');
+ renameSync(source,isolated);
+ try{await expect(lab.restore(snap,crossCheck)).rejects.toThrow('NO_GO_REVIEW_REQUIRED_SOURCE_UNAVAILABLE');expect(readdirSync(lab.root).filter(n=>n.startsWith('restore-'))).toEqual([]);}
+ finally{renameSync(isolated,source);}
+});
+
+test.each(['credit-packs','account-ai','account-deletions','subscriptions','allowances','accounts','legal-records'] as const)('R4 single old %s store in a newer generation is refused',async name=>{
+ const before=await lab.snapshot(crossCheck),path=join(lab.source,name+'.sqlite'),db=new Database(path);
+ try{
+  if(name==='credit-packs')db.exec('UPDATE credit_accounts SET revision=revision+1');
+  if(name==='account-ai')db.exec('UPDATE ai_settlements SET updated_at=updated_at+1');
+  if(name==='account-deletions')db.prepare("INSERT INTO account_deletion_requests VALUES(?,?,?,'requested',NULL,NULL,NULL,NULL)").run('adr_00000000-0000-0000-0000-000000000001',account,now);
+  if(name==='subscriptions')db.prepare('INSERT INTO billing_accounts VALUES(?,?)').run('synthetic-new-owner',0);
+  if(name==='allowances')db.prepare('INSERT INTO allowance_accounts VALUES(?,?,?)').run('synthetic-new-owner',now,0);
+  if(name==='accounts')db.prepare('INSERT INTO account_deletion_fences VALUES(?,?)').run('e'.repeat(64),now+86400000);
+  if(name==='legal-records'){
+   const retention=opened.find(s=>s instanceof SqliteStatutoryRetention) as SqliteStatutoryRetention;
+   retention.archive({id:'c'.repeat(64),accountId:account,category:'contract',occurredAtMs:now,retentionStartAtMs:now,document:'SYNTHETIC_ADDITIONAL_LEGAL_EVIDENCE'});
+  }
+ }finally{db.close();}
+ // Each newer source is valid; R3 separately tests ciphertext authentication.
+ const latest=await lab.snapshot(crossCheck);copyFileSync(join(before.directory,name+'.sqlite'),join(latest.directory,name+'.sqlite'));
+ await expect(lab.restore(latest,crossCheck)).rejects.toThrow('MIXED_OR_CORRUPT_GENERATION');
+});
+
+test.each([true,false])('R4 paid deletion TTL cannot approve without watermark (post-deletion snapshot observed=%s)',async observed=>{
+ const find=<T>(type:new(...args:any[])=>T)=>opened.find(s=>s instanceof type) as T;
+ const accounts=find(SqliteAccountStore),requests=find(SqliteAccountDeletionRequests),legal=find(SqliteStatutoryRetention),allowances=find(SqliteAllowanceLedger),subscriptions=find(SqliteSubscriptionStore);
+ const id='va_00000000-0000-0000-0000-000000000003',token='synthetic-deleted-paid-token',ref=purchaseReference(token);
+ const auth:any={obfuscatedAccountId:'f'.repeat(64),account:{kind:'signed_in',identity:{accountId:id,provider:'firebase',issuer:'https://securetoken.google.com/verory',subject:'synthetic-paid-deleted'},session:{sessionId:'synthetic-paid-session',accountId:id,revoked:false,expiresAtMs:now+3600000}}};
+ const a=new Database(join(lab.source,'accounts.sqlite'));try{a.prepare('INSERT INTO accounts VALUES(?,?,?,?,NULL)').run(id,auth.account.identity.issuer,auth.account.identity.subject,auth.obfuscatedAccountId);}finally{a.close();}
+ credits.enroll(auth);credits.grant(auth,token,CREDIT_PACKS[0].productId,JSON.stringify({version:CREDIT_PACK_TERMS_VERSION,terms:CREDIT_PACK_TERMS,productId:CREDIT_PACKS[0].productId,credits:5,catalogPriceKrw:2900,orderId:'GPA.0000-0000-0000-00003',purchaseCompletionTime:new Date(now).toISOString(),recordedAtMs:now}));credits.consumed(ref);
+ for(let i=0;i<8;i++){credits.reserve(auth,'deleted-use-'+i,fp);credits.complete(auth,'deleted-use-'+i,'res_'+(i+100).toString(16).padStart(32,'0'),fp);}
+ const c=new Database(join(lab.source,'credit-packs.sqlite'));try{c.prepare('DELETE FROM credit_recoveries WHERE purchase_ref=?').run(purchaseReference('synthetic-pending'));}finally{c.close();}
+ const before=await lab.snapshot(crossCheck),request=requests.request(auth);
+ const worker=new AccountDeletionExecutor({accounts,requests,results,reports:find(SqliteAiReports),participation:find(SqliteAccountServiceParticipation),allowances,creditPacks:credits,subscriptions,
+  executionAuthorized:true,exclusiveWriterLease:{assertHeld(){}},identity:{async erase(){}},evidence:new AccountDeletionEvidence(legal,()=>now),external:{
+   preflight(input){return {...input,pendingObligations:0,operatorApprovalSha256:fp,legalApprovalSha256:fp,
+    closures:[allowances,credits,subscriptions].flatMap(s=>s.deletionInventory(id).transactions).flatMap(t=>(['contract','payment_supply','withdrawal','complaint'] as const).map(category=>({source:t.source,id:t.id,category,disposition:'retain' as const,occurredAtMs:now,retentionStartAtMs:now,policyApprovalSha256:fp,closureEvidenceSha256:fp}))),
+    externalProofs:DELETION_EXTERNAL_SCOPES.map(scope=>({scope,disposition:'not-present',artifactSha256:fp,approvalSha256:fp,checkedAtMs:now}))};},
+   verify(input){return {...input,externalProofs:DELETION_EXTERNAL_SCOPES.map(scope=>({scope,disposition:'not-present',artifactSha256:fp,approvalSha256:fp,checkedAtMs:now}))};}}});
+ expect((await worker.process(request.requestId)).status).toBe('completed');const journal=requests.executionJournal(request.requestId)!;expect(journal.replayGuards).toContainEqual({scope:'credit-packs',purchaseRef:ref});
+ const after=observed?await lab.snapshot(crossCheck):before;if(observed)await expect(lab.restore(after,crossCheck)).resolves.toHaveProperty('productionApproval',false);
+ now+=86400001;expect(requests.purgeCompleted()).toBe(1);accounts.purge();expect(requests.executionJournal(request.requestId)).toBeNull();expect(credits.purchaseBlocked(ref)).toBe(true);
+ for(const r of journal.manifest.retained)expect(legal.readForAccount(id,r.id)).not.toBeNull();
+ const check=new Database(join(lab.source,'accounts.sqlite'),{readonly:true});try{expect(check.prepare('SELECT * FROM account_deletion_fences').all()).toHaveLength(0);expect(check.prepare('SELECT * FROM accounts WHERE account_id=?').get(id)).toBeUndefined();}finally{check.close();}
+ await expect(lab.restore(after,crossCheck)).rejects.toThrow('NO_GO_REVIEW_REQUIRED_DELETION_WATERMARK');await expect(lab.snapshot(crossCheck)).rejects.toThrow('NO_GO_REVIEW_REQUIRED_DELETION_WATERMARK');
+ if(!observed){
+  // A fresh lab has never observed a completed journal. Retained orphan
+  // purchase tombstones still require independent deletion-history review.
+  const fresh=new SnapshotLab();
+  try{
+   for(const name of readdirSync(lab.source).filter(n=>n.endsWith('.sqlite'))){const db=new Database(join(lab.source,name),{readonly:true,fileMustExist:true});try{await db.backup(join(fresh.source,name));}finally{db.close();}}
+   fresh.seal();await expect(fresh.snapshot(crossCheck)).rejects.toThrow('NO_GO_REVIEW_REQUIRED_DELETION_WATERMARK');
+  }finally{if(!resolve(fresh.root).startsWith(resolve(tmpdir())+sep))throw Error('UNSAFE_CLEANUP');rmSync(fresh.root,{recursive:true,force:true});}
+ }
+ // No completed journal remains: old account/tombstone state must still fail.
+ const resurrect=new Database(join(lab.source,'accounts.sqlite'));try{resurrect.prepare('INSERT INTO accounts VALUES(?,?,?,?,NULL)').run(id,auth.account.identity.issuer,auth.account.identity.subject,auth.obfuscatedAccountId);}finally{resurrect.close();}
+ const revoke=new Database(join(lab.source,'credit-packs.sqlite'));try{revoke.prepare('DELETE FROM credit_revocations WHERE purchase_ref=?').run(ref);}finally{revoke.close();}
+ await expect(lab.snapshot(crossCheck)).rejects.toThrow('NO_GO_REVIEW_REQUIRED_DELETION_WATERMARK');await expect(lab.restore(before,crossCheck)).rejects.toThrow(observed?'UNTRUSTED_OR_STALE_GENERATION':'NO_GO_REVIEW_REQUIRED_DELETION_WATERMARK');
 });

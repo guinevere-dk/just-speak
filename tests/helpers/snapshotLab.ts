@@ -18,24 +18,58 @@ function inspect(file:string){safe(file);const db=new Database(file,{readonly:tr
  }finally{db.close();}}
 type Entry=ReturnType<typeof inspect>&{name:string;bytes:number;sha256:string};
 type Manifest={kind:'synthetic-only';sourceIdentity:string;capturedAt:string;generation:string;fence:string;complete:true;files:Entry[]};
+/** Completeness gate shared with the real-kill fixture. Passing this gate alone
+ * conveys no authenticity, freshness, key or restore approval. */
+export function assertSnapshotComplete(directory:string){
+ safe(directory,true);
+ try{const file=join(directory,'manifest.json');safe(file);const m=JSON.parse(readFileSync(file,'utf8'));
+  if(m.kind!=='synthetic-only'||m.complete!==true||!Array.isArray(m.files)||!m.files.length)throw Error();
+ }catch{throw Error('INCOMPLETE_SNAPSHOT');}
+}
 /** Test fixture only: no caller-supplied source or restore path, no production CLI.
  * Caller validates domain invariants and decrypts with separate in-memory keys.
  * A returned directory is never permission to promote a snapshot into service. */
 export class SnapshotLab {
  readonly root=realpathSync(mkdtempSync(join(tmpdir(),'verory-snapshot-lab-')));
- readonly source=join(this.root,'source');private readonly sourceIdentity=randomUUID();private sealed:Record<string,ReturnType<typeof inspect>>={};private latest='';
+ readonly source=join(this.root,'source');private readonly sourceIdentity=randomUUID();private sealed:Record<string,ReturnType<typeof inspect>>={};private latest='';private readonly observedDeletions=new Set<string>();
+ private readonly observedPurchases=new Map<string,Set<string>>();
  constructor(){mkdirSync(this.source,{mode:0o700});}
  seal(){this.sealed=Object.fromEntries(this.names(this.source).map(n=>[n,inspect(join(this.source,n))]));if(!Object.keys(this.sealed).length)throw Error('EMPTY_SET');}
  private names(dir:string){safe(dir,true);const files=readdirSync(dir);if(files.some(n=>!/^[-a-z]+\.sqlite(?:-wal|-shm)?$/.test(n)))throw Error('UNEXPECTED_FILE');for(const f of files)safe(join(dir,f));return files.filter(n=>n.endsWith('.sqlite')).sort();}
  private verifySet(dir:string){const names=this.names(dir);if(JSON.stringify(names)!==JSON.stringify(Object.keys(this.sealed).sort()))throw Error('INCOMPLETE_SET');for(const n of names){const m=inspect(join(dir,n)),s=this.sealed[n];if(m.applicationId!==s.applicationId||m.version!==s.version||m.schemaHash!==s.schemaHash)throw Error('SCHEMA_CHANGED');}return names;}
- async snapshot(validate:(dir:string)=>void,afterFile?:(index:number)=>void){
+ private deletionBoundary(){
+  if(!this.sealed['account-deletions.sqlite']||!this.sealed['accounts.sqlite'])return;
+  const db=new Database(join(this.source,'account-deletions.sqlite'),{readonly:true,fileMustExist:true});
+  try{const ids=new Set((db.prepare("SELECT request_id FROM account_deletion_requests WHERE state='completed'").all() as {request_id:string}[]).map(r=>r.request_id));
+   if([...this.observedDeletions].some(id=>!ids.has(id)))throw Error('NO_GO_REVIEW_REQUIRED_DELETION_WATERMARK');
+   const covered=new Set<string>();
+   for(const id of ids){const row=db.prepare('SELECT personal_inventory FROM account_deletion_journal WHERE request_id=?').get(id) as {personal_inventory:string}|undefined;
+    if(!row)throw Error('NO_GO_REVIEW_REQUIRED_DELETION_WATERMARK');
+    for(const guard of JSON.parse(row.personal_inventory).replayGuards)covered.add(guard.scope+':'+guard.purchaseRef);
+   }
+   // An orphan replay tombstone may be an unobserved deletion whose short-lived
+   // journal already expired. Absence of a journal is never proof of no deletion.
+   for(const [scope,table,tombstones] of [['credit-packs','credit_purchases','credit_revocations'],['allowances','allowance_periods','allowance_revocations'],['subscriptions','billing_subscriptions','billing_revocations']]){
+    if(!this.sealed[scope+'.sqlite'])continue;
+    const ledger=new Database(join(this.source,scope+'.sqlite'),{readonly:true,fileMustExist:true});
+    try{const current=new Set((ledger.prepare('SELECT DISTINCT purchase_ref FROM '+table+' WHERE purchase_ref IS NOT NULL').all() as {purchase_ref:string}[]).map(r=>r.purchase_ref));
+     const revoked=new Set((ledger.prepare('SELECT DISTINCT purchase_ref FROM '+tombstones).all() as {purchase_ref:string}[]).map(r=>r.purchase_ref));
+     const previous=this.observedPurchases.get(scope)??new Set<string>();
+     for(const ref of new Set([...previous,...revoked]))if(!current.has(ref)&&(!revoked.has(ref)||!covered.has(scope+':'+ref)))throw Error('NO_GO_REVIEW_REQUIRED_DELETION_WATERMARK');
+     current.forEach(ref=>previous.add(ref));this.observedPurchases.set(scope,previous);
+    }finally{ledger.close();}
+   }
+   ids.forEach(id=>this.observedDeletions.add(id));
+  }finally{db.close();}
+ }
+ async snapshot(validate:(dir:string)=>void,afterFile?:(index:number)=>void|Promise<void>){
  const names=this.verifySet(this.source),locks:Database.Database[]=[];
  const output=join(this.root,'snapshot-'+randomUUID());mkdirSync(output,{mode:0o700});
  try{
   // Real SQLite write locks in this isolated fixture, acquired for the WHOLE set.
   // Production writers/provider requests need a separate distributed drain fence.
   for(const name of names){const db=new Database(join(this.source,name));locks.push(db);db.pragma('busy_timeout=0');db.exec('BEGIN IMMEDIATE');}
-  validate(this.source);const before=names.map(n=>inspect(join(this.source,n)));
+  this.deletionBoundary();validate(this.source);const before=names.map(n=>inspect(join(this.source,n)));
   const free=statfsSync(output);const required=names.reduce((n,f)=>n+lstatSync(join(this.source,f)).size+( (()=>{try{return lstatSync(join(this.source,f+'-wal')).size;}catch{return 0;}})()),0);
   if(free.bavail*free.bsize<required*2+1048576)throw Error('SPACE_REQUIRED');
   const files:Entry[]=[];
@@ -43,7 +77,7 @@ export class SnapshotLab {
    const target=join(output,name);closeSync(openSync(target,'wx',0o600));const db=new Database(join(this.source,name),{readonly:true,fileMustExist:true});
    try{await db.backup(target);}finally{db.close();}
    const standalone=new Database(target);try{standalone.pragma('journal_mode=DELETE');}finally{standalone.close();}
-   afterFile?.(index);const metadata=inspect(target);if(JSON.stringify(metadata)!==JSON.stringify(before[index]))throw Error('SOURCE_CHANGED');
+   await afterFile?.(index);const metadata=inspect(target);if(JSON.stringify(metadata)!==JSON.stringify(before[index]))throw Error('SOURCE_CHANGED');
    files.push({name,...metadata,bytes:lstatSync(target).size,sha256:hash(readFileSync(target))});
   }
   if(names.some((n,i)=>JSON.stringify(inspect(join(this.source,n)))!==JSON.stringify(before[i])))throw Error('SOURCE_CHANGED');
@@ -54,6 +88,7 @@ export class SnapshotLab {
  }
  async restore(snapshot:{directory:string;trustedDigest:string},validate:(dir:string)=>void){
  const directory=resolve(snapshot.directory);if(resolve(directory,'..')!==this.root||!directory.startsWith(join(this.root,'snapshot-')))throw Error('FOREIGN_SNAPSHOT');safe(directory,true);
+ assertSnapshotComplete(directory);
  const manifestPath=join(directory,'manifest.json');safe(manifestPath);const text=readFileSync(manifestPath,'utf8');
  if(hash(text)!==snapshot.trustedDigest||snapshot.trustedDigest!==this.latest)throw Error('UNTRUSTED_OR_STALE_GENERATION');
  const manifest=JSON.parse(text) as Manifest;
@@ -63,7 +98,8 @@ export class SnapshotLab {
  // The lab has a readable current source, so any post-snapshot write means
  // review, even if no newer snapshot exists. Real disaster recovery requires
  // independent durable provider/deletion watermarks; this is not that adapter.
- this.verifySet(this.source);
+ try{this.verifySet(this.source);}catch{throw Error('NO_GO_REVIEW_REQUIRED_SOURCE_UNAVAILABLE');}
+ this.deletionBoundary();
  if(manifest.files.some(f=>inspect(join(this.source,f.name)).logicalHash!==f.logicalHash))throw Error('POST_SNAPSHOT_WRITES_REQUIRE_REVIEW');
  const output=join(this.root,'restore-'+randomUUID());mkdirSync(output,{mode:0o700});
  const space=statfsSync(output);if(space.bavail*space.bsize<manifest.files.reduce((n,f)=>n+f.bytes,0)*2+1048576)throw Error('SPACE_REQUIRED');
