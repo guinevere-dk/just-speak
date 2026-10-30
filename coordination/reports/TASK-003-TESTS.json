@@ -1,0 +1,2593 @@
+{
+  "task": "TASK-003",
+  "date": "2026-10-30",
+  "implementationCommit": "0871dfa4bef391cfc0ec69651d2a7490821929f0",
+  "mode": "offline synthetic; real temporary SQLite; loopback HTTP; mock external capabilities",
+  "command": "node node_modules/jest/bin/jest.js --runInBand --runTestsByPath <12 test files per batch> --json --outputFile=<batch result>",
+  "nodeOptions": "--max-old-space-size=4096",
+  "totalSuites": 249,
+  "passedSuites": 248,
+  "onlineOnlySkippedSuites": 1,
+  "passedTests": 2822,
+  "failedTests": 0,
+  "skippedTests": 2,
+  "missingSuites": 0,
+  "processAttempts": 33,
+  "abnormalAttempts": [
+    {
+      "label": "002",
+      "files": [
+        "tests/accounts/accountDeletionInventories.test.ts",
+        "tests/accounts/accountDeletionUi.test.ts",
+        "tests/accounts/accountDevelopment.test.ts",
+        "tests/accounts/accountEnrollmentUi.test.ts",
+        "tests/accounts/accountFormUi.test.ts",
+        "tests/accounts/accountIntegration.test.ts",
+        "tests/accounts/accountOnboarding.test.ts",
+        "tests/accounts/accountQuotaLifecycle.test.ts",
+        "tests/accounts/accountRecovery.test.ts",
+        "tests/accounts/accountRetention.test.ts",
+        "tests/accounts/accountServerConnection.test.ts",
+        "tests/accounts/accountServiceParticipation.test.ts"
+      ],
+      "exit": 3221226505,
+      "signal": null,
+      "json": false
+    }
+  ],
+  "recovery": "All 12 files in abnormal batch 002 passed individually in batches 003-014. No single-process full-suite success claimed.",
+  "attempts": [
+    {
+      "label": "001",
+      "files": [
+        "tests/accounts/accountAgePolicy.test.ts",
+        "tests/accounts/accountAgeUi.test.ts",
+        "tests/accounts/accountAiGateway.test.ts",
+        "tests/accounts/accountAiResults.test.ts",
+        "tests/accounts/accountAiSettlementGateway.test.ts",
+        "tests/accounts/accountAiSettlements.test.ts",
+        "tests/accounts/accountBillingBinding.test.ts",
+        "tests/accounts/accountCanaryHostPreflight.test.ts",
+        "tests/accounts/accountCommerceClient.test.ts",
+        "tests/accounts/accountDeletion.test.ts",
+        "tests/accounts/accountDeletionClient.test.ts",
+        "tests/accounts/accountDeletionEvidence.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "c33c12aa6739a0d44b03c41c131f710b626d5f72f1a722ca2ecb3eabf595bfac"
+    },
+    {
+      "label": "002",
+      "files": [
+        "tests/accounts/accountDeletionInventories.test.ts",
+        "tests/accounts/accountDeletionUi.test.ts",
+        "tests/accounts/accountDevelopment.test.ts",
+        "tests/accounts/accountEnrollmentUi.test.ts",
+        "tests/accounts/accountFormUi.test.ts",
+        "tests/accounts/accountIntegration.test.ts",
+        "tests/accounts/accountOnboarding.test.ts",
+        "tests/accounts/accountQuotaLifecycle.test.ts",
+        "tests/accounts/accountRecovery.test.ts",
+        "tests/accounts/accountRetention.test.ts",
+        "tests/accounts/accountServerConnection.test.ts",
+        "tests/accounts/accountServiceParticipation.test.ts"
+      ],
+      "exit": 3221226505,
+      "signal": null,
+      "json": false,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "003",
+      "files": [
+        "tests/accounts/accountDeletionInventories.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "acd6ebd7244e9646351b847b4ca01c9a12fc867e38fb63f2261d43329dd0fd26"
+    },
+    {
+      "label": "004",
+      "files": [
+        "tests/accounts/accountDeletionUi.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "44931d974e64f341e8211e34ed44453be2fdd7668609b73652172b373caa43f2"
+    },
+    {
+      "label": "005",
+      "files": [
+        "tests/accounts/accountDevelopment.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "a1ff3545b2b4da86b75ae29a3cc6b57428e4ef7aa378260591ff5fa360283311"
+    },
+    {
+      "label": "006",
+      "files": [
+        "tests/accounts/accountEnrollmentUi.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "c330127c2b30be3186e85f1bda05d5392cdcbf041ce5dbec69213bb6e8c9fe7d"
+    },
+    {
+      "label": "007",
+      "files": [
+        "tests/accounts/accountFormUi.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "e356eb5c832e9c22d3d63c5e4a1600778562da3eea12ad54d8897d50b2e6a991"
+    },
+    {
+      "label": "008",
+      "files": [
+        "tests/accounts/accountIntegration.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "cc47e6057b3bd38cab6420aaddb040ce38b10de4b9514e0a2e32a251a97a5980"
+    },
+    {
+      "label": "009",
+      "files": [
+        "tests/accounts/accountOnboarding.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "99600dcc8119d2724287d8966fa3735f91441cd5d195566a57a41906e83b2f03"
+    },
+    {
+      "label": "010",
+      "files": [
+        "tests/accounts/accountQuotaLifecycle.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "560c0f2edeb4f2687e88648e40b1350bae94a3437872bff16fcd79d3e65c9586"
+    },
+    {
+      "label": "011",
+      "files": [
+        "tests/accounts/accountRecovery.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "5203d676c4083486cbfad679f9ddf1b299fea5a5ecfa58b240ba713cc0c045c3"
+    },
+    {
+      "label": "012",
+      "files": [
+        "tests/accounts/accountRetention.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "0d4776c6e6782bd981d1ff59174044c8d8512d36a1320ebbb692cd7a72ad7444"
+    },
+    {
+      "label": "013",
+      "files": [
+        "tests/accounts/accountServerConnection.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "18782b29e250525ab1832abfbff85d295b3a83a887463aa678575ced6671196e"
+    },
+    {
+      "label": "014",
+      "files": [
+        "tests/accounts/accountServiceParticipation.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "2545dd44803d47b2408398ebcc55da460cfcd7517ddf282a4488cc557ee48407"
+    },
+    {
+      "label": "015",
+      "files": [
+        "tests/accounts/accountStatusHeader.test.ts",
+        "tests/accounts/adminMonitorClient.test.ts",
+        "tests/accounts/adminMonitorUi.test.ts",
+        "tests/accounts/appUpdateBoundary.test.ts",
+        "tests/accounts/appUpdateLifecycle.test.ts",
+        "tests/accounts/appUpdateService.test.ts",
+        "tests/accounts/appUpdateUi.test.ts",
+        "tests/accounts/authProvider.test.ts",
+        "tests/accounts/backupStatusUiRaces.test.ts",
+        "tests/accounts/canaryAllStatesBoundary.test.ts",
+        "tests/accounts/canaryConnectionUi.test.ts",
+        "tests/accounts/creditPackExperience.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "76d689a0ed7372079a0adbc45e605ac095c2803be2ab388ada4fb152800f9f2e"
+    },
+    {
+      "label": "016",
+      "files": [
+        "tests/accounts/creditPackGateway.test.ts",
+        "tests/accounts/creditPackUi.test.ts",
+        "tests/accounts/developmentCanaryEndpoint.test.ts",
+        "tests/accounts/emailLoginUi.test.ts",
+        "tests/accounts/entrypointCoverage.test.ts",
+        "tests/accounts/existingGatewayCanaryEndpoint.test.ts",
+        "tests/accounts/firebaseAndroidClientConfig.test.ts",
+        "tests/accounts/firebaseTokenVerifier.test.ts",
+        "tests/accounts/internalPlayCanaryAccess.test.ts",
+        "tests/accounts/isolatedTransferLayout.test.ts",
+        "tests/accounts/learningFlow4.test.ts",
+        "tests/accounts/learningMetadata.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "b727b5f80f84df7044e8ad84472e76086c12b3edda1737f2e14880feaa9ac8ce"
+    },
+    {
+      "label": "017",
+      "files": [
+        "tests/accounts/learningMetadataDiagnostics.test.ts",
+        "tests/accounts/learningTransfer.test.ts",
+        "tests/accounts/learningTransferBackupOnly.test.ts",
+        "tests/accounts/learningTransferFailure.test.ts",
+        "tests/accounts/learningTransferOwnerKey.test.ts",
+        "tests/accounts/learningTransferScratch.test.ts",
+        "tests/accounts/learningTransferService.test.ts",
+        "tests/accounts/localDevelopment.test.ts",
+        "tests/accounts/localDevelopmentExamples.test.ts",
+        "tests/accounts/localFourTabs.test.ts",
+        "tests/accounts/localLearningUi.test.ts",
+        "tests/accounts/localPracticeAllowancePolicy.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "8f428ff40870734f9e3e59ebb915db8691d85bcbf7fb099745749712be5c1bd2"
+    },
+    {
+      "label": "018",
+      "files": [
+        "tests/accounts/localSpokenAnswer.test.ts",
+        "tests/accounts/localVault.test.ts",
+        "tests/accounts/nativeVaultAdapters.test.ts",
+        "tests/accounts/nativeVaultLifecycleSource.test.ts",
+        "tests/accounts/nativeVaultRecordingRealScope.test.ts",
+        "tests/accounts/nodeAudioIdentityPrecision.test.ts",
+        "tests/accounts/nodeVaultMarkerDurability.test.ts",
+        "tests/accounts/offlineLearningMetadataUi.test.ts",
+        "tests/accounts/profileBoundary.test.ts",
+        "tests/accounts/profileServicesAutoConnect.test.ts",
+        "tests/accounts/profileUi.test.ts",
+        "tests/accounts/restoredSavedFeedback.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "773c6aff1abbbb252957f2c4373cce2636d542ada44177c8fe42548bd176ef18"
+    },
+    {
+      "label": "019",
+      "files": [
+        "tests/accounts/savedRecordingFeedback.test.ts",
+        "tests/accounts/savedRecordingFeedbackUi.test.ts",
+        "tests/accounts/scopedLearning.test.ts",
+        "tests/accounts/scopedPipeline.test.ts",
+        "tests/accounts/serverAccountClient.test.ts",
+        "tests/accounts/serverAccountExchange.test.ts",
+        "tests/accounts/serverAccountStore.test.ts",
+        "tests/accounts/stagingAccountEndpoint.test.ts",
+        "tests/accounts/startupCover.test.ts",
+        "tests/accounts/submissionRecovery.test.ts",
+        "tests/accounts/submissionRecoveryUi.test.ts",
+        "tests/accounts/transferLearningReview.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "197b65f9ff756042f3b5d7d4b3469a1bee03af6adbdb32f362b56f4906dbf496"
+    },
+    {
+      "label": "020",
+      "files": [
+        "tests/accounts/transferLearningReviewUi.test.ts",
+        "tests/accounts/transferStatus.test.ts",
+        "tests/accounts/transferWorkspaceController.test.ts",
+        "tests/accounts/transferWorkspaceUi.test.ts",
+        "tests/accounts/updateRecordingGuard.test.ts",
+        "tests/accounts/verificationClient.test.ts",
+        "tests/accounts/verificationRegistrationUi.test.ts",
+        "tests/ai-quality/audioCaptureHarness.test.ts",
+        "tests/ai-quality/audioRecordingOptions.test.ts",
+        "tests/ai-quality/benchmarkReadiness.test.ts",
+        "tests/ai-quality/contracts.test.ts",
+        "tests/ai-quality/durableAudioExport.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "47013992f2e96a7ea3bdbb1d981f67cd9e0317189b3331119a009ab334501967"
+    },
+    {
+      "label": "021",
+      "files": [
+        "tests/ai-quality/fixtures.test.ts",
+        "tests/ai-quality/humanReviewWorkflow.test.ts",
+        "tests/ai-quality/localApiEnv.test.ts",
+        "tests/ai-quality/modelEvidenceLedger.test.ts",
+        "tests/ai-quality/providerCapability.test.ts",
+        "tests/ai-quality/qwenRetest.test.ts",
+        "tests/ai-quality/stage1CorpusIsolation.test.ts",
+        "tests/ai-quality/stage1Runner.test.ts",
+        "tests/ai-quality/stage2ApprovalGate.test.ts",
+        "tests/ai-quality/stage2Design.test.ts",
+        "tests/ai-quality/stage2Runner.test.ts",
+        "tests/ai-quality/targetedRetestPrep.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "27ecec37ead5e2cb17880f4583c5449bd250ecf6af7e3d0bdd7e3694c09e7316"
+    },
+    {
+      "label": "022",
+      "files": [
+        "tests/ai-quality/transcripts.test.ts",
+        "tests/aiContract.test.ts",
+        "tests/anchoredCoaching09H.test.ts",
+        "tests/answerFamilyGroups.test.ts",
+        "tests/answerFlowHintUi.test.ts",
+        "tests/answerFlowHints.test.ts",
+        "tests/answerLearning.test.ts",
+        "tests/appVersion.test.ts",
+        "tests/atomicFeedback09D.test.ts",
+        "tests/audioPlaybackPreparation.test.ts",
+        "tests/betaFreshProfile.test.ts",
+        "tests/betaMicrophonePermission.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "3906c260a233936876a6659e3be1e4421b5a35f668c8814517229c2df5c0117b"
+    },
+    {
+      "label": "023",
+      "files": [
+        "tests/branding.test.ts",
+        "tests/closedBetaE2E.test.ts",
+        "tests/commerce/accountBillingIntegration.test.ts",
+        "tests/commerce/allowanceLedger.test.ts",
+        "tests/commerce/billingAccountErasure.test.ts",
+        "tests/commerce/billingLifecycle.test.ts",
+        "tests/commerce/billingRoutes.test.ts",
+        "tests/commerce/creditPackRecovery.test.ts",
+        "tests/commerce/creditPacks.test.ts",
+        "tests/commerce/foundation.test.ts",
+        "tests/commerce/jobSettlementLedger.test.ts",
+        "tests/commerce/playPublisher.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "30d04adb3479bc5b325b89c7dae29b93cec011ac6467e6811b9ac76f3ebffb38"
+    },
+    {
+      "label": "024",
+      "files": [
+        "tests/commerce/resultReceipt.test.ts",
+        "tests/commerce/sqliteRepository.test.ts",
+        "tests/commerce/statutoryRetention.test.ts",
+        "tests/commerce/subscriptionClient.test.ts",
+        "tests/commerce/subscriptionLifecycleComposition.test.ts",
+        "tests/commerce/subscriptionSales.test.ts",
+        "tests/commerce/subscriptionService.test.ts",
+        "tests/commerce/subscriptionTermsUi.test.ts",
+        "tests/commerce/subscriptionUi.test.ts",
+        "tests/databaseMigration.test.ts",
+        "tests/expoDatabaseTransactions.test.ts",
+        "tests/feedbackAndPracticeUx.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "3f5eeaa8843167a2085156ca495d071a850f2f722cc3a1dbe0d4a77745a68aca"
+    },
+    {
+      "label": "025",
+      "files": [
+        "tests/feedbackBugReportUi.test.ts",
+        "tests/feedbackCoaching.test.ts",
+        "tests/feedbackRecoveryUi.test.ts",
+        "tests/feedbackReveal09D.test.ts",
+        "tests/feedbackRevealPolish09E.test.ts",
+        "tests/fileStorageAndReconciliation.test.ts",
+        "tests/helpers/tempPath.test.ts",
+        "tests/homeEntryFlow.test.ts",
+        "tests/learningPipelineSlice.test.ts",
+        "tests/notePlayback.test.ts",
+        "tests/opicSurvey.test.ts",
+        "tests/practiceClassUi.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "73714b6816a40930283df5e95fb5c42d698d9b172ea59c92a255845a400e638b"
+    },
+    {
+      "label": "026",
+      "files": [
+        "tests/practiceGoals.test.ts",
+        "tests/practiceRules.test.ts",
+        "tests/prompt09D.test.ts",
+        "tests/qualitySignalFoundation.test.ts",
+        "tests/qualitySignalUx09D.test.ts",
+        "tests/questionAudio.test.ts",
+        "tests/questionBankBatchFive20261025.test.ts",
+        "tests/questionBankBatchFour20261025.test.ts",
+        "tests/questionBankBatchThree20261025.test.ts",
+        "tests/questionBankBatchTwo20261025.test.ts",
+        "tests/questionBankBenchmark20261021.test.ts",
+        "tests/questionBankGrowth20261025.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "8fef74556c2ef0ce8685509f8e003b6edf4261fb36e85c9465602c66b23a67c6"
+    },
+    {
+      "label": "027",
+      "files": [
+        "tests/questionBankReleaseIntegration.test.ts",
+        "tests/questionCatalog.test.ts",
+        "tests/questionCatalogScale.test.ts",
+        "tests/questionDiscovery.test.ts",
+        "tests/questionDiscoveryApp.test.ts",
+        "tests/questionDiscoveryScreen.test.ts",
+        "tests/questionDiscoveryState.test.ts",
+        "tests/questionExpansion20261021.test.ts",
+        "tests/questionFamilyInvariant.test.ts",
+        "tests/questionSpeechCancellation.test.ts",
+        "tests/readingPracticeLoop.test.ts",
+        "tests/recallAnalysisLoop.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "2bcfcf83ec4bf405e1bb62f1f8542e652f2966eeddcf7acc4729e6e98f8657f8"
+    },
+    {
+      "label": "028",
+      "files": [
+        "tests/recallAnalysisMigration.test.ts",
+        "tests/recallGateway.test.ts",
+        "tests/recallSpeakingLoop.test.ts",
+        "tests/recordingDraft.test.ts",
+        "tests/recordingStartGate.test.ts",
+        "tests/repertoireQuality09E.test.ts",
+        "tests/responsiveUi.test.ts",
+        "tests/security/accountAiVerification.test.ts",
+        "tests/security/accountDisclosureScope.test.ts",
+        "tests/security/adminMonitorRoutes.test.ts",
+        "tests/security/aiDataDisclosure.test.ts",
+        "tests/security/aiReports.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "b94d1ee706f49118a304c1144177eaf160f41349538b400df3b9dd5f326635ef"
+    },
+    {
+      "label": "029",
+      "files": [
+        "tests/security/aiReportsConnection.test.ts",
+        "tests/security/aiReportsUi.test.ts",
+        "tests/security/androidSigning.test.ts",
+        "tests/security/appUpdatePolicyRoute.test.ts",
+        "tests/security/betaActivationClient.test.ts",
+        "tests/security/betaClient.test.ts",
+        "tests/security/gatewayEndpointConfig.test.ts",
+        "tests/security/inlineDisclosureUi.test.ts",
+        "tests/security/internalPlayBuildWrapper.test.ts",
+        "tests/security/playBootstrapClient.test.ts",
+        "tests/security/privacyControlsUi.test.ts",
+        "tests/security/privacyPolicyRoute.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "7eb07ec56d720280a0a3f53553399fb00a0c3f0fd6369518eba2d8882c6078a4"
+    },
+    {
+      "label": "030",
+      "files": [
+        "tests/security/qualityConsentSync.test.ts",
+        "tests/security/secretBoundary.test.ts",
+        "tests/server/accountAiReconciliationCli.test.ts",
+        "tests/server/accountCanaryRuntime.test.ts",
+        "tests/server/accountVerificationRuntime.test.ts",
+        "tests/server/accountVerificationSecrets.test.ts",
+        "tests/server/adaptiveAiLimits.test.ts",
+        "tests/server/answerGenerationDiagnostics.test.ts",
+        "tests/server/appLinks.test.ts",
+        "tests/server/betaActivation.test.ts",
+        "tests/server/betaGateway.test.ts",
+        "tests/server/betaProvisioning.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "85acd357399704ff1d731a917c79e35937a18c19f823e5b840399bf71a4868ae"
+    },
+    {
+      "label": "031",
+      "files": [
+        "tests/server/betaUpstreamTelemetry.test.ts",
+        "tests/server/blindFeedbackComparison08H.test.ts",
+        "tests/server/closedBeta09A.test.ts",
+        "tests/server/costEventReconciliation.test.ts",
+        "tests/server/costLedgerSummary.test.ts",
+        "tests/server/costMonitor.test.ts",
+        "tests/server/costTelemetry.test.ts",
+        "tests/server/costTimeline.test.ts",
+        "tests/server/creditPackVerificationServer.test.ts",
+        "tests/server/freeOnlyStagingRuntime.test.ts",
+        "tests/server/gatewayDeployment.test.ts",
+        "tests/server/multipartParser.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "337acb11a054de842f99b607884d12f6e8d545c6feb6f10901b1e878eb61c421"
+    },
+    {
+      "label": "032",
+      "files": [
+        "tests/server/openAiCosts.test.ts",
+        "tests/server/operationsStore.test.ts",
+        "tests/server/playIntegrityBootstrap.test.ts",
+        "tests/server/practiceAnalysisDiagnostics.test.ts",
+        "tests/server/qualitySignalStore.test.ts",
+        "tests/server/responsesDataMinimization.test.ts",
+        "tests/server/surveyCatalogRequest.test.ts",
+        "tests/speakingHostedReveal09G.test.ts",
+        "tests/speakingSubmission.test.ts",
+        "tests/sqliteSchema.test.ts",
+        "tests/submissionStatusUi.test.ts",
+        "tests/surveyScreenUi.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "b285e90e08da054558e054930dbe9c2573cfd2104f35be946a5b43586886314e"
+    },
+    {
+      "label": "033",
+      "files": [
+        "tests/topicPreferences.test.ts",
+        "tests/transcriptPreview09I.test.ts",
+        "tests/ui/bottomNavigationUi.test.ts",
+        "tests/usedLearnedExpressionsContract.test.ts",
+        "tests/uxCleanup.test.ts",
+        "tests/uxStage3.test.ts",
+        "tests/vocabularyCardUi.test.ts",
+        "tests/vocabularyScreenUi.test.ts",
+        "tests/vocabularyStudy.test.ts"
+      ],
+      "exit": 0,
+      "signal": null,
+      "json": true,
+      "logSha256": "b7d21d87f1c3ec625f14dbeda57acae7cd6630d2f118fdc7f6f6a687d7979b5a"
+    }
+  ],
+  "suites": [
+    {
+      "file": "tests/accounts/accountAgePolicy.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountAgeUi.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountAiGateway.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountAiResults.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountAiSettlementGateway.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountAiSettlements.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountBillingBinding.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountCanaryHostPreflight.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountCommerceClient.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountDeletion.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountDeletionClient.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountDeletionEvidence.test.ts",
+      "batch": "001",
+      "status": "passed",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountDeletionInventories.test.ts",
+      "batch": "003",
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountDeletionUi.test.ts",
+      "batch": "004",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountDevelopment.test.ts",
+      "batch": "005",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountEnrollmentUi.test.ts",
+      "batch": "006",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountFormUi.test.ts",
+      "batch": "007",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountIntegration.test.ts",
+      "batch": "008",
+      "status": "passed",
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountOnboarding.test.ts",
+      "batch": "009",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountQuotaLifecycle.test.ts",
+      "batch": "010",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountRecovery.test.ts",
+      "batch": "011",
+      "status": "passed",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountRetention.test.ts",
+      "batch": "012",
+      "status": "passed",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountServerConnection.test.ts",
+      "batch": "013",
+      "status": "passed",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountServiceParticipation.test.ts",
+      "batch": "014",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/accountStatusHeader.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/adminMonitorClient.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/adminMonitorUi.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/appUpdateBoundary.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/appUpdateLifecycle.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/appUpdateService.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/appUpdateUi.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/authProvider.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/backupStatusUiRaces.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/canaryAllStatesBoundary.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/canaryConnectionUi.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/creditPackExperience.test.ts",
+      "batch": "015",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/creditPackGateway.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/creditPackUi.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/developmentCanaryEndpoint.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/emailLoginUi.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/entrypointCoverage.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/existingGatewayCanaryEndpoint.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/firebaseAndroidClientConfig.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/firebaseTokenVerifier.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 64,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/internalPlayCanaryAccess.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/isolatedTransferLayout.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/learningFlow4.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/learningMetadata.test.ts",
+      "batch": "016",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/learningMetadataDiagnostics.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/learningTransfer.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/learningTransferBackupOnly.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/learningTransferFailure.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/learningTransferOwnerKey.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/learningTransferScratch.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/learningTransferService.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/localDevelopment.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/localDevelopmentExamples.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/localFourTabs.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/localLearningUi.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/localPracticeAllowancePolicy.test.ts",
+      "batch": "017",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/localSpokenAnswer.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/localVault.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/nativeVaultAdapters.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/nativeVaultLifecycleSource.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/nativeVaultRecordingRealScope.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/nodeAudioIdentityPrecision.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/nodeVaultMarkerDurability.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/offlineLearningMetadataUi.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/profileBoundary.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/profileServicesAutoConnect.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/profileUi.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/restoredSavedFeedback.test.ts",
+      "batch": "018",
+      "status": "passed",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/savedRecordingFeedback.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/savedRecordingFeedbackUi.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/scopedLearning.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/scopedPipeline.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/serverAccountClient.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/serverAccountExchange.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/serverAccountStore.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/stagingAccountEndpoint.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/startupCover.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/submissionRecovery.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/submissionRecoveryUi.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/transferLearningReview.test.ts",
+      "batch": "019",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/transferLearningReviewUi.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/transferStatus.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/transferWorkspaceController.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/transferWorkspaceUi.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/updateRecordingGuard.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/verificationClient.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/accounts/verificationRegistrationUi.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/audioCaptureHarness.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/audioRecordingOptions.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/benchmarkReadiness.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/contracts.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/durableAudioExport.test.ts",
+      "batch": "020",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/fixtures.test.ts",
+      "batch": "021",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/humanReviewWorkflow.test.ts",
+      "batch": "021",
+      "status": "passed",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/localApiEnv.test.ts",
+      "batch": "021",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/modelEvidenceLedger.test.ts",
+      "batch": "021",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/providerCapability.test.ts",
+      "batch": "021",
+      "status": "online-only-skipped",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 2
+    },
+    {
+      "file": "tests/ai-quality/qwenRetest.test.ts",
+      "batch": "021",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/stage1CorpusIsolation.test.ts",
+      "batch": "021",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/stage1Runner.test.ts",
+      "batch": "021",
+      "status": "passed",
+      "passed": 80,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/stage2ApprovalGate.test.ts",
+      "batch": "021",
+      "status": "passed",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/stage2Design.test.ts",
+      "batch": "021",
+      "status": "passed",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/stage2Runner.test.ts",
+      "batch": "021",
+      "status": "passed",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/targetedRetestPrep.test.ts",
+      "batch": "021",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ai-quality/transcripts.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/aiContract.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/anchoredCoaching09H.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/answerFamilyGroups.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/answerFlowHints.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/answerFlowHintUi.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/answerLearning.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/appVersion.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/atomicFeedback09D.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/audioPlaybackPreparation.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/betaFreshProfile.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/betaMicrophonePermission.test.ts",
+      "batch": "022",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/branding.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/closedBetaE2E.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/accountBillingIntegration.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/allowanceLedger.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/billingAccountErasure.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/billingLifecycle.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/billingRoutes.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/creditPackRecovery.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/creditPacks.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/foundation.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/jobSettlementLedger.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/playPublisher.test.ts",
+      "batch": "023",
+      "status": "passed",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/resultReceipt.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/sqliteRepository.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/statutoryRetention.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/subscriptionClient.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/subscriptionLifecycleComposition.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/subscriptionSales.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/subscriptionService.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/subscriptionTermsUi.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/commerce/subscriptionUi.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/databaseMigration.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/expoDatabaseTransactions.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/feedbackAndPracticeUx.test.ts",
+      "batch": "024",
+      "status": "passed",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/feedbackBugReportUi.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/feedbackCoaching.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/feedbackRecoveryUi.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/feedbackReveal09D.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/feedbackRevealPolish09E.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/fileStorageAndReconciliation.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/helpers/tempPath.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/homeEntryFlow.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/learningPipelineSlice.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/notePlayback.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/opicSurvey.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/practiceClassUi.test.ts",
+      "batch": "025",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/practiceGoals.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/practiceRules.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/prompt09D.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/qualitySignalFoundation.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/qualitySignalUx09D.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionAudio.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionBankBatchFive20261025.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionBankBatchFour20261025.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionBankBatchThree20261025.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionBankBatchTwo20261025.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionBankBenchmark20261021.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionBankGrowth20261025.test.ts",
+      "batch": "026",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionBankReleaseIntegration.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionCatalog.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionCatalogScale.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionDiscovery.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionDiscoveryApp.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionDiscoveryScreen.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionDiscoveryState.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionExpansion20261021.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionFamilyInvariant.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/questionSpeechCancellation.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/readingPracticeLoop.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/recallAnalysisLoop.test.ts",
+      "batch": "027",
+      "status": "passed",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/recallAnalysisMigration.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/recallGateway.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/recallSpeakingLoop.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/recordingDraft.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/recordingStartGate.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/repertoireQuality09E.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/responsiveUi.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/accountAiVerification.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/accountDisclosureScope.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/adminMonitorRoutes.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/aiDataDisclosure.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/aiReports.test.ts",
+      "batch": "028",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/aiReportsConnection.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/aiReportsUi.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/androidSigning.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/appUpdatePolicyRoute.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/betaActivationClient.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/betaClient.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/gatewayEndpointConfig.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/inlineDisclosureUi.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/internalPlayBuildWrapper.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/playBootstrapClient.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/privacyControlsUi.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/privacyPolicyRoute.test.ts",
+      "batch": "029",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/qualityConsentSync.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/security/secretBoundary.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/accountAiReconciliationCli.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/accountCanaryRuntime.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/accountVerificationRuntime.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/accountVerificationSecrets.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/adaptiveAiLimits.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/answerGenerationDiagnostics.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/appLinks.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/betaActivation.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/betaGateway.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/betaProvisioning.test.ts",
+      "batch": "030",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/betaUpstreamTelemetry.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/blindFeedbackComparison08H.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/closedBeta09A.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/costEventReconciliation.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/costLedgerSummary.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/costMonitor.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/costTelemetry.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/costTimeline.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/creditPackVerificationServer.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/freeOnlyStagingRuntime.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/gatewayDeployment.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/multipartParser.test.ts",
+      "batch": "031",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/openAiCosts.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/operationsStore.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/playIntegrityBootstrap.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/practiceAnalysisDiagnostics.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/qualitySignalStore.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/responsesDataMinimization.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/server/surveyCatalogRequest.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/speakingHostedReveal09G.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/speakingSubmission.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/sqliteSchema.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/submissionStatusUi.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/surveyScreenUi.test.ts",
+      "batch": "032",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/topicPreferences.test.ts",
+      "batch": "033",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/transcriptPreview09I.test.ts",
+      "batch": "033",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/ui/bottomNavigationUi.test.ts",
+      "batch": "033",
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/usedLearnedExpressionsContract.test.ts",
+      "batch": "033",
+      "status": "passed",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/uxCleanup.test.ts",
+      "batch": "033",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/uxStage3.test.ts",
+      "batch": "033",
+      "status": "passed",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/vocabularyCardUi.test.ts",
+      "batch": "033",
+      "status": "passed",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/vocabularyScreenUi.test.ts",
+      "batch": "033",
+      "status": "passed",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "file": "tests/vocabularyStudy.test.ts",
+      "batch": "033",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}
