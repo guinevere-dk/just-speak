@@ -5,10 +5,11 @@ import { layoutForWindow } from '../src/ui/theme';
 import { ActionButton, PageScroll, SafeWindow, Screen } from '../src/ui/primitives';
 
 let mockWidth = 320;
+let mockFontScale = 1;
 let mockKeyboard = false;
 jest.mock('react', () => ({ ...jest.requireActual('react'), useState: (value: unknown) => [value, jest.fn()], useEffect: jest.fn() }));
 jest.mock('react-native', () => ({
-  useWindowDimensions: () => ({ width: mockWidth, height: 640, fontScale: 1 }),
+  useWindowDimensions: () => ({ width: mockWidth, height: 640, fontScale: mockFontScale }),
   Keyboard: { isVisible: () => mockKeyboard }, Platform: { OS: 'android' },
   KeyboardAvoidingView: 'KeyboardAvoidingView', View: 'View', ScrollView: 'ScrollView',
   Text: 'Text', TouchableOpacity: 'TouchableOpacity', ActivityIndicator: 'ActivityIndicator',
@@ -32,6 +33,18 @@ test('narrow windows and enlarged text stack topic controls', () => {
   expect(layoutForWindow(320).stack).toBe(true);
   expect(layoutForWindow(412, 1.5).stack).toBe(true);
   expect(layoutForWindow(412, 1).stack).toBe(false);
+});
+
+test.each([320,360,600])('policy reading primitives at %idp and 180%% text retain scrolling and untruncated actions',width=>{
+ mockWidth=width;mockFontScale=1.8;
+ try{
+  expect(layoutForWindow(width,1.8).stack).toBe(true);
+  const scroll=PageScroll({children:null});expect(scroll.type).toBe('ScrollView');
+  const action=ActionButton({label:'안내 확인 후 계속'});
+  const nodes=(v:any):any[]=>Array.isArray(v)?v.flatMap(nodes):v?.props?[v,...nodes(v.props.children)]:[];
+  const labels=nodes(action).filter(n=>n.type==='Text');expect(labels.length).toBeGreaterThan(0);
+  for(const label of labels)expect(label.props.numberOfLines).toBeUndefined();
+ }finally{mockFontScale=1;}
 });
 
 test('insets belong to the root, and IME does not get an extra bottom inset', () => {

@@ -5,7 +5,7 @@ jest.mock('react',()=>({...jest.requireActual('react'),useState:(v:any)=>{const 
 jest.mock('react-native',()=>({Text:'Text',View:'View',TouchableOpacity:'TouchableOpacity',Modal:'Modal',StyleSheet:{create:(v:any)=>v},AppState:{addEventListener:()=>({remove:jest.fn()})}}));
 jest.mock('react-native-safe-area-context',()=>({SafeAreaProvider:'SafeAreaProvider'}));
 jest.mock('../../src/ui/primitives',()=>({ActionButton:'ActionButton',PageScroll:'PageScroll',SafeWindow:'SafeWindow',Screen:'Screen'}));
-jest.mock('../../src/services/aiDataDisclosure',()=>({...jest.requireActual('../../src/services/aiDataDisclosure'),aiDataDisclosure:{readVersion:jest.fn(async()=>mockVersion),acknowledge:jest.fn(async()=>{mockVersion=4;})}}));
+jest.mock('../../src/services/aiDataDisclosure',()=>({...jest.requireActual('../../src/services/aiDataDisclosure'),aiDataDisclosure:{readVersion:jest.fn(async()=>mockVersion),acknowledge:jest.fn(async()=>{mockVersion=jest.requireActual('../../src/config/aiDataDisclosure').AI_DATA_DISCLOSURE_VERSION;})}}));
 const nodes=(x:any):any[]=>!x||typeof x!=='object'?[]:Array.isArray(x)?x.flatMap(nodes):[x,...nodes(x.props?.children)];
 const draw=()=>{mockCursor=0;return useAiDisclosure(false,true);};
 beforeEach(()=>{mockSlots=[];mockCursor=0;mockVersion=null;jest.clearAllMocks();});

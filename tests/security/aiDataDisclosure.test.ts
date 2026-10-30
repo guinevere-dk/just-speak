@@ -22,6 +22,13 @@ function fixture(version: number | null = null) {
 }
 function deferred() { let resolve!: () => void; const promise = new Promise<void>(r => { resolve = r; }); return { promise, resolve }; }
 
+test('bundled disclosure distinguishes current packs, historical subscriptions and self-declared guardian permission',()=>{
+ const sections=disclosureSections(),billing=sections.find(s=>s.title==='계정·결제 정보')!.body,choice=sections.find(s=>s.title==='사용자의 선택')!.body;
+ expect(billing).toContain('유료 횟수권');expect(billing).toContain('과거 구독');
+ expect(choice).toContain('새 유료 횟수권 구매');expect(choice).toContain('본인 진술은 보호자 결제 승인으로 간주하지 않습니다');
+ expect(choice).not.toContain('새 구독 결제');expect(VERSION).toBeGreaterThan(4);
+});
+
 describe('durable acknowledgement and screen action orchestration', () => {
   test('visible inline notice and one explicit feedback tap persist before dispatch, with no second confirmation',async()=>{
     const f=fixture(),hold=deferred(),action=jest.fn(async()=>{expect(await f.ack.readVersion()).toBe(VERSION);});
@@ -182,14 +189,14 @@ test('screen wiring gates only AI actions; review and cancellation remain access
   expect(read('features/settings/AiDataDisclosure.tsx')).toContain("next !== 'active'");
   expect(read('features/settings/AiDataDisclosure.tsx')).toContain('<PageScroll>');
   expect(read('ui/primitives.tsx')).toContain('<ScrollView');
-  expect(disclosureSections().map(s => s.title)).toEqual(['처리하는 정보', '계정·구독 정보', '처리 경로', '앱 서버 보관', '선택적 품질 개선', '기기 저장·백업·삭제', 'AI 결과 신고', '거래기록 보존', 'OpenAI API', '국외 처리', '사용자의 선택', '주의', '문의']);
+  expect(disclosureSections().map(s => s.title)).toEqual(['처리하는 정보', '계정·결제 정보', '처리 경로', '앱 서버 보관', '선택적 품질 개선', '기기 저장·백업·삭제', 'AI 결과 신고', '거래기록 보존', 'OpenAI API', '국외 처리', '사용자의 선택', '주의', '문의']);
   expect(BETA_SUPPORT_CONTACT).toBe('support.dksoft@gmail.com');
   const contact=disclosureSections().find(section => section.title === '문의')?.body;
   for(const value of ['운영자: 디케이 소프트(DK Soft)','사업자등록번호: 566-63-01071','대표자: 신동권','연락처: 010-5483-0311','사업장 주소: 경기도 평택시 고덕국제1로 50, 825동 1502호(고덕동, 호반써밋고덕신도시)','통신판매업 신고번호: 2026-경기송탄-0137','신고기관: 경기도 평택시','개인정보 문의 담당: DKSoft Support팀','support.dksoft@gmail.com'])expect(contact).toContain(value);
 });
 
  test('processing confirmation is separate from optional default-OFF quality collection and local practice', () => {
-  expect(VERSION).toBe(4);
+  expect(VERSION).toBe(5);
   expect(AI_DISCLOSURE_COPY.body).toContain('선택적인 품질 개선 동의와는 별개');
   const text = disclosureSections().map(s => s.body).join('\n');
   expect(text).toContain('기본값은 OFF');
