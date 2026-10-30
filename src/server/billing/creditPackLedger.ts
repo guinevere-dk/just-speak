@@ -1,9 +1,9 @@
 import Database from 'better-sqlite3';
-import {createCipheriv,createDecipheriv,randomBytes,CipherGCM} from 'crypto';
+import {createCipheriv,createDecipheriv,createHash,randomBytes,CipherGCM} from 'crypto';
 import {lstatSync,realpathSync,openSync,closeSync,constants,Stats} from 'fs';
 import {basename,dirname,isAbsolute,resolve,parse} from 'path';
 import {freeAllowancePeriod,AllowanceView} from '../../commerce/billing/allowancePolicy';
-import {creditPack,CreditPackPurchase} from '../../commerce/billing/creditPacks';
+import {creditPack,CreditPackPurchase,CREDIT_PACK_TERMS,CREDIT_PACK_TERMS_VERSION} from '../../commerce/billing/creditPacks';
 import type {BillingPrincipal} from './subscriptionService';
 import type {SqliteAllowanceLedger} from './allowanceLedger';
 import {purchaseReference} from './playPublisher';
@@ -22,6 +22,12 @@ type RecoveryState='retry'|'pending'|'blocked'|'purchased'|'canceled';
 type Job={account_id:string;job_id:string;period_id:string;purchase_ref:string|null;fingerprint:string;revision:number;state:'reserved'|'committed'|'released';result_id:string|null;result_sha256:string|null};
 type Purchase={purchase_ref:string;account_id:string;product_id:string;credits:number;created_at:number;encrypted_token:Buffer;consumed:number};
 const validId=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_:-]{1,160}$/.test(v);
+export interface BillingDeletionInventory {
+  scope:'credit-packs'|'allowances'|'subscriptions'; digest:string; rowCount:number;
+  scopes:{scope:string;count:number;digest:string}[]; blockers:string[];
+  transactions:{source:string;id:string;purchaseRef:string;document:string}[];
+}
+const deletionHash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 /** Separate durable server DB. Old allowance/token stores stay intact. The first
  * authenticated enrollment imports free history once; paid history requires an
  * explicit migration decision. Purchase grant + encrypted consume retry + terms
@@ -84,7 +90,11 @@ export class SqliteCreditPackLedger {
   boundOwner(token:string){return (this.db.prepare('SELECT account_id FROM credit_purchases WHERE purchase_ref=?').get(purchaseReference(token)) as {account_id:string}|undefined)?.account_id??null;}
   isEnrolled(account:string){return !!this.db.prepare('SELECT 1 FROM credit_accounts WHERE account_id=?').get(account);}
   discoverPurchase(token:string){if(!isPurchaseToken(token))throw Error('INVALID_PURCHASE_TOKEN');const ref=purchaseReference(token);
-    this.db.prepare("INSERT OR IGNORE INTO credit_recoveries VALUES(?,?,'retry','DISCOVERED',0)").run(ref,this.crypt(token,ref,'recovery-inbox'));
+    this.db.transaction(()=>{
+      // A deleted/refunded token must never reintroduce encrypted personal input.
+      if(this.purchaseBlocked(ref))return;
+      this.db.prepare("INSERT OR IGNORE INTO credit_recoveries VALUES(?,?,'retry','DISCOVERED',0)").run(ref,this.crypt(token,ref,'recovery-inbox'));
+    }).immediate();
   }
   recordRecovery(ref:string,state:RecoveryState,reason:string){if(!/^[A-Z_]{1,80}$/.test(reason))throw Error('INVALID_RECOVERY_REASON');
     if(this.purchaseBlocked(ref)){state='canceled';reason='PURCHASE_REVOKED';}
@@ -144,6 +154,72 @@ export class SqliteCreditPackLedger {
   invalidateAccount(account:string){if(!validId(account))throw Error('ACCOUNT_REQUIRED');this.db.prepare('UPDATE credit_accounts SET revision=revision+1 WHERE account_id=?').run(account);}
   withholdPaid(_p:BillingPrincipal){} withholdAccount(_account:string){}
   hasPaidRecords(account:string){return !!this.db.prepare('SELECT 1 FROM credit_purchases WHERE account_id=? LIMIT 1').get(account);}
+  /** Internal operator inventory. Hashes cover exact source rows, including ciphertext;
+   * raw tokens, contract text, account subjects and AI receipts never leave this method.
+   * A purchase timestamp is evidence of purchase, never proof of contract closure. */
+  deletionInventory(account:string):BillingDeletionInventory {
+    if(!validId(account))throw Error('ACCOUNT_REQUIRED');
+    return this.db.transaction(():BillingDeletionInventory=>{
+      const accounts=this.db.prepare('SELECT * FROM credit_accounts WHERE account_id=?').all(account);
+      const purchases=this.db.prepare('SELECT * FROM credit_purchases WHERE account_id=? ORDER BY purchase_ref').all(account) as (Purchase&{contract:string})[];
+      const jobs=this.db.prepare('SELECT * FROM credit_jobs WHERE account_id=? ORDER BY job_id').all(account) as Job[];
+      const recoveries=this.db.prepare('SELECT * FROM credit_recoveries WHERE purchase_ref IN(SELECT purchase_ref FROM credit_purchases WHERE account_id=?) ORDER BY purchase_ref').all(account) as {purchase_ref:string;state:RecoveryState}[];
+      // The inbox has no owner until a verified grant. An unattributed row cannot
+      // safely be declared unrelated to this deletion, even if canceled.
+      const unattributed=this.db.prepare('SELECT * FROM credit_recoveries WHERE purchase_ref NOT IN(SELECT purchase_ref FROM credit_purchases) ORDER BY purchase_ref').all();
+      const revocations=this.db.prepare('SELECT * FROM credit_revocations WHERE purchase_ref IN(SELECT purchase_ref FROM credit_purchases WHERE account_id=?) ORDER BY purchase_ref').all(account) as {purchase_ref:string}[];
+      const groups=[['credit_accounts',accounts],['credit_purchases',purchases],['credit_jobs',jobs],['credit_recoveries',recoveries],['credit_revocations',revocations],['credit_recoveries_unattributed',unattributed]] as const;
+      const scopes=groups.map(([scope,rows])=>({scope,count:rows.length,digest:deletionHash(rows)}));
+      const blockers:string[]=[];
+      if(jobs.some(j=>j.state==='reserved'))blockers.push('CREDIT_JOBS_PENDING');
+      if(purchases.some(p=>p.consumed!==1))blockers.push('CREDIT_CONSUMPTION_PENDING');
+      if(recoveries.some(r=>!['purchased','canceled'].includes(r.state)))blockers.push('CREDIT_RECOVERY_PENDING');
+      if(unattributed.length)blockers.push('CREDIT_RECOVERY_OWNER_UNRESOLVED');
+      const purchased=purchases.filter(p=>!revocations.some(r=>r.purchase_ref===p.purchase_ref)).reduce((sum,p)=>sum+p.credits,0);
+      const used=jobs.filter(j=>j.purchase_ref!==null&&j.state==='committed').length;
+      if(purchased>used)blockers.push('CREDIT_PURCHASED_BALANCE_REMAINING');
+      if(used>purchased)blockers.push('CREDIT_REFUND_DEBT_UNRESOLVED');
+      const transactions:BillingDeletionInventory['transactions']=[];
+      for(const p of purchases){
+        let contract:Record<string,unknown>;
+        try{contract=JSON.parse(p.contract) as Record<string,unknown>;}catch{blockers.push('CREDIT_CONTRACT_EVIDENCE_INCOMPLETE');continue;}
+        // Only a recognized server contract may supply retained contract facts.
+        // Unknown/old formats need review, never a guessed replacement receipt.
+        if(!contract||typeof contract!=='object'||Array.isArray(contract)||Object.keys(contract).sort().join(',')!=='catalogPriceKrw,credits,orderId,productId,purchaseCompletionTime,recordedAtMs,terms,version'
+          ||contract.version!==CREDIT_PACK_TERMS_VERSION||JSON.stringify(contract.terms)!==JSON.stringify(CREDIT_PACK_TERMS)
+          ||contract.productId!==p.product_id||contract.credits!==p.credits||!Number.isSafeInteger(contract.catalogPriceKrw)||(contract.catalogPriceKrw as number)<=0
+          ||typeof contract.orderId!=='string'||!/^GPA\.\d{4}-\d{4}-\d{4}-\d{5}(?:\.\.\d+)?$/.test(contract.orderId)
+          ||typeof contract.purchaseCompletionTime!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(contract.purchaseCompletionTime)
+          ||!Number.isSafeInteger(Date.parse(contract.purchaseCompletionTime))||Date.parse(contract.purchaseCompletionTime)<0
+          ||!Number.isSafeInteger(contract.recordedAtMs)||(contract.recordedAtMs as number)<Date.parse(contract.purchaseCompletionTime)
+          ||(contract.recordedAtMs as number)>p.created_at||p.created_at>this.time()){
+          blockers.push('CREDIT_CONTRACT_EVIDENCE_INCOMPLETE');continue;
+        }
+        transactions.push({source:'credit_purchases',id:deletionHash(['credit_purchases',p.purchase_ref]),purchaseRef:p.purchase_ref,
+          document:JSON.stringify({purchaseRef:p.purchase_ref,productId:p.product_id,credits:p.credits,purchasedAtMs:p.created_at,consumed:p.consumed===1,
+            revoked:revocations.some(r=>r.purchase_ref===p.purchase_ref),committedUses:jobs.filter(j=>j.purchase_ref===p.purchase_ref&&j.state==='committed').length,
+            contractSha256:deletionHash(p.contract),termsVersion:contract.version,termsSha256:deletionHash(contract.terms),catalogPriceKrw:contract.catalogPriceKrw,
+            orderId:contract.orderId,purchaseCompletionTime:contract.purchaseCompletionTime,recordedAtMs:contract.recordedAtMs})});
+      }
+      return {scope:'credit-packs',digest:deletionHash(scopes),rowCount:accounts.length+purchases.length+jobs.length+recoveries.length,scopes,blockers:[...new Set(blockers)],transactions};
+    }).immediate();
+  }
+  /** Archive verification and durable cross-store journaling are coordinator duties.
+   * This guard prevents a stale archive snapshot from erasing newer source records. */
+  eraseRetainedAccount(account:string,expectedDigest:string){
+    if(!validId(account)||!/^[a-f0-9]{64}$/.test(expectedDigest))throw Error('ACCOUNT_DELETION_INVENTORY_INVALID');
+    this.db.transaction(()=>{
+      const inventory=this.deletionInventory(account);if(inventory.rowCount===0)return;
+      if(inventory.digest!==expectedDigest)throw Error('ACCOUNT_DELETION_SOURCE_CHANGED');
+      if(inventory.blockers.length)throw Error('ACCOUNT_DELETION_UNRESOLVED_BILLING');
+      const refs=this.db.prepare('SELECT purchase_ref FROM credit_purchases WHERE account_id=?').all(account) as {purchase_ref:string}[];
+      for(const row of refs)this.db.prepare('INSERT OR IGNORE INTO credit_revocations VALUES(?,?)').run(row.purchase_ref,this.time());
+      this.db.prepare('DELETE FROM credit_recoveries WHERE purchase_ref IN(SELECT purchase_ref FROM credit_purchases WHERE account_id=?)').run(account);
+      this.db.prepare('DELETE FROM credit_jobs WHERE account_id=?').run(account);
+      this.db.prepare('DELETE FROM credit_purchases WHERE account_id=?').run(account);
+      this.db.prepare('DELETE FROM credit_accounts WHERE account_id=?').run(account);
+    }).immediate();checkpointPrivateStore(this.db);
+  }
   deleteFreeAccount(account:string){if(!validId(account))throw Error('ACCOUNT_REQUIRED');this.db.transaction(()=>{if(this.hasPaidRecords(account))throw Error('ACCOUNT_DELETION_RETENTION_REVIEW_REQUIRED');this.db.prepare('DELETE FROM credit_jobs WHERE account_id=?').run(account);this.db.prepare('DELETE FROM credit_accounts WHERE account_id=?').run(account);}).immediate();checkpointPrivateStore(this.db);}
   close(){this.db.close();this.key.fill(0);}
 }

@@ -67,6 +67,37 @@ export class SqliteAccountAiResults {
     run();const timer=setInterval(run,intervalMs);timer.unref();this.timers.add(timer);
     return ()=>{clearInterval(timer);this.timers.delete(timer);};
   }
+  /** Snapshot all account-owned rows without advancing settlement or TTL. The
+   * digest includes encrypted bytes but diagnostics contain no AI content/IDs.
+   * Writers must be quiescent before deletion; an inventory does not lock them. */
+  deletionInventory(accountId:string){
+    if(typeof accountId!=='string'||!/^[A-Za-z0-9_:-]{1,160}$/.test(accountId))throw Error('ACCOUNT_REQUIRED');
+    return this.db.transaction(()=>{
+      const scope='account-ai',tables={
+        ai_flows:this.db.prepare('SELECT * FROM ai_flows WHERE account_id=? ORDER BY job_id').all(accountId) as {job_id:string}[],
+        ai_stages:this.db.prepare('SELECT * FROM ai_stages WHERE account_id=? ORDER BY job_id,operation').all(accountId) as (Stage&{job_id:string;operation:BetaOperation})[],
+        ai_expired_stages:this.db.prepare('SELECT * FROM ai_expired_stages WHERE account_id=? ORDER BY job_id,operation').all(accountId),
+        ai_settlements:this.db.prepare('SELECT * FROM ai_settlements WHERE account_id=? ORDER BY job_id').all(accountId) as Settlement[],
+      },blockers:string[]=[];
+      const settled=(s:Settlement)=>['commit','release'].includes(s.decision)&&s.applied===1&&['committed','released'].includes(s.outcome??'');
+      if(tables.ai_settlements.some(s=>s.decision==='open'))blockers.push('AI_SETTLEMENT_OPEN');
+      if(tables.ai_settlements.some(s=>s.decision==='review'))blockers.push('AI_SETTLEMENT_REVIEW');
+      if(tables.ai_settlements.some(s=>s.applied!==1))blockers.push('AI_SETTLEMENT_UNAPPLIED');
+      if(tables.ai_settlements.some(s=>s.applied===1&&!settled(s)))blockers.push('AI_SETTLEMENT_INCOMPLETE');
+      const terminal=new Set(tables.ai_settlements.filter(settled).map(s=>s.job_id));
+      if(tables.ai_flows.some(f=>!terminal.has(f.job_id)))blockers.push('AI_FLOW_UNSETTLED');
+      for(const s of tables.ai_stages){if(s.state!=='retained')continue;try{this.decode(accountId,s.job_id,s.operation,s);}catch{blockers.push('AI_RESULT_EVIDENCE_UNAVAILABLE');break;}}
+      return {scope,count:Object.values(tables).reduce((n,rows)=>n+rows.length,0),digest:createHash('sha256').update(JSON.stringify({scope,tables})).digest('hex'),blockers};
+    }).deferred();
+  }
+  /** Internal cross-database deletion check only; never expose in HTTP or logs.
+   * Returns receipt identifiers, not retained AI content, and does not settle jobs. */
+  deletionSettlements(accountId:string){
+    if(typeof accountId!=='string'||!/^[A-Za-z0-9_:-]{1,160}$/.test(accountId))throw Error('ACCOUNT_REQUIRED');
+    return this.db.prepare('SELECT job_id AS jobId,decision,outcome,result_id AS resultId,sha256 FROM ai_settlements WHERE account_id=? ORDER BY job_id').all(accountId) as {
+      jobId:string;decision:AiSettlementDecision['decision'];outcome:Settlement['outcome'];resultId:string|null;sha256:string|null;
+    }[];
+  }
   deleteAccount(accountId:string){
     if(!/^[A-Za-z0-9_:-]{1,160}$/.test(accountId))throw Error('ACCOUNT_REQUIRED');
     const removed=this.db.transaction(()=>{

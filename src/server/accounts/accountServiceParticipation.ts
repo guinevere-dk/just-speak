@@ -1,6 +1,7 @@
 import {ACCOUNT_AGE_POLICY_VERSION,eligibleAgeDeclaration,validAgeReceipt,AccountAgeReceipt} from '../../config/accountAge';
 import {checkpointPrivateStore} from './privateStoreCleanup';
 import Database from 'better-sqlite3';
+import {createHash} from 'crypto';
 import {lstatSync,realpathSync} from 'fs';
 import {basename,dirname,isAbsolute,parse,resolve} from 'path';
 import {GatewayError} from '../../ai/contracts/gatewayError';
@@ -85,6 +86,17 @@ export class SqliteAccountServiceParticipation {
     }).immediate();
   }
   assertActive(p:BillingPrincipal){if(!this.status(p).accepted)throw new GatewayError('ACCOUNT_SERVICE_CONSENT_REQUIRED');}
+  /** A stable, read-only scope proof; never returns age declarations or account IDs. */
+  deletionInventory(accountId:string){
+    if(typeof accountId!=='string'||!/^[A-Za-z0-9_:-]{1,160}$/.test(accountId))throw Error('ACCOUNT_REQUIRED');
+    return this.db.transaction(()=>{
+      const scope='account-service',tables={
+        account_service_acceptance:this.db.prepare('SELECT * FROM account_service_acceptance WHERE account_id=? ORDER BY account_id').all(accountId),
+        account_age_declarations:this.db.prepare('SELECT * FROM account_age_declarations WHERE account_id=? ORDER BY account_id').all(accountId),
+      };
+      return {scope,count:Object.values(tables).reduce((n,rows)=>n+rows.length,0),digest:createHash('sha256').update(JSON.stringify({scope,tables})).digest('hex'),blockers:[] as string[]};
+    }).deferred();
+  }
   deleteAccount(accountId:string){if(!/^[A-Za-z0-9_:-]{1,160}$/.test(accountId))throw Error('ACCOUNT_REQUIRED');const removed=this.db.prepare('DELETE FROM account_service_acceptance WHERE account_id=?').run(accountId).changes;checkpointPrivateStore(this.db);return removed;}
   close(){this.db.close();}
 }

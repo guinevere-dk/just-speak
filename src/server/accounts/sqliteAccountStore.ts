@@ -312,6 +312,30 @@ export class SqliteAccountStore {
     const row=this.db.prepare('SELECT issuer,subject FROM accounts WHERE account_id=?').get(accountId) as {issuer:string;subject:string}|undefined;
     return row?Object.freeze({...row}):null;
   }
+  /** Account-owned rows only. Shared install/exchange history and bounded login
+   * fences require their own scope; this digest is not a global erasure claim. */
+  deletionInventory(accountId:string){
+    if(!identifier(accountId))invalid();
+    return this.db.transaction(()=>{
+      const scope='accounts',tables={
+        accounts:this.db.prepare('SELECT * FROM accounts WHERE account_id=? ORDER BY account_id').all(accountId),
+        account_sessions:this.db.prepare('SELECT * FROM account_sessions WHERE account_id=? ORDER BY session_id').all(accountId),
+      };
+      return {scope,count:Object.values(tables).reduce((n,rows)=>n+rows.length,0),digest:hash(JSON.stringify({scope,tables})),blockers:[] as string[]};
+    }).deferred();
+  }
+  /** Pins identity, billing binding and every session field except the two
+   * intentional revocation timestamps changed by revokeAccount(). */
+  deletionSourceDigest(accountId:string){
+    if(!identifier(accountId))invalid();
+    return this.db.transaction(()=>{
+      const accounts=(this.db.prepare('SELECT * FROM accounts WHERE account_id=? ORDER BY account_id').all(accountId) as Record<string,unknown>[])
+        .map(({disabled_at_ms,...row})=>row);
+      const account_sessions=(this.db.prepare('SELECT * FROM account_sessions WHERE account_id=? ORDER BY session_id').all(accountId) as Record<string,unknown>[])
+        .map(({revoked_at_ms,...row})=>row);
+      return hash(JSON.stringify({scope:'accounts-source',tables:{accounts,account_sessions}}));
+    }).deferred();
+  }
   deleteAccountData(accountId:string){
     if(!identifier(accountId))invalid();
     this.db.transaction(()=>{

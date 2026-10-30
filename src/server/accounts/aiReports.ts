@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import {createCipheriv,createDecipheriv,createHmac,randomBytes,timingSafeEqual} from 'crypto';
+import {createCipheriv,createDecipheriv,createHash,createHmac,randomBytes,timingSafeEqual} from 'crypto';
 import {lstatSync,realpathSync} from 'fs';
 import {resolve,dirname,basename,parse,isAbsolute} from 'path';
 import {captureAiReport,AiReportRequest,AiReportReceipt} from '../../config/aiSafety';
@@ -47,6 +47,14 @@ export class SqliteAiReports {
  /** Already-authorized operator capability; no public inbox endpoint. User content is untrusted evidence. */
  readForReview(receiptId:string){this.time();this.purgeExpired();if(!/^air_[a-f0-9]{64}$/.test(receiptId))throw Error('AI_REPORT_INVALID');const r=this.db.prepare('SELECT * FROM ai_reports WHERE id=?').get(receiptId) as Row|undefined;return r?{receiptId:r.id,receivedAtMs:r.received,expiresAtMs:r.expires,report:this.decode(r)}:null;}
  listForReview(limit=50){this.time();this.purgeExpired();if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw Error('AI_REPORT_INVALID');return this.db.prepare('SELECT id,received,expires FROM ai_reports ORDER BY received,id LIMIT ?').all(limit) as Pick<Row,'id'|'received'|'expires'>[];}
+ /** Includes expired rows until actual removal; inventory reads do not trigger cleanup. */
+ deletionInventory(accountId:string){
+  this.time();const owner=this.owner(accountId);
+  return this.db.transaction(()=>{
+   const scope='ai-reports',tables={ai_reports:this.db.prepare('SELECT * FROM ai_reports WHERE owner=? ORDER BY id').all(owner)};
+   return {scope,count:tables.ai_reports.length,digest:createHash('sha256').update(JSON.stringify({scope,tables})).digest('hex'),blockers:[] as string[]};
+  }).deferred();
+ }
  deleteAccount(accountId:string){this.time();const n=this.db.prepare('DELETE FROM ai_reports WHERE owner=?').run(this.owner(accountId)).changes;checkpointPrivateStore(this.db,'AI_REPORT_CLEANUP_PENDING');return n;}
  purgeExpired(){const n=this.db.prepare('DELETE FROM ai_reports WHERE expires<=?').run(this.time()).changes;checkpointPrivateStore(this.db,'AI_REPORT_CLEANUP_PENDING');return n;}
  startExpiryCleanup(onFailure:()=>void=()=>{}){const timer=setInterval(()=>{try{this.purgeExpired();}catch{onFailure();}},60000);timer.unref();return()=>clearInterval(timer);}

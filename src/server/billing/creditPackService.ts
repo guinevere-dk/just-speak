@@ -65,6 +65,9 @@ export class CreditPackLifecycleProcessor {
   }
   private async recover(token:string,signal?:AbortSignal){
     this.active(signal);const ledger=this.deps.ledger,ref=purchaseReference(token);
+    // Deleted/revoked purchases retain only a one-way replay tombstone. Late
+    // notifications must not recreate the encrypted token inbox or call Play.
+    if(ledger.purchaseBlocked(ref))return;
     // Commit discovery before any external I/O; restart can resume without the app or redelivery.
     ledger.discoverPurchase(token);
     try{

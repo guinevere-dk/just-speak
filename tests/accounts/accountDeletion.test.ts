@@ -8,6 +8,13 @@ import {SqliteAccountServiceParticipation} from '../../src/server/accounts/accou
 import {SqliteAllowanceLedger} from '../../src/server/billing/allowanceLedger';import {SqliteSubscriptionStore} from '../../src/server/billing/subscriptionStore';
 import {SqliteAccountDeletionRequests} from '../../src/server/accounts/accountDeletionRequests';import {AccountDeletionExecutor,firebaseAccountIdentityEraser} from '../../src/server/accounts/accountDeletionExecutor';
 import {PLAY_PACKAGE_NAME,PLAY_APP_SIGNING_SHA256} from '../../src/server/playIntegrity';import {listenLocalHttp} from '../helpers/localHttp';import {accountDeletionPage} from '../../src/server/accounts/accountDeletionPage';
+import {AccountDeletionEvidence,DELETION_EXTERNAL_SCOPES,DeletionOperatorEvidence} from '../../src/server/accounts/accountDeletionEvidence';
+import {SqliteStatutoryRetention} from '../../src/server/billing/statutoryRetention';
+import {SqliteCreditPackLedger} from '../../src/server/billing/creditPackLedger';
+import {CREDIT_PACKS,CREDIT_PACK_TERMS,CREDIT_PACK_TERMS_VERSION} from '../../src/commerce/billing/creditPacks';
+import {purchaseReference} from '../../src/server/billing/playPublisher';
+let retention:SqliteStatutoryRetention,creditPacks:SqliteCreditPackLedger,approved:Map<string,DeletionOperatorEvidence>;
+const finalOutput={schema_version:'1.0',status:'ready',answer:'SYNTHETIC_PRIVATE_RESULT'};
 let reports:SqliteAiReports;let root:string,now:number,beta:BetaStore,accounts:SqliteAccountStore,participation:SqliteAccountServiceParticipation,results:SqliteAccountAiResults,ledger:SqliteAllowanceLedger,subscriptions:SqliteSubscriptionStore,requests:SqliteAccountDeletionRequests,service:AccountSessionService,server:Server|undefined,base:string;
 const sdkIdentity=(subject:string)=>({issuer:'https://securetoken.google.com/verory',subject,provider:'firebase' as const,expiresAtMs:now+3600000,authenticatedAtMs:now-1000});
 function install(){const id='jmi_'+randomBytes(32).toString('base64url'),ch=beta.createPlayChallenge(id);return beta.completePlayBootstrap({challengeId:ch.challenge_id,installId:id,nonce:ch.nonce,packageName:PLAY_PACKAGE_NAME,certificateSha256:PLAY_APP_SIGNING_SHA256,versionCode:24}).credential;}
@@ -17,22 +24,37 @@ async function issue(subject='synthetic-A'){
  return {...issued,header,headers:{Authorization:header,'X-Verory-Account-Session':issued.sessionToken,'X-Verory-Firebase-Token':subject,'Content-Type':'application/json'}};
 }
 const count=(file:string,table:string,a:string)=>{const db=new Database(join(root,file),{readonly:true});try{return (db.prepare(`SELECT COUNT(*) n FROM ${table} WHERE account_id=?`).get(a) as any).n;}finally{db.close();}};
-const executor=(erase=jest.fn(async()=>{}),preflight:()=>void=jest.fn())=>({erase,preflight,worker:new AccountDeletionExecutor({reports,requests,accounts,participation,results,allowances:ledger,subscriptions,identity:{erase},executionAuthorized:true,assertExternalDeletionAndRetentionReady:preflight})});
+const executor=(erase=jest.fn(async()=>{}),preflight:()=>void=jest.fn())=>{
+ const external={preflight:jest.fn((input:{requestId:string;accountId:string;sourceDigest:string})=>{
+  preflight();let evidence=approved.get(input.requestId);if(!evidence){
+   const transactions=[ledger,creditPacks,subscriptions].flatMap(s=>s.deletionInventory(input.accountId).transactions);
+   evidence={...input,operatorApprovalSha256:'a'.repeat(64),legalApprovalSha256:'b'.repeat(64),pendingObligations:0,
+    externalProofs:DELETION_EXTERNAL_SCOPES.map(scope=>({scope,disposition:'not-present' as const,artifactSha256:'c'.repeat(64),approvalSha256:'d'.repeat(64),checkedAtMs:now})),
+    closures:transactions.flatMap(t=>(['contract','payment_supply','withdrawal','complaint'] as const).map(category=>({source:t.source,id:t.id,category,
+     disposition:'retain' as const,occurredAtMs:now,retentionStartAtMs:now,policyApprovalSha256:'e'.repeat(64),closureEvidenceSha256:'f'.repeat(64)})))};
+   approved.set(input.requestId,evidence);
+  }return evidence;
+ }),verify:jest.fn((input:{requestId:string;accountId:string;sourceDigest:string})=>({...input,externalProofs:approved.get(input.requestId)!.externalProofs}))};
+ const writer={assertHeld:jest.fn(()=>{})};
+ return {erase,preflight,external,writer,worker:new AccountDeletionExecutor({reports,requests,accounts,participation,results,allowances:ledger,creditPacks,subscriptions,identity:{erase},executionAuthorized:true,
+  evidence:new AccountDeletionEvidence(retention,()=>now),external,exclusiveWriterLease:writer})};
+};
 beforeEach(()=>{
  root=mkdtempSync(join(tmpdir(),'verory-deletion-'));now=Date.parse('2026-10-17T02:00:00Z');
+ approved=new Map();retention=new SqliteStatutoryRetention(join(root,'legal-records.sqlite'),root,Buffer.alloc(32,81),()=>now);creditPacks=new SqliteCreditPackLedger(join(root,'credit-packs.sqlite'),root,Buffer.alloc(32,82),()=>now);
  reports=new SqliteAiReports(join(root,'ai-reports.sqlite'),root,Buffer.alloc(32,79),86400000,()=>now);
  beta=new BetaStore(join(root,'gateway.sqlite'),()=>new Date(now));accounts=new SqliteAccountStore(join(root,'accounts.sqlite'),root,()=>now);
  participation=new SqliteAccountServiceParticipation(join(root,'account-service.sqlite'),root,()=>now);results=new SqliteAccountAiResults(join(root,'account-ai.sqlite'),root,Buffer.alloc(32,17),1000,()=>now);
  ledger=new SqliteAllowanceLedger(join(root,'allowances.sqlite'),root,()=>now);subscriptions=new SqliteSubscriptionStore(join(root,'subscriptions.sqlite'),root,Buffer.alloc(32,21));requests=new SqliteAccountDeletionRequests(join(root,'account-deletions.sqlite'),root,()=>now);
  service=new AccountSessionService(accounts,{verify:async token=>{if(!token.startsWith('synthetic-'))throw Error('SYNTHETIC_INVALID');return sdkIdentity(token);}},header=>beta.accountInstallProof(header),()=>now);
 });
-afterEach(async()=>{if(server){server.closeAllConnections();await new Promise<void>(done=>server!.close(()=>done()));server=undefined;}reports.close();requests.close();subscriptions.close();ledger.close();results.close();participation.close();accounts.close();beta.close();if(!root.startsWith(resolve(tmpdir())+sep))throw Error('UNSAFE_TEST_CLEANUP');rmSync(root,{recursive:true,force:true});});
+afterEach(async()=>{if(server){server.closeAllConnections();await new Promise<void>(done=>server!.close(()=>done()));server=undefined;}retention.close();creditPacks.close();reports.close();requests.close();subscriptions.close();ledger.close();results.close();participation.close();accounts.close();beta.close();if(!root.startsWith(resolve(tmpdir())+sep))throw Error('UNSAFE_TEST_CLEANUP');rmSync(root,{recursive:true,force:true});});
 async function start(mount=true){const safety=mockSafetyConfig(beta.path);safety.requestsPerMinute=100;server=createGatewayServer({upstreamMode:'mock',store:beta,safety,accountSessions:service,...(mount?{accountDeletions:requests}:{}),onLog:()=>{}});base=await listenLocalHttp(server);}
-function seed(p:any){const a=p.account.identity.accountId;participation.accept(p,ACCOUNT_SERVICE_VERSION,true,{band:'19_plus',guardianPermission:false});ledger.enroll(p);results.claim(a,'synthetic-job','synthetic-session','answer_generation','answer_generation','f'.repeat(64));results.retain(a,'synthetic-job','answer_generation',{answer:'SYNTHETIC_PRIVATE_RESULT'});}
+function seed(p:any){const a=p.account.identity.accountId;participation.accept(p,ACCOUNT_SERVICE_VERSION,true,{band:'19_plus',guardianPermission:false});ledger.enroll(p);ledger.reserve(p,'synthetic-job','f'.repeat(64));results.claim(a,'synthetic-job','synthetic-session','answer_generation','answer_generation','f'.repeat(64));const r=results.retain(a,'synthetic-job','answer_generation',finalOutput);ledger.complete(p,'synthetic-job',r.resultId,r.sha256);results.markSettlementApplied(a,'synthetic-job','committed');}
 test('request is persistent and idempotent, scoped to the verified owner, and does not delete anything or grant credits',async()=>{
  const a=await issue(),b=await issue('synthetic-B');seed(a.principal);seed(b.principal);
  const first=requests.request(a.principal);expect(first.status).toBe('requested');expect(requests.request(a.principal)).toEqual(first);expect(requests.status(b.principal)).toBeNull();
- expect(accounts.deletionIdentity(a.principal.account.identity.accountId)?.subject).toBe('synthetic-A');expect(ledger.status(a.principal).remaining).toBe(3);
+ expect(accounts.deletionIdentity(a.principal.account.identity.accountId)?.subject).toBe('synthetic-A');expect(ledger.status(a.principal).remaining).toBe(2);
  requests.close();requests=new SqliteAccountDeletionRequests(join(root,'account-deletions.sqlite'),root,()=>now);expect(requests.status(a.principal)).toEqual(first);
  const db=new Database(join(root,'account-deletions.sqlite'),{readonly:true});try{expect(JSON.stringify(db.prepare('SELECT * FROM account_deletion_requests').all())).not.toMatch(/synthetic-A|SYNTHETIC_PRIVATE_RESULT|securetoken|Bearer|@|id_token/);}finally{db.close();}
 });
@@ -59,7 +81,7 @@ test('explicit fulfillment deletes provider/account/AI/service/free-usage data a
  const aid=a.principal.account.identity.accountId,bid=b.principal.account.identity.accountId;
  for(const [file,table] of [['accounts.sqlite','accounts'],['accounts.sqlite','account_sessions'],['account-ai.sqlite','ai_flows'],['account-ai.sqlite','ai_stages'],['account-service.sqlite','account_service_acceptance'],['allowances.sqlite','allowance_accounts']])expect(count(file,table,aid)).toBe(0);
  expect(count('accounts.sqlite','accounts',bid)).toBe(1);expect((await service.authenticate(b.header,b.sessionToken,'synthetic-B')).principal.account.identity.accountId).toBe(bid);
- expect(results.recover(bid,'synthetic-job','answer_generation').output).toEqual({answer:'SYNTHETIC_PRIVATE_RESULT'});expect(readFileSync(local).toString()).toBe('SYNTHETIC_LOCAL_ORIGINAL');
+ expect(results.recover(bid,'synthetic-job','answer_generation').output).toEqual(finalOutput);expect(readFileSync(local).toString()).toBe('SYNTHETIC_LOCAL_ORIGINAL');
  expect(await worker.process(request.requestId)).toEqual(done);expect(erase).toHaveBeenCalledTimes(1);
 });
 test('provider failure never reports completion and resumes with the original owner request',async()=>{
@@ -76,7 +98,7 @@ test('payment records or unresolved external retention stop fulfillment before p
  const a=await issue();seed(a.principal);const r=requests.request(a.principal),{worker,erase}=executor(jest.fn(async()=>{}),()=>{throw Error('EXTERNAL_RETENTION_UNCONFIRMED');});
  await expect(worker.process(r.requestId)).rejects.toThrow('EXTERNAL_RETENTION_UNCONFIRMED');expect(erase).not.toHaveBeenCalled();expect((await service.authenticate(a.header,a.sessionToken,'synthetic-A')).principal).toBeDefined();
  ledger.reconcilePaid(a.principal,{purchaseRef:'play_'+'a'.repeat(64),productId:'fixture',basePlanId:'monthly',state:'active',expiresAtMs:now+100000,verifiedAtMs:now,eligible:true,acknowledgementPending:false},'fixture-period');
- const paid=executor();await expect(paid.worker.process(r.requestId)).rejects.toThrow('ACCOUNT_DELETION_RETENTION_REVIEW_REQUIRED');expect(paid.erase).not.toHaveBeenCalled();expect(ledger.status(a.principal).plan).toBe('paid');expect(requests.status(a.principal)?.status).toBe('requested');
+ const paid=executor();await expect(paid.worker.process(r.requestId)).rejects.toThrow('ACCOUNT_DELETION_UNRESOLVED_BILLING');expect(paid.erase).not.toHaveBeenCalled();expect(ledger.status(a.principal).plan).toBe('paid');expect(requests.status(a.principal)?.status).toBe('requested');
 });
 test('a deletion fence blocks only deleted identity, including a stale verified exchange from another connection',async()=>{
  const a=await issue(),b=await issue('synthetic-B'),r=requests.request(a.principal),newInstall=install(),proof=beta.accountInstallProof('Bearer '+newInstall),nonce='areq_'+randomUUID();
@@ -120,6 +142,96 @@ test('a busy WAL reader is not cancelled; fulfillment stays pending and resumes 
   await expect(worker.process(r.requestId)).rejects.toThrow('ACCOUNT_DELETION_STORAGE_PENDING');expect(requests.status(a.principal)?.status).toBe('requested');
   expect((reader.prepare('SELECT COUNT(*) n FROM ai_stages WHERE account_id=?').get(b.principal.account.identity.accountId) as any).n).toBe(1);
   reader.exec('COMMIT');expect((await worker.process(r.requestId)).status).toBe('completed');expect(erase).toHaveBeenCalledTimes(1);
-  expect(results.recover(b.principal.account.identity.accountId,'synthetic-job','answer_generation').output).toEqual({answer:'SYNTHETIC_PRIVATE_RESULT'});
+  expect(results.recover(b.principal.account.identity.accountId,'synthetic-job','answer_generation').output).toEqual(finalOutput);
  }finally{if(reader.inTransaction)reader.exec('ROLLBACK');reader.close();}
 },20000);
+
+const paidToken='synthetic-paid-erasure-token';
+function seedClosedPaid(p:any){
+ creditPacks.enroll(p);creditPacks.grant(p,paidToken,CREDIT_PACKS[0].productId,JSON.stringify({version:CREDIT_PACK_TERMS_VERSION,terms:CREDIT_PACK_TERMS,
+  productId:CREDIT_PACKS[0].productId,credits:5,catalogPriceKrw:2900,orderId:'GPA.0000-0000-0000-00000',purchaseCompletionTime:new Date(now).toISOString(),recordedAtMs:now}));
+ creditPacks.consumed(purchaseReference(paidToken));
+ for(let i=0;i<8;i++){creditPacks.reserve(p,'paid-job-'+i,'a'.repeat(64));creditPacks.complete(p,'paid-job-'+i,'res_'+i.toString(16).padStart(32,'0'),'b'.repeat(64));}
+ creditPacks.discoverPurchase(paidToken);creditPacks.recordRecovery(purchaseReference(paidToken),'purchased','PURCHASED');
+}
+test('closed paid owner completes with separately readable minimal legal records and permanent replay denial',async()=>{
+ const a=await issue(),b=await issue('synthetic-B');seed(a.principal);seed(b.principal);seedClosedPaid(a.principal);
+ const aid=a.principal.account.identity.accountId,bid=b.principal.account.identity.accountId,other=accounts.deletionInventory(bid),r=requests.request(a.principal),x=executor();
+ expect((await x.worker.process(r.requestId)).status).toBe('completed');const journal=requests.executionJournal(r.requestId)!;
+ expect(journal.manifest.retained).toHaveLength(4);expect(journal.steps.verified).toBe('done');
+ for(const item of journal.manifest.retained){const record=retention.readForAccount(aid,item.id)!;expect(record.document).toContain('GPA.0000-0000-0000-00000');expect(record.document).not.toMatch(/synthetic-A|synthetic-paid-erasure-token|SYNTHETIC_PRIVATE_RESULT|securetoken|session/);}
+ expect(accounts.deletionInventory(bid)).toEqual(other);expect(creditPacks.deletionInventory(aid).rowCount).toBe(0);
+ expect(creditPacks.purchaseBlocked(purchaseReference(paidToken))).toBe(true);creditPacks.discoverPurchase(paidToken);expect(creditPacks.recoveryDiagnostics()).toEqual([]);
+ expect(JSON.stringify(journal)).not.toMatch(/synthetic-A|SYNTHETIC_PRIVATE_RESULT|synthetic-paid-erasure-token/);
+});
+
+test.each(['archive','fence','identity-ack','reports','results','participation','allowances','credit-packs','subscriptions','accounts','external','complete'] as const)('paid deletion resumes after the %s boundary, including committed changes before lost acknowledgement',async boundary=>{
+ const a=await issue();seed(a.principal);seedClosedPaid(a.principal);const aid=a.principal.account.identity.accountId,r=requests.request(a.principal),x=executor();
+ const failAfter=(object:any,method:string)=>{const original=object[method].bind(object);return jest.spyOn(object,method).mockImplementationOnce((...args:any[])=>{original(...args);throw Error('SYNTHETIC_CRASH');});};
+ let spy:jest.SpyInstance|undefined;
+ if(boundary==='archive')spy=failAfter(requests,'prepareExecution');
+ else if(boundary==='fence')spy=failAfter(accounts,'revokeAccount');
+ else if(boundary==='identity-ack')x.erase.mockRejectedValueOnce(Error('SYNTHETIC_CRASH'));
+ else if(boundary==='reports')spy=failAfter(reports,'deleteAccount');
+ else if(boundary==='results')spy=failAfter(results,'deleteAccount');
+ else if(boundary==='participation')spy=failAfter(participation,'deleteAccount');
+ else if(boundary==='allowances')spy=failAfter(ledger,'eraseRetainedAccount');
+ else if(boundary==='credit-packs')spy=failAfter(creditPacks,'eraseRetainedAccount');
+ else if(boundary==='subscriptions')spy=failAfter(subscriptions,'eraseRetainedAccount');
+ else if(boundary==='accounts')spy=failAfter(accounts,'deleteAccountData');
+ else if(boundary==='external')x.external.verify.mockImplementationOnce(()=>{throw Error('SYNTHETIC_CRASH');});
+ else spy=jest.spyOn(requests,'complete').mockImplementationOnce(()=>{throw Error('SYNTHETIC_CRASH');});
+ await expect(x.worker.process(r.requestId)).rejects.toThrow('SYNTHETIC_CRASH');spy?.mockRestore();expect(requests.status(a.principal)?.status).toBe('requested');
+ requests.close();requests=new SqliteAccountDeletionRequests(join(root,'account-deletions.sqlite'),root,()=>now);
+ const retry=executor(x.erase);expect((await retry.worker.process(r.requestId)).status).toBe('completed');expect(accounts.deletionInventory(aid).count).toBe(0);
+ expect((x.erase.mock.calls as unknown[][]).every(call=>JSON.stringify(call[0])===JSON.stringify({issuer:'https://securetoken.google.com/verory',subject:'synthetic-A'}))).toBe(true);
+ expect(x.erase).toHaveBeenCalledTimes(boundary==='identity-ack'?2:1);
+});
+
+test.each(['pending-ai','writer','backup','source-change','retention-tamper'] as const)('%s blocks irreversible deletion and never completes',async problem=>{
+ const a=await issue();seed(a.principal);seedClosedPaid(a.principal);const aid=a.principal.account.identity.accountId,r=requests.request(a.principal),x=executor();
+ if(problem==='pending-ai')results.observeJob(aid,'still-pending');
+ if(problem==='writer')x.writer.assertHeld.mockImplementation(()=>{throw Error('WRITER_STILL_ACTIVE');});
+ if(problem==='backup'){const original=x.external.preflight.getMockImplementation()!;x.external.preflight.mockImplementation(input=>{const evidence=original(input);return {...evidence,externalProofs:evidence.externalProofs.filter(p=>p.scope!=='backups-snapshots')};});}
+ if(problem==='source-change'){const original=x.external.preflight.getMockImplementation()!;x.external.preflight.mockImplementation(input=>{const e=original(input);creditPacks.invalidateAccount(aid);return e;});}
+ if(problem==='retention-tamper'){const original=retention.readForAccount.bind(retention);jest.spyOn(retention,'readForAccount').mockImplementation((account,id)=>{const found=original(account,id);return found?{...found,document:'TAMPERED'}:found;});}
+ await expect(x.worker.process(r.requestId)).rejects.toThrow();expect(x.erase).not.toHaveBeenCalled();expect(accounts.isAccountActive(aid)).toBe(true);expect(creditPacks.hasPaidRecords(aid)).toBe(true);expect(requests.status(a.principal)?.status).toBe('requested');
+});
+
+test('original UID binding and lease remain fenced after archive/restart and a timed-out provider',async()=>{
+ const a=await issue(),r=requests.request(a.principal),x=executor();x.erase.mockImplementationOnce(async()=>{now+=60001;});
+ await expect(x.worker.process(r.requestId)).rejects.toThrow('DELETION_LEASE_CHANGED');
+ const db=new Database(join(root,'accounts.sqlite'));try{db.prepare('UPDATE accounts SET subject=? WHERE account_id=?').run('synthetic-DIFFERENT',a.principal.account.identity.accountId);}finally{db.close();}
+ await expect(executor(x.erase).worker.process(r.requestId)).rejects.toThrow('ACCOUNT_DELETION_IDENTITY_CHANGED');expect(x.erase).toHaveBeenCalledTimes(1);
+});
+
+test('deletion request schema v1 is upgraded additively, preserving pending owner and request',async()=>{
+ const a=await issue(),r=requests.request(a.principal);requests.close();const db=new Database(join(root,'account-deletions.sqlite'));db.exec('DROP TABLE account_deletion_journal');db.pragma('user_version=1');db.close();
+ requests=new SqliteAccountDeletionRequests(join(root,'account-deletions.sqlite'),root,()=>now);expect(requests.status(a.principal)).toEqual(r);expect((await executor().worker.process(r.requestId)).status).toBe('completed');
+});
+
+test.each(['missing','released','different-receipt'] as const)('a %s ledger entry cannot pass an applied AI journal from a different DB restore point',async variant=>{
+ const a=await issue();seed(a.principal);const aid=a.principal.account.identity.accountId,r=requests.request(a.principal),x=executor();
+ const db=new Database(join(root,'allowances.sqlite'));try{
+  if(variant==='missing')db.prepare('DELETE FROM allowance_jobs WHERE account_id=?').run(aid);
+  else if(variant==='released')db.prepare("UPDATE allowance_jobs SET state='released',result_id=NULL,result_sha256=NULL WHERE account_id=?").run(aid);
+  else db.prepare('UPDATE allowance_jobs SET result_sha256=? WHERE account_id=?').run('e'.repeat(64),aid);
+ }finally{db.close();}
+ await expect(x.worker.process(r.requestId)).rejects.toThrow('ACCOUNT_DELETION_SETTLEMENT_CONFLICT');expect(x.erase).not.toHaveBeenCalled();expect(accounts.isAccountActive(aid)).toBe(true);
+});
+
+test('a restored account is fenced again and a missing replay tombstone prevents final completion',async()=>{
+ const a=await issue();seedClosedPaid(a.principal);const aid=a.principal.account.identity.accountId,r=requests.request(a.principal),x=executor();
+ x.erase.mockRejectedValueOnce(Error('SYNTHETIC_ACK_LOST'));await expect(x.worker.process(r.requestId)).rejects.toThrow('SYNTHETIC_ACK_LOST');
+ const accountDb=new Database(join(root,'accounts.sqlite'));try{accountDb.prepare('UPDATE accounts SET disabled_at_ms=NULL WHERE account_id=?').run(aid);accountDb.prepare('UPDATE account_sessions SET revoked_at_ms=NULL WHERE account_id=?').run(aid);}finally{accountDb.close();}
+ const retry=executor(jest.fn(async()=>{expect(accounts.isAccountActive(aid)).toBe(false);}));
+ const verify=retry.external.verify.getMockImplementation()!;retry.external.verify.mockImplementation(input=>{
+  const db=new Database(join(root,'credit-packs.sqlite'));try{db.prepare('DELETE FROM credit_revocations WHERE purchase_ref=?').run(purchaseReference(paidToken));}finally{db.close();}return verify(input);
+ });
+ await expect(retry.worker.process(r.requestId)).rejects.toThrow('ACCOUNT_DELETION_REPLAY_GUARD_PENDING');expect(requests.status(a.principal)?.status).toBe('requested');expect(accounts.deletionInventory(aid).count).toBe(0);
+});
+
+test('complete cannot bypass durable stage and final external verification receipts',async()=>{
+ const a=await issue(),r=requests.request(a.principal),ticket=requests.claim(r.requestId);if('receipt' in ticket)throw Error();
+ requests.identityDeleted(r.requestId,ticket.lease);expect(()=>requests.complete(r.requestId,ticket.lease)).toThrow('DELETION_VERIFICATION_PENDING');expect(requests.status(a.principal)?.status).toBe('processing');
+});

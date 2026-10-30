@@ -1,10 +1,12 @@
 import {checkpointPrivateStore} from '../accounts/privateStoreCleanup';
 import Database from 'better-sqlite3';
+import {createHash} from 'crypto';
 import { lstatSync, realpathSync } from 'fs';
 import { basename, dirname, isAbsolute, parse, resolve } from 'path';
 import { freeAllowancePeriod, AllowanceView } from '../../commerce/billing/allowancePolicy';
 import type { BillingPrincipal } from './subscriptionService';
 import type { SubscriptionView } from '../../commerce/billing/contracts';
+import type {BillingDeletionInventory} from './creditPackLedger';
 
 const APP_ID=0x56414c59;
 const SQL={
@@ -22,6 +24,7 @@ const REVOCATIONS='CREATE TABLE allowance_revocations (purchase_ref TEXT NOT NUL
 type Period={account_id:string;period_id:string;plan:'free'|'paid';total:number;available:number;starts_at:number;expires_at:number;purchase_ref:string|null;verified_at:number|null;eligible:number};
 type Job={account_id:string;job_id:string;period_id:string;fingerprint:string;revision:number;state:'reserved'|'committed'|'released';result_id:string|null;result_sha256:string|null};
 const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_:-]{1,160}$/.test(v);
+const deletionHash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 /** Local integration candidate only. Not mounted by runGateway; explicit account AI factories use it.
  * All principal/snapshot inputs belong to the verified SERVER authority, not request JSON.
  * One host/local disk. No learning/beta/commerce database is opened or migrated. */
@@ -208,6 +211,40 @@ export class SqliteAllowanceLedger {
     this.db.prepare('UPDATE allowance_periods SET available=MIN(total,available+1) WHERE account_id=? AND period_id=?').run(account,job.period_id);
   }).immediate();}
   hasPaidRecords(accountId:string){if(!id(accountId))throw Error('ACCOUNT_REQUIRED');return !!this.db.prepare('SELECT 1 FROM allowance_periods WHERE account_id=? AND purchase_ref IS NOT NULL LIMIT 1').get(accountId);}
+  /** Source evidence only. Expiry is not a legal closure date; the coordinator
+   * requires independent closure/retention proof before permitting erasure. */
+  deletionInventory(accountId:string):BillingDeletionInventory {
+    if(!id(accountId))throw Error('ACCOUNT_REQUIRED');
+    return this.db.transaction(():BillingDeletionInventory=>{
+      const accounts=this.db.prepare('SELECT * FROM allowance_accounts WHERE account_id=?').all(accountId);
+      const periods=this.db.prepare('SELECT * FROM allowance_periods WHERE account_id=? ORDER BY period_id').all(accountId) as Period[];
+      const jobs=this.db.prepare('SELECT * FROM allowance_jobs WHERE account_id=? ORDER BY job_id').all(accountId) as Job[];
+      const revocations=this.db.prepare('SELECT * FROM allowance_revocations WHERE purchase_ref IN(SELECT purchase_ref FROM allowance_periods WHERE account_id=?) ORDER BY purchase_ref,period_id').all(accountId);
+      const groups=[['allowance_accounts',accounts],['allowance_periods',periods],['allowance_paid_periods',periods.filter(p=>p.purchase_ref!==null)],['allowance_jobs',jobs],['allowance_revocations',revocations]] as const;
+      const scopes=groups.map(([scope,rows])=>({scope,count:rows.length,digest:deletionHash(rows)}));
+      const blockers:string[]=[];
+      if(jobs.some(j=>j.state==='reserved'))blockers.push('ALLOWANCE_JOBS_PENDING');
+      if(periods.some(p=>p.purchase_ref!==null&&p.expires_at>this.time()))blockers.push('ALLOWANCE_PAID_PERIOD_UNRESOLVED');
+      const transactions=periods.filter(p=>p.purchase_ref!==null).map(p=>({source:'allowance_periods',id:deletionHash(['allowance_periods',p.purchase_ref,p.period_id]),purchaseRef:p.purchase_ref!,
+        document:JSON.stringify({purchaseRef:p.purchase_ref,periodId:p.period_id,total:p.total,available:p.available,startsAtMs:p.starts_at,expiresAtMs:p.expires_at,
+          verifiedAtMs:p.verified_at,revoked:this.purchaseBlocked(p.purchase_ref!,p.period_id),committedUses:jobs.filter(j=>j.period_id===p.period_id&&j.state==='committed').length})}));
+      return {scope:'allowances',digest:deletionHash(scopes),rowCount:accounts.length+periods.length+jobs.length,scopes,blockers,transactions};
+    }).immediate();
+  }
+  eraseRetainedAccount(accountId:string,expectedDigest:string){
+    if(!id(accountId)||!/^[a-f0-9]{64}$/.test(expectedDigest))throw Error('ACCOUNT_DELETION_INVENTORY_INVALID');
+    this.db.transaction(()=>{
+      const inventory=this.deletionInventory(accountId);if(inventory.rowCount===0)return;
+      if(inventory.digest!==expectedDigest)throw Error('ACCOUNT_DELETION_SOURCE_CHANGED');
+      if(inventory.blockers.length)throw Error('ACCOUNT_DELETION_UNRESOLVED_BILLING');
+      const refs=this.db.prepare('SELECT DISTINCT purchase_ref FROM allowance_periods WHERE account_id=? AND purchase_ref IS NOT NULL').all(accountId) as {purchase_ref:string}[];
+      // Keep a token-only replay denial independently of erased account/period rows.
+      for(const row of refs)this.db.prepare("INSERT OR IGNORE INTO allowance_revocations VALUES(?,'*')").run(row.purchase_ref);
+      this.db.prepare('DELETE FROM allowance_jobs WHERE account_id=?').run(accountId);
+      this.db.prepare('DELETE FROM allowance_periods WHERE account_id=?').run(accountId);
+      this.db.prepare('DELETE FROM allowance_accounts WHERE account_id=?').run(accountId);
+    }).immediate();checkpointPrivateStore(this.db);
+  }
   deleteFreeAccount(accountId:string){
     if(!id(accountId))throw Error('ACCOUNT_REQUIRED');
     this.db.transaction(()=>{
