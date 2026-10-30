@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-30 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **PASS (오프라인 출시후보 검증만)**
 - **Codex 권장 모델: GPT-6 Astra / High** — 이미 구현된 경로의 정확한 패키징/검증과 출시 차단 조건 판별. 복잡한 결제·개인정보 설계 변경이 필요하면 그 작업은 중단하고 Ultra 검토 대상으로 보고.
 - 모델 필수 여부: 권장(실사용 모델·추론 수준 추정 금지).
 - 저장소: `guinevere-dk/just-speak`
@@ -66,3 +66,15 @@ E. **출시 판단의 강제 조건**
 
 ## ChatGPT 검토
 미검토. Codex의 실제 결과보고·코드 diff·오프라인 아티팩트 검증을 독립 검토한 뒤 PASS/REWORK를 기록한다.
+
+
+## ChatGPT 최종 검토 — 2026-10-31
+
+- **판정: PASS (로컬/오프라인 서버 출시후보·계약 테스트 검증에 한함)**. 실제 Render 운영 배포·Play 게시·실결제/유료 AI/계정 삭제·법적 승인·실서비스 GO 아님. `PRODUCTION_GO=false` 유지.
+- 검토 구현 커밋: `fae7fe967bece0849418ce312405009ae098480f`; 결과보고 커밋: `ebfa18f459e6a2102a70a822084ee7d8682e7cde`.
+- 생성 아티팩트: `be9617c67a6a6f9f91c4cca4b7c9f6253296190579930ccb6dbe9750eb28a10a` (`dist/account-verification/...`, Git 제외/배포 안 됨); `sourceRevision` 구현 SHA와 일치. 160개 payload 파일(artifact.json 포함), emitted JS 상대 require 275개 검증 보고.
+- 소스 감사: `scripts/testReleaseArtifact.cjs`가 동일 빌드를 반복해 바이트/manifest 해시·원본 소스 hash·의존성/상대 참조를 대조하고, 8개 기존 합성 통합 테스트를 `tests/helpers/releaseArtifactResolver.cjs`로 실제 emitted JS에 연결한다. 서버 모듈이 없으면 원래 TypeScript로 자동 대체하지 않으며 실패한다. TASK-001 구매 RTDN/consume, TASK-002 AI 정산/TTL, TASK-003 삭제 executor 및 보존 코드의 패키징/합성 런타임 경로를 확인. 삭제 executor는 실제 자동 실행기에 등록되지 않음; 운영 정산 CLI도 패키지 밖.
+- 증거 교차계산: `coordination/reports/TASK-005-ARTIFACT.json`의 8 suites **182 PASS/0 FAIL** 및 Windows x64 Node **24.15.0** check; `TASK-005-TESTS.json` 고유 **253 파일, 2,884 PASS/0 FAIL/2 온라인 SKIP**을 확인. 182는 기존 검사 재실행이므로 2,884에 더하지 않음. TypeScript/workspace/Expo offline check는 Codex 실행 보고에 근거하며 ChatGPT가 로컬에서 재실행한 것은 아님.
+- **P0 출시 차단**: Alpha 86/87 번들 안내와 최신 `privacyPolicy.ts`·`accountDeletion.ts` 문구 불일치(자동결제 없는 횟수권, 미사용 잔액, 연령/보호자 결제 제한, 삭제 접수와 완료 구분), 2026-10-19 시행일 상수 및 적법 고지 검토 필요. Play/Render **현재 상태**는 미조회이며 10/26~27의 옛 기록을 현재 승인으로 치지 않음. 목표 Linux/Node24.22.1·native sqlite/credentials/PubSub/Publisher/AI/실기기·독립 백업/삭제 운영 워크플로 미검증.
+- **P1**: AI 단가/costPricing snapshot이 2026-10-12 만료; 최신 가격 검증 전 실청구 비용 감시로 해석 금지. 관리자 CLI 실행 경로·보류 정산 및 경보 운영 미확정.
+- 다음 TASK-006: **정책/결제 문구 차이 해결과 Android Alpha 차기 내부 후보 검증**. 브랜치 오프라인 QA/로컬 아티팩트까지만. 실제 Play/Render/Firebase 배포, 실결제/유료 AI/개인 파일/고객 삭제는 별도 명시적 승인 필요.
