@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-31 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **PASS (로컬 문구/JS/Hermes 검증만)**
 - 권장 모델: **GPT-6 Astra / High** (한정된 Android/client 문구·버전·기존 빌드 절차의 QA; 고위험 계정/결제 서버 재설계 필요 시 REWORK/BLOCKED 보고 후 별도 Ultra 검토)
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`
 - 선행 기준: TASK-005 ChatGPT PASS 기록 `4ff4ba50463bed24ddf32d1381f380484222acab` (이후 CURRENT 갱신은 정상).
@@ -51,3 +51,14 @@ Render/Play/Firebase/Cloudflare 운영 변경·배포/업로드, Alpha 게시/�
 
 ## ChatGPT 검토
 미검토. Codex의 실제 코드 diff/Android 후보·문구 매트릭스 및 검증 결과를 보고 PASS 또는 REWORK 결정.
+
+
+## ChatGPT 최종 검토 — 2026-10-31
+
+- **판정: PASS — 앱 번들 안내 정합성 수정·JS/Hermes 로컬 검증 범위에 한함.** Android native 빌드/AAB/서명/실화면/Play 업로드는 **미완료**, 실제 공개 출시·유료 결제·운영 반영은 **NO-GO**.
+- 검토 구현: `99b0dc8b6b9c7e3066240760d3b36167cd9d56ca`. 결과보고: `f35324a3d7579e7552f34d1fefd81683a9748b42`. 지시서 대비 실제 diff: 7개 파일(앱·Gradle·appVersion 1.1.9/88, `aiDataDisclosure` 문구+VERSION=5, 관련 테스트 3개). 계정/결제/AI 서버·법정 기간·기존 출시 87 소스와 서명 설정은 변경하지 않음.
+- 소스 확인: 이전 Alpha 86/87 안내와 현재 번들/remote가 다르다는 원인을 `TASK-006-COPY-MATRIX.md`로 분리하고, 새 bundled AI 처리 안내는 횟수권 구매·소모·환불 vs 이전 구독, 만 16~18세 이용 허락의 본인 진술 vs 유료 구매 보호자 동의를 구분한다. 기존 안내 확인은 버전4에서 5로 정확히 갱신하며 취소/Back/계정별 중복 전송 차단 규칙 유지. 현재 법률적 동의/고지 적법성을 별도로 인정한 것은 아님.
+- 증거 교차 계산: `TASK-006-TESTS.json`의 **253개 고유 테스트 파일, 2,888 PASS / 0 FAIL / 온라인 2 SKIP**, 252 통과 suite + 온라인 단독 suite 검증. Windows 3221226505로 중단된 12파일 개별 재실행, `inlineDisclosureUi`의 초기 assertion 실패는 수정 후 단독 검증으로 **교체**됐으며 중복 가산 안 됨. 전체 단일 프로세스 한 번의 PASS를 주장하지 않는다. `TASK-006-BUNDLE.json`: 1.1.9(88) Android production JS 2,493,840 bytes/해시, Hermes 3,531,125 bytes/해시, 11개 번들 정책/UI source-map 근거 확인. ChatGPT는 컴파일을 별도 직접 실행하지 않았으며 Codex의 검증 기록·소스/JSON 대조에 근거.
+- **정확한 미완료 경계:** `compileDebugKotlin --offline`은 `FIREBASE_CLIENT_CONFIG_INVALID`로 **실패**. AAB/APK·서명/최종 certificate/package/arm64/permissions 바이너리·기기 스크린샷은 **생성·검증되지 않음**. 비밀 Firebase 입력 없이 실제 Play용 유료 검증 클라이언트를 만든 척하지 않음. `docs/releases/1.1.9-88-candidate.json` 미생성은 지시서에 부합.
+- **P0 정책/출시 게이트**: `PRIVACY_POLICY_DATE=2026-10-19`를 이번 수정 시행일로 소급 확정하지 않음. 운영/법률 승인·기존 사용자 고지 방식·Alpha 실제 최댓값/버전 충돌·Render remote 정책, 실기기 가독성·서명·AAB/Play/결제/RTDN/AI·유료 계정 삭제/독립 백업은 미확인. **PRODUCTION_GO=false**.
+- **다음 TASK-007**: 승인된 개인 인증정보를 읽거나 꾸미지 않고, 기존 별도 `devLocal` Android 개발 변형을 통해 **Firebase 입력 없이 통과 가능한 안전한 네이티브 QA 경로를 조사·검증**하고, 가능한 경우 기존 QA 에뮬레이터에서 1.1.9(88) 안내의 실제 픽셀·터치·Back 시각 검증. 실제 Play 업로드용 내부 서명 AAB는 별도 정확한 Firebase 클라이언트 입력·실제 Play 버전/법률 승인이 갖춰지기 전까지 생성/배포 승인하지 않음.
