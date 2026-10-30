@@ -3,7 +3,7 @@
 - 작성자: ChatGPT
 - 작성일: 2026-10-30 (Asia/Seoul)
 - 상태: **REWORK**
-- **Codex 권장 모델: GPT-6 Astra / High** (이번은 범위를 제한한 로컬 검증·운영 도구; Ultra가 필요하면 변경 이유 기록)
+- **Codex 권장 모델: GPT-6 Astra / Ultra (REWORK)** — 교차 DB 복원·환불/삭제 안전 경계에서 누락된 복합 회귀를 보완하기 위해 상향
 - 모델 필수 여부: 권장. 실제 모델/추론 수준을 독립 확인할 수 없으면 사실대로 기록.
 - 대상 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 선행 PASS: TASK-001 구매 복구, TASK-002 AI 예약 정산, TASK-003 유료 계정 삭제 **모두 로컬·합성 검증만 PASS**.
