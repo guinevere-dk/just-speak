@@ -52,3 +52,13 @@
 
 ## ChatGPT 검토 및 REWORK
 미검토. Codex 완료 보고 이후 실제 커밋 diff와 결과를 다시 검토한다.
+
+
+## ChatGPT 최종 검토 — 2026-10-30
+
+- **판정: PASS (로컬 소스/합성 통합·분할 회귀 검사 범위)**. 공개 출시나 운영 배포 승인이 아님.
+- 검토 구현: `43210e72c77f15c19c1ce08393bd6d016127d7b0`, 결과 보고: `b3362fc`.
+- 코드 확인: `account-ai.sqlite` v1/v2→v3 추가형 스키마, 결과와 commit intent의 단일 DB transaction, 결과 DB decision→credit/legacy 원장 terminal settle→applied의 중단 후 반복 수렴, 24시간 이상 불확실 요청을 무기한 보류하지 않는 release fence, 기존 성공 영수증 보존, 경합/재전송 후 새 dispatch 차단, startup/60초 작업, 비식별 진단 및 승인 operator CLI.
+- 검사 근거: TypeScript PASS; 분할 결과 JSON의 246개 고유 파일에서 245개 PASS+온라인 전용 1개(3 PASS·2 SKIP), 합계 **2,734 PASS / 0 FAIL / 온라인 2 SKIP** 교차 계산. Windows 비정상 종료한 12개 묶음의 각 파일은 개별 실행 PASS. 단일 프로세스 전체 실행은 성공하지 않았다는 구분을 유지한다.
+- 남는 운영/정책 게이트: 실제 AI/Google Play/Render 미검증, 24시간 불확실 dispatch 및 7일 review 종료 정책을 배포 전 최종 검토, v3 원장/암호화 키/백업 및 롤백, CLI의 운영 배포 패키징·실행 권한 확인, 오래된 작업 메트릭/경고 검증. 이 완료 판정은 자동 현금 환불이나 외부 provider의 실제 성공·실패 판정이 아님.
+- 향후 작업: TASK-003 유료 구매 이력 계정의 법정 보존자료 분리 및 개인정보 삭제. TASK-002 운영 배포·DB 마이그레이션은 별도 출시 단계 전까지 금지.
