@@ -62,7 +62,7 @@ WAL/SHM은 독립 세대 파일로 복사하지 않는다. 생성된 합성 원�
 
 subscription-sales는 현재 사용 여부와 무관하게 명시적으로 채운 선택/과거 저장소 fixture다. 테스트를 근거로 운영 구독 판매가 활성화되어 있다고 추정하지 않는다. billing 키를 공유하는 세 저장소와 독립 result/report/legal 키를 구분하며 sales의 기존 파생 키를 별도의 다섯 번째 운영 키로 세지 않는다.
 
-정상 snapshot 검증은 전체 원본 lock 아래에서 read-only 연결로 실제 AES-GCM 복호화와 의미를 검사한다. constructor와 일부 읽기 API에는 TTL 정리 쓰기가 있으므로 이들을 원본 lock 아래에서 실행하지 않는다. 격리 restore의 검증 callback에서는 실제 constructor와 위 읽기 API를 호출한다. credit-packs/subscriptions/account-ai의 잘못된 키는 constructor가 열린 뒤 읽기에서 실패하고, sales/report/legal의 잘못된 키는 채워진 DB의 key verifier에서 거절된다. 모든 암호문 손상 사례는 올바른 키로 constructor가 성공한 뒤 실제 읽기에서 실패한다.
+R3의 정상 snapshot 검증 callback은 전체 원본 lock 아래에서 read-only 연결로 실제 AES-GCM 복호화와 의미를 검사한다. constructor와 일부 읽기 API에는 TTL 정리 쓰기가 있으므로 이들을 원본 lock 아래에서 실행하지 않는다. 격리 restore의 검증 callback에서는 실제 constructor와 위 읽기 API를 호출한다. credit-packs/subscriptions/account-ai의 잘못된 키는 constructor가 열린 뒤 읽기에서 실패하고, sales/report/legal의 잘못된 키는 채워진 DB의 key verifier에서 거절된다. 모든 암호문 손상 사례는 올바른 키로 constructor가 성공한 뒤 실제 읽기에서 실패한다. 이 검증은 R3가 제공하는 callback이며 `SnapshotLab` 자체에 모든 저장소의 복호화 규칙을 자동 적용한 것은 아니다.
 
 암호문 손상 시험은 먼저 정상 read-only 복호화 snapshot 검증이 실패함을 확인한다. 이어서 **고의로 구조 검사만 사용하는 structural-only fault fixture**를 캡처하여 파일 hash와 manifest가 일치해도 격리 복원의 실제 읽기가 거절함을 증명한다. 이 고장 주입 경로는 정상 검증 절차가 아니며 복구 승인 가능한 snapshot을 만드는 예제가 아니다.
 

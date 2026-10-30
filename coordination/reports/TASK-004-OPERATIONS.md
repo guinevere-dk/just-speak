@@ -62,7 +62,7 @@
 
 billing 키는 credit-packs의 구매 token/복구 inbox와 subscriptions token에 사용하고, subscription-sales는 같은 키에서 기존 방식으로 파생한다. result/report/legal은 각각 분리한 키다. 복원한 자료는 `pendingConsumptions()`, `pendingRecoveries()`, `tokensForAccount()`, sales의 `list()`, AI 결과의 `recover()`, 신고의 `readForReview()`, 법정 기록의 `readForAccount()`로 실제 읽는다. 선택 저장소인 subscription-sales를 합성 fixture에 채운 사실은 운영 구독 판매를 활성화하거나 사용 중이라고 확인한 것이 아니다.
 
-정상 snapshot은 전체 source lock 아래에서 read-only 복호화와 의미 검사를 수행하고, 실제 constructor/읽기 API는 새 격리 복원 목적지에서 실행한다. 일부 API의 TTL 정리 쓰기를 source lock에 충돌시키지 않기 위한 테스트 구성이다. 손상 암호문 시험에서 정상 snapshot 검증이 먼저 거절되는 것을 확인한 뒤, 구조 검사만 통과시키는 **structural-only fault injection**을 별도로 사용한다. 이 경로는 manifest/hash 검사만으로 잡히지 않는 손상도 실제 복원 읽기에서 거절됨을 입증하는 부정 fixture이며, 정상 절차나 승인 가능한 백업 생성 경로가 아니다.
+R3의 정상 snapshot 검증 callback은 전체 source lock 아래에서 read-only 복호화와 의미 검사를 수행하고, 실제 constructor/읽기 API는 새 격리 복원 목적지에서 실행한다. 일부 API의 TTL 정리 쓰기를 source lock에 충돌시키지 않기 위한 테스트 구성이다. 손상 암호문 시험에서 정상 snapshot 검증이 먼저 거절되는 것을 확인한 뒤, 구조 검사만 통과시키는 **structural-only fault injection**을 별도로 사용한다. 이 경로는 manifest/hash 검사만으로 잡히지 않는 손상도 실제 복원 읽기에서 거절됨을 입증하는 부정 fixture이며, 정상 절차나 승인 가능한 백업 생성 경로가 아니다. 범용 `SnapshotLab`의 모든 호출에 자동 복호화 검증이 내장됐다고 해석하지 않는다.
 
 ### 남은 운영 승인 범위
 
