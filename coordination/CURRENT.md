@@ -2,18 +2,20 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 현재 작업 ID | TASK-006 |
-| 지시서 경로 | [tasks/TASK-006.md](tasks/TASK-006.md) |
+| 현재 작업 ID | TASK-007 |
+| 지시서 경로 | [tasks/TASK-007.md](tasks/TASK-007.md) |
 | 권장 모델 및 추론 수준 | GPT-6 Astra / High |
-| 현재 상태 | REVIEW |
-| 기준 작업 커밋 | 78f91020eafccc72e05d8692f0758213edd2cfc3 |
-| 구현 커밋 | 99b0dc8b6b9c7e3066240760d3b36167cd9d56ca |
-| 결과보고서 경로 | [reports/TASK-006-RESULT.md](reports/TASK-006-RESULT.md) |
-| ChatGPT 검토 결과 | **TASK-005 PASS (오프라인 emitted JS/릴리스 게이트 검증)** — 구현 fae7fe967bece0849418ce312405009ae098480f, 보고 ebfa18f459e6a2102a70a822084ee7d8682e7cde, [검토 기록](tasks/TASK-005.md). TASK-001~004 로컬·합성 PASS 유지. |
-| 다음 작업 | TASK-006 검토 대기. 1.1.9(88) 소스·JS/Hermes 검증만 완료; AAB/서명/실화면·정책 승인 게이트 미완료 |
+| 현재 상태 | READY |
+| 기준 작업 커밋 | 1f0bd396fd992ff4e4e69e9919b6ac90156dafe9 |
+| 구현 커밋 | 대기 |
+| 결과보고서 경로 | reports/TASK-007-RESULT.md (Codex 작성 예정) |
+| ChatGPT 검토 결과 | **TASK-006 PASS (앱 번들 정책·JS/Hermes 로컬 검증만)** — 구현 99b0dc8b6b9c7e3066240760d3b36167cd9d56ca, 보고 f35324a3d7579e7552f34d1fefd81683a9748b42, [최종 검토 기록](tasks/TASK-006.md). TASK-001~005 로컬·합성 PASS 유지. |
+| 다음 작업 | TASK-007 — Firebase·서명 비밀 입력 없이 독립 Android devLocal 네이티브 QA 경로 진단, 가능하면 에뮬레이터 실제 UI/큰 글자/Back 검증 |
 | 기준 브랜치 | codex/isolated-learning-transfer |
 | 갱신일 | 2026-10-31 (Asia/Seoul) |
 
-TASK-005는 **local/offline PASS**. 생성된 서버 JS 아티팩트 `be9617c67a6a6f9f91c4cca4b7c9f6253296190579930ccb6dbe9750eb28a10a`: 160파일, 내부 JS 참조 275개, emitted-js 182검사 PASS. 전체 253파일/2,884 PASS/0 FAIL/온라인 2 SKIP. **182개는 전체 수치에 중복 합산하지 않는다.** Windows Node24.15.0 검사이며 목표 Linux/Node24.22.1은 미검증.
+TASK-006은 **로컬 문구 및 JS/Hermes PASS**, 전체 253 고유 테스트 파일/2,888 PASS/0 FAIL/온라인 2 SKIP. JS/Hermes는 설치 가능한 앱 증거가 아니다. Native compile은 `FIREBASE_CLIENT_CONFIG_INVALID`로 실패했고 AAB/APK·Play 서명/실제 화면·기기·배포는 미완료. 별도 비밀 Firebase 설정을 임의 사용하거나 fake config를 넣지 않았다.
 
-**PRODUCTION_GO=false, P0 정책 게이트 OPEN.** TASK-006은 REVIEW. [문구 매트릭스](reports/TASK-006-COPY-MATRIX.md), [번들 증거](reports/TASK-006-BUNDLE.json), [테스트 집계](reports/TASK-006-TESTS.json)를 제출했다. 전체 최종2,888통과/0실패/온라인2제외. 네이티브 검증은 Firebase 입력 부족으로 실패했고 AAB/APK·서명은 미생성/미실행이다. Play88 가용성·실화면·시행일 승인·서버 remote 정합성은 별도 확인 대상이다. 실제 판매/배포/복원/실계정 삭제 승인 아님. 새 지시 전 반복 실행하지 않으며 ChatGPT만 최종 PASS/REWORK를 결정한다.
+**PRODUCTION_GO=false. P0 법률 시행일·고지 승인/Play88 번호 가용성/실제 Firebase 클라이언트 제공/안전한 Play signed AAB·실기기/운영 서버 연동·독립 백업/법정 유료 삭제 모두 미확인.** TASK-007 명세가 GitHub에 게시됐고 READY. 새 task는 기존 `devLocal` QA 앱(`com.justspeak.app.dev`, 인증 OFF)만 사용 가능하며 **이미 존재하는 사용자 QA 기기/데이터를 덮어쓰지 않는다**. Play용 AAB·서명·운영 Render/Play/Firebase/OpenAI/유료 AI/실결제/개인 녹음/계정·비밀 입력을 건드리지 않는다.
+
+Codex는 원격 최신 브랜치 fast-forward 동기화 후 TASK-007만 수행한다. 결과보고와 CURRENT를 REVIEW로 푸시하고, 최종 PASS/REWORK는 ChatGPT가 결정한다.
