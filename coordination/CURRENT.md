@@ -6,7 +6,7 @@
 | 지시서 경로 | [tasks/SETUP-000.md](tasks/SETUP-000.md) |
 | 권장 모델 및 추론 수준 | GPT-6.1 Sol / Medium |
 | 현재 상태 | REVIEW |
-| 구현 커밋 | 결과보고서 작성 커밋에서 전체 SHA 기록 예정 |
+| 구현 커밋 | ea127595f23584322b7bfbb22e30ef02e5bb9994 |
 | 결과보고서 경로 | [reports/SETUP-000-RESULT.md](reports/SETUP-000-RESULT.md) |
 | ChatGPT 검토 결과 | 미검토 — ChatGPT 검토 대기 |
 | 다음 작업 | 미지정 — 다음 작업 지시서 대기, 실행할 READY 작업 없음 |
