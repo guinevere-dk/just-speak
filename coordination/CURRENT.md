@@ -2,16 +2,18 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 현재 작업 ID | TASK-002 |
-| 지시서 경로 | [tasks/TASK-002.md](tasks/TASK-002.md) |
+| 현재 작업 ID | TASK-003 |
+| 지시서 경로 | [tasks/TASK-003.md](tasks/TASK-003.md) |
 | 권장 모델 및 추론 수준 | GPT-6 Astra / Ultra |
-| 현재 상태 | REVIEW |
-| 기준 작업 커밋 | 792862f1629d467d3f83ab5d12ba391e0288c9d7 |
-| 구현 커밋 | 43210e72c77f15c19c1ce08393bd6d016127d7b0 |
-| 결과보고서 경로 | [reports/TASK-002-RESULT.md](reports/TASK-002-RESULT.md) |
-| ChatGPT 검토 결과 | TASK-001 PASS (로컬 구현·합성 검증), 구현 b021a82f495f37b2452ba4e8d50de512fb615210, 보고 2ceaf86, [검토 기록](tasks/TASK-001.md); TASK-002 미검토 — ChatGPT 검토 대기 |
-| 다음 작업 | TASK-002 검토 및 다음 지시서 대기 |
+| 현재 상태 | READY |
+| 기준 작업 커밋 | 37fa51daf018f9d00b63c66f852af89d1fd4b152 |
+| 구현 커밋 | 대기 |
+| 결과보고서 경로 | reports/TASK-003-RESULT.md (Codex 작성 예정) |
+| ChatGPT 검토 결과 | TASK-002 PASS — 구현 43210e72c77f15c19c1ce08393bd6d016127d7b0, 보고 b3362fc, [검토 근거](tasks/TASK-002.md). TASK-001 PASS 유지. |
+| 다음 작업 | TASK-003 — 유료 구매 이력이 있는 계정의 안전한 탈퇴 및 최소 거래기록 분리 보존 |
 | 기준 브랜치 | codex/isolated-learning-transfer |
 | 갱신일 | 2026-10-30 (Asia/Seoul) |
 
-TASK-001의 검토는 PASS이며 운영 배포·실결제 승인은 아니다. TASK-002는 영속 정산 저널·유한 종료·운영자 CLI를 구현하고 REVIEW로 제출한다. TypeScript와 전체 분할 검증 2,734검사가 통과했고 온라인 검사 2개는 건너뛰었다. 비정상 종료한 한 묶음은 파일별 재실행으로 검증했으며 단일 프로세스 전체 통과로 주장하지 않는다. 운영 환경·Play 설정·실제 사용자 자료는 변경하지 않았다. 최종 PASS/REWORK는 ChatGPT가 결정한다.
+TASK-002의 PASS는 **로컬 코드·합성 분할 검증 범위**로, 24시간 유예·7일 검토 정책 및 실제 운영/Play/AI/키/백업/롤백 검증을 대체하지 않는다.
+
+TASK-003 상세 지시서 게시 완료, **READY**. Codex는 AGENTS 및 협업 규약에 따라 fetch/ff-only 동기화 후 TASK-003만 수행, 검증 및 결과보고를 푸시하고 REVIEW까지만 기록한다. 이번 지시에는 실제 고객/테스터 탈퇴, 운영 DB·Firebase 삭제, Render/Play 운영 변경, 실제 결제/환불, 유료 AI 호출 권한이 없다.
