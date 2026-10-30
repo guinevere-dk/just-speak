@@ -2,19 +2,18 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 현재 작업 ID | TASK-004 |
-| 지시서 경로 | [tasks/TASK-004.md](tasks/TASK-004.md) |
-| 권장 모델 및 추론 수준 | GPT-6 Astra / Ultra (REWORK 복원·금전/개인정보 경계 상향) |
-| 현재 상태 | REVIEW |
-| 기준 작업 커밋 | b3a8a6122b13eda50a82ba7f5682bc8ea01d8801 |
-| 구현 커밋 | f117559420174d4339cf09b83714414dabbdcfc8 (R1~R5 보완); 이전 5aeecfabc5bf0fff5978d3b6d59b1373cec756ac 보존 |
-| 결과보고서 경로 | [reports/TASK-004-RESULT.md](reports/TASK-004-RESULT.md) |
-| ChatGPT 검토 결과 | **이전 REWORK 판정 보존, 보완 구현 재검토 대기.** 세부 판정 [tasks/TASK-004.md](tasks/TASK-004.md). Codex는 PASS/REWORK를 결정하지 않음. |
-| 보완 검증 근거 | [reports/TASK-004-REWORK-TESTS.json](reports/TASK-004-REWORK-TESTS.json): 253파일, 2,884 통과/0 실패/온라인 2 제외, 집중 62개 포함 |
-| 다음 작업 | ChatGPT의 TASK-004 R1~R5 재검토 대기. TASK-005 시작 금지. |
+| 현재 작업 ID | TASK-005 |
+| 지시서 경로 | [tasks/TASK-005.md](tasks/TASK-005.md) |
+| 권장 모델 및 추론 수준 | GPT-6 Astra / High |
+| 현재 상태 | READY |
+| 기준 작업 커밋 | 1fdd277382dedc3251254e217689e8bf68a4de52 |
+| 구현 커밋 | 대기 |
+| 결과보고서 경로 | reports/TASK-005-RESULT.md (Codex 작성 예정) |
+| ChatGPT 검토 결과 | **TASK-004 PASS (로컬 합성 복구 검증)** — 최종 구현 f117559420174d4339cf09b83714414dabbdcfc8, 보고 5beb4c22e3a5674426e3dd7f047bff32b63832d0, [최종 검토 기록](tasks/TASK-004.md). TASK-001~003 로컬 PASS 유지. |
+| 다음 작업 | TASK-005 — 현 소스의 서버 출시후보 아티팩트 오프라인 빌드/검사, Alpha 앱·결제·AI 프로토콜 간격 및 운영 GO/NO-GO 증거 작성 |
 | 기준 브랜치 | codex/isolated-learning-transfer |
 | 갱신일 | 2026-10-30 (Asia/Seoul) |
 
-TASK-001/002/003은 기존 로컬 구현·합성 검증 PASS 유지. TASK-004 1차 코드/문서/테스트와 ChatGPT의 **완료 조건 미충족 REWORK 판정**을 보존했다. 같은 ID로 환불 부채·legacy/구독 원장·키별 실제 읽기·원본 손실/삭제 journal 만료·실제 합성 자식 프로세스 종료 증거를 보완하여 REVIEW로 전달한다. 운영 복구 adapter와 실제 분산 잠금은 원 지시서의 금지 범위에 따라 연결하지 않았으며 운영 NO-GO를 유지한다.
+TASK-004 R1~R5의 합성 회귀 테스트 2,884개 PASS/0 FAIL/온라인 2 SKIP, focused 62개는 전체에 포함. 원본 손실/결제·삭제 모든 외부 watermark 소실 시 운영 자동 복구는 여전히 NO-GO. 별도 분산 maintenance fence, 키/독립 백업/법률·실결제 검증이 미연결되어 실제 배포/실계정 삭제/운영 복구를 승인하지 않는다.
 
-Codex는 새 지시 전 같은 작업을 반복 실행하지 않는다. 실제 Render/Play/Firebase/Google/운영 서버·DB·키·유료 AI 호출/실결제/환불/고객 삭제는 금지. 구현과 결과보고서는 별도 커밋으로 전달한다. ChatGPT만 PASS 또는 추가 REWORK를 결정한다.
+TASK-005는 ChatGPT 상세 명세 게시 완료, **READY**. Codex는 원격 fetch/ff-only 동기화 후 해당 지시서만 오프라인으로 수행한다. 실제 Play/Render/Firebase/Cloudflare/개인 파일/운영 DB·키·서명/유료 AI/실결제·환불·게시·계정 삭제는 **어떤 자동 승인으로도 허용되지 않는다**. 구현/검증/결과보고를 별도 커밋으로 원격 push 확인 후 REVIEW까지만 기록한다. 다음 작업은 ChatGPT 검토 결과에 따른다.
