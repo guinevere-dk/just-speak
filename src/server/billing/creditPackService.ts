@@ -5,7 +5,8 @@ import {SqliteCreditPackLedger} from './creditPackLedger';
 import type {AccountRequestAuthority} from '../accounts/accountSessionService';
 import type {VoidedPurchaseReader,PlayNotification} from './billingLifecycle';
 export interface CreditPackPublisher {getProductPurchase(token:string):Promise<unknown>;consumeProduct(productId:string,token:string):Promise<void>;}
-export interface CreditPackDependencies {ledger:SqliteCreditPackLedger;publisher:CreditPackPublisher&VoidedPurchaseReader;salesEnabled:boolean;allowTestPurchases:boolean;now?:()=>number;}
+export interface CreditPackDependencies {ledger:SqliteCreditPackLedger;publisher:CreditPackPublisher&VoidedPurchaseReader;salesEnabled:boolean;allowTestPurchases:boolean;now?:()=>number;
+  accountForBillingBinding?:(binding:string)=>string|null;bindingForAccount?:(accountId:string)=>string|null;}
 /** Only Google Publisher responses are accepted. Quantity one, ordinary buy
  * options and authenticated obfuscated binding are required. No device grants. */
 export function verifyCreditPackResponse(raw:any,token:string,binding:string,allowTest:boolean){
@@ -19,6 +20,9 @@ export function verifyCreditPackResponse(raw:any,token:string,binding:string,all
   if(!['PURCHASED','PENDING','CANCELLED'].includes(state)||!['CONSUMPTION_STATE_YET_TO_BE_CONSUMED','CONSUMPTION_STATE_CONSUMED'].includes(details.consumptionState)||!['ACKNOWLEDGEMENT_STATE_PENDING','ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'].includes(raw.acknowledgementState))throw Error('PLAY_RESPONSE_INVALID');
   if(state==='PURCHASED'&&(typeof raw.orderId!=='string'||!raw.orderId.length||raw.orderId.length>256||/[\x00-\x20\x7f]/.test(raw.orderId)||typeof raw.purchaseCompletionTime!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(raw.purchaseCompletionTime)||!Number.isSafeInteger(Date.parse(raw.purchaseCompletionTime))))throw Error('PLAY_RESPONSE_INVALID');
   return {purchaseRef:purchaseReference(token),productId:pack.productId,state:state==='PURCHASED'?'purchased' as const:state==='PENDING'?'pending' as const:'canceled' as const,consumptionPending:details.consumptionState!=='CONSUMPTION_STATE_CONSUMED',orderId:raw.orderId,purchaseCompletionTime:raw.purchaseCompletionTime};
+}
+function purchaseContract(s:ReturnType<typeof verifyCreditPackResponse>,now:number){const pack=creditPack(s.productId)!;
+  return JSON.stringify({version:CREDIT_PACK_TERMS_VERSION,terms:CREDIT_PACK_TERMS,productId:pack.productId,credits:pack.credits,catalogPriceKrw:pack.priceKrw,orderId:s.orderId,purchaseCompletionTime:s.purchaseCompletionTime,recordedAtMs:now});
 }
 export class CreditPackService {
   constructor(private readonly deps:CreditPackDependencies){}
@@ -36,9 +40,9 @@ export class CreditPackService {
     // Never reconstruct a consumed purchase from a client replay or empty DB.
     if(!this.deps.ledger.hasPurchase(s.purchaseRef)){
       if(!this.deps.salesEnabled||!s.consumptionPending)throw Error('PURCHASE_RESTORE_REVIEW_REQUIRED');
-      const pack=creditPack(s.productId)!;
-      this.deps.ledger.grant(p,token,s.productId,JSON.stringify({version:CREDIT_PACK_TERMS_VERSION,terms:CREDIT_PACK_TERMS,productId:pack.productId,credits:pack.credits,catalogPriceKrw:pack.priceKrw,orderId:s.orderId,purchaseCompletionTime:s.purchaseCompletionTime,recordedAtMs:(this.deps.now??Date.now)()}));
     }
+    // Re-check owner/product atomically even when RTDN committed during Publisher I/O.
+    this.deps.ledger.grant(p,token,s.productId,purchaseContract(s,(this.deps.now??Date.now)()));
     if(this.deps.ledger.isConsumed(s.purchaseRef))s.consumptionPending=false;
     if(!s.consumptionPending)this.deps.ledger.consumed(s.purchaseRef);
     else {try{await this.deps.publisher.consumeProduct(s.productId,token);this.deps.ledger.consumed(s.purchaseRef);s.consumptionPending=false;}catch{/* Durable retry survives restart; no second grant. */}
@@ -48,8 +52,8 @@ export class CreditPackService {
     return {purchaseRef:s.purchaseRef,productId:s.productId,state:s.state,consumptionPending:s.consumptionPending};
   }
 }
-/** Notifications cannot claim/grant purchases. Refunds are confirmed with a
- * current Publisher response or the authenticated Voided Purchases API. */
+/** Only authenticated RTDN enters here. Publisher data is revalidated and the
+ * binding is resolved against server-owned identities; an app session is never fabricated. */
 export class CreditPackLifecycleProcessor {
   private lastSweep=0;
   constructor(private readonly deps:CreditPackDependencies){}
@@ -57,9 +61,35 @@ export class CreditPackLifecycleProcessor {
   async process(n:PlayNotification,signal?:AbortSignal){this.active(signal);if(n.kind==='test')return;
     if(n.kind==='subscription'||n.kind==='voided'&&n.productType!==2)return;
     if(n.kind==='voided'){await this.sweepRefunds(signal,true);if(!this.deps.ledger.purchaseBlocked(purchaseReference(n.token)))throw Error('RTDN_RETRY');return;}
-    const raw:any=await this.deps.publisher.getProductPurchase(n.token);this.active(signal);
-    if(raw?.kind!=='androidpublisher#productPurchaseV2')throw Error('RTDN_RETRY');
-    if(raw.purchaseStateContext?.purchaseState==='CANCELLED')this.deps.ledger.revokePurchase(purchaseReference(n.token));
+    await this.recover(n.token,signal);
+  }
+  private async recover(token:string,signal?:AbortSignal){
+    this.active(signal);const ledger=this.deps.ledger,ref=purchaseReference(token);
+    // Commit discovery before any external I/O; restart can resume without the app or redelivery.
+    ledger.discoverPurchase(token);
+    try{
+      const raw:any=await this.deps.publisher.getProductPurchase(token);this.active(signal);
+      const s=verifyCreditPackResponse(raw,token,raw?.obfuscatedExternalAccountId,this.deps.allowTestPurchases);
+      if(s.state==='canceled'){ledger.revokePurchase(ref);ledger.recordRecovery(ref,'canceled','PURCHASE_REVOKED');return;}
+      if(ledger.purchaseBlocked(ref)){ledger.recordRecovery(ref,'canceled','PURCHASE_REVOKED');return;}
+      if(s.state==='pending'){ledger.recordRecovery(ref,'pending','PAYMENT_PENDING');return;}
+      const binding=raw.obfuscatedExternalAccountId,account=this.deps.accountForBillingBinding?.(binding);
+      if(!account||this.deps.bindingForAccount?.(account)!==binding)throw Error('PURCHASE_OWNER_UNRESOLVED');
+      if(!ledger.isEnrolled(account))throw Error('PURCHASE_ACCOUNT_NOT_ENROLLED');
+      const owner=ledger.boundOwner(token);if(owner&&owner!==account)throw Error('PURCHASE_ACCOUNT_MISMATCH');
+      if(!ledger.hasPurchase(ref)&&(!this.deps.salesEnabled||!s.consumptionPending))throw Error('PURCHASE_RESTORE_REVIEW_REQUIRED');
+      ledger.grantForAccount(account,token,s.productId,purchaseContract(s,(this.deps.now??Date.now)()));
+      // Durable receipt, grant, and encrypted consume retry exist before consumption.
+      if(!ledger.isConsumed(ref)&&s.consumptionPending){await this.deps.publisher.consumeProduct(s.productId,token);this.active(signal);}
+      ledger.consumed(ref);
+      ledger.recordRecovery(ref,ledger.purchaseBlocked(ref)?'canceled':'purchased',ledger.purchaseBlocked(ref)?'PURCHASE_REVOKED':'PURCHASE_DELIVERED');
+    }catch(error){
+      const reason=error instanceof Error?error.message:'';
+      const blocked=['PURCHASE_OWNER_UNRESOLVED','PURCHASE_ACCOUNT_NOT_ENROLLED','PURCHASE_ACCOUNT_MISMATCH','PURCHASE_PRODUCT_MISMATCH','PURCHASE_RESTORE_REVIEW_REQUIRED','PLAY_RESPONSE_INVALID','TEST_PURCHASE_NOT_ALLOWED'];
+      // Store only allowlisted reason codes, never external error bodies or tokens.
+      ledger.recordRecovery(ref,blocked.includes(reason)?'blocked':'retry',blocked.includes(reason)?reason:'RECOVERY_RETRY');
+      throw Error('RTDN_RETRY');
+    }
   }
   private async sweepRefunds(signal?:AbortSignal,force=false){const now=(this.deps.now??Date.now)();if(!force&&this.lastSweep&&now-this.lastSweep<15*60000)return;
     let page:string|undefined;const seen=new Set<string>();
@@ -70,13 +100,9 @@ export class CreditPackLifecycleProcessor {
     }throw Error('RTDN_RETRY');
   }
   async retryAcknowledgements(signal?:AbortSignal){let failed=false;try{await this.sweepRefunds(signal);}catch{failed=true;}this.active(signal);
-    for(const row of this.deps.ledger.pendingConsumptions()){this.active(signal);try{
-      const raw:any=await this.deps.publisher.getProductPurchase(row.token);this.active(signal);
-      if(raw?.kind!=='androidpublisher#productPurchaseV2')throw Error('RTDN_RETRY');
-      if(raw.purchaseStateContext?.purchaseState==='CANCELLED'){this.deps.ledger.revokePurchase(row.purchaseRef);continue;}
-      const item=raw.productLineItem?.[0];if(raw.purchaseStateContext?.purchaseState!=='PURCHASED'||raw.productLineItem?.length!==1||item.productId!==row.productId)throw Error('RTDN_RETRY');
-      if(item.productOfferDetails?.consumptionState!=='CONSUMPTION_STATE_CONSUMED')await this.deps.publisher.consumeProduct(row.productId,row.token);
-      this.active(signal);this.deps.ledger.consumed(row.purchaseRef);
-    }catch{failed=true;}}if(failed)throw Error('RTDN_RETRY');
+    // Seed pre-v2 client grants into the same fully validated, rotating recovery queue.
+    for(const row of this.deps.ledger.pendingConsumptions(true))this.deps.ledger.discoverPurchase(row.token);
+    for(const row of this.deps.ledger.pendingRecoveries()){this.active(signal);try{await this.recover(row.token,signal);}catch{failed=true;}}
+    if(failed)throw Error('RTDN_RETRY');
   }
 }

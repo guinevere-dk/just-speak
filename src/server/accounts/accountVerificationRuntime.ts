@@ -76,7 +76,8 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    let creditPacks:import('../billing/creditPackService').CreditPackDependencies|undefined;
    if(env.VERORY_BILLING_MODEL==='credit-packs'){
     const ledger=new SqliteCreditPackLedger(join(config.root,'credit-packs.sqlite'),config.root,subscriptionKey!,Date.now,allowances,env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION==='1');opened.push(ledger);
-    creditPacks={ledger,publisher,salesEnabled:env.VERORY_CREDIT_PACK_SALES_ENABLED==='1',allowTestPurchases:true};
+    creditPacks={ledger,publisher,salesEnabled:env.VERORY_CREDIT_PACK_SALES_ENABLED==='1',allowTestPurchases:true,
+      accountForBillingBinding:binding=>accounts.accountForBillingBinding(binding),bindingForAccount:id=>accounts.billingBinding(id)};
    }
    const sales=env.VERORY_SUBSCRIPTION_SALES_ENABLED==='1'?new SubscriptionSales(join(config.root,'subscription-sales.sqlite'),config.root,subscriptionKey!):undefined;if(sales)opened.push(sales);
    authority={creditPacks,sales,deletions,accounts,verifier,participation,allowances,subscriptions,publisher,identities:config.identities,installs:config.installs,

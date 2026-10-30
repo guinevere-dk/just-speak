@@ -289,6 +289,16 @@ export class SqliteAccountStore {
     const row=this.db.prepare('SELECT obfuscated_account_id,disabled_at_ms FROM accounts WHERE account_id=?').get(accountId) as {obfuscated_account_id:string;disabled_at_ms:number|null}|undefined;
     if(!row||row.disabled_at_ms!==null)invalid();return row.obfuscated_account_id;
   }
+  /** Resolve a Publisher binding against existing server-owned identities only.
+   * Session expiry/logout does not disable an account. Missing, revoked or
+   * ambiguous ownership must never create an account or authorize a grant.
+   */
+  accountForBillingBinding(binding:unknown):string|null {
+    if(typeof binding!=='string' || binding.length!==64 || !/^[0-9a-f]{64}$/.test(binding))return null;
+    const rows=this.db.prepare('SELECT account_id,disabled_at_ms FROM accounts WHERE obfuscated_account_id=? LIMIT 2').all(binding) as {account_id:string;disabled_at_ms:number|null}[];
+    if(rows.length!==1 || rows[0].disabled_at_ms!==null || !identifier(rows[0].account_id))return null;
+    return rows[0].account_id;
+  }
   revokeAccount(accountId:string) {
     if(!identifier(accountId))invalid();
     this.db.transaction(()=>{const time=this.timestamp();this.db.prepare('UPDATE accounts SET disabled_at_ms=COALESCE(disabled_at_ms,?) WHERE account_id=?').run(time,accountId);this.db.prepare('UPDATE account_sessions SET revoked_at_ms=COALESCE(revoked_at_ms,?) WHERE account_id=?').run(time,accountId);}).immediate();
