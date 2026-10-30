@@ -71,6 +71,10 @@ export class AccountSessionService {
   logout(header: string | undefined, requestId: string): void {
     this.store.logout(this.install(header), requestId);
   }
+  /** Background reconciliation needs active identity, never a fabricated login. */
+  isAccountActive(accountId:string):boolean {
+    return this.store.isAccountActive(accountId);
+  }
   async authenticate(header: string | undefined, sessionToken: string, token: string, signal?: AbortSignal): Promise<AccountRequestAuthority> {
     let installHeader = header, credential = sessionToken, idToken = token, disposed = false;
     const check = async (): Promise<ServerAccountPrincipal> => {

@@ -299,6 +299,10 @@ export class SqliteAccountStore {
     if(rows.length!==1 || rows[0].disabled_at_ms!==null || !identifier(rows[0].account_id))return null;
     return rows[0].account_id;
   }
+  isAccountActive(accountId:string):boolean {
+    if(!identifier(accountId))invalid();
+    return !!this.db.prepare('SELECT 1 FROM accounts WHERE account_id=? AND disabled_at_ms IS NULL').get(accountId);
+  }
   revokeAccount(accountId:string) {
     if(!identifier(accountId))invalid();
     this.db.transaction(()=>{const time=this.timestamp();this.db.prepare('UPDATE accounts SET disabled_at_ms=COALESCE(disabled_at_ms,?) WHERE account_id=?').run(time,accountId);this.db.prepare('UPDATE account_sessions SET revoked_at_ms=COALESCE(revoked_at_ms,?) WHERE account_id=?').run(time,accountId);}).immediate();

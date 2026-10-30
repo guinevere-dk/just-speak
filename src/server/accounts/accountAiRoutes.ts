@@ -11,6 +11,7 @@ import type {SqliteAllowanceLedger} from '../billing/allowanceLedger';
 import type {SqliteCreditPackLedger} from '../billing/creditPackLedger';
 import type {SqliteAccountAiResults} from './accountAiResults';
 import type {SqliteAccountServiceParticipation} from './accountServiceParticipation';
+import {AccountAiSettlement} from './accountAiSettlement';
 export interface AccountAiContext {
   operation:BetaOperation;safety:BetaSafetyConfig;
   execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void)=>void,assertParticipation:()=>void,identity?:AccountDispatchIdentity):Promise<any>;
@@ -23,6 +24,7 @@ const digest=(v:any)=>createHash('sha256').update(JSON.stringify(canonical(v))).
  * ASR + one final generation/analysis share one reservation. No client success/grant authority. */
 export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
   refreshAllowance(authority:AccountRequestAuthority):Promise<void>}){
+  const settlements=new AccountAiSettlement({...deps,isAccountActive:accountId=>deps.accounts.isAccountActive(accountId)});
   return async(req:IncomingMessage,res:ServerResponse,ctx:AccountAiContext)=>{
     const controller=new AbortController(),cancel=()=>controller.abort(),onClose=()=>{if(!res.writableEnded)cancel();};
     req.once('aborted',cancel);res.once('close',onClose);
@@ -42,7 +44,8 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
         if(final!=='answer_generation'||req.headers['content-encoding']||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??''))throw new GatewayError('INVALID_REQUEST');
         let body:any;try{body=JSON.parse((await readBoundedBody(req,1024,10000)).toString('utf8'));}catch{throw new GatewayError('INVALID_REQUEST');}
         if(!body||Object.keys(body).sort().join(',')!=='job_id,operation'||!id(body.job_id)||!['transcription','answer_generation'].includes(body.operation))throw new GatewayError('INVALID_REQUEST');
-        job=body.job_id;const operation=body.operation as 'transcription'|'answer_generation',prior=deps.allowances.jobInfo(p,job!);
+        job=body.job_id;settlements.reconcileJob(account!,job!);
+        const operation=body.operation as 'transcription'|'answer_generation',prior=deps.allowances.jobInfo(p,job!);
         const state=deps.results.recoveryStage(account!,job!,operation);
         if(!prior){send(200,{state:state.flow?'pending':'not_started'});return;}
         if((prior.state!=='committed'||!('model' in deps.allowances))&&prior.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
@@ -58,7 +61,9 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
           if(operation==='answer_generation'&&prior.state==='committed'&&(prior.result_id!==result.resultId||prior.result_sha256!==result.sha256))throw Error('ACCOUNT_RESULT_CONFLICT');
           if(prior.state!=='committed'){
             await validateReservation();
-            if(operation==='answer_generation')deps.allowances.complete(p,job!,result.resultId,result.sha256);
+            if(operation==='answer_generation'){
+              if(settlements.reconcileJob(account!,job!)!=='committed')throw Error('ACCOUNT_RESULT_FAILED');
+            }
             else if(!deps.results.recoveryStage(account!,job!,'answer_generation').state)deps.results.resumeTranscribed(account!,job!,p.account.session.sessionId,()=>{assertParticipation();deps.allowances.assertReserved(p,job!);});
           }
           assertParticipation();send(200,{state:'ready',output:result.output});return;
@@ -77,6 +82,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       if(!id(input.submissionId))throw new GatewayError('INVALID_REQUEST');job=String(input.submissionId);
       const fingerprint=digest(input),flowFingerprint=digest([job,final]);
       authority.assertCurrent();deps.allowances.enroll(p);
+      settlements.reconcileJob(account,job);
       const prior=deps.allowances.jobInfo(p,job);deps.results.check(account,job,p.account.session.sessionId,final as BetaOperation,prior?.state==='committed');
       if((prior?.state!=='committed'||!('model' in deps.allowances))&&prior?.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
       const stage=deps.results.stage(account,job,ctx.operation,fingerprint);
@@ -87,12 +93,13 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
         const retained=deps.results.recover(account,job,ctx.operation);
         if(ctx.operation!=='transcription'&&prior?.state!=='committed'){
           await Promise.race([deps.refreshAllowance(authority),timeout]);if(!await Promise.race([authority.revalidate(),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
-          deps.allowances.complete(p,job,retained.resultId,retained.sha256);
+          if(settlements.reconcileJob(account,job)!=='committed')throw Error('ACCOUNT_RESULT_FAILED');
         }
         authority.assertCurrent();send(200,retained.output);return;
       }
       if(prior?.state==='committed')throw Error('ACCOUNT_RESULT_CONFLICT');
       await Promise.race([deps.refreshAllowance(authority),timeout]);authority.assertCurrent();
+      deps.results.observeJob(account,job);
       const reservation=deps.allowances.reserve(p,job,flowFingerprint);
       if(reservation.kind==='replay')deps.allowances.assertReserved(p,job);
       const output=await Promise.race([ctx.execute(input,controller.signal,safetyAdmission=>{
@@ -102,7 +109,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       },assertParticipation,{accountId:account,plan:deps.allowances.status(p).plan}),timeout]);
       const valid=ctx.operation==='transcription'?validateTranscriptionOutput(output):ctx.operation==='answer_generation'?validateAnswerGenerationOutput(output,input):validatePracticeAnalysisOutput(output,input);
       if(!valid.valid||output.status!=='ready'){
-        deps.results.fail(account,job,ctx.operation);deps.allowances.releaseUndispatched(account,job);throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
+        deps.results.fail(account,job,ctx.operation);settlements.reconcileJob(account,job,{forceRelease:true,reason:'INVALID_OUTPUT'});throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       }
       // A deletion/revocation while the provider was pending must never recreate content.
       try{authority.assertCurrent();}catch{throw new GatewayError('AUTH_INVALID');}
@@ -110,13 +117,14 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       if(!await Promise.race([authority.revalidate(),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
       if(ctx.operation!=='transcription'){
         await Promise.race([deps.refreshAllowance(authority),timeout]);authority.assertCurrent();
-        const retained=deps.results.recover(account,job,ctx.operation);deps.allowances.complete(p,job,retained.resultId,retained.sha256);
+        deps.results.recover(account,job,ctx.operation);
+        if(settlements.reconcileJob(account,job)!=='committed')throw Error('ACCOUNT_RESULT_FAILED');
       }
       assertParticipation();send(200,output);
     }catch(error){
       // Safety admission reports definite pre-dispatch failure; unknown provider errors/timeouts keep reservations pending.
       if(account&&job&&claimed&&!retained&&error instanceof GatewayError&&((!dispatch&&['DAILY_QUOTA_EXCEEDED','RATE_LIMITED','SERVICE_NOT_READY','BETA_CONSENT_REQUIRED','AUTH_REVOKED','AUTH_EXPIRED'].includes(error.code))||error.code==='INVALID_UPSTREAM_OUTPUT')){
-        deps.results.fail(account,job,ctx.operation);deps.allowances.releaseUndispatched(account,job);
+        deps.results.fail(account,job,ctx.operation);settlements.reconcileJob(account,job,{forceRelease:true,reason:'PROVEN_FAILURE'});
       }
       const code=error instanceof Error?error.message:'';
       const mapped:Record<string,string>={ALLOWANCE_EXHAUSTED:'ACCOUNT_ALLOWANCE_EXHAUSTED',ACCOUNT_RESULT_PENDING:'ACCOUNT_RESULT_PENDING',ACCOUNT_RESULT_FAILED:'ACCOUNT_RESULT_FAILED',

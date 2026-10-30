@@ -139,6 +139,39 @@ export class SqliteAllowanceLedger {
     if(!job)return null;const period=this.row(account,job.period_id)!;
     return {...job,purchaseRef:period.purchase_ref};
   }
+  /** Internal reconciliation only: no expired app session is fabricated. */
+  jobForSettlement(accountId:string,jobId:string){
+    if(!id(accountId)||!id(jobId))throw Error('INVALID_ALLOWANCE_JOB');
+    const job=this.job(accountId,jobId);if(!job)return null;
+    return {...job,accountId,jobId,purchaseRef:this.row(accountId,job.period_id)!.purchase_ref};
+  }
+  reservedJobs(after?:string,limit=100){
+    if(!Number.isSafeInteger(limit)||limit<1||limit>100||after!==undefined&&!/^[A-Za-z0-9_:-]{1,160}\|[A-Za-z0-9_:-]{1,160}$/.test(after))throw Error('INVALID_ALLOWANCE_JOB');
+    return this.db.prepare("SELECT account_id AS accountId,job_id AS jobId FROM allowance_jobs WHERE state='reserved' AND (account_id || '|' || job_id)>? ORDER BY account_id || '|' || job_id LIMIT ?").all(after??'',limit) as {accountId:string;jobId:string}[];
+  }
+  /** Apply the result journal's immutable decision to the ORIGINAL period.
+   * Reserve already decremented available; committing never decrements twice.
+   * Releasing a revoked period cannot restore its purchased allowance. */
+  settleJob(accountId:string,jobId:string,decision:'commit'|'release',resultId?:string,sha256?:string):'committed'|'released'|'missing'{
+    if(!id(accountId)||!id(jobId)||!['commit','release'].includes(decision))throw Error('INVALID_ALLOWANCE_JOB');
+    return this.db.transaction(()=>{
+      const job=this.job(accountId,jobId);if(!job)return 'missing';
+      if(job.state==='released')return 'released';
+      if(decision==='commit'&&(!/^res_[a-f0-9]{32}$/.test(resultId??'')||!/^[a-f0-9]{64}$/.test(sha256??'')))throw Error('INVALID_RESULT_RECEIPT');
+      if(job.state==='committed'){
+        if(decision==='commit'&&(job.result_id!==resultId||job.result_sha256!==sha256))throw Error('RESULT_IDEMPOTENCY_CONFLICT');
+        return 'committed';
+      }
+      const period=this.row(accountId,job.period_id)!;
+      const revoked=period.purchase_ref!==null&&this.purchaseBlocked(period.purchase_ref,job.period_id);
+      if(decision==='release'||revoked||job.revision!==this.owner(accountId).revision){
+        this.db.prepare("UPDATE allowance_jobs SET state='released' WHERE account_id=? AND job_id=? AND state='reserved'").run(accountId,jobId);
+        if(!revoked)this.db.prepare('UPDATE allowance_periods SET available=MIN(total,available+1) WHERE account_id=? AND period_id=?').run(accountId,job.period_id);
+        return 'released';
+      }
+      this.db.prepare("UPDATE allowance_jobs SET state='committed',result_id=?,result_sha256=? WHERE account_id=? AND job_id=? AND state='reserved'").run(resultId,sha256,accountId,jobId);return 'committed';
+    }).immediate();
+  }
   assertReserved(p:BillingPrincipal,jobId:string){
     this.db.transaction(()=>{const account=this.account(p),job=this.job(account,jobId);
       if(!job||job.state!=='reserved'||job.revision!==this.owner(account).revision||this.current(account).period_id!==job.period_id)throw Error('ALLOWANCE_ADMISSION_STALE');

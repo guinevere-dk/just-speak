@@ -15,6 +15,7 @@ import {AccountSessionService} from './accountSessionService';
 import {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 import {SqliteAllowanceLedger} from '../billing/allowanceLedger';
 import {CreditPackDependencies,CreditPackLifecycleProcessor} from '../billing/creditPackService';
+import {AccountAiSettlement} from './accountAiSettlement';
 import {SqliteSubscriptionStore} from '../billing/subscriptionStore';
 import {SqliteAccountAiResults} from './accountAiResults';
 import {PlayPublisher} from '../billing/playPublisher';
@@ -98,7 +99,14 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
  }
  if(deps.phase==='ai-approved'&&deps.ai){
   let stop:(()=>void)|undefined;
-  server.once('listening',()=>{stop=deps.ai!.results.startExpiryCleanup(60000,()=>{try{deps.onLog?.(JSON.stringify({event:'account_result_cleanup_pending'}));}catch{}});});
+  const a=deps.authority!,settlements=new AccountAiSettlement({results:deps.ai.results,allowances:a.creditPacks?.ledger??a.allowances,
+    isAccountActive:accountId=>a.accounts.isAccountActive(accountId)});
+  server.once('listening',()=>{
+    const tick=()=>{try{settlements.run();}catch{try{deps.onLog?.(JSON.stringify({event:'account_settlement_pending'}));}catch{}}};
+    tick();const timer=setInterval(tick,60000);timer.unref();
+    const stopExpiry=deps.ai!.results.startExpiryCleanup(60000,()=>{try{deps.onLog?.(JSON.stringify({event:'account_result_cleanup_pending'}));}catch{}});
+    stop=()=>{clearInterval(timer);stopExpiry();};
+  });
   server.once('close',()=>stop?.());server.once('error',()=>stop?.());
  }
  if(deps.authority){

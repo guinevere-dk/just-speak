@@ -109,6 +109,35 @@ export class SqliteCreditPackLedger {
     this.db.prepare('INSERT INTO credit_jobs VALUES(?,?,?,?,?,?,\'reserved\',NULL,NULL)').run(account,jobId,period,ref,fingerprint,this.owner(account).revision);return {kind:'admitted' as const,state:'reserved' as const,resultId:null};
   }).immediate();}
   jobInfo(p:BillingPrincipal,jobId:string){const j=this.job(this.account(p),jobId);return j?{...j,purchaseRef:j.purchase_ref}:null;}
+  /** Internal reconciliation only: callers first persist an immutable result-store decision. */
+  jobForSettlement(accountId:string,jobId:string){
+    if(!validId(accountId)||!validId(jobId))throw Error('INVALID_ALLOWANCE_JOB');
+    const j=this.job(accountId,jobId);return j?{...j,accountId,jobId,purchaseRef:j.purchase_ref}:null;
+  }
+  reservedJobs(after?:string,limit=100){
+    if(!Number.isSafeInteger(limit)||limit<1||limit>100||after!==undefined&&!/^[A-Za-z0-9_:-]{1,160}\|[A-Za-z0-9_:-]{1,160}$/.test(after))throw Error('INVALID_ALLOWANCE_JOB');
+    return this.db.prepare("SELECT account_id AS accountId,job_id AS jobId FROM credit_jobs WHERE state='reserved' AND (account_id || '|' || job_id)>? ORDER BY account_id || '|' || job_id LIMIT ?").all(after??'',limit) as {accountId:string;jobId:string}[];
+  }
+  /** No session fabrication and no new credit: settle the original reservation once.
+   * A tombstone/revision fence wins over a late successful result. Existing terminal
+   * states are immutable even when two workers replay opposite decisions. */
+  settleJob(accountId:string,jobId:string,decision:'commit'|'release',resultId?:string,sha256?:string):'committed'|'released'|'missing'{
+    if(!validId(accountId)||!validId(jobId)||!['commit','release'].includes(decision))throw Error('INVALID_ALLOWANCE_JOB');
+    return this.db.transaction(()=>{
+      const j=this.job(accountId,jobId);if(!j)return 'missing';
+      if(j.state==='released')return 'released';
+      if(decision==='commit'&&(!/^res_[a-f0-9]{32}$/.test(resultId??'')||!/^[a-f0-9]{64}$/.test(sha256??'')))throw Error('INVALID_RESULT_RECEIPT');
+      if(j.state==='committed'){
+        if(decision==='commit'&&(j.result_id!==resultId||j.result_sha256!==sha256))throw Error('RESULT_IDEMPOTENCY_CONFLICT');
+        return 'committed';
+      }
+      const revoked=j.purchase_ref!==null&&this.purchaseBlocked(j.purchase_ref);
+      if(decision==='release'||revoked||j.revision!==this.owner(accountId).revision){
+        this.db.prepare("UPDATE credit_jobs SET state='released' WHERE account_id=? AND job_id=? AND state='reserved'").run(accountId,jobId);return 'released';
+      }
+      this.db.prepare("UPDATE credit_jobs SET state='committed',result_id=?,result_sha256=? WHERE account_id=? AND job_id=? AND state='reserved'").run(resultId,sha256,accountId,jobId);return 'committed';
+    }).immediate();
+  }
   assertReserved(p:BillingPrincipal,jobId:string){const account=this.account(p),j=this.job(account,jobId);if(!j||j.state!=='reserved'||j.revision!==this.owner(account).revision||j.purchase_ref&&this.purchaseBlocked(j.purchase_ref))throw Error('ALLOWANCE_ADMISSION_STALE');}
   complete(p:BillingPrincipal,jobId:string,resultId:string,sha256:string){if(!/^res_[a-f0-9]{32}$/.test(resultId)||!/^[a-f0-9]{64}$/.test(sha256))throw Error('INVALID_RESULT_RECEIPT');return this.db.transaction(()=>{const account=this.account(p),j=this.job(account,jobId);if(!j)throw Error('UNKNOWN_JOB');if(j.state==='committed'){if(j.result_id!==resultId||j.result_sha256!==sha256)throw Error('RESULT_IDEMPOTENCY_CONFLICT');return {resultId};}this.assertReserved(p,jobId);this.db.prepare("UPDATE credit_jobs SET state='committed',result_id=?,result_sha256=? WHERE account_id=? AND job_id=?").run(resultId,sha256,account,jobId);return {resultId};}).immediate();}
   releaseUndispatched(account:string,jobId:string){this.db.prepare("UPDATE credit_jobs SET state='released' WHERE account_id=? AND job_id=? AND state='reserved'").run(account,jobId);}
