@@ -1,0 +1,43 @@
+// Opt-in only, never applied by release/build.gradle or the Play wrapper.
+def repo = new File(System.getProperty('verory.qa.root')).canonicalFile
+def output = new File(System.getProperty('verory.qa.output')).canonicalFile
+def nativeOutput = new File(System.getProperty('verory.qa.native')).canonicalFile
+if (output.parentFile != new File(repo, 'android/build').canonicalFile ||
+    nativeOutput.parentFile != new File(System.getProperty('java.io.tmpdir')).canonicalFile ||
+    !nativeOutput.name.startsWith('q7-') || !nativeOutput.isDirectory() ||
+    !output.name.startsWith('task-007-') || !output.isDirectory() ||
+    !gradle.startParameter.offline || gradle.startParameter.configurationCacheRequested ||
+    (gradle.parent == null && !(gradle.startParameter.taskNames in [[':app:generateDevLocalResources'], [':app:assembleDevLocal']])) ) {
+    throw new GradleException('QA_ISOLATED_INVOCATION_REQUIRED')
+}
+gradle.beforeProject { p ->
+    // Reject implicit user Gradle properties before configuring external config/signers.
+    for (name in ['veroryFirebaseConfigFile', 'veroryDebugKeystoreFile', 'veroryInternalPlayVersionCode',
+                 'veroryNativeBuildStagingDirectory']) {
+        if (p.findProperty(name) != null) throw new GradleException('QA_EXTERNAL_INPUT_FORBIDDEN')
+    }
+    for (name in ['veroryDevelopmentAccountAuth', 'veroryDevelopmentAccountCanary',
+                 'veroryInternalPlayAccountCanary', 'veroryInternalPlayAccountBilling',
+                 'veroryInternalPlayAccountAiVerification', 'veroryInternalPlayAccountVerificationClient',
+                 'veroryLocalLearningTransferPreview', 'veroryInternalPlayTransferWorkspace',
+                 'veroryLocalLearningMetadataPreview', 'veroryInternalPlayUnsignedPreview']) {
+        if (gradle.parent == null && p.findProperty(name) != 'false') throw new GradleException('QA_AUTH_FLAGS_MUST_BE_OFF')
+    }
+    def id = p.name + '-' + Integer.toHexString(p.projectDir.absolutePath.hashCode())
+    def destination = new File(output, id)
+    p.layout.buildDirectory.set(destination)
+    // Prevent library and app CMake from using their existing .cxx directories.
+    ['com.android.application', 'com.android.library'].each { plugin ->
+        p.plugins.withId(plugin) {
+            p.android.externalNativeBuild.cmake.buildStagingDirectory = new File(nativeOutput, id)
+        }
+    }
+    if (p.projectDir == new File(repo, 'android')) {
+        def original = new File(repo, 'android/build/generated/autolinking/autolinking.json')
+        def target = new File(destination, 'generated/autolinking/autolinking.json')
+        if (!target.exists()) {
+            target.parentFile.mkdirs()
+            java.nio.file.Files.copy(original.toPath(), target.toPath())
+        }
+    }
+}

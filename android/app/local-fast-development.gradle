@@ -11,6 +11,9 @@ android.buildTypes.create('devLocal') {
     buildConfigField 'boolean', 'VERORY_TRANSFER_WORKSPACE', 'false'
     buildConfigField 'boolean', 'VERORY_OFFLINE_LEARNING_METADATA', 'false'
     buildConfigField 'boolean', 'VERORY_INTERNAL_PLAY_ACCOUNT_CANARY', 'false'
+    buildConfigField 'boolean', 'VERORY_ACCOUNT_VERIFICATION_CLIENT', 'false'
+    buildConfigField 'boolean', 'VERORY_ACCOUNT_AI_VERIFICATION', 'false'
+    buildConfigField 'boolean', 'VERORY_ACCOUNT_BILLING', 'false'
     resValue 'string', 'app_name', 'VERORY DEV'
     for (name in ['verory_account_canary_enabled','verory_account_vault_enabled',
                   'verory_google_auth_enabled','verory_internal_play_account_canary_enabled']) {
@@ -23,7 +26,11 @@ gradle.taskGraph.whenReady { graph ->
         if (appTasks.any { it.contains('release') || it.contains('bundle') } ||
             ['veroryDevelopmentAccountAuth','veroryDevelopmentAccountCanary',
              'veroryInternalPlayAccountCanary','veroryLocalLearningTransferPreview',
-             'veroryInternalPlayTransferWorkspace','veroryLocalLearningMetadataPreview'].any { findProperty(it) == 'true' } ||
+             'veroryInternalPlayTransferWorkspace','veroryLocalLearningMetadataPreview',
+             'veroryInternalPlayAccountBilling','veroryInternalPlayAccountAiVerification',
+             'veroryInternalPlayAccountVerificationClient','veroryInternalPlayUnsignedPreview'].any {
+                findProperty(it) != null && findProperty(it) != 'false'
+             } ||
             findProperty('veroryFirebaseConfigFile')) {
             throw new GradleException('LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK')
         }
