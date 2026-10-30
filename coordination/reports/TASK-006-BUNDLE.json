@@ -1,0 +1,102 @@
+{
+  "task": "TASK-006",
+  "productionGo": false,
+  "kind": "android-production-JS-only-not-AAB-or-APK",
+  "version": "1.1.9",
+  "versionCode": 88,
+  "bundleBytes": 2493840,
+  "bundleSha256": "a8a895261e6829c5c2b6eb68ce68bcc48e282aced288795882ff4875551ad66a",
+  "sourceMapSha256": "93175bb029f373ca56af6703202f2426c194c934f05cd116541fbd9351441372",
+  "sources": [
+    {
+      "file": "src/config/privacyPolicy.ts",
+      "normalizedSha256": "b6e2264d05ab1be043cb1b53a8a4d75f43fe4b55763bf778a1b07d4d8f5c6dfe",
+      "alpha86": "c120746cb5126d5990e94ca02ba51b90440ef2dffbd3370e3b1bf2305ca66e58",
+      "alpha87": "c120746cb5126d5990e94ca02ba51b90440ef2dffbd3370e3b1bf2305ca66e58",
+      "bundled": true
+    },
+    {
+      "file": "src/config/accountDeletion.ts",
+      "normalizedSha256": "b6376207738bfc1401d5a289eda44cb46d4a7846fb186e0d8cad7f14e03bd401",
+      "alpha86": "e5ff0eda2defe036845448d05a2ce890801b78683ad08be1e83fbdf3c5c43673",
+      "alpha87": "e5ff0eda2defe036845448d05a2ce890801b78683ad08be1e83fbdf3c5c43673",
+      "bundled": true
+    },
+    {
+      "file": "src/config/accountAge.ts",
+      "normalizedSha256": "43a356143ff16010df3aa7c4195b91e364d5fdcf60fb15ad5cf177aa8b1dbb97",
+      "alpha86": "43a356143ff16010df3aa7c4195b91e364d5fdcf60fb15ad5cf177aa8b1dbb97",
+      "alpha87": "43a356143ff16010df3aa7c4195b91e364d5fdcf60fb15ad5cf177aa8b1dbb97",
+      "bundled": true
+    },
+    {
+      "file": "src/config/statutoryRetention.ts",
+      "normalizedSha256": "d85580023e145217158d93e954eba036988394bc82cb81703c35fc38f1469007",
+      "alpha86": "d85580023e145217158d93e954eba036988394bc82cb81703c35fc38f1469007",
+      "alpha87": "d85580023e145217158d93e954eba036988394bc82cb81703c35fc38f1469007",
+      "bundled": true
+    },
+    {
+      "file": "src/config/aiDataDisclosure.ts",
+      "normalizedSha256": "a117bf9da2c980f006531fcfee907aafaf4cc03fa5c248e6df3aedb4e35c6843",
+      "alpha86": "e9095bf9d6f9982acfbcc10ad107a1837a9e8b5a2002df7625333b85a5a1017e",
+      "alpha87": "e9095bf9d6f9982acfbcc10ad107a1837a9e8b5a2002df7625333b85a5a1017e",
+      "bundled": true
+    },
+    {
+      "file": "src/config/appVersion.ts",
+      "normalizedSha256": "ae2d5db4cda0189cb9171c543e0d49d8cf5582e3b1d1523347e9f49a8bc99006",
+      "alpha86": "1e4257b1f458a8c9adb554fc03dc1c5dba2ddcf5808281871e8c4d68638c8405",
+      "alpha87": "3baa01c49fa233114619d2685003ee690cf83d1191f286fc111212b3040acf23",
+      "bundled": true
+    },
+    {
+      "file": "src/commerce/billing/creditPacks.ts",
+      "normalizedSha256": "95773d770704e8eeccf2003332e20c63ad04970ef9c7906835df5375ea8893f4",
+      "alpha86": "95773d770704e8eeccf2003332e20c63ad04970ef9c7906835df5375ea8893f4",
+      "alpha87": "95773d770704e8eeccf2003332e20c63ad04970ef9c7906835df5375ea8893f4",
+      "bundled": true
+    },
+    {
+      "file": "src/features/settings/PrivacyPolicyNotice.tsx",
+      "normalizedSha256": "0f8386d1bc75e4b5fee546a3f1e7c2250b4a887461f8517e387abf5bb685be23",
+      "alpha86": "0f8386d1bc75e4b5fee546a3f1e7c2250b4a887461f8517e387abf5bb685be23",
+      "alpha87": "0f8386d1bc75e4b5fee546a3f1e7c2250b4a887461f8517e387abf5bb685be23",
+      "bundled": true
+    },
+    {
+      "file": "src/features/settings/AccountDeletionSection.tsx",
+      "normalizedSha256": "1604d240b8ce0ffa91d624e41540b08388b633ae0f23a28f09bf271448b1e494",
+      "alpha86": "1604d240b8ce0ffa91d624e41540b08388b633ae0f23a28f09bf271448b1e494",
+      "alpha87": "1604d240b8ce0ffa91d624e41540b08388b633ae0f23a28f09bf271448b1e494",
+      "bundled": true
+    },
+    {
+      "file": "src/features/settings/AiDataDisclosure.tsx",
+      "normalizedSha256": "3ec9c9b52ebe5e1fc7bf0dd0a35c1c6e4ab4974dbbd7d8dc6a43e0e1cb4d7632",
+      "alpha86": "3ec9c9b52ebe5e1fc7bf0dd0a35c1c6e4ab4974dbbd7d8dc6a43e0e1cb4d7632",
+      "alpha87": "3ec9c9b52ebe5e1fc7bf0dd0a35c1c6e4ab4974dbbd7d8dc6a43e0e1cb4d7632",
+      "bundled": true
+    },
+    {
+      "file": "src/features/profile/CreditPackMembershipSection.tsx",
+      "normalizedSha256": "d98579d2bcf61566523ae6f7e7ea847e341febc31df3ce48e7f76d24c91903b2",
+      "alpha86": "d98579d2bcf61566523ae6f7e7ea847e341febc31df3ce48e7f76d24c91903b2",
+      "alpha87": "d98579d2bcf61566523ae6f7e7ea847e341febc31df3ce48e7f76d24c91903b2",
+      "bundled": true
+    }
+  ],
+  "disclosureVersion": 5,
+  "privacyEffectiveDateUnchanged": "2026-10-19",
+  "policyApproval": "OPEN",
+  "playVersionAvailability": "NOT_VERIFIED",
+  "signing": "NOT_EXECUTED",
+  "visualDeviceQA": "NOT_EXECUTED",
+  "implementationCommit": "99b0dc8b6b9c7e3066240760d3b36167cd9d56ca",
+  "hermes": {
+    "exit": 0,
+    "bytes": 3531125,
+    "sha256": "ffe0321046b6f4196026d02586dfe7385cdefa1406559f5d6ba80c18381f2f45",
+    "executedOnDevice": false
+  }
+}
