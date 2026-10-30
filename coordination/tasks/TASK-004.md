@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-30 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **REWORK**
 - **Codex 권장 모델: GPT-6 Astra / High** (이번은 범위를 제한한 로컬 검증·운영 도구; Ultra가 필요하면 변경 이유 기록)
 - 모델 필수 여부: 권장. 실제 모델/추론 수준을 독립 확인할 수 없으면 사실대로 기록.
 - 대상 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
@@ -40,4 +40,35 @@
 `coordination/PROTOCOL.md`대로 실제 변경 파일과 테스트 명령/결과, 전체 구현 SHA, 직면한 안전 문제, 잔여 GO/NO-GO 조건, 운영 미검증을 `coordination/reports/TASK-004-RESULT.md`에 기록. 코드 구현 커밋과 보고서·CURRENT REVIEW 커밋 분리, 원격 확인. 작업 범위를 벗어나거나 안전한 복구 판정을 자동화할 수 없으면 허위 PASS 없이 BLOCKED/REVIEW로 정확히 보고. **Codex 최종 PASS 선언 금지.**
 
 ## ChatGPT 검토
-미검토. 결과보고와 코드 diff를 확인한 뒤 최종 PASS/REWORK 결정.
+2026-10-30 검토에서 REWORK 판정. 아래 재작업 사항을 적용한 뒤 재검토받는다.
+
+
+## ChatGPT 검토 — REWORK (2026-10-30)
+
+- **판정: REWORK**, 아직 TASK-004 PASS 아님. 검토한 구현 전체 SHA: `5aeecfabc5bf0fff5978d3b6d59b1373cec756ac`; 결과보고 `6debcc463407e0d3266758cd1a8accbc65e530f4`.
+- 완료된 것: 12종 SQLite 합성 집합, 전체 저장 파일 SQLite backup/WAL 포착, 스키마/행/해시 검증과 격리 복원, 테스트 20개; 분할 전체 250개 파일/2,842 PASS/0 FAIL/온라인 전용 2 SKIP 집계 일치. Windows 비정상 종료한 묶음 개별 재검사도 기록됨. 기존 구현을 보존하고 결함 보완에만 집중한다.
+- 미완료 사유: 본 지시서의 완료 조건에 있는 **환불 부채·legacy allowance·구독 실거래 projection·복원 시 키별 복호화·다른 세대/재해/삭제 후 journal 만료 조합·프로세스 실제 종료와 불완전 산출물 차단**을 현재 테스트로 입증하지 못했다. `crossCheck()`는 정상 `ai_settlements.outcome='committed'`와 `credit_jobs` 대조 및 완료 삭제 journal 위주이므로 전체 원장 안전성을 증명하지 않는다.
+- **운영 복구 adapter, 분산 writer fence, 실제 Render/Play/Firebase/외부 서명 신뢰 저장소가 미구현이라는 이유로 REWORK를 요구하는 것은 아니다.** 기존 TASK의 운영 변경 금지를 유지한다. 이번 REWORK는 로컬 합성 증거 완성 작업이다.
+
+### 필수 보완 R1 — 환불 및 잔액 일관성
+실제 임시 SQLite fixture에서 5/15/30회권 각각의 구매/사용/미사용과 무료 월 3회, 최소 한 건의 **지급→유료 소모→환불→refundDebt 양수**를 생성하라. 정산된 job 영수증, 환불 tombstone, 부채, 미소비/재시도 inbox 상태를 스냅샷 전후 `status()` 및 원본 테이블/영수증으로 대조하라. 환불 이전/이후 **서로 다른 세대 DB**를 혼합하면 fail-closed를 입증하라. 기존의 모든 계정과 다른 계정의 자료는 보존하라.
+
+### 필수 보완 R2 — 과거 allowance와 구독 cross-store 실거래
+현재 `allowances.sqlite` 및 `subscriptions.sqlite`는 실거래 의미가 거의 없는 빈 fixture다. 합성 구독 구매/만료/취소 또는 철회, 과거 allowance paid 기간/무료 기간/정산 job/환불 revocation을 **비어 있지 않은** 유효한 스키마/모델로 구성하라. 검증 시 구매 참조/계정 귀속/period↔subscription/legacy job 영수증과 tombstone을 검사하고 **계정 간 참조 교차·stale period/원장 상충**을 의도적으로 주입해 거절됨을 시험하라. 현재 모드와 과거 legacy 자료의 합법적인 공존은 오류로 오판하지 말되 복원 전후 의미가 보존되게 한다. 사용되지 않는 subscriptionSales 역시 키 검증 근거를 구분한다.
+
+### 필수 보완 R3 — 저장 키와 암호문 검증
+합성으로 **실제 암호문 행이 있는 저장소** 각각에 대해, 올바른 키로 복원 후 읽기/검증이 되고 잘못된 키·손상 ciphertext로는 복구 승인되지 않는지 증명하라. billing key 공유 3개 저장소(사용되는 곳만), AI result, AI report, legal retention key의 실제 constructor/읽기 API를 우선 사용하라. constructor가 열리기만 하고 비어 있는 DB라 통과하는 검사는 불충분하다. 복호화 불가능한 실제 소스는 절대 건드리지 마라. 암호화 키를 snapshot/manifest/log에 기록하지 마라.
+
+### 필수 보완 R4 — 재해·부분 복원·삭제 부활에 대한 부정 시험
+1. 원본 전체 또는 특정 DB를 사용할 수 없는 **격리 재해 상황**에서 기존 SnapshotLab이 여전히 원본 대조를 요구한다면 반드시 NO-GO로 종료되는지 확인하라. 원본 대조 없이 복구 성공을 주장하려면 신뢰된 외부 단조 증가 generation/삭제·결제 watermark가 필요하며, 이번에는 생산용 신뢰 서비스를 구현하지 않는다. 테스트용 독립 신뢰 fixture를 넣는다면 누락/위변조/오래된 generation을 거절하라.
+2. 삭제 완료 후 `account_deletion_requests` 완료 기록을 **24시간 TTL로 정리**한 시점에서 원장이 보유한 구매 tombstone, deleted identity fence, 법정 자료의 일관성을 점검하라. tombstone 또는 계정 정보가 과거 DB로 복원돼도 journal의 존재만으로 탐지하는 방식에 의존하지 말라. 삭제·과금 외부 watermark가 없으면 `NO_GO_REVIEW_REQUIRED` 같은 명시적 실패 결과를 사용하고 `synthetic-verified`를 표시하지 마라.
+3. 저장소 간 단독 구버전 교체(credit, account-ai, account-deletions, subscriptions, allowances, accounts, legal) 중 위험 사례마다 최소 하나를 검증해 무결성 또는 의미 불일치가 검출되는지 입증하라. 모든 가능한 조합의 무차별 조합 시험은 불필요하지만, 위협별 대표 fixture를 명시하라.
+
+### 필수 보완 R5 — 실제 자식 프로세스 중단
+기존 테스트가 callback 예외를 던지는 것과 별도로, 합성 하위 프로세스로 snapshot 진행 도중 실제 kill/종료를 유발해 manifest `complete`가 생성되지 않거나 복원 입력이 안전하게 거부됨을 테스트하라. Windows에서 종료 코드/kill 시점의 비결정성을 통제하고, 실패 시 로그·프로세스 정리·고유 temp 경로 보호를 보장하라. 테스트만을 위한 subprocess이고 운영 서버를 종료하지 않는다.
+
+### 완료 판정 및 보고
+- 기존 20개 테스트와 위 R1~R5의 새 focused 테스트 통과, TypeScript PASS, 관련 구매/정산/개인정보/복구 회귀 통과. 가능하면 전체 파일별 분할 Jest를 재집계하고 원래 2,842개와 **합계 중복하지 말 것**.
+- `coordination/reports/TASK-004-RESULT.md`의 이전 보고 내용을 보존한 뒤 REWORK 보완 결과/변경 파일/구체적 test 제목·파일·횟수, 빠진 운영 증거를 추가. 필요한 경우 DATA-INVENTORY·OPERATIONS 문서의 더 구체적 NO-GO 매트릭스 갱신.
+- 이번 검토에서 요구하는 건 **실제 운영 자동 백업·복구 코드를 추가하는 것이 아님**. `tests/helpers/snapshotLab.ts`와 합성 테스트, 관련 문서에 집중하라. 위험 경계를 만족시키기 위해 운영 소스 변경이 반드시 필요하다면 새 기능을 임의 연결하지 말고 근거를 BLOCKED로 보고하라.
+- 같은 TASK-004 ID/브랜치 재작업. `coordination/CURRENT.md`는 REWORK에서 구현·테스트·보고 후 REVIEW까지만. 구현과 보고서는 각각 별도 커밋·푸시, 전체 SHA와 원격 확인. 운영 DB/서버/키/Render/Play/Firebase/유료 AI/실결제/실삭제는 절대 실행하지 않는다. Codex가 PASS를 선언하지 않는다.
