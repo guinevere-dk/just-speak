@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-30 (Asia/Seoul)
-- 상태: **REWORK**
+- 상태: **PASS (로컬 합성 검증 범위)**
 - **Codex 권장 모델: GPT-6 Astra / Ultra (REWORK)** — 교차 DB 복원·환불/삭제 안전 경계에서 누락된 복합 회귀를 보완하기 위해 상향
 - 모델 필수 여부: 권장. 실제 모델/추론 수준을 독립 확인할 수 없으면 사실대로 기록.
 - 대상 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
@@ -72,3 +72,13 @@
 - `coordination/reports/TASK-004-RESULT.md`의 이전 보고 내용을 보존한 뒤 REWORK 보완 결과/변경 파일/구체적 test 제목·파일·횟수, 빠진 운영 증거를 추가. 필요한 경우 DATA-INVENTORY·OPERATIONS 문서의 더 구체적 NO-GO 매트릭스 갱신.
 - 이번 검토에서 요구하는 건 **실제 운영 자동 백업·복구 코드를 추가하는 것이 아님**. `tests/helpers/snapshotLab.ts`와 합성 테스트, 관련 문서에 집중하라. 위험 경계를 만족시키기 위해 운영 소스 변경이 반드시 필요하다면 새 기능을 임의 연결하지 말고 근거를 BLOCKED로 보고하라.
 - 같은 TASK-004 ID/브랜치 재작업. `coordination/CURRENT.md`는 REWORK에서 구현·테스트·보고 후 REVIEW까지만. 구현과 보고서는 각각 별도 커밋·푸시, 전체 SHA와 원격 확인. 운영 DB/서버/키/Render/Play/Firebase/유료 AI/실결제/실삭제는 절대 실행하지 않는다. Codex가 PASS를 선언하지 않는다.
+
+
+## ChatGPT 최종 검토 — 2026-10-30
+
+- **판정: PASS — TASK-004 합성 다중 SQLite 백업·격리 복원 검증에 한함**. 1차 판정 REWORK 이력을 유지하며, 아래는 R1~R5 보완 최종 판정이다. `PASS`는 실제 운영 복구·배포·판매 승인이 아니다.
+- 최종 구현 커밋: `f117559420174d4339cf09b83714414dabbdcfc8`. 결과 보고 커밋: `5beb4c22e3a5674426e3dd7f047bff32b63832d0`. 최초 구현 `5aeecfabc5bf0fff5978d3b6d59b1373cec756ac` 보존.
+- 검토 근거: 합성 실거래 5/15/30회권, 양수 환불 부채·미소비·수신함·영수증/결과, legacy paid/free 기간·구독 갱신 및 환불의 교차 원장 대조, 6개 저장소 7종 암호문 실제 복호화 및 잘못된 키·변조 거절, 원본 소실·삭제 완료 journal 24시간 만료·7개 DB 세대 혼합 fail-closed, 첫 SQLite 온라인 백업 완료 뒤 자식 프로세스 SIGKILL 시 완성 manifest 미생성/소스 잠금 해제. 실제 변경은 tests/ 및 coordination/ 문서로 한정, 서버/앱/운영 구성 변경 없음.
+- 검증 JSON `coordination/reports/TASK-004-REWORK-TESTS.json`: **253 고유 파일, 252개 통과·온라인 전용 1개(기본 3 PASS/온라인 2 SKIP), 합계 2,884 PASS / 0 FAIL / 2 SKIP**을 파일별 재집계해 일치 확인. focused 4개 파일 31+16+14+1=62개는 전체 2,884개에 포함되며 중복 가산하지 않는다. 22회 테스트 프로세스 모두 exit 0으로 기록. TypeScript PASS는 Codex 실행 기록으로 확인했으며 검토자가 운영 실행을 수행한 것은 아니다.
+- 남는 **운영 NO-GO**: 실제 maintenance/write drain fence, 독립된 외부 암호화 백업/서명된 최신 세대, 결제/환불/삭제 외부 watermark, 실제 키 복구/ACL/볼륨 손상·POSIX 이관, 공급자 연동 및 운영 격리 복원은 미검증. 특히 모든 과거 결제·삭제 tombstone과 외부 증거가 함께 소실된 경우 로컬 해시만으로 진위를 판정할 수 없음. `SnapshotLab` 반환은 계속 `productionApproval:false`; 운영 복구 버튼/실데이터 자동 복원 승인 금지.
+- **다음 TASK-005**: 저장소 현재 HEAD의 앱/서버 출시후보 산출물과 실서비스 간 gap을 로컬에서 감증하고, 단계별 실제 운영 GO/NO-GO 및 승인 경계를 문서화. 실제 Render/Play 배포·구매/유료 AI/계정 삭제는 별도 명시적 허가 없이는 실행하지 않는다.
