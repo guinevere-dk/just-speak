@@ -1,0 +1,663 @@
+{
+  "task": "TASK-007",
+  "sourceRevision": "36ded1994dea47b446fcaf50da53fb3b830865f7",
+  "productionGo": false,
+  "package": "com.justspeak.app.dev",
+  "variant": "devLocal",
+  "versionName": "1.1.9.local-dev",
+  "versionCode": 88,
+  "debuggable": true,
+  "abi": [
+    "x86_64"
+  ],
+  "apk": {
+    "file": "android/build/task-007-dtl86P/app-2b92b705/outputs/apk/devLocal/app-devLocal.apk",
+    "bytes": 56073720,
+    "sha256": "36b4dd663df8bc3655c53b334e6ade8b4408e1c5749b82d122715c1d718a53eb"
+  },
+  "signing": {
+    "kind": "Android Debug",
+    "v2": true,
+    "certificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c"
+  },
+  "firebase": {
+    "configured": false,
+    "auth": false,
+    "vault": false,
+    "googleAuth": false,
+    "appApiKeyWebClientResourcesAbsent": true
+  },
+  "nativeFlags": {
+    "localFastDevelopment": true,
+    "accountVerification": false,
+    "accountAiVerification": false,
+    "billing": false,
+    "internalPlayCanary": false,
+    "transfer": false
+  },
+  "nativeAttempts": [
+    {
+      "task": ":app:generateDevLocalResources",
+      "output": "android/build/task-007-7gsxny",
+      "exit": 0,
+      "offline": true,
+      "authFlags": false,
+      "autolinkingUnchanged": true,
+      "logSha256": "5bb342681624bb7fbc124757370c4172c05044f2e36441d2420e3195d55372f0",
+      "installed": false,
+      "playCandidate": false
+    },
+    {
+      "task": ":app:generateDevLocalResources",
+      "output": "android/build/task-007-949J3G",
+      "exit": 1,
+      "offline": true,
+      "authFlags": false,
+      "autolinkingUnchanged": true,
+      "logSha256": "68d29fa093eafa72629fed784111c07ca8bed10d501c4d707747a4d1b99767c9",
+      "installed": false,
+      "playCandidate": false
+    },
+    {
+      "task": ":app:assembleDevLocal",
+      "output": "android/build/task-007-CaYg0x",
+      "exit": 1,
+      "offline": true,
+      "authFlags": false,
+      "autolinkingUnchanged": true,
+      "logSha256": "eea715859c19518095e0a3265ef62e7b95a6ecd60f06692318c20e349eb43cbb",
+      "installed": false,
+      "playCandidate": false
+    },
+    {
+      "task": ":app:assembleDevLocal",
+      "output": "android/build/task-007-dtl86P",
+      "nativeOutputName": "q7-ZnTSLC",
+      "exit": 0,
+      "offline": true,
+      "authFlags": false,
+      "autolinkingUnchanged": true,
+      "logSha256": "512d6d08a78e043839787f332892537f2aa4532fcca205e5e8612917cefd8ce8",
+      "installed": false,
+      "playCandidate": false
+    }
+  ],
+  "codegenCacheComparison": [
+    {
+      "file": "CMakeLists.txt",
+      "sha256": "065b2d473c670e15fd4983574ad223d2eb4e758d1dfb4f226bb9870ea91e94c0",
+      "cachedSha256": "065b2d473c670e15fd4983574ad223d2eb4e758d1dfb4f226bb9870ea91e94c0"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/ComponentDescriptors.cpp",
+      "sha256": "d2222b4284c3c3a0f0802bc7000482e12bc3c9b4994a051a5925f458e9b5b1f4",
+      "cachedSha256": "d2222b4284c3c3a0f0802bc7000482e12bc3c9b4994a051a5925f458e9b5b1f4"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/ComponentDescriptors.h",
+      "sha256": "996b75ec79464fa7397f5b7322e574fbdca318d0f21d2681d582bdf4288f32cf",
+      "cachedSha256": "996b75ec79464fa7397f5b7322e574fbdca318d0f21d2681d582bdf4288f32cf"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/EventEmitters.cpp",
+      "sha256": "2205d37eb9acef7a6023ff0c4d12498c86758fe247163afcf2e37abf5648d321",
+      "cachedSha256": "2205d37eb9acef7a6023ff0c4d12498c86758fe247163afcf2e37abf5648d321"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/EventEmitters.h",
+      "sha256": "ff0f7d23a4421bec7ca72a2f4a1ec953ebd9ca13b990fbab0fa90e7ccc2787d2",
+      "cachedSha256": "ff0f7d23a4421bec7ca72a2f4a1ec953ebd9ca13b990fbab0fa90e7ccc2787d2"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/Props.cpp",
+      "sha256": "e14a92a269417d73680d351ca4c4996292ccd7a2e3a5d9296af07969e6ba1dc9",
+      "cachedSha256": "e14a92a269417d73680d351ca4c4996292ccd7a2e3a5d9296af07969e6ba1dc9"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/Props.h",
+      "sha256": "cefab4bfcb0a84f64fc891104e54bb4bd8b2cf37fb46871072a1da33c7545939",
+      "cachedSha256": "cefab4bfcb0a84f64fc891104e54bb4bd8b2cf37fb46871072a1da33c7545939"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/safeareacontextJSI.h",
+      "sha256": "3712938363059f0e4beae8b588c3876652a9d6f5bfc43d1fa037a82741c4bdb4",
+      "cachedSha256": "3712938363059f0e4beae8b588c3876652a9d6f5bfc43d1fa037a82741c4bdb4"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/ShadowNodes.cpp",
+      "sha256": "0ea2a17b0a0186cf1b012f8343ed37c3faad373dd831a1f692af02779d6493ea",
+      "cachedSha256": "0ea2a17b0a0186cf1b012f8343ed37c3faad373dd831a1f692af02779d6493ea"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/ShadowNodes.h",
+      "sha256": "c4a3f285afae86c279c667d478c4f7296d0ada8e483b02e04593140b7c2fc80a",
+      "cachedSha256": "c4a3f285afae86c279c667d478c4f7296d0ada8e483b02e04593140b7c2fc80a"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/States.cpp",
+      "sha256": "438f716447760c575e29b788e9d4cb06ef1d8c0fcf0133ddc3a1c5f91490ded2",
+      "cachedSha256": "438f716447760c575e29b788e9d4cb06ef1d8c0fcf0133ddc3a1c5f91490ded2"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/States.h",
+      "sha256": "9ba5ad4051be5ff88521c9f577e1937ab062b69fa433018c5d825d961f7b3107",
+      "cachedSha256": "9ba5ad4051be5ff88521c9f577e1937ab062b69fa433018c5d825d961f7b3107"
+    },
+    {
+      "file": "safeareacontext-generated.cpp",
+      "sha256": "2d9af5ebcea5c3c02067e1466d3d6f9a68324b8358d970539cbccd7743fa0539",
+      "cachedSha256": "2d9af5ebcea5c3c02067e1466d3d6f9a68324b8358d970539cbccd7743fa0539"
+    },
+    {
+      "file": "safeareacontext.h",
+      "sha256": "2ad10018b848e1029ae2b514d2be8605db33723334ae589579f98592be013799",
+      "cachedSha256": "2ad10018b848e1029ae2b514d2be8605db33723334ae589579f98592be013799"
+    }
+  ],
+  "buildEvidence": [
+    {
+      "file": "artifacts/task-007-apk-badging.txt",
+      "bytes": 6156,
+      "sha256": "279b6044eafc05e0a455ae773c483c0231a3f0551ceed0d36d9e283e86eb52bd"
+    },
+    {
+      "file": "artifacts/task-007-apk-resources.txt",
+      "bytes": 4022923,
+      "sha256": "1d27873a315cc12d9ceed30fc84d36519bd30efcc543260e7fab59bd10716df4"
+    },
+    {
+      "file": "artifacts/task-007-apk-signature.txt",
+      "bytes": 1007,
+      "sha256": "8a333bbbc68d6087974497380c0bc256b60ddb220c217dbb3055a5069856141e"
+    }
+  ],
+  "screenshotFolder": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571",
+  "screenshots": [
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/account600.png",
+      "bytes": 46626,
+      "sha256": "6ecca9ec4ab84abcb2dec18e2f347d9d2c22a16ba7535d32fbba4e14469d88cb"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/after-close360.png",
+      "bytes": 52975,
+      "sha256": "89a5481b3ec22393b19cf78faff2e033f886894f350323899ad615f7a5bd205f"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-00.png",
+      "bytes": 109485,
+      "sha256": "b6512be5eaa37a007f30dca3d249e47c62ec5b208cc05c41c2a870edadcd73a7"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-01.png",
+      "bytes": 103952,
+      "sha256": "62392c26ebb3c5263677d51e7e256d0c9bf63eb11aa090c83c6f4ab0803d8391"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-02.png",
+      "bytes": 121351,
+      "sha256": "ca08e4e57f38a70c7dbc3f7ec5091c2adca13e66d7ede8f58d10d345a81956bc"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-03.png",
+      "bytes": 131168,
+      "sha256": "d856bf3ac8fdb1eb4f083d6a84ca25784fb5cfeec2c7fd4a0b5578ee592b1a49"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-04.png",
+      "bytes": 119860,
+      "sha256": "b11e8e7c717061fd8d18857b423f47ffdca8c2fdf2cc13118e2f81b7bd893d85"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-05.png",
+      "bytes": 108971,
+      "sha256": "0eb454d28d8dd2af5ae01fbc14ef02d22564a9d99c047263e2ffecd37a3494a3"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-06.png",
+      "bytes": 123316,
+      "sha256": "4cd56f51071889591880363117b4c16c0c66dde51e89e7a4f2a71ad95495954c"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-07.png",
+      "bytes": 130881,
+      "sha256": "55f4e20c935c0964f88fdd2349a622ab02fbcbe64ff6ee664f79aa7a949d864e"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-08.png",
+      "bytes": 131722,
+      "sha256": "e4646e8b4f17076d6c49a55687533c9bfef65c459cc1cc086a83295212b854ad"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-09.png",
+      "bytes": 144295,
+      "sha256": "3da0ef79dfda289f81adc9fb71109631728b30db142373f9c13bc33b4c64748a"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-10.png",
+      "bytes": 108474,
+      "sha256": "f6f78d1367aff3219847996e2ebc008265c92ec6d01c9ce1a03ba9c413ba4480"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai320-11.png",
+      "bytes": 90990,
+      "sha256": "f6670be4c07d1d4193d08817f9cfb167d1012f993a1b1484b1e4284351440ac7"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-00.png",
+      "bytes": 120280,
+      "sha256": "8d107e7c1c376fecdba060c72876893190169b9bb5e05f322367558b66eb8e02"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-01.png",
+      "bytes": 115032,
+      "sha256": "5cdabe9401e27a7346cb755fcd8d40570cd8e2147867fbee87882caea1edd260"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-02.png",
+      "bytes": 134883,
+      "sha256": "5a2a31fa07b4edc9bcd26a5d244756b240561f2692985fa1616e3cde53dc6020"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-03.png",
+      "bytes": 133347,
+      "sha256": "8078e3a2cb9cb06cca56c0e76f1e6c11f2eeb7f4f04b6f80df5b10eea7af89bb"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-04.png",
+      "bytes": 118138,
+      "sha256": "5fab1e096ff6700879c44c970e5d5da04777df6963b4fade6b2e1d4ef27ad87a"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-05.png",
+      "bytes": 130229,
+      "sha256": "1d49cb62b82b46af78fbe318fd4139b8f32f661e765bb2ff3ab7ad1149905b21"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-06.png",
+      "bytes": 126545,
+      "sha256": "02c8b87ebeefde73b8695153afa8644682f12decaa9a77a5760bd7a73b014377"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-07.png",
+      "bytes": 148201,
+      "sha256": "35d36c7521d79fcc72c6f9583668a5fce79172f4e49a368813655c0715a3140d"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-08.png",
+      "bytes": 143065,
+      "sha256": "d50adcd540523e7fa187f1eb8b73a0c1469f60d858335930994fe4aa6e9c67a9"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-09.png",
+      "bytes": 125752,
+      "sha256": "a6025c93a8c6182868204a0b4cabe33cdd8c19d098c362e810402cc6c6bdaf9d"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-10.png",
+      "bytes": 96836,
+      "sha256": "463ca67167b44d279bae51f5a0e5f41c407cf7c15afba996801730a9dd40b7bd"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai360-bottom.png",
+      "bytes": 96971,
+      "sha256": "353244e7ba9f50db8027edef1ef6d094c1c2d42b8c50a6b5fa3014100650a6bc"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai600-00.png",
+      "bytes": 154401,
+      "sha256": "8eca85b8fe3f66a07778970f09d067d547276ee85c06a051598c8ca27ae90895"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai600-01.png",
+      "bytes": 195466,
+      "sha256": "0b948fdc70a8d0a04206663f4fc3180ba85e8001124af5fc2bee7484db907401"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai600-02.png",
+      "bytes": 207917,
+      "sha256": "2da8ef64b728429e11c9b5c5132571f70691281950305fb0b5ead8e7c487e4a5"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai600-03.png",
+      "bytes": 181203,
+      "sha256": "0b50220ac0989b23ddcd99db133e7c73c27f67730bfb375820818d9b43b23fbc"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai600-04.png",
+      "bytes": 229341,
+      "sha256": "409e2a9a2f18126a691bd8d1f6659156d1f1ab65749d35e74c7279e8603ff341"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai600-05.png",
+      "bytes": 211180,
+      "sha256": "94cc132f4edc690eb4c8fbf2b50f456a8001c34a4785400fe16a20f205eb4fa7"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/ai600-06.png",
+      "bytes": 166780,
+      "sha256": "4c2791f2c3a65b94e79bbfdcf61e01127b723ce276d129033acbabe24318514a"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/app360.png",
+      "bytes": 100718,
+      "sha256": "03e8d75e20b9a99e3db4138067a7dd49ffd3ad594327b6fb4b653efd9d60735f"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/billing320.png",
+      "bytes": 71257,
+      "sha256": "f6fe922b350fedc288579f4a05d0c213d0896e7b56a9abbbec758cb4744fde2c"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/billing360.png",
+      "bytes": 70157,
+      "sha256": "03827adc69224ab959dc7e86779963d6e3f21dde700b0995217d08e4f3b3aeb8"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/billing600.png",
+      "bytes": 71826,
+      "sha256": "68e0c9eef9d76bbab8b5b9b33294da518128ad1f11eedfea2b92bf8693d906ef"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/boot360.png",
+      "bytes": 101030,
+      "sha256": "1bc14780a27fd4cfa921b7ea339939de8f9cb515ef96cb7fd12aacf3db4d9b66"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/bundle-localhost360.png",
+      "bytes": 95480,
+      "sha256": "b1da4ad44dddfd2c0fa7e079263cc560be32dfa468bfb7d5a5d73a868fa5edf1"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/bundle-location360.png",
+      "bytes": 118015,
+      "sha256": "8b5adcd87dcfb02b32e5bd0fb69341fb4b29b437ae17b9d78618ede3acd5505d"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/cold360.png",
+      "bytes": 55324,
+      "sha256": "b0a2efbb6400189c7e641fc4040b8aa39095871f2fa23e071e7d89b3e01cf7f4"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/devhost360.png",
+      "bytes": 69685,
+      "sha256": "bca01fd35e9fce8fead8e86900e1712ab6b434ffea2370efcdb74e4ce7bbcf1f"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/devmenu-recovery360.png",
+      "bytes": 41948,
+      "sha256": "2742672972db714a41d6394a9abc90d5a11b4a7bb6dd3e2315f0151e85c3761c"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/devmenu360.png",
+      "bytes": 80694,
+      "sha256": "7d35ba2678672c40469692d1d991cf4c59df306af5c01726a10f24aee40066f2"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/devsettings360.png",
+      "bytes": 120893,
+      "sha256": "cd5b85c2d6f09a9452f20b2f75adc207b9a92b72da7a3f18b95993ebf2475495"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/guest360.png",
+      "bytes": 4465,
+      "sha256": "93d1dc698b4280ff4e0713c4360794ae3420c04934ea22efdf020217732eb46a"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/loaded360.png",
+      "bytes": 4465,
+      "sha256": "93d1dc698b4280ff4e0713c4360794ae3420c04934ea22efdf020217732eb46a"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy-bottom320.png",
+      "bytes": 84365,
+      "sha256": "40578fe39b82b241b8456d21046bf273ebb9e68088bdc8bfc8f9cbface95fd9e"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy-parent320.png",
+      "bytes": 83097,
+      "sha256": "bdc9c3f24b458e85eb570959293ed6be897c6348f9c835ece0c6622f8c686f4d"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy-parent360.png",
+      "bytes": 93184,
+      "sha256": "fea4c3fb60cd2d677c3fc1cdbec93888501bd117bcea6517ce2863099d4e279c"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy-parent600.png",
+      "bytes": 113481,
+      "sha256": "2882fd63c879a9f688be17e4d79ef30aad9b3d68ffd10b11ff7313bb76a08018"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy320-00.png",
+      "bytes": 119473,
+      "sha256": "33172e36ff5aa78ec38cd0049c30ffaf1e2766308c6d65451447dc9dcd649a52"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy320-01.png",
+      "bytes": 123888,
+      "sha256": "118196936bb30cb751d6c8566b04193512cfd702c112f09e758b0b3bac6522eb"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy320-02.png",
+      "bytes": 123056,
+      "sha256": "8c2e698b9aebb6e5d91e063125256f0c0237e39250bc984d2371905a03209562"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy320-03.png",
+      "bytes": 119929,
+      "sha256": "71c0e915ff608e8b53f0c4d76e418a7074d33401536d68b8f54916007ea45356"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy320-04.png",
+      "bytes": 131865,
+      "sha256": "37f6bd1ea183c1b24fd18ae3e620bc16c6942539bba94445d18d48fb5f1e2a04"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy320-05.png",
+      "bytes": 126565,
+      "sha256": "11163c7e699f5a5ee4fa2cb70999e2f2fd1a89b6e1053d6efc77c4ba59e7a6df"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy320-06.png",
+      "bytes": 121361,
+      "sha256": "9d21b83bd1a012400ad1ca19a0ab2ab063890e94de6c86cf30d8ff88ffe0a6dd"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy320-07.png",
+      "bytes": 123826,
+      "sha256": "fff2918618e1440631d93f07238d20272a3d7eb9c899ed17a83f23b45d432833"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy320-08.png",
+      "bytes": 118688,
+      "sha256": "25781f0b2ba693c0ab2700dcd957b922f46e15b749d170c272efcd3398dc159f"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy320-09.png",
+      "bytes": 108480,
+      "sha256": "f82c1faae57746547913f4729e2df9af71003448ca545f0944df327ca8625279"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy360-00.png",
+      "bytes": 126353,
+      "sha256": "08735e202afef3624b5ff257e9ffdc3dc738f0905e744490d17be7d7f5c06e55"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy360-01.png",
+      "bytes": 136735,
+      "sha256": "1c7541d947931e5086225fcda055e7d03e1174d516c4253ab1126fc15663532b"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy360-02.png",
+      "bytes": 132215,
+      "sha256": "272cd66ba80a635c6dab3677bc404205994b109aa791d063357763a9e6f55b6d"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy360-03.png",
+      "bytes": 123626,
+      "sha256": "2d1ca760562d61ffc3b362397ee7119b96e2012668eb0ceb10b3a5e75fe757bf"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy360-04.png",
+      "bytes": 143538,
+      "sha256": "a56d20a5aaab4fca8e0cf53c5a8b06a16f9069d0a7656e7e70889c5938f426a4"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy360-05.png",
+      "bytes": 126686,
+      "sha256": "cd938d2ddf7b62dc7e0774cf6623175103b0042545b5abb3a4f76222525cb76d"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy360-06.png",
+      "bytes": 138278,
+      "sha256": "01da3b873e788be91c5886b174c196159bbd1f502d35ce0991a68f1263e61af2"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy360-07.png",
+      "bytes": 126822,
+      "sha256": "5dbc3f87a1afabcf8ee9c0aa25db7a0082fe0133d1542bc19ea01db89180de5e"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy360-08.png",
+      "bytes": 113158,
+      "sha256": "e4181aa0727317cfff0559e74a6a2527ab4c67a6999e9f0eb623dae2874bedfe"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy360-09.png",
+      "bytes": 110533,
+      "sha256": "356a0a03c37673da461c93596596b49eaa5346c5eeecf22ab70c461320f06175"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy360-top.png",
+      "bytes": 126308,
+      "sha256": "bbc54f5226a4ab50a0fa2998c5d445e961d56b829228a0a5f2dd6297647e7016"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy600-00.png",
+      "bytes": 197153,
+      "sha256": "a75d5d9faf737e18ed1d89d9872e531a8052f91c5379e0403a029f14a5881e67"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy600-01.png",
+      "bytes": 203901,
+      "sha256": "5da4f9477ea7b0aea18355cdcfe00956416dd6733904bda94787b396fe61d471"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy600-02.png",
+      "bytes": 216764,
+      "sha256": "53da2d5374635407596ffe52326dd4c3edca2891d5bbea42684646b9fc5ab5cc"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy600-03.png",
+      "bytes": 183528,
+      "sha256": "a701344eb8bff49c70b94680cf79d0a194a13c5078233d2f8be21dff620795a4"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy600-04.png",
+      "bytes": 196326,
+      "sha256": "4629b2f8aba7b7c4fdebaf11700e8897a3c9f30c930a8ee52c8347d2213bef76"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy600-05.png",
+      "bytes": 168631,
+      "sha256": "42b5821b777a37ff6ec7c4033fa512322b76431458acdfc778e76bd0811fa360"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/privacy600-entry.png",
+      "bytes": 116099,
+      "sha256": "8c675c600966c51d05022974ac40ac810219534f696baec99898a2a2ba324a8f"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/profile360.png",
+      "bytes": 52873,
+      "sha256": "ca87d5d1b8b1a1d4fa115657ec53459a47a238fb55a0cca6001575ece6f45312"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/retry360.png",
+      "bytes": 4325,
+      "sha256": "6c1b6e7559d5b5b41827b348db48a9979cb61f47ac4b9eb01a185a3362e39618"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/settings-selected360.png",
+      "bytes": 92751,
+      "sha256": "5636c99f24816d7cf9436df01c58130ceda9b1ec57ee65d5a48e85952144aa1c"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/settings320.png",
+      "bytes": 52536,
+      "sha256": "d50165ace32cec0c368282c398c21bd6397320a57183ce389e10d99ca6a12037"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/settings360.png",
+      "bytes": 52889,
+      "sha256": "aa9460979fd38b613864471b45e0930b658e61c21a946d681460346b25168dab"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/settings600.png",
+      "bytes": 55189,
+      "sha256": "1cff89d7060cceda8f82dce1dda2843af75a08118128b06d3de1d5ad7bbcef57"
+    }
+  ],
+  "visualScope": "New isolated Android API36 x86_64 emulator; guest-only; see NATIVE-QA.md for per-screen verdicts.",
+  "visualParameters": {
+    "widthDp": [
+      320,
+      360,
+      600
+    ],
+    "heightPx": 1000,
+    "density": 160,
+    "fontScale": 1.8,
+    "policyPages": 26,
+    "aiPages": 30
+  },
+  "visualLogs": [
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/actions.jsonl",
+      "bytes": 10427,
+      "sha256": "7796868c8c27ae7cc2563d221d73af65893dfa29dc91d28a39bcc7449cea843c"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/metro.log",
+      "bytes": 163,
+      "sha256": "7c1567a232b2bb386b3020d7ecb6f449c14e7f480249be4d1f987bdbc4c78283"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/metro-ipv4.log",
+      "bytes": 311,
+      "sha256": "28ad22c38888765a05570c55405372a9eca77c76015eb5de8b2c94f32edf428d"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/avd-create.log",
+      "bytes": 408,
+      "sha256": "85599a0a46f2e4384b313f4948a98de21edd5d77c7aa7114bbe90c70e6eef644"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/original-display.json",
+      "bytes": 184,
+      "sha256": "cd2a6d59845ce6e5eec5211d505749aca7f7160ee6430368399252a0490a7771"
+    },
+    {
+      "file": "artifacts/task-007-visual-311ee69f6a8b42a9a138cdfd98e2d571/restored-display.json",
+      "bytes": 174,
+      "sha256": "2293b598ace5e34e5eb331371323fcc3600349a11c2966621e6b1245874d649e"
+    }
+  ],
+  "displayRestored": {
+    "size": "Physical size: 1080x1920",
+    "airplaneMode": "enabled",
+    "fontScale": "1.0",
+    "density": "Physical density: 420",
+    "wifi": "0",
+    "mobileData": "0"
+  },
+  "teardown": {
+    "onlyNewAvdStopped": true,
+    "onlyOwnMetroStopped": true,
+    "reverseRemoved": true,
+    "qaDataPreserved": true
+  },
+  "playAab": "NOT_EXECUTED",
+  "playCandidateManifestCreated": false
+}
