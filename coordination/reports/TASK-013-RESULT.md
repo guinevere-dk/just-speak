@@ -1,5 +1,7 @@
 # TASK-013 결과보고서
 
+> **최신 재작업 제출:** 구현 `6165c9343a7f1e83f201077c944b08eb9f0ad3a1`, 실제 공개 source **473파일·6,570,463 bytes** 복제 및 선택 원본 보존 검증 완료, **26파일·494 PASS**. 아래 기존 본문은 1차 제출 기록이며, 최신 결과는 마지막 **REWORK R1~R4 보완** 절이다. 상태는 REVIEW이고 dependency/native/서명은 계속 차단한다.
+
 **REVIEW — 합성 환경의 원자 예약·물리 source 복제 검증은 통과했다. 실제 기준 저장소 준비는 Git 구성 지원 범위 밖에서 예약 전에 차단됐으며, 실제 source/dependency 복제와 native 실행은 미실행이다. `BLOCKED_NATIVE_ISOLATION`, `NO_GO_SIGNING_WRAPPER`, `PRODUCTION_GO=false`를 유지한다.** 최종 PASS/REWORK는 ChatGPT가 결정한다.
 
 | 항목 | 값 |
@@ -79,3 +81,58 @@ App/AppMain·src·Android 버전/flag/서명 정책·package/lock·기존 Play w
 Play 결제 계정 긴급 경고·법률 고지/유료 삭제·ARM64 실기기/RTDN/AI·운영 독립 백업/동일 키·최신 결제/삭제 watermark·전역 writer fence·목표 Linux Node24.22.1은 별도 출시 P0로 남는다. 이 작업의 합성 source 준비 검증으로 해소되지 않는다.
 
 ChatGPT에는 합성 증거와 실제 준비 거부, dependency/native 미구현을 포함한 이 제한 범위의 검토를 요청한다. Codex가 TASK-013의 최종 PASS나 실제 서비스 GO를 선언하지 않는다.
+
+## REWORK R1~R4 보완 — 실제 source-only 준비 확인
+
+**REVIEW — 정상적인 canonical Git 설정을 정밀 판별하도록 수정하고, 실제 기준 저장소의 공개 source 복제와 선택 원본 보존을 검증했다.** 1차 구현/보고 `b21d1fe`/`88a190c`와 위의 실패·제한 기록은 보존한다. 이번 구현은 `6165c9343a7f1e83f201077c944b08eb9f0ad3a1`, 시작 원격은 `a2dca17cf33ca79934a3d3f0688fa2017053972b`다. 지정된 GPT-6 Astra / Ultra로 구현·집중 테스트 담당 에이전트를 실행했으며, 주 세션의 미확인 모델 식별자를 같은 모델로 단정하지 않는다.
+
+| 단계 | 이번 결과와 범위 |
+| --- | --- |
+| ATOMIC_ROOT | **ATOMIC_ROOT_PASS** — 실제 합성 2프로세스 경쟁1승1패, 실제 기준 repo 새 root1개 claim. 실제 repo에서 경쟁 빌드를 실행한 것은 아님. |
+| SOURCE_COPY | **SOURCE_COPY_PASS — 실제 whitelist source-only 한정**. 473파일·6,570,463 bytes, source map·blob·marker·선택 원본 hash/mtime 검증. |
+| DEPENDENCY_ISOLATION | **BLOCKED_DEPENDENCY_ISOLATION** — 실제 dependency/offline Gradle 복제0회. |
+| DEBUG_NATIVE_IN_CLONE | **NOT_EXECUTED** — devLocal/Gradle/native0회. |
+| RELEASE_ARM64_SIGNING | **NOT_EXECUTED** — 기존 Build/VerifyConfig 차단 유지, 실제 호출0회. |
+| 서비스/배포 | **SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false**. |
+
+### R1 — 정상 설정과 위험 설정의 구분
+
+`extensions.worktreeConfig`라는 이름 자체를 일괄 거부하던 조건을 제거하고, 물리적인 canonical `.git`과 Git이 해석한 git-dir/common-dir/top-level/objects/HEAD/index/config.worktree 경로를 대조한다. linked worktree·외부 alternate/gitdir pointer·partial clone은 허용하지 않는다. 정상적인 확장 선언과 실제 linked worktree를 같은 것으로 취급하지 않는다.
+
+저장소를 탐색하는 Git 호출보다 먼저 별도 parser 자식에서 null-device `GIT_DIR`, volume root cwd, `--no-pager --file --no-includes`를 사용한다. common config는 최소 허용 키만, config.worktree가 있으면 더 좁은 안전 옵션 집합만 허용한다. 사용자/remote/branch metadata는 이름만 검사하며 값은 조회하지 않는다. 안전 판단에 필요한 선택 값만 실제 Git parser로 확인하고, 공개 결과에는 익명 상태와 정책 digest만 남긴다.
+
+config 파일의 부재/존재·물리 신원·ns mtime/ctime·크기·링크, HEAD/index/ref 및 주요 경로를 고정해 Git 명령 전후와 claim/완료 경계에서 다시 확인한다. include/includeIf/filter·worktree redirect·bare 활성화·sparse/fsmonitor/hooks/credential helper·promisor·미지원/중복 옵션, config symlink/hardlink와 관찰된 교체는 거부한다. 실패는 `GIT_CONFIG_REJECTED`, `GIT_CONFIG_DRIFT`, `GIT_PROVENANCE_REJECTED` 등 비식별 코드로 분류한다.
+
+TASK-012 `androidPlayPreflight.cjs` 파일은 바꾸지 않았다. 기존 observer 계약에 같은 검증을 거친 **실제 Git 자식**을 연결해 source/HEAD/branch/dirty/index/selector 검사를 유지했다. 외부에서 fake Git이나 성공 보고를 주입하는 새 경로는 없다. 기존 Git 구성의 편집·삭제도 없다.
+
+### R2 — 새 36개 검사와 기존 458개 재검증
+
+새 `tests/security/androidPlayIsolatedWorkspaceGitConfig.test.ts`는 정상2·위험 구성20·비활성/부재 extension의 설정 파일2·파일 종류/링크3·linked pointer1·관찰 가능한 설정 drift8개를 검사한다. 정상2개는 실제 Git 프로세스와 물리 복제로 각각22파일·52,805 bytes의 source 완료를 검증했다. Git mode/blob/hash·단일 링크·원본과 다른 파일 신원·원본/Git/합성 canary 보존을 대조한다. canary hash/mtime 보존을 파일 읽기 추적의 증거로 확대하지 않는다.
+
+기존 unit54개와 실제 race/SIGKILL2개는 유지했고 새 evidence prefix만 바꿨다. 최종 결과는 기존23파일402개와 workspace3파일92개를 합친 **26 고유 파일·494 PASS·0 FAIL·0 SKIP**이다. 이전 TASK-013458개를 다시 더하지 않았다. 합성 evidence는 unit46+config36+process2 =84기록이며 Jest 검사수와 구별한다.
+
+초기 집중 실행은35통과/1실패였고, 합성 hardlink 생성 EPERM 및 개발 중 engine hash 변화 때문에 채택하지 않았다. fixture 링크 생성 방향을 바꾸되 nlink2라는 위협 조건은 유지했다. 다음 동결 실행은84통과/8실패로, 실패8개 모두 합성 link/junction 생성 단계 EPERM이었다. 엔진 assertion 실패로 숨기거나 건너뛰지 않았다. 같은 동결 코드·검사를 합성 링크 생성이 허용된 실행 환경에서 다시 실행한 attempt003에서92개가 모두 통과했으며, 이 실행만 채택했다.
+
+모든 재작업 Jest 실행은 Node 시작 전 부모 환경을 초기화하고 새 TEMP/TMP·명시적인 새 cacheDirectory와 `--no-cache`를 사용했다. 최종 실행의 source/test/config/HEAD/index14개 입력 hash·size·mtime도 동일했다. **이는 검증 실행 구간의 보존**이며 이후 정상적인 구현/보고 커밋에 따른 index 변경까지 금지하는 의미가 아니다. 1차 제출 당시 미기록 cache 환경의 한계도 소급 해소했다고 주장하지 않는다.
+
+`npx.cmd --no-install tsc --noEmit`, `npm.cmd run workspace:check`, `node --check`, `git diff --check`/구현 stage 공백 검사도 통과했다. npm에는 서로 다른 새 빈 설정 파일과 새 task cache를 지정했다. 전체 npm test·네트워크 Expo 진단·native 검사는 실행하지 않았다.
+
+### R3 — 실제 기준 저장소 준비와 보존 증거
+
+구현 커밋 후 clean HEAD에서 별도 예상 SHA 입력을 고정하고 최소 환경 런처로 **1회만** 실행했다. evidence helper도 첫 Git 호출 전에 현재 canonical 구성에 맞는 좁은 안전 설정 검사를 수행하고 ns metadata를 고정한다. `.git/config.worktree`가 없는 정상 구성의 판단 결과는 `WORKTREE_EXTENSION_ENABLED_NO_FILE`이다. config 값/프로필 환경/계정/비밀 원문은 보고하지 않는다.
+
+- 새 후보: `.local-beta/play-candidates/ee29c1e80f5dbecc3b1e15e2529330a5`. 기존 후보를 재사용·정리하지 않았다.
+- 기존 공유 컨테이너2개는 이미 존재해 신규 생성0개였다. 원본 `containers.after`는 **확인 직후·claim 이전** 관찰이며, 전체 실행 후 관찰도 별도로 기록했다. 새 후보 생성으로 부모 mtime이 변할 수 있으므로 부모 mtime 불변을 주장하지 않는다.
+- 사전 source/index 증거를 **후보 생성 전에 영속화**하고 완료 후 같은473개 공개 tracked source, HEAD/index/선택 ref, config metadata와 Git 상태를 대조했다. 전후 모두 동일하며 Git도 clean이었다. 개인 자료·기존 output/cache/AVD/SDK의 내용을 스캔하지 않았다.
+- 복제473개 파일마다 Git blob SHA1·SHA256·크기, 단일 링크와 원본과 다른 파일 신원을 다시 확인했다. file map의 수·합계 bytes와 report, marker의 source/tree/lease/map SHA·수·bytes를 묶어 대조했다.
+- 표식은 `SOURCE_COPY_COMPLETE_ONLY`이고 `workspacePrepared=false`, `buildAllowed=false`다. helper 검증 exit0과 도구의 build readiness exit2를 구분한다. native 준비 성공을 의미하지 않는다.
+
+실제 source 전후 manifest digest는 둘 다 `4a9e5ce8e9e431d5671efbeb5fb3a78cc8e1e585e06cdc6812831aef1be1f4dd`, Git metadata 전후 digest는 둘 다 `86c7562e1fc5af2100e5d2e1b0f1748fe7388f1ad690fdebafa8cc293c716569`다. file map·marker·raw 로그/런처·실행 전후 증거 해시는 ISOLATION-EVIDENCE의 `rework.actualRepository`에 있다. Git blob bytes를 복제하므로 CRLF인 원본 working-tree bytes와 복제본의 bytes가 같다는 주장 대신 원본 전후 보존과 Git 객체 대조를 각각 수행했다.
+
+원본 모든 파일이나 시스템 전체의 불변 증거는 아니다. 선택한 공개 source와 Git metadata 범위만 검증했다. 오디오 제외와 Windows 실행 비트 표현 한계, 신뢰된 Git/runtime/관찰 지점에 의존한다는 한계도 유지한다. 보고 커밋 이후 HEAD가 달라진다고 이 후보를 자동 재개하거나 빌드용으로 재승인하지 않는다.
+
+### R4 — 인계와 남은 범위
+
+구현 변경은 준비 엔진1파일, 새 집중 테스트1파일, 기존2개 테스트의 evidence prefix뿐이다. App/AppMain·src·Android 버전/flag/서명 정책·package/lock·기존 Preflight/wrapper/QA helper는 시작 HEAD와 동일하다. 설계·본 보고서는 기존 기록 뒤 REWORK 절을 추가했고, JSON2개는 1차 객체를 `initialSubmission.data`에 보존하고 `rework`를 최신 제출로 표시한다. 최초 보고의 원본 snapshot·커밋과 재실행 실패 기록도 남겼다.
+
+의존성·Gradle 전체 입력·상위 module 탈출·SDK/JDK/OS writer 경계는 입증되지 않았으며 추가 복제/실행도 하지 않았다. 기존 Play 서명 차단을 해제하지 않았고 키/DPAPI/Firebase 실파일, 운영 DB/개인 녹음·계정, 결제/AI/RTDN, 기존 기기/AVD에 접근하지 않았다. 별도 출시 P0는 그대로다. **TASK-013 재작업 검토만 요청하며 최종 PASS/REWORK는 ChatGPT가 결정한다. TASK-014는 시작하지 않았다.**

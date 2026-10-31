@@ -72,3 +72,45 @@ Git source 복제는 선택한 SHA의 객체 bytes/hash/mode를 근거로 하며
 4. Play 결제 계정 경고·법률 고지/유료 삭제·실제 계정/구매/RTDN/AI·ARM64·운영 독립 backup/전역 writer fence·동일 키 복원/watermark·목표 Linux는 별도 P0이며 이 source 준비 작업으로 해소되지 않는다.
 
 이번 증거 수준은 **source 준비의 로컬 파일 보존/경로 증거**이며 실제 native routing trace 또는 sandbox-proof가 아니다. 실행하지 않은 native/서명 단계는 NOT_EXECUTED로 남긴다.
+
+## REWORK R1~R4 — 정상 per-worktree 설정 판별과 실제 source 준비 경계
+
+이 절은 1차 제출의 설계·관찰을 대체하지 않고 보완한다. 앞 절의 실제 source 준비는 `extensions.worktreeconfig` 이름만으로 거절됐던 1차 시도를 뜻한다. 재작업의 실제 준비·원본 전후 증거·최종 검사 수는 [RESULT](TASK-013-RESULT.md), [ISOLATION-EVIDENCE](TASK-013-ISOLATION-EVIDENCE.json), [TESTS](TASK-013-TESTS.json)의 REWORK 기록을 기준으로 구분한다.
+
+### 정상 Git 기능과 허용 조건
+
+Git의 `extensions.worktreeConfig`는 per-worktree 설정을 사용하는 정상 기능이며, extension이 켜져도 `config.worktree` 파일은 선택 사항이다. 이 선언 자체는 현재 저장소가 linked worktree라는 뜻이 아니다. 설정 파일의 위치와 active worktree의 실제 출처를 따로 판별한다. [Git worktree 공식 문서](https://git-scm.com/docs/git-worktree#_configuration_file), [Git config 공식 문서](https://git-scm.com/docs/git-config#FILES)
+
+새 도구는 원본 설정을 바꾸지 않는다. physical canonical `.git`과 `objects`/`HEAD`/`index` 경계를 먼저 확인하고, config 파일은 일반 파일·단일 링크·정규 경로·크기 상한을 만족해야 한다. 로컬 common config는 고정된 안전 옵션과 읽기 작업에 필요한 비실행 metadata 이름만 허용한다. 사용자 이름/이메일·remote URL/refspec·branch metadata의 값은 조회하지 않는다. 분기 결과는 이름/원문 대신 익명 상태와 정책 digest로 보고한다.
+
+`config.worktree`는 없는 경우와 있는 경우를 구분한다. 존재하면 extension이 활성화되어야 하며, common config보다 좁은 안전 옵션 집합만 허용한다. extension 비활성/부재인데 파일만 있는 구성은 현재 지원 범위에서 거부한다. 불필요한 key를 자동 허용하거나 삭제하지 않는다. bool 등 안전 판단에 필요한 선택 값은 Git의 실제 parser로 조회하고, 중복된 안전 옵션은 모호성을 피하려고 거부한다.
+
+include/includeIf/filter·worktree redirect·bare 활성화·sparse 관련 옵션·fsmonitor/hooks·credential/helper·promisor/partial clone·기타 미지원 key는 정상 준비 입력이 아니다. symlink/hardlink·gitdir/commondir pointer·alternate·shallow·promisor marker도 거부한다. 거부는 민감한 값·계정/외부 파일 위치를 노출하지 않는 `GIT_CONFIG_REJECTED`, `GIT_CONFIG_DRIFT`, `GIT_PROVENANCE_REJECTED` 등의 코드로 구별한다.
+
+### 설정 parser의 초기화 경계
+
+`git config --file ... --no-includes`만 사용해도 안전하다고 가정하지 않는다. Git의 config builtin은 옵션 처리 전에 gentle repository setup을 수행할 수 있다. 먼저 별도의 parser 자식에서 null-device `GIT_DIR`로 저장소 자동 탐색을 막고, system/global config·pager·include를 비활성화한다. 이 자식은 선택한 정규 config 파일의 key 이름과 필요한 안전 값만 반환한다. 실제 source repo에서 include를 읽은 뒤 사후 거부하는 방식이 아니다. [Git config의 include 옵션](https://git-scm.com/docs/git-config#Documentation/git-config.txt---no-includes), [Git builtin 등록 소스](https://github.com/git/git/blob/v2.51.0/git.c), [Git 초기화 소스](https://github.com/git/git/blob/v2.51.0/setup.c)
+
+설정 검증 후에만 실제 repo-aware Git 자식을 실행한다. `rev-parse --path-format=absolute`로 Git dir/common dir/top-level/object/HEAD/index/config.worktree 경로를 해석해 canonical repository와 일치하는지 대조한다. 활성 소스가 linked worktree인 경우나 외부 gitdir/alternate를 이용하는 경우는 허용하지 않는다. 원본 main repository에 다른 worktree 등록 기록이 존재할 수 있다는 사실과 현재 소스가 linked worktree라는 판단은 별개다. [Git rev-parse 공식 문서](https://git-scm.com/docs/git-rev-parse#_options_for_files)
+
+모든 실제 Git 자식은 network protocol·lazy fetch·replace objects·hook/fsmonitor·자동 maintenance·공유 user 설정을 제한한다. TASK-012의 selector/source/HEAD/branch/dirty/index 검사 코드는 그대로 두고, 기존 observer 계약에 이 실제 guarded Git 자식을 연결한다. caller가 성공 보고나 fake Git을 주입할 새 옵션은 없다.
+
+### 관찰 가능한 drift와 보존 증거
+
+config 파일의 존재/부재·물리 신원·크기/mode/link count·nanosecond mtime/ctime/birthtime을 고정하고 각 Git 자식 전후에 다시 검사한다. HEAD/index/해당 branch ref·packed refs와 주요 디렉터리 신원도 고정한다. Preflight 전후·원자 claim 직전/직후·source 완료와 반환 시점의 관찰을 연결해 설정 출현/소실·정규 파일 교체·안전 값 변경도 기존 승인으로 계속 진행시키지 않는다.
+
+합성 시험의 include target·credential 모양 값·DB/음성 모양 sentinel은 새 fixture 안의 가짜 자료다. 정상 extension 분기에는 실제 Git 프로세스와 source 물리 복제를 사용한다. 위협 주입 이후의 snapshot 보존과 주입 전까지 포함한 보존을 구별하며, hash/mtime 일치는 파일을 읽지 않았다는 추적 증거로 확대하지 않는다.
+
+이 검사는 신뢰된 Git/runtime 및 같은 프로세스의 관찰 지점에 의존한다. 같은 OS 권한의 악성 writer가 모든 관찰 사이에서 상태를 바꾸고 되돌리는 행위를 완전히 차단하는 OS sandbox라고 주장하지 않는다. 원본 전체 cache/개인 자료를 스캔해 보존을 증명하지 않으며, 실제 source-only 시도에서는 제한된 공개 tracked source와 index/선택 Git metadata의 사전·사후 증거를 별도로 남긴다. 새 공유 컨테이너 생성 여부와 새 후보 root 예약도 구별한다.
+
+source-only 성공이 발생해도 `SOURCE_COPY_COMPLETE_ONLY`이며 전체 runnable 앱/dependency closure가 아니다. 오디오 제외·Windows mode 표현의 한계는 그대로다. node_modules/offline Gradle 입력과 ancestor module 해석·SDK/JDK/OS writer 경계는 별도 미완료 사항이다. **dependency/native BLOCKED, devLocal·release ARM64 signing NOT_EXECUTED, SIGNED_AAB=false, PLAY_UPLOAD=false, PRODUCTION_GO=false**를 유지한다.
+
+### REWORK 실제 관찰 — 2026-10-31
+
+구현 `6165c9343a7f1e83f201077c944b08eb9f0ad3a1`을 예상 SHA로 고정하고 깨끗한 기준 저장소에서 한 번 실행했다. 정상 구성 분기는 `WORKTREE_EXTENSION_ENABLED_NO_FILE`로 확인됐다. 최소 환경 런처와 사전 evidence 영속화 이후 새 후보 `ee29c1e80f5dbecc3b1e15e2529330a5`를 claim하고 **473파일/6,570,463 bytes**의 허용 source를 물리 복제했다.
+
+독립 대조에서 복제본473개를 다시 읽어 SHA256·Git blob SHA1·크기·단일 링크·원본과 다른 파일 신원을 확인했다. 실제 source map의 Git mode는473개 모두 `100644`였다. `source-map`·marker·lease·events의 해시/출처/건수/바이트가 서로 일치했고, 공개 source473개와 선택 Git metadata의 사전·사후 JSON이 동일했다. 원본 전체 cache·private 자료의 내용이나 모든 OS 쓰기를 검사한 결과는 아니다.
+
+공유 `.local-beta`와 `play-candidates` 컨테이너는 이미 존재해 새로 만들지 않았다. 컨테이너 기록의 `after`는 **확인/생성 단계 직후, 후보 claim 이전** 관찰이므로 전체 source 준비 뒤 부모 디렉터리 mtime 불변의 근거로 사용하지 않는다. 새 후보 생성 자체는 의도된 새 출력이다.
+
+helper 증거 검증은 exit0, source 준비 도구의 build readiness는 exit2였다. 결과는 `VERIFIED_SOURCE_ONLY`와 `SOURCE_COPY_COMPLETE_ONLY`이며 `workspacePrepared=false`/`buildAllowed=false`를 유지했다. 실제 dependency 복제·Gradle·devLocal·서명은0회다. 새 focused36개를 포함한 workspace3파일92개와 선택 회귀23파일402개를 합쳐 최종 **26파일494 PASS/0 FAIL/0 SKIP**로 기록하며 이전458개나 중간 실패/재실행을 더하지 않는다. 원본 증거는 `artifacts/task-013-rework-validation-01/real-preparation`에 보존했고, 공개 제출은 REWORK 보고서의 비식별 요약과 digest를 따른다.
