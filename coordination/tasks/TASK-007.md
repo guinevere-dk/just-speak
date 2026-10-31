@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-31 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **PASS (격리 devLocal 로컬 QA 범위)**
 - 권장 Codex 모델: **GPT-6 Astra / High**
 - 대상: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`
 - 기준 검토: TASK-006 로컬 PASS 커밋 `f30561190c46417b5103edca1435640cf3f12823`; 이후 CURRENT READY 문서 커밋은 정상.
@@ -52,3 +52,15 @@ TASK-006에서 버전 1.1.9(88)의 결제/개인정보·AI 처리 안내 소스 
 
 ## ChatGPT 검토
 미검토. 리뷰는 실제 native/visual 증거 범위만 PASS/REWORK로 판정하며, Play AAB·운영 출시를 자동 승인하지 않는다.
+
+
+## ChatGPT 최종 검토 — 2026-10-31
+
+- **판정: PASS — 격리된 devLocal Android APK 빌드 및 인증 없는 게스트 안내의 보고된 네이티브 QA 범위로 한정.** Play AAB/서명·ARM64·운영 출시/실결제/계정·유료 AI·개인 기기 승인 아님. **PRODUCTION_GO=false**.
+- 실제 구현 커밋: `36ded1994dea47b446fcaf50da53fb3b830865f7`, 결과보고 커밋: `5f1931e17c88bbdbb14d03f6bf1020101892da34`.
+- 코드 감사: `scripts/androidIsolatedQa.cjs`는 `--resources`/`--build`만 허용, Gradle `--offline` 실행, 허용 환경변수만 전달, Firebase·계정·결제 활성화/Play 입력을 거절하고 고유 `android/build/task-007-*` 및 짧은 CMake 임시 출력에 생성한다. `androidIsolatedQa.init.gradle`은 전체 `devLocal` 태스크·명시적 OFF 플래그를 강제하고, 공통 Release/Play 인증을 완화하지 않는다. 이전 TASK-006 `FIREBASE_CLIENT_CONFIG_INVALID`의 근본 원인은 누락된 Firebase 인증정보가 아닌 검증 대상 밖 생성 output 경로였음을 합성 fixture 및 실제 `generateDevLocalResources` 성공으로 정정.
+- 네이티브 근거: 내부 Debug/인증 OFF `com.justspeak.app.dev`, `1.1.9.local-dev(88)`, x86_64, debug signature v2, 56,073,720바이트, APK SHA256 `36b4dd663df8bc3655c53b334e6ade8b4408e1c5749b82d122715c1d718a53eb`가 `TASK-007-NATIVE-EVIDENCE.json`/NATIVE-QA 문서에 일치. 이 APK는 Metro `index.local.ts` 기반이므로 Play용 독립 실행 AAB와 다르다.
+- 시각 QA 증거: 신규 격리 Android API36 `Task007Isolated`/emulator-5574, 320/360/600dp 및 180% 글자 배율. Git 제외 캡처 85개의 파일명/바이트/SHA256과 보고된 개인정보/AI 연속 본문 총 56개 화면, 모달 스크롤/Back/취소, 일반 설정·결제 안내의 관찰 범위를 교차 확인. **Git에는 실제 PNG 이미지 바이트가 없으므로 검토자가 픽셀 내용을 독립 재검토하지는 못했다**. Codex 시각 검토 보고/해시 증거로 한정하며 사용자 데이터 없는 새 AVD만 사용했고 원래 디스플레이 설정으로 복원했다고 보고.
+- 자동 검사: `TASK-007-TESTS.json`에 고유 **254 테스트 파일**, 총 **2,898 PASS / 0 FAIL / 온라인 2 SKIP**, 개별 파일 집계 교차 계산. 전체 최초 실행은 2,894 PASS/1 FAIL 및 Windows 3221226505 비정상 종료 2묶음. 실패 `serverSnapshot` 5000ms timeout은 원본 변경 없는 파일 단독 31 PASS, 신규 QA 테스트 7→10 PASS 및 실패 묶음 파일별 재실행으로 **최종 결과 대체**, 더해 계산하지 않음. `npm run workspace:check`·`npx tsc --noEmit`는 Codex 성공 보고이며 ChatGPT가 로컬 PC에서 재실행한 사실은 없음.
+- 미검증 경계: Play-ready `com.justspeak.app`/ARM64/signed AAB, 실제 Play 가격·versionCode88 충돌/라이선스 지급·RTDN·AI, 법률 시행일·기존 사용자 고지·유료 계정 삭제·독립 백업·Render 배포는 모두 별도 P0. 전용 구매 가격·계정 잔액·삭제 신청/가입/동의 확인 등 **인증 필요 실제 화면은 INACCESSIBLE_NO_AUTH/NOT_VISUALLY_VERIFIED**. `PRODUCTION_GO=false` 유지.
+- **다음 TASK-008**: production 계정/결제 인증을 우회하지 않는 **별도 devLocal 전용 UI-only 합성 미리보기**로 로그인 필요 화면의 실제 픽셀·큰 글자/Back·오작동 안전성 검증을 준비한다. 원격 인증·결제/실삭제·사용자 DB/업로드·서명 AAB는 시작하지 않는다. 이 후 실제 출시 P0는 법률·Firebase 클라이언트/Play versionCode/운영 evidence에 대한 별도 승인과 현장 검증이 필요하다.
