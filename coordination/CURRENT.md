@@ -5,19 +5,19 @@
 | 현재 작업 ID | TASK-008 |
 | 지시서 경로 | [tasks/TASK-008.md](tasks/TASK-008.md) |
 | 권장 모델 및 추론 수준 | GPT-6 Astra / High |
-| 현재 상태 | READY |
-| 기준 작업 커밋 | 0d4c176a42ed7486f81b206d0f5368d6201aaa7d |
-| 구현 커밋 | 대기 |
-| 결과보고서 경로 | reports/TASK-008-RESULT.md (Codex 작성 예정) |
-| ChatGPT 검토 결과 | **TASK-007 PASS (격리 devLocal 네이티브 QA의 제한된 범위)** — 구현 36ded1994dea47b446fcaf50da53fb3b830865f7, 보고 5f1931e17c88bbdbb14d03f6bf1020101892da34, [검토 기록](tasks/TASK-007.md). TASK-001~006 로컬/합성 PASS 유지. |
-| 다음 작업 | TASK-008 — 기존 devLocal 전용 UI-only 합성 화면에서 아직 검증 못한 인증 필요 가격/잔액/삭제/청소년/AI 안내를 실제 네이티브로 시각 QA |
+| 현재 상태 | REVIEW |
+| 기준 작업 커밋 | cb960bae6df6178f9da2d1df86b7fc82f306719b |
+| 구현 커밋 | 9416a7809fe5370992db8a230a980eb6c395de39 |
+| 결과보고서 경로 | [reports/TASK-008-RESULT.md](reports/TASK-008-RESULT.md) |
+| ChatGPT 검토 결과 | TASK-008 미검토. TASK-007의 제한된 로컬 PASS 및 TASK-001~006 로컬/합성 PASS 유지. |
+| 다음 작업 | ChatGPT의 TASK-008 검토 대기. 다음 작업은 시작하지 않음. |
 | 기준 브랜치 | codex/isolated-learning-transfer |
 | 갱신일 | 2026-10-31 (Asia/Seoul) |
 
-TASK-007 로컬 PASS 증거: devLocal `com.justspeak.app.dev` 1.1.9.local-dev(88), x86_64/Android Debug APK 56,073,720 bytes/SHA256 `36b4dd663df8bc3655c53b334e6ade8b4408e1c5749b82d122715c1d718a53eb`; 320/360/600dp+글자180% 본문 56화면(실제 PNG는 Git 제외, 독립 픽셀 검토 미실행), 최종 254 고유 테스트 파일/2,898 PASS/0 FAIL/온라인 2 SKIP. 실패 프로세스와 타임아웃은 Codex가 각 파일을 재실행해 최종 집계를 교체했다. TASK-006의 Firebase 실패 원인은 debug/OFF의 비밀 입력 부족이 아니라 허용되지 않은 생성 파일 경로였음을 정정한다.
+TASK-008은 기존 devLocal gate와 guest session 이후 명시적 버튼으로만 여는 합성 UI 미리보기를 구현했다. 실제 가격/잔액·삭제·연령·AI 안내 컴포넌트를 재사용하며 구매·외부 링크·삭제·등록·동의 저장은 차단한다. production 진입점/계정/결제/네이티브·서버 소스는 변경하지 않았다.
 
-**PRODUCTION_GO=false.** 가입/인증·실가격·Google Play 지급/RTDN/실AI, 신규 versionCode88의 Play 가용성, 실제 Firebase/ARM64·signed AAB, 법률 시행일/고지·유료 탈퇴 처리·독립 백업·Render/Play 운영은 별도 P0 게이트. devLocal QA와 synthetic fixture는 이를 대체하지 않는다.
+TypeScript 통과. 최종 관련 74개 통과. 전체 분할 Jest는 고유 256파일(255 통과·온라인 전용 1 제외), 2,924 통과·실패 0·온라인 2 제외다. 새 Task008Isolated에서 320/360/600dp·글자180%, 10개 세부 상태×3폭의 실제 네이티브 검증을 수행했다. 대표 원본 6장과 [시각 QA](reports/TASK-008-VISUAL-QA.md), [해시·환경·보존 증거](reports/TASK-008-EVIDENCE.json), [테스트 집계](reports/TASK-008-TESTS.json)를 제출한다. guest SQLite와 별도로 준비한 합성 노트/음원은 왕복·재시작 후 해시가 같았다. 표시 설정을 복원하고 새 AVD/Metro/ADB reverse만 종료했으며 자료는 보존했다.
 
-TASK-008은 GitHub 상세 명세 게시 완료, **READY**. Codex는 원격 fetch/ff-only 동기화 후 본 지시서에 한정한 개발용 UI-only 합성 화면을 검사한다. **생산 인증·결제 우회, 실계정/고객 데이터, Play AAB/서명/업로드·판매/환불, Render/Cloudflare/Firebase/OpenAI 변경·유료 AI 호출을 금지**한다. 구현 커밋과 보고서/CURRENT REVIEW 커밋을 각각 일반 push로 등록해 원격 SHA 확인; 최종 PASS/REWORK는 ChatGPT만 결정한다.
+이전 TASK-007 검토: 구현 `36ded1994dea47b446fcaf50da53fb3b830865f7`, 보고 `5f1931e17c88bbdbb14d03f6bf1020101892da34`, [ChatGPT 검토 기록](tasks/TASK-007.md).
 
-TASK-008 이후에는 미검증 실제 결제/법률·Firebase/Play 출시 권한을 별도 명시적 사용자 승인/현장 증거로 확인하는 다음 단계로 전환한다. 반복된 합성 QA만으로 운영 GO를 선언하지 않는다.
+**PRODUCTION_GO=false.** 합성 화면은 실제 인증·Play 가격/실결제·환불/RTDN·AI·유료 탈퇴·법률 검토·독립 복구·Firebase/ARM64/signed AAB·Play/Render 운영 승인을 대체하지 않는다. 후속 사람/운영 승인 항목은 결과보고서에 정리했다. Codex는 PASS/REWORK를 결정하지 않는다.

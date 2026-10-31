@@ -1,0 +1,4855 @@
+{
+  "task": "TASK-008",
+  "sourceRevision": "9416a7809fe5370992db8a230a980eb6c395de39",
+  "baselineRevision": "cb960bae6df6178f9da2d1df86b7fc82f306719b",
+  "productionGo": false,
+  "scope": "Actual Android devLocal rendering of UI-only synthetic state; no production authentication, Play price or purchase, consent persistence, deletion, AI or operational E2E.",
+  "apk": {
+    "file": "android/build/task-007-c8901i/app-2b92b705/outputs/apk/devLocal/app-devLocal.apk",
+    "bytes": 56073720,
+    "sha256": "7cc2df4b670493ce71fad64b6cd04bc532c32cf2aa40602a7004ca8c226ee0c5",
+    "package": "com.justspeak.app.dev",
+    "versionName": "1.1.9.local-dev",
+    "versionCode": 88,
+    "abi": "x86_64",
+    "debuggable": true,
+    "signer": "Android Debug",
+    "certificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c"
+  },
+  "javascript": "Debug APK shell loads final index.local.ts source from localhost:8097 Metro. The APK SHA alone does not identify the UI JS; final device bundle and source hashes are recorded below.",
+  "sourceFiles": [
+    {
+      "file": "src/dev/LocalDevelopmentApp.tsx",
+      "bytes": 7203,
+      "sha256": "0fdcf3c1a91ea70d936aa622dbc9fd52f6f3023ca6ffab08e6d8ab19ffed8dac"
+    },
+    {
+      "file": "src/dev/SyntheticAccountPreview.tsx",
+      "bytes": 7184,
+      "sha256": "fca03c15a265c7a6fe43e2707dba268365e7907acf5ac82e9f93ed97a998ef97"
+    },
+    {
+      "file": "src/dev/syntheticPresentation.ts",
+      "bytes": 2446,
+      "sha256": "9ba9cef933c5054d978b81540efceb49a5ffa35fbf6ebe34e5d2a5363f06d18b"
+    },
+    {
+      "file": "tests/accounts/syntheticPresentation.test.ts",
+      "bytes": 10685,
+      "sha256": "4f581993c2e42b1673220072b66a1ad0667a3abf77e5948d752d851e7e8ec61a"
+    },
+    {
+      "file": "tests/accounts/syntheticEntryBoundary.test.ts",
+      "bytes": 4365,
+      "sha256": "54122f0a724af93724619c7d8b8799df39b72ca5917c5ecd54a61deb242fc4ec"
+    }
+  ],
+  "deviceBundle": {
+    "file": "files/BridgelessReactNativeDevBundle.js",
+    "bytes": 6897545,
+    "sha256": "f1a876702ece8ce1c76052c1669a9d5c97d7a922c76ebe7a1b122e4a8c11ffc6",
+    "installedApkSha256": "7cc2df4b670493ce71fad64b6cd04bc532c32cf2aa40602a7004ca8c226ee0c5",
+    "localApkSha256": "7cc2df4b670493ce71fad64b6cd04bc532c32cf2aa40602a7004ca8c226ee0c5",
+    "installedMatchesBuild": true
+  },
+  "nativeBuild": {
+    "task": ":app:assembleDevLocal",
+    "output": "android/build/task-007-c8901i",
+    "nativeOutputName": "q7-9QogYB",
+    "exit": 0,
+    "offline": true,
+    "authFlags": false,
+    "autolinkingUnchanged": true,
+    "logSha256": "9aebba270394c5ebbe900e2fbb1537603ab062a1b3f78c86f98a444296fc4e34",
+    "installed": false,
+    "playCandidate": false
+  },
+  "nativeFlags": {
+    "localFastDevelopment": true,
+    "accountVerification": false,
+    "accountAiVerification": false,
+    "billing": false,
+    "internalPlayCanary": false,
+    "transfer": false
+  },
+  "firebase": {
+    "configured": false,
+    "auth": false,
+    "vault": false,
+    "googleAuth": false,
+    "appApiKeyWebClientResourcesAbsent": true
+  },
+  "codegenCacheComparison": [
+    {
+      "file": "CMakeLists.txt",
+      "sha256": "065b2d473c670e15fd4983574ad223d2eb4e758d1dfb4f226bb9870ea91e94c0",
+      "cachedSha256": "065b2d473c670e15fd4983574ad223d2eb4e758d1dfb4f226bb9870ea91e94c0"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/ComponentDescriptors.cpp",
+      "sha256": "d2222b4284c3c3a0f0802bc7000482e12bc3c9b4994a051a5925f458e9b5b1f4",
+      "cachedSha256": "d2222b4284c3c3a0f0802bc7000482e12bc3c9b4994a051a5925f458e9b5b1f4"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/ComponentDescriptors.h",
+      "sha256": "996b75ec79464fa7397f5b7322e574fbdca318d0f21d2681d582bdf4288f32cf",
+      "cachedSha256": "996b75ec79464fa7397f5b7322e574fbdca318d0f21d2681d582bdf4288f32cf"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/EventEmitters.cpp",
+      "sha256": "2205d37eb9acef7a6023ff0c4d12498c86758fe247163afcf2e37abf5648d321",
+      "cachedSha256": "2205d37eb9acef7a6023ff0c4d12498c86758fe247163afcf2e37abf5648d321"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/EventEmitters.h",
+      "sha256": "ff0f7d23a4421bec7ca72a2f4a1ec953ebd9ca13b990fbab0fa90e7ccc2787d2",
+      "cachedSha256": "ff0f7d23a4421bec7ca72a2f4a1ec953ebd9ca13b990fbab0fa90e7ccc2787d2"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/Props.cpp",
+      "sha256": "e14a92a269417d73680d351ca4c4996292ccd7a2e3a5d9296af07969e6ba1dc9",
+      "cachedSha256": "e14a92a269417d73680d351ca4c4996292ccd7a2e3a5d9296af07969e6ba1dc9"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/Props.h",
+      "sha256": "cefab4bfcb0a84f64fc891104e54bb4bd8b2cf37fb46871072a1da33c7545939",
+      "cachedSha256": "cefab4bfcb0a84f64fc891104e54bb4bd8b2cf37fb46871072a1da33c7545939"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/safeareacontextJSI.h",
+      "sha256": "3712938363059f0e4beae8b588c3876652a9d6f5bfc43d1fa037a82741c4bdb4",
+      "cachedSha256": "3712938363059f0e4beae8b588c3876652a9d6f5bfc43d1fa037a82741c4bdb4"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/ShadowNodes.cpp",
+      "sha256": "0ea2a17b0a0186cf1b012f8343ed37c3faad373dd831a1f692af02779d6493ea",
+      "cachedSha256": "0ea2a17b0a0186cf1b012f8343ed37c3faad373dd831a1f692af02779d6493ea"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/ShadowNodes.h",
+      "sha256": "c4a3f285afae86c279c667d478c4f7296d0ada8e483b02e04593140b7c2fc80a",
+      "cachedSha256": "c4a3f285afae86c279c667d478c4f7296d0ada8e483b02e04593140b7c2fc80a"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/States.cpp",
+      "sha256": "438f716447760c575e29b788e9d4cb06ef1d8c0fcf0133ddc3a1c5f91490ded2",
+      "cachedSha256": "438f716447760c575e29b788e9d4cb06ef1d8c0fcf0133ddc3a1c5f91490ded2"
+    },
+    {
+      "file": "react/renderer/components/safeareacontext/States.h",
+      "sha256": "9ba5ad4051be5ff88521c9f577e1937ab062b69fa433018c5d825d961f7b3107",
+      "cachedSha256": "9ba5ad4051be5ff88521c9f577e1937ab062b69fa433018c5d825d961f7b3107"
+    },
+    {
+      "file": "safeareacontext-generated.cpp",
+      "sha256": "2d9af5ebcea5c3c02067e1466d3d6f9a68324b8358d970539cbccd7743fa0539",
+      "cachedSha256": "2d9af5ebcea5c3c02067e1466d3d6f9a68324b8358d970539cbccd7743fa0539"
+    },
+    {
+      "file": "safeareacontext.h",
+      "sha256": "2ad10018b848e1029ae2b514d2be8605db33723334ae589579f98592be013799",
+      "cachedSha256": "2ad10018b848e1029ae2b514d2be8605db33723334ae589579f98592be013799"
+    }
+  ],
+  "buildEvidence": [
+    {
+      "file": "artifacts/task-008-apk-badging.txt",
+      "bytes": 6156,
+      "sha256": "279b6044eafc05e0a455ae773c483c0231a3f0551ceed0d36d9e283e86eb52bd"
+    },
+    {
+      "file": "artifacts/task-008-apk-signature.txt",
+      "bytes": 1007,
+      "sha256": "8a333bbbc68d6087974497380c0bc256b60ddb220c217dbb3055a5069856141e"
+    },
+    {
+      "file": "artifacts/task-008-apk-resources.txt",
+      "bytes": 4022923,
+      "sha256": "1d27873a315cc12d9ceed30fc84d36519bd30efcc543260e7fab59bd10716df4"
+    }
+  ],
+  "avd": {
+    "name": "Task008Isolated",
+    "serial": "emulator-5576",
+    "image": "system-images;android-36;google_apis;x86_64",
+    "freshInstallation": true,
+    "installReplace": false,
+    "externalProxy": "127.0.0.1:9",
+    "dns": "127.0.0.1",
+    "metroReverse": "tcp:8097 -> tcp:8097"
+  },
+  "initialDisplayAndNetwork": {
+    "serial": "emulator-5576",
+    "avd": "Task008Isolated",
+    "size": [
+      "Physical size: 1080x1920",
+      "Override size: 360x1000"
+    ],
+    "density": [
+      "Physical density: 420",
+      "Override density: 160"
+    ],
+    "fontScale": "1.8",
+    "wifi": "0",
+    "mobile": "0",
+    "airplane": "enabled"
+  },
+  "displayStates": [
+    {
+      "time": "2026-10-31T00:39:53.478Z",
+      "width": 320,
+      "size": "Physical size: 1080x1920\r\nOverride size: 320x1000",
+      "density": "Physical density: 420\r\nOverride density: 160",
+      "fontScale": "1.8"
+    },
+    {
+      "time": "2026-10-31T00:42:01.213Z",
+      "width": 360,
+      "size": "Physical size: 1080x1920\r\nOverride size: 360x1000",
+      "density": "Physical density: 420\r\nOverride density: 160",
+      "fontScale": "1.8"
+    },
+    {
+      "time": "2026-10-31T00:45:57.266Z",
+      "width": 320,
+      "size": "Physical size: 1080x1920\r\nOverride size: 320x1000",
+      "density": "Physical density: 420\r\nOverride density: 160",
+      "fontScale": "1.8"
+    },
+    {
+      "time": "2026-10-31T00:53:06.123Z",
+      "width": 600,
+      "size": "Physical size: 1080x1920\r\nOverride size: 600x1000",
+      "density": "Physical density: 420\r\nOverride density: 160",
+      "fontScale": "1.8"
+    },
+    {
+      "time": "2026-10-31T01:01:33.278Z",
+      "width": 320,
+      "size": "Physical size: 1080x1920\r\nOverride size: 320x1000",
+      "density": "Physical density: 420\r\nOverride density: 160",
+      "fontScale": "1.8"
+    },
+    {
+      "time": "2026-10-31T01:03:37.911Z",
+      "width": 320,
+      "size": "Physical size: 1080x1920\r\nOverride size: 320x1000",
+      "density": "Physical density: 420\r\nOverride density: 160",
+      "fontScale": "1.8"
+    },
+    {
+      "time": "2026-10-31T01:04:40.442Z",
+      "width": 360,
+      "size": "Physical size: 1080x1920\r\nOverride size: 360x1000",
+      "density": "Physical density: 420\r\nOverride density: 160",
+      "fontScale": "1.8"
+    },
+    {
+      "time": "2026-10-31T01:05:38.047Z",
+      "width": 600,
+      "size": "Physical size: 1080x1920\r\nOverride size: 600x1000",
+      "density": "Physical density: 420\r\nOverride density: 160",
+      "fontScale": "1.8"
+    }
+  ],
+  "closeChecks": [
+    {
+      "width": 320,
+      "fontScale": 1.8,
+      "paidFooterCloseAndReopen": true,
+      "deletionHeaderCloseAndReopen": true,
+      "ageCancelAndReopen": true,
+      "hardwareBack": true,
+      "aiDialogsBack": true
+    },
+    {
+      "width": 360,
+      "fontScale": 1.8,
+      "paidFooterCloseAndReopen": true,
+      "deletionHeaderCloseAndReopen": true,
+      "ageCancelAndReopen": true,
+      "hardwareBack": true,
+      "aiDialogsBack": true
+    },
+    {
+      "width": 600,
+      "fontScale": 1.8,
+      "paidFooterCloseAndReopen": true,
+      "deletionHeaderCloseAndReopen": true,
+      "ageCancelAndReopen": true,
+      "hardwareBack": true,
+      "aiDialogsBack": true
+    }
+  ],
+  "captureReuse": "Completed credit/balance captures predating the fixed Screen header were retained because CreditPackMembershipSection uses ScrollView/SafeAreaView, not Screen/PageScroll: that rendering and sealing path did not change. Every age/deletion/AI modal was rerun after the fix.",
+  "scenarios": [
+    {
+      "width": 320,
+      "fontScale": 1.8,
+      "mode": "balance",
+      "prefix": "verified-320-balance",
+      "scrolls": [
+        {
+          "prefix": "verified-320-balance-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "verified-320-balance-sheet",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "verified-320-balance-terms",
+          "count": 4,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-result.json",
+        "bytes": 3349,
+        "sha256": "2c955f3fc5cafdac8fa9d62ec2b3d867328f794c24923bb7d488db4f8e745ba0"
+      }
+    },
+    {
+      "width": 320,
+      "fontScale": 1.8,
+      "mode": "pending",
+      "prefix": "stable-320-pending",
+      "scrolls": [
+        {
+          "prefix": "stable-320-pending-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-320-pending-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-320-pending-result.json",
+        "bytes": 1999,
+        "sha256": "5d21cae0ccb63211a5eb20f69528f31602ee6ea113afa4e227982105e842decf"
+      }
+    },
+    {
+      "width": 320,
+      "fontScale": 1.8,
+      "mode": "error",
+      "prefix": "stable-320-error",
+      "scrolls": [
+        {
+          "prefix": "stable-320-error-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-320-error-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-320-error-result.json",
+        "bytes": 1786,
+        "sha256": "bf1fd455cbdec60b5cf8e3f90b8e2943948899fb7c7816c04d90cca2cfb92f2a"
+      }
+    },
+    {
+      "width": 320,
+      "fontScale": 1.8,
+      "mode": "refresh",
+      "prefix": "stable-320-refresh",
+      "scrolls": [
+        {
+          "prefix": "stable-320-refresh-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-320-refresh-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-320-refresh-result.json",
+        "bytes": 1747,
+        "sha256": "0ed9c3cbc60887bb1c61bdbefbc8e56aac0eba2de1c9659d50ac3ba1eadf1c2b"
+      }
+    },
+    {
+      "width": 320,
+      "fontScale": 1.8,
+      "mode": "debt",
+      "prefix": "stable-320-debt",
+      "scrolls": [
+        {
+          "prefix": "stable-320-debt-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-320-debt-sheet",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-320-debt-terms",
+          "count": 4,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-result.json",
+        "bytes": 3303,
+        "sha256": "454f6d2b34ee8ba475e0af9855ed6c3aaf84d9622c1404b00d4de907c085c2b4"
+      }
+    },
+    {
+      "width": 320,
+      "fontScale": 1.8,
+      "mode": "teen",
+      "prefix": "stable-320-teen",
+      "scrolls": [
+        {
+          "prefix": "stable-320-teen-balance",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-320-teen-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-320-teen-result.json",
+        "bytes": 2164,
+        "sha256": "6d065ce732e4d90bee15cdf80a9b3f1f1cc1dd9069e1c571cd7c586b6c86f5bd"
+      }
+    },
+    {
+      "width": 320,
+      "fontScale": 1.8,
+      "mode": "age",
+      "prefix": "stable-320-age",
+      "scrolls": [
+        {
+          "prefix": "stable-320-age-service",
+          "count": 3,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-320-age-under16-body",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-320-age-19-plus-body",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-320-age-16-18-body",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-320-age-teen",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-320-age-result.json",
+        "bytes": 6286,
+        "sha256": "6ad60f34a2ed099a1ef20f3cd2cbb5d6d839b2f7eabc8c4ad29225b9735781d9"
+      }
+    },
+    {
+      "width": 320,
+      "fontScale": 1.8,
+      "mode": "deletion",
+      "prefix": "stable-320-deletion",
+      "scrolls": [
+        {
+          "prefix": "stable-320-deletion-summary",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-320-deletion-details",
+          "count": 5,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-result.json",
+        "bytes": 2949,
+        "sha256": "3b6dba70a3bd1e3261430a1716544971ad2443230ec2186b74b1ae421a57c11c"
+      }
+    },
+    {
+      "width": 320,
+      "fontScale": 1.8,
+      "mode": "review",
+      "prefix": "stable-320-review",
+      "scrolls": [
+        {
+          "prefix": "stable-320-review-body",
+          "count": 14,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-320-review-result.json",
+        "bytes": 1094,
+        "sha256": "01a6835f7c30a479ee9380370b12eb8f845866ffa12730e951f26979355142b2"
+      }
+    },
+    {
+      "width": 320,
+      "fontScale": 1.8,
+      "mode": "confirm",
+      "prefix": "stable-320-confirm",
+      "scrolls": [
+        {
+          "prefix": "stable-320-confirm-body",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-320-confirm-result.json",
+        "bytes": 993,
+        "sha256": "4057b90df3224b4e8a5ec5dc2656b1f819a041148d7fe11cf695b558bcabc3ef"
+      }
+    },
+    {
+      "width": 360,
+      "fontScale": 1.8,
+      "mode": "balance",
+      "prefix": "verified-360-balance",
+      "scrolls": [
+        {
+          "prefix": "verified-360-balance-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "verified-360-balance-sheet",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "verified-360-balance-terms",
+          "count": 4,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-result.json",
+        "bytes": 3374,
+        "sha256": "7e54f3e8e20dd627805e06f9581beb64cbb49c1b1c5245344a4c83302772db79"
+      }
+    },
+    {
+      "width": 360,
+      "fontScale": 1.8,
+      "mode": "pending",
+      "prefix": "verified-360-pending",
+      "scrolls": [
+        {
+          "prefix": "verified-360-pending-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "verified-360-pending-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/verified-360-pending-result.json",
+        "bytes": 2082,
+        "sha256": "9763b437aa2bbca9240cade370019d6d71deb22e067d6302f8be0a6054a15648"
+      }
+    },
+    {
+      "width": 360,
+      "fontScale": 1.8,
+      "mode": "error",
+      "prefix": "verified-360-error",
+      "scrolls": [
+        {
+          "prefix": "verified-360-error-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "verified-360-error-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/verified-360-error-result.json",
+        "bytes": 1790,
+        "sha256": "80fe8a431a4c1d20492aa9c25d2a0979bb57293e9e198ecd92f7d993b021f773"
+      }
+    },
+    {
+      "width": 360,
+      "fontScale": 1.8,
+      "mode": "refresh",
+      "prefix": "verified-360-refresh",
+      "scrolls": [
+        {
+          "prefix": "verified-360-refresh-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "verified-360-refresh-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/verified-360-refresh-result.json",
+        "bytes": 1751,
+        "sha256": "019db99a3a4fe3f0c2c1495fe9a2b8d6ea4e7a2242b3cac1c3edec1bc2570b6c"
+      }
+    },
+    {
+      "width": 360,
+      "fontScale": 1.8,
+      "mode": "debt",
+      "prefix": "verified-360-debt",
+      "scrolls": [
+        {
+          "prefix": "verified-360-debt-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "verified-360-debt-sheet",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "verified-360-debt-terms",
+          "count": 4,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-result.json",
+        "bytes": 3334,
+        "sha256": "19b874f88b431050de1fc12209eb08e91ec3fc445e3e1311ae7c7b9a8419a9fc"
+      }
+    },
+    {
+      "width": 360,
+      "fontScale": 1.8,
+      "mode": "teen",
+      "prefix": "verified-360-teen",
+      "scrolls": [
+        {
+          "prefix": "verified-360-teen-balance",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "verified-360-teen-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/verified-360-teen-result.json",
+        "bytes": 2213,
+        "sha256": "f1682cd845328739e833231a496ac813097d5c0c867f2370e0587683cd0374a7"
+      }
+    },
+    {
+      "width": 360,
+      "fontScale": 1.8,
+      "mode": "age",
+      "prefix": "stable-360-age",
+      "scrolls": [
+        {
+          "prefix": "stable-360-age-service",
+          "count": 3,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-360-age-under16-body",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-360-age-19-plus-body",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-360-age-16-18-body",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-360-age-teen",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-360-age-result.json",
+        "bytes": 6418,
+        "sha256": "41c9be18d735dc5510f36ff31e77ba1ff0bebdeb2ca7bee495ee0e261cbe196c"
+      }
+    },
+    {
+      "width": 360,
+      "fontScale": 1.8,
+      "mode": "deletion",
+      "prefix": "stable-360-deletion",
+      "scrolls": [
+        {
+          "prefix": "stable-360-deletion-summary",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-360-deletion-details",
+          "count": 4,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-360-deletion-result.json",
+        "bytes": 2949,
+        "sha256": "a3a6458c74aa4ce451366bf324100b42d6143c585edacefd0091b85b9fdd9365"
+      }
+    },
+    {
+      "width": 360,
+      "fontScale": 1.8,
+      "mode": "review",
+      "prefix": "stable-360-review",
+      "scrolls": [
+        {
+          "prefix": "stable-360-review-body",
+          "count": 13,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-360-review-result.json",
+        "bytes": 1112,
+        "sha256": "5c3b91aa79658bb4975fa68079b3c7460c7db2de701a42c0b07870f7bb071e42"
+      }
+    },
+    {
+      "width": 360,
+      "fontScale": 1.8,
+      "mode": "confirm",
+      "prefix": "stable-360-confirm",
+      "scrolls": [
+        {
+          "prefix": "stable-360-confirm-body",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-360-confirm-result.json",
+        "bytes": 993,
+        "sha256": "e1c77b6119698fee6a134086da701682662b762ce8ba3fc5549408b5f54d8255"
+      }
+    },
+    {
+      "width": 600,
+      "fontScale": 1.8,
+      "mode": "balance",
+      "prefix": "stable-600-balance",
+      "scrolls": [
+        {
+          "prefix": "stable-600-balance-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-balance-sheet",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-balance-terms",
+          "count": 3,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-result.json",
+        "bytes": 3850,
+        "sha256": "97195b401e3e3bc1e3f0bcd0c43841367e064271a589ed9e9bb68565874b5a5b"
+      }
+    },
+    {
+      "width": 600,
+      "fontScale": 1.8,
+      "mode": "pending",
+      "prefix": "stable-600-pending",
+      "scrolls": [
+        {
+          "prefix": "stable-600-pending-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-pending-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-600-pending-result.json",
+        "bytes": 2103,
+        "sha256": "41b90790aa2a9eddb9111428a47463d1dd7e5c24c4904d578394066978a6f187"
+      }
+    },
+    {
+      "width": 600,
+      "fontScale": 1.8,
+      "mode": "error",
+      "prefix": "stable-600-error",
+      "scrolls": [
+        {
+          "prefix": "stable-600-error-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-error-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-600-error-result.json",
+        "bytes": 1786,
+        "sha256": "3e37dfebf9a4597491a1759f908c441b936b31c09af5cee7e27c1c7e5049ece2"
+      }
+    },
+    {
+      "width": 600,
+      "fontScale": 1.8,
+      "mode": "refresh",
+      "prefix": "stable-600-refresh",
+      "scrolls": [
+        {
+          "prefix": "stable-600-refresh-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-refresh-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-600-refresh-result.json",
+        "bytes": 1747,
+        "sha256": "0cb43487e03de67a25dfce8476d9e5621968144f8675ad760df61826421d7007"
+      }
+    },
+    {
+      "width": 600,
+      "fontScale": 1.8,
+      "mode": "debt",
+      "prefix": "stable-600-debt",
+      "scrolls": [
+        {
+          "prefix": "stable-600-debt-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-debt-sheet",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-debt-terms",
+          "count": 3,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-result.json",
+        "bytes": 3679,
+        "sha256": "0ae0ad1cab11029c039427117727fd602fb5c4e0cd6dff913b0cd7a067ad3e14"
+      }
+    },
+    {
+      "width": 600,
+      "fontScale": 1.8,
+      "mode": "teen",
+      "prefix": "stable-600-teen",
+      "scrolls": [
+        {
+          "prefix": "stable-600-teen-balance",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-teen-sheet",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-600-teen-result.json",
+        "bytes": 2268,
+        "sha256": "7607661c543b4b417fcbba6457d22f779a1d9c10ec46ff9b0eb950fab5b2f170"
+      }
+    },
+    {
+      "width": 600,
+      "fontScale": 1.8,
+      "mode": "age",
+      "prefix": "stable-600-age",
+      "scrolls": [
+        {
+          "prefix": "stable-600-age-service",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-age-under16-body",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-age-19-plus-body",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-age-16-18-body",
+          "count": 1,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-age-teen",
+          "count": 2,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-600-age-result.json",
+        "bytes": 7428,
+        "sha256": "d28e3a367c344e428c1c797108e56fb99b8bedf2c17624a01f3d457bbc86e815"
+      }
+    },
+    {
+      "width": 600,
+      "fontScale": 1.8,
+      "mode": "deletion",
+      "prefix": "stable-600-deletion",
+      "scrolls": [
+        {
+          "prefix": "stable-600-deletion-summary",
+          "count": 2,
+          "endReached": true
+        },
+        {
+          "prefix": "stable-600-deletion-details",
+          "count": 3,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-600-deletion-result.json",
+        "bytes": 3376,
+        "sha256": "e4c6b0fd1264e338a8fca8b00ffeb178e2735e5cedb35926174ba894d711e23c"
+      }
+    },
+    {
+      "width": 600,
+      "fontScale": 1.8,
+      "mode": "review",
+      "prefix": "stable-600-review",
+      "scrolls": [
+        {
+          "prefix": "stable-600-review-body",
+          "count": 8,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-600-review-result.json",
+        "bytes": 2394,
+        "sha256": "98269afd83118ca1f85de5364164967716f3997633bf1773cf4c9b1908c4349f"
+      }
+    },
+    {
+      "width": 600,
+      "fontScale": 1.8,
+      "mode": "confirm",
+      "prefix": "stable-600-confirm",
+      "scrolls": [
+        {
+          "prefix": "stable-600-confirm-body",
+          "count": 1,
+          "endReached": true
+        }
+      ],
+      "result": {
+        "file": "artifacts/task-008-visual-9d97f826/stable-600-confirm-result.json",
+        "bytes": 993,
+        "sha256": "9bbd92e62592b3220be16017ad0be56a1d7cd470513bd0c3abb8fda270000109"
+      }
+    }
+  ],
+  "screenshotFolder": "artifacts/task-008-visual-9d97f826",
+  "screenshots": [
+    {
+      "file": "artifacts/task-008-visual-9d97f826/after-key-fix-menu.png",
+      "bytes": 70466,
+      "sha256": "37c85d18874f1a5eb0f9d2a5959f46b42c9ab0cc40ef332e85aa587a4eb2c12b",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/automation-interruption.png",
+      "bytes": 59909,
+      "sha256": "75cdbced3a674e40ceb1f79bdd08c3546941edda3a868b843543a8cc918c2630",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/close-check-320.png",
+      "bytes": 70975,
+      "sha256": "3502347d732ebebe70d41fe59220accb768e6f51fdcf76752af9e7c92cc8483f",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/close-check-360.png",
+      "bytes": 71790,
+      "sha256": "a65b75d3df00d69242218d23cd3096ff0fb517483ae6edb5f0e3722035dfe5b9",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/close-check-600.png",
+      "bytes": 73603,
+      "sha256": "d6e0538b975c02c2763e4b9eb7e47786612ffa2c9f109e2696252a3dbe4ac495",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/close-check-interruption.png",
+      "bytes": 68955,
+      "sha256": "27f7a158e40c1c2536104964224961968939e59ba3c381f22ed3eb65ae931a52",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-16-18-body-00.png",
+      "bytes": 68814,
+      "sha256": "6524b2bb0d629165e1deadc6a4f3f7c138355d0545ac277833746c059aaa0248",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-16-18.png",
+      "bytes": 68814,
+      "sha256": "6524b2bb0d629165e1deadc6a4f3f7c138355d0545ac277833746c059aaa0248",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-19-plus-body-00.png",
+      "bytes": 68718,
+      "sha256": "9346fa20dc60ae7608ab808b54494a31d60f262a674583625697695430e475e1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-19-plus.png",
+      "bytes": 68718,
+      "sha256": "9346fa20dc60ae7608ab808b54494a31d60f262a674583625697695430e475e1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-entry.png",
+      "bytes": 67942,
+      "sha256": "9c5d418c4b12837d92564db2d89ee28ebdc837223129c7f9c0e106a91de71372",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-guardian-blocked.png",
+      "bytes": 114255,
+      "sha256": "d11096cd88812a4ecbd302e3c78cceb642c647f517947a17a943f65996c844cc",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-returned.png",
+      "bytes": 70124,
+      "sha256": "3be1eb4a8179b243c2452f16420629c6071a4d63a8460cb408fc86f1fc23f183",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-teen-00.png",
+      "bytes": 123361,
+      "sha256": "3f77ea3f303b4aafe69a57b45dd422cf2a5d5205e0745192e17aa726f93a7b57",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-teen-01.png",
+      "bytes": 114255,
+      "sha256": "d11096cd88812a4ecbd302e3c78cceb642c647f517947a17a943f65996c844cc",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-teen-notice.png",
+      "bytes": 123361,
+      "sha256": "3f77ea3f303b4aafe69a57b45dd422cf2a5d5205e0745192e17aa726f93a7b57",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-under16-body-00.png",
+      "bytes": 68794,
+      "sha256": "e9ec882fffcad67d4a5e5af1b7e416519bd19f31a26a3bc392bdcf5d06618521",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-age-under16.png",
+      "bytes": 68794,
+      "sha256": "e9ec882fffcad67d4a5e5af1b7e416519bd19f31a26a3bc392bdcf5d06618521",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-back.png",
+      "bytes": 98468,
+      "sha256": "f20e164313504bb28d53436ae20f1132a51381e26f56d0d4515aa5c236bd7987",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-balance-00.png",
+      "bytes": 87938,
+      "sha256": "8bf4145f6daec00b2b29fd6efc3a33b3d4cd9efab496abdb659fede3a8ff5760",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-disabled-links.png",
+      "bytes": 103514,
+      "sha256": "2ff89c17d612ea26a4a7494aa1b560061407ef78a47e998895f18cb3250ec554",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-entry.png",
+      "bytes": 87938,
+      "sha256": "8bf4145f6daec00b2b29fd6efc3a33b3d4cd9efab496abdb659fede3a8ff5760",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-expanded.png",
+      "bytes": 86557,
+      "sha256": "7be1cbc058de9d46bd439713d7962a8f0c69b1bc248b05088df5b5bb615b4cbc",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-returned.png",
+      "bytes": 71759,
+      "sha256": "9d74b17e63809341b7f7bbd460f7502b5135771ae562ff65f356dc06ad8aeade",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-sheet-00.png",
+      "bytes": 82439,
+      "sha256": "afb384f6eba2277c9d654d8b48887915cd3ee42d31d9072fe43669bcd0b79de2",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-sheet-01.png",
+      "bytes": 85968,
+      "sha256": "ad3a6b7b93de110d72096843ccb876af041ca2fac757f0606a5c4b4427c38a3f",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-sheet-top.png",
+      "bytes": 82439,
+      "sha256": "afb384f6eba2277c9d654d8b48887915cd3ee42d31d9072fe43669bcd0b79de2",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-terms-00.png",
+      "bytes": 86557,
+      "sha256": "7be1cbc058de9d46bd439713d7962a8f0c69b1bc248b05088df5b5bb615b4cbc",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-terms-01.png",
+      "bytes": 110077,
+      "sha256": "9607ae984df761ecd2dce216426e22154273ae1cfbfd52500ef1a2eca00d799d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-terms-02.png",
+      "bytes": 121087,
+      "sha256": "02b4e257e9191a0e4ee78b949261ca53d5bc852ed2471234f541e21588f6133b",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-balance-terms-03.png",
+      "bytes": 103514,
+      "sha256": "2ff89c17d612ea26a4a7494aa1b560061407ef78a47e998895f18cb3250ec554",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-back.png",
+      "bytes": 98810,
+      "sha256": "b3d0745a1960e7cfd1862b5339650f32268c9303f50fa66d5561d3991dc83ec1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-balance-00.png",
+      "bytes": 88199,
+      "sha256": "18a8ac2a851a8ccec9432975f59aba9449141c54eeb8316b8f52e155373b6778",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-disabled-links.png",
+      "bytes": 103905,
+      "sha256": "414e5effe433de29ad4fd07f9eea62df659a37010637ea6fc6a828941cc3ba34",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-entry.png",
+      "bytes": 88199,
+      "sha256": "18a8ac2a851a8ccec9432975f59aba9449141c54eeb8316b8f52e155373b6778",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-expanded.png",
+      "bytes": 86580,
+      "sha256": "aa41e43f6859905a5820e9143f37c6fc468d2e1bc5735ed1967b8640a1785c1b",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-returned.png",
+      "bytes": 71879,
+      "sha256": "4bfcdd2d0ff2aab23913ec3a18c6df9b1e878830eb1c9fe178b0d0f3e78d0b12",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-sheet-00.png",
+      "bytes": 82460,
+      "sha256": "b147d72663dbbdaf1534a474aef50a8c5f5fbecc64e08988d8f795a582f22707",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-sheet-01.png",
+      "bytes": 85990,
+      "sha256": "34888232bbb56a30f636b8802bb7f6f40a6e9308aa7fb79f9cc58a12fcb57966",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-sheet-top.png",
+      "bytes": 82460,
+      "sha256": "b147d72663dbbdaf1534a474aef50a8c5f5fbecc64e08988d8f795a582f22707",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-terms-00.png",
+      "bytes": 86580,
+      "sha256": "aa41e43f6859905a5820e9143f37c6fc468d2e1bc5735ed1967b8640a1785c1b",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-terms-01.png",
+      "bytes": 108756,
+      "sha256": "664093a3d742b0fad699b3bca3a8927493ef4688bd14df2b47d2132ca0258032",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-terms-02.png",
+      "bytes": 122424,
+      "sha256": "3458b87edbcd5195de54522c1af6ae1b035462b44e7ef2d0fcda590e909388a6",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-debt-terms-03.png",
+      "bytes": 103905,
+      "sha256": "414e5effe433de29ad4fd07f9eea62df659a37010637ea6fc6a828941cc3ba34",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-back.png",
+      "bytes": 78352,
+      "sha256": "35d40690b6a0453c85cd5493915de1247d8b4aa6d9c0164f35756a078900d94c",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-balance-00.png",
+      "bytes": 64737,
+      "sha256": "0f64f204121f11ab3e4b3433926013f5af374cb73ddc4b6af701853f14dce750",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-disabled-links.png",
+      "bytes": 103908,
+      "sha256": "249bf335e5807824f12a39539033a0a1bcae0716b05645f60f2ea4d0b3f6b698",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-entry.png",
+      "bytes": 64737,
+      "sha256": "0f64f204121f11ab3e4b3433926013f5af374cb73ddc4b6af701853f14dce750",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-expanded.png",
+      "bytes": 83961,
+      "sha256": "a02fa6299686033ace0b736c22e78b0bcb95e04f5169ad1eff6cbf93e31bc384",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-returned.png",
+      "bytes": 71813,
+      "sha256": "4f392ec2d5438b4b3e26bd20cd13441334984357e35696ddd1ce9feadc4a9367",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-sheet-00.png",
+      "bytes": 80940,
+      "sha256": "59c1b8293af43c01e2200191245ca9ff9c32f0c3e795ccef7090a467e62c9363",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-sheet-01.png",
+      "bytes": 83366,
+      "sha256": "9526973fb80b00c4f933b5678339e038560ad883e5da551593940776f73dc0f3",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-sheet-top.png",
+      "bytes": 80940,
+      "sha256": "59c1b8293af43c01e2200191245ca9ff9c32f0c3e795ccef7090a467e62c9363",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-terms-00.png",
+      "bytes": 83961,
+      "sha256": "a02fa6299686033ace0b736c22e78b0bcb95e04f5169ad1eff6cbf93e31bc384",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-terms-01.png",
+      "bytes": 112871,
+      "sha256": "e1323737a4db35c97c66722b8dee654c3e5d68269729ea347388f42016d4f6bf",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-terms-02.png",
+      "bytes": 120196,
+      "sha256": "45c9438ff609f0e62c668dece5cdd2053079ef3116c3522f2ff32167de438be5",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-error-terms-03.png",
+      "bytes": 103908,
+      "sha256": "249bf335e5807824f12a39539033a0a1bcae0716b05645f60f2ea4d0b3f6b698",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-back.png",
+      "bytes": 98446,
+      "sha256": "576a651d5c914c5953601479fedc94e74c6d2504d0ff91d0109e1171b6a9bc28",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-balance-00.png",
+      "bytes": 87849,
+      "sha256": "8de33d546d9b9fe8c5556429dceda2d135c878482642f439ccae35134bada428",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-disabled-links.png",
+      "bytes": 103547,
+      "sha256": "8141fb3d0a0373abe2c1ec277dffb3ab649f06db33bb360f646d58aaec55713e",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-entry.png",
+      "bytes": 87826,
+      "sha256": "9fedb31d7148071c91a69f32dfdbf6de9611f2cf3c28f70c7b4eade11838a25b",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-expanded.png",
+      "bytes": 92405,
+      "sha256": "0c64c79e89b0726b91fb32b5530e0515c278fee94d97b6917ac6e9ec67c387f7",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-returned.png",
+      "bytes": 71785,
+      "sha256": "991f1238fa98824782f5ddcf5e58ccb56b407c0cbf586b1ba5679ffd300470c1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-sheet-00.png",
+      "bytes": 82296,
+      "sha256": "93f168f6b408a9421337e0be1e4167118b8ae4d493e7f64e563a4c6ab3002a2e",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-sheet-01.png",
+      "bytes": 91818,
+      "sha256": "7ac7a417afc9ba4603fd8c4e47c5d4d25236b5a89ee7ca4084785bd315be03d7",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-sheet-top.png",
+      "bytes": 82296,
+      "sha256": "93f168f6b408a9421337e0be1e4167118b8ae4d493e7f64e563a4c6ab3002a2e",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-terms-00.png",
+      "bytes": 92405,
+      "sha256": "0c64c79e89b0726b91fb32b5530e0515c278fee94d97b6917ac6e9ec67c387f7",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-terms-01.png",
+      "bytes": 111553,
+      "sha256": "9c926a3aca42cc59f8f800a4c80305827452bc761273c5ab3d39e6c40186414e",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-terms-02.png",
+      "bytes": 123040,
+      "sha256": "e0068b7becb914ada183a207d336b2cf76c792e9db21048c35e6a89ec2d1f710",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-pending-terms-03.png",
+      "bytes": 103547,
+      "sha256": "8141fb3d0a0373abe2c1ec277dffb3ab649f06db33bb360f646d58aaec55713e",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-back.png",
+      "bytes": 69398,
+      "sha256": "4f48440a8c53864104ed8898a4174115952f317cdc8befa0fda570a4f0c3f361",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-balance-00.png",
+      "bytes": 69525,
+      "sha256": "ed37e19c1f5475e0ee4aaf338dae12266fe0f1872517f00c0f6d77ffbbce8c99",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-disabled-links.png",
+      "bytes": 103917,
+      "sha256": "5984fd50fcfc5be8d81652e1ed9b911d83dc96f62b7d7684f19267542e0a4c4b",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-entry.png",
+      "bytes": 69097,
+      "sha256": "febbdad3c337ea42982aae90e07a39f4dc671163317e98f874844017a6e8d68f",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-expanded.png",
+      "bytes": 85571,
+      "sha256": "3ee91c2acaa91ef54f9283cdd48234a1af1d3b1b3186fedc9c18ab8aeeeaa31b",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-returned.png",
+      "bytes": 71870,
+      "sha256": "90b0b9d3de8b4ed628ff79f35e804e259923a2be41da6ade480538e88d0711d9",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-sheet-00.png",
+      "bytes": 81442,
+      "sha256": "fa2ef708e77b2de3db37a3ed25cd97dd25c20a550d83a5dd0e582055c3ae8280",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-sheet-01.png",
+      "bytes": 84977,
+      "sha256": "934fb8525ec422c165b61a556cbac8eb467587671b7315526e5695c5ef6ed010",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-sheet-top.png",
+      "bytes": 81442,
+      "sha256": "fa2ef708e77b2de3db37a3ed25cd97dd25c20a550d83a5dd0e582055c3ae8280",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-terms-00.png",
+      "bytes": 85571,
+      "sha256": "3ee91c2acaa91ef54f9283cdd48234a1af1d3b1b3186fedc9c18ab8aeeeaa31b",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-terms-01.png",
+      "bytes": 110780,
+      "sha256": "cce0730bbf92df5f5b5531f26d1c20e823d7447ebc5352e9de93aa24f9ea6879",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-terms-02.png",
+      "bytes": 119271,
+      "sha256": "bb322288c5e4d7bd5ee21c001840bef179813875dd76b8abc8b40591823c6e68",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-refresh-terms-03.png",
+      "bytes": 103838,
+      "sha256": "6ef82e6c0f0a36d0a0eee92b5a6716f53a6c25e9f8c9ba7189132052143867eb",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-teen-back.png",
+      "bytes": 108463,
+      "sha256": "7ff98978286b0e91340f4eccfe445c3d9e141747a702496ffe90e51578e2c5e3",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-teen-balance-00.png",
+      "bytes": 99351,
+      "sha256": "e44c9775082d4b49cbcc7a8fa935801942f177004cccde7096086085779cff99",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-teen-balance-01.png",
+      "bytes": 98690,
+      "sha256": "48d01c49ef00254abb58e917eb2b6e8a75a71d2a70ffac4fd38ea3b15482a55e",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-teen-entry.png",
+      "bytes": 99351,
+      "sha256": "e44c9775082d4b49cbcc7a8fa935801942f177004cccde7096086085779cff99",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-teen-returned.png",
+      "bytes": 71874,
+      "sha256": "a680e0bd52a550735ccce1b30c7dd68db24de2bd9ed2c24ea7bddf3be0c8fd01",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-teen-sheet-00.png",
+      "bytes": 83509,
+      "sha256": "faf66cd5bf361948e4cdd7b7a7aaf730a7f91389a956eed5cf1460e5044387fa",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-teen-sheet-01.png",
+      "bytes": 93281,
+      "sha256": "5f7fa45a4ccb271019f510efe1d96950cb1716540f953af8a24dd5373b45fa1d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/final-360-teen-sheet-top.png",
+      "bytes": 83509,
+      "sha256": "faf66cd5bf361948e4cdd7b7a7aaf730a7f91389a956eed5cf1460e5044387fa",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/initial-home.png",
+      "bytes": 59686,
+      "sha256": "aa2006a6c5fec6e53abbdbf123c92071936d84a4122b8eb83326be1ec783465b",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/preservation-seeded.png",
+      "bytes": 62309,
+      "sha256": "1f57dc08a3438c59166ac07650a0dac61ad3579d3b7440d87b9387d79844c586",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/qa-menu-360.png",
+      "bytes": 72224,
+      "sha256": "8b4f3553d0d3f5208598052a0aaaa4f841ed1b8f8028b47f0a365fe563356ad6",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/restart-guest-ready.png",
+      "bytes": 136061,
+      "sha256": "a6e1da6257e49f971dfacd7ed9289e77d7826cbd5935fde18935c2ce9eb66e62",
+      "width": 1080,
+      "height": 1920,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/restart-guest.png",
+      "bytes": 10779,
+      "sha256": "17da95241d6e466ca2cf0c118cbd4cd04ac93f683a0d71db340ae4f405c1d4c9",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/restart-menu-ready.png",
+      "bytes": 111578,
+      "sha256": "43f77658bd740468f039244f458e4a57e46a5f4a54eb3f924691c488619e0a1b",
+      "width": 1080,
+      "height": 1920,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/restart-qa-menu.png",
+      "bytes": 73601,
+      "sha256": "f0755a7ba2f6a4d53269c277ca024aa8087f75f935962a2df37b421e3fd5741e",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/s1-360-balance.png",
+      "bytes": 95294,
+      "sha256": "e2eef07870156ce255f0e71a562abcc0ba49f61c03dcc993db8ba89cfed030fe",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/s1-360-sheet-initial.png",
+      "bytes": 88257,
+      "sha256": "9b94131414c617e99c82b414f07276b429d2a2cb0221e2872296e1ac09089557",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/setup-host-dialog.png",
+      "bytes": 78237,
+      "sha256": "a5c66b877cf4075f4f1bd1953109c8382df779c9c282257d43fbfc0b881d60d3",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/setup-menu.png",
+      "bytes": 80588,
+      "sha256": "dd0cbdd5c95c4426f9bf0449a8c4541ebcd729827f42025d8c9cb4ad4eeb0bc5",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/setup-settings.png",
+      "bytes": 4382,
+      "sha256": "5a5512840da8b4dac240f3b1fae6e5bd1d97a1be27a690afa3a85d98a171cefe",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-16-18-body-00.png",
+      "bytes": 98339,
+      "sha256": "d65bc9f2ee6721ae3b9dd293ebc3a3685264272f5816f7dd908dd7645f57ba77",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-16-18-body-01.png",
+      "bytes": 98141,
+      "sha256": "1028ed4e9b20ca3ca7b3e87a406d8323662e2f5b3fe090196771a6133a9e783a",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-16-18.png",
+      "bytes": 98339,
+      "sha256": "d65bc9f2ee6721ae3b9dd293ebc3a3685264272f5816f7dd908dd7645f57ba77",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-19-plus-body-00.png",
+      "bytes": 98249,
+      "sha256": "5773ba9ba0297aff512a09189136e3f7efd1dff1200e6b98d6198b43454ee2d0",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-19-plus-body-01.png",
+      "bytes": 98706,
+      "sha256": "e27ea35416915ca4e488a7433d66cb9cb696083f63fb4bd08716f9ce1449cc13",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-19-plus.png",
+      "bytes": 98249,
+      "sha256": "5773ba9ba0297aff512a09189136e3f7efd1dff1200e6b98d6198b43454ee2d0",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-entry.png",
+      "bytes": 97492,
+      "sha256": "c8436b0fd1a5327042c60c52ade6862deb1772bdc4e9f71c615b2319bc98674d",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-guardian-blocked.png",
+      "bytes": 109946,
+      "sha256": "8ce4d7133128f2faa0108b5d71078d7da5950388b61f9a1fdc98df95385e926f",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-returned.png",
+      "bytes": 71170,
+      "sha256": "20ef2cbfc73123537cdefbbe7dd1195e0ea737db915082132b58657493b7b88f",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-service-00.png",
+      "bytes": 122907,
+      "sha256": "3d997ebd940563fc4382f12f84983e51ffe68bed5f8087220b73fc767a848bd0",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-service-01.png",
+      "bytes": 115655,
+      "sha256": "638a7763c84e54c52b1b8d8761fcff7fb6bd0e19edaf84de0f45c528aa5153d7",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-service-02.png",
+      "bytes": 110058,
+      "sha256": "c6c45716ec8c9c86a8be6e1856f08f044d7ef7be42ec0daf5367c8af6ff869db",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-teen-00.png",
+      "bytes": 122040,
+      "sha256": "cef939823d0412c7d3b32f0d64cc9a3aa4af51c416ec35b197972fb7da6cd38c",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-teen-01.png",
+      "bytes": 109946,
+      "sha256": "8ce4d7133128f2faa0108b5d71078d7da5950388b61f9a1fdc98df95385e926f",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-teen-notice.png",
+      "bytes": 122040,
+      "sha256": "cef939823d0412c7d3b32f0d64cc9a3aa4af51c416ec35b197972fb7da6cd38c",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-under16-body-00.png",
+      "bytes": 98312,
+      "sha256": "9496d8999c809875450726a69f32854c3a2c225be10717691f6f28b751622836",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-under16-body-01.png",
+      "bytes": 98084,
+      "sha256": "c7799d19c8ad0cdaed6cf061d65d7976aae3cb42cb0df757e89b0a3f280e3b9a",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-age-under16.png",
+      "bytes": 98312,
+      "sha256": "9496d8999c809875450726a69f32854c3a2c225be10717691f6f28b751622836",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-confirm-body-00.png",
+      "bytes": 98432,
+      "sha256": "696102e3533e5d1d37218e78f98cab9501ecbadcd35f712ae4fafef63668ff76",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-confirm-body-01.png",
+      "bytes": 92456,
+      "sha256": "751998f0190100a5917f5b576e430ac869e69319f43b4e069e5abd2df6976523",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-confirm-confirm-blocked.png",
+      "bytes": 92502,
+      "sha256": "1c5aba171e9cc8d8ae4b52bcd3a0c98c36789a58a4af2f6e3ddee20673a64fd5",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-confirm-entry.png",
+      "bytes": 98432,
+      "sha256": "696102e3533e5d1d37218e78f98cab9501ecbadcd35f712ae4fafef63668ff76",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-confirm-returned.png",
+      "bytes": 71196,
+      "sha256": "372a215c0eaf52ada8ed75c2a5e7698e1f0c4ca96cf9622d4fffcb5224e52f54",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-back.png",
+      "bytes": 95483,
+      "sha256": "d41650fe699aec7821168b0a85abf75950b11718d38fbc59dfcc4e8f7b95cab8",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-balance-00.png",
+      "bytes": 84984,
+      "sha256": "2788fc4e98161acb4fbe0bad7b7e0031de01fe4939fdb7523eadae73a4d06030",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-disabled-links.png",
+      "bytes": 97770,
+      "sha256": "80a8b0ad10fde9346be8b615505b82857811a437dc585053d4b3c8bca746a16d",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-entry.png",
+      "bytes": 84984,
+      "sha256": "2788fc4e98161acb4fbe0bad7b7e0031de01fe4939fdb7523eadae73a4d06030",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-expanded.png",
+      "bytes": 85109,
+      "sha256": "f682c99e14b1e82190c4208b21a2cb4132158b051035c6598a2552bb16238704",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-returned.png",
+      "bytes": 71178,
+      "sha256": "bde036bf09aebcd6f0bc9cde0a9922a82a165a0a9f6cfbd9bd3cb8a9a46a42a2",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-sheet-00.png",
+      "bytes": 77179,
+      "sha256": "1f7bed1b8d1fb23f55d1ed06d3c3ba70adf6e2af86d3963591d270e1356a81c3",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-sheet-01.png",
+      "bytes": 84374,
+      "sha256": "8cefcd3ae2eb431db2c82637fc1dbe13a7ac40cf61e674d6864c11b3b1a071f5",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-sheet-top.png",
+      "bytes": 77179,
+      "sha256": "1f7bed1b8d1fb23f55d1ed06d3c3ba70adf6e2af86d3963591d270e1356a81c3",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-terms-00.png",
+      "bytes": 85109,
+      "sha256": "f682c99e14b1e82190c4208b21a2cb4132158b051035c6598a2552bb16238704",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-terms-01.png",
+      "bytes": 102144,
+      "sha256": "a909cdd58ef6f5621d56b29667261c55552f98a5aa991a6e28a02155a0ad8c4e",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-terms-02.png",
+      "bytes": 114378,
+      "sha256": "8458a23853df18bb66dcc8917d546a5920156729930134bc3cd3c9c4b68849e7",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-debt-terms-03.png",
+      "bytes": 97770,
+      "sha256": "80a8b0ad10fde9346be8b615505b82857811a437dc585053d4b3c8bca746a16d",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-details-00.png",
+      "bytes": 91772,
+      "sha256": "14644c5e3463a5184459d5bc19cc14bd68d6820c4cab912b1d4d76aea2251e84",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-details-01.png",
+      "bytes": 113995,
+      "sha256": "c88653f53573da7209edd04d842a8383d7854a4537e94b1c40c34f2df7f1b758",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-details-02.png",
+      "bytes": 127487,
+      "sha256": "396d5f93dd3a57483a70bcce9bf6f0937ba29428b97fc7fafc5749e21dba1bd1",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-details-03.png",
+      "bytes": 118532,
+      "sha256": "b0d5979e9b0bd0deffc5dbec68a61de0c218c594e0a649bce7638ce501c468ad",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-details-04.png",
+      "bytes": 105638,
+      "sha256": "d84bf3700ad9d08cd43fc8a1fb055879d6929b8fab3c9553a134c47a70395992",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-dialog.png",
+      "bytes": 92759,
+      "sha256": "dcb58c0fcc4d4c51ef973843ca313beffe632fdb1bc74469ac7ccc37ff0dafc5",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-email-blocked.png",
+      "bytes": 105638,
+      "sha256": "d84bf3700ad9d08cd43fc8a1fb055879d6929b8fab3c9553a134c47a70395992",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-entry.png",
+      "bytes": 41160,
+      "sha256": "74124531c113c344f3acd860ba1fbc16cda08d6efd6804588f38b88a920d71f4",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-returned.png",
+      "bytes": 71089,
+      "sha256": "7206f086c772c00da50e0ca3c66e905862925f546b0282cbe62ea21680bf4ebf",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-summary-00.png",
+      "bytes": 92759,
+      "sha256": "dcb58c0fcc4d4c51ef973843ca313beffe632fdb1bc74469ac7ccc37ff0dafc5",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-deletion-summary-01.png",
+      "bytes": 87982,
+      "sha256": "9412f8ab3a025884ff2dd131072a1faee97fa31f5780e04a6886b3aa894f246d",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-error-back.png",
+      "bytes": 78460,
+      "sha256": "5d62cfa5b86ea84a09f4c55246f8acc1dd2961395bd7d0dc940ec78a3ba2f8fe",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-error-balance-00.png",
+      "bytes": 65132,
+      "sha256": "90002c9fd3d79ffa3bf9b5e9e3837e7c04a0e58271317f6ab6409ece82a09acf",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-error-entry.png",
+      "bytes": 65132,
+      "sha256": "90002c9fd3d79ffa3bf9b5e9e3837e7c04a0e58271317f6ab6409ece82a09acf",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-error-retry-blocked.png",
+      "bytes": 82082,
+      "sha256": "46090572e2d2c4aa4c44b37998b20b9f691c17db3dc043e14e966377885ba504",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-error-returned.png",
+      "bytes": 71130,
+      "sha256": "4dfafe84ee4a992eb7be68d624d1bce84d607393057c5c721abec3ae6ff0d2af",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-error-sheet-00.png",
+      "bytes": 76092,
+      "sha256": "1124493adceafc68b5a1f87fafdb267a6fff6ad8df39db94e834e56dbddf0e45",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-error-sheet-01.png",
+      "bytes": 82082,
+      "sha256": "46090572e2d2c4aa4c44b37998b20b9f691c17db3dc043e14e966377885ba504",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-error-sheet-top.png",
+      "bytes": 76092,
+      "sha256": "1124493adceafc68b5a1f87fafdb267a6fff6ad8df39db94e834e56dbddf0e45",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-pending-back.png",
+      "bytes": 97832,
+      "sha256": "e8db232170bd1566dd448e295e5aabc8c7cc14f4f74b90811a69bbaf53e6738d",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-pending-balance-00.png",
+      "bytes": 87425,
+      "sha256": "2fbd9e74df5154e7fe27429d836b30dcef2a06093f76b065d7f3370de00145c4",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-pending-entry.png",
+      "bytes": 87425,
+      "sha256": "2fbd9e74df5154e7fe27429d836b30dcef2a06093f76b065d7f3370de00145c4",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-pending-returned.png",
+      "bytes": 71178,
+      "sha256": "f8961b91aef5cd1486c8693bc9a54a399643b677e9c79c1465d1df5cd69a8c99",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-pending-sheet-00.png",
+      "bytes": 77118,
+      "sha256": "ddd9eaeb7b931a40ae726602873e7f3fd998abcc80493f8dbf2a1c3b4c211029",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-pending-sheet-01.png",
+      "bytes": 87355,
+      "sha256": "82dd1b2cc151bfc55c1ac83d22fd4f1cf51875b7f9635e13487d73fe96b19280",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-pending-sheet-top.png",
+      "bytes": 77118,
+      "sha256": "ddd9eaeb7b931a40ae726602873e7f3fd998abcc80493f8dbf2a1c3b4c211029",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-refresh-back.png",
+      "bytes": 68090,
+      "sha256": "470d009939d4a0390a0c58905b30f3a7b48d15ef403dc67f4ab0a944d6e0dc38",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-refresh-balance-00.png",
+      "bytes": 68369,
+      "sha256": "e173e3a585b6a1edbba0dfbd115dd948353e191f39d291d5956b3a88f5b6e9a7",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-refresh-entry.png",
+      "bytes": 68202,
+      "sha256": "9af7a6c46f423f1414e6105540d4c192f81674a3d4487a7940fca556acf257b7",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-refresh-returned.png",
+      "bytes": 71130,
+      "sha256": "4dfafe84ee4a992eb7be68d624d1bce84d607393057c5c721abec3ae6ff0d2af",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-refresh-sheet-00.png",
+      "bytes": 75738,
+      "sha256": "3d757e17b8eb69f683a2b1fd8514c93cd8c20e528ced43967dc404b44e5a766c",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-refresh-sheet-01.png",
+      "bytes": 79909,
+      "sha256": "c3a956906f915e867fa193282a5341d2a0c717ce58c14705ba659864d2772ff7",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-refresh-sheet-top.png",
+      "bytes": 75738,
+      "sha256": "3d757e17b8eb69f683a2b1fd8514c93cd8c20e528ced43967dc404b44e5a766c",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-00.png",
+      "bytes": 108546,
+      "sha256": "87b478c52f674d803f95ea642bc85134acba838925ca18a74b310093d465ac93",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-01.png",
+      "bytes": 107696,
+      "sha256": "2cd6d3da2d8a9ad9ae81a92fa3fbc78f43f60d436778891723f1c6985ea3ed9b",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-02.png",
+      "bytes": 119269,
+      "sha256": "61767b83d8714bd9c632273de434a41b509ca641c57e6cb6ffc0072d490c7dae",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-03.png",
+      "bytes": 125944,
+      "sha256": "648582c268228c7cbf38fef00de2a5ea238343367c47c39e184badf962a8c21a",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-04.png",
+      "bytes": 125187,
+      "sha256": "d6271a79856e5a60c217b01002a8bff669d5b586088cec68cfee4628a3fdd4ee",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-05.png",
+      "bytes": 117277,
+      "sha256": "2c13eda119a3e870dc19ff48230d08b97b56b2a0936153bf11a0423883670e9f",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-06.png",
+      "bytes": 107204,
+      "sha256": "e9fa6e5509515ae3f185be04ed237a183ed44aac978533566bbc1fbb271bc063",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-07.png",
+      "bytes": 120973,
+      "sha256": "9bf93438c84aac8fb1d9ef786b40346f010a6d3b9fc13ab7dc9cb2d864ea03b4",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-08.png",
+      "bytes": 128828,
+      "sha256": "2db5c0151437ba39194728b0d865e69d806458fe4cfae78884e25f24949382a3",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-09.png",
+      "bytes": 137027,
+      "sha256": "d5af09be3a8d3768beb02faafda1b35a603fc6fb4868a9ba842247c6cc5baf35",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-10.png",
+      "bytes": 126623,
+      "sha256": "58db3a9a6f50b4b51a91d72a8f6ed4d3f928caa2a34ecc0168ed5f09a7887a04",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-11.png",
+      "bytes": 138081,
+      "sha256": "f78090ced12c8ac1670fb590238aa52c031152c3ec2f99901d9ee2eba5ed7a73",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-12.png",
+      "bytes": 106902,
+      "sha256": "686d68095740c7d212c4d16ab9915678a566c380873a4f539b97d2307e983ce0",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-body-13.png",
+      "bytes": 104504,
+      "sha256": "8d170e5dee2315291b71bf0396d1561399eb94c9b8ec9acd4d2ca2409730bea7",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-entry.png",
+      "bytes": 108546,
+      "sha256": "87b478c52f674d803f95ea642bc85134acba838925ca18a74b310093d465ac93",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-review-returned.png",
+      "bytes": 71147,
+      "sha256": "08b29d291665a7a6ecbf9e084eecc97faa29caa4a6d263abed127ee769a4e421",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-teen-back.png",
+      "bytes": 106965,
+      "sha256": "1501e13291f95c09bfdb1ba1c1d5b22a669d48d2fe8107e602ff9e5648a45316",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-teen-balance-00.png",
+      "bytes": 98719,
+      "sha256": "6a93a8fbff2bc5c7f664bcacb945486f3de5b0adc27cf3e825dcea57e00ef5cc",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-teen-balance-01.png",
+      "bytes": 98124,
+      "sha256": "9d3a36c41de47b17320a34fdf30dcb4b6a781fa3156f4ebb7379ffb1201962b3",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-teen-entry.png",
+      "bytes": 98719,
+      "sha256": "6a93a8fbff2bc5c7f664bcacb945486f3de5b0adc27cf3e825dcea57e00ef5cc",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-teen-returned.png",
+      "bytes": 71164,
+      "sha256": "2e1b4d756a6251056638e608325cc2dae583b0f98226f41bebdb52a72f7e125a",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-teen-sheet-00.png",
+      "bytes": 76597,
+      "sha256": "038b13479ba98f55dfd0d4fe2b5eeb5f9cbe492a8710a1d74e0b228981b30bd8",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-teen-sheet-01.png",
+      "bytes": 90611,
+      "sha256": "265b24f86e120039f4707de6ffdf101ab48a11de246c1bfd03f3382e0ce13cfd",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-320-teen-sheet-top.png",
+      "bytes": 76597,
+      "sha256": "038b13479ba98f55dfd0d4fe2b5eeb5f9cbe492a8710a1d74e0b228981b30bd8",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-16-18-body-00.png",
+      "bytes": 105076,
+      "sha256": "478ff72384ce9ec8f136222afe2b581a44c1c699f8a3a0b2e22935810e758269",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-16-18-body-01.png",
+      "bytes": 101713,
+      "sha256": "cb37847a231f2d2af55ddfe67371188ba6f2941a5395db4033bfa3738ad51cf8",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-16-18.png",
+      "bytes": 105076,
+      "sha256": "478ff72384ce9ec8f136222afe2b581a44c1c699f8a3a0b2e22935810e758269",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-19-plus-body-00.png",
+      "bytes": 104958,
+      "sha256": "618469bc6fec17269a19d9d64733f964f4a232296c89cc172a2145e8bb9c684e",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-19-plus-body-01.png",
+      "bytes": 101671,
+      "sha256": "5ef5f961f20b3f05aa07f9754b56999d02ceef289e738010e1dd3e9baae53a2a",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-19-plus.png",
+      "bytes": 104958,
+      "sha256": "618469bc6fec17269a19d9d64733f964f4a232296c89cc172a2145e8bb9c684e",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-entry.png",
+      "bytes": 104195,
+      "sha256": "9c2f2f3edc95e6ce5832cad27301df1d873ba795a74fe81164e60a84e2431bb8",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-guardian-blocked.png",
+      "bytes": 113142,
+      "sha256": "7e5904421c5f5924c840c7f7a7b99bc80dc546854ae860446cf7a8cbe92f8731",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-returned.png",
+      "bytes": 71881,
+      "sha256": "bd83863946c0d1e83b22334b39c6e795cd6b6565c48bed4339b222ab8496b894",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-service-00.png",
+      "bytes": 128362,
+      "sha256": "69eb87c9d35d2dd65fa79f91fe1d4e210b09a0945c7d020b7d3d7778034ee308",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-service-01.png",
+      "bytes": 120803,
+      "sha256": "41aeaf812f087cab58ce1504d9525a1a4ab03919eee766c47b6eb91c7191243a",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-service-02.png",
+      "bytes": 111694,
+      "sha256": "ef1ead355bbfc9af7e625255007a4136f6046f06dcbc10bcc07cc98c8d24708d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-teen-00.png",
+      "bytes": 127671,
+      "sha256": "83f03de028feac1c2ee03f87d334e7f60c513a75a8d3e52a8fcf236e438f577a",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-teen-01.png",
+      "bytes": 113142,
+      "sha256": "7e5904421c5f5924c840c7f7a7b99bc80dc546854ae860446cf7a8cbe92f8731",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-teen-notice.png",
+      "bytes": 127671,
+      "sha256": "83f03de028feac1c2ee03f87d334e7f60c513a75a8d3e52a8fcf236e438f577a",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-under16-body-00.png",
+      "bytes": 105027,
+      "sha256": "0e88ac58debd1c8941e81329883281e6261b7bb992efcfe144705653686c18d1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-under16-body-01.png",
+      "bytes": 100933,
+      "sha256": "b6882e1a5d2d1cfa362de2f707b158e49830b9ea93f04ad15e2f8da5f93367ed",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-age-under16.png",
+      "bytes": 105027,
+      "sha256": "0e88ac58debd1c8941e81329883281e6261b7bb992efcfe144705653686c18d1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-confirm-body-00.png",
+      "bytes": 100766,
+      "sha256": "04468bf1e510ab856555908e0b656a5daef03516dc8df706ffb24c4cf1ce185d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-confirm-body-01.png",
+      "bytes": 98631,
+      "sha256": "ab033720fb0275cd1a8a8132c4e4ee798f0212524709fa5ae1f96fe7edff1c45",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-confirm-confirm-blocked.png",
+      "bytes": 98631,
+      "sha256": "ab033720fb0275cd1a8a8132c4e4ee798f0212524709fa5ae1f96fe7edff1c45",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-confirm-entry.png",
+      "bytes": 100766,
+      "sha256": "04468bf1e510ab856555908e0b656a5daef03516dc8df706ffb24c4cf1ce185d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-confirm-returned.png",
+      "bytes": 71906,
+      "sha256": "a343516a01e56b155bcec4c26e92836ade0c315ac5e6cce31e04ef22175002e0",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-deletion-details-00.png",
+      "bytes": 93315,
+      "sha256": "d354129bf2180ad08b9373ffaab3d7b9aeecf719c7cdf970c78c7e03a026e74d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-deletion-details-01.png",
+      "bytes": 127877,
+      "sha256": "4c73a132c9d084d8b48de36f93cc5f02d70f37e49c5dbe063dcce3a2a04b2644",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-deletion-details-02.png",
+      "bytes": 130879,
+      "sha256": "641a73dde64d572d714471fbb9e7844d5cef806e617ea4630004c0b17f160165",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-deletion-details-03.png",
+      "bytes": 122892,
+      "sha256": "d1eb5190b9eb293782706664c93effc04ae46e03dfd0532d03c4f16f74b3c9ef",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-deletion-dialog.png",
+      "bytes": 96612,
+      "sha256": "2fd69ba1bf94f9bbb0a66932c52d908d19e67d234161591ea93d885dceb9bfb6",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-deletion-email-blocked.png",
+      "bytes": 122892,
+      "sha256": "d1eb5190b9eb293782706664c93effc04ae46e03dfd0532d03c4f16f74b3c9ef",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-deletion-entry.png",
+      "bytes": 41649,
+      "sha256": "0be619b5c1e3ff22b2ffedbec5305108af08f2dbdb24d23b4b8ed765214af6da",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-deletion-returned.png",
+      "bytes": 71808,
+      "sha256": "a71e41bc8c9423d847b9d16a4c2fe7da9b8d7805c3ca30b7e9e2976febfb8bdf",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-deletion-summary-00.png",
+      "bytes": 96612,
+      "sha256": "2fd69ba1bf94f9bbb0a66932c52d908d19e67d234161591ea93d885dceb9bfb6",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-deletion-summary-01.png",
+      "bytes": 94178,
+      "sha256": "8d0a875d5257fed24a5129087acaa18f429f74be961bd3378db7a6b2bfb87524",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-00.png",
+      "bytes": 115636,
+      "sha256": "a20db825d894eb34dacb260e936265dccdc4b8ed0919cfd19669fdf99b7c871d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-01.png",
+      "bytes": 113137,
+      "sha256": "46b440b3e30a629f21a65ac0d3f59778c335e00d2b32bb5c2780fdd843ed49c5",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-02.png",
+      "bytes": 128077,
+      "sha256": "8888c43eb82fd38ca8e04ffc9c1335b559ee3328a1518ea19d891551e7ea3631",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-03.png",
+      "bytes": 133372,
+      "sha256": "f225b2eea66c9f257172a10707db909a63437711ec164713d7d5bea6639b13ae",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-04.png",
+      "bytes": 118736,
+      "sha256": "9cb5274ca55e634999765ab98706c996c35cb067ca8c0e45459d2cb0e4b9efce",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-05.png",
+      "bytes": 125152,
+      "sha256": "af256ac3b691abf3df564326d2eec7577ec37ea34bdaca42148c4ce21c3ec5b1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-06.png",
+      "bytes": 128404,
+      "sha256": "05e496efd3cdac4572d3fbc93a78b357bd9ba531654ce2f8e22a9f94157a6a8b",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-07.png",
+      "bytes": 124789,
+      "sha256": "415ca1666820bfc068944b35693bc79377d8598e0233efd651c879a7a27116ca",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-08.png",
+      "bytes": 139931,
+      "sha256": "4340984c048d7d6250d599460645f3e88c0a03356e8276c59599d116aa155673",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-09.png",
+      "bytes": 138387,
+      "sha256": "970d3e5a35231208c1035600860353b0bbf27bd30377c683588f7f6164176c9a",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-10.png",
+      "bytes": 149419,
+      "sha256": "0df685e681f091ff551b35a43161cb5beb172937398ca3b07c6a1586ef001a38",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-11.png",
+      "bytes": 117690,
+      "sha256": "f9bbf9824c1f0ec8ec05f88591e96d455f724877f35fb0e779a7986863175c74",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-body-12.png",
+      "bytes": 106243,
+      "sha256": "a220dd9d35ac53f8d9d7d5709824c07dac9c689fca98fc7bcfef8dba55e7eacb",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-entry.png",
+      "bytes": 115636,
+      "sha256": "a20db825d894eb34dacb260e936265dccdc4b8ed0919cfd19669fdf99b7c871d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-360-review-returned.png",
+      "bytes": 71906,
+      "sha256": "a343516a01e56b155bcec4c26e92836ade0c315ac5e6cce31e04ef22175002e0",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-16-18-body-00.png",
+      "bytes": 117041,
+      "sha256": "2df95fccd8dc1fa3e0a2e44bf639f2a6118dde0e85889a91ef1e9324b0236eaf",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-16-18.png",
+      "bytes": 117041,
+      "sha256": "2df95fccd8dc1fa3e0a2e44bf639f2a6118dde0e85889a91ef1e9324b0236eaf",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-19-plus-body-00.png",
+      "bytes": 116948,
+      "sha256": "12ea00f18771dbd13f38cbff0bca2b42484cf88015980831a2cfb9dfb1664380",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-19-plus.png",
+      "bytes": 116948,
+      "sha256": "12ea00f18771dbd13f38cbff0bca2b42484cf88015980831a2cfb9dfb1664380",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-entry.png",
+      "bytes": 116095,
+      "sha256": "61081a62653e2a9ae2e4438c60bda5cd853bd7ff322472fcc272dd26c761cf4d",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-guardian-blocked.png",
+      "bytes": 183019,
+      "sha256": "0cd03ed139fbb4d830cc2a5d8419aa24019d8ad5b3a679160ea255d535324459",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-returned.png",
+      "bytes": 73722,
+      "sha256": "dc48d24041c2e8bf40731b2ca9c83c7a06716af0ee4080c7d6963fcb00f20bdd",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-service-00.png",
+      "bytes": 191877,
+      "sha256": "63dc567d491c9528926ae43d3e56b0e321d5be5e0a0100d2523777b0ceb9ba25",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-service-01.png",
+      "bytes": 159598,
+      "sha256": "1ef67cb9e25e7824f7e16b3de91cc2f8727a8fffdd4dd6e96ffc27d9c6d72342",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-teen-00.png",
+      "bytes": 183673,
+      "sha256": "f8c48af8d8d48ff755a81692a4e3ab9128d50daacb65eaa0c608a69da2e6118d",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-teen-01.png",
+      "bytes": 183019,
+      "sha256": "0cd03ed139fbb4d830cc2a5d8419aa24019d8ad5b3a679160ea255d535324459",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-teen-notice.png",
+      "bytes": 183673,
+      "sha256": "f8c48af8d8d48ff755a81692a4e3ab9128d50daacb65eaa0c608a69da2e6118d",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-under16-body-00.png",
+      "bytes": 116998,
+      "sha256": "e916a30d325ac4fcf27f8f3b89891c3cfafdafbd7809230e4f71af98aa076d87",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-age-under16.png",
+      "bytes": 116998,
+      "sha256": "e916a30d325ac4fcf27f8f3b89891c3cfafdafbd7809230e4f71af98aa076d87",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-back.png",
+      "bytes": 101614,
+      "sha256": "a93f6e70edd1d2d51986e2e21151090c2e23bdb4fad375bf643e4d71431a4dda",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-balance-00.png",
+      "bytes": 87405,
+      "sha256": "693050681bb79fff2070756cbf6e404a36227366a46d6a0c4a544e413aabb2e2",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-disabled-links.png",
+      "bytes": 152916,
+      "sha256": "11a4f81b60fabaf57a48dd9ef1da7afc7968b3ce2155f56e441e154cbd33266e",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-entry.png",
+      "bytes": 87405,
+      "sha256": "693050681bb79fff2070756cbf6e404a36227366a46d6a0c4a544e413aabb2e2",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-expanded.png",
+      "bytes": 102473,
+      "sha256": "b7a9811c6ae46b8246db86813e82c448296b0fdf23c6c7ce23eee8944355df17",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-returned.png",
+      "bytes": 73675,
+      "sha256": "934b00fa67f12372d1a46906378ca4e1f31346c471921288818078619455dcbe",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-sheet-00.png",
+      "bytes": 101788,
+      "sha256": "67bf5b9ba94fe64712046c655e4b17ae3d84857165c5bcdbb402383b25c5756f",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-sheet-01.png",
+      "bytes": 101597,
+      "sha256": "d4d8c379ae513d5558a871ea2db5df0521e0d5494301a6af20a749daeb434bec",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-sheet-top.png",
+      "bytes": 101788,
+      "sha256": "67bf5b9ba94fe64712046c655e4b17ae3d84857165c5bcdbb402383b25c5756f",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-terms-00.png",
+      "bytes": 102473,
+      "sha256": "b7a9811c6ae46b8246db86813e82c448296b0fdf23c6c7ce23eee8944355df17",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-terms-01.png",
+      "bytes": 170774,
+      "sha256": "56876331a62573aa2b11f78aa0e0286e22752425e0033e00fb0be7b42a40eb22",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-balance-terms-02.png",
+      "bytes": 152916,
+      "sha256": "11a4f81b60fabaf57a48dd9ef1da7afc7968b3ce2155f56e441e154cbd33266e",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-confirm-body-00.png",
+      "bytes": 99878,
+      "sha256": "c919a63e9dbe69d7cfc2ced586cd9a1b4b3bda848d28ec6e6a95d92622afd923",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-confirm-confirm-blocked.png",
+      "bytes": 99878,
+      "sha256": "c919a63e9dbe69d7cfc2ced586cd9a1b4b3bda848d28ec6e6a95d92622afd923",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-confirm-entry.png",
+      "bytes": 99878,
+      "sha256": "c919a63e9dbe69d7cfc2ced586cd9a1b4b3bda848d28ec6e6a95d92622afd923",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-confirm-returned.png",
+      "bytes": 73523,
+      "sha256": "ca2c19016e094db8627f1706ce2862a2f494a12d1f2395887c7aefeb98c588d9",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-back.png",
+      "bytes": 99896,
+      "sha256": "26b5df1c423847a91ba6818799de37d08082ac7c0e5366734a32f8e0ba6a0179",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-balance-00.png",
+      "bytes": 85564,
+      "sha256": "81f63f036607757d7514951ceb45e36c15fd1bb68a4ca914877d99d550533bd9",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-disabled-links.png",
+      "bytes": 152996,
+      "sha256": "a4e6077bae84251dee8887a87992a415ad300e1ad289cbb30fc4d6ffccd39ce3",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-entry.png",
+      "bytes": 85564,
+      "sha256": "81f63f036607757d7514951ceb45e36c15fd1bb68a4ca914877d99d550533bd9",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-expanded.png",
+      "bytes": 102342,
+      "sha256": "6973e4aef19fe0f93d075708889d777492cae1ff7a3c99682167676410cd3d62",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-returned.png",
+      "bytes": 73707,
+      "sha256": "c913660ebbe1933b65424eb4930d07c286adbe89e54960e5f6023e0ebdfe1a86",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-sheet-00.png",
+      "bytes": 101402,
+      "sha256": "2e4635c80884bac1853700ef37858ea58590f251b0ed5367a1e2624ca4dc9665",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-sheet-01.png",
+      "bytes": 101466,
+      "sha256": "9d5747a9d1be3086f93da5a91976ca8d44c2538c58bfaea0b7d87d5c7ed6a90a",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-sheet-top.png",
+      "bytes": 101402,
+      "sha256": "2e4635c80884bac1853700ef37858ea58590f251b0ed5367a1e2624ca4dc9665",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-terms-00.png",
+      "bytes": 102342,
+      "sha256": "6973e4aef19fe0f93d075708889d777492cae1ff7a3c99682167676410cd3d62",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-terms-01.png",
+      "bytes": 166275,
+      "sha256": "8dd25e50b0cd22a2aa2f24faf48b824825207ebb36b84ea7c7064df93597778c",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-debt-terms-02.png",
+      "bytes": 152996,
+      "sha256": "a4e6077bae84251dee8887a87992a415ad300e1ad289cbb30fc4d6ffccd39ce3",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-deletion-details-00.png",
+      "bytes": 122702,
+      "sha256": "abb3b91053cffcfdaed6694db41e031339ee657113cd6d72c9675befaccc1787",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-deletion-details-01.png",
+      "bytes": 197612,
+      "sha256": "305d4de4a125669a339f30d23b6cd22af2b99ee1f8a234ce5482e8b7bcec3ebe",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-deletion-details-02.png",
+      "bytes": 175690,
+      "sha256": "be644681cb70d2cdf615f5a98c9d4567e25cc81ce399e4b24f706c7e482ad059",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-deletion-dialog.png",
+      "bytes": 112333,
+      "sha256": "ca381eabbd8d42581e9e75ad7cbba0fe95da7229ef23ef58df5fef09ba79024e",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-deletion-email-blocked.png",
+      "bytes": 175690,
+      "sha256": "be644681cb70d2cdf615f5a98c9d4567e25cc81ce399e4b24f706c7e482ad059",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-deletion-entry.png",
+      "bytes": 41981,
+      "sha256": "f541624e351a77036f40b0126d08550f9a6f63986c335fe3e3de499236624ce0",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-deletion-returned.png",
+      "bytes": 73711,
+      "sha256": "31091f79b68aae8e69fb0ec507d02220f9b0c41fcc129784bf94cfe0e675a3c0",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-deletion-summary-00.png",
+      "bytes": 112333,
+      "sha256": "ca381eabbd8d42581e9e75ad7cbba0fe95da7229ef23ef58df5fef09ba79024e",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-deletion-summary-01.png",
+      "bytes": 112343,
+      "sha256": "e6ef5ac19fe3ebf46f3beba0c7567aa23c0a842f7d39f3f503380e45e0c1818a",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-error-back.png",
+      "bytes": 79634,
+      "sha256": "1ba38069b2a1e5ca46a6e7ff6ad65c3d459a1dcdabfe02b176cca640e0eb668c",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-error-balance-00.png",
+      "bytes": 66012,
+      "sha256": "806cfe77913cdf7814bd82c845c5ae4a1d9c150bdc0bc7450a0ad9bd63cb62d2",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-error-entry.png",
+      "bytes": 66012,
+      "sha256": "806cfe77913cdf7814bd82c845c5ae4a1d9c150bdc0bc7450a0ad9bd63cb62d2",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-error-retry-blocked.png",
+      "bytes": 98967,
+      "sha256": "67e827c823d030ccd7fb40e97ce925be2754225e798435a60f5c4a2fbc71cd54",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-error-returned.png",
+      "bytes": 73657,
+      "sha256": "39e930d0598f19c3637a33947ac36585b91c27f971bb3e9a38035ff61797f020",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-error-sheet-00.png",
+      "bytes": 98660,
+      "sha256": "86c1ad9ba515b12a9604908784c2b2c252dac25be0d594f48531db98df4aba55",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-error-sheet-01.png",
+      "bytes": 99161,
+      "sha256": "95f00ba73d6cafb9d95e0ff7c2309c1be961658bf997ce6529087b6e39ce4533",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-error-sheet-top.png",
+      "bytes": 98660,
+      "sha256": "86c1ad9ba515b12a9604908784c2b2c252dac25be0d594f48531db98df4aba55",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-pending-back.png",
+      "bytes": 101519,
+      "sha256": "0d69e7fe09d0b0a754969f46e151ff69d754226da37c21a7bf3e3492ebeead6e",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-pending-balance-00.png",
+      "bytes": 87320,
+      "sha256": "889359a4f9ef55629ac20e58716b7541d9bc5e007769cae4fa5532162f2794fa",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-pending-entry.png",
+      "bytes": 87320,
+      "sha256": "889359a4f9ef55629ac20e58716b7541d9bc5e007769cae4fa5532162f2794fa",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-pending-returned.png",
+      "bytes": 73675,
+      "sha256": "934b00fa67f12372d1a46906378ca4e1f31346c471921288818078619455dcbe",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-pending-sheet-00.png",
+      "bytes": 99361,
+      "sha256": "8e59a021473dbe17402185b4acaaf5f5a54b3b9e1c59e26b616c08fd8fd19c17",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-pending-sheet-01.png",
+      "bytes": 107002,
+      "sha256": "703a2434e9afec9da7b99fa5ccf5ccfa24c20bd961cd30a4d16cd131a53cc6a0",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-pending-sheet-top.png",
+      "bytes": 99361,
+      "sha256": "8e59a021473dbe17402185b4acaaf5f5a54b3b9e1c59e26b616c08fd8fd19c17",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-refresh-back.png",
+      "bytes": 69186,
+      "sha256": "f28ffdefc7d6e219136733aacae02692f7d8a0f1bc6aa8131f680aeef0143ba3",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-refresh-balance-00.png",
+      "bytes": 69025,
+      "sha256": "4bfc7fe87a8ae0488daaaba81c4ebb0f2f02280162f138f09262de64d0c740f2",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-refresh-entry.png",
+      "bytes": 68763,
+      "sha256": "94f0960be01aacaa98f5a8641b592edb7bb34532519b9343f3271a614d120241",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-refresh-returned.png",
+      "bytes": 73657,
+      "sha256": "39e930d0598f19c3637a33947ac36585b91c27f971bb3e9a38035ff61797f020",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-refresh-sheet-00.png",
+      "bytes": 95724,
+      "sha256": "2394e2da3b7ff54c65f532b96af6fafa1cc3b6e4fcc1e3efe34c86577027f25a",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-refresh-sheet-01.png",
+      "bytes": 95717,
+      "sha256": "69f4b7f43dbb87be25bfe4ef78c6db3ba8000abb4c2831c487162aa870895483",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-refresh-sheet-top.png",
+      "bytes": 95724,
+      "sha256": "2394e2da3b7ff54c65f532b96af6fafa1cc3b6e4fcc1e3efe34c86577027f25a",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-review-body-00.png",
+      "bytes": 163847,
+      "sha256": "d96e9cf7eb59220655aab1e5a55c50d477299856d3cf9cf741ff13ef31bb658b",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-review-body-01.png",
+      "bytes": 172035,
+      "sha256": "31fceacfa74b069744729ac89a38749f7a855be682d071077f5fbbd88b5d59a9",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-review-body-02.png",
+      "bytes": 205424,
+      "sha256": "20715bf9619c0beaaa69ec1b4a50f6a480d4e7fd1067c916437f99ed91729491",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-review-body-03.png",
+      "bytes": 189429,
+      "sha256": "c581cfcee83d695fc8fa695517ba2acf002b421a83fbbc2f9ed52d152394d903",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-review-body-04.png",
+      "bytes": 194808,
+      "sha256": "a76fece831480755d27f69acc87a593b093865a1f7f01b5a28aa9cd23dd09d9f",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-review-body-05.png",
+      "bytes": 221003,
+      "sha256": "42b00063effcca2e83b96b20bac075143b79c96b9bf4123e6f690929e9952cc4",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-review-body-06.png",
+      "bytes": 214498,
+      "sha256": "4717912eb313b86e54b133d0c877283a0a06472a2b6c0c5fe0c679cc46950580",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-review-body-07.png",
+      "bytes": 148905,
+      "sha256": "7045af2c85f8d94c405a1772c4c9ecf22081f894589bfad717674533557cdf32",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-review-entry.png",
+      "bytes": 163847,
+      "sha256": "d96e9cf7eb59220655aab1e5a55c50d477299856d3cf9cf741ff13ef31bb658b",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-review-returned.png",
+      "bytes": 73523,
+      "sha256": "ca2c19016e094db8627f1706ce2862a2f494a12d1f2395887c7aefeb98c588d9",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-teen-back.png",
+      "bytes": 116567,
+      "sha256": "f7333910f8f24a40e573c5524625626dc3080903787e75259e1533e4368a1408",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-teen-balance-00.png",
+      "bytes": 102118,
+      "sha256": "eee1a26efbe2165766b2ebe68c34a56d881373cf83ccb9460d1d3ec1536a093e",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-teen-entry.png",
+      "bytes": 102118,
+      "sha256": "eee1a26efbe2165766b2ebe68c34a56d881373cf83ccb9460d1d3ec1536a093e",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-teen-returned.png",
+      "bytes": 73678,
+      "sha256": "772b0e74ed73c3f58a02e8e5553238cd611e9c2e46fea6ed5d2735a2057cdbdd",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-teen-sheet-00.png",
+      "bytes": 105863,
+      "sha256": "14f61d397638958a1cdf4a821b8ca5db190e6ca8471fe5354b0a94a72ffcc395",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-teen-sheet-01.png",
+      "bytes": 113343,
+      "sha256": "b8dcde526ada402cc185f51d31f3612f6f71e6bac7cb56372ea3ea9f1f73f4b2",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/stable-600-teen-sheet-top.png",
+      "bytes": 105863,
+      "sha256": "14f61d397638958a1cdf4a821b8ca5db190e6ca8471fe5354b0a94a72ffcc395",
+      "width": 600,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-back.png",
+      "bytes": 97841,
+      "sha256": "b48c537127b16ae5b4249ad1e1d8e2aef2a2a308a53a815dc8956aec97a9292c",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-balance-00.png",
+      "bytes": 87438,
+      "sha256": "a0023e0a531e17b9628cb2e499d4cb664ecd0666cbed34c410e53e61cf289881",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-disabled-links.png",
+      "bytes": 97651,
+      "sha256": "60ecb03627c6168879b942f94ffe3ecf2fcfc564fd91b7e0b96c5bd62693dd2e",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-entry.png",
+      "bytes": 87483,
+      "sha256": "abed1e03b522a31f0a5eb4e3b61f906da09c64b2dc15c92b2ca550c44e7f8650",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-expanded.png",
+      "bytes": 84996,
+      "sha256": "1d4ec10f984bc4be8cb488449dcd2d71d78df4020f80bcc5129ae8c4981f4e92",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-returned.png",
+      "bytes": 71137,
+      "sha256": "8fa0b47d93d9f5ba768fde5aa368b76556b0d69cf4de519aafda736ea63a97f7",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-sheet-00.png",
+      "bytes": 77557,
+      "sha256": "1b391728d238178f15650c15bd4827b52875ac45170ef7c6b050020d3ae112af",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-sheet-01.png",
+      "bytes": 84493,
+      "sha256": "19affb5ff28629aa5c946632101c474437352c25d4c0f6fb051e1abe5cdf40e0",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-sheet-top.png",
+      "bytes": 77557,
+      "sha256": "1b391728d238178f15650c15bd4827b52875ac45170ef7c6b050020d3ae112af",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-terms-00.png",
+      "bytes": 84996,
+      "sha256": "1d4ec10f984bc4be8cb488449dcd2d71d78df4020f80bcc5129ae8c4981f4e92",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-terms-01.png",
+      "bytes": 107347,
+      "sha256": "33b68c80a3013483b5713ff5b7fa7765b94052b58e0c6275efaac2a5895da0b8",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-terms-02.png",
+      "bytes": 114097,
+      "sha256": "178e6c67aa02ff2681392ac27e3d7afa043066476227342bae0d7eaeb87f3732",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-balance-terms-03.png",
+      "bytes": 97651,
+      "sha256": "60ecb03627c6168879b942f94ffe3ecf2fcfc564fd91b7e0b96c5bd62693dd2e",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-320-pending-entry.png",
+      "bytes": 87380,
+      "sha256": "476c8bcbd2d48eb09bb5e5bd18e591791857fb1dc0c5f2b86ecbaed3f31c8b6c",
+      "width": 320,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-16-18-body-00.png",
+      "bytes": 100748,
+      "sha256": "c0d5ce87d9483c18d102407fb341197b4ad248535252ea3f217d6b5db16aae32",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-16-18-body-01.png",
+      "bytes": 94362,
+      "sha256": "b3192867bf6dafcbe8410f1edc19e5e5f5005b9b99fcf02f96d7a8638a0e42a3",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-16-18.png",
+      "bytes": 100748,
+      "sha256": "c0d5ce87d9483c18d102407fb341197b4ad248535252ea3f217d6b5db16aae32",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-19-plus-body-00.png",
+      "bytes": 100717,
+      "sha256": "e58a877c0fed7f6f10850d2348231549223c3edbedacf7cb7c4e49c7dfb719d8",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-19-plus-body-01.png",
+      "bytes": 94290,
+      "sha256": "9641af5b9a2741a4b81c54713bf38b977709dc4af467ffd5142f46cf90c0e019",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-19-plus.png",
+      "bytes": 100717,
+      "sha256": "e58a877c0fed7f6f10850d2348231549223c3edbedacf7cb7c4e49c7dfb719d8",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-entry.png",
+      "bytes": 99962,
+      "sha256": "332a4a0a34d04b40d6cf6976f36248e756d137acfbe884ba06ba0649d191dac1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-guardian-blocked.png",
+      "bytes": 114265,
+      "sha256": "5cffe408584a446cbd8ae335ba70ecb321764ca683ef0aa7660ca27d467667e6",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-returned.png",
+      "bytes": 71896,
+      "sha256": "15cc47879f6020f9b0111e0fa2a9d86113f545ea761ac9ae7d6c4fe69cbf1b6f",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-service-00.png",
+      "bytes": 126840,
+      "sha256": "7913c4b07eeee21047ee5ddca1f90457b2b6ed4cbdbb2973e3650d515f95db48",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-service-01.png",
+      "bytes": 120137,
+      "sha256": "f02f38bb5d3273a22b582594d610ea27be19358a61eecd268ef1bc25698d849f",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-service-02.png",
+      "bytes": 111644,
+      "sha256": "c1c8d6dbe9a25120f5bba3a53be33db7cca8c40913845bd8eb5b0305f6b18eea",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-teen-00.png",
+      "bytes": 123424,
+      "sha256": "4dd29293aa2068e4d62acaad10afe9d509adf3750c1ca3cfe5c718d256bd54a1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-teen-01.png",
+      "bytes": 114265,
+      "sha256": "5cffe408584a446cbd8ae335ba70ecb321764ca683ef0aa7660ca27d467667e6",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-teen-notice.png",
+      "bytes": 123424,
+      "sha256": "4dd29293aa2068e4d62acaad10afe9d509adf3750c1ca3cfe5c718d256bd54a1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-under16-body-00.png",
+      "bytes": 100786,
+      "sha256": "35633a29f5596dbecdd9332325395537d69d59ed7238fb67da30e273ae3ee765",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-under16-body-01.png",
+      "bytes": 94350,
+      "sha256": "59043b5c6f84ba5892992ba6bd2d1cf26efec684fabd6ac7678797f495cae187",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-age-under16.png",
+      "bytes": 100786,
+      "sha256": "35633a29f5596dbecdd9332325395537d69d59ed7238fb67da30e273ae3ee765",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-back.png",
+      "bytes": 98604,
+      "sha256": "ea2b8254abe4b59a3a59f2ac78bc0beb51ca69af0de116d66c61a0f13689b83a",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-balance-00.png",
+      "bytes": 87969,
+      "sha256": "b109088386628e7375cbeb29eb524af43807fa6a6bc623214ad438ee3655bc4d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-disabled-links.png",
+      "bytes": 104124,
+      "sha256": "5029849b6d291e7ae1ede2b5e4b4644a07b836edbc89a3ef8e74af77ba24d365",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-entry.png",
+      "bytes": 87969,
+      "sha256": "b109088386628e7375cbeb29eb524af43807fa6a6bc623214ad438ee3655bc4d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-expanded.png",
+      "bytes": 86925,
+      "sha256": "df65b4eac56b0789bbab48d82a5c7e31c6dd18ee451392ecc6a680f632da2a10",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-returned.png",
+      "bytes": 71888,
+      "sha256": "fd61267c8be78c4179874f2ecf07b354bb21d50f02cd4014dc025a48daeb0553",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-sheet-00.png",
+      "bytes": 82827,
+      "sha256": "0e8b3def61d0d11b66d2c1482cae7656a8640d1373523d5ab6e640cb5346308d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-sheet-01.png",
+      "bytes": 86334,
+      "sha256": "da22dc65159d2eba7d93592310b0d34e3d922367ae667f06f812a8a650560296",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-sheet-top.png",
+      "bytes": 82827,
+      "sha256": "0e8b3def61d0d11b66d2c1482cae7656a8640d1373523d5ab6e640cb5346308d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-terms-00.png",
+      "bytes": 86925,
+      "sha256": "df65b4eac56b0789bbab48d82a5c7e31c6dd18ee451392ecc6a680f632da2a10",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-terms-01.png",
+      "bytes": 111658,
+      "sha256": "7e11a2ff4209f6da95fceeae855aae4e43ea4b98aa0ba748d3f8268b71a230fe",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-terms-02.png",
+      "bytes": 123430,
+      "sha256": "b9d6a315a7e979d5b94c827be252663916a7b7fdc285d90dfcf0701fb7f169c0",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-balance-terms-03.png",
+      "bytes": 104124,
+      "sha256": "5029849b6d291e7ae1ede2b5e4b4644a07b836edbc89a3ef8e74af77ba24d365",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-confirm-body-00.png",
+      "bytes": 100957,
+      "sha256": "f9aa40b6c4bccbec34adb9f688e59c2b77882bd0588a3ffa791ec9f9c16ba950",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-confirm-body-01.png",
+      "bytes": 96828,
+      "sha256": "9ce2f9b7591290239cd3388511422d3fc2c7440fb9cb9c9c04d4cbc8ed685567",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-confirm-confirm-blocked.png",
+      "bytes": 96828,
+      "sha256": "9ce2f9b7591290239cd3388511422d3fc2c7440fb9cb9c9c04d4cbc8ed685567",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-confirm-entry.png",
+      "bytes": 100957,
+      "sha256": "f9aa40b6c4bccbec34adb9f688e59c2b77882bd0588a3ffa791ec9f9c16ba950",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-confirm-returned.png",
+      "bytes": 71917,
+      "sha256": "1980cf1daea233ff4edf42cd51f7cc3b62f8313ca7fe4cc406d6f6d9a0f7bcad",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-back.png",
+      "bytes": 99435,
+      "sha256": "34e894f270a051e6e85e563b4e1bf6e766eaf23b8cfd9869c01c4072ddbf0464",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-balance-00.png",
+      "bytes": 85288,
+      "sha256": "809b0567b0971dd089732ca1a6dd05fbb41b4e69528e33584c63c75ee1ae3c83",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-disabled-links.png",
+      "bytes": 104149,
+      "sha256": "08511f74ab4ae643985824a6c5cc531918e5257bce14be360845c3822e588cd6",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-entry.png",
+      "bytes": 85288,
+      "sha256": "809b0567b0971dd089732ca1a6dd05fbb41b4e69528e33584c63c75ee1ae3c83",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-expanded.png",
+      "bytes": 86829,
+      "sha256": "2380970023384565e9c80ed795453f1e655cf81a69021d7aab9a3301db099386",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-returned.png",
+      "bytes": 71932,
+      "sha256": "b568eaada75a2f1347760a847da12a2bf654a36b089f154fbc760e508a2af0ea",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-sheet-00.png",
+      "bytes": 82479,
+      "sha256": "37ce3cb05b56a7d9e47004092a84069147ec6a8f78ae0033b4839d0226094ceb",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-sheet-01.png",
+      "bytes": 86240,
+      "sha256": "824a122d6d4a4052777713e48e5f0e8f0b71e07a4a50079c800cf3f619f14678",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-sheet-top.png",
+      "bytes": 82479,
+      "sha256": "37ce3cb05b56a7d9e47004092a84069147ec6a8f78ae0033b4839d0226094ceb",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-terms-00.png",
+      "bytes": 86829,
+      "sha256": "2380970023384565e9c80ed795453f1e655cf81a69021d7aab9a3301db099386",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-terms-01.png",
+      "bytes": 108336,
+      "sha256": "665c9c8906aaccb83c6ccc0f305f78907c429f64e049d26891480a138918659d",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-terms-02.png",
+      "bytes": 122195,
+      "sha256": "7e880a07243da23421ce87aacdc3ab2dfbe5ec4cf3e137a2f7c7f630d81c7468",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-debt-terms-03.png",
+      "bytes": 104035,
+      "sha256": "85679eb29f7d05f88c81174da16ea4dbe62551bcab9cdb337fbc2a3ea8b09954",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-deletion-details-00.png",
+      "bytes": 93532,
+      "sha256": "11a178219dc0d7527973b93c94ad6e549c1669808a979cf84e2b90c3d77c4c04",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-deletion-details-01.png",
+      "bytes": 120901,
+      "sha256": "307ec01c3334c08c0f3aecd23ea44d851bc3ebaa8a50b9bb0b438ef19bc1ec61",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-deletion-details-02.png",
+      "bytes": 134860,
+      "sha256": "348c7df9db8d3578d9a6d8835c82fd7b9f94cba77f4a3ca3c6f0ee43ec09fdd4",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-deletion-details-03.png",
+      "bytes": 121163,
+      "sha256": "6bfc45e539563215572c97e6d010ad0ed808373e6ee41136e700d1365b280228",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-deletion-dialog.png",
+      "bytes": 88834,
+      "sha256": "3906a8a7b35ab5ee87abe92e4173ed0d34f1cfdcc6e12c4b89f75fb8ac8acad0",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-deletion-email-blocked.png",
+      "bytes": 121163,
+      "sha256": "6bfc45e539563215572c97e6d010ad0ed808373e6ee41136e700d1365b280228",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-deletion-entry.png",
+      "bytes": 41668,
+      "sha256": "70cab0b41896f1779abadc76e12c132dfb5a28186bd63e896a8b739d278b277c",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-deletion-returned.png",
+      "bytes": 71929,
+      "sha256": "de58c2fcb659bbc328d2ddff7a2dfc52f685ccb2533acb1cc132d7a677abbdc6",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-deletion-summary-00.png",
+      "bytes": 88834,
+      "sha256": "3906a8a7b35ab5ee87abe92e4173ed0d34f1cfdcc6e12c4b89f75fb8ac8acad0",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-deletion-summary-01.png",
+      "bytes": 84306,
+      "sha256": "eff6e5487c4eb81fcf9e66d84a5d8f9007cc77b04ecc41d4616a24f1788cb599",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-error-back.png",
+      "bytes": 78318,
+      "sha256": "1c77696d6baa22916b6a7f98667b602c3b8823ca5fe5b583c0994a66b7884f74",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-error-balance-00.png",
+      "bytes": 64703,
+      "sha256": "9b55ea031b2a8d3bfe31437080459bad42782d447f513c7cf86906d6bf6bd980",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-error-entry.png",
+      "bytes": 64703,
+      "sha256": "9b55ea031b2a8d3bfe31437080459bad42782d447f513c7cf86906d6bf6bd980",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-error-retry-blocked.png",
+      "bytes": 83330,
+      "sha256": "26cce28f9b8c3924a489917c61ffa4b35f18121b0b223de11562e3874ca2c272",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-error-returned.png",
+      "bytes": 71816,
+      "sha256": "504833d1ae202a3c1b9bb46732cfa95887e28dbfc42b6bb1618142c0ab31fae5",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-error-sheet-00.png",
+      "bytes": 80905,
+      "sha256": "0699b70741c5243074c0edcc4334c049020e5391cd27e99686f2152b3e5adc00",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-error-sheet-01.png",
+      "bytes": 83330,
+      "sha256": "26cce28f9b8c3924a489917c61ffa4b35f18121b0b223de11562e3874ca2c272",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-error-sheet-top.png",
+      "bytes": 80905,
+      "sha256": "0699b70741c5243074c0edcc4334c049020e5391cd27e99686f2152b3e5adc00",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-pending-back.png",
+      "bytes": 98475,
+      "sha256": "fdfdd92da4cf3ce1bdf41db80126f1a074f428b2a020ce2e0f3a20d4176d7c48",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-pending-balance-00.png",
+      "bytes": 87949,
+      "sha256": "a91b7367719266958d7e7d4204adf87a5960803fc999e458b1f78a3b7e658bce",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-pending-entry.png",
+      "bytes": 87949,
+      "sha256": "a91b7367719266958d7e7d4204adf87a5960803fc999e458b1f78a3b7e658bce",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-pending-returned.png",
+      "bytes": 71816,
+      "sha256": "504833d1ae202a3c1b9bb46732cfa95887e28dbfc42b6bb1618142c0ab31fae5",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-pending-sheet-00.png",
+      "bytes": 82639,
+      "sha256": "824dfe37b12a0adff29d5619e80b88806b3cb41beb8ca2ee809a0138e0862bd4",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-pending-sheet-01.png",
+      "bytes": 92100,
+      "sha256": "0c0fc792da5302c7f8cb11d1885faa8697d404978a6ae3036849bc3e600f966a",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-pending-sheet-top.png",
+      "bytes": 82639,
+      "sha256": "824dfe37b12a0adff29d5619e80b88806b3cb41beb8ca2ee809a0138e0862bd4",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-refresh-back.png",
+      "bytes": 69129,
+      "sha256": "9e6d1cb63f5d787a9eed3eda39a9400b2bdbb94119261b5d1ee8cde7f1182f25",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-refresh-balance-00.png",
+      "bytes": 69138,
+      "sha256": "78125ff39bbb6813ce262302b8b4dff2dbc956fd88635e80a67d19577b6e0520",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-refresh-entry.png",
+      "bytes": 69193,
+      "sha256": "5732cfcfa90e81e214440d5fc4747d6d98f738c1a7dcdf62696c0d83023f6e84",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-refresh-returned.png",
+      "bytes": 71862,
+      "sha256": "affbb86d7d92af1e63e4f1b8b8c555963b3da4bf93602fb3f3dc1158603f63f9",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-refresh-sheet-00.png",
+      "bytes": 81595,
+      "sha256": "34a1b0e83058a7eb7143169d6ad1f288d3807f55a70aa96092d66bed09b6f100",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-refresh-sheet-01.png",
+      "bytes": 85136,
+      "sha256": "bb44f445f0b0b8a37a0a1eb2e5ba83ac3d2f2f477b264ef8f03a1ed937d6ff1f",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-refresh-sheet-top.png",
+      "bytes": 81595,
+      "sha256": "34a1b0e83058a7eb7143169d6ad1f288d3807f55a70aa96092d66bed09b6f100",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-00.png",
+      "bytes": 115986,
+      "sha256": "da2444a221637faaeef3ca34ee93b293bd746f94c95bc38979dd1942bafe8ba2",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-01.png",
+      "bytes": 115436,
+      "sha256": "e56bc0b7045deec1f0f7db8caecfe95e291a7e4ad625c91736495d61ac02db58",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-02.png",
+      "bytes": 121374,
+      "sha256": "5bbddff9d2ae2a3d24f8126b6748a2e6f4b36fb8ddb4713074406fe49ec27b5f",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-03.png",
+      "bytes": 131401,
+      "sha256": "13b8af48fe8d813803aefec813c0d8704558e71c6afb857296279df133763cb1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-04.png",
+      "bytes": 120766,
+      "sha256": "c185e912d99ec7dfd45a6134a39bf54de56a9dd86139388cd7f00239170c22a9",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-05.png",
+      "bytes": 117702,
+      "sha256": "c07920fabb9edacad9dc659cfae7bc49100a357bc32f03c591110bb12fbe3349",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-06.png",
+      "bytes": 118050,
+      "sha256": "c57aa2045d166dfa2523a17a7be045bc9e90f0aa6d21f51e78260ca0ea0ee431",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-07.png",
+      "bytes": 128895,
+      "sha256": "5f59233040c4a59db8cf621795a02448b6e350a7e34c8415eb888e8d62eab17e",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-08.png",
+      "bytes": 136741,
+      "sha256": "b238384e70df9114bec0c7c5da1b0937530c0dbb847916538ae0292058850a56",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-09.png",
+      "bytes": 139032,
+      "sha256": "a35072e1b8108442b9eba0171edd893996d4ed4d5b73e399c5979a75a29c459c",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-10.png",
+      "bytes": 142005,
+      "sha256": "99d2ab691199a66de435fab30a3d9f4ebdb1aeff3e90fc03688496b9cd8bb3fd",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-11.png",
+      "bytes": 123984,
+      "sha256": "703154245f8adfc0e3a6586a23329c4ebe9689738e95e05d24af5b1113265217",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-body-12.png",
+      "bytes": 100451,
+      "sha256": "ebfef7507576bd8dd01fc32527bf327259e9d11a71286182126363b29e8c54c7",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-entry.png",
+      "bytes": 115986,
+      "sha256": "da2444a221637faaeef3ca34ee93b293bd746f94c95bc38979dd1942bafe8ba2",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-review-returned.png",
+      "bytes": 71917,
+      "sha256": "1980cf1daea233ff4edf42cd51f7cc3b62f8313ca7fe4cc406d6f6d9a0f7bcad",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": false
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-teen-back.png",
+      "bytes": 108516,
+      "sha256": "695cb465abfa1ef6126ef594a013d53f997ce9c7078bc8aa18b9728375435c49",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-teen-balance-00.png",
+      "bytes": 99404,
+      "sha256": "7c71d109e4e18007f7b3710cb1b54e9f80f37e00debf81239ccc0b14a6b6b537",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-teen-balance-01.png",
+      "bytes": 98742,
+      "sha256": "c74d61ac78b5269b2efcc498cac240639c8f1fad80eacd1edf13f7c47cbcbbf2",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-teen-entry.png",
+      "bytes": 99404,
+      "sha256": "7c71d109e4e18007f7b3710cb1b54e9f80f37e00debf81239ccc0b14a6b6b537",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-teen-returned.png",
+      "bytes": 71928,
+      "sha256": "61784c905859e865696b9bdbbfd7cd41d79e278fe51fbf047be83cd96b5b8335",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-teen-sheet-00.png",
+      "bytes": 83838,
+      "sha256": "1a8a87cc512b114813709094f9862b150df0efed170a5c287127464dc86fc9f1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-teen-sheet-01.png",
+      "bytes": 93610,
+      "sha256": "2080528503fd38e1f5d0adb36a66796dc75cdecef4f0793b6113fe508e6ee60b",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    },
+    {
+      "file": "artifacts/task-008-visual-9d97f826/verified-360-teen-sheet-top.png",
+      "bytes": 83838,
+      "sha256": "1a8a87cc512b114813709094f9862b150df0efed170a5c287127464dc86fc9f1",
+      "width": 360,
+      "height": 1000,
+      "acceptedScenarioCapture": true
+    }
+  ],
+  "representatives": [
+    {
+      "original": "artifacts/task-008-visual-9d97f826/verified-320-balance-sheet-top.png",
+      "published": "coordination/reports/evidence/TASK-008/S1-prices-320.png",
+      "review": "Original native PNG visually inspected; synthetic banner visible; no identity, token, audio, email or contact details; no image editing.",
+      "sha256": "1b391728d238178f15650c15bd4827b52875ac45170ef7c6b050020d3ae112af",
+      "bytes": 77557
+    },
+    {
+      "original": "artifacts/task-008-visual-9d97f826/verified-360-error-back.png",
+      "published": "coordination/reports/evidence/TASK-008/S2-unknown-balance-360.png",
+      "review": "Original native PNG visually inspected; synthetic banner visible; no identity, token, audio, email or contact details; no image editing.",
+      "sha256": "1c77696d6baa22916b6a7f98667b602c3b8823ca5fe5b583c0994a66b7884f74",
+      "bytes": 78318
+    },
+    {
+      "original": "artifacts/task-008-visual-9d97f826/stable-320-debt-terms-01.png",
+      "published": "coordination/reports/evidence/TASK-008/S3-refund-debt-320.png",
+      "review": "Original native PNG visually inspected; synthetic banner visible; no identity, token, audio, email or contact details; no image editing.",
+      "sha256": "a909cdd58ef6f5621d56b29667261c55552f98a5aa991a6e28a02155a0ad8c4e",
+      "bytes": 102144
+    },
+    {
+      "original": "artifacts/task-008-visual-9d97f826/stable-600-age-under16-body-00.png",
+      "published": "coordination/reports/evidence/TASK-008/S4-age-policy-600.png",
+      "review": "Original native PNG visually inspected; synthetic banner visible; no identity, token, audio, email or contact details; no image editing.",
+      "sha256": "e916a30d325ac4fcf27f8f3b89891c3cfafdafbd7809230e4f71af98aa076d87",
+      "bytes": 116998
+    },
+    {
+      "original": "artifacts/task-008-visual-9d97f826/stable-360-deletion-details-00.png",
+      "published": "coordination/reports/evidence/TASK-008/S5-deletion-360.png",
+      "review": "Original native PNG visually inspected; synthetic banner visible; no identity, token, audio, email or contact details; no image editing.",
+      "sha256": "d354129bf2180ad08b9373ffaab3d7b9aeecf719c7cdf970c78c7e03a026e74d",
+      "bytes": 93315
+    },
+    {
+      "original": "artifacts/task-008-visual-9d97f826/stable-600-confirm-confirm-blocked.png",
+      "published": "coordination/reports/evidence/TASK-008/S6-ai-confirm-disabled-600.png",
+      "review": "Original native PNG visually inspected; synthetic banner visible; no identity, token, audio, email or contact details; no image editing.",
+      "sha256": "c919a63e9dbe69d7cfc2ced586cd9a1b4b3bda848d28ec6e6a95d92622afd923",
+      "bytes": 99878
+    }
+  ],
+  "excludedCaptureExplanation": "Setup/error screenshots, provisional final-/verified- noncredit dialogs before sticky label, interrupted automation, and earlier inconsistent debt fixture are retained locally but not counted in final coverage. Only acceptedScenarioCapture=true identifies completed final scenarios.",
+  "pixelReview": {
+    "method": "Original PNGs opened and visually inspected by Codex for each scenario/width, plus long-form first/end content and critical CTA. This is not a sentence-by-sentence manual review of every captured frame.",
+    "files": [
+      "artifacts/task-008-visual-9d97f826/verified-320-balance-entry.png",
+      "artifacts/task-008-visual-9d97f826/stable-320-pending-sheet-01.png",
+      "artifacts/task-008-visual-9d97f826/stable-320-error-back.png",
+      "artifacts/task-008-visual-9d97f826/stable-320-refresh-entry.png",
+      "artifacts/task-008-visual-9d97f826/stable-320-debt-terms-01.png",
+      "artifacts/task-008-visual-9d97f826/stable-320-teen-sheet-01.png",
+      "artifacts/task-008-visual-9d97f826/stable-320-deletion-details-00.png",
+      "artifacts/task-008-visual-9d97f826/stable-320-review-body-00.png",
+      "artifacts/task-008-visual-9d97f826/stable-320-review-body-13.png",
+      "artifacts/task-008-visual-9d97f826/stable-320-confirm-confirm-blocked.png",
+      "artifacts/task-008-visual-9d97f826/verified-360-balance-entry.png",
+      "artifacts/task-008-visual-9d97f826/verified-360-pending-sheet-01.png",
+      "artifacts/task-008-visual-9d97f826/verified-360-error-back.png",
+      "artifacts/task-008-visual-9d97f826/verified-360-refresh-entry.png",
+      "artifacts/task-008-visual-9d97f826/verified-360-debt-entry.png",
+      "artifacts/task-008-visual-9d97f826/verified-360-teen-sheet-01.png",
+      "artifacts/task-008-visual-9d97f826/stable-360-deletion-details-00.png",
+      "artifacts/task-008-visual-9d97f826/stable-360-review-body-00.png",
+      "artifacts/task-008-visual-9d97f826/stable-360-review-body-12.png",
+      "artifacts/task-008-visual-9d97f826/stable-360-confirm-confirm-blocked.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-balance-entry.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-pending-sheet-01.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-error-back.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-refresh-entry.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-debt-entry.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-teen-sheet-01.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-deletion-details-00.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-review-body-00.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-review-body-07.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-confirm-confirm-blocked.png",
+      "artifacts/task-008-visual-9d97f826/stable-320-age-teen-notice.png",
+      "artifacts/task-008-visual-9d97f826/stable-320-age-guardian-blocked.png",
+      "artifacts/task-008-visual-9d97f826/stable-360-age-under16-body-00.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-age-under16-body-00.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-age-guardian-blocked.png",
+      "artifacts/task-008-visual-9d97f826/verified-320-balance-sheet-top.png",
+      "artifacts/task-008-visual-9d97f826/stable-600-balance-sheet-top.png"
+    ]
+  },
+  "visualReview": "Native original images inspected, including price/balance/unknown/debt states, scroll endpoints, age choices and disabled actions. Representative originals separately inspected for identifiers/contact details before publication. XML is supplementary evidence, not a pixel substitute.",
+  "preservation": {
+    "identical": true,
+    "afterUiIdentical": true,
+    "afterRestartIdentical": true,
+    "previewResetAfterRestart": true,
+    "fixturePreparation": "Explicit existing DEV examples button on this new AVD only; two notes, three answers and two generated tones, outside the UI-only preview. No personal recordings or accounts.",
+    "files": [
+      {
+        "file": "files/SQLite/just_speak_v1.db",
+        "bytes": 647168,
+        "sha256": "dc006a25a126daf53dc023f48b7e1c44e4b69a8f690d2acd7632a618b1dd5762"
+      },
+      {
+        "file": "files/SQLite/ExpoSQLiteStorage",
+        "bytes": 12288,
+        "sha256": "38f5085186800a42ae71522b4af1abfb79031dfdd40cdc8492272d4c4aec0438"
+      },
+      {
+        "file": "files/Audio/vault-recording-c4a87778-a66c-4ee8-aa92-a2209f4c01a6.m4a",
+        "bytes": 50382,
+        "sha256": "24c86866cace586962de563683db0b3aecd2fe1dcf93e3985a9623325add3f1f"
+      },
+      {
+        "file": "files/Audio/vault-recording-bfd07bb9-9fd9-4c0a-8614-297fa10e750e.m4a",
+        "bytes": 50382,
+        "sha256": "24c86866cace586962de563683db0b3aecd2fe1dcf93e3985a9623325add3f1f"
+      }
+    ],
+    "syntheticRowCounts": [
+      {
+        "table": "local_profiles",
+        "count": 1
+      },
+      {
+        "table": "audio_assets",
+        "count": 2
+      },
+      {
+        "table": "initial_stories",
+        "count": 2
+      },
+      {
+        "table": "practice_attempts",
+        "count": 0
+      },
+      {
+        "table": "question_learning_records",
+        "count": 3
+      },
+      {
+        "table": "answer_practice_attempts",
+        "count": 0
+      }
+    ],
+    "primaryQa": {
+      "checks": [
+        {
+          "file": "files/SQLite/just_speak_v1.db",
+          "sha256": "9ca57332284242065fc0fad3acd92a597ce5ccc62d45ab91c865d281184219e3",
+          "initialHashUnchanged": true
+        },
+        {
+          "file": "files/SQLite/ExpoSQLiteStorage",
+          "sha256": "af74b5651106c5c273e0cc7e89258683176dfcc123438b92707c1d000fa3f6e5",
+          "initialHashUnchanged": true
+        }
+      ],
+      "identical": true
+    },
+    "audioFiles": 2,
+    "afterFinalRestartIdentical": true,
+    "restartEvidence": [
+      "restart-guest-ready.xml",
+      "restart-menu-ready.xml"
+    ],
+    "discardedRestartCapture": "restart-guest.xml was captured during startup before the guest screen was ready; excluded and repeated after explicit ready check."
+  },
+  "teardown": {
+    "displayRestored": true,
+    "finalDisplayAndNetwork": {
+      "size": "Physical size: 1080x1920",
+      "density": "Physical density: 420",
+      "fontScale": "1.0",
+      "wifi": "0",
+      "mobile": "0",
+      "airplane": "enabled",
+      "displayRestored": true
+    },
+    "adbReverseRemoved": true,
+    "emulatorStopped": true,
+    "metroStopped": true,
+    "qaDataPreserved": true,
+    "finalBundleUnchangedAfterRestart": true,
+    "serial": "emulator-5576",
+    "avd": "Task008Isolated",
+    "metroTaskPid": 303324,
+    "stoppedMetroDescendants": [],
+    "metroPortClosed": true
+  },
+  "originalAndroidOutputs": [
+    {
+      "name": "app-internalPlayRelease.aab",
+      "bytes": 26418191,
+      "lastWriteUtc": "2026-10-25T22:48:59.3751201Z"
+    },
+    {
+      "name": "manifest-merger-internalPlayRelease-report.txt",
+      "bytes": 162338,
+      "lastWriteUtc": "2026-10-25T22:48:27.1094647Z"
+    }
+  ],
+  "negativeEvidence": "Jest rejects real account/Play client/database constructors and fetch, asserts zero calls; Linking and acknowledgement/dispatch reject spies, disabled native controls and denying presentation controller. Network isolation is configuration evidence, not a packet-level production audit.",
+  "aiDisclosureVersion": 5,
+  "tests": {
+    "file": "coordination/reports/TASK-008-TESTS.json",
+    "bytes": 58645,
+    "sha256": "c5fc86ffdce12e7bbebc4aba785e0243b2a1179f84abad12a6b8a8da1d1706c8"
+  },
+  "operationalApprovalStillRequired": [
+    "Firebase identity and account sessions",
+    "Actual Play prices, purchases/refunds, RTDN and settlement",
+    "Real AI dispatch and current disclosures",
+    "Legal review and paid-account deletion/retention",
+    "Independent backup/restore and production stop controls",
+    "ARM64 physical device and signed AAB/Play release authority"
+  ]
+}
