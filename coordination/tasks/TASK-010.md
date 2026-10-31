@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-31 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **PASS (오프라인 구→신 DB 이행 검증 한정)**
 - Codex 권장 모델: **GPT-6 Astra / Ultra** — 이미 거래가 존재하는 다중 SQLite와 구·신 서버의 스키마/정산/삭제/롤백 전환 안전성을 검토하므로 일반 UI/문서 작업보다 고위험. 실제 모델 확인 불가 시 사실대로 보고.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 선행: TASK-009 ChatGPT 제한적 PASS 커밋 `88d3663a2ea27123f9374eb6e95087cf319a24cf` (이후 CURRENT READY 갱신 정상).
@@ -52,3 +52,16 @@ Play 결제 계정 긴급 경고와 정책 시행일/고지는 실제 계정·�
 
 ## ChatGPT 검토
 미검토. 구·신 배포 자료의 출처, 실제 구현한 데이터 migration 테스트/못한 경계, 현장 승인 위험 및 배포 금지·PRODUCTION_GO=false를 확인한 뒤 PASS/REWORK 결정.
+
+
+## ChatGPT 최종 검토 — 2026-10-31
+
+- **판정: PASS (구 Live Git 아티팩트 → 신규 후보의 오프라인 차이 감사·실제 emitted constructor 합성 DB 마이그레이션·릴리스 전환 NO-GO 설계에 한정)**. **PRODUCTION_GO=false / PRODUCTION_NO_GO**. 실제 Render 서비스/디스크·사용자 DB/키, Google Play 결제·RTDN, Node/Linux 목표환경, 백업/배포, 실제 삭제/유료 AI에 대한 승인이나 성공 판정이 아님.
+- 구현/감사 커밋 `74321c9f6a8f3121085f606e35899ea8c382b645`; 보고 커밋 `950a4ca6844064dffde1a35fd6a0dea3aec9c74a`. 앱/서버 실행 코드/네이티브/의존성/운영 설정 변경은 없고, `scripts/task010ArtifactAudit.cjs`·`task010EmittedQa.cjs`, emitted constructor 테스트 helper·1개 테스트, 감사/전환 문서/증거만 추가됨.
+- **아티팩트 출처**: 실제 Render가 TASK-009 시점 제공한 Live deploy Git `4e1b54c6ebf53bd7ef6f347be3e65441c829563e`의 Git tree에서 옛 `artifact.json`의 SHA256 `e0e6de099471857a28ee11c9d439729d1c09698ba8f6fbfa7e16417e462a82b1`와 sourceRevision `6065f6f70f7ed2fc2fa522e65d90dfdcb5315044`를 검증하는 코드/결과 확인. 구 payload 157개+manifest 1개, Git source 158개(63 blob byte exact, 95 Windows CRLF 정규화 후 exact), mismatch 0. 새 후보 manifest/source/hash/lock closure 및 emitted JS import 대조. 비교는 **로컬 Git에 저장된 배포 artifact bytes**이며 Render 실행 컨테이너 bytes를 직접 덤프/검증한 것은 아님.
+- **신규 후보 바이트**: 테스트에 사용한 baseline `171b1f7c3b774ddb56698edef54b052aabf501c6fad6f22cef7e7c19cae246d2`; 구현 SHA `74321c9...`에서 생성한 최종 후보 `0b7709c6a77138081c3b1c488a29c5f8361dffaeaf4ac780d774a405d0068f1b`. sourceRevision 변경으로 manifest ID는 달라지지만 `TASK-010-FINAL-ARTIFACT.json`은 payload 159개/source 160개 모든 hash map이 테스트 baseline과 **바이트 동일**하다고 기록. 변경 실행 코드는 없으며 최종 manifest/payload hash 정합성 검증. 후보는 Git 제외 로컬 산출물이고 운영 미배포.
+- **실제 오프라인 DB 시험**: `tests/server/task010MigrationRehearsal.test.ts`가 정확한 구 배포 emitted JS constructor의 새 합성 SQLite에서 시작하여 신 emitted JS로 credit v1→v2, account-ai **구 artifact v2**→v3, deletion v1→v2, subscription v1→v2를 검증. 기존 row/암호문/영수증·owner·구독 한 기간 33회 중 5회 사용/잔여28, refundDebt2, 미소비 token, final/inflight, deleted 24h 기록 보존 및 old constructor 신버전 거절/원 DB hash 불변, 부분 `2/2/1/1` 이후 전방 `2/3/2/2`로 수렴하는 부정시험 코드 확인. **6 PASS/0 FAIL**. AI v1 경로는 별도 기존 fixture 검증, 실제 옛 전체 서버 프로세스 시작·생산 스키마/키/데이터는 검증하지 않음.
+- **집계 교차 검증**: `TASK-010-REGRESSION-TESTS.json` 26개 **고유 파일 438 PASS/0 FAIL/0 SKIP**, JSON 없는 Windows exit `3221226505` batch 6개 파일을 개별 재실행해 교체; snapshot 62개는 그 438 안에 포함. 신규 migration 1파일 6 PASS는 별도이므로 고유 27파일 **444 PASS**. `TASK-010-ARTIFACT.json` emitted JS 8파일 **182 PASS/0 FAIL/0 SKIP**, 8 프로세스 exit0, 기존 테스트와 중복 가능해 444에 가산하지 않음. 처음 묶음의 sandbox loopback `EACCES`/Windows exit는 성공으로 계산하지 않음. `npx tsc --noEmit` 및 workspace PASS는 Codex 실행 기록 기준이고 ChatGPT가 사용자 로컬 PC에서 재실행한 것은 아님.
+- **핵심 운영 NO-GO**: DB constructor migration은 개별 SQLite transaction이라 전체 집합에 원자적이지 않음. runtime 순차 open/백그라운드 tick, 외부 RTDN·consume·void/AI/provider·TTL·login/admin/삭제·별도 CLI까지 모든 writer의 실제 **exclusive pause/in-flight drain** 미구현. 독립된 암호화 백업·동일 키/외부 단조 세대 및 구매·환불·삭제 watermark/격리 복원과 목표 Linux Node24.22.1 native 적합성 미검증. 신 코드로 전방 이행 후 구형 바이너리/단독 DB 과거 버전으로 롤백 금지. 구 V1 완료 삭제 기록은 보존되나 새로운 외부 증빙/법률 판단을 대신하지 않음.
+- **별도 사람 승인 P0**: Play 결제 계정 긴급 경고 원인/영향 확인, 개인정보 개정 시행일·기존 87 사용자 고지/유료 탈퇴·16~18세 결제 제한, 실제 Firebase 입력/ARM64 signed AAB·88 재검증, 실거래 RTDN·AI/환불 E2E. P1 최신 AI 단가/운영 경보 담당. TASK-010 local PASS로 해제하지 않음.
+- **다음 TASK-011**: 오프라인에서 `maintenance/readiness` 시 모든 실제 DB writer의 출처와 in-flight 상태를 포착하는 **fail-closed local quiescence/fence 가능성 검증**을 수행하고, 배포 전 빠진 writer가 있는지 테스트/증거를 마련. 실제 Render 서비스에 maintenance를 켜거나 운영 DB를 백업/잠금/변경하지 않는다. 실제 분산 fence/독립 백업 연결 없으면 PRODUCTION_NO_GO 유지.
