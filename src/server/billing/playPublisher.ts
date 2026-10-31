@@ -1,3 +1,4 @@
+import {trackMaintenanceWork} from '../accounts/maintenanceWork';
 import { createHash } from 'crypto';
 import { captureSubscriptionPolicy, isAccountBinding, isPurchaseToken, SubscriptionPolicy, SubscriptionView } from '../../commerce/billing/contracts';
 import type { SubscriptionState } from '../../commerce/foundation/entitlements';
@@ -68,7 +69,7 @@ export class GooglePlayPublisher implements PlayPublisher {
   private async request(path: string, method: 'GET' | 'POST'): Promise<unknown> {
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), this.timeoutMs);
     try {
-      const access = await Promise.race([this.getAccessToken(), new Promise<never>((_, reject) => {
+      const access = await Promise.race([trackMaintenanceWork(()=>this.getAccessToken()), new Promise<never>((_, reject) => {
         controller.signal.addEventListener('abort', () => reject(Error('PLAY_VERIFICATION_UNAVAILABLE')), { once: true });
       })]);
       if (typeof access !== 'string' || !access || /[\s\x00-\x1f]/.test(access)) throw Error('PLAY_AUTH_UNAVAILABLE');

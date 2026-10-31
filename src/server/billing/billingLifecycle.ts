@@ -1,3 +1,4 @@
+import {trackMaintenanceWork} from '../accounts/maintenanceWork';
 import type {SubscriptionSales} from './subscriptionSales';
 import {createHash} from 'crypto';
 import type {IncomingMessage,ServerResponse} from 'http';
@@ -104,10 +105,10 @@ export function createBillingNotificationHandler(deps:{subscription:string;authe
     const timeout=new Promise<never>((_,reject)=>c.signal.addEventListener('abort',()=>reject(Error('RTDN_RETRY')),{once:true}));void timeout.catch(()=>{});const timer=setTimeout(abort,30000);
     try{
       if(req.method!=='POST'||req.headers['content-encoding']||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??''))throw Error('RTDN_INVALID');
-      await Promise.race([deps.authenticate.verify(req.headers.authorization),timeout]);if(c.signal.aborted)throw Error('RTDN_RETRY');
+      await Promise.race([trackMaintenanceWork(()=>deps.authenticate.verify(req.headers.authorization)),timeout]);if(c.signal.aborted)throw Error('RTDN_RETRY');
       if(req.headers.expect?.toLowerCase()==='100-continue')res.writeContinue();
       const raw=await readBoundedBody(req,32768,10000),n=parsePlayNotification(JSON.parse(raw.toString('utf8')),deps.subscription,(deps.now??Date.now)());
-      await Promise.race([deps.processor.process(n,c.signal),timeout]);if(c.signal.aborted)throw Error('RTDN_RETRY');
+      await Promise.race([trackMaintenanceWork(()=>deps.processor.process(n,c.signal)),timeout]);if(c.signal.aborted)throw Error('RTDN_RETRY');
       if(!res.destroyed&&!res.writableEnded){res.writeHead(204,{'Cache-Control':'no-store'});res.end();}
     }catch(e){if(!res.destroyed&&!res.writableEnded){const code=e instanceof Error?e.message:'';res.writeHead(code==='RTDN_AUTH_REQUIRED'?401:code==='RTDN_INVALID'?400:503,{'Cache-Control':'no-store'});res.end();}}
     finally{clearTimeout(timer);abort();req.off('aborted',abort);res.off('close',closed);}

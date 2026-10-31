@@ -61,9 +61,10 @@ export class SqliteAccountAiResults {
     if(this.cleanupPending&&!this.db.inTransaction){checkpointPrivateStore(this.db,'ACCOUNT_RESULT_CLEANUP_PENDING');this.cleanupPending=false;}
     return removed;
   }
-  startExpiryCleanup(intervalMs=60000,onFailure:()=>void=()=>{}){
+  startExpiryCleanup(intervalMs=60000,onFailure:()=>void=()=>{},admit?:(work:()=>void)=>void){
     if(!Number.isSafeInteger(intervalMs)||intervalMs<1||intervalMs>60000)throw Error('ACCOUNT_RESULT_CONFIGURATION_REQUIRED');
-    const run=()=>{try{this.purgeExpired();}catch{try{onFailure();}catch{/* Never leak content or crash from diagnostics. */}}};
+    const cleanup=()=>{try{this.purgeExpired();}catch{try{onFailure();}catch{/* Never leak content or crash from diagnostics. */}}};
+    const run=()=>{if(admit)admit(cleanup);else cleanup();};
     run();const timer=setInterval(run,intervalMs);timer.unref();this.timers.add(timer);
     return ()=>{clearInterval(timer);this.timers.delete(timer);};
   }

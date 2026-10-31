@@ -25,12 +25,14 @@ import {APPROVED_MONTHLY_SUBSCRIPTION} from '../../commerce/billing/approvedProd
 import type {PlayIntegrityVerifier} from '../playIntegrity';
 import type {VerificationPhase} from './accountVerificationConfig';
 import {GatewayError} from '../../ai/contracts/gatewayError';
+import type {LocalMaintenanceQuiescence,MaintenanceWriterSurface,MaintenanceWriterLease} from './maintenanceQuiescence';
+import {withMaintenanceWriter} from './maintenanceWork';
 const hash=(value:string)=>createHash('sha256').update(value).digest('hex');
 import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
 const publicRoutes:Readonly<Record<string,string>>={[APP_UPDATE_POLICY_PATH]:'GET','/privacy-policy':'GET','/account-deletion':'GET','/health':'GET','/readiness':'GET','/api/v1/play-bootstrap/challenge':'POST','/api/v1/play-bootstrap/verify':'POST'};
 const accountRoutes:Readonly<Record<string,string>>={'/api/v1/account/ai-report':'POST','/api/v1/account/challenge':'POST','/api/v1/account/session':'POST','/api/v1/account/status':'POST','/api/v1/account/logout':'POST',
  '/api/v1/account/deletion/request':'POST','/api/v1/account/deletion/status':'GET','/api/v1/account/service/status':'GET','/api/v1/account/service/consent':'POST','/api/v1/account/service/age':'POST','/api/v1/billing/receipts':'GET','/api/v1/billing/status':'GET','/api/v1/billing/allowance':'GET','/api/v1/billing/verify':'POST','/api/v1/billing/rtdn':'POST'};
-export type VerificationDependencies={appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
+export type VerificationDependencies={quiescence?:LocalMaintenanceQuiescence;appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
  authority?:{creditPacks?:CreditPackDependencies;sales?:SubscriptionSales;operations?:AdminMonitor;reports?:SqliteAiReports;deletions?:SqliteAccountDeletionRequests;accounts:SqliteAccountStore;verifier:FirebaseTokenVerifier;participation:SqliteAccountServiceParticipation;allowances:SqliteAllowanceLedger;subscriptions:SqliteSubscriptionStore;
   publisher:PlayPublisher&VoidedPurchaseReader;identities:readonly string[];installs:readonly string[];notification:{subscription:string;authenticate:{verify(header:string|undefined):Promise<void>}}};
  ai?:{results:SqliteAccountAiResults;upstream:Pick<GatewayServerOptions,'upstreamMode'|'openAiKey'|'isLiveCallAuthorized'|'mockUpstream'>};};
@@ -73,9 +75,29 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
     ...(!closedBeta?{accountRequestBudget:{maximumActive:1,reservedGlobalSlots:1,maximumRequestsPerMinute:12}}:{})};
  }
  let stopReports:(()=>void)|undefined;
+ const timerAdmission=(surface:MaintenanceWriterSurface):MaintenanceWriterLease|undefined=>{
+  if(!deps.quiescence)return;
+  try{return deps.quiescence.enter(surface);}catch{return;}
+ };
+ const runTimer=(surface:MaintenanceWriterSurface,work:()=>void)=>{
+  if(!deps.quiescence){work();return;}
+  const writer=timerAdmission(surface);if(!writer)return;
+  try{withMaintenanceWriter(writer,work);}finally{writer.finish();}
+ };
  const server=createGatewayServer({upstreamMode:'mock',...(deps.phase==='ai-approved'?deps.ai!.upstream:{}),store:deps.store,safety:deps.safety,
-  appUpdatePolicy:deps.appUpdatePolicy,playIntegrityVerifier:deps.playIntegrityVerifier,onLog:deps.onLog,readinessCheck:deps.isReady,...composition});
- if(deps.authority?.reports){server.once('listening',()=>{stopReports=deps.authority!.reports!.startExpiryCleanup();});server.once('close',()=>stopReports?.());server.once('error',()=>stopReports?.());}
+  appUpdatePolicy:deps.appUpdatePolicy,playIntegrityVerifier:deps.playIntegrityVerifier,onLog:deps.onLog,readinessCheck:deps.isReady,...composition,quiescence:deps.quiescence});
+ // Coverage is a local inventory, never an assertion about the supplied stores,
+ // their constructors, pre-existing timers, other processes or provider SDKs.
+ // A separate, explicit synthetic closed-world attestation is required to drain.
+ if(deps.quiescence){
+  const surfaces:MaintenanceWriterSurface[]=['http-request'];
+  if(processor&&deps.acknowledgementRetries)surfaces.push('billing-retry');
+  if(deps.phase==='ai-approved'&&deps.ai)surfaces.push('ai-settlement','ai-results-purge');
+  if(deps.authority){surfaces.push('accounts-purge');if(deps.authority.reports)surfaces.push('ai-reports-purge');if(deps.authority.deletions)surfaces.push('deletions-purge');if(deps.authority.sales)surfaces.push('sales-purge');}
+  deps.quiescence.bindWriterSurfaces(server,surfaces);
+  server.once('close',()=>deps.quiescence!.close());server.once('error',()=>deps.quiescence!.close());
+ }
+ if(deps.authority?.reports){server.once('listening',()=>{stopReports=deps.authority!.reports!.startExpiryCleanup(undefined,deps.quiescence?work=>runTimer('ai-reports-purge',work):undefined);});server.once('close',()=>stopReports?.());server.once('error',()=>stopReports?.());}
  for(const event of ['request','checkContinue'] as const){
   const handlers=server.listeners(event);server.removeAllListeners(event);
   server.on(event,(req:IncomingMessage,res:ServerResponse)=>{
@@ -91,8 +113,10 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
  }
  if(processor&&deps.acknowledgementRetries){
   const abort=new AbortController();let timer:ReturnType<typeof setInterval>|undefined,running=false;
-  const tick=async()=>{if(running||abort.signal.aborted||!deps.isReady())return;running=true;
-   try{await processor!.retryAcknowledgements(abort.signal);}catch{if(!abort.signal.aborted)try{deps.onLog?.(JSON.stringify({event:'account_ack_retry_pending'}));}catch{/* Diagnostic failure cannot alter payment state. */}}finally{running=false;}};
+  const tick=async()=>{if(running||abort.signal.aborted||!deps.isReady())return;
+   const writer=timerAdmission('billing-retry');if(deps.quiescence&&!writer)return;running=true;
+   const work=async()=>{try{await processor!.retryAcknowledgements(abort.signal);}catch{if(!abort.signal.aborted)try{deps.onLog?.(JSON.stringify({event:'account_ack_retry_pending'}));}catch{/* Diagnostic failure cannot alter payment state. */}}};
+   try{await (writer?withMaintenanceWriter(writer,work):work());}finally{running=false;writer?.finish();}};
   const stop=()=>{abort.abort();if(timer)clearInterval(timer);};
   server.once('listening',()=>{void tick();timer=setInterval(()=>void tick(),60000);timer.unref();});
   server.once('close',stop);server.once('error',stop);
@@ -102,16 +126,22 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
   const a=deps.authority!,settlements=new AccountAiSettlement({results:deps.ai.results,allowances:a.creditPacks?.ledger??a.allowances,
     isAccountActive:accountId=>a.accounts.isAccountActive(accountId)});
   server.once('listening',()=>{
-    const tick=()=>{try{settlements.run();}catch{try{deps.onLog?.(JSON.stringify({event:'account_settlement_pending'}));}catch{}}};
+    const tick=()=>runTimer('ai-settlement',()=>{try{settlements.run();}catch{try{deps.onLog?.(JSON.stringify({event:'account_settlement_pending'}));}catch{}}});
     tick();const timer=setInterval(tick,60000);timer.unref();
-    const stopExpiry=deps.ai!.results.startExpiryCleanup(60000,()=>{try{deps.onLog?.(JSON.stringify({event:'account_result_cleanup_pending'}));}catch{}});
+    const stopExpiry=deps.ai!.results.startExpiryCleanup(60000,()=>{try{deps.onLog?.(JSON.stringify({event:'account_result_cleanup_pending'}));}catch{}},deps.quiescence?work=>runTimer('ai-results-purge',work):undefined);
     stop=()=>{clearInterval(timer);stopExpiry();};
   });
   server.once('close',()=>stop?.());server.once('error',()=>stop?.());
  }
  if(deps.authority){
   let timer:ReturnType<typeof setInterval>|undefined;
-  const clean=()=>{try{deps.authority!.sales?.purgeExpired();deps.authority!.accounts.purge();deps.authority!.deletions?.purgeCompleted();}catch{try{deps.onLog?.(JSON.stringify({event:'account_store_cleanup_pending'}));}catch{}}};
+  const clean=()=>{
+   if(!deps.quiescence){try{deps.authority!.sales?.purgeExpired();deps.authority!.accounts.purge();deps.authority!.deletions?.purgeCompleted();}catch{try{deps.onLog?.(JSON.stringify({event:'account_store_cleanup_pending'}));}catch{}};return;}
+   const cleanup=(surface:MaintenanceWriterSurface,work:()=>void)=>runTimer(surface,()=>{try{work();}catch{try{deps.onLog?.(JSON.stringify({event:'account_store_cleanup_pending'}));}catch{}}});
+   if(deps.authority!.sales)cleanup('sales-purge',()=>{deps.authority!.sales!.purgeExpired();});
+   cleanup('accounts-purge',()=>deps.authority!.accounts.purge());
+   if(deps.authority!.deletions)cleanup('deletions-purge',()=>{deps.authority!.deletions!.purgeCompleted();});
+  };
   server.once('listening',()=>{clean();timer=setInterval(clean,60000);timer.unref();});
   const stop=()=>{if(timer)clearInterval(timer);};server.once('close',stop);server.once('error',stop);
  }

@@ -1,0 +1,3470 @@
+{
+  "task": "TASK-011",
+  "generatedAt": "2026-10-31T03:32:42.545Z",
+  "productionGo": false,
+  "localScope": "synthetic single process; registered work only; no external/startup migration authority",
+  "sourceBase": "028087d0ad49d0821e64be4bd8cd5cac1a053fe9",
+  "platform": "win32",
+  "node": "v24.15.0",
+  "summary": {
+    "sourceUniqueSuites": 45,
+    "sourceUniquePassed": 795,
+    "sourceFailed": 0,
+    "sourceSkipped": 0,
+    "existingRegressionSuites": 43,
+    "existingRegressionPassed": 731,
+    "finalFocusedSuites": 2,
+    "finalFocusedPassed": 64,
+    "finalEmittedSuites": 14,
+    "finalEmittedPassed": 340,
+    "emittedOverlapsSource": true,
+    "addEmittedToSource": false
+  },
+  "counting": "Replace the first 60 focused tests with final 64. 731 existing source regression tests + 64 final focused = 795. Rejected/incomplete batch results and earlier development runs are not added. Emitted 340 overlaps source and is separately reported.",
+  "finalArtifact": {
+    "artifactId": "07df3e1e7789ea8ed3846761473b70f5f2c253c669e6be1757496b5bdca37f6f",
+    "sourceRevision": "028087d0ad49d0821e64be4bd8cd5cac1a053fe9",
+    "manifestSha256": "07df3e1e7789ea8ed3846761473b70f5f2c253c669e6be1757496b5bdca37f6f",
+    "sourceFiles": 162,
+    "payloadFiles": 161,
+    "sources": {
+      "deploy/account-verification/.env.example": "469d60c01d44be18fb8d9cd24c47d0f17ec669d132b95db7d914d404a54ad34d",
+      "deploy/account-verification/README.md": "eb0097b3016b537ec6dec9978afb11e9bfea68a907f3606be1d14468b83c207c",
+      "deploy/account-verification/package.json": "f61af2718bb50cdc0e1e11bc3cc404e87e76fb746563ae678e3b34ecda492f60",
+      "deploy/account-verification/render.yaml": "968dbf7b1125bbb0a10980f1a45611df3269c828f308759d267305a9b4489d37",
+      "deploy/gateway/.gitignore": "20ba89577d32e5efe0ed717a6abc9c6bb80d1d86a95e6805dc99f0fa6324354f",
+      "deploy/gateway/.node-version": "d9f318747a126ce2247661af67852b185def7789492eabfad7bba322be087c33",
+      "deploy/gateway/.npmrc": "c28c1ba8fe2825adb5a5da6ed7b96c670c2da826acf390e70f879915d0db3390",
+      "deploy/gateway/backup.cjs": "f564fe274f550a59a8182af2f8f3b6c9818c7b4ecfcb1d4bce0623e5f977ed7f",
+      "deploy/gateway/check.cjs": "0f7e26299128890c459ea59c5c030839fc2a6035b2816502c17b2884ff58ce20",
+      "package-lock.json": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "scripts/betaInvitation.ts": "7cf7a2a1a7c9dc1f9bceb60458686f58bf31d2bfe46bf266b4372f759551e24a",
+      "scripts/betaToken.ts": "3294f326c3a5b23cffd876ff0e4a5784ea82280f53f456daf44eccb7f4755496",
+      "scripts/buildBetaGateway.cjs": "3f625828415de650cf442066786dd7f036bda9db680f9c81faf3146a496dbf20",
+      "scripts/costLedgerSummary.ts": "1e9b7be88a2199785409be65f0533beea3d2a31c71b3f36e3c0165c8ac5c34c3",
+      "scripts/costMonitor.ts": "6485fd68ae6930c8a0005a3c720cf9a007dc1ed539688fd3c5b90ed6beb6bc40",
+      "scripts/costMonitorTimelineSynthetic.ts": "d47cfe1ecf0b974e943ad960c31726029822373a3956f7d7811a4c136e51dc07",
+      "scripts/exportModelEvaluationPool.ts": "4a7c0b4300faba8e78ead7547ce13769899746fa28bbf39ef11291def25282b4",
+      "scripts/exportQualityCases.ts": "930df884ea9cdd4402546e9c0ede2235218eedda3cf65be7971101a36c590312",
+      "src/ai/adapters/aiProvider.ts": "dfb27a8d0def36be1a905aa539fb96e865de08a0819f4574c8baaa7b7192af68",
+      "src/ai/adapters/fakeAiQualityProvider.ts": "5d6fe50bda3b85d4d255348562a92b21ee93578272f8ed935c42af3ca374f981",
+      "src/ai/contracts/answer-generation.v1.ts": "4840fa84e1e5e875559661e2a88c809186d469898162c3f82f2d322722386e2f",
+      "src/ai/contracts/common.v1.ts": "b052fe83d308023f8db88bb8ce79fae36aaacddc98fc7d8a84dc76fd52d27569",
+      "src/ai/contracts/costTrace.ts": "55bdcf2566b93fb72b0bc7edc3c566cd1d893f2bd9e8235809c5e3cb91ad6aa2",
+      "src/ai/contracts/gatewayError.ts": "78fb7162112c54662d5b41305ac7189a61c42b421bc0bc4d4e4882bccd369405",
+      "src/ai/contracts/index.ts": "ca1c9190b7cc3c03ca7343490ad6e407a59265029b89955aae35608a4852a755",
+      "src/ai/contracts/practice-analysis.v1.ts": "e4c7816dff6a0530cd5806e1ca6ef0a79aff7822bd374629b6fed207bceea81b",
+      "src/ai/contracts/telemetry.v1.ts": "bc4cf384c39f35648f01092860e4c0cb4402b2de596eb6a55a81121df9be6820",
+      "src/ai/contracts/transcript.v1.ts": "3961d29796c14a95bd1169f9ad3f606bffe1a8676d2f74dce3cc3566ff9eaa0b",
+      "src/ai/contracts/transcription.v1.ts": "56c09e278ae8c01d1f923c5d0df9a8600ffb2476d374453368879b6eba339929",
+      "src/commerce/billing/allowancePolicy.ts": "b49d8fe132432fa192b8641b947bb5b3a3a131d05268ead727d9fd22fa06a183",
+      "src/commerce/billing/approvedProduct.ts": "4fa2591abf2e2a24fce0410dc4fb6206f947884fe6c38f2c7b05613a9c80173f",
+      "src/commerce/billing/contracts.ts": "ad78dc958e9cbe108a87cd96d5111fbb6e202d3071ae893c86eae000a9c1709d",
+      "src/commerce/billing/creditPacks.ts": "95773d770704e8eeccf2003332e20c63ad04970ef9c7906835df5375ea8893f4",
+      "src/commerce/foundation/entitlements.ts": "2cf91fa5b31ec32789c4e078d5f89332e5c383cd1cd1244bbd62bbb783f244e5",
+      "src/commerce/foundation/identity.ts": "581e8879cfa7a876ea27e11650a8cc6e369309cfde456cc95411e2f729fd25cd",
+      "src/config/accountAge.ts": "3309743b30b0471842273068deb3d1315c571b8005fe505d05a10e936e84f4d4",
+      "src/config/accountDeletion.ts": "25b66404d79ee58f64cd2ff5a6845d28f9f2abec2123113523140a6525f79cde",
+      "src/config/accountService.ts": "aa157000931d85352f77cce5dee50591106bfce06d093e1518128f55b8dfe949",
+      "src/config/adminMonitor.ts": "6dd790f1edc8668bf8d842f64de13444b03d54124a9153ffcbc3b75f4d5d2c9e",
+      "src/config/aiModels.ts": "b14974e1a0692254df24ba2ab135edfba461ba02720a020b00bd16fe64eef203",
+      "src/config/aiSafety.ts": "e86991fb8ce07e53f3b95165d02d89e3ef599394768df278081deee130958bf9",
+      "src/config/appUpdate.ts": "06321498082eb5b9e4a9b09efc2cb18923b565294b8640596b74f1cbb2dd189e",
+      "src/config/betaActivation.ts": "1d9128ba770b3a5087e11deb095ba63e236222799f632e83c95a2d63aae65c62",
+      "src/config/closedBeta.ts": "3d2d9f3b7f8d58d141766c0ebaa50f38bec50e6f6ad0341ad65e0d70c3131a61",
+      "src/config/privacyPolicy.ts": "5604cb717feb4831552ed7f85f5611506c936df426b9e6417f0ba27677c0d320",
+      "src/config/qualitySignal.ts": "881fcc6b6c4e9483290bb2126c94df59194bd0b38bce9528b23b44d389c1cf4e",
+      "src/config/statutoryRetention.ts": "59c25d449599c9f4d3b723d70b59c3d39c2e2ed32a40ffcdb22f63d7160ab30f",
+      "src/config/subscriptionContract.ts": "f88990aa273f45cd3834732d8f254548976c33f87cd5bc62324d2314aae9ba01",
+      "src/config/subscriptionReceipts.ts": "6fd12889e337523d97f0122cd6c9ea5fdfa9f4b53b9cb59d40471be3b362d1ff",
+      "src/config/support.ts": "49736703790d6babbdd0528d525a4c02ee9f9b434b0627ab9a24f5a9199cb5a6",
+      "src/data/answerFlowHints.ts": "6d8f640b98997fb00cd9d1647a208c9040ce03f9db5a5e99c4c2b58e20e5b6b7",
+      "src/data/opicSurveyOptions.ts": "e44ad22b8066c13d664af8c406e5f82c264da491d268950fe475f613997bb8c1",
+      "src/data/practiceCatalog.ts": "ce50730553b1991598656ec1b49f77ca5e2394ef5fd26c1f7db2052d00c51ed3",
+      "src/data/questions/cafes.ts": "abf71ae0cf490e6969bc2441c971a8bfc66e7f7bdda689f494a4dd63b12d5204",
+      "src/data/questions/celebrations.ts": "c958ce109d3a8a3d83efbd2516eb2f9280670fdb7ec6f9fa3bced05fce38476c",
+      "src/data/questions/clothing.ts": "5ed096aa565771e5805b4332474581bf3373fbf3b618a50c627615ab3da9b68b",
+      "src/data/questions/cooking.ts": "d25e4a8dc65d9e2edba41c1150a676babc4ad24f9635871e4d9300f3ee6bec49",
+      "src/data/questions/environment.ts": "50112679b7ba83e296e1f81506e247e894ef809d89c5f84bad14c68ae98e1a29",
+      "src/data/questions/exercise.ts": "de2abaed855b6c4b53585f5e14518beb51bb06aba45a58fbaf5094ef4d0f7894",
+      "src/data/questions/freeTime.ts": "3d84ae5526305b18ae4f38155b1e58923f44679f7cd9ebe6644c607b28130ce2",
+      "src/data/questions/health.ts": "4e9da176a3a4dca35a7b120b8b5f03ac80004c1a6e8ecf9369f6ee8487416dac",
+      "src/data/questions/home.ts": "3c26fba3ddc24995c3074e76d5d993ccf6de3b4dd27eaf9d0db06502af6f7fa3",
+      "src/data/questions/index.ts": "2d8b9b22b519fab60b0204778a706ce3ecf83fc1b762c5767dc33b9f6ddd0319",
+      "src/data/questions/media.ts": "6c3adedc5eee751a2d1d2162abe63950ef7c06f447ca83e292077311c28ff804",
+      "src/data/questions/movies.ts": "937a66b20d013e1514e191f113873f72cda84f428f099d3fc164ee928cb60358",
+      "src/data/questions/music.ts": "9093929b2170a3eff0a9c3959b93db77969460211d9583bdc3f531f27272cf7e",
+      "src/data/questions/neighborhood.ts": "de07dfc870f069e41b9576b237d9f5f19ec6ae1a867cea3eff9dfa44aba9d02a",
+      "src/data/questions/pack.ts": "3052c3bfad089f732070ed5a3bf3df376286d571dc18861c44af5946d4ddc0be",
+      "src/data/questions/park.ts": "32f8336e163d9ecf3be5cced0adaaaae63bbab4c17e5306f16117ad02a773170",
+      "src/data/questions/people.ts": "5c7a92d85f45a15c23714aa325402e6b7796406204e5372fff81fecfee959767",
+      "src/data/questions/publicServices.ts": "492acc8994c141377ee66fd8301b43390bc7a4f659d905f415f0789dcc609a8b",
+      "src/data/questions/reported.ts": "a5a6010e4ec9654e27e0a311aa3a4883bba9fa41b4372e11ddb472831c9dc164",
+      "src/data/questions/reportedBatchFive.ts": "2b74ea9dc490fc7effaa1d398929a40019ae8bbb3fca0502319e42bb2cbd22f1",
+      "src/data/questions/reportedBatchFiveActivities.ts": "d8bb41249122e127209f4e97bda3df8777ea5a5591a96054f471bb81a64a9421",
+      "src/data/questions/reportedBatchFiveLife.ts": "babf7c3de3a3cfecbb092e9e89ef117cffa5ce67ab06df0d6c884f5e6b9573f1",
+      "src/data/questions/reportedBatchFiveSociety.ts": "8f42c5d5c2c72ef67a3578256c04c6a6f6eeb4c8d2af2ae5a68aee95608c7a2d",
+      "src/data/questions/reportedBatchFour.ts": "f0be53e43a8efad818fd938631571cbc946312f17c714c41513b057aa91f391a",
+      "src/data/questions/reportedBatchFourActivities.ts": "5d1345e86fc8887f3603c65def61df1f3a7747bf47979409f069e5683d8df665",
+      "src/data/questions/reportedBatchFourLife.ts": "b0d69f4bc609a87e5f007d72f4c065c3c1c38352740340b1a30043983aef666d",
+      "src/data/questions/reportedBatchFourSociety.ts": "53941303f09865a6dbbc03fe25b87b5f49b9f1e813e7c37ac9859f07ff3ba3d0",
+      "src/data/questions/reportedBatchThree.ts": "7ef2915540ae35001c36ac486bb20a8d0c2f55d14b924cc04a18b9e0736de34b",
+      "src/data/questions/reportedBatchTwo.ts": "241b0c1d3966db85e4174c8001d400bb46dfaefc540c5740e74804d2fe700187",
+      "src/data/questions/restaurants.ts": "c5d67c0fef98fe3bcdb4fb6b4703542109f74fc2ca33b6e22c1f1af79dbdeb29",
+      "src/data/questions/shopping.ts": "5a638bc39d9f1e4f65f06dcf2621efdab887094047599a91e6fc3ee960735b81",
+      "src/data/questions/sources.ts": "cfba56638bd66ac94d17124ce0689d07b7d995e20ae13eb4cf5484b0f7769589",
+      "src/data/questions/sports.ts": "e9b7ec0c6892403f074e1eea561689ae34d0ab51d767fc561128ecbc3614b159",
+      "src/data/questions/study.ts": "cb82ca463e51a7540722bd4d96c08aa756b21e92222842c4a7c41ccb5cf1cfbc",
+      "src/data/questions/technology.ts": "dc217420e47948aaa26797aaf5bfba2ce2e1f2c789072774d5b45dd9cfbf66eb",
+      "src/data/questions/transportation.ts": "085ca379a8df564e72b3e2f69b8605ce422ad04368ceabd0b14a5667b239de2d",
+      "src/data/questions/travel.ts": "998e301de4d2786c1213b9682a2d866aa86d9a90659ff605f5eb301d974ab2d8",
+      "src/data/questions/weather.ts": "2d9edd70a313eab9c5007f880f2cd613443f5d24ee083905e7a9b55191fd8ac6",
+      "src/data/questions/work.ts": "53bcdec69d4028106c7ad6f12b85d6f237dbfd75bfc5104e12b5be3ed64f6f17",
+      "src/data/surveyQuestions.ts": "dee5d9a64a6ea1155f542b4bdeffa368dc1fd37427cdf7df60688a6085bcb358",
+      "src/domain/practiceGoal.ts": "61c13e8035ec35308e1b4d234d5b4da45ea30de8a40fa4c1ae35a9b4c5f8c842",
+      "src/domain/questionCatalog.ts": "07a558cf26d815cec315b1966e467745969c5b0c0f900547cce87148f65ac95d",
+      "src/domain/types.ts": "8263693966795ab0f99b4ebfc03ce60fd6234627ce7a170c43977a81b985c393",
+      "src/server/accounts/accountAiResults.ts": "24b65f34cb5bd33f8fa9c4e98a823ef2b07c78f3d568349f79a07b8a13495ecf",
+      "src/server/accounts/accountAiRoutes.ts": "1c9109fb52c263e85f2dde138760058c4370ced8a5230d83468d5ad02f7fc614",
+      "src/server/accounts/accountAiSettlement.ts": "ebb17b528ac844083daa98163c87bbc7f516670d81ddabc7bef673f821528d8d",
+      "src/server/accounts/accountCanaryRuntime.ts": "98fe9911d1864d55ba9ff2c80a4bca0e5ff89b01d2b3ceb30a39888e623c1eb3",
+      "src/server/accounts/accountDeletionEvidence.ts": "3031f62948cda2c15ba622d94b410087e4676b697b06d9abba639f43bc4e8d5c",
+      "src/server/accounts/accountDeletionExecutor.ts": "464d8f4ec25c5f39dfaa98caf1e274aef1764f1dba3322a74efa140fde81b1f7",
+      "src/server/accounts/accountDeletionPage.ts": "5b1d77b51d9841a25a3b52cbb036b290acc053efb14917abb37889eeaba5a803",
+      "src/server/accounts/accountDeletionRequests.ts": "0a74b989703804e2867916ace38aa5d9f21b371a0dbcf124a4d874c702d65256",
+      "src/server/accounts/accountGatewayComposition.ts": "e90876c75d8d9eff77e1481ceb1588c9bf7528747a7ba3679ff46877c33fd22a",
+      "src/server/accounts/accountRoutes.ts": "82c5acfd17d404c3d41cdb55e17a8219cf1405589219afc40e25d8d397a0ccb8",
+      "src/server/accounts/accountRuntime.ts": "0c7bbc1f96c0039f145ea3446ad93d30a4829d8f45b48e5a5fc7c498c98746cd",
+      "src/server/accounts/accountServiceParticipation.ts": "3bd7de184914464c169766c98a2ff1e59af22ae8eef1e6195285636bb4cb95cb",
+      "src/server/accounts/accountSessionService.ts": "809116cac76b1fe26f498257d6748ce10b01145f6188db109081d37dd986920b",
+      "src/server/accounts/accountVerificationConfig.ts": "a0cf70a18ca2c88e9ec1ca19ad007f7784cf32b8b974ebf29138b120ae81af1e",
+      "src/server/accounts/accountVerificationRuntime.ts": "710f3b565cf8dfb42d86d1a663f4af09509c58fc5de9ea1e368e141b9db9c780",
+      "src/server/accounts/accountVerificationSecrets.ts": "224d4a0bfc04d11180e842eb1589ac6a020efa17362c5e10ac58a1e5983d143e",
+      "src/server/accounts/accountVerificationServer.ts": "b108c359025b9b85997ddf769582c3832ec35f3efb71dc0eb9b296be7175c3f8",
+      "src/server/accounts/aiReports.ts": "8d082b0d99a49688d0df1dce6ba94cda006ce852123684421ebed5334c77710c",
+      "src/server/accounts/contracts.ts": "4a2012930c423fa84ea62c3a66d4cf2f34f8a14f23946ad75130d4bfdf951a1d",
+      "src/server/accounts/firebaseTokenVerifier.ts": "1a1f9a03c5ad1ea1aa6061a026119885408a29c53a0cebccf2d04b3efbe485dd",
+      "src/server/accounts/freeOnlyStagingRuntime.ts": "0f8493ff0819bbef1b7888c9b010d15b0fdd1be0a198803a54007aa5bfbcf7b9",
+      "src/server/accounts/maintenanceQuiescence.ts": "ec932c7f2ef87c4687b497ba038e4366cce305d0967530a356a876aa1ff37e81",
+      "src/server/accounts/maintenanceWork.ts": "651c959041c955848fbbf834c03b2705c920c16353990a861001b555fcee57b4",
+      "src/server/accounts/privacyPolicyPage.ts": "726c7998680e233d20a3847da38a1dc5117b644448dcdaff9e0c19114f06419b",
+      "src/server/accounts/privateStoreCleanup.ts": "8791cd4bbd61cd9cd0f699939aafd3ce3adf1a82425c42648f18c0f758ba8ade",
+      "src/server/accounts/sqliteAccountStore.ts": "1e55c4f703621cc5fb420d49825c05fe87c4c909a393489ea3ee4d55eee3c9bc",
+      "src/server/adaptiveAiLimits.ts": "cba8da5637ed2c2531f7709d842b00b6ec2ea077f4c2ba5412bc34918b68bd07",
+      "src/server/admin/adminMonitor.ts": "d14f99138342c4bb6b7d35eae840eae6a488b0529a68d02d62f568d1ad15add5",
+      "src/server/admin/openAiCosts.ts": "f03b6253948772ebf02adcae7c791bafd0a7f64a3a5cd83fa0abe2becd6026e0",
+      "src/server/admin/operationsStore.ts": "5284f8116ef4684dbb4818de410d7e24db93b717714801579b148ca73896e0cc",
+      "src/server/answerGenerationDiagnostics.ts": "b77806f3df93cf0bc85e2755f4f73693c98829a61174d958be74892af1b6c781",
+      "src/server/appUpdatePolicy.ts": "bade09ef0aef8fd021400499ee36de882549d5160aa6ab57fbd216aa0fececba",
+      "src/server/betaConfig.ts": "767b508382805c299f2e14e658d2c5793441d47d208d38918cdcd71c6414d789",
+      "src/server/betaRequest.ts": "5467e443a1cd0c71d858cc1667f64318670e7c85178ef0f65ce079ece2e21312",
+      "src/server/betaStore.ts": "4eb8739e2ec575f825e908c75159124241f3c7ecaecc8b57fb3d01d5a29a7fbf",
+      "src/server/betaUpstreamTelemetry.ts": "fc6efb9f4584476492f40e466115b2f77820c7dfb80162c02ee4844a45573775",
+      "src/server/billing/accountBillingRoutes.ts": "1ee9ffe6f09adfec302ccdf099c9a9b58f8524bb4fdc6b03f3c57889f84a6889",
+      "src/server/billing/allowanceLedger.ts": "6a15fed594d711010b413dc0244dca883f81d7c835f033bb06bff556d77808d1",
+      "src/server/billing/billingLifecycle.ts": "da8eab8d23444f75bf4c6548bfd42c34765a035b4639cbdafb7e7e6026dd6194",
+      "src/server/billing/billingRoutes.ts": "c54b60ddc73afe072cba9f966d7f76d8cdb044ba3fd4e6cf9eb90de1efe816ba",
+      "src/server/billing/creditPackLedger.ts": "5444c4ef59ca0720ed8de1fa4991c3882ac81a341927caa83994241dd3d41080",
+      "src/server/billing/creditPackService.ts": "65e79086da77cb5f75f4bea60015720d87189f394980e420aafd76309e574af6",
+      "src/server/billing/playPublisher.ts": "4d5f84d2f4472d4be2bd448e4e244d31bbd66f28baa558d87b3ceddf23991c2b",
+      "src/server/billing/statutoryRetention.ts": "96443aae6fc7f83daee42eb449d56e2d1598412afed5ca5565976d6c7a2afa4b",
+      "src/server/billing/subscriptionSales.ts": "979ca8b6d742cf0b05df4214c7e19f3e6a2af8f6eb4539ae52a272c29eaab319",
+      "src/server/billing/subscriptionService.ts": "2742814df8329233b51ea669f2f78166ef0adcb2b289f2979e9c2bf59a50b154",
+      "src/server/billing/subscriptionStore.ts": "cb421a77c8e8bf2f3e72e3b529944c1d88623c5e47da6cc0d133abe9ca446b84",
+      "src/server/closedBetaStore.ts": "057240975c789b242789dfdccc51467f3694869aff4c6e086b552c368d67ed97",
+      "src/server/costMonitor.ts": "2da25d0ac84d5bf06ba16d915a27f7a784a7535be059e4d36c510f3720c47fa5",
+      "src/server/costMonitorReport.ts": "6efef9abfdfc090e177ab11b1a5ca5415b0f1dbd3f7ae779047f9759c7565180",
+      "src/server/costPricing.ts": "b434b6fa5107c7fda1737f4fbd81a211e648a4eab310f79c93327991d3e81a51",
+      "src/server/costTelemetry.ts": "dff160f690f01286c207ab49769ec4c2c8f2c161683cddb09de4c2dcdc9b5f60",
+      "src/server/costTimeline.ts": "9cf2c56a5301e370751cb938f9ae047906d35090fbf6e70d34c30a906c27f7df",
+      "src/server/gatewayServer.ts": "bb10f8f7dd2b546f3565f6272eb6cffaf1ea1393abefc3d3b916d4fffd6332bc",
+      "src/server/gracefulShutdown.ts": "d77aaee6e7edd5e85c3d66a1ad114ac483503f65e6cde24d01db601259aaa6e0",
+      "src/server/mockRecallAnalysis.ts": "8cd200a76d1d0cf7f9c4a46163734d5076c116ad66b3071865c96c1a434490a4",
+      "src/server/multipartParser.ts": "9573cc2a45019b5c7cf1692b6961da5c5eb29b3309f64fc7e4be6c5717e7fcf6",
+      "src/server/playIntegrity.ts": "b4d74d0efa19e0c4ee0e650dec1f6ffa02c2a6366bad293d351a088fcb039357",
+      "src/server/practiceAnalysisDiagnostics.ts": "1ef7c306419dffb95daef6767af374db56d0e4cc1c009c678f869670db740e6e",
+      "src/server/qualityStore.ts": "5df9c1195b475e30c9db0532fa07d72904f17a9f70c924026a3b690400cb35a2",
+      "src/server/repertoireQuality.ts": "071afc4667c39bc51d7c6d9acc0003ba7c137fe42d5a6fb1adef794c84555413",
+      "src/server/runAccountStaging.ts": "927a635987814babd629a3ef5ff86c589bec6871f69c2d5145a504cca83e6238",
+      "src/server/runAccountVerification.ts": "af8cc15c600150dd09ad030c740a672045ffe4d06f62450b0c74e3c3cdbcb701",
+      "src/server/runGateway.ts": "b166fcfb5e2d93ce216bfd915dc7f1194456991e395d03644c37ccb69bce9009",
+      "src/server/serverOpenAiAdapters.ts": "5b3b434d9440773773f45a616c8d776c4bb4ddf6666d2de255f602412668adda",
+      "src/server/upstreamDeadline.ts": "03779808b50fb1d30b7407b2b265a0dad17cc9ae196503934af2ef1911e4ded8"
+    },
+    "payloads": {
+      ".env.example": "c3926e7778c2106285f269b9ecc1559aba1a7dcd19471fe0ccb490ee3fb89cb1",
+      ".gitignore": "20ba89577d32e5efe0ed717a6abc9c6bb80d1d86a95e6805dc99f0fa6324354f",
+      ".node-version": "d9f318747a126ce2247661af67852b185def7789492eabfad7bba322be087c33",
+      ".npmrc": "4afddb3b717898468cfc68f97a3732ed2abf16df5de65925de4bc471a0f6780f",
+      "README.md": "acb36064ec6ca4413e7d6d038fba74b10d3cfb41e986df22752e0de3ca865927",
+      "app/scripts/betaInvitation.js": "c149ef0bbfbde20109f5c7eea07da789caa5607bff43b27521f4dfb261138111",
+      "app/scripts/betaToken.js": "25ababc1c0cd9ec07303161d553eb2e2999cfa7c38f80883d80099284dafbb96",
+      "app/scripts/costLedgerSummary.js": "41d2b728cb84831726df715286dbb0111e875b2cf9a282a31710d09263eed365",
+      "app/scripts/costMonitor.js": "9f3e06dcd8f28cb6c6897a6f77aa40621f1b4c4a48561fdb54c6ea376daa5d12",
+      "app/scripts/costMonitorTimelineSynthetic.js": "06ef383449805844d3f85e3e39c0f3fc89cdd1afae184f59a2a16e431675370d",
+      "app/scripts/exportModelEvaluationPool.js": "d0f56eb0611044d7639441d06724fdb326bffb9426cf9de5c79d0bdf526536f1",
+      "app/scripts/exportQualityCases.js": "e26df127e7e5307d6b7ee68f03abd0a55bc63a6786de01caa09f83f99cd8141e",
+      "app/src/ai/adapters/aiProvider.js": "b0f71028d54c45a682835d9d7e464eb89b931426b869bd7c86d42bad425a00b3",
+      "app/src/ai/adapters/fakeAiQualityProvider.js": "6510914d35f4e659aefc5e17c0f848481364e14677abbc868b470f6066c65782",
+      "app/src/ai/contracts/answer-generation.v1.js": "159a487c6bb61b38400a71c2e2b57cc2cb5936777536344cdddca6a90e53b9ec",
+      "app/src/ai/contracts/common.v1.js": "47f5956b10e35735aa19868bc4db3cea7c9ccba28041d533a811b001cf22c688",
+      "app/src/ai/contracts/costTrace.js": "ca4dbd97776c278044862de36c2754ce48bc315b08880d52ceb82a0f2a764d29",
+      "app/src/ai/contracts/gatewayError.js": "817d04608520bf9a021b5a1da03d1f448adc42df15f029f4817249970f303e7e",
+      "app/src/ai/contracts/index.js": "14285fdfa5f79672a98b68b589dcc5b9494712d8fa8413cf29e29382f00851eb",
+      "app/src/ai/contracts/practice-analysis.v1.js": "d521dd3df45db7095c605b6799cfc36224ed2c8358bace7d2fd686eb16e40136",
+      "app/src/ai/contracts/telemetry.v1.js": "1f71258c0a348dc9048fd4eefddac1a2380b5ee939705a4e4d49411f9dcd7309",
+      "app/src/ai/contracts/transcript.v1.js": "31c4d8da06e89874bc19f3767529bb5bbf68ac3ad4c2b9e9e33ab3397da2aac1",
+      "app/src/ai/contracts/transcription.v1.js": "82feed225cff078699b1ac3b41c99fd76690bde2fd1a20412d53e809c738ace3",
+      "app/src/commerce/billing/allowancePolicy.js": "55180b9c47da902add92051e33d4a5287fc817cfe24bb0d03db1d658608ce438",
+      "app/src/commerce/billing/approvedProduct.js": "9f5f457c8a82871bbd1d3f8e339d13f0ae6b179de54a2a1b177b07a5f05bcae9",
+      "app/src/commerce/billing/contracts.js": "c0623c047a5767232acf73b7e1d9c6a6ed3ec2e1b96d7344560c73c51d639275",
+      "app/src/commerce/billing/creditPacks.js": "75c47c97811a1c6d7bda23dd9343e1cf4e751352f442db62cde1ba7977402564",
+      "app/src/commerce/foundation/entitlements.js": "732a208d86217ba3d35d891cf14d59e643fcf70337a80d6d02b1e4079f9c79ef",
+      "app/src/commerce/foundation/identity.js": "f6bf36aa78beea2d488f5e47dc89c56463c011af7902b8ea4d860222d687c590",
+      "app/src/config/accountAge.js": "745b293df3f78aec7b9f5d818ed3297e7240c430f5c48a96b94285364312a8e7",
+      "app/src/config/accountDeletion.js": "8e4cd918476dcb2d49fb8f49d0044a84f13f97080750748069a7c9458d7c68b6",
+      "app/src/config/accountService.js": "5cd6479de106a3b1d4b0f90ad17cc014b6f9ee411c419daa859f19054451f1fc",
+      "app/src/config/adminMonitor.js": "815c571a248ce21d6fe5b4ef9e40496c0770b8bbaee84f5c8e3c05a93aadef1f",
+      "app/src/config/aiModels.js": "aa8522a1516587c0699d699ae8d7b516d50535fa42b8d92c4564cb71d0e7a1a0",
+      "app/src/config/aiSafety.js": "00747124c1c4d2bdc5450a90a4b3ed6b2b3dea1e346d1a9dfe6ddb93cec2fb0d",
+      "app/src/config/appUpdate.js": "106932db9610c00240b29db9134eb37265d425d318fe1e7b98a3955a4867e13d",
+      "app/src/config/betaActivation.js": "e7ca0bcd0e207f7c0aefa619d87d6032fc91f044cdde59e827f182d177a3e57f",
+      "app/src/config/closedBeta.js": "50f2a64f5f045d9393793e32288a78843e199ac58822cd3ed99af6335ac648a2",
+      "app/src/config/privacyPolicy.js": "769296f632b5c71185f990efcb03ab3302f3e3a829fd24c141de93c3a89791a0",
+      "app/src/config/qualitySignal.js": "30dfd053a1e8c2cf7268aff224b68f49ea817a5773cbc5ef5b6fb582a13d9a41",
+      "app/src/config/statutoryRetention.js": "0b82b349f7d8b7d867d86bfeb888c59d38cb0ab77283a38ea7d3b0326288fe51",
+      "app/src/config/subscriptionContract.js": "ac352a5d30248479268717488a50af5c4b14066eefcbb6f7a932d491a5c0c235",
+      "app/src/config/subscriptionReceipts.js": "b87333ec7e98b8f8267b590701fd43f7fe66f09b039f05d9ae9f8b20433d9f44",
+      "app/src/config/support.js": "df81c322231e28346199dece8f16f3cc599d0acdc4571d290272cddc3f01cf2b",
+      "app/src/data/answerFlowHints.js": "371e8670854de0a499606acdc6742c98c30dfa7dfed1f75e5acc99f5faf6e0e7",
+      "app/src/data/opicSurveyOptions.js": "214b9dd1c1085c979ad2b6c42e913e6abee2b60495acd5e5c83c9f9be1a4a235",
+      "app/src/data/practiceCatalog.js": "c85cf50df9ce94dde95e2456e381d33979d01827b21b4a857da9d894415ba45c",
+      "app/src/data/questions/cafes.js": "eb5d2a242bcba49433f6f8e714546feb0834cdaa376ae735c3415a2ccdeb9823",
+      "app/src/data/questions/celebrations.js": "a6330deee7ba100a2e53ed16e4fa1c01d9b074e5a23ab05ec6bbaa5f384efbb6",
+      "app/src/data/questions/clothing.js": "5e66ddca51b9779541dfa77e840c93d5af3ba6a9c400325033982e3f26939ea3",
+      "app/src/data/questions/cooking.js": "a113eab64c8b5434f43462ef4cc08d4a8d63b489255c1f1a778833cf9977ff50",
+      "app/src/data/questions/environment.js": "675cbdbba5d21e51056744ea1fa7963e90b602713ac7e12562d0a334dfca0a0b",
+      "app/src/data/questions/exercise.js": "95cc6c3fe843d0ce4690b0d7c4ac2a871854962c73777696f7368c18381ea948",
+      "app/src/data/questions/freeTime.js": "70bbe372459a02fd4aee6dde41cd917b0aa4346d058db594dbbde0216dd25213",
+      "app/src/data/questions/health.js": "9a370021e879cb32902246df69ec9755dba3a400bc51d436dea678d86fc4db61",
+      "app/src/data/questions/home.js": "a80e86c027184bc4bb4497e6ac309ae65974b3967727250dac3a638740bbc7bf",
+      "app/src/data/questions/index.js": "618617d269ab123f235916f413ba3ece5a4a7c0066159b20e2cc2ac7208de276",
+      "app/src/data/questions/media.js": "2eed6fb5fa86b7dc94a0abac0e183025718a91ff9b1f9bdb92cec969b2244deb",
+      "app/src/data/questions/movies.js": "88debbadd7b26cb36896a42065a8d75d9d56ba190551d0a60b10d3e05a69d7eb",
+      "app/src/data/questions/music.js": "f4d8affb50874cf43fb61798bd37662f8e855048b53652b425c91f19afed13dd",
+      "app/src/data/questions/neighborhood.js": "61b98207fd9dc05f80eccc5060e4655ddf8501b9c856f1fe9a32c6b5d7d316c7",
+      "app/src/data/questions/pack.js": "bf23ce6e927e365e33baa859646dd89be525c84574b0b7661bb65113f001bf3b",
+      "app/src/data/questions/park.js": "3d475700c79ae4bc5b9f6c1f20510a6d1bc9d406242b186a76cbdbf5ea5adce6",
+      "app/src/data/questions/people.js": "ec7626faea51bdbcf7c343d0cea5025cd07bc59fc69ed663d8eda58c97c575ca",
+      "app/src/data/questions/publicServices.js": "97b69a0b98a84e870b33b5f16e27d02bd9b9ac644031395e9180e032a68bfe15",
+      "app/src/data/questions/reported.js": "fbc4545ada290d85f014105bc44056769579a74c8a310ec05698cb7d36ab21b7",
+      "app/src/data/questions/reportedBatchFive.js": "4fd016984a939a4ffa7e41952139c03c456c02b77341f004ec2f8c0a3c5c5689",
+      "app/src/data/questions/reportedBatchFiveActivities.js": "782b69b3d8b1a52e5b2ffb5dc615cf5abc47e3db177a4b317f4662034745b4e0",
+      "app/src/data/questions/reportedBatchFiveLife.js": "7de0cfce3e099a2110bca5aef525c0f1c41f2f2453dc305353eeaf719a03fcfe",
+      "app/src/data/questions/reportedBatchFiveSociety.js": "baf29a053b147c315f2f38d65e2ca4b36f350dfe27535068cf08f8395742e48b",
+      "app/src/data/questions/reportedBatchFour.js": "929820c1da18459c953c181ae28a372b19a36b93098af2a6a7f36a88619a94d5",
+      "app/src/data/questions/reportedBatchFourActivities.js": "c3e8031df916d6e1f3f3d94a331576bbc9df0855514e13f3a884523514fa1aea",
+      "app/src/data/questions/reportedBatchFourLife.js": "828f11713c885c4620b224557c80dc880d8060a4664c97e76dd78f64d3b2cbca",
+      "app/src/data/questions/reportedBatchFourSociety.js": "13420fc7421c74325183cb9ead25f042f5b46dd5bc5017cc4107e36320476735",
+      "app/src/data/questions/reportedBatchThree.js": "b583112f56bb64e69d9db697bbe23f67b16b12e1481739dbbb117299e0e0b7e5",
+      "app/src/data/questions/reportedBatchTwo.js": "0004fbebb417936d9dada538627cfbdff38c8ce64e95dc5baabdf3d7ee1ed6d9",
+      "app/src/data/questions/restaurants.js": "e8cf2cbf3760513fd7465a9261ad2d6e02512a0e4ac6e527020b32713050a5d0",
+      "app/src/data/questions/shopping.js": "f9df976e33bf295d2441fa6bcf11bca384fe32132c690d8c5afec9bcb103963f",
+      "app/src/data/questions/sources.js": "59dc348b1c27351812f9a50be8a77543c85a29a9c13f97517e5ce8b9624ce770",
+      "app/src/data/questions/sports.js": "2c4aea291aee3498bec8cdae0095159f925312c7931c1fdf80a93f9f23f0d7c3",
+      "app/src/data/questions/study.js": "6c9cb4337eaceb450f1f85f2427add0e139ae911678f85e997324f331875fbac",
+      "app/src/data/questions/technology.js": "39317134a3ff97606d533852026db2db422ca5d0d98c0c149ecd16bf9615834c",
+      "app/src/data/questions/transportation.js": "a7764d3de223b8124d4ceef4b96b2195cbcdd5f856e55fce92ae5443782d4b45",
+      "app/src/data/questions/travel.js": "2319a502c41bac14640ada70eed3f9901ac10e327544e1315b662591c5c0c0c8",
+      "app/src/data/questions/weather.js": "817e32383ffd30f91627c8728a1b0c156a65c7fc752cde13a5cf5fad8479e1db",
+      "app/src/data/questions/work.js": "18fc7320747264b2641ef938e326e1db9ee5928b62e673946d28fcda83f86a04",
+      "app/src/data/surveyQuestions.js": "ca4aa7b40e8a60a5a0eae641915db1c8a6d63a0e1cd3adf383a0f2510af2b908",
+      "app/src/domain/practiceGoal.js": "6170c95cfc1bac06d392a41f7c1c40b842f4ae857a358ac63dee76cfbce14adb",
+      "app/src/domain/questionCatalog.js": "bb93399252f6b08f2734f6767c9bd92a7650e379033180363065d5c641dec30f",
+      "app/src/domain/types.js": "5948ecdef517dd0be339431154466bcd9df43189e1711ef91b16bc2a787085d3",
+      "app/src/server/accounts/accountAiResults.js": "74fad0fa77a5316dda01b9266aa76615cf33d10f0b178fd836c0efc2db3a36b4",
+      "app/src/server/accounts/accountAiRoutes.js": "1a41d1e477b96dea79a0af30ca6ebacd6badeb08d97bbcdf332318ea5c017903",
+      "app/src/server/accounts/accountAiSettlement.js": "196d18a0cbb3dc1a2b0b7904e3dbd92844069a47bc0383822a5afcf835a450db",
+      "app/src/server/accounts/accountCanaryRuntime.js": "f3775cd03dce7716c2daa6f3d0236e1457c72761affe68ef298d42be6e0e620c",
+      "app/src/server/accounts/accountDeletionEvidence.js": "2b29ba6f81869c210808d306787e720dcf41673f4140713f50af930a98c90313",
+      "app/src/server/accounts/accountDeletionExecutor.js": "a37d00663a6c85a20e37146afa2ddf458847facc36ca0ae6d6e88492fe13bc59",
+      "app/src/server/accounts/accountDeletionPage.js": "2d528046cae477b84e616f670f2bf8035b0818059b51b2d1122e7850084c321e",
+      "app/src/server/accounts/accountDeletionRequests.js": "377d1334a2605f34d066864ccfb55f6f5bafc88524c7ab120601521fe8cd6641",
+      "app/src/server/accounts/accountGatewayComposition.js": "de4d7ec2b8cdf5b7647eb4c947d3e502ba8939c645dc322ea52a460925c109b6",
+      "app/src/server/accounts/accountRoutes.js": "cba1fdd3496bd9218961e90090b158e69802273f18a4385ed5d83066f1f93707",
+      "app/src/server/accounts/accountRuntime.js": "18affeff905071b08f296beb29c122eb97fc273becd2c5ff369786ec0abec949",
+      "app/src/server/accounts/accountServiceParticipation.js": "fb223eabd29f844cc8094bfccce5bd4fac6e6ad1bce4d8b204c61a156156cfde",
+      "app/src/server/accounts/accountSessionService.js": "15aa5b4b24c3b4e958b3cf868990f25ea2b0a7dde6c9dcc8323e6e4a9219f128",
+      "app/src/server/accounts/accountVerificationConfig.js": "8896775162f2d87f506b66dc407ab9ee53e4c87833b437aaa04cc58956808858",
+      "app/src/server/accounts/accountVerificationRuntime.js": "b5e77d1668d8580f49e0d08cc2c05315639a80aaf1f4a07229e670e4c51066a6",
+      "app/src/server/accounts/accountVerificationSecrets.js": "b309211c9a36e351a4da75b1e6c7792cf81a2b1260f76ca0034ddb53baa4b3df",
+      "app/src/server/accounts/accountVerificationServer.js": "181ebbd1e75f94edddb0778036e36f1d1f76833ff9ad31d8ac00f2bd4691c8a7",
+      "app/src/server/accounts/aiReports.js": "94a8b23292f2543bfbbf9cd3f308a5af241b0232aaf76c28d0673fa4549cd635",
+      "app/src/server/accounts/contracts.js": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230",
+      "app/src/server/accounts/firebaseTokenVerifier.js": "2328a5b2949c3161037e18e0bad8216e1c7cc7b567f860762d4aa7c1ba3a8d5f",
+      "app/src/server/accounts/freeOnlyStagingRuntime.js": "f5f8e626b5143d3524c37c460829a54a7d2b1d0343fd63b0d8d8bdada9b19b9a",
+      "app/src/server/accounts/maintenanceQuiescence.js": "a8bc8b3d7088cdff53d57c7b1dbc279a1b3c3362148f7238151b29d224ab3052",
+      "app/src/server/accounts/maintenanceWork.js": "776df7cee1950357b824a5f2aee07c05b749e5234f1bf8fea8aac3a7d6508eba",
+      "app/src/server/accounts/privacyPolicyPage.js": "35df4460aaebeeacc466ed71efa5fbf2daacbee3d337a8a8ff94b4bb466d0eda",
+      "app/src/server/accounts/privateStoreCleanup.js": "d6411fcc8dbee42301003d65bfbba129981a431c8683ebdf0f8c674f796f4308",
+      "app/src/server/accounts/sqliteAccountStore.js": "872b79597390b3385eea62c85a7dbfd18c7a4f797e82cc023d0850572fa3bd5c",
+      "app/src/server/adaptiveAiLimits.js": "5c75a088b90e18417d26482d9970ecc60458eba6ffecf3949479c593c6797f87",
+      "app/src/server/admin/adminMonitor.js": "c00000013d3979759b57e4ab78e71c7de5262bb6cba04ee7a57aeaf2705a8790",
+      "app/src/server/admin/openAiCosts.js": "24fda6a74fb2c7acd2cb8cbd5c42cacff37a9c2d60e0ae83d98d6593872f1d67",
+      "app/src/server/admin/operationsStore.js": "49ce9b3c519c96b7ad29147c597c4f76638bd244752ab5f6c3c5ef9355eff446",
+      "app/src/server/answerGenerationDiagnostics.js": "205a0822f377d9838b2e98f2f986d513ed65c2c06ed7cbd0b58dc4b5da850fc1",
+      "app/src/server/appUpdatePolicy.js": "8ab8d492ffbf1d036dcfecedae5eb12d3f1d597f9f4760fbac1bfc9dc8009ebc",
+      "app/src/server/betaConfig.js": "7ebe66a6e61cd81d10909a8ade24275632938362a34811985d8dc6e7a6887e1d",
+      "app/src/server/betaRequest.js": "53de43016007f056bee242bacd3c4cbae87c23ae7a699885c868c10eade89c65",
+      "app/src/server/betaStore.js": "0d529a64c94e9c57ff73376cac4ea8d64d0caea4e768b8bce9f66e201461b0bb",
+      "app/src/server/betaUpstreamTelemetry.js": "d57c0b5f03fc5298c6bb1287606f2f955cd19501f50a64749b5039f90df73d09",
+      "app/src/server/billing/accountBillingRoutes.js": "c174a928016a0e1604bc58ed8e18e2686de3929e9da3416cd26708af5ba7ac5a",
+      "app/src/server/billing/allowanceLedger.js": "317af545556e1c7908d3b2df55ff406c9f199bb9d961eb88cf44f92ec7a0a74f",
+      "app/src/server/billing/billingLifecycle.js": "683a1945bbfc0b6d723a56a7e29f346f41f7ae85c8ae7fe70f6429e82bc55c0c",
+      "app/src/server/billing/billingRoutes.js": "a188493d38e87d4bcdd452a7320c13239ad9629fc4c209c17016b34518977f20",
+      "app/src/server/billing/creditPackLedger.js": "b67c9abcf44929296462b5d959a85fa1adccfaa5945f69bd771278cb6f858525",
+      "app/src/server/billing/creditPackService.js": "028818e4ba74591ae91e803ed4f7728b8ceac9b1951bd6e29b86c67e650f9ec9",
+      "app/src/server/billing/playPublisher.js": "251ccd3813d7c991b2bcab37c720590100fafed315cd508d4f67fdf59a1c38c9",
+      "app/src/server/billing/statutoryRetention.js": "002f35e58eecca57d33ccd8c752476ec319983553c613ebb80c68a636bb19954",
+      "app/src/server/billing/subscriptionSales.js": "f7f9d4651e357823b85d5439a221bd73864bac6812739426c5724a89fbcad13a",
+      "app/src/server/billing/subscriptionService.js": "f3105d00728659b481c4c2b7dde5cddfef9923bce263cd4dde521ec6321cef7e",
+      "app/src/server/billing/subscriptionStore.js": "83a666ac191ba9e7bda252f88f2a1b7fffc77036c32d3d18c2ca3e3ddfcb1024",
+      "app/src/server/closedBetaStore.js": "5af75cf5cf4157a806c29b424c97052f55b3faaf5d3d4976135c48a923ab40cb",
+      "app/src/server/costMonitor.js": "886d9c8d87c8890a05fa06214392f19ee486317d31de71bfb0933adc7cf628d0",
+      "app/src/server/costMonitorReport.js": "96b7e26000d7584b56c924d3df79fd602ea38d29929f78c4260d420d93cc325d",
+      "app/src/server/costPricing.js": "5ebaaf32f529cb0fde83ae73d73fa6a17a2a5a0a6c96da799de32940dce4fc54",
+      "app/src/server/costTelemetry.js": "b8eb92df35266c29a9eb4a269b12f98540149429c79b4ed82b84eb8c9e02d936",
+      "app/src/server/costTimeline.js": "713573c570ec4565eb29986a2c6c0000de7816de54d87eece981fd883dcdaf5d",
+      "app/src/server/gatewayServer.js": "2325d66584a0825c622c878dec01e5e0de20dedbb6ef3aaffc227f194ac82324",
+      "app/src/server/gracefulShutdown.js": "d4a0797dd89f99cdda8235197dc761ecad5511a38b3c8a6fd6a998966236592a",
+      "app/src/server/mockRecallAnalysis.js": "cce179924059b450b08f905e47bf9d599fd71030aacc2859ae0b0567be8407e9",
+      "app/src/server/multipartParser.js": "7a8263c9df24fbb6791acd91d06c6570d0f554d275fdfcc4c9d2e52e5b480280",
+      "app/src/server/playIntegrity.js": "ed17e06fe2d037b86caf477eed6dd9f5448b0f24636d0763420c16792bf9edef",
+      "app/src/server/practiceAnalysisDiagnostics.js": "792584bf240c68ed6330f42261972d039da3f511cfbdb472b381c8953cea1b26",
+      "app/src/server/qualityStore.js": "b71ab9ea6ac11123cdfea082f4a1d1b17a5a96a02c5be77bcc916b5522a9fabf",
+      "app/src/server/repertoireQuality.js": "ca394c49fcd1b08e1c16acb345dca784bb983de153603d10c314f2032835499b",
+      "app/src/server/runAccountStaging.js": "5d24c04c44d78428be1e710876f29cdec82b787f42dad2bcb031c6633b3300a3",
+      "app/src/server/runAccountVerification.js": "a92aa7bf603dc51351847d4e0ca06d4200286a80485540fedb4f4ec9aa08c376",
+      "app/src/server/runGateway.js": "176e994878a1cb84c8f20fb14648632c1bf39d8c5c0c4f7c158175e6c0aa6c26",
+      "app/src/server/serverOpenAiAdapters.js": "351a64a454288f7828fb9e7be565f7b54a216fb33506a08912fc6cf4fbadc929",
+      "app/src/server/upstreamDeadline.js": "38784836c1ae741745975c4a3dd0069685efb71dcdd34c965ad9bdf7907254f4",
+      "backup.cjs": "f564fe274f550a59a8182af2f8f3b6c9818c7b4ecfcb1d4bce0623e5f977ed7f",
+      "check.cjs": "0f7e26299128890c459ea59c5c030839fc2a6035b2816502c17b2884ff58ce20",
+      "package-lock.json": "34fcf5b414c5b634e5aa2dd1277a38eea81ca99b32ee9d3bdbf307f7b0bf3339",
+      "package.json": "91fe2bc87fbfe085c8722f5c5df905658be35a2799b347fee9a430b5c9749608",
+      "render.yaml": "9e09d954b23b6ad98583d09da595393ce734c4c7cb836a59808fc699bf4917d6"
+    },
+    "runtime": {
+      "status": "artifact_runtime_ok",
+      "node": "24.15.0",
+      "sourceRevision": "028087d0ad49d0821e64be4bd8cd5cac1a053fe9"
+    }
+  },
+  "regressionBaselineDifference": {
+    "sourceDiff": [
+      {
+        "file": "src/server/accounts/maintenanceQuiescence.ts",
+        "before": "84717f43368577316e2a41428d37dff2bc10692ed61f85e93cb1d994b659effe",
+        "after": "ec932c7f2ef87c4687b497ba038e4366cce305d0967530a356a876aa1ff37e81"
+      }
+    ],
+    "payloadDiff": [
+      {
+        "file": "app/src/server/accounts/maintenanceQuiescence.js",
+        "before": "f13f3465cc739ff4e4d4464e288578b0d83ba9a3011cdd800bba8671e18a1011",
+        "after": "a8bc8b3d7088cdff53d57c7b1dbc279a1b3c3362148f7238151b29d224ab3052"
+      }
+    ],
+    "reason": "Added revocation of previously accepted synthetic coverage when new unknown writers are disclosed. Final focused source and full chosen emitted suites rerun. All other manifested sources/payloads identical."
+  },
+  "sessions": [
+    {
+      "mode": "source",
+      "success": true,
+      "uniqueSuites": 45,
+      "passed": 791,
+      "failed": 0,
+      "missing": [],
+      "artifactId": "03cd9c36f17129c7dfbe9fbece2dfd96c23bcdb07cae938a57b693f29089d286",
+      "sourceRevision": "028087d0ad49d0821e64be4bd8cd5cac1a053fe9",
+      "evidencePath": "artifacts/task-011-source-s4LFy7/evidence.json",
+      "evidenceSha256": "ea5fc5ba9240c61288785d11c8974276ca5ea61db5592e489d0b188cbb84b035",
+      "runs": [
+        {
+          "id": 1,
+          "retryOf": null,
+          "files": [
+            "tests/server/maintenanceQuiescence.test.ts",
+            "tests/server/accountMaintenanceQuiescence.test.ts",
+            "tests/commerce/creditPacks.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:18:15.279Z",
+          "finishedAt": "2026-10-31T03:18:26.676Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/001.json",
+          "jsonSha256": "2df24095405ffc6684a27718b2085fad32c07d664c12658cad6b97c8da614505",
+          "logPath": "artifacts/task-011-source-s4LFy7/001.log",
+          "logSha256": "93b88663cd72e4dc096b8dfcf06c732671280660592f17a8ac191b6e6c1b85ce",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 2,
+          "retryOf": null,
+          "files": [
+            "tests/commerce/creditPackRecovery.test.ts",
+            "tests/accounts/accountBillingBinding.test.ts",
+            "tests/server/creditPackVerificationServer.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:18:26.679Z",
+          "finishedAt": "2026-10-31T03:18:34.033Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/002.json",
+          "jsonSha256": "45dbc6087dbc19eec6785a3bf395da040015ee22937b16f4aa2abe741822d62b",
+          "logPath": "artifacts/task-011-source-s4LFy7/002.log",
+          "logSha256": "37acc2fded26f10935bb4b2e0491f1a8da90bd5255bcb09763dd77e55e4da98d",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 3,
+          "retryOf": null,
+          "files": [
+            "tests/commerce/billingLifecycle.test.ts",
+            "tests/commerce/billingRoutes.test.ts",
+            "tests/commerce/billingAccountErasure.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:18:34.035Z",
+          "finishedAt": "2026-10-31T03:18:41.079Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/003.json",
+          "jsonSha256": "aa5c03f71df6c8ca02fba5dd3b5effde62a5ca072b74579b04ff1e0aef85278c",
+          "logPath": "artifacts/task-011-source-s4LFy7/003.log",
+          "logSha256": "88a622e0029b4e1a6764cbb5044d8729492c2c58de59d7ce060a86861e754286",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 4,
+          "retryOf": null,
+          "files": [
+            "tests/commerce/allowanceLedger.test.ts",
+            "tests/commerce/accountBillingIntegration.test.ts",
+            "tests/commerce/subscriptionService.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:18:41.080Z",
+          "finishedAt": "2026-10-31T03:18:46.743Z",
+          "exit": 3221226505,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": null,
+          "jsonSha256": null,
+          "logPath": "artifacts/task-011-source-s4LFy7/004.log",
+          "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 5,
+          "retryOf": 4,
+          "files": [
+            "tests/commerce/allowanceLedger.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:18:46.743Z",
+          "finishedAt": "2026-10-31T03:18:53.098Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/005.json",
+          "jsonSha256": "13bb0d8d1f4f43876372e13f0a21981580cf041b6900404b0b56cccd9fc2aefd",
+          "logPath": "artifacts/task-011-source-s4LFy7/005.log",
+          "logSha256": "64589b100dc677d868ce6b2c4d4e4c47ddb1124aeb8c4e4640b0bd91469e7355",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 6,
+          "retryOf": 4,
+          "files": [
+            "tests/commerce/accountBillingIntegration.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:18:53.099Z",
+          "finishedAt": "2026-10-31T03:19:07.389Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/006.json",
+          "jsonSha256": "f0aedde42566a16985f0e4a15b9495e369235ad39dd05a1b64d166d207e24f5d",
+          "logPath": "artifacts/task-011-source-s4LFy7/006.log",
+          "logSha256": "387992772957fde7935d9f26c4af34b3c2866962f1df42d44e0aa96bfabb1c45",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 7,
+          "retryOf": 4,
+          "files": [
+            "tests/commerce/subscriptionService.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:19:07.390Z",
+          "finishedAt": "2026-10-31T03:19:31.292Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/007.json",
+          "jsonSha256": "7bb73012f10d8bc447d24ff65a446cd882a225767368f7f57c46a92331a3c002",
+          "logPath": "artifacts/task-011-source-s4LFy7/007.log",
+          "logSha256": "69f567e4b5fe588e27f2f56f299eef16216b5b2c13c9a0d4e1be5a8be6a279ce",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 8,
+          "retryOf": null,
+          "files": [
+            "tests/commerce/subscriptionSales.test.ts",
+            "tests/commerce/subscriptionLifecycleComposition.test.ts",
+            "tests/commerce/statutoryRetention.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:19:31.293Z",
+          "finishedAt": "2026-10-31T03:19:46.501Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/008.json",
+          "jsonSha256": "4c01a31d56deac9d4bceaec717502d2213c5e06ff6b9ea88abd2f368e5a98acb",
+          "logPath": "artifacts/task-011-source-s4LFy7/008.log",
+          "logSha256": "c273e933829f5843658e7b68e7c1704dfc952334cdbd5aaf9b3e5844b4d9abcd",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 9,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/accountAiResults.test.ts",
+            "tests/accounts/accountAiSettlements.test.ts",
+            "tests/accounts/accountAiSettlementGateway.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:19:46.527Z",
+          "finishedAt": "2026-10-31T03:20:17.303Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/009.json",
+          "jsonSha256": "76ae00acba349af677905fa4406bb7a95830562c807d6d64bbc0571699d28ea2",
+          "logPath": "artifacts/task-011-source-s4LFy7/009.log",
+          "logSha256": "91cc58807f581093a42d76c4fc571a82a7e668f822cd63a19420faacbc247038",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 10,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/accountAiGateway.test.ts",
+            "tests/server/accountAiReconciliationCli.test.ts",
+            "tests/accounts/accountDeletion.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:20:17.305Z",
+          "finishedAt": "2026-10-31T03:20:42.020Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/010.json",
+          "jsonSha256": "e9c551b17f0f766ad9d10d93df82ee0fbc0f067d36e091dbba5d87033a7b5119",
+          "logPath": "artifacts/task-011-source-s4LFy7/010.log",
+          "logSha256": "ebc684f516d4734cfce86cbf468dffaa219e0cb2c22e2881bf92f81b731b2b04",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 11,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/accountDeletionInventories.test.ts",
+            "tests/accounts/accountDeletionEvidence.test.ts",
+            "tests/accounts/accountRetention.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:20:42.022Z",
+          "finishedAt": "2026-10-31T03:21:02.407Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/011.json",
+          "jsonSha256": "f294b0782d747d26b81bcc51d252853041b891b6b3be50541da7ba0d9bcf08f3",
+          "logPath": "artifacts/task-011-source-s4LFy7/011.log",
+          "logSha256": "cae0161127653b33236b66118678fff96650689b655f7b9f69053c6d711bc8e5",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 12,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/serverSnapshot.test.ts",
+            "tests/accounts/serverSnapshotMoney.test.ts",
+            "tests/accounts/serverSnapshotKeys.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:21:02.408Z",
+          "finishedAt": "2026-10-31T03:23:08.280Z",
+          "exit": 1,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/012.json",
+          "jsonSha256": "0ad1245acc59a71cadba4a5f46bb6e31f42e94d6b1c016dca11058c1a5e01736",
+          "logPath": "artifacts/task-011-source-s4LFy7/012.log",
+          "logSha256": "9b5bb96c5a166e9768a02d2ab4c15683dd1b8317f4ad0750915b5b1b102fbce3",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 13,
+          "retryOf": 12,
+          "files": [
+            "tests/accounts/serverSnapshot.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:23:08.282Z",
+          "finishedAt": "2026-10-31T03:24:01.090Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/013.json",
+          "jsonSha256": "540c2e2470be336bd7badc88b20f0305d580d7d27b3b264a52ad1cfd6873b42d",
+          "logPath": "artifacts/task-011-source-s4LFy7/013.log",
+          "logSha256": "4e947468be724bce23351b1d3ac2cd578f6dd1a183380ae01832f8acfc718e00",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 14,
+          "retryOf": 12,
+          "files": [
+            "tests/accounts/serverSnapshotMoney.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:24:01.091Z",
+          "finishedAt": "2026-10-31T03:24:12.001Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/014.json",
+          "jsonSha256": "6948b69b90e51b2301fe4d251b0afed9ac764b038566a0008826311b2ef39440",
+          "logPath": "artifacts/task-011-source-s4LFy7/014.log",
+          "logSha256": "3b99c1ce0a1db7f47bd377e7cf98027dfb5106cd3d9cc1e6f78ce36a8e4575c8",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 15,
+          "retryOf": 12,
+          "files": [
+            "tests/accounts/serverSnapshotKeys.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:24:12.003Z",
+          "finishedAt": "2026-10-31T03:24:20.936Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/015.json",
+          "jsonSha256": "b3d7534e65a557b2456118945bb381935f73ce6f5a45adf4f6bc97873a467506",
+          "logPath": "artifacts/task-011-source-s4LFy7/015.log",
+          "logSha256": "27f189f2b019a2ce2b6ef235b97ae365bc2b5319a4019342a7060f76291d7934",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 16,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/serverSnapshotProcess.test.ts",
+            "tests/server/task010MigrationRehearsal.test.ts",
+            "tests/accounts/serverAccountStore.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:24:20.938Z",
+          "finishedAt": "2026-10-31T03:24:32.706Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/016.json",
+          "jsonSha256": "d9f57f54b0e6698f039cfaf272be0c9ee379b3a59dfcd6b535a1ef50f35680e1",
+          "logPath": "artifacts/task-011-source-s4LFy7/016.log",
+          "logSha256": "29d005376ad55f29c2b62445b0eef52115a96e4eae483bbb51ff8a1665bdc3a9",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 17,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/serverAccountExchange.test.ts",
+            "tests/accounts/accountIntegration.test.ts",
+            "tests/accounts/accountServiceParticipation.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:24:32.707Z",
+          "finishedAt": "2026-10-31T03:24:45.375Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/017.json",
+          "jsonSha256": "dbb04ee239c92fb5b10a3e4d2cd3f080b6cd88a58bc1e4149b8212d2b9d859b2",
+          "logPath": "artifacts/task-011-source-s4LFy7/017.log",
+          "logSha256": "299e155953e2117d4d6645ca59d1b8e7551e24b96806b343af1577be831331f0",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 18,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/accountAgePolicy.test.ts",
+            "tests/commerce/playPublisher.test.ts",
+            "tests/server/betaGateway.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:24:45.377Z",
+          "finishedAt": "2026-10-31T03:24:51.629Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/018.json",
+          "jsonSha256": "835a7338b410fa69e1a44f66655601f11029ff87be2c66296e9adf81485d47f1",
+          "logPath": "artifacts/task-011-source-s4LFy7/018.log",
+          "logSha256": "ca8bebd4356be017fb488f2dfc7b1b1d3f416010325e45b32b026818ef9818e6",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 19,
+          "retryOf": null,
+          "files": [
+            "tests/server/betaActivation.test.ts",
+            "tests/server/playIntegrityBootstrap.test.ts",
+            "tests/server/accountCanaryRuntime.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:24:51.630Z",
+          "finishedAt": "2026-10-31T03:24:57.335Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/019.json",
+          "jsonSha256": "5e891dbf61260e5371a99a6db086e45d2af0ff66bb7aa887aebfa7186c264c58",
+          "logPath": "artifacts/task-011-source-s4LFy7/019.log",
+          "logSha256": "4f7b9cb3bf47f9a4d2f1678f1ebe70692f3b9535968ac800807c3cd2dca33f9b",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 20,
+          "retryOf": null,
+          "files": [
+            "tests/server/freeOnlyStagingRuntime.test.ts",
+            "tests/server/operationsStore.test.ts",
+            "tests/server/openAiCosts.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:24:57.339Z",
+          "finishedAt": "2026-10-31T03:25:02.129Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/020.json",
+          "jsonSha256": "7046f18cbd22599bfa308d548c86649a28aa16fd0cdb44dbeb423e245b4c07e8",
+          "logPath": "artifacts/task-011-source-s4LFy7/020.log",
+          "logSha256": "41544c831a57efbf4fbe4c43924b395cabb486d9db5797b3eede4dffe1b0e3b9",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        },
+        {
+          "id": 21,
+          "retryOf": null,
+          "files": [
+            "tests/server/gatewayDeployment.test.ts",
+            "tests/server/accountVerificationSecrets.test.ts",
+            "tests/server/accountVerificationRuntime.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:25:02.130Z",
+          "finishedAt": "2026-10-31T03:25:19.382Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-source-s4LFy7/021.json",
+          "jsonSha256": "ef654406bb2f91e96de85a2a351a917f487b33a20e426f9f8e261f61cb0795bb",
+          "logPath": "artifacts/task-011-source-s4LFy7/021.log",
+          "logSha256": "42138eedc853a10e48fd2b3e910426f90ee103ec10ec01d9bbc870c23c5aa796",
+          "commandTemplate": "node node_modules/jest/bin/jest.js --config <run>/jest.json --runInBand --runTestsByPath <files> --json --outputFile=<run>.json (Jest default testTimeout=5000)",
+          "importsCount": 0
+        }
+      ],
+      "suites": [
+        {
+          "file": "tests/server/accountMaintenanceQuiescence.test.ts",
+          "run": 1,
+          "status": "passed",
+          "passed": 15,
+          "failed": 0,
+          "tests": [
+            {
+              "name": "unattested server cannot label idle HTTP and timers as a complete local writer set",
+              "status": "passed"
+            },
+            {
+              "name": "RTDN Publisher pending holds drain through grant, consume and final recovery commit; refused notifications get retryable 503",
+              "status": "passed"
+            },
+            {
+              "name": "in-flight RTDN failure commits durable retry before drain completes and redelivery grants exactly once",
+              "status": "passed"
+            },
+            {
+              "name": "listening consume retry is tracked past external success until its SQLite consume and recovery records commit",
+              "status": "passed"
+            },
+            {
+              "name": "AI final work stays admitted through provider, retained result and final ledger commit while new AI is refused",
+              "status": "passed"
+            },
+            {
+              "name": "AI timeout response does not make an unresolved provider Promise idle or manufacture a completed receipt",
+              "status": "passed"
+            },
+            {
+              "name": "readiness false alone still permits expiry writes in unchanged production defaults",
+              "status": "passed"
+            },
+            {
+              "name": "fenced TTL and GET lazy billing writes are refused; resume preserves the original writer behavior",
+              "status": "passed"
+            },
+            {
+              "name": "drain requested inside synchronous TTL cleanup cannot report quiesced before that cleanup commits",
+              "status": "passed"
+            },
+            {
+              "name": "periodic AI settlement holds drain across the ledger commit and the separate result-journal commit",
+              "status": "passed"
+            },
+            {
+              "name": "HTTP client cancellation cannot discharge outstanding RTDN provider work before its final retry write",
+              "status": "passed"
+            },
+            {
+              "name": "server close invalidates drain with consume outstanding; a new server resumes the durable retry without another grant",
+              "status": "passed"
+            },
+            {
+              "name": "cancelled account exchange retains the late verifier catch and failExchange transaction in its writer scope",
+              "status": "passed"
+            },
+            {
+              "name": "cancelled billing verification retains late consume persistence and cannot create a second grant or response",
+              "status": "passed"
+            },
+            {
+              "name": "timed-out admin GET retains asynchronous cost cache save after the HTTP response and through drain",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "tests/server/maintenanceQuiescence.test.ts",
+          "run": 1,
+          "status": "passed",
+          "passed": 45,
+          "failed": 0,
+          "tests": [
+            {
+              "name": "local maintenance state and lease ownership idle explicitly synthetic world drains, resumes, and never grants production permission",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership drain closes admission immediately and waits for the last idempotent finish",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership duplicate pending and completed drain requests reject without stealing the owner",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership duplicate resume, forged owner, cloned lease, and stale generation cannot reopen admission",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership a lease from a different process-instance tracker is rejected even at the same generation",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner undefined fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner null fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner \"\" fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner 42 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 0 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout -1 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout NaN fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout Infinity fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 0.5 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 2147483648 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only the constructor alone cannot declare an empty world fully drained",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only binding even all known surfaces does not attest completeness",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only a forged capability cannot declare coverage",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"wrongOwner\": true}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"unknown\": true}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only binding is unique and snapshot arrays cannot mutate its actual scope",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only unknown runtime surface text is never echoed to structured events",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race a losing provider promise remains counted until its final continuation commits",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race a still-live child can start a nested continuation after its HTTP parent finishes",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race children increment before work starts and do not expose premature finish",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race finished parent refuses new work before the thunk can run",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race sync throw and promise rejection close only the child reference and retain original causes",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race synchronous and async wrappers retain reference accounting through exceptions",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race accidental promise from a synchronous scope fails closed and retains its reference",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle timeout keeps admission closed and outstanding work visible after provider settlement",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle elapsed timeout wins over a delayed timer callback on the final synchronous commit",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (true)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (false)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle admitted continuation after a failed drain remains tracked without reopening admission",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle server close rejects drain, retains residual work, and prohibits new child dispatch",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close invalidates a completed lease permanently",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle diagnostic failure cannot break accounting or log arbitrary owners/errors",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during RESUMING observation never reopens a stopped server",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: false)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: true)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle reentrant close from the admission observer prevents callback dispatch",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle reentrant close during child admission prevents the child thunk from running",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "tests/commerce/creditPacks.test.ts",
+          "run": 1,
+          "status": "passed",
+          "passed": 31,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/creditPackRecovery.test.ts",
+          "run": 2,
+          "status": "passed",
+          "passed": 35,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/creditPackVerificationServer.test.ts",
+          "run": 2,
+          "status": "passed",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountBillingBinding.test.ts",
+          "run": 2,
+          "status": "passed",
+          "passed": 5,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/billingAccountErasure.test.ts",
+          "run": 3,
+          "status": "passed",
+          "passed": 24,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/billingLifecycle.test.ts",
+          "run": 3,
+          "status": "passed",
+          "passed": 21,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/billingRoutes.test.ts",
+          "run": 3,
+          "status": "passed",
+          "passed": 12,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/allowanceLedger.test.ts",
+          "run": 5,
+          "status": "passed",
+          "passed": 21,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/accountBillingIntegration.test.ts",
+          "run": 6,
+          "status": "passed",
+          "passed": 10,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/subscriptionService.test.ts",
+          "run": 7,
+          "status": "passed",
+          "passed": 33,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/subscriptionLifecycleComposition.test.ts",
+          "run": 8,
+          "status": "passed",
+          "passed": 3,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/statutoryRetention.test.ts",
+          "run": 8,
+          "status": "passed",
+          "passed": 13,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/subscriptionSales.test.ts",
+          "run": 8,
+          "status": "passed",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountAiSettlementGateway.test.ts",
+          "run": 9,
+          "status": "passed",
+          "passed": 14,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountAiSettlements.test.ts",
+          "run": 9,
+          "status": "passed",
+          "passed": 28,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountAiResults.test.ts",
+          "run": 9,
+          "status": "passed",
+          "passed": 3,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountDeletion.test.ts",
+          "run": 10,
+          "status": "passed",
+          "passed": 38,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountAiGateway.test.ts",
+          "run": 10,
+          "status": "passed",
+          "passed": 22,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/accountAiReconciliationCli.test.ts",
+          "run": 10,
+          "status": "passed",
+          "passed": 7,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountDeletionEvidence.test.ts",
+          "run": 11,
+          "status": "passed",
+          "passed": 27,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountDeletionInventories.test.ts",
+          "run": 11,
+          "status": "passed",
+          "passed": 12,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountRetention.test.ts",
+          "run": 11,
+          "status": "passed",
+          "passed": 9,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/serverSnapshot.test.ts",
+          "run": 13,
+          "status": "passed",
+          "passed": 31,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/serverSnapshotMoney.test.ts",
+          "run": 14,
+          "status": "passed",
+          "passed": 16,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/serverSnapshotKeys.test.ts",
+          "run": 15,
+          "status": "passed",
+          "passed": 14,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/serverAccountStore.test.ts",
+          "run": 16,
+          "status": "passed",
+          "passed": 51,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/task010MigrationRehearsal.test.ts",
+          "run": 16,
+          "status": "passed",
+          "passed": 6,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/serverSnapshotProcess.test.ts",
+          "run": 16,
+          "status": "passed",
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountIntegration.test.ts",
+          "run": 17,
+          "status": "passed",
+          "passed": 41,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/serverAccountExchange.test.ts",
+          "run": 17,
+          "status": "passed",
+          "passed": 15,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountServiceParticipation.test.ts",
+          "run": 17,
+          "status": "passed",
+          "passed": 3,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/betaGateway.test.ts",
+          "run": 18,
+          "status": "passed",
+          "passed": 17,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountAgePolicy.test.ts",
+          "run": 18,
+          "status": "passed",
+          "passed": 11,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/playPublisher.test.ts",
+          "run": 18,
+          "status": "passed",
+          "passed": 36,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/playIntegrityBootstrap.test.ts",
+          "run": 19,
+          "status": "passed",
+          "passed": 13,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/betaActivation.test.ts",
+          "run": 19,
+          "status": "passed",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/accountCanaryRuntime.test.ts",
+          "run": 19,
+          "status": "passed",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/openAiCosts.test.ts",
+          "run": 20,
+          "status": "passed",
+          "passed": 19,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/operationsStore.test.ts",
+          "run": 20,
+          "status": "passed",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/freeOnlyStagingRuntime.test.ts",
+          "run": 20,
+          "status": "passed",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/accountVerificationRuntime.test.ts",
+          "run": 21,
+          "status": "passed",
+          "passed": 11,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/accountVerificationSecrets.test.ts",
+          "run": 21,
+          "status": "passed",
+          "passed": 48,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/gatewayDeployment.test.ts",
+          "run": 21,
+          "status": "passed",
+          "passed": 6,
+          "failed": 0
+        }
+      ],
+      "imports": []
+    },
+    {
+      "mode": "focused",
+      "success": true,
+      "uniqueSuites": 2,
+      "passed": 64,
+      "failed": 0,
+      "missing": [],
+      "artifactId": "07df3e1e7789ea8ed3846761473b70f5f2c253c669e6be1757496b5bdca37f6f",
+      "sourceRevision": "028087d0ad49d0821e64be4bd8cd5cac1a053fe9",
+      "evidencePath": "artifacts/task-011-focused-Gstkjw/evidence.json",
+      "evidenceSha256": "4df3f10d5443e8095e4f68f4d33278f6ce491cee6801afe1980e70ce9e9c7396",
+      "runs": [
+        {
+          "id": 1,
+          "retryOf": null,
+          "files": [
+            "tests/server/maintenanceQuiescence.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:26:36.136Z",
+          "finishedAt": "2026-10-31T03:26:40.341Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-focused-Gstkjw/001.json",
+          "jsonSha256": "f368a3bccb1bb22516fe462cb319426eb10c5f9b2c22fec26a91200006802026",
+          "logPath": "artifacts/task-011-focused-Gstkjw/001.log",
+          "logSha256": "37c2d18d2433803cfa26fcb81763a88c06bd9c9dc3b4d7d36652e6a99c228757",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-focused-Gstkjw/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/server/maintenanceQuiescence.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-focused-Gstkjw/001.json"
+          ],
+          "importsCount": 0
+        },
+        {
+          "id": 2,
+          "retryOf": null,
+          "files": [
+            "tests/server/accountMaintenanceQuiescence.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:26:40.344Z",
+          "finishedAt": "2026-10-31T03:26:49.073Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-focused-Gstkjw/002.json",
+          "jsonSha256": "a99538d4d59476aff37729bc2769bd6c12fc50a0e4fbfc1d8c82daffcdd00c49",
+          "logPath": "artifacts/task-011-focused-Gstkjw/002.log",
+          "logSha256": "7c0f376dcd8667fb7b62c079ef9892a70b63dc6193dddc302f6175454dee65f3",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-focused-Gstkjw/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/server/accountMaintenanceQuiescence.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-focused-Gstkjw/002.json"
+          ],
+          "importsCount": 0
+        }
+      ],
+      "suites": [
+        {
+          "file": "tests/server/maintenanceQuiescence.test.ts",
+          "run": 1,
+          "status": "passed",
+          "passed": 49,
+          "failed": 0,
+          "tests": [
+            {
+              "name": "local maintenance state and lease ownership idle explicitly synthetic world drains, resumes, and never grants production permission",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership drain closes admission immediately and waits for the last idempotent finish",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership duplicate pending and completed drain requests reject without stealing the owner",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership duplicate resume, forged owner, cloned lease, and stale generation cannot reopen admission",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership a lease from a different process-instance tracker is rejected even at the same generation",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner undefined fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner null fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner \"\" fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner 42 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 0 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout -1 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout NaN fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout Infinity fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 0.5 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 2147483648 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only the constructor alone cannot declare an empty world fully drained",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only binding even all known surfaces does not attest completeness",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only a forged capability cannot declare coverage",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"wrongOwner\": true}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"unknown\": true}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only binding is unique and snapshot arrays cannot mutate its actual scope",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only unknown runtime surface text is never echoed to structured events",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in ACTIVE",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in DRAINING",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in QUIESCED",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only malformed unknown-writer disclosure also revokes an existing approval",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race a losing provider promise remains counted until its final continuation commits",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race a still-live child can start a nested continuation after its HTTP parent finishes",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race children increment before work starts and do not expose premature finish",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race finished parent refuses new work before the thunk can run",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race sync throw and promise rejection close only the child reference and retain original causes",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race synchronous and async wrappers retain reference accounting through exceptions",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race accidental promise from a synchronous scope fails closed and retains its reference",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle timeout keeps admission closed and outstanding work visible after provider settlement",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle elapsed timeout wins over a delayed timer callback on the final synchronous commit",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (true)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (false)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle admitted continuation after a failed drain remains tracked without reopening admission",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle server close rejects drain, retains residual work, and prohibits new child dispatch",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close invalidates a completed lease permanently",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle diagnostic failure cannot break accounting or log arbitrary owners/errors",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during RESUMING observation never reopens a stopped server",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: false)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: true)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle reentrant close from the admission observer prevents callback dispatch",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle reentrant close during child admission prevents the child thunk from running",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "tests/server/accountMaintenanceQuiescence.test.ts",
+          "run": 2,
+          "status": "passed",
+          "passed": 15,
+          "failed": 0,
+          "tests": [
+            {
+              "name": "unattested server cannot label idle HTTP and timers as a complete local writer set",
+              "status": "passed"
+            },
+            {
+              "name": "RTDN Publisher pending holds drain through grant, consume and final recovery commit; refused notifications get retryable 503",
+              "status": "passed"
+            },
+            {
+              "name": "in-flight RTDN failure commits durable retry before drain completes and redelivery grants exactly once",
+              "status": "passed"
+            },
+            {
+              "name": "listening consume retry is tracked past external success until its SQLite consume and recovery records commit",
+              "status": "passed"
+            },
+            {
+              "name": "AI final work stays admitted through provider, retained result and final ledger commit while new AI is refused",
+              "status": "passed"
+            },
+            {
+              "name": "AI timeout response does not make an unresolved provider Promise idle or manufacture a completed receipt",
+              "status": "passed"
+            },
+            {
+              "name": "readiness false alone still permits expiry writes in unchanged production defaults",
+              "status": "passed"
+            },
+            {
+              "name": "fenced TTL and GET lazy billing writes are refused; resume preserves the original writer behavior",
+              "status": "passed"
+            },
+            {
+              "name": "drain requested inside synchronous TTL cleanup cannot report quiesced before that cleanup commits",
+              "status": "passed"
+            },
+            {
+              "name": "periodic AI settlement holds drain across the ledger commit and the separate result-journal commit",
+              "status": "passed"
+            },
+            {
+              "name": "HTTP client cancellation cannot discharge outstanding RTDN provider work before its final retry write",
+              "status": "passed"
+            },
+            {
+              "name": "server close invalidates drain with consume outstanding; a new server resumes the durable retry without another grant",
+              "status": "passed"
+            },
+            {
+              "name": "cancelled account exchange retains the late verifier catch and failExchange transaction in its writer scope",
+              "status": "passed"
+            },
+            {
+              "name": "cancelled billing verification retains late consume persistence and cannot create a second grant or response",
+              "status": "passed"
+            },
+            {
+              "name": "timed-out admin GET retains asynchronous cost cache save after the HTTP response and through drain",
+              "status": "passed"
+            }
+          ]
+        }
+      ],
+      "imports": []
+    },
+    {
+      "mode": "emitted",
+      "success": true,
+      "uniqueSuites": 14,
+      "passed": 340,
+      "failed": 0,
+      "missing": [],
+      "artifactId": "07df3e1e7789ea8ed3846761473b70f5f2c253c669e6be1757496b5bdca37f6f",
+      "sourceRevision": "028087d0ad49d0821e64be4bd8cd5cac1a053fe9",
+      "evidencePath": "artifacts/task-011-emitted-hivWXK/evidence.json",
+      "evidenceSha256": "f8c503a8a44021e4dfa12d3eb832e0d134cf8d42cbee29e40b1cf1c84f48300b",
+      "runs": [
+        {
+          "id": 1,
+          "retryOf": null,
+          "files": [
+            "tests/server/maintenanceQuiescence.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:30:06.767Z",
+          "finishedAt": "2026-10-31T03:30:10.707Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/001.json",
+          "jsonSha256": "df55fc881c054abb1fbfa3fec8b2762fbc42c412aab13a8fa6dd9c90e3a6c104",
+          "logPath": "artifacts/task-011-emitted-hivWXK/001.log",
+          "logSha256": "bfd9a67ea49b9871dadcf9500862bbcc3cc36f04604f611dfc691e549745a62a",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/server/maintenanceQuiescence.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/001.json"
+          ],
+          "importsCount": 1
+        },
+        {
+          "id": 2,
+          "retryOf": null,
+          "files": [
+            "tests/server/accountMaintenanceQuiescence.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:30:10.709Z",
+          "finishedAt": "2026-10-31T03:30:17.841Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/002.json",
+          "jsonSha256": "fbc6f2ec851af8b30e657351461b65537df5e5b5a4d152b2fc8b02dbd1f19fd4",
+          "logPath": "artifacts/task-011-emitted-hivWXK/002.log",
+          "logSha256": "ea5f8ccf2bb12c01e72267dd8e38b581f0c9361afd65d158abfa0f9472843bf8",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/server/accountMaintenanceQuiescence.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/002.json"
+          ],
+          "importsCount": 49
+        },
+        {
+          "id": 3,
+          "retryOf": null,
+          "files": [
+            "tests/commerce/creditPackRecovery.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:30:17.842Z",
+          "finishedAt": "2026-10-31T03:30:25.121Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/003.json",
+          "jsonSha256": "07b580b96b1d4296e0e37a8b8a63c1dce02fd9f8a26bf5180b07935d5dc8d4b0",
+          "logPath": "artifacts/task-011-emitted-hivWXK/003.log",
+          "logSha256": "e4a040534263b40987bed956ad737335d244424cbbe86f7ed99517773e183197",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/commerce/creditPackRecovery.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/003.json"
+          ],
+          "importsCount": 9
+        },
+        {
+          "id": 4,
+          "retryOf": null,
+          "files": [
+            "tests/commerce/billingLifecycle.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:30:25.123Z",
+          "finishedAt": "2026-10-31T03:30:33.512Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/004.json",
+          "jsonSha256": "10ffaccc6c144b766b5b1687cac340eb61408416dac3bfcc988c26272fd03224",
+          "logPath": "artifacts/task-011-emitted-hivWXK/004.log",
+          "logSha256": "89b8c0bcc491cdba0886a34317248ddde928fe340f8c60d80e867f2b9370e3d9",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/commerce/billingLifecycle.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/004.json"
+          ],
+          "importsCount": 30
+        },
+        {
+          "id": 5,
+          "retryOf": null,
+          "files": [
+            "tests/server/creditPackVerificationServer.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:30:33.514Z",
+          "finishedAt": "2026-10-31T03:30:39.214Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/005.json",
+          "jsonSha256": "82d97bfa4b9908603ae953965569d0be184bad5365d8878604bcab3026215dac",
+          "logPath": "artifacts/task-011-emitted-hivWXK/005.log",
+          "logSha256": "e186c43e97331963e61c63b71a0d6429be317534341779b4fd378e2473807a3e",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/server/creditPackVerificationServer.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/005.json"
+          ],
+          "importsCount": 39
+        },
+        {
+          "id": 6,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/accountAiSettlementGateway.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:30:39.216Z",
+          "finishedAt": "2026-10-31T03:30:56.975Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/006.json",
+          "jsonSha256": "7fb4ee58de82606763095f0326997496559411a9ac4808ed6df9b9e8a87fdf81",
+          "logPath": "artifacts/task-011-emitted-hivWXK/006.log",
+          "logSha256": "e68e7af76e3125092847640edb27ebce278a10bcbd86bf5b3a9b967cd94aa4b9",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/accounts/accountAiSettlementGateway.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/006.json"
+          ],
+          "importsCount": 48
+        },
+        {
+          "id": 7,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/accountAiSettlements.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:30:56.976Z",
+          "finishedAt": "2026-10-31T03:31:03.056Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/007.json",
+          "jsonSha256": "e9d49cef56c7688bd5dbfa012d083667d31e66a5fb5706493998d917eac631f9",
+          "logPath": "artifacts/task-011-emitted-hivWXK/007.log",
+          "logSha256": "439cdd3135e9678667bd56d2882c27ca69d146e4fd7e905e999b0ac05527b04f",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/accounts/accountAiSettlements.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/007.json"
+          ],
+          "importsCount": 2
+        },
+        {
+          "id": 8,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/accountDeletion.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:31:03.057Z",
+          "finishedAt": "2026-10-31T03:31:25.082Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/008.json",
+          "jsonSha256": "b03e4357643ee2e5c06053c879a647b7e21110be7bead5212262785434ecff6b",
+          "logPath": "artifacts/task-011-emitted-hivWXK/008.log",
+          "logSha256": "5c61c1923a655437351e0d0e9614498a5ecab75bb46041ecc3327fb8b8af4f6c",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/accounts/accountDeletion.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/008.json"
+          ],
+          "importsCount": 41
+        },
+        {
+          "id": 9,
+          "retryOf": null,
+          "files": [
+            "tests/server/accountVerificationRuntime.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:31:25.084Z",
+          "finishedAt": "2026-10-31T03:31:29.535Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/009.json",
+          "jsonSha256": "8549dae5a19dce51638b727989945569cb8873535252b1b87d71431d8b2f898e",
+          "logPath": "artifacts/task-011-emitted-hivWXK/009.log",
+          "logSha256": "c83da2337a0e62e3cf6ddb37ab451564183e816fb7aff4f7627609fa9c91bd8a",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/server/accountVerificationRuntime.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/009.json"
+          ],
+          "importsCount": 53
+        },
+        {
+          "id": 10,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/serverSnapshot.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:31:29.537Z",
+          "finishedAt": "2026-10-31T03:31:51.952Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/010.json",
+          "jsonSha256": "35d55b3f9df645b443551ed11dce2528f64b6193e49aa1eb1404e061c6918cfa",
+          "logPath": "artifacts/task-011-emitted-hivWXK/010.log",
+          "logSha256": "e29e420343b893208534ae9678c373285a9f46ad40f18cd5162d999b9df1bbce",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/accounts/serverSnapshot.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/010.json"
+          ],
+          "importsCount": 21
+        },
+        {
+          "id": 11,
+          "retryOf": null,
+          "files": [
+            "tests/accounts/accountIntegration.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:31:51.954Z",
+          "finishedAt": "2026-10-31T03:32:02.886Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/011.json",
+          "jsonSha256": "3729033c006e93e499a2105c81c61163878d566ad2bbff6cec4f6b57bd41251a",
+          "logPath": "artifacts/task-011-emitted-hivWXK/011.log",
+          "logSha256": "3f956cb1513536e0ba6e6217b119efd1c2773ab7bcc0777d55d37b01250acad3",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/accounts/accountIntegration.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/011.json"
+          ],
+          "importsCount": 12
+        },
+        {
+          "id": 12,
+          "retryOf": null,
+          "files": [
+            "tests/server/operationsStore.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:32:02.890Z",
+          "finishedAt": "2026-10-31T03:32:06.703Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/012.json",
+          "jsonSha256": "3d82bcd87a0595aa1581a1f09668262d45e6ed1328b6328091debdb2948bbdc3",
+          "logPath": "artifacts/task-011-emitted-hivWXK/012.log",
+          "logSha256": "33d397461479b68df6c414bbf44b37e102db28194b03d87252a62cc094a73a0f",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/server/operationsStore.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/012.json"
+          ],
+          "importsCount": 3
+        },
+        {
+          "id": 13,
+          "retryOf": null,
+          "files": [
+            "tests/server/playIntegrityBootstrap.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:32:06.704Z",
+          "finishedAt": "2026-10-31T03:32:11.199Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/013.json",
+          "jsonSha256": "3ef6bf62863569cb3714cb50aa376b950cd7b66bcd2a25becde22dd9ae188e41",
+          "logPath": "artifacts/task-011-emitted-hivWXK/013.log",
+          "logSha256": "b8bfa611df08da9b411281685e875afe38edb548015b22840d38b99521ed5b31",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/server/playIntegrityBootstrap.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/013.json"
+          ],
+          "importsCount": 27
+        },
+        {
+          "id": 14,
+          "retryOf": null,
+          "files": [
+            "tests/commerce/playPublisher.test.ts"
+          ],
+          "startedAt": "2026-10-31T03:32:11.200Z",
+          "finishedAt": "2026-10-31T03:32:15.072Z",
+          "exit": 0,
+          "signal": null,
+          "errorCode": null,
+          "jsonPath": "artifacts/task-011-emitted-hivWXK/014.json",
+          "jsonSha256": "3fee725e21edb628e0db475d4f18e04edbe7da6d401da3a40ee2d00d78421450",
+          "logPath": "artifacts/task-011-emitted-hivWXK/014.log",
+          "logSha256": "748a42cac93bc942b7d30be5d27c1846e568fbeae4f2fbc73ab109072bb31d87",
+          "command": [
+            "node",
+            "node_modules/jest/bin/jest.js",
+            "--config",
+            "<repo>/artifacts/task-011-emitted-hivWXK/jest.json",
+            "--runInBand",
+            "--testTimeout=30000",
+            "--runTestsByPath",
+            "tests/commerce/playPublisher.test.ts",
+            "--json",
+            "--outputFile=<repo>/artifacts/task-011-emitted-hivWXK/014.json"
+          ],
+          "importsCount": 2
+        }
+      ],
+      "suites": [
+        {
+          "file": "tests/server/maintenanceQuiescence.test.ts",
+          "run": 1,
+          "status": "passed",
+          "passed": 49,
+          "failed": 0,
+          "tests": [
+            {
+              "name": "local maintenance state and lease ownership idle explicitly synthetic world drains, resumes, and never grants production permission",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership drain closes admission immediately and waits for the last idempotent finish",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership duplicate pending and completed drain requests reject without stealing the owner",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership duplicate resume, forged owner, cloned lease, and stale generation cannot reopen admission",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership a lease from a different process-instance tracker is rejected even at the same generation",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner undefined fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner null fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner \"\" fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner 42 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 0 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout -1 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout NaN fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout Infinity fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 0.5 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 2147483648 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only the constructor alone cannot declare an empty world fully drained",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only binding even all known surfaces does not attest completeness",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only a forged capability cannot declare coverage",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"wrongOwner\": true}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"unknown\": true}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only binding is unique and snapshot arrays cannot mutate its actual scope",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only unknown runtime surface text is never echoed to structured events",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in ACTIVE",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in DRAINING",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in QUIESCED",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only malformed unknown-writer disclosure also revokes an existing approval",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race a losing provider promise remains counted until its final continuation commits",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race a still-live child can start a nested continuation after its HTTP parent finishes",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race children increment before work starts and do not expose premature finish",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race finished parent refuses new work before the thunk can run",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race sync throw and promise rejection close only the child reference and retain original causes",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race synchronous and async wrappers retain reference accounting through exceptions",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race accidental promise from a synchronous scope fails closed and retains its reference",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle timeout keeps admission closed and outstanding work visible after provider settlement",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle elapsed timeout wins over a delayed timer callback on the final synchronous commit",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (true)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (false)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle admitted continuation after a failed drain remains tracked without reopening admission",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle server close rejects drain, retains residual work, and prohibits new child dispatch",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close invalidates a completed lease permanently",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle diagnostic failure cannot break accounting or log arbitrary owners/errors",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during RESUMING observation never reopens a stopped server",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: false)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: true)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle reentrant close from the admission observer prevents callback dispatch",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle reentrant close during child admission prevents the child thunk from running",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "tests/server/accountMaintenanceQuiescence.test.ts",
+          "run": 2,
+          "status": "passed",
+          "passed": 15,
+          "failed": 0,
+          "tests": [
+            {
+              "name": "unattested server cannot label idle HTTP and timers as a complete local writer set",
+              "status": "passed"
+            },
+            {
+              "name": "RTDN Publisher pending holds drain through grant, consume and final recovery commit; refused notifications get retryable 503",
+              "status": "passed"
+            },
+            {
+              "name": "in-flight RTDN failure commits durable retry before drain completes and redelivery grants exactly once",
+              "status": "passed"
+            },
+            {
+              "name": "listening consume retry is tracked past external success until its SQLite consume and recovery records commit",
+              "status": "passed"
+            },
+            {
+              "name": "AI final work stays admitted through provider, retained result and final ledger commit while new AI is refused",
+              "status": "passed"
+            },
+            {
+              "name": "AI timeout response does not make an unresolved provider Promise idle or manufacture a completed receipt",
+              "status": "passed"
+            },
+            {
+              "name": "readiness false alone still permits expiry writes in unchanged production defaults",
+              "status": "passed"
+            },
+            {
+              "name": "fenced TTL and GET lazy billing writes are refused; resume preserves the original writer behavior",
+              "status": "passed"
+            },
+            {
+              "name": "drain requested inside synchronous TTL cleanup cannot report quiesced before that cleanup commits",
+              "status": "passed"
+            },
+            {
+              "name": "periodic AI settlement holds drain across the ledger commit and the separate result-journal commit",
+              "status": "passed"
+            },
+            {
+              "name": "HTTP client cancellation cannot discharge outstanding RTDN provider work before its final retry write",
+              "status": "passed"
+            },
+            {
+              "name": "server close invalidates drain with consume outstanding; a new server resumes the durable retry without another grant",
+              "status": "passed"
+            },
+            {
+              "name": "cancelled account exchange retains the late verifier catch and failExchange transaction in its writer scope",
+              "status": "passed"
+            },
+            {
+              "name": "cancelled billing verification retains late consume persistence and cannot create a second grant or response",
+              "status": "passed"
+            },
+            {
+              "name": "timed-out admin GET retains asynchronous cost cache save after the HTTP response and through drain",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "file": "tests/commerce/creditPackRecovery.test.ts",
+          "run": 3,
+          "status": "passed",
+          "passed": 35,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/billingLifecycle.test.ts",
+          "run": 4,
+          "status": "passed",
+          "passed": 21,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/creditPackVerificationServer.test.ts",
+          "run": 5,
+          "status": "passed",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountAiSettlementGateway.test.ts",
+          "run": 6,
+          "status": "passed",
+          "passed": 14,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountAiSettlements.test.ts",
+          "run": 7,
+          "status": "passed",
+          "passed": 28,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountDeletion.test.ts",
+          "run": 8,
+          "status": "passed",
+          "passed": 38,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/accountVerificationRuntime.test.ts",
+          "run": 9,
+          "status": "passed",
+          "passed": 11,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/serverSnapshot.test.ts",
+          "run": 10,
+          "status": "passed",
+          "passed": 31,
+          "failed": 0
+        },
+        {
+          "file": "tests/accounts/accountIntegration.test.ts",
+          "run": 11,
+          "status": "passed",
+          "passed": 41,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/operationsStore.test.ts",
+          "run": 12,
+          "status": "passed",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "file": "tests/server/playIntegrityBootstrap.test.ts",
+          "run": 13,
+          "status": "passed",
+          "passed": 13,
+          "failed": 0
+        },
+        {
+          "file": "tests/commerce/playPublisher.test.ts",
+          "run": 14,
+          "status": "passed",
+          "passed": 36,
+          "failed": 0
+        }
+      ],
+      "imports": [
+        "src/ai/contracts/gatewayError.ts",
+        "src/commerce/billing/creditPacks.ts",
+        "src/config/accountAge.ts",
+        "src/config/accountService.ts",
+        "src/config/adminMonitor.ts",
+        "src/config/closedBeta.ts",
+        "src/config/privacyPolicy.ts",
+        "src/config/statutoryRetention.ts",
+        "src/config/support.ts",
+        "src/data/opicSurveyOptions.ts",
+        "src/data/practiceCatalog.ts",
+        "src/data/questions/index.ts",
+        "src/data/questions/reported.ts",
+        "src/domain/practiceGoal.ts",
+        "src/domain/questionCatalog.ts",
+        "src/server/accounts/accountAiResults.ts",
+        "src/server/accounts/accountAiRoutes.ts",
+        "src/server/accounts/accountAiSettlement.ts",
+        "src/server/accounts/accountDeletionEvidence.ts",
+        "src/server/accounts/accountDeletionExecutor.ts",
+        "src/server/accounts/accountDeletionPage.ts",
+        "src/server/accounts/accountDeletionRequests.ts",
+        "src/server/accounts/accountGatewayComposition.ts",
+        "src/server/accounts/accountRoutes.ts",
+        "src/server/accounts/accountServiceParticipation.ts",
+        "src/server/accounts/accountSessionService.ts",
+        "src/server/accounts/accountVerificationConfig.ts",
+        "src/server/accounts/accountVerificationRuntime.ts",
+        "src/server/accounts/accountVerificationSecrets.ts",
+        "src/server/accounts/accountVerificationServer.ts",
+        "src/server/accounts/aiReports.ts",
+        "src/server/accounts/firebaseTokenVerifier.ts",
+        "src/server/accounts/freeOnlyStagingRuntime.ts",
+        "src/server/accounts/maintenanceQuiescence.ts",
+        "src/server/accounts/maintenanceWork.ts",
+        "src/server/accounts/privacyPolicyPage.ts",
+        "src/server/accounts/privateStoreCleanup.ts",
+        "src/server/accounts/sqliteAccountStore.ts",
+        "src/server/adaptiveAiLimits.ts",
+        "src/server/admin/adminMonitor.ts",
+        "src/server/admin/openAiCosts.ts",
+        "src/server/admin/operationsStore.ts",
+        "src/server/answerGenerationDiagnostics.ts",
+        "src/server/appUpdatePolicy.ts",
+        "src/server/betaConfig.ts",
+        "src/server/betaRequest.ts",
+        "src/server/betaStore.ts",
+        "src/server/betaUpstreamTelemetry.ts",
+        "src/server/billing/accountBillingRoutes.ts",
+        "src/server/billing/allowanceLedger.ts",
+        "src/server/billing/billingLifecycle.ts",
+        "src/server/billing/billingRoutes.ts",
+        "src/server/billing/creditPackLedger.ts",
+        "src/server/billing/creditPackService.ts",
+        "src/server/billing/playPublisher.ts",
+        "src/server/billing/statutoryRetention.ts",
+        "src/server/billing/subscriptionSales.ts",
+        "src/server/billing/subscriptionService.ts",
+        "src/server/billing/subscriptionStore.ts",
+        "src/server/closedBetaStore.ts",
+        "src/server/costTelemetry.ts",
+        "src/server/gatewayServer.ts",
+        "src/server/gracefulShutdown.ts",
+        "src/server/mockRecallAnalysis.ts",
+        "src/server/multipartParser.ts",
+        "src/server/playIntegrity.ts",
+        "src/server/practiceAnalysisDiagnostics.ts",
+        "src/server/qualityStore.ts",
+        "src/server/repertoireQuality.ts",
+        "src/server/runAccountVerification.ts",
+        "src/server/serverOpenAiAdapters.ts",
+        "src/server/upstreamDeadline.ts"
+      ]
+    }
+  ],
+  "rejectedEmittedHarness": {
+    "mode": "emitted",
+    "success": false,
+    "uniqueSuites": 14,
+    "passed": 340,
+    "failed": 0,
+    "missing": [],
+    "artifactId": "07df3e1e7789ea8ed3846761473b70f5f2c253c669e6be1757496b5bdca37f6f",
+    "sourceRevision": "028087d0ad49d0821e64be4bd8cd5cac1a053fe9",
+    "evidencePath": "artifacts/task-011-emitted-lWelRX/evidence.json",
+    "evidenceSha256": "4d3f8945755717492ded3e019caa1c2315bb68afcb7e4b3a2caef063f74f2056",
+    "runs": [
+      {
+        "id": 1,
+        "retryOf": null,
+        "files": [
+          "tests/server/maintenanceQuiescence.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:27:04.514Z",
+        "finishedAt": "2026-10-31T03:27:08.913Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/001.json",
+        "jsonSha256": "e4afaf28818327449ebe5485365a449ba9a6b3c50035b1bf0e22e56035676a13",
+        "logPath": "artifacts/task-011-emitted-lWelRX/001.log",
+        "logSha256": "9ea97938e4d44e69090e7076f4114e5c5d51063a9ca939a2fe1a26e2952d0bfe",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/server/maintenanceQuiescence.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/001.json"
+        ],
+        "importsCount": 1
+      },
+      {
+        "id": 2,
+        "retryOf": null,
+        "files": [
+          "tests/server/accountMaintenanceQuiescence.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:27:08.915Z",
+        "finishedAt": "2026-10-31T03:27:15.664Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/002.json",
+        "jsonSha256": "7e54260aade2226f4000338b70b331acb253e483f438f95ba56e6b998a11a5a0",
+        "logPath": "artifacts/task-011-emitted-lWelRX/002.log",
+        "logSha256": "771f5cad0190357d4a24a8acb2d53d47766ee8f68474e1d156bab47a061fad6c",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/server/accountMaintenanceQuiescence.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/002.json"
+        ],
+        "importsCount": 23
+      },
+      {
+        "id": 3,
+        "retryOf": null,
+        "files": [
+          "tests/commerce/creditPackRecovery.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:27:15.666Z",
+        "finishedAt": "2026-10-31T03:27:22.973Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/003.json",
+        "jsonSha256": "f5e6bc203cc44ca4e156cd11945055092ab7c47d29e99c0dcf358f96fdd19b11",
+        "logPath": "artifacts/task-011-emitted-lWelRX/003.log",
+        "logSha256": "898afd095d9d3ae923551d2759acc021c08781973cba108d0ab9b530d199431c",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/commerce/creditPackRecovery.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/003.json"
+        ],
+        "importsCount": 5
+      },
+      {
+        "id": 4,
+        "retryOf": null,
+        "files": [
+          "tests/commerce/billingLifecycle.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:27:22.975Z",
+        "finishedAt": "2026-10-31T03:27:31.424Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/004.json",
+        "jsonSha256": "82a38cbb12a3ff5a1fe023f6e05c24854d30630b6dfa677ceb4c03bce2df35d7",
+        "logPath": "artifacts/task-011-emitted-lWelRX/004.log",
+        "logSha256": "d930df1149a68f4d33fdb8aa612098b5eef048cc910a5d3515fb634863dbfa4b",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/commerce/billingLifecycle.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/004.json"
+        ],
+        "importsCount": 8
+      },
+      {
+        "id": 5,
+        "retryOf": null,
+        "files": [
+          "tests/server/creditPackVerificationServer.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:27:31.426Z",
+        "finishedAt": "2026-10-31T03:27:36.871Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/005.json",
+        "jsonSha256": "5dfd9057eab2be5585ff1b47655288e4ba1ebf00784bf39280c5c49bb6e23a26",
+        "logPath": "artifacts/task-011-emitted-lWelRX/005.log",
+        "logSha256": "9a2dba25c0b63efe077201c6bf85fbe5cff0f406474ebc4f41fa676480586eb2",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/server/creditPackVerificationServer.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/005.json"
+        ],
+        "importsCount": 11
+      },
+      {
+        "id": 6,
+        "retryOf": null,
+        "files": [
+          "tests/accounts/accountAiSettlementGateway.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:27:36.873Z",
+        "finishedAt": "2026-10-31T03:27:55.843Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/006.json",
+        "jsonSha256": "ce90c5d3fd8157dd300b4242428a44a46ea551541ded4d96452eb606ba84c8f9",
+        "logPath": "artifacts/task-011-emitted-lWelRX/006.log",
+        "logSha256": "096e9bf83a38bcf64bb39eea88ff8259cde33eb08d2f8c2f6f4440707d20c1f4",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/accounts/accountAiSettlementGateway.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/006.json"
+        ],
+        "importsCount": 24
+      },
+      {
+        "id": 7,
+        "retryOf": null,
+        "files": [
+          "tests/accounts/accountAiSettlements.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:27:55.845Z",
+        "finishedAt": "2026-10-31T03:28:01.896Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/007.json",
+        "jsonSha256": "654601157fc31149abb0656bd5148bb6c02ac3f9a4e5d1176753eac790aff056",
+        "logPath": "artifacts/task-011-emitted-lWelRX/007.log",
+        "logSha256": "5e1a465f3dbb5d05db83cd4e4b319adb80697d0fe76da1752063c5616142f9e2",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/accounts/accountAiSettlements.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/007.json"
+        ],
+        "importsCount": 1
+      },
+      {
+        "id": 8,
+        "retryOf": null,
+        "files": [
+          "tests/accounts/accountDeletion.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:28:01.908Z",
+        "finishedAt": "2026-10-31T03:28:24.065Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/008.json",
+        "jsonSha256": "326fcdfc852a7b95ae66ab3b0262919a8c2d52fc517154bf54004ec91fa02c1c",
+        "logPath": "artifacts/task-011-emitted-lWelRX/008.log",
+        "logSha256": "5dba81198a2a2ca9abaa26ea52f40499232c1759d46951c8a810bc32854d3a02",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/accounts/accountDeletion.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/008.json"
+        ],
+        "importsCount": 20
+      },
+      {
+        "id": 9,
+        "retryOf": null,
+        "files": [
+          "tests/server/accountVerificationRuntime.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:28:24.067Z",
+        "finishedAt": "2026-10-31T03:28:28.285Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/009.json",
+        "jsonSha256": "c4173d47c711ef36ea0973486d84f016b9f0250cc5b0c4654299c2547125549f",
+        "logPath": "artifacts/task-011-emitted-lWelRX/009.log",
+        "logSha256": "2df2319ae9cb6e1924b68916dd506b7dae807a6cc3d6015814039582b6cf3ae3",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/server/accountVerificationRuntime.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/009.json"
+        ],
+        "importsCount": 4
+      },
+      {
+        "id": 10,
+        "retryOf": null,
+        "files": [
+          "tests/accounts/serverSnapshot.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:28:28.287Z",
+        "finishedAt": "2026-10-31T03:28:51.240Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/010.json",
+        "jsonSha256": "06520afd2fd52bce728e7c95cbc87fe43765449e6732c21dc256cf2b0cd3ed67",
+        "logPath": "artifacts/task-011-emitted-lWelRX/010.log",
+        "logSha256": "7e9814511c5fc38084b06508b52306c0e6402685c1f6cdfbcd310ed5378c7c07",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/accounts/serverSnapshot.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/010.json"
+        ],
+        "importsCount": 16
+      },
+      {
+        "id": 11,
+        "retryOf": null,
+        "files": [
+          "tests/accounts/accountIntegration.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:28:51.242Z",
+        "finishedAt": "2026-10-31T03:29:02.395Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/011.json",
+        "jsonSha256": "6df250ea56a19252b308638a73914f14cd7e9418987b5365a71060dbed8bf1f3",
+        "logPath": "artifacts/task-011-emitted-lWelRX/011.log",
+        "logSha256": "8420646215ab9ecb60eea60c127b3b3819f81c48c0226947e1bff5481be986d6",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/accounts/accountIntegration.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/011.json"
+        ],
+        "importsCount": 12
+      },
+      {
+        "id": 12,
+        "retryOf": null,
+        "files": [
+          "tests/server/operationsStore.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:29:02.397Z",
+        "finishedAt": "2026-10-31T03:29:06.441Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/012.json",
+        "jsonSha256": "191b27884981fa7d0fad1eec7be54dd81624718e064584db3c2928ba31f8b5ae",
+        "logPath": "artifacts/task-011-emitted-lWelRX/012.log",
+        "logSha256": "25a5801d4299954fede8221980d85797903648873507b0b11c16d15cc4c2b87d",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/server/operationsStore.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/012.json"
+        ],
+        "importsCount": 3
+      },
+      {
+        "id": 13,
+        "retryOf": null,
+        "files": [
+          "tests/server/playIntegrityBootstrap.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:29:06.443Z",
+        "finishedAt": "2026-10-31T03:29:10.962Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/013.json",
+        "jsonSha256": "9957ef28cc6cf44e9f0030d2429cdda340cfc350c3795863351ccf7f7d7621f0",
+        "logPath": "artifacts/task-011-emitted-lWelRX/013.log",
+        "logSha256": "e4664bb1b0706c83c87134f7266d35cbe52336b3edcc062e0f432d0904e777e9",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/server/playIntegrityBootstrap.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/013.json"
+        ],
+        "importsCount": 5
+      },
+      {
+        "id": 14,
+        "retryOf": null,
+        "files": [
+          "tests/commerce/playPublisher.test.ts"
+        ],
+        "startedAt": "2026-10-31T03:29:10.964Z",
+        "finishedAt": "2026-10-31T03:29:14.835Z",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "jsonPath": "artifacts/task-011-emitted-lWelRX/014.json",
+        "jsonSha256": "6fb5303cc228976c233197d4fe141ea9cbbb1fd1671e44beb2fa22e0c10da969",
+        "logPath": "artifacts/task-011-emitted-lWelRX/014.log",
+        "logSha256": "c87f11da16789acef2d588bb4d152d1087e22d3cd72cb7f305e6f3eb106b23c1",
+        "command": [
+          "node",
+          "node_modules/jest/bin/jest.js",
+          "--config",
+          "<repo>/artifacts/task-011-emitted-lWelRX/jest.json",
+          "--runInBand",
+          "--testTimeout=30000",
+          "--runTestsByPath",
+          "tests/commerce/playPublisher.test.ts",
+          "--json",
+          "--outputFile=<repo>/artifacts/task-011-emitted-lWelRX/014.json"
+        ],
+        "importsCount": 1
+      }
+    ],
+    "suites": [
+      {
+        "file": "tests/server/maintenanceQuiescence.test.ts",
+        "run": 1,
+        "status": "passed",
+        "passed": 49,
+        "failed": 0,
+        "tests": [
+          {
+            "name": "local maintenance state and lease ownership idle explicitly synthetic world drains, resumes, and never grants production permission",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership drain closes admission immediately and waits for the last idempotent finish",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership duplicate pending and completed drain requests reject without stealing the owner",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership duplicate resume, forged owner, cloned lease, and stale generation cannot reopen admission",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership a lease from a different process-instance tracker is rejected even at the same generation",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership unknown drain owner undefined fails closed",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership unknown drain owner null fails closed",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership unknown drain owner \"\" fails closed",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership unknown drain owner 42 fails closed",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership invalid timeout 0 fails closed",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership invalid timeout -1 fails closed",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership invalid timeout NaN fails closed",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership invalid timeout Infinity fails closed",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership invalid timeout 0.5 fails closed",
+            "status": "passed"
+          },
+          {
+            "name": "local maintenance state and lease ownership invalid timeout 2147483648 fails closed",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only the constructor alone cannot declare an empty world fully drained",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only binding even all known surfaces does not attest completeness",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only a forged capability cannot declare coverage",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"wrongOwner\": true}",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"unknown\": true}",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only binding is unique and snapshot arrays cannot mutate its actual scope",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only unknown runtime surface text is never echoed to structured events",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in ACTIVE",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in DRAINING",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in QUIESCED",
+            "status": "passed"
+          },
+          {
+            "name": "closed-world attestation is explicit and synthetic only malformed unknown-writer disclosure also revokes an existing approval",
+            "status": "passed"
+          },
+          {
+            "name": "asynchronous descendants survive response completion and Promise.race a losing provider promise remains counted until its final continuation commits",
+            "status": "passed"
+          },
+          {
+            "name": "asynchronous descendants survive response completion and Promise.race a still-live child can start a nested continuation after its HTTP parent finishes",
+            "status": "passed"
+          },
+          {
+            "name": "asynchronous descendants survive response completion and Promise.race children increment before work starts and do not expose premature finish",
+            "status": "passed"
+          },
+          {
+            "name": "asynchronous descendants survive response completion and Promise.race finished parent refuses new work before the thunk can run",
+            "status": "passed"
+          },
+          {
+            "name": "asynchronous descendants survive response completion and Promise.race sync throw and promise rejection close only the child reference and retain original causes",
+            "status": "passed"
+          },
+          {
+            "name": "asynchronous descendants survive response completion and Promise.race synchronous and async wrappers retain reference accounting through exceptions",
+            "status": "passed"
+          },
+          {
+            "name": "asynchronous descendants survive response completion and Promise.race accidental promise from a synchronous scope fails closed and retains its reference",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle timeout keeps admission closed and outstanding work visible after provider settlement",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle elapsed timeout wins over a delayed timer callback on the final synchronous commit",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (true)",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (false)",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle admitted continuation after a failed drain remains tracked without reopening admission",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle server close rejects drain, retains residual work, and prohibits new child dispatch",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle close invalidates a completed lease permanently",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle diagnostic failure cannot break accounting or log arbitrary owners/errors",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle close during RESUMING observation never reopens a stopped server",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: false)",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: true)",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle reentrant close from the admission observer prevents callback dispatch",
+            "status": "passed"
+          },
+          {
+            "name": "failure, abort, close, and restart never silently mean idle reentrant close during child admission prevents the child thunk from running",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/server/accountMaintenanceQuiescence.test.ts",
+        "run": 2,
+        "status": "passed",
+        "passed": 15,
+        "failed": 0,
+        "tests": [
+          {
+            "name": "unattested server cannot label idle HTTP and timers as a complete local writer set",
+            "status": "passed"
+          },
+          {
+            "name": "RTDN Publisher pending holds drain through grant, consume and final recovery commit; refused notifications get retryable 503",
+            "status": "passed"
+          },
+          {
+            "name": "in-flight RTDN failure commits durable retry before drain completes and redelivery grants exactly once",
+            "status": "passed"
+          },
+          {
+            "name": "listening consume retry is tracked past external success until its SQLite consume and recovery records commit",
+            "status": "passed"
+          },
+          {
+            "name": "AI final work stays admitted through provider, retained result and final ledger commit while new AI is refused",
+            "status": "passed"
+          },
+          {
+            "name": "AI timeout response does not make an unresolved provider Promise idle or manufacture a completed receipt",
+            "status": "passed"
+          },
+          {
+            "name": "readiness false alone still permits expiry writes in unchanged production defaults",
+            "status": "passed"
+          },
+          {
+            "name": "fenced TTL and GET lazy billing writes are refused; resume preserves the original writer behavior",
+            "status": "passed"
+          },
+          {
+            "name": "drain requested inside synchronous TTL cleanup cannot report quiesced before that cleanup commits",
+            "status": "passed"
+          },
+          {
+            "name": "periodic AI settlement holds drain across the ledger commit and the separate result-journal commit",
+            "status": "passed"
+          },
+          {
+            "name": "HTTP client cancellation cannot discharge outstanding RTDN provider work before its final retry write",
+            "status": "passed"
+          },
+          {
+            "name": "server close invalidates drain with consume outstanding; a new server resumes the durable retry without another grant",
+            "status": "passed"
+          },
+          {
+            "name": "cancelled account exchange retains the late verifier catch and failExchange transaction in its writer scope",
+            "status": "passed"
+          },
+          {
+            "name": "cancelled billing verification retains late consume persistence and cannot create a second grant or response",
+            "status": "passed"
+          },
+          {
+            "name": "timed-out admin GET retains asynchronous cost cache save after the HTTP response and through drain",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/commerce/creditPackRecovery.test.ts",
+        "run": 3,
+        "status": "passed",
+        "passed": 35,
+        "failed": 0
+      },
+      {
+        "file": "tests/commerce/billingLifecycle.test.ts",
+        "run": 4,
+        "status": "passed",
+        "passed": 21,
+        "failed": 0
+      },
+      {
+        "file": "tests/server/creditPackVerificationServer.test.ts",
+        "run": 5,
+        "status": "passed",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "file": "tests/accounts/accountAiSettlementGateway.test.ts",
+        "run": 6,
+        "status": "passed",
+        "passed": 14,
+        "failed": 0
+      },
+      {
+        "file": "tests/accounts/accountAiSettlements.test.ts",
+        "run": 7,
+        "status": "passed",
+        "passed": 28,
+        "failed": 0
+      },
+      {
+        "file": "tests/accounts/accountDeletion.test.ts",
+        "run": 8,
+        "status": "passed",
+        "passed": 38,
+        "failed": 0
+      },
+      {
+        "file": "tests/server/accountVerificationRuntime.test.ts",
+        "run": 9,
+        "status": "passed",
+        "passed": 11,
+        "failed": 0
+      },
+      {
+        "file": "tests/accounts/serverSnapshot.test.ts",
+        "run": 10,
+        "status": "passed",
+        "passed": 31,
+        "failed": 0
+      },
+      {
+        "file": "tests/accounts/accountIntegration.test.ts",
+        "run": 11,
+        "status": "passed",
+        "passed": 41,
+        "failed": 0
+      },
+      {
+        "file": "tests/server/operationsStore.test.ts",
+        "run": 12,
+        "status": "passed",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "file": "tests/server/playIntegrityBootstrap.test.ts",
+        "run": 13,
+        "status": "passed",
+        "passed": 13,
+        "failed": 0
+      },
+      {
+        "file": "tests/commerce/playPublisher.test.ts",
+        "run": 14,
+        "status": "passed",
+        "passed": 36,
+        "failed": 0
+      }
+    ],
+    "imports": [
+      "src/ai/contracts/gatewayError.ts",
+      "src/commerce/billing/creditPacks.ts",
+      "src/config/accountAge.ts",
+      "src/config/accountService.ts",
+      "src/config/adminMonitor.ts",
+      "src/config/closedBeta.ts",
+      "src/config/privacyPolicy.ts",
+      "src/config/statutoryRetention.ts",
+      "src/config/support.ts",
+      "src/data/opicSurveyOptions.ts",
+      "src/data/practiceCatalog.ts",
+      "src/data/questions/index.ts",
+      "src/data/questions/reported.ts",
+      "src/domain/practiceGoal.ts",
+      "src/domain/questionCatalog.ts",
+      "src/server/accounts/accountAiResults.ts",
+      "src/server/accounts/accountAiSettlement.ts",
+      "src/server/accounts/accountDeletionEvidence.ts",
+      "src/server/accounts/accountDeletionExecutor.ts",
+      "src/server/accounts/accountDeletionPage.ts",
+      "src/server/accounts/accountDeletionRequests.ts",
+      "src/server/accounts/accountGatewayComposition.ts",
+      "src/server/accounts/accountServiceParticipation.ts",
+      "src/server/accounts/accountSessionService.ts",
+      "src/server/accounts/accountVerificationConfig.ts",
+      "src/server/accounts/accountVerificationRuntime.ts",
+      "src/server/accounts/accountVerificationServer.ts",
+      "src/server/accounts/aiReports.ts",
+      "src/server/accounts/freeOnlyStagingRuntime.ts",
+      "src/server/accounts/maintenanceQuiescence.ts",
+      "src/server/accounts/sqliteAccountStore.ts",
+      "src/server/admin/adminMonitor.ts",
+      "src/server/admin/openAiCosts.ts",
+      "src/server/admin/operationsStore.ts",
+      "src/server/betaConfig.ts",
+      "src/server/betaStore.ts",
+      "src/server/billing/allowanceLedger.ts",
+      "src/server/billing/billingLifecycle.ts",
+      "src/server/billing/creditPackLedger.ts",
+      "src/server/billing/creditPackService.ts",
+      "src/server/billing/playPublisher.ts",
+      "src/server/billing/statutoryRetention.ts",
+      "src/server/billing/subscriptionSales.ts",
+      "src/server/billing/subscriptionService.ts",
+      "src/server/billing/subscriptionStore.ts",
+      "src/server/gatewayServer.ts",
+      "src/server/playIntegrity.ts",
+      "src/server/runAccountVerification.ts"
+    ],
+    "counted": false,
+    "reason": "All 14 suites/340 tests passed, but required transitive import trace assertion failed. Shared resolver recorded only source redirects. New wrapper also logs emitted-to-emitted imports; full emitted set rerun without relaxing required module assertions."
+  },
+  "developmentRuns": [
+    {
+      "path": "artifacts/task-011-integration-initial.json",
+      "sha256": "d257a3ff088837056c308ffd9301f1132d892a31988818b2f30d0d0d1c0aec2e",
+      "reason": "intermediate TypeScript errors, no tests executed",
+      "passed": 0,
+      "failed": 0,
+      "pending": 0,
+      "counted": false
+    },
+    {
+      "path": "artifacts/task-011-integration-second.json",
+      "sha256": "c31526eb8d9ffd31a2dc9adce72590c194f36f9b571c84172075ecad96ae9cfd",
+      "reason": "sandbox localhost EACCES and dependent timeout; excluded",
+      "passed": 3,
+      "failed": 9,
+      "pending": 0,
+      "counted": false
+    },
+    {
+      "path": "artifacts/task-011-integration-third.json",
+      "sha256": "4409f0f467441ec19ceb0b47d40fe2db3a7e353732ed2113a877932bb86aaddb",
+      "reason": "intermediate TypeScript error, no tests executed",
+      "passed": 0,
+      "failed": 0,
+      "pending": 0,
+      "counted": false
+    },
+    {
+      "path": "artifacts/task-011-integration-fourth.json",
+      "sha256": "9d357751f424e058da07359cf49854645ff22a1053dc2855e6a2c54d7b89a343",
+      "reason": "15-pass development version; final observations replaced with read-only queries",
+      "passed": 15,
+      "failed": 0,
+      "pending": 0,
+      "counted": false
+    },
+    {
+      "path": "artifacts/task-011-integration-final.json",
+      "sha256": "3c1137732a7c2bbbd8767ce6a43d0df81941c20721554f08893d500e773a7239",
+      "reason": "15-pass final integration run, superseded by focused and emitted validation",
+      "passed": 15,
+      "failed": 0,
+      "pending": 0,
+      "counted": false
+    }
+  ],
+  "typecheck": {
+    "command": "npx tsc --noEmit",
+    "exit": 0,
+    "logPath": "artifacts/task-011-typecheck-release.log",
+    "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "validationTools": {
+    "scripts/testMaintenanceQuiescence.cjs": "ff80ff8aa331bb51f006e05a74884d5b2355c23906d0e6c6dbb1af6ba67d94d0",
+    "tests/helpers/maintenanceArtifactResolver.cjs": "9f95f1f6f2b7190988c8a5790ca486ddd267552fbdad575ad4c51e60c191ee21",
+    "tests/helpers/releaseArtifactResolver.cjs": "e95f94b18264f9fe30f32bceb47010692e3e11678d9d73d2bf640604ca020ca3",
+    "tests/helpers/offlineValidation.cjs": "abbafc5f4a4149039da4cdad6f17fef6833ab75f2dab2da81db656ac90dc6c9b",
+    "jest.config.js": "3b1b585457565f5da8aed26018deb7b7f12f8ed9b593eca720b6d48e00d26121"
+  },
+  "importTraceMeaning": "Canonical source .ts names identify the actual artifact/app/src/server/*.js modules resolved; server TS fallback is rejected. Final wrapper includes transitive emitted JS imports.",
+  "notVerified": [
+    "actual production or external distributed writer exclusivity",
+    "real provider/RTDN/payment/AI side effects",
+    "startup constructor mismatch/key/disk failure end-to-end; existing manual partial migration and separate snapshot failure tests are distinct",
+    "target Linux Node24.22.1/native/permissions/free disk",
+    "independent production backup/keys/signed watermarks/real restore",
+    "Play warning/legal/privacy/Firebase/signed ARM64 AAB/production GO"
+  ]
+}

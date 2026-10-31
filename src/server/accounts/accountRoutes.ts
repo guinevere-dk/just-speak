@@ -1,3 +1,4 @@
+import {trackMaintenanceWork} from './maintenanceWork';
 import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS} from '../../config/adminMonitor';
 import type {AdminMonitor} from '../admin/adminMonitor';
 import {AI_REPORT_PATH,captureAiReport} from '../../config/aiSafety';
@@ -34,15 +35,15 @@ export function createAccountRouteHandler(service: AccountSessionService,partici
         if(typeof session!=='string'||typeof token!=='string'||token.length>8192)throw new GatewayError('AUTH_REQUIRED');
         const timeout=new Promise<never>((_,reject)=>{timeoutReject=reject;});
         timer=setTimeout(()=>{cancel();timeoutReject!(new GatewayError('REQUEST_TIMEOUT'));},10000);
-        const authenticating=service.authenticate(req.headers.authorization,session,token,controller.signal);
+        const authenticating=trackMaintenanceWork(()=>service.authenticate(req.headers.authorization,session,token,controller.signal));
         void authenticating.then(a=>{if(controller.signal.aborted)a.dispose();},()=>{});
         const authority=await Promise.race([authenticating,timeout]);
         try{
           authority.assertCurrent();const admin=monitor.isAdmin(authority.principal);
           if(req.url===ADMIN_MONITOR_ACCESS){send(200,{admin});return;}
           if(!admin){send(403,{error_code:'NOT_FOUND'});return;}
-          const view=await Promise.race([monitor.read(),timeout]);
-          if(!await Promise.race([authority.revalidate(),timeout]))throw new GatewayError('AUTH_INVALID');
+          const view=await Promise.race([trackMaintenanceWork(()=>monitor.read()),timeout]);
+          if(!await Promise.race([trackMaintenanceWork(()=>authority.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');
           authority.assertCurrent();if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');send(200,view);return;
         }finally{authority.dispose();}
       }
@@ -57,13 +58,13 @@ export function createAccountRouteHandler(service: AccountSessionService,partici
         if(typeof session!=='string'||typeof token!=='string'||token.length>8192)throw new GatewayError('AUTH_REQUIRED');
         const timeout=new Promise<never>((_,reject)=>{timeoutReject=reject;});
         timer=setTimeout(()=>{cancel();timeoutReject!(new GatewayError('REQUEST_TIMEOUT'));},10000);
-        const authority=await Promise.race([service.authenticate(req.headers.authorization,session,token,controller.signal),timeout]);
+        const authority=await Promise.race([trackMaintenanceWork(()=>service.authenticate(req.headers.authorization,session,token,controller.signal)),timeout]);
         try{
           if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');
           if(status){authority.assertCurrent();send(200,deletion?{request:deletions!.status(authority.principal)}:participation!.status(authority.principal));return;}
           if(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']||''))throw new GatewayError('INVALID_REQUEST');
           if(req.headers.expect?.toLowerCase()==='100-continue')res.writeContinue();
-          const bytes=await Promise.race([readBoundedBody(req,limit,10000),timeout]);
+          const bytes=await Promise.race([trackMaintenanceWork(()=>readBoundedBody(req,limit,10000)),timeout]);
           let body:any;try{body=JSON.parse(bytes.toString('utf8'));}catch{throw new GatewayError('INVALID_REQUEST');}
           if(report){let value;try{value=captureAiReport(body);}catch{throw new GatewayError('INVALID_REQUEST');}authority.assertCurrent();if(controller.signal.aborted)throw new GatewayError('AUTH_INVALID');send(202,reports!.receive(authority.principal.account.identity.accountId,value));return;}
           if(deletion){
@@ -103,12 +104,12 @@ export function createAccountRouteHandler(service: AccountSessionService,partici
       if (path.endsWith('/session')) {
         if (keys !== 'expected_revision,id_token,request_id' || typeof body.request_id !== 'string' ||
             !Number.isSafeInteger(body.expected_revision) || body.expected_revision < 0) throw new GatewayError('INVALID_REQUEST');
-        const issued = await Promise.race([service.exchange(req.headers.authorization, body.request_id, body.id_token, body.expected_revision, controller.signal), timeout]);
+        const issued = await Promise.race([trackMaintenanceWork(()=>service.exchange(req.headers.authorization, body.request_id, body.id_token, body.expected_revision, controller.signal)), timeout]);
         if (controller.signal.aborted) throw new GatewayError('AUTH_INVALID');
         send(200, issued);
       } else {
         if (keys !== 'id_token,session_token' || typeof body.session_token !== 'string') throw new GatewayError('INVALID_REQUEST');
-        const authority = await Promise.race([service.authenticate(req.headers.authorization, body.session_token, body.id_token, controller.signal), timeout]);
+        const authority = await Promise.race([trackMaintenanceWork(()=>service.authenticate(req.headers.authorization, body.session_token, body.id_token, controller.signal)), timeout]);
         try { if (controller.signal.aborted) throw new GatewayError('AUTH_INVALID'); send(200, { principal: authority.principal }); }
         finally { authority.dispose(); }
       }

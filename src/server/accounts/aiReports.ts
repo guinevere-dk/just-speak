@@ -57,6 +57,6 @@ export class SqliteAiReports {
  }
  deleteAccount(accountId:string){this.time();const n=this.db.prepare('DELETE FROM ai_reports WHERE owner=?').run(this.owner(accountId)).changes;checkpointPrivateStore(this.db,'AI_REPORT_CLEANUP_PENDING');return n;}
  purgeExpired(){const n=this.db.prepare('DELETE FROM ai_reports WHERE expires<=?').run(this.time()).changes;checkpointPrivateStore(this.db,'AI_REPORT_CLEANUP_PENDING');return n;}
- startExpiryCleanup(onFailure:()=>void=()=>{}){const timer=setInterval(()=>{try{this.purgeExpired();}catch{onFailure();}},60000);timer.unref();return()=>clearInterval(timer);}
+ startExpiryCleanup(onFailure:()=>void=()=>{},admit?:(work:()=>void)=>void){const cleanup=()=>{try{this.purgeExpired();}catch{onFailure();}};const timer=setInterval(()=>{if(admit)admit(cleanup);else cleanup();},60000);timer.unref();return()=>clearInterval(timer);}
  close(){if(!this.closed){this.closed=true;this.db.close();this.key.fill(0);}}
 }

@@ -1,3 +1,4 @@
+import {trackMaintenanceWork} from '../accounts/maintenanceWork';
 import type {SubscriptionSales} from './subscriptionSales';
 import {CreditPackService,CreditPackDependencies} from './creditPackService';
 import {readBoundedBody} from '../betaRequest';
@@ -47,7 +48,7 @@ export function createAccountBillingRoutes(deps:AccountAllowanceDependencies) {
     try {
       const session=req.headers['x-verory-account-session'],token=req.headers['x-verory-firebase-token'];
       if(typeof session!=='string'||typeof token!=='string'||token.length>8192)throw new GatewayError('AUTH_REQUIRED');
-      authority=await Promise.race([deps.accounts.authenticate(req.headers.authorization,session,token,controller.signal),timeout]);
+      authority=await Promise.race([trackMaintenanceWork(()=>deps.accounts.authenticate(req.headers.authorization,session,token,controller.signal)),timeout]);
       const captured=authority;
       if(deps.creditPacks){
         captured.assertCurrent();deps.participation.assertActive(captured.principal);deps.creditPacks.ledger.enroll(captured.principal);
@@ -58,7 +59,7 @@ export function createAccountBillingRoutes(deps:AccountAllowanceDependencies) {
           if(!body||Object.keys(body).join(',')!=='purchaseToken')throw Error('INVALID_REQUEST');
           // Existing guardian purchase protection is separate from free AI access.
           if(deps.participation.status(captured.principal).ageDeclaration?.band!=='19_plus')throw Error('GUARDIAN_PURCHASE_APPROVAL_REQUIRED');
-          output=await Promise.race([service.verify(captured,body.purchaseToken),timeout]);
+          output=await Promise.race([trackMaintenanceWork(()=>service.verify(captured,body.purchaseToken)),timeout]);
         }else if(req.method==='GET'&&path==='/api/v1/billing/status')output=service.status(captured);
         else if(req.method==='GET'&&path==='/api/v1/billing/allowance')output=deps.creditPacks.ledger.status(captured.principal);
         else if(req.method==='GET'&&path==='/api/v1/billing/receipts')output={model:'credit-packs',receipts:deps.creditPacks.ledger.receipts(captured.principal)};
@@ -84,7 +85,7 @@ export function createAccountBillingRoutes(deps:AccountAllowanceDependencies) {
       },deps.now);
       if(req.url==='/api/v1/billing/allowance'){
         if(req.method!=='GET'){res.writeHead(405,{'Cache-Control':'no-store'});res.end();return;}
-        if(subscriptions)await Promise.race([subscriptions.status(captured.principal),timeout]);captured.assertCurrent();
+        if(subscriptions)await Promise.race([trackMaintenanceWork(()=>subscriptions.status(captured.principal)),timeout]);captured.assertCurrent();
         const view=deps.allowances.status(captured.principal);
         res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(view));return;
       }
@@ -92,7 +93,7 @@ export function createAccountBillingRoutes(deps:AccountAllowanceDependencies) {
         if(req.url!=='/api/v1/billing/status'||req.method!=='GET'){res.writeHead(405,{'Cache-Control':'no-store'});res.end();return;}
         res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({available:false,obfuscatedAccountId:null,products:[],subscriptions:[]}));return;
       }
-      await Promise.race([createBillingRouteHandler({authorizeInstallAndQuota:async()=>({release:()=>{}}),authenticateAccount:async()=>captured.principal,subscriptions})(req,res),timeout]);
+      await Promise.race([trackMaintenanceWork(()=>createBillingRouteHandler({authorizeInstallAndQuota:async()=>({release:()=>{}}),authenticateAccount:async()=>captured.principal,subscriptions})(req,res)),timeout]);
     }catch(error){
       if(error instanceof GatewayError){if(!res.destroyed&&!res.writableEnded){res.writeHead(error.status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(error.toJSON()));}return;}
       if(!res.destroyed&&!res.writableEnded){res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store','Connection':'close'});res.end(JSON.stringify({error_code:'BILLING_UNAVAILABLE'}));}

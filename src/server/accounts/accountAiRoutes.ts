@@ -1,3 +1,4 @@
+import {trackMaintenanceWork} from './maintenanceWork';
 import type {IncomingMessage,ServerResponse} from 'http';
 import type {AccountDispatchIdentity} from '../adaptiveAiLimits';
 import {createHash} from 'crypto';
@@ -36,7 +37,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       const session=req.headers['x-verory-account-session'],token=req.headers['x-verory-firebase-token'],final=req.headers['x-verory-ai-workflow'];
       if(req.method!=='POST'||typeof session!=='string'||typeof token!=='string'||token.length>8192)throw new GatewayError('AUTH_REQUIRED');
       if(!['answer_generation','practice_analysis'].includes(final as string)||(ctx.operation!=='transcription'&&ctx.operation!==final))throw new GatewayError('INVALID_REQUEST');
-      authority=await Promise.race([deps.accounts.authenticate(req.headers.authorization,session,token,controller.signal),timeout]);
+      authority=await Promise.race([trackMaintenanceWork(()=>deps.accounts.authenticate(req.headers.authorization,session,token,controller.signal)),timeout]);
       const p=authority.principal;account=p.account.identity.accountId;
       const assertParticipation=()=>{authority!.assertCurrent();deps.participation.assertActive(p);};
       assertParticipation();
@@ -52,8 +53,8 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
         if(state.state==='expired')throw Error('ACCOUNT_RESULT_EXPIRED');
         if(prior.state==='released'||state.state==='failed'){send(200,{state:'failed'});return;}
         const validateReservation=async()=>{
-          await Promise.race([deps.refreshAllowance(authority!),timeout]);
-          if(!await Promise.race([authority!.revalidate(),timeout]))throw new GatewayError('AUTH_INVALID');
+          await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!)),timeout]);
+          if(!await Promise.race([trackMaintenanceWork(()=>authority!.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');
           assertParticipation();deps.allowances.assertReserved(p,job!);
         };
         if(state.state==='retained'){
@@ -92,21 +93,21 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       if(stage==='retained'){
         const retained=deps.results.recover(account,job,ctx.operation);
         if(ctx.operation!=='transcription'&&prior?.state!=='committed'){
-          await Promise.race([deps.refreshAllowance(authority),timeout]);if(!await Promise.race([authority.revalidate(),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
+          await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!)),timeout]);if(!await Promise.race([trackMaintenanceWork(()=>authority!.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
           if(settlements.reconcileJob(account,job)!=='committed')throw Error('ACCOUNT_RESULT_FAILED');
         }
         authority.assertCurrent();send(200,retained.output);return;
       }
       if(prior?.state==='committed')throw Error('ACCOUNT_RESULT_CONFLICT');
-      await Promise.race([deps.refreshAllowance(authority),timeout]);authority.assertCurrent();
+      await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!)),timeout]);authority.assertCurrent();
       deps.results.observeJob(account,job);
       const reservation=deps.allowances.reserve(p,job,flowFingerprint);
       if(reservation.kind==='replay')deps.allowances.assertReserved(p,job);
-      const output=await Promise.race([ctx.execute(input,controller.signal,safetyAdmission=>{
+      const output=await Promise.race([trackMaintenanceWork(()=>ctx.execute(input,controller.signal,safetyAdmission=>{
         authority!.assertCurrent();deps.allowances.assertReserved(p,job!);
         if(!deps.results.claim(account!,job!,p.account.session.sessionId,final as BetaOperation,ctx.operation,fingerprint))throw Error('ACCOUNT_RESULT_PENDING');claimed=true;
         safetyAdmission();dispatch=true;
-      },assertParticipation,{accountId:account,plan:deps.allowances.status(p).plan}),timeout]);
+      },assertParticipation,{accountId:account!,plan:deps.allowances.status(p).plan})),timeout]);
       const valid=ctx.operation==='transcription'?validateTranscriptionOutput(output):ctx.operation==='answer_generation'?validateAnswerGenerationOutput(output,input):validatePracticeAnalysisOutput(output,input);
       if(!valid.valid||output.status!=='ready'){
         deps.results.fail(account,job,ctx.operation);settlements.reconcileJob(account,job,{forceRelease:true,reason:'INVALID_OUTPUT'});throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
@@ -114,9 +115,9 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       // A deletion/revocation while the provider was pending must never recreate content.
       try{authority.assertCurrent();}catch{throw new GatewayError('AUTH_INVALID');}
       deps.participation.assertActive(p);deps.results.retain(account,job,ctx.operation,output);retained=true;
-      if(!await Promise.race([authority.revalidate(),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
+      if(!await Promise.race([trackMaintenanceWork(()=>authority!.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
       if(ctx.operation!=='transcription'){
-        await Promise.race([deps.refreshAllowance(authority),timeout]);authority.assertCurrent();
+        await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!)),timeout]);authority.assertCurrent();
         deps.results.recover(account,job,ctx.operation);
         if(settlements.reconcileJob(account,job)!=='committed')throw Error('ACCOUNT_RESULT_FAILED');
       }

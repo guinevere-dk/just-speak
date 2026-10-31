@@ -22,10 +22,14 @@ import type { AccountSessionService } from './accounts/accountSessionService';
 import { isAccountCommerceRoute } from './billing/accountBillingRoutes';
 import type {AccountAiContext} from './accounts/accountAiRoutes';
 import type {SqliteAccountServiceParticipation} from './accounts/accountServiceParticipation';
+import type {LocalMaintenanceQuiescence,MaintenanceWriterLease} from './accounts/maintenanceQuiescence';
+import {trackMaintenanceWork,withMaintenanceWriter} from './accounts/maintenanceWork';
 
 import type {SqliteAccountDeletionRequests} from './accounts/accountDeletionRequests';
 import {accountDeletionPage} from './accounts/accountDeletionPage';
 export interface GatewayServerOptions {
+  /** Internal synthetic harness only; no runtime/env/HTTP activation. */
+  quiescence?:LocalMaintenanceQuiescence;
   accountDeletions?:SqliteAccountDeletionRequests;
   accountReports?:SqliteAiReports;
   accountOperations?:AdminMonitor;
@@ -74,7 +78,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
   if(budget&&(!config||!Number.isSafeInteger(budget.maximumActive)||budget.maximumActive!==1||budget.reservedGlobalSlots!==1
     ||config.globalConcurrency<=budget.reservedGlobalSlots||!Number.isSafeInteger(budget.maximumRequestsPerMinute)||budget.maximumRequestsPerMinute<1||budget.maximumRequestsPerMinute>12))throw Error('ACCOUNT_BUDGET_INVALID');
   const modeValid = options.upstreamMode === 'mock' || options.upstreamMode === 'live';
-  const ready = () => modeValid && validSafetyConfig(config) && store?.path === resolve(config.storePath) && store.ready() && (options.readinessCheck?.()??true)
+  const ready = () => (!options.quiescence||options.quiescence.snapshot().state==='ACTIVE') && modeValid && validSafetyConfig(config) && store?.path === resolve(config.storePath) && store.ready() && (options.readinessCheck?.()??true)
     && (options.upstreamMode === 'mock' || (options.isLiveCallAuthorized === true && Boolean(options.openAiKey?.trim()) && !options.mockUpstream));
   const active = new Map<string,number>(); let globalActive = 0;
   const minuteCounts = new Map<string,{ minute:number; count:number }>();
@@ -194,7 +198,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
             if(options.upstreamMode==='mock'){
               const timeout=new AbortController(),abort=()=>timeout.abort();signal.addEventListener('abort',abort,{once:true});
               const timer=setTimeout(abort,operation==='transcription'?config!.asrTimeoutMs:config!.llmTimeoutMs);
-              try{admit();return await Promise.race([(options.mockUpstream||mockBetaUpstream)(operation!,input,timeout.signal),
+              try{admit();return await Promise.race([trackMaintenanceWork(()=>(options.mockUpstream||mockBetaUpstream)(operation!,input,timeout.signal)),
                 new Promise<never>((_,reject)=>timeout.signal.addEventListener('abort',()=>reject(new GatewayError('UPSTREAM_TIMEOUT')),{once:true}))]);}
               finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
             }
@@ -315,7 +319,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         const timer=setTimeout(() => controller.abort(),timeoutMs);
         try {
           beforeDispatch();
-          output=await Promise.race([(options.mockUpstream||mockBetaUpstream)(operation!,input,controller.signal),
+          output=await Promise.race([trackMaintenanceWork(()=>(options.mockUpstream||mockBetaUpstream)(operation!,input,controller.signal)),
             new Promise<never>((_,reject) => controller.signal.addEventListener('abort',() => reject(new GatewayError('UPSTREAM_TIMEOUT')),{once:true}))]);
         } finally { clearTimeout(timer); }
       } else {
@@ -347,8 +351,22 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       }
     }
   };
-  const server=http.createServer({maxHeaderSize:8192,headersTimeout:config?.headerTimeoutMs||10000,requestTimeout:config?.bodyTimeoutMs||30000,connectionsCheckingInterval:1000},(req,res) => { void handle(req,res); });
-  server.on('checkContinue',(req,res) => { void handle(req,res); });
+  // Do not release admission on response finish/close: raced provider work and
+  // the handler's catch/finally can still commit after the socket has gone.
+  const dispatch=(req:http.IncomingMessage,res:http.ServerResponse)=>{
+    const readOnly=req.method==='GET'&&['/health','/readiness','/privacy-policy','/account-deletion',APP_UPDATE_POLICY_PATH].includes(req.url??'');
+    if(!options.quiescence||readOnly){void handle(req,res);return;}
+    let writer:MaintenanceWriterLease;
+    try{writer=options.quiescence.enter('http-request');}
+    catch{
+      res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store','Connection':'close','X-Content-Type-Options':'nosniff'});
+      res.once('finish',()=>{if(!req.complete)req.destroy();});
+      res.end(JSON.stringify({error_code:'SERVICE_NOT_READY'}));return;
+    }
+    void withMaintenanceWriter(writer,()=>handle(req,res)).then(()=>writer.finish(),()=>{writer.finish();res.destroy();});
+  };
+  const server=http.createServer({maxHeaderSize:8192,headersTimeout:config?.headerTimeoutMs||10000,requestTimeout:config?.bodyTimeoutMs||30000,connectionsCheckingInterval:1000},dispatch);
+  server.on('checkContinue',dispatch);
   server.maxConnections=(config?.globalConcurrency||3)*4+8; server.keepAliveTimeout=1000;
   server.on('clientError',(_error,socket) => { if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'); else socket.destroy(); });
   return server;
