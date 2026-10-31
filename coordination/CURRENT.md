@@ -5,21 +5,19 @@
 | 현재 작업 ID | TASK-013 |
 | 지시서 경로 | [tasks/TASK-013.md](tasks/TASK-013.md) |
 | 권장 모델 및 추론 수준 | GPT-6 Astra / Ultra |
-| 현재 상태 | REVIEW |
+| 현재 상태 | REWORK |
 | 기준 작업 커밋 | c6778ee9eeee0ac2b4c7a2576e4fea359873b081 |
-| 구현 커밋 | b21d1fef9e3467fbabfe09c1ad5c6fbe3e8b3c82 |
+| 1차 구현 커밋 | b21d1fef9e3467fbabfe09c1ad5c6fbe3e8b3c82 |
 | 결과보고서 경로 | [reports/TASK-013-RESULT.md](reports/TASK-013-RESULT.md) |
-| ChatGPT 검토 결과 | **TASK-012 PASS (비밀 비접근 정적 Preflight/기존 서명 빌드 차단 및 synthetic 출력 충돌 테스트 한정)** — 구현 `985af2233937e3fd168924100015a8a0e3ae8263`, 보고 `eff025714ad3d3e3efc213a104f1a1c4fb1d5caa`, [검토 기록](tasks/TASK-012.md). TASK-001~011도 각 명시 로컬/합성/읽기 감사 범위의 PASS 유지. |
-| 다음 작업 | TASK-013 ChatGPT 검토 대기. 합성 원자 예약·source 복제 검증과 실제 Git 구성 지원 제한·dependency/native 미검증을 구분하여 검토. |
+| ChatGPT 검토 결과 | **TASK-013 REWORK (2026-10-31)**. [TASK-013 지시서의 재작업 R1~R4](tasks/TASK-013.md). 합성 원자 예약/소스 값 복제/기존 서명 차단의 25파일 458 PASS 확인. 그러나 실제 정규 Git repo의 `extensions.worktreeConfig` 이름만으로 소스 준비 **claim0/복제0**에서 중단. Git의 정상 기능일 수 있으므로 설정을 수정·단순 허용하지 않고 실제 안전 구성/위협별 정밀 검사 및 실제 source-only 준비 증거 보완 필요. |
+| 다음 작업 | 같은 TASK-013 REWORK R1~R4만 재실행/보고. TASK-014 신규 시작 금지 |
 | 기준 브랜치 | codex/isolated-learning-transfer |
 | 갱신일 | 2026-10-31 (Asia/Seoul) |
 
-TASK-012 제한적 PASS: **23 고유 파일/402 PASS/0 FAIL/0 SKIP**, TypeScript/workspace PASS 보고 확인. Play용 새 `androidPlayPreflight.cjs`는 1.1.9(88), 5개 명시 기능 flag+정확한 internalPlayRelease variant, ARM64, 공개 앱 패키지/서명 정책 상수, SHA/branch/dirty Git, 신규 후보 출력 경로를 정적으로 검사한다. 기존 PowerShell `buildAndroidPlayBundle.ps1`는 `Preflight` 외 `Build/VerifyConfig`를 외부 키/DPAPI/Firebase 입력·Gradle 접근 전에 무조건 차단한다. **이 결과는 signed AAB ready가 아니다.**
+1차 검토 정확한 범위: `ATOMIC_ROOT_PASS_SYNTHETIC_ONLY` / `SOURCE_COPY_PASS_SYNTHETIC_ONLY`는 새 작은 합성 repo에서만 증명. 실제 기준 repo의 Git 설정 `extensions.worktreeconfig` 존재 자체가 현재 엔진에서 `PLAY_ISOLATION_GIT_REJECTED`로 처리됐으며, 이것만으로 실제 repo가 linked worktree/위험/우회 저장소라는 결론은 불가. **실제 source-only 복제는 미실행**, `BLOCKED_DEPENDENCY_ISOLATION` / `BLOCKED_NATIVE_ISOLATION` 유지. 1차 25 고유 테스트파일/458 PASS/0 FAIL/0 SKIP, TypeScript·workspace 검사 Codex 통과 보고. 기존 user repo/키/Android/빌드 output/cache·기기 불변 전체 proof라고 주장하지 않음.
 
-**SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / BLOCKED_NATIVE_ISOLATION / NO_GO_SIGNING_WRAPPER.** RN settings autolinking, safe-area codegen/CMake, included Gradle builds, Metro·cache·Firebase resource 생성의 실제 native 실행 경계·격리 검증이 미해결. TASK-012 당시 미해결이던 동시 root 예약의 TASK-013 합성 검증 결과는 아래와 같다. 전체 native output을 격리한다는 증거가 없으므로 기존 repo에서 실서명 빌드 불가.
+재작업은 R1 Git per-worktree config 정상/비정상 정밀 판별·R2 부정/정상 실제 Git 테스트·R3 출처/보존 증거가 있는 **실제 repo source-only 복제**·R4 보고 갱신으로 한정한다. 정상 구성임이 증명되지 않으면 `BLOCKED`를 유지하며 설정을 자의 변경하지 않음. 원본 repo, 기존 candidate, AAB, Gradle·node_modules/SDK 캐시와 개인/운영 자료를 삭제/수정/복사하지 않음.
 
-**TASK-013 REVIEW (ChatGPT 미검토)**: 최종 **25 고유 파일/458 PASS/0 FAIL/0 SKIP**, TypeScript/workspace 통과. 원자 예약·물리 source 복제는 새 합성 fixture에서 검증했다. 실제 기준 repo 준비1회는 `extensions.worktreeconfig` 선언을 현재 도구가 지원하지 않아 Preflight/claim 이전 `PLAY_ISOLATION_GIT_REJECTED`로 종료했다. 실제 후보 root·source 복제0개이며 Git 설정 변경/차단 완화/재시도는 없다. 이 오류가 실제 저장소의 위험성을 입증하는 것은 아니다.
+**SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER.** 실제 서명 Build/VerifyConfig는 계속 무조건 차단. 실제 Firebase/키/DPAPI/Google/Play 접근·ARM64 빌드/출시·유료 AI/결제·RTDN/삭제/Render/운영 DB 접근은 허가하지 않음. Play 결제 계정 긴급 경고 원인·판매 영향/고지·유료 탈퇴 법률 승인, Linux/Node24.22.1 및 운영 전체 writer fence/독립 백업·동일 키/외부 최신 결제·삭제 watermark 등 P0 유지.
 
-**ATOMIC_ROOT_PASS / SOURCE_COPY_PASS는 합성 한정. 실제 source 준비 BLOCKED, DEPENDENCY_ISOLATION=BLOCKED, DEBUG_NATIVE_IN_CLONE=NOT_EXECUTED, RELEASE_ARM64_SIGNING=NOT_EXECUTED.** node_modules metadata 감사만 수행했고 offline closure·상위 module 탐색·SDK/JDK 쓰기 경계 미입증으로 실제 dependency 복제/Gradle/native 실행을 하지 않았다. 앱·서버·Android 정책과 기존 signing wrapper 차단은 그대로다. 세부 실패·재실행·보존 증거는 [결과](reports/TASK-013-RESULT.md), [설계](reports/TASK-013-ISOLATION-DESIGN.md), [격리 증거](reports/TASK-013-ISOLATION-EVIDENCE.json), [테스트](reports/TASK-013-TESTS.json)에 기록했다. 최종 PASS/REWORK는 ChatGPT만 결정하며 새로운 READY 작업은 시작하지 않는다.
-
-Play 결제 계정 긴급 경고, 개인정보 고지 시행일/유료 계정 삭제·법정 보존, Firebase/서명 사용 승인·ARM64 실기기/RTDN·AI E2E, 목표 Linux Node24.22.1, 운영 전역 writer fence/독립 백업·동일 키/최신 결제·삭제 watermark/격리 복원은 TASK-013 외부의 미해결 출시 P0다.
+Codex는 원격 fetch/ff-only 동기화 후 TASK-013 REWORK만 실행하고, 구현/테스트·보고서/CURRENT REVIEW를 별도 commit/일반 push·remote SHA 확인. 최종 PASS/REWORK·후속 TASK ID는 ChatGPT가 결정한다.
