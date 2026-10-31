@@ -1,18 +1,70 @@
 param(
-    [string]$KeystorePath = (Join-Path $env:USERPROFILE 'Documents\Codex\private-signing\just-speak-play\just-speak-play-upload.p12'),
-    [string]$CredentialPath = (Join-Path $env:USERPROFILE 'Documents\Codex\private-signing\just-speak-play\just-speak-play-upload.password.dpapi'),
-    [ValidateSet('Build','VerifyConfig')][string]$Mode = 'Build',
+    [string]$KeystorePath,
+    [string]$CredentialPath,
+    [string]$Mode = 'Build',
     [switch]$InternalPlayCanary,
     [switch]$TransferWorkspace,
     [switch]$AccountVerificationClient,
     [switch]$AccountAiVerification,
     [switch]$AccountBilling,
-    [int]$InternalVersionCode = 0,
+    [string]$InternalVersionCode = '0',
     [string]$FirebaseConfigFile,
     [string]$NativeBuildStagingDirectory,
-    [ValidateSet('', 'arm64-v8a', 'armeabi-v7a,arm64-v8a,x86,x86_64')][string]$ReactNativeArchitectures = ''
+    [string]$ReactNativeArchitectures = '',
+    [string]$SourceSha,
+    [string]$OutputRoot,
+    [string]$Variant,
+    [string]$ApplicationId,
+    [string]$VersionName
 )
 $ErrorActionPreference = 'Stop'
+
+# TASK-012: no executable signing path until settings/autolinking, included
+# builds, library codegen and CMake have a separately reviewed isolation design.
+# This is an unconditional barrier, before credentials, environment snapshots,
+# external path checks, Gradle, logs or output creation. There is no override.
+if ($Mode -ne 'Preflight') {
+    Write-Output '{"status":"NO_GO_SIGNING_WRAPPER","nativeIsolation":"BLOCKED_NATIVE_ISOLATION","buildAllowed":false,"SIGNED_AAB":false,"PLAY_UPLOAD":false,"PRODUCTION_GO":false}'
+    exit 1
+}
+try {
+    # Even an empty explicit secret-input argument is rejected without inspecting
+    # its location, existence or contents. Preflight accepts repository source only.
+    foreach ($name in @('KeystorePath','CredentialPath','FirebaseConfigFile','NativeBuildStagingDirectory')) {
+        if ($PSBoundParameters.ContainsKey($name)) { throw 'PREFLIGHT_ARGUMENT_REJECTED' }
+    }
+    if ($args.Count -ne 0) { throw 'PREFLIGHT_ARGUMENT_REJECTED' }
+    # Node loader injection must be rejected before starting Node. Test only
+    # presence, never retrieve or print the value (including empty variables).
+    foreach ($name in @('NODE_OPTIONS','NODE_PATH')) {
+        if (Test-Path -LiteralPath ('Env:' + $name)) { throw 'PREFLIGHT_ENVIRONMENT_REJECTED' }
+    }
+    $preflightArguments = @(
+        (Join-Path $PSScriptRoot 'androidPlayPreflight.cjs'),
+        '--source-sha', $SourceSha, '--output-root', $OutputRoot,
+        '--variant', $Variant, '--abi', $ReactNativeArchitectures,
+        '--version-name', $VersionName, '--version-code', [string]$InternalVersionCode,
+        '--package', $ApplicationId
+    )
+    if ($InternalPlayCanary) { $preflightArguments += '--internal-play-canary' }
+    if ($TransferWorkspace) { $preflightArguments += '--transfer-workspace' }
+    if ($AccountVerificationClient) { $preflightArguments += '--account-verification-client' }
+    if ($AccountAiVerification) { $preflightArguments += '--account-ai-verification' }
+    if ($AccountBilling) { $preflightArguments += '--account-billing' }
+    & node @preflightArguments
+    exit $LASTEXITCODE
+} catch {
+    # Do not emit exception messages or the supplied paths/values.
+    Write-Output '{"status":"PREFLIGHT_ARGUMENT_OR_ENVIRONMENT_REJECTED","buildAllowed":false,"SIGNED_AAB":false,"PLAY_UPLOAD":false,"PRODUCTION_GO":false}'
+    exit 1
+}
+
+# Preserved legacy implementation for a future separately authorized redesign.
+# Every current execution exits above; it must never be made reachable merely
+# because a static Preflight returned exit 0. Cryptographic checks are unchanged.
+[int]$InternalVersionCode = $InternalVersionCode
+if (!$KeystorePath) { $KeystorePath = Join-Path $env:USERPROFILE 'Documents\Codex\private-signing\just-speak-play\just-speak-play-upload.p12' }
+if (!$CredentialPath) { $CredentialPath = Join-Path $env:USERPROFILE 'Documents\Codex\private-signing\just-speak-play\just-speak-play-upload.password.dpapi' }
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $pointer = [IntPtr]::Zero
 $securePassword = $null
