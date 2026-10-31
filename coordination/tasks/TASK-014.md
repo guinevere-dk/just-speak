@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-31 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **PASS (공개 dependency 감사·합성 Node 탈출 차단 한정)**
 - **Codex 권장 모델: GPT-6 Astra / Ultra** — package-lock/npm·Node/Metro/RN/Expo 모듈 탐색과 mutable Android native codegen 경계에 대한 금전/출시 보안 작업.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 선행: TASK-013 R1~R4 **canonical source-only 한정 PASS** 기록 `d5e8e9e3117797b4e94ad1b1056ecf16d4aecf85` (이후 CURRENT READY 커밋 정상).
@@ -55,3 +55,15 @@ Play Console **결제 계정 긴급 경고** 원인/판매 영향은 실제 소�
 
 ## ChatGPT 검토
 미검토. 실제 설치 dependency 파일의 출처와 내부/외부 경계, 원본 상위 module fallback 자동 차단 여부, 임의 link/외부 cache·비밀 입력 유입 금지, 대량 복제/단일 source 후보·별도 dependency marker/보존 증거, 빌드·서명 차단을 확인해 PASS 또는 REWORK 결정.
+
+
+## ChatGPT 최종 검토 — 2026-10-31
+
+- **판정: PASS (lock/설치 공개 package metadata 감사 및 독립 합성 Node CJS/ESM module-escape fail-closed 검증에 한함).** **실제 dependency stage, 일반 npm/Metro/Expo/Gradle resolver 호환, Android 빌드/서명, 운영 출시 PASS 아님.** `BLOCKED_DEPENDENCY_ISOLATION` / `BLOCKED_NATIVE_ISOLATION` / `NO_GO_SIGNING_WRAPPER` / `SIGNED_AAB=false` / `PLAY_UPLOAD=false` / `PRODUCTION_GO=false` 유지.
+- 구현 `aaa1b44833654658fdbec6c1b0c9dbfa2bb85060`, 보고 `c68223a2080f81435d0588d60a77449630d10e0f`. 변경은 새 `scripts/androidPlayDependencyIsolation.cjs`, 신규 2개 tests + helper2개, inventory/containment/TESTS/RESULT/CURRENT 문서만. package-lock, 앱/서버·네이티브/Firebase/서명/상품/모델/버전/운영 설정 무변경.
+- `scripts/androidPlayDependencyIsolation.cjs` 코드를 직접 감사: 공개 package/lock metadata·manifest가 허용되면 정확한 파일 hash·nlink1·realpath·stat 등 검사하고, 합성 진입에서 부모 fallback, path alias/link/sensitive sentinel, unsupported semver/aliases/native .node/ESM 조건을 **허용으로 승격하지 않고** 거절. CJS cached entry의 재진입 검증과 Node24 `registerHooks` 기반 CJS/ESM literal target guard를 시험. 단, Node `_resolveFilename/_load` 내부 hook을 사용하므로 임의의 실제 JS 파일 IO, worker/subprocess/네트워크 또는 변조 가능한 런타임을 OS 차원에서 보호하지 않음; user-provided manifest 자체의 신뢰도 별도 필요. **원본 Gradle `require.resolve(...,{paths})`의 현행 패턴은 `BLOCKED_UNSUPPORTED`**이고 explicit `parentPath` 경로의 합성 positive를 실제 Gradle 연동 증거로 취급하지 않는다.
+- `TASK-014-DEPENDENCY-INVENTORY.md` / TESTS에서 lockfile v3 **876 non-root locations**, 실제 package manifest **865**, Windows x64 외 선택 설치11, npm alias3 해석, extraneous0/설치 버전 일치로 보고한 **static 위치·선언 비교**를 대조. 이것은 전체 semver/peer/ESM 실행 적합성·설치된 파일의 official tarball provenance가 아님. 제한 metadata 하한 **28,708 일반 파일 / 485,199,354 bytes**, exclusion은 민감가능8/cache9/native-build13/local-native1, `.node` 9개, 현재 후보 절대 경로 길이240 초과 **603 entries**. file-level 승인 provenance·ACL/ABI/장경로 호환 부재 때문에 실제 의존성 복제/후보0으로 중단. Read-only engine admission `PLAY_DEPENDENCY_LIMIT_EXCEEDED` 실패를 성공으로 숨기지 않았다.
+- 테스트 증거 `coordination/reports/TASK-014-TESTS.json`의 `finalFileResults`에서 **28 고유 파일, 583 PASS/0 FAIL/0 SKIP** 독립 재계산. 이전 TASK-013 494 역사 수치 합산하지 않음. 이번 기존26파일/494 신규2파일/89 (unit75 + Node24 subprocess14). 개발 시도 52/6·72/1 및 기존 workspace timer timeout은 최종 파일별 성공으로 대체. TypeScript/workspace/syntax/diff PASS는 Codex 실행 증거이며 ChatGPT가 사용자 Windows PC에서 npm/Gradle·기기 검증을 직접 재실행한 것은 아니다.
+- **지속 blocker**: 실제 독립 file SHA256 목록과 shipped/native-generated 분류, 9 native .node의 대상 ABI/ACL, 원본 path ancestor fallback을 막는 **실 Gradle/Expo autolinking-compatible resolver** 및 후보 prefix의 603 long path, 독립 Gradle SDK/JDK/OS writer confinement 부재. 기존 TASK-013 source-only `ee29...` candidate는 본 작업에서 재사용/변경되지 않았다는 기록을 확인. dependency/candidate/stage0, native/서명/실기기·Play/Render 변경0 보고.
+- 출시 전 사람/운영 P0: Play 결제 계정 긴급 경고 원인·판매 영향, 개인정보 시행일·기존87 고지/미성년 결제·유료 탈퇴/법정 보존 승인, actual Firebase/ARM64 signed AAB·실기기/실결제·RTDN·AI, Render 신규 코드 미배포/목표 Linux Node24.22.1, 전체 writer fence/독립 backup·동일 키/외부 구매·환불·삭제 watermark/격리 실복원. 이번 PASS로 해제하지 않음.
+- **다음 TASK-015 방향**: custom Node guard/복제 알고리즘을 무한 확장하지 말고 현재 release path의 실현 가능성·최소 변경 설계를 **명시적 GO/STOP 의사결정**으로 고정. 짧은 빌드 경로·검증된 독립 빌드 환경(없으면 BLOCKED), 설치 파일 출처/긴 경로/Gradle resolver를 현실적 수준에서 평가하되 실제 signing/native/비밀/운영 작업은 실행 금지. Play 결제 계정 경고·법률 승인도 병렬 필수 담당 의사결정으로 표기.
