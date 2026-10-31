@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-31 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **PASS (합성 단일 프로세스 writer drain 한정)**
 - 권장 Codex 모델: **GPT-6 Astra / Ultra** — 결제·AI·인증·개인정보·TTL·RTDN 등의 비동기 쓰기 중단/재개는 금전/데이터 손실 위험이 있는 P0 시스템 작업이다. 판단 불가 사항을 자의로 완성 선언하지 말고 blocker로 보고한다.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 선행: TASK-010 ChatGPT 제한적 PASS 검토 커밋 `5710c8cf19ab41f2774edaf276314793be807949` (이후 CURRENT README/READY 갱신 정상).
@@ -60,3 +60,15 @@ Render/Play/Cloudflare/Firebase/OpenAI 운영 변경·접속·배포/재시작, 
 
 ## ChatGPT 검토
 미검토. 코드가 모든 실제 writer를 계측하지 않았음에도 '완전 QUIESCED'라고 선언하는지, provider I/O 이후 commit 경계·RTDN 재시도·시작 전 migration/외부 프로세스의 NO-GO, regression/emitted 증거를 검토해 PASS/REWORK 결정.
+
+
+## ChatGPT 최종 검토 — 2026-10-31
+
+- **판정: PASS — 오프라인 합성 단일 프로세스 내부, 명시적으로 등록한 writer의 admission/drain/quiescence 검증에 한함**. **PRODUCTION_GO=false / NO_GO_EXTERNAL_WRITERS** 유지. 운영 유지보수/배포·실제 다중 DB 백업·분산 배타 lease 증명·유료 삭제·Play/Render 승인 아님.
+- 검토 구현 커밋: `705301612802af655c5659e22e2e30e6dbddf2fa`. 결과보고 커밋: `c10d6853f510136326ba03aea6be10a6f96b26e1`. 서버 런타임/entrypoint, signing, 앱 버전·가격·결제/AI 정책·스키마·의존성·운영 설정은 변경하지 않았으나, **실행되는 후보 서버 소스의 요청·타이머·async race 경로는 opt-in seam을 위해 수정됨**. 기존 프로덕션 기본은 quiescence 미주입.
+- **코드 감사**: 새 `maintenanceQuiescence.ts`는 ACTIVE→DRAINING→QUIESCED→RESUMING/ACTIVE 상태, ref-counted nested writer, owner/generation/정확한 registered surface, timeout/abort/close/잘못된 lease/unknown coverage fail-closed. `SyntheticLocalCoverageForTests`가 없으면 drain은 `UNKNOWN_WRITER_NO_GO`; snapshot은 항상 `productionGate:NO_GO_EXTERNAL_WRITERS`. 승인된 closed-world fixture에 늦게 unknown writer가 발견된 경우 기존 synthetic approval/lease도 무효화. `maintenanceWork.ts`는 AsyncLocalStorage scope로 명시적 `Promise.race` 전체 continuation 추적, HTTP finish/close 대신 handler 마지막 finally까지 tracker ref 유지. 기존 `createAccountVerificationServer`의 opt-in 서버 요청, 구매 retry/AI settlement/results/reports TTL/accounts/deletions/sales purge를 연결하고, 실 운영 `openAccountVerificationRuntime`·`runAccountVerification`에는 제어를 연결하지 않음. 신규 공개 admin/maintenance HTTP endpoint/운영 env bypass 없음.
+- **핵심 시나리오**: RTDN Publisher 조회 중과 consume/ACK/환불 inbox 재시도, 인가된 AI final retain→ledger settlement→journal applied, AI/provider timeout 뒤 뒤늦은 callback, 비동기 로그인/관리자 cost cache, readiness만 false인 동안 TTL write 반례, GET lazy write, server close/restart·중복 drain/stale lease/observer 재진입까지 검사. 새 요청은 local draining 중 503, RTDN 미처리는 204/2xx로 오판하지 않음. 알려진 타이머 중 sync SQLite callback 완료 전에는 idle 증명 안 함. **시작 전 DB constructor migration과 미주입 외부 worker·직접 SQL/CLI/삭제 executor, SDK 내부 detached side effect는 완전 포착되지 않는다**고 보고하므로 명시 범위 밖은 언제나 NO-GO.
+- **증거 대조**: `TASK-011-TESTS.json`에서 source 기존 **43 고유 files/731 PASS**, 최종 집중 **2 files/64 PASS** (49 tracker+15 HTTP 통합), 총 고유 **45 files/795 PASS / 0 FAIL / 0 SKIP**. 처음 집중60개는 최종64로 교체, 최초 source 791 결과와 중복 가산하지 않음. Windows 비정상 exit3221226505 batch 3files 개별 재실행, Snapshot batch timeout/EPERM 3files 개별 재실행을 기록하고 정상 파일별 최신 결과만 계산. **emitted JS 14files/340 PASS/0 FAIL/0 SKIP**은 source 검사와 중복 가능해 별도 표시; 초기 emitted 340은 resolver trace 결함 때문에 무효 처리 후 전체 재실행. `npx tsc --noEmit`/workspace PASS는 Codex 실행 보고이며 ChatGPT가 사용자 Windows PC에서 직접 재실행한 것은 아님.
+- **아티팩트**: 최종 emitted baseline `07df3e1e7789ea8ed3846761473b70f5f2c253c669e6be1757496b5bdca37f6f`, 구현 SHA로 재생성한 final `15ce54c2b09776b966ffe4c39b370ef90213e38ebc54d709388353a23ece3260`. source 162 / payload 161 각 hash map 전체 바이트 동일, sourceRevision/manifest identity만 달라짐. Node Windows 24.15.0 check PASS, Linux Node24.22.1/native/권한 실측 NOT_VERIFIED. 산출물 Git 제외/운영 미배포.
+- **오해 금지**: 테스트 synthetic coverage는 전역 배타 lease가 아니며 개발자가 선언한 surface 밖 writer를 자동 탐색하지 않는다. 외부 공급자 자체 상태가 즉시 종결됐다는 증거도 아님. 일부 async SDK/user-injected callback의 미등록 commit이 있으면 OPERATIONS의 NO_GO_EXTERNAL_WRITERS를 그대로 적용. `AccountDeletionExecutor.exclusiveWriterLease`를 local lease로 대체하지 않음. 독립 암호화 백업/동일 키, 외부 세대/구매·환불·삭제 watermark, 격리 복원, Play 긴급 결제 계정 경고·고지/법률·signed ARM64 AAB·실기기 RTDN/AI E2E는 P0 남음.
+- **다음 TASK-012**: 현재 Play 1.1.9(88) 서명 빌드 wrapper의 **비밀 입력을 읽기 전 출력 충돌/재실행 보호·ARM64/앱 version/flags 안전 프리플라이트**를 먼저 로컬 구현/검증. 진짜 서명키/Firebase 입력 내용·signed AAB/Play 업로드는 별도 사용자 명시 승인 전 실행하지 않는다. P0 Play 결제 계정 긴급 경고 및 법률 고지/삭제는 별도 소유자 승인 대상으로 그대로 유지.
