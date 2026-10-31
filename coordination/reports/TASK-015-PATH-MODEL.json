@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "sourceSha": "4bd64adb4154497291932a044de18b86874c9d75",
+  "method": "Static tracked source text traversal, not Metro graph/native build; no audio content read",
+  "candidate": {
+    "applicationId": "com.justspeak.app",
+    "version": "1.1.9",
+    "versionCode": 88,
+    "variant": "internalPlayRelease",
+    "abi": "arm64-v8a",
+    "flags": [
+      "InternalPlayCanary",
+      "TransferWorkspace",
+      "AccountVerificationClient",
+      "AccountAiVerification",
+      "AccountBilling"
+    ],
+    "publicUploadPolicy": {
+      "applicationId": "com.justspeak.app",
+      "storeType": "PKCS12",
+      "alias": "just-speak-play-upload",
+      "certificateSha256": "E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0"
+    }
+  },
+  "imports": {
+    "visitedTextFiles": 251,
+    "assets": [
+      {
+        "from": "src/features/profile/ProfileAccountSection.tsx",
+        "path": "assets/auth/google-g.png"
+      },
+      {
+        "from": "src/features/profile/ProfileAccountSection.tsx",
+        "path": "assets/auth/google-g.png"
+      },
+      {
+        "from": "src/features/profile/AccountStatusHeader.tsx",
+        "path": "assets/brand/speaking-mark.png"
+      },
+      {
+        "from": "src/features/profile/StartupCover.tsx",
+        "path": "assets/brand/speaking-mark.png"
+      },
+      {
+        "from": "app.json",
+        "path": "assets/icon.png",
+        "tracked": true
+      },
+      {
+        "from": "app.json",
+        "path": "assets/android-icon-foreground.png",
+        "tracked": true
+      },
+      {
+        "from": "app.json",
+        "path": "assets/android-icon-background.png",
+        "tracked": true
+      },
+      {
+        "from": "app.json",
+        "path": "assets/android-icon-monochrome.png",
+        "tracked": true
+      }
+    ],
+    "unresolved": [],
+    "excludedTrackedAudio": [
+      "src/dev/fixtures/synthetic-tone.m4a"
+    ],
+    "developmentEntryReached": false,
+    "limitations": "Literal relative imports only; package/Metro/platform/dynamic/native generated closure NOT_VERIFIED"
+  },
+  "pathModel": {
+    "historicalObservation": "TASK-014 metadata-summary.json; not rescanned",
+    "oldNodeModulesPrefixLength": 127,
+    "oldRelativeLengthLimit": 112,
+    "fakeWorkspace": "C:\\b\\t15",
+    "created": false,
+    "shortNodeModulesPrefixLength": 21,
+    "shortRelativeLengthLimit": 218,
+    "savedCharacters": 106,
+    "historicalExceeded": 603,
+    "historicalRelativeOver180": 3,
+    "historicalRelativeOver240": 0,
+    "shortExceededLowerBound": 0,
+    "shortExceededUpperBound": 3,
+    "minimumResolvedHistoricalLongPaths": 600,
+    "exactRemainingCount": "NOT_VERIFIED",
+    "synthetic": [
+      {
+        "relativeLength": 180,
+        "oldAbsolute": 308,
+        "shortAbsolute": 202
+      },
+      {
+        "relativeLength": 181,
+        "oldAbsolute": 309,
+        "shortAbsolute": 203
+      },
+      {
+        "relativeLength": 218,
+        "oldAbsolute": 346,
+        "shortAbsolute": 240
+      },
+      {
+        "relativeLength": 219,
+        "oldAbsolute": 347,
+        "shortAbsolute": 241
+      },
+      {
+        "relativeLength": 240,
+        "oldAbsolute": 368,
+        "shortAbsolute": 262
+      }
+    ]
+  },
+  "sourceHashes": {
+    "App.tsx": "d1b1d09c31dc9b42d5af1d4e2efdff5f29e6a24dba4f47609ed14af4ac1c92d3",
+    "index.ts": "5c157f4d44972d9c84415e1e4bda595b3abcd8cf733f8a9cd20935bec3eccc42",
+    "app.json": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+    "android/settings.gradle": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+    "android/app/build.gradle": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+    "scripts/androidPlayIsolatedWorkspace.cjs": "5714b0d20732dc2e585a4a82501f552c688da7c33610aef7283d4df0c51dd392",
+    "scripts/buildAndroidPlayBundle.ps1": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+    "src/dev/RecordedControlsPreview.tsx": "3028b98fcc125302e76bb5bac1e76ed0b02125ff041ffd08bdee0ece67ff47d2",
+    "src/dev/loadLocalDevelopmentExamples.ts": "5a61891f3bdf9f4dc5c83a6f5e1c6a85251e4aed35e884da48b725041d7bcff7"
+  },
+  "gates": {
+    "assetClosure": "NOT_VERIFIED_FOR_PLAY; ASSET_CLOSURE_BLOCKED_FOR_UNQUALIFIED_FULL_SOURCE_COPY",
+    "native": "BLOCKED_NATIVE_ISOLATION",
+    "signedAab": false,
+    "playUpload": false,
+    "productionGo": false
+  }
+}
