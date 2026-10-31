@@ -2,28 +2,24 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 현재 작업 ID | TASK-014 |
-| 지시서 경로 | [tasks/TASK-014.md](tasks/TASK-014.md) |
-| 권장 모델 및 추론 수준 | GPT-6 Astra / Ultra |
-| 현재 상태 | **REVIEW** |
-| 기준 작업 커밋 | `e4a18fc0b74a55c0f9fef2b527960043942df322` (READY); 지시서 `6e5fb956b13da235de28461e54941300b24d4d01` |
-| 구현 커밋 | `aaa1b44833654658fdbec6c1b0c9dbfa2bb85060` |
-| 결과보고서 경로 | [reports/TASK-014-RESULT.md](reports/TASK-014-RESULT.md) |
-| ChatGPT 검토 결과 | TASK-014 미검토. TASK-013 source-only 한정 PASS와 TASK-001~012 제한적 PASS 유지. 최종 PASS/REWORK는 ChatGPT 결정 |
-| 다음 작업 | TASK-014 검토 대기; TASK-015 시작하지 않음 |
+| 현재 작업 ID | TASK-015 |
+| 지시서 경로 | [tasks/TASK-015.md](tasks/TASK-015.md) |
+| 권장 모델 및 추론 수준 | GPT-6 Astra / High |
+| 현재 상태 | READY |
+| 기준 작업 커밋 | aacf6fc0a4dfedb3c27a0752685ae7bd4addb4ca |
+| 구현 커밋 | 대기 |
+| 결과보고서 경로 | reports/TASK-015-RESULT.md (Codex 작성 예정) |
+| ChatGPT 검토 결과 | **TASK-014 PASS (공개 package metadata/lock 감사 및 합성 Node CJS/ESM 모듈 탈출 차단 한정)** — 구현 `aaa1b44833654658fdbec6c1b0c9dbfa2bb85060`, 보고 `c68223a2080f81435d0588d60a77449630d10e0f`, [최종 검토](tasks/TASK-014.md). TASK-001~013은 각 명시 합성/오프라인/메타데이터 범위의 제한 PASS 유지. |
+| 다음 작업 | TASK-015 — 맞춤형 Node guard·빌드 격리의 실용성을 검증하고 A/B/C 대안 중 하나를 GO/STOP으로 결정, 실제 Play·법률/결제·운영 P0 owner 확인을 우선순위에 반영 |
 | 기준 브랜치 | codex/isolated-learning-transfer |
 | 갱신일 | 2026-10-31 (Asia/Seoul) |
 
-TASK-014 제출은 **LOCK_AND_MODULE_GUARD_ONLY**다. 공개 lock876개·설치 manifest865개는 위치/버전/선언이 일치한다. 미설치11개는 플랫폼 선택 package, extraneous0개, 정상 npm alias3개다. 전체 semver/runtime closure나 설치 파일의 출처 증명은 아니다.
+TASK-014 제한적 PASS 검증: `TASK-014-TESTS.json` 28 **고유 파일/583 PASS/0 FAIL/0 SKIP** (기존26/494 + 신규2/89), TypeScript/workspace PASS Codex 로컬 기록. static `package-lock.json` 876 non-root package 위치 대 설치 manifest865 (Windows 밖 optional11, npm alias3, extraneous0); 실제 전체 설치 파일 provenance/closure가 아님. metadata-only 하한 28,708파일/485,199,354바이트, native addon .node 9, 현재 후보 경로 길이240 초과603, 전체 원본/ACL·SDK/Gradle compatibility 미증명. 새 Node local hook은 합성 ancestor fallback을 차단하지만 **실제 Gradle 중첩 require.resolve({paths})와 일반 Expo/Metro module semantics를 지원하지 않아** native build 승인 불가. 실제 dependency candidate/source stage0, Gradle/devLocal/release·실서명/업로드0. `BLOCKED_DEPENDENCY_ISOLATION` / `BLOCKED_NATIVE_ISOLATION` / `NO_GO_SIGNING_WRAPPER` 유지.
 
-Metadata 하한 **28,708파일 / 485,199,354 bytes**, 민감 가능 경계8·cache9·native build13·local native build1 제외, 후보 경로240자 초과603 entries와 native .node9개·ACL/provenance 미검증 때문에 **실물 후보0·dependency 복제0·stage NOT_EXECUTED**다. 새 엔진의 실제 read-only admission도 `PLAY_DEPENDENCY_LIMIT_EXCEEDED`로 거절됐다. [INVENTORY](reports/TASK-014-DEPENDENCY-INVENTORY.md)를 따른다.
+**SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false.** 현재 signing wrapper `scripts/buildAndroidPlayBundle.ps1`의 `Build/VerifyConfig`는 의도적으로 차단되어 있다. TASK-013 한 번 사용한 Git source-only 473파일 후보 `ee29...`는 보존, 실제 runnable build workspace가 아니며 재사용 금지. 원본 Gradle/node_modules/QA AVD·사용자 자료/키/비밀 변경 없음.
 
-합성 parent fallback·내부 독립 파일·CJS/ESM·hash/link/cache drift·민감 sentinel 거부를 **MODULE_ESCAPE_GUARD_PASS_LOCAL**로 제한한다. 원래 Gradle 중첩 `require.resolve(..., {paths})`는 **BLOCKED_UNSUPPORTED**, 명시적 parentPath API만 합성 성공이다. 전체 Node/npm/Metro/native 호환이나 OS sandbox가 아니다. [CONTAINMENT](reports/TASK-014-CONTAINMENT-TESTS.md)를 따른다.
+**TASK-015 READY — 이번에는 기술적 방향 결정**: 계속 custom resolver·모의 테스트만 쌓아도 signed AAB까지 진전이 없다는 점을 검증한다. 짧고 독립된 빌드 root(사용자 승인 전 실제 생성 금지) 대 승인된 OS 격리 환경 대 기존 repo 부분 출력 격리의 A/B/C 비교, 누락된 Git-tracked build assets와 603 긴 경로·Node/Gradle 호환 실제 blocker, 다음 하나의 실행/승인 단위를 객관적으로 정한다. **새 빌드 엔진/Gradle/native/키/서명 구현 금지, 새 SDK/npm 설치·외부 root 쓰기 금지**.
 
-최종 새 실행 **28파일 / 583 PASS / 0 FAIL / 0 SKIP**: 기존26/494 + 신규2/89. 과거 결과·재실행을 중복 합산하지 않았다. TypeScript/workspace/syntax/diff 통과. dependency stage 취소·용량·부분 marker·경쟁·kill은 stage 미구현으로 **NOT_EXECUTED**이며 기존 source 회귀와 구별한다. [TESTS](reports/TASK-014-TESTS.json)에 raw hash와 실패/보존 근거를 기록했다.
+최우선 외부 P0: Play Console 결제 계정 긴급 경고의 원인/판매 영향(계정 소유자 확인), 2026-10-19 개인정보 개정 시행일·기존 87 사용자 고지/미성년 결제·유료 삭제/법정 보존 승인. 별도: 현재 Render 과거 Live 서버 vs 신규 코드/Node Linux/실 결제·RTDN·AI, 운영 writer 전역 fence/독립 backup·동일 키·구매/환불/삭제 watermark, 실제 Firebase/ARM64 signed AAB·실기기. TASK-009 당시 Play 최고87/Alpha87 제공은 해당 시점의 관찰이며 지금도 버전88이 비었다는 보장은 아님.
 
-TASK-013 구현 `6165c9343a7f1e83f201077c944b08eb9f0ad3a1`, 보고 `018abb3737a07fdda7c91725aab64b5c5774b7fa`의 source-only **473파일 / 6,570,463 bytes**와 R1~R4 PASS는 [검토 기록](tasks/TASK-013.md)으로 보존한다. 기존 `ee29c1e80f5dbecc3b1e15e2529330a5` 후보는 이번에 읽기/복제/변경/삭제/재개하지 않았다. `SOURCE_COPY_COMPLETE_ONLY`, `workspacePrepared=false`, `buildAllowed=false` 의미를 유지한다.
-
-**BLOCKED_DEPENDENCY_ISOLATION / BLOCKED_NATIVE_ISOLATION / NO_GO_SIGNING_WRAPPER / SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false.** 기존 Play wrapper 차단, 앱/서버·Android/서명/Firebase·버전/package/lock은 변경하지 않았다. 실제 Gradle/devLocal/native/AAB/서명·개인/운영자료·SDK/JDK/외부 Gradle cache·설치/실결제/AI/서비스 변경은 실행하지 않았다.
-
-Play 결제 계정 경고, 개인정보/기존 사용자 고지·유료 탈퇴/법정 보존, ARM64·Firebase/서명·실기기/구매/RTDN/AI, 운영 Linux·writer fence/독립 backup/동일 키·삭제 watermark 등의 P0는 유지한다. 이번 결과로 출시 GO를 승인하지 않는다.
+Codex는 `coordination/PROTOCOL.md`에 따라 최신 fetch/ff-only 동기화 후 TASK-015만 수행, 감사/설계 문서 먼저 commit → RESULT 및 CURRENT **REVIEW** 별도 commit → 일반 push/원격 SHA 확인. ChatGPT만 최종 PASS/REWORK 및 후속 TASK 선택. 운영·실결제/환불/유료 AI/고객 삭제/Play·Render·Firebase·Cloudflare 변경과 외부 키/계정/개인자료 접근을 일절 허가하지 않는다.
