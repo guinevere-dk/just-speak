@@ -1,0 +1,3186 @@
+{
+  "schemaVersion": 1,
+  "taskId": "TASK-014",
+  "state": "REVIEW",
+  "baselineCommit": "e4a18fc0b74a55c0f9fef2b527960043942df322",
+  "implementationCommit": "aaa1b44833654658fdbec6c1b0c9dbfa2bb85060",
+  "scope": "LOCK_AND_MODULE_GUARD_ONLY",
+  "model": {
+    "recommended": "GPT-6 Astra / Ultra",
+    "delegates": "GPT-6 Astra / Ultra explicitly selected",
+    "rootExactModel": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  "gates": {
+    "LOCK_CLOSURE_AUDITED": "STATIC_LOCK_AND_INSTALLED_PACKAGE_METADATA_ONLY",
+    "DEPENDENCY_COPY": "BLOCKED_DEPENDENCY_ISOLATION",
+    "MODULE_ESCAPE_GUARD": "MODULE_ESCAPE_GUARD_PASS_LOCAL",
+    "moduleScope": "Fresh trusted Node v24.15.0 processes; conservative synthetic exact-manifest subset",
+    "originalGradleRequireResolvePaths": "BLOCKED_UNSUPPORTED",
+    "explicitParentMetadataResolution": "PASS_LOCAL_SYNTHETIC",
+    "GRADLE_CACHE_ISOLATION": "NOT_VERIFIED",
+    "SDK_ISOLATION": "NOT_VERIFIED",
+    "DEBUG_NATIVE_IN_CLONE": "NOT_EXECUTED",
+    "dependencyStage": "NOT_EXECUTED",
+    "candidateClaims": 0,
+    "actualDependencyFilesCopied": 0,
+    "previousCandidateAccessed": false,
+    "workspacePrepared": false,
+    "buildAllowed": false,
+    "SIGNED_AAB": false,
+    "PLAY_UPLOAD": false,
+    "PRODUCTION_GO": false
+  },
+  "finalTotals": {
+    "files": 28,
+    "passed": 583,
+    "failed": 0,
+    "skipped": 0
+  },
+  "countPolicy": "Fresh unique per-file final runs only. Historical TASK-013 totals and superseded attempts are not added.",
+  "finalFileResults": [
+    {
+      "file": "tests/appVersion.test.ts",
+      "passed": 9,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "021ce1df3f3df2d352695482c7b5aaa6dd11e396b61b23fd58ae21fe49bd921c",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-001.json",
+        "bytes": 3765,
+        "sha256": "8a7c0fb3b4749cbcd351f79ad74bc797adde515d9c29b42537ea6581518962ce"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-001.log",
+        "bytes": 994,
+        "sha256": "6c7910cdd0243b38a7caed6bbb47254328bea6fee452dd2a1cc109fd0e2873fd"
+      }
+    },
+    {
+      "file": "tests/security/androidSigning.test.ts",
+      "passed": 10,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "eddbb9ba64cc006e6532b2474c450a4581648d3528defbf5c9c49c5dcd66856d",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-002.json",
+        "bytes": 3428,
+        "sha256": "5b1f2ab61903ef29dd1728df9b3dfa40b5693e2811ad57abb86ed22ca89907db"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-002.log",
+        "bytes": 778,
+        "sha256": "899099a253dd66b6453d473d15b6d31c637d57a80aee648eaf561d009f066b79"
+      }
+    },
+    {
+      "file": "tests/security/internalPlayBuildWrapper.test.ts",
+      "passed": 5,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-003.json",
+        "bytes": 2606,
+        "sha256": "03abf5defe264b4ee52d3cf33b8bfb4114e0cd01639a1fb130b1e35683276978"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-003.log",
+        "bytes": 816,
+        "sha256": "9df8402a2881e882d1d9ec0839bd9a407d5b0cc544361b3c0c07cde87e3716c9"
+      }
+    },
+    {
+      "file": "tests/accounts/firebaseAndroidClientConfig.test.ts",
+      "passed": 33,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "63dd8bc0a0a4cee2251db1f8167ae714c7b305dc0d976e0b09abb26a6d8025aa",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-004.json",
+        "bytes": 13394,
+        "sha256": "e7fd88e28322e935507076440708b708d2573a0310f0ef71f5744e0ebe4bc5aa"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-004.log",
+        "bytes": 3878,
+        "sha256": "0907c25c7f69011f38025e9b08d700d1f1f62bfd2ee5e58568f7699557989065"
+      }
+    },
+    {
+      "file": "tests/accounts/androidIsolatedQa.test.ts",
+      "passed": 10,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "1fc2738e1b17ee6e120b7e616e3f109e729f39812f17118d1ff58e55abe9e0c8",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-005.json",
+        "bytes": 4539,
+        "sha256": "8d3b8521d09f0685efe7b92833d10ea04f5924c244fa2cb257b213e2a5a80a5e"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-005.log",
+        "bytes": 1365,
+        "sha256": "cf7393a2248cd91c3845254195d5fc1fa6a141b1791471a4e17c273b423debf6"
+      }
+    },
+    {
+      "file": "tests/accounts/localDevelopment.test.ts",
+      "passed": 6,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "51cd62ddb68e28ef36877512052ebcced0d94e666f2406cc25bf841093d6c436",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-006.json",
+        "bytes": 3030,
+        "sha256": "6373d9178604e1ce03e419fa2dfeb3ffe96ffcc7b6e5f4c739b26b61a473e767"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-006.log",
+        "bytes": 935,
+        "sha256": "026635aa637ba825de2c756a5040bc7f60b5f7f54b75a86cc1d46d91c2af7744"
+      }
+    },
+    {
+      "file": "tests/accounts/internalPlayCanaryAccess.test.ts",
+      "passed": 5,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "505779574c798609105c77d05cb0e29f5880e162f32d4234770459b3345471e2",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-007.json",
+        "bytes": 2658,
+        "sha256": "64cf11df8e27f36928a7ff44911e5e2bcaad02e7c98e5352441365e91d947a51"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-007.log",
+        "bytes": 842,
+        "sha256": "ada8f1b9e843fa9cdb1a5f6e6737cb973134483ddbd8f431b5c1057259fa4955"
+      }
+    },
+    {
+      "file": "tests/accounts/verificationClient.test.ts",
+      "passed": 16,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "0f4a31817096ecfda00f63c15fdbab4aae9fe26a5fe630c1b24babcf30538663",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-008.json",
+        "bytes": 6501,
+        "sha256": "7b02b5bd5dd1c2ef09b4365a5779a71b86ad63010606d98206e8d7722930f761"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-008.log",
+        "bytes": 1846,
+        "sha256": "34f1d7c14df6f080b5c7290b033ba10529e05e6d31d0d52b00ff947701a1e1a4"
+      }
+    },
+    {
+      "file": "tests/security/accountAiVerification.test.ts",
+      "passed": 12,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "4b6d9f1319b8ea36540a6aaf46839edf3bdbfc1ccbf3c756729da537c355adaf",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-009.json",
+        "bytes": 8488,
+        "sha256": "9a57e0adaf0ed24f44604d453c6d218713b5b797702c5a37c6a94f846c9f4409"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-009.log",
+        "bytes": 3131,
+        "sha256": "1411f6cf72d6abb4d14a7e59ec845812305a052819946f854bf9f14e54ae628a"
+      }
+    },
+    {
+      "file": "tests/security/accountDisclosureScope.test.ts",
+      "passed": 8,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "868e06eb3afce41b94c5f6c49ff16314f6f49804424982c7a7bdc959de8dcdbd",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-010.json",
+        "bytes": 3638,
+        "sha256": "3245c2c6f8b5b7423163eee557dd7a696f9111e033c8a957d7ae409fccdf18aa"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-010.log",
+        "bytes": 1091,
+        "sha256": "e150453106fece59a02e4892670e8ea55c91d497384e3d817933c88a52e60649"
+      }
+    },
+    {
+      "file": "tests/security/aiDataDisclosure.test.ts",
+      "passed": 26,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "84adda808757179fc155f7f25ab3a52ead3cfca603598c9432ad906e2a17d121",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-011.json",
+        "bytes": 12466,
+        "sha256": "4e76fbbda289e7e049075fea4a56fa6dbdd857aa7b8de4d2bb78ceee1b32774f"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-011.log",
+        "bytes": 2757,
+        "sha256": "538a21e292574e120e9824a052adc592bf8dfe21558dfee347c4578f08b22075"
+      }
+    },
+    {
+      "file": "tests/security/inlineDisclosureUi.test.ts",
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "24aa9eab2544a2e5a5ea2790dbab554f8d09394556515b2aba9bcbd47f63f2e0",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-012.json",
+        "bytes": 1144,
+        "sha256": "a39903da243a48d08060a17ee23eb989072f32dc13dc0d12159a3f10e63f6fb4"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-012.log",
+        "bytes": 416,
+        "sha256": "8a50c80dbe7107ce8701e633c6949544598bc4eee4bb6961d302803785dad9ee"
+      }
+    },
+    {
+      "file": "tests/security/privacyControlsUi.test.ts",
+      "passed": 6,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "a2c4214ee11115e2d194ff730c63fc2f3e2ec39f30c8db810c0a64a357b5f392",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-013.json",
+        "bytes": 2991,
+        "sha256": "47486fd884d2aaf75ef6fc1ab10a5245bc7e2b4be37e961b9b44ebedcba88b6d"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-013.log",
+        "bytes": 931,
+        "sha256": "e61d8a4368e8ddfabf73c5ed015a77a6b85141680e19d60beedb677e6c3c31b8"
+      }
+    },
+    {
+      "file": "tests/security/secretBoundary.test.ts",
+      "passed": 7,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "a2e8be55304abcc44ea78ca3b898d530992efd7d54e57ad14efdb522bc612eab",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-014.json",
+        "bytes": 4509,
+        "sha256": "21575fa6e3a5ffe6a39dc6e29d978b23ee07ae90ce48357f71f0979125a95270"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-014.log",
+        "bytes": 1446,
+        "sha256": "35bbc35ae8201d3617ef4a3d165fed9673eeae3d9f0eea3df986088ba3a26689"
+      }
+    },
+    {
+      "file": "tests/accounts/accountBillingBinding.test.ts",
+      "passed": 5,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "ae584a692d2e68070944c3cc9bcd88e10e23d97e0e01b46e869362d8ff885df5",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-015.json",
+        "bytes": 2658,
+        "sha256": "e6a5af3d79218238382291dd99e044c1d21921342c020b5e7af1c88179e6e8ac"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-015.log",
+        "bytes": 854,
+        "sha256": "6de60e09255b87dc1e66f35c3f5ad1b5756e1e856935ce95a90009de99fb83ad"
+      }
+    },
+    {
+      "file": "tests/accounts/creditPackUi.test.ts",
+      "passed": 13,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "c946f8e50e5dda9ffaf00a581f5f99712be7c3b58fd635e4206d7d5997c95cf1",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-016.json",
+        "bytes": 4748,
+        "sha256": "e83ae17ed1b7dbf6df3e4cbc4f8dff56135ee7eb07094d7d3f756f04c1edfc5a"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-016.log",
+        "bytes": 1233,
+        "sha256": "76f08fd78f7fb8e6bd163db2c93aaeb0ec8879b4064a88153f2d47ed8dd0d377"
+      }
+    },
+    {
+      "file": "tests/accounts/accountAgePolicy.test.ts",
+      "passed": 11,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "1aa6b81b8daf1f744081de4c969a46f82f189498c375d587584a248b08f75c42",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-017.json",
+        "bytes": 5143,
+        "sha256": "bcfcf0b0049421fecf4c9ee4c17212527dfb6710741f68bda7e73d90c4301a13"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-017.log",
+        "bytes": 1586,
+        "sha256": "0643e01444a62df8c67930731bca8e1bcaf27c880234897b4dc3de3bab51d230"
+      }
+    },
+    {
+      "file": "tests/accounts/accountDeletionUi.test.ts",
+      "passed": 11,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "07b706b5a24c8b7179c81f1056545700c70f8e7cc96e5813047bf6ae00c63d51",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-018.json",
+        "bytes": 4725,
+        "sha256": "7a2ae5f6f4180bf5dda26a556b7d6e45913447f967f4452cbd328e7c12f6e074"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-018.log",
+        "bytes": 1391,
+        "sha256": "08afe1192e9131c477fbfa422ee8c5489c1e15bf856c4e309481972ba79cf398"
+      }
+    },
+    {
+      "file": "tests/accounts/syntheticEntryBoundary.test.ts",
+      "passed": 6,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "54122f0a724af93724619c7d8b8799df39b72ca5917c5ecd54a61deb242fc4ec",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-019.json",
+        "bytes": 3044,
+        "sha256": "f6d68fffddef98ecf2856e3fdcc4bc0533eddeeb29c27e83c48af61eea664e1c"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-019.log",
+        "bytes": 952,
+        "sha256": "f39ccefec3388d6c2beb09611f2264abba2a737f390b634a7d91bce97cece8eb"
+      }
+    },
+    {
+      "file": "tests/accounts/syntheticPresentation.test.ts",
+      "passed": 20,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "4f581993c2e42b1673220072b66a1ad0667a3abf77e5948d752d851e7e8ec61a",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-020.json",
+        "bytes": 7860,
+        "sha256": "c1517fcea9bdcd3de6b376ebbf01c605e475daae453df0022fa0628a9a7614d4"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-020.log",
+        "bytes": 2186,
+        "sha256": "e4e235124e76f1d8c8f47f37111184c52253b6a9bd60489ff9a609a57cf8c584"
+      }
+    },
+    {
+      "file": "tests/commerce/creditPacks.test.ts",
+      "passed": 31,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "20143160acd0fdb4dca98d39f2b7c83767b9a17ae712e5cc1d4f8cb5beea0259",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-021.json",
+        "bytes": 11067,
+        "sha256": "958e5fc6dd401a00886e4ac8a946965615c9178e8841001b59cd12caa8883935"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-021.log",
+        "bytes": 2939,
+        "sha256": "54d868e4267f5fb64b9d2a17e25b9d022b23d65b8a45f5afc44f6c774e863c6e"
+      }
+    },
+    {
+      "file": "tests/security/androidPlayPreflight.test.ts",
+      "passed": 138,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "b86a46a3735fc1586f10dbfad58fd28bcc41e8494b24b8ad365a172144f3a19c",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-022.json",
+        "bytes": 46080,
+        "sha256": "97089de199c523933f9a0d73683b2163a4ad2caf149723a03af300ea0e07193a"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-022.log",
+        "bytes": 11646,
+        "sha256": "ad6ee2d71d4f9d67839af94e1c7a5d5a289c6c6856f9a877a63eb8f3d9ea3bcd"
+      }
+    },
+    {
+      "file": "tests/security/androidPlayPreflightProcess.test.ts",
+      "passed": 13,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "0f443eb7ad9ad558e9fe4e9ad7029a0b7872f252baca6191c2c127c25e4e1ecf",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-023.json",
+        "bytes": 7908,
+        "sha256": "517f9c0429ef5989954eaea5cb2723077e8365ec84fefb571f2b5e0101545414"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-023.log",
+        "bytes": 1854,
+        "sha256": "248d6047cc9ef34e6520440e8c445538e10706ce20faf02f7d52dc7b439b61ca"
+      }
+    },
+    {
+      "file": "tests/security/androidPlayIsolatedWorkspace.test.ts",
+      "passed": 54,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "9619df41ebf550d63a5b4a2cd3bf722bc757cf30c2cf93d5baeb16d989acf60f",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/workspace-repeat/run-001.json",
+        "bytes": 18614,
+        "sha256": "16dced200e9226139404655decd13c7814d71a3855f405f636e9ee3fbab617f4"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/workspace-repeat/run-001.log",
+        "bytes": 4867,
+        "sha256": "e76fa18cb6fcb7dcbe23974f0b010690fe291d4a9fd0d5babb50ddf4b3ccf048"
+      }
+    },
+    {
+      "file": "tests/security/androidPlayIsolatedWorkspaceGitConfig.test.ts",
+      "passed": 36,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "87e4e4730f7c18f6bf9db34eeeaaba6b99e9b9e0ccc3e071ea89d6faf826e614",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-025.json",
+        "bytes": 14913,
+        "sha256": "dc9cc79639c269332d114e430b2502a8e284118d02db715679c44c0f7f204c47"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-025.log",
+        "bytes": 4540,
+        "sha256": "5a9d97ed195f01a8275d24c8d874081a5bdd798bbdab92f6f633e79b878b9460"
+      }
+    },
+    {
+      "file": "tests/security/androidPlayIsolatedWorkspaceProcess.test.ts",
+      "passed": 2,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "5a6d9e1446bac15453f4d5bc76365e822536dfd715dcb2486b70470c88c3715c",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/regression/run-026.json",
+        "bytes": 1630,
+        "sha256": "73a91e9f3b72c71c442dd2ea307e9018fba7c45dff32c4400cb2fb7946a69b04"
+      },
+      "rawLog": {
+        "path": "artifacts/task-014-validation-01/regression/run-026.log",
+        "bytes": 618,
+        "sha256": "14816d9e8546dcdb4b546f1ab0d294798eddfa986391c1f317f97015eeaeddea"
+      }
+    },
+    {
+      "file": "tests/security/androidPlayDependencyIsolation.test.ts",
+      "passed": 75,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "c66cea5d708988c80538d8776fb7cea2a14e9cb7696cc3a4a31a99f2797514b3",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/tests-003/jest-results.json",
+        "bytes": 30042,
+        "sha256": "30775f7f0daa327416fd111ffa4217cd0651cec68fa9106d9ce700de23936172"
+      },
+      "assertions": [
+        {
+          "name": "a closed exact synthetic package has hashes and no writable dependency stage",
+          "status": "passed"
+        },
+        {
+          "name": "lock integrity is not accepted as an expanded file hash or copy authorization",
+          "status": "passed"
+        },
+        {
+          "name": "rejects installed version differs without changing source metadata",
+          "status": "passed"
+        },
+        {
+          "name": "rejects root dependency differs without changing source metadata",
+          "status": "passed"
+        },
+        {
+          "name": "rejects lock root disappears without changing source metadata",
+          "status": "passed"
+        },
+        {
+          "name": "rejects unsupported lock v1 without changing source metadata",
+          "status": "passed"
+        },
+        {
+          "name": "rejects lock package is linked without changing source metadata",
+          "status": "passed"
+        },
+        {
+          "name": "rejects lock package traverses upward without changing source metadata",
+          "status": "passed"
+        },
+        {
+          "name": "rejects lock package aliases case without changing source metadata",
+          "status": "passed"
+        },
+        {
+          "name": "rejects extraneous installed package without changing source metadata",
+          "status": "passed"
+        },
+        {
+          "name": "rejects missing transitive dependency without changing source metadata",
+          "status": "passed"
+        },
+        {
+          "name": "rejects installed dependency metadata differs without changing source metadata",
+          "status": "passed"
+        },
+        {
+          "name": "rejects root and lock request a version absent from installation without changing source metadata",
+          "status": "passed"
+        },
+        {
+          "name": "a present declared transitive package resolves inside the same closure",
+          "status": "passed"
+        },
+        {
+          "name": "declared and lock-matched transitive range still rejects the wrong installed version",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic password.txt before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic google-services.json before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic recording.m4a before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic user.sqlite before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic .env before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic credentials.json before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic .cache/generated.js before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic android/.cxx/cache.txt before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic session.token before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic user.db-journal before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic user.sqlite-wal before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic user.sqlite-shm before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic user.sqlite3-wal before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic user.sqlite3-shm before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic user.sqlite3-journal before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic user.sqlite-journal before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic synthetic.dpapi before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic passphrase.txt before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic android/build/classes/Synthetic.class before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic build/kotlin/cache.bin before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "rejects synthetic build/reports/report.html before opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "shipped build JavaScript remains admitted and an empty distribution file is retained",
+          "status": "passed"
+        },
+        {
+          "name": "rejects manifest path alias ../escape.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects manifest path alias /absolute.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects manifest path alias node_modules/fixture-main/../../escape.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects manifest path alias node_modules\\fixture-main\\index.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects manifest path alias node_modules/FIXTURE-MAIN/index.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects manifest path alias node_modules/fixture-main/index.cjs:alternate",
+          "status": "passed"
+        },
+        {
+          "name": "rejects module request alias or traversal ../outside.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects module request alias or traversal ..\\outside.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects module request alias or traversal /outside.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects module request alias or traversal C:\\outside.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects module request alias or traversal fixture-main/../../outside.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects module request alias or traversal FIXTURE-MAIN",
+          "status": "passed"
+        },
+        {
+          "name": "rejects module request alias or traversal file:///outside.mjs",
+          "status": "passed"
+        },
+        {
+          "name": "duplicate manifest entries and wrong bytes are fail closed",
+          "status": "passed"
+        },
+        {
+          "name": "external hardlinked package entry is rejected without reading linked bytes",
+          "status": "passed"
+        },
+        {
+          "name": "external directory junction or symlink is rejected without traversing its target",
+          "status": "passed"
+        },
+        {
+          "name": "external file symlink is rejected before following its target",
+          "status": "passed"
+        },
+        {
+          "name": "a new hardlink after admission revokes the original file identity",
+          "status": "passed"
+        },
+        {
+          "name": "detects admitted input drift for node_modules/fixture-main/index.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "detects admitted input drift for package-lock.json",
+          "status": "passed"
+        },
+        {
+          "name": "detects admitted input drift for package.json",
+          "status": "passed"
+        },
+        {
+          "name": "detects admitted input drift for probe.mjs",
+          "status": "passed"
+        },
+        {
+          "name": "same-size same-mtime dependency tampering is detected by SHA256",
+          "status": "passed"
+        },
+        {
+          "name": "opaque handle cannot be forged and builtin resolution does not authorize native addons",
+          "status": "passed"
+        },
+        {
+          "name": "exports CJS and ESM conditions choose only exact contained files",
+          "status": "passed"
+        },
+        {
+          "name": "rejects external package export target ../outside.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects external package export target /outside.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects external package export target ./sub/../../outside.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects external package imports target parent-only",
+          "status": "passed"
+        },
+        {
+          "name": "rejects external package imports target ../outside.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects external package imports target file:///outside.mjs",
+          "status": "passed"
+        },
+        {
+          "name": "rejects external package imports target /outside.cjs",
+          "status": "passed"
+        },
+        {
+          "name": "literal package imports admit only the internal hashed target",
+          "status": "passed"
+        },
+        {
+          "name": "unknown export condition cannot fall through to an undeclared entry",
+          "status": "passed"
+        },
+        {
+          "name": "file URL dot segment aliases cannot bypass canonical request validation",
+          "status": "passed"
+        },
+        {
+          "name": "over-limit Windows-length path is blocked without opening its contents",
+          "status": "passed"
+        },
+        {
+          "name": "workspace path normalization aliases and caller-mutated manifests cannot widen admission",
+          "status": "passed"
+        },
+        {
+          "name": "native .node is rejected even when exact manifest hashes match",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "tests/security/androidPlayDependencyIsolationProcess.test.ts",
+      "passed": 14,
+      "failed": 0,
+      "pending": 0,
+      "success": true,
+      "testSourceSha256": "0c1a21d6a11d0f3aeaf93bf6c78af7a911b5961f80ed020f5617183da20666d8",
+      "rawJson": {
+        "path": "artifacts/task-014-validation-01/tests-003/jest-results.json",
+        "bytes": 30042,
+        "sha256": "30775f7f0daa327416fd111ffa4217cd0651cec68fa9106d9ce700de23936172"
+      },
+      "assertions": [
+        {
+          "name": "real unguarded require.resolve escapes to the parent and the guard rejects that same package",
+          "status": "passed"
+        },
+        {
+          "name": "physically independent identical clone package executes locally with no ancestor fallback",
+          "status": "passed"
+        },
+        {
+          "name": "actual transitive require cannot silently load an undeclared parent package",
+          "status": "passed"
+        },
+        {
+          "name": "actual dynamic import obeys package exports import condition and stays inside the clone",
+          "status": "passed"
+        },
+        {
+          "name": "actual ESM dynamic import cannot escape into a parent package",
+          "status": "passed"
+        },
+        {
+          "name": "original Gradle-shaped transitive require.resolve is conservatively blocked when Node omits the paths context",
+          "status": "passed"
+        },
+        {
+          "name": "explicit RN parent context resolves the admitted local Gradle plugin metadata",
+          "status": "passed"
+        },
+        {
+          "name": "actual Gradle-shaped nested resolution rejects a plugin installed only above the clone",
+          "status": "passed"
+        },
+        {
+          "name": "actual require rejects a synthetic .node file before the native loader sees it",
+          "status": "passed"
+        },
+        {
+          "name": "actual module load rechecks bytes after admission and rejects dependency drift",
+          "status": "passed"
+        },
+        {
+          "name": "a module loaded before guard installation cannot be grandfathered through the CJS cache",
+          "status": "passed"
+        },
+        {
+          "name": "repeated CJS require cannot bypass drift checks through the module cache",
+          "status": "passed"
+        },
+        {
+          "name": "repeated ESM dynamic import cannot bypass drift checks through the URL cache",
+          "status": "passed"
+        },
+        {
+          "name": "explicit require.resolve search paths cannot redirect an admitted package into the parent",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "focusedInputs": [
+    {
+      "path": "scripts/androidPlayDependencyIsolation.cjs",
+      "bytes": 34984,
+      "mtimeMs": 1793456053665.9656,
+      "sha256": "43f97985177157f57170a55e43d9b4685d9046a3e3575a445534971842a38a3e"
+    },
+    {
+      "path": "tests/security/androidPlayDependencyIsolation.test.ts",
+      "bytes": 20345,
+      "mtimeMs": 1793456050537.6465,
+      "sha256": "c66cea5d708988c80538d8776fb7cea2a14e9cb7696cc3a4a31a99f2797514b3"
+    },
+    {
+      "path": "tests/security/androidPlayDependencyIsolationProcess.test.ts",
+      "bytes": 10289,
+      "mtimeMs": 1793455992622.7903,
+      "sha256": "0c1a21d6a11d0f3aeaf93bf6c78af7a911b5961f80ed020f5617183da20666d8"
+    },
+    {
+      "path": "tests/helpers/task014DependencyFixture.ts",
+      "bytes": 5610,
+      "mtimeMs": 1793455476650.0625,
+      "sha256": "0f89b037d934b005f26e6af01b9b5529284e4aa90a5f3cf8f08566f986b50eeb"
+    },
+    {
+      "path": "tests/helpers/task014DependencyWorker.cjs",
+      "bytes": 4682,
+      "mtimeMs": 1793455992326.5063,
+      "sha256": "cef012cf6487fccea0c342a00665e9d02a27fe9ee9730aa152d3a79f37aa407e"
+    }
+  ],
+  "focusedEvidence": [
+    {
+      "name": "a closed exact synthetic package has hashes and no writable dependency stage",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-1.json",
+        "bytes": 3376,
+        "sha256": "8536b2d2a11320fb35906d786c69c757762cf4c0a5f1d057385ea34c9bec6078"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "f7c11d8faceb8290fb8df104723cf9de1fab88e64ad40d081b5fadb1b228b99b",
+      "afterSha256": "f7c11d8faceb8290fb8df104723cf9de1fab88e64ad40d081b5fadb1b228b99b",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "lock integrity is not accepted as an expanded file hash or copy authorization",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-2.json",
+        "bytes": 3266,
+        "sha256": "6e9660237c13f625cec03cc979d559bbf6c69fd1c9ec394a677ddefeaee309f3"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "30314c4d30b066c1942cd54ff2b9c0c3be084da336d5fcb4d0351e55979f19c3",
+      "afterSha256": "30314c4d30b066c1942cd54ff2b9c0c3be084da336d5fcb4d0351e55979f19c3",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects installed version differs without changing source metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-3.json",
+        "bytes": 2509,
+        "sha256": "ab6bfbacd1ab214de10d134d7fae19844fd6c1808204b398b65924c9dab9604f"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "dfbea8a9b68a63575d895668cbb50d1217335cdc09007bf12b95592a1546d001",
+      "afterSha256": "dfbea8a9b68a63575d895668cbb50d1217335cdc09007bf12b95592a1546d001",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects root dependency differs without changing source metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-4.json",
+        "bytes": 2507,
+        "sha256": "43d8add41f943571b818bbb83635d98d3ce3b80351c95c8d412b193e2ea92706"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "b845b45a6b47b6579c8b0ff7eeaa6cdc6224a72ad2a1dfed6489dd5977899748",
+      "afterSha256": "b845b45a6b47b6579c8b0ff7eeaa6cdc6224a72ad2a1dfed6489dd5977899748",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects lock root disappears without changing source metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-5.json",
+        "bytes": 2503,
+        "sha256": "7259df4bfec94e5cd376003548de6c78e6d82d899b9231f45e7d37d1051de271"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "cfbb73217b9e194aa058a6f7364a57ae1f0d50f42c67f3edeaac9647c2fd7b2b",
+      "afterSha256": "cfbb73217b9e194aa058a6f7364a57ae1f0d50f42c67f3edeaac9647c2fd7b2b",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects unsupported lock v1 without changing source metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-6.json",
+        "bytes": 2506,
+        "sha256": "bb0c8abd3ae89a42d1f338180d9c83e5aa97368092275b0c1dec33d51fdc8052"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "cd0d2b238088b4a152da9e0f57a2a715156dc63b28a687bf13e379851505d728",
+      "afterSha256": "cd0d2b238088b4a152da9e0f57a2a715156dc63b28a687bf13e379851505d728",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects lock package is linked without changing source metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-7.json",
+        "bytes": 2509,
+        "sha256": "9b3dc0e8917480451966953cae72965c0e090e1dd39855a2320789da5a2e76d3"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "e7f2c6ffaaeebed74d271ebefe7747aa480c3b4dc1a2dc2011a1fa3340eafa00",
+      "afterSha256": "e7f2c6ffaaeebed74d271ebefe7747aa480c3b4dc1a2dc2011a1fa3340eafa00",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects lock package traverses upward without changing source metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-8.json",
+        "bytes": 2506,
+        "sha256": "4d70eacdf35344141784b05b25503304d29e6d98a8ebe99d2c5eea2a1b3c2d53"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "7eab4c14b333c5e69ec5d504bba4cd9c1c7e6e3c066be8b30535a54b5049b6da",
+      "afterSha256": "7eab4c14b333c5e69ec5d504bba4cd9c1c7e6e3c066be8b30535a54b5049b6da",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects lock package aliases case without changing source metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-9.json",
+        "bytes": 2510,
+        "sha256": "aeb8143ae866041c4736f6dd0af808a13ee67a3a37c9c2d5ad26aaf17765397a"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "057d5c22df0a861b75d05d46bfb3df44f7cc05f7cb1474e5dcfe3adefe5997bb",
+      "afterSha256": "057d5c22df0a861b75d05d46bfb3df44f7cc05f7cb1474e5dcfe3adefe5997bb",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects extraneous installed package without changing source metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-10.json",
+        "bytes": 3668,
+        "sha256": "cebd1ad4391d6ad771515fe3ba9856d6981d6d15fc64d1d0a5c0ae85c2bc6a76"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "97c59c1d413ef6b8648c3261996b6424919385d81de9d1e8d19f1a34589d2061",
+      "afterSha256": "97c59c1d413ef6b8648c3261996b6424919385d81de9d1e8d19f1a34589d2061",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects missing transitive dependency without changing source metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-11.json",
+        "bytes": 2513,
+        "sha256": "b831d4e21d0c83de7053992f7da4b18a73460a802901465e4909caab173e5448"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "1f3c50d78338d072bb219a8002fa3bd81c14f6af8da7d4f2441159ee59ddedd5",
+      "afterSha256": "1f3c50d78338d072bb219a8002fa3bd81c14f6af8da7d4f2441159ee59ddedd5",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects installed dependency metadata differs without changing source metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-12.json",
+        "bytes": 2523,
+        "sha256": "140c251bdeb40299da12ae2f210cb0ce6a708f65761c000021ea2d49d5b012c2"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "9cde19189951dd1b5602d46e8f2648b4abc7621d2717e88380f60e24b50abc21",
+      "afterSha256": "9cde19189951dd1b5602d46e8f2648b4abc7621d2717e88380f60e24b50abc21",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects root and lock request a version absent from installation without changing source metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-13.json",
+        "bytes": 2540,
+        "sha256": "a8ba31b9863c91f9dd6945b1dfaa7db6bcb9fb9615cd3a883ee6548d46d9e365"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "43950662719a6ddb712b7d8276c46713001e33409b43cf6b90f8a7ba7d7155fa",
+      "afterSha256": "43950662719a6ddb712b7d8276c46713001e33409b43cf6b90f8a7ba7d7155fa",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "a present declared transitive package resolves inside the same closure",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-14.json",
+        "bytes": 3713,
+        "sha256": "709f6582837c2285d323fb89cfa1875077f39d35d7888e4b116b182e041beb5a"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "62a03907d98d5932088a4101b0e13f05d602395d45f681adbd7a45acecf46bd6",
+      "afterSha256": "62a03907d98d5932088a4101b0e13f05d602395d45f681adbd7a45acecf46bd6",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "declared and lock-matched transitive range still rejects the wrong installed version",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-15.json",
+        "bytes": 3735,
+        "sha256": "28684d730fbc60610bbc895d915e28db54c6773f0e3dc1a0dba1ebbb82c949d7"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "b27a37fe302f886619fb0a648e1fd687ce6e1fb295559a969032dc15daf843d2",
+      "afterSha256": "b27a37fe302f886619fb0a648e1fd687ce6e1fb295559a969032dc15daf843d2",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic password.txt before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-16.json",
+        "bytes": 3141,
+        "sha256": "f48199f9179239027106fb76ac77471f96bc9a67c3e82dadf47820049412c44d"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "f037e4441d71883770afced4e0b1e19a7620b14b99124d929d9c166f87ba961a",
+      "afterSha256": "f037e4441d71883770afced4e0b1e19a7620b14b99124d929d9c166f87ba961a",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic google-services.json before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-17.json",
+        "bytes": 3165,
+        "sha256": "f8869dfa2b9e3d2580c03d732a2f70f91d142ad86edf0058ba4711804bad4ab4"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "12bc7743d358824cd5e5e0dba43488f679a7dfbf59da03e07c3b08061355085a",
+      "afterSha256": "12bc7743d358824cd5e5e0dba43488f679a7dfbf59da03e07c3b08061355085a",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic recording.m4a before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-18.json",
+        "bytes": 3146,
+        "sha256": "267f0f34c32e6b346431be35a32d2d51f255766a6dd47db7c7c250cc5a969936"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "181fc4085c2a6efc166625840be2b5fd626d332e49f7477f4a4198269f2fee7e",
+      "afterSha256": "181fc4085c2a6efc166625840be2b5fd626d332e49f7477f4a4198269f2fee7e",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic user.sqlite before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-19.json",
+        "bytes": 3140,
+        "sha256": "388c9cf1597357bbea2ccc89fd45bed38c329e1acd3cf0e9fd7411ea5ff1166d"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "63eb86ec6ae32292ab613d4bab59ae75f0d4bece65d3826e53a8028a4c00cc83",
+      "afterSha256": "63eb86ec6ae32292ab613d4bab59ae75f0d4bece65d3826e53a8028a4c00cc83",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic .env before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-20.json",
+        "bytes": 3119,
+        "sha256": "243ead9fb6a220bc41cb21cc76c52fa1dc4866378b530849d745d65834234410"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "09031f69bb6d5b7d1b0b0aecd0b475708923f4d977d0e09ed1610309ac0df063",
+      "afterSha256": "09031f69bb6d5b7d1b0b0aecd0b475708923f4d977d0e09ed1610309ac0df063",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic credentials.json before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-21.json",
+        "bytes": 3153,
+        "sha256": "9b5a2d85e697fbef5cfe481c0a6d24f716510142f947ab47b485804abb38a8b6"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "1547c39ee4d40ad4b82cd0024ce1a39af803aac96547b39e1039766b657fea3f",
+      "afterSha256": "1547c39ee4d40ad4b82cd0024ce1a39af803aac96547b39e1039766b657fea3f",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic .cache/generated.js before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-22.json",
+        "bytes": 3162,
+        "sha256": "571c5ccb4f8567ff76ef9e7c9cac1b3f1377e3ca9cd2de7a359d1c27f5eae1ee"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "f6f8f80b9d12486aab6903cfa48e73ffffbed67499a6d024c2a7f452496f7898",
+      "afterSha256": "f6f8f80b9d12486aab6903cfa48e73ffffbed67499a6d024c2a7f452496f7898",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic android/.cxx/cache.txt before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-23.json",
+        "bytes": 3171,
+        "sha256": "09567d35abdfb5d296cd4f3b05af699380ea181663113704e1682f9e716aea1b"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "86028e63c3f6c0f6582271039f0d031257c7f0e785347b98cf3c8c075c02ef3f",
+      "afterSha256": "86028e63c3f6c0f6582271039f0d031257c7f0e785347b98cf3c8c075c02ef3f",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic session.token before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-24.json",
+        "bytes": 3140,
+        "sha256": "b6e2f8dfa96d489b3f12956ccca45d797dcbf23a1e5af3fc99a0c049e44e0ff5"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "611f9a3cdaa91153c5cb46be9c538e04c08e0bd0beb9d3c78f6c899217547521",
+      "afterSha256": "611f9a3cdaa91153c5cb46be9c538e04c08e0bd0beb9d3c78f6c899217547521",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic user.db-journal before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-25.json",
+        "bytes": 3148,
+        "sha256": "c05c92a702028c34b991a536c0de7400d63970012bda36ebc41b522a81f0f767"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "8c682ec7bb53278a182e2b8b7890b9cbaf6fe5f6cbbac8f0e4c98916d7735338",
+      "afterSha256": "8c682ec7bb53278a182e2b8b7890b9cbaf6fe5f6cbbac8f0e4c98916d7735338",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic user.sqlite-wal before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-26.json",
+        "bytes": 3150,
+        "sha256": "cb206ba1d616697cebf2471453ecc88ff30db25f175abeb15667b157b4875776"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "be024564c6244e2691eaa6b8dc1c0dcdc9f504a17c5c9bebb7497469b9130e77",
+      "afterSha256": "be024564c6244e2691eaa6b8dc1c0dcdc9f504a17c5c9bebb7497469b9130e77",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic user.sqlite-shm before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-27.json",
+        "bytes": 3148,
+        "sha256": "3510169c27d1511cf10a8081225dc90116c43614dbb8c197e8d1a21da881730f"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "a47fc943f69e53d300e6415b4b61c4d4c88843420fe4c920d5197abbbb17040a",
+      "afterSha256": "a47fc943f69e53d300e6415b4b61c4d4c88843420fe4c920d5197abbbb17040a",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic user.sqlite3-wal before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-28.json",
+        "bytes": 3153,
+        "sha256": "a94b2cd8de5e7efe30b464688b84491e457a1ce68391e17456bd0d4b2a32a78f"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "409f595a98fc78b45e10de2331fe647310e191645a2ff5b799994c2f9d8d7ffc",
+      "afterSha256": "409f595a98fc78b45e10de2331fe647310e191645a2ff5b799994c2f9d8d7ffc",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic user.sqlite3-shm before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-29.json",
+        "bytes": 3153,
+        "sha256": "15f41d15a02fec2e424fb062a8a6d16bbb96adf3a3093017c09dca3ae1789305"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "de312953364ff314bf67b3f2b3aa4c43dc40d525f7f7368ca900fe3744dfe809",
+      "afterSha256": "de312953364ff314bf67b3f2b3aa4c43dc40d525f7f7368ca900fe3744dfe809",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic user.sqlite3-journal before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-30.json",
+        "bytes": 3163,
+        "sha256": "220709168d5f774c9ecaa502329e3e24e9d3ddd1fafce226353333551c6e2cb6"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "544a0d7d128d6b701068e0e32df64293ef65f94be767c454d0277d61db8f819a",
+      "afterSha256": "544a0d7d128d6b701068e0e32df64293ef65f94be767c454d0277d61db8f819a",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic user.sqlite-journal before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-31.json",
+        "bytes": 3158,
+        "sha256": "c6afe41e448c1f6b505800c0d7025c7cfa90db97666749dd5e07394cfad145d6"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "5ed75d0ccb31b3a91ffd2c0a5ac94e0817a411966965ccb31f21d7d53b23ae53",
+      "afterSha256": "5ed75d0ccb31b3a91ffd2c0a5ac94e0817a411966965ccb31f21d7d53b23ae53",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic synthetic.dpapi before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-32.json",
+        "bytes": 3152,
+        "sha256": "64fbcbd0897c0ca48e319a15c17803b45e546b7ffb3034ae26024d6c7f296f92"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "2247eef990a10f0832f5eb97593139a36eb7ed88f21efd4d2dc16946137efd98",
+      "afterSha256": "2247eef990a10f0832f5eb97593139a36eb7ed88f21efd4d2dc16946137efd98",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic passphrase.txt before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-33.json",
+        "bytes": 3143,
+        "sha256": "2d41b8d34e4b5fe4ddb968f13cb0b8db2c2b21c7f30c80f44c13d4ed66364595"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "62a7ffd93403e8b9dfb679da45344514c55e41c503285c128290bd545070de6d",
+      "afterSha256": "62a7ffd93403e8b9dfb679da45344514c55e41c503285c128290bd545070de6d",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic android/build/classes/Synthetic.class before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-34.json",
+        "bytes": 3216,
+        "sha256": "da4ecdf4d3afa28e355d8f524a9989a0d1c85b4c7da768ff9a3e016f866e6cd7"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "6d05e5dd216f93c3da2e03d9386daa4c810291706b4607b6d35b85a65dd34246",
+      "afterSha256": "6d05e5dd216f93c3da2e03d9386daa4c810291706b4607b6d35b85a65dd34246",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic build/kotlin/cache.bin before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-35.json",
+        "bytes": 3171,
+        "sha256": "209ac9587cf4bf68b443c7923782279e742948e4bd79937e6f214ca373560550"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "6276c975f2d26d8e5a438c0739141bd42d3c840f2e72cd0d779d04588ddd932c",
+      "afterSha256": "6276c975f2d26d8e5a438c0739141bd42d3c840f2e72cd0d779d04588ddd932c",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects synthetic build/reports/report.html before opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-36.json",
+        "bytes": 3178,
+        "sha256": "d597a8a884708ca2387d22d27d60bd54a83622712c1006e1c797219f0a635fb4"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "e3fe2c18395c0238f9b61a9b7eadcc7592c0445b623e7757a55228883b747ebc",
+      "afterSha256": "e3fe2c18395c0238f9b61a9b7eadcc7592c0445b623e7757a55228883b747ebc",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "shipped build JavaScript remains admitted and an empty distribution file is retained",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-37.json",
+        "bytes": 3136,
+        "sha256": "46f69179ac984673d9673793fe5d18d17622430577f715cdc34f09f03b131d11"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "26aa9b1e440aea563578e70f2945df3a694613ca54ca9584e6ecf7d185851047",
+      "afterSha256": "26aa9b1e440aea563578e70f2945df3a694613ca54ca9584e6ecf7d185851047",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects manifest path alias ../escape.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-38.json",
+        "bytes": 2488,
+        "sha256": "ea6ce87c854311b5596b8cedd9647206f78d931d13107beb3693f7309abdfa57"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "2accf45472f656d4302c46828f050240f8c925a7dd997de82e105261541b22eb",
+      "afterSha256": "2accf45472f656d4302c46828f050240f8c925a7dd997de82e105261541b22eb",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects manifest path alias /absolute.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-39.json",
+        "bytes": 2486,
+        "sha256": "5fdeed512138efeed84c6c9daf00b3525bccd9f123eabc80d7328e2c657ef138"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "156377495e48cad6825bffadf5a6199aa5cde39f01bdae33183afde9fe07c349",
+      "afterSha256": "156377495e48cad6825bffadf5a6199aa5cde39f01bdae33183afde9fe07c349",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects manifest path alias node_modules/fixture-main/../../escape.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-40.json",
+        "bytes": 2513,
+        "sha256": "300723cb1002259355abd6d471b91e2da9d23eecfa23053557a16901c1ed63fd"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "c56e55a4ce14761e9780dc245053f4d7c3b0a253d820901eabc2b7928ee36c28",
+      "afterSha256": "c56e55a4ce14761e9780dc245053f4d7c3b0a253d820901eabc2b7928ee36c28",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects manifest path alias node_modules\\fixture-main\\index.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-41.json",
+        "bytes": 2506,
+        "sha256": "29b8ca7dd316fca5d3911049f9a2ca71724c7bb30b4e280920642bca8e388cbc"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "70714a1ad5893aa1045b1dc8b46060e1c818c6a6ecbc2ab9cd2a9d761274a4e7",
+      "afterSha256": "70714a1ad5893aa1045b1dc8b46060e1c818c6a6ecbc2ab9cd2a9d761274a4e7",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects manifest path alias node_modules/FIXTURE-MAIN/index.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-42.json",
+        "bytes": 2506,
+        "sha256": "f27596b8fd731984fb58e8770401376631ff8c29d64e72314123061d80645fa7"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "43bff9752096e1efc8dcfebd004cc321ed87fdc4dd15081abcc89f19d819b97b",
+      "afterSha256": "43bff9752096e1efc8dcfebd004cc321ed87fdc4dd15081abcc89f19d819b97b",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects manifest path alias node_modules/fixture-main/index.cjs:alternate",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-43.json",
+        "bytes": 2520,
+        "sha256": "770bf64aaea6722b88bb56daadbec6161194e50ba0bb085a17dfd4583cad61dd"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "824dcaad4531c927c97412df9a8d913d609bff5a60f863e3ac55ca984a68809d",
+      "afterSha256": "824dcaad4531c927c97412df9a8d913d609bff5a60f863e3ac55ca984a68809d",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects module request alias or traversal ../outside.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-44.json",
+        "bytes": 2508,
+        "sha256": "3805b6136f925bb17bb56826a0a66fc8d437d002e0e9f5f1e57f4bfab9c9329d"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "aecce9a966dd7974b379b78bf8f03263084a824698de08e06124fab57bab176b",
+      "afterSha256": "aecce9a966dd7974b379b78bf8f03263084a824698de08e06124fab57bab176b",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects module request alias or traversal ..\\outside.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-45.json",
+        "bytes": 2512,
+        "sha256": "7bf6f99fb9b5472bdf5c64c31618a6792185015725b4fa33027768921da559ac"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "25ed0c5a9e9ef155fcb5fdb33615d9a8f11ac45225f3012084096b10fef19a9a",
+      "afterSha256": "25ed0c5a9e9ef155fcb5fdb33615d9a8f11ac45225f3012084096b10fef19a9a",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects module request alias or traversal /outside.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-46.json",
+        "bytes": 2502,
+        "sha256": "d0c77d9557123ace17ffded071798a43c249e36676677d680f532cadf2fd0120"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "9a675a05bb472b67a9374f86b92838145d4e3bf2c47f3581becfddaf575ac9f2",
+      "afterSha256": "9a675a05bb472b67a9374f86b92838145d4e3bf2c47f3581becfddaf575ac9f2",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects module request alias or traversal C:\\outside.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-47.json",
+        "bytes": 2510,
+        "sha256": "e0e2d12712d071e8fbb5480452483984434bcfd813f3c8080bb4c3180fe031fc"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "c88af3be07a89d6984bcb107226c170fb899b4f7aad568152d29e5e346c654cb",
+      "afterSha256": "c88af3be07a89d6984bcb107226c170fb899b4f7aad568152d29e5e346c654cb",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects module request alias or traversal fixture-main/../../outside.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-48.json",
+        "bytes": 2540,
+        "sha256": "7f372386a7571fc7a61a952831ad85ea726faaa632be200d0779c7f613573e37"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "2cf23303feb2d4deff843ede00b519281d6b67154abe8692a3db58aaabc0f68c",
+      "afterSha256": "2cf23303feb2d4deff843ede00b519281d6b67154abe8692a3db58aaabc0f68c",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects module request alias or traversal FIXTURE-MAIN",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-49.json",
+        "bytes": 2500,
+        "sha256": "912404c45cbc2fd95448c3000941203da637e006d805095be36e7403c2a4154c"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "6c088f666d3a41a972c6cffbfb071402843ea574bdb708b86af430076b726795",
+      "afterSha256": "6c088f666d3a41a972c6cffbfb071402843ea574bdb708b86af430076b726795",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects module request alias or traversal file:///outside.mjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-50.json",
+        "bytes": 2518,
+        "sha256": "2424b8adc90973b086832ef38297354f0ab94e39cf866592d1178f8d06f20201"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "ffe764fb0d5e2e14b76f9594e3d6d1693ded1d135f8aeb0d5b870fa6bd01818b",
+      "afterSha256": "ffe764fb0d5e2e14b76f9594e3d6d1693ded1d135f8aeb0d5b870fa6bd01818b",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "duplicate manifest entries and wrong bytes are fail closed",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-51.json",
+        "bytes": 2503,
+        "sha256": "527ccdc8491edc951a43e1de60571d9670b1a36522b0495bfd7dc4c0ee5d36c3"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "ed21faede4b8714c7230ea4be47792aa4a5dccf461978e677125c39c459b73d9",
+      "afterSha256": "ed21faede4b8714c7230ea4be47792aa4a5dccf461978e677125c39c459b73d9",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "external hardlinked package entry is rejected without reading linked bytes",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-52.json",
+        "bytes": 3681,
+        "sha256": "5106600dc8e99912ab753eba671a3ba2b079d7187825149fed65219a2ad9b032"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "eab1014449ce44711a57f3b63fb9d1c93ff2bf5c96abe690462fa3f9abf06c9f",
+      "afterSha256": "eab1014449ce44711a57f3b63fb9d1c93ff2bf5c96abe690462fa3f9abf06c9f",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "external directory junction or symlink is rejected without traversing its target",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-53.json",
+        "bytes": 3554,
+        "sha256": "0a0e7cdd75d85a1657dcab771a059b5d67f687845f866f522c0aea5115c3e167"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "5afd4b82101dfa75f57fe69286fc5db873c2f24c27d7873afe004a289a096733",
+      "afterSha256": "5afd4b82101dfa75f57fe69286fc5db873c2f24c27d7873afe004a289a096733",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "external file symlink is rejected before following its target",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-54.json",
+        "bytes": 3521,
+        "sha256": "b630721d07162c1bb4732e029de9e34f3a82310a0898243250c169b5133ef8e0"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "bd7c3e7b5aa25f1031baa3617953293751d2191ac3384a191d2d9aad09427254",
+      "afterSha256": "bd7c3e7b5aa25f1031baa3617953293751d2191ac3384a191d2d9aad09427254",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "a new hardlink after admission revokes the original file identity",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-55.json",
+        "bytes": 2887,
+        "sha256": "5a258012f3cd29bf57333fab248100ac6b0eb8e86a038295bcdcb3c50642b919"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "37233de85599efb1b1f6cd3f4d24bf44dd31fe77eba8fc0e1a0eb9837adf998e",
+      "afterSha256": "89331502803b9dcbda940539a24a27bbbe3e7203ba116162eb33082b5c0aaf2d",
+      "expectedChanges": [
+        "clone/workspace/node_modules/fixture-main/index.cjs",
+        "late-hardlink.cjs"
+      ],
+      "observedChanges": [
+        "clone/workspace/node_modules/fixture-main/index.cjs",
+        "late-hardlink.cjs"
+      ],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "detects admitted input drift for node_modules/fixture-main/index.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-56.json",
+        "bytes": 3145,
+        "sha256": "1278872d0f29348d4e1ad3da3cda2ecd4a58daca29b63698260ffb9731f413f6"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "37db39a5480b5ae71defa82f222f282f914697423dbbaf00cb9b8ece294eecd0",
+      "afterSha256": "5edb9a825fd1f52739373a870ff755996ac414d1536073b40c3b7db671d7e6ff",
+      "expectedChanges": [
+        "clone/workspace/node_modules/fixture-main/index.cjs"
+      ],
+      "observedChanges": [
+        "clone/workspace/node_modules/fixture-main/index.cjs"
+      ],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "detects admitted input drift for package-lock.json",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-57.json",
+        "bytes": 3098,
+        "sha256": "a993a87c0008fe5c86badacda8e28b3dbd2aeddc0e5923ae92568a86f6733363"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "c1ed7857dc3e4d984cd3f93927735f46bb2bf78aa2a5c1e910a1b460fbf4a476",
+      "afterSha256": "fa9a90a2d61c3d0b688166ea083ffbfe21bcfb5b0df761db5a3852a37d8f99dc",
+      "expectedChanges": [
+        "clone/workspace/package-lock.json"
+      ],
+      "observedChanges": [
+        "clone/workspace/package-lock.json"
+      ],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "detects admitted input drift for package.json",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-58.json",
+        "bytes": 3082,
+        "sha256": "92253007770d77368a19564d82b4a7187f638766c793c86f9b068ca49c6e074a"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "4095a38a2f790dd69636a766534c4c020c8ae67bf651be172743ba5195091422",
+      "afterSha256": "6c68f53ae541f7c53967255fe2bcfd70c11297b6ca7df7cf44ff12be72acc3a3",
+      "expectedChanges": [
+        "clone/workspace/package.json"
+      ],
+      "observedChanges": [
+        "clone/workspace/package.json"
+      ],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "detects admitted input drift for probe.mjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-59.json",
+        "bytes": 3072,
+        "sha256": "42e04d2cccbdc46e119123aa091d519377fb7e2e8f14795241490ca7cd507d95"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "63e929d159f9149f00aa467859cee962cf9ff4d649da7046cdb0d944bc348b0d",
+      "afterSha256": "47c24c16c54ce435e4c60c2570c64112c842c957a73ecde246a2854ed0be2986",
+      "expectedChanges": [
+        "clone/workspace/probe.mjs"
+      ],
+      "observedChanges": [
+        "clone/workspace/probe.mjs"
+      ],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "same-size same-mtime dependency tampering is detected by SHA256",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-60.json",
+        "bytes": 2602,
+        "sha256": "e3d7689d3d5782065e328233eced9f7dd945232e96bc68e5261983a6e26e6787"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "cb01bdc0e4d7bc610fbcfbba648a8636d1304a2fbe120354cb69763574ff5726",
+      "afterSha256": "ef0ba86725891ea46e5875b5fe85976d65b1ce62aff236c18931abe73c43292a",
+      "expectedChanges": [
+        "clone/workspace/node_modules/fixture-main/index.cjs"
+      ],
+      "observedChanges": [
+        "clone/workspace/node_modules/fixture-main/index.cjs"
+      ],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "opaque handle cannot be forged and builtin resolution does not authorize native addons",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-61.json",
+        "bytes": 2573,
+        "sha256": "a0c2ef01c4b0db9b268707b4bd6d36f6bec75c2f4a7e70de2987174aaf0b32ba"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "6370ee6fc78e0a84b521f4b93a8ea222650889e531f689c474887b8483d3880b",
+      "afterSha256": "6370ee6fc78e0a84b521f4b93a8ea222650889e531f689c474887b8483d3880b",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "exports CJS and ESM conditions choose only exact contained files",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-62.json",
+        "bytes": 3123,
+        "sha256": "e23908a83ba1dce1c9b11986810e952ba421433025095573469fdbe1dac54ea9"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "f2aba752e6dff1b4df5f8f5c968a0e3056215c05fcfb7a41b6b08f0ed68838e8",
+      "afterSha256": "f2aba752e6dff1b4df5f8f5c968a0e3056215c05fcfb7a41b6b08f0ed68838e8",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects external package export target ../outside.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-63.json",
+        "bytes": 2498,
+        "sha256": "e64f02e2bce3fc7de34473ebd17f5d8eacb3ac446462e7480d0c83f2e7575e01"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "f9e51ffb45f2b8e0ca48b32f9cbfe2296ff28562478c2f7387f33d8c0f84e130",
+      "afterSha256": "f9e51ffb45f2b8e0ca48b32f9cbfe2296ff28562478c2f7387f33d8c0f84e130",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects external package export target /outside.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-64.json",
+        "bytes": 2494,
+        "sha256": "df6882aeb498b0639f070a30a4cccc4f16e7adfe65215af82d31dc0eb0541db7"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "5a9e56308114808f32bc88be5cffea6ae440ea08633b533867a6942fcfb8a913",
+      "afterSha256": "5a9e56308114808f32bc88be5cffea6ae440ea08633b533867a6942fcfb8a913",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects external package export target ./sub/../../outside.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-65.json",
+        "bytes": 2522,
+        "sha256": "09e902bb00d0d384e534d9ae2fc460782a961444215affd8e087822019458569"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "6ad0e491f3333fa50556e24f1dba927003fd9da5b729e2f9814417d7411423c4",
+      "afterSha256": "6ad0e491f3333fa50556e24f1dba927003fd9da5b729e2f9814417d7411423c4",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects external package imports target parent-only",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-66.json",
+        "bytes": 2497,
+        "sha256": "db6ecce37518bce146492991345c57cd66e14b298989d3dac4068677a3cf9855"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "6ef4c5f876d733cbaa14007251685637d611cce3c32f6cdbd409fd33254875b8",
+      "afterSha256": "6ef4c5f876d733cbaa14007251685637d611cce3c32f6cdbd409fd33254875b8",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects external package imports target ../outside.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-67.json",
+        "bytes": 2505,
+        "sha256": "01a9156c876a5a6f3f507d7c49396c2451b5935d97a8d872da4026700bc7910e"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "91bfc847dc344e08af7430065be798e72d0a55ccc2baa1fd86c680518f74a597",
+      "afterSha256": "91bfc847dc344e08af7430065be798e72d0a55ccc2baa1fd86c680518f74a597",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects external package imports target file:///outside.mjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-68.json",
+        "bytes": 2517,
+        "sha256": "3a49f4f203f2072a018dfa6b6940c2dc92c6f6ef65636e0581e82a8a6e010970"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "d3013767bfc192177197d1eee04c09b20b4c77c3299027437ee637c810b1a272",
+      "afterSha256": "d3013767bfc192177197d1eee04c09b20b4c77c3299027437ee637c810b1a272",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "rejects external package imports target /outside.cjs",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-69.json",
+        "bytes": 2501,
+        "sha256": "47c407ca5c0ffacd90f5c8e3c6be8471a13e4bbda77fa7475ebf2053e481b7bc"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "f0048fbe61886594aeff174972db08096471297d46ec4cdc3f33df6a9f01bf0a",
+      "afterSha256": "f0048fbe61886594aeff174972db08096471297d46ec4cdc3f33df6a9f01bf0a",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "literal package imports admit only the internal hashed target",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-70.json",
+        "bytes": 3077,
+        "sha256": "755d71c1433af3f255bfbd21da9aa3618e1d4335b26845478eef5c221f4ad454"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "9b8c860a803be364364b47db89420c77e5b3df0a3bd17929dc414abe2c65cb9d",
+      "afterSha256": "9b8c860a803be364364b47db89420c77e5b3df0a3bd17929dc414abe2c65cb9d",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "unknown export condition cannot fall through to an undeclared entry",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-71.json",
+        "bytes": 2500,
+        "sha256": "eeea7171272e8ed91b08604b9ac213d472adb9eb0d84876b95b310bda26bc257"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "8b0f581fd5b186ed9d461ac889251a331c2ebf56480d7fa541c74c55f707cf8a",
+      "afterSha256": "8b0f581fd5b186ed9d461ac889251a331c2ebf56480d7fa541c74c55f707cf8a",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "file URL dot segment aliases cannot bypass canonical request validation",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-72.json",
+        "bytes": 2503,
+        "sha256": "8b116d281be7e92b60abec999819130c068a617d0535aa14039f50a140be7a76"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "81036997fceaa15ce42607eb364fc8e4aeb0537529936635b868855ed5791e27",
+      "afterSha256": "81036997fceaa15ce42607eb364fc8e4aeb0537529936635b868855ed5791e27",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "over-limit Windows-length path is blocked without opening its contents",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-73.json",
+        "bytes": 3407,
+        "sha256": "6ecea7517986e02738161f1f488733dbf327aafe84a2115abd4f16ff4571959a"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "2a0a46d1ebd8049965173f7743ab20267d1c6820d89e8df42f2421ffc0cad1aa",
+      "afterSha256": "2a0a46d1ebd8049965173f7743ab20267d1c6820d89e8df42f2421ffc0cad1aa",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "workspace path normalization aliases and caller-mutated manifests cannot widen admission",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-74.json",
+        "bytes": 2570,
+        "sha256": "122392be57253c5fee5eb3ca7867a2fe0d2811fd093543425559c90759cccf3a"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "d8705f1b5f02c2693fbf832fbe56fe96d5ee977804a74c212f1b6d064a7313bc",
+      "afterSha256": "d8705f1b5f02c2693fbf832fbe56fe96d5ee977804a74c212f1b6d064a7313bc",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "native .node is rejected even when exact manifest hashes match",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-unit-RxFLis/case-75.json",
+        "bytes": 3104,
+        "sha256": "4674bddec478ab20f49d5cae9604b639d55a29df61b5abaca762ec82de2eece0"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "e38096681f43f336ceb6eb60bbb3a48fcee4e0580f339dc720c78324d5fa3124",
+      "afterSha256": "e38096681f43f336ceb6eb60bbb3a48fcee4e0580f339dc720c78324d5fa3124",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "real unguarded require.resolve escapes to the parent and the guard rejects that same package",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-1.json",
+        "bytes": 5013,
+        "sha256": "4d551aeff72851a2eb023523eb0d1830689136750de443a767b83fefe987e9bd"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "8e5abbcae6b0961b0d14ea7fb3215deb4e8ada7c8b2e0cee92cd2d717be28a1b",
+      "afterSha256": "8e5abbcae6b0961b0d14ea7fb3215deb4e8ada7c8b2e0cee92cd2d717be28a1b",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "physically independent identical clone package executes locally with no ancestor fallback",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-2.json",
+        "bytes": 4493,
+        "sha256": "d527e047f8e02aa91347cea07244ea5b4e2656a3e7edb9d090f07ec296e4e3db"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "3cd54c29ae249df73e2a3984d7edb42c904c7f6d4e5383fb91baae76695621cd",
+      "afterSha256": "3cd54c29ae249df73e2a3984d7edb42c904c7f6d4e5383fb91baae76695621cd",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "actual transitive require cannot silently load an undeclared parent package",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-3.json",
+        "bytes": 4178,
+        "sha256": "126f19e98d9d2286b34786b280eb9b8383ef50d1c2015b08046e21d44e2ab398"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "f5a2f85ff152acdd8dec8160ea509e20995c57a9a277d931f7d7ca6c071480b1",
+      "afterSha256": "f5a2f85ff152acdd8dec8160ea509e20995c57a9a277d931f7d7ca6c071480b1",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "actual dynamic import obeys package exports import condition and stays inside the clone",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-4.json",
+        "bytes": 5020,
+        "sha256": "8b9796a77580eb34005dd2de2ae69a2a73d59fb0981d525ba9249c16767c1182"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "b785a5732edc6800d2b8e0b9c7dce3e21fe935ebd7bd8575e9b2736f663329c0",
+      "afterSha256": "b785a5732edc6800d2b8e0b9c7dce3e21fe935ebd7bd8575e9b2736f663329c0",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "actual ESM dynamic import cannot escape into a parent package",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-5.json",
+        "bytes": 4702,
+        "sha256": "21b7726181e7006bfaea6b7ac9f276361f52166e65267488ccb069445d277e44"
+      },
+      "snapshotFiles": 7,
+      "beforeSha256": "051946a15bea0536cc969487aac40fe34c0aee8906ec8c59d4dd226cba9a0812",
+      "afterSha256": "051946a15bea0536cc969487aac40fe34c0aee8906ec8c59d4dd226cba9a0812",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "original Gradle-shaped transitive require.resolve is conservatively blocked when Node omits the paths context",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-6.json",
+        "bytes": 4492,
+        "sha256": "9219e609195b46c54a5354b0d8962e0e155c3a145bfd78442095a433b6f00fcf"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "e8db60ee53acac8d72c4f0f3ac01599e1bc74185c11c456854a156182ae66605",
+      "afterSha256": "e8db60ee53acac8d72c4f0f3ac01599e1bc74185c11c456854a156182ae66605",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "explicit RN parent context resolves the admitted local Gradle plugin metadata",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-7.json",
+        "bytes": 4827,
+        "sha256": "660b0a42b630da0baa546595357c65974b5a0a9904a55d60597b6ac5356de971"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "2aef9b68f71c2dddb87246ab7c32644d058f1231d3c0866888c16372da965d93",
+      "afterSha256": "2aef9b68f71c2dddb87246ab7c32644d058f1231d3c0866888c16372da965d93",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "actual Gradle-shaped nested resolution rejects a plugin installed only above the clone",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-8.json",
+        "bytes": 4312,
+        "sha256": "63acece44e0a509a6e97aaa75d0e089257adc958c5d08bfcde0286d6b4959d5d"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "5a788443d3034ad53e1ddcbd86eeb6c492eb63e5e43865a3bbb3a7fbe1ec9f67",
+      "afterSha256": "5a788443d3034ad53e1ddcbd86eeb6c492eb63e5e43865a3bbb3a7fbe1ec9f67",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "actual require rejects a synthetic .node file before the native loader sees it",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-9.json",
+        "bytes": 3727,
+        "sha256": "8807eb3777b8641963af99427ea43d126168aad3917ca798b765c6507d96f02f"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "1f4345c8c9d73ed3c0ba41ae32db67ed44be43625d52cc4a2d6f7c7abf9a06ca",
+      "afterSha256": "1f4345c8c9d73ed3c0ba41ae32db67ed44be43625d52cc4a2d6f7c7abf9a06ca",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "actual module load rechecks bytes after admission and rejects dependency drift",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-10.json",
+        "bytes": 3209,
+        "sha256": "d9ab0728e2600f8a5a81576df4f49be9def1e41d8bb11c7613eeff7fcf62f3f4"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "8642f5e012bee029213e194781a0cb74b571891dd2111453a71ab629015199e0",
+      "afterSha256": "f0299f9f7feb623335f6af6d24df5e1afbb15bdd1a76c2b8ae3758e7fe484a86",
+      "expectedChanges": [
+        "clone/workspace/node_modules/fixture-main/index.cjs"
+      ],
+      "observedChanges": [
+        "clone/workspace/node_modules/fixture-main/index.cjs"
+      ],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "a module loaded before guard installation cannot be grandfathered through the CJS cache",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-11.json",
+        "bytes": 3088,
+        "sha256": "db43e1afa92a18de6012202b20fa10d53a243b3402154328027d21fc90866630"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "8bfbf24e98d0f3c48411edde27eef8d2710cec31d3d4d33bbf7abe1beaf1b998",
+      "afterSha256": "8bfbf24e98d0f3c48411edde27eef8d2710cec31d3d4d33bbf7abe1beaf1b998",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "repeated CJS require cannot bypass drift checks through the module cache",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-12.json",
+        "bytes": 3120,
+        "sha256": "184ad76432e2a189e7eca795fc3a219d7b9131109455c8d1e2aa9210bec630f7"
+      },
+      "snapshotFiles": 4,
+      "beforeSha256": "961c8fe5f89c240706ef80cc6b39e6822fc7c54602854c2d2c80cc1baf7447cc",
+      "afterSha256": "86a8518bc46185a419d23d4684abf6e2b9607a471208f84375d6d434d5c011db",
+      "expectedChanges": [
+        "clone/workspace/node_modules/fixture-main/index.cjs"
+      ],
+      "observedChanges": [
+        "clone/workspace/node_modules/fixture-main/index.cjs"
+      ],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "repeated ESM dynamic import cannot bypass drift checks through the URL cache",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-13.json",
+        "bytes": 3634,
+        "sha256": "2cfb3ab9a2e57e6c595b8f16b8d5641507f533a4e343cb4d173de992e4a25136"
+      },
+      "snapshotFiles": 5,
+      "beforeSha256": "db2cad44eb4d3914ba573feb8c154d7d54b9c18dfd9f51dab40f58b4b78614dd",
+      "afterSha256": "0b9d1c87ca7e14ac12a00f92e6303c9e87e6286e13ca301e216308ae6c9d2f1b",
+      "expectedChanges": [
+        "clone/workspace/probe.mjs"
+      ],
+      "observedChanges": [
+        "clone/workspace/probe.mjs"
+      ],
+      "allOtherFilesPreserved": true
+    },
+    {
+      "name": "explicit require.resolve search paths cannot redirect an admitted package into the parent",
+      "outcome": "PASS",
+      "raw": {
+        "path": "artifacts/task-014-process-9SEmGo/case-14.json",
+        "bytes": 4281,
+        "sha256": "616fb6bcc4b825e8f7f9aa9d95499ff8bdd9576a4c66f95cd16089e75b05c599"
+      },
+      "snapshotFiles": 6,
+      "beforeSha256": "538203c35216b70459fd9f33adf3de6f3f007d7584a53ca057490ba27a49efc0",
+      "afterSha256": "538203c35216b70459fd9f33adf3de6f3f007d7584a53ca057490ba27a49efc0",
+      "expectedChanges": [],
+      "observedChanges": [],
+      "allOtherFilesPreserved": true
+    }
+  ],
+  "focusedAttempts": [
+    {
+      "step": "tests-001",
+      "passed": 52,
+      "failed": 6,
+      "inputsUnchanged": false,
+      "failedNames": [
+        "external hardlinked package entry is rejected without reading linked bytes",
+        "external directory junction or symlink is rejected without traversing its target",
+        "rejects external package export target ../outside.cjs",
+        "rejects external package export target /outside.cjs",
+        "rejects external package export target ./sub/../../outside.cjs",
+        "actual Gradle-shaped nested require.resolve admits only local RN and Gradle plugin metadata"
+      ],
+      "raw": {
+        "path": "artifacts/task-014-validation-01/tests-001/jest-results.json",
+        "bytes": 43221,
+        "sha256": "6d50f082117aaa221ba686fdd07a63dfc9349d62470cebec8411284730cad210"
+      },
+      "inputsBefore": {
+        "path": "artifacts/task-014-validation-01/tests-001/inputs-before.json",
+        "bytes": 1039,
+        "sha256": "e149e2ac3d79feffb467d0019e55db698e3e676164138cca8e06625a519b2153"
+      },
+      "inputsAfter": {
+        "path": "artifacts/task-014-validation-01/tests-001/inputs-after.json",
+        "bytes": 1040,
+        "sha256": "fa1c05893ef9c94aa00f1d401fbcfaf5f893df13567abe9704d10709684b51d5"
+      }
+    },
+    {
+      "step": "tests-002",
+      "passed": 72,
+      "failed": 1,
+      "inputsUnchanged": true,
+      "failedNames": [
+        "actual Gradle-shaped nested require.resolve admits only local RN and Gradle plugin metadata"
+      ],
+      "raw": {
+        "path": "artifacts/task-014-validation-01/tests-002/jest-results.json",
+        "bytes": 28563,
+        "sha256": "f9df06e486dfcf7a23f79badd08dc4026e3fe0b0c499060ee6e7a755716b88c7"
+      },
+      "inputsBefore": {
+        "path": "artifacts/task-014-validation-01/tests-002/inputs-before.json",
+        "bytes": 1042,
+        "sha256": "69611fe0ee1f5474353d1b0c38113f815094970086b5aec94a3cc3e619cac957"
+      },
+      "inputsAfter": {
+        "path": "artifacts/task-014-validation-01/tests-002/inputs-after.json",
+        "bytes": 1042,
+        "sha256": "69611fe0ee1f5474353d1b0c38113f815094970086b5aec94a3cc3e619cac957"
+      }
+    },
+    {
+      "step": "tests-003",
+      "passed": 89,
+      "failed": 0,
+      "inputsUnchanged": true,
+      "failedNames": [],
+      "raw": {
+        "path": "artifacts/task-014-validation-01/tests-003/jest-results.json",
+        "bytes": 30042,
+        "sha256": "30775f7f0daa327416fd111ffa4217cd0651cec68fa9106d9ce700de23936172"
+      },
+      "inputsBefore": {
+        "path": "artifacts/task-014-validation-01/tests-003/inputs-before.json",
+        "bytes": 1043,
+        "sha256": "7a8f4696495f65d851c3510b157e621d19d0737f99f557c3051e369baeeb87ee"
+      },
+      "inputsAfter": {
+        "path": "artifacts/task-014-validation-01/tests-003/inputs-after.json",
+        "bytes": 1043,
+        "sha256": "7a8f4696495f65d851c3510b157e621d19d0737f99f557c3051e369baeeb87ee"
+      }
+    }
+  ],
+  "regressionAttempts": {
+    "initial": {
+      "path": "artifacts/task-014-validation-01/regression/regression-evidence.json",
+      "bytes": 31292,
+      "sha256": "62510e8aa2b40d449a2849c93e76d7acc63c237786e51b1da95dfb4c7994ff9f"
+    },
+    "repeat": {
+      "path": "artifacts/task-014-validation-01/workspace-repeat/regression-evidence.json",
+      "bytes": 1345,
+      "sha256": "8a33652915967a20af245b98d25d8d469b2cc17940c72beb8bb70bd62b07df5e"
+    },
+    "initialFailure": {
+      "file": "tests/security/androidPlayIsolatedWorkspace.test.ts",
+      "error": "ETIMEDOUT",
+      "timeoutMilliseconds": 180000,
+      "rawJsonProduced": false
+    },
+    "repeatTimeoutMilliseconds": 900000,
+    "note": "Initial launcher exited 0 administratively; per-run JSON records failure. Only successful per-file results accepted."
+  },
+  "inventory": {
+    "schemaVersion": 1,
+    "runtime": {
+      "nodeVersion": "v24.15.0",
+      "platform": "win32",
+      "arch": "x64"
+    },
+    "scope": "LOCK_AND_MODULE_GUARD_ONLY",
+    "lockClosureAudited": "STATIC_PACKAGE_METADATA_ONLY",
+    "rootDependencyMapsMatch": true,
+    "installedManifests": 865,
+    "installedVersionsMatch": true,
+    "installedDependencyMapsMatch": true,
+    "unexplainedNameMismatchCount": 0,
+    "declaredAliasCount": 3,
+    "publicManifestSha256Count": 865,
+    "metadataLowerBound": {
+      "schemaVersion": 1,
+      "scope": "METADATA_ONLY_NO_INSTALLED_CONTENT_READ",
+      "limits": {
+        "entries": 200000,
+        "milliseconds": 20000
+      },
+      "entries": 33733,
+      "directories": 4994,
+      "regularFiles": 28708,
+      "regularBytes": 485199354,
+      "linksSkipped": 0,
+      "hardlinkedFiles": 0,
+      "readOnlyModeFiles": 0,
+      "relativePathOver180": 3,
+      "relativePathOver240": 0,
+      "candidateAbsolutePathOver240": 603,
+      "emptyFiles": 29,
+      "nativeNodeFiles": 9,
+      "buildNamedDirectories": 156,
+      "binShims": 156,
+      "reasonCounts": {
+        "mutable_cache_boundary": 9,
+        "mutable_native_build_boundary": 13,
+        "potential_sensitive_boundary": 8,
+        "local_native_install_build_boundary": 1
+      },
+      "boundaryPathsDisclosed": false,
+      "aclRead": false,
+      "installedContentsRead": false,
+      "installedScriptsExecuted": false,
+      "walkCompletedWithinAllowedScope": true,
+      "elapsedMilliseconds": 5169,
+      "sanitizedMetadataDigest": "590315a5463e4905db640763f6d74041d9dbfc829f9f7be057b608efec13960f",
+      "rootIdentityMtimeUnchanged": true,
+      "bytesAreLowerBound": true,
+      "fileManifestApproved": false,
+      "dependencyInputTrust": "DEPENDENCY_INPUT_UNTRUSTED",
+      "sourceFilesHashed": 0,
+      "dependencyCopyFiles": 0,
+      "protectedAreas": {
+        "oldCandidateRead": 0,
+        "externalGradleCacheRead": 0,
+        "sdkJdkRead": 0,
+        "profilesRead": 0,
+        "suspectContentsRead": 0,
+        "network": 0
+      }
+    },
+    "dependencyCopy": "BLOCKED_DEPENDENCY_ISOLATION",
+    "dependencyStage": "NOT_EXECUTED",
+    "actualNewCandidates": 0,
+    "dependencyCopiedFiles": 0,
+    "fileWhitelistApproved": false,
+    "gradleCacheIsolation": "NOT_VERIFIED",
+    "sdkIsolation": "NOT_VERIFIED",
+    "debugNativeInClone": "NOT_EXECUTED",
+    "signedAab": false,
+    "playUpload": false,
+    "productionGo": false,
+    "evidence": [
+      {
+        "file": "artifacts/task-014-inventory-01/metadata-summary.json",
+        "sha256": "662c95feb8cc85e1c3ef75fee06db03569976f73d3dcaa57cca6762f54dcc7bb",
+        "bytes": 1375
+      },
+      {
+        "file": "artifacts/task-014-inventory-01/package-summary.json",
+        "sha256": "9398eeca30f5957dc520fc6e5433b7083522e320f7793ded1dc13d99d9068c9a",
+        "bytes": 21619
+      },
+      {
+        "file": "artifacts/task-014-inventory-01/package-manifests.json",
+        "sha256": "a1dd48f984ff1e32dd4e3e33115c4fe1c83245a5ada8cb9e3749f672a9699fee",
+        "bytes": 444200
+      },
+      {
+        "file": "artifacts/task-014-inventory-01/public-source-and-aliases.json",
+        "sha256": "2e575be65cbda98a5a82be61172972ed895ad19751667653e3746d53c5e20c15",
+        "bytes": 7975
+      },
+      {
+        "file": "artifacts/task-014-inventory-01/public-source-snippets.json",
+        "sha256": "0535c1da74825723e49bd448697599db55a85d2868c08f17c9a90b5846f72371",
+        "bytes": 76756
+      }
+    ]
+  },
+  "actualReadOnlyAdmission": {
+    "schemaVersion": 1,
+    "implementationFileSha256": "43f97985177157f57170a55e43d9b4685d9046a3e3575a445534971842a38a3e",
+    "scope": "Actual canonical repository read-only metadata admission; no manifest and no candidate",
+    "report": null,
+    "errorCode": "PLAY_DEPENDENCY_LIMIT_EXCEEDED",
+    "rejected": true,
+    "engineUnchanged": true,
+    "dependencyStage": "NOT_EXECUTED",
+    "candidateClaims": 0,
+    "dependencyFilesCopied": 0,
+    "priorCandidateAccessed": false,
+    "buildAllowed": false,
+    "signedAab": false,
+    "playUpload": false,
+    "productionGo": false
+  },
+  "runtime": {
+    "schemaVersion": 1,
+    "node": "v24.15.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "executableSha256": "3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5",
+    "moduleRegisterHooks": true,
+    "environmentNames": [
+      "PATH",
+      "PATHEXT",
+      "SystemRoot",
+      "TEMP",
+      "TMP",
+      "WINDIR"
+    ],
+    "execArgv": [],
+    "environmentValuesRecorded": false,
+    "installedDependencyCodeExecuted": false,
+    "sourceOnlyHistoryCandidateAccessed": false
+  },
+  "staticChecks": {
+    "checks": [
+      {
+        "label": "androidPlayDependencyIsolation.cjs.syntax",
+        "command": "node --check scripts/androidPlayDependencyIsolation.cjs",
+        "exitCode": 0,
+        "log": "artifacts/task-014-validation-01/static-checks/androidPlayDependencyIsolation.cjs.syntax.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "task014DependencyWorker.cjs.syntax",
+        "command": "node --check tests/helpers/task014DependencyWorker.cjs",
+        "exitCode": 0,
+        "log": "artifacts/task-014-validation-01/static-checks/task014DependencyWorker.cjs.syntax.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-014-validation-01/static-checks/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-014-validation-01/static-checks/workspace.log",
+        "sha256": "a34b5a9616868b5d06a3fc4957b01229a9373075037554862f9dc6b8474e32cf"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "protectedPublicInputs": {
+    "before": {
+      "path": "artifacts/task-014-validation-01/protected-before.json",
+      "bytes": 3786,
+      "sha256": "456b1312533c1dd0ecf8695f022eff59ac88e3233e76d8a91702db8719fad75e"
+    },
+    "after": {
+      "path": "artifacts/task-014-validation-01/protected-after.json",
+      "bytes": 3786,
+      "sha256": "456b1312533c1dd0ecf8695f022eff59ac88e3233e76d8a91702db8719fad75e"
+    },
+    "records": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "5c3b5caa5b1956e1ef948459318219d075a44eaba9086d14e3c39f1098eee83b",
+        "bytes": 3929,
+        "mtimeUtc": "2026-10-25T05:43:04.9202641Z"
+      },
+      {
+        "path": "package.json",
+        "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+        "bytes": 1914,
+        "mtimeUtc": "2026-10-25T05:43:04.9182644Z"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+        "bytes": 444941,
+        "mtimeUtc": "2026-10-25T05:40:50.0192852Z"
+      },
+      {
+        "path": "app.json",
+        "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+        "bytes": 1318,
+        "mtimeUtc": "2026-10-30T15:33:47.9556487Z"
+      },
+      {
+        "path": "App.tsx",
+        "sha256": "d1b1d09c31dc9b42d5af1d4e2efdff5f29e6a24dba4f47609ed14af4ac1c92d3",
+        "bytes": 1667,
+        "mtimeUtc": "2026-10-25T05:40:49.7243627Z"
+      },
+      {
+        "path": "AppMain.tsx",
+        "sha256": "4b721c6646e03a1713a5b168876b8814c47dfebf3724bc4fa913fda589b40a60",
+        "bytes": 34666,
+        "mtimeUtc": "2026-10-25T05:40:49.7243627Z"
+      },
+      {
+        "path": "android/settings.gradle",
+        "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+        "bytes": 1266,
+        "mtimeUtc": "2026-09-18T01:07:51.3261394Z"
+      },
+      {
+        "path": "android/app/build.gradle",
+        "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+        "bytes": 9812,
+        "mtimeUtc": "2026-10-30T15:33:48.5429510Z"
+      },
+      {
+        "path": "scripts/androidPlayPreflight.cjs",
+        "sha256": "aa34a892e615fa50c8e0c262a9931cf8433e9062e102bd75cebe5f88524f52d9",
+        "bytes": 19588,
+        "mtimeUtc": "2026-10-31T04:59:31.6682587Z"
+      },
+      {
+        "path": "scripts/androidPlayIsolatedWorkspace.cjs",
+        "sha256": "5714b0d20732dc2e585a4a82501f552c688da7c33610aef7283d4df0c51dd392",
+        "bytes": 37558,
+        "mtimeUtc": "2026-10-31T11:09:27.2727246Z"
+      },
+      {
+        "path": "scripts/buildAndroidPlayBundle.ps1",
+        "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+        "bytes": 15036,
+        "mtimeUtc": "2026-10-31T04:53:14.1700494Z"
+      },
+      {
+        "path": "scripts/firebaseAndroidClientConfig.cjs",
+        "sha256": "1a21f799ce676a0910960e052698fe2fe862ebd1dad54bd30f178147553590da",
+        "bytes": 7216,
+        "mtimeUtc": "2026-10-25T05:40:50.0272848Z"
+      },
+      {
+        "path": "scripts/androidIsolatedQa.cjs",
+        "sha256": "f1cad47e9abcab33df992b343f78c6510eba5fe30aa1e507a0617b5c75b861e8",
+        "bytes": 4622,
+        "mtimeUtc": "2026-10-30T23:33:02.1551834Z"
+      },
+      {
+        "path": "scripts/androidIsolatedQa.init.gradle",
+        "sha256": "74e795ee24421c787bf6c7185b033c90149054662d7dedc694f2b6939ccdeea1",
+        "bytes": 2769,
+        "mtimeUtc": "2026-10-30T23:35:07.6866638Z"
+      },
+      {
+        "path": "jest.config.js",
+        "sha256": "3b1b585457565f5da8aed26018deb7b7f12f8ed9b593eca720b6d48e00d26121",
+        "bytes": 562,
+        "mtimeUtc": "2026-10-25T05:43:04.9162636Z"
+      },
+      {
+        "path": "tsconfig.json",
+        "sha256": "e7a8618ee1b422ec607c6d266f729a742b0d6833ce79344f7b473876ce4ec9ba",
+        "bytes": 384,
+        "mtimeUtc": "2026-10-25T05:43:04.9132629Z"
+      },
+      {
+        "path": ".gitignore",
+        "sha256": "72a81eb10c20d410e5a9a89747cdb90b26ac17af1d2c505260a24a2e6db17740",
+        "bytes": 2023,
+        "mtimeUtc": "2026-10-30T23:31:59.7069924Z"
+      },
+      {
+        "path": ".git/HEAD",
+        "sha256": "49b9e000015a5851f0bd37ee76208580489283e480c04a1272a75a20db14da27",
+        "bytes": 49,
+        "mtimeUtc": "2026-10-25T05:40:50.3393678Z"
+      },
+      {
+        "path": ".git/index",
+        "sha256": "4695bb37fc2dac390a0f08ce3fedf6b98807ae876304af2856eeb21015fc4b36",
+        "bytes": 186031,
+        "mtimeUtc": "2026-10-31T14:01:34.2730111Z"
+      }
+    ],
+    "unchanged": true,
+    "scope": "19 selected public/source and HEAD/index inputs between snapshots, ending BEFORE normal staging/commits; not all user files or caches."
+  },
+  "launches": [
+    {
+      "step": "runtime",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/runtime/launch.json",
+        "bytes": 868,
+        "sha256": "b8e894aa35f57cc3096ed8d8d73520ee6eb6c8de8fcdb3f98ea046d49f17d0e9"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/runtime/completion.json",
+        "bytes": 258,
+        "sha256": "5b9ef64355f298a323fce3ebc525da2cc609f368f4954561d6457daadb1d4d35"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/runtime/stdout.log",
+        "bytes": 395,
+        "sha256": "eb5b215f5c3cd1d48ae1b8235b778f728590610db8b9e6daf8e848ad96b8226f"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/runtime/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    },
+    {
+      "step": "regression",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/regression/launch.json",
+        "bytes": 881,
+        "sha256": "21c721c7fd344d9380494f8a70ec3cd3604b8ec77bab31a59a3269f60fc1e943"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/regression/completion.json",
+        "bytes": 258,
+        "sha256": "347f1822375da7d7a1f8c7e86b7d6d897600693c071a4e074515f7438a5a3d84"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/regression/stdout.log",
+        "bytes": 2693,
+        "sha256": "6c1e0d2db66721fce2b76d848f87770de3991a6d706431b615855a9081d59cbf"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/regression/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    },
+    {
+      "step": "workspace-repeat",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/workspace-repeat/launch.json",
+        "bytes": 899,
+        "sha256": "87567601630dae73a00fd74234bb72ea0570464de874d866706d81bb5e1be60a"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/workspace-repeat/completion.json",
+        "bytes": 258,
+        "sha256": "49c04aea98ce4f7b980121a43a0c927bd97aba900b0c615dcfa7aaa722d6f82d"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/workspace-repeat/stdout.log",
+        "bytes": 112,
+        "sha256": "e0dc7767c51477eb9358632caa5f41698f01a9a8c2f7668a274f6b6f7cb818d5"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/workspace-repeat/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    },
+    {
+      "step": "inventory-metadata-001",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/inventory-metadata-001/launch.json",
+        "bytes": 909,
+        "sha256": "8bbc42b17f3bedcbdc9582553183c0f9097563ecf43eab1574a370050132f336"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/inventory-metadata-001/completion.json",
+        "bytes": 258,
+        "sha256": "4e8c401478a284f62c11edfceda61f73ad5afae961afb58aa89ee0262dd85132"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/inventory-metadata-001/stdout.log",
+        "bytes": 1575,
+        "sha256": "1cee6a4bf0c8f49b930047d22cfc2e1bdbbd6a4a0ec21ecee1e2371e2581a02a"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/inventory-metadata-001/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    },
+    {
+      "step": "inventory-packages-001",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/inventory-packages-001/launch.json",
+        "bytes": 909,
+        "sha256": "9a6251793536bdafaff1397534831e8474622289031fa1134cc587a181cb6de5"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/inventory-packages-001/completion.json",
+        "bytes": 258,
+        "sha256": "3ca9bb5a3d25878cb00eac5f294f8c5fe580fe8c748a5330b84b89f0662f8bb3"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/inventory-packages-001/stdout.log",
+        "bytes": 20032,
+        "sha256": "833d174c33f3dffbb322711a7ab7a481db29cce574671b30982a44b8026f1a80"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/inventory-packages-001/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    },
+    {
+      "step": "inventory-static-001",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/inventory-static-001/launch.json",
+        "bytes": 903,
+        "sha256": "5738f3e461cdcd66d263d554523a2d9adcd7682c519f114ad60c461062cb8dce"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/inventory-static-001/completion.json",
+        "bytes": 258,
+        "sha256": "ce32432568c4ddd473ac9c817a1f4348acb00176c1b3a3d54cacc58789ad1d4c"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/inventory-static-001/stdout.log",
+        "bytes": 7975,
+        "sha256": "2e575be65cbda98a5a82be61172972ed895ad19751667653e3746d53c5e20c15"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/inventory-static-001/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    },
+    {
+      "step": "core-001",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/core-001/launch.json",
+        "bytes": 873,
+        "sha256": "0df207c770ad30ed46c27bd64d44e7ad81246b1b58c37b909a8db9db84f656ce"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/core-001/completion.json",
+        "bytes": 258,
+        "sha256": "383664eb0c6d71210d460d0885e6254b0fe88ce5430a124207b6d167048296b9"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/core-001/stdout.log",
+        "bytes": 123,
+        "sha256": "2dd0b44b1beb63721922d5bb684ffd5e99b7bdda8f6dbff06bc11efd7759d7b7"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/core-001/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 1
+    },
+    {
+      "step": "core-002",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/core-002/launch.json",
+        "bytes": 873,
+        "sha256": "51909920f0334a3af845c230d61c39bba6a57b973f607f329b31fb6d5778566c"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/core-002/completion.json",
+        "bytes": 258,
+        "sha256": "38e317140a04149ac621e13f91934334ac507f1467356e7c39f9cad9e2b24b0f"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/core-002/stdout.log",
+        "bytes": 113,
+        "sha256": "8b2d3b87744692d8597a4b19f29f8150a0771bea72570a21d7b80a8db4b75b43"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/core-002/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    },
+    {
+      "step": "core-003",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/core-003/launch.json",
+        "bytes": 873,
+        "sha256": "7a6ddd09a284c42891ccbd7f342498bcbefc9cd89bb9fd9a850d7f102e9c6c62"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/core-003/completion.json",
+        "bytes": 258,
+        "sha256": "ff54687ed82ab53046875f7e437fb73e0798aa04223b2d04da14eafb9bf5a9fb"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/core-003/stdout.log",
+        "bytes": 113,
+        "sha256": "8b2d3b87744692d8597a4b19f29f8150a0771bea72570a21d7b80a8db4b75b43"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/core-003/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    },
+    {
+      "step": "core-004",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/core-004/launch.json",
+        "bytes": 880,
+        "sha256": "98fa6bc0432926093a8c4e74c42d947fb0e049f0cc64d47e44bfed6b8325bb18"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/core-004/completion.json",
+        "bytes": 258,
+        "sha256": "22ca62ae1cb0daaee6483a4cbd6d76dd71504424e2b381a9869deada5eddc536"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/core-004/stdout.log",
+        "bytes": 449,
+        "sha256": "87089f0f25016b6952425721cec9fa51e1da967a85dc010a2243718dd4406263"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/core-004/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 1
+    },
+    {
+      "step": "core-005",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/core-005/launch.json",
+        "bytes": 873,
+        "sha256": "1d5133fa2834212f47c81bf615605dcd2ff0d1e4f73646f1930076e5c1a5f155"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/core-005/completion.json",
+        "bytes": 258,
+        "sha256": "c6f43d576aa966f1a02daf791fcb3081f429f78a7f706e39419702d615094586"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/core-005/stdout.log",
+        "bytes": 113,
+        "sha256": "8b2d3b87744692d8597a4b19f29f8150a0771bea72570a21d7b80a8db4b75b43"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/core-005/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    },
+    {
+      "step": "tests-001",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/tests-001/launch.json",
+        "bytes": 878,
+        "sha256": "76e668772f14b9c6e2f7d9ce22c4a9aa2156d168e99ed4d1191433aee4cd64c3"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/tests-001/completion.json",
+        "bytes": 258,
+        "sha256": "f7212fb8ccf60fe7f6e40b30a6fcfcef4ef07a5992dc53b5f92b738c9f2c149e"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/tests-001/stdout.log",
+        "bytes": 13207,
+        "sha256": "0e1f589ebf264577c550c30750f3ebb013953db550cf390709865b1a6c7be821"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/tests-001/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 1
+    },
+    {
+      "step": "tests-002",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/tests-002/launch.json",
+        "bytes": 878,
+        "sha256": "8124a96dde661278ac0822781133d09c008726c7a133d8bae409dbcf528c86e7"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/tests-002/completion.json",
+        "bytes": 258,
+        "sha256": "edd8d4b314f88ac1d57e71863c971dfd3d1c35396e39a43f880566a357e2229d"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/tests-002/stdout.log",
+        "bytes": 2308,
+        "sha256": "0f79c7130660af0d1d727f21e09d0cd6862d3503d8e76d416912ff8868bb5005"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/tests-002/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 1
+    },
+    {
+      "step": "tests-003",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/tests-003/launch.json",
+        "bytes": 878,
+        "sha256": "a9b5c59babb7c59473d365933d12f1084d700574ffdb0735f3d9be9e74e82464"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/tests-003/completion.json",
+        "bytes": 258,
+        "sha256": "08c848700e3f788d54ac8c6d79e7914d764011630d5a7c65c8ac2505bfecfd81"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/tests-003/stdout.log",
+        "bytes": 145,
+        "sha256": "5793a75dbd756c0ab44c3d628b02efb1100bf32c7d04271bd29ddffe253261d8"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/tests-003/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    },
+    {
+      "step": "real-audit",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/real-audit/launch.json",
+        "bytes": 877,
+        "sha256": "81a6fec560e1904e2d82f411d1f43c7c1dbd04fb8cc32103a6a2163f5c05b0e8"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/real-audit/completion.json",
+        "bytes": 258,
+        "sha256": "4eb238518660930e9835d40c405d07b6d7384dfdf822f5621b86b3c890a00022"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/real-audit/stdout.log",
+        "bytes": 498,
+        "sha256": "57dda8791eb55a0b6866fc7c7125ab4bf9c9bc156b4a81198c87ed6aea218281"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/real-audit/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    },
+    {
+      "step": "static-checks",
+      "launch": {
+        "path": "artifacts/task-014-validation-01/static-checks/launch.json",
+        "bytes": 890,
+        "sha256": "ab3427522b6fe917a6be37689691c4b01e33dfc9a7460338aa378ec15a0efeb8"
+      },
+      "completion": {
+        "path": "artifacts/task-014-validation-01/static-checks/completion.json",
+        "bytes": 258,
+        "sha256": "71a78a92a0569dee689ee93c0b93d2b3b47ba5a7359ca6075ef8c4e2bcf2755e"
+      },
+      "stdout": {
+        "path": "artifacts/task-014-validation-01/static-checks/stdout.log",
+        "bytes": 484,
+        "sha256": "e613370f33d3fcbb8d554057f33def1f3658e49dc042386cec9b5d1cd380f2bd"
+      },
+      "stderr": {
+        "path": "artifacts/task-014-validation-01/static-checks/stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exitCode": 0
+    }
+  ],
+  "rawEvidenceManifests": [
+    {
+      "path": "artifacts/task-014-validation-01/tests-evidence-manifest.json",
+      "bytes": 3033,
+      "sha256": "4967adee1cecf112e36faf443d9d259b257d38ca89d9a9fc2a5b96b57a8d105a"
+    },
+    {
+      "path": "artifacts/task-014-inventory-01/inventory-final.json",
+      "bytes": 3296,
+      "sha256": "50c53051ede11c79a46c67d59675e307be6a7d629e07dbe96ea84d0dce572b31"
+    }
+  ],
+  "helperSources": [
+    {
+      "path": "artifacts/task-014-validation-01/run-clean.ps1",
+      "bytes": 3503,
+      "sha256": "b62c8654e04bc61b776f2bcda3c933a5e52f0d86d80dfbaf2f9595b7ce084972"
+    },
+    {
+      "path": "artifacts/task-014-validation-01/run-regression.cjs",
+      "bytes": 3362,
+      "sha256": "0af6db910de1bb4420c58533da6c803eb975733ddfe239beefe0a799e982bb21"
+    },
+    {
+      "path": "artifacts/task-014-validation-01/run-workspace-repeat.cjs",
+      "bytes": 2217,
+      "sha256": "dd1d9f194c5d2cd3a73e9e91bae2251b1aebd92685d640529b4aae3dd490533c"
+    },
+    {
+      "path": "artifacts/task-014-validation-01/run-static-checks.cjs",
+      "bytes": 2423,
+      "sha256": "f5a67216f91b8c0e66b21485709650728e5188432502f3026e7689288fc0517c"
+    },
+    {
+      "path": "artifacts/task-014-validation-01/runtime.cjs",
+      "bytes": 753,
+      "sha256": "00e8301de91fef8a828f7a3084a5466f2c9cadb9e7c47cf0bd5b24041ffd633f"
+    },
+    {
+      "path": "artifacts/task-014-validation-01/audit-real.cjs",
+      "bytes": 1314,
+      "sha256": "c017ea757d615cbfa4d81a7058cdd2d25aed29c06ec71c6da372f8c44cdfef27"
+    },
+    {
+      "path": "artifacts/task-014-validation-01/inventory-metadata.cjs",
+      "bytes": 4713,
+      "sha256": "e9cc5c91a49ba0344cf3ab4cef646e9ef929f8bed280db0ca0f7da3044843581"
+    },
+    {
+      "path": "artifacts/task-014-validation-01/inventory-packages.cjs",
+      "bytes": 9522,
+      "sha256": "10d2af35e8f4c0b4e21ad94ffe82619009b9595541bf13589cc607d4cf352378"
+    },
+    {
+      "path": "artifacts/task-014-validation-01/inventory-static.cjs",
+      "bytes": 5172,
+      "sha256": "92c43e326a86ffe64a3ec9ceb5ecb00cfd8f4836e320906869aed8a128e3f018"
+    },
+    {
+      "path": "artifacts/task-014-validation-01/tests-focused.cjs",
+      "bytes": 2999,
+      "sha256": "aa2aa240d2b9fd9d1c866458b2721eac3096efeb18364a4afe2a6d7faa8aac97"
+    },
+    {
+      "path": "artifacts/task-014-validation-01/core-probe.cjs",
+      "bytes": 2066,
+      "sha256": "3213ec6699a98ddb8384ec16202e8e7e40cce85839e6ba4d114633006ac07e5c"
+    },
+    {
+      "path": "artifacts/task-014-validation-01/core-gradle-probe.cjs",
+      "bytes": 2491,
+      "sha256": "dc5d2994c014f50b213a624caee756623a323486da0ab6a926ad761bfc895a0d"
+    }
+  ],
+  "notExecuted": [
+    "Actual source candidate preparation",
+    "Actual dependency stage/copy",
+    "Dependency-stage cancellation/capacity/partial-marker/race/SIGKILL tests (no stage API)",
+    "Gradle/native/devLocal/release/AAB/APK/signing",
+    "npm ci/install/postinstall or online Expo diagnosis",
+    "External SDK/JDK/Gradle-cache access",
+    "Production/account/payment/AI/Play operations"
+  ],
+  "limitations": [
+    "Review-supplied exact file manifest is a trusted input, not external attestation; full installed-file whitelist unavailable.",
+    "Exact dependency versions and literal exports/imports subset only. General semver/npm aliases/patterns/TS/Metro/native ABI unsupported.",
+    "Original Gradle options.paths call is rejected; explicit parentPath helper is not integration into Gradle.",
+    "CJS instrumentation uses internal APIs; fresh trusted process required, preloaded ESM cannot be exhaustively inspected.",
+    "No OS sandbox or fs/worker/subprocess/network containment. Trusted code can tamper with runtime hooks.",
+    "Sensitive-file no-read assertions concern synthetic sentinel instrumented opens and audited paths; no global OS access trace.",
+    "Initial workspace entry checks inherited environment before clean launcher; not counted as loader isolation evidence.",
+    "One public-file discovery enumerated filenames in Expo plugin root; generated/cache CONTENT was not read. Later discovery limited exact source roots."
+  ]
+}
