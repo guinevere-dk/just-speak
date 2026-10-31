@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-31 (Asia/Seoul)
-- **상태: READY**
+- 상태: **READY**
 - **Codex 권장 모델: GPT-6 Astra / High**. 이번에는 새 격리 엔진 개발이 아니라 객관적 검증·선택·최소 향후 작업 명세가 중심이다. 실제 native/서명 엔진 수정이 승인되면 별도 Ultra 작업으로 분리.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 선행: [TASK-014 최종 제한적 PASS](TASK-014.md) `a273313746fd009d17c2e3ebb384e18d1dcc7e68` (이후 CURRENT 갱신은 정상).
