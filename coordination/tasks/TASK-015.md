@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-31 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **PASS (정적 설계 선택·owner-gate 문서화 한정)**
 - **Codex 권장 모델: GPT-6 Astra / High**. 이번에는 새 격리 엔진 개발이 아니라 객관적 검증·선택·최소 향후 작업 명세가 중심이다. 실제 native/서명 엔진 수정이 승인되면 별도 Ultra 작업으로 분리.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 선행: [TASK-014 최종 제한적 PASS](TASK-014.md) `a273313746fd009d17c2e3ebb384e18d1dcc7e68` (이후 CURRENT 갱신은 정상).
@@ -52,3 +52,15 @@ TASK-012의 signed wrapper `Build`/`VerifyConfig` 차단 해제·실행, Android
 
 ## ChatGPT 검토
 미검토. 구체적 근거 없는 '안전한 native build' 주장이나 P0 사업 위험 우선순위 누락, 이미 확인된 603 path 및 Node/Gradle resolver 제약을 회피하는 허위 승인, 불필요한 새 보안 코드와 외부 변경이 없는지 검토해 PASS/REWORK 결정.
+
+
+## ChatGPT 최종 검토 — 2026-10-31
+
+- **판정: PASS — 출시 경로 옵션의 정적 비교·경로 모델·Play/법률/운영 owner-gate 문서화에 한정.** **NEXT_STEP_KIND=NEEDS_OWNER_APPROVAL, 실제 실행 STOP**. `SIGNED_AAB=false` / `PLAY_UPLOAD=false` / `PRODUCTION_GO=false` / `NO_GO_SIGNING_WRAPPER` / `BLOCKED_DEPENDENCY_ISOLATION` / `BLOCKED_NATIVE_ISOLATION` 유지. TASK-015는 실행 가능한 AAB 빌드나 기술적/법률 GO 승인이 아니다.
+- 검토 설계 커밋 `849ea2b1f0b250c37d349c5577bfdfa5fe6336fa`, 보고 커밋 `92d079817b038e462e909b66216066d67c4cc017`. 실제 변경 파일은 `TASK-015-RELEASE-PATH-OPTIONS.md`, `TASK-015-OWNER-GATES.md`, `TASK-015-PATH-MODEL.json`, `TASK-015-RESULT.md`, `coordination/CURRENT.md` 문서5개에 한정. 앱/서버/Android Gradle·signing wrapper/로컬 Node resolver/의존성·판매 정책 소스는 미수정.
+- **옵션 판단**: A는 원본 repo 밖의 짧은 물리적 일회용 root + 독립 검증된 공개 source/dependency를 사용해, 원본 고정 출력과 부모 `node_modules` fallback을 회피할 수 있는 **설계 후보**라는 논리적 근거가 있다. 하지만 실제 디렉터리·복제·Gradle 실행으로 검증하지 않았으므로 `A_READY`가 아니라 `A_CONDITIONALLY_RECOMMENDED_STOP`. B는 승인된 VM/Sandbox/Android 환경의 유무·SDK/서명 호환 `NOT_VERIFIED`, C는 원본 RN settings autolinking 및 라이브러리 CMake/codegen/cache writes 위험이 미해소되어 `NO_GO_CANONICAL_BUILD`; 자동 fallback 금지. A가 장기적으로 효율적인 선택인지 실제 비용/성공률은 검증되지 않았음.
+- **경로 수치**: `TASK-015-PATH-MODEL.json`은 기존 node_modules prefix127문자와 **가짜 새 prefix21문자**의 차이106을 정적으로 계산. TASK-014의 기존 관찰 240자 초과603·상대 180자 초과3에 근거한 '최소600개 해소, 0~3개 잔존 가능'이라는 **가정하의 범위**는 타당하다. 실제 long-path 지원·미수집/향후 generated CMake/Ninja paths를 새로 실측한 것은 아니므로 603개 모두 해결됐다고 해석 금지.
+- **자산 범위**: `index.ts` 기준 literal relative import/require 정적 추적251 공개 text files, 이미지8 참조/고유6 Git 추적 및 기존 whitelist 포함. dev path `src/dev/fixtures/synthetic-tone.m4a`는 source-only whitelist에서 제외됨. 그러나 현 Play entry의 필수 누락 증거는 없으므로 `ASSET_CLOSURE_BLOCKED_FOR_FULL_RUNNABLE_SOURCE`와 `PRODUCTION_ASSET_CLOSURE_NOT_VERIFIED`를 분리. 음원 본문은 읽지 않았으며 생산 이미지/오디오·Metro dynamic/package graph 전체 closure PASS 아님.
+- **검증 경계**: `npm run workspace:check`, `npx.cmd --no-install tsc --noEmit`, PowerShell AST/signing 선행 무조건 거절·source/asset 정적 검사·diff check PASS는 Codex 현지 실행/문서 증거와 Git diff 범위로 확인. **신규 Jest=0, Gradle/native=0, signed Build/VerifyConfig=0**. TASK-014 과거583개를 이번 성공에 합산하지 않았고 ChatGPT가 실제 Windows PC에서 명령을 재실행한 것은 아님.
+- **owner P0 및 승인 분리 적절**: ① Play 결제 계정 긴급 경고의 정확한 원인 범주/판매·정산 영향·해결 상태와 확인 시각(계정 소유자, 비식별 결론만), ② 개인정보 2026-10-19 실제 시행일/기존87 사용자 고지·미성년 결제·유료 계정 삭제·환불/법정 보존(제품 및 법률 책임자), ③ PC/저장소 소유자의 정확한 짧은 외부 root·공개 파일 범위/해시 manifest·용량/복제 한도 승인, ④ 제한된 Gradle cache read 승인, 그리고 별개 Firebase/서명/기기/Play·실거래/운영 배포 승인. ①②를 AAB 개발만으로 해소하지 못함.
+- **다음 상태**: `TASK-015 PASS`로 마치고 **자동 TASK-016 READY를 생성하지 않는다**. 본 TASK 결정은 `NEXT_STEP_KIND=NEEDS_OWNER_APPROVAL`이고, 아직 실사용 가능한 정확한 짧은 경로·승인된 공개 dependency file manifest·운영/결제·법률 게이트가 없다. 임의로 새 빌드/복제 지시서를 READY로 열면 승인 없는 환경 변경·과잉 개발을 유도한다. 다음 지시서는 소유자가 범위/경로/입력·행위별 승인을 명시하거나, 권한 없는 **read-only preapproval 범위**를 별도로 요청했을 때 신규 ID로 작성. 현재 `CURRENT.md`는 `TASK-015 PASS / NEXT: OWNER_APPROVAL_REQUIRED` 상태로 유지하며 Codex는 새로운 READY/REWORK 없이 진행하면 안 됨.
