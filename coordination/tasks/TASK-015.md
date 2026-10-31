@@ -64,3 +64,10 @@ TASK-012의 signed wrapper `Build`/`VerifyConfig` 차단 해제·실행, Android
 - **검증 경계**: `npm run workspace:check`, `npx.cmd --no-install tsc --noEmit`, PowerShell AST/signing 선행 무조건 거절·source/asset 정적 검사·diff check PASS는 Codex 현지 실행/문서 증거와 Git diff 범위로 확인. **신규 Jest=0, Gradle/native=0, signed Build/VerifyConfig=0**. TASK-014 과거583개를 이번 성공에 합산하지 않았고 ChatGPT가 실제 Windows PC에서 명령을 재실행한 것은 아님.
 - **owner P0 및 승인 분리 적절**: ① Play 결제 계정 긴급 경고의 정확한 원인 범주/판매·정산 영향·해결 상태와 확인 시각(계정 소유자, 비식별 결론만), ② 개인정보 2026-10-19 실제 시행일/기존87 사용자 고지·미성년 결제·유료 계정 삭제·환불/법정 보존(제품 및 법률 책임자), ③ PC/저장소 소유자의 정확한 짧은 외부 root·공개 파일 범위/해시 manifest·용량/복제 한도 승인, ④ 제한된 Gradle cache read 승인, 그리고 별개 Firebase/서명/기기/Play·실거래/운영 배포 승인. ①②를 AAB 개발만으로 해소하지 못함.
 - **다음 상태**: `TASK-015 PASS`로 마치고 **자동 TASK-016 READY를 생성하지 않는다**. 본 TASK 결정은 `NEXT_STEP_KIND=NEEDS_OWNER_APPROVAL`이고, 아직 실사용 가능한 정확한 짧은 경로·승인된 공개 dependency file manifest·운영/결제·법률 게이트가 없다. 임의로 새 빌드/복제 지시서를 READY로 열면 승인 없는 환경 변경·과잉 개발을 유도한다. 다음 지시서는 소유자가 범위/경로/입력·행위별 승인을 명시하거나, 권한 없는 **read-only preapproval 범위**를 별도로 요청했을 때 신규 ID로 작성. 현재 `CURRENT.md`는 `TASK-015 PASS / NEXT: OWNER_APPROVAL_REQUIRED` 상태로 유지하며 Codex는 새로운 READY/REWORK 없이 진행하면 안 됨.
+
+
+## 2026-11-01 사용자 추가 확인 — SideClock 정산 알림, 매일 오픽 진행 재개
+
+사용자가 2026-10-31에 관찰된 Play 결제 계정 긴급 경고를 **SideClock 수익금 지급을 위한 별도 처리 사항**이라고 확인하고, 매일 오픽은 이를 무시하고 개발을 진행하라고 지시했다. 따라서 위 최종 검토의 'Play 결제 계정 경고 확인'을 **매일 오픽의 TASK-016 기술 작업을 가로막는 P0로 반복하지 않는다**. 기존 미확인 이력과 당시 판단은 감사 기록으로 보존하고 최신 프로젝트 분류는 [TASK-015-OWNER-GATES 정정](../reports/TASK-015-OWNER-GATES.md)을 우선한다.
+
+새 지시 `TASK-016`은 재개하되, 이 '진행'은 외부 작업공간·실제 앱/의존성 복제, Native/서명·Play 게시/실거래·Render 운영 변경의 포괄 승인이 아니다. 사용자 작업 디렉터리 내 소스/테스트와 합성 실험·비민감 정적 분석만 READY로 허용하고, 실제 외부 파일 쓰기/네이티브 실행은 별도 범위·안전 증거·명시적 승인 뒤 진행한다. 나머지 출시 P0는 계속 유지한다.
