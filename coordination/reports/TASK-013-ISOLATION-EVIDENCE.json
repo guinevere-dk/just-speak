@@ -1,0 +1,2342 @@
+{
+  "schemaVersion": 1,
+  "taskId": "TASK-013",
+  "implementationCommit": "b21d1fef9e3467fbabfe09c1ad5c6fbe3e8b3c82",
+  "status": "REVIEW",
+  "technicalStatus": {
+    "ATOMIC_ROOT": "ATOMIC_ROOT_PASS_SYNTHETIC_ONLY",
+    "SOURCE_COPY": "SOURCE_COPY_PASS_SYNTHETIC_ONLY",
+    "REAL_SOURCE_COPY": "BLOCKED_BEFORE_CLAIM_GIT_CONFIGURATION_UNSUPPORTED",
+    "DEPENDENCY_ISOLATION": "BLOCKED_DEPENDENCY_ISOLATION",
+    "NATIVE_ISOLATION": "BLOCKED_NATIVE_ISOLATION",
+    "DEBUG_NATIVE_IN_CLONE": "NOT_EXECUTED",
+    "RELEASE_ARM64_SIGNING": "NOT_EXECUTED"
+  },
+  "trust": "Local repository/verifier integrity records, not externally signed proof or an OS sandbox. No full runnable source/dependency closure established.",
+  "canonicalRepository": {
+    "scope": "REAL_CANONICAL_REPOSITORY_PREPARATION_ATTEMPT",
+    "independentlyObservedHead": "b21d1fef9e3467fbabfe09c1ad5c6fbe3e8b3c82",
+    "attempts": 1,
+    "intendedSourceSha": "b21d1fef9e3467fbabfe09c1ad5c6fbe3e8b3c82",
+    "preflightCompleted": false,
+    "sourceShaValidatedByEngine": false,
+    "candidateId": "015caf06848b17dc34cc71bc1acdae7d",
+    "candidateRoot": ".local-beta/play-candidates/015caf06848b17dc34cc71bc1acdae7d",
+    "candidateExistsAfterAttempt": false,
+    "reservation": "NOT_CLAIMED",
+    "sourceCopy": "NOT_EXECUTED",
+    "copiedFiles": 0,
+    "sourceCompleteMarker": false,
+    "workspacePrepared": false,
+    "error": "PLAY_ISOLATION_GIT_REJECTED",
+    "processExitCode": 1,
+    "rawFailure": {
+      "path": "artifacts/task-013-validation-sh6uQE/real-preparation-failure.json",
+      "sha256": "da5e629d5bc2a51d760736e069c14563c9ffc5243304d06269a7239dd1bf4b83"
+    },
+    "rawLog": {
+      "path": "artifacts/task-013-validation-sh6uQE/real-preparation.log",
+      "sha256": "6d13046729fe31c4b7fd7080177ffcc1462f6fc62dd8bf4265c4ead14edc6d67"
+    },
+    "launcherSource": {
+      "path": "artifacts/task-013-validation-sh6uQE/prepare-real.cjs",
+      "sha256": "3f1e09e72c5078528bbd911f7e29f397ed5c86c5a2f68ac9b03f712bc7da2a6f"
+    },
+    "childLaunch": {
+      "method": "PowerShell .NET ProcessStartInfo with environment cleared before trusted Node startup",
+      "environmentNames": [
+        "PATH",
+        "SystemRoot",
+        "WINDIR",
+        "PATHEXT",
+        "TEMP",
+        "TMP"
+      ],
+      "tempRoot": "artifacts/task-013-validation-sh6uQE",
+      "loaderAndNodeCacheEnvironmentInherited": false,
+      "environmentValuesPublished": false
+    },
+    "diagnostic": {
+      "observedLocalConfigKeyNames": [
+        "core.bare",
+        "extensions.worktreeconfig"
+      ],
+      "extensionValueRead": false,
+      "worktreeConfigContentsRead": false,
+      "interpretation": "Current conservative gitReader.assertMetadata rejects the extensions.worktreeconfig declaration before Preflight/source map/claim. This does not establish that the canonical repository is a worktree, unsafe, or redirected.",
+      "settingsChanged": false,
+      "guardWeakened": false,
+      "retryPerformed": false
+    },
+    "observations": {
+      "gitCleanAfterFailure": true,
+      "fullOriginalBeforeAfterSnapshotPersisted": false,
+      "preservationLimit": "The helper captured selected tracked public files in memory before admission, but failure happened before it persisted the before/after pair. No real-source hash/mtime preservation proof is claimed. Engine failed before candidate claim or source write; candidate absence and clean Git state were observed.",
+      "sharedContainer": "Helper checked/provisioned only the physical .local-beta/play-candidates container before admission. It did not reserve a candidate. Created-container list was not persisted after failure; no claim of zero container metadata change.",
+      "gitCleanEvidence": "git status --short immediately after failed helper returned no paths; again clean at start of this evidence writer before report files were created."
+    },
+    "engineSha256": "d6e01e6c929f8a942161cc2c331f7e3d6d6086616f4d5541cfd602868c8d8a5e",
+    "actualDependencyCopy": false,
+    "actualGradleExecution": false,
+    "actualExternalConfigAccess": false,
+    "buildAllowed": false
+  },
+  "synthetic": {
+    "scope": "Fresh tiny repositories only; synthetic sentinels are not actual user secrets, DB or recordings.",
+    "unitRaw": {
+      "path": "artifacts/task-013-workspace-unit-4DAwmX/unit-evidence.json",
+      "sha256": "d9691b6d1422d8178896827d1729706af08ccdeef8e88c47818f62d1a22a5ad2",
+      "cases": 46,
+      "mtime": "2026-10-31T07:15:41.554Z"
+    },
+    "processRaw": {
+      "path": "artifacts/task-013-workspace-process-i6AOFc/process-evidence.json",
+      "sha256": "bca26b380d719bf3035c1438bedf69628942372ddf7aac0f2d785f92bc7198aa",
+      "cases": 2,
+      "mtime": "2026-10-31T07:15:52.411Z"
+    },
+    "unitEvidenceRecords": 46,
+    "processEvidenceRecords": 2,
+    "note": "46 unit evidence records +2 subprocess records are not additional Jest test counts; final new Jest total is56. Some argument/AST cases do not create snapshot records.",
+    "unitCases": [
+      {
+        "caseIndex": 0,
+        "label": "physical-source-copy",
+        "report": {
+          "schemaVersion": 1,
+          "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+          "status": "BLOCKED_DEPENDENCY_ISOLATION",
+          "reservation": "CLAIMED",
+          "sourceCopy": "COMPLETE",
+          "sourceSha": "599c8a3911863810d72f66d6c7da498081406968",
+          "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+          "candidateId": "3bfe9fcbe2efd626558bed92d06c81e5",
+          "leaseSha256": "d334a3dd8c4ebd9cc7b3d81b7089a001ff3eb30aba8ba3f796b39fd58dae5a5b",
+          "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+          "sourceMapSha256": "c491a62ffde007aa6c0af99643cc6479ebbc56f6372a873942c7d69df1fb28b0",
+          "fileCount": 22,
+          "copiedFileCount": 22,
+          "sourceBytes": 52805,
+          "excludedCounts": {
+            "UNSAFE_NAME": 0,
+            "FORBIDDEN_INPUT": 0,
+            "OUTSIDE_WHITELIST": 0
+          },
+          "whitelistOnly": true,
+          "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+          "workspacePrepared": false,
+          "completeMarker": false,
+          "sourceCompleteMarker": true,
+          "sourceMarkerStatus": "CREATED_AND_REVALIDATED",
+          "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+          "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+          "dependencyBlockers": [
+            "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+            "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+            "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+            "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+          ],
+          "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+          "writeRoots": [
+            "candidate/lease.json",
+            "candidate/workspace",
+            "candidate/evidence"
+          ],
+          "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+          "debugNative": "NOT_EXECUTED",
+          "releaseArm64Signing": "NOT_EXECUTED",
+          "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+          "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+          "eventLogSha256": "1d8995948e813af950f7b167de7ecdb99f9a7ea58e8cf80b5150d790e7f04949",
+          "exitCode": 2,
+          "eventLogStorage": "CANDIDATE_EVIDENCE_EVENTS_JSON",
+          "buildAllowed": false,
+          "signedBuildReady": false,
+          "secretsAccessed": false,
+          "gradleInvoked": false,
+          "networkRequested": false,
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "verified": {
+          "schemaVersion": 1,
+          "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+          "status": "BLOCKED_DEPENDENCY_ISOLATION",
+          "reservation": "CLAIMED",
+          "sourceCopy": "COMPLETE",
+          "sourceSha": "599c8a3911863810d72f66d6c7da498081406968",
+          "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+          "candidateId": "3bfe9fcbe2efd626558bed92d06c81e5",
+          "leaseSha256": "d334a3dd8c4ebd9cc7b3d81b7089a001ff3eb30aba8ba3f796b39fd58dae5a5b",
+          "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+          "sourceMapSha256": "c491a62ffde007aa6c0af99643cc6479ebbc56f6372a873942c7d69df1fb28b0",
+          "fileCount": 22,
+          "copiedFileCount": 22,
+          "sourceBytes": 52805,
+          "excludedCounts": {
+            "UNSAFE_NAME": 0,
+            "FORBIDDEN_INPUT": 0,
+            "OUTSIDE_WHITELIST": 0
+          },
+          "whitelistOnly": true,
+          "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+          "workspacePrepared": false,
+          "completeMarker": false,
+          "sourceCompleteMarker": true,
+          "sourceMarkerStatus": "CREATED_AND_REVALIDATED",
+          "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+          "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+          "dependencyBlockers": [
+            "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+            "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+            "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+            "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+          ],
+          "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+          "writeRoots": [
+            "candidate/lease.json",
+            "candidate/workspace",
+            "candidate/evidence"
+          ],
+          "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+          "debugNative": "NOT_EXECUTED",
+          "releaseArm64Signing": "NOT_EXECUTED",
+          "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+          "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+          "eventLogSha256": "1d8995948e813af950f7b167de7ecdb99f9a7ea58e8cf80b5150d790e7f04949",
+          "exitCode": 2,
+          "eventLogStorage": "CANDIDATE_EVIDENCE_EVENTS_JSON",
+          "buildAllowed": false,
+          "signedBuildReady": false,
+          "secretsAccessed": false,
+          "gradleInvoked": false,
+          "networkRequested": false,
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "originalUnchanged": true,
+        "copySnapshot": {
+          ".gitignore": {
+            "sha256": "72a81eb10c20d410e5a9a89747cdb90b26ac17af1d2c505260a24a2e6db17740",
+            "bytes": 2023,
+            "mtimeMs": 1793430813462.1873,
+            "links": 1
+          },
+          "App.tsx": {
+            "sha256": "1a1fd902a588743042fffab27f7c620654ab2aa16fe88583b69ddb1bd24ee193",
+            "bytes": 56,
+            "mtimeMs": 1793430813536.2527,
+            "links": 1
+          },
+          "AppMain.tsx": {
+            "sha256": "39367c5a3ff4d887aadd25e32a446a4b30663761982756b5359bd43722429313",
+            "bytes": 38,
+            "mtimeMs": 1793430813609.4316,
+            "links": 1
+          },
+          "android/app/build.gradle": {
+            "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+            "bytes": 9812,
+            "mtimeMs": 1793430813723.6548,
+            "links": 1
+          },
+          "android/app/firebase-client-config.gradle": {
+            "sha256": "95f8beac85fbf55fa74d8c1fbbb208ac692754322514e1165581fc5ea1b93521",
+            "bytes": 5731,
+            "mtimeMs": 1793430813805.1365,
+            "links": 1
+          },
+          "android/app/internal-play-canary.gradle": {
+            "sha256": "7960834bbdfcd71b961d9e6991b934ce4ee6d8bdc2e8338ea4d2c331607fc8fe",
+            "bytes": 4068,
+            "mtimeMs": 1793430813922.8887,
+            "links": 1
+          },
+          "android/app/local-fast-development.gradle": {
+            "sha256": "d4cbc37d442524320bfdc7e6c8f3952f9642bdbc15fe50c0909d28ac9078c266",
+            "bytes": 2191,
+            "mtimeMs": 1793430814001.445,
+            "links": 1
+          },
+          "android/app/play-upload-signing.gradle": {
+            "sha256": "6f1203dc885f7b0146e3bc3eea894978982f0c6ec26ae0d2a7e07a9d5e7b60de",
+            "bytes": 3635,
+            "mtimeMs": 1793430814075.4834,
+            "links": 1
+          },
+          "android/app/transfer-workspace.gradle": {
+            "sha256": "a32739861a4ed5aaaa040962408afc190a8d705ec81ca44c26678b215343050c",
+            "bytes": 1595,
+            "mtimeMs": 1793430814151.401,
+            "links": 1
+          },
+          "android/gradle.properties": {
+            "sha256": "d02b52da10bf3abb24279fd102df47694b8130a6b7fe6110cc47a9476ac8673c",
+            "bytes": 2567,
+            "mtimeMs": 1793430814228.596,
+            "links": 1
+          },
+          "android/gradlew": {
+            "sha256": "242ace776cec8b5d3201f4c7d8f29d2c9a31368683cf132f0ba97845addbd194",
+            "bytes": 39,
+            "mtimeMs": 1793430814311.181,
+            "links": 1
+          },
+          "android/play-upload-signing-policy.json": {
+            "sha256": "0f233e2f97951659eb42571c03384a5f61c84ec975e1f85c3fd79287161de5e1",
+            "bytes": 196,
+            "mtimeMs": 1793430814400.2283,
+            "links": 1
+          },
+          "android/settings.gradle": {
+            "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+            "bytes": 1266,
+            "mtimeMs": 1793430814473.3757,
+            "links": 1
+          },
+          "app.json": {
+            "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+            "bytes": 1318,
+            "mtimeMs": 1793430814548.19,
+            "links": 1
+          },
+          "index.ts": {
+            "sha256": "5c157f4d44972d9c84415e1e4bda595b3abcd8cf733f8a9cd20935bec3eccc42",
+            "bytes": 307,
+            "mtimeMs": 1793430814616.6074,
+            "links": 1
+          },
+          "package-lock.json": {
+            "sha256": "55eaf97bfdc16e41a989ab57a81581e502eccdd48921d962aa74a9fc45b82020",
+            "bytes": 36,
+            "mtimeMs": 1793430814708.647,
+            "links": 1
+          },
+          "package.json": {
+            "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+            "bytes": 1914,
+            "mtimeMs": 1793430814775.743,
+            "links": 1
+          },
+          "scripts/androidIsolatedQa.cjs": {
+            "sha256": "f1cad47e9abcab33df992b343f78c6510eba5fe30aa1e507a0617b5c75b861e8",
+            "bytes": 4622,
+            "mtimeMs": 1793430814849.8643,
+            "links": 1
+          },
+          "scripts/androidIsolatedQa.init.gradle": {
+            "sha256": "74e795ee24421c787bf6c7185b033c90149054662d7dedc694f2b6939ccdeea1",
+            "bytes": 2769,
+            "mtimeMs": 1793430814928.5508,
+            "links": 1
+          },
+          "scripts/firebaseAndroidClientConfig.cjs": {
+            "sha256": "1a21f799ce676a0910960e052698fe2fe862ebd1dad54bd30f178147553590da",
+            "bytes": 7216,
+            "mtimeMs": 1793430815014.0032,
+            "links": 1
+          },
+          "src/config/appVersion.ts": {
+            "sha256": "d7e33176f91f2d88c540430ab99ab74c80f5ac552ff0c876c3fc86c33ca1c78e",
+            "bytes": 1365,
+            "mtimeMs": 1793430815111.52,
+            "links": 1
+          },
+          "src/task013Synthetic.ts": {
+            "sha256": "7bb45f58b7f799d6a2c1802a81fdd63626447080eaabc8122262093ea8b77d11",
+            "bytes": 41,
+            "mtimeMs": 1793430815197.9026,
+            "links": 1
+          }
+        },
+        "preservation": {
+          "entries": 65,
+          "beforeSha256": "a0e9c20742d48fa39fbdfebaadc5087e6707dcb32b1d9a815d48c70a1614cdbd",
+          "afterSha256": "a0e9c20742d48fa39fbdfebaadc5087e6707dcb32b1d9a815d48c70a1614cdbd",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 1,
+        "label": "forbidden-tracked-and-ignored-inputs-excluded",
+        "report": {
+          "schemaVersion": 1,
+          "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+          "status": "BLOCKED_DEPENDENCY_ISOLATION",
+          "reservation": "CLAIMED",
+          "sourceCopy": "COMPLETE",
+          "sourceSha": "f7701d38c145ddea7b1f0327653477f74774cee8",
+          "sourceTreeSha": "aa54455be9c087e4c19724e9fd4fcae9b1690072",
+          "candidateId": "fbcd27733796588f5be40c185dfaf6d4",
+          "leaseSha256": "afa6c1d08cd6c0e47309dc3e60d272743082abf9b8ef4f802eb75832b8f73ccd",
+          "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+          "sourceMapSha256": "5f30d04e55549b76a8af1767d9437eac0ef1ef2198f71b45455969206701c357",
+          "fileCount": 22,
+          "copiedFileCount": 22,
+          "sourceBytes": 52805,
+          "excludedCounts": {
+            "UNSAFE_NAME": 0,
+            "FORBIDDEN_INPUT": 5,
+            "OUTSIDE_WHITELIST": 1
+          },
+          "whitelistOnly": true,
+          "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+          "workspacePrepared": false,
+          "completeMarker": false,
+          "sourceCompleteMarker": true,
+          "sourceMarkerStatus": "CREATED_AND_REVALIDATED",
+          "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+          "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+          "dependencyBlockers": [
+            "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+            "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+            "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+            "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+          ],
+          "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+          "writeRoots": [
+            "candidate/lease.json",
+            "candidate/workspace",
+            "candidate/evidence"
+          ],
+          "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+          "debugNative": "NOT_EXECUTED",
+          "releaseArm64Signing": "NOT_EXECUTED",
+          "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+          "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+          "eventLogSha256": "1d8995948e813af950f7b167de7ecdb99f9a7ea58e8cf80b5150d790e7f04949",
+          "exitCode": 2,
+          "eventLogStorage": "CANDIDATE_EVIDENCE_EVENTS_JSON",
+          "buildAllowed": false,
+          "signedBuildReady": false,
+          "secretsAccessed": false,
+          "gradleInvoked": false,
+          "networkRequested": false,
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "unchanged": true,
+        "preservation": {
+          "entries": 73,
+          "beforeSha256": "d1703646b518eb176b82034487b11e8e41d41d408eeaae2542728939c208f9d9",
+          "afterSha256": "d1703646b518eb176b82034487b11e8e41d41d408eeaae2542728939c208f9d9",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 45
+        }
+      },
+      {
+        "caseIndex": 2,
+        "label": "mid-copy-ENOSPC",
+        "rejected": "PLAY_ISOLATION_CAPACITY_BLOCKED",
+        "report": {
+          "schemaVersion": 1,
+          "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+          "status": "BLOCKED",
+          "reservation": "CLAIMED",
+          "sourceCopy": "INCOMPLETE",
+          "sourceSha": "99f8bbaa18117d8dd256fada457907c692fc648f",
+          "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+          "candidateId": "3bcfa9219f06d680e8562ce08e298d32",
+          "leaseSha256": "06ff14a3032d46d404a5d2153b0e3277c5c6d01ff39fd8a04098c76f3f8cf446",
+          "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+          "sourceMapSha256": null,
+          "fileCount": 22,
+          "copiedFileCount": 1,
+          "sourceBytes": 52805,
+          "excludedCounts": {
+            "UNSAFE_NAME": 0,
+            "FORBIDDEN_INPUT": 0,
+            "OUTSIDE_WHITELIST": 0
+          },
+          "whitelistOnly": true,
+          "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+          "workspacePrepared": false,
+          "completeMarker": false,
+          "sourceCompleteMarker": false,
+          "sourceMarkerStatus": "NOT_CREATED",
+          "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+          "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+          "dependencyBlockers": [
+            "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+            "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+            "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+            "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+          ],
+          "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+          "writeRoots": [
+            "candidate/lease.json",
+            "candidate/workspace",
+            "candidate/evidence"
+          ],
+          "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+          "debugNative": "NOT_EXECUTED",
+          "releaseArm64Signing": "NOT_EXECUTED",
+          "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+          "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+          "eventLogSha256": "7a411d7ecc2d356141d1d450bf9d90e944dbd6fc69c58b3e52d824d8f858f3df",
+          "exitCode": 1,
+          "eventLogStorage": "IN_MEMORY_FAILURE_SUMMARY_NO_FURTHER_WRITES",
+          "error": "PLAY_ISOLATION_CAPACITY_BLOCKED",
+          "buildAllowed": false,
+          "signedBuildReady": false,
+          "secretsAccessed": false,
+          "gradleInvoked": false,
+          "networkRequested": false,
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "originalUnchanged": true,
+        "partialPreserved": true,
+        "partial": {
+          "lease.json": {
+            "sha256": "06ff14a3032d46d404a5d2153b0e3277c5c6d01ff39fd8a04098c76f3f8cf446",
+            "bytes": 408,
+            "mtimeMs": 1793430828695.544,
+            "links": 1
+          },
+          "workspace/.gitignore": {
+            "sha256": "72a81eb10c20d410e5a9a89747cdb90b26ac17af1d2c505260a24a2e6db17740",
+            "bytes": 2023,
+            "mtimeMs": 1793430829152.5813,
+            "links": 1
+          }
+        },
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "31a4ffec2d991d1df59aa1469fba8c0d85c305f076b486f4a34bf08a05e672dd",
+          "afterSha256": "31a4ffec2d991d1df59aa1469fba8c0d85c305f076b486f4a34bf08a05e672dd",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 3,
+        "label": "mid-copy-EACCES",
+        "rejected": "PLAY_ISOLATION_IO_BLOCKED",
+        "report": {
+          "schemaVersion": 1,
+          "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+          "status": "BLOCKED",
+          "reservation": "CLAIMED",
+          "sourceCopy": "INCOMPLETE",
+          "sourceSha": "4613114aee45986d33280fd7a87b0eee307e62c9",
+          "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+          "candidateId": "32a7bdcf747e7ba3067c281bebd31802",
+          "leaseSha256": "5aa75dd10741bcea824148e589aad2940e505c2d294fddbd5443a2382cc283b6",
+          "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+          "sourceMapSha256": null,
+          "fileCount": 22,
+          "copiedFileCount": 1,
+          "sourceBytes": 52805,
+          "excludedCounts": {
+            "UNSAFE_NAME": 0,
+            "FORBIDDEN_INPUT": 0,
+            "OUTSIDE_WHITELIST": 0
+          },
+          "whitelistOnly": true,
+          "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+          "workspacePrepared": false,
+          "completeMarker": false,
+          "sourceCompleteMarker": false,
+          "sourceMarkerStatus": "NOT_CREATED",
+          "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+          "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+          "dependencyBlockers": [
+            "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+            "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+            "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+            "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+          ],
+          "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+          "writeRoots": [
+            "candidate/lease.json",
+            "candidate/workspace",
+            "candidate/evidence"
+          ],
+          "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+          "debugNative": "NOT_EXECUTED",
+          "releaseArm64Signing": "NOT_EXECUTED",
+          "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+          "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+          "eventLogSha256": "7a411d7ecc2d356141d1d450bf9d90e944dbd6fc69c58b3e52d824d8f858f3df",
+          "exitCode": 1,
+          "eventLogStorage": "IN_MEMORY_FAILURE_SUMMARY_NO_FURTHER_WRITES",
+          "error": "PLAY_ISOLATION_IO_BLOCKED",
+          "buildAllowed": false,
+          "signedBuildReady": false,
+          "secretsAccessed": false,
+          "gradleInvoked": false,
+          "networkRequested": false,
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "originalUnchanged": true,
+        "partialPreserved": true,
+        "partial": {
+          "lease.json": {
+            "sha256": "5aa75dd10741bcea824148e589aad2940e505c2d294fddbd5443a2382cc283b6",
+            "bytes": 408,
+            "mtimeMs": 1793430831901.4275,
+            "links": 1
+          },
+          "workspace/.gitignore": {
+            "sha256": "72a81eb10c20d410e5a9a89747cdb90b26ac17af1d2c505260a24a2e6db17740",
+            "bytes": 2023,
+            "mtimeMs": 1793430832323.5627,
+            "links": 1
+          }
+        },
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "6d23d1863a2c75a442d99046e9f417486346dd01e032b16fb58fdc7c77c5f2b9",
+          "afterSha256": "6d23d1863a2c75a442d99046e9f417486346dd01e032b16fb58fdc7c77c5f2b9",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 4,
+        "label": "capacity-before-claim",
+        "rejected": "PLAY_ISOLATION_CAPACITY_BLOCKED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "e11c8aeb7bb5b66e15f45c29b70073e600902a420d3ce14d5bf7f34c4fa827fd",
+          "afterSha256": "e11c8aeb7bb5b66e15f45c29b70073e600902a420d3ce14d5bf7f34c4fa827fd",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 5,
+        "label": "prepared-source-drift",
+        "rejected": "PLAY_ISOLATION_OUTPUT_UNSAFE",
+        "unchanged": true,
+        "preservation": {
+          "entries": 85,
+          "beforeSha256": "58228a1c2876be0012fe525453a855e637e6242dca74c46d5826aa8575b04aa1",
+          "afterSha256": "58228a1c2876be0012fe525453a855e637e6242dca74c46d5826aa8575b04aa1",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 6,
+        "label": "original-source-drift",
+        "rejected": "PLAY_ISOLATION_SOURCE_DRIFT",
+        "unchanged": true,
+        "preservation": {
+          "entries": 85,
+          "beforeSha256": "d6fc178acd6becdb3e97051412bc4c8e89c94e83972b9c71a5d700f0304635dc",
+          "afterSha256": "d6fc178acd6becdb3e97051412bc4c8e89c94e83972b9c71a5d700f0304635dc",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 7,
+        "label": "stale-lease",
+        "rejected": "PLAY_ISOLATION_LEASE_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 85,
+          "beforeSha256": "6ae40683804e4ccd2f9f0c53637b3ad0adee2cc3a6dce8dd6c618d6ff6fbde0c",
+          "afterSha256": "6ae40683804e4ccd2f9f0c53637b3ad0adee2cc3a6dce8dd6c618d6ff6fbde0c",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 8,
+        "label": "generated-file-alias",
+        "rejected": "PLAY_ISOLATION_OUTPUT_UNSAFE",
+        "unchanged": true,
+        "preservation": {
+          "entries": 86,
+          "beforeSha256": "47f71c7c4092896505bb019e6ced07c6c21d0457c31f4a88d7a389269b14de16",
+          "afterSha256": "47f71c7c4092896505bb019e6ced07c6c21d0457c31f4a88d7a389269b14de16",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 9,
+        "label": "generated-directory-junction",
+        "rejected": "PLAY_ISOLATION_LEASE_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 86,
+          "beforeSha256": "23fe2afa71a1ba1a1fc5dba384195f10a6e15fce113e759117b8c9fa2af3919a",
+          "afterSha256": "23fe2afa71a1ba1a1fc5dba384195f10a6e15fce113e759117b8c9fa2af3919a",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links",
+            "link"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 10,
+        "label": "generated-root-replaced",
+        "rejected": "PLAY_ISOLATION_LEASE_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 86,
+          "beforeSha256": "2279f2a9b8f3de188f6dbf080b0902641c991e7a89b1813fa355cbfd0302e5f0",
+          "afterSha256": "2279f2a9b8f3de188f6dbf080b0902641c991e7a89b1813fa355cbfd0302e5f0",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 11,
+        "label": "option-path-drift-cannot-redirect",
+        "report": {
+          "schemaVersion": 1,
+          "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+          "status": "BLOCKED_DEPENDENCY_ISOLATION",
+          "reservation": "CLAIMED",
+          "sourceCopy": "COMPLETE",
+          "sourceSha": "71a134b90b21f91bff1905c68259f3e1e2750deb",
+          "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+          "candidateId": "80483b5c41ec6ba3d46c6c925f639dc9",
+          "leaseSha256": "af20894f26a63e02e5da7a0589fc3c3ce92e77c09ecabe7eb558c43741986b83",
+          "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+          "sourceMapSha256": "f90db09b8d1d12eb889bf7cf29010c88f9f052c2511eb37e3458aeceea9104a8",
+          "fileCount": 22,
+          "copiedFileCount": 22,
+          "sourceBytes": 52805,
+          "excludedCounts": {
+            "UNSAFE_NAME": 0,
+            "FORBIDDEN_INPUT": 0,
+            "OUTSIDE_WHITELIST": 0
+          },
+          "whitelistOnly": true,
+          "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+          "workspacePrepared": false,
+          "completeMarker": false,
+          "sourceCompleteMarker": true,
+          "sourceMarkerStatus": "CREATED_AND_REVALIDATED",
+          "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+          "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+          "dependencyBlockers": [
+            "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+            "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+            "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+            "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+          ],
+          "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+          "writeRoots": [
+            "candidate/lease.json",
+            "candidate/workspace",
+            "candidate/evidence"
+          ],
+          "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+          "debugNative": "NOT_EXECUTED",
+          "releaseArm64Signing": "NOT_EXECUTED",
+          "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+          "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+          "eventLogSha256": "1d8995948e813af950f7b167de7ecdb99f9a7ea58e8cf80b5150d790e7f04949",
+          "exitCode": 2,
+          "eventLogStorage": "CANDIDATE_EVIDENCE_EVENTS_JSON",
+          "buildAllowed": false,
+          "signedBuildReady": false,
+          "secretsAccessed": false,
+          "gradleInvoked": false,
+          "networkRequested": false,
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "721fd1dfc665789f42af4e6d2009010981c7f4f30f55c28974bbab4253610b85",
+          "afterSha256": "721fd1dfc665789f42af4e6d2009010981c7f4f30f55c28974bbab4253610b85",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 12,
+        "label": "tracked-source-symlink-mode",
+        "rejected": "PLAY_ISOLATION_SOURCE_MODE_MISMATCH",
+        "unchanged": true,
+        "preservation": {
+          "entries": 64,
+          "beforeSha256": "0d3a2cc4312f85b4da288525a65f85a58aa20a8eca36d35554c3bd152324a9f1",
+          "afterSha256": "0d3a2cc4312f85b4da288525a65f85a58aa20a8eca36d35554c3bd152324a9f1",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links",
+            "link"
+          ],
+          "gitEntries": 40
+        }
+      },
+      {
+        "caseIndex": 13,
+        "label": "synthetic-corrupt-git-object",
+        "rejected": "PLAY_ISOLATION_SOURCE_HASH_MISMATCH",
+        "report": {
+          "schemaVersion": 1,
+          "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+          "status": "BLOCKED",
+          "reservation": "CLAIMED",
+          "sourceCopy": "INCOMPLETE",
+          "sourceSha": "de92e40df8265a247803c4e5cdc0d49f376933e9",
+          "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+          "candidateId": "cb7f03eb50ec6f1248812b9519fe7ec2",
+          "leaseSha256": "114e468542f63a639ca92b9dc69fedb5b10fe1f2ad99bdcd02bf5c151c5c8ec5",
+          "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+          "sourceMapSha256": null,
+          "fileCount": 22,
+          "copiedFileCount": 21,
+          "sourceBytes": 52805,
+          "excludedCounts": {
+            "UNSAFE_NAME": 0,
+            "FORBIDDEN_INPUT": 0,
+            "OUTSIDE_WHITELIST": 0
+          },
+          "whitelistOnly": true,
+          "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+          "workspacePrepared": false,
+          "completeMarker": false,
+          "sourceCompleteMarker": false,
+          "sourceMarkerStatus": "NOT_CREATED",
+          "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+          "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+          "dependencyBlockers": [
+            "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+            "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+            "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+            "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+          ],
+          "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+          "writeRoots": [
+            "candidate/lease.json",
+            "candidate/workspace",
+            "candidate/evidence"
+          ],
+          "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+          "debugNative": "NOT_EXECUTED",
+          "releaseArm64Signing": "NOT_EXECUTED",
+          "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+          "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+          "eventLogSha256": "03aa1adae56ed11abfcde040e9483ad82a63a08935e55418980f38514011de1f",
+          "exitCode": 1,
+          "eventLogStorage": "IN_MEMORY_FAILURE_SUMMARY_NO_FURTHER_WRITES",
+          "error": "PLAY_ISOLATION_SOURCE_HASH_MISMATCH",
+          "buildAllowed": false,
+          "signedBuildReady": false,
+          "secretsAccessed": false,
+          "gradleInvoked": false,
+          "networkRequested": false,
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "intentionalFixtureCorruption": true,
+        "unchangedAfterInjectedFault": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "6efee5b066571f89bae36e70472cd702e1da742d0d2ec9b9a0a17464cbbde6e9",
+          "afterSha256": "6efee5b066571f89bae36e70472cd702e1da742d0d2ec9b9a0a17464cbbde6e9",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 14,
+        "label": "synthetic-corrupt-commit",
+        "rejected": "PLAY_ISOLATION_SOURCE_HASH_MISMATCH",
+        "report": {
+          "schemaVersion": 1,
+          "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+          "status": "BLOCKED",
+          "reservation": "CLAIMED",
+          "sourceCopy": "INCOMPLETE",
+          "sourceSha": "7195f96a89a48b4482bccfd44d879a3745380ec4",
+          "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+          "candidateId": "b79db1c0df19ed95b630405639ae73ad",
+          "leaseSha256": "10dc85dea0c9bcb6506de97184cee3e0e08194f8737a0c48abc8993f02d1aad9",
+          "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+          "sourceMapSha256": null,
+          "fileCount": 22,
+          "copiedFileCount": 22,
+          "sourceBytes": 52805,
+          "excludedCounts": {
+            "UNSAFE_NAME": 0,
+            "FORBIDDEN_INPUT": 0,
+            "OUTSIDE_WHITELIST": 0
+          },
+          "whitelistOnly": true,
+          "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+          "workspacePrepared": false,
+          "completeMarker": false,
+          "sourceCompleteMarker": false,
+          "sourceMarkerStatus": "NOT_CREATED",
+          "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+          "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+          "dependencyBlockers": [
+            "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+            "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+            "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+            "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+          ],
+          "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+          "writeRoots": [
+            "candidate/lease.json",
+            "candidate/workspace",
+            "candidate/evidence"
+          ],
+          "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+          "debugNative": "NOT_EXECUTED",
+          "releaseArm64Signing": "NOT_EXECUTED",
+          "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+          "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+          "eventLogSha256": "f4bfc4ee93e7accea4b35793a546174bf068178619173326e46f921a7dacc75b",
+          "exitCode": 1,
+          "eventLogStorage": "IN_MEMORY_FAILURE_SUMMARY_NO_FURTHER_WRITES",
+          "error": "PLAY_ISOLATION_SOURCE_HASH_MISMATCH",
+          "buildAllowed": false,
+          "signedBuildReady": false,
+          "secretsAccessed": false,
+          "gradleInvoked": false,
+          "networkRequested": false,
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "intentionalFixtureCorruption": true,
+        "gitWorktreeStatusStillClean": true,
+        "unchangedAfterInjectedFault": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "8b032a0c90e696d33092dcc7770be6b2b12134b63d6d2916b4a283ed44e7b68a",
+          "afterSha256": "8b032a0c90e696d33092dcc7770be6b2b12134b63d6d2916b4a283ed44e7b68a",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 15,
+        "label": "synthetic-corrupt-root-tree",
+        "rejected": "PLAY_ISOLATION_GIT_REJECTED",
+        "report": {
+          "schemaVersion": 1,
+          "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+          "status": "BLOCKED",
+          "reservation": "CLAIMED",
+          "sourceCopy": "INCOMPLETE",
+          "sourceSha": "4a7297c36b1d9420edb77690dd0d5c89349e9887",
+          "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+          "candidateId": "0905c5e95a73639df64e219df4f8e072",
+          "leaseSha256": "89e715b0039378b175a89771a0c459aee66bd7509fa9cbbd616e74b9c4b43a7c",
+          "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+          "sourceMapSha256": null,
+          "fileCount": 22,
+          "copiedFileCount": 22,
+          "sourceBytes": 52805,
+          "excludedCounts": {
+            "UNSAFE_NAME": 0,
+            "FORBIDDEN_INPUT": 0,
+            "OUTSIDE_WHITELIST": 0
+          },
+          "whitelistOnly": true,
+          "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+          "workspacePrepared": false,
+          "completeMarker": false,
+          "sourceCompleteMarker": false,
+          "sourceMarkerStatus": "NOT_CREATED",
+          "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+          "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+          "dependencyBlockers": [
+            "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+            "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+            "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+            "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+          ],
+          "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+          "writeRoots": [
+            "candidate/lease.json",
+            "candidate/workspace",
+            "candidate/evidence"
+          ],
+          "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+          "debugNative": "NOT_EXECUTED",
+          "releaseArm64Signing": "NOT_EXECUTED",
+          "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+          "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+          "eventLogSha256": "f4bfc4ee93e7accea4b35793a546174bf068178619173326e46f921a7dacc75b",
+          "exitCode": 1,
+          "eventLogStorage": "IN_MEMORY_FAILURE_SUMMARY_NO_FURTHER_WRITES",
+          "error": "PLAY_ISOLATION_GIT_REJECTED",
+          "buildAllowed": false,
+          "signedBuildReady": false,
+          "secretsAccessed": false,
+          "gradleInvoked": false,
+          "networkRequested": false,
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "intentionalFixtureCorruption": true,
+        "gitWorktreeStatusStillClean": false,
+        "unchangedAfterInjectedFault": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "6135aa3fab8ceb4ea561c5b868a3bb5605535945881bece22484b7fabbd55fe9",
+          "afterSha256": "6135aa3fab8ceb4ea561c5b868a3bb5605535945881bece22484b7fabbd55fe9",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 16,
+        "label": "synthetic-corrupt-subtree",
+        "rejected": "PLAY_ISOLATION_SOURCE_HASH_MISMATCH",
+        "report": {
+          "schemaVersion": 1,
+          "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+          "status": "BLOCKED",
+          "reservation": "CLAIMED",
+          "sourceCopy": "INCOMPLETE",
+          "sourceSha": "3ddb34bb87b4c1856529ab6535c2a1d91be790f2",
+          "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+          "candidateId": "a23425e30b9faaad0b1d89057d744f10",
+          "leaseSha256": "7ded9573713970cf1fe9a26b3917a1f71b35f53a84e74c5b65a261f1af94a970",
+          "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+          "sourceMapSha256": null,
+          "fileCount": 22,
+          "copiedFileCount": 22,
+          "sourceBytes": 52805,
+          "excludedCounts": {
+            "UNSAFE_NAME": 0,
+            "FORBIDDEN_INPUT": 0,
+            "OUTSIDE_WHITELIST": 0
+          },
+          "whitelistOnly": true,
+          "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+          "workspacePrepared": false,
+          "completeMarker": false,
+          "sourceCompleteMarker": false,
+          "sourceMarkerStatus": "NOT_CREATED",
+          "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+          "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+          "dependencyBlockers": [
+            "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+            "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+            "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+            "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+          ],
+          "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+          "writeRoots": [
+            "candidate/lease.json",
+            "candidate/workspace",
+            "candidate/evidence"
+          ],
+          "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+          "debugNative": "NOT_EXECUTED",
+          "releaseArm64Signing": "NOT_EXECUTED",
+          "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+          "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+          "eventLogSha256": "f4bfc4ee93e7accea4b35793a546174bf068178619173326e46f921a7dacc75b",
+          "exitCode": 1,
+          "eventLogStorage": "IN_MEMORY_FAILURE_SUMMARY_NO_FURTHER_WRITES",
+          "error": "PLAY_ISOLATION_SOURCE_HASH_MISMATCH",
+          "buildAllowed": false,
+          "signedBuildReady": false,
+          "secretsAccessed": false,
+          "gradleInvoked": false,
+          "networkRequested": false,
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "intentionalFixtureCorruption": true,
+        "gitWorktreeStatusStillClean": true,
+        "unchangedAfterInjectedFault": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "20496409fad2417900466d2e71f90d7025e28f68b59645b662888e82e66f449a",
+          "afterSha256": "20496409fad2417900466d2e71f90d7025e28f68b59645b662888e82e66f449a",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 17,
+        "label": "post-source-marker-failure",
+        "report": {
+          "schemaVersion": 1,
+          "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+          "status": "BLOCKED",
+          "reservation": "CLAIMED",
+          "sourceCopy": "COMPLETE_AT_MARKER_ONLY",
+          "sourceSha": "af2c2d5ed2ddbd469b77ac932cfa6f24577d3548",
+          "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+          "candidateId": "8c326a0de21eef420ff40096baae5d71",
+          "leaseSha256": "18d6229f851eb63bcbdcac37de628d397f4b7d604d24697a8e8d566e5be75559",
+          "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+          "sourceMapSha256": "acf144563a3d1d610a65fd84540851cb72e7d320a1b397824befdb69b10dab7b",
+          "fileCount": 22,
+          "copiedFileCount": 22,
+          "sourceBytes": 52805,
+          "excludedCounts": {
+            "UNSAFE_NAME": 0,
+            "FORBIDDEN_INPUT": 0,
+            "OUTSIDE_WHITELIST": 0
+          },
+          "whitelistOnly": true,
+          "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+          "workspacePrepared": false,
+          "completeMarker": false,
+          "sourceCompleteMarker": true,
+          "sourceMarkerStatus": "CREATED_REVALIDATION_FAILED",
+          "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+          "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+          "dependencyBlockers": [
+            "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+            "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+            "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+            "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+          ],
+          "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+          "writeRoots": [
+            "candidate/lease.json",
+            "candidate/workspace",
+            "candidate/evidence"
+          ],
+          "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+          "debugNative": "NOT_EXECUTED",
+          "releaseArm64Signing": "NOT_EXECUTED",
+          "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+          "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+          "eventLogSha256": "f91bbb6c463351d338d3e67cf705d1b63bc68d1fabb63d497f393f812affde04",
+          "exitCode": 1,
+          "eventLogStorage": "IN_MEMORY_FAILURE_SUMMARY_NO_FURTHER_WRITES",
+          "error": "PLAY_ISOLATION_IO_BLOCKED",
+          "buildAllowed": false,
+          "signedBuildReady": false,
+          "secretsAccessed": false,
+          "gradleInvoked": false,
+          "networkRequested": false,
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "originalUnchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "baddda62383adb6320f9061dab568aef6b1d2bc500b68fecc057d04c96fda004",
+          "afterSha256": "baddda62383adb6320f9061dab568aef6b1d2bc500b68fecc057d04c96fda004",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 18,
+        "label": "input-accessor-rejected",
+        "rejected": "PLAY_ISOLATION_ARGUMENT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "c5a4112ed67d0965fd4f7c5767c1eadf8ed1a70bac24e08c90540d99e6d760f0",
+          "afterSha256": "c5a4112ed67d0965fd4f7c5767c1eadf8ed1a70bac24e08c90540d99e6d760f0",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 19,
+        "label": "parent-container-missing",
+        "rejected": "PLAY_ISOLATION_OUTPUT_UNSAFE",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "67038fa6bdd826bca99e260c332921759d354398142dc122d13235b78810aa84",
+          "afterSha256": "67038fa6bdd826bca99e260c332921759d354398142dc122d13235b78810aa84",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 20,
+        "label": "candidate-ancestor-junction",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 59,
+          "beforeSha256": "9f9e3cf71ffa1188a56e776839d4f5e1142321571edc48e45a64fb11594f5eb9",
+          "afterSha256": "9f9e3cf71ffa1188a56e776839d4f5e1142321571edc48e45a64fb11594f5eb9",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links",
+            "link"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 21,
+        "label": "git-config-hardlink",
+        "rejected": "PLAY_ISOLATION_SOURCE_UNSAFE",
+        "unchanged": true,
+        "preservation": {
+          "entries": 59,
+          "beforeSha256": "3efc59e233a2c6bbf3aca7265d13e0e1c0df5ff1f3f4af398543df5e6fcd906a",
+          "afterSha256": "3efc59e233a2c6bbf3aca7265d13e0e1c0df5ff1f3f4af398543df5e6fcd906a",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 22,
+        "label": "git-HEAD-symlink",
+        "rejected": "PLAY_ISOLATION_SOURCE_UNSAFE",
+        "unchanged": true,
+        "preservation": {
+          "entries": 59,
+          "beforeSha256": "ec558722dabc19f45fa9c95578b492e799cc8b8eb2dc56792776bccc6669d8d5",
+          "afterSha256": "ec558722dabc19f45fa9c95578b492e799cc8b8eb2dc56792776bccc6669d8d5",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links",
+            "link"
+          ],
+          "gitEntries": 37
+        }
+      },
+      {
+        "caseIndex": 23,
+        "label": "git-objects-junction",
+        "rejected": "PLAY_ISOLATION_SOURCE_UNSAFE",
+        "unchanged": true,
+        "preservation": {
+          "entries": 59,
+          "beforeSha256": "a6c4e7403bd0db515093f54032ac881bdb2cfefa9cb065066a6e7d9248ce29f3",
+          "afterSha256": "a6c4e7403bd0db515093f54032ac881bdb2cfefa9cb065066a6e7d9248ce29f3",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links",
+            "link"
+          ],
+          "gitEntries": 8
+        }
+      },
+      {
+        "caseIndex": 24,
+        "label": "git-worktree-pointer",
+        "rejected": "PLAY_ISOLATION_SOURCE_UNSAFE",
+        "unchanged": true,
+        "preservation": {
+          "entries": 59,
+          "beforeSha256": "0ae4b4f340ff8fc81a97a30a30e4578a6f7957a61df465ebfb918fb4b9b0ce4a",
+          "afterSha256": "0ae4b4f340ff8fc81a97a30a30e4578a6f7957a61df465ebfb918fb4b9b0ce4a",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 0
+        }
+      },
+      {
+        "caseIndex": 25,
+        "label": "invalid-output-",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "48392f306181d1d2aefe747fc8205439177725de5af63ae7c7a735a3421db3b5",
+          "afterSha256": "48392f306181d1d2aefe747fc8205439177725de5af63ae7c7a735a3421db3b5",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 26,
+        "label": "invalid-output- ",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "733b83755f48c296f3cd117702e6bd915d149ede768230ba75bd44d619628c5d",
+          "afterSha256": "733b83755f48c296f3cd117702e6bd915d149ede768230ba75bd44d619628c5d",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 27,
+        "label": "invalid-output-.",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "b35d16a81c3efefc93b49f4b809055add17ae5ccc0d52dee8e46157de71ddb7c",
+          "afterSha256": "b35d16a81c3efefc93b49f4b809055add17ae5ccc0d52dee8e46157de71ddb7c",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 28,
+        "label": "invalid-output-..",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "003ffeee1ea53181b6a47952f8a61cd3e3424b9983df77e181149e6274d1275d",
+          "afterSha256": "003ffeee1ea53181b6a47952f8a61cd3e3424b9983df77e181149e6274d1275d",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 29,
+        "label": "invalid-output-../outside",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "60ed07238a2841016ebb3997a00dd8123ebd5604bf52a7a1e096eb3a60154a74",
+          "afterSha256": "60ed07238a2841016ebb3997a00dd8123ebd5604bf52a7a1e096eb3a60154a74",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 30,
+        "label": "invalid-output-C:relative",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "22f7b35b798fed67e59f522f44c250044949fdef73d93a91916e490f23eadc65",
+          "afterSha256": "22f7b35b798fed67e59f522f44c250044949fdef73d93a91916e490f23eadc65",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 31,
+        "label": "invalid-output-D:\\other-drive\\candidate",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "c24aabc3ada8c106b163bff8823d027ebb005c5c1db81dfd161b2b0b8225ddf5",
+          "afterSha256": "c24aabc3ada8c106b163bff8823d027ebb005c5c1db81dfd161b2b0b8225ddf5",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 32,
+        "label": "invalid-output-\\\\server\\share\\candidate",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "f91e671c20bacf3ce50d57ce0faa5a006892b635a72d1ef43a77f5af769c41a9",
+          "afterSha256": "f91e671c20bacf3ce50d57ce0faa5a006892b635a72d1ef43a77f5af769c41a9",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 33,
+        "label": "invalid-output-relative/candidate",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "743f470a75dd0a58a3215b5007fd6d0c33f8b934024ee728871b957fccd2f74e",
+          "afterSha256": "743f470a75dd0a58a3215b5007fd6d0c33f8b934024ee728871b957fccd2f74e",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 34,
+        "label": "occupied-file",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 59,
+          "beforeSha256": "0f010396151b33bd492871b26d5e849fd2cee8dc06e7604e7eddb086f3e49033",
+          "afterSha256": "0f010396151b33bd492871b26d5e849fd2cee8dc06e7604e7eddb086f3e49033",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 35,
+        "label": "occupied-directory",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "581a91c543e37f51ccd0268bad8e19ecc2cedf3c1f4aa36430036d0f189d5b0b",
+          "afterSha256": "581a91c543e37f51ccd0268bad8e19ecc2cedf3c1f4aa36430036d0f189d5b0b",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 36,
+        "label": "occupied-symlink",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 60,
+          "beforeSha256": "5a55c3194c68fc0ac706c05017ae7253b33ae32588948f56132f234ad5dc3708",
+          "afterSha256": "5a55c3194c68fc0ac706c05017ae7253b33ae32588948f56132f234ad5dc3708",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links",
+            "link"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 37,
+        "label": "occupied-junction",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 59,
+          "beforeSha256": "4c5a5768886a390b98d11bfda79f8bb69c234099a676fc25de12f8e12e1207cb",
+          "afterSha256": "4c5a5768886a390b98d11bfda79f8bb69c234099a676fc25de12f8e12e1207cb",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links",
+            "link"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 38,
+        "label": "occupied-hardlink",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 60,
+          "beforeSha256": "e15f52b96f0c19691a8df6024eee35e71b383b7660ebb494a50acbe03c456ea1",
+          "afterSha256": "e15f52b96f0c19691a8df6024eee35e71b383b7660ebb494a50acbe03c456ea1",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 39,
+        "label": "alias-or-traversal",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "72812ad2e5297ffaacc3698b5aeb6953f70e7bad165feb79b5cfd88860d30f28",
+          "afterSha256": "72812ad2e5297ffaacc3698b5aeb6953f70e7bad165feb79b5cfd88860d30f28",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 40,
+        "label": "alias-or-traversal",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "72812ad2e5297ffaacc3698b5aeb6953f70e7bad165feb79b5cfd88860d30f28",
+          "afterSha256": "72812ad2e5297ffaacc3698b5aeb6953f70e7bad165feb79b5cfd88860d30f28",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 41,
+        "label": "alias-or-traversal",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "72812ad2e5297ffaacc3698b5aeb6953f70e7bad165feb79b5cfd88860d30f28",
+          "afterSha256": "72812ad2e5297ffaacc3698b5aeb6953f70e7bad165feb79b5cfd88860d30f28",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 42,
+        "label": "wrong-source-sha",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "5b241454b266cf425ea5b2e80b922e74aa36320c24cb916217fa6cbc3020c6f7",
+          "afterSha256": "5b241454b266cf425ea5b2e80b922e74aa36320c24cb916217fa6cbc3020c6f7",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 43,
+        "label": "dirty-source",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "df29744e3c7145c3c7e53964423d412ef5e588069516e17167cc6a1eba5dd8d9",
+          "afterSha256": "df29744e3c7145c3c7e53964423d412ef5e588069516e17167cc6a1eba5dd8d9",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 44,
+        "label": "wrong-source-branch",
+        "rejected": "PLAY_ISOLATION_PREFLIGHT_REJECTED",
+        "unchanged": true,
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "45460f658e3f467dd6c33d77d62dd861535e896b8861117d0011682210c075c4",
+          "afterSha256": "45460f658e3f467dd6c33d77d62dd861535e896b8861117d0011682210c075c4",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 45,
+        "label": "nested-node-module-escape",
+        "escapedClone": true,
+        "moduleExecuted": false,
+        "sentinelHash": "442ba8c4f9dbe67cb33baa2dd5ac550c224f3951cc092aac3016817c2dada784",
+        "unchanged": true,
+        "preservation": {
+          "entries": 2,
+          "beforeSha256": "a4015e6bc422ff0557a86f03afb5add57ca776caf439360bc9937a0ac128371a",
+          "afterSha256": "a4015e6bc422ff0557a86f03afb5add57ca776caf439360bc9937a0ac128371a",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 0
+        }
+      }
+    ],
+    "processCases": [
+      {
+        "caseIndex": 0,
+        "label": "two-process-atomic-claim",
+        "attempts": 2,
+        "winners": 1,
+        "losers": 1,
+        "parsed": [
+          {
+            "ok": false,
+            "error": "PLAY_ISOLATION_OUTPUT_EXISTS",
+            "report": {
+              "schemaVersion": 1,
+              "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+              "status": "BLOCKED",
+              "reservation": "NOT_CLAIMED",
+              "sourceCopy": "INCOMPLETE",
+              "sourceSha": "ae8057af6bde3fa66dc61f59a5ee4e1965cc06f2",
+              "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+              "candidateId": "e3829dc9460b1c6babae6fc51c90f7cd",
+              "leaseSha256": null,
+              "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+              "sourceMapSha256": null,
+              "fileCount": 22,
+              "copiedFileCount": 0,
+              "sourceBytes": 52805,
+              "excludedCounts": {
+                "UNSAFE_NAME": 0,
+                "FORBIDDEN_INPUT": 0,
+                "OUTSIDE_WHITELIST": 0
+              },
+              "whitelistOnly": true,
+              "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+              "workspacePrepared": false,
+              "completeMarker": false,
+              "sourceCompleteMarker": false,
+              "sourceMarkerStatus": "NOT_CREATED",
+              "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+              "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+              "dependencyBlockers": [
+                "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+                "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+                "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+                "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+              ],
+              "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+              "writeRoots": [
+                "candidate/lease.json",
+                "candidate/workspace",
+                "candidate/evidence"
+              ],
+              "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+              "debugNative": "NOT_EXECUTED",
+              "releaseArm64Signing": "NOT_EXECUTED",
+              "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+              "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+              "eventLogSha256": "0a07c67df28d189f0728d5a54b7231d009dad8e12a922f5426d9ebec190ffc4a",
+              "exitCode": 1,
+              "eventLogStorage": "IN_MEMORY_FAILURE_SUMMARY_NO_FURTHER_WRITES",
+              "error": "PLAY_ISOLATION_OUTPUT_EXISTS",
+              "buildAllowed": false,
+              "signedBuildReady": false,
+              "secretsAccessed": false,
+              "gradleInvoked": false,
+              "networkRequested": false,
+              "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+              "SIGNED_AAB": false,
+              "PLAY_UPLOAD": false,
+              "PRODUCTION_GO": false
+            }
+          },
+          {
+            "ok": true,
+            "report": {
+              "schemaVersion": 1,
+              "mode": "ISOLATED_SOURCE_PREPARATION_ONLY",
+              "status": "BLOCKED_DEPENDENCY_ISOLATION",
+              "reservation": "CLAIMED",
+              "sourceCopy": "COMPLETE",
+              "sourceSha": "ae8057af6bde3fa66dc61f59a5ee4e1965cc06f2",
+              "sourceTreeSha": "45a1884d1b4ade8ad66bc1c3609ca9a04db5eff3",
+              "candidateId": "e3829dc9460b1c6babae6fc51c90f7cd",
+              "leaseSha256": "b8c2337056e61f4917e6625df684af6092da94f84e5574bac8f01c8faa5ba8a0",
+              "leaseSemantics": "DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM",
+              "sourceMapSha256": "b43feffd66cd23485f9dc1dabd08d055b4a499c88c07fa1a9413d1c158b248d3",
+              "fileCount": 22,
+              "copiedFileCount": 22,
+              "sourceBytes": 52805,
+              "excludedCounts": {
+                "UNSAFE_NAME": 0,
+                "FORBIDDEN_INPUT": 0,
+                "OUTSIDE_WHITELIST": 0
+              },
+              "whitelistOnly": true,
+              "gitModes": "RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE",
+              "workspacePrepared": false,
+              "completeMarker": false,
+              "sourceCompleteMarker": true,
+              "sourceMarkerStatus": "CREATED_AND_REVALIDATED",
+              "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+              "nativeIsolation": "BLOCKED_NATIVE_ISOLATION",
+              "dependencyBlockers": [
+                "OFFLINE_DEPENDENCIES_NOT_COPIED_OR_VERIFIED",
+                "GRADLE_CACHE_NOT_COPIED_OR_VERIFIED",
+                "SDK_JDK_AND_OS_WRITERS_NOT_CONTAINED",
+                "ANCESTOR_MODULE_RESOLUTION_NOT_CONTAINED"
+              ],
+              "sourceScope": "WHITELIST_COPY_NOT_COMPLETE_RUNNABLE_ASSET_CLOSURE_AUDIO_EXCLUDED",
+              "writeRoots": [
+                "candidate/lease.json",
+                "candidate/workspace",
+                "candidate/evidence"
+              ],
+              "processEnvironment": "NO_BUILD_PROCESS_CREATED",
+              "debugNative": "NOT_EXECUTED",
+              "releaseArm64Signing": "NOT_EXECUTED",
+              "evidenceScope": "LOCAL_SOURCE_ROUTING_ONLY_NOT_OS_SANDBOX_PROOF",
+              "evidenceTrust": "LOCAL_REPOSITORY_AND_VERIFIER_TRUST_NOT_EXTERNAL_SIGNATURE",
+              "eventLogSha256": "1d8995948e813af950f7b167de7ecdb99f9a7ea58e8cf80b5150d790e7f04949",
+              "exitCode": 2,
+              "eventLogStorage": "CANDIDATE_EVIDENCE_EVENTS_JSON",
+              "buildAllowed": false,
+              "signedBuildReady": false,
+              "secretsAccessed": false,
+              "gradleInvoked": false,
+              "networkRequested": false,
+              "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+              "SIGNED_AAB": false,
+              "PLAY_UPLOAD": false,
+              "PRODUCTION_GO": false
+            }
+          }
+        ],
+        "logs": [
+          {
+            "path": "artifacts/task-013-workspace-process-i6AOFc/race-control-GYjjRK/worker-0.console.log",
+            "sha256": "a5b5818d543c5ff5c14bf9f418d6428d3639a8788088b7d41280d214a905ca00"
+          },
+          {
+            "path": "artifacts/task-013-workspace-process-i6AOFc/race-control-GYjjRK/worker-1.console.log",
+            "sha256": "d98de9c061d6836c6bbc79366d8bf8c556e79188ee892465cfaf3cb729cbf0ab"
+          }
+        ],
+        "winnerUnchangedOnRetry": true,
+        "originalUnchanged": true,
+        "completeSnapshot": {
+          "evidence/events.json": {
+            "sha256": "1d8995948e813af950f7b167de7ecdb99f9a7ea58e8cf80b5150d790e7f04949",
+            "bytes": 2673,
+            "mtimeMs": 1793430948534.537,
+            "links": 1
+          },
+          "evidence/result.json": {
+            "sha256": "c43a507ee47abe1e113e437a665bb9445f16ed21055bfc6d107f86efb04975af",
+            "bytes": 2213,
+            "mtimeMs": 1793430948543.6252,
+            "links": 1
+          },
+          "evidence/source-complete.json": {
+            "sha256": "1e3f92d86b130e15e6ae8bad126a631622d0c4e2b9096740fd9b5810810386bf",
+            "bytes": 515,
+            "mtimeMs": 1793430948067.119,
+            "links": 1
+          },
+          "evidence/source-map.json": {
+            "sha256": "b43feffd66cd23485f9dc1dabd08d055b4a499c88c07fa1a9413d1c158b248d3",
+            "bytes": 5737,
+            "mtimeMs": 1793430947568.1316,
+            "links": 1
+          },
+          "lease.json": {
+            "sha256": "b8c2337056e61f4917e6625df684af6092da94f84e5574bac8f01c8faa5ba8a0",
+            "bytes": 408,
+            "mtimeMs": 1793430944485.3347,
+            "links": 1
+          },
+          "workspace/.gitignore": {
+            "sha256": "72a81eb10c20d410e5a9a89747cdb90b26ac17af1d2c505260a24a2e6db17740",
+            "bytes": 2023,
+            "mtimeMs": 1793430944949.837,
+            "links": 1
+          },
+          "workspace/App.tsx": {
+            "sha256": "1a1fd902a588743042fffab27f7c620654ab2aa16fe88583b69ddb1bd24ee193",
+            "bytes": 56,
+            "mtimeMs": 1793430945022.984,
+            "links": 1
+          },
+          "workspace/AppMain.tsx": {
+            "sha256": "39367c5a3ff4d887aadd25e32a446a4b30663761982756b5359bd43722429313",
+            "bytes": 38,
+            "mtimeMs": 1793430945106.5037,
+            "links": 1
+          },
+          "workspace/android/app/build.gradle": {
+            "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+            "bytes": 9812,
+            "mtimeMs": 1793430945201.869,
+            "links": 1
+          },
+          "workspace/android/app/firebase-client-config.gradle": {
+            "sha256": "95f8beac85fbf55fa74d8c1fbbb208ac692754322514e1165581fc5ea1b93521",
+            "bytes": 5731,
+            "mtimeMs": 1793430945305.099,
+            "links": 1
+          },
+          "workspace/android/app/internal-play-canary.gradle": {
+            "sha256": "7960834bbdfcd71b961d9e6991b934ce4ee6d8bdc2e8338ea4d2c331607fc8fe",
+            "bytes": 4068,
+            "mtimeMs": 1793430945389.795,
+            "links": 1
+          },
+          "workspace/android/app/local-fast-development.gradle": {
+            "sha256": "d4cbc37d442524320bfdc7e6c8f3952f9642bdbc15fe50c0909d28ac9078c266",
+            "bytes": 2191,
+            "mtimeMs": 1793430945473.294,
+            "links": 1
+          },
+          "workspace/android/app/play-upload-signing.gradle": {
+            "sha256": "6f1203dc885f7b0146e3bc3eea894978982f0c6ec26ae0d2a7e07a9d5e7b60de",
+            "bytes": 3635,
+            "mtimeMs": 1793430945559.2988,
+            "links": 1
+          },
+          "workspace/android/app/transfer-workspace.gradle": {
+            "sha256": "a32739861a4ed5aaaa040962408afc190a8d705ec81ca44c26678b215343050c",
+            "bytes": 1595,
+            "mtimeMs": 1793430945637.3992,
+            "links": 1
+          },
+          "workspace/android/gradle.properties": {
+            "sha256": "d02b52da10bf3abb24279fd102df47694b8130a6b7fe6110cc47a9476ac8673c",
+            "bytes": 2567,
+            "mtimeMs": 1793430945715.0894,
+            "links": 1
+          },
+          "workspace/android/gradlew": {
+            "sha256": "242ace776cec8b5d3201f4c7d8f29d2c9a31368683cf132f0ba97845addbd194",
+            "bytes": 39,
+            "mtimeMs": 1793430945789.0696,
+            "links": 1
+          },
+          "workspace/android/play-upload-signing-policy.json": {
+            "sha256": "0f233e2f97951659eb42571c03384a5f61c84ec975e1f85c3fd79287161de5e1",
+            "bytes": 196,
+            "mtimeMs": 1793430945865.423,
+            "links": 1
+          },
+          "workspace/android/settings.gradle": {
+            "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+            "bytes": 1266,
+            "mtimeMs": 1793430945944.762,
+            "links": 1
+          },
+          "workspace/app.json": {
+            "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+            "bytes": 1318,
+            "mtimeMs": 1793430946014.3574,
+            "links": 1
+          },
+          "workspace/index.ts": {
+            "sha256": "5c157f4d44972d9c84415e1e4bda595b3abcd8cf733f8a9cd20935bec3eccc42",
+            "bytes": 307,
+            "mtimeMs": 1793430946081.858,
+            "links": 1
+          },
+          "workspace/package-lock.json": {
+            "sha256": "55eaf97bfdc16e41a989ab57a81581e502eccdd48921d962aa74a9fc45b82020",
+            "bytes": 36,
+            "mtimeMs": 1793430946153.4526,
+            "links": 1
+          },
+          "workspace/package.json": {
+            "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+            "bytes": 1914,
+            "mtimeMs": 1793430946224.6746,
+            "links": 1
+          },
+          "workspace/scripts/androidIsolatedQa.cjs": {
+            "sha256": "f1cad47e9abcab33df992b343f78c6510eba5fe30aa1e507a0617b5c75b861e8",
+            "bytes": 4622,
+            "mtimeMs": 1793430946308.5469,
+            "links": 1
+          },
+          "workspace/scripts/androidIsolatedQa.init.gradle": {
+            "sha256": "74e795ee24421c787bf6c7185b033c90149054662d7dedc694f2b6939ccdeea1",
+            "bytes": 2769,
+            "mtimeMs": 1793430946388.9595,
+            "links": 1
+          },
+          "workspace/scripts/firebaseAndroidClientConfig.cjs": {
+            "sha256": "1a21f799ce676a0910960e052698fe2fe862ebd1dad54bd30f178147553590da",
+            "bytes": 7216,
+            "mtimeMs": 1793430946468.5825,
+            "links": 1
+          },
+          "workspace/src/config/appVersion.ts": {
+            "sha256": "d7e33176f91f2d88c540430ab99ab74c80f5ac552ff0c876c3fc86c33ca1c78e",
+            "bytes": 1365,
+            "mtimeMs": 1793430946551.7456,
+            "links": 1
+          },
+          "workspace/src/task013Synthetic.ts": {
+            "sha256": "7bb45f58b7f799d6a2c1802a81fdd63626447080eaabc8122262093ea8b77d11",
+            "bytes": 41,
+            "mtimeMs": 1793430946630.5024,
+            "links": 1
+          }
+        },
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "88e456b8715cf8cf73754b988762eacdcc01572cebbaf98d481c1e9192443128",
+          "afterSha256": "88e456b8715cf8cf73754b988762eacdcc01572cebbaf98d481c1e9192443128",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      },
+      {
+        "caseIndex": 1,
+        "label": "actual-mid-copy-process-kill",
+        "observedPhase": "AFTER_FIRST_PHYSICAL_COPY",
+        "exitCode": null,
+        "signal": "SIGKILL",
+        "log": {
+          "path": "artifacts/task-013-workspace-process-i6AOFc/kill-control-OlWT7C/killed-worker.console.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "partialPreserved": true,
+        "sourceCompleteMarker": false,
+        "reuseRejected": true,
+        "originalUnchanged": true,
+        "partial": {
+          "lease.json": {
+            "sha256": "2507b54a04a4ecf8b78ff2dcf8c9166f48f4831be10487c78198351bd96b3476",
+            "bytes": 408,
+            "mtimeMs": 1793430951395.3967,
+            "links": 1
+          },
+          "workspace/.gitignore": {
+            "sha256": "72a81eb10c20d410e5a9a89747cdb90b26ac17af1d2c505260a24a2e6db17740",
+            "bytes": 2023,
+            "mtimeMs": 1793430951846.871,
+            "links": 1
+          }
+        },
+        "preservation": {
+          "entries": 58,
+          "beforeSha256": "f7f559b92319c519ccbbb45645342f9d430fb3dcfa6a56dbd08f5117a7715dd7",
+          "afterSha256": "f7f559b92319c519ccbbb45645342f9d430fb3dcfa6a56dbd08f5117a7715dd7",
+          "sha256BytesMtimeAndLinkCountUnchanged": true,
+          "scope": "Exact before/after fixture snapshot; includes synthetic Git/source/sentinels. Deliberate injected mutations precede snapshots where specified in test; this is not a claim that injection itself made no change.",
+          "snapshotFields": [
+            "sha256",
+            "bytes",
+            "mtimeMs",
+            "links"
+          ],
+          "gitEntries": 36
+        }
+      }
+    ],
+    "faultScope": "Space/permission failures are filesystem fault injection. Concurrency uses two real children; kill uses actual SIGKILL after first physical file. Corrupt-object/path/source tests alter only new synthetic fixtures; preservation is measured after those intentional mutations where specified.",
+    "previousEvidence": [
+      {
+        "path": "artifacts/task-013-workspace-unit-4bMdM6/unit-evidence.json",
+        "sha256": "fdba922094bb6fd3747c0dc84a5e51233dee69caaa5d43a860e5dc30838f8b8c",
+        "cases": 46,
+        "mtime": "2026-10-31T07:01:57.000Z"
+      },
+      {
+        "path": "artifacts/task-013-workspace-process-RPX5oD/process-evidence.json",
+        "sha256": "3d31eb564dc0507edf03c68a2b9df02e6cb98d3931ef71f5e236bf877586b9ab",
+        "cases": 2,
+        "mtime": "2026-10-31T07:02:24.957Z"
+      }
+    ],
+    "controlledFinalExecution": {
+      "manifest": {
+        "path": "artifacts/task-013-new-controlled-final-manifest.json",
+        "sha256": "174219c4700977c649531373d6d1eaa0d23a3bbb99078e78cc8979ff987e2731"
+      },
+      "environmentRecord": {
+        "path": "artifacts/task-013-controlled-20261031-01/launch.json",
+        "sha256": "a6412f0ba9a7a56e3659d056645586bf204fb02816e0b9b5c9eabe121592472f"
+      },
+      "parentEnvironmentClearedBeforeNodeStart": true,
+      "newTempAndExplicitCache": true,
+      "originalCachePreservationForEarlierAttempts": "NOT_MEASURED_NOT_RETROACTIVELY_PROVEN"
+    }
+  },
+  "dependencyAudit": {
+    "raw": {
+      "path": "artifacts/task-013-audit-oQFeiH/dependency-metadata-summary.json",
+      "sha256": "7157ef1dffb9395f783342b1d18f737ecbb5a92555707c41d7965ec6d47548fd"
+    },
+    "summary": {
+      "schemaVersion": 1,
+      "scope": "Metadata-only existing repository node_modules. No file content/hash reads or links followed. Listed mutable/sensitive boundaries skipped; other entries (including possible generated distributions) received metadata-only inspection. This is not a package-source allowlist.",
+      "bounds": {
+        "maxEntries": 200000,
+        "maxMillis": 20000
+      },
+      "scan": {
+        "completeWithinAllowedScope": true,
+        "stopReason": null,
+        "elapsedMs": 3713,
+        "entriesObserved": 34878,
+        "pendingDirectories": 0,
+        "directories": 5229,
+        "regularFiles": 29633,
+        "regularBytes": 490270220,
+        "symlinks": 0,
+        "hardLinkedFiles": 0,
+        "otherEntries": 0,
+        "readOnlyFiles": 0,
+        "relativePathsOver180": 47,
+        "relativePathsOver240": 0
+      },
+      "excludedSubtreesOrEntries": {
+        "count": 16,
+        "byKind": {
+          "MUTABLE_TOOL_CACHE": 7,
+          "INCLUDED_PLUGIN_GENERATED_BUILD": 3,
+          "ANDROID_GENERATED_BUILD": 5,
+          "EXCLUDED_POTENTIALLY_SENSITIVE_ENTRY": 1
+        },
+        "relativeNameListSha256": "4560cd6e57bb7ed845f0a2f4260b1ef3add29f170ae7bdd3d059677349ec0046",
+        "classificationCompleteness": "Known-path classification only; build-named shipped distributions and generated outputs cannot be distinguished by metadata alone."
+      },
+      "metadataMapSha256": "df784673eca3802a1ad50b53c79c967e2905af9814da9fafebcc6490505d7683",
+      "nodeModulesRoot": {
+        "before": {
+          "ino": "4503599628373563",
+          "mtimeMs": 1792907265945.0051
+        },
+        "after": {
+          "ino": "4503599628373563",
+          "mtimeMs": 1792907265945.0051
+        },
+        "unchanged": true
+      },
+      "workspaceVolume": {
+        "availableBytes": "31461691392",
+        "totalBytes": "510394363904",
+        "capacityIsPointInTimeNotReservation": true
+      },
+      "dependencyBytesAreLowerBound": true,
+      "fullDependencyCopyPerformed": false,
+      "gradleCacheInspected": false,
+      "externalToolchainInspected": false,
+      "status": "BLOCKED_DEPENDENCY_ISOLATION",
+      "reasons": [
+        "MUTABLE_GENERATED_SUBTREES_EXCLUDED_NOT_A_COMPLETE_CONTENT_MANIFEST",
+        "OFFLINE_GRADLE_DEPENDENCY_CLOSURE_AND_TOOLCHAIN_WRITE_BOUNDARIES_NOT_PROVEN"
+      ],
+      "nativeBuildExecuted": false,
+      "PRODUCTION_GO": false
+    }
+  },
+  "unchangedProtectedTrackedFiles": {
+    "baseline": "e0a5d55b1f067096718edc0317cf613a7fe3614f",
+    "paths": [
+      "App.tsx",
+      "AppMain.tsx",
+      "src/**",
+      "android/**",
+      "package.json",
+      "package-lock.json",
+      "scripts/buildAndroidPlayBundle.ps1",
+      "scripts/androidPlayPreflight.cjs",
+      "scripts/androidIsolatedQa.cjs",
+      "scripts/androidIsolatedQa.init.gradle"
+    ],
+    "gitDiffEmpty": true,
+    "scope": "Git tracked content only; not an old output/cache content or mtime audit."
+  },
+  "missingProof": [
+    "Canonical Git configuration admission and successful canonical source copy",
+    "Sanitized offline dependency+Gradle closure with physical independent files",
+    "Ancestor module resolution containment",
+    "SDK/JDK/OS write boundary",
+    "Native output and cache runtime trace"
+  ],
+  "actualBuildVerifyConfigInvocations": 0,
+  "actualNativeBuildAttempts": 0,
+  "actualDependenciesCopied": false,
+  "actualExternalSecretFilesAccessed": 0,
+  "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+  "SIGNED_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false
+}

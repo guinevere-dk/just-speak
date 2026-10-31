@@ -1,0 +1,1065 @@
+{
+  "schemaVersion": 1,
+  "taskId": "TASK-013",
+  "implementationCommit": "b21d1fef9e3467fbabfe09c1ad5c6fbe3e8b3c82",
+  "status": "REVIEW",
+  "scope": "Selected offline tests only; native/Gradle/signing not executed",
+  "finalTotals": {
+    "uniqueFiles": 25,
+    "passed": 458,
+    "failed": 0,
+    "skipped": 0,
+    "existingRegressionFiles": 23,
+    "existingRegressionPassed": 402,
+    "newFiles": 2,
+    "newPassed": 56
+  },
+  "countingRule": "Latest accepted run per unique file only. The TASK-012 historical 402 and superseded TASK-013 attempts are NOT added. The 402 here were freshly rerun for TASK-013.",
+  "finalFiles": [
+    "tests/appVersion.test.ts",
+    "tests/security/androidSigning.test.ts",
+    "tests/security/internalPlayBuildWrapper.test.ts",
+    "tests/accounts/firebaseAndroidClientConfig.test.ts",
+    "tests/accounts/androidIsolatedQa.test.ts",
+    "tests/accounts/localDevelopment.test.ts",
+    "tests/accounts/internalPlayCanaryAccess.test.ts",
+    "tests/accounts/verificationClient.test.ts",
+    "tests/security/accountAiVerification.test.ts",
+    "tests/security/accountDisclosureScope.test.ts",
+    "tests/security/aiDataDisclosure.test.ts",
+    "tests/security/inlineDisclosureUi.test.ts",
+    "tests/security/privacyControlsUi.test.ts",
+    "tests/security/secretBoundary.test.ts",
+    "tests/accounts/accountBillingBinding.test.ts",
+    "tests/accounts/creditPackUi.test.ts",
+    "tests/accounts/accountAgePolicy.test.ts",
+    "tests/accounts/accountDeletionUi.test.ts",
+    "tests/accounts/syntheticEntryBoundary.test.ts",
+    "tests/accounts/syntheticPresentation.test.ts",
+    "tests/commerce/creditPacks.test.ts",
+    "tests/security/androidPlayPreflight.test.ts",
+    "tests/security/androidPlayPreflightProcess.test.ts",
+    "tests/security/androidPlayIsolatedWorkspace.test.ts",
+    "tests/security/androidPlayIsolatedWorkspaceProcess.test.ts"
+  ],
+  "regressionEvidence": {
+    "path": "artifacts/task-013-validation-sh6uQE/regression-evidence.json",
+    "sha256": "e2e4a536b9b49d6bc874bd29cd5111e347b5bfccbe229170587fd02a872bf507"
+  },
+  "regressionRuns": [
+    {
+      "file": "tests/appVersion.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/appVersion.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-0",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-001.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "021ce1df3f3df2d352695482c7b5aaa6dd11e396b61b23fd58ae21fe49bd921c",
+      "log": "artifacts/task-013-validation-sh6uQE/run-001.log",
+      "logSha256": "077000c775496592b6500fed7906d797d7e1f97f9efa9756f3fb408287fd3994",
+      "json": "artifacts/task-013-validation-sh6uQE/run-001.json",
+      "jsonSha256": "e8e5eb70c7706182cc5aad4d369536859c02bbb721a26eeac1b489f49d9577da",
+      "passed": 9,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/androidSigning.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/androidSigning.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-1",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-002.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "eddbb9ba64cc006e6532b2474c450a4581648d3528defbf5c9c49c5dcd66856d",
+      "log": "artifacts/task-013-validation-sh6uQE/run-002.log",
+      "logSha256": "70dd72d1956615a4de07addfe0fd3d7141c7202681a43d23674d62ae0e41b0bb",
+      "json": "artifacts/task-013-validation-sh6uQE/run-002.json",
+      "jsonSha256": "c727c2a659a3daa61369fe96162ff2734ab02928515a2d6aa76cb8542df5c080",
+      "passed": 10,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/internalPlayBuildWrapper.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/internalPlayBuildWrapper.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-2",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-003.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+      "log": "artifacts/task-013-validation-sh6uQE/run-003.log",
+      "logSha256": "8be99ed93d0efe24d7ef4051439df714c1361ef7f70fa8a10a1783c61ffc32b4",
+      "json": "artifacts/task-013-validation-sh6uQE/run-003.json",
+      "jsonSha256": "985d65a28389b9fa6104c6d8bf3c1ab4b6e4dcd9466f3f397618b9dfb272065b",
+      "passed": 5,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/firebaseAndroidClientConfig.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/firebaseAndroidClientConfig.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-3",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-004.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "63dd8bc0a0a4cee2251db1f8167ae714c7b305dc0d976e0b09abb26a6d8025aa",
+      "log": "artifacts/task-013-validation-sh6uQE/run-004.log",
+      "logSha256": "9937b72b214002f6581cfbdc9121fd5b149326483d6abd53f28f81df6b60f1c4",
+      "json": "artifacts/task-013-validation-sh6uQE/run-004.json",
+      "jsonSha256": "743b8d2bf8cd79daa82b70f8cbb78d3d1bc0cc703557a573262b5c3afe4250fc",
+      "passed": 33,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/androidIsolatedQa.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/androidIsolatedQa.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-4",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-005.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "1fc2738e1b17ee6e120b7e616e3f109e729f39812f17118d1ff58e55abe9e0c8",
+      "log": "artifacts/task-013-validation-sh6uQE/run-005.log",
+      "logSha256": "687cc3266c9c4df6b2a5786a5864b1388b44c4a2e059d40d0495b6ce0c62e6e5",
+      "json": "artifacts/task-013-validation-sh6uQE/run-005.json",
+      "jsonSha256": "c2b76afbdf36a7b011cbfb5b9d46527b09e8abc34b70f18dacbf0e65eba7e6da",
+      "passed": 10,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/localDevelopment.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/localDevelopment.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-5",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-006.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "51cd62ddb68e28ef36877512052ebcced0d94e666f2406cc25bf841093d6c436",
+      "log": "artifacts/task-013-validation-sh6uQE/run-006.log",
+      "logSha256": "f4d6a9686cb2d47dbccdf1237a9ffa7d1c2243685d7d1f9b6a44c057a878189f",
+      "json": "artifacts/task-013-validation-sh6uQE/run-006.json",
+      "jsonSha256": "261c6da8d4bc07d76106b12433c416546c4728c1b743e857cca16747014dc4a4",
+      "passed": 6,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/internalPlayCanaryAccess.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/internalPlayCanaryAccess.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-6",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-007.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "505779574c798609105c77d05cb0e29f5880e162f32d4234770459b3345471e2",
+      "log": "artifacts/task-013-validation-sh6uQE/run-007.log",
+      "logSha256": "92e0da595e045de358243a0711e69466ecacf8cd4909552497f06e207b27ed49",
+      "json": "artifacts/task-013-validation-sh6uQE/run-007.json",
+      "jsonSha256": "9756cf08bf5dc5952bcdc9e44d120e93f0559b7d2ae823b405a679966d08c012",
+      "passed": 5,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/verificationClient.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/verificationClient.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-7",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-008.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "0f4a31817096ecfda00f63c15fdbab4aae9fe26a5fe630c1b24babcf30538663",
+      "log": "artifacts/task-013-validation-sh6uQE/run-008.log",
+      "logSha256": "6257597209e9272d4ec0e204c051ee7b11e5742c1f7da7f7baf74d430c04d0f6",
+      "json": "artifacts/task-013-validation-sh6uQE/run-008.json",
+      "jsonSha256": "729160583586db4126344d5b06584f0b0e95006b4e1ff0be0e152dce8db56b3a",
+      "passed": 16,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/accountAiVerification.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/accountAiVerification.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-8",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-009.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "4b6d9f1319b8ea36540a6aaf46839edf3bdbfc1ccbf3c756729da537c355adaf",
+      "log": "artifacts/task-013-validation-sh6uQE/run-009.log",
+      "logSha256": "44ca1f318808a521fb27c1d479a688af75ba75260091d829069bc69c163e3867",
+      "json": "artifacts/task-013-validation-sh6uQE/run-009.json",
+      "jsonSha256": "4472b8b3f0b4110f45d3c1b9107fd87dcf1e95bccf07fc29ddf0c96a34ea991d",
+      "passed": 12,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/accountDisclosureScope.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/accountDisclosureScope.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-9",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-010.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "868e06eb3afce41b94c5f6c49ff16314f6f49804424982c7a7bdc959de8dcdbd",
+      "log": "artifacts/task-013-validation-sh6uQE/run-010.log",
+      "logSha256": "96ba13248eb815749eba1e92d54f21cd3b7b3e63bcd492ba818d7e133d4157c0",
+      "json": "artifacts/task-013-validation-sh6uQE/run-010.json",
+      "jsonSha256": "803301ad42a4efb2487cf9c31b861b293bf28e744ca56ec56b281b10a160c1f4",
+      "passed": 8,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/aiDataDisclosure.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/aiDataDisclosure.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-10",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-011.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "84adda808757179fc155f7f25ab3a52ead3cfca603598c9432ad906e2a17d121",
+      "log": "artifacts/task-013-validation-sh6uQE/run-011.log",
+      "logSha256": "b51443dc84fc882a9dc44fbc8da9ae7922c9360c463d33b4a741fafd356c8912",
+      "json": "artifacts/task-013-validation-sh6uQE/run-011.json",
+      "jsonSha256": "c5742ea7fd33876f5ce506448f798495726c1082be6c3521666fa4fac3600da0",
+      "passed": 26,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/inlineDisclosureUi.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/inlineDisclosureUi.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-11",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-012.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "24aa9eab2544a2e5a5ea2790dbab554f8d09394556515b2aba9bcbd47f63f2e0",
+      "log": "artifacts/task-013-validation-sh6uQE/run-012.log",
+      "logSha256": "70835af625f3c469e4c1d2fa8ae510873d2dbb888e1d00747532656223159483",
+      "json": "artifacts/task-013-validation-sh6uQE/run-012.json",
+      "jsonSha256": "a9061f4946a8d70749bebe2bddbacb446afe4bdada4252093febef9b6cbc22e3",
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/privacyControlsUi.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/privacyControlsUi.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-12",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-013.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "a2c4214ee11115e2d194ff730c63fc2f3e2ec39f30c8db810c0a64a357b5f392",
+      "log": "artifacts/task-013-validation-sh6uQE/run-013.log",
+      "logSha256": "6326665e2475820c2ae529b58dacfaf15ccd2265cbe92aa4b387baeeb287562b",
+      "json": "artifacts/task-013-validation-sh6uQE/run-013.json",
+      "jsonSha256": "3e0d2ade11b1256671a77cff49ed9a631f7b6ea504638c98aed55f1786388a7a",
+      "passed": 6,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/secretBoundary.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/secretBoundary.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-13",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-014.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "a2e8be55304abcc44ea78ca3b898d530992efd7d54e57ad14efdb522bc612eab",
+      "log": "artifacts/task-013-validation-sh6uQE/run-014.log",
+      "logSha256": "67d72510cbdfe115c33a571b88274bf5b92fec53b1ba9c7ca79bdf54f91bbde1",
+      "json": "artifacts/task-013-validation-sh6uQE/run-014.json",
+      "jsonSha256": "4ec28947e70183eb1948bdfcf1a89f5d40a983f5920ff7cfc9db3caecb0b9aba",
+      "passed": 7,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/accountBillingBinding.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/accountBillingBinding.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-14",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-015.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "ae584a692d2e68070944c3cc9bcd88e10e23d97e0e01b46e869362d8ff885df5",
+      "log": "artifacts/task-013-validation-sh6uQE/run-015.log",
+      "logSha256": "d5fc912168d691335dd0beedf6ba118a6ab02041c4d00e7b3f14edb92be4b4cb",
+      "json": "artifacts/task-013-validation-sh6uQE/run-015.json",
+      "jsonSha256": "dab26c624d8ae3e9e627a93cc56e187421c05be2fb09817df53d0e23141c6292",
+      "passed": 5,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/creditPackUi.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/creditPackUi.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-15",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-016.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "c946f8e50e5dda9ffaf00a581f5f99712be7c3b58fd635e4206d7d5997c95cf1",
+      "log": "artifacts/task-013-validation-sh6uQE/run-016.log",
+      "logSha256": "6ff16a4e6f0b6d215d7ece1966016a216e8082114e1d3ae5ecbdab3647302094",
+      "json": "artifacts/task-013-validation-sh6uQE/run-016.json",
+      "jsonSha256": "5651ba536d4fee9b211e8686dd37683427845a65aad21e9a94bf2d19c6bbf8c8",
+      "passed": 13,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/accountAgePolicy.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/accountAgePolicy.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-16",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-017.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "1aa6b81b8daf1f744081de4c969a46f82f189498c375d587584a248b08f75c42",
+      "log": "artifacts/task-013-validation-sh6uQE/run-017.log",
+      "logSha256": "c130fa89405661fa3a8a3d9d562ddc9f94f69e257b2d17732c6b9932f4317535",
+      "json": "artifacts/task-013-validation-sh6uQE/run-017.json",
+      "jsonSha256": "941137733997687ae09e6cc46b4559ba6174fe854c5b8062de4d0f22eb7d9e26",
+      "passed": 11,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/accountDeletionUi.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/accountDeletionUi.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-17",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-018.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "07b706b5a24c8b7179c81f1056545700c70f8e7cc96e5813047bf6ae00c63d51",
+      "log": "artifacts/task-013-validation-sh6uQE/run-018.log",
+      "logSha256": "1c5c9c71d658c71fb5c7930a021858a26132acc2dd76b7f12723f1cc47854a00",
+      "json": "artifacts/task-013-validation-sh6uQE/run-018.json",
+      "jsonSha256": "be70b4eb1917f0a5baa309beaa0607acd3e43648718e3b7f14cb47d8f366a203",
+      "passed": 11,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/syntheticEntryBoundary.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/syntheticEntryBoundary.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-18",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-019.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "54122f0a724af93724619c7d8b8799df39b72ca5917c5ecd54a61deb242fc4ec",
+      "log": "artifacts/task-013-validation-sh6uQE/run-019.log",
+      "logSha256": "6c201ce35326ddb3a8f1280dd7f7dbcb6d6a328816220b219e27b973e7f36eec",
+      "json": "artifacts/task-013-validation-sh6uQE/run-019.json",
+      "jsonSha256": "69e770ce02d95c0465a7be59e087cb18322b437dc14bc539e9a31f818eaef70a",
+      "passed": 6,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/syntheticPresentation.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/syntheticPresentation.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-19",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-020.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "4f581993c2e42b1673220072b66a1ad0667a3abf77e5948d752d851e7e8ec61a",
+      "log": "artifacts/task-013-validation-sh6uQE/run-020.log",
+      "logSha256": "0204482a03e7d1e175f9565dc512dcbe44980d872176b06645faafa4450aebd1",
+      "json": "artifacts/task-013-validation-sh6uQE/run-020.json",
+      "jsonSha256": "e468384a86fd75ee400856fab9aecdb69acbbc7bffa4fb83a97cf8bd3eed802f",
+      "passed": 20,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/commerce/creditPacks.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/commerce/creditPacks.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-20",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-021.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "20143160acd0fdb4dca98d39f2b7c83767b9a17ae712e5cc1d4f8cb5beea0259",
+      "log": "artifacts/task-013-validation-sh6uQE/run-021.log",
+      "logSha256": "e499fbb6756b87f051a29b605bb5145737bbf29d18aee8f343557bd148b7cf27",
+      "json": "artifacts/task-013-validation-sh6uQE/run-021.json",
+      "jsonSha256": "7499bbe1473cb18272597e8a823418043815857514032a7db8f5352b86f1f80b",
+      "passed": 31,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/androidPlayPreflight.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/androidPlayPreflight.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-21",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-022.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "b86a46a3735fc1586f10dbfad58fd28bcc41e8494b24b8ad365a172144f3a19c",
+      "log": "artifacts/task-013-validation-sh6uQE/run-022.log",
+      "logSha256": "e83594f2550c144f33cb950aed53cf9d171d04b9990c98a3c0e252c917eba818",
+      "json": "artifacts/task-013-validation-sh6uQE/run-022.json",
+      "jsonSha256": "9e7b08cc8db9adfc08d5ef1fe42bdc308d2d20b23209c69d54c55368b50bc0bc",
+      "passed": 138,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/androidPlayPreflightProcess.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/androidPlayPreflightProcess.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-013-validation-sh6uQE\\jest-cache-22",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-013-validation-sh6uQE\\run-023.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "0f443eb7ad9ad558e9fe4e9ad7029a0b7872f252baca6191c2c127c25e4e1ecf",
+      "log": "artifacts/task-013-validation-sh6uQE/run-023.log",
+      "logSha256": "3760872e73e60cb4232ae258d4295a6a1c9f443797678225012a01298a149f23",
+      "json": "artifacts/task-013-validation-sh6uQE/run-023.json",
+      "jsonSha256": "70334e9d2da8e47883064c867b06b2b46207d9ea013ef1c5fb75b4e9c8a80d8e",
+      "passed": 13,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    }
+  ],
+  "newTestManifest": {
+    "path": "artifacts/task-013-new-controlled-final-manifest.json",
+    "sha256": "174219c4700977c649531373d6d1eaa0d23a3bbb99078e78cc8979ff987e2731"
+  },
+  "newTestAttempts": [
+    {
+      "name": "initial",
+      "json": "artifacts/task-013-unit-initial.json",
+      "jsonSha256": "338c62d984a9c6599461703f6921a56e2822770b08b748b04b8b0d65f5753957",
+      "log": "artifacts/task-013-unit-initial.log",
+      "logSha256": "58558bbc7feb03792b80479b94fcced97f37cbda0d3cac27ba36ec2dc3614c2b",
+      "success": true,
+      "passed": 30,
+      "failed": 0,
+      "pending": 0,
+      "accepted": false,
+      "startTime": 1793429070529,
+      "suites": [
+        {
+          "name": "tests/security/androidPlayIsolatedWorkspace.test.ts",
+          "status": "passed",
+          "passed": 30,
+          "failed": 0,
+          "pending": 0
+        }
+      ]
+    },
+    {
+      "name": "second",
+      "json": "artifacts/task-013-new-second.json",
+      "jsonSha256": "c8edfad30f289a043aaad9194425ca4e4bfd763aadd5ca69d4991384860f537b",
+      "log": "artifacts/task-013-new-second.log",
+      "logSha256": "2c818bd9baddf9cded6ab505515a589635446775291a6df7de5dceab1f51fb70",
+      "success": false,
+      "passed": 32,
+      "failed": 13,
+      "pending": 0,
+      "accepted": false,
+      "startTime": 1793429251903,
+      "suites": [
+        {
+          "name": "tests/security/androidPlayIsolatedWorkspace.test.ts",
+          "status": "failed",
+          "passed": 32,
+          "failed": 13,
+          "pending": 0
+        },
+        {
+          "name": "tests/security/androidPlayIsolatedWorkspaceProcess.test.ts",
+          "status": "failed",
+          "passed": 0,
+          "failed": 0,
+          "pending": 0
+        }
+      ]
+    },
+    {
+      "name": "third",
+      "json": "artifacts/task-013-new-third.json",
+      "jsonSha256": "3911e5448b2f9fcca6dd2cfff7501d896c522b66ad386915b51fe86faba8ddaf",
+      "log": "artifacts/task-013-new-third.log",
+      "logSha256": "c8f1a30972dbf01c5c5725243b0e0eb086e0cd630574997db13a8238a01c0d9d",
+      "success": true,
+      "passed": 53,
+      "failed": 0,
+      "pending": 0,
+      "accepted": false,
+      "startTime": 1793429406700,
+      "suites": [
+        {
+          "name": "tests/security/androidPlayIsolatedWorkspace.test.ts",
+          "status": "passed",
+          "passed": 51,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "name": "tests/security/androidPlayIsolatedWorkspaceProcess.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        }
+      ]
+    },
+    {
+      "name": "integrity-focused",
+      "json": "artifacts/task-013-integrity-focused.json",
+      "jsonSha256": "3c93bf6ad3870bd63644e242abbd0f98437b93c2f8f33df0aa4a2648d2b32986",
+      "log": "artifacts/task-013-integrity-focused.log",
+      "logSha256": "f4649c70ec32e068ba0c7481fd94cc3b5cc119437046bfed31812b0f31fa77a6",
+      "success": false,
+      "passed": 2,
+      "failed": 1,
+      "pending": 51,
+      "accepted": false,
+      "startTime": 1793429666811,
+      "suites": [
+        {
+          "name": "tests/security/androidPlayIsolatedWorkspace.test.ts",
+          "status": "failed",
+          "passed": 2,
+          "failed": 1,
+          "pending": 51
+        }
+      ]
+    },
+    {
+      "name": "final",
+      "json": "artifacts/task-013-new-final.json",
+      "jsonSha256": "2ebc0d38bbf0f72680d911393668839b4af836516e6768f511769bc8eac21e62",
+      "log": "artifacts/task-013-new-final.log",
+      "logSha256": "ee3be174004ac20445193c035d51c0eb5b7214e51929433331fd5b90ea836cfc",
+      "success": true,
+      "passed": 56,
+      "failed": 0,
+      "pending": 0,
+      "accepted": false,
+      "startTime": 1793429771713,
+      "suites": [
+        {
+          "name": "tests/security/androidPlayIsolatedWorkspace.test.ts",
+          "status": "passed",
+          "passed": 54,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "name": "tests/security/androidPlayIsolatedWorkspaceProcess.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        }
+      ],
+      "supersededBy": "controlled-final",
+      "limitation": "Jest parent TEMP/TMP/cache environment was not recorded; --no-cache alone is not a proof of original cache preservation."
+    },
+    {
+      "name": "controlled-final",
+      "json": "artifacts/task-013-new-controlled-final.json",
+      "jsonSha256": "dfcb7e54c8e2fcb741ac3b87a23cde6eedac4ce3540764bc10d2b0617f70ec2f",
+      "log": "artifacts/task-013-new-controlled-final.log",
+      "logSha256": "95ccd6cffef50fa56c03177c118aed5aa152e8bf02ea7ac481c04e1d2101b52d",
+      "success": true,
+      "passed": 56,
+      "failed": 0,
+      "pending": 0,
+      "accepted": true,
+      "startTime": 1793430806843,
+      "suites": [
+        {
+          "name": "tests/security/androidPlayIsolatedWorkspace.test.ts",
+          "status": "passed",
+          "passed": 54,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "name": "tests/security/androidPlayIsolatedWorkspaceProcess.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        }
+      ]
+    }
+  ],
+  "newTestAttemptNotes": {
+    "initial": "30 development tests passed before expanded cases/final metadata and parent contract.",
+    "second": "32 passed /13 failed due fixture lacking newly required candidate parent; process suite ran zero tests due missing NODE_ENV in typed child env. Superseded.",
+    "third": "53 passed before additional exact raw commit/tree integrity guard; superseded, not final.",
+    "integrityFocused": "2 passed/1 failed/51 skipped. Test incorrectly expected root tree corruption to keep Git status clean; installed Git already rejects bad root tree. Fixed root test to assert engine GIT_REJECTED while commit/subtree still assert explicit SOURCE_HASH_MISMATCH.",
+    "final": "Previous56 PASS run is superseded because Jest parent TEMP/cache environment was not recorded; original-cache before/after was not measured.",
+    "injectedFaults": "Corruption/pathswap/source-drift fixtures intentionally modify their own fresh synthetic state. Before/after preservation snapshots in those cases compare engine activity after injection, explicitly labeled. Normal source copy/race/kill compare complete original source+Git files before/after engine activity.",
+    "controlledFinal": [
+      "Only controlled-final is accepted in this manifest. Prior raw attempts, including previous 56 PASS final, remain preserved and are superseded.",
+      "This execution clears the Jest parent environment before starting Node and passes only recorded safe variables, fresh TEMP/TMP, and explicit fresh --cacheDirectory with --no-cache.",
+      "Previous final Jest parent TEMP/TMP/cache environment was not recorded. This additional execution does not retroactively prove preservation of any earlier original cache.",
+      "No existing original cache was explored or modified for this controlled rerun. Test code and engine source were unchanged.",
+      "Fault cases intentionally mutate new fixtures before before/after comparison. Unchanged snapshots prove engine behavior after the injected fault, not an untouched fixture across setup.",
+      "Actual two-process race has one winner and one loser. Actual mid-copy SIGKILL preserves incomplete output and rejects reuse. These are synthetic source isolation tests, not dependency/native build proof."
+    ]
+  },
+  "sourceHashesUnchangedThroughFinalRun": true,
+  "sourceBefore": {
+    "path": "artifacts/task-013-controlled-20261031-01/source-before.json",
+    "sha256": "6c5fc5bdf871fa5c0ca2e020d81078f5081b22d4b06ffbe0c9051d01e866ff98",
+    "files": {
+      "scripts/androidPlayIsolatedWorkspace.cjs": "d6e01e6c929f8a942161cc2c331f7e3d6d6086616f4d5541cfd602868c8d8a5e",
+      "scripts/androidPlayPreflight.cjs": "aa34a892e615fa50c8e0c262a9931cf8433e9062e102bd75cebe5f88524f52d9",
+      "tests/helpers/task013WorkspaceFixture.ts": "705bb5d6436b02f295b9e5f015c53cc9180da5969bce76ac73758162e4ef6b7c",
+      "tests/helpers/task013WorkspaceWorker.cjs": "0516447945be9748b8330a27c8930fc82f1a102298dd910967ab9d36299a06bc",
+      "tests/security/androidPlayIsolatedWorkspace.test.ts": "71c085bd9018b1c620dc77b348a96fd6ffb38cdaa7ce15b7e1fa4ca8614f319e",
+      "tests/security/androidPlayIsolatedWorkspaceProcess.test.ts": "770927140e97df90be8f591200cce31432f5df3e1b45d4e51eccf6f6618ed2f0"
+    }
+  },
+  "sourceAfter": {
+    "scripts/androidPlayIsolatedWorkspace.cjs": "d6e01e6c929f8a942161cc2c331f7e3d6d6086616f4d5541cfd602868c8d8a5e",
+    "scripts/androidPlayPreflight.cjs": "aa34a892e615fa50c8e0c262a9931cf8433e9062e102bd75cebe5f88524f52d9",
+    "tests/helpers/task013WorkspaceFixture.ts": "705bb5d6436b02f295b9e5f015c53cc9180da5969bce76ac73758162e4ef6b7c",
+    "tests/helpers/task013WorkspaceWorker.cjs": "0516447945be9748b8330a27c8930fc82f1a102298dd910967ab9d36299a06bc",
+    "tests/security/androidPlayIsolatedWorkspace.test.ts": "71c085bd9018b1c620dc77b348a96fd6ffb38cdaa7ce15b7e1fa4ca8614f319e",
+    "tests/security/androidPlayIsolatedWorkspaceProcess.test.ts": "770927140e97df90be8f591200cce31432f5df3e1b45d4e51eccf6f6618ed2f0"
+  },
+  "staticChecks": {
+    "initial": {
+      "checks": [
+        {
+          "label": "typecheck",
+          "command": "& npx.cmd --no-install tsc --noEmit",
+          "exitCode": 1,
+          "errorCode": null,
+          "log": "artifacts/task-013-validation-sh6uQE/typecheck.log",
+          "sha256": "1087355965642b6b443dfab6c5d71f47ce23e0290f6bd99cea690629f604fac2"
+        },
+        {
+          "label": "workspace",
+          "command": "& npm.cmd run workspace:check",
+          "exitCode": 1,
+          "errorCode": null,
+          "log": "artifacts/task-013-validation-sh6uQE/workspace.log",
+          "sha256": "1087355965642b6b443dfab6c5d71f47ce23e0290f6bd99cea690629f604fac2"
+        }
+      ],
+      "npmCache": "task-local new directory",
+      "externalNpmConfig": "disabled"
+    },
+    "initialFailureReason": "npm userconfig and globalconfig both pointed to NUL; npm rejected duplicate loading before compiler or workspace script. Replaced with two distinct newly created empty task-local configs.",
+    "final": {
+      "checks": [
+        {
+          "label": "typecheck",
+          "command": "& npx.cmd --no-install tsc --noEmit",
+          "exitCode": 0,
+          "errorCode": null,
+          "log": "artifacts/task-013-validation-sh6uQE/typecheck-final.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "label": "workspace",
+          "command": "& npm.cmd run workspace:check",
+          "exitCode": 0,
+          "errorCode": null,
+          "log": "artifacts/task-013-validation-sh6uQE/workspace-final.log",
+          "sha256": "fb79655d2a7c74fb8a5ac8dabcb58e8348b932a462900557589b747438ffe897"
+        }
+      ],
+      "npmCache": "task-local new directory",
+      "externalNpmConfig": "disabled"
+    },
+    "finalRaw": {
+      "path": "artifacts/task-013-validation-sh6uQE/static-checks-final.json",
+      "sha256": "97eea64286d680aa37c7b2db45553beb4d26c6f47f77b581dfa00d93818eb054"
+    },
+    "syntax": {
+      "command": "node --check scripts/androidPlayIsolatedWorkspace.cjs",
+      "exitCode": 0
+    },
+    "whitespace": {
+      "command": "git diff --cached --check (implementation commit)",
+      "exitCode": 0
+    }
+  },
+  "cacheIsolation": "Existing23 regression files explicitly use new TASK-013 Jest cache and TEMP/TMP; final npm checks use new task-local cache and distinct empty configs. Earlier new2-file Jest attempts used --no-cache but parent TEMP/cache environment was not recorded; only fixture child TEMP/TMP isolation is proven for those attempts. Original existing-cache before/after state was not measured and is not claimed unchanged. Latest accepted controlled-final explicitly clears parent environment before Node, uses new TEMP/TMP and --no-cache --cacheDirectory in task-013-controlled-20261031-01. This is not retroactive evidence for earlier cache preservation.",
+  "actualBuildVerifyConfigInvocations": 0,
+  "actualNativeBuilds": 0,
+  "actualExternalSecretAccess": 0,
+  "notRun": [
+    "Full npm test suite",
+    "Network Expo doctor/dependency installation",
+    "Gradle/devLocal/release tasks",
+    "Build/VerifyConfig invocation; AST-only existing deny-gate test was rerun"
+  ],
+  "SIGNED_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false,
+  "previousNewTestManifest": {
+    "path": "artifacts/task-013-new-final-manifest.json",
+    "sha256": "f4d9507ecb8ea0a9c058f66e7367113dac8156d2702aeb4c1f95a51ca7878788"
+  },
+  "controlledFinalExecution": {
+    "rawEvidence": [
+      {
+        "path": "artifacts/task-013-controlled-20261031-01/run-controlled.ps1",
+        "sha256": "3a32fdbd20b7e4373b364fe32ed806a5da2ed2a8eb1ea420d073da798a4e8d10"
+      },
+      {
+        "path": "artifacts/task-013-controlled-20261031-01/collect-controlled.cjs",
+        "sha256": "3f6e0b02b37f2b1e59db94c064dd09beaa142b4a9b482edea906bafcb0ab5870"
+      },
+      {
+        "path": "artifacts/task-013-controlled-20261031-01/launch.json",
+        "sha256": "a6412f0ba9a7a56e3659d056645586bf204fb02816e0b9b5c9eabe121592472f"
+      },
+      {
+        "path": "artifacts/task-013-controlled-20261031-01/completion.json",
+        "sha256": "7805c817871aee7fc47fcab1a86131f43441e0d78ea640ac66a97c0864a4f84d"
+      },
+      {
+        "path": "artifacts/task-013-controlled-20261031-01/source-before.json",
+        "sha256": "6c5fc5bdf871fa5c0ca2e020d81078f5081b22d4b06ffbe0c9051d01e866ff98"
+      },
+      {
+        "path": "artifacts/task-013-controlled-20261031-01/source-after.json",
+        "sha256": "6c5fc5bdf871fa5c0ca2e020d81078f5081b22d4b06ffbe0c9051d01e866ff98"
+      },
+      {
+        "path": "artifacts/task-013-controlled-20261031-01/stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "artifacts/task-013-controlled-20261031-01/stderr.log",
+        "sha256": "95ccd6cffef50fa56c03177c118aed5aa152e8bf02ea7ac481c04e1d2101b52d"
+      }
+    ],
+    "command": [
+      "node",
+      "<repo>\\node_modules\\jest\\bin\\jest.js",
+      "--no-cache",
+      "--cacheDirectory=<repo>\\artifacts\\task-013-controlled-20261031-01\\jest-cache",
+      "--runInBand",
+      "--runTestsByPath",
+      "tests/security/androidPlayIsolatedWorkspace.test.ts",
+      "tests/security/androidPlayIsolatedWorkspaceProcess.test.ts",
+      "--testTimeout=60000",
+      "--json",
+      "--outputFile=<repo>\\artifacts\\task-013-new-controlled-final.json"
+    ],
+    "cwd": "<repo>",
+    "environmentClearedBeforeNodeStart": true,
+    "environmentNames": [
+      "NODE_ENV",
+      "PATH",
+      "PATHEXT",
+      "SystemRoot",
+      "TEMP",
+      "TMP",
+      "WINDIR"
+    ],
+    "pathAllowlist": "Node executable directory, trusted installed Git directory, Windows system directories only",
+    "cacheDirectory": "<repo>\\artifacts\\task-013-controlled-20261031-01\\jest-cache",
+    "temporaryDirectory": "<repo>\\artifacts\\task-013-controlled-20261031-01\\temp",
+    "exitCode": 0,
+    "sourceHashesUnchanged": true,
+    "previousRunLimitation": "Previous final Jest parent TEMP/TMP/cache environment was not recorded; this run does not retroactively prove prior cache preservation."
+  }
+}
