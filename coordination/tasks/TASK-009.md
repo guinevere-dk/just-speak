@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-31 (Asia/Seoul)
-- **상태: READY**
+- **상태: PASS (읽기 전용 메타데이터·출시 증거 감사 한정)**
 - Codex 권장 모델: **GPT-6 Astra / High**. 실제 배포나 고위험 운영 변경이 필요하다고 판단되면 실행하지 말고 별도 승인/Ultra 검토 항목으로 보고.
 - 대상: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 시작 기준: TASK-008 ChatGPT 제한적 PASS 검토 커밋 `c2d7ac40a066c09097691196620b0b470dc76cbd` (이후 CURRENT READY 커밋은 정상).
@@ -56,3 +56,14 @@ TASK-001~008은 구매 복구·AI 정산·유료 삭제·합성 복구·배포 J
 
 ## ChatGPT 검토
 미검토. 실제 CURRENT/작업 diff, 제공자 메타데이터 provenance, 문서에 기재한 확인 경계/NO-GO 상태, 프라이버시 준수와 사용자 추가 승인 필요 항목을 확인한 뒤 PASS 또는 REWORK 결정.
+
+
+## ChatGPT 최종 검토 — 2026-10-31
+
+- **판정: PASS — Play Console의 기존 연결 읽기 전용 상태 확인·로컬 소스/계약 대조·출시 P0 의사결정 패키지 작성에 한함**. Render 접근은 Codex에게 `BLOCKED_ACCESS`였으며, ChatGPT가 확인된 기존 workspace에서 **별도 읽기 전용 서비스/배포 메타데이터를 재검증**해 해소한 범위만 포함한다. `PRODUCTION_GO=false`.
+- Codex 문서 구현 커밋 `3442f4d9fcfa75802a85f1ba1a8325e562940d4f`, 결과보고 커밋 `8f372bfeebc954ecc1f3d02b9fd49572f1cafe0d`. 변경 범위는 TASK-009 LIVE-OBSERVATIONS/RELEASE-DECISIONS/RESULT 및 CURRENT, 앱/서버 실행 코드 변경 없음. `workspace:check`/TypeScript PASS는 Codex 실행 보고이며 검토자가 동일 로컬 PC에서 재실행한 것은 아님.
+- Play 현장 조회 출처: 기존 Chrome 인증 화면, 2026-10-31 KST 10:48~10:57 Codex 관찰 보고. Alpha **87 테스터 제공**, 86 비활성, 67개 AAB 목록 최고 versionCode **87**, 신규 88 충돌 관찰 없음(업로드 직전 재확인 필수). `verory_coaching_5/15/30` 한국 활성 일반 `buy` 단일 수량·₩2,900/₩6,900/₩11,900 확인, 구독 `monthly-33` 비활성. **ChatGPT가 Play 콘솔 원본/스크린샷을 직접 독립 검수한 것은 아니며** Codex가 기록한 화면별 시각·제공자 경로를 대조한 범위.
+- **신규 P0**: Play Console의 2026-10-31 결제 계정 긴급 경고가 존재한다는 보고는 확인했지만 원인·판매/정산 영향 미확인. 계정 소유자만 안전한 범위에서 사유를 확인해야 하며 금융/신원 자료를 채팅·Git에 공유하거나 이번 검토를 해결 승인으로 간주하면 안 됨.
+- **Render 보완 확인**: ChatGPT의 별도 `coordination/reports/TASK-009-RENDER-REVIEW.md`에 직접 MCP 메타데이터 기록. 기존 확인된 workspace `tea-dapqba8473hc73bt7u30`, 올바른 service `srv-db9j7ndg1s2s738ts8mg`/`just-speak-account-verification` 일치, 현재 latest `dep-dbfu8uh42hec73d11e2g` **live**, 배포 commit **`4e1b54c6ebf53bd7ef6f347be3e65441c829563e`**. `autoDeploy=off`, persistent disk 구성/인스턴스1·readiness 경로만 확인. 실제 Node 프로세스 패치 버전·health HTTP 응답·DB/백업/키·secret·운영 설정 값/로그는 **NOT_VERIFIED**, 조작 없음. 이 배포 commit은 TASK-001~003 신규 안전 코드 이전이므로 운영에 최신 구매 복구/AI 정산/삭제 실행기가 탑재됐다고 선언 불가.
+- **남은 GO/NO-GO**: Render 신규 아티팩트 전방 schema/migration·exclusive writer drain/별도 외부 백업·키/운영 rollback, 실제 Play 구매/RTDN·AI/실기기, Firebase/서명 ARM64 AAB, 고지/법률 시행일·미성년 제한·유료 삭제/소비자 대응, 결제 계정 경고, P1 최신 AI 단가 및 운영 대응자. 담당 승인/순서는 RELEASE-DECISIONS에 남김. **TASK-009 PASS ≠ 실제 서비스 출시 GO**.
+- **다음 TASK-010**: 현재 Render Live 배포 `4e1b54c...`와 TASK-001~003 이후 소스가 만든 신규 계정 검증 서버 후보의 **오프라인 전방 migration 및 배포 전환 안전성 검증**. 실제 Render/Play 변경, 운영 DB/비밀/결제 고객 자료 접근·서명/배포는 별도 명시 승인 전 금지.
