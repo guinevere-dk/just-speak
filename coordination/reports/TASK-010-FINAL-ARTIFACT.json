@@ -1,0 +1,24 @@
+{
+  "task": "TASK-010",
+  "productionGo": false,
+  "observedAt": "2026-10-31T02:30:23.906Z",
+  "implementationCommit": "74321c9f6a8f3121085f606e35899ea8c382b645",
+  "baselineArtifactId": "171b1f7c3b774ddb56698edef54b052aabf501c6fad6f22cef7e7c19cae246d2",
+  "finalArtifactId": "0b7709c6a77138081c3b1c488a29c5f8361dffaeaf4ac780d774a405d0068f1b",
+  "sourceRevision": "74321c9f6a8f3121085f606e35899ea8c382b645",
+  "directory": "dist/account-verification/0b7709c6a77138081c3b1c488a29c5f8361dffaeaf4ac780d774a405d0068f1b",
+  "payloadFiles": 159,
+  "sourceFiles": 160,
+  "payloadHashesEqualToTestedBaseline": true,
+  "sourceHashesEqualToTestedBaseline": true,
+  "allSourceAndPayloadHashesVerified": true,
+  "runtime": {
+    "status": "artifact_runtime_ok",
+    "node": "24.15.0",
+    "sourceRevision": "74321c9f6a8f3121085f606e35899ea8c382b645"
+  },
+  "platform": "win32",
+  "arch": "x64",
+  "behavioralTests": "Baseline 171b1f7c tested; final payload and source byte hashes identical. No redundant behavioral rerun.",
+  "targetLinuxNode24_22_1": "NOT_VERIFIED"
+}
