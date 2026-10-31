@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-31 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **REWORK**
 - **권장 Codex 모델: GPT-6 Astra / Ultra**. Windows·Gradle/RN/Expo·Kotlin/AGP/CMake의 고정 출력과 기존 데이터 보호를 동시에 만족시켜야 하므로 Ultra 권장.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 선행: TASK-012 ChatGPT의 **정적 Preflight·signing 차단 범위 PASS** 기록 커밋 `c01cf6046538c3ba278960e0b4e8296ca2829f33` (이후 CURRENT READY 커밋 정상).
@@ -50,4 +50,35 @@ TASK-012에서 `scripts/androidPlayPreflight.cjs`와 기존 PowerShell wrapper�
 실제 signed AAB·release variant 빌드·서명 설정 테스트를 위한 **키/DPAPI/Firebase 파일 읽기**, 기존 `Build`/`VerifyConfig` gate 해제, Play 업로드/게시·상품/테스터/수익 설정 수정, Render/Firebase/Cloudflare/OpenAI 운영 변경, 실제 고객 DB·계정/음성/구매/RTDN/유료 AI/삭제, 기존 Gradle/RN/Android output/cache/아카이브/개인 파일 삭제·수정/이동, SDK/npm 네트워크 설치, 유료 리소스, force push/파괴적 Git 금지.
 
 ## ChatGPT 검토
-미검토. **기존 wrapper 서명 차단 유지**, 복제본 안에서 실제 고정 RN/CMake/캐시까지 격리했는지/부분 proof를 실제 proof로 포장하지 않았는지, 동시 root·중단/재개·source hash/원본 보존, 실제 secret 접근0/운영 NO-GO를 독립 검토하여 PASS 또는 REWORK 판정.
+2026-10-31 REWORK 판정. 아래 실저장소 Source-only 준비·Git 정상 설정 정밀 검사 보완 후 다시 REVIEW 제출. **기존 wrapper 서명 차단 유지**, 복제본 안에서 실제 고정 RN/CMake/캐시까지 격리했는지/부분 proof를 실제 proof로 포장하지 않았는지, 동시 root·중단/재개·source hash/원본 보존, 실제 secret 접근0/운영 NO-GO를 독립 검토하여 PASS 또는 REWORK 판정.
+
+
+## ChatGPT 검토 — REWORK (2026-10-31)
+
+- **판정: REWORK**, TASK-013 전체 PASS 아님. 1차 구현 전체 `b21d1fef9e3467fbabfe09c1ad5c6fbe3e8b3c82`, 보고 `88a190c7e48a434470b8bcfbfd6000f01b2cab51`.
+- 확인된 **부분 성과**: `scripts/androidPlayIsolatedWorkspace.cjs`의 일회용 root 원자 `mkdir`, 배타 파일 생성/lease, 새 작은 합성 저장소에서 Git object→물리 source 복제, SIGKILL 중단·동시 프로세스 경쟁/링크·해시/경로·재사용 거부의 부정 시험. 25 고유 파일/458 PASS, 0 FAIL/0 SKIP은 `TASK-013-TESTS.json` 마지막 accepted file 집계와 일치. 기존 `buildAndroidPlayBundle.ps1`의 서명 Build/VerifyConfig 무조건 차단 유지, 운영/실키/실결제/Play 변경 없음.
+- **REWORK 사유**: 이 지시서 B의 핵심인 **현재 실제 저장소의 source-only 안전 복제**가 0개 수행됐다. Git `extensions.worktreeconfig` *키 이름*만으로 `PLAY_ISOLATION_GIT_REJECTED`돼 preflight/claim/실물 source map에 도달하지 못했다. `extensions.worktreeConfig`는 Git이 지원하는 일반적인 per-worktree config 기능일 수 있으며, 그 존재만으로 현재 저장소가 worktree/위험 저장소라는 증거는 아니다(공식 git-worktree/git-config 문서). 따라서 과도한 false-positive를 정밀하게 검증하는 작업 없이 합성만 PASS로 처리할 수 없다. **설정 변경이나 검사 무조건 제거는 금지**.
+- 독립 dependency/offline Gradle/native/OS write confinement 미증명은 당장 실제 signed 빌드를 재개하지 않는 타당한 NO-GO 근거다. 재작업에서 전체 native/의존성 복제를 강행하지 않는다. **우선 지원 가능한 정상 Git 구성에서 source-only 실물 준비가 실제로 완료되는지 증명**한다.
+
+### 필수 보완 R1 — 안전한 `extensions.worktreeConfig` 판별
+1. `gitReader.assertMetadata`는 `.git`이 **실제 물리 디렉터리**이고, `--git-dir`/`--git-common-dir` 및 Git object/HEAD/worktree 출처가 허용된 canonical repository로 일치하며 외부 alternate/gitdir pointer/linked worktree/partial clone/lazy fetch가 없음을 검증한 상태에서만 정확히 `extensions.worktreeConfig`의 정상 값 허용을 고려한다.
+2. per-worktree 설정 파일이 없는 정상 `extensions.worktreeConfig=true`와 파일이 존재하는 경우를 **별도 분기**한다. 파일이 존재하면 출처·파일종류·링크/경로 정규화·최소 허용 키(값이 안전성에 영향을 미치는 키에 한해 제한 조회)를 검사한다. `include`, `includeIf`, `filter`, `core.worktree` 외부 리디렉션, `core.bare=true`, `core.sparseCheckout`/sparse index, fsmonitor/외부 hook, credential/helper 실행, config.worktree symlink·hardlink·외부 경로·원격 promisor·partial clone은 fail-closed. `extensions.worktreeConfig`만 존재한다고 모든 config.worktree 값을 자동 신뢰하지 않는다.
+3. **기존 Git 구성값을 편집·삭제·변경하지 말 것.** Git config 전체 출력, 원문/비밀·사용자 프로필/계정·외부 포함 파일을 보고서/로그/채팅에 기록하지 않는다. 검증에 필요하면 허용 키 이름과 안전 판단에 꼭 필요한 선택 값만 읽고 결과는 익명 상태코드·digest로 남긴다. 지원하지 못하는 실제 구성이라면 정확히 어떤 규칙이 막는지 비식별 상태코드로 보고하되 설정 삭제를 사용자에게 요구하지 않는다.
+4. `TASK-012`의 독립 read-only `androidPlayPreflight.cjs` 계약(HEAD/branch/dirty/index/비밀 거부)을 유지하고 두 검사 사이의 config/path drift를 재확인. 단순 예외 문자열 삭제/테스트 mock pass로만 증거를 대체하지 말 것.
+
+### 필수 보완 R2 — 정상·악성 Git 구성 실테스트
+- 새 합성 Git repo에 `extensions.worktreeConfig=true`를 설정한 뒤 (a) config.worktree 없음, (b) 안전한 로컬 config.worktree만 있는 경우의 `prepareWorkspace` source copy 성공을 **실제 Git 프로세스+원자 디렉터리**로 검증.
+- (c) config.worktree 내 `include`/`includeIf`/filter·외부 worktree·sparse·fsmonitor·partialclone/remote promisor/linked-worktree pointer·config.worktree symlink/hardlink·깜빡이는 config 교체 등 대표 위협별 fail-closed negative. 불합격 사유는 외부 사용자 값/위치를 내보내지 않고 분류한다.
+- 동일 root의 실제 자식 2프로세스 경쟁1승1패, 중간 SIGKILL/부분 파일 보존/재사용 거부, Git blob 해시·file mode/count·원본 git/소스 보존 테스트를 계속 유지. 완료 marker를 `SOURCE_COPY_COMPLETE_ONLY`로만 표시하고 `workspacePrepared=false`/`buildAllowed=false` 고정.
+
+### 필수 보완 R3 — 실제 기준 repo source-only 검증 (정상 Git 구성일 때만)
+- 기존 source·`.git`·`node_modules`·Android outputs·QA/기존 candidate·서명 원본/캐시를 건드리지 않는 **최소 환경 신뢰 런처**, **새 고유 candidate token**과 각 단계의 새 temp/cache 경로. read-only `workspace:check`/HEAD/기준 branch를 확인하고 **제한된 대상 tracked 공개 소스·index 상태의 사전/사후 hash/mtime·상태**를 기록하여 실제 신규 candidate의 source copy가 완료됐는지 대조. 무관한 원본 캐시/개인 파일 내용 스캔 금지.
+- 기존 `.local-beta/play-candidates` 컨테이너가 없으면 그 신규 생성 여부도 before/after evidence에 정확히 기록한다. 후보 생성 전 Git 경계 불합격이면 candidate claim0/source copy0이라고 명시하고 생성0 아닌 전체 파일시스템 변경0이라고 주장하지 말 것.
+- 실제 정상 구성에 대해 성공 시 source file 수/bytes/hash-map과 marker의 출처·원본 불변 근거를 제공. 임계값·filecount/용량·런처/ACL 때문에 차단되면 도구 범위 문제인지 실제 위협인지 구분해서 exact blocker를 기록. 절대로 강제 한도 해제, 암묵 config 변경, 기존 root 재사용, 파일 삭제/원본 복제로 우회하지 말 것.
+- 의존성·Gradle closure/외부 SDK 쓰기 격리가 여전히 미증명이라면 실제 source-only 준비 성공 후에도 `DEPENDENCY_ISOLATION=BLOCKED`, `DEBUG_NATIVE_IN_CLONE=NOT_EXECUTED`, `RELEASE_ARM64_SIGNING=NOT_EXECUTED`, `SIGNED_AAB=false`, `PLAY_UPLOAD=false`, `PRODUCTION_GO=false` 유지. 미입증 native/devLocal/Play Release task는 실행하지 않는다.
+
+### 필수 보완 R4 — 증거, 회귀 및 인계
+- 기존 458개 검사 및 R1~R3 focused 테스트를 실제 변경 코드 기준 재실행하고, `npm run workspace:check`, `npx --no-install tsc --noEmit`, `node --check`, `git diff --check`를 정확히 보고. Windows 프로세스 오류/실패를 중간 성공으로 가산하지 않고 고유 파일별 최신 통과로 교체.
+- `coordination/reports/TASK-013-RESULT.md`, `TASK-013-ISOLATION-DESIGN.md`, `TASK-013-ISOLATION-EVIDENCE.json`, `TASK-013-TESTS.json`에 1차 결과를 보존하고 **REWORK 보완 섹션**을 추가하여 정상 config의 조건/새 부정 케이스, 실제 source 작업 결과, 새로운 output 경로/원본 보호, 미완료 dependency/native 증거를 명확히 분리. 실제 사용자 계정/비밀·구체적인 config 값·프로필 환경/원본 개인정보는 기록 금지.
+- 구현/테스트 커밋 → 결과보고 + CURRENT **REVIEW** 별도 커밋, 원격 일반 push/SHA 검증. Codex는 최종 PASS를 선언하지 않는다. ChatGPT가 실 repo source-only 증거를 재검토한 뒤 TASK-013 PASS 또는 추가 REWORK를 결정한다. 다음 TASK-014는 **지금 시작하지 않는다**.
+- **운영/보안 금지** 유지: 서명키·DPAPI·Firebase 실파일/자격 조회, Gradle/Play Release/signed AAB 실행·Play 업로드, Render/Cloudflare/Firebase/OpenAI 운영 변경, 고객/개인 파일·DB/녹음, 외부 의존성 설치·구매, 재설치/삭제/강제 git 명령, 원본 node_modules/Gradle/SDK/AVD 변경을 금지한다.
