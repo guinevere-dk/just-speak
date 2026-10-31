@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-31 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **PASS (정적 Preflight·signing 실행 차단 한정)**
 - **권장 Codex 모델: GPT-6 Astra / Ultra** — PowerShell 서명 wrapper, Gradle 출력 경계·인증 flag·Firebase 입력·바이너리 신원 검증 등 출시 보안 관련 작업. 필요없는 광범위 변경은 금지.
 - 저장소: `guinevere-dk/just-speak`; 기준 브랜치: `codex/isolated-learning-transfer`.
 - 선행 TASK-011 제한적 PASS 검토 커밋: `209f2cc20c0a0a751f4898c8b19623b993b24cc6` (이후 CURRENT 갱신 커밋 정상).
@@ -50,3 +50,14 @@ P0 Play 결제 계정 긴급 경고는 계정 소유자의 원인/판매 영향 
 
 ## ChatGPT 검토
 미검토. 실제 immutable output/signed Build 금지·Preflight의 secret 비접근·표면/문구/Android 기존 wrapper 계약 불변·부정 테스트/출력 collision 및 생산 NO-GO를 확인한 뒤 PASS/REWORK 판정.
+
+
+## ChatGPT 최종 검토 — 2026-10-31
+
+- **판정: PASS (정적 Play 사전검사·비밀 비접근·기존 signing Build/VerifyConfig 안전 차단과 synthetic output collision 검증에 한함)**. **`BLOCKED_NATIVE_ISOLATION` / `NO_GO_SIGNING_WRAPPER` / `SIGNED_AAB=false` / `PLAY_UPLOAD=false` / `PRODUCTION_GO=false` 유지**. TASK-012 완료는 실제 빌드 안전성, 버전88 사용 가능, Firebase/키 승인, ARM64 signed AAB 또는 Play/운영 GO가 아니다.
+- 검토 구현 커밋 `985af2233937e3fd168924100015a8a0e3ae8263`; 보고 커밋 `eff025714ad3d3e3efc213a104f1a1c4fb1d5caa`. 코드 변경: `scripts/buildAndroidPlayBundle.ps1` 및 `scripts/androidPlayPreflight.cjs`, 보안/프로세스 테스트. Android/Gradle/Firebase 설정, 앱·서버 실행 소스/결제·정책·버전/의존성/운영은 변경 없음.
+- **직접 코드 검토**: PowerShell wrapper의 parameter binding 뒤 `$Mode -ne 'Preflight'`는 기존 credential path/default 해석·hash·DPAPI·로그·Gradle 실행문 앞에서 무조건 exit1. Preflight도 별도 Node 검증으로 넘긴 후 exit하므로 legacy build body로 fallthrough하지 않는다. 이전 signing/hash/certificate/manifest 검증 본문은 보존되어 있지만 **실행되지 않았다**. Node `androidPlayPreflight.cjs`는 source HEAD/branch/clean index, 알려진 Git 설정 주입/숨김 index flag, 1.1.9(88)/com.justspeak.app, internalPlayRelease+5개 필수 auth/AI/billing flags, 단일 ARM64, Git 제외 고유 신규 후보 root, 경로/link/기존 파일 충돌·환경변수 이름 검증을 수행. 모든 성공에도 `buildAllowed:false`, `reserved:false`, `routingApplied:false`, `NO_GO_SIGNING_WRAPPER`을 반환하며 외부 secrets를 인자로 받지 않음. trust boundary는 설치된 PowerShell/Node/Git 및 local metadata이며 악의적 실행파일·동시 교체 보호/실제 원자 예약은 아님.
+- **기술적 blocker를 숨기지 않음**: RN settings fixed `android/build/generated/autolinking`, node_modules native codegen/CMake 기존 build 경로, Gradle library/includes/Metro/cache, Firebase generator의 `android/.../build/.../generated/res` 경로 제약. app Gradle output만 다른 위치로 옮기거나 완성 AAB를 복사하는 방식은 안전한 native isolation이 아님. 해당 라우팅/예약·전체 빌드/서명/키·Firebase 실검증 미구현이므로 실제 Build를 차단한 것 자체를 이번 범위에서 PASS로 판정한다. 외부 OS에서 직접 Gradle 호출까지 OS 차단됐다고 주장하지 않는다.
+- **테스트 집계 독립 확인**: `TASK-012-TESTS.json`의 `finalSuites` 23 **고유 파일, 402 PASS/0 FAIL/0 SKIP**을 사례별 재계산. 기존20/246, wrapper AST1/5, 신규2/151(단위138+실제 PowerShell/Git 합성13). 중간 실패/미완료 실행 28개 이력은 최종 집계로 대체했고 가산 안 함. 합성 보존 sentinel hash/mtime과 런처 환경·비밀 비접근 부정 테스트가 기록됨. TypeScript/workspace/node syntax/PowerShell AST/diff-check PASS는 Codex의 로컬 실행 증거; ChatGPT가 실제 키·Gradle·원본 Windows PC에서 재실행하거나 실서명 검증한 것은 아니다.
+- **운영 P0 지속**: Play 결제 계정 긴급 경고 원인/판매 영향 미확인, 개정 개인정보 방침 실제 시행일·기존87 고지/청소년·유료 탈퇴 및 법적 보존 승인, Firebase 입력 및 upload signing 외부 키의 승인된 경로/ARM64 signed AAB, 업로드 직전 88 현황, 실제 결제·RTDN·AI/환불 E2E, Render 목표 Linux Node24.22.1/전역 writer fence/독립 백업·동일 키·외부 삭제/결제 watermark·격리 실복구. 최신 서버 로컬 코드/합성 PASS를 현재 Live 배포로 취급하지 않음.
+- **다음 TASK-013**: 비밀/서명 없이 **출력 격리 가능한 폐쇄형 별도 Android 빌드 작업공간/고정 RN codegen 경계**를 검증하고, 원자 예약/기존 자료 불변/Gradle·캐시·native staging 경로를 구체적으로 막는다. 여전히 signed Build/VerifyConfig·실제 Firebase/키·AAB 및 Play 업로드·운영 변경 금지. 실행 경로가 증명되지 않으면 정확한 blocker와 fail-closed 상태를 유지하라.
