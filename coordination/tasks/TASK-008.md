@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 작성일: 2026-10-31 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **PASS (devLocal 합성 네이티브 QA 한정)**
 - 권장 Codex 모델: **GPT-6 Astra / High**. 비생산 UI 확인 중심. 구매/인증 보안 경계의 실제 소스 구조를 바꿔야 하면 임의 진행하지 않고 Ultra 필요 근거를 보고.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 기준: TASK-007 ChatGPT 로컬 PASS 검토 커밋 `14656537928f6b5dd62398b2d60fdabbc50d8407` (이후 CURRENT READY 갱신 커밋은 정상).
@@ -49,3 +49,15 @@ Play `com.justspeak.app` signed AAB/업로드/Alpha 상태 변경, Render/Fireba
 
 ## ChatGPT 검토
 미검토. 다음 완료 보고 뒤 변경된 생산 진입경계·실제 로컬 native 캡처·테스트·데이터 비변경을 엄격히 대조하고 PASS/REWORK 결정. 그다음 단계부터 실제 Play AAB와 운영/법률 증거는 **별도 사용자 승인·현장 실행 게이트**로 전환해야 하며 합성 UI만으로 이를 대신하지 않는다.
+
+
+## ChatGPT 최종 검토 — 2026-10-31
+
+- **판정: PASS (격리 devLocal UI-only 합성 프리뷰 및 실제 Android 표시 검증에 한함)**. `PRODUCTION_GO=false` 유지. 실제 인증·Play 판매/환불·RTDN·AI 사용·동의 저장·계정 탈퇴·운영 데이터 및 Play signed AAB 승인이 아님.
+- 검토 구현 커밋: `9416a7809fe5370992db8a230a980eb6c395de39`. 보고 커밋: `ac731cccecbb9d6480a1da1c440c6b96220e6569`.
+- **코드 경계**: 기존 `LocalDevelopmentApp`의 `__DEV__` + native isDebugBuild + localFastDevelopmentEnabled + guest session + 명시적 버튼 뒤에서만 동적 dev-only preview 로딩. `index.local.ts` 경로와 `src/dev/SyntheticAccountPreview.tsx`·`syntheticPresentation.ts`에만 새 UI 분기. production `index.ts` 진입점/import graph, 계정/결제/AI/서버·네이티브 production flags는 무변경. 기본 syntheticExperience의 offers=[], purchaseReady=false, remote principal/token 없음; connect/loadBilling/reviewCreditPurchase/purchaseCreditPack/requestDeletion/restore/refresh 호출은 `QA_SYNTHETIC_ACTION_BLOCKED`. `sealSyntheticTree`가 외부 링크·POST·결제/AI 확인·연령 저장 등 onPress를 disabled/blocked로 치환하고 렌더된 실제 컴포넌트의 일부 읽기·닫기만 허용. 테스트에서 재사용/연타/포착된 핸들러/닫기·재진입·미리보기 시작 gate를 검증. 이 봉인 방식은 dev-only React element tree와 현 컴포넌트 shape에 한정하므로 UI event 변경 시 재검토.
+- **Android 근거**: 신규 `Task008Isolated` API36 x86_64 AVD에 `com.justspeak.app.dev` / `1.1.9.local-dev(88)` debug APK 최초 설치. APK 56,073,720 bytes, SHA256 `7cc2df4b670493ce71fad64b6cd04bc532c32cf2aa40602a7004ca8c226ee0c5`; native Firebase/auth/billing/AI flags 모두 OFF. Metro 로컬 번들 해시는 별도 증거. 320/360/600dp·fontScale1.8의 10개 상태×3폭/30 조합 시각검사, 게스트 SQLite 및 합성 음원 재시작 전후 해시 불변, 기존 AVD/개인 기기·Play 자료 미접근은 결과와 NATIVE/VISUAL QA 문서의 **검증 보고**를 대조.
+- **독립 시각 확인**: `coordination/reports/evidence/TASK-008/`의 실제 네이티브 PNG 6장을 GitHub에서 base64 이미지로 불러 시각 검토. 합성 라벨, 5/15/30 가격 2,900/6,900/11,900원, 불명 잔액 `—`/오류, 환불 부채4, 연령/보호자 안내, 계정 삭제 요청 안내 및 버튼 차단, AI 확인 비활성 상태를 확인. 6장 이외 원본은 로컬 Git 제외 hash 목록으로만 확인했으므로 300여 장을 독립 픽셀 재검수했다고 주장하지 않음. 긴 스크롤 전체 본문/Back·터치 경계는 Codex의 기록·UIAutomator 근거로 한정.
+- **검증 증거**: `TASK-008-TESTS.json`의 고유 256파일 합계 **2,924 PASS / 0 FAIL / 온라인 전용 2 SKIP**, 파일별 집계 일치; 기존 TASK-007 2,898과 더하지 않음. Windows 3221226505로 실패한 12-file 묶음은 파일별 재검증 완료. 초기 synthetic 테스트 harness와 임시 파일 권한 문제는 보완/재실행으로 치환. 최종 focused 8파일 74 PASS. TypeScript/workspace/Gradle/실화면 스크립트의 성공은 Codex 보고 및 메타데이터에 근거하며 ChatGPT가 사용자 로컬 PC에서 재실행한 것은 아님.
+- **아직 P0**: 진짜 로그인·라이선스테스트 Play 가격/구매·RTDN/환불·AI·동의 영속·계정 삭제/법적 보존·독립 백업/복원·운영 분산 fence, ARM64 Play signed AAB·Firebase 클라이언트·실기기, 개인정보 방침 개정 시행일/고지 승인, 현재 Play alpha/versionCode88 현장 확인 및 Render 현재 버전. 합성 UI는 실제 E2E의 대체가 아님.
+- **다음 TASK-009**: 오프라인 결과만 더 쌓지 말고, 안전한 **Play/Render 읽기 전용 현황·증거 갭 확인 + 법률/서명/복구 승인 패키지**로 전환. 실거래·개인정보/비밀값/DB·배포·빌드·판매 변경은 사용자 별도 명시 승인이 없으면 절대 실행하지 않는다.
