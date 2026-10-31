@@ -2,32 +2,32 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 현재 작업 ID | TASK-015 |
-| 지시서 경로 | [tasks/TASK-015.md](tasks/TASK-015.md) |
+| 현재 작업 ID | TASK-016 |
+| 지시서 경로 | [tasks/TASK-016.md](tasks/TASK-016.md) |
 | 권장 모델 및 추론 수준 | GPT-6 Astra / High |
-| 현재 상태 | PASS |
-| 기준 작업 커밋 | 4bd64adb4154497291932a044de18b86874c9d75 |
-| 설계·구현 커밋 | 849ea2b1f0b250c37d349c5577bfdfa5fe6336fa |
-| 결과보고서 경로 | [reports/TASK-015-RESULT.md](reports/TASK-015-RESULT.md) |
-| ChatGPT 검토 결과 | **TASK-015 PASS (정적 A/B/C 비교·경로 계산·소유자 승인 게이트 설계 한정)** — 설계 `849ea2b1f0b250c37d349c5577bfdfa5fe6336fa`, 보고 `92d079817b038e462e909b66216066d67c4cc017`; [최종 ChatGPT 검토](tasks/TASK-015.md). TASK-001~014는 각 명시된 합성/오프라인/메타데이터 범위의 제한 PASS 유지. |
-| 다음 단계 종류 | **NEEDS_OWNER_APPROVAL — STOP** |
-| 다음 작업 ID | **미생성**. TASK-016 READY 없음. 별도 정확한 작업 범위·승인 전 Codex 작업 금지 |
+| 현재 상태 | READY |
+| 기준 작업 커밋 | 3e157db0d9f4820c5397b320e418681cd6abd0a6 |
+| 구현 커밋 | 대기 |
+| 결과보고서 경로 | reports/TASK-016-RESULT.md (Codex 작성 예정) |
+| ChatGPT 검토 결과 | **TASK-015 PASS (A/B/C 빌드 경로·경로 모델·owner gates의 정적 설계 검토 한정)**. 설계 `849ea2b1f0b250c37d349c5577bfdfa5fe6336fa`, 보고 `92d079817b038e462e909b66216066d67c4cc017`, [최종 검토/사용자 정정](tasks/TASK-015.md). TASK-001~014의 개별 로컬/합성/읽기 감사 PASS는 각 한정 범위 유지. |
+| 다음 작업 | TASK-016 — 짧은 독립 빌드 경로의 **dry-run 코드 + 작고 독립된 합성 source/dependency/표준 Node 확인**. 외부 실제 경로 생성·앱/의존성 복제·Gradle·서명은 미승인 |
 | 기준 브랜치 | codex/isolated-learning-transfer |
-| 갱신일 | 2026-10-31 (Asia/Seoul) |
+| 갱신일 | 2026-11-01 (Asia/Seoul) |
 
-## 현재 기술 판단
+## 사용자 확인으로 분리한 SideClock 알림
 
-TASK-015는 A(짧은 외부 독립 물리 작업공간)를 B(기존 설치·승인된 격리 OS 환경, 현재 미검증)·C(원본 repo 부분 출력 분리, 원본 RN/codegen 캐시 쓰기 위험)보다 합리적인 **조건부 우선 설계**로 선택했다. **실제 A 작업공간/독립 의존성 staging/Node/Gradle/native 빌드 성공으로 증명하지 않았으며** 현행 `buildAndroidPlayBundle.ps1`의 Preflight 외 Build/VerifyConfig는 그대로 차단된다. `TASK-015-PATH-MODEL.json`의 106자 prefix 절감·기존603 long-path 중 최소600 개선은 가짜 경로/기존 metadata에 근거한 **정적 구간 계산**; 실제 Gradle/CMake 신규 경로/Windows 길이 호환은 미검증.
+2026-10-31 Play Console에 보인 결제 계정 긴급 알림은 **사용자가 SideClock 관련 별도 처리 사안이라고 확인**했다. 따라서 **그 특정 알림을 매일 오픽 개발/이번 TASK의 출시 P0로 반복 거론하거나 경고 세부 내용을 임의 조회하지 않는다**. [TASK-015-OWNER-GATES 후속 정정](reports/TASK-015-OWNER-GATES.md)이 2026-10-31의 원인 불명 관찰보다 최신 분류다. 매일 오픽 자체의 매출/구매/계정 제한이 **새로 실제 확인되는 경우**에만 새로운 문제로 별도 취급한다. 이 확인은 실제 Play 결제 E2E 검증과 무관하다.
 
-TASK-013 최초 사용한 `ee29...` source-only 후보와 원본/캐시·QA AVD는 계속 보존/재사용 금지. TASK-014 설치 dependency stage=0, original Gradle 중첩 `require.resolve(...,{paths})` 지원 부족, npm manifest/file SHA·ABI/ACL·SDK/JDK/os writer, source asset/Metro full closure 미완료. TASK-015은 신규 JS/Jest0, 실제 네이티브/서명/Play 업로드0이며 TypeScript/workspace/AST·정적 검사는 Codex 현지 보고로만 확인.
+## TASK-015 기술 결론 / TASK-016 범위
 
-## 가장 먼저 필요한 소유자 판단
+A: 원본 repository 밖에서 표준 Expo/RN/Gradle module semantics를 유지할 **짧은 별도 물리 작업공간**이 가장 유력한 설계. TASK-015의 가짜 예시 기준 기존 prefix에서 106자 절감과 기존 긴 경로603건 중 최소600 개선 가능성은 *정적 모델일 뿐*, 실제 long path/native 성공 증거가 아니다. 473개 공개 Git source 복제 후보 `ee29...`는 TASK-013 보존용 일회성 증거로 재사용/변경/삭제 금지. TASK-014 의존성 검증은 metadata/synthetic guard만 PASS; 실제 file SHA provenance/전체 closure·Node/Gradle nested `require.resolve({paths})` 호환·Android SDK/JDK/Gradle cache/OS writes 미검증이다.
 
-1. **Play 결제 계정 긴급 경고(P0)**: 계정 소유자가 현재 원인 범주·해결 여부, 신규 횟수권 판매/정산 영향, 확인 시각을 **비식별 결론**으로 확인. 금융 신원/계정 자료·스크린샷/키를 Git/채팅에 입력하거나 Codex가 임의로 접근하지 않는다. 영향 미상인 동안 판매/출시 STOP.
-2. **제품·법률 고지(P0)**: 실제 개인정보 개정 시행일(현재 source 표기 2026-10-19), 기존 Alpha87 사용자 고지와 필요한 동의, 미성년 구매·보호자 정책, 유료 탈퇴/미사용 잔액·환불/법정 최소 보존/지원 책임 승인. Codex·ChatGPT가 법률 적합성을 자동 승인하지 않는다.
-3. **빌드 A 후보 권한(별개)**: PC 소유자가 새 짧은 외부 root(기존 파일 여부/경로 안전 검사 후), 허용 공개 source/설치 dependency **파일별 whitelist·출처/해시**, 원본 읽기/새 후보 물리 copy 범위, 디스크·파일수·실패 보존 상한을 **구체화한 후 별도 명시 승인**. 현재는 경로 예시일 뿐, 실제 경로 생성·node_modules 복제/Gradle cache/SDK/키 탐색 권한 없음. 승인만으로 미입증 파일 출처를 허용하지 않는다.
-4. 이후 외부 Gradle cache 제한 읽기, native 1회, Firebase client/서명키 사용, 실기기·Play 업로드/게시, 실제 구매/RTDN/AI/환불/삭제 및 Render 신규 배포/전체 writer fence/독립 암호화 backup·동일 키/외부 결제·삭제 watermark·Linux runtime은 **각각 독립 승인과 증거**가 필요하다.
+**TASK-016 READY**: Codex는 `AGENTS.md`, `PROTOCOL.md`, `TASK-016.md`를 읽고 최신 Git 원격 fetch/ff-only 동기화 뒤 지정 scope만 실행한다. 기존 프로젝트의 **Git 추적 공개 소스·정적 경로 계산/코드 작성** 및 새로운 Git 제외 `artifacts/task-016-*` 내 작은 합성 source/dependency와 표준 Node resolution 실험만 허용. 실제 새 **외부** short-root 생성·앱 소스473개/실 설치 node_modules/Gradle cache 물리 복제·네이티브 Gradle/devLocal·signed ARM64 AAB/키/Firebase/Play upload·운영 변경/실거래/실계정/유료 AI/삭제·실기기 접근 **모두 금지**. 사용자의 '진행'은 이러한 별도 위험작업에 대한 포괄 승인이 아님.
 
-**BLOCKED_DEPENDENCY_ISOLATION / BLOCKED_NATIVE_ISOLATION / NO_GO_SIGNING_WRAPPER / SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false**.
+## 남은 매일 오픽 고유 P0
 
-TASK-015 PASS에서 즉시 TASK-016 READY를 만들지 않는다. `coordination/PROTOCOL.md`에 따른 PASS 후 지시서 대기 상태다. 위 owner P0 결론/안전한 작업 경로·입력·권한이 구체화되거나 사용자가 read-only 사전설계의 새 범위를 명시하면 ChatGPT가 새로운 TASK-016 지시서/READY를 작성한다. **지금 Codex에 `지시서 읽어`를 보내도 착수할 READY/REWORK 작업은 없다.** 실제 사용자 승인 전 외부 root·Gradle/SDK/실결제/운영 변경 금지.
+개인정보 개정 시행일(현재 source 2026-10-19)·기존 Alpha87 사용자 고지/미성년 구매·유료 탈퇴/잔여횟수·법적 보존의 실제 제품/법률 판단, **실제 signed ARM64 AAB와 승인된 Firebase client/서명키 사용**, 업로드 직전 versionCode 88 재확인, 실제 Play 구매/환불/RTDN·AI E2E, Render 현행 Live의 구코드와 신규 코드 배포 격차·목표 Linux Node24.22.1·전체 writer fence/독립 암호화 backup/동일 키/외부 구매·환불·삭제 watermark·격리 복원. 기술 dry-run을 완료해도 `PRODUCTION_GO`가 될 수 없다.
+
+**BLOCKED_DEPENDENCY_ISOLATION / BLOCKED_NATIVE_ISOLATION / NO_GO_SIGNING_WRAPPER / SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false**. 기존 `buildAndroidPlayBundle.ps1`의 `Build/VerifyConfig`는 계속 차단.
+
+Codex는 실제 구현 commit 후 보고서/`coordination/CURRENT.md`를 **REVIEW**로 별도 commit/일반 push하여 SHA 확인한다. 최종 PASS/REWORK 및 다음 TASK는 ChatGPT만 결정한다.
