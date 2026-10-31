@@ -2,20 +2,22 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 현재 작업 ID | TASK-012 |
-| 지시서 경로 | [tasks/TASK-012.md](tasks/TASK-012.md) |
+| 현재 작업 ID | TASK-013 |
+| 지시서 경로 | [tasks/TASK-013.md](tasks/TASK-013.md) |
 | 권장 모델 및 추론 수준 | GPT-6 Astra / Ultra |
-| 현재 상태 | REVIEW |
-| 기준 작업 커밋 | 7395c4392ab15bc7e6b1357095083ea141c6296d |
-| 구현 커밋 | `985af2233937e3fd168924100015a8a0e3ae8263` |
-| 결과보고서 경로 | [reports/TASK-012-RESULT.md](reports/TASK-012-RESULT.md) |
-| ChatGPT 검토 결과 | **TASK-012 미검토**. TASK-011 PASS (합성 단일 프로세스 명시 writer drain 한정) — 구현 `705301612802af655c5659e22e2e30e6dbddf2fa`, 보고 `c10d6853f510136326ba03aea6be10a6f96b26e1`, [검토 기록](tasks/TASK-011.md). TASK-001~010 각 로컬/합성/읽기 전용 감사 범위 PASS 유지. |
-| 다음 작업 | TASK-012 정적 Preflight·출력 보존 방어의 ChatGPT 검토 대기. 다음 지시서 없음. 실제 signed Build는 BLOCKED_NATIVE_ISOLATION / NO_GO_SIGNING_WRAPPER 유지. |
+| 현재 상태 | READY |
+| 기준 작업 커밋 | c6778ee9eeee0ac2b4c7a2576e4fea359873b081 |
+| 구현 커밋 | 대기 |
+| 결과보고서 경로 | reports/TASK-013-RESULT.md (Codex 작성 예정) |
+| ChatGPT 검토 결과 | **TASK-012 PASS (비밀 비접근 정적 Preflight/기존 서명 빌드 차단 및 synthetic 출력 충돌 테스트 한정)** — 구현 `985af2233937e3fd168924100015a8a0e3ae8263`, 보고 `eff025714ad3d3e3efc213a104f1a1c4fb1d5caa`, [검토 기록](tasks/TASK-012.md). TASK-001~011도 각 명시 로컬/합성/읽기 감사 범위의 PASS 유지. |
+| 다음 작업 | TASK-013 — Play ARM64 Release 빌드용 독립된 재사용 불가 작업공간, 원자 root 예약, RN settings/native codegen/CMake/Gradle 경로 격리 증거 확보 |
 | 기준 브랜치 | codex/isolated-learning-transfer |
 | 갱신일 | 2026-10-31 (Asia/Seoul) |
 
-TASK-011 로컬/합성 PASS: 프로세스 내부 opt-in `LocalMaintenanceQuiescence` 및 실제 요청/타이머/Promise 추적. 기존 43파일 **731 PASS**+최종 신규 2파일 **64 PASS**=고유 45파일 **795 PASS/0 FAIL**, 별도 emitted JS 14파일 **340 PASS**(중복 가능, 합산 금지); `npx tsc --noEmit` PASS. 최종 미배포 account-verification artifact `15ce54c2b09776b966ffe4c39b370ef90213e38ebc54d709388353a23ece3260`. 현재 Render 런타임에는 새 tracker 미연결, 외부 프로세스·CLI/삭제 executor·startup migration·운영 DB의 전역 writer 배타성은 미검증.
+TASK-012 제한적 PASS: **23 고유 파일/402 PASS/0 FAIL/0 SKIP**, TypeScript/workspace PASS 보고 확인. Play용 새 `androidPlayPreflight.cjs`는 1.1.9(88), 5개 명시 기능 flag+정확한 internalPlayRelease variant, ARM64, 공개 앱 패키지/서명 정책 상수, SHA/branch/dirty Git, 신규 후보 출력 경로를 정적으로 검사한다. 기존 PowerShell `buildAndroidPlayBundle.ps1`는 `Preflight` 외 `Build/VerifyConfig`를 외부 키/DPAPI/Firebase 입력·Gradle 접근 전에 무조건 차단한다. **이 결과는 signed AAB ready가 아니다.**
 
-**PRODUCTION_GO=false**. 실제 Play 결제 계정 긴급 경고 원인/판매 영향은 계정 소유자 확인 필요. 현재 확인된 Alpha 87 제공/최고 87(88 당시 미사용) 및 세 상품 가격/구독 상태는 TASK-009 관찰 시점. Play signed ARM64 AAB/Firebase 실제 승인 입력, 새 개인정보 방침 고지 시행일·유료 삭제/법률, 실제 RTDN/AI/환불 E2E, Render 목표 Linux Node24.22.1·독립 backup/동일 키·외부 세대/결제·삭제 watermark/격리 실복원은 여전히 P0.
+**SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / BLOCKED_NATIVE_ISOLATION / NO_GO_SIGNING_WRAPPER.** RN settings autolinking, safe-area codegen/CMake, included Gradle builds, Metro·cache·Firebase resource 생성의 고정 경로 및 동시 루트 예약이 미해결. 전체 native output을 격리한다는 증거가 없으므로 기존 repo에서 실서명 빌드 불가.
 
-**TASK-012 REVIEW**: 비밀 입력을 받지 않는 정적 Preflight와 기존 wrapper의 무조건 Build/VerifyConfig 차단을 구현했다. RN settings autolinking·library CMake codegen 고정 경로와 Firebase resource 출력 제한 때문에 실제 native 격리는 미완료다. 출력 후보의 비존재 확인은 생성·예약·빌드 승인이 아니며 모든 결과에서 `buildAllowed=false`다. 최종 관련 검사 **23파일 402 PASS/0 FAIL/0 SKIP**(기존20파일246 + wrapper AST5 + 신규138/실제 PowerShell 합성13), TypeScript/workspace/구문 검사 통과. 과거 TASK-011 수치와 합산하지 않는다. [출력 감사](reports/TASK-012-OUTPUT-INVENTORY.md), [안전 명령·미검증 경계](reports/TASK-012-PREFLIGHT.md), [시도별 증거](reports/TASK-012-TESTS.json)를 함께 검토한다. **SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false**. 실제 키/DPAPI/Firebase 입력·기존 출력/캐시·실계정/고객 자료에 접근하지 않았고 운영/Play 변경도 없다. ChatGPT만 PASS/REWORK 및 후속 Task를 결정한다.
+**TASK-013 READY**: Codex는 원격 최신 fetch/ff-only 후 `TASK-013.md`의 독립된 일회용 물리 복제 workspace·원자 예약·실제 native 개발용 출력 격리 검증만 진행. 원본 repo/키/Android outputs/QA AVD/사용자 개인 DB·녹음/캐시 보존. 이전 Build 차단 해제·외부 키/Firebase 입력·signed AAB·Play 업로드·Render/Firebase/Cloudflare/OpenAI 운영 변경, 실거래·유료 AI·계정 삭제 금지. 무리한 대용량 복제/빌드 대신 미충족 조건을 fail-closed blocker로 보고. 코드 커밋 및 별도 REPORT/CURRENT REVIEW 커밋을 일반 push/원격 검증, 최종 PASS/REWORK는 ChatGPT만 결정.
+
+Play 결제 계정 긴급 경고, 개인정보 고지 시행일/유료 계정 삭제·법정 보존, Firebase/서명 사용 승인·ARM64 실기기/RTDN·AI E2E, 목표 Linux Node24.22.1, 운영 전역 writer fence/독립 백업·동일 키/최신 결제·삭제 watermark/격리 복원은 TASK-013 외부의 미해결 출시 P0다.
