@@ -1,0 +1,24 @@
+{
+  "task": "TASK-011",
+  "generatedAt": "2026-10-31T03:34:19.325Z",
+  "productionGo": false,
+  "deployed": false,
+  "implementationCommit": "705301612802af655c5659e22e2e30e6dbddf2fa",
+  "buildCommand": "node scripts/buildBetaGateway.cjs --profile account-verification",
+  "finalArtifactId": "15ce54c2b09776b966ffe4c39b370ef90213e38ebc54d709388353a23ece3260",
+  "sourceRevision": "705301612802af655c5659e22e2e30e6dbddf2fa",
+  "manifestSha256": "15ce54c2b09776b966ffe4c39b370ef90213e38ebc54d709388353a23ece3260",
+  "sourceFiles": 162,
+  "payloadFiles": 161,
+  "filesIncludingManifest": 162,
+  "validatedBehaviorArtifactId": "07df3e1e7789ea8ed3846761473b70f5f2c253c669e6be1757496b5bdca37f6f",
+  "allSourceHashesEqualToValidatedArtifact": true,
+  "allPayloadHashesEqualToValidatedArtifact": true,
+  "allCurrentSourceAndPayloadBytesRehashed": true,
+  "runtime": {
+    "status": "artifact_runtime_ok",
+    "node": "24.15.0",
+    "sourceRevision": "705301612802af655c5659e22e2e30e6dbddf2fa"
+  },
+  "note": "Final commit rebind changes manifest identity/sourceRevision only. Behavioral tests remain applicable to identical source/payload hashes; no deployment or target Linux validation."
+}
