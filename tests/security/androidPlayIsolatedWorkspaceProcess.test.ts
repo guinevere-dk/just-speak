@@ -7,7 +7,7 @@ const engine = require('../../scripts/androidPlayIsolatedWorkspace.cjs');
 let evidenceRoot: string;
 let serial = 0;
 const evidence: any[] = [];
-beforeAll(() => {evidenceRoot = fs.mkdtempSync(path.join(repositoryRoot, 'artifacts/task-013-workspace-process-'));});
+beforeAll(() => {evidenceRoot = fs.mkdtempSync(path.join(repositoryRoot, 'artifacts/task-013-rework-workspace-process-'));});
 afterAll(() => fs.writeFileSync(path.join(evidenceRoot, 'process-evidence.json'), JSON.stringify({
   schemaVersion: 1, scope: 'fresh synthetic subprocess fixtures', nativeBuildExecuted: false,
   signingExecuted: false, actualDependenciesCopied: false, cases: evidence,

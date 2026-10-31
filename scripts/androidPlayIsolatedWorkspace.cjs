@@ -25,6 +25,7 @@ const ANDROID_FILES = new Set(['android/.gitignore', 'android/build.gradle', 'an
 const ERRORS = new Set(['ARGUMENT_REJECTED', 'PREFLIGHT_REJECTED', 'ENVIRONMENT_REJECTED',
   'SOURCE_UNSAFE', 'SOURCE_DRIFT', 'SOURCE_TREE_REJECTED', 'SOURCE_HASH_MISMATCH',
   'SOURCE_MODE_MISMATCH', 'SOURCE_LIMIT', 'GIT_REJECTED', 'OUTPUT_EXISTS', 'OUTPUT_UNSAFE',
+  'GIT_CONFIG_REJECTED', 'GIT_CONFIG_DRIFT', 'GIT_PROVENANCE_REJECTED',
   'LEASE_REJECTED', 'HANDLE_REJECTED', 'INCOMPLETE', 'CAPACITY_BLOCKED', 'IO_BLOCKED', 'FAILED']);
 const HANDLES = new WeakMap();
 const PREFIX = 'PLAY_ISOLATION_';
@@ -74,7 +75,7 @@ function exactName(parent, name, mustExist) {
 }
 function noLinksToGit(repository) {
   // A worktree .git pointer or external object alternate cannot be source input.
-  for (const rel of ['.git', '.git/objects', '.git/objects/info']) {
+  for (const rel of ['', '.git', '.git/objects', '.git/objects/info']) {
     const file = path.join(repository, rel);
     const stat = present(file);
     if (!stat || !stat.isDirectory() || stat.isSymbolicLink() || fs.realpathSync.native(file) !== file) fail('SOURCE_UNSAFE');
@@ -95,6 +96,7 @@ function noLinksToGit(repository) {
     if (stat.isDirectory()) {
       for (const name of fs.readdirSync(file)) inspect(path.join(file, name), depth + 1);
     } else if (!stat.isFile() || stat.nlink !== 1) fail('SOURCE_UNSAFE');
+    if (file.endsWith('.promisor')) fail('GIT_CONFIG_REJECTED');
   };
   for (const rel of ['.git/HEAD', '.git/config', '.git/index', '.git/packed-refs',
     '.git/config.worktree', '.git/info/exclude', '.git/info/attributes', '.git/refs', '.git/objects']) {
@@ -102,40 +104,168 @@ function noLinksToGit(repository) {
   }
 }
 function gitReader(repository, environment) {
+  if (typeof repository !== 'string' || !path.isAbsolute(repository) || path.resolve(repository) !== repository) fail('SOURCE_UNSAFE');
   noLinksToGit(repository);
   const nullFile = process.platform === 'win32' ? 'NUL' : '/dev/null';
   const env = {GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_SYSTEM: nullFile, GIT_CONFIG_GLOBAL: nullFile,
     GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0', GIT_ATTR_NOSYSTEM: '1', GIT_NO_REPLACE_OBJECTS: '1',
-    GIT_NO_LAZY_FETCH: '1'};
-  for (const name of ['PATH', 'SystemRoot', 'WINDIR']) if (Object.hasOwn(environment, name)) env[name] = environment[name];
-  const run = (args, maxBuffer = LIMITS.metadataBytes, allowed = [0]) => {
-    const result = spawnSync('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=',
+    GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: '', GIT_PROTOCOL_FROM_USER: '0',
+    GIT_LFS_SKIP_SMUDGE: '1'};
+  for (const name of ['PATH', 'SystemRoot', 'WINDIR']) {
+    if (!Object.hasOwn(environment, name)) continue;
+    const descriptor = Object.getOwnPropertyDescriptor(environment, name);
+    if (!Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'string') fail('ENVIRONMENT_REJECTED');
+    env[name] = descriptor.value;
+  }
+  // These are the only config values requested. Identity, remote and branch
+  // metadata below are accepted by NAME only; their values are never returned.
+  const safeValues = new Map([
+    ['core.bare', ['false']], ['core.filemode', ['true', 'false']],
+    ['core.logallrefupdates', ['true', 'false']], ['core.symlinks', ['true', 'false']],
+    ['core.ignorecase', ['true', 'false']], ['core.precomposeunicode', ['true', 'false']],
+    ['core.longpaths', ['true', 'false']], ['core.autocrlf', ['true', 'false', 'input']],
+    ['core.eol', ['lf', 'crlf', 'native']],
+    ['core.repositoryformatversion', ['0', '1']], ['extensions.worktreeconfig', ['true', 'false']],
+  ]);
+  const worktreeKeys = new Set([...safeValues.keys()].filter(name =>
+    name !== 'core.repositoryformatversion' && name !== 'extensions.worktreeconfig'));
+  const inertCommonKey = name => /^(?:user\.(?:name|email)|remote\.[^.\r\n]+\.(?:url|fetch)|branch\.[^\r\n]+\.(?:remote|merge|vscode-merge-base))$/.test(name);
+  const configPaths = ['.git/config', '.git/config.worktree'].map(relative => path.join(repository, relative));
+  const physicalStamp = (file, required = false) => {
+    const stat = present(file);
+    if (!stat) { if (required) fail('SOURCE_UNSAFE'); return null; }
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || fs.realpathSync.native(file) !== file ||
+        !fs.readdirSync(path.dirname(file)).includes(path.basename(file))) fail('SOURCE_UNSAFE');
+    const precise = fs.lstatSync(file, {bigint: true});
+    return ['dev', 'ino', 'birthtimeNs', 'mtimeNs', 'ctimeNs', 'size', 'mode', 'nlink']
+      .map(name => String(precise[name])).join(':');
+  };
+  const configStamps = () => configPaths.map((file, index) => physicalStamp(file, index === 0));
+  const initialConfig = configStamps();
+  if (configPaths.some(file => present(file)?.size > 128 * 1024)) fail('SOURCE_LIMIT');
+  const assertConfig = () => {
+    if (JSON.stringify(configStamps()) !== JSON.stringify(initialConfig)) fail('GIT_CONFIG_DRIFT');
+  };
+  const nulRecords = buffer => {
+    const rows = buffer.toString('utf8').split('\0');
+    if (rows.pop() !== '') fail('GIT_CONFIG_REJECTED');
+    return rows;
+  };
+  const configProbe = (file, args) => {
+    assertConfig();
+    // --file alone is insufficient: Git performs gentle repository setup before
+    // parsing it. The null-device GIT_DIR prevents repository discovery, even
+    // from this repository's ancestry. No pager or includes can run here.
+    const result = spawnSync('git', ['--no-pager', 'config', '--file', file, '--no-includes', '--null', ...args],
+      {cwd: path.parse(repository).root, env: {...env, GIT_DIR: nullFile}, shell: false,
+        windowsHide: true, encoding: 'buffer', timeout: 30000, maxBuffer: 128 * 1024});
+    assertConfig();
+    if (result.error || result.status !== 0) fail('GIT_CONFIG_REJECTED');
+    return nulRecords(result.stdout);
+  };
+  const policies = configPaths.map((file, index) => {
+    if (initialConfig[index] === null) return null;
+    const names = configProbe(file, ['--name-only', '--list']).map(name => name.toLowerCase());
+    const selected = [];
+    for (const name of new Set(names)) {
+      if (index === 1 ? !worktreeKeys.has(name) : !safeValues.has(name) && !inertCommonKey(name)) fail('GIT_CONFIG_REJECTED');
+      if (!safeValues.has(name)) continue;
+      if (names.filter(candidate => candidate === name).length !== 1) fail('GIT_CONFIG_REJECTED');
+      const boolean = !['core.repositoryformatversion', 'core.autocrlf', 'core.eol'].includes(name);
+      const values = configProbe(file, [...(boolean ? ['--type=bool'] : []), '--get-all', name]);
+      if (values.length !== 1 || !safeValues.get(name).includes(values[0])) fail('GIT_CONFIG_REJECTED');
+      selected.push([name, values[0]]);
+    }
+    return {names, selected};
+  });
+  const worktreeEnabled = policies[0].selected.some(([key, value]) =>
+    key === 'extensions.worktreeconfig' && value === 'true');
+  if (policies[1] !== null && !worktreeEnabled) fail('GIT_CONFIG_REJECTED');
+  const evidence = Object.freeze({provenance: 'CANONICAL_PHYSICAL_MAIN_REPOSITORY',
+    worktreeConfigFile: policies[1] === null ? 'ABSENT' : 'SAFE_REGULAR_FILE',
+    configurationBranch: !worktreeEnabled ? 'STANDARD_CONFIG_ONLY' : policies[1] === null ?
+      'WORKTREE_EXTENSION_ENABLED_NO_FILE' : 'WORKTREE_EXTENSION_ENABLED_SAFE_FILE',
+    policySha256: hash(jsonBytes(policies))});
+  const directoryPaths = ['', '.git', '.git/objects', '.git/objects/info', '.git/objects/pack',
+    '.git/info', '.git/refs', '.git/refs/heads'];
+  const directories = directoryPaths.map(relative => {
+    const file = path.join(repository, relative);
+    const stat = present(file);
+    if (stat && (!stat.isDirectory() || stat.isSymbolicLink() || fs.realpathSync.native(file) !== file)) fail('SOURCE_UNSAFE');
+    return [file, stat ? identity(stat) : null];
+  });
+  const sourceMetadataPaths = ['.git/HEAD', '.git/index', '.git/packed-refs',
+    '.git/refs/heads/' + preflight.APPROVED_BRANCH].map(relative => path.join(repository, relative));
+  const initialSourceMetadata = sourceMetadataPaths.map((file, index) => physicalStamp(file, index < 2));
+  const assertBoundary = () => {
+    assertConfig();
+    for (const [file, expected] of directories) {
+      const stat = present(file);
+      if (expected === null ? stat !== null : !stat || !stat.isDirectory() || stat.isSymbolicLink() ||
+          fs.realpathSync.native(file) !== file || !sameIdentity(stat, expected)) fail('GIT_PROVENANCE_REJECTED');
+    }
+    for (const relative of ['.git/commondir', '.git/gitdir', '.git/shallow', '.git/info/grafts',
+      '.git/objects/info/alternates', '.git/objects/info/http-alternates']) {
+      if (present(path.join(repository, relative))) fail('SOURCE_UNSAFE');
+    }
+    const pack = path.join(repository, '.git/objects/pack');
+    if (present(pack) && fs.readdirSync(pack).some(name => name.endsWith('.promisor'))) fail('GIT_CONFIG_REJECTED');
+    if (JSON.stringify(sourceMetadataPaths.map((file, index) => physicalStamp(file, index < 2))) !==
+        JSON.stringify(initialSourceMetadata)) fail('SOURCE_DRIFT');
+  };
+  const command = (args, maxBuffer = LIMITS.metadataBytes, allowed = [0]) => {
+    assertBoundary();
+    const result = spawnSync('git', ['--no-pager', '--no-optional-locks', '--no-replace-objects', '--no-lazy-fetch',
+      '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=',
       '-c', 'core.untrackedCache=false', '-c', 'core.excludesFile=' + nullFile,
       '-c', 'core.attributesFile=' + nullFile, '-c', 'status.submoduleSummary=false',
+      '-c', 'submodule.recurse=false', '-c', 'core.sparseCheckout=false', '-c', 'index.sparse=false',
+      '-c', 'core.splitIndex=false', '-c', 'maintenance.auto=false', '-c', 'gc.auto=0',
+      '-c', 'protocol.allow=never', '-c', 'credential.helper=',
       '-C', repository, ...args], {cwd: repository, env, shell: false, windowsHide: true,
       encoding: 'buffer', timeout: 30000, maxBuffer});
+    assertBoundary();
     if (result.error || !allowed.includes(result.status)) fail('GIT_REJECTED');
-    return result.stdout;
+    return result;
   };
+  const run = (args, maxBuffer, allowed) => command(args, maxBuffer, allowed).stdout;
   const assertMetadata = () => {
-    // No include/filter value, external user configuration, or credential value is read.
-    if (run(['config', '--local', '--no-includes', '--name-only', '--get-regexp',
-      '^(filter\\.|include\\.|includeif\\.|core\\.(worktree|bare)$|extensions\\.(worktreeconfig|partialclone)$|remote\\..*\\.promisor$)'],
-    LIMITS.metadataBytes, [0, 1]).toString('utf8').split(/\r?\n/).filter(Boolean)
-      .some(name => name.toLowerCase() !== 'core.bare')) fail('GIT_REJECTED');
-    // Ordinary repositories store core.bare=false; only that exact value is allowed.
-    const bare = run(['rev-parse', '--is-bare-repository']).toString('utf8').trim();
-    if (bare !== 'false') fail('GIT_REJECTED');
+    assertBoundary();
+    const expected = ['.git', '.git', '', '.git/objects', '.git/HEAD', '.git/index', '.git/config.worktree']
+      .map(relative => path.join(repository, relative));
+    const resolved = run(['rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir',
+      '--show-toplevel', '--git-path', 'objects', '--git-path', 'HEAD', '--git-path', 'index',
+      '--git-path', 'config.worktree']).toString('utf8').trim().split(/\r?\n/);
+    if (resolved.length !== expected.length || resolved.some((file, index) =>
+      !path.isAbsolute(file) || path.normalize(file) !== expected[index])) fail('GIT_PROVENANCE_REJECTED');
+    if (run(['rev-parse', '--is-bare-repository', '--is-inside-work-tree', '--show-object-format'])
+      .toString('utf8').trim().split(/\r?\n/).join('\n') !== 'false\ntrue\nsha1') fail('GIT_PROVENANCE_REJECTED');
+  };
+  const assertIndex = () => {
+    if (run(['ls-files', '-v', '-z']).toString('utf8').split('\0').some(row => /^[a-zS] /.test(row))) fail('SOURCE_UNSAFE');
   };
   const assertState = sourceSha => {
     noLinksToGit(repository);
     assertMetadata();
-    if (run(['ls-files', '-v', '-z']).toString('utf8').split('\0').some(row => /^[a-zS] /.test(row))) fail('SOURCE_UNSAFE');
+    assertIndex();
     if (run(['symbolic-ref', '--quiet', '--short', 'HEAD']).toString('utf8').trim() !== preflight.APPROVED_BRANCH ||
         run(['rev-parse', '--verify', 'HEAD']).toString('utf8').trim() !== sourceSha ||
         run(['status', '--porcelain=v1', '--untracked-files=all', '--ignored=no', '--ignore-submodules=all']).length) fail('SOURCE_DRIFT');
   };
-  return {run, assertState, assertMetadata};
+  // TASK-012 keeps its own selectors, source checks and admission contract. Its
+  // existing observer seam is backed here ONLY by the guarded real Git child.
+  const observe = (action, detail) => {
+    if (action === 'branch') { assertIndex(); return run(['symbolic-ref', '--quiet', '--short', 'HEAD']).toString('utf8').trim(); }
+    if (action === 'head') return run(['rev-parse', '--verify', 'HEAD']).toString('utf8').trim();
+    if (action === 'tracked') {
+      const files = run(['ls-files', '-z', '--', ...preflight.SOURCE_FILES]).toString('utf8').split('\0').filter(Boolean);
+      return files.length === preflight.SOURCE_FILES.length && preflight.SOURCE_FILES.every(file => files.includes(file));
+    }
+    if (action === 'dirty') return run(['status', '--porcelain=v1', '--untracked-files=all', '--ignored=no', '--ignore-submodules=all']).length !== 0;
+    if (action === 'ignored') return command(['check-ignore', '--quiet', '--no-index', '--', detail], LIMITS.metadataBytes, [0, 1]).status === 0;
+    fail('GIT_REJECTED');
+  };
+  return {run, assertState, assertMetadata, assertBoundary, observe, evidence};
 }
 function pathClass(relative) {
   if (typeof relative !== 'string' || !relative || relative.length > 220 ||
@@ -338,6 +468,7 @@ function reportFor(context, sourceCopy, error) {
     candidateId: path.basename(context.root), leaseSha256: context.leaseSha256 || null,
     leaseSemantics: 'DURABLE_ONE_SHOT_CLAIM_NOT_PROCESS_LIVENESS_LOCK_NO_RECLAIM',
     sourceMapSha256: context.sourceMapSha256 || null, fileCount: context.map?.files.length || 0,
+    gitConfiguration: context.git?.evidence || null,
     copiedFileCount: context.copied, sourceBytes: context.map?.bytes || 0,
     excludedCounts: context.map?.excluded || null, whitelistOnly: true,
     gitModes: process.platform === 'win32' ? 'RECORDED_EXACT_WINDOWS_EXECUTABLE_BIT_NOT_REPRESENTABLE' : 'VERIFIED_POSIX',
@@ -378,9 +509,13 @@ function prepare(options, dependencies, phase) {
     const git = gitReader(repository, environment);
     git.assertMetadata();
     // This is the sole admission gate. It cannot be replaced by a supplied report.
-    let admission;
-    try { admission = preflight.runPreflight(options, {repository, environment}); }
-    catch { fail('PREFLIGHT_REJECTED'); }
+    let admission, observerError;
+    try { admission = preflight.runPreflight(options, {repository, environment, git: (action, detail) => {
+      try { return git.observe(action, detail); }
+      catch (error) { observerError = error; throw error; }
+    }}); }
+    catch { if (observerError) throw observerError; fail('PREFLIGHT_REJECTED'); }
+    git.assertMetadata();
     if (admission.mode !== 'STATIC_PREFLIGHT_ONLY' || admission.staticPreflight !== 'CHECKED' ||
         admission.output.reserved || admission.buildAllowed) fail('PREFLIGHT_REJECTED');
     context = {repository, root: options.outputRoot, sourceSha: options.sourceSha,
@@ -396,8 +531,10 @@ function prepare(options, dependencies, phase) {
     capacity(repository, context.map.bytes);
     // Recheck path admission immediately before atomic ownership acquisition.
     preflight.inspectOutputPath(repository, context.root);
+    context.git.assertBoundary();
     claim(context);
     notify('CLAIMED');
+    context.git.assertBoundary();
     createDirectory(context, 'workspace');
     createDirectory(context, 'evidence');
     context.git.assertState(context.sourceSha);
@@ -441,6 +578,7 @@ function prepare(options, dependencies, phase) {
     writeExclusive(context, 'evidence/events.json', jsonBytes(context.events), 0o400);
     const report = reportFor(context, 'COMPLETE');
     writeExclusive(context, 'evidence/result.json', jsonBytes(report), 0o400);
+    context.git.assertBoundary();
     const handle = Object.freeze({});
     HANDLES.set(handle, context);
     return {report, handle};
