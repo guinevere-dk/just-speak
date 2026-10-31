@@ -1,0 +1,225 @@
+{
+  "productionGo": false,
+  "oldCommit": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+  "oldArtifactId": "e0e6de099471857a28ee11c9d439729d1c09698ba8f6fbfa7e16417e462a82b1",
+  "currentArtifactId": "171b1f7c3b774ddb56698edef54b052aabf501c6fad6f22cef7e7c19cae246d2",
+  "platform": "win32",
+  "node": "v24.15.0",
+  "cases": [
+    {
+      "test": "actual old credit v1 preserves owners, receipts, unconsumed purchase and positive refund debt in candidate v2",
+      "databases": {
+        "credit-packs": {
+          "id": 1447252043,
+          "version": 2,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "a84cb1019d49b8e899b0cd29bd03884b089398969eef49b1366cd604de5100c0",
+          "counts": {
+            "credit_accounts": 2,
+            "credit_jobs": 6,
+            "credit_purchases": 2,
+            "credit_recoveries": 1,
+            "credit_revocations": 1
+          }
+        }
+      }
+    },
+    {
+      "test": "old AI v2 encrypted final and in-flight dispatch migrate with receipt identity and fresh conservative grace",
+      "databases": {
+        "credit-packs": {
+          "id": 1447252043,
+          "version": 2,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "6b64021684590547c848ef31f3d75a7d9f8f8eb2ddbcf60b72f21e8b385e8630",
+          "counts": {
+            "credit_accounts": 1,
+            "credit_jobs": 1,
+            "credit_purchases": 0,
+            "credit_recoveries": 0,
+            "credit_revocations": 0
+          }
+        },
+        "account-ai": {
+          "id": 1447121497,
+          "version": 3,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "db644efd3df33112181e59943849e9217eca51c40497bda9f1d0b09b0fd21a50",
+          "counts": {
+            "ai_expired_stages": 0,
+            "ai_flows": 2,
+            "ai_settlements": 2,
+            "ai_stages": 2
+          }
+        }
+      }
+    },
+    {
+      "test": "old deletion v1 requested and processing records gain empty durable journal; old completion cannot bypass new evidence",
+      "databases": {
+        "account-deletions": {
+          "id": 1447117905,
+          "version": 2,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "7b4a7b1a3174d5505676a33f1b4d5f4ac7e66df40e789e1995b2e53372701b04",
+          "counts": {
+            "account_deletion_journal": 0,
+            "account_deletion_requests": 2
+          }
+        }
+      }
+    },
+    {
+      "test": "old completed deletion keeps the 24h boundary without converting pending work to completion",
+      "databases": {
+        "account-deletions": {
+          "id": 1447117905,
+          "version": 2,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "351fe0d7d5c8e7fa521ea4c3a97392a26b0aabf909d217731b0fddd261833215",
+          "counts": {
+            "account_deletion_journal": 0,
+            "account_deletion_requests": 1
+          }
+        }
+      }
+    },
+    {
+      "test": "actual old subscriptions and legacy allowance history preserve encrypted ownership, paid receipt and migration restrictions",
+      "databases": {
+        "credit-packs": {
+          "id": 1447252043,
+          "version": 2,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "1b6053b20aae0aa16e004c8b21f6c2d6b76c6d473c6fa9c9d1f6ab418eae23ea",
+          "counts": {
+            "credit_accounts": 0,
+            "credit_jobs": 0,
+            "credit_purchases": 0,
+            "credit_recoveries": 0,
+            "credit_revocations": 0
+          }
+        },
+        "subscriptions": {
+          "id": 1448297049,
+          "version": 2,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "cf737db580540700f4dc3385578d6a8b5fe9f1b58419e61b775be067bc5ab538",
+          "counts": {
+            "billing_accounts": 2,
+            "billing_revocations": 0,
+            "billing_subscriptions": 1
+          }
+        },
+        "allowances": {
+          "id": 1447119961,
+          "version": 2,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "1ca30b6f501eb663403675f950e8af3a7edacb5a720aa2bcf9834070c0d25b1c",
+          "counts": {
+            "allowance_accounts": 1,
+            "allowance_jobs": 5,
+            "allowance_periods": 1,
+            "allowance_revocations": 0
+          }
+        }
+      }
+    },
+    {
+      "test": "partial multi-file migration is detectable and rejected by old constructors without rewriting the migrated file",
+      "databases": {
+        "credit-packs": {
+          "id": 1447252043,
+          "version": 2,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "729734fa6647f464ab709bf9d5d65acd52ff62b14aa6eadd235ce1692000033d",
+          "counts": {
+            "credit_accounts": 1,
+            "credit_jobs": 0,
+            "credit_purchases": 0,
+            "credit_recoveries": 0,
+            "credit_revocations": 0
+          }
+        },
+        "account-ai": {
+          "id": 1447121497,
+          "version": 3,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "6546137eef651d4658878ec70b0f7c305493be7793d523758c0df51639fb3866",
+          "counts": {
+            "ai_expired_stages": 0,
+            "ai_flows": 0,
+            "ai_settlements": 0,
+            "ai_stages": 0
+          }
+        },
+        "account-deletions": {
+          "id": 1447117905,
+          "version": 2,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "eb33a96c907b5dd960b92361d1d7095bf03e9ac18d3b0655f129acf9951ee3c6",
+          "counts": {
+            "account_deletion_journal": 0,
+            "account_deletion_requests": 0
+          }
+        },
+        "subscriptions": {
+          "id": 1448297049,
+          "version": 2,
+          "integrity": "ok",
+          "foreignKeys": [],
+          "sha256": "22a6d300529ea8a4c6207dbcda03fae01d69c420d17d7f08b46d7412f96148d6",
+          "counts": {
+            "billing_accounts": 0,
+            "billing_revocations": 0,
+            "billing_subscriptions": 0
+          }
+        }
+      }
+    }
+  ],
+  "command": "node node_modules/jest/bin/jest.js --runInBand --runTestsByPath tests/server/task010MigrationRehearsal.test.ts --json --outputFile=artifacts/task-010-migration-final.json",
+  "sourceRevision": "d91f2424a76b1ab292b09c95d543ec035311a648",
+  "evidenceDirectory": "artifacts/task-010-migration-14q1bB",
+  "jestResultSha256": "9bd98cb1e98dbc0513fc7dcc814302ff2cba1e5687d40ac873bab71f523382ff",
+  "passedTests": 6,
+  "failedTests": 0,
+  "skippedTests": 0,
+  "assertions": [
+    {
+      "status": "passed",
+      "title": "actual old credit v1 preserves owners, receipts, unconsumed purchase and positive refund debt in candidate v2"
+    },
+    {
+      "status": "passed",
+      "title": "old AI v2 encrypted final and in-flight dispatch migrate with receipt identity and fresh conservative grace"
+    },
+    {
+      "status": "passed",
+      "title": "old deletion v1 requested and processing records gain empty durable journal; old completion cannot bypass new evidence"
+    },
+    {
+      "status": "passed",
+      "title": "old completed deletion keeps the 24h boundary without converting pending work to completion"
+    },
+    {
+      "status": "passed",
+      "title": "actual old subscriptions and legacy allowance history preserve encrypted ownership, paid receipt and migration restrictions"
+    },
+    {
+      "status": "passed",
+      "title": "partial multi-file migration is detectable and rejected by old constructors without rewriting the migrated file"
+    }
+  ]
+}

@@ -1,0 +1,2171 @@
+{
+  "task": "TASK-010",
+  "productionGo": false,
+  "observedAt": "2026-10-31T02:22:21.821Z",
+  "platform": "win32",
+  "node": "v24.15.0",
+  "arch": "x64",
+  "old": {
+    "deployCommit": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+    "sourceRevision": "6065f6f70f7ed2fc2fa522e65d90dfdcb5315044",
+    "artifactId": "e0e6de099471857a28ee11c9d439729d1c09698ba8f6fbfa7e16417e462a82b1",
+    "payloadFiles": 157,
+    "sourceFiles": 158,
+    "sourceComparison": [
+      {
+        "name": "deploy/account-verification/.env.example",
+        "expected": "76376827505000c92e018cf7a1c57ae9a270c33d2fcf700537d5b9c443befb09",
+        "gitBlobSha256": "61d0227eff1554617c263b36aa998d17405bb7ef7faf20595084234391fdc831",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "deploy/account-verification/README.md",
+        "expected": "f2dcc0df905f42bc8fc3e4b0355faf7f9ffb6ee817716c00ebe081093c245b19",
+        "gitBlobSha256": "d10312ced06ba26fc370ff8e5ef054b71d40a3857b8eabb409db86f760ba1266",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "deploy/account-verification/package.json",
+        "expected": "f61af2718bb50cdc0e1e11bc3cc404e87e76fb746563ae678e3b34ecda492f60",
+        "gitBlobSha256": "91fe2bc87fbfe085c8722f5c5df905658be35a2799b347fee9a430b5c9749608",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "deploy/account-verification/render.yaml",
+        "expected": "ba3130f88a616b3eabb84f5b39c270ceac6c6ce114eb7e100404b44aadf6bd92",
+        "gitBlobSha256": "13b28e6c3ab8d58797946f8dccbe6cb05e8844036a0899933cd4a8a21b59c5ef",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "deploy/gateway/.gitignore",
+        "expected": "20ba89577d32e5efe0ed717a6abc9c6bb80d1d86a95e6805dc99f0fa6324354f",
+        "gitBlobSha256": "20ba89577d32e5efe0ed717a6abc9c6bb80d1d86a95e6805dc99f0fa6324354f",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "deploy/gateway/.node-version",
+        "expected": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+        "gitBlobSha256": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "deploy/gateway/.npmrc",
+        "expected": "c28c1ba8fe2825adb5a5da6ed7b96c670c2da826acf390e70f879915d0db3390",
+        "gitBlobSha256": "4afddb3b717898468cfc68f97a3732ed2abf16df5de65925de4bc471a0f6780f",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "deploy/gateway/backup.cjs",
+        "expected": "f564fe274f550a59a8182af2f8f3b6c9818c7b4ecfcb1d4bce0623e5f977ed7f",
+        "gitBlobSha256": "f564fe274f550a59a8182af2f8f3b6c9818c7b4ecfcb1d4bce0623e5f977ed7f",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "deploy/gateway/check.cjs",
+        "expected": "0f7e26299128890c459ea59c5c030839fc2a6035b2816502c17b2884ff58ce20",
+        "gitBlobSha256": "0f7e26299128890c459ea59c5c030839fc2a6035b2816502c17b2884ff58ce20",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "package-lock.json",
+        "expected": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+        "gitBlobSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "scripts/betaInvitation.ts",
+        "expected": "7cf7a2a1a7c9dc1f9bceb60458686f58bf31d2bfe46bf266b4372f759551e24a",
+        "gitBlobSha256": "7cf7a2a1a7c9dc1f9bceb60458686f58bf31d2bfe46bf266b4372f759551e24a",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "scripts/betaToken.ts",
+        "expected": "3294f326c3a5b23cffd876ff0e4a5784ea82280f53f456daf44eccb7f4755496",
+        "gitBlobSha256": "3294f326c3a5b23cffd876ff0e4a5784ea82280f53f456daf44eccb7f4755496",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "scripts/buildBetaGateway.cjs",
+        "expected": "3f625828415de650cf442066786dd7f036bda9db680f9c81faf3146a496dbf20",
+        "gitBlobSha256": "7e16b2bc1f066e6d88e248f119faafb3c0a7512ed9e85f594c7d3a1390cfbe04",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "scripts/costLedgerSummary.ts",
+        "expected": "1e9b7be88a2199785409be65f0533beea3d2a31c71b3f36e3c0165c8ac5c34c3",
+        "gitBlobSha256": "3d20229d03761716421488eb3cf8378af76f49efba38fd099c8dbe30bc3fd8e6",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "scripts/costMonitor.ts",
+        "expected": "6485fd68ae6930c8a0005a3c720cf9a007dc1ed539688fd3c5b90ed6beb6bc40",
+        "gitBlobSha256": "a6022cc19e6169f6cce16cb19d82fc1a11a9afebf1b8567c1813f42539a45113",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "scripts/costMonitorTimelineSynthetic.ts",
+        "expected": "d47cfe1ecf0b974e943ad960c31726029822373a3956f7d7811a4c136e51dc07",
+        "gitBlobSha256": "4fc0c50a911166c0d06b16726cc7f221e29748f3b68a79870e7b2d29903a47cd",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "scripts/exportModelEvaluationPool.ts",
+        "expected": "4a7c0b4300faba8e78ead7547ce13769899746fa28bbf39ef11291def25282b4",
+        "gitBlobSha256": "4a7c0b4300faba8e78ead7547ce13769899746fa28bbf39ef11291def25282b4",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "scripts/exportQualityCases.ts",
+        "expected": "930df884ea9cdd4402546e9c0ede2235218eedda3cf65be7971101a36c590312",
+        "gitBlobSha256": "930df884ea9cdd4402546e9c0ede2235218eedda3cf65be7971101a36c590312",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/ai/adapters/aiProvider.ts",
+        "expected": "dfb27a8d0def36be1a905aa539fb96e865de08a0819f4574c8baaa7b7192af68",
+        "gitBlobSha256": "dfb27a8d0def36be1a905aa539fb96e865de08a0819f4574c8baaa7b7192af68",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/ai/adapters/fakeAiQualityProvider.ts",
+        "expected": "5d6fe50bda3b85d4d255348562a92b21ee93578272f8ed935c42af3ca374f981",
+        "gitBlobSha256": "5d6fe50bda3b85d4d255348562a92b21ee93578272f8ed935c42af3ca374f981",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/ai/contracts/answer-generation.v1.ts",
+        "expected": "4840fa84e1e5e875559661e2a88c809186d469898162c3f82f2d322722386e2f",
+        "gitBlobSha256": "2330a107d482aba104ae51ec9b67aa0caa442d8c68b2e85f935af20be8804fe5",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/ai/contracts/common.v1.ts",
+        "expected": "b052fe83d308023f8db88bb8ce79fae36aaacddc98fc7d8a84dc76fd52d27569",
+        "gitBlobSha256": "b052fe83d308023f8db88bb8ce79fae36aaacddc98fc7d8a84dc76fd52d27569",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/ai/contracts/costTrace.ts",
+        "expected": "55bdcf2566b93fb72b0bc7edc3c566cd1d893f2bd9e8235809c5e3cb91ad6aa2",
+        "gitBlobSha256": "5fb484c561d7011df928fa82f15a326ae73853036df4c56a7e0ffa0df4512d98",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/ai/contracts/gatewayError.ts",
+        "expected": "78fb7162112c54662d5b41305ac7189a61c42b421bc0bc4d4e4882bccd369405",
+        "gitBlobSha256": "f43ef4fed96b237c2552fe4fa93a6214129aeef7cc8488eb1a1708ae551b075f",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/ai/contracts/index.ts",
+        "expected": "ca1c9190b7cc3c03ca7343490ad6e407a59265029b89955aae35608a4852a755",
+        "gitBlobSha256": "ca1c9190b7cc3c03ca7343490ad6e407a59265029b89955aae35608a4852a755",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/ai/contracts/practice-analysis.v1.ts",
+        "expected": "e4c7816dff6a0530cd5806e1ca6ef0a79aff7822bd374629b6fed207bceea81b",
+        "gitBlobSha256": "40fdb276fa4e8c0a0dd5dc3411633de0806e14cba35e98f9277b28582b993e01",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/ai/contracts/telemetry.v1.ts",
+        "expected": "bc4cf384c39f35648f01092860e4c0cb4402b2de596eb6a55a81121df9be6820",
+        "gitBlobSha256": "bc4cf384c39f35648f01092860e4c0cb4402b2de596eb6a55a81121df9be6820",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/ai/contracts/transcript.v1.ts",
+        "expected": "3961d29796c14a95bd1169f9ad3f606bffe1a8676d2f74dce3cc3566ff9eaa0b",
+        "gitBlobSha256": "3961d29796c14a95bd1169f9ad3f606bffe1a8676d2f74dce3cc3566ff9eaa0b",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/ai/contracts/transcription.v1.ts",
+        "expected": "56c09e278ae8c01d1f923c5d0df9a8600ffb2476d374453368879b6eba339929",
+        "gitBlobSha256": "1e57ecf6a2c760b8fa837e2838a32c1acceab13111344c026eb6077e67ba1d1d",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/commerce/billing/allowancePolicy.ts",
+        "expected": "b49d8fe132432fa192b8641b947bb5b3a3a131d05268ead727d9fd22fa06a183",
+        "gitBlobSha256": "610efd97e948fadfc3518460f34b723634028286e71f8ec74575c14dc4b0203e",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/commerce/billing/approvedProduct.ts",
+        "expected": "4fa2591abf2e2a24fce0410dc4fb6206f947884fe6c38f2c7b05613a9c80173f",
+        "gitBlobSha256": "5f75090881094fcc6f54bb00a3724102c385bc7f200135511046cfd64fd2b310",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/commerce/billing/contracts.ts",
+        "expected": "ad78dc958e9cbe108a87cd96d5111fbb6e202d3071ae893c86eae000a9c1709d",
+        "gitBlobSha256": "28653301fda4e56e985b0009d669c0f4c964f592e48df50e8b58f4622fe9ba54",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/commerce/billing/creditPacks.ts",
+        "expected": "95773d770704e8eeccf2003332e20c63ad04970ef9c7906835df5375ea8893f4",
+        "gitBlobSha256": "95773d770704e8eeccf2003332e20c63ad04970ef9c7906835df5375ea8893f4",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/commerce/foundation/entitlements.ts",
+        "expected": "2cf91fa5b31ec32789c4e078d5f89332e5c383cd1cd1244bbd62bbb783f244e5",
+        "gitBlobSha256": "49696ac5c940ce9fed09a147663d9402be4a34190fb744ac03ce0ab556334406",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/commerce/foundation/identity.ts",
+        "expected": "581e8879cfa7a876ea27e11650a8cc6e369309cfde456cc95411e2f729fd25cd",
+        "gitBlobSha256": "22a4bf1916320cd761c97705a991e936411303063d03f5aa15c4db79177ed2e4",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/accountAge.ts",
+        "expected": "3309743b30b0471842273068deb3d1315c571b8005fe505d05a10e936e84f4d4",
+        "gitBlobSha256": "43a356143ff16010df3aa7c4195b91e364d5fdcf60fb15ad5cf177aa8b1dbb97",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/accountDeletion.ts",
+        "expected": "af472a34b4297fff48b91382c6c09bba671b95ab549602268897c5692d28c998",
+        "gitBlobSha256": "e5ff0eda2defe036845448d05a2ce890801b78683ad08be1e83fbdf3c5c43673",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/accountService.ts",
+        "expected": "aa157000931d85352f77cce5dee50591106bfce06d093e1518128f55b8dfe949",
+        "gitBlobSha256": "586b8e32c7cfe034fbe6278ef443ea38b837aaed3aa2b27c6186c4dec8dbcd3e",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/adminMonitor.ts",
+        "expected": "6dd790f1edc8668bf8d842f64de13444b03d54124a9153ffcbc3b75f4d5d2c9e",
+        "gitBlobSha256": "dc13ec3c54d9c2bd54a2a04b2b722b75f60d8a1d69af60d7590f400174602ce3",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/aiModels.ts",
+        "expected": "b14974e1a0692254df24ba2ab135edfba461ba02720a020b00bd16fe64eef203",
+        "gitBlobSha256": "b14974e1a0692254df24ba2ab135edfba461ba02720a020b00bd16fe64eef203",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/config/aiSafety.ts",
+        "expected": "e86991fb8ce07e53f3b95165d02d89e3ef599394768df278081deee130958bf9",
+        "gitBlobSha256": "c5bbd39522e362330e80401d4a664e9730a80e1218916dd2d032122c929e9602",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/appUpdate.ts",
+        "expected": "06321498082eb5b9e4a9b09efc2cb18923b565294b8640596b74f1cbb2dd189e",
+        "gitBlobSha256": "eb3dc5d814c5b1398979356d09d18ff8600629ff6b07d9fa7b88f6d023ccfdf5",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/betaActivation.ts",
+        "expected": "1d9128ba770b3a5087e11deb095ba63e236222799f632e83c95a2d63aae65c62",
+        "gitBlobSha256": "1d9128ba770b3a5087e11deb095ba63e236222799f632e83c95a2d63aae65c62",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/config/closedBeta.ts",
+        "expected": "3d2d9f3b7f8d58d141766c0ebaa50f38bec50e6f6ad0341ad65e0d70c3131a61",
+        "gitBlobSha256": "f38859bd769b4f7b9a84d436160fec83b73fdc9a20b72f7603380c0de7283b7e",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/privacyPolicy.ts",
+        "expected": "e47faafb3be312e33a7a4c6bb136ae3cb3ac29bf86cb2dd3c01e2fded4fc66a4",
+        "gitBlobSha256": "c120746cb5126d5990e94ca02ba51b90440ef2dffbd3370e3b1bf2305ca66e58",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/qualitySignal.ts",
+        "expected": "881fcc6b6c4e9483290bb2126c94df59194bd0b38bce9528b23b44d389c1cf4e",
+        "gitBlobSha256": "af4f850518d5cf4fe4606097f1d77618c5749fc17dbcae7a4ea2d79afaacf287",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/statutoryRetention.ts",
+        "expected": "59c25d449599c9f4d3b723d70b59c3d39c2e2ed32a40ffcdb22f63d7160ab30f",
+        "gitBlobSha256": "d85580023e145217158d93e954eba036988394bc82cb81703c35fc38f1469007",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/subscriptionContract.ts",
+        "expected": "f88990aa273f45cd3834732d8f254548976c33f87cd5bc62324d2314aae9ba01",
+        "gitBlobSha256": "a0035fde3a5ae3cda9122368f753529dc84cce19bb68733fc4b4c37ee7100fef",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/subscriptionReceipts.ts",
+        "expected": "6fd12889e337523d97f0122cd6c9ea5fdfa9f4b53b9cb59d40471be3b362d1ff",
+        "gitBlobSha256": "c219e31e5a124350550098de05391093bfae80782c1ee5b801c22c947f3012d9",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/config/support.ts",
+        "expected": "49736703790d6babbdd0528d525a4c02ee9f9b434b0627ab9a24f5a9199cb5a6",
+        "gitBlobSha256": "6ea90caaf55ac3839d82048ab884e95ff641c29cc3b563fb13d88e487e5fceef",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/data/answerFlowHints.ts",
+        "expected": "6d8f640b98997fb00cd9d1647a208c9040ce03f9db5a5e99c4c2b58e20e5b6b7",
+        "gitBlobSha256": "493c803f0a81693ec7466ed6307014ea684f06d2134abc87fba98ad3c9856b98",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/data/opicSurveyOptions.ts",
+        "expected": "e44ad22b8066c13d664af8c406e5f82c264da491d268950fe475f613997bb8c1",
+        "gitBlobSha256": "2a550c01c47eafc5a753251bfda430a430829872de6a044f35b154d6cb6f54aa",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/data/practiceCatalog.ts",
+        "expected": "ce50730553b1991598656ec1b49f77ca5e2394ef5fd26c1f7db2052d00c51ed3",
+        "gitBlobSha256": "caee0378c31b21a2b66729e50fc289b5617554b0cbd803fe02a2b2de7ef600ce",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/data/questions/cafes.ts",
+        "expected": "abf71ae0cf490e6969bc2441c971a8bfc66e7f7bdda689f494a4dd63b12d5204",
+        "gitBlobSha256": "abf71ae0cf490e6969bc2441c971a8bfc66e7f7bdda689f494a4dd63b12d5204",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/celebrations.ts",
+        "expected": "c958ce109d3a8a3d83efbd2516eb2f9280670fdb7ec6f9fa3bced05fce38476c",
+        "gitBlobSha256": "c958ce109d3a8a3d83efbd2516eb2f9280670fdb7ec6f9fa3bced05fce38476c",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/clothing.ts",
+        "expected": "5ed096aa565771e5805b4332474581bf3373fbf3b618a50c627615ab3da9b68b",
+        "gitBlobSha256": "5ed096aa565771e5805b4332474581bf3373fbf3b618a50c627615ab3da9b68b",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/cooking.ts",
+        "expected": "d25e4a8dc65d9e2edba41c1150a676babc4ad24f9635871e4d9300f3ee6bec49",
+        "gitBlobSha256": "d25e4a8dc65d9e2edba41c1150a676babc4ad24f9635871e4d9300f3ee6bec49",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/environment.ts",
+        "expected": "50112679b7ba83e296e1f81506e247e894ef809d89c5f84bad14c68ae98e1a29",
+        "gitBlobSha256": "50112679b7ba83e296e1f81506e247e894ef809d89c5f84bad14c68ae98e1a29",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/exercise.ts",
+        "expected": "de2abaed855b6c4b53585f5e14518beb51bb06aba45a58fbaf5094ef4d0f7894",
+        "gitBlobSha256": "de2abaed855b6c4b53585f5e14518beb51bb06aba45a58fbaf5094ef4d0f7894",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/freeTime.ts",
+        "expected": "3d84ae5526305b18ae4f38155b1e58923f44679f7cd9ebe6644c607b28130ce2",
+        "gitBlobSha256": "3d84ae5526305b18ae4f38155b1e58923f44679f7cd9ebe6644c607b28130ce2",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/health.ts",
+        "expected": "4e9da176a3a4dca35a7b120b8b5f03ac80004c1a6e8ecf9369f6ee8487416dac",
+        "gitBlobSha256": "4e9da176a3a4dca35a7b120b8b5f03ac80004c1a6e8ecf9369f6ee8487416dac",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/home.ts",
+        "expected": "3c26fba3ddc24995c3074e76d5d993ccf6de3b4dd27eaf9d0db06502af6f7fa3",
+        "gitBlobSha256": "3c26fba3ddc24995c3074e76d5d993ccf6de3b4dd27eaf9d0db06502af6f7fa3",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/index.ts",
+        "expected": "2d8b9b22b519fab60b0204778a706ce3ecf83fc1b762c5767dc33b9f6ddd0319",
+        "gitBlobSha256": "2d8b9b22b519fab60b0204778a706ce3ecf83fc1b762c5767dc33b9f6ddd0319",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/media.ts",
+        "expected": "6c3adedc5eee751a2d1d2162abe63950ef7c06f447ca83e292077311c28ff804",
+        "gitBlobSha256": "6c3adedc5eee751a2d1d2162abe63950ef7c06f447ca83e292077311c28ff804",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/movies.ts",
+        "expected": "937a66b20d013e1514e191f113873f72cda84f428f099d3fc164ee928cb60358",
+        "gitBlobSha256": "937a66b20d013e1514e191f113873f72cda84f428f099d3fc164ee928cb60358",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/music.ts",
+        "expected": "9093929b2170a3eff0a9c3959b93db77969460211d9583bdc3f531f27272cf7e",
+        "gitBlobSha256": "9093929b2170a3eff0a9c3959b93db77969460211d9583bdc3f531f27272cf7e",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/neighborhood.ts",
+        "expected": "de07dfc870f069e41b9576b237d9f5f19ec6ae1a867cea3eff9dfa44aba9d02a",
+        "gitBlobSha256": "de07dfc870f069e41b9576b237d9f5f19ec6ae1a867cea3eff9dfa44aba9d02a",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/pack.ts",
+        "expected": "3052c3bfad089f732070ed5a3bf3df376286d571dc18861c44af5946d4ddc0be",
+        "gitBlobSha256": "01f7066bfbcd3651b6d250ea0e452e4be59d3c822da4405226a45a1efd8f09ca",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/data/questions/park.ts",
+        "expected": "32f8336e163d9ecf3be5cced0adaaaae63bbab4c17e5306f16117ad02a773170",
+        "gitBlobSha256": "0b74004062631f033d1f9182187eca35f5fd28c17f84e6622bb7de8402a199be",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/data/questions/people.ts",
+        "expected": "5c7a92d85f45a15c23714aa325402e6b7796406204e5372fff81fecfee959767",
+        "gitBlobSha256": "5c7a92d85f45a15c23714aa325402e6b7796406204e5372fff81fecfee959767",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/publicServices.ts",
+        "expected": "492acc8994c141377ee66fd8301b43390bc7a4f659d905f415f0789dcc609a8b",
+        "gitBlobSha256": "492acc8994c141377ee66fd8301b43390bc7a4f659d905f415f0789dcc609a8b",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/reported.ts",
+        "expected": "a5a6010e4ec9654e27e0a311aa3a4883bba9fa41b4372e11ddb472831c9dc164",
+        "gitBlobSha256": "a5a6010e4ec9654e27e0a311aa3a4883bba9fa41b4372e11ddb472831c9dc164",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/reportedBatchFive.ts",
+        "expected": "2b74ea9dc490fc7effaa1d398929a40019ae8bbb3fca0502319e42bb2cbd22f1",
+        "gitBlobSha256": "2b74ea9dc490fc7effaa1d398929a40019ae8bbb3fca0502319e42bb2cbd22f1",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/reportedBatchFiveActivities.ts",
+        "expected": "d8bb41249122e127209f4e97bda3df8777ea5a5591a96054f471bb81a64a9421",
+        "gitBlobSha256": "d8bb41249122e127209f4e97bda3df8777ea5a5591a96054f471bb81a64a9421",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/reportedBatchFiveLife.ts",
+        "expected": "babf7c3de3a3cfecbb092e9e89ef117cffa5ce67ab06df0d6c884f5e6b9573f1",
+        "gitBlobSha256": "babf7c3de3a3cfecbb092e9e89ef117cffa5ce67ab06df0d6c884f5e6b9573f1",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/reportedBatchFiveSociety.ts",
+        "expected": "8f42c5d5c2c72ef67a3578256c04c6a6f6eeb4c8d2af2ae5a68aee95608c7a2d",
+        "gitBlobSha256": "8f42c5d5c2c72ef67a3578256c04c6a6f6eeb4c8d2af2ae5a68aee95608c7a2d",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/reportedBatchFour.ts",
+        "expected": "f0be53e43a8efad818fd938631571cbc946312f17c714c41513b057aa91f391a",
+        "gitBlobSha256": "f0be53e43a8efad818fd938631571cbc946312f17c714c41513b057aa91f391a",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/reportedBatchFourActivities.ts",
+        "expected": "5d1345e86fc8887f3603c65def61df1f3a7747bf47979409f069e5683d8df665",
+        "gitBlobSha256": "5d1345e86fc8887f3603c65def61df1f3a7747bf47979409f069e5683d8df665",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/reportedBatchFourLife.ts",
+        "expected": "b0d69f4bc609a87e5f007d72f4c065c3c1c38352740340b1a30043983aef666d",
+        "gitBlobSha256": "b0d69f4bc609a87e5f007d72f4c065c3c1c38352740340b1a30043983aef666d",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/reportedBatchFourSociety.ts",
+        "expected": "53941303f09865a6dbbc03fe25b87b5f49b9f1e813e7c37ac9859f07ff3ba3d0",
+        "gitBlobSha256": "53941303f09865a6dbbc03fe25b87b5f49b9f1e813e7c37ac9859f07ff3ba3d0",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/reportedBatchThree.ts",
+        "expected": "7ef2915540ae35001c36ac486bb20a8d0c2f55d14b924cc04a18b9e0736de34b",
+        "gitBlobSha256": "7ef2915540ae35001c36ac486bb20a8d0c2f55d14b924cc04a18b9e0736de34b",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/reportedBatchTwo.ts",
+        "expected": "241b0c1d3966db85e4174c8001d400bb46dfaefc540c5740e74804d2fe700187",
+        "gitBlobSha256": "241b0c1d3966db85e4174c8001d400bb46dfaefc540c5740e74804d2fe700187",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/restaurants.ts",
+        "expected": "c5d67c0fef98fe3bcdb4fb6b4703542109f74fc2ca33b6e22c1f1af79dbdeb29",
+        "gitBlobSha256": "c5d67c0fef98fe3bcdb4fb6b4703542109f74fc2ca33b6e22c1f1af79dbdeb29",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/shopping.ts",
+        "expected": "5a638bc39d9f1e4f65f06dcf2621efdab887094047599a91e6fc3ee960735b81",
+        "gitBlobSha256": "5a638bc39d9f1e4f65f06dcf2621efdab887094047599a91e6fc3ee960735b81",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/sources.ts",
+        "expected": "cfba56638bd66ac94d17124ce0689d07b7d995e20ae13eb4cf5484b0f7769589",
+        "gitBlobSha256": "cfba56638bd66ac94d17124ce0689d07b7d995e20ae13eb4cf5484b0f7769589",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/sports.ts",
+        "expected": "e9b7ec0c6892403f074e1eea561689ae34d0ab51d767fc561128ecbc3614b159",
+        "gitBlobSha256": "e9b7ec0c6892403f074e1eea561689ae34d0ab51d767fc561128ecbc3614b159",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/study.ts",
+        "expected": "cb82ca463e51a7540722bd4d96c08aa756b21e92222842c4a7c41ccb5cf1cfbc",
+        "gitBlobSha256": "cb82ca463e51a7540722bd4d96c08aa756b21e92222842c4a7c41ccb5cf1cfbc",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/technology.ts",
+        "expected": "dc217420e47948aaa26797aaf5bfba2ce2e1f2c789072774d5b45dd9cfbf66eb",
+        "gitBlobSha256": "dc217420e47948aaa26797aaf5bfba2ce2e1f2c789072774d5b45dd9cfbf66eb",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/transportation.ts",
+        "expected": "085ca379a8df564e72b3e2f69b8605ce422ad04368ceabd0b14a5667b239de2d",
+        "gitBlobSha256": "085ca379a8df564e72b3e2f69b8605ce422ad04368ceabd0b14a5667b239de2d",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/travel.ts",
+        "expected": "998e301de4d2786c1213b9682a2d866aa86d9a90659ff605f5eb301d974ab2d8",
+        "gitBlobSha256": "998e301de4d2786c1213b9682a2d866aa86d9a90659ff605f5eb301d974ab2d8",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/weather.ts",
+        "expected": "2d9edd70a313eab9c5007f880f2cd613443f5d24ee083905e7a9b55191fd8ac6",
+        "gitBlobSha256": "2d9edd70a313eab9c5007f880f2cd613443f5d24ee083905e7a9b55191fd8ac6",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/questions/work.ts",
+        "expected": "53bcdec69d4028106c7ad6f12b85d6f237dbfd75bfc5104e12b5be3ed64f6f17",
+        "gitBlobSha256": "53bcdec69d4028106c7ad6f12b85d6f237dbfd75bfc5104e12b5be3ed64f6f17",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/data/surveyQuestions.ts",
+        "expected": "dee5d9a64a6ea1155f542b4bdeffa368dc1fd37427cdf7df60688a6085bcb358",
+        "gitBlobSha256": "7c1bd669a79d763f0d7fdb44a4a9bb2827acaadee4e3261b6d0a00000e5b6cf0",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/domain/practiceGoal.ts",
+        "expected": "61c13e8035ec35308e1b4d234d5b4da45ea30de8a40fa4c1ae35a9b4c5f8c842",
+        "gitBlobSha256": "bcab3354fffb387b10cf6bfdf51245ebd9c53ca1713d5d2c4bf580d2f690d9a9",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/domain/questionCatalog.ts",
+        "expected": "07a558cf26d815cec315b1966e467745969c5b0c0f900547cce87148f65ac95d",
+        "gitBlobSha256": "b16a078f5ff93c1ac474433b43825253e18e58ef7f9d1cc89823fc2a316d633b",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/domain/types.ts",
+        "expected": "8263693966795ab0f99b4ebfc03ce60fd6234627ce7a170c43977a81b985c393",
+        "gitBlobSha256": "1d57b569b16f081d690f191be1eed39542cce7bdc134c6bc261b5f558446eb80",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountAiResults.ts",
+        "expected": "e1b394ae440270cff65c7c1053e892b31d651d26b4d2b404a85b26ab7fe36977",
+        "gitBlobSha256": "f31a001f4f785757bc1b86a8c1b4889e7c3f0f4a8c5a989a85331b814357687e",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountAiRoutes.ts",
+        "expected": "e2ab67a65edfd024f8b521ba1578d4c62dbe21c71b3a65cc6ac2617dfaada63c",
+        "gitBlobSha256": "c1cd83dfb5384a26a7ea9d40c2aa97103eb50a0cdb38ececbb448be004a01b2d",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountCanaryRuntime.ts",
+        "expected": "98fe9911d1864d55ba9ff2c80a4bca0e5ff89b01d2b3ceb30a39888e623c1eb3",
+        "gitBlobSha256": "22fec67e801007c20f29828d3a12d1a0c63c1e53f8170d0f601d529b7c1d674e",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountDeletionExecutor.ts",
+        "expected": "f071a520f3242351ea347cee94a1ebd8fdb9368ddd0763913b57613f2159a470",
+        "gitBlobSha256": "06fa4864f01456e72d9a1fd347b8522108d9b1f848abed8f56299243ccb489f2",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountDeletionPage.ts",
+        "expected": "5b1d77b51d9841a25a3b52cbb036b290acc053efb14917abb37889eeaba5a803",
+        "gitBlobSha256": "954f9f6a9d4cb76c45c0b01e16f20e69480e7905f215cd7ee36860acd78535c6",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountDeletionRequests.ts",
+        "expected": "fbcf54eeb8b08e02429262bc153ceb10def1d5cbdfacf8c985dff9a2b4aa534e",
+        "gitBlobSha256": "696e4370eb7618fd73fa434618c1faed927f1ee8512eb1bdc0e6437c053ec2e2",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountGatewayComposition.ts",
+        "expected": "e90876c75d8d9eff77e1481ceb1588c9bf7528747a7ba3679ff46877c33fd22a",
+        "gitBlobSha256": "856db2d60937884f55285f46e60fb40ae349a93e767c6cab33088a5b8388f1a7",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountRoutes.ts",
+        "expected": "df587b36686ade9c826a790cb82d3bbef6d5d11f95a76d7fb7493af2fc90356f",
+        "gitBlobSha256": "d58619bbc1fd03af8143c5c494e5110204e6031e36ea0b4fd45d489a3630e680",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountRuntime.ts",
+        "expected": "0c7bbc1f96c0039f145ea3446ad93d30a4829d8f45b48e5a5fc7c498c98746cd",
+        "gitBlobSha256": "e3e48aca7729ec200dde3b64c0c22c9776b16f7f34e0d86e546186fc51e70e75",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountServiceParticipation.ts",
+        "expected": "26b1bb42074ff7076b90c13344194590c70f15c2c098147605c63c9be61a3917",
+        "gitBlobSha256": "ab60bfbb9a45557d9051af9750077ab82da5e314853a265a42453a41acbf28e2",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountSessionService.ts",
+        "expected": "e16712274bc4a782e925b1d9518cf69a65ae4df5eeb97ef3fb0c687415a10208",
+        "gitBlobSha256": "6a38244e0ea744758dcd3b998b7e15ce9d607b92de73bf4e9eeb663c73ad477c",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountVerificationConfig.ts",
+        "expected": "a0cf70a18ca2c88e9ec1ca19ad007f7784cf32b8b974ebf29138b120ae81af1e",
+        "gitBlobSha256": "5d6d949f6fe15b1e0fc32bf1ac8cd54e2e7ed38d72bea1e77dafc15c11ed525a",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountVerificationRuntime.ts",
+        "expected": "3d2000657ed0b20cb01b0c35dc20cdfd81a83e020a1b5ac81c065ee7b357fdf4",
+        "gitBlobSha256": "8a8d292cbcbe6b232f0c9a0f9100a9d4b87033a413eee5d5533d8c70997e2f0f",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountVerificationSecrets.ts",
+        "expected": "224d4a0bfc04d11180e842eb1589ac6a020efa17362c5e10ac58a1e5983d143e",
+        "gitBlobSha256": "c15bc76317e6b68ff91aac7a3dd0ca7ef010cc886505c81204262b890ac6afbd",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/accountVerificationServer.ts",
+        "expected": "b581255f77a0ec631c9ec2a57f67b5d87d650e04d7466eda41fd247ed724faba",
+        "gitBlobSha256": "2a9b59e32238ab6a243fd19821e65314a5adea742def82e799705f9cc75c4d82",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/aiReports.ts",
+        "expected": "ecdfbc2be7719746bcbc7349ab5edc4957ce83d2499f5b7e0ec2eca0e0ce4014",
+        "gitBlobSha256": "36ad790fa345f9a18afbd074586d5e5431a02baa6db7ed525742e7409f21e1ac",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/contracts.ts",
+        "expected": "4a2012930c423fa84ea62c3a66d4cf2f34f8a14f23946ad75130d4bfdf951a1d",
+        "gitBlobSha256": "9d47e37bd3db21abfec3e52a38fc06036fbb38fd095f983300148d1a112ba89b",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/firebaseTokenVerifier.ts",
+        "expected": "1a1f9a03c5ad1ea1aa6061a026119885408a29c53a0cebccf2d04b3efbe485dd",
+        "gitBlobSha256": "245b0d726b380a6cdaff39e960f456e88d1b1f5167e1a74de72d3507251cebf9",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/freeOnlyStagingRuntime.ts",
+        "expected": "0f8493ff0819bbef1b7888c9b010d15b0fdd1be0a198803a54007aa5bfbcf7b9",
+        "gitBlobSha256": "33c357f35c32a5de302a175fcded7524e8fcc2899df4e24470985dce239aa417",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/privacyPolicyPage.ts",
+        "expected": "726c7998680e233d20a3847da38a1dc5117b644448dcdaff9e0c19114f06419b",
+        "gitBlobSha256": "71207067e43519cf518bdaf8dee642591cbdd5bee126f908017aa740b3d32d6b",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/privateStoreCleanup.ts",
+        "expected": "8791cd4bbd61cd9cd0f699939aafd3ce3adf1a82425c42648f18c0f758ba8ade",
+        "gitBlobSha256": "197d3a9e4bba47ee2cda785ebb04957303650279c79e58bf81c2b65d58f3ad9c",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/accounts/sqliteAccountStore.ts",
+        "expected": "d9e3aae06008af1b212ce0675c172707f7f7e5b81b760f063ee2f02ce37060fe",
+        "gitBlobSha256": "8d9016ae0ab2a8718cfa9850758a7a68d6066b3adff17f614b7df30e408f1434",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/adaptiveAiLimits.ts",
+        "expected": "cba8da5637ed2c2531f7709d842b00b6ec2ea077f4c2ba5412bc34918b68bd07",
+        "gitBlobSha256": "d4b81302bc9c5175f3177b1a6dfc0daf9f2dbbead43139a597c6ec85b467f334",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/admin/adminMonitor.ts",
+        "expected": "d14f99138342c4bb6b7d35eae840eae6a488b0529a68d02d62f568d1ad15add5",
+        "gitBlobSha256": "978af467660123b6f526db8e594afeab1559edb08e3bdf98729839ea9064a1cb",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/admin/openAiCosts.ts",
+        "expected": "f03b6253948772ebf02adcae7c791bafd0a7f64a3a5cd83fa0abe2becd6026e0",
+        "gitBlobSha256": "49a2a78874e4a9569225a6c272f0cabf8825074fded160e1f37f287f77f0a48a",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/admin/operationsStore.ts",
+        "expected": "5284f8116ef4684dbb4818de410d7e24db93b717714801579b148ca73896e0cc",
+        "gitBlobSha256": "5cd3e07a7a56f022f0d880c765d0637a3e0bf5bfcc787fb79c792fe9b8335def",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/answerGenerationDiagnostics.ts",
+        "expected": "b77806f3df93cf0bc85e2755f4f73693c98829a61174d958be74892af1b6c781",
+        "gitBlobSha256": "fa2b009ed35614ecedb5bd4d12214e84581bea009ba5112408cc1db7428c3243",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/appUpdatePolicy.ts",
+        "expected": "bade09ef0aef8fd021400499ee36de882549d5160aa6ab57fbd216aa0fececba",
+        "gitBlobSha256": "a73e3e0c976b94cde7969613353d58a2b7e3be17b8c484ca65309044d0663f77",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/betaConfig.ts",
+        "expected": "767b508382805c299f2e14e658d2c5793441d47d208d38918cdcd71c6414d789",
+        "gitBlobSha256": "767b508382805c299f2e14e658d2c5793441d47d208d38918cdcd71c6414d789",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/server/betaRequest.ts",
+        "expected": "5467e443a1cd0c71d858cc1667f64318670e7c85178ef0f65ce079ece2e21312",
+        "gitBlobSha256": "054807666c7c5cdc38151067a2ceabefd820855198a08ff1ce2e2b846d27a484",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/betaStore.ts",
+        "expected": "4eb8739e2ec575f825e908c75159124241f3c7ecaecc8b57fb3d01d5a29a7fbf",
+        "gitBlobSha256": "8b0ddf8b4e91e8c9b24ab9d2265e528ac9b528f041ead6b315cc3ddcf3ec9344",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/betaUpstreamTelemetry.ts",
+        "expected": "fc6efb9f4584476492f40e466115b2f77820c7dfb80162c02ee4844a45573775",
+        "gitBlobSha256": "70c27005b2ac93aa93d7e2e08727091d682a00ba5fa8d88b91fefa34bd3be063",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/billing/accountBillingRoutes.ts",
+        "expected": "c2c07a8eff99e235be19393d6d33c46d14934256ec4575215c76b44c884c7fab",
+        "gitBlobSha256": "6c5a850aac5917a296322919eb927e25dae886a61c77a8b3bb3b96c87c906d93",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/billing/allowanceLedger.ts",
+        "expected": "c45756dffbe3290964ce150e287bf10e82e7c14c8cfce7a5d81218449e56f025",
+        "gitBlobSha256": "d2277cd36dd0739c7e2e94918b1f4dddf933feda81d4a1314adf7bfc6616ff84",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/billing/billingLifecycle.ts",
+        "expected": "dcdfb094a97a26b673d5ff2e7191d58ad9f12baf3762cda30bbdd4f88d9f18d6",
+        "gitBlobSha256": "cb4aed893f7a9e5c3ee6d58d6d1896a58c6877d01b309a9c117a4f1ed0fba414",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/billing/billingRoutes.ts",
+        "expected": "c54b60ddc73afe072cba9f966d7f76d8cdb044ba3fd4e6cf9eb90de1efe816ba",
+        "gitBlobSha256": "7eacdbfb671d8afdb13b47f97d06153c42110b5c9e356cabd2d4874cc4de3320",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/billing/creditPackLedger.ts",
+        "expected": "4226288fda34e76f13e2c66519a549cdc515547a792d47a2b80f504ddc1dcd17",
+        "gitBlobSha256": "3e0b999125a95445113f800397902951f2ae8ff60e7913f197b59f0031fcc0ca",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/billing/creditPackService.ts",
+        "expected": "2ca29498d576766c1973ab652391b57f2866bb5f7d4e2ec2798fd6ebfb41b490",
+        "gitBlobSha256": "2ca29498d576766c1973ab652391b57f2866bb5f7d4e2ec2798fd6ebfb41b490",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/server/billing/playPublisher.ts",
+        "expected": "448984397c4d9b75dc6ebf145dcfa63b2cb6b85b539d878047ae826f3db87399",
+        "gitBlobSha256": "cd4ba8e956f46babfaa0c36d97a5ea50083e3609eac29348c2fbe82c9f5a89c1",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/billing/statutoryRetention.ts",
+        "expected": "96443aae6fc7f83daee42eb449d56e2d1598412afed5ca5565976d6c7a2afa4b",
+        "gitBlobSha256": "c517001f697411c3df691cc8243d44807c59a586d620404f30ba5ab008180ae2",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/billing/subscriptionSales.ts",
+        "expected": "979ca8b6d742cf0b05df4214c7e19f3e6a2af8f6eb4539ae52a272c29eaab319",
+        "gitBlobSha256": "5c591c4899fbaf86cc39d43da4a7b9395fac1fe82bb92b0ad1ec0c84b2f0400a",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/billing/subscriptionService.ts",
+        "expected": "2742814df8329233b51ea669f2f78166ef0adcb2b289f2979e9c2bf59a50b154",
+        "gitBlobSha256": "73dd2719a6e059029a97640e11c9dbc43ae882e72f692e4ea289b9d69c1f1c94",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/billing/subscriptionStore.ts",
+        "expected": "f620a1da30bc1529b2ed2650e82a4b98d857b31dedbd2a93862def4f0b1ef577",
+        "gitBlobSha256": "060f0459013fa938aa25f70d582e313c5597eed7ac3a72e9b0d26d5537e848a9",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/closedBetaStore.ts",
+        "expected": "057240975c789b242789dfdccc51467f3694869aff4c6e086b552c368d67ed97",
+        "gitBlobSha256": "29215515cf35757c5683f576e884e8b3467f1751e05022c96e0f222c9ddf0d4c",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/costMonitor.ts",
+        "expected": "2da25d0ac84d5bf06ba16d915a27f7a784a7535be059e4d36c510f3720c47fa5",
+        "gitBlobSha256": "baf804c466f159bea14187eb739ccc14046bcd65b28e8dc35bedea7c87b9b347",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/costMonitorReport.ts",
+        "expected": "6efef9abfdfc090e177ab11b1a5ca5415b0f1dbd3f7ae779047f9759c7565180",
+        "gitBlobSha256": "71f03b6ffd63182df62387817d3a2f619b5d9fe7cdccdb994363fd457006ccbb",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/costPricing.ts",
+        "expected": "b434b6fa5107c7fda1737f4fbd81a211e648a4eab310f79c93327991d3e81a51",
+        "gitBlobSha256": "2276469c63b59eb051bf171d5d56b846f290bf82d01b07e1b2534c783702ff37",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/costTelemetry.ts",
+        "expected": "dff160f690f01286c207ab49769ec4c2c8f2c161683cddb09de4c2dcdc9b5f60",
+        "gitBlobSha256": "af2945433ea261c06bd4473e7a751934945c01304fcc52d466ab96aac300128d",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/costTimeline.ts",
+        "expected": "9cf2c56a5301e370751cb938f9ae047906d35090fbf6e70d34c30a906c27f7df",
+        "gitBlobSha256": "d6f416396077a8a934f358750a651abb9cce58196026a911a8c874c79c500b30",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/gatewayServer.ts",
+        "expected": "91123057b0659ba024f46bfb1807cb2bb198345149eb853d0ea17d6e66070dba",
+        "gitBlobSha256": "24aaf8d56acdf4e430bc37ff0b8f18d15c89c5c5b20093418a3311618efaf5a5",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/gracefulShutdown.ts",
+        "expected": "d77aaee6e7edd5e85c3d66a1ad114ac483503f65e6cde24d01db601259aaa6e0",
+        "gitBlobSha256": "d77aaee6e7edd5e85c3d66a1ad114ac483503f65e6cde24d01db601259aaa6e0",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/server/mockRecallAnalysis.ts",
+        "expected": "8cd200a76d1d0cf7f9c4a46163734d5076c116ad66b3071865c96c1a434490a4",
+        "gitBlobSha256": "8cd200a76d1d0cf7f9c4a46163734d5076c116ad66b3071865c96c1a434490a4",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/server/multipartParser.ts",
+        "expected": "9573cc2a45019b5c7cf1692b6961da5c5eb29b3309f64fc7e4be6c5717e7fcf6",
+        "gitBlobSha256": "9573cc2a45019b5c7cf1692b6961da5c5eb29b3309f64fc7e4be6c5717e7fcf6",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/server/playIntegrity.ts",
+        "expected": "b4d74d0efa19e0c4ee0e650dec1f6ffa02c2a6366bad293d351a088fcb039357",
+        "gitBlobSha256": "b4d74d0efa19e0c4ee0e650dec1f6ffa02c2a6366bad293d351a088fcb039357",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/server/practiceAnalysisDiagnostics.ts",
+        "expected": "1ef7c306419dffb95daef6767af374db56d0e4cc1c009c678f869670db740e6e",
+        "gitBlobSha256": "1ef7c306419dffb95daef6767af374db56d0e4cc1c009c678f869670db740e6e",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/server/qualityStore.ts",
+        "expected": "5df9c1195b475e30c9db0532fa07d72904f17a9f70c924026a3b690400cb35a2",
+        "gitBlobSha256": "9a17d4dfe0139a79a853d04f81db2270ab5c6f0166455a31cfb69160d52a7f5b",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/repertoireQuality.ts",
+        "expected": "071afc4667c39bc51d7c6d9acc0003ba7c137fe42d5a6fb1adef794c84555413",
+        "gitBlobSha256": "071afc4667c39bc51d7c6d9acc0003ba7c137fe42d5a6fb1adef794c84555413",
+        "match": "git-byte-exact"
+      },
+      {
+        "name": "src/server/runAccountStaging.ts",
+        "expected": "927a635987814babd629a3ef5ff86c589bec6871f69c2d5145a504cca83e6238",
+        "gitBlobSha256": "26d72874b6fdad0d9b6f7c42529ddf3cd6f2c232fb41b55f69c8275beae76512",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/runAccountVerification.ts",
+        "expected": "af8cc15c600150dd09ad030c740a672045ffe4d06f62450b0c74e3c3cdbcb701",
+        "gitBlobSha256": "d63f78572c35c64f3822a1008f7cf010d59001022dce976950ddfae3327ec911",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/runGateway.ts",
+        "expected": "b166fcfb5e2d93ce216bfd915dc7f1194456991e395d03644c37ccb69bce9009",
+        "gitBlobSha256": "c425188c5eb25f521f5ee6fdc9002f113c7554263277052b1dccd7f6c83ee381",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/serverOpenAiAdapters.ts",
+        "expected": "5b3b434d9440773773f45a616c8d776c4bb4ddf6666d2de255f602412668adda",
+        "gitBlobSha256": "83640428befc9f879100580e47448b71115e9adbfbc0cdc8ede2f4e334d03ede",
+        "match": "git-text-with-CRLF"
+      },
+      {
+        "name": "src/server/upstreamDeadline.ts",
+        "expected": "03779808b50fb1d30b7407b2b265a0dad17cc9ae196503934af2ef1911e4ded8",
+        "gitBlobSha256": "03779808b50fb1d30b7407b2b265a0dad17cc9ae196503934af2ef1911e4ded8",
+        "match": "git-byte-exact"
+      }
+    ],
+    "directory": "artifacts/task-010-artifact-25NtOd/old-deploy"
+  },
+  "candidate": {
+    "status": "built",
+    "artifactId": "171b1f7c3b774ddb56698edef54b052aabf501c6fad6f22cef7e7c19cae246d2",
+    "directory": "dist/account-verification/171b1f7c3b774ddb56698edef54b052aabf501c6fad6f22cef7e7c19cae246d2",
+    "files": 160,
+    "sourceRevision": "d91f2424a76b1ab292b09c95d543ec035311a648",
+    "payloadFiles": 159,
+    "sourceFiles": 160,
+    "lockedRuntimePackages": 192
+  },
+  "changed": [
+    ".env.example",
+    ".node-version",
+    "README.md",
+    "app/src/config/accountDeletion.js",
+    "app/src/config/privacyPolicy.js",
+    "app/src/server/accounts/accountAiResults.js",
+    "app/src/server/accounts/accountAiRoutes.js",
+    "app/src/server/accounts/accountDeletionExecutor.js",
+    "app/src/server/accounts/accountDeletionRequests.js",
+    "app/src/server/accounts/accountServiceParticipation.js",
+    "app/src/server/accounts/accountSessionService.js",
+    "app/src/server/accounts/accountVerificationRuntime.js",
+    "app/src/server/accounts/accountVerificationServer.js",
+    "app/src/server/accounts/aiReports.js",
+    "app/src/server/accounts/sqliteAccountStore.js",
+    "app/src/server/billing/allowanceLedger.js",
+    "app/src/server/billing/creditPackLedger.js",
+    "app/src/server/billing/creditPackService.js",
+    "app/src/server/billing/subscriptionStore.js",
+    "render.yaml"
+  ],
+  "added": [
+    "app/src/server/accounts/accountAiSettlement.js",
+    "app/src/server/accounts/accountDeletionEvidence.js"
+  ],
+  "removed": [],
+  "classification": "OFFLINE_GIT_AND_SYNTHETIC_ONLY",
+  "payloadDelta": [
+    {
+      "name": ".env.example",
+      "old": "61d0227eff1554617c263b36aa998d17405bb7ef7faf20595084234391fdc831",
+      "candidate": "c3926e7778c2106285f269b9ecc1559aba1a7dcd19471fe0ccb490ee3fb89cb1"
+    },
+    {
+      "name": ".node-version",
+      "old": "73fb1b615e2043a933be1c0895cde4358036acc28d785692509b822aa53c761f",
+      "candidate": "d9f318747a126ce2247661af67852b185def7789492eabfad7bba322be087c33"
+    },
+    {
+      "name": "README.md",
+      "old": "d10312ced06ba26fc370ff8e5ef054b71d40a3857b8eabb409db86f760ba1266",
+      "candidate": "acb36064ec6ca4413e7d6d038fba74b10d3cfb41e986df22752e0de3ca865927"
+    },
+    {
+      "name": "app/src/config/accountDeletion.js",
+      "old": "875180606c29c3be5c272a28b6be2abfd94c62e10015285ffebc23f4a0109e14",
+      "candidate": "8e4cd918476dcb2d49fb8f49d0044a84f13f97080750748069a7c9458d7c68b6"
+    },
+    {
+      "name": "app/src/config/privacyPolicy.js",
+      "old": "c5dd7267d50e94b747c1a956c96d704e07148678a535052820546355d76bef59",
+      "candidate": "769296f632b5c71185f990efcb03ab3302f3e3a829fd24c141de93c3a89791a0"
+    },
+    {
+      "name": "app/src/server/accounts/accountAiResults.js",
+      "old": "739c5066f4906dc387b6e315970152f45aaa848d582805db64d88cabc0aa3d0e",
+      "candidate": "62c7589b98abefd27f00760b94b32f3390182b1aa4850b1fd6b146832258e6a4"
+    },
+    {
+      "name": "app/src/server/accounts/accountAiRoutes.js",
+      "old": "874530a480bb4bcad1d5fcd464bfde45ac33b6fb69bc16700be2b481cd737022",
+      "candidate": "28372ebb183cc17aa452437bd73242396bdc4e26a7f7be936baa04390956e6a6"
+    },
+    {
+      "name": "app/src/server/accounts/accountDeletionExecutor.js",
+      "old": "518dd677a73ba8fef0ea05f44cff694f285bb564c609ab647bd896e7a5e89449",
+      "candidate": "a37d00663a6c85a20e37146afa2ddf458847facc36ca0ae6d6e88492fe13bc59"
+    },
+    {
+      "name": "app/src/server/accounts/accountDeletionRequests.js",
+      "old": "9abfa78ee3aa5ff4c47a4ca02fa2511a9fc84885de3f71d29cf8bdaa20c2bc98",
+      "candidate": "377d1334a2605f34d066864ccfb55f6f5bafc88524c7ab120601521fe8cd6641"
+    },
+    {
+      "name": "app/src/server/accounts/accountServiceParticipation.js",
+      "old": "ec8637f65acc40daa4de51a8e6c630698874cc91c8baffdef33c33406aa7ac95",
+      "candidate": "fb223eabd29f844cc8094bfccce5bd4fac6e6ad1bce4d8b204c61a156156cfde"
+    },
+    {
+      "name": "app/src/server/accounts/accountSessionService.js",
+      "old": "51b05b6a63b54a32fae60ff562384428ec63b8902d1d66b2105497c49ea3381d",
+      "candidate": "15aa5b4b24c3b4e958b3cf868990f25ea2b0a7dde6c9dcc8323e6e4a9219f128"
+    },
+    {
+      "name": "app/src/server/accounts/accountVerificationRuntime.js",
+      "old": "2634c138961eaa6ce126bf94d9a63d7337d5959bccaa23b31a8a9fcde51ea243",
+      "candidate": "b5e77d1668d8580f49e0d08cc2c05315639a80aaf1f4a07229e670e4c51066a6"
+    },
+    {
+      "name": "app/src/server/accounts/accountVerificationServer.js",
+      "old": "1155938a3eaddfb10d4ec72a569bd3da52c654e8d7e201e0298ba75283559fc4",
+      "candidate": "7c9b0539e0686eab87a4dc0f7464fff25676bac4264f0995181753909365cf18"
+    },
+    {
+      "name": "app/src/server/accounts/aiReports.js",
+      "old": "830b5193d630022b5902b251f6ce389b27941af07a83f410cda5ecbce0051860",
+      "candidate": "2395f3e72271180f8db4e9979da55da46895faeeb653eb478be7e0a0fa401b27"
+    },
+    {
+      "name": "app/src/server/accounts/sqliteAccountStore.js",
+      "old": "af26cac00a48b0da3f9961a9187f717593ebb8f2c581b719aa25ebd63622e247",
+      "candidate": "872b79597390b3385eea62c85a7dbfd18c7a4f797e82cc023d0850572fa3bd5c"
+    },
+    {
+      "name": "app/src/server/billing/allowanceLedger.js",
+      "old": "d122accad76b23d9480510ef130c16cb416ba91210e647fc228ca673a0e4dbd1",
+      "candidate": "317af545556e1c7908d3b2df55ff406c9f199bb9d961eb88cf44f92ec7a0a74f"
+    },
+    {
+      "name": "app/src/server/billing/creditPackLedger.js",
+      "old": "68549214dfa4d8238c0f8acc80fa3505551d07a3c0a4285b01525bf95b40ce2c",
+      "candidate": "b67c9abcf44929296462b5d959a85fa1adccfaa5945f69bd771278cb6f858525"
+    },
+    {
+      "name": "app/src/server/billing/creditPackService.js",
+      "old": "bfa7ab8226e49167302239bcbf0c907718dd09ba51958bd4958128916c4737f6",
+      "candidate": "028818e4ba74591ae91e803ed4f7728b8ceac9b1951bd6e29b86c67e650f9ec9"
+    },
+    {
+      "name": "app/src/server/billing/subscriptionStore.js",
+      "old": "a3571d0efa13f968aa6839859d00421adf2d102e97da716d0a931f4c3a62c7fd",
+      "candidate": "83a666ac191ba9e7bda252f88f2a1b7fffc77036c32d3d18c2ca3e3ddfcb1024"
+    },
+    {
+      "name": "render.yaml",
+      "old": "13b28e6c3ab8d58797946f8dccbe6cb05e8844036a0899933cd4a8a21b59c5ef",
+      "candidate": "9e09d954b23b6ad98583d09da595393ce734c4c7cb836a59808fc699bf4917d6"
+    },
+    {
+      "name": "app/src/server/accounts/accountAiSettlement.js",
+      "old": null,
+      "candidate": "196d18a0cbb3dc1a2b0b7904e3dbd92844069a47bc0383822a5afcf835a450db"
+    },
+    {
+      "name": "app/src/server/accounts/accountDeletionEvidence.js",
+      "old": null,
+      "candidate": "2b29ba6f81869c210808d306787e720dcf41673f4140713f50af930a98c90313"
+    }
+  ],
+  "artifactChecks": {
+    "relativeImports": 275,
+    "missingConfigExit": 1,
+    "runtime": {
+      "status": "artifact_runtime_ok",
+      "node": "24.15.0",
+      "sourceRevision": "d91f2424a76b1ab292b09c95d543ec035311a648"
+    },
+    "requiredRuntimeModules": [
+      "src/ai/contracts/gatewayError.ts",
+      "src/commerce/billing/creditPacks.ts",
+      "src/config/accountService.ts",
+      "src/data/opicSurveyOptions.ts",
+      "src/data/practiceCatalog.ts",
+      "src/data/questions/index.ts",
+      "src/data/questions/reported.ts",
+      "src/domain/practiceGoal.ts",
+      "src/domain/questionCatalog.ts",
+      "src/server/accounts/accountAiResults.ts",
+      "src/server/accounts/accountAiSettlement.ts",
+      "src/server/accounts/accountDeletionEvidence.ts",
+      "src/server/accounts/accountDeletionExecutor.ts",
+      "src/server/accounts/accountDeletionPage.ts",
+      "src/server/accounts/accountDeletionRequests.ts",
+      "src/server/accounts/accountGatewayComposition.ts",
+      "src/server/accounts/accountServiceParticipation.ts",
+      "src/server/accounts/accountSessionService.ts",
+      "src/server/accounts/accountVerificationConfig.ts",
+      "src/server/accounts/accountVerificationRuntime.ts",
+      "src/server/accounts/accountVerificationServer.ts",
+      "src/server/accounts/aiReports.ts",
+      "src/server/accounts/freeOnlyStagingRuntime.ts",
+      "src/server/accounts/sqliteAccountStore.ts",
+      "src/server/admin/operationsStore.ts",
+      "src/server/betaConfig.ts",
+      "src/server/betaStore.ts",
+      "src/server/billing/allowanceLedger.ts",
+      "src/server/billing/billingLifecycle.ts",
+      "src/server/billing/creditPackLedger.ts",
+      "src/server/billing/creditPackService.ts",
+      "src/server/billing/playPublisher.ts",
+      "src/server/billing/statutoryRetention.ts",
+      "src/server/billing/subscriptionSales.ts",
+      "src/server/billing/subscriptionService.ts",
+      "src/server/billing/subscriptionStore.ts",
+      "src/server/gatewayServer.ts",
+      "src/server/playIntegrity.ts",
+      "src/server/runAccountVerification.ts"
+    ],
+    "checkedPackageLockRuntimeClosure": 192
+  },
+  "initialBatch": {
+    "command": "node scripts/testReleaseArtifact.cjs",
+    "evidenceDirectory": "artifacts/task-005-qsrLAg",
+    "exit": 3221226505,
+    "finalJestJsonPresent": false,
+    "logSha256": "98166eea5e27bde8e2680916e3580f976970d9df520e1a013552d4ea6e36ca5a",
+    "failure": "Loopback connect EACCES in sandbox; Windows termination 3221226505; no final aggregate JSON. Not counted as successful run."
+  },
+  "emittedFileReruns": {
+    "task": "TASK-010",
+    "productionGo": false,
+    "observedAt": "2026-10-31T02:29:04.170Z",
+    "artifactId": "171b1f7c3b774ddb56698edef54b052aabf501c6fad6f22cef7e7c19cae246d2",
+    "sourceRevision": "d91f2424a76b1ab292b09c95d543ec035311a648",
+    "platform": "win32",
+    "node": "v24.15.0",
+    "evidenceDirectory": "artifacts/task-010-emitted-ymsJ6X",
+    "passed": 182,
+    "failed": 0,
+    "skipped": 0,
+    "success": true,
+    "runs": [
+      {
+        "file": "tests/commerce/creditPackRecovery.test.ts",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "resultSha256": "f39249ad33c188cfdb6b77e3d1cac9c82ca0364240d4b017992149d823f0368f",
+        "logSha256": "7e484c40b5952fc306387573260d37c98d1a22be8c746fea06d385cea6d18916",
+        "imports": [
+          "src/commerce/billing/creditPacks.ts",
+          "src/server/billing/billingLifecycle.ts",
+          "src/server/billing/creditPackLedger.ts",
+          "src/server/billing/creditPackService.ts",
+          "src/server/billing/playPublisher.ts"
+        ],
+        "tests": [
+          {
+            "title": "authenticated product RTDN grants once before consume, preserves contract, and rejects forged push",
+            "status": "passed"
+          },
+          {
+            "title": "PENDING is persisted without grant and completes after closed/reopened DB with no new client request",
+            "status": "passed"
+          },
+          {
+            "title": "publisher outage persists encrypted discovery and restart retries without duplicate credits",
+            "status": "passed"
+          },
+          {
+            "title": "unknown ownership fails closed and remains trackable",
+            "status": "passed"
+          },
+          {
+            "title": "disabled ownership fails closed and remains trackable",
+            "status": "passed"
+          },
+          {
+            "title": "forged ownership fails closed and remains trackable",
+            "status": "passed"
+          },
+          {
+            "title": "missing-resolver ownership fails closed and remains trackable",
+            "status": "passed"
+          },
+          {
+            "title": "reverse-mismatch ownership fails closed and remains trackable",
+            "status": "passed"
+          },
+          {
+            "title": "unenrolled ownership fails closed and remains trackable",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher product is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher quantity is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher offer is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher rental is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher preorder is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher option is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher test is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher kind is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher state is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher ack is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher consumption is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "invalid Publisher completion is never granted or consumed",
+            "status": "passed"
+          },
+          {
+            "title": "consumed purchase without an existing grant is held for review rather than reconstructed",
+            "status": "passed"
+          },
+          {
+            "title": "consume failure retains one durable grant and is not acknowledged as successful RTDN",
+            "status": "passed"
+          },
+          {
+            "title": "consume succeeds but local confirmation crashes: restart reconciles Google consumed without consuming twice",
+            "status": "passed"
+          },
+          {
+            "title": "local consumed write fails after successful Google response; restart confirms without a second consume",
+            "status": "passed"
+          },
+          {
+            "title": "concurrent RTDN and authenticated verify across SQLite connections grant exactly once",
+            "status": "passed"
+          },
+          {
+            "title": "old purchase owner cannot be moved to another valid account by a later response",
+            "status": "passed"
+          },
+          {
+            "title": "authenticated client duplicate cannot change the product of an existing token",
+            "status": "passed"
+          },
+          {
+            "title": "first 100 unresolved legacy consumptions cannot starve the 101st recoverable purchase",
+            "status": "passed"
+          },
+          {
+            "title": "periodic voided sweep updates already-delivered recovery diagnostics to canceled",
+            "status": "passed"
+          },
+          {
+            "title": "CANCELLED after spending retains used receipt/debt; old PURCHASED RTDN cannot revive it",
+            "status": "passed"
+          },
+          {
+            "title": "voided tombstone before discovery fences a late PURCHASED notification across restart",
+            "status": "passed"
+          },
+          {
+            "title": "refund racing a delayed purchased response wins without grant or consume",
+            "status": "passed"
+          },
+          {
+            "title": "aborted processing stores discovery but cannot grant a late Publisher response",
+            "status": "passed"
+          },
+          {
+            "title": "real v1 database migrates without rewriting existing receipts, usage or refund tombstones",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/commerce/billingLifecycle.test.ts",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "resultSha256": "f860e097bc708fa60a39070fd3dfbca88187389c4b044f45bd104a7cae9df227",
+        "logSha256": "87aac75fcfa040816e731ba5753252c98733b3b2456592f8d9bb4901c55b692a",
+        "imports": [
+          "src/server/betaConfig.ts",
+          "src/server/betaStore.ts",
+          "src/server/billing/allowanceLedger.ts",
+          "src/server/billing/billingLifecycle.ts",
+          "src/server/billing/playPublisher.ts",
+          "src/server/billing/subscriptionService.ts",
+          "src/server/billing/subscriptionStore.ts",
+          "src/server/gatewayServer.ts"
+        ],
+        "tests": [
+          {
+            "title": "OIDC is validated before notification handling; forged install auth/wrong package/subscription/malformed data never reaches Publisher",
+            "status": "passed"
+          },
+          {
+            "title": "duplicate/out-of-order subscription notifications requery current provider state and do not mint; authenticated restore reconciles renewal once",
+            "status": "passed"
+          },
+          {
+            "title": "provider CANCELED wins over the notification type",
+            "status": "passed"
+          },
+          {
+            "title": "provider IN_GRACE_PERIOD wins over the notification type",
+            "status": "passed"
+          },
+          {
+            "title": "provider ON_HOLD wins over the notification type",
+            "status": "passed"
+          },
+          {
+            "title": "provider PAUSED wins over the notification type",
+            "status": "passed"
+          },
+          {
+            "title": "provider EXPIRED wins over the notification type",
+            "status": "passed"
+          },
+          {
+            "title": "provider PENDING wins over the notification type",
+            "status": "passed"
+          },
+          {
+            "title": "provider PENDING_PURCHASE_CANCELED wins over the notification type",
+            "status": "passed"
+          },
+          {
+            "title": "provider outage returns retry and keeps allowance withheld; unknown token/test notification creates no account or ack",
+            "status": "passed"
+          },
+          {
+            "title": "full voided order is confirmed through paginated read-only API; duplicate refunds cannot revive that period",
+            "status": "passed"
+          },
+          {
+            "title": "historical refund revokes the matching order, not a newer paid renewal; unconfirmed/partial/wrong orders do not fabricate revocation",
+            "status": "passed"
+          },
+          {
+            "title": "cancelled processing cannot publish late provider metadata; unsupported pending refund review never approves a payment action",
+            "status": "passed"
+          },
+          {
+            "title": "official OIDC adapter fails closed for email",
+            "status": "passed"
+          },
+          {
+            "title": "official OIDC adapter fails closed for audience",
+            "status": "passed"
+          },
+          {
+            "title": "official OIDC adapter fails closed for verified",
+            "status": "passed"
+          },
+          {
+            "title": "official OIDC adapter fails closed for expiry",
+            "status": "passed"
+          },
+          {
+            "title": "official OIDC adapter fails closed for signature",
+            "status": "passed"
+          },
+          {
+            "title": "official OIDC adapter requires exact signed Google audience/email/expiry; raw JWT decoding is never authorization",
+            "status": "passed"
+          },
+          {
+            "title": "ACK retry survives app closure/store reopen and only acknowledges an already delivered exact period without another grant",
+            "status": "passed"
+          },
+          {
+            "title": "background ACK failure remains durable for retry; hold or an undelivered new period never acknowledges or creates credits",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/server/creditPackVerificationServer.test.ts",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "resultSha256": "b01de1777c7ecaa08302ba4ac9c27c47b068b0d0416e150d9f332e24a9e7e207",
+        "logSha256": "ba9e51fd557565faf8d0b6b74fb4661638d234529153fd8865140ecbf08a036f",
+        "imports": [
+          "src/commerce/billing/creditPacks.ts",
+          "src/server/accounts/accountServiceParticipation.ts",
+          "src/server/accounts/accountVerificationServer.ts",
+          "src/server/accounts/sqliteAccountStore.ts",
+          "src/server/betaConfig.ts",
+          "src/server/betaStore.ts",
+          "src/server/billing/allowanceLedger.ts",
+          "src/server/billing/billingLifecycle.ts",
+          "src/server/billing/creditPackLedger.ts",
+          "src/server/billing/playPublisher.ts",
+          "src/server/billing/subscriptionStore.ts"
+        ],
+        "tests": [
+          {
+            "title": "real verification HTTP route authenticates OIDC and validates subscription before discovery or Publisher access",
+            "status": "passed"
+          },
+          {
+            "title": "real server resolves its stored binding and commits a new purchase once across repeated RTDN without app verification",
+            "status": "passed"
+          },
+          {
+            "title": "Publisher outage returns HTTP 503 with durable discovery, then RTDN redelivery grants exactly once",
+            "status": "passed"
+          },
+          {
+            "title": "server listening worker recovers an ungranted discovery after all SQLite stores reopen without app or RTDN redelivery",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/accounts/accountAiSettlementGateway.test.ts",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "resultSha256": "03abdaa84071e6f44c5f7da3218007ce3de0dab7722a4190e409ea92db4f0f92",
+        "logSha256": "c3cc205fcf0994cb600a0a84f235f13907df539531ee09cfb5a9891d87f8841a",
+        "imports": [
+          "src/ai/contracts/gatewayError.ts",
+          "src/commerce/billing/creditPacks.ts",
+          "src/config/accountService.ts",
+          "src/data/opicSurveyOptions.ts",
+          "src/data/practiceCatalog.ts",
+          "src/data/questions/index.ts",
+          "src/data/questions/reported.ts",
+          "src/domain/practiceGoal.ts",
+          "src/domain/questionCatalog.ts",
+          "src/server/accounts/accountAiResults.ts",
+          "src/server/accounts/accountAiSettlement.ts",
+          "src/server/accounts/accountGatewayComposition.ts",
+          "src/server/accounts/accountServiceParticipation.ts",
+          "src/server/accounts/accountSessionService.ts",
+          "src/server/accounts/accountVerificationServer.ts",
+          "src/server/accounts/sqliteAccountStore.ts",
+          "src/server/betaConfig.ts",
+          "src/server/betaStore.ts",
+          "src/server/billing/allowanceLedger.ts",
+          "src/server/billing/creditPackLedger.ts",
+          "src/server/billing/playPublisher.ts",
+          "src/server/billing/subscriptionStore.ts",
+          "src/server/gatewayServer.ts",
+          "src/server/playIntegrity.ts"
+        ],
+        "tests": [
+          {
+            "title": "uncertain final timeout remains pending briefly, then recovery releases once after grace and never dispatches again",
+            "status": "passed"
+          },
+          {
+            "title": "ASR alone stays resumable until TTL and an expired transcript never produces a debit or new upload",
+            "status": "passed"
+          },
+          {
+            "title": "final result retained before a ledger write failure commits exactly once across reopened stores and reauthentication",
+            "status": "passed"
+          },
+          {
+            "title": "a committed result survives the response-side crash with no second charge or provider request",
+            "status": "passed"
+          },
+          {
+            "title": "startup commits validated success after payload TTL without reviving expired content or dispatch permission",
+            "status": "passed"
+          },
+          {
+            "title": "pre-upgrade committed result with expired payload stays charged and expired after the new observation grace",
+            "status": "passed"
+          },
+          {
+            "title": "late provider completion after the durable release fence cannot recreate a result or debit",
+            "status": "passed"
+          },
+          {
+            "title": "startup reconciliation closes an old discovered reservation after every database reopens without a client recovery call",
+            "status": "passed"
+          },
+          {
+            "title": "reservation boundary failure never invokes the provider and converges after restart (reserved=false)",
+            "status": "passed"
+          },
+          {
+            "title": "reservation boundary failure never invokes the provider and converges after restart (reserved=true)",
+            "status": "passed"
+          },
+          {
+            "title": "periodic server cleanup settles an aged unknown dispatch without a recovery request or restart",
+            "status": "passed"
+          },
+          {
+            "title": "another owner cannot settle or recover the first owners job and re-login preserves the terminal outcome",
+            "status": "passed"
+          },
+          {
+            "title": "account revocation terminates an unknown dispatch without restoring access or touching local learning data",
+            "status": "passed"
+          },
+          {
+            "title": "refund while a paid reservation is uncertain never compensates the revoked pack or erases an earlier result",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/accounts/accountAiSettlements.test.ts",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "resultSha256": "035450521074d28bcba8eda659a8d2de2a96c13e9df9dab4aedc981bd3467af6",
+        "logSha256": "78b80c3a79f950ee5ccac02a4f767dc114a3fdbd1cf79678afe60a823ee3ee2f",
+        "imports": [
+          "src/server/accounts/accountAiResults.ts"
+        ],
+        "tests": [
+          {
+            "title": "orphan observation survives reopen, waits the full grace, and fences its first late dispatch",
+            "status": "passed"
+          },
+          {
+            "title": "validated final retain and commit intent survive crash, TTL purge, and idempotent ledger acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "a failed intent write rolls back final retention rather than disguising database failure as review",
+            "status": "passed"
+          },
+          {
+            "title": "a committed final intent cannot start a new stage or retain an older ASR response",
+            "status": "passed"
+          },
+          {
+            "title": "ASR-only live resume is preserved and exact TTL expiry fences/release without waiting for unknown-provider grace",
+            "status": "passed"
+          },
+          {
+            "title": "expired ASR does not prematurely release an already dispatched final stage",
+            "status": "passed"
+          },
+          {
+            "title": "proven transcription failure survives a crash before ledger release and needs no timeout inference",
+            "status": "passed"
+          },
+          {
+            "title": "proven answer_generation failure survives a crash before ledger release and needs no timeout inference",
+            "status": "passed"
+          },
+          {
+            "title": "ASR retention begun near the grace boundary remains resumable through its own TTL",
+            "status": "passed"
+          },
+          {
+            "title": "a final dispatch near the ASR TTL gets a full new grace rather than a short remainder of the first observation",
+            "status": "passed"
+          },
+          {
+            "title": "two connections serialize final result against terminal fence: retain-first",
+            "status": "passed"
+          },
+          {
+            "title": "two connections serialize final result against terminal fence: release-first",
+            "status": "passed"
+          },
+          {
+            "title": "invalid retained final enters finite operator review, exposes only hash metadata, and can be explicitly resolved",
+            "status": "passed"
+          },
+          {
+            "title": "unresolved invalid final ends at the fixed seven-day review deadline and rejects late output",
+            "status": "passed"
+          },
+          {
+            "title": "unresolved corrupt final ends at the fixed seven-day review deadline and rejects late output",
+            "status": "passed"
+          },
+          {
+            "title": "review expiry revalidates final evidence and commits a readable valid result instead of releasing it",
+            "status": "passed"
+          },
+          {
+            "title": "validated immutable commit intent remains committed beyond review deadline even when content has expired",
+            "status": "passed"
+          },
+          {
+            "title": "legacy wrong-key evidence is review, and authorized resolution with the restored key commits instead of releasing",
+            "status": "passed"
+          },
+          {
+            "title": "schema v1 migrates additively, preserves stage bytes, and captures expired legacy final evidence before purge",
+            "status": "passed"
+          },
+          {
+            "title": "schema v2 migrates additively, preserves stage bytes, and captures expired legacy final evidence before purge",
+            "status": "passed"
+          },
+          {
+            "title": "ledger refund release fences an existing commit intent without deleting final content before TTL",
+            "status": "passed"
+          },
+          {
+            "title": "terminal settlement queue rotates failed applications even when the clock is fixed",
+            "status": "passed"
+          },
+          {
+            "title": "trusted already-committed ledger receipt resolves a legacy orphan journal without reapplying a charge",
+            "status": "passed"
+          },
+          {
+            "title": "trusted already-committed ledger receipt resolves a legacy review journal without reapplying a charge",
+            "status": "passed"
+          },
+          {
+            "title": "trusted already-committed ledger receipt resolves a legacy release journal without reapplying a charge",
+            "status": "passed"
+          },
+          {
+            "title": "adopting a prior committed receipt rejects malformed IDs and mismatching immutable receipt evidence",
+            "status": "passed"
+          },
+          {
+            "title": "deletion clears only the requested owner settlement metadata and preserves another owner",
+            "status": "passed"
+          },
+          {
+            "title": "new public settlement methods reject invalid identifiers and expose no unknown review capability",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/accounts/accountDeletion.test.ts",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "resultSha256": "ab4647c855c910fd2cdee33ff4d0f3d9abcdb9a2c66c6fbc13d4a385eb11911b",
+        "logSha256": "2a37f87bcaeb0cfb6617427bdf6451276ab30269f5e892322798b226d7d6e05f",
+        "imports": [
+          "src/commerce/billing/creditPacks.ts",
+          "src/config/accountService.ts",
+          "src/server/accounts/accountAiResults.ts",
+          "src/server/accounts/accountDeletionEvidence.ts",
+          "src/server/accounts/accountDeletionExecutor.ts",
+          "src/server/accounts/accountDeletionPage.ts",
+          "src/server/accounts/accountDeletionRequests.ts",
+          "src/server/accounts/accountServiceParticipation.ts",
+          "src/server/accounts/accountSessionService.ts",
+          "src/server/accounts/aiReports.ts",
+          "src/server/accounts/sqliteAccountStore.ts",
+          "src/server/betaConfig.ts",
+          "src/server/betaStore.ts",
+          "src/server/billing/allowanceLedger.ts",
+          "src/server/billing/creditPackLedger.ts",
+          "src/server/billing/playPublisher.ts",
+          "src/server/billing/statutoryRetention.ts",
+          "src/server/billing/subscriptionStore.ts",
+          "src/server/gatewayServer.ts",
+          "src/server/playIntegrity.ts"
+        ],
+        "tests": [
+          {
+            "title": "request is persistent and idempotent, scoped to the verified owner, and does not delete anything or grant credits",
+            "status": "passed"
+          },
+          {
+            "title": "HTTP requires exact confirmed body and same-owner authentication; response is accepted, never completed",
+            "status": "passed"
+          },
+          {
+            "title": "missing request store fails closed and public email page needs no installation, login or password",
+            "status": "passed"
+          },
+          {
+            "title": "explicit fulfillment deletes provider/account/AI/service/free-usage data and preserves other owner and local files",
+            "status": "passed"
+          },
+          {
+            "title": "provider failure never reports completion and resumes with the original owner request",
+            "status": "passed"
+          },
+          {
+            "title": "local cleanup failure after identity deletion is durable and resumes without another provider deletion",
+            "status": "passed"
+          },
+          {
+            "title": "payment records or unresolved external retention stop fulfillment before provider deletion or revocation",
+            "status": "passed"
+          },
+          {
+            "title": "a deletion fence blocks only deleted identity, including a stale verified exchange from another connection",
+            "status": "passed"
+          },
+          {
+            "title": "schema 1 upgrades without replacing existing account, session or issuer/subject identity",
+            "status": "passed"
+          },
+          {
+            "title": "worker lease rejects concurrent processing and the SDK capability is explicitly authorized and project-scoped",
+            "status": "passed"
+          },
+          {
+            "title": "completed receipt metadata expires without losing unresolved requests",
+            "status": "passed"
+          },
+          {
+            "title": "provider absence is idempotent while permission errors remain pending without leaking SDK details",
+            "status": "passed"
+          },
+          {
+            "title": "a busy WAL reader is not cancelled; fulfillment stays pending and resumes after it closes",
+            "status": "passed"
+          },
+          {
+            "title": "closed paid owner completes with separately readable minimal legal records and permanent replay denial",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the archive boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the fence boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the identity-ack boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the reports boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the results boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the participation boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the allowances boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the credit-packs boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the subscriptions boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the accounts boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the external boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "paid deletion resumes after the complete boundary, including committed changes before lost acknowledgement",
+            "status": "passed"
+          },
+          {
+            "title": "pending-ai blocks irreversible deletion and never completes",
+            "status": "passed"
+          },
+          {
+            "title": "writer blocks irreversible deletion and never completes",
+            "status": "passed"
+          },
+          {
+            "title": "backup blocks irreversible deletion and never completes",
+            "status": "passed"
+          },
+          {
+            "title": "source-change blocks irreversible deletion and never completes",
+            "status": "passed"
+          },
+          {
+            "title": "retention-tamper blocks irreversible deletion and never completes",
+            "status": "passed"
+          },
+          {
+            "title": "original UID binding and lease remain fenced after archive/restart and a timed-out provider",
+            "status": "passed"
+          },
+          {
+            "title": "deletion request schema v1 is upgraded additively, preserving pending owner and request",
+            "status": "passed"
+          },
+          {
+            "title": "a missing ledger entry cannot pass an applied AI journal from a different DB restore point",
+            "status": "passed"
+          },
+          {
+            "title": "a released ledger entry cannot pass an applied AI journal from a different DB restore point",
+            "status": "passed"
+          },
+          {
+            "title": "a different-receipt ledger entry cannot pass an applied AI journal from a different DB restore point",
+            "status": "passed"
+          },
+          {
+            "title": "a restored account is fenced again and a missing replay tombstone prevents final completion",
+            "status": "passed"
+          },
+          {
+            "title": "complete cannot bypass durable stage and final external verification receipts",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/server/accountVerificationRuntime.test.ts",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "resultSha256": "049055eadac4d57fedb5e056e844cea5548f6ae7d30a0c03bdbecf38b5836ade",
+        "logSha256": "b0f5cd4050e1b1c867e8dc03f94da0aeb6a8f934ba5d672f1a89c0c3c72c8086",
+        "imports": [
+          "src/server/accounts/accountVerificationConfig.ts",
+          "src/server/accounts/accountVerificationRuntime.ts",
+          "src/server/accounts/freeOnlyStagingRuntime.ts",
+          "src/server/runAccountVerification.ts"
+        ],
+        "tests": [
+          {
+            "title": "billing-only runtime config is inert, exact opt-in, independent of LIVE and cannot enable mocked arbitrary AI",
+            "status": "passed"
+          },
+          {
+            "title": "credit packs require explicit model and sale selection and cannot enable old subscription sales simultaneously",
+            "status": "passed"
+          },
+          {
+            "title": "AI entry requires distinct execution approval, LIVE adapter and bounded explicit result retention/key; billing never silently upgrades",
+            "status": "passed"
+          },
+          {
+            "title": "bootstrap phase can start before account/install allowlist enrollment while every account and purchase route remains closed",
+            "status": "passed"
+          },
+          {
+            "title": "verification stores use their own private leaf and never replace existing data; all native SQLite files are pre-created privately",
+            "status": "passed"
+          },
+          {
+            "title": "AI reporting is disabled by default and requires explicit retention and a distinct key without enabling AI",
+            "status": "passed"
+          },
+          {
+            "title": "managed-secret staging requires explicit opt-in and exact dedicated private paths, with no arbitrary path exception",
+            "status": "passed"
+          },
+          {
+            "title": "AI-approved managed paths require the exact independent result key, explicit retention and execution settings",
+            "status": "passed"
+          },
+          {
+            "title": "internal-free profile has bounded seven-day execution and three workflows daily without widening identities or monthly authority",
+            "status": "passed"
+          },
+          {
+            "title": "closed beta requires explicit licensed-Play admission and bounded continuous execution, never changes the default canary",
+            "status": "passed"
+          },
+          {
+            "title": "adaptive limits are explicit closed-sales-only opt-in and bound operational stage attempts while preserving other guards",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "file": "tests/accounts/serverSnapshot.test.ts",
+        "exit": 0,
+        "signal": null,
+        "errorCode": null,
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "resultSha256": "f9861ce23481da89de9e07430f333afe22d929634148856eef00b465ef7bd008",
+        "logSha256": "df54d6bad61a66845a45c6d358f12ed5881734d4ee7207ff3c3d56afc10b55b5",
+        "imports": [
+          "src/commerce/billing/creditPacks.ts",
+          "src/server/accounts/accountAiResults.ts",
+          "src/server/accounts/accountDeletionEvidence.ts",
+          "src/server/accounts/accountDeletionExecutor.ts",
+          "src/server/accounts/accountDeletionRequests.ts",
+          "src/server/accounts/accountServiceParticipation.ts",
+          "src/server/accounts/aiReports.ts",
+          "src/server/accounts/sqliteAccountStore.ts",
+          "src/server/admin/operationsStore.ts",
+          "src/server/betaStore.ts",
+          "src/server/billing/allowanceLedger.ts",
+          "src/server/billing/creditPackLedger.ts",
+          "src/server/billing/playPublisher.ts",
+          "src/server/billing/statutoryRetention.ts",
+          "src/server/billing/subscriptionSales.ts",
+          "src/server/billing/subscriptionStore.ts"
+        ],
+        "tests": [
+          {
+            "title": "whole 12-store committed WAL set restores exact rows, balances, reservations, encrypted results and legal records",
+            "status": "passed"
+          },
+          {
+            "title": "a writer cannot change any source while the entire set is fenced",
+            "status": "passed"
+          },
+          {
+            "title": "active writer prevents a complete manifest",
+            "status": "passed"
+          },
+          {
+            "title": "interruption leaves partial output without completion and keeps previous output byte-identical",
+            "status": "passed"
+          },
+          {
+            "title": "repeat snapshots preserve old files and latest trusted generation rejects a pre-purchase rollback",
+            "status": "passed"
+          },
+          {
+            "title": "same-generation source already inconsistent across final receipt/ledger is rejected",
+            "status": "passed"
+          },
+          {
+            "title": "mixed snapshot cannot restore",
+            "status": "passed"
+          },
+          {
+            "title": "corrupt snapshot cannot restore",
+            "status": "passed"
+          },
+          {
+            "title": "manifest snapshot cannot restore",
+            "status": "passed"
+          },
+          {
+            "title": "missing snapshot cannot restore",
+            "status": "passed"
+          },
+          {
+            "title": "wrong separate decryption key cannot validate the restored service constructors",
+            "status": "passed"
+          },
+          {
+            "title": "schema drift, extra DB and hardlinks are not admitted as valid source",
+            "status": "passed"
+          },
+          {
+            "title": "linked source file and unlisted database fail closed",
+            "status": "passed"
+          },
+          {
+            "title": "completed and pending deletion journals survive; pre-deletion account resurrection is rejected",
+            "status": "passed"
+          },
+          {
+            "title": "credit-packs previous schema migrates before sealed snapshot",
+            "status": "passed"
+          },
+          {
+            "title": "account-ai previous schema migrates before sealed snapshot",
+            "status": "passed"
+          },
+          {
+            "title": "account-deletions previous schema migrates before sealed snapshot",
+            "status": "passed"
+          },
+          {
+            "title": "subscriptions previous schema migrates before sealed snapshot",
+            "status": "passed"
+          },
+          {
+            "title": "disk capacity denial leaves source and personal fixture untouched",
+            "status": "passed"
+          },
+          {
+            "title": "unexpected additional store is not silently omitted",
+            "status": "passed"
+          },
+          {
+            "title": "R4 source disaster entire-source never approves without independent watermarks",
+            "status": "passed"
+          },
+          {
+            "title": "R4 source disaster credit-packs.sqlite never approves without independent watermarks",
+            "status": "passed"
+          },
+          {
+            "title": "R4 single old credit-packs store in a newer generation is refused",
+            "status": "passed"
+          },
+          {
+            "title": "R4 single old account-ai store in a newer generation is refused",
+            "status": "passed"
+          },
+          {
+            "title": "R4 single old account-deletions store in a newer generation is refused",
+            "status": "passed"
+          },
+          {
+            "title": "R4 single old subscriptions store in a newer generation is refused",
+            "status": "passed"
+          },
+          {
+            "title": "R4 single old allowances store in a newer generation is refused",
+            "status": "passed"
+          },
+          {
+            "title": "R4 single old accounts store in a newer generation is refused",
+            "status": "passed"
+          },
+          {
+            "title": "R4 single old legal-records store in a newer generation is refused",
+            "status": "passed"
+          },
+          {
+            "title": "R4 paid deletion TTL cannot approve without watermark (post-deletion snapshot observed=true)",
+            "status": "passed"
+          },
+          {
+            "title": "R4 paid deletion TTL cannot approve without watermark (post-deletion snapshot observed=false)",
+            "status": "passed"
+          }
+        ]
+      }
+    ],
+    "imports": [
+      "src/ai/contracts/gatewayError.ts",
+      "src/commerce/billing/creditPacks.ts",
+      "src/config/accountService.ts",
+      "src/data/opicSurveyOptions.ts",
+      "src/data/practiceCatalog.ts",
+      "src/data/questions/index.ts",
+      "src/data/questions/reported.ts",
+      "src/domain/practiceGoal.ts",
+      "src/domain/questionCatalog.ts",
+      "src/server/accounts/accountAiResults.ts",
+      "src/server/accounts/accountAiSettlement.ts",
+      "src/server/accounts/accountDeletionEvidence.ts",
+      "src/server/accounts/accountDeletionExecutor.ts",
+      "src/server/accounts/accountDeletionPage.ts",
+      "src/server/accounts/accountDeletionRequests.ts",
+      "src/server/accounts/accountGatewayComposition.ts",
+      "src/server/accounts/accountServiceParticipation.ts",
+      "src/server/accounts/accountSessionService.ts",
+      "src/server/accounts/accountVerificationConfig.ts",
+      "src/server/accounts/accountVerificationRuntime.ts",
+      "src/server/accounts/accountVerificationServer.ts",
+      "src/server/accounts/aiReports.ts",
+      "src/server/accounts/freeOnlyStagingRuntime.ts",
+      "src/server/accounts/sqliteAccountStore.ts",
+      "src/server/admin/operationsStore.ts",
+      "src/server/betaConfig.ts",
+      "src/server/betaStore.ts",
+      "src/server/billing/allowanceLedger.ts",
+      "src/server/billing/billingLifecycle.ts",
+      "src/server/billing/creditPackLedger.ts",
+      "src/server/billing/creditPackService.ts",
+      "src/server/billing/playPublisher.ts",
+      "src/server/billing/statutoryRetention.ts",
+      "src/server/billing/subscriptionSales.ts",
+      "src/server/billing/subscriptionService.ts",
+      "src/server/billing/subscriptionStore.ts",
+      "src/server/gatewayServer.ts",
+      "src/server/playIntegrity.ts",
+      "src/server/runAccountVerification.ts"
+    ]
+  },
+  "targetLinuxNode24_22_1": "NOT_VERIFIED",
+  "productionApproval": false
+}

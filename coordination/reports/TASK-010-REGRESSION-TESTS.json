@@ -1,0 +1,429 @@
+{
+  "taskId": "TASK-010",
+  "kind": "existing-source-regression-only",
+  "sourceHead": "d91f2424a76b1ab292b09c95d543ec035311a648",
+  "createdAt": "2026-10-31T02:24:58.851Z",
+  "platform": "win32",
+  "architecture": "x64",
+  "nodeVersion": "v24.15.0",
+  "network": "external fetch blocked by existing offlineValidation; providers mocked; localhost allowed",
+  "productionGo": false,
+  "scope": "26 existing unique suites, final result replaces failed batch; no full suite claim, emitted artifact and new migration tests separate",
+  "commandTemplate": "node node_modules/jest/bin/jest.js --runInBand --runTestsByPath <files> --json --outputFile=<unique artifact path>",
+  "nodeOptions": "--max-old-space-size=4096",
+  "localEvidenceDirectory": "artifacts/task-010-regression-d0c69a4a",
+  "runs": [
+    {
+      "id": "001",
+      "files": [
+        "tests/commerce/creditPacks.test.ts",
+        "tests/commerce/creditPackRecovery.test.ts",
+        "tests/accounts/accountBillingBinding.test.ts",
+        "tests/server/creditPackVerificationServer.test.ts",
+        "tests/commerce/billingLifecycle.test.ts",
+        "tests/commerce/billingRoutes.test.ts"
+      ],
+      "startedAt": "2026-10-31T02:22:10.759Z",
+      "finishedAt": "2026-10-31T02:22:24.042Z",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "jsonPresent": true,
+      "logSha256": "893ddfdecfa386dbc303e6c827e65c3dc0f3a3299762743beaef38fb23714f44",
+      "jsonSha256": "1586e2fd7eadedd9427b7f6ef90a8f889f9b84de76cb6ec29e6a2bccf8cea1a7"
+    },
+    {
+      "id": "002",
+      "files": [
+        "tests/commerce/billingAccountErasure.test.ts",
+        "tests/commerce/allowanceLedger.test.ts",
+        "tests/commerce/accountBillingIntegration.test.ts",
+        "tests/commerce/subscriptionService.test.ts",
+        "tests/commerce/subscriptionSales.test.ts",
+        "tests/commerce/subscriptionLifecycleComposition.test.ts"
+      ],
+      "startedAt": "2026-10-31T02:22:24.046Z",
+      "finishedAt": "2026-10-31T02:22:35.693Z",
+      "exitCode": 3221226505,
+      "signal": null,
+      "errorCode": null,
+      "jsonPresent": false,
+      "logSha256": "bb78de90bcb0717c397908efa4302de69c0a6ec2346cbe2cd376dff544726eac",
+      "jsonSha256": null
+    },
+    {
+      "id": "003",
+      "files": [
+        "tests/commerce/billingAccountErasure.test.ts"
+      ],
+      "startedAt": "2026-10-31T02:22:35.722Z",
+      "finishedAt": "2026-10-31T02:22:44.383Z",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "jsonPresent": true,
+      "logSha256": "5a8c60ebf4320f29882e86a39e652b9d79b42b6c02d62f303affd0b29a89626c",
+      "jsonSha256": "995ec1d1dbbeb849f89c73efde73faf831286215fc60e773f76a9039610e954a"
+    },
+    {
+      "id": "004",
+      "files": [
+        "tests/commerce/allowanceLedger.test.ts"
+      ],
+      "startedAt": "2026-10-31T02:22:44.384Z",
+      "finishedAt": "2026-10-31T02:22:50.497Z",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "jsonPresent": true,
+      "logSha256": "996ca0886b3b7f9a480b4a4a1d7ae9c0efaa973c47370a5933b9c2e2cd756287",
+      "jsonSha256": "5637981f3466adac94cb333f136082435a83303b990992b0afee23b59ead25b0"
+    },
+    {
+      "id": "005",
+      "files": [
+        "tests/commerce/accountBillingIntegration.test.ts"
+      ],
+      "startedAt": "2026-10-31T02:22:50.509Z",
+      "finishedAt": "2026-10-31T02:22:59.903Z",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "jsonPresent": true,
+      "logSha256": "c46f084a41f5950c5547073864b70675be093131c5f870c2d2519e7ecbd86791",
+      "jsonSha256": "fc9f51ef64341b5d6e41f52418a8efcdf8d4efd2cc9a120e09bbc049950a89b8"
+    },
+    {
+      "id": "006",
+      "files": [
+        "tests/commerce/subscriptionService.test.ts"
+      ],
+      "startedAt": "2026-10-31T02:22:59.905Z",
+      "finishedAt": "2026-10-31T02:23:07.209Z",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "jsonPresent": true,
+      "logSha256": "f47783bf9a5110163dfbd63d72e8b031154cea5165c6bdc5d098f6d1d3d38eff",
+      "jsonSha256": "01a663a1daa10e8475390a9413be3119f91ec01b98727b5cdf46d6fbf19192d6"
+    },
+    {
+      "id": "007",
+      "files": [
+        "tests/commerce/subscriptionSales.test.ts"
+      ],
+      "startedAt": "2026-10-31T02:23:07.215Z",
+      "finishedAt": "2026-10-31T02:23:10.564Z",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "jsonPresent": true,
+      "logSha256": "3b9c8c541a8c4d08f819ce67dd495690718b60c90a3656da0971c273a0d3189d",
+      "jsonSha256": "f823e384bfda976e71e976c1a23472ac2753027486d9838725b71b40f32ab888"
+    },
+    {
+      "id": "008",
+      "files": [
+        "tests/commerce/subscriptionLifecycleComposition.test.ts"
+      ],
+      "startedAt": "2026-10-31T02:23:10.566Z",
+      "finishedAt": "2026-10-31T02:23:13.941Z",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "jsonPresent": true,
+      "logSha256": "79e4b23033862746804ee201b27981b958d4b22db2d5f274bd2acdad6d410f9d",
+      "jsonSha256": "6751ba7a3cc2ca36504b30fa7e6496a452d844e112a62f9b653ec9ddc90d3a21"
+    },
+    {
+      "id": "009",
+      "files": [
+        "tests/commerce/statutoryRetention.test.ts",
+        "tests/accounts/accountAiResults.test.ts",
+        "tests/accounts/accountAiSettlements.test.ts",
+        "tests/accounts/accountAiSettlementGateway.test.ts",
+        "tests/accounts/accountAiGateway.test.ts",
+        "tests/server/accountAiReconciliationCli.test.ts"
+      ],
+      "startedAt": "2026-10-31T02:23:13.943Z",
+      "finishedAt": "2026-10-31T02:23:33.798Z",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "jsonPresent": true,
+      "logSha256": "a87e4609104ec12cfd61332948d3d7fcaf1cf4253c28594e22c7807b16a7fcfa",
+      "jsonSha256": "7754b0e8e049d6aa6e823566bc39d693bc80d8f7203ef4ceb6e512c3b6bfe1fb"
+    },
+    {
+      "id": "010",
+      "files": [
+        "tests/accounts/accountDeletion.test.ts",
+        "tests/accounts/accountDeletionInventories.test.ts",
+        "tests/accounts/accountDeletionEvidence.test.ts",
+        "tests/accounts/accountRetention.test.ts",
+        "tests/accounts/serverSnapshot.test.ts",
+        "tests/accounts/serverSnapshotMoney.test.ts"
+      ],
+      "startedAt": "2026-10-31T02:23:33.800Z",
+      "finishedAt": "2026-10-31T02:24:48.333Z",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "jsonPresent": true,
+      "logSha256": "31a501acf03ee72235223530a3630dd57ebec47b4c3a68998482db750b568675",
+      "jsonSha256": "1a41c8d1c08b525d9d92647e894c618f0a96564db88ed4d5c9a7dbd18a6c7840"
+    },
+    {
+      "id": "011",
+      "files": [
+        "tests/accounts/serverSnapshotKeys.test.ts",
+        "tests/accounts/serverSnapshotProcess.test.ts"
+      ],
+      "startedAt": "2026-10-31T02:24:48.335Z",
+      "finishedAt": "2026-10-31T02:24:58.764Z",
+      "exitCode": 0,
+      "signal": null,
+      "errorCode": null,
+      "jsonPresent": true,
+      "logSha256": "28cf7bfa8abfa1a3dfe446bffa887c4cb9b75836b04f27712f32a63304335473",
+      "jsonSha256": "2d0e07c862ba69a9a4ae467f3a925ddddf997bd76acbbd67a19dcafe8df05a67"
+    }
+  ],
+  "totals": {
+    "files": 26,
+    "passedSuites": 26,
+    "failedSuites": 0,
+    "missingSuites": 0,
+    "passed": 438,
+    "failed": 0,
+    "skipped": 0
+  },
+  "files": [
+    {
+      "file": "tests/commerce/creditPacks.test.ts",
+      "status": "passed",
+      "passed": 31,
+      "failed": 0,
+      "pending": 0,
+      "runId": "001"
+    },
+    {
+      "file": "tests/commerce/creditPackRecovery.test.ts",
+      "status": "passed",
+      "passed": 35,
+      "failed": 0,
+      "pending": 0,
+      "runId": "001"
+    },
+    {
+      "file": "tests/accounts/accountBillingBinding.test.ts",
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "pending": 0,
+      "runId": "001"
+    },
+    {
+      "file": "tests/server/creditPackVerificationServer.test.ts",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "pending": 0,
+      "runId": "001"
+    },
+    {
+      "file": "tests/commerce/billingLifecycle.test.ts",
+      "status": "passed",
+      "passed": 21,
+      "failed": 0,
+      "pending": 0,
+      "runId": "001"
+    },
+    {
+      "file": "tests/commerce/billingRoutes.test.ts",
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "pending": 0,
+      "runId": "001"
+    },
+    {
+      "file": "tests/commerce/billingAccountErasure.test.ts",
+      "status": "passed",
+      "passed": 24,
+      "failed": 0,
+      "pending": 0,
+      "runId": "003"
+    },
+    {
+      "file": "tests/commerce/allowanceLedger.test.ts",
+      "status": "passed",
+      "passed": 21,
+      "failed": 0,
+      "pending": 0,
+      "runId": "004"
+    },
+    {
+      "file": "tests/commerce/accountBillingIntegration.test.ts",
+      "status": "passed",
+      "passed": 10,
+      "failed": 0,
+      "pending": 0,
+      "runId": "005"
+    },
+    {
+      "file": "tests/commerce/subscriptionService.test.ts",
+      "status": "passed",
+      "passed": 33,
+      "failed": 0,
+      "pending": 0,
+      "runId": "006"
+    },
+    {
+      "file": "tests/commerce/subscriptionSales.test.ts",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "pending": 0,
+      "runId": "007"
+    },
+    {
+      "file": "tests/commerce/subscriptionLifecycleComposition.test.ts",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "runId": "008"
+    },
+    {
+      "file": "tests/commerce/statutoryRetention.test.ts",
+      "status": "passed",
+      "passed": 13,
+      "failed": 0,
+      "pending": 0,
+      "runId": "009"
+    },
+    {
+      "file": "tests/accounts/accountAiResults.test.ts",
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "runId": "009"
+    },
+    {
+      "file": "tests/accounts/accountAiSettlements.test.ts",
+      "status": "passed",
+      "passed": 28,
+      "failed": 0,
+      "pending": 0,
+      "runId": "009"
+    },
+    {
+      "file": "tests/accounts/accountAiSettlementGateway.test.ts",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "pending": 0,
+      "runId": "009"
+    },
+    {
+      "file": "tests/accounts/accountAiGateway.test.ts",
+      "status": "passed",
+      "passed": 22,
+      "failed": 0,
+      "pending": 0,
+      "runId": "009"
+    },
+    {
+      "file": "tests/server/accountAiReconciliationCli.test.ts",
+      "status": "passed",
+      "passed": 7,
+      "failed": 0,
+      "pending": 0,
+      "runId": "009"
+    },
+    {
+      "file": "tests/accounts/accountDeletion.test.ts",
+      "status": "passed",
+      "passed": 38,
+      "failed": 0,
+      "pending": 0,
+      "runId": "010"
+    },
+    {
+      "file": "tests/accounts/accountDeletionInventories.test.ts",
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "pending": 0,
+      "runId": "010"
+    },
+    {
+      "file": "tests/accounts/accountDeletionEvidence.test.ts",
+      "status": "passed",
+      "passed": 27,
+      "failed": 0,
+      "pending": 0,
+      "runId": "010"
+    },
+    {
+      "file": "tests/accounts/accountRetention.test.ts",
+      "status": "passed",
+      "passed": 9,
+      "failed": 0,
+      "pending": 0,
+      "runId": "010"
+    },
+    {
+      "file": "tests/accounts/serverSnapshot.test.ts",
+      "status": "passed",
+      "passed": 31,
+      "failed": 0,
+      "pending": 0,
+      "runId": "010"
+    },
+    {
+      "file": "tests/accounts/serverSnapshotMoney.test.ts",
+      "status": "passed",
+      "passed": 16,
+      "failed": 0,
+      "pending": 0,
+      "runId": "010"
+    },
+    {
+      "file": "tests/accounts/serverSnapshotKeys.test.ts",
+      "status": "passed",
+      "passed": 14,
+      "failed": 0,
+      "pending": 0,
+      "runId": "011"
+    },
+    {
+      "file": "tests/accounts/serverSnapshotProcess.test.ts",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "runId": "011"
+    }
+  ],
+  "typecheck": {
+    "command": "npx tsc --noEmit",
+    "initialExitCode": 0,
+    "finalExitCode": 0,
+    "finalScope": "after final TASK-010 migration test/helper edit",
+    "finalExecutionAgent": "migration_rehearsal",
+    "finalExecutionSession": 62594,
+    "verifiedBy": "migration_rehearsal tool result reported to regression_validation"
+  },
+  "workspaceCheck": {
+    "command": "npm run workspace:check",
+    "exitCode": 0,
+    "head": "d91f2424a76b1ab292b09c95d543ec035311a648",
+    "version": "1.1.9",
+    "versionCode": 88,
+    "release82Ancestor": true
+  },
+  "rerunNote": "Batch 002 exited Windows 3221226505 without final Jest JSON; all six files were rerun individually in runs 003 through 008. Per-file final entries are replacements, not additive. No test-source modifications or elevated timeout override were made."
+}
