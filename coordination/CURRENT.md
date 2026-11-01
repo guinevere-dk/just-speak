@@ -3,27 +3,29 @@
 | 항목 | 값 |
 | --- | --- |
 | 현재 TASK | **TASK-026** |
-| 상태 | **REWORK — 승인 부모 C:\b 소유자 준비 대기 / 실행기 미완성** |
+| 상태 | **REVIEW — BLOCKED_PRECHECK / PARENT_UNTRUSTED_WRITE_ACL** |
 | 지시서 | [TASK-026 REWORK](tasks/TASK-026.md) |
 | 보고서 | [TASK-026 RESULT](reports/TASK-026-RESULT.md) · [VALIDATION](reports/TASK-026-VALIDATION.json) |
 | 사용자 기존 승인 | [AUTHORIZATION](reports/TASK-026-AUTHORIZATION.md) — PUBLIC staging1회 + Debug1회 (미소진) |
 | 권장 모델·추론 | **GPT-6.1 Sol / High** |
 | 브랜치 | codex/isolated-learning-transfer |
-| 구현 | fe9436a8066fd80a8e56ddb08c26e81b52aafdb5 — read-only parent precheck만 구현 |
-| 보고 HEAD | b745b959f0fe51d174671b3647c0c392c3f00461 |
-| ChatGPT 판정 | **REWORK** — 사전 STOP 자체는 적절, 실제 한정 copier·Debug executor 미구현 |
+| 구현 | 27bdb5f13641b50d1cc9cff75a3f197ddf75bff3 — Windows 부모 ACL 실측 gate (이전 fe9436a 보존) |
+| 보고 기준 HEAD | 27bdb5f13641b50d1cc9cff75a3f197ddf75bff3 (별도 REVIEW 커밋) |
+| ChatGPT 판정 | 이전 **REWORK** 보존. 이번 보완은 검토 대기, 실제 copier·Debug runner 미완성 |
 | 실물 공개 복사 | **0회 / 0파일 / 0bytes** |
 | 실제 Gradle/Debug key | **0회 / 0개** |
 | 갱신 | 2026-11-01 Asia/Seoul |
 
-## 해소할 blocker — C:\b
+## 현재 blocker — 부모 ACL 검토 필요
 
-- 사용자가 **자기 Windows PC에서 빈 C:\b 폴더만 직접 생성**한다. 승인 root의 leaf **C:\b\t025-a217d7f-f240a08d는 만들지 않는다.**
-- 현재 지시로 Codex가 C:\b를 임의 생성/권한 수정할 수 없다. 사용자 준비 전 외부 root·복사·Gradle 실행 금지.
-- 일반 권한 PowerShell: New-Item -ItemType Directory -Path 'C:\b' -ErrorAction Stop. 이미 존재하거나 접근 거부면 덮어쓰기/권한 상승 없이 상황 보고.
-- 소유자 준비 후 Codex는 **동일 TASK-026 REWORK**를 ff-only 동기화하여 처리. 새 task가 아님.
+- C:\b는 존재하고 현재 사용자 소유이며 parent ancestry의 reparse는 관측되지 않았다. 승인 leaf는 없다.
+- native ACL 검사에서 Authenticated Users(S-1-5-11)의 inherited Modify 권한을 관측했다. 현재 보수적 parent gate는 비소유자 쓰기/삭제 권한을 허용하지 않으므로 PARENT_UNTRUSTED_WRITE_ACL에서 중단했다. 침해 발생이나 모든 ACL 상태의 무효를 증명한 것은 아니다.
+- 부모 ACL 수정·권한 상승·우회·새 root 생성은 실행하지 않았다. 안전한 원자 claim/경로 보호·원본 write fence와 실제 copier/Debug runner는 미완료이며 자동 재개하지 않는다.
+- 승인 14,918개/157,969,783bytes 전체 SHA·size·identity 및 소스469개 Git blob/lock/RN policy 불변을 확인했다. 복사·Gradle·Debug key는0, 기존 승인은 미소진이다.
+- 저장공간 감사는 별도9a7d2bc4dd094951cd9f6976da97bc194061e0d0로 원격 반영. 원시 감사/정리 JSON7개와 pilot 스크립트2개는 로컬 보존·개별 Git 제외다.
 
-## Codex 재작업 목표
+## 원격 REWORK의 미완료 목표 (참고, 자동 재개 금지)
+
 
 1. AGENTS.md/PROTOCOL/CURRENT/TASK-026 최종 REWORK 섹션, 승인 기록, TASK-026 RESULT 확인. workspace:check 및 clean fetch/ff-only.
 2. 부모 경로가 정상이어도 항상 BLOCKED가 되는 read-only precheck만 반복하지 말고, **실제 one-shot public copier/Debug runner 구현 + focused negative tests**를 마친다. 기존 stageFixture fixture-only와 Play signing NO_GO는 유지한다.

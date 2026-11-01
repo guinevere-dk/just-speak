@@ -272,5 +272,68 @@
   "raw": {
     "path": "artifacts/task-026-precheck-01/actual/precheck.json",
     "sha256": "25778622b75fd7c1ce260e260d28f1341fbc6cb9d6c2d3faf107be369454cbc1"
+  },
+  "rework20261101": {
+    "implementationCommit": "27bdb5f13641b50d1cc9cff75a3f197ddf75bff3",
+    "auditCommit": "9a7d2bc4dd094951cd9f6976da97bc194061e0d0",
+    "status": "BLOCKED_PRECHECK",
+    "reason": "PARENT_UNTRUSTED_WRITE_ACL",
+    "parentPresent": true,
+    "ownerMatches": true,
+    "reparse": false,
+    "leafPresent": false,
+    "nativeObservation": "Get-Acl: inherited Authenticated Users Modify; conservative gate rejects unknown writers",
+    "physicalStageInvocations": 0,
+    "copiedFiles": 0,
+    "copiedBytes": 0,
+    "gradleInvocations": 0,
+    "debugKeys": 0,
+    "actualCopierDebugRunner": "NOT_IMPLEMENTED; stopped before claim on native parent gate",
+    "sourceShaRepinManifest": "NOT_CREATED",
+    "offlineToolsDependencies": "NOT_RUN",
+    "runtimeSourceWriteFence": "NOT_VERIFIED",
+    "tests": {
+      "passed": 49,
+      "failed": 0,
+      "skipped": 3,
+      "files": 5
+    },
+    "checks": [
+      "workspace:check",
+      "CJS syntax",
+      "PowerShell AST syntax",
+      "TypeScript noEmit",
+      "diff check"
+    ],
+    "evidence": {
+      "native-root-gate-clean-head.json": {
+        "path": "artifacts/task-026-rework-root-gate-01/native-root-gate-clean-head.json",
+        "sha256": "a41c3f3280b710d7e55a2691145d6c707226105b810677175b786380ba90fbd3"
+      },
+      "jest.json": {
+        "path": "artifacts/task-026-rework-root-gate-01/jest.json",
+        "sha256": "170fd173a82e40063384622c4c09c65487542287edbd99ef467325ac3eb52f99"
+      },
+      "wrapper-jest.json": {
+        "path": "artifacts/task-026-rework-root-gate-01/wrapper-jest.json",
+        "sha256": "7634c26c4eaf9998760a665c540f9462dbcb46b86e697bf37a34346a546f91df"
+      },
+      "approved-source-proof.json": {
+        "path": "artifacts/task-026-rework-root-gate-01/approved-source-proof.json",
+        "sha256": "e6e3604a33dfd253f21f0ee2afb82c5fbb56651ffc0e902712da9e17b9fc2cc2"
+      }
+    },
+    "sourceContentVerification": {
+      "files": 14918,
+      "bytes": 157969783,
+      "sourceGitBlobsUnchanged": 469,
+      "dependencies": 14449,
+      "lockPolicy": "PASS",
+      "worktreeNormalizationDifferences": 302
+    },
+    "approvalConsumed": false,
+    "SIGNED_PLAY_AAB": false,
+    "PLAY_UPLOAD": false,
+    "PRODUCTION_GO": false
   }
 }

@@ -49,3 +49,25 @@ manifest/policy/lock digest 확인을 현재14918개 전 파일의 bytes-for-byt
 앱/서버/Gradle/Firebase/상품·버전/lock/설치 dependencies·기존 fixture copier·signing wrapper를 수정하지 않았다. 승인 부모/leaf 및 이전 APK/AAB/외부 roots/cache/개인 키/DB/녹음·운영/실기기에는 쓰지 않았다. 다운로드/설치·실서명·Play upload는0회다. 새 ignored artifacts와 synthetic fixture 증거만 보존했고 기존 자료를 정리·복구하지 않았다.
 
 재개에는 **승인된 부모 C:\b의 적법한 준비와 실제 ACL/reparse·source-write 격리/한정 executor 검토**가 필요하다. leaf는 기존 폴더를 재사용하지 않고 원자 claim으로 새로 확보해야 한다. 현재 지시에는 부모 생성 허가가 없으므로 agent가 대신 만들지 않았다. 기존 공개복사/Debug 승인 기록은 보존했고 실제 one-shot 실행 횟수는 아직0이다. 부모 준비만으로 offline 의존성 존재나 native 격리가 입증되는 것은 아니며 미승인 다운로드는 계속 STOP이다. 구체적 사전검사 해소 후의 재개는 새 명시 지시에 따른다. REVIEW 푸시 후 중단하고 다음 TASK를 발행하지 않는다.
+
+## REWORK 후속 — 2026-11-01 / REVIEW
+
+저장공간 통합은 별도 커밋 `9a7d2bc4dd094951cd9f6976da97bc194061e0d0`으로 일반 push/원격 SHA 확인을 마쳤다. 재배치 전 감사 백업은 로컬 `refs/backup/storage-audit-20261101-before-rebase` (`c838a15f6ebd504f1346caf7936133ae8e5b3967`)다. 최초 감사 삭제0건, 다른 세션의 승인 pilot 삭제1건을 구분했다. 이번 세션에서 추가 삭제·복원은0회다.
+
+이번 구현은 `27bdb5f13641b50d1cc9cff75a3f197ddf75bff3`: 읽기 전용 Windows native parent ACL/reparse/owner 관측기와 보수적 gate 및 부정 테스트다. 올바른 owner/private ACL 측정은 PARENT_GATE_PASS_ONLY로 진행하므로 기존 observer처럼 무조건 미검증 실패를 반환하지 않는다. **실제 copier/Debug runner 전체 구현은 여전히 미완료이며 이번 결과를 TASK 전체 완료로 주장하지 않는다.** parent gate PASS도 staging/child sandbox 권한이 아니다.
+
+### 실측 및 중단
+
+- C:\b 존재, owner=current user, parent ancestry reparse=false, 승인 leaf 부재.
+- Windows Get-Acl에서 Authenticated Users(S-1-5-11)의 inherited Modify를 관측했다. 다른 계정의 경로 쓰기/교체 가능성을 배제하지 못하는 parent gate 조건으로 **BLOCKED_PRECHECK / PARENT_UNTRUSTED_WRITE_ACL**. 이는 보수적 실행 정책이며 실제 침해를 관측했다는 뜻은 아니다. deny ACE가 있는 복잡한 ACL도 자동으로 안전하다고 승인하지 않는다.
+- 초기 sandbox에서는 Windows PowerShell AuthorizationManager/정책 레지스트리 접근이 거부됐다. 읽기 전용 명령만 sandbox 밖에서 재실행해 실제 측정에 성공했으며 실행 정책/ACL/권한은 변경하지 않았다. 초기 NATIVE_MEASUREMENT_FAILED를 최종 원인으로 남기지 않는다.
+- 구현 커밋의 clean HEAD에서 native 측정을 재확인했다. leaf 생성/claim0, 공개 복사0파일/0bytes, Gradle0, Debug key0. 최초 one-shot 승인은 소진되지 않았다. 디스크/offline tool 확인 및 resolver/destination/AAB 검증은 stage 전 중단으로 NOT_RUN이다.
+- 승인 manifest의 digest가 동일하고 승인된14,918개/157,969,783bytes의 현재 worktree SHA/size/nlink1/identity와 ancestry를 재검증했다. source469개 Git blob은 승인 a217d7f와 같고 dependency14,449개 내용도 승인 SHA와 같다. lock/RN policy digest도 같다. 최초 Git 비교의 LF/CRLF 정규화 차이302개는 승인 commit blob 대 현재 blob 비교로 구분했으며 승인 worktree bytes 조건은 완화하지 않았다. 새 실행용 sourceSha manifest는 만들지 않았고 기존 manifest를 수정하지 않았다.
+
+### 검증과 보존
+
+5개 Jest 파일 **49 PASS /0 FAIL /3 SKIP** (신규 native gate9 + 기존 prerequisite14 + fixture copier9 + manifest12 + wrapper5). 실제 작은 synthetic fixture copier만 실행했으며 승인 외부 복사로 세지 않는다. 링크/hardlink 관련3건 SKIP는 NOT_VERIFIED다. 새 native gate 테스트는 ACL 판단 계약/부정 분기이며 실제 copier/child containment 증명이 아니다. PowerShell AST 구문, CJS node --check, TypeScript --noEmit, workspace:check 및 git diff --check 통과.
+
+새 ignored `artifacts/task-026-rework-root-gate-01/`에 clean HEAD native 측정·승인 source 재검증·Jest JSON을 보존한다. 고정 승인 parent 외 비밀 파일/고객 DB/녹음/Firebase/Play 키·기존 APK/AAB/cache는 조회·복사하지 않았다. 앱/Gradle/lock/기존 fixture-only stage/Play signing wrapper 변경0, 다운로드·설치·실서명·Play·운영0이다.
+
+부모 ACL·원자 claim 보호 및 원본 write fence를 검토해 안전 경계를 충족하는 실제 한정 copier/Debug runner가 남았다. 이번에는 부모 권한을 자동 수정하거나 path override·다른 root로 우회하지 않았다. REVIEW 보고를 push한 뒤 중단하며 다음 TASK를 시작하지 않는다.
