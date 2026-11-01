@@ -1,7 +1,7 @@
 # TASK-026 — 승인된 공개 staging 1회 및 Debug AAB 실측 1회
 
 작성: ChatGPT / 2026-11-01 KST
-상태: **REWORK — BLOCKED_PRECHECK; 사용자 C:\b 준비 대기, 기존 공개 복사·Debug 승인 유지**
+상태: **REWORK — C:\b 불특정 사용자 Modify ACL 차단; DACL 변경은 별도 owner 승인 필요**
 권장 모델: **GPT-6.1 Sol / High**
 브랜치: codex/isolated-learning-transfer
 선행: TASK-025 PASS; 구현 a217d7fab1a7ee3c63e6be0ce37d87fb1348a513.
@@ -72,3 +72,30 @@
 
 ### 중단 조건
 - 사용자 소유자의 C:\b 미준비/권한 거부, root leaf 충돌·링크/원본 write 경계 미검증, 파일 단위 승인 내용 drift, 부족한 디스크/오프라인 Gradle·SDK 의존성, 서명/Firebase 요구/외부 캐시 쓰기 위험은 모두 **작업 확대 없이 정확한 blocker를 보고**한다.
+
+
+## ChatGPT REWORK 판정 추가 — 2026-11-01 KST / ACL gate 및 실행기
+
+검토: 저장공간 감사 원격 9a7d2bc4dd094951cd9f6976da97bc194061e0d0; Windows 부모 ACL gate 구현 27bdb5f13641b50d1cc9cff75a3f197ddf75bff3; REVIEW a6db2b459a959884561b520841e947fec04915e5.
+- **결론: TASK-026 REWORK 유지**. parent native gate의 안전한 STOP은 타당한 부분 성과다. 보고된 49 PASS/0 FAIL/3 SKIP는 preflight·기존 회귀에 한정되고 실제 공개 복사0/Gradle0/Debug key0. 원 승인된 단발 실행 권한은 아직 사용되지 않음.
+- C:\b는 존재, 소유자는 현재 사용자, leaf 부재, 관측된 조상 reparse 없음. 다만 C:\b의 inherited Authenticated Users(S-1-5-11) **Modify**가 현재 conservative gate를 차단한다. 해당 ACE만으로 실침해 발생이나 최종 effective access를 단정하지 않되, 다른 사용자에 의한 parent 교체 가능성을 검증하지 않고 gate를 해제하지 말 것.
+- 승인 입력14,918개/157,969,783bytes의 현재 내용·Git source/lock/RN policy 일치 보고를 확인. actual Debug/Native closure·Win ACL sandbox·JDK/Gradle offline availability는 아직 NOT_VERIFIED.
+- **ACL 조정 권한은 사용자가 아직 명시적으로 승인하지 않았다.** 기존 승인 TASK-026-AUTHORIZATION은 공개 파일 한 번 복사와 Debug 한 번 실행만 허용하며, C:\b DACL 변경·권한 상승·다른 root에 대한 허가는 포함하지 않는다.
+
+### A. 별도 owner ACL 승인 전 — 구현은 진행 가능, 외부 쓰기 금지
+
+1. Codex는 기존 TASK-026 ID REWORK의 정확한 root·input manifest·one-shot 제한을 유지하고 *실제 실행기 구현과 집중 부정 테스트*를 수행할 수 있다. C:\b ACL 수정/계승 변경, 기존 root 새 leaf claim, 실물 approved PUBLIC staging/Gradle/Debug key는 **owner 승인 및 사전검사 PASS 전 모두 금지**.
+2. 현재 보수적 ACL gate를 무조건 PASS로 바꾸거나, Authenticated Users group을 “현재 사용자만”으로 가정해 무시하지 않는다. code의 ACL writeMask 판단과 실제 ACE 상속/deny 의미를 검토하되, 보다 정확한 안전 판단을 입증하지 못하면 STOP 유지.
+3. 구현 성공을 위해 14,918개 입력 전체 복사를 바로 시도하지 말고 소규모 독립 synthetic fixture에서 atomic exclusive root, hash/identity, partial·재사용/동시 claim, source write fence, clean child env, executable path/root containment, offline missing tools의 fail-closed tests를 먼저 끝낼 것.
+4. 사용자 승인 없이는 권한을 고치려는 PowerShell icacls/Set-Acl/보안 ACL 복원·쓰기 명령도 **실행하지 않는다**. 읽기 전용 ACL snapshot/SDDL fingerprint·경로의 직접 child 존재 여부 같은 좁은 안전 조회는 허용하되 사용자 식별자·원시 SDDL은 ignored evidence에만 보관. 다른 폴더는 관찰·변경하지 않는다.
+
+### B. owner에게 요청할 추가 명시 승인 — C:\b 한정
+
+승인이 제공된 뒤에만:
+1. **C:\b 한 디렉터리**의 현재 owner/current user SID, SYSTEM, Administrators 및 broad write ACE를 좁게 재확인하고 기존 DACL을 로컬 ignored 백업으로 보존한다. C:\b 안에 예상하지 못한 항목이 있거나 parent ancestry 경계가 애매하면 ACL 변경/실제 staging 모두 STOP.
+2. 현재 로그인 사용자와 SYSTEM/Administrators의 필요한 권한을 먼저 확인·보존한 다음, C:\b에만 상속된 **Authenticated Users 등 비신뢰 그룹의 쓰기/수정 권한**을 제한한다. C:\ 루트, 기존 다른 디렉터리, 고객 데이터, 동급 부모, 사용자 프로필 ACL은 변경하지 않는다. **재귀 적용, 광역 Everyone Allow, 소유권 강제 변경, 불필요한 관리자 권한 상승 금지.**
+3. 변경 후 DACL owner/effective write groups/leaf 비존재·원본/후보 경계를 read-only 재검증한다. 변경 실패 또는 원상 복구 필요 시 임의 추가 조치 없이 STOP/보고. ACL 승인만으로 실제 copy/Debug/Windows hostile race 전체 GO는 아님.
+4. TASK-026 실행기 구현·실제 parent/source-output isolation 및 offline 도구 체크를 통과하면 **기존의 미소진 승인 범위 내** 공개 복사 최대1회 + disposable Debug 최대1회 가능. content drift/new dependencies/tool download/secret demand는 별도 승인 없이는 STOP.
+
+### 사용자에게 필요한 결정
+**C:\b 디렉터리 하나에 한해, 현재 계정·SYSTEM·Administrators 권한을 보존하고 Authenticated Users 등 다른 계정의 Modify/Write 권한만 제한하는 ACL 조정을 승인할지 확인.** 이 승인 전에는 파일 복사·빌드/ACL 변경 0을 유지한다. TASK-027 자동 발행 금지.
