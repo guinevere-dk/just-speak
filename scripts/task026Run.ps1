@@ -3,9 +3,23 @@ $ErrorActionPreference='Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $parentPath = 'C:\b'
 $leafPath = 'C:\b\t025-a217d7f-f240a08d'
+# The current REWORK authorizes two new diagnostic native fixtures, not Run.
+if($Mode -eq 'Run'){throw 'RUN_SUSPENDED_NATIVE_DIAGNOSTIC_REWORK'}
+$budgetPath=Join-Path $repo 'artifacts/task-026-native-diagnostics-c600b01'
+[IO.Directory]::CreateDirectory($budgetPath) | Out-Null
+$attempt=0
+foreach($number in @(1,2)) {
+    $receipt=Join-Path $budgetPath ('attempt-'+$number+'.json')
+    if(Test-Path -LiteralPath $receipt){continue}
+    $reservation=[IO.File]::Open($receipt,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
+    try{$bytes=[Text.Encoding]::UTF8.GetBytes('{"reserved":true}');$reservation.Write($bytes,0,$bytes.Length)}finally{$reservation.Dispose()}
+    $attempt=$number;break
+}
+if($attempt -eq 0){throw 'NATIVE_DIAGNOSTIC_BUDGET_EXHAUSTED'}
 $evidencePath = Join-Path $repo ('artifacts\task-026-executor-' + [guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($evidencePath) | Out-Null
 $outcome = @{status='BLOCKED_PRECHECK';reason='NOT_STARTED';physicalStageInvocations=0;gradleInvocations=0;rootCreated=$false;aclChanged=$false;debugKeyCreated=$false;SIGNED_PLAY_AAB=$false;PLAY_UPLOAD=$false;PRODUCTION_GO=$false}
+$outcome.diagnosticAttempt=$attempt
 $fence=$null
 $qualificationFile=Join-Path $repo 'artifacts/task-026-executor-native-qualification.json'
 function Code-Fingerprints {
@@ -54,15 +68,23 @@ try {
     # Get-Command can return several installed Applications; never stringify an array into an executable path.
     $node=(Get-Command node.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     $gitExecutable=(Get-Command git.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
-    $childEnvironment=@('SystemRoot='+$env:SystemRoot,'windir='+$env:SystemRoot,'PATH='+(Split-Path $node)+';'+(Split-Path $gitExecutable)+';'+(Join-Path $env:SystemRoot 'System32'), 'GIT_OPTIONAL_LOCKS=0')
+    $childEnvironment=@(
+        ('SystemRoot='+$env:SystemRoot)
+        ('windir='+$env:SystemRoot)
+        ('PATH='+(Split-Path $node)+';'+(Split-Path $gitExecutable)+';'+(Join-Path $env:SystemRoot 'System32'))
+        'GIT_OPTIONAL_LOCKS=0'
+    )
     if($Mode -eq 'FixtureCheck') {
         $candidate=Join-Path $evidencePath 'synthetic-child'
         [Task026RestrictedProcess]::ClaimDirectory($candidate)
         Grant-NewCandidate $candidate $restrictedSid
-        $probeCode="require('fs').writeFileSync('native-child.txt','synthetic',{flag:'wx'})"
+        $outcome.environmentEntryCount=$childEnvironment.Count
+        $outcome.environmentNames=@($childEnvironment | ForEach-Object {($_ -split '=',2)[0]})
+        $probeCode="console.log('TASK026_PROBE_STARTED');try{require('fs').writeFileSync('native-child.txt','synthetic',{flag:'wx'});const c=require('child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});c.on('error',()=>{console.error('DESCENDANT_START_FAILED');process.exit(24)});setTimeout(()=>{console.log('TASK026_PROBE_WRITTEN');process.exit(0)},300)}catch(e){console.error('TASK026_PROBE_ERROR='+e.code);process.exit(23)}"
         $exit=$fence.Run($node,('-e "'+$probeCode+'"'),$candidate,$childEnvironment,30000)
         $outcome.fixtureChildExit=$exit
         if($exit -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $candidate 'native-child.txt'))){throw 'RESTRICTED_PROCESS_FIXTURE_FAILED'}
+        if(-not $fence.CaptureComplete -or -not $fence.DescendantsTerminated -or (Get-Content -LiteralPath (Join-Path $candidate 'native-child.txt') -Raw) -cne 'synthetic'){throw 'NATIVE_TELEMETRY_OR_JOB_CHECK_FAILED'}
         $outcome.status='FIXTURE_NATIVE_FENCE_AND_LAUNCH_PASS';$outcome.reason='SYNTHETIC_ONLY'
         Save-NewJson $qualificationFile @{status=$outcome.status;code=(Code-Fingerprints)}
     } else {
@@ -143,7 +165,12 @@ try {
         $fence.HoldDirectory($leafPath)
         [IO.Directory]::CreateDirectory((Join-Path $leafPath 'evidence')) | Out-Null
         foreach($folder in @('temp','home')){[IO.Directory]::CreateDirectory((Join-Path $leafPath $folder)) | Out-Null}
-        $childEnvironment+=@('TEMP='+(Join-Path $leafPath 'temp'),'TMP='+(Join-Path $leafPath 'temp'),'HOME='+(Join-Path $leafPath 'home'),'USERPROFILE='+(Join-Path $leafPath 'home'))
+        $childEnvironment+=@(
+            ('TEMP='+(Join-Path $leafPath 'temp'))
+            ('TMP='+(Join-Path $leafPath 'temp'))
+            ('HOME='+(Join-Path $leafPath 'home'))
+            ('USERPROFILE='+(Join-Path $leafPath 'home'))
+        )
         $outcome.physicalStageInvocations=1
         $exit=$fence.Run($node,('"'+(Join-Path $PSScriptRoot 'task026Executor.cjs')+'" --copy-child'),$leafPath,$childEnvironment,600000)
         if($exit -ne 0){$outcome.status='PUBLIC_STAGE_FAILED';throw 'COPY_CHILD_FAILED'}
@@ -174,7 +201,18 @@ try {
     elseif($errorObject.Message -match '^[A-Z_]+$'){$outcome.reason=$errorObject.Message}
     else{$outcome.reason='NATIVE_OR_IO_FAILURE'}
 } finally {
-    if($null -ne $fence){$fence.Dispose()}
+    if($null -ne $fence){
+        $outcome.nativePhase=$fence.Phase;$outcome.fixtureChildExit=$fence.LastExitCode;$outcome.childExitHex=$fence.LastExitHex
+        $outcome.waitResult=$fence.WaitResult;$outcome.win32Error=$fence.LastWin32Error
+        $outcome.jobAssigned=$fence.JobAssigned;$outcome.jobClosed=$fence.JobClosed
+        $outcome.observedDescendants=$fence.ObservedDescendants;$outcome.descendantsTerminated=$fence.DescendantsTerminated
+        $outcome.captureComplete=$fence.CaptureComplete;$outcome.stdoutBytes=$fence.StdoutBytes;$outcome.stderrBytes=$fence.StderrBytes
+        $outcome.stdoutTruncated=$fence.StdoutBytes -gt 16384;$outcome.stderrTruncated=$fence.StderrBytes -gt 16384
+        Save-NewJson (Join-Path $evidencePath 'child-output.json') @{stdout=$fence.Stdout;stderr=$fence.Stderr}
+        $fence.Dispose()
+    }
+    if($Mode -eq 'FixtureCheck'){$outcome.outputFilePresent=Test-Path -LiteralPath (Join-Path $evidencePath 'synthetic-child/native-child.txt')}
+    $outcome.evidenceId=Split-Path -Leaf $evidencePath
     Save-NewJson (Join-Path $evidencePath 'outcome.json') $outcome
 }
 $outcome | ConvertTo-Json -Compress
