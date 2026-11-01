@@ -1,7 +1,7 @@
 # TASK-026 — 승인된 공개 staging 1회 및 Debug AAB 실측 1회
 
 작성: ChatGPT / 2026-11-01 KST
-상태: **REWORK — native restricted child 실패 원인 규명 + Debug offline cache gate 교정; 실제 ACL/복사/Gradle 보류**
+상태: **REWORK — native DLL_INIT 실패와 추가 오프라인 캐시 승인 대기; ACL/실물 복사/Gradle 0회 유지**
 권장 모델: **GPT-6 Astra / Ultra (이번 Windows native security 진단에 한정; 일반 작업은 GPT-6.1 Sol / High)**
 브랜치: codex/isolated-learning-transfer
 선행: TASK-025 PASS; 구현 a217d7fab1a7ee3c63e6be0ce37d87fb1348a513.
@@ -140,3 +140,29 @@
 7. TASK-026-RESULT.md에 기존 이력 보존하고 별도 후속 항목으로 (a) 정확한 child exit/Win32 원인/fixture 결과 (b) offline cache deadlock과 가용성 (c) 추가 승인이 필요한 공개 artifact 목록 및 범위 (d) 0회 실행 횟수 (e) tests/SKIP·raw ignored evidence digest, implementation commit 기재. CURRENT REVIEW를 별도 commit/일반 push 및 원격 SHA 확인 후 종료. PASS/다음 TASK는 ChatGPT.
 
 절대 제외: 기존 C:\b ACL 변경(이 재작업 기간 중만 보류), 실제 공개 staging, native Debug/Release, 서명/Google Play/Firebase·private 키/실계정·운영, 다운로드/SDK·JDK·Gradle·Maven 설치, 기존 자료 삭제, force push/reset/clean. SIGNED_PLAY_AAB=false, PLAY_UPLOAD=false, PRODUCTION_GO=false, NO_GO_SIGNING_WRAPPER, BLOCKED_RELEASE_PATH 유지.
+
+## ChatGPT 최종 검토 — 2026-11-01 KST / native 2회 실패와 추가 캐시 승인
+
+**TASK-026 REWORK 유지 — 실행 승인 소진 0, 새 TASK 금지.** 구현 cfc4e3e7c69d2b3ae9c95dbf3eb3af4242d3b79f / REVIEW e9adf5e1b037cd88bf969af2ee3188dc1ddcffc7을 GitHub에서 검토.
+
+### 확인된 것과 아직 가설인 것
+
+- 새로운 native restricted child fixture는 승인된 진단 예산 2/2회 모두 child exit -1073741502 / 0xC0000142 (STATUS_DLL_INIT_FAILED). 첫 실행은 SystemRoot 단일 항목으로 환경변수 배열이 잘못 합쳐졌으나 두 번째는 4개 올바른 항목에서도 동일 오류. stdout/stderr 0bytes, JS 파일 미생성, 구체적인 실패 DLL/로드 조건은 UNKNOWN. Job의 생성/할당 및 선택 원본의 WRITE 거부 근거는 원인 확정이 아님.
+- **검증할 구체적인 원인 가설:** scripts/task026RestrictedProcess.cs의 CreateProcessAsUser 플래그 0x08080404에는 CREATE_NO_WINDOW (0x08000000)가 포함된다. restricted token/콘솔 조합에서 동일 DLL init 코드가 보고된 외부 사례가 있으나 **현재 사용자 환경의 원인으로 단정할 수 없다**. 생성 플래그·콘솔/desktop·stdio handles·SID/job 제한의 차이를 좁게 검토. Microsoft Process Creation Flags 및 NTSTATUS 정의를 근거로 플래그와 코드만 해석하고, 예상 원인이라고 FAIL/PASS를 조작하지 말 것.
+- **다음 native 실행 권한은 미승인:** 기존 2/2회 진단 예산은 소진. 실행 없이 현재 코드/보존 로그의 정적 원인 정리는 가능하다. 추가 합성 child 실행은 **사용자의 새 명시적 승인 후 최대 1회**, fresh ignored fixture에서만. 그 경우 restricted token/Job/권한 검사를 유지하고 CREATE_NO_WINDOW 단일 요인 변경만 우선 검증하며 정상 child exit0·실물 합성 출력·원본 WRITE_DENIED·Job containment를 함께 관측. 실패하면 중단, 무제한 반복·Run 모드 금지.
+
+### 오프라인 공개 Gradle cache — 별도 승인 전 복사 불가
+
+- 보고된 TASK-018 보존 공개 후보는 Gradle 9.3.1 추출 distribution 314개/151,910,344bytes, modules-2/files-2.1 1,324개/803,973,784bytes, modules-2/metadata-2.107 683개/2,129,175bytes = **2,321개/958,013,303bytes**. 단순 metadata 조사 수치이며 파일별 SHA/public provenance와 완전한 offline closure는 미검증.
+- 현재 PUBLIC 승인 집합 **14,918개/157,969,783bytes**와 분리한다. 합계 1,115,983,086bytes로 원래 1GiB 한도(1,073,741,824bytes)를 초과한다. 기존 public-path/manifest 한도를 임의로 넓히지 않고 **별도의 공개 cache 승인 단위·digest·독립 복사 상한**으로 관리. 후보 전체10GiB/사전18GiB·잔여8GiB 여유 기준 유지.
+- **추가 복사는 사용자 미승인:** raw 기존 TASK-018 cache, wrapper/distribution과 metadata에는 공개 저장소 출처 외 내부 mirror URL, credential, 환경별 metadata가 섞일 수 있으므로 공개성·계정 비밀·repo origin·reparse/link·size·각 SHA를 분류하고 새 로컬 ignored file manifest를 만들기 전 복사하지 않는다. private/unknown 파일이 있다면 조용히 목록에서 제외해 빌드 준비 PASS라 하지 말고 STOP/다른 승인 경로 제시.
+- `gradle-gradle-cli-main-9.3.1.jar`를 사용하는 Gradle bootstrap 및 JDK17/21 명시 경로 문제를 **코드/합성 테스트만으로 먼저 수정**. 실제 Gradle·SDK·Java 빌드 실행, 새 다운로드·기존 캐시 복사/변경 금지. Gradle `--offline`에서 미캐시 module이 있으면 빌드 실패 가능하므로 현재 manifest 복사를 offline 완결 증거로 승격 금지.
+
+### 다음 작업과 종료 조건
+
+1. clean git fetch/ff-only, AGENTS.md/PROTOCOL/CURRENT/두 AUTHORIZATION, TASK-026 RESULT와 OFFLINE-FEASIBILITY, native C#/PS1/Node 실제 code를 확인. Git dirty/기준 불일치면 STOP.
+2. **외부 실행 전 단계**에서만 (a) CREATE_NO_WINDOW 플래그/Win32 token·console/stdio 코드 중심 정적 검토 (b) 승인 후보 캐시2,321개 한정 read-only SHA/public provenance/민감 metadata 검증, 독립 추가 manifest 준비 (c) Gradle boot/JDK 경로의 최소 코드 교정과 focused 부정 테스트. 이미 보존한 TASK-018 cache는 읽기만 하며 손상/수정/삭제하지 않음. 새로운 패키지 설치/다운로드 금지.
+3. 새 synthetic native fixture 1회와 cache 실제 사본 1회는 **각각 owner 별도 승인**을 받은 뒤, 정확한 코드/manifest 및 선행 안전 조건을 지킨 경우에만 시행한다. 승인 전에는 C:\b ACL 변경0·승인 leaf 생성0·PUBLIC 물리 copy0·Gradle0·Debug key0도 계속 유지. 이전 ACL·PUBLIC·Debug 승인은 그대로 보존.
+4. TASK-026-RESULT에 2026-11-01 후속 REWORK 증거 및 현 상태, 매개변수/해시·원인/남은 미확인·추가 승인 요청을 추가하고 CURRENT REVIEW를 분리 커밋, 일반 push 후 종료. PASS/새 TASK는 ChatGPT만 결정. 새로운 보고서에서도 unit70 PASS와 native2 FAIL을 섞어 합격처럼 표현하지 말 것.
+
+**현재 신규 사용자 승인 요청:** (A) 안전제한 유지한 새 synthetic native 진단 최대1회, (B) 공개성/개별 SHA 검증을 통과한 TASK-018 Gradle cache/배포본 최대2,321개/958,013,303bytes를 새 격리 후보로 독립 복사 최대1회. 둘 다 이전 승인에 포함되지 않음. 실 Play 서명·Firebase/운영·실기기/결제는 미승인. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.
