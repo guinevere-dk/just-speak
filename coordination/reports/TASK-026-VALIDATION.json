@@ -1,0 +1,276 @@
+{
+  "task": "TASK-026",
+  "implementationCommit": "fe9436a8066fd80a8e56ddb08c26e81b52aafdb5",
+  "status": "BLOCKED_PRECHECK",
+  "actual": {
+    "head": "fe9436a8066fd80a8e56ddb08c26e81b52aafdb5",
+    "observation": {
+      "task": "TASK-026",
+      "status": "BLOCKED_PRECHECK",
+      "approvedRoot": "C:\\b\\t025-a217d7f-f240a08d",
+      "rootCreated": false,
+      "physicalStageInvocations": 0,
+      "copiedFiles": 0,
+      "copiedBytes": 0,
+      "gradleInvocations": 0,
+      "debugKeyCreated": false,
+      "sourceBytesValidation": "NOT_RUN",
+      "aclVerification": "NOT_VERIFIED",
+      "allReparseTags": "NOT_VERIFIED",
+      "sourceWriteIsolation": "NOT_VERIFIED",
+      "offlineToolsAndDependencies": "NOT_RUN",
+      "externalStageAllowed": false,
+      "buildAllowed": false,
+      "SIGNED_PLAY_AAB": false,
+      "PLAY_UPLOAD": false,
+      "PRODUCTION_GO": false,
+      "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+      "reason": "APPROVED_PARENT_MISSING"
+    },
+    "authorization": {
+      "path": "coordination/reports/TASK-026-AUTHORIZATION.md",
+      "sha256": "6361b263974f960d920a1342e2370550a57a22ea2b4adf59f84618e1fa15a00e"
+    },
+    "declaredInputs": {
+      "manifestSha256": "f240a08dd9507729c3c1196ba9f0f8e3335866ee1f5b4022da2b8e970d191910",
+      "manifestSourceSha": "a217d7fab1a7ee3c63e6be0ce37d87fb1348a513",
+      "files": 14918,
+      "bytes": 157969783,
+      "policySha256": "13497bd2f90cca89ff5d16d9de927ccec3efe70b4529daf9cc600a465559f0b1",
+      "lockSha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "note": "Digest verification of approved manifest/policy/lock only. Actual 14918 current source byte checks NOT_RUN after parent STOP; no repin or copy."
+    }
+  },
+  "tests": {
+    "runs": [
+      {
+        "file": "tests/security/task026PublicStagePrecheck.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/task026PublicStagePrecheck.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-026-precheck-01\\focused\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-026-precheck-01\\focused\\run-001.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "6c2f64d7c6408086138a5793c03546b8ec48e8ae5030878eb526c6779e57d296",
+        "log": "artifacts/task-026-precheck-01/focused/run-001.log",
+        "logSha256": "3d1aa32aae44dca3aaf357e8e3877f72e8d5fc97fd533718681fe4896dcbbf5c",
+        "json": "artifacts/task-026-precheck-01/focused/run-001.json",
+        "jsonSha256": "1f9e70f7b12b59d20db67d7bd876fa48d6bceb73c182441b1cbe70fbf14a8d26",
+        "passed": 14,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/internalPlayBuildWrapper.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-026-precheck-01\\focused\\jest-cache-1",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-026-precheck-01\\focused\\run-002.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+        "log": "artifacts/task-026-precheck-01/focused/run-002.log",
+        "logSha256": "e4d07220eb008e5bda36904ebc7ef89e42f83bdc3e77bde9daa7cae96b4bd287",
+        "json": "artifacts/task-026-precheck-01/focused/run-002.json",
+        "jsonSha256": "4c800ceffe7c993bfea545e7a3c48d290d1dbba8fb4a1af14b01359a0b15bbc7",
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayIsolatedStage.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-026-precheck-01\\existing-regression\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-026-precheck-01\\existing-regression\\run-001.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "59c4a1ab5b2e4b0224558a25d74974cc197a148f3a85643792174b08f212392e",
+        "log": "artifacts/task-026-precheck-01/existing-regression/run-001.log",
+        "logSha256": "2fd11a08ffa19073c605528154ca4f595dec389fb4cda8f06f3a784f70c1ce10",
+        "json": "artifacts/task-026-precheck-01/existing-regression/run-001.json",
+        "jsonSha256": "fde8b36c238c3760c2a8fe90b25f2aa24e1db470370dbbc0bf8a56d1280f6a1b",
+        "passed": 9,
+        "failed": 0,
+        "pending": 2,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidPlayPublicManifest.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayPublicManifest.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-026-precheck-01\\existing-regression\\jest-cache-1",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-026-precheck-01\\existing-regression\\run-002.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "e8cdcfc13ddf774cae2c7e4e7a28365ed08944ce913d47c858b0af10c270e79d",
+        "log": "artifacts/task-026-precheck-01/existing-regression/run-002.log",
+        "logSha256": "60638c4d25c8a37ab9ba8c84c5f930e7d7d0a6720bc6af1e4cd322cb15229dbb",
+        "json": "artifacts/task-026-precheck-01/existing-regression/run-002.json",
+        "jsonSha256": "86550d505b1def6d061303a5a8cb35e98732a10c8ea688f29e610b217938ba92",
+        "passed": 12,
+        "failed": 0,
+        "pending": 1,
+        "success": true
+      }
+    ],
+    "files": [
+      "tests/security/task026PublicStagePrecheck.test.ts",
+      "tests/security/internalPlayBuildWrapper.test.ts",
+      "tests/security/androidPlayIsolatedStage.test.ts",
+      "tests/security/androidPlayPublicManifest.test.ts"
+    ],
+    "passed": 40,
+    "success": true,
+    "failed": 0,
+    "skipped": 3,
+    "scope": "Precheck14 + wrapper AST5 + existing synthetic copier9 + manifest12; no actual external stage/build success claimed"
+  },
+  "protectedSource": [
+    {
+      "file": "app.json",
+      "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+      "unchanged": true
+    },
+    {
+      "file": "package.json",
+      "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+      "unchanged": true
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "unchanged": true
+    },
+    {
+      "file": "android/settings.gradle",
+      "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "unchanged": true
+    },
+    {
+      "file": "android/app/build.gradle",
+      "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+      "unchanged": true
+    },
+    {
+      "file": "android/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+      "unchanged": true
+    },
+    {
+      "file": "scripts/buildAndroidPlayBundle.ps1",
+      "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+      "unchanged": true
+    },
+    {
+      "file": "android/app/local-fast-development.gradle",
+      "sha256": "ddedaff5969be7df14249bc08baa9ba25158064ba2c5e274ae87ddf9b39f1c13",
+      "unchanged": true
+    }
+  ],
+  "syntax": [
+    {
+      "file": "scripts/task026PublicStagePrecheck.cjs",
+      "sha256": "6edc32eef5e944256652410594233752ab5f261739f259e17baf8590c56a6c33",
+      "exitCode": 0
+    },
+    {
+      "file": "artifacts/task-026-precheck-01/actual.cjs",
+      "sha256": "d827db72153a4e4ccf3ef078fad0414b0f1027a08cf5bcb0397fcec8f8b9df37",
+      "exitCode": 0
+    }
+  ],
+  "static": {
+    "checks": [
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-026-precheck-01/static-final/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-026-precheck-01/static-final/workspace.log",
+        "sha256": "bfe4e5d778d5f68b41e122708c1c78f85e9e87404f3f9ec24e945a7603198b4a"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "incomplete": [
+    "Executable physical-copy and Debug runner not completed after mandatory parent STOP",
+    "All14918 current source byte revalidation and repinned manifest NOT_RUN",
+    "Native ACL/all reparse tags/source-write fence NOT_VERIFIED",
+    "Atomic physical claim/destination identity/partial stage tests NOT_RUN",
+    "Offline tool/cache/dependency availability NOT_RUN",
+    "Debug key/Gradle/AAB checks NOT_RUN"
+  ],
+  "observations": {
+    "powershell": "Get-Item C:\\b returned PathNotFound/ObjectNotFound before implementation",
+    "nativeNode": "Committed clean precheck lstat C:\\b returned ENOENT; leaf not probed"
+  },
+  "sourceDigestVerificationOnly": true,
+  "actualExternalStageCount": 0,
+  "actualDebugBuildCount": 0,
+  "debugKeyCreated": false,
+  "externalStageAllowed": false,
+  "buildAllowed": false,
+  "SIGNED_PLAY_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false,
+  "raw": {
+    "path": "artifacts/task-026-precheck-01/actual/precheck.json",
+    "sha256": "25778622b75fd7c1ce260e260d28f1341fbc6cb9d6c2d3faf107be369454cbc1"
+  }
+}
