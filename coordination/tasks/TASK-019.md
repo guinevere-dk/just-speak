@@ -1,7 +1,7 @@
 # TASK-019 — Play internalPlayRelease 격리 실행 준비와 서명 전 NO-GO 검증
 
 - 작성자: ChatGPT / 2026-11-01 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **PASS (비실행 release 계획 한정)**
 - 권장 모델: **GPT-6 Astra / High** (보안 민감한 릴리스 경로·PowerShell/Gradle 실행 계약 검토). 모델 필수는 아니지만 다른 모델로 수행했다면 보고.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 기준 구현: TASK-018 `e091cb37019d3e8c5d5eed670aff44e1c74cbd28`; 보고 HEAD `4bb52e6aae759b3c31aad8360a335a1460013ae5`. 이후 ChatGPT가 기록하는 TASK-018 PASS/TASK-019 READY 커밋으로 ff-only 동기화.
@@ -47,6 +47,11 @@ TASK-017은 일회용 짧은 root의 `:app:assembleDevLocal` APK를, TASK-018은
 
 실제 외부 short root 생성·새 공개 파일 대량 복사·AAB 빌드·서명·키/Firebase/DPAPI 접근·`Build`/`VerifyConfig` 차단 해제·Play 업로드/게시/테스터·상품 설정 수정·Render 배포·Google 계정/결제/RTDN/AI E2E·운영 DB/녹음·서명 파일/백업/기존 candidate 삭제·Gradle clean·신규 SDK/npm/EAS 설치, force push/reset/clean 금지. 사용자가 별도로 승인하지 않은 민감 동작을 `TASK-019 READY`에 포함시키지 않는다.
 
-## ChatGPT 검토
+## ChatGPT 최종 검토 — 2026-11-01 (Asia/Seoul)
 
-미검토. **실제 release unsigned/signed 성과를 주장하거나 디버그 smoke를 Play GO로 승격하는 경우 REWORK**. 수행 증거와 다음 승인 단위를 ChatGPT가 판정한다.
+- **판정: PASS — 비실행 `internalPlayRelease` 계획·계약·집중 검증 한정.** 구현 `723d40eac782c110f72777b8f9d7c8f9e520403a`, 보고 `7834f2b735f39d727bb5560b67f6fab46edf4eae`, 원격 HEAD 확인. Git 변경은 새 `scripts/androidPlayReleasePlan.cjs`, 집중 테스트, RELEASE-EXECUTION-CONTRACT 및 제출 보고·PLAN·VALIDATION으로 한정; 앱·서버·Gradle/서명/Firebase 설정 변경 없음.
+- 기존 TASK-012 Preflight를 재사용하며 단일 `internalPlayRelease`/ARM64/1.1.9(88)/5 selectors와 계획 root·public Gradle properties·예상 artifact를 연결. plan exit0도 `buildAllowed=false`, `PLAN_READY_PENDING_OWNER_APPROVAL`. 외부 실제 `C:\b\p...`는 검사/생성/승인된 경로가 아닌 **문자열 제안**일 뿐이다.
+- 최종 **184 Jest PASS / 0 FAIL / 1 SKIP**, 8개 고유 파일 중7개 통과. SKIP은 보호된 외부 Gradle/Groovy 도구가 필요한 TASK-018 probe이므로 이전36조건을 이번 성과에 합산하지 않음. 초회 synthetic junction/hardlink fixture EPERM6개와 내부 fixture로 제한한 재실행을 보고했으며, TypeScript/workspace/CJS/PowerShell AST/diff check 통과 기록. ChatGPT가 Windows 현지 파일/도구를 독립 재실행한 것은 아니다.
+- **Release `--dry-run`조차 signing taskGraph에서 private key를 읽을 가능성**이 소스상 확인되므로 실제 실행 금지 판단 타당. Debug 이전 성과는 Release taskGraph/전체 쓰기/서명·Firebase의 증거가 아니다. 현재 staged-root launcher, 원자 claim, 실제 Release graph 관측은 미구현/미검증.
+- `scripts/buildAndroidPlayBundle.ps1` `Build`/`VerifyConfig` 무조건 차단, `SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH` 유지. 최신 Play versionCode88, 실제 업로드 키/DPAPI/Firebase·법률/개인정보/유료 탈퇴/보존·운영/실거래 별도 owner gate. SideClock 지급 경고는 별도 처리.
+- 후속 **TASK-020**은 실제 외부 root/키/Gradle에 접근하지 않고 합성 fixture에서 재사용 가능한 staging copier/원자 예약 코드를 구현·검증하는 좁은 단계로 READY 발행. 실제 복사/실서명·업로드는 별도 승인 없이는 시작하지 않는다.
