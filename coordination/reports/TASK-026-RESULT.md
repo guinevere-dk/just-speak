@@ -102,3 +102,47 @@ manifest/policy/lock digest 확인을 현재14918개 전 파일의 bytes-for-byt
 6개 고유 Jest 파일 **68 PASS /0 FAIL /3 SKIP**. 신규 executor19 + 기존49이며 새 파일19는 최종 계수 기록 변경 후 다시 통과했다. 마지막19 재실행을68에 중복 가산하지 않는다. 기존 링크3 SKIP는 NOT_VERIFIED다. 단위/합성 filesystem 통과와 native process 합성 실패는 별도 결과다. TypeScript --noEmit, CJS node --check, PowerShell AST, C# Add-Type 컴파일, workspace:check 및 diff 검사 통과. 마지막 telemetry/qualification 보강 후에는 컴파일/구문만 확인했고 native launch 통과를 주장하지 않는다.
 
 원시 증거는 위 두 ignored fixture와 `artifacts/task-026-executor-jest-final/result.json`, `artifacts/task-026-executor-jest-staged/result.json`에 보존했다. 별도 REVIEW 보고 커밋을 일반 push/remote SHA 확인 후 중단한다. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지. 실패한 native launch의 원인과 실행 환경을 후속 검토해야 하며 자동 재시도/다음 TASK를 시작하지 않는다.
+
+## Native 종료 원인 계측·오프라인 준비 검토 — 2026-11-01 / REVIEW
+
+구현 `cfc4e3e7c69d2b3ae9c95dbf3eb3af4242d3b79f`. 최신 지시 `c600b01b664e73aa8d25214915401b90697be988`의 한정 진단 범위를 수행했다. **새 native fixture는 허용된2회를 모두 사용했으며 추가 실행하지 않는다.** 이번 결과는 정확한 종료 코드 관측과 환경 결함 수정이며 native 성공/실물 staging/Debug 성공 판정이 아니다.
+
+### 계측·수정
+
+STARTUPINFOEX + STARTF_USESTDHANDLES로 stdin NUL/stdout/stderr **3개 handle만** 상속한다. token/source lease 등 다른 handle을 넘기지 않는다. stdout/stderr pipe는 동시에 끝까지 drain하되 각 prefix16KiB만 보존하고 총 bytes/잘림/EOF 완료를 구분한다. signed exit와 unsigned hex, Wait 결과, Win32 오류, create/job assignment/resume/exit phase, job close 및 관측된 descendant 종료를 기록한다. timeout과 WAIT_FAILED를 구분했고 WAIT_FAILED의 오류는 즉시 수집한다. 마지막 WAIT_FAILED 구분은 컴파일·정적 검토 범위이며2회 native 실행에서 발생한 분기가 아니다.
+
+PowerShell의 `@('SystemRoot='+...,'windir='+...)`가 우선순위 때문에 단일 문자열이 되는 결함을 실제 표현식 평가로 확인했다. 기본 환경4개와 후보 TEMP/TMP/HOME/USERPROFILE4개를 각각 분리하도록 수정했다. C#의 순수 환경 검증은 누락·중복·NUL·빈 PATH·잘못 결합된 SystemRoot를 프로세스 시작 전에 거부한다. 별도2개 회귀 테스트는 AST에서 해당 표현식만 평가하고 C# validator만 호출하며 제한 토큰/native fixture를 만들지 않는다.
+
+이번 REWORK 동안 Run 모드는 명시적으로 차단했다. ignored reservation2개로 native 진단 예산도 제한한다. fixture 통과 증거가 없으므로 qualification 파일은 생성되지 않았다. 기본 desktop/제한 토큰을 완전한 read sandbox 또는 hostile filesystem sandbox로 주장하지 않는다.
+
+### 실제 두 번의 관측
+
+| 항목 | 1회: 환경 수정 전 | 2회: 환경 수정 후 |
+|---|---|---|
+| ignored fixture | `task-026-executor-9cbdfaec2cf742eab61fe194e47b7377` | `task-026-executor-88d803744db241b28d8822871a051956` |
+| 환경 entry | 1개: SystemRoot | 4개: SystemRoot/windir/PATH/GIT_OPTIONAL_LOCKS |
+| 종료 코드 | -1073741502 / **0xC0000142** | -1073741502 / **0xC0000142** |
+| native phase / Wait | CHILD_EXIT / WAIT_OBJECT_0(0) | CHILD_EXIT / WAIT_OBJECT_0(0) |
+| Win32 API 실패 | 없음(null); child 종료 status와 구분 | 동일 |
+| stdout/stderr | 0/0bytes, EOF 수집 완료, 잘림false | 동일 |
+| native-child.txt / JS 시작 marker | 없음 / 없음 | 없음 / 없음 |
+| 원본 쓰기 거부 | repo/.git/node_modules 디렉터리·App.tsx OPEN_EXISTING access2에서 ERROR_ACCESS_DENIED | 동일 |
+| Job | assign/close 성공, 관측 descendant0 | 동일 |
+
+[Microsoft NTSTATUS 정의](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/596a1078-e883-4972-9bbc-49e60bebca55)에 따르면0xC0000142는 **STATUS_DLL_INIT_FAILED**다. 이전 UNKNOWN 종료를 이 상태로 특정했다. 그러나 어떤 DLL/desktop/token 접근 조건이 초기화에 실패했는지는 여전히 **미확정**이다. 환경 결함 수정 뒤에도 종료가 같으므로 이를 유일 원인으로 단정하지 않는다. stdout/stderr0은 수집 실패가 아니라 유효한 pipe에서 EOF까지 관측한 결과다. JS probe가 시작되지 않아 candidate 쓰기 성공과 살아 있는 descendant의 Job 종료 검증은 **NOT_VERIFIED**다. 다른 desktop/권한·시스템 설정 변경이나3번째 fixture로 우회하지 않았다.
+
+### 오프라인 Debug 가능성
+
+[오프라인 검토](TASK-026-OFFLINE-FEASIBILITY.md)에 도구 버전·캐시별 실측·추가 승인 후보를 기록했다. PUBLIC14,918개에는 Gradle cache가0개라 새 root의 cache 존재 조건을 만족시킬 수 없다. 현재 소유자 cache에는 distribution 및 필요한 RN/Hermes/Foojay가 부족하다. 보존 TASK-018에는 준비 후보가 있지만 기존 승인은 그 복사를 허용하지 않는다.
+
+구체적 추가 승인 후보는 TASK-018의 추출 Gradle9.3.1 **314개/151,910,344bytes**, modules file store **1,324개/803,973,784bytes**, 호환 resolution metadata **683개/2,129,175bytes**, 합 **2,321개/958,013,303bytes**다. 새 후보의 tools/gradle-9.3.1 및 gradle-home/caches/modules-2로 독립 복사하는 방안이며 정확한 SHA/provenance/private metadata 점검이 먼저 필요하다. lock/gc/init/daemon/transforms/기존 outputs·AAB·키는 제외한다. 전체 offline closure나 최소 필요 목록으로 확정한 것은 아니다.
+
+또한 현재 선택한 launcher JAR에는 GradleMain이 없고 배포본의 실제 bootstrap은 `java -jar lib/gradle-gradle-cli-main-9.3.1.jar`다. 자동 탐색/다운로드를 끈 JDK17·21 설치 경로도 명시해야 한다. 두 코드 결함은 이번 가능성 보고에 명시했으며 실제 Gradle 실행 또는 gate 완화로 검증하지 않았다. 추가 준비 승인과 native 실패 해소 전에는 원래 PUBLIC copy1회를 소진할 이유가 없다.
+
+### 검증·실행 수·보존
+
+**7개 고유 Jest 파일 /70 PASS /0 FAIL /3 SKIP**, TypeScript --noEmit, workspace:check, C# 컴파일, PowerShell AST, diff/민감정보 검사 통과. 새 순수 테스트2개를 포함한 합계이며 agent의 사전 개별 실행은 중복 합산하지 않는다. 기존 링크3 SKIP는 NOT_VERIFIED다. unit PASS는 위 native2회 실패를 대체하지 않는다.
+
+기존 C:\b ACL 변경/승인 leaf claim/PUBLIC 복사/Gradle/Debug key/다운로드/설치/서명/운영/기존 자료 삭제는 **모두0회**다. 새 합성 candidate의 실험용 ACE 외 기존 경로 ACL은 변경하지 않았다. raw OS 경로·SID·환경 값은 Git에 게시하지 않는다. 두 outcome/child-output JSON, 예약2개, 최종 Jest JSON 및 offline 관측 요약의 SHA는 VALIDATION에 기록했다. 원시 자료는 ignored 로컬 보존이며 새로운 보존 증거이므로 정리하지 않는다. 전체 workspace 용량 재스캔은 하지 않았고 이번 작업의 정확한 기존 대비 증가량은 미산정이다.
+
+최종 상태 **REVIEW / BLOCKED_PRECHECK — STATUS_DLL_INIT_FAILED + OFFLINE_PREPARATION_NOT_AUTHORIZED**. 추가 native 실행과 기존 실물 승인 실행을 보류하고 일반 push/remote SHA 확인 후 중단한다. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.

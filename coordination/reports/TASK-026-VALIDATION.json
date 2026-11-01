@@ -336,7 +336,7 @@
     "PLAY_UPLOAD": false,
     "PRODUCTION_GO": false
   },
-  "latestImplementationCommit": "24f5d9a1f1329470b46bafe9d48090f11fceaa99",
+  "latestImplementationCommit": "cfc4e3e7c69d2b3ae9c95dbf3eb3af4242d3b79f",
   "latestStatus": "BLOCKED_PRECHECK",
   "aclApprovedRework20261101": {
     "implementationCommit": "24f5d9a1f1329470b46bafe9d48090f11fceaa99",
@@ -380,6 +380,147 @@
       },
       "artifacts/task-026-executor-jest-staged/result.json": {
         "sha256": "cc61c1b84913eb35822d89e50fb8b1628decb714d5a505d5d166da59906d1cc9"
+      }
+    },
+    "SIGNED_PLAY_AAB": false,
+    "PLAY_UPLOAD": false,
+    "PRODUCTION_GO": false
+  },
+  "nativeDiagnosticsRework20261101": {
+    "implementationCommit": "cfc4e3e7c69d2b3ae9c95dbf3eb3af4242d3b79f",
+    "instructionHead": "c600b01b664e73aa8d25214915401b90697be988",
+    "status": "BLOCKED_PRECHECK",
+    "reason": "STATUS_DLL_INIT_FAILED",
+    "nativeFixtureBudget": 2,
+    "nativeFixturesExecuted": 2,
+    "runs": [
+      {
+        "stderrTruncated": false,
+        "physicalStageInvocations": 0,
+        "sourceWriteFence": "WRITE_RESTRICTED_TOKEN_NATIVE_ACCESS_DENIED",
+        "stdoutTruncated": false,
+        "PRODUCTION_GO": false,
+        "captureComplete": true,
+        "aclChanged": false,
+        "win32Error": null,
+        "environmentNames": [
+          "SystemRoot"
+        ],
+        "childExitHex": "0xC0000142",
+        "gradleInvocations": 0,
+        "status": "BLOCKED_PRECHECK",
+        "jobClosed": true,
+        "stdoutBytes": 0,
+        "SIGNED_PLAY_AAB": false,
+        "observedDescendants": 0,
+        "PLAY_UPLOAD": false,
+        "debugKeyCreated": false,
+        "stderrBytes": 0,
+        "rootCreated": false,
+        "fixtureChildExit": -1073741502,
+        "evidenceId": "task-026-executor-9cbdfaec2cf742eab61fe194e47b7377",
+        "diagnosticAttempt": 1,
+        "reason": "RESTRICTED_PROCESS_FIXTURE_FAILED",
+        "nativePhase": "CHILD_EXIT",
+        "outputFilePresent": false,
+        "waitResult": 0,
+        "descendantsTerminated": false,
+        "environmentEntryCount": 1,
+        "jobAssigned": true
+      },
+      {
+        "fixtureChildExit": -1073741502,
+        "PLAY_UPLOAD": false,
+        "evidenceId": "task-026-executor-88d803744db241b28d8822871a051956",
+        "reason": "RESTRICTED_PROCESS_FIXTURE_FAILED",
+        "stderrTruncated": false,
+        "diagnosticAttempt": 2,
+        "outputFilePresent": false,
+        "PRODUCTION_GO": false,
+        "descendantsTerminated": false,
+        "debugKeyCreated": false,
+        "win32Error": null,
+        "status": "BLOCKED_PRECHECK",
+        "nativePhase": "CHILD_EXIT",
+        "aclChanged": false,
+        "jobClosed": true,
+        "observedDescendants": 0,
+        "stdoutBytes": 0,
+        "jobAssigned": true,
+        "stdoutTruncated": false,
+        "SIGNED_PLAY_AAB": false,
+        "environmentNames": [
+          "SystemRoot",
+          "windir",
+          "PATH",
+          "GIT_OPTIONAL_LOCKS"
+        ],
+        "childExitHex": "0xC0000142",
+        "waitResult": 0,
+        "gradleInvocations": 0,
+        "stderrBytes": 0,
+        "rootCreated": false,
+        "sourceWriteFence": "WRITE_RESTRICTED_TOKEN_NATIVE_ACCESS_DENIED",
+        "physicalStageInvocations": 0,
+        "captureComplete": true,
+        "environmentEntryCount": 4
+      }
+    ],
+    "confirmedDefect": "PowerShell concatenation/comma precedence collapsed environment into SystemRoot only; fixed and pure regression tested",
+    "causality": "Both runs exited C0000142; environment defect is not proven to be the sole cause. Specific DLL/access cause remains UNKNOWN.",
+    "nativeQualification": false,
+    "jobTerminationObservation": "Job assigned/closed; child already exited. Descendant termination unverified because probe JS never started.",
+    "finalWaitFailedBranch": "Compiled and reviewed; not native exercised after two-attempt budget",
+    "actualParentAclChanges": 0,
+    "approvedRootClaims": 0,
+    "physicalStageInvocations": 0,
+    "gradleInvocations": 0,
+    "debugKeys": 0,
+    "offline": {
+      "status": "OFFLINE_PREPARATION_NOT_AUTHORIZED",
+      "additionalLocalCopyCandidateFiles": 2321,
+      "additionalLocalCopyCandidateBytes": 958013303,
+      "fullOfflineClosure": "NOT_VERIFIED",
+      "bootstrapAndJdkConfigurationFixes": "Required; reported, not executed"
+    },
+    "tests": {
+      "files": 7,
+      "passed": 70,
+      "failed": 0,
+      "skipped": 3
+    },
+    "evidence": {
+      "artifacts/task-026-executor-9cbdfaec2cf742eab61fe194e47b7377/outcome.json": {
+        "sha256": "c299c7b36f9d149958763236153731d023248efe8be5ed7c7dee7bdf6afc85eb",
+        "bytes": 967
+      },
+      "artifacts/task-026-executor-9cbdfaec2cf742eab61fe194e47b7377/child-output.json": {
+        "sha256": "5776e943969692a243548dba86d1b206bcc3e48acb39fe0c714a5e998fd9df45",
+        "bytes": 37
+      },
+      "artifacts/task-026-executor-88d803744db241b28d8822871a051956/outcome.json": {
+        "sha256": "797da9af5dfadb6f68892c547eea7e1c6e45973c90446cf18407f0711a493dac",
+        "bytes": 1022
+      },
+      "artifacts/task-026-executor-88d803744db241b28d8822871a051956/child-output.json": {
+        "sha256": "09561ce4bb8c47bca171d68cfc9c454887e99fa424c7136eb6398c0f313a4913",
+        "bytes": 37
+      },
+      "artifacts/task-026-native-diag-final-tests/result.json": {
+        "sha256": "311ff360676ddc68792448b2fc127b5d57dd847b7a2498f0ed9d2dcc463f5020",
+        "bytes": 25871
+      },
+      "artifacts/task-026-offline-feasibility-7618695237c94b4dab73c639ab40dd9e/observation-summary.json": {
+        "sha256": "30611dc228922ccfb0faa024fb4f15c387645ce7c1f06009733b0fd0de201591",
+        "bytes": 3963
+      },
+      "artifacts/task-026-native-diagnostics-c600b01/attempt-1.json": {
+        "sha256": "53ba1678e1ec174e51fa909be761c57bd05e5ecb4f456a2823e40a465b2a35eb",
+        "bytes": 17
+      },
+      "artifacts/task-026-native-diagnostics-c600b01/attempt-2.json": {
+        "sha256": "53ba1678e1ec174e51fa909be761c57bd05e5ecb4f456a2823e40a465b2a35eb",
+        "bytes": 17
       }
     },
     "SIGNED_PLAY_AAB": false,
