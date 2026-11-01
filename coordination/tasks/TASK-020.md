@@ -1,7 +1,7 @@
 # TASK-020 — Play Release 격리 staging 실행기 구현·합성 실파일 검증 (실키/빌드 전)
 
 - 작성: ChatGPT / 2026-11-01 (Asia/Seoul)
-- **상태: READY**
+- **상태: PASS (synthetic staging 한정)**
 - **권장 모델: GPT-6 Astra / High.** 소스·dependency 파일 복제와 링크/충돌/비밀 입력 경계의 실제 구현. 모델이 필수는 아니지만 차이가 있다면 보고.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 선행: TASK-019 제한적 PASS. 구현 `723d40eac782c110f72777b8f9d7c8f9e520403a` / 보고 `7834f2b735f39d727bb5560b67f6fab46edf4eae`. 이 TASK를 발행한 새 원격 HEAD로 ff-only 후 실행.
@@ -47,6 +47,11 @@ TASK-017의 실제 DevLocal APK와 TASK-018의 실제 Debug AAB로 독립 짧은
 
 서명키/DPAPI/Firebase 개인 원본 접근, 실제 외부 root 생성/복사, 실제 Android 빌드/네이티브 실행/서명/업로드, Play/테스터·상품·환불/Render/계정/AI/RTDN/고객 DB·녹음 접근, private/시스템 파일 탐색, 앱/서버/Gradle 보안 정책 변경, SDK/npm/EAS 유료·자동 설치, 과거 APK/AAB/후보/복구자료·공유 cache 삭제/덮어쓰기, `git reset --hard`/`git clean`/force push 모두 금지. 실제 파일을 복사할 권한은 **저장소 내부 새 합성 fixture**로만 한정한다.
 
-## ChatGPT 검토
+## ChatGPT 최종 검토 — 2026-11-01 (Asia/Seoul)
 
-미검토. 실제 external stage/build/키 사용으로 확대, 제품·서명 경계 수정, 링크/중복 실패를 합격으로 숨김, 계획만 제출하고 runnable fixture가 없는 경우 REWORK.
+- **판정: PASS — TASK-020의 저장소 내부 synthetic staging fixture 구현·시험에 한정.** 구현 `a22e1fda2ab4f4fb448756a2cd9bf28165a20d9d`, 보고 `b5a6b43b603164d8739ae145061212308b23a715`, 원격 HEAD 확인 후 코드 diff와 RESULT/STAGING-EVIDENCE/VALIDATION을 지시서 조건에 대조.
+- 실제 source/dependency/Maven-like 합성 3파일·107bytes를 한 번 stage한 근거, exclusive mkdir/open·source/destination SHA/size·identity, 재호출 EEXIST, 부분 실패와 sentinel/source 보존, 동시 worker2개 claim 경쟁을 확인. 기존 release wrapper·앱/서버/Gradle/서명/Firebase 정책 미수정, CLI는 STAGING_NOT_AUTHORIZED 유지.
+- 최종 선택 **14 PASS / 0 FAIL / 2 SKIP**, TypeScript/workspace/CJS/PowerShell AST/diff check 통과 보고. 2 SKIP은 Windows junction/hardlink 생성 EPERM. 첫 대소문자 부정 시험 입력 수정 후 해당 시험만 재실행했으므로 **최종 전체 suite 일괄 PASS 증거는 아님**. ChatGPT가 사용자의 Windows에서 원시 fixture를 직접 실행한 것도 아님.
+- **새 규모 위험**: manifest 파일 충돌 검사에서 이미 등록된 모든 경로를 매번 훑는 O(N²) 구현이 있어 실제 수만 개 dependency에서 성능 미검증. 또한 경로/확장자/16MiB cap와 실제 공개 입력 closure가 맞는지 미확인. 3파일 PASS는 대규모 실제 staging 안전이나 속도를 입증하지 않는다.
+- `SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH` 유지. 실제 외부 root/ACL/비정상 reparse/적대적 동시 교체, private signer·Firebase, Release taskGraph 및 Play Console versionCode·법률/운영/실거래 P0는 별개. 제안 `C:\b\p020-7b61c84e`는 소유자 승인/확인된 경로가 아님.
+- 다음 TASK-021은 **실제 설치 공개 파일 목록·stager 규칙의 차이 및 O(N²) 성능 개선**을 대상으로 소스/의존성 read-only·focused test만 READY. 실제 외부 복사·Gradle/서명/업로드는 별도 owner 승인 전에 실행하지 않는다.
