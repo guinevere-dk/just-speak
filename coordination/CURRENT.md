@@ -2,32 +2,32 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 현재 TASK | **TASK-024** |
-| 상태 | **REVIEW — TASK-024 입력 보완·전체 선택 재해시 제출** |
-| 지시서 | [tasks/TASK-024.md](tasks/TASK-024.md) |
+| 현재 TASK | **TASK-025** |
+| 상태 | **READY — Codex 실행 대기** |
+| 지시서 | [tasks/TASK-025.md](tasks/TASK-025.md) |
 | 권장 모델·추론 | **GPT-6.1 Sol / High** |
 | 브랜치 | `codex/isolated-learning-transfer` |
-| TASK-023 구현 | `71c0d59b2d5535fdad6479581f73f4995f1d0b63` |
-| 직전 REVIEW HEAD | `1cd4c029f4a7b52a458a781b9e6ac0ce9439dcde` |
-| ChatGPT TASK-023 검토 | **PASS (선택 공개 파일 SHA manifest 생성·검증 한정)**; 전체 `BLOCKED_INPUT_CLOSURE` |
-| TASK-024 구현 | `8408f14fe7d332c0267792f17d27b6ac3cf9cd79` |
-| TASK-024 결과 | [RESULT](reports/TASK-024-RESULT.md) · [ANDROID-INPUT-GAPS](reports/TASK-024-ANDROID-INPUT-GAPS.md) · [VALIDATION](reports/TASK-024-VALIDATION.json) |
+| 기준 구현 | TASK-024 `8408f14fe7d332c0267792f17d27b6ac3cf9cd79` |
+| 직전 REVIEW HEAD | `9d28b5af2240b64ec2a6c729132cc5486ce3ede8` |
+| ChatGPT TASK-024 검토 | **PASS (정적 공개 11개 입력 보완과 선택 14,873개 재해시 한정)**; 전체 BLOCKED_INPUT_CLOSURE |
+| TASK-025 결과 | `reports/TASK-025-RESULT.md` 미제출 |
 | 갱신일 | 2026-11-01 (Asia/Seoul) |
 
-## TASK-023 검토 근거
+## TASK-024 검토 근거
 
-- [RESULT](reports/TASK-023-RESULT.md) · [PUBLIC-MANIFEST](reports/TASK-023-PUBLIC-MANIFEST.md) · [VALIDATION](reports/TASK-023-VALIDATION.json)
-- 선택 공개 파일 **14,862개/157,700,428bytes**를 파일별 SHA256 검증. SHA manifest `951c9a1e7d047269a445e78d09d7c57c60e52a9158ac24de3e88d6d892b645a5`, ignored `artifacts/task-023-manifest-01/actual/public-manifest.json`. 구현 commit SHA를 기준으로 검사한 기록. 원격 보고 후 HEAD 변화는 다음 빌드의 input pin을 자동 보장하지 않음.
-- 17 Jest PASS/0 FAIL/1 SKIP, workspace/tsc/syntax/diff PASS 보고. 선택 helper는 read-only, `externalStageAllowed=false` 유지. ChatGPT가 원격 GitHub code/evidence를 검토했으며 Windows 로컬 source bytes를 직접 재해시한 것은 아님.
-- `CMakeLists.txt`, vector-icons Fonts/일부 npm images 등 **5,920개 거부 공개 후보** 중 잠재 Android 필수 입력 존재. `PUBLIC_MANIFEST_PREPARED_RUNTIME_GATES_OPEN`은 전체 closure/실제 Play upload 승인 아님.
+- [RESULT](reports/TASK-024-RESULT.md) · [ANDROID-INPUT-GAPS](reports/TASK-024-ANDROID-INPUT-GAPS.md) · [VALIDATION](reports/TASK-024-VALIDATION.json).
+- 정적 Android CMake4/PCH1/Feather.ttf1/LogBox PNG5 = **11개/62,414 bytes** exact 허용. 기존 전 선택 14,862개 내용 변경·제외 0. 새 선택 **14,873개/157,762,842bytes**, SHA manifest `98a0165b72b54dea7c2f3cf1d427707bd9100649a552647e025797a9c31ff0b8` (검사 HEAD `8408f14...`).
+- 선택된 테스트 **59 PASS/0 FAIL/3 SKIP**와 TypeScript/workspace/syntax/diff PASS 보고. 최초 신규 부정 테스트 1건의 잘못된 fixture를 고친 뒤 해당 테스트 파일만 재실행하였으므로 최종 전체 suite 일괄 PASS는 아님.
+- 실제 외부 staging·Gradle/Hermes/Metro/native·서명/Play upload 0. 비밀 입력·wrapper/앱·서버·Gradle 변경 없음. Windows junction/hardlink 실기 검증은 환경 권한으로 미실행.
+- 공개 RN 내부 `src/private` 경로가 기존 이름 기반 private deny에 걸리는 **구체적 잠재 누락**. Hermes ICU/Metro dynamic/native generated runtime은 여전히 미검증. **BLOCKED_INPUT_CLOSURE** 유지.
 
-## TASK-024 REVIEW 제출
+## TASK-025 READY
 
-1. `AGENTS.md`, `coordination/PROTOCOL.md`, 이 문서와 [TASK-024](tasks/TASK-024.md)를 읽고 clean fetch/ff-only 및 `npm run workspace:check`.
-2. exact Android CMake/PCH/font/PNG11개·62,414bytes 보완. 새 전체 선택14,873개/157,762,842bytes SHA 검증, 기존14,862개 변경/제외0. digest `98a0165b72b54dea7c2f3cf1d427707bd9100649a552647e025797a9c31ff0b8`.
-3. 최종 선택59 PASS/0 FAIL/3 SKIP, TypeScript/workspace/syntax/diff 통과. 생성기는 PUBLIC_MANIFEST_PREPARED_RUNTIME_GATES_OPEN이고 전체 BLOCKED_INPUT_CLOSURE 유지. 실제 외부 staging/빌드/서명0회.
-4. 다음1회 공개 복사+비밀 없는 bundleDebug 승인 초안과 GO/STOP 조건을 제출. 현재 승인이 아니며 선행 검토/명시적 owner 승인 필요. REVIEW 원격 확인 후 중단하고 다음 TASK는 시작하지 않음.
+1. `AGENTS.md`, `coordination/PROTOCOL.md`, [TASK-025](tasks/TASK-025.md) 읽고 clean fetch/ff-only/workspace:check.
+2. RN 공식 배포본의 `src/private` 정적 참조를 파일별로 검증. 필요한 공개 코드만 exact include와 focused 부정 테스트; 변경 시 fresh 선택 manifest. 사용자 비밀/다른 package private deny 유지.
+3. 결과 `reports/TASK-025-RN-PUBLIC-BOUNDARY.md`, `TASK-025-RESULT.md`, CURRENT REVIEW 별도 commit·push 후 중단.
+4. 다음은 반복적 정적 문서가 아니라 **별도 owner 승인 하에** PUBLIC-only 외부 staging/단일 disposable Debug 번들 실측을 할지 결정. 이번엔 실행 금지.
 
-## 배포·개인정보 보호
+## 배포/운영 경계
 
-**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.** 실제 external stage·Gradle·native/Hermes/Metro·key/DPAPI/Firebase·Play upload/실거래·Render·고객 DB/녹음·기기 접근 금지. Android·Google 정책/법률·versionCode88·운영 writer fence/독립 backup/구매·삭제 watermark 별도 P0.
+**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH / externalStageAllowed=false.** 실제 root/키/Firebase/빌드·실기기/Play/결제/Render·고객 DB/녹음·AI/RTDN/법률·운영 P0는 별도.

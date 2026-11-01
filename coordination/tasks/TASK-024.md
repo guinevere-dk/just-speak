@@ -1,7 +1,7 @@
 # TASK-024 — Android 필수 공개 CMake·폰트·이미지 입력 보완 및 빌드 시험 진입 조건 정리
 
 - 작성자: ChatGPT / 2026-11-01 (Asia/Seoul)
-- **상태: READY**
+- **상태: PASS (정적 Android 입력·manifest 한정)**
 - **권장 모델: GPT-6.1 Sol / High.**
 - 저장소: `guinevere-dk/just-speak`, 브랜치: `codex/isolated-learning-transfer`.
 - 선행: TASK-023 구현 `71c0d59b2d5535fdad6479581f73f4995f1d0b63`; 결과 `1cd4c029f4a7b52a458a781b9e6ac0ce9439dcde`. 이 READY 발행 커밋으로 ff-only.
@@ -46,6 +46,11 @@ TASK-023은 canonical 공개 source/dependency **14,862파일 / 157,700,428bytes
 
 외부 새 work root 실제 생성/검사/복사, 기존 APK/AAB/외부 root/cache/fixtures 정리, 실제 Debug/Release/Gradle/native/Hermes/Metro 실행 (`--dry-run` 포함), upload key·DPAPI/Firebase 접근, SDK/npm 설치/다운로드·자동 정리, Play/테스터·상품·계정·AI/RTDN/결제·Render/운영 DB·녹음, force push/`git reset --hard`/`git clean`, 보안 guard·서명 barrier 약화.
 
-## ChatGPT 검토
+## ChatGPT 검토 — 2026-11-01 (Asia/Seoul)
 
-미검토. 정확한 공개 참조·부분 deny 해결과 full selection 재해시가 핵심이며, 미검증 dynamic/runtime를 정적 PASS로 포장하면 REWORK.
+- **PASS (정적 공개 입력11개 exact 보완/14,873개 SHA 재검증 한정)**. 구현 `8408f14fe7d332c0267792f17d27b6ac3cf9cd79`와 보고 `9d28b5af2240b64ec2a6c729132cc5486ce3ede8`의 remote code/test/report 확인.
+- CMake4·PCH1·Feather1·RN LogBox PNG5 = 11파일/62,414bytes. 새 선택14,873파일/157,762,842bytes manifest digest `98a0165b72b54dea7c2f3cf1d427707bd9100649a552647e025797a9c31ff0b8`; 이전 선택14,862파일 bytes/hash 변경·제외0으로 보고. ChatGPT가 Windows 로컬 파일을 직접 재해시한 것은 아님.
+- 선택59 PASS/0 FAIL/3 SKIP; 마지막 전체 suite 동시 PASS 증거가 아니라 부정 fixture1건 수정 후 새 테스트만 재실행한 결과와 다른 파일의 기존 PASS를 합친 것. junction/hardlink EPERM 미검증.
+- 전체 `BLOCKED_INPUT_CLOSURE` 유지: RN 공개 `src/private`는 경로명 private deny와 충돌 가능, Hermes ICU/OS, Metro/SQLite/native generated runtime 미검증. 실제 외부 staging·Debug/Release 빌드·서명·Play 업로드0. `SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER`.
+- **TASK-025 READY**: RN 공식 배포 공개 내부 경로의 정적 확인·exact 포함 여부 결정. 이후 추가 정적 반복보다 소유자 승인 하에 공개 staging/Debug 번들 1회 실측으로 전환할 근거 제시.
+ 정확한 공개 참조·부분 deny 해결과 full selection 재해시가 핵심이며, 미검증 dynamic/runtime를 정적 PASS로 포장하면 REWORK.
