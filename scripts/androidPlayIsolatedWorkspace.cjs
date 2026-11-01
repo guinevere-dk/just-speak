@@ -625,4 +625,30 @@ function main(args) {
   }
 }
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
-module.exports = {parseArgs, prepareWorkspace, verifyWorkspace, createTestHarness, safeError, LIMITS};
+// Read-only public contract: no output path, lease, handle or write operation.
+function inspectPublicSource(repository, environment = process.env) {
+  preflight.validateEnvironmentNames(environment);
+  const git = gitReader(repository, environment);
+  const sourceSha = git.observe('head');
+  git.assertState(sourceSha);
+  const map = sourceMap(git, sourceSha);
+  const read = relative => {
+    const entry = map.files.find(file => file.path === relative);
+    if (!entry) fail('SOURCE_TREE_REJECTED');
+    const bytes = git.run(['cat-file', 'blob', entry.gitBlobSha1]);
+    if (objectHash('blob', bytes) !== entry.gitBlobSha1) fail('SOURCE_HASH_MISMATCH');
+    return bytes.toString('utf8');
+  };
+  const app = JSON.parse(read('app.json')).expo;
+  const version = read('src/config/appVersion.ts'), gradle = read('android/app/build.gradle');
+  if (app.version !== '1.1.9' || app.android.versionCode !== 88 || app.android.package !== 'com.justspeak.app' ||
+      !version.includes("APP_VERSION = '1.1.9'") || !/ANDROID_VERSION_CODE = 88/.test(version) ||
+      !/versionName\s+"1\.1\.9"/.test(gradle) || !/versionCode\s+88\b/.test(gradle)) fail('SOURCE_DRIFT');
+  git.assertState(sourceSha);
+  return {sourceSha, applicationId: app.android.package, versionName: app.version, versionCode: app.android.versionCode,
+    publicSourceCount: map.files.length, publicAssetCount: map.files.filter(f => f.path.startsWith('assets/')).length,
+    sourceTreeSha: map.sourceTreeSha, assetClosure: 'ASSET_CLOSURE_NOT_VERIFIED',
+    excludedAudio: 'ALL_AUDIO_EXCLUDED_NO_CONTENT_READ',
+    developmentAudioReference: 'TASK-015 literal audit: synthetic-tone.m4a dev-only reference; Play reachability not proven by this inspector'};
+}
+module.exports = {parseArgs, prepareWorkspace, verifyWorkspace, createTestHarness, safeError, LIMITS, inspectPublicSource};
