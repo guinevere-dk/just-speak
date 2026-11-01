@@ -1,0 +1,188 @@
+{
+  "reactNativeVersion": "0.86.3",
+  "packageJsonSha256": "416224a4e7caf2ee1f8f9bead8508d0b608feed745371ce0a8f0e2cafa16d144",
+  "packageJsonBytes": 6334,
+  "lockIntegrity": "sha512-JR5s3bM9ezud+Mw24GlNXNfthqPIKwrQgPPJcam+L97t2sKjjEavhCzBn+fyqZZRcM5+XlhYxpTxVkK7e1n38Q==",
+  "files": {
+    "node_modules/react-native/src/private/devsupport/rndevtools/ReactDevToolsSettingsManager.android.js": {
+      "bytes": 571,
+      "sha256": "f5b2996b9e60ebaca84e777a2e76b484946f808c66d20cb52f2ec6acfccc53b7"
+    },
+    "node_modules/react-native/src/private/devsupport/rndevtools/setUpFuseboxReactDevToolsDispatcher.js": {
+      "bytes": 3009,
+      "sha256": "0c66cf06b1ab654919315f3cdfc9ea2a2fdabb62cfed591450f2f8b0686897c4"
+    },
+    "node_modules/react-native/src/private/devsupport/rndevtools/specs/NativeReactDevToolsRuntimeSettingsModule.js": {
+      "bytes": 977,
+      "sha256": "8286862f858c6533e3cf61c2536745820820b73641537371629779b8a5e6ad4d"
+    },
+    "node_modules/react-native/src/private/devsupport/rndevtools/specs/NativeReactDevToolsSettingsManager.js": {
+      "bytes": 636,
+      "sha256": "a50164b238c99bf2739f701ad0ea31ad6252791460ef14ae9dd4ff3ec6742f90"
+    },
+    "node_modules/react-native/src/private/featureflags/ReactNativeFeatureFlags.js": {
+      "bytes": 32354,
+      "sha256": "0f4bbfe33db20bf04f4efa0686db7194514d9da72bdcc2c569dd0155e5bbb1c2"
+    },
+    "node_modules/react-native/src/private/featureflags/ReactNativeFeatureFlagsBase.js": {
+      "bytes": 3796,
+      "sha256": "5903862a6e75bca8343b102333cfed1bb19566b7d7ab2400d228b0e8a018f265"
+    },
+    "node_modules/react-native/src/private/featureflags/specs/NativeReactNativeFeatureFlags.js": {
+      "bytes": 5760,
+      "sha256": "4ddbad2efe6c7a3f1e03997cead073914752695d9d1051fa91818715196cd183"
+    },
+    "node_modules/react-native/src/private/renderer/events/ReactNativeEventTypeMapping.js": {
+      "bytes": 3122,
+      "sha256": "f9602d91c0d1e2e4d9945cc9b75fad5ce64154007d5247ac17f6517c8a14b85f"
+    },
+    "node_modules/react-native/src/private/setup/setUpDefaultReactNativeEnvironment.js": {
+      "bytes": 1799,
+      "sha256": "ada7fdd487db30821082e115756be85e92cc1f095155355d06067422e2df0603"
+    },
+    "node_modules/react-native/src/private/setup/setUpDOM.js": {
+      "bytes": 2407,
+      "sha256": "2c148c46d31ba9834b02f48ba3b6bb8389cca772bf43de11177828eb0b85e4cb"
+    },
+    "node_modules/react-native/src/private/setup/setUpIntersectionObserver.js": {
+      "bytes": 591,
+      "sha256": "b8d7eba15dc763542508c006b4a0e9e2deec870bf5d1d7df060cd89337a44de6"
+    },
+    "node_modules/react-native/src/private/setup/setUpMutationObserver.js": {
+      "bytes": 688,
+      "sha256": "75a3e2d1571d6499538806a96a338c138a0fa304d379d920082c8aa47193e749"
+    },
+    "node_modules/react-native/src/private/utilities/toError.js": {
+      "bytes": 792,
+      "sha256": "e8880acb908af2d79dd88ef467965e0b5246992f894749dd6f06616f0a77b592"
+    },
+    "node_modules/react-native/src/private/utilities/toExtendedError.js": {
+      "bytes": 1021,
+      "sha256": "b3c0e2293977202c70896802d188d9621cab6d5641926b1a3ad4c302896275ac"
+    },
+    "node_modules/react-native/src/private/webapis/dom/events/CustomEvent.js": {
+      "bytes": 799,
+      "sha256": "5d7dcb062f9eb5ac3cfc4af7b6ab8c3c8198bba8dccd3296d09a9ca1519843f0"
+    },
+    "node_modules/react-native/src/private/webapis/dom/events/Event.js": {
+      "bytes": 5678,
+      "sha256": "9f978b0d6e1aa38c07eb1c80adf8c223d4c3ebe15fa87222081e49bf7a66ad4b"
+    },
+    "node_modules/react-native/src/private/webapis/dom/events/EventTarget.js": {
+      "bytes": 12841,
+      "sha256": "033d4ee930e3e399f08a005b503d695e44c8ba8ac6869294894a19391dfa8ead"
+    },
+    "node_modules/react-native/src/private/webapis/dom/events/internals/EventInternals.js": {
+      "bytes": 4157,
+      "sha256": "e61cde94b38d844dd12e577251bea76531e173cfbb04465530399439e4fd0e3c"
+    },
+    "node_modules/react-native/src/private/webapis/dom/events/internals/EventTargetInternals.js": {
+      "bytes": 1870,
+      "sha256": "1a41858074d834f3d21c5b69130b1a97a391e0d492b0329f694b838db96d419a"
+    },
+    "node_modules/react-native/src/private/webapis/dom/nodes/internals/NodeInternals.js": {
+      "bytes": 6566,
+      "sha256": "2e8d491275a6c818e9acc3b7d4d49a76d90b1fb96b9c82a75ae18033f9a908ac"
+    },
+    "node_modules/react-native/src/private/webapis/dom/nodes/internals/ReactNativeDocumentElementInstanceHandle.js": {
+      "bytes": 1936,
+      "sha256": "2420fa1425c70cd7d4c707f655dd8562024c0a3956a7cbebd760ab9ac01ccbda"
+    },
+    "node_modules/react-native/src/private/webapis/dom/nodes/internals/ReactNativeDocumentInstanceHandle.js": {
+      "bytes": 1583,
+      "sha256": "0f5543305845da519621d3aa1eaafa22fed96146f689b30188e21b037e4afe12"
+    },
+    "node_modules/react-native/src/private/webapis/dom/nodes/internals/Traversal.js": {
+      "bytes": 1395,
+      "sha256": "409a546a4c85035babb2debe2a637f93db95ca7f58fd2c2545d1ba4815b4be1f"
+    },
+    "node_modules/react-native/src/private/webapis/dom/nodes/ReactNativeDocument.js": {
+      "bytes": 4207,
+      "sha256": "5b6c3a4b546e90a407326daa3cea605590823d214948a53d9ef3a3adf94d1aca"
+    },
+    "node_modules/react-native/src/private/webapis/dom/nodes/ReactNativeElement.js": {
+      "bytes": 8808,
+      "sha256": "5b1093721449b6faba76f9022eb5b178b48d3911b59dcece40a525591169988f"
+    },
+    "node_modules/react-native/src/private/webapis/dom/nodes/ReadOnlyCharacterData.js": {
+      "bytes": 1804,
+      "sha256": "2b41e729e95af4eff5696b95cb078eb08f6cda479f6be1cc2f5b1ca99b1d58e4"
+    },
+    "node_modules/react-native/src/private/webapis/dom/nodes/ReadOnlyElement.js": {
+      "bytes": 5691,
+      "sha256": "6719aee0b73b1574fcb8ad0574769d51471f11ce1cf1ebadffe2b70c0d984caf"
+    },
+    "node_modules/react-native/src/private/webapis/dom/nodes/ReadOnlyNode.js": {
+      "bytes": 11340,
+      "sha256": "8ac69647304c4e91eb363384b015f309fe0ab4f38a929dd14e782a7a04416feb"
+    },
+    "node_modules/react-native/src/private/webapis/dom/nodes/ReadOnlyText.js": {
+      "bytes": 613,
+      "sha256": "f499b9bdf094f0385913d740047d66a854053149dca06c479491c47827d2b353"
+    },
+    "node_modules/react-native/src/private/webapis/dom/nodes/specs/NativeDOM.js": {
+      "bytes": 16054,
+      "sha256": "c5353f80daba22e3a9acb45f61b6fd2a45ce66c618dc31399b7c298468611341"
+    },
+    "node_modules/react-native/src/private/webapis/dom/oldstylecollections/HTMLCollection.js": {
+      "bytes": 2586,
+      "sha256": "f7c7089491e8824aeb687b3390d422b7bd3ae3ba8ab42dcc01f6fd6b9efd5b4c"
+    },
+    "node_modules/react-native/src/private/webapis/dom/oldstylecollections/NodeList.js": {
+      "bytes": 3201,
+      "sha256": "6d85636a219ee3500f8de3cd02c3d953bfb90aa56ed04ca76bba8e2a16fb598f"
+    },
+    "node_modules/react-native/src/private/webapis/geometry/DOMRect.js": {
+      "bytes": 2166,
+      "sha256": "521766a224b4ec2abe1c48d8159d417cba98a057220e4be648f123a2f19c571c"
+    },
+    "node_modules/react-native/src/private/webapis/geometry/DOMRectList.js": {
+      "bytes": 2427,
+      "sha256": "39a529c98abc292edd21f3327c6bcd751358644e7b03e1ebe8ab5739fe9495de"
+    },
+    "node_modules/react-native/src/private/webapis/geometry/DOMRectReadOnly.js": {
+      "bytes": 4333,
+      "sha256": "49f87a6565c0e98252058294b22a58d72a2db15ccd3778042187449d8bc2c1d2"
+    },
+    "node_modules/react-native/src/private/webapis/intersectionobserver/internals/IntersectionObserverManager.js": {
+      "bytes": 8868,
+      "sha256": "fbb5e1f703514d083d2c4d822983ffe425642393ecff6fbf913bfe56d9d0c8f2"
+    },
+    "node_modules/react-native/src/private/webapis/intersectionobserver/IntersectionObserver.js": {
+      "bytes": 15088,
+      "sha256": "9af43d7d31560431b443964d912ae8bfabfc718d469f2f1651182339286d6778"
+    },
+    "node_modules/react-native/src/private/webapis/intersectionobserver/IntersectionObserverEntry.js": {
+      "bytes": 5176,
+      "sha256": "a902e75dd831a96e33373e39183fed3521c4a31d5b0e436a61c2d0fe75e2055a"
+    },
+    "node_modules/react-native/src/private/webapis/intersectionobserver/specs/NativeIntersectionObserver.js": {
+      "bytes": 1802,
+      "sha256": "d018bd07b361f2228c448fa2c7f9689602ab6597f7ec21f525ba66f85def3ef0"
+    },
+    "node_modules/react-native/src/private/webapis/mutationobserver/internals/MutationObserverManager.js": {
+      "bytes": 6202,
+      "sha256": "a0f1cb7bbf0acf2a7341d8cc46f273ae30f59194136df04b3390eb852dd6d991"
+    },
+    "node_modules/react-native/src/private/webapis/mutationobserver/MutationObserver.js": {
+      "bytes": 5001,
+      "sha256": "53c86e0552051582b61a73c1294b2404a047b693f30aeb907d39edfa16ad892e"
+    },
+    "node_modules/react-native/src/private/webapis/mutationobserver/MutationRecord.js": {
+      "bytes": 2399,
+      "sha256": "6112498ee29f68480b849a868f0532908c676d2df24603dc9ec4979dcddc4361"
+    },
+    "node_modules/react-native/src/private/webapis/mutationobserver/specs/NativeMutationObserver.js": {
+      "bytes": 1719,
+      "sha256": "8fa9ee22b78177840bb8fcdf6a34d0e65bfd5293b081dcee9ecc5d82411a9081"
+    },
+    "node_modules/react-native/src/private/webapis/utils/ArrayLikeUtils.js": {
+      "bytes": 1295,
+      "sha256": "8e30c60ad0d0b705babd827397f123b7f426694fc4c880a6633a6b9a997eba51"
+    },
+    "node_modules/react-native/src/private/webapis/webidl/PlatformObjects.js": {
+      "bytes": 1813,
+      "sha256": "0b0c7dcffba34823f8f126fd6c7341676d6a895e1774c2998cddecb79e830649"
+    }
+  }
+}

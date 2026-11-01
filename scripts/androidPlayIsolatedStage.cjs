@@ -8,6 +8,7 @@ const {createHash} = require('node:crypto');
 const repository = path.resolve(__dirname, '..');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const GiB = 1024 ** 3;
+const rnPublicPolicy = require('./androidRnPublicFiles.json');
 // Static Android Gradle/CMake and literal JS asset references; no extension-wide grant.
 const androidBuildInputs = new Set([
   'node_modules/expo-sqlite/android/CMakeLists.txt',
@@ -55,7 +56,11 @@ function publicPath(entry) {
       name.split('/').some(part => part.startsWith('.') || part.endsWith('.') ||
         /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(part))) reject('PATH_REJECTED');
   // A reviewed manifest is an allowlist, not an excuse to copy private/generated inputs.
-  if (/(?:^|\/)(?:artifacts|candidate|outputs?|intermediates|cache|caches|credentials?|secrets?|private|logs?)(?:[./]|$)/i.test(name) ||
+  const rnInternal = entry.kind === 'dependency' && Object.hasOwn(rnPublicPolicy.files, name);
+  // Only this exact public RN namespace segment is exempt; other secret-like
+  // segments and the original lexical/kind checks still apply.
+  const privateCheckedName = rnInternal ? name.replace('node_modules/react-native/src/private/', 'node_modules/react-native/src/public-internal/') : name;
+  if (/(?:^|\/)(?:artifacts|candidate|outputs?|intermediates|cache|caches|credentials?|secrets?|private|logs?)(?:[./]|$)/i.test(privateCheckedName) ||
       /(?:^|\/)(?:google-services|firebase[^/]*|service-account[^/]*|oauth[^/]*|tokens?)(?:\.json)$|(?:^|\/)local\.properties$/i.test(name) ||
       /\.(?:db|sqlite[0-9]*|m4a|mp3|wav|jks|keystore|p12|pfx|pem|key|dpapi|apk|aab|log)$/i.test(name)) reject('INPUT_REJECTED');
   const source = /^(?:App(?:Main)?\.tsx|index(?:\.local)?\.ts|app\.json|package(?:-lock)?\.json|tsconfig\.json|babel\.config\.js|metro\.config\.js)$/.test(name) ||
@@ -168,6 +173,14 @@ function stageFixture(options, environment = process.env) {
       total += entry.bytes;
     }
     validatePublicPaths(manifest.files);
+    if (manifest.files.some(entry => Object.hasOwn(rnPublicPolicy.files, entry.path))) {
+      const meta = manifest.files.find(entry => entry.path === 'node_modules/react-native/package.json');
+      if (!meta || meta.kind !== 'dependency' || meta.sha256 !== rnPublicPolicy.packageJsonSha256 || meta.bytes !== rnPublicPolicy.packageJsonBytes) reject('RN_PUBLIC_PROVENANCE');
+      for (const entry of manifest.files) {
+        const pin = rnPublicPolicy.files[entry.path];
+        if (pin && (entry.sha256 !== pin.sha256 || entry.bytes !== pin.bytes)) reject('RN_PUBLIC_BYTES_PIN');
+      }
+    }
     if (total > limits.maxBytes) reject('LIMIT_REJECTED');
     if (digest(JSON.stringify(manifest)) !== input.manifestSha256) reject('MANIFEST_HASH_MISMATCH');
     fixture = input.fixtureRoot;

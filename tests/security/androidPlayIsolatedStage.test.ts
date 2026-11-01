@@ -69,6 +69,7 @@ test('one actual success binds reviewed plan/manifest, uses exclusive physical f
     if (name === 'node:fs') return wrappedFs;
     if (name === 'node:path') return path;
     if (name === 'node:crypto') return {createHash};
+    if (name === './androidRnPublicFiles.json') return require('../../scripts/androidRnPublicFiles.json');
     throw Error('FORBIDDEN_CAPABILITY');
   };
   // Use this context's intrinsics so cross-context plain-data prototype identity agrees.

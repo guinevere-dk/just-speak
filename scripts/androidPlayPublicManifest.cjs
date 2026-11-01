@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const {validatePublicPaths} = require('./androidPlayIsolatedStage.cjs');
+const rnPublicPolicy = require('./androidRnPublicFiles.json');
 const repository = path.resolve(__dirname, '..');
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 function deny(code) { const error = new Error(code); error.safeCode = code; throw error; }
@@ -72,6 +73,9 @@ function generate(root, selectionJson) {
             lockIntegrity:expected.integrity,installedMetadataSha256:sha256(bytes),registryByteAttestation:'NOT_VERIFIED',metadata:{path:p,stat:m}});
         }
         origin=checkedPackages.get(packageRoot);
+        if(Object.hasOwn(rnPublicPolicy.files,e.path) && (packageRoot!=='node_modules/react-native' ||
+            origin.version!==rnPublicPolicy.reactNativeVersion || origin.lockIntegrity!==rnPublicPolicy.lockIntegrity ||
+            origin.installedMetadataSha256!==rnPublicPolicy.packageJsonSha256))deny('RN_PUBLIC_PROVENANCE');
       }
       const stat=metadata(root,e.path);total+=stat.size;
       if(stat.size>16*1024**2||total>1024**3)deny('BYTE_LIMIT');
@@ -82,6 +86,8 @@ function generate(root, selectionJson) {
     phase='HASH';
     for(const {entry:e,stat,origin} of observations) {
       const bytes=read(root,e.path,stat);
+      const rnPin=rnPublicPolicy.files[e.path];
+      if(rnPin&&(bytes.length!==rnPin.bytes||sha256(bytes)!==rnPin.sha256))deny('RN_PUBLIC_BYTES_PIN');
       if(e.kind==='source') {
         const blob=b=>crypto.createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
         if(blob(bytes)!==e.gitBlob) {
