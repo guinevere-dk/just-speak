@@ -1,7 +1,7 @@
 # TASK-026 — 승인된 공개 staging 1회 및 Debug AAB 실측 1회
 
 작성: ChatGPT / 2026-11-01 KST
-상태: **REWORK — C:\b 불특정 사용자 Modify ACL 차단; DACL 변경은 별도 owner 승인 필요**
+상태: **REWORK — C:\b ACL 변경 사용자 승인 완료; 한정 실행기 구현·실측 대기**
 권장 모델: **GPT-6.1 Sol / High**
 브랜치: codex/isolated-learning-transfer
 선행: TASK-025 PASS; 구현 a217d7fab1a7ee3c63e6be0ce37d87fb1348a513.
@@ -99,3 +99,20 @@
 
 ### 사용자에게 필요한 결정
 **C:\b 디렉터리 하나에 한해, 현재 계정·SYSTEM·Administrators 권한을 보존하고 Authenticated Users 등 다른 계정의 Modify/Write 권한만 제한하는 ACL 조정을 승인할지 확인.** 이 승인 전에는 파일 복사·빌드/ACL 변경 0을 유지한다. TASK-027 자동 발행 금지.
+
+
+## 2026-11-01 — ACL 변경 사용자 추가 승인 (동일 TASK-026 REWORK)
+
+**승인 확정**: 사용자 "승인한다". 범위 및 금지 조건은 coordination/reports/TASK-026-ACL-AUTHORIZATION.md를 따른다. 이전 문단의 "ACL 변경 승인 대기"는 역사적 기록이며 현재는 **C:\b 한 폴더의 제한된 DACL 변경만 승인된 상태**다.
+
+### 시행 순서
+1. 시작 전에 AGENTS/PROTOCOL/CURRENT/TASK-026·두 AUTHORIZATION 문서 확인, Git clean/remote ff-only 및 workspace:check. 새 TASK 번호를 만들지 않는다.
+2. 기존 fixture-only copier 및 Play signing wrapper NO-GO를 유지하면서 정확한 승인 파일/leaf만 대상으로 한 **실제 copier/Debug runner 코드를 먼저 구현**, 독립 synthetic fixture에서 경계·부분실패·atomic claim·manifest/source SHA·source write containment·clean child env·offline tools missing 부정 테스트. 그 뒤 구현 커밋. 기존 read-only ACL gate를 다시 만드는 작업만 반복하면 TASK 목표 미달이다.
+3. 기존 C:\b owner/ACL·상속 ACE/leaf 미존재/비예상 하위 항목·reparse·용량을 읽기 전용 확인하고 기존 DACL/SDDL을 새로운 ignored artifacts/task-026-acl-*에 비밀값 노출 없이 백업한다. **복원/변경 대상은 C:\b 한 곳만**, 재귀 권한 변경 불허.
+4. Authenticated Users 등 비신뢰 그룹의 inherited Modify가 있고 변경이 기술적으로 필요하다면 **C:\b DACL 상속 보호 및 최소 ACE 제한**을 단 한번의 검토된 조정 절차로 적용. 기존 현재 사용자·SYSTEM·Administrators 실효 접근권을 보존. C:\의 ACL, 다른 폴더, 사용자 프로필, 현재 소스, 임의 사용자 SID는 건드리지 않는다. 관리자 권한 상승·폭넓은 권한 추가·보안 비활성화 금지. 변동/불확실성/비예상 기존 하위 콘텐츠 시 STOP.
+5. 변경 후 별도 Windows native ACL 측정/owner/effective permission·reparse/leaf 비존재·원본 write boundary를 검증. **ACL PASS는 parent gate PASS만 의미**하며 copier 또는 Gradle 실행 권한 자체가 아니다.
+6. 사용자 기존 승인된 source 14,918 files/157,969,783 bytes path/kind/size/SHA와 lock·RN policy·manifest 전부 현재 clean HEAD 재핀 및 전후 동일성 확인. root 원자 claim/파일별 copy SHA/물리 ID·용량·cache 격리 검증이 충족되면 **승인 staging 최대 1회**. 그 다음 기존 설치 offline toolchain/Gradle deps 및 빌드 격리가 검증된 경우에만 **disposable Debug bundleDebug 최대 1회**. 도구 없으면 다운로드나 재시도 없이 STOP.
+7. 실제 ACL 변경 여부/대상·사전/사후 검증, 실행기 코드/검증·copy count·Gradle 호출 수·AAB/partial 결과를 TASK-026-RESULT/CURRENT REVIEW에 기존 보고를 보존한 채 추가. 구현 commit과 report commit 분리 및 일반 push/원격 SHA 확인 후 중단. PASS/후속 태스크는 ChatGPT.
+8. 기존 PUBLIC-only copy/Debug 승인과 이번 ACL 승인을 구별해 기록. Play Release AAB/Firebase·upload key/Play 게시/실기기/운영/결제는 모두 미승인. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 그대로.
+
+**STOP 조건**: owner SID나 inherited/deny DACL 불명확, 예상하지 못한 하위 파일 존재, ACL 백업 실패, 현재 사용자/SYSTEM/Admin 권한 보존 실패, 비신뢰 group write 여전함, leaf 이미 존재, 소스 해시 drift, Gradle 오프라인 tool 누락, 출력 경계 미검증. 권한 완화/새 root/기존 파일 삭제나 자동 복구로 우회하지 않는다.

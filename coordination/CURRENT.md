@@ -1,33 +1,33 @@
 # 현재 협업 작업
 
 | 항목 | 값 |
-| --- | --- |
-| TASK | **TASK-026** |
-| 상태 | **REWORK — C:\b inherited Authenticated Users Modify ACL; 추가 ACL 승인 필요** |
-| 모델 | **GPT-6.1 Sol / High** |
-| 지시서 | [TASK-026 REWORK](tasks/TASK-026.md) |
-| 리뷰 | [TASK-026-RESULT](reports/TASK-026-RESULT.md) · [VALIDATION](reports/TASK-026-VALIDATION.json) |
-| 원격 REVIEW | a6db2b459a959884561b520841e947fec04915e5 |
-| 부모 ACL gate 구현 | 27bdb5f13641b50d1cc9cff75a3f197ddf75bff3 |
-| 저장공간 감사 | 9a7d2bc4dd094951cd9f6976da97bc194061e0d0 (별도 커밋·통합 완료) |
-| 공개 승인 | [AUTHORIZATION](reports/TASK-026-AUTHORIZATION.md) · 파일14,918개/157,969,783bytes, 1회 stage + 1회 Debug (미소진) |
-| 실제 외부 stage / Gradle / Debug key | **0회 / 0회 / 0개** |
-| 테스트 | **49 PASS/0 FAIL/3 SKIP** (실제 실행기 검증 아님) |
+|---|---|
+| 현재 TASK | **TASK-026** |
+| 상태 | **REWORK — 사용자 C:\b ACL 조정 승인 완료 / 안전 사전검사 후 기존 1회 staging·Debug 승인** |
+| 권장 모델·추론 | **GPT-6.1 Sol / High** |
+| 지시서 | [TASK-026](tasks/TASK-026.md) |
+| **새 ACL 승인** | [TASK-026-ACL-AUTHORIZATION](reports/TASK-026-ACL-AUTHORIZATION.md) |
+| 기존 PUBLIC 복사·Debug 승인 | [TASK-026-AUTHORIZATION](reports/TASK-026-AUTHORIZATION.md) |
+| 이전 REVIEW | [RESULT](reports/TASK-026-RESULT.md) · [VALIDATION](reports/TASK-026-VALIDATION.json) |
+| 브랜치 | codex/isolated-learning-transfer |
+| 최근 구현 | 27bdb5f13641b50d1cc9cff75a3f197ddf75bff3 (부모 ACL gate만 구현) |
+| 이전 REVIEW HEAD | a6db2b459a959884561b520841e947fec04915e5 |
+| 대상 ACL | **C:\b 단일 디렉터리**, current user/SYSTEM/Administrators 권한 유지 · 비신뢰 그룹 Modify/Write 제한 |
+| 공개 파일 | 14,918 files / 157,969,783 bytes, 기존 manifest/policy SHA 유지 |
+| 현재 PUBLIC copy / Gradle / Debug key | **0회 / 0회 / 0개** |
+| 검증 | 49 PASS / 0 FAIL / 3 SKIP (실제 copier/Debug runner 미완성) |
 | 갱신 | 2026-11-01 Asia/Seoul |
 
-## 검토 결과
+## Codex TASK-026 REWORK 재개
 
-- C:\b 존재·현재 사용자 소유·leaf 부재·측정 조상 reparse 없음. Windows native DACL 조회에서 inherited Authenticated Users(S-1-5-11) Modify가 관측돼 **PARENT_UNTRUSTED_WRITE_ACL**로 차단. 공격/침해 증거는 아니다.
-- user-approved PUBLIC manifest14,918개 실제 SHA·size·lock/RN policy·Git source 정합 확인. 실제 public copier·Debug runner는 **미구현**. Stage·Gradle·Debug 키 생성 0.
-- 기존 owner 승인에는 C:\b DACL·상속 변경이 **포함돼 있지 않다**. ACL 보안 게이트 완화나 경로 우회 금지.
-- Codex는 TASK-026 REWORK 코드/부정 테스트 구현을 이어갈 수 있지만, **외부 stage, 빌드, ACL 수정은 새 owner ACL 승인·모든 GO 검사 전 금지**.
+1. AGENTS.md/PROTOCOL/이 문서/TASK-026의 마지막 ACL 추가 승인 섹션과 두 AUTHORIZATION 문서 읽기, clean fetch/ff-only/workspace:check.
+2. 기존 fixture-only copier·서명 wrapper NO-GO는 유지. 승인된 파일14,918개·정확한 root만 복사할 수 있는 **한정 실제 copier/Debug runner**의 구현·focused 부정 테스트부터 완료. 이전처럼 read-only parent 검사만으로 끝내지 말 것.
+3. **C:\b만** owner/DACL/상속/예상 밖 child/reparse 검토, 원시 ACL ignored 백업 후 필요한 최소 ACE·상속 변경. 다른 경로·재귀 ACL/권한 상승/현재 사용자·SYSTEM·Administrators 권한 약화 금지. 변경 뒤 실제 native ACL 재검증. 실패 시 STOP.
+4. 모든 파일별 승인 SHA, root 원자 claim·독립 물리 복사·원본 write 격리·디스크/오프라인 도구 검사 PASS라면 기존 승인 범위 내 **PUBLIC staging 최대1회**. 성공 후 clean child cache/도구 검증이 된 경우에만 **disposable :app:bundleDebug 최대1회**. 다운로드·자동 재시도 금지.
+5. 실시 내역/차단 사유를 기존 TASK-026 RESULT에 별도 REWORK 후속으로 기록하고 CURRENT REVIEW·구현/report 분리 커밋, 일반 push/원격 확인 후 중단.
 
-## 추가 사용자 승인 요청
+## 승인 경계
 
-C:\b **디렉터리 하나만** 대상. 현재 로그인 사용자/SYSTEM/Administrators 접근은 보존하고, Authenticated Users 등 비신뢰 그룹의 Write/Modify를 제거 또는 제한해 전용 폴더로 만든 뒤 재검증. 다른 경로·C:\ 루트/재귀 ACL, 사용자 데이터·기존 cache/자격정보 변경 금지. 기존 ACL SDDL/owner는 ignored 백업에만 보존. 불명확하거나 예기치 못한 child/deny ACE/권한 오류 시 STOP.
-
-승인이 오면 이 SAME TASK-026 REWORK에서 안전한 ACL 조정(별도 명시 허가)을 거쳐 실제 공개 stage 최대1회·Debug 최대1회(기존 승인)로 진행할 수 있다. **새 TASK-027 발행하지 않는다.**
-
-## 계속 유지
-
-**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.** Release 서명, Firebase/실계정·Play/결제·기기·운영은 미승인.
+- 이번 새 승인으로 허용된 것은 **C:\b만의 DACL 조정**이다. 기존 PUBLIC staging1회 + Debug1회 승인은 아직 미소진.
+- Play Release/업로드 인증서, Firebase private/DPAPI, 실사용 계정·구매·RTDN·Render/DB·녹음/기기, SDK/Gradle 다운로드/다른 root/파일 정리 미승인.
+- **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**
