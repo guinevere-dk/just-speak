@@ -1,7 +1,7 @@
 # TASK-026 — 승인된 공개 staging 1회 및 Debug AAB 실측 1회
 
 작성: ChatGPT / 2026-11-01 KST
-상태: **REWORK — C:\b ACL 변경 사용자 승인 완료; 한정 실행기 구현·실측 대기**
+상태: **REWORK — native restricted child 실패 원인 규명 + Debug offline cache gate 교정; 실제 ACL/복사/Gradle 보류**
 권장 모델: **GPT-6.1 Sol / High**
 브랜치: codex/isolated-learning-transfer
 선행: TASK-025 PASS; 구현 a217d7fab1a7ee3c63e6be0ce37d87fb1348a513.
@@ -116,3 +116,27 @@
 8. 기존 PUBLIC-only copy/Debug 승인과 이번 ACL 승인을 구별해 기록. Play Release AAB/Firebase·upload key/Play 게시/실기기/운영/결제는 모두 미승인. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 그대로.
 
 **STOP 조건**: owner SID나 inherited/deny DACL 불명확, 예상하지 못한 하위 파일 존재, ACL 백업 실패, 현재 사용자/SYSTEM/Admin 권한 보존 실패, 비신뢰 group write 여전함, leaf 이미 존재, 소스 해시 drift, Gradle 오프라인 tool 누락, 출력 경계 미검증. 권한 완화/새 root/기존 파일 삭제나 자동 복구로 우회하지 않는다.
+
+
+## ChatGPT REWORK 검토 — 2026-11-01 KST / native child 및 offline cache
+
+**판정: TASK-026 REWORK 유지.** 구현 24f5d9a1f1329470b46bafe9d48090f11fceaa99, REVIEW f9e7289d24291fed9412c700402e6565eb12a9cf.
+
+### 확인한 실패와 코드 결함
+
+1. 새로운 실제 copier/Debug runner는 구현되었으나 C:\b ACL 변경0, 승인 원본 복사0파일, Gradle0, Debug 키0. 68 PASS/0 FAIL/3 SKIP은 Jest·합성 파일 검증이지 Windows 제한 프로세스 native PASS가 아님. 최초 native fixture의 NATIVE_WIN32_123은 node 경로 배열 인자 문제로 수정. 이후 새 fixture에서 CHlLD_EXIT에 도달했지만 출력 native-child.txt가 없고, 당시 child exit code/stdout/stderr 수집이 없어 원인은 UNKNOWN. 계측 추가 뒤 native 재실행 없음. 실제 단발 승인과 C:\b 한정 ACL 승인은 **미소진**.
+2. task026Executor.cjs debugPlan과 task026Run.ps1은 새 후보 C:\b\t025-a217d7f-f240a08d\gradle-home\caches\modules-2\files-2.1가 빌드 전에 존재해야만 성공하도록 검사한다. 그러나 승인된 PUBLIC stage는 소스14,918개를 빈 root에 복사할 뿐 Gradle/Maven cache를 채우지 않는다. 이전 캐시 복사·무료 공개 Gradle/Maven 다운로드도 현 승인에 없음. 이는 **Debug 단계의 코드상 확정적 차단**. cache 존재 검사 삭제 또는 --offline 해제로 우회 불가. 빌드에 필요한 공개 의존성 준비 범위가 추가로 필요하면 새 owner 승인을 요청하라.
+
+### 이번 REWORK의 범위 — 한정 native 진단과 사전 가능성 검토
+
+**모델 추천: GPT-6 Astra / Ultra** (Win32 restricted token/PInvoke/Job/std handles의 높은 보안 난도). 새 TASK 번호 없이 동일 TASK-026.
+
+1. clean fetch/ff-only, AGENTS/PROTOCOL/CURRENT/TASK-026/ACL 및 PUBLIC 승인 문서/RESULT/VALIDATION, scripts/task026RestrictedProcess.cs, task026Run.ps1, task026Executor.cjs와 Jest를 검토. dirty 또는 원격 충돌 시 STOP.
+2. C# LastExitCode, WaitForSingleObject, CreateProcessAsUser/STARTUPINFO, job creation/assignment, valid stdout/stderr handle inheritance, process argv, restricted token DACL, child working directory 및 환경을 정적으로 검토. 자식 exit code와 native phase/Win32 errors/민감값 없는 bounded stderr/stdout을 새 ignored artifacts에 기록할 수 있게 작은 계측만 추가. raw OS 경로·SID·민감 환경을 Git에 게시하지 말 것.
+3. 합성 제한 프로세스 **새 독립 fixture 1회** native 실행하여 child 실제 종료 코드, 출력 파일 존재, 원본 root/App.tsx/.git/node_modules WRITE 거부, 신규 candidate write 및 Job 종료 동작을 검증. 코드 결함을 분명히 식별하고 좁게 수정했다면 **새 fixture 최대 1회 추가** 허용. 과거 실패 fixture 재사용·무한 재시도 금지. 테스트 mock/AST만으로 native PASS 주장 금지. 결과 원인 UNKNOWN이면 telemetry/운영 제한을 분리해 정확한 BLOCKED로 종료.
+4. 실행기/Gradle 오프라인 준비 조건을 읽기 전용으로 조사: 빈 후보 안에서 cache가 왜 미존재인지, 현재 승인된 입력/이미 설치된 도구와 cache가 빌드에 필요한 최소 artifact를 실제로 제공하는지. PUBLIC stage 전에 불가능함을 확인할 수 있으면 **실제 복사 1회를 소진하지 말 것**. 기존 다운로드/타 candidate cache 재사용 승인 없음. 다른 공개 Gradle/Maven artifacts가 꼭 필요하면 출처, 버전, 예상 파일 수/크기/보관 위치, 다운로드 또는 명시적 복사 범위를 정확히 보고하고 별도 사용자 승인 대기. 임의 다운로드·캐시 복사 금지.
+5. 최소 native code/test 또는 선행 오프라인 gate만 수정. 기존 fixture-only copier·NO_GO_SIGNING_WRAPPER, PUBLIC 파일14,918개/157,969,783bytes의 path/kind/hash, RN 정책/lock 보존. 필요 시 full targeted Jest, TypeScript, workspace:check, PowerShell AST, C# compile. 실제 synthetic child가 성공해야만 native qualification으로 기록.
+6. 이번 REWORK에서는 C:\b ACL 변경·승인 leaf 생성/claim·PUBLIC 14,918 파일 실제 복사·Gradle/Debug key 생성은 **0회 유지**. 추가 입력 허가 없이 Run 모드 호출 금지. 기존 승인 취소가 아니며 실행 시점만 보류.
+7. TASK-026-RESULT.md에 기존 이력 보존하고 별도 후속 항목으로 (a) 정확한 child exit/Win32 원인/fixture 결과 (b) offline cache deadlock과 가용성 (c) 추가 승인이 필요한 공개 artifact 목록 및 범위 (d) 0회 실행 횟수 (e) tests/SKIP·raw ignored evidence digest, implementation commit 기재. CURRENT REVIEW를 별도 commit/일반 push 및 원격 SHA 확인 후 종료. PASS/다음 TASK는 ChatGPT.
+
+절대 제외: 기존 C:\b ACL 변경(이 재작업 기간 중만 보류), 실제 공개 staging, native Debug/Release, 서명/Google Play/Firebase·private 키/실계정·운영, 다운로드/SDK·JDK·Gradle·Maven 설치, 기존 자료 삭제, force push/reset/clean. SIGNED_PLAY_AAB=false, PLAY_UPLOAD=false, PRODUCTION_GO=false, NO_GO_SIGNING_WRAPPER, BLOCKED_RELEASE_PATH 유지.

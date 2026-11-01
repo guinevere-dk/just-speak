@@ -1,31 +1,27 @@
 # 현재 협업 작업
 
 | 항목 | 값 |
-|---|---|
-| 현재 TASK | **TASK-026** |
-| 상태 | **REVIEW — BLOCKED_PRECHECK / NATIVE_EXECUTOR_NOT_QUALIFIED** |
-| 권장 모델·추론 | GPT-6.1 Sol / High |
-| 지시서 | [TASK-026 REWORK](tasks/TASK-026.md) |
-| ACL 승인 | [추가 승인](reports/TASK-026-ACL-AUTHORIZATION.md) — 기존 C:\b DACL 한정, 이번 변경0회 |
-| 기존 공개 복사·Debug 승인 | [AUTHORIZATION](reports/TASK-026-AUTHORIZATION.md) — 미소진 |
-| 보고서 | [RESULT](reports/TASK-026-RESULT.md) · [VALIDATION](reports/TASK-026-VALIDATION.json) |
-| 최근 구현 | 24f5d9a1f1329470b46bafe9d48090f11fceaa99 — 실제 pinned copier/제한 토큰/단발 Debug 호출 코드 |
-| 보고 기준 HEAD | 24f5d9a1f1329470b46bafe9d48090f11fceaa99 (별도 REVIEW 커밋) |
-| ChatGPT 판정 | 이전 REWORK 보존, 이번 결과 검토 대기 |
-| 브랜치 | codex/isolated-learning-transfer |
-| 기존 C:\b DACL 백업/변경 | 0/0회 — native qualification 전 중단 |
-| 승인 root/copy/Gradle/Debug key | 0/0/0/0 |
-| Jest | 68 PASS /0 FAIL /3 SKIP — native process 합성 검증 실패와 구분 |
+| --- | --- |
+| TASK | **TASK-026** |
+| 상태 | **REWORK — 제한 native child fixture 실패 원인/오프라인 빌드 캐시 결함 검증** |
+| 권장 모델·추론 | **GPT-6 Astra / Ultra** |
+| 지시서 | [TASK-026 REWORK](tasks/TASK-026.md) 마지막 검토 섹션 |
+| 구현 | 24f5d9a1f1329470b46bafe9d48090f11fceaa99 |
+| 보고 | f9e7289d24291fed9412c700402e6565eb12a9cf |
+| 이전 보고 | [RESULT](reports/TASK-026-RESULT.md) · [VALIDATION](reports/TASK-026-VALIDATION.json) |
+| 승인 | [PUBLIC+Debug](reports/TASK-026-AUTHORIZATION.md) / [C:\b ACL](reports/TASK-026-ACL-AUTHORIZATION.md) — 모두 미소진 |
+| 실제 ACL/physical PUBLIC stage/Gradle/Debug key | **0회 / 0회 / 0회 / 0개** |
+| 단위 테스트 | 68 PASS / 0 FAIL / 3 SKIP; **native child fixture 실패** |
+| 승인 입력 | 공개 14,918파일 / 157,969,783bytes |
 | 갱신 | 2026-11-01 Asia/Seoul |
 
-## 현재 중단 사유
+## 이번 REWORK 핵심
 
-- Windows 제한 토큰의 선택 원본 파일·디렉터리 쓰기 거부는 관측했으나 합성 child가 기대한 파일을 만들지 못했다. nativePhase=CHILD_EXIT / RESTRICTED_PROCESS_FIXTURE_FAILED, 당시 exit code/로그 미수집으로 상세 OS 원인은 미확정이다.
-- 최초 합성 검사의 node.exe 복수 경로 인자 오류를 수정한 후 새 fixture에서 위 실패가 발생했다. 두 합성 자료를 보존했고 실제 승인 root/Gradle 재시도는0회다. 마지막 실패 뒤 native launch 재실행 없이 종료했다.
-- qualification 파일이 없고 구현 코드 해시와 일치하는 성공 증거 없이는 Run 모드가 ACL 변경 전에 차단된다. 실제 copy/Debug 전체 안전성이 검증됐다고 주장하지 않는다.
-- C:\b는 그대로이고 직접 child0개/승인 leaf 부재를 확인했다. ACL 변경·공개 복사·Debug 승인은 미소진이다. 새 root나 권한 상승/보안 정책 변경/캐시 복구로 우회하지 않았다.
-- 전체14,918개 현재 HEAD 재검증·실제 ACL 변경·candidate/offline tool/Debug AAB 검증은 미진행이다. 앱/Gradle/lock/fixture-only/서명 wrapper는 변경하지 않았다.
+1. Win32 restricted child가 CHlLD_EXIT까지 갔지만 native-child.txt를 만들지 못함. 직전 실행의 child 종료 코드·stderr가 기록되지 않았으며 최종 계측 코드로 재실행하지 않음. **새 synthetic fixture 최대2회**로 안전하게 원인을 진단/교정; 기존 fixture 재사용 금지.
+2. Debug runner는 새 empty candidate의 gradle-home/caches/modules-2/files-2.1 존재를 사전 요구하나, 승인된 공개 staging은 해당 캐시를 채우지 않음. **현 설계상 Debug 빌드 이전에 무조건 차단될 수밖에 없음.** 오프라인 공개 의존성/기존 설치 도구를 read-only 조사해 실제 가능 여부와 추가 승인 필요량을 기록. 새 승인 없이 다운로드/기존 cache 복사 금지.
+3. **이번 재작업 중 실제 C:\b ACL·외부 root claim/staging/Gradle/Debug key 모두 금지.** 기존 승인 권한은 보존하고 한 번의 실물 복사도 낭비하지 말 것.
+4. 수정·native evidence·Jest/TS/workspace/AST 검증 후 TASK-026 RESULT/CURRENT REVIEW 별도 커밋·일반 push/원격 확인 뒤 중단. 후속 판단 ChatGPT 담당.
 
-**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**
+## 출시·보호 상태
 
-REVIEW 푸시 후 중단. native 실패 검토 전 자동 재개·추가 ACL 변경·다음 TASK 시작 금지.
+SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH. Private Firebase/Play 키, 실계정·결제/RTDN·Render/DB/녹음/실기기 등 미승인.
