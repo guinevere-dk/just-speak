@@ -1,7 +1,7 @@
 # TASK-023 — 실제 공개 입력 manifest 생성과 동적 의존성 검증 경계 분리
 
 - 작성: ChatGPT / 2026-11-01 (Asia/Seoul)
-- **상태: READY**
+- **상태: PASS (실제 선택 공개 파일 manifest 검증 범위 한정)**
 - **권장 모델: GPT-6.1 Sol / High**
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`
 - 기준: TASK-022 구현 `e0fd9458f9d5b92bfa1dc4b79a8cc44c468d20a1`, REVIEW `ce7761d7658f46822e001aaaf6a0f294d9cf5959`; 이 지시서 발행 커밋으로 ff-only 동기화.
@@ -44,3 +44,11 @@ TASK-022에서는 필요한 공개 빌드 파일만 정확한 경로로 허용�
 ## 절대 제외
 
 실제 외부 work root 생성/복사, canonical node_modules 통째 복사/무차별 해시, SDK/npm 설치/다운로드, Hermes/Gradle/Metro/native 빌드/실행·`--dry-run`, signing key/DPAPI/Firebase private 조회, Play Console/업로드/게시·Render·실기기/실구매/AI/RTDN·운영 DB/음성 접근, 기존 APK/AAB/cache/fixture 정리, `git clean/reset --hard`/force push, release guard·서명 barrier 해제.
+
+## ChatGPT 최종 검토 — 2026-11-01 (Asia/Seoul)
+
+- **PASS (범위 한정)**: 구현 `71c0d59b2d5535fdad6479581f73f4995f1d0b63`, REVIEW `1cd4c029f4a7b52a458a781b9e6ac0ce9439dcde`. GitHub `androidPlayPublicManifest.cjs`·집중 테스트·RESULT/VALIDATION 확인. 원격 code·문서 검토이며 ChatGPT가 Windows의14,862 로컬 파일을 재해시한 것은 아니다.
+- 공개 선택 **14,862파일/157,700,428bytes** 전체 SHA256을 고정한 compatible manifest digest `951c9a1e7d047269a445e78d09d7c57c60e52a9158ac24de3e88d6d892b645a5`. Git-tracked source blob/CRLF와 lock-associated npm metadata 확인; registry byte attestation은 미검증.
+- **17 PASS/0 FAIL/1 SKIP** Jest, workspace/TypeScript/CJS syntax/diff PASS 보고. hardlink EPERM SKIP, junction rejection NOT_VERIFIED; 툴이나 Android runtime 직접 실행 없음. CLI MANIFEST_SELECTION_REQUIRED, stager fixture-only, wrapper Build/VerifyConfig NO_GO 유지.
+- 전체 `BLOCKED_INPUT_CLOSURE` 타당: 공개 후보5,920개 deny 중 Android CMakeLists, vector-icons fonts/Metro assets, Hermes ICU/SQLite 선택/native generated dynamic input이 남음. manifest prepared는 build readiness가 아니다. `SIGNED_PLAY_AAB=false/PLAY_UPLOAD=false/PRODUCTION_GO=false`.
+- **TASK-024 READY**: 확인된 Android CMake·asset 필수 deny만 exact 허용하고 실제 manifest 재생성/다음 공개-only Debug 실측에 필요한 owner 별도 승인 범위를 명료화. 실제 외부 복사/Gradle·서명은 이 READY에서 계속 금지.

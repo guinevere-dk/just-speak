@@ -1,32 +1,31 @@
 # 현재 협업 작업
 
 | 항목 | 값 |
-|---|---|
-| 현재 작업 | **TASK-023** |
-| 상태 | **REVIEW — TASK-023 실제 선택 manifest·검증 제출** |
-| 지시서 | [tasks/TASK-023.md](tasks/TASK-023.md) |
+| --- | --- |
+| 현재 TASK | **TASK-024** |
+| 상태 | **READY — Codex 실행 대기** |
+| 지시서 | [tasks/TASK-024.md](tasks/TASK-024.md) |
 | 권장 모델·추론 | **GPT-6.1 Sol / High** |
 | 브랜치 | `codex/isolated-learning-transfer` |
-| 기준 구현 | TASK-022 `e0fd9458f9d5b92bfa1dc4b79a8cc44c468d20a1` |
-| 직전 보고 HEAD | `ce7761d7658f46822e001aaaf6a0f294d9cf5959` |
-| ChatGPT 검토 | **TASK-022 PASS (정적 공개 입력 최소 예외·집중 테스트 한정)**. 입력 전체 `BLOCKED_INPUT_CLOSURE` 유지 |
 | TASK-023 구현 | `71c0d59b2d5535fdad6479581f73f4995f1d0b63` |
-| TASK-023 결과 | [RESULT](reports/TASK-023-RESULT.md) · [PUBLIC-MANIFEST](reports/TASK-023-PUBLIC-MANIFEST.md) · [VALIDATION](reports/TASK-023-VALIDATION.json) |
+| 직전 REVIEW HEAD | `1cd4c029f4a7b52a458a781b9e6ac0ce9439dcde` |
+| ChatGPT TASK-023 검토 | **PASS (선택 공개 파일 SHA manifest 생성·검증 한정)**; 전체 `BLOCKED_INPUT_CLOSURE` |
+| TASK-024 결과 | `reports/TASK-024-RESULT.md` 미제출 |
 | 갱신일 | 2026-11-01 (Asia/Seoul) |
 
-## TASK-022 검토 근거
+## TASK-023 검토 근거
 
-- [TASK-022 RESULT](reports/TASK-022-RESULT.md), [INPUT-DECISIONS](reports/TASK-022-INPUT-DECISIONS.md), [VALIDATION](reports/TASK-022-VALIDATION.json).
-- Windows Hermes4개·RN Kotlin Gradle6개·SQLite Maven25개+selector1개·Android 장경로 header1개에 exact 예외. ICU 27.5MB는 동적 필요성 미확인으로 deny. 전체 Node/Metro/native closure는 미확정.
-- focused 39 PASS/0 FAIL/2 SKIP, TypeScript/workspace/syntax/diff 보고. 실제 외부 staging·빌드·서명0회. ChatGPT가 Windows 원시 실행을 재연한 것은 아님.
+- [RESULT](reports/TASK-023-RESULT.md) · [PUBLIC-MANIFEST](reports/TASK-023-PUBLIC-MANIFEST.md) · [VALIDATION](reports/TASK-023-VALIDATION.json)
+- 선택 공개 파일 **14,862개/157,700,428bytes**를 파일별 SHA256 검증. SHA manifest `951c9a1e7d047269a445e78d09d7c57c60e52a9158ac24de3e88d6d892b645a5`, ignored `artifacts/task-023-manifest-01/actual/public-manifest.json`. 구현 commit SHA를 기준으로 검사한 기록. 원격 보고 후 HEAD 변화는 다음 빌드의 input pin을 자동 보장하지 않음.
+- 17 Jest PASS/0 FAIL/1 SKIP, workspace/tsc/syntax/diff PASS 보고. 선택 helper는 read-only, `externalStageAllowed=false` 유지. ChatGPT가 원격 GitHub code/evidence를 검토했으며 Windows 로컬 source bytes를 직접 재해시한 것은 아님.
+- `CMakeLists.txt`, vector-icons Fonts/일부 npm images 등 **5,920개 거부 공개 후보** 중 잠재 Android 필수 입력 존재. `PUBLIC_MANIFEST_PREPARED_RUNTIME_GATES_OPEN`은 전체 closure/실제 Play upload 승인 아님.
 
-## 제출된 작업 — TASK-023 REVIEW
+## TASK-024 READY 실행
 
-- `AGENTS.md` → `coordination/PROTOCOL.md` → 이 문서 → [TASK-023](tasks/TASK-023.md)을 읽고 fetch/ff-only, workspace:check 후 범위 내 시작.
-- **현재 공개 source/설치 dependency14,862개/157,700,428bytes 전체 SHA manifest** 생성. digest `951c9a1e7d047269a445e78d09d7c57c60e52a9158ac24de3e88d6d892b645a5`. 실제 외부 복사 없음.
-- 생성기는 PUBLIC_MANIFEST_PREPARED_RUNTIME_GATES_OPEN, 전체는 **BLOCKED_INPUT_CLOSURE**: CMake/font 등 deny 후보와 동적 경계 미해소. focused17 PASS/0 FAIL/1 SKIP, TypeScript/workspace/syntax/diff 통과.
-- CURRENT REVIEW 원격 반영 후 중단하고 ChatGPT 검토 대기. 다음 TASK는 시작하지 않음.
+1. `AGENTS.md`, `coordination/PROTOCOL.md`, 이 문서와 [TASK-024](tasks/TASK-024.md)를 읽고 clean fetch/ff-only 및 `npm run workspace:check`.
+2. Android native CMake/Metro asset 정적 필수 공개 파일의 exact allowlist와 최소 부정 검증, 새 전체 파일별 SHA manifest 재계산. 동적 부족은 RUNTIME_UNVERIFIED로 남기고 정리.
+3. `reports/TASK-024-ANDROID-INPUT-GAPS.md` / `TASK-024-RESULT.md` 및 CURRENT **REVIEW**를 separate report commit·push 후 중단. 후속 실제 Debug 빌드/외부 staging은 **명시적인 owner 별도 승인**을 요구.
 
-## 배포/민감 경계
+## 배포·개인정보 보호
 
-**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.** `externalStageAllowed=false`. 실제 외부 root, Gradle/Hermes/Metro/native, Firebase/서명키·DPAPI, Play upload/상품/테스터/결제/AI/RTDN·Render·DB/녹음/기기, SDK/npm 설치·지난 증거 삭제 금지. 최신 Play88/정책·법률/유료 탈퇴/보존·운영 writer fence/독립 백업·실거래는 별도 검증.
+**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.** 실제 external stage·Gradle·native/Hermes/Metro·key/DPAPI/Firebase·Play upload/실거래·Render·고객 DB/녹음·기기 접근 금지. Android·Google 정책/법률·versionCode88·운영 writer fence/독립 backup/구매·삭제 watermark 별도 P0.
