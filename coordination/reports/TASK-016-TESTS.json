@@ -1,0 +1,1360 @@
+{
+  "task": "TASK-016",
+  "implementationCommit": "e628fc0491cf6eea28122ebc46160f1010df02d1",
+  "scope": "READ_ONLY_PLAN_AND_SYNTHETIC_ONLY",
+  "finalTotals": {
+    "files": 6,
+    "passed": 230,
+    "failed": 0,
+    "skipped": 0
+  },
+  "selectedRuns": [
+    {
+      "file": "tests/security/androidPlayPreflight.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/androidPlayPreflight.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\regression\\jest-cache-1",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-016-validation-01\\regression\\run-002.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "b86a46a3735fc1586f10dbfad58fd28bcc41e8494b24b8ad365a172144f3a19c",
+      "log": "artifacts/task-016-validation-01/regression/run-002.log",
+      "logSha256": "282f1de3b6ea2105bd5be379032be7927c5f79aec7ffa4d03a81bd52af166941",
+      "json": "artifacts/task-016-validation-01/regression/run-002.json",
+      "jsonSha256": "ffac76f88fefbebbe66fea3bb4ae2ad85a7512f0e33f95845842349d75aed783",
+      "passed": 138,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/internalPlayBuildWrapper.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/internalPlayBuildWrapper.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\regression\\jest-cache-2",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-016-validation-01\\regression\\run-003.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+      "log": "artifacts/task-016-validation-01/regression/run-003.log",
+      "logSha256": "2c4f0f4598dff497baca069b127db079b2c2aeaa5881c30ab3992370d7e828b7",
+      "json": "artifacts/task-016-validation-01/regression/run-003.json",
+      "jsonSha256": "82e9eb9cba36617e3ce0c46fba145ac6c616c615f6fd30eeaae29fb468b8d12c",
+      "passed": 5,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/androidSigning.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/androidSigning.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\regression\\jest-cache-3",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-016-validation-01\\regression\\run-004.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "eddbb9ba64cc006e6532b2474c450a4581648d3528defbf5c9c49c5dcd66856d",
+      "log": "artifacts/task-016-validation-01/regression/run-004.log",
+      "logSha256": "cf650bdf6e5c8bf1308cd77e22d232c0bc84555a08c563633ee539f01b750abc",
+      "json": "artifacts/task-016-validation-01/regression/run-004.json",
+      "jsonSha256": "99476e5d32c76f4ac622996dd5f70be1d93f47958a2e3c7e6b0f716214154d5b",
+      "passed": 10,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/appVersion.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/appVersion.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\regression\\jest-cache-4",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-016-validation-01\\regression\\run-005.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "021ce1df3f3df2d352695482c7b5aaa6dd11e396b61b23fd58ae21fe49bd921c",
+      "log": "artifacts/task-016-validation-01/regression/run-005.log",
+      "logSha256": "97c8183d6bf6f9e058111d763279a3be771fb3de8eb77b05d1bfc535639fc333",
+      "json": "artifacts/task-016-validation-01/regression/run-005.json",
+      "jsonSha256": "dcea7fe1d8321d0f5292e63b2a025a5a5d5f0b555f72c13aa9c796a64191a4a8",
+      "passed": 9,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/accounts/firebaseAndroidClientConfig.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/accounts/firebaseAndroidClientConfig.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\regression\\jest-cache-5",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-016-validation-01\\regression\\run-006.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "63dd8bc0a0a4cee2251db1f8167ae714c7b305dc0d976e0b09abb26a6d8025aa",
+      "log": "artifacts/task-016-validation-01/regression/run-006.log",
+      "logSha256": "b9e4e2b885b82618aed2e34dc7a17dacba35bf2931054ffb9241bdbc42a63307",
+      "json": "artifacts/task-016-validation-01/regression/run-006.json",
+      "jsonSha256": "beb8dd8589cb5c948eeef4e169db6366e7b5de7b1862785fafcf98789129dd69",
+      "passed": 33,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    {
+      "file": "tests/security/androidPlayShortWorkspacePlan.test.ts",
+      "command": [
+        "node",
+        "--max-old-space-size=4096",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "--runTestsByPath",
+        "tests/security/androidPlayShortWorkspacePlan.test.ts",
+        "--no-cache",
+        "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\focused-repeat\\jest-cache-0",
+        "--testTimeout=30000",
+        "--json",
+        "--outputFile=<repo>\\artifacts\\task-016-validation-01\\focused-repeat\\run-001.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "errorCode": null,
+      "sourceUnchanged": true,
+      "testSourceSha256": "eba865b982a78dc090f1be631d139feed1fc7042a7e3daa1e560cf87a9a6e74e",
+      "log": "artifacts/task-016-validation-01/focused-repeat/run-001.log",
+      "logSha256": "25a89257a65f40b2668c93bb7275729019b0db5e658a2e5d9ea40e62f22c8d8a",
+      "json": "artifacts/task-016-validation-01/focused-repeat/run-001.json",
+      "jsonSha256": "505db6d055d1fb2689341794875e880ded40ecae09569103dc5fcf3554d182e9",
+      "passed": 35,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    }
+  ],
+  "firstAttempt": {
+    "schemaVersion": 1,
+    "runs": [
+      {
+        "file": "tests/security/androidPlayShortWorkspacePlan.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayShortWorkspacePlan.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\regression\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-016-validation-01\\regression\\run-001.json"
+        ],
+        "status": 1,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "5986957234a997e14c0ce3674c3326464fe7a927b5f4f3f213f3152bbf856589",
+        "log": "artifacts/task-016-validation-01/regression/run-001.log",
+        "logSha256": "85b91b39b75b025de610a1c1175b5ad30287979dc8b8cd1fac39eadff325dbda",
+        "json": "artifacts/task-016-validation-01/regression/run-001.json",
+        "jsonSha256": "f6a652805d6da07d1273a2042fa22ce67ebdf6a8b2bc43f0b200940754102dc4",
+        "passed": 0,
+        "failed": 0,
+        "pending": 0,
+        "success": false
+      },
+      {
+        "file": "tests/security/androidPlayPreflight.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayPreflight.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\regression\\jest-cache-1",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-016-validation-01\\regression\\run-002.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "b86a46a3735fc1586f10dbfad58fd28bcc41e8494b24b8ad365a172144f3a19c",
+        "log": "artifacts/task-016-validation-01/regression/run-002.log",
+        "logSha256": "282f1de3b6ea2105bd5be379032be7927c5f79aec7ffa4d03a81bd52af166941",
+        "json": "artifacts/task-016-validation-01/regression/run-002.json",
+        "jsonSha256": "ffac76f88fefbebbe66fea3bb4ae2ad85a7512f0e33f95845842349d75aed783",
+        "passed": 138,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/internalPlayBuildWrapper.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\regression\\jest-cache-2",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-016-validation-01\\regression\\run-003.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+        "log": "artifacts/task-016-validation-01/regression/run-003.log",
+        "logSha256": "2c4f0f4598dff497baca069b127db079b2c2aeaa5881c30ab3992370d7e828b7",
+        "json": "artifacts/task-016-validation-01/regression/run-003.json",
+        "jsonSha256": "82e9eb9cba36617e3ce0c46fba145ac6c616c615f6fd30eeaae29fb468b8d12c",
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidSigning.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidSigning.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\regression\\jest-cache-3",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-016-validation-01\\regression\\run-004.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "eddbb9ba64cc006e6532b2474c450a4581648d3528defbf5c9c49c5dcd66856d",
+        "log": "artifacts/task-016-validation-01/regression/run-004.log",
+        "logSha256": "cf650bdf6e5c8bf1308cd77e22d232c0bc84555a08c563633ee539f01b750abc",
+        "json": "artifacts/task-016-validation-01/regression/run-004.json",
+        "jsonSha256": "99476e5d32c76f4ac622996dd5f70be1d93f47958a2e3c7e6b0f716214154d5b",
+        "passed": 10,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/appVersion.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/appVersion.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\regression\\jest-cache-4",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-016-validation-01\\regression\\run-005.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "021ce1df3f3df2d352695482c7b5aaa6dd11e396b61b23fd58ae21fe49bd921c",
+        "log": "artifacts/task-016-validation-01/regression/run-005.log",
+        "logSha256": "97c8183d6bf6f9e058111d763279a3be771fb3de8eb77b05d1bfc535639fc333",
+        "json": "artifacts/task-016-validation-01/regression/run-005.json",
+        "jsonSha256": "dcea7fe1d8321d0f5292e63b2a025a5a5d5f0b555f72c13aa9c796a64191a4a8",
+        "passed": 9,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/accounts/firebaseAndroidClientConfig.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/accounts/firebaseAndroidClientConfig.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\regression\\jest-cache-5",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-016-validation-01\\regression\\run-006.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "63dd8bc0a0a4cee2251db1f8167ae714c7b305dc0d976e0b09abb26a6d8025aa",
+        "log": "artifacts/task-016-validation-01/regression/run-006.log",
+        "logSha256": "b9e4e2b885b82618aed2e34dc7a17dacba35bf2931054ffb9241bdbc42a63307",
+        "json": "artifacts/task-016-validation-01/regression/run-006.json",
+        "jsonSha256": "beb8dd8589cb5c948eeef4e169db6366e7b5de7b1862785fafcf98789129dd69",
+        "passed": 33,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      }
+    ],
+    "files": [
+      "tests/security/androidPlayShortWorkspacePlan.test.ts",
+      "tests/security/androidPlayPreflight.test.ts",
+      "tests/security/internalPlayBuildWrapper.test.ts",
+      "tests/security/androidSigning.test.ts",
+      "tests/appVersion.test.ts",
+      "tests/accounts/firebaseAndroidClientConfig.test.ts"
+    ],
+    "passed": 195,
+    "success": false
+  },
+  "repeat": {
+    "schemaVersion": 1,
+    "runs": [
+      {
+        "file": "tests/security/androidPlayShortWorkspacePlan.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayShortWorkspacePlan.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-016-validation-01\\focused-repeat\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-016-validation-01\\focused-repeat\\run-001.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "eba865b982a78dc090f1be631d139feed1fc7042a7e3daa1e560cf87a9a6e74e",
+        "log": "artifacts/task-016-validation-01/focused-repeat/run-001.log",
+        "logSha256": "25a89257a65f40b2668c93bb7275729019b0db5e658a2e5d9ea40e62f22c8d8a",
+        "json": "artifacts/task-016-validation-01/focused-repeat/run-001.json",
+        "jsonSha256": "505db6d055d1fb2689341794875e880ded40ecae09569103dc5fcf3554d182e9",
+        "passed": 35,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      }
+    ],
+    "files": [
+      "tests/security/androidPlayShortWorkspacePlan.test.ts"
+    ],
+    "passed": 35,
+    "success": true
+  },
+  "syntax": "PASS",
+  "staticFinal": {
+    "checks": [
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-016-validation-01/static-final/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-016-validation-01/static-final/workspace.log",
+        "sha256": "2b837e6edd7a6ffba2fd173207b111783c3a81059d71310774732dd9d0441de8"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "staticInitial": {
+    "checks": [
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 2,
+        "errorCode": null,
+        "log": "artifacts/task-016-validation-01/static-checks/typecheck.log",
+        "sha256": "c7126d57830850f6a7e16fc6a506d863541e1ac97243a41e9441a02a143f7a8a"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-016-validation-01/static-checks/workspace.log",
+        "sha256": "2b837e6edd7a6ffba2fd173207b111783c3a81059d71310774732dd9d0441de8"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "actualDryRun": [
+    {
+      "args": [],
+      "status": 0,
+      "data": {
+        "mode": "DRY_RUN_ONLY",
+        "sourceSha": "e628fc0491cf6eea28122ebc46160f1010df02d1",
+        "applicationId": "com.justspeak.app",
+        "versionCode": 88,
+        "candidatePathCreated": false,
+        "candidateReserved": false,
+        "fileCopyCount": 0,
+        "inputManifestStatus": "INCOMPLETE",
+        "dependencyStage": "NOT_EXECUTED",
+        "nativeBuild": "NOT_EXECUTED",
+        "buildAllowed": false,
+        "SIGNED_AAB": false,
+        "PLAY_UPLOAD": false,
+        "PRODUCTION_GO": false,
+        "versionName": "1.1.9",
+        "publicSourceCount": 473,
+        "publicAssetCount": 10,
+        "sourceTreeSha": "f4df000015f5012d4557f687daa0df73ce5dd91c",
+        "assetClosure": "ASSET_CLOSURE_NOT_VERIFIED",
+        "excludedAudio": "ALL_AUDIO_EXCLUDED_NO_CONTENT_READ",
+        "developmentAudioReference": "TASK-015 literal audit: synthetic-tone.m4a dev-only reference; Play reachability not proven by this inspector",
+        "status": "PLAN_ONLY_NOT_APPROVED",
+        "path": {
+          "candidatePath": "C:\\b\\t16",
+          "syntacticallyCanonicalOnly": true,
+          "existence": "NOT_CHECKED",
+          "aliasesLinksJunctionsAcl": "NOT_VERIFIED",
+          "ownerApproval": "NOT_GRANTED",
+          "nodeModulesPrefixLength": 21,
+          "relativeLengthLimit": 218,
+          "historicalPrefixLength": 127,
+          "savedCharacters": 106,
+          "historicalLongPaths": 603,
+          "historicalSource": "TASK-014 metadata; TASK-015-PATH-MODEL.json",
+          "remainingLongPaths": {
+            "min": 0,
+            "max": 3
+          },
+          "scope": "Historical observed entries only; new native paths and excluded boundaries UNKNOWN"
+        },
+        "variant": "internalPlayRelease",
+        "abi": "arm64-v8a",
+        "requiredFlags": [
+          "InternalPlayCanary",
+          "TransferWorkspace",
+          "AccountVerificationClient",
+          "AccountAiVerification",
+          "AccountBilling"
+        ],
+        "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+        "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+        "nativeIsolation": "BLOCKED_NATIVE_ISOLATION"
+      }
+    },
+    {
+      "args": [
+        "--candidate",
+        "C:\\b\\t16"
+      ],
+      "status": 0,
+      "data": {
+        "mode": "DRY_RUN_ONLY",
+        "sourceSha": "e628fc0491cf6eea28122ebc46160f1010df02d1",
+        "applicationId": "com.justspeak.app",
+        "versionCode": 88,
+        "candidatePathCreated": false,
+        "candidateReserved": false,
+        "fileCopyCount": 0,
+        "inputManifestStatus": "INCOMPLETE",
+        "dependencyStage": "NOT_EXECUTED",
+        "nativeBuild": "NOT_EXECUTED",
+        "buildAllowed": false,
+        "SIGNED_AAB": false,
+        "PLAY_UPLOAD": false,
+        "PRODUCTION_GO": false,
+        "versionName": "1.1.9",
+        "publicSourceCount": 473,
+        "publicAssetCount": 10,
+        "sourceTreeSha": "f4df000015f5012d4557f687daa0df73ce5dd91c",
+        "assetClosure": "ASSET_CLOSURE_NOT_VERIFIED",
+        "excludedAudio": "ALL_AUDIO_EXCLUDED_NO_CONTENT_READ",
+        "developmentAudioReference": "TASK-015 literal audit: synthetic-tone.m4a dev-only reference; Play reachability not proven by this inspector",
+        "status": "PLAN_ONLY_NOT_APPROVED",
+        "path": {
+          "candidatePath": "C:\\b\\t16",
+          "syntacticallyCanonicalOnly": true,
+          "existence": "NOT_CHECKED",
+          "aliasesLinksJunctionsAcl": "NOT_VERIFIED",
+          "ownerApproval": "NOT_GRANTED",
+          "nodeModulesPrefixLength": 21,
+          "relativeLengthLimit": 218,
+          "historicalPrefixLength": 127,
+          "savedCharacters": 106,
+          "historicalLongPaths": 603,
+          "historicalSource": "TASK-014 metadata; TASK-015-PATH-MODEL.json",
+          "remainingLongPaths": {
+            "min": 0,
+            "max": 3
+          },
+          "scope": "Historical observed entries only; new native paths and excluded boundaries UNKNOWN"
+        },
+        "variant": "internalPlayRelease",
+        "abi": "arm64-v8a",
+        "requiredFlags": [
+          "InternalPlayCanary",
+          "TransferWorkspace",
+          "AccountVerificationClient",
+          "AccountAiVerification",
+          "AccountBilling"
+        ],
+        "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+        "dependencyIsolation": "BLOCKED_DEPENDENCY_ISOLATION",
+        "nativeIsolation": "BLOCKED_NATIVE_ISOLATION"
+      }
+    },
+    {
+      "args": [
+        "--execute"
+      ],
+      "status": 1,
+      "data": {
+        "mode": "DRY_RUN_ONLY",
+        "sourceSha": null,
+        "applicationId": null,
+        "versionCode": null,
+        "candidatePathCreated": false,
+        "candidateReserved": false,
+        "fileCopyCount": 0,
+        "inputManifestStatus": "INCOMPLETE",
+        "dependencyStage": "NOT_EXECUTED",
+        "nativeBuild": "NOT_EXECUTED",
+        "buildAllowed": false,
+        "SIGNED_AAB": false,
+        "PLAY_UPLOAD": false,
+        "PRODUCTION_GO": false,
+        "status": "FAIL_CLOSED",
+        "error": "SHORT_PLAN_REJECTED",
+        "assetClosure": "ASSET_CLOSURE_NOT_VERIFIED"
+      }
+    }
+  ],
+  "protectedInputs": {
+    "before": {
+      "path": "artifacts/task-016-validation-01/real-plan/before.json",
+      "sha256": "c003963286f1e8177c083ef7b15f54c260385e5d9e07a9a1841024602d1a447b"
+    },
+    "after": {
+      "path": "artifacts/task-016-validation-01/real-plan/after.json",
+      "sha256": "c003963286f1e8177c083ef7b15f54c260385e5d9e07a9a1841024602d1a447b"
+    },
+    "data": {
+      "app.json": {
+        "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+        "mtime": 1793374427955.6487
+      },
+      "package.json": {
+        "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+        "mtime": 1792906984918.2644
+      },
+      "package-lock.json": {
+        "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+        "mtime": 1792906850019.2852
+      },
+      "android/settings.gradle": {
+        "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+        "mtime": 1789693671326.1394
+      },
+      "android/app/build.gradle": {
+        "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+        "mtime": 1793374428542.951
+      },
+      "scripts/buildAndroidPlayBundle.ps1": {
+        "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+        "mtime": 1793422394170.0493
+      },
+      ".git/HEAD": {
+        "sha256": "49b9e000015a5851f0bd37ee76208580489283e480c04a1272a75a20db14da27",
+        "mtime": 1792906850339.368
+      },
+      ".git/index": {
+        "sha256": "e42c24e8289f90fd78e9116c72a8b647869b5458d6bc594ceea6f3c3c05854d9",
+        "mtime": 1793493872319.532
+      }
+    },
+    "scope": "Eight selected inputs during clean-HEAD plan execution; not full cache/QA/OS preservation proof"
+  },
+  "syntheticCases": {
+    "raw": {
+      "path": "artifacts/task-016-evidence-bFdWN4/cases.json",
+      "sha256": "76d3a38d21af28656ce69e90798c9b4776806d47857884998541efa6a6b3b12b"
+    },
+    "records": [
+      {
+        "case": "physical-independent",
+        "before": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835158.4517,
+            "size": 44,
+            "identity": "508666669:4503599628382336",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835159.4524,
+            "size": 40,
+            "identity": "508666669:4503599628382342",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835160.454,
+            "size": 44,
+            "identity": "508666669:4503599628382345",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835161.4531,
+            "size": 21,
+            "identity": "508666669:4503599628382346",
+            "nlink": 1
+          }
+        },
+        "after": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835158.4517,
+            "size": 44,
+            "identity": "508666669:4503599628382336",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835159.4524,
+            "size": 40,
+            "identity": "508666669:4503599628382342",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835160.454,
+            "size": 44,
+            "identity": "508666669:4503599628382345",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835161.4531,
+            "size": 21,
+            "identity": "508666669:4503599628382346",
+            "nlink": 1
+          }
+        },
+        "result": "PASS",
+        "files": 4
+      },
+      {
+        "case": "cancel",
+        "permissionFault": null,
+        "before": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835205.4543,
+            "size": 44,
+            "identity": "508666669:19140298417336496",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835206.4512,
+            "size": 40,
+            "identity": "508666669:21392098231022810",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835207.454,
+            "size": 44,
+            "identity": "508666669:19703248370758876",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835207.454,
+            "size": 21,
+            "identity": "508666669:478507460409128100",
+            "nlink": 1
+          }
+        },
+        "after": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835205.4543,
+            "size": 44,
+            "identity": "508666669:19140298417336496",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835206.4512,
+            "size": 40,
+            "identity": "508666669:21392098231022810",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835207.454,
+            "size": 44,
+            "identity": "508666669:19703248370758876",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835207.454,
+            "size": 21,
+            "identity": "508666669:478507460409128100",
+            "nlink": 1
+          }
+        },
+        "partialPreserved": true
+      },
+      {
+        "case": "permission",
+        "permissionFault": "INJECTED_NOT_REAL_ACL",
+        "before": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835224.47,
+            "size": 44,
+            "identity": "508666669:3940649674962165",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835225.4702,
+            "size": 40,
+            "identity": "508666669:3940649674962176",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835226.4697,
+            "size": 44,
+            "identity": "508666669:3940649674962178",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835226.4697,
+            "size": 21,
+            "identity": "508666669:3940649674962179",
+            "nlink": 1
+          }
+        },
+        "after": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835224.47,
+            "size": 44,
+            "identity": "508666669:3940649674962165",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835225.4702,
+            "size": 40,
+            "identity": "508666669:3940649674962176",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835226.4697,
+            "size": 44,
+            "identity": "508666669:3940649674962178",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835226.4697,
+            "size": 21,
+            "identity": "508666669:3940649674962179",
+            "nlink": 1
+          }
+        },
+        "partialPreserved": true
+      },
+      {
+        "case": "mutation",
+        "permissionFault": null,
+        "before": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835241.4734,
+            "size": 44,
+            "identity": "508666669:3940649674962184",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835243.4956,
+            "size": 40,
+            "identity": "508666669:3940649674962188",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835243.4956,
+            "size": 44,
+            "identity": "508666669:3940649674962190",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835244.562,
+            "size": 21,
+            "identity": "508666669:3940649674962192",
+            "nlink": 1
+          }
+        },
+        "after": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835241.4734,
+            "size": 44,
+            "identity": "508666669:3940649674962184",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835243.4956,
+            "size": 40,
+            "identity": "508666669:3940649674962188",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835243.4956,
+            "size": 44,
+            "identity": "508666669:3940649674962190",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "5e9d9a7e31ea5e1a78179d8127c10a93ec669628a072123bbae433c6d5f048f3",
+            "mtime": 1793493835252.5957,
+            "size": 28,
+            "identity": "508666669:3940649674962192",
+            "nlink": 1
+          }
+        },
+        "partialPreserved": true
+      },
+      {
+        "case": "hardlink",
+        "before": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835267.5664,
+            "size": 44,
+            "identity": "508666669:3940649674962215",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835268.568,
+            "size": 40,
+            "identity": "508666669:4222124651672875",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835269.5623,
+            "size": 44,
+            "identity": "508666669:3940649674962221",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835270.553,
+            "size": 21,
+            "identity": "508666669:3940649674962222",
+            "nlink": 2
+          }
+        },
+        "after": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835267.5664,
+            "size": 44,
+            "identity": "508666669:3940649674962215",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835268.568,
+            "size": 40,
+            "identity": "508666669:4222124651672875",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835269.5623,
+            "size": 44,
+            "identity": "508666669:3940649674962221",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835270.553,
+            "size": 21,
+            "identity": "508666669:3940649674962222",
+            "nlink": 2
+          }
+        }
+      },
+      {
+        "case": "symlink",
+        "before": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835278.561,
+            "size": 44,
+            "identity": "508666669:3940649674962225",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835279.5483,
+            "size": 40,
+            "identity": "508666669:3940649674962229",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835279.5483,
+            "size": 44,
+            "identity": "508666669:3940649674962231",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835280.558,
+            "size": 21,
+            "identity": "508666669:3940649674962232",
+            "nlink": 1
+          },
+          "linked.txt": {
+            "sha256": null,
+            "mtime": 1793493835280.558,
+            "size": 95,
+            "identity": "508666669:3940649674962233",
+            "nlink": 1
+          }
+        },
+        "after": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835278.561,
+            "size": 44,
+            "identity": "508666669:3940649674962225",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835279.5483,
+            "size": 40,
+            "identity": "508666669:3940649674962229",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835279.5483,
+            "size": 44,
+            "identity": "508666669:3940649674962231",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835280.558,
+            "size": 21,
+            "identity": "508666669:3940649674962232",
+            "nlink": 1
+          },
+          "linked.txt": {
+            "sha256": null,
+            "mtime": 1793493835280.558,
+            "size": 95,
+            "identity": "508666669:3940649674962233",
+            "nlink": 1
+          }
+        }
+      },
+      {
+        "case": "junction",
+        "before": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835289.569,
+            "size": 44,
+            "identity": "508666669:3940649674962236",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835290.5586,
+            "size": 40,
+            "identity": "508666669:3940649674962244",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835291.558,
+            "size": 44,
+            "identity": "508666669:3940649674962246",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835291.558,
+            "size": 21,
+            "identity": "508666669:3940649674962247",
+            "nlink": 1
+          },
+          "linked/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835290.5586,
+            "size": 40,
+            "identity": "508666669:3940649674962244",
+            "nlink": 1
+          }
+        },
+        "after": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835289.569,
+            "size": 44,
+            "identity": "508666669:3940649674962236",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835290.5586,
+            "size": 40,
+            "identity": "508666669:3940649674962244",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835291.558,
+            "size": 44,
+            "identity": "508666669:3940649674962246",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835291.558,
+            "size": 21,
+            "identity": "508666669:3940649674962247",
+            "nlink": 1
+          },
+          "linked/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835290.5586,
+            "size": 40,
+            "identity": "508666669:3940649674962244",
+            "nlink": 1
+          }
+        }
+      },
+      {
+        "case": "standard-node",
+        "local": [
+          "clone\\node_modules\\@task016\\rn\\package.json",
+          "clone\\node_modules\\@task016\\plugin\\package.json"
+        ],
+        "fallback": [
+          "node_modules\\@task016\\rn\\package.json",
+          "node_modules\\@task016\\plugin\\package.json"
+        ],
+        "fallbackAdmission": "REJECTED",
+        "environmentNames": [
+          "NODE_ENV",
+          "PATH",
+          "SystemRoot",
+          "WINDIR",
+          "TEMP",
+          "TMP"
+        ],
+        "before": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835301.453,
+            "size": 44,
+            "identity": "508666669:3940649674962251",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835303.479,
+            "size": 40,
+            "identity": "508666669:3940649674962255",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835303.479,
+            "size": 44,
+            "identity": "508666669:3940649674962258",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835304.452,
+            "size": 21,
+            "identity": "508666669:4222124651672915",
+            "nlink": 1
+          }
+        },
+        "after": {
+          "package.json": {
+            "sha256": "fb7a1c7165a13d7100dbda1074e3ae65f4fe7d0ce5371f042f3dd9e8c47bcf62",
+            "mtime": 1793493835301.453,
+            "size": 44,
+            "identity": "508666669:3940649674962251",
+            "nlink": 1
+          },
+          "node_modules/@task016/rn/package.json": {
+            "sha256": "c7dd55e0c936256e407dc1dcace4a47697b3ba324bcc4877df47e54b05e75a26",
+            "mtime": 1793493835303.479,
+            "size": 40,
+            "identity": "508666669:3940649674962255",
+            "nlink": 1
+          },
+          "node_modules/@task016/plugin/package.json": {
+            "sha256": "1ba39acd2a006e3f840b811f5e4770033cf4e778104510246a71bb842ba0cc00",
+            "mtime": 1793493835303.479,
+            "size": 44,
+            "identity": "508666669:3940649674962258",
+            "nlink": 1
+          },
+          "public.txt": {
+            "sha256": "451e25ec54174ea59d142868425e715c4699bcd992a666ab8904d2353eeb9355",
+            "mtime": 1793493835304.452,
+            "size": 21,
+            "identity": "508666669:4222124651672915",
+            "nlink": 1
+          }
+        }
+      }
+    ],
+    "testCount": 35,
+    "recordCount": 8,
+    "permissionFailure": "INJECTED_EACCES_NOT_ACTUAL_WINDOWS_ACL",
+    "interruption": "SYNCHRONOUS_INJECTED_CANCEL_NOT_PROCESS_KILL"
+  },
+  "inputHashes": [
+    {
+      "path": "scripts/androidPlayShortWorkspacePlan.cjs",
+      "sha256": "cd7de2f0af3488451db229370f86b6677af3754bebd5863642572bd32a01b65c"
+    },
+    {
+      "path": "scripts/androidPlayIsolatedWorkspace.cjs",
+      "sha256": "d3278444aead39195e58d8fae7122e94203d32f383f1ac964b598475f0155999"
+    },
+    {
+      "path": "tests/helpers/task016Fixture.cjs",
+      "sha256": "7bcb11904ce520d44162c53d803c24403515ba5805906039aaa42ef8dc1a512f"
+    },
+    {
+      "path": "tests/security/androidPlayShortWorkspacePlan.test.ts",
+      "sha256": "eba865b982a78dc090f1be631d139feed1fc7042a7e3daa1e560cf87a9a6e74e"
+    }
+  ],
+  "launcher": {
+    "path": "artifacts/task-016-validation-01/run-clean.ps1",
+    "sha256": "c22002cbf4591dc29be4e37cfde0d0cc0527c14b5043e6f0ecb5a02a249d1a19"
+  },
+  "runEvidence": [
+    {
+      "step": "regression",
+      "launch": {
+        "path": "artifacts/task-016-validation-01/regression/launch.json",
+        "sha256": "033f4b5b9fd68ce362ddef0d09e2956ed2aa3ae44e5641e6035ce39438d42697"
+      },
+      "completion": {
+        "path": "artifacts/task-016-validation-01/regression/completion.json",
+        "sha256": "2d362d19350ad73429a5fa32a8b112f4a198fe0d082944a534efdb6d571da469"
+      },
+      "stdout": {
+        "path": "artifacts/task-016-validation-01/regression/stdout.log",
+        "sha256": "f2b98c9d3e5cd9a4ee178a18c3667a7f322125c14b8a719a9706c321fdf5d2ef"
+      },
+      "stderr": {
+        "path": "artifacts/task-016-validation-01/regression/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "step": "focused-repeat",
+      "launch": {
+        "path": "artifacts/task-016-validation-01/focused-repeat/launch.json",
+        "sha256": "5e4766745b5a035a03b3d3131c536ddce4201de61786bfc8ed7f22a332d37138"
+      },
+      "completion": {
+        "path": "artifacts/task-016-validation-01/focused-repeat/completion.json",
+        "sha256": "a5e5531d2db33a68df0a3135efe21a899ac7289a34996f53e37b304cdc4915a8"
+      },
+      "stdout": {
+        "path": "artifacts/task-016-validation-01/focused-repeat/stdout.log",
+        "sha256": "f74443079749c8c3907de9604183d97ddbc5224163eafcb18429f5c72ef43dee"
+      },
+      "stderr": {
+        "path": "artifacts/task-016-validation-01/focused-repeat/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "step": "static-checks",
+      "launch": {
+        "path": "artifacts/task-016-validation-01/static-checks/launch.json",
+        "sha256": "0ec89f80fda68fdeade3f2935d31fc61ae6bfa240ce9bcad3b7d05cb68eda197"
+      },
+      "completion": {
+        "path": "artifacts/task-016-validation-01/static-checks/completion.json",
+        "sha256": "167791e5d52dc5b45793ab1c64d4370113363700254c86005e814a021fb0c1ec"
+      },
+      "stdout": {
+        "path": "artifacts/task-016-validation-01/static-checks/stdout.log",
+        "sha256": "8bd7fdcae0672296c307ae19fcb7e449f4b16f8b4e9f5e2294a1a057c75d45db"
+      },
+      "stderr": {
+        "path": "artifacts/task-016-validation-01/static-checks/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "step": "static-final",
+      "launch": {
+        "path": "artifacts/task-016-validation-01/static-final/launch.json",
+        "sha256": "019cd0f5a2d8091271e7cc88882958f6b5d44d51b13659a0faeff1a616b3831a"
+      },
+      "completion": {
+        "path": "artifacts/task-016-validation-01/static-final/completion.json",
+        "sha256": "d33210488a4b4732b2eda010142a1709aba39befc47947005d09557fbe48a545"
+      },
+      "stdout": {
+        "path": "artifacts/task-016-validation-01/static-final/stdout.log",
+        "sha256": "7d1a782c787b9dbc55bd53bd82bfa02c071ebe063fd145727981bd6215cd5ccd"
+      },
+      "stderr": {
+        "path": "artifacts/task-016-validation-01/static-final/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "step": "real-plan",
+      "launch": {
+        "path": "artifacts/task-016-validation-01/real-plan/launch.json",
+        "sha256": "b779c26810d13ff1b1723cf0b9a00ee1b5cb248ff9363219c05649b582b48879"
+      },
+      "completion": {
+        "path": "artifacts/task-016-validation-01/real-plan/completion.json",
+        "sha256": "98661134070cb09235ba2cb64b5d73ac8ab03356fe6069890845597d556ab992"
+      },
+      "stdout": {
+        "path": "artifacts/task-016-validation-01/real-plan/stdout.log",
+        "sha256": "f5f9edb9ee4547e43ce5e1e1aa3f61598ff5a905277ce5a09c2fd366a5d8a901"
+      },
+      "stderr": {
+        "path": "artifacts/task-016-validation-01/real-plan/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "limitations": [
+    "First new suite compiled zero tests due NODE_ENV type; corrected repeat replaces it. Initial typecheck failed; final passes.",
+    "Initial batch launcher exit0 is administrative; per-file JSON is authoritative.",
+    "Destination existence/ACL/alias/link/ownership never checked; uppercase-drive lowercase-components are a conservative syntax subset.",
+    "Inspector reuses guarded Git metadata/tree reader and reads only app.json, appVersion.ts, app build.gradle blob bodies. No audio bytes read.",
+    "Asset counts are whitelist metadata; dev audio distinction is explicitly TASK-015 historical audit, not fresh full graph.",
+    "Test helper uses four fixed synthetic files. Physical independence assertions are not real dependency staging.",
+    "Fresh allowlisted parent environment required before Node. Not OS sandbox or arbitrary module writer control."
+  ],
+  "notExecuted": [
+    "External root creation",
+    "Real app/dependency copy",
+    "Old candidate inspection/reuse",
+    "Gradle/SDK/JDK/cache inventory or native execution",
+    "Secrets/Firebase/signing",
+    "Play/production/account/payment/AI operations"
+  ],
+  "NEXT_STEP_KIND": "NEEDS_EXPLICIT_PATH_AND_COPY_APPROVAL",
+  "SIGNED_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false
+}
