@@ -1,0 +1,2826 @@
+{
+  "task": "TASK-018",
+  "implementationCommit": "e091cb37019d3e8c5d5eed670aff44e1c74cbd28",
+  "sourceSha": "e091cb37019d3e8c5d5eed670aff44e1c74cbd28",
+  "temporaryRoot": "C:\\opbuild\\myopic-e091cb37",
+  "status": "DEBUG_AAB_SMOKE_PASS",
+  "builds": [
+    {
+      "label": "gradle-bundle",
+      "startedUtc": "2026-11-01T03:07:57.9826896Z",
+      "completedUtc": "2026-11-01T03:08:37.8035883Z",
+      "exitCode": 1,
+      "abort": null,
+      "arguments": "/d /c gradlew.bat :app:bundleDebug --no-daemon --no-problems-report --no-configuration-cache --max-workers=2 --console=plain -Duser.home=C:\\opbuild\\myopic-e091cb37\\home -Djava.io.tmpdir=C:\\opbuild\\myopic-e091cb37\\temp -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.paths=\"<installed-JDK17>,<installed-JDK21>\" -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false -PveroryDebugKeystoreFile=C:\\opbuild\\myopic-e091cb37\\debug.keystore --offline",
+      "environmentNames": [
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "ANDROID_USER_HOME",
+        "CI",
+        "EXPO_NO_DOTENV",
+        "EXPO_NO_TELEMETRY",
+        "EXPO_OFFLINE",
+        "GRADLE_USER_HOME",
+        "HOME",
+        "JAVA_HOME",
+        "METRO_CACHE_ROOT",
+        "NPM_CONFIG_CACHE",
+        "PATH",
+        "PATHEXT",
+        "SystemRoot",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "stdoutSha256": "33a769667702f49bb94a96e104839e801b0329234d3a6298a5980ff15e6bccf2",
+      "stderrSha256": "47c94e0d1c2f5cb0488fd035c2b163d3ab603905d4f9226c1745e6b0614f81ab"
+    },
+    {
+      "label": "gradle-retry",
+      "startedUtc": "2026-11-01T03:10:01.9917273Z",
+      "completedUtc": "2026-11-01T03:18:37.1565564Z",
+      "exitCode": 0,
+      "abort": null,
+      "arguments": "/d /c gradlew.bat :app:bundleDebug --no-daemon --no-problems-report --no-configuration-cache --max-workers=2 --console=plain -Duser.home=C:\\opbuild\\myopic-e091cb37\\home -Djava.io.tmpdir=C:\\opbuild\\myopic-e091cb37\\temp -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.paths=\"<installed-JDK17>,<installed-JDK21>\" -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false -PveroryDebugKeystoreFile=C:\\opbuild\\myopic-e091cb37\\debug.keystore",
+      "environmentNames": [
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "ANDROID_USER_HOME",
+        "CI",
+        "EXPO_NO_DOTENV",
+        "EXPO_NO_TELEMETRY",
+        "EXPO_OFFLINE",
+        "GRADLE_USER_HOME",
+        "HOME",
+        "JAVA_HOME",
+        "METRO_CACHE_ROOT",
+        "NPM_CONFIG_CACHE",
+        "PATH",
+        "PATHEXT",
+        "SystemRoot",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "stdoutSha256": "87e49c6c87eee288a61beca542c71236267e9cd1714c317bf191d1e12ec04f15",
+      "stderrSha256": "3ecf827479ca76a6a3e9f3adf1dbd1e30cb8b2b00c9d98d24aada341580e5b8c"
+    }
+  ],
+  "diagnostic": {
+    "label": "task018-graph-only",
+    "startedUtc": "2026-11-01T03:00:35.3179272Z",
+    "completedUtc": "2026-11-01T03:01:40.4137456Z",
+    "exitCode": 1,
+    "abort": null,
+    "arguments": "/d /c gradlew.bat :app:bundleDebug --dry-run --offline --no-daemon --no-configuration-cache --max-workers=2 --console=plain -I \"<repository>\\artifacts\\task-018-debug-aab-01\\graph.init.gradle\" -Duser.home=C:\\opbuild\\myopic-297568d6\\home -Djava.io.tmpdir=C:\\opbuild\\myopic-297568d6\\temp -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.paths=\"<installed-JDK17>,<installed-JDK21>\" -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false -PveroryDebugKeystoreFile=C:\\opbuild\\myopic-297568d6\\debug.keystore",
+    "environmentNames": [
+      "ANDROID_HOME",
+      "ANDROID_SDK_ROOT",
+      "ANDROID_USER_HOME",
+      "CI",
+      "EXPO_NO_DOTENV",
+      "EXPO_NO_TELEMETRY",
+      "EXPO_OFFLINE",
+      "GRADLE_USER_HOME",
+      "HOME",
+      "JAVA_HOME",
+      "METRO_CACHE_ROOT",
+      "NPM_CONFIG_CACHE",
+      "PATH",
+      "PATHEXT",
+      "SystemRoot",
+      "TEMP",
+      "TMP",
+      "USERPROFILE",
+      "WINDIR"
+    ],
+    "stdoutSha256": "d3a9dd3ce7e47afac054e7df98bec9703a5380534cd74d8d8bfc8ddb2931528a",
+    "stderrSha256": "c05da29c8081a491f2631c27e26f6c608da6e127e7f85a0dd83088467c02697e"
+  },
+  "graph": {
+    "requested": [
+      ":app:bundleDebug"
+    ],
+    "devLocal": [
+      ":app:preDevLocalBuild"
+    ],
+    "bundleRelease": [
+      ":app:createBundleDebugJsAndAssets",
+      ":app:processApplicationManifestDebugForBundle",
+      ":app:bundleDebugResources",
+      ":app:buildDebugPreBundle",
+      ":app:packageDebugBundle",
+      ":app:signDebugBundle",
+      ":app:produceDebugBundleIdeListingFile",
+      ":app:createDebugBundleListingFileRedirect",
+      ":app:bundleDebug"
+    ],
+    "raw": {
+      "path": "artifacts/task-018-debug-aab-01/graph.json",
+      "sha256": "1ff4c429b872afc27b586388b761a4e1b666c3df05decd9c289e2f413d6f0046"
+    },
+    "tasks": [
+      {
+        "path": ":app:createBundleDebugJsAndAssets",
+        "dependencies": []
+      },
+      {
+        "path": ":app:generateAutolinkingNewArchitectureFiles",
+        "dependencies": []
+      },
+      {
+        "path": ":app:generateAutolinkingPackageList",
+        "dependencies": []
+      },
+      {
+        "path": ":app:generateCodegenSchemaFromJavaScript",
+        "dependencies": []
+      },
+      {
+        "path": ":app:generateCodegenArtifactsFromSchema",
+        "dependencies": [
+          ":app:generateCodegenSchemaFromJavaScript"
+        ]
+      },
+      {
+        "path": ":app:generateReactNativeEntryPoint",
+        "dependencies": []
+      },
+      {
+        "path": ":app:generateVeroryFirebaseClientResources",
+        "dependencies": []
+      },
+      {
+        "path": ":expo:generatePackagesList",
+        "dependencies": []
+      },
+      {
+        "path": ":expo:preBuild",
+        "dependencies": [
+          ":expo:generatePackagesList"
+        ]
+      },
+      {
+        "path": ":expo-constants:createExpoConfig",
+        "dependencies": []
+      },
+      {
+        "path": ":expo-constants:preBuild",
+        "dependencies": [
+          ":expo-constants:createExpoConfig"
+        ]
+      },
+      {
+        "path": ":expo-log-box:preBuild",
+        "dependencies": []
+      },
+      {
+        "path": ":expo-modules-core:preBuild",
+        "dependencies": []
+      },
+      {
+        "path": ":react-native-safe-area-context:generateCodegenSchemaFromJavaScript",
+        "dependencies": []
+      },
+      {
+        "path": ":react-native-safe-area-context:generateCodegenArtifactsFromSchema",
+        "dependencies": [
+          ":react-native-safe-area-context:generateCodegenSchemaFromJavaScript"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:preBuild",
+        "dependencies": [
+          ":react-native-safe-area-context:generateCodegenArtifactsFromSchema"
+        ]
+      },
+      {
+        "path": ":app:preBuild",
+        "dependencies": [
+          ":app:generateAutolinkingNewArchitectureFiles",
+          ":app:generateAutolinkingPackageList",
+          ":app:generateCodegenArtifactsFromSchema",
+          ":app:generateReactNativeEntryPoint",
+          ":app:generateVeroryFirebaseClientResources",
+          ":expo-constants:preBuild",
+          ":expo-log-box:preBuild",
+          ":expo-modules-core:preBuild",
+          ":expo:preBuild",
+          ":react-native-safe-area-context:preBuild"
+        ]
+      },
+      {
+        "path": ":app:preDebugBuild",
+        "dependencies": [
+          ":app:preBuild"
+        ]
+      },
+      {
+        "path": ":app:generateDebugResValues",
+        "dependencies": [
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:preDebugBuild",
+        "dependencies": [
+          ":expo:preBuild"
+        ]
+      },
+      {
+        "path": ":expo:generateDebugResValues",
+        "dependencies": [
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:generateDebugResources",
+        "dependencies": [
+          ":expo:generateDebugResValues",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:packageDebugResources",
+        "dependencies": [
+          ":expo:generateDebugResValues",
+          ":expo:generateDebugResources",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:preDebugBuild",
+        "dependencies": [
+          ":expo-constants:preBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:generateDebugResValues",
+        "dependencies": [
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:generateDebugResources",
+        "dependencies": [
+          ":expo-constants:generateDebugResValues",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:packageDebugResources",
+        "dependencies": [
+          ":expo-constants:generateDebugResValues",
+          ":expo-constants:generateDebugResources",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:preDebugBuild",
+        "dependencies": [
+          ":expo-log-box:preBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:generateDebugResValues",
+        "dependencies": [
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:generateDebugResources",
+        "dependencies": [
+          ":expo-log-box:generateDebugResValues",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:packageDebugResources",
+        "dependencies": [
+          ":expo-log-box:generateDebugResValues",
+          ":expo-log-box:generateDebugResources",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:preDebugBuild",
+        "dependencies": [
+          ":expo-modules-core:preBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:generateDebugResValues",
+        "dependencies": [
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:generateDebugResources",
+        "dependencies": [
+          ":expo-modules-core:generateDebugResValues",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:packageDebugResources",
+        "dependencies": [
+          ":expo-modules-core:generateDebugResValues",
+          ":expo-modules-core:generateDebugResources",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:preDebugBuild",
+        "dependencies": [
+          ":react-native-safe-area-context:preBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:generateDebugResValues",
+        "dependencies": [
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:generateDebugResources",
+        "dependencies": [
+          ":react-native-safe-area-context:generateDebugResValues",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:packageDebugResources",
+        "dependencies": [
+          ":react-native-safe-area-context:generateDebugResValues",
+          ":react-native-safe-area-context:generateDebugResources",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:mapDebugSourceSetPaths",
+        "dependencies": [
+          ":app:createBundleDebugJsAndAssets",
+          ":app:generateDebugResValues",
+          ":app:preDebugBuild",
+          ":expo-constants:packageDebugResources",
+          ":expo-log-box:packageDebugResources",
+          ":expo-modules-core:packageDebugResources",
+          ":expo:packageDebugResources",
+          ":react-native-safe-area-context:packageDebugResources"
+        ]
+      },
+      {
+        "path": ":app:generateDebugResources",
+        "dependencies": [
+          ":app:generateDebugResValues",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:mergeDebugResources",
+        "dependencies": [
+          ":app:createBundleDebugJsAndAssets",
+          ":app:generateDebugResValues",
+          ":app:generateDebugResources",
+          ":app:preDebugBuild",
+          ":expo-constants:packageDebugResources",
+          ":expo-log-box:packageDebugResources",
+          ":expo-modules-core:packageDebugResources",
+          ":expo:packageDebugResources",
+          ":react-native-safe-area-context:packageDebugResources"
+        ]
+      },
+      {
+        "path": ":app:createDebugCompatibleScreenManifests",
+        "dependencies": [
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:extractDeepLinksDebug",
+        "dependencies": [
+          ":app:createBundleDebugJsAndAssets",
+          ":app:generateDebugResValues",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:extractDeepLinksDebug",
+        "dependencies": [
+          ":expo:generateDebugResValues",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:processDebugManifest",
+        "dependencies": [
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:extractDeepLinksDebug",
+        "dependencies": [
+          ":expo-constants:generateDebugResValues",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:processDebugManifest",
+        "dependencies": [
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:extractDeepLinksDebug",
+        "dependencies": [
+          ":expo-log-box:generateDebugResValues",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:processDebugManifest",
+        "dependencies": [
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:extractDeepLinksDebug",
+        "dependencies": [
+          ":expo-modules-core:generateDebugResValues",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:processDebugManifest",
+        "dependencies": [
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:extractDeepLinksDebug",
+        "dependencies": [
+          ":react-native-safe-area-context:generateDebugResValues",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:processDebugManifest",
+        "dependencies": [
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:processDebugMainManifest",
+        "dependencies": [
+          ":app:extractDeepLinksDebug",
+          ":app:preDebugBuild",
+          ":expo-constants:extractDeepLinksDebug",
+          ":expo-constants:processDebugManifest",
+          ":expo-log-box:extractDeepLinksDebug",
+          ":expo-log-box:processDebugManifest",
+          ":expo-modules-core:extractDeepLinksDebug",
+          ":expo-modules-core:processDebugManifest",
+          ":expo:extractDeepLinksDebug",
+          ":expo:processDebugManifest",
+          ":react-native-safe-area-context:extractDeepLinksDebug",
+          ":react-native-safe-area-context:processDebugManifest"
+        ]
+      },
+      {
+        "path": ":app:expoDebugOverrideMaxSdkConflicts",
+        "dependencies": [
+          ":app:processDebugMainManifest"
+        ]
+      },
+      {
+        "path": ":app:processDebugManifest",
+        "dependencies": [
+          ":app:createDebugCompatibleScreenManifests",
+          ":app:expoDebugOverrideMaxSdkConflicts",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:processApplicationManifestDebugForBundle",
+        "dependencies": [
+          ":app:preDebugBuild",
+          ":app:processDebugManifest"
+        ]
+      },
+      {
+        "path": ":expo:writeDebugAarMetadata",
+        "dependencies": [
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:writeDebugAarMetadata",
+        "dependencies": [
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:writeDebugAarMetadata",
+        "dependencies": [
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:writeDebugAarMetadata",
+        "dependencies": [
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:writeDebugAarMetadata",
+        "dependencies": [
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:checkDebugAarMetadata",
+        "dependencies": [
+          ":app:preDebugBuild",
+          ":expo-constants:writeDebugAarMetadata",
+          ":expo-log-box:writeDebugAarMetadata",
+          ":expo-modules-core:writeDebugAarMetadata",
+          ":expo:writeDebugAarMetadata",
+          ":react-native-safe-area-context:writeDebugAarMetadata"
+        ]
+      },
+      {
+        "path": ":app:packageDebugResources",
+        "dependencies": [
+          ":app:createBundleDebugJsAndAssets",
+          ":app:generateDebugResValues",
+          ":app:generateDebugResources",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:parseDebugLocalResources",
+        "dependencies": [
+          ":app:packageDebugResources",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:processDebugManifestForPackage",
+        "dependencies": [
+          ":app:preDebugBuild",
+          ":app:processDebugManifest"
+        ]
+      },
+      {
+        "path": ":expo:compileDebugLibraryResources",
+        "dependencies": [
+          ":expo:packageDebugResources",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:parseDebugLocalResources",
+        "dependencies": [
+          ":expo:packageDebugResources",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:generateDebugRFile",
+        "dependencies": [
+          ":expo:parseDebugLocalResources",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:compileDebugLibraryResources",
+        "dependencies": [
+          ":expo-constants:packageDebugResources",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:parseDebugLocalResources",
+        "dependencies": [
+          ":expo-constants:packageDebugResources",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:generateDebugRFile",
+        "dependencies": [
+          ":expo-constants:parseDebugLocalResources",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:compileDebugLibraryResources",
+        "dependencies": [
+          ":expo-log-box:packageDebugResources",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:parseDebugLocalResources",
+        "dependencies": [
+          ":expo-log-box:packageDebugResources",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:generateDebugRFile",
+        "dependencies": [
+          ":expo-log-box:parseDebugLocalResources",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:compileDebugLibraryResources",
+        "dependencies": [
+          ":expo-modules-core:packageDebugResources",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:parseDebugLocalResources",
+        "dependencies": [
+          ":expo-modules-core:packageDebugResources",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:generateDebugRFile",
+        "dependencies": [
+          ":expo-modules-core:parseDebugLocalResources",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:compileDebugLibraryResources",
+        "dependencies": [
+          ":react-native-safe-area-context:packageDebugResources",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:parseDebugLocalResources",
+        "dependencies": [
+          ":react-native-safe-area-context:packageDebugResources",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:generateDebugRFile",
+        "dependencies": [
+          ":react-native-safe-area-context:parseDebugLocalResources",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:processDebugResources",
+        "dependencies": [
+          ":app:checkDebugAarMetadata",
+          ":app:mapDebugSourceSetPaths",
+          ":app:mergeDebugResources",
+          ":app:parseDebugLocalResources",
+          ":app:preDebugBuild",
+          ":app:processDebugManifest",
+          ":app:processDebugManifestForPackage",
+          ":expo-constants:compileDebugLibraryResources",
+          ":expo-constants:generateDebugRFile",
+          ":expo-log-box:compileDebugLibraryResources",
+          ":expo-log-box:generateDebugRFile",
+          ":expo-modules-core:compileDebugLibraryResources",
+          ":expo-modules-core:generateDebugRFile",
+          ":expo:compileDebugLibraryResources",
+          ":expo:generateDebugRFile",
+          ":react-native-safe-area-context:compileDebugLibraryResources",
+          ":react-native-safe-area-context:generateDebugRFile"
+        ]
+      },
+      {
+        "path": ":app:bundleDebugResources",
+        "dependencies": [
+          ":app:mapDebugSourceSetPaths",
+          ":app:mergeDebugResources",
+          ":app:preDebugBuild",
+          ":app:processApplicationManifestDebugForBundle",
+          ":app:processDebugResources",
+          ":expo-constants:compileDebugLibraryResources",
+          ":expo-log-box:compileDebugLibraryResources",
+          ":expo-modules-core:compileDebugLibraryResources",
+          ":expo:compileDebugLibraryResources",
+          ":react-native-safe-area-context:compileDebugLibraryResources"
+        ]
+      },
+      {
+        "path": ":app:mergeDebugShaders",
+        "dependencies": [
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:compileDebugShaders",
+        "dependencies": [
+          ":app:mergeDebugShaders",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:generateDebugAssets",
+        "dependencies": [
+          ":app:compileDebugShaders"
+        ]
+      },
+      {
+        "path": ":expo:mergeDebugShaders",
+        "dependencies": [
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:compileDebugShaders",
+        "dependencies": [
+          ":expo:mergeDebugShaders",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:generateDebugAssets",
+        "dependencies": [
+          ":expo:compileDebugShaders"
+        ]
+      },
+      {
+        "path": ":expo:mergeDebugAssets",
+        "dependencies": [
+          ":expo:compileDebugShaders",
+          ":expo:generateDebugAssets",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:mergeDebugShaders",
+        "dependencies": [
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:compileDebugShaders",
+        "dependencies": [
+          ":expo-constants:mergeDebugShaders",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:generateDebugAssets",
+        "dependencies": [
+          ":expo-constants:compileDebugShaders"
+        ]
+      },
+      {
+        "path": ":expo-constants:mergeDebugAssets",
+        "dependencies": [
+          ":expo-constants:compileDebugShaders",
+          ":expo-constants:generateDebugAssets",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:mergeDebugShaders",
+        "dependencies": [
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:compileDebugShaders",
+        "dependencies": [
+          ":expo-log-box:mergeDebugShaders",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:generateDebugAssets",
+        "dependencies": [
+          ":expo-log-box:compileDebugShaders"
+        ]
+      },
+      {
+        "path": ":expo-log-box:mergeDebugAssets",
+        "dependencies": [
+          ":expo-log-box:compileDebugShaders",
+          ":expo-log-box:generateDebugAssets",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:mergeDebugShaders",
+        "dependencies": [
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:compileDebugShaders",
+        "dependencies": [
+          ":expo-modules-core:mergeDebugShaders",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:generateDebugAssets",
+        "dependencies": [
+          ":expo-modules-core:compileDebugShaders"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:mergeDebugAssets",
+        "dependencies": [
+          ":expo-modules-core:compileDebugShaders",
+          ":expo-modules-core:generateDebugAssets",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:mergeDebugShaders",
+        "dependencies": [
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:compileDebugShaders",
+        "dependencies": [
+          ":react-native-safe-area-context:mergeDebugShaders",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:generateDebugAssets",
+        "dependencies": [
+          ":react-native-safe-area-context:compileDebugShaders"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:mergeDebugAssets",
+        "dependencies": [
+          ":react-native-safe-area-context:compileDebugShaders",
+          ":react-native-safe-area-context:generateDebugAssets",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:mergeDebugAssets",
+        "dependencies": [
+          ":app:compileDebugShaders",
+          ":app:createBundleDebugJsAndAssets",
+          ":app:generateDebugAssets",
+          ":app:preDebugBuild",
+          ":expo-constants:mergeDebugAssets",
+          ":expo-log-box:mergeDebugAssets",
+          ":expo-modules-core:mergeDebugAssets",
+          ":expo:mergeDebugAssets",
+          ":react-native-safe-area-context:mergeDebugAssets"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:checkKotlinGradlePluginConfigurationErrors",
+        "dependencies": []
+      },
+      {
+        "path": ":react-native-safe-area-context:generateDebugBuildConfig",
+        "dependencies": [
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:compileDebugKotlin",
+        "dependencies": [
+          ":react-native-safe-area-context:checkKotlinGradlePluginConfigurationErrors",
+          ":react-native-safe-area-context:generateDebugBuildConfig",
+          ":react-native-safe-area-context:generateDebugRFile"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:javaPreCompileDebug",
+        "dependencies": [
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:compileDebugJavaWithJavac",
+        "dependencies": [
+          ":react-native-safe-area-context:compileDebugKotlin",
+          ":react-native-safe-area-context:generateDebugBuildConfig",
+          ":react-native-safe-area-context:generateDebugRFile",
+          ":react-native-safe-area-context:javaPreCompileDebug",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:bundleLibRuntimeToJarDebug",
+        "dependencies": [
+          ":react-native-safe-area-context:compileDebugJavaWithJavac",
+          ":react-native-safe-area-context:compileDebugKotlin",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:checkKotlinGradlePluginConfigurationErrors",
+        "dependencies": []
+      },
+      {
+        "path": ":expo:generateDebugBuildConfig",
+        "dependencies": [
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:checkKotlinGradlePluginConfigurationErrors",
+        "dependencies": []
+      },
+      {
+        "path": ":expo-constants:generateDebugBuildConfig",
+        "dependencies": [
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:checkKotlinGradlePluginConfigurationErrors",
+        "dependencies": []
+      },
+      {
+        "path": ":expo-modules-core:generateDebugBuildConfig",
+        "dependencies": [
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:compileDebugKotlin",
+        "dependencies": [
+          ":expo-modules-core:checkKotlinGradlePluginConfigurationErrors",
+          ":expo-modules-core:generateDebugBuildConfig",
+          ":expo-modules-core:generateDebugRFile"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:javaPreCompileDebug",
+        "dependencies": [
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:compileDebugJavaWithJavac",
+        "dependencies": [
+          ":expo-modules-core:compileDebugKotlin",
+          ":expo-modules-core:generateDebugBuildConfig",
+          ":expo-modules-core:generateDebugRFile",
+          ":expo-modules-core:javaPreCompileDebug",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:bundleLibCompileToJarDebug",
+        "dependencies": [
+          ":expo-modules-core:compileDebugJavaWithJavac",
+          ":expo-modules-core:compileDebugKotlin",
+          ":expo-modules-core:generateDebugRFile",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:compileDebugKotlin",
+        "dependencies": [
+          ":expo-constants:checkKotlinGradlePluginConfigurationErrors",
+          ":expo-constants:generateDebugBuildConfig",
+          ":expo-constants:generateDebugRFile",
+          ":expo-modules-core:bundleLibCompileToJarDebug"
+        ]
+      },
+      {
+        "path": ":expo-constants:javaPreCompileDebug",
+        "dependencies": [
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:compileDebugJavaWithJavac",
+        "dependencies": [
+          ":expo-constants:compileDebugKotlin",
+          ":expo-constants:generateDebugBuildConfig",
+          ":expo-constants:generateDebugRFile",
+          ":expo-constants:javaPreCompileDebug",
+          ":expo-constants:preDebugBuild",
+          ":expo-modules-core:bundleLibCompileToJarDebug"
+        ]
+      },
+      {
+        "path": ":expo-constants:bundleLibCompileToJarDebug",
+        "dependencies": [
+          ":expo-constants:compileDebugJavaWithJavac",
+          ":expo-constants:compileDebugKotlin",
+          ":expo-constants:generateDebugRFile",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:checkKotlinGradlePluginConfigurationErrors",
+        "dependencies": []
+      },
+      {
+        "path": ":expo-log-box:generateDebugBuildConfig",
+        "dependencies": [
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:compileDebugKotlin",
+        "dependencies": [
+          ":expo-log-box:checkKotlinGradlePluginConfigurationErrors",
+          ":expo-log-box:generateDebugBuildConfig",
+          ":expo-log-box:generateDebugRFile",
+          ":expo-modules-core:bundleLibCompileToJarDebug"
+        ]
+      },
+      {
+        "path": ":expo-log-box:javaPreCompileDebug",
+        "dependencies": [
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:compileDebugJavaWithJavac",
+        "dependencies": [
+          ":expo-log-box:compileDebugKotlin",
+          ":expo-log-box:generateDebugBuildConfig",
+          ":expo-log-box:generateDebugRFile",
+          ":expo-log-box:javaPreCompileDebug",
+          ":expo-log-box:preDebugBuild",
+          ":expo-modules-core:bundleLibCompileToJarDebug"
+        ]
+      },
+      {
+        "path": ":expo-log-box:bundleLibCompileToJarDebug",
+        "dependencies": [
+          ":expo-log-box:compileDebugJavaWithJavac",
+          ":expo-log-box:compileDebugKotlin",
+          ":expo-log-box:generateDebugRFile",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:compileDebugKotlin",
+        "dependencies": [
+          ":expo-constants:bundleLibCompileToJarDebug",
+          ":expo-log-box:bundleLibCompileToJarDebug",
+          ":expo-modules-core:bundleLibCompileToJarDebug",
+          ":expo:checkKotlinGradlePluginConfigurationErrors",
+          ":expo:generateDebugBuildConfig",
+          ":expo:generateDebugRFile"
+        ]
+      },
+      {
+        "path": ":expo:javaPreCompileDebug",
+        "dependencies": [
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:compileDebugJavaWithJavac",
+        "dependencies": [
+          ":expo-constants:bundleLibCompileToJarDebug",
+          ":expo-log-box:bundleLibCompileToJarDebug",
+          ":expo-modules-core:bundleLibCompileToJarDebug",
+          ":expo:compileDebugKotlin",
+          ":expo:generateDebugBuildConfig",
+          ":expo:generateDebugRFile",
+          ":expo:javaPreCompileDebug",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:bundleLibRuntimeToJarDebug",
+        "dependencies": [
+          ":expo:compileDebugJavaWithJavac",
+          ":expo:compileDebugKotlin",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:bundleLibRuntimeToJarDebug",
+        "dependencies": [
+          ":expo-log-box:compileDebugJavaWithJavac",
+          ":expo-log-box:compileDebugKotlin",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:bundleLibRuntimeToJarDebug",
+        "dependencies": [
+          ":expo-modules-core:compileDebugJavaWithJavac",
+          ":expo-modules-core:compileDebugKotlin",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:bundleLibRuntimeToJarDebug",
+        "dependencies": [
+          ":expo-constants:compileDebugJavaWithJavac",
+          ":expo-constants:compileDebugKotlin",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:desugarDebugFileDependencies",
+        "dependencies": [
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:checkKotlinGradlePluginConfigurationErrors",
+        "dependencies": []
+      },
+      {
+        "path": ":app:generateDebugBuildConfig",
+        "dependencies": [
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:bundleLibCompileToJarDebug",
+        "dependencies": [
+          ":expo:compileDebugJavaWithJavac",
+          ":expo:compileDebugKotlin",
+          ":expo:generateDebugRFile",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:bundleLibCompileToJarDebug",
+        "dependencies": [
+          ":react-native-safe-area-context:compileDebugJavaWithJavac",
+          ":react-native-safe-area-context:compileDebugKotlin",
+          ":react-native-safe-area-context:generateDebugRFile",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:compileDebugKotlin",
+        "dependencies": [
+          ":app:checkKotlinGradlePluginConfigurationErrors",
+          ":app:generateDebugBuildConfig",
+          ":app:processDebugResources",
+          ":expo-constants:bundleLibCompileToJarDebug",
+          ":expo-log-box:bundleLibCompileToJarDebug",
+          ":expo-modules-core:bundleLibCompileToJarDebug",
+          ":expo:bundleLibCompileToJarDebug",
+          ":react-native-safe-area-context:bundleLibCompileToJarDebug"
+        ]
+      },
+      {
+        "path": ":app:javaPreCompileDebug",
+        "dependencies": [
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:compileDebugJavaWithJavac",
+        "dependencies": [
+          ":app:compileDebugKotlin",
+          ":app:generateDebugBuildConfig",
+          ":app:javaPreCompileDebug",
+          ":app:preDebugBuild",
+          ":app:processDebugResources",
+          ":expo-constants:bundleLibCompileToJarDebug",
+          ":expo-log-box:bundleLibCompileToJarDebug",
+          ":expo-modules-core:bundleLibCompileToJarDebug",
+          ":expo:bundleLibCompileToJarDebug",
+          ":react-native-safe-area-context:bundleLibCompileToJarDebug"
+        ]
+      },
+      {
+        "path": ":app:dexBuilderDebug",
+        "dependencies": [
+          ":app:compileDebugJavaWithJavac",
+          ":app:compileDebugKotlin",
+          ":app:preDebugBuild",
+          ":app:processDebugResources"
+        ]
+      },
+      {
+        "path": ":app:mergeDebugGlobalSynthetics",
+        "dependencies": [
+          ":app:desugarDebugFileDependencies",
+          ":app:dexBuilderDebug",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:processDebugJavaRes",
+        "dependencies": [
+          ":app:compileDebugKotlin",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:processDebugJavaRes",
+        "dependencies": [
+          ":expo:compileDebugKotlin",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:processDebugJavaRes",
+        "dependencies": [
+          ":expo-constants:compileDebugKotlin",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:processDebugJavaRes",
+        "dependencies": [
+          ":expo-log-box:compileDebugKotlin",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:processDebugJavaRes",
+        "dependencies": [
+          ":expo-modules-core:compileDebugKotlin",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:processDebugJavaRes",
+        "dependencies": [
+          ":react-native-safe-area-context:compileDebugKotlin",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:mergeDebugJavaResource",
+        "dependencies": [
+          ":app:preDebugBuild",
+          ":app:processDebugJavaRes",
+          ":expo-constants:processDebugJavaRes",
+          ":expo-log-box:processDebugJavaRes",
+          ":expo-modules-core:processDebugJavaRes",
+          ":expo:processDebugJavaRes",
+          ":react-native-safe-area-context:processDebugJavaRes"
+        ]
+      },
+      {
+        "path": ":app:checkDebugDuplicateClasses",
+        "dependencies": [
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:mergeExtDexDebug",
+        "dependencies": [
+          ":app:checkDebugDuplicateClasses",
+          ":app:desugarDebugFileDependencies",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:bundleLibRuntimeToDirDebug",
+        "dependencies": [
+          ":react-native-safe-area-context:compileDebugJavaWithJavac",
+          ":react-native-safe-area-context:compileDebugKotlin",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:bundleLibRuntimeToDirDebug",
+        "dependencies": [
+          ":expo:compileDebugJavaWithJavac",
+          ":expo:compileDebugKotlin",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:bundleLibRuntimeToDirDebug",
+        "dependencies": [
+          ":expo-log-box:compileDebugJavaWithJavac",
+          ":expo-log-box:compileDebugKotlin",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:bundleLibRuntimeToDirDebug",
+        "dependencies": [
+          ":expo-modules-core:compileDebugJavaWithJavac",
+          ":expo-modules-core:compileDebugKotlin",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:bundleLibRuntimeToDirDebug",
+        "dependencies": [
+          ":expo-constants:compileDebugJavaWithJavac",
+          ":expo-constants:compileDebugKotlin",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:mergeLibDexDebug",
+        "dependencies": [
+          ":app:checkDebugDuplicateClasses",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:mergeProjectDexDebug",
+        "dependencies": [
+          ":app:checkDebugDuplicateClasses",
+          ":app:dexBuilderDebug",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:preDevLocalBuild",
+        "dependencies": [
+          ":app:preBuild"
+        ]
+      },
+      {
+        "path": ":app:configureCMakeDebug[arm64-v8a]",
+        "dependencies": [
+          ":app:preDevLocalBuild"
+        ]
+      },
+      {
+        "path": ":app:buildCMakeDebug[arm64-v8a]",
+        "dependencies": [
+          ":app:configureCMakeDebug[arm64-v8a]"
+        ]
+      },
+      {
+        "path": ":app:mergeDebugJniLibFolders",
+        "dependencies": [
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:mergeDebugJniLibFolders",
+        "dependencies": [
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:mergeDebugNativeLibs",
+        "dependencies": [
+          ":expo:mergeDebugJniLibFolders",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo:copyDebugJniLibsProjectOnly",
+        "dependencies": [
+          ":expo:mergeDebugNativeLibs",
+          ":expo:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:mergeDebugJniLibFolders",
+        "dependencies": [
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:mergeDebugNativeLibs",
+        "dependencies": [
+          ":expo-constants:mergeDebugJniLibFolders",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-constants:copyDebugJniLibsProjectOnly",
+        "dependencies": [
+          ":expo-constants:mergeDebugNativeLibs",
+          ":expo-constants:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:mergeDebugJniLibFolders",
+        "dependencies": [
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:mergeDebugNativeLibs",
+        "dependencies": [
+          ":expo-log-box:mergeDebugJniLibFolders",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-log-box:copyDebugJniLibsProjectOnly",
+        "dependencies": [
+          ":expo-log-box:mergeDebugNativeLibs",
+          ":expo-log-box:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:configureCMakeDebug[arm64-v8a]",
+        "dependencies": [
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:buildCMakeDebug[arm64-v8a]",
+        "dependencies": [
+          ":expo-modules-core:configureCMakeDebug[arm64-v8a]"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:mergeDebugJniLibFolders",
+        "dependencies": [
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:mergeDebugNativeLibs",
+        "dependencies": [
+          ":expo-modules-core:buildCMakeDebug[arm64-v8a]",
+          ":expo-modules-core:mergeDebugJniLibFolders",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":expo-modules-core:copyDebugJniLibsProjectOnly",
+        "dependencies": [
+          ":expo-modules-core:mergeDebugNativeLibs",
+          ":expo-modules-core:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:mergeDebugJniLibFolders",
+        "dependencies": [
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:mergeDebugNativeLibs",
+        "dependencies": [
+          ":react-native-safe-area-context:mergeDebugJniLibFolders",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":react-native-safe-area-context:copyDebugJniLibsProjectOnly",
+        "dependencies": [
+          ":react-native-safe-area-context:mergeDebugNativeLibs",
+          ":react-native-safe-area-context:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:mergeDebugNativeLibs",
+        "dependencies": [
+          ":app:buildCMakeDebug[arm64-v8a]",
+          ":app:mergeDebugJniLibFolders",
+          ":app:preDebugBuild",
+          ":expo-constants:copyDebugJniLibsProjectOnly",
+          ":expo-log-box:copyDebugJniLibsProjectOnly",
+          ":expo-modules-core:copyDebugJniLibsProjectOnly",
+          ":expo:copyDebugJniLibsProjectOnly",
+          ":react-native-safe-area-context:copyDebugJniLibsProjectOnly"
+        ]
+      },
+      {
+        "path": ":app:stripDebugDebugSymbols",
+        "dependencies": [
+          ":app:mergeDebugNativeLibs",
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:writeDebugAppMetadata",
+        "dependencies": [
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:buildDebugPreBundle",
+        "dependencies": [
+          ":app:bundleDebugResources",
+          ":app:mergeDebugAssets",
+          ":app:mergeDebugGlobalSynthetics",
+          ":app:mergeDebugJavaResource",
+          ":app:mergeExtDexDebug",
+          ":app:mergeLibDexDebug",
+          ":app:mergeProjectDexDebug",
+          ":app:preDebugBuild",
+          ":app:stripDebugDebugSymbols",
+          ":app:writeDebugAppMetadata"
+        ]
+      },
+      {
+        "path": ":app:parseDebugIntegrityConfig",
+        "dependencies": [
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:packageDebugBundle",
+        "dependencies": [
+          ":app:buildDebugPreBundle",
+          ":app:parseDebugIntegrityConfig",
+          ":app:preDebugBuild",
+          ":app:writeDebugAppMetadata"
+        ]
+      },
+      {
+        "path": ":app:validateSigningDebug",
+        "dependencies": [
+          ":app:preDebugBuild"
+        ]
+      },
+      {
+        "path": ":app:signDebugBundle",
+        "dependencies": [
+          ":app:packageDebugBundle",
+          ":app:preDebugBuild",
+          ":app:validateSigningDebug"
+        ]
+      },
+      {
+        "path": ":app:produceDebugBundleIdeListingFile",
+        "dependencies": [
+          ":app:preDebugBuild",
+          ":app:signDebugBundle"
+        ]
+      },
+      {
+        "path": ":app:createDebugBundleListingFileRedirect",
+        "dependencies": [
+          ":app:produceDebugBundleIdeListingFile"
+        ]
+      },
+      {
+        "path": ":app:bundleDebug",
+        "dependencies": [
+          ":app:signDebugBundle"
+        ]
+      }
+    ]
+  },
+  "guardException": "Exact single bundleDebug request; only preDevLocalBuild among devLocal tasks; no release; original sensitive property guards retained",
+  "tests": {
+    "uniqueFiles": 4,
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0,
+    "groovyConditions": 36,
+    "groovyConditionsIncludedInOneJestTest": true,
+    "selected": [
+      {
+        "file": "tests/accounts/localDevelopment.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/accounts/localDevelopment.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-018-debug-aab-01\\regression\\jest-cache-1",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-018-debug-aab-01\\regression\\run-002.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "51cd62ddb68e28ef36877512052ebcced0d94e666f2406cc25bf841093d6c436",
+        "log": "artifacts/task-018-debug-aab-01/regression/run-002.log",
+        "logSha256": "61f1e84a3d153d4134ea87127e277622a73360b8001a8f14a1d0cb9debcce679",
+        "json": "artifacts/task-018-debug-aab-01/regression/run-002.json",
+        "jsonSha256": "002024f87fcf204e91c32131b0374485a5921fab2fe67d4b52919c16e2c8f962",
+        "passed": 6,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/internalPlayBuildWrapper.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-018-debug-aab-01\\regression\\jest-cache-2",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-018-debug-aab-01\\regression\\run-003.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+        "log": "artifacts/task-018-debug-aab-01/regression/run-003.log",
+        "logSha256": "76aa69443e0026ae60ed2336b0b9437d79462c5caf245a8a066a7f7bb05800c4",
+        "json": "artifacts/task-018-debug-aab-01/regression/run-003.json",
+        "jsonSha256": "261362b18678d16e48429a64df8fd912ea0a7fd78c441d792afb53b15ce8f838",
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidSigning.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidSigning.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-018-debug-aab-01\\regression\\jest-cache-3",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-018-debug-aab-01\\regression\\run-004.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "eddbb9ba64cc006e6532b2474c450a4581648d3528defbf5c9c49c5dcd66856d",
+        "log": "artifacts/task-018-debug-aab-01/regression/run-004.log",
+        "logSha256": "9b53cf90bb5bc358ca8919518786c56c9bf592b7fee8cf4f84d29cea1a8c27c0",
+        "json": "artifacts/task-018-debug-aab-01/regression/run-004.json",
+        "jsonSha256": "533907826fe2689a602ad5d58d7f0e900acb087acd2e5f6584d472213dffff01",
+        "passed": 10,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/debugBundleGraphPolicy.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/debugBundleGraphPolicy.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-018-debug-aab-01\\guard-final\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-018-debug-aab-01\\guard-final\\run-001.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "0accc4249e134fd39f3e4250dbe772cc97b4eee6524bfe4bdefdafeabd57248d",
+        "log": "artifacts/task-018-debug-aab-01/guard-final/run-001.log",
+        "logSha256": "1445aa8a73622eac063a903a844029335b45ee8b15f0214f6984d55f0bd9b374",
+        "json": "artifacts/task-018-debug-aab-01/guard-final/run-001.json",
+        "jsonSha256": "8da78f6df8715763d193f70a038a9a03495bca58bf4a78b92e12b69332e42bc1",
+        "passed": 1,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      }
+    ]
+  },
+  "sourceBefore": {
+    "app.json": {
+      "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+      "mtime": 1793374427955.6487
+    },
+    "package.json": {
+      "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+      "mtime": 1792906984918.2644
+    },
+    "package-lock.json": {
+      "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "mtime": 1792906850019.2852
+    },
+    "android/settings.gradle": {
+      "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "mtime": 1789693671326.1394
+    },
+    "android/app/build.gradle": {
+      "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+      "mtime": 1793374428542.951
+    },
+    "android/gradle/wrapper/gradle-wrapper.properties": {
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+      "mtime": 1789693668137.9253
+    },
+    "scripts/buildAndroidPlayBundle.ps1": {
+      "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+      "mtime": 1793422394170.0493
+    },
+    "android/app/local-fast-development.gradle": {
+      "sha256": "ddedaff5969be7df14249bc08baa9ba25158064ba2c5e274ae87ddf9b39f1c13",
+      "mtime": 1793502135277.9746
+    }
+  },
+  "sourceAfter": {
+    "app.json": {
+      "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+      "mtime": 1793374427955.6487
+    },
+    "package.json": {
+      "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+      "mtime": 1792906984918.2644
+    },
+    "package-lock.json": {
+      "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "mtime": 1792906850019.2852
+    },
+    "android/settings.gradle": {
+      "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "mtime": 1789693671326.1394
+    },
+    "android/app/build.gradle": {
+      "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+      "mtime": 1793374428542.951
+    },
+    "android/gradle/wrapper/gradle-wrapper.properties": {
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+      "mtime": 1789693668137.9253
+    },
+    "scripts/buildAndroidPlayBundle.ps1": {
+      "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+      "mtime": 1793422394170.0493
+    },
+    "android/app/local-fast-development.gradle": {
+      "sha256": "ddedaff5969be7df14249bc08baa9ba25158064ba2c5e274ae87ddf9b39f1c13",
+      "mtime": 1793502135277.9746
+    }
+  },
+  "selectedSourceHashAndMtimePreserved": true,
+  "oldApk": {
+    "before": {
+      "sha256": "c64b55bb24f6d76fbb0a59b0d3ab2a7b6c1622bd15295b3ce575747c6a543044",
+      "bytes": 56415059,
+      "mtime": "2026-11-01T02:20:52.4911862Z"
+    },
+    "afterDiagnosis": {
+      "sha256": "c64b55bb24f6d76fbb0a59b0d3ab2a7b6c1622bd15295b3ce575747c6a543044",
+      "bytes": 56415059,
+      "mtime": "2026-11-01T02:20:52.4911862Z"
+    },
+    "final": {
+      "sha256": "c64b55bb24f6d76fbb0a59b0d3ab2a7b6c1622bd15295b3ce575747c6a543044",
+      "bytes": 56415059,
+      "mtimeUtc": "2026-11-01T02:20:52.491Z"
+    },
+    "originalRawLogsUnchanged": true,
+    "limitation": "Gradle dry-run rewrote old generated problems-report.html and touched caches. Full old-root before/after inventory not captured; APK preservation only is proved."
+  },
+  "artifact": {
+    "path": "android/app/build/outputs/bundle/debug/app-debug.aab",
+    "bytes": 28239394,
+    "sha256": "39e43b5c4d7bab84bc200482a026902d0ea52362c5bbdc457619b2363ba0e15a",
+    "verification": {
+      "aabBytes": 28239394,
+      "sha256": "39e43b5c4d7bab84bc200482a026902d0ea52362c5bbdc457619b2363ba0e15a",
+      "jarVerification": "PASS",
+      "signingType": "DISPOSABLE_DEBUG",
+      "jsBundleBytes": 2999456,
+      "jsHeaderHex": "c61fbc03c103191f",
+      "hermesMagicMatches": true,
+      "nativeLibraries": [
+        "base/lib/arm64-v8a/libappmodules.so",
+        "base/lib/arm64-v8a/libc++_shared.so",
+        "base/lib/arm64-v8a/libdatastore_shared_counter.so",
+        "base/lib/arm64-v8a/libexpo-modules-core.so",
+        "base/lib/arm64-v8a/libexpo-sqlite.so",
+        "base/lib/arm64-v8a/libfbjni.so",
+        "base/lib/arm64-v8a/libgifimage.so",
+        "base/lib/arm64-v8a/libhermestooling.so",
+        "base/lib/arm64-v8a/libhermesvm.so",
+        "base/lib/arm64-v8a/libimagepipeline.so",
+        "base/lib/arm64-v8a/libjsi.so",
+        "base/lib/arm64-v8a/libnative-filters.so",
+        "base/lib/arm64-v8a/libnative-imagetranscoder.so",
+        "base/lib/arm64-v8a/libreact_codegen_safeareacontext.so",
+        "base/lib/arm64-v8a/libreactnative.so",
+        "base/lib/arm64-v8a/libstatic-webp.so",
+        "base/lib/arm64-v8a/libzstd-kmp.so"
+      ],
+      "protoManifestPresent": true,
+      "artifactManifestDecoded": "VERIFIED_BY_BUNDLETOOL",
+      "SIGNED_PLAY_AAB": false
+    },
+    "binaryManifest": {
+      "tool": "Declared Gradle dependency bundletool 1.18.1 CLI",
+      "binaryManifestDecoded": true,
+      "applicationId": "com.justspeak.app",
+      "versionName": "1.1.9",
+      "versionCode": "88",
+      "debuggable": "true",
+      "manifestSha256": "ea4c8788827ddc00d0cf99d8b83c3d144631574e0e18868a1475fe7caf945983",
+      "toolJarSha256": "a73341a7945abcb0e6b8971c7b1b2801bd765006447ca0d2437a4260d572ceac"
+    }
+  },
+  "preparation": {
+    "sha": "e091cb37019d3e8c5d5eed670aff44e1c74cbd28",
+    "root": "C:\\opbuild\\myopic-e091cb37",
+    "sourceFiles": 472,
+    "sourceBytes": 6619476,
+    "dependencies": {
+      "files": 28943,
+      "bytes": 485829337,
+      "excluded": {
+        "MUTABLE_CACHE": 10,
+        "NATIVE_GENERATED": 14,
+        "EXCLUDED_SENSITIVE_OR_NONBUILD": 2
+      },
+      "links": 0
+    },
+    "totalInputBytes": 492448813,
+    "sourcePreserved": true,
+    "freeBytesAfter": 36387581952,
+    "completedUtc": "2026-11-01T03:07:43.249Z"
+  },
+  "publicMavenCompletion": {
+    "reason": "Public publication directory expo.modules.sqlite was misclassified by database suffix filter. Exact package-declared distribution copied; no source/config changes.",
+    "files": [
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar",
+        "bytes": 11551,
+        "sha256": "b8f668275e3ec93cff367011da2b3ae7bd83f43a690ce56473395ba6284c8b7c"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.md5",
+        "bytes": 32,
+        "sha256": "192afeadde2a8e55099c0b9877adf60baced402d81eb07d39c75a1b732ef045f"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.sha1",
+        "bytes": 40,
+        "sha256": "a5608ce06ecec62b6127358b64b1c6959f0878562b1447cdd31c056298c49386"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.sha256",
+        "bytes": 64,
+        "sha256": "460b3b8e4951182a174aa61d413fe493e597346916181a1a6603e155bcccedad"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.sha512",
+        "bytes": 128,
+        "sha256": "518237c2ff9da530cf90758f7cf1b8c918431854762771c4e890f8ac37fb763c"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar",
+        "bytes": 3823160,
+        "sha256": "df1da5f5381b01deb84c69e946436e98f69fb7a3c3f55c03b01e88061fd88e4d"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.md5",
+        "bytes": 32,
+        "sha256": "9388c71dd1eaf8c85e35563f3803becda71ce4ce997bc74e58f306ed70cfd365"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.sha1",
+        "bytes": 40,
+        "sha256": "45d43c6fea69849dbff88e6e0028b22a4ef7795ca075be1818abfda8fafd572a"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.sha256",
+        "bytes": 64,
+        "sha256": "7a95f83154177e0c1a2f605b228127e9f3f51e9b27b73606bea63e68d1273934"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.sha512",
+        "bytes": 128,
+        "sha256": "b59cca6eef5d832e99b296b45c698cac810828cfc498ddbb6e3156bf85948874"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module",
+        "bytes": 3282,
+        "sha256": "ee3f075f3c6a0fd48956f50476ba6b9b2c53dfe35b19cce7f8e1976a1edb57a7"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.md5",
+        "bytes": 32,
+        "sha256": "4109bc4f5891c04aaefecfa4a2ec3c23bae1ce530b53830c3351419289ef7ee5"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.sha1",
+        "bytes": 40,
+        "sha256": "b52215721db989468b441eb1647bde2392c26cec114c32e9ca48c523342c13fb"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.sha256",
+        "bytes": 64,
+        "sha256": "52a83eedfaa6a8c96ad565373fe59952d42c9588154d4662f96287f4027ddb01"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.sha512",
+        "bytes": 128,
+        "sha256": "4ab818563711b56b78c4dc60755781527af82561d2820d743eff61ca4fe26f9c"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom",
+        "bytes": 2214,
+        "sha256": "3af19f382afed8dd75aec53c44bf8e83edc810d919cb7603b9c70e055314bf85"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.md5",
+        "bytes": 32,
+        "sha256": "73df099ccc263149b7c32fe452b4f1b31a3c431456939536dc392145707f32ba"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.sha1",
+        "bytes": 40,
+        "sha256": "e895985205fd1507514f976f931880e6c5f491020431f89f285f7ee6ea23da8a"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.sha256",
+        "bytes": 64,
+        "sha256": "3ce79276371ba6a2084d499496e0229f78d4639f35f3d29c8f9eb54044541831"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.sha512",
+        "bytes": 128,
+        "sha256": "723ceefa500e1878e6309462c0346480eae1bdbe9dc9c2d51d20df8b7e831ff9"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml",
+        "bytes": 346,
+        "sha256": "72bc2d458f5ca000bc7e23bc0e303d45be74b3aa47ad0dcd01d929d54776fee3"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.md5",
+        "bytes": 32,
+        "sha256": "a7b8a55370857e24912bc0ad083a76571a81e4cfbda8af4e47ce1e482ba8084c"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.sha1",
+        "bytes": 40,
+        "sha256": "2895833f63e17ca6027ae7b2dfbe0e6b8d54e215f5a9f147d59ff8caf34c1666"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.sha256",
+        "bytes": 64,
+        "sha256": "aab8cc694976490801249d6cf85dbd47461366b72dafe8899c7abc690a3266fe"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.sha512",
+        "bytes": 128,
+        "sha256": "03ee009b145aa3a27a0327f1d41daeadcfd61e3d10ec02ac88c9958cf6aad143"
+      }
+    ]
+  },
+  "staticChecks": {
+    "checks": [
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-018-debug-aab-01/static-final/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-018-debug-aab-01/static-final/workspace.log",
+        "sha256": "44fd9c8b9cba8efb2ae29b62c4f5526fc52233f47423644de90a699d95307547"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "storage": {
+    "candidateBytes": 5600970079,
+    "freeBytes": 31447908352
+  },
+  "oldApkFinalExact": {
+    "sha256": "c64b55bb24f6d76fbb0a59b0d3ab2a7b6c1622bd15295b3ce575747c6a543044",
+    "bytes": 56415059,
+    "mtime": "2026-11-01T02:20:52.4911862Z"
+  },
+  "limitations": [
+    "First native invocation accidentally retained --offline and failed bootstrap; a single environment-only online retry used the same frozen source/root/key.",
+    "No signing/Firebase/Play release policy changes. Existing APK not rebuilt; generated HTML side effect disclosed.",
+    "Public module copies and standard loaders, not tarball attestation or OS sandbox. No SDK/npm install/device/production/payment/AI calls.",
+    "No new APK/device behavior validation. Debug AAB never a Play upload release."
+  ],
+  "SIGNED_PLAY_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false,
+  "groovyProbe": {
+    "scope": "Production Groovy closure with synthetic binding",
+    "cases": [
+      {
+        "name": "pure qualified debug bundle shared CMake prebuild",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {},
+        "expected": "ALLOW"
+      },
+      {
+        "name": "pure unqualified debug bundle",
+        "requested": [
+          "bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {},
+        "expected": "ALLOW"
+      },
+      {
+        "name": "ordinary dev APK",
+        "requested": [
+          ":app:assembleDevLocal"
+        ],
+        "tasks": [
+          "preDevLocalBuild",
+          "packageDevLocal",
+          "assembleDevLocal"
+        ],
+        "properties": {},
+        "expected": "ALLOW"
+      },
+      {
+        "name": "normal debug without shared edge",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preDebugBuild",
+          "bundleDebug"
+        ],
+        "properties": {},
+        "expected": "ALLOW"
+      },
+      {
+        "name": "explicit mixed lifecycle",
+        "requested": [
+          ":app:assembleDevLocal",
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug",
+          "assembleDevLocal"
+        ],
+        "properties": {},
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "mixed request even minimal graph",
+        "requested": [
+          ":app:assembleDevLocal",
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {},
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "devLocal bundle",
+        "requested": [
+          ":app:bundleDevLocal"
+        ],
+        "tasks": [
+          "preDevLocalBuild",
+          "bundleDevLocal"
+        ],
+        "properties": {},
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "real devLocal packaging in debug graph",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug",
+          "packageDevLocal"
+        ],
+        "properties": {},
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "unobserved devLocal task",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug",
+          "compileDevLocalJavaWithJavac"
+        ],
+        "properties": {},
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "release mixed",
+        "requested": [
+          ":app:assembleDevLocal",
+          ":app:bundleRelease"
+        ],
+        "tasks": [
+          "preDevLocalBuild",
+          "bundleRelease"
+        ],
+        "properties": {},
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "internal Play mixed",
+        "requested": [
+          ":app:bundleInternalPlayRelease"
+        ],
+        "tasks": [
+          "preDevLocalBuild",
+          "bundleInternalPlayRelease"
+        ],
+        "properties": {},
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "release sneaks into pure request",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug",
+          "packageInternalPlayRelease"
+        ],
+        "properties": {},
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "abbreviated task cannot use exception",
+        "requested": [
+          ":app:bD"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {},
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "multiple requests cannot use exception",
+        "requested": [
+          ":app:bundleDebug",
+          ":app:tasks"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {},
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryDevelopmentAccountAuth",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryDevelopmentAccountAuth": "true"
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryDevelopmentAccountAuth",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryDevelopmentAccountAuth": ""
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryDevelopmentAccountCanary",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryDevelopmentAccountCanary": "true"
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryDevelopmentAccountCanary",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryDevelopmentAccountCanary": ""
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayAccountCanary",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayAccountCanary": "true"
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayAccountCanary",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayAccountCanary": ""
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryLocalLearningTransferPreview",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryLocalLearningTransferPreview": "true"
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryLocalLearningTransferPreview",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryLocalLearningTransferPreview": ""
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayTransferWorkspace",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayTransferWorkspace": "true"
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayTransferWorkspace",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayTransferWorkspace": ""
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryLocalLearningMetadataPreview",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryLocalLearningMetadataPreview": "true"
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryLocalLearningMetadataPreview",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryLocalLearningMetadataPreview": ""
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayAccountBilling",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayAccountBilling": "true"
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayAccountBilling",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayAccountBilling": ""
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayAccountAiVerification",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayAccountAiVerification": "true"
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayAccountAiVerification",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayAccountAiVerification": ""
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayAccountVerificationClient",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayAccountVerificationClient": "true"
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayAccountVerificationClient",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayAccountVerificationClient": ""
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayUnsignedPreview",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayUnsignedPreview": "true"
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayUnsignedPreview",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayUnsignedPreview": ""
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "Firebase supplied",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryFirebaseConfigFile": "SYNTHETIC_ONLY"
+        },
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "explicit false flags",
+        "requested": [
+          ":app:bundleDebug"
+        ],
+        "tasks": [
+          "preBuild",
+          "preDevLocalBuild",
+          "configureCMakeDebug[arm64-v8a]",
+          "createBundleDebugJsAndAssets",
+          "bundleDebug"
+        ],
+        "properties": {
+          "veroryInternalPlayAccountBilling": "false"
+        },
+        "expected": "ALLOW"
+      }
+    ],
+    "results": [
+      {
+        "name": "pure qualified debug bundle shared CMake prebuild",
+        "expected": "ALLOW",
+        "result": "ALLOW"
+      },
+      {
+        "name": "pure unqualified debug bundle",
+        "expected": "ALLOW",
+        "result": "ALLOW"
+      },
+      {
+        "name": "ordinary dev APK",
+        "expected": "ALLOW",
+        "result": "ALLOW"
+      },
+      {
+        "name": "normal debug without shared edge",
+        "expected": "ALLOW",
+        "result": "ALLOW"
+      },
+      {
+        "name": "explicit mixed lifecycle",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "mixed request even minimal graph",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "devLocal bundle",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "real devLocal packaging in debug graph",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "unobserved devLocal task",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "release mixed",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "internal Play mixed",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "release sneaks into pure request",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "abbreviated task cannot use exception",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "multiple requests cannot use exception",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryDevelopmentAccountAuth",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryDevelopmentAccountAuth",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryDevelopmentAccountCanary",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryDevelopmentAccountCanary",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayAccountCanary",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayAccountCanary",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryLocalLearningTransferPreview",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryLocalLearningTransferPreview",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayTransferWorkspace",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayTransferWorkspace",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryLocalLearningMetadataPreview",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryLocalLearningMetadataPreview",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayAccountBilling",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayAccountBilling",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayAccountAiVerification",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayAccountAiVerification",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayAccountVerificationClient",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayAccountVerificationClient",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "enabled veroryInternalPlayUnsignedPreview",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "invalid veroryInternalPlayUnsignedPreview",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "Firebase supplied",
+        "expected": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+        "result": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK"
+      },
+      {
+        "name": "explicit false flags",
+        "expected": "ALLOW",
+        "result": "ALLOW"
+      }
+    ],
+    "caseSha256": "cd0abee64269acc36de1ca11b40f6bf5ade9f0e4cb644e6f4b56175b49e0ef19",
+    "resultSha256": "691586143cbaac4fc5c8ef348d1271b1d09d11fa6e0e02debaee2ac02b2f2b44",
+    "scriptSha256": "7d4c760bb2531d73cd934c1abf8c90ba7567b1cf18cde65b35452cc4e31efa3c"
+  },
+  "localHelperHashes": [
+    {
+      "path": "artifacts/task-018-debug-aab-01/graph.init.gradle",
+      "sha256": "0fcd3c7a338b5295229a0a0287cd7f4a7c0ce4ec5471345ffbc851e8774137dc"
+    },
+    {
+      "path": "artifacts/task-018-debug-aab-01/diagnose.ps1",
+      "sha256": "7718b58f5342c5011b914302e48e57cef4c42101957f14da0f230d23b273fa5b"
+    },
+    {
+      "path": "artifacts/task-018-debug-aab-01/prepare.cjs",
+      "sha256": "5b5473ff40c222c3e775f97a54b1f5d3c025698d1f36054e63e75f7e3efd0ab3"
+    },
+    {
+      "path": "artifacts/task-018-debug-aab-01/build.ps1",
+      "sha256": "16bb426138d34a5f24201a494e287080763452b17a979ba8d7c1530995370b3d"
+    },
+    {
+      "path": "artifacts/task-018-debug-aab-01/complete-maven.cjs",
+      "sha256": "c70fb9118f02164e02d3db493296ff8ad059df47a0a10726661888c1e026ea9a"
+    },
+    {
+      "path": "artifacts/task-018-debug-aab-01/verify-aab.ps1",
+      "sha256": "9505adb5f1bc1a2860698b06eeb86ca62d9c0527346072efb4a5e3296ecf7f25"
+    },
+    {
+      "path": "artifacts/task-018-debug-aab-01/dump-manifest.ps1",
+      "sha256": "dfcac1577597c1b3f434bd4fcb3ba4aef5a9c3e22ed3ad80bf6790b9944f9363"
+    },
+    {
+      "path": "artifacts/task-018-debug-aab-01/collect.cjs",
+      "sha256": "6f3a29e126cc6b476a691eba30cc2d618b75c699b7cffefc8ea9a871553f1ce1"
+    },
+    {
+      "path": "artifacts/task-018-debug-aab-01/run-clean.ps1",
+      "sha256": "54b6a359b91758f35b7b7449951838b4a795d3749f2111d9f70689d66c5397d5"
+    }
+  ]
+}
