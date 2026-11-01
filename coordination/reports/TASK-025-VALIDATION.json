@@ -1,0 +1,543 @@
+{
+  "task": "TASK-025",
+  "implementationCommit": "a217d7fab1a7ee3c63e6be0ce37d87fb1348a513",
+  "status": "STATIC_KNOWN_GAPS_CLOSED_RUNTIME_UNVERIFIED",
+  "summary": {
+    "sourceSha": "a217d7fab1a7ee3c63e6be0ce37d87fb1348a513",
+    "lockSha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+    "manifestSha256": "f240a08dd9507729c3c1196ba9f0f8e3335866ee1f5b4022da2b8e970d191910",
+    "manifestPath": "artifacts/task-025-rn-01/actual/public-manifest.json",
+    "generatorStatus": "PUBLIC_MANIFEST_PREPARED_RUNTIME_GATES_OPEN",
+    "status": "STATIC_KNOWN_GAPS_CLOSED_RUNTIME_UNVERIFIED",
+    "files": 14918,
+    "bytes": 157969783,
+    "sourceFiles": 469,
+    "dependencyFiles": 14449,
+    "maxRelativeLength": 184,
+    "oldFiles": 14873,
+    "addedFiles": 45,
+    "addedBytes": 206941,
+    "removed": 0,
+    "changed": 0,
+    "rnVersion": "0.86.3",
+    "rnPackageJsonSha256": "416224a4e7caf2ee1f8f9bead8508d0b608feed745371ce0a8f0e2cafa16d144",
+    "policySha256": "13497bd2f90cca89ff5d16d9de927ccec3efe70b4529daf9cc600a465559f0b1",
+    "runtime": "RUNTIME_UNVERIFIED",
+    "externalStageAllowed": false,
+    "buildAllowed": false,
+    "SIGNED_PLAY_AAB": false,
+    "PLAY_UPLOAD": false,
+    "PRODUCTION_GO": false
+  },
+  "policy": {
+    "path": "scripts/androidRnPublicFiles.json",
+    "sha256": "13497bd2f90cca89ff5d16d9de927ccec3efe70b4529daf9cc600a465559f0b1",
+    "files": 45,
+    "bytes": 206941,
+    "version": "0.86.3",
+    "packageJsonSha256": "416224a4e7caf2ee1f8f9bead8508d0b608feed745371ce0a8f0e2cafa16d144"
+  },
+  "trace": {
+    "path": "artifacts/task-025-rn-01/trace-final/graph.json",
+    "sha256": "77c41687ee6db147b4d67210e05c6c6711bbd3cfa5e25c45bde734c0fb763abf",
+    "seeds": [
+      "node_modules/react-native/Libraries/Core/InitializeCore.js",
+      "node_modules/react-native/Libraries/LogBox/LogBox.js",
+      "node_modules/react-native/Libraries/Core/setUpReactDevTools.js"
+    ],
+    "files": 48,
+    "privateFiles": 45,
+    "privateBytes": 206941,
+    "edges": 158,
+    "typeOnlyEdges": 55,
+    "unresolved": [],
+    "parseFallbacks": [
+      {
+        "path": "node_modules/react-native/Libraries/LogBox/LogBox.js",
+        "code": "UnexpectedToken"
+      },
+      {
+        "path": "node_modules/react-native/src/private/utilities/toExtendedError.js",
+        "code": "MissingSemicolon"
+      },
+      {
+        "path": "node_modules/react-native/src/private/devsupport/rndevtools/specs/NativeReactDevToolsRuntimeSettingsModule.js",
+        "code": "MissingSemicolon"
+      },
+      {
+        "path": "node_modules/react-native/src/private/devsupport/rndevtools/specs/NativeReactDevToolsSettingsManager.js",
+        "code": "MissingSemicolon"
+      },
+      {
+        "path": "node_modules/react-native/src/private/webapis/dom/nodes/ReadOnlyNode.js",
+        "code": "MissingSemicolon"
+      },
+      {
+        "path": "node_modules/react-native/src/private/webapis/dom/nodes/ReactNativeElement.js",
+        "code": "MissingSemicolon"
+      },
+      {
+        "path": "node_modules/react-native/src/private/featureflags/ReactNativeFeatureFlagsBase.js",
+        "code": "UnexpectedToken"
+      },
+      {
+        "path": "node_modules/react-native/src/private/webapis/intersectionobserver/IntersectionObserver.js",
+        "code": "UnexpectedToken"
+      },
+      {
+        "path": "node_modules/react-native/src/private/webapis/dom/nodes/internals/NodeInternals.js",
+        "code": "MissingSemicolon"
+      },
+      {
+        "path": "node_modules/react-native/src/private/webapis/dom/nodes/specs/NativeDOM.js",
+        "code": "MissingSemicolon"
+      },
+      {
+        "path": "node_modules/react-native/src/private/webapis/dom/nodes/internals/ReactNativeDocumentElementInstanceHandle.js",
+        "code": "UnexpectedToken"
+      },
+      {
+        "path": "node_modules/react-native/src/private/webapis/dom/nodes/internals/ReactNativeDocumentInstanceHandle.js",
+        "code": "UnexpectedToken"
+      },
+      {
+        "path": "node_modules/react-native/src/private/webapis/intersectionobserver/specs/NativeIntersectionObserver.js",
+        "code": "MissingSemicolon"
+      },
+      {
+        "path": "node_modules/react-native/src/private/webapis/mutationobserver/specs/NativeMutationObserver.js",
+        "code": "MissingSemicolon"
+      }
+    ],
+    "scope": "Runtime/conditional literal edges to RN src/private from three seeds; recursively follows private targets only. Non-private outgoing modules remain boundaries, no whole RN graph claim.",
+    "method": "Installed Babel AST; unsupported Flow syntax uses comment/string-aware conservative static literal token scanner. No RN code executed."
+  },
+  "tests": {
+    "totals": {
+      "files": 4,
+      "passed": 45,
+      "failed": 0,
+      "skipped": 3
+    },
+    "selected": [
+      {
+        "file": "tests/security/androidRnPublicBoundary.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidRnPublicBoundary.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-025-rn-01\\boundary-final\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-025-rn-01\\boundary-final\\run-001.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "e91de87bc1585f096e69cec5bb47593c860ee3bee6b348c345001a0a1dcde9f5",
+        "log": "artifacts/task-025-rn-01/boundary-final/run-001.log",
+        "logSha256": "161eba5f636b38d1c99291643d6fac517504c6ebf1673f254eb8bdf06b11c48c",
+        "json": "artifacts/task-025-rn-01/boundary-final/run-001.json",
+        "jsonSha256": "206211ecb35d8481afbf3464718b1941f62c9d4fe78165a9b5d6e8f8473c0b53",
+        "passed": 19,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayIsolatedStage.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-025-rn-01\\focused\\jest-cache-1",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-025-rn-01\\focused\\run-002.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "59c4a1ab5b2e4b0224558a25d74974cc197a148f3a85643792174b08f212392e",
+        "log": "artifacts/task-025-rn-01/focused/run-002.log",
+        "logSha256": "da08d634b3782f683c8e9086d8d3ccdc85931388df8f523c79353fadc2e95aa0",
+        "json": "artifacts/task-025-rn-01/focused/run-002.json",
+        "jsonSha256": "787f2547438b33aed59c49c7105f84306140dd84b475b0ab169d8ff51a5b7c46",
+        "passed": 9,
+        "failed": 0,
+        "pending": 2,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidPlayPublicManifest.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayPublicManifest.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-025-rn-01\\focused\\jest-cache-2",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-025-rn-01\\focused\\run-003.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "e8cdcfc13ddf774cae2c7e4e7a28365ed08944ce913d47c858b0af10c270e79d",
+        "log": "artifacts/task-025-rn-01/focused/run-003.log",
+        "logSha256": "ed293201157531ea8c43eb44ef27864067b8f75d08034229338a3caf681df5f3",
+        "json": "artifacts/task-025-rn-01/focused/run-003.json",
+        "jsonSha256": "3100abc79730e38d7694c0cdbf51d8b409d7208548bf2a2e6977e1f98572a1bc",
+        "passed": 12,
+        "failed": 0,
+        "pending": 1,
+        "success": true
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/internalPlayBuildWrapper.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-025-rn-01\\focused\\jest-cache-3",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-025-rn-01\\focused\\run-004.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+        "log": "artifacts/task-025-rn-01/focused/run-004.log",
+        "logSha256": "a255068d78fcbfeda89833a1a63e8cdb479c3564b5477d16d2494cac7f293dba",
+        "json": "artifacts/task-025-rn-01/focused/run-004.json",
+        "jsonSha256": "8c0ec67c32bfa4d71a8d77759f9429ca9b11dbc68972127f6e9b7ee5b0831a81",
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      }
+    ],
+    "initial": {
+      "schemaVersion": 1,
+      "runs": [
+        {
+          "file": "tests/security/androidRnPublicBoundary.test.ts",
+          "command": [
+            "node",
+            "--max-old-space-size=4096",
+            "node_modules/jest/bin/jest.js",
+            "--runInBand",
+            "--runTestsByPath",
+            "tests/security/androidRnPublicBoundary.test.ts",
+            "--no-cache",
+            "--cacheDirectory=<repo>\\artifacts\\task-025-rn-01\\focused\\jest-cache-0",
+            "--testTimeout=30000",
+            "--json",
+            "--outputFile=<repo>\\artifacts\\task-025-rn-01\\focused\\run-001.json"
+          ],
+          "status": 0,
+          "signal": null,
+          "errorCode": null,
+          "sourceUnchanged": true,
+          "testSourceSha256": "9abd3913ef975974b94e8b7c8a103f9c792ac826a2eba23038ead280021b9cd8",
+          "log": "artifacts/task-025-rn-01/focused/run-001.log",
+          "logSha256": "8ccfea0fa0b6a3a0a8be1421d2ac284a2c1d17cf67f8e8b445c0049cded8a629",
+          "json": "artifacts/task-025-rn-01/focused/run-001.json",
+          "jsonSha256": "3ca5ae557bb0416d2423892b40197bd47811ab4815bda1c998b106ce8837d45c",
+          "passed": 18,
+          "failed": 0,
+          "pending": 0,
+          "success": true
+        },
+        {
+          "file": "tests/security/androidPlayIsolatedStage.test.ts",
+          "command": [
+            "node",
+            "--max-old-space-size=4096",
+            "node_modules/jest/bin/jest.js",
+            "--runInBand",
+            "--runTestsByPath",
+            "tests/security/androidPlayIsolatedStage.test.ts",
+            "--no-cache",
+            "--cacheDirectory=<repo>\\artifacts\\task-025-rn-01\\focused\\jest-cache-1",
+            "--testTimeout=30000",
+            "--json",
+            "--outputFile=<repo>\\artifacts\\task-025-rn-01\\focused\\run-002.json"
+          ],
+          "status": 0,
+          "signal": null,
+          "errorCode": null,
+          "sourceUnchanged": true,
+          "testSourceSha256": "59c4a1ab5b2e4b0224558a25d74974cc197a148f3a85643792174b08f212392e",
+          "log": "artifacts/task-025-rn-01/focused/run-002.log",
+          "logSha256": "da08d634b3782f683c8e9086d8d3ccdc85931388df8f523c79353fadc2e95aa0",
+          "json": "artifacts/task-025-rn-01/focused/run-002.json",
+          "jsonSha256": "787f2547438b33aed59c49c7105f84306140dd84b475b0ab169d8ff51a5b7c46",
+          "passed": 9,
+          "failed": 0,
+          "pending": 2,
+          "success": true
+        },
+        {
+          "file": "tests/security/androidPlayPublicManifest.test.ts",
+          "command": [
+            "node",
+            "--max-old-space-size=4096",
+            "node_modules/jest/bin/jest.js",
+            "--runInBand",
+            "--runTestsByPath",
+            "tests/security/androidPlayPublicManifest.test.ts",
+            "--no-cache",
+            "--cacheDirectory=<repo>\\artifacts\\task-025-rn-01\\focused\\jest-cache-2",
+            "--testTimeout=30000",
+            "--json",
+            "--outputFile=<repo>\\artifacts\\task-025-rn-01\\focused\\run-003.json"
+          ],
+          "status": 0,
+          "signal": null,
+          "errorCode": null,
+          "sourceUnchanged": true,
+          "testSourceSha256": "e8cdcfc13ddf774cae2c7e4e7a28365ed08944ce913d47c858b0af10c270e79d",
+          "log": "artifacts/task-025-rn-01/focused/run-003.log",
+          "logSha256": "ed293201157531ea8c43eb44ef27864067b8f75d08034229338a3caf681df5f3",
+          "json": "artifacts/task-025-rn-01/focused/run-003.json",
+          "jsonSha256": "3100abc79730e38d7694c0cdbf51d8b409d7208548bf2a2e6977e1f98572a1bc",
+          "passed": 12,
+          "failed": 0,
+          "pending": 1,
+          "success": true
+        },
+        {
+          "file": "tests/security/internalPlayBuildWrapper.test.ts",
+          "command": [
+            "node",
+            "--max-old-space-size=4096",
+            "node_modules/jest/bin/jest.js",
+            "--runInBand",
+            "--runTestsByPath",
+            "tests/security/internalPlayBuildWrapper.test.ts",
+            "--no-cache",
+            "--cacheDirectory=<repo>\\artifacts\\task-025-rn-01\\focused\\jest-cache-3",
+            "--testTimeout=30000",
+            "--json",
+            "--outputFile=<repo>\\artifacts\\task-025-rn-01\\focused\\run-004.json"
+          ],
+          "status": 0,
+          "signal": null,
+          "errorCode": null,
+          "sourceUnchanged": true,
+          "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+          "log": "artifacts/task-025-rn-01/focused/run-004.log",
+          "logSha256": "a255068d78fcbfeda89833a1a63e8cdb479c3564b5477d16d2494cac7f293dba",
+          "json": "artifacts/task-025-rn-01/focused/run-004.json",
+          "jsonSha256": "8c0ec67c32bfa4d71a8d77759f9429ca9b11dbc68972127f6e9b7ee5b0831a81",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0,
+          "success": true
+        }
+      ],
+      "files": [
+        "tests/security/androidRnPublicBoundary.test.ts",
+        "tests/security/androidPlayIsolatedStage.test.ts",
+        "tests/security/androidPlayPublicManifest.test.ts",
+        "tests/security/internalPlayBuildWrapper.test.ts"
+      ],
+      "passed": 44,
+      "success": true
+    },
+    "final": {
+      "schemaVersion": 1,
+      "runs": [
+        {
+          "file": "tests/security/androidRnPublicBoundary.test.ts",
+          "command": [
+            "node",
+            "--max-old-space-size=4096",
+            "node_modules/jest/bin/jest.js",
+            "--runInBand",
+            "--runTestsByPath",
+            "tests/security/androidRnPublicBoundary.test.ts",
+            "--no-cache",
+            "--cacheDirectory=<repo>\\artifacts\\task-025-rn-01\\boundary-final\\jest-cache-0",
+            "--testTimeout=30000",
+            "--json",
+            "--outputFile=<repo>\\artifacts\\task-025-rn-01\\boundary-final\\run-001.json"
+          ],
+          "status": 0,
+          "signal": null,
+          "errorCode": null,
+          "sourceUnchanged": true,
+          "testSourceSha256": "e91de87bc1585f096e69cec5bb47593c860ee3bee6b348c345001a0a1dcde9f5",
+          "log": "artifacts/task-025-rn-01/boundary-final/run-001.log",
+          "logSha256": "161eba5f636b38d1c99291643d6fac517504c6ebf1673f254eb8bdf06b11c48c",
+          "json": "artifacts/task-025-rn-01/boundary-final/run-001.json",
+          "jsonSha256": "206211ecb35d8481afbf3464718b1941f62c9d4fe78165a9b5d6e8f8473c0b53",
+          "passed": 19,
+          "failed": 0,
+          "pending": 0,
+          "success": true
+        }
+      ],
+      "files": [
+        "tests/security/androidRnPublicBoundary.test.ts"
+      ],
+      "passed": 19,
+      "success": true
+    },
+    "note": "Added one meaningful altered-byte pin test after initial44 passed; reran RN boundary19 and retained other26. No failures or prior task counts added."
+  },
+  "protectedSource": [
+    {
+      "file": "app.json",
+      "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+      "unchanged": true
+    },
+    {
+      "file": "package.json",
+      "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+      "unchanged": true
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "unchanged": true
+    },
+    {
+      "file": "android/settings.gradle",
+      "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "unchanged": true
+    },
+    {
+      "file": "android/app/build.gradle",
+      "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+      "unchanged": true
+    },
+    {
+      "file": "android/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+      "unchanged": true
+    },
+    {
+      "file": "scripts/buildAndroidPlayBundle.ps1",
+      "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+      "unchanged": true
+    },
+    {
+      "file": "android/app/local-fast-development.gradle",
+      "sha256": "ddedaff5969be7df14249bc08baa9ba25158064ba2c5e274ae87ddf9b39f1c13",
+      "unchanged": true
+    }
+  ],
+  "syntax": [
+    {
+      "file": "scripts/androidPlayIsolatedStage.cjs",
+      "sha256": "f33fd8fff924c68ca35ec062723a9d3cf819e7bfeaad6de881e3d2c2663ade18",
+      "exitCode": 0
+    },
+    {
+      "file": "scripts/androidPlayPublicManifest.cjs",
+      "sha256": "bc031878967114971c8543148659fd7b9a1080ada6cf33b77992c49303195181",
+      "exitCode": 0
+    },
+    {
+      "file": "artifacts/task-025-rn-01/actual.cjs",
+      "sha256": "ae8f5cee0f4be5624fde1dff8efdbd27b74986d82ccad3620a3aa1bda3cf7526",
+      "exitCode": 0
+    },
+    {
+      "file": "artifacts/task-025-rn-01/trace-final.cjs",
+      "sha256": "88f4ace2f0ecf3b536597e09af565d49a24079ba7b74fc7fbb861ac58f2d08b9",
+      "exitCode": 0
+    },
+    {
+      "file": "artifacts/task-025-rn-01/literals.cjs",
+      "sha256": "356dc41a9a15365db002d116f3a6a9443ce035b8fb06ed9e697186f966ef1b83",
+      "exitCode": 0
+    }
+  ],
+  "static": {
+    "checks": [
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-025-rn-01/static-final/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-025-rn-01/static-final/workspace.log",
+        "sha256": "7e7a0c1e661312031fc66bfec09aaec1cc1a94389091d07cca378a8687f5e61d"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "capabilities": [
+    {
+      "kind": "junction",
+      "created": false,
+      "code": "EPERM",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "kind": "hardlink",
+      "created": false,
+      "code": "EPERM",
+      "status": "NOT_VERIFIED"
+    }
+  ],
+  "actualHelper": {
+    "path": "artifacts/task-025-rn-01/actual.cjs",
+    "sha256": "ae8f5cee0f4be5624fde1dff8efdbd27b74986d82ccad3620a3aa1bda3cf7526"
+  },
+  "runtimeGates": [
+    "Complete Metro/private and non-private outgoing graph reachability",
+    "Hermes ICU/OS LoadLibrary",
+    "SQLite publication selector",
+    "Native generated/CMake/toolchain",
+    "External ACL/reparse/claim and hostile replacement",
+    "Registry byte attestation"
+  ],
+  "actualExternalStageCount": 0,
+  "actualDebugBuildCount": 0,
+  "signingCount": 0,
+  "externalStageAllowed": false,
+  "buildAllowed": false,
+  "SIGNED_PLAY_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false,
+  "entryPointReference": {
+    "path": "node_modules/expo/node_modules/@expo/metro-config/build/ExpoMetroConfig.js",
+    "sha256": "707c9aa5f620268520a98c1810c70d0229178fd1bf60076ae1dd366e8fbed3b5",
+    "bytes": 20969,
+    "lines": "269-273",
+    "reference": "serializer.getModulesRunBeforeMainModule -> react-native/Libraries/Core/InitializeCore",
+    "executed": false
+  }
+}
