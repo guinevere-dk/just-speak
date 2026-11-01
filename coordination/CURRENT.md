@@ -4,38 +4,31 @@
 | --- | --- |
 | 현재 작업 ID | TASK-016 |
 | 지시서 경로 | [tasks/TASK-016.md](tasks/TASK-016.md) |
-| 권장 모델 및 추론 수준 | GPT-6 Astra / High |
-| 현재 상태 | REVIEW |
+| 권장 모델 및 추론 수준 | GPT-6 Astra / High (TASK-016 과거 실행 권장) |
+| 현재 상태 | PASS |
 | 기준 작업 커밋 | 3e157db0d9f4820c5397b320e418681cd6abd0a6 |
-| 구현 커밋 | `e628fc0491cf6eea28122ebc46160f1010df02d1` |
+| 구현 커밋 | e628fc0491cf6eea28122ebc46160f1010df02d1 |
 | 결과보고서 경로 | [reports/TASK-016-RESULT.md](reports/TASK-016-RESULT.md) |
-| ChatGPT 검토 결과 | **TASK-015 PASS (A/B/C 빌드 경로·경로 모델·owner gates의 정적 설계 검토 한정)**. 설계 `849ea2b1f0b250c37d349c5577bfdfa5fe6336fa`, 보고 `92d079817b038e462e909b66216066d67c4cc017`, [최종 검토/사용자 정정](tasks/TASK-015.md). TASK-001~014의 개별 로컬/합성/읽기 감사 PASS는 각 한정 범위 유지. |
-| 다음 작업 | TASK-016 ChatGPT 검토 및 명시적 경로·복제 승인 대기; TASK-017 미시작 |
+| ChatGPT 검토 결과 | **TASK-016 PASS (read-only short-root dry-run/공개 source inventory·작은 합성 파일 복제와 Node 기본 중첩 resolve만)**. 구현 `e628fc0491cf6eea28122ebc46160f1010df02d1`, 보고 `3ef508e67ac9ebfd51f1daef29124beac2540b46`, [ChatGPT 최종 검토](tasks/TASK-016.md). TASK-001~015의 과거 PASS는 각각 명시 범위로 제한. |
+| 다음 단계 | **NEEDS_EXPLICIT_PATH_AND_COPY_APPROVAL / STOP** — TASK-017 **미생성**, Codex 실행할 READY/REWORK 없음 |
+| 다음 작업 권장 모델 | **GPT-6.1 Sol / High (일반 코드·사전검사 기본)**; 경량 문서/UI/단순 회귀는 Medium 가능. **Astra/Ultra는 결제·영속 데이터 migration/고위험 native signing/운영 rollback에 선택적 사용** |
 | 기준 브랜치 | codex/isolated-learning-transfer |
 | 갱신일 | 2026-11-01 (Asia/Seoul) |
 
-## 사용자 확인으로 분리한 SideClock 알림
+## TASK-016 검토 요약
 
-2026-10-31 Play Console에 보인 결제 계정 긴급 알림은 **사용자가 SideClock 관련 별도 처리 사안이라고 확인**했다. 따라서 **그 특정 알림을 매일 오픽 개발/이번 TASK의 출시 P0로 반복 거론하거나 경고 세부 내용을 임의 조회하지 않는다**. [TASK-015-OWNER-GATES 후속 정정](reports/TASK-015-OWNER-GATES.md)이 2026-10-31의 원인 불명 관찰보다 최신 분류다. 매일 오픽 자체의 매출/구매/계정 제한이 **새로 실제 확인되는 경우**에만 새로운 문제로 별도 취급한다. 이 확인은 실제 Play 결제 E2E 검증과 무관하다.
+이번 새 검사 `scripts/androidPlayShortWorkspacePlan.cjs`는 실 외부 경로를 stat/realpath/mkdir/복사하지 않고 **계획 문자열만** 검증, 다른 옵션은 reject. `androidPlayIsolatedWorkspace.cjs`는 기존 guarded Git reader를 활용한 `inspectPublicSource` read-only export만 추가. 실제 canonical repo dry-run 기본/명시 2개는 source **473**, 공개 asset whitelist **10**의 기록 및 복사0개, 만들거나 예약한 candidate0; `--execute` 거부1. 합성 새 ignored fixture에서 4파일 O_EXCL 물리 복제/원본 보존·실 Node 중첩 `require.resolve(plugin,{paths:[require.resolve(rn)]})`의 내부 경로와 부모 fallback 반례 시험. **6 고유 Jest 파일/230 PASS/0 FAIL/0 SKIP**, 최종 `tsc`/workspace/syntax PASS는 Codex 현지 실행/증거 기준으로 검토; 이전 TASK-014 역사 583을 가산하지 않음.
 
-## TASK-015 기술 결론 / TASK-016 범위
+TASK-016 보고 이후 별도 두 커밋이 **`AGENTS.md`, `docs/WORKSPACE.md`**를 수정해 원격 HEAD가 보고 commit보다 2개 앞서 있었다. 본 검토는 이 독립 변경을 TASK-016 구현 결과로 착각하거나 덮어쓰지 않음. 향후 Codex는 새로운 원격 HEAD와 현 AGENTS 내용/모델 지침을 먼저 확인하고 승인된 차기 TASK가 있을 때만 실행.
 
-A: 원본 repository 밖에서 표준 Expo/RN/Gradle module semantics를 유지할 **짧은 별도 물리 작업공간**이 가장 유력한 설계. TASK-015의 가짜 예시 기준 기존 prefix에서 106자 절감과 기존 긴 경로603건 중 최소600 개선 가능성은 *정적 모델일 뿐*, 실제 long path/native 성공 증거가 아니다. 473개 공개 Git source 복제 후보 `ee29...`는 TASK-013 보존용 일회성 증거로 재사용/변경/삭제 금지. TASK-014 의존성 검증은 metadata/synthetic guard만 PASS; 실제 file SHA provenance/전체 closure·Node/Gradle nested `require.resolve({paths})` 호환·Android SDK/JDK/Gradle cache/OS writes 미검증이다.
+## SideClock 알림 및 매일 오픽 P0 분리
 
-**TASK-016 최초 READY 범위(이하 원지시 보존)**: Codex는 `AGENTS.md`, `PROTOCOL.md`, `TASK-016.md`를 읽고 최신 Git 원격 fetch/ff-only 동기화 뒤 지정 scope만 실행한다. 기존 프로젝트의 **Git 추적 공개 소스·정적 경로 계산/코드 작성** 및 새로운 Git 제외 `artifacts/task-016-*` 내 작은 합성 source/dependency와 표준 Node resolution 실험만 허용. 실제 새 **외부** short-root 생성·앱 소스473개/실 설치 node_modules/Gradle cache 물리 복제·네이티브 Gradle/devLocal·signed ARM64 AAB/키/Firebase/Play upload·운영 변경/실거래/실계정/유료 AI/삭제·실기기 접근 **모두 금지**. 사용자의 '진행'은 이러한 별도 위험작업에 대한 포괄 승인이 아님.
+사용자 직접 확인: 2026-10-31의 결제 계정 관련 Play 알림은 **SideClock 지급 처리 사안**으로 사용자가 별도 관리한다. 매일 오픽 P0에 포함/추적·무단 조회하지 않음. 이 구분은 매일 오픽의 실제 Google Play Billing E2E 검증 완료를 의미하지 않는다.
 
-## 남은 매일 오픽 고유 P0
+계속 미확인: 개인정보 개정 시행일/기존 Alpha87 고지·미성년/유료 탈퇴·잔여 횟수/법적 보존, 실제 Firebase 승인 입력·ARM64 Play signed AAB/기기·versionCode88 실사용 확인, 매일 오픽 자체 구매·RTDN·AI/환불, Render 현행 Live 구코드와 최신 소스 격차/목표 Linux Node24.22.1·전체 writer fence/독립 backup·같은 키/외부 구매·삭제 watermark/격리 복원.
 
-개인정보 개정 시행일(현재 source 2026-10-19)·기존 Alpha87 사용자 고지/미성년 구매·유료 탈퇴/잔여횟수·법적 보존의 실제 제품/법률 판단, **실제 signed ARM64 AAB와 승인된 Firebase client/서명키 사용**, 업로드 직전 versionCode 88 재확인, 실제 Play 구매/환불/RTDN·AI E2E, Render 현행 Live의 구코드와 신규 코드 배포 격차·목표 Linux Node24.22.1·전체 writer fence/독립 암호화 backup/동일 키/외부 구매·환불·삭제 watermark·격리 복원. 기술 dry-run을 완료해도 `PRODUCTION_GO`가 될 수 없다.
+## 다음 독립 승인
 
-**BLOCKED_DEPENDENCY_ISOLATION / BLOCKED_NATIVE_ISOLATION / NO_GO_SIGNING_WRAPPER / SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false**. 기존 `buildAndroidPlayBundle.ps1`의 `Build/VerifyConfig`는 계속 차단.
+TASK-015/016에서 선정한 **원본 저장소 바깥의 짧은 물리 작업공간**은 아직 가짜 경로 모델만 있고 실제 위치·승인된 복제 manifest/한도가 없음. 사용자가 구체적인 새 root(예: **`C:\opbuild\myopic`는 예시이며 생성·권한 확인 전**)와 복제하려는 공개 Git 소스 및 공개 설치 dependency의 범위를 승인할 경우 새 TASK-017 지시서를 작성하되, 파일별 provenance/hash·민감 경계/디스크 용량·기존 파일/캐시 보호를 검증하지 못하면 **실물 복제는 fail-closed 중단**. 외부 root 소유자 동의만으로 전체 node_modules 복제/Gradle/native/키·Firebase/서명·Play/운영 작업을 자동 승인하지 않음.
 
-Codex는 실제 구현 commit 후 보고서/`coordination/CURRENT.md`를 **REVIEW**로 별도 commit/일반 push하여 SHA 확인한다. 최종 PASS/REWORK 및 다음 TASK는 ChatGPT만 결정한다.
-
-## TASK-016 Codex 제출 — REVIEW
-
-읽기 전용 short-root plan과 테스트 전용 합성4파일 복제·표준 Node 중첩 resolve를 구현했다. 실제 canonical repo 기본/명시 dry-run2회 성공(source473/asset10 계획 정보), execute 거부1회. 실 외부 경로 생성·예약·복제0, 이전 후보 접근0, native/서명0. 기존 안전 Git reader에 read-only export만 추가했고 새 custom hook/Gradle 엔진은 없다.
-
-최종 신규35+기존핵심195 = **6파일230 PASS/0 FAIL/0 SKIP**, TypeScript/workspace/syntax/diff 통과. 최초 NODE_ENV 타입 오류와 초기 tsc 실패는 보완 재실행으로 대체했으며 과거583개와 합산하지 않았다. 세부 근거는 [결과보고서](reports/TASK-016-RESULT.md), [계약](reports/TASK-016-SHORT-ROOT-CONTRACT.md), [승인 항목](reports/TASK-016-OWNER-ACTION.md), [검증](reports/TASK-016-TESTS.json)에 있다.
-
-**NEXT_STEP_KIND=NEEDS_EXPLICIT_PATH_AND_COPY_APPROVAL**. 실제 경로와 정확한 공개 manifest·출처·한도 승인 전 복제 불가. 실 Gradle/SDK/native/Firebase/서명/Play/운영 단계는 별도 승인이다. TASK-016은 ChatGPT 미검토이며 기존 제한 PASS와 SideClock 정정을 유지한다. 다음 TASK-017 미시작, 모든 출시 GO=false.
+**BLOCKED_DEPENDENCY_ISOLATION / BLOCKED_NATIVE_ISOLATION / NO_GO_SIGNING_WRAPPER / SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false.** 기존 `buildAndroidPlayBundle.ps1` Build/VerifyConfig 차단 유지. `coordination/PROTOCOL.md`에 따라 현재 TASK PASS 이후 구체적 승인/새 READY 없이 Codex 작업을 시작하지 말 것.
