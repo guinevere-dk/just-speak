@@ -71,3 +71,34 @@ manifest/policy/lock digest 확인을 현재14918개 전 파일의 bytes-for-byt
 새 ignored `artifacts/task-026-rework-root-gate-01/`에 clean HEAD native 측정·승인 source 재검증·Jest JSON을 보존한다. 고정 승인 parent 외 비밀 파일/고객 DB/녹음/Firebase/Play 키·기존 APK/AAB/cache는 조회·복사하지 않았다. 앱/Gradle/lock/기존 fixture-only stage/Play signing wrapper 변경0, 다운로드·설치·실서명·Play·운영0이다.
 
 부모 ACL·원자 claim 보호 및 원본 write fence를 검토해 안전 경계를 충족하는 실제 한정 copier/Debug runner가 남았다. 이번에는 부모 권한을 자동 수정하거나 path override·다른 root로 우회하지 않았다. REVIEW 보고를 push한 뒤 중단하며 다음 TASK를 시작하지 않는다.
+
+## 추가 ACL 승인 후 REWORK — 2026-11-01 / REVIEW
+
+구현 커밋: `24f5d9a1f1329470b46bafe9d48090f11fceaa99`. 원격 `55dfa6fbc0ea9c55310cbbcc4b5170c9ea7e0189`의 CURRENT/REWORK 및 TASK-026-ACL-AUTHORIZATION을 clean ff-only로 반영했다. 이전 검사기만 반복하지 않고 실제 pinned copier/단발 Debug 호출 경로를 구현했다. **결과는 BLOCKED_PRECHECK / NATIVE_EXECUTOR_NOT_QUALIFIED이며 TASK 전체 완료가 아니다.**
+
+### 실제 변경
+
+- task026Executor.cjs: 승인 manifest/원본 commit/lock/RN policy 핀, 경로/상한 검증, 원본 open 전·후 identity/size/mtime/SHA, O_EXCL 독립 byte 복사와 목적지 SHA/물리 ID, partial 보존, 표준 Node resolver의 후보 내부 entrypoint 확인. 작은 합성 자료에서도 같은 복사 함수를 사용했다.
+- task026RestrictedProcess.cs: 권한 활성화/로그온/관리자 상승 없이 WRITE_RESTRICTED 토큰을 만들고 Win32 OPEN_EXISTING 쓰기 접근 거부를 측정한다. 원자 CreateDirectory, source/ancestor handle leases, 제한 primary token의 프로세스 시작과 job containment 코드다. 토큰은 쓰기 제한이며 비밀 파일의 읽기를 막는 완전한 sandbox로 주장하지 않는다.
+- task026Run.ps1: 정확한 root만 허용한다. native qualification과 코드 해시가 맞아야 Run 모드에 진입한다. 승인된 기존 C:\b 하나의 DACL ignored 백업/상속 보호/비신뢰 writer 제한/현재 사용자·SYSTEM·Admin 보존 검증 및 독립 native postcheck를 구현했으나 **이번에 이 분기는 실행하지 않았다**. qualification 부재/코드 변경은 ACL 쓰기 전에 차단한다.
+- Debug 호출 경로: 후보 내부 HOME/Gradle/TEMP/npm/Metro/Android 설정, 오프라인 도구/후보 Maven cache 확인, 새 disposable key, 단일 bundleDebug --offline 호출, hash/크기/jarsigner 결과 기록. wrapper 다운로드·기존 AAB/cache 자동 재활용/재시도 경로는 없다. AAB binary manifest/ABI/Hermes는 아직 NOT_VERIFIED로 기록하며 성공으로 과장하지 않는다. 기존 fixture-only 및 Play 서명 wrapper는 변경하지 않았다.
+
+### native 합성 검사 — 실패와 실제 범위
+
+1. `task-026-executor-6061e3458ae64a5c9c3e71d8624e3f27`: 원본 App.tsx 및 repo/node_modules/.git 디렉터리 쓰기 접근이 제한 토큰에서 ERROR_ACCESS_DENIED임을 확인했다. 새 ignored synthetic-child를 만든 뒤 NATIVE_WIN32_123으로 실패했다. Get-Command가 설치된 node.exe 두 경로를 반환해 실행 파일 인자에 배열이 들어간 구현 오류를 확인하고 단일 경로 선택으로 수정했다. 실패 fixture는 재사용하지 않았다.
+2. 수정 코드의 **새 합성 fixture** `task-026-executor-ca309aa33d1c4a709cd5fe5604460cf0`: 같은 원본 쓰기 거부 측정은 성공했다. nativePhase=CHILD_EXIT까지 진행했으나 기대한 native-child.txt를 만들지 못해 RESTRICTED_PROCESS_FIXTURE_FAILED로 중단했다. 당시 child exit code/stdout/stderr를 저장하지 못했으므로 하위 프로세스 실패의 OS 원인은 **미확정**이다. 이후 코드는 exit/phase 기록을 보강했지만 native 프로세스를 다시 실행하지 않았다. 제한 토큰/job/실행 환경 전체가 검증됐다는 뜻이 아니다.
+3. 두 실행은 새 소규모 합성 검증이며 승인된14,918개 복사·Gradle의 재시도가 아니다. 새 합성 디렉터리의 제한 SID ACE만 사용했고 기존 C:\b나 소스/프로필/SDK ACL을 변경하지 않았다. 마지막 native 검증 실패 뒤 ACL/실물 실행은 전혀 진행하지 않았다.
+
+### 실제 실행 수와 미완료
+
+- 기존 C:\b DACL 백업/변경: **0/0회**. native 구현 검증을 통과하지 못해 승인된 변경 절차에 진입하지 않았다. ACL 승인이 철회/소진된 것은 아니다.
+- 승인 leaf 생성/claim/공개 복사: **0회/0파일/0bytes**. 최종 leaf 부재와 C:\b 직접 child0개를 읽기 전용 확인했다.
+- Gradle/Debug key/AAB/다운로드/설치/실서명/Play/운영/삭제: **모두0**. 기존 단발 승인은 미소진이다.
+- native qualification 파일은 생성되지 않았다. 최종 코드의 실제 native 재실행·C:\b ACL 변경 전후 검증·14,918개 전체 재검증/clean HEAD 재핀 manifest·실제 candidate resolver/용량/offline tool·Debug/manifest/Hermes/ABI/cert 검증은 **NOT_RUN 또는 NOT_VERIFIED**다. 지난 REVIEW의 전체 source 일치 증거를 이번 HEAD의 새 검증으로 재사용하지 않는다.
+- Windows hostile 교체·파일 hardlink/native lease/child write fence 전체 end-to-end는 미완료다. .env/키/DPAPI/Firebase private/고객 DB/녹음/기존 AAB/cache는 탐색·복제하지 않았다. C:\b 권한 변경이나 보안 정책 우회로 native 실패를 숨기지 않았다.
+
+### 검증·보존
+
+6개 고유 Jest 파일 **68 PASS /0 FAIL /3 SKIP**. 신규 executor19 + 기존49이며 새 파일19는 최종 계수 기록 변경 후 다시 통과했다. 마지막19 재실행을68에 중복 가산하지 않는다. 기존 링크3 SKIP는 NOT_VERIFIED다. 단위/합성 filesystem 통과와 native process 합성 실패는 별도 결과다. TypeScript --noEmit, CJS node --check, PowerShell AST, C# Add-Type 컴파일, workspace:check 및 diff 검사 통과. 마지막 telemetry/qualification 보강 후에는 컴파일/구문만 확인했고 native launch 통과를 주장하지 않는다.
+
+원시 증거는 위 두 ignored fixture와 `artifacts/task-026-executor-jest-final/result.json`, `artifacts/task-026-executor-jest-staged/result.json`에 보존했다. 별도 REVIEW 보고 커밋을 일반 push/remote SHA 확인 후 중단한다. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지. 실패한 native launch의 원인과 실행 환경을 후속 검토해야 하며 자동 재시도/다음 TASK를 시작하지 않는다.

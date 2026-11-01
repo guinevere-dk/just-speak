@@ -335,5 +335,55 @@
     "SIGNED_PLAY_AAB": false,
     "PLAY_UPLOAD": false,
     "PRODUCTION_GO": false
+  },
+  "latestImplementationCommit": "24f5d9a1f1329470b46bafe9d48090f11fceaa99",
+  "latestStatus": "BLOCKED_PRECHECK",
+  "aclApprovedRework20261101": {
+    "implementationCommit": "24f5d9a1f1329470b46bafe9d48090f11fceaa99",
+    "status": "BLOCKED_PRECHECK",
+    "reason": "NATIVE_EXECUTOR_NOT_QUALIFIED",
+    "nativeFixtureFinalReason": "RESTRICTED_PROCESS_FIXTURE_FAILED",
+    "nativePhase": "CHILD_EXIT",
+    "nativeChildExitCode": "NOT_CAPTURED_IN_EXECUTED_REVISION",
+    "nativeChildRootCause": "UNKNOWN",
+    "nativeSourceWriteDenial": "PASS_FOR_SELECTED_EXISTING_FILE_AND_DIRECTORIES",
+    "actualParentAclBackup": 0,
+    "actualParentAclChanges": 0,
+    "approvedRootClaims": 0,
+    "physicalStageInvocations": 0,
+    "copiedFiles": 0,
+    "copiedBytes": 0,
+    "gradleInvocations": 0,
+    "debugKeys": 0,
+    "qualificationFilePresent": false,
+    "approvedRootPresent": false,
+    "parentChildren": 0,
+    "approvedSourceFullRevalidation": "NOT_RUN_THIS_REWORK",
+    "offlineToolsDependencies": "NOT_RUN",
+    "binaryManifestHermesAbiCertificate": "NOT_VERIFIED",
+    "tests": {
+      "passed": 68,
+      "failed": 0,
+      "skipped": 3,
+      "uniqueFiles": 6,
+      "executorFinalRerunPassed": 19
+    },
+    "evidence": {
+      "artifacts/task-026-executor-6061e3458ae64a5c9c3e71d8624e3f27/outcome.json": {
+        "sha256": "36f5b467408872b09cb94e78a466ad9448f292ecf722c19ac2ed6f956c9c6d5a"
+      },
+      "artifacts/task-026-executor-ca309aa33d1c4a709cd5fe5604460cf0/outcome.json": {
+        "sha256": "43c8e6b68770f9159c89516929106f9a69d8160e88155ea8681ec158eb987ff6"
+      },
+      "artifacts/task-026-executor-jest-final/result.json": {
+        "sha256": "5b3b62312241d6916c6d5370e83575e2cb1158aa2a959209fe1bd35c3b6baac8"
+      },
+      "artifacts/task-026-executor-jest-staged/result.json": {
+        "sha256": "cc61c1b84913eb35822d89e50fb8b1628decb714d5a505d5d166da59906d1cc9"
+      }
+    },
+    "SIGNED_PLAY_AAB": false,
+    "PLAY_UPLOAD": false,
+    "PRODUCTION_GO": false
   }
 }

@@ -3,31 +3,29 @@
 | 항목 | 값 |
 |---|---|
 | 현재 TASK | **TASK-026** |
-| 상태 | **REWORK — 사용자 C:\b ACL 조정 승인 완료 / 안전 사전검사 후 기존 1회 staging·Debug 승인** |
-| 권장 모델·추론 | **GPT-6.1 Sol / High** |
-| 지시서 | [TASK-026](tasks/TASK-026.md) |
-| **새 ACL 승인** | [TASK-026-ACL-AUTHORIZATION](reports/TASK-026-ACL-AUTHORIZATION.md) |
-| 기존 PUBLIC 복사·Debug 승인 | [TASK-026-AUTHORIZATION](reports/TASK-026-AUTHORIZATION.md) |
-| 이전 REVIEW | [RESULT](reports/TASK-026-RESULT.md) · [VALIDATION](reports/TASK-026-VALIDATION.json) |
+| 상태 | **REVIEW — BLOCKED_PRECHECK / NATIVE_EXECUTOR_NOT_QUALIFIED** |
+| 권장 모델·추론 | GPT-6.1 Sol / High |
+| 지시서 | [TASK-026 REWORK](tasks/TASK-026.md) |
+| ACL 승인 | [추가 승인](reports/TASK-026-ACL-AUTHORIZATION.md) — 기존 C:\b DACL 한정, 이번 변경0회 |
+| 기존 공개 복사·Debug 승인 | [AUTHORIZATION](reports/TASK-026-AUTHORIZATION.md) — 미소진 |
+| 보고서 | [RESULT](reports/TASK-026-RESULT.md) · [VALIDATION](reports/TASK-026-VALIDATION.json) |
+| 최근 구현 | 24f5d9a1f1329470b46bafe9d48090f11fceaa99 — 실제 pinned copier/제한 토큰/단발 Debug 호출 코드 |
+| 보고 기준 HEAD | 24f5d9a1f1329470b46bafe9d48090f11fceaa99 (별도 REVIEW 커밋) |
+| ChatGPT 판정 | 이전 REWORK 보존, 이번 결과 검토 대기 |
 | 브랜치 | codex/isolated-learning-transfer |
-| 최근 구현 | 27bdb5f13641b50d1cc9cff75a3f197ddf75bff3 (부모 ACL gate만 구현) |
-| 이전 REVIEW HEAD | a6db2b459a959884561b520841e947fec04915e5 |
-| 대상 ACL | **C:\b 단일 디렉터리**, current user/SYSTEM/Administrators 권한 유지 · 비신뢰 그룹 Modify/Write 제한 |
-| 공개 파일 | 14,918 files / 157,969,783 bytes, 기존 manifest/policy SHA 유지 |
-| 현재 PUBLIC copy / Gradle / Debug key | **0회 / 0회 / 0개** |
-| 검증 | 49 PASS / 0 FAIL / 3 SKIP (실제 copier/Debug runner 미완성) |
+| 기존 C:\b DACL 백업/변경 | 0/0회 — native qualification 전 중단 |
+| 승인 root/copy/Gradle/Debug key | 0/0/0/0 |
+| Jest | 68 PASS /0 FAIL /3 SKIP — native process 합성 검증 실패와 구분 |
 | 갱신 | 2026-11-01 Asia/Seoul |
 
-## Codex TASK-026 REWORK 재개
+## 현재 중단 사유
 
-1. AGENTS.md/PROTOCOL/이 문서/TASK-026의 마지막 ACL 추가 승인 섹션과 두 AUTHORIZATION 문서 읽기, clean fetch/ff-only/workspace:check.
-2. 기존 fixture-only copier·서명 wrapper NO-GO는 유지. 승인된 파일14,918개·정확한 root만 복사할 수 있는 **한정 실제 copier/Debug runner**의 구현·focused 부정 테스트부터 완료. 이전처럼 read-only parent 검사만으로 끝내지 말 것.
-3. **C:\b만** owner/DACL/상속/예상 밖 child/reparse 검토, 원시 ACL ignored 백업 후 필요한 최소 ACE·상속 변경. 다른 경로·재귀 ACL/권한 상승/현재 사용자·SYSTEM·Administrators 권한 약화 금지. 변경 뒤 실제 native ACL 재검증. 실패 시 STOP.
-4. 모든 파일별 승인 SHA, root 원자 claim·독립 물리 복사·원본 write 격리·디스크/오프라인 도구 검사 PASS라면 기존 승인 범위 내 **PUBLIC staging 최대1회**. 성공 후 clean child cache/도구 검증이 된 경우에만 **disposable :app:bundleDebug 최대1회**. 다운로드·자동 재시도 금지.
-5. 실시 내역/차단 사유를 기존 TASK-026 RESULT에 별도 REWORK 후속으로 기록하고 CURRENT REVIEW·구현/report 분리 커밋, 일반 push/원격 확인 후 중단.
+- Windows 제한 토큰의 선택 원본 파일·디렉터리 쓰기 거부는 관측했으나 합성 child가 기대한 파일을 만들지 못했다. nativePhase=CHILD_EXIT / RESTRICTED_PROCESS_FIXTURE_FAILED, 당시 exit code/로그 미수집으로 상세 OS 원인은 미확정이다.
+- 최초 합성 검사의 node.exe 복수 경로 인자 오류를 수정한 후 새 fixture에서 위 실패가 발생했다. 두 합성 자료를 보존했고 실제 승인 root/Gradle 재시도는0회다. 마지막 실패 뒤 native launch 재실행 없이 종료했다.
+- qualification 파일이 없고 구현 코드 해시와 일치하는 성공 증거 없이는 Run 모드가 ACL 변경 전에 차단된다. 실제 copy/Debug 전체 안전성이 검증됐다고 주장하지 않는다.
+- C:\b는 그대로이고 직접 child0개/승인 leaf 부재를 확인했다. ACL 변경·공개 복사·Debug 승인은 미소진이다. 새 root나 권한 상승/보안 정책 변경/캐시 복구로 우회하지 않았다.
+- 전체14,918개 현재 HEAD 재검증·실제 ACL 변경·candidate/offline tool/Debug AAB 검증은 미진행이다. 앱/Gradle/lock/fixture-only/서명 wrapper는 변경하지 않았다.
 
-## 승인 경계
+**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**
 
-- 이번 새 승인으로 허용된 것은 **C:\b만의 DACL 조정**이다. 기존 PUBLIC staging1회 + Debug1회 승인은 아직 미소진.
-- Play Release/업로드 인증서, Firebase private/DPAPI, 실사용 계정·구매·RTDN·Render/DB·녹음/기기, SDK/Gradle 다운로드/다른 root/파일 정리 미승인.
-- **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**
+REVIEW 푸시 후 중단. native 실패 검토 전 자동 재개·추가 ACL 변경·다음 TASK 시작 금지.
