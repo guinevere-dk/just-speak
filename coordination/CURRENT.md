@@ -5,11 +5,11 @@
 | 현재 작업 ID | **TASK-020** |
 | 지시서 | [tasks/TASK-020.md](tasks/TASK-020.md) |
 | 권장 모델/추론 | **GPT-6 Astra / High** |
-| 현재 상태 | **READY — Codex 실행 대기** |
+| 현재 상태 | **REVIEW — TASK-020 합성 staging 구현·검증 제출** |
 | 기준 구현 SHA | `723d40eac782c110f72777b8f9d7c8f9e520403a` |
 | 직전 보고 HEAD | `7834f2b735f39d727bb5560b67f6fab46edf4eae` |
-| TASK-020 구현 커밋 | 미시작 |
-| TASK-020 결과 | `reports/TASK-020-RESULT.md` (제출 전) |
+| TASK-020 구현 커밋 | `a22e1fda2ab4f4fb448756a2cd9bf28165a20d9d` |
+| TASK-020 결과 | [RESULT](reports/TASK-020-RESULT.md) · [STAGING-EVIDENCE](reports/TASK-020-STAGING-EVIDENCE.md) · [VALIDATION](reports/TASK-020-VALIDATION.json) |
 | ChatGPT 직전 판정 | **TASK-019 PASS (비실행 release 계획·계약 한정)** — [최종 검토](tasks/TASK-019.md) |
 | 작업 브랜치 | `codex/isolated-learning-transfer` |
 | 갱신일 | 2026-11-01 (Asia/Seoul) |
@@ -20,11 +20,12 @@
 - `scripts/androidPlayReleasePlan.cjs`의 비실행 계획 `PLAN_READY_PENDING_OWNER_APPROVAL` 및 184 Jest PASS/0 FAIL/1 SKIP, TypeScript/workspace PASS. 실제 native Release graph·write isolation·Firebase/업로드 서명은 **NOT_VERIFIED**.
 - `C:\b\p<token>`은 실제 외부 staging 승인/생성을 의미하지 않는 문자열 제안이며, 보고 HEAD 이후 계획의 source SHA를 최신으로 다시 검증해야 한다.
 
-## 실행할 작업 — TASK-020 READY
+## 제출된 작업 — TASK-020 REVIEW
 
-1. `AGENTS.md`, `coordination/PROTOCOL.md`, 이 문서와 [TASK-020](tasks/TASK-020.md) 확인 후 `npm run workspace:check`, remote fetch/ff-only, dirty/branch 점검.
-2. 실물 합성 파일로 **release용 비밀 전 staging/원자 claim/복사 후 해시/충돌 보호/실패 보존** 코드를 구현·검증. 이번 실제 쓰기는 **저장소 내부 새 synthetic fixture**만 허용; 외부 user root 및 실 `node_modules` 전체 복사 금지.
-3. Codex는 [TASK-020 지시서](tasks/TASK-020.md)의 산출물·집중 검증과 `coordination/reports/TASK-020-RESULT.md`를 제출하고 이 CURRENT를 **REVIEW**로 push한 뒤 중단한다. PASS/REWORK·다음 TASK 발행은 ChatGPT 담당.
+1. 새 `androidPlayIsolatedStage.cjs`에서 fixture 한정 실제 copier·원자 claim·hash/identity 검사·충돌 거부·partial 보존 구현. 기존 plan/wrapper/Gradle/앱·서버는 그대로 유지.
+2. **STAGE_FIXTURE_PASS**: 저장소 내부 source/dependency/Maven 합성3파일·107bytes 성공 stage1회. 실제 worker2개 claim 경쟁·실패 partial/source 보존 확인. 최종 선택14 PASS/0 FAIL/2 SKIP(junction·hardlink EPERM); TypeScript/workspace/syntax/diff 통과.
+3. CLI는 `STAGING_NOT_AUTHORIZED`, 외부 stage는 항상 차단. ACL/특수 reparse/적대적 OS 동시 교체와 실제 전체 manifest는 NOT_VERIFIED. 다음 승인 제안도 별도 경계 구현 검토 후 공개 입력 staging1회에 한정하며 키/Firebase/Gradle은 제외.
+4. Codex는 REVIEW 원격 반영 확인 후 중단. ChatGPT 검토를 기다리며 다음 TASK는 시작하지 않는다.
 
 ## 배포/비밀 경계
 

@@ -1,0 +1,847 @@
+{
+  "task": "TASK-020",
+  "implementationCommit": "a22e1fda2ab4f4fb448756a2cd9bf28165a20d9d",
+  "baseline": "f248a6c75a28756f35adcb2c56e6a31e59316185",
+  "status": "STAGE_FIXTURE_PASS",
+  "scope": "SYNTHETIC_FIXTURE_ONLY",
+  "tests": {
+    "totals": {
+      "files": 2,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 2
+    },
+    "selected": [
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "name": "one actual success binds reviewed plan/manifest, uses exclusive physical files, and rejects retry",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-001.json"
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "name": "preexisting empty root and sentinel are not reused or modified",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-001.json"
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "name": "hash failure preserves verified partial files, source metadata and blocks reuse",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-001.json"
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "name": "write interruption keeps zero-byte partial file and failure record without cleanup",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-001.json"
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "name": "manifest/plan drift, count/bytes/disk limits, missing source and source size reject",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-001.json"
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "name": "private/unknown paths, traversal, absolute paths, case duplicates and source/destination escape reject before probing",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/negative-final/run-001.json"
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "name": "secret/execute argument and environment getters never run; stage has no child/network capabilities",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-001.json"
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "name": "two actual workers race for one unused root: exactly one claim, both stop on deliberate manifest fault",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-001.json"
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "name": "actual junction cannot redirect source",
+        "status": "pending",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-001.json"
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "name": "actual file cannot redirect source",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-001.json"
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "name": "actual hardlink cannot redirect source",
+        "status": "pending",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-001.json"
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "name": "PowerShell AST proves unconditional signing denial and no Preflight fallthrough",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-002.json"
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "name": "legacy signing and post-build verification bytes are unchanged behind the barrier",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-002.json"
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "name": "preserved contract retains exact internal variant, separate flags and console version checks",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-002.json"
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "name": "preserved cryptography retains external key, input hash, certificate and bundle identity verification",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-002.json"
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "name": "Preflight terminates before credential, environment snapshot or output operations",
+        "status": "passed",
+        "rawJson": "artifacts/task-020-staging-01/focused/run-002.json"
+      }
+    ],
+    "runs": [
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayIsolatedStage.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-020-staging-01\\focused\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-020-staging-01\\focused\\run-001.json"
+        ],
+        "status": 1,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "a778472369c81b8897b1b810f010e1882cc06654e0ecf61874b1e46a3e047e78",
+        "log": "artifacts/task-020-staging-01/focused/run-001.log",
+        "logSha256": "1f96cd2f3061dda35f82f0851616ac5e8a93f035e5945b08b3b8014625959f5b",
+        "json": "artifacts/task-020-staging-01/focused/run-001.json",
+        "jsonSha256": "529c7cceb8922f91387fc2cefae037ce5226d5ac840dec1dac9c9c075c5eb918",
+        "passed": 8,
+        "failed": 1,
+        "pending": 2,
+        "success": false
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/internalPlayBuildWrapper.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-020-staging-01\\focused\\jest-cache-1",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-020-staging-01\\focused\\run-002.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+        "log": "artifacts/task-020-staging-01/focused/run-002.log",
+        "logSha256": "a9cbfe0db246714429ed79c46015c9bf23f9a1fa86439f0a66a8f91617dd9ee8",
+        "json": "artifacts/task-020-staging-01/focused/run-002.json",
+        "jsonSha256": "ebb62056432fa341ceeb95f6beffaf35ae9eb9e1d4c5cf89cb4c30046a985d7f",
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayIsolatedStage.test.ts",
+          "--testNamePattern=private/unknown",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-020-staging-01\\negative-final\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-020-staging-01\\negative-final\\run-001.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "5726dcd38608c14e9b1b0ceade74ad2055e1902ff0e38096fe14f0698f76e211",
+        "log": "artifacts/task-020-staging-01/negative-final/run-001.log",
+        "logSha256": "f6074cfb19e0701836cfe8c79cb4d66137ec2f1da82966e59ca0bef017dd2c51",
+        "json": "artifacts/task-020-staging-01/negative-final/run-001.json",
+        "jsonSha256": "75962815c1b0cd0f8eabbcf5ebd1373d1e44cc2348ac4c7a35842367f71906e0",
+        "passed": 1,
+        "failed": 0,
+        "pending": 10,
+        "success": true
+      }
+    ],
+    "finalTestSourceSha256": "5726dcd38608c14e9b1b0ceade74ad2055e1902ff0e38096fe14f0698f76e211",
+    "history": "Initial staging 8 passed/1 failed/2 skipped; wrapper 5 passed. Only one negative test rerun, 1 passed/10 name-filter pending. Final unique selection 14 passed/0 failed/2 capability skips; not a fresh full-suite pass.",
+    "soleTestChange": {
+      "from": "SRC/SAMPLE.ts",
+      "to": "src/SAMPLE.ts",
+      "reconstructedInitialHash": "a778472369c81b8897b1b810f010e1882cc06654e0ecf61874b1e46a3e047e78",
+      "matchesInitialRun": true
+    },
+    "skippedCapabilityEvidence": {
+      "junction": {
+        "available": false,
+        "code": "EPERM"
+      },
+      "file": {
+        "available": true
+      },
+      "hardlink": {
+        "available": false,
+        "code": "EPERM"
+      }
+    }
+  },
+  "actualStageSuccessCount": 1,
+  "fixtureEvidence": {
+    "path": "artifacts/task-020-evidence-wL2nWq/evidence.json",
+    "sha256": "d449f786149d2787cb9516fda971cf0e7a8bee6d319b38efd8c766d48bbe3c5e",
+    "scope": "SYNTHETIC_ONLY",
+    "links": {
+      "junction": {
+        "available": false,
+        "code": "EPERM"
+      },
+      "file": {
+        "available": true
+      },
+      "hardlink": {
+        "available": false,
+        "code": "EPERM"
+      }
+    },
+    "records": [
+      {
+        "label": "single-success-and-retry",
+        "fixture": "artifacts/task-020-fixture-xrIfiw",
+        "result": {
+          "status": "STAGE_FIXTURE_PASS",
+          "scope": "SYNTHETIC_FIXTURE_ONLY",
+          "sourceSha": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+          "manifestSha256": "574691f6893a081424fcd65ed48b2d46e9a72fae32f552c242ef3aa07da3aada",
+          "claimed": true,
+          "copiedFiles": 3,
+          "copiedBytes": 107,
+          "files": [
+            {
+              "path": "src/sample.ts",
+              "kind": "source",
+              "bytes": 31,
+              "sha256": "aeace2d67ef267dee27907fa06fe7c06e846937823aad339de7def4e65bfe631"
+            },
+            {
+              "path": "node_modules/demo/package.json",
+              "kind": "dependency",
+              "bytes": 34,
+              "sha256": "01597b1bc6ac8074c7e0032620ff1f469fa40e781867e977b7afcbe04d8ab6b5"
+            },
+            {
+              "path": "node_modules/expo-sqlite/local-maven-repo/expo.modules.sqlite/demo/1/demo-1.pom",
+              "kind": "dependency",
+              "bytes": 42,
+              "sha256": "8df28206860389790ad1050bdfcf08b1d26089b6bae3d2eab69b67c32a90b50d"
+            }
+          ],
+          "evidenceWritten": true,
+          "externalStageAllowed": false,
+          "buildAllowed": false,
+          "aclAndHostileConcurrentReplacement": "NOT_VERIFIED",
+          "unusualReparseTags": "NOT_VERIFIED",
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_PLAY_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false
+        },
+        "before": {
+          "node_modules/demo/package.json": {
+            "sha256": "01597b1bc6ac8074c7e0032620ff1f469fa40e781867e977b7afcbe04d8ab6b5",
+            "bytes": 34,
+            "mtimeMs": 1793506317425.6365,
+            "nlink": 1,
+            "identity": "508666669:1407374886806617"
+          },
+          "node_modules/expo-sqlite/local-maven-repo/expo.modules.sqlite/demo/1/demo-1.pom": {
+            "sha256": "8df28206860389790ad1050bdfcf08b1d26089b6bae3d2eab69b67c32a90b50d",
+            "bytes": 42,
+            "mtimeMs": 1793506317427.636,
+            "nlink": 1,
+            "identity": "508666669:1407374886806625"
+          },
+          "src/sample.ts": {
+            "sha256": "aeace2d67ef267dee27907fa06fe7c06e846937823aad339de7def4e65bfe631",
+            "bytes": 31,
+            "mtimeMs": 1793506317424.6443,
+            "nlink": 1,
+            "identity": "508666669:1407374886806614"
+          }
+        },
+        "after": {
+          "node_modules/demo/package.json": {
+            "sha256": "01597b1bc6ac8074c7e0032620ff1f469fa40e781867e977b7afcbe04d8ab6b5",
+            "bytes": 34,
+            "mtimeMs": 1793506317425.6365,
+            "nlink": 1,
+            "identity": "508666669:1407374886806617"
+          },
+          "node_modules/expo-sqlite/local-maven-repo/expo.modules.sqlite/demo/1/demo-1.pom": {
+            "sha256": "8df28206860389790ad1050bdfcf08b1d26089b6bae3d2eab69b67c32a90b50d",
+            "bytes": 42,
+            "mtimeMs": 1793506317427.636,
+            "nlink": 1,
+            "identity": "508666669:1407374886806625"
+          },
+          "src/sample.ts": {
+            "sha256": "aeace2d67ef267dee27907fa06fe7c06e846937823aad339de7def4e65bfe631",
+            "bytes": 31,
+            "mtimeMs": 1793506317424.6443,
+            "nlink": 1,
+            "identity": "508666669:1407374886806614"
+          }
+        },
+        "staged": {
+          "node_modules/demo/package.json": {
+            "sha256": "01597b1bc6ac8074c7e0032620ff1f469fa40e781867e977b7afcbe04d8ab6b5",
+            "bytes": 34,
+            "mtimeMs": 1793506317534.5977,
+            "nlink": 1,
+            "identity": "508666669:1407374886806633"
+          },
+          "node_modules/expo-sqlite/local-maven-repo/expo.modules.sqlite/demo/1/demo-1.pom": {
+            "sha256": "8df28206860389790ad1050bdfcf08b1d26089b6bae3d2eab69b67c32a90b50d",
+            "bytes": 42,
+            "mtimeMs": 1793506317582.8403,
+            "nlink": 1,
+            "identity": "508666669:1407374886806639"
+          },
+          "src/sample.ts": {
+            "sha256": "aeace2d67ef267dee27907fa06fe7c06e846937823aad339de7def4e65bfe631",
+            "bytes": 31,
+            "mtimeMs": 1793506317507.6877,
+            "nlink": 1,
+            "identity": "508666669:1407374886806630"
+          },
+          "stage-claim.json": {
+            "sha256": "94e5e07fa4e7814912613f6fe274c0b8c88b1b924ad4041dd90006e396c7ec4e",
+            "bytes": 173,
+            "mtimeMs": 1793506317492.3828,
+            "nlink": 1,
+            "identity": "508666669:1407374886806627"
+          },
+          "stage-result.json": {
+            "sha256": "8c48f09b646df267581699843a7759b3518a429974fd1a573c765ba784bcb0c6",
+            "bytes": 1204,
+            "mtimeMs": 1793506317618.874,
+            "nlink": 1,
+            "identity": "508666669:1407374886806640"
+          }
+        },
+        "writes": [
+          "",
+          "stage-claim.json",
+          "src",
+          "src\\sample.ts",
+          "node_modules",
+          "node_modules\\demo",
+          "node_modules\\demo\\package.json",
+          "node_modules",
+          "node_modules\\expo-sqlite",
+          "node_modules\\expo-sqlite\\local-maven-repo",
+          "node_modules\\expo-sqlite\\local-maven-repo\\expo.modules.sqlite",
+          "node_modules\\expo-sqlite\\local-maven-repo\\expo.modules.sqlite\\demo",
+          "node_modules\\expo-sqlite\\local-maven-repo\\expo.modules.sqlite\\demo\\1",
+          "node_modules\\expo-sqlite\\local-maven-repo\\expo.modules.sqlite\\demo\\1\\demo-1.pom",
+          "stage-result.json"
+        ]
+      },
+      {
+        "label": "existing-sentinel",
+        "fixture": "artifacts/task-020-fixture-klIu0S",
+        "result": {
+          "status": "BLOCKED_STAGING_ISOLATION",
+          "scope": "SYNTHETIC_FIXTURE_ONLY",
+          "sourceSha": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+          "manifestSha256": "574691f6893a081424fcd65ed48b2d46e9a72fae32f552c242ef3aa07da3aada",
+          "claimed": false,
+          "copiedFiles": 0,
+          "copiedBytes": 0,
+          "files": [],
+          "evidenceWritten": false,
+          "externalStageAllowed": false,
+          "buildAllowed": false,
+          "aclAndHostileConcurrentReplacement": "NOT_VERIFIED",
+          "unusualReparseTags": "NOT_VERIFIED",
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_PLAY_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false,
+          "failedPhase": "CLAIM",
+          "error": "EEXIST"
+        },
+        "before": {
+          "sentinel.txt": {
+            "sha256": "61b822fd86521785323f342ba64b7e48ed727123a8486592315829c3135f78a1",
+            "bytes": 18,
+            "mtimeMs": 1793506317649.6338,
+            "nlink": 1,
+            "identity": "508666669:1407374886806655"
+          }
+        },
+        "after": {
+          "sentinel.txt": {
+            "sha256": "61b822fd86521785323f342ba64b7e48ed727123a8486592315829c3135f78a1",
+            "bytes": 18,
+            "mtimeMs": 1793506317649.6338,
+            "nlink": 1,
+            "identity": "508666669:1407374886806655"
+          }
+        }
+      },
+      {
+        "label": "hash-failure-partial",
+        "fixture": "artifacts/task-020-fixture-0ZwHLy",
+        "result": {
+          "status": "BLOCKED_STAGING_ISOLATION",
+          "scope": "SYNTHETIC_FIXTURE_ONLY",
+          "sourceSha": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+          "manifestSha256": "6c143daee020ac200ef555d26cbc1db3754699398a076e54a016c887028fd62c",
+          "claimed": true,
+          "copiedFiles": 1,
+          "copiedBytes": 31,
+          "files": [
+            {
+              "path": "src/sample.ts",
+              "kind": "source",
+              "bytes": 31,
+              "sha256": "aeace2d67ef267dee27907fa06fe7c06e846937823aad339de7def4e65bfe631"
+            }
+          ],
+          "evidenceWritten": true,
+          "externalStageAllowed": false,
+          "buildAllowed": false,
+          "aclAndHostileConcurrentReplacement": "NOT_VERIFIED",
+          "unusualReparseTags": "NOT_VERIFIED",
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_PLAY_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false,
+          "failedPhase": "SOURCE",
+          "error": "SOURCE_HASH_MISMATCH"
+        },
+        "sourceUnchanged": true,
+        "partial": {
+          "src/sample.ts": {
+            "sha256": "aeace2d67ef267dee27907fa06fe7c06e846937823aad339de7def4e65bfe631",
+            "bytes": 31,
+            "mtimeMs": 1793506317691.6084,
+            "nlink": 1,
+            "identity": "508666669:1407374886806674"
+          },
+          "stage-claim.json": {
+            "sha256": "76d4f23c3eeada70bd69052097c4327f2cf46dc5b06204c3e449e9694c5c663f",
+            "bytes": 173,
+            "mtimeMs": 1793506317675.6228,
+            "nlink": 1,
+            "identity": "508666669:1407374886806672"
+          },
+          "stage-result.json": {
+            "sha256": "60504280912f442944bbc42054ba9c4c0be33e580128bce80863b9629599aff2",
+            "bytes": 841,
+            "mtimeMs": 1793506317705.4797,
+            "nlink": 1,
+            "identity": "508666669:1407374886806675"
+          }
+        }
+      },
+      {
+        "label": "write-interruption",
+        "fixture": "artifacts/task-020-fixture-k5XXy3",
+        "result": {
+          "status": "BLOCKED_STAGING_ISOLATION",
+          "scope": "SYNTHETIC_FIXTURE_ONLY",
+          "sourceSha": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+          "manifestSha256": "574691f6893a081424fcd65ed48b2d46e9a72fae32f552c242ef3aa07da3aada",
+          "claimed": true,
+          "copiedFiles": 0,
+          "copiedBytes": 0,
+          "files": [],
+          "evidenceWritten": true,
+          "externalStageAllowed": false,
+          "buildAllowed": false,
+          "aclAndHostileConcurrentReplacement": "NOT_VERIFIED",
+          "unusualReparseTags": "NOT_VERIFIED",
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_PLAY_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false,
+          "failedPhase": "COPY",
+          "error": "ENOSPC"
+        },
+        "partial": {
+          "src/sample.ts": {
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0,
+            "mtimeMs": 1793506317745.7725,
+            "nlink": 1,
+            "identity": "508666669:1407374886806952"
+          },
+          "stage-claim.json": {
+            "sha256": "94e5e07fa4e7814912613f6fe274c0b8c88b1b924ad4041dd90006e396c7ec4e",
+            "bytes": 173,
+            "mtimeMs": 1793506317731.7722,
+            "nlink": 1,
+            "identity": "508666669:1407374886806949"
+          },
+          "stage-result.json": {
+            "sha256": "2cfdb107430788fa5965e32cb9014b78a6ce12ca3beabeeb7eadd9031617cb60",
+            "bytes": 652,
+            "mtimeMs": 1793506317747.792,
+            "nlink": 1,
+            "identity": "508666669:1407374886806953"
+          }
+        },
+        "sourceUnchanged": true
+      },
+      {
+        "label": "missing-source",
+        "fixture": "artifacts/task-020-fixture-UGCD6T",
+        "result": {
+          "status": "BLOCKED_STAGING_ISOLATION",
+          "scope": "SYNTHETIC_FIXTURE_ONLY",
+          "sourceSha": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+          "manifestSha256": "8b85f7c06665af77d1a72e731dbd2c5d8eeb4036e384ee2cfe2d67ded6b327eb",
+          "claimed": true,
+          "copiedFiles": 0,
+          "copiedBytes": 0,
+          "files": [],
+          "evidenceWritten": true,
+          "externalStageAllowed": false,
+          "buildAllowed": false,
+          "aclAndHostileConcurrentReplacement": "NOT_VERIFIED",
+          "unusualReparseTags": "NOT_VERIFIED",
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_PLAY_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false,
+          "failedPhase": "SOURCE",
+          "error": "ENOENT"
+        }
+      },
+      {
+        "label": "size-mismatch",
+        "fixture": "artifacts/task-020-fixture-P54z8s",
+        "result": {
+          "status": "BLOCKED_STAGING_ISOLATION",
+          "scope": "SYNTHETIC_FIXTURE_ONLY",
+          "sourceSha": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+          "manifestSha256": "da7ee82ceadde1d45942ede20af213fc27adec23f848ffea66499b38763b3d6a",
+          "claimed": true,
+          "copiedFiles": 0,
+          "copiedBytes": 0,
+          "files": [],
+          "evidenceWritten": true,
+          "externalStageAllowed": false,
+          "buildAllowed": false,
+          "aclAndHostileConcurrentReplacement": "NOT_VERIFIED",
+          "unusualReparseTags": "NOT_VERIFIED",
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_PLAY_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false,
+          "failedPhase": "SOURCE",
+          "error": "SOURCE_UNSAFE"
+        }
+      },
+      {
+        "label": "parallel-claim",
+        "fixture": "artifacts/task-020-fixture-G3tt9E",
+        "result": [
+          {
+            "status": "BLOCKED_STAGING_ISOLATION",
+            "scope": "SYNTHETIC_FIXTURE_ONLY",
+            "sourceSha": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+            "manifestSha256": "6c143daee020ac200ef555d26cbc1db3754699398a076e54a016c887028fd62c",
+            "claimed": true,
+            "copiedFiles": 1,
+            "copiedBytes": 31,
+            "files": [
+              {
+                "path": "src/sample.ts",
+                "kind": "source",
+                "bytes": 31,
+                "sha256": "aeace2d67ef267dee27907fa06fe7c06e846937823aad339de7def4e65bfe631"
+              }
+            ],
+            "evidenceWritten": true,
+            "externalStageAllowed": false,
+            "buildAllowed": false,
+            "aclAndHostileConcurrentReplacement": "NOT_VERIFIED",
+            "unusualReparseTags": "NOT_VERIFIED",
+            "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+            "SIGNED_PLAY_AAB": false,
+            "PLAY_UPLOAD": false,
+            "PRODUCTION_GO": false,
+            "failedPhase": "SOURCE",
+            "error": "SOURCE_HASH_MISMATCH"
+          },
+          {
+            "status": "BLOCKED_STAGING_ISOLATION",
+            "scope": "SYNTHETIC_FIXTURE_ONLY",
+            "sourceSha": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+            "manifestSha256": "6c143daee020ac200ef555d26cbc1db3754699398a076e54a016c887028fd62c",
+            "claimed": false,
+            "copiedFiles": 0,
+            "copiedBytes": 0,
+            "files": [],
+            "evidenceWritten": false,
+            "externalStageAllowed": false,
+            "buildAllowed": false,
+            "aclAndHostileConcurrentReplacement": "NOT_VERIFIED",
+            "unusualReparseTags": "NOT_VERIFIED",
+            "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+            "SIGNED_PLAY_AAB": false,
+            "PLAY_UPLOAD": false,
+            "PRODUCTION_GO": false,
+            "failedPhase": "CLAIM",
+            "error": "EEXIST"
+          }
+        ],
+        "sourceUnchanged": true,
+        "partial": {
+          "src/sample.ts": {
+            "sha256": "aeace2d67ef267dee27907fa06fe7c06e846937823aad339de7def4e65bfe631",
+            "bytes": 31,
+            "mtimeMs": 1793506317886.215,
+            "nlink": 1,
+            "identity": "508666669:1407374886807144"
+          },
+          "stage-claim.json": {
+            "sha256": "76d4f23c3eeada70bd69052097c4327f2cf46dc5b06204c3e449e9694c5c663f",
+            "bytes": 173,
+            "mtimeMs": 1793506317869.5415,
+            "nlink": 1,
+            "identity": "508666669:1407374886807142"
+          },
+          "stage-result.json": {
+            "sha256": "60504280912f442944bbc42054ba9c4c0be33e580128bce80863b9629599aff2",
+            "bytes": 841,
+            "mtimeMs": 1793506317902.2568,
+            "nlink": 1,
+            "identity": "508666669:1407374886807145"
+          }
+        }
+      },
+      {
+        "label": "actual-link-file",
+        "fixture": "artifacts/task-020-fixture-esR0WA",
+        "result": {
+          "status": "BLOCKED_STAGING_ISOLATION",
+          "scope": "SYNTHETIC_FIXTURE_ONLY",
+          "sourceSha": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+          "manifestSha256": "574691f6893a081424fcd65ed48b2d46e9a72fae32f552c242ef3aa07da3aada",
+          "claimed": true,
+          "copiedFiles": 0,
+          "copiedBytes": 0,
+          "files": [],
+          "evidenceWritten": true,
+          "externalStageAllowed": false,
+          "buildAllowed": false,
+          "aclAndHostileConcurrentReplacement": "NOT_VERIFIED",
+          "unusualReparseTags": "NOT_VERIFIED",
+          "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+          "SIGNED_PLAY_AAB": false,
+          "PLAY_UPLOAD": false,
+          "PRODUCTION_GO": false,
+          "failedPhase": "SOURCE",
+          "error": "SOURCE_UNSAFE"
+        }
+      }
+    ]
+  },
+  "staticChecks": {
+    "checks": [
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-020-staging-01/static-final/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-020-staging-01/static-final/workspace.log",
+        "sha256": "b8dd1022b25983c2f8ae64dbc2300ff5fb4902c48504db8f94acf7461caca8c8"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "audit": {
+    "protectedSource": [
+      {
+        "file": "app.json",
+        "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+        "matchesPrevious": true
+      },
+      {
+        "file": "package.json",
+        "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+        "matchesPrevious": true
+      },
+      {
+        "file": "package-lock.json",
+        "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+        "matchesPrevious": true
+      },
+      {
+        "file": "android/settings.gradle",
+        "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+        "matchesPrevious": true
+      },
+      {
+        "file": "android/app/build.gradle",
+        "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+        "matchesPrevious": true
+      },
+      {
+        "file": "android/gradle/wrapper/gradle-wrapper.properties",
+        "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+        "matchesPrevious": true
+      },
+      {
+        "file": "scripts/buildAndroidPlayBundle.ps1",
+        "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+        "matchesPrevious": true
+      },
+      {
+        "file": "android/app/local-fast-development.gradle",
+        "sha256": "ddedaff5969be7df14249bc08baa9ba25158064ba2c5e274ae87ddf9b39f1c13",
+        "matchesPrevious": true
+      }
+    ],
+    "stageSha256": "bc71e78bc07cf36517db9fda2f953c4eea43bf4e6da9b58386ebaff75bd1ba49",
+    "syntax": {
+      "exitCode": 0
+    },
+    "cli": {
+      "exitCode": 1,
+      "result": {
+        "status": "STAGING_NOT_AUTHORIZED",
+        "buildAllowed": false,
+        "SIGNED_PLAY_AAB": false,
+        "PLAY_UPLOAD": false,
+        "PRODUCTION_GO": false
+      },
+      "stderrEmpty": true
+    },
+    "debugGuard": {
+      "method": "source hash and narrow-condition inspection only; no Groovy/native invocation",
+      "unchanged": true,
+      "conditions": [
+        {
+          "value": "requested.size() == 1",
+          "present": true
+        },
+        {
+          "value": "[':app:bundledebug', 'bundledebug']",
+          "present": true
+        },
+        {
+          "value": "!appTasks.any { it.contains('release') }",
+          "present": true
+        },
+        {
+          "value": "it == 'predevlocalbuild'",
+          "present": true
+        },
+        {
+          "value": "!sharedDebugPreBuildOnly",
+          "present": true
+        },
+        {
+          "value": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+          "present": true
+        },
+        {
+          "value": "findProperty('veroryFirebaseConfigFile')",
+          "present": true
+        }
+      ]
+    },
+    "stageFunctionCapabilities": [
+      "node:fs",
+      "node:path",
+      "node:crypto"
+    ],
+    "externalRootProbe": 0,
+    "nativeInvocation": 0,
+    "signingInvocation": 0,
+    "note": "Counts apply to this task, not OS-wide telemetry. Test harness Node CLI subprocess is not invoked by stageFixture."
+  },
+  "sourceInputs": [
+    {
+      "file": "scripts/androidPlayIsolatedStage.cjs",
+      "sha256": "bc71e78bc07cf36517db9fda2f953c4eea43bf4e6da9b58386ebaff75bd1ba49"
+    },
+    {
+      "file": "tests/security/androidPlayIsolatedStage.test.ts",
+      "sha256": "5726dcd38608c14e9b1b0ceade74ad2055e1902ff0e38096fe14f0698f76e211"
+    },
+    {
+      "file": "coordination/reports/TASK-020-STAGING-EVIDENCE.md",
+      "sha256": "5ae58dd74fe706da48e1722d001d14a0f7b473116fa845b56c21b125aeb5b1cb"
+    }
+  ],
+  "launcher": {
+    "path": "artifacts/task-020-staging-01/run-clean.ps1",
+    "sha256": "cab316a6dfd78ac35760f41f0aca353c4cbeff461ded621245f4b32889ce05d8",
+    "environmentClearedBeforeNode": true
+  },
+  "limitations": [
+    "Fixture receipt source pin is not provenance proof for synthetic literal bytes",
+    "ACL, unusual reparse tags and hostile concurrent path replacement NOT_VERIFIED",
+    "Windows junction/hardlink tests skipped EPERM; file symlink rejection executed",
+    "Parallel workers tested cooperating claim collision, not hostile OS replacement",
+    "ENOSPC injected exception, not process kill or actual disk exhaustion",
+    "Actual external root and full RN/Expo manifest/closure unverified"
+  ],
+  "stageCli": "STAGING_NOT_AUTHORIZED",
+  "actualReleasePath": "BLOCKED_RELEASE_PATH",
+  "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+  "externalStageAllowed": false,
+  "SIGNED_PLAY_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false
+}
