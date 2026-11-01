@@ -1,7 +1,7 @@
 # TASK-017 — 짧은 임시 복사본에서 실제 Gradle 빌드 및 검증용 AAB 시도
 
 - 작성: ChatGPT / 2026-11-01 KST
-- 상태: **READY**
+- 상태: **PASS (로컬 dev APK 생성·ARM64/서명 검증 한정; debug AAB BLOCKED)**
 - **권장 Codex 모델: GPT-6.1 Sol / High.** 일반 Windows/Gradle 빌드 실행·진단 작업. 실제 개인 서명키/결제·운영 DB를 만져야 하는 별도 고위험 단계에는 Astra/Ultra 재평가.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - **사용자 승인 배경**: 기존 하나의 개발 프로젝트를 유지하고 별도 **짧은 임시 복사본에서 정상적인 Gradle 빌드 후 AAB를 검증하는 간단한 방식**으로 진행하자는 제안에 사용자가 "좋아. 그렇게 진행하자"라고 명시 동의. 이는 **새 임시 빌드 폴더 생성, 공개 프로젝트 입력의 물리 복사 및 통제된 로컬 비서명/디버그 Android 빌드**까지의 작업 승인이다. Play upload **실제 서명키/DPAPI/Firebase 비밀 입력 사용**, Play 업로드·게시, 실계정/결제·RTDN·AI, Render/운영 변경, 개인 기기 설치·개인 파일 삭제는 승인으로 해석하지 않는다.
@@ -55,3 +55,15 @@
 
 ## ChatGPT 검토
 미검토. 실제 short clone 생성·standard Gradle task 실행 여부와 정확한 stdout/manifest/artifact SHA, 공용 Android SDK/Gradle·기존 보존 경계/예산, debug/devLocal AAB와 Play signed AAB의 구별, 미완료 실패가 '안전성 테스트 PASS'로 둔갑하지 않았는지 감사 후 PASS/REWORK 판정.
+
+
+## ChatGPT 최종 검토 — 2026-11-01
+
+- **판정: PASS — `LOCAL_NATIVE_SMOKE_PASS` (`assembleDevLocal` 실제 성공한 디버그 개발 APK, ARM64/패키지/버전/디버그 인증서 검증에 한정).** 본 TASK의 후속 `bundleDebug` 시도는 정상 실행됐지만 **기존 정책 차단으로 AAB 0개**이며 **AAB/JS-Hermes release packaging 검증은 BLOCKED**. **`SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false`** 유지.
+- 검토된 절차/source 핀 `297568d602abc664cb96af2fdb962c6dd2db79b5`, Codex 보고 커밋 `c318c72ef0f1e4eeebbf82825f8c9e8e4131068d`. 두 커밋의 원격 Git diff는 [`TASK-017-BUILD-PROCEDURE.md`](../reports/TASK-017-BUILD-PROCEDURE.md), RESULT, VALIDATION, CURRENT만. App/Main/src/Android/Gradle signing·Firebase/billing/가격·개인정보·정책 소스 변경 없음.
+- **실제 산출물 증거**: Codex 실행 보고 `C:\opbuild\myopic-297568d6\android\app\build\outputs\apk\devLocal\app-devLocal.apk`, **56,415,059 bytes**, SHA256 **`c64b55bb24f6d76fbb0a59b0d3ab2a7b6c1622bd15295b3ce575747c6a543044`**. SDK36 `aapt badging`: `com.justspeak.app.dev`, `versionCode 88`, `versionName 1.1.9.local-dev`; `apksigner verify --print-certs` disposable debug signature PASS, 공개 debug cert SHA256 `747e288ec244b269195c55cab060e4277588e020218a21bb16e7597605d697bc`; APK ZIP에는 `lib/arm64-v8a/` 라이브러리 17개, 다른 ABI 보고 없음. BuildConfig에서는 devLocal true·auth/AI/billing/transfer false. `index.android.bundle` 0개인 Metro 개발판으로 오프라인 JS/로그인·결제/AI 실행 증명 불가. **APK는 사용자의 Windows PC에만 보존되며 GitHub 첨부 파일이나 이 대화의 검증된 다운로드 파일은 아니다.** ChatGPT가 원시 APK를 직접 로컬로 가져와 분석하거나 실기기 설치한 것은 아님.
+- 실제 Gradle `:app:assembleDevLocal`은 Node24.15, Gradle9.3.1/JDK21 runtime·17 toolchain, Android SDK36/NDK27.1 사용 최종 **184 tasks, exit0**. 이전에 offline cache 부족, JDK auto-discovery 설정, 공개 Android signing-policy JSON2개 및 `expo.modules.sqlite`라는 공개 Maven publication 디렉터리를 이름만으로 DB 오분류한 입력 누락을 같은 고정 Git source/installed package bytes로 보완한 이력을 RESULT/VALIDATION에 기록; 추정된 다운로드/Gradle/source changes를 새 PASS로 셈하지 않는다. 최종 short candidate **5,422,313,046 bytes / 사용상한10GiB 이내**, 관찰 C: 잔여 **36,843,962,368 bytes** (min8GiB 충족). 원본 선택7개 file SHA/mtime 전후 동일, 원본 Git/기존 AAB·candidate/비밀 입력·고객 파일/AVD 보존 보고. OS 전체 write sandbox는 아님.
+- **AAB blocker 코드 독립 확인**: `android/app/local-fast-development.gradle` 23~35행의 `gradle.taskGraph.whenReady`는 graph에 devLocal task가 하나라도 있고, `bundle`/release task 또는 금지된 auth 관련 property가 있으면 `LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK`를 던진다. `:app:bundleDebug` 실제 **1회 exit1**, 동일 sentinel; **어떤 devLocal task/edge가 graph에 나타났는지 아직 진단되지 않음**. 이것이 의도적인 혼합 작업 차단인지 불필요한 cross-variant 연결인지 증명 전에는 gate를 삭제/약화해서 AAB를 강제로 만들 수 없음. AAB package/manifest/ARM64/JS/서명/번들 파일 **NOT_VERIFIED**.
+- **검사 경계**: `npm run workspace:check`, `npx --no-install tsc --noEmit` PASS는 Codex 현지 기록. 신규 Jest=0이고 TASK-016 230/TASK-014 583 테스트를 재집계하지 않음. `TASK-017-VALIDATION.json` APK 결과·source-preserved·build exit·AAB blocker와 보고서를 대조. 이 제한 PASS는 실제 사용자 PC raw APK 자체의 ChatGPT 직접 바이트 검증/설치 허가가 아님.
+- **후속 TASK-018 방향**: 기존 짧은 독립 빌드 복사본은 보존. 먼저 `bundleDebug`의 정확한 graph에 왜 devLocal task가 포함되는지 **민감값 없는 task 이름과 dependency edge**로 진단. 진짜 혼합 변형/보호 정책 문제면 AAB는 BLOCKED로 두고 근거 보고. 기존 의도한 devLocal-isolation을 유지하는 **극히 작은 Gradle 정책 수정 및 음성/계정/AI/과금 기능 개발 제한 회귀**가 가능할 때에만 새 source SHA의 **새** 짧은 임시 복사본에서 `:app:bundleDebug` 1회 빌드·실제 JS/Hermes/패키지·ABI·디버그 서명 검증. 실키/DPAPI/Firebase/Play internalPlayRelease·업로드/Render/기기 설치 별도 승인 없으므로 이번 작업에서도 금지. 단순 mock test만 수백개 추가하는 방향 금지.
+- 남은 매일 오픽 출시 P0: 실제 **signed internalPlayRelease ARM64 AAB**, 승인 Firebase/업로드 키, Play 업로드 직전 versionCode88 재확인, 알림과 별개 매일 오픽 실제 구매·RTDN/환불·AI E2E, 개인정보 시행일/기존 Alpha87 고지·미성년 결제·유료 삭제·법정 보존, Render 신규 코드/운영 전역 writer fence·독립 backup/동일 키/최신 결제·삭제 watermark·Linux runtime. SideClock 수익 지급 알림은 user 별도 처리로 이 앱의 P0가 아님.
