@@ -25,7 +25,7 @@
 
 ## 다음 결정 — 사용자 명시 승인 대기, TASK-026 자동 발행 금지
 
-**승인 요청 제안:** 구현 `a217d7fab1a7ee3c63e6be0ce37d87fb1348a513`의 공개 파일 manifest SHA `f240a08dd9507729c3c1196ba9f0f8e3335866ee1f5b4022da2b8e970d191910`, RN 정책 SHA `13497bd2f90cca89ff5d16d9de927ccec3efe70b4529daf9cc600a465559f0b1`를 기준으로 **새 고유 `C:\\b\\t025-a217d7f-f240a08d` root에서 공개 파일14,918개/157,969,783bytes를 물리 1회 복사·hash 검증**하고, 별도로 명시 허가한 경우에만 **새 disposable Debug key와 `:app:bundleDebug` 최대1회**를 진행하는 통제 시험. root는 아직 존재/충돌을 조회하지 않았으며 검토된 복사 실행기 구현·사전 안전성 평가부터 필요.
+**승인 요청 제안:** 구현 `a217d7fab1a7ee3c63e6be0ce37d87fb1348a513`의 공개 파일 manifest SHA `f240a08dd9507729c3c1196ba9f0f8e3335866ee1f5b4022da2b8e970d191910`, RN 정책 SHA `13497bd2f90cca89ff5d16d9de927ccec3efe70b4529daf9cc600a465559f0b1`를 기준으로 **새 고유 `C:\b\t025-a217d7f-f240a08d` root에서 공개 파일14,918개/157,969,783bytes를 물리 1회 복사·hash 검증**하고, 별도로 명시 허가한 경우에만 **새 disposable Debug key와 `:app:bundleDebug` 최대1회**를 진행하는 통제 시험. root는 아직 존재/충돌을 조회하지 않았으며 검토된 복사 실행기 구현·사전 안전성 평가부터 필요.
 
 **필수 GO 선행:** clean source/lock/manifest·실제 bytes 재검증 (보고·PASS 문서 HEAD가 바뀐 만큼 고정 input SHA의 재확인), root 조상/leaf/ACL·reparse·hardlink·원자 claim 검토, source/dependency 물리 독립·원본 write 격리, clean child env와 자체 Gradle/TEMP/HOME/Metro/Android user home/cache, 기존 SDK/JDK만. 공개 복사 1GiB/50k/개별16MiB, 후보 최대10GiB, 여유18GiB/유지8GiB. 파일/도구 누락·미승인 다운로드·드리프트/쓰기 탈출/서명·Firebase 비밀 요구 시 STOP; partial 증거 보존, 자동 cleanup·재시도 금지.
 
