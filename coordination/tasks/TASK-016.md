@@ -2,7 +2,7 @@
 
 - 작성자: ChatGPT
 - 날짜: 2026-11-01 (Asia/Seoul)
-- 상태: **READY**
+- 상태: **PASS (정적 short-root plan·합성 Node 검증 한정)**
 - 권장 Codex 모델: **GPT-6 Astra / High**. 운영 비밀·서명·전체 native build를 다루지 않는 제한적 코드 및 검증 작업. 범위가 native/서명으로 확대될 때는 자동 승격하지 말고 중단 후 새 지시를 받는다.
 - 저장소: `guinevere-dk/just-speak`, 브랜치 `codex/isolated-learning-transfer`.
 - 기준: TASK-015 제한적 PASS / SHORT INDEPENDENT ROOT Option A (승인 전 실행 STOP). 현재 CURRENT 갱신 뒤 최신 HEAD에서 fetch/ff-only로 동기화한다.
@@ -49,3 +49,16 @@ TASK-015는 A/B/C 중 A(짧은 별도 물리 작업공간)을 조건부 추천�
 
 ## ChatGPT 최종 검토
 미검토. 실제 수정된 JS가 외부 경로/비밀에 접근·생성하는지, source/asset/장경로를 실제 BUILD_READY로 오판하지 않았는지, 합성 Node nested `require.resolve({paths})`의 포착 범위, 다음 owner 행동이 정확히 분리됐는지 확인하여 제한적 PASS 또는 REWORK 판정.
+
+
+## ChatGPT 최종 검토 — 2026-11-01
+
+- **판정: PASS — read-only short-root DRY_RUN_ONLY, 제한된 public Git source inventory, 합성 네 파일 독립 복제와 표준 Node nested require.resolve 반례에 한함**. 실제 외부 빌드 root 승인·생성/예약/복제/Gradle·Play 서명/AAB 준비 판정은 아님. **`NEXT_STEP_KIND=NEEDS_EXPLICIT_PATH_AND_COPY_APPROVAL`**. `BLOCKED_DEPENDENCY_ISOLATION / BLOCKED_NATIVE_ISOLATION / NO_GO_SIGNING_WRAPPER / SIGNED_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false` 유지.
+- Codex 구현 `e628fc0491cf6eea28122ebc46160f1010df02d1`, 보고 `3ef508e67ac9ebfd51f1daef29124beac2540b46`. 독립 Git diff 확인: TASK-016 구현 commit은 `scripts/androidPlayShortWorkspacePlan.cjs` 새 45줄, `scripts/androidPlayIsolatedWorkspace.cjs` 기존 guarded Git reader의 read-only `inspectPublicSource` export, 합성 fixture helper·테스트 1개. 보고 commit은 CURRENT, TESTS/CONTRACT/OWNER-ACTION/RESULT만. 앱/서버/Android Gradle/signing wrapper/정책·상품·버전/외부 환경 변경은 이 두 commit에 없음.
+- **추가 브랜치 주의**: TASK-016 보고 commit 이후 원격 HEAD에는 `AGENTS.md`, `docs/WORKSPACE.md`를 갱신한 **별개 2커밋**이 있었다. 이 2개를 TASK-016 코드 변경이나 230-test source 기준에 소급 귀속하지 않는다. 별도 기존 사용자/에이전트 변경의 파일 내용은 이번 심사로 변경/되돌림하지 않는다. 다음 작업 시 최신 원격 HEAD/source SHA와 현재 AGENTS를 다시 읽어야 한다.
+- **코드 확인**: Planner는 기본/명시 `--candidate` 계획 문자열 이외 CLI와 `--execute, --create, --copy, --build, --sign, --force` 등을 거부; Windows path 문법·정규화 및 원본 repo 조상/하위 텍스트를 검사하고 `stat/realpath/mkdir` 또는 외부 경로 실제 접근을 실행하지 않는다. `source.inspectPublicSource`는 사전 Git config/provenance/HEAD/branch/index/clean 경계와 commit/tree/blob 해시를 통한 소스맵 읽기, 고정 `app.json`/`appVersion.ts`/`build.gradle` 버전 검사로 scope 제한. 외부 경로의 실제 존재/ACL/link alias는 `NOT_VERIFIED`. 앱 source marker/계약은 `SOURCE_COPY_COMPLETE_ONLY`로도 새로 생성하지 않는다.
+- 합성 `task016Fixture.cjs`는 Git 제외 새 `artifacts/task-016-*`의 하드코딩된 더미4파일만 O_EXCL/fdatasync 물리 복제하며, 링크·원본 drift·중복 root·부분 실패를 거부. 표준 Node 자식에서 더미 RN/Gradle plugin에 대한 **실제 중첩 `require.resolve(plugin,{paths:[require.resolve(rn/package.json)]})`**가 독립 clone에서 내부 경로를 찾고 불완전 sibling에서 합성 부모 fallback이 발생함을 확인했다. **실제 React Native/Expo/Metro/Gradle 코드 실행 증거가 아니며**, custom Node hook을 Play 런처에 연결하지 않는다.
+- **시험 수 검증**: `TASK-016-TESTS.json` `selectedRuns` 6 고유 파일 **230 PASS/0 FAIL/0 SKIP**를 직접 재계산 (신규 short plan35, 기존 Preflight138 + signing wrapper AST5 + signing policy10 + appVersion9 + Firebase config33). 최초 신규 suite `NODE_ENV` 타입 오류/0 case와 초기 tsc exit2는 최종 재실행35 PASS·tsc exit0으로 대체, history 중복 계산하지 않았다. 실제 clean canonical repo dry-run 2회는 source473/asset10 계획값, `fileCopyCount=0`·`created/reserved=false`·`buildAllowed=false`; `--execute`는 exit1/null source로 FAIL_CLOSED. 이번 앱 원본 8개 선택 file metadata 전후 hash 일치; 원본 전체 OS/cache/개인 자료 불변을 독립 증명하지는 않음. TypeScript/workspace/Node syntax/diff PASS는 Codex 현지 기록이고 ChatGPT가 사용자 PC에서 직접 재실행한 것은 아님.
+- **중요한 한계**: 긴 경로 개선106자·잔여0~3은 기존 TASK-014 static metadata를 사용한 가짜 prefix 계산이고 Windows native 빌드 실측 아님. Public source 473/asset10은 whitelist 측정이지 Metro/platform dynamic/native/full closure가 아니다. 기본 Gradle/CMake/SDK/OS/Node ancestor/global resolution과 external credential 경계는 여전히 미검증. 실제 출시 보호가 아닌 별도 승인 전 dry-run 성공이다.
+- **다음 단계/모델 선택**: 사용자에게 **짧은 별도 빌드 root의 정확한 경로 및 기존 파일 보호·공개 복제 범위에 대한 별도 동의**를 받아야 한다. 아직 정확한 위치/manifest·파일 hash/provenance/복제량 및 Gradle SDK writer가 완성되지 않았으므로 TASK-017 실행 권한/READY를 자동 생성하지 않는다. 그 이전의 단순 정적 테스트는 이미 충분하다. 향후 소규모 코드·파일 출처/경로 검사에는 **GPT-6.1 Sol / High 기본**, 정리성 문서·단순 회귀에는 Medium을 권장한다. **Astra/Ultra는 금전 원장·실 운영 DB migration, native signing trust boundary·복잡한 race/rollback**처럼 상위 위험인 과제에서만 선택적으로 지정한다.
+- SideClock 수익 지급 알림은 사용자가 별도 처리한다고 확인한 외부 사항으로서 매일 오픽 P0가 아니다. 대신 개인정보 실제 시행일/기존 Alpha87 사용자 고지·미성년 결제·유료 삭제/보존, 승인된 Firebase client/ARM64 signed AAB·version88 재확인·실 Play 구매/RTDN·AI, Render 구 Live 대비 새 코드/독립 backup/전체 writer fence/목표 Linux runtime은 **매일 오픽 고유 P0**로 유지한다.
