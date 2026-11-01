@@ -11,6 +11,7 @@
 - 복구와 배포 기준은 `docs/WORKSPACE.md`를 따른다. 이번 통합은 새 앱·서버 배포나 모니터링 활성화를 포함하지 않는다.
 
 ### 주기적 용량 정리 — 사용자 지시 2026-11-01
+- **후속 STORAGE-AUDIT 지시가 기존 자동 삭제 허용 범위를 제한한다.** [저장공간 정책](docs/STORAGE_POLICY.md)을 모든 개발 TASK 종료 시 적용한다. 최초 정리안 승인 전에는 삭제하지 않으며, 승인 후에도 해당 TASK에서 새로 만든 A등급만 5개 안전 조건을 모두 확인한 뒤 자동 정리한다. 기존 파일·node_modules·대용량 캐시·과거 작업공간은 B등급으로 매번 별도 승인, 공식 증거·복구·키·DB·QA APK는 C등급으로 보존한다. TASK-017 개발 APK는 실기기 QA 완료 전 보호한다.
 - 사용자는 불필요한 파일의 주기적 정리를 승인했다. 매일 점검하고 대용량 작업 종료 때도 확인하되, 완료된 작업의 재생성 가능한 미사용 캐시·컴파일 중간 파일만 정리한다. 상세 기준은 `docs/WORKSPACE.md`의 같은 날짜 절을 따른다.
 - 중앙 정리에서 과거 작업 사본의 node_modules·Android 중간 파일과 공유 Gradle caches/wrapper 배포본이 삭제됐다. 과거 경로나 offline 캐시가 아직 존재한다고 가정하지 않는다. 재설치·다운로드·빌드는 기존의 별도 실행 권한을 따른다.
 - 현재 기준 소스·node_modules·설정·Git/미커밋 변경·테스트 입력/검증 증거·APK/AAB/build outputs·서명/Firebase·DB/녹음·복구 번들·AVD는 보존한다. `artifacts/benchmark`, `artifacts/p1b-stage2`, coordination에서 참조하는 증거와 보존 지정 candidate는 정기 삭제 대상이 아니다.
