@@ -1,7 +1,7 @@
 # TASK-026 — 승인된 공개 staging 1회 및 Debug AAB 실측 1회
 
 작성: ChatGPT / 2026-11-01 KST
-상태: **REWORK — native DLL_INIT 실패와 추가 오프라인 캐시 승인 대기; ACL/실물 복사/Gradle 0회 유지**
+상태: **REWORK — native1회·Gradle PUBLIC cache1회 추가 승인 완료; 실제 GO 사전조건 필수**
 권장 모델: **GPT-6 Astra / Ultra (이번 Windows native security 진단에 한정; 일반 작업은 GPT-6.1 Sol / High)**
 브랜치: codex/isolated-learning-transfer
 선행: TASK-025 PASS; 구현 a217d7fab1a7ee3c63e6be0ce37d87fb1348a513.
@@ -166,3 +166,25 @@
 4. TASK-026-RESULT에 2026-11-01 후속 REWORK 증거 및 현 상태, 매개변수/해시·원인/남은 미확인·추가 승인 요청을 추가하고 CURRENT REVIEW를 분리 커밋, 일반 push 후 종료. PASS/새 TASK는 ChatGPT만 결정. 새로운 보고서에서도 unit70 PASS와 native2 FAIL을 섞어 합격처럼 표현하지 말 것.
 
 **현재 신규 사용자 승인 요청:** (A) 안전제한 유지한 새 synthetic native 진단 최대1회, (B) 공개성/개별 SHA 검증을 통과한 TASK-018 Gradle cache/배포본 최대2,321개/958,013,303bytes를 새 격리 후보로 독립 복사 최대1회. 둘 다 이전 승인에 포함되지 않음. 실 Play 서명·Firebase/운영·실기기/결제는 미승인. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.
+
+
+## 2026-11-01 사용자 추가 승인 확정 — 동일 TASK-026 REWORK
+
+**승인된 추가 동작 두 건**: (A) 제한된 Windows synthetic native child 시험 **새로 최대1회**, (B) 기존 TASK-018의 검증된 공개 Gradle 배포본·캐시 **최대2,321파일/958,013,303bytes 독립 물리복사 최대1회**. 공식 추가 승인 기록: coordination/reports/TASK-026-ADDITIONAL-AUTHORIZATION.md. 앞선 “추가 승인 미확보” 기록은 과거 상태다. 기존 C:\b 한정 ACL 조정 승인, 앱 PUBLIC14,918파일/157,969,783bytes 복사1회, disposable Debug :app:bundleDebug1회 역시 취소되거나 소진되지 않았다.
+
+### REWORK 진행 순서
+
+1. 최신 원격 clean fetch/ff-only 후 AGENTS.md, PROTOCOL, CURRENT, TASK-026 전체 및 신규 추가 승인서를 포함한 세 건의 승인 기록, 최신 RESULT/OFFLINE-FEASIBILITY를 읽고 workspace:check. dirty/branch divergence면 STOP. 모델 GPT-6 Astra / Ultra (Win32 native 보안), 캐시 분류·일반 작업은 GPT-6.1 Sol / High도 가능.
+2. native 코드의 CREATE_NO_WINDOW(0x08000000), CreateProcessAsUser/STARTUPINFO, console/stdio, environment, token/Job/child handle을 먼저 검토. 가설을 증명할 최소 변경만 적용하고 WRITE_RESTRICTED token, Job kill-on-close, 원본 WRITE_DENIED/child 격리를 절대 해제하지 않는다. focused 부정 테스트와 clean 구현 커밋 우선.
+3. **새로운 native synthetic fixture 최대1회만** 별도 ignored atomic reservation 후 실행. 과거 native 실패 2개 fixture는 재사용/정리하지 않는다. child exit0, byte-exact synthetic 출력·SHA, 원본 App.tsx/.git/node_modules 쓰기 거부, Job/descendant containment 실측이 모두 통과해야 NATIVE_FIXTURE_PASS. 다시 0xC0000142 또는 원인 불명이면 즉시 STOP. 네 번째 이상 실행·자동 retry 금지. native FAIL 시 C:\b ACL·실물 캐시/앱 복사·Gradle/Debug 키 모두 0회 유지.
+4. 보존 TASK-018의 정확한 3개 PUBLIC cache subtree만 **read-only** 조사: Gradle9.3.1 추출 distribution314개/151,910,344bytes; gradle-home/caches/modules-2/files-2.1 1,324개/803,973,784bytes; gradle-home/caches/modules-2/metadata-2.107 683개/2,129,175bytes. 합계 최대2,321파일/958,013,303bytes. 전체 상대경로·파일별 SHA256/size·공개 출처·cache metadata의 민감 URL/비밀번호/token 등 의심 정보·nlink/reparse/DRIFT를 검사하고 별도 ignored cache manifest/digest 생성. PUBLIC provenance 입증이 어려운 파일 하나라도 있으면 **복사 전 STOP**하고 다른 입력으로 자동 대체하지 않는다. 원본 보존 캐시·비밀/사용자 Gradle 설정·daemon/logs/transforms·기존 AAB/키는 변경/복제 금지.
+5. 기존 앱14,918개 path/kind/size/SHA와 lock/RN policy·Git source가 현재 clean 구현 HEAD에서도 동일한지 전수 재검증하고 필요한 경우 sourceSha만 재핀. 이 앱 PUBLIC original manifest의 단일16MiB/총1GiB 한도는 그대로다. 추가 캐시는 **별도 manifest/별도 실제복사1회/각 파일의 검증된 개별 size·SHA 상한**을 사용한다. 최대 합계17,239개/1,115,983,086bytes이고 전체 candidate10GiB, 사전 여유18GiB·작업 중8GiB 기준은 유지.
+6. 오프라인 빌드 진입점은 실제 Gradle9.3.1 distribution의 gradle-gradle-cli-main-9.3.1.jar에 맞게 고치고, JDK21 runtime/JDK17 toolchain 경로 및 자동 설치 OFF를 명시. 현재 잘못된 gradle-launcher-9.3.1.jar 및 GradleMain 가정을 수정하되 Gradle 실행으로 검증했다고 주장하지 않는다. 빈 신규 후보 cache 문제는 위 **승인된 공개 캐시 별도 staged 복사**를 통해 해결하고, 단순 디렉터리 존재·임의 다운로드로 READY 처리 금지. Gradle offline dependency closure는 실제 단발 시도 전까지 미확정이다.
+7. **실제 외부 쓰기 전 필수 GO:** 새로운 native fixture PASS, 두 집합의 전체 파일 SHA·PUBLIC provenance PASS, 코드/부정 테스트 PASS, JDK/SDK/NDK 및 오프라인 도구 경로 확인, C:\b owner/ACL·reparse/leaf 미존재·원본 write fence/디스크 공간 PASS. 그전에는 이미 승인됐더라도 C:\b DACL을 수정하거나 앱 PUBLIC1회/캐시 PUBLIC1회를 시작하지 않는다.
+8. GO 조건 충족 시 기존 ACL 승인대로 C:\b **한 디렉터리**의 DACL ignored 백업/최소 변경 및 native 사후 검증; 잘못된 권한·기존 child·재검증 실패면 STOP. 이후 정확한 root C:\b\t025-a217d7f-f240a08d를 원자 claim하고 (a) 기존 PUBLIC 앱14,918개 물리 복사 최대1회, (b) 추가 PUBLIC Gradle 캐시 최대2,321개 물리 독립복사 최대1회를 별도 counters/receipt로 실행. 캐시는 후보 안의 gradle-home/caches/modules-2/{files-2.1,metadata-2.107}와 tools/gradle-9.3.1에만 넣는다. 각 파일 source/dest SHA/size/identity 확인; partial 보존·자동 재시도/clean/old shared cache 쓰기 금지.
+9. 두 staging 결과 PASS 후 오프라인 toolchain/child env/원본 쓰기 방어/캐시 사용·Debug 플래그 GO인 경우에만 기존의 disposable Debug :app:bundleDebug **최대1회**. 오프라인 의존성 부족, Gradle task/설정/비밀 요구, signed Release 경계 침범 시 즉시 STOP, 재시도/다운로드 금지. 성공 시 AAB binary manifest com.justspeak.app/1.1.9(88)/debuggable, Hermes/ARM64/Debug 서명 확인; 미실행 검사는 NOT_VERIFIED.
+10. 각 권한 변경·native3번째 시도·앱복사/캐시복사/Gradle/Debug키 실제 횟수 및 새 검증자료 SHA/부분 실패를 TASK-026-RESULT.md 후속 REWORK 항목에 기록. 구현커밋 → RESULT/CURRENT REVIEW 별도 커밋 → 일반 push/remote SHA 확인 후 중단. ChatGPT만 최종 PASS/다음 작업 결정.
+
+### 금지 및 결론
+
+지금 승인은 새로운 native 합성1회와 PUBLIC cache 독립복사1회에만 추가 적용된다. Gradle/Maven/SDK/JDK/npm/EAS 다운로드·설치, 원본/shared cache 수정, 임의 cache 전체/다른 root/ACL 재귀/권한 상승, private URL/키/DPAPI/Firebase, Play Release 서명/업로드, AI/실결제/RTDN/Render/고객 DB·녹음·실기기, 기존 보존 자료 정리, force push/reset/clean은 불허. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.
