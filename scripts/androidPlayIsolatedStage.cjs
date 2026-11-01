@@ -8,6 +8,17 @@ const {createHash} = require('node:crypto');
 const repository = path.resolve(__dirname, '..');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const GiB = 1024 ** 3;
+// Static Android Gradle/CMake and literal JS asset references; no extension-wide grant.
+const androidBuildInputs = new Set([
+  'node_modules/expo-sqlite/android/CMakeLists.txt',
+  'node_modules/react-native-safe-area-context/android/src/main/jni/CMakeLists.txt',
+  'node_modules/expo-modules-core/android/CMakeLists.txt',
+  'node_modules/expo-modules-core/android/src/main/cpp/ExpoHeader.pch',
+  'node_modules/react-native/ReactAndroid/cmake-utils/default-app-setup/CMakeLists.txt',
+  'node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Feather.ttf',
+  ...['alert-triangle.png', 'chevron-left.png', 'chevron-right.png', 'close.png', 'loader.png']
+    .map(name => 'node_modules/react-native/Libraries/LogBox/UI/LogBoxImages/' + name),
+]);
 const hermesWindows = new Set(['hermesc.exe', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll']
   .map(name => 'node_modules/hermes-compiler/hermesc/win64-bin/' + name));
 const rnKotlinBuilds = new Set(['build.gradle.kts', 'settings.gradle.kts',
@@ -51,7 +62,7 @@ function publicPath(entry) {
     /^src\/.+\.(?:ts|tsx|js|jsx|json)$/.test(name) || /^assets\/.+\.(?:png|jpg|jpeg|webp|svg|ttf|otf)$/.test(name) ||
     /^android\/.+\.(?:gradle|properties|xml|java|kt|pro|jar|bat|png|webp|json)$/.test(name) || name === 'android/gradlew' ||
     name === 'scripts/firebaseAndroidClientConfig.cjs';
-  const dependency = hermesWindows.has(name) || rnKotlinBuilds.has(name) || sqlitePublication.test(name) ||
+  const dependency = androidBuildInputs.has(name) || hermesWindows.has(name) || rnKotlinBuilds.has(name) || sqlitePublication.test(name) ||
     name === 'node_modules/expo-sqlite/android/shouldUsePublication.groovy' ||
     /^node_modules\/(?:@[A-Za-z0-9_-]+\/)?[A-Za-z0-9_-]+\/.+\.(?:json|js|cjs|mjs|ts|tsx|gradle|properties|xml|java|kt|cpp|c|h|hpp|cmake|jar|pom|module|sha1|sha256|sha512)$/.test(name);
   if (/(?:^|\/)build\/(?:generated|intermediates|outputs|tmp|classes|kotlin|reports|libs)(?:\/|$)/i.test(name) ||
