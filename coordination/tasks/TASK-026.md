@@ -188,3 +188,19 @@
 ### 금지 및 결론
 
 지금 승인은 새로운 native 합성1회와 PUBLIC cache 독립복사1회에만 추가 적용된다. Gradle/Maven/SDK/JDK/npm/EAS 다운로드·설치, 원본/shared cache 수정, 임의 cache 전체/다른 root/ACL 재귀/권한 상승, private URL/키/DPAPI/Firebase, Play Release 서명/업로드, AI/실결제/RTDN/Render/고객 DB·녹음·실기기, 기존 보존 자료 정리, force push/reset/clean은 불허. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.
+
+
+## ChatGPT 검토·보류 결정 — 2026-11-02 KST / 최종 추가 native 실패
+
+**판정: TASK-026 BLOCKED/HOLD — PASS 아님, 추가 REWORK 실행 지시 없음.** 구현 75630103e6abc084d646bf8997bd753abda284e4, 보고 a647c190d57e2b380e545b1893412f314ea42271 검토. 사용자는 제한된 Windows 격리 경로를 더 반복하는 대신 CI 대안의 **실행 전 타당성 검토**로 전환하는 방향에 동의했다.
+
+- 마지막 추가 native **1/1회 실패(0xC0000142)**. 기존 계측2회 역시 동일 상태. 구체 DLL·loader 조건 미확정, native qualification 없음. 네 번째 native 실행 금지.
+- **85 PASS/0 FAIL/3 SKIP**은 단위/정적 검사 결과일 뿐 실제 제한 child, 빌드, 원본 완전 격리 PASS가 아니다.
+- Gradle cache **2,321파일/958,013,303bytes** SHA·identity 일치는 무결성 근거이나 모든 파일의 공개 출처 및 미해석 metadata/압축 내용은 미입증. 실제 cache 복사 권한으로 환산 불가.
+- 앱 PUBLIC14,918개 입력 SHA/identity는 일치했으나 Windows 전체 reparse tag 미검증. Gradle/JDK 수정은 실제 실행0회, 전체 Run 경로 미완료.
+- 기존 C:\b ACL 변경·앱 물리복사·캐시 물리복사·Gradle·disposable Debug key는 모두0회. 과거 조건부 승인 기록은 삭제·수정하지 않되 현재 선행 GO가 실패했으므로 **자동 재개 금지**. 이 승인은 CI/network/다른 root/추가 다운로드 허가가 아니다.
+- 보존 TASK-018에서는 다른 고정 source에 대해 실제 Debug AAB **28,239,394bytes** 성공 이력이 있다. 해당 성공이 TASK-026 또는 최신 source의 빌드 검증을 대체하지 않지만 대안 비교의 핵심 근거다.
+
+**다음 작업은 사용자 방향 동의에 따른 새 TASK-027 (CI 사전 타당성 설계만)이며, 이전 'TASK-027 자동 발행 금지'는 무승인 자동 실행을 막던 규칙이었다.** TASK-027의 실제 GitHub Actions 실행·다운로드·과금·서명/Play 접근은 전혀 승인되지 않았다. TASK-026은 BLOCKED/HOLD 기록과 보존 증거를 유지한다.
+
+**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH** 유지.
