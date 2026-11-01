@@ -48,6 +48,22 @@ function publicPath(entry) {
       /^android\/.*(?:^|\/)build\//.test(name) ||
       !((entry.kind === 'source' && source && !name.startsWith('node_modules/')) || (entry.kind === 'dependency' && dependency))) reject('INPUT_REJECTED');
 }
+// No filesystem access. Sorting catches duplicates; ancestor-set lookups also
+// catch prefixes separated in sort order by punctuation (a.ts, a.ts-x, a.ts/b).
+function validatePublicPaths(entries) {
+  const folded = entries.map(entry => { publicPath(entry); return entry.path.toLowerCase(); });
+  let comparisons = 0, prefixChecks = 0;
+  folded.sort((a, b) => { comparisons++; return a < b ? -1 : a > b ? 1 : 0; });
+  const names = new Set(folded);
+  for (let i = 0; i < folded.length; i++) {
+    if (i && folded[i] === folded[i - 1]) reject('PATH_COLLISION');
+    for (let slash = folded[i].indexOf('/'); slash !== -1; slash = folded[i].indexOf('/', slash + 1)) {
+      prefixChecks++;
+      if (names.has(folded[i].slice(0, slash))) reject('PATH_COLLISION');
+    }
+  }
+  return {files: folded.length, comparisons, prefixChecks};
+}
 function identity(stat) { return `${stat.dev}:${stat.ino}`; }
 function directory(file) {
   const stat = fs.lstatSync(file);
@@ -123,15 +139,14 @@ function stageFixture(options, environment = process.env) {
         !Number.isSafeInteger(limits.maxBytes) || limits.maxBytes < 1 || limits.maxBytes > GiB ||
         !Number.isSafeInteger(limits.minFreeBytes) || limits.minFreeBytes < 8 * GiB) reject('LIMIT_REJECTED');
     if (!Array.isArray(manifest.files) || !manifest.files.length || manifest.files.length > limits.maxFiles) reject('LIMIT_REJECTED');
-    const names = new Set(); let total = 0;
+    let total = 0;
     for (const entry of manifest.files) {
       record(entry, ['path', 'kind', 'bytes', 'sha256']); publicPath(entry);
       if (!Number.isSafeInteger(entry.bytes) || entry.bytes < 0 || entry.bytes > 16 * 1024 ** 2 ||
           !/^[0-9a-f]{64}$/.test(entry.sha256)) reject('MANIFEST_REJECTED');
-      const folded = entry.path.toLowerCase();
-      if ([...names].some(name => folded === name || folded.startsWith(name + '/') || name.startsWith(folded + '/'))) reject('PATH_COLLISION');
-      names.add(folded); total += entry.bytes;
+      total += entry.bytes;
     }
+    validatePublicPaths(manifest.files);
     if (total > limits.maxBytes) reject('LIMIT_REJECTED');
     if (digest(JSON.stringify(manifest)) !== input.manifestSha256) reject('MANIFEST_HASH_MISMATCH');
     fixture = input.fixtureRoot;
@@ -184,7 +199,7 @@ function stageFixture(options, environment = process.env) {
     return result; // Never clean, resume, overwrite or stringify raw exceptions.
   }
 }
-module.exports = {stageFixture};
+module.exports = {stageFixture, validatePublicPaths, publicPath};
 if (require.main === module) {
   process.stdout.write(JSON.stringify({status: 'STAGING_NOT_AUTHORIZED', buildAllowed: false,
     SIGNED_PLAY_AAB: false, PLAY_UPLOAD: false, PRODUCTION_GO: false}) + '\n');
