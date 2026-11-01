@@ -1,7 +1,7 @@
 # TASK-025 — React Native 공개 내부 경로 누락 해결 및 단발 Debug 실측 승인 경계 확정
 
 - 작성: ChatGPT / 2026-11-01 (Asia/Seoul)
-- **상태: READY**
+- **상태: PASS (RN 공개 내부 exact 경계·hash 검증 한정)**
 - **권장 모델: GPT-6.1 Sol / High.**
 - 저장소: `guinevere-dk/just-speak`; 브랜치: `codex/isolated-learning-transfer`.
 - 선행: TASK-024 구현 `8408f14fe7d332c0267792f17d27b6ac3cf9cd79`, REVIEW `9d28b5af2240b64ec2a6c729132cc5486ce3ede8`. 최신 READY 커밋으로 ff-only 동기화한 뒤 시작.
@@ -39,3 +39,12 @@ TASK-024에서 exact Android CMake/PCH/Feather.ttf/LogBox PNG **11개·62,414byt
 ## 금지 사항
 
 실제 외부 short root 생성·존재 탐색·파일 복사, `node_modules` 대량 전체 복사/무차별 hash, Gradle/`--dry-run`/Hermes/Metro/native/Debug AAB/Release AAB 실행, 빌드용 또는 Play upload signing/DPAPI/Firebase/private 입력, SDK/npm 설치·다운로드, 실제 Play/Render·기기·구매·AI·RTDN·DB·녹음, 보존 후보/fixture/cache 삭제, signing wrapper guard 해제, force push/`git clean`/`git reset --hard` 금지.
+
+
+## ChatGPT 최종 검토 — 2026-11-01 (Asia/Seoul)
+
+- **PASS (범위 한정)**: 구현 `a217d7fab1a7ee3c63e6be0ce37d87fb1348a513` / REVIEW `bd4637a6320a712c8396f4503508278a582e94af`. 공개 RN0.86.3 `src/private` 정적 import의 exact 45개/206,941bytes, 패키지 lock/integrity+metadata+파일별 hash pin, 변경된 stager/builder 및 focused 4파일 검토.
+- 선택된 전체 **14,918개 / 157,969,783bytes** actual SHA digest `f240a08dd9507729c3c1196ba9f0f8e3335866ee1f5b4022da2b8e970d191910`. 기존14,873개 변경/제외0 기록. GitHub 증거 검토만 했으며 원시 local bytes 독립 재검증은 아님.
+- **45 PASS/0 FAIL/3 SKIP**. 초기44 PASS에 신규 altered-byte pin 1개를 추가하여 boundary19만 재실행, 다른26개는 종전 성공 기록 채택. junction/hardlink Windows EPERM과 hostile race/ACL/reparse는 NOT_VERIFIED. wrapper Build/VerifyConfig는 NO_GO.
+- **STATIC_KNOWN_GAPS_CLOSED_RUNTIME_UNVERIFIED**는 완전한 Release/Debug 입력 closure나 빌드 GO가 아님. 기존 fixture-only stager는 실제 외부 copy 권한이 없고 Debug/Release/서명/Play 호출0회.
+- **후속 결정은 사용자 명시 승인**: 선택 public manifest의 isolated staging 1회, 선택적으로 disposable Debug bundleDebug 최대1회. 사전 root/source write 격리·cache/ACL/reparse/atomic claim 검토와 새 실물 실행 경로가 필요. 이번 PASS에서는 새 TASK-026 READY를 만들지 않음. 자세한 제안과 경계는 `coordination/CURRENT.md`.
