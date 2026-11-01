@@ -5,12 +5,12 @@
 | 현재 작업 ID | TASK-017 |
 | 지시서 경로 | [tasks/TASK-017.md](tasks/TASK-017.md) |
 | 권장 모델 및 추론 수준 | **GPT-6.1 Sol / High** |
-| 현재 상태 | READY |
+| 현재 상태 | REVIEW |
 | 지시서 작성 커밋 | 14b768061ba6e0b5bc5abbf8bc06dcad4fbbdca3 |
-| 구현 커밋 | 대기 |
-| 결과보고서 경로 | reports/TASK-017-RESULT.md (Codex 작성 예정) |
+| 구현 커밋 | `297568d602abc664cb96af2fdb962c6dd2db79b5` — 최초 절차/source 고정 |
+| 결과보고서 경로 | [reports/TASK-017-RESULT.md](reports/TASK-017-RESULT.md) |
 | ChatGPT 검토 결과 | **TASK-016 PASS (read-only short-root dry-run/공개 소스 계획·작은 합성 복제/기본 Node nested resolve 한정)** — 구현 `e628fc0491cf6eea28122ebc46160f1010df02d1`, 보고 `3ef508e67ac9ebfd51f1daef29124beac2540b46`, [최종 검토](tasks/TASK-016.md). TASK-001~015도 각각 명시 범위로 제한된 과거 PASS 유지. |
-| 다음 작업 | TASK-017 — **짧은 임시 독립 복사본을 실제 만들고, 기존 표준 Gradle로 `:app:assembleDevLocal`→`:app:bundleDebug` 실 빌드·검증**. 테스트/문서만 반복하지 않음 |
+| 다음 작업 | TASK-017 ChatGPT 검토 대기; debug AAB 정책 충돌 별도 검토 필요. TASK-018 미시작 |
 | 기준 브랜치 | codex/isolated-learning-transfer |
 | 갱신일 | 2026-11-01 (Asia/Seoul) |
 
@@ -29,3 +29,13 @@
 2026-10-31 Play 결제 계정 긴급 알림은 사용자 확인에 따라 SideClock 지급 처리와 관련된 별도 사안으로 분리, 매일 오픽 진행 P0로 반복 조사하지 않는다. 신규 매일 오픽 자체 결제 장애 증거가 생긴 경우에만 새로 판단한다.
 
 **Codex는 최신 원격 fetch/ff-only로 `TASK-017.md` 확인 후 실제 로컬 임시 Gradle 빌드까지 지시된 범위만 수행**. 결과 성공/실패·공개 빌드 명령 및 artifact SHA를 `TASK-017-RESULT.md`, `TASK-017-VALIDATION.json`에 기록하고 원격 REPORT/CURRENT REVIEW 커밋·푸시. ChatGPT만 PASS/REWORK 및 이후 Play signed 빌드 승인 판단.
+
+## TASK-017 실제 제출 결과 — REVIEW
+
+**LOCAL_NATIVE_SMOKE_PASS(개발 APK 한정)**. 새 단일 `C:\opbuild\myopic-297568d6`에서 표준 Gradle assembleDevLocal이 성공했다. APK56,415,059 bytes, SHA256 `c64b55bb24f6d76fbb0a59b0d3ab2a7b6c1622bd15295b3ce575747c6a543044`, 실제 com.justspeak.app.dev/1.1.9.local-dev(88)·debuggable·ARM64·disposable Debug 서명을 aapt/apksigner/ZIP으로 확인했다. 생성 BuildConfig의 auth/AI/billing OFF, devLocal APK는 embedded JS bundle 없는 Metro 개발판이며 기기/Metro는 실행하지 않았다.
+
+bundleDebug1회는 **LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK**(local-fast-development.gradle:35)로 exit1, AAB 미생성이다. 정책 우회/원본 수정·추가 bundle 재시도는 없다. 정확한 devLocal taskGraph edge는 미확인으로 별도 최소 진단 대상이다. 공개 정책 JSON 누락과 Maven 배포 디렉터리의 DB 오분류 등 복사 입력 실수도 보완 기록과 함께 보고했다.
+
+최종 후보약5.05GiB·여유약34GiB, 예산 중단 없음. 원본 선택 hash/mtime 보존, 앱/서버/Android/가격/개인정보/서명 wrapper 변경0. 기존 후보/원본 outputs/키/Firebase·사용자 자료·AVD 비접근, 신규 Jest0. [RESULT](reports/TASK-017-RESULT.md), [VALIDATION](reports/TASK-017-VALIDATION.json), [실행 절차](reports/TASK-017-BUILD-PROCEDURE.md)를 따른다. 초기 절차/source SHA는297568d602abc664cb96af2fdb962c6dd2db79b5다.
+
+ChatGPT 최종 검토 전이며 **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false** 유지. 개발 APK 성공이 debug AAB·Play signed/운영 성공은 아니다. 임시 후보/실패 로그는 자동 삭제하지 않는다.

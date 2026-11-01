@@ -1,0 +1,627 @@
+{
+  "taskId": "TASK-017",
+  "sourceSha": "297568d602abc664cb96af2fdb962c6dd2db79b5",
+  "temporaryRoot": "C:\\opbuild\\myopic-297568d6",
+  "status": "LOCAL_NATIVE_SMOKE_PASS",
+  "preparation": {
+    "sha": "297568d602abc664cb96af2fdb962c6dd2db79b5",
+    "root": "C:\\opbuild\\myopic-297568d6",
+    "sourceFiles": 470,
+    "sourceBytes": 6618333,
+    "dependencies": {
+      "files": 28943,
+      "bytes": 485829337,
+      "excluded": {
+        "MUTABLE_CACHE": 10,
+        "NATIVE_GENERATED": 14,
+        "EXCLUDED_SENSITIVE_OR_NONBUILD": 2
+      },
+      "links": 0
+    },
+    "totalInputBytes": 492447670,
+    "sourcePreserved": true,
+    "freeBytesAfter": 52233199616,
+    "completedUtc": "2026-11-01T02:04:09.016Z",
+    "finalSourceFiles": 472,
+    "finalSourceBytes": 6618716,
+    "finalDependencyFiles": 28968,
+    "finalDependencyBytes": 489671210
+  },
+  "builds": [
+    {
+      "label": "gradle-bundle",
+      "startedUtc": "2026-11-01T02:21:39.138771Z",
+      "completedUtc": "2026-11-01T02:22:22.3434049Z",
+      "exitCode": 1,
+      "abort": null,
+      "arguments": "/d /c gradlew.bat :app:bundleDebug --no-daemon --no-configuration-cache --max-workers=2 --console=plain -Duser.home=C:\\opbuild\\myopic-297568d6\\home -Djava.io.tmpdir=C:\\opbuild\\myopic-297568d6\\temp -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.paths=\"<installed-JDK17>,<installed-JDK21>\" -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false -PveroryDebugKeystoreFile=C:\\opbuild\\myopic-297568d6\\debug.keystore",
+      "environmentNames": [
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "ANDROID_USER_HOME",
+        "CI",
+        "EXPO_NO_DOTENV",
+        "EXPO_NO_TELEMETRY",
+        "EXPO_OFFLINE",
+        "GRADLE_USER_HOME",
+        "HOME",
+        "JAVA_HOME",
+        "METRO_CACHE_ROOT",
+        "NPM_CONFIG_CACHE",
+        "PATH",
+        "PATHEXT",
+        "SystemRoot",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "stdoutSha256": "0efa80e7c07c81722bb9eba094a2b7f2b1455880b91d279ea66f5d5f961d8754",
+      "stderrSha256": "36029c2bd0e896d388ecc7705d5df6fd03826e8175d00b9b35343d873f907a6a"
+    },
+    {
+      "label": "gradle-inputs",
+      "startedUtc": "2026-11-01T02:09:33.2471627Z",
+      "completedUtc": "2026-11-01T02:11:23.5471299Z",
+      "exitCode": 1,
+      "abort": null,
+      "arguments": "/d /c gradlew.bat :app:assembleDevLocal --no-daemon --no-configuration-cache --max-workers=2 --console=plain -Duser.home=C:\\opbuild\\myopic-297568d6\\home -Djava.io.tmpdir=C:\\opbuild\\myopic-297568d6\\temp -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.paths=\"<installed-JDK17>,<installed-JDK21>\" -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false -PveroryDebugKeystoreFile=C:\\opbuild\\myopic-297568d6\\debug.keystore",
+      "environmentNames": [
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "ANDROID_USER_HOME",
+        "CI",
+        "EXPO_NO_DOTENV",
+        "EXPO_NO_TELEMETRY",
+        "EXPO_OFFLINE",
+        "GRADLE_USER_HOME",
+        "HOME",
+        "JAVA_HOME",
+        "METRO_CACHE_ROOT",
+        "NPM_CONFIG_CACHE",
+        "PATH",
+        "PATHEXT",
+        "SystemRoot",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "stdoutSha256": "d3a9dd3ce7e47afac054e7df98bec9703a5380534cd74d8d8bfc8ddb2931528a",
+      "stderrSha256": "afee07f5f3ec7e6d53de22e5fc54351dcdf129943763c98c016b76b90493cad6"
+    },
+    {
+      "label": "gradle-maven",
+      "startedUtc": "2026-11-01T02:12:28.8752239Z",
+      "completedUtc": "2026-11-01T02:20:56.6098721Z",
+      "exitCode": 0,
+      "abort": null,
+      "arguments": "/d /c gradlew.bat :app:assembleDevLocal --no-daemon --no-configuration-cache --max-workers=2 --console=plain -Duser.home=C:\\opbuild\\myopic-297568d6\\home -Djava.io.tmpdir=C:\\opbuild\\myopic-297568d6\\temp -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.paths=\"<installed-JDK17>,<installed-JDK21>\" -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false -PveroryDebugKeystoreFile=C:\\opbuild\\myopic-297568d6\\debug.keystore",
+      "environmentNames": [
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "ANDROID_USER_HOME",
+        "CI",
+        "EXPO_NO_DOTENV",
+        "EXPO_NO_TELEMETRY",
+        "EXPO_OFFLINE",
+        "GRADLE_USER_HOME",
+        "HOME",
+        "JAVA_HOME",
+        "METRO_CACHE_ROOT",
+        "NPM_CONFIG_CACHE",
+        "PATH",
+        "PATHEXT",
+        "SystemRoot",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "stdoutSha256": "8564862054413f9b3ff152de4704490aa180199861454afe042ded0d69ec9ff5",
+      "stderrSha256": "3ecf827479ca76a6a3e9f3adf1dbd1e30cb8b2b00c9d98d24aada341580e5b8c"
+    },
+    {
+      "label": "gradle-offline",
+      "startedUtc": "2026-11-01T02:04:20.1238275Z",
+      "completedUtc": "2026-11-01T02:04:58.7466283Z",
+      "exitCode": 1,
+      "abort": null,
+      "arguments": "/d /c gradlew.bat :app:assembleDevLocal --no-daemon --no-configuration-cache --max-workers=2 --console=plain -Duser.home=C:\\opbuild\\myopic-297568d6\\home -Djava.io.tmpdir=C:\\opbuild\\myopic-297568d6\\temp -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false -PveroryDebugKeystoreFile=C:\\opbuild\\myopic-297568d6\\debug.keystore --offline",
+      "environmentNames": [
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "ANDROID_USER_HOME",
+        "CI",
+        "EXPO_NO_DOTENV",
+        "EXPO_NO_TELEMETRY",
+        "EXPO_OFFLINE",
+        "GRADLE_USER_HOME",
+        "HOME",
+        "JAVA_HOME",
+        "METRO_CACHE_ROOT",
+        "NPM_CONFIG_CACHE",
+        "PATH",
+        "PATHEXT",
+        "SystemRoot",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "stdoutSha256": "33a769667702f49bb94a96e104839e801b0329234d3a6298a5980ff15e6bccf2",
+      "stderrSha256": "48e94d2d06593670aeba22cd08388e035cdc27aba697752191ded851ffedf446"
+    },
+    {
+      "label": "gradle-online",
+      "startedUtc": "2026-11-01T02:05:31.3436853Z",
+      "completedUtc": "2026-11-01T02:06:27.2041436Z",
+      "exitCode": 1,
+      "abort": null,
+      "arguments": "/d /c gradlew.bat :app:assembleDevLocal --no-daemon --no-configuration-cache --max-workers=2 --console=plain -Duser.home=C:\\opbuild\\myopic-297568d6\\home -Djava.io.tmpdir=C:\\opbuild\\myopic-297568d6\\temp -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.auto-detect=false -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false -PveroryDebugKeystoreFile=C:\\opbuild\\myopic-297568d6\\debug.keystore",
+      "environmentNames": [
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "ANDROID_USER_HOME",
+        "CI",
+        "EXPO_NO_DOTENV",
+        "EXPO_NO_TELEMETRY",
+        "EXPO_OFFLINE",
+        "GRADLE_USER_HOME",
+        "HOME",
+        "JAVA_HOME",
+        "METRO_CACHE_ROOT",
+        "NPM_CONFIG_CACHE",
+        "PATH",
+        "PATHEXT",
+        "SystemRoot",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "stdoutSha256": "d1588a62a48c4625cc6a080edfbc8fb07b0178833e474f64f37f1cb6380412a7",
+      "stderrSha256": "effb28866f6ff18d1a0147153d73048ea46c3d844a72500a070016e74f534264"
+    },
+    {
+      "label": "gradle-toolchain",
+      "startedUtc": "2026-11-01T02:06:47.5835864Z",
+      "completedUtc": "2026-11-01T02:08:45.8885378Z",
+      "exitCode": 1,
+      "abort": null,
+      "arguments": "/d /c gradlew.bat :app:assembleDevLocal --no-daemon --no-configuration-cache --max-workers=2 --console=plain -Duser.home=C:\\opbuild\\myopic-297568d6\\home -Djava.io.tmpdir=C:\\opbuild\\myopic-297568d6\\temp -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.paths=\"<installed-JDK17>,<installed-JDK21>\" -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false -PveroryDebugKeystoreFile=C:\\opbuild\\myopic-297568d6\\debug.keystore",
+      "environmentNames": [
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "ANDROID_USER_HOME",
+        "CI",
+        "EXPO_NO_DOTENV",
+        "EXPO_NO_TELEMETRY",
+        "EXPO_OFFLINE",
+        "GRADLE_USER_HOME",
+        "HOME",
+        "JAVA_HOME",
+        "METRO_CACHE_ROOT",
+        "NPM_CONFIG_CACHE",
+        "PATH",
+        "PATHEXT",
+        "SystemRoot",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "stdoutSha256": "131f80429def813a567f790bd3e45621ec4059d68d1eeb1532be021b7f0b70b2",
+      "stderrSha256": "2f6e588f806d13d2e0e5e9112d776ccb57c6228e7c1c6200bebcce3be04d92ee"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "android/app/build/outputs/apk/devLocal/app-devLocal.apk",
+      "bytes": 56415059,
+      "sha256": "c64b55bb24f6d76fbb0a59b0d3ab2a7b6c1622bd15295b3ce575747c6a543044",
+      "packageId": "com.justspeak.app.dev",
+      "version": "1.1.9.local-dev(88)",
+      "abi": [
+        "arm64-v8a"
+      ],
+      "signing": "DISPOSABLE_DEBUG_VERIFIED_APKSIGNER",
+      "versionName": "1.1.9.local-dev",
+      "versionCode": 88,
+      "debuggable": true,
+      "certificateSha256": "747e288ec244b269195c55cab060e4277588e020218a21bb16e7597605d697bc",
+      "nativeLibraryCount": 17,
+      "jsBundling": "No embedded index.android.bundle; devLocal Metro variant",
+      "verificationTools": [
+        "SDK36 aapt badging",
+        "SDK36 apksigner verify --print-certs",
+        "ZIP native entry inventory"
+      ]
+    }
+  ],
+  "storage": {
+    "candidateBytes": 5422313046,
+    "candidateLimitBytes": 10737418240,
+    "freeBytes": 36843962368,
+    "minimumFreeBytes": 8589934592
+  },
+  "selectedSourceHashPreserved": true,
+  "sourceBefore": {
+    "app.json": {
+      "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+      "mtime": 1793374427955.6487
+    },
+    "package.json": {
+      "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+      "mtime": 1792906984918.2644
+    },
+    "package-lock.json": {
+      "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "mtime": 1792906850019.2852
+    },
+    "android/settings.gradle": {
+      "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "mtime": 1789693671326.1394
+    },
+    "android/app/build.gradle": {
+      "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+      "mtime": 1793374428542.951
+    },
+    "android/gradle/wrapper/gradle-wrapper.properties": {
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+      "mtime": 1789693668137.9253
+    },
+    "scripts/buildAndroidPlayBundle.ps1": {
+      "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+      "mtime": 1793422394170.0493
+    }
+  },
+  "toolVersions": {
+    "gradle": "9.3.1",
+    "javaRuntime": "21.0.11",
+    "javaToolchain": "17.0.19",
+    "node": "24.15.0",
+    "sdkPlatformAvailable": "android-36",
+    "buildToolsAvailable": "36.0.0",
+    "ndkAvailable": "27.1.12297006",
+    "cmakeAvailable": "3.22.1"
+  },
+  "staticChecks": {
+    "checks": [
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-017-local-build-01/static-checks/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-017-local-build-01/static-checks/workspace.log",
+        "sha256": "72f38cd79fdfbc81bbd17c10a63c62b2c0279cf6aa4852986a581246b449c1b0"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "jestExecuted": 0,
+  "SIGNED_PLAY_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false,
+  "OSWriteIsolation": "NOT_PROVEN",
+  "oldCandidatesAccessed": false,
+  "realKeysFirebaseAccessed": false,
+  "note": "Tool versions are installed metadata; unavailable APK/AAB fields remain NOT_VERIFIED. Raw logs stay inside temporary root.",
+  "apkVerification": {
+    "badgingFirstLine": "package: name='com.justspeak.app.dev' versionCode='88' versionName='1.1.9.local-dev' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "nativeLibraries": [
+      "lib/arm64-v8a/libappmodules.so",
+      "lib/arm64-v8a/libc++_shared.so",
+      "lib/arm64-v8a/libdatastore_shared_counter.so",
+      "lib/arm64-v8a/libexpo-modules-core.so",
+      "lib/arm64-v8a/libexpo-sqlite.so",
+      "lib/arm64-v8a/libfbjni.so",
+      "lib/arm64-v8a/libgifimage.so",
+      "lib/arm64-v8a/libhermestooling.so",
+      "lib/arm64-v8a/libhermesvm.so",
+      "lib/arm64-v8a/libimagepipeline.so",
+      "lib/arm64-v8a/libjsi.so",
+      "lib/arm64-v8a/libnative-filters.so",
+      "lib/arm64-v8a/libnative-imagetranscoder.so",
+      "lib/arm64-v8a/libreact_codegen_safeareacontext.so",
+      "lib/arm64-v8a/libreactnative.so",
+      "lib/arm64-v8a/libstatic-webp.so",
+      "lib/arm64-v8a/libzstd-kmp.so"
+    ],
+    "jsBundles": [],
+    "debugSignatureVerified": true
+  },
+  "debugAab": {
+    "status": "NOT_PRODUCED",
+    "attempts": 1,
+    "exitCode": 1,
+    "blocker": "LOCAL_DEV_REQUIRES_ISOLATED_OFFLINE_APK",
+    "source": "android/app/local-fast-development.gradle:35",
+    "manifest": "NOT_VERIFIED",
+    "abi": "NOT_VERIFIED",
+    "signature": "NOT_VERIFIED",
+    "jsHermes": "NOT_VERIFIED",
+    "policyUnchanged": true
+  },
+  "sourceAfter": {
+    "app.json": {
+      "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+      "mtime": 1793374427955.6487
+    },
+    "package.json": {
+      "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+      "mtime": 1792906984918.2644
+    },
+    "package-lock.json": {
+      "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "mtime": 1792906850019.2852
+    },
+    "android/settings.gradle": {
+      "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "mtime": 1789693671326.1394
+    },
+    "android/app/build.gradle": {
+      "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+      "mtime": 1793374428542.951
+    },
+    "android/gradle/wrapper/gradle-wrapper.properties": {
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+      "mtime": 1789693668137.9253
+    },
+    "scripts/buildAndroidPlayBundle.ps1": {
+      "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+      "mtime": 1793422394170.0493
+    }
+  },
+  "selectedSourceHashAndMtimePreserved": true,
+  "inputCompletion": {
+    "reason": "Initial Android extension allowlist omitted public JSON policies; exact frozen Git blobs added without editing policy",
+    "sourceSha": "297568d602abc664cb96af2fdb962c6dd2db79b5",
+    "records": [
+      {
+        "path": "android/signing-policy.json",
+        "bytes": 187,
+        "sha256": "7138ebc0fd7c5c944e3cc714194bc90d8a8f2f5217a41bac778b75691cf1eb73"
+      },
+      {
+        "path": "android/play-upload-signing-policy.json",
+        "bytes": 196,
+        "sha256": "0f233e2f97951659eb42571c03384a5f61c84ec975e1f85c3fd79287161de5e1"
+      }
+    ]
+  },
+  "mavenInputCompletion": {
+    "reason": "Public publication directory expo.modules.sqlite was misclassified by database suffix filter. Exact package-declared distribution copied; no source/config changes.",
+    "files": [
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar",
+        "bytes": 11551,
+        "sha256": "b8f668275e3ec93cff367011da2b3ae7bd83f43a690ce56473395ba6284c8b7c"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.md5",
+        "bytes": 32,
+        "sha256": "192afeadde2a8e55099c0b9877adf60baced402d81eb07d39c75a1b732ef045f"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.sha1",
+        "bytes": 40,
+        "sha256": "a5608ce06ecec62b6127358b64b1c6959f0878562b1447cdd31c056298c49386"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.sha256",
+        "bytes": 64,
+        "sha256": "460b3b8e4951182a174aa61d413fe493e597346916181a1a6603e155bcccedad"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.sha512",
+        "bytes": 128,
+        "sha256": "518237c2ff9da530cf90758f7cf1b8c918431854762771c4e890f8ac37fb763c"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar",
+        "bytes": 3823160,
+        "sha256": "df1da5f5381b01deb84c69e946436e98f69fb7a3c3f55c03b01e88061fd88e4d"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.md5",
+        "bytes": 32,
+        "sha256": "9388c71dd1eaf8c85e35563f3803becda71ce4ce997bc74e58f306ed70cfd365"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.sha1",
+        "bytes": 40,
+        "sha256": "45d43c6fea69849dbff88e6e0028b22a4ef7795ca075be1818abfda8fafd572a"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.sha256",
+        "bytes": 64,
+        "sha256": "7a95f83154177e0c1a2f605b228127e9f3f51e9b27b73606bea63e68d1273934"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.sha512",
+        "bytes": 128,
+        "sha256": "b59cca6eef5d832e99b296b45c698cac810828cfc498ddbb6e3156bf85948874"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module",
+        "bytes": 3282,
+        "sha256": "ee3f075f3c6a0fd48956f50476ba6b9b2c53dfe35b19cce7f8e1976a1edb57a7"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.md5",
+        "bytes": 32,
+        "sha256": "4109bc4f5891c04aaefecfa4a2ec3c23bae1ce530b53830c3351419289ef7ee5"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.sha1",
+        "bytes": 40,
+        "sha256": "b52215721db989468b441eb1647bde2392c26cec114c32e9ca48c523342c13fb"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.sha256",
+        "bytes": 64,
+        "sha256": "52a83eedfaa6a8c96ad565373fe59952d42c9588154d4662f96287f4027ddb01"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.sha512",
+        "bytes": 128,
+        "sha256": "4ab818563711b56b78c4dc60755781527af82561d2820d743eff61ca4fe26f9c"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom",
+        "bytes": 2214,
+        "sha256": "3af19f382afed8dd75aec53c44bf8e83edc810d919cb7603b9c70e055314bf85"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.md5",
+        "bytes": 32,
+        "sha256": "73df099ccc263149b7c32fe452b4f1b31a3c431456939536dc392145707f32ba"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.sha1",
+        "bytes": 40,
+        "sha256": "e895985205fd1507514f976f931880e6c5f491020431f89f285f7ee6ea23da8a"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.sha256",
+        "bytes": 64,
+        "sha256": "3ce79276371ba6a2084d499496e0229f78d4639f35f3d29c8f9eb54044541831"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.sha512",
+        "bytes": 128,
+        "sha256": "723ceefa500e1878e6309462c0346480eae1bdbe9dc9c2d51d20df8b7e831ff9"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml",
+        "bytes": 346,
+        "sha256": "72bc2d458f5ca000bc7e23bc0e303d45be74b3aa47ad0dcd01d929d54776fee3"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.md5",
+        "bytes": 32,
+        "sha256": "a7b8a55370857e24912bc0ad083a76571a81e4cfbda8af4e47ce1e482ba8084c"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.sha1",
+        "bytes": 40,
+        "sha256": "2895833f63e17ca6027ae7b2dfbe0e6b8d54e215f5a9f147d59ff8caf34c1666"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.sha256",
+        "bytes": 64,
+        "sha256": "aab8cc694976490801249d6cf85dbd47461366b72dafe8899c7abc690a3266fe"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.sha512",
+        "bytes": 128,
+        "sha256": "03ee009b145aa3a27a0327f1d41daeadcfd61e3d10ec02ac88c9958cf6aad143"
+      }
+    ]
+  },
+  "envAndFailureNotes": [
+    "Offline Gradle distribution retrieval was allowed and succeeded; foojay plugin absent offline.",
+    "Online dependency download succeeded; JDK17 not discovered because auto-detection was intentionally disabled. Explicit installed17/21 paths corrected the environment.",
+    "Initial source filter omitted two public Android signing-policy JSON files. Exact Git blobs added; no policy edited.",
+    "Initial dependency suffix filter misclassified public expo.modules.sqlite directory as a database. Package-declared Maven distribution25files added; no source code or dependency version edited.",
+    "DevLocal succeeded after input/environment corrections. bundleDebug ran once and hit existing policy; no bypass, task exclusions or source fixes applied.",
+    "Debug keystore newly generated within candidate. No actual Play/DKSoft/Firebase/DPAPI input accessed.",
+    "Source runtime files unchanged by Git diff; only procedure/result coordination docs committed.",
+    "No new Jest run. Windows host overall filesystem-write isolation NOT_PROVEN."
+  ],
+  "generatedDevLocalFields": {
+    "applicationId": "com.justspeak.app.dev",
+    "versionName": "1.1.9.local-dev",
+    "versionCode": 88,
+    "localFastDev": true,
+    "accountVerification": false,
+    "accountAi": false,
+    "accountBilling": false,
+    "transferWorkspace": false,
+    "evidenceScope": "Generated BuildConfig.java, not runtime device E2E"
+  },
+  "localRawLogs": [
+    {
+      "label": "gradle-bundle",
+      "stdout": "logs/gradle-bundle.stdout.log",
+      "stdoutSha256": "0efa80e7c07c81722bb9eba094a2b7f2b1455880b91d279ea66f5d5f961d8754",
+      "stderr": "logs/gradle-bundle.stderr.log",
+      "stderrSha256": "36029c2bd0e896d388ecc7705d5df6fd03826e8175d00b9b35343d873f907a6a"
+    },
+    {
+      "label": "gradle-inputs",
+      "stdout": "logs/gradle-inputs.stdout.log",
+      "stdoutSha256": "d3a9dd3ce7e47afac054e7df98bec9703a5380534cd74d8d8bfc8ddb2931528a",
+      "stderr": "logs/gradle-inputs.stderr.log",
+      "stderrSha256": "afee07f5f3ec7e6d53de22e5fc54351dcdf129943763c98c016b76b90493cad6"
+    },
+    {
+      "label": "gradle-maven",
+      "stdout": "logs/gradle-maven.stdout.log",
+      "stdoutSha256": "8564862054413f9b3ff152de4704490aa180199861454afe042ded0d69ec9ff5",
+      "stderr": "logs/gradle-maven.stderr.log",
+      "stderrSha256": "3ecf827479ca76a6a3e9f3adf1dbd1e30cb8b2b00c9d98d24aada341580e5b8c"
+    },
+    {
+      "label": "gradle-offline",
+      "stdout": "logs/gradle-offline.stdout.log",
+      "stdoutSha256": "33a769667702f49bb94a96e104839e801b0329234d3a6298a5980ff15e6bccf2",
+      "stderr": "logs/gradle-offline.stderr.log",
+      "stderrSha256": "48e94d2d06593670aeba22cd08388e035cdc27aba697752191ded851ffedf446"
+    },
+    {
+      "label": "gradle-online",
+      "stdout": "logs/gradle-online.stdout.log",
+      "stdoutSha256": "d1588a62a48c4625cc6a080edfbc8fb07b0178833e474f64f37f1cb6380412a7",
+      "stderr": "logs/gradle-online.stderr.log",
+      "stderrSha256": "effb28866f6ff18d1a0147153d73048ea46c3d844a72500a070016e74f534264"
+    },
+    {
+      "label": "gradle-toolchain",
+      "stdout": "logs/gradle-toolchain.stdout.log",
+      "stdoutSha256": "131f80429def813a567f790bd3e45621ec4059d68d1eeb1532be021b7f0b70b2",
+      "stderr": "logs/gradle-toolchain.stderr.log",
+      "stderrSha256": "2f6e588f806d13d2e0e5e9112d776ccb57c6228e7c1c6200bebcce3be04d92ee"
+    }
+  ],
+  "helperInputs": [
+    {
+      "path": "artifacts/task-017-local-build-01/prepare.cjs",
+      "sha256": "96bb3da8e5f93473cecf874192d9dee46fb3ea60c3733b74bf99bdd464a81c27"
+    },
+    {
+      "path": "artifacts/task-017-local-build-01/build.ps1",
+      "sha256": "8906822c2eae1003ba555b5cdfa07f0ca61c2b9540517bce5df596299613127e"
+    },
+    {
+      "path": "artifacts/task-017-local-build-01/complete-input.cjs",
+      "sha256": "d195614aea68e7d8fe2e52e9a86b62540b3e24e9e1ed76fb032695d8d19f3468"
+    },
+    {
+      "path": "artifacts/task-017-local-build-01/complete-maven.cjs",
+      "sha256": "a41c129a64c9df7cde9a71f51c88b96f4d4e2d6a1af2e4a6b334c7c60fd5aecd"
+    },
+    {
+      "path": "artifacts/task-017-local-build-01/verify-apk.ps1",
+      "sha256": "86fa76447201a055a1ce96328b04b0dc7ddc67c729eb13050d906e2e45be25f2"
+    },
+    {
+      "path": "artifacts/task-017-local-build-01/collect.ps1",
+      "sha256": "46eb0b98ed79475e65e5841b9502577b45cb197c64cf3ebb61f8fc70d1d5732c"
+    },
+    {
+      "path": "artifacts/task-017-local-build-01/finalize.cjs",
+      "sha256": "cd7a82b1462bc3281d8b400d3bed050594f94ef85a2996f4b969ab831c2a6ea7"
+    }
+  ]
+}
