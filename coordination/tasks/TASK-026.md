@@ -2,7 +2,7 @@
 
 작성: ChatGPT / 2026-11-01 KST
 상태: **REWORK — native restricted child 실패 원인 규명 + Debug offline cache gate 교정; 실제 ACL/복사/Gradle 보류**
-권장 모델: **GPT-6.1 Sol / High**
+권장 모델: **GPT-6 Astra / Ultra (이번 Windows native security 진단에 한정; 일반 작업은 GPT-6.1 Sol / High)**
 브랜치: codex/isolated-learning-transfer
 선행: TASK-025 PASS; 구현 a217d7fab1a7ee3c63e6be0ce37d87fb1348a513.
 사용자 승인 기록: reports/TASK-026-AUTHORIZATION.md
@@ -124,7 +124,7 @@
 
 ### 확인한 실패와 코드 결함
 
-1. 새로운 실제 copier/Debug runner는 구현되었으나 C:\b ACL 변경0, 승인 원본 복사0파일, Gradle0, Debug 키0. 68 PASS/0 FAIL/3 SKIP은 Jest·합성 파일 검증이지 Windows 제한 프로세스 native PASS가 아님. 최초 native fixture의 NATIVE_WIN32_123은 node 경로 배열 인자 문제로 수정. 이후 새 fixture에서 CHlLD_EXIT에 도달했지만 출력 native-child.txt가 없고, 당시 child exit code/stdout/stderr 수집이 없어 원인은 UNKNOWN. 계측 추가 뒤 native 재실행 없음. 실제 단발 승인과 C:\b 한정 ACL 승인은 **미소진**.
+1. 새로운 실제 copier/Debug runner는 구현되었으나 C:\b ACL 변경0, 승인 원본 복사0파일, Gradle0, Debug 키0. 68 PASS/0 FAIL/3 SKIP은 Jest·합성 파일 검증이지 Windows 제한 프로세스 native PASS가 아님. 최초 native fixture의 NATIVE_WIN32_123은 node 경로 배열 인자 문제로 수정. 이후 새 fixture에서 CHILD_EXIT에 도달했지만 출력 native-child.txt가 없고, 당시 child exit code/stdout/stderr 수집이 없어 원인은 UNKNOWN. 계측 추가 뒤 native 재실행 없음. 실제 단발 승인과 C:\b 한정 ACL 승인은 **미소진**.
 2. task026Executor.cjs debugPlan과 task026Run.ps1은 새 후보 C:\b\t025-a217d7f-f240a08d\gradle-home\caches\modules-2\files-2.1가 빌드 전에 존재해야만 성공하도록 검사한다. 그러나 승인된 PUBLIC stage는 소스14,918개를 빈 root에 복사할 뿐 Gradle/Maven cache를 채우지 않는다. 이전 캐시 복사·무료 공개 Gradle/Maven 다운로드도 현 승인에 없음. 이는 **Debug 단계의 코드상 확정적 차단**. cache 존재 검사 삭제 또는 --offline 해제로 우회 불가. 빌드에 필요한 공개 의존성 준비 범위가 추가로 필요하면 새 owner 승인을 요청하라.
 
 ### 이번 REWORK의 범위 — 한정 native 진단과 사전 가능성 검토
