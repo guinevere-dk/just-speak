@@ -1,0 +1,343 @@
+{
+  "task": "TASK-023",
+  "implementationCommit": "71c0d59b2d5535fdad6479581f73f4995f1d0b63",
+  "status": "BLOCKED_INPUT_CLOSURE",
+  "generatorStatus": "PUBLIC_MANIFEST_PREPARED_RUNTIME_GATES_OPEN",
+  "summary": {
+    "sourceSha": "71c0d59b2d5535fdad6479581f73f4995f1d0b63",
+    "lockSha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+    "status": "PUBLIC_MANIFEST_PREPARED_RUNTIME_GATES_OPEN",
+    "error": null,
+    "phase": null,
+    "closure": "BLOCKED_INPUT_CLOSURE",
+    "runtime": "RUNTIME_UNVERIFIED",
+    "packages": 482,
+    "selectedFiles": 14862,
+    "hashedFiles": 14862,
+    "bytes": 157700428,
+    "sourceFiles": 469,
+    "dependencyFiles": 14393,
+    "maxRelativeLength": 184,
+    "denied": 5920,
+    "unverified": 10,
+    "excluded": {
+      "missing-optional-lock-edge": 18,
+      "nested-package-boundary": 35,
+      "private-hidden-nonbuild": 114,
+      "generated": 29
+    },
+    "manifestSha256": "951c9a1e7d047269a445e78d09d7c57c60e52a9158ac24de3e88d6d892b645a5",
+    "manifestPath": "artifacts/task-023-manifest-01/actual/public-manifest.json",
+    "sourceFileListSha256": "d890333b21c6dd11aa5e500a7a508c5ba7bb292d6b477740cf86480aa33b3b95",
+    "selectionSha256": "f4af51b78748830d341e0cc85c288f79f2b2af9cdb36ae823394d4d917769cec",
+    "registryByteAttestation": "NOT_VERIFIED",
+    "externalStageAllowed": false,
+    "buildAllowed": false
+  },
+  "tests": {
+    "schemaVersion": 1,
+    "runs": [
+      {
+        "file": "tests/security/androidPlayPublicManifest.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayPublicManifest.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-023-manifest-01\\focused\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-023-manifest-01\\focused\\run-001.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "e8cdcfc13ddf774cae2c7e4e7a28365ed08944ce913d47c858b0af10c270e79d",
+        "log": "artifacts/task-023-manifest-01/focused/run-001.log",
+        "logSha256": "1839144b71d3af38ae0463f4770eb098fb1e3ce08c2862ed349e09a8ef9db6f3",
+        "json": "artifacts/task-023-manifest-01/focused/run-001.json",
+        "jsonSha256": "84092364335d3d01c72940019c63072e7230b8baad088f3ea58dfb9b715b3f27",
+        "passed": 12,
+        "failed": 0,
+        "pending": 1,
+        "success": true
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/internalPlayBuildWrapper.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-023-manifest-01\\focused\\jest-cache-1",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-023-manifest-01\\focused\\run-002.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+        "log": "artifacts/task-023-manifest-01/focused/run-002.log",
+        "logSha256": "78313dcb2dcf0e76b2739432e6e93ca66a6c0fd6fe67dda0e5a001ab2ca52872",
+        "json": "artifacts/task-023-manifest-01/focused/run-002.json",
+        "jsonSha256": "911a695730b31e95d45c62d6a869c3799b5628aa381e16e9a503595b46e624a7",
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      }
+    ],
+    "files": [
+      "tests/security/androidPlayPublicManifest.test.ts",
+      "tests/security/internalPlayBuildWrapper.test.ts"
+    ],
+    "passed": 17,
+    "success": true,
+    "failed": 0,
+    "skipped": 1
+  },
+  "selection": {
+    "path": "artifacts/task-023-manifest-01/actual/selection.json",
+    "sha256": "f4af51b78748830d341e0cc85c288f79f2b2af9cdb36ae823394d4d917769cec"
+  },
+  "provenance": {
+    "path": "artifacts/task-023-manifest-01/actual/result.json",
+    "sha256": "6edb089a03404fc3d597e2b1a3d3057af749216ea4f311bd4d7756e206f646cc",
+    "records": 14862,
+    "registryByteAttestation": "NOT_VERIFIED"
+  },
+  "unresolved": {
+    "rejectedExtensions": {
+      "<none>": 433,
+      ".md": 790,
+      ".map": 2046,
+      ".bnf": 7,
+      ".js": 44,
+      ".flow": 616,
+      ".conf": 4,
+      ".resolved": 1,
+      ".swift": 372,
+      ".ts": 36,
+      ".ttf": 19,
+      ".sh": 34,
+      ".tpl": 3,
+      ".cts": 120,
+      ".mts": 33,
+      ".svg": 267,
+      ".png": 25,
+      ".avif": 45,
+      ".ico": 2,
+      ".jpg": 3,
+      ".css": 17,
+      ".html": 18,
+      ".icns": 1,
+      ".toml": 2,
+      ".bat": 1,
+      ".jar": 8,
+      ".snap": 1,
+      ".txt": 135,
+      ".bplist": 8,
+      ".iml": 1,
+      ".podspec": 96,
+      ".pro": 5,
+      ".m": 133,
+      ".mm": 294,
+      ".rb": 31,
+      ".tgz": 1,
+      ".md5": 35,
+      ".aar": 7,
+      ".tsbuildinfo": 7,
+      ".xcprivacy": 8,
+      ".h": 31,
+      ".gz": 8,
+      ".kts": 12,
+      ".pch": 1,
+      ".apinotes": 1,
+      ".so": 8,
+      ".plist": 3,
+      ".modulemap": 3,
+      ".wasm": 1,
+      ".tsx": 1,
+      ".exe": 2,
+      ".dll": 6,
+      ".1": 1,
+      ".node": 1,
+      ".json": 2,
+      ".xyz": 1,
+      ".file": 2,
+      ".markdown": 3,
+      ".swf": 1,
+      ".lock": 1,
+      ".strings": 37,
+      ".bin": 36,
+      ".S": 16,
+      ".xcconfig": 1,
+      ".api": 1,
+      ".py": 4,
+      ".def": 1,
+      ".in": 1,
+      ".cpp": 2,
+      ".template": 13,
+      ".pbxproj": 1,
+      ".BSD": 1,
+      ".coffee": 5,
+      ".pegjs": 1,
+      ".yml": 1,
+      ".list": 1
+    },
+    "likelyRequiredDenied": 173,
+    "examples": [
+      {
+        "path": "node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/AntDesign.ttf",
+        "kind": "dependency",
+        "reason": "INPUT_REJECTED"
+      },
+      {
+        "path": "node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Entypo.ttf",
+        "kind": "dependency",
+        "reason": "INPUT_REJECTED"
+      },
+      {
+        "path": "node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/EvilIcons.ttf",
+        "kind": "dependency",
+        "reason": "INPUT_REJECTED"
+      },
+      {
+        "path": "node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Feather.ttf",
+        "kind": "dependency",
+        "reason": "INPUT_REJECTED"
+      },
+      {
+        "path": "node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome.ttf",
+        "kind": "dependency",
+        "reason": "INPUT_REJECTED"
+      },
+      {
+        "path": "node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome5_Brands.ttf",
+        "kind": "dependency",
+        "reason": "INPUT_REJECTED"
+      }
+    ],
+    "unverifiedCount": 10,
+    "reasons": {
+      "MISSING_INSTALLED_PACKAGE": 10
+    }
+  },
+  "protectedSource": [
+    {
+      "file": "app.json",
+      "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+      "unchanged": true
+    },
+    {
+      "file": "package.json",
+      "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+      "unchanged": true
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "unchanged": true
+    },
+    {
+      "file": "android/settings.gradle",
+      "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "unchanged": true
+    },
+    {
+      "file": "android/app/build.gradle",
+      "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+      "unchanged": true
+    },
+    {
+      "file": "android/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+      "unchanged": true
+    },
+    {
+      "file": "scripts/buildAndroidPlayBundle.ps1",
+      "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+      "unchanged": true
+    },
+    {
+      "file": "android/app/local-fast-development.gradle",
+      "sha256": "ddedaff5969be7df14249bc08baa9ba25158064ba2c5e274ae87ddf9b39f1c13",
+      "unchanged": true
+    }
+  ],
+  "syntax": [
+    {
+      "file": "scripts/androidPlayPublicManifest.cjs",
+      "exitCode": 0,
+      "sha256": "db214440ed62b15b285423edc50581ef48eccfecd58f18444987b0a9a1128881"
+    },
+    {
+      "file": "artifacts/task-023-manifest-01/actual.cjs",
+      "exitCode": 0,
+      "sha256": "cdde8e33da0f568b506e841de9955b11caa326d0d61ddcb57869b1158d4c8b17"
+    }
+  ],
+  "static": {
+    "checks": [
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-023-manifest-01/static-final/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-023-manifest-01/static-final/workspace.log",
+        "sha256": "afd48b1074b0005d7899f2b37450d7aaf74e92a4bce1e6bf44f409d1eafe9c9b"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "helper": {
+    "path": "artifacts/task-023-manifest-01/actual.cjs",
+    "sha256": "cdde8e33da0f568b506e841de9955b11caa326d0d61ddcb57869b1158d4c8b17"
+  },
+  "gates": {
+    "externalStageAllowed": false,
+    "buildAllowed": false,
+    "SIGNED_PLAY_AAB": false,
+    "PLAY_UPLOAD": false,
+    "PRODUCTION_GO": false
+  },
+  "limitations": [
+    "Caller selects scope and binds source HEAD; core verifies selected Git blob and local lock/version association",
+    "Text source permits CRLF-to-LF comparison to Git blobs; manifest hashes actual worktree bytes",
+    "Metadata rechecks are not hostile OS race protection",
+    "Registry byte attestation and complete Metro/native/runtime closure unverified",
+    "No dependency code/Hermes/Metro/Gradle/Java/network executed"
+  ],
+  "linkCapabilityProbe": [
+    {
+      "kind": "hardlink",
+      "created": false,
+      "code": "EPERM",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "kind": "junction",
+      "created": false,
+      "code": "EPERM",
+      "status": "NOT_VERIFIED"
+    }
+  ]
+}
