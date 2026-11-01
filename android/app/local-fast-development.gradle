@@ -23,7 +23,17 @@ android.buildTypes.create('devLocal') {
 gradle.taskGraph.whenReady { graph ->
     def appTasks = graph.allTasks.findAll { it.project == project }*.name*.toLowerCase(Locale.ROOT)
     if (appTasks.any { it.contains('devlocal') }) {
-        if (appTasks.any { it.contains('release') || it.contains('bundle') } ||
+        // AGP shares Debug CMake configuration with devLocal (matchingFallbacks).
+        // Its configureCMakeDebug task can depend on preDevLocalBuild even for
+        // a pure bundleDebug request. Exempt ONLY that observed pre-build edge;
+        // actual devLocal requests/tasks and every release remain forbidden.
+        def requested = gradle.startParameter.taskNames*.toLowerCase(Locale.ROOT)
+        def sharedDebugPreBuildOnly = requested.size() == 1 &&
+            requested[0] in [':app:bundledebug', 'bundledebug'] &&
+            appTasks.contains('bundledebug') &&
+            !appTasks.any { it.contains('release') } &&
+            appTasks.findAll { it.contains('devlocal') }.every { it == 'predevlocalbuild' }
+        if ((appTasks.any { it.contains('release') || it.contains('bundle') } && !sharedDebugPreBuildOnly) ||
             ['veroryDevelopmentAccountAuth','veroryDevelopmentAccountCanary',
              'veroryInternalPlayAccountCanary','veroryLocalLearningTransferPreview',
              'veroryInternalPlayTransferWorkspace','veroryLocalLearningMetadataPreview',
