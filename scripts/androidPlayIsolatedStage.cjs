@@ -8,6 +8,14 @@ const {createHash} = require('node:crypto');
 const repository = path.resolve(__dirname, '..');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const GiB = 1024 ** 3;
+const hermesWindows = new Set(['hermesc.exe', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll']
+  .map(name => 'node_modules/hermes-compiler/hermesc/win64-bin/' + name));
+const rnKotlinBuilds = new Set(['build.gradle.kts', 'settings.gradle.kts',
+  'react-native-gradle-plugin/build.gradle.kts', 'settings-plugin/build.gradle.kts',
+  'shared/build.gradle.kts', 'shared-testutil/build.gradle.kts']
+  .map(name => 'node_modules/@react-native/gradle-plugin/' + name));
+const androidLongHeader = 'node_modules/react-native/ReactCommon/react/renderer/components/scrollview/platform/android/react/renderer/components/scrollview/AndroidHorizontalScrollContentViewComponentDescriptor.h';
+const sqlitePublication = /^node_modules\/expo-sqlite\/local-maven-repo\/host\/exp\/exponent\/expo\.modules\.sqlite\/(?:57\.0\.3\/expo\.modules\.sqlite-57\.0\.3(?:-sources\.jar|\.aar|\.pom|\.module)|maven-metadata\.xml)(?:\.(?:md5|sha1|sha256|sha512))?$/;
 class StageError extends Error { constructor(code) { super(code); this.code = code; } }
 function reject(code) { throw new StageError(code); }
 function record(value, keys) {
@@ -32,7 +40,7 @@ function plainData(value, seen = new Set(), depth = 0) {
 }
 function publicPath(entry) {
   const name = entry.path;
-  if (typeof name !== 'string' || name.length > 180 || !/^[A-Za-z0-9_@.-]+(?:\/[A-Za-z0-9_@.-]+)*$/.test(name) ||
+  if (typeof name !== 'string' || (name.length > 180 && name !== androidLongHeader) || !/^[A-Za-z0-9_@.-]+(?:\/[A-Za-z0-9_@.-]+)*$/.test(name) ||
       name.split('/').some(part => part.startsWith('.') || part.endsWith('.') ||
         /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(part))) reject('PATH_REJECTED');
   // A reviewed manifest is an allowlist, not an excuse to copy private/generated inputs.
@@ -43,7 +51,9 @@ function publicPath(entry) {
     /^src\/.+\.(?:ts|tsx|js|jsx|json)$/.test(name) || /^assets\/.+\.(?:png|jpg|jpeg|webp|svg|ttf|otf)$/.test(name) ||
     /^android\/.+\.(?:gradle|properties|xml|java|kt|pro|jar|bat|png|webp|json)$/.test(name) || name === 'android/gradlew' ||
     name === 'scripts/firebaseAndroidClientConfig.cjs';
-  const dependency = /^node_modules\/(?:@[A-Za-z0-9_-]+\/)?[A-Za-z0-9_-]+\/.+\.(?:json|js|cjs|mjs|ts|tsx|gradle|properties|xml|java|kt|cpp|c|h|hpp|cmake|jar|pom|module|sha1|sha256|sha512)$/.test(name);
+  const dependency = hermesWindows.has(name) || rnKotlinBuilds.has(name) || sqlitePublication.test(name) ||
+    name === 'node_modules/expo-sqlite/android/shouldUsePublication.groovy' ||
+    /^node_modules\/(?:@[A-Za-z0-9_-]+\/)?[A-Za-z0-9_-]+\/.+\.(?:json|js|cjs|mjs|ts|tsx|gradle|properties|xml|java|kt|cpp|c|h|hpp|cmake|jar|pom|module|sha1|sha256|sha512)$/.test(name);
   if (/(?:^|\/)build\/(?:generated|intermediates|outputs|tmp|classes|kotlin|reports|libs)(?:\/|$)/i.test(name) ||
       /^android\/.*(?:^|\/)build\//.test(name) ||
       !((entry.kind === 'source' && source && !name.startsWith('node_modules/')) || (entry.kind === 'dependency' && dependency))) reject('INPUT_REJECTED');
