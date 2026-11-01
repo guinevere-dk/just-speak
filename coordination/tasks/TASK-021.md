@@ -1,7 +1,7 @@
 # TASK-021 — 실제 공개 빌드 입력 목록 검증과 대규모 staging 경로 검사 최적화
 
 - 작성: ChatGPT / 2026-11-01 (Asia/Seoul)
-- **상태: READY**
+- **상태: PASS (성능·감사 범위 한정; 입력 closure BLOCKED)**
 - 권장 모델: **GPT-6.1 Sol / High** (기존 copier의 성능·공개 dependency closure 정밀 검증). 보안 경계가 예상보다 복잡하면 범위 밖 구현을 하지 말고 보고.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 선행: TASK-020 **PASS (저장소 내부 3파일 fixture staging 한정)**. 구현 `a22e1fda2ab4f4fb448756a2cd9bf28165a20d9d`, 보고 `b5a6b43b603164d8739ae145061212308b23a715`. ChatGPT의 후속 발행 HEAD로 ff-only 동기화 후 시작.
@@ -49,4 +49,4 @@ TASK-020은 합성 앱/모듈/Maven 3개·107bytes 복사, 원자 claim·입력 
 
 ## ChatGPT 검토
 
-미검토. 실제 대규모 staging 없이 목록/성능 수치를 공개 증거로 검증했는지, O(N²) 제거·정확한 collision 보호, 비밀/경로 deny와 미검증 owner gate가 보존됐는지를 기준으로 PASS/REWORK.
+2026-11-01: PASS (O(N²) 제거 및 25 PASS/0 FAIL/2 SKIP 감사에 한정). 공개 후보 28,837개 중 8,233개 거부, Hermes DLL, Gradle Kotlin, SQLite Maven, Android 장경로 미해결. 실제 staging 허가 아님. TASK-022 READY 발행. 실제 대규모 staging 없이 목록/성능 수치를 공개 증거로 검증했는지, O(N²) 제거·정확한 collision 보호, 비밀/경로 deny와 미검증 owner gate가 보존됐는지를 기준으로 PASS/REWORK.
