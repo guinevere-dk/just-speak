@@ -3,19 +3,19 @@ $ErrorActionPreference='Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $parentPath = 'C:\b'
 $leafPath = 'C:\b\t025-a217d7f-f240a08d'
-# The current REWORK authorizes two new diagnostic native fixtures, not Run.
+# External execution stays suspended until every additional authorization gate is implemented and verified.
 if($Mode -eq 'Run'){throw 'RUN_SUSPENDED_NATIVE_DIAGNOSTIC_REWORK'}
-$budgetPath=Join-Path $repo 'artifacts/task-026-native-diagnostics-c600b01'
-[IO.Directory]::CreateDirectory($budgetPath) | Out-Null
-$attempt=0
-foreach($number in @(1,2)) {
-    $receipt=Join-Path $budgetPath ('attempt-'+$number+'.json')
-    if(Test-Path -LiteralPath $receipt){continue}
+# This separately approved third diagnostic never resets or reuses the exhausted two-run budget.
+function Reserve-AdditionalNativeDiagnostic([string]$budgetPath) {
+    [IO.Directory]::CreateDirectory($budgetPath) | Out-Null
+    $receipt=Join-Path $budgetPath 'attempt-3.json'
     $reservation=[IO.File]::Open($receipt,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
-    try{$bytes=[Text.Encoding]::UTF8.GetBytes('{"reserved":true}');$reservation.Write($bytes,0,$bytes.Length)}finally{$reservation.Dispose()}
-    $attempt=$number;break
+    try{$bytes=[Text.Encoding]::UTF8.GetBytes('{"reserved":true,"diagnosticAttempt":3,"authorizationCommit":"706ac7c155c6c8fc94bc4f858499ef942eb6b959"}');$reservation.Write($bytes,0,$bytes.Length);$reservation.Flush($true)}finally{$reservation.Dispose()}
 }
-if($attempt -eq 0){throw 'NATIVE_DIAGNOSTIC_BUDGET_EXHAUSTED'}
+foreach($number in @(1,2)){if(-not (Test-Path -LiteralPath (Join-Path $repo ('artifacts/task-026-native-diagnostics-c600b01/attempt-'+$number+'.json')))){throw 'PRIOR_DIAGNOSTIC_EVIDENCE_MISSING'}}
+$budgetPath=Join-Path $repo 'artifacts/task-026-native-additional-706ac7c'
+Reserve-AdditionalNativeDiagnostic $budgetPath
+$attempt=3
 $evidencePath = Join-Path $repo ('artifacts\task-026-executor-' + [guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($evidencePath) | Out-Null
 $outcome = @{status='BLOCKED_PRECHECK';reason='NOT_STARTED';physicalStageInvocations=0;gradleInvocations=0;rootCreated=$false;aclChanged=$false;debugKeyCreated=$false;SIGNED_PLAY_AAB=$false;PLAY_UPLOAD=$false;PRODUCTION_GO=$false}
@@ -55,6 +55,7 @@ try {
     # Compilation writes only into this fresh ignored evidence directory.
     $env:TEMP=$evidencePath; $env:TMP=$evidencePath
     Add-Type -Path (Join-Path $PSScriptRoot 'task026RestrictedProcess.cs')
+    $outcome.creationFlags=('0x{0:X8}' -f [Task026RestrictedProcess]::CreationFlags)
     $random=[guid]::NewGuid().ToByteArray()
     $restrictedSid='S-1-5-21-' + [BitConverter]::ToUInt32($random,0) + '-' + [BitConverter]::ToUInt32($random,4) + '-' + [BitConverter]::ToUInt32($random,8) + '-1026'
     $fence=[Task026RestrictedProcess]::new($restrictedSid)
@@ -84,7 +85,15 @@ try {
         $exit=$fence.Run($node,('-e "'+$probeCode+'"'),$candidate,$childEnvironment,30000)
         $outcome.fixtureChildExit=$exit
         if($exit -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $candidate 'native-child.txt'))){throw 'RESTRICTED_PROCESS_FIXTURE_FAILED'}
-        if(-not $fence.CaptureComplete -or -not $fence.DescendantsTerminated -or (Get-Content -LiteralPath (Join-Path $candidate 'native-child.txt') -Raw) -cne 'synthetic'){throw 'NATIVE_TELEMETRY_OR_JOB_CHECK_FAILED'}
+        $outputFile=Join-Path $candidate 'native-child.txt'
+        $outputBytes=[IO.File]::ReadAllBytes($outputFile)
+        $outcome.syntheticOutputBytes=$outputBytes.Length
+        $outcome.syntheticOutputSha256=(Get-FileHash -LiteralPath $outputFile -Algorithm SHA256).Hash.ToLowerInvariant()
+        $expected=[Text.Encoding]::UTF8.GetBytes('synthetic')
+        $byteExact=$outputBytes.Length -eq $expected.Length
+        if($byteExact){for($i=0;$i -lt $expected.Length;$i++){if($outputBytes[$i] -ne $expected[$i]){$byteExact=$false}}}
+        $outcome.syntheticOutputByteExact=$byteExact
+        if(-not $fence.CaptureComplete -or -not $fence.JobAssigned -or -not $fence.JobClosed -or -not $fence.DescendantsTerminated -or -not $byteExact){throw 'NATIVE_TELEMETRY_OR_JOB_CHECK_FAILED'}
         $outcome.status='FIXTURE_NATIVE_FENCE_AND_LAUNCH_PASS';$outcome.reason='SYNTHETIC_ONLY'
         Save-NewJson $qualificationFile @{status=$outcome.status;code=(Code-Fingerprints)}
     } else {
@@ -177,16 +186,22 @@ try {
         $copy=Get-Content -LiteralPath (Join-Path $leafPath 'evidence/copy.json') -Raw | ConvertFrom-Json
         if($copy.status -ne 'PUBLIC_STAGE_PASS' -or $copy.copiedFiles -ne 14918 -or $copy.copiedBytes -ne 157969783){throw 'COPY_RESULT_FAILED'}
         $outcome.status='PUBLIC_STAGE_PASS_DEBUG_BLOCKED';$outcome.copiedFiles=$copy.copiedFiles;$outcome.copiedBytes=$copy.copiedBytes
-        # Only standard installed tool locations; no old candidate/cache probing or downloading.
-        $java=if($env:JAVA_HOME){Join-Path $env:JAVA_HOME 'bin/java.exe'}else{''}
+        # Explicit installed JDKs and the independently staged distribution, never the owner's wrapper cache.
+        $jdk17=Join-Path $env:ProgramFiles 'Eclipse Adoptium/jdk-17.0.19.10-hotspot'
+        $jdk21=Join-Path $env:ProgramFiles 'Eclipse Adoptium/jdk-21.0.11.10-hotspot'
+        $java=Join-Path $jdk21 'bin/java.exe'
         $sdk=if($env:ANDROID_HOME){$env:ANDROID_HOME}else{Join-Path $env:LOCALAPPDATA 'Android/Sdk'}
-        $distribution=Join-Path $env:USERPROFILE '.gradle/wrapper/dists/gradle-9.3.1-bin'
-        if(-not $java -or -not (Test-Path -LiteralPath $java) -or -not (Test-Path -LiteralPath $distribution)){throw 'DEBUG_BLOCKED_MISSING_OFFLINE_TOOL_DEPS'}
-        # A clean candidate contains no cached Maven artifacts; do not import another build's cache.
-        if(-not (Test-Path -LiteralPath (Join-Path $leafPath 'gradle-home/caches/modules-2/files-2.1'))){throw 'DEBUG_BLOCKED_MISSING_OFFLINE_TOOL_DEPS'}
-        $gradleJars=@(Get-ChildItem -LiteralPath $distribution -Filter gradle-launcher-9.3.1.jar -File -Recurse)
-        if($gradleJars.Count -ne 1){throw 'DEBUG_BLOCKED_MISSING_OFFLINE_TOOL_DEPS'}
-        Save-NewJson (Join-Path $leafPath 'evidence/offline-tools.json') @{java=$java;gradle=$gradleJars[0].FullName;sdk=$sdk;node=$node}
+        $gradleCli=Join-Path $leafPath 'tools/gradle-9.3.1/lib/gradle-gradle-cli-main-9.3.1.jar'
+        foreach($required in @($java,(Join-Path $jdk17 'bin/java.exe'),$gradleCli,(Join-Path $leafPath 'gradle-home/caches/modules-2/files-2.1'),(Join-Path $leafPath 'gradle-home/caches/modules-2/metadata-2.107'))){if(-not (Test-Path -LiteralPath $required)){throw 'DEBUG_BLOCKED_MISSING_OFFLINE_TOOL_DEPS'}}
+        # Only an independently validated manifest and copy receipt can admit Debug.
+        # Run stays blocked above until that staging/preflight integration is verified.
+        $cacheManifestFile=Join-Path $leafPath 'evidence/cache-manifest.json'
+        $cacheReceiptFile=Join-Path $leafPath 'evidence/cache-copy.json'
+        if(-not (Test-Path -LiteralPath $cacheManifestFile) -or -not (Test-Path -LiteralPath $cacheReceiptFile)){throw 'CACHE_STAGE_REQUIRED'}
+        $cacheManifestSha256=(Get-FileHash -LiteralPath $cacheManifestFile -Algorithm SHA256).Hash.ToLowerInvariant()
+        $cacheReceipt=Get-Content -LiteralPath $cacheReceiptFile -Raw | ConvertFrom-Json
+        if($cacheReceipt.status -ne 'PUBLIC_CACHE_STAGE_PASS' -or $cacheReceipt.manifestSha256 -cne $cacheManifestSha256){throw 'CACHE_STAGE_REQUIRED'}
+        Save-NewJson (Join-Path $leafPath 'evidence/offline-tools.json') @{java=$java;jdk17=$jdk17;jdk21=$jdk21;gradle=$gradleCli;sdk=$sdk;node=$node;cacheManifestSha256=$cacheManifestSha256}
         $exit=$fence.Run($node,('"'+(Join-Path $PSScriptRoot 'task026Executor.cjs')+'" --debug-child'),$leafPath,$childEnvironment,1900000)
         if(Test-Path -LiteralPath (Join-Path $leafPath 'evidence/gradle-started.json')){$outcome.gradleInvocations=1}
         if(Test-Path -LiteralPath (Join-Path $leafPath 'evidence/debug-key-created.json')){$outcome.debugKeyCreated=$true}

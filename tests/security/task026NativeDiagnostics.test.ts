@@ -69,9 +69,32 @@ windows('compiled pure validator rejects collapsed arrays, duplicate names and e
     $duplicate=$valid+@(('systemroot='+$env:SystemRoot))
     $nul=@($valid[0]+[char]0)+$valid[1..3]
     $emptyPath=@($valid[0],$valid[1],'PATH=',$valid[3])
-    @{valid='ACCEPTED';collapsedCount=$collapsed.Count;collapsed=(Reject-Code $collapsed);duplicate=(Reject-Code $duplicate);nul=(Reject-Code $nul);emptyPath=(Reject-Code $emptyPath)} | ConvertTo-Json -Compress
+    @{valid='ACCEPTED';collapsedCount=$collapsed.Count;collapsed=(Reject-Code $collapsed);duplicate=(Reject-Code $duplicate);nul=(Reject-Code $nul);emptyPath=(Reject-Code $emptyPath);creationFlags=[Task026RestrictedProcess]::CreationFlags} | ConvertTo-Json -Compress
   `);
   expect(result).toEqual({valid: 'ACCEPTED', collapsedCount: 1,
     collapsed: 'CHILD_ENVIRONMENT_INVALID', duplicate: 'CHILD_ENVIRONMENT_DUPLICATE',
-    nul: 'CHILD_ENVIRONMENT_INVALID', emptyPath: 'CHILD_ENVIRONMENT_INVALID'});
+    nul: 'CHILD_ENVIRONMENT_INVALID', emptyPath: 'CHILD_ENVIRONMENT_INVALID', creationFlags: 0x00080404});
+});
+
+windows('additional diagnostic reservation is exclusive and cannot overwrite its spent receipt', () => {
+  const result = powershell(String.raw`
+    $ErrorActionPreference='Stop'
+    $tokens=$null; $errors=$null
+    $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path (Get-Location) 'scripts/task026Run.ps1'),[ref]$tokens,[ref]$errors)
+    if($errors.Count){throw 'PARSE_FAILED'}
+    $functions=@($ast.FindAll({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Reserve-AdditionalNativeDiagnostic'},$true))
+    if($functions.Count -ne 1){throw 'RESERVATION_FUNCTION_MISSING'}
+    # Import this one filesystem-only function; never dot-source the native runner.
+    Invoke-Expression $functions[0].Extent.Text
+    $budget=Join-Path $env:TEMP 'synthetic-budget'
+    Reserve-AdditionalNativeDiagnostic $budget
+    $receipt=Join-Path $budget 'attempt-3.json'
+    $before=[IO.File]::ReadAllText($receipt)
+    $rejected=$false
+    try{Reserve-AdditionalNativeDiagnostic $budget}catch{$rejected=$true}
+    $after=[IO.File]::ReadAllText($receipt)
+    $record=$after | ConvertFrom-Json
+    @{rejected=$rejected;unchanged=$before -ceq $after;attempt=$record.diagnosticAttempt;reserved=$record.reserved;files=@([IO.Directory]::GetFiles($budget)).Count} | ConvertTo-Json -Compress
+  `);
+  expect(result).toEqual({rejected: true, unchanged: true, attempt: 3, reserved: true, files: 1});
 });

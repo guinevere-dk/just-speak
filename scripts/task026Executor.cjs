@@ -55,18 +55,39 @@ function copyEntries(source,destination,entries) {
   }catch(e){result.reason=/^[A-Z_]+$/.test(e.message)?e.message:'IO_FAILURE';return result;}
 }
 function cleanEnvironment(root,tools) {
-  if(!path.isAbsolute(root)||['java','gradle','sdk','node'].some(k=>typeof tools[k]!=='string'||!path.isAbsolute(tools[k])))fail('TOOL_PATH');
+  if(!path.isAbsolute(root)||['java','gradle','sdk','node','jdk17','jdk21'].some(k=>typeof tools[k]!=='string'||!path.isAbsolute(tools[k])||/[\x00-\x1f,]/.test(tools[k])))fail('TOOL_PATH');
+  if(tools.java!==path.join(tools.jdk21,'bin/java.exe')||tools.jdk17===tools.jdk21)fail('JDK_RUNTIME_PATH');
   const inside=p=>path.join(root,p);
   return {SystemRoot:process.env.SystemRoot,windir:process.env.SystemRoot,PATH:[path.dirname(tools.node),path.dirname(tools.java),path.join(process.env.SystemRoot||'C:\\Windows','System32')].join(path.delimiter),
     HOME:inside('home'),USERPROFILE:inside('home'),GRADLE_USER_HOME:inside('gradle-home'),TEMP:inside('temp'),TMP:inside('temp'),ANDROID_USER_HOME:inside('android-user'),ANDROID_HOME:tools.sdk,ANDROID_SDK_ROOT:tools.sdk,
-    npm_config_cache:inside('npm-cache'),npm_config_userconfig:inside('empty-user.npmrc'),npm_config_globalconfig:inside('empty-global.npmrc'),METRO_CACHE:inside('metro-cache'),CI:'1',EXPO_NO_TELEMETRY:'1',EXPO_OFFLINE:'1',JAVA_HOME:path.dirname(path.dirname(tools.java))};
+    npm_config_cache:inside('npm-cache'),npm_config_userconfig:inside('empty-user.npmrc'),npm_config_globalconfig:inside('empty-global.npmrc'),METRO_CACHE:inside('metro-cache'),CI:'1',EXPO_NO_TELEMETRY:'1',EXPO_OFFLINE:'1',JAVA_HOME:tools.jdk21};
 }
-function debugPlan(root,tools,stageStatus,exists=fs.existsSync) {
+function debugPlan(root,tools,stageStatus,cacheStage,io={exists:fs.existsSync,read:fs.readFileSync}) {
   if(stageStatus!=='PUBLIC_STAGE_PASS')fail('STAGE_REQUIRED');
   const env=cleanEnvironment(root,tools);
+  // A directory or source manifest alone is not evidence that an independent cache copy passed.
+  if(!cacheStage||cacheStage.status!=='PUBLIC_CACHE_STAGE_PASS'||!/^[0-9a-f]{64}$/.test(tools.cacheManifestSha256||'')||
+    cacheStage.manifestSha256!==tools.cacheManifestSha256||cacheStage.copiedFiles!==2321||cacheStage.copiedBytes!==958013303||
+    cacheStage.verifiedSourceFiles!==2321||cacheStage.verifiedDestinationFiles!==2321||cacheStage.independentIdentities!==true||cacheStage.sourceDrift!==false)fail('CACHE_STAGE_REQUIRED');
+  const cli=path.join(root,'tools/gradle-9.3.1/lib/gradle-gradle-cli-main-9.3.1.jar');
+  if(tools.gradle!==cli)fail('GRADLE_CLI_PATH');
   // No wrapper invocation: its missing distribution must never initiate a download.
-  if(!exists(tools.java)||!exists(tools.gradle)||!exists(path.join(tools.sdk,'platforms/android-36/android.jar'))||!exists(path.join(root,'gradle-home/caches/modules-2/files-2.1')))fail('DEBUG_BLOCKED_MISSING_OFFLINE_TOOL_DEPS');
-  return {executable:tools.java,cwd:path.join(root,'android'),env,args:['-classpath',tools.gradle,'org.gradle.launcher.GradleMain',':app:bundleDebug','--offline','--no-daemon','--no-problems-report','--no-configuration-cache','--max-workers=2','--console=plain','-PreactNativeArchitectures=arm64-v8a','-Porg.gradle.java.installations.auto-download=false','-Porg.gradle.java.installations.auto-detect=false','-PinternalPlayCanary=false','-PtransferWorkspace=false','-PaccountVerificationClient=false','-PaccountAiVerification=false','-PaccountBilling=false']};
+  const required=[tools.java,cli,path.join(tools.sdk,'platforms/android-36/android.jar'),
+    path.join(root,'gradle-home/caches/modules-2/files-2.1'),path.join(root,'gradle-home/caches/modules-2/metadata-2.107'),
+    ...[tools.jdk17,tools.jdk21].flatMap(jdk=>['release','bin/java.exe','bin/javac.exe'].map(f=>path.join(jdk,f)))];
+  if(required.some(file=>!io.exists(file)))fail('DEBUG_BLOCKED_MISSING_OFFLINE_TOOL_DEPS');
+  for(const [jdk,major] of [[tools.jdk17,'17'],[tools.jdk21,'21']]){
+    const match=/^JAVA_VERSION="([^"]+)"\r?$/m.exec(io.read(path.join(jdk,'release'),'utf8'));
+    if(!match||match[1].split('.')[0]!==major)fail('JDK_VERSION');
+  }
+  // These checks establish a launch plan only; the full offline dependency graph is still unverified.
+  return {executable:tools.java,cwd:path.join(root,'android'),env,offlineDependencyClosure:'NOT_VERIFIED',args:[
+    '-Duser.home='+path.join(root,'home'),'-Djava.io.tmpdir='+path.join(root,'temp'),'-jar',cli,
+    ':app:bundleDebug','--offline','--no-daemon','--no-problems-report','--no-configuration-cache','--max-workers=2','--console=plain',
+    '-Dorg.gradle.java.home='+tools.jdk21,'-PreactNativeArchitectures=arm64-v8a',
+    '-Porg.gradle.java.installations.paths='+tools.jdk17+','+tools.jdk21,
+    '-Porg.gradle.java.installations.auto-download=false','-Porg.gradle.java.installations.auto-detect=false',
+    '-PinternalPlayCanary=false','-PtransferWorkspace=false','-PaccountVerificationClient=false','-PaccountAiVerification=false','-PaccountBilling=false']};
 }
 function resolveCandidate(root) {
   // Standard Node resolver; entrypoint resolution is evidence, not full runtime closure.
@@ -89,7 +110,9 @@ function child(action) {
   const stage=JSON.parse(fs.readFileSync(path.join(evidence,'copy.json')));
   // This one-shot claim persists even on failure, never overwrite or resume.
   fs.writeFileSync(path.join(evidence,'debug-invocation.json'),'{}\n',{flag:'wx'});
-  const tools=JSON.parse(fs.readFileSync(path.join(evidence,'offline-tools.json'))),plan=debugPlan(ROOT,tools,stage.status);
+  const tools=JSON.parse(fs.readFileSync(path.join(evidence,'offline-tools.json')));
+  const cacheStage=JSON.parse(fs.readFileSync(path.join(evidence,'cache-copy.json')));
+  const plan=debugPlan(ROOT,tools,stage.status,cacheStage);
   for(const dir of ['home','temp','android-user','gradle-home','npm-cache','metro-cache'])fs.mkdirSync(path.join(ROOT,dir),{recursive:true});
   for(const f of ['empty-user.npmrc','empty-global.npmrc'])fs.writeFileSync(path.join(ROOT,f),'',{flag:'wx'});
   const keytool=path.join(path.dirname(tools.java),'keytool.exe');

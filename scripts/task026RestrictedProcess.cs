@@ -64,6 +64,9 @@ public sealed class Task026RestrictedProcess : IDisposable {
   public bool CaptureComplete { get; private set; }
   public int ObservedDescendants { get; private set; }
   public bool DescendantsTerminated { get; private set; }
+  // One-factor diagnostic: inherit the parent's console instead of CREATE_NO_WINDOW.
+  // Suspended creation, Unicode environment and STARTUPINFOEX remain unchanged.
+  public const uint CreationFlags = 0x00080404;
   sealed class Capture {
     public Thread Worker; public long Count; public string Text=""; public bool Complete;
     public Capture(IntPtr handle) {
@@ -154,7 +157,7 @@ public sealed class Task026RestrictedProcess : IDisposable {
       SIX si=new SIX();si.startup.cb=Marshal.SizeOf(typeof(SIX));si.startup.flags=0x100;si.startup.input=input;si.startup.output=stdoutWrite;si.startup.error=stderrWrite;si.attributes=attributes;
       outputCapture=new Capture(stdoutRead);stdoutRead=IntPtr.Zero;errorCapture=new Capture(stderrRead);stderrRead=IntPtr.Zero;
       Phase="RESTRICTED_PROCESS_CREATE";
-      Check(CreateProcessAsUser(token,executable,new StringBuilder("\""+executable+"\" "+arguments),IntPtr.Zero,IntPtr.Zero,true,0x08080404,env,cwd,ref si,out pi));
+      Check(CreateProcessAsUser(token,executable,new StringBuilder("\""+executable+"\" "+arguments),IntPtr.Zero,IntPtr.Zero,true,CreationFlags,env,cwd,ref si,out pi));
       started=true;Phase="JOB_ASSIGN";Check(AssignProcessToJobObject(job,pi.process));JobAssigned=true;
       Phase="RESTRICTED_PROCESS_RESUME";
       if(ResumeThread(pi.thread)==0xffffffff) throw new Win32Exception(Marshal.GetLastWin32Error());
