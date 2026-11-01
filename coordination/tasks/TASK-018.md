@@ -1,7 +1,7 @@
 # TASK-018 — bundleDebug taskGraph 충돌 원인 확인·최소 보호 조건 수정 후 실제 디버그 AAB 빌드
 
 - 작성: ChatGPT / 2026-11-01 (Asia/Seoul)
-- **상태: READY**
+- **상태: PASS (Debug AAB smoke 한정)**
 - **Codex 권장 모델: GPT-6.1 Sol / High**. 짧은 Windows Gradle 디버그 빌드·정밀 회귀 과제. Play 서명·계정/고위험 운영 권한이 추가되면 자동 진행하지 않는다.
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`.
 - 선행: [TASK-017 제한적 PASS](TASK-017.md) 검토 커밋 `df2ea36f0cf4250a458fc8c6a76825afea6f7bce` (이후 CURRENT 갱신은 정상).
@@ -51,3 +51,12 @@ TASK-017에서 **실제** `:app:assembleDevLocal`이 Gradle9.3.1·Android36·ARM
 원본 개발 코드의 Android policy 임의 삭제/서명 bypass, 실제 Play/DKSoft upload keystore·DPAPI·Firebase 외부 config·기기/고객 데이터·개인 녹음/DB/유료 AI/RTDN/실구매·환불/운영 Render/Play 설정 접근·변경, `internalPlayRelease` signed AAB 생성·업로드/게시, 기존 TASK017 APK/임시 폴더/공용 Gradle cache/SDK 삭제/덮어쓰기, 프로젝트 간 cache/outputs 공유, SDK/npm install·EAS/유료 빌드, Git reset --hard/clean/force push 금지.
 
 매일 오픽 법률/고지·기존 Alpha87/미성년·유료 계정 삭제·보존/환불, 실제 Firebase/Play signing·ARM64 internalPlayRelease/버전88 현재 현황, 실거래·RTDN·AI, Render 새 코드 배포/전역 writer fence·백업/동일 키/외부 구매·삭제 watermark 등의 P0는 지속. SideClock 수익 지급 알림은 사용자가 별도 처리하며 이번 TASK와 무관.
+
+## ChatGPT 최종 검토 — 2026-11-01 (Asia/Seoul)
+
+- **판정: PASS — TASK-018의 DEBUG_AAB_SMOKE_PASS 범위에 한정.** 구현 `e091cb37019d3e8c5d5eed670aff44e1c74cbd28`, 결과/검증/CURRENT 제출 `4bb52e6aae759b3c31aad8360a335a1460013ae5`, 원격 HEAD 확인 후 코드 diff·TASK-018 지시·RESULT·VALIDATION·GRAPH-DIAGNOSIS 대조.
+- 순수 `:app:bundleDebug` graph의 DevLocal은 공유 `:app:preDevLocalBuild` 한 개였으며 실제 DevLocal compile/package/assemble는 없었음. `android/app/local-fast-development.gradle` 단일 파일의 좁은 예외는 정확한 단일 bundleDebug+공유 prebuild 조건에서만 작동하며 mixed/Play/release/민감 flags/Firebase 차단 유지. Groovy production closure 36개 합성 조건과 최종 Jest 4파일 22 PASS, TypeScript/workspace PASS 기록. **36개는 Jest 1개에 포함된 조건이므로 합산하지 않음.**
+- **실제 Debug AAB**: `C:\opbuild\myopic-e091cb37`의 고정 source에서 `:app:bundleDebug` exit0, 28,239,394 bytes, SHA256 `39e43b5c4d7bab84bc200482a026902d0ea52362c5bbdc457619b2363ba0e15a`; `com.justspeak.app` 1.1.9(88), debuggable=true, ARM64 native 17개, Hermes JS bytecode, disposable debug 인증서. ChatGPT는 Windows 로컬 AAB의 원본 byte를 직접 가져와 재검사하지 않았으며 Codex의 실제 도구/로그/해시 증거 및 Git diff를 감사함.
+- 첫 빌드 명령의 `--offline` 환경 인자 실패와 단 한 번의 환경 정정 재시도는 공개됨. 이전 TASK-017 APK·raw log hash는 보존됐으나 초기 `--dry-run`이 이전 후보 `problems-report.html`을 갱신했고 전체 cache/HTML 사전 hash는 없음. **이전 후보 전체 불변 주장 금지**; 추가 빌드는 새 root에서 수행함.
+- **이 PASS는 Play용 signed `internalPlayRelease` AAB, 최신 Console versionCode 가용성, Firebase/업로드키, 실기기·계정·AI·결제/RTDN/서버/운영/법률 검증이 아니다.** `SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false`, `NO_GO_SIGNING_WRAPPER` 및 `buildAndroidPlayBundle.ps1` Build/VerifyConfig 차단 유지. SideClock 지급 관련 경고는 사용자가 별도 처리한다고 확인한 사항으로 매일 오픽 기술 P0에 재삽입하지 않음.
+- 후속은 **TASK-019 — Play internalPlayRelease 격리 실행 준비와 서명 전 NO-GO 검증**을 별도 READY로 발행. 실키/Firebase 접근·실서명·Play 업로드는 명시적 별도 승인 전 금지.
