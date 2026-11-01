@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "mode": "RELEASE_PLAN_ONLY",
+  "status": "PLAN_READY_PENDING_OWNER_APPROVAL",
+  "sourceSha": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+  "branch": "codex/isolated-learning-transfer",
+  "applicationId": "com.justspeak.app",
+  "versionName": "1.1.9",
+  "versionCode": 88,
+  "variant": "internalPlayRelease",
+  "abi": "arm64-v8a",
+  "selectors": {
+    "variant": "internalPlayRelease",
+    "internalPlayCanary": true,
+    "transferWorkspace": true,
+    "accountVerificationClient": true,
+    "accountAiVerification": true,
+    "accountBilling": true
+  },
+  "taskIntent": ":app:bundleInternalPlayRelease",
+  "publicGradleProperties": {
+    "veroryInternalPlayAccountCanary": "true",
+    "veroryInternalPlayTransferWorkspace": "true",
+    "veroryInternalPlayAccountVerificationClient": "true",
+    "veroryInternalPlayAccountAiVerification": "true",
+    "veroryInternalPlayAccountBilling": "true",
+    "veroryInternalPlayVersionCode": "88",
+    "reactNativeArchitectures": "arm64-v8a"
+  },
+  "evidenceSlot": {
+    "path": ".local-beta/play-candidates/7ec2f31ce4f42553e05062fa83791f84",
+    "observedAbsent": true,
+    "reserved": false,
+    "created": false
+  },
+  "candidate": {
+    "root": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84",
+    "existence": "NOT_VERIFIED",
+    "ancestryLinksHardlinksAcl": "NOT_VERIFIED",
+    "reserved": false,
+    "created": false,
+    "layoutStatus": "PROPOSED_ONLY_NOT_EXECUTABLE",
+    "paths": {
+      "source": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84",
+      "dependencies": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\node_modules",
+      "gradleUserHome": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\gradle-home",
+      "projectCache": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android\\.gradle",
+      "includedBuildCaches": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\node_modules\\<included-build>\\.gradle",
+      "home": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\home",
+      "androidUserHome": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android-user",
+      "temp": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\temp",
+      "npmCache": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\npm-cache",
+      "metroCache": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\temp\\metro-cache",
+      "rootBuild": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android\\build",
+      "appBuild": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android\\app\\build",
+      "dependencyBuilds": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\node_modules\\<autolinked-module>\\android\\build",
+      "includedBuildOutputs": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\node_modules\\<included-build>\\**\\build",
+      "autolinking": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android\\build\\generated\\autolinking",
+      "appCodegen": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android\\app\\build\\generated\\source\\codegen",
+      "dependencyCodegen": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\node_modules\\<autolinked-module>\\android\\build\\generated\\source\\codegen",
+      "appNative": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android\\app\\.cxx",
+      "dependencyNative": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\node_modules\\<autolinked-module>\\android\\.cxx",
+      "firebaseResources": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android\\app\\build\\generated\\res\\veroryFirebaseClient",
+      "jsBundle": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android\\app\\build\\generated\\assets\\react\\internalPlayRelease\\index.android.bundle",
+      "jsSourceMaps": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android\\app\\build\\generated\\sourcemaps\\react\\internalPlayRelease",
+      "mergedManifest": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android\\app\\build\\intermediates\\merged_manifests\\internalPlayRelease\\processInternalPlayReleaseManifest\\AndroidManifest.xml",
+      "aab": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\android\\app\\build\\outputs\\bundle\\internalPlayRelease\\app-internalPlayRelease.aab",
+      "identity": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\evidence\\identity.json",
+      "log": "C:\\b\\p7ec2f31ce4f42553e05062fa83791f84\\evidence\\gradle-redacted.log"
+    }
+  },
+  "staging": {
+    "publicSource": "Pinned Git source; TASK-018 public manifest method, both Android signing-policy JSON files",
+    "publicDependencies": "Canonical installed package bytes; include declared expo-sqlite Maven publication",
+    "sourceAndDependencyManifest": "NOT_VERIFIED",
+    "physicalCopy": "NOT_EXECUTED",
+    "exclusions": [
+      "Git metadata",
+      "private inputs",
+      "user DB/audio",
+      "existing outputs/caches/candidates"
+    ],
+    "limits": {
+      "candidateGiB": 10,
+      "minimumFreeGiB": 8
+    }
+  },
+  "verification": {
+    "signing": "NOT_VERIFIED",
+    "uploadFingerprint": "NOT_VERIFIED",
+    "firebase": "NOT_VERIFIED",
+    "googleAuthentication": "NOT_VERIFIED",
+    "nativeIsolation": "NOT_VERIFIED",
+    "playVersionAvailability": "NOT_VERIFIED",
+    "playBilling": "NOT_VERIFIED",
+    "releaseTaskGraph": "NOT_VERIFIED",
+    "releaseWriteIsolation": "NOT_VERIFIED",
+    "installedDependencyClosure": "NOT_VERIFIED"
+  },
+  "blockers": [
+    "NO_GO_SIGNING_WRAPPER",
+    "RELEASE_GRAPH_AND_WRITE_ISOLATION_NOT_VERIFIED",
+    "OWNER_SIGNING_FIREBASE_APPROVAL_REQUIRED",
+    "PLAY_VERSION_AND_PRODUCT_OWNER_GATES_REQUIRED"
+  ],
+  "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+  "buildAllowed": false,
+  "signedBuildReady": false,
+  "secretsAccessed": false,
+  "gradleInvoked": false,
+  "networkRequested": false,
+  "SIGNED_PLAY_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false
+}

@@ -1,0 +1,476 @@
+{
+  "task": "TASK-019",
+  "implementationCommit": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+  "baseline": "45e2e0cd1d77d113244424a74b125d2e5cdf0a0a",
+  "model": "GPT-6.1 Sol; requested Astra/High optional; reasoning level not independently verified",
+  "status": "PLAN_READY_PENDING_OWNER_APPROVAL",
+  "releaseExecution": "BLOCKED_RELEASE_PATH",
+  "tests": {
+    "files": 8,
+    "passedFiles": 7,
+    "skippedFiles": 1,
+    "passed": 184,
+    "failed": 0,
+    "skipped": 1,
+    "selected": [
+      {
+        "file": "tests/security/androidPlayReleasePlan.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayReleasePlan.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-019-release-plan-01\\plan-final\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-019-release-plan-01\\plan-final\\run-001.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "80913b845599d8da76920d50173c510d0868af66b458112479d76fc06666e852",
+        "log": "artifacts/task-019-release-plan-01/plan-final/run-001.log",
+        "logSha256": "4d16a4e3df21c491572ef32dfa040f5b16ccd45658608bad565e763a8b8e9b1d",
+        "json": "artifacts/task-019-release-plan-01/plan-final/run-001.json",
+        "jsonSha256": "bdc4396d166b85772be9a5790dc521cb2bc3c9dafe77ec610f81266d96124930",
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidPlayPreflight.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayPreflight.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-019-release-plan-01\\links-final\\jest-cache-1",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-019-release-plan-01\\links-final\\run-002.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "b86a46a3735fc1586f10dbfad58fd28bcc41e8494b24b8ad365a172144f3a19c",
+        "log": "artifacts/task-019-release-plan-01/links-final/run-002.log",
+        "logSha256": "fa8ae640e37ea04e3d1677587e83f8f7aedffa490c803fa47dbc861d917b5d67",
+        "json": "artifacts/task-019-release-plan-01/links-final/run-002.json",
+        "jsonSha256": "68797481cf57c311c21b5857c8d50d505a0a977de350092d5bc20a4c0bdb0724",
+        "passed": 138,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/internalPlayBuildWrapper.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-019-release-plan-01\\regression\\jest-cache-2",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-019-release-plan-01\\regression\\run-003.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+        "log": "artifacts/task-019-release-plan-01/regression/run-003.log",
+        "logSha256": "e05320f80db0ed4bf20150674db4ac106e76b71f36916056fefda15514622c5f",
+        "json": "artifacts/task-019-release-plan-01/regression/run-003.json",
+        "jsonSha256": "e40d7513cedb723b1279bb721a9e0709ff9be9776379f5c441db06d776e13533",
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidSigning.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidSigning.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-019-release-plan-01\\regression\\jest-cache-3",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-019-release-plan-01\\regression\\run-004.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "eddbb9ba64cc006e6532b2474c450a4581648d3528defbf5c9c49c5dcd66856d",
+        "log": "artifacts/task-019-release-plan-01/regression/run-004.log",
+        "logSha256": "4a55e3d79f0b948e0b0d6a42d018e17714b587418794eb13d7da318ec3331f58",
+        "json": "artifacts/task-019-release-plan-01/regression/run-004.json",
+        "jsonSha256": "b4a7304bd7e8247bbad9b4ec8b6877a315ce488bb6fd6bf2506e28698055582e",
+        "passed": 10,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/accounts/localDevelopment.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/accounts/localDevelopment.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-019-release-plan-01\\regression\\jest-cache-4",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-019-release-plan-01\\regression\\run-005.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "51cd62ddb68e28ef36877512052ebcced0d94e666f2406cc25bf841093d6c436",
+        "log": "artifacts/task-019-release-plan-01/regression/run-005.log",
+        "logSha256": "a12373f082a9eeab8515b9c7a8dc6faee556455f6af8fc968559c7bf0bb94af9",
+        "json": "artifacts/task-019-release-plan-01/regression/run-005.json",
+        "jsonSha256": "2fd34bf4a7aaccc528cf01b6c83c2ed964062b0edd1fe09f015184fa21528338",
+        "passed": 6,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/debugBundleGraphPolicy.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/debugBundleGraphPolicy.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-019-release-plan-01\\regression\\jest-cache-5",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-019-release-plan-01\\regression\\run-006.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "0accc4249e134fd39f3e4250dbe772cc97b4eee6524bfe4bdefdafeabd57248d",
+        "log": "artifacts/task-019-release-plan-01/regression/run-006.log",
+        "logSha256": "cf88899eb0d300a76efaad11ae5510d0e9ede0b78dbedd6aa63b10e9c8b59ebc",
+        "json": "artifacts/task-019-release-plan-01/regression/run-006.json",
+        "jsonSha256": "f0b0b9cf9b385903a3c72ff72c8ea70c9759f80a58c91ec3664160670ee54f8f",
+        "passed": 0,
+        "failed": 0,
+        "pending": 1,
+        "success": true
+      },
+      {
+        "file": "tests/accounts/verificationClient.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/accounts/verificationClient.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-019-release-plan-01\\flags\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-019-release-plan-01\\flags\\run-001.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "0f4a31817096ecfda00f63c15fdbab4aae9fe26a5fe630c1b24babcf30538663",
+        "log": "artifacts/task-019-release-plan-01/flags/run-001.log",
+        "logSha256": "3c6f47e6cdb980103f599ada4d1bf184326dbec224793d8cbba0bb30613fcdff",
+        "json": "artifacts/task-019-release-plan-01/flags/run-001.json",
+        "jsonSha256": "16fbecbe073eb85d1223b917dbdc049394a8fd8e00f47c967a5aff6b61efb45d",
+        "passed": 16,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/accounts/accountDevelopment.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/accounts/accountDevelopment.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-019-release-plan-01\\flags\\jest-cache-1",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-019-release-plan-01\\flags\\run-002.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "e9df010911111b08b15c13710268dde03536759a5aca2d51f127fd7fd4f48762",
+        "log": "artifacts/task-019-release-plan-01/flags/run-002.log",
+        "logSha256": "212e590b06726e4c5b79183b8d53fa7a1539db05662adff0e8b38fd983e3e50a",
+        "json": "artifacts/task-019-release-plan-01/flags/run-002.json",
+        "jsonSha256": "6897645c6dcc8f7967cebbe05627687c88d49f84ef6b9d75e272b076bb06433b",
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      }
+    ],
+    "history": [
+      {
+        "phase": "initial sandbox",
+        "passed": 158,
+        "failed": 6,
+        "skipped": 1,
+        "reason": "EPERM creating synthetic junction/hardlink in new repository fixtures; no product assertion failure"
+      },
+      {
+        "phase": "links-final",
+        "passed": 143,
+        "failed": 0,
+        "reason": "same tests with approved fixture link permission"
+      },
+      {
+        "phase": "plan-final",
+        "passed": 5,
+        "failed": 0,
+        "reason": "final plan after Metro cache path correction; replaces earlier five, not additive"
+      }
+    ],
+    "skipReason": "TASK-018 Groovy integration tools live in protected external Gradle cache/root; not accessed. No 36-condition rerun claimed. Existing production guard hash/mtime unchanged."
+  },
+  "staticChecks": {
+    "checks": [
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-019-release-plan-01/static-final/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-019-release-plan-01/static-final/workspace.log",
+        "sha256": "acfc332422dfa44276941b92b234bd8e6e88ce76d978872bd9c45f19c6baf455"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "audit": {
+    "protectedSource": [
+      {
+        "file": "app.json",
+        "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+        "matchesPrevious": true,
+        "mtimeMatchesPrevious": true
+      },
+      {
+        "file": "package.json",
+        "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+        "matchesPrevious": true,
+        "mtimeMatchesPrevious": true
+      },
+      {
+        "file": "package-lock.json",
+        "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+        "matchesPrevious": true,
+        "mtimeMatchesPrevious": true
+      },
+      {
+        "file": "android/settings.gradle",
+        "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+        "matchesPrevious": true,
+        "mtimeMatchesPrevious": true
+      },
+      {
+        "file": "android/app/build.gradle",
+        "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+        "matchesPrevious": true,
+        "mtimeMatchesPrevious": true
+      },
+      {
+        "file": "android/gradle/wrapper/gradle-wrapper.properties",
+        "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+        "matchesPrevious": true,
+        "mtimeMatchesPrevious": true
+      },
+      {
+        "file": "scripts/buildAndroidPlayBundle.ps1",
+        "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+        "matchesPrevious": true,
+        "mtimeMatchesPrevious": true
+      },
+      {
+        "file": "android/app/local-fast-development.gradle",
+        "sha256": "ddedaff5969be7df14249bc08baa9ba25158064ba2c5e274ae87ddf9b39f1c13",
+        "matchesPrevious": true,
+        "mtimeMatchesPrevious": true
+      }
+    ],
+    "syntax": [
+      {
+        "file": "scripts/androidPlayReleasePlan.cjs",
+        "exitCode": 0,
+        "sha256": "26751416d969057df757bbd3dc5437ef092f40ec1430fe24eae8331b4fd958a2",
+        "output": ""
+      },
+      {
+        "file": "scripts/androidPlayPreflight.cjs",
+        "exitCode": 0,
+        "sha256": "aa34a892e615fa50c8e0c262a9931cf8433e9062e102bd75cebe5f88524f52d9",
+        "output": ""
+      }
+    ],
+    "nativeInvocationCount": 0,
+    "signingWrapperBuildOrVerifyConfigCount": 0,
+    "externalCandidateProbeCount": 0,
+    "note": "Counts describe TASK-019 operations, not OS-wide syscall monitoring. Existing external APK/AAB/cache/root not accessed."
+  },
+  "actualCli": {
+    "sourceSha": "723d40eac782c110f72777b8f9d7c8f9e520403a",
+    "arguments": [
+      "--source-sha",
+      "723d40eac782c110f72777b8f9d7c8f9e520403a",
+      "--output-root",
+      "<canonical>\\.local-beta\\play-candidates\\7ec2f31ce4f42553e05062fa83791f84",
+      "--variant",
+      "internalPlayRelease",
+      "--abi",
+      "arm64-v8a",
+      "--version-name",
+      "1.1.9",
+      "--version-code",
+      "88",
+      "--package",
+      "com.justspeak.app",
+      "--internal-play-canary",
+      "--transfer-workspace",
+      "--account-verification-client",
+      "--account-ai-verification",
+      "--account-billing"
+    ],
+    "runs": [
+      {
+        "name": "valid",
+        "exitCode": 0,
+        "expectedExitCode": 0,
+        "matched": true,
+        "status": "PLAN_READY_PENDING_OWNER_APPROVAL",
+        "outputSha256": "2381291064ddebe7a009ea65b4fc932361c1657c6db5b85b4bb4891eeb21d8d1"
+      },
+      {
+        "name": "execute-rejected",
+        "exitCode": 1,
+        "expectedExitCode": 1,
+        "matched": true,
+        "status": "BLOCKED_RELEASE_PATH",
+        "outputSha256": "4a914558de7a26d539a557b36086f20476e7791333dd68e32c18485526bb026b"
+      },
+      {
+        "name": "secret-argument-rejected",
+        "exitCode": 1,
+        "expectedExitCode": 1,
+        "matched": true,
+        "status": "BLOCKED_RELEASE_PATH",
+        "outputSha256": "4a914558de7a26d539a557b36086f20476e7791333dd68e32c18485526bb026b"
+      }
+    ]
+  },
+  "plan": {
+    "path": "coordination/reports/TASK-019-PLAN.json",
+    "sha256": "2381291064ddebe7a009ea65b4fc932361c1657c6db5b85b4bb4891eeb21d8d1"
+  },
+  "evidenceRunners": [
+    {
+      "path": "artifacts/task-019-release-plan-01/run-clean.ps1",
+      "sha256": "57a69be6b579afceb925de038476714f0d2d3e2918dd695457ff27bdf7ed405b"
+    },
+    {
+      "path": "artifacts/task-019-release-plan-01/run-regression.cjs",
+      "sha256": "eb8dff8a7a41338eb2e0840a93bf9ab9f9d5cb3a48f7976cdf401761b662ec4e"
+    },
+    {
+      "path": "artifacts/task-019-release-plan-01/run-links-final.cjs",
+      "sha256": "3df895135cc89c7ffcc34c9d1812fb36eb1d9dd84d7f49ab5516e1e06e0559c5"
+    },
+    {
+      "path": "artifacts/task-019-release-plan-01/run-plan-final.cjs",
+      "sha256": "180214cccc6d76e49cabfef36039d317f948e5a087c25b0b63750f332711f861"
+    },
+    {
+      "path": "artifacts/task-019-release-plan-01/run-flags.cjs",
+      "sha256": "c49389d872d17aefe0a2abf1c2d0c3599b72f3576a31fa3894acfa2b311dd9b0"
+    },
+    {
+      "path": "artifacts/task-019-release-plan-01/run-static-final.cjs",
+      "sha256": "e8bb2ed5749027cb6b0ac56f1271c863faa8b0f4d594bc2d9cc3c6c3eef797b5"
+    },
+    {
+      "path": "artifacts/task-019-release-plan-01/audit.cjs",
+      "sha256": "407f6f05a5c3981bc93832ea300b81aecd171c82f9253955e37db539f33bd2fc"
+    },
+    {
+      "path": "artifacts/task-019-release-plan-01/actual-plan.cjs",
+      "sha256": "477f07f41c02ca9ed916145dc2fcc111342abf09a6250bbf5c4f2b48c9afbb9a"
+    }
+  ],
+  "changes": [
+    "scripts/androidPlayReleasePlan.cjs",
+    "tests/security/androidPlayReleasePlan.test.ts",
+    "coordination/reports/TASK-019-RELEASE-EXECUTION-CONTRACT.md"
+  ],
+  "notExecuted": [
+    "External root probing/creation",
+    "Public source/dependency bulk staging",
+    "Gradle/native/dry-run",
+    "Build/VerifyConfig",
+    "Key/DPAPI/Firebase private input reads",
+    "Play/Render/AI/payment/device operations",
+    "Cleanup or dependency/SDK installation"
+  ],
+  "limitations": [
+    "Source and fixtures only; no OS-wide syscall proof",
+    "Existing artifact preservation by no access, not new artifact hashes",
+    "Future atomic reservation/launcher and release graph/write measurement unimplemented",
+    "Version88 availability and legal/product owner gates not checked"
+  ],
+  "SIGNED_PLAY_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false,
+  "signingWrapper": "NO_GO_SIGNING_WRAPPER"
+}
