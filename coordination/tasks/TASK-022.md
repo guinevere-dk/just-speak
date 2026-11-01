@@ -1,5 +1,5 @@
 # TASK-022 — Release 공개 입력 closure 차단 해소
-상태: READY
+상태: PASS (정적 파일 경로·검증에 한정; BLOCKED_INPUT_CLOSURE 유지)
 권장 모델: GPT-6.1 Sol / High
 브랜치: codex/isolated-learning-transfer
 기준: TASK-021 구현 852e6c83b7e94d98656f3d0b67e1ec2805b3541d / 보고 df3e3a26a654519ad81808d930209aa32e274709
@@ -20,3 +20,11 @@ TASK-021에서 확인된 실제 빌드 입력 불일치를 필요한 공개 파�
 
 ## 절대 금지
 실제 외부 root 생성·복사, node_modules 대량 복사, Gradle/dry-run/native/릴리스 AAB, 업로드 키/DPAPI/Firebase/실계정·Play/Render/AI/결제/RTDN/운영 DB/녹음, 다운로드·설치, 기존 APK/AAB/cache/fixture 정리, wrapper 차단 해제, force push/reset/clean. 비밀 접근과 실제 서명은 별도 사용자 승인 사항.
+
+
+## ChatGPT 최종 검토 — 2026-11-01 (Asia/Seoul)
+
+- **PASS (범위 한정):** 구현 `e0fd9458f9d5b92bfa1dc4b79a8cc44c468d20a1`, 보고 `ce7761d7658f46822e001aaaf6a0f294d9cf5959`. GitHub 코드 diff/INPUT-DECISIONS/VALIDATION 확인. exact Hermes 실행기4·RN Gradle Kotlin6·SQLite publication25 및 selector1·Android 장경로 header1만 예외; general binary/KTS 허용·ICU 16MiB cap 완화 없음.
+- 집중 4파일 **39 PASS/0 FAIL/2 SKIP**(junction/hardlink EPERM), TypeScript/workspace/syntax/diff 통과 보고. ChatGPT는 Windows의 raw binary와 실행을 독립 검증하지 않음.
+- PE ordinary/delay imports만으로 ICU의 동적 LoadLibrary 필요성을 부정할 수 없으므로 `BLOCKED_INPUT_CLOSURE` 타당. Metro assets/native generated 및 SQLite runtime 선택도 미확정. 실제 외부 staging/build/signing 진행하지 않음; wrapper NO_GO 유지.
+- TASK-023 READY: 현재 설치 공개 입력의 **파일별 SHA·bytes·출처가 고정된 machine-readable manifest**를 작성하고 정적 확인 가능 항목과 런타임 요구 항목을 분리. 출시용 빌드/외부 복사는 계속 별도 승인 대상.

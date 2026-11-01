@@ -1,15 +1,30 @@
 # 현재 협업 작업
-- 현재: **TASK-022 REVIEW — 공개 입력 최소 예외·검증 제출**
-- 지시서: [tasks/TASK-022.md](tasks/TASK-022.md)
-- 권장 모델: GPT-6.1 Sol / High
-- 브랜치: codex/isolated-learning-transfer
-- 기준 HEAD: df3e3a26a654519ad81808d930209aa32e274709
-- TASK-021: **PASS (경로 성능 개선·공개 입력 감사 범위 한정)**, 입력 closure는 BLOCKED_INPUT_CLOSURE 유지.
-- 구현: 852e6c83b7e94d98656f3d0b67e1ec2805b3541d
-- 결과: [TASK-021-RESULT](reports/TASK-021-RESULT.md)
-- TASK-022 구현: `e0fd9458f9d5b92bfa1dc4b79a8cc44c468d20a1`
-- TASK-022 결과: [RESULT](reports/TASK-022-RESULT.md) · [INPUT-DECISIONS](reports/TASK-022-INPUT-DECISIONS.md) · [VALIDATION](reports/TASK-022-VALIDATION.json)
-- TASK-022: 정적 선택37개에 한정한 경로 예외·공개60파일 SHA 조사. ICU 필수성은 동적 UNVERIFIED로 크기 예외 없이 deny 유지. **BLOCKED_INPUT_CLOSURE**.
-- 검증: focused39 PASS/0 FAIL/2 SKIP(junction·hardlink EPERM), TypeScript/workspace/syntax/diff 통과. 실제 외부 staging/빌드/서명0회.
-- Codex: REVIEW 원격 반영 후 중단하고 ChatGPT 검토 대기. 다음 TASK는 시작하지 않음.
-- SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.
+
+| 항목 | 값 |
+|---|---|
+| 현재 작업 | **TASK-023** |
+| 상태 | **READY — Codex 실행 대기** |
+| 지시서 | [tasks/TASK-023.md](tasks/TASK-023.md) |
+| 권장 모델·추론 | **GPT-6.1 Sol / High** |
+| 브랜치 | `codex/isolated-learning-transfer` |
+| 기준 구현 | TASK-022 `e0fd9458f9d5b92bfa1dc4b79a8cc44c468d20a1` |
+| 직전 보고 HEAD | `ce7761d7658f46822e001aaaf6a0f294d9cf5959` |
+| ChatGPT 검토 | **TASK-022 PASS (정적 공개 입력 최소 예외·집중 테스트 한정)**. 입력 전체 `BLOCKED_INPUT_CLOSURE` 유지 |
+| TASK-023 결과 | `reports/TASK-023-RESULT.md` — 미제출 |
+| 갱신일 | 2026-11-01 (Asia/Seoul) |
+
+## TASK-022 검토 근거
+
+- [TASK-022 RESULT](reports/TASK-022-RESULT.md), [INPUT-DECISIONS](reports/TASK-022-INPUT-DECISIONS.md), [VALIDATION](reports/TASK-022-VALIDATION.json).
+- Windows Hermes4개·RN Kotlin Gradle6개·SQLite Maven25개+selector1개·Android 장경로 header1개에 exact 예외. ICU 27.5MB는 동적 필요성 미확인으로 deny. 전체 Node/Metro/native closure는 미확정.
+- focused 39 PASS/0 FAIL/2 SKIP, TypeScript/workspace/syntax/diff 보고. 실제 외부 staging·빌드·서명0회. ChatGPT가 Windows 원시 실행을 재연한 것은 아님.
+
+## 실행할 작업 — TASK-023 READY
+
+- `AGENTS.md` → `coordination/PROTOCOL.md` → 이 문서 → [TASK-023](tasks/TASK-023.md)을 읽고 fetch/ff-only, workspace:check 후 범위 내 시작.
+- **현재 공개 source/설치 dependency를 파일별 hash에 고정한 재사용 가능 manifest** 생성. 실제 외부 복사는 금지. 동적 의존성은 RUNTIME_UNVERIFIED로 분리.
+- `TASK-023-PUBLIC-MANIFEST.md`와 `TASK-023-RESULT.md` 및 CURRENT REVIEW를 push 후 중단. PASS/다음 TASK는 ChatGPT 결정.
+
+## 배포/민감 경계
+
+**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.** `externalStageAllowed=false`. 실제 외부 root, Gradle/Hermes/Metro/native, Firebase/서명키·DPAPI, Play upload/상품/테스터/결제/AI/RTDN·Render·DB/녹음/기기, SDK/npm 설치·지난 증거 삭제 금지. 최신 Play88/정책·법률/유료 탈퇴/보존·운영 writer fence/독립 백업·실거래는 별도 검증.
