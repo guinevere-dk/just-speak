@@ -1,0 +1,620 @@
+{
+  "task": "TASK-021",
+  "implementationCommit": "852e6c83b7e94d98656f3d0b67e1ec2805b3541d",
+  "status": "BLOCKED_INPUT_CLOSURE",
+  "model": "GPT-6.1 Sol; High reasoning level not independently verified",
+  "audit": {
+    "sourceSha": "7471dbdbe08c84bf9737ebde1f2a6565aa92f7a5",
+    "status": "BLOCKED_INPUT_CLOSURE",
+    "method": "Tracked public source plus metadata of lock-listed top-level installed distributions; hashes only explicit public source/selected implementation files and Maven POMs",
+    "lockSha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+    "installedTopLevel": 657,
+    "missingTopLevel": 11,
+    "skipped": {
+      "private-cache-or-nonbuild": 179,
+      "generated": 29
+    },
+    "totalFiles": 28837,
+    "totalBytes": 495558053,
+    "hashedFiles": 481,
+    "hashedBytes": 6678662,
+    "maxLength": 199,
+    "maxFile": {
+      "path": "node_modules/hermes-compiler/hermesc/win64-bin/icudt64.dll",
+      "kind": "dependency",
+      "bytes": 27534336,
+      "nlink": 1,
+      "isSymlink": false,
+      "length": 58,
+      "proposedWindowsLength": 97,
+      "allowlist": "INPUT_REJECTED",
+      "over16MiB": true,
+      "over180": false,
+      "over240": false
+    },
+    "over16MiB": 1,
+    "over180": 6,
+    "over240": 0,
+    "distribution": {
+      "ACCEPT": 20604,
+      "INPUT_REJECTED": 8167,
+      "PATH_REJECTED": 66
+    },
+    "sourceFiles": 471,
+    "dependencyFiles": 28366,
+    "rejectedExtensions": {
+      ".cjs": 2,
+      ".gradle": 1,
+      "<none>": 757,
+      ".md": 1265,
+      ".map": 2983,
+      ".bnf": 13,
+      ".js": 70,
+      ".flow": 617,
+      ".txt": 165,
+      ".conf": 4,
+      ".resolved": 1,
+      ".swift": 372,
+      ".ts": 45,
+      ".ttf": 19,
+      ".sh": 36,
+      ".tpl": 3,
+      ".proto": 387,
+      ".cts": 136,
+      ".tsbuildinfo": 17,
+      ".png": 29,
+      ".mts": 38,
+      ".svg": 267,
+      ".avif": 45,
+      ".ico": 2,
+      ".jpg": 3,
+      ".css": 20,
+      ".html": 23,
+      ".icns": 1,
+      ".kts": 18,
+      ".toml": 2,
+      ".bat": 1,
+      ".jar": 8,
+      ".snap": 1,
+      ".gyp": 4,
+      ".recipe": 2,
+      ".lastbuildstate": 2,
+      ".vcxproj": 2,
+      ".filters": 2,
+      ".sln": 1,
+      ".gypi": 6,
+      ".patch": 1,
+      ".node": 9,
+      ".mjs": 2,
+      ".json": 15,
+      ".bplist": 8,
+      ".iml": 1,
+      ".markdown": 7,
+      ".BSD": 2,
+      ".podspec": 96,
+      ".pro": 5,
+      ".m": 133,
+      ".mm": 294,
+      ".tsx": 1,
+      ".md5": 40,
+      ".aar": 8,
+      ".rb": 31,
+      ".tgz": 1,
+      ".xcprivacy": 8,
+      ".h": 32,
+      ".gz": 8,
+      ".pch": 1,
+      ".apinotes": 1,
+      ".so": 8,
+      ".groovy": 1,
+      ".plist": 3,
+      ".modulemap": 3,
+      ".wasm": 1,
+      ".exe": 3,
+      ".dll": 9,
+      ".1": 1,
+      ".yml": 3,
+      ".xyz": 1,
+      ".file": 2,
+      ".swf": 1,
+      ".lock": 1,
+      ".jsdoc": 1,
+      ".strings": 37,
+      ".bin": 36,
+      ".S": 16,
+      ".xcconfig": 1,
+      ".api": 1,
+      ".py": 4,
+      ".def": 1,
+      ".in": 1,
+      ".cpp": 2,
+      ".template": 13,
+      ".pbxproj": 1,
+      ".coffee": 5,
+      ".err": 1,
+      ".pegjs": 1,
+      ".list": 1
+    },
+    "examples": [
+      {
+        "path": "scripts/androidIsolatedQa.cjs",
+        "kind": "source",
+        "bytes": 4622,
+        "nlink": 1,
+        "isSymlink": false,
+        "length": 29,
+        "proposedWindowsLength": 68,
+        "allowlist": "INPUT_REJECTED",
+        "over16MiB": false,
+        "over180": false,
+        "over240": false,
+        "gitBlob": "c3abcb17e0a66a55566d64ea525f0bbfbd50d980",
+        "sha256": "f1cad47e9abcab33df992b343f78c6510eba5fe30aa1e507a0617b5c75b861e8"
+      },
+      {
+        "path": "scripts/androidIsolatedQa.init.gradle",
+        "kind": "source",
+        "bytes": 2769,
+        "nlink": 1,
+        "isSymlink": false,
+        "length": 37,
+        "proposedWindowsLength": 76,
+        "allowlist": "INPUT_REJECTED",
+        "over16MiB": false,
+        "over180": false,
+        "over240": false,
+        "gitBlob": "edb653f0bd4556a9c2eee903c0af9246fcd87245",
+        "sha256": "74e795ee24421c787bf6c7185b033c90149054662d7dedc694f2b6939ccdeea1"
+      },
+      {
+        "path": "node_modules/@babel/code-frame/LICENSE",
+        "kind": "dependency",
+        "bytes": 1106,
+        "nlink": 1,
+        "isSymlink": false,
+        "length": 38,
+        "proposedWindowsLength": 77,
+        "allowlist": "INPUT_REJECTED",
+        "over16MiB": false,
+        "over180": false,
+        "over240": false
+      },
+      {
+        "path": "node_modules/@babel/code-frame/README.md",
+        "kind": "dependency",
+        "bytes": 334,
+        "nlink": 1,
+        "isSymlink": false,
+        "length": 40,
+        "proposedWindowsLength": 79,
+        "allowlist": "INPUT_REJECTED",
+        "over16MiB": false,
+        "over180": false,
+        "over240": false
+      },
+      {
+        "path": "node_modules/@babel/code-frame/lib/index.js.map",
+        "kind": "dependency",
+        "bytes": 25092,
+        "nlink": 1,
+        "isSymlink": false,
+        "length": 47,
+        "proposedWindowsLength": 86,
+        "allowlist": "INPUT_REJECTED",
+        "over16MiB": false,
+        "over180": false,
+        "over240": false
+      },
+      {
+        "path": "node_modules/@babel/compat-data/LICENSE",
+        "kind": "dependency",
+        "bytes": 1106,
+        "nlink": 1,
+        "isSymlink": false,
+        "length": 39,
+        "proposedWindowsLength": 78,
+        "allowlist": "INPUT_REJECTED",
+        "over16MiB": false,
+        "over180": false,
+        "over240": false
+      },
+      {
+        "path": "node_modules/@babel/compat-data/README.md",
+        "kind": "dependency",
+        "bytes": 307,
+        "nlink": 1,
+        "isSymlink": false,
+        "length": 41,
+        "proposedWindowsLength": 80,
+        "allowlist": "INPUT_REJECTED",
+        "over16MiB": false,
+        "over180": false,
+        "over240": false
+      },
+      {
+        "path": "node_modules/@babel/core/LICENSE",
+        "kind": "dependency",
+        "bytes": 1106,
+        "nlink": 1,
+        "isSymlink": false,
+        "length": 32,
+        "proposedWindowsLength": 71,
+        "allowlist": "INPUT_REJECTED",
+        "over16MiB": false,
+        "over180": false,
+        "over240": false
+      }
+    ],
+    "maven": [
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar",
+        "bytes": 11551,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.md5",
+        "bytes": 32,
+        "sha256": null,
+        "allowlist": "INPUT_REJECTED"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.sha1",
+        "bytes": 40,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.sha256",
+        "bytes": 64,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3-sources.jar.sha512",
+        "bytes": 128,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar",
+        "bytes": 3823160,
+        "sha256": null,
+        "allowlist": "INPUT_REJECTED"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.md5",
+        "bytes": 32,
+        "sha256": null,
+        "allowlist": "INPUT_REJECTED"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.sha1",
+        "bytes": 40,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.sha256",
+        "bytes": 64,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.aar.sha512",
+        "bytes": 128,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module",
+        "bytes": 3282,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.md5",
+        "bytes": 32,
+        "sha256": null,
+        "allowlist": "INPUT_REJECTED"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.sha1",
+        "bytes": 40,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.sha256",
+        "bytes": 64,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.module.sha512",
+        "bytes": 128,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom",
+        "bytes": 2214,
+        "sha256": "3af19f382afed8dd75aec53c44bf8e83edc810d919cb7603b9c70e055314bf85",
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.md5",
+        "bytes": 32,
+        "sha256": null,
+        "allowlist": "INPUT_REJECTED"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.sha1",
+        "bytes": 40,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.sha256",
+        "bytes": 64,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom.sha512",
+        "bytes": 128,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml",
+        "bytes": 346,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.md5",
+        "bytes": 32,
+        "sha256": null,
+        "allowlist": "INPUT_REJECTED"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.sha1",
+        "bytes": 40,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.sha256",
+        "bytes": 64,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      },
+      {
+        "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/maven-metadata.xml.sha512",
+        "bytes": 128,
+        "sha256": null,
+        "allowlist": "ACCEPT"
+      }
+    ],
+    "unverified": [
+      "Complete Metro dynamic/native Release closure",
+      "Hashes/provenance of unselected dependency bytes",
+      "ACL/reparse/concurrent replacement",
+      "External root safety",
+      "Play88/signing/Firebase"
+    ],
+    "SIGNED_PLAY_AAB": false,
+    "PLAY_UPLOAD": false,
+    "PRODUCTION_GO": false,
+    "manifest": {
+      "path": "artifacts/task-021-inputs-01/audit-complete/metadata-manifest.json",
+      "sha256": "0e71ef2cd5501c7e7f20e4c470f6a51a24dd8a5c5778277ad0e7b16818c2cf19"
+    }
+  },
+  "tests": {
+    "schemaVersion": 1,
+    "runs": [
+      {
+        "file": "tests/security/androidPlayStagePaths.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayStagePaths.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-021-inputs-01\\focused\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-021-inputs-01\\focused\\run-001.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "81784ace1a281d0432ec03cfc1cfbbffaf93d814fffe3de0c1496b0e733d6c92",
+        "log": "artifacts/task-021-inputs-01/focused/run-001.log",
+        "logSha256": "ec19bf0d23a1160a0526026f285e9eda7f2b23237be7793e1179dce30948b4a0",
+        "json": "artifacts/task-021-inputs-01/focused/run-001.json",
+        "jsonSha256": "d2fd165fc27adef61d109b5740d5b96841406cfc2c9e1172072b3ff3bd5779e4",
+        "passed": 11,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayIsolatedStage.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-021-inputs-01\\focused\\jest-cache-1",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-021-inputs-01\\focused\\run-002.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "5726dcd38608c14e9b1b0ceade74ad2055e1902ff0e38096fe14f0698f76e211",
+        "log": "artifacts/task-021-inputs-01/focused/run-002.log",
+        "logSha256": "401d5dc53e20e8c5e00dd1764d76d08874866e72daffbd0d0ea149bef824c377",
+        "json": "artifacts/task-021-inputs-01/focused/run-002.json",
+        "jsonSha256": "7356b2508bc5903a706e715e7351892790db3e205878d15a92dca5d24bf5d023",
+        "passed": 9,
+        "failed": 0,
+        "pending": 2,
+        "success": true
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/internalPlayBuildWrapper.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-021-inputs-01\\focused\\jest-cache-2",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-021-inputs-01\\focused\\run-003.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+        "log": "artifacts/task-021-inputs-01/focused/run-003.log",
+        "logSha256": "e9c960d47d525ef20523af1d8a71a0b5249e9ff98d782ab9495d1339554eaa8e",
+        "json": "artifacts/task-021-inputs-01/focused/run-003.json",
+        "jsonSha256": "f04158f4a5145846e899c53140dca61185e373b6435623c1e11343e29af97237",
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      }
+    ],
+    "files": [
+      "tests/security/androidPlayStagePaths.test.ts",
+      "tests/security/androidPlayIsolatedStage.test.ts",
+      "tests/security/internalPlayBuildWrapper.test.ts"
+    ],
+    "passed": 25,
+    "success": true,
+    "skipped": 2,
+    "failed": 0
+  },
+  "performance": {
+    "node": "v24.15.0",
+    "files": 30000,
+    "comparisons": 406014,
+    "prefixChecks": 60000,
+    "elapsedMs": 51.3765999999996,
+    "heapDelta": 4359512,
+    "oldPairwiseComparisons": 449985000,
+    "scope": "memory paths only; no 30000 disk files",
+    "path": "artifacts/task-021-perf-9btUWC/performance.json",
+    "sha256": "d334fab641e117e980405fea03c66233bb6c121d30ec35ec6d51dc1866aaa4d2"
+  },
+  "protectedSource": [
+    {
+      "file": "app.json",
+      "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+      "unchanged": true
+    },
+    {
+      "file": "package.json",
+      "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+      "unchanged": true
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "unchanged": true
+    },
+    {
+      "file": "android/settings.gradle",
+      "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "unchanged": true
+    },
+    {
+      "file": "android/app/build.gradle",
+      "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+      "unchanged": true
+    },
+    {
+      "file": "android/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+      "unchanged": true
+    },
+    {
+      "file": "scripts/buildAndroidPlayBundle.ps1",
+      "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+      "unchanged": true
+    },
+    {
+      "file": "android/app/local-fast-development.gradle",
+      "sha256": "ddedaff5969be7df14249bc08baa9ba25158064ba2c5e274ae87ddf9b39f1c13",
+      "unchanged": true
+    }
+  ],
+  "syntax": [
+    {
+      "file": "scripts/androidPlayIsolatedStage.cjs",
+      "exitCode": 0,
+      "sha256": "eb81d3955a001cb209382756d9975bcda8a1189cd42d12216b39197d7bfabd88"
+    },
+    {
+      "file": "artifacts/task-021-inputs-01/audit-complete.cjs",
+      "exitCode": 0,
+      "sha256": "13109a0aab5004aac6199c086f86db31f363a21cd85d48852f56c02e91bcfec7"
+    }
+  ],
+  "static": {
+    "checks": [
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-021-inputs-01/static-final/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-021-inputs-01/static-final/workspace.log",
+        "sha256": "7e56117f7b11f54ac85b3f1ffcc8a6e082a3471c766e2c8a2ac949b29b71edd9"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "helper": {
+    "path": "artifacts/task-021-inputs-01/audit-complete.cjs",
+    "sha256": "13109a0aab5004aac6199c086f86db31f363a21cd85d48852f56c02e91bcfec7"
+  },
+  "scanHistory": [
+    "Initial metadata audit excluded SQLite Maven publication by suffix",
+    "Intermediate audit used incorrect android/local-maven path; no new publication files",
+    "Final exact package publication path: 25 files; no product allowlist relaxation"
+  ],
+  "scope": "Readonly input metadata and selected public SHA; no full dependency byte hashing; synthetic regression only",
+  "actualExternalStageCount": 0,
+  "actualReleaseBuildCount": 0,
+  "signingCount": 0,
+  "SIGNED_PLAY_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false
+}
