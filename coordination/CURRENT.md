@@ -2,34 +2,29 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 현재 TASK | **TASK-026 — REWORK** |
-| 상태 | **추가 승인 완료 — Windows synthetic native 최대1회 + 검증된 PUBLIC Gradle cache 독립복사 최대1회 (조건부)** |
-| 권장 모델·추론 | **GPT-6 Astra / Ultra** (Win32 제한 토큰/Job), 캐시 manifest/일반 분석은 GPT-6.1 Sol / High 가능 |
-| 지시서 | [TASK-026 REWORK](tasks/TASK-026.md) 가장 마지막 2026-11-01 추가 승인 섹션 |
-| **신규 사용자 승인** | [TASK-026-ADDITIONAL-AUTHORIZATION](reports/TASK-026-ADDITIONAL-AUTHORIZATION.md) |
-| 기존 승인 | [앱 PUBLIC 복사1회 + Debug1회](reports/TASK-026-AUTHORIZATION.md) · [C:\b 한정 ACL](reports/TASK-026-ACL-AUTHORIZATION.md) |
-| 구현 기준 | cfc4e3e7c69d2b3ae9c95dbf3eb3af4242d3b79f |
-| 이전 REVIEW | e9adf5e1b037cd88bf969af2ee3188dc1ddcffc7 |
-| 보고 | [TASK-026-RESULT](reports/TASK-026-RESULT.md) · [OFFLINE-FEASIBILITY](reports/TASK-026-OFFLINE-FEASIBILITY.md) · [VALIDATION](reports/TASK-026-VALIDATION.json) |
-| 앱 PUBLIC 고정 | **14,918파일 / 157,969,783바이트**; 기존 파일별 sha/1GiB cap 유지 |
-| 신규 Gradle cache 별도 승인 | **최대2,321파일 / 958,013,303바이트**; TASK-018 보존 공개 distribution314·files-2.1 1324·metadata683만 |
-| Native 실행 새 승인 | **fresh synthetic Windows restricted child 최대1회**; 과거 실패2회는 이미 소진 |
-| 실제 C:\b ACL / 승인 앱복사 / 캐시복사 / Gradle / Debug key | **0 / 0 / 0 / 0 / 0** |
-| 기존 테스트 | **70 PASS · 0 FAIL · 3 SKIP**, 실제 native fixture 2 FAIL(0xC0000142) 별도 |
+| 현재 TASK / 상태 | **TASK-026 / REVIEW — BLOCKED_PRECHECK** |
+| 원인 | **STATUS_DLL_INIT_FAILED / PUBLIC_PROVENANCE_NOT_PROVEN** |
+| 권장 모델·추론 | GPT-6 Astra / Ultra |
+| 지시서 | [TASK-026](tasks/TASK-026.md) 마지막 추가 승인 섹션 |
+| 승인 기준 | 706ac7c155c6c8fc94bc4f858499ef942eb6b959 |
+| 구현 커밋 | 75630103e6abc084d646bf8997bd753abda284e4 |
+| 보고 기준 HEAD | 위 구현 커밋 — REVIEW 보고는 별도 커밋 |
+| 결과 | [RESULT](reports/TASK-026-RESULT.md) · [VALIDATION](reports/TASK-026-VALIDATION.json) · [OFFLINE-FEASIBILITY](reports/TASK-026-OFFLINE-FEASIBILITY.md) |
+| 승인 | [추가 native/cache](reports/TASK-026-ADDITIONAL-AUTHORIZATION.md) · [앱/Debug](reports/TASK-026-AUTHORIZATION.md) · [ACL](reports/TASK-026-ACL-AUTHORIZATION.md) |
+| 추가 native 시험 | **1/1회 사용, FAIL — 0xC0000142** (기존 계측2회 실패와 별도 예약) |
+| C:\b ACL / 앱 복사 / 캐시 복사 / Gradle / Debug key | **0 /0 /0 /0 /0** |
+| 단위 테스트 | **85 PASS /0 FAIL /3 SKIP**, native 실패와 별도 |
+| 앱 입력 | 14,918파일 /157,969,783bytes SHA·identity 일치; Windows 전체 reparse tag 미검증 |
+| 추가 cache | 2,321파일 /958,013,303bytes SHA·재대조 일치; 공개성 미입증으로 복사 금지 |
+| ChatGPT 검토 | 이전 REWORK 보존, 이번 결과 검토 대기 |
 | 갱신일 | 2026-11-01 Asia/Seoul |
 
-## TASK-026 REWORK 실행 순서
+CREATE_NO_WINDOW 한 비트만 제거한 새 합성 시험도0xC0000142였다. stdout/stderr0bytes EOF 수집, 출력 파일/qualification 없음. Job assign/close와 선택 원본 쓰기 거부는 관측했지만 특정 실패 DLL과 descendant 종료는 미확정이다. 추가 native 예산은 소진됐으며 자동 재시도하지 않는다.
 
-1. AGENTS.md, PROTOCOL, CURRENT, TASK-026의 **마지막 승인 추가 섹션**, 세 승인서 및 최신 RESULT/OFFLINE-FEASIBILITY 확인. clean fetch/ff-only/workspace:check.
-2. native CREATE_NO_WINDOW/stdio/token/Job 가설을 기존 보안 보호를 유지한 채 최소 수정하고, 이전 native2회와 별도인 **새 synthetic fixture 최대1회**만 실제 검증. 실패하면 여기서 STOP, 실제 외부 ACL/복사/Gradle 0 유지.
-3. TASK-018 보존 Gradle cache 세 subtree의 실제 전체 file SHA·size/public provenance·민감 metadata를 읽기 전용으로 검증해 **별도 ignored 승인 cache manifest/digest** 작성. 공개성 불명확하면 복사 전 STOP.
-4. Gradle9.3.1 launcher CLI JAR과 JDK21/JDK17 toolchain 지정 교정; 기존 공개 앱14,918개 파일별 SHA/lock/RN 정책을 clean HEAD에서 재검증. 두 집합은 별도 manifest와 복사1회씩 관리. 원래 앱 manifest 1GiB 상한 완화 금지.
-5. native/두 PUBLIC manifests/도구·디스크·원본 쓰기 격리/부모 경계가 모두 GO라면 기존 승인된 **C:\b 단일 폴더 DACL 최소 변경** 및 검증 후 동일 신규 leaf를 claim. 그때만 앱 PUBLIC 복사 최대1회 + 추가 Gradle cache 물리복사 최대1회. 실패하면 partial 보존·재시도/다른 root/다운로드 금지.
-6. 두 복사 모두 PASS 및 검증된 offline tools/child env가 준비된 경우에만 기존 disposable Debug :app:bundleDebug 최대1회. 실제 AAB manifest/Hermes/ARM64/Debug cert 검사; Play signed AAB와 구별.
-7. 결과를 TASK-026-RESULT/CURRENT REVIEW에 보존해 구현/보고 별도 커밋 일반 push, 원격 SHA 확인 후 중단. 신규 TASK-027 자동 발행 금지.
+Gradle CLI JAR 및 JDK21 runtime/JDK17 toolchain 계획을 교정하고 검증된 별도 cache copy receipt 없이는 Debug를 거부하도록 했다. 실제 Gradle 검증은 아니다. Run은 차단 상태이며 전체 사전 검사/캐시 stager 연결은 미완료다.
 
-## 보존·금지
+캐시의 metadata683개 완전 해석, binary/archive418개 압축 내부 및 파일별 공개 출처가 UNKNOWN이다. 공개 호스트 URL 관측은 파일 provenance 증명이 아니다. 앱 reparse helper 차단도 우회하지 않았다. 승인 leaf는 부재이며 ACL·두 복사·빌드 승인은 미소진 상태로 보류한다.
 
-승인 신규 Gradle cache는 원래 앱 14,918파일의 file allowlist/1GiB cap과 **별개**다. combined 최대17,239파일/1,115,983,086바이트, 후보 총10GiB·시작 여유18GiB/진행 유지8GiB. 실제 추가 복사 전에 개인 metadata/token·cache source drift·reparse/links 확인 필수. 기존 TASK-018 cache 원본 변경 금지. SDK/Gradle/Maven/npm 다운로드, 기존 AAB/cache 정리, 비밀/실거래/기기/Play 업로드/Release/운영 접근 금지.
+REVIEW 보고 일반 push와 원격 SHA 확인 후 중단. PASS/추가 진단/다음 TASK는 후속 검토와 명시된 범위에 따른다.
 
 **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**

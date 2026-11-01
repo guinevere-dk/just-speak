@@ -80,3 +80,29 @@ Expo plugin이 선언하는 Kotlin serialization1.9.24도 소유자 cache에서�
 **OFFLINE_PREPARATION_NOT_AUTHORIZED / DEBUG_NOT_READY.** 원래 PUBLIC copy 한 번을 소진해도 위 입력은 생기지 않는다. 캐시 준비 승인·검증 및 launcher/JDK 지정 결함 해소 전에 PUBLIC staging/Debug를 실행할 이유가 없다. 별도의 native child 실패 진단 결과도 통과해야 한다. 실제 Gradle/서명/Play/운영 권한은 확대하지 않는다.
 
 관측 요약 증거(기존 관측값 직렬화, 재스캔 없음): `artifacts/task-026-offline-feasibility-7618695237c94b4dab73c639ab40dd9e/observation-summary.json`, SHA256 `30611dc228922ccfb0faa024fb4f15c387645ce7c1f06009733b0fd0de201591`. 파일은 ignored 로컬 증거이며 GitHub에 원시 자료로 게시하지 않는다.
+
+## 추가 승인 후 파일별 감사 — 2026-11-01 / REVIEW
+
+위의 미승인 상태와 metadata-only 수치는 과거 기록이다. 승인 `706ac7c155c6c8fc94bc4f858499ef942eb6b959`에 따라 지정된 TASK-018 세 subtree만 읽기 전용 감사했다. **조건부 복사 권한은 확보됐지만 PUBLIC provenance를 입증하지 못해 복사0회 / STOP_PUBLIC_PROVENANCE_NOT_PROVEN**이다.
+
+| 고정 subtree | 파일 | bytes | SHA/identity 결과 |
+|---|---:|---:|---|
+| Gradle9.3.1 추출 distribution | 314 | 151,910,344 | 파일별 SHA256 및 재대조 일치 |
+| modules-2/files-2.1 | 1,324 | 803,973,784 | 동일, SHA1 content-address도 일치 |
+| modules-2/metadata-2.107 | 683 | 2,129,175 | 파일 SHA 일치, binary 의미·출처는 미확정 |
+| 합계 | **2,321** | **958,013,303** | hardlink/reparse/source drift0 |
+
+전체 파일별 상대경로·size·SHA256·identity·공개성 분류를 새 ignored manifest에 기록했고, 두 번째 전수 SHA 재대조도2,321개 일치했다. Maven 디렉터리 SHA1 표기는80개에서 선행0을 생략하므로 정규화 후 content-address와 일치했다. 이는 내부 무결성 일치이며 공개 원본 bytes의 외부 증명은 아니다.
+
+민감 패턴 검사는 원시43,694,848bytes에 한정했다.1,903개는 원시 내용 전체, 큰 binary/archive418개는 앞64KiB를 검사했다. **metadata683개의 완전한 버전별 해석과 압축 내부 전체 검증은 하지 못했다.** 처음 시작한 제한 없는 ZIP 내용 검사는 그 감사 프로세스만 중단했고 코드·진행/중단 기록을 보존했다. 최종 bounded 감사는 해당 부분 결과를 성공으로 재사용하지 않는다.
+
+Maven POM 한 파일에 Unix 경로 형태의 패턴 후보1개가 있으나 개인정보/자격증명으로 확정하지 않았고 내용은 공개하지 않았다. resource metadata에서 관측한1,419개 URL 호스트는 Maven Central711·Google Maven604·Gradle Plugin Portal104개로 모두 지정 공개 호스트였다. 그렇더라도 모든 cache 파일과 공개 배포 bytes를 연결하는 attestation은 **0개**이며, 알려진 패턴이 없다는 것만으로 비밀정보 부재를 증명할 수 없다. 불명확한 파일을 제외해 PASS 목록을 만들지 않았으며 전체 복사를 차단했다.
+
+최종 증거:
+
+- `artifacts/task-026-cache-audit-706ac7c/manifest-final.json`: **2,105,931bytes**, SHA256 `dfa1b0fc2af299d3c7d8a21c5c6575daee84f2fb358ce3e955d756e8b69ca225`.
+- `artifacts/task-026-cache-audit-706ac7c/summary-final.json`: **2,811bytes**, SHA256 `10e7a00ed6cbc51dc9314038c70213363ac16648f4ba213ec69c468e78e3fba2`.
+
+실행기 결함은 구현 `75630103e6abc084d646bf8997bd753abda284e4`에서 후보 내부 Gradle CLI JAR의 `java -jar`, 명시적 JDK21 runtime/JDK17 toolchain, 자동 감지·설치OFF 및 별도 캐시 복사 receipt 검사로 교정했다. 코드/합성 테스트 범위이며 실제 Gradle 실행은0회다. Run 모드는 전체 사전 검사·복사 연결이 검증될 때까지 차단돼 있다.
+
+재개에는 이번 캐시의 미해석 metadata·압축 내용·공개 출처를 입증하거나, 별도로 검토·승인된 공개 입력 취득 계획이 필요하다. 기존 후보의 출처가 불분명하다는 이유로 다운로드·다른 cache/root로 자동 대체하지 않는다. 파일별 고정값과 크기가 있는 이 **감사 manifest는 staging GO 증거가 아니다**. 추가 native1회도0xC0000142로 실패했으므로, 캐시 공개성만 해소돼도 곧바로 ACL/복사/빌드를 시작할 수 없다. 현재 **DEBUG_NOT_READY**, 실제 앱/캐시 복사·Gradle·키 생성0회다.

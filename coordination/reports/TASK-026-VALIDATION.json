@@ -336,8 +336,8 @@
     "PLAY_UPLOAD": false,
     "PRODUCTION_GO": false
   },
-  "latestImplementationCommit": "cfc4e3e7c69d2b3ae9c95dbf3eb3af4242d3b79f",
-  "latestStatus": "BLOCKED_PRECHECK",
+  "latestImplementationCommit": "75630103e6abc084d646bf8997bd753abda284e4",
+  "latestStatus": "REVIEW / BLOCKED_PRECHECK — STATUS_DLL_INIT_FAILED / PUBLIC_PROVENANCE_NOT_PROVEN",
   "aclApprovedRework20261101": {
     "implementationCommit": "24f5d9a1f1329470b46bafe9d48090f11fceaa99",
     "status": "BLOCKED_PRECHECK",
@@ -526,5 +526,322 @@
     "SIGNED_PLAY_AAB": false,
     "PLAY_UPLOAD": false,
     "PRODUCTION_GO": false
+  },
+  "ownerApprovedAdditionalRework20261101": {
+    "implementationCommit": "75630103e6abc084d646bf8997bd753abda284e4",
+    "authorizationCommit": "706ac7c155c6c8fc94bc4f858499ef942eb6b959",
+    "status": "REVIEW",
+    "readiness": "BLOCKED_PRECHECK",
+    "native": {
+      "newInvocationCount": 1,
+      "newInvocationLimit": 1,
+      "priorInstrumentedDiagnosticCount": 2,
+      "rootCreated": false,
+      "diagnosticAttempt": 3,
+      "physicalStageInvocations": 0,
+      "reason": "RESTRICTED_PROCESS_FIXTURE_FAILED",
+      "descendantsTerminated": false,
+      "debugKeyCreated": false,
+      "gradleInvocations": 0,
+      "evidenceId": "task-026-executor-620fb66de0864584afc922efc5473a32",
+      "win32Error": null,
+      "stderrBytes": 0,
+      "captureComplete": true,
+      "stdoutTruncated": false,
+      "nativePhase": "CHILD_EXIT",
+      "PRODUCTION_GO": false,
+      "waitResult": 0,
+      "fixtureChildExit": -1073741502,
+      "aclChanged": false,
+      "childExitHex": "0xC0000142",
+      "SIGNED_PLAY_AAB": false,
+      "observedDescendants": 0,
+      "outputFilePresent": false,
+      "environmentEntryCount": 4,
+      "PLAY_UPLOAD": false,
+      "sourceWriteFence": "WRITE_RESTRICTED_TOKEN_NATIVE_ACCESS_DENIED",
+      "environmentNames": [
+        "SystemRoot",
+        "windir",
+        "PATH",
+        "GIT_OPTIONAL_LOCKS"
+      ],
+      "stdoutBytes": 0,
+      "stderrTruncated": false,
+      "status": "BLOCKED_PRECHECK",
+      "jobClosed": true,
+      "jobAssigned": true,
+      "creationFlags": "0x00080404",
+      "qualificationPresent": false,
+      "specificFailedDll": "UNKNOWN",
+      "hypothesis": "Removing CREATE_NO_WINDOW did not resolve the failure; no sole-cause assertion",
+      "syntheticOutputSha": "NOT_VERIFIED",
+      "originalWriteProbeScope": "FILE_WRITE_DATA / FILE_ADD_FILE on repo, .git, node_modules and App.tsx; not a read or network sandbox"
+    },
+    "actual": {
+      "parentAclBackups": 0,
+      "parentAclChanges": 0,
+      "approvedLeafClaims": 0,
+      "appPhysicalCopies": 0,
+      "cachePhysicalCopies": 0,
+      "gradleInvocations": 0,
+      "debugKeys": 0,
+      "dependencyDownloads": 0,
+      "installations": 0,
+      "existingFileDeletions": 0
+    },
+    "tests": {
+      "suites": 7,
+      "passed": 85,
+      "failed": 0,
+      "skipped": 3,
+      "nativeSeparate": "1 FAIL",
+      "typescript": "PASS",
+      "workspace": "PASS",
+      "powershellAST": "PASS",
+      "csharpCompile": "PASS",
+      "nodeSyntax": "PASS",
+      "diff": "PASS",
+      "sensitivePatternHits": 0
+    },
+    "approvedApp": {
+      "schema": 1,
+      "task": "TASK-026",
+      "status": "APP_INPUT_BYTES_IDENTITY_PASS_REPARSE_NOT_VERIFIED",
+      "head": "75630103e6abc084d646bf8997bd753abda284e4",
+      "approvedSourceSha": "a217d7fab1a7ee3c63e6be0ce37d87fb1348a513",
+      "physicalCopyInvocations": 0,
+      "verifiedFiles": 14918,
+      "verifiedBytes": 157969783,
+      "sourceFiles": 469,
+      "dependencyFiles": 14449,
+      "links": 0,
+      "drift": 0,
+      "manifestRepinned": false,
+      "observedAt": "2026-11-01T14:11:04.702Z",
+      "manifestSha256": "f240a08dd9507729c3c1196ba9f0f8e3335866ee1f5b4022da2b8e970d191910",
+      "policySha256": "13497bd2f90cca89ff5d16d9de927ccec3efe70b4529daf9cc600a465559f0b1",
+      "lockSha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "changedApprovedSourceFiles": 0,
+      "nativeAttributesBefore": {
+        "status": "NOT_VERIFIED_NATIVE_ATTRIBUTE_HELPER_BLOCKED"
+      },
+      "nativeAttributesAfter": {
+        "status": "NOT_VERIFIED_NATIVE_ATTRIBUTE_HELPER_BLOCKED"
+      },
+      "reason": "READ_ONLY_NO_REPIN_OR_COPY",
+      "nativeAttributeHelper": "AuthorizationManager / UnauthorizedAccess; no policy change or helper retry",
+      "initialFailurePreserved": true
+    },
+    "cache": {
+      "allowlistedPublicHostObservations": 1419,
+      "binaryMetadataFilesWithoutCompleteDecoder": 683,
+      "bytes": 958013303,
+      "copyCount": 0,
+      "copyReady": false,
+      "decision": "STOP_PUBLIC_PROVENANCE_NOT_PROVEN",
+      "fileStoreContentAddressMismatches": 0,
+      "files": 2321,
+      "fullRawPatternScannedFiles": 1903,
+      "hardlinkFiles": 0,
+      "hashEvidence": {
+        "bytes": 1742738,
+        "path": "artifacts/task-026-cache-audit-706ac7c/hash-manifest.json",
+        "sha256": "7959dde52361a673ee5aa09d40331861cd00b4688bd1e0ccb7b500d16f65a913"
+      },
+      "initialBoundedManifestSuperseded": true,
+      "limitations": [
+        "Original unbounded archive scanner was deliberately stopped; no partial clean result is asserted.",
+        "Cache content-address hash consistency is not public origin attestation.",
+        "Opaque Gradle metadata lacks a complete version-specific decoder.",
+        "All 683 metadata and textual files <=2MiB raw-pattern scanned; larger non-text inputs prefix scanned up to64KiB. Compressed contents not decoded in final bounded audit.",
+        "Known sensitive pattern absence does not prove absence. Every uninspected/opaque payload remains UNKNOWN."
+      ],
+      "manifest": {
+        "bytes": 2105931,
+        "path": "artifacts/task-026-cache-audit-706ac7c/manifest-final.json",
+        "sha256": "dfa1b0fc2af299d3c7d8a21c5c6575daee84f2fb358ce3e955d756e8b69ca225"
+      },
+      "noDownloads": true,
+      "nonAllowlistedResourceHostCount": 0,
+      "postAuditHashMatches": 2321,
+      "postAuditHashRecheckFiles": 2321,
+      "prefixOnlyScannedFiles": 418,
+      "privacyScanBytes": 43694848,
+      "publicOriginAttestedFiles": 0,
+      "publicResourceHostObservations": {
+        "dl.google.com": 604,
+        "plugins.gradle.org": 104,
+        "repo.maven.apache.org": 711
+      },
+      "readOnly": true,
+      "reparseFiles": 0,
+      "resourceUrlObservations": 1419,
+      "schema": "task026-cache-audit-summary-v3",
+      "sensitivePatternCategories": {
+        "personal_unix_path": 1
+      },
+      "sensitivePatternFiles": 1,
+      "sensitivePatternInterpretation": "One Unix-style path indicator in a Maven POM is unadjudicated; no credentials confirmed and no private values emitted.",
+      "sha1DirectoryLeadingZeroNormalizations": 80,
+      "sha256Complete": true,
+      "sourceAlias": "TASK018_GRADLE_HOME",
+      "sourceDriftFiles": 0,
+      "sourceModified": false,
+      "subtrees": [
+        {
+          "bytes": 151910344,
+          "expectedBytes": 151910344,
+          "expectedCount": 314,
+          "expectedMatches": true,
+          "files": 314,
+          "subtree": "distribution"
+        },
+        {
+          "bytes": 803973784,
+          "expectedBytes": 803973784,
+          "expectedCount": 1324,
+          "expectedMatches": true,
+          "files": 1324,
+          "subtree": "files"
+        },
+        {
+          "bytes": 2129175,
+          "expectedBytes": 2129175,
+          "expectedCount": 683,
+          "expectedMatches": true,
+          "files": 683,
+          "subtree": "metadata"
+        }
+      ],
+      "offlineDependencyClosure": "NOT_VERIFIED"
+    },
+    "remaining": [
+      "Specific DLL/initialization cause UNKNOWN; additional native budget exhausted",
+      "PUBLIC provenance and complete opaque/compressed content review NOT_VERIFIED",
+      "App native all-reparse-tags NOT_VERIFIED",
+      "Full Run preflight ordering and independent cache staging integration NOT_VERIFIED; Run remains suspended",
+      "Actual Debug bundle, binary manifest, ABI/Hermes and certificate NOT_VERIFIED"
+    ],
+    "codeFingerprints": {
+      "task026Run.ps1": {
+        "sha256": "422f1194d667f965cf03859d5db63441cadeeb2ca04189dbad6d42cb6d804450",
+        "bytes": 19881
+      },
+      "task026RestrictedProcess.cs": {
+        "sha256": "9d650e1be17df3e5196bec67c5903c87e14739c52d466ac8050983054dbd34d5",
+        "bytes": 16132
+      },
+      "task026Executor.cjs": {
+        "sha256": "67ded4acc60fa389d47d315208950d1ebc20f9c386343783f41cdb35d749060b",
+        "bytes": 12662
+      }
+    },
+    "storage": {
+      "scope": "Selected five new evidence directories only; excludes other unit fixtures and whole-workspace growth",
+      "directories": [
+        {
+          "path": "artifacts/task-026-executor-620fb66de0864584afc922efc5473a32",
+          "files": 2,
+          "bytes": 1093,
+          "linksSkipped": 0
+        },
+        {
+          "path": "artifacts/task-026-cache-audit-706ac7c",
+          "files": 10,
+          "bytes": 5710625,
+          "linksSkipped": 0
+        },
+        {
+          "path": "artifacts/task-026-app-input-recheck-7603de35139c426e87e3b9a690a6412e",
+          "files": 5,
+          "bytes": 12160,
+          "linksSkipped": 0
+        },
+        {
+          "path": "artifacts/task-026-additional-tests-5a7c346753ff4e8da5bbfd17bea98b98",
+          "files": 1,
+          "bytes": 31316,
+          "linksSkipped": 0
+        },
+        {
+          "path": "artifacts/task-026-native-additional-706ac7c",
+          "files": 1,
+          "bytes": 104,
+          "linksSkipped": 0
+        }
+      ],
+      "deletedFiles": 0,
+      "deletedBytes": 0,
+      "files": 19,
+      "bytes": 5755298
+    },
+    "raw": {
+      "artifacts/task-026-executor-620fb66de0864584afc922efc5473a32/outcome.json": {
+        "sha256": "12a5f360604050ef5334f671d33a1e262bcdb3c7b0e8a450fad63f0eba05baaa",
+        "bytes": 1056
+      },
+      "artifacts/task-026-executor-620fb66de0864584afc922efc5473a32/child-output.json": {
+        "sha256": "5776e943969692a243548dba86d1b206bcc3e48acb39fe0c714a5e998fd9df45",
+        "bytes": 37
+      },
+      "artifacts/task-026-native-additional-706ac7c/attempt-3.json": {
+        "sha256": "e0c316aeec2e46180c8ecf65127fc4c1ebc4d002e505d510cb0a0d764512ad27",
+        "bytes": 104
+      },
+      "artifacts/task-026-additional-tests-5a7c346753ff4e8da5bbfd17bea98b98/result.json": {
+        "sha256": "03ed7f2deb6ade612a457e76a2743623ef1b2ac3bb86fd980647aa2137fe27af",
+        "bytes": 31316
+      },
+      "artifacts/task-026-app-input-recheck-7603de35139c426e87e3b9a690a6412e/summary.json": {
+        "sha256": "a095f03f780bd7877e30b637b4abfe1166b895893668eedfcffc91af73dc5f4a",
+        "bytes": 757
+      },
+      "artifacts/task-026-app-input-recheck-7603de35139c426e87e3b9a690a6412e/summary-hash.json": {
+        "sha256": "5e0b6adca01c429cc4ddb46c863adebef32861b036af01c12c0937f41720324a",
+        "bytes": 992
+      },
+      "artifacts/task-026-cache-audit-706ac7c/manifest-final.json": {
+        "sha256": "dfa1b0fc2af299d3c7d8a21c5c6575daee84f2fb358ce3e955d756e8b69ca225",
+        "bytes": 2105931
+      },
+      "artifacts/task-026-cache-audit-706ac7c/summary-final.json": {
+        "sha256": "10e7a00ed6cbc51dc9314038c70213363ac16648f4ba213ec69c468e78e3fba2",
+        "bytes": 2811
+      },
+      "artifacts/task-026-cache-audit-706ac7c/hash-manifest.json": {
+        "sha256": "7959dde52361a673ee5aa09d40331861cd00b4688bd1e0ccb7b500d16f65a913",
+        "bytes": 1742738
+      },
+      "artifacts/task-026-cache-audit-706ac7c/stop-receipt.json": {
+        "sha256": "96f3a33dd1c848b03e32e73a82a77c8aed9a78b0b30c9eaee087f2549c919c5d",
+        "bytes": 127
+      },
+      "artifacts/task-026-cache-audit-706ac7c/unbounded-scan-interruption.json": {
+        "sha256": "069ad83603f75eb0a5e234061f5f2095807bd480dec3a4831c3478d4e9581d38",
+        "bytes": 406
+      },
+      "artifacts/task-026-cache-audit-706ac7c/audit.py": {
+        "sha256": "99552b08ed54f571c8e972602e76411998c35cf7a680f433ce188fcc684c355e",
+        "bytes": 6911
+      },
+      "artifacts/task-026-cache-audit-706ac7c/bounded_audit.py": {
+        "sha256": "2083fbfe9aaf21e68300f42d533e5e73327281ea65311ade696a36cca9e9f799",
+        "bytes": 7958
+      },
+      "artifacts/task-026-cache-audit-706ac7c/finalize_audit.py": {
+        "sha256": "352f45871f9e4022718a42e9923daaf52ca821dac608666586770b18f051e94c",
+        "bytes": 2936
+      },
+      "artifacts/task-026-additional-review-706ac7c/storage-summary.json": {
+        "sha256": "11488b9f0023d4e9135b0ad637efa594b5ae83d8710768f0b5dd4a25f732ea79",
+        "bytes": 972
+      }
+    },
+    "SIGNED_PLAY_AAB": false,
+    "PLAY_UPLOAD": false,
+    "PRODUCTION_GO": false,
+    "signingWrapper": "NO_GO_SIGNING_WRAPPER",
+    "releasePath": "BLOCKED_RELEASE_PATH"
   }
 }

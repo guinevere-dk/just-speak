@@ -146,3 +146,60 @@ PowerShell의 `@('SystemRoot='+...,'windir='+...)`가 우선순위 때문에 단
 기존 C:\b ACL 변경/승인 leaf claim/PUBLIC 복사/Gradle/Debug key/다운로드/설치/서명/운영/기존 자료 삭제는 **모두0회**다. 새 합성 candidate의 실험용 ACE 외 기존 경로 ACL은 변경하지 않았다. raw OS 경로·SID·환경 값은 Git에 게시하지 않는다. 두 outcome/child-output JSON, 예약2개, 최종 Jest JSON 및 offline 관측 요약의 SHA는 VALIDATION에 기록했다. 원시 자료는 ignored 로컬 보존이며 새로운 보존 증거이므로 정리하지 않는다. 전체 workspace 용량 재스캔은 하지 않았고 이번 작업의 정확한 기존 대비 증가량은 미산정이다.
 
 최종 상태 **REVIEW / BLOCKED_PRECHECK — STATUS_DLL_INIT_FAILED + OFFLINE_PREPARATION_NOT_AUTHORIZED**. 추가 native 실행과 기존 실물 승인 실행을 보류하고 일반 push/remote SHA 확인 후 중단한다. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.
+
+## 추가 승인 후 단발 진단 — 2026-11-01 / REVIEW
+
+승인 기준 `706ac7c155c6c8fc94bc4f858499ef942eb6b959`, 구현 `75630103e6abc084d646bf8997bd753abda284e4`. [추가 승인서](TASK-026-ADDITIONAL-AUTHORIZATION.md)를 확인하고 clean fast-forward·workspace 검사를 마쳤다. 구현을 먼저 커밋한 깨끗한 HEAD에서 새 native 합성 시험 **1/1회**를 실행했다. 기존 계측 진단2회와 예약·fixture를 보존했으며 이번 세 번째 진단 뒤 추가 실행은 하지 않았다.
+
+### 최소 수정과 실제 결과
+
+CreateProcessAsUser 플래그를 `0x08080404`에서 `0x00080404`로 바꿨다. 제거한 비트는 CREATE_NO_WINDOW 하나이며 suspended 생성·Unicode 환경·STARTUPINFOEX, WRITE_RESTRICTED token, stdio3개 제한 상속, Job kill-on-close와 원본 쓰기 거부 검사는 유지했다. [Microsoft 플래그 문서](https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags)는 이 비트의 콘솔 핸들 동작을 설명하지만 현재 실패 DLL의 원인을 증명하지 않는다.
+
+추가 예산은 승인 커밋에 연결된 새 ignored `attempt-3.json`을 CreateNew로 원자 예약한다. 재호출은 기존 receipt를 덮어쓰지 못한다. qualification 조건에는 출력 원시 바이트 비교·크기·SHA 기록과 Job/descendant 종료 실측을 포함했다. 실제 이번 실행은 출력 생성 전 실패해 출력 SHA/byte-exact 및 descendant 종료는 **NOT_VERIFIED**다.
+
+| 관측 | 이번 추가1회 |
+|---|---|
+| fixture | `artifacts/task-026-executor-620fb66de0864584afc922efc5473a32` |
+| 생성 플래그 / 환경 | `0x00080404` / 정상4개 항목 |
+| child exit | **-1073741502 / 0xC0000142 (STATUS_DLL_INIT_FAILED)** |
+| phase / Wait / Win32 API 오류 | CHILD_EXIT / WAIT_OBJECT_0(0) / null |
+| stdout / stderr | 0 / 0bytes, EOF 수집 완료, 잘림false |
+| 원본 쓰기 거부 | repo/.git/node_modules 디렉터리와 App.tsx의 OPEN_EXISTING access2에서 ERROR_ACCESS_DENIED |
+| Job | assign/close 성공, 관측 descendant0, 종료 실증 불가 |
+| 합성 출력 / qualification | 파일 없음 / 생성 안 함 |
+
+CREATE_NO_WINDOW를 제거해도 종료 상태가 같았다. 따라서 **이 비트 제거만으로는 문제가 해결되지 않으며 구체적인 DLL/로드·접근 조건은 여전히 미확정**이다. Job 할당 성공이나 단위 테스트 통과를 native 성공으로 바꾸지 않았다. 원본 선택 경로의 쓰기 거부를 전체 읽기·네트워크 격리 증거로 확대하지 않는다. 실패 직후 외부 실행 단계를 중단했고 더 이상의 native 시험·권한 조정·다운로드는 없다.
+
+### Gradle/JDK 교정과 입력 검증
+
+- 후보 내부 `tools/gradle-9.3.1/lib/gradle-gradle-cli-main-9.3.1.jar`를 `java -jar`로 실행하도록 계획과 PS 도구 경로를 수정했다. 이전 launcher JAR/GradleMain 직접 호출 및 사용자 wrapper cache 검색을 제거했다.
+- 설치된 JDK21 runtime과 JDK17 toolchain을 명시하고 Java release metadata의 major 버전, 실행 파일 경로·존재를 검사한다. 자동 감지·자동 다운로드 OFF와 `--offline`을 유지한다. Java/Gradle로 동작 확인을 했다는 뜻은 아니다.
+- 별도 캐시 복사 receipt가 없거나 manifest SHA·전체 파일/bytes·원본/사본 검증 수·독립 identity·drift 결과가 다르면 Debug 계획을 거부한다. 캐시 디렉터리 존재만으로 GO 처리하지 않는다. 전체 offline dependency closure는 **NOT_VERIFIED**다.
+- 기존 Run의 전역 차단은 유지했다. native 실패와 공개 캐시 검증 미완료로 실제 stager 통합·ACL 전 사전 검사 재배치·전 단계 GO 검증까지 진행하지 않았다. 따라서 이번 수정은 launcher/JDK 결함 및 실패 시 차단 조건 교정이며 **전체 실행기 완료 또는 실제 빌드 가능 판정이 아니다**.
+- clean 구현 HEAD의 앱 **14,918파일 /157,969,783bytes**(source469/dependency14,449)는 읽기 전용 Node 검사에서 path/kind/size/SHA·identity/nlink·stat drift·symlink/realpath 경계가 일치했다. 원래 manifest·RN policy·lock SHA 일치, 승인 source Git 변경0. 원래16MiB/1GiB 한도와 manifest는 변경하지 않았고 sourceSha 재핀·실제 복사0회다.
+- 앱 검증용 일반 PowerShell 파일속성 helper는 AuthorizationManager/UnauthorizedAccess에서 차단됐다. 정책 변경·helper 재실행은 없으며 최초 실패 증거를 보존했다. 이미 시작된 별도 Node 읽기 검사 결과만 수집했으므로 **Windows 모든 reparse tag 검사는 NOT_VERIFIED**다. 이 부분 결과를 GO로 승격하지 않았다.
+
+### 테스트와 실제 횟수
+
+7개 Jest 파일 **85 PASS /0 FAIL /3 SKIP**. 이전70개에 단발 예약/환경 검사1개와 Gradle/JDK·캐시 부정 사례14개를 더한 고유 합계이며 재실행을 중복 합산하지 않았다. TypeScript --noEmit, Node 구문, PowerShell AST, C# 컴파일, workspace 및 diff/민감정보 패턴 검사 통과. 기존 링크3 SKIP와 이번 native **1 FAIL**은 별도 기록한다.
+
+| 실제 동작 | 이번 횟수 |
+|---|---:|
+| 추가 restricted native 합성 시험 | **1 /1** |
+| C:\b DACL 백업 / 변경 | **0 /0** |
+| 승인 leaf claim | **0** |
+| 앱 PUBLIC 물리 복사 / 캐시 PUBLIC 물리 복사 | **0 /0** |
+| Gradle / disposable Debug key | **0 /0** |
+| 다운로드 / 설치 / 기존 자료 삭제 | **0 /0 /0** |
+
+승인 leaf와 native qualification은 부재다. 기존 ACL·앱/캐시 복사·Debug 승인은 소진되지 않았지만 선행 보안 조건이 실패했으므로 실행하지 않는다. Play 서명·업로드·Firebase 비밀·실기기·고객 자료·운영에는 접근하지 않았다. 원시 fixture·예약·캐시 감사·앱 검증·Jest 증거는 ignored 로컬에 보존하고 공개 보고에는 요약과 digest만 기록한다. 최종 상태는 **REVIEW / BLOCKED_PRECHECK**이며 새 TASK나 네 번째 계측 native 시험을 자동 시작하지 않는다.
+
+### 캐시 감사와 보존 증거
+
+지정된 세 subtree **2,321파일 /958,013,303bytes**의 전체 SHA256과 두 번째 전수 대조가 일치했다. hardlink/reparse/drift0이며 실제 복사0회다. 그러나 metadata683개는 완전한 해석·출처 증명이 없고 binary/archive418개는 prefix만 검사했다. 압축 내부·개별 공개 byte-origin은 UNKNOWN, attestation0개이므로 **STOP_PUBLIC_PROVENANCE_NOT_PROVEN**이다. 공개 호스트 URL1,419개 관측과 내부 Maven SHA1 일치를 공개성 PASS로 바꾸지 않았다. Maven POM의 Unix 경로 패턴 후보1개는 미판정이며 원문은 게시하지 않는다.
+
+최초 무제한 ZIP 검사는 해당 감사 프로세스만 중지하고 기록을 보존했다. 최종 감사는 raw43,694,848bytes(전체 raw1,903개 /prefix418개) 검사 한계를 명시했다. 새로운 실제 실행이 아니라 진행 중이던 읽기 전용 분석의 결과 수집이며 소스/cache를 수정하지 않았다. [상세 오프라인 감사](TASK-026-OFFLINE-FEASIBILITY.md)를 따른다.
+
+최종 manifest SHA256 **dfa1b0fc2af299d3c7d8a21c5c6575daee84f2fb358ce3e955d756e8b69ca225**, 요약 SHA256 **10e7a00ed6cbc51dc9314038c70213363ac16648f4ba213ec69c468e78e3fba2**. 추가 native outcome SHA256 **12a5f360604050ef5334f671d33a1e262bcdb3c7b0e8a450fad63f0eba05baaa**. 전체 상대 증거 경로와 digest는 VALIDATION의 ownerApprovedAdditionalRework20261101에 기록했다. 감사 manifest는 공개성 불명확 분류를 포함한 로컬 증거이며 실제 staging용 GO manifest가 아니다.
+
+종료 용량 점검은 새 native/cache-audit/app-audit/Jest/reservation **5개 증거 디렉터리**의 metadata에 한정했다: **19파일 /5,755,298bytes**. 다른 단위 fixture와 전체 workspace 증가량은 포함하지 않으므로 전체 TASK 증가량은 비교 불가다. 원본 캐시958,013,303bytes는 읽기만 했고 승인 외부 후보는 생성하지 않았다. 새 증거는 후속 검토용 C등급으로 보존하며 기존 자료 및 실패 fixture 삭제0건, 확보량0bytes다. 최종 보고 커밋을 일반 push하고 원격 SHA 확인 후 중단한다.
