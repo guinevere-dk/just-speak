@@ -1,5 +1,5 @@
 # 현재 협업 작업
-- 현재: **TASK-022 READY**
+- 현재: **TASK-022 REVIEW — 공개 입력 최소 예외·검증 제출**
 - 지시서: [tasks/TASK-022.md](tasks/TASK-022.md)
 - 권장 모델: GPT-6.1 Sol / High
 - 브랜치: codex/isolated-learning-transfer
@@ -7,6 +7,9 @@
 - TASK-021: **PASS (경로 성능 개선·공개 입력 감사 범위 한정)**, 입력 closure는 BLOCKED_INPUT_CLOSURE 유지.
 - 구현: 852e6c83b7e94d98656f3d0b67e1ec2805b3541d
 - 결과: [TASK-021-RESULT](reports/TASK-021-RESULT.md)
-- TASK-022: Hermes/Gradle Kotlin/SQLite Maven/Android 장경로 입력의 필수성 분류, 최소 허용 규칙, 공개 manifest 및 focused 검증. 실제 외부 staging/빌드/서명 금지.
-- Codex: 완료 후 reports/TASK-022-RESULT.md와 CURRENT REVIEW를 별도 커밋으로 push하고 중단.
+- TASK-022 구현: `e0fd9458f9d5b92bfa1dc4b79a8cc44c468d20a1`
+- TASK-022 결과: [RESULT](reports/TASK-022-RESULT.md) · [INPUT-DECISIONS](reports/TASK-022-INPUT-DECISIONS.md) · [VALIDATION](reports/TASK-022-VALIDATION.json)
+- TASK-022: 정적 선택37개에 한정한 경로 예외·공개60파일 SHA 조사. ICU 필수성은 동적 UNVERIFIED로 크기 예외 없이 deny 유지. **BLOCKED_INPUT_CLOSURE**.
+- 검증: focused39 PASS/0 FAIL/2 SKIP(junction·hardlink EPERM), TypeScript/workspace/syntax/diff 통과. 실제 외부 staging/빌드/서명0회.
+- Codex: REVIEW 원격 반영 후 중단하고 ChatGPT 검토 대기. 다음 TASK는 시작하지 않음.
 - SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.

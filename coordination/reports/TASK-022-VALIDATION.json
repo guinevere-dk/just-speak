@@ -1,0 +1,619 @@
+{
+  "task": "TASK-022",
+  "implementationCommit": "e0fd9458f9d5b92bfa1dc4b79a8cc44c468d20a1",
+  "status": "BLOCKED_INPUT_CLOSURE",
+  "model": "GPT-6.1 Sol; High reasoning level not independently verified",
+  "manifest": {
+    "path": "artifacts/task-022-closure-01/inspect-final/manifest.json",
+    "sha256": "2d4675e12883987dc01307e9f5128d36c6d13b51b91ddda615604551bc488f0f",
+    "sourceSha": "fd692aab1aa1735c98d3a90c41e22471400a8c1b",
+    "lockSha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+    "files": 60,
+    "bytes": 39706720
+  },
+  "inspection": {
+    "status": "BLOCKED_INPUT_CLOSURE",
+    "files": 60,
+    "bytes": 39706720,
+    "manifestSha256": "2d4675e12883987dc01307e9f5128d36c6d13b51b91ddda615604551bc488f0f",
+    "graph": {
+      "hermesc.exe": [
+        "advapi32.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "kernel32.dll",
+        "msvcp140.dll",
+        "ole32.dll",
+        "shell32.dll",
+        "vcruntime140.dll",
+        "vcruntime140_1.dll"
+      ],
+      "icudt64.dll": [],
+      "icuin64.dll": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "icuuc64.dll",
+        "kernel32.dll",
+        "msvcp140.dll",
+        "vcruntime140.dll"
+      ],
+      "icuio64.dll": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "icuin64.dll",
+        "icuuc64.dll",
+        "kernel32.dll",
+        "msvcp140.dll",
+        "vcruntime140.dll"
+      ],
+      "icutest64.dll": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "icutu64.dll",
+        "icuuc64.dll",
+        "kernel32.dll",
+        "vcruntime140.dll"
+      ],
+      "icutu64.dll": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "icuin64.dll",
+        "icuuc64.dll",
+        "kernel32.dll",
+        "msvcp140.dll",
+        "vcruntime140.dll"
+      ],
+      "icuuc64.dll": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "icudt64.dll",
+        "kernel32.dll",
+        "msvcp140.dll",
+        "vcruntime140.dll"
+      ],
+      "msvcp140.dll": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "kernel32.dll",
+        "vcruntime140.dll",
+        "vcruntime140_1.dll"
+      ],
+      "vcruntime140.dll": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "kernel32.dll"
+      ],
+      "vcruntime140_1.dll": [
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "kernel32.dll",
+        "vcruntime140.dll"
+      ]
+    },
+    "hermesIncluded": [
+      "hermesc.exe",
+      "msvcp140.dll",
+      "vcruntime140.dll",
+      "vcruntime140_1.dll"
+    ],
+    "hermesExcluded": [
+      "icudt64.dll",
+      "icuin64.dll",
+      "icuio64.dll",
+      "icutest64.dll",
+      "icutu64.dll",
+      "icuuc64.dll"
+    ],
+    "kts": [
+      "node_modules/@react-native/gradle-plugin/build.gradle.kts",
+      "node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/build.gradle.kts",
+      "node_modules/@react-native/gradle-plugin/settings-plugin/build.gradle.kts",
+      "node_modules/@react-native/gradle-plugin/settings.gradle.kts",
+      "node_modules/@react-native/gradle-plugin/shared/build.gradle.kts",
+      "node_modules/@react-native/gradle-plugin/shared-testutil/build.gradle.kts"
+    ],
+    "mavenFiles": 25,
+    "long": [
+      {
+        "path": "node_modules/react-native/ReactCommon/react/renderer/components/legacyviewmanagerinterop/platform/ios/react/renderer/components/legacyviewmanagerinterop/LegacyViewManagerInteropComponentDescriptor.h",
+        "bytes": 1096,
+        "sha256": "4df6e3c9df4289300c73da371ba2f912882a624ad35d143eb13fa53a6a40ab25",
+        "decision": "EXCLUDE_IOS",
+        "priorMetadataMatch": true
+      },
+      {
+        "path": "node_modules/react-native/ReactCommon/react/renderer/components/legacyviewmanagerinterop/platform/ios/react/renderer/components/legacyviewmanagerinterop/LegacyViewManagerInteropComponentDescriptor.mm",
+        "bytes": 6372,
+        "sha256": "eb0e4ffbaeb65fd6f19d5e2c8ba7ae24229f985bf2d978d23e758ac367cd59d7",
+        "decision": "EXCLUDE_IOS",
+        "priorMetadataMatch": true
+      },
+      {
+        "path": "node_modules/react-native/ReactCommon/react/renderer/components/legacyviewmanagerinterop/platform/ios/react/renderer/components/legacyviewmanagerinterop/LegacyViewManagerInteropState.mm",
+        "bytes": 345,
+        "sha256": "911501f26f3997b3b39a4ca24c16551dc97af862e3a3a18895bdc24b3b778520",
+        "decision": "EXCLUDE_IOS",
+        "priorMetadataMatch": true
+      },
+      {
+        "path": "node_modules/react-native/ReactCommon/react/renderer/components/legacyviewmanagerinterop/platform/ios/react/renderer/components/legacyviewmanagerinterop/RCTLegacyViewManagerInteropCoordinator.h",
+        "bytes": 1342,
+        "sha256": "550ce00455be3a8ad75a8ef9603f67d65ac8e38823157600d8a4d7cb8470807e",
+        "decision": "EXCLUDE_IOS",
+        "priorMetadataMatch": true
+      },
+      {
+        "path": "node_modules/react-native/ReactCommon/react/renderer/components/legacyviewmanagerinterop/platform/ios/react/renderer/components/legacyviewmanagerinterop/RCTLegacyViewManagerInteropCoordinator.mm",
+        "bytes": 7981,
+        "sha256": "fbb05f2b986cbfd9e248ff5d423dcb0e5a49ea6002466e5d36647a1824d61c19",
+        "decision": "EXCLUDE_IOS",
+        "priorMetadataMatch": true
+      },
+      {
+        "path": "node_modules/react-native/ReactCommon/react/renderer/components/scrollview/platform/android/react/renderer/components/scrollview/AndroidHorizontalScrollContentViewComponentDescriptor.h",
+        "bytes": 564,
+        "sha256": "2ef0a9d66e129f329e30401396b721c39397c458b0e95065c4d558d35913b062",
+        "decision": "INCLUDE",
+        "priorMetadataMatch": true
+      }
+    ],
+    "systemImports": [
+      "advapi32.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "kernel32.dll",
+      "ole32.dll",
+      "shell32.dll"
+    ],
+    "limitations": [
+      "Static imports only; LoadLibrary/dynamic/native/Metro closure not executed",
+      "System runtime presence not probed",
+      "Selected bytes match local installation, not registry signatures"
+    ]
+  },
+  "chosen": {
+    "files": 37,
+    "bytes": 7233685,
+    "maxPredictedWindowsPath": 223,
+    "allAccepted": true
+  },
+  "priorHashed": [
+    {
+      "path": "node_modules/expo-sqlite/local-maven-repo/host/exp/exponent/expo.modules.sqlite/57.0.3/expo.modules.sqlite-57.0.3.pom",
+      "match": true
+    },
+    {
+      "path": "android/app/build.gradle",
+      "match": true
+    },
+    {
+      "path": "android/settings.gradle",
+      "match": true
+    },
+    {
+      "path": "android/signing-policy.json",
+      "match": true
+    },
+    {
+      "path": "android/play-upload-signing-policy.json",
+      "match": true
+    },
+    {
+      "path": "package-lock.json",
+      "match": true
+    },
+    {
+      "path": "scripts/androidIsolatedQa.cjs",
+      "match": true
+    },
+    {
+      "path": "scripts/androidIsolatedQa.init.gradle",
+      "match": true
+    }
+  ],
+  "protectedSource": [
+    {
+      "file": "app.json",
+      "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+      "unchanged": true
+    },
+    {
+      "file": "package.json",
+      "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+      "unchanged": true
+    },
+    {
+      "file": "package-lock.json",
+      "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "unchanged": true
+    },
+    {
+      "file": "android/settings.gradle",
+      "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "unchanged": true
+    },
+    {
+      "file": "android/app/build.gradle",
+      "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+      "unchanged": true
+    },
+    {
+      "file": "android/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+      "unchanged": true
+    },
+    {
+      "file": "scripts/buildAndroidPlayBundle.ps1",
+      "sha256": "a9842e454aa30096096692a1d5e7a7a11fe5b63c3f4bc8c578b1bee7ad6cf77a",
+      "unchanged": true
+    },
+    {
+      "file": "android/app/local-fast-development.gradle",
+      "sha256": "ddedaff5969be7df14249bc08baa9ba25158064ba2c5e274ae87ddf9b39f1c13",
+      "unchanged": true
+    }
+  ],
+  "syntax": [
+    {
+      "file": "scripts/androidPlayIsolatedStage.cjs",
+      "exitCode": 0,
+      "sha256": "6835ec4cc8048e3b6217b208f7b3238bf9a935ca9deac66fddf1a16c341f796f"
+    },
+    {
+      "file": "artifacts/task-022-closure-01/inspect-final.cjs",
+      "exitCode": 0,
+      "sha256": "064886a1598d1e332bd571e5c8b1df3812943aa9f1cabb5c6cafae226d858f95"
+    }
+  ],
+  "static": {
+    "checks": [
+      {
+        "label": "typecheck",
+        "command": "& npx.cmd --no-install tsc --noEmit",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-022-closure-01/static-final/typecheck.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "workspace",
+        "command": "& npm.cmd run workspace:check",
+        "exitCode": 0,
+        "errorCode": null,
+        "log": "artifacts/task-022-closure-01/static-final/workspace.log",
+        "sha256": "817da241ab80f8a65cb35beeee9266b7e2d164f3e617aabde19ca59df9839a07"
+      }
+    ],
+    "npmCache": "fresh task-local directory",
+    "externalNpmConfig": "disabled; two distinct new empty config files"
+  },
+  "tests": {
+    "schemaVersion": 1,
+    "runs": [
+      {
+        "file": "tests/security/androidPlayInputExceptions.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayInputExceptions.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-022-closure-01\\focused-final\\jest-cache-0",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-022-closure-01\\focused-final\\run-001.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "4287483da7390a3869fd9099592b5e30d5381ea68dcc175e0062e0450b7c2cdd",
+        "log": "artifacts/task-022-closure-01/focused-final/run-001.log",
+        "logSha256": "5f9d5dac88256fb28b55834295237744925450d7478f55da285684e12afffb56",
+        "json": "artifacts/task-022-closure-01/focused-final/run-001.json",
+        "jsonSha256": "f97b2e4e1f0d6e27ab374ec37f0d5462fdf2bf32d7c9aa5b86fe49ec4aef7cc1",
+        "passed": 14,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidPlayStagePaths.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayStagePaths.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-022-closure-01\\focused-final\\jest-cache-1",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-022-closure-01\\focused-final\\run-002.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "81784ace1a281d0432ec03cfc1cfbbffaf93d814fffe3de0c1496b0e733d6c92",
+        "log": "artifacts/task-022-closure-01/focused-final/run-002.log",
+        "logSha256": "34ab358b934fa8708b95489a770b1bff4d988c04fb8a7efa368caea635ecc53f",
+        "json": "artifacts/task-022-closure-01/focused-final/run-002.json",
+        "jsonSha256": "58c05ac44c9b8cd063fa7dd1519c8c0036b7dcb147b1abf74dfcb6a731fbc9a4",
+        "passed": 11,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      },
+      {
+        "file": "tests/security/androidPlayIsolatedStage.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/androidPlayIsolatedStage.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-022-closure-01\\focused-final\\jest-cache-2",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-022-closure-01\\focused-final\\run-003.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "5726dcd38608c14e9b1b0ceade74ad2055e1902ff0e38096fe14f0698f76e211",
+        "log": "artifacts/task-022-closure-01/focused-final/run-003.log",
+        "logSha256": "1896abb7d86fc9ff3a6c26e7fded09d9045c3ec3f0180f2f6221f2312e739254",
+        "json": "artifacts/task-022-closure-01/focused-final/run-003.json",
+        "jsonSha256": "d410106e4017d989ec332270995262c564e07c04adbdd43b933a607467565fa3",
+        "passed": 9,
+        "failed": 0,
+        "pending": 2,
+        "success": true
+      },
+      {
+        "file": "tests/security/internalPlayBuildWrapper.test.ts",
+        "command": [
+          "node",
+          "--max-old-space-size=4096",
+          "node_modules/jest/bin/jest.js",
+          "--runInBand",
+          "--runTestsByPath",
+          "tests/security/internalPlayBuildWrapper.test.ts",
+          "--no-cache",
+          "--cacheDirectory=<repo>\\artifacts\\task-022-closure-01\\focused-final\\jest-cache-3",
+          "--testTimeout=30000",
+          "--json",
+          "--outputFile=<repo>\\artifacts\\task-022-closure-01\\focused-final\\run-004.json"
+        ],
+        "status": 0,
+        "signal": null,
+        "errorCode": null,
+        "sourceUnchanged": true,
+        "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+        "log": "artifacts/task-022-closure-01/focused-final/run-004.log",
+        "logSha256": "3d55aa9dd89c265b493bdb8b8fbcf3bb209ea824cd5e2ceac7915923a3ea4485",
+        "json": "artifacts/task-022-closure-01/focused-final/run-004.json",
+        "jsonSha256": "1d7e5682f51171fbfad66d6c2b16561a5a2204a8174090091fef960287b813d4",
+        "passed": 5,
+        "failed": 0,
+        "pending": 0,
+        "success": true
+      }
+    ],
+    "files": [
+      "tests/security/androidPlayInputExceptions.test.ts",
+      "tests/security/androidPlayStagePaths.test.ts",
+      "tests/security/androidPlayIsolatedStage.test.ts",
+      "tests/security/internalPlayBuildWrapper.test.ts"
+    ],
+    "passed": 39,
+    "success": true,
+    "failed": 0,
+    "skipped": 2
+  },
+  "history": {
+    "initialTests": {
+      "schemaVersion": 1,
+      "runs": [
+        {
+          "file": "tests/security/androidPlayInputExceptions.test.ts",
+          "command": [
+            "node",
+            "--max-old-space-size=4096",
+            "node_modules/jest/bin/jest.js",
+            "--runInBand",
+            "--runTestsByPath",
+            "tests/security/androidPlayInputExceptions.test.ts",
+            "--no-cache",
+            "--cacheDirectory=<repo>\\artifacts\\task-022-closure-01\\focused\\jest-cache-0",
+            "--testTimeout=30000",
+            "--json",
+            "--outputFile=<repo>\\artifacts\\task-022-closure-01\\focused\\run-001.json"
+          ],
+          "status": 1,
+          "signal": null,
+          "errorCode": null,
+          "sourceUnchanged": true,
+          "testSourceSha256": "7607a12e0c1790c09236efa1e3ff9418dba37a102a700f8d84ee4ae0d7bd6ffb",
+          "log": "artifacts/task-022-closure-01/focused/run-001.log",
+          "logSha256": "d6db38d24b14bc9e9f9d11f6194f2c25b6682cb46dffaa61e3229b151f9eae31",
+          "json": "artifacts/task-022-closure-01/focused/run-001.json",
+          "jsonSha256": "7d736c976a3fd26cbae53057f695fbab9464ee98925626dd1c289c848387409a",
+          "passed": 13,
+          "failed": 1,
+          "pending": 0,
+          "success": false
+        },
+        {
+          "file": "tests/security/androidPlayStagePaths.test.ts",
+          "command": [
+            "node",
+            "--max-old-space-size=4096",
+            "node_modules/jest/bin/jest.js",
+            "--runInBand",
+            "--runTestsByPath",
+            "tests/security/androidPlayStagePaths.test.ts",
+            "--no-cache",
+            "--cacheDirectory=<repo>\\artifacts\\task-022-closure-01\\focused\\jest-cache-1",
+            "--testTimeout=30000",
+            "--json",
+            "--outputFile=<repo>\\artifacts\\task-022-closure-01\\focused\\run-002.json"
+          ],
+          "status": 0,
+          "signal": null,
+          "errorCode": null,
+          "sourceUnchanged": true,
+          "testSourceSha256": "81784ace1a281d0432ec03cfc1cfbbffaf93d814fffe3de0c1496b0e733d6c92",
+          "log": "artifacts/task-022-closure-01/focused/run-002.log",
+          "logSha256": "598d69366763b141c88f02590fbca95d1c543b017bf86f8f149749e609134bf0",
+          "json": "artifacts/task-022-closure-01/focused/run-002.json",
+          "jsonSha256": "2cee7b7b1ba51a732abfe11a16fa5c8836e631dcd0177b0912ad65afad5b748d",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0,
+          "success": true
+        },
+        {
+          "file": "tests/security/androidPlayIsolatedStage.test.ts",
+          "command": [
+            "node",
+            "--max-old-space-size=4096",
+            "node_modules/jest/bin/jest.js",
+            "--runInBand",
+            "--runTestsByPath",
+            "tests/security/androidPlayIsolatedStage.test.ts",
+            "--no-cache",
+            "--cacheDirectory=<repo>\\artifacts\\task-022-closure-01\\focused\\jest-cache-2",
+            "--testTimeout=30000",
+            "--json",
+            "--outputFile=<repo>\\artifacts\\task-022-closure-01\\focused\\run-003.json"
+          ],
+          "status": 0,
+          "signal": null,
+          "errorCode": null,
+          "sourceUnchanged": true,
+          "testSourceSha256": "5726dcd38608c14e9b1b0ceade74ad2055e1902ff0e38096fe14f0698f76e211",
+          "log": "artifacts/task-022-closure-01/focused/run-003.log",
+          "logSha256": "45ddc42066336d5ea4a97fd0d673f10f9f278f0e4e686649a20dfad6f8910f04",
+          "json": "artifacts/task-022-closure-01/focused/run-003.json",
+          "jsonSha256": "1e43905dd116a0e6c0c708345b1b753f548cef9d3714c7b86ddfb5fb5c223197",
+          "passed": 9,
+          "failed": 0,
+          "pending": 2,
+          "success": true
+        },
+        {
+          "file": "tests/security/internalPlayBuildWrapper.test.ts",
+          "command": [
+            "node",
+            "--max-old-space-size=4096",
+            "node_modules/jest/bin/jest.js",
+            "--runInBand",
+            "--runTestsByPath",
+            "tests/security/internalPlayBuildWrapper.test.ts",
+            "--no-cache",
+            "--cacheDirectory=<repo>\\artifacts\\task-022-closure-01\\focused\\jest-cache-3",
+            "--testTimeout=30000",
+            "--json",
+            "--outputFile=<repo>\\artifacts\\task-022-closure-01\\focused\\run-004.json"
+          ],
+          "status": 0,
+          "signal": null,
+          "errorCode": null,
+          "sourceUnchanged": true,
+          "testSourceSha256": "6530aa0765bb31acc6d07e48d1d8fd3f1ddd5e6f0616abc85bc3630f0ba82ad0",
+          "log": "artifacts/task-022-closure-01/focused/run-004.log",
+          "logSha256": "a1ce44818a85391f3608e49ce68847272aa907b9a133044c4f70e791ed2c7e59",
+          "json": "artifacts/task-022-closure-01/focused/run-004.json",
+          "jsonSha256": "ed938f7050f43c4fab8739c4d90f1704a468ff539c8e701b21344891556315bc",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0,
+          "success": true
+        }
+      ],
+      "files": [
+        "tests/security/androidPlayInputExceptions.test.ts",
+        "tests/security/androidPlayStagePaths.test.ts",
+        "tests/security/androidPlayIsolatedStage.test.ts",
+        "tests/security/internalPlayBuildWrapper.test.ts"
+      ],
+      "passed": 25,
+      "success": false
+    },
+    "manifest": "Initial55 files omitted root Maven metadata5; final60 includes publication25",
+    "testFix": "iOS test path accidentally shortened to180; adjusted overlimit case. Final reran all4 files including selector exact allowance"
+  },
+  "helper": {
+    "path": "artifacts/task-022-closure-01/inspect-final.cjs",
+    "sha256": "064886a1598d1e332bd571e5c8b1df3812943aa9f1cabb5c6cafae226d858f95"
+  },
+  "limits": "No16MiB exception added: ICU dynamic need unverified and remains denied. Exact long Android header only.",
+  "actualExternalStageCount": 0,
+  "releaseBuildCount": 0,
+  "signingCount": 0,
+  "SIGNED_PLAY_AAB": false,
+  "PLAY_UPLOAD": false,
+  "PRODUCTION_GO": false,
+  "signingWrapper": "NO_GO_SIGNING_WRAPPER"
+}
