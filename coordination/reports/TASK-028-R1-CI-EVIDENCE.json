@@ -1,0 +1,206 @@
+{
+  "task": "TASK-028",
+  "phase": "R1_POST_RUN",
+  "status": "REVIEW",
+  "outcome": "BLOCKED_PRECHECK",
+  "stopCode": "CMAKE_RUNTIME_VERSION_DRIFT",
+  "implementationRecordCommit": "4053e5e87a10a01a469230b61cfdaf0f95f543ca",
+  "registrationCommit": "f09490205aeaff90438b8f08040acb50096432f7",
+  "workflowSha256": "d950726b6c493b53d7564baa4913eaa8f08b116612f940d77bb43b3a7e6c2714",
+  "inputManifestSha256": "4c694d2697d437e0e7b93a00d1cab0823578280824bdf4a6ed48749f3de4fceb",
+  "run": {
+    "id": 41445402317,
+    "url": "https://github.com/guinevere-dk/just-speak/actions/runs/41445402317",
+    "event": "workflow_dispatch",
+    "number": 1,
+    "attempt": 1,
+    "createdUtc": "2026-11-02T12:31:29Z",
+    "updatedUtc": "2026-11-02T12:34:36Z",
+    "status": "completed",
+    "conclusion": "failure",
+    "totalDurationSeconds": 187
+  },
+  "job": {
+    "id": 125277145815,
+    "url": "https://github.com/guinevere-dk/just-speak/actions/runs/41445402317/job/125277145815",
+    "startedUtc": "2026-11-02T12:31:36Z",
+    "completedUtc": "2026-11-02T12:34:35Z",
+    "durationSeconds": 179,
+    "conclusion": "failure",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-02T12:31:37Z",
+        "completed_at": "2026-11-02T12:31:38Z"
+      },
+      {
+        "name": "Assemble reviewed Python driver 1 of 3",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-02T12:31:38Z",
+        "completed_at": "2026-11-02T12:31:38Z"
+      },
+      {
+        "name": "Assemble reviewed Python driver 2 of 3",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-02T12:31:38Z",
+        "completed_at": "2026-11-02T12:31:38Z"
+      },
+      {
+        "name": "Assemble reviewed Python driver 3 of 3",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-02T12:31:38Z",
+        "completed_at": "2026-11-02T12:31:38Z"
+      },
+      {
+        "name": "Preflight and exact input transfer; credentials end with this step",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-11-02T12:31:38Z",
+        "completed_at": "2026-11-02T12:33:26Z"
+      },
+      {
+        "name": "One Debug build and AAB verification without source credentials",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 6,
+        "started_at": "2026-11-02T12:33:26Z",
+        "completed_at": "2026-11-02T12:34:27Z"
+      },
+      {
+        "name": "Upload one reviewed private artifact for one day",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-11-02T12:34:27Z",
+        "completed_at": "2026-11-02T12:34:30Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-11-02T12:34:30Z",
+        "completed_at": "2026-11-02T12:34:30Z"
+      }
+    ]
+  },
+  "actualCounts": {
+    "defaultBranchCommits": 1,
+    "defaultBranchFilesAdded": 2,
+    "manualDispatches": 1,
+    "jobs": 1,
+    "reruns": 0,
+    "manifestFetches": 1,
+    "gitMetadataFetches": 1,
+    "gitBlobRequests": 343,
+    "sourcePaths": 344,
+    "npmCiInvocations": 1,
+    "sdkInstallInvocations": 1,
+    "gradleDistributionDownloads": 1,
+    "gradleBundleDebugInvocations": 0,
+    "debugKeyGenerations": 0,
+    "aabProduced": 0,
+    "artifactUploads": 1,
+    "localBuilds": 0,
+    "windowsNativeTrials": 0,
+    "aclChanges": 0,
+    "existingFileDeletions": 0,
+    "billingChanges": 0,
+    "productionChanges": 0
+  },
+  "artifact": {
+    "id": 13142501794,
+    "name": "task028-debug-aab-evidence",
+    "url": "https://github.com/guinevere-dk/just-speak/actions/runs/41445402317/artifacts/13142501794",
+    "bytes": 8627,
+    "sha256": "be81aa6c2f6fd675d7b89f9e6db196f6252ed7044a1339f70c2e97ddb8671e25",
+    "expiresUtc": "2026-11-03T12:34:28Z",
+    "archiveSha256VerifiedLocally": true,
+    "files": [
+      {
+        "path": "verification.json",
+        "preservedPath": "coordination/reports/TASK-028-R1-CI-VERIFICATION.json",
+        "bytes": 8257,
+        "sha256": "69bf8f35d8011d71ccad84cf063e0940f03c049a96a5cc394e5f1077a2243e5b"
+      },
+      {
+        "path": "sanitized.log",
+        "preservedPath": "coordination/reports/TASK-028-R1-CI-SANITIZED.log",
+        "bytes": 104,
+        "sha256": "3f4ce4ee3d733ee01aeac143fa7e176b23cc75c78fe82f877a2e7ea31e63939b"
+      }
+    ]
+  },
+  "cmake": {
+    "metadataRevision": "3.22.1",
+    "commandExit": 0,
+    "expectedFirstLine": "cmake version 3.22.1",
+    "observedFirstLine": "UNKNOWN_NOT_RETAINED_IN_SANITIZED_EVIDENCE",
+    "stdoutSha256": "90cd757f403ff8f205a0b6a5c35cb226381cfdf7aedd87b2ca34df02bb51ef99",
+    "rootCause": "Exact version assertion mismatch; actual runtime version or formatting cause not established",
+    "additionalProbes": 0,
+    "guardChangedAfterRun": false
+  },
+  "runner": {
+    "os": "ubuntu-24.04",
+    "cpuCount": 2,
+    "memoryBytes": 8316899328,
+    "setupLogOs": "Ubuntu 24.04.5",
+    "setupLogImageVersion": "20261025.353.1",
+    "verificationEnvironmentImageVersion": "20261026.354.1",
+    "imageVersionAgreement": "MISMATCH_UNRESOLVED_NO_ADDITIONAL_RUN"
+  },
+  "security": {
+    "networkRiskAcceptance": "ONE_SHOT_STANDARD_HTTPS_EGRESS_RISK_ACCEPTED",
+    "networkEgressEnforcement": "NOT_IMPLEMENTED",
+    "observedTokenPermissions": [
+      "contents:read",
+      "metadata:read"
+    ],
+    "sourceSecretPassedToBuild": false,
+    "inspectedLogCredentialPatternMatches": 0,
+    "logScanLimitation": "Heuristic scan, not universal absence proof",
+    "platformLogsIncludeReviewedPublicDriverEcho": true,
+    "platformLogRetentionDays": 90
+  },
+  "billing": {
+    "preDispatchEvidence": "TASK-028-R1-PREDISPATCH.json",
+    "postRunObservationWindowUtc": "2026-11-02T12:38:45Z/2026-11-02T12:40:03Z",
+    "postRunActionsBillableUsd": 0,
+    "postRunActionsComputeUsedUsd": 0,
+    "postRunActionsComputeIncludedUsd": 12,
+    "postRunActionsStorageUsedGb": 0,
+    "postRunActionsStorageIncludedGb": 0.5,
+    "finalInvoice": "NOT_YET_SETTLED_USAGE_UI_MAY_LAG",
+    "settingsChanged": false
+  },
+  "validation": {
+    "workspace": "PASS",
+    "staticPythonAndYaml": "PASS",
+    "policySubsetTests": {
+      "passed": 11,
+      "failed": 0
+    },
+    "independentReview": "COMPLETED",
+    "aab": "NOT_PRODUCED_NOT_VERIFIED"
+  },
+  "limits": {
+    "task026": "BLOCKED/HOLD",
+    "signedPlayAab": false,
+    "playUpload": false,
+    "productionGo": false,
+    "noGoSigningWrapper": true,
+    "blockedReleasePath": true,
+    "nextTaskStarted": false
+  }
+}

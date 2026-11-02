@@ -1,0 +1,216 @@
+{
+  "task": "TASK-028",
+  "status": "BLOCKED_PRECHECK",
+  "sourceSha": "859b9c3e84fd6a8897b5c440f212b876206637fb",
+  "inputsSha256": "4c694d2697d437e0e7b93a00d1cab0823578280824bdf4a6ed48749f3de4fceb",
+  "entriesSha256": "f12f01c5623a8e761d0ef9e07233e8d0b8b2e3624dc257110b0379db7bb55082",
+  "signedPlayAab": false,
+  "playUpload": false,
+  "productionGo": false,
+  "counts": {
+    "manifestFetches": 1,
+    "gitMetadataFetches": 1,
+    "gitBlobRequests": 343,
+    "gradleBundleDebugInvocations": 0,
+    "debugKeyGenerations": 0,
+    "sdkInstallInvocations": 1,
+    "npmCiInvocations": 1,
+    "artifactUploadInvocationsAtReportWrite": 0
+  },
+  "artifactUploadOutcome": "Recorded separately by the one downstream official upload step",
+  "networkRiskAcceptance": "ONE_SHOT_STANDARD_HTTPS_EGRESS_RISK_ACCEPTED",
+  "networkEnforcement": "NETWORK_EGRESS_ENFORCEMENT_NOT_IMPLEMENTED",
+  "networkApproval": {
+    "repository": "guinevere-dk/just-speak",
+    "commit": "e1816f40f2e1bab5be786d63e46d2fdcd7543f8b",
+    "path": "coordination/reports/TASK-028-NETWORK-RISK-AUTHORIZATION.md",
+    "gitBlobSha1": "74576bfbed8790a4f4ae79bfd9e45874271e4cf5",
+    "sha256": "f2afe1ed1e2b4c738ad31e7aa10d0719563e80730cacfac1295bf46c13827070",
+    "bytes": 5212,
+    "status": "OWNER_APPROVED_ONE_SHOT_STANDARD_HTTPS_EGRESS_RISK",
+    "sourceSha": "859b9c3e84fd6a8897b5c440f212b876206637fb",
+    "allowedPaths": 344,
+    "uniqueGitBlobs": 343,
+    "jobLimit": 1,
+    "gradleBundleDebugLimit": 1,
+    "additionalChargeLimitUsd": 0,
+    "bindingVerification": "Pinned raw Git document verified during static review before registration"
+  },
+  "networkResidualRisk": "Standard HTTPS dependency redirects and build/plugin egress remain unenforced; private approved source may be exposed",
+  "wireTransferBytes": "UNKNOWN: local payload bytes exclude transport/retries",
+  "commands": [
+    {
+      "label": "node-version",
+      "exit": 0,
+      "elapsedSeconds": 1.0,
+      "stdoutSha256": "2266957ed9a639bd7264d714bfa798a961510bf2e50695c668ab8fc0c3f4e906",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "npm-version",
+      "exit": 0,
+      "elapsedSeconds": 1.0,
+      "stdoutSha256": "d49bd31f65cb736f4045946e1c8365657cfed300dc0e4f173af5e93ab4500e1a",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-init",
+      "exit": 0,
+      "elapsedSeconds": 1.0,
+      "stdoutSha256": "01ffa10627a0ff9a11ff2ceb44645356ee9297f4502714a0a337f1a1a9178fca",
+      "stderrSha256": "3e70934f1909b0f5a846d62237fcc1509d733b9fb0321187024723dfc67176d3"
+    },
+    {
+      "label": "git-config-remote-origin-url",
+      "exit": 0,
+      "elapsedSeconds": 1.0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-config-remote-origin-promisor",
+      "exit": 0,
+      "elapsedSeconds": 1.0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-config-remote-origin-partialclonefilter",
+      "exit": 0,
+      "elapsedSeconds": 1.0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-config-gc-auto",
+      "exit": 0,
+      "elapsedSeconds": 1.0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-config-maintenance-auto",
+      "exit": 0,
+      "elapsedSeconds": 1.0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-metadata",
+      "exit": 0,
+      "elapsedSeconds": 1.0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "3668ccdac908c2b5b84ab06aeccb6319aba78f4387f7fd42560ad18c3131429b"
+    },
+    {
+      "label": "npm-ci",
+      "exit": 0,
+      "elapsedSeconds": 13.0,
+      "stdoutSha256": "90f07529e3f20069c9242743594307b29f7ce5ca45534992e2b0ec1ba1f6e6c3",
+      "stderrSha256": "c26f4a0264f488dca1b97e3d7392db85a222e09a979f26e2deae31c9fa2f2959"
+    },
+    {
+      "label": "sdk-install",
+      "exit": 0,
+      "stdoutSha256": "3536cc14036e25ef48b76f673d962a0ce1ddd3c4abd4ad7f047ba1a81b3cf4a4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "cmake-version",
+      "exit": 0,
+      "elapsedSeconds": 1.0,
+      "stdoutSha256": "90cd757f403ff8f205a0b6a5c35cb226381cfdf7aedd87b2ca34df02bb51ef99",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "downloads": [
+    {
+      "label": "workflow-commit-metadata",
+      "finalHost": "api.github.com",
+      "payloadBytes": 1163,
+      "sha256": "8c475a01aa4a4bf72d7d119ca0dce2c37289c766bc262edacf7ec325ea60dd10",
+      "redirectCount": 0
+    },
+    {
+      "label": "input-manifest",
+      "finalHost": "api.github.com",
+      "payloadBytes": 151496,
+      "sha256": "e2e9f15ba87dabbb46c3c5f62755e2d5d278b13df83cf693dd7954dc2d2bf020",
+      "redirectCount": 0
+    },
+    {
+      "label": "gradle-distribution",
+      "finalHost": "release-assets.githubusercontent.com",
+      "payloadBytes": 137037885,
+      "sha256": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+      "redirectCount": 2
+    }
+  ],
+  "checks": {
+    "source": {
+      "paths": 344,
+      "storedBlobs": 343,
+      "rawBytes": 3949993,
+      "materializedBytes": 3961541,
+      "rawLockSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+      "materializedLockSha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "extraBlobDetection": "PASS; audit detects excess transfer after receipt, not prevention"
+    }
+  },
+  "workflowSha": "f09490205aeaff90438b8f08040acb50096432f7",
+  "runId": "41445402317",
+  "runUrl": "https://github.com/guinevere-dk/just-speak/actions/runs/41445402317",
+  "billingEvidence": {
+    "sha256": "622b2856174ac8aba400bd4df51dc0cb88c5c9ad4880ccfa09241e1d194daa60",
+    "checkedUtc": "2026-11-02T12:23:15+00:00",
+    "ageSeconds": 504,
+    "additionalChargeLimitUsd": 0
+  },
+  "runner": {
+    "os": "ubuntu-24.04",
+    "cpuCount": 2,
+    "memoryBytes": 8316899328,
+    "imageVersion": "20261026.354.1"
+  },
+  "diskInitialFreeBytes": [
+    13890318336
+  ],
+  "diskPeakDeltaBytes": 3839242240,
+  "diskMinimumFreeBytes": 10051076096,
+  "sdkPackages": [
+    {
+      "package": "ndk/27.1.12297006",
+      "version": "27.1.12297006",
+      "sourcePropertiesSha256": "e9b907b9c90bc2f0aaa87049580cc0c3ee0bb6aff50b58e4d1a8876ba3aeb026",
+      "packageXmlSha256": "b9c2e6f6a22cc29efd68f05dee0534e6bf54630cfd86781128f3e54f38c07062",
+      "verification": "Official sdkmanager install validates repository archive checksums; metadata recorded, no independent pre-pinned archive SHA256"
+    },
+    {
+      "package": "cmake/3.22.1",
+      "version": "3.22.1",
+      "sourcePropertiesSha256": "3f61a0382a6c9d14b1d2bbef580f5c058b9281babbc0d36b18e5c36aa9a0b5dc",
+      "packageXmlSha256": "b240392c351d915ec94692aeb2076e0b486e935737997954b0454e2214b22aa9",
+      "verification": "Official sdkmanager install validates repository archive checksums; metadata recorded, no independent pre-pinned archive SHA256"
+    }
+  ],
+  "stopCode": "CMAKE_RUNTIME_VERSION_DRIFT",
+  "elapsedSeconds": 169.23,
+  "events": [
+    {
+      "code": "PREFLIGHT_PASS",
+      "elapsedSeconds": 2.04
+    },
+    {
+      "code": "EXACT_SOURCE_INPUTS_VERIFIED",
+      "elapsedSeconds": 107.37
+    },
+    {
+      "code": "NPM_FROZEN_INPUTS_VERIFIED",
+      "elapsedSeconds": 120.49
+    },
+    {
+      "code": "STOP_CMAKE_RUNTIME_VERSION_DRIFT",
+      "elapsedSeconds": 169.23
+    }
+  ]
+}

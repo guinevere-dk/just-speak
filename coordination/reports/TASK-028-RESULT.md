@@ -111,3 +111,69 @@ Git 동기화, 공식 문서·계정 화면·필요한 서비스 metadata의 읽
 - **재개 조건:** ChatGPT가 미충족 redirect 경계의 해결 방법과 범위를 검토하고 TASK-028 REWORK를 명시해야 한다. 단순 차단 상수 해제나 동일 시험 재호출은 해결이 아니다. 향후 등록 전 최소 diff/입력/보안 검증, dispatch 직전 실제$0 및 동시 사용 조건을 다시 확인한다.
 
 TASK-026은 BLOCKED/HOLD, TASK-029는 시작하지 않는다. 일반 push·원격 SHA 대조 후 **REVIEW에서 중단**한다. Codex 자체 PASS 판정 없음.
+
+## R1 — 추가 네트워크 위험 승인 이후 실제 CI 결과 (2026-11-02 KST)
+
+**REVIEW / BLOCKED_PRECHECK — CMAKE_RUNTIME_VERSION_DRIFT.** 승인된 수동 CI **1회가 소진**됐다. Gradle 호출과 Debug 키 생성은 **0회**, AAB는 생성되지 않았다. 실패 후 수정·우회·재실행·추가 의존성 다운로드를 하지 않았다. 앞의 READY 이전 및 redirect 승인 대기 결과는 과거 이력으로 그대로 보존한다.
+
+### 구현·등록과 실행 링크
+
+- 최신 REWORK/추가 승인 HEAD: `e1816f40f2e1bab5be786d63e46d2fdcd7543f8b`. clean fetch/ff-only 동기화 후 범위를 확인했다.
+- 협업 구현·사전검증 기록 커밋: **`4053e5e87a10a01a469230b61cfdaf0f95f543ca`**.
+- 기본 브랜치 등록 커밋: **`f09490205aeaff90438b8f08040acb50096432f7`**, 부모 `bbe6075cb5134ac173442c5f17fcd02e749ccae5`. 승인된 `.github/workflows/task028-debug-aab.yml`과 `coordination/reports/TASK-028-CI-INPUTS.json` **2개만 추가**했다. 전체 branch merge/앱 소스 변경은 없다.
+- [CI run 41445402317](https://github.com/guinevere-dk/just-speak/actions/runs/41445402317), [job 125277145815](https://github.com/guinevere-dk/just-speak/actions/runs/41445402317/job/125277145815). workflow_dispatch/run number1/attempt1, 표준 ubuntu-24.04 job1개.
+- 실행 요청 **12:31:29Z**, job **12:31:36Z~12:34:35Z(179초)**, run 종료 갱신 **12:34:36Z**. 전체 run187초. 로컬 시각은21:31~21:34 KST다.
+- [R1 구현 상세](TASK-028-R1-IMPLEMENTATION.md), [등록 전 증거](TASK-028-R1-PREFLIGHT.json), [실행 직전 증거](TASK-028-R1-PREDISPATCH.json), [실행 집계](TASK-028-R1-CI-EVIDENCE.json), [runner 검증 JSON 원문](TASK-028-R1-CI-VERIFICATION.json), [정제 log 원문](TASK-028-R1-CI-SANITIZED.log).
+
+### 변경 및 통과한 검증
+
+위험 정책을 **ONE_SHOT_STANDARD_HTTPS_EGRESS_RISK_ACCEPTED**와 **NETWORK_EGRESS_ENFORCEMENT_NOT_IMPLEMENTED**로 분리했다. 승인 commit/blob/digest와 source·입력 수·실행/비용 한도를 검증하며, 기존 상수를 true로 바꿔 네트워크 봉쇄가 생긴 것처럼 처리하지 않았다. 최종 redirect host 및 의존성 코드의 잔여 외부 통신/private 승인 소스 유출 가능성은 사용자가 수용한 위험으로 남는다.
+
+기존 공개 입력344경로/343blob은 manifest 바이트를 변경하지 않고 재사용했다. 고정 source `859b9c3e84fd6a8897b5c440f212b876206637fb`와 승인 lock SHA, 공개 원천·HTTPS·npm lock SHA512·Gradle ZIP checksum·비밀 분리·contents:read·Debug 한도를 유지했다. workflow를 Python custom shell5단계로 구성해 이전 Bash 블록의 GitHub21,000자 제한 문제를 해소했다. YAML/모든 Python AST·조립 해시, 독립 구조·보안 검토와 정책 함수 **11개 시험(실패0)**, workspace 및 문서/민감정보/diff 검사 통과. 작성된 Bash0개로 Bash parser는 해당 없음이다.
+
+| 확정 입력 | SHA256 |
+|---|---|
+| 최종 등록 YAML58,445bytes | `d950726b6c493b53d7564baa4913eaa8f08b116612f940d77bb43b3a7e6c2714` |
+| 기존 INPUTS108,958bytes | `4c694d2697d437e0e7b93a00d1cab0823578280824bdf4a6ed48749f3de4fceb` |
+| 조립 driver45,890bytes | `590349f3bcceeeb24cc444cdff609fd31aab91049f5c00953d5de9de3aa226b3` |
+| 승인 lock CRLF 표현 | `5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997` |
+| 다운로드한 Gradle9.3.1 ZIP137,037,885bytes | `b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06` |
+
+등록 전후 기본 HEAD·정확한2파일 diff·원격 파일 bytes를 대조했다. Actions 설정·자동 실행/배포 영향 검토에 변동이 없었고 등록 자체의 자동 run은0이었다. 공식 action은 `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9`로 고정됐으며 실제 job에서도 같은 SHA를 확인했다.
+
+### 실제 CI 결과와 정확한 중단 경계
+
+1. setup/driver 조립3단계 성공. runner 기본 도구·JDK/Node/npm/SDK와 디스크 preflight 통과. 공개 입력 취득 단계는12:33:26Z에 성공했다. Git metadata1회/정확한343blob으로344경로를 재현했고 추가 blob 검사 통과. raw 입력3,949,993bytes, materialized3,961,541bytes다. 이는 payload이며 wire 전송량이나 모든 도구 내부 재시도 bytes는 측정하지 않았다.
+2. source token을 명시 전달하지 않는 build 단계에서 `npm ci --ignore-scripts --no-audit --no-fund` **1회 exit0**, lock 무변경 및 frozen 입력 검증 성공. Gradle ZIP 다운로드1회는 승인 SHA 일치. 공식 sdkmanager 설치1회 exit0 후 NDK27.1.12297006과 CMake3.22.1의 package metadata를 확인했다. npm/sdkmanager 내부 개별 다운로드 건수·최종 redirect 전체 목록은 수집하지 않아 UNKNOWN이다.
+3. `cmake --version`은 **exit0**였으나 첫 줄이 정확히 `cmake version 3.22.1`인지 비교하는 가드에서 **CMAKE_RUNTIME_VERSION_DRIFT**가 발생했다. stdout 원문은 정제 artifact에 없고 SHA256 `90cd757f403ff8f205a0b6a5c35cb226381cfdf7aedd87b2ca34df02bb51ef99`만 남았다. **실제 버전/접미사/출력 형식 또는 설치 오류 중 무엇 때문인지는 확정하지 못했다.** 설치 실패나 잘못된 버전이라고 단정하지 않는다.
+4. build 단계 exit1, workflow failure. CMake 가드 이후의 Gradle guard 실행·Debug 키 생성·Gradle 호출·AAB 검증에는 도달하지 않았다. **Gradle 빌드 실패가 아니라 Gradle 이전 도구 검증 중단**이다. 다음 시험/추가 probe/조건 완화는 하지 않았다.
+5. 실패 증거 upload 단계는 성공했다. artifact는 검증 JSON과 정제 로그만 포함하며 키·AAB·Git pack·캐시·원시 npm/SDK 로그는 없다. 전체 GitHub job log에는 공개된 workflow driver echo가 포함된다. token은 masked이며 검사한 credential/private-key 패턴 일치0건이다. 이것이 모든 누출 가능성의 부재 증명은 아니다.
+
+추가로 플랫폼 setup log의 image version은 `20261025.353.1`/Ubuntu24.04.5, runner 검증 JSON의 환경 imageVersion은 `20261026.354.1`로 달랐다. 관측값 둘을 모두 보존했고 원인을 임의 보정하거나 확인용 job을 추가하지 않았다.
+
+| 실제 행위 | 횟수 |
+|---|---:|
+| 기본 브랜치 등록 commit / 추가 파일 | 1 / 2 |
+| workflow_dispatch / job / 재실행 | **1 / 1 / 0** |
+| manifest fetch / Git metadata fetch / blob 요청 | 1 / 1 / 343 |
+| npm ci / sdkmanager 설치 / Gradle ZIP 다운로드 | 1 / 1 / 1 |
+| `:app:bundleDebug` / Debug 키 / AAB | **0 / 0 / 0** |
+| 정제 artifact upload | **1** |
+| 로컬 빌드·설치 / Windows native 시험 / ACL | 0 / 0 / 0 |
+| 기존 파일 삭제 / 과금·계정 설정 변경 / 운영 변경 | 0 / 0 / 0 |
+
+runner JSON의 `artifactUploadInvocationsAtReportWrite=0`은 **후속 upload 이전** 시점이다. 실제 upload1회는 GitHub 단계 성공/단일 artifact metadata로 별도 확정했다. 공식 metadata·기존 보고서 취득 및 증거 ZIP 읽기는 추가 빌드/의존성 다운로드와 구분한다.
+
+### 증거·비용·저장공간
+
+- [private artifact13142501794](https://github.com/guinevere-dk/just-speak/actions/runs/41445402317/artifacts/13142501794): **8,627bytes**, SHA256 `be81aa6c2f6fd675d7b89f9e6db196f6252ed7044a1339f70c2e97ddb8671e25`. API digest와 로컬 ZIP 실제 SHA가 일치했다. 만료 **2026-11-03T12:34:28Z(21:34 KST)**. 정제 두 파일은 위 공식 협업 보고서로 별도 보존해 artifact 만료 뒤에도 검토할 수 있다.
+- verification.json8,257bytes SHA256 `69bf8f35d8011d71ccad84cf063e0940f03c049a96a5cc394e5f1077a2243e5b`; sanitized.log104bytes SHA256 `3f4ce4ee3d733ee01aeac143fa7e176b23cc75c78fe82f877a2e7ea31e63939b`. 원문 bytes를 보존했다.
+- dispatch 직전12:30:15Z: Free/Actions compute$0/$12, Actions storage0/0.5GB, Packages storage0/0.5GB·transfer0/1GB, account Actions/Packages **$0 / Usage blocked**. 비용 설정 변경0. 실행 후12:38:45~12:40:03Z 관측도 Actions billable$0·compute$0/$12·storage0/0.5GB였다. 사용량 화면 집계 지연이 가능하므로 최종 청구서 확정치라고 주장하지 않는다.
+- runner 초기 여유13,890,318,336bytes, 관측 최소 여유10,051,076,096bytes, 관측 peak 증가3,839,242,240bytes. 각 ≥12GiB/≥2GiB/≤10GiB 가드를 통과했다. 표준2CPU, memory8,316,899,328bytes. 임시 hosted VM 수치와 로컬 디스크 확보량은 다르다.
+- 새 로컬 R1 초안58,445bytes + 증거 ZIP8,627bytes = **67,072bytes**, 그리고 공식 보고서/원문 증거만 추가했다. 과거 초안162,746bytes와 TASK-017/018/026 보존 자산은 유지한다. 새 영역 metadata만 확인했으며 전수 재해시/대규모 스캔/삭제/확보는0이다. 공식 기록·실패 증거는 C등급으로 보존한다.
+
+### 남은 항목과 중단
+
+실물 Debug AAB·manifest/package/version/Hermes/ARM64/인증서 검증, Gradle/Maven 전체 종속성 해석은 **미실행/미검증**이다. CMake 실제 문자열과 image metadata 차이도 미확정이다. 앱 소스 변경이 없으므로 TypeScript/Jest/Expo 설치 진단은 실행하지 않았다.
+
+허용된 CI1회는 사전검사 중단을 포함해 소진됐다. 현재 workflow의 run number/attempt1 및 시간 제한 가드를 변경하지 않으며 **새로운 명시 지시·승인 없이는 재실행하지 않는다**. TASK-026은 BLOCKED/HOLD, TASK-029 미시작. **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH** 유지. 결과를 REVIEW로 일반 push·원격 SHA 확인 후 중단하며, Codex 자체 PASS 판정은 하지 않는다.
