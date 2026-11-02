@@ -1,7 +1,7 @@
 # TASK-028 — 단일 수동 Linux CI Debug AAB 실측 (사용자 조건부 승인)
 
 작성/승인: ChatGPT / 2026-11-02 KST.
-상태: **READY — OWNER-APPROVED CONDITIONAL SINGLE CI**.
+상태: **REWORK — 공개 다운로드 redirect/egress 보안 정책의 추가 사용자 승인 대기; 실행 금지**.
 권장 모델·추론: **GPT-6 Astra / Ultra** (CI 공급망·GitHub Actions 권한·과금 위험 및 source 전송 경계).
 저장소/협업 브랜치: guinevere-dk/just-speak / codex/isolated-learning-transfer.
 GitHub Actions 기본 브랜치: p1-ai-quality-spike (workflow 등록에만 승인, 일반 앱 변경/merge 금지).
@@ -55,3 +55,31 @@ GitHub Actions 기본 브랜치: p1-ai-quality-spike (workflow 등록에만 승�
 TASK-026 Windows native 4차 시험/C:\b ACL·기존 앱/Gradle cache 복사·삭제, Firebase private/Play upload key·DPAPI·기존 AAB/키, Google Play Console·실계정·AI·결제·RTDN·Render/운영·고객 DB/녹음/기기, Release signed AAB·Play upload/게시, 추가 유료 요금제 또는 계정 설정 변경, 승인 외 공개 네트워크/취득, 기존 증거/빌드 기록 삭제·force push/reset/clean.
 
 **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.**
+
+## ChatGPT 검토 — 2026-11-02 KST / redirect 보안 모델 결정 대기
+
+**판정: TASK-028 REWORK.** 구현 0e49d3e21f953984de17c5f6f1ed2e8619806c91, REVIEW e8044f26d28b1affcb06c0db65cab3cd621319cf 검토. 344 공개 경로/343 Git blob 및 workflow/JSON 초안과 정적 검사는 부분 성과. 실제 등록·CI·다운로드·Gradle·Debug 키는 모두0이며 실행 승인 1회도 미소진. 소스·기본 브랜치 변경 없음.
+
+### Blocker 해석 — 구현만으로 해결할 수 없는 승인 정책
+
+1. npm ci, sdkmanager, Gradle 내부 다운로드는 표준 도구에 최종 HTTP(S) redirect 호스트의 강제 allowlist 기능이 확인되지 않음. 코드에 있는 TRANSPORT_ENFORCEMENT_IMPLEMENTED=False는 **현재 승인 조건에 맞춘 적절한 fail-closed**. 환경 변수 true 또는 단순 상수 교체로 PASS 선언 금지.
+2. Gradle Plugin Portal은 실제로 plugins-artifacts.gradle.org 등으로 303 redirect를 사용하며, Maven Central의 일부 React Native/Hermes AAR는 repo.reactnative.dev를 경유한다. 이는 원래 registry/repository 호스트와 최종 컨텐츠 호스트가 다를 수 있음을 보여준다. 파일 확장자나 TLS만으로 승인 호스트 증명은 안 됨.
+3. **더 핵심적인 보안 한계:** build 중 실행되는 npm·Gradle plugin/코드는 통신을 별도로 막지 않은 hosted runner에서 임의 외부 네트워크를 사용할 수 있다. 단순 redirect-only allowlist는 private source 유출을 방지하는 실제 egress firewall이 아니다. 이번 one-shot Debug 목적에 필요한 보안 수준을 구별해야 한다.
+4. 기존 GitHub 계정 billing compute $0/$12, storage 0/0.5GB, Actions·Packages 초과 사용 차단 관측은 당시의 읽기 전용 증거로 수용. dispatch 직전 재검증 필수, 이후 과금이 보장됐다는 뜻 아님.
+
+### ChatGPT 권장 결정 — 단발 무비밀 CI에 한정해 표준 HTTPS redirect 위험 수용
+
+권장: 고정 source의 344 public-approved 경로 외에는 runner로 공급하지 않고, 소스 Git token은 취득 단계 종료 시 폐기; build 단계에는 repo/environment secrets, 실제 Firebase/Play 키, PAT·OIDC, GITHUB_TOKEN을 전달하지 않는다. npm 공개 lock URL·SHA512, 공식 Gradle9.3.1 ZIP SHA256, 선언된 공개 Maven/Android SDK 출처와 TLS/명시된 버전은 계속 검사하고 HTTPS를 유지한다.
+다만 npm/Gradle/sdkmanager의 공개 의존성 취득 도중 표준 HTTPS redirect **최종 호스트를 프로세스마다 강제 봉쇄하지 못하는 잔여 위험**을 사용자가 새로 명시 승인하면, 이를 '네트워크 통제 PASS'가 아니라 **'ONE_SHOT_STANDARD_HTTPS_EGRESS_RISK_ACCEPTED'**로 정직하게 기록한다. 코드 실행형 의존성의 외부 통신/공급망 위험, private 앱 소스 일부의 노출 가능성, Maven 전체 bytes의 사전 해시 미핀을 승인 기록에 설명한다. 공개 URL/암호화 전송/인증 범위를 벗어나는 private repository·HTTP 하향·의도적 외부 데이터 업로드/미승인 설치/기본 branch 변경은 계속 금지한다.
+강력한 egress enforcement(프록시·network namespace/firewall·미러)를 선택한다면 기술 설계·권한·운영비에 대한 **새 별도 승인** 없이는 도입하지 않으며, 단순한 리디렉션 설정 변경으로 이미 구현했다고 주장하지 않는다.
+
+### 이번 REWORK에서 허용되는 일과 다음 GO
+
+1. **현재 사용자로부터 네트워크 잔여 위험 수용에 대한 새 별도 승인 전**에는 기본 브랜치 workflow 등록0, dispatch0, 다운로드0, 빌드/서명0 유지. 기존 TASK-028의 단발 승인도 아직 미소진이다.
+2. Codex는 현재 보고서/초안·344 공개 입력 pin을 보존한 채 **읽기 전용 검토와 구현안 수정 설계**만 준비할 수 있다. 필요 없는 새 보안 계층, 전체 repo checkout이나 과도한 추가 정적 감사로 일을 키우지 말 것. 이미 해시된 입력 전수 재처리를 목적 없이 반복하지 않는다.
+3. 사용자가 권장 정책을 명시 승인하면 ChatGPT가 별도 승인 문서에 실제 완화 범위·위험을 기록하고 이 TASK-028을 REWORK 실행 가능 상태로 갱신. 그때 Codex는 transport hard-block을 '미검증 통제 PASS'로 바꾸지 않고 **승인된 표준 HTTPS egress risk flag + 기존 source/TLS/integrity/secret 분리 가드**로 재설계·정적 검증. 최소 workflow/input JSON hash 검토 후 기존 승인 범위에서 기본 브랜치 최소 등록과 수동 단일 job 조건부 실행 가능. CI job1회/Gradle1회, 최대60분, 추가 청구$0 사전 검증, private artifact100MiB/1일, 자산·비밀·Play 접근 금지 그대로.
+4. 새 정책 수용이 없으면 NO_GO 유지. CI 실행이나 생산 서명/업로드는 진행하지 않는다. TASK-026 BLOCKED/HOLD, TASK-029 자동 발행 금지.
+
+**추가 사용자 승인 요청 문장:** '이번 TASK-028의 비밀 없는 단발 Debug CI에 한해, 고정된 공개 의존성 저장소에서 시작한 정상 HTTPS 다운로드의 최종 redirect 호스트를 강제 제한하지 못하는 위험과 일반 hosted runner의 잔여 외부 통신·private 앱 소스 노출 가능성을 이해하고 수용한다. 그 외의 사용자 승인 경계와 $0 초과 청구 금지는 유지한다.'
+
+**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**
