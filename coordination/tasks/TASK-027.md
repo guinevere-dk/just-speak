@@ -1,7 +1,7 @@
 # TASK-027 — GitHub Actions 독립 Debug AAB 빌드 타당성 검토 (설계 전용)
 
 - 작성/승인: ChatGPT / 사용자 방향 승인 2026-11-02 (Asia/Seoul).
-- 상태: **READY** — 읽기 전용 조사와 문서 보고만 허용.
+- 상태: **PASS — ChatGPT 문서 검토 완료; 실제 CI 실행은 미승인**.
 - 권장 모델/추론: **GPT-6 Astra / Ultra**.
 - 저장소/브랜치: guinevere-dk/just-speak / codex/isolated-learning-transfer.
 - 선행: TASK-026 구현 75630103e6abc084d646bf8997bd753abda284e4, REVIEW a647c190d57e2b380e545b1893412f314ea42271.
@@ -44,3 +44,17 @@ TASK-026은 단위 테스트 85 PASS/0 FAIL/3 SKIP에도 Windows 제한 child의
 - coordination/reports/TASK-027-RESULT.md: 조사 범위, 당시 HEAD, 실제 실행 0회 counters, 미해결, 대상 파일·커밋·검증 결과. 판정은 **FEASIBLE_CONDITIONAL / NOT_FEASIBLE / NEEDS_DECISION** 가운데 근거가 맞는 것 하나.
 - coordination/CURRENT.md: TASK-027 REVIEW와 보고 링크. 이전 TASK-026은 BLOCKED/HOLD 그대로.
 - 조사/문서만 구현 커밋 → 결과/CURRENT 별도 커밋 → 일반 push와 원격 SHA 확인 후 종료. 새 TASK-028 자동 발행·실제 CI 실행 금지. ChatGPT만 최종 PASS/REWORK/방향 결정.
+
+## ChatGPT 최종 검토 — 2026-11-02 KST
+
+**판정: PASS — CI 타당성 설계 문서만 승인. FEASIBLE_CONDITIONAL이며 CI 실행이나 Debug 빌드가 성공했다는 의미가 아니다.**
+
+- 검토 설계 커밋: 9d3185ab2fb935a3b6e630766cfa022f0ef0759c; 검토 REVIEW: 7aa4f67124739a4b337c12f895e2b3bc32202c43.
+- 비교안 A GitHub-hosted Linux ubuntu-24.04의 **수동 Debug 단일 시험**이 TASK-026 Windows native 방식 추가 실패보다 합리적. TASK-018 성공은 다른 source/OS의 과거 결과로만 사용.
+- 조건부 타당성의 남은 GO: 현재 repo의 public input allowlist/digest와 Git blob 최소 전송, npm ci --ignore-scripts의 Expo/native 완결성, Maven/SDK NDK27.1/CMake3.22.1 cold 의존성, image의 실제 Node/JDK/메모리·디스크, 보안 검토된 action 전체 SHA, 현재 계정 잔여 compute/storage 및 과금 방지 설정.
+- 현재 private runner의 공식 문서 표준 2 vCPU/8GB RAM/14GB SSD, Linux2-core $0.006/분 기준 단일60분 계산 $0.36은 정가 예시이고 실제 청구액 아님. 추가 지출 $0 목표라면 잔여 포함 compute와 초과 청구 차단의 실증이 필요.
+- GitHub workflow_dispatch는 workflow 파일이 저장소 기본 브랜치 p1-ai-quality-spike에 있어야 함. 후속 별도 승인 시 그 브랜치의 workflow 최소 등록 및 정확한 source SHA 859b9c3e84fd6a8897b5c440f212b876206637fb 체크아웃 경계를 설계해야 함.
+- private repo 소스의 hosted runner 전송·의존성 네트워크 egress 위험과 아티팩트의 코드 노출은 사용자 승인서에 포함. contents:read 최소권한, 자동 push/PR 트리거 금지, 기존 Play/Firebase/키 제공 금지, disposable Debug 키/검증/짧은 보존을 유지.
+- TASK-027은 PASS로 종료. TASK-026 BLOCKED/HOLD 계속. **다음 TASK-028은 미발행**: 기본 브랜치 workflow 파일 생성/실행, 공개 의존성 download, 새 ephemeral Debug key 생성, artifacts upload 및 계정 과금 제한에 대한 새 명시적 사용자 승인 전에는 실제 CI 작업 금지.
+
+**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**

@@ -2,36 +2,28 @@
 
 | 항목 | 값 |
 | --- | --- |
-| **현재 TASK / 상태** | **TASK-027 / REVIEW — GitHub Actions Debug AAB 타당성 문서 검토 완료, 실제 실행 금지** |
-| 권장 모델·추론 | **GPT-6 Astra / Ultra** |
-| 지시서 | [TASK-027](tasks/TASK-027.md) |
-| 저장소·브랜치 | guinevere-dk/just-speak / codex/isolated-learning-transfer |
-| 사용자 결정 | 2026-11-02 KST: TASK-026 Windows 격리 재시도 중단·CI 대안 사전 검토 전환 동의 |
-| 조사 source | 859b9c3e84fd6a8897b5c440f212b876206637fb |
-| 설계 구현 커밋 | 9d3185ab2fb935a3b6e630766cfa022f0ef0759c |
-| Codex 타당성 판단 | **FEASIBLE_CONDITIONAL** — Linux 표준 runner의 승인 후 단일 수동 Debug 시험 권장 |
-| ChatGPT 검토 결과 | **대기**. Codex 자체 PASS/REWORK 없음 |
-| 선행 TASK | [TASK-026](tasks/TASK-026.md) **BLOCKED/HOLD**, PASS 아님. ChatGPT 보류 판정 추가됨 |
-| 선행 구현/REVIEW | 75630103e6abc084d646bf8997bd753abda284e4 / a647c190d57e2b380e545b1893412f314ea42271 |
-| 선행 보고 | [TASK-026 RESULT](reports/TASK-026-RESULT.md) · [VALIDATION](reports/TASK-026-VALIDATION.json) · [OFFLINE-FEASIBILITY](reports/TASK-026-OFFLINE-FEASIBILITY.md) |
-| 성공 비교 근거 | [TASK-018 RESULT](reports/TASK-018-RESULT.md): 다른 고정 source의 Debug AAB 28,239,394bytes 실제 빌드 성공. 주요 앱 입력 diff 없음은 현재 Linux 성공 증명이 아님 |
-| 이번 허용 범위 | tracked source/기존 공개 보고서·공식 문서 **읽기 전용 조사**, 비교/비용/보안/승인서 초안의 **협업 문서 커밋·푸시** |
-| 이번 금지 범위 | **실제 CI/workflow 파일 작성·실행, 다운로드·설치, Gradle/native/빌드, 외부 root·ACL·복사, 키/서명/Play, 유료 리소스·비밀, 기존 파일 삭제** |
-| 결과보고서 | [TASK-027 CI-FEASIBILITY](reports/TASK-027-CI-FEASIBILITY.md) · [TASK-027 RESULT](reports/TASK-027-RESULT.md) |
+| 현재 TASK | **TASK-027** |
+| 상태 | **PASS — CI 타당성 문서 검토 완료 / 실제 CI 사용자 승인 대기** |
+| ChatGPT 판정 | **PASS — FEASIBLE_CONDITIONAL 문서 한정**, Debug AAB/CI 성공 아님 |
+| 설계 커밋 | 9d3185ab2fb935a3b6e630766cfa022f0ef0759c |
+| REVIEW 원격 SHA | 7aa4f67124739a4b337c12f895e2b3bc32202c43 |
+| 후속 권장 모델 | **GPT-6 Astra / Ultra** (CI 보안 및 workflow 설계) |
+| 지시서 | [TASK-027 PASS](tasks/TASK-027.md) |
+| 보고서 | [CI-FEASIBILITY](reports/TASK-027-CI-FEASIBILITY.md) · [RESULT](reports/TASK-027-RESULT.md) |
+| 선행 Windows TASK-026 | **BLOCKED/HOLD**, 재시도 금지 |
+| 실제 workflow 생성 / CI / download / Gradle / Debug 키 | **0 / 0 / 0 / 0 / 0** |
+| 다음 TASK | **TASK-028 미발행 — 추가 CI 승인 대기** |
 | 갱신일 | 2026-11-02 Asia/Seoul |
 
-## 현재 판단
+## 채택 방향
 
-- TASK-026 native synthetic child 추가 **1/1회 0xC0000142 실패**(기존2회 실패 별도). TASK-027 추가 시험0. 새로운 실행 허가 없음.
-- 선행 cache **2,321파일/958,013,303bytes SHA 일치**는 공개 출처 증명 아님. cache 물리 복사0.
-- 선행 앱 PUBLIC14,918개/157,969,783bytes 물리 복사0. C:\b DACL 변경0, Gradle0, Debug key0. Run suspended.
-- 이전 조건부 승인 문서는 역사·증거로 보존하지만 **새 CI/cloud/network/비용 승인으로 이전하지 않는다**.
-- TASK-027은 **문서 검토만 완료**. workflow 파일/CI·의존성 다운로드·빌드·키/서명·삭제는 모두0회.
-- 권장안은 Linux ubuntu-24.04의 단일 수동 job이다. 최소 승인서 초안은 **DRAFT / NOT_APPROVED**이며 기존 로컬 승인을 전용하지 않는다.
-- private repo의 실제 quota/과금 차단, 기본 브랜치 최소 등록 diff, 공개 입력 전달, fresh 설치·runner 공간은 실행 전 확인 필요. 실제 CI는 ChatGPT 검토 및 별도 사용자 승인 이후 결정한다.
+- GitHub-hosted 표준 Linux ubuntu-24.04에서 immutable 공개 source 기준 한 번의 수동 workflow_dispatch Debug AAB 시험을 **조건부 권장**. 이번 PASS는 설계 범위뿐이다.
+- 이 저장소는 private, 기본 브랜치는 p1-ai-quality-spike. workflow_dispatch 수동 실행 파일은 기본 브랜치에 존재해야 하므로, 기본 브랜치의 최소 workflow 등록 자체부터 별도 사용자 승인 대상.
+- 후속 승인 범위 제안: 검토된 workflow/input manifest 파일의 최소 추가, immutable source SHA 859b9c3e84fd6a8897b5c440f212b876206637fb, 공개 npm/Gradle/Maven/SDK 취득, 지정 hosted Linux runner의 CI 단일 job 최대60분, Gradle Debug 호출 최대1회, 검증 및 비밀 없는 disposable Debug key, 최대100MiB/private artifact 1일 보존.
+- 런타임 Node/npm·JDK17/21·SDK/NDK/CMake 및 14GB SSD/8GB RAM의 실제 설치 가용성, npm ignore-scripts 완결성, Github source 전달 경계/인터넷 egress, 계정 포함 compute credit/스토리지 및 **추가 청구 $0 보장 수단**은 아직 미검증. 공식 private Linux 표준 2vCPU/8GB/14GB, $0.006/분; 60분 정가 예시 $0.36이 실제 계정 청구액이라는 뜻은 아님.
+- 조건 미확정 상태에서는 workflow 파일 생성/수정·dispatch/다운로드·유료 자원 활성화·새 Debug 키/업로드를 수행하지 않는다. TASK-026 기존 승인도 CI에 전용하지 않는다.
+- 사용자 추가 승인을 받으면 새 TASK-028 READY에서 action 전체 SHA, workflow YAML/source allowlist/비용/중단 조건을 검토·구현한다. 자동 재실행/Windows fallback, Play release 서명·업로드·Firebase 비밀/실계정·운영 변경 금지.
+
+## 출시 보호 상태
 
 **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**
-
-## Codex 실행
-
-설계·결과보고서 별도 일반 커밋 및 원격 SHA 대조 후 **REVIEW 중단**. TASK-026 재개, workflow 작성/실행 및 TASK-028 자동 시작 금지. ChatGPT의 검토를 기다린다.
