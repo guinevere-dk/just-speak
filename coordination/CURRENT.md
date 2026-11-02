@@ -3,11 +3,14 @@
 | 항목 | 값 |
 | --- | --- |
 | 현재 TASK | **TASK-028** |
-| ChatGPT 판정 | **REWORK — R1 CMake 버전 출력 false-negative 특정; R2 추가 승인 대기** |
+| 상태 | **REVIEW — CMake 수정 초안·오프라인 검증 완료 / R2_OWNER_APPROVAL_REQUIRED / NO_DISPATCH** |
+| ChatGPT 검토 | 대기. 직전 REWORK의 좁은 초안만 수행 |
 | 권장 모델·추론 | **GPT-6.1 Sol / High** (좁은 CMake 진단·정적 패치), **GPT-6 Astra / Ultra** (추후 기본 브랜치/CI 보안 검토) |
 | 최신 지시서 | [TASK-028 마지막 ChatGPT R1 검토](tasks/TASK-028.md) |
 | 최근 CI 결과 | [TASK-028 RESULT](reports/TASK-028-RESULT.md) · [R1 EVIDENCE](reports/TASK-028-R1-CI-EVIDENCE.json) · [R1 runner JSON](reports/TASK-028-R1-CI-VERIFICATION.json) |
-| 구현 커밋 | 4053e5e87a10a01a469230b61cfdaf0f95f543ca |
+| 초안·테스트 기록 커밋 | **fb3bb80788e3c331c98b79ef1e919f2d197953dd** (최초7234d696c94edcb3eb600d20937374d096c50e59 및 diff 리터럴 보정) |
+| 초안·테스트 | [CMAKE-DRAFT](reports/TASK-028-CMAKE-DRAFT.md) · [오프라인 회귀검증](reports/TASK-028-CMAKE-REGRESSION.py) — 정상1/부정20 통과, 실패0 |
+| 이전 구현 커밋 | 4053e5e87a10a01a469230b61cfdaf0f95f543ca |
 | R1 결과 검토 SHA | 8ab0df22c396d799de0732c915a55a43fdd56a61 |
 | CI R1 | [41445402317](https://github.com/guinevere-dk/just-speak/actions/runs/41445402317) — 1/1회 소진, run#1/attempt1 |
 | 기본 브랜치 | p1-ai-quality-spike @ f09490205aeaff90438b8f08040acb50096432f7 — **이번 검토에서 수정 없음** |
@@ -29,6 +32,8 @@
 - 결함 수정 초안: **관측된 100 byte CMake stdout 전체 SHA pin + metadata package revision 3.22.1**을 모두 요구하는 엄격한 테스트. startswith 등 느슨한 매칭으로 3.22.10/3.22.2를 허용하지 말 것. SHA가 달라지면 STOP.
 
 ## Codex에 허용되는 후속 작업
+
+**이번 수행 결과:** ignored 별도 YAML에 전체 stdout SHA/정확한 첫 줄·stderr empty·정규 경로 검사를 적용한 초안을 작성했다. 기존 metadata revision/exit0 검사를 실제 AST 기반 합성 시험으로 확인했다. 기본 브랜치 workflow·INPUTS 변경0, 새 CI/설치/의존성 다운로드/Gradle/키/ACL/삭제0. 아래 기존 허용 절차는 검토 이력이며 자동 재실행하지 않는다. 결과보고 후 중단하고 ChatGPT 검토를 기다린다.
 
 1. 원격 clean ff-only, 실제 workflow/RESULT/증거 읽고 **서로 구별된 R1 STOP과 수정 초안** 작성. 사용자 승인 없이 새 CI·source transfer·다운로드·빌드·서명·기본 브랜치 수정 금지.
 2. 기존 workflow R1 CMake 가드 수정의 **ignored 로컬 초안**과 focused Python static regression 준비: 알려진 출력 PASS, patch/minor/corrupt stdout/metadata/exit1 거부. 기존 344 input manifests·secret/token/security/비용 경계 모두 보존. R1 before/after diff 기록.

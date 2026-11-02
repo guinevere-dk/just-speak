@@ -177,3 +177,21 @@ runner JSON의 `artifactUploadInvocationsAtReportWrite=0`은 **후속 upload 이
 실물 Debug AAB·manifest/package/version/Hermes/ARM64/인증서 검증, Gradle/Maven 전체 종속성 해석은 **미실행/미검증**이다. CMake 실제 문자열과 image metadata 차이도 미확정이다. 앱 소스 변경이 없으므로 TypeScript/Jest/Expo 설치 진단은 실행하지 않았다.
 
 허용된 CI1회는 사전검사 중단을 포함해 소진됐다. 현재 workflow의 run number/attempt1 및 시간 제한 가드를 변경하지 않으며 **새로운 명시 지시·승인 없이는 재실행하지 않는다**. TASK-026은 BLOCKED/HOLD, TASK-029 미시작. **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH** 유지. 결과를 REVIEW로 일반 push·원격 SHA 확인 후 중단하며, Codex 자체 PASS 판정은 하지 않는다.
+
+
+## CMake 수정 초안 — 2026-11-02 / 추가 CI 승인 전 REVIEW
+
+**REVIEW / R2_OWNER_APPROVAL_REQUIRED / NO_DISPATCH.** 최신 원격 `cfdb1a9459622f2e56c6255ddfa37c5eadc4c1dc` REWORK 범위의 초안·정적 검증만 완료했다. 요청 모델 GPT-6.1 Sol / High, 현재 확인 가능한 모델 GPT-6.1 Sol. ChatGPT의 최종 PASS 판정은 대기한다.
+
+- 구현·검증 기록 커밋: **`7234d696c94edcb3eb600d20937374d096c50e59`**.
+- 최종 초안 기록: **`fb3bb80788e3c331c98b79ef1e919f2d197953dd`** — 보고서 코드 블록의 역슬래시를 원본 diff와 바이트 동일하게 보정했다. 검사 코드 자체는 동일하다.
+- [최소 diff·해시·후속 계획](TASK-028-CMAKE-DRAFT.md), [오프라인 회귀검증 소스](TASK-028-CMAKE-REGRESSION.py).
+- 기존 R1 stdout SHA256 `90cd757f403ff8f205a0b6a5c35cb226381cfdf7aedd87b2ca34df02bb51ef99`에 정확히 일치하는 **100bytes**를 재구성·대조했다. 첫 줄은 `cmake version 3.22.1-g37088a8`다. R1 첫 줄 equality가 suffix를 거부한 false-negative로 특정했다. 기존 원시 stdout를 새로 취득한 것은 아니며 앞의 당시 UNKNOWN 기록을 보존한다.
+- 별도 ignored draft에서 전체 stdout SHA와 정확한 첫 줄을 함께 검사하고 stderr empty·지정 경로 존재/비링크/정규 경로 동일성을 확인하도록 했다. metadata Pkg.Revision3.22.1, 명령 exit0 및 재시도 차단은 유지했다. CMake 블록 외 수정은 파생 driver 해시4곳뿐임을 역치환으로 확인했다.
+- `python coordination/reports/TASK-028-CMAKE-REGRESSION.py`: **21통과/실패0(정상1, 부정20)**. 다른 patch/minor/prefix/suffix, plain version, 추가·손상·빈·CRLF·invalid UTF-8 stdout, stderr, exit1, metadata drift/부재, 경로 외부·symlink·binary 부재·기존 log를 거부했다. 실제 초안의 run helper와 metadata/CMake AST만 메모리 파일·mock subprocess로 실행했다. 전체 driver/native/build 실행은0이다.
+- YAML/Python AST·driver 해시·run 길이(<21,000)·workspace·Git diff/민감정보 검사 통과. 기존344경로/343blob manifest·source/lock·token/secret·HTTPS 및 위험 수용/통제 미구현·비용·disk·Gradle 가드는 그대로다. 실제 runtime·Gradle/AAB는 미검증이며 앱 코드 검사(TypeScript/Jest/Expo)는 수행하지 않았다.
+- 기본 브랜치는 `f09490205aeaff90438b8f08040acb50096432f7` 유지. workflow/INPUTS 변경0, 추가 CI dispatch0, source 전송0, 설치/의존성 다운로드0, Gradle0, Debug key0, ACL0, 기존 파일 삭제0. GitHub 지시·등록 코드의 읽기 전용 조회와 Git fetch/push는 이 실행 횟수와 구분한다.
+- 추가 승인 후에만 기존 workflow 한 파일의 CMake diff·run_number2/attempt1·새 billing evidence 및 현재$0 재확인·검토 parent binding을 재검토할 계획이다. 현재 부모 후보 f094902는 등록 직전 재확인이 필요하다. 초안은 과거 run_number1/parent/billing pin을 보존하므로 R2 실행 준비 완료 상태가 아니다. 별도 R2 승인 없이 변경·실행하지 않는다.
+- 저장공간: 새 ignored generator/초안/patch3개 **64,262bytes**와 공식 보고서/테스트만 추가. 변경 영역 metadata만 확인, 기존 R1·TASK-017/018/026·보호 증거 보존, 삭제/확보0, 대규모 스캔/기존 입력 전수 해시0. C등급 검토 자료로 보존한다.
+
+기존 CI1회 소진 및 R1 Gradle0/키0/AAB0 이력은 유지한다. TASK-026 BLOCKED/HOLD, TASK-029 미시작. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH. 일반 push·원격 SHA 확인 뒤 REVIEW에서 중단한다.
