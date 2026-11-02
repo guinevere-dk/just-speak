@@ -1,0 +1,860 @@
+name: TASK-028 single Debug AAB
+
+# R1 reviewed workflow; network risk acceptance is bound to the immutable owner approval.
+# Account evidence is pinned below; dispatch additionally requires a fresh read-only recheck.
+# No network egress firewall is implemented; the one-shot residual risk is owner accepted.
+# No source checkout action, installation action, cache action, or reusable workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: task028-single-approved-debug-aab
+  cancel-in-progress: false
+
+jobs:
+  debug-aab:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'guinevere-dk/just-speak' &&
+      github.ref == 'refs/heads/p1-ai-quality-spike' &&
+      github.run_attempt == 1 && github.run_number == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      TASK028_BILLING_GATE: ACCOUNT_EVIDENCE_VERIFIED
+      TASK028_BILLING_EVIDENCE_SHA256: '622b2856174ac8aba400bd4df51dc0cb88c5c9ad4880ccfa09241e1d194daa60'
+      TASK028_BILLING_CHECKED_UTC: '2026-11-02T12:23:15Z'
+      TASK028_REVIEWED_BASE_SHA: 'bbe6075cb5134ac173442c5f17fcd02e749ccae5'
+    steps:
+      - name: Assemble reviewed Python driver 1 of 3
+        shell: python3 {0}
+        run: |
+          import hashlib, os, pathlib
+          driver = pathlib.Path(os.environ['RUNNER_TEMP']).resolve() / 'task028-driver.py'
+          if driver.exists():
+              raise SystemExit('DRIVER_ALREADY_EXISTS')
+          chunk = r"""import base64, datetime, hashlib, json, os, pathlib, re, shutil
+          import signal, stat, subprocess, sys, time, urllib.parse, urllib.request
+          import xml.etree.ElementTree as ET, zipfile
+
+          REPO = 'guinevere-dk/just-speak'
+          BRANCH = 'p1-ai-quality-spike'
+          SOURCE = '859b9c3e84fd6a8897b5c440f212b876206637fb'
+          PARENT = '8a4ebac45b89e2ea0da99bde130b595c8e1298ef'
+          INPUTS = 'coordination/reports/TASK-028-CI-INPUTS.json'
+          INPUTS_SHA = '4c694d2697d437e0e7b93a00d1cab0823578280824bdf4a6ed48749f3de4fceb'
+          ENTRIES_SHA = 'f12f01c5623a8e761d0ef9e07233e8d0b8b2e3624dc257110b0379db7bb55082'
+          LOCK_RAW_SHA = 'd9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce'
+          LOCK_SHA = '5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997'
+          GRADLE_SHA = 'b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06'
+          BUNDLETOOL_SHA = 'a73341a7945abcb0e6b8971c7b1b2801bd765006447ca0d2437a4260d572ceac'
+          MODE = sys.argv[1] if len(sys.argv) == 2 else 'INVALID'
+          # Explicit one-shot owner risk acceptance is separate from missing egress enforcement.
+          # The immutable approval was reviewed locally; no extra coordination blob enters the runner.
+          NETWORK_RISK_ACCEPTANCE = 'ONE_SHOT_STANDARD_HTTPS_EGRESS_RISK_ACCEPTED'
+          NETWORK_EGRESS_CONTROL = 'NETWORK_EGRESS_ENFORCEMENT_NOT_IMPLEMENTED'
+          NETWORK_APPROVAL = {
+              'repository': 'guinevere-dk/just-speak',
+              'commit': 'e1816f40f2e1bab5be786d63e46d2fdcd7543f8b',
+              'path': 'coordination/reports/TASK-028-NETWORK-RISK-AUTHORIZATION.md',
+              'gitBlobSha1': '74576bfbed8790a4f4ae79bfd9e45874271e4cf5',
+              'sha256': 'f2afe1ed1e2b4c738ad31e7aa10d0719563e80730cacfac1295bf46c13827070',
+              'bytes': 5212,
+              'status': 'OWNER_APPROVED_ONE_SHOT_STANDARD_HTTPS_EGRESS_RISK',
+              'sourceSha': SOURCE, 'allowedPaths': 344, 'uniqueGitBlobs': 343,
+              'jobLimit': 1, 'gradleBundleDebugLimit': 1, 'additionalChargeLimitUsd': 0,
+              'bindingVerification': 'Pinned raw Git document verified during static review before registration',
+          }
+          GIB = 1024 ** 3
+          started = time.monotonic()
+          root = None
+          public = None
+          mount_baselines = {}
+          events = []
+          report = {
+              'task': 'TASK-028', 'status': 'BLOCKED_PRECHECK', 'sourceSha': SOURCE,
+              'inputsSha256': INPUTS_SHA, 'entriesSha256': ENTRIES_SHA,
+              'signedPlayAab': False, 'playUpload': False, 'productionGo': False,
+              'counts': {'manifestFetches': 0, 'gitMetadataFetches': 0,
+                         'gitBlobRequests': 0, 'gradleBundleDebugInvocations': 0,
+                         'debugKeyGenerations': 0, 'sdkInstallInvocations': 0,
+                         'npmCiInvocations': 0, 'artifactUploadInvocationsAtReportWrite': 0},
+              'artifactUploadOutcome': 'Recorded separately by the one downstream official upload step',
+              'networkRiskAcceptance': NETWORK_RISK_ACCEPTANCE,
+              'networkEnforcement': NETWORK_EGRESS_CONTROL,
+              'networkApproval': NETWORK_APPROVAL,
+              'networkResidualRisk': 'Standard HTTPS dependency redirects and build/plugin egress remain unenforced; private approved source may be exposed',
+              'wireTransferBytes': 'UNKNOWN: local payload bytes exclude transport/retries',
+              'commands': [], 'downloads': [], 'checks': {},
+          }
+
+          class Stop(Exception):
+              pass
+
+          def require(value, code):
+              if not value:
+                  raise Stop(code)
+
+          def verify_network_policy():
+              require(NETWORK_RISK_ACCEPTANCE == 'ONE_SHOT_STANDARD_HTTPS_EGRESS_RISK_ACCEPTED'
+                      and NETWORK_EGRESS_CONTROL == 'NETWORK_EGRESS_ENFORCEMENT_NOT_IMPLEMENTED', 'NETWORK_POLICY_DRIFT')
+              require(NETWORK_APPROVAL['status'] == 'OWNER_APPROVED_ONE_SHOT_STANDARD_HTTPS_EGRESS_RISK'
+                      and NETWORK_APPROVAL['sourceSha'] == SOURCE and NETWORK_APPROVAL['allowedPaths'] == 344
+                      and NETWORK_APPROVAL['uniqueGitBlobs'] == 343 and NETWORK_APPROVAL['jobLimit'] == 1
+                      and NETWORK_APPROVAL['gradleBundleDebugLimit'] == 1 and NETWORK_APPROVAL['additionalChargeLimitUsd'] == 0,
+                      'NETWORK_APPROVAL_SCOPE_DRIFT')
+
+          def digest(data):
+              return hashlib.sha256(data).hexdigest()
+
+          def filehash(path):
+              h = hashlib.sha256()
+              with open(path, 'rb') as stream:
+                  for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          def event(code):
+              require(re.fullmatch(r'[A-Z0-9_]+', code), 'INVALID_EVENT_CODE')
+              events.append({'code': code, 'elapsedSeconds': round(time.monotonic() - started, 2)})
+              print(code, flush=True)
+
+          def diskcheck():
+              require(time.monotonic() - started < 55 * 60, 'TRIAL_TIME_LIMIT')
+              used = 0
+              remaining = []
+              for device, (path, baseline) in mount_baselines.items():
+                  free = shutil.disk_usage(path).free
+                  require(free >= 2 * GIB, 'DISK_FREE_BELOW_2_GIB')
+                  used += max(0, baseline - free)
+                  remaining.append(free)
+              require(used <= 10 * GIB, 'NEW_DISK_USAGE_ABOVE_10_GIB')
+              report['diskPeakDeltaBytes'] = max(report.get('diskPeakDeltaBytes', 0), used)
+              if remaining:
+                  report['diskMinimumFreeBytes'] = min(report.get('diskMinimumFreeBytes', min(remaining)), *remaining)
+
+          def cleanenv(extra=None):
+              # A child receives no GitHub/Actions token, secret, npm credential, or user config.
+              e = {
+                  'PATH': os.environ['PATH'], 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8',
+                  'HOME': str(root / 'home'), 'TMPDIR': str(root / 'tmp'),
+                  'TEMP': str(root / 'tmp'), 'TMP': str(root / 'tmp'),
+                  'CI': 'true', 'EXPO_NO_DOTENV': '1', 'EXPO_NO_TELEMETRY': '1',
+                  'EXPO_OFFLINE': '1', 'GRADLE_USER_HOME': str(root / 'gradle-home'),
+                  'ANDROID_USER_HOME': str(root / 'android-home'),
+                  'NPM_CONFIG_CACHE': str(root / 'npm-cache'),
+                  'NPM_CONFIG_USERCONFIG': str(root / 'home' / 'empty.npmrc'),
+                  'NPM_CONFIG_GLOBALCONFIG': str(root / 'home' / 'empty-global.npmrc'),
+                  'NPM_CONFIG_REGISTRY': 'https://registry.npmjs.org/',
+                  'NPM_CONFIG_STRICT_SSL': 'true',
+                  'NPM_CONFIG_UPDATE_NOTIFIER': 'false',
+                  'METRO_CACHE_ROOT': str(root / 'metro-cache'),
+                  'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': os.devnull,
+                  'GIT_TERMINAL_PROMPT': '0', 'GIT_LFS_SKIP_SMUDGE': '1',
+              }
+              if extra:
+                  e.update(extra)
+              return e
+
+          def run(label, argv, env=None, cwd=None, output_limit=8 * 1024 * 1024):
+              diskcheck()
+              require(re.fullmatch(r'[a-z0-9-]+', label), 'INVALID_COMMAND_LABEL')
+              out = root / 'logs' / (label + '.stdout')
+              err = root / 'logs' / (label + '.stderr')
+              require(not out.exists() and not err.exists(), 'COMMAND_RETRY_FORBIDDEN')
+              before = time.monotonic()
+              with out.open('xb') as stdout, err.open('xb') as stderr:
+                  p = subprocess.Popen(argv, cwd=cwd, env=env or cleanenv(),
+                                       stdout=stdout, stderr=stderr, start_new_session=True)
+                  try:
+                      while p.poll() is None:
+                          diskcheck()
+                          require(out.stat().st_size + err.stat().st_size <= output_limit, 'RAW_LOG_LIMIT')
+                          time.sleep(1)
+                  except BaseException:
+                      os.killpg(p.pid, signal.SIGTERM)
+                      try:
+                          p.wait(timeout=5)
+                      except subprocess.TimeoutExpired:
+                          os.killpg(p.pid, signal.SIGKILL)
+                          p.wait()
+                      raise
+              report['commands'].append({'label': label, 'exit': p.returncode,
+                  'elapsedSeconds': round(time.monotonic() - before, 2),
+                  'stdoutSha256': filehash(out), 'stderrSha256': filehash(err)})
+              require(p.returncode == 0, 'COMMAND_FAILED_' + label.upper().replace('-', '_'))
+              return out.read_bytes()
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          opener = urllib.request.build_opener(NoRedirect())
+
+          def get(url, *, token=None, hosts=None, limit=1024 * 1024, label):
+              # Never follow an unreviewed redirect; credentials never follow a redirect.
+              for hop in range(6):
+                  diskcheck()
+                  parsed = urllib.parse.urlparse(url)
+                  require(parsed.scheme == 'https' and not parsed.username and not parsed.password,
+                          'DOWNLOAD_URL_REJECTED')
+                  require(parsed.hostname in hosts and parsed.port in (None, 443), 'DOWNLOAD_HOST_REJECTED')
+                  headers = {'User-Agent': 'TASK-028-reviewed-debug-build'}
+                  if token:
+                      require(parsed.hostname == 'api.github.com' and hop == 0, 'TOKEN_REDIRECT_FORBIDDEN')
+                      headers.update({'Authorization': 'Bearer ' + token,
+                                      'Accept': 'application/vnd.github+json',
+                                      'X-GitHub-Api-Version': '2022-11-28'})
+                  request = urllib.request.Request(url, headers=headers)
+                  try:
+                      response = opener.open(request, timeout=60)
+                  except urllib.error.HTTPError as error:
+                      if error.code in (301, 302, 303, 307, 308):
+                          require(not token, 'AUTHENTICATED_REDIRECT_FORBIDDEN')
+                          target = error.headers.get('Location')
+                          require(target is not None, 'REDIRECT_TARGET_MISSING')
+                          url = urllib.parse.urljoin(url, target)
+                          continue
+                      raise Stop('HTTP_FETCH_FAILED_' + label.upper()) from None
+                  with response:
+                      require(response.status == 200, 'HTTP_STATUS_REJECTED')
+                      chunks, size = [], 0
+                      while True:
+                          chunk = response.read(1024 * 1024)
+                          if not chunk:
+                              break
+                          size += len(chunk)
+                          require(size <= limit, 'DOWNLOAD_SIZE_LIMIT')
+                          chunks.append(chunk)
+                          diskcheck()
+                  data = b''.join(chunks)
+                  report['downloads'].append({'label': label, 'finalHost': parsed.hostname,
+                                               'payloadBytes': len(data), 'sha256': digest(data),
+                                               'redirectCount': hop})
+                  return data
+              raise Stop('TOO_MANY_REDIRECTS')
+
+          def prepare():
+              global root, public
+              require(os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch', 'EVENT_REJECTED')
+              require(os.environ.get('GITHUB_REPOSITORY') == REPO, 'REPOSITORY_REJECTED')
+              require(os.environ.get('GITHUB_REF') == 'refs/heads/' + BRANCH, 'BRANCH_REJECTED')
+              require(os.environ.get('GITHUB_RUN_ATTEMPT') == '1' and os.environ.get('GITHUB_RUN_NUMBER') == '1',
+                      'SINGLE_RUN_LIMIT')
+              require(os.environ.get('TASK028_WORKFLOW_REF') == REPO + '/.github/workflows/task028-debug-aab.yml@refs/heads/' + BRANCH,
+                      'WORKFLOW_REF_REJECTED')
+              workflow_sha = os.environ.get('TASK028_WORKFLOW_SHA', '')
+              require(re.fullmatch('[0-9a-f]{40}', workflow_sha) and workflow_sha == os.environ.get('GITHUB_SHA'),
+                      'WORKFLOW_SHA_REJECTED')
+              report['workflowSha'] = workflow_sha
+              report['runId'] = os.environ.get('GITHUB_RUN_ID')
+              report['runUrl'] = 'https://github.com/' + REPO + '/actions/runs/' + report['runId']
+              # An input checkbox cannot establish billing evidence. These constants are reviewed before registration.
+              require(os.environ.get('TASK028_BILLING_GATE') == 'ACCOUNT_EVIDENCE_VERIFIED', 'BILLING_EVIDENCE_UNVERIFIED')
+              evidence_sha = os.environ.get('TASK028_BILLING_EVIDENCE_SHA256', '')
+              require(re.fullmatch('[0-9a-f]{64}', evidence_sha), 'BILLING_DIGEST_MISSING')
+              checked = datetime.datetime.fromisoformat(os.environ['TASK028_BILLING_CHECKED_UTC'].replace('Z', '+00:00'))
+              require(checked.tzinfo is not None, 'BILLING_TIMEZONE_MISSING')
+              age = (datetime.datetime.now(datetime.timezone.utc) - checked).total_seconds()
+              require(0 <= age <= 7200, 'BILLING_EVIDENCE_EXPIRED')
+              require(re.fullmatch('[0-9a-f]{40}', os.environ.get('TASK028_REVIEWED_BASE_SHA', '')), 'REVIEWED_BASE_MISSING')
+              report['billingEvidence'] = {'sha256': evidence_sha, 'checkedUtc': checked.isoformat(),
+                                           'ageSeconds': round(age), 'additionalChargeLimitUsd': 0}
+              verify_network_policy()
+              require(os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted' and os.environ.get('RUNNER_OS') == 'Linux'
+                      and os.environ.get('RUNNER_ARCH') == 'X64', 'RUNNER_REJECTED')
+              require(os.uname().machine == 'x86_64', 'RUNNER_ARCH_REJECTED')
+              osrelease = pathlib.Path('/etc/os-release').read_text()
+              require('ID=ubuntu' in osrelease and 'VERSION_ID="24.04"' in osrelease, 'RUNNER_IMAGE_REJECTED')
+              require(len(os.sched_getaffinity(0)) == 2, 'RUNNER_CPU_REJECTED')
+              memory = int(re.search(r'^MemTotal:\s+(\d+) kB', pathlib.Path('/proc/meminfo').read_text(), re.M)[1]) * 1024
+              require(7 * GIB <= memory <= 8.5 * GIB, 'RUNNER_MEMORY_REJECTED')
+              report['runner'] = {'os': 'ubuntu-24.04', 'cpuCount': 2, 'memoryBytes': memory,
+                                   'imageVersion': os.environ.get('ImageVersion', 'UNKNOWN')}
+              task_parent = pathlib.Path(os.environ['RUNNER_TEMP']).resolve()
+              root = task_parent / 'task028'
+              require(not root.exists(), 'FRESH_TASK_ROOT_REQUIRED')
+              root.mkdir(mode=0o700)
+              public = root / 'public'
+              for folder in ['public', 'logs', 'home', 'tmp', 'gradle-home', 'android-home', 'npm-cache', 'metro-cache', 'tools']:
+                  (root / folder).mkdir(mode=0o700)
+              for name in ['empty.npmrc', 'empty-global.npmrc']:
+                  (root / 'home' / name).write_text('', encoding='utf-8')
+              sdk = pathlib.Path(os.environ.get('ANDROID_HOME', '')).resolve()
+              require(sdk.is_dir() and sdk != pathlib.Path('/'), 'ANDROID_HOME_MISSING')
+              for path in [root, sdk]:
+                  device = path.stat().st_dev
+                  if device not in mount_baselines:
+                      free = shutil.disk_usage(path).free
+                      require(free >= 12 * GIB, 'INITIAL_DISK_BELOW_12_GIB')
+                      mount_baselines[device] = (path, free)
+              report['diskInitialFreeBytes'] = [value[1] for value in mount_baselines.values()]
+              node = shutil.which('node')
+              npm = shutil.which('npm')
+              require(node and npm and shutil.which('git'), 'BASE_TOOLS_MISSING')
+              require(run('node-version', [node, '--version']).decode().strip() == 'v22.23.4', 'NODE_VERSION_DRIFT')
+              require(run('npm-version', [npm, '--version']).decode().strip() == '10.9.9', 'NPM_VERSION_DRIFT')
+              jdks = {}
+              for major, expected in [('21', '21.0.13'), ('17', '17.0.21')]:
+                  value = os.environ.get('JAVA_HOME_' + major + '_X64')
+                  require(value, 'JDK_' + major + '_MISSING')
+                  jdk = pathlib.Path(value).resolve()
+                  require((jdk / 'bin' / 'java').is_file() and (jdk / 'release').is_file(), 'JDK_INVALID')
+                  version = re.search(r'^JAVA_VERSION="([^"]+)"', (jdk / 'release').read_text(), re.M)
+                  require(version and version[1] == expected, 'JDK_' + major + '_VERSION_DRIFT')
+                  jdks[major] = jdk
+              require((jdks['21'] / 'bin' / 'keytool').is_file() and (jdks['21'] / 'bin' / 'jarsigner').is_file(),
+                      'SIGNATURE_TOOLS_MISSING')
+              platform_props = sdk / 'platforms/android-36/source.properties'
+              build_props = sdk / 'build-tools/36.0.0/source.properties'
+              require(platform_props.is_file() and build_props.is_file(), 'SDK_PLATFORM_OR_BUILD_TOOLS_MISSING')
+              require(re.search(r'^AndroidVersion.ApiLevel\s*=\s*36\s*$', platform_props.read_text(), re.M), 'SDK_API_DRIFT')
+              require(re.search(r'^Pkg.Revision\s*=\s*36.0.0\s*$', build_props.read_text(), re.M), 'BUILD_TOOLS_DRIFT')
+              for binary in ['aapt2', 'zipalign']:
+                  require((sdk / 'build-tools/36.0.0' / binary).is_file(), 'BUILD_TOOLS_INCOMPLETE')
+              sdkmanager = sdk / 'cmdline-tools/latest/bin/sdkmanager'
+              require(sdkmanager.is_file(), 'SDKMANAGER_MISSING')
+              event('PREFLIGHT_PASS')
+
+              token = os.environ.pop('TASK028_SOURCE_TOKEN', '')
+              require(token, 'SOURCE_TOKEN_MISSING')
+              workflow_metadata = json.loads(get('https://api.github.com/repos/' + REPO + '/git/commits/' + workflow_sha,
+                  token=token, hosts={'api.github.com'}, limit=2000000, label='workflow-commit-metadata'))
+              require(workflow_metadata.get('sha') == workflow_sha and
+                      [p.get('sha') for p in workflow_metadata.get('parents', [])] == [os.environ['TASK028_REVIEWED_BASE_SHA']],
+                      'WORKFLOW_REVIEWED_PARENT_MISMATCH')
+          """
+          with driver.open('xb') as stream:
+              stream.write(chunk.encode('utf-8'))
+          driver.chmod(0o600)
+      - name: Assemble reviewed Python driver 2 of 3
+        shell: python3 {0}
+        run: |
+          import hashlib, os, pathlib
+          driver = pathlib.Path(os.environ['RUNNER_TEMP']).resolve() / 'task028-driver.py'
+          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != 'bc6e032e29ead02cdab7253491fe9e166b2ec88cdd0c848ff3d86af07bec56be':
+              raise SystemExit('DRIVER_PREFIX_MISMATCH')
+          chunk = r"""    manifest_url = 'https://api.github.com/repos/' + REPO + '/contents/' + INPUTS + '?ref=' + workflow_sha
+              report['counts']['manifestFetches'] += 1
+              response = json.loads(get(manifest_url, token=token, hosts={'api.github.com'}, limit=2000000, label='input-manifest'))
+              require(response.get('type') == 'file' and response.get('path') == INPUTS and response.get('encoding') == 'base64',
+                      'INPUT_MANIFEST_RESPONSE_INVALID')
+              raw_manifest = base64.b64decode(re.sub(r'\s+', '', response['content']), validate=True)
+              require(digest(raw_manifest) == INPUTS_SHA, 'INPUT_MANIFEST_HASH_MISMATCH')
+              manifest = json.loads(raw_manifest)
+              require(manifest['schemaVersion'] == 1 and manifest['source']['repository'] == REPO
+                      and manifest['source']['commit'] == SOURCE and manifest['source']['parent'] == PARENT, 'INPUT_MANIFEST_PIN_MISMATCH')
+              entries = manifest['files']
+              encoded_entries = (json.dumps(entries, ensure_ascii=False, indent=2, separators=(',', ': ')) + '\n').encode()
+              require(digest(encoded_entries) == ENTRIES_SHA, 'ENTRIES_DIGEST_MISMATCH')
+              require(len(entries) == 344 and len({e['path'] for e in entries}) == 344, 'INPUT_COUNT_MISMATCH')
+              require(len({e['gitBlobSha1'] for e in entries}) == 343, 'BLOB_COUNT_MISMATCH')
+              source = root / 'source'
+              source.mkdir()
+              gitdir = root / 'source.git'
+              auth = base64.b64encode(('x-access-token:' + token).encode()).decode()
+              git_env = cleanenv({'GIT_CONFIG_COUNT': '3',
+                                 'GIT_CONFIG_KEY_0': 'http.https://github.com/.extraheader',
+                                 'GIT_CONFIG_VALUE_0': 'AUTHORIZATION: basic ' + auth,
+                                 'GIT_CONFIG_KEY_1': 'http.followRedirects', 'GIT_CONFIG_VALUE_1': 'false',
+                                 'GIT_CONFIG_KEY_2': 'protocol.version', 'GIT_CONFIG_VALUE_2': '2'})
+              run('git-init', ['git', 'init', '--bare', str(gitdir)], env=git_env)
+              git = ['git', '--git-dir=' + str(gitdir)]
+              for key, value in [('remote.origin.url', 'https://github.com/' + REPO + '.git'),
+                                 ('remote.origin.promisor', 'true'), ('remote.origin.partialclonefilter', 'blob:none'),
+                                 ('gc.auto', '0'), ('maintenance.auto', 'false')]:
+                  run('git-config-' + key.replace('.', '-'), git + ['config', key, value], env=git_env)
+              report['counts']['gitMetadataFetches'] += 1
+              run('git-metadata', git + ['fetch', '--no-tags', '--depth=1', '--filter=blob:none',
+                    '--no-recurse-submodules', '--no-auto-maintenance', 'origin', SOURCE], env=git_env)
+
+              def census(allowed):
+                  # Enumerate every stored object, including unreachable/delta-base objects; never walk missing objects.
+                  check_env = dict(git_env, GIT_NO_LAZY_FETCH='1')
+                  data = subprocess.run(git + ['cat-file', '--batch-all-objects', '--batch-check=%(objectname) %(objecttype) %(objectsize)'],
+                                        env=check_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+                  require(data.returncode == 0, 'GIT_OBJECT_AUDIT_FAILED')
+                  blobs = set()
+                  for line in data.stdout.decode('ascii').splitlines():
+                      oid, kind, size = line.split()
+                      require(kind in ('commit', 'tree', 'blob'), 'UNEXPECTED_GIT_OBJECT_TYPE')
+                      if kind == 'blob':
+                          blobs.add(oid)
+                  require(blobs == allowed, 'UNEXPECTED_OR_MISSING_GIT_BLOB')
+                  return len(blobs)
+
+              census(set())
+              commit = subprocess.run(git + ['cat-file', 'commit', SOURCE], env=dict(git_env, GIT_NO_LAZY_FETCH='1'),
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+              require(commit.returncode == 0, 'PINNED_COMMIT_MISSING')
+              require(re.findall(rb'^parent ([0-9a-f]{40})$', commit.stdout, re.M) == [PARENT.encode()], 'SOURCE_PARENT_MISMATCH')
+              tree = subprocess.run(git + ['ls-tree', '-rz', SOURCE], env=dict(git_env, GIT_NO_LAZY_FETCH='1'),
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+              require(tree.returncode == 0, 'SOURCE_TREE_UNAVAILABLE')
+              tree_map = {}
+              for record in tree.stdout.split(b'\0'):
+                  if record:
+                      meta, name = record.split(b'\t', 1)
+                      tree_map[name.decode('utf-8')] = meta.decode('ascii').split()
+              require(len(tree_map) == 1672, 'SOURCE_TREE_COUNT_MISMATCH')
+              requested, blobs = set(), {}
+              for item in entries:
+                  name = item['path']
+                  parts = pathlib.PurePosixPath(name).parts
+                  require(parts and not name.startswith('/') and '\\' not in name and not any(p in ('.', '..') for p in parts),
+                          'INPUT_PATH_REJECTED')
+                  require(item['type'] == 'regular-file' and item['gitMode'] == '100644', 'INPUT_TYPE_REJECTED')
+                  require(tree_map.get(name) == ['100644', 'blob', item['gitBlobSha1']], 'INPUT_TREE_MISMATCH')
+                  oid = item['gitBlobSha1']
+                  if oid not in blobs:
+                      require(re.fullmatch('[0-9a-f]{40}', oid), 'BLOB_ID_INVALID')
+                      report['counts']['gitBlobRequests'] += 1
+                      # Standard Git lazy fetch for one explicitly approved blob. No checkout, archive, or fallback.
+                      data = subprocess.run(git + ['cat-file', 'blob', oid], env=git_env,
+                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, timeout=120)
+                      require(data.returncode == 0, 'ALLOWLISTED_BLOB_FETCH_FAILED')
+                      requested.add(oid)
+                      census(requested)
+                      require(hashlib.sha1(b'blob ' + str(len(data.stdout)).encode() + b'\0' + data.stdout).hexdigest() == oid,
+                              'BLOB_GIT_ID_MISMATCH')
+                      blobs[oid] = data.stdout
+                  raw = blobs[oid]
+                  require(len(raw) == item['bytes'] and digest(raw) == item['sha256'], 'RAW_BLOB_HASH_MISMATCH')
+                  value = raw
+                  if 'materialization' in item:
+                      require(name == 'package-lock.json' and item['materialization'] == {
+                          'transform': 'lf-to-crlf', 'bytes': 444941, 'sha256': LOCK_SHA}, 'TRANSFORM_NOT_ALLOWLISTED')
+                      require(b'\r' not in raw and len(raw) == 433393 and digest(raw) == LOCK_RAW_SHA, 'LOCK_RAW_PIN_MISMATCH')
+                      value = raw.replace(b'\n', b'\r\n')
+                      require(value.replace(b'\r\n', b'\n') == raw and len(value) == 444941 and digest(value) == LOCK_SHA,
+                              'LOCK_AUTHORIZED_REPRESENTATION_MISMATCH')
+                  destination = source.joinpath(*parts)
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  with destination.open('xb') as stream:
+                      stream.write(value)
+                  destination.chmod(0o644)
+                  diskcheck()
+              require(census(requested) == 343 and sum(e['bytes'] for e in entries) == 3949993, 'FINAL_BLOB_AUDIT_MISMATCH')
+              require(sum(p.stat().st_size for p in source.rglob('*') if p.is_file()) == 3961541, 'MATERIALIZED_BYTES_MISMATCH')
+              report['checks']['source'] = {'paths': 344, 'storedBlobs': 343, 'rawBytes': 3949993,
+                  'materializedBytes': 3961541, 'rawLockSha256': LOCK_RAW_SHA, 'materializedLockSha256': LOCK_SHA,
+                  'extraBlobDetection': 'PASS; audit detects excess transfer after receipt, not prevention'}
+              # No credential persisted in .git; discard source auth before executing downloaded dependencies.
+              git_env.clear()
+              auth = token = None
+              blobs.clear()
+              event('EXACT_SOURCE_INPUTS_VERIFIED')
+              (root / 'inputs.json').write_bytes(raw_manifest)
+              report['status'] = 'SOURCE_PREPARED'
+              state = {'schemaVersion': 1, 'report': report, 'events': events, 'started': started,
+                       'sdk': str(sdk), 'jdks': {key: str(value) for key, value in jdks.items()},
+                       'mountBaselines': [[device, str(path), free] for device, (path, free) in mount_baselines.items()]}
+              (root / 'prepared-state.json').write_text(json.dumps(state), encoding='utf-8')
+              with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+                  output.write('source_ready=true\n')
+
+          def build():
+              global root, public, report, events, started, mount_baselines
+              # The prior shell/Python processes have exited. No source token enters this step.
+              require(not any(os.environ.get(name) for name in ['TASK028_SOURCE_TOKEN', 'GITHUB_TOKEN', 'GH_TOKEN',
+                          'ACTIONS_RUNTIME_TOKEN', 'ACTIONS_ID_TOKEN_REQUEST_TOKEN']), 'BUILD_STEP_CREDENTIAL_ENV_REJECTED')
+              verify_network_policy()
+              root = pathlib.Path(os.environ['RUNNER_TEMP']).resolve() / 'task028'
+              public = root / 'public'
+              state = json.loads((root / 'prepared-state.json').read_text())
+              require(state['schemaVersion'] == 1 and state['report']['status'] == 'SOURCE_PREPARED', 'PREPARED_STATE_REJECTED')
+              report, events, started = state['report'], state['events'], state['started']
+              mount_baselines = {device: (pathlib.Path(path), free) for device, path, free in state['mountBaselines']}
+              sdk = pathlib.Path(state['sdk'])
+              sdkmanager = sdk / 'cmdline-tools/latest/bin/sdkmanager'
+              jdks = {key: pathlib.Path(value) for key, value in state['jdks'].items()}
+              require(sdk == pathlib.Path(os.environ['ANDROID_HOME']).resolve(), 'SDK_PATH_CHANGED')
+              require(all(path == pathlib.Path(os.environ['JAVA_HOME_' + major + '_X64']).resolve()
+                          for major, path in jdks.items()), 'JDK_PATH_CHANGED')
+              source = root / 'source'
+              raw_manifest = (root / 'inputs.json').read_bytes()
+              require(digest(raw_manifest) == INPUTS_SHA, 'PREPARED_MANIFEST_CHANGED')
+              entries = json.loads(raw_manifest)['files']
+              npm = shutil.which('npm')
+              require(npm is not None, 'NPM_MISSING_IN_BUILD_STEP')
+              diskcheck()
+
+              child_env = cleanenv({'JAVA_HOME': str(jdks['21']), 'ANDROID_HOME': str(sdk), 'ANDROID_SDK_ROOT': str(sdk),
+                                    'PATH': str(jdks['21'] / 'bin') + os.pathsep + os.environ['PATH'],
+                                    'TASK028_ROOT': str(root), 'TASK028_SOURCE': str(source)})
+              lock_path = source / 'package-lock.json'
+              lock = json.loads(lock_path.read_bytes())
+              require(filehash(lock_path) == LOCK_SHA, 'LOCK_BEFORE_NPM_MISMATCH')
+              urls = set()
+              for name, package in lock['packages'].items():
+                  if not name:
+                      continue
+                  url = urllib.parse.urlparse(package.get('resolved', ''))
+                  require(url.scheme == 'https' and url.hostname == 'registry.npmjs.org' and not url.username
+                          and not url.password and url.port is None and not url.query and not url.fragment, 'NPM_ORIGIN_REJECTED')
+                  require(re.fullmatch(r'sha512-[A-Za-z0-9+/]+={0,2}', package.get('integrity', '')), 'NPM_INTEGRITY_REJECTED')
+                  urls.add(package['resolved'])
+              require(len(urls) == 765, 'NPM_URL_COUNT_MISMATCH')
+              report['counts']['npmCiInvocations'] += 1
+              run('npm-ci', [npm, 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], env=child_env, cwd=source)
+              require(filehash(lock_path) == LOCK_SHA and lock_path.stat().st_size == 444941, 'LOCK_AFTER_NPM_MISMATCH')
+              event('NPM_FROZEN_INPUTS_VERIFIED')
+
+              gradle_zip = get('https://services.gradle.org/distributions/gradle-9.3.1-bin.zip',
+                  hosts={'services.gradle.org', 'downloads.gradle.org', 'github.com', 'release-assets.githubusercontent.com'},
+                  limit=150 * 1024 * 1024, label='gradle-distribution')
+              require(digest(gradle_zip) == GRADLE_SHA, 'GRADLE_DISTRIBUTION_HASH_MISMATCH')
+              zip_path = root / 'tools/gradle-9.3.1-bin.zip'
+              zip_path.write_bytes(gradle_zip)
+              gradle_zip = None
+              with zipfile.ZipFile(zip_path) as archive:
+                  for entry in archive.infolist():
+                      parts = pathlib.PurePosixPath(entry.filename).parts
+                      require(parts and parts[0] == 'gradle-9.3.1' and '..' not in parts and not entry.filename.startswith('/'),
+                              'GRADLE_ZIP_PATH_REJECTED')
+                      require(not stat.S_ISLNK(entry.external_attr >> 16), 'GRADLE_ZIP_LINK_REJECTED')
+                  archive.extractall(root / 'tools')
+              launcher = root / 'tools/gradle-9.3.1/bin/gradle'
+              require(launcher.is_file(), 'VERIFIED_GRADLE_LAUNCHER_MISSING')
+              launcher.chmod(0o755)
+              diskcheck()
+
+              needed = []
+              for package, relative, version in [('ndk;27.1.12297006', 'ndk/27.1.12297006', '27.1.12297006'),
+                                                  ('cmake;3.22.1', 'cmake/3.22.1', '3.22.1')]:
+                  props = sdk / relative / 'source.properties'
+                  if not props.is_file():
+                      needed.append(package)
+                  else:
+                      require(re.search(r'^Pkg.Revision\s*=\s*' + re.escape(version) + r'\s*$', props.read_text(), re.M),
+                              'NDK_CMAKE_VERSION_DRIFT')
+              if needed:
+                  # Exact package install only; never blanket sdkmanager --licenses or platform/JDK/Node installs.
+                  report['counts']['sdkInstallInvocations'] += 1
+                  sdk_out = root / 'logs/sdk-install.stdout'
+                  sdk_err = root / 'logs/sdk-install.stderr'
+                  with sdk_out.open('xb') as out, sdk_err.open('xb') as err:
+                      p = subprocess.Popen([str(sdkmanager), '--sdk_root=' + str(sdk)] + needed,
+                          env=child_env, stdin=subprocess.PIPE, stdout=out, stderr=err, start_new_session=True)
+                      try:
+                          p.stdin.write(b'y\n' * 20)
+                          p.stdin.close()
+                          while p.poll() is None:
+                              diskcheck()
+                              require(sdk_out.stat().st_size + sdk_err.stat().st_size < 8 * 1024 * 1024, 'SDK_LOG_LIMIT')
+                              time.sleep(1)
+                      except BaseException:
+                          os.killpg(p.pid, signal.SIGTERM)
+                          p.wait(timeout=5)
+                          raise
+                  report['commands'].append({'label': 'sdk-install', 'exit': p.returncode,
+                                             'stdoutSha256': filehash(sdk_out), 'stderrSha256': filehash(sdk_err)})
+                  require(p.returncode == 0, 'SDK_EXACT_PACKAGE_INSTALL_FAILED')
+              for relative, version in [('ndk/27.1.12297006', '27.1.12297006'), ('cmake/3.22.1', '3.22.1')]:
+                  props = sdk / relative / 'source.properties'
+                  require(props.is_file() and re.search(r'^Pkg.Revision\s*=\s*' + re.escape(version) + r'\s*$', props.read_text(), re.M),
+                          'NDK_CMAKE_POSTINSTALL_MISMATCH')
+                  metadata = sdk / relative / 'package.xml'
+                  require(metadata.is_file(), 'SDK_PACKAGE_METADATA_MISSING')
+                  report.setdefault('sdkPackages', []).append({'package': relative, 'version': version,
+                      'sourcePropertiesSha256': filehash(props), 'packageXmlSha256': filehash(metadata),
+                      'verification': 'Official sdkmanager install validates repository archive checksums; metadata recorded, no independent pre-pinned archive SHA256'})
+              require((sdk / 'ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/clang').is_file(), 'NDK_CLANG_MISSING')
+              cmake = sdk / 'cmake/3.22.1/bin/cmake'
+              require(cmake.is_file(), 'CMAKE_BINARY_MISSING')
+              require(run('cmake-version', [str(cmake), '--version'], env=child_env).decode().splitlines()[0] == 'cmake version 3.22.1',
+                      'CMAKE_RUNTIME_VERSION_DRIFT')
+              event('PUBLIC_TOOLS_VERIFIED')
+
+              guard = root / 'task028-guard.gradle'
+              guard.write_text(r'''
+          import groovy.json.JsonOutput
+          import java.security.MessageDigest
+          def taskRoot = new File(System.getenv('TASK028_ROOT')).canonicalFile
+          def sourceRoot = new File(System.getenv('TASK028_SOURCE')).canonicalFile
+          def allowedHosts = ['dl.google.com','maven.google.com','repo.maven.apache.org','repo1.maven.org',
+                              'plugins.gradle.org','plugins-artifacts.gradle.org','www.jitpack.io','jitpack.io'] as Set
+          def checkRepository = { repository ->
+              if (!repository.hasProperty('url')) throw new GradleException('TASK028_UNKNOWN_REPOSITORY')
+              def uri = repository.url
+              if (uri.scheme == 'file') {
+                  def path = new File(uri).canonicalFile.toPath()
+                  if (!path.startsWith(new File(sourceRoot,'node_modules').canonicalFile.toPath()))
+                      throw new GradleException('TASK028_LOCAL_REPOSITORY_REJECTED')
+              } else if (uri.scheme != 'https' || !allowedHosts.contains(uri.host) || uri.userInfo || !(uri.port in [-1,443])) {
+          """
+          with driver.open('ab') as stream:
+              stream.write(chunk.encode('utf-8'))
+          driver.chmod(0o600)
+      - name: Assemble reviewed Python driver 3 of 3
+        shell: python3 {0}
+        run: |
+          import hashlib, os, pathlib
+          driver = pathlib.Path(os.environ['RUNNER_TEMP']).resolve() / 'task028-driver.py'
+          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != '415d5cc564620336f7c6e8f8369870241a98425c3af9717026cc09e21112aeb7':
+              raise SystemExit('DRIVER_PREFIX_MISMATCH')
+          chunk = r"""        throw new GradleException('TASK028_REPOSITORY_REJECTED')
+              }
+          }
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories.all(checkRepository)
+              settings.dependencyResolutionManagement.repositories.all(checkRepository)
+          }
+          gradle.beforeProject { project ->
+              project.repositories.all(checkRepository)
+              project.buildscript.repositories.all(checkRepository)
+          }
+          gradle.taskGraph.whenReady { graph ->
+              if (gradle.parent == null) {
+                  if (gradle.startParameter.taskNames != [':app:bundleDebug'])
+                      throw new GradleException('TASK028_SINGLE_DEBUG_REQUEST_REQUIRED')
+                  def app = gradle.rootProject.project(':app')
+                  def names = graph.allTasks.findAll { it.project == app }*.name
+                  if (!names.contains('bundleDebug') || names.any { it.toLowerCase().contains('release') } ||
+                      names.findAll { it.toLowerCase().contains('devlocal') }.any { it != 'preDevLocalBuild' })
+                      throw new GradleException('TASK028_TASK_GRAPH_REJECTED')
+                  def flags = ['veroryDevelopmentAccountAuth','veroryDevelopmentAccountCanary',
+                      'veroryInternalPlayAccountCanary','veroryInternalPlayAccountBilling',
+                      'veroryInternalPlayAccountAiVerification','veroryInternalPlayAccountVerificationClient',
+                      'veroryLocalLearningTransferPreview','veroryInternalPlayTransferWorkspace',
+                      'veroryLocalLearningMetadataPreview','veroryInternalPlayUnsignedPreview']
+                  if (flags.any { app.findProperty(it) != 'false' } || app.findProperty('veroryFirebaseConfigFile') ||
+                      app.findProperty('veroryInternalPlayVersionCode')) throw new GradleException('TASK028_FLAGS_REJECTED')
+                  def result = [requested:gradle.startParameter.taskNames, appTasks:names.sort(),
+                      flags:flags.collectEntries { [(it):app.findProperty(it)] }, bundletool:[]]
+                  // Read the classpath already resolved to load AGP; do not create/resolve a new configuration.
+                  def configuration = gradle.rootProject.buildscript.configurations.findByName('classpath')
+                  if (configuration == null || configuration.state.toString() != 'RESOLVED')
+                      throw new GradleException('TASK028_EXISTING_CLASSPATH_UNAVAILABLE')
+                  def visited = [] as Set
+                  def found = []
+                  def locate
+                  locate = { dependency ->
+                      def id = dependency.moduleGroup + ':' + dependency.moduleName + ':' + dependency.moduleVersion
+                      if (visited.add(id)) {
+                          if (dependency.moduleGroup == 'com.android.tools.build' && dependency.moduleName == 'bundletool') found.add(dependency)
+                          dependency.children.each { locate(it) }
+                      }
+                  }
+                  configuration.resolvedConfiguration.firstLevelModuleDependencies.each { locate(it) }
+                  if (found.size() != 1 || found[0].moduleVersion != '1.18.1')
+                      throw new GradleException('TASK028_BUNDLETOOL_VERSION_UNAVAILABLE')
+                  visited.clear()
+                  def collect
+                  collect = { dependency ->
+                      def id = dependency.moduleGroup + ':' + dependency.moduleName + ':' + dependency.moduleVersion
+                      if (visited.add(id)) {
+                          dependency.moduleArtifacts.each { artifact ->
+                              def file = artifact.file.canonicalFile
+                              if (!file.toPath().startsWith(new File(taskRoot,'gradle-home').toPath()) || !file.name.endsWith('.jar'))
+                                  throw new GradleException('TASK028_RUNTIME_ARTIFACT_REJECTED')
+                              result.bundletool.add([coordinate:id, path:file.absolutePath, bytes:file.length(),
+                                  sha256:MessageDigest.getInstance('SHA-256').digest(file.bytes).encodeHex().toString()])
+                          }
+                          dependency.children.each { collect(it) }
+                      }
+                  }
+                  collect(found[0])
+                  new File(taskRoot,'graph.json').text = JsonOutput.toJson(result)
+              }
+          }
+          ''', encoding='utf-8')
+              key = root / 'disposable-debug.jks'
+              require(not key.exists(), 'DEBUG_KEY_ALREADY_EXISTS')
+              report['counts']['debugKeyGenerations'] += 1
+              run('generate-debug-key', [str(jdks['21'] / 'bin/keytool'), '-genkeypair', '-keystore', str(key),
+                  '-storetype', 'JKS', '-storepass', 'android', '-keypass', 'android', '-alias', 'androiddebugkey',
+                  '-keyalg', 'RSA', '-keysize', '2048', '-sigalg', 'SHA256withRSA', '-validity', '365',
+                  '-dname', 'CN=Android Debug,O=Android,C=US'], env=child_env)
+              key.chmod(0o600)
+              flags = ['veroryDevelopmentAccountAuth','veroryDevelopmentAccountCanary',
+                       'veroryInternalPlayAccountCanary','veroryInternalPlayAccountBilling',
+                       'veroryInternalPlayAccountAiVerification','veroryInternalPlayAccountVerificationClient',
+                       'veroryLocalLearningTransferPreview','veroryInternalPlayTransferWorkspace',
+                       'veroryLocalLearningMetadataPreview','veroryInternalPlayUnsignedPreview']
+              command = [str(launcher), ':app:bundleDebug', '--no-daemon', '--no-configuration-cache',
+                  '--no-problems-report', '--max-workers=2', '--console=plain', '-I', str(guard),
+                  '-Duser.home=' + str(root / 'home'), '-Djava.io.tmpdir=' + str(root / 'tmp'),
+                  '-Porg.gradle.java.installations.auto-download=false', '-Porg.gradle.java.installations.auto-detect=false',
+                  '-Porg.gradle.java.installations.paths=' + str(jdks['17']) + ',' + str(jdks['21']),
+                  '-Pandroid.builder.sdkDownload=false', '-PreactNativeArchitectures=arm64-v8a',
+                  '-PhermesEnabled=true', '-PveroryDebugKeystoreFile=' + str(key)] + ['-P' + f + '=false' for f in flags]
+              require(report['counts']['gradleBundleDebugInvocations'] == 0, 'GRADLE_RETRY_FORBIDDEN')
+              report['counts']['gradleBundleDebugInvocations'] += 1
+              report['status'] = 'BUILD_STARTED'
+              run('gradle-bundle-debug', command, env=child_env, cwd=source / 'android', output_limit=32 * 1024 * 1024)
+              report['status'] = 'AAB_NOT_VERIFIED'
+              require(filehash(lock_path) == LOCK_SHA, 'LOCK_AFTER_BUILD_MISMATCH')
+              for item in entries:
+                  path = source / item['path']
+                  expected = item.get('materialization', item)
+                  require(path.is_file() and not path.is_symlink() and path.stat().st_size == expected['bytes']
+                          and filehash(path) == expected['sha256'], 'SOURCE_MUTATED_DURING_BUILD')
+              graph = json.loads((root / 'graph.json').read_text())
+              require(graph['requested'] == [':app:bundleDebug'] and all(v == 'false' for v in graph['flags'].values()),
+                      'GRAPH_EVIDENCE_REJECTED')
+              report['checks']['graph'] = {'appTasks': graph['appTasks'], 'flags': graph['flags']}
+              event('SINGLE_DEBUG_BUILD_COMPLETED')
+
+              aab = source / 'android/app/build/outputs/bundle/debug/app-debug.aab'
+              require(aab.is_file() and not aab.is_symlink() and 0 < aab.stat().st_size < 100 * 1024 * 1024, 'AAB_MISSING_OR_TOO_LARGE')
+              classpath, tools = [], []
+              seen = set()
+              for artifact in graph['bundletool']:
+                  path = pathlib.Path(artifact['path']).resolve()
+                  require(path.is_relative_to(root / 'gradle-home') and path.is_file() and path.suffix == '.jar', 'TOOL_PATH_REJECTED')
+                  require(path.stat().st_size == artifact['bytes'] and filehash(path) == artifact['sha256'], 'TOOL_HASH_CHANGED')
+                  require(artifact['coordinate'] not in seen, 'AMBIGUOUS_RUNTIME_COORDINATE')
+                  seen.add(artifact['coordinate'])
+                  classpath.append(str(path))
+                  tools.append({k: artifact[k] for k in ['coordinate', 'bytes', 'sha256']})
+                  if artifact['coordinate'] == 'com.android.tools.build:bundletool:1.18.1':
+                      require(artifact['sha256'] == BUNDLETOOL_SHA, 'BUNDLETOOL_KNOWN_HASH_MISMATCH')
+              require('com.android.tools.build:bundletool:1.18.1' in seen, 'BUNDLETOOL_MISSING')
+              decoded = run('bundletool-manifest', [str(jdks['21'] / 'bin/java'), '-cp', os.pathsep.join(classpath),
+                  'com.android.tools.build.bundletool.BundleToolMain', 'dump', 'manifest', '--bundle=' + str(aab), '--module=base'], env=child_env)
+              xml = ET.fromstring(decoded)
+              ns = '{http://schemas.android.com/apk/res/android}'
+              app = xml.find('application')
+              uses_sdk = xml.find('uses-sdk')
+              require(xml.get('package') == 'com.justspeak.app' and xml.get(ns + 'versionName') == '1.1.9'
+                      and xml.get(ns + 'versionCode') == '88' and app is not None and app.get(ns + 'debuggable') == 'true'
+                      and uses_sdk is not None and uses_sdk.get(ns + 'targetSdkVersion') == '36', 'AAB_MANIFEST_MISMATCH')
+              native = []
+              with zipfile.ZipFile(aab) as archive:
+                  names = archive.namelist()
+                  require(len(names) == len(set(names)), 'AAB_DUPLICATE_ENTRIES')
+                  require(archive.testzip() is None, 'AAB_ZIP_INTEGRITY_FAILED')
+                  require('base/assets/index.android.bundle' in names, 'JS_BUNDLE_MISSING')
+                  js = archive.read('base/assets/index.android.bundle')
+                  require(js[:8].hex() == 'c61fbc03c103191f', 'HERMES_MAGIC_MISMATCH')
+                  for name in names:
+                      if name.endswith('.so'):
+                          require(name.startswith('base/lib/arm64-v8a/'), 'NATIVE_ABI_MISMATCH')
+                          header = archive.read(name)[:64]
+                          require(header[:5] == b'\x7fELF\x02' and header[5] == 1
+                                  and int.from_bytes(header[18:20], 'little') == 183, 'NATIVE_ELF_MISMATCH')
+                          native.append(name)
+                  require(native and any('libhermes' in n for n in native), 'HERMES_NATIVE_LIBRARY_MISSING')
+              build_config = source / 'android/app/build/generated/source/buildConfig/debug/com/justspeak/app/BuildConfig.java'
+              require(build_config.is_file(), 'DEBUG_BUILD_CONFIG_MISSING')
+              text = build_config.read_text()
+              for flag in ['VERORY_OFFLINE_LEARNING_METADATA','VERORY_TRANSFER_WORKSPACE','VERORY_LOCAL_FAST_DEV',
+                           'VERORY_INTERNAL_PLAY_ACCOUNT_CANARY','VERORY_ACCOUNT_VERIFICATION_CLIENT',
+                           'VERORY_ACCOUNT_AI_VERIFICATION','VERORY_ACCOUNT_BILLING']:
+                  require(re.search(r'boolean\s+' + flag + r'\s*=\s*false\s*;', text), 'FEATURE_FLAG_NOT_OFF')
+              verified = run('jarsigner-verify', [str(jdks['21'] / 'bin/jarsigner'), '-verify', '-strict',
+                  '-keystore', str(key), '-storepass', 'android', str(aab), 'androiddebugkey'], env=child_env)
+              require('jar verified' in verified.decode('utf-8', errors='replace').lower(), 'JAR_SIGNATURE_NOT_VERIFIED')
+              exported = run('keytool-export-debug-cert', [str(jdks['21'] / 'bin/keytool'), '-exportcert',
+                  '-keystore', str(key), '-storepass', 'android', '-alias', 'androiddebugkey'], env=child_env)
+              certs = run('keytool-aab-cert', [str(jdks['21'] / 'bin/keytool'), '-printcert', '-rfc', '-jarfile', str(aab)], env=child_env)
+              certificates = re.findall(rb'-----BEGIN CERTIFICATE-----\s*(.*?)\s*-----END CERTIFICATE-----', certs, re.S)
+              require(len(certificates) == 1, 'AAB_SIGNER_COUNT_MISMATCH')
+              actual_cert = base64.b64decode(re.sub(rb'\s+', b'', certificates[0]), validate=True)
+              require(actual_cert == exported, 'AAB_DISPOSABLE_CERT_MISMATCH')
+              report['checks']['aab'] = {'sha256': filehash(aab), 'bytes': aab.stat().st_size,
+                  'package': 'com.justspeak.app', 'versionName': '1.1.9', 'versionCode': 88,
+                  'targetSdk': 36, 'debuggable': True, 'manifestSha256': digest(decoded),
+                  'hermesMagic': js[:8].hex(), 'jsBundleBytes': len(js), 'nativeLibraries': native,
+                  'certificateSha256': digest(exported), 'signingType': 'DISPOSABLE_DEBUG',
+                  'bundletoolRuntime': tools, 'allRequestedFeatureFlagsOff': True}
+              for name in ['npm-cache', 'gradle-home']:
+                  files = [p for p in (root / name).rglob('*') if p.is_file() and not p.is_symlink()]
+                  report.setdefault('localCacheEvidence', {})[name] = {'files': len(files), 'bytes': sum(p.stat().st_size for p in files),
+                      'meaning': 'Local cache footprint, not exact network download count or wire bytes'}
+              diskcheck()
+              shutil.copyfile(aab, public / 'debug.aab')
+              report['status'] = 'DEBUG_AAB_SMOKE_PASS'
+              event('DEBUG_AAB_SMOKE_PASS')
+
+          exit_code = 1
+          try:
+              require(MODE in ('prepare', 'build'), 'DRIVER_MODE_REJECTED')
+              if MODE == 'prepare':
+                  prepare()
+              else:
+                  build()
+              exit_code = 0
+          except Stop as error:
+              report['stopCode'] = str(error)
+              if report['status'] == 'BUILD_STARTED':
+                  report['status'] = 'BUILD_FAILED'
+              elif report['status'] != 'AAB_NOT_VERIFIED':
+                  report['status'] = 'BLOCKED_PRECHECK'
+              event('STOP_' + str(error))
+          except BaseException as error:
+              # Never serialize arbitrary exceptions: URL/credential/config values can appear in them.
+              report['stopCode'] = 'UNEXPECTED_' + type(error).__name__.upper()
+              report['status'] = 'AAB_NOT_VERIFIED' if report['counts']['gradleBundleDebugInvocations'] else 'BLOCKED_PRECHECK'
+              event('STOP_UNEXPECTED_ERROR')
+          finally:
+              os.environ.pop('TASK028_SOURCE_TOKEN', None)
+              report['elapsedSeconds'] = round(time.monotonic() - started, 2)
+              report['events'] = events
+              if public is not None and not (MODE == 'prepare' and exit_code == 0):
+                  (public / 'verification.json').write_text(json.dumps(report, ensure_ascii=True, indent=2) + '\n', encoding='utf-8')
+                  (public / 'sanitized.log').write_text('\n'.join(e['code'] for e in events) + '\n', encoding='utf-8')
+                  expected = {'verification.json', 'sanitized.log'} | ({'debug.aab'} if report['status'] == 'DEBUG_AAB_SMOKE_PASS' else set())
+                  files = list(public.iterdir())
+                  safe = ({p.name for p in files} == expected and all(p.is_file() and not p.is_symlink() for p in files)
+                          and sum(p.stat().st_size for p in files) <= 100 * 1024 * 1024 - 65536)
+                  if safe:
+                      with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+                          output.write('upload_ready=true\n')
+                  else:
+                      print('ARTIFACT_ALLOWLIST_REJECTED', flush=True)
+                      exit_code = 1
+              print('TASK028_RESULT=' + report['status'], flush=True)
+          sys.exit(exit_code)
+          """
+          with driver.open('ab') as stream:
+              stream.write(chunk.encode('utf-8'))
+          driver.chmod(0o600)
+          import ast
+          data = driver.read_bytes()
+          if hashlib.sha256(data).hexdigest() != '590349f3bcceeeb24cc444cdff609fd31aab91049f5c00953d5de9de3aa226b3':
+              raise SystemExit('DRIVER_DIGEST_MISMATCH')
+          ast.parse(data, filename=str(driver))
+      - name: Preflight and exact input transfer; credentials end with this step
+        id: source
+        shell: python3 {0}
+        env:
+          TASK028_SOURCE_TOKEN: ${{ github.token }}
+          TASK028_WORKFLOW_SHA: ${{ github.workflow_sha }}
+          TASK028_WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          import hashlib, os, pathlib, runpy, sys
+          driver = pathlib.Path(os.environ['RUNNER_TEMP']).resolve() / 'task028-driver.py'
+          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != '590349f3bcceeeb24cc444cdff609fd31aab91049f5c00953d5de9de3aa226b3':
+              raise SystemExit('DRIVER_DIGEST_MISMATCH')
+          sys.argv = [str(driver), 'prepare']
+          runpy.run_path(str(driver), run_name='__main__')
+      - name: One Debug build and AAB verification without source credentials
+        id: trial
+        if: ${{ steps.source.outputs.source_ready == 'true' }}
+        shell: python3 {0}
+        run: |
+          import hashlib, os, pathlib, runpy, sys
+          driver = pathlib.Path(os.environ['RUNNER_TEMP']).resolve() / 'task028-driver.py'
+          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != '590349f3bcceeeb24cc444cdff609fd31aab91049f5c00953d5de9de3aa226b3':
+              raise SystemExit('DRIVER_DIGEST_MISMATCH')
+          sys.argv = [str(driver), 'build']
+          runpy.run_path(str(driver), run_name='__main__')
+      - name: Upload one reviewed private artifact for one day
+        if: ${{ always() && (steps.source.outputs.upload_ready == 'true' || steps.trial.outputs.upload_ready == 'true') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: task028-debug-aab-evidence
+          path: |
+            ${{ runner.temp }}/task028/public/verification.json
+            ${{ runner.temp }}/task028/public/sanitized.log
+            ${{ runner.temp }}/task028/public/debug.aab
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+          include-hidden-files: false
+          overwrite: false
