@@ -1,7 +1,7 @@
 # TASK-028 — 단일 수동 Linux CI Debug AAB 실측 (사용자 조건부 승인)
 
 작성/승인: ChatGPT / 2026-11-02 KST.
-상태: **REWORK — 사용자 표준 HTTPS egress 위험 승인 완료; 선행 GO 검증 후 기존 CI 단발 진행 가능**.
+상태: **REWORK — R1 CMake 버전 가드 false-negative 확인; CI1회 소진, R2 추가 승인 대기**.
 권장 모델·추론: **GPT-6 Astra / Ultra** (CI 공급망·GitHub Actions 권한·과금 위험 및 source 전송 경계).
 저장소/협업 브랜치: guinevere-dk/just-speak / codex/isolated-learning-transfer.
 GitHub Actions 기본 브랜치: p1-ai-quality-spike (workflow 등록에만 승인, 일반 앱 변경/merge 금지).
@@ -99,3 +99,33 @@ TASK-026 Windows native 4차 시험/C:\b ACL·기존 앱/Gradle cache 복사·�
 7. 기존 TASK-028 RESULT의 READY 전 사전조건/이번 redirect BLOCKED 이력은 보존하고, **추가 승인 이후** 결과를 새 섹션으로 이어 쓴다. 원격 기본 브랜치 workflow commit, 최종 YAML/INPUTS SHA 및 action SHA, 위험 수용과 미구현 egress 통제, 실제 billing 재측정, dispatch 횟수/job URL/Gradle/Debug key/artifact SHA/미검증, 실행 여부 STOP 이유를 기록. coordination/CURRENT를 TASK-028 REVIEW로 분리 commit, 일반 push/remote SHA 확인 후 중단. TASK-029 자동 발행 금지.
 
 **불변:** TASK-026 BLOCKED/HOLD, SIGNED_PLAY_AAB=false, PLAY_UPLOAD=false, PRODUCTION_GO=false, NO_GO_SIGNING_WRAPPER, BLOCKED_RELEASE_PATH. 이 승인으로 실서명·Play Console 업로드·Firebase/Render/실계정·결제·운영·기기·로컬 ACL 및 이전 산출물 삭제 권한 확대 없음.
+
+## ChatGPT 재검토 — 2026-11-02 KST / R1 CMake false-negative · 추가 CI 승인 전 HOLD
+
+**TASK-028 REWORK.** 기존 원격 REVIEW 8ab0df22c396d799de0732c915a55a43fdd56a61, 등록 f09490205aeaff90438b8f08040acb50096432f7, 기록4053e5e87a10a01a469230b61cfdaf0f95f543ca. 실제 Actions run 41445402317(ubuntu-24.04, run_number1, run_attempt1) 실패. CI 실행 승인은 1/1회 소진. Gradle 호출0, Debug key0, AAB0. TASK-026 BLOCKED/HOLD 유지.
+
+### 기존 증거만으로 확인한 직접 원인 (추가 CI 실행 없음)
+
+- R1 CI에서 Android sdkmanager의 cmake;3.22.1 설치가 exit0였고 source.properties Pkg.Revision=3.22.1 및 package.xml이 존재함. SDK/cmake/3.22.1/bin/cmake --version의 실제 exit0이었으나 Python이 **첫 줄 문자열 정확히 'cmake version 3.22.1'**만 허용해 CMAKE_RUNTIME_VERSION_DRIFT로 STOP.
+- 독립 공개 Linux Android SDK 3.22.1의 CMake 출력 사례를 기초로 아래 **전체 UTF-8 stdout 100바이트** 후보를 재구성하고 R1 기록 SHA256 **90cd757f403ff8f205a0b6a5c35cb226381cfdf7aedd87b2ca34df02bb51ef99**와 계산한 해시가 정확히 일치함. 재구성 결과이지 runner가 원문을 artifact에 남겼다고 주장하지 않는다. SHA 충돌 가능성은 무시할 수 있을 만큼 낮으나 추가 실행의 정상 동작을 보장하지 않는다.
+```text
+cmake version 3.22.1-g37088a8
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+```
+- 전체 stdout bytes는 정확히 첫 줄+LF, 빈줄+LF, 두 번째 문장+LF. 출력 첫 줄의 Google revision suffix '-g37088a8'가 엄격한 equality 비교의 확정적 mismatch. SDK 설치 실패나 CMake 패치 버전3.22.2 등의 drift는 이번 근거로 관측되지 않음.
+- R1에서 고정 소스344경로/343Git blob·npm ci exit0·공식 Gradle 9.3.1 ZIP checksum·NDK/CMake 공식 sdkmanager 설치가 이 검사 이전 단계까지 통과. 실제 Java/Gradle plugin deps graph, Hermes, AAB 검증은 시작하지 않았으므로 PASS 아님.
+- 이미 등록된 기본 브랜치 workflow의 if 조건은 `github.run_number == 1 && github.run_attempt == 1`이고 `TASK028_REVIEWED_BASE_SHA`가 최초 등록 부모 bbe6075...에 고정되어 있음. 같은 run의 재실행은 승인 밖이며 코드 수정을 하더라도 조건상 실행 불가. R2에는 신규 승인·정확한 run_number2 및 등록 부모 검증이 필요.
+
+### 이번 REWORK에 허용하는 작업: 수술적 수정 초안·정적 검증만
+
+1. 모델 권장 **GPT-6.1 Sol / High**(좁은 CMake 가드·단위 테스트), 실제 기본 브랜치·CI 보안 검토에는 **GPT-6 Astra / Ultra**. 최신 git clean/fetch/ff-only, AGENTS/PROTOCOL/CURRENT/TASK-028/3개 승인서 및 R1 RESULT/EVIDENCE/workflow를 읽어 실측 해시를 확인.
+2. R1에서 **관측 증거로 핀한 전체 CMake stdout SHA256 90cd757...**와 정확한 'cmake version 3.22.1-g37088a8'를 허용하고, 변조/다른 minor·patch/유효하지 않은 경로·명령 exit!=0/metadata revision mismatch는 차단하는 좁은 Python version check의 **별도 ignored draft**만 구현. 예: expected SHA256 전체 검증 및 metadata Pkg.Revision 확인. 단순 startswith('cmake version 3.22.1')처럼 3.22.10까지 PASS하는 완화 금지. CMake 실물 설치 바이너리/SDK 변경·재설치 금지.
+3. 검증용 **정적 Python 테스트만**: 재구성 정상 바이트 PASS, version3.22.2·3.22.10·다른 suffix/추가 출력·stderr/exit1/metadata 차이 FAIL, R1의 stdout SHA와 test fixture SHA 일치. 기존 workflow의 token/HTTPS/비밀·디스크/비용·Gradle guard/입력 allowlist/lock·network risk consent 보존. 분석 결과와 필요한 최소 YAML diff·새 registration parent sha/run_number2 계획을 보고한다.
+4. **아직 사용자가 두 번째 CI 실행이나 등록 workflow 수정의 구체적 R2 범위를 승인하지 않았다.** 기본 브랜치 p1-ai-quality-spike의 기존 workflow/input 파일 수정0, 새로운 dispatch0, 설치/download/Gradle/Debug key0, 기존 artifact 삭제0. R1 artifact/log·보존 증거 유지. CURRENT를 REWORK / R2_OWNER_APPROVAL_REQUIRED로 기록하되 Codex는 추가 실행 없이 보고.
+5. 다음 명시 승인 이후에만 (a) **기본 브랜치의 기존 workflow 한 파일에 한정** 버전 guard+run_number == 2·run_attempt == 1 + **새로운 독립 billing evidence SHA/현재 직전 확인**+검토된 parent pin 수정, 변경 diff 해시/전체 보안 검증 (b) 표준 ubuntu-24.04 **추가 수동 job 최대1회/60min**, Gradle :app:bundleDebug 최대1회, disposable Debug key1개, 기존 source/INPUTS pin, 네트워크 위험 수용 재확인, 공개 의존성 취득 및 정제 artifact100MiB/1일. 실패·조건 미달 시 STOP, 세 번째 CI·rerun 금지.
+6. 보고서 R1 이전 이력은 보존하며 CMake SHA 역검증 원인·정적 테스트·미해결·새 승인 필요 사항을 TASK-028 RESULT/CURRENT REVIEW로 기록하고 원격 확인 후 중단. TASK-029 미시작.
+
+**추가 owner 승인 요청:** 기존 등록 workflow 파일의 좁은 버전 가드·R2 run_number/새 billing pin만 수정하고, 추가 청구$0·기존 network residual risk·비밀/소스 경계 전부 유지한 Ubuntu24.04 단일 CI 추가1회(60분 이내)를 승인하는가? 승인 전에는 기존 기본 브랜치/CI를 변경하지 않는다.
+
+**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**
