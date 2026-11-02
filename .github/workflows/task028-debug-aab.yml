@@ -20,14 +20,14 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       github.repository == 'guinevere-dk/just-speak' &&
       github.ref == 'refs/heads/p1-ai-quality-spike' &&
-      github.run_attempt == 1 && github.run_number == 1
+      github.run_attempt == 1 && github.run_number == 2
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       TASK028_BILLING_GATE: ACCOUNT_EVIDENCE_VERIFIED
-      TASK028_BILLING_EVIDENCE_SHA256: '622b2856174ac8aba400bd4df51dc0cb88c5c9ad4880ccfa09241e1d194daa60'
-      TASK028_BILLING_CHECKED_UTC: '2026-11-02T12:23:15Z'
-      TASK028_REVIEWED_BASE_SHA: 'bbe6075cb5134ac173442c5f17fcd02e749ccae5'
+      TASK028_BILLING_EVIDENCE_SHA256: 'c5491bd3ce6b9940a90bd8ce56971ca34fe8c4590a69845b5bf71e061f5976da'
+      TASK028_BILLING_CHECKED_UTC: '2026-11-02T22:25:21Z'
+      TASK028_REVIEWED_BASE_SHA: 'f09490205aeaff90438b8f08040acb50096432f7'
     steps:
       - name: Assemble reviewed Python driver 1 of 3
         shell: python3 {0}
@@ -242,7 +242,7 @@ jobs:
               require(os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch', 'EVENT_REJECTED')
               require(os.environ.get('GITHUB_REPOSITORY') == REPO, 'REPOSITORY_REJECTED')
               require(os.environ.get('GITHUB_REF') == 'refs/heads/' + BRANCH, 'BRANCH_REJECTED')
-              require(os.environ.get('GITHUB_RUN_ATTEMPT') == '1' and os.environ.get('GITHUB_RUN_NUMBER') == '1',
+              require(os.environ.get('GITHUB_RUN_ATTEMPT') == '1' and os.environ.get('GITHUB_RUN_NUMBER') == '2',
                       'SINGLE_RUN_LIMIT')
               require(os.environ.get('TASK028_WORKFLOW_REF') == REPO + '/.github/workflows/task028-debug-aab.yml@refs/heads/' + BRANCH,
                       'WORKFLOW_REF_REJECTED')
@@ -335,7 +335,7 @@ jobs:
         run: |
           import hashlib, os, pathlib
           driver = pathlib.Path(os.environ['RUNNER_TEMP']).resolve() / 'task028-driver.py'
-          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != 'bc6e032e29ead02cdab7253491fe9e166b2ec88cdd0c848ff3d86af07bec56be':
+          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != '0a9414989e64099fcbcfd90f63e589b9c22fe36fce42de2986bdfa82821a6ee3':
               raise SystemExit('DRIVER_PREFIX_MISMATCH')
           chunk = r"""    manifest_url = 'https://api.github.com/repos/' + REPO + '/contents/' + INPUTS + '?ref=' + workflow_sha
               report['counts']['manifestFetches'] += 1
@@ -565,8 +565,13 @@ jobs:
               require((sdk / 'ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/clang').is_file(), 'NDK_CLANG_MISSING')
               cmake = sdk / 'cmake/3.22.1/bin/cmake'
               require(cmake.is_file(), 'CMAKE_BINARY_MISSING')
-              require(run('cmake-version', [str(cmake), '--version'], env=child_env).decode().splitlines()[0] == 'cmake version 3.22.1',
+              require(not cmake.is_symlink() and cmake.resolve() == sdk.resolve() / 'cmake/3.22.1/bin/cmake',
+                      'CMAKE_PATH_DRIFT')
+              cmake_stdout = run('cmake-version', [str(cmake), '--version'], env=child_env)
+              require(digest(cmake_stdout) == '90cd757f403ff8f205a0b6a5c35cb226381cfdf7aedd87b2ca34df02bb51ef99'
+                      and cmake_stdout.split(b'\n', 1)[0] == b'cmake version 3.22.1-g37088a8',
                       'CMAKE_RUNTIME_VERSION_DRIFT')
+              require((root / 'logs/cmake-version.stderr').read_bytes() == b'', 'CMAKE_STDERR_UNEXPECTED')
               event('PUBLIC_TOOLS_VERIFIED')
 
               guard = root / 'task028-guard.gradle'
@@ -594,7 +599,7 @@ jobs:
         run: |
           import hashlib, os, pathlib
           driver = pathlib.Path(os.environ['RUNNER_TEMP']).resolve() / 'task028-driver.py'
-          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != '415d5cc564620336f7c6e8f8369870241a98425c3af9717026cc09e21112aeb7':
+          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != '4a4bc3ad3ba95d7e3505ff26bb5f08038a8e89c1dd3af9157673071626db9c69':
               raise SystemExit('DRIVER_PREFIX_MISMATCH')
           chunk = r"""        throw new GradleException('TASK028_REPOSITORY_REJECTED')
               }
@@ -816,7 +821,7 @@ jobs:
           driver.chmod(0o600)
           import ast
           data = driver.read_bytes()
-          if hashlib.sha256(data).hexdigest() != '590349f3bcceeeb24cc444cdff609fd31aab91049f5c00953d5de9de3aa226b3':
+          if hashlib.sha256(data).hexdigest() != '4b88fc33c07ec379a1465a16635787e6279a1af470230881809eea10d7eefa98':
               raise SystemExit('DRIVER_DIGEST_MISMATCH')
           ast.parse(data, filename=str(driver))
       - name: Preflight and exact input transfer; credentials end with this step
@@ -829,7 +834,7 @@ jobs:
         run: |
           import hashlib, os, pathlib, runpy, sys
           driver = pathlib.Path(os.environ['RUNNER_TEMP']).resolve() / 'task028-driver.py'
-          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != '590349f3bcceeeb24cc444cdff609fd31aab91049f5c00953d5de9de3aa226b3':
+          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != '4b88fc33c07ec379a1465a16635787e6279a1af470230881809eea10d7eefa98':
               raise SystemExit('DRIVER_DIGEST_MISMATCH')
           sys.argv = [str(driver), 'prepare']
           runpy.run_path(str(driver), run_name='__main__')
@@ -840,7 +845,7 @@ jobs:
         run: |
           import hashlib, os, pathlib, runpy, sys
           driver = pathlib.Path(os.environ['RUNNER_TEMP']).resolve() / 'task028-driver.py'
-          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != '590349f3bcceeeb24cc444cdff609fd31aab91049f5c00953d5de9de3aa226b3':
+          if not driver.is_file() or driver.is_symlink() or hashlib.sha256(driver.read_bytes()).hexdigest() != '4b88fc33c07ec379a1465a16635787e6279a1af470230881809eea10d7eefa98':
               raise SystemExit('DRIVER_DIGEST_MISMATCH')
           sys.argv = [str(driver), 'build']
           runpy.run_path(str(driver), run_name='__main__')
