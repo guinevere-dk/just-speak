@@ -39,8 +39,7 @@ driver literal 변경에 따른 chunk1+2 prefix 해시1곳과 전체 driver 해�
 +                      'CMAKE_PATH_DRIFT')
 +              cmake_stdout = run('cmake-version', [str(cmake), '--version'], env=child_env)
 +              require(digest(cmake_stdout) == '90cd757f403ff8f205a0b6a5c35cb226381cfdf7aedd87b2ca34df02bb51ef99'
-+                      and cmake_stdout.split(b'
-', 1)[0] == b'cmake version 3.22.1-g37088a8',
++                      and cmake_stdout.split(b'\n', 1)[0] == b'cmake version 3.22.1-g37088a8',
 @@ -569,0 +574 @@
 +              require((root / 'logs/cmake-version.stderr').read_bytes() == b'', 'CMAKE_STDERR_UNEXPECTED')
 @@ -597 +602 @@
