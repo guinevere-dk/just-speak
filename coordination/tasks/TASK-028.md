@@ -1,7 +1,7 @@
 # TASK-028 — 단일 수동 Linux CI Debug AAB 실측 (사용자 조건부 승인)
 
 작성/승인: ChatGPT / 2026-11-02 KST.
-상태: **REWORK — 공개 다운로드 redirect/egress 보안 정책의 추가 사용자 승인 대기; 실행 금지**.
+상태: **REWORK — 사용자 표준 HTTPS egress 위험 승인 완료; 선행 GO 검증 후 기존 CI 단발 진행 가능**.
 권장 모델·추론: **GPT-6 Astra / Ultra** (CI 공급망·GitHub Actions 권한·과금 위험 및 source 전송 경계).
 저장소/협업 브랜치: guinevere-dk/just-speak / codex/isolated-learning-transfer.
 GitHub Actions 기본 브랜치: p1-ai-quality-spike (workflow 등록에만 승인, 일반 앱 변경/merge 금지).
@@ -83,3 +83,19 @@ TASK-026 Windows native 4차 시험/C:\b ACL·기존 앱/Gradle cache 복사·�
 **추가 사용자 승인 요청 문장:** '이번 TASK-028의 비밀 없는 단발 Debug CI에 한해, 고정된 공개 의존성 저장소에서 시작한 정상 HTTPS 다운로드의 최종 redirect 호스트를 강제 제한하지 못하는 위험과 일반 hosted runner의 잔여 외부 통신·private 앱 소스 노출 가능성을 이해하고 수용한다. 그 외의 사용자 승인 경계와 $0 초과 청구 금지는 유지한다.'
 
 **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**
+
+## ChatGPT 추가 승인 반영 — 2026-11-02 KST / 단발 표준 HTTPS egress 위험 수용
+
+**추가 사용자 승인 확보. TASK-028 REWORK 실행 재개 가능.** 기록은 coordination/reports/TASK-028-NETWORK-RISK-AUTHORIZATION.md. 사용자가 '승인한다'고 응답한 범위는 이번 비밀 없는 단발 CI의 HTTPS redirect 최종 호스트 강제 차단 불가 및 hosted runner의 잔여 외부 통신·private 앱 소스 일부 노출 가능성 수용에 한정된다. 바로 앞의 '추가 승인 대기'는 과거 검토 이력이다.
+
+### Codex 재개 지시 — 새로운 TASK 번호 금지
+
+1. 최신 CURRENT, TASK-028, [기존 TASK-028-AUTHORIZATION](../reports/TASK-028-AUTHORIZATION.md) 및 [추가 NETWORK-RISK-AUTHORIZATION](../reports/TASK-028-NETWORK-RISK-AUTHORIZATION.md), RESULT, IMPLEMENTATION/VALIDATION을 읽고 git clean/fetch/ff-only·기본 브랜치 remote HEAD·다른 수정 여부를 확인한다. 모델 **GPT-6 Astra / Ultra**. 기존 344 공개 경로/343 blob 및 YAML/INPUTS 초안은 digest를 기반으로 재사용하되, 구현 변경으로 새 digest가 생기면 정확히 기록한다. 전체 전수감사를 목적 없이 다시 하지 말 것.
+2. 이전 구현의 TRANSPORT_ENFORCEMENT_IMPLEMENTED=False 자체를 단순 True로 치환해 강제 egress 검사 PASS라고 하지 않는다. **정책을 명시적인 ONE_SHOT_STANDARD_HTTPS_EGRESS_RISK_ACCEPTED + NETWORK_EGRESS_ENFORCEMENT_NOT_IMPLEMENTED 두 개의 분리된 사실**로 표현하고, 공공 저장소 원천/HTTPS/lock SRI/공식 ZIP hash·고정 패키지·입력/토큰 분리 및 비밀 차단의 실제 검사 결과는 그대로 유지. npm/Gradle/sdkmanager redirects 또는 plugin code가 최종 모든 host로 통신하지 못하도록 만들었다고 주장 금지. 비승인 private registry, 다운그레이드 HTTP 의도적 사용, secrets 도입, 미검토 사이드로드/업로드는 STOP.
+3. 수정된 YAML·input 명세/driver는 실제 기본 브랜치 등록 전에 **정적 리뷰**: Python/Bash/YAML 파서, workflow_dispatch 단독/수동1회·≤60분, 고정 source SHA859b9c3e84fd6a8897b5c440f212b876206637fb, package-lock SHA5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997, 344 검토된 공개 경로, Git blob 최소 전송, action full commit pins, contents:read·비밀/Play guard, npm ci --ignore-scripts, Gradle Debug arm64, Debug key/1일 artifact만. 최종 등록·실행 전 $0 조건도 충족되어야 함. 새로운 source/policy drift는 STOP.
+4. 기존 TASK-028 사용자 승인 범위에서, 선행 안전검사가 모두 PASS하면 기본 브랜치 p1-ai-quality-spike에 **딱 .github/workflows/task028-debug-aab.yml**와 필요한 공개 coordination/reports/TASK-028-CI-INPUTS.json만 등록. 등록 직전/직후 기본 HEAD, GitHub Actions 설정·다른 자동 workflow/외부 서비스 배포 영향·YAML/전체 SHA 확인. GitHub default branch 전체 merge·앱 기능/lock/Gradle/Release 서명 코드 변경 금지. 등록이 안전하지 않거나 권한·자동 부작용 불확실하면 등록 전 STOP. 등록 후에도 필수 GO가 미해결이면 NO_DISPATCH.
+5. 실제 수동 CI **최대 한 번** dispatch 직전에 GitHub 계정 Free/Actions compute 포함 사용량·스토리지(공유 Packages 포함)와 Actions/Packages 초과 청구 차단을 새 시점의 읽기 전용 증거로 확인. 2026-11-02 읽기 전용 snapshot은 참고일 뿐 현재 GO 아님. 추가 청구 $0가 실질적으로 보장되지 않으면 NO_DISPATCH. 사전 GO: action pins·input blob 경계/manifest SHA·네트워크 위험 승인 상태·source SHA/lock·runner 종류·JDK/Node/SDK 제공/허용 다운로드·디스크 계획·비밀 분리. 미해결 항목은 자동 조건 완화하지 말 것.
+6. 조건 충족 시 승인된 ubuntu-24.04 표준 runner **workflow_dispatch 최대1회/1 job/60min**, :app:bundleDebug 최대1회, 자동 재실행/OS/runner fallback 금지. 소스·공개 종속성 다운로드/CI 토큰 사용은 최소화; private/실계정·Firebase/Play 키 제공 없음. Debug 인증서 새 생성1회만. Gradle 성공 시 AAB package/versionCode88/versionName1.1.9/debuggable/Hermes/arm64 native·Debug certificate·SHA와 크기 검증. 정보가 없으면 NOT_VERIFIED, Release/Play PASS 주장 금지. artifact Debug AAB/정제 log/json ≤100MiB, 보존1일·업로드 최대1회.
+7. 기존 TASK-028 RESULT의 READY 전 사전조건/이번 redirect BLOCKED 이력은 보존하고, **추가 승인 이후** 결과를 새 섹션으로 이어 쓴다. 원격 기본 브랜치 workflow commit, 최종 YAML/INPUTS SHA 및 action SHA, 위험 수용과 미구현 egress 통제, 실제 billing 재측정, dispatch 횟수/job URL/Gradle/Debug key/artifact SHA/미검증, 실행 여부 STOP 이유를 기록. coordination/CURRENT를 TASK-028 REVIEW로 분리 commit, 일반 push/remote SHA 확인 후 중단. TASK-029 자동 발행 금지.
+
+**불변:** TASK-026 BLOCKED/HOLD, SIGNED_PLAY_AAB=false, PLAY_UPLOAD=false, PRODUCTION_GO=false, NO_GO_SIGNING_WRAPPER, BLOCKED_RELEASE_PATH. 이 승인으로 실서명·Play Console 업로드·Firebase/Render/실계정·결제·운영·기기·로컬 ACL 및 이전 산출물 삭제 권한 확대 없음.
