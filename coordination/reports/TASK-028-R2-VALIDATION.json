@@ -1,0 +1,179 @@
+{
+  "task": "TASK-028",
+  "phase": "R2_STATIC",
+  "baseSha256": "d950726b6c493b53d7564baa4913eaa8f08b116612f940d77bb43b3a7e6c2714",
+  "reviewedCmakeSha256": "46bda29d4b78f4ef20c783c3372ea27bec27de22cbae483b315fb833de85bd23",
+  "billingEvidenceSha256": "c5491bd3ce6b9940a90bd8ce56971ca34fe8c4590a69845b5bf71e061f5976da",
+  "workflowSha256": "14bc9a1b18d14eb0db68c275d41a84af87aea18ae15c0b7f37719f78b624cbf1",
+  "workflowBytes": 58867,
+  "workflowGitBlobSha1": "bdb868615d963f3d3e3d3084561571c9bd1259e5",
+  "driverSha256": "4b88fc33c07ec379a1465a16635787e6279a1af470230881809eea10d7eefa98",
+  "driverBytes": 46262,
+  "prefixSha256": [
+    "0a9414989e64099fcbcfd90f63e589b9c22fe36fce42de2986bdfa82821a6ee3",
+    "4a4bc3ad3ba95d7e3505ff26bb5f08038a8e89c1dd3af9157673071626db9c69"
+  ],
+  "patchSha256": "8d760ecd93b369a2b7532fc1087b36ea107edd529d6c1d5b163760f1a0c08ba9",
+  "runStepLengths": [
+    16256,
+    16782,
+    14609,
+    422,
+    420
+  ],
+  "yamlAndFivePythonStepsAndDriverAst": "PASS",
+  "allowedDiffOnly": "PASS",
+  "runNumberGateCases": 5,
+  "runNumberGateFailures": 0,
+  "immutableInputs": "PASS",
+  "credentialAndPersonalPathPatternScan": "NO_MATCH",
+  "regression": {
+    "task": "TASK-028",
+    "scope": "OFFLINE_DRAFT_ONLY",
+    "passed": 21,
+    "failed": 0,
+    "positive": 1,
+    "negative": 20,
+    "stdoutBytes": 100,
+    "stdoutSha256": "90cd757f403ff8f205a0b6a5c35cb226381cfdf7aedd87b2ca34df02bb51ef99",
+    "runLengths": [
+      16256,
+      16782,
+      14609,
+      422,
+      420
+    ],
+    "nativeProcesses": 0,
+    "ciDispatches": 0,
+    "results": [
+      {
+        "case": "known_100_bytes",
+        "expected": "PASS",
+        "actual": "PASS",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "patch",
+        "expected": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "actual": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "prefix_trap",
+        "expected": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "actual": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "minor",
+        "expected": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "actual": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "other_suffix",
+        "expected": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "actual": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "plain_version",
+        "expected": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "actual": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "extra_output",
+        "expected": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "actual": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "missing_final_lf",
+        "expected": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "actual": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "crlf",
+        "expected": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "actual": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "corrupt_byte",
+        "expected": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "actual": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "invalid_utf8",
+        "expected": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "actual": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "empty",
+        "expected": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "actual": "CMAKE_RUNTIME_VERSION_DRIFT",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "stderr",
+        "expected": "CMAKE_STDERR_UNEXPECTED",
+        "actual": "CMAKE_STDERR_UNEXPECTED",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "exit1",
+        "expected": "COMMAND_FAILED_CMAKE_VERSION",
+        "actual": "COMMAND_FAILED_CMAKE_VERSION",
+        "mockCommandCalls": 1
+      },
+      {
+        "case": "metadata_patch",
+        "expected": "NDK_CMAKE_POSTINSTALL_MISMATCH",
+        "actual": "NDK_CMAKE_POSTINSTALL_MISMATCH",
+        "mockCommandCalls": 0
+      },
+      {
+        "case": "metadata_prefix",
+        "expected": "NDK_CMAKE_POSTINSTALL_MISMATCH",
+        "actual": "NDK_CMAKE_POSTINSTALL_MISMATCH",
+        "mockCommandCalls": 0
+      },
+      {
+        "case": "missing_metadata",
+        "expected": "SDK_PACKAGE_METADATA_MISSING",
+        "actual": "SDK_PACKAGE_METADATA_MISSING",
+        "mockCommandCalls": 0
+      },
+      {
+        "case": "outside_path",
+        "expected": "CMAKE_PATH_DRIFT",
+        "actual": "CMAKE_PATH_DRIFT",
+        "mockCommandCalls": 0
+      },
+      {
+        "case": "symlink",
+        "expected": "CMAKE_PATH_DRIFT",
+        "actual": "CMAKE_PATH_DRIFT",
+        "mockCommandCalls": 0
+      },
+      {
+        "case": "missing_binary",
+        "expected": "CMAKE_BINARY_MISSING",
+        "actual": "CMAKE_BINARY_MISSING",
+        "mockCommandCalls": 0
+      },
+      {
+        "case": "retry_log",
+        "expected": "COMMAND_RETRY_FORBIDDEN",
+        "actual": "COMMAND_RETRY_FORBIDDEN",
+        "mockCommandCalls": 0
+      }
+    ]
+  },
+  "nativeOrDriverExecutions": 0,
+  "networkEgressEnforcement": "NOT_IMPLEMENTED"
+}
