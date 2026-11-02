@@ -195,3 +195,51 @@ runner JSON의 `artifactUploadInvocationsAtReportWrite=0`은 **후속 upload 이
 - 저장공간: 새 ignored generator/초안/patch3개 **64,262bytes**와 공식 보고서/테스트만 추가. 변경 영역 metadata만 확인, 기존 R1·TASK-017/018/026·보호 증거 보존, 삭제/확보0, 대규모 스캔/기존 입력 전수 해시0. C등급 검토 자료로 보존한다.
 
 기존 CI1회 소진 및 R1 Gradle0/키0/AAB0 이력은 유지한다. TASK-026 BLOCKED/HOLD, TASK-029 미시작. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH. 일반 push·원격 SHA 확인 뒤 REVIEW에서 중단한다.
+
+## R2 승인 실행 결과 — 2026-11-03 KST / REVIEW
+
+**REVIEW / BUILD_FAILED / R2_SINGLE_DISPATCH_CONSUMED.** [R2 승인서](TASK-028-R2-AUTHORIZATION.md)에 따라 최소 workflow 변경·검증·실행을 완료했다. 실물 CMake 검사는 통과했지만 **Gradle Debug 1회가 exit1로 종료**되어 Debug AAB 성공 조건은 충족하지 못했다. 재시도·우회·세 번째 CI는 수행하지 않는다. 앞의 R1·초안·승인 대기 기록은 당시 이력으로 보존한다. Codex 자체 PASS 판정은 하지 않는다.
+
+### 커밋과 검증
+
+- 최신 지시 기준: `b7e30ae56af609654fdf7f9bb3b9d3771d7716f5`, 요청 GPT-6 Astra / Ultra, 확인 가능한 실제 모델 GPT-6 Astra.
+- 기본 브랜치 workflow 등록: **`70d25af9c569f5d7f52d8dd9f64a16d196e339d2`**, 단일 부모 `f09490205aeaff90438b8f08040acb50096432f7`. 변경 파일은 `.github/workflows/task028-debug-aab.yml` 하나, INPUTS·앱 소스·lock 변경0. 원격 등록 bytes와 최종 후보가 정확히 일치했다.
+- 작업 브랜치 구현·검증 기록: **`843a46773aa61802b518b492b234104ede920285`**. [구현 및 전체 보안 검토](TASK-028-R2-IMPLEMENTATION.md), [검증기](TASK-028-R2-VALIDATE.py), [검증 결과](TASK-028-R2-VALIDATION.json), [등록 전 비용 증거](TASK-028-R2-PREFLIGHT.json), [실행 직전 재확인](TASK-028-R2-PREDISPATCH.json).
+- 최종 YAML58,867bytes SHA256 `14bc9a1b18d14eb0db68c275d41a84af87aea18ae15c0b7f37719f78b624cbf1`, driver46,262bytes SHA256 `4b88fc33c07ec379a1465a16635787e6279a1af470230881809eea10d7eefa98`. 원본 R1+문자 그대로의 검토 diff에서 CMake 초안 SHA46bda29d…를 재구성했다. CMake guard·YAML/driver run_number2/attempt1·새 비용 SHA/시각·부모 SHA·파생 해시 외 차이 없음.
+- 오프라인 **CMake 회귀21개(정상1/부정20) 통과·실패0**, driver 실행 번호 비교식5개 통과. YAML/Python5개/조립 driver AST·실행 전 해시·run 길이·민감정보 패턴·workspace/diff 검사 통과. 독립 agent가 전체 driver·최종 diff·실제 prefix/full SHA guard를 읽기 전용으로 대조했다. 로컬 driver/native/빌드 실행0.
+
+### 실제 R2 실행과 중단
+
+[CI run41537598436](https://github.com/guinevere-dk/just-speak/actions/runs/41537598436), [job125593315054](https://github.com/guinevere-dk/just-speak/actions/runs/41537598436/job/125593315054). **run_number2 / attempt1 / workflow_dispatch**, 표준 ubuntu-24.04 단일 job. 생성22:28:44Z, job22:28:48~22:32:07Z **199초**, 최종 run failure22:32:08Z. 기존 R1 재실행0, R2 재시도0.
+
+| 항목 | R1 보존 | 이번 R2 실제 결과 |
+|---|---|---|
+| 수동 CI / job | 1 / 1 | **1 / 1** |
+| Gradle bundleDebug | 0 | **1회, exit1, 27.01초** |
+| disposable Debug 키 | 0 | **1회, exit0** |
+| 검증된 / 업로드된 AAB | 0 / 0 | **0 / 0** |
+| 정제 artifact 업로드 | 1 | **1회, 성공** |
+| 실제 Play 서명·업로드·운영 변경 | 0 | **0** |
+
+- 공개 소스344경로/343Git blob, raw3,949,993bytes·materialized3,961,541bytes 및 lock SHA 확인 통과. source `859b9c3e84fd6a8897b5c440f212b876206637fb`, INPUTS SHA `4c694d2697d437e0e7b93a00d1cab0823578280824bdf4a6ed48749f3de4fceb` 유지. 실제 네트워크 wire bytes는 측정하지 않았다.
+- npm ci1회 exit0, 승인 sdkmanager 설치1회 exit0, Gradle9.3.1 ZIP137,037,885bytes 공식 고정 SHA 일치. CMake 실제 stdout SHA **90cd757f…51ef99**, exit0·stderr empty 및 metadata/path guard 통과, `PUBLIC_TOOLS_VERIFIED` 기록 확인. R1의 CMake 문자열 차이는 이번 실물 실행에서 해소됐다.
+- 중단 코드 **`COMMAND_FAILED_GRADLE_BUNDLE_DEBUG`**. Gradle stdout SHA `0a6e3ee20b0956af15b8e6a19ee1f323f87c164281c7fdb527400cd625721a47`, stderr SHA `0da583ece991a37703c50377be14bd9ced02ea790345d91b9d35bfcd14d309a5`.
+- **구체적인 Gradle 실패 원인은 미확정**이다. 기존 보안 설계는 raw stdout/stderr를 artifact에 넣지 않고 해시만 기록했다. GitHub job log에도 Gradle 상세 오류문이 없다. 의존성/플러그인/JDK/네트워크 중 어느 원인인지 추정으로 단정하지 않는다. 실패한 runner에서 AAB 또는 부분 파일이 생성됐는지도 UNKNOWN이며, 검증·업로드 AAB0과 구분한다. package/version/debuggable/Hermes/ARM64/Debug 인증서 실증은 미도달이다.
+- 앱/lock/driver를 추가 변경하거나 raw 로그를 얻기 위해 추가 CI·Gradle을 실행하지 않았다. 새로운 작업 지시·필요한 별도 승인 없이는 계속 실행하지 않는다.
+
+### 증거·비용·보안
+
+[플랫폼·실행 횟수 증거](TASK-028-R2-CI-EVIDENCE.json), [runner 원문 verification JSON](TASK-028-R2-CI-VERIFICATION.json), [원문 정제 로그](TASK-028-R2-CI-SANITIZED.log)를 보존했다. 독립 읽기 전용 artifact 검토에서도 counts·event/log·중단 코드·ZIP CRC가 일치했다.
+
+- [private artifact13183828900](https://github.com/guinevere-dk/just-speak/actions/runs/41537598436/artifacts/13183828900): **9,303bytes**, SHA256 `70a32a57fa5225ad171ba9e8ed8d7a717212199160d3a81fb5f703e9cd50ea8a`, API digest·실제 로컬 ZIP 일치. 보존1일, 만료 **2026-11-03T22:32:01Z / 11월4일07:32:01 KST**. verification.json8,904bytes와 sanitized.log133bytes 두 파일만 있으며 키/캐시/raw build log/AAB 없음. 정제 원문은 공식 Git 기록에도 보존해 artifact 만료에 의존하지 않는다.
+- verification SHA `fe38b328527b902af45a0a0e376a198f7457a5ab3982d7a5a5ef05cf41e06f10`; log SHA `e1abc238a02cbb75627509f1ad930800e5b7fab172a89656c3c5686a76ba29b2`. runner의 upload count0은 **후속 upload step 이전 snapshot**이다. 실제 upload1은 성공한 공식 step·API artifact1개·업로드 로그로 별도 검증했다.
+- 등록 전22:25:21Z와 dispatch 직전22:28:09Z 재확인: Actions compute$0.02/$12, storage0/0.5GB, Packages storage0/0.5GB·transfer0/1GB, Actions/Packages billable$0·계정 예산$0/**Usage blocked**. 설정/요금제 변경0. 실행 후22:34:47Z Actions billable$0 관측. 당시 consumed$0.02와 discounts$0.04 표시가 비동기 갱신 중이라 **최종 청구서 확정치로 확대하지 않는다**. 추가 청구 차단 상태와 포함 잔량을 근거로 실행했고 단가 추산만으로 GO 선언하지 않았다.
+- 실제 job token은 Contents:read/Metadata:read. 조회된 job log의 알려진 credential 패턴 일치0이며 완전한 비노출 증명은 아니다. source/build 토큰 분리·공개 의존성 pin·비밀정보/Play 금지 유지. **NETWORK_EGRESS_ENFORCEMENT_NOT_IMPLEMENTED**, 승인된 잔여 통신 위험은 그대로 남는다.
+- runner setup image `20261025.353.1`과 환경 imageVersion `20261026.354.1` 차이는 R1과 같이 관측됐다. 원인은 UNKNOWN, 추가 probe0. 도구 검사는 기존 가드를 유지했다.
+- runner 초기 여유13,890,293,760bytes·관측 최소 여유10,015,318,016bytes·관측 peak 증가3,874,975,744bytes. 기존 초기12GiB/진행2GiB/증가10GiB 가드를 통과했다. 이 수치는 로컬 PC 확보량이 아니다.
+
+### 저장공간 및 REVIEW 중단
+
+이번 새 ignored R2 영역만 metadata 측정: reviewed-cmake.yml58,867bytes, 최종 workflow58,867bytes, r2.patch6,387bytes, 증거ZIP9,303bytes = **4파일133,424bytes 증가**(기존 없음). 공식 보고서와 검증 소스는 별도 Git 기록이다. 기존 R1/초안/TASK-017·018·026/benchmark/p1b-stage2·보호 자료를 유지한다. C등급 검토·실패 증거이므로 삭제0·확보0이며 전체 재귀 스캔·기존 전수 해시는 반복하지 않았다. 로컬 설치/의존성 다운로드/빌드/ACL/공개 앱·캐시 staging0; 승인된 정제 CI 증거 ZIP 수신1회는 별도다.
+
+TASK-026 **BLOCKED/HOLD**, TASK-029 미시작. R2 한도 소진 후 실행 중단. CURRENT REVIEW 및 결과를 별도 커밋·일반 push하고 작업/기본 브랜치 원격 SHA를 확인한다. **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH** 유지.

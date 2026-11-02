@@ -1,0 +1,151 @@
+{
+  "task": "TASK-028",
+  "phase": "R2_FINAL_PLATFORM_EVIDENCE",
+  "instructionCommit": "b7e30ae56af609654fdf7f9bb3b9d3771d7716f5",
+  "implementationCommit": "843a46773aa61802b518b492b234104ede920285",
+  "workflowCommit": "70d25af9c569f5d7f52d8dd9f64a16d196e339d2",
+  "workflowParent": "f09490205aeaff90438b8f08040acb50096432f7",
+  "run": {
+    "id": 41537598436,
+    "url": "https://github.com/guinevere-dk/just-speak/actions/runs/41537598436",
+    "number": 2,
+    "attempt": 1,
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "failure",
+    "createdUtc": "2026-11-02T22:28:44Z",
+    "completedOrUpdatedUtc": "2026-11-02T22:32:08Z"
+  },
+  "job": {
+    "id": 125593315054,
+    "url": "https://github.com/guinevere-dk/just-speak/actions/runs/41537598436/job/125593315054",
+    "labels": [
+      "ubuntu-24.04"
+    ],
+    "status": "completed",
+    "conclusion": "failure",
+    "startedUtc": "2026-11-02T22:28:48Z",
+    "completedUtc": "2026-11-02T22:32:07Z",
+    "durationSeconds": 199,
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Assemble reviewed Python driver 1 of 3",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Assemble reviewed Python driver 2 of 3",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Assemble reviewed Python driver 3 of 3",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Preflight and exact input transfer; credentials end with this step",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "One Debug build and AAB verification without source credentials",
+        "conclusion": "failure"
+      },
+      {
+        "number": 7,
+        "name": "Upload one reviewed private artifact for one day",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "counts": {
+    "r1Dispatches": 1,
+    "r1GradleBuilds": 0,
+    "r2Dispatches": 1,
+    "r2GradleBuilds": 1,
+    "r2DebugKeyGenerations": 1,
+    "r2VerifiedAab": 0,
+    "r2UploadedAab": 0,
+    "r2ArtifactUploads": 1,
+    "r2Retries": 0,
+    "localNativeTrials": 0,
+    "localBuilds": 0,
+    "aclChanges": 0,
+    "existingFilesDeleted": 0
+  },
+  "failure": {
+    "status": "BUILD_FAILED",
+    "stopCode": "COMMAND_FAILED_GRADLE_BUNDLE_DEBUG",
+    "gradleExit": 1,
+    "gradleSeconds": 27.01,
+    "gradleStdoutSha256": "0a6e3ee20b0956af15b8e6a19ee1f323f87c164281c7fdb527400cd625721a47",
+    "gradleStderrSha256": "0da583ece991a37703c50377be14bd9ced02ea790345d91b9d35bfcd14d309a5",
+    "underlyingGradleError": "UNKNOWN; raw stdout/stderr not uploaded; job log contains no Gradle diagnostic text",
+    "generatedOrPartialAabExistence": "UNKNOWN; no AAB in approved artifact and verification was not reached"
+  },
+  "artifact": {
+    "id": 13183828900,
+    "url": "https://github.com/guinevere-dk/just-speak/actions/runs/41537598436/artifacts/13183828900",
+    "bytes": 9303,
+    "sha256": "70a32a57fa5225ad171ba9e8ed8d7a717212199160d3a81fb5f703e9cd50ea8a",
+    "localDigestMatches": true,
+    "expiresUtc": "2026-11-03T22:32:01Z",
+    "files": [
+      {
+        "name": "verification.json",
+        "bytes": 8904,
+        "sha256": "fe38b328527b902af45a0a0e376a198f7457a5ab3982d7a5a5ef05cf41e06f10"
+      },
+      {
+        "name": "sanitized.log",
+        "bytes": 133,
+        "sha256": "e1abc238a02cbb75627509f1ad930800e5b7fab172a89656c3c5686a76ba29b2"
+      }
+    ],
+    "uploadCountNote": "Runner report snapshot says 0 before upload; completed official upload step and one API artifact prove actual upload 1"
+  },
+  "billingAfter": {
+    "checkedUtc": "2026-11-02T22:34:47Z",
+    "source": "Authenticated Actions billing UI, read-only",
+    "billableUsd": 0,
+    "computeUsedUsd": 0.02,
+    "computeIncludedUsd": 12,
+    "storageUsedGb": 0,
+    "storageIncludedGb": 0.5,
+    "displayedConsumedUsd": 0.02,
+    "displayedDiscountsUsd": 0.04,
+    "note": "UI aggregates are asynchronously updated/inconsistent; not a final invoice. Pre-dispatch Actions/Packages $0 Usage blocked verified; settings unchanged"
+  },
+  "security": {
+    "jobTokenPermissions": [
+      "contents:read",
+      "metadata:read"
+    ],
+    "credentialPatternMatchesInFetchedJobLog": 0,
+    "patternScanIsCompleteNonDisclosureProof": false,
+    "networkEgressEnforcement": "NOT_IMPLEMENTED",
+    "rawBuildLogsOrKeyUploaded": false,
+    "runnerSetupImageVersion": "20261025.353.1",
+    "runnerEnvironmentImageVersion": "20261026.354.1",
+    "imageDifferenceCause": "UNKNOWN; observed also in R1; no extra probes"
+  },
+  "boundaries": {
+    "task026": "BLOCKED/HOLD",
+    "nextTaskStarted": false,
+    "signedPlayAab": false,
+    "playUpload": false,
+    "productionGo": false
+  }
+}
