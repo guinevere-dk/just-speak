@@ -1,7 +1,7 @@
 # TASK-028 — 단일 수동 Linux CI Debug AAB 실측 (사용자 조건부 승인)
 
 작성/승인: ChatGPT / 2026-11-02 KST.
-상태: **REWORK — CMake 정적 초안 PASS; R2 기본 브랜치 수정·새 CI 1회는 사용자 추가 승인 대기**.
+상태: **REWORK — R2 추가 승인 확보; 기본 브랜치 한 파일 수정·조건부 수동 CI 추가1회 허용**.
 권장 모델·추론: **GPT-6 Astra / Ultra** (CI 공급망·GitHub Actions 권한·과금 위험 및 source 전송 경계).
 저장소/협업 브랜치: guinevere-dk/just-speak / codex/isolated-learning-transfer.
 GitHub Actions 기본 브랜치: p1-ai-quality-spike (workflow 등록에만 승인, 일반 앱 변경/merge 금지).
@@ -153,3 +153,23 @@ R2는 사용자 승인 시 **새 수동 CI dispatch 최대1회/표준 ubuntu-24.
 **추가 승인 요청:** 위 범위에 한해 기존 등록 workflow 한 파일을 수정하고 추가 CI R2 1회를 실행할 것인가? 아직 사용자 명시 승인 없음. 그전의 다음 Codex 작업은 지시서를 읽는 것뿐이며 동일 초안 검사를 반복할 실익 없음. TASK-026 BLOCKED/HOLD, TASK-029 자동 시작 금지.
 
 **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**
+
+
+## ChatGPT R2 사용자 추가 승인 확정 — 2026-11-02 KST
+
+**상태: TASK-028 REWORK / R2_OWNER_APPROVED_CONDITIONAL_EXECUTION.** 사용자가 “TASK-028 R2를 승인한다. 기존 workflow 한 파일의 CMake 검사·run_number 2·새 비용 증거와 커밋 바인딩만 최소 수정하고, 추가 청구 $0와 기존 보안 조건을 확인한 뒤 Linux 수동 CI 추가 최대 1회를 실행해. 실패 시 재시도 없이 중단해.”라고 명시했다.
+
+**신규 승인서: coordination/reports/TASK-028-R2-AUTHORIZATION.md.** 직전의 “R2 승인 대기” 내용은 과거 검토 이력이다. 현재 R2 추가 승인은 확보됐으나 모든 실행 선행 조건을 별도 검증해야 한다. TASK-029 신규 발행 금지.
+
+### 정확한 다음 수행 — 권장 GPT-6 Astra / Ultra
+
+1. 로컬 AGENTS/PROTOCOL 및 최신 원격 CURRENT/TASK-028/승인서3개, TASK-028-CMAKE-DRAFT.md와 TASK-028-CMAKE-REGRESSION.py/R1 RESULT를 읽는다. clean fetch/ff-only 및 원격 HEAD/기본 브랜치 HEAD를 확인. 기본 브랜치가 마지막 승인 기준 f09490205aeaff90438b8f08040acb50096432f7와 달라지거나 추가 run이 있으면 STOP/보고.
+2. R1 GitHub Actions run41445402317은 1회 실행 소진·실제 Gradle0/Debug key0/AAB0이며 rerun 불허. 공식 Github Actions run 메타데이터로 R2 run_number2/attempt1 조건을 검증한다.
+3. 기존 등록 workflow 파일 **.github/workflows/task028-debug-aab.yml 한 개만** 변경. 고정 R1 58,445byte YAML SHA d950726b6c493b53d7564baa4913eaa8f08b116612f940d77bb43b3a7e6c2714부터 검토된 CMake stdout100byte SHA 및 first-line/exit/metadata/stderr/path 가드와 파생 driver/chunk hash만 갱신; run_number2/attempt1, 새 read-only billing evidence SHA/timestamp 및 새 정확한 base SHA binding만 추가 수정. 기타 코드 변경 불허. 동일 초안을 새 ignored 파일로 재구성할 경우 그 bytes/SHA를 기록하고 오프라인 regression21개/AST/전체 security diff를 다시 확인.
+4. 앱 CI 공개 입력344 paths/343blobs(INPUTS SHA 4c694d2697d437e0e7b93a00d1cab0823578280824bdf4a6ed48749f3de4fceb), immutable app source 859b9c3e84fd6a8897b5c440f212b876206637fb, 승인 lock SHA 5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997 불변. 기본 브랜치 INPUTS.json·앱/Android/Gradle/서명 wrapper/기타 파일 수정 금지.
+5. GitHub 계정 현재 billing 포함 compute/storage/Packages 및 Actions·Packages 초과 청구 Usage blocked, 추가 청구 $0 조건을 **새 시점에 읽기 전용 실제 확인**해 승인 증거의 SHA/시각을 workflow에 고정. R1의 과거 snapshot 사용 금지. 계정/예산 설정 변경 금지. 확인 불가하면 NO_DISPATCH; 최소 workflow 변경도 위험하면 등록 전 STOP.
+6. 기존 공식 action SHA, manual workflow_dispatch 전용, contents:read, Git input 최소전송, 소스 토큰과 build 단계 분리·비밀 제외, 공개 HTTPS 원천/npm lock SRI/Gradle9.3.1 ZIP SHA, 승인 NDK/CMake 버전, NETWORK_EGRESS_ENFORCEMENT_NOT_IMPLEMENTED 및 OWNER_ACCEPTED one-shot residual risk, 디스크/timeout/60분·Gradle1회 한도 등 모든 기존 안전검사를 보존. 실제 등록 직전 예상 diff와 parent SHA, 등록 뒤 정확한 remote workflow contents 및 새 파일 SHA를 재검증.
+7. 모든 GO가 통과하면 **새 R2 workflow_dispatch 최대 1회만**. ubuntu-24.04 표준 runner 1 job/60분, Gradle bundleDebug 최대1회, disposable Debug key1개, AAB의 package1.1.9(88)·Hermes·ARM64·Debug signer/SHA/size 실증. 실패·비밀/추가 지출/권한·의존성 문제면 STOP, 다른 workflow/run/OS/runner/경로 재시도 불가. 정제 private artifact100MiB 이하/retention1일·upload 최대1회.
+8. TASK-028-RESULT.md에 R1 이력을 보존하고 R2 결과/실제 counts, 기본 브랜치 workflow 등록 commit 및 새 YAML SHA, billing 확인·CI run URL/Gradle/Debug key/AAB/artifact·비밀/잔여 위험 및 멈춤 사유 기록. coordination/CURRENT를 REVIEW로 보고 commit 별도 일반 push·원격 SHA 확인 후 중단. TASK-026 BLOCKED/HOLD 유지.
+
+**중요한 경계:** 이번 승인으로 R1 rerun이나 CI 세 번째 시험·기본 브랜치 다른 파일 변경·권한 상승·실 Play 서명/업로드·Firebase/운영/실계정/실결제/기기·SDK 외 임의 다운로드·기존 자료 삭제는 허용되지 않는다. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.
