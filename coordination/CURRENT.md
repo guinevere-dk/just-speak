@@ -3,31 +3,35 @@
 | 항목 | 값 |
 | --- | --- |
 | 현재 TASK | **TASK-028** |
-| 상태 | **READY — 사용자 승인 확보 / GitHub Actions 수동 Debug 단발 시험, 조건부 GO** |
+| 상태 | **REVIEW — BLOCKED_PRECHECK / NO_REGISTRATION / NO_DISPATCH** |
 | 지시서 | [TASK-028](tasks/TASK-028.md) |
 | 사용자 승인 | [TASK-028-AUTHORIZATION](reports/TASK-028-AUTHORIZATION.md) |
 | 권장 모델·추론 | **GPT-6 Astra / Ultra** |
 | 저장소·작업 브랜치 | guinevere-dk/just-speak / codex/isolated-learning-transfer |
-| default branch | **p1-ai-quality-spike** — workflow 1파일과 필요 시 public input JSON 최소 등록만 승인 |
+| default branch | **p1-ai-quality-spike** — 등록0, SHA bbe6075cb5134ac173442c5f17fcd02e749ccae5 유지 |
 | CI source pin | **859b9c3e84fd6a8897b5c440f212b876206637fb** (기본 HEAD 최신값 사용 금지) |
 | npm lock SHA256 | **5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997** |
 | 이전 TASK | TASK-027 **PASS(설계만)**, TASK-026 **BLOCKED/HOLD(Windows 경로 재개 불허)** |
-| 이전 precondition 보고 | [TASK-028-RESULT](reports/TASK-028-RESULT.md) — **READY 전에 쓴 미실행 보고; 현재 작업 완료 아님** |
+| 누적 결과보고 | [TASK-028-RESULT](reports/TASK-028-RESULT.md) — READY 이전 기록 보존 및 승인 후 구현·중단 결과 추가 |
+| 구현·검증 커밋 | **0e49d3e21f953984de17c5f6f1ed2e8619806c91** |
+| 구현·검증 보고 | [IMPLEMENTATION](reports/TASK-028-IMPLEMENTATION.md) · [VALIDATION](reports/TASK-028-VALIDATION.json) |
+| ChatGPT 검토 | **대기**. Codex 자체 PASS/REWORK 없음 |
 | 설계 근거 | [TASK-027-CI-FEASIBILITY](reports/TASK-027-CI-FEASIBILITY.md) |
-| 현재 workflow 작성 / CI / 다운로드 / Gradle / Debug 키 | **0 / 0 / 0 / 0 / 0** (이번 승인 후 아직 실행하지 않음) |
+| 로컬 초안 / 기본 등록 / CI / 다운로드 / Gradle / Debug 키 | **1 / 0 / 0 / 0 / 0 / 0** (manifest 초안1개 별도) |
 | 날짜 | 2026-11-02 Asia/Seoul |
 
-## Codex — TASK-028 READY 실행
+## TASK-028 검토 대기
 
-1. AGENTS.md, coordination/PROTOCOL.md, CURRENT.md, 새 TASK-028.md와 승인서, TASK-027 PASS/CI-FEASIBILITY, 기존 TASK-028 사전조건 RESULT 읽기. clean fetch/ff-only, 소스 PIN과 기본 브랜치 HEAD 확인.
-2. GitHub-hosted Linux ubuntu-24.04의 **단일 수동 Debug AAB** workflow 및 공개 입력 allowlist/digest를 먼저 구현·정적 검증한다. **기본 브랜치 p1-ai-quality-spike에는 task028-debug-aab.yml 1파일과 필요한 TASK-028-CI-INPUTS.json만** 정확히 등록. 전체 협업 브랜치 병합, 앱/서명/Gradle/lock 수정 금지. action 검증 전체 SHA pin 및 Git checkout 최소 blob 경계 필수.
-3. 실제 CI job/다운로드/빌드 전에 현 GitHub private repo의 **추가 청구 $0를 보장할 포함 compute credit/공유 저장량·초과 사용 차단 상태를 읽기 전용 실측**. 이 조건 또는 원본 입력/비밀 차단이 UNKNOWN이면 **workflow만 안전 등록할 수 있는 경우 등록 후 NO_DISPATCH/REVIEW로 중단**. 계정 billing 설정을 임의 변경하지 않는다.
-4. GO라면 workflow_dispatch 최대1회, Ubuntu 표준 runner job≤60분, Gradle :app:bundleDebug 최대1회, 검증된 공개 npm/Gradle/Maven/NDK/CMake 취득, disposable Debug key1개, 공개 AAB/검증/정제 로그 합100MiB 이하 artifact1회·retention1일. 실패/도구 없음 시 재시도·자동 fallback 없이 STOP.
-5. 기존 TASK-028-RESULT.md의 이전 BLOCKED 사전조건 보고를 보존하고 **후속 결과를 별도 섹션에 추가**. 실제 workflow/기본 브랜치 commit, run ID/url, source/hash·선행 GO 증거·로그·빌드/Debug 인증서·artifact/청구, 미확인·차단 사유 기록. CURRENT를 REVIEW로 별도 커밋하여 협업 브랜치에 일반 push, 원격 SHA 확인하고 중단.
+1. 최신 READY/승인 기록을 읽고 고정 source의 공개344경로/343blob 및 각 해시를 검증했다. lock의 LF Git 표현과 승인 CRLF 표현은 명세에서 둘 다 고정했다. Git 소스 변경 없음.
+2. 단일 수동 Linux workflow·공개 입력 JSON 초안을 구현하고 정적 검토했다. 원문과 digest는 IMPLEMENTATION 보고서에 보존한다. 협업 브랜치에 활성 workflow 파일을 추가하지 않았다.
+3. 실제 계정 화면에서 Actions compute$0/$12, storage0GB/0.5GB, account Actions·Packages$0/Usage blocked를 확인했다. 과금 설정 변경0. 필요했던 Render 연결 metadata만 읽어 두 서비스의 별도 브랜치·자동배포Off를 확인했으며 운영 실행/변경 없음.
+4. **미충족 조건:** npm/sdkmanager/Gradle 내부 다운로드의 승인 외 redirect 호스트 차단을 검증하지 못했다. 선언 repository/lock checksum만으로 충족했다고 간주하지 않았다. 실행 전 hard-block을 유지하고 **기본 브랜치 등록0 / dispatch0**으로 중단했다.
+5. YAML/Python AST·입력·토큰 단계 분리 등 정적 검사 통과와 Linux/Gradle 실제 실행 미검증을 구분했다. 보안 전체 PASS·Debug AAB 성공 판정 없음. ChatGPT의 TASK-028 검토/구체적 REWORK 이전에 등록·실행을 재개하지 않는다.
 
 ## 승인·비용·보안 한계
 
 - **새로 허용된 사항:** workflow 기본 브랜치 최소 등록 + 조건부 수동 Linux CI **최대1회** + 공개 의존성 취득 + disposable Debug 서명 + private artifact(≤100MiB, 1일).
+- 위 조건부 승인 기록은 보존하되 이번 REVIEW 상태에서 자동 실행하지 않는다. 남은 redirect 경계를 해소하고 실행 직전 모든 조건을 다시 확인해야 한다.
 - 실제 추가 청구 **$0 확인 실패면 job 시작 금지**. 60분 정가 $0.36은 $0 보증 아님.
 - CI에서는 private repo 공개 허용 source blob만 지정 pin/allowlist로 취급하고 원치 않는 artifact/credential/blob 누출 위험에 STOP. 전체 Git pack 다운로드를 무조건 허용하지 않는다.
 - Play Release 서명/업로드, Firebase 비밀, 실계정·AI·결제·RTDN·Render/운영·기기, TASK-026 Windows native/ACL/로컬 복사, 기존 보존 자료 삭제·SDK 외 다운로드, 유료 과금 활성화 모두 미승인.
