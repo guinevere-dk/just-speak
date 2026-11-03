@@ -25,9 +25,9 @@ test('opening the store after downtime removes expired content without resetting
 });
 test('valid schema 1 migrates additively without losing an unexpired result',()=>{
  seed();const before=store.recover('owner-A','job-A','answer_generation');store.close();
- const old=new Database(file());old.exec('DROP TABLE ai_expired_stages');old.pragma('user_version=1');old.close();store=open();
+ const old=new Database(file());old.exec('DROP TABLE ai_expired_stages; DROP TABLE ai_settlements');old.pragma('user_version=1');old.close();store=open();
  expect(store.recover('owner-A','job-A','answer_generation')).toEqual(before);
- const db=new Database(file(),{readonly:true});try{expect(db.pragma('user_version',{simple:true})).toBe(2);expect(db.pragma('foreign_key_check')).toEqual([]);}finally{db.close();}
+ const db=new Database(file(),{readonly:true});try{expect(db.pragma('user_version',{simple:true})).toBe(3);expect(db.pragma('foreign_key_check')).toEqual([]);}finally{db.close();}
 });
 test('expiry update failure rolls back the marker and retains retryable content until cleanup succeeds',()=>{
  seed();now+=1000;const db=new Database(file());

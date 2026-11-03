@@ -15,6 +15,7 @@ import {AccountSessionService} from './accountSessionService';
 import {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 import {SqliteAllowanceLedger} from '../billing/allowanceLedger';
 import {CreditPackDependencies,CreditPackLifecycleProcessor} from '../billing/creditPackService';
+import {AccountAiSettlement} from './accountAiSettlement';
 import {SqliteSubscriptionStore} from '../billing/subscriptionStore';
 import {SqliteAccountAiResults} from './accountAiResults';
 import {PlayPublisher} from '../billing/playPublisher';
@@ -54,7 +55,7 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
   const accounts=new AccountSessionService(a.accounts,verifier,installProof,deps.now);
   const policy={packageName:'com.justspeak.app',products:[{productId:APPROVED_MONTHLY_SUBSCRIPTION.productId,basePlanId:APPROVED_MONTHLY_SUBSCRIPTION.basePlanId}],allowTestPurchases:true,maxVerificationAgeMs:30000};
   if(deps.phase==='ai-approved'&&!deps.ai)throw Error('VERIFICATION_AI_CONFIGURATION_REQUIRED');
-  processor=a.creditPacks?new CreditPackLifecycleProcessor(a.creditPacks):new BillingLifecycleProcessor({sales:a.sales,policy,publisher:a.publisher,voided:a.publisher,subscriptions:a.subscriptions,allowances:a.allowances,bindingForAccount:id=>a.accounts.billingBinding(id),now:deps.now});
+  processor=a.creditPacks?new CreditPackLifecycleProcessor({...a.creditPacks,accountForBillingBinding:binding=>a.accounts.accountForBillingBinding(binding),bindingForAccount:id=>a.accounts.billingBinding(id),now:deps.now??a.creditPacks.now}):new BillingLifecycleProcessor({sales:a.sales,policy,publisher:a.publisher,voided:a.publisher,subscriptions:a.subscriptions,allowances:a.allowances,bindingForAccount:id=>a.accounts.billingBinding(id),now:deps.now});
   composition={...createAccountGatewayComposition({creditPacks:a.creditPacks,sales:a.sales,accounts,participation:a.participation,allowances:a.allowances,subscriptions:a.subscriptions,publisher:a.publisher,policy,candidatePolicyId:a.creditPacks?CREDIT_PACK_ACCOUNT_POLICY_ID:CANDIDATE_ACCOUNT_POLICY_ID,
     ...(deps.phase==='ai-approved'?{results:deps.ai!.results}:{}),...(a.deletions?{deletions:a.deletions}:{}),...(a.reports?{reports:a.reports}:{}),now:deps.now}),
     ...(a.operations?{accountOperations:a.operations}:{}),
@@ -98,7 +99,14 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
  }
  if(deps.phase==='ai-approved'&&deps.ai){
   let stop:(()=>void)|undefined;
-  server.once('listening',()=>{stop=deps.ai!.results.startExpiryCleanup(60000,()=>{try{deps.onLog?.(JSON.stringify({event:'account_result_cleanup_pending'}));}catch{}});});
+  const a=deps.authority!,settlements=new AccountAiSettlement({results:deps.ai.results,allowances:a.creditPacks?.ledger??a.allowances,
+    isAccountActive:accountId=>a.accounts.isAccountActive(accountId)});
+  server.once('listening',()=>{
+    const tick=()=>{try{settlements.run();}catch{try{deps.onLog?.(JSON.stringify({event:'account_settlement_pending'}));}catch{}}};
+    tick();const timer=setInterval(tick,60000);timer.unref();
+    const stopExpiry=deps.ai!.results.startExpiryCleanup(60000,()=>{try{deps.onLog?.(JSON.stringify({event:'account_result_cleanup_pending'}));}catch{}});
+    stop=()=>{clearInterval(timer);stopExpiry();};
+  });
   server.once('close',()=>stop?.());server.once('error',()=>stop?.());
  }
  if(deps.authority){

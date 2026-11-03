@@ -94,7 +94,7 @@ test('adapter validation failure releases once but never permits redispatch of t
   expect((await generate('invalid-adapter')).status).toBe(409);expect(upstream).toHaveBeenCalledTimes(1);
 });
 test('retained result survives commit failure; retry completes receipt once without provider redispatch',async()=>{
-  const complete=jest.spyOn(ledger,'complete');complete.mockImplementationOnce(()=>{throw Error('fixture-commit-failure');});
+  const complete=jest.spyOn(ledger,'settleJob');complete.mockImplementationOnce(()=>{throw Error('fixture-commit-failure');});
   expect((await generate('commit-failure')).status).toBe(503);expect(balance()).toBe(2);expect(upstream).toHaveBeenCalledTimes(1);
   complete.mockRestore();await stop();results.close();ledger.close();
   results=new SqliteAccountAiResults(join(root,'account-ai.sqlite'),root,Buffer.alloc(32,17),60000,()=>now);
@@ -170,7 +170,7 @@ test('an ASR-only job hands off to the fresh same-owner session and final genera
 });
 
 test('a retained final result completes the same reservation after interrupted receipt commit, without a new provider call',async()=>{
- const complete=jest.spyOn(ledger,'complete').mockImplementationOnce(()=>{throw Error('SYNTHETIC_BEFORE_RECEIPT_COMMIT');});
+ const complete=jest.spyOn(ledger,'settleJob').mockImplementationOnce(()=>{throw Error('SYNTHETIC_BEFORE_RECEIPT_COMMIT');});
  expect((await generate()).status).toBe(503);expect(balance()).toBe(2);complete.mockRestore();await exchange();
  expect((await lookup()).status).toBe(200);expect(ledger.jobInfo(issued.principal,'fixture-one')?.state).toBe('committed');
  expect((await lookup()).status).toBe(200);expect(upstream).toHaveBeenCalledTimes(1);expect(balance()).toBe(2);

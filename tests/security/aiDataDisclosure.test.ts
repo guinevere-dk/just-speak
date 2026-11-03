@@ -182,14 +182,14 @@ test('screen wiring gates only AI actions; review and cancellation remain access
   expect(read('features/settings/AiDataDisclosure.tsx')).toContain("next !== 'active'");
   expect(read('features/settings/AiDataDisclosure.tsx')).toContain('<PageScroll>');
   expect(read('ui/primitives.tsx')).toContain('<ScrollView');
-  expect(disclosureSections().map(s => s.title)).toEqual(['처리하는 정보', '계정·구독 정보', '처리 경로', '앱 서버 보관', '선택적 품질 개선', '기기 저장·백업·삭제', 'AI 결과 신고', '거래기록 보존', 'OpenAI API', '국외 처리', '사용자의 선택', '주의', '문의']);
+  expect(disclosureSections().map(s => s.title)).toEqual(['처리하는 정보', '계정·결제 정보', '처리 경로', '앱 서버 보관', '선택적 품질 개선', '기기 저장·백업·삭제', 'AI 결과 신고', '거래기록 보존', 'OpenAI API', '국외 처리', '사용자의 선택', '주의', '문의']);
   expect(BETA_SUPPORT_CONTACT).toBe('support.dksoft@gmail.com');
   const contact=disclosureSections().find(section => section.title === '문의')?.body;
   for(const value of ['운영자: 디케이 소프트(DK Soft)','사업자등록번호: 566-63-01071','대표자: 신동권','연락처: 010-5483-0311','사업장 주소: 경기도 평택시 고덕국제1로 50, 825동 1502호(고덕동, 호반써밋고덕신도시)','통신판매업 신고번호: 2026-경기송탄-0137','신고기관: 경기도 평택시','개인정보 문의 담당: DKSoft Support팀','support.dksoft@gmail.com'])expect(contact).toContain(value);
 });
 
  test('processing confirmation is separate from optional default-OFF quality collection and local practice', () => {
-  expect(VERSION).toBe(4);
+  expect(VERSION).toBe(5);
   expect(AI_DISCLOSURE_COPY.body).toContain('선택적인 품질 개선 동의와는 별개');
   const text = disclosureSections().map(s => s.body).join('\n');
   expect(text).toContain('기본값은 OFF');
@@ -204,4 +204,9 @@ test('screen wiring gates only AI actions; review and cancellation remain access
 test('current notice describes recovery storage and does not reuse the separate 50-use invitation program',()=>{
  const text=disclosureSections().map(s=>s.body).join('\n');expect(text).toContain('암호화하여 1시간');expect(text).toContain('완전한 익명화를 보장하지 않습니다');
  expect(text).toContain('백업');expect(text).toContain('국외 이전 동의로 취급하지');expect(text).not.toMatch(/총 50회|서버.*텍스트.*보관하지/);
+ const storage=disclosureSections().find(section=>section.title==='앱 서버 보관')!.body;
+ expect(storage).toContain('보관기간이 끝나면 복구용 결과 본문·결과 식별자·해시를 정리합니다.');
+ expect(storage).toContain('최소 결과 식별자·검증 해시는 별도 정산 기록으로 보관');
+ expect(storage).toContain('별도 보존 근거·기간은 개인정보처리방침의 거래기록 보존 안내');
+ expect(storage).not.toContain('보관기간이 끝나면 결과 본문·결과 식별자·해시를 정리합니다.');
 });
