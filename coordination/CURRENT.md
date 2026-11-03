@@ -2,36 +2,33 @@
 
 | 항목 | 값 |
 | --- | --- |
-| **현재 최우선 작업** | **RELEASE-001 / READY — 87기준 출시 P0 안정화·서버·Play 차단 조사** |
-| 목표 | **2026-11-10 KST 공식 출시 목표** (Google 심사/프로덕션 접근 권한에 좌우됨) |
+| **현재 최우선 작업** | **RELEASE-001 / REVIEW — Alpha87 기준 출시 P0 조사·검증 제출** |
 | 지시서 | [RELEASE-001](tasks/RELEASE-001.md) |
-| 기준 분석 | [RELEASE-001-BASELINE-20261103](reports/RELEASE-001-BASELINE-20261103.md) |
-| 권장 모델·추론 | GPT-6 Astra / Ultra (선행 P0/릴리스 판단) |
-| Alpha 현재 제공 버전 | **1.1.8(87)** / source **5a22872d21263f33bdcb90e1b5164101fa03e68b**, 2026-10-26 08:39 KST 테스터 제공(사용자 Play 화면) |
-| 현행 앱 개발 source | **60fc2a2fa0d5f570786b7815a43f206efc9de69c** / 1.1.9(88) — UI/asset 코드 거의 그대로, 버전/안내/서버·개발 도구 변경 |
-| 가장 중요한 계정 P0 | Play 11/29 앱·계정 삭제 경고. 10/31 Google 이메일 은행 인증 실패/11/28 기한, 11/02 은행 인증 완료 이메일. **Play Console issue 해결 확인 미완료** |
-| 프로덕션 접근 | 미확인: Production 탭/조건 해당 여부/테스터12명·연속14일·승인 확인 필요 |
-| Play 다른 경고 | DEX 난독화1% 기한2027-02, edge-to-edge/Android16 화면 지원권고: 실제 P0 error와 분리 |
-| Render account | just-speak-account-verification LIVE 4e1b54c6ebf53bd7ef6f347be3e65441c829563e(10/27KST), autoDeploy OFF |
-| Render gateway | just-speak-beta-gateway LIVE 2c7e5c970cdf95a587178ed988dee1d6b2ada609(10/12KST), autoDeploy OFF |
-| 서비스 상태 근거 | 11/02~11/03 KST 메트릭 instance1/서버200 일부, **실제 API E2E 미검증**, 로그 API503 |
-| 과거 Windows TASK-026 | **BLOCKED/HOLD**. 추가 native 시험 불허 |
-| 과거 Linux CI TASK-028 | **BLOCKED/HOLD**. R1/R2 모두 소진, R3 발행/실행 불허 |
-| 현재 승인 | 분석·읽기 전용 Play/Render 조사·안전한 정적/합성 테스트. **프로덕션 게시/Release 서명/운영 배포/실결제는 별도 명시 승인** |
+| 기준선 | [11/03 초기 분석](reports/RELEASE-001-BASELINE-20261103.md) |
+| 권장 모델·추론 | GPT-6 Astra / Ultra; 집중 합성 테스트는 지시서 허용 GPT-6.1 Sol / High |
+| 조사·검증 커밋 | **c2b15ca0b3b8aa4c0026ec6ac445f40f2b65e3b8** — 문서·테스트 증거, 제품 코드 수정 없음 |
+| 결과보고서 | [RELEASE-001-RESULT](reports/RELEASE-001-RESULT.md) |
+| 상세 | [PLAY-GATES](reports/RELEASE-001-PLAY-GATES.md) · [APP-DELTA](reports/RELEASE-001-APP-DELTA.md) · [SERVER-GO](reports/RELEASE-001-SERVER-GO.md) · [TEST-VALIDATION](reports/RELEASE-001-TEST-VALIDATION.json) |
+| **단일 권장 후보** | **87 기능을 보존한 최소1.1.9(88)**: 버전3파일+고지3파일. 후보 구현·빌드·서명은 아직 없음. 별도 최소 공개 웹 고지 검토 필요 |
+| **출시 판단** | **현재 NO_GO / 11/06 제출 가능 상태 미입증**, 11/10 목표는 계정·P0·Google 심사에 종속 |
+| Alpha 제품 기준 | source **5a22872d21263f33bdcb90e1b5164101fa03e68b**, 1.1.8(87) 비공개 Alpha 활성·한국1개 국가 확인 |
+| 비교·테스트 source | **25ff694ea7a274913bb83ad127ddabd3dbbb1ddc**, 1.1.9(88). 앱 UI·계정 클라이언트·녹음·로컬 DB·구매 클라이언트 구현 동일. GitHub 기본 브랜치는 제품 최신 소스가 아님 |
+| Play 계정 P0 | 판매자 지급 인증 문제 **이의 제기 제출됨 / 해결 미확인**,11/29 삭제 예정 경고 유지. 개발자 계정은 활성. 결제 프로필·은행·신원 변경0 |
+| Production | 페이지 접근·새 버전 만들기 enabled 확인, 트랙 비활성. 과거12명×14일 적용/승인 이력 및 최종 제출 허용은 미검증 |
+| 앱 정책/상품 | 현재 정책 문제 없음·미완료 선언0. 일회성5/15/30 활성·2,900/6,900/11,900원, monthly-33 비활성.87·공개 웹 구독 고지는 불일치 |
+| 앱 합성 검증 | TypeScript PASS; **30 suite/535 고유 테스트 PASS**, 최초 환경 실패57개는 원인 확인 후 실패 한정 재검증. 실기기·실거래·live E2E 아님 |
+| Render account | LIVE **4e1b54c6ebf53bd7ef6f347be3e65441c829563e**, 제품 source6065f6f…, autoDeploy OFF, 공개 readiness200 |
+| Render gateway | LIVE **2c7e5c970cdf95a587178ed988dee1d6b2ada609**, autoDeploy OFF, 공개 readiness200 |
+| 운영 P0 | live 구매 RTDN 신규 복구·AI 미정산 경계, 유료 계정 삭제 이행, 독립 백업/restore, 실제 인증/AI/결제·기기·서명 증거 미완료 |
+| ChatGPT 검토 결과 | **검토 대기**. Codex 최종 PASS/REWORK 결정 없음 |
+| TASK-026 | **BLOCKED/HOLD**, 추가 Windows native/ACL/복사/Gradle 실행0 |
+| TASK-028 | **BLOCKED/HOLD**, R1/R2 소진·R3 미승인, 신규 CI0 |
+| 실행 제한 | **NO_PLAY_PUBLISH / NO_RELEASE_SIGNING / NO_LIVE_DEPLOY / NO_REAL_PURCHASE**. 기존 자료 삭제0 |
 
-## Codex 즉시 실행 — RELEASE-001
+## 검토 및 중단 경계
 
-1. 최신 원격 coordination/CURRENT.md, tasks/RELEASE-001.md, reports/RELEASE-001-BASELINE-20261103.md 및 AGENTS/PROTOCOL을 읽고 git clean/fetch/ff-only로 동기화하라. **TASK-026/028은 어떤 이유로도 자동 재개하지 말 것.**
-2. Alpha87 Play 상태·프로덕션 접근·11/29 계정 삭제 경고의 **현재 issue 상태**·상품/정책을 읽기 전용 확인하고 반드시 실제 화면/근거를 기록. 확인 불가면 UNKNOWN으로 보고. 결제 계좌/신원정보 읽거나 변경하지 말 것.
-3. 87 signed AAB 기준 source와 최신 GitHub 앱을 Git SHA 기준으로 비교해 실제 차이만 파악. 출시 후보는 기본 87, 실제 결제 문구 mismatch면 **법률/버전만 반영한 최소88**를 추천. Android CI/신규 서버 기능 전체 병합 금지.
-4. 87 핵심 시나리오 안정성 테스트(로그인·녹음·노트 저장·AI·잔액·구매/환불·탈퇴·연령)를 **합성·기존 안전한 테스트**에서 진행; 실서명 키·고객 자료·유료 AI/실결제/서버 배포·실기기 초기화 금지. 새로운 실행 권한을 추정하지 말 것.
-5. Render 두 Live 서비스의 배포 SHA·readiness/메트릭·앱 API 호환·DB 백업 복원 가능성·구매/AI 멱등성·비밀정보 보존을 검증 근거와 UNKNOWN으로 분리해 표 작성. 기존 운영 DB·원본 로그/개인정보를 읽거나 변경하지 말 것.
-6. RELEASE-001-PLAY-GATES/APP-DELTA/SERVER-GO/RESULT 문서와 CURRENT REVIEW를 분리 일반 커밋·푸시, 원격 SHA 대조 후 중단. **11월 6일 이내 출시 후보 제출 가능 여부를 명확히 GO/NO_GO로 판단**; 실제 Play 제출·게시·Release 서명·서버 배포는 사용자 별도 실행 승인까지 수행하지 말 것.
+이번 RELEASE-001은 지정된 읽기 전용 조사와 안전한 합성 검증을 제출했다. Play 계정/상품/정책·공개 웹과 live 서버 증거, 확인된 소스 장애 경로와 운영 UNKNOWN을 분리했다. 최신 개발 서버23파일을 그대로 배포하거나 새로운 기능/CI를 시작하지 않는다.
 
-## 우선순위
+후속 우선순위는 계정 issue 해소, 최소88/공개 고지 확정, **운영 변경 전 독립 백업·복구 증거**, 구매 복구·AI 정산 최소 후보, 유료 삭제/보존 이행, 실제 기기·인증/결제/AI·signer 검증이다. 정확한 후보 diff·서버 schema/rollback·검증 범위를 먼저 검토하고 실제 서명/배포/게시·유료 호출/거래는 각각 별도 명시 승인을 받아야 한다.
 
-**P0:** 계정 지급 인증 issue/Production 접근, 상품·정책 고지 일치, 사용자 데이터 영속성/계정·AI·결제·환불·RTDN·삭제, 실제 live 서버 안정성/백업복구, 서명/Play 심사 오류.
-**P1:** Flip5 Android16 접기·큰 글자·portrait/edge-to-edge 화면 문제 중 실제 사용자 기능 파손.
-**P2:** TASK-026/028 CI, DEX 난독화 경고 최적화(기한2027-02), 새로운 UI/기능, 대규모 서버 재작성.
-
-**NO_PLAY_PUBLISH / NO_RELEASE_SIGNING / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / TASK-026 HOLD / TASK-028 HOLD.**
+현재 REVIEW 상태에서는 자동으로 추가 실행하지 않는다. 기존 TASK-026/028 보존 증거와 HOLD를 유지하고 다음 지시를 기다린다.
