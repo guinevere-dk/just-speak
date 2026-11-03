@@ -1,0 +1,1349 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-001",
+  "startedAt": "2026-11-03T13:16:46.997Z",
+  "status": "PASS_FOCUSED_OFFLINE_AFTER_ENVIRONMENT_RECHECK",
+  "testedHead": "25ff694ea7a274913bb83ad127ddabd3dbbb1ddc",
+  "alpha87Source": "5a22872d21263f33bdcb90e1b5164101fa03e68b",
+  "typecheck": {
+    "command": "node -r ./tests/helpers/noRealCredentials.cjs node_modules/typescript/bin/tsc --noEmit",
+    "exitCode": 0,
+    "result": "PASS"
+  },
+  "runtime": {
+    "node": "v24.15.0",
+    "jest": "29.7.0",
+    "typescript": "6.0.3"
+  },
+  "execution": {
+    "existingInstalledDependenciesOnly": true,
+    "newDownloads": 0,
+    "builds": 0,
+    "ciRuns": 0,
+    "externalAiCalls": 0,
+    "realPurchases": 0,
+    "realPrivateDataAccess": 0,
+    "sourceEdits": 0,
+    "commits": 0,
+    "deletionsOfExistingData": 0,
+    "syntheticFixtureCleanup": "Existing tests remove only newly created synthetic temporary fixture directories; fixtures are not production data.",
+    "network": "Default setup blocks non-loopback fetch; selected HTTP gateways listen only on 127.0.0.1; SDK/providers/purchases injected synthetic seams.",
+    "credentials": "Preloader excludes root .env/.env.local and clears API-key/live-authorization variables; no credential contents read or recorded.",
+    "cache": "--no-cache; sequential --runInBand processes with 2048 MiB V8 heap limit",
+    "permissionRecheck": "Auto-review approved require_escalated invocation restricted to the 57 originally failed synthetic offline tests; no broader repeat.",
+    "frozenHeadAfterTests": "25ff694ea7a274913bb83ad127ddabd3dbbb1ddc"
+  },
+  "groups": [
+    {
+      "name": "auth_account_scope",
+      "command": "node --max-old-space-size=2048 -r ./tests/helpers/noRealCredentials.cjs node_modules/jest/bin/jest.js --runInBand --no-cache --silent --json --runTestsByPath tests/accounts/authProvider.test.ts tests/accounts/firebaseTokenVerifier.test.ts tests/accounts/accountIntegration.test.ts tests/accounts/localVault.test.ts tests/accounts/scopedLearning.test.ts",
+      "exitCode": 1,
+      "elapsedMs": 36589,
+      "signal": null,
+      "parsedResult": true,
+      "counts": {
+        "suitesPassed": 3,
+        "suitesFailed": 2,
+        "suitesPending": 0,
+        "testsPassed": 166,
+        "testsFailed": 5,
+        "testsPending": 0
+      },
+      "suites": [
+        {
+          "file": "tests/accounts/accountIntegration.test.ts",
+          "status": "passed",
+          "passed": 41,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "file": "tests/accounts/scopedLearning.test.ts",
+          "status": "failed",
+          "passed": 10,
+          "failed": 4,
+          "pending": 0
+        },
+        {
+          "file": "tests/accounts/authProvider.test.ts",
+          "status": "passed",
+          "passed": 35,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "file": "tests/accounts/localVault.test.ts",
+          "status": "failed",
+          "passed": 16,
+          "failed": 1,
+          "pending": 0
+        },
+        {
+          "file": "tests/accounts/firebaseTokenVerifier.test.ts",
+          "status": "passed",
+          "passed": 64,
+          "failed": 0,
+          "pending": 0
+        }
+      ]
+    },
+    {
+      "name": "recording_persistence",
+      "command": "node --max-old-space-size=2048 -r ./tests/helpers/noRealCredentials.cjs node_modules/jest/bin/jest.js --runInBand --no-cache --silent --json --runTestsByPath tests/recordingDraft.test.ts tests/recordingStartGate.test.ts tests/notePlayback.test.ts tests/fileStorageAndReconciliation.test.ts tests/accounts/submissionRecovery.test.ts",
+      "exitCode": 0,
+      "elapsedMs": 18151,
+      "signal": null,
+      "parsedResult": true,
+      "diagnosticRepeat": false,
+      "counts": {
+        "suitesPassed": 5,
+        "suitesFailed": 0,
+        "suitesPending": 0,
+        "testsPassed": 56,
+        "testsFailed": 0,
+        "testsPending": 0
+      },
+      "suites": [
+        {
+          "file": "tests/accounts/submissionRecovery.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/recordingDraft.test.ts",
+          "status": "passed",
+          "passed": 21,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/notePlayback.test.ts",
+          "status": "passed",
+          "passed": 15,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/fileStorageAndReconciliation.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/recordingStartGate.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "notes_migration_idempotency",
+      "command": "node --max-old-space-size=2048 -r ./tests/helpers/noRealCredentials.cjs node_modules/jest/bin/jest.js --runInBand --no-cache --silent --json --runTestsByPath tests/databaseMigration.test.ts tests/sqliteSchema.test.ts tests/readingPracticeLoop.test.ts",
+      "exitCode": 0,
+      "elapsedMs": 7772,
+      "signal": null,
+      "parsedResult": true,
+      "diagnosticRepeat": false,
+      "counts": {
+        "suitesPassed": 3,
+        "suitesFailed": 0,
+        "suitesPending": 0,
+        "testsPassed": 19,
+        "testsFailed": 0,
+        "testsPending": 0
+      },
+      "suites": [
+        {
+          "file": "tests/sqliteSchema.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/databaseMigration.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/readingPracticeLoop.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "ai_settlement_recovery",
+      "command": "node --max-old-space-size=2048 -r ./tests/helpers/noRealCredentials.cjs node_modules/jest/bin/jest.js --runInBand --no-cache --silent --json --runTestsByPath tests/accounts/accountAiGateway.test.ts tests/accounts/accountAiSettlements.test.ts tests/accounts/accountAiSettlementGateway.test.ts",
+      "exitCode": 1,
+      "elapsedMs": 36103,
+      "signal": null,
+      "parsedResult": true,
+      "diagnosticRepeat": false,
+      "counts": {
+        "suitesPassed": 1,
+        "suitesFailed": 2,
+        "suitesPending": 0,
+        "testsPassed": 28,
+        "testsFailed": 36,
+        "testsPending": 0
+      },
+      "suites": [
+        {
+          "file": "tests/accounts/accountAiGateway.test.ts",
+          "status": "failed",
+          "passed": 0,
+          "failed": 22,
+          "pending": 0,
+          "failures": [
+            {
+              "test": "ordinary verified account dispatches with service acceptance without beta/research consent; a fresh unaccepted account gets no grant",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "actual HTTP flow charges once, restores lost success across reopen, rejects changed content and expires recovery",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "ASR reservation and final answer share one credit; duplicate ASR is cached and a second final operation cannot reuse it",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "two real HTTP requests competing for final credit dispatch only one; exhaustion includes a safe settings instruction",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "terminal invalid output releases once; definite daily safety rejection releases reservation without dispatch",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "uncertain provider failure never releases or redispatches, including reopened pending dispatch markers",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "duplicate requests while a provider is running cannot dispatch or charge twice",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed\nError: thrown: \"Exceeded timeout of 5000 ms for a test."
+            },
+            {
+              "test": "adapter validation failure releases once but never permits redispatch of the failed ID",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "retained result survives commit failure; retry completes receipt once without provider redispatch",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "logout while provider is pending withholds result; B cannot recover A result; new A session cannot revive unfinished old admission",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed\nError: thrown: \"Exceeded timeout of 5000 ms for a test."
+            },
+            {
+              "test": "server result storage encrypts synthetic payload; confirmed purchase revocation blocks committed receipt recovery",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "account headers with missing mount fail closed; unchanged installation beta flow still succeeds",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "direct account headers cannot bypass the research collection fence or change installation consent",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "real account AI HTTP refresh composes with the verified purchase ledger and background hold/renewal processing",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "result-only lookup after a new same-account session recovers success at zero balance without upstream or another debit",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "an ASR-only job hands off to the fresh same-owner session and final generation uses its original reservation once",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "a retained final result completes the same reservation after interrupted receipt commit, without a new provider call",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "uncertain final dispatch stays pending across same-account session changes; lookup never resets its marker or releases credits",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "result lookup expires safely and a missing account AI mount cannot fall through to the legacy AI dispatcher",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "result lookup requires current verified account headers, service acceptance and exact bounded lookup fields",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "deletion during provider execution cannot recreate erased account result content",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed\nError: thrown: \"Exceeded timeout of 5000 ms for a test."
+            },
+            {
+              "test": "adaptive dispatch uses the verified allowance plan, bypasses old shared total, and never charges a blocked burst",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            }
+          ]
+        },
+        {
+          "file": "tests/accounts/accountAiSettlementGateway.test.ts",
+          "status": "failed",
+          "passed": 0,
+          "failed": 14,
+          "pending": 0,
+          "failures": [
+            {
+              "test": "uncertain final timeout remains pending briefly, then recovery releases once after grace and never dispatches again",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "ASR alone stays resumable until TTL and an expired transcript never produces a debit or new upload",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "final result retained before a ledger write failure commits exactly once across reopened stores and reauthentication",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "a committed result survives the response-side crash with no second charge or provider request",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "startup commits validated success after payload TTL without reviving expired content or dispatch permission",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "pre-upgrade committed result with expired payload stays charged and expired after the new observation grace",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "late provider completion after the durable release fence cannot recreate a result or debit",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed\nError: thrown: \"Exceeded timeout of 5000 ms for a test."
+            },
+            {
+              "test": "startup reconciliation closes an old discovered reservation after every database reopens without a client recovery call",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "reservation boundary failure never invokes the provider and converges after restart (reserved=false)",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "reservation boundary failure never invokes the provider and converges after restart (reserved=true)",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "periodic server cleanup settles an aged unknown dispatch without a recovery request or restart",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "another owner cannot settle or recover the first owners job and re-login preserves the terminal outcome",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "account revocation terminates an unknown dispatch without restoring access or touching local learning data",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "refund while a paid reservation is uncertain never compensates the revoked pack or erases an earlier result",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            }
+          ]
+        },
+        {
+          "file": "tests/accounts/accountAiSettlements.test.ts",
+          "status": "passed",
+          "passed": 28,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "purchases_refund_rtdn",
+      "command": "node --max-old-space-size=2048 -r ./tests/helpers/noRealCredentials.cjs node_modules/jest/bin/jest.js --runInBand --no-cache --silent --json --runTestsByPath tests/commerce/creditPacks.test.ts tests/commerce/creditPackRecovery.test.ts tests/commerce/billingLifecycle.test.ts tests/commerce/subscriptionLifecycleComposition.test.ts tests/commerce/subscriptionTermsUi.test.ts",
+      "exitCode": 1,
+      "elapsedMs": 12185,
+      "signal": null,
+      "parsedResult": true,
+      "diagnosticRepeat": false,
+      "counts": {
+        "suitesPassed": 3,
+        "suitesFailed": 2,
+        "suitesPending": 0,
+        "testsPassed": 80,
+        "testsFailed": 14,
+        "testsPending": 0
+      },
+      "suites": [
+        {
+          "file": "tests/commerce/creditPackRecovery.test.ts",
+          "status": "failed",
+          "passed": 34,
+          "failed": 1,
+          "pending": 0,
+          "failures": [
+            {
+              "test": "authenticated product RTDN grants once before consume, preserves contract, and rejects forged push",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            }
+          ]
+        },
+        {
+          "file": "tests/commerce/creditPacks.test.ts",
+          "status": "passed",
+          "passed": 31,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/commerce/billingLifecycle.test.ts",
+          "status": "failed",
+          "passed": 8,
+          "failed": 13,
+          "pending": 0,
+          "failures": [
+            {
+              "test": "OIDC is validated before notification handling; forged install auth/wrong package/subscription/malformed data never reaches Publisher",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "duplicate/out-of-order subscription notifications requery current provider state and do not mint; authenticated restore reconciles renewal once",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "provider CANCELED wins over the notification type",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "provider IN_GRACE_PERIOD wins over the notification type",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "provider ON_HOLD wins over the notification type",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "provider PAUSED wins over the notification type",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "provider EXPIRED wins over the notification type",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "provider PENDING wins over the notification type",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "provider PENDING_PURCHASE_CANCELED wins over the notification type",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "provider outage returns retry and keeps allowance withheld; unknown token/test notification creates no account or ack",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "full voided order is confirmed through paginated read-only API; duplicate refunds cannot revive that period",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "historical refund revokes the matching order, not a newer paid renewal; unconfirmed/partial/wrong orders do not fabricate revocation",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "cancelled processing cannot publish late provider metadata; unsupported pending refund review never approves a payment action",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            }
+          ]
+        },
+        {
+          "file": "tests/commerce/subscriptionLifecycleComposition.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/commerce/subscriptionTermsUi.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "age_consent",
+      "command": "node --max-old-space-size=2048 -r ./tests/helpers/noRealCredentials.cjs node_modules/jest/bin/jest.js --runInBand --no-cache --silent --json --runTestsByPath tests/accounts/accountAgePolicy.test.ts tests/accounts/accountAgeUi.test.ts tests/accounts/accountServiceParticipation.test.ts tests/security/qualityConsentSync.test.ts tests/security/aiDataDisclosure.test.ts",
+      "exitCode": 0,
+      "elapsedMs": 9505,
+      "signal": null,
+      "parsedResult": true,
+      "diagnosticRepeat": false,
+      "counts": {
+        "suitesPassed": 5,
+        "suitesFailed": 0,
+        "suitesPending": 0,
+        "testsPassed": 52,
+        "testsFailed": 0,
+        "testsPending": 0
+      },
+      "suites": [
+        {
+          "file": "tests/security/aiDataDisclosure.test.ts",
+          "status": "passed",
+          "passed": 26,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/accounts/accountAgePolicy.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/accounts/accountAgeUi.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/security/qualityConsentSync.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/accounts/accountServiceParticipation.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "deletion_request_evidence",
+      "command": "node --max-old-space-size=2048 -r ./tests/helpers/noRealCredentials.cjs node_modules/jest/bin/jest.js --runInBand --no-cache --silent --json --runTestsByPath tests/accounts/accountDeletion.test.ts tests/accounts/accountDeletionEvidence.test.ts tests/accounts/accountDeletionClient.test.ts tests/accounts/accountDeletionUi.test.ts",
+      "exitCode": 1,
+      "elapsedMs": 23470,
+      "signal": null,
+      "parsedResult": true,
+      "diagnosticRepeat": false,
+      "counts": {
+        "suitesPassed": 3,
+        "suitesFailed": 1,
+        "suitesPending": 0,
+        "testsPassed": 77,
+        "testsFailed": 2,
+        "testsPending": 0
+      },
+      "suites": [
+        {
+          "file": "tests/accounts/accountDeletion.test.ts",
+          "status": "failed",
+          "passed": 36,
+          "failed": 2,
+          "pending": 0,
+          "failures": [
+            {
+              "test": "HTTP requires exact confirmed body and same-owner authentication; response is accepted, never completed",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            },
+            {
+              "test": "missing request store fails closed and public email page needs no installation, login or password",
+              "errorCodes": [],
+              "sanitizedDiagnostic": "TypeError: fetch failed"
+            }
+          ]
+        },
+        {
+          "file": "tests/accounts/accountDeletionEvidence.test.ts",
+          "status": "passed",
+          "passed": 27,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/accounts/accountDeletionUi.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/accounts/accountDeletionClient.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "diagnostic_repeat_failed_scope_suites",
+      "command": "node --max-old-space-size=2048 -r ./tests/helpers/noRealCredentials.cjs node_modules/jest/bin/jest.js --runInBand --no-cache --silent --json --runTestsByPath tests/accounts/localVault.test.ts tests/accounts/scopedLearning.test.ts",
+      "exitCode": 1,
+      "elapsedMs": 13797,
+      "signal": null,
+      "parsedResult": true,
+      "diagnosticRepeat": true,
+      "counts": {
+        "suitesPassed": 0,
+        "suitesFailed": 2,
+        "suitesPending": 0,
+        "testsPassed": 26,
+        "testsFailed": 5,
+        "testsPending": 0
+      },
+      "suites": [
+        {
+          "file": "tests/accounts/scopedLearning.test.ts",
+          "status": "failed",
+          "passed": 10,
+          "failed": 4,
+          "pending": 0,
+          "failures": [
+            {
+              "test": "same physical file shared across owners via duplicate IDs, hardlinks or symlinks is quarantined without changing bytes",
+              "errorCodes": [
+                "EPERM"
+              ],
+              "sanitizedDiagnostic": "Error: EPERM: operation not permitted, link '<LOCAL_PATH>"
+            },
+            {
+              "test": "deleted draft inode reuse at a new path is safe while a live unsaved alias stays reserved to A",
+              "errorCodes": [
+                "EPERM"
+              ],
+              "sanitizedDiagnostic": "Error: EPERM: operation not permitted, link '<LOCAL_PATH>"
+            },
+            {
+              "test": "finished A draft cannot be replaced with an alias of B unsaved reserved audio before save",
+              "errorCodes": [
+                "EPERM"
+              ],
+              "sanitizedDiagnostic": "Error: EPERM: operation not permitted, link '<LOCAL_PATH>"
+            },
+            {
+              "test": "published audio readers reject foreign unsaved reservations and physical aliases without changing original bytes",
+              "errorCodes": [
+                "EPERM"
+              ],
+              "sanitizedDiagnostic": "Error: EPERM: operation not permitted, link '<LOCAL_PATH>"
+            }
+          ]
+        },
+        {
+          "file": "tests/accounts/localVault.test.ts",
+          "status": "failed",
+          "passed": 16,
+          "failed": 1,
+          "pending": 0,
+          "failures": [
+            {
+              "test": "nonisolated learning path and linked registry paths reject without changing DB8",
+              "errorCodes": [
+                "EPERM"
+              ],
+              "sanitizedDiagnostic": "Error: EPERM: operation not permitted, link '<LOCAL_PATH>"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Executed current development code only; Alpha87 binary and exact Alpha87 source were not executed.",
+    "Passing current server suites does not verify live Render commits, actual Firebase identity, real ASR/AI availability or Play checkout/refund/RTDN delivery.",
+    "Recording files and DB operations are synthetic host fixtures; native microphone, Android Document storage, physical restart/playback remain device-QA gaps.",
+    "Windows vault fixture explicitly bypasses directory fsync while preserving regular-file fsync; tests do not prove native durability.",
+    "No full suite, Expo online check, Gradle, release signer or CI execution."
+  ],
+  "totals": {
+    "suitesPassed": 23,
+    "suitesFailed": 7,
+    "suitesPending": 0,
+    "testsPassed": 478,
+    "testsFailed": 57,
+    "testsPending": 0
+  },
+  "storage": {
+    "deletedExistingFiles": 0,
+    "rawLogsWritten": false,
+    "temporaryEvidence": "Only sanitized aggregate JSON is preserved; existing test fixture cleanup is built into each test.",
+    "classification": "C - official validation evidence; preserve.",
+    "priorComparableMeasurement": "not measured in this focused subtask",
+    "newEvidenceFileCount": 1,
+    "noDeletionPerformedByAgent": true,
+    "deletionsWithinTests": "Built-in cleanup of synthetic new temp fixtures only."
+  },
+  "finishedAt": "2026-11-03T13:21:24.817Z",
+  "totalsExcludeDiagnosticRepeats": true,
+  "sandboxResult": {
+    "status": "FAIL_FOCUSED_OFFLINE",
+    "totals": {
+      "suitesPassed": 23,
+      "suitesFailed": 7,
+      "suitesPending": 0,
+      "testsPassed": 478,
+      "testsFailed": 57,
+      "testsPending": 0
+    }
+  },
+  "environmentDiagnosis": {
+    "loopbackProbe": {
+      "kind": "Fresh synthetic 127.0.0.1 HTTP server plus built-in fetch",
+      "error": "TypeError: fetch failed",
+      "causeCode": "EACCES"
+    },
+    "linkFailures": {
+      "count": 5,
+      "code": "EPERM",
+      "operation": "link",
+      "scope": "Fresh synthetic temporary test fixtures"
+    },
+    "classification": "Sandbox environment blocked loopback connections and fixture hardlinks; product behavior is not established by these failures."
+  },
+  "environmentRechecks": [
+    {
+      "name": "fixture_link_permissions",
+      "commandBase": "node --max-old-space-size=2048 -r ./tests/helpers/noRealCredentials.cjs node_modules/jest/bin/jest.js --runInBand --no-cache --silent --json --testNamePattern <exactFailureNames> --runTestsByPath",
+      "files": [
+        "tests/accounts/scopedLearning.test.ts",
+        "tests/accounts/localVault.test.ts"
+      ],
+      "selectedExactTestNames": [
+        "same physical file shared across owners via duplicate IDs, hardlinks or symlinks is quarantined without changing bytes",
+        "deleted draft inode reuse at a new path is safe while a live unsaved alias stays reserved to A",
+        "finished A draft cannot be replaced with an alias of B unsaved reserved audio before save",
+        "published audio readers reject foreign unsaved reservations and physical aliases without changing original bytes",
+        "nonisolated learning path and linked registry paths reject without changing DB8"
+      ],
+      "selectionPattern": "^(?:same physical file shared across owners via duplicate IDs, hardlinks or symlinks is quarantined without changing bytes|deleted draft inode reuse at a new path is safe while a live unsaved alias stays reserved to A|finished A draft cannot be replaced with an alias of B unsaved reserved audio before save|published audio readers reject foreign unsaved reservations and physical aliases without changing original bytes|nonisolated learning path and linked registry paths reject without changing DB8)$",
+      "requestedFailureCount": 5,
+      "exitCode": 0,
+      "elapsedMs": 7489,
+      "permission": "require_escalated for synthetic loopback and fixture hardlinks; external fetch guard and noRealCredentials preload retained",
+      "parsedResult": true,
+      "counts": {
+        "suitesPassed": 2,
+        "suitesFailed": 0,
+        "suitesPending": 0,
+        "testsPassed": 5,
+        "testsFailed": 0,
+        "testsPending": 26
+      },
+      "suites": [
+        {
+          "file": "tests/accounts/scopedLearning.test.ts",
+          "status": "focused",
+          "passed": 4,
+          "failed": 0,
+          "pending": 10,
+          "failures": []
+        },
+        {
+          "file": "tests/accounts/localVault.test.ts",
+          "status": "focused",
+          "passed": 1,
+          "failed": 0,
+          "pending": 16,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "synthetic_http_ai",
+      "commandBase": "node --max-old-space-size=2048 -r ./tests/helpers/noRealCredentials.cjs node_modules/jest/bin/jest.js --runInBand --no-cache --silent --json --testNamePattern <exactFailureNames> --runTestsByPath",
+      "files": [
+        "tests/accounts/accountAiGateway.test.ts",
+        "tests/accounts/accountAiSettlementGateway.test.ts"
+      ],
+      "selectedExactTestNames": [
+        "ordinary verified account dispatches with service acceptance without beta/research consent; a fresh unaccepted account gets no grant",
+        "actual HTTP flow charges once, restores lost success across reopen, rejects changed content and expires recovery",
+        "ASR reservation and final answer share one credit; duplicate ASR is cached and a second final operation cannot reuse it",
+        "two real HTTP requests competing for final credit dispatch only one; exhaustion includes a safe settings instruction",
+        "terminal invalid output releases once; definite daily safety rejection releases reservation without dispatch",
+        "uncertain provider failure never releases or redispatches, including reopened pending dispatch markers",
+        "duplicate requests while a provider is running cannot dispatch or charge twice",
+        "adapter validation failure releases once but never permits redispatch of the failed ID",
+        "retained result survives commit failure; retry completes receipt once without provider redispatch",
+        "logout while provider is pending withholds result; B cannot recover A result; new A session cannot revive unfinished old admission",
+        "server result storage encrypts synthetic payload; confirmed purchase revocation blocks committed receipt recovery",
+        "account headers with missing mount fail closed; unchanged installation beta flow still succeeds",
+        "direct account headers cannot bypass the research collection fence or change installation consent",
+        "real account AI HTTP refresh composes with the verified purchase ledger and background hold/renewal processing",
+        "result-only lookup after a new same-account session recovers success at zero balance without upstream or another debit",
+        "an ASR-only job hands off to the fresh same-owner session and final generation uses its original reservation once",
+        "a retained final result completes the same reservation after interrupted receipt commit, without a new provider call",
+        "uncertain final dispatch stays pending across same-account session changes; lookup never resets its marker or releases credits",
+        "result lookup expires safely and a missing account AI mount cannot fall through to the legacy AI dispatcher",
+        "result lookup requires current verified account headers, service acceptance and exact bounded lookup fields",
+        "deletion during provider execution cannot recreate erased account result content",
+        "adaptive dispatch uses the verified allowance plan, bypasses old shared total, and never charges a blocked burst",
+        "uncertain final timeout remains pending briefly, then recovery releases once after grace and never dispatches again",
+        "ASR alone stays resumable until TTL and an expired transcript never produces a debit or new upload",
+        "final result retained before a ledger write failure commits exactly once across reopened stores and reauthentication",
+        "a committed result survives the response-side crash with no second charge or provider request",
+        "startup commits validated success after payload TTL without reviving expired content or dispatch permission",
+        "pre-upgrade committed result with expired payload stays charged and expired after the new observation grace",
+        "late provider completion after the durable release fence cannot recreate a result or debit",
+        "startup reconciliation closes an old discovered reservation after every database reopens without a client recovery call",
+        "reservation boundary failure never invokes the provider and converges after restart (reserved=false)",
+        "reservation boundary failure never invokes the provider and converges after restart (reserved=true)",
+        "periodic server cleanup settles an aged unknown dispatch without a recovery request or restart",
+        "another owner cannot settle or recover the first owners job and re-login preserves the terminal outcome",
+        "account revocation terminates an unknown dispatch without restoring access or touching local learning data",
+        "refund while a paid reservation is uncertain never compensates the revoked pack or erases an earlier result"
+      ],
+      "selectionPattern": "^(?:ordinary verified account dispatches with service acceptance without beta/research consent; a fresh unaccepted account gets no grant|actual HTTP flow charges once, restores lost success across reopen, rejects changed content and expires recovery|ASR reservation and final answer share one credit; duplicate ASR is cached and a second final operation cannot reuse it|two real HTTP requests competing for final credit dispatch only one; exhaustion includes a safe settings instruction|terminal invalid output releases once; definite daily safety rejection releases reservation without dispatch|uncertain provider failure never releases or redispatches, including reopened pending dispatch markers|duplicate requests while a provider is running cannot dispatch or charge twice|adapter validation failure releases once but never permits redispatch of the failed ID|retained result survives commit failure; retry completes receipt once without provider redispatch|logout while provider is pending withholds result; B cannot recover A result; new A session cannot revive unfinished old admission|server result storage encrypts synthetic payload; confirmed purchase revocation blocks committed receipt recovery|account headers with missing mount fail closed; unchanged installation beta flow still succeeds|direct account headers cannot bypass the research collection fence or change installation consent|real account AI HTTP refresh composes with the verified purchase ledger and background hold/renewal processing|result-only lookup after a new same-account session recovers success at zero balance without upstream or another debit|an ASR-only job hands off to the fresh same-owner session and final generation uses its original reservation once|a retained final result completes the same reservation after interrupted receipt commit, without a new provider call|uncertain final dispatch stays pending across same-account session changes; lookup never resets its marker or releases credits|result lookup expires safely and a missing account AI mount cannot fall through to the legacy AI dispatcher|result lookup requires current verified account headers, service acceptance and exact bounded lookup fields|deletion during provider execution cannot recreate erased account result content|adaptive dispatch uses the verified allowance plan, bypasses old shared total, and never charges a blocked burst|uncertain final timeout remains pending briefly, then recovery releases once after grace and never dispatches again|ASR alone stays resumable until TTL and an expired transcript never produces a debit or new upload|final result retained before a ledger write failure commits exactly once across reopened stores and reauthentication|a committed result survives the response-side crash with no second charge or provider request|startup commits validated success after payload TTL without reviving expired content or dispatch permission|pre-upgrade committed result with expired payload stays charged and expired after the new observation grace|late provider completion after the durable release fence cannot recreate a result or debit|startup reconciliation closes an old discovered reservation after every database reopens without a client recovery call|reservation boundary failure never invokes the provider and converges after restart \\(reserved=false\\)|reservation boundary failure never invokes the provider and converges after restart \\(reserved=true\\)|periodic server cleanup settles an aged unknown dispatch without a recovery request or restart|another owner cannot settle or recover the first owners job and re-login preserves the terminal outcome|account revocation terminates an unknown dispatch without restoring access or touching local learning data|refund while a paid reservation is uncertain never compensates the revoked pack or erases an earlier result)$",
+      "requestedFailureCount": 36,
+      "exitCode": 0,
+      "elapsedMs": 14611,
+      "permission": "require_escalated for synthetic loopback and fixture hardlinks; external fetch guard and noRealCredentials preload retained",
+      "parsedResult": true,
+      "counts": {
+        "suitesPassed": 2,
+        "suitesFailed": 0,
+        "suitesPending": 0,
+        "testsPassed": 36,
+        "testsFailed": 0,
+        "testsPending": 0
+      },
+      "suites": [
+        {
+          "file": "tests/accounts/accountAiGateway.test.ts",
+          "status": "passed",
+          "passed": 22,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        },
+        {
+          "file": "tests/accounts/accountAiSettlementGateway.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "synthetic_http_billing_deletion",
+      "commandBase": "node --max-old-space-size=2048 -r ./tests/helpers/noRealCredentials.cjs node_modules/jest/bin/jest.js --runInBand --no-cache --silent --json --testNamePattern <exactFailureNames> --runTestsByPath",
+      "files": [
+        "tests/commerce/creditPackRecovery.test.ts",
+        "tests/commerce/billingLifecycle.test.ts",
+        "tests/accounts/accountDeletion.test.ts"
+      ],
+      "selectedExactTestNames": [
+        "authenticated product RTDN grants once before consume, preserves contract, and rejects forged push",
+        "OIDC is validated before notification handling; forged install auth/wrong package/subscription/malformed data never reaches Publisher",
+        "duplicate/out-of-order subscription notifications requery current provider state and do not mint; authenticated restore reconciles renewal once",
+        "provider CANCELED wins over the notification type",
+        "provider IN_GRACE_PERIOD wins over the notification type",
+        "provider ON_HOLD wins over the notification type",
+        "provider PAUSED wins over the notification type",
+        "provider EXPIRED wins over the notification type",
+        "provider PENDING wins over the notification type",
+        "provider PENDING_PURCHASE_CANCELED wins over the notification type",
+        "provider outage returns retry and keeps allowance withheld; unknown token/test notification creates no account or ack",
+        "full voided order is confirmed through paginated read-only API; duplicate refunds cannot revive that period",
+        "historical refund revokes the matching order, not a newer paid renewal; unconfirmed/partial/wrong orders do not fabricate revocation",
+        "cancelled processing cannot publish late provider metadata; unsupported pending refund review never approves a payment action",
+        "HTTP requires exact confirmed body and same-owner authentication; response is accepted, never completed",
+        "missing request store fails closed and public email page needs no installation, login or password"
+      ],
+      "selectionPattern": "^(?:authenticated product RTDN grants once before consume, preserves contract, and rejects forged push|OIDC is validated before notification handling; forged install auth/wrong package/subscription/malformed data never reaches Publisher|duplicate/out-of-order subscription notifications requery current provider state and do not mint; authenticated restore reconciles renewal once|provider CANCELED wins over the notification type|provider IN_GRACE_PERIOD wins over the notification type|provider ON_HOLD wins over the notification type|provider PAUSED wins over the notification type|provider EXPIRED wins over the notification type|provider PENDING wins over the notification type|provider PENDING_PURCHASE_CANCELED wins over the notification type|provider outage returns retry and keeps allowance withheld; unknown token/test notification creates no account or ack|full voided order is confirmed through paginated read-only API; duplicate refunds cannot revive that period|historical refund revokes the matching order, not a newer paid renewal; unconfirmed/partial/wrong orders do not fabricate revocation|cancelled processing cannot publish late provider metadata; unsupported pending refund review never approves a payment action|HTTP requires exact confirmed body and same-owner authentication; response is accepted, never completed|missing request store fails closed and public email page needs no installation, login or password)$",
+      "requestedFailureCount": 16,
+      "exitCode": 0,
+      "elapsedMs": 10399,
+      "permission": "require_escalated for synthetic loopback and fixture hardlinks; external fetch guard and noRealCredentials preload retained",
+      "parsedResult": true,
+      "counts": {
+        "suitesPassed": 3,
+        "suitesFailed": 0,
+        "suitesPending": 0,
+        "testsPassed": 16,
+        "testsFailed": 0,
+        "testsPending": 78
+      },
+      "suites": [
+        {
+          "file": "tests/accounts/accountDeletion.test.ts",
+          "status": "focused",
+          "passed": 2,
+          "failed": 0,
+          "pending": 36,
+          "failures": []
+        },
+        {
+          "file": "tests/commerce/creditPackRecovery.test.ts",
+          "status": "focused",
+          "passed": 1,
+          "failed": 0,
+          "pending": 34,
+          "failures": []
+        },
+        {
+          "file": "tests/commerce/billingLifecycle.test.ts",
+          "status": "focused",
+          "passed": 13,
+          "failed": 0,
+          "pending": 8,
+          "failures": []
+        }
+      ]
+    }
+  ],
+  "environmentRecheckTotals": {
+    "suitesPassed": 7,
+    "suitesFailed": 0,
+    "suitesPending": 0,
+    "testsPassed": 57,
+    "testsFailed": 0,
+    "testsPending": 104
+  },
+  "effectiveUniqueTests": {
+    "passed": 535,
+    "failed": 0,
+    "pending": 0,
+    "total": 535
+  },
+  "alphaApplicability": {
+    "exactAlpha87Run": false,
+    "exactAlpha87BinaryRun": false,
+    "statement": "All executions use testedHead. Unchanged tested app modules are reusable regression evidence; changed config, tests and server paths require separate Alpha87/live-server contract review.",
+    "testFileComparisons": [
+      {
+        "file": "tests/accounts/accountIntegration.test.ts",
+        "testedBlob": "effa165dbf3dc82e3a1ffeaac7c4aeb275b94255",
+        "alpha87Blob": "effa165dbf3dc82e3a1ffeaac7c4aeb275b94255",
+        "same": true
+      },
+      {
+        "file": "tests/accounts/scopedLearning.test.ts",
+        "testedBlob": "c9cfb758b8e93738a455148c3ecccc55678c575e",
+        "alpha87Blob": "c9cfb758b8e93738a455148c3ecccc55678c575e",
+        "same": true
+      },
+      {
+        "file": "tests/accounts/authProvider.test.ts",
+        "testedBlob": "07d8c52c468c8cff67fcd751335b9c77c341dc11",
+        "alpha87Blob": "07d8c52c468c8cff67fcd751335b9c77c341dc11",
+        "same": true
+      },
+      {
+        "file": "tests/accounts/localVault.test.ts",
+        "testedBlob": "ac2c7316ebe43d140ff22d9475e2757d4a4ef51b",
+        "alpha87Blob": "ac2c7316ebe43d140ff22d9475e2757d4a4ef51b",
+        "same": true
+      },
+      {
+        "file": "tests/accounts/firebaseTokenVerifier.test.ts",
+        "testedBlob": "9307a9ea5f1f15edbc0b8f8d7bc960f92abcb808",
+        "alpha87Blob": "9307a9ea5f1f15edbc0b8f8d7bc960f92abcb808",
+        "same": true
+      },
+      {
+        "file": "tests/accounts/submissionRecovery.test.ts",
+        "testedBlob": "8e581446c4f0164869ae55a8888ecca79e20c2df",
+        "alpha87Blob": "8e581446c4f0164869ae55a8888ecca79e20c2df",
+        "same": true
+      },
+      {
+        "file": "tests/recordingDraft.test.ts",
+        "testedBlob": "26e644013140f27439f6b484554ada176e1321c5",
+        "alpha87Blob": "26e644013140f27439f6b484554ada176e1321c5",
+        "same": true
+      },
+      {
+        "file": "tests/notePlayback.test.ts",
+        "testedBlob": "f5f713d283bdc490e4f48ae3cbb8f714aababb90",
+        "alpha87Blob": "f5f713d283bdc490e4f48ae3cbb8f714aababb90",
+        "same": true
+      },
+      {
+        "file": "tests/fileStorageAndReconciliation.test.ts",
+        "testedBlob": "fb2aeefc6acb806a94cbf5216b4247b37f082280",
+        "alpha87Blob": "fb2aeefc6acb806a94cbf5216b4247b37f082280",
+        "same": true
+      },
+      {
+        "file": "tests/recordingStartGate.test.ts",
+        "testedBlob": "31c2f1e4c1702e3aa9fa34f5b8ddda86f32e1317",
+        "alpha87Blob": "31c2f1e4c1702e3aa9fa34f5b8ddda86f32e1317",
+        "same": true
+      },
+      {
+        "file": "tests/sqliteSchema.test.ts",
+        "testedBlob": "0cd0173d406834672e8544670ebc0f850be02ce9",
+        "alpha87Blob": "0cd0173d406834672e8544670ebc0f850be02ce9",
+        "same": true
+      },
+      {
+        "file": "tests/databaseMigration.test.ts",
+        "testedBlob": "c7c3ba5515055eac1c7016fcbe3558823f5c2209",
+        "alpha87Blob": "c7c3ba5515055eac1c7016fcbe3558823f5c2209",
+        "same": true
+      },
+      {
+        "file": "tests/readingPracticeLoop.test.ts",
+        "testedBlob": "5e7bba4c376128dbd1c4d7de3fff4ded8b469ef2",
+        "alpha87Blob": "5e7bba4c376128dbd1c4d7de3fff4ded8b469ef2",
+        "same": true
+      },
+      {
+        "file": "tests/accounts/accountAiGateway.test.ts",
+        "testedBlob": "e96209ae7337a3f98069caa2a88f50887ff6e8eb",
+        "alpha87Blob": "5c31ad4ba1f90d7fe07a58fbd4c74764bdd83afd",
+        "same": false
+      },
+      {
+        "file": "tests/accounts/accountAiSettlementGateway.test.ts",
+        "testedBlob": "5426849d2c74da86dad489e1844a2a6402637de6",
+        "alpha87Blob": null,
+        "same": false
+      },
+      {
+        "file": "tests/accounts/accountAiSettlements.test.ts",
+        "testedBlob": "22009c0666d40d7f4c548ba0888d16b1b3865d83",
+        "alpha87Blob": null,
+        "same": false
+      },
+      {
+        "file": "tests/commerce/creditPackRecovery.test.ts",
+        "testedBlob": "4b4ffcd876049e51f3bafd28dd748f5674f21c69",
+        "alpha87Blob": null,
+        "same": false
+      },
+      {
+        "file": "tests/commerce/creditPacks.test.ts",
+        "testedBlob": "4455a1c92bef5ab480cbd2ff76e0c7fba72f73f0",
+        "alpha87Blob": "93436cb7b99e138afa095851daa95e301c3106f6",
+        "same": false
+      },
+      {
+        "file": "tests/commerce/billingLifecycle.test.ts",
+        "testedBlob": "fc9c13fb29356e11db3d95e31cce4580a1d5bc75",
+        "alpha87Blob": "fc9c13fb29356e11db3d95e31cce4580a1d5bc75",
+        "same": true
+      },
+      {
+        "file": "tests/commerce/subscriptionLifecycleComposition.test.ts",
+        "testedBlob": "2270b89e9d1f9aec74b843349d3b11880ea0d3db",
+        "alpha87Blob": "2270b89e9d1f9aec74b843349d3b11880ea0d3db",
+        "same": true
+      },
+      {
+        "file": "tests/commerce/subscriptionTermsUi.test.ts",
+        "testedBlob": "784b1073b970abb7de0f2d483293fa2787ab0c31",
+        "alpha87Blob": "784b1073b970abb7de0f2d483293fa2787ab0c31",
+        "same": true
+      },
+      {
+        "file": "tests/security/aiDataDisclosure.test.ts",
+        "testedBlob": "84f13c1bbd19ceba77c6f4cb3103aba1951df1de",
+        "alpha87Blob": "1288a453301aa71f81dfffdc6fc1a96ffce3dcb9",
+        "same": false
+      },
+      {
+        "file": "tests/accounts/accountAgePolicy.test.ts",
+        "testedBlob": "cc73345c6771bce025a5cf92347c315e9831a579",
+        "alpha87Blob": "cc73345c6771bce025a5cf92347c315e9831a579",
+        "same": true
+      },
+      {
+        "file": "tests/accounts/accountAgeUi.test.ts",
+        "testedBlob": "cdea41d67f1f8f0f6f054dc7c896d72a466058b7",
+        "alpha87Blob": "cdea41d67f1f8f0f6f054dc7c896d72a466058b7",
+        "same": true
+      },
+      {
+        "file": "tests/security/qualityConsentSync.test.ts",
+        "testedBlob": "0d285c8139532f005f361c8cdb86402e3442c061",
+        "alpha87Blob": "0d285c8139532f005f361c8cdb86402e3442c061",
+        "same": true
+      },
+      {
+        "file": "tests/accounts/accountServiceParticipation.test.ts",
+        "testedBlob": "f926c765a888e7e32751b0995141fba086cb83d0",
+        "alpha87Blob": "f926c765a888e7e32751b0995141fba086cb83d0",
+        "same": true
+      },
+      {
+        "file": "tests/accounts/accountDeletion.test.ts",
+        "testedBlob": "b6daa6df30f8b2d74956f798ea8661776bad545b",
+        "alpha87Blob": "1180b74365f2b7f038b4197fecb3a3624514b1bf",
+        "same": false
+      },
+      {
+        "file": "tests/accounts/accountDeletionEvidence.test.ts",
+        "testedBlob": "a70c9943e8589ccfe482102c60b98626e0b5276c",
+        "alpha87Blob": null,
+        "same": false
+      },
+      {
+        "file": "tests/accounts/accountDeletionUi.test.ts",
+        "testedBlob": "4fefba9c552ae2cabc73a6c732f1cf60a9aaa910",
+        "alpha87Blob": "572c8241c6946a9b3f157932e02b97773c306b0f",
+        "same": false
+      },
+      {
+        "file": "tests/accounts/accountDeletionClient.test.ts",
+        "testedBlob": "4e0573114550c024e55d640513eb7bc2b03b5796",
+        "alpha87Blob": "4e0573114550c024e55d640513eb7bc2b03b5796",
+        "same": true
+      }
+    ],
+    "unchangedDirectoryTrees": [
+      {
+        "directory": "src/accounts",
+        "sameGitTree": true
+      },
+      {
+        "directory": "src/data",
+        "sameGitTree": true
+      },
+      {
+        "directory": "src/services",
+        "sameGitTree": true
+      },
+      {
+        "directory": "src/commerce",
+        "sameGitTree": true
+      }
+    ],
+    "changedConfigFiles": [
+      "src/config/accountDeletion.ts",
+      "src/config/aiDataDisclosure.ts",
+      "src/config/appVersion.ts",
+      "src/config/privacyPolicy.ts"
+    ],
+    "changedServerFiles": [
+      "src/server/accounts/accountAiResults.ts",
+      "src/server/accounts/accountAiRoutes.ts",
+      "src/server/accounts/accountAiSettlement.ts",
+      "src/server/accounts/accountDeletionEvidence.ts",
+      "src/server/accounts/accountDeletionExecutor.ts",
+      "src/server/accounts/accountDeletionRequests.ts",
+      "src/server/accounts/accountRoutes.ts",
+      "src/server/accounts/accountServiceParticipation.ts",
+      "src/server/accounts/accountSessionService.ts",
+      "src/server/accounts/accountVerificationRuntime.ts",
+      "src/server/accounts/accountVerificationServer.ts",
+      "src/server/accounts/aiReports.ts",
+      "src/server/accounts/maintenanceQuiescence.ts",
+      "src/server/accounts/maintenanceWork.ts",
+      "src/server/accounts/sqliteAccountStore.ts",
+      "src/server/billing/accountBillingRoutes.ts",
+      "src/server/billing/allowanceLedger.ts",
+      "src/server/billing/billingLifecycle.ts",
+      "src/server/billing/creditPackLedger.ts",
+      "src/server/billing/creditPackService.ts",
+      "src/server/billing/playPublisher.ts",
+      "src/server/billing/subscriptionStore.ts",
+      "src/server/gatewayServer.ts"
+    ],
+    "testBoundaryFiles": [
+      {
+        "file": "jest.config.js",
+        "testedBlob": "e802733b32c6aa612ffbe34ee0716ac6754df2f4",
+        "alpha87Blob": "e802733b32c6aa612ffbe34ee0716ac6754df2f4",
+        "same": true
+      },
+      {
+        "file": "tests/helpers/offlineValidation.cjs",
+        "testedBlob": "a7bcdbfd94b5deb4d39dbfbd12db8d99d25f08db",
+        "alpha87Blob": "a7bcdbfd94b5deb4d39dbfbd12db8d99d25f08db",
+        "same": true
+      },
+      {
+        "file": "tests/helpers/noRealCredentials.cjs",
+        "testedBlob": "464eb8e4a80926f031f05f3ea1ab7a3dfed8e0e7",
+        "alpha87Blob": "464eb8e4a80926f031f05f3ea1ab7a3dfed8e0e7",
+        "same": true
+      },
+      {
+        "file": "tests/accounts/fixture.ts",
+        "testedBlob": "86ee71d3ded135860081e3269346149070954d25",
+        "alpha87Blob": "86ee71d3ded135860081e3269346149070954d25",
+        "same": true
+      }
+    ]
+  },
+  "effectiveGroups": [
+    {
+      "name": "auth_account_scope",
+      "suites": 5,
+      "uniqueTests": 171,
+      "passed": 171,
+      "failed": 0,
+      "pending": 0,
+      "environmentRecheckedFailures": 5
+    },
+    {
+      "name": "recording_persistence",
+      "suites": 5,
+      "uniqueTests": 56,
+      "passed": 56,
+      "failed": 0,
+      "pending": 0,
+      "environmentRecheckedFailures": 0
+    },
+    {
+      "name": "notes_migration_idempotency",
+      "suites": 3,
+      "uniqueTests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0,
+      "environmentRecheckedFailures": 0
+    },
+    {
+      "name": "ai_settlement_recovery",
+      "suites": 3,
+      "uniqueTests": 64,
+      "passed": 64,
+      "failed": 0,
+      "pending": 0,
+      "environmentRecheckedFailures": 36
+    },
+    {
+      "name": "purchases_refund_rtdn",
+      "suites": 5,
+      "uniqueTests": 94,
+      "passed": 94,
+      "failed": 0,
+      "pending": 0,
+      "environmentRecheckedFailures": 14
+    },
+    {
+      "name": "age_consent",
+      "suites": 5,
+      "uniqueTests": 52,
+      "passed": 52,
+      "failed": 0,
+      "pending": 0,
+      "environmentRecheckedFailures": 0
+    },
+    {
+      "name": "deletion_request_evidence",
+      "suites": 4,
+      "uniqueTests": 79,
+      "passed": 79,
+      "failed": 0,
+      "pending": 0,
+      "environmentRecheckedFailures": 2
+    }
+  ],
+  "finalAssessment": {
+    "focusedOfflineRegression": "PASS",
+    "uniqueSuites": 30,
+    "uniqueTests": {
+      "passed": 535,
+      "failed": 0,
+      "pending": 0,
+      "total": 535
+    },
+    "originalSandboxFailures": "52 synthetic loopback fetch failures, 5 synthetic fixture hardlink failures. All 57 exact failed tests passed once with scoped permission; 104 intentionally unselected assertions in reruns were already executed in original groups.",
+    "productFailureObservedAfterEnvironmentCorrection": false,
+    "releaseGo": "NOT_DETERMINED_BY_OFFLINE_TESTS",
+    "notVerified": [
+      "Alpha87 physical-device login/token refresh/account switch",
+      "Actual native permanent recording and app force-stop/restart playback",
+      "Live Firebase/Render ASR-AI and production result/credit settlement",
+      "Real Play purchase/restore/refund and authenticated RTDN delivery",
+      "Live deletion/retention external evidence and backup/restore drill"
+    ]
+  }
+}
