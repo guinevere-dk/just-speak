@@ -1,7 +1,7 @@
 # TASK-028 — 단일 수동 Linux CI Debug AAB 실측 (사용자 조건부 승인)
 
 작성/승인: ChatGPT / 2026-11-02 KST.
-상태: **REWORK — R2 추가 승인 확보; 기본 브랜치 한 파일 수정·조건부 수동 CI 추가1회 허용**.
+상태: **BLOCKED/HOLD — R2 Gradle exit1, 실제 실패 원인 미확정; R3 미승인/기본 브랜치 수정·CI 금지**.
 권장 모델·추론: **GPT-6 Astra / Ultra** (CI 공급망·GitHub Actions 권한·과금 위험 및 source 전송 경계).
 저장소/협업 브랜치: guinevere-dk/just-speak / codex/isolated-learning-transfer.
 GitHub Actions 기본 브랜치: p1-ai-quality-spike (workflow 등록에만 승인, 일반 앱 변경/merge 금지).
@@ -173,3 +173,22 @@ R2는 사용자 승인 시 **새 수동 CI dispatch 최대1회/표준 ubuntu-24.
 8. TASK-028-RESULT.md에 R1 이력을 보존하고 R2 결과/실제 counts, 기본 브랜치 workflow 등록 commit 및 새 YAML SHA, billing 확인·CI run URL/Gradle/Debug key/AAB/artifact·비밀/잔여 위험 및 멈춤 사유 기록. coordination/CURRENT를 REVIEW로 보고 commit 별도 일반 push·원격 SHA 확인 후 중단. TASK-026 BLOCKED/HOLD 유지.
 
 **중요한 경계:** 이번 승인으로 R1 rerun이나 CI 세 번째 시험·기본 브랜치 다른 파일 변경·권한 상승·실 Play 서명/업로드·Firebase/운영/실계정/실결제/기기·SDK 외 임의 다운로드·기존 자료 삭제는 허용되지 않는다. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH 유지.
+
+## ChatGPT R2 결과 최종 검토 — 2026-11-03 KST
+
+**TASK-028: BLOCKED — R2_GRADLE_EXIT1_ROOT_CAUSE_UNKNOWN.** 이전 R2 실행 승인은 이미 소진됐다. 과거 지시서의 R2 '실행 가능' 문구는 시행 이전의 역사 기록이며, 지금 추가 workflow 수정·CI dispatch·Gradle/Key 작업을 허용하지 않는다.
+
+- R2 실행 링크: https://github.com/guinevere-dk/just-speak/actions/runs/41537598436. GitHub workflow_dispatch/run2/attempt1/status=completed/conclusion=failure, job 125593315054. 기본 브랜치 등록 SHA 70d25af9c569f5d7f52d8dd9f64a16d196e339d2, 협업 R2 리뷰 SHA 73a933fd3986c59b84d7892954b3852ec68e4add.
+- CMake 실물 검증과 공개 입력344경로/343blob·npm ci/NDK/CMake·Gradle9.3.1 ZIP SHA 전제는 통과. Gradle :app:bundleDebug 단 한 번 실행(exit1, 약27초), Debug 키1개 생성. 검증된 AAB0개/업로드 AAB0개. 원시 stdout/stderr·부분 AAB 존재 여부는 UNKNOWN.
+- workflow 현재 run helper는 runner 내부 logs/gradle-bundle-debug.stdout 및 stderr에만 내용을 보존하고 GitHub CI evidence에 두 SHA256만 기록. 정제 Git log는 events code만. GitHub Actions 실제 전체 job log(916줄)를 확인했으나 Gradle 에러 텍스트 없음. SHA만으로 Gradle root cause 복구 불가능. 특정 Maven/JDK/plugin/Gradle guard 원인이라고 추측해서 수정 금지.
+- 후속 보고 상세: [TASK-028 R2 ChatGPT REVIEW](../reports/TASK-028-R2-CHATGPT-REVIEW.md). TASK-026 BLOCKED/HOLD 유지. TASK-029 자동 발행 금지.
+
+### 다음에 Codex가 실행 가능한 범위: **문서·정적 진단 설계만**
+
+권장 **GPT-6 Astra / Ultra**. 최신 ff-only/clean 및 R2 workflow/CI 증거·현재 TASK/CURRENT 확인 후 아래만 수행할 것.
+1. 이전 R2 raw stdout/stderr가 runner 종료와 함께 접근 불가한 현실을 인정하고, **다음 실행에서만** 실패 원인을 남기도록 현재 stdout/stderr 파일을 읽는 범위 제한된 정제 Gradle diagnostics 설계를 제안한다. 무조건 raw log artifact 업로드·secret 포함 raw stacktrace 출력 금지.
+2. `run` helper와 기존 event-only sanitized.log, artifact expected allowlist를 비교하고, 8~16KiB 이하로 실패 task/exception 유형/원인만 정제한 요약의 최소 코드 diff 설계·정적 합성 테스트 작성. 토큰/credentials/환경 변수·사용자 경로·URL userinfo/query·고위험 상세 메시지 누출을 차단하고 redaction failure는 FAIL CLOSED; 실제 Gradle/source/새 툴 실행0.
+3. 기능/소스/lock/기존 workflow/기본 브랜치/로그·CI/의존성 다운로드·디버그 키/계정 설정변경·기존 보존 자료 삭제 **모두 0** 유지. 완료 시 별도 분석 보고·현재 상태 REVIEW만 작업 브랜치에 문서 커밋하고 중단. 새 TASK 번호 자동 생성 금지.
+4. 추후 세 번째 CI 또는 워크플로 수정은 **별도 사용자 명시 승인**이 필요. 승인 전 R3 workflow 패치 등록/dispatch 금지. 비용$0, 기존 pin/HTTPS 잔여 egress 위험 수용, 최대1회/60분/Gradle1회는 후속 새 승인 시에도 명시해야 하며 자동 이월하지 않는다.
+
+**SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH.**
