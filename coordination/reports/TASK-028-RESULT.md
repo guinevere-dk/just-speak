@@ -243,3 +243,29 @@ runner JSON의 `artifactUploadInvocationsAtReportWrite=0`은 **후속 upload 이
 이번 새 ignored R2 영역만 metadata 측정: reviewed-cmake.yml58,867bytes, 최종 workflow58,867bytes, r2.patch6,387bytes, 증거ZIP9,303bytes = **4파일133,424bytes 증가**(기존 없음). 공식 보고서와 검증 소스는 별도 Git 기록이다. 기존 R1/초안/TASK-017·018·026/benchmark/p1b-stage2·보호 자료를 유지한다. C등급 검토·실패 증거이므로 삭제0·확보0이며 전체 재귀 스캔·기존 전수 해시는 반복하지 않았다. 로컬 설치/의존성 다운로드/빌드/ACL/공개 앱·캐시 staging0; 승인된 정제 CI 증거 ZIP 수신1회는 별도다.
 
 TASK-026 **BLOCKED/HOLD**, TASK-029 미시작. R2 한도 소진 후 실행 중단. CURRENT REVIEW 및 결과를 별도 커밋·일반 push하고 작업/기본 브랜치 원격 SHA를 확인한다. **SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NO_GO_SIGNING_WRAPPER / BLOCKED_RELEASE_PATH** 유지.
+
+## R2 후속 진단 설계 — 2026-11-03 KST / REVIEW
+
+**REVIEW / DESIGN_AND_SYNTHETIC_TESTS_ONLY / R3_NOT_AUTHORIZED.** 최신 원격 `6383326e3b2204dff6ede3e4e432d039ed516b44`의 마지막 ChatGPT 검토와 사용자 지시에 따라 문서·정적 분석·합성 보안 시험만 수행했다. 요청 모델 GPT-6 Astra / Ultra. R2 Gradle exit1의 실제 근본 원인은 여전히 **UNKNOWN**이며 JDK/Gradle/Maven/앱/보안 가드를 추측으로 수정하지 않았다.
+
+- 설계·검증 기록 커밋: **`a6f680037a124d76ca188c27cae3e40958e9b8c2`**.
+- [진단 설계와 최소 통합 변경안](TASK-028-R2-DIAGNOSTIC-DESIGN.md), [검토 전용 순수 prototype](TASK-028-R2-DIAGNOSTIC-PROTOTYPE.py), [합성 보안 시험](TASK-028-R2-DIAGNOSTIC-TEST.py), [결과 JSON](TASK-028-R2-DIAGNOSTIC-VALIDATION.json).
+- 기존 기본 HEAD **70d25af9c569f5d7f52d8dd9f64a16d196e339d2**, 등록 YAML SHA **14bc9a1b18d14eb0db68c275d41a84af87aea18ae15c0b7f37719f78b624cbf1**에서 stdout/stderr 파일→exit/시간/SHA 기록→Stop→event-only sanitized.log→명시 artifact allowlist 흐름을 줄번호로 분석했다. 이번 새 workflow/YAML patch·기본 브랜치 변경은0이다.
+
+권장안은 **기존 verification.json의 gradleDiagnostic 객체(최대8KiB)**이다. 원문 줄·stacktrace·임의 메시지·task명·Maven 좌표·URL·경로·환경 값을 복사하지 않고 검토된 고정 task/exception/cause/guard/dependency ID만 출력한다. 모든 결과의 rootCause는 UNCONFIRMED. 패턴으로 모든 비밀을 탐지한다고 주장하지 않으며, 임의 입력 문자열을 출력하지 않는 구조를 우선한다.
+
+입력은 stream당256KiB·4,096줄·줄당4,096문자, strict UTF-8·제어문자 검사, 출력은 닫힌 schema+canonical bytes 대조+8,192bytes 상한이다. 읽기·분류·직렬화·검증 실패는 고정 DIAGNOSTIC_UNAVAILABLE로 대체한다. Gradle 호출 전 NOT_CAPTURED 기본값, 정상적으로 확보한 nonzero snapshot에서만 갱신, 원래 exit/Stop/실행 횟수 유지가 설계 계약이다. 새 artifact 파일·raw log 업로드·event 로그의 자유 텍스트·업로드 경로 확장은 제안하지 않았다.
+
+`python -B coordination/reports/TASK-028-R2-DIAGNOSTIC-TEST.py`: **87개 통과·실패0**, 비밀값 치환256쌍 포함, 출력 최대 관측375bytes. 의존성/DSL/task/exception/guard 등 분류, 토큰·credential·URL userinfo/query·환경/개인 경로·PEM/임의 메시지 비노출, UTF-8/ANSI/control·길이 제한, reader/classifier/serializer 예외·중복 JSON 키 주입·허용 외 DTO 거부를 확인했다. AST·JSON·문서 링크·민감정보 패턴·workspace:check·diff 검증도 통과했다. 패턴 검사를 완전한 비노출 증명으로 확대하지 않는다.
+
+prototype SHA256(LF) **c8a9b7045c05bf7f29f2aabf8bd01b2ba5c479af3fb613ec2bbefa343dbdecd5**, test SHA256(LF) **79616c81aebdf9408c28e944283d2a4f7794dd52a9ee197a111173ed1f7ab05b**, validation JSON SHA256(LF) **1091cdf0614dc4a1bcac7099d4cc3531d66ba97586e2738813d1ca6bfa41b4b1**. 테스트는 표준 라이브러리와 새 합성 canary만 사용하며 실제 자격증명·raw Gradle 출력·앱 소스를 실행하지 않았다.
+
+**미완료·검증 한계:** Linux FD reader와 실제 링크/FIFO/hardlink/TOCTOU/동시 writer·종단 artifact 통합은 **미구현/미검증**이다. reader 실패 및 catch/rethrow 시험은 메모리 계약 예제이며 실제 OS/workflow 통합 통과가 아니다. 현 run의 xb를 필요한 Gradle 경로에서만 x+b로 바꾸고 원 FD를 유지하는 설계, limit+1 읽기·identity/크기/mtime/ctime/해시 일치·writer 안정성 확인을 후속 승인 구현의 조건으로 제시했다. p.poll 종료만으로 모든 writer 종료를 증명하지 못한다. 강제 종료 시 요약 자체가 없을 수 있고, 임의 플러그인이 고정 오류 문구를 위조할 수 있다. 분류가 적거나 없으면 UNKNOWN/UNAVAILABLE로 남긴다.
+
+독립 agent가 현재 데이터 흐름과 정제 정책을 읽기 전용 검토했다. 확정 원문 누출 경로를 발견하지 못했으며, reader 상한과 실제 I/O 제한의 차이·조기 guard 기본값·모의 시험과 실제 통합의 구분을 문서에 반영했다. 이 결과는 R2 원인 확정·실제 AAB 성공·R3 실행 승인이 아니다.
+
+이번 실제 CI/Gradle/Debug key/의존성 다운로드/원시 로그 재취득/계정 변경/기존 자료 삭제는 **모두0**. 앱/소스/lock/기본 workflow·INPUTS 변경0, 새 실행 번호/비용 pin/등록 부모 수정0. 계정 billing을 새로 확인하지 않았으며 이전 $0 증거를 미래 실행 승인으로 재사용하지 않는다. 새로운 R3에는 workflow 정확한 diff·진단 공개 범위·현재 비용$0·잔여 HTTPS 위험·Linux1회/60분·Gradle1회 등 별도 명시 승인이 필요하다.
+
+저장공간: 새 공식 설계/순수 prototype/test/validation **4파일46,711bytes**와 기존 RESULT/CURRENT 후속 문서만 추가했다. 새 ignored artifact·임시 fixture 파일0, 기존 R1/R2·TASK-017/018/026·보호 입력 보존. 변경 파일 metadata만 확인했으며 대규모 스캔/기존 전수 해시/삭제·확보0. C등급 검토 증거로 보존한다.
+
+결과를 REVIEW로 일반 push·원격 SHA 확인 후 중단한다. **TASK-026 BLOCKED/HOLD, TASK-028 실제 실행 HOLD/R3 미승인, TASK-029 미시작**. SIGNED_PLAY_AAB=false / PLAY_UPLOAD=false / PRODUCTION_GO=false / NETWORK_EGRESS_ENFORCEMENT_NOT_IMPLEMENTED 유지. Codex 자체 PASS 판정 없음.
