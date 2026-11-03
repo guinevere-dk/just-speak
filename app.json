@@ -2,13 +2,13 @@
   "expo": {
     "name": "매일 오픽",
     "slug": "just-speak",
-    "version": "1.1.8",
+    "version": "1.1.9",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.justspeak.app",
-      "versionCode": 87,
+      "versionCode": 88,
       "intentFilters": [{
         "action": "VIEW", "autoVerify": true,
         "category": ["BROWSABLE", "DEFAULT"],
