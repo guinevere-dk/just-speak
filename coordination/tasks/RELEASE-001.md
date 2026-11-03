@@ -1,7 +1,7 @@
 # RELEASE-001 — 매일 오픽 87기준 공식출시 P0 안정화·서버 검증
 
 - 작성: ChatGPT / 2026-11-03 KST. 목표 공식 출시 **2026-11-10**(Google 심사/프로덕션 접근이 허용할 경우).
-- 상태 **READY — P0 검증/분석·안전한 테스트만 승인; 배포/서명/계정 설정 변경 미승인**.
+- 상태 **AUDIT_PASS — 출시 준비 조사·합성검증 완료; 제품 공개 NO_GO, 후속 RELEASE-002 READY**.
 - 권장 모델/추론 **GPT-6 Astra / Ultra** (현재 Alpha와 소스·서버·계정/정책 릴리스 판단). 간단한 집중 자동 테스트는 GPT-6.1 Sol / High 가능.
 - 저장소 guinevere-dk/just-speak, 협업 브랜치 codex/isolated-learning-transfer.
 - 기준 분석 [RELEASE-001-BASELINE-20261103](../reports/RELEASE-001-BASELINE-20261103.md). 시작 원격 HEAD가 기록과 달라졌으면 fetch/ff-only·diff를 확인하고 위험한 자동 병합 없이 중단.
@@ -48,3 +48,11 @@
 - 사용자에게 보고 후 새로운 Code/서명/Play 공개/Render 배포/실결제/파괴적 작업은 개별 명시 승인 전 금지. 원격 ff-only, 기존 TASK-026/028의 evidence 보존, 기존 승인으로 임의 재개 금지.
 
 **NO_PLAY_PUBLISH / NO_RELEASE_SIGNING / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / TASK-026 HOLD / TASK-028 HOLD.**
+
+## ChatGPT 최종 검토 — 2026-11-03 KST
+
+**RELEASE-001: AUDIT_PASS (조사·앱 비교·테스트 범위 한정). PRODUCTION_GO=false.** 검토 원격 SHA 38f4e6055babda7da5485d199dae71168af066b5. 자세한 실증과 P0 분류 [검토 보고서](../reports/RELEASE-001-CHATGPT-REVIEW.md).
+- Play Alpha87 실제 제공/상품+개발자 계정 appeal pending/프로덕션 UI enabled와 서버 live SHA/고지 불일치 독립 점검을 수용. 로그인/구매/AI/DB 실제 종단 검증으로 확대 금지.
+- TypeScript PASS/30 suite·535 unique 합성 PASS는 가용한 오프라인 안전성 근거. 운영 결제 신규 RTDN 복구·AI reserve settlement·계정 삭제 이행·독립 DB/키 복원 및 계정 issue는 미해결.
+- **앱88 후보 GitHub 브랜치 생성**: `release/minimal-88-20261103` @ `b3acfa1880a4ec2a3344031cb05dca24cdbf7f8f` (Alpha87 소스 부모, Play 승인 없이 6파일만). 아직 빌드·서명·업로드 없음.
+- **다음 Task: [RELEASE-002 READY](RELEASE-002.md)** — 최소88 코드/고지·서버 P0 최소 구현 및 합성 테스트. TASK-026/028 계속 HOLD. 최초 운영 서명/배포/실계정 작업은 별도 사전 승인 필요.
