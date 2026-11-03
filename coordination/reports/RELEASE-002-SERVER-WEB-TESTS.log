@@ -1,0 +1,42 @@
+PASS tests/security/aiDataDisclosure.test.ts (7.138 s)
+PASS tests/security/release002PublicNotices.test.ts
+PASS tests/security/privacyPolicyRoute.test.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       28 passed, 28 total
+Snapshots:   0 total
+Time:        10.261 s
+{
+  "mode": "test",
+  "success": true,
+  "suites": 3,
+  "passedSuites": 3,
+  "failedSuites": 0,
+  "tests": 28,
+  "passed": 28,
+  "failed": 0,
+  "pending": 0,
+  "files": [
+    {
+      "file": "tests/security/aiDataDisclosure.test.ts",
+      "passed": 25,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/security/release002PublicNotices.test.ts",
+      "passed": 2,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/security/privacyPolicyRoute.test.ts",
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    }
+  ]
+}

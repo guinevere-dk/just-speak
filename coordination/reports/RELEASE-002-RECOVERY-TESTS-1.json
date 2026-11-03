@@ -1,0 +1,39 @@
+{
+  "task": "RELEASE-002",
+  "scope": "synthetic restore review corrections",
+  "execution": 1,
+  "executionScope": "First run after independent review corrections; third recovery validation attempt overall.",
+  "overallExecution": 3,
+  "priorAttemptsReportedByIntegrationOwner": [
+    {"overallExecution": 1, "result": "compile failure", "reason": "SqliteSubscriptionStore fixture supplied four arguments to a three-argument constructor"},
+    {"overallExecution": 2, "result": "13 setup failures", "reason": "Synthetic report owner did not satisfy the required account ID format"}
+  ],
+  "subsequentCandidateCommit": "99264144dc11151c1d41b6f6f5123fc3cea3e2a6",
+  "command": "node <CANONICAL>/coordination/reports/RELEASE-002-VALIDATE.cjs <SERVER_CANDIDATE> <CANONICAL>/node_modules test tests/accounts/release002Recovery.test.ts",
+  "exitCode": 0,
+  "summary": {
+    "mode": "test",
+    "success": true,
+    "suites": 1,
+    "passedSuites": 1,
+    "failedSuites": 0,
+    "tests": 16,
+    "passed": 16,
+    "failed": 0,
+    "pending": 0,
+    "files": [
+      {
+        "file": "tests/accounts/release002Recovery.test.ts",
+        "passed": 16,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      }
+    ]
+  },
+  "output": "PASS <SERVER_CANDIDATE>/tests/accounts/release002Recovery.test.ts (34.562 s)\n\nTest Suites: 1 passed, 1 total\nTests:       16 passed, 16 total\nSnapshots:   0 total\nTime:        34.857 s\n{\n  \"mode\": \"test\",\n  \"success\": true,\n  \"suites\": 1,\n  \"passedSuites\": 1,\n  \"failedSuites\": 0,\n  \"tests\": 16,\n  \"passed\": 16,\n  \"failed\": 0,\n  \"pending\": 0,\n  \"files\": [\n    {\n      \"file\": \"tests/accounts/release002Recovery.test.ts\",\n      \"passed\": 16,\n      \"failed\": 0,\n      \"pending\": 0,\n      \"failures\": []\n    }\n  ]\n}\n",
+  "externalProviderCalls": 0,
+  "liveDatabaseAccess": 0,
+  "realKeyReads": 0,
+  "productionApproval": false
+}

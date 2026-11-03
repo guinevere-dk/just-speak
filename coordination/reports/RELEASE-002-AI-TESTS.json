@@ -1,0 +1,129 @@
+{
+  "task": "RELEASE-002",
+  "area": "AI settlement",
+  "observedAtUtc": "2026-11-03T14:18:25.025Z",
+  "base": "6065f6f70f7ed2fc2fa522e65d90dfdcb5315044",
+  "selectedSource": "43210e72c77f15c19c1ce08393bd6d016127d7b0",
+  "candidateBranch": "release/account-p0-20261103",
+  "validation": {
+    "harness": "coordination/reports/RELEASE-002-VALIDATE.cjs",
+    "installedDependencies": "canonical node_modules, read-only resolution, no link/install/download",
+    "uniqueSuites": 6,
+    "uniqueTests": 96,
+    "finalPassed": 96,
+    "initialBatch": {
+      "suites": 5,
+      "tests": 94,
+      "passed": 93,
+      "failed": 1,
+      "reason": "Existing accountAiGateway bounded lookup test exceeded Jest 5000ms timeout"
+    },
+    "retry": {
+      "suites": 1,
+      "tests": 22,
+      "passed": 22,
+      "sourceOrTimeoutChange": false
+    },
+    "rollback": {
+      "suites": 1,
+      "tests": 2,
+      "passed": 2
+    },
+    "suiteCounts": {
+      "tests/accounts/accountAiGateway.test.ts": 22,
+      "tests/accounts/accountAiSettlementGateway.test.ts": 15,
+      "tests/accounts/accountAiSettlements.test.ts": 28,
+      "tests/accounts/accountRetention.test.ts": 9,
+      "tests/commerce/jobSettlementLedger.test.ts": 20,
+      "tests/accounts/accountAiRollback.test.ts": 2
+    }
+  },
+  "coverage": [
+    "durable dispatch before provider, no redispatch",
+    "provider failure/uncertain timeout, 24h terminal release",
+    "7d finite operator review and trusted resolution",
+    "retain-before-ledger and ledger-before-response interruptions",
+    "1h result expiry preserves validated settlement receipt",
+    "account switch/revocation/deletion during dispatch",
+    "purchase refund keeps revoked credit absent and committed debt intact",
+    "closed-store restart and startup/periodic reconciliation",
+    "205 jobs, page20, <=40 settlement applications/pass, persistent failure does not starve other204",
+    "exact pinned live v2 constructor upgrades to v3, refuses v3 without mutation, opens synthetic closed-writer v2 snapshot",
+    "exact pinned live credit v1 constructor upgrades to v2 preserving balances/jobs/tokens, refuses v2 without mutation"
+  ],
+  "compatibility": {
+    "resultSchema": 3,
+    "allowanceSchemaUnchanged": 2,
+    "directOldBinaryRollback": false,
+    "required": "Do not downgrade v3 or drop settlement journal. Use compatible code rollback or separately approved quiesced same-generation backup restore plus financial/deletion reconciliation.",
+    "creditSchema": 2
+  },
+  "limitations": [
+    "No operational provider/payment/network/key/DB test",
+    "Money-denominated cost cap and deployed model availability remain unverified",
+    "Bounded application counts do not establish SQL scan/storage latency SLO",
+    "Runtime result retention configuration and operator acknowledgement need operational verification",
+    "Result payload TTL removes body; validated receipt/hash metadata remains in settlement journal"
+  ],
+  "safety": {
+    "liveDeploy": 0,
+    "paidAi": 0,
+    "realPurchase": 0,
+    "externalNetwork": 0,
+    "existingDataDeletion": 0,
+    "syntheticFixtureCleanup": "Existing guarded cleanup only",
+    "task003SchemaOrMethodsImported": false
+  },
+  "files": [
+    {
+      "path": "src/server/accounts/accountAiResults.ts",
+      "bytes": 23832,
+      "sha256": "d162b5a4d342404f04b1697d9ffe40b53a066d02e91bddee4ce93064258162a2"
+    },
+    {
+      "path": "src/server/accounts/accountAiRoutes.ts",
+      "bytes": 12698,
+      "sha256": "3c59b6a8f3ba7e24d008f8f057d36ed704770f3f63eb28de522571becdd566d3"
+    },
+    {
+      "path": "src/server/accounts/accountAiSettlement.ts",
+      "bytes": 3399,
+      "sha256": "ebb17b528ac844083daa98163c87bbc7f516670d81ddabc7bef673f821528d8d"
+    },
+    {
+      "path": "src/server/billing/allowanceLedger.ts",
+      "bytes": 20480,
+      "sha256": "b652e55b29e64511968b627b18cbe7ad27f821a5ff17c03c5ec854ce22180417"
+    },
+    {
+      "path": "tests/accounts/accountAiGateway.test.ts",
+      "bytes": 22625,
+      "sha256": "6ca18bd0d91167a54fde28dd3cfd952e8fbb2238348bdc688b1cbeb6ee23fcd2"
+    },
+    {
+      "path": "tests/accounts/accountRetention.test.ts",
+      "bytes": 6040,
+      "sha256": "ff67291e4e97a8b6ee3d7a4fdb56d7a08b402c1e3dddb82385638c4e8b528d08"
+    },
+    {
+      "path": "tests/accounts/accountAiSettlements.test.ts",
+      "bytes": 15989,
+      "sha256": "828b76b42e48f882f1eca04c878af1d52d4f991a6c05c32b30e735733c98a770"
+    },
+    {
+      "path": "tests/accounts/accountAiSettlementGateway.test.ts",
+      "bytes": 20727,
+      "sha256": "a566d32b36d72ba752b3124820b8e665e2e34be1452177ba7791141fe1ad5a01"
+    },
+    {
+      "path": "tests/accounts/accountAiRollback.test.ts",
+      "bytes": 7997,
+      "sha256": "9437d0ca0e47b1dc08b3e4d7cac8821ea8ad1f83f9130d151cc3d35887b7225f"
+    },
+    {
+      "path": "tests/commerce/jobSettlementLedger.test.ts",
+      "bytes": 12634,
+      "sha256": "9ff5cb043029e6de9f7c2f8edc81f10f2dee88e4aa4444020000d8550c31caef"
+    }
+  ]
+}

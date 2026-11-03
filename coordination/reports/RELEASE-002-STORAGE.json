@@ -1,0 +1,90 @@
+{
+  "task": "RELEASE-002",
+  "measuredAtUtc": "2026-11-03T14:26:17.485Z",
+  "candidates": [
+    {
+      "alias": "APP_CANDIDATE",
+      "trackedFiles": 1448,
+      "logicalBytes": 32942174,
+      "symlinksSkipped": 0,
+      "classification": "C: review candidate; preserve through review",
+      "priorSameScopeMeasurement": null
+    },
+    {
+      "alias": "SERVER_CANDIDATE",
+      "trackedFiles": 1454,
+      "logicalBytes": 33055573,
+      "symlinksSkipped": 0,
+      "classification": "C: review candidate; preserve through review",
+      "priorSameScopeMeasurement": null
+    }
+  ],
+  "evidence": [
+    {
+      "path": "coordination/reports/RELEASE-002-AI-TESTS.json",
+      "bytes": 4990
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-AI-VALIDATION.md",
+      "bytes": 12289
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-APP-RETENTION-NOTICE-TESTS.log",
+      "bytes": 724
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-APP-TESTS.log",
+      "bytes": 3817
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-APP-TYPECHECK.log",
+      "bytes": 68
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-APP-VALIDATION.md",
+      "bytes": 15757
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-CANDIDATES.json",
+      "bytes": 14774
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-OPERATIONS.md",
+      "bytes": 15189
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-PURCHASE-VALIDATION.md",
+      "bytes": 9799
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-RECOVERY-TESTS-1.json",
+      "bytes": 1929
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-RECOVERY-VALIDATION.md",
+      "bytes": 8904
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-SERVER-RETENTION-NOTICE-TESTS.log",
+      "bytes": 732
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-SERVER-WEB-TESTS.log",
+      "bytes": 937
+    },
+    {
+      "path": "coordination/reports/RELEASE-002-VALIDATE.cjs",
+      "bytes": 5084
+    }
+  ],
+  "existingDeletionCount": 0,
+  "cacheOrNodeModulesInstall": 0,
+  "newJunctions": 0,
+  "notes": [
+    "Tracked candidate metadata only; no old workspace/cache recursive scan or rehash.",
+    "New synthetic test fixture cleanup is guarded by fixture ownership and differs from existing data deletion.",
+    "Jest may create disposable transform cache in its temporary area; its total was not measured and is not counted as reclaimed space.",
+    "No prior same-scope measurement or before-volume baseline: increase/reclaimed volume is not asserted.",
+    "Managed candidate worktrees remain needed for REVIEW; no archive/removal yet."
+  ]
+}

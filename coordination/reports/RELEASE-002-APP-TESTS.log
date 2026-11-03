@@ -1,0 +1,154 @@
+PASS tests/security/aiDataDisclosure.test.ts (18.145 s)
+PASS tests/accounts/accountRecovery.test.ts (7.527 s)
+PASS tests/accounts/localVault.test.ts (6.739 s)
+PASS tests/recordingDraft.test.ts
+PASS tests/accounts/restoredSavedFeedback.test.ts (9.521 s)
+PASS tests/accounts/accountAgePolicy.test.ts
+PASS tests/accounts/accountDeletionUi.test.ts
+PASS tests/security/privacyControlsUi.test.ts
+PASS tests/accounts/creditPackUi.test.ts
+PASS tests/security/accountDisclosureScope.test.ts
+PASS tests/accounts/accountAgeUi.test.ts
+PASS tests/accounts/creditPackExperience.test.ts
+PASS tests/security/release88Disclosure.test.ts
+PASS tests/accounts/accountDeletionClient.test.ts
+PASS tests/security/androidSigning.test.ts
+PASS tests/accounts/nativeVaultRecordingRealScope.test.ts
+PASS tests/security/privacyPolicyRoute.test.ts
+
+Test Suites: 17 passed, 17 total
+Tests:       166 passed, 166 total
+Snapshots:   0 total
+Time:        53.926 s
+{
+  "mode": "test",
+  "success": true,
+  "suites": 17,
+  "passedSuites": 17,
+  "failedSuites": 0,
+  "tests": 166,
+  "passed": 166,
+  "failed": 0,
+  "pending": 0,
+  "files": [
+    {
+      "file": "tests/security/aiDataDisclosure.test.ts",
+      "passed": 25,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountRecovery.test.ts",
+      "passed": 16,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/localVault.test.ts",
+      "passed": 17,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/recordingDraft.test.ts",
+      "passed": 21,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/restoredSavedFeedback.test.ts",
+      "passed": 9,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountAgePolicy.test.ts",
+      "passed": 11,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountDeletionUi.test.ts",
+      "passed": 11,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/security/privacyControlsUi.test.ts",
+      "passed": 6,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/creditPackUi.test.ts",
+      "passed": 13,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/security/accountDisclosureScope.test.ts",
+      "passed": 8,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountAgeUi.test.ts",
+      "passed": 7,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/creditPackExperience.test.ts",
+      "passed": 4,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/security/release88Disclosure.test.ts",
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountDeletionClient.test.ts",
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/security/androidSigning.test.ts",
+      "passed": 10,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/nativeVaultRecordingRealScope.test.ts",
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/security/privacyPolicyRoute.test.ts",
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    }
+  ]
+}

@@ -1,0 +1,435 @@
+{
+  "task": "RELEASE-002",
+  "instructionCommit": "ced1dd4bb1cc214576b620d03d0c466f44213c4c",
+  "createdAtUtc": "2026-11-03T14:25:53.528Z",
+  "candidates": [
+    {
+      "kind": "app",
+      "branch": "release/minimal-88-20261103",
+      "base": "5a22872d21263f33bdcb90e1b5164101fa03e68b",
+      "input": "b3acfa1880a4ec2a3344031cb05dca24cdbf7f8f",
+      "sha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+      "tree": "018301d9b669808e1b176e9591c62e3b28cedcfd",
+      "parent": "b3acfa1880a4ec2a3344031cb05dca24cdbf7f8f",
+      "changes": [
+        {
+          "path": "android/app/build.gradle",
+          "blob": "e0d3ba788ead6337c6572f19b0f287ad9047a996",
+          "bytes": 9602,
+          "sha256": "3d361d6cd3b442d8da5a0a81a42d95f2f753b1a77a5424fd38f138f4f031bd54"
+        },
+        {
+          "path": "app.json",
+          "blob": "b9d210d61e45ba261dbbec8c27b6e01eb9b717f2",
+          "bytes": 1274,
+          "sha256": "df26afb2ff76d6e591fb8d1a1619bebb44c42d55e6cb3212a02ddc70afbca1f3"
+        },
+        {
+          "path": "src/config/accountDeletion.ts",
+          "blob": "db92a14f6c8b7885f16c10a1878991c243a2325e",
+          "bytes": 2488,
+          "sha256": "8f894eae00f983da273b8743f5abedf12dbc642892b918bbf29a07e916d8591d"
+        },
+        {
+          "path": "src/config/aiDataDisclosure.ts",
+          "blob": "57572fafd3cf6b2ca451c671c0ce2e296de61364",
+          "bytes": 8131,
+          "sha256": "586be517a14cff383efea0d56421d1c92960e54fb680203b1fe29f67c7433f97"
+        },
+        {
+          "path": "src/config/appVersion.ts",
+          "blob": "8e89040e9bff0646c2c9a3fa71b516f4d0f7e274",
+          "bytes": 1344,
+          "sha256": "ae2d5db4cda0189cb9171c543e0d49d8cf5582e3b1d1523347e9f49a8bc99006"
+        },
+        {
+          "path": "src/config/privacyPolicy.ts",
+          "blob": "7369af0e675de5346624032cd2db635128573e25",
+          "bytes": 9901,
+          "sha256": "886e45b29353adc1ebd4e85f01901b97da9a45b24d9d41db440c7cd7a4d68d9f"
+        },
+        {
+          "path": "tests/security/aiDataDisclosure.test.ts",
+          "blob": "0ca7938464ca86b3ac6ce26f0685d1b2ecc15a8f",
+          "bytes": 17348,
+          "sha256": "9e47055ded3b5cab4cbe9d3b8cc8e0c3ce79b767723f9d9cae93e30961a516d9"
+        },
+        {
+          "path": "tests/security/release88Disclosure.test.ts",
+          "blob": "b1cdee1bb3d6f3c3030c7b08f9816c0184cc5e44",
+          "bytes": 5344,
+          "sha256": "90921ea7ddf95eaf63c60d68fa3138116dacbc5f38522973b8104065aa526f3a"
+        }
+      ],
+      "appInvariants": [
+        {
+          "path": "App.tsx",
+          "unchanged": true
+        },
+        {
+          "path": "src/features",
+          "unchanged": true
+        },
+        {
+          "path": "src/accounts",
+          "unchanged": true
+        },
+        {
+          "path": "src/commerce",
+          "unchanged": true
+        },
+        {
+          "path": "src/data",
+          "unchanged": true
+        },
+        {
+          "path": "src/services",
+          "unchanged": true
+        },
+        {
+          "path": "src/domain",
+          "unchanged": true
+        },
+        {
+          "path": "assets",
+          "unchanged": true
+        },
+        {
+          "path": "android/app/src/main",
+          "unchanged": true
+        },
+        {
+          "path": "package.json",
+          "unchanged": true
+        },
+        {
+          "path": "package-lock.json",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "kind": "server",
+      "branch": "release/account-p0-20261103",
+      "base": "6065f6f70f7ed2fc2fa522e65d90dfdcb5315044",
+      "sha": "99264144dc11151c1d41b6f6f5123fc3cea3e2a6",
+      "tree": "83c44006f5a5a775a279bfa6e3cb8298ba2f7b33",
+      "parent": "6065f6f70f7ed2fc2fa522e65d90dfdcb5315044",
+      "changes": [
+        {
+          "path": "deploy/account-verification/render.yaml",
+          "blob": "93e10a20087ff3702a61a0d28c7571a049a8c434",
+          "bytes": 2450,
+          "sha256": "9e09d954b23b6ad98583d09da595393ce734c4c7cb836a59808fc699bf4917d6"
+        },
+        {
+          "path": "deploy/gateway/.node-version",
+          "blob": "ce62013c39aed63f656bb7ae41bdd45d81163ffe",
+          "bytes": 8,
+          "sha256": "d9f318747a126ce2247661af67852b185def7789492eabfad7bba322be087c33"
+        },
+        {
+          "path": "src/config/accountDeletion.ts",
+          "blob": "db92a14f6c8b7885f16c10a1878991c243a2325e",
+          "bytes": 2488,
+          "sha256": "8f894eae00f983da273b8743f5abedf12dbc642892b918bbf29a07e916d8591d"
+        },
+        {
+          "path": "src/config/aiDataDisclosure.ts",
+          "blob": "57572fafd3cf6b2ca451c671c0ce2e296de61364",
+          "bytes": 8131,
+          "sha256": "586be517a14cff383efea0d56421d1c92960e54fb680203b1fe29f67c7433f97"
+        },
+        {
+          "path": "src/config/privacyPolicy.ts",
+          "blob": "7369af0e675de5346624032cd2db635128573e25",
+          "bytes": 9901,
+          "sha256": "886e45b29353adc1ebd4e85f01901b97da9a45b24d9d41db440c7cd7a4d68d9f"
+        },
+        {
+          "path": "src/server/accounts/accountAiResults.ts",
+          "blob": "b32c8969f4bdfeef52c87100302cf9b0c1e26669",
+          "bytes": 23832,
+          "sha256": "d162b5a4d342404f04b1697d9ffe40b53a066d02e91bddee4ce93064258162a2"
+        },
+        {
+          "path": "src/server/accounts/accountAiRoutes.ts",
+          "blob": "4a5cd6af62c4e3c4680808e12bea335d95fbd66f",
+          "bytes": 12698,
+          "sha256": "3c59b6a8f3ba7e24d008f8f057d36ed704770f3f63eb28de522571becdd566d3"
+        },
+        {
+          "path": "src/server/accounts/accountAiSettlement.ts",
+          "blob": "6ceebe07cd9a0abf3a7ab3d3609f658f9317ab30",
+          "bytes": 3399,
+          "sha256": "ebb17b528ac844083daa98163c87bbc7f516670d81ddabc7bef673f821528d8d"
+        },
+        {
+          "path": "src/server/accounts/accountSessionService.ts",
+          "blob": "d630b35892abc3745ce94811a841d05af9a5f2f9",
+          "bytes": 6815,
+          "sha256": "d2c87ef0e53f7d3fcb746461f71815e58701771d22cb38570dab778eb22e11bc"
+        },
+        {
+          "path": "src/server/accounts/accountVerificationServer.ts",
+          "blob": "b394e760d4ee05c5cb1a8b2c3f8b629e628a5239",
+          "bytes": 13275,
+          "sha256": "42c001cf912eb914a7bce2b74e6e9a432a158cfaef9f51c42852b941efe9ccf1"
+        },
+        {
+          "path": "src/server/accounts/sqliteAccountStore.ts",
+          "blob": "1a8d9e6202ab6f5f08872ea082b95b1f3f115d3e",
+          "bytes": 25689,
+          "sha256": "9bead9dbbc52fa591287556c71a2201622fd9ad93e52eeae26b4ee28b594cb44"
+        },
+        {
+          "path": "src/server/billing/allowanceLedger.ts",
+          "blob": "efa69536d9e4a1053587a405458feb27f5546d15",
+          "bytes": 20480,
+          "sha256": "b652e55b29e64511968b627b18cbe7ad27f821a5ff17c03c5ec854ce22180417"
+        },
+        {
+          "path": "src/server/billing/creditPackLedger.ts",
+          "blob": "7022557adbd9c42fa5177cdbc16d330c6f41610e",
+          "bytes": 21296,
+          "sha256": "b80688ec9b19b248e1bbe79bcc6bfc5f6c274479fc8dd9f005063a336da69a5c"
+        },
+        {
+          "path": "src/server/billing/creditPackService.ts",
+          "blob": "2c8b6b3d128d57dfda7d4b9bc33c8d99f2eaa283",
+          "bytes": 11002,
+          "sha256": "9258d6f355ba8bb11773e4a253e4db9a8febb8b3ee46a1273fb9f705274a8d9a"
+        },
+        {
+          "path": "tests/accounts/accountAiGateway.test.ts",
+          "blob": "e96209ae7337a3f98069caa2a88f50887ff6e8eb",
+          "bytes": 22625,
+          "sha256": "6ca18bd0d91167a54fde28dd3cfd952e8fbb2238348bdc688b1cbeb6ee23fcd2"
+        },
+        {
+          "path": "tests/accounts/accountAiRollback.test.ts",
+          "blob": "5e51a2b6c82d1081c335a4bda0d260acfc0fc78c",
+          "bytes": 7997,
+          "sha256": "9437d0ca0e47b1dc08b3e4d7cac8821ea8ad1f83f9130d151cc3d35887b7225f"
+        },
+        {
+          "path": "tests/accounts/accountAiSettlementGateway.test.ts",
+          "blob": "ba2fc0f0f7693b3e628d42ea53e9d1ffea5004e1",
+          "bytes": 20727,
+          "sha256": "a566d32b36d72ba752b3124820b8e665e2e34be1452177ba7791141fe1ad5a01"
+        },
+        {
+          "path": "tests/accounts/accountAiSettlements.test.ts",
+          "blob": "22009c0666d40d7f4c548ba0888d16b1b3865d83",
+          "bytes": 15989,
+          "sha256": "828b76b42e48f882f1eca04c878af1d52d4f991a6c05c32b30e735733c98a770"
+        },
+        {
+          "path": "tests/accounts/accountBillingBinding.test.ts",
+          "blob": "a71fc9f7179e2baa953c799770e665f54703e98d",
+          "bytes": 4540,
+          "sha256": "ae584a692d2e68070944c3cc9bcd88e10e23d97e0e01b46e869362d8ff885df5"
+        },
+        {
+          "path": "tests/accounts/accountRetention.test.ts",
+          "blob": "b1f0b5cac59ee4544ce84845900fc80a970dd487",
+          "bytes": 6040,
+          "sha256": "ff67291e4e97a8b6ee3d7a4fdb56d7a08b402c1e3dddb82385638c4e8b528d08"
+        },
+        {
+          "path": "tests/accounts/release002Recovery.test.ts",
+          "blob": "7e5aa0bd53fe3e7fa0bd7fc2d4a051dc3a1c85fb",
+          "bytes": 10964,
+          "sha256": "cb9afafdc11c6e89dee305e5efece13c783e47dc676ef4904c9d052d025302ee"
+        },
+        {
+          "path": "tests/commerce/creditPackRecovery.test.ts",
+          "blob": "992ca0de5a497aee561111bd125e1d5691443cd2",
+          "bytes": 22220,
+          "sha256": "0d55be4ddc6a0c2b1019aeb192d1261a355d52da3db92d1bf450148565ed6622"
+        },
+        {
+          "path": "tests/commerce/creditPacks.test.ts",
+          "blob": "4455a1c92bef5ab480cbd2ff76e0c7fba72f73f0",
+          "bytes": 16471,
+          "sha256": "852f07b2240737a81688175c69c9800ce45c981e77d962ab0aa6e9bfa1e9a8bc"
+        },
+        {
+          "path": "tests/commerce/jobSettlementLedger.test.ts",
+          "blob": "a3d1b1ea12e317e19782e6881c6f97eec051df04",
+          "bytes": 12634,
+          "sha256": "9ff5cb043029e6de9f7c2f8edc81f10f2dee88e4aa4444020000d8550c31caef"
+        },
+        {
+          "path": "tests/helpers/release002RecoveryLab.ts",
+          "blob": "d3884d3584979b7aaa7e49a0db808e40de56d213",
+          "bytes": 7436,
+          "sha256": "4224588c912e943d57e439972729575a29995d7a8bef3e25a1680c2cef71f838"
+        },
+        {
+          "path": "tests/helpers/release002SnapshotMoney.ts",
+          "blob": "d372f968d8b5a7fdeb815ef261f9e94ce4abada1",
+          "bytes": 14755,
+          "sha256": "aac7cd9ba515a3d33d640c63696be07fac67862b69c80f49c153bdf34594c06d"
+        },
+        {
+          "path": "tests/security/aiDataDisclosure.test.ts",
+          "blob": "0ca7938464ca86b3ac6ce26f0685d1b2ecc15a8f",
+          "bytes": 17348,
+          "sha256": "9e47055ded3b5cab4cbe9d3b8cc8e0c3ce79b767723f9d9cae93e30961a516d9"
+        },
+        {
+          "path": "tests/security/release002PublicNotices.test.ts",
+          "blob": "c528f661fc8999202acf8066ca7c1a23822e3d3b",
+          "bytes": 3009,
+          "sha256": "b77f0eea20d9a5a263f33cf69745a3f0d45f450bed72dff85459beceb2a74914"
+        },
+        {
+          "path": "tests/server/creditPackVerificationServer.test.ts",
+          "blob": "31244fb412cb397dc86c5b1946a0e5f0a1c852a4",
+          "bytes": 9344,
+          "sha256": "ac6fb0f9c8e219a1cbf94b5e1df5765341b36876ed462d76aa029fcb08c0b8b3"
+        }
+      ],
+      "appInvariants": [
+        {
+          "path": "App.tsx",
+          "unchanged": true
+        },
+        {
+          "path": "src/features",
+          "unchanged": true
+        },
+        {
+          "path": "src/accounts",
+          "unchanged": true
+        },
+        {
+          "path": "src/commerce",
+          "unchanged": true
+        },
+        {
+          "path": "src/data",
+          "unchanged": true
+        },
+        {
+          "path": "src/services",
+          "unchanged": true
+        },
+        {
+          "path": "src/domain",
+          "unchanged": true
+        },
+        {
+          "path": "assets",
+          "unchanged": true
+        },
+        {
+          "path": "android/app/src/main",
+          "unchanged": true
+        },
+        {
+          "path": "package.json",
+          "unchanged": true
+        },
+        {
+          "path": "package-lock.json",
+          "unchanged": true
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "app": {
+      "typecheck": {
+        "files": 654,
+        "diagnostics": 0
+      },
+      "focusedSuites": 17,
+      "focusedTests": 166,
+      "finalFailures": 0,
+      "noticeRecheck": {
+        "suites": 2,
+        "tests": 28,
+        "additionalUniqueTests": 0
+      }
+    },
+    "server": {
+      "typecheck": {
+        "files": 664,
+        "diagnostics": 0,
+        "command": "node <CANONICAL>/coordination/reports/RELEASE-002-VALIDATE.cjs <SERVER_CANDIDATE> <CANONICAL>/node_modules typecheck",
+        "exitCode": 0
+      },
+      "suiteGroups": {
+        "purchase": {
+          "suites": 5,
+          "tests": 84
+        },
+        "ai": {
+          "suites": 6,
+          "tests": 96
+        },
+        "notices": {
+          "suites": 3,
+          "tests": 28
+        },
+        "deletion": {
+          "suites": 1,
+          "tests": 13,
+          "command": "node <CANONICAL>/coordination/reports/RELEASE-002-VALIDATE.cjs <SERVER_CANDIDATE> <CANONICAL>/node_modules test tests/accounts/release002Recovery.test.ts tests/accounts/accountDeletion.test.ts",
+          "note": "Deletion13 passed in first combined run while the new restore fixture did not compile; restore later passed16 separately."
+        },
+        "restore": {
+          "suites": 1,
+          "tests": 16
+        }
+      },
+      "totalSuites": 16,
+      "totalTests": 237,
+      "finalFailures": 0,
+      "runtimeTemplateStaticChecks": 5,
+      "noticeRecheck": {
+        "suites": 2,
+        "tests": 27,
+        "additionalUniqueTests": 0
+      },
+      "runtimeTemplateEvidence": {
+        "nodeVersion": "24.22.1",
+        "engine": ">=24 <25",
+        "autoDeploy": "off",
+        "previews": "off",
+        "result": "5 static assertions passed, no build/deploy"
+      }
+    },
+    "aggregationNote": "Counts are distinct within each candidate. Do not sum branches or reruns as independent feature coverage.",
+    "harnessSha256": "58beac145b993be7954ca324ba8de0cdd027f607a08fb0b8edd2a75d0d99ad64"
+  },
+  "boundaries": {
+    "ci": 0,
+    "gradleOrNativeBuild": 0,
+    "signedAab": 0,
+    "playPublish": 0,
+    "renderDeploy": 0,
+    "realPurchaseOrRefund": 0,
+    "paidAi": 0,
+    "liveDbOrKeyAccess": 0,
+    "existingDataDeletion": 0,
+    "downloadOrInstall": 0,
+    "task026": "HOLD",
+    "task028": "HOLD"
+  },
+  "knownPreparationFailures": [
+    "Offline harness path resolution needed Expo extends / @types correction; initial checks are not product PASS results.",
+    "Jest rooted glob did not match managed hidden worktree; explicit testRegex and test paths used.",
+    "Sandbox transform cache rename EPERM: only scoped approved synthetic checks rerun escalated.",
+    "AI one existing 5-second timeout; unchanged suite rerun PASS, not counted twice.",
+    "Restore fixture initial compile error (subscription constructor arity), then invalid synthetic report account setup; fixed before final16 PASS."
+  ],
+  "limitations": [
+    "Synthetic tests are not device or live provider E2E.",
+    "Actual charged-price evidence missing from existing ProductPurchaseV2 contract.",
+    "Production independent backup/restore, paid deletion execution and operator review procedure require review/explicit execution authorization.",
+    "Policy publication/effective dates remain draft; production NO_GO."
+  ]
+}
