@@ -1,6 +1,6 @@
 # RELEASE-002 — 7일 출시 P0 수정 스프린트 (실제 후보 코드·안정성 검증)
 
-**상태: READY / 안전한 소스 수정·오프라인 테스트 승인.** GPT-6 Astra / Ultra 권장. 우선 목표 2026-11-06까지 **서명/실기기 QA에 넘길 안정화 후보**. 공식 출시 목표 2026-11-10 KST이며 Google 계정 심사 결정을 보장하지 않는다.
+**상태: CODE_CANDIDATE_PASS / PRODUCTION_NO_GO — ChatGPT 최종 후보 검토 완료.** GPT-6 Astra / Ultra 권장. 우선 목표 2026-11-06까지 **서명/실기기 QA에 넘길 안정화 후보**. 공식 출시 목표 2026-11-10 KST이며 Google 계정 심사 결정을 보장하지 않는다.
 Owner 방향(2026-11-03): Alpha87과 현재 GitHub 제품을 비교하고 안정성을 높이며, 서버까지 준비되면 즉시 정식 출시. **더 이상 CI/감사 설계만 반복하지 않고 실제 P0 코드를 구현한다.**
 근거: [RELEASE-001 검토](../reports/RELEASE-001-CHATGPT-REVIEW.md), [Play](../reports/RELEASE-001-PLAY-GATES.md), [App delta](../reports/RELEASE-001-APP-DELTA.md), [Server](../reports/RELEASE-001-SERVER-GO.md).
 
@@ -42,3 +42,19 @@ Owner 방향(2026-11-03): Alpha87과 현재 GitHub 제품을 비교하고 안정
 - 다른 Task 번호 자동 발행·새 진단 인프라 연구·무제한 재검증·원본 git clean/reset/삭제 금지.
 
 **SIGNED_PLAY_AAB=false / NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / NO_PAID_AI / TASK-026 HOLD / TASK-028 HOLD**.
+
+## ChatGPT 최종 후보 검토 — 2026-11-04 KST
+
+**판정: CODE_CANDIDATE_PASS / PRODUCTION_NO_GO.** 결과 제출 원격 ce5065309f130ffbe8b9de4541ce2678a590e8f7, 앱 후보0e632c59d775e072936044d5dce247ae74fb8cc2, 서버 후보99264144dc11151c1d41b6f6f5123fc3cea3e2a6. GitHub 실제 원격 SHA/변경 파일을 검토했으며 후보의 앱 TypeScript/166 및 서버 TypeScript/237 **합성 테스트 제출 증거를 승인**한다. 검토는 실제 Release/AAB/서명/운영 E2E 통과가 아니다.
+
+### 결정적인 출시 보류
+
+- 서버 credit-pack DB v1→v2 및 AI result DB v1/v2→v3는 이전 실제 live constructor로 열리지 않는다. 새 거래를 기록한 후 옛 LIVE 이미지만 재배포하는 rollback 금지. 실제 DB·키 세대 독립 백업/격리 복원/계정삭제·환불 watermark 일치 및 compatible rollback/forward fix가 P0.
+- 유료 사용자 계정 삭제는 메일 접수와 실제 실행이 다르다. 기본 disabled/ACCOUNT_DELETION_RETENTION_REVIEW_REQUIRED 우회 금지. 독립 보존·외부 제공자 처리·writer fencing·영구 watermark/완료 증거가 미완료.
+- AI 24시간/7일 유한 정산 합성 PASS라도 배포 모델/비용 hard cap/알림·운영자 대응과 실환경 실패 복구는 P0. 실제 비용 모델/금액 상한 임의값 적용 금지.
+- Play ProductPurchaseV2의 상품·상태·binding 검증을 권리 지급 기준으로 유지. 실제 주문 총액·세금/할인은 Google Orders API가 제공할 수 있으므로 카탈로그 KRW와 실제 청구액을 정확히 일치시키는 잘못된 지급 조건 금지. Order API는 **후행 대사용 read-only** 후보로만 별도 설계; 실제 Play/권한 접근 금지.
+- 신규 고지 공개/시행일 아직 null(DRAFT) 및 공지/동의 증거 미완료. 11/10 목표를 법적 시행일로 거짓 기입 금지. Play 계정 appeal status 11/03 관측만(11/29 경고), 최근 상태 재확인/실서명 AAB/Flip5 QA/실결제/운영 E2E는 미완료.
+
+**RELEASE-002 종료. RELEASE-003 SAFE_SOURCE_ONLY READY 지시서를 ChatGPT가 별도 발행.** 11/06 QA·11/10 출시 목표는 별도 사용자 승인·외부 심사에 의존하는 조건부 목표. APP 88/서버 P0 후보는 코드/테스트 수준에서만 합격, PROD 적용 NO_GO. 상세: coordination/reports/RELEASE-002-CHATGPT-REVIEW.md.
+
+**PRODUCTION_NO_GO / SIGNED_PLAY_AAB=false / NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / NO_PAID_AI / TASK-026 HOLD / TASK-028 HOLD**.
