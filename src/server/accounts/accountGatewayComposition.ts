@@ -1,3 +1,4 @@
+import type {SqliteAccountAiBudget} from './accountAiBudget';
 import type {SqliteAiReports} from './aiReports';
 import {createAccountBillingRoutes,refreshAccountAllowance,AccountAllowanceDependencies} from '../billing/accountBillingRoutes';
 import {createAccountAiRoutes} from './accountAiRoutes';
@@ -16,12 +17,12 @@ export const CREDIT_PACK_ACCOUNT_POLICY_ID='free3-purchased-persistent-v1' as co
  */
 export function createAccountGatewayComposition(deps:AccountAllowanceDependencies&{
   candidatePolicyId:typeof CANDIDATE_ACCOUNT_POLICY_ID|typeof CREDIT_PACK_ACCOUNT_POLICY_ID;
-  results?:SqliteAccountAiResults;deletions?:SqliteAccountDeletionRequests;reports?:SqliteAiReports;
+  budget?:SqliteAccountAiBudget;results?:SqliteAccountAiResults;deletions?:SqliteAccountDeletionRequests;reports?:SqliteAiReports;
 }):Pick<GatewayServerOptions,'accountSessions'|'accountParticipation'|'accountBilling'|'accountAi'|'accountDeletions'|'accountReports'> {
   if(deps.candidatePolicyId!==(deps.creditPacks?CREDIT_PACK_ACCOUNT_POLICY_ID:CANDIDATE_ACCOUNT_POLICY_ID))throw Error('ACCOUNT_POLICY_DECISION_REQUIRED');
   const accountBilling=createAccountBillingRoutes(deps);
   const ai=deps.results&&createAccountAiRoutes({accounts:deps.accounts,allowances:deps.creditPacks?.ledger??deps.allowances,participation:deps.participation,
-    results:deps.results,refreshAllowance:authority=>refreshAccountAllowance(deps,authority)});
+    budget:deps.budget,results:deps.results,refreshAllowance:authority=>refreshAccountAllowance(deps,authority)});
   return {accountSessions:deps.accounts,accountParticipation:deps.participation,accountBilling,...(deps.deletions?{accountDeletions:deps.deletions}:{}),...(deps.reports?{accountReports:deps.reports}:{}),
     ...(ai?{accountAi:async(req,res,ctx)=>{
       // This product's allowance covers new-answer feedback only. The unused

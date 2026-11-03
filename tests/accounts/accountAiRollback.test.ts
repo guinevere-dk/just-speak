@@ -100,3 +100,33 @@ test('exact live credit v1 preserves balances on v2 upgrade and old binary rejec
     rmSync(root,{recursive:true,force:true});
   }
 });
+
+test.each([false,true])('credit v1 migration DDL interruption is atomic; empty=%s and retry retains refunds/consumption',empty=>{
+ const root=mkdtempSync(join(tmpdir(),'just-speak-credit-rollback-')),file=join(root,'credit-packs.sqlite'),Legacy=liveCreditConstructor(),now=1800000000000,p=principal('migration-owner');
+ if(p.account.kind==='signed_in')p.account.session.expiresAtMs=now+60000;
+ let store:SqliteCreditPackLedger|undefined;
+ try {
+  const old=new Legacy(file,root,key,()=>now);
+  if(!empty){old.enroll(p);old.grant(p,'synthetic-migration-refund',CREDIT_PACKS[0].productId,'{}');for(let i=0;i<5;i++){old.reserve(p,'spent-'+i,fingerprint);old.complete(p,'spent-'+i,'res_'+String(i).repeat(32),fingerprint);}old.revokePurchase(require('../../src/server/billing/playPublisher').purchaseReference('synthetic-migration-refund'));}
+  const before=empty?undefined:old.status(p);old.close();
+  const exec=Database.prototype.exec;
+  const spy=jest.spyOn(Database.prototype,'exec').mockImplementation(function(this:Database.Database,sql:string){const result=exec.call(this,sql);if(sql.includes('CREATE TABLE credit_recoveries'))throw Error('SYNTHETIC_MIGRATION_CRASH');return result;});
+  try{expect(()=>new SqliteCreditPackLedger(file,root,key,()=>now)).toThrow('SYNTHETIC_MIGRATION_CRASH');}finally{spy.mockRestore();}
+  const db=new Database(file,{readonly:true});try{expect(db.pragma('user_version',{simple:true})).toBe(1);expect(db.prepare("SELECT name FROM sqlite_master WHERE name='credit_recoveries'").get()).toBeUndefined();}finally{db.close();}
+  store=new SqliteCreditPackLedger(file,root,key,()=>now);if(!empty){expect(store.status(p)).toEqual(before);expect(before!.refundDebt).toBeGreaterThan(0);expect(()=>store!.grant(p,'synthetic-migration-refund',CREDIT_PACKS[0].productId,'{}')).toThrow('PURCHASE_REVOKED');}
+ }finally{store?.close();if(!resolve(root).startsWith(resolve(tmpdir())+sep)||!root.split(/[\\/]/).at(-1)?.startsWith('just-speak-credit-rollback-'))throw Error('UNSAFE_TEST_CLEANUP');rmSync(root,{recursive:true,force:true});}
+});
+
+test.each([false,true])('AI v2 migration DDL interruption is atomic; empty=%s and forward retry retains final receipt',empty=>{
+ const root=mkdtempSync(join(tmpdir(),'just-speak-ai-rollback-')),file=join(root,'account-ai.sqlite'),Legacy=liveConstructor(),now=1800000000000;
+ let store:SqliteAccountAiResults|undefined;
+ try {
+  const old=new Legacy(file,root,key,ttl,()=>now);let receipt:{resultId:string;sha256:string}|undefined;
+  if(!empty){old.claim('migration-owner','migration-job','session','answer_generation','answer_generation',fingerprint);receipt=old.retain('migration-owner','migration-job','answer_generation',answer);}old.close();
+  const exec=Database.prototype.exec;
+  const spy=jest.spyOn(Database.prototype,'exec').mockImplementation(function(this:Database.Database,sql:string){const result=exec.call(this,sql);if(sql.includes('CREATE TABLE ai_settlements'))throw Error('SYNTHETIC_MIGRATION_CRASH');return result;});
+  try{expect(()=>new SqliteAccountAiResults(file,root,key,ttl,()=>now)).toThrow('SYNTHETIC_MIGRATION_CRASH');}finally{spy.mockRestore();}
+  const db=new Database(file,{readonly:true});try{expect(db.pragma('user_version',{simple:true})).toBe(2);expect(db.prepare("SELECT name FROM sqlite_master WHERE name='ai_settlements'").get()).toBeUndefined();}finally{db.close();}
+  store=new SqliteAccountAiResults(file,root,key,ttl,()=>now);if(!empty){expect(store.settleDecision('migration-owner','migration-job')).toMatchObject({decision:'commit',...receipt});expect(store.settleDecision('migration-owner','migration-job')).toMatchObject({decision:'commit',...receipt});}
+ }finally{store?.close();if(!resolve(root).startsWith(resolve(tmpdir())+sep)||!root.split(/[\\/]/).at(-1)?.startsWith('just-speak-ai-rollback-'))throw Error('UNSAFE_TEST_CLEANUP');rmSync(root,{recursive:true,force:true});}
+});

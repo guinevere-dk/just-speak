@@ -1,3 +1,4 @@
+import type {AiDispatchEnvelope} from './accounts/accountAiBudget';
 import { PRODUCT_AI_MODELS } from '../config/aiModels';
 import { practiceGoalPrompt } from '../domain/practiceGoal';
 /**
@@ -128,7 +129,7 @@ export interface ServerOpenAiConfig {
   readonly timeoutMs?: number;
   readonly signal?: AbortSignal;
   /** Beta gateway reserves its persistent quota immediately before dispatch. */
-  readonly betaBeforeDispatch?: () => void;
+  readonly betaBeforeDispatch?: (envelope?:AiDispatchEnvelope) => void;
   readonly betaTelemetry?: { context: CostContext; log: (entry: string) => void };
   /** Only the local, controlled AnswerGeneration evaluation harness supplies this. */
   readonly answerGenerationEvaluation?: AnswerGenerationEvaluationObserver;
@@ -362,7 +363,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
   public readonly isLiveCallAuthorized: boolean;
   private readonly timeoutMs: number;
   private readonly signal?: AbortSignal;
-  private readonly betaBeforeDispatch?: () => void;
+  private readonly betaBeforeDispatch?: (envelope?:AiDispatchEnvelope) => void;
   private readonly betaTelemetry?: ServerOpenAiConfig['betaTelemetry'];
 
   constructor(config: ServerOpenAiConfig = {}) {
@@ -427,7 +428,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
       formData.append('model', 'gpt-transcribe');
 
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
-      this.betaBeforeDispatch?.();
+      this.betaBeforeDispatch?.({model:'gpt-transcribe',inputBytes:audioBuffer.length,maxOutputTokens:0});
       telemetry?.sent();
       const response = await fetch(`${this.baseUrl}/audio/transcriptions`, {
         method: 'POST',
@@ -567,7 +568,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
   public readonly isLiveCallAuthorized: boolean;
   private readonly timeoutMs: number;
   private readonly signal?: AbortSignal;
-  private readonly betaBeforeDispatch?: () => void;
+  private readonly betaBeforeDispatch?: (envelope?:AiDispatchEnvelope) => void;
   private readonly evaluation?: AnswerGenerationEvaluationObserver;
   private readonly betaTelemetry?: ServerOpenAiConfig['betaTelemetry'];
 
@@ -635,7 +636,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
 
     try {
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
-      this.betaBeforeDispatch?.();
+      this.betaBeforeDispatch?.({model:payload.model,inputBytes:Buffer.byteLength(JSON.stringify(payload)),maxOutputTokens:payload.max_output_tokens});
       telemetry?.sent();
       dispatched = true;
       const response = await fetch(`${this.baseUrl}/responses`, {
@@ -784,7 +785,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
   public readonly isLiveCallAuthorized: boolean;
   private readonly timeoutMs: number;
   private readonly signal?: AbortSignal;
-  private readonly betaBeforeDispatch?: () => void;
+  private readonly betaBeforeDispatch?: (envelope?:AiDispatchEnvelope) => void;
 
   constructor(config: ServerOpenAiConfig = {}) {
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
@@ -847,7 +848,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
 
     try {
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
-      this.betaBeforeDispatch?.();
+      this.betaBeforeDispatch?.({model:payload.model,inputBytes:Buffer.byteLength(JSON.stringify(payload)),maxOutputTokens:payload.max_output_tokens});
       telemetry?.sent();
       const response = await fetch(`${this.baseUrl}/responses`, {
         method: 'POST',

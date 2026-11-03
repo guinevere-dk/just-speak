@@ -1,3 +1,4 @@
+import type {SqliteAccountAiBudget} from './accountAiBudget';
 import {accountAttemptBudget} from '../adaptiveAiLimits';
 import {APP_UPDATE_POLICY_PATH,AppUpdatePolicy} from '../../config/appUpdate';
 import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS} from '../../config/adminMonitor';
@@ -33,7 +34,7 @@ const accountRoutes:Readonly<Record<string,string>>={'/api/v1/account/ai-report'
 export type VerificationDependencies={appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
  authority?:{creditPacks?:CreditPackDependencies;sales?:SubscriptionSales;operations?:AdminMonitor;reports?:SqliteAiReports;deletions?:SqliteAccountDeletionRequests;accounts:SqliteAccountStore;verifier:FirebaseTokenVerifier;participation:SqliteAccountServiceParticipation;allowances:SqliteAllowanceLedger;subscriptions:SqliteSubscriptionStore;
   publisher:PlayPublisher&VoidedPurchaseReader;identities:readonly string[];installs:readonly string[];notification:{subscription:string;authenticate:{verify(header:string|undefined):Promise<void>}}};
- ai?:{results:SqliteAccountAiResults;upstream:Pick<GatewayServerOptions,'upstreamMode'|'openAiKey'|'isLiveCallAuthorized'|'mockUpstream'>};};
+ ai?:{budget?:SqliteAccountAiBudget;results:SqliteAccountAiResults;upstream:Pick<GatewayServerOptions,'upstreamMode'|'openAiKey'|'isLiveCallAuthorized'|'mockUpstream'>};};
 /** Explicit synthetic dependencies are supported by offline tests. The real
  * entrypoint never serves mocked AI for a user's arbitrary recording. */
 export function createAccountVerificationServer(deps:VerificationDependencies){
@@ -57,7 +58,7 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
   if(deps.phase==='ai-approved'&&!deps.ai)throw Error('VERIFICATION_AI_CONFIGURATION_REQUIRED');
   processor=a.creditPacks?new CreditPackLifecycleProcessor({...a.creditPacks,accountForBillingBinding:binding=>a.accounts.accountForBillingBinding(binding),bindingForAccount:id=>a.accounts.billingBinding(id),now:deps.now??a.creditPacks.now}):new BillingLifecycleProcessor({sales:a.sales,policy,publisher:a.publisher,voided:a.publisher,subscriptions:a.subscriptions,allowances:a.allowances,bindingForAccount:id=>a.accounts.billingBinding(id),now:deps.now});
   composition={...createAccountGatewayComposition({creditPacks:a.creditPacks,sales:a.sales,accounts,participation:a.participation,allowances:a.allowances,subscriptions:a.subscriptions,publisher:a.publisher,policy,candidatePolicyId:a.creditPacks?CREDIT_PACK_ACCOUNT_POLICY_ID:CANDIDATE_ACCOUNT_POLICY_ID,
-    ...(deps.phase==='ai-approved'?{results:deps.ai!.results}:{}),...(a.deletions?{deletions:a.deletions}:{}),...(a.reports?{reports:a.reports}:{}),now:deps.now}),
+    ...(deps.phase==='ai-approved'?{results:deps.ai!.results,budget:deps.ai!.budget}:{}),...(a.deletions?{deletions:a.deletions}:{}),...(a.reports?{reports:a.reports}:{}),now:deps.now}),
     ...(a.operations?{accountOperations:a.operations}:{}),
     billingNotifications:createBillingNotificationHandler({...a.notification,processor:processor!,now:deps.now}),
     ...(deps.adaptiveAiLimits?{accountAttemptBudget:identity=>{
@@ -117,4 +118,3 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
  }
  return server;
 }
-

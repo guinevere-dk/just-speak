@@ -12,9 +12,10 @@ import type {SqliteCreditPackLedger} from '../billing/creditPackLedger';
 import type {SqliteAccountAiResults} from './accountAiResults';
 import type {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 import {AccountAiSettlement} from './accountAiSettlement';
+import type {SqliteAccountAiBudget,AiDispatchEnvelope} from './accountAiBudget';
 export interface AccountAiContext {
-  operation:BetaOperation;safety:BetaSafetyConfig;
-  execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void)=>void,assertParticipation:()=>void,identity?:AccountDispatchIdentity):Promise<any>;
+  operation:BetaOperation;safety:BetaSafetyConfig;upstreamMode?:'mock'|'live';
+  execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void,envelope?:AiDispatchEnvelope)=>void,assertParticipation:()=>void,identity?:AccountDispatchIdentity,observeUsage?:(event:unknown)=>void):Promise<any>;
 }
 const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_:-]{1,128}$/.test(v);
 const canonical=(v:any):any=>Buffer.isBuffer(v)?createHash('sha256').update(v).digest('hex'):Array.isArray(v)?v.map(canonical)
@@ -23,7 +24,7 @@ const digest=(v:any)=>createHash('sha256').update(JSON.stringify(canonical(v))).
 /** Mounted only with verified account/purchase authority and explicit encrypted result store.
  * ASR + one final generation/analysis share one reservation. No client success/grant authority. */
 export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
-  refreshAllowance(authority:AccountRequestAuthority):Promise<void>}){
+  budget?:SqliteAccountAiBudget;refreshAllowance(authority:AccountRequestAuthority):Promise<void>}){
   const settlements=new AccountAiSettlement({...deps,isAccountActive:accountId=>deps.accounts.isAccountActive(accountId)});
   return async(req:IncomingMessage,res:ServerResponse,ctx:AccountAiContext)=>{
     const controller=new AbortController(),cancel=()=>controller.abort(),onClose=()=>{if(!res.writableEnded)cancel();};
@@ -104,11 +105,15 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       // A crash before observation is recovered by the bounded reserved-job sweep.
       deps.results.observeJob(account,job);
       if(reservation.kind==='replay')deps.allowances.assertReserved(p,job);
-      const output=await Promise.race([ctx.execute(input,controller.signal,safetyAdmission=>{
+      const output=await Promise.race([ctx.execute(input,controller.signal,(safetyAdmission,envelope)=>{
         authority!.assertCurrent();deps.allowances.assertReserved(p,job!);
         if(!deps.results.claim(account!,job!,p.account.session.sessionId,final as BetaOperation,ctx.operation,fingerprint))throw Error('ACCOUNT_RESULT_PENDING');claimed=true;
-        safetyAdmission();dispatch=true;
-      },assertParticipation,{accountId:account,plan:deps.allowances.status(p).plan}),timeout]);
+        safetyAdmission();
+        if(ctx.upstreamMode==='live'&&!deps.budget)throw new GatewayError('SERVICE_NOT_READY');
+        if(deps.budget){try{if(!envelope||!deps.budget.reserve(account!,job!,ctx.operation,fingerprint,envelope))throw Error('AI_BUDGET_REPLAY');}
+          catch(e){throw new GatewayError(e instanceof Error&&e.message==='AI_BUDGET_DAILY_EXCEEDED'?'DAILY_QUOTA_EXCEEDED':'SERVICE_NOT_READY');}}
+        dispatch=true;
+      },assertParticipation,{accountId:account,plan:deps.allowances.status(p).plan},event=>deps.budget?.observe(account!,job!,ctx.operation,event)),timeout]);
       const valid=ctx.operation==='transcription'?validateTranscriptionOutput(output):ctx.operation==='answer_generation'?validateAnswerGenerationOutput(output,input):validatePracticeAnalysisOutput(output,input);
       if(!valid.valid||output.status!=='ready'){
         deps.results.fail(account,job,ctx.operation);settlements.reconcileJob(account,job,{forceRelease:true,reason:'INVALID_OUTPUT'});throw new GatewayError('INVALID_UPSTREAM_OUTPUT');

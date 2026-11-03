@@ -20,6 +20,7 @@ import { costContext, costRequestKey, logCostEvent } from './costTelemetry';
 import { createAccountRouteHandler, isAccountRoute } from './accounts/accountRoutes';
 import type { AccountSessionService } from './accounts/accountSessionService';
 import { isAccountCommerceRoute } from './billing/accountBillingRoutes';
+import type {AiDispatchEnvelope} from './accounts/accountAiBudget';
 import type {AccountAiContext} from './accounts/accountAiRoutes';
 import type {SqliteAccountServiceParticipation} from './accounts/accountServiceParticipation';
 
@@ -185,22 +186,22 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         if(budget){accountActive++;acquiredAccount=true;}
         if(accountAiRequest){
           operation=accountOperation;
-          await options.accountAi!(req,res,{operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch,assertParticipation,identity)=>{
+          await options.accountAi!(req,res,{operation:operation!,safety:config!,upstreamMode:options.upstreamMode,execute:async(input,signal,beforeDispatch,assertParticipation,identity,observeUsage)=>{
             input.requestId=requestId;
-            const admit=()=>{if(signal.aborted)throw new GatewayError('REQUEST_TIMEOUT');beforeDispatch(()=>{if(options.accountAttemptBudget&&!identity)throw new GatewayError('SERVICE_NOT_READY');
+            const admit=(envelope?:AiDispatchEnvelope)=>{if(signal.aborted)throw new GatewayError('REQUEST_TIMEOUT');beforeDispatch(()=>{if(options.accountAttemptBudget&&!identity)throw new GatewayError('SERVICE_NOT_READY');
               let attemptBudget:AccountAttemptBudget|undefined;
               try{attemptBudget=options.accountAttemptBudget?.(identity!);}catch{throw new GatewayError('SERVICE_NOT_READY');}
-              store!.reserveAccount(tokenId!,operation!,requestId,config!,assertParticipation,attemptBudget);dispatched=true;});};
+              store!.reserveAccount(tokenId!,operation!,requestId,config!,assertParticipation,attemptBudget);dispatched=true;},envelope);};
             if(options.upstreamMode==='mock'){
               const timeout=new AbortController(),abort=()=>timeout.abort();signal.addEventListener('abort',abort,{once:true});
               const timer=setTimeout(abort,operation==='transcription'?config!.asrTimeoutMs:config!.llmTimeoutMs);
-              try{admit();return await Promise.race([(options.mockUpstream||mockBetaUpstream)(operation!,input,timeout.signal),
+              try{admit({model:operation==='transcription'?PRODUCT_AI_MODELS.transcription:PRODUCT_AI_MODELS.answerGeneration,inputBytes:operation==='transcription'?input.audioBuffer.length:Buffer.byteLength(JSON.stringify(input)),maxOutputTokens:operation==='transcription'?0:1200});return await Promise.race([(options.mockUpstream||mockBetaUpstream)(operation!,input,timeout.signal),
                 new Promise<never>((_,reject)=>timeout.signal.addEventListener('abort',()=>reject(new GatewayError('UPSTREAM_TIMEOUT')),{once:true}))]);}
               finally{clearTimeout(timer);signal.removeEventListener('abort',abort);}
             }
             const cost=costContext(tokenId!,input.submissionId,input.costTrace,operation!,operation==='answer_generation'?createHash('sha256').update(ANSWER_GENERATION_SYSTEM_PROMPT).digest('hex'):null,operation==='answer_generation'?ANSWER_PROMPT_REVISION:null);
             const adapter={apiKey:options.openAiKey,isLiveCallAuthorized:true,timeoutMs:operation==='transcription'?config!.asrTimeoutMs:config!.llmTimeoutMs,
-              signal,betaBeforeDispatch:admit,betaTelemetry:{context:cost,log:options.onLog||console.log}};
+              signal,betaBeforeDispatch:admit,betaTelemetry:{context:cost,log:(line:string)=>{try{observeUsage?.(JSON.parse(line));}catch{/* Reservation remains charged if observation fails. */}(options.onLog||console.log)(line);}}};
             return operation==='transcription'?new ServerOpenAiGptTranscribeProvider(adapter).transcribe(input):operation==='answer_generation'?
               new ServerOpenAiTerraAnswerGenerationProvider(adapter).generateAnswer(input):new ServerOpenAiLunaPracticeAnalysisProvider(adapter).analyzePractice(input);
           }});

@@ -18,6 +18,7 @@ export class BetaUpstreamTelemetry {
   private usage = { inputTokens: null as number | null, cachedInputTokens: null as number | null,
     cacheWriteTokens: null as number | null, outputTokens: null as number | null,
     reasoningTokens: null as number | null, audioDurationSec: null as number | null };
+  private malformedUsage = false;
   private providerAudioDurationSec: number | null = null;
   private providerModelId: string | null = null;
   private providerUsageType: 'tokens' | 'duration' | null = null;
@@ -56,6 +57,12 @@ export class BetaUpstreamTelemetry {
   responseBodyReceived() { this.bodyReceived = true; }
   receivedUsage(value: unknown) {
     const u = object(value), details = object(u.input_tokens_details ?? u.prompt_tokens_details);
+    const rawCounts=[u.input_tokens ?? u.prompt_tokens,details.cached_tokens,details.cache_write_tokens,
+      u.output_tokens ?? u.completion_tokens,object(u.output_tokens_details ?? u.completion_tokens_details).reasoning_tokens];
+    // Preserve malformed evidence before the numeric allowlist normalizes it to
+    // null. Missing fields remain unknown; supplied impossible units need review.
+    this.malformedUsage ||= rawCounts.some(v=>v!==undefined&&v!==null&&count(v)===null)
+      || u.type==='duration'&&u.seconds!==undefined&&u.seconds!==null&&seconds(u.seconds)===null;
     this.providerUsageType = u.type === 'tokens' || u.type === 'duration' ? u.type : null;
     this.usage = { ...this.usage, inputTokens: count(u.input_tokens ?? u.prompt_tokens),
       cachedInputTokens: count(details.cached_tokens), cacheWriteTokens: count(details.cache_write_tokens),
@@ -87,7 +94,7 @@ export class BetaUpstreamTelemetry {
     this.finished = true;
     const i = this.usage.inputTokens, c = this.usage.cachedInputTokens, w = this.usage.cacheWriteTokens;
     const o=this.usage.outputTokens,r=this.usage.reasoningTokens;
-    const invalid = i !== null && ((c !== null && c > i) || (w !== null && w > i)
+    const invalid = this.malformedUsage || i !== null && ((c !== null && c > i) || (w !== null && w > i)
       || (c !== null && w !== null && c + w > i)) || o !== null && r !== null && r > o;
     const needed = this.operation === 'transcription' ? [this.usage.audioDurationSec]
       : [i, c, w, this.usage.outputTokens];
