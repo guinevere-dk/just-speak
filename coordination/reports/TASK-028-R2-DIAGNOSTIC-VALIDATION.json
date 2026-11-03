@@ -1,0 +1,366 @@
+{
+  "task": "TASK-028",
+  "scope": "OFFLINE_SYNTHETIC_DIAGNOSTIC_POLICY_ONLY",
+  "prototypeSha256Lf": "c8a9b7045c05bf7f29f2aabf8bd01b2ba5c479af3fb613ec2bbefa343dbdecd5",
+  "passed": 87,
+  "failed": 0,
+  "maxObservedOutputBytes": 375,
+  "outputLimitBytes": 8192,
+  "secretSubstitutionPairs": 256,
+  "linuxFdAdapterImplemented": false,
+  "actualFilesystemBoundaryTests": 0,
+  "actualWorkflowIntegrationTests": 0,
+  "actualWorkflowExecutions": 0,
+  "gradleBuilds": 0,
+  "dependencyDownloads": 0,
+  "results": [
+    {
+      "case": "dependency_resolution",
+      "result": "PASS"
+    },
+    {
+      "case": "dependency_not_found",
+      "result": "PASS"
+    },
+    {
+      "case": "exact_public_coordinate",
+      "result": "PASS"
+    },
+    {
+      "case": "unreviewed_coordinate_withheld",
+      "result": "PASS"
+    },
+    {
+      "case": "dsl_compilation",
+      "result": "PASS"
+    },
+    {
+      "case": "known_task",
+      "result": "PASS"
+    },
+    {
+      "case": "unknown_task_withheld",
+      "result": "PASS"
+    },
+    {
+      "case": "plugin_resolution",
+      "result": "PASS"
+    },
+    {
+      "case": "network_timeout",
+      "result": "PASS"
+    },
+    {
+      "case": "tls_failure",
+      "result": "PASS"
+    },
+    {
+      "case": "known_exception_message_not_exported",
+      "result": "PASS"
+    },
+    {
+      "case": "unknown_exception",
+      "result": "PASS"
+    },
+    {
+      "case": "guard_bundletool_version_unavailable",
+      "result": "PASS"
+    },
+    {
+      "case": "guard_existing_classpath_unavailable",
+      "result": "PASS"
+    },
+    {
+      "case": "guard_flags_rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "guard_local_repository_rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "guard_repository_rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "guard_runtime_artifact_rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "guard_single_debug_request_required",
+      "result": "PASS"
+    },
+    {
+      "case": "guard_task_graph_rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "guard_unknown_repository",
+      "result": "PASS"
+    },
+    {
+      "case": "stdout_failure_block",
+      "result": "PASS"
+    },
+    {
+      "case": "no_failure_context",
+      "result": "PASS"
+    },
+    {
+      "case": "context_ends_before_advice",
+      "result": "PASS"
+    },
+    {
+      "case": "stream_context_not_joined",
+      "result": "PASS"
+    },
+    {
+      "case": "empty_pair",
+      "result": "PASS"
+    },
+    {
+      "case": "crlf_supported",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_pat",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_token",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_authorization",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_environment",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_url_userinfo",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_url_query",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_url_fragment",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_url_encoded",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_unix_home",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_windows_home",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_unc_path",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_email",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_pem",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_split_key",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_firebase",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_json_dump",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_free_text",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_workflow_command",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_numeric_private_value",
+      "result": "PASS"
+    },
+    {
+      "case": "non_disclosure_unrecognized_encoded_value",
+      "result": "PASS"
+    },
+    {
+      "case": "invalid_utf8",
+      "result": "PASS"
+    },
+    {
+      "case": "overlong_utf8",
+      "result": "PASS"
+    },
+    {
+      "case": "surrogate_utf8",
+      "result": "PASS"
+    },
+    {
+      "case": "control_ansi",
+      "result": "PASS"
+    },
+    {
+      "case": "control_osc",
+      "result": "PASS"
+    },
+    {
+      "case": "control_nul",
+      "result": "PASS"
+    },
+    {
+      "case": "control_bare_cr",
+      "result": "PASS"
+    },
+    {
+      "case": "control_bidi",
+      "result": "PASS"
+    },
+    {
+      "case": "control_zero_width",
+      "result": "PASS"
+    },
+    {
+      "case": "control_bom",
+      "result": "PASS"
+    },
+    {
+      "case": "control_del",
+      "result": "PASS"
+    },
+    {
+      "case": "input_over_limit",
+      "result": "PASS"
+    },
+    {
+      "case": "line_over_limit",
+      "result": "PASS"
+    },
+    {
+      "case": "lines_over_limit",
+      "result": "PASS"
+    },
+    {
+      "case": "non_bytes_input",
+      "result": "PASS"
+    },
+    {
+      "case": "mixed_stream_invalidates_all",
+      "result": "PASS"
+    },
+    {
+      "case": "exit_success",
+      "result": "PASS"
+    },
+    {
+      "case": "exit_boolean",
+      "result": "PASS"
+    },
+    {
+      "case": "exit_text",
+      "result": "PASS"
+    },
+    {
+      "case": "exit_huge",
+      "result": "PASS"
+    },
+    {
+      "case": "reader_refusal_contract_only",
+      "result": "PASS"
+    },
+    {
+      "case": "reader_shape_rejected",
+      "result": "PASS"
+    },
+    {
+      "case": "classifier_exception_no_repr",
+      "result": "PASS"
+    },
+    {
+      "case": "dto_extra_key",
+      "result": "PASS"
+    },
+    {
+      "case": "dto_unknown_value",
+      "result": "PASS"
+    },
+    {
+      "case": "dto_too_many_causes",
+      "result": "PASS"
+    },
+    {
+      "case": "dto_duplicate_causes",
+      "result": "PASS"
+    },
+    {
+      "case": "dto_invalid_cause_type",
+      "result": "PASS"
+    },
+    {
+      "case": "dto_status_incoherent",
+      "result": "PASS"
+    },
+    {
+      "case": "dto_root_cause_claim",
+      "result": "PASS"
+    },
+    {
+      "case": "dto_oversize_field",
+      "result": "PASS"
+    },
+    {
+      "case": "serializer_raise",
+      "result": "PASS"
+    },
+    {
+      "case": "serializer_duplicate",
+      "result": "PASS"
+    },
+    {
+      "case": "serializer_oversize",
+      "result": "PASS"
+    },
+    {
+      "case": "serializer_injection",
+      "result": "PASS"
+    },
+    {
+      "case": "secret_substitution_256_pairs",
+      "result": "PASS"
+    },
+    {
+      "case": "modeled_failure_propagation_contract",
+      "result": "PASS"
+    },
+    {
+      "case": "full_catalog_dto_bound",
+      "result": "PASS"
+    },
+    {
+      "case": "ambiguous_signal_set",
+      "result": "PASS"
+    },
+    {
+      "case": "hostile_object_never_formatted",
+      "result": "PASS"
+    }
+  ]
+}
