@@ -1,0 +1,167 @@
+{
+  "mode": "test",
+  "success": true,
+  "suites": 22,
+  "passedSuites": 22,
+  "failedSuites": 0,
+  "tests": 446,
+  "passed": 446,
+  "failed": 0,
+  "pending": 0,
+  "files": [
+    {
+      "file": "tests/accounts/accountAiGateway.test.ts",
+      "passed": 22,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/commerce/creditPackRecovery.test.ts",
+      "passed": 40,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountPaidDeletionSafety.test.ts",
+      "passed": 56,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountAiSettlementGateway.test.ts",
+      "passed": 15,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/commerce/playOrderReconciliation.test.ts",
+      "passed": 98,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountDeletion.test.ts",
+      "passed": 13,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/security/aiDataDisclosure.test.ts",
+      "passed": 25,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/server/accountVerificationRuntime.test.ts",
+      "passed": 11,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/server/betaGateway.test.ts",
+      "passed": 17,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/commerce/creditPacks.test.ts",
+      "passed": 31,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountAiSettlements.test.ts",
+      "passed": 28,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountAiBudget.test.ts",
+      "passed": 21,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/commerce/jobSettlementLedger.test.ts",
+      "passed": 20,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountAiBudgetGateway.test.ts",
+      "passed": 9,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/server/betaUpstreamTelemetry.test.ts",
+      "passed": 14,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/creditPackGateway.test.ts",
+      "passed": 4,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/server/creditPackVerificationServer.test.ts",
+      "passed": 4,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountRetention.test.ts",
+      "passed": 9,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/accounts/accountBillingBinding.test.ts",
+      "passed": 5,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/security/release002PublicNotices.test.ts",
+      "passed": 2,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/security/privacyPolicyRoute.test.ts",
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    },
+    {
+      "file": "tests/security/release003OfflineBoundary.test.ts",
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "failures": []
+    }
+  ]
+}

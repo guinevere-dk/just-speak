@@ -1,0 +1,264 @@
+{
+  "task": "RELEASE-003",
+  "instructionCommit": "d9dca98223f9078eef63002552bf8b60afa6bcab",
+  "measuredAtUtc": "2026-11-03T22:25:09.240Z",
+  "branch": "release/account-p0-completion-20261104",
+  "sha": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+  "parent": "99264144dc11151c1d41b6f6f5123fc3cea3e2a6",
+  "tree": "efb3ee930d4c526d5959266e1a97752202736bcc",
+  "changes": [
+    {
+      "path": "src/server/accounts/accountAiBudget.ts",
+      "type": "added",
+      "blob": "928f7dd17a96c34cc1cf02fb2c1a64e3168f2d48",
+      "bytes": 11696,
+      "sha256": "3097e9dfae682339e8d4c99ff23a4cd4e7b780d7ffa1040428b02e7425ebbd8b"
+    },
+    {
+      "path": "src/server/accounts/accountAiOperations.ts",
+      "type": "added",
+      "blob": "e280355c73e466333e1ef7b482d0cab3f05f2555",
+      "bytes": 4912,
+      "sha256": "c882b949cd60b7121f4e3e1f81df4d5b2d5ee57bd353dee0884451c787fc1d7b"
+    },
+    {
+      "path": "src/server/accounts/accountAiRoutes.ts",
+      "type": "modified",
+      "blob": "9a471df46fb19e12695c4de51af05f0b281160de",
+      "bytes": 13376,
+      "sha256": "adbc9dc5bdffd9e178fc94d47b86531b09e81abdc77965d6cf69cb2a0f3acf8a"
+    },
+    {
+      "path": "src/server/accounts/accountGatewayComposition.ts",
+      "type": "modified",
+      "blob": "29a7a05e27c3b204208e17a60aab64fda87bb8ed",
+      "bytes": 2847,
+      "sha256": "e351ae2e18d607fbc1724318b78e1676fc968f0bec9e4e262bfee9a348576203"
+    },
+    {
+      "path": "src/server/accounts/accountPaidDeletionJournal.ts",
+      "type": "added",
+      "blob": "8d78fe97b0ab28228d6b1347a59c1c5688ebd50b",
+      "bytes": 12016,
+      "sha256": "42f57fcc66edb41fd132354e487e5f78594c9b1d961434be874b664a5627af21"
+    },
+    {
+      "path": "src/server/accounts/accountPaidDeletionSafety.ts",
+      "type": "added",
+      "blob": "aae6d2d775ee7392a6f8106dd509ff2896f1576b",
+      "bytes": 8231,
+      "sha256": "f2e40e09a7714a653da570fe32f5bc707af87afab83543b793065637855e748a"
+    },
+    {
+      "path": "src/server/accounts/accountVerificationRuntime.ts",
+      "type": "modified",
+      "blob": "ff90a56156e34c3edb30385d568bb142eef7d321",
+      "bytes": 9891,
+      "sha256": "4235b83d154167e29b33da34cc2cf20706aa800900c7e3fb7eb0b00d7f0d53ec"
+    },
+    {
+      "path": "src/server/accounts/accountVerificationServer.ts",
+      "type": "modified",
+      "blob": "ab46d15145f444de2bf4011ac4c748e8e1528311",
+      "bytes": 13389,
+      "sha256": "39dbef44f10d887fa599e1d263b52faa3af372d7481748b9fb5545c6d43d929e"
+    },
+    {
+      "path": "src/server/accounts/recoveryGeneration.ts",
+      "type": "added",
+      "blob": "d29dc8986688c66475030451cb67cbaf771d548a",
+      "bytes": 12438,
+      "sha256": "606885e3f8f3d6c247cdaf26bf0ab9f7383668c2ffef6ffb26048da42862e1f3"
+    },
+    {
+      "path": "src/server/betaUpstreamTelemetry.ts",
+      "type": "modified",
+      "blob": "eee6f15b2f012937782a94158eea89dca71a820a",
+      "bytes": 7562,
+      "sha256": "52838815f644f829914387d88f8f2d83589b85243aa6cf7ee99ac42df8b57354"
+    },
+    {
+      "path": "src/server/billing/playOrderReconciliation.ts",
+      "type": "added",
+      "blob": "07c23810292bc2fb82fdc8537f942366b6ba71b2",
+      "bytes": 15243,
+      "sha256": "699610b84efac97e3bfd4d45a880a0fb94f5991e73e17437023bcb8cf701ade6"
+    },
+    {
+      "path": "src/server/billing/playOrderReconciliationStore.ts",
+      "type": "added",
+      "blob": "dd8a24161a672495c569bd63249449f664d80519",
+      "bytes": 2600,
+      "sha256": "b48cc665b4911117dcd02ae32addaf46b1918a184256b06b66fd37521dcb6318"
+    },
+    {
+      "path": "src/server/gatewayServer.ts",
+      "type": "modified",
+      "blob": "0881c8213b77f604b6d5b9837f8e45cf362a76e6",
+      "bytes": 32635,
+      "sha256": "076d7da86357eaaa66ea04c6a7d10bbbb3fae63377d38127552fdecee5098ba6"
+    },
+    {
+      "path": "src/server/serverOpenAiAdapters.ts",
+      "type": "modified",
+      "blob": "6699c001c85ecf72f3dc7ba50f83535569e2cb93",
+      "bytes": 52334,
+      "sha256": "0d9981013f767c2449d9e77f4a7144753359c4d5f380766a7116888288e9ae3f"
+    },
+    {
+      "path": "tests/accounts/accountAiBudget.test.ts",
+      "type": "added",
+      "blob": "3853e1ecc7b99c2e01a1a00f4fba7d0d3a05ac9d",
+      "bytes": 13045,
+      "sha256": "669573829337c4bba31091a718bced4c469125e79a22e0ff74aaecdc8b5fc5af"
+    },
+    {
+      "path": "tests/accounts/accountAiBudgetGateway.test.ts",
+      "type": "added",
+      "blob": "fa441e7c080835a752b1b01682cda034c81f9b10",
+      "bytes": 11362,
+      "sha256": "978b8c0427e9b6c410b3a4d449d09a4e821e15e16626dc441ed6b65d1cc211d3"
+    },
+    {
+      "path": "tests/accounts/accountAiRollback.test.ts",
+      "type": "modified",
+      "blob": "fe5682e8f2585b7b62316e9c05e1582c69c2f6cf",
+      "bytes": 11889,
+      "sha256": "729398bf0593de9e5df8197913b254b7e7784d576634477cd68a5b743adaf196"
+    },
+    {
+      "path": "tests/accounts/accountPaidDeletionSafety.test.ts",
+      "type": "added",
+      "blob": "6f56250948fdad4e2bdf73cabaa05902eb872656",
+      "bytes": 22206,
+      "sha256": "1670bd9769bd7e52eb47b22252872afc3028b1662245b80d2581e6715ee17c71"
+    },
+    {
+      "path": "tests/accounts/release003Recovery.test.ts",
+      "type": "added",
+      "blob": "fd11e8dce532befbbe1d6b7fd83bb9f8aff7efe7",
+      "bytes": 12312,
+      "sha256": "d39859b8c45e884dd0b8f698b10dda9c585e77486bd4ca0e8fab287918868f86"
+    },
+    {
+      "path": "tests/commerce/playOrderReconciliation.test.ts",
+      "type": "added",
+      "blob": "7c9315976ba929685c4cb66bc4645413572d0e29",
+      "bytes": 19493,
+      "sha256": "bfd23f8d7fd9d0ac879ea798c260f50c7150fc7523d5f6e279c3c0962ceeee6e"
+    },
+    {
+      "path": "tests/helpers/aiBudgetFixtures.ts",
+      "type": "added",
+      "blob": "834d06f84543197725be6ce7c741afa8936461a3",
+      "bytes": 628,
+      "sha256": "b1fc452ef3124db1f753c7f9f82abcf0c808203740b88f348be2976d7c86fc07"
+    },
+    {
+      "path": "tests/helpers/release003OfflineGuard.cjs",
+      "type": "added",
+      "blob": "a92457e715e06b3aefc2499364e4a28d6660d3f8",
+      "bytes": 2357,
+      "sha256": "5508a2d90764a8be5fd8a10994177783b46cd65cbac1c026252d413cd7243c91"
+    },
+    {
+      "path": "tests/helpers/release003RecoveryFixture.ts",
+      "type": "added",
+      "blob": "96c0025e3e6fd97369ab829bb13630d5c2a79d42",
+      "bytes": 8747,
+      "sha256": "530bdd0530fc4091e67f489a4ee27bcbe645eb747bd0010e7f1defc257c84241"
+    },
+    {
+      "path": "tests/security/release003OfflineBoundary.test.ts",
+      "type": "added",
+      "blob": "76ed013913e9a5e17ae3cdbc13107279da21716b",
+      "bytes": 850,
+      "sha256": "4eda6d470d98835b38c5d20042e8289b0d0f6c66f33880b2dfdf8fef1ae8155e"
+    }
+  ],
+  "preserved": {
+    "app": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "server002": "99264144dc11151c1d41b6f6f5123fc3cea3e2a6",
+    "defaultCi": "70d25af9c569f5d7f52d8dd9f64a16d196e339d2"
+  },
+  "validation": {
+    "node": "v24.15.0",
+    "typecheck": {
+      "mode": "typecheck",
+      "files": 680,
+      "diagnostics": []
+    },
+    "integration": {
+      "evidence": "RELEASE-003-INTEGRATION-TESTS.json",
+      "suites": 22,
+      "passed": 446,
+      "failed": 0,
+      "pending": 0,
+      "exit": 0
+    },
+    "additionalDistinctSuites": [
+      {
+        "file": "tests/accounts/release003Recovery.test.ts",
+        "passed": 24,
+        "evidence": "RELEASE-003-RECOVERY-INDEPENDENT-REVIEW.md",
+        "exit": 0
+      },
+      {
+        "file": "tests/accounts/accountAiRollback.test.ts",
+        "passed": 6,
+        "evidence": "RELEASE-003-RECOVERY-INDEPENDENT-REVIEW.md",
+        "exit": 0
+      },
+      {
+        "file": "tests/accounts/release002Recovery.test.ts",
+        "passed": 16,
+        "evidence": "root tool execution: recovery/migration batch; this unchanged suite passed16, separate migration fixture failed1 then fixed and rerun6",
+        "suitePassed": true,
+        "batchExit": 1,
+        "suiteFailures": 0
+      }
+    ],
+    "uniqueSuites": 25,
+    "uniquePassed": 492,
+    "uniqueFailed": 0,
+    "uniqueSkipped": 0,
+    "newTests": 213,
+    "existingTestsRerun": 279,
+    "historical166Or237Added": false,
+    "duplicateRerunsAdded": false
+  },
+  "storage": {
+    "newWorktreeCreated": false,
+    "reusedServerWorktree": true,
+    "changedCodeAndTestFiles": 24,
+    "changedCodeAndTestLogicalBytes": 302059,
+    "priorSameChangedScopeMeasurement": null,
+    "wholeWorkspaceDelta": "not measured",
+    "volumeFreedBytes": "not measured",
+    "existingFilesDeleted": 0,
+    "knownFailedSyntheticFixture": {
+      "alias": "<FAILED_RELEASE003_MIGRATION_FIXTURE>",
+      "files": 1,
+      "logicalBytes": 40960,
+      "retained": true
+    },
+    "disposableFixtureTeardown": "fresh test-owned paths only; no existing data deletion",
+    "sharedCacheOrDependencySweep": false
+  },
+  "forbiddenActions": {
+    "liveDbOrKeys": 0,
+    "realPurchaseRefund": 0,
+    "paidAi": 0,
+    "ordersApi": 0,
+    "signing": 0,
+    "androidBuild": 0,
+    "ci": 0,
+    "renderDeploy": 0,
+    "playChangePublish": 0,
+    "installDownload": 0,
+    "automaticAlertSend": 0,
+    "existingDataDeletion": 0
+  },
+  "productionGo": false,
+  "november6SigningDeviceQaGo": false
+}

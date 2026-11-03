@@ -1,0 +1,100 @@
+{
+  "parent": "99264144dc11151c1d41b6f6f5123fc3cea3e2a6",
+  "source": "SERVER_CANDIDATE worktree bytes before root integration commit",
+  "synthetic_only": true,
+  "focused_before_review_fix": {
+    "exit": 0,
+    "suites": 7,
+    "tests": 119,
+    "passed": 119,
+    "failed": 0,
+    "skip": 0
+  },
+  "after_review_fix": {
+    "exit": 0,
+    "suites": 3,
+    "tests": 44,
+    "passed": 44,
+    "failed": 0,
+    "skip": 0,
+    "paths": [
+      "tests/accounts/accountAiBudget.test.ts",
+      "tests/accounts/accountAiBudgetGateway.test.ts",
+      "tests/server/betaUpstreamTelemetry.test.ts"
+    ]
+  },
+  "new_unique_tests": 30,
+  "prior_regression_unique_tests": 90,
+  "sum_runs": false,
+  "files": [
+    {
+      "path": "src/server/accounts/accountAiBudget.ts",
+      "bytes": 11696,
+      "sha256": "3097e9dfae682339e8d4c99ff23a4cd4e7b780d7ffa1040428b02e7425ebbd8b"
+    },
+    {
+      "path": "src/server/accounts/accountAiOperations.ts",
+      "bytes": 4912,
+      "sha256": "c882b949cd60b7121f4e3e1f81df4d5b2d5ee57bd353dee0884451c787fc1d7b"
+    },
+    {
+      "path": "src/server/accounts/accountAiRoutes.ts",
+      "bytes": 13376,
+      "sha256": "adbc9dc5bdffd9e178fc94d47b86531b09e81abdc77965d6cf69cb2a0f3acf8a"
+    },
+    {
+      "path": "src/server/accounts/accountGatewayComposition.ts",
+      "bytes": 2847,
+      "sha256": "e351ae2e18d607fbc1724318b78e1676fc968f0bec9e4e262bfee9a348576203"
+    },
+    {
+      "path": "src/server/accounts/accountVerificationRuntime.ts",
+      "bytes": 9891,
+      "sha256": "4235b83d154167e29b33da34cc2cf20706aa800900c7e3fb7eb0b00d7f0d53ec"
+    },
+    {
+      "path": "src/server/accounts/accountVerificationServer.ts",
+      "bytes": 13389,
+      "sha256": "39dbef44f10d887fa599e1d263b52faa3af372d7481748b9fb5545c6d43d929e"
+    },
+    {
+      "path": "src/server/betaUpstreamTelemetry.ts",
+      "bytes": 7562,
+      "sha256": "52838815f644f829914387d88f8f2d83589b85243aa6cf7ee99ac42df8b57354"
+    },
+    {
+      "path": "src/server/gatewayServer.ts",
+      "bytes": 32635,
+      "sha256": "076d7da86357eaaa66ea04c6a7d10bbbb3fae63377d38127552fdecee5098ba6"
+    },
+    {
+      "path": "src/server/serverOpenAiAdapters.ts",
+      "bytes": 52334,
+      "sha256": "0d9981013f767c2449d9e77f4a7144753359c4d5f380766a7116888288e9ae3f"
+    },
+    {
+      "path": "tests/accounts/accountAiBudget.test.ts",
+      "bytes": 13045,
+      "sha256": "669573829337c4bba31091a718bced4c469125e79a22e0ff74aaecdc8b5fc5af"
+    },
+    {
+      "path": "tests/accounts/accountAiBudgetGateway.test.ts",
+      "bytes": 11362,
+      "sha256": "978b8c0427e9b6c410b3a4d449d09a4e821e15e16626dc441ed6b65d1cc211d3"
+    },
+    {
+      "path": "tests/helpers/aiBudgetFixtures.ts",
+      "bytes": 628,
+      "sha256": "b1fc452ef3124db1f753c7f9f82abcf0c808203740b88f348be2976d7c86fc07"
+    }
+  ],
+  "bytes": 173677,
+  "actual_ai_calls": 0,
+  "actual_order_calls": 0,
+  "live_db_or_key_reads": 0,
+  "deploys": 0,
+  "outbound_alerts": 0,
+  "typecheck": "root final integration result required",
+  "metadataCapturedAt": "2026-11-04T07:20:27.757117+09:00",
+  "independent_review": "reviewed core and dispatch path; malformed provider usage evidence fix verified; no further findings"
+}
