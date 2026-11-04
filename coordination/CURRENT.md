@@ -8,7 +8,7 @@
 | 작업 지시 | [RELEASE-004-A-RUNNER](tasks/RELEASE-004-A-RUNNER.md) |
 | **구현 브랜치·커밋** | **release/isolated-play-signing-20261104 @ 7c97e82c1f1623a3f141a647ab0c8f903c2b6c55** — 일반 push 및 원격 SHA 일치 확인 |
 | **결과보고서** | [RELEASE-004-A-FOLLOWUP-RESULT.md](reports/RELEASE-004-A-FOLLOWUP-RESULT.md), [최소 승인서 초안 — NOT_APPROVED](reports/RELEASE-004-A-FOLLOWUP-MINIMUM-AUTHORIZATION-DRAFT.md) |
-| ChatGPT 검토 결과 | 기존 **CODE_PATCH_PASS(합성 한정)** 보존. [직전 검토](reports/RELEASE-004-A-RUNNER-CHATGPT-REVIEW.md). **이번 후속 결과는 검토 대기**이며 자체 PASS 없음 |
+| ChatGPT 검토 결과 | **PUBLIC_DEPS_PARTIAL_PASS / AAB_READY=false** — [이번 의존성 준비·서명 가능성 판정](reports/RELEASE-004-A-DEPS-CHATGPT-REVIEW.md). 기존 runner CODE_PATCH_PASS는 합성 한정 |
 | 합성 검증 | 이번 자손 프로세스·Firebase 진단은 후속 보고서의 실제 실행별 결과 참조. 이전 PS5 **89/89**, PS7 **90/90**은 [이전 보고서](reports/RELEASE-004-A-RUNNER-RESULT.md)의 이력이며 이번에 재실행한 수치가 아님 |
 | 원본 앱 후보 | **release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2** — 변경 없음. com.justspeak.app/1.1.9(88), 개인정보 고지 P/E null DRAFT 보존 |
 | 서버 P0 후보 | release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf — 보존/미배포 |
@@ -34,3 +34,10 @@
 실행기 patch는 `CODE_PATCH_PASS`(합성 범위). 다음 실제 서명 GO는 **1) Java 포함 자손 프로세스 안전 종료(현재 Kill() 직접 자식만), 2) 전체 Node/Maven 공식 공개 입력과 source-bound manifest, 3) 현재 Firebase Android 설정 적합성과 native toolchain/로그 boundary** 검증 전엔 주지 않는다. 필요 시 Windows Job Object 기반 OS process group 검증을 별도 검토하되, 새로운 native launcher/비밀 접근/실 Gradle 빌드 권한을 자동 부여하지 않는다. 11/10 출시는 조건부이며 Google 계정 issue도 미해결.
 
 **다음 코드 TASK 자동 발행 없음.** 서명 승인 0/1과 트랙 B 조건부 승인/미실행 보존. 기존 앱88·서버·캐시 변경 금지. Play/Render/실구매·유료 AI, TASK-026/028 HOLD.
+
+
+## ChatGPT 최종 준비 판정 — 2026-11-05 KST
+
+[검토 보고서](reports/RELEASE-004-A-DEPS-CHATGPT-REVIEW.md): 사용자 승인 범위 내 공개 자료 staging의 검증된 부분만 수용. Gradle 9.3.1 및 RN 공개 파일의 분리 staging 총 4,891개/313,196,121 bytes와 별도 POM 1개는 **전체 실행용 Node/Maven closure가 아님**. 격리 runner의 optional peer/Hermes 좌표 검사 불일치, 자손 프로세스의 종료 후 합성 비밀 잔류, 실제 Firebase binding·native/tool/log 경계 UNKNOWN으로 **AAB_READY=false**. AAB 실제 실행0/1 미소진.
+
+사용자가 승인한 것은 공개 의존성 준비이고, [후속 최소 승인서 초안](reports/RELEASE-004-A-FOLLOWUP-MINIMUM-AUTHORIZATION-DRAFT.md)은 아직 NOT_APPROVED다. 새 native Job helper/서명 source patch/실제 Firebase read/Gradle resolution·빌드·서명은 임의 실행 금지. RELEASE-004 B 및 TASK-026/028 HOLD, Play/Render/실구매·유료 AI 금지. 다음 코드 TASK 자동 생성 금지.
