@@ -1,0 +1,117 @@
+{
+  "task": "RELEASE-004",
+  "track": "B",
+  "decision": "BLOCKED_PRECHECK",
+  "observedAtUtc": "2026-11-04T05:07:48Z",
+  "observedAtKst": "2026-11-04T14:07:48+09:00",
+  "canonicalHead": "94ab4c66bb45538ffe737f8e90b2887550802cf3",
+  "workspaceId": "tea-dapqba8473hc73bt7u30",
+  "acquisition": {
+    "provider": "Render connected MCP",
+    "serviceGetCalls": 2,
+    "deployListCalls": 2,
+    "deployListLimit": 1,
+    "compatibilityWorkspaceReads": 1,
+    "compatibilityWorkspaceResult": "unset; request-scoped previously confirmed workspaceId used",
+    "resourceEnumerationCalls": 0
+  },
+  "services": [
+    {
+      "id": "srv-db9j7ndg1s2s738ts8mg",
+      "name": "just-speak-account-verification",
+      "ownerId": "tea-dapqba8473hc73bt7u30",
+      "type": "web_service",
+      "branch": "codex/account-verification-20261017",
+      "autoDeploy": "no",
+      "autoDeployTrigger": "off",
+      "suspended": "not_suspended",
+      "updatedAt": "2026-10-26T23:39:15.979066Z",
+      "plan": "0.5c-512mb",
+      "region": "singapore",
+      "runtime": "node",
+      "numInstances": 1,
+      "disk": {
+        "id": "dsk-db9j7ndg1s2s738ts9ig",
+        "sizeGB": 1
+      },
+      "latestDeploy": {
+        "id": "dep-dbfu8uh42hec73d11e2g",
+        "status": "live",
+        "commit": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+        "createdAt": "2026-10-26T23:38:34.694122Z",
+        "finishedAt": "2026-10-26T23:39:15.976986Z",
+        "updatedAt": "2026-10-26T23:39:53.119708Z",
+        "trigger": "api"
+      }
+    },
+    {
+      "id": "srv-dapr62s9v7es739l8ejg",
+      "name": "just-speak-beta-gateway",
+      "ownerId": "tea-dapqba8473hc73bt7u30",
+      "type": "web_service",
+      "branch": "release/live-baseline-20261011",
+      "autoDeploy": "no",
+      "autoDeployTrigger": "off",
+      "suspended": "not_suspended",
+      "updatedAt": "2026-10-12T11:09:09.277049Z",
+      "plan": "0.5c-512mb",
+      "region": "singapore",
+      "runtime": "node",
+      "numInstances": 1,
+      "disk": {
+        "id": "dsk-dapr6349v7es739l8fc0",
+        "sizeGB": 1
+      },
+      "latestDeploy": {
+        "id": "dep-db6bvdajnfac73d753o0",
+        "status": "live",
+        "commit": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+        "createdAt": "2026-10-12T11:08:37.557892Z",
+        "finishedAt": "2026-10-12T11:09:09.275545Z",
+        "updatedAt": "2026-10-12T11:09:43.505683Z",
+        "trigger": "service_updated"
+      }
+    }
+  ],
+  "executionCounts": {
+    "operationalBackupAttempts": 0,
+    "isolatedRestoreAttempts": 0,
+    "liveDbReads": 0,
+    "liveKeyReads": 0,
+    "secretEnvironmentReads": 0,
+    "customerLogReads": 0,
+    "sshSessions": 0,
+    "writerFenceChanges": 0,
+    "liveDeploys": 0,
+    "serviceRestarts": 0,
+    "createdResources": 0,
+    "dataExports": 0,
+    "operationalDataMutations": 0
+  },
+  "prerequisites": {
+    "approvedIndependentEncryptedLocation": "UNKNOWN",
+    "operatorAndRestoreReviewer": "UNKNOWN",
+    "allowedCostAndActualCost": "UNKNOWN",
+    "keyGenerationAndCustody": "UNKNOWN",
+    "completeWriterFenceAndDrain": "UNKNOWN",
+    "completeDbManifestAndConsistentWalShmGeneration": "UNKNOWN",
+    "purchaseRefundDeletionWatermarks": "UNKNOWN",
+    "isolatedRestoreStorageAndNetwork": "UNKNOWN",
+    "retentionAndAccessControls": "UNKNOWN"
+  },
+  "cost": {
+    "newResourcesActivated": 0,
+    "backupTransferOperations": 0,
+    "actualIncrementalCharge": "NOT_VERIFIED",
+    "existingServiceCharges": "NOT_VERIFIED",
+    "futureBackupRestoreCost": "UNKNOWN; no zero-cost forecast"
+  },
+  "limitations": [
+    "Metadata confirms service/deploy identity and recorded status only, not workload health.",
+    "Authorization records account product source 6065f6f70f7ed2fc2fa522e65d90dfdcb5315044; runtime source linkage not independently inspected.",
+    "No live DB or key inspection; original data immutability, generation hashes and watermarks not measured.",
+    "No independent storage search or selection; no new resource provisioning."
+  ],
+  "stopBoundary": "Before operational DB/key access; backup and isolated restore NOT_RUN.",
+  "preserved": "NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / NO_PAID_AI / PRODUCTION_NO_GO / TASK-026 HOLD / TASK-028 HOLD"
+}

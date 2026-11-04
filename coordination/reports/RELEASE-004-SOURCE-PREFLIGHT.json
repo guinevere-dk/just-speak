@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004",
+  "observedAt": "2026-11-04T05:11:36.426Z",
+  "kind": "PUBLIC_SOURCE_STATIC_PREFLIGHT_NOT_BUILD_ATTESTATION",
+  "sourceCommit": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "sourceBranch": "release/minimal-88-20261103",
+  "sourceTreeClean": true,
+  "package": "com.justspeak.app",
+  "versionName": "1.1.9",
+  "versionCode": 88,
+  "privacyPublishedDate": null,
+  "privacyEffectiveDate": null,
+  "expectedUploadCertificateSha256": "E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0",
+  "certificateActuallyRead": false,
+  "publicFilesChecked": 21,
+  "publicBytesChecked": 2647976,
+  "files": [
+    {
+      "path": "android/app/build.gradle",
+      "bytes": 9812,
+      "sha256": "c43345497449c70d3e0074c81ce0f771f1b6e03b088a47456e0dc060f0dc0723",
+      "gitBlob": "e0d3ba788ead6337c6572f19b0f287ad9047a996",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "android/gradle.properties",
+      "bytes": 2629,
+      "sha256": "0c76d473e7f4f2b17f7a4c482c3faa200025f68a7b3e0a9af66263f7152eef13",
+      "gitBlob": "a16c21f2526aa08db4688e8f9038e53469d5be08",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "android/gradle/wrapper/gradle-wrapper.properties",
+      "bytes": 259,
+      "sha256": "5d974da23c1e708448f6abe5ccbb719a2fa8bfd5bd5351eaa41678875df5c0e4",
+      "gitBlob": "37f78a6af8379e9ac907b8527c9c68807bf42d20",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "android/play-upload-signing-policy.json",
+      "bytes": 202,
+      "sha256": "a475f4c2919135aeec6cf98dbc4a79ccddf4863e4aa44671ecf8b505921eae46",
+      "gitBlob": "f14d02db9558440f6c34722d949579e991e60238",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "app.json",
+      "bytes": 1318,
+      "sha256": "627aa500c88f91887519251e9a80d29e941264da9aceefda87835e0add7a6d88",
+      "gitBlob": "b9d210d61e45ba261dbbec8c27b6e01eb9b717f2",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "assets/android-icon-background.png",
+      "bytes": 23053,
+      "sha256": "837e9a3637fe75dfe2f8ffb5998c146fb64d12bfc3014bf86352c2e5049e3cee",
+      "gitBlob": "a63295294a31d152374c9ced0b87fc50a77f0baf",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "assets/android-icon-foreground.png",
+      "bytes": 245842,
+      "sha256": "6b215bbc7fb1cc723e3ba005da07534f9aca50974de1750e41200d413efdb660",
+      "gitBlob": "ec383a06a302f12f8d112a817425173627a5b3cd",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "assets/android-icon-monochrome.png",
+      "bytes": 65446,
+      "sha256": "b4d6552e35493b91b648bfd6245e22c1ab3d1c255e6b6674b752a3cc53c8a8ba",
+      "gitBlob": "b457bb846922bb523fcea54a7c4fdb2da3998e16",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "assets/auth/README.md",
+      "bytes": 379,
+      "sha256": "5a3e2251ea539c159cc90a6059238759965130cdf99c907cacca3fbabce64171",
+      "gitBlob": "0e652b79b5061431c54bc7f6a8bdf4fe3984754d",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "assets/auth/google-g.png",
+      "bytes": 33661,
+      "sha256": "d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a",
+      "gitBlob": "cd6d16acd67bbfda71f8252edc769921c5a521a1",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "assets/brand/play-store-icon.png",
+      "bytes": 131372,
+      "sha256": "d9d1d7a0d987e45a06b501a5cf56251f9686fd2715112782ce9cedd7c7caf519",
+      "gitBlob": "58bccb334c51f586e8a3ee042e05896c9dd4f5cb",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "assets/brand/speaking-mark-source.png",
+      "bytes": 901668,
+      "sha256": "6bd768e6a07faff1aa68f26644d8100529dfa0478e4773c2968978e9686a9e1c",
+      "gitBlob": "7e5d0d0c5f3503910b588c93b2da5383ebe86ffb",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "assets/brand/speaking-mark.png",
+      "bytes": 214025,
+      "sha256": "307e5e33c66445ec816f06d96e7fd96a83d3a49f750550928458a14094a35bd6",
+      "gitBlob": "231183fef0855b25fec75fc6da5d5047fbff95ac",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "assets/favicon.png",
+      "bytes": 4279,
+      "sha256": "86614d55cf38338001b0a34a1ff41cb62b1dca85455da27ebc2a604628f00d62",
+      "gitBlob": "568fce01eaa6bcb10bfb95de5780fcc3ef541ede",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "assets/icon.png",
+      "bytes": 471112,
+      "sha256": "3869416eb784f2d499d6d763d57dd5dc220512d7d32569179db999a3691e8524",
+      "gitBlob": "44cdba1fd3eaf4a54a0b922cecf48644a35ddf9d",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "assets/splash-icon.png",
+      "bytes": 72549,
+      "sha256": "cf45d94ec6f4254b304b3be55ea9908a75a0fc955af90deb9233f33dcd7c0c0e",
+      "gitBlob": "5f6af321805c7a43f21b1a779dc45ca6d8be8146",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 444941,
+      "sha256": "5a35c379ac68c71e812ce387c9d29578804efb5841aa119f560505234b2f0997",
+      "gitBlob": "2cf9b7b3409e377cb1671ca71374fd2f0bf86704",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "package.json",
+      "bytes": 1914,
+      "sha256": "5c9ac7306539aa27f69832d264fec48ec8954ea72bd14c731a60428142f411c0",
+      "gitBlob": "0a90eac75fc701125358d4c7882c917e80f361f2",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "scripts/buildAndroidPlayBundle.ps1",
+      "bytes": 12224,
+      "sha256": "774908f262c8f97a38d5005a963f2a462c76246853ca358d05a4ebbe0fa7d3c4",
+      "gitBlob": "ece8bfe6edcbc75e0e3fb3003a880d39abb601c6",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "src/config/appVersion.ts",
+      "bytes": 1365,
+      "sha256": "d7e33176f91f2d88c540430ab99ab74c80f5ac552ff0c876c3fc86c33ca1c78e",
+      "gitBlob": "8e89040e9bff0646c2c9a3fa71b516f4d0f7e274",
+      "gitBlobMatches": true
+    },
+    {
+      "path": "src/config/privacyPolicy.ts",
+      "bytes": 9926,
+      "sha256": "43ce1573e47a54d7ce1b11e2368c50fbc13af114ec5668a4195055a925d06f2b",
+      "gitBlob": "7369af0e675de5346624032cd2db635128573e25",
+      "gitBlobMatches": true
+    }
+  ],
+  "limits": [
+    "Selected public source and tracked assets only; not dependency closure or all-source manifest.",
+    "No key, DPAPI or Firebase content read.",
+    "Hermes enabled in source and ARM64 in historical command are not built-artifact verification.",
+    "No Gradle/signing/ADB/emulator/install/backup/restore invocation."
+  ]
+}
