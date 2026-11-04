@@ -2,27 +2,32 @@
 
 | 항목 | 상태 |
 | --- | --- |
-| **현재 TASK** | **RELEASE-004 / READY — 사용자 A+B 조건부 승인 기록·실행 인계** |
-| 승인서 | [RELEASE-004-AUTHORIZATION](reports/RELEASE-004-AUTHORIZATION.md) |
-| 실행 지시서 | [RELEASE-004](tasks/RELEASE-004.md) — 최신 승인 섹션 우선 |
-| 권장 모델 | **GPT-6 Astra / Ultra** (서명·백업·원본 데이터 보존 안전성) |
-| 출시 목표 | 2026-11-10 KST 조건부. 실제 프로덕션 GO 미승인 |
-| QA 앱 후보 | **release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2** — 1.1.9(88), 공개/시행일 DRAFT/null |
-| 서버 소스 후보 | release/account-p0-completion-20261104 @ **8d31ca303c7ab3cc40b910c667c013d537d5f9bf**, LIVE 배포 미승인 |
-| LIVE | account compiled4e1b54c6ebf53bd7ef6f347be3e65441c829563e / gateway2c7e5c970cdf95a587178ed988dee1d6b2ada609 유지 |
-| **트랙 A 승인** | 기존 upload signer로 QA용 signed AAB **최대 1회 시도** + 기존 데이터 비침해 격리 AVD/QA 프로필 시험. Play upload·공개·기존 Flip5 앱 덮어쓰기 금지 |
-| **트랙 B 승인** | 외부 독립 보관 위치·책임자/검토자·비용·writer fence/drain·키 보호가 실제로 확인된 경우에만 암호화 운영 DB/키 세대 backup **최대1회** + 원본 불변 격리 restore **최대1회** |
-| **트랙 B 미해결** | 사용자 메시지에 외부 독립 위치·책임자·비용이 지정되지 않음. 현재 **BLOCKED_PRECHECK** 기본값. 해당 증거 없이 운영 DB·키 직접 접근 금지 |
-| 이번 승인 후 실행 횟수 | AAB 서명0 / 격리 기기 QA0 / 운영 DB backup0 / 격리 restore0 / Play업로드0 / 서버배포0 |
-| 기존 코드 판정 | RELEASE-003 **CODE_CANDIDATE_PASS** / 운영 **PRODUCTION_NO_GO** |
-| Play 계정 | 가장 최근11/03 APPEAL_PENDING 및11/29 삭제 경고. 최신 RESOLVED 미확인 |
-| TASK-026 / TASK-028 | 둘 다 **BLOCKED/HOLD** — 새 Windows native·Linux CI 시험 금지 |
+| **현재 TASK** | **RELEASE-004 / REVIEW — 트랙별 조건부 실행 사전검사 결과, ChatGPT 검토 대기** |
+| 승인서 | [RELEASE-004-AUTHORIZATION](reports/RELEASE-004-AUTHORIZATION.md) — 조건부 승인 유지, REVIEW에서 자동 실행 금지 |
+| 실행 지시서 | [RELEASE-004](tasks/RELEASE-004.md) — 기존 지시 보존 |
+| 권장 모델 | **GPT-6 Astra / Ultra** |
+| 결과보고서 | [RELEASE-004-RESULT](reports/RELEASE-004-RESULT.md) |
+| 사전검사 증거 커밋 | **28fb76f2c1495308c3cc8fa5651013c6373d16a4** — 제품 코드 변경 없음 |
+| ChatGPT 검토 결과 | **대기**. Codex 최종 PASS/REWORK 판정 없음 |
+| QA 앱 구현 | **release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2** — 1.1.9(88), P/E DRAFT/null, 보존 |
+| 서버 구현 | **release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf** — 보존, 배포 없음 |
+| LIVE metadata | account compiled4e1b54c6ebf53bd7ef6f347be3e65441c829563e / gateway2c7e5c970cdf95a587178ed988dee1d6b2ada609, 11/04 읽기 전용 일치 확인 |
+| **트랙 A 결과** | **BLOCKED_PRECHECK**. 앱 설치 의존성 및 기존 wrapper의 표준 Gradle9.3.1/native cache closure 없음. 현 Firebase binding·실행/로그 경계 미검증 |
+| **트랙 A QA** | **NOT_RUN / INSTALL_STOP**. 새 AAB 미생성. 새 AVD/ADB/네트워크 격리 및 실제 ARM64 런타임 미검증. 기존 Flip5 비접근 |
+| **트랙 B 결과** | **BLOCKED_PRECHECK**. 독립 보관 위치·책임자/검토자·비용·writer fence/drain·키 보호/격리 복원 조건 미확정. 운영 DB·키 접근 전 STOP |
+| 실제 실행 횟수 | AAB 빌드·서명0 / APK 변환0 / AVD·adb·설치 QA0 / 운영 DB backup0 / 격리 restore0 / Play업로드0 / 서버배포0 / 삭제0 |
+| 기존 코드 판정 | RELEASE-003 **CODE_CANDIDATE_PASS** / 현재 **PRODUCTION_NO_GO** |
+| Play 계정 | 현재 경고·appeal·Production **NOT_VERIFIED**. 11/03 APPEAL_PENDING·11/29 경고는 과거 관찰. 대상 미확정 Chrome 읽기는 자동 승인 검토가 거부 |
+| 출시 목표 | 2026-11-10 조건부 목표 유지. 현재 11/06 서명·QA 진입 **NO_GO**, 운영 복구 GO 미입증 |
+| TASK-026 / TASK-028 | 둘 다 **BLOCKED/HOLD**, Windows native·Linux CI 추가 실행0 |
 
-## 바로 다음 Codex 실행
+## 검토 후 필요한 범위
 
-1. 최신 원격 CURRENT/RELEASE-004/승인서와 AGENTS/PROTOCOL/STORAGE_POLICY를 clean ff-only로 확인. 위 source·branch SHA가 다르면 변경을 분석한 후 안전하지 않으면 STOP.
-2. **트랙 A부터 실행:** Play upload signer/Firebase 파일을 보존된 로컬 보호 경로에서만 최소 권한 확인한 후 QA용 signed AAB 최대1회 시도. 정확한 output bytes/SHA/package88/ABI/Hermes 및 upload signer 공개 fingerprint 검증. 실패 시 재시도 금지. QA는 기존 사용자 데이터가 없는 독립 AVD/프로필에서만; 기존 Flip5 com.justspeak.app/녹음/DB는 접근·삭제·덮어쓰기 금지. 고지 P/E 미정인 QA 후보의 Play 트랙 업로드 금지.
-3. **트랙 B 병렬 사전검사:** 외부 독립 저장 위치, 책임자·검토자, 기존 승인 비용, writer drain·동일 세대 암호화 키·전체 DB/삭제·구매 watermark·복원 환경의 실제 증거를 점검. 정보 미확정 시 **DB/키 접근 전 BLOCKED_PRECHECK**로 정리하고 A와 독립 종료. 모든 조건 확정 시에만 승인된 backup≤1과 isolated restore≤1; 실제 운영 DB restore/삭제·Render 배포 절대 금지.
-4. RELEASE-004-RESULT.md에 A와 B를 독립 결과·실제 횟수·검증/미검증·source/해시/장애/운영 영향/비용으로 분리. CURRENT REVIEW 및 일반 푸시·원격 SHA 검증 후 중단.
+1. **A:** 고정 소스에 필요한 기존 공개 node/native 의존성·Gradle 배포본/오프라인 graph의 정확한 바인딩, 보호 Firebase 입력, 안전한 자식 실행·로그/출력 경계를 해결할 방안을 검토한다. 과거 Firebase 원본 후보 및 TASK-018 cache 존재를 현재 사용 가능 검증으로 대체하지 않는다. 신규 다운로드·source/variant/key/policy 변경이나 TASK-026/028 fallback을 임의 실행하지 않는다.
+2. **QA:** 검증된 새 AAB 이후에만 새 격리 AVD·테스트 인증서·ADB/네트워크 경계가 입증된 환경에서 수행한다. 기존 Flip5의 앱/DB/녹음은 접근·덮어쓰기·삭제하지 않는다.
+3. **B:** 정확한 독립 encrypted destination, operator/reviewer/key custodian, 비용, 전체 writer drain/영향 범위, DB/key 세대·manifest/watermark, 격리 복원 환경의 증거가 필요하다. 현재 운영 DB·키 접근이나 backup/restore를 하지 않는다.
+4. ChatGPT가 보고서와 미완료 조건을 검토한다. **REVIEW에서 추가 실행·다음 TASK 자동 발행 없음.**
+
+실제 Play 업로드·공개, Render deploy/restart, 실구매·유료 AI, 운영 데이터 restore/migration/삭제와 P/E 확정은 이번 결과로 승인되지 않는다. 기존 승인 1회는 빌드 미착수로 소진되지 않았지만 REVIEW에서 자동 재개하지 않는다.
 
 **PRODUCTION_NO_GO / NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / NO_PAID_AI / TASK-026 HOLD / TASK-028 HOLD.**
