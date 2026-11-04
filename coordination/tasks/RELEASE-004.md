@@ -1,7 +1,7 @@
 # RELEASE-004 — 최소88 앱 QA + LIVE 서버 안전 복구 검증 병렬 실행 승인 계획
 
 기준일: 2026-11-04 KST.
-**상태: OWNER_GO_REQUIRED — 실제 서명키/운영 DB/키·실기기 작업 실행 미승인.**
+**상태: READY — OWNER_APPROVED_CONDITIONAL_A_B (트랙A QA 서명·격리 실행 최대1회, 트랙B GO 확인 시에만 운영 백업/격리 복원 각1회).**
 목표: 2026-11-06까지 앱88 QA 진입·운영 복구 GO 검증, 2026-11-10 Play 공식 출시 목표(계정 appeal/Google 심사에 따라 연기 가능).
 실행 모델 GPT-6 Astra / Ultra. RELEASE-003의 코드/테스트 후보는 CODE_CANDIDATE_PASS, 운영 배포 NO_GO.
 
@@ -43,7 +43,31 @@
 
 ## Codex 지시와 제출 형식
 
-이번 문서는 실제 민감 작업의 자동 승인서가 아니다. OWNER_GO가 없으면 Play/DB/keys/실기기 쓰기를 시작하지 않는다. Codex는 최신 CURRENT/RELEASE-004를 읽고 두 병렬 트랙의 **한 페이지 preflight matrix와 정확한 owner ACTION/SHA/비용·STOP**를 제시할 수 있으나 이전 릴리스 코드나 보고서 전수 검증을 반복하지 않는다.
+사용자는 2026-11-04에 RELEASE-004-AUTHORIZATION.md의 조건부 작업을 명시 승인했다. 이전 미승인 문구 대신 승인서와 이 문서 마지막의 실제 실행 범위를 우선 적용한다. 확인되지 않은 전제조건이 있으면 해당 트랙 실행을 중단한다. Codex는 최신 CURRENT/RELEASE-004를 읽고 두 병렬 트랙의 **한 페이지 preflight matrix와 정확한 owner ACTION/SHA/비용·STOP**를 제시할 수 있으나 이전 릴리스 코드나 보고서 전수 검증을 반복하지 않는다.
 승인 범위의 실행이 시작되면 각 트랙의 source/deploy SHA, 실제 변경/검사 횟수, 서명 인증서, 버전/ABIs, Android/Flip5 데이터 보존 확인, backup/restore read-only 증거, 남은 P0 및 정확한 new GO 여부를 RELEASE-004 RESULT/CURRENT REVIEW로 구분해 제출. 이 문서에 없는 실결제/유료 AI·Play 게시·LIVE 서버 deploy는 반드시 별도 명시 승인 필요.
 
 **PRODUCTION_NO_GO / NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / NO_PAID_AI / TASK-026 HOLD / TASK-028 HOLD.**
+
+## 사용자 조건부 승인 이후 즉시 수행 — 2026-11-04 KST
+
+**최신 효력 상태는 READY / OWNER_APPROVED_CONDITIONAL_A_B**이다. 이전 본문의 'OWNER_GO_REQUIRED', '별도 OWNER_GO 후'는 작성 당시 상태이고 현재는 [실제 사용자 승인서](../reports/RELEASE-004-AUTHORIZATION.md)가 우선한다. 그러나 승인 범위는 두 트랙에 따라 다르며 PRODUCTION_GO가 아니다.
+
+### 트랙 A 실행(승인됨, 정확히 1회)
+
+1. 권장 GPT-6 Astra / Ultra. 원격 최신 CURRENT/RELEASE-004/승인서, AGENTS/PROTOCOL/STORAGE_POLICY, 앱후보 SHA 0e632c59d775e072936044d5dce247ae74fb8cc2 및 기존 signed87 경로 확인. ff-only clean; 대상 source/키·Firebase 입력·별도 QA 기기 상태 검증.
+2. 확인된 local build procedure에서 **기존 Play upload signer를 사용하는 QA용 signed AAB 최대1회 시도**. 앱 com.justspeak.app / 1.1.9(88), 87 upload signer fingerprint E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0, SHA256/bytes/manifest/JS/Hermes/arm64/native permissions, 서명 인증서를 검증. 새 키/기존 사용자 데이터/Play 트랙/Render·실고객 API 접근 금지. 실패면 더 실행하지 않고 STOP; TASK-026/028로 fallback 금지.
+3. 반드시 **기존 사용자 설치가 없는 격리 QA AVD/프로필**에서만 AAB로부터 안전한 테스트 APK/splits를 만들고 설치하여 오프라인 녹음/노트·재시작/복원·권한·화면을 검증. 기존 Flip5 com.justspeak.app 덮어쓰기·기존 DB/녹음/로그/설정 변경 금지. AAB 자체는 APK가 아니며 upload 키 인증서가 Play 앱 서명 인증서와 같다고 주장 금지. 격리 공간 미확인 시 QA 설치 STOP하되 허용된 AAB 빌드 성과는 별도 보고.
+4. 후보의 개인정보 공개일·시행일 P/E 미정은 변함없음. **QA용 AAB를 Play에 업로드·공식 출시하지 않는다**. 이후 최종 출시용 문구 결정과 신규 빌드는 별도 owner 승인 대상.
+
+### 트랙 B 실행(소유자·외부자원·비용·fence가 증빙된 경우만)
+
+1. Render 현재 service/deploy SHA를 **읽기 전용** 확인. 동일 disk 내부 복사 외의 독립 암호화 보관 위치, 사용자 지정 책임자·복구 검토자, 비용 허용범위, key-generation/접근 역할, 전체 writer HTTP/RTDN/timer/provider 중단·드레인, 데이터/삭제/구매 watermark·전체 DB 범위, 격리 네트워크/복구 저장공간을 하나의 GO matrix로 검증.
+2. 현재 사용자 메시지에 독립 위치/책임자/실비용이 지정되지 않았으므로 **기본은 BLOCKED_PRECHECK**이다. 기존 옵션 목록 조회 가능해도 임의 storage 생성/유료가입·데이터 이동·키 export/보관 위치 지정 금지. 핵심 항목이 UNKNOWN이면 운영 DB·키 접근 전 중단·실행0회 보고. 트랙A는 계속 독립 진행.
+3. 모든 GO 증거가 실제로 충족된 경우에만 **운영 DB+관련 키 세대 외부 암호화 백업 최대1회**, **격리 네트워크/원본 불변 복원 리허설 최대1회**. 동시 writer/원본 변화 감지 즉시 STOP; 기존 디스크 삭제/초기화·운영 데이터 restore/migration/rollback·서버 재배포는 불허. 실제 DB 본문·개인·결제·키를 Git, chat, tool stdout/artifact/log에 싣지 않는다.
+
+### 결과 및 상태
+
+- A와 B 각각 독립 PASS/BLOCKED/NOT_RUN, 실제 횟수(1회 이하), GO 증빙·hash·남은 위험 기록. 트랙 B 불가를 트랙 A까지 자동 중단 사유로 확대하지 않는다.
+- 결과는 coordination/reports/RELEASE-004-RESULT.md 및 CURRENT REVIEW로 별도 commit/push 후 원격 SHA 일치 확인. 계정 삭제 이의 상태, Play Production, 최종 고지 P/E, Render live deploy, 실거래·유료 AI/운영비용은 여전히 미승인/미검증.
+
+**NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / NO_PAID_AI / PRODUCTION_NO_GO / TASK-026 HOLD / TASK-028 HOLD.**
