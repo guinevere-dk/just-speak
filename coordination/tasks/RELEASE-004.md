@@ -90,3 +90,16 @@
 - **범위 분리**: 위 Play 읽기 승인은 A 의존성 설치·QA 키/빌드1회 재개 또는 B 데이터 복사를 자동 해제하지 않는다. 11/10 공개 목표는 여전히 조건부. 운영 서버 배포/Play 게시/실구매·AI/유료 삭제는 별도 사용자 결정.
 
 **RELEASE-004 PLAY_READ_ONLY_READY; A BLOCKED_PRECHECK; B BLOCKED_PRECHECK; NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / PRODUCTION_NO_GO / TASK-026 HOLD / TASK-028 HOLD.**
+## 2026-11-04 Play Console 읽기 탐색 추가 승인 — 화면별 현재 요소 확인
+
+**상태: PLAY_FRESH_NAV_READ_ONLY_READY / RELEASE-004 A+B BLOCKED_PRECHECK 유지.** 사용자 요청에 따라 [현재 요소 재식별 승인서](../reports/RELEASE-004-PLAY-NAV-AUTHORIZATION.md)를 기록했다. 이전 Play 승인·거부·부분 관찰 후 **현재 전용 탭의 정확한 대상에서만 읽기 전용 탐색을 재개**한다.
+
+### Codex 즉시 실행 지시 (GPT-6 Astra / High)
+
+1. 최신 remote CURRENT, 본 지시 마지막 섹션, 승인서, [지난 Play 후속 보고](../reports/RELEASE-004-PLAY-FOLLOWUP.md)를 읽고 ff-only. **11/04 현재 부분 확인된 삭제경고11/29/이의제기11/03 21:49/Production 비활성 정보를 보존**한다.
+2. 기존에 지정 URL로 만든 Play Console **전용 탭**만 현재 URL/app id로 확인. 다른 일반 Chrome 탭/창의 전체 accessibility tree/개인정보를 열지 않는다. 탭 식별 불가 시 알려진 정확한 Play URL로 새 전용 탭만 생성.
+3. 현재 Production 화면에서 **새 accessibility/DOM tree를 다시 읽고** 각 요소의 현재 텍스트/role/href/대상을 검사한 뒤 읽기 전용 메뉴로만 이동한다. **과거 인덱스54 또는 그 어떤 이전 element ID/좌표도 재사용 금지**. 매 이동 뒤에는 다시 fresh tree; '새 버전 만들기'는 절대 클릭 금지.
+4. 같은 앱의 비공개 Alpha 현재 87 테스터 제공 상태, 정책 상태/앱 콘텐츠 미완료·차단 error와 권고 warning, Production 새 버전 버튼 현재 활성 여부만 읽기 전용 확인. 상품은 공용 가격/활성 상태만 필요 시 확인. 계정·은행·고객 주문·테스터 이메일/다른 탭·개인정보 접촉 금지.
+5. 대상 불확실·보안 거부·로그인 요구 시 **우회하지 말고 즉시 STOP**, 관찰 값과 UNKNOWN 구분. `coordination/reports/RELEASE-004-PLAY-FOLLOWUP-R2.md` 및 CURRENT REVIEW만 commit/push/SHA 확인 후 중단. **기존 A/B 실행 재개·다음 TASK 발행·CI/빌드/서명·백업 금지**.
+
+**PLAY_READ_ONLY_NAV_APPROVED / NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / PRODUCTION_NO_GO / TASK-026 HOLD / TASK-028 HOLD.**
