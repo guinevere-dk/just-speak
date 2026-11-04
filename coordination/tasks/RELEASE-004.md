@@ -103,3 +103,12 @@
 5. 대상 불확실·보안 거부·로그인 요구 시 **우회하지 말고 즉시 STOP**, 관찰 값과 UNKNOWN 구분. `coordination/reports/RELEASE-004-PLAY-FOLLOWUP-R2.md` 및 CURRENT REVIEW만 commit/push/SHA 확인 후 중단. **기존 A/B 실행 재개·다음 TASK 발행·CI/빌드/서명·백업 금지**.
 
 **PLAY_READ_ONLY_NAV_APPROVED / NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / PRODUCTION_NO_GO / TASK-026 HOLD / TASK-028 HOLD.**
+
+
+## ChatGPT 후속 최종 판정 — 2026-11-04 R2 탭 연결 소실
+
+**PLAY_TAB_LOOP_STOP / RELEASE-004 REVIEW 계속.** [R2 검토](../reports/RELEASE-004-PLAY-R2-CHATGPT-REVIEW.md) 우선. 기존 전용 탭을 잃었다는 이유로 새 자동탭 재시도·이전 요소/인덱스 재사용을 반복하지 않는다.
+- 11/03 직접 Play 관측의 Alpha87 제공과 앱 정책 문제 없음 기록은 그대로 유효한 과거 증거. 11/04 Alpha/정책 실시간 재검증은 NOT_VERIFIED. 계정 11/29 삭제경고/appeal submitted는 11/04 직접 관찰.
+- Play 자동 탐색을 지금 더 추진하지 말 것. 실제 필요 시 사용자가 Play Console을 새 전용 브라우저 컨텍스트에 명시적으로 열어주는 경우만 읽기 허가를 새로 확인하고 진행. 원래 Play 계정·앱 정확한 대상 외 접근은 금지.
+- 다음 실무 선행: 트랙A 공개 node_modules 및 Gradle9.3.1/React Android/Hermes/Foojay closure와 Firebase 현행 binding·legacy child 로그 보호의 최소 해소안. 현 지시 밖 다운로드/캐시 복사/서명 시도는 사용자 승인 없이 금지. 트랙B owner·독립 encrypted destination·비용·키·writer fence/복원 위치 지정 전엔 DB/키 접근 금지.
+- 출시/서명/백업 시도 횟수 소진0, TASK-026/028 HOLD, 새 Task 발행 금지.
