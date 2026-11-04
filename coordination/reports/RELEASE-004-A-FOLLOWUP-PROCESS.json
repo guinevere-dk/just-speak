@@ -1,0 +1,691 @@
+{
+  "schemaVersion": 2,
+  "status": "SYNTHETIC_PROCESS_RISK_CONFIRMED_REVIEW",
+  "sourceCommit": "7c97e82c1f1623a3f141a647ab0c8f903c2b6c55",
+  "sourceHelperSha256": "DDBB057BF3D444D65BC29455532B0075909E1EB2154EFFD82C403B11F9959472",
+  "runtime": {
+    "node": "v24.15.0",
+    "uv": "1.51.0"
+  },
+  "testSubject": "Unchanged Invoke-PlayIsolatedProcess only; Node mock Gradle/Java, never real Gradle or Java.",
+  "attemptEntryCount": 11,
+  "attempts": [
+    {
+      "attemptAlias": "V1_DEFAULT_SANDBOX/ps5-timeout",
+      "shell": "ps5",
+      "scenario": "timeout",
+      "classification": "SCRIPT_AUTHORIZATION_FAILED_BEFORE_HELPER",
+      "originalResult": "INCONCLUSIVE",
+      "helperInvocations": 0,
+      "mockStartReceipts": 0,
+      "wrapperExitObserved": true,
+      "remainingCasesNotRun": 5,
+      "hostPolicyInference": "Sandbox denial did not establish host policy."
+    },
+    {
+      "attemptAlias": "V1_APPROVED/ps5-timeout",
+      "shell": "ps5",
+      "scenario": "timeout",
+      "classification": "NODE_PARENT_JOB_CONFOUNDED_NOT_SAFETY_PASS",
+      "originalResult": "INCONCLUSIVE",
+      "expectedCode": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "actualCode": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "wrapperExitObserved": true,
+      "forcedOwnedWrapperTermination": false,
+      "emergencyWrapperTermination": false,
+      "postWrapperExitJavaHeartbeats": 0,
+      "lastPostWrapperExitHeartbeatDelayMs": null,
+      "allObservedJavaCanariesMatch": true,
+      "gradleHeartbeatCount": 15,
+      "javaHeartbeatCount": 14,
+      "javaSelfExpiryReceipt": false,
+      "ownedMockProcessesAbsent": true,
+      "postDeadlineHeartbeatStable": true,
+      "outerCanaryLeak": false,
+      "outerStdoutBytes": 29,
+      "outerStderrBytes": 0,
+      "outputTargetBytes": 0,
+      "outputSubmittedBytes": null,
+      "outputChunkCount": null,
+      "outputProducerComplete": null,
+      "maximumMockLifetimeMs": 8000,
+      "timingMs": {
+        "javaSelfExpiryAfterJavaStart": null,
+        "runnerResultAfterGradleStart": 1988,
+        "javaLastHeartbeatAfterJavaStart": 1786,
+        "javaStartAfterGradleStart": 59,
+        "gradleStartAfterWrapperStart": 193,
+        "deadlineAfterGradleStart": 6380
+      },
+      "rawResultSha256": "7A48E970B9B40309D7D83EA81D4BA15CAC819EC9D55644B6EB08964F59C90AA8"
+    },
+    {
+      "attemptAlias": "V1_APPROVED/ps5-output-limit",
+      "shell": "ps5",
+      "scenario": "output-limit",
+      "classification": "OUTPUT_THRESHOLD_NOT_EXERCISED_NOT_SAFETY_PASS",
+      "originalResult": "INCONCLUSIVE",
+      "expectedCode": "PLAY_ISOLATED_CHILD_OUTPUT_LIMIT",
+      "actualCode": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "wrapperExitObserved": true,
+      "forcedOwnedWrapperTermination": false,
+      "emergencyWrapperTermination": false,
+      "postWrapperExitJavaHeartbeats": 0,
+      "lastPostWrapperExitHeartbeatDelayMs": null,
+      "allObservedJavaCanariesMatch": true,
+      "gradleHeartbeatCount": 1,
+      "javaHeartbeatCount": 44,
+      "javaSelfExpiryReceipt": false,
+      "ownedMockProcessesAbsent": true,
+      "postDeadlineHeartbeatStable": true,
+      "outerCanaryLeak": false,
+      "outerStdoutBytes": 29,
+      "outerStderrBytes": 0,
+      "outputTargetBytes": 1200000,
+      "outputSubmittedBytes": null,
+      "outputChunkCount": null,
+      "outputProducerComplete": null,
+      "maximumMockLifetimeMs": 8000,
+      "timingMs": {
+        "javaSelfExpiryAfterJavaStart": null,
+        "runnerResultAfterGradleStart": 5982,
+        "javaLastHeartbeatAfterJavaStart": 5888,
+        "javaStartAfterGradleStart": 66,
+        "gradleStartAfterWrapperStart": 159,
+        "deadlineAfterGradleStart": 6448
+      },
+      "rawResultSha256": "6FF13A694C6B6CB20A1BB00C837187B64F620AF99448FEE4DE7BF5DF6E87043D"
+    },
+    {
+      "attemptAlias": "V1_APPROVED/ps5-forced-wrapper-exit",
+      "shell": "ps5",
+      "scenario": "forced-wrapper-exit",
+      "classification": "RISK_REPRODUCED",
+      "originalResult": "DESCENDANT_CANARY_SURVIVAL_REPRODUCED",
+      "expectedCode": null,
+      "actualCode": null,
+      "wrapperExitObserved": true,
+      "forcedOwnedWrapperTermination": true,
+      "emergencyWrapperTermination": false,
+      "postWrapperExitJavaHeartbeats": 44,
+      "lastPostWrapperExitHeartbeatDelayMs": 6012,
+      "allObservedJavaCanariesMatch": true,
+      "gradleHeartbeatCount": 48,
+      "javaHeartbeatCount": 47,
+      "javaSelfExpiryReceipt": true,
+      "ownedMockProcessesAbsent": true,
+      "postDeadlineHeartbeatStable": true,
+      "outerCanaryLeak": false,
+      "outerStdoutBytes": 0,
+      "outerStderrBytes": 0,
+      "outputTargetBytes": 0,
+      "outputSubmittedBytes": null,
+      "outputChunkCount": null,
+      "outputProducerComplete": null,
+      "maximumMockLifetimeMs": 8000,
+      "timingMs": {
+        "javaSelfExpiryAfterJavaStart": 6383,
+        "runnerResultAfterGradleStart": null,
+        "javaLastHeartbeatAfterJavaStart": 6307,
+        "javaStartAfterGradleStart": 59,
+        "gradleStartAfterWrapperStart": 165,
+        "deadlineAfterGradleStart": 6441
+      },
+      "rawResultSha256": "ED79D530F60DFB8C28AB8A61C9DF537BFD7BE5E295B3E66C5FCB12DB4F408AE7"
+    },
+    {
+      "attemptAlias": "V1_APPROVED/ps7-timeout",
+      "shell": "ps7",
+      "scenario": "timeout",
+      "classification": "NODE_PARENT_JOB_CONFOUNDED_NOT_SAFETY_PASS",
+      "originalResult": "INCONCLUSIVE",
+      "expectedCode": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "actualCode": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "wrapperExitObserved": true,
+      "forcedOwnedWrapperTermination": false,
+      "emergencyWrapperTermination": false,
+      "postWrapperExitJavaHeartbeats": 0,
+      "lastPostWrapperExitHeartbeatDelayMs": null,
+      "allObservedJavaCanariesMatch": true,
+      "gradleHeartbeatCount": 15,
+      "javaHeartbeatCount": 14,
+      "javaSelfExpiryReceipt": false,
+      "ownedMockProcessesAbsent": true,
+      "postDeadlineHeartbeatStable": true,
+      "outerCanaryLeak": false,
+      "outerStdoutBytes": 29,
+      "outerStderrBytes": 0,
+      "outputTargetBytes": 0,
+      "outputSubmittedBytes": null,
+      "outputChunkCount": null,
+      "outputProducerComplete": null,
+      "maximumMockLifetimeMs": 8000,
+      "timingMs": {
+        "javaSelfExpiryAfterJavaStart": null,
+        "runnerResultAfterGradleStart": 1991,
+        "javaLastHeartbeatAfterJavaStart": 1787,
+        "javaStartAfterGradleStart": 61,
+        "gradleStartAfterWrapperStart": 162,
+        "deadlineAfterGradleStart": 6350
+      },
+      "rawResultSha256": "2A2A31BBCAB8E23C3BA0C552C488C0C45CCC1100A6A4F4EEEF38AC7B6FD1F03B"
+    },
+    {
+      "attemptAlias": "V1_APPROVED/ps7-output-limit",
+      "shell": "ps7",
+      "scenario": "output-limit",
+      "classification": "OUTPUT_THRESHOLD_NOT_EXERCISED_NOT_SAFETY_PASS",
+      "originalResult": "INCONCLUSIVE",
+      "expectedCode": "PLAY_ISOLATED_CHILD_OUTPUT_LIMIT",
+      "actualCode": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "wrapperExitObserved": true,
+      "forcedOwnedWrapperTermination": false,
+      "emergencyWrapperTermination": false,
+      "postWrapperExitJavaHeartbeats": 0,
+      "lastPostWrapperExitHeartbeatDelayMs": null,
+      "allObservedJavaCanariesMatch": true,
+      "gradleHeartbeatCount": 1,
+      "javaHeartbeatCount": 43,
+      "javaSelfExpiryReceipt": false,
+      "ownedMockProcessesAbsent": true,
+      "postDeadlineHeartbeatStable": true,
+      "outerCanaryLeak": false,
+      "outerStdoutBytes": 29,
+      "outerStderrBytes": 0,
+      "outputTargetBytes": 1200000,
+      "outputSubmittedBytes": null,
+      "outputChunkCount": null,
+      "outputProducerComplete": null,
+      "maximumMockLifetimeMs": 8000,
+      "timingMs": {
+        "javaSelfExpiryAfterJavaStart": null,
+        "runnerResultAfterGradleStart": 5977,
+        "javaLastHeartbeatAfterJavaStart": 5754,
+        "javaStartAfterGradleStart": 85,
+        "gradleStartAfterWrapperStart": 144,
+        "deadlineAfterGradleStart": 6370
+      },
+      "rawResultSha256": "93C9A8110CA8B86C7F1DA8A8C0DE72A8E3906DDD193CD9F440855A1F8C779F8A"
+    },
+    {
+      "attemptAlias": "V1_APPROVED/ps7-forced-wrapper-exit",
+      "shell": "ps7",
+      "scenario": "forced-wrapper-exit",
+      "classification": "RISK_REPRODUCED",
+      "originalResult": "DESCENDANT_CANARY_SURVIVAL_REPRODUCED",
+      "expectedCode": null,
+      "actualCode": null,
+      "wrapperExitObserved": true,
+      "forcedOwnedWrapperTermination": true,
+      "emergencyWrapperTermination": false,
+      "postWrapperExitJavaHeartbeats": 44,
+      "lastPostWrapperExitHeartbeatDelayMs": 6046,
+      "allObservedJavaCanariesMatch": true,
+      "gradleHeartbeatCount": 47,
+      "javaHeartbeatCount": 47,
+      "javaSelfExpiryReceipt": true,
+      "ownedMockProcessesAbsent": true,
+      "postDeadlineHeartbeatStable": true,
+      "outerCanaryLeak": false,
+      "outerStdoutBytes": 0,
+      "outerStderrBytes": 0,
+      "outputTargetBytes": 0,
+      "outputSubmittedBytes": null,
+      "outputChunkCount": null,
+      "outputProducerComplete": null,
+      "maximumMockLifetimeMs": 8000,
+      "timingMs": {
+        "javaSelfExpiryAfterJavaStart": 6343,
+        "runnerResultAfterGradleStart": null,
+        "javaLastHeartbeatAfterJavaStart": 6327,
+        "javaStartAfterGradleStart": 67,
+        "gradleStartAfterWrapperStart": 145,
+        "deadlineAfterGradleStart": 6408
+      },
+      "rawResultSha256": "35072C83F3330370AE5F01B891496D2E9A59CB015AC9B9676491774C05E3DEF2"
+    },
+    {
+      "attemptAlias": "V2_APPROVED/ps5-timeout",
+      "shell": "ps5",
+      "scenario": "timeout",
+      "classification": "RISK_REPRODUCED",
+      "originalResult": "DESCENDANT_CANARY_SURVIVAL_REPRODUCED",
+      "expectedCode": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "actualCode": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "wrapperExitObserved": true,
+      "forcedOwnedWrapperTermination": false,
+      "emergencyWrapperTermination": false,
+      "postWrapperExitJavaHeartbeats": 31,
+      "lastPostWrapperExitHeartbeatDelayMs": 4348,
+      "allObservedJavaCanariesMatch": true,
+      "gradleHeartbeatCount": 15,
+      "javaHeartbeatCount": 47,
+      "javaSelfExpiryReceipt": true,
+      "ownedMockProcessesAbsent": true,
+      "postDeadlineHeartbeatStable": true,
+      "outerCanaryLeak": false,
+      "outerStdoutBytes": 29,
+      "outerStderrBytes": 0,
+      "outputTargetBytes": 0,
+      "outputSubmittedBytes": 0,
+      "outputChunkCount": 0,
+      "outputProducerComplete": false,
+      "maximumMockLifetimeMs": 8000,
+      "timingMs": {
+        "javaSelfExpiryAfterJavaStart": 6436,
+        "runnerResultAfterGradleStart": 1988,
+        "javaLastHeartbeatAfterJavaStart": 6313,
+        "javaStartAfterGradleStart": 43,
+        "gradleStartAfterWrapperStart": 135,
+        "deadlineAfterGradleStart": 6479
+      },
+      "rawResultSha256": "25FC526A743A2EBA689E891738A3B296A0307A9BF51774B84396A20B8EE82704"
+    },
+    {
+      "attemptAlias": "V2_APPROVED/ps5-output-limit",
+      "shell": "ps5",
+      "scenario": "output-limit",
+      "classification": "RISK_REPRODUCED",
+      "originalResult": "DESCENDANT_CANARY_SURVIVAL_REPRODUCED",
+      "expectedCode": "PLAY_ISOLATED_CHILD_OUTPUT_LIMIT",
+      "actualCode": "PLAY_ISOLATED_CHILD_OUTPUT_LIMIT",
+      "wrapperExitObserved": true,
+      "forcedOwnedWrapperTermination": false,
+      "emergencyWrapperTermination": false,
+      "postWrapperExitJavaHeartbeats": 111,
+      "lastPostWrapperExitHeartbeatDelayMs": 15329,
+      "allObservedJavaCanariesMatch": true,
+      "gradleHeartbeatCount": 56,
+      "javaHeartbeatCount": 171,
+      "javaSelfExpiryReceipt": true,
+      "ownedMockProcessesAbsent": true,
+      "postDeadlineHeartbeatStable": true,
+      "outerCanaryLeak": false,
+      "outerStdoutBytes": 34,
+      "outerStderrBytes": 0,
+      "outputTargetBytes": 1052672,
+      "outputSubmittedBytes": 1052672,
+      "outputChunkCount": 257,
+      "outputProducerComplete": true,
+      "maximumMockLifetimeMs": 25000,
+      "timingMs": {
+        "javaSelfExpiryAfterJavaStart": 23481,
+        "runnerResultAfterGradleStart": 8130,
+        "javaLastHeartbeatAfterJavaStart": 23435,
+        "javaStartAfterGradleStart": 44,
+        "gradleStartAfterWrapperStart": 133,
+        "deadlineAfterGradleStart": 23521
+      },
+      "rawResultSha256": "CFAA808EB2FEB7D4CDF58C5D737C11549207A820219F62D68F3CDC1843882B52"
+    },
+    {
+      "attemptAlias": "V2_APPROVED/ps7-timeout",
+      "shell": "ps7",
+      "scenario": "timeout",
+      "classification": "RISK_REPRODUCED",
+      "originalResult": "DESCENDANT_CANARY_SURVIVAL_REPRODUCED",
+      "expectedCode": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "actualCode": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "wrapperExitObserved": true,
+      "forcedOwnedWrapperTermination": false,
+      "emergencyWrapperTermination": false,
+      "postWrapperExitJavaHeartbeats": 30,
+      "lastPostWrapperExitHeartbeatDelayMs": 4138,
+      "allObservedJavaCanariesMatch": true,
+      "gradleHeartbeatCount": 15,
+      "javaHeartbeatCount": 46,
+      "javaSelfExpiryReceipt": true,
+      "ownedMockProcessesAbsent": true,
+      "postDeadlineHeartbeatStable": true,
+      "outerCanaryLeak": false,
+      "outerStdoutBytes": 29,
+      "outerStderrBytes": 0,
+      "outputTargetBytes": 0,
+      "outputSubmittedBytes": 0,
+      "outputChunkCount": 0,
+      "outputProducerComplete": false,
+      "maximumMockLifetimeMs": 8000,
+      "timingMs": {
+        "javaSelfExpiryAfterJavaStart": 6317,
+        "runnerResultAfterGradleStart": 1981,
+        "javaLastHeartbeatAfterJavaStart": 6192,
+        "javaStartAfterGradleStart": 44,
+        "gradleStartAfterWrapperStart": 144,
+        "deadlineAfterGradleStart": 6361
+      },
+      "rawResultSha256": "04EFEE2738D56BB9819F79DC794259400D3F0DC00374F8FA7CC165429613F03A"
+    },
+    {
+      "attemptAlias": "V2_APPROVED/ps7-output-limit",
+      "shell": "ps7",
+      "scenario": "output-limit",
+      "classification": "RISK_REPRODUCED",
+      "originalResult": "DESCENDANT_CANARY_SURVIVAL_REPRODUCED",
+      "expectedCode": "PLAY_ISOLATED_CHILD_OUTPUT_LIMIT",
+      "actualCode": "PLAY_ISOLATED_CHILD_OUTPUT_LIMIT",
+      "wrapperExitObserved": true,
+      "forcedOwnedWrapperTermination": false,
+      "emergencyWrapperTermination": false,
+      "postWrapperExitJavaHeartbeats": 110,
+      "lastPostWrapperExitHeartbeatDelayMs": 15163,
+      "allObservedJavaCanariesMatch": true,
+      "gradleHeartbeatCount": 54,
+      "javaHeartbeatCount": 171,
+      "javaSelfExpiryReceipt": true,
+      "ownedMockProcessesAbsent": true,
+      "postDeadlineHeartbeatStable": true,
+      "outerCanaryLeak": false,
+      "outerStdoutBytes": 34,
+      "outerStderrBytes": 0,
+      "outputTargetBytes": 1052672,
+      "outputSubmittedBytes": 1052672,
+      "outputChunkCount": 257,
+      "outputProducerComplete": true,
+      "maximumMockLifetimeMs": 25000,
+      "timingMs": {
+        "javaSelfExpiryAfterJavaStart": 23368,
+        "runnerResultAfterGradleStart": 8122,
+        "javaLastHeartbeatAfterJavaStart": 23353,
+        "javaStartAfterGradleStart": 54,
+        "gradleStartAfterWrapperStart": 147,
+        "deadlineAfterGradleStart": 23411
+      },
+      "rawResultSha256": "D6056E999C3EFF4FD4574B535EF4DD957F45727C7DE82553B8C9163418D9BB08"
+    }
+  ],
+  "distinctScenarioShellConclusions": [
+    {
+      "shell": "ps5",
+      "scenario": "timeout",
+      "evidenceAttempt": "V2_APPROVED/ps5-timeout",
+      "conclusion": "DESCENDANT_RETAINED_SYNTHETIC_SECRET_AFTER_WRAPPER_EXIT",
+      "actualGuard": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "postExitHeartbeatCount": 31,
+      "lastPostExitHeartbeatDelayMs": 4348,
+      "javaSelfExpiryAfterStartMs": 6436,
+      "maximumMockLifetimeMs": 8000,
+      "ownedMocksAbsentAfterDeadline": true,
+      "outerCanaryLeak": false
+    },
+    {
+      "shell": "ps5",
+      "scenario": "output-limit",
+      "evidenceAttempt": "V2_APPROVED/ps5-output-limit",
+      "conclusion": "DESCENDANT_RETAINED_SYNTHETIC_SECRET_AFTER_WRAPPER_EXIT",
+      "actualGuard": "PLAY_ISOLATED_CHILD_OUTPUT_LIMIT",
+      "postExitHeartbeatCount": 111,
+      "lastPostExitHeartbeatDelayMs": 15329,
+      "javaSelfExpiryAfterStartMs": 23481,
+      "maximumMockLifetimeMs": 25000,
+      "ownedMocksAbsentAfterDeadline": true,
+      "outerCanaryLeak": false
+    },
+    {
+      "shell": "ps5",
+      "scenario": "forced-wrapper-exit",
+      "evidenceAttempt": "V1_APPROVED/ps5-forced-wrapper-exit",
+      "conclusion": "DESCENDANT_RETAINED_SYNTHETIC_SECRET_AFTER_WRAPPER_EXIT",
+      "actualGuard": null,
+      "postExitHeartbeatCount": 44,
+      "lastPostExitHeartbeatDelayMs": 6012,
+      "javaSelfExpiryAfterStartMs": 6383,
+      "maximumMockLifetimeMs": 8000,
+      "ownedMocksAbsentAfterDeadline": true,
+      "outerCanaryLeak": false
+    },
+    {
+      "shell": "ps7",
+      "scenario": "timeout",
+      "evidenceAttempt": "V2_APPROVED/ps7-timeout",
+      "conclusion": "DESCENDANT_RETAINED_SYNTHETIC_SECRET_AFTER_WRAPPER_EXIT",
+      "actualGuard": "PLAY_ISOLATED_CHILD_TIMEOUT",
+      "postExitHeartbeatCount": 30,
+      "lastPostExitHeartbeatDelayMs": 4138,
+      "javaSelfExpiryAfterStartMs": 6317,
+      "maximumMockLifetimeMs": 8000,
+      "ownedMocksAbsentAfterDeadline": true,
+      "outerCanaryLeak": false
+    },
+    {
+      "shell": "ps7",
+      "scenario": "output-limit",
+      "evidenceAttempt": "V2_APPROVED/ps7-output-limit",
+      "conclusion": "DESCENDANT_RETAINED_SYNTHETIC_SECRET_AFTER_WRAPPER_EXIT",
+      "actualGuard": "PLAY_ISOLATED_CHILD_OUTPUT_LIMIT",
+      "postExitHeartbeatCount": 110,
+      "lastPostExitHeartbeatDelayMs": 15163,
+      "javaSelfExpiryAfterStartMs": 23368,
+      "maximumMockLifetimeMs": 25000,
+      "ownedMocksAbsentAfterDeadline": true,
+      "outerCanaryLeak": false
+    },
+    {
+      "shell": "ps7",
+      "scenario": "forced-wrapper-exit",
+      "evidenceAttempt": "V1_APPROVED/ps7-forced-wrapper-exit",
+      "conclusion": "DESCENDANT_RETAINED_SYNTHETIC_SECRET_AFTER_WRAPPER_EXIT",
+      "actualGuard": null,
+      "postExitHeartbeatCount": 44,
+      "lastPostExitHeartbeatDelayMs": 6046,
+      "javaSelfExpiryAfterStartMs": 6343,
+      "maximumMockLifetimeMs": 8000,
+      "ownedMocksAbsentAfterDeadline": true,
+      "outerCanaryLeak": false
+    }
+  ],
+  "syntax": {
+    "processTrialsIncluded": false,
+    "v1": {
+      "powerShellParsersPassed": 2,
+      "nodeChecksPassed": 2
+    },
+    "totalPassed": 8,
+    "v2": {
+      "powerShellParsersPassed": 2,
+      "nodeChecksPassed": 2
+    }
+  },
+  "hostPolicy": {
+    "interpretation": "Default sandbox authorization/registry failures were environmental, not proof that actual host execution policy forbids these local diagnostic files.",
+    "policyChanges": 0,
+    "stderrClassification": "CLIXML_PROGRESS_ONLY_3_PER_ENVIRONMENT",
+    "approvedReadOnlyChecks": [
+      {
+        "effectivePolicy": "RemoteSigned",
+        "environmentLabel": "clean",
+        "profileMatchesKnownFolder": true,
+        "scopes": [
+          {
+            "policy": "Undefined",
+            "scope": "MachinePolicy"
+          },
+          {
+            "policy": "Undefined",
+            "scope": "UserPolicy"
+          },
+          {
+            "policy": "Undefined",
+            "scope": "Process"
+          },
+          {
+            "policy": "RemoteSigned",
+            "scope": "CurrentUser"
+          },
+          {
+            "policy": "Undefined",
+            "scope": "LocalMachine"
+          }
+        ],
+        "exitCode": 0
+      },
+      {
+        "effectivePolicy": "RemoteSigned",
+        "environmentLabel": "prior-fixture-host",
+        "profileMatchesKnownFolder": true,
+        "scopes": [
+          {
+            "policy": "Undefined",
+            "scope": "MachinePolicy"
+          },
+          {
+            "policy": "Undefined",
+            "scope": "UserPolicy"
+          },
+          {
+            "policy": "Undefined",
+            "scope": "Process"
+          },
+          {
+            "policy": "RemoteSigned",
+            "scope": "CurrentUser"
+          },
+          {
+            "policy": "Undefined",
+            "scope": "LocalMachine"
+          }
+        ],
+        "exitCode": 0
+      }
+    ],
+    "aclChanges": 0,
+    "defaultSandbox": {
+      "readOnlyCalls": 2,
+      "hostPolicyEstablished": false,
+      "result": "REGISTRY_SECURITY_EXCEPTION"
+    },
+    "ownScriptZoneIdentifiers": "ABSENT",
+    "ownScriptReparseOrLinks": false,
+    "zoneChanges": 0,
+    "errorRecords": 0,
+    "warningRecords": 0
+  },
+  "counts": {
+    "runtimeVersionProbes": 1,
+    "policyReadOnlyPowerShellInvocations": 4,
+    "mockGradleStarts": 10,
+    "nodeSyntaxChecks": 4,
+    "countScope": "Explicit diagnostic child processes; excludes tool-service shell hosts.",
+    "productionSourceEdits": 0,
+    "forcedOwnedWrapperTerminations": 2,
+    "recordedNodeExecutableInvocationsIncludingMocks": 33,
+    "recordedAttemptEntries": 11,
+    "newNativeHelpers": 0,
+    "realGradleJavaBuilds": 0,
+    "protectedInputReadHashDecrypt": 0,
+    "recordedPowerShellChildInvocations": 21,
+    "mockJavaStarts": 10,
+    "emergencyWrapperTerminations": 0,
+    "powerShellSyntaxParsers": 4,
+    "startupMarkerPowerShellInvocations": 2,
+    "failedReadOnlyDiagnosticNodeLoadsBeforePowerShell": 1,
+    "preHelperRejectedAttempts": 1,
+    "actualRunnerInvocations": 10,
+    "AABSigningAttempts": 0
+  },
+  "cleanup": {
+    "allApprovedBatchesPostDeadlineHeartbeatsStable": true,
+    "outerSyntheticCanaryLeaks": 0,
+    "deletions": 0,
+    "interpretation": "Observed cleanup came from mock self-expiry or Node parent-job behavior; it is not production-runner process-tree containment.",
+    "allApprovedBatchesOwnedProcessesAbsent": true,
+    "rawReceiptsPreserved": true
+  },
+  "priorAttemptLimitations": {
+    "output": "The single large Windows pipe write stopped mock-parent heartbeats. Six-second helper timeout occurred before expected output-limit evidence. Windows synchronous pipe backpressure is a source-supported inference, not an OS trace.",
+    "v1InconclusiveCases": 4,
+    "v2Correction": "Mock-only detached Java, bounded four-KiB output chunks with event-loop yields, explicit deadline checks, and a separately reviewed longer output window. Forced-wrapper cases were not rerun.",
+    "timerLimitation": "A synchronous Windows pipe write can block even when small; actual measured expiry and process absence, not the timer declaration alone, establish cleanup for these runs.",
+    "timeout": "Node detached:false introduced a libuv parent-job cleanup confound. The helper returned near two seconds, before the mock deadline; descendant absence was not a safety PASS.",
+    "preliminaryReceipt": "process-evidence-v1.json was an intermediate local receipt with incomplete approved-policy fields; this final receipt re-reads the authoritative policy result directly."
+  },
+  "harnessHashes": {
+    "v1": {
+      "controller": "8C5E7D0AC211321169FBFEDE3ECAA49BE7D49392BCDEF17C61D662EC3158A159",
+      "wrapper": "A68657BC2803527D688608587A0089FAD275901EE33AB71937DDFA72575EEDB2",
+      "mock": "071558F94131E5DEF47CB5FB1BD1EA460F569FBFF03BDCD9CCAB7AB6E1DA9201"
+    },
+    "v2": {
+      "controller": "FE4384564224038CA2CE3C28BF65DC3762C11B43046F704A7B7AFE0AE9E69653",
+      "wrapper": "E6330A2FE10BDE3A045F95700C8207A7CF42397FB90E625D0C0CB25E95ECA6A4",
+      "mock": "4AA28A0921D01B602CBDC19366CF222A23F9DC623E1CAE66EE94B00F0DAC958B"
+    }
+  },
+  "safeCommandTemplates": [
+    "<NODE_EXE> --check <V1_HARNESS>/diagnostic.cjs",
+    "<NODE_EXE> --check <V1_HARNESS>/synthetic-child.cjs",
+    "<PS5_EXE or PS7_EXE> -NoProfile -NonInteractive -EncodedCommand <PARSE_ONLY_V1_WRAPPER>",
+    "<NODE_EXE> <PROCESS_EVIDENCE>/readonly-host-diagnostic-v2.cjs",
+    "<NODE_EXE> <V1_HARNESS>/diagnostic.cjs",
+    "<NODE_EXE> --check <V2_HARNESS>/diagnostic.cjs",
+    "<NODE_EXE> --check <V2_HARNESS>/synthetic-child.cjs",
+    "<PS5_EXE or PS7_EXE> -NoProfile -NonInteractive -EncodedCommand <PARSE_ONLY_V2_WRAPPER>",
+    "<NODE_EXE> <V2_HARNESS>/diagnostic.cjs"
+  ],
+  "rawReceiptHashes": [
+    {
+      "alias": "V1_DEFAULT_SANDBOX/summary.json",
+      "sha256": "9FB4BD72D039482604B00DE64480E5E9FAAA0FDAC0F3815CCCE303A46132D958"
+    },
+    {
+      "alias": "V1_APPROVED/plan.json",
+      "sha256": "7D7C24FEDFCAFEC62DEB6655FA48AC7F6DD0275C7E062525C8D6259E58B9B4D7"
+    },
+    {
+      "alias": "V1_APPROVED/summary.json",
+      "sha256": "15780540001ADB1C221FB3F148736FE2BEA70DA98CF41208096C4D82FF2C8E69"
+    },
+    {
+      "alias": "V2_APPROVED/plan.json",
+      "sha256": "6BCD23656D537300E8EB593ABC22AE8FE36CA87010B84FB0CD50749F2B7F74A9"
+    },
+    {
+      "alias": "V2_APPROVED/summary.json",
+      "sha256": "4DE03B6DE446E8E611823C3073EE6FF35FE84D3B4E1F69428EF74855F2E5D711"
+    },
+    {
+      "alias": "POLICY_DEFAULT_SANDBOX/result.json",
+      "sha256": "C991638FCF302D3CEC9ECCF9CCD9905767CBD6F4D82D8209C7F35380240B66E0"
+    },
+    {
+      "alias": "POLICY_APPROVED/result.json",
+      "sha256": "C9C33D96403EE40E420D983B88DBEF1B70C2B8E99816EAD7F3651B55B29EAFDB"
+    },
+    {
+      "alias": "RUNTIME/node-runtime.json",
+      "sha256": "F7EF72165F3D7C2A86A8904587FB41DC4605AAECA84A11AE81EFEAB3CC576DDF"
+    },
+    {
+      "alias": "V2_HARNESS/syntax-results.json",
+      "sha256": "88C7AA7D2E3F84A91236B70E7ABC775D3A09318A996E684DAC11DB0859CCA659"
+    }
+  ],
+  "primarySources": [
+    "https://github.com/nodejs/node/blob/v24.15.0/deps/uv/src/win/process.c",
+    "https://nodejs.org/docs/latest-v24.x/api/process.html#a-note-on-process-io"
+  ],
+  "minimumFutureApprovalProposal": {
+    "requirements": [
+      "Atomic creation-time job association before executable code runs; reject unsupported capability without fallback.",
+      "Unnamed noninheritable sole-owned kill-on-close Job handle; no breakaway allowance or inherited duplicate Job handles.",
+      "Retain fixed tools, cleared allowlisted environment, bounded streams, sanitized logs and signing invariants.",
+      "Verify parent crash, timeout, output-limit, spawn/assignment failure and race cases on PS5 and PS7 without real signing inputs."
+    ],
+    "scope": "A narrowly reviewed Windows Job owner/launcher at the existing process boundary plus focused synthetic tests; separate explicit approval is required for any native helper.",
+    "remainsExcluded": [
+      "real signing keys or DPAPI",
+      "real Gradle/Java app builds",
+      "deployment or installation",
+      "TASK-026/TASK-028 restart",
+      "dependency downloads"
+    ],
+    "status": "PROPOSAL_ONLY_NOT_IMPLEMENTED"
+  },
+  "AAB_READY": false,
+  "signingApprovalConsumed": "0/1",
+  "holds": [
+    "TRACK_B",
+    "TASK-026",
+    "TASK-028"
+  ],
+  "productionGo": false
+}

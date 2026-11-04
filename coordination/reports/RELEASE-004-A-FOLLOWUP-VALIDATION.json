@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-A-FOLLOWUP",
+  "status": "REVIEW",
+  "AAB_READY": false,
+  "recordedAtUtc": "2026-11-04T13:52:56.965Z",
+  "sourcePins": {
+    "collaborationStart": "454b249e4878f7801bc58bc2bcc812f0581d3047",
+    "runner": "7c97e82c1f1623a3f141a647ab0c8f903c2b6c55",
+    "app88": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "publicPayloadReuse": {
+    "task": "RELEASE-004-A-FOLLOWUP",
+    "recordedUtc": "2026-11-04T13:12:20.034Z",
+    "instructionSha": "454b249e4878f7801bc58bc2bcc812f0581d3047",
+    "runnerSha": "7c97e82c1f1623a3f141a647ab0c8f903c2b6c55",
+    "originalSourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "manifestSha256": "df8e02799ba35d273238996a59c5042b06874c8617244418d7c4dcfcf4bb1c2d",
+    "reuseMode": "READ_ONLY_IN_PLACE_NO_REDOWNLOAD_NO_COPY",
+    "payloadFilesExpected": 3911,
+    "verifiedFiles": 3911,
+    "verifiedBytes": 308572701,
+    "failures": [],
+    "actualRunnerGraphComplete": false,
+    "actualGradleExecution": 0,
+    "downloads": 0,
+    "sourceCacheWrites": 0,
+    "bootstrapGuard": {
+      "sourceHelperSha256": "ddbb057bf3d444d65bc29455532b0075909e1eb2154effd82c403b11f9959472",
+      "verifiedDistributionExemptionPresent": true,
+      "officialInitReadmeRejected": false,
+      "rejectedEntries": [],
+      "correction": "Initial local diagnostic modeled only the init regex; the pinned implementation also excludes the verified bootstrap subtree. No readme blocker exists."
+    },
+    "previousLocalReceiptSha256": "703bca869e5088bdcdc24e3c339381d0d99ae99cd08424259071de5d60a9ceec"
+  },
+  "rnAdditions": {
+    "sourceReceiptSha256": "f8d13538dcf412e978f74a781e3285445979c620df5050e91d5668dffed77151",
+    "fileCount": 980,
+    "bytes": 4623420,
+    "archiveSha256": "04e0ef4284ef9e2fb94075b0f98c6371d12ea1b31c2e42540a900a1e86ea46f5",
+    "planSha256": "73fcea15a8679aaea78dca30f330db6a2c1eef63833769d3025ac8b4482f91d3",
+    "extractionExecutions": 1,
+    "existingStageWrites": 0,
+    "deletions": 0,
+    "limits": [
+      "New task directory checked before every write; no external concurrent-writer exclusion is claimed.",
+      "The original 3911 payload files are not rewritten. Their independent revalidation belongs to the parent audit."
+    ]
+  },
+  "firebaseSynthetic": {
+    "schemaVersion": 1,
+    "kind": "EXISTING_PURE_VALIDATOR_SYNTHETIC_DIAGNOSTIC",
+    "sourceCommit": "7c97e82c1f1623a3f141a647ab0c8f903c2b6c55",
+    "validatorSha256": "1a21f799ce676a0910960e052698fe2fe862ebd1dad54bd30f178147553590da",
+    "caseCount": 8,
+    "passed": 8,
+    "failed": 0,
+    "realInputValidated": false,
+    "privateFileReads": 0,
+    "writeClientResourcesCalls": 0,
+    "networkCalls": 0,
+    "results": [
+      {
+        "id": "valid-synthetic-shape",
+        "expectedAccepted": true,
+        "accepted": true,
+        "diagnosticPassed": true,
+        "gap": "SHAPE_ONLY_NOT_LIVE_OWNERSHIP"
+      },
+      {
+        "id": "wrong-project",
+        "expectedAccepted": false,
+        "accepted": false,
+        "diagnosticPassed": true,
+        "gap": null
+      },
+      {
+        "id": "wrong-package",
+        "expectedAccepted": false,
+        "accepted": false,
+        "diagnosticPassed": true,
+        "gap": null
+      },
+      {
+        "id": "wrong-app-id",
+        "expectedAccepted": false,
+        "accepted": false,
+        "diagnosticPassed": true,
+        "gap": null
+      },
+      {
+        "id": "missing-web-oauth",
+        "expectedAccepted": true,
+        "accepted": true,
+        "diagnosticPassed": true,
+        "gap": "PURE_VALIDATOR_ALLOWS_ABSENT_WEB_CLIENT"
+      },
+      {
+        "id": "duplicate-web-oauth",
+        "expectedAccepted": false,
+        "accepted": false,
+        "diagnosticPassed": true,
+        "gap": null
+      },
+      {
+        "id": "unverified-android-certificate",
+        "expectedAccepted": true,
+        "accepted": true,
+        "diagnosticPassed": true,
+        "gap": "ANDROID_CERTIFICATE_NOT_VALIDATED_BY_PURE_FUNCTION"
+      },
+      {
+        "id": "server-secret-field",
+        "expectedAccepted": false,
+        "accepted": false,
+        "diagnosticPassed": true,
+        "gap": null
+      }
+    ]
+  },
+  "officialPublicMetadata": {
+    "scope": "OFFICIAL_CHECKSUM_FIRST_PUBLIC_POM_ONLY",
+    "results": [
+      {
+        "label": "foojay-marker-1.0.0",
+        "url": "https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin/1.0.0/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin-1.0.0.pom",
+        "artifactStored": false,
+        "sha256Verified": false,
+        "status": "METADATA_NOT_ACQUIRED",
+        "reason": "HTTP_404",
+        "existenceConclusion": "NOT_INFERRED_FROM_FAILED_CHECKSUM_REQUEST"
+      },
+      {
+        "label": "firebase-bom-34.7.0",
+        "url": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-bom/34.7.0/firebase-bom-34.7.0.pom",
+        "artifactStored": true,
+        "sha256Verified": true,
+        "expectedSha256": "030f2951e64c1b6377a9339b9e1e46659c4bd0dd5d00969577a52efb67c71204",
+        "checksumUrl": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-bom/34.7.0/firebase-bom-34.7.0.pom.sha256",
+        "bytes": 4883,
+        "finalUrl": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-bom/34.7.0/firebase-bom-34.7.0.pom",
+        "status": "PINNED_METADATA_VERIFIED"
+      }
+    ],
+    "binaryDownloads": 0,
+    "gradleExecutions": 0,
+    "privateInputs": 0,
+    "storedMetadata": 1
+  },
+  "processEvidence": {
+    "file": "RELEASE-004-A-FOLLOWUP-PROCESS.json",
+    "sha256": "7ece26bf318b9b2442939fe4298e5f8fc86fa6219e4aee67d44f4f2d858313ce",
+    "attemptEntries": 11,
+    "actualRunnerInvocations": 10,
+    "distinctScenarioShellCases": 6,
+    "conclusion": "SIX_RISK_REPRODUCTIONS_NOT_SAFETY_PASSES",
+    "priorInconclusiveCasesPreserved": 4,
+    "syntaxChecksPassed": 8,
+    "actualGradleJavaExecutions": 0,
+    "ownedProcessesRemainingObserved": 0,
+    "rawLocalReceiptSha256": "cf6728af7462fce4bd2709b162f43d7718e6850505b8883e5a5baf7ee3bd8a4e",
+    "publicationEncoding": "UTF8_LF_GIT_BLOB; original CRLF local receipt preserved separately"
+  },
+  "dependencyEvidence": {
+    "file": "RELEASE-004-A-FOLLOWUP-DEPENDENCIES.json",
+    "sha256": "e3cdbc4b477584284bea34dd928459a9307a0622e68b780d2bc1c275768a224c",
+    "lockLocations": 876,
+    "uniqueLocationsVerifiedAgainstFrozenLock": 876,
+    "rnAdditionManifestRowsVerified": 980,
+    "requiredUnresolvedNodeEdges": 0,
+    "optionalUnresolvedNodeEdges": 30,
+    "otherLockLocationsNotAttestedOrStaged": 875,
+    "runnerRootAssembled": false,
+    "releaseGraphComplete": false,
+    "bomManagedFirebaseAuth": "com.google.firebase:firebase-auth:24.0.1"
+  },
+  "independentReview": {
+    "dependencyDocAssertions": 12,
+    "dependencyDocDiscrepancies": 0,
+    "processV2PreExecutionReview": "NO_BLOCKER_WITH_OBSERVED_EXPIRY_AND_PROCESS_ABSENCE_REQUIRED",
+    "publicationClarificationsApplied": [
+      "OFFLINE_FIREBASE_BINDING_NOT_CHECKED",
+      "BOM_MANAGED_NOT_GRADLE_RESOLVED",
+      "REWRITE_NETWORK_COUNTER_SCOPE"
+    ]
+  },
+  "workspaceCheck": {
+    "command": "npm run workspace:check",
+    "passed": true,
+    "version": "1.1.9",
+    "versionCode": 88,
+    "release82Ancestor": true
+  },
+  "storageSnapshot": {
+    "scope": "artifacts/release-004-a-followup-20261104",
+    "measurement": "NEW_TASK_ROOT_METADATA_ONLY",
+    "files": 1116,
+    "bytes": 7771495,
+    "directories": 488,
+    "linksOrMultiLinks": 0,
+    "deletedFiles": 0,
+    "deletedBytes": 0,
+    "freeSpaceChangeClaimed": false,
+    "protectedPriorRootsNotRescanned": true,
+    "classification": "PRESERVED_PUBLIC_INPUTS_AND_DIAGNOSTIC_EVIDENCE",
+    "measuredAtUtc": "2026-11-04T13:51:08.272Z",
+    "measurementTiming": "Snapshot before final process/publication receipts; not eventual directory total."
+  },
+  "executionBoundaries": {
+    "productionSourceEdits": 0,
+    "newNativeHelpers": 0,
+    "realGradleBuilds": 0,
+    "realJavaBuilds": 0,
+    "aabSigningAttempts": 0,
+    "deviceInstalls": 0,
+    "protectedFirebaseKeyDpapiReadHashDecrypt": 0,
+    "playAccessOrPublish": 0,
+    "renderAccessOrDeploy": 0,
+    "trackBOperations": 0,
+    "task026Or028Resumptions": 0,
+    "sourceCacheWrites": 0,
+    "deletedFiles": 0,
+    "binaryDownloads": 0,
+    "publicMetadataDocumentsAcquired": 1,
+    "aabApprovalUsed": 0,
+    "aabApprovalLimit": 1
+  },
+  "limits": [
+    "Synthetic diagnosis proves current descendant risk, not successful Job containment.",
+    "No complete release dependency graph or private Firebase/native log boundary was validated.",
+    "Raw local diagnostics remain preserved and ignored; published receipts contain no raw private paths, input values, or PIDs."
+  ]
+}
