@@ -1,7 +1,7 @@
 # RELEASE-004 — 최소88 앱 QA + LIVE 서버 안전 복구 검증 병렬 실행 승인 계획
 
 기준일: 2026-11-04 KST.
-**상태: REVIEW_A_B_BLOCKED / PLAY_READ_ONLY_READY — 대상 한정 Console 읽기 승인; 기존 A/B 미실행·조건부 승인 유지.**
+**상태: TRACK_A_PUBLIC_DEPS_PREP_READY / AAB_EXECUTION_HOLD — 최신 사용자 추가 승인: 공개 의존성 격리 준비·검증만, 트랙 B BLOCKED 유지.**
 목표: 2026-11-06까지 앱88 QA 진입·운영 복구 GO 검증, 2026-11-10 Play 공식 출시 목표(계정 appeal/Google 심사에 따라 연기 가능).
 실행 모델 GPT-6 Astra / Ultra. RELEASE-003의 코드/테스트 후보는 CODE_CANDIDATE_PASS, 운영 배포 NO_GO.
 
@@ -112,3 +112,14 @@
 - Play 자동 탐색을 지금 더 추진하지 말 것. 실제 필요 시 사용자가 Play Console을 새 전용 브라우저 컨텍스트에 명시적으로 열어주는 경우만 읽기 허가를 새로 확인하고 진행. 원래 Play 계정·앱 정확한 대상 외 접근은 금지.
 - 다음 실무 선행: 트랙A 공개 node_modules 및 Gradle9.3.1/React Android/Hermes/Foojay closure와 Firebase 현행 binding·legacy child 로그 보호의 최소 해소안. 현 지시 밖 다운로드/캐시 복사/서명 시도는 사용자 승인 없이 금지. 트랙B owner·독립 encrypted destination·비용·키·writer fence/복원 위치 지정 전엔 DB/키 접근 금지.
 - 출시/서명/백업 시도 횟수 소진0, TASK-026/028 HOLD, 새 Task 발행 금지.
+## 2026-11-04 최신 사용자 승인 — 트랙 A 공개 의존성 준비만 즉시 실행
+
+**최신 우선 지시:** [사용자 승인 원문·정확한 실행 경계](../reports/RELEASE-004-A-PUBLIC-DEPS-AUTHORIZATION.md) > 과거 Play 브라우저·A/B 미승인 문구. Codex가 먼저 원격 CURRENT, RELEASE-004 본문과 승인서를 읽고 원격 clean fetch/ff-only / pinned 앱 SHA를 검증한 다음 실행.
+
+1. **실제 공개 입력 준비 착수**: 원본 App source SHA `0e632c59d775e072936044d5dce247ae74fb8cc2`로 lock/wrapper/Gradle 고정 버전/공식 checksum을 검사하고 빠진 공개 node_modules·Gradle9.3.1·React Android/Hermes/Foojay 및 필요한 공개 transitive 의존성만 선택. 검증된 기존 공개 캐시에서 별도 격리 경로로 물리 복사하거나 공식 HTTPS 저장소에서 버전과 신뢰 가능한 해시를 검증해 취득. 구경로/캐시 원본은 읽기 전용 보존. 버전·체크섬/공개성 불명확하면 STOP.
+2. 모든 격리 입력 SHA/출처·복사 전후 보존·기존 cache 무변경·디스크 경계 확인. 운영 비밀·서명키·Firebase·DPAPI 내용 및 기존 AVD/고객 DB/녹음/신원정보 복사·읽기 금지. `npm install`의 임의 lifecycle scripts, Gradle bootstrap/native 빌드, 원본 cache 변경, 레지스트리 무단 접근·유료 리소스·dependency version drift 금지.
+3. **실제 빌드 가능성 정적 판정**: legacy signer가 owner `GRADLE_USER_HOME`을 강제하는 사실과 이번 isolated stage의 관계를 검사. 해당 경로를 기존 승인된 안전한 방식으로 바인딩할 수 없으면 `WRAPPER_BINDING_BLOCKED`로 보고. 현재 Firebase Android binding와 자식 프로세스/로그 비밀 노출 경계도 해결하지 못했으면 AAB_READY=false. 어느 경우에도 빌드·키 복호화해서 알아보려 하지 말 것.
+4. 이번 사용자 요청은 **준비 후 가능 여부 보고**이므로 **실제 AAB 빌드/Gradle 실행·실서명·기기 설치는 하지 않고** `coordination/reports/RELEASE-004-A-PUBLIC-DEPS-RESULT.md`와 공개 input manifest/검증·남은 blockers를 CURRENT REVIEW에 푸시하고 중단. 기존 QA용 signed AAB 1회 승인 0/1 그대로 유지. 후속 빌드 호출을 자동 시작하지 않음.
+5. B backup/restore는 기존 위치·책임자·비용 등 미충족 시 중단, Play 일반 탭 접근/재시도 금지. TASK-026/028 HOLD; NO_PLAY_PUBLISH/NO_LIVE_DEPLOY/NO_REAL_PURCHASE/NO_PAID_AI 유지.
+
+**OWNER_APPROVED_PUBLIC_DEPENDENCY_STAGE_ONLY / NO_AAB_EXECUTION_THIS_STAGE / PRODUCTION_NO_GO.**
