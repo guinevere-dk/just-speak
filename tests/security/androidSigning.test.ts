@@ -35,3 +35,25 @@ test('keeps direct APK and Play upload signing identities separate', () => {
   expect(uploadPolicy.certificateSha256).toBe('E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0');
   expect(uploadPolicy.certificateSha256).not.toBe(policy.certificateSha256);
 });
+
+test('isolated runner preserves upload policy and native Firebase/signature enforcement', () => {
+  const wrapper = readFileSync('scripts/buildAndroidPlayBundle.ps1', 'utf8');
+  const uploadGradle = readFileSync('android/app/play-upload-signing.gradle', 'utf8');
+  const firebaseGradle = readFileSync('android/app/firebase-client-config.gradle', 'utf8');
+  const firebaseGenerator = readFileSync('scripts/firebaseAndroidClientConfig.cjs', 'utf8');
+  expect(uploadPolicy.applicationId).toBe('com.justspeak.app');
+  expect(uploadPolicy.certificateSha256).toBe('E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0');
+  expect(uploadGradle).toContain('PLAY_UPLOAD_SIGNING_CACHE_FORBIDDEN');
+  expect(uploadGradle).toContain('PLAY_UPLOAD_SIGNING_DEBUG_LOG_FORBIDDEN');
+  expect(uploadGradle).toContain('certificate.checkValidity()');
+  expect(uploadGradle).toContain('fingerprint != playPolicy.certificateSha256');
+  expect(wrapper).toContain('ZeroFreeBSTR($pointer)');
+  expect(wrapper).toContain('$securePassword.Dispose()');
+  expect(wrapper).toContain('$fingerprint -ne $policy.certificateSha256');
+  expect(wrapper).toContain("'Bundle JAR signature invalid.'");
+  expect(wrapper).toContain("'Bundle package, version, or debuggable state mismatch.'");
+  expect(firebaseGradle).toContain("generatorScript.set(new File(veroryRepoRoot, 'scripts/firebaseAndroidClientConfig.cjs'))");
+  expect(firebaseGenerator).toContain('config?.project_info?.project_id !== EXPECTED.projectId');
+  expect(firebaseGenerator).toContain('android_client_info?.package_name === packageName');
+  expect(firebaseGenerator).toContain('client?.client_type === 3');
+});
