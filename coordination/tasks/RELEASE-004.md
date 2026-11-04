@@ -1,7 +1,7 @@
 # RELEASE-004 — 최소88 앱 QA + LIVE 서버 안전 복구 검증 병렬 실행 승인 계획
 
 기준일: 2026-11-04 KST.
-**상태: READY — OWNER_APPROVED_CONDITIONAL_A_B (트랙A QA 서명·격리 실행 최대1회, 트랙B GO 확인 시에만 운영 백업/격리 복원 각1회).**
+**상태: REVIEW_A_B_BLOCKED / PLAY_READ_ONLY_READY — 대상 한정 Console 읽기 승인; 기존 A/B 미실행·조건부 승인 유지.**
 목표: 2026-11-06까지 앱88 QA 진입·운영 복구 GO 검증, 2026-11-10 Play 공식 출시 목표(계정 appeal/Google 심사에 따라 연기 가능).
 실행 모델 GPT-6 Astra / Ultra. RELEASE-003의 코드/테스트 후보는 CODE_CANDIDATE_PASS, 운영 배포 NO_GO.
 
@@ -71,3 +71,22 @@
 - 결과는 coordination/reports/RELEASE-004-RESULT.md 및 CURRENT REVIEW로 별도 commit/push 후 원격 SHA 일치 확인. 계정 삭제 이의 상태, Play Production, 최종 고지 P/E, Render live deploy, 실거래·유료 AI/운영비용은 여전히 미승인/미검증.
 
 **NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / NO_PAID_AI / PRODUCTION_NO_GO / TASK-026 HOLD / TASK-028 HOLD.**
+## ChatGPT 검토 후속 — Play 전용 탭 한정 읽기 승인 / 2026-11-04 KST
+
+**신규 범위: PLAY_READ_ONLY_READY / A+B BLOCKED_PRECHECK 유지.** 사용자 요청에 따라 [RELEASE-004-PLAY-READONLY-AUTHORIZATION](../reports/RELEASE-004-PLAY-READONLY-AUTHORIZATION.md)을 등록했다. **현재부터 이 섹션이 후속 Play 조사에 우선 적용**된다. 일반 Chrome 윈도우의 전체 접근성 트리를 승인하지 않으며, 등록된 Console developer/app/issue의 exact URL 또는 검증된 동일 앱 전용 탭만 읽을 수 있다.
+
+### 가장 먼저 할 일 — 실제 Play 상태 1회 한정 확인
+
+1. 사용자 승인서와 CURRENT, 이 TASK의 마지막 섹션 및 [기존 Play 차단 보고](../reports/RELEASE-004-PLAY-READONLY.md) 읽기. Codex 추천 GPT-6 Astra / High (브라우저 범위/계정 상태 안전 검사). AGENTS/PROTOCOL과 최신 원격 SHA만 확인.
+2. 기존 Chrome 창이 정확한 Play origin/developer ID인지 **URL metadata로 안전하게 특정 가능한 경우에만** 그 탭의 읽기 전용 화면 확인. 불가능하면 새 전용 탭에서 승인서의 정확한 `play.google.com/console/u/0/developers/5516672297480411452` + 지정된 issue/app URL을 직접 열어 읽기 전용 탐색. 툴이 특정 탭 단위로 접근할 수 없거나 보안 검토 거부 시 **즉시 BLOCKED로 중단**; 다른 Chrome 탭/창 정보 읽기 금지.
+3. developer 계정 issue의 현재 RESOLVED/APPEAL_PENDING/삭제 경고, 매일 오픽 Alpha87 제공/Production 접근, 앱 정책 오류vs경고, 액세스 차단/상품 판매 상태 등 승인서에 명시한 **상태 메타데이터만** 확인. Play 수정/게시/버튼 클릭·고객 주문·테스터 이메일·개인 계좌/세금/결제 프로필/일반 Chrome 탐색 금지.
+4. Play만의 조사 결과를 `coordination/reports/RELEASE-004-PLAY-FOLLOWUP.md`에 시각·URL 종류·GO/NO_GO/UNKNOWN, 필요한 다음 사용자/Google 조치와 함께 기입. CURRENT를 Play follow-up REVIEW로 협업 브랜치에 푸시하고 SHA 확인. 새로운 RELEASE-005 또는 Android 빌드/백업·서버 작업을 자동 시작하지 않는다.
+
+### RELEASE-004 A+B 코드·QA 사전검사 ChatGPT 판단
+
+- 기존 REVIEW의 A는 **사전조건 미충족이지 빌드 실패가 아님**. 고정 source와 signing wrapper 동일성 확인. 독립 candidate에 `node_modules` 부재, wrapper 강제 `<OWNER_GRADLE_HOME>` Gradle9.3.1/distribution/React Android-Hermes-Foojay cache 결핍, 기존 보호 Firebase 입력의 현재 binding 미확정. 기존 TASK-018 공개 cache 재사용의 integrity/provenance·script binding 미검증. 따라서 user-approved QA signed AAB 1회는 **미소진**, 실행은 선행조건 정리 전 HOLD.
+- A 해소는 **공개 의존성 최소 폐쇄 목록과 안전한 복사 또는 공식 무결성 검증 다운로드 방법 하나**를 선정해 owner로부터 필요한 정확한 권한을 받는 것이 맞다. TASK-026/028 재개나 새 CI 설계/전수 디스크 감사 반복 금지. 현 승인에 없는 공개 의존성 복사/신규 다운로드/legacy wrapper 수정·새 secret 읽기를 임의 착수하지 않는다.
+- B는 기존 승인서에 independent encrypted storage 위치/owner/reviewer/key custody/cost/writer drain·복원 장소가 없어 **BLOCKED_PRECHECK**. 같은 Render disk/Google Drive 등 임의 목적지 지정·새 자원 생성/실 데이터 이동 금지. DB·키 직접 접근0, backup/restore 승인 횟수는 미소진.
+- **범위 분리**: 위 Play 읽기 승인은 A 의존성 설치·QA 키/빌드1회 재개 또는 B 데이터 복사를 자동 해제하지 않는다. 11/10 공개 목표는 여전히 조건부. 운영 서버 배포/Play 게시/실구매·AI/유료 삭제는 별도 사용자 결정.
+
+**RELEASE-004 PLAY_READ_ONLY_READY; A BLOCKED_PRECHECK; B BLOCKED_PRECHECK; NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / PRODUCTION_NO_GO / TASK-026 HOLD / TASK-028 HOLD.**
