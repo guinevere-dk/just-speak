@@ -2,7 +2,7 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-A-CLOSURE / REVIEW — 공개 입력 완결 BLOCKED / NO_GO, ChatGPT 검토 대기** |
+| **현재 작업 / 상태** | **RELEASE-004-A-CLOSURE / REVIEW_ACCEPTED_BLOCKED — 정적 closure 방식 중단, 공개 Gradle 진단 신규 승인 필요** |
 | 지시서 | [RELEASE-004-A-CLOSURE](tasks/RELEASE-004-A-CLOSURE.md) |
 | 승인 범위 | 기존 공개 입력 준비·UNBLOCK 승인 및 최신 CLOSURE 지시. 정적 공개 입력만, Gradle/configuration·보호 입력 금지 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
@@ -20,7 +20,14 @@
 | 실제 실행 제한 | Gradle/configuration·실 Java Android 빌드·실 Firebase/서명키/DPAPI 접근·AAB·설치·Play/Render·운영 DB 모두0 |
 | 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
 | TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| 선행 ChatGPT 검토 | UNBLOCK **CODE_PATCH_PASS(합성 한정)** 유지. 이번 CLOSURE는 **검토 대기**, Codex 자체 PASS/REWORK 없음 |
+| ChatGPT 판정 | **CLOSURE REVIEW_ACCEPTED_AS_BLOCKED / AAB_READY=false**. [검토](reports/RELEASE-004-A-CLOSURE-CHATGPT-REVIEW.md) — runner Maven 검증 구조 및 Gradle 실제 variant 선택 문제. 추가 763 archive 대량 취득 금지 |
 | Play·출시 | 기존11/04 관찰 보존: 계정 경고·Production 제한 해결 미확인. 이번 Play 조회0. 11/10 목표 조건부, **PRODUCTION_NO_GO** |
 
 REVIEW 제출 후 중단한다. 기존 앱88·runner·서버·키·Firebase·캐시와 실패/합성 증거를 보존한다. 공개 graph 진단 초안은 실행 승인이나 자동 다음 TASK가 아니다.
+
+
+## 2026-11-05 ChatGPT 검토 및 다음 의사결정
+
+[RELEASE-004-A-CLOSURE 검토보고서](reports/RELEASE-004-A-CLOSURE-CHATGPT-REVIEW.md)에 의거해 정적 전수 공개 파일 집합 만들기를 반복하지 않음. 기존 runner의 Maven BOM/variant 검사는 실제 Gradle 선택 그래프를 표현하지 못하므로 다운로드 추가로 AAB_READY가 되지 않는다. 정확한 release runtime graph를 얻기 위한 **일회용 public-only Gradle 진단**을 단일 차기 조치로 권고하지만, Gradle configuration을 실행하므로 현 승인으로 실행 금지. 별도 OS/네트워크/파일 격리와 신뢰된 공개 plugin checksum/PGP 및 복사본만을 사용하는 명시 owner 승인이 필요. 해당 조건을 증명 못하면 STOP; NEXT_TASK 자동 발행 금지.
+
+원본 앱88·runner SHA 불변, AAB 서명0/1 미소진, 트랙 B/ TASK-026/028 HOLD, 개발자 계정 issue와 고지·운영 QA 출시 P0 미해결. PRODUCTION_NO_GO.
