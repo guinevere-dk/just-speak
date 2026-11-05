@@ -1,6 +1,6 @@
 # RELEASE-004-A-UNBLOCK — 격리 실행기 보안 결함·공개 의존성 검사 실제 수정
 
-**상태: READY / SOURCE_FIX_ONLY / SYNTHETIC_TEST_GO / REAL_SIGNING_NO_GO.**
+**상태: CODE_PATCH_PASS / SOURCE_FIX_COMPLETED / AAB_READY=false.**
 착수 지시: 2026-11-05 KST. 최적 모델 GPT-6 Astra / Ultra. 사용자 **“해결하자”**에 따른 [명시적 최소 승인 경계](../reports/RELEASE-004-A-UNBLOCK-AUTHORIZATION.md), [기존 승인서 초안](../reports/RELEASE-004-A-FOLLOWUP-MINIMUM-AUTHORIZATION-DRAFT.md), [실측 결함](../reports/RELEASE-004-A-FOLLOWUP-RESULT.md), [AAB 공개 입력 결과](../reports/RELEASE-004-A-DEPS-CHATGPT-REVIEW.md) 참조.
 
 ## 완료해야 할 정확한 문제
@@ -29,3 +29,8 @@
 - 다음 검토자는 **실제 수정된 코드와 테스트 결과를 우선** 검토하여 다음 단 하나의 실행 차단 사유만 지적. 문서/감사만 새로 반복하지 않는다.
 
 **READY / SOURCE_FIX_GO / SYNTHETIC_TEST_GO / AAB_ATTEMPT_USED=0/1 / NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / PRODUCTION_NO_GO / TASK-026 HOLD / TASK-028 HOLD.**
+
+## 최종 ChatGPT 검토 — 2026-11-05 KST
+
+**CODE_PATCH_PASS (합성 범위) / AAB_READY=false.** [검토 보고서](../reports/RELEASE-004-A-UNBLOCK-CHATGPT-REVIEW.md). Job 프로세스 containment 및 optional peer/Hermes 코드 수정과 257회 합성 PASS를 수용했으나, 실제 signer/Gradle/React Native·Firebase/Node/Maven closure 실증이 없으므로 실서명 GO를 의미하지 않는다.
+다음 단일 조치: [RELEASE-004-A-CLOSURE READY](RELEASE-004-A-CLOSURE.md). 원본 앱/서버·서명키·QA 증거 보존, TASK-026/028/HOLD, 기존 AAB 승인0/1 미소진.
