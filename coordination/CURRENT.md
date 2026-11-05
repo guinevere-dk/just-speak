@@ -2,7 +2,7 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / REVIEW — FIRSTBOOT_NOT_STARTED / ADB_ISOLATION_BLOCKED / APK_ARTIFACT_PREPARED 유지** |
+| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / REVIEW_ACCEPTED_ADB_BLOCKED — 독립 Windows QA 사용자 경계 추가 승인 대기** |
 | 최신 실행 지시서 | [RELEASE-004-ALPHA87-OFFLINE-QA](tasks/RELEASE-004-ALPHA87-OFFLINE-QA.md) |
 | 최신 승인 범위 | [신규 빈 AVD 최초 부팅 1회 한정 승인](reports/RELEASE-004-ALPHA87-FIRSTBOOT-AUTHORIZATION.md). **최초 부팅 시 기본 시스템 네트워크 가능성만 수용**, 앱 설치/실행은 이후 모든 관련 egress 차단 실증 시만. 기존 APK/QA 키 재생성 금지 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
@@ -28,7 +28,7 @@
 | 실제 실행 제한 | Gradle/configuration·새 AAB·기존 서명키/DPAPI/Firebase·기기 설치·Play/Render 운영·운영 DB 모두0. Java는 공개 AAB 검사·새 QA 키/APK 준비와 검증만 실행 |
 | 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
 | TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| ChatGPT 판정 | 기존 **APK_ARTIFACT_PREPARED_ACCEPTED** [검토](reports/RELEASE-004-ALPHA87-APK-PREP-CHATGPT-REVIEW.md) 보존. 최초 부팅 한정 사용자 승인 이후 이번 사전 중단 REVIEW는 **검토 대기**, Codex PASS 처리0 |
+| ChatGPT 판정 | **REVIEW_ACCEPTED_AS_BLOCKED**: [ADB 기본 키 경계 검토](reports/RELEASE-004-ALPHA87-ADB-CHATGPT-REVIEW.md). 표준(non-admin) Windows QA 전용 로그인 계정 분리 검토 권고, **새 OS 계정 생성 아직 미승인** |
 | Play·출시 | 기존11/04 관찰 보존: 계정 경고·Production 제한 해결 미확인. 이번 Play 조회0. 11/10 목표 조건부, **PRODUCTION_NO_GO** |
 
 REVIEW 제출 후 중단한다. 빈 AVD 첫 부팅의 시스템 통신 위험 수용은 승인됐으나 ADB 인증키 저장 위치의 분리 미입증으로 생성/부팅 전에 STOP했다. 최초 부팅0/1·88 서명0/1·Gradle 진단0/1 미소진. 기존 앱88·runner·서버·원본 AAB·키·Firebase·캐시와 QA APK/APKS/키/증거 보존, PUBLIC_CLOSURE_PASS=false·AAB_READY=false이며 다음 TASK는 발행하지 않는다.
@@ -92,3 +92,10 @@ REVIEW 제출 후 중단한다. 빈 AVD 첫 부팅의 시스템 통신 위험 �
 ## 2026-11-05 최초 부팅 사전검사 결과 — 현재 상태
 
 [후속 결과](reports/RELEASE-004-ALPHA87-FIRSTBOOT-QA-RESULT.md)를 REVIEW로 제출한다. **WINDOWS_ADB_AUTH_HOME_ISOLATION_UNPROVEN / FIRSTBOOT_NOT_STARTED**. 기존 Windows 프로필 기본 인증키의 접근 분리가 입증되지 않아 AVD 생성·ADB 서버 시작·부팅0, 설치·기능 QA0으로 중단했다. 기존 APK의36,037,610bytes·승인 SHA256 재대조 일치, APK/APKS/키 재생성0. 최신 빈 AVD 첫 부팅 예외 승인을 부정하거나 과거 Gradle/네트워크 사전검사를 반복한 결과가 아니다. 후속 설치 전 차단 관문은 미도달이며 모든 HOLD와 승인 미소진 상태를 유지한다.
+
+## 2026-11-05 ChatGPT 최신 검토 — ADB 기본 Windows 인증키 경계
+
+- [결과 REVIEW](reports/RELEASE-004-ALPHA87-ADB-CHATGPT-REVIEW.md) 수용. 현재 adb.exe의 AOSP 코드는 Windows 기본 프로필 아래 adbkey를 먼저 로드하고 `ADB_VENDOR_KEYS`는 추가 입력. 다른 ADB 서버 포트·ANDROID_SDK_HOME/USERPROFILE 변수만으로 원본 키 접근 차단 불충분. `WINDOWS_ADB_AUTH_HOME_ISOLATION_UNPROVEN`은 근거 있는 STOP, AVD 준비 실패/앱 QA 실패와 구분.
+- **다음 owner 결정:** 새 Windows QA 전용 표준 로컬 계정 1개만 신설(또는 이미 존재하는 사용 가능한 표준 QA 계정 지정)해 ADB 기본 CSIDL_PROFILE·ADB 키·AVD/ADB server와 private 파일 접근 경계를 검증. 로컬 계정 생성은 관리 변경이므로 **명시 사용자 승인 필요**. 별도 권한 없이 관리자 UAC·계정 만들기·기존 보호파일/ACL 접근·OS/방화벽 설정·AVD/ADB 실행 금지.
+- 별도 계정이 없다면 기존 키를 읽을 수도 있는 같은 사용자 프로필에서 무리하게 반복 시도하지 않음. 새로운 계정 구축 시에도 QA APK 외 비밀/기존 사용자 소스·캐시·Google 로그인·서버 운영 접근 금지. 기존 하나의 빈 첫부팅 0/1 승인은 유지되고, 로그인/네트워크/ARM64 안전 통과 후에만 Alpha87 install/기능 QA.
+- 이미 준비한 v87 QA APK SHA256 `5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb`, 기존 AAB/QA cert 보존. AAB88 0/1, Gradle 0/1, B backup/restore 각0/1, TASK-026/028 HOLD, NO_PLAY_PUBLISH/NO_LIVE_DEPLOY/PRODUCTION_NO_GO.
