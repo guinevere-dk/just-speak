@@ -31,3 +31,18 @@
 5. `coordination/reports/RELEASE-004-ALPHA87-APK-PREP-RESULT.md`와 CURRENT REVIEW만 일반 commit/push/remote SHA 일치 확인하고 종료. 로컬 QA keystore/APKS/raw 로그/Git 제외 폴더의 contents·개인 절대경로를 저장소/채팅에 노출하지 않는다. `APK_ARTIFACT_PREPARED`와 `DEVICE_QA_BLOCKED`를 분리 보고. **다음 AVD 첫부팅 위험 범위 변경은 사용자 별도 승인 없으면 실행 금지.**
 
 **APKS_PREP_ONLY_READY / AVD_FIRST_BOOT_NETWORK_BLOCKED / DEVICE_QA_NOT_RUN / AAB88_SIGN_0_OF_1 / GRADLE_PROBE_0_OF_1 / TRACK_B_HOLD / TASK_026_028_HOLD / PRODUCTION_NO_GO.**
+
+## 2026-11-05 최신 사용자 승인 — 새 빈 AVD 최초 부팅 1회 예외 / 이후 앱 QA 조건부
+
+**최신 이 섹션 우선:** [사용자 한정 승인 원문과 경계](../reports/RELEASE-004-ALPHA87-FIRSTBOOT-AUTHORIZATION.md). **READY_CONDITIONAL / GPT-6 Astra / Ultra**. 기존 `APK_PREP_ONLY_READY`는 이미 완료됐다. **동일 APK/QA 키를 재생성하지 않는다.** 새 브랜치·TASK 생성/기존 OS·호스트 설정 확대 권한을 추정하지 않는다.
+
+### Codex 실행 순서
+
+1. 최신 `codex/isolated-learning-transfer` 협업 remote·CURRENT/보고서/한정 승인서 확인, ff-only clean. 신규 AVD를 실제 생성할 OS와 Android image/host ARM64 번역·디스크 여유·유일 이름/isolated `ANDROID_AVD_HOME`·`ANDROID_SDK_HOME`·ADB endpoint·예상 serial을 확인. 기존 Flip5, 다른 AVD, 사용자 자료 접근·수정·삭제0. 전역 ADB kill/restart 금지. 고유 분리/지원이 불가하거나 관리자·OS 전역 변경 필요하면 생성 전 STOP.
+2. **신규 빈 AVD 하나만 생성**, 계정/개인 데이터/앱87/기존 userdata/snapshot 없이 **최초 부팅 최대1회**. 첫 부팅 중 시스템 기본 네트워크 연결 가능성은 이번 한정 승인으로 수용하지만, 인터넷 차단 성공으로 간주하지 않는다. 부팅 이후 새 AVD 고유 identity/상태·네트워크 관측 기록. 부팅 실패 시 자동 재시도·다른 기존 AVD로 대체 금지.
+3. **기존 Alpha87 APK 설치 전** 신규 AVD의 활성 backend(NAT/Wi-Fi/netsim/host-access, IPv4/IPv6/DNS 등) 외부 통신이 전부 차단됐음을 실제 실행 환경에서 입증. 비행기모드, Wi-Fi 끄기, `restrict=on` 중 하나만으로 전체 PASS 금지. 전체 호스트 방화벽·proxy·ACL·관리자 권한 변경 금지; 무해한 전용 테스트 endpoint에서만 관측하고 Play/Firebase/Render/OpenAI/개인서비스 요청0. 실효 차단을 증명할 수 없으면 **APK 설치/실행0으로 STOP**.
+4. 위 gate 통과 후에만 이전 검증된 QA `alpha87-qa-universal.apk`의 bytes **36,037,610**·SHA256 **5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb**·QA signer SHA256 **928A9A6D7B5CAB5A2CE77B3662FFE8C2DC1FCB5F79F740D0A301AA5CEF985E80** 재대조, ARM64 호환 점검 후 신규 serial 지정 ADB에서만 설치. 기존 Play upload key/DPAPI/Firebase 보호파일 열람0. 과거 AAB JAR strict 경고 보존. APK/APKS/QA 키 재생성 금지.
+5. 설치 및 네트워크 격리 검증된 새 AVD에서만 오프라인 UI·테스트용 질문노트 생성/수정, 실제 마이크 녹음/파일 영속·재생, 강제종료 후 복구, 완료된 읽기 10회(미완료 제외), 다시 말하기 1회 및 중복 방지. 입력 장치/로그인이 없으면 사실대로 BLOCKED/NOT_RUN, fake PASS 금지. 실계정/Google 로그인/실구매/유료 AI·운영 API 호출 금지.
+6. 이번 단계는 `coordination/reports/RELEASE-004-ALPHA87-FIRSTBOOT-QA-RESULT.md`, CURRENT REVIEW만 협업 브랜치에 일반 push. remote SHA·실제 AVD 생성/부팅 횟수·네트워크 증거·설치/기능별 판정·기존 자료/기기 무변경 범위·승인 미소진 상태 보고 후 STOP. 개인정보/QA keystore/원시 로그는 Git에 올리지 않는다. 새 AVD·QA 증거 임의 삭제·다음 TASK 발행 금지.
+
+**FIRSTBOOT_OWNER_APPROVED_ONE_AVD_ONE_BOOT / INSTALL_AFTER_EGRESS_PROOF_ONLY / 88_SIGN_0_OF_1 / GRADLE_PROBE_0_OF_1 / TRACK_B_HOLD / TASK_026_HOLD / TASK_028_HOLD / PRODUCTION_NO_GO.**

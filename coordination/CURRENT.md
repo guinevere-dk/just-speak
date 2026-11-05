@@ -2,9 +2,9 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / APK_PREP_REVIEW_ACCEPTED — FIRST_BOOT_OWNER_DECISION_REQUIRED** |
+| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / FIRSTBOOT_OWNER_APPROVED_CONDITIONAL — 새 빈 AVD 1회 부팅, 설치는 실효 네트워크 차단 증명 후** |
 | 최신 실행 지시서 | [RELEASE-004-ALPHA87-OFFLINE-QA](tasks/RELEASE-004-ALPHA87-OFFLINE-QA.md) |
-| 최신 승인 범위 | 지시서 마지막 **APK_PREP_ONLY_READY** 및 [단계 분리 검토](reports/RELEASE-004-ALPHA87-QA-CHATGPT-REVIEW.md), 최신 사용자 직접 지시. 새 QA 인증서로 APK 정적 준비만 수행, AVD/ADB/설치/앱 실행 금지 |
+| 최신 승인 범위 | [신규 빈 AVD 최초 부팅 1회 한정 승인](reports/RELEASE-004-ALPHA87-FIRSTBOOT-AUTHORIZATION.md). **최초 부팅 시 기본 시스템 네트워크 가능성만 수용**, 앱 설치/실행은 이후 모든 관련 egress 차단 실증 시만. 기존 APK/QA 키 재생성 금지 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
 | runner 구현 (불변) | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 공개 데이터 커밋 | `6af5c8dcb9319beba415cd2ba7951c9fdde3f41a` |
@@ -78,3 +78,11 @@ REVIEW 제출 후 중단한다. Alpha87 QA APK의 정적 준비·검증을 완�
 - **AVD 생성·첫부팅·ADB·설치·실기능 QA는 0회; DEVICE_QA_BLOCKED 유지.** 동일 산출물 재생성, Gradle/CI 또는 egress preflight 재시도 지시 금지.
 - 다음 결정은 **신규 빈 AVD 한 개에 개인 계정·사용자 파일·앱 설치 없이 첫 부팅 1회에 한해 일반 네트워크 노출 가능성을 수용하는지** 별도 사용자 승인. 승인해도 새 AVD/ADB 식별·기존 기기 분리 사전검사 필수, 첫 부팅 뒤 Alpha87 앱 설치·실행 **전에** 실효 네트워크 차단 검증 필수. 미입증이면 STOP. 이는 현재 승인된 행동이 아님.
 - Alpha87 미설치, Google 로그인·Render·AI·실결제 및 사용자 자료 접촉 금지. host-wide firewall/proxy/ACL/OS 권한 변경 금지. 88 AAB/Gradle probe 승인 각0/1, Track B HOLD, TASK-026/028 HOLD, PRODUCTION_NO_GO. 별도 GO 전 신규 TASK·AVD 부팅 금지.
+
+## 2026-11-05 최신 사용자 승인 — 단일 새 AVD 최초 부팅 예외 (최신 우선)
+
+- [신규 AVD 첫 부팅 예외 승인서](reports/RELEASE-004-ALPHA87-FIRSTBOOT-AUTHORIZATION.md)를 사용자 직접 승인으로 받음. [최신 실행 지시서 마지막 섹션](tasks/RELEASE-004-ALPHA87-OFFLINE-QA.md)을 우선. **모델: GPT-6 Astra / Ultra**.
+- 신규 빈 AVD 1대 신규 identity/디스크/스냅샷/ADB server+serial 분리 후, 계정·개인정보·기존 앱/기존 데이터 없이 **최초 부팅 최대 1회** 기본 Android 시스템 서비스 네트워크 가능성 허용. **첫부팅 네트워크 차단 입증으로 표현 금지**. 기존 Flip5/다른 AVD·기존 사용자 데이터 조회·변경 금지.
+- **Alpha87 앱 설치 전** NAT/Wi-Fi/netsim/호스트·IPv4/IPv6/DNS 등 현재 활성 통신 경로의 실효 egress 차단 입증. `airplane mode/WiFi off/restrict on` 단독으론 PASS 금지. 실패 시 **설치·앱 시작 없이 STOP**. 전역 OS 방화벽/proxy/ACL/관리자 설정 조작 불허. 온전히 신규 AVD 하나만 대상.
+- 이미 준비된 QA APK SHA256 `5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb` 및 새 QA 서명만 사용, APKS/키 재생성 금지. 설치 후 오프라인 노트·실녹음/재생·앱 종료 후 데이터·읽기10회/다시 말하기1회/중복 방지 테스트. 온라인·실계정/구매/유료 AI/운영 서버 접속 금지.
+- `coordination/reports/RELEASE-004-ALPHA87-FIRSTBOOT-QA-RESULT.md`와 CURRENT REVIEW를 push/SHA 대조 후 중단. 88 AAB 서명0/1, Gradle probe0/1, B backup/restore0/1, TASK-026/028 HOLD, Play·Render·실거래 금지, **PRODUCTION_NO_GO** 유지. 이 승인 등록 자체는 실제 AVD/ADB/설치/기능 시험이 아님.
