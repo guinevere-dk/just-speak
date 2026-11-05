@@ -2,9 +2,9 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-A-CLOSURE / REVIEW_ACCEPTED_AS_BLOCKED — 공개 진단 재시도 중단·Alpha87 독립 QA 별도 승인 대기** |
-| 지시서 | [RELEASE-004-A-CLOSURE](tasks/RELEASE-004-A-CLOSURE.md) |
-| 승인 범위 | 최신 사용자 메시지로 공개 Gradle 그래프 진단 최대1회 조건부 승인. 실제 독립 OS 격리 증명 및 모든 후속 실행 조건 통과가 선행 조건 |
+| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / READY_CONDITIONAL — 새 AVD·차단 검증 통과 시 기존 Alpha87 독립 오프라인 QA** |
+| 최신 실행 지시서 | [RELEASE-004-ALPHA87-OFFLINE-QA](tasks/RELEASE-004-ALPHA87-OFFLINE-QA.md) |
+| 최신 승인 범위 | [Alpha87 신규 AVD 오프라인 QA 승인](reports/RELEASE-004-ALPHA87-OFFLINE-QA-AUTHORIZATION.md) — 원본 AAB 검증, 테스트용 인증서 APK 추출, 새 빈 AVD에서만 안전한 오프라인 기능 QA. 기존 Gradle probe 승인 0/1은 미소진·보류 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
 | runner 구현 (불변) | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 공개 데이터 커밋 | `6af5c8dcb9319beba415cd2ba7951c9fdde3f41a` |
@@ -41,3 +41,15 @@ REVIEW 제출 후 중단한다. 기존 앱88·runner·서버·키·Firebase·캐
 - 우선순위는 신규 CI·763개 archive 대량 다운로드가 아닌 **기존 Alpha87 signed AAB의 분리된 오프라인 기기 QA** 검토. 기존 아티팩트의 hash/서명 기록 대조 뒤 사용자 **별도 GO**가 있으면 사용자 자료가 없는 새 QA AVD/프로필에서 노트·녹음·재시작·복원을 검사. 이 승인 전 실제 설치·AVD/ADB 쓰기 금지. 87 검증은 최소88 서명·고지·구매·실AI E2E를 대신하지 않음.
 - Play 개발자 계정 이의 결과 및 개인정보 고지 P/E를 별도 해결. 서버 트랙 B는 독립 암호화 보관 위치/책임자/비용/writer fence·키 보관 미지정으로 HOLD. Task-026/028 HOLD. **새 TASK 자동 발행 금지**.
 - [검토보고서](reports/RELEASE-004-A-CLOSURE-PROBE-CHATGPT-REVIEW.md) / PRODUCTION_NO_GO.
+
+## 2026-11-05 사용자 최신 조건부 승인 — Alpha87 오프라인 QA
+
+**권장 모델 GPT-6 Astra / Ultra.** `RELEASE-004-ALPHA87-OFFLINE-QA` 지시서의 순서대로 진행. 기존 AAB metadata `docs/releases/1.1.8-87.json` (1.1.8/87, 26,418,191B, SHA256 dc252905989b66a9786ed4562168fe8feda5c69b6549203d7e492d8903643a63)와 **실제 파일** 크기/해시/JAR signer/fingerprint 비교 통과 후에만 준비.
+
+**신규 빈 AVD만** 사용. AVD/ADB/network 및 ARM64 설치 호환성 입증 실패면 실행 전 STOP. 기존 Flip5/모든 기존 AVD·노트/녹음/로컬 DB/인증 파일·원본 AAB는 불변. 앱의 실 Google login/구매/유료 AI/Render/Firebase/OpenAI 서버 호출 금지. 테스트용 **새** 서명 인증서만 사용할 수 있으며 Play upload 키 열람/복사 금지.
+
+오프라인 UI·질문노트·실녹음/재생·강제 종료 뒤 영속·10회 읽기와 다시 말하기 1회/중복 방지 시험. 테스트 가능하지 않은 경로는 PASS 아닌 BLOCKED/NOT_RUN. 결과보고서 `coordination/reports/RELEASE-004-ALPHA87-OFFLINE-QA-RESULT.md`, CURRENT REVIEW로 일반 push/원격 SHA 대조 후 STOP.
+
+**상태 구분:** Alpha87 기능 QA는 **앱88 빌드·서명 QA·실결제/AI/운영 GO와 무관**. 최소88 앱 source/runner/server 불변; AAB88 sign 0/1, public Gradle probe 0/1, B backup/restore 각0/1 미소진. Play 계정 경고/개정 P/E null DRAFT·서버 B NO_GO/TASK-026/028 HOLD. 새 CI/Task 자동 발행 금지.
+
+**ALPHA87_CONDITIONAL_READY / NO_AAB88_EXECUTION / NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / NO_PAID_AI / PRODUCTION_NO_GO / TASK-026 HOLD / TASK-028 HOLD.**
