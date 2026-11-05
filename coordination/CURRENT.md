@@ -2,23 +2,25 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / FIRSTBOOT_OWNER_APPROVED_CONDITIONAL — 새 빈 AVD 1회 부팅, 설치는 실효 네트워크 차단 증명 후** |
+| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / REVIEW — FIRSTBOOT_NOT_STARTED / ADB_ISOLATION_BLOCKED / APK_ARTIFACT_PREPARED 유지** |
 | 최신 실행 지시서 | [RELEASE-004-ALPHA87-OFFLINE-QA](tasks/RELEASE-004-ALPHA87-OFFLINE-QA.md) |
 | 최신 승인 범위 | [신규 빈 AVD 최초 부팅 1회 한정 승인](reports/RELEASE-004-ALPHA87-FIRSTBOOT-AUTHORIZATION.md). **최초 부팅 시 기본 시스템 네트워크 가능성만 수용**, 앱 설치/실행은 이후 모든 관련 egress 차단 실증 시만. 기존 APK/QA 키 재생성 금지 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
 | runner 구현 (불변) | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 공개 데이터 커밋 | `6af5c8dcb9319beba415cd2ba7951c9fdde3f41a` |
-| 결과보고서 | [RELEASE-004-ALPHA87-APK-PREP-RESULT](reports/RELEASE-004-ALPHA87-APK-PREP-RESULT.md); [이전 QA 보고서 보존](reports/RELEASE-004-ALPHA87-OFFLINE-QA-RESULT.md) |
+| 결과보고서 | [RELEASE-004-ALPHA87-FIRSTBOOT-QA-RESULT](reports/RELEASE-004-ALPHA87-FIRSTBOOT-QA-RESULT.md); [기존 APK 준비](reports/RELEASE-004-ALPHA87-APK-PREP-RESULT.md)·[이전 QA](reports/RELEASE-004-ALPHA87-OFFLINE-QA-RESULT.md) 보존 |
 | Alpha87 실제 AAB | 26,418,191bytes / SHA256 `dc252905989b66a9786ed4562168fe8feda5c69b6549203d7e492d8903643a63`; 전후 일치. 실제 manifest com.justspeak.app / 1.1.8(87) / minSdk24 / targetSdk36 / ARM64 |
 | Alpha87 서명 확인 | upload 인증서1개·승인 fingerprint 일치, JarFile signed1,544개·unsigned 경고0. `jarsigner -strict` exit4(자체 서명/체인 경고), streaming/속성/timestamp 경고 보존. 무경고 PASS 아님 |
 | 실제 검사 도구 | 기존 bundletool1.18.1/runtime13 JAR SHA 재대조. SDK36 aapt2 2.20-13193326·apksigner0.9 SHA 고정. build-apks universal **1회 exit0**, APK 검증 완료; JAR/SDK 다운로드·복사0 |
 | **QA APK 산출물** | **36,037,610bytes / SHA256 `5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb`**. APKS36,037,912bytes / `dffa688d4e4030faa73f49b5ccd8ff8817bebc663d1033b7ded491d39b223517` |
 | **새 QA 서명** | 신규 PKCS121개. cert SHA256 `928A9A6D7B5CAB5A2CE77B3662FFE8C2DC1FCB5F79F740D0A301AA5CEF985E80`, upload cert와 다름. apksigner1회 exit0 / signer1 / v2·v3 true |
 | APK 신원·내용 | com.justspeak.app / 1.1.8(87), minSdk24·targetSdk36, debuggable=false. ARM64 so17개·Hermes JS 모두 원본 AAB와 일치. 실제 설치/기능 호환성은 NOT_RUN |
-| **기기 QA HOLD 사유** | **NEW_AVD_FIRST_BOOT_EGRESS_BLOCK_NOT_PROVEN** — 설치된 emulator의 활성 경로 전체에 새 AVD 첫 부팅부터 강제되는 외부 통신 차단을 입증하지 못함. 정적 APK 준비 완료와 분리 |
+| **이번 단일 중단 사유** | **WINDOWS_ADB_AUTH_HOME_ISOLATION_UNPROVEN** — 새 Windows ADB 서버의 기존 프로필 기본 인증키 접근을 분리하는 지원·검증된 경로 미입증. AVD 생성/서버 시작 전 STOP |
+| 최초 부팅 예외 승인 / 수행 | 기본 시스템 외부 통신 가능성 수용을 최신 승인으로 적용. **최초 부팅0/1 미소진**; 예전 첫 부팅 전 네트워크 조건을 다시 부과한 중단이 아님 |
+| ADB 사전검사 | platform-tools36.0.0 adb.exe6,641,760bytes / SHA256 `1e1c2280b90b3f01ad84cd8df4858b1b1995012814f3ca8893bcc3ba3848edec`. 공개 소스·정적 문자열 확인만, 기본 키 존재/본문 조회 및 ADB 실행0 |
 | API/ABI 후보 | 현재 Emulator36.6.11, API36 공개 이미지의 ARM64 번역 선언 확인. 실제 ARM64/오디오 실행은 NOT_RUN; x64라는 이유로 호환 불가 판정하지 않음 |
-| **QA 실제 수행** | 새 QA 키1·APKS 변환1·APK 추출1. **AVD 생성/부팅·emulator·ADB·설치·앱 실행·녹음·재생 모두0**. 읽기0/10·다시 말하기0/1. 기존 Flip5/AVD/사용자 자료 조회0 |
-| **다음 검토에 필요한 증거** | 현재 emulator build·활성 backend에 바인딩된 첫 부팅 전 통신 차단 구성과 검증 방법. 기본 네트워크로 부팅 후 차단하는 우회·host 전체 설정 변경 없음 |
+| **QA 실제 수행** | 기존 QA 키1·APKS 변환1·APK 추출1 보존, 이번 재생성0. **AVD 생성/부팅·emulator·ADB·AVD manager·설치·앱 실행 모두0**. 기능별 NOT_RUN·읽기0/10·다시 말하기0/1. 기존 Flip5/AVD/사용자 인증키·자료 조회0 |
+| **다음 검토에 필요한 증거** | 설치된 Windows ADB에서 기존 프로필 기본 키에 접근하지 않는 지원·검증된 실행 경로. 포트·Android home·ADB_VENDOR_KEYS만으로 입증하지 않음. 이후 설치 전 egress 관문은 이번 NOT_REACHED |
 | 기존 Gradle/CLOSURE 기록 | [검토 완료된 과거 preflight](reports/RELEASE-004-A-CLOSURE-PROBE-PREFLIGHT-RESULT.md), [최종 검토](reports/RELEASE-004-A-CLOSURE-PROBE-CHATGPT-REVIEW.md), [CLOSURE 결과](reports/RELEASE-004-A-CLOSURE-RESULT.md), [BLOCKED manifest](reports/RELEASE-004-A-CLOSURE-PUBLIC-MANIFEST.json) 보존. 이번 재실행·재제출0 |
 | **AAB_READY / 승인** | **false / 기존 AAB 최대1회 승인 0/1 미소진**. 목록 정합성은 PUBLIC_CLOSURE_PASS 또는 서명 GO가 아님 |
 | 앱88 원본 (불변) | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2`, `com.justspeak.app`1.1.9(88), 개인정보 개정 P/E DRAFT/null |
@@ -26,10 +28,10 @@
 | 실제 실행 제한 | Gradle/configuration·새 AAB·기존 서명키/DPAPI/Firebase·기기 설치·Play/Render 운영·운영 DB 모두0. Java는 공개 AAB 검사·새 QA 키/APK 준비와 검증만 실행 |
 | 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
 | TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| ChatGPT 판정 | **APK_ARTIFACT_PREPARED_ACCEPTED / DEVICE_QA_BLOCKED**. [11/05 검토보고서](reports/RELEASE-004-ALPHA87-APK-PREP-CHATGPT-REVIEW.md), 신규 빈 AVD 초기부팅 제한 예외는 **사용자 별도 GO 이전 미승인** |
+| ChatGPT 판정 | 기존 **APK_ARTIFACT_PREPARED_ACCEPTED** [검토](reports/RELEASE-004-ALPHA87-APK-PREP-CHATGPT-REVIEW.md) 보존. 최초 부팅 한정 사용자 승인 이후 이번 사전 중단 REVIEW는 **검토 대기**, Codex PASS 처리0 |
 | Play·출시 | 기존11/04 관찰 보존: 계정 경고·Production 제한 해결 미확인. 이번 Play 조회0. 11/10 목표 조건부, **PRODUCTION_NO_GO** |
 
-REVIEW 제출 후 중단한다. Alpha87 QA APK의 정적 준비·검증을 완료했고 기존 AVD 첫 부팅 네트워크 관문은 HOLD 유지다. 기존 앱88·runner·서버·원본 AAB·키·Firebase·캐시 및 새 QA APK/APKS/키/증거를 보존한다. 88 서명0/1·Gradle 진단0/1 미소진, PUBLIC_CLOSURE_PASS=false, AAB_READY=false이며 자동 다음 TASK는 없다.
+REVIEW 제출 후 중단한다. 빈 AVD 첫 부팅의 시스템 통신 위험 수용은 승인됐으나 ADB 인증키 저장 위치의 분리 미입증으로 생성/부팅 전에 STOP했다. 최초 부팅0/1·88 서명0/1·Gradle 진단0/1 미소진. 기존 앱88·runner·서버·원본 AAB·키·Firebase·캐시와 QA APK/APKS/키/증거 보존, PUBLIC_CLOSURE_PASS=false·AAB_READY=false이며 다음 TASK는 발행하지 않는다.
 
 
 ## 보존 이력 — 2026-11-05 ChatGPT 검토 및 다음 의사결정
@@ -86,3 +88,7 @@ REVIEW 제출 후 중단한다. Alpha87 QA APK의 정적 준비·검증을 완�
 - **Alpha87 앱 설치 전** NAT/Wi-Fi/netsim/호스트·IPv4/IPv6/DNS 등 현재 활성 통신 경로의 실효 egress 차단 입증. `airplane mode/WiFi off/restrict on` 단독으론 PASS 금지. 실패 시 **설치·앱 시작 없이 STOP**. 전역 OS 방화벽/proxy/ACL/관리자 설정 조작 불허. 온전히 신규 AVD 하나만 대상.
 - 이미 준비된 QA APK SHA256 `5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb` 및 새 QA 서명만 사용, APKS/키 재생성 금지. 설치 후 오프라인 노트·실녹음/재생·앱 종료 후 데이터·읽기10회/다시 말하기1회/중복 방지 테스트. 온라인·실계정/구매/유료 AI/운영 서버 접속 금지.
 - `coordination/reports/RELEASE-004-ALPHA87-FIRSTBOOT-QA-RESULT.md`와 CURRENT REVIEW를 push/SHA 대조 후 중단. 88 AAB 서명0/1, Gradle probe0/1, B backup/restore0/1, TASK-026/028 HOLD, Play·Render·실거래 금지, **PRODUCTION_NO_GO** 유지. 이 승인 등록 자체는 실제 AVD/ADB/설치/기능 시험이 아님.
+
+## 2026-11-05 최초 부팅 사전검사 결과 — 현재 상태
+
+[후속 결과](reports/RELEASE-004-ALPHA87-FIRSTBOOT-QA-RESULT.md)를 REVIEW로 제출한다. **WINDOWS_ADB_AUTH_HOME_ISOLATION_UNPROVEN / FIRSTBOOT_NOT_STARTED**. 기존 Windows 프로필 기본 인증키의 접근 분리가 입증되지 않아 AVD 생성·ADB 서버 시작·부팅0, 설치·기능 QA0으로 중단했다. 기존 APK의36,037,610bytes·승인 SHA256 재대조 일치, APK/APKS/키 재생성0. 최신 빈 AVD 첫 부팅 예외 승인을 부정하거나 과거 Gradle/네트워크 사전검사를 반복한 결과가 아니다. 후속 설치 전 차단 관문은 미도달이며 모든 HOLD와 승인 미소진 상태를 유지한다.
