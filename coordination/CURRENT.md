@@ -2,9 +2,9 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / REVIEW_ACCEPTED_ADB_BLOCKED — 독립 Windows QA 사용자 경계 추가 승인 대기** |
+| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / QA_STANDARD_ACCOUNT_OWNER_GO_CONDITIONAL — 전용 표준 Windows QA 계정 승인, 실 실행은 PC 선행 조건부** |
 | 최신 실행 지시서 | [RELEASE-004-ALPHA87-OFFLINE-QA](tasks/RELEASE-004-ALPHA87-OFFLINE-QA.md) |
-| 최신 승인 범위 | [신규 빈 AVD 최초 부팅 1회 한정 승인](reports/RELEASE-004-ALPHA87-FIRSTBOOT-AUTHORIZATION.md). **최초 부팅 시 기본 시스템 네트워크 가능성만 수용**, 앱 설치/실행은 이후 모든 관련 egress 차단 실증 시만. 기존 APK/QA 키 재생성 금지 |
+| 최신 승인 범위 | [**전용 Windows 표준 QA 계정 1개 생성 및 검증 승인**](reports/RELEASE-004-ALPHA87-WINDOWS-QA-ACCOUNT-AUTHORIZATION.md). Windows 암호는 사용자 대화형 보안 UI만, 계정/ADB 인증키/보호폴더 접근 불가 검증 선행. 이후 기존 [빈 AVD 최초 부팅1회 예외](reports/RELEASE-004-ALPHA87-FIRSTBOOT-AUTHORIZATION.md)·앱 설치 전 egress 증명은 유지 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
 | runner 구현 (불변) | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 공개 데이터 커밋 | `6af5c8dcb9319beba415cd2ba7951c9fdde3f41a` |
@@ -99,3 +99,12 @@ REVIEW 제출 후 중단한다. 빈 AVD 첫 부팅의 시스템 통신 위험 �
 - **다음 owner 결정:** 새 Windows QA 전용 표준 로컬 계정 1개만 신설(또는 이미 존재하는 사용 가능한 표준 QA 계정 지정)해 ADB 기본 CSIDL_PROFILE·ADB 키·AVD/ADB server와 private 파일 접근 경계를 검증. 로컬 계정 생성은 관리 변경이므로 **명시 사용자 승인 필요**. 별도 권한 없이 관리자 UAC·계정 만들기·기존 보호파일/ACL 접근·OS/방화벽 설정·AVD/ADB 실행 금지.
 - 별도 계정이 없다면 기존 키를 읽을 수도 있는 같은 사용자 프로필에서 무리하게 반복 시도하지 않음. 새로운 계정 구축 시에도 QA APK 외 비밀/기존 사용자 소스·캐시·Google 로그인·서버 운영 접근 금지. 기존 하나의 빈 첫부팅 0/1 승인은 유지되고, 로그인/네트워크/ARM64 안전 통과 후에만 Alpha87 install/기능 QA.
 - 이미 준비한 v87 QA APK SHA256 `5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb`, 기존 AAB/QA cert 보존. AAB88 0/1, Gradle 0/1, B backup/restore 각0/1, TASK-026/028 HOLD, NO_PLAY_PUBLISH/NO_LIVE_DEPLOY/PRODUCTION_NO_GO.
+
+## 2026-11-05 최신 사용자 승인 — Windows 표준 계정 1개 조건부 QA
+
+- 현재 최신 유효 [Windows QA 전용 계정 승인서](reports/RELEASE-004-ALPHA87-WINDOWS-QA-ACCOUNT-AUTHORIZATION.md)와 [RELEASE-004-ALPHA87-OFFLINE-QA 지시서 마지막 절](tasks/RELEASE-004-ALPHA87-OFFLINE-QA.md) 적용. **GPT-6 Astra / Ultra**.
+- **승인 완료:** 새 표준(non-admin) Windows 로컬 QA 계정 *1개* 최소 관리자 UAC로 생성; 암호는 Windows 대화형 보안 UI에서 사용자만 입력. 대화형 입력 불가·OS 관리 권한 문제면 실행0으로 STOP. Microsoft/도메인 연결·기존 사용자 계정·기본 profile ACL/키 변경 금지.
+- 분리된 Windows SID/token, `CSIDL_PROFILE`·ADB 기본 adbkey 경로, 기존 보호 폴더에 대한 OS 접근 DENIED 확인. 기존 키 본문·해시·목록 열람 금지. 다른 AVD·Flip5·기존 ADB5037 제어 금지. ADB의 USB/mDNS/emulator 자동 탐색 차단 입증 불가 시 서버 시작 전 STOP.
+- 검증된 공개 SDK/이미지와 준비된 Alpha87 QA APK `5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb`만 새 QA 프로필에 격리 복사. APK/APKS/테스트서명키 재생성 금지. 이후 신규 빈 AVD 1대 최초 부팅 최대1회(기본 Android 시스템 통신 가능성만 허용), APK 설치 전 모든 관련 네트워크 egress 강제 차단 증거 필요. 미입증 시 앱 설치/실행 금지.
+- 네트워크 차단 후에만 offline 질문노트/실녹음/재생/재시작/읽기10회/다시 말하기1회 QA. 독립된 사용자 자료와 보호 입력·Play/Render/AI/구매 금지. 결과 `RELEASE-004-ALPHA87-WINDOWS-QA-RESULT.md` 및 CURRENT REVIEW를 push 후 STOP.
+- **현재는 승인 등록 단계; Windows 계정 생성, ADB/AVD/부팅, APK 설치·기능 검증 아직0회.** 기존 첫부팅 0/1, 앱88 signing 0/1, Gradle probe 0/1, B backup/restore 0/1 유지. 앱88/runner/server/기존 QA 키·Flip5·다른 AVD 불변. TASK-026/028 HOLD / PRODUCTION_NO_GO.

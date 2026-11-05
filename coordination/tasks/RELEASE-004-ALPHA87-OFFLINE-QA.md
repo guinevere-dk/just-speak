@@ -46,3 +46,20 @@
 6. 이번 단계는 `coordination/reports/RELEASE-004-ALPHA87-FIRSTBOOT-QA-RESULT.md`, CURRENT REVIEW만 협업 브랜치에 일반 push. remote SHA·실제 AVD 생성/부팅 횟수·네트워크 증거·설치/기능별 판정·기존 자료/기기 무변경 범위·승인 미소진 상태 보고 후 STOP. 개인정보/QA keystore/원시 로그는 Git에 올리지 않는다. 새 AVD·QA 증거 임의 삭제·다음 TASK 발행 금지.
 
 **FIRSTBOOT_OWNER_APPROVED_ONE_AVD_ONE_BOOT / INSTALL_AFTER_EGRESS_PROOF_ONLY / 88_SIGN_0_OF_1 / GRADLE_PROBE_0_OF_1 / TRACK_B_HOLD / TASK_026_HOLD / TASK_028_HOLD / PRODUCTION_NO_GO.**
+
+## 2026-11-05 최신 사용자 GO — Windows 표준 QA 전용 계정 1개 (ADB 인증키 격리)
+
+**최신 이 섹션 우선 / `QA_STANDARD_ACCOUNT_OWNER_GO_CONDITIONAL` / 권장 모델 GPT-6 Astra / Ultra.** [신규 승인 전문 및 안전 경계](../reports/RELEASE-004-ALPHA87-WINDOWS-QA-ACCOUNT-AUTHORIZATION.md), [이전 ADB 차단 검토](../reports/RELEASE-004-ALPHA87-ADB-CHATGPT-REVIEW.md). 단순 env/`ADB_VENDOR_KEYS`·다른 서버 포트로 기존 `adbkey` 격리를 가정했던 작업은 재시도하지 않는다.
+
+### 실행 순서 — 실제 PC 담당 Codex
+
+1. 협업 `CURRENT.md`와 최신 3개 문서, 고정 APP88/runner/server SHA, 기존 QA APK byte/hash와 ADB 기본 사용자 프로필 조사 결과를 확인. clean ff-only, 기존 사용자 계정·Flip5·기존 AVD/서버/자료 무접근. QA 표준(non-admin) *신규 로컬 Windows 계정1개* 생성에 필요한 대화형 관리자 승인과 OS 보안 암호 입력 가능 여부부터 검증.
+2. 사용자만 Windows의 **대화형 보안 UI**에서 계정 암호를 직접 입력·설정. Codex가 Password를 CLI 파라미터/PowerShell SecureString 코드/스크립트/stdin/env/Git/log로 받거나 자동 생성해서 저장 금지. 대화형 계정 생성/관리자 UAC 권한 경계를 만족하지 못하면 계정 생성 **0회**, `INTERACTIVE_USER_ACTION_NEEDED`로 STOP. 실제 사용자에게 PC UAC/Windows 암호 입력을 맡기되 비밀을 채팅에 요구하지 않는다.
+3. 새 비관리자 계정의 실제 SID/token, Windows `CSIDL_PROFILE` 기반 기본 ADB key 경로/QA 프로필 파일 격리, 기존 사용자 비밀 폴더 접근 **DENIED**를 파일 내용/해시/목록을 열지 않고 권한 결과 코드로 확인. 기존 계정/ACL/group membership·개인 키/DPAPI/Firebase/원본 소스/캐시 절대 변경 금지. ACL 거부 검증이 불명확하면 ADB/AVD 시작 전 STOP.
+4. 신규 QA 계정 전용으로 공개 Android SDK emulator/system image/toolchain과 **이미 생성된** Alpha87 QA APK 1개만 해시/패키지/인증서 재검증 후 독립 물리 복사. QA APK **36,037,610B** SHA256 **5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb** signer SHA256 **928A9A6D7B5CAB5A2CE77B3662FFE8C2DC1FCB5F79F740D0A301AA5CEF985E80**. QA 키/APKS·운영 비밀 복사 금지, APK 재빌드/재서명 금지. 계정 분리와 QA 기기 설치가 무관한 Windows 업데이트/기능·방화벽 변경 금지.
+5. QA 계정 인증키/새 ADB endpoint·explicit emulator serial, USB/mDNS/기존 emulator 자동 탐색을 **지원된 설정과 실제 분리 증거**로 보장하기 전에는 ADB 서버 시작 금지. 기존 5037 서버·USB Flip5·다른 AVD를 enumerate/kill/reboot/install하지 마. 자동 탐색 차단이 입증되지 않으면 STOP.
+6. 안전 검사 후 **딱 신규 빈 AVD1대 생성, 최초 부팅 최대1회**. Google 로그인/계정·개인자료·매일 오픽 APK 없이 부팅하고 기본 Android 시스템 통신 가능성을 기존 승인대로 인정; 부팅0/1은 성공적으로 시도할 때만 소진, 실패시 재시도0. 새 AVD identity·serial을 기록. 부팅 완료 후 **APK 설치 전에** NAT/Wi-Fi/netsim/host·IPv4/IPv6/DNS 등 실효 네트워크 차단 증명. 비행기모드만으로 성공 처리하지 않고 실패 시 앱 설치/실행0 STOP.
+7. 위 gate 성공 시 새 QA AVD에 준비된 기존 APK만 설치, 노트 생성/수정·마이크 실녹음/재생·강제종료 후 보존, 10회 읽기, 다시 말하기1회·중복 집계 오프라인 QA. 온라인 계정/실서비스 필수라면 BLOCKED/NOT_RUN; 가짜 성공 금지.
+8. `coordination/reports/RELEASE-004-ALPHA87-WINDOWS-QA-RESULT.md`와 CURRENT REVIEW만 일반 push/remote SHA 일치 확인 후 STOP. 생성 계정 정보는 **비식별화된 상태/권한 확인 결과만** 기록하고 자격증명·SID 원문·홈 전체 경로·QA key·원시 emulator/ADB 로그/실데이터를 Git에 올리지 않는다. 생성한 새 계정/AVD/QA 증거 임의 삭제 금지.
+
+**조건/잔여:** 새 Windows 계정 생성은 사용자 명시 승인에 포함, 그러나 Windows 대화형 입력·관리자 승인 불가 시 STOP. 현재 AVD 첫부팅 **0/1**, 앱88 AAB signing **0/1**, Gradle probe **0/1**, 트랙B backup/restore **0/1**. 원본 APP88/runner/server·기존 QA APK/키·Flip5·모든 기존 AVD 변경 금지. TASK-026/028 HOLD, Play/Render/실구매/유료AI/실계정 호출 금지. `PRODUCTION_NO_GO`.
