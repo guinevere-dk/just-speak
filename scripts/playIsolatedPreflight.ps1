@@ -1,5 +1,7 @@
 # Public proof gate. ManifestSha must be the out-of-band digest of the reviewed
 # complete manifest; the existing partial public-input receipt cannot pass.
+$script:PlayJobLoaded = $false
+$script:PlayJobType = $null
 function Stop-PlayIsolated([string]$Code) { throw ('PLAY_ISOLATED_' + $Code) }
 function Assert-PlayAbsolutePath([string]$Path) {
     if (!$Path -or $Path -notmatch '^[A-Za-z]:\\' -or $Path -match '["%!?&|<>^;\x60~\x00-\x1f]' -or
@@ -64,47 +66,72 @@ function ConvertTo-PlayProcessArgument([string]$Value) {
     if ($Value -match '["%!?&|<>^;\x60\r\n]') { Stop-PlayIsolated 'ARGUMENT' }
     return '"' + $Value.TrimEnd('\') + '"'
 }
+function Initialize-PlayWindowsJob($Context) {
+    # Bootstrap before Git/source checks or secrets. Pin normalized source bytes;
+    # a preloaded, caller-supplied type is not an acceptable launcher substitute.
+    $sourcePath = Assert-PlayAbsolutePath (Join-Path $PSScriptRoot 'playWindowsJob.cs')
+    $source = [IO.File]::ReadAllText($sourcePath,(New-Object Text.UTF8Encoding($false,$true))).Replace("`r`n","`n")
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try { $digest = [BitConverter]::ToString($hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($source))).Replace('-','').ToLowerInvariant() } finally { $hash.Dispose() }
+    if ($digest -cne '62394a18101141ba23750f6c4929a76b8c165084f6d6d96d2dd8e789efd71d22') { Stop-PlayIsolated 'JOB_SOURCE' }
+    if ($script:PlayJobLoaded) {
+        if ($script:PlayJobType -ne ('PlayIsolated.JobProcessRunner' -as [type])) { Stop-PlayIsolated 'JOB_TYPE' }
+        return
+    }
+    if ('PlayIsolated.JobProcessRunner' -as [type]) { Stop-PlayIsolated 'JOB_TYPE' }
+    $compilerTemp = Assert-PlayAbsolutePath (Join-Path $Context.RepoRoot 'artifacts\release-004-isolated\compiler')
+    if ((Test-Path -LiteralPath $compilerTemp) -and @(Get-ChildItem -LiteralPath $compilerTemp -Force).Count) { Stop-PlayIsolated 'OUTPUT_COLLISION' }
+    $null = New-Item -ItemType Directory -Path $compilerTemp -Force
+    $saved = @{}
+    foreach ($name in [Environment]::GetEnvironmentVariables('Process').Keys) { $saved[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
+    try {
+        # PS5 may launch the framework compiler. Give it only public environment
+        # values and a fresh compiler directory, before any signing input exists.
+        foreach ($name in @([Environment]::GetEnvironmentVariables('Process').Keys)) { [Environment]::SetEnvironmentVariable($name,$null,'Process') }
+        foreach ($name in $Context.Environment.Keys) { [Environment]::SetEnvironmentVariable($name,[string]$Context.Environment[$name],'Process') }
+        $env:TEMP=$compilerTemp; $env:TMP=$compilerTemp; $env:PSModulePath=[IO.Path]::Combine($PSHOME,'Modules')
+        Add-Type -TypeDefinition $source -Language CSharp -ErrorAction Stop -WarningAction Stop
+        $script:PlayJobType = 'PlayIsolated.JobProcessRunner' -as [type]
+        $script:PlayJobLoaded = $true
+    } catch { Stop-PlayIsolated 'JOB_LOAD' }
+    finally {
+        foreach ($name in @([Environment]::GetEnvironmentVariables('Process').Keys)) { [Environment]::SetEnvironmentVariable($name,$null,'Process') }
+        foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name,[string]$saved[$name],'Process') }
+        $saved.Clear(); $source=$null
+    }
+}
 function Invoke-PlayIsolatedProcess($Context, [string]$Executable, [string[]]$Arguments, [hashtable]$ExtraEnvironment = @{}, [int]$TimeoutMilliseconds = 3600000) {
-    $process = New-Object Diagnostics.Process; $info = New-Object Diagnostics.ProcessStartInfo
-    $info.FileName = $Executable; $info.WorkingDirectory = Join-Path $Context.RepoRoot 'android'
-    $info.UseShellExecute = $false; $info.CreateNoWindow = $true
-    $info.RedirectStandardOutput = $true; $info.RedirectStandardError = $true
-    $info.EnvironmentVariables.Clear()
-    foreach ($name in $Context.Environment.Keys) { $info.EnvironmentVariables[$name] = $Context.Environment[$name] }
+    if (!$script:PlayJobLoaded -and $ExtraEnvironment.Count) { Stop-PlayIsolated 'JOB_NOT_INITIALIZED' }
+    Initialize-PlayWindowsJob $Context
+    $environment = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($name in $Context.Environment.Keys) { $environment[$name] = [string]$Context.Environment[$name] }
     foreach ($name in $ExtraEnvironment.Keys) {
         if ($name -notin @('PLAY_UPLOAD_SIGNING_STORE_FILE','PLAY_UPLOAD_SIGNING_STORE_PASSWORD','PLAY_UPLOAD_SIGNING_KEY_ALIAS','PLAY_UPLOAD_SIGNING_KEY_PASSWORD')) { Stop-PlayIsolated 'ENVIRONMENT' }
-        $info.EnvironmentVariables[$name] = $ExtraEnvironment[$name]
+        $environment[$name] = [string]$ExtraEnvironment[$name]
     }
     $quoted = @($Arguments | ForEach-Object { ConvertTo-PlayProcessArgument $_ }) -join ' '
-    $info.Arguments = if ($Executable -ieq $Context.Cmd) { '/d /v:off /s /c "' + $quoted + '"' } else { $quoted }
-    $process.StartInfo = $info; $out = New-Object Text.StringBuilder; $err = New-Object Text.StringBuilder; $started = $false
+    $commandArguments = if ($Executable -ieq $Context.Cmd) { '/d /v:off /s /c "' + $quoted + '"' } else { $quoted }
+    $cancellation=New-Object Threading.CancellationTokenSource; $task=$null
     try {
-        $started = $process.Start(); $outBuffer = New-Object char[] 4096; $errBuffer = New-Object char[] 4096
-        $outRead = $process.StandardOutput.ReadAsync($outBuffer,0,$outBuffer.Length)
-        $errRead = $process.StandardError.ReadAsync($errBuffer,0,$errBuffer.Length)
-        $watch = [Diagnostics.Stopwatch]::StartNew()
-        while ($null -ne $outRead -or $null -ne $errRead -or !$process.HasExited) {
-            if ($watch.ElapsedMilliseconds -gt $TimeoutMilliseconds) { Stop-PlayIsolated 'CHILD_TIMEOUT' }
-            if ($null -ne $outRead -and $outRead.IsCompleted) {
-                $count = $outRead.GetAwaiter().GetResult()
-                if ($out.Length + $count -gt 1048576) { Stop-PlayIsolated 'CHILD_OUTPUT_LIMIT' }
-                $null = $out.Append($outBuffer,0,$count)
-                $outRead = if ($count) { $process.StandardOutput.ReadAsync($outBuffer,0,$outBuffer.Length) } else { $null }
-            }
-            if ($null -ne $errRead -and $errRead.IsCompleted) {
-                $count = $errRead.GetAwaiter().GetResult()
-                if ($err.Length + $count -gt 1048576) { Stop-PlayIsolated 'CHILD_OUTPUT_LIMIT' }
-                $null = $err.Append($errBuffer,0,$count)
-                $errRead = if ($count) { $process.StandardError.ReadAsync($errBuffer,0,$errBuffer.Length) } else { $null }
-            }
-            if (!$process.HasExited) { $null = $process.WaitForExit(20) }
-        }
-        return @{ ExitCode = $process.ExitCode; Stdout = $out.ToString(); Stderr = $err.ToString() }
+        # Keep the PowerShell pipeline interruptible. Pipeline stop executes this
+        # finally, which cancels the native worker and waits for bounded cleanup.
+        $task = [PlayIsolated.JobProcessRunner]::Start($Executable,$commandArguments,(Join-Path $Context.RepoRoot 'android'),$environment,$TimeoutMilliseconds,1048576,$cancellation.Token)
+        while (!$task.Wait(20)) { }
+        $result = $task.GetAwaiter().GetResult()
+        if ($result.ActiveProcessesAfterStop -ne 0) { Stop-PlayIsolated 'JOB_CLEANUP' }
+        return @{ ExitCode=$result.ExitCode; Stdout=$result.Stdout; Stderr=$result.Stderr }
+    } catch {
+        $failure=$_.Exception
+        while ($failure.InnerException) { $failure=$failure.InnerException }
+        if ($failure.Message -cmatch '^PLAY_ISOLATED_[A-Z_]+$') { throw $failure.Message }
+        Stop-PlayIsolated 'CHILD_FAILED'
     } finally {
-        # This terminates the direct child only; it is not a Windows process-tree
-        # sandbox. Descendant/native-write containment still requires separate review.
-        if ($started -and !$process.HasExited) { $process.Kill(); $process.WaitForExit() }
-        $process.Dispose(); $info.EnvironmentVariables.Clear(); $null = $out.Clear(); $null = $err.Clear()
+        $cancellation.Cancel(); $stopped=$true
+        if ($null -ne $task) {
+            try { $stopped=$task.Wait(6000) } catch { $stopped=$task.IsCompleted }
+        }
+        $cancellation.Dispose(); $environment.Clear()
+        if (!$stopped) { Stop-PlayIsolated 'JOB_CLEANUP' }
     }
 }
 function Invoke-PlayIsolatedGit($Context, [string[]]$GitArguments) {
@@ -125,8 +152,30 @@ function Assert-PlayIsolatedSource($Context, [string]$SourceSha) {
     if ((Invoke-PlayIsolatedGit $Context @('ls-files','-v')) -match '(?m)^[a-zS] ') { Stop-PlayIsolated 'SOURCE' }
     $changed = Invoke-PlayIsolatedGit $Context @('diff','--no-ext-diff','--no-textconv','--name-only','0e632c59d775e072936044d5dce247ae74fb8cc2','HEAD','--')
     foreach ($path in ($changed -split '\r?\n')) {
-        if ($path -and $path -cnotin @('scripts/buildAndroidPlayBundle.ps1','scripts/playIsolatedPreflight.ps1',
-            'tests/security/internalPlayBuildWrapper.test.ts','tests/security/androidSigning.test.ts','tests/helpers/playIsolatedFixture.ts')) { Stop-PlayIsolated 'PRODUCT_DRIFT' }
+        if ($path -and $path -cnotin @('scripts/buildAndroidPlayBundle.ps1','scripts/playIsolatedPreflight.ps1','scripts/playWindowsJob.cs',
+            'tests/security/internalPlayBuildWrapper.test.ts','tests/security/androidSigning.test.ts','tests/helpers/playIsolatedFixture.ts',
+            'tests/security/playWindowsJob.test.ts','tests/helpers/playWindowsJobFixture.ts')) { Stop-PlayIsolated 'PRODUCT_DRIFT' }
+    }
+}
+function Assert-PlayNodeRanges($Context, [object[]]$Checks) {
+    # Use the source-locked public npm implementation rather than inventing a
+    # partial semver parser. This runs only after inventory, lock and edge proof.
+    $nodeExecutable = Join-PlayPublicPath $Context.Roots.tools 'node/node.exe'
+    $semverModule = Join-PlayPublicPath $Context.Roots.node 'semver/index.js'
+    $code = "process.stdout.write(JSON.stringify(JSON.parse(Buffer.from(process.argv[2],'base64').toString('utf8')).map(function(x){return [require(process.argv[1]).valid(x.v),require(process.argv[1]).validRange(x.r),require(process.argv[1]).satisfies(x.v,x.r)].every(Boolean)})))"
+    for ($offset=0; $offset -lt $Checks.Count; $offset+=64) {
+        $last=[Math]::Min($offset+63,$Checks.Count-1); $batch=@($Checks[$offset..$last])
+        foreach ($check in $batch) {
+            if ($check.v -isnot [string] -or $check.r -isnot [string] -or !$check.v -or !$check.r -or $check.v.Length -gt 128 -or $check.r.Length -gt 512) { Stop-PlayIsolated 'NODE_RANGE' }
+        }
+        $encoded=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $batch -Compress -Depth 4)))
+        if ($encoded.Length+$semverModule.Length+$nodeExecutable.Length+$code.Length -gt 24000) { Stop-PlayIsolated 'NODE_RANGE' }
+        $result=Invoke-PlayIsolatedProcess $Context $nodeExecutable @('--eval',$code,$semverModule,$encoded) @{} 10000
+        if ($result.ExitCode -ne 0 -or $result.Stderr -or $result.Stdout.Length -gt 1024 -or $result.Stdout -cnotmatch '^\[(true|false)(,(true|false))*\]$') { Stop-PlayIsolated 'NODE_RANGE' }
+        # PS5 emits a JSON array as one pipeline object; PS7 enumerates it.
+        # Assign first, then normalize scalars, to preserve the true item count.
+        $answers=ConvertFrom-Json -InputObject $result.Stdout; $answers=@($answers)
+        if ($answers.Count -ne $batch.Count -or @($answers | Where-Object { $_ -isnot [bool] -or !$_ }).Count) { Stop-PlayIsolated 'NODE_RANGE' }
     }
 }
 function Assert-PlayNodeClosure($Context, $Manifest, $Index) {
@@ -143,7 +192,7 @@ function Assert-PlayNodeClosure($Context, $Manifest, $Index) {
         $serializer.MaxJsonLength = 16777216; $serializer.RecursionLimit = 100
         $lock = $serializer.DeserializeObject($lockText)
     }
-    if ($lock.lockfileVersion -ne 3) { Stop-PlayIsolated 'NODE_CLOSURE' }; $nodes = @{}
+    if ($lock.lockfileVersion -ne 3) { Stop-PlayIsolated 'NODE_CLOSURE' }; $nodes = @{}; $packageManifests=@{}
     foreach ($node in @($Manifest.node)) {
         $null = Join-PlayPublicPath $Context.RepoRoot $node.path
         if ($node.path -notmatch '^node_modules/' -or $nodes.ContainsKey($node.path)) { Stop-PlayIsolated 'NODE_CLOSURE' }; $nodes[$node.path] = $node
@@ -156,27 +205,42 @@ function Assert-PlayNodeClosure($Context, $Manifest, $Index) {
             $node.integrity -cne $locked.integrity -or $node.integrity -notmatch '^sha512-[A-Za-z0-9+/]+={0,2}$' -or
             $node.resolved -notmatch '^https://registry\.npmjs\.org/' -or $locked.link) { Stop-PlayIsolated 'NODE_CLOSURE' }
         $relative = $location.Substring('node_modules/'.Length) + '/package.json'
-        if (!$Index.ContainsKey('node/' + $relative) -or
-            (Get-Content -Raw -LiteralPath (Join-PlayPublicPath $Context.Roots.node $relative) | ConvertFrom-Json).version -cne $node.version) { Stop-PlayIsolated 'NODE_CLOSURE' }
+        if (!$Index.ContainsKey('node/' + $relative)) { Stop-PlayIsolated 'NODE_CLOSURE' }
+        $packageManifests[$location]=Get-Content -Raw -LiteralPath (Join-PlayPublicPath $Context.Roots.node $relative) | ConvertFrom-Json
+        if ($packageManifests[$location].version -cne $node.version) { Stop-PlayIsolated 'NODE_CLOSURE' }
     }
-    foreach ($required in @(@('node_modules/react-native','0.86.3'),@('node_modules/lodash.debounce','4.0.8'),@('node_modules/lodash.throttle','4.1.1'))) {
+    foreach ($required in @(@('node_modules/react-native','0.86.3'),@('node_modules/@react-native/gradle-plugin','0.86.3'),@('node_modules/semver','7.8.5'),@('node_modules/lodash.debounce','4.0.8'),@('node_modules/lodash.throttle','4.1.1'))) {
         if (!$nodes.ContainsKey($required[0]) -or $nodes[$required[0]].version -cne $required[1]) { Stop-PlayIsolated 'NODE_CLOSURE' }
     }
-    # All lock edges, including optional and peer edges, must resolve locally.
-    # Unsupported platform exceptions are deliberately rejected.
+    if (!$Index.ContainsKey('node/semver/index.js')) { Stop-PlayIsolated 'NODE_CLOSURE' }
+    $checks=New-Object 'System.Collections.Generic.List[object]'
+    # Only absent optional PEERS may be omitted. Full lock inventory and optional
+    # dependency/platform packages remain required; no generic platform bypass.
     foreach ($location in $lock.packages.Keys) {
         $locked = $lock.packages[$location]
         foreach ($kind in @('dependencies','devDependencies','optionalDependencies','peerDependencies')) {
             if (!$locked[$kind]) { continue }
             foreach ($dependency in $locked[$kind].Keys) {
                 if ($dependency -notmatch '^(@[A-Za-z0-9_.-]+/)?[A-Za-z0-9_.-]+$') { Stop-PlayIsolated 'NODE_CLOSURE' }
-                $base = $location; $resolved = $false
+                $base = $location; $resolved = $false; $candidate = $null
                 while ($true) {
                     $candidate = $(if ($base) { $base + '/' } else { '' }) + 'node_modules/' + $dependency
                     if ($nodes.ContainsKey($candidate)) { $resolved = $true; break }; if (!$base) { break }
                     $cut = $base.LastIndexOf('/node_modules/'); $base = if ($cut -ge 0) { $base.Substring(0,$cut) } else { '' }
                 }
-                if (!$resolved) { Stop-PlayIsolated 'NODE_CLOSURE' }
+                if (!$resolved) {
+                    $optional=$false
+                    if ($kind -ceq 'peerDependencies' -and $locked.peerDependenciesMeta -and $locked.peerDependenciesMeta.ContainsKey($dependency)) { $optional=$locked.peerDependenciesMeta[$dependency].optional }
+                    if ($kind -ceq 'peerDependencies' -and $optional -is [bool] -and $optional -eq $true) { continue }
+                    Stop-PlayIsolated 'NODE_CLOSURE'
+                }
+                $range=[string]$locked[$kind][$dependency]
+                if ($range.StartsWith('npm:',[StringComparison]::Ordinal)) {
+                    $alias=[regex]::Match($range,'^npm:((?:@[A-Za-z0-9_.-]+/)?[A-Za-z0-9_.-]+)@(.+)$')
+                    if (!$alias.Success -or $packageManifests[$candidate].name -cne $alias.Groups[1].Value) { Stop-PlayIsolated 'NODE_RANGE' }
+                    $range=$alias.Groups[2].Value
+                }
+                $checks.Add(@{v=[string]$nodes[$candidate].version;r=$range})
             }
         }
     }
@@ -185,6 +249,36 @@ function Assert-PlayNodeClosure($Context, $Manifest, $Index) {
         $owners = @($nodes.Keys | Where-Object { $location.StartsWith($_ + '/',[StringComparison]::Ordinal) } | Sort-Object Length -Descending)
         if (!$owners.Count -or $entry.origin -cne $nodes[$owners[0]].resolved) { Stop-PlayIsolated 'NODE_CLOSURE' }
     }
+    foreach ($location in @('node_modules/react-native','node_modules/@react-native/gradle-plugin')) {
+        if ($packageManifests[$location].engines.node -cne '^20.19.4 || ^22.13.0 || ^24.3.0 || >= 25.0.0') { Stop-PlayIsolated 'TOOLCHAIN' }
+        $checks.Add(@{v=[string]$Manifest.toolchain.nodeVersion;r=[string]$packageManifests[$location].engines.node})
+    }
+    Assert-PlayNodeRanges $Context $checks.ToArray()
+}
+function Assert-PlayReactNativeContract($Context,$Index) {
+    # RN pins are from the previously verified 0.86.3 archive. Plugin pins are
+    # from the official 0.86.3 archive verified against the unchanged npm lock SRI.
+    # These establish static selection, never an executed release graph.
+    $pins=@{
+        'react-native/ReactAndroid/gradle.properties'='901e87a253abed42f00e06c730f74641d442606aa061e58024968a02f87de5ad'
+        'react-native/sdks/hermes-engine/version.properties'='3b83e21d08ae2c2c1e77e747545f89f381020d5cb11d8496b215cbffa900a750'
+        'react-native/gradle/libs.versions.toml'='0fbabedc2b772460dea0f516f903a940026f7e35985eb7e257216732acd63e7e'
+        '@react-native/gradle-plugin/package.json'='487cecb41b18638297ba47869a4ba518d149c81234138d6b1414d5c2e24f743f'
+        '@react-native/gradle-plugin/settings.gradle.kts'='819ba27b5bc1d5db25b8fcb44f0b5361a8946fbba601cd9ca3a8026723719c1e'
+        '@react-native/gradle-plugin/build.gradle.kts'='ee786a7e536c0ded0ace21a08f066868f542706cff989b5ea589c3265bc89e99'
+        '@react-native/gradle-plugin/react-native-gradle-plugin/build.gradle.kts'='b45b3f39996d9db2b54c68cca073063c605d313aae548f633b6a00fc6df556b0'
+        '@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/DependencyUtils.kt'='9ac5075f337a243ca019484f972c705fd8dfa094f641610f2a25a063872ae2b5'
+        '@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/ProjectUtils.kt'='bb1e5eac372768d98085cc5b94924456d1b7ca7efcac6e4fdd74a3553e4d2934'
+        '@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/PropertyUtils.kt'='6997c9f86c7085fc2e669c5fdbee9118a96d6bbd42f30b78d0950acc221a550a'
+        '@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/NdkConfiguratorUtils.kt'='6d1c4b56501156d5e7ee658ee8c461e63519918625ece138006ae2627ae78e66'
+        '@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/ReactPlugin.kt'='bd0031df1cc46129c55c68287134b89c27468151329996b0046e837984c26752'
+        '@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/internal/PrivateReactExtension.kt'='5e21352f17d18d2f83d7de48464fa884a1a26e8bdb02ffb1e5d14d676372abdd'
+    }
+    foreach ($relative in $pins.Keys) {
+        if (!$Index.ContainsKey('node/'+$relative) -or $Index['node/'+$relative].sha256 -ine $pins[$relative]) { Stop-PlayIsolated 'RN_CONTRACT' }
+    }
+    $properties=Get-Content -Raw -LiteralPath (Join-Path $Context.RepoRoot 'android\gradle.properties')
+    if ($properties -notmatch '(?m)^hermesEnabled=true\s*$' -or $properties -match '(?m)^\s*(react\.)?(hermesV1Enabled|internal\.hermesPublishingGroup|internal\.useHermesNightly)\s*=') { Stop-PlayIsolated 'RN_CONTRACT' }
 }
 function Assert-PlayMavenClosure($Context, $Manifest, $Index) {
     $nodes = @{}
@@ -192,10 +286,12 @@ function Assert-PlayMavenClosure($Context, $Manifest, $Index) {
         if ($node.coordinate -notmatch '^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+$' -or $nodes.ContainsKey($node.coordinate)) { Stop-PlayIsolated 'MAVEN_CLOSURE' }
         $nodes[$node.coordinate] = $node
     }
-    foreach ($required in @('com.facebook.react:react-android:0.86.3','com.facebook.react:hermes-android:0.86.3')) {
+    Assert-PlayReactNativeContract $Context $Index
+    foreach ($required in @('com.facebook.react:react-android:0.86.3','com.facebook.hermes:hermes-android:250829098.0.17')) {
         if (!$nodes.ContainsKey($required) -or $required -cnotin @($Manifest.mavenRoots)) { Stop-PlayIsolated 'MAVEN_CLOSURE' }
     }
-    if (!@($Manifest.mavenRoots | Where-Object { $_ -match '^org\.gradle\.toolchains:[^:]*foojay[^:]*:[^:]+$' }).Count) { Stop-PlayIsolated 'MAVEN_CLOSURE' }
+    $foojay='org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin:1.0.0'
+    if ($foojay -cnotin @($Manifest.mavenRoots)) { Stop-PlayIsolated 'MAVEN_CLOSURE' }
     foreach ($node in $nodes.Values) {
         $parts = $node.coordinate.Split(':'); $prefix = 'caches/modules-2/files-2.1/' + ($parts -join '/') + '/'
         if (!$node.pom.StartsWith($prefix,[StringComparison]::Ordinal) -or !$node.pom.EndsWith('.pom') -or
@@ -280,7 +376,8 @@ function Test-PlayIsolatedPreflight(
         'android-sdk/platform-tools/adb.exe','jdk/release','node/include/node/node_version.h')) {
         if (!$index.ContainsKey('tools/'+$required)) { Stop-PlayIsolated 'TOOLCHAIN' }
     }
-    if ($manifest.toolchain.javaVersion -notmatch '^(17|21)\.[0-9.]+$' -or $manifest.toolchain.nodeVersion -notmatch '^(22|24)\.[0-9.]+$' -or
+    if ($manifest.toolchain.javaVersion -notmatch '^17\.[0-9]+\.[0-9]+$' -or $manifest.toolchain.nodeVersion -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or
+        $manifest.toolchain.compileSdk -cne '36' -or $manifest.toolchain.buildTools -cne '36.0.0' -or $manifest.toolchain.ndk -cne '27.1.12297006' -or
         (Get-Content -Raw -LiteralPath (Join-Path $tools 'jdk\release')) -notmatch ('(?m)^JAVA_VERSION="'+[regex]::Escape($manifest.toolchain.javaVersion)+'"\r?$')) { Stop-PlayIsolated 'TOOLCHAIN' }
     $nodeHeader = Get-Content -Raw -LiteralPath (Join-Path $tools 'node\include\node\node_version.h')
     $nodeParts = $manifest.toolchain.nodeVersion.Split('.'); if ($nodeParts.Count -ne 3) { Stop-PlayIsolated 'TOOLCHAIN' }; $part = 0

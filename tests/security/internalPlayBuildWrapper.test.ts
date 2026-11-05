@@ -180,6 +180,80 @@ function Get-Item {
     expect(fixture.gradleCalls()).toEqual(['invoked']);expect(fixture.protectedAccess()).toEqual(['hash','hash','content','decrypt']);
     expect(fixture.log()).toBe('');expect(output(result)).not.toContain(fixtureToken);expect(output(result)).not.toContain(fixtureSecret);expect(output(result)).not.toContain(fixture.root);
   });
+  const editLock=(fixture:IsolatedFixture,change:(lock:any)=>void)=>{
+    const path=join(fixture.repo,'package-lock.json'),lock=JSON.parse(readFileSync(path,'utf8'));change(lock);
+    writeFileSync(path,JSON.stringify(lock));fixture.manifest.lockSha256=sha256(readFileSync(path));
+  };
+  const replacePublic=(fixture:IsolatedFixture,root:string,path:string,value:string)=>{
+    const base=root==='node'?join(fixture.repo,'node_modules'):root==='tools'?fixture.tools:fixture.gradle;
+    writeFileSync(join(base,path),value);const item=fixture.manifest.files.find((entry:any)=>entry.root===root&&entry.path===path);
+    item.size=Buffer.byteLength(value);item.sha256=sha256(value);
+  };
+  test('absent boolean-optional peers pass while installed optional peers still satisfy npm semver',()=>{
+    const fixture=createIsolatedFixture(shell);
+    editLock(fixture,lock=>{lock.packages[''].peerDependencies={'missing-optional':'^1.0.0','react-native':'^0.86.0'};
+      lock.packages[''].peerDependenciesMeta={'missing-optional':{optional:true},'react-native':{optional:true}};});
+    const result=fixture.run();expect(output(result).trim()).toBe('PLAY_ISOLATED_FAILED');
+    expect({calls:fixture.gradleCalls(),diagnostic:fixture.diagnostic()}).toMatchObject({calls:['invoked']});
+  });
+  test.each([
+    ['required peer',false],['string optional flag','true'],['numeric optional flag',1],['null optional flag',null],
+  ])('missing %s never acquires the absent-optional-peer exception',(_label,optional)=>{
+    const fixture=createIsolatedFixture(shell);
+    editLock(fixture,lock=>{lock.packages[''].peerDependencies={'missing-peer':'*'};lock.packages[''].peerDependenciesMeta={'missing-peer':{optional}};});
+    assertDenied(fixture,fixture.run(),false,'NODE_CLOSURE');
+  });
+  test('optional peer metadata cannot excuse a missing required dependency edge',()=>{
+    const fixture=createIsolatedFixture(shell);
+    editLock(fixture,lock=>{lock.packages[''].dependencies={'missing-peer':'^1.0.0'};lock.packages[''].peerDependencies={'missing-peer':'*'};
+      lock.packages[''].peerDependenciesMeta={'missing-peer':{optional:true}};});
+    assertDenied(fixture,fixture.run(),false,'NODE_CLOSURE');
+  });
+  test.each(['^0.85.0','not-a-version-range','0.86.3-beta.1'])('installed optional peer rejects incompatible or invalid range %s',range=>{
+    const fixture=createIsolatedFixture(shell);
+    editLock(fixture,lock=>{lock.packages[''].peerDependencies={'react-native':range};lock.packages[''].peerDependenciesMeta={'react-native':{optional:true}};});
+    assertDenied(fixture,fixture.run(),false,'NODE_RANGE');
+  });
+  test('installed required edge also rejects an incompatible semver range',()=>{
+    const fixture=createIsolatedFixture(shell);editLock(fixture,lock=>{lock.packages[''].dependencies={'react-native':'^0.85.0'};});
+    assertDenied(fixture,fixture.run(),false,'NODE_RANGE');
+  });
+  test('npm alias range requires the installed target identity as well as a compatible version',()=>{
+    const fixture=createIsolatedFixture(shell);editLock(fixture,lock=>{lock.packages[''].dependencies={'lodash.throttle':'npm:lodash.throttle@^4.1.0'};});
+    const result=fixture.run();expect(output(result).trim()).toBe('PLAY_ISOLATED_FAILED');expect(fixture.gradleCalls()).toEqual(['invoked']);
+  });
+  test('npm alias cannot substitute another target with a superficially compatible version',()=>{
+    const fixture=createIsolatedFixture(shell);editLock(fixture,lock=>{lock.packages[''].dependencies={'lodash.throttle':'npm:lodash.debounce@^4.1.0'};});
+    assertDenied(fixture,fixture.run(),false,'NODE_RANGE');
+  });
+  test('installed optional peer cannot evade inventory integrity checks',()=>{
+    const fixture=createIsolatedFixture(shell);editLock(fixture,lock=>{lock.packages[''].peerDependencies={'react-native':'*'};lock.packages[''].peerDependenciesMeta={'react-native':{optional:true}};});
+    fixture.manifest.node.find((item:any)=>item.path==='node_modules/react-native').integrity='sha512-'+Buffer.alloc(64).toString('base64');
+    assertDenied(fixture,fixture.run(),false,'NODE_CLOSURE');
+  });
+  test('legacy Hermes coordinate is rejected even when supplied as a manifest root',()=>{
+    const fixture=createIsolatedFixture(shell),current='com.facebook.hermes:hermes-android:250829098.0.17';
+    fixture.manifest.mavenRoots=fixture.manifest.mavenRoots.map((entry:string)=>entry===current?'com.facebook.react:hermes-android:0.86.3':entry);
+    assertDenied(fixture,fixture.run(),false,'MAVEN_CLOSURE');
+  });
+  test('rehashed but nonofficial Hermes selection metadata fails its independent source pin',()=>{
+    const fixture=createIsolatedFixture(shell);
+    replacePublic(fixture,'node','react-native/sdks/hermes-engine/version.properties','HERMES_V1_VERSION_NAME=0.86.3');
+    assertDenied(fixture,fixture.run(),false,'RN_CONTRACT');
+  });
+  test('a Hermes v1 override is rejected instead of silently switching the fixed candidate',()=>{
+    const fixture=createIsolatedFixture(shell);appendFileSync(join(fixture.repo,'android/gradle.properties'),'\nhermesV1Enabled=false\n');
+    assertDenied(fixture,fixture.run(),false,'RN_CONTRACT');
+  });
+  test.each(['22.11.0','24.2.0'])('source-incompatible Node %s fails despite self-consistent tool metadata',version=>{
+    const fixture=createIsolatedFixture(shell),parts=version.split('.');fixture.manifest.toolchain.nodeVersion=version;
+    replacePublic(fixture,'tools','node/include/node/node_version.h',`#define NODE_MAJOR_VERSION ${parts[0]}\n#define NODE_MINOR_VERSION ${parts[1]}\n#define NODE_PATCH_VERSION ${parts[2]}\n`);
+    assertDenied(fixture,fixture.run(),false,'NODE_RANGE');
+  });
+  test('unverified C# helper bytes fail before compilation or protected reads',()=>{
+    const fixture=createIsolatedFixture(shell);appendFileSync(join(fixture.repo,'scripts/playWindowsJob.cs'),'\n// unapproved change\n');
+    assertDenied(fixture,fixture.run(),false,'JOB_SOURCE');
+  });
 });
 windows('existing Play signing wrapper internal variant arguments',()=>{
   let root:string,repo:string,key:string,credential:string,config:string,shell:string;
@@ -197,7 +271,7 @@ windows('existing Play signing wrapper internal variant arguments',()=>{
   beforeEach(()=>{
     // Retain each case as task evidence. Never delete existing fixtures or reuse
     // an argv/log file left by another invocation to establish a zero-call result.
-    const evidence=resolve('artifacts/release004-runner/fx');
+    const evidence=resolve('artifacts/release004-unblock-20261105/fx');
     mkdirSync(evidence,{recursive:true});
     root=mkdtempSync(join(evidence,'legacy-'));repo=join(root,'repo');
     for(const dir of ['scripts','android/app','src/config'])mkdirSync(join(repo,dir),{recursive:true});

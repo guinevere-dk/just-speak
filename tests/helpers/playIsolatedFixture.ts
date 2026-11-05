@@ -39,7 +39,7 @@ export interface IsolatedFixture {
 }
 
 export function createIsolatedFixture(shell:string):IsolatedFixture {
-  const evidence=resolve('artifacts/release004-runner/fx');
+  const evidence=resolve('artifacts/release004-unblock-20261105/fx');
   mkdirSync(evidence,{recursive:true});
   const root=mkdtempSync(join(evidence,'isolated-')),repo=join(root,'repo');
   const isolated=join(repo,'artifacts/release-004-isolated');
@@ -99,11 +99,17 @@ function ConvertTo-SecureString {
     [IO.File]::WriteAllText(${quote(join(root,'diagnostic.txt'))},$fixtureDiagnostic)
     if ($isolatedMode)`);
   write(join(repo,'scripts/buildAndroidPlayBundle.ps1'),instrumented);
+  write(join(repo,'scripts/playWindowsJob.cs'),readFileSync(resolve('scripts/playWindowsJob.cs')));
   const fakeZip=syntheticZip({'gradle-9.3.1/bin/gradle.bat':'synthetic bootstrap only','gradle-9.3.1/lib/gradle-launcher-9.3.1.jar':'synthetic launcher only'});
   let helper=readFileSync(resolve('scripts/playIsolatedPreflight.ps1'),'utf8').replace(/\bGet-FileHash\b/g,'Get-FixtureFileHash');
   // The official distribution pin remains in production. A synthetic byte file
   // cannot share its hash; replace that constant only in this copied test helper.
   helper=helper.replace(/b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06/gi,sha256(fakeZip));
+  // Test-copy-only Node/tool boundary: real test-host Node and locked semver do
+  // pure range evaluation; no dependency copy/download or package scripts run.
+  if(require('semver/package.json').version!=='7.8.5')throw new Error('TEST_SEMVER_VERSION');
+  helper=helper.replace("$nodeExecutable = Join-PlayPublicPath $Context.Roots.tools 'node/node.exe'",'$nodeExecutable = '+quote(process.execPath))
+    .replace("$semverModule = Join-PlayPublicPath $Context.Roots.node 'semver/index.js'",'$semverModule = '+quote(require.resolve('semver')));
   helper+=`
 # Test-copy-only native Git boundary. All source assertions remain production code.
 function Invoke-PlayIsolatedGit($Context,[string[]]$GitArguments) {
@@ -126,9 +132,10 @@ function Invoke-PlayIsolatedGit($Context,[string[]]$GitArguments) {
   write(join(repo,'android/app/build.gradle'),'applicationId "com.justspeak.app"\nversionName "1.1.9"\nversionCode 88');
   write(join(repo,'android/gradle/wrapper/gradle-wrapper.properties'),readFileSync(resolve('android/gradle/wrapper/gradle-wrapper.properties'),'utf8'));
   write(join(repo,'android/settings.gradle'),readFileSync(resolve('android/settings.gradle'),'utf8'));
+  write(join(repo,'android/gradle.properties'),readFileSync(resolve('android/gradle.properties'),'utf8'));
   const manifest:any={schemaVersion:1,review:'REVIEWED_OFFLINE_CLOSURE',sourceSha:fixtureSha,baselineSha,
     branch:state.branch,gradleVersion:'9.3.1',files:[],node:[],maven:[],mavenRoots:[],
-    toolchain:{javaVersion:'17.0.1',nodeVersion:'22.11.0',compileSdk:'36',buildTools:'36.0.0',ndk:'27.1.12297006',cmake:'3.22.1'},
+    toolchain:{javaVersion:'17.0.1',nodeVersion:'22.13.0',compileSdk:'36',buildTools:'36.0.0',ndk:'27.1.12297006',cmake:'3.22.1'},
     bootstrap:'wrapper/dists/gradle-9.3.1-bin/23ovyewtku6u96viwx3xl3oks/gradle-9.3.1',
     distributionZip:'wrapper/dists/gradle-9.3.1-bin/23ovyewtku6u96viwx3xl3oks/gradle-9.3.1-bin.zip'};
   const roots:Record<string,string>={node:join(repo,'node_modules'),gradle,tools};
@@ -137,13 +144,27 @@ function Invoke-PlayIsolatedGit($Context,[string[]]$GitArguments) {
     manifest.files.push({root:rootName,path,size:Buffer.byteLength(content),sha256:sha256(content),origin});
   };
   const packages:any={'':{name:'synthetic-fixture',version:'1.0.0'}};
-  for(const [name,version] of [['react-native','0.86.3'],['lodash.debounce','4.0.8'],['lodash.throttle','4.1.1']]) {
-    const resolved='https://registry.npmjs.org/'+name+'/-/'+name+'-'+version+'.tgz';
+  for(const [name,version] of [['react-native','0.86.3'],['@react-native/gradle-plugin','0.86.3'],['semver','7.8.5'],['lodash.debounce','4.0.8'],['lodash.throttle','4.1.1']]) {
+    const resolved='https://registry.npmjs.org/'+name+'/-/'+name.split('/').pop()+'-'+version+'.tgz';
     const integrity='sha512-'+createHash('sha512').update('synthetic integrity '+name).digest('base64');
     packages['node_modules/'+name]={version,resolved,integrity};
     manifest.node.push({path:'node_modules/'+name,version,resolved,integrity});
-    add('node',name+'/package.json',JSON.stringify({name,version}),resolved);
+    const engines=['react-native','@react-native/gradle-plugin'].includes(name)?{node:'^20.19.4 || ^22.13.0 || ^24.3.0 || >= 25.0.0'}:undefined;
+    add('node',name+'/package.json',JSON.stringify({name,version,engines}),resolved);
   }
+  const semverOrigin=packages['node_modules/semver'].resolved;
+  add('node','semver/index.js','synthetic nonexecuted semver inventory',semverOrigin);
+  // Actual official metadata pins remain in production. Synthetic metadata is
+  // bound only in this test copy, just like the synthetic Gradle ZIP above.
+  const contract=helper.slice(helper.indexOf('function Assert-PlayReactNativeContract'),helper.indexOf('function Assert-PlayMavenClosure'));
+  for(const [,relative,digest]of contract.matchAll(/'([^']+)'='([a-f0-9]{64})'/g)) {
+    let entry=manifest.files.find((item:any)=>item.root==='node'&&item.path===relative);
+    if(!entry){const owner=relative.startsWith('@react-native/')?'@react-native/gradle-plugin':'react-native';
+      add('node',relative,'synthetic pinned metadata '+relative,packages['node_modules/'+owner].resolved);
+      entry=manifest.files[manifest.files.length-1];}
+    helper=helper.replace(digest,entry.sha256);
+  }
+  write(join(repo,'scripts/playIsolatedPreflight.ps1'),helper);
   write(join(repo,'package-lock.json'),JSON.stringify({name:'synthetic-fixture',version:'1.0.0',lockfileVersion:3,packages}));
   write(join(repo,'package.json'),JSON.stringify({name:'synthetic-fixture',dependencies:{'react-native':'0.86.3','lodash.debounce':'4.0.8','lodash.throttle':'4.1.1'}}));
   manifest.lockSha256=sha256(readFileSync(join(repo,'package-lock.json')));
@@ -151,7 +172,7 @@ function Invoke-PlayIsolatedGit($Context,[string[]]$GitArguments) {
   add('gradle',manifest.bootstrap+'/bin/gradle.bat','synthetic bootstrap only','https://services.gradle.org/distributions/gradle-9.3.1-bin.zip');
   add('gradle',manifest.bootstrap+'/lib/gradle-launcher-9.3.1.jar','synthetic launcher only','https://services.gradle.org/distributions/gradle-9.3.1-bin.zip');
   add('gradle',manifest.distributionZip+'.ok','','https://services.gradle.org/distributions/gradle-9.3.1-bin.zip');
-  for(const coordinate of ['com.facebook.react:react-android:0.86.3','com.facebook.react:hermes-android:0.86.3','org.gradle.toolchains:foojay-resolver:1.0.0']) {
+  for(const coordinate of ['com.facebook.react:react-android:0.86.3','com.facebook.hermes:hermes-android:250829098.0.17','org.gradle.toolchains.foojay-resolver-convention:org.gradle.toolchains.foojay-resolver-convention.gradle.plugin:1.0.0']) {
     const [group,artifact,version]=coordinate.split(':');
     const base='caches/modules-2/files-2.1/'+group+'/'+artifact+'/'+version+'/synthetic/';
     const pom=base+artifact+'-'+version+'.pom',binary=base+artifact+'-'+version+'.jar';
@@ -163,7 +184,7 @@ function Invoke-PlayIsolatedGit($Context,[string[]]$GitArguments) {
   const toolOrigin='https://github.com/synthetic/public-tool';
   for(const path of ['git/cmd/git.exe','node/node.exe','jdk/bin/java.exe','jdk/bin/keytool.exe','jdk/bin/jarsigner.exe','android-sdk/platform-tools/adb.exe'])add('tools',path,'synthetic nonexecutable tool '+path,toolOrigin);
   add('tools','jdk/release','JAVA_VERSION="17.0.1"',toolOrigin);
-  add('tools','node/include/node/node_version.h','#define NODE_MAJOR_VERSION 22\n#define NODE_MINOR_VERSION 11\n#define NODE_PATCH_VERSION 0\n',toolOrigin);
+  add('tools','node/include/node/node_version.h','#define NODE_MAJOR_VERSION 22\n#define NODE_MINOR_VERSION 13\n#define NODE_PATCH_VERSION 0\n',toolOrigin);
   add('tools','android-sdk/platforms/android-36/source.properties','AndroidVersion.ApiLevel=36',toolOrigin);
   for(const [path,version] of [['build-tools','36.0.0'],['ndk','27.1.12297006'],['cmake','3.22.1']])add('tools',`android-sdk/${path}/${version}/source.properties`,'Pkg.Revision='+version,toolOrigin);
   const systemRoot=process.env.SystemRoot!;
