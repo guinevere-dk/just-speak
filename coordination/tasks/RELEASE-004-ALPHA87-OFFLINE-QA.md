@@ -17,3 +17,17 @@
 **한계:** Alpha87 QA는 앱88 AAB/signing/Play/결제/서버 P0 GO를 의미하지 않는다. 운영 Google 계정·고지 P/E null·트랙 B는 별도 문제. 88 AAB 승인0/1, 공개 Gradle probe 승인0/1, B backup/restore 0/1 유지. TASK-026/028 HOLD. 추가 TASK 자동 발행 금지.
 
 **READY_CONDITIONAL / QA_SCOPE_ALPHA87_NEW_AVD_ONLY / NO_AAB88_BUILD / NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / NO_PAID_AI / PRODUCTION_NO_GO.**
+
+## 2026-11-05 ChatGPT 승인 해석 — 단계 분리, APK 정적 준비만 우선 실행
+
+**최신 이 섹션 우선 / `APK_PREP_ONLY_READY` / 모델 GPT-6 Astra / Ultra.** 이전 RESULT `6e7503ac67ce700345b071072fa3daa4021e7d03`는 원본 AAB 실측 bytes/hash/upload signer/manifest PASS(서명 경고 보존), `NEW_AVD_FIRST_BOOT_EGRESS_BLOCK_NOT_PROVEN`에서 기기 QA STOP. **기존 사용자 승인 원문에는 검증된 AAB에서 테스트용 APK 생성 권한이 이미 있음.** 사전검사와 APK 추출은 독립 가능한 작업이므로, 이전 지시의 AVD network→APK 순서를 이 최소 범위로 해제하고 AVD 설치·실행은 계속 STOP.
+
+### Codex 즉시 수행 범위
+
+1. 최신 협업 remote CURRENT, 기존 87 승인서, [87 결과](../reports/RELEASE-004-ALPHA87-OFFLINE-QA-RESULT.md), [이번 review](../reports/RELEASE-004-ALPHA87-QA-CHATGPT-REVIEW.md)를 읽고 ff-only/clean. 기존 Alpha87 원본 AAB **26,418,191 bytes / SHA256 dc252905989b66a9786ed4562168fe8feda5c69b6549203d7e492d8903643a63 / signer E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0**의 읽기 전용 대조 재확인. 엄격 JAR exit4·streaming 경고는 누락하지 말고, 강제로 AAB를 재배열하거나 기존 signing 키로 다시 서명하지 않는다.
+2. 이미 검증된 기존 bundletool 1.18.1 및 열람 가능한 공개 의존성만 재사용. 원본 AAB로부터 신규 격리 출력 폴더에만 `build-apks` **universal 테스트용** APKS/추출 APK. 신규 일회용 **QA 전용 테스트 keystore/cert**만 QA 영역에 생성, 외부로 복사·출력 금지. 실제 upload/디버그/기존 QA signer·DPAPI·Firebase 비밀 입력은 어떤 형태로도 읽거나 사용하지 않는다.
+3. 공개 build tool/apksigner의 출처·버전·파일 해시를 확인. APKS 내 apk가 실제 추출됐는지, APK bytes/SHA256, `apksigner verify` 서명 인증서와 release upload 인증서 **차이**, Android package/version/minSdk/targetSdk, ARM64/Hermes 포함/manifest를 별도로 검증. Bundletool 변환 실패나 signature reader/지원되지 않은 SDK 동작이 있으면 재시도·정책 약화 없이 STOP 후 report.
+4. **이번 단계에서는 새 AVD 생성/부팅0, ADB 호출0, Flip5/기존 AVD 조회·변경0, APK 설치0, 앱 실행0, 마이크·노트·10회 읽기 시험0.** 임의 OS·방화벽·proxy·네트워크 정책 변경, 외부 API·Play/Render·실결제·유료 AI/Google 로그인·신규 AAB 빌드·Gradle 실행 금지. 네트워크 차단이 해결되었다고 주장 금지.
+5. `coordination/reports/RELEASE-004-ALPHA87-APK-PREP-RESULT.md`와 CURRENT REVIEW만 일반 commit/push/remote SHA 일치 확인하고 종료. 로컬 QA keystore/APKS/raw 로그/Git 제외 폴더의 contents·개인 절대경로를 저장소/채팅에 노출하지 않는다. `APK_ARTIFACT_PREPARED`와 `DEVICE_QA_BLOCKED`를 분리 보고. **다음 AVD 첫부팅 위험 범위 변경은 사용자 별도 승인 없으면 실행 금지.**
+
+**APKS_PREP_ONLY_READY / AVD_FIRST_BOOT_NETWORK_BLOCKED / DEVICE_QA_NOT_RUN / AAB88_SIGN_0_OF_1 / GRADLE_PROBE_0_OF_1 / TRACK_B_HOLD / TASK_026_028_HOLD / PRODUCTION_NO_GO.**

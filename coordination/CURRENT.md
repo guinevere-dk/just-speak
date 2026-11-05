@@ -2,7 +2,7 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / REVIEW — AAB 직접 검증 완료(서명 경고 기록), 새 AVD 네트워크 사전 관문 BLOCKED** |
+| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / APK_PREP_ONLY_READY — AAB 검증 완료, 신규 AVD 사전 관문은 HOLD** |
 | 최신 실행 지시서 | [RELEASE-004-ALPHA87-OFFLINE-QA](tasks/RELEASE-004-ALPHA87-OFFLINE-QA.md) |
 | 최신 승인 범위 | [Alpha87 신규 AVD 오프라인 QA 승인](reports/RELEASE-004-ALPHA87-OFFLINE-QA-AUTHORIZATION.md) — 원본 AAB 검증, 테스트용 인증서 APK 추출, 새 빈 AVD에서만 안전한 오프라인 기능 QA. 기존 Gradle probe 승인 0/1은 미소진·보류 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
@@ -23,7 +23,7 @@
 | 실제 실행 제한 | Gradle/configuration·새 AAB·실 서명키/DPAPI/Firebase·기기 설치·Play/Render 운영·운영 DB 모두0. Java는 원본 공개 AAB 검사 도구만 실행 |
 | 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
 | TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| ChatGPT 판정 | **이번 Alpha87 QA REVIEW 검토 대기**. 과거 Gradle PREFLIGHT REVIEW_ACCEPTED_AS_BLOCKED는 보존. Codex 최종 PASS 처리 없음 |
+| ChatGPT 판정 | **AAB 신원 확인 수용(서명 경고 별도 기록), 기기 QA NOT_RUN**. [최신 검토](reports/RELEASE-004-ALPHA87-QA-CHATGPT-REVIEW.md). 기존 승인 내 **정적 APK 준비만** 착수 가능 |
 | Play·출시 | 기존11/04 관찰 보존: 계정 경고·Production 제한 해결 미확인. 이번 Play 조회0. 11/10 목표 조건부, **PRODUCTION_NO_GO** |
 
 REVIEW 제출 후 중단한다. 기존 앱88·runner·서버·Alpha87 AAB·키·Firebase·캐시와 새 검증 증거를 보존한다. Alpha87의 AAB 신원 확인은 완료했으나 네트워크 관문에서 AVD 생성 전에 중단했다. 88 서명0/1·Gradle 진단0/1 미소진, PUBLIC_CLOSURE_PASS=false, AAB_READY=false이며 자동 다음 TASK는 없다.
@@ -57,3 +57,10 @@ REVIEW 제출 후 중단한다. 기존 앱88·runner·서버·Alpha87 AAB·키·
 **ALPHA87_CONDITIONAL_READY / NO_AAB88_EXECUTION / NO_PLAY_PUBLISH / NO_LIVE_DEPLOY / NO_REAL_PURCHASE / NO_PAID_AI / PRODUCTION_NO_GO / TASK-026 HOLD / TASK-028 HOLD.**
 
 위 조건부 승인 기록은 보존한다. 이후 실제 수행 결과와 현재 상태는 상단 **REVIEW** 표 및 [Alpha87 QA 결과](reports/RELEASE-004-ALPHA87-OFFLINE-QA-RESULT.md)를 따른다. 조건부 QA 전체 성공이나 앱88 출시 GO로 변경하지 않았다.
+
+## 2026-11-05 최신 검토 — 앱/네트워크 단계 분리
+
+- [Alpha87 QA REVIEW](reports/RELEASE-004-ALPHA87-QA-CHATGPT-REVIEW.md) 확인. `jarsigner -strict exit4` 자체 서명·체인 및 streaming 경고는 보존하고, 원본 AAB의 pinned byte/hash/upload cert·JarFile signed와 별개로 취급. 무경고/모든 reader 완전검증으로 PASS 표현 금지.
+- **기존 승인 범위 내** `RELEASE-004-ALPHA87-OFFLINE-QA.md`의 **마지막 APK 준비 단계** 우선: 신원 확인된 AAB에서 공개 bundletool로 신규 QA 인증서 APKS/범용 APK 만들고 `apksigner` 확인까지. **신규 AVD/ADB/기기 설치·앱 시작·오프라인 기능 시험은 여전히 STOP**. 이를 위해 AVD 첫부팅 인터넷 차단 gate를 임의로 완화하지 않는다.
+- 현재 차단 `NEW_AVD_FIRST_BOOT_EGRESS_BLOCK_NOT_PROVEN`은 신규 AVD 실행 전 확인 필요. 또는 사용자로부터 별도 '완전히 빈 게스트 첫 부팅만 허용, APK 설치 전 실효 차단'의 위험/범위 동의가 있어야 함. 호스트 전역 설정·다른 기기/AVD 건드리기 금지.
+- AAB88 서명0/1, Gradle probe0/1, B backup/restore 각0/1 미소진. 앱88/runner/server 코드 변경·Play/Render/실구매/AI/TASK-026/028 재개 금지. **정적 APK 산출물만 REVIEW로 제출·종료**.
