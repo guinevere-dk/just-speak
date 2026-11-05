@@ -2,7 +2,7 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-A-CLOSURE / REVIEW — 조건부 공개 Gradle 진단 사전검사 NO_GO, 진단 미실행** |
+| **현재 작업 / 상태** | **RELEASE-004-A-CLOSURE / REVIEW_ACCEPTED_AS_BLOCKED — 공개 진단 재시도 중단·Alpha87 독립 QA 별도 승인 대기** |
 | 지시서 | [RELEASE-004-A-CLOSURE](tasks/RELEASE-004-A-CLOSURE.md) |
 | 승인 범위 | 최신 사용자 메시지로 공개 Gradle 그래프 진단 최대1회 조건부 승인. 실제 독립 OS 격리 증명 및 모든 후속 실행 조건 통과가 선행 조건 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
@@ -21,7 +21,7 @@
 | 실제 실행 제한 | Gradle/configuration·실 Java Android 빌드·실 Firebase/서명키/DPAPI 접근·AAB·설치·Play/Render·운영 DB 모두0 |
 | 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
 | TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| ChatGPT 판정 | 기존 **CLOSURE REVIEW_ACCEPTED_AS_BLOCKED / AAB_READY=false** [검토](reports/RELEASE-004-A-CLOSURE-CHATGPT-REVIEW.md) 보존. 이번 조건부 진단 사전검사 보고는 **검토 대기**; Codex 최종 PASS 처리 없음 |
+| ChatGPT 판정 | **PREFLIGHT REVIEW_ACCEPTED_AS_BLOCKED / AAB_READY=false**. [최종 검토](reports/RELEASE-004-A-CLOSURE-PROBE-CHATGPT-REVIEW.md) — 독립 OS 격리 미입증, 동일 진단 반복 금지 |
 | Play·출시 | 기존11/04 관찰 보존: 계정 경고·Production 제한 해결 미확인. 이번 Play 조회0. 11/10 목표 조건부, **PRODUCTION_NO_GO** |
 
 REVIEW 제출 후 중단한다. 기존 앱88·runner·서버·키·Firebase·캐시와 실패/합성 증거를 보존한다. 최신 조건부 승인은 첫 격리 gate를 통과하지 못해 실행하지 않았다. PUBLIC_CLOSURE_PASS=false, AAB_READY=false이며 자동 다음 TASK는 없다.
@@ -34,3 +34,10 @@ REVIEW 제출 후 중단한다. 기존 앱88·runner·서버·키·Firebase·캐
 [RELEASE-004-A-CLOSURE 검토보고서](reports/RELEASE-004-A-CLOSURE-CHATGPT-REVIEW.md)에 의거해 정적 전수 공개 파일 집합 만들기를 반복하지 않음. 기존 runner의 Maven BOM/variant 검사는 실제 Gradle 선택 그래프를 표현하지 못하므로 다운로드 추가로 AAB_READY가 되지 않는다. 정확한 release runtime graph를 얻기 위한 **일회용 public-only Gradle 진단**을 단일 차기 조치로 권고하지만, Gradle configuration을 실행하므로 현 승인으로 실행 금지. 별도 OS/네트워크/파일 격리와 신뢰된 공개 plugin checksum/PGP 및 복사본만을 사용하는 명시 owner 승인이 필요. 해당 조건을 증명 못하면 STOP; NEXT_TASK 자동 발행 금지.
 
 원본 앱88·runner SHA 불변, AAB 서명0/1 미소진, 트랙 B/ TASK-026/028 HOLD, 개발자 계정 issue와 고지·운영 QA 출시 P0 미해결. PRODUCTION_NO_GO.
+
+## 2026-11-05 ChatGPT 최신 결론 — 이 섹션을 우선 적용
+
+- Gradle probe **0/1**, AAB 서명 **0/1** 미소진. 독립 public-only OS 격리 증거가 없으므로 같은 preflight 반복 금지. '격리 불가능' 단정도 금지.
+- 우선순위는 신규 CI·763개 archive 대량 다운로드가 아닌 **기존 Alpha87 signed AAB의 분리된 오프라인 기기 QA** 검토. 기존 아티팩트의 hash/서명 기록 대조 뒤 사용자 **별도 GO**가 있으면 사용자 자료가 없는 새 QA AVD/프로필에서 노트·녹음·재시작·복원을 검사. 이 승인 전 실제 설치·AVD/ADB 쓰기 금지. 87 검증은 최소88 서명·고지·구매·실AI E2E를 대신하지 않음.
+- Play 개발자 계정 이의 결과 및 개인정보 고지 P/E를 별도 해결. 서버 트랙 B는 독립 암호화 보관 위치/책임자/비용/writer fence·키 보관 미지정으로 HOLD. Task-026/028 HOLD. **새 TASK 자동 발행 금지**.
+- [검토보고서](reports/RELEASE-004-A-CLOSURE-PROBE-CHATGPT-REVIEW.md) / PRODUCTION_NO_GO.
