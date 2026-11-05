@@ -2,7 +2,7 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / REVIEW — APK_ARTIFACT_PREPARED / DEVICE_QA_BLOCKED** |
+| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-OFFLINE-QA / APK_PREP_REVIEW_ACCEPTED — FIRST_BOOT_OWNER_DECISION_REQUIRED** |
 | 최신 실행 지시서 | [RELEASE-004-ALPHA87-OFFLINE-QA](tasks/RELEASE-004-ALPHA87-OFFLINE-QA.md) |
 | 최신 승인 범위 | 지시서 마지막 **APK_PREP_ONLY_READY** 및 [단계 분리 검토](reports/RELEASE-004-ALPHA87-QA-CHATGPT-REVIEW.md), 최신 사용자 직접 지시. 새 QA 인증서로 APK 정적 준비만 수행, AVD/ADB/설치/앱 실행 금지 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
@@ -26,7 +26,7 @@
 | 실제 실행 제한 | Gradle/configuration·새 AAB·기존 서명키/DPAPI/Firebase·기기 설치·Play/Render 운영·운영 DB 모두0. Java는 공개 AAB 검사·새 QA 키/APK 준비와 검증만 실행 |
 | 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
 | TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| ChatGPT 판정 | 이전 **AAB 신원 확인 수용(서명 경고 보존)**. 이번 APK 준비 REVIEW는 **검토 대기**. Codex 최종 PASS 및 기기 QA PASS 처리 없음 |
+| ChatGPT 판정 | **APK_ARTIFACT_PREPARED_ACCEPTED / DEVICE_QA_BLOCKED**. [11/05 검토보고서](reports/RELEASE-004-ALPHA87-APK-PREP-CHATGPT-REVIEW.md), 신규 빈 AVD 초기부팅 제한 예외는 **사용자 별도 GO 이전 미승인** |
 | Play·출시 | 기존11/04 관찰 보존: 계정 경고·Production 제한 해결 미확인. 이번 Play 조회0. 11/10 목표 조건부, **PRODUCTION_NO_GO** |
 
 REVIEW 제출 후 중단한다. Alpha87 QA APK의 정적 준비·검증을 완료했고 기존 AVD 첫 부팅 네트워크 관문은 HOLD 유지다. 기존 앱88·runner·서버·원본 AAB·키·Firebase·캐시 및 새 QA APK/APKS/키/증거를 보존한다. 88 서명0/1·Gradle 진단0/1 미소진, PUBLIC_CLOSURE_PASS=false, AAB_READY=false이며 자동 다음 TASK는 없다.
@@ -71,3 +71,10 @@ REVIEW 제출 후 중단한다. Alpha87 QA APK의 정적 준비·검증을 완�
 ## 2026-11-05 APK 준비 실행 결과 — 현재 상태
 
 최신 한정 승인을 수행해 **APK_ARTIFACT_PREPARED / DEVICE_QA_BLOCKED / REVIEW**로 제출한다. 변환1회 exit0 및 독립 서명·manifest·ABI·Hermes 검증 완료. 집계 파서의 minSdk 필드명 오류는 성공한 원시 출력만 재해석해 수정했고, 변환·서명·apksigner·badging 재실행0이다. [상세 결과](reports/RELEASE-004-ALPHA87-APK-PREP-RESULT.md)를 따른다. AVD/ADB/설치·앱 실행0, HOLD·기존 승인 횟수 유지. 다음 TASK를 자동 발행하지 않는다.
+
+## 2026-11-05 최신 REVIEW — APK 산출물 수용, AVD 첫부팅 조건만 미결
+
+- [APK 준비 검토](reports/RELEASE-004-ALPHA87-APK-PREP-CHATGPT-REVIEW.md): 기존 검증 AAB에서 신규 QA-only 키로 APKS 1회/APK 추출 1회, apk v2/v3 sign/manifest/ARM64/Hermes 검증 PASS. APK SHA256 5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb. JAR strict exit4/streaming 경고는 보존. 결과 파서 오류는 원시 도구 결과 재해석으로만 수정.
+- **AVD 생성·첫부팅·ADB·설치·실기능 QA는 0회; DEVICE_QA_BLOCKED 유지.** 동일 산출물 재생성, Gradle/CI 또는 egress preflight 재시도 지시 금지.
+- 다음 결정은 **신규 빈 AVD 한 개에 개인 계정·사용자 파일·앱 설치 없이 첫 부팅 1회에 한해 일반 네트워크 노출 가능성을 수용하는지** 별도 사용자 승인. 승인해도 새 AVD/ADB 식별·기존 기기 분리 사전검사 필수, 첫 부팅 뒤 Alpha87 앱 설치·실행 **전에** 실효 네트워크 차단 검증 필수. 미입증이면 STOP. 이는 현재 승인된 행동이 아님.
+- Alpha87 미설치, Google 로그인·Render·AI·실결제 및 사용자 자료 접촉 금지. host-wide firewall/proxy/ACL/OS 권한 변경 금지. 88 AAB/Gradle probe 승인 각0/1, Track B HOLD, TASK-026/028 HOLD, PRODUCTION_NO_GO. 별도 GO 전 신규 TASK·AVD 부팅 금지.
