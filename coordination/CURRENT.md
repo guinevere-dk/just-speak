@@ -2,34 +2,36 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-P12-SIGNER-CHECK / REVIEW — CERTIFICATE_MISMATCH / INSTALL_NOT_RUN**. 승인된 저장 암호 파일로 실제 인증서 확인 완료 |
-| 최신 실행 지시서 | [RELEASE-004-ALPHA87-P12-SIGNER-CHECK](tasks/RELEASE-004-ALPHA87-P12-SIGNER-CHECK.md) — 최신 한정 후속. 기존 [Flip5 QA 지시](tasks/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA.md)의 다른 보존 관문 유지 |
-| 최신 승인 범위 | 최신 사용자 직접 지시로 **지정 P12에 대응하는 암호 파일1개 읽기·현재 사용자 DPAPI 해제**만 추가 허용. 비밀값 노출/복사·다른 비밀 탐색 금지 유지. 실제 P12 cert가 설치본과 불일치하면 개인키 사용/서명/설치 없이 STOP |
+| **현재 작업 / 상태** | **RELEASE-004-DOCUMENTS-SIGNING-KEY-AUDIT / OWNER_AUTHORIZED / LOCAL_EXECUTION_PENDING** — 사용자 승인 Documents 후보·대응 암호 감사 대기 |
+| 최신 실행 지시서 | [RELEASE-004-DOCUMENTS-SIGNING-KEY-AUDIT](tasks/RELEASE-004-DOCUMENTS-SIGNING-KEY-AUDIT.md). 직전 [P12 확인](tasks/RELEASE-004-ALPHA87-P12-SIGNER-CHECK.md)은 완료·이력 보존 |
+| 최신 승인 범위 | 사용자 직접 지시로 자신의 Windows Documents 안의 서명 관련 후보 메타데이터 1회 조사, just-speak 관련성이 입증된 후보와 정확히 대응하는 암호 파일의 제한적 읽기/CurrentUser DPAPI, 임시 데이터 개인키 서명·검증까지 허용. 다른 비밀 대량 열람·키 복사·앱/기기/Play 변경 금지 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
 | runner 구현 (불변) | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 공개 데이터 커밋 | `6af5c8dcb9319beba415cd2ba7951c9fdde3f41a` |
-| 결과보고서 | [지정 P12 확인 결과](reports/RELEASE-004-ALPHA87-P12-SIGNER-CHECK-RESULT.md). [직전 Flip5 서명 QA](reports/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA-RESULT.md)·Windows QA/FIRSTBOOT 기록 보존 |
+| 결과보고서 | **신규 감사 아직 미실행**. 직전 [P12 MAC/업로드 인증서 결과](reports/RELEASE-004-ALPHA87-P12-SIGNER-CHECK-RESULT.md), [Flip5 서명 QA](reports/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA-RESULT.md) 보존. 신규 예정: reports/RELEASE-004-DOCUMENTS-SIGNING-KEY-AUDIT-RESULT.md |
 | Alpha87 실제 AAB | 26,418,191bytes / SHA256 `dc252905989b66a9786ed4562168fe8feda5c69b6549203d7e492d8903643a63`; 전후 일치. 실제 manifest com.justspeak.app / 1.1.8(87) / minSdk24 / targetSdk36 / ARM64 |
 | Alpha87 서명 확인 | upload 인증서1개·승인 fingerprint 일치, JarFile signed1,544개·unsigned 경고0. `jarsigner -strict` exit4(자체 서명/체인 경고), streaming/속성/timestamp 경고 보존. 무경고 PASS 아님 |
 | 실제 검사 도구 | 기존 bundletool1.18.1/runtime13 JAR SHA 재대조. SDK36 aapt2 2.20-13193326·apksigner0.9 SHA 고정. build-apks universal **1회 exit0**, APK 검증 완료; JAR/SDK 다운로드·복사0 |
 | **QA APK 산출물** | **36,037,610bytes / SHA256 `5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb`**. APKS36,037,912bytes / `dffa688d4e4030faa73f49b5ccd8ff8817bebc663d1033b7ded491d39b223517` |
 | **새 QA 서명** | 신규 PKCS121개. cert SHA256 `928A9A6D7B5CAB5A2CE77B3662FFE8C2DC1FCB5F79F740D0A301AA5CEF985E80`, upload cert와 다름. apksigner1회 exit0 / signer1 / v2·v3 true |
 | APK 신원·내용 | com.justspeak.app / 1.1.8(87), minSdk24·targetSdk36, debuggable=false. ARM64 so17개·Hermes JS 모두 원본 AAB와 일치. 실제 설치/기능 호환성은 NOT_RUN |
-| **이번 중단 사유** | **CERTIFICATE_MISMATCH** — P12 MAC 검증 성공, 실제 cert `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`. Flip5 설치본 `CF31291854BE72B363C2CA93D7E164C37FFC797EF2CF5D7294E21AD8971D115B`와 불일치 |
+| **직전 P12 검증 결론** | **CERTIFICATE_MISMATCH** — 지정 P12의 MAC true, 실제 upload cert E7E31A…C4885E0와 Flip5 CF3129…971D115B 불일치. Play App Signing에서는 정상일 수 있으므로 배포 불가 단정 금지 |
 | 최초 부팅 예외 승인 / 수행 | 기본 시스템 외부 통신 가능성 수용을 최신 승인으로 적용. **최초 부팅0/1 미소진**; 예전 첫 부팅 전 네트워크 조건을 다시 부과한 중단이 아님 |
 | ADB / Flip5 실측 | **직전 작업 실측 보존**: SM-F731N / com.justspeak.app 1.1.5(84), cert CF3129…971D115B, apksigner·aapt2 exit0. 이번 P12 작업의 ADB/기기 조회·명령0 |
 | API/ABI 후보 | 현재 Emulator36.6.11, API36 공개 이미지의 ARM64 번역 선언 확인. 실제 ARM64/오디오 실행은 NOT_RUN; x64라는 이유로 호환 불가 판정하지 않음 |
-| **QA 실제 수행** | 최신 후속: 대응 암호 파일 읽기/CurrentUser DPAPI 해제/P12 읽기·Decode/MAC 검증 **각1회**, MAC=true, 고유 공개 cert SHA1개. **개인키 사용/import/export·서명·설치·앱 실행0**. 이전 입력창 이력 보존, 이번 재실행0 |
-| **다음 검토에 필요한 증거** | 지정 P12의 공개 upload cert 불일치가 실측으로 확정됨. 이 후보는 현재 설치본의 동일 signer 업데이트 GO가 아님. 다른 경로는 사용자/ChatGPT 검토 대상이며 Play 업로드·키 재설정·새 키·앱 삭제로 우회하지 않음 |
+| **이번 감사 실제 수행** | **0회 / Codex 로컬 실행 대기**. 직전 P12 암호 파일 DPAPI+MAC 확인 각1회 성공, 개인키 임시 서명·검증0. 신규 감사 보고서가 실측치로 갱신할 것 |
+| **다음 검토에 필요한 증거** | Documents의 관련 키 후보 감사 범위·인벤토리 분류, 업로드 P12 개인키의 임시 서명/공개키 검증, 다른 유관 후보와 설치본 signer 비교, 암호 매핑 증거(비밀 제외). 설치/배포는 승인하지 않음 |
 | 기존 Gradle/CLOSURE 기록 | [검토 완료된 과거 preflight](reports/RELEASE-004-A-CLOSURE-PROBE-PREFLIGHT-RESULT.md), [최종 검토](reports/RELEASE-004-A-CLOSURE-PROBE-CHATGPT-REVIEW.md), [CLOSURE 결과](reports/RELEASE-004-A-CLOSURE-RESULT.md), [BLOCKED manifest](reports/RELEASE-004-A-CLOSURE-PUBLIC-MANIFEST.json) 보존. 이번 재실행·재제출0 |
 | **AAB_READY / 승인** | **false / 기존 AAB 최대1회 승인 0/1 미소진**. 목록 정합성은 PUBLIC_CLOSURE_PASS 또는 서명 GO가 아님 |
 | 앱88 원본 (불변) | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2`, `com.justspeak.app`1.1.9(88), 개인정보 개정 P/E DRAFT/null |
 | 서버 후보 (불변) | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf`, LIVE 변경0 |
-| 실제 실행 제한 | 이번 Flip5 한정 기존 프로필 ADB 사용 및 **읽기 전용 기기 signer/키 공개 지문 비교** 허용. 정확히 일치한 개인키·설치본 versionCode·데이터 복구·오프라인 조건을 모두 검증한 경우에만 새로운 QA APK 별도 생성/서명·일반 in-place 업데이트/QA 조건부. 기존 사용자 DB·노트·녹음 삭제/복사·Play/Render 실서비스·앱88 빌드·Gradle 실행 금지 |
+| 실제 실행 제한 | **이번 작업은 Windows Documents 로컬 서명키/대응 암호 확인만.** ADB/AVD/Flip5 명령·설치/재서명·앱88 빌드·Play 업로드/트랙 변경·운영 접근0. 개인정보·키 본문·암호/alias·개인 절대경로/SID를 Git/채팅에 남기지 않음 |
 | 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
 | TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| ChatGPT 판정 | **저장 암호 파일 사용 후속 REVIEW 검토 대기**. P12 공개 cert/MAC 검증 완료·설치본과 불일치. 실제 개인키 사용 가능성 UNVERIFIED, 기능 QA/출시 PASS 아님. Codex 최종 PASS 처리0 |
+| ChatGPT 판정 | 업로드 키 인증서 및 P12 MAC은 확인됨. **개인키 실제 사용 가능성 미검증**, Flip5 설치본 같은 개인키의 로컬 존재 미확인. 신규 Documents 감사 승인으로 결과 대기. Play 앱 서명키가 Google 보유인지는 별도 확인 필요 |
 | Play·출시 | 기존11/04 관찰 보존: 계정 경고·Production 제한 해결 미확인. 이번 Play 조회0. 11/10 목표 조건부, **PRODUCTION_NO_GO** |
+
+## 보존 이력 — 2026-11-06 P12 확인 종료 (신규 감사 지시 이전)
 
 REVIEW 제출 후 중단한다. 최신 사용자 지시로 대응 저장 암호 파일을 메모리에서 사용해 P12의 실제 공개 인증서와 MAC을 확인했다. P12 cert E7E31A…C4885E0는 Flip5 CF3129…971D115B와 불일치하므로 개인키 사용·재서명·설치·앱 실행0에서 STOP했다. 비밀값 노출·기존 키/앱/자료 변경0, 모든 HOLD·미소진 승인 유지. 아래 이전 입력창 결과는 이력이며 현재 판정은 상단 표와 P12 보고서의 최신 후속 절을 따른다. 다음 TASK를 발행하지 않는다.
 
