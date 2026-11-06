@@ -2,25 +2,25 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-FLIP5-SIGNER-QA / OWNER_GO_CONDITIONAL / NOT_RUN** — 신규 Windows QA 계정 경로 보류, Flip5 설치본 동일 서명/데이터 보존 관문 우선 |
+| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-FLIP5-SIGNER-QA / REVIEW — SIGNER_MISMATCH_OR_KEY_UNAVAILABLE / UPDATE_NOT_RUN / DEVICE_QA_NOT_RUN** |
 | 최신 실행 지시서 | [RELEASE-004-ALPHA87-FLIP5-SIGNER-QA](tasks/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA.md) — **2026-11-06 최신 우선**. 과거 [Windows QA 지시](tasks/RELEASE-004-ALPHA87-OFFLINE-QA.md)는 보존/보류 |
 | 최신 승인 범위 | [**Flip5 동일 서명 데이터 보존 QA 승인**](reports/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA-AUTHORIZATION.md). 기존 Windows 사용자 세션에서 오직 Flip5 설치본 signer/버전과 Documents just-speak 서명키 후보를 안전하게 대조; 실제 설치본 cert=사용 가능 개인키 cert 일치 + 버전/데이터 보존/오프라인 관문 PASS 후에만 재서명 후보·in-place 업데이트/QA. 신규 QA 계정·AVD 생성 보류 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
 | runner 구현 (불변) | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 공개 데이터 커밋 | `6af5c8dcb9319beba415cd2ba7951c9fdde3f41a` |
-| 결과보고서 | 이전 [Windows QA REVIEW](reports/RELEASE-004-ALPHA87-WINDOWS-QA-RESULT.md)와 [FIRSTBOOT](reports/RELEASE-004-ALPHA87-FIRSTBOOT-QA-RESULT.md) 보존. **Flip5 새 QA 보고서는 미제출/실행0** |
+| 결과보고서 | [Flip5 서명 QA 결과](reports/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA-RESULT.md). 이전 [Windows QA](reports/RELEASE-004-ALPHA87-WINDOWS-QA-RESULT.md)·[FIRSTBOOT](reports/RELEASE-004-ALPHA87-FIRSTBOOT-QA-RESULT.md) 보존 |
 | Alpha87 실제 AAB | 26,418,191bytes / SHA256 `dc252905989b66a9786ed4562168fe8feda5c69b6549203d7e492d8903643a63`; 전후 일치. 실제 manifest com.justspeak.app / 1.1.8(87) / minSdk24 / targetSdk36 / ARM64 |
 | Alpha87 서명 확인 | upload 인증서1개·승인 fingerprint 일치, JarFile signed1,544개·unsigned 경고0. `jarsigner -strict` exit4(자체 서명/체인 경고), streaming/속성/timestamp 경고 보존. 무경고 PASS 아님 |
 | 실제 검사 도구 | 기존 bundletool1.18.1/runtime13 JAR SHA 재대조. SDK36 aapt2 2.20-13193326·apksigner0.9 SHA 고정. build-apks universal **1회 exit0**, APK 검증 완료; JAR/SDK 다운로드·복사0 |
 | **QA APK 산출물** | **36,037,610bytes / SHA256 `5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb`**. APKS36,037,912bytes / `dffa688d4e4030faa73f49b5ccd8ff8817bebc663d1033b7ded491d39b223517` |
 | **새 QA 서명** | 신규 PKCS121개. cert SHA256 `928A9A6D7B5CAB5A2CE77B3662FFE8C2DC1FCB5F79F740D0A301AA5CEF985E80`, upload cert와 다름. apksigner1회 exit0 / signer1 / v2·v3 true |
 | APK 신원·내용 | com.justspeak.app / 1.1.8(87), minSdk24·targetSdk36, debuggable=false. ARM64 so17개·Hermes JS 모두 원본 AAB와 일치. 실제 설치/기능 호환성은 NOT_RUN |
-| **이번 단일 중단 사유** | 이전 단계 **INTERACTIVE_USER_ACTION_NEEDED**는 Windows QA 계정용 중단 결과로 보존. 최신 사용자 지시에 따라 그 경로를 보류하고 Flip5 signer·키 일치 검증으로 전환함. **새 Flip5 작업 미실행** |
+| **이번 단일 중단 사유** | **SIGNER_MISMATCH_OR_KEY_UNAVAILABLE**. 실측 설치본 cert CF3129…971D115B와 프로젝트 debug FAC617…1033B9C·공개 upload E7E31A…C4885E0 불일치. PKCS12 후보는 공개 cert 미반환으로 미검증. 동일 개인키 사용 입증 실패, 관문2 STOP |
 | 최초 부팅 예외 승인 / 수행 | 기본 시스템 외부 통신 가능성 수용을 최신 승인으로 적용. **최초 부팅0/1 미소진**; 예전 첫 부팅 전 네트워크 조건을 다시 부과한 중단이 아님 |
-| ADB 사전검사 | platform-tools36.0.0 adb.exe6,641,760bytes / SHA256 `1e1c2280b90b3f01ad84cd8df4858b1b1995012814f3ca8893bcc3ba3848edec`. 공개 소스·정적 문자열 확인만, 기본 키 존재/본문 조회 및 ADB 실행0 |
+| ADB / Flip5 실측 | 기존 인증된 SM-F731N 1대에 serial 비공개 고정. 기존 서버 transport로 잠금/모델/package 읽기5회·base.apk RECV1회. 서버 시작/종료0·다른 기기 명령0. 설치본 com.justspeak.app **1.1.5(84)** / apksigner·aapt2 각각1회 exit0 |
 | API/ABI 후보 | 현재 Emulator36.6.11, API36 공개 이미지의 ARM64 번역 선언 확인. 실제 ARM64/오디오 실행은 NOT_RUN; x64라는 이유로 호환 불가 판정하지 않음 |
-| **QA 실제 수행** | 기존 QA 키1·APKS 변환1·APK 추출1 보존, 이번 재생성0. **Codex 계정 생성0·AVD 생성/부팅·ADB·설치·앱 실행0**, 기능 QA NOT_RUN·읽기0/10·다시 말하기0/1. 기존 계정/기기/보호 자료 조회0 |
-| **다음 검토에 필요한 증거** | 실제 Flip5 `com.justspeak.app` 설치본의 signer SHA-256/버전, Documents의 just-speak 후보 cert 및 개인키 사용 가능성, Android 업데이트 조건·데이터 복구 가능성, 오프라인 실효 상태. 불일치·개인정보 위험·키 입력 불가면 설치0 STOP |
+| **QA 실제 수행** | **설치본 signer 실측 완료**, 노트/DB/음성 조회0. 동일 signer 후보 생성·서명·설치·앱 실행0, 기능 QA NOT_RUN·읽기0/10·다시 말하기0/1. 기존 QA APK/APKS/키 재생성0, 신규 Windows 계정/AVD 생성0 |
+| **다음 검토에 필요한 증거** | 설치본 cert `CF31291854BE72B363C2CA93D7E164C37FFC797EF2CF5D7294E21AD8971D115B`와 정확히 일치하는 기존 개인키의 안전한 실제 사용 증거. 이후 데이터 복구/migration·오프라인 관문도 별도 필요. 공개 cert와 PrivateKeyEntry metadata만으로 설치 GO 불가 |
 | 기존 Gradle/CLOSURE 기록 | [검토 완료된 과거 preflight](reports/RELEASE-004-A-CLOSURE-PROBE-PREFLIGHT-RESULT.md), [최종 검토](reports/RELEASE-004-A-CLOSURE-PROBE-CHATGPT-REVIEW.md), [CLOSURE 결과](reports/RELEASE-004-A-CLOSURE-RESULT.md), [BLOCKED manifest](reports/RELEASE-004-A-CLOSURE-PUBLIC-MANIFEST.json) 보존. 이번 재실행·재제출0 |
 | **AAB_READY / 승인** | **false / 기존 AAB 최대1회 승인 0/1 미소진**. 목록 정합성은 PUBLIC_CLOSURE_PASS 또는 서명 GO가 아님 |
 | 앱88 원본 (불변) | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2`, `com.justspeak.app`1.1.9(88), 개인정보 개정 P/E DRAFT/null |
@@ -28,10 +28,10 @@
 | 실제 실행 제한 | 이번 Flip5 한정 기존 프로필 ADB 사용 및 **읽기 전용 기기 signer/키 공개 지문 비교** 허용. 정확히 일치한 개인키·설치본 versionCode·데이터 복구·오프라인 조건을 모두 검증한 경우에만 새로운 QA APK 별도 생성/서명·일반 in-place 업데이트/QA 조건부. 기존 사용자 DB·노트·녹음 삭제/복사·Play/Render 실서비스·앱88 빌드·Gradle 실행 금지 |
 | 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
 | TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| ChatGPT 판정 | **FLIP5_SAME_SIGNER_QA_OWNER_GO_CONDITIONAL / NOT_RUN**. 기존 Windows QA/ADB 차단 검토는 이력으로 보존. 실제 signer 일치·안전 업데이트·기능 PASS는 아직 입증되지 않음 |
+| ChatGPT 판정 | **Flip5 서명 QA REVIEW 검토 대기**. 실제 설치본 서명/버전은 확인, 동일 개인키·안전 업데이트·기능 PASS는 미입증. Codex 최종 PASS 처리0 |
 | Play·출시 | 기존11/04 관찰 보존: 계정 경고·Production 제한 해결 미확인. 이번 Play 조회0. 11/10 목표 조건부, **PRODUCTION_NO_GO** |
 
-REVIEW 제출 후 중단한다. 새 표준 Windows QA 계정 생성 권한은 이미 승인됐으나 사용자 직접 UAC·암호 설정 완료가 확인되지 않아 INTERACTIVE_USER_ACTION_NEEDED로 STOP했다. Codex 계정 생성0, 사용자 직접 생성 여부 미확인(재개 전 확인·중복 생성 금지). 최초 부팅0/1·88 서명0/1·Gradle 진단0/1 미소진. 기존 입력과 자료·기기를 보존하고 다음 TASK는 발행하지 않는다. 아래 이전 상태·승인 기록은 이력으로 보존하며 현재 판정은 상단 표와 Windows QA 결과보고서를 따른다.
+REVIEW 제출 후 중단한다. 최신 Flip5 한정 승인을 적용해 현재 설치본 1.1.5(84)의 실제 signer를 확인했다. 한정 공개 인증서 후보는 불일치, PKCS12 후보는 미검증으로 동일 개인키를 입증하지 못했으므로 서명·설치·앱 실행0에서 STOP했다. 기존 앱·사용자 데이터·키·기기를 보존한다. 신규 Windows 계정/AVD 경로는 보류, 최초 부팅0/1·88 서명0/1·Gradle 진단0/1 및 모든 HOLD 유지. 아래 이전 상태·승인 기록은 이력이며 현재 결과는 상단 표와 Flip5 보고서를 따른다. 다음 TASK를 발행하지 않는다.
 
 
 ## 보존 이력 — 2026-11-05 ChatGPT 검토 및 다음 의사결정
@@ -119,3 +119,7 @@ REVIEW 제출 후 중단한다. 새 표준 Windows QA 계정 생성 권한은 �
 사용자는 Windows 신규 계정/AVD 대신 연결된 Flip5를 직접 또는 Codex 제어로 사용하고, Documents에서 기존 인증서를 찾아 **실제 설치본과 같은 개인키로만 QA**를 진행하도록 지시했다. [최신 승인서](reports/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA-AUTHORIZATION.md)와 [실행 지시서](tasks/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA.md)가 이 좁은 범위에서 기존 Windows QA 지시보다 우선한다. 기존 Windows QA 보고의 계정 생성0/AVD0·최초 부팅0/1 미소진은 변경되지 않는다.
 
 Flip5 현재 설치본 서명/버전은 **아직 실측하지 않았다**. 과거 v24 debug signer 일치 기록은 단서이며 Play 업로드 cert로 Flip5 설치본을 대체할 수 있다고 가정하지 않는다. 앱 삭제/데이터 초기화·downgrade·다른 기기 접촉 금지. 실제 설치 전 키 매칭, Android 서명·버전 조건, 복구 가능한 데이터 보존, 오프라인 차단을 각자 증명한다. 위험 미해소면 설치0 REVIEW/STOP. App88 AAB 서명0/1, Gradle probe0/1, Track B backup/restore 각0/1, TASK-026/028 HOLD, AAB_READY=false, PRODUCTION_NO_GO 그대로.
+
+## 2026-11-06 Flip5 설치본 서명 실측 — 현재 결과
+
+[Flip5 결과보고서](reports/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA-RESULT.md)를 REVIEW로 제출한다. 실행 기준 원격 `1e02232bbd899d7a2fe25b05b6503c3c6232d980`. 현재 설치 base APK37,388,034bytes / SHA256 `303c11ae37c077aa0a6f08baf914dc07789d0e893e0cfc5bfda6a74c593302ab`, package com.justspeak.app 1.1.5(84), signer1·v2/v3 검증 통과. 실제 cert `CF31291854BE72B363C2CA93D7E164C37FFC797EF2CF5D7294E21AD8971D115B`. Documents 한정 debug/public upload cert 불일치; PKCS12는 무암호 공개 cert 미반환으로 미검증이며 모든 후보 개인키 사용 가능성은 미입증이다. 관문2 **SIGNER_MISMATCH_OR_KEY_UNAVAILABLE**에서 중단, 이후 데이터 복구/오프라인 관문 NOT_REACHED·서명/설치/앱 실행/기능 QA0. 로컬 공개 도구 경로 파서 오류2개를 수정해 이미 추출한 APK만 검증했고 기기 조회·추출/검증도구 재시도0. 키/원본/기존 앱·사용자 자료 변경0, 신규 계정/AVD/Play/Render/구매/AI0, 모든 HOLD 유지.
