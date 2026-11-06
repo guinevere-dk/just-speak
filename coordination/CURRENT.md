@@ -2,9 +2,9 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-P12-SIGNER-CHECK / REVIEW — SECURE_PASSWORD_INPUT_NEEDED / CERTIFICATE_UNVERIFIED / INSTALL_NOT_RUN** |
+| **현재 작업 / 상태** | **RELEASE-004-ALPHA87-P12-SIGNER-CHECK / REVIEW — CERTIFICATE_MISMATCH / INSTALL_NOT_RUN**. 승인된 저장 암호 파일로 실제 인증서 확인 완료 |
 | 최신 실행 지시서 | [RELEASE-004-ALPHA87-P12-SIGNER-CHECK](tasks/RELEASE-004-ALPHA87-P12-SIGNER-CHECK.md) — 최신 한정 후속. 기존 [Flip5 QA 지시](tasks/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA.md)의 다른 보존 관문 유지 |
-| 최신 승인 범위 | 사용자 지정 Documents의 just-speak Play 업로드 **PKCS12 단일 후보만** 안전한 로컬 암호 입력을 통한 공개 cert/개인키 사용 가능성 확인. 설치본 signer CF3129…와 정확히 비교; 불일치 시 업데이트 불가·STOP. 이전 [Flip5 동일 서명 데이터 보존 QA 승인](reports/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA-AUTHORIZATION.md)의 기존 앱/데이터 보존 관문 유지 |
+| 최신 승인 범위 | 최신 사용자 직접 지시로 **지정 P12에 대응하는 암호 파일1개 읽기·현재 사용자 DPAPI 해제**만 추가 허용. 비밀값 노출/복사·다른 비밀 탐색 금지 유지. 실제 P12 cert가 설치본과 불일치하면 개인키 사용/서명/설치 없이 STOP |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
 | runner 구현 (불변) | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 공개 데이터 커밋 | `6af5c8dcb9319beba415cd2ba7951c9fdde3f41a` |
@@ -15,12 +15,12 @@
 | **QA APK 산출물** | **36,037,610bytes / SHA256 `5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb`**. APKS36,037,912bytes / `dffa688d4e4030faa73f49b5ccd8ff8817bebc663d1033b7ded491d39b223517` |
 | **새 QA 서명** | 신규 PKCS121개. cert SHA256 `928A9A6D7B5CAB5A2CE77B3662FFE8C2DC1FCB5F79F740D0A301AA5CEF985E80`, upload cert와 다름. apksigner1회 exit0 / signer1 / v2·v3 true |
 | APK 신원·내용 | com.justspeak.app / 1.1.8(87), minSdk24·targetSdk36, debuggable=false. ARM64 so17개·Hermes JS 모두 원본 AAB와 일치. 실제 설치/기능 호환성은 NOT_RUN |
-| **이번 중단 사유** | **SECURE_PASSWORD_INPUT_NEEDED** — 독립 비에코 입력창1회가 제출 없이5분 대기 후 종료. **암호 제출0·P12 load0**, 공개 cert 미취득·비교 미검증. 실행기 metadata-only handle의 쓰기/삭제 차단 보장도 철회, 재개 전 보완 필요 |
+| **이번 중단 사유** | **CERTIFICATE_MISMATCH** — P12 MAC 검증 성공, 실제 cert `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`. Flip5 설치본 `CF31291854BE72B363C2CA93D7E164C37FFC797EF2CF5D7294E21AD8971D115B`와 불일치 |
 | 최초 부팅 예외 승인 / 수행 | 기본 시스템 외부 통신 가능성 수용을 최신 승인으로 적용. **최초 부팅0/1 미소진**; 예전 첫 부팅 전 네트워크 조건을 다시 부과한 중단이 아님 |
 | ADB / Flip5 실측 | **직전 작업 실측 보존**: SM-F731N / com.justspeak.app 1.1.5(84), cert CF3129…971D115B, apksigner·aapt2 exit0. 이번 P12 작업의 ADB/기기 조회·명령0 |
 | API/ABI 후보 | 현재 Emulator36.6.11, API36 공개 이미지의 ARM64 번역 선언 확인. 실제 ARM64/오디오 실행은 NOT_RUN; x64라는 이유로 호환 불가 판정하지 않음 |
-| **QA 실제 수행** | 지정 후보 정규 동일성 확인. 실행기 프로세스2회(표시 전 자체 오류1 + 입력 대기1), **실제 입력창1·암호 제출0·P12 load0·개인키 사용0**. 서명/설치/앱 실행/기능 QA0, 신규 계정/AVD 생성0 |
-| **다음 검토에 필요한 증거** | 사용자 직접 비기록·비에코 암호 제출 및 실행기 파일 공유 제한 보완·검토. 이후 지정 P12 cert를 설치본 전체 SHA와 비교. 현재 P12는 불일치 아닌 미검증; cert 일치 후에만 개인키 실제 사용·데이터/migration·오프라인 관문 진행 |
+| **QA 실제 수행** | 최신 후속: 대응 암호 파일 읽기/CurrentUser DPAPI 해제/P12 읽기·Decode/MAC 검증 **각1회**, MAC=true, 고유 공개 cert SHA1개. **개인키 사용/import/export·서명·설치·앱 실행0**. 이전 입력창 이력 보존, 이번 재실행0 |
+| **다음 검토에 필요한 증거** | 지정 P12의 공개 upload cert 불일치가 실측으로 확정됨. 이 후보는 현재 설치본의 동일 signer 업데이트 GO가 아님. 다른 경로는 사용자/ChatGPT 검토 대상이며 Play 업로드·키 재설정·새 키·앱 삭제로 우회하지 않음 |
 | 기존 Gradle/CLOSURE 기록 | [검토 완료된 과거 preflight](reports/RELEASE-004-A-CLOSURE-PROBE-PREFLIGHT-RESULT.md), [최종 검토](reports/RELEASE-004-A-CLOSURE-PROBE-CHATGPT-REVIEW.md), [CLOSURE 결과](reports/RELEASE-004-A-CLOSURE-RESULT.md), [BLOCKED manifest](reports/RELEASE-004-A-CLOSURE-PUBLIC-MANIFEST.json) 보존. 이번 재실행·재제출0 |
 | **AAB_READY / 승인** | **false / 기존 AAB 최대1회 승인 0/1 미소진**. 목록 정합성은 PUBLIC_CLOSURE_PASS 또는 서명 GO가 아님 |
 | 앱88 원본 (불변) | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2`, `com.justspeak.app`1.1.9(88), 개인정보 개정 P/E DRAFT/null |
@@ -28,10 +28,10 @@
 | 실제 실행 제한 | 이번 Flip5 한정 기존 프로필 ADB 사용 및 **읽기 전용 기기 signer/키 공개 지문 비교** 허용. 정확히 일치한 개인키·설치본 versionCode·데이터 복구·오프라인 조건을 모두 검증한 경우에만 새로운 QA APK 별도 생성/서명·일반 in-place 업데이트/QA 조건부. 기존 사용자 DB·노트·녹음 삭제/복사·Play/Render 실서비스·앱88 빌드·Gradle 실행 금지 |
 | 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
 | TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| ChatGPT 판정 | **지정 P12 확인 REVIEW 검토 대기**. 직전 Flip5 공개 cert 불일치 기록 보존. 이번 P12 일치/불일치·개인키 사용·QA PASS는 미입증, Codex 최종 PASS 처리0 |
+| ChatGPT 판정 | **저장 암호 파일 사용 후속 REVIEW 검토 대기**. P12 공개 cert/MAC 검증 완료·설치본과 불일치. 실제 개인키 사용 가능성 UNVERIFIED, 기능 QA/출시 PASS 아님. Codex 최종 PASS 처리0 |
 | Play·출시 | 기존11/04 관찰 보존: 계정 경고·Production 제한 해결 미확인. 이번 Play 조회0. 11/10 목표 조건부, **PRODUCTION_NO_GO** |
 
-REVIEW 제출 후 중단한다. 지정 P12의 실제 파일 동일성 확인 후 비에코 로컬 입력창1회를 표시했으나 제출 없이 종료됐다. P12 load0·공개 cert 미취득으로 일치/불일치 모두 미검증이다. 실행기 metadata-only handle의 쓰기/삭제 차단 보장은 철회했으며 재개 전 보완이 필요하다. 기존 키·앱·자료·기기를 보존하고 모든 HOLD·미소진 승인을 유지한다. 아래 기록은 이력이며 현재 상태는 상단 표와 P12 결과보고서를 따른다. 다음 TASK를 발행하지 않는다.
+REVIEW 제출 후 중단한다. 최신 사용자 지시로 대응 저장 암호 파일을 메모리에서 사용해 P12의 실제 공개 인증서와 MAC을 확인했다. P12 cert E7E31A…C4885E0는 Flip5 CF3129…971D115B와 불일치하므로 개인키 사용·재서명·설치·앱 실행0에서 STOP했다. 비밀값 노출·기존 키/앱/자료 변경0, 모든 HOLD·미소진 승인 유지. 아래 이전 입력창 결과는 이력이며 현재 판정은 상단 표와 P12 보고서의 최신 후속 절을 따른다. 다음 TASK를 발행하지 않는다.
 
 
 ## 보존 이력 — 2026-11-05 ChatGPT 검토 및 다음 의사결정
@@ -134,3 +134,7 @@ Flip5 현재 설치본 서명/버전은 **아직 실측하지 않았다**. 과�
 ## 2026-11-06 지정 P12 단일 확인 — 현재 결과
 
 [지정 P12 결과](reports/RELEASE-004-ALPHA87-P12-SIGNER-CHECK-RESULT.md)를 REVIEW로 제출한다. 실행 기준 원격 `2fd7e0df13ada4b7457ecd4951f37ace5911a217` ff-only/workspace 통과·보호 SHA 유지. 지정 파일의 정규 동일성·reparse 경계 없음 확인. 첫 helper는 Windows JDK fileKey 미반환을 자체 오류로 처리해 표시 전 중단(load0); 보완 후 실제 표시된 입력창1회는5분 제출 대기 뒤 종료(exit0, storeLoadAttempts0). **SECURE_PASSWORD_INPUT_NEEDED / CERTIFICATE_UNVERIFIED**. FILE_READ_ATTRIBUTES-only handle이 쓰기/삭제를 막는다는 초기 주장은 독립 검토에서 철회·정정 기록 보존. 추가 입력창/암호 재시도0, 새로운 P12 인증서·개인키 사용 증거 없음. 기존 설치본 signer는 직전 CF3129…971D115B 실측을 재사용하며 이번 기기/ADB/서명/설치/앱 실행/QA 모두0. 모든 HOLD·승인 미소진·기존 증거 유지.
+
+## 2026-11-06 최신 사용자 지시 후속 — 저장 암호 파일 인증 완료
+
+같은 보관 위치의 password 파일로 인증하라는 사용자 직접 지시를 지정 대응 파일1개와 CurrentUser DPAPI 해제에만 적용했다. [후속 결과](reports/RELEASE-004-ALPHA87-P12-SIGNER-CHECK-RESULT.md): 읽기·해제·P12 Decode·MAC 검증 각1회, **MAC=true / 고유 cert E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0 / 설치본 CF3129…971D115B와 MISMATCH**. P12는 더 이상 공개 cert 미검증 상태가 아니다. 개인키 사용/import/export0 및 사용 가능성 UNVERIFIED, 서명/설치/기기/앱 실행/QA0. 신규 helper는 FileAccess.Read + FileShare.Read로 입력을 처리했고 이전 metadata-only 보장 오류를 재사용하지 않았다. 비밀값 출력/복사·추가 후보 탐색·재시도0. 과거 입력창 시도의 당시 load0와 한계 기록은 보존하며 모든 HOLD/승인 횟수를 유지한다. REVIEW 제출 뒤 다음 TASK 없이 종료한다.

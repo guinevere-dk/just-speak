@@ -1,6 +1,42 @@
 # RELEASE-004 Alpha87 — 지정 PKCS12 단일 확인 결과
 
-2026-11-06 KST · **REVIEW / SECURE_PASSWORD_INPUT_NEEDED / CERTIFICATE_UNVERIFIED / INSTALL_NOT_RUN**
+2026-11-06 KST · **최신 결과: REVIEW / CERTIFICATE_MISMATCH / INSTALL_NOT_RUN**
+
+## 최신 후속 — 승인된 저장 암호 파일로 인증서 확인 완료
+
+사용자는 이전 중단 보고 뒤 **같은 보관 위치의 password 파일로 인증하라**고 직접 지시했다. 이를 **지정 P12에 대응하는 단일 암호 파일 읽기와 그 파일의 CurrentUser DPAPI 해제**에 한정해 적용했다. 다른 비밀 탐색·암호 출력·키 복사·DPAPI 광역 해제·설치/배포 권한으로 확대하지 않았다. 원격 `3b3524a49708dbbea83ba906d85b854f47685cb7`의 최신 여부와 clean 상태를 확인했고 `workspace:check`를 통과했다. 기존 안전 입력창 결과는 아래 이력으로 보존한다.
+
+**실제 P12의 공개 cert는 `E7E31AC2D7A1A7BE2B11A9BBC8B5528990408E41563C29881FF81B704C4885E0`다.** 직전 실측 Flip5 설치본 cert **`CF31291854BE72B363C2CA93D7E164C37FFC797EF2CF5D7294E21AD8971D115B`**와 **전체 SHA256 불일치**다. P12 암호/MAC 검증은 성공했으나 동일 signer가 아니므로 **개인키 사용·재서명·설치·앱 실행 없이 STOP**했다. 앞선 ‘P12 미검증’ 상태는 이 후속 실측으로 해소됐으며 ‘동일 signer 불일치’로 갱신한다.
+
+| 이번 후속의 실제 수행 | 결과 |
+|---|---|
+| 대응 암호 파일 | 지정 P12와 같은 just-speak 전용 영역의 대응 파일1개만. reparse 경계 없음, 기존 보호 형식과 크기 확인 |
+| 암호 파일 읽기 / DPAPI | **각1회**, CurrentUser·null entropy 해제 성공. 다른 암호/포맷 fallback·추측·재시도0 |
+| P12 읽기 / Decode / MAC 확인 | **각1회**, Decode 소비 길이 일치·Password integrity mode·**VerifyMac=true** |
+| 공개 인증서 | 고유 cert SHA1개, 위 E7E31A…C4885E0. 기존 별도 공개 upload cert와 실제 일치 |
+| Flip5 비교 | 직전 승인 실측1.1.5(84)·CF3129…971D115B 재사용, **MISMATCH**. 이번 기기 조회0 |
+| PKCS12 bag 관측 | 암호화 safe 복호화1, shrouded-key bag metadata1, unshrouded-key bag0 |
+| 개인키 | import/export/use0. 실제 개인키 사용 가능성은 **UNVERIFIED**, 인증서 성공과 구분 |
+| 실행 검증 | 기존 PowerShell7/.NET 런타임의 API·컴파일 확인 통과, 실제 프로세스 exit0·stderr0 |
+| 후속 데이터/QA | 데이터 복구/migration·오프라인 관문 미도달. 신규 후보 APK/서명/설치/앱 실행/기능 QA 모두0 |
+
+비밀값은 helper 내부에서만 처리했다. 알려진 PowerShell 보호 형식의 암호화 hex를 현재 사용자 DPAPI로 해제하고, 평문은 UTF-16LE `byte[]`/`char[]`로만 사용했다. 평문 string·CLI·환경변수·PTY/stdin·stdout·파일로 전달하지 않았다. [PowerShell 보호 형식](https://raw.githubusercontent.com/PowerShell/PowerShell/v7.4.6/src/System.Management.Automation/security/SecureStringHelper.cs) 저장소 MAC을 먼저 검증한 뒤 필요한 safe를 복호화하고 CertBag의 공개 인증서 SHA만 취득했다. [VerifyMac](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.pkcs.pkcs12info.verifymac)
+
+`SafeContents.Decrypt`는 컨테이너 전체를 복호화하므로 ‘모든 개인키 관련 바이트의 복호화가 절대 없었다’고 일반화하지 않는다. 이번에는 unshrouded bag0을 관측했고 shrouded private key의 복호화/import/export/서명 API를 호출하지 않았다. 소유한 평문/암호 배열은 finally에서 지웠지만 런타임 내부 복사본까지 완전 소거했다고 주장하지 않는다. [SafeContents 구현](https://raw.githubusercontent.com/dotnet/runtime/main/src/libraries/Common/src/System/Security/Cryptography/Pkcs/Pkcs12SafeContents.cs)
+
+이번 입력은 **FileAccess.Read + FileShare.Read**의 실제 데이터 읽기 핸들로 열어 처리 종료까지 유지했다. 이전 metadata-only handle의 부정확한 보호 보장을 재사용하지 않았고, 기존 파일/ACL을 바꾸지 않았다. 저장소 등록·인증서 체인 온라인 조회·원시 예외 출력0이다. 기존 입력창 재실행0, 사용자 새 암호 입력 요구0이며 기존 암호 파일을 사용했다.
+
+새 로컬 Git 제외 root `artifacts/release004-alpha87-p12-file-20261106`에 helper와 정제된 결과 **4파일 / 10,401bytes**를 보존했다. 기존 증거를 덮어쓰거나 삭제하지 않았다. 직전 동일 root 사용량0에서 증가한 논리 bytes이며 볼륨 여유 변화는 미측정이다. 키/암호 사본·비밀값 로그 생성0. `certificate-result.json` SHA256은 `b7db60683af31a6fc4885e5b36b08dd872dd56ba9eb6dc951f9c3bf1f955ea03`다.
+
+이 후보를 현재 Flip5 설치본과 같은 signer로 맞추기 위해 새 키 생성·키 재설정·앱 삭제/초기화·downgrade를 하지 않는다. Play가 설치본을 재서명했을 가능성과 실제 설치 출처는 별개이며, 이번 검사로 설치 출처를 확정하지 않는다. Play 업로드/트랙 변경도 실행하지 않는다. **서명·설치·개인키 사용0, 모든 HOLD·미소진 승인 유지.** 최신 문서2개의 상대 링크32개·diff·민감정보 패턴 검사와 독립 검토를 통과했다. 이 결과와 CURRENT만 일반 commit/push하고 원격 SHA 확인 후 REVIEW로 종료한다. 다음 TASK를 자동 발행하지 않는다.
+
+---
+
+## 보존 이력 — 앞선 대화형 입력 시도
+
+아래는 저장 암호 파일 사용에 대한 최신 사용자 지시 **이전**의 결과이며, 그 당시 P12 열기0 기록을 유지한다. 현재 인증서 판정은 위 후속 결과를 따른다.
+
+2026-11-06 KST · 당시 **REVIEW / SECURE_PASSWORD_INPUT_NEEDED / CERTIFICATE_UNVERIFIED / INSTALL_NOT_RUN**
 
 ## 결과
 
