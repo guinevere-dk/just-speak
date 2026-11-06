@@ -2,13 +2,13 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT / OWNER_AUTHORIZED / LOCAL_EXECUTION_PENDING** — Play 공개 인증서 2개 읽기 전용 확인 + 기존 P12 실제 서명 검증. 이전 Documents 전체 감사 실행 전 HOLD |
+| **현재 작업 / 상태** | **RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT / REVIEW / SIGNING_ROUTE_PREFLIGHT_INCOMPLETE** — P12 실제 서명·검증 PASS, Play 현재 두 인증서 미확인. Documents 전체 감사 HOLD |
 | 최신 실행 지시서 | [RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT](tasks/RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT.md). 직전 [Documents 전체 키 감사](tasks/RELEASE-004-DOCUMENTS-SIGNING-KEY-AUDIT.md)는 **미실행/보류**; P12 결과는 확정 이력 |
 | 최신 승인 범위 | 사용자 11/06 출시 우선순위 재조정: Play Console 해당 앱의 upload/app signing 공개 SHA256 **읽기 전용**과 기존 확인된 P12+대응 암호파일 1쌍의 임시 challenge 개인키 서명·검증만. Documents 전체/타 키 탐색 보류. Play 업로드·서명키 변경·기기 변경 금지 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
 | runner 구현 (불변) | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 공개 데이터 커밋 | `6af5c8dcb9319beba415cd2ba7951c9fdde3f41a` |
-| 결과보고서 | **신규 검증 미실행**. 예정 [Play 서명 경로 사전확인](reports/RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT-RESULT.md). 기존 [P12 MAC/인증서 결과](reports/RELEASE-004-ALPHA87-P12-SIGNER-CHECK-RESULT.md)·[Flip5 signer 결과](reports/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA-RESULT.md) 보존 |
+| 결과보고서 | [Play 서명 경로 사전확인 결과](reports/RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT-RESULT.md). P12 challenge 실제 서명1·정상검증1·변조거부1 성공. 기존 [P12 MAC/인증서 결과](reports/RELEASE-004-ALPHA87-P12-SIGNER-CHECK-RESULT.md)·[Flip5 signer 결과](reports/RELEASE-004-ALPHA87-FLIP5-SIGNER-QA-RESULT.md) 보존 |
 | Alpha87 실제 AAB | 26,418,191bytes / SHA256 `dc252905989b66a9786ed4562168fe8feda5c69b6549203d7e492d8903643a63`; 전후 일치. 실제 manifest com.justspeak.app / 1.1.8(87) / minSdk24 / targetSdk36 / ARM64 |
 | Alpha87 서명 확인 | upload 인증서1개·승인 fingerprint 일치, JarFile signed1,544개·unsigned 경고0. `jarsigner -strict` exit4(자체 서명/체인 경고), streaming/속성/timestamp 경고 보존. 무경고 PASS 아님 |
 | 실제 검사 도구 | 기존 bundletool1.18.1/runtime13 JAR SHA 재대조. SDK36 aapt2 2.20-13193326·apksigner0.9 SHA 고정. build-apks universal **1회 exit0**, APK 검증 완료; JAR/SDK 다운로드·복사0 |
@@ -17,10 +17,10 @@
 | APK 신원·내용 | com.justspeak.app / 1.1.8(87), minSdk24·targetSdk36, debuggable=false. ARM64 so17개·Hermes JS 모두 원본 AAB와 일치. 실제 설치/기능 호환성은 NOT_RUN |
 | **직전 P12 검증 결론** | **CERTIFICATE_MISMATCH** — 지정 P12의 MAC true, 실제 upload cert E7E31A…C4885E0와 Flip5 CF3129…971D115B 불일치. Play App Signing에서는 정상일 수 있으므로 배포 불가 단정 금지 |
 | 최초 부팅 예외 승인 / 수행 | 기본 시스템 외부 통신 가능성 수용을 최신 승인으로 적용. **최초 부팅0/1 미소진**; 예전 첫 부팅 전 네트워크 조건을 다시 부과한 중단이 아님 |
-| ADB / Flip5 실측 | **직전 작업 실측 보존**: SM-F731N / com.justspeak.app 1.1.5(84), cert CF3129…971D115B, apksigner·aapt2 exit0. 이번 P12 작업의 ADB/기기 조회·명령0 |
+| ADB / Flip5 실측 | **직전 작업 실측 보존**: SM-F731N / com.justspeak.app 1.1.5(84), cert CF3129…971D115B, apksigner·aapt2 exit0. 이번 preflight의 ADB/기기 조회·명령0 |
 | API/ABI 후보 | 현재 Emulator36.6.11, API36 공개 이미지의 ARM64 번역 선언 확인. 실제 ARM64/오디오 실행은 NOT_RUN; x64라는 이유로 호환 불가 판정하지 않음 |
-| **이번 Play signer preflight 실제 수행** | **0회 / Codex 실행 대기**. 과거 P12 DPAPI+MAC 성공, 개인키 사용0. Play Console 두 SHA 실측 미완료. Documents 전체 검색은 미실행 |
-| **다음 검토에 필요한 증거** | Play upload cert E7E31A… 및 Android16용 app signing cert CF3129… 일치 여부의 읽기 전용 확인 + 기존 P12 실제 개인키 서명/공개키 검증. 3개 독립 PASS 후에도 AAB88/출시 GO 아님 |
+| **이번 Play signer preflight 실제 수행** | **UPLOAD_PRIVATE_KEY_SIGN_VERIFY_PASS** — 지정 암호/DPAPI/P12/ephemeral 로드/난수/개인키 서명 각각1회, 정상검증·변조거부 각각1회 성공. Play 본문 읽기0·변경0. 대상 창 식별 불가 및 자동 승인 검토 거부 후 UI STOP |
+| **다음 검토에 필요한 증거** | **PLAY_UPLOAD_CERT_MATCH=UNKNOWN / PLAY_APP_SIGNER_MATCHES_FLIP5=UNKNOWN**. 전용 앱 탭을 안전하게 지정해 현재 두 SHA256·Android16 적용 키·회전 이력 확인 필요. P12 challenge 재실행 불필요 |
 | 기존 Gradle/CLOSURE 기록 | [검토 완료된 과거 preflight](reports/RELEASE-004-A-CLOSURE-PROBE-PREFLIGHT-RESULT.md), [최종 검토](reports/RELEASE-004-A-CLOSURE-PROBE-CHATGPT-REVIEW.md), [CLOSURE 결과](reports/RELEASE-004-A-CLOSURE-RESULT.md), [BLOCKED manifest](reports/RELEASE-004-A-CLOSURE-PUBLIC-MANIFEST.json) 보존. 이번 재실행·재제출0 |
 | **AAB_READY / 승인** | **false / 기존 AAB 최대1회 승인 0/1 미소진**. 목록 정합성은 PUBLIC_CLOSURE_PASS 또는 서명 GO가 아님 |
 | 앱88 원본 (불변) | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2`, `com.justspeak.app`1.1.9(88), 개인정보 개정 P/E DRAFT/null |
@@ -28,8 +28,16 @@
 | 실제 실행 제한 | Play 콘솔 대상 앱의 두 공개 signer 지문 읽기 및 기존 P12/정확한 암호파일 1쌍 임시 데이터 서명 검증만. Documents 전수 탐색·ADB/Flip5/AVD·AAB88/Gradle·Play 업로드/트랙/키 변경·운영 접근0. 비밀/alias/개인경로/SID 외부 게시 금지 |
 | 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
 | TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| ChatGPT 판정 | 현재 확인된 P12 인증서/MAC은 upload cert와 일치, **실제 private-key sign 아직 미검증**. Play App Signing 사용 시 upload와 Flip5 signer 다른 것은 정상일 수 있으나 **Play Console 실제 app signing SHA 미확인**. 다음은 2지문+1챌린지 검사 한 번; 미통과면 NO_GO 유지 |
-| Play·출시 | 기존11/04 관찰 보존: 계정 경고·Production 제한 해결 미확인. 이번 Play 조회0. 11/10 목표 조건부, **PRODUCTION_NO_GO** |
+| ChatGPT 판정 | **이번 결과 검토 대기**. Codex가 실제 private-key sign/verify 성공을 제출. Play 두 cert는 미확인으로 SIGNING_ROUTE_PREFLIGHT_PASS 선언 없음. AAB_READY=false / PRODUCTION_NO_GO 유지 |
+| Play·출시 | 기존11/04 관찰 보존: 계정 경고·Production 제한 해결 미확인. 이번 현재 Console 본문 조회0. **OWNER_READ_ONLY_CHECK_NEEDED / PLAY_UI_BLOCKED_SCOPED**, PRODUCTION_NO_GO |
+
+## 2026-11-06 Play 서명 경로 사전확인 — REVIEW
+
+협업 기준 `33e96997e264c58434acbcbf2597edf651942eb4`에서 지정 P12의 실제 개인키로 난수 challenge 1건을 RSA/SHA-256/PKCS#1 v1.5 서명했다. 동일 인증서 공개키 정상 검증과 변조 거부에 모두 성공했다. 비영속 키 로드1, 개인키 export·영구 등록·APK/AAB 서명0이다.
+
+현재 Play 전용 창을 식별하지 못했고, 사용자가 창을 열었다고 응답한 후의 브라우저 metadata 탐색은 자동 승인 검토가 다른 탭 탐색 위험을 이유로 거부했다. 우회하지 않고 UI 확인을 중단했다. Play upload/app signing 두 SHA·Android16 적용 키·회전 이력은 UNKNOWN이며 전체 preflight PASS가 아니다. 다음 단일 단계는 안전하게 지정된 전용 앱 탭의 공개 인증서 읽기 전용 확인이다. P12 성공 증거는 재사용한다.
+
+[결과보고서](reports/RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT-RESULT.md)와 CURRENT만 일반 push 후 원격 SHA 확인, REVIEW로 중단한다. Documents 전체 감사·트랙 B·TASK-026/028 HOLD, AAB88 서명0/1·Gradle 진단0/1 유지. 다음 TASK를 발행하지 않는다.
 
 ## 2026-11-06 출시 우선순위 재조정 — 최신 사용자 승인
 
