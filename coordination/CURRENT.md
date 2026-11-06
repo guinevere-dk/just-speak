@@ -1,14 +1,17 @@
-# 매일 오픽 — 협업 현재 상태 (2026-11-06 KST)
+# 매일 오픽 — 협업 현재 상태 (2026-11-07 KST)
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT / REVIEW / SIGNING_ROUTE_PREFLIGHT_PASS** — 지정 내장 Play 탭의 upload/app signer 각각 P12/Flip5와 일치, 기존 개인키 서명·검증 PASS. AAB/출시 GO 아님 |
-| 최신 실행 지시서 | [RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT](tasks/RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT.md). 직전 [Documents 전체 키 감사](tasks/RELEASE-004-DOCUMENTS-SIGNING-KEY-AUDIT.md)는 **미실행/보류**; P12 결과는 확정 이력 |
-| 최신 승인 범위 | 사용자 11/06 출시 우선순위 재조정: Play Console 해당 앱의 upload/app signing 공개 SHA256 **읽기 전용**과 기존 확인된 P12+대응 암호파일 1쌍의 임시 challenge 개인키 서명·검증만. Documents 전체/타 키 탐색 보류. Play 업로드·서명키 변경·기기 변경 금지 |
+| **현재 작업 / 상태** | **RELEASE-004-AAB88-UNBLOCK / REVIEW / PARTIAL** — 독립 공개 의존성 검사기 구현·64회귀 PASS. 실제 release graph·전체 입력/native 준비 미완료, AAB_READY=false |
+| 최신 실행 지시서 | 사용자 2026-11-07 **RELEASE-004-AAB88-UNBLOCK** 메시지. [이번 결과보고서](reports/RELEASE-004-AAB88-UNBLOCK-RESULT.md) 및 [기존 CLOSURE 검토](reports/RELEASE-004-A-CLOSURE-CHATGPT-REVIEW.md). 다음 TASK 자동 발행 없음 |
+| 최신 승인 범위 | 별도 브랜치의 독립 검사기·합성 회귀·기존 공개 입력 한정 검사. 실제 Gradle graph는 OS 격리/무결성/네트워크·파일 제한/900초·512MiB·1GiB가 입증될 때만 최대1회. 이번 입증 부족으로 실행0; Android 빌드·서명·키 재검증 금지 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
 | runner 구현 (불변) | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
+| 이번 독립 구현 | **codex/release004-aab88-unblock-20261107 @ 7eccf3ac5fd4b87c376062c680013f14806c4ac2**. frozen runner 원본0변경, 기존 파일0수정 |
+| 이번 검증 | **64 tests / 실패0 / skip0**, Python구문9파일 PASS. 실제 BOM0runtime/24constraints, 기존 npm2archive SRI·tar검증 PASS. canonical workspace PASS; 별도 checkout은 canonical경로 guard로 exit1 |
+| 실제 graph / AAB | **graph 미확보 / Gradle0/1 / AAB0/1**. 원래 P12 서명1회 결과 재사용, 추가 서명0 |
 | 공개 데이터 커밋 | `6af5c8dcb9319beba415cd2ba7951c9fdde3f41a` |
-| 결과보고서 | [Play 서명 경로 사전확인 결과 — 내장 탭 후속 실측](reports/RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT-RESULT.md). Play 두 SHA 확인 완료. P12 challenge 실제 서명1·정상검증1·변조거부1 성공 증거 재사용, 추가 비밀 접근·서명0. 이전 중단 이력 보존 |
+| 결과보고서 | [RELEASE-004-AAB88-UNBLOCK-RESULT](reports/RELEASE-004-AAB88-UNBLOCK-RESULT.md). 코드 [7eccf3ac5fd4b87c376062c680013f14806c4ac2](https://github.com/guinevere-dk/just-speak/commit/7eccf3ac5fd4b87c376062c680013f14806c4ac2), 독립 검사기·테스트10파일. 협업 브랜치는 보고서/CURRENT만 별도 커밋 |
 | Alpha87 실제 AAB | 26,418,191bytes / SHA256 `dc252905989b66a9786ed4562168fe8feda5c69b6549203d7e492d8903643a63`; 전후 일치. 실제 manifest com.justspeak.app / 1.1.8(87) / minSdk24 / targetSdk36 / ARM64 |
 | Alpha87 서명 확인 | upload 인증서1개·승인 fingerprint 일치, JarFile signed1,544개·unsigned 경고0. `jarsigner -strict` exit4(자체 서명/체인 경고), streaming/속성/timestamp 경고 보존. 무경고 PASS 아님 |
 | 실제 검사 도구 | 기존 bundletool1.18.1/runtime13 JAR SHA 재대조. SDK36 aapt2 2.20-13193326·apksigner0.9 SHA 고정. build-apks universal **1회 exit0**, APK 검증 완료; JAR/SDK 다운로드·복사0 |
@@ -19,19 +22,27 @@
 | 최초 부팅 예외 승인 / 수행 | 기본 시스템 외부 통신 가능성 수용을 최신 승인으로 적용. **최초 부팅0/1 미소진**; 예전 첫 부팅 전 네트워크 조건을 다시 부과한 중단이 아님 |
 | ADB / Flip5 실측 | **직전 작업 실측 보존**: SM-F731N / com.justspeak.app 1.1.5(84), cert CF3129…971D115B, apksigner·aapt2 exit0. 이번 preflight의 ADB/기기 조회·명령0 |
 | API/ABI 후보 | 현재 Emulator36.6.11, API36 공개 이미지의 ARM64 번역 선언 확인. 실제 ARM64/오디오 실행은 NOT_RUN; x64라는 이유로 호환 불가 판정하지 않음 |
-| **이번 Play signer preflight 실제 수행** | **세 독립 조건 PASS**. Play upload E7E31A…C4885E0 = P12, 현재 사용 중 app signer CF3129…971D115B = Flip5. 누적 개인키 서명1, 후속 재실행0. Play 업로드·트랙/키 변경·기기 명령0 |
-| **다음 검토에 필요한 증거** | 현재 활성 앱 서명 키1개 확인. Android16별 적용 문구·과거 회전 이력은 UI 미표시이며 설치 출처·실제 업데이트 성공 증명 아님. 다음은 별도 요청에서 고정 앱88의 남은 AAB 실행 관문 검토 |
+| **보존 Play signer preflight 결과** | **세 독립 조건 PASS**. Play upload E7E31A…C4885E0 = P12, 현재 사용 중 app signer CF3129…971D115B = Flip5. 누적 개인키 서명1, 후속 재실행0. Play 업로드·트랙/키 변경·기기 명령0 |
+| **다음 검토에 필요한 증거** | **최우선 1개: 통제가 입증된 공개 전용 일회용 Windows x64 OS 격리 실행 환경**. 실제 graph → 선택 입력/runner/native 검토 → 다음 단계 AAB 순서. 기존 Sandbox/WSL 실패 재검사 안 함 |
 | 기존 Gradle/CLOSURE 기록 | [검토 완료된 과거 preflight](reports/RELEASE-004-A-CLOSURE-PROBE-PREFLIGHT-RESULT.md), [최종 검토](reports/RELEASE-004-A-CLOSURE-PROBE-CHATGPT-REVIEW.md), [CLOSURE 결과](reports/RELEASE-004-A-CLOSURE-RESULT.md), [BLOCKED manifest](reports/RELEASE-004-A-CLOSURE-PUBLIC-MANIFEST.json) 보존. 이번 재실행·재제출0 |
 | **AAB_READY / 승인** | **false / 기존 AAB 최대1회 승인 0/1 미소진**. 목록 정합성은 PUBLIC_CLOSURE_PASS 또는 서명 GO가 아님 |
 | 앱88 원본 (불변) | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2`, `com.justspeak.app`1.1.9(88), 개인정보 개정 P/E DRAFT/null |
 | 서버 후보 (불변) | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf`, LIVE 변경0 |
-| 실제 실행 제한 | Play 콘솔 대상 앱의 두 공개 signer 지문 읽기 및 기존 P12/정확한 암호파일 1쌍 임시 데이터 서명 검증만. Documents 전수 탐색·ADB/Flip5/AVD·AAB88/Gradle·Play 업로드/트랙/키 변경·운영 접근0. 비밀/alias/개인경로/SID 외부 게시 금지 |
+| 실제 실행 제한 | 이번 Gradle·Android 빌드·AAB 서명·P12/암호/DPAPI·Firebase 본문·기기·Play·Render·운영 DB 접근/변경0. 공개 payload 다운로드·복사·추출0, 기존 자료 삭제0. 단순 정적 PASS로 READY 승격 금지 |
 | 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
 | TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| ChatGPT 판정 | **이번 후속 결과 검토 대기**. 세 조건 충족에 따른 SIGNING_ROUTE_PREFLIGHT_PASS 제출이며 Codex 최종 검토 PASS 아님. AAB_READY=false / PRODUCTION_NO_GO 유지 |
-| Play·출시 | 지정 내장 앱 서명 탭 읽기 확인 완료, Play App Signing 사용 중. 기존 계정 경고·Production 제한 해결은 이번 범위 밖으로 미확인. PRODUCTION_NO_GO |
+| ChatGPT 판정 | **REVIEW 대기 / PARTIAL 제출**. BOM/parent/variant/공개 archive 검사는 개선, 실제 graph·artifact closure/native·실행 runner 완결 미입증. Codex 최종 PASS 처리 없음 |
+| Play·출시 | 11/06 현재 활성 Play app signing=Flip5, upload=P12 및 개인키 검증 성공 증거 재사용. 이번 Console·키 재조회0. 계정 경고·Production/운영 조건 해소는 별도, PRODUCTION_NO_GO |
 
-## 2026-11-06 지정 내장 Play 탭 후속 — REVIEW
+## 2026-11-07 AAB88 차단 해소 — REVIEW / PARTIAL
+
+기존 BOM dependencyManagement를 설치 edge로 취급하고 모든 Gradle variant를 합치는 오류를 최소 공개 fixture로 재현했다. 별도 브랜치에 제한적 Maven/POM·variant/graph receipt·다중 공개 root 계획·npm archive 검사기와 회귀64개를 구현해 검증했다. 기존 실제 Firebase BOM은 runtime0/constraints24이며 RN/plugin archive2개의 lock SRI/identity/tar 안전 검사도 통과했다. 기존 파일을 추가 취득하거나 복사하지 않았다.
+
+동결 runner의 실행 schema·경로 계약을 자동 완화하거나 새 도구를 연결하지 않았다. 실제 release graph가 없어 전체 closure·AAB readiness는 여전히 false다. 0xC0000142의 원인 미확정, 이전 CMake 버전검사 수정, 이후 Gradle exit1을 서로 구분했다. 같은 격리 실패나 native 시험을 재실행하지 않았다.
+
+다음 최우선 선택은 공개 전용 일회용 Windows x64 VM과 외부 시간·수신량·저장량/네트워크·파일 제어의 실제 제공·구성이다. 환경과 입력이 입증된 뒤에만 기존 정확한 graph task1회 → 선택 artifact/runner/native 준비 → 별도 AAB 실행으로 진행한다. 이번 AAB·Gradle·키 재검증·기기·Play/Render·운영 접근0, 기존 승인0/1/HOLD 유지. 일반 push/원격 SHA 확인 후 중단한다.
+
+## 보존 이력 — 2026-11-06 지정 내장 Play 탭 후속 REVIEW
 
 사용자가 열어둔 화면은 Codex 내장 브라우저였으며 앞선 외부 Chrome 탐색은 대상 선택 오류였다. 정정 후 정확한 keymanagement URL의 기존 탭만 읽었다. 패키지 com.justspeak.app, 현재 앱 서명 키의 `사용 중` 표시, 두 공개 인증서 전체 SHA256을 직접 확인했다. Play upload=기존 P12 E7…E0, 현재 app signing=Flip5 CF…5B로 모두 일치한다.
 
