@@ -2,12 +2,12 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-06 / READY — OFFLINE INTEGRATION PREFLIGHT** |
-| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-06](tasks/RELEASE-004-HOSTED-GRAPH-06.md). Windows 절대 공개경로 결속·합성 실패 구문·독립 폐쇄 발행 연결만 오프라인 검증 |
+| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-06 / REVIEW — OFFLINE_E2E_VALIDATED (CANDIDATE ONLY)** |
+| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-06](tasks/RELEASE-004-HOSTED-GRAPH-06.md). root 결속·합성 중첩 오류·폐쇄 발행·manifest 검증 완료; 실제 runner 연결 없음 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | HG06 READY 기준 원격 `892e0c7d05fa3bea5443f76dce63ced82e2d0c4a`까지 ff-only 동기화 필요 |
+| 동기화 기준 SHA | HG06 READY `71b00088ce903cfe2ad2e7e3a03b3fd30c50a76f`까지 깨끗한 상태에서 ff-only 동기화 |
 | **최우선 차단** | **GRADLE_EXIT_1_BEFORE_PROBE / ROOT_CAUSE_UNKNOWN**. 이번은 timeout이 아닌 exit1, 특정 원인 미확정 |
-| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ 27daf125d47da571f301b4a2565a064d064e8ef2` (HG05 신규5파일; HG04 원본 불변) |
+| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ 6ea0505895b6beccb9942beb691ff47665ce2d2c` (신규7파일; 기존 HG05/HG04 불변) |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
 | 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
 | 실행 횟수 | **HG04 CI1/1 소진, Gradle1, probe0, 재시도0**. 과거 HG02 CI1/1 소진 유지 |
@@ -16,17 +16,25 @@
 | 수집 한계 | cache PARTIAL / 거부64건 CACHE_HASH_DIRECTORY. 최초 관측 UNVERIFIED; 전체 provenance·closure 미검증 |
 | 실제 오류 증거 | PROCESS_FINISHED exit1, 직접 자식 종료·reader 종료 확인. errorKinds/moduleIds 비어 있음. NODE_AUTOLINKING_FAILED는 추정 신호 |
 | 입력 보존 | 공개source344개 npm 전/Gradle 전/수집 후 예상hash일치. 진단 사본 두 guard 외 원본 불변 |
-| 검증 | **305실행 /304 PASS /실패0 /오류0 /SKIP1**. 기존265 보존+신규40. Python AST5·canonical workspace:check PASS |
-| 비용 / 저장 | HG05 CI/다운로드0; 신규 코드·테스트5파일 C등급 보존. 아래 HG04 비용·저장은 과거 실행 관측: billable$0, work1,995,718,320bytes |
+| 검증 | **346실행 /345 PASS /실패0 /오류0 /SKIP1**. 기존305+신규41, AST6·canonical workspace:check PASS. 실제 오류 정보획득률 NOT_TESTED |
+| 비용 / 저장 | HG06 CI/다운로드0. 신규 코드/시험/좁은 공개 fixture C등급 보존, 삭제0. 과거 HG04 비용은 당시 billable$0 관측 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB·서명·설치0 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | HG06 offline 안전 관측·발행 통합의 실제 정보이득을 확인한 후에만 별도 새 CI 승인 검토. 지금 새 CI·Gradle 금지 |
-| 결과보고서 | [HG05 RESULT](reports/RELEASE-004-HOSTED-GRAPH-05-RESULT.md) · [HG05 ChatGPT PASS](reports/RELEASE-004-HOSTED-GRAPH-05-CHATGPT-REVIEW.md). HG04 결과·증거 불변 |
-| ChatGPT 검토 | **HG05 PASS (OFFLINE ONLY)**. 새 HG06 READY. 과거 HG04 PASS는 승인된 CI1회·관측 보존 범위 |
+| 최소 후속 제안 | **NEW_CI_NOT_RECOMMENDED**. TASK-018 성공 근거 기반 최소88 빌드·QA 경로 재설계 검토 권장(실행 GO/자동 착수 아님) |
+| 결과보고서 | [HG06 RESULT](reports/RELEASE-004-HOSTED-GRAPH-06-RESULT.md). manifest8제어 SHA256 `c4c1b7713f5358f1fec29f7b7e0b2d27b237bbfff7998f66960d640bf3e4cb18` |
+| ChatGPT 검토 | **HG06 대기**. Codex는 REVIEW만 제출. 과거 HG05 PASS는 오프라인 범위, 실제 graph/출시 NO_GO |
+
+## 2026-11-07 HG06 오프라인 연결 후보 — REVIEW
+
+실제 Windows의 일반 파일3개를 frozen hash/줄 수에 결속하고 exact 절대경로만 공개 상대 위치로 변환했다. 대표 Windows 단일/중첩 module 오류 합성 bytes가 parser → 독립8키 validator → versioned JSON → 재검증을 통과했다. 모호성·다중 실패·미종료 reader/collector·hash/path/version 충돌은 고정 거부/UNKNOWN이다. 실제 링크 생성은 NOT_TESTED이며 lstat 모의 거부 정책과 구분한다. 모든 인식은 OBSERVED_SYNTAX_UNTRUSTED, graph 없는 control 상태는 OBSERVATION_ONLY_NO_GRAPH다.
+
+기존305+신규41의346건 중345PASS/1SKIP. HG05 작업 파일의 CRLF 차이는 원본을 건드리지 않고 Git blob 바이트 후보로 해소해 manifest 제어8개를 결속했다. 원시 HG04 로그가 없어 실제 원인과 정보획득률은 여전히 미확정이다. NEW_CI_NOT_RECOMMENDED로 판정하고, 진단기 반복 대신 TASK-018 근거 기반 최소88 빌드·QA 계획 재검토를 권장안으로 기록했다. 이번 CI/Gradle/다운로드/빌드/서명/기기/운영0, 삭제0, AAB_READY=false/PRODUCTION_NO_GO, AAB0/1·모든 HOLD 유지. 검토 대기로 중단하며 다음 TASK는 발행하지 않는다.
+
+## 보존 이력 — HG06 READY 발행 당시
 
 ## 2026-11-07 ChatGPT HG05 PASS / HG06 신규 READY
 
