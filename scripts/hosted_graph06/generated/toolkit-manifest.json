@@ -1,0 +1,48 @@
+{
+  "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "controls": [
+    {
+      "bytes": 77,
+      "path": "scripts/hosted_graph05/__init__.py",
+      "sha256": "1beb11988f31f916f6b6df16f262bbd2783386702f1d9de3c8a8d4180a7b994c"
+    },
+    {
+      "bytes": 500,
+      "path": "scripts/hosted_graph05/bindings.py",
+      "sha256": "8ca0ad252c6fcfd880f5f8205c4995a702f9feb84711227644d0b58a43e8d693"
+    },
+    {
+      "bytes": 7028,
+      "path": "scripts/hosted_graph05/first_failure.py",
+      "sha256": "ac4dd55efab9c96bd4f2c56e5ee6c9a700ae39628910e78b909064f234120236"
+    },
+    {
+      "bytes": 81,
+      "path": "scripts/hosted_graph06/__init__.py",
+      "sha256": "4cd9bf55f9c3e15d0310fb0096e1903ef4b80ff93fedd3484274bac3913d9ff8"
+    },
+    {
+      "bytes": 2952,
+      "path": "scripts/hosted_graph06/parser.py",
+      "sha256": "33e32d16786fbc84de8f6de32d8128b17260cd036173f1d94002b97aee06770c"
+    },
+    {
+      "bytes": 4614,
+      "path": "scripts/hosted_graph06/publisher.py",
+      "sha256": "cff330f6b003b0fca977680c94c500aea875bec400e80cd7a8cc244aa302a4bf"
+    },
+    {
+      "bytes": 2972,
+      "path": "scripts/hosted_graph06/root_binding.py",
+      "sha256": "ad1b63bf4993378e8a4dfe63c3ae6eafb88ce237d6ac5b0f1ba8920c5010a5cc"
+    },
+    {
+      "bytes": 1932,
+      "path": "scripts/hosted_graph06/toolkit.py",
+      "sha256": "196596ddb80225216387adb50f7325822c810b57a6f90db0740f512b227d413b"
+    }
+  ],
+  "outputPath": "hg06/first-failure-observation.json",
+  "schemaVersion": 1,
+  "task": "RELEASE-004-HOSTED-GRAPH-06"
+}
