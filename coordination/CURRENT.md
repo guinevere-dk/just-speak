@@ -2,10 +2,10 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-UNBLOCK-03 / REVIEW — BLOCKED_RELEASE_SELECTION** |
-| 최신 지시 | [UNBLOCK-03](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03.md). 공개 입력 일부 실제 결속·독립 검증/후보 구현 완료. 전체 public input 준비는 BLOCKED |
+| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-UNBLOCK-03 / PASS_PARTIAL — SELECTION-04 OWNER_DECISION_PENDING** |
+| 최신 지시 | **새 READY 없음**. [UNBLOCK-03 검토](reports/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-CHATGPT-REVIEW.md)는 공개 후보/중단까지만 PASS_PARTIAL. [SELECTION-04 제안](tasks/RELEASE-004-LOCAL-AAB88-SELECTION-04-DRAFT.md)은 **DRAFT / 실행 금지**, 새 Gradle/공식 repo 제한 통신은 사용자 승인 대기 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | READY `786c0b3c1eda9e175b34eb4af47ec0ca300544d8`까지 clean/ff-only 동기화 |
+| 동기화 기준 SHA | UNBLOCK-03 READY `786c0b3c1eda9e175b34eb4af47ec0ca300544d8` → 구현 `1c9ed47d0b8ab0d34562a1c242a12a4bfa677963` → REVIEW `5f22046b93916071a9d3b6a66d67666311154ebe` / ChatGPT 검토 반영. 새 READY 없음 |
 | **최우선 차단** | **SELECTION_UNVERIFIED** — 실제 release 선택 graph 미확보. 전체 공식 toolchain trust/inventory도 없어 bulk 취득 전 STOP |
 | 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ 1c9ed47d0b8ab0d34562a1c242a12a4bfa677963` (공개 preflight 후보7파일; frozen b48 원본 보존) |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
@@ -24,9 +24,15 @@
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 이번 승인 범위 | 2GiB수신/10GiB저장/90분/과금0 유지. 실제 payload4,454,212bytes만 배치. 전체 예산/도구 trust 미확정으로763 archive·도구 일괄 취득0 |
+| 완료된 승인 범위 | UNBLOCK-03에서 2GiB 수신/10GiB 저장/90분/과금0 범위 안에 공개 payload 4,454,212bytes 검증 배치. 이 권한은 **새 Gradle 실행/네트워크 완화에 재사용 불가** |
 | 결과보고서 | [UNBLOCK-03 RESULT](reports/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-RESULT.md) · [공개 EVIDENCE](reports/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-EVIDENCE.json) |
-| ChatGPT 검토 | **대기**. Codex REVIEW만 제출. reviewed 실행 manifest 발행0, AAB_READY=false / PRODUCTION_NO_GO |
+| ChatGPT 검토 | **PASS_PARTIAL — 공개 입력4개/후보 검증기/정확한 안전 중단만 인정**, 전체 Release graph/toolchain/manifest NO_GO. 신규 Gradle resolution은 명시적 owner GO 전 금지 |
+
+## 2026-11-07 ChatGPT UNBLOCK-03 검토 / SELECTION-04 승인 대기
+
+[ChatGPT 검토](reports/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-CHATGPT-REVIEW.md): `1c9ed47d0b8ab0d34562a1c242a12a4bfa677963`의 제한된 공개 preflight 구현과 실제4파일 SHA/SRI·BOM/variant 분리·91개 보고 시험을 **PASS_PARTIAL**로 인정한다. 전체 Node874위치/763 archive, 공식 toolchain trust, 실제 `internalPlayReleaseRuntimeClasspath` 선택 graph는 미완결. frozen runner와 통합된 실행 manifest0, AAB_READY=false/PRODUCTION_NO_GO·AAB 승인0/1·모든 HOLD 유지.
+
+실제 선택을 얻기 위해서는 더 많은 정적 작업이 아니라 통제된 Gradle release resolution 증거가 필요하다. [SELECTION-04 DRAFT](tasks/RELEASE-004-LOCAL-AAB88-SELECTION-04-DRAFT.md)는 **새 Gradle 최대1회와 공식 repo allowlist 통신 허용**이라는 기존 금지보다 넓은 권한을 요구한다. **사용자 신규 명시 승인 전 READY 발행/Gradle/CI/다운로드/서명/배포 실행 금지.**
 
 ## 2026-11-07 UNBLOCK-03 공개 단계 결과 — REVIEW
 
