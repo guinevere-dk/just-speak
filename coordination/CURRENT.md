@@ -2,12 +2,12 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-05 / READY — 오프라인 실패 문맥 분류만** |
-| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-05](tasks/RELEASE-004-HOSTED-GRAPH-05.md). HG04 exit1 원인 후보 정적 검토·안전한 실패 구간 분류기, CI/Gradle 실행 금지 |
+| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-05 / REVIEW — OFFLINE IMPLEMENTED** |
+| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-05](tasks/RELEASE-004-HOSTED-GRAPH-05.md). 정적 후보 감사·안전한 실패 문맥 분류기 구현/시험 완료, 검토 대기 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | HG05 READY 기준 `acd70a0aba83af50a2f62bc4729af0c915447e4d` (HG04 REVIEW), 깨끗한 상태에서 ff-only 동기화 |
+| 동기화 기준 SHA | HG05 READY 원격 `7d7096e7828e35a22e01dc1518d9fe3985cd3cb6`까지 깨끗한 상태에서 ff-only 동기화 |
 | **최우선 차단** | **GRADLE_EXIT_1_BEFORE_PROBE / ROOT_CAUSE_UNKNOWN**. 이번은 timeout이 아닌 exit1, 특정 원인 미확정 |
-| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ 94e26d74feed564af4deb63dc3bfb15c4f6c3eff` |
+| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ 27daf125d47da571f301b4a2565a064d064e8ef2` (HG05 신규5파일; HG04 원본 불변) |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
 | 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
 | 실행 횟수 | **HG04 CI1/1 소진, Gradle1, probe0, 재시도0**. 과거 HG02 CI1/1 소진 유지 |
@@ -16,17 +16,25 @@
 | 수집 한계 | cache PARTIAL / 거부64건 CACHE_HASH_DIRECTORY. 최초 관측 UNVERIFIED; 전체 provenance·closure 미검증 |
 | 실제 오류 증거 | PROCESS_FINISHED exit1, 직접 자식 종료·reader 종료 확인. errorKinds/moduleIds 비어 있음. NODE_AUTOLINKING_FAILED는 추정 신호 |
 | 입력 보존 | 공개source344개 npm 전/Gradle 전/수집 후 예상hash일치. 진단 사본 두 guard 외 원본 불변 |
-| 검증 | **265실행 /264 PASS /실패0 /오류0 /SKIP1**(실제hardlink 권한 제한). Python AST12·PowerShell11블록·canonical workspace:check PASS |
-| 비용 / 저장 | 실행 후 billable **$0**, 포함compute $0.31/$12, 예산$0 Usage blocked. CI work1,995,718,320bytes; network UNKNOWN |
+| 검증 | **305실행 /304 PASS /실패0 /오류0 /SKIP1**. 기존265 보존+신규40. Python AST5·canonical workspace:check PASS |
+| 비용 / 저장 | HG05 CI/다운로드0; 신규 코드·테스트5파일 C등급 보존. 아래 HG04 비용·저장은 과거 실행 관측: billable$0, work1,995,718,320bytes |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB·서명·설치0 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | HG05 정적 가설 감사·고정 schema first-failure 안전 분류기 오프라인 구현. **새 CI 승인 없음** |
-| 결과보고서 | [HG04 RESULT](reports/RELEASE-004-HOSTED-GRAPH-04-RESULT.md) / [실제 증거 요약](reports/RELEASE-004-HOSTED-GRAPH-04-EVIDENCE/summary.json) / [테스트](reports/RELEASE-004-HOSTED-GRAPH-04-EVIDENCE/offline-tests.json) |
-| ChatGPT 검토 | **HG04 PASS (CI1회 제한 준수·관측 범위만)** [검토](reports/RELEASE-004-HOSTED-GRAPH-04-CHATGPT-REVIEW.md) / **HG05 READY**. 실제 graph·출시는 계속 BLOCKED |
+| 최소 후속 제안 | 새 closed schema/manifest와 trusted 공개 위치 결속 검토 후 별도 새 CI 승인 필요. 이번 새 CI/Gradle0회; 자동 착수 금지 |
+| 결과보고서 | [HG05 RESULT](reports/RELEASE-004-HOSTED-GRAPH-05-RESULT.md). HG04 결과·증거 불변 |
+| ChatGPT 검토 | **HG05 대기**. Codex는 REVIEW만 제출. 과거 HG04 PASS는 승인된 CI1회·관측 보존 범위 |
+
+## 2026-11-07 HG05 오프라인 실패 문맥 관측 — REVIEW
+
+고정8키의 순수 bytes 분류기·독립 validator와 frozen 공개3script의 hash/줄 범위를 구현했다. 여러 실패·중첩 cause·임의 경로/줄·잘린/비정상/과대 입력은 UNKNOWN으로 축소하고, 인식된 문법도 OBSERVED_SYNTAX_UNTRUSTED로 남긴다. 실제 HG04 원문을 확보하지 않았으므로 root cause·실패 module·graph를 소급 확정하지 않는다. Node/settings/plugin bootstrap·lock·환경 후보를 근거/반증/미확정으로 구분했다.
+
+기존265와 신규40 합계305개 중304PASS/실패0/SKIP1이다. cache64건 거부의 코드 조건은 합성 검증했으나 실제 거부 경로는 UNKNOWN이다. 신규 CI/Gradle/다운로드/빌드/서명/기기/운영 접근0. AAB_READY=false, PRODUCTION_NO_GO, AAB0/1 및 Track B·TASK-026/028 HOLD 유지. 일반 push·원격SHA 확인 후 다음TASK 없이 중단한다.
+
+## 보존 이력 — HG05 지시 발행 당시
 
 ## 2026-11-07 ChatGPT HG04 검토 / HG05 신규 READY
 
