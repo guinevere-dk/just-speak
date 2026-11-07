@@ -2,11 +2,11 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **SELECTION-04 / ChatGPT PASS (안전 중단만), RELEASE BLOCKED — QA-STANDALONE-05 DRAFT / OWNER_DECISION_PENDING** |
-| 최신 지시 | 신규 READY 없음. [SELECTION-04 ChatGPT 검토](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-CHATGPT-REVIEW.md) PASS(중단 한정). [QA-STANDALONE-05 DRAFT](tasks/RELEASE-004-QA-STANDALONE-05-DRAFT.md)는 사용자 신규 승인 전 실행 금지 |
+| **현재 작업 / 상태** | **RELEASE-004-QA-STANDALONE-05 / READY — OWNER_APPROVED, QA Debug APK 최대 1회** |
+| 최신 지시 | [QA-STANDALONE-05 READY](tasks/RELEASE-004-QA-STANDALONE-05.md) — 사용자 2026-11-07 승인. 기존 공유 Windows 개발 호스트에서 별도 QA 패키지/JS 포함 Debug APK 빌드 최대1회; 기기·Play 접근0 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | SELECTION-04 READY `e59a48dad6f0a8615f7d4db85645650f0da38e37` → REVIEW `c16af30e6b41f350c242ec1df7d58b3ef0d72d34`; ChatGPT 안전 중단 PASS, 다음은 승인 대기 DRAFT |
-| **최우선 차단** | **RELEASE_GRAPH_NOT_CAPTURED / QA_BUILD_NEW_PERMISSION_REQUIRED** — 별도 OS guest 사전 조건 미입증. 공유 Windows 호스트의 정상 QA 빌드는 새 위험 승인 필요 |
+| 동기화 기준 SHA | SELECTION-04 REVIEW `c16af30e6b41f350c242ec1df7d58b3ef0d72d34` → ChatGPT 검토/DRAFT `1c98ed7f5684ae7fb69abb9742bb252e9704a515`; 이번 READY부터 ff-only 동기화 |
+| **최우선 차단** | **RELEASE_GRAPH_NOT_CAPTURED** — 기존 Play release 의존성 선택·AAB 관문은 여전히 BLOCKED. QA Debug 전용 Windows host 1회 빌드만 별도 승인 |
 | 구현 브랜치 / SHA | 신규 코드 변경0. 이전 공개 후보 `1c9ed47d0b8ab0d34562a1c242a12a4bfa677963`·frozen b48 보존 |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
 | 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
@@ -24,10 +24,16 @@
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 현재 신규 승인 범위 | 기존 SELECTION-04 graph **0/1 미소진**, 기존 signed AAB **0/1 미소진**. QA-STANDALONE-05의 공유 Windows 호스트 Gradle·공식 공개 다운로드·별도 QA APK 1회는 **미승인 DRAFT** |
-| 최소 재개 조건 | (A) 기존 SELECTION-04 graph 실행은 guest/mount/egress/hard quota 증명 필요. (B) 별도 QA Debug APK는 공유 호스트 Gradle plugin의 파일 접근을 OS 차원에서 차단하지 못한다는 위험을 고지하고 **사용자 명시 승인 후 새 READY 발행** 필요 |
-| 결과보고서 | [SELECTION-04 RESULT](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-RESULT.md) · [ChatGPT 검토](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-CHATGPT-REVIEW.md) · [QA-05 DRAFT](tasks/RELEASE-004-QA-STANDALONE-05-DRAFT.md) |
-| ChatGPT 검토 | **PASS(안전한 사전 STOP 한정)**. 실행 graph는 여전히 UNKNOWN·Release selection BLOCKED. 일반 호스트 QA APK 신규 제안은 승인 대기, Gradle·다운로드·빌드·서명 0 |
+| 현재 신규 승인 범위 | **QA-STANDALONE-05 READY:** 공유 Windows 개발 호스트에서 공식 공개 의존성·JS/Hermes 포함 별도 Debug APK Gradle 최대 **0/1 사용**. 30분/다운로드2GiB/신규 저장10GiB는 관측·중단 목표(하드 quota 아님), 추가 과금0. 기존 graph0/1·signed AAB0/1 그대로 미소진 |
+| 최소 재개 조건 | QA-STANDALONE-05는 clean/ff-only·앱88/source checksum·신뢰된 정상 개발 toolchain/공식 다운로드 목적지·예상 비용·남은 저장·단일 QA task 확인 후 진행. 비밀값 요구·예산 불명확·다른 build task 혼합 시 STOP; 기존 SELECTION-04 release graph 실행은 별도 guest/mount/egress/hard quota 조건 유지 |
+| 결과보고서 | [SELECTION-04 RESULT](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-RESULT.md) · [ChatGPT 검토](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-CHATGPT-REVIEW.md) · [QA-STANDALONE-05 READY](tasks/RELEASE-004-QA-STANDALONE-05.md) |
+| ChatGPT 검토 | SELECTION-04 **PASS(안전한 사전 STOP 한정)**; 실제 graph UNKNOWN. 신규 QA-STANDALONE-05는 **READY**이며 Codex REVIEW 대기. 현재 신규 Gradle/다운로드/빌드/서명 0 |
+
+## 2026-11-07 QA-STANDALONE-05 사용자 승인 / READY
+
+사용자는 2026-11-07 [QA-STANDALONE-05 DRAFT](tasks/RELEASE-004-QA-STANDALONE-05-DRAFT.md)에 기재된 **공유 Windows 개발 호스트의 Gradle plugin 잔여 파일 접근 위험**과 별도 QA package/debug key/공식 공개 의존성 다운로드·JS 포함 독립 APK **빌드 최대 1회**를 명시 승인했다. 신규 [QA-STANDALONE-05 READY](tasks/RELEASE-004-QA-STANDALONE-05.md)만 Codex가 실행한다. 준비 완료 전에도 Gradle 호출0이어야 하며, 호출 실패 시 재시도 없이 REPORT REVIEW로 종료한다. 30분/2GiB 수신/10GiB 저장은 환경에서 강제 quota가 아닌 관측·중단 목표, 추가 유료 비용0.
+
+승인 대상은 실기기 설치·업데이트, production Play AAB, release graph 실행, 운영 Firebase·비밀키, Play/Render/DB/유료 AI/결제를 포함하지 않는다. 기존 **SELECTION-04 graph0/1** 및 **정식 AAB build+sign0/1** 미소진 유지, `AAB_READY=false / PRODUCTION_NO_GO`, TASK-026/028와 Track B HOLD. APK가 나와도 앱 핵심 로그인/AI/구매 기능과 기존 설치본 업데이트는 별도 QA로 남는다.
 
 ## 2026-11-07 ChatGPT SELECTION-04 검토 / QA-STANDALONE-05 승인 대기
 
