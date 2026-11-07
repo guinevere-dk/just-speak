@@ -1,0 +1,2759 @@
+{
+  "files": [
+    {
+      "afterCollectionSha256": "e6e37e77f980f0120ad565c023cc5c8bdca9620d676e9d04788a4dba6d9a7092",
+      "beforeGradleSha256": "e6e37e77f980f0120ad565c023cc5c8bdca9620d676e9d04788a4dba6d9a7092",
+      "beforeNpmSha256": "e6e37e77f980f0120ad565c023cc5c8bdca9620d676e9d04788a4dba6d9a7092",
+      "expectedDiagnosticSha256": "e6e37e77f980f0120ad565c023cc5c8bdca9620d676e9d04788a4dba6d9a7092",
+      "inputSha256": "e6e37e77f980f0120ad565c023cc5c8bdca9620d676e9d04788a4dba6d9a7092",
+      "path": "App.tsx"
+    },
+    {
+      "afterCollectionSha256": "365d6d61a45dc6dd47441253f0366cc17ed02fc046b1a2cf1df366e2397c3300",
+      "beforeGradleSha256": "365d6d61a45dc6dd47441253f0366cc17ed02fc046b1a2cf1df366e2397c3300",
+      "beforeNpmSha256": "365d6d61a45dc6dd47441253f0366cc17ed02fc046b1a2cf1df366e2397c3300",
+      "expectedDiagnosticSha256": "365d6d61a45dc6dd47441253f0366cc17ed02fc046b1a2cf1df366e2397c3300",
+      "inputSha256": "365d6d61a45dc6dd47441253f0366cc17ed02fc046b1a2cf1df366e2397c3300",
+      "path": "AppMain.tsx"
+    },
+    {
+      "afterCollectionSha256": "3d361d6cd3b442d8da5a0a81a42d95f2f753b1a77a5424fd38f138f4f031bd54",
+      "beforeGradleSha256": "3d361d6cd3b442d8da5a0a81a42d95f2f753b1a77a5424fd38f138f4f031bd54",
+      "beforeNpmSha256": "3d361d6cd3b442d8da5a0a81a42d95f2f753b1a77a5424fd38f138f4f031bd54",
+      "expectedDiagnosticSha256": "3d361d6cd3b442d8da5a0a81a42d95f2f753b1a77a5424fd38f138f4f031bd54",
+      "inputSha256": "3d361d6cd3b442d8da5a0a81a42d95f2f753b1a77a5424fd38f138f4f031bd54",
+      "path": "android/app/build.gradle"
+    },
+    {
+      "afterCollectionSha256": "8884adb0f3085a73561cdd43a636f6981df6910fb537dcb9e1700f8008871ca4",
+      "beforeGradleSha256": "8884adb0f3085a73561cdd43a636f6981df6910fb537dcb9e1700f8008871ca4",
+      "beforeNpmSha256": "8884adb0f3085a73561cdd43a636f6981df6910fb537dcb9e1700f8008871ca4",
+      "expectedDiagnosticSha256": "8884adb0f3085a73561cdd43a636f6981df6910fb537dcb9e1700f8008871ca4",
+      "inputSha256": "8884adb0f3085a73561cdd43a636f6981df6910fb537dcb9e1700f8008871ca4",
+      "path": "android/app/dksoft-signing.gradle"
+    },
+    {
+      "afterCollectionSha256": "0f9239f741255ecadfdcd632547aa102248ba93745326a9d659d31d31d43610a",
+      "beforeGradleSha256": "0f9239f741255ecadfdcd632547aa102248ba93745326a9d659d31d31d43610a",
+      "beforeNpmSha256": "0f9239f741255ecadfdcd632547aa102248ba93745326a9d659d31d31d43610a",
+      "expectedDiagnosticSha256": "0f9239f741255ecadfdcd632547aa102248ba93745326a9d659d31d31d43610a",
+      "inputSha256": "0f9239f741255ecadfdcd632547aa102248ba93745326a9d659d31d31d43610a",
+      "path": "android/app/firebase-client-config.gradle"
+    },
+    {
+      "afterCollectionSha256": "5ce56f5e035050f937318a401ab3489cee86789b2d6bbafc0c443872a02a53ef",
+      "beforeGradleSha256": "5ce56f5e035050f937318a401ab3489cee86789b2d6bbafc0c443872a02a53ef",
+      "beforeNpmSha256": "5ce56f5e035050f937318a401ab3489cee86789b2d6bbafc0c443872a02a53ef",
+      "expectedDiagnosticSha256": "5ce56f5e035050f937318a401ab3489cee86789b2d6bbafc0c443872a02a53ef",
+      "inputSha256": "48d598b2fd2ff5489a56694c4b560d7691552022095e993bcfb46013696f3ac2",
+      "path": "android/app/internal-play-canary.gradle"
+    },
+    {
+      "afterCollectionSha256": "cb8e3c44f015094181d6da4c4fbe222645d6311b5702f8070e202ce5e595175a",
+      "beforeGradleSha256": "cb8e3c44f015094181d6da4c4fbe222645d6311b5702f8070e202ce5e595175a",
+      "beforeNpmSha256": "cb8e3c44f015094181d6da4c4fbe222645d6311b5702f8070e202ce5e595175a",
+      "expectedDiagnosticSha256": "cb8e3c44f015094181d6da4c4fbe222645d6311b5702f8070e202ce5e595175a",
+      "inputSha256": "cb8e3c44f015094181d6da4c4fbe222645d6311b5702f8070e202ce5e595175a",
+      "path": "android/app/local-fast-development.gradle"
+    },
+    {
+      "afterCollectionSha256": "4fd1637287620306b34c3a827d7cd81702c9883c77fbf453bd6765d8b6406e82",
+      "beforeGradleSha256": "4fd1637287620306b34c3a827d7cd81702c9883c77fbf453bd6765d8b6406e82",
+      "beforeNpmSha256": "4fd1637287620306b34c3a827d7cd81702c9883c77fbf453bd6765d8b6406e82",
+      "expectedDiagnosticSha256": "4fd1637287620306b34c3a827d7cd81702c9883c77fbf453bd6765d8b6406e82",
+      "inputSha256": "4fd1637287620306b34c3a827d7cd81702c9883c77fbf453bd6765d8b6406e82",
+      "path": "android/app/offline-learning-metadata.gradle"
+    },
+    {
+      "afterCollectionSha256": "53e9bae0d7ccb1cd733a05d4b45977f00990b5603d5006d76748f0de4002a16d",
+      "beforeGradleSha256": "53e9bae0d7ccb1cd733a05d4b45977f00990b5603d5006d76748f0de4002a16d",
+      "beforeNpmSha256": "53e9bae0d7ccb1cd733a05d4b45977f00990b5603d5006d76748f0de4002a16d",
+      "expectedDiagnosticSha256": "53e9bae0d7ccb1cd733a05d4b45977f00990b5603d5006d76748f0de4002a16d",
+      "inputSha256": "53e9bae0d7ccb1cd733a05d4b45977f00990b5603d5006d76748f0de4002a16d",
+      "path": "android/app/play-upload-signing.gradle"
+    },
+    {
+      "afterCollectionSha256": "8bd4d7b69a1d78e8322b459b5e8d48234adce7481df04da34c0140d52ffb367a",
+      "beforeGradleSha256": "8bd4d7b69a1d78e8322b459b5e8d48234adce7481df04da34c0140d52ffb367a",
+      "beforeNpmSha256": "8bd4d7b69a1d78e8322b459b5e8d48234adce7481df04da34c0140d52ffb367a",
+      "expectedDiagnosticSha256": "8bd4d7b69a1d78e8322b459b5e8d48234adce7481df04da34c0140d52ffb367a",
+      "inputSha256": "8bd4d7b69a1d78e8322b459b5e8d48234adce7481df04da34c0140d52ffb367a",
+      "path": "android/app/proguard-rules.pro"
+    },
+    {
+      "afterCollectionSha256": "fb1795032c764d975376e1612ab7022058eca2268a45efbe731a47a5d3ac0f60",
+      "beforeGradleSha256": "fb1795032c764d975376e1612ab7022058eca2268a45efbe731a47a5d3ac0f60",
+      "beforeNpmSha256": "fb1795032c764d975376e1612ab7022058eca2268a45efbe731a47a5d3ac0f60",
+      "expectedDiagnosticSha256": "fb1795032c764d975376e1612ab7022058eca2268a45efbe731a47a5d3ac0f60",
+      "inputSha256": "fb1795032c764d975376e1612ab7022058eca2268a45efbe731a47a5d3ac0f60",
+      "path": "android/app/src/debug/AndroidManifest.xml"
+    },
+    {
+      "afterCollectionSha256": "2a7633ef3e5329b9bc73664dce743e6be98201a8562f0f0e1322e3c4bf43a9e2",
+      "beforeGradleSha256": "2a7633ef3e5329b9bc73664dce743e6be98201a8562f0f0e1322e3c4bf43a9e2",
+      "beforeNpmSha256": "2a7633ef3e5329b9bc73664dce743e6be98201a8562f0f0e1322e3c4bf43a9e2",
+      "expectedDiagnosticSha256": "2a7633ef3e5329b9bc73664dce743e6be98201a8562f0f0e1322e3c4bf43a9e2",
+      "inputSha256": "2a7633ef3e5329b9bc73664dce743e6be98201a8562f0f0e1322e3c4bf43a9e2",
+      "path": "android/app/src/main/AndroidManifest.xml"
+    },
+    {
+      "afterCollectionSha256": "deee45beea2c3c3f528bd92e233e2f5584c43cc8ff6fd636ed4f822d1626f439",
+      "beforeGradleSha256": "deee45beea2c3c3f528bd92e233e2f5584c43cc8ff6fd636ed4f822d1626f439",
+      "beforeNpmSha256": "deee45beea2c3c3f528bd92e233e2f5584c43cc8ff6fd636ed4f822d1626f439",
+      "expectedDiagnosticSha256": "deee45beea2c3c3f528bd92e233e2f5584c43cc8ff6fd636ed4f822d1626f439",
+      "inputSha256": "deee45beea2c3c3f528bd92e233e2f5584c43cc8ff6fd636ed4f822d1626f439",
+      "path": "android/app/src/main/java/com/justspeak/app/AccountAuthModule.kt"
+    },
+    {
+      "afterCollectionSha256": "45022304e779b73611b8f4d0cf639e8c63bd9ca4fc0692167054937eca3caf5e",
+      "beforeGradleSha256": "45022304e779b73611b8f4d0cf639e8c63bd9ca4fc0692167054937eca3caf5e",
+      "beforeNpmSha256": "45022304e779b73611b8f4d0cf639e8c63bd9ca4fc0692167054937eca3caf5e",
+      "expectedDiagnosticSha256": "45022304e779b73611b8f4d0cf639e8c63bd9ca4fc0692167054937eca3caf5e",
+      "inputSha256": "45022304e779b73611b8f4d0cf639e8c63bd9ca4fc0692167054937eca3caf5e",
+      "path": "android/app/src/main/java/com/justspeak/app/AccountVaultModule.kt"
+    },
+    {
+      "afterCollectionSha256": "aa0b59405e7ae1e7647c09234391a8235b32fc053f9d8389da4d9282bf6cefd5",
+      "beforeGradleSha256": "aa0b59405e7ae1e7647c09234391a8235b32fc053f9d8389da4d9282bf6cefd5",
+      "beforeNpmSha256": "aa0b59405e7ae1e7647c09234391a8235b32fc053f9d8389da4d9282bf6cefd5",
+      "expectedDiagnosticSha256": "aa0b59405e7ae1e7647c09234391a8235b32fc053f9d8389da4d9282bf6cefd5",
+      "inputSha256": "aa0b59405e7ae1e7647c09234391a8235b32fc053f9d8389da4d9282bf6cefd5",
+      "path": "android/app/src/main/java/com/justspeak/app/AppBuildInfoModule.kt"
+    },
+    {
+      "afterCollectionSha256": "9e9637920aa3d0a4e606f73afe578d4ceeb61a87d6cec9ee65fd438bdfd5686c",
+      "beforeGradleSha256": "9e9637920aa3d0a4e606f73afe578d4ceeb61a87d6cec9ee65fd438bdfd5686c",
+      "beforeNpmSha256": "9e9637920aa3d0a4e606f73afe578d4ceeb61a87d6cec9ee65fd438bdfd5686c",
+      "expectedDiagnosticSha256": "9e9637920aa3d0a4e606f73afe578d4ceeb61a87d6cec9ee65fd438bdfd5686c",
+      "inputSha256": "9e9637920aa3d0a4e606f73afe578d4ceeb61a87d6cec9ee65fd438bdfd5686c",
+      "path": "android/app/src/main/java/com/justspeak/app/BetaCredentialsModule.kt"
+    },
+    {
+      "afterCollectionSha256": "3da53a8e12453bfd07b8a629b15614e5d390f038a3617629b45988ce96dd6788",
+      "beforeGradleSha256": "3da53a8e12453bfd07b8a629b15614e5d390f038a3617629b45988ce96dd6788",
+      "beforeNpmSha256": "3da53a8e12453bfd07b8a629b15614e5d390f038a3617629b45988ce96dd6788",
+      "expectedDiagnosticSha256": "3da53a8e12453bfd07b8a629b15614e5d390f038a3617629b45988ce96dd6788",
+      "inputSha256": "3da53a8e12453bfd07b8a629b15614e5d390f038a3617629b45988ce96dd6788",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningArchiveCipher.java"
+    },
+    {
+      "afterCollectionSha256": "0f298c01b6c4a7dbddcd38e82f17d1d9f5123397bb88036f54d80b0e1ea8d2cf",
+      "beforeGradleSha256": "0f298c01b6c4a7dbddcd38e82f17d1d9f5123397bb88036f54d80b0e1ea8d2cf",
+      "beforeNpmSha256": "0f298c01b6c4a7dbddcd38e82f17d1d9f5123397bb88036f54d80b0e1ea8d2cf",
+      "expectedDiagnosticSha256": "0f298c01b6c4a7dbddcd38e82f17d1d9f5123397bb88036f54d80b0e1ea8d2cf",
+      "inputSha256": "0f298c01b6c4a7dbddcd38e82f17d1d9f5123397bb88036f54d80b0e1ea8d2cf",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningBackupDocuments.java"
+    },
+    {
+      "afterCollectionSha256": "94348f1f4d1e658d67b6185e4dd8017ca5e4c6df0f95d616cc571fa706dcfdce",
+      "beforeGradleSha256": "94348f1f4d1e658d67b6185e4dd8017ca5e4c6df0f95d616cc571fa706dcfdce",
+      "beforeNpmSha256": "94348f1f4d1e658d67b6185e4dd8017ca5e4c6df0f95d616cc571fa706dcfdce",
+      "expectedDiagnosticSha256": "94348f1f4d1e658d67b6185e4dd8017ca5e4c6df0f95d616cc571fa706dcfdce",
+      "inputSha256": "94348f1f4d1e658d67b6185e4dd8017ca5e4c6df0f95d616cc571fa706dcfdce",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningMetadataDiagnostics.java"
+    },
+    {
+      "afterCollectionSha256": "5c52f406b5c97cccf959d3fe21cbdae645e1fb14aae71d03d6db3214df9c7cd0",
+      "beforeGradleSha256": "5c52f406b5c97cccf959d3fe21cbdae645e1fb14aae71d03d6db3214df9c7cd0",
+      "beforeNpmSha256": "5c52f406b5c97cccf959d3fe21cbdae645e1fb14aae71d03d6db3214df9c7cd0",
+      "expectedDiagnosticSha256": "5c52f406b5c97cccf959d3fe21cbdae645e1fb14aae71d03d6db3214df9c7cd0",
+      "inputSha256": "5c52f406b5c97cccf959d3fe21cbdae645e1fb14aae71d03d6db3214df9c7cd0",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningMetadataFiles.java"
+    },
+    {
+      "afterCollectionSha256": "e97bab6084f1356b1cd71f1f9535058b07b13ad1cb6e4723b15252e0fb357123",
+      "beforeGradleSha256": "e97bab6084f1356b1cd71f1f9535058b07b13ad1cb6e4723b15252e0fb357123",
+      "beforeNpmSha256": "e97bab6084f1356b1cd71f1f9535058b07b13ad1cb6e4723b15252e0fb357123",
+      "expectedDiagnosticSha256": "e97bab6084f1356b1cd71f1f9535058b07b13ad1cb6e4723b15252e0fb357123",
+      "inputSha256": "e97bab6084f1356b1cd71f1f9535058b07b13ad1cb6e4723b15252e0fb357123",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningMetadataModule.kt"
+    },
+    {
+      "afterCollectionSha256": "13fc5f36473b42170f263d4e34f871debdb2c954d555ec3118623309f1a7a6b3",
+      "beforeGradleSha256": "13fc5f36473b42170f263d4e34f871debdb2c954d555ec3118623309f1a7a6b3",
+      "beforeNpmSha256": "13fc5f36473b42170f263d4e34f871debdb2c954d555ec3118623309f1a7a6b3",
+      "expectedDiagnosticSha256": "13fc5f36473b42170f263d4e34f871debdb2c954d555ec3118623309f1a7a6b3",
+      "inputSha256": "13fc5f36473b42170f263d4e34f871debdb2c954d555ec3118623309f1a7a6b3",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningMetadataQueries.java"
+    },
+    {
+      "afterCollectionSha256": "c47320288401ab2e01b5f645a4ce2c113fbc3f06ce3fa829660d1fb6908951e9",
+      "beforeGradleSha256": "c47320288401ab2e01b5f645a4ce2c113fbc3f06ce3fa829660d1fb6908951e9",
+      "beforeNpmSha256": "c47320288401ab2e01b5f645a4ce2c113fbc3f06ce3fa829660d1fb6908951e9",
+      "expectedDiagnosticSha256": "c47320288401ab2e01b5f645a4ce2c113fbc3f06ce3fa829660d1fb6908951e9",
+      "inputSha256": "c47320288401ab2e01b5f645a4ce2c113fbc3f06ce3fa829660d1fb6908951e9",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningMetadataReferencePaths.java"
+    },
+    {
+      "afterCollectionSha256": "1329412ba1821913e5ecb6c2cd692748d24886f04d61d5049d7f8fa90aee4de3",
+      "beforeGradleSha256": "1329412ba1821913e5ecb6c2cd692748d24886f04d61d5049d7f8fa90aee4de3",
+      "beforeNpmSha256": "1329412ba1821913e5ecb6c2cd692748d24886f04d61d5049d7f8fa90aee4de3",
+      "expectedDiagnosticSha256": "1329412ba1821913e5ecb6c2cd692748d24886f04d61d5049d7f8fa90aee4de3",
+      "inputSha256": "1329412ba1821913e5ecb6c2cd692748d24886f04d61d5049d7f8fa90aee4de3",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningStreamingArchive.java"
+    },
+    {
+      "afterCollectionSha256": "07fc0beffb726f8b451f66c719eb47033f98ec24a80ee548e1826f0e666fdaac",
+      "beforeGradleSha256": "07fc0beffb726f8b451f66c719eb47033f98ec24a80ee548e1826f0e666fdaac",
+      "beforeNpmSha256": "07fc0beffb726f8b451f66c719eb47033f98ec24a80ee548e1826f0e666fdaac",
+      "expectedDiagnosticSha256": "07fc0beffb726f8b451f66c719eb47033f98ec24a80ee548e1826f0e666fdaac",
+      "inputSha256": "07fc0beffb726f8b451f66c719eb47033f98ec24a80ee548e1826f0e666fdaac",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningStreamingAudioStage.java"
+    },
+    {
+      "afterCollectionSha256": "10e8dc922bf980659784d43534849234b4e0c2903f8c872099f23f74f524aaa1",
+      "beforeGradleSha256": "10e8dc922bf980659784d43534849234b4e0c2903f8c872099f23f74f524aaa1",
+      "beforeNpmSha256": "10e8dc922bf980659784d43534849234b4e0c2903f8c872099f23f74f524aaa1",
+      "expectedDiagnosticSha256": "10e8dc922bf980659784d43534849234b4e0c2903f8c872099f23f74f524aaa1",
+      "inputSha256": "10e8dc922bf980659784d43534849234b4e0c2903f8c872099f23f74f524aaa1",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningStreamingCipher.java"
+    },
+    {
+      "afterCollectionSha256": "3b2c41cc29b525a97fa46a1eed2ed2182e5311285a8e7e7db4ce9e229bbdebda",
+      "beforeGradleSha256": "3b2c41cc29b525a97fa46a1eed2ed2182e5311285a8e7e7db4ce9e229bbdebda",
+      "beforeNpmSha256": "3b2c41cc29b525a97fa46a1eed2ed2182e5311285a8e7e7db4ce9e229bbdebda",
+      "expectedDiagnosticSha256": "3b2c41cc29b525a97fa46a1eed2ed2182e5311285a8e7e7db4ce9e229bbdebda",
+      "inputSha256": "3b2c41cc29b525a97fa46a1eed2ed2182e5311285a8e7e7db4ce9e229bbdebda",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningTransferArchiveCodec.java"
+    },
+    {
+      "afterCollectionSha256": "2bbb2dfec6bd0e0d4575ff8c8e0d10acdc7536b73cf07a0452d607f5a130ad8f",
+      "beforeGradleSha256": "2bbb2dfec6bd0e0d4575ff8c8e0d10acdc7536b73cf07a0452d607f5a130ad8f",
+      "beforeNpmSha256": "2bbb2dfec6bd0e0d4575ff8c8e0d10acdc7536b73cf07a0452d607f5a130ad8f",
+      "expectedDiagnosticSha256": "2bbb2dfec6bd0e0d4575ff8c8e0d10acdc7536b73cf07a0452d607f5a130ad8f",
+      "inputSha256": "2bbb2dfec6bd0e0d4575ff8c8e0d10acdc7536b73cf07a0452d607f5a130ad8f",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningTransferAudioStage.java"
+    },
+    {
+      "afterCollectionSha256": "1b2a21792baa0f8cb6558855e022874cd38eb34c9f6be953dabc9ede3ec540e4",
+      "beforeGradleSha256": "1b2a21792baa0f8cb6558855e022874cd38eb34c9f6be953dabc9ede3ec540e4",
+      "beforeNpmSha256": "1b2a21792baa0f8cb6558855e022874cd38eb34c9f6be953dabc9ede3ec540e4",
+      "expectedDiagnosticSha256": "1b2a21792baa0f8cb6558855e022874cd38eb34c9f6be953dabc9ede3ec540e4",
+      "inputSha256": "1b2a21792baa0f8cb6558855e022874cd38eb34c9f6be953dabc9ede3ec540e4",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningTransferFailure.java"
+    },
+    {
+      "afterCollectionSha256": "d836415dd6b3ae7f0ef713b20cc504e33b8a6264b0894e7561d68df4b85fdd16",
+      "beforeGradleSha256": "d836415dd6b3ae7f0ef713b20cc504e33b8a6264b0894e7561d68df4b85fdd16",
+      "beforeNpmSha256": "d836415dd6b3ae7f0ef713b20cc504e33b8a6264b0894e7561d68df4b85fdd16",
+      "expectedDiagnosticSha256": "d836415dd6b3ae7f0ef713b20cc504e33b8a6264b0894e7561d68df4b85fdd16",
+      "inputSha256": "d836415dd6b3ae7f0ef713b20cc504e33b8a6264b0894e7561d68df4b85fdd16",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningTransferModule.kt"
+    },
+    {
+      "afterCollectionSha256": "a9afa11371ec42f54e91472b651d119ea049d7bb406bb96f278abff3109549ff",
+      "beforeGradleSha256": "a9afa11371ec42f54e91472b651d119ea049d7bb406bb96f278abff3109549ff",
+      "beforeNpmSha256": "a9afa11371ec42f54e91472b651d119ea049d7bb406bb96f278abff3109549ff",
+      "expectedDiagnosticSha256": "a9afa11371ec42f54e91472b651d119ea049d7bb406bb96f278abff3109549ff",
+      "inputSha256": "a9afa11371ec42f54e91472b651d119ea049d7bb406bb96f278abff3109549ff",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningTransferOwnerKey.java"
+    },
+    {
+      "afterCollectionSha256": "8b012628de688fc5e3ee1c3315a76d10c8c49268520460702b0be68fb886c9db",
+      "beforeGradleSha256": "8b012628de688fc5e3ee1c3315a76d10c8c49268520460702b0be68fb886c9db",
+      "beforeNpmSha256": "8b012628de688fc5e3ee1c3315a76d10c8c49268520460702b0be68fb886c9db",
+      "expectedDiagnosticSha256": "8b012628de688fc5e3ee1c3315a76d10c8c49268520460702b0be68fb886c9db",
+      "inputSha256": "8b012628de688fc5e3ee1c3315a76d10c8c49268520460702b0be68fb886c9db",
+      "path": "android/app/src/main/java/com/justspeak/app/LearningTransferScratch.java"
+    },
+    {
+      "afterCollectionSha256": "9beb68b9986897d75a737fd6d3109ef484f6018aeadab1676fdf517b34114e6e",
+      "beforeGradleSha256": "9beb68b9986897d75a737fd6d3109ef484f6018aeadab1676fdf517b34114e6e",
+      "beforeNpmSha256": "9beb68b9986897d75a737fd6d3109ef484f6018aeadab1676fdf517b34114e6e",
+      "expectedDiagnosticSha256": "9beb68b9986897d75a737fd6d3109ef484f6018aeadab1676fdf517b34114e6e",
+      "inputSha256": "9beb68b9986897d75a737fd6d3109ef484f6018aeadab1676fdf517b34114e6e",
+      "path": "android/app/src/main/java/com/justspeak/app/MainActivity.kt"
+    },
+    {
+      "afterCollectionSha256": "d76741e64c46a099cb0bb2ab82c036202b0933d9a928c202158f50628b079418",
+      "beforeGradleSha256": "d76741e64c46a099cb0bb2ab82c036202b0933d9a928c202158f50628b079418",
+      "beforeNpmSha256": "d76741e64c46a099cb0bb2ab82c036202b0933d9a928c202158f50628b079418",
+      "expectedDiagnosticSha256": "d76741e64c46a099cb0bb2ab82c036202b0933d9a928c202158f50628b079418",
+      "inputSha256": "d76741e64c46a099cb0bb2ab82c036202b0933d9a928c202158f50628b079418",
+      "path": "android/app/src/main/java/com/justspeak/app/MainApplication.kt"
+    },
+    {
+      "afterCollectionSha256": "bdfe9f29d846418e4415634523c0ea46b657921c6684c377546ff6fe80a6583f",
+      "beforeGradleSha256": "bdfe9f29d846418e4415634523c0ea46b657921c6684c377546ff6fe80a6583f",
+      "beforeNpmSha256": "bdfe9f29d846418e4415634523c0ea46b657921c6684c377546ff6fe80a6583f",
+      "expectedDiagnosticSha256": "bdfe9f29d846418e4415634523c0ea46b657921c6684c377546ff6fe80a6583f",
+      "inputSha256": "bdfe9f29d846418e4415634523c0ea46b657921c6684c377546ff6fe80a6583f",
+      "path": "android/app/src/main/java/com/justspeak/app/PlayBillingModule.kt"
+    },
+    {
+      "afterCollectionSha256": "305d4509b15ffe0a3f1cef38cc45eee53896f5f20633e25496c14ef8e073aeb3",
+      "beforeGradleSha256": "305d4509b15ffe0a3f1cef38cc45eee53896f5f20633e25496c14ef8e073aeb3",
+      "beforeNpmSha256": "305d4509b15ffe0a3f1cef38cc45eee53896f5f20633e25496c14ef8e073aeb3",
+      "expectedDiagnosticSha256": "305d4509b15ffe0a3f1cef38cc45eee53896f5f20633e25496c14ef8e073aeb3",
+      "inputSha256": "305d4509b15ffe0a3f1cef38cc45eee53896f5f20633e25496c14ef8e073aeb3",
+      "path": "android/app/src/main/java/com/justspeak/app/PlayBillingPackage.kt"
+    },
+    {
+      "afterCollectionSha256": "dfa741975974234b12382da66eec7b8e1eafc750e5101c008e51e64ab833308a",
+      "beforeGradleSha256": "dfa741975974234b12382da66eec7b8e1eafc750e5101c008e51e64ab833308a",
+      "beforeNpmSha256": "dfa741975974234b12382da66eec7b8e1eafc750e5101c008e51e64ab833308a",
+      "expectedDiagnosticSha256": "dfa741975974234b12382da66eec7b8e1eafc750e5101c008e51e64ab833308a",
+      "inputSha256": "dfa741975974234b12382da66eec7b8e1eafc750e5101c008e51e64ab833308a",
+      "path": "android/app/src/main/java/com/justspeak/app/PlayIntegrityModule.kt"
+    },
+    {
+      "afterCollectionSha256": "a653b10226b14cea494432fc9659af18cb79c515134f2aed58b3c0844f1093d8",
+      "beforeGradleSha256": "a653b10226b14cea494432fc9659af18cb79c515134f2aed58b3c0844f1093d8",
+      "beforeNpmSha256": "a653b10226b14cea494432fc9659af18cb79c515134f2aed58b3c0844f1093d8",
+      "expectedDiagnosticSha256": "a653b10226b14cea494432fc9659af18cb79c515134f2aed58b3c0844f1093d8",
+      "inputSha256": "a653b10226b14cea494432fc9659af18cb79c515134f2aed58b3c0844f1093d8",
+      "path": "android/app/src/main/java/com/justspeak/app/PlayUpdatesModule.kt"
+    },
+    {
+      "afterCollectionSha256": "f329f9e9439932d28a1a3e8ceb89c80f662e7e4837350a615104693000d96ab9",
+      "beforeGradleSha256": "f329f9e9439932d28a1a3e8ceb89c80f662e7e4837350a615104693000d96ab9",
+      "beforeNpmSha256": "f329f9e9439932d28a1a3e8ceb89c80f662e7e4837350a615104693000d96ab9",
+      "expectedDiagnosticSha256": "f329f9e9439932d28a1a3e8ceb89c80f662e7e4837350a615104693000d96ab9",
+      "inputSha256": "f329f9e9439932d28a1a3e8ceb89c80f662e7e4837350a615104693000d96ab9",
+      "path": "android/app/src/main/java/com/justspeak/app/QuestionSpeechModule.kt"
+    },
+    {
+      "afterCollectionSha256": "f480c37faa16ef1b970e68b19b2e5178df4ae8365e6409371b7e11553f428b14",
+      "beforeGradleSha256": "f480c37faa16ef1b970e68b19b2e5178df4ae8365e6409371b7e11553f428b14",
+      "beforeNpmSha256": "f480c37faa16ef1b970e68b19b2e5178df4ae8365e6409371b7e11553f428b14",
+      "expectedDiagnosticSha256": "f480c37faa16ef1b970e68b19b2e5178df4ae8365e6409371b7e11553f428b14",
+      "inputSha256": "f480c37faa16ef1b970e68b19b2e5178df4ae8365e6409371b7e11553f428b14",
+      "path": "android/app/src/main/java/com/justspeak/app/QuestionSpeechPackage.kt"
+    },
+    {
+      "afterCollectionSha256": "901e2b4062bd62e45afb227fc22c577a5722a19cf2d2ca520fd8b68dd1d969c2",
+      "beforeGradleSha256": "901e2b4062bd62e45afb227fc22c577a5722a19cf2d2ca520fd8b68dd1d969c2",
+      "beforeNpmSha256": "901e2b4062bd62e45afb227fc22c577a5722a19cf2d2ca520fd8b68dd1d969c2",
+      "expectedDiagnosticSha256": "901e2b4062bd62e45afb227fc22c577a5722a19cf2d2ca520fd8b68dd1d969c2",
+      "inputSha256": "901e2b4062bd62e45afb227fc22c577a5722a19cf2d2ca520fd8b68dd1d969c2",
+      "path": "android/app/src/main/res/drawable-hdpi/splashscreen_logo.png"
+    },
+    {
+      "afterCollectionSha256": "9a093bc1a10818482cf700447c912ac2f88b86efaa30435658c96b720b1e216b",
+      "beforeGradleSha256": "9a093bc1a10818482cf700447c912ac2f88b86efaa30435658c96b720b1e216b",
+      "beforeNpmSha256": "9a093bc1a10818482cf700447c912ac2f88b86efaa30435658c96b720b1e216b",
+      "expectedDiagnosticSha256": "9a093bc1a10818482cf700447c912ac2f88b86efaa30435658c96b720b1e216b",
+      "inputSha256": "9a093bc1a10818482cf700447c912ac2f88b86efaa30435658c96b720b1e216b",
+      "path": "android/app/src/main/res/drawable-mdpi/splashscreen_logo.png"
+    },
+    {
+      "afterCollectionSha256": "5f8a10c2f4ddd642e9c25a1f69d5a0dd45560716f6a19e75aaa74e4b19e13b7d",
+      "beforeGradleSha256": "5f8a10c2f4ddd642e9c25a1f69d5a0dd45560716f6a19e75aaa74e4b19e13b7d",
+      "beforeNpmSha256": "5f8a10c2f4ddd642e9c25a1f69d5a0dd45560716f6a19e75aaa74e4b19e13b7d",
+      "expectedDiagnosticSha256": "5f8a10c2f4ddd642e9c25a1f69d5a0dd45560716f6a19e75aaa74e4b19e13b7d",
+      "inputSha256": "5f8a10c2f4ddd642e9c25a1f69d5a0dd45560716f6a19e75aaa74e4b19e13b7d",
+      "path": "android/app/src/main/res/drawable-xhdpi/splashscreen_logo.png"
+    },
+    {
+      "afterCollectionSha256": "41f4d5b13fa3c04e55dada7c0dba79812ff523e32654029a2cba69b6aaeaff2a",
+      "beforeGradleSha256": "41f4d5b13fa3c04e55dada7c0dba79812ff523e32654029a2cba69b6aaeaff2a",
+      "beforeNpmSha256": "41f4d5b13fa3c04e55dada7c0dba79812ff523e32654029a2cba69b6aaeaff2a",
+      "expectedDiagnosticSha256": "41f4d5b13fa3c04e55dada7c0dba79812ff523e32654029a2cba69b6aaeaff2a",
+      "inputSha256": "41f4d5b13fa3c04e55dada7c0dba79812ff523e32654029a2cba69b6aaeaff2a",
+      "path": "android/app/src/main/res/drawable-xxhdpi/splashscreen_logo.png"
+    },
+    {
+      "afterCollectionSha256": "d3c905c84306bd9879617b4110ce97dcce687d1070a042560bfba213e91309fd",
+      "beforeGradleSha256": "d3c905c84306bd9879617b4110ce97dcce687d1070a042560bfba213e91309fd",
+      "beforeNpmSha256": "d3c905c84306bd9879617b4110ce97dcce687d1070a042560bfba213e91309fd",
+      "expectedDiagnosticSha256": "d3c905c84306bd9879617b4110ce97dcce687d1070a042560bfba213e91309fd",
+      "inputSha256": "d3c905c84306bd9879617b4110ce97dcce687d1070a042560bfba213e91309fd",
+      "path": "android/app/src/main/res/drawable-xxxhdpi/splashscreen_logo.png"
+    },
+    {
+      "afterCollectionSha256": "51fca95679d075ddbe2b9fe7ad2efb5ef545c5770a9ad6cafe8bf610c18c67be",
+      "beforeGradleSha256": "51fca95679d075ddbe2b9fe7ad2efb5ef545c5770a9ad6cafe8bf610c18c67be",
+      "beforeNpmSha256": "51fca95679d075ddbe2b9fe7ad2efb5ef545c5770a9ad6cafe8bf610c18c67be",
+      "expectedDiagnosticSha256": "51fca95679d075ddbe2b9fe7ad2efb5ef545c5770a9ad6cafe8bf610c18c67be",
+      "inputSha256": "51fca95679d075ddbe2b9fe7ad2efb5ef545c5770a9ad6cafe8bf610c18c67be",
+      "path": "android/app/src/main/res/drawable/ic_launcher_background.xml"
+    },
+    {
+      "afterCollectionSha256": "738e3aaad53180caba1419a6d5db8465a0742662fe59a4bbaf05f1061cbc3390",
+      "beforeGradleSha256": "738e3aaad53180caba1419a6d5db8465a0742662fe59a4bbaf05f1061cbc3390",
+      "beforeNpmSha256": "738e3aaad53180caba1419a6d5db8465a0742662fe59a4bbaf05f1061cbc3390",
+      "expectedDiagnosticSha256": "738e3aaad53180caba1419a6d5db8465a0742662fe59a4bbaf05f1061cbc3390",
+      "inputSha256": "738e3aaad53180caba1419a6d5db8465a0742662fe59a4bbaf05f1061cbc3390",
+      "path": "android/app/src/main/res/drawable/rn_edit_text_material.xml"
+    },
+    {
+      "afterCollectionSha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "beforeGradleSha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "beforeNpmSha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "expectedDiagnosticSha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "inputSha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "path": "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+      "afterCollectionSha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "beforeGradleSha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "beforeNpmSha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "expectedDiagnosticSha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "inputSha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "path": "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+      "afterCollectionSha256": "85b967f51eb1c4818c3cdece87c62adbfd5eeff386e8012df0af5176c87d8067",
+      "beforeGradleSha256": "85b967f51eb1c4818c3cdece87c62adbfd5eeff386e8012df0af5176c87d8067",
+      "beforeNpmSha256": "85b967f51eb1c4818c3cdece87c62adbfd5eeff386e8012df0af5176c87d8067",
+      "expectedDiagnosticSha256": "85b967f51eb1c4818c3cdece87c62adbfd5eeff386e8012df0af5176c87d8067",
+      "inputSha256": "85b967f51eb1c4818c3cdece87c62adbfd5eeff386e8012df0af5176c87d8067",
+      "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher.webp"
+    },
+    {
+      "afterCollectionSha256": "92f74cb5c83cd2d8ac84cce3265272bee0fea92f3a8ae2439873fcb6e0c2f97a",
+      "beforeGradleSha256": "92f74cb5c83cd2d8ac84cce3265272bee0fea92f3a8ae2439873fcb6e0c2f97a",
+      "beforeNpmSha256": "92f74cb5c83cd2d8ac84cce3265272bee0fea92f3a8ae2439873fcb6e0c2f97a",
+      "expectedDiagnosticSha256": "92f74cb5c83cd2d8ac84cce3265272bee0fea92f3a8ae2439873fcb6e0c2f97a",
+      "inputSha256": "92f74cb5c83cd2d8ac84cce3265272bee0fea92f3a8ae2439873fcb6e0c2f97a",
+      "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_background.webp"
+    },
+    {
+      "afterCollectionSha256": "8df684a4c2c8956d5b22caea43920070d1e9fdd868e7ffdc335ed081997b906f",
+      "beforeGradleSha256": "8df684a4c2c8956d5b22caea43920070d1e9fdd868e7ffdc335ed081997b906f",
+      "beforeNpmSha256": "8df684a4c2c8956d5b22caea43920070d1e9fdd868e7ffdc335ed081997b906f",
+      "expectedDiagnosticSha256": "8df684a4c2c8956d5b22caea43920070d1e9fdd868e7ffdc335ed081997b906f",
+      "inputSha256": "8df684a4c2c8956d5b22caea43920070d1e9fdd868e7ffdc335ed081997b906f",
+      "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.webp"
+    },
+    {
+      "afterCollectionSha256": "3a55a082be3783ef26085ebd78ee6af69980088800cd2be25bdda65afd3aaccd",
+      "beforeGradleSha256": "3a55a082be3783ef26085ebd78ee6af69980088800cd2be25bdda65afd3aaccd",
+      "beforeNpmSha256": "3a55a082be3783ef26085ebd78ee6af69980088800cd2be25bdda65afd3aaccd",
+      "expectedDiagnosticSha256": "3a55a082be3783ef26085ebd78ee6af69980088800cd2be25bdda65afd3aaccd",
+      "inputSha256": "3a55a082be3783ef26085ebd78ee6af69980088800cd2be25bdda65afd3aaccd",
+      "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_monochrome.webp"
+    },
+    {
+      "afterCollectionSha256": "70dc11a41345cd6365a42cf15db88eb11f8c10c4e52a02d0ad0506e4e83613e3",
+      "beforeGradleSha256": "70dc11a41345cd6365a42cf15db88eb11f8c10c4e52a02d0ad0506e4e83613e3",
+      "beforeNpmSha256": "70dc11a41345cd6365a42cf15db88eb11f8c10c4e52a02d0ad0506e4e83613e3",
+      "expectedDiagnosticSha256": "70dc11a41345cd6365a42cf15db88eb11f8c10c4e52a02d0ad0506e4e83613e3",
+      "inputSha256": "70dc11a41345cd6365a42cf15db88eb11f8c10c4e52a02d0ad0506e4e83613e3",
+      "path": "android/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp"
+    },
+    {
+      "afterCollectionSha256": "7857f7daf582103e6999057fe5266bc1da8adfba92b262d1ec15bdc32a914510",
+      "beforeGradleSha256": "7857f7daf582103e6999057fe5266bc1da8adfba92b262d1ec15bdc32a914510",
+      "beforeNpmSha256": "7857f7daf582103e6999057fe5266bc1da8adfba92b262d1ec15bdc32a914510",
+      "expectedDiagnosticSha256": "7857f7daf582103e6999057fe5266bc1da8adfba92b262d1ec15bdc32a914510",
+      "inputSha256": "7857f7daf582103e6999057fe5266bc1da8adfba92b262d1ec15bdc32a914510",
+      "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher.webp"
+    },
+    {
+      "afterCollectionSha256": "772eefec24e025b2fd077819288bb42409eef8756c491449e267a3975825e9cc",
+      "beforeGradleSha256": "772eefec24e025b2fd077819288bb42409eef8756c491449e267a3975825e9cc",
+      "beforeNpmSha256": "772eefec24e025b2fd077819288bb42409eef8756c491449e267a3975825e9cc",
+      "expectedDiagnosticSha256": "772eefec24e025b2fd077819288bb42409eef8756c491449e267a3975825e9cc",
+      "inputSha256": "772eefec24e025b2fd077819288bb42409eef8756c491449e267a3975825e9cc",
+      "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_background.webp"
+    },
+    {
+      "afterCollectionSha256": "da622687712724e0ae4c53a5ace5ce38545af723f7678a58ec984ad3e5cbff47",
+      "beforeGradleSha256": "da622687712724e0ae4c53a5ace5ce38545af723f7678a58ec984ad3e5cbff47",
+      "beforeNpmSha256": "da622687712724e0ae4c53a5ace5ce38545af723f7678a58ec984ad3e5cbff47",
+      "expectedDiagnosticSha256": "da622687712724e0ae4c53a5ace5ce38545af723f7678a58ec984ad3e5cbff47",
+      "inputSha256": "da622687712724e0ae4c53a5ace5ce38545af723f7678a58ec984ad3e5cbff47",
+      "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.webp"
+    },
+    {
+      "afterCollectionSha256": "5a8e7fa07c7b4a5fbcfe7fec7d32ac57faa89a31ce0003b7aa94f2e65bca5e07",
+      "beforeGradleSha256": "5a8e7fa07c7b4a5fbcfe7fec7d32ac57faa89a31ce0003b7aa94f2e65bca5e07",
+      "beforeNpmSha256": "5a8e7fa07c7b4a5fbcfe7fec7d32ac57faa89a31ce0003b7aa94f2e65bca5e07",
+      "expectedDiagnosticSha256": "5a8e7fa07c7b4a5fbcfe7fec7d32ac57faa89a31ce0003b7aa94f2e65bca5e07",
+      "inputSha256": "5a8e7fa07c7b4a5fbcfe7fec7d32ac57faa89a31ce0003b7aa94f2e65bca5e07",
+      "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_monochrome.webp"
+    },
+    {
+      "afterCollectionSha256": "75a872d0bf088e726d63eb6d4748051ebde8e4bb8e57c81b9c2e19ce53b8cfaa",
+      "beforeGradleSha256": "75a872d0bf088e726d63eb6d4748051ebde8e4bb8e57c81b9c2e19ce53b8cfaa",
+      "beforeNpmSha256": "75a872d0bf088e726d63eb6d4748051ebde8e4bb8e57c81b9c2e19ce53b8cfaa",
+      "expectedDiagnosticSha256": "75a872d0bf088e726d63eb6d4748051ebde8e4bb8e57c81b9c2e19ce53b8cfaa",
+      "inputSha256": "75a872d0bf088e726d63eb6d4748051ebde8e4bb8e57c81b9c2e19ce53b8cfaa",
+      "path": "android/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp"
+    },
+    {
+      "afterCollectionSha256": "a8c3a31554df8d51ad5438b326be393369c8ea4f15bebbe9378002e1deb531f9",
+      "beforeGradleSha256": "a8c3a31554df8d51ad5438b326be393369c8ea4f15bebbe9378002e1deb531f9",
+      "beforeNpmSha256": "a8c3a31554df8d51ad5438b326be393369c8ea4f15bebbe9378002e1deb531f9",
+      "expectedDiagnosticSha256": "a8c3a31554df8d51ad5438b326be393369c8ea4f15bebbe9378002e1deb531f9",
+      "inputSha256": "a8c3a31554df8d51ad5438b326be393369c8ea4f15bebbe9378002e1deb531f9",
+      "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher.webp"
+    },
+    {
+      "afterCollectionSha256": "afdf5600efa2e3aeeae05f522066f39873ec29208e5f353f1a4ed05a9099ddd8",
+      "beforeGradleSha256": "afdf5600efa2e3aeeae05f522066f39873ec29208e5f353f1a4ed05a9099ddd8",
+      "beforeNpmSha256": "afdf5600efa2e3aeeae05f522066f39873ec29208e5f353f1a4ed05a9099ddd8",
+      "expectedDiagnosticSha256": "afdf5600efa2e3aeeae05f522066f39873ec29208e5f353f1a4ed05a9099ddd8",
+      "inputSha256": "afdf5600efa2e3aeeae05f522066f39873ec29208e5f353f1a4ed05a9099ddd8",
+      "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_background.webp"
+    },
+    {
+      "afterCollectionSha256": "664da0518df4e401f203db48128750d8fa391857cf01f79aed147b5acf021a40",
+      "beforeGradleSha256": "664da0518df4e401f203db48128750d8fa391857cf01f79aed147b5acf021a40",
+      "beforeNpmSha256": "664da0518df4e401f203db48128750d8fa391857cf01f79aed147b5acf021a40",
+      "expectedDiagnosticSha256": "664da0518df4e401f203db48128750d8fa391857cf01f79aed147b5acf021a40",
+      "inputSha256": "664da0518df4e401f203db48128750d8fa391857cf01f79aed147b5acf021a40",
+      "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.webp"
+    },
+    {
+      "afterCollectionSha256": "51f46dc9a984bb1db430baca2c3d36df3c9342cf558cd5e434c47c9adfaf8c9a",
+      "beforeGradleSha256": "51f46dc9a984bb1db430baca2c3d36df3c9342cf558cd5e434c47c9adfaf8c9a",
+      "beforeNpmSha256": "51f46dc9a984bb1db430baca2c3d36df3c9342cf558cd5e434c47c9adfaf8c9a",
+      "expectedDiagnosticSha256": "51f46dc9a984bb1db430baca2c3d36df3c9342cf558cd5e434c47c9adfaf8c9a",
+      "inputSha256": "51f46dc9a984bb1db430baca2c3d36df3c9342cf558cd5e434c47c9adfaf8c9a",
+      "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_monochrome.webp"
+    },
+    {
+      "afterCollectionSha256": "d94d7f9f969d073ab4643e17bc36e464e437403db719ed084bedc83068d772d6",
+      "beforeGradleSha256": "d94d7f9f969d073ab4643e17bc36e464e437403db719ed084bedc83068d772d6",
+      "beforeNpmSha256": "d94d7f9f969d073ab4643e17bc36e464e437403db719ed084bedc83068d772d6",
+      "expectedDiagnosticSha256": "d94d7f9f969d073ab4643e17bc36e464e437403db719ed084bedc83068d772d6",
+      "inputSha256": "d94d7f9f969d073ab4643e17bc36e464e437403db719ed084bedc83068d772d6",
+      "path": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp"
+    },
+    {
+      "afterCollectionSha256": "d739994da032bd322247a11c1fd11274a24cfcb5db0ec4346f9704564d77a548",
+      "beforeGradleSha256": "d739994da032bd322247a11c1fd11274a24cfcb5db0ec4346f9704564d77a548",
+      "beforeNpmSha256": "d739994da032bd322247a11c1fd11274a24cfcb5db0ec4346f9704564d77a548",
+      "expectedDiagnosticSha256": "d739994da032bd322247a11c1fd11274a24cfcb5db0ec4346f9704564d77a548",
+      "inputSha256": "d739994da032bd322247a11c1fd11274a24cfcb5db0ec4346f9704564d77a548",
+      "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp"
+    },
+    {
+      "afterCollectionSha256": "a525e41cee2e5ee4fdc48ff64d46799526318f9655f2f1fb4e4632befd66fa30",
+      "beforeGradleSha256": "a525e41cee2e5ee4fdc48ff64d46799526318f9655f2f1fb4e4632befd66fa30",
+      "beforeNpmSha256": "a525e41cee2e5ee4fdc48ff64d46799526318f9655f2f1fb4e4632befd66fa30",
+      "expectedDiagnosticSha256": "a525e41cee2e5ee4fdc48ff64d46799526318f9655f2f1fb4e4632befd66fa30",
+      "inputSha256": "a525e41cee2e5ee4fdc48ff64d46799526318f9655f2f1fb4e4632befd66fa30",
+      "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_background.webp"
+    },
+    {
+      "afterCollectionSha256": "58e3a9517b8521ab41daea0b7e2bc0d70cb4004ea70c0cce53375356b296c622",
+      "beforeGradleSha256": "58e3a9517b8521ab41daea0b7e2bc0d70cb4004ea70c0cce53375356b296c622",
+      "beforeNpmSha256": "58e3a9517b8521ab41daea0b7e2bc0d70cb4004ea70c0cce53375356b296c622",
+      "expectedDiagnosticSha256": "58e3a9517b8521ab41daea0b7e2bc0d70cb4004ea70c0cce53375356b296c622",
+      "inputSha256": "58e3a9517b8521ab41daea0b7e2bc0d70cb4004ea70c0cce53375356b296c622",
+      "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.webp"
+    },
+    {
+      "afterCollectionSha256": "7d6fd2a6a6e119a02ffe2c3d22ada2a95d5afbe963eb3a6e82adfdf4e93b7694",
+      "beforeGradleSha256": "7d6fd2a6a6e119a02ffe2c3d22ada2a95d5afbe963eb3a6e82adfdf4e93b7694",
+      "beforeNpmSha256": "7d6fd2a6a6e119a02ffe2c3d22ada2a95d5afbe963eb3a6e82adfdf4e93b7694",
+      "expectedDiagnosticSha256": "7d6fd2a6a6e119a02ffe2c3d22ada2a95d5afbe963eb3a6e82adfdf4e93b7694",
+      "inputSha256": "7d6fd2a6a6e119a02ffe2c3d22ada2a95d5afbe963eb3a6e82adfdf4e93b7694",
+      "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_monochrome.webp"
+    },
+    {
+      "afterCollectionSha256": "feb4ec58545cf8d77f20e93ac9123c17144dbc143c548b0463a1d9de0e33dd27",
+      "beforeGradleSha256": "feb4ec58545cf8d77f20e93ac9123c17144dbc143c548b0463a1d9de0e33dd27",
+      "beforeNpmSha256": "feb4ec58545cf8d77f20e93ac9123c17144dbc143c548b0463a1d9de0e33dd27",
+      "expectedDiagnosticSha256": "feb4ec58545cf8d77f20e93ac9123c17144dbc143c548b0463a1d9de0e33dd27",
+      "inputSha256": "feb4ec58545cf8d77f20e93ac9123c17144dbc143c548b0463a1d9de0e33dd27",
+      "path": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp"
+    },
+    {
+      "afterCollectionSha256": "41282783d5328b207d8b4760e708dd288134e1e014ccada4edd80501e4d1d897",
+      "beforeGradleSha256": "41282783d5328b207d8b4760e708dd288134e1e014ccada4edd80501e4d1d897",
+      "beforeNpmSha256": "41282783d5328b207d8b4760e708dd288134e1e014ccada4edd80501e4d1d897",
+      "expectedDiagnosticSha256": "41282783d5328b207d8b4760e708dd288134e1e014ccada4edd80501e4d1d897",
+      "inputSha256": "41282783d5328b207d8b4760e708dd288134e1e014ccada4edd80501e4d1d897",
+      "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp"
+    },
+    {
+      "afterCollectionSha256": "3659aed901643c2b08c06d84d3331df8d952170c06920dab78013f92569a4685",
+      "beforeGradleSha256": "3659aed901643c2b08c06d84d3331df8d952170c06920dab78013f92569a4685",
+      "beforeNpmSha256": "3659aed901643c2b08c06d84d3331df8d952170c06920dab78013f92569a4685",
+      "expectedDiagnosticSha256": "3659aed901643c2b08c06d84d3331df8d952170c06920dab78013f92569a4685",
+      "inputSha256": "3659aed901643c2b08c06d84d3331df8d952170c06920dab78013f92569a4685",
+      "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.webp"
+    },
+    {
+      "afterCollectionSha256": "a6512fedfb69195ac4b35a84561a9a14f7b2e9783f944ff1673b2f0bd4f6c2fc",
+      "beforeGradleSha256": "a6512fedfb69195ac4b35a84561a9a14f7b2e9783f944ff1673b2f0bd4f6c2fc",
+      "beforeNpmSha256": "a6512fedfb69195ac4b35a84561a9a14f7b2e9783f944ff1673b2f0bd4f6c2fc",
+      "expectedDiagnosticSha256": "a6512fedfb69195ac4b35a84561a9a14f7b2e9783f944ff1673b2f0bd4f6c2fc",
+      "inputSha256": "a6512fedfb69195ac4b35a84561a9a14f7b2e9783f944ff1673b2f0bd4f6c2fc",
+      "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp"
+    },
+    {
+      "afterCollectionSha256": "9426cf2b9c473a2b63ff41b50f0d0a9e70a7882769df1e6950935327c9bbd650",
+      "beforeGradleSha256": "9426cf2b9c473a2b63ff41b50f0d0a9e70a7882769df1e6950935327c9bbd650",
+      "beforeNpmSha256": "9426cf2b9c473a2b63ff41b50f0d0a9e70a7882769df1e6950935327c9bbd650",
+      "expectedDiagnosticSha256": "9426cf2b9c473a2b63ff41b50f0d0a9e70a7882769df1e6950935327c9bbd650",
+      "inputSha256": "9426cf2b9c473a2b63ff41b50f0d0a9e70a7882769df1e6950935327c9bbd650",
+      "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.webp"
+    },
+    {
+      "afterCollectionSha256": "b485d1caed4a0f9716d999cafa8663706c475d8c9ccfa91ffb272c8ec8a9ac8e",
+      "beforeGradleSha256": "b485d1caed4a0f9716d999cafa8663706c475d8c9ccfa91ffb272c8ec8a9ac8e",
+      "beforeNpmSha256": "b485d1caed4a0f9716d999cafa8663706c475d8c9ccfa91ffb272c8ec8a9ac8e",
+      "expectedDiagnosticSha256": "b485d1caed4a0f9716d999cafa8663706c475d8c9ccfa91ffb272c8ec8a9ac8e",
+      "inputSha256": "b485d1caed4a0f9716d999cafa8663706c475d8c9ccfa91ffb272c8ec8a9ac8e",
+      "path": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp"
+    },
+    {
+      "afterCollectionSha256": "69069f792d9310fab23390978a73643eedbc9f046406f4f6e82068cb0e967063",
+      "beforeGradleSha256": "69069f792d9310fab23390978a73643eedbc9f046406f4f6e82068cb0e967063",
+      "beforeNpmSha256": "69069f792d9310fab23390978a73643eedbc9f046406f4f6e82068cb0e967063",
+      "expectedDiagnosticSha256": "69069f792d9310fab23390978a73643eedbc9f046406f4f6e82068cb0e967063",
+      "inputSha256": "69069f792d9310fab23390978a73643eedbc9f046406f4f6e82068cb0e967063",
+      "path": "android/app/src/main/res/values/colors.xml"
+    },
+    {
+      "afterCollectionSha256": "4e9a8e8762e1f8896b481b660560e70003a37d441d36e9ed031f5e58e1148c1f",
+      "beforeGradleSha256": "4e9a8e8762e1f8896b481b660560e70003a37d441d36e9ed031f5e58e1148c1f",
+      "beforeNpmSha256": "4e9a8e8762e1f8896b481b660560e70003a37d441d36e9ed031f5e58e1148c1f",
+      "expectedDiagnosticSha256": "4e9a8e8762e1f8896b481b660560e70003a37d441d36e9ed031f5e58e1148c1f",
+      "inputSha256": "4e9a8e8762e1f8896b481b660560e70003a37d441d36e9ed031f5e58e1148c1f",
+      "path": "android/app/src/main/res/values/strings.xml"
+    },
+    {
+      "afterCollectionSha256": "b49f11b528f21d1690a07f9b582289b42cc1d55698c4eb00c252ec98e466e051",
+      "beforeGradleSha256": "b49f11b528f21d1690a07f9b582289b42cc1d55698c4eb00c252ec98e466e051",
+      "beforeNpmSha256": "b49f11b528f21d1690a07f9b582289b42cc1d55698c4eb00c252ec98e466e051",
+      "expectedDiagnosticSha256": "b49f11b528f21d1690a07f9b582289b42cc1d55698c4eb00c252ec98e466e051",
+      "inputSha256": "b49f11b528f21d1690a07f9b582289b42cc1d55698c4eb00c252ec98e466e051",
+      "path": "android/app/src/main/res/values/styles.xml"
+    },
+    {
+      "afterCollectionSha256": "83e1b37035cbd8ec0e13a02a6b25179f1f7232657a3422f36ea885d36fb36b61",
+      "beforeGradleSha256": "83e1b37035cbd8ec0e13a02a6b25179f1f7232657a3422f36ea885d36fb36b61",
+      "beforeNpmSha256": "83e1b37035cbd8ec0e13a02a6b25179f1f7232657a3422f36ea885d36fb36b61",
+      "expectedDiagnosticSha256": "83e1b37035cbd8ec0e13a02a6b25179f1f7232657a3422f36ea885d36fb36b61",
+      "inputSha256": "83e1b37035cbd8ec0e13a02a6b25179f1f7232657a3422f36ea885d36fb36b61",
+      "path": "android/app/src/main/res/xml/network_security_config.xml"
+    },
+    {
+      "afterCollectionSha256": "b0ed6ea44ed1a0bffc81f8eac5580cc6195bd1eaf74f671ec58e9967d13e045e",
+      "beforeGradleSha256": "b0ed6ea44ed1a0bffc81f8eac5580cc6195bd1eaf74f671ec58e9967d13e045e",
+      "beforeNpmSha256": "b0ed6ea44ed1a0bffc81f8eac5580cc6195bd1eaf74f671ec58e9967d13e045e",
+      "expectedDiagnosticSha256": "b0ed6ea44ed1a0bffc81f8eac5580cc6195bd1eaf74f671ec58e9967d13e045e",
+      "inputSha256": "8197a934ea0dd781367801873495def9227e8a105a265a31b3d6a8dafd2a0016",
+      "path": "android/app/transfer-workspace.gradle"
+    },
+    {
+      "afterCollectionSha256": "bdb916d3fe7085c9e9f3bb45bd5eacb97f5d2c5a2b2af965642f7d904739ca68",
+      "beforeGradleSha256": "bdb916d3fe7085c9e9f3bb45bd5eacb97f5d2c5a2b2af965642f7d904739ca68",
+      "beforeNpmSha256": "bdb916d3fe7085c9e9f3bb45bd5eacb97f5d2c5a2b2af965642f7d904739ca68",
+      "expectedDiagnosticSha256": "bdb916d3fe7085c9e9f3bb45bd5eacb97f5d2c5a2b2af965642f7d904739ca68",
+      "inputSha256": "bdb916d3fe7085c9e9f3bb45bd5eacb97f5d2c5a2b2af965642f7d904739ca68",
+      "path": "android/build.gradle"
+    },
+    {
+      "afterCollectionSha256": "d02b52da10bf3abb24279fd102df47694b8130a6b7fe6110cc47a9476ac8673c",
+      "beforeGradleSha256": "d02b52da10bf3abb24279fd102df47694b8130a6b7fe6110cc47a9476ac8673c",
+      "beforeNpmSha256": "d02b52da10bf3abb24279fd102df47694b8130a6b7fe6110cc47a9476ac8673c",
+      "expectedDiagnosticSha256": "d02b52da10bf3abb24279fd102df47694b8130a6b7fe6110cc47a9476ac8673c",
+      "inputSha256": "d02b52da10bf3abb24279fd102df47694b8130a6b7fe6110cc47a9476ac8673c",
+      "path": "android/gradle.properties"
+    },
+    {
+      "afterCollectionSha256": "0f233e2f97951659eb42571c03384a5f61c84ec975e1f85c3fd79287161de5e1",
+      "beforeGradleSha256": "0f233e2f97951659eb42571c03384a5f61c84ec975e1f85c3fd79287161de5e1",
+      "beforeNpmSha256": "0f233e2f97951659eb42571c03384a5f61c84ec975e1f85c3fd79287161de5e1",
+      "expectedDiagnosticSha256": "0f233e2f97951659eb42571c03384a5f61c84ec975e1f85c3fd79287161de5e1",
+      "inputSha256": "0f233e2f97951659eb42571c03384a5f61c84ec975e1f85c3fd79287161de5e1",
+      "path": "android/play-upload-signing-policy.json"
+    },
+    {
+      "afterCollectionSha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "beforeGradleSha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "beforeNpmSha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "expectedDiagnosticSha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "inputSha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "path": "android/settings.gradle"
+    },
+    {
+      "afterCollectionSha256": "7138ebc0fd7c5c944e3cc714194bc90d8a8f2f5217a41bac778b75691cf1eb73",
+      "beforeGradleSha256": "7138ebc0fd7c5c944e3cc714194bc90d8a8f2f5217a41bac778b75691cf1eb73",
+      "beforeNpmSha256": "7138ebc0fd7c5c944e3cc714194bc90d8a8f2f5217a41bac778b75691cf1eb73",
+      "expectedDiagnosticSha256": "7138ebc0fd7c5c944e3cc714194bc90d8a8f2f5217a41bac778b75691cf1eb73",
+      "inputSha256": "7138ebc0fd7c5c944e3cc714194bc90d8a8f2f5217a41bac778b75691cf1eb73",
+      "path": "android/signing-policy.json"
+    },
+    {
+      "afterCollectionSha256": "df26afb2ff76d6e591fb8d1a1619bebb44c42d55e6cb3212a02ddc70afbca1f3",
+      "beforeGradleSha256": "df26afb2ff76d6e591fb8d1a1619bebb44c42d55e6cb3212a02ddc70afbca1f3",
+      "beforeNpmSha256": "df26afb2ff76d6e591fb8d1a1619bebb44c42d55e6cb3212a02ddc70afbca1f3",
+      "expectedDiagnosticSha256": "df26afb2ff76d6e591fb8d1a1619bebb44c42d55e6cb3212a02ddc70afbca1f3",
+      "inputSha256": "df26afb2ff76d6e591fb8d1a1619bebb44c42d55e6cb3212a02ddc70afbca1f3",
+      "path": "app.json"
+    },
+    {
+      "afterCollectionSha256": "837e9a3637fe75dfe2f8ffb5998c146fb64d12bfc3014bf86352c2e5049e3cee",
+      "beforeGradleSha256": "837e9a3637fe75dfe2f8ffb5998c146fb64d12bfc3014bf86352c2e5049e3cee",
+      "beforeNpmSha256": "837e9a3637fe75dfe2f8ffb5998c146fb64d12bfc3014bf86352c2e5049e3cee",
+      "expectedDiagnosticSha256": "837e9a3637fe75dfe2f8ffb5998c146fb64d12bfc3014bf86352c2e5049e3cee",
+      "inputSha256": "837e9a3637fe75dfe2f8ffb5998c146fb64d12bfc3014bf86352c2e5049e3cee",
+      "path": "assets/android-icon-background.png"
+    },
+    {
+      "afterCollectionSha256": "6b215bbc7fb1cc723e3ba005da07534f9aca50974de1750e41200d413efdb660",
+      "beforeGradleSha256": "6b215bbc7fb1cc723e3ba005da07534f9aca50974de1750e41200d413efdb660",
+      "beforeNpmSha256": "6b215bbc7fb1cc723e3ba005da07534f9aca50974de1750e41200d413efdb660",
+      "expectedDiagnosticSha256": "6b215bbc7fb1cc723e3ba005da07534f9aca50974de1750e41200d413efdb660",
+      "inputSha256": "6b215bbc7fb1cc723e3ba005da07534f9aca50974de1750e41200d413efdb660",
+      "path": "assets/android-icon-foreground.png"
+    },
+    {
+      "afterCollectionSha256": "b4d6552e35493b91b648bfd6245e22c1ab3d1c255e6b6674b752a3cc53c8a8ba",
+      "beforeGradleSha256": "b4d6552e35493b91b648bfd6245e22c1ab3d1c255e6b6674b752a3cc53c8a8ba",
+      "beforeNpmSha256": "b4d6552e35493b91b648bfd6245e22c1ab3d1c255e6b6674b752a3cc53c8a8ba",
+      "expectedDiagnosticSha256": "b4d6552e35493b91b648bfd6245e22c1ab3d1c255e6b6674b752a3cc53c8a8ba",
+      "inputSha256": "b4d6552e35493b91b648bfd6245e22c1ab3d1c255e6b6674b752a3cc53c8a8ba",
+      "path": "assets/android-icon-monochrome.png"
+    },
+    {
+      "afterCollectionSha256": "d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a",
+      "beforeGradleSha256": "d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a",
+      "beforeNpmSha256": "d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a",
+      "expectedDiagnosticSha256": "d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a",
+      "inputSha256": "d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a",
+      "path": "assets/auth/google-g.png"
+    },
+    {
+      "afterCollectionSha256": "307e5e33c66445ec816f06d96e7fd96a83d3a49f750550928458a14094a35bd6",
+      "beforeGradleSha256": "307e5e33c66445ec816f06d96e7fd96a83d3a49f750550928458a14094a35bd6",
+      "beforeNpmSha256": "307e5e33c66445ec816f06d96e7fd96a83d3a49f750550928458a14094a35bd6",
+      "expectedDiagnosticSha256": "307e5e33c66445ec816f06d96e7fd96a83d3a49f750550928458a14094a35bd6",
+      "inputSha256": "307e5e33c66445ec816f06d96e7fd96a83d3a49f750550928458a14094a35bd6",
+      "path": "assets/brand/speaking-mark.png"
+    },
+    {
+      "afterCollectionSha256": "3869416eb784f2d499d6d763d57dd5dc220512d7d32569179db999a3691e8524",
+      "beforeGradleSha256": "3869416eb784f2d499d6d763d57dd5dc220512d7d32569179db999a3691e8524",
+      "beforeNpmSha256": "3869416eb784f2d499d6d763d57dd5dc220512d7d32569179db999a3691e8524",
+      "expectedDiagnosticSha256": "3869416eb784f2d499d6d763d57dd5dc220512d7d32569179db999a3691e8524",
+      "inputSha256": "3869416eb784f2d499d6d763d57dd5dc220512d7d32569179db999a3691e8524",
+      "path": "assets/icon.png"
+    },
+    {
+      "afterCollectionSha256": "5c157f4d44972d9c84415e1e4bda595b3abcd8cf733f8a9cd20935bec3eccc42",
+      "beforeGradleSha256": "5c157f4d44972d9c84415e1e4bda595b3abcd8cf733f8a9cd20935bec3eccc42",
+      "beforeNpmSha256": "5c157f4d44972d9c84415e1e4bda595b3abcd8cf733f8a9cd20935bec3eccc42",
+      "expectedDiagnosticSha256": "5c157f4d44972d9c84415e1e4bda595b3abcd8cf733f8a9cd20935bec3eccc42",
+      "inputSha256": "5c157f4d44972d9c84415e1e4bda595b3abcd8cf733f8a9cd20935bec3eccc42",
+      "path": "index.ts"
+    },
+    {
+      "afterCollectionSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+      "beforeGradleSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+      "beforeNpmSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+      "expectedDiagnosticSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+      "inputSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+      "path": "package-lock.json"
+    },
+    {
+      "afterCollectionSha256": "08ed041f358bdce9369659ad025828a0ead5780235984e357df5a9317f7cb81a",
+      "beforeGradleSha256": "08ed041f358bdce9369659ad025828a0ead5780235984e357df5a9317f7cb81a",
+      "beforeNpmSha256": "08ed041f358bdce9369659ad025828a0ead5780235984e357df5a9317f7cb81a",
+      "expectedDiagnosticSha256": "08ed041f358bdce9369659ad025828a0ead5780235984e357df5a9317f7cb81a",
+      "inputSha256": "08ed041f358bdce9369659ad025828a0ead5780235984e357df5a9317f7cb81a",
+      "path": "package.json"
+    },
+    {
+      "afterCollectionSha256": "339b5f6417f5103d8af0fcea676a5155495fc9b9345c1b8c1bd67fe739067095",
+      "beforeGradleSha256": "339b5f6417f5103d8af0fcea676a5155495fc9b9345c1b8c1bd67fe739067095",
+      "beforeNpmSha256": "339b5f6417f5103d8af0fcea676a5155495fc9b9345c1b8c1bd67fe739067095",
+      "expectedDiagnosticSha256": "339b5f6417f5103d8af0fcea676a5155495fc9b9345c1b8c1bd67fe739067095",
+      "inputSha256": "339b5f6417f5103d8af0fcea676a5155495fc9b9345c1b8c1bd67fe739067095",
+      "path": "scripts/firebaseAndroidClientConfig.cjs"
+    },
+    {
+      "afterCollectionSha256": "5ce68fc0a3b9e174d5115f842805cbaa5ba432f4e6e652900fe68c086850753e",
+      "beforeGradleSha256": "5ce68fc0a3b9e174d5115f842805cbaa5ba432f4e6e652900fe68c086850753e",
+      "beforeNpmSha256": "5ce68fc0a3b9e174d5115f842805cbaa5ba432f4e6e652900fe68c086850753e",
+      "expectedDiagnosticSha256": "5ce68fc0a3b9e174d5115f842805cbaa5ba432f4e6e652900fe68c086850753e",
+      "inputSha256": "5ce68fc0a3b9e174d5115f842805cbaa5ba432f4e6e652900fe68c086850753e",
+      "path": "src/accounts/AccountAppBoundary.tsx"
+    },
+    {
+      "afterCollectionSha256": "6db9c8ac273675155823030cba1c9811364d1fbee5780efeae84d4178fb6c086",
+      "beforeGradleSha256": "6db9c8ac273675155823030cba1c9811364d1fbee5780efeae84d4178fb6c086",
+      "beforeNpmSha256": "6db9c8ac273675155823030cba1c9811364d1fbee5780efeae84d4178fb6c086",
+      "expectedDiagnosticSha256": "6db9c8ac273675155823030cba1c9811364d1fbee5780efeae84d4178fb6c086",
+      "inputSha256": "6db9c8ac273675155823030cba1c9811364d1fbee5780efeae84d4178fb6c086",
+      "path": "src/accounts/accountCanaryDevelopment.ts"
+    },
+    {
+      "afterCollectionSha256": "086bbda2e5c929c5ee810b1f6b692bd25d0d552ba841559c42f736ac1f32c82c",
+      "beforeGradleSha256": "086bbda2e5c929c5ee810b1f6b692bd25d0d552ba841559c42f736ac1f32c82c",
+      "beforeNpmSha256": "086bbda2e5c929c5ee810b1f6b692bd25d0d552ba841559c42f736ac1f32c82c",
+      "expectedDiagnosticSha256": "086bbda2e5c929c5ee810b1f6b692bd25d0d552ba841559c42f736ac1f32c82c",
+      "inputSha256": "086bbda2e5c929c5ee810b1f6b692bd25d0d552ba841559c42f736ac1f32c82c",
+      "path": "src/accounts/accountCommerceClient.ts"
+    },
+    {
+      "afterCollectionSha256": "3f9de4f9235caf811678ab5e18dd653a0816a246ae04eecad192f3988512b225",
+      "beforeGradleSha256": "3f9de4f9235caf811678ab5e18dd653a0816a246ae04eecad192f3988512b225",
+      "beforeNpmSha256": "3f9de4f9235caf811678ab5e18dd653a0816a246ae04eecad192f3988512b225",
+      "expectedDiagnosticSha256": "3f9de4f9235caf811678ab5e18dd653a0816a246ae04eecad192f3988512b225",
+      "inputSha256": "3f9de4f9235caf811678ab5e18dd653a0816a246ae04eecad192f3988512b225",
+      "path": "src/accounts/accountExperience.ts"
+    },
+    {
+      "afterCollectionSha256": "21d6544e45b315b6679ae7bbf6d24188b0a1070072af5725982e349237346177",
+      "beforeGradleSha256": "21d6544e45b315b6679ae7bbf6d24188b0a1070072af5725982e349237346177",
+      "beforeNpmSha256": "21d6544e45b315b6679ae7bbf6d24188b0a1070072af5725982e349237346177",
+      "expectedDiagnosticSha256": "21d6544e45b315b6679ae7bbf6d24188b0a1070072af5725982e349237346177",
+      "inputSha256": "21d6544e45b315b6679ae7bbf6d24188b0a1070072af5725982e349237346177",
+      "path": "src/accounts/accountOnboarding.ts"
+    },
+    {
+      "afterCollectionSha256": "1934c1a1763db1263da4f85c8d500389064e6ecee71c5e8395328691d8347bd6",
+      "beforeGradleSha256": "1934c1a1763db1263da4f85c8d500389064e6ecee71c5e8395328691d8347bd6",
+      "beforeNpmSha256": "1934c1a1763db1263da4f85c8d500389064e6ecee71c5e8395328691d8347bd6",
+      "expectedDiagnosticSha256": "1934c1a1763db1263da4f85c8d500389064e6ecee71c5e8395328691d8347bd6",
+      "inputSha256": "1934c1a1763db1263da4f85c8d500389064e6ecee71c5e8395328691d8347bd6",
+      "path": "src/accounts/accountRestoration.ts"
+    },
+    {
+      "afterCollectionSha256": "5b81235c80c859adf88057d45d43f476c52b145cfd6b2328b314615fa432aa62",
+      "beforeGradleSha256": "5b81235c80c859adf88057d45d43f476c52b145cfd6b2328b314615fa432aa62",
+      "beforeNpmSha256": "5b81235c80c859adf88057d45d43f476c52b145cfd6b2328b314615fa432aa62",
+      "expectedDiagnosticSha256": "5b81235c80c859adf88057d45d43f476c52b145cfd6b2328b314615fa432aa62",
+      "inputSha256": "5b81235c80c859adf88057d45d43f476c52b145cfd6b2328b314615fa432aa62",
+      "path": "src/accounts/accountServerConnection.ts"
+    },
+    {
+      "afterCollectionSha256": "cca6b08925562b23ac1b797efe1dd47aeda6cf578ce4296e511cb15f4bb7cdf8",
+      "beforeGradleSha256": "cca6b08925562b23ac1b797efe1dd47aeda6cf578ce4296e511cb15f4bb7cdf8",
+      "beforeNpmSha256": "cca6b08925562b23ac1b797efe1dd47aeda6cf578ce4296e511cb15f4bb7cdf8",
+      "expectedDiagnosticSha256": "cca6b08925562b23ac1b797efe1dd47aeda6cf578ce4296e511cb15f4bb7cdf8",
+      "inputSha256": "cca6b08925562b23ac1b797efe1dd47aeda6cf578ce4296e511cb15f4bb7cdf8",
+      "path": "src/accounts/accountVerificationClient.ts"
+    },
+    {
+      "afterCollectionSha256": "83c069035e2bd7c4e9de6bfaa40d707c7f2f0d84ae106cd6c6d00d215a45b77b",
+      "beforeGradleSha256": "83c069035e2bd7c4e9de6bfaa40d707c7f2f0d84ae106cd6c6d00d215a45b77b",
+      "beforeNpmSha256": "83c069035e2bd7c4e9de6bfaa40d707c7f2f0d84ae106cd6c6d00d215a45b77b",
+      "expectedDiagnosticSha256": "83c069035e2bd7c4e9de6bfaa40d707c7f2f0d84ae106cd6c6d00d215a45b77b",
+      "inputSha256": "83c069035e2bd7c4e9de6bfaa40d707c7f2f0d84ae106cd6c6d00d215a45b77b",
+      "path": "src/accounts/authProvider.ts"
+    },
+    {
+      "afterCollectionSha256": "a57e7ba85891cadd6e2ab55aca4fffd2c5f9e87635f076f29d45065ca44ada6a",
+      "beforeGradleSha256": "a57e7ba85891cadd6e2ab55aca4fffd2c5f9e87635f076f29d45065ca44ada6a",
+      "beforeNpmSha256": "a57e7ba85891cadd6e2ab55aca4fffd2c5f9e87635f076f29d45065ca44ada6a",
+      "expectedDiagnosticSha256": "a57e7ba85891cadd6e2ab55aca4fffd2c5f9e87635f076f29d45065ca44ada6a",
+      "inputSha256": "a57e7ba85891cadd6e2ab55aca4fffd2c5f9e87635f076f29d45065ca44ada6a",
+      "path": "src/accounts/contracts.ts"
+    },
+    {
+      "afterCollectionSha256": "980c227ee8611a41ce8444ade7e306596f472044e6917c63bea2674388eb5cc7",
+      "beforeGradleSha256": "980c227ee8611a41ce8444ade7e306596f472044e6917c63bea2674388eb5cc7",
+      "beforeNpmSha256": "980c227ee8611a41ce8444ade7e306596f472044e6917c63bea2674388eb5cc7",
+      "expectedDiagnosticSha256": "980c227ee8611a41ce8444ade7e306596f472044e6917c63bea2674388eb5cc7",
+      "inputSha256": "980c227ee8611a41ce8444ade7e306596f472044e6917c63bea2674388eb5cc7",
+      "path": "src/accounts/emailPasswordPolicy.ts"
+    },
+    {
+      "afterCollectionSha256": "2c867164bbd87d07c6d9f129d039ca2c4e642b76e865ef100391ab9d525ebc1d",
+      "beforeGradleSha256": "2c867164bbd87d07c6d9f129d039ca2c4e642b76e865ef100391ab9d525ebc1d",
+      "beforeNpmSha256": "2c867164bbd87d07c6d9f129d039ca2c4e642b76e865ef100391ab9d525ebc1d",
+      "expectedDiagnosticSha256": "2c867164bbd87d07c6d9f129d039ca2c4e642b76e865ef100391ab9d525ebc1d",
+      "inputSha256": "2c867164bbd87d07c6d9f129d039ca2c4e642b76e865ef100391ab9d525ebc1d",
+      "path": "src/accounts/existingGatewayCanaryEndpoint.ts"
+    },
+    {
+      "afterCollectionSha256": "381c554ae1cedffd418af6b390ed2ef3b2ec38858ad14507778f998629203b98",
+      "beforeGradleSha256": "381c554ae1cedffd418af6b390ed2ef3b2ec38858ad14507778f998629203b98",
+      "beforeNpmSha256": "381c554ae1cedffd418af6b390ed2ef3b2ec38858ad14507778f998629203b98",
+      "expectedDiagnosticSha256": "381c554ae1cedffd418af6b390ed2ef3b2ec38858ad14507778f998629203b98",
+      "inputSha256": "381c554ae1cedffd418af6b390ed2ef3b2ec38858ad14507778f998629203b98",
+      "path": "src/accounts/firebaseAuthProvider.ts"
+    },
+    {
+      "afterCollectionSha256": "03d86e1966742d9e617f73859c8d91e2db4df2e7f99f2f60ff535c9912f7496f",
+      "beforeGradleSha256": "03d86e1966742d9e617f73859c8d91e2db4df2e7f99f2f60ff535c9912f7496f",
+      "beforeNpmSha256": "03d86e1966742d9e617f73859c8d91e2db4df2e7f99f2f60ff535c9912f7496f",
+      "expectedDiagnosticSha256": "03d86e1966742d9e617f73859c8d91e2db4df2e7f99f2f60ff535c9912f7496f",
+      "inputSha256": "03d86e1966742d9e617f73859c8d91e2db4df2e7f99f2f60ff535c9912f7496f",
+      "path": "src/accounts/gatewaySession.ts"
+    },
+    {
+      "afterCollectionSha256": "6f81e2ea1da8bee166cbb4acaef9c6f7e25b1a1992e5f51a13958c14f7abef38",
+      "beforeGradleSha256": "6f81e2ea1da8bee166cbb4acaef9c6f7e25b1a1992e5f51a13958c14f7abef38",
+      "beforeNpmSha256": "6f81e2ea1da8bee166cbb4acaef9c6f7e25b1a1992e5f51a13958c14f7abef38",
+      "expectedDiagnosticSha256": "6f81e2ea1da8bee166cbb4acaef9c6f7e25b1a1992e5f51a13958c14f7abef38",
+      "inputSha256": "6f81e2ea1da8bee166cbb4acaef9c6f7e25b1a1992e5f51a13958c14f7abef38",
+      "path": "src/accounts/learningAccess.ts"
+    },
+    {
+      "afterCollectionSha256": "04f68123fcaafbbb2a291e7988cdbab3a6e19c6e0704375c11d0e0c0b04ae7d0",
+      "beforeGradleSha256": "04f68123fcaafbbb2a291e7988cdbab3a6e19c6e0704375c11d0e0c0b04ae7d0",
+      "beforeNpmSha256": "04f68123fcaafbbb2a291e7988cdbab3a6e19c6e0704375c11d0e0c0b04ae7d0",
+      "expectedDiagnosticSha256": "04f68123fcaafbbb2a291e7988cdbab3a6e19c6e0704375c11d0e0c0b04ae7d0",
+      "inputSha256": "04f68123fcaafbbb2a291e7988cdbab3a6e19c6e0704375c11d0e0c0b04ae7d0",
+      "path": "src/accounts/learningMetadata.ts"
+    },
+    {
+      "afterCollectionSha256": "fc1d0dd2f5d8cc0e6bb034978483c12bf7b1d98afd45b4bef2dedeb1a37952ac",
+      "beforeGradleSha256": "fc1d0dd2f5d8cc0e6bb034978483c12bf7b1d98afd45b4bef2dedeb1a37952ac",
+      "beforeNpmSha256": "fc1d0dd2f5d8cc0e6bb034978483c12bf7b1d98afd45b4bef2dedeb1a37952ac",
+      "expectedDiagnosticSha256": "fc1d0dd2f5d8cc0e6bb034978483c12bf7b1d98afd45b4bef2dedeb1a37952ac",
+      "inputSha256": "fc1d0dd2f5d8cc0e6bb034978483c12bf7b1d98afd45b4bef2dedeb1a37952ac",
+      "path": "src/accounts/learningMetadataDiagnostics.ts"
+    },
+    {
+      "afterCollectionSha256": "507e4141d4f9fbc9fca245a4dad3987053a4c96d349680df15905eedd3d53a3c",
+      "beforeGradleSha256": "507e4141d4f9fbc9fca245a4dad3987053a4c96d349680df15905eedd3d53a3c",
+      "beforeNpmSha256": "507e4141d4f9fbc9fca245a4dad3987053a4c96d349680df15905eedd3d53a3c",
+      "expectedDiagnosticSha256": "507e4141d4f9fbc9fca245a4dad3987053a4c96d349680df15905eedd3d53a3c",
+      "inputSha256": "507e4141d4f9fbc9fca245a4dad3987053a4c96d349680df15905eedd3d53a3c",
+      "path": "src/accounts/learningTransfer.ts"
+    },
+    {
+      "afterCollectionSha256": "d19be62b05f0b9f91c6d63117772ac8d6aaa208de87c9c9879092e5a078df167",
+      "beforeGradleSha256": "d19be62b05f0b9f91c6d63117772ac8d6aaa208de87c9c9879092e5a078df167",
+      "beforeNpmSha256": "d19be62b05f0b9f91c6d63117772ac8d6aaa208de87c9c9879092e5a078df167",
+      "expectedDiagnosticSha256": "d19be62b05f0b9f91c6d63117772ac8d6aaa208de87c9c9879092e5a078df167",
+      "inputSha256": "d19be62b05f0b9f91c6d63117772ac8d6aaa208de87c9c9879092e5a078df167",
+      "path": "src/accounts/learningTransferService.ts"
+    },
+    {
+      "afterCollectionSha256": "0c00f8d81cd135446e38e85ea24d097bafc2f30add11ca50f2604e0b1d8172cd",
+      "beforeGradleSha256": "0c00f8d81cd135446e38e85ea24d097bafc2f30add11ca50f2604e0b1d8172cd",
+      "beforeNpmSha256": "0c00f8d81cd135446e38e85ea24d097bafc2f30add11ca50f2604e0b1d8172cd",
+      "expectedDiagnosticSha256": "0c00f8d81cd135446e38e85ea24d097bafc2f30add11ca50f2604e0b1d8172cd",
+      "inputSha256": "0c00f8d81cd135446e38e85ea24d097bafc2f30add11ca50f2604e0b1d8172cd",
+      "path": "src/accounts/localVaultCoordinator.ts"
+    },
+    {
+      "afterCollectionSha256": "7f8a335d926e00c59eeabcc1230d393af6f22468451c814e930122712094cae3",
+      "beforeGradleSha256": "7f8a335d926e00c59eeabcc1230d393af6f22468451c814e930122712094cae3",
+      "beforeNpmSha256": "7f8a335d926e00c59eeabcc1230d393af6f22468451c814e930122712094cae3",
+      "expectedDiagnosticSha256": "7f8a335d926e00c59eeabcc1230d393af6f22468451c814e930122712094cae3",
+      "inputSha256": "7f8a335d926e00c59eeabcc1230d393af6f22468451c814e930122712094cae3",
+      "path": "src/accounts/localVaultRegistry.ts"
+    },
+    {
+      "afterCollectionSha256": "69af5e474b2e659d318f23917095567db95f52f7dc6fb40156a33a4110629287",
+      "beforeGradleSha256": "69af5e474b2e659d318f23917095567db95f52f7dc6fb40156a33a4110629287",
+      "beforeNpmSha256": "69af5e474b2e659d318f23917095567db95f52f7dc6fb40156a33a4110629287",
+      "expectedDiagnosticSha256": "69af5e474b2e659d318f23917095567db95f52f7dc6fb40156a33a4110629287",
+      "inputSha256": "69af5e474b2e659d318f23917095567db95f52f7dc6fb40156a33a4110629287",
+      "path": "src/accounts/nativeVaultRecording.ts"
+    },
+    {
+      "afterCollectionSha256": "a9a74ebcc56cf334be2625bd8c26bb0bc56cc2576a4a13652f6c75bf53d7a9f0",
+      "beforeGradleSha256": "a9a74ebcc56cf334be2625bd8c26bb0bc56cc2576a4a13652f6c75bf53d7a9f0",
+      "beforeNpmSha256": "a9a74ebcc56cf334be2625bd8c26bb0bc56cc2576a4a13652f6c75bf53d7a9f0",
+      "expectedDiagnosticSha256": "a9a74ebcc56cf334be2625bd8c26bb0bc56cc2576a4a13652f6c75bf53d7a9f0",
+      "inputSha256": "a9a74ebcc56cf334be2625bd8c26bb0bc56cc2576a4a13652f6c75bf53d7a9f0",
+      "path": "src/accounts/nativeVaultStorage.ts"
+    },
+    {
+      "afterCollectionSha256": "75d632acea5ca79a2dad3d6b71c4ba975b0f933994e5a2f81d26d5033f2f93a5",
+      "beforeGradleSha256": "75d632acea5ca79a2dad3d6b71c4ba975b0f933994e5a2f81d26d5033f2f93a5",
+      "beforeNpmSha256": "75d632acea5ca79a2dad3d6b71c4ba975b0f933994e5a2f81d26d5033f2f93a5",
+      "expectedDiagnosticSha256": "75d632acea5ca79a2dad3d6b71c4ba975b0f933994e5a2f81d26d5033f2f93a5",
+      "inputSha256": "75d632acea5ca79a2dad3d6b71c4ba975b0f933994e5a2f81d26d5033f2f93a5",
+      "path": "src/accounts/serverAccountClient.ts"
+    },
+    {
+      "afterCollectionSha256": "65680873a51ffbc7d6bfcb2fa00b697bcc2681162ef42b94fc61d6456475dbc7",
+      "beforeGradleSha256": "65680873a51ffbc7d6bfcb2fa00b697bcc2681162ef42b94fc61d6456475dbc7",
+      "beforeNpmSha256": "65680873a51ffbc7d6bfcb2fa00b697bcc2681162ef42b94fc61d6456475dbc7",
+      "expectedDiagnosticSha256": "65680873a51ffbc7d6bfcb2fa00b697bcc2681162ef42b94fc61d6456475dbc7",
+      "inputSha256": "65680873a51ffbc7d6bfcb2fa00b697bcc2681162ef42b94fc61d6456475dbc7",
+      "path": "src/accounts/transferWorkspaceController.ts"
+    },
+    {
+      "afterCollectionSha256": "97e7cd6e41f9e6e3b9257396b0de92e9903c69df24e8d8b4ed1bcf220ab38066",
+      "beforeGradleSha256": "97e7cd6e41f9e6e3b9257396b0de92e9903c69df24e8d8b4ed1bcf220ab38066",
+      "beforeNpmSha256": "97e7cd6e41f9e6e3b9257396b0de92e9903c69df24e8d8b4ed1bcf220ab38066",
+      "expectedDiagnosticSha256": "97e7cd6e41f9e6e3b9257396b0de92e9903c69df24e8d8b4ed1bcf220ab38066",
+      "inputSha256": "97e7cd6e41f9e6e3b9257396b0de92e9903c69df24e8d8b4ed1bcf220ab38066",
+      "path": "src/accounts/transferWorkspaceNative.ts"
+    },
+    {
+      "afterCollectionSha256": "afb0b13e9365988c979d1b7fb4a5da949349b83797247fef2d3a650fcb45ec46",
+      "beforeGradleSha256": "afb0b13e9365988c979d1b7fb4a5da949349b83797247fef2d3a650fcb45ec46",
+      "beforeNpmSha256": "afb0b13e9365988c979d1b7fb4a5da949349b83797247fef2d3a650fcb45ec46",
+      "expectedDiagnosticSha256": "afb0b13e9365988c979d1b7fb4a5da949349b83797247fef2d3a650fcb45ec46",
+      "inputSha256": "afb0b13e9365988c979d1b7fb4a5da949349b83797247fef2d3a650fcb45ec46",
+      "path": "src/accounts/vaultAccountController.ts"
+    },
+    {
+      "afterCollectionSha256": "dfb27a8d0def36be1a905aa539fb96e865de08a0819f4574c8baaa7b7192af68",
+      "beforeGradleSha256": "dfb27a8d0def36be1a905aa539fb96e865de08a0819f4574c8baaa7b7192af68",
+      "beforeNpmSha256": "dfb27a8d0def36be1a905aa539fb96e865de08a0819f4574c8baaa7b7192af68",
+      "expectedDiagnosticSha256": "dfb27a8d0def36be1a905aa539fb96e865de08a0819f4574c8baaa7b7192af68",
+      "inputSha256": "dfb27a8d0def36be1a905aa539fb96e865de08a0819f4574c8baaa7b7192af68",
+      "path": "src/ai/adapters/aiProvider.ts"
+    },
+    {
+      "afterCollectionSha256": "5d6fe50bda3b85d4d255348562a92b21ee93578272f8ed935c42af3ca374f981",
+      "beforeGradleSha256": "5d6fe50bda3b85d4d255348562a92b21ee93578272f8ed935c42af3ca374f981",
+      "beforeNpmSha256": "5d6fe50bda3b85d4d255348562a92b21ee93578272f8ed935c42af3ca374f981",
+      "expectedDiagnosticSha256": "5d6fe50bda3b85d4d255348562a92b21ee93578272f8ed935c42af3ca374f981",
+      "inputSha256": "5d6fe50bda3b85d4d255348562a92b21ee93578272f8ed935c42af3ca374f981",
+      "path": "src/ai/adapters/fakeAiQualityProvider.ts"
+    },
+    {
+      "afterCollectionSha256": "47813f654f1886cf6e9d82b02ef3404453d78973b4dd5b332a5192259bfd00bc",
+      "beforeGradleSha256": "47813f654f1886cf6e9d82b02ef3404453d78973b4dd5b332a5192259bfd00bc",
+      "beforeNpmSha256": "47813f654f1886cf6e9d82b02ef3404453d78973b4dd5b332a5192259bfd00bc",
+      "expectedDiagnosticSha256": "47813f654f1886cf6e9d82b02ef3404453d78973b4dd5b332a5192259bfd00bc",
+      "inputSha256": "47813f654f1886cf6e9d82b02ef3404453d78973b4dd5b332a5192259bfd00bc",
+      "path": "src/ai/adapters/gatewayAiProvider.ts"
+    },
+    {
+      "afterCollectionSha256": "62ef45033b33fba64a7d7b8906408ace8c72611f8bf8f0fe341992895f6cc271",
+      "beforeGradleSha256": "62ef45033b33fba64a7d7b8906408ace8c72611f8bf8f0fe341992895f6cc271",
+      "beforeNpmSha256": "62ef45033b33fba64a7d7b8906408ace8c72611f8bf8f0fe341992895f6cc271",
+      "expectedDiagnosticSha256": "62ef45033b33fba64a7d7b8906408ace8c72611f8bf8f0fe341992895f6cc271",
+      "inputSha256": "62ef45033b33fba64a7d7b8906408ace8c72611f8bf8f0fe341992895f6cc271",
+      "path": "src/ai/adapters/gatewayTransport.ts"
+    },
+    {
+      "afterCollectionSha256": "2330a107d482aba104ae51ec9b67aa0caa442d8c68b2e85f935af20be8804fe5",
+      "beforeGradleSha256": "2330a107d482aba104ae51ec9b67aa0caa442d8c68b2e85f935af20be8804fe5",
+      "beforeNpmSha256": "2330a107d482aba104ae51ec9b67aa0caa442d8c68b2e85f935af20be8804fe5",
+      "expectedDiagnosticSha256": "2330a107d482aba104ae51ec9b67aa0caa442d8c68b2e85f935af20be8804fe5",
+      "inputSha256": "2330a107d482aba104ae51ec9b67aa0caa442d8c68b2e85f935af20be8804fe5",
+      "path": "src/ai/contracts/answer-generation.v1.ts"
+    },
+    {
+      "afterCollectionSha256": "b052fe83d308023f8db88bb8ce79fae36aaacddc98fc7d8a84dc76fd52d27569",
+      "beforeGradleSha256": "b052fe83d308023f8db88bb8ce79fae36aaacddc98fc7d8a84dc76fd52d27569",
+      "beforeNpmSha256": "b052fe83d308023f8db88bb8ce79fae36aaacddc98fc7d8a84dc76fd52d27569",
+      "expectedDiagnosticSha256": "b052fe83d308023f8db88bb8ce79fae36aaacddc98fc7d8a84dc76fd52d27569",
+      "inputSha256": "b052fe83d308023f8db88bb8ce79fae36aaacddc98fc7d8a84dc76fd52d27569",
+      "path": "src/ai/contracts/common.v1.ts"
+    },
+    {
+      "afterCollectionSha256": "5fb484c561d7011df928fa82f15a326ae73853036df4c56a7e0ffa0df4512d98",
+      "beforeGradleSha256": "5fb484c561d7011df928fa82f15a326ae73853036df4c56a7e0ffa0df4512d98",
+      "beforeNpmSha256": "5fb484c561d7011df928fa82f15a326ae73853036df4c56a7e0ffa0df4512d98",
+      "expectedDiagnosticSha256": "5fb484c561d7011df928fa82f15a326ae73853036df4c56a7e0ffa0df4512d98",
+      "inputSha256": "5fb484c561d7011df928fa82f15a326ae73853036df4c56a7e0ffa0df4512d98",
+      "path": "src/ai/contracts/costTrace.ts"
+    },
+    {
+      "afterCollectionSha256": "f43ef4fed96b237c2552fe4fa93a6214129aeef7cc8488eb1a1708ae551b075f",
+      "beforeGradleSha256": "f43ef4fed96b237c2552fe4fa93a6214129aeef7cc8488eb1a1708ae551b075f",
+      "beforeNpmSha256": "f43ef4fed96b237c2552fe4fa93a6214129aeef7cc8488eb1a1708ae551b075f",
+      "expectedDiagnosticSha256": "f43ef4fed96b237c2552fe4fa93a6214129aeef7cc8488eb1a1708ae551b075f",
+      "inputSha256": "f43ef4fed96b237c2552fe4fa93a6214129aeef7cc8488eb1a1708ae551b075f",
+      "path": "src/ai/contracts/gatewayError.ts"
+    },
+    {
+      "afterCollectionSha256": "ca1c9190b7cc3c03ca7343490ad6e407a59265029b89955aae35608a4852a755",
+      "beforeGradleSha256": "ca1c9190b7cc3c03ca7343490ad6e407a59265029b89955aae35608a4852a755",
+      "beforeNpmSha256": "ca1c9190b7cc3c03ca7343490ad6e407a59265029b89955aae35608a4852a755",
+      "expectedDiagnosticSha256": "ca1c9190b7cc3c03ca7343490ad6e407a59265029b89955aae35608a4852a755",
+      "inputSha256": "ca1c9190b7cc3c03ca7343490ad6e407a59265029b89955aae35608a4852a755",
+      "path": "src/ai/contracts/index.ts"
+    },
+    {
+      "afterCollectionSha256": "40fdb276fa4e8c0a0dd5dc3411633de0806e14cba35e98f9277b28582b993e01",
+      "beforeGradleSha256": "40fdb276fa4e8c0a0dd5dc3411633de0806e14cba35e98f9277b28582b993e01",
+      "beforeNpmSha256": "40fdb276fa4e8c0a0dd5dc3411633de0806e14cba35e98f9277b28582b993e01",
+      "expectedDiagnosticSha256": "40fdb276fa4e8c0a0dd5dc3411633de0806e14cba35e98f9277b28582b993e01",
+      "inputSha256": "40fdb276fa4e8c0a0dd5dc3411633de0806e14cba35e98f9277b28582b993e01",
+      "path": "src/ai/contracts/practice-analysis.v1.ts"
+    },
+    {
+      "afterCollectionSha256": "bc4cf384c39f35648f01092860e4c0cb4402b2de596eb6a55a81121df9be6820",
+      "beforeGradleSha256": "bc4cf384c39f35648f01092860e4c0cb4402b2de596eb6a55a81121df9be6820",
+      "beforeNpmSha256": "bc4cf384c39f35648f01092860e4c0cb4402b2de596eb6a55a81121df9be6820",
+      "expectedDiagnosticSha256": "bc4cf384c39f35648f01092860e4c0cb4402b2de596eb6a55a81121df9be6820",
+      "inputSha256": "bc4cf384c39f35648f01092860e4c0cb4402b2de596eb6a55a81121df9be6820",
+      "path": "src/ai/contracts/telemetry.v1.ts"
+    },
+    {
+      "afterCollectionSha256": "3961d29796c14a95bd1169f9ad3f606bffe1a8676d2f74dce3cc3566ff9eaa0b",
+      "beforeGradleSha256": "3961d29796c14a95bd1169f9ad3f606bffe1a8676d2f74dce3cc3566ff9eaa0b",
+      "beforeNpmSha256": "3961d29796c14a95bd1169f9ad3f606bffe1a8676d2f74dce3cc3566ff9eaa0b",
+      "expectedDiagnosticSha256": "3961d29796c14a95bd1169f9ad3f606bffe1a8676d2f74dce3cc3566ff9eaa0b",
+      "inputSha256": "3961d29796c14a95bd1169f9ad3f606bffe1a8676d2f74dce3cc3566ff9eaa0b",
+      "path": "src/ai/contracts/transcript.v1.ts"
+    },
+    {
+      "afterCollectionSha256": "1e57ecf6a2c760b8fa837e2838a32c1acceab13111344c026eb6077e67ba1d1d",
+      "beforeGradleSha256": "1e57ecf6a2c760b8fa837e2838a32c1acceab13111344c026eb6077e67ba1d1d",
+      "beforeNpmSha256": "1e57ecf6a2c760b8fa837e2838a32c1acceab13111344c026eb6077e67ba1d1d",
+      "expectedDiagnosticSha256": "1e57ecf6a2c760b8fa837e2838a32c1acceab13111344c026eb6077e67ba1d1d",
+      "inputSha256": "1e57ecf6a2c760b8fa837e2838a32c1acceab13111344c026eb6077e67ba1d1d",
+      "path": "src/ai/contracts/transcription.v1.ts"
+    },
+    {
+      "afterCollectionSha256": "610efd97e948fadfc3518460f34b723634028286e71f8ec74575c14dc4b0203e",
+      "beforeGradleSha256": "610efd97e948fadfc3518460f34b723634028286e71f8ec74575c14dc4b0203e",
+      "beforeNpmSha256": "610efd97e948fadfc3518460f34b723634028286e71f8ec74575c14dc4b0203e",
+      "expectedDiagnosticSha256": "610efd97e948fadfc3518460f34b723634028286e71f8ec74575c14dc4b0203e",
+      "inputSha256": "610efd97e948fadfc3518460f34b723634028286e71f8ec74575c14dc4b0203e",
+      "path": "src/commerce/billing/allowancePolicy.ts"
+    },
+    {
+      "afterCollectionSha256": "5f75090881094fcc6f54bb00a3724102c385bc7f200135511046cfd64fd2b310",
+      "beforeGradleSha256": "5f75090881094fcc6f54bb00a3724102c385bc7f200135511046cfd64fd2b310",
+      "beforeNpmSha256": "5f75090881094fcc6f54bb00a3724102c385bc7f200135511046cfd64fd2b310",
+      "expectedDiagnosticSha256": "5f75090881094fcc6f54bb00a3724102c385bc7f200135511046cfd64fd2b310",
+      "inputSha256": "5f75090881094fcc6f54bb00a3724102c385bc7f200135511046cfd64fd2b310",
+      "path": "src/commerce/billing/approvedProduct.ts"
+    },
+    {
+      "afterCollectionSha256": "ec22bdcb4b373f9a944e561853266efa12f0637e9cef848ac2b01df42a34c113",
+      "beforeGradleSha256": "ec22bdcb4b373f9a944e561853266efa12f0637e9cef848ac2b01df42a34c113",
+      "beforeNpmSha256": "ec22bdcb4b373f9a944e561853266efa12f0637e9cef848ac2b01df42a34c113",
+      "expectedDiagnosticSha256": "ec22bdcb4b373f9a944e561853266efa12f0637e9cef848ac2b01df42a34c113",
+      "inputSha256": "ec22bdcb4b373f9a944e561853266efa12f0637e9cef848ac2b01df42a34c113",
+      "path": "src/commerce/billing/billingPresentation.ts"
+    },
+    {
+      "afterCollectionSha256": "28653301fda4e56e985b0009d669c0f4c964f592e48df50e8b58f4622fe9ba54",
+      "beforeGradleSha256": "28653301fda4e56e985b0009d669c0f4c964f592e48df50e8b58f4622fe9ba54",
+      "beforeNpmSha256": "28653301fda4e56e985b0009d669c0f4c964f592e48df50e8b58f4622fe9ba54",
+      "expectedDiagnosticSha256": "28653301fda4e56e985b0009d669c0f4c964f592e48df50e8b58f4622fe9ba54",
+      "inputSha256": "28653301fda4e56e985b0009d669c0f4c964f592e48df50e8b58f4622fe9ba54",
+      "path": "src/commerce/billing/contracts.ts"
+    },
+    {
+      "afterCollectionSha256": "5c98d59569dc11d64720f176ce4c443fe25329b4e4defda7ae8f290948f2ee69",
+      "beforeGradleSha256": "5c98d59569dc11d64720f176ce4c443fe25329b4e4defda7ae8f290948f2ee69",
+      "beforeNpmSha256": "5c98d59569dc11d64720f176ce4c443fe25329b4e4defda7ae8f290948f2ee69",
+      "expectedDiagnosticSha256": "5c98d59569dc11d64720f176ce4c443fe25329b4e4defda7ae8f290948f2ee69",
+      "inputSha256": "5c98d59569dc11d64720f176ce4c443fe25329b4e4defda7ae8f290948f2ee69",
+      "path": "src/commerce/billing/creditPackClient.ts"
+    },
+    {
+      "afterCollectionSha256": "95773d770704e8eeccf2003332e20c63ad04970ef9c7906835df5375ea8893f4",
+      "beforeGradleSha256": "95773d770704e8eeccf2003332e20c63ad04970ef9c7906835df5375ea8893f4",
+      "beforeNpmSha256": "95773d770704e8eeccf2003332e20c63ad04970ef9c7906835df5375ea8893f4",
+      "expectedDiagnosticSha256": "95773d770704e8eeccf2003332e20c63ad04970ef9c7906835df5375ea8893f4",
+      "inputSha256": "95773d770704e8eeccf2003332e20c63ad04970ef9c7906835df5375ea8893f4",
+      "path": "src/commerce/billing/creditPacks.ts"
+    },
+    {
+      "afterCollectionSha256": "fa97508da8efa1a77d2d1da68816081e88336140dc89170887c489bf79f68504",
+      "beforeGradleSha256": "fa97508da8efa1a77d2d1da68816081e88336140dc89170887c489bf79f68504",
+      "beforeNpmSha256": "fa97508da8efa1a77d2d1da68816081e88336140dc89170887c489bf79f68504",
+      "expectedDiagnosticSha256": "fa97508da8efa1a77d2d1da68816081e88336140dc89170887c489bf79f68504",
+      "inputSha256": "fa97508da8efa1a77d2d1da68816081e88336140dc89170887c489bf79f68504",
+      "path": "src/commerce/billing/subscriptionClient.ts"
+    },
+    {
+      "afterCollectionSha256": "49696ac5c940ce9fed09a147663d9402be4a34190fb744ac03ce0ab556334406",
+      "beforeGradleSha256": "49696ac5c940ce9fed09a147663d9402be4a34190fb744ac03ce0ab556334406",
+      "beforeNpmSha256": "49696ac5c940ce9fed09a147663d9402be4a34190fb744ac03ce0ab556334406",
+      "expectedDiagnosticSha256": "49696ac5c940ce9fed09a147663d9402be4a34190fb744ac03ce0ab556334406",
+      "inputSha256": "49696ac5c940ce9fed09a147663d9402be4a34190fb744ac03ce0ab556334406",
+      "path": "src/commerce/foundation/entitlements.ts"
+    },
+    {
+      "afterCollectionSha256": "22a4bf1916320cd761c97705a991e936411303063d03f5aa15c4db79177ed2e4",
+      "beforeGradleSha256": "22a4bf1916320cd761c97705a991e936411303063d03f5aa15c4db79177ed2e4",
+      "beforeNpmSha256": "22a4bf1916320cd761c97705a991e936411303063d03f5aa15c4db79177ed2e4",
+      "expectedDiagnosticSha256": "22a4bf1916320cd761c97705a991e936411303063d03f5aa15c4db79177ed2e4",
+      "inputSha256": "22a4bf1916320cd761c97705a991e936411303063d03f5aa15c4db79177ed2e4",
+      "path": "src/commerce/foundation/identity.ts"
+    },
+    {
+      "afterCollectionSha256": "43a356143ff16010df3aa7c4195b91e364d5fdcf60fb15ad5cf177aa8b1dbb97",
+      "beforeGradleSha256": "43a356143ff16010df3aa7c4195b91e364d5fdcf60fb15ad5cf177aa8b1dbb97",
+      "beforeNpmSha256": "43a356143ff16010df3aa7c4195b91e364d5fdcf60fb15ad5cf177aa8b1dbb97",
+      "expectedDiagnosticSha256": "43a356143ff16010df3aa7c4195b91e364d5fdcf60fb15ad5cf177aa8b1dbb97",
+      "inputSha256": "43a356143ff16010df3aa7c4195b91e364d5fdcf60fb15ad5cf177aa8b1dbb97",
+      "path": "src/config/accountAge.ts"
+    },
+    {
+      "afterCollectionSha256": "b440638a88703d390bcc3b99f7cefe2c4a5b7f152befe31d1f765461be014e3e",
+      "beforeGradleSha256": "b440638a88703d390bcc3b99f7cefe2c4a5b7f152befe31d1f765461be014e3e",
+      "beforeNpmSha256": "b440638a88703d390bcc3b99f7cefe2c4a5b7f152befe31d1f765461be014e3e",
+      "expectedDiagnosticSha256": "b440638a88703d390bcc3b99f7cefe2c4a5b7f152befe31d1f765461be014e3e",
+      "inputSha256": "b440638a88703d390bcc3b99f7cefe2c4a5b7f152befe31d1f765461be014e3e",
+      "path": "src/config/accountCanaryBoundary.ts"
+    },
+    {
+      "afterCollectionSha256": "8f894eae00f983da273b8743f5abedf12dbc642892b918bbf29a07e916d8591d",
+      "beforeGradleSha256": "8f894eae00f983da273b8743f5abedf12dbc642892b918bbf29a07e916d8591d",
+      "beforeNpmSha256": "8f894eae00f983da273b8743f5abedf12dbc642892b918bbf29a07e916d8591d",
+      "expectedDiagnosticSha256": "8f894eae00f983da273b8743f5abedf12dbc642892b918bbf29a07e916d8591d",
+      "inputSha256": "8f894eae00f983da273b8743f5abedf12dbc642892b918bbf29a07e916d8591d",
+      "path": "src/config/accountDeletion.ts"
+    },
+    {
+      "afterCollectionSha256": "f5a722fe4263ed8a493e69358bcc0a908f484c714775de7773b9a9409d89554f",
+      "beforeGradleSha256": "f5a722fe4263ed8a493e69358bcc0a908f484c714775de7773b9a9409d89554f",
+      "beforeNpmSha256": "f5a722fe4263ed8a493e69358bcc0a908f484c714775de7773b9a9409d89554f",
+      "expectedDiagnosticSha256": "f5a722fe4263ed8a493e69358bcc0a908f484c714775de7773b9a9409d89554f",
+      "inputSha256": "f5a722fe4263ed8a493e69358bcc0a908f484c714775de7773b9a9409d89554f",
+      "path": "src/config/accountDevelopment.ts"
+    },
+    {
+      "afterCollectionSha256": "586b8e32c7cfe034fbe6278ef443ea38b837aaed3aa2b27c6186c4dec8dbcd3e",
+      "beforeGradleSha256": "586b8e32c7cfe034fbe6278ef443ea38b837aaed3aa2b27c6186c4dec8dbcd3e",
+      "beforeNpmSha256": "586b8e32c7cfe034fbe6278ef443ea38b837aaed3aa2b27c6186c4dec8dbcd3e",
+      "expectedDiagnosticSha256": "586b8e32c7cfe034fbe6278ef443ea38b837aaed3aa2b27c6186c4dec8dbcd3e",
+      "inputSha256": "586b8e32c7cfe034fbe6278ef443ea38b837aaed3aa2b27c6186c4dec8dbcd3e",
+      "path": "src/config/accountService.ts"
+    },
+    {
+      "afterCollectionSha256": "2041d9c885ec873ade61aaf2aff6e1ff6458a206cae87d0aef7b52d88b057cc1",
+      "beforeGradleSha256": "2041d9c885ec873ade61aaf2aff6e1ff6458a206cae87d0aef7b52d88b057cc1",
+      "beforeNpmSha256": "2041d9c885ec873ade61aaf2aff6e1ff6458a206cae87d0aef7b52d88b057cc1",
+      "expectedDiagnosticSha256": "2041d9c885ec873ade61aaf2aff6e1ff6458a206cae87d0aef7b52d88b057cc1",
+      "inputSha256": "2041d9c885ec873ade61aaf2aff6e1ff6458a206cae87d0aef7b52d88b057cc1",
+      "path": "src/config/accountVerificationClient.ts"
+    },
+    {
+      "afterCollectionSha256": "dc13ec3c54d9c2bd54a2a04b2b722b75f60d8a1d69af60d7590f400174602ce3",
+      "beforeGradleSha256": "dc13ec3c54d9c2bd54a2a04b2b722b75f60d8a1d69af60d7590f400174602ce3",
+      "beforeNpmSha256": "dc13ec3c54d9c2bd54a2a04b2b722b75f60d8a1d69af60d7590f400174602ce3",
+      "expectedDiagnosticSha256": "dc13ec3c54d9c2bd54a2a04b2b722b75f60d8a1d69af60d7590f400174602ce3",
+      "inputSha256": "dc13ec3c54d9c2bd54a2a04b2b722b75f60d8a1d69af60d7590f400174602ce3",
+      "path": "src/config/adminMonitor.ts"
+    },
+    {
+      "afterCollectionSha256": "586be517a14cff383efea0d56421d1c92960e54fb680203b1fe29f67c7433f97",
+      "beforeGradleSha256": "586be517a14cff383efea0d56421d1c92960e54fb680203b1fe29f67c7433f97",
+      "beforeNpmSha256": "586be517a14cff383efea0d56421d1c92960e54fb680203b1fe29f67c7433f97",
+      "expectedDiagnosticSha256": "586be517a14cff383efea0d56421d1c92960e54fb680203b1fe29f67c7433f97",
+      "inputSha256": "586be517a14cff383efea0d56421d1c92960e54fb680203b1fe29f67c7433f97",
+      "path": "src/config/aiDataDisclosure.ts"
+    },
+    {
+      "afterCollectionSha256": "b14974e1a0692254df24ba2ab135edfba461ba02720a020b00bd16fe64eef203",
+      "beforeGradleSha256": "b14974e1a0692254df24ba2ab135edfba461ba02720a020b00bd16fe64eef203",
+      "beforeNpmSha256": "b14974e1a0692254df24ba2ab135edfba461ba02720a020b00bd16fe64eef203",
+      "expectedDiagnosticSha256": "b14974e1a0692254df24ba2ab135edfba461ba02720a020b00bd16fe64eef203",
+      "inputSha256": "b14974e1a0692254df24ba2ab135edfba461ba02720a020b00bd16fe64eef203",
+      "path": "src/config/aiModels.ts"
+    },
+    {
+      "afterCollectionSha256": "c5bbd39522e362330e80401d4a664e9730a80e1218916dd2d032122c929e9602",
+      "beforeGradleSha256": "c5bbd39522e362330e80401d4a664e9730a80e1218916dd2d032122c929e9602",
+      "beforeNpmSha256": "c5bbd39522e362330e80401d4a664e9730a80e1218916dd2d032122c929e9602",
+      "expectedDiagnosticSha256": "c5bbd39522e362330e80401d4a664e9730a80e1218916dd2d032122c929e9602",
+      "inputSha256": "c5bbd39522e362330e80401d4a664e9730a80e1218916dd2d032122c929e9602",
+      "path": "src/config/aiSafety.ts"
+    },
+    {
+      "afterCollectionSha256": "eb3dc5d814c5b1398979356d09d18ff8600629ff6b07d9fa7b88f6d023ccfdf5",
+      "beforeGradleSha256": "eb3dc5d814c5b1398979356d09d18ff8600629ff6b07d9fa7b88f6d023ccfdf5",
+      "beforeNpmSha256": "eb3dc5d814c5b1398979356d09d18ff8600629ff6b07d9fa7b88f6d023ccfdf5",
+      "expectedDiagnosticSha256": "eb3dc5d814c5b1398979356d09d18ff8600629ff6b07d9fa7b88f6d023ccfdf5",
+      "inputSha256": "eb3dc5d814c5b1398979356d09d18ff8600629ff6b07d9fa7b88f6d023ccfdf5",
+      "path": "src/config/appUpdate.ts"
+    },
+    {
+      "afterCollectionSha256": "ae2d5db4cda0189cb9171c543e0d49d8cf5582e3b1d1523347e9f49a8bc99006",
+      "beforeGradleSha256": "ae2d5db4cda0189cb9171c543e0d49d8cf5582e3b1d1523347e9f49a8bc99006",
+      "beforeNpmSha256": "ae2d5db4cda0189cb9171c543e0d49d8cf5582e3b1d1523347e9f49a8bc99006",
+      "expectedDiagnosticSha256": "ae2d5db4cda0189cb9171c543e0d49d8cf5582e3b1d1523347e9f49a8bc99006",
+      "inputSha256": "ae2d5db4cda0189cb9171c543e0d49d8cf5582e3b1d1523347e9f49a8bc99006",
+      "path": "src/config/appVersion.ts"
+    },
+    {
+      "afterCollectionSha256": "1d9128ba770b3a5087e11deb095ba63e236222799f632e83c95a2d63aae65c62",
+      "beforeGradleSha256": "1d9128ba770b3a5087e11deb095ba63e236222799f632e83c95a2d63aae65c62",
+      "beforeNpmSha256": "1d9128ba770b3a5087e11deb095ba63e236222799f632e83c95a2d63aae65c62",
+      "expectedDiagnosticSha256": "1d9128ba770b3a5087e11deb095ba63e236222799f632e83c95a2d63aae65c62",
+      "inputSha256": "1d9128ba770b3a5087e11deb095ba63e236222799f632e83c95a2d63aae65c62",
+      "path": "src/config/betaActivation.ts"
+    },
+    {
+      "afterCollectionSha256": "576042a52112f577376634c2bce91ef548ba4b7a271c97531bce00ce2e75aa65",
+      "beforeGradleSha256": "576042a52112f577376634c2bce91ef548ba4b7a271c97531bce00ce2e75aa65",
+      "beforeNpmSha256": "576042a52112f577376634c2bce91ef548ba4b7a271c97531bce00ce2e75aa65",
+      "expectedDiagnosticSha256": "576042a52112f577376634c2bce91ef548ba4b7a271c97531bce00ce2e75aa65",
+      "inputSha256": "576042a52112f577376634c2bce91ef548ba4b7a271c97531bce00ce2e75aa65",
+      "path": "src/config/brand.ts"
+    },
+    {
+      "afterCollectionSha256": "f38859bd769b4f7b9a84d436160fec83b73fdc9a20b72f7603380c0de7283b7e",
+      "beforeGradleSha256": "f38859bd769b4f7b9a84d436160fec83b73fdc9a20b72f7603380c0de7283b7e",
+      "beforeNpmSha256": "f38859bd769b4f7b9a84d436160fec83b73fdc9a20b72f7603380c0de7283b7e",
+      "expectedDiagnosticSha256": "f38859bd769b4f7b9a84d436160fec83b73fdc9a20b72f7603380c0de7283b7e",
+      "inputSha256": "f38859bd769b4f7b9a84d436160fec83b73fdc9a20b72f7603380c0de7283b7e",
+      "path": "src/config/closedBeta.ts"
+    },
+    {
+      "afterCollectionSha256": "1a6eea799c4f732bd54b6376ea8c216b6e4748d2a78905cb60d437c687b05b89",
+      "beforeGradleSha256": "1a6eea799c4f732bd54b6376ea8c216b6e4748d2a78905cb60d437c687b05b89",
+      "beforeNpmSha256": "1a6eea799c4f732bd54b6376ea8c216b6e4748d2a78905cb60d437c687b05b89",
+      "expectedDiagnosticSha256": "1a6eea799c4f732bd54b6376ea8c216b6e4748d2a78905cb60d437c687b05b89",
+      "inputSha256": "1a6eea799c4f732bd54b6376ea8c216b6e4748d2a78905cb60d437c687b05b89",
+      "path": "src/config/gateway.ts"
+    },
+    {
+      "afterCollectionSha256": "673ccee27ec2920c0d30dd780d19f3dd1a03a99ddd0153b7cdbfe559ad4b850f",
+      "beforeGradleSha256": "673ccee27ec2920c0d30dd780d19f3dd1a03a99ddd0153b7cdbfe559ad4b850f",
+      "beforeNpmSha256": "673ccee27ec2920c0d30dd780d19f3dd1a03a99ddd0153b7cdbfe559ad4b850f",
+      "expectedDiagnosticSha256": "673ccee27ec2920c0d30dd780d19f3dd1a03a99ddd0153b7cdbfe559ad4b850f",
+      "inputSha256": "673ccee27ec2920c0d30dd780d19f3dd1a03a99ddd0153b7cdbfe559ad4b850f",
+      "path": "src/config/networkHost.ts"
+    },
+    {
+      "afterCollectionSha256": "886e45b29353adc1ebd4e85f01901b97da9a45b24d9d41db440c7cd7a4d68d9f",
+      "beforeGradleSha256": "886e45b29353adc1ebd4e85f01901b97da9a45b24d9d41db440c7cd7a4d68d9f",
+      "beforeNpmSha256": "886e45b29353adc1ebd4e85f01901b97da9a45b24d9d41db440c7cd7a4d68d9f",
+      "expectedDiagnosticSha256": "886e45b29353adc1ebd4e85f01901b97da9a45b24d9d41db440c7cd7a4d68d9f",
+      "inputSha256": "886e45b29353adc1ebd4e85f01901b97da9a45b24d9d41db440c7cd7a4d68d9f",
+      "path": "src/config/privacyPolicy.ts"
+    },
+    {
+      "afterCollectionSha256": "af4f850518d5cf4fe4606097f1d77618c5749fc17dbcae7a4ea2d79afaacf287",
+      "beforeGradleSha256": "af4f850518d5cf4fe4606097f1d77618c5749fc17dbcae7a4ea2d79afaacf287",
+      "beforeNpmSha256": "af4f850518d5cf4fe4606097f1d77618c5749fc17dbcae7a4ea2d79afaacf287",
+      "expectedDiagnosticSha256": "af4f850518d5cf4fe4606097f1d77618c5749fc17dbcae7a4ea2d79afaacf287",
+      "inputSha256": "af4f850518d5cf4fe4606097f1d77618c5749fc17dbcae7a4ea2d79afaacf287",
+      "path": "src/config/qualitySignal.ts"
+    },
+    {
+      "afterCollectionSha256": "d85580023e145217158d93e954eba036988394bc82cb81703c35fc38f1469007",
+      "beforeGradleSha256": "d85580023e145217158d93e954eba036988394bc82cb81703c35fc38f1469007",
+      "beforeNpmSha256": "d85580023e145217158d93e954eba036988394bc82cb81703c35fc38f1469007",
+      "expectedDiagnosticSha256": "d85580023e145217158d93e954eba036988394bc82cb81703c35fc38f1469007",
+      "inputSha256": "d85580023e145217158d93e954eba036988394bc82cb81703c35fc38f1469007",
+      "path": "src/config/statutoryRetention.ts"
+    },
+    {
+      "afterCollectionSha256": "a0035fde3a5ae3cda9122368f753529dc84cce19bb68733fc4b4c37ee7100fef",
+      "beforeGradleSha256": "a0035fde3a5ae3cda9122368f753529dc84cce19bb68733fc4b4c37ee7100fef",
+      "beforeNpmSha256": "a0035fde3a5ae3cda9122368f753529dc84cce19bb68733fc4b4c37ee7100fef",
+      "expectedDiagnosticSha256": "a0035fde3a5ae3cda9122368f753529dc84cce19bb68733fc4b4c37ee7100fef",
+      "inputSha256": "a0035fde3a5ae3cda9122368f753529dc84cce19bb68733fc4b4c37ee7100fef",
+      "path": "src/config/subscriptionContract.ts"
+    },
+    {
+      "afterCollectionSha256": "c219e31e5a124350550098de05391093bfae80782c1ee5b801c22c947f3012d9",
+      "beforeGradleSha256": "c219e31e5a124350550098de05391093bfae80782c1ee5b801c22c947f3012d9",
+      "beforeNpmSha256": "c219e31e5a124350550098de05391093bfae80782c1ee5b801c22c947f3012d9",
+      "expectedDiagnosticSha256": "c219e31e5a124350550098de05391093bfae80782c1ee5b801c22c947f3012d9",
+      "inputSha256": "c219e31e5a124350550098de05391093bfae80782c1ee5b801c22c947f3012d9",
+      "path": "src/config/subscriptionReceipts.ts"
+    },
+    {
+      "afterCollectionSha256": "b07040322afa8aed142a33975d81f17fb471962b0fb38d7ea4d67c1a45f36d19",
+      "beforeGradleSha256": "b07040322afa8aed142a33975d81f17fb471962b0fb38d7ea4d67c1a45f36d19",
+      "beforeNpmSha256": "b07040322afa8aed142a33975d81f17fb471962b0fb38d7ea4d67c1a45f36d19",
+      "expectedDiagnosticSha256": "b07040322afa8aed142a33975d81f17fb471962b0fb38d7ea4d67c1a45f36d19",
+      "inputSha256": "b07040322afa8aed142a33975d81f17fb471962b0fb38d7ea4d67c1a45f36d19",
+      "path": "src/config/subscriptionTerms.ts"
+    },
+    {
+      "afterCollectionSha256": "6ea90caaf55ac3839d82048ab884e95ff641c29cc3b563fb13d88e487e5fceef",
+      "beforeGradleSha256": "6ea90caaf55ac3839d82048ab884e95ff641c29cc3b563fb13d88e487e5fceef",
+      "beforeNpmSha256": "6ea90caaf55ac3839d82048ab884e95ff641c29cc3b563fb13d88e487e5fceef",
+      "expectedDiagnosticSha256": "6ea90caaf55ac3839d82048ab884e95ff641c29cc3b563fb13d88e487e5fceef",
+      "inputSha256": "6ea90caaf55ac3839d82048ab884e95ff641c29cc3b563fb13d88e487e5fceef",
+      "path": "src/config/support.ts"
+    },
+    {
+      "afterCollectionSha256": "2e9a7c19a178fbdbbf7d4be66bb6225234ea12845fb59b3209ffffc7927e4dfe",
+      "beforeGradleSha256": "2e9a7c19a178fbdbbf7d4be66bb6225234ea12845fb59b3209ffffc7927e4dfe",
+      "beforeNpmSha256": "2e9a7c19a178fbdbbf7d4be66bb6225234ea12845fb59b3209ffffc7927e4dfe",
+      "expectedDiagnosticSha256": "2e9a7c19a178fbdbbf7d4be66bb6225234ea12845fb59b3209ffffc7927e4dfe",
+      "inputSha256": "2e9a7c19a178fbdbbf7d4be66bb6225234ea12845fb59b3209ffffc7927e4dfe",
+      "path": "src/data/answerFamilyGroups.ts"
+    },
+    {
+      "afterCollectionSha256": "493c803f0a81693ec7466ed6307014ea684f06d2134abc87fba98ad3c9856b98",
+      "beforeGradleSha256": "493c803f0a81693ec7466ed6307014ea684f06d2134abc87fba98ad3c9856b98",
+      "beforeNpmSha256": "493c803f0a81693ec7466ed6307014ea684f06d2134abc87fba98ad3c9856b98",
+      "expectedDiagnosticSha256": "493c803f0a81693ec7466ed6307014ea684f06d2134abc87fba98ad3c9856b98",
+      "inputSha256": "493c803f0a81693ec7466ed6307014ea684f06d2134abc87fba98ad3c9856b98",
+      "path": "src/data/answerFlowHints.ts"
+    },
+    {
+      "afterCollectionSha256": "ce3f70af7858b1f304436f0f0c9731104ea0d0581ff6f5e26bc5d85110baf38a",
+      "beforeGradleSha256": "ce3f70af7858b1f304436f0f0c9731104ea0d0581ff6f5e26bc5d85110baf38a",
+      "beforeNpmSha256": "ce3f70af7858b1f304436f0f0c9731104ea0d0581ff6f5e26bc5d85110baf38a",
+      "expectedDiagnosticSha256": "ce3f70af7858b1f304436f0f0c9731104ea0d0581ff6f5e26bc5d85110baf38a",
+      "inputSha256": "ce3f70af7858b1f304436f0f0c9731104ea0d0581ff6f5e26bc5d85110baf38a",
+      "path": "src/data/answerLearning.ts"
+    },
+    {
+      "afterCollectionSha256": "e961ccac7565baeaa30290a9250c64892d6ea8a015b6fcf03574fcac59e8f36f",
+      "beforeGradleSha256": "e961ccac7565baeaa30290a9250c64892d6ea8a015b6fcf03574fcac59e8f36f",
+      "beforeNpmSha256": "e961ccac7565baeaa30290a9250c64892d6ea8a015b6fcf03574fcac59e8f36f",
+      "expectedDiagnosticSha256": "e961ccac7565baeaa30290a9250c64892d6ea8a015b6fcf03574fcac59e8f36f",
+      "inputSha256": "e961ccac7565baeaa30290a9250c64892d6ea8a015b6fcf03574fcac59e8f36f",
+      "path": "src/data/answerOwnershipSchema.ts"
+    },
+    {
+      "afterCollectionSha256": "8dd612ad47ed1fa68f8ebece9ee30fa3775a6ee5db0e7b85093f3dd65979fca8",
+      "beforeGradleSha256": "8dd612ad47ed1fa68f8ebece9ee30fa3775a6ee5db0e7b85093f3dd65979fca8",
+      "beforeNpmSha256": "8dd612ad47ed1fa68f8ebece9ee30fa3775a6ee5db0e7b85093f3dd65979fca8",
+      "expectedDiagnosticSha256": "8dd612ad47ed1fa68f8ebece9ee30fa3775a6ee5db0e7b85093f3dd65979fca8",
+      "inputSha256": "8dd612ad47ed1fa68f8ebece9ee30fa3775a6ee5db0e7b85093f3dd65979fca8",
+      "path": "src/data/database.ts"
+    },
+    {
+      "afterCollectionSha256": "67c1ec830340cbe5b83347a4832988f4f9a02369823892c039df3d7d8f5cdf63",
+      "beforeGradleSha256": "67c1ec830340cbe5b83347a4832988f4f9a02369823892c039df3d7d8f5cdf63",
+      "beforeNpmSha256": "67c1ec830340cbe5b83347a4832988f4f9a02369823892c039df3d7d8f5cdf63",
+      "expectedDiagnosticSha256": "67c1ec830340cbe5b83347a4832988f4f9a02369823892c039df3d7d8f5cdf63",
+      "inputSha256": "67c1ec830340cbe5b83347a4832988f4f9a02369823892c039df3d7d8f5cdf63",
+      "path": "src/data/databaseInterface.ts"
+    },
+    {
+      "afterCollectionSha256": "d40e3071cf841628e24a2c3ad7723e4dcad3239ac404a85853042624d107e201",
+      "beforeGradleSha256": "d40e3071cf841628e24a2c3ad7723e4dcad3239ac404a85853042624d107e201",
+      "beforeNpmSha256": "d40e3071cf841628e24a2c3ad7723e4dcad3239ac404a85853042624d107e201",
+      "expectedDiagnosticSha256": "d40e3071cf841628e24a2c3ad7723e4dcad3239ac404a85853042624d107e201",
+      "inputSha256": "d40e3071cf841628e24a2c3ad7723e4dcad3239ac404a85853042624d107e201",
+      "path": "src/data/feedbackRevealSchema.ts"
+    },
+    {
+      "afterCollectionSha256": "c6802f12e43dd8955f168206b24c124bb2c1a5c99b5157c04f66e89a9ae751ce",
+      "beforeGradleSha256": "c6802f12e43dd8955f168206b24c124bb2c1a5c99b5157c04f66e89a9ae751ce",
+      "beforeNpmSha256": "c6802f12e43dd8955f168206b24c124bb2c1a5c99b5157c04f66e89a9ae751ce",
+      "expectedDiagnosticSha256": "c6802f12e43dd8955f168206b24c124bb2c1a5c99b5157c04f66e89a9ae751ce",
+      "inputSha256": "c6802f12e43dd8955f168206b24c124bb2c1a5c99b5157c04f66e89a9ae751ce",
+      "path": "src/data/localSpokenAnswer.ts"
+    },
+    {
+      "afterCollectionSha256": "f87ebf9fc365d1a2431391b89cdc73bf7cc27b99ffc84d2ab0832c4713c4710d",
+      "beforeGradleSha256": "f87ebf9fc365d1a2431391b89cdc73bf7cc27b99ffc84d2ab0832c4713c4710d",
+      "beforeNpmSha256": "f87ebf9fc365d1a2431391b89cdc73bf7cc27b99ffc84d2ab0832c4713c4710d",
+      "expectedDiagnosticSha256": "f87ebf9fc365d1a2431391b89cdc73bf7cc27b99ffc84d2ab0832c4713c4710d",
+      "inputSha256": "f87ebf9fc365d1a2431391b89cdc73bf7cc27b99ffc84d2ab0832c4713c4710d",
+      "path": "src/data/migrations.ts"
+    },
+    {
+      "afterCollectionSha256": "182b3ab0868639d97b8aec681142cef3b28979e87cb7e3493197d265244e443b",
+      "beforeGradleSha256": "182b3ab0868639d97b8aec681142cef3b28979e87cb7e3493197d265244e443b",
+      "beforeNpmSha256": "182b3ab0868639d97b8aec681142cef3b28979e87cb7e3493197d265244e443b",
+      "expectedDiagnosticSha256": "182b3ab0868639d97b8aec681142cef3b28979e87cb7e3493197d265244e443b",
+      "inputSha256": "182b3ab0868639d97b8aec681142cef3b28979e87cb7e3493197d265244e443b",
+      "path": "src/data/opicSurvey.ts"
+    },
+    {
+      "afterCollectionSha256": "2a550c01c47eafc5a753251bfda430a430829872de6a044f35b154d6cb6f54aa",
+      "beforeGradleSha256": "2a550c01c47eafc5a753251bfda430a430829872de6a044f35b154d6cb6f54aa",
+      "beforeNpmSha256": "2a550c01c47eafc5a753251bfda430a430829872de6a044f35b154d6cb6f54aa",
+      "expectedDiagnosticSha256": "2a550c01c47eafc5a753251bfda430a430829872de6a044f35b154d6cb6f54aa",
+      "inputSha256": "2a550c01c47eafc5a753251bfda430a430829872de6a044f35b154d6cb6f54aa",
+      "path": "src/data/opicSurveyOptions.ts"
+    },
+    {
+      "afterCollectionSha256": "caee0378c31b21a2b66729e50fc289b5617554b0cbd803fe02a2b2de7ef600ce",
+      "beforeGradleSha256": "caee0378c31b21a2b66729e50fc289b5617554b0cbd803fe02a2b2de7ef600ce",
+      "beforeNpmSha256": "caee0378c31b21a2b66729e50fc289b5617554b0cbd803fe02a2b2de7ef600ce",
+      "expectedDiagnosticSha256": "caee0378c31b21a2b66729e50fc289b5617554b0cbd803fe02a2b2de7ef600ce",
+      "inputSha256": "caee0378c31b21a2b66729e50fc289b5617554b0cbd803fe02a2b2de7ef600ce",
+      "path": "src/data/practiceCatalog.ts"
+    },
+    {
+      "afterCollectionSha256": "962a3134a3fb8895989d6443f423d650d7ee783fb9287dd2f1d2b3acfb74fd83",
+      "beforeGradleSha256": "962a3134a3fb8895989d6443f423d650d7ee783fb9287dd2f1d2b3acfb74fd83",
+      "beforeNpmSha256": "962a3134a3fb8895989d6443f423d650d7ee783fb9287dd2f1d2b3acfb74fd83",
+      "expectedDiagnosticSha256": "962a3134a3fb8895989d6443f423d650d7ee783fb9287dd2f1d2b3acfb74fd83",
+      "inputSha256": "962a3134a3fb8895989d6443f423d650d7ee783fb9287dd2f1d2b3acfb74fd83",
+      "path": "src/data/practiceGoals.ts"
+    },
+    {
+      "afterCollectionSha256": "466a388d38f54d26e28b22068d63a1b2da9cc94b0ae11f562b03bb1dac2bb73f",
+      "beforeGradleSha256": "466a388d38f54d26e28b22068d63a1b2da9cc94b0ae11f562b03bb1dac2bb73f",
+      "beforeNpmSha256": "466a388d38f54d26e28b22068d63a1b2da9cc94b0ae11f562b03bb1dac2bb73f",
+      "expectedDiagnosticSha256": "466a388d38f54d26e28b22068d63a1b2da9cc94b0ae11f562b03bb1dac2bb73f",
+      "inputSha256": "466a388d38f54d26e28b22068d63a1b2da9cc94b0ae11f562b03bb1dac2bb73f",
+      "path": "src/data/qualitySignalSchema.ts"
+    },
+    {
+      "afterCollectionSha256": "0a1e3f647495a84ed357895e108b4db8c0a8b07cf1a21efa0e643d4b266c8f0a",
+      "beforeGradleSha256": "0a1e3f647495a84ed357895e108b4db8c0a8b07cf1a21efa0e643d4b266c8f0a",
+      "beforeNpmSha256": "0a1e3f647495a84ed357895e108b4db8c0a8b07cf1a21efa0e643d4b266c8f0a",
+      "expectedDiagnosticSha256": "0a1e3f647495a84ed357895e108b4db8c0a8b07cf1a21efa0e643d4b266c8f0a",
+      "inputSha256": "0a1e3f647495a84ed357895e108b4db8c0a8b07cf1a21efa0e643d4b266c8f0a",
+      "path": "src/data/questionDiscovery.ts"
+    },
+    {
+      "afterCollectionSha256": "189f1eaaf80a0cf66dd380717ab32dfc5586127274d84c05b903693b30dc1c4f",
+      "beforeGradleSha256": "189f1eaaf80a0cf66dd380717ab32dfc5586127274d84c05b903693b30dc1c4f",
+      "beforeNpmSha256": "189f1eaaf80a0cf66dd380717ab32dfc5586127274d84c05b903693b30dc1c4f",
+      "expectedDiagnosticSha256": "189f1eaaf80a0cf66dd380717ab32dfc5586127274d84c05b903693b30dc1c4f",
+      "inputSha256": "189f1eaaf80a0cf66dd380717ab32dfc5586127274d84c05b903693b30dc1c4f",
+      "path": "src/data/questionPresentation.ts"
+    },
+    {
+      "afterCollectionSha256": "faf39463acae3660d73b86494bd5dcf1712a325d3f1c1a760d3db107936e5bf6",
+      "beforeGradleSha256": "faf39463acae3660d73b86494bd5dcf1712a325d3f1c1a760d3db107936e5bf6",
+      "beforeNpmSha256": "faf39463acae3660d73b86494bd5dcf1712a325d3f1c1a760d3db107936e5bf6",
+      "expectedDiagnosticSha256": "faf39463acae3660d73b86494bd5dcf1712a325d3f1c1a760d3db107936e5bf6",
+      "inputSha256": "faf39463acae3660d73b86494bd5dcf1712a325d3f1c1a760d3db107936e5bf6",
+      "path": "src/data/questionProvenance.ts"
+    },
+    {
+      "afterCollectionSha256": "a4d5ec33b44c99e7267ab1c720bdbf018935a311b86a02ba41b58f817db1e3d1",
+      "beforeGradleSha256": "a4d5ec33b44c99e7267ab1c720bdbf018935a311b86a02ba41b58f817db1e3d1",
+      "beforeNpmSha256": "a4d5ec33b44c99e7267ab1c720bdbf018935a311b86a02ba41b58f817db1e3d1",
+      "expectedDiagnosticSha256": "a4d5ec33b44c99e7267ab1c720bdbf018935a311b86a02ba41b58f817db1e3d1",
+      "inputSha256": "a4d5ec33b44c99e7267ab1c720bdbf018935a311b86a02ba41b58f817db1e3d1",
+      "path": "src/data/questionSources.ts"
+    },
+    {
+      "afterCollectionSha256": "abf71ae0cf490e6969bc2441c971a8bfc66e7f7bdda689f494a4dd63b12d5204",
+      "beforeGradleSha256": "abf71ae0cf490e6969bc2441c971a8bfc66e7f7bdda689f494a4dd63b12d5204",
+      "beforeNpmSha256": "abf71ae0cf490e6969bc2441c971a8bfc66e7f7bdda689f494a4dd63b12d5204",
+      "expectedDiagnosticSha256": "abf71ae0cf490e6969bc2441c971a8bfc66e7f7bdda689f494a4dd63b12d5204",
+      "inputSha256": "abf71ae0cf490e6969bc2441c971a8bfc66e7f7bdda689f494a4dd63b12d5204",
+      "path": "src/data/questions/cafes.ts"
+    },
+    {
+      "afterCollectionSha256": "c958ce109d3a8a3d83efbd2516eb2f9280670fdb7ec6f9fa3bced05fce38476c",
+      "beforeGradleSha256": "c958ce109d3a8a3d83efbd2516eb2f9280670fdb7ec6f9fa3bced05fce38476c",
+      "beforeNpmSha256": "c958ce109d3a8a3d83efbd2516eb2f9280670fdb7ec6f9fa3bced05fce38476c",
+      "expectedDiagnosticSha256": "c958ce109d3a8a3d83efbd2516eb2f9280670fdb7ec6f9fa3bced05fce38476c",
+      "inputSha256": "c958ce109d3a8a3d83efbd2516eb2f9280670fdb7ec6f9fa3bced05fce38476c",
+      "path": "src/data/questions/celebrations.ts"
+    },
+    {
+      "afterCollectionSha256": "5ed096aa565771e5805b4332474581bf3373fbf3b618a50c627615ab3da9b68b",
+      "beforeGradleSha256": "5ed096aa565771e5805b4332474581bf3373fbf3b618a50c627615ab3da9b68b",
+      "beforeNpmSha256": "5ed096aa565771e5805b4332474581bf3373fbf3b618a50c627615ab3da9b68b",
+      "expectedDiagnosticSha256": "5ed096aa565771e5805b4332474581bf3373fbf3b618a50c627615ab3da9b68b",
+      "inputSha256": "5ed096aa565771e5805b4332474581bf3373fbf3b618a50c627615ab3da9b68b",
+      "path": "src/data/questions/clothing.ts"
+    },
+    {
+      "afterCollectionSha256": "d25e4a8dc65d9e2edba41c1150a676babc4ad24f9635871e4d9300f3ee6bec49",
+      "beforeGradleSha256": "d25e4a8dc65d9e2edba41c1150a676babc4ad24f9635871e4d9300f3ee6bec49",
+      "beforeNpmSha256": "d25e4a8dc65d9e2edba41c1150a676babc4ad24f9635871e4d9300f3ee6bec49",
+      "expectedDiagnosticSha256": "d25e4a8dc65d9e2edba41c1150a676babc4ad24f9635871e4d9300f3ee6bec49",
+      "inputSha256": "d25e4a8dc65d9e2edba41c1150a676babc4ad24f9635871e4d9300f3ee6bec49",
+      "path": "src/data/questions/cooking.ts"
+    },
+    {
+      "afterCollectionSha256": "50112679b7ba83e296e1f81506e247e894ef809d89c5f84bad14c68ae98e1a29",
+      "beforeGradleSha256": "50112679b7ba83e296e1f81506e247e894ef809d89c5f84bad14c68ae98e1a29",
+      "beforeNpmSha256": "50112679b7ba83e296e1f81506e247e894ef809d89c5f84bad14c68ae98e1a29",
+      "expectedDiagnosticSha256": "50112679b7ba83e296e1f81506e247e894ef809d89c5f84bad14c68ae98e1a29",
+      "inputSha256": "50112679b7ba83e296e1f81506e247e894ef809d89c5f84bad14c68ae98e1a29",
+      "path": "src/data/questions/environment.ts"
+    },
+    {
+      "afterCollectionSha256": "de2abaed855b6c4b53585f5e14518beb51bb06aba45a58fbaf5094ef4d0f7894",
+      "beforeGradleSha256": "de2abaed855b6c4b53585f5e14518beb51bb06aba45a58fbaf5094ef4d0f7894",
+      "beforeNpmSha256": "de2abaed855b6c4b53585f5e14518beb51bb06aba45a58fbaf5094ef4d0f7894",
+      "expectedDiagnosticSha256": "de2abaed855b6c4b53585f5e14518beb51bb06aba45a58fbaf5094ef4d0f7894",
+      "inputSha256": "de2abaed855b6c4b53585f5e14518beb51bb06aba45a58fbaf5094ef4d0f7894",
+      "path": "src/data/questions/exercise.ts"
+    },
+    {
+      "afterCollectionSha256": "3d84ae5526305b18ae4f38155b1e58923f44679f7cd9ebe6644c607b28130ce2",
+      "beforeGradleSha256": "3d84ae5526305b18ae4f38155b1e58923f44679f7cd9ebe6644c607b28130ce2",
+      "beforeNpmSha256": "3d84ae5526305b18ae4f38155b1e58923f44679f7cd9ebe6644c607b28130ce2",
+      "expectedDiagnosticSha256": "3d84ae5526305b18ae4f38155b1e58923f44679f7cd9ebe6644c607b28130ce2",
+      "inputSha256": "3d84ae5526305b18ae4f38155b1e58923f44679f7cd9ebe6644c607b28130ce2",
+      "path": "src/data/questions/freeTime.ts"
+    },
+    {
+      "afterCollectionSha256": "4e9da176a3a4dca35a7b120b8b5f03ac80004c1a6e8ecf9369f6ee8487416dac",
+      "beforeGradleSha256": "4e9da176a3a4dca35a7b120b8b5f03ac80004c1a6e8ecf9369f6ee8487416dac",
+      "beforeNpmSha256": "4e9da176a3a4dca35a7b120b8b5f03ac80004c1a6e8ecf9369f6ee8487416dac",
+      "expectedDiagnosticSha256": "4e9da176a3a4dca35a7b120b8b5f03ac80004c1a6e8ecf9369f6ee8487416dac",
+      "inputSha256": "4e9da176a3a4dca35a7b120b8b5f03ac80004c1a6e8ecf9369f6ee8487416dac",
+      "path": "src/data/questions/health.ts"
+    },
+    {
+      "afterCollectionSha256": "3c26fba3ddc24995c3074e76d5d993ccf6de3b4dd27eaf9d0db06502af6f7fa3",
+      "beforeGradleSha256": "3c26fba3ddc24995c3074e76d5d993ccf6de3b4dd27eaf9d0db06502af6f7fa3",
+      "beforeNpmSha256": "3c26fba3ddc24995c3074e76d5d993ccf6de3b4dd27eaf9d0db06502af6f7fa3",
+      "expectedDiagnosticSha256": "3c26fba3ddc24995c3074e76d5d993ccf6de3b4dd27eaf9d0db06502af6f7fa3",
+      "inputSha256": "3c26fba3ddc24995c3074e76d5d993ccf6de3b4dd27eaf9d0db06502af6f7fa3",
+      "path": "src/data/questions/home.ts"
+    },
+    {
+      "afterCollectionSha256": "2d8b9b22b519fab60b0204778a706ce3ecf83fc1b762c5767dc33b9f6ddd0319",
+      "beforeGradleSha256": "2d8b9b22b519fab60b0204778a706ce3ecf83fc1b762c5767dc33b9f6ddd0319",
+      "beforeNpmSha256": "2d8b9b22b519fab60b0204778a706ce3ecf83fc1b762c5767dc33b9f6ddd0319",
+      "expectedDiagnosticSha256": "2d8b9b22b519fab60b0204778a706ce3ecf83fc1b762c5767dc33b9f6ddd0319",
+      "inputSha256": "2d8b9b22b519fab60b0204778a706ce3ecf83fc1b762c5767dc33b9f6ddd0319",
+      "path": "src/data/questions/index.ts"
+    },
+    {
+      "afterCollectionSha256": "6c3adedc5eee751a2d1d2162abe63950ef7c06f447ca83e292077311c28ff804",
+      "beforeGradleSha256": "6c3adedc5eee751a2d1d2162abe63950ef7c06f447ca83e292077311c28ff804",
+      "beforeNpmSha256": "6c3adedc5eee751a2d1d2162abe63950ef7c06f447ca83e292077311c28ff804",
+      "expectedDiagnosticSha256": "6c3adedc5eee751a2d1d2162abe63950ef7c06f447ca83e292077311c28ff804",
+      "inputSha256": "6c3adedc5eee751a2d1d2162abe63950ef7c06f447ca83e292077311c28ff804",
+      "path": "src/data/questions/media.ts"
+    },
+    {
+      "afterCollectionSha256": "937a66b20d013e1514e191f113873f72cda84f428f099d3fc164ee928cb60358",
+      "beforeGradleSha256": "937a66b20d013e1514e191f113873f72cda84f428f099d3fc164ee928cb60358",
+      "beforeNpmSha256": "937a66b20d013e1514e191f113873f72cda84f428f099d3fc164ee928cb60358",
+      "expectedDiagnosticSha256": "937a66b20d013e1514e191f113873f72cda84f428f099d3fc164ee928cb60358",
+      "inputSha256": "937a66b20d013e1514e191f113873f72cda84f428f099d3fc164ee928cb60358",
+      "path": "src/data/questions/movies.ts"
+    },
+    {
+      "afterCollectionSha256": "9093929b2170a3eff0a9c3959b93db77969460211d9583bdc3f531f27272cf7e",
+      "beforeGradleSha256": "9093929b2170a3eff0a9c3959b93db77969460211d9583bdc3f531f27272cf7e",
+      "beforeNpmSha256": "9093929b2170a3eff0a9c3959b93db77969460211d9583bdc3f531f27272cf7e",
+      "expectedDiagnosticSha256": "9093929b2170a3eff0a9c3959b93db77969460211d9583bdc3f531f27272cf7e",
+      "inputSha256": "9093929b2170a3eff0a9c3959b93db77969460211d9583bdc3f531f27272cf7e",
+      "path": "src/data/questions/music.ts"
+    },
+    {
+      "afterCollectionSha256": "de07dfc870f069e41b9576b237d9f5f19ec6ae1a867cea3eff9dfa44aba9d02a",
+      "beforeGradleSha256": "de07dfc870f069e41b9576b237d9f5f19ec6ae1a867cea3eff9dfa44aba9d02a",
+      "beforeNpmSha256": "de07dfc870f069e41b9576b237d9f5f19ec6ae1a867cea3eff9dfa44aba9d02a",
+      "expectedDiagnosticSha256": "de07dfc870f069e41b9576b237d9f5f19ec6ae1a867cea3eff9dfa44aba9d02a",
+      "inputSha256": "de07dfc870f069e41b9576b237d9f5f19ec6ae1a867cea3eff9dfa44aba9d02a",
+      "path": "src/data/questions/neighborhood.ts"
+    },
+    {
+      "afterCollectionSha256": "01f7066bfbcd3651b6d250ea0e452e4be59d3c822da4405226a45a1efd8f09ca",
+      "beforeGradleSha256": "01f7066bfbcd3651b6d250ea0e452e4be59d3c822da4405226a45a1efd8f09ca",
+      "beforeNpmSha256": "01f7066bfbcd3651b6d250ea0e452e4be59d3c822da4405226a45a1efd8f09ca",
+      "expectedDiagnosticSha256": "01f7066bfbcd3651b6d250ea0e452e4be59d3c822da4405226a45a1efd8f09ca",
+      "inputSha256": "01f7066bfbcd3651b6d250ea0e452e4be59d3c822da4405226a45a1efd8f09ca",
+      "path": "src/data/questions/pack.ts"
+    },
+    {
+      "afterCollectionSha256": "0b74004062631f033d1f9182187eca35f5fd28c17f84e6622bb7de8402a199be",
+      "beforeGradleSha256": "0b74004062631f033d1f9182187eca35f5fd28c17f84e6622bb7de8402a199be",
+      "beforeNpmSha256": "0b74004062631f033d1f9182187eca35f5fd28c17f84e6622bb7de8402a199be",
+      "expectedDiagnosticSha256": "0b74004062631f033d1f9182187eca35f5fd28c17f84e6622bb7de8402a199be",
+      "inputSha256": "0b74004062631f033d1f9182187eca35f5fd28c17f84e6622bb7de8402a199be",
+      "path": "src/data/questions/park.ts"
+    },
+    {
+      "afterCollectionSha256": "5c7a92d85f45a15c23714aa325402e6b7796406204e5372fff81fecfee959767",
+      "beforeGradleSha256": "5c7a92d85f45a15c23714aa325402e6b7796406204e5372fff81fecfee959767",
+      "beforeNpmSha256": "5c7a92d85f45a15c23714aa325402e6b7796406204e5372fff81fecfee959767",
+      "expectedDiagnosticSha256": "5c7a92d85f45a15c23714aa325402e6b7796406204e5372fff81fecfee959767",
+      "inputSha256": "5c7a92d85f45a15c23714aa325402e6b7796406204e5372fff81fecfee959767",
+      "path": "src/data/questions/people.ts"
+    },
+    {
+      "afterCollectionSha256": "492acc8994c141377ee66fd8301b43390bc7a4f659d905f415f0789dcc609a8b",
+      "beforeGradleSha256": "492acc8994c141377ee66fd8301b43390bc7a4f659d905f415f0789dcc609a8b",
+      "beforeNpmSha256": "492acc8994c141377ee66fd8301b43390bc7a4f659d905f415f0789dcc609a8b",
+      "expectedDiagnosticSha256": "492acc8994c141377ee66fd8301b43390bc7a4f659d905f415f0789dcc609a8b",
+      "inputSha256": "492acc8994c141377ee66fd8301b43390bc7a4f659d905f415f0789dcc609a8b",
+      "path": "src/data/questions/publicServices.ts"
+    },
+    {
+      "afterCollectionSha256": "a5a6010e4ec9654e27e0a311aa3a4883bba9fa41b4372e11ddb472831c9dc164",
+      "beforeGradleSha256": "a5a6010e4ec9654e27e0a311aa3a4883bba9fa41b4372e11ddb472831c9dc164",
+      "beforeNpmSha256": "a5a6010e4ec9654e27e0a311aa3a4883bba9fa41b4372e11ddb472831c9dc164",
+      "expectedDiagnosticSha256": "a5a6010e4ec9654e27e0a311aa3a4883bba9fa41b4372e11ddb472831c9dc164",
+      "inputSha256": "a5a6010e4ec9654e27e0a311aa3a4883bba9fa41b4372e11ddb472831c9dc164",
+      "path": "src/data/questions/reported.ts"
+    },
+    {
+      "afterCollectionSha256": "2b74ea9dc490fc7effaa1d398929a40019ae8bbb3fca0502319e42bb2cbd22f1",
+      "beforeGradleSha256": "2b74ea9dc490fc7effaa1d398929a40019ae8bbb3fca0502319e42bb2cbd22f1",
+      "beforeNpmSha256": "2b74ea9dc490fc7effaa1d398929a40019ae8bbb3fca0502319e42bb2cbd22f1",
+      "expectedDiagnosticSha256": "2b74ea9dc490fc7effaa1d398929a40019ae8bbb3fca0502319e42bb2cbd22f1",
+      "inputSha256": "2b74ea9dc490fc7effaa1d398929a40019ae8bbb3fca0502319e42bb2cbd22f1",
+      "path": "src/data/questions/reportedBatchFive.ts"
+    },
+    {
+      "afterCollectionSha256": "d8bb41249122e127209f4e97bda3df8777ea5a5591a96054f471bb81a64a9421",
+      "beforeGradleSha256": "d8bb41249122e127209f4e97bda3df8777ea5a5591a96054f471bb81a64a9421",
+      "beforeNpmSha256": "d8bb41249122e127209f4e97bda3df8777ea5a5591a96054f471bb81a64a9421",
+      "expectedDiagnosticSha256": "d8bb41249122e127209f4e97bda3df8777ea5a5591a96054f471bb81a64a9421",
+      "inputSha256": "d8bb41249122e127209f4e97bda3df8777ea5a5591a96054f471bb81a64a9421",
+      "path": "src/data/questions/reportedBatchFiveActivities.ts"
+    },
+    {
+      "afterCollectionSha256": "babf7c3de3a3cfecbb092e9e89ef117cffa5ce67ab06df0d6c884f5e6b9573f1",
+      "beforeGradleSha256": "babf7c3de3a3cfecbb092e9e89ef117cffa5ce67ab06df0d6c884f5e6b9573f1",
+      "beforeNpmSha256": "babf7c3de3a3cfecbb092e9e89ef117cffa5ce67ab06df0d6c884f5e6b9573f1",
+      "expectedDiagnosticSha256": "babf7c3de3a3cfecbb092e9e89ef117cffa5ce67ab06df0d6c884f5e6b9573f1",
+      "inputSha256": "babf7c3de3a3cfecbb092e9e89ef117cffa5ce67ab06df0d6c884f5e6b9573f1",
+      "path": "src/data/questions/reportedBatchFiveLife.ts"
+    },
+    {
+      "afterCollectionSha256": "8f42c5d5c2c72ef67a3578256c04c6a6f6eeb4c8d2af2ae5a68aee95608c7a2d",
+      "beforeGradleSha256": "8f42c5d5c2c72ef67a3578256c04c6a6f6eeb4c8d2af2ae5a68aee95608c7a2d",
+      "beforeNpmSha256": "8f42c5d5c2c72ef67a3578256c04c6a6f6eeb4c8d2af2ae5a68aee95608c7a2d",
+      "expectedDiagnosticSha256": "8f42c5d5c2c72ef67a3578256c04c6a6f6eeb4c8d2af2ae5a68aee95608c7a2d",
+      "inputSha256": "8f42c5d5c2c72ef67a3578256c04c6a6f6eeb4c8d2af2ae5a68aee95608c7a2d",
+      "path": "src/data/questions/reportedBatchFiveSociety.ts"
+    },
+    {
+      "afterCollectionSha256": "f0be53e43a8efad818fd938631571cbc946312f17c714c41513b057aa91f391a",
+      "beforeGradleSha256": "f0be53e43a8efad818fd938631571cbc946312f17c714c41513b057aa91f391a",
+      "beforeNpmSha256": "f0be53e43a8efad818fd938631571cbc946312f17c714c41513b057aa91f391a",
+      "expectedDiagnosticSha256": "f0be53e43a8efad818fd938631571cbc946312f17c714c41513b057aa91f391a",
+      "inputSha256": "f0be53e43a8efad818fd938631571cbc946312f17c714c41513b057aa91f391a",
+      "path": "src/data/questions/reportedBatchFour.ts"
+    },
+    {
+      "afterCollectionSha256": "5d1345e86fc8887f3603c65def61df1f3a7747bf47979409f069e5683d8df665",
+      "beforeGradleSha256": "5d1345e86fc8887f3603c65def61df1f3a7747bf47979409f069e5683d8df665",
+      "beforeNpmSha256": "5d1345e86fc8887f3603c65def61df1f3a7747bf47979409f069e5683d8df665",
+      "expectedDiagnosticSha256": "5d1345e86fc8887f3603c65def61df1f3a7747bf47979409f069e5683d8df665",
+      "inputSha256": "5d1345e86fc8887f3603c65def61df1f3a7747bf47979409f069e5683d8df665",
+      "path": "src/data/questions/reportedBatchFourActivities.ts"
+    },
+    {
+      "afterCollectionSha256": "b0d69f4bc609a87e5f007d72f4c065c3c1c38352740340b1a30043983aef666d",
+      "beforeGradleSha256": "b0d69f4bc609a87e5f007d72f4c065c3c1c38352740340b1a30043983aef666d",
+      "beforeNpmSha256": "b0d69f4bc609a87e5f007d72f4c065c3c1c38352740340b1a30043983aef666d",
+      "expectedDiagnosticSha256": "b0d69f4bc609a87e5f007d72f4c065c3c1c38352740340b1a30043983aef666d",
+      "inputSha256": "b0d69f4bc609a87e5f007d72f4c065c3c1c38352740340b1a30043983aef666d",
+      "path": "src/data/questions/reportedBatchFourLife.ts"
+    },
+    {
+      "afterCollectionSha256": "53941303f09865a6dbbc03fe25b87b5f49b9f1e813e7c37ac9859f07ff3ba3d0",
+      "beforeGradleSha256": "53941303f09865a6dbbc03fe25b87b5f49b9f1e813e7c37ac9859f07ff3ba3d0",
+      "beforeNpmSha256": "53941303f09865a6dbbc03fe25b87b5f49b9f1e813e7c37ac9859f07ff3ba3d0",
+      "expectedDiagnosticSha256": "53941303f09865a6dbbc03fe25b87b5f49b9f1e813e7c37ac9859f07ff3ba3d0",
+      "inputSha256": "53941303f09865a6dbbc03fe25b87b5f49b9f1e813e7c37ac9859f07ff3ba3d0",
+      "path": "src/data/questions/reportedBatchFourSociety.ts"
+    },
+    {
+      "afterCollectionSha256": "7ef2915540ae35001c36ac486bb20a8d0c2f55d14b924cc04a18b9e0736de34b",
+      "beforeGradleSha256": "7ef2915540ae35001c36ac486bb20a8d0c2f55d14b924cc04a18b9e0736de34b",
+      "beforeNpmSha256": "7ef2915540ae35001c36ac486bb20a8d0c2f55d14b924cc04a18b9e0736de34b",
+      "expectedDiagnosticSha256": "7ef2915540ae35001c36ac486bb20a8d0c2f55d14b924cc04a18b9e0736de34b",
+      "inputSha256": "7ef2915540ae35001c36ac486bb20a8d0c2f55d14b924cc04a18b9e0736de34b",
+      "path": "src/data/questions/reportedBatchThree.ts"
+    },
+    {
+      "afterCollectionSha256": "241b0c1d3966db85e4174c8001d400bb46dfaefc540c5740e74804d2fe700187",
+      "beforeGradleSha256": "241b0c1d3966db85e4174c8001d400bb46dfaefc540c5740e74804d2fe700187",
+      "beforeNpmSha256": "241b0c1d3966db85e4174c8001d400bb46dfaefc540c5740e74804d2fe700187",
+      "expectedDiagnosticSha256": "241b0c1d3966db85e4174c8001d400bb46dfaefc540c5740e74804d2fe700187",
+      "inputSha256": "241b0c1d3966db85e4174c8001d400bb46dfaefc540c5740e74804d2fe700187",
+      "path": "src/data/questions/reportedBatchTwo.ts"
+    },
+    {
+      "afterCollectionSha256": "c5d67c0fef98fe3bcdb4fb6b4703542109f74fc2ca33b6e22c1f1af79dbdeb29",
+      "beforeGradleSha256": "c5d67c0fef98fe3bcdb4fb6b4703542109f74fc2ca33b6e22c1f1af79dbdeb29",
+      "beforeNpmSha256": "c5d67c0fef98fe3bcdb4fb6b4703542109f74fc2ca33b6e22c1f1af79dbdeb29",
+      "expectedDiagnosticSha256": "c5d67c0fef98fe3bcdb4fb6b4703542109f74fc2ca33b6e22c1f1af79dbdeb29",
+      "inputSha256": "c5d67c0fef98fe3bcdb4fb6b4703542109f74fc2ca33b6e22c1f1af79dbdeb29",
+      "path": "src/data/questions/restaurants.ts"
+    },
+    {
+      "afterCollectionSha256": "5a638bc39d9f1e4f65f06dcf2621efdab887094047599a91e6fc3ee960735b81",
+      "beforeGradleSha256": "5a638bc39d9f1e4f65f06dcf2621efdab887094047599a91e6fc3ee960735b81",
+      "beforeNpmSha256": "5a638bc39d9f1e4f65f06dcf2621efdab887094047599a91e6fc3ee960735b81",
+      "expectedDiagnosticSha256": "5a638bc39d9f1e4f65f06dcf2621efdab887094047599a91e6fc3ee960735b81",
+      "inputSha256": "5a638bc39d9f1e4f65f06dcf2621efdab887094047599a91e6fc3ee960735b81",
+      "path": "src/data/questions/shopping.ts"
+    },
+    {
+      "afterCollectionSha256": "cfba56638bd66ac94d17124ce0689d07b7d995e20ae13eb4cf5484b0f7769589",
+      "beforeGradleSha256": "cfba56638bd66ac94d17124ce0689d07b7d995e20ae13eb4cf5484b0f7769589",
+      "beforeNpmSha256": "cfba56638bd66ac94d17124ce0689d07b7d995e20ae13eb4cf5484b0f7769589",
+      "expectedDiagnosticSha256": "cfba56638bd66ac94d17124ce0689d07b7d995e20ae13eb4cf5484b0f7769589",
+      "inputSha256": "cfba56638bd66ac94d17124ce0689d07b7d995e20ae13eb4cf5484b0f7769589",
+      "path": "src/data/questions/sources.ts"
+    },
+    {
+      "afterCollectionSha256": "e9b7ec0c6892403f074e1eea561689ae34d0ab51d767fc561128ecbc3614b159",
+      "beforeGradleSha256": "e9b7ec0c6892403f074e1eea561689ae34d0ab51d767fc561128ecbc3614b159",
+      "beforeNpmSha256": "e9b7ec0c6892403f074e1eea561689ae34d0ab51d767fc561128ecbc3614b159",
+      "expectedDiagnosticSha256": "e9b7ec0c6892403f074e1eea561689ae34d0ab51d767fc561128ecbc3614b159",
+      "inputSha256": "e9b7ec0c6892403f074e1eea561689ae34d0ab51d767fc561128ecbc3614b159",
+      "path": "src/data/questions/sports.ts"
+    },
+    {
+      "afterCollectionSha256": "cb82ca463e51a7540722bd4d96c08aa756b21e92222842c4a7c41ccb5cf1cfbc",
+      "beforeGradleSha256": "cb82ca463e51a7540722bd4d96c08aa756b21e92222842c4a7c41ccb5cf1cfbc",
+      "beforeNpmSha256": "cb82ca463e51a7540722bd4d96c08aa756b21e92222842c4a7c41ccb5cf1cfbc",
+      "expectedDiagnosticSha256": "cb82ca463e51a7540722bd4d96c08aa756b21e92222842c4a7c41ccb5cf1cfbc",
+      "inputSha256": "cb82ca463e51a7540722bd4d96c08aa756b21e92222842c4a7c41ccb5cf1cfbc",
+      "path": "src/data/questions/study.ts"
+    },
+    {
+      "afterCollectionSha256": "dc217420e47948aaa26797aaf5bfba2ce2e1f2c789072774d5b45dd9cfbf66eb",
+      "beforeGradleSha256": "dc217420e47948aaa26797aaf5bfba2ce2e1f2c789072774d5b45dd9cfbf66eb",
+      "beforeNpmSha256": "dc217420e47948aaa26797aaf5bfba2ce2e1f2c789072774d5b45dd9cfbf66eb",
+      "expectedDiagnosticSha256": "dc217420e47948aaa26797aaf5bfba2ce2e1f2c789072774d5b45dd9cfbf66eb",
+      "inputSha256": "dc217420e47948aaa26797aaf5bfba2ce2e1f2c789072774d5b45dd9cfbf66eb",
+      "path": "src/data/questions/technology.ts"
+    },
+    {
+      "afterCollectionSha256": "085ca379a8df564e72b3e2f69b8605ce422ad04368ceabd0b14a5667b239de2d",
+      "beforeGradleSha256": "085ca379a8df564e72b3e2f69b8605ce422ad04368ceabd0b14a5667b239de2d",
+      "beforeNpmSha256": "085ca379a8df564e72b3e2f69b8605ce422ad04368ceabd0b14a5667b239de2d",
+      "expectedDiagnosticSha256": "085ca379a8df564e72b3e2f69b8605ce422ad04368ceabd0b14a5667b239de2d",
+      "inputSha256": "085ca379a8df564e72b3e2f69b8605ce422ad04368ceabd0b14a5667b239de2d",
+      "path": "src/data/questions/transportation.ts"
+    },
+    {
+      "afterCollectionSha256": "998e301de4d2786c1213b9682a2d866aa86d9a90659ff605f5eb301d974ab2d8",
+      "beforeGradleSha256": "998e301de4d2786c1213b9682a2d866aa86d9a90659ff605f5eb301d974ab2d8",
+      "beforeNpmSha256": "998e301de4d2786c1213b9682a2d866aa86d9a90659ff605f5eb301d974ab2d8",
+      "expectedDiagnosticSha256": "998e301de4d2786c1213b9682a2d866aa86d9a90659ff605f5eb301d974ab2d8",
+      "inputSha256": "998e301de4d2786c1213b9682a2d866aa86d9a90659ff605f5eb301d974ab2d8",
+      "path": "src/data/questions/travel.ts"
+    },
+    {
+      "afterCollectionSha256": "2d9edd70a313eab9c5007f880f2cd613443f5d24ee083905e7a9b55191fd8ac6",
+      "beforeGradleSha256": "2d9edd70a313eab9c5007f880f2cd613443f5d24ee083905e7a9b55191fd8ac6",
+      "beforeNpmSha256": "2d9edd70a313eab9c5007f880f2cd613443f5d24ee083905e7a9b55191fd8ac6",
+      "expectedDiagnosticSha256": "2d9edd70a313eab9c5007f880f2cd613443f5d24ee083905e7a9b55191fd8ac6",
+      "inputSha256": "2d9edd70a313eab9c5007f880f2cd613443f5d24ee083905e7a9b55191fd8ac6",
+      "path": "src/data/questions/weather.ts"
+    },
+    {
+      "afterCollectionSha256": "53bcdec69d4028106c7ad6f12b85d6f237dbfd75bfc5104e12b5be3ed64f6f17",
+      "beforeGradleSha256": "53bcdec69d4028106c7ad6f12b85d6f237dbfd75bfc5104e12b5be3ed64f6f17",
+      "beforeNpmSha256": "53bcdec69d4028106c7ad6f12b85d6f237dbfd75bfc5104e12b5be3ed64f6f17",
+      "expectedDiagnosticSha256": "53bcdec69d4028106c7ad6f12b85d6f237dbfd75bfc5104e12b5be3ed64f6f17",
+      "inputSha256": "53bcdec69d4028106c7ad6f12b85d6f237dbfd75bfc5104e12b5be3ed64f6f17",
+      "path": "src/data/questions/work.ts"
+    },
+    {
+      "afterCollectionSha256": "431e378e4a0fdaee4e01c8820f34167487fb0b0b517a3af3c6714b69926ec355",
+      "beforeGradleSha256": "431e378e4a0fdaee4e01c8820f34167487fb0b0b517a3af3c6714b69926ec355",
+      "beforeNpmSha256": "431e378e4a0fdaee4e01c8820f34167487fb0b0b517a3af3c6714b69926ec355",
+      "expectedDiagnosticSha256": "431e378e4a0fdaee4e01c8820f34167487fb0b0b517a3af3c6714b69926ec355",
+      "inputSha256": "431e378e4a0fdaee4e01c8820f34167487fb0b0b517a3af3c6714b69926ec355",
+      "path": "src/data/recallAnalysisSchema.ts"
+    },
+    {
+      "afterCollectionSha256": "217aa0d8d18c398d72e30f19ea107a153be4247674394c327875b04d20642da3",
+      "beforeGradleSha256": "217aa0d8d18c398d72e30f19ea107a153be4247674394c327875b04d20642da3",
+      "beforeNpmSha256": "217aa0d8d18c398d72e30f19ea107a153be4247674394c327875b04d20642da3",
+      "expectedDiagnosticSha256": "217aa0d8d18c398d72e30f19ea107a153be4247674394c327875b04d20642da3",
+      "inputSha256": "217aa0d8d18c398d72e30f19ea107a153be4247674394c327875b04d20642da3",
+      "path": "src/data/reportedSurveyQuestions.ts"
+    },
+    {
+      "afterCollectionSha256": "80b19fdec69924b5a08c641e0580b9f3f210ece7617d80576d9fcdd8f908ab13",
+      "beforeGradleSha256": "80b19fdec69924b5a08c641e0580b9f3f210ece7617d80576d9fcdd8f908ab13",
+      "beforeNpmSha256": "80b19fdec69924b5a08c641e0580b9f3f210ece7617d80576d9fcdd8f908ab13",
+      "expectedDiagnosticSha256": "80b19fdec69924b5a08c641e0580b9f3f210ece7617d80576d9fcdd8f908ab13",
+      "inputSha256": "80b19fdec69924b5a08c641e0580b9f3f210ece7617d80576d9fcdd8f908ab13",
+      "path": "src/data/repository.ts"
+    },
+    {
+      "afterCollectionSha256": "1c9e9d362a299e590d02b62b70ff4da4ae6087717aa3af5560d4c2eb90c6593e",
+      "beforeGradleSha256": "1c9e9d362a299e590d02b62b70ff4da4ae6087717aa3af5560d4c2eb90c6593e",
+      "beforeNpmSha256": "1c9e9d362a299e590d02b62b70ff4da4ae6087717aa3af5560d4c2eb90c6593e",
+      "expectedDiagnosticSha256": "1c9e9d362a299e590d02b62b70ff4da4ae6087717aa3af5560d4c2eb90c6593e",
+      "inputSha256": "1c9e9d362a299e590d02b62b70ff4da4ae6087717aa3af5560d4c2eb90c6593e",
+      "path": "src/data/schema.ts"
+    },
+    {
+      "afterCollectionSha256": "7e1f403c4f9173c0c1dddfcb570bb99333595854f244a52cdcc037513e164629",
+      "beforeGradleSha256": "7e1f403c4f9173c0c1dddfcb570bb99333595854f244a52cdcc037513e164629",
+      "beforeNpmSha256": "7e1f403c4f9173c0c1dddfcb570bb99333595854f244a52cdcc037513e164629",
+      "expectedDiagnosticSha256": "7e1f403c4f9173c0c1dddfcb570bb99333595854f244a52cdcc037513e164629",
+      "inputSha256": "7e1f403c4f9173c0c1dddfcb570bb99333595854f244a52cdcc037513e164629",
+      "path": "src/data/scopedLearningRepository.ts"
+    },
+    {
+      "afterCollectionSha256": "b5a04cc4f400de4679cf15e75f8cfc467504c6b20859aed1be722a0f52018ddd",
+      "beforeGradleSha256": "b5a04cc4f400de4679cf15e75f8cfc467504c6b20859aed1be722a0f52018ddd",
+      "beforeNpmSha256": "b5a04cc4f400de4679cf15e75f8cfc467504c6b20859aed1be722a0f52018ddd",
+      "expectedDiagnosticSha256": "b5a04cc4f400de4679cf15e75f8cfc467504c6b20859aed1be722a0f52018ddd",
+      "inputSha256": "b5a04cc4f400de4679cf15e75f8cfc467504c6b20859aed1be722a0f52018ddd",
+      "path": "src/data/seedData.ts"
+    },
+    {
+      "afterCollectionSha256": "7c1bd669a79d763f0d7fdb44a4a9bb2827acaadee4e3261b6d0a00000e5b6cf0",
+      "beforeGradleSha256": "7c1bd669a79d763f0d7fdb44a4a9bb2827acaadee4e3261b6d0a00000e5b6cf0",
+      "beforeNpmSha256": "7c1bd669a79d763f0d7fdb44a4a9bb2827acaadee4e3261b6d0a00000e5b6cf0",
+      "expectedDiagnosticSha256": "7c1bd669a79d763f0d7fdb44a4a9bb2827acaadee4e3261b6d0a00000e5b6cf0",
+      "inputSha256": "7c1bd669a79d763f0d7fdb44a4a9bb2827acaadee4e3261b6d0a00000e5b6cf0",
+      "path": "src/data/surveyQuestions.ts"
+    },
+    {
+      "afterCollectionSha256": "2d51681bc634e002ecd1555ed9ce96748d394810c1a0f695e98250f94628a093",
+      "beforeGradleSha256": "2d51681bc634e002ecd1555ed9ce96748d394810c1a0f695e98250f94628a093",
+      "beforeNpmSha256": "2d51681bc634e002ecd1555ed9ce96748d394810c1a0f695e98250f94628a093",
+      "expectedDiagnosticSha256": "2d51681bc634e002ecd1555ed9ce96748d394810c1a0f695e98250f94628a093",
+      "inputSha256": "2d51681bc634e002ecd1555ed9ce96748d394810c1a0f695e98250f94628a093",
+      "path": "src/data/syncQuestionCatalog.ts"
+    },
+    {
+      "afterCollectionSha256": "01d83054b2ec0e5d760fbb69c40f9a51fbf70f80054028c286ed4886776926d0",
+      "beforeGradleSha256": "01d83054b2ec0e5d760fbb69c40f9a51fbf70f80054028c286ed4886776926d0",
+      "beforeNpmSha256": "01d83054b2ec0e5d760fbb69c40f9a51fbf70f80054028c286ed4886776926d0",
+      "expectedDiagnosticSha256": "01d83054b2ec0e5d760fbb69c40f9a51fbf70f80054028c286ed4886776926d0",
+      "inputSha256": "01d83054b2ec0e5d760fbb69c40f9a51fbf70f80054028c286ed4886776926d0",
+      "path": "src/data/topicPreferences.ts"
+    },
+    {
+      "afterCollectionSha256": "023d1eb6af3ac8e764c6ce8b1feec465c1c9599183675e55f5ba94fea790bdfe",
+      "beforeGradleSha256": "023d1eb6af3ac8e764c6ce8b1feec465c1c9599183675e55f5ba94fea790bdfe",
+      "beforeNpmSha256": "023d1eb6af3ac8e764c6ce8b1feec465c1c9599183675e55f5ba94fea790bdfe",
+      "expectedDiagnosticSha256": "023d1eb6af3ac8e764c6ce8b1feec465c1c9599183675e55f5ba94fea790bdfe",
+      "inputSha256": "023d1eb6af3ac8e764c6ce8b1feec465c1c9599183675e55f5ba94fea790bdfe",
+      "path": "src/data/topics.ts"
+    },
+    {
+      "afterCollectionSha256": "beaefcc100176ef5dc0109570b306b74924110b378c78070b32200b64dd6469d",
+      "beforeGradleSha256": "beaefcc100176ef5dc0109570b306b74924110b378c78070b32200b64dd6469d",
+      "beforeNpmSha256": "beaefcc100176ef5dc0109570b306b74924110b378c78070b32200b64dd6469d",
+      "expectedDiagnosticSha256": "beaefcc100176ef5dc0109570b306b74924110b378c78070b32200b64dd6469d",
+      "inputSha256": "beaefcc100176ef5dc0109570b306b74924110b378c78070b32200b64dd6469d",
+      "path": "src/data/vocabularyStudy.ts"
+    },
+    {
+      "afterCollectionSha256": "ec57eb30bc06af80099b4fe6cde3406e5c644a78a3afe338a1192ea7f4546e43",
+      "beforeGradleSha256": "ec57eb30bc06af80099b4fe6cde3406e5c644a78a3afe338a1192ea7f4546e43",
+      "beforeNpmSha256": "ec57eb30bc06af80099b4fe6cde3406e5c644a78a3afe338a1192ea7f4546e43",
+      "expectedDiagnosticSha256": "ec57eb30bc06af80099b4fe6cde3406e5c644a78a3afe338a1192ea7f4546e43",
+      "inputSha256": "ec57eb30bc06af80099b4fe6cde3406e5c644a78a3afe338a1192ea7f4546e43",
+      "path": "src/domain/opicSurvey.ts"
+    },
+    {
+      "afterCollectionSha256": "bcab3354fffb387b10cf6bfdf51245ebd9c53ca1713d5d2c4bf580d2f690d9a9",
+      "beforeGradleSha256": "bcab3354fffb387b10cf6bfdf51245ebd9c53ca1713d5d2c4bf580d2f690d9a9",
+      "beforeNpmSha256": "bcab3354fffb387b10cf6bfdf51245ebd9c53ca1713d5d2c4bf580d2f690d9a9",
+      "expectedDiagnosticSha256": "bcab3354fffb387b10cf6bfdf51245ebd9c53ca1713d5d2c4bf580d2f690d9a9",
+      "inputSha256": "bcab3354fffb387b10cf6bfdf51245ebd9c53ca1713d5d2c4bf580d2f690d9a9",
+      "path": "src/domain/practiceGoal.ts"
+    },
+    {
+      "afterCollectionSha256": "acb4e74f7d630c43f71518975666821a6f5059c4187853db92794ff44392b86f",
+      "beforeGradleSha256": "acb4e74f7d630c43f71518975666821a6f5059c4187853db92794ff44392b86f",
+      "beforeNpmSha256": "acb4e74f7d630c43f71518975666821a6f5059c4187853db92794ff44392b86f",
+      "expectedDiagnosticSha256": "acb4e74f7d630c43f71518975666821a6f5059c4187853db92794ff44392b86f",
+      "inputSha256": "acb4e74f7d630c43f71518975666821a6f5059c4187853db92794ff44392b86f",
+      "path": "src/domain/practiceRules.ts"
+    },
+    {
+      "afterCollectionSha256": "b16a078f5ff93c1ac474433b43825253e18e58ef7f9d1cc89823fc2a316d633b",
+      "beforeGradleSha256": "b16a078f5ff93c1ac474433b43825253e18e58ef7f9d1cc89823fc2a316d633b",
+      "beforeNpmSha256": "b16a078f5ff93c1ac474433b43825253e18e58ef7f9d1cc89823fc2a316d633b",
+      "expectedDiagnosticSha256": "b16a078f5ff93c1ac474433b43825253e18e58ef7f9d1cc89823fc2a316d633b",
+      "inputSha256": "b16a078f5ff93c1ac474433b43825253e18e58ef7f9d1cc89823fc2a316d633b",
+      "path": "src/domain/questionCatalog.ts"
+    },
+    {
+      "afterCollectionSha256": "098de69179e36af94913d77f67a96fa7c933fb02d773a897eeeddd3731bab2b6",
+      "beforeGradleSha256": "098de69179e36af94913d77f67a96fa7c933fb02d773a897eeeddd3731bab2b6",
+      "beforeNpmSha256": "098de69179e36af94913d77f67a96fa7c933fb02d773a897eeeddd3731bab2b6",
+      "expectedDiagnosticSha256": "098de69179e36af94913d77f67a96fa7c933fb02d773a897eeeddd3731bab2b6",
+      "inputSha256": "098de69179e36af94913d77f67a96fa7c933fb02d773a897eeeddd3731bab2b6",
+      "path": "src/domain/questionDiscovery.ts"
+    },
+    {
+      "afterCollectionSha256": "6a3da0ec6251648df87e89c3ef2a853876aa0dc77f3aed0ed390e79aeb803829",
+      "beforeGradleSha256": "6a3da0ec6251648df87e89c3ef2a853876aa0dc77f3aed0ed390e79aeb803829",
+      "beforeNpmSha256": "6a3da0ec6251648df87e89c3ef2a853876aa0dc77f3aed0ed390e79aeb803829",
+      "expectedDiagnosticSha256": "6a3da0ec6251648df87e89c3ef2a853876aa0dc77f3aed0ed390e79aeb803829",
+      "inputSha256": "6a3da0ec6251648df87e89c3ef2a853876aa0dc77f3aed0ed390e79aeb803829",
+      "path": "src/domain/topicPreferences.ts"
+    },
+    {
+      "afterCollectionSha256": "1d57b569b16f081d690f191be1eed39542cce7bdc134c6bc261b5f558446eb80",
+      "beforeGradleSha256": "1d57b569b16f081d690f191be1eed39542cce7bdc134c6bc261b5f558446eb80",
+      "beforeNpmSha256": "1d57b569b16f081d690f191be1eed39542cce7bdc134c6bc261b5f558446eb80",
+      "expectedDiagnosticSha256": "1d57b569b16f081d690f191be1eed39542cce7bdc134c6bc261b5f558446eb80",
+      "inputSha256": "1d57b569b16f081d690f191be1eed39542cce7bdc134c6bc261b5f558446eb80",
+      "path": "src/domain/types.ts"
+    },
+    {
+      "afterCollectionSha256": "85eb77cbc6bbaafaf99a66d218340d9b5501dd19ac1ae2ff16e74d224b513486",
+      "beforeGradleSha256": "85eb77cbc6bbaafaf99a66d218340d9b5501dd19ac1ae2ff16e74d224b513486",
+      "beforeNpmSha256": "85eb77cbc6bbaafaf99a66d218340d9b5501dd19ac1ae2ff16e74d224b513486",
+      "expectedDiagnosticSha256": "85eb77cbc6bbaafaf99a66d218340d9b5501dd19ac1ae2ff16e74d224b513486",
+      "inputSha256": "85eb77cbc6bbaafaf99a66d218340d9b5501dd19ac1ae2ff16e74d224b513486",
+      "path": "src/features/billing/SubscriptionReceiptList.tsx"
+    },
+    {
+      "afterCollectionSha256": "d25d38985b95ecbb2c4f2fecc11ab12d761814fd10e66bfce34187563635388c",
+      "beforeGradleSha256": "d25d38985b95ecbb2c4f2fecc11ab12d761814fd10e66bfce34187563635388c",
+      "beforeNpmSha256": "d25d38985b95ecbb2c4f2fecc11ab12d761814fd10e66bfce34187563635388c",
+      "expectedDiagnosticSha256": "d25d38985b95ecbb2c4f2fecc11ab12d761814fd10e66bfce34187563635388c",
+      "inputSha256": "d25d38985b95ecbb2c4f2fecc11ab12d761814fd10e66bfce34187563635388c",
+      "path": "src/features/billing/SubscriptionSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "95247b510066c111acbdaa2b2bfb5bb8ba9d789c068251a6d347815d12190939",
+      "beforeGradleSha256": "95247b510066c111acbdaa2b2bfb5bb8ba9d789c068251a6d347815d12190939",
+      "beforeNpmSha256": "95247b510066c111acbdaa2b2bfb5bb8ba9d789c068251a6d347815d12190939",
+      "expectedDiagnosticSha256": "95247b510066c111acbdaa2b2bfb5bb8ba9d789c068251a6d347815d12190939",
+      "inputSha256": "95247b510066c111acbdaa2b2bfb5bb8ba9d789c068251a6d347815d12190939",
+      "path": "src/features/billing/SubscriptionTerms.tsx"
+    },
+    {
+      "afterCollectionSha256": "344fbee7cfb843f5530fdfa19476116b208331ce97d5269d3b784dd8d0c9b403",
+      "beforeGradleSha256": "344fbee7cfb843f5530fdfa19476116b208331ce97d5269d3b784dd8d0c9b403",
+      "beforeNpmSha256": "344fbee7cfb843f5530fdfa19476116b208331ce97d5269d3b784dd8d0c9b403",
+      "expectedDiagnosticSha256": "344fbee7cfb843f5530fdfa19476116b208331ce97d5269d3b784dd8d0c9b403",
+      "inputSha256": "344fbee7cfb843f5530fdfa19476116b208331ce97d5269d3b784dd8d0c9b403",
+      "path": "src/features/expressions/ExpressionsScreen.tsx"
+    },
+    {
+      "afterCollectionSha256": "087ef90feb06eec37cb799d5583e5db8ab80d561e96529911372c744870f25c5",
+      "beforeGradleSha256": "087ef90feb06eec37cb799d5583e5db8ab80d561e96529911372c744870f25c5",
+      "beforeNpmSha256": "087ef90feb06eec37cb799d5583e5db8ab80d561e96529911372c744870f25c5",
+      "expectedDiagnosticSha256": "087ef90feb06eec37cb799d5583e5db8ab80d561e96529911372c744870f25c5",
+      "inputSha256": "087ef90feb06eec37cb799d5583e5db8ab80d561e96529911372c744870f25c5",
+      "path": "src/features/expressions/VocabularyCard.tsx"
+    },
+    {
+      "afterCollectionSha256": "f806d4a86bc0577c3087f61353ddb3f752afc32491a4370d34c7a664281ea724",
+      "beforeGradleSha256": "f806d4a86bc0577c3087f61353ddb3f752afc32491a4370d34c7a664281ea724",
+      "beforeNpmSha256": "f806d4a86bc0577c3087f61353ddb3f752afc32491a4370d34c7a664281ea724",
+      "expectedDiagnosticSha256": "f806d4a86bc0577c3087f61353ddb3f752afc32491a4370d34c7a664281ea724",
+      "inputSha256": "f806d4a86bc0577c3087f61353ddb3f752afc32491a4370d34c7a664281ea724",
+      "path": "src/features/goals/PracticeClassPicker.tsx"
+    },
+    {
+      "afterCollectionSha256": "a59be2f434eaf1997d8390f9004f5bd6e7705768dc433d72b4d1baeca0d1da8f",
+      "beforeGradleSha256": "a59be2f434eaf1997d8390f9004f5bd6e7705768dc433d72b4d1baeca0d1da8f",
+      "beforeNpmSha256": "a59be2f434eaf1997d8390f9004f5bd6e7705768dc433d72b4d1baeca0d1da8f",
+      "expectedDiagnosticSha256": "a59be2f434eaf1997d8390f9004f5bd6e7705768dc433d72b4d1baeca0d1da8f",
+      "inputSha256": "a59be2f434eaf1997d8390f9004f5bd6e7705768dc433d72b4d1baeca0d1da8f",
+      "path": "src/features/goals/PracticeGoalContext.tsx"
+    },
+    {
+      "afterCollectionSha256": "644f6e6abf4133f6f3ece742251fbcf5219308dbc579e300f418d3a8213d050a",
+      "beforeGradleSha256": "644f6e6abf4133f6f3ece742251fbcf5219308dbc579e300f418d3a8213d050a",
+      "beforeNpmSha256": "644f6e6abf4133f6f3ece742251fbcf5219308dbc579e300f418d3a8213d050a",
+      "expectedDiagnosticSha256": "644f6e6abf4133f6f3ece742251fbcf5219308dbc579e300f418d3a8213d050a",
+      "inputSha256": "644f6e6abf4133f6f3ece742251fbcf5219308dbc579e300f418d3a8213d050a",
+      "path": "src/features/goals/PracticeGoalLabel.tsx"
+    },
+    {
+      "afterCollectionSha256": "ddfa9415cc360f9266ff451b96eb6a53a035301b1118eef30383e164564565fb",
+      "beforeGradleSha256": "ddfa9415cc360f9266ff451b96eb6a53a035301b1118eef30383e164564565fb",
+      "beforeNpmSha256": "ddfa9415cc360f9266ff451b96eb6a53a035301b1118eef30383e164564565fb",
+      "expectedDiagnosticSha256": "ddfa9415cc360f9266ff451b96eb6a53a035301b1118eef30383e164564565fb",
+      "inputSha256": "ddfa9415cc360f9266ff451b96eb6a53a035301b1118eef30383e164564565fb",
+      "path": "src/features/home/resolveSpeakingEntry.ts"
+    },
+    {
+      "afterCollectionSha256": "bdb07a7754813c7f0eb91a61f0ebe08140fcee80ddbe4d19f16210c44719b278",
+      "beforeGradleSha256": "bdb07a7754813c7f0eb91a61f0ebe08140fcee80ddbe4d19f16210c44719b278",
+      "beforeNpmSha256": "bdb07a7754813c7f0eb91a61f0ebe08140fcee80ddbe4d19f16210c44719b278",
+      "expectedDiagnosticSha256": "bdb07a7754813c7f0eb91a61f0ebe08140fcee80ddbe4d19f16210c44719b278",
+      "inputSha256": "bdb07a7754813c7f0eb91a61f0ebe08140fcee80ddbe4d19f16210c44719b278",
+      "path": "src/features/notes/AiResultSafety.tsx"
+    },
+    {
+      "afterCollectionSha256": "0ec6e383179e5b653e5d37978f3c6decc3dd89220e5e9ca6bd15f7a4026bf596",
+      "beforeGradleSha256": "0ec6e383179e5b653e5d37978f3c6decc3dd89220e5e9ca6bd15f7a4026bf596",
+      "beforeNpmSha256": "0ec6e383179e5b653e5d37978f3c6decc3dd89220e5e9ca6bd15f7a4026bf596",
+      "expectedDiagnosticSha256": "0ec6e383179e5b653e5d37978f3c6decc3dd89220e5e9ca6bd15f7a4026bf596",
+      "inputSha256": "0ec6e383179e5b653e5d37978f3c6decc3dd89220e5e9ca6bd15f7a4026bf596",
+      "path": "src/features/notes/FeedbackContent.tsx"
+    },
+    {
+      "afterCollectionSha256": "c74fde02c96d34dc56cf8bdf5fccd4425a6eaf2442a6a82a5b32ed8f3fcd552b",
+      "beforeGradleSha256": "c74fde02c96d34dc56cf8bdf5fccd4425a6eaf2442a6a82a5b32ed8f3fcd552b",
+      "beforeNpmSha256": "c74fde02c96d34dc56cf8bdf5fccd4425a6eaf2442a6a82a5b32ed8f3fcd552b",
+      "expectedDiagnosticSha256": "c74fde02c96d34dc56cf8bdf5fccd4425a6eaf2442a6a82a5b32ed8f3fcd552b",
+      "inputSha256": "c74fde02c96d34dc56cf8bdf5fccd4425a6eaf2442a6a82a5b32ed8f3fcd552b",
+      "path": "src/features/notes/FeedbackSignal.tsx"
+    },
+    {
+      "afterCollectionSha256": "e80910d25a4dbb5c3075b65396c0135e0a7ddaea5b4d6679705124549f846251",
+      "beforeGradleSha256": "e80910d25a4dbb5c3075b65396c0135e0a7ddaea5b4d6679705124549f846251",
+      "beforeNpmSha256": "e80910d25a4dbb5c3075b65396c0135e0a7ddaea5b4d6679705124549f846251",
+      "expectedDiagnosticSha256": "e80910d25a4dbb5c3075b65396c0135e0a7ddaea5b4d6679705124549f846251",
+      "inputSha256": "e80910d25a4dbb5c3075b65396c0135e0a7ddaea5b4d6679705124549f846251",
+      "path": "src/features/notes/FloatingCoachingCard.tsx"
+    },
+    {
+      "afterCollectionSha256": "3fd44d66c41eca4b112db5693868149a2fc1cbf3f4a80e60963c26317bd446df",
+      "beforeGradleSha256": "3fd44d66c41eca4b112db5693868149a2fc1cbf3f4a80e60963c26317bd446df",
+      "beforeNpmSha256": "3fd44d66c41eca4b112db5693868149a2fc1cbf3f4a80e60963c26317bd446df",
+      "expectedDiagnosticSha256": "3fd44d66c41eca4b112db5693868149a2fc1cbf3f4a80e60963c26317bd446df",
+      "inputSha256": "3fd44d66c41eca4b112db5693868149a2fc1cbf3f4a80e60963c26317bd446df",
+      "path": "src/features/notes/NoteDetailScreen.tsx"
+    },
+    {
+      "afterCollectionSha256": "b1bb74d51c74a185d3feb2f797fa6c70b76ba8c1c2623522f676091ebdf4a101",
+      "beforeGradleSha256": "b1bb74d51c74a185d3feb2f797fa6c70b76ba8c1c2623522f676091ebdf4a101",
+      "beforeNpmSha256": "b1bb74d51c74a185d3feb2f797fa6c70b76ba8c1c2623522f676091ebdf4a101",
+      "expectedDiagnosticSha256": "b1bb74d51c74a185d3feb2f797fa6c70b76ba8c1c2623522f676091ebdf4a101",
+      "inputSha256": "b1bb74d51c74a185d3feb2f797fa6c70b76ba8c1c2623522f676091ebdf4a101",
+      "path": "src/features/notes/NotesListScreen.tsx"
+    },
+    {
+      "afterCollectionSha256": "a8d43dc1cc5d836451b231eb7e4fe54799472b4964f9810e3ff3f251c8535d64",
+      "beforeGradleSha256": "a8d43dc1cc5d836451b231eb7e4fe54799472b4964f9810e3ff3f251c8535d64",
+      "beforeNpmSha256": "a8d43dc1cc5d836451b231eb7e4fe54799472b4964f9810e3ff3f251c8535d64",
+      "expectedDiagnosticSha256": "a8d43dc1cc5d836451b231eb7e4fe54799472b4964f9810e3ff3f251c8535d64",
+      "inputSha256": "a8d43dc1cc5d836451b231eb7e4fe54799472b4964f9810e3ff3f251c8535d64",
+      "path": "src/features/notes/PracticeHistory.tsx"
+    },
+    {
+      "afterCollectionSha256": "acd1263455d9dde6ff7a2620751e284d54216e05b6bb5a6cd9f10c5b9e53040d",
+      "beforeGradleSha256": "acd1263455d9dde6ff7a2620751e284d54216e05b6bb5a6cd9f10c5b9e53040d",
+      "beforeNpmSha256": "acd1263455d9dde6ff7a2620751e284d54216e05b6bb5a6cd9f10c5b9e53040d",
+      "expectedDiagnosticSha256": "acd1263455d9dde6ff7a2620751e284d54216e05b6bb5a6cd9f10c5b9e53040d",
+      "inputSha256": "acd1263455d9dde6ff7a2620751e284d54216e05b6bb5a6cd9f10c5b9e53040d",
+      "path": "src/features/notes/SavedRecordingFeedback.tsx"
+    },
+    {
+      "afterCollectionSha256": "7d9157338ee901f871284f8b589ff7702050089b46b3f447d83894e06cc276cd",
+      "beforeGradleSha256": "7d9157338ee901f871284f8b589ff7702050089b46b3f447d83894e06cc276cd",
+      "beforeNpmSha256": "7d9157338ee901f871284f8b589ff7702050089b46b3f447d83894e06cc276cd",
+      "expectedDiagnosticSha256": "7d9157338ee901f871284f8b589ff7702050089b46b3f447d83894e06cc276cd",
+      "inputSha256": "7d9157338ee901f871284f8b589ff7702050089b46b3f447d83894e06cc276cd",
+      "path": "src/features/notes/StoredSubmissionList.tsx"
+    },
+    {
+      "afterCollectionSha256": "d6356904a884a0a508fe05d61d2ec21525152330562596a0339b658495b41d8d",
+      "beforeGradleSha256": "d6356904a884a0a508fe05d61d2ec21525152330562596a0339b658495b41d8d",
+      "beforeNpmSha256": "d6356904a884a0a508fe05d61d2ec21525152330562596a0339b658495b41d8d",
+      "expectedDiagnosticSha256": "d6356904a884a0a508fe05d61d2ec21525152330562596a0339b658495b41d8d",
+      "inputSha256": "d6356904a884a0a508fe05d61d2ec21525152330562596a0339b658495b41d8d",
+      "path": "src/features/notes/TranscriptStage.tsx"
+    },
+    {
+      "afterCollectionSha256": "401e9452b77bbacdb466ea684c4c886f328035ee92c985cf2f60082099a24ec6",
+      "beforeGradleSha256": "401e9452b77bbacdb466ea684c4c886f328035ee92c985cf2f60082099a24ec6",
+      "beforeNpmSha256": "401e9452b77bbacdb466ea684c4c886f328035ee92c985cf2f60082099a24ec6",
+      "expectedDiagnosticSha256": "401e9452b77bbacdb466ea684c4c886f328035ee92c985cf2f60082099a24ec6",
+      "inputSha256": "401e9452b77bbacdb466ea684c4c886f328035ee92c985cf2f60082099a24ec6",
+      "path": "src/features/notes/atomicFeedback.ts"
+    },
+    {
+      "afterCollectionSha256": "e6df08e9e2dbd0c0da4078dbeb5d3180c0e53c9d2e97c1d3add24a10d49da679",
+      "beforeGradleSha256": "e6df08e9e2dbd0c0da4078dbeb5d3180c0e53c9d2e97c1d3add24a10d49da679",
+      "beforeNpmSha256": "e6df08e9e2dbd0c0da4078dbeb5d3180c0e53c9d2e97c1d3add24a10d49da679",
+      "expectedDiagnosticSha256": "e6df08e9e2dbd0c0da4078dbeb5d3180c0e53c9d2e97c1d3add24a10d49da679",
+      "inputSha256": "e6df08e9e2dbd0c0da4078dbeb5d3180c0e53c9d2e97c1d3add24a10d49da679",
+      "path": "src/features/notes/feedbackRevealAnchors.ts"
+    },
+    {
+      "afterCollectionSha256": "bb703054afe9c68c70be6bc08fac3e208cda74176e224589d4b1e26ab5e4c112",
+      "beforeGradleSha256": "bb703054afe9c68c70be6bc08fac3e208cda74176e224589d4b1e26ab5e4c112",
+      "beforeNpmSha256": "bb703054afe9c68c70be6bc08fac3e208cda74176e224589d4b1e26ab5e4c112",
+      "expectedDiagnosticSha256": "bb703054afe9c68c70be6bc08fac3e208cda74176e224589d4b1e26ab5e4c112",
+      "inputSha256": "bb703054afe9c68c70be6bc08fac3e208cda74176e224589d4b1e26ab5e4c112",
+      "path": "src/features/notes/feedbackRevealLayout.ts"
+    },
+    {
+      "afterCollectionSha256": "3dfe992de282101687854fa024ec1d21dfcab215e8c739625144eba564282b5a",
+      "beforeGradleSha256": "3dfe992de282101687854fa024ec1d21dfcab215e8c739625144eba564282b5a",
+      "beforeNpmSha256": "3dfe992de282101687854fa024ec1d21dfcab215e8c739625144eba564282b5a",
+      "expectedDiagnosticSha256": "3dfe992de282101687854fa024ec1d21dfcab215e8c739625144eba564282b5a",
+      "inputSha256": "3dfe992de282101687854fa024ec1d21dfcab215e8c739625144eba564282b5a",
+      "path": "src/features/practice/AnswerPractice.tsx"
+    },
+    {
+      "afterCollectionSha256": "e127b2b9ec945d644798e67cebf896974cbf45c328cdae24b4d93e0eb6df7337",
+      "beforeGradleSha256": "e127b2b9ec945d644798e67cebf896974cbf45c328cdae24b4d93e0eb6df7337",
+      "beforeNpmSha256": "e127b2b9ec945d644798e67cebf896974cbf45c328cdae24b4d93e0eb6df7337",
+      "expectedDiagnosticSha256": "e127b2b9ec945d644798e67cebf896974cbf45c328cdae24b4d93e0eb6df7337",
+      "inputSha256": "e127b2b9ec945d644798e67cebf896974cbf45c328cdae24b4d93e0eb6df7337",
+      "path": "src/features/practice/recallQuestion.ts"
+    },
+    {
+      "afterCollectionSha256": "2dc87640a39fe7a8d3d4c9e07736cdf5e8949a6e43bf71f452cbcd08a8ade66e",
+      "beforeGradleSha256": "2dc87640a39fe7a8d3d4c9e07736cdf5e8949a6e43bf71f452cbcd08a8ade66e",
+      "beforeNpmSha256": "2dc87640a39fe7a8d3d4c9e07736cdf5e8949a6e43bf71f452cbcd08a8ade66e",
+      "expectedDiagnosticSha256": "2dc87640a39fe7a8d3d4c9e07736cdf5e8949a6e43bf71f452cbcd08a8ade66e",
+      "inputSha256": "2dc87640a39fe7a8d3d4c9e07736cdf5e8949a6e43bf71f452cbcd08a8ade66e",
+      "path": "src/features/profile/AccountAgeForm.tsx"
+    },
+    {
+      "afterCollectionSha256": "14e4b37e013f8bfbdd8c78067de685e0b51f08148c6bffc193e904fbf66db724",
+      "beforeGradleSha256": "14e4b37e013f8bfbdd8c78067de685e0b51f08148c6bffc193e904fbf66db724",
+      "beforeNpmSha256": "14e4b37e013f8bfbdd8c78067de685e0b51f08148c6bffc193e904fbf66db724",
+      "expectedDiagnosticSha256": "14e4b37e013f8bfbdd8c78067de685e0b51f08148c6bffc193e904fbf66db724",
+      "inputSha256": "14e4b37e013f8bfbdd8c78067de685e0b51f08148c6bffc193e904fbf66db724",
+      "path": "src/features/profile/AccountAgeSettings.tsx"
+    },
+    {
+      "afterCollectionSha256": "7136f2a3dc3212f82b706bdd6444476646217a3237cffac8978647186a320df3",
+      "beforeGradleSha256": "7136f2a3dc3212f82b706bdd6444476646217a3237cffac8978647186a320df3",
+      "beforeNpmSha256": "7136f2a3dc3212f82b706bdd6444476646217a3237cffac8978647186a320df3",
+      "expectedDiagnosticSha256": "7136f2a3dc3212f82b706bdd6444476646217a3237cffac8978647186a320df3",
+      "inputSha256": "7136f2a3dc3212f82b706bdd6444476646217a3237cffac8978647186a320df3",
+      "path": "src/features/profile/AccountEnrollmentBoundary.tsx"
+    },
+    {
+      "afterCollectionSha256": "d05ba8a37172f3d4a76de65d60cba0a0f3eb9985c025ff9420b3433692f23215",
+      "beforeGradleSha256": "d05ba8a37172f3d4a76de65d60cba0a0f3eb9985c025ff9420b3433692f23215",
+      "beforeNpmSha256": "d05ba8a37172f3d4a76de65d60cba0a0f3eb9985c025ff9420b3433692f23215",
+      "expectedDiagnosticSha256": "d05ba8a37172f3d4a76de65d60cba0a0f3eb9985c025ff9420b3433692f23215",
+      "inputSha256": "d05ba8a37172f3d4a76de65d60cba0a0f3eb9985c025ff9420b3433692f23215",
+      "path": "src/features/profile/AccountServiceGate.tsx"
+    },
+    {
+      "afterCollectionSha256": "745ad0fa603cf1872472d39bd4dfef22c1ea918d0e702fcad5f0eb260fbb72a8",
+      "beforeGradleSha256": "745ad0fa603cf1872472d39bd4dfef22c1ea918d0e702fcad5f0eb260fbb72a8",
+      "beforeNpmSha256": "745ad0fa603cf1872472d39bd4dfef22c1ea918d0e702fcad5f0eb260fbb72a8",
+      "expectedDiagnosticSha256": "745ad0fa603cf1872472d39bd4dfef22c1ea918d0e702fcad5f0eb260fbb72a8",
+      "inputSha256": "745ad0fa603cf1872472d39bd4dfef22c1ea918d0e702fcad5f0eb260fbb72a8",
+      "path": "src/features/profile/AccountServiceNotice.tsx"
+    },
+    {
+      "afterCollectionSha256": "e758b2eff1a1dd4047b292b5bba6de76a940370f549e7defadb4ef9cae3ee757",
+      "beforeGradleSha256": "e758b2eff1a1dd4047b292b5bba6de76a940370f549e7defadb4ef9cae3ee757",
+      "beforeNpmSha256": "e758b2eff1a1dd4047b292b5bba6de76a940370f549e7defadb4ef9cae3ee757",
+      "expectedDiagnosticSha256": "e758b2eff1a1dd4047b292b5bba6de76a940370f549e7defadb4ef9cae3ee757",
+      "inputSha256": "e758b2eff1a1dd4047b292b5bba6de76a940370f549e7defadb4ef9cae3ee757",
+      "path": "src/features/profile/AccountStatusHeader.tsx"
+    },
+    {
+      "afterCollectionSha256": "8bc5c5e247938c158fa7823ac1a832f69f6552db15bb765d2809475e3a96db41",
+      "beforeGradleSha256": "8bc5c5e247938c158fa7823ac1a832f69f6552db15bb765d2809475e3a96db41",
+      "beforeNpmSha256": "8bc5c5e247938c158fa7823ac1a832f69f6552db15bb765d2809475e3a96db41",
+      "expectedDiagnosticSha256": "8bc5c5e247938c158fa7823ac1a832f69f6552db15bb765d2809475e3a96db41",
+      "inputSha256": "8bc5c5e247938c158fa7823ac1a832f69f6552db15bb765d2809475e3a96db41",
+      "path": "src/features/profile/AgeEligibility.tsx"
+    },
+    {
+      "afterCollectionSha256": "d98579d2bcf61566523ae6f7e7ea847e341febc31df3ce48e7f76d24c91903b2",
+      "beforeGradleSha256": "d98579d2bcf61566523ae6f7e7ea847e341febc31df3ce48e7f76d24c91903b2",
+      "beforeNpmSha256": "d98579d2bcf61566523ae6f7e7ea847e341febc31df3ce48e7f76d24c91903b2",
+      "expectedDiagnosticSha256": "d98579d2bcf61566523ae6f7e7ea847e341febc31df3ce48e7f76d24c91903b2",
+      "inputSha256": "d98579d2bcf61566523ae6f7e7ea847e341febc31df3ce48e7f76d24c91903b2",
+      "path": "src/features/profile/CreditPackMembershipSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "fe5d2b1f0aac1efc613a8436f68489ec8f63b9a4514294d0c1934baf2687503d",
+      "beforeGradleSha256": "fe5d2b1f0aac1efc613a8436f68489ec8f63b9a4514294d0c1934baf2687503d",
+      "beforeNpmSha256": "fe5d2b1f0aac1efc613a8436f68489ec8f63b9a4514294d0c1934baf2687503d",
+      "expectedDiagnosticSha256": "fe5d2b1f0aac1efc613a8436f68489ec8f63b9a4514294d0c1934baf2687503d",
+      "inputSha256": "fe5d2b1f0aac1efc613a8436f68489ec8f63b9a4514294d0c1934baf2687503d",
+      "path": "src/features/profile/EmailLoginDialog.tsx"
+    },
+    {
+      "afterCollectionSha256": "646830004c18395fe6704aac70268f7951936b4c4b15b0af112e89b8a8888e72",
+      "beforeGradleSha256": "646830004c18395fe6704aac70268f7951936b4c4b15b0af112e89b8a8888e72",
+      "beforeNpmSha256": "646830004c18395fe6704aac70268f7951936b4c4b15b0af112e89b8a8888e72",
+      "expectedDiagnosticSha256": "646830004c18395fe6704aac70268f7951936b4c4b15b0af112e89b8a8888e72",
+      "inputSha256": "646830004c18395fe6704aac70268f7951936b4c4b15b0af112e89b8a8888e72",
+      "path": "src/features/profile/LoginProviderDialog.tsx"
+    },
+    {
+      "afterCollectionSha256": "97c6cd9942ee8c52b6c90b91410059741f42794304548a3891053fa4b189c578",
+      "beforeGradleSha256": "97c6cd9942ee8c52b6c90b91410059741f42794304548a3891053fa4b189c578",
+      "beforeNpmSha256": "97c6cd9942ee8c52b6c90b91410059741f42794304548a3891053fa4b189c578",
+      "expectedDiagnosticSha256": "97c6cd9942ee8c52b6c90b91410059741f42794304548a3891053fa4b189c578",
+      "inputSha256": "97c6cd9942ee8c52b6c90b91410059741f42794304548a3891053fa4b189c578",
+      "path": "src/features/profile/LoginStartScreen.tsx"
+    },
+    {
+      "afterCollectionSha256": "4ae6f52258f1597abd3d91242cc28b2e0cc2fbf3dcde611e5e43bf8df1c07d0b",
+      "beforeGradleSha256": "4ae6f52258f1597abd3d91242cc28b2e0cc2fbf3dcde611e5e43bf8df1c07d0b",
+      "beforeNpmSha256": "4ae6f52258f1597abd3d91242cc28b2e0cc2fbf3dcde611e5e43bf8df1c07d0b",
+      "expectedDiagnosticSha256": "4ae6f52258f1597abd3d91242cc28b2e0cc2fbf3dcde611e5e43bf8df1c07d0b",
+      "inputSha256": "4ae6f52258f1597abd3d91242cc28b2e0cc2fbf3dcde611e5e43bf8df1c07d0b",
+      "path": "src/features/profile/ProfileAccountSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "fc5324264a89a21a0039393965b0e0d9781a9649fbd49929408374fd7ff693b4",
+      "beforeGradleSha256": "fc5324264a89a21a0039393965b0e0d9781a9649fbd49929408374fd7ff693b4",
+      "beforeNpmSha256": "fc5324264a89a21a0039393965b0e0d9781a9649fbd49929408374fd7ff693b4",
+      "expectedDiagnosticSha256": "fc5324264a89a21a0039393965b0e0d9781a9649fbd49929408374fd7ff693b4",
+      "inputSha256": "fc5324264a89a21a0039393965b0e0d9781a9649fbd49929408374fd7ff693b4",
+      "path": "src/features/profile/ProfileApp.tsx"
+    },
+    {
+      "afterCollectionSha256": "9ed11c9b5ea8d164a1d09e8ab18edf8fbc9df7f6490375a3a4f71c9b9ae7936e",
+      "beforeGradleSha256": "9ed11c9b5ea8d164a1d09e8ab18edf8fbc9df7f6490375a3a4f71c9b9ae7936e",
+      "beforeNpmSha256": "9ed11c9b5ea8d164a1d09e8ab18edf8fbc9df7f6490375a3a4f71c9b9ae7936e",
+      "expectedDiagnosticSha256": "9ed11c9b5ea8d164a1d09e8ab18edf8fbc9df7f6490375a3a4f71c9b9ae7936e",
+      "inputSha256": "9ed11c9b5ea8d164a1d09e8ab18edf8fbc9df7f6490375a3a4f71c9b9ae7936e",
+      "path": "src/features/profile/ProfileMembershipSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "1f4b9f64f1f8da05acb1431c82c32086f31bdf84338eb2937f924b61b3f939b9",
+      "beforeGradleSha256": "1f4b9f64f1f8da05acb1431c82c32086f31bdf84338eb2937f924b61b3f939b9",
+      "beforeNpmSha256": "1f4b9f64f1f8da05acb1431c82c32086f31bdf84338eb2937f924b61b3f939b9",
+      "expectedDiagnosticSha256": "1f4b9f64f1f8da05acb1431c82c32086f31bdf84338eb2937f924b61b3f939b9",
+      "inputSha256": "1f4b9f64f1f8da05acb1431c82c32086f31bdf84338eb2937f924b61b3f939b9",
+      "path": "src/features/profile/ProfileScreen.tsx"
+    },
+    {
+      "afterCollectionSha256": "fe482d8786bb2f6f870b4260937d93d62f85e235c4f0fc85f8946a25ff3010a5",
+      "beforeGradleSha256": "fe482d8786bb2f6f870b4260937d93d62f85e235c4f0fc85f8946a25ff3010a5",
+      "beforeNpmSha256": "fe482d8786bb2f6f870b4260937d93d62f85e235c4f0fc85f8946a25ff3010a5",
+      "expectedDiagnosticSha256": "fe482d8786bb2f6f870b4260937d93d62f85e235c4f0fc85f8946a25ff3010a5",
+      "inputSha256": "fe482d8786bb2f6f870b4260937d93d62f85e235c4f0fc85f8946a25ff3010a5",
+      "path": "src/features/profile/ProfileServices.tsx"
+    },
+    {
+      "afterCollectionSha256": "0fca9a383ecdd2527fa2a2436c76f07df802ebe8e3a3b132fd6da20e39676ebd",
+      "beforeGradleSha256": "0fca9a383ecdd2527fa2a2436c76f07df802ebe8e3a3b132fd6da20e39676ebd",
+      "beforeNpmSha256": "0fca9a383ecdd2527fa2a2436c76f07df802ebe8e3a3b132fd6da20e39676ebd",
+      "expectedDiagnosticSha256": "0fca9a383ecdd2527fa2a2436c76f07df802ebe8e3a3b132fd6da20e39676ebd",
+      "inputSha256": "0fca9a383ecdd2527fa2a2436c76f07df802ebe8e3a3b132fd6da20e39676ebd",
+      "path": "src/features/profile/StartupCover.tsx"
+    },
+    {
+      "afterCollectionSha256": "ad865550bb76d2a767a07f559215bde2c308a47afdc18cbbe07a2eaa314e2bf4",
+      "beforeGradleSha256": "ad865550bb76d2a767a07f559215bde2c308a47afdc18cbbe07a2eaa314e2bf4",
+      "beforeNpmSha256": "ad865550bb76d2a767a07f559215bde2c308a47afdc18cbbe07a2eaa314e2bf4",
+      "expectedDiagnosticSha256": "ad865550bb76d2a767a07f559215bde2c308a47afdc18cbbe07a2eaa314e2bf4",
+      "inputSha256": "ad865550bb76d2a767a07f559215bde2c308a47afdc18cbbe07a2eaa314e2bf4",
+      "path": "src/features/profile/useVisibleAccountStatus.ts"
+    },
+    {
+      "afterCollectionSha256": "fe21e759faf7aeefae2883a3c7fd5d0d3d713324282a2f516c1a5335e710d43b",
+      "beforeGradleSha256": "fe21e759faf7aeefae2883a3c7fd5d0d3d713324282a2f516c1a5335e710d43b",
+      "beforeNpmSha256": "fe21e759faf7aeefae2883a3c7fd5d0d3d713324282a2f516c1a5335e710d43b",
+      "expectedDiagnosticSha256": "fe21e759faf7aeefae2883a3c7fd5d0d3d713324282a2f516c1a5335e710d43b",
+      "inputSha256": "fe21e759faf7aeefae2883a3c7fd5d0d3d713324282a2f516c1a5335e710d43b",
+      "path": "src/features/settings/AccountBackupScreen.tsx"
+    },
+    {
+      "afterCollectionSha256": "b3b12ae8727ff406f4d43242c9cf559078b9337c2838680d4550b61354066cf6",
+      "beforeGradleSha256": "b3b12ae8727ff406f4d43242c9cf559078b9337c2838680d4550b61354066cf6",
+      "beforeNpmSha256": "b3b12ae8727ff406f4d43242c9cf559078b9337c2838680d4550b61354066cf6",
+      "expectedDiagnosticSha256": "b3b12ae8727ff406f4d43242c9cf559078b9337c2838680d4550b61354066cf6",
+      "inputSha256": "b3b12ae8727ff406f4d43242c9cf559078b9337c2838680d4550b61354066cf6",
+      "path": "src/features/settings/AccountCommerceSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "1604d240b8ce0ffa91d624e41540b08388b633ae0f23a28f09bf271448b1e494",
+      "beforeGradleSha256": "1604d240b8ce0ffa91d624e41540b08388b633ae0f23a28f09bf271448b1e494",
+      "beforeNpmSha256": "1604d240b8ce0ffa91d624e41540b08388b633ae0f23a28f09bf271448b1e494",
+      "expectedDiagnosticSha256": "1604d240b8ce0ffa91d624e41540b08388b633ae0f23a28f09bf271448b1e494",
+      "inputSha256": "1604d240b8ce0ffa91d624e41540b08388b633ae0f23a28f09bf271448b1e494",
+      "path": "src/features/settings/AccountDeletionSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "3f86591601a36faea33339ef92de3a241a3eda164b992c1900d25de84e8d4de3",
+      "beforeGradleSha256": "3f86591601a36faea33339ef92de3a241a3eda164b992c1900d25de84e8d4de3",
+      "beforeNpmSha256": "3f86591601a36faea33339ef92de3a241a3eda164b992c1900d25de84e8d4de3",
+      "expectedDiagnosticSha256": "3f86591601a36faea33339ef92de3a241a3eda164b992c1900d25de84e8d4de3",
+      "inputSha256": "3f86591601a36faea33339ef92de3a241a3eda164b992c1900d25de84e8d4de3",
+      "path": "src/features/settings/AccountSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "114129987326aff5cf79200f809fca95ef216796197aea8084ab5f8a639f61b8",
+      "beforeGradleSha256": "114129987326aff5cf79200f809fca95ef216796197aea8084ab5f8a639f61b8",
+      "beforeNpmSha256": "114129987326aff5cf79200f809fca95ef216796197aea8084ab5f8a639f61b8",
+      "expectedDiagnosticSha256": "114129987326aff5cf79200f809fca95ef216796197aea8084ab5f8a639f61b8",
+      "inputSha256": "114129987326aff5cf79200f809fca95ef216796197aea8084ab5f8a639f61b8",
+      "path": "src/features/settings/AdminMonitorSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "3ec9c9b52ebe5e1fc7bf0dd0a35c1c6e4ab4974dbbd7d8dc6a43e0e1cb4d7632",
+      "beforeGradleSha256": "3ec9c9b52ebe5e1fc7bf0dd0a35c1c6e4ab4974dbbd7d8dc6a43e0e1cb4d7632",
+      "beforeNpmSha256": "3ec9c9b52ebe5e1fc7bf0dd0a35c1c6e4ab4974dbbd7d8dc6a43e0e1cb4d7632",
+      "expectedDiagnosticSha256": "3ec9c9b52ebe5e1fc7bf0dd0a35c1c6e4ab4974dbbd7d8dc6a43e0e1cb4d7632",
+      "inputSha256": "3ec9c9b52ebe5e1fc7bf0dd0a35c1c6e4ab4974dbbd7d8dc6a43e0e1cb4d7632",
+      "path": "src/features/settings/AiDataDisclosure.tsx"
+    },
+    {
+      "afterCollectionSha256": "9e42df13cc9ebe4ff0c27b7c6a72526c525c6b52ceef82958146a6586a6174dd",
+      "beforeGradleSha256": "9e42df13cc9ebe4ff0c27b7c6a72526c525c6b52ceef82958146a6586a6174dd",
+      "beforeNpmSha256": "9e42df13cc9ebe4ff0c27b7c6a72526c525c6b52ceef82958146a6586a6174dd",
+      "expectedDiagnosticSha256": "9e42df13cc9ebe4ff0c27b7c6a72526c525c6b52ceef82958146a6586a6174dd",
+      "inputSha256": "9e42df13cc9ebe4ff0c27b7c6a72526c525c6b52ceef82958146a6586a6174dd",
+      "path": "src/features/settings/AppUpdateBoundary.tsx"
+    },
+    {
+      "afterCollectionSha256": "4456d9ba6671a7fda7c9bbd6ea7fb0d0712e52f9a4e7ad01317ecad604584aa6",
+      "beforeGradleSha256": "4456d9ba6671a7fda7c9bbd6ea7fb0d0712e52f9a4e7ad01317ecad604584aa6",
+      "beforeNpmSha256": "4456d9ba6671a7fda7c9bbd6ea7fb0d0712e52f9a4e7ad01317ecad604584aa6",
+      "expectedDiagnosticSha256": "4456d9ba6671a7fda7c9bbd6ea7fb0d0712e52f9a4e7ad01317ecad604584aa6",
+      "inputSha256": "4456d9ba6671a7fda7c9bbd6ea7fb0d0712e52f9a4e7ad01317ecad604584aa6",
+      "path": "src/features/settings/AppUpdateSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "d24df54b8970dd3fc9bc30f5d3f1c69b465ff673d0c8a58a73494ff912e565b7",
+      "beforeGradleSha256": "d24df54b8970dd3fc9bc30f5d3f1c69b465ff673d0c8a58a73494ff912e565b7",
+      "beforeNpmSha256": "d24df54b8970dd3fc9bc30f5d3f1c69b465ff673d0c8a58a73494ff912e565b7",
+      "expectedDiagnosticSha256": "d24df54b8970dd3fc9bc30f5d3f1c69b465ff673d0c8a58a73494ff912e565b7",
+      "inputSha256": "d24df54b8970dd3fc9bc30f5d3f1c69b465ff673d0c8a58a73494ff912e565b7",
+      "path": "src/features/settings/BetaAccessSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "643977f60c35ee3149f197271aa855d36120d86abae28683d860e52b3344a45b",
+      "beforeGradleSha256": "643977f60c35ee3149f197271aa855d36120d86abae28683d860e52b3344a45b",
+      "beforeNpmSha256": "643977f60c35ee3149f197271aa855d36120d86abae28683d860e52b3344a45b",
+      "expectedDiagnosticSha256": "643977f60c35ee3149f197271aa855d36120d86abae28683d860e52b3344a45b",
+      "inputSha256": "643977f60c35ee3149f197271aa855d36120d86abae28683d860e52b3344a45b",
+      "path": "src/features/settings/BetaParticipationSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "b4274f64fb08e595bef964b342102e7c57949d63bfdacee43a60f7f53811350e",
+      "beforeGradleSha256": "b4274f64fb08e595bef964b342102e7c57949d63bfdacee43a60f7f53811350e",
+      "beforeNpmSha256": "b4274f64fb08e595bef964b342102e7c57949d63bfdacee43a60f7f53811350e",
+      "expectedDiagnosticSha256": "b4274f64fb08e595bef964b342102e7c57949d63bfdacee43a60f7f53811350e",
+      "inputSha256": "b4274f64fb08e595bef964b342102e7c57949d63bfdacee43a60f7f53811350e",
+      "path": "src/features/settings/LearningTransferSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "17e72c66dce7bdc5ed6ad802d71711781ccd1ec4c29bf8aafd2720f33fc24dbe",
+      "beforeGradleSha256": "17e72c66dce7bdc5ed6ad802d71711781ccd1ec4c29bf8aafd2720f33fc24dbe",
+      "beforeNpmSha256": "17e72c66dce7bdc5ed6ad802d71711781ccd1ec4c29bf8aafd2720f33fc24dbe",
+      "expectedDiagnosticSha256": "17e72c66dce7bdc5ed6ad802d71711781ccd1ec4c29bf8aafd2720f33fc24dbe",
+      "inputSha256": "17e72c66dce7bdc5ed6ad802d71711781ccd1ec4c29bf8aafd2720f33fc24dbe",
+      "path": "src/features/settings/OfflineLearningMetadataScreen.tsx"
+    },
+    {
+      "afterCollectionSha256": "0f8386d1bc75e4b5fee546a3f1e7c2250b4a887461f8517e387abf5bb685be23",
+      "beforeGradleSha256": "0f8386d1bc75e4b5fee546a3f1e7c2250b4a887461f8517e387abf5bb685be23",
+      "beforeNpmSha256": "0f8386d1bc75e4b5fee546a3f1e7c2250b4a887461f8517e387abf5bb685be23",
+      "expectedDiagnosticSha256": "0f8386d1bc75e4b5fee546a3f1e7c2250b4a887461f8517e387abf5bb685be23",
+      "inputSha256": "0f8386d1bc75e4b5fee546a3f1e7c2250b4a887461f8517e387abf5bb685be23",
+      "path": "src/features/settings/PrivacyPolicyNotice.tsx"
+    },
+    {
+      "afterCollectionSha256": "6ff913c3917c9e5ba4a9b5a1e1e5f6e3a653b4829fb3eb22767f1ade0dac0975",
+      "beforeGradleSha256": "6ff913c3917c9e5ba4a9b5a1e1e5f6e3a653b4829fb3eb22767f1ade0dac0975",
+      "beforeNpmSha256": "6ff913c3917c9e5ba4a9b5a1e1e5f6e3a653b4829fb3eb22767f1ade0dac0975",
+      "expectedDiagnosticSha256": "6ff913c3917c9e5ba4a9b5a1e1e5f6e3a653b4829fb3eb22767f1ade0dac0975",
+      "inputSha256": "6ff913c3917c9e5ba4a9b5a1e1e5f6e3a653b4829fb3eb22767f1ade0dac0975",
+      "path": "src/features/settings/QualityImprovementSection.tsx"
+    },
+    {
+      "afterCollectionSha256": "ed5aa8f7c86ad0f181760ba00e648243c5834aa0b22587538468b87486f51c12",
+      "beforeGradleSha256": "ed5aa8f7c86ad0f181760ba00e648243c5834aa0b22587538468b87486f51c12",
+      "beforeNpmSha256": "ed5aa8f7c86ad0f181760ba00e648243c5834aa0b22587538468b87486f51c12",
+      "expectedDiagnosticSha256": "ed5aa8f7c86ad0f181760ba00e648243c5834aa0b22587538468b87486f51c12",
+      "inputSha256": "ed5aa8f7c86ad0f181760ba00e648243c5834aa0b22587538468b87486f51c12",
+      "path": "src/features/settings/SettingsMenu.tsx"
+    },
+    {
+      "afterCollectionSha256": "4b9270871244bc5a3e8db3123dbc9c5a3e7061dede195df96cedf72a78d1a60e",
+      "beforeGradleSha256": "4b9270871244bc5a3e8db3123dbc9c5a3e7061dede195df96cedf72a78d1a60e",
+      "beforeNpmSha256": "4b9270871244bc5a3e8db3123dbc9c5a3e7061dede195df96cedf72a78d1a60e",
+      "expectedDiagnosticSha256": "4b9270871244bc5a3e8db3123dbc9c5a3e7061dede195df96cedf72a78d1a60e",
+      "inputSha256": "4b9270871244bc5a3e8db3123dbc9c5a3e7061dede195df96cedf72a78d1a60e",
+      "path": "src/features/settings/SettingsScreen.tsx"
+    },
+    {
+      "afterCollectionSha256": "b57a689a6a3dbc8ba2b53867fef21a16edfd9d9edc556531ab4d9cc7fd4308f8",
+      "beforeGradleSha256": "b57a689a6a3dbc8ba2b53867fef21a16edfd9d9edc556531ab4d9cc7fd4308f8",
+      "beforeNpmSha256": "b57a689a6a3dbc8ba2b53867fef21a16edfd9d9edc556531ab4d9cc7fd4308f8",
+      "expectedDiagnosticSha256": "b57a689a6a3dbc8ba2b53867fef21a16edfd9d9edc556531ab4d9cc7fd4308f8",
+      "inputSha256": "b57a689a6a3dbc8ba2b53867fef21a16edfd9d9edc556531ab4d9cc7fd4308f8",
+      "path": "src/features/settings/useBetaActivation.ts"
+    },
+    {
+      "afterCollectionSha256": "68f71e713a88673a4763591491478102a6591d748092a1351d1cb20decd42b12",
+      "beforeGradleSha256": "68f71e713a88673a4763591491478102a6591d748092a1351d1cb20decd42b12",
+      "beforeNpmSha256": "68f71e713a88673a4763591491478102a6591d748092a1351d1cb20decd42b12",
+      "expectedDiagnosticSha256": "68f71e713a88673a4763591491478102a6591d748092a1351d1cb20decd42b12",
+      "inputSha256": "68f71e713a88673a4763591491478102a6591d748092a1351d1cb20decd42b12",
+      "path": "src/features/story/AnswerFlowHint.tsx"
+    },
+    {
+      "afterCollectionSha256": "58d9948ff4c5713024e650473f1f2d55c3dc41fe63bc8db04254b8583c18d7a5",
+      "beforeGradleSha256": "58d9948ff4c5713024e650473f1f2d55c3dc41fe63bc8db04254b8583c18d7a5",
+      "beforeNpmSha256": "58d9948ff4c5713024e650473f1f2d55c3dc41fe63bc8db04254b8583c18d7a5",
+      "expectedDiagnosticSha256": "58d9948ff4c5713024e650473f1f2d55c3dc41fe63bc8db04254b8583c18d7a5",
+      "inputSha256": "58d9948ff4c5713024e650473f1f2d55c3dc41fe63bc8db04254b8583c18d7a5",
+      "path": "src/features/story/FeedbackBugReport.tsx"
+    },
+    {
+      "afterCollectionSha256": "831ca04a381efc4c0994f45250a6acc6d2314cd38430738d5440906da57fc24a",
+      "beforeGradleSha256": "831ca04a381efc4c0994f45250a6acc6d2314cd38430738d5440906da57fc24a",
+      "beforeNpmSha256": "831ca04a381efc4c0994f45250a6acc6d2314cd38430738d5440906da57fc24a",
+      "expectedDiagnosticSha256": "831ca04a381efc4c0994f45250a6acc6d2314cd38430738d5440906da57fc24a",
+      "inputSha256": "831ca04a381efc4c0994f45250a6acc6d2314cd38430738d5440906da57fc24a",
+      "path": "src/features/story/InitialStoryScreen.tsx"
+    },
+    {
+      "afterCollectionSha256": "8898a2f396829c057615f6ecb554dc112be81300cf54bb0c78d5f41c5a2f26d7",
+      "beforeGradleSha256": "8898a2f396829c057615f6ecb554dc112be81300cf54bb0c78d5f41c5a2f26d7",
+      "beforeNpmSha256": "8898a2f396829c057615f6ecb554dc112be81300cf54bb0c78d5f41c5a2f26d7",
+      "expectedDiagnosticSha256": "8898a2f396829c057615f6ecb554dc112be81300cf54bb0c78d5f41c5a2f26d7",
+      "inputSha256": "8898a2f396829c057615f6ecb554dc112be81300cf54bb0c78d5f41c5a2f26d7",
+      "path": "src/features/story/SpeakingFeedbackRevealModal.tsx"
+    },
+    {
+      "afterCollectionSha256": "781c17a90851982e5f22cc54f0db3a63b729ef9ce584daeb3c87e35d917d68c2",
+      "beforeGradleSha256": "781c17a90851982e5f22cc54f0db3a63b729ef9ce584daeb3c87e35d917d68c2",
+      "beforeNpmSha256": "781c17a90851982e5f22cc54f0db3a63b729ef9ce584daeb3c87e35d917d68c2",
+      "expectedDiagnosticSha256": "781c17a90851982e5f22cc54f0db3a63b729ef9ce584daeb3c87e35d917d68c2",
+      "inputSha256": "781c17a90851982e5f22cc54f0db3a63b729ef9ce584daeb3c87e35d917d68c2",
+      "path": "src/features/story/SubmissionRecoveryPanel.tsx"
+    },
+    {
+      "afterCollectionSha256": "9acd877f6e145022e7b58c688def6973fd2a5dbb8474492a1470c3fc78d20663",
+      "beforeGradleSha256": "9acd877f6e145022e7b58c688def6973fd2a5dbb8474492a1470c3fc78d20663",
+      "beforeNpmSha256": "9acd877f6e145022e7b58c688def6973fd2a5dbb8474492a1470c3fc78d20663",
+      "expectedDiagnosticSha256": "9acd877f6e145022e7b58c688def6973fd2a5dbb8474492a1470c3fc78d20663",
+      "inputSha256": "9acd877f6e145022e7b58c688def6973fd2a5dbb8474492a1470c3fc78d20663",
+      "path": "src/features/story/feedbackFailure.ts"
+    },
+    {
+      "afterCollectionSha256": "5e00729d0c63fcf1e81be127ef4290269ce757e4fc172a2eb96e325fede1fe03",
+      "beforeGradleSha256": "5e00729d0c63fcf1e81be127ef4290269ce757e4fc172a2eb96e325fede1fe03",
+      "beforeNpmSha256": "5e00729d0c63fcf1e81be127ef4290269ce757e4fc172a2eb96e325fede1fe03",
+      "expectedDiagnosticSha256": "5e00729d0c63fcf1e81be127ef4290269ce757e4fc172a2eb96e325fede1fe03",
+      "inputSha256": "5e00729d0c63fcf1e81be127ef4290269ce757e4fc172a2eb96e325fede1fe03",
+      "path": "src/features/story/speakingSubmission.ts"
+    },
+    {
+      "afterCollectionSha256": "33208937f66b797e254dc2e525dae34eae8d937a865c5af0c5988fb2a667f6e5",
+      "beforeGradleSha256": "33208937f66b797e254dc2e525dae34eae8d937a865c5af0c5988fb2a667f6e5",
+      "beforeNpmSha256": "33208937f66b797e254dc2e525dae34eae8d937a865c5af0c5988fb2a667f6e5",
+      "expectedDiagnosticSha256": "33208937f66b797e254dc2e525dae34eae8d937a865c5af0c5988fb2a667f6e5",
+      "inputSha256": "33208937f66b797e254dc2e525dae34eae8d937a865c5af0c5988fb2a667f6e5",
+      "path": "src/features/story/submissionStatus.ts"
+    },
+    {
+      "afterCollectionSha256": "df8ec566933af4cefc38230b4754067cf304fa431e2d40b528b45d4cac688457",
+      "beforeGradleSha256": "df8ec566933af4cefc38230b4754067cf304fa431e2d40b528b45d4cac688457",
+      "beforeNpmSha256": "df8ec566933af4cefc38230b4754067cf304fa431e2d40b528b45d4cac688457",
+      "expectedDiagnosticSha256": "df8ec566933af4cefc38230b4754067cf304fa431e2d40b528b45d4cac688457",
+      "inputSha256": "df8ec566933af4cefc38230b4754067cf304fa431e2d40b528b45d4cac688457",
+      "path": "src/features/survey/SurveyEntry.tsx"
+    },
+    {
+      "afterCollectionSha256": "20920caaaa64a1add16e045e77055074c34e507e22714f9815de7dbf8152e60d",
+      "beforeGradleSha256": "20920caaaa64a1add16e045e77055074c34e507e22714f9815de7dbf8152e60d",
+      "beforeNpmSha256": "20920caaaa64a1add16e045e77055074c34e507e22714f9815de7dbf8152e60d",
+      "expectedDiagnosticSha256": "20920caaaa64a1add16e045e77055074c34e507e22714f9815de7dbf8152e60d",
+      "inputSha256": "20920caaaa64a1add16e045e77055074c34e507e22714f9815de7dbf8152e60d",
+      "path": "src/features/survey/SurveyScreen.tsx"
+    },
+    {
+      "afterCollectionSha256": "e6598e3ae054f170b26bbbd4c3f807f2d34b1cddee660989bc7621d0858dcd9d",
+      "beforeGradleSha256": "e6598e3ae054f170b26bbbd4c3f807f2d34b1cddee660989bc7621d0858dcd9d",
+      "beforeNpmSha256": "e6598e3ae054f170b26bbbd4c3f807f2d34b1cddee660989bc7621d0858dcd9d",
+      "expectedDiagnosticSha256": "e6598e3ae054f170b26bbbd4c3f807f2d34b1cddee660989bc7621d0858dcd9d",
+      "inputSha256": "e6598e3ae054f170b26bbbd4c3f807f2d34b1cddee660989bc7621d0858dcd9d",
+      "path": "src/features/ux/learnerCopy.ts"
+    },
+    {
+      "afterCollectionSha256": "9d47e37bd3db21abfec3e52a38fc06036fbb38fd095f983300148d1a112ba89b",
+      "beforeGradleSha256": "9d47e37bd3db21abfec3e52a38fc06036fbb38fd095f983300148d1a112ba89b",
+      "beforeNpmSha256": "9d47e37bd3db21abfec3e52a38fc06036fbb38fd095f983300148d1a112ba89b",
+      "expectedDiagnosticSha256": "9d47e37bd3db21abfec3e52a38fc06036fbb38fd095f983300148d1a112ba89b",
+      "inputSha256": "9d47e37bd3db21abfec3e52a38fc06036fbb38fd095f983300148d1a112ba89b",
+      "path": "src/server/accounts/contracts.ts"
+    },
+    {
+      "afterCollectionSha256": "5c60e14b7edcfed265f80438f74da6eaade55878a3faa441c0e365a8d0964f27",
+      "beforeGradleSha256": "5c60e14b7edcfed265f80438f74da6eaade55878a3faa441c0e365a8d0964f27",
+      "beforeNpmSha256": "5c60e14b7edcfed265f80438f74da6eaade55878a3faa441c0e365a8d0964f27",
+      "expectedDiagnosticSha256": "5c60e14b7edcfed265f80438f74da6eaade55878a3faa441c0e365a8d0964f27",
+      "inputSha256": "5c60e14b7edcfed265f80438f74da6eaade55878a3faa441c0e365a8d0964f27",
+      "path": "src/services/aiDataDisclosure.ts"
+    },
+    {
+      "afterCollectionSha256": "55ec7ef02430fddceeca74fcb4914895f22c50278527fce296786ac031691894",
+      "beforeGradleSha256": "55ec7ef02430fddceeca74fcb4914895f22c50278527fce296786ac031691894",
+      "beforeNpmSha256": "55ec7ef02430fddceeca74fcb4914895f22c50278527fce296786ac031691894",
+      "expectedDiagnosticSha256": "55ec7ef02430fddceeca74fcb4914895f22c50278527fce296786ac031691894",
+      "inputSha256": "55ec7ef02430fddceeca74fcb4914895f22c50278527fce296786ac031691894",
+      "path": "src/services/aiReportDraft.ts"
+    },
+    {
+      "afterCollectionSha256": "bde5066a263ae6d5c8fad72418a56a2c33008e37c1f7ba66283f9cfd3337bad6",
+      "beforeGradleSha256": "bde5066a263ae6d5c8fad72418a56a2c33008e37c1f7ba66283f9cfd3337bad6",
+      "beforeNpmSha256": "bde5066a263ae6d5c8fad72418a56a2c33008e37c1f7ba66283f9cfd3337bad6",
+      "expectedDiagnosticSha256": "bde5066a263ae6d5c8fad72418a56a2c33008e37c1f7ba66283f9cfd3337bad6",
+      "inputSha256": "bde5066a263ae6d5c8fad72418a56a2c33008e37c1f7ba66283f9cfd3337bad6",
+      "path": "src/services/appUpdateService.ts"
+    },
+    {
+      "afterCollectionSha256": "21d98df7b32b496f9baa45ec77111d48504fda5831f72ce66b8c4d0c8b022da4",
+      "beforeGradleSha256": "21d98df7b32b496f9baa45ec77111d48504fda5831f72ce66b8c4d0c8b022da4",
+      "beforeNpmSha256": "21d98df7b32b496f9baa45ec77111d48504fda5831f72ce66b8c4d0c8b022da4",
+      "expectedDiagnosticSha256": "21d98df7b32b496f9baa45ec77111d48504fda5831f72ce66b8c4d0c8b022da4",
+      "inputSha256": "21d98df7b32b496f9baa45ec77111d48504fda5831f72ce66b8c4d0c8b022da4",
+      "path": "src/services/audioService.ts"
+    },
+    {
+      "afterCollectionSha256": "37220f94001f02adf349b68eda6258a99218ed1f023b26a1286ad685ef5d1af0",
+      "beforeGradleSha256": "37220f94001f02adf349b68eda6258a99218ed1f023b26a1286ad685ef5d1af0",
+      "beforeNpmSha256": "37220f94001f02adf349b68eda6258a99218ed1f023b26a1286ad685ef5d1af0",
+      "expectedDiagnosticSha256": "37220f94001f02adf349b68eda6258a99218ed1f023b26a1286ad685ef5d1af0",
+      "inputSha256": "37220f94001f02adf349b68eda6258a99218ed1f023b26a1286ad685ef5d1af0",
+      "path": "src/services/backupState.ts"
+    },
+    {
+      "afterCollectionSha256": "17774385add9f6a068ae3fc538a6df5d351047f55064c897e4301a3633fe572b",
+      "beforeGradleSha256": "17774385add9f6a068ae3fc538a6df5d351047f55064c897e4301a3633fe572b",
+      "beforeNpmSha256": "17774385add9f6a068ae3fc538a6df5d351047f55064c897e4301a3633fe572b",
+      "expectedDiagnosticSha256": "17774385add9f6a068ae3fc538a6df5d351047f55064c897e4301a3633fe572b",
+      "inputSha256": "17774385add9f6a068ae3fc538a6df5d351047f55064c897e4301a3633fe572b",
+      "path": "src/services/betaAccessService.ts"
+    },
+    {
+      "afterCollectionSha256": "f7ec3d2c81bc7696495aac6c23c76645ec001c63829bbdf7d4f15fe07fff5932",
+      "beforeGradleSha256": "f7ec3d2c81bc7696495aac6c23c76645ec001c63829bbdf7d4f15fe07fff5932",
+      "beforeNpmSha256": "f7ec3d2c81bc7696495aac6c23c76645ec001c63829bbdf7d4f15fe07fff5932",
+      "expectedDiagnosticSha256": "f7ec3d2c81bc7696495aac6c23c76645ec001c63829bbdf7d4f15fe07fff5932",
+      "inputSha256": "f7ec3d2c81bc7696495aac6c23c76645ec001c63829bbdf7d4f15fe07fff5932",
+      "path": "src/services/betaActivationService.ts"
+    },
+    {
+      "afterCollectionSha256": "6c93000ca9da2010a8761044ca5ab678cad7a8098c8427e2626acfa36fe0d195",
+      "beforeGradleSha256": "6c93000ca9da2010a8761044ca5ab678cad7a8098c8427e2626acfa36fe0d195",
+      "beforeNpmSha256": "6c93000ca9da2010a8761044ca5ab678cad7a8098c8427e2626acfa36fe0d195",
+      "expectedDiagnosticSha256": "6c93000ca9da2010a8761044ca5ab678cad7a8098c8427e2626acfa36fe0d195",
+      "inputSha256": "6c93000ca9da2010a8761044ca5ab678cad7a8098c8427e2626acfa36fe0d195",
+      "path": "src/services/betaCredentialStore.ts"
+    },
+    {
+      "afterCollectionSha256": "911c73af10996f674e3f7a08169f3372193997c5cc19e078735c6050f184da63",
+      "beforeGradleSha256": "911c73af10996f674e3f7a08169f3372193997c5cc19e078735c6050f184da63",
+      "beforeNpmSha256": "911c73af10996f674e3f7a08169f3372193997c5cc19e078735c6050f184da63",
+      "expectedDiagnosticSha256": "911c73af10996f674e3f7a08169f3372193997c5cc19e078735c6050f184da63",
+      "inputSha256": "911c73af10996f674e3f7a08169f3372193997c5cc19e078735c6050f184da63",
+      "path": "src/services/betaParticipationService.ts"
+    },
+    {
+      "afterCollectionSha256": "dc29b4c892c9e4a2014e4d28bdb3b29205d94ed1c2fe6aeac61f50bc76fbfde3",
+      "beforeGradleSha256": "dc29b4c892c9e4a2014e4d28bdb3b29205d94ed1c2fe6aeac61f50bc76fbfde3",
+      "beforeNpmSha256": "dc29b4c892c9e4a2014e4d28bdb3b29205d94ed1c2fe6aeac61f50bc76fbfde3",
+      "expectedDiagnosticSha256": "dc29b4c892c9e4a2014e4d28bdb3b29205d94ed1c2fe6aeac61f50bc76fbfde3",
+      "inputSha256": "dc29b4c892c9e4a2014e4d28bdb3b29205d94ed1c2fe6aeac61f50bc76fbfde3",
+      "path": "src/services/feedbackRevealService.ts"
+    },
+    {
+      "afterCollectionSha256": "b635c81eba65b526cdf2b3b30856d279afa680a56fb1f38c4f45ee03e76cfd33",
+      "beforeGradleSha256": "b635c81eba65b526cdf2b3b30856d279afa680a56fb1f38c4f45ee03e76cfd33",
+      "beforeNpmSha256": "b635c81eba65b526cdf2b3b30856d279afa680a56fb1f38c4f45ee03e76cfd33",
+      "expectedDiagnosticSha256": "b635c81eba65b526cdf2b3b30856d279afa680a56fb1f38c4f45ee03e76cfd33",
+      "inputSha256": "b635c81eba65b526cdf2b3b30856d279afa680a56fb1f38c4f45ee03e76cfd33",
+      "path": "src/services/fileStorage.ts"
+    },
+    {
+      "afterCollectionSha256": "dd6e60d20f298182aee1115ec186bc491c0977e2400b80f1a1786ce3cbc4b3a0",
+      "beforeGradleSha256": "dd6e60d20f298182aee1115ec186bc491c0977e2400b80f1a1786ce3cbc4b3a0",
+      "beforeNpmSha256": "dd6e60d20f298182aee1115ec186bc491c0977e2400b80f1a1786ce3cbc4b3a0",
+      "expectedDiagnosticSha256": "dd6e60d20f298182aee1115ec186bc491c0977e2400b80f1a1786ce3cbc4b3a0",
+      "inputSha256": "dd6e60d20f298182aee1115ec186bc491c0977e2400b80f1a1786ce3cbc4b3a0",
+      "path": "src/services/learningPipelineService.ts"
+    },
+    {
+      "afterCollectionSha256": "9d0c9aaf46e9c4f1188f475ed2db6829e09c4c57da412c10902f190aa26234c3",
+      "beforeGradleSha256": "9d0c9aaf46e9c4f1188f475ed2db6829e09c4c57da412c10902f190aa26234c3",
+      "beforeNpmSha256": "9d0c9aaf46e9c4f1188f475ed2db6829e09c4c57da412c10902f190aa26234c3",
+      "expectedDiagnosticSha256": "9d0c9aaf46e9c4f1188f475ed2db6829e09c4c57da412c10902f190aa26234c3",
+      "inputSha256": "9d0c9aaf46e9c4f1188f475ed2db6829e09c4c57da412c10902f190aa26234c3",
+      "path": "src/services/notePlayback.ts"
+    },
+    {
+      "afterCollectionSha256": "cf0fac400711dc6fd6b6278ea1f046e599ffaca913d109d55057def672270625",
+      "beforeGradleSha256": "cf0fac400711dc6fd6b6278ea1f046e599ffaca913d109d55057def672270625",
+      "beforeNpmSha256": "cf0fac400711dc6fd6b6278ea1f046e599ffaca913d109d55057def672270625",
+      "expectedDiagnosticSha256": "cf0fac400711dc6fd6b6278ea1f046e599ffaca913d109d55057def672270625",
+      "inputSha256": "cf0fac400711dc6fd6b6278ea1f046e599ffaca913d109d55057def672270625",
+      "path": "src/services/playAccessService.ts"
+    },
+    {
+      "afterCollectionSha256": "ac190b612df19b7751383f5e6a23e7a1198fe7e4ed1574281bcabac83b015cb3",
+      "beforeGradleSha256": "ac190b612df19b7751383f5e6a23e7a1198fe7e4ed1574281bcabac83b015cb3",
+      "beforeNpmSha256": "ac190b612df19b7751383f5e6a23e7a1198fe7e4ed1574281bcabac83b015cb3",
+      "expectedDiagnosticSha256": "ac190b612df19b7751383f5e6a23e7a1198fe7e4ed1574281bcabac83b015cb3",
+      "inputSha256": "ac190b612df19b7751383f5e6a23e7a1198fe7e4ed1574281bcabac83b015cb3",
+      "path": "src/services/qualitySignalService.ts"
+    },
+    {
+      "afterCollectionSha256": "8afafc27c08648b394dff32b13ffc9eacbcd0cc86aa1e3c602d559a34cef59e6",
+      "beforeGradleSha256": "8afafc27c08648b394dff32b13ffc9eacbcd0cc86aa1e3c602d559a34cef59e6",
+      "beforeNpmSha256": "8afafc27c08648b394dff32b13ffc9eacbcd0cc86aa1e3c602d559a34cef59e6",
+      "expectedDiagnosticSha256": "8afafc27c08648b394dff32b13ffc9eacbcd0cc86aa1e3c602d559a34cef59e6",
+      "inputSha256": "8afafc27c08648b394dff32b13ffc9eacbcd0cc86aa1e3c602d559a34cef59e6",
+      "path": "src/services/questionDiscoveryState.ts"
+    },
+    {
+      "afterCollectionSha256": "f244c5e9b7479bc5193a22e40a8a8e95665afca51489c23393ba7870a730cfb3",
+      "beforeGradleSha256": "f244c5e9b7479bc5193a22e40a8a8e95665afca51489c23393ba7870a730cfb3",
+      "beforeNpmSha256": "f244c5e9b7479bc5193a22e40a8a8e95665afca51489c23393ba7870a730cfb3",
+      "expectedDiagnosticSha256": "f244c5e9b7479bc5193a22e40a8a8e95665afca51489c23393ba7870a730cfb3",
+      "inputSha256": "f244c5e9b7479bc5193a22e40a8a8e95665afca51489c23393ba7870a730cfb3",
+      "path": "src/services/questionSpeechService.ts"
+    },
+    {
+      "afterCollectionSha256": "63dbb4cc32736a5621599174ac49f80ac36ceb8edd3bc247d4a9736efc10e06b",
+      "beforeGradleSha256": "63dbb4cc32736a5621599174ac49f80ac36ceb8edd3bc247d4a9736efc10e06b",
+      "beforeNpmSha256": "63dbb4cc32736a5621599174ac49f80ac36ceb8edd3bc247d4a9736efc10e06b",
+      "expectedDiagnosticSha256": "63dbb4cc32736a5621599174ac49f80ac36ceb8edd3bc247d4a9736efc10e06b",
+      "inputSha256": "63dbb4cc32736a5621599174ac49f80ac36ceb8edd3bc247d4a9736efc10e06b",
+      "path": "src/services/recallAnalysisService.ts"
+    },
+    {
+      "afterCollectionSha256": "5467c8f0b9a5eeb71a9af088fb2683542ea68678407eb7deb4aca444a2a8d800",
+      "beforeGradleSha256": "5467c8f0b9a5eeb71a9af088fb2683542ea68678407eb7deb4aca444a2a8d800",
+      "beforeNpmSha256": "5467c8f0b9a5eeb71a9af088fb2683542ea68678407eb7deb4aca444a2a8d800",
+      "expectedDiagnosticSha256": "5467c8f0b9a5eeb71a9af088fb2683542ea68678407eb7deb4aca444a2a8d800",
+      "inputSha256": "5467c8f0b9a5eeb71a9af088fb2683542ea68678407eb7deb4aca444a2a8d800",
+      "path": "src/services/recordingDraft.ts"
+    },
+    {
+      "afterCollectionSha256": "a3c35de8ab2bb364e26b52aac66a996494784af2854382299b19b195103f220c",
+      "beforeGradleSha256": "a3c35de8ab2bb364e26b52aac66a996494784af2854382299b19b195103f220c",
+      "beforeNpmSha256": "a3c35de8ab2bb364e26b52aac66a996494784af2854382299b19b195103f220c",
+      "expectedDiagnosticSha256": "a3c35de8ab2bb364e26b52aac66a996494784af2854382299b19b195103f220c",
+      "inputSha256": "a3c35de8ab2bb364e26b52aac66a996494784af2854382299b19b195103f220c",
+      "path": "src/services/speakingAllowanceService.ts"
+    },
+    {
+      "afterCollectionSha256": "8e4fd653017951977c18c2f77421585ce132076c8e9b5afeee6e333f408251de",
+      "beforeGradleSha256": "8e4fd653017951977c18c2f77421585ce132076c8e9b5afeee6e333f408251de",
+      "beforeNpmSha256": "8e4fd653017951977c18c2f77421585ce132076c8e9b5afeee6e333f408251de",
+      "expectedDiagnosticSha256": "8e4fd653017951977c18c2f77421585ce132076c8e9b5afeee6e333f408251de",
+      "inputSha256": "8e4fd653017951977c18c2f77421585ce132076c8e9b5afeee6e333f408251de",
+      "path": "src/services/submissionJournal.ts"
+    },
+    {
+      "afterCollectionSha256": "ed55d137a76b5351d04aa296c9b759df941b70fba63d402632880d0796f2d52d",
+      "beforeGradleSha256": "ed55d137a76b5351d04aa296c9b759df941b70fba63d402632880d0796f2d52d",
+      "beforeNpmSha256": "ed55d137a76b5351d04aa296c9b759df941b70fba63d402632880d0796f2d52d",
+      "expectedDiagnosticSha256": "ed55d137a76b5351d04aa296c9b759df941b70fba63d402632880d0796f2d52d",
+      "inputSha256": "ed55d137a76b5351d04aa296c9b759df941b70fba63d402632880d0796f2d52d",
+      "path": "src/services/submissionRecoveryService.ts"
+    },
+    {
+      "afterCollectionSha256": "5ff7345da732c630100e4a6c59105561bcc6c973d93fdc23f020ea3db5e16b20",
+      "beforeGradleSha256": "5ff7345da732c630100e4a6c59105561bcc6c973d93fdc23f020ea3db5e16b20",
+      "beforeNpmSha256": "5ff7345da732c630100e4a6c59105561bcc6c973d93fdc23f020ea3db5e16b20",
+      "expectedDiagnosticSha256": "5ff7345da732c630100e4a6c59105561bcc6c973d93fdc23f020ea3db5e16b20",
+      "inputSha256": "5ff7345da732c630100e4a6c59105561bcc6c973d93fdc23f020ea3db5e16b20",
+      "path": "src/services/updateRecordingGuard.ts"
+    },
+    {
+      "afterCollectionSha256": "1a556b3dc5f91c8a5be32b028242acad0a03ad432d91be1c865a0d162fb0469f",
+      "beforeGradleSha256": "1a556b3dc5f91c8a5be32b028242acad0a03ad432d91be1c865a0d162fb0469f",
+      "beforeNpmSha256": "1a556b3dc5f91c8a5be32b028242acad0a03ad432d91be1c865a0d162fb0469f",
+      "expectedDiagnosticSha256": "1a556b3dc5f91c8a5be32b028242acad0a03ad432d91be1c865a0d162fb0469f",
+      "inputSha256": "1a556b3dc5f91c8a5be32b028242acad0a03ad432d91be1c865a0d162fb0469f",
+      "path": "src/ui/AudioPlayback.tsx"
+    },
+    {
+      "afterCollectionSha256": "05ae415a4a2d121ea18c27970d33e7f98007cb90463ad4caf55fdc4eadfce6f6",
+      "beforeGradleSha256": "05ae415a4a2d121ea18c27970d33e7f98007cb90463ad4caf55fdc4eadfce6f6",
+      "beforeNpmSha256": "05ae415a4a2d121ea18c27970d33e7f98007cb90463ad4caf55fdc4eadfce6f6",
+      "expectedDiagnosticSha256": "05ae415a4a2d121ea18c27970d33e7f98007cb90463ad4caf55fdc4eadfce6f6",
+      "inputSha256": "05ae415a4a2d121ea18c27970d33e7f98007cb90463ad4caf55fdc4eadfce6f6",
+      "path": "src/ui/QuestionMetadata.tsx"
+    },
+    {
+      "afterCollectionSha256": "0eb97b2ab4e015cc2060ba68c6465766f10b4d461f4904b3700745c9d39f51a4",
+      "beforeGradleSha256": "0eb97b2ab4e015cc2060ba68c6465766f10b4d461f4904b3700745c9d39f51a4",
+      "beforeNpmSha256": "0eb97b2ab4e015cc2060ba68c6465766f10b4d461f4904b3700745c9d39f51a4",
+      "expectedDiagnosticSha256": "0eb97b2ab4e015cc2060ba68c6465766f10b4d461f4904b3700745c9d39f51a4",
+      "inputSha256": "0eb97b2ab4e015cc2060ba68c6465766f10b4d461f4904b3700745c9d39f51a4",
+      "path": "src/ui/RecorderPanel.tsx"
+    },
+    {
+      "afterCollectionSha256": "98f9b49842a35f670ba929a0f3446f24aeb98fb9dd734f93ff734bb049c8f391",
+      "beforeGradleSha256": "98f9b49842a35f670ba929a0f3446f24aeb98fb9dd734f93ff734bb049c8f391",
+      "beforeNpmSha256": "98f9b49842a35f670ba929a0f3446f24aeb98fb9dd734f93ff734bb049c8f391",
+      "expectedDiagnosticSha256": "98f9b49842a35f670ba929a0f3446f24aeb98fb9dd734f93ff734bb049c8f391",
+      "inputSha256": "98f9b49842a35f670ba929a0f3446f24aeb98fb9dd734f93ff734bb049c8f391",
+      "path": "src/ui/primitives.tsx"
+    },
+    {
+      "afterCollectionSha256": "879063b6325bf3ff3c38345d145570f83e0f5baf292044a6d0f62b65677211dd",
+      "beforeGradleSha256": "879063b6325bf3ff3c38345d145570f83e0f5baf292044a6d0f62b65677211dd",
+      "beforeNpmSha256": "879063b6325bf3ff3c38345d145570f83e0f5baf292044a6d0f62b65677211dd",
+      "expectedDiagnosticSha256": "879063b6325bf3ff3c38345d145570f83e0f5baf292044a6d0f62b65677211dd",
+      "inputSha256": "879063b6325bf3ff3c38345d145570f83e0f5baf292044a6d0f62b65677211dd",
+      "path": "src/ui/theme.ts"
+    },
+    {
+      "afterCollectionSha256": "f82ffaa67564343c7641cce4bcab1a6130e0f9bfe73c338d2a03d957866d23f8",
+      "beforeGradleSha256": "f82ffaa67564343c7641cce4bcab1a6130e0f9bfe73c338d2a03d957866d23f8",
+      "beforeNpmSha256": "f82ffaa67564343c7641cce4bcab1a6130e0f9bfe73c338d2a03d957866d23f8",
+      "expectedDiagnosticSha256": "f82ffaa67564343c7641cce4bcab1a6130e0f9bfe73c338d2a03d957866d23f8",
+      "inputSha256": "f82ffaa67564343c7641cce4bcab1a6130e0f9bfe73c338d2a03d957866d23f8",
+      "path": "src/ui/useRecordingDraft.ts"
+    },
+    {
+      "afterCollectionSha256": "1a558315af3f08284d857a20552fc92c9b9cc6ce0031d99ba874d094069df32a",
+      "beforeGradleSha256": "1a558315af3f08284d857a20552fc92c9b9cc6ce0031d99ba874d094069df32a",
+      "beforeNpmSha256": "1a558315af3f08284d857a20552fc92c9b9cc6ce0031d99ba874d094069df32a",
+      "expectedDiagnosticSha256": "1a558315af3f08284d857a20552fc92c9b9cc6ce0031d99ba874d094069df32a",
+      "inputSha256": "1a558315af3f08284d857a20552fc92c9b9cc6ce0031d99ba874d094069df32a",
+      "path": "tsconfig.json"
+    }
+  ],
+  "generatedFilesExcluded": true,
+  "schemaVersion": 1,
+  "scope": "MANIFEST_ORIGINAL_FILES_ONLY"
+}

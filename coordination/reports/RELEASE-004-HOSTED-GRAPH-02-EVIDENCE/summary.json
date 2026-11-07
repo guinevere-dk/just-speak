@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-HOSTED-GRAPH-02",
+  "status": "PARTIAL",
+  "graphCaptured": false,
+  "runtimeComponentCount": null,
+  "runtimeEdgeCount": null,
+  "runtimeUnresolvedCount": null,
+  "runUrl": "https://github.com/guinevere-dk/just-speak/actions/runs/42328070405",
+  "runId": 42328070405,
+  "runAttempt": 1,
+  "workflowSha": "6aa9062745c0c666757e693a6511bac5c8b27ca8",
+  "dispatchCount": 1,
+  "gradleProcessLaunchCount": 1,
+  "diagnosticTaskEntryCount": 0,
+  "retryCount": 0,
+  "aabBuildSignCount": 0,
+  "aabApprovalRemaining": 1,
+  "artifactId": 13557035860,
+  "artifactZipBytes": 36453,
+  "artifactZipSha256": "17b181898babd939c11bbe1925efdc0d240126773d3f09584474399b6f7c8846",
+  "observedCoordinateCount": 137,
+  "observedArtifactCount": 201,
+  "fileTypeCounts": {
+    ".jar": 61,
+    ".pom": 99,
+    ".module": 41
+  },
+  "observationKindCounts": {
+    "sha256": 179,
+    "pgp-key-id-observed": 22
+  },
+  "independentPluginArtifactChecksumsMatched": 1,
+  "allPluginTrustVerified": false,
+  "sourceFileCountVerified": 344,
+  "jobDurationSeconds": {
+    "prepare": 38,
+    "diagnose": 732,
+    "sum": 770,
+    "runWallClock": 776
+  },
+  "billingAfter": {
+    "observedUtcApprox": "2026-11-07T02:28:00Z",
+    "includedComputeConsumedUsd": 0.18,
+    "includedComputeLimitUsd": 12,
+    "monthlyBillableUsd": 0,
+    "deltaConsumedUsd": 0.14,
+    "actionsBudgetUsd": 0,
+    "actionsBudgetStatus": "Usage blocked",
+    "packagesBudgetUsd": 0,
+    "packagesBudgetStatus": "Usage blocked",
+    "storageDisplayedGb": 0,
+    "storageIncludedGb": 0.5,
+    "perRunSettledInvoiceProven": false
+  },
+  "artifactsTotalBytes": 2409347,
+  "evidenceFiles": [
+    {
+      "path": "execution-receipt.json",
+      "bytes": 4040,
+      "sha256": "ef068c7336c3d54a8bd46a90cdce25af61f15904e76f309ca182d92d5633e649"
+    },
+    {
+      "path": "verification-observations.json",
+      "bytes": 65300,
+      "sha256": "c24d5534ea884dd201693084cb4ed4bef26c60d3dd69fb028e3c9af143c09bc8"
+    },
+    {
+      "path": "source-integrity.json",
+      "bytes": 188842,
+      "sha256": "7abdca60fb2bfa296027151a80b1e711c5bc8f8e5f7b8f0b06235cf4d0318401"
+    },
+    {
+      "path": "public-inputs-verification.json",
+      "bytes": 530,
+      "sha256": "266f55ff0659a3be41c0724412b9b2b1304565655ce80f78161fc98515969a8b"
+    },
+    {
+      "path": "official-checksum-comparison.json",
+      "bytes": 1837,
+      "sha256": "ca4e042b93ef2d79186912062fe3d6dabd7f65ef8e58bfd823a9138ffac6a378"
+    },
+    {
+      "path": "preflight.json",
+      "bytes": 1439,
+      "sha256": "0b80a14b8528f86886ab49f52e2fbe9faee8b41b4a4b376ed9f14803ffe44bad"
+    }
+  ],
+  "AAB_READY": false,
+  "productionDecision": "PRODUCTION_NO_GO",
+  "holds": [
+    "TASK-026",
+    "TASK-028",
+    "Track B"
+  ]
+}

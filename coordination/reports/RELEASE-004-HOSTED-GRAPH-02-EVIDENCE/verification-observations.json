@@ -1,0 +1,2420 @@
+{
+  "actualRepositoryOriginProven": false,
+  "artifacts": [
+    {
+      "group": "com.android",
+      "module": "zipflinger",
+      "name": "zipflinger-8.5.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "81dd485618a509a3235929b9eb13091d884452661de6ce5a45cc38b1c555421c"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android",
+      "module": "zipflinger",
+      "name": "zipflinger-8.5.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "be4acb90c8bc1dab0981469af66985878eba2abcdc748339e5405a23ba9ab021"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "apksig",
+      "name": "apksig-8.5.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "c4f6fdf2148490296f422a7eb37647ea11d1c3b02f1f2349c33ce257f3c29b1f"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "apksig",
+      "name": "apksig-8.5.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "04a5679eaa93ca79497ac089b2de63f600e5041528bc694a235470852743e9da"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "apkzlib",
+      "name": "apkzlib-8.5.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "1c1a67d6f4f186427ac166ebaa0dd867f595d5144fc925252b05ffb9d1a156b7"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "apkzlib",
+      "name": "apkzlib-8.5.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "91427d8fa260a09a15d032d99ff862bb87c9f47470588385ddf2a0a40cf62985"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "builder",
+      "name": "builder-8.5.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "06ca45826dd49604dc05b5986dea2e59977b01cfba3fd476e6728f906e76facf"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "builder",
+      "name": "builder-8.5.0.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "62613ff91cf6dcc7cd0b35c9039bea9a33949f55c5a001614e37c204e25c8a36"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "builder-model",
+      "name": "builder-model-8.5.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "a12b4a876c971b63ede6bdb7ec6d7706e8ad807c5fc094c693bd7c1bb7bf8b7e"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "builder-model",
+      "name": "builder-model-8.5.0.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "5379ed0daf571c8e94ab48ad9f34d4c18a499dfb9cf86cecbd69c9bbf0b359df"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "bundletool",
+      "name": "bundletool-1.18.1.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "5c4df7b2e31f17f20e4b8dbd62a2b7865a09a49a1fd2931a359fd394ecb9b5a5"
+        }
+      ],
+      "version": "1.18.1"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "gradle",
+      "name": "gradle-8.5.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "0e8a3e285f9015baf4990fba1238bbceddf05e255967c3d5cec15b5deb52202c"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "gradle",
+      "name": "gradle-8.5.0.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "2066397c8c3796db8e0b6fc5fe71cd99ae45ecef184d4b1a8e99de648db0d942"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "gradle-api",
+      "name": "gradle-api-8.5.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "dfbc62ea16b51e4d3a8417eb0af49c7e0516704e0d60a00f7c0ac8ca13e10db4"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "gradle-api",
+      "name": "gradle-api-8.5.0.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "20189722d8d95111cde59c1d8c1bbc776891ac1a5de09421156b9e1c053bd1a2"
+        }
+      ],
+      "version": "8.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "manifest-merger",
+      "name": "manifest-merger-31.5.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "c3d7ff7cc87333c1fe34b5315bff14a85dede6bfb060d92ba483a99f7f39a4a4"
+        }
+      ],
+      "version": "31.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "manifest-merger",
+      "name": "manifest-merger-31.5.0.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "40db52f29158b5a16dc145cef02b3468cebbc1626e8b5a3805fdc5a0a9793c0d"
+        }
+      ],
+      "version": "31.5.0"
+    },
+    {
+      "group": "com.android.tools.build",
+      "module": "transform-api",
+      "name": "transform-api-2.0.0-deprecated-use-gradle-api.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "7c62f3856e8abca1d79257925f26c12668693f5d95904056bbac88605cfd8575"
+        }
+      ],
+      "version": "2.0.0-deprecated-use-gradle-api"
+    },
+    {
+      "group": "com.android.tools.build.jetifier",
+      "module": "jetifier-core",
+      "name": "jetifier-core-1.0.0-beta10.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "f0917589a42d276163f10040ab5842e91883dcbdb1d48bfd1f1fcaa72c1ca7b7"
+        }
+      ],
+      "version": "1.0.0-beta10"
+    },
+    {
+      "group": "com.android.tools.build.jetifier",
+      "module": "jetifier-processor",
+      "name": "jetifier-processor-1.0.0-beta10.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "36c25576b19993df360170528cc62b7246c37776d6158154a67cdf8fc2d58e13"
+        }
+      ],
+      "version": "1.0.0-beta10"
+    },
+    {
+      "group": "com.google.android",
+      "module": "annotations",
+      "name": "annotations-4.1.1.4.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "e4bb54753c36a27a0e5d70154a5034fedd8feac4282295034bfd483d6c7aae78"
+        }
+      ],
+      "version": "4.1.1.4"
+    },
+    {
+      "group": "com.google.api.grpc",
+      "module": "proto-google-common-protos",
+      "name": "proto-google-common-protos-2.48.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "45eb927b22685fc11bfab69ce6ad3b439f72d816a3a7de46bd23f4ed19bf89c3"
+        }
+      ],
+      "version": "2.48.0"
+    },
+    {
+      "group": "com.google.auto",
+      "module": "auto-parent",
+      "name": "auto-parent-6.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "05f740c6648165db00cf618dd56c200c4725e358e6d54f5853e0bec15734ea0a"
+        }
+      ],
+      "version": "6"
+    },
+    {
+      "group": "com.google.code.findbugs",
+      "module": "jsr305",
+      "name": "jsr305-3.0.2.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "7616eb882daf57a11477aaf559a252fb1199d873"
+        }
+      ],
+      "version": "3.0.2"
+    },
+    {
+      "group": "com.google.crypto.tink",
+      "module": "tink",
+      "name": "tink-1.7.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "2aee3523715f8f2cd10b2603c8d19e561ac758310b7e2c9853946d2c5e7b4bf7"
+        }
+      ],
+      "version": "1.7.0"
+    },
+    {
+      "group": "com.google.dagger",
+      "module": "dagger",
+      "name": "dagger-2.28.3.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "265ba959a8e13c3a06133f04b539169c1018daffd4d33f53c453ab4cb386f570"
+        }
+      ],
+      "version": "2.28.3"
+    },
+    {
+      "group": "com.google.flatbuffers",
+      "module": "flatbuffers-java",
+      "name": "flatbuffers-java-1.12.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "cb226baf546260770f21e8152a6aa88ba15230d739f750df480f2a668d43e0eb"
+        }
+      ],
+      "version": "1.12.0"
+    },
+    {
+      "group": "com.google.j2objc",
+      "module": "j2objc-annotations",
+      "name": "j2objc-annotations-1.3.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "b801e2f8ef035068ec1139cc29579f18fa8fd93b"
+        }
+      ],
+      "version": "1.3"
+    },
+    {
+      "group": "com.google.j2objc",
+      "module": "j2objc-annotations",
+      "name": "j2objc-annotations-2.8.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "eb1b3de71713c9ec2e87cc26ee92349ad86de446"
+        }
+      ],
+      "version": "2.8"
+    },
+    {
+      "group": "com.google.j2objc",
+      "module": "j2objc-annotations",
+      "name": "j2objc-annotations-3.0.0.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "bdb5fa4fe719d787fb3d3197f6d4a1d411e9d1ae"
+        }
+      ],
+      "version": "3.0.0"
+    },
+    {
+      "group": "com.google.testing.platform",
+      "module": "core-proto",
+      "name": "core-proto-0.0.9-alpha03.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "3bb45280df1dd1c96b9a01724a614566b7d60d33453fcd52c2c741f9999c3a4e"
+        }
+      ],
+      "version": "0.0.9-alpha03"
+    },
+    {
+      "group": "com.googlecode.juniversalchardet",
+      "module": "juniversalchardet",
+      "name": "juniversalchardet-1.0.3.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "7846399b35c7cd642a9b3a000c3e2d62d04eb37a4547b6933cc8b18bcc2f086b"
+        }
+      ],
+      "version": "1.0.3"
+    },
+    {
+      "group": "com.squareup",
+      "module": "javapoet",
+      "name": "javapoet-1.13.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "54a34fa8502a46bc90efdb49262600591fa80bf9a34f5a4c798311aec16ca977"
+        }
+      ],
+      "version": "1.13.0"
+    },
+    {
+      "group": "com.sun.activation",
+      "module": "all",
+      "name": "all-1.2.1.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "360883bf64486ecef161b8f282f6503536dd1a670d53a0a871c8fb20170e6795"
+        }
+      ],
+      "version": "1.2.1"
+    },
+    {
+      "group": "commons-codec",
+      "module": "commons-codec",
+      "name": "commons-codec-1.11.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "2db4f1ef0fa761ecc4ea935c86fdc7e2a11262cb"
+        }
+      ],
+      "version": "1.11"
+    },
+    {
+      "group": "commons-io",
+      "module": "commons-io",
+      "name": "commons-io-2.16.1.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "2db4f1ef0fa761ecc4ea935c86fdc7e2a11262cb"
+        }
+      ],
+      "version": "2.16.1"
+    },
+    {
+      "group": "commons-logging",
+      "module": "commons-logging",
+      "name": "commons-logging-1.2.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "0cc641c3a62453ab390066c4a41f13c999945293"
+        }
+      ],
+      "version": "1.2"
+    },
+    {
+      "group": "io.github.lukmccall.pika",
+      "module": "pika-gradle",
+      "name": "pika-gradle-0.3.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "dbecbcf646d86940397ae44170a097dc31ff92a0f6db6941b6ea0eb668679c62"
+        }
+      ],
+      "version": "0.3.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk",
+      "name": "mockk-1.14.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "c5ce5c00011ed449c39285334381e874c84572e06af03ae5babd6f65bbeda44f"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk",
+      "name": "mockk-metadata-1.14.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "f634a6723d70211de75070491bc7062b042f8dc01bcd3b88487fcb1a5b6d1c1c"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-agent",
+      "name": "mockk-agent-1.14.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "e2c69f323fe8e524931e4842f414b7c7cde073ff6c47809a34a6954b0c57b3eb"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-agent",
+      "name": "mockk-agent-metadata-1.14.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b5a3d62e5446d89a2a8ede3a05664f3f90e9d1373305fcd046e706dd9fae3c00"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-agent-api",
+      "name": "mockk-agent-api-1.14.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "821ce2b06ff89726439c308d9b9f227a03bb82906d8633d5c6f436ec412346fc"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-agent-api",
+      "name": "mockk-agent-api-metadata-1.14.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "fbc64f5c44a7added8b6eab517cf7d70555e25153bf5d44a6ed9b0e5312f7de9"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-agent-api-jvm",
+      "name": "mockk-agent-api-jvm-1.14.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "6aba1cfaba319bdbf624990a3a795ec59d8f71ca7f1bfc34487660fd9f403724"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-agent-api-jvm",
+      "name": "mockk-agent-api-jvm-1.14.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "cd4feb8e109f9e65eca6fd9ef32c4fc7d03719ee207538305f96ec7d6985d22d"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-agent-jvm",
+      "name": "mockk-agent-jvm-1.14.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "ecfc64b1e202ac10119c2981d06750ad3c08acaf910aabd41a4489bb744c24f9"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-agent-jvm",
+      "name": "mockk-agent-jvm-1.14.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "02944631426aadc23e81c26ecb8e0763ec56168e4f9d84fd98e9d114e293de7a"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-core",
+      "name": "mockk-core-1.14.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "a8c4948d4da9a604554c51cf876db4cb2cde5bdcb69e9a4990123ba2cf487447"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-core",
+      "name": "mockk-core-metadata-1.14.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "fbc64f5c44a7added8b6eab517cf7d70555e25153bf5d44a6ed9b0e5312f7de9"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-core-jvm",
+      "name": "mockk-core-jvm-1.14.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "8129651b024734fb63c6135308b22f5437a84588f17ea74c18efed4aec3529e8"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-core-jvm",
+      "name": "mockk-core-jvm-1.14.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "59aee862003dc80921017bf2fda4e9bdcf917757bb14e87d2e447e5d31089c01"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-dsl",
+      "name": "mockk-dsl-1.14.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "10e46b2f78be47952251a9cfe5fa6d0d0839e229bc702dbe9c0cbc462e03285a"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-dsl",
+      "name": "mockk-dsl-metadata-1.14.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "fbc64f5c44a7added8b6eab517cf7d70555e25153bf5d44a6ed9b0e5312f7de9"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-dsl-jvm",
+      "name": "mockk-dsl-jvm-1.14.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "e97b4f289d66c318c97fd5d9d23429535b54a56d89981a68bfaeb1c5d27fff4a"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-dsl-jvm",
+      "name": "mockk-dsl-jvm-1.14.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b7a085f54f5b83b9d8d72bff843803567eb25e110c4305d1d6723ea20335e55b"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-jvm",
+      "name": "mockk-jvm-1.14.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "9a73ac353f089bce866bbe60028e1e4d15ac509347cef52c9e4f29cef6275a12"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.mockk",
+      "module": "mockk-jvm",
+      "name": "mockk-jvm-1.14.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "c40494dfe5d550b0004099e73f1b80219c5bba638d3c8157411bf8b69da73bc1"
+        }
+      ],
+      "version": "1.14.2"
+    },
+    {
+      "group": "io.perfmark",
+      "module": "perfmark-api",
+      "name": "perfmark-api-0.27.0.module",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "c6f7d1c804c821f49af3bfc13ad93c3c677a106e"
+        }
+      ],
+      "version": "0.27.0"
+    },
+    {
+      "group": "jakarta.activation",
+      "module": "jakarta.activation-api",
+      "name": "jakarta.activation-api-1.2.1.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "42585cb07dda7f23aa04eb5e0940061944a246a67ad3d16942fbe569ff03cd31"
+        }
+      ],
+      "version": "1.2.1"
+    },
+    {
+      "group": "jakarta.xml.bind",
+      "module": "jakarta.xml.bind-api",
+      "name": "jakarta.xml.bind-api-2.3.2.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b537b388dbab4cc0690b9d2fb0c74124d672531734567acf6e53130eab131ad6"
+        }
+      ],
+      "version": "2.3.2"
+    },
+    {
+      "group": "jakarta.xml.bind",
+      "module": "jakarta.xml.bind-api-parent",
+      "name": "jakarta.xml.bind-api-parent-2.3.2.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "15a55b7d537c9f9970aead28d2af97c059f65ff6102f76bbd29f1247dd8a6dfb"
+        }
+      ],
+      "version": "2.3.2"
+    },
+    {
+      "group": "javax.annotation",
+      "module": "javax.annotation-api",
+      "name": "javax.annotation-api-1.3.2.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "4f7e32d440ef90a83011a8fc6425559c47cc79c4"
+        }
+      ],
+      "version": "1.3.2"
+    },
+    {
+      "group": "javax.inject",
+      "module": "javax.inject",
+      "name": "javax.inject-1.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "943e12b100627804638fa285805a0ab788a680266531e650921ebfe4621a8bfa"
+        }
+      ],
+      "version": "1"
+    },
+    {
+      "group": "junit",
+      "module": "junit",
+      "name": "junit-4.13.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3"
+        }
+      ],
+      "version": "4.13.2"
+    },
+    {
+      "group": "junit",
+      "module": "junit",
+      "name": "junit-4.13.2.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "569b6977ee4603c965c1c46c3058fa6e969291b0160eb6964dd092cd89eadd94"
+        }
+      ],
+      "version": "4.13.2"
+    },
+    {
+      "group": "net.java",
+      "module": "jvnet-parent",
+      "name": "jvnet-parent-1.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "2bcbdd0f23ea1cafcc11d4860374cf2e8dd1bdfd"
+        }
+      ],
+      "version": "1"
+    },
+    {
+      "group": "net.java",
+      "module": "jvnet-parent",
+      "name": "jvnet-parent-3.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "e82d2eaf2e83830ce1f7f6be571a5291e827e1c7"
+        }
+      ],
+      "version": "3"
+    },
+    {
+      "group": "net.sf.jopt-simple",
+      "module": "jopt-simple",
+      "name": "jopt-simple-4.9.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "7af7e2d8b24b4798f04c2b7da24c9fbd1b7557b4e017c2054481565916079092"
+        }
+      ],
+      "version": "4.9"
+    },
+    {
+      "group": "net.sf.kxml",
+      "module": "kxml2",
+      "name": "kxml2-2.3.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "31ce606f4e9518936299bb0d27c978fa61e185fd1de7c9874fe959a53e34a685"
+        }
+      ],
+      "version": "2.3.0"
+    },
+    {
+      "group": "org.apache",
+      "module": "apache",
+      "name": "apache-13.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "ff513db0361fd41237bef4784968bc15aae478d4ec0a9496f811072ccaf3841d"
+        }
+      ],
+      "version": "13"
+    },
+    {
+      "group": "org.apache",
+      "module": "apache",
+      "name": "apache-18.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "7831307285fd475bbc36b20ae38e7882f11c3153b1d5930f852d44eda8f33c17"
+        }
+      ],
+      "version": "18"
+    },
+    {
+      "group": "org.apache",
+      "module": "apache",
+      "name": "apache-31.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "555d0c9eaa69c042aff924927b9381e8f8174136d355eead445224452e6291cc"
+        }
+      ],
+      "version": "31"
+    },
+    {
+      "group": "org.apache.commons",
+      "module": "commons-parent",
+      "name": "commons-parent-34.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "d6f1bc78607808ec8e9f69437a8860944fad5f62"
+        }
+      ],
+      "version": "34"
+    },
+    {
+      "group": "org.apache.commons",
+      "module": "commons-parent",
+      "name": "commons-parent-52.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "b6e73d84ea4fcc47166087253faad2cd5ecbb314"
+        }
+      ],
+      "version": "52"
+    },
+    {
+      "group": "org.apache.commons",
+      "module": "commons-parent",
+      "name": "commons-parent-69.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "2db4f1ef0fa761ecc4ea935c86fdc7e2a11262cb"
+        }
+      ],
+      "version": "69"
+    },
+    {
+      "group": "org.bitbucket.b_c",
+      "module": "jose4j",
+      "name": "jose4j-0.9.5.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "3051d45031e13516a6e8faff280d66a55f5316c5"
+        }
+      ],
+      "version": "0.9.5"
+    },
+    {
+      "group": "org.bouncycastle",
+      "module": "bcpkix-jdk18on",
+      "name": "bcpkix-jdk18on-1.79.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "35e49f4134de2ac326c3a50a25762cbb4db56f3802fa3f730cc85b653ad0987b"
+        }
+      ],
+      "version": "1.79"
+    },
+    {
+      "group": "org.bouncycastle",
+      "module": "bcprov-jdk18on",
+      "name": "bcprov-jdk18on-1.79.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "d8f1a06b149d746e9d98de54e2f7aa9b2eb613fb35ca67d8ae396ceaac661ee4"
+        }
+      ],
+      "version": "1.79"
+    },
+    {
+      "group": "org.bouncycastle",
+      "module": "bcutil-jdk18on",
+      "name": "bcutil-jdk18on-1.79.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "e24c1fb4cf1605405a6988e9e4d6e4b2e1f4393fc73a89a9452ae625ee311d02"
+        }
+      ],
+      "version": "1.79"
+    },
+    {
+      "group": "org.checkerframework",
+      "module": "checker-compat-qual",
+      "name": "checker-compat-qual-2.5.5.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "11d134b245e9cacc474514d2d66b5b8618f8039a1465cdc55bbc0b34e0008b7a"
+        }
+      ],
+      "version": "2.5.5"
+    },
+    {
+      "group": "org.checkerframework",
+      "module": "checker-compat-qual",
+      "name": "checker-compat-qual-2.5.5.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "42f21ebd9183be049ee5afc822b345403a5da764037875734a039b0d6e0353be"
+        }
+      ],
+      "version": "2.5.5"
+    },
+    {
+      "group": "org.checkerframework",
+      "module": "checker-qual",
+      "name": "checker-qual-2.5.8.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "33ac6a0f1341ae96647c7d4465f4aa3d24fe97d2697bcee2ceae6fc8b5ef2c3c"
+        }
+      ],
+      "version": "2.5.8"
+    },
+    {
+      "group": "org.checkerframework",
+      "module": "checker-qual",
+      "name": "checker-qual-3.12.0.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "d047949c1b81091c2c3913771fac2f32a2fa549ba3d5d548cc8c0b6dfa493777"
+        }
+      ],
+      "version": "3.12.0"
+    },
+    {
+      "group": "org.checkerframework",
+      "module": "checker-qual",
+      "name": "checker-qual-3.43.0.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "f8163327245ab8625532948c72a930548cd97f34d6c3fe860fa6aec5a34d79b4"
+        }
+      ],
+      "version": "3.43.0"
+    },
+    {
+      "group": "org.checkerframework",
+      "module": "checker-qual",
+      "name": "checker-qual-3.9.1.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "ab0468b1ba35bb2ae45f61a60dc4960bd887660ab8f05113a662a7e675eae776"
+        }
+      ],
+      "version": "3.9.1"
+    },
+    {
+      "group": "org.checkerframework",
+      "module": "checker-qual",
+      "name": "checker-qual-3.9.1.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "5795c682a17d41e40f1b264d601b04d017b9fe2fdc8b14a169bf8f559f8ceb9a"
+        }
+      ],
+      "version": "3.9.1"
+    },
+    {
+      "group": "org.codehaus.mojo",
+      "module": "mojo-parent",
+      "name": "mojo-parent-84.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "2fe510618b2f60fcd5f2fb82bc4b2c2c344048d74f30be719fcb86829ee8ac30"
+        }
+      ],
+      "version": "84"
+    },
+    {
+      "group": "org.jdom",
+      "module": "jdom2",
+      "name": "jdom2-2.0.6.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "5897253bea3046aeea95a067e93671c7272b7b3f"
+        }
+      ],
+      "version": "2.0.6"
+    },
+    {
+      "group": "org.jetbrains",
+      "module": "annotations",
+      "name": "annotations-13.0.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "2e3a1affe42b5f53af19f780bcf4173966770193"
+        }
+      ],
+      "version": "13.0"
+    },
+    {
+      "group": "org.jetbrains",
+      "module": "annotations",
+      "name": "annotations-23.0.0.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "33fd4bfd33554634053d73c0c2148900bcd3c2af"
+        }
+      ],
+      "version": "23.0.0"
+    },
+    {
+      "group": "org.jetbrains.intellij.deps",
+      "module": "trove4j",
+      "name": "trove4j-1.0.20200330.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "8756c4f765c9ac3cb6b85d62379ce192d401ab61"
+        }
+      ],
+      "version": "1.0.20200330"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "fus-statistics-gradle-plugin",
+      "name": "fus-statistics-gradle-plugin-2.1.20-gradle85.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "6674f29755d326addc756a2fdcabf2bb602f00004a0ed2db669da3df4e848006"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "fus-statistics-gradle-plugin",
+      "name": "fus-statistics-gradle-plugin-2.1.20.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "e8d564a23bc2037b3efb1c5b00ffb74ae44f99724577e2fc8d87ffbbc9cb9fb5"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-build-statistics",
+      "name": "kotlin-build-statistics-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "4d28f183a76c30a8cac20e7a3fa87054c2dd1db8864b3c9cd389e18dd997d31e"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-build-statistics",
+      "name": "kotlin-build-statistics-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "391f6d734b834c91b7a801e223adfc736b580dbdce0f139a7e4bd47649c04ca3"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-build-tools-api",
+      "name": "kotlin-build-tools-api-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "533c36cb362e6ed2d15f58732e7f4c6d2bed5c9d5179b897bc4b09d16d605377"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-build-tools-api",
+      "name": "kotlin-build-tools-api-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "927f61f797261c59e4b5310314d69fd4a3ab8ef4f7039f7a5326075c42a4173a"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-build-tools-impl",
+      "name": "kotlin-build-tools-impl-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "10fb1e35e0e8706747e8e83eae8f8b43406ba664e4201ec9dfcb9af7da6b42ba"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-compiler-embeddable",
+      "name": "kotlin-compiler-embeddable-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "227404eac6d809bc0d94def89336dfdf7d9a7d538792a234d52bdbafc2ae85af"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-compiler-runner",
+      "name": "kotlin-compiler-runner-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "de3b5423d8fbf86ea2bd1334d401bc4aa84e28ec48945952d11c00b10b1402b6"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-compiler-runner",
+      "name": "kotlin-compiler-runner-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "c6035d2372804534802c37ce554e8c8cbaaae84514a7bad6cc096424d8f24945"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-daemon-client",
+      "name": "kotlin-daemon-client-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "3630a30182c63570eb519ae65aaa9419217dbad0814fede42c8dde704465a4c6"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-daemon-client",
+      "name": "kotlin-daemon-client-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "faaa60be4270e9149b59439266396192beb47ff5e3a40985deedc54e591722d2"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-daemon-embeddable",
+      "name": "kotlin-daemon-embeddable-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b1d38c0afd6e1d15c48c1c5d156ce60578f433136bec523f4eb199f7af3f8229"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin",
+      "name": "kotlin-gradle-plugin-2.1.20-gradle85.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "fb016e643b58e0aa2aec89110eaf14e78b3768c157f254345795fd6aa10493eb"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin",
+      "name": "kotlin-gradle-plugin-2.1.20.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "e947b544f4cd09c150afd8791bbd32a3137ddae3045a7d5394bea509aab96c57"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-annotations",
+      "name": "kotlin-gradle-plugin-annotations-1.9.24.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b320716a330272549abbae681a80f5e0fe5804ba394d0f245b5b377fa2563559"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-annotations",
+      "name": "kotlin-gradle-plugin-annotations-1.9.24.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "7c76f7847cc9e5b58e1a825b6ea01957b4281e91e6cd705c166cbe69fbc3b58b"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-annotations",
+      "name": "kotlin-gradle-plugin-annotations-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b24f526d0dfefb0296ae0f4ab362f9d6ca0257725cc273083a9ae337ea28267d"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-annotations",
+      "name": "kotlin-gradle-plugin-annotations-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "c0ab34e9f7d00afdcb22fd03e52e8f859a4647d958e0b87b7d0cd26344163a5a"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-api",
+      "name": "kotlin-gradle-plugin-api-1.9.24-gradle82.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "2d5e77247a0a7f592520beb8831e8e3eb9749bf38885f82ffbd63c7ff0513e12"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-api",
+      "name": "kotlin-gradle-plugin-api-1.9.24.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "901facd0bb0f2dd27d5f3bc90e442f2773ab12e1ce7209d3efc1e585636c7d64"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-api",
+      "name": "kotlin-gradle-plugin-api-2.1.20-gradle85.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "7e3619966fe389df48579f43b18f2c0b073696559915377c9442eba8cfbbfbf6"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-api",
+      "name": "kotlin-gradle-plugin-api-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "7e3619966fe389df48579f43b18f2c0b073696559915377c9442eba8cfbbfbf6"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-api",
+      "name": "kotlin-gradle-plugin-api-2.1.20.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "02c26c265012470d72adcddbb824d238e6b289e100cd4bbf9a82750a3d49bfc0"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-idea",
+      "name": "kotlin-gradle-plugin-idea-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "00f6f843abc930d0c61abb4e3e302c8d17761291f9b2bc2586fe12b0cb975ead"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-idea",
+      "name": "kotlin-gradle-plugin-idea-2.1.20.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b5def005f229a21b2ad6926df708cf84ba9efbc4ec19c635ebfe5b693731db08"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-idea-proto",
+      "name": "kotlin-gradle-plugin-idea-proto-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "eaf10b20bba3923a07f8fb182fb8cd565699e157ee73d12599af1f5caba25040"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-idea-proto",
+      "name": "kotlin-gradle-plugin-idea-proto-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "3dd61e6936dc51006ce4c37effe43efe1400b841e09ec4b1ee4a94f6b919382a"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-model",
+      "name": "kotlin-gradle-plugin-model-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "d637fba470b3bf713b0a65e6717ad5dd03a8725fcc94530289473ab26b42e82b"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugin-model",
+      "name": "kotlin-gradle-plugin-model-2.1.20.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "5899b97e7a9b171e6c05e549ce2a9ba3c75d2593159d4b2b01566414b568516a"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugins-bom",
+      "name": "kotlin-gradle-plugins-bom-1.9.24.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "04487c70d1c8cc2901c0374d81aad7fa4fd1a7935e25adb4d0b1faf5690accdb"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugins-bom",
+      "name": "kotlin-gradle-plugins-bom-1.9.24.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "c2a553be440534b8d330e57af6136373558b5e020fa69ccfb03b2e583c759c00"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugins-bom",
+      "name": "kotlin-gradle-plugins-bom-2.1.20.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "205e1169c628bec05f1d59e44d32091528ae9fd53a7e33ec543bcefdb1288de6"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-gradle-plugins-bom",
+      "name": "kotlin-gradle-plugins-bom-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "639ca6c7653e1a9da95df2a3bae26ccb701c03afd58c797ab6bf6f255f64c301"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-klib-commonizer-api",
+      "name": "kotlin-klib-commonizer-api-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "132198115986095904b0cb01efaae1d81249641ef9149e05b344f864aae975f4"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-klib-commonizer-api",
+      "name": "kotlin-klib-commonizer-api-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "2d96b256f0fc91eb12bceb6e4761e13d701ff1353f0592fc572988dae6a2d19b"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-klib-commonizer-embeddable",
+      "name": "kotlin-klib-commonizer-embeddable-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "4d13fee05bbb471942c3b5ede0f28aba2e011960e6412674b8287bad866e2dfa"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-klib-commonizer-embeddable",
+      "name": "kotlin-klib-commonizer-embeddable-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "c4056abd4f2f0e0ec9501759d87d5a44b950e7f22ab8073e746ece3eb7361c82"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-native-utils",
+      "name": "kotlin-native-utils-1.9.24.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "2355af309a3b1607b29a6174d857b4e6e9b1b36107d6c1efbbc3cc49ba43450c"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-native-utils",
+      "name": "kotlin-native-utils-1.9.24.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "baf036e51c5181ef10f305515d19df6b0296b0b7084b483d238a0898deb7d22d"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-native-utils",
+      "name": "kotlin-native-utils-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "a7256273abb9df2235924d80fdd36d678b458467c3076c66851c42437bdd3c66"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-native-utils",
+      "name": "kotlin-native-utils-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "d4679ce80b04458e5fccbd69b5e314bf1c0c167987e0439546fdfecfb53e3346"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-project-model",
+      "name": "kotlin-project-model-1.9.24.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "36b8bfc7912abee548592c5c23991e55140e0d2d7b3a1a934dd3ce8fa434f8dd"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-project-model",
+      "name": "kotlin-project-model-1.9.24.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b05e0ee1002c18ededeb6e89af07e3be178507db13da1bad6ece76be60f3edeb"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-reflect",
+      "name": "kotlin-reflect-1.6.10.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "57905524274a00ae028aaccc27283f6bc5925a934a046c1cc5d06c8ee4d6d5a9"
+        }
+      ],
+      "version": "1.6.10"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-reflect",
+      "name": "kotlin-reflect-2.0.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "111bd906921937f76da17760641116d04b57a7a12fcf980efe7c6767f45179f0"
+        }
+      ],
+      "version": "2.0.0"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-reflect",
+      "name": "kotlin-reflect-2.0.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "8a442b9ece3e56df9f126f31c62a1d2a31248abec288b6d830bae772371848b0"
+        }
+      ],
+      "version": "2.0.0"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-reflect",
+      "name": "kotlin-reflect-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "5e020887aec0d89a9c168efd91aed62865553877f9303f145dbcb9d23ba60dc7"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-script-runtime",
+      "name": "kotlin-script-runtime-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "0f83b5a90156c61a6ff109557b2d988e2710ee3fbe9f4a4257a6ea0d8748c3d6"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-scripting-common",
+      "name": "kotlin-scripting-common-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "1f77709045dd905eb7505a94280d37ec757f08709cfe9f3a74aba73bbf99f79b"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-scripting-compiler-embeddable",
+      "name": "kotlin-scripting-compiler-embeddable-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "0fff7ff1d3bfa9cce3efbb4db38989c268a51eb67f81efd0311b8a64618b85a9"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-scripting-compiler-impl-embeddable",
+      "name": "kotlin-scripting-compiler-impl-embeddable-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b639ae20d87a815e304ddd20a0e4c4937e13b5fc7a4267b5e15c0e5902298665"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-scripting-jvm",
+      "name": "kotlin-scripting-jvm-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "3c4453391137ec455c74be496f71d9a498696d2549be64f59a60647ceee2553d"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-serialization",
+      "name": "kotlin-serialization-1.9.24-gradle82.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "ab097f520df77d73978507ec47afc1d8af4c134b67e610ab7dc2cbcd8ac52058"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-serialization",
+      "name": "kotlin-serialization-1.9.24.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "691358fbee6ecaf70fc8b2d1f22735ab6d51004ac91c487c25b766db13c3ef89"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-serialization-compiler-plugin-embeddable",
+      "name": "kotlin-serialization-compiler-plugin-embeddable-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "e696506710d2c48d017cc89ccc1ea49101799577092b7021feada95ff62fd57f"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-serialization-compiler-plugin-embeddable",
+      "name": "kotlin-serialization-compiler-plugin-embeddable-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "025d6b071e7d7cf3ec7a79f0d3fe477bd61dbde8abf596d89f8d432f7c019825"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-stdlib",
+      "name": "kotlin-stdlib-2.1.20-all.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "81e07de34e84b29e14f3fdef902f4bc4cf1d5da959b867df683fbe1cc54ce1e1"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-stdlib",
+      "name": "kotlin-stdlib-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "1bcc74e8ce84e2c25eaafde10f1248349cce3062b6e36978cbeec610db1e930a"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-stdlib",
+      "name": "kotlin-stdlib-2.1.20.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "55d296e45445f6c88699b0896706ea9550af87ad94873dc13b65bebbd5660a6f"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-stdlib-common",
+      "name": "kotlin-stdlib-common-1.9.22.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "f93c9e9abf8d52d8e8fd8e851aa802ecec55132161c4aeee7d3cd924bf794246"
+        }
+      ],
+      "version": "1.9.22"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-stdlib-common",
+      "name": "kotlin-stdlib-common-2.1.20.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "94d0ad2b2319b85c40351cf9ee7077da12dd3850392e6cf10a3fe8159fbc73f7"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-stdlib-jdk7",
+      "name": "kotlin-stdlib-jdk7-1.8.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "4c889d1d9803f5f2eb6c1592a6b7e62369ac7660c9eee15aba16fec059163666"
+        }
+      ],
+      "version": "1.8.0"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-stdlib-jdk7",
+      "name": "kotlin-stdlib-jdk7-1.8.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "dfa9644a6ae5b898ee475bb1f57e830ba1f770aee6c9c15f8112aa381180184a"
+        }
+      ],
+      "version": "1.8.0"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-stdlib-jdk7",
+      "name": "kotlin-stdlib-jdk7-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "dcf3de1ba53393a449c789f1e515f9aa88c603a6d356a480ea42ff7d4a98b737"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-stdlib-jdk8",
+      "name": "kotlin-stdlib-jdk8-1.8.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "05b62804441b0c9a1920b6b7d5cf7329a4e24b6258478e32b1f046ca01900946"
+        }
+      ],
+      "version": "1.8.0"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-stdlib-jdk8",
+      "name": "kotlin-stdlib-jdk8-1.8.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "2bb6c7551b97c7ba029f9866582e7aa19d63abfd4cd53da3fc0c462f3ab5fc26"
+        }
+      ],
+      "version": "1.8.0"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-stdlib-jdk8",
+      "name": "kotlin-stdlib-jdk8-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "e550c5208d37f00b5338c79f722bef930691da0584f2d3e07d83d33a4da406e9"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-tooling-core",
+      "name": "kotlin-tooling-core-1.9.24.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "8938eb97e36320daa3e6fb2a60fd2a05b232ff4a557173c5019f045b8832d9f4"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-tooling-core",
+      "name": "kotlin-tooling-core-1.9.24.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "75bcad13e91680fcf012c8ee1aa1aac719f59b621b394ca3fc32c625ff987256"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-tooling-core",
+      "name": "kotlin-tooling-core-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b4fbb523e8662d4a8451b9a36a9e7fd43f637cb0cd6a9b9e3681719665dabd8d"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-tooling-core",
+      "name": "kotlin-tooling-core-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "3cef1c4b7c82eca8cc01c30caedd1549059e65f2f9d4162c8c9d77fba2413176"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-util-io",
+      "name": "kotlin-util-io-1.9.24.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "bb4cf41ff506e50f9b2c342206498816ea4eddfe88998a90b68b4394b4fac5fa"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-util-io",
+      "name": "kotlin-util-io-1.9.24.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "f365673779324f332d39390c78077587804d11ece72afe4aeee3253ad6533c51"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-util-io",
+      "name": "kotlin-util-io-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "82a3b29a611d47ce634ae2e6c509cde2a86f94b23b86be30864eb3d4b8fe8e7e"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-util-io",
+      "name": "kotlin-util-io-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "7924277ed2020b8510d45f0dd10811126568103007d83f9971fc184660bd84a3"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-util-klib",
+      "name": "kotlin-util-klib-1.9.24.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "e0da8a7f064857c0483a65727d162d3ed57ce26d7e4778b1f000e0d0c0dc9371"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-util-klib",
+      "name": "kotlin-util-klib-1.9.24.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "92b423afd5e729bb114f71b58a9e03845dfe2bda562454ebbdb83c9d83b23071"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-util-klib",
+      "name": "kotlin-util-klib-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "ff79c5b0e6e42d920ebb1c76ba10cc2ddbf224e805645a8eeacade4916e2aace"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-util-klib",
+      "name": "kotlin-util-klib-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "a6cdd38d775dfd07d07bd159d342cf7a0a96838a87e7482e220c63aed96e1280"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-util-klib-metadata",
+      "name": "kotlin-util-klib-metadata-2.1.20.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "f2d5e684715b920b6084968e6c33c8bb05b0b6b97919800e2f221d9418240c7d"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-util-klib-metadata",
+      "name": "kotlin-util-klib-metadata-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "842755b95c31db4bdb92cf6d42c8541a1701fa2bdcf2521a8706bcb032a0a197"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin.jvm",
+      "module": "org.jetbrains.kotlin.jvm.gradle.plugin",
+      "name": "org.jetbrains.kotlin.jvm.gradle.plugin-2.1.20.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "5ccb905a796717218c1bb4eed8bb31fc674c5803cdd54c23753ead380f7a11b5"
+        }
+      ],
+      "version": "2.1.20"
+    },
+    {
+      "group": "org.jetbrains.kotlin.plugin.serialization",
+      "module": "org.jetbrains.kotlin.plugin.serialization.gradle.plugin",
+      "name": "org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b24f5df79d10a8df52b0c7fc2766ec4907ab8c3cefe2b95082c95f3f870a0327"
+        }
+      ],
+      "version": "1.9.24"
+    },
+    {
+      "group": "org.junit",
+      "module": "junit-bom",
+      "name": "junit-bom-5.10.2.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "169dd904a4b0f6520cffe658cc62292bfe9f3c14a989fa92120724cde43a9968"
+        }
+      ],
+      "version": "5.10.2"
+    },
+    {
+      "group": "org.junit",
+      "module": "junit-bom",
+      "name": "junit-bom-5.8.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "40cfad993fa70ecdf2af74d0c56da1484ee220964be8f932cfe632be9a2733fa"
+        }
+      ],
+      "version": "5.8.2"
+    },
+    {
+      "group": "org.junit",
+      "module": "junit-bom",
+      "name": "junit-bom-5.8.2.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "836069ca9e8ee3c56e48376222da291263f137bd3fd16d84fdd47efcc3f286e2"
+        }
+      ],
+      "version": "5.8.2"
+    },
+    {
+      "group": "org.junit.jupiter",
+      "module": "junit-jupiter",
+      "name": "junit-jupiter-5.8.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "4f5c1cc6432244cd16e36aa0e02b74bce34a81ff95a13d63d50951ec4ce3f4bd"
+        }
+      ],
+      "version": "5.8.2"
+    },
+    {
+      "group": "org.junit.jupiter",
+      "module": "junit-jupiter",
+      "name": "junit-jupiter-5.8.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "d9df47b3c7431883ab1f1f1d820c2980ebcbd753edc4c82b99bf5ec2c533ad2e"
+        }
+      ],
+      "version": "5.8.2"
+    },
+    {
+      "group": "org.junit.jupiter",
+      "module": "junit-jupiter-api",
+      "name": "junit-jupiter-api-5.8.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "1808ee87e0f718cd6e25f3b75afc17956ac8a3edc48c7e9bab9f19f9a79e3801"
+        }
+      ],
+      "version": "5.8.2"
+    },
+    {
+      "group": "org.junit.jupiter",
+      "module": "junit-jupiter-api",
+      "name": "junit-jupiter-api-5.8.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "7e9af4dfff6267acddd157d9e11ba0d5dc91b332fa74bc4c65939e4517a1b770"
+        }
+      ],
+      "version": "5.8.2"
+    },
+    {
+      "group": "org.junit.jupiter",
+      "module": "junit-jupiter-engine",
+      "name": "junit-jupiter-engine-5.8.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "753b7726cdd158bb34cedb94c161e2291896f47832a1e9eda53d970020a8184e"
+        }
+      ],
+      "version": "5.8.2"
+    },
+    {
+      "group": "org.junit.jupiter",
+      "module": "junit-jupiter-engine",
+      "name": "junit-jupiter-engine-5.8.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "a56204c716c2379970ca8e3fe2a72e3a030cd9027328d3ce1457dd10c0150e7e"
+        }
+      ],
+      "version": "5.8.2"
+    },
+    {
+      "group": "org.junit.jupiter",
+      "module": "junit-jupiter-params",
+      "name": "junit-jupiter-params-5.8.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "d1c22d6fe5483568c08c8913f34abd2303490c3480ce6c18a2ea31c65e44102a"
+        }
+      ],
+      "version": "5.8.2"
+    },
+    {
+      "group": "org.junit.jupiter",
+      "module": "junit-jupiter-params",
+      "name": "junit-jupiter-params-5.8.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "5023e4e3ec156ec6bd3cf655f3070cfc5a3e8aad5d51b4bbe025a792e9498d73"
+        }
+      ],
+      "version": "5.8.2"
+    },
+    {
+      "group": "org.junit.platform",
+      "module": "junit-platform-commons",
+      "name": "junit-platform-commons-1.8.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "d2e015fca7130e79af2f4608dc54415e4b10b592d77333decb4b1a274c185050"
+        }
+      ],
+      "version": "1.8.2"
+    },
+    {
+      "group": "org.junit.platform",
+      "module": "junit-platform-commons",
+      "name": "junit-platform-commons-1.8.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "342847d3046fea435595692db4f05d5f039e0e1d1e204f4d5755902557082626"
+        }
+      ],
+      "version": "1.8.2"
+    },
+    {
+      "group": "org.junit.platform",
+      "module": "junit-platform-engine",
+      "name": "junit-platform-engine-1.8.2.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "0b7d000f8c3e8e5f7d6b819649936e7b9938314e87c8f983805218ea57567e59"
+        }
+      ],
+      "version": "1.8.2"
+    },
+    {
+      "group": "org.junit.platform",
+      "module": "junit-platform-engine",
+      "name": "junit-platform-engine-1.8.2.module",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "eba77b36efdf75a67f46438333825f9e448f550d521e7249d950358580ee636b"
+        }
+      ],
+      "version": "1.8.2"
+    },
+    {
+      "group": "org.jvnet.staxex",
+      "module": "stax-ex",
+      "name": "stax-ex-1.8.1.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "04543577d6a9cc626239c50c7ecbd740ff06aeb5"
+        }
+      ],
+      "version": "1.8.1"
+    },
+    {
+      "group": "org.opentest4j",
+      "module": "opentest4j",
+      "name": "opentest4j-1.2.0.jar",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "58812de60898d976fb81ef3b62da05c6604c18fd4a249f5044282479fc286af2"
+        }
+      ],
+      "version": "1.2.0"
+    },
+    {
+      "group": "org.opentest4j",
+      "module": "opentest4j",
+      "name": "opentest4j-1.2.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "a96e671816c1ff8803bdec74c9241f025bdfb277da5d2b4ee02266405936f994"
+        }
+      ],
+      "version": "1.2.0"
+    },
+    {
+      "group": "org.ow2",
+      "module": "ow2",
+      "name": "ow2-1.5.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "0f8a1b116e760b8fe6389c51b84e4b07a70fc11082d4f936e453b583dd50b43b"
+        }
+      ],
+      "version": "1.5"
+    },
+    {
+      "group": "org.ow2",
+      "module": "ow2",
+      "name": "ow2-1.5.1.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "10f3c7a02eca55e502badcf3991efb94db91127d"
+        }
+      ],
+      "version": "1.5.1"
+    },
+    {
+      "group": "org.slf4j",
+      "module": "slf4j-api",
+      "name": "slf4j-api-1.7.30.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "7e0747751e9b67e19dcb5206f04ea22cc03d250c422426402eadd03513f2c314"
+        }
+      ],
+      "version": "1.7.30"
+    },
+    {
+      "group": "org.slf4j",
+      "module": "slf4j-parent",
+      "name": "slf4j-parent-1.7.30.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "11647956e48a0c5bfb3ac33f6da7e83f341002b6857efd335a505b687be34b75"
+        }
+      ],
+      "version": "1.7.30"
+    },
+    {
+      "group": "org.sonatype.oss",
+      "module": "oss-parent",
+      "name": "oss-parent-7.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "b51f8867c92b6a722499557fc3a1fdea77bdf9ef574722fe90ce436a29559454"
+        }
+      ],
+      "version": "7"
+    },
+    {
+      "group": "org.sonatype.oss",
+      "module": "oss-parent",
+      "name": "oss-parent-9.pom",
+      "observations": [
+        {
+          "kind": "pgp-key-id-observed",
+          "value": "44fbdbbc1a00fe414f1c1873586654072ead6677"
+        }
+      ],
+      "version": "9"
+    },
+    {
+      "group": "org.tensorflow",
+      "module": "tensorflow-lite-metadata",
+      "name": "tensorflow-lite-metadata-0.2.0.pom",
+      "observations": [
+        {
+          "kind": "sha256",
+          "value": "0fe31326e83b7622cbcd9c75d467b291f01ffe3cc6e3e76651ac05a1c1c7a360"
+        }
+      ],
+      "version": "0.2.0"
+    }
+  ],
+  "provenance": "FIRST_OBSERVATION_UNVERIFIED",
+  "schemaVersion": 1,
+  "trusted": false
+}

@@ -1,0 +1,14 @@
+{
+  "artifactId": 13555532990,
+  "artifactBytes": 2372894,
+  "artifactSha256": "c216064384faa1c0df0c54df0f8fbcef06b03ab71879eec01c778bacfdf58a36",
+  "bundleBytes": 2372746,
+  "bundleSha256": "9e1c8be22fd6a1df007b4ba21de6d59bf1cb847c76b8a8b0ddbc601a6aeea512",
+  "manifestSha256": "4d1bd7a3ee460ace94a3240bcc1173e87cb497b3fda7780d1b09578a308b2781",
+  "sourceFilesVerified": 344,
+  "sourceBytes": 3950559,
+  "controlFilesVerified": 11,
+  "innerMembers": 357,
+  "innerLogicalBytes": 4144361,
+  "status": "ALL_MANIFEST_HASHES_MATCH"
+}

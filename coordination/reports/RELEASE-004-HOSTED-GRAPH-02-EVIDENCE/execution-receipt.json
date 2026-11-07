@@ -1,0 +1,135 @@
+{
+  "AAB_READY": false,
+  "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "collectionCode": "COLLECTION_REJECTED",
+  "diagnosticSucceeded": false,
+  "egressFirewallEnforced": false,
+  "elapsedSeconds": 721.281,
+  "failureClassifications": [
+    "NODE_AUTOLINKING_FAILED"
+  ],
+  "gradleDistribution": {
+    "sha256": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+    "size": 137037885,
+    "version": "9.3.1"
+  },
+  "gradleLaunchCount": 1,
+  "graphStatus": "NO_GRAPH_OBSERVED",
+  "guardDeltas": [
+    {
+      "afterSha256": "5ce56f5e035050f937318a401ab3489cee86789b2d6bbafc0c443872a02a53ef",
+      "beforeSha256": "48d598b2fd2ff5489a56694c4b560d7691552022095e993bcfb46013696f3ac2",
+      "path": "android/app/internal-play-canary.gradle"
+    },
+    {
+      "afterSha256": "b0ed6ea44ed1a0bffc81f8eac5580cc6195bd1eaf74f671ec58e9967d13e045e",
+      "beforeSha256": "8197a934ea0dd781367801873495def9227e8a105a265a31b3d6a8dafd2a0016",
+      "path": "android/app/transfer-workspace.gradle"
+    }
+  ],
+  "hostedIdentity": {
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_RUN_ID": "42328070405",
+    "GITHUB_SHA": "6aa9062745c0c666757e693a6511bac5c8b27ca8",
+    "ImageOS": "win22",
+    "ImageVersion": "20261101.353.1",
+    "RUNNER_ARCH": "X64",
+    "RUNNER_OS": "Windows"
+  },
+  "hostedImageImmutable": false,
+  "javaVersion": "17.0.20.1",
+  "lockAfterNpmSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+  "ndkRequiredForGraphProven": false,
+  "networkBytesMeasured": false,
+  "nodeVersion": "22.23.4",
+  "npmVersion": "10.9.9",
+  "phase": "GRADLE_FIRST_OBSERVATION",
+  "processDeadlineSeconds": 720,
+  "processes": {
+    "gradle": {
+      "capturedBytes": 6233,
+      "cleanupAttempted": true,
+      "code": "EXECUTION_DEADLINE",
+      "descendantContainmentProven": false,
+      "exitCode": 1,
+      "observedOutputBytes": 6233,
+      "outputReaderClosed": true
+    },
+    "java": {
+      "capturedBytes": 196,
+      "cleanupAttempted": false,
+      "code": "PROCESS_FINISHED",
+      "descendantContainmentProven": false,
+      "exitCode": 0,
+      "observedOutputBytes": 196,
+      "outputReaderClosed": true
+    },
+    "node": {
+      "capturedBytes": 10,
+      "cleanupAttempted": false,
+      "code": "PROCESS_FINISHED",
+      "descendantContainmentProven": false,
+      "exitCode": 0,
+      "observedOutputBytes": 10,
+      "outputReaderClosed": true
+    },
+    "npm": {
+      "capturedBytes": 2730,
+      "cleanupAttempted": false,
+      "code": "PROCESS_FINISHED",
+      "descendantContainmentProven": false,
+      "exitCode": 0,
+      "observedOutputBytes": 2730,
+      "outputReaderClosed": true
+    }
+  },
+  "productionDecision": "PRODUCTION_NO_GO",
+  "provenance": "FIRST_OBSERVATION_UNVERIFIED",
+  "publicClosurePass": false,
+  "runnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "schemaVersion": 1,
+  "sdkAutomaticDownloadEnabled": false,
+  "sdkPackagesPresent": {
+    "buildTools36": true,
+    "ndk27_1_12297006": false,
+    "platform36": true
+  },
+  "sourceIntegrity": {
+    "afterCollection": {
+      "fileCount": 344,
+      "matchesExpectedDiagnostic": true,
+      "matchingFileCount": 344
+    },
+    "beforeGradle": {
+      "fileCount": 344,
+      "matchesExpectedDiagnostic": true,
+      "matchingFileCount": 344
+    },
+    "beforeNpm": {
+      "fileCount": 344,
+      "matchesExpectedDiagnostic": true,
+      "matchingFileCount": 344
+    }
+  },
+  "status": "GRADLE_FAILED",
+  "task": "RELEASE-004-HOSTED-GRAPH-02",
+  "taskExecutionCount": 0,
+  "trusted": false,
+  "verificationMetadata": {
+    "provenance": "FIRST_OBSERVATION_UNVERIFIED",
+    "sha256": "b97605c06974705aadcd9f78677e2d9624455db67e2021137bdd410e3452ba91",
+    "size": 67193,
+    "trusted": false
+  },
+  "workMeasurements": {
+    "complete": true,
+    "fileCount": 42107,
+    "gradleCacheBytes": 1026259750,
+    "gradleHomeBytes": 1027354933,
+    "gradleZipActualBytes": 137037885,
+    "linksSkipped": 0,
+    "logicalBytes": 1995079130,
+    "networkBytes": null,
+    "npmCacheBytes": 170857584
+  }
+}

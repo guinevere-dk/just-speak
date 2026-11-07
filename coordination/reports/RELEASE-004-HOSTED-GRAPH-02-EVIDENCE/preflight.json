@@ -1,0 +1,45 @@
+{
+  "task": "RELEASE-004-HOSTED-GRAPH-02",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "runnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "implementationSha": "660006891fca09600594eebf339deb22b3c1a040",
+  "workflowCommit": "6aa9062745c0c666757e693a6511bac5c8b27ca8",
+  "workflowSha256": "7fd9dd289b87fb9bbaf771d9ce2dbf1217d18156c8f8286a8b22aad98173d88d",
+  "manifestSha256": "4d1bd7a3ee460ace94a3240bcc1173e87cb497b3fda7780d1b09578a308b2781",
+  "tests": {
+    "hostedGraph02": 47,
+    "guard": 10,
+    "publicInspector": 64,
+    "failed": 0
+  },
+  "powershellSyntaxScripts": 9,
+  "pythonAstFiles": 9,
+  "branchProtectionRules": 0,
+  "rulesets": 0,
+  "actionsAllowed": true,
+  "defaultTokenPermission": "read",
+  "settingsChanged": false,
+  "billingObservedUtc": "2026-11-07T02:09:00Z",
+  "billing": {
+    "plan": "GitHub Free",
+    "computeUsedUsd": 0.04,
+    "computeIncludedUsd": 12,
+    "actionsStorageDisplayedGb": 0,
+    "actionsStorageIncludedGb": 0.5,
+    "actionsBillableUsd": 0,
+    "actionsBudgetUsd": 0,
+    "actionsBudgetStatus": "Usage blocked",
+    "packagesBudgetUsd": 0,
+    "packagesBudgetStatus": "Usage blocked"
+  },
+  "maximumJobMinutes": {
+    "prepare": 5,
+    "diagnose": 15
+  },
+  "estimatedIncludedComputeUsdMaximum": 0.2,
+  "unverifiedPluginFirstObservationAuthorized": true,
+  "dispatchesBefore": 0,
+  "gradleLaunchesBefore": 0,
+  "diagnosticTaskEntriesBefore": 0,
+  "AAB_READY": false
+}

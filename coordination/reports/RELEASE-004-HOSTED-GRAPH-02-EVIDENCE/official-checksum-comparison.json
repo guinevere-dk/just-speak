@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "scope": "THREE_SEPARATELY_FETCHED_PUBLIC_CHECKSUMS_ONLY",
+  "trustElevation": false,
+  "results": [
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.20",
+      "name": "kotlin-gradle-plugin-2.1.20-gradle85.jar",
+      "checksumUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.1.20/kotlin-gradle-plugin-2.1.20-gradle85.jar.sha256",
+      "observedSha256": "fb016e643b58e0aa2aec89110eaf14e78b3768c157f254345795fd6aa10493eb",
+      "metadataOnly": true,
+      "artifactDownloaded": false,
+      "status": "CHECKSUM_UNAVAILABLE",
+      "httpStatus": 404
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.1.20",
+      "name": "kotlin-gradle-plugins-bom-2.1.20.pom",
+      "checksumUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.1.20/kotlin-gradle-plugins-bom-2.1.20.pom.sha256",
+      "observedSha256": "639ca6c7653e1a9da95df2a3bae26ccb701c03afd58c797ab6bf6f255f64c301",
+      "metadataOnly": true,
+      "artifactDownloaded": false,
+      "status": "CHECKSUM_UNAVAILABLE",
+      "httpStatus": 404
+    },
+    {
+      "coordinate": "com.android.tools.build:gradle:8.5.0",
+      "name": "gradle-8.5.0.jar",
+      "checksumUrl": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.jar.sha256",
+      "observedSha256": "0e8a3e285f9015baf4990fba1238bbceddf05e255967c3d5cec15b5deb52202c",
+      "metadataOnly": true,
+      "artifactDownloaded": false,
+      "responseBytes": 64,
+      "finalUrl": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.jar.sha256",
+      "officialChecksum": "0e8a3e285f9015baf4990fba1238bbceddf05e255967c3d5cec15b5deb52202c",
+      "status": "CHECKSUM_MATCH"
+    }
+  ]
+}

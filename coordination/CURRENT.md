@@ -2,27 +2,38 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-01 / REVIEW / BLOCKED** |
-| 최신 지시 | 사용자 RELEASE-004-HOSTED-GRAPH-01 메시지. 새 Windows x64 hosted VM의 정확한 공개 graph 진단 최대1회 조건부 승인; hosted 통제 차이 수용 |
-| 권장 모델 / 추론 | GPT-6 Astra / Ultra |
-| 기준 협업 SHA | `ab6633fa220e1e1859e86b620b95ee48bc5db9d8`, fetch 후 로컬/원격 동일·깨끗함 확인 |
-| **최우선 차단** | **REVIEWED_PLUGIN_VERIFICATION_INPUTS_MISSING** — outer verification XML 및 실행될 Maven plugin/전이 입력의 사전 검토 checksum 부재. strict 옵션만으로 검증 활성화되지 않음 |
-| 이번 기술적 진전 | 기존 제안에서 누락한 transfer-workspace guard를 발견. 두 guard의 정확한 진단 예외를 메모리에서만 생성하는 hash-bound helper 및 10회귀 구현 |
-| 구현 브랜치 / SHA | `codex/release004-hosted-graph-01-20261107 @ dad67b414676d5de7efc9eda4f48e08c6995d514` |
-| 기존 검사기 | `7eccf3ac5fd4b87c376062c680013f14806c4ac2`, 기존 코드 불변 |
-| 검증 | 새10 + 기존64 tests PASS / 실패0 / skip0; 새 Python AST3 PASS; canonical workspace:check PASS |
-| workflow / 실행 SHA / run | 없음. workflow 생성·기본 브랜치 등록·dispatch0, Gradle호출0, 실제 graph 없음. 합성 graph를 실제 증거로 제출하지 않음 |
-| 비용 확인 | 현재 GitHub Free compute$0.04/$12, Actions storage0/0.5GB, Actions·Packages 예산$0/Usage blocked. 설정 변경0; 실제 실행 전 다시 확인 필요 |
-| 실제 graph 판정 | **BLOCKED**, GRAPH_READY/GRAPH_PARTIAL 아님. 실제 graph 대상 검사기 NOT_RUN |
-| **AAB_READY / 출시** | **false / PRODUCTION_NO_GO**. 정적 helper 통과는 빌드·출시 GO 아님 |
-| 실행 횟수 보존 | **Gradle 진단0/1, AAB 빌드·서명0/1 미소진**. 신규 payload 다운로드/복사0, 키 재검증0 |
+| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-02 / REVIEW / PARTIAL** |
+| 최신 지시 | 사용자 RELEASE-004-HOSTED-GRAPH-02 직접 승인. 공개 plugin 최초 실행1회 허용, checksum 사전 부재를 재차 차단 사유로 쓰지 않음 |
+| 권장 모델 / 추론 | GPT-6 Astra / Ultra (High) |
+| 기준 협업 SHA | `e29c693cf9857f43766966e817d953dd4a545bde` |
+| **최우선 차단** | **RELEASE_GRAPH_NOT_CAPTURED_BEFORE_DEADLINE**. 진단 task 전 driver 공통720초 기한 종료; 정확한 원인 미확정 |
+| 구현 브랜치 / SHA | `codex/release004-hosted-graph-02-20261107 @ 660006891fca09600594eebf339deb22b3c1a040` |
+| workflow / 실행 SHA | 기본 브랜치에 진단 전용 신규1파일만 등록: `6aa9062745c0c666757e693a6511bac5c8b27ca8` |
+| 실제 CI | [run42328070405 / attempt1](https://github.com/guinevere-dk/just-speak/actions/runs/42328070405), prepare성공 / diagnose실패, 전체12분56초 |
+| 실행 횟수 | 수동CI1 / Gradle프로세스1 / probe진입0 / 재시도0. 이번 프로세스 한도1/1 사용, 미진입을 재시도 허가로 간주하지 않음 |
+| 실제 graph | 미확보. component/edge/variant/constraint/unresolved 수 UNKNOWN; 실제 graph 검사기 NOT_RUN |
+| 확보 자료 | 최초 관측137좌표·201artifact(SHA256관측179/PGP키ID관측22). 공식checksum 별도조회3중1일치·2불가. 전체 신뢰 검증 아님 |
+| 실제 오류 증거 | EXECUTION_DEADLINE, NODE_AUTOLINKING_FAILED 분류 신호, COLLECTION_REJECTED. 특정 module·시간소진 근본원인·cache 수집 대상 미확정 |
+| 입력 보존 | 공개source344개 모든 단계 예상hash일치; 진단사본 두 guard만 패치, 원본은 불변 |
+| 검증 | 사전121 PASS(신규47+guard10+검사기64), Python AST9/PS Parser9 PASS, canonical workspace:check PASS |
+| 비용 / 저장 | 실행 전후 compute$0.04→$0.18/$12, billable$0 표시, Actions/Packages$0 Usage blocked 유지. work root1,995,079,130bytes; 전체 수신량 미측정 |
+| **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
+| AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB/서명/설치0 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
-| 보호 범위 | P12/암호/DPAPI/Firebase 보호 본문·DB·기기/AVD·Play·Render 접근/변경0; 기존 자료 삭제0 |
-| 트랙 B / TASK-026 / TASK-028 | **HOLD**, 자동 재개0 |
-| 결과보고서 | [RELEASE-004-HOSTED-GRAPH-01-RESULT](reports/RELEASE-004-HOSTED-GRAPH-01-RESULT.md) |
-| ChatGPT 검토 | **REVIEW 대기**, Codex 최종 PASS 처리 없음. 일반 push·원격 SHA 확인 후 중단, 다음 TASK 자동 발행 없음 |
+| 보호 / HOLD | 기존 cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
+| 최소 후속 제안 | 새 CI 없이 공개 진단 관측기의 비식별 Node 오류·단계별 시간·cache 실패코드 보강을 오프라인 합성 검증; 이후 별도 실행 승인 필요. 이번에는 착수하지 않음 |
+| 결과보고서 | [RELEASE-004-HOSTED-GRAPH-02-RESULT](reports/RELEASE-004-HOSTED-GRAPH-02-RESULT.md) / [evidence 집계](reports/RELEASE-004-HOSTED-GRAPH-02-EVIDENCE/summary.json) |
+| ChatGPT 검토 | **REVIEW 대기**, 최종 PASS 처리 없음. 일반 push·원격SHA 확인 후 중단, 다음TASK 자동 발행 없음 |
+
+## 2026-11-07 hosted graph 최초 실행 — REVIEW / PARTIAL
+
+현재 지시는 사용자 채팅에서 직접 승인됐으며 기존 HG01 REVIEW는 아래 이력으로 보존한다. 사전 checksum 부재를 반복 차단하지 않고 public-only 준비VM와 별도 Windows 실행VM을 구현·검증해 수동1회를 수행했다. source344경로·control11개와 두 guard hash를 바인딩했고 실행VM에는 전체 저장소 checkout이나 사용자 보호 입력을 전달하지 않았다. 네트워크/VM 내 파일 접근/자손 완전통제가 구현됐다고 주장하지 않는다.
+
+Gradle 프로세스는1회 호출됐으나 task-entry marker와 실제 graph는 생성되지 않았다. 전체 driver720초 제한이 적용됐고 NODE_AUTOLINKING_FAILED는 오류 분류 신호이며 근본원인 확정이 아니다. verification metadata201건을 보존했지만 cache inventory는 COLLECTION_REJECTED로 누락돼 후속 관측 보강이 필요하다. 실제 그래프·무결성·AAB 준비를 PASS로 올리지 않는다. GitHub 비용은 실행 후 billable$0와 기존 Usage blocked를 확인했고 모든 금지 범위와 AAB0/1을 보존한다. 추가 실행/다음TASK 없이 REVIEW 제출한다.
+
+## 보존 이력 — 이하 과거 판정의 실행 횟수는 당시 값
 
 ## 2026-11-07 hosted graph 준비 — REVIEW / BLOCKED
 
