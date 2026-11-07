@@ -2,30 +2,34 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-03 / PASS (OFFLINE ONLY)** — 다음 CI는 별도 승인 대기 |
-| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-03](tasks/RELEASE-004-HOSTED-GRAPH-03.md). 시간·오류·cache 독립 관측을 구현·합성 검증했고 신규 CI/Gradle 실행0 |
-| 권장 모델 / 추론 | GPT-6 Astra / Ultra (High) |
-| 기준 협업 SHA | READY `2fcc1cb873af0e18a97aba4faf4360cfd47b540e` ff-only 동기화; HG02 증거 보존 |
+| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-04 / READY** — 새 공개 Windows CI1회(30분 합산 한도) 명시 승인, 실행 전 관문 필수 |
+| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-04](tasks/RELEASE-004-HOSTED-GRAPH-04.md). HG03 반영 새 toolkit/workflow 해시 고정 후 사전관문 통과 시 CI 최대1회 |
+| 권장 모델 / 추론 | GPT-6 Astra / Ultra |
+| 기준 협업 SHA | READY 기준 `d4e76a3feab65a64e86fe2cc0025c7114f8bbfe5` (HG03 ChatGPT PASS), 일반 ff-only 동기화 |
 | **최우선 차단** | **RELEASE_GRAPH_NOT_CAPTURED_BEFORE_DEADLINE**. 진단 task 전 driver 공통720초 기한 종료; 정확한 원인 미확정 |
 | 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ dcd273cc42bf644da7ffd82d929f956d614e094b` (HG03). 기준 HG02 구현6600068에서 필요한 진단 코드/회귀만 이관 |
-| workflow / 실행 SHA | 기본 브랜치에 진단 전용 신규1파일만 등록: `6aa9062745c0c666757e693a6511bac5c8b27ca8` |
-| 실제 CI | HG03 신규run 없음. 과거 [HG02 run42328070405](https://github.com/guinevere-dk/just-speak/actions/runs/42328070405) Failure 보존 |
-| 실행 횟수 | **HG03 CI0 / Gradle0 / APK·AAB·sign·install0**. HG02 CI1/Gradle1/probe0·승인1/1 소진은 그대로, 재사용 없음 |
+| workflow / 실행 SHA | HG04 신규 workflow 미등록·미실행. 과거 HG02 등록 `6aa9062745c0c666757e693a6511bac5c8b27ca8` 보존 |
+| 실제 CI | HG04 수동 실행 0/1(신규 승인, 미소진). 과거 [HG02 run42328070405](https://github.com/guinevere-dk/just-speak/actions/runs/42328070405) Failure 보존 |
+| 실행 횟수 | **HG04 CI0/1 승인 미소진, Gradle0/1; APK·AAB·sign·install0**. HG02 CI1/Gradle1/probe0·승인1/1 소진 유지 |
 | 실제 graph | 미확보. component/edge/variant/constraint/unresolved 수 UNKNOWN; 실제 graph 검사기 NOT_RUN |
 | 확보 자료 | 최초 관측137좌표·201artifact(SHA256관측179/PGP키ID관측22). 공식checksum 별도조회3중1일치·2불가. 전체 신뢰 검증 아님 |
 | 실제 오류 증거 | EXECUTION_DEADLINE, NODE_AUTOLINKING_FAILED 분류 신호, COLLECTION_REJECTED. 특정 module·시간소진 근본원인·cache 수집 대상 미확정 |
 | 입력 보존 | 공개source344개 모든 단계 예상hash일치; 진단사본 두 guard만 패치, 원본은 불변 |
 | 검증 | **199실행 /198 PASS /실패0 /skip1**(실제hardlink 생성 권한 제한; 모의검증PASS). 기존121유지+신규78. Python AST15·canonical workspace:check PASS |
-| 비용 / 저장 | HG03 CI사용0, 새 진단 코드485,866bytes·bytecode45,103bytes 보존. 아래 HG02 비용은 과거 관측이며 다음 실행 전 재확인 필요 |
+| 비용 / 저장 | HG04 CI 아직0. 현재 GitHub 무료잔여/초과과금 차단은 dispatch 직전 읽기 전용 재검증 필수. 아래 HG02 비용은 과거 관측 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB/서명/설치0 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존 cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | 신규 공개 입력 묶음과 새 수동 Windows CI 진단1회 검토. **기존 HG02 1/1 소진; 추가 실행은 사용자 새 승인 필요** |
+| 최소 후속 제안 | HG04 새 공개 bundle/manifest/수동 Windows CI 사전관문 → **새 CI 최대1회 승인(합산 실행30분)**. 재시도 불허; 기존 HG02 1/1 소진 유지 |
 | 결과보고서 | [RELEASE-004-HOSTED-GRAPH-03-RESULT](reports/RELEASE-004-HOSTED-GRAPH-03-RESULT.md) / [테스트 집계](reports/RELEASE-004-HOSTED-GRAPH-03-TESTS.json). HG02 결과·증거 불변 |
-| ChatGPT 검토 | **HG03 PASS (오프라인 관측 보강에 한정)**. [검토 보고서](reports/RELEASE-004-HOSTED-GRAPH-03-CHATGPT-REVIEW.md). 실제 graph/CI/출시 NO-GO 유지 |
+| ChatGPT 검토 | **HG03 PASS (오프라인 전용)** [검토](reports/RELEASE-004-HOSTED-GRAPH-03-CHATGPT-REVIEW.md) / **HG04 READY (사용자 새 CI1회 승인)**. 실제 graph/출시 NO-GO 유지 |
+
+## 2026-11-07 HG04 ChatGPT 지시 — READY (CI1/1 승인, 아직 미실행)
+
+사용자가 HG03 반영 신규 public-only Windows CI 진단 **최대1회**와 이전 15분 대신 합산 실행 최대30분 변경을 승인했다. [HG04 상세 지시](tasks/RELEASE-004-HOSTED-GRAPH-04.md)에 따라 공개 blob·control 재해시, 신규 manual-only workflow/one-shot 결속, 비용·비밀·범위 사전관문을 확인한 뒤에만 실행한다. 기존 HG02 수동 CI/Gradle1/1 소진은 회복되지 않는다. HG04 CI0/1 미소진, 이번 작성에서 실행0. AAB_READY=false, PRODUCTION_NO_GO, AAB0/1 및 Track B·TASK-026/028 HOLD 유지.
 
 ## 2026-11-07 HG03 ChatGPT REVIEW — PASS (OFFLINE ONLY)
 
