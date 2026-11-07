@@ -2,7 +2,7 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-03 / REVIEW (오프라인 관측 보강 완료)** |
+| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-03 / PASS (OFFLINE ONLY)** — 다음 CI는 별도 승인 대기 |
 | 최신 지시 | [RELEASE-004-HOSTED-GRAPH-03](tasks/RELEASE-004-HOSTED-GRAPH-03.md). 시간·오류·cache 독립 관측을 구현·합성 검증했고 신규 CI/Gradle 실행0 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra (High) |
 | 기준 협업 SHA | READY `2fcc1cb873af0e18a97aba4faf4360cfd47b540e` ff-only 동기화; HG02 증거 보존 |
@@ -23,9 +23,15 @@
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존 cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | HG03 코드·schema의 ChatGPT 검토. 새 CI는 별도 승인·새 commit/manifest/toolkit/run 바인딩·비용 재확인 전 금지 |
+| 최소 후속 제안 | 신규 공개 입력 묶음과 새 수동 Windows CI 진단1회 검토. **기존 HG02 1/1 소진; 추가 실행은 사용자 새 승인 필요** |
 | 결과보고서 | [RELEASE-004-HOSTED-GRAPH-03-RESULT](reports/RELEASE-004-HOSTED-GRAPH-03-RESULT.md) / [테스트 집계](reports/RELEASE-004-HOSTED-GRAPH-03-TESTS.json). HG02 결과·증거 불변 |
-| ChatGPT 검토 | **HG03 REVIEW 대기**, Codex 최종 PASS 없음. HG02 REVIEW/PARTIAL의 graph 미확보 판정 유지. 원격 SHA 확인 후 중단 |
+| ChatGPT 검토 | **HG03 PASS (오프라인 관측 보강에 한정)**. [검토 보고서](reports/RELEASE-004-HOSTED-GRAPH-03-CHATGPT-REVIEW.md). 실제 graph/CI/출시 NO-GO 유지 |
+
+## 2026-11-07 HG03 ChatGPT REVIEW — PASS (OFFLINE ONLY)
+
+[검토 보고서](reports/RELEASE-004-HOSTED-GRAPH-03-CHATGPT-REVIEW.md)에서 단조시계 시간 기록, 오류 관측/추정 분리, cache 부분수집·독립 수집과 오프라인 회귀 198PASS/1SKIP을 HG03 작업 범위의 PASS로 판정했다. 이 판정은 Android 빌드 또는 release graph 검증이 아니다. 기존 HG02 workflow에는 새 helper가 포함되지 않고 CI/Gradle 승인1/1도 소진됐으므로, 추가 진단 실행에는 별도 사용자 승인이 필요하다. AAB_READY=false, PRODUCTION_NO_GO, AAB0/1 및 모든 HOLD 유지.
+
+## 보존 이력 — HG03 결과 제출 당시
 
 ## 2026-11-07 HG03 오프라인 관측 보강 — REVIEW
 
