@@ -2,10 +2,10 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-05 / REVIEW — OFFLINE IMPLEMENTED** |
-| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-05](tasks/RELEASE-004-HOSTED-GRAPH-05.md). 정적 후보 감사·안전한 실패 문맥 분류기 구현/시험 완료, 검토 대기 |
+| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-06 / READY — OFFLINE INTEGRATION PREFLIGHT** |
+| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-06](tasks/RELEASE-004-HOSTED-GRAPH-06.md). Windows 절대 공개경로 결속·합성 실패 구문·독립 폐쇄 발행 연결만 오프라인 검증 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | HG05 READY 원격 `7d7096e7828e35a22e01dc1518d9fe3985cd3cb6`까지 깨끗한 상태에서 ff-only 동기화 |
+| 동기화 기준 SHA | HG06 READY 기준 원격 `892e0c7d05fa3bea5443f76dce63ced82e2d0c4a`까지 ff-only 동기화 필요 |
 | **최우선 차단** | **GRADLE_EXIT_1_BEFORE_PROBE / ROOT_CAUSE_UNKNOWN**. 이번은 timeout이 아닌 exit1, 특정 원인 미확정 |
 | 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ 27daf125d47da571f301b4a2565a064d064e8ef2` (HG05 신규5파일; HG04 원본 불변) |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
@@ -24,9 +24,15 @@
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | 새 closed schema/manifest와 trusted 공개 위치 결속 검토 후 별도 새 CI 승인 필요. 이번 새 CI/Gradle0회; 자동 착수 금지 |
-| 결과보고서 | [HG05 RESULT](reports/RELEASE-004-HOSTED-GRAPH-05-RESULT.md). HG04 결과·증거 불변 |
-| ChatGPT 검토 | **HG05 대기**. Codex는 REVIEW만 제출. 과거 HG04 PASS는 승인된 CI1회·관측 보존 범위 |
+| 최소 후속 제안 | HG06 offline 안전 관측·발행 통합의 실제 정보이득을 확인한 후에만 별도 새 CI 승인 검토. 지금 새 CI·Gradle 금지 |
+| 결과보고서 | [HG05 RESULT](reports/RELEASE-004-HOSTED-GRAPH-05-RESULT.md) · [HG05 ChatGPT PASS](reports/RELEASE-004-HOSTED-GRAPH-05-CHATGPT-REVIEW.md). HG04 결과·증거 불변 |
+| ChatGPT 검토 | **HG05 PASS (OFFLINE ONLY)**. 새 HG06 READY. 과거 HG04 PASS는 승인된 CI1회·관측 보존 범위 |
+
+## 2026-11-07 ChatGPT HG05 PASS / HG06 신규 READY
+
+[HG05 ChatGPT 검토](reports/RELEASE-004-HOSTED-GRAPH-05-CHATGPT-REVIEW.md): 고정8키 순수 bytes 분류기·독립 validator·공개 script hash/줄 바인딩·합성40회귀는 **PASS (OFFLINE ONLY)**. HG05 보고의 305건 중304PASS/1SKIP은 실제 Gradle 오류 정보획득률 검증이 아니다. Windows 절대 위치와 중첩 오류를 대부분 UNKNOWN으로 처리하는 한계가 있으므로 **추가 CI 즉시 실행은 반대**한다.
+
+[HG06 신규 지시](tasks/RELEASE-004-HOSTED-GRAPH-06.md)는 검증된 frozen 공개 root 정확 결속·현실적인 합성 Gradle 실패 구문·고정8키 독립 발행/manifest 연결 후보의 **오프라인 E2E**만 허용한다. HG04 workflow/기존 generated/실행증거·동결 앱88/runner/server는 불변. 기존 HG02·HG04 CI 각1/1 승인 소진, HG06 CI/Gradle0회, AAB 빌드·서명0/1 미소진, `AAB_READY=false` / `PRODUCTION_NO_GO`, Track B / TASK-026 / TASK-028 HOLD. 다음 별도 CI는 새로운 사용자 승인 없이는 실행하지 않는다.
 
 ## 2026-11-07 HG05 오프라인 실패 문맥 관측 — REVIEW
 
