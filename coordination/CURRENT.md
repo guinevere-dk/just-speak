@@ -2,31 +2,40 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-SELECTION-04 / READY — OWNER_APPROVED / GRAPH_ONLY** |
-| 최신 지시 | [SELECTION-04 READY](tasks/RELEASE-004-LOCAL-AAB88-SELECTION-04.md) — 사용자 2026-11-07 별도 승인. [옛 DRAFT](tasks/RELEASE-004-LOCAL-AAB88-SELECTION-04-DRAFT.md) 실행 금지. 비밀 없는 OS 격리/공식 repo allowlist를 먼저 입증한 경우에만 release graph Gradle 1회 |
+| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-SELECTION-04 / REVIEW — BLOCKED_BEFORE_GRADLE** |
+| 최신 지시 | [SELECTION-04](tasks/RELEASE-004-LOCAL-AAB88-SELECTION-04.md). OS guest/정책 입증 실패로 Gradle 전에 STOP; 결과 검토 대기 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | UNBLOCK-03 REVIEW `5f22046b93916071a9d3b6a66d67666311154ebe` → ChatGPT 검토/SELECTION-04 DRAFT `db674fd1caf381707e9028943d5e4e9e56f1ab87` → 사용자 승인으로 SELECTION-04 READY. 새 HEAD 확인 후 시작 |
-| **최우선 차단** | **SELECTION_UNVERIFIED** — 실제 release 선택 graph 미확보. 전체 공식 toolchain trust/inventory도 없어 bulk 취득 전 STOP |
-| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ 1c9ed47d0b8ab0d34562a1c242a12a4bfa677963` (공개 preflight 후보7파일; frozen b48 원본 보존) |
+| 동기화 기준 SHA | READY `e59a48dad6f0a8615f7d4db85645650f0da38e37`까지 clean/ff-only 동기화 |
+| **최우선 차단** | **OS_GUEST_AND_POLICY_PROOF_MISSING** — 공유 호스트만 확인, 별도 guest·mount/egress/hard quota 강제 미입증 |
+| 구현 브랜치 / SHA | 신규 코드 변경0. 이전 공개 후보 `1c9ed47d0b8ab0d34562a1c242a12a4bfa677963`·frozen b48 보존 |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
 | 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
-| 실행 횟수 | **HG04 CI1/1 소진, Gradle1, probe0, 재시도0**. 과거 HG02 CI1/1 소진 유지 |
+| 실행 횟수 | **SELECTION-04 Gradle graph0/1 미소진·CI0·재시도0**. 과거 HG02/HG04 CI 각1/1 소진 유지 |
 | 실제 graph | NOT_CAPTURED. component/edge/variant/constraint/unresolved 수 UNKNOWN; 실제 graph 검사기 NOT_RUN_NO_GRAPH |
-| 확보 자료 | metadata133좌표·209artifact(SHA256관측187/PGP키ID22). cache321좌표·998파일/312,464,458bytes |
-| 수집 한계 | cache PARTIAL / 거부64건 CACHE_HASH_DIRECTORY. 최초 관측 UNVERIFIED; 전체 provenance·closure 미검증 |
-| 실제 오류 증거 | PROCESS_FINISHED exit1, 직접 자식 종료·reader 종료 확인. errorKinds/moduleIds 비어 있음. NODE_AUTOLINKING_FAILED는 추정 신호 |
-| 입력 보존 | 공개source344개 npm 전/Gradle 전/수집 후 예상hash일치. 진단 사본 두 guard 외 원본 불변 |
-| 검증 | **신규27 + 기존 public_closure64 = 91PASS/실패0/SKIP0**, 실제 root4파일/SHA512·BOM·중복claim·실링크·허위manifest 거부. AST6/workspace PASS |
-| 비용 / 저장 | 새 C:\b\u03-786c0b3: 13파일/4,494,839논리bytes. HTTP2요청/body12,843bytes 후 sidecar404 STOP, 과금0·삭제0. 보수적 예산36.8분(증거 시점) |
+| 확보 자료 | HG04 과거 metadata133좌표/209artifact·cache998파일 관측 보존. 이번 graph/새 실행 자료 없음 |
+| 수집 한계 | HG04 과거 cache PARTIAL/64거부·최초 관측 UNVERIFIED 유지. 이번 collector NOT_RUN |
+| 실제 오류 증거 | 이번 Gradle 미실행으로 새 Gradle 오류 없음. 과거 HG04 exit1/추정 NODE_AUTOLINKING_FAILED 보존 |
+| 입력 보존 | 과거 HG04 공개344파일 hash 기록과 원본 보존. 이번 source 복사0·보호 입력 접근0 |
+| 검증 | workspace:check PASS·읽기 전용 명령 인벤토리/WSL status 조회. WSL exit4294967295, 원인 미확정. 과거91시험 재실행0 |
+| 비용 / 저장 | 새 guest/도구/source 복사·다운로드·실행 자산0, 과금 활성화0·삭제0. 결과/CURRENT만 C등급 보존; 볼륨 변화 미측정 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB·서명·설치0 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 현재 신규 승인 범위 | **SELECTION-04 별도 승인: 공개-only OS 격리 Gradle graph-only 최대1회, 공식 repo allowlist 통신, 30분/수신2GiB/신규저장10GiB/추가과금0**. 조건 미입증이면 Gradle 호출 전 STOP. 실 APK/AAB·서명·Play·운영 접근 금지 |
-| 결과보고서 | [UNBLOCK-03 RESULT](reports/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-RESULT.md) · [공개 EVIDENCE](reports/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-EVIDENCE.json) |
-| ChatGPT 검토 | UNBLOCK-03 **PASS_PARTIAL**(공개 입력4개/후보 검증기/정확한 안전 중단만). **SELECTION-04 사용자 신규 GO로 READY**, 실제 Release graph/toolchain/manifest/AAB는 미검증 |
+| 현재 신규 승인 범위 | SELECTION-04 graph 최대1회는 **0/1 미소진**. 30분/2GiB/10GiB/0원·무비밀 OS guest/official egress 조건은 미입증으로 이번 실행0 |
+| 최소 재개 조건 | 공개 전용 일회용 guest 식별자와 무공유 mount/권한·official egress/DNS/redirect·누적 byte/disk quota/30분 watchdog 강제 증거 및 도구/plugin trust 필요 |
+| 결과보고서 | [SELECTION-04 RESULT](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-RESULT.md) |
+| ChatGPT 검토 | **대기**. Codex REVIEW 제출. BLOCKED_BEFORE_GRADLE이며 실제 FAILED_SELECTION/graph 캡처가 아님 |
+
+## 2026-11-07 SELECTION-04 실행 전 중단 — REVIEW
+
+현재 도구는 사용자 canonical workspace에 접근하는 공유 Windows 호스트다. 명령 검색상 docker/podman/nerdctl/vmrun/VBoxManage/Get-VM/WindowsSandbox는 발견되지 않았고 wsl.exe --status1회는 exit4294967295로 실패했다. 전체 설치 부재나 WSL 실패 원인을 단정하지 않는다. 검증 가능한 별도 guest/mount·OS egress·hard 누적 quota를 확보하지 못했으므로 첫 관문에서 STOP했다. 단순 폴더/환경변수 삭제나 과거 hosted 잔여 위험 예외로 대체하지 않았다.
+
+새 Gradle/CI/다운로드/guest 부팅/source stage/서명0이다. 이번 graph0/1 및 기존 AAB0/1은 미소진, AAB_READY=false/PRODUCTION_NO_GO·모든 HOLD 유지. 실제 graph/실행오류를 만들지 않았고 새 코드·fixture도 없다. 원본·기존4파일 root/캐시/키·자료는 보존한다. 실제 OS 정책 증거를 재개 조건으로 보고하고 REVIEW 일반 push/원격SHA 확인 후 다음 TASK 없이 중단한다.
+
+## 보존 이력 — SELECTION-04 READY 당시
 
 ## 2026-11-07 SELECTION-04 사용자 승인 / READY
 
