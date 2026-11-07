@@ -2,10 +2,10 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-RUNNER-02 / PASS (FIRST INPUT ONLY) — OWNER_DECISION_PENDING** |
-| 최신 지시 | 새 READY 없음. [UNBLOCK-03 승인 검토 초안](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-DRAFT.md)은 **DRAFT/실행 금지**, 명시적인 사용자 승인 대기 |
+| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-UNBLOCK-03 / READY — OWNER APPROVED / NO BUILD** |
+| 최신 지시 | [UNBLOCK-03 READY](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03.md) — 사용자 2026-11-07 명시 승인. 이전 [DRAFT](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-DRAFT.md)는 보존/실행 금지 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | RUNNER-02 원격 REVIEW `a866e5b1bb1389e6a177ebce425737eeb7dfbe3a` → 이번 검토 문서 기록; 추가 작업 READY 없음 |
+| 동기화 기준 SHA | RUNNER-02 REVIEW `a866e5b1bb1389e6a177ebce425737eeb7dfbe3a` → ChatGPT 검토/초안 기준 `afe951a9673b8488be5ce2e8b8fad7bc0d2b081e` → UNBLOCK-03 READY 새 HEAD 확인 후 시작 |
 | **최우선 차단** | **REVIEWED_OFFLINE_CLOSURE 미확보**: 활성 manifest 부재 + 공개 Node 874위치/763 archive 입증 부족 + frozen runner Maven BOM/variant 해석 결함. 서명 전 진입 NO_GO |
 | 구현 브랜치 / SHA | RUNNER-02 코드 변경0. frozen runner `b48b187cc959e177dea71d8363c3daacdee7bfad` 보존, 앱88 원본 보존 |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
@@ -24,11 +24,17 @@
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | [UNBLOCK-03 DRAFT](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-DRAFT.md): 별도 후보 runner에서 Maven·variant 검증 교정 + 신뢰된 공개 의존성 단일 스테이징. 범위/용량/네트워크 **owner 승인 필요** |
+| 이번 승인 범위 | [UNBLOCK-03 READY](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03.md): Maven·variant 검증기 별도 후보 + 검증된 공개 의존성 단일 새 격리 스테이징. **수신 ≤2GiB, 신규 저장 ≤10GiB, 작업 ≤90분, 과금 0**. CI·Gradle·AAB·서명·Play·키 접근 금지 |
 | 결과보고서 | [RUNNER-02 RESULT](reports/RELEASE-004-LOCAL-AAB88-RUNNER-02-RESULT.md) · [ChatGPT 검토](reports/RELEASE-004-LOCAL-AAB88-RUNNER-02-CHATGPT-REVIEW.md) |
-| ChatGPT 검토 | **RUNNER-02 PASS (실행 경로 정적 판정 한정)**. manifest 없는 현상만 확인해서 전체 빌드 준비 PASS 아님. 사용자 신규 허가 전 다음 TASK 미발행 |
+| ChatGPT 검토 | **RUNNER-02 PASS (정적 계약 한정)**. 사용자 승인으로 UNBLOCK-03 READY를 발행했지만 AAB 준비 PASS 아님. 빌드·서명 0/1 유지, PRODUCTION_NO_GO |
 
-## 2026-11-07 ChatGPT RUNNER-02 PASS / 사용자 승인 결정 대기
+## 2026-11-07 UNBLOCK-03 사용자 승인 / READY
+
+사용자는 2026-11-07 [UNBLOCK-03 READY](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03.md)의 별도 검증기 후보·공식 공개 의존성 신규 격리 staging·실제 매니페스트 검증을 수신 최대 2GiB / 신규 저장 최대 10GiB / 90분 / 추가 과금 0으로 승인했다. 기존 앱88·동결 runner·서버·비밀·DB·캐시·기기·Play·Render는 보존한다. 새 CI·Gradle·실 Android 빌드·AAB 서명/배포는 승인되지 않았고 기존 1회 빌드/서명 승인 0/1은 미소진 유지다. `AAB_READY=false` / `PRODUCTION_NO_GO`, TASK-026/028 및 Track B HOLD 유지. 완료 시 RESULT+CURRENT REVIEW 제출 후 중단.
+
+## 2026-11-07 ChatGPT RUNNER-02 PASS / 승인 전 기록 (종료됨)
+
+**아래는 승인 이전의 이력이며 현재 실행 상태가 아니다.**
 
 [RUNNER-02 검토](reports/RELEASE-004-LOCAL-AAB88-RUNNER-02-CHATGPT-REVIEW.md): frozen b48 조건부 Build 경로와 source/diff allowlist 실제 정적 대조를 통과시킨 범위에 한해 PASS. 활동 중인 reviewed manifest 부재는 최초 미충족 입력이지만, 전체 원인은 그것만이 아니다. 과거 CLOSURE의 미인증 공개 Node 위치874/고유 아카이브763, 동결 Maven BOM/variant 검증 결함도 남는다. 빈 manifest를 REVIEWED로 바꾸거나 사본을 바로 연결해도 실제 AAB를 만들 준비가 되지 않는다.
 

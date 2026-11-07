@@ -1,10 +1,12 @@
 # RELEASE-004-LOCAL-AAB88-UNBLOCK-03 — 공개 의존성 완결과 검증 runner 후보
 
 - 작성: ChatGPT / 2026-11-07 KST
-- 상태: **DRAFT / OWNER_APPROVAL_REQUIRED — 실행 지시서 아님**
+- 상태: **HISTORICAL DRAFT / SUPERSEDED 2026-11-07 — 실행 금지; READY는 `RELEASE-004-LOCAL-AAB88-UNBLOCK-03.md`**
 - 권장 모델: **GPT-6.1 Sol / High** (필수 아님)
 - 저장소: `guinevere-dk/just-speak`; 협업 branch `codex/isolated-learning-transfer`
 - 기반: 앱 `0e632c59d775e072936044d5dce247ae74fb8cc2` / 동결 runner `b48b187cc959e177dea71d8363c3daacdee7bfad`, AAB 승인 0/1 미소진.
+
+> 2026-11-07 사용자 승인 후 같은 작업의 READY 지시서가 발행되었다. 아래 내용은 당시 제안 기록이다. Codex 실행 기준은 READY 파일 하나이다.
 
 ## 사용자에게 승인받아야 하는 정확한 범위
 
