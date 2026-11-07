@@ -1,0 +1,41 @@
+// Init scripts also execute for included builds. Identify the canonical root FIRST.
+gradle.taskGraph.whenReady { graph ->
+    def expected = System.getProperty('verory.qa.androidRoot')
+    if (!expected) throw new GradleException('QA06_ROOT_BINDING_MISSING')
+    def primary = new File(expected).canonicalFile
+    def actual = gradle.rootProject.projectDir.canonicalFile
+    if (actual != primary) {
+        def publicModules = new File(primary.parentFile, 'node_modules').canonicalFile.toPath()
+        if (!actual.toPath().startsWith(publicModules)) throw new GradleException('QA06_UNKNOWN_BUILD_ROOT')
+        return // Expo/RN included build: NO :app lookup and NO acceptance marker.
+    }
+    def app = gradle.rootProject.findProject(':app')
+    if (app == null) throw new GradleException('QA06_MAIN_APP_MISSING')
+    def requested = gradle.startParameter.taskNames
+    def appTasks = graph.allTasks.findAll { it.project == app }*.name*.toLowerCase(Locale.ROOT)
+    if (requested != [':app:assembleQaDebug'] ||
+        appTasks.any { it.contains('release') || it.contains('billing') || it.contains('prod') ||
+                       it.startsWith('verifyplayuploadsigning') || it.startsWith('verifydksoftsigning') } ||
+        appTasks.findAll { it.contains('devlocal') }.any { it != 'predevlocalbuild' } ||
+        !appTasks.contains('createbundleqadebugjsandassets')) {
+        throw new GradleException('QA06_TASK_SCOPE_REJECTED')
+    }
+    if (['veroryDevelopmentAccountAuth','veroryDevelopmentAccountCanary',
+         'veroryInternalPlayAccountCanary','veroryInternalPlayAccountBilling',
+         'veroryInternalPlayAccountAiVerification','veroryInternalPlayAccountVerificationClient',
+         'veroryLocalLearningTransferPreview','veroryInternalPlayTransferWorkspace',
+         'veroryLocalLearningMetadataPreview','veroryInternalPlayUnsignedPreview'].any { app.findProperty(it) == 'true' } ||
+        app.findProperty('veroryFirebaseConfigFile') ||
+        System.getenv().keySet().any { it.startsWith('PLAY_UPLOAD_SIGNING_') || it.startsWith('DKSOFT_SIGNING_') || it.startsWith('ORG_GRADLE_PROJECT_') }) {
+        throw new GradleException('QA06_SECRET_OR_FLAG_REJECTED')
+    }
+    def debugKey = new File(primary.parentFile, 'qa-debug.keystore').canonicalFile
+    if (app.android.defaultConfig.applicationId != 'com.justspeak.app' ||
+        app.android.defaultConfig.versionCode != 88 || app.android.defaultConfig.versionName != '1.1.9' ||
+        app.android.buildTypes.qaDebug.applicationIdSuffix != '.qa' ||
+        app.android.buildTypes.qaDebug.signingConfig != app.android.signingConfigs.debug ||
+        app.android.signingConfigs.debug.storeFile.canonicalFile != debugKey) {
+        throw new GradleException('QA06_IDENTITY_OR_KEY_REJECTED')
+    }
+    println('QA06_MAIN_GRAPH_ACCEPTED')
+}
