@@ -2,12 +2,12 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-QA-AUTONOMOUS-06 / REVIEW — QA_APK_READY** |
-| 지시서 | [QA06 REWORK](tasks/RELEASE-004-QA-AUTONOMOUS-06.md), 누적8GiB·기존 시도2/3 범위 종료 |
+| **현재 작업 / 상태** | **RELEASE-004-QA-AUTONOMOUS-06 / PASS — QA_APK_READY, 새 READY 없음** |
+| 지시서 | [QA06 PASS / 보존 이력](tasks/RELEASE-004-QA-AUTONOMOUS-06.md). 시도3 사용 권한은 작업 PASS로 종료, 자동 재실행 금지 |
 | 모델 / 추론 | GPT-6 Astra / 사용자 지정 XHigh. 별도 추론 ID 미노출, 하위 모델/에이전트0 |
-| 동기화 기준 | `1cc8c1bf800ce4a42c030c2fa7b94d49e9eab4eb`, clean fetch/ff-only |
+| 동기화 기준 | 이번 ChatGPT PASS 변경 전 Codex REVIEW 원격 `9b8097f3065ec8b44fd556492c7624e848360b3e`; PASS 커밋 이후 원격 확인 및 clean/ff-only 유지 |
 | 구현 브랜치 / SHA | `codex/isolated-learning-transfer` / **`b014e93d91cd65c145c8dd0b02df938d92597a26`** |
-| **결과** | **QA_APK_READY=true**. 시도2 Gradle exit0, JS/Hermes 내장 ARM64 QA Debug APK 독립 검증 완료 |
+| **결과** | **PASS / QA_APK_READY=true** (동결 앱88 기반 독립 QA Debug APK 빌드·산출물 증거 확인). **실기기·기능 E2E·출시 PASS 아님** |
 | 실제 실행 | QA06 **2/3 사용**: 시도1 이전 예산 중단 보존, 시도2 이번 성공, 시도3 미사용. QA05 1/1 별도 보존 |
 | 빌드/시간 | BUILD SUCCESSFUL in8m50s,185 tasks(157 executed/28 up-to-date). 시도2 stopwatch538.4855339초, 전체778.426189초 |
 | APK | `C:/b/q06-99bc944/android/app/build/outputs/apk/qaDebug/app-qaDebug.apk`, **59,689,501bytes** |
@@ -19,13 +19,22 @@
 | 검증 | REWORK gate/순서/변조/예산/종료/stream26 PASS, Groovy24 PASS, 실제 APK 독립 검증 PASS, workspace/diff PASS |
 | 보존 | QA06 source464hash·첫 증거7hash·QA06 key hash/fingerprint·QA05 증거 및 keymetadata 전후 일치. 삭제0 |
 | 한계 | 기기/ADB/설치/실행0, 기능 E2E·실로그인/AI/Billing/Play Integrity NOT_RUN. 공유 Windows의 OS guest/egress/FS 차단·hard quota 주장 없음 |
+| 권장 후속 / 상태 | **미승인·미실행**: Galaxy Flip5에 별도 `.qa` 패키지 신규 설치, 오프라인 진입/기본 UI/저장/재실행 비파괴 QA. 기존 앱·개인 데이터 보존. 새 TASK 없음 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | 기존 별도 승인 | SELECTION-04 release graph **0/1**, signed Play AAB **0/1** 미소진 |
 | 앱88 | `0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | frozen runner / 서버 | `b48b187cc959e177dea71d8363c3daacdee7bfad` / `8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 금지 / HOLD | Play·Render·운영 DB·실결제·유료 AI·CI0. TASK-026/028 및 Track B HOLD |
-| 결과/검증 | [REWORK RESULT](reports/RELEASE-004-QA-AUTONOMOUS-06-REWORK-RESULT.md) · [REWORK VALIDATION](reports/RELEASE-004-QA-AUTONOMOUS-06-REWORK-VALIDATION.json) |
-| ChatGPT 검토 | **대기**. Codex 최종 PASS 없음, 시도3/다음 TASK/배포 자동 실행 없이 중단 |
+| 결과/검증 | [REWORK RESULT](reports/RELEASE-004-QA-AUTONOMOUS-06-REWORK-RESULT.md) · [VALIDATION](reports/RELEASE-004-QA-AUTONOMOUS-06-REWORK-VALIDATION.json) · [ChatGPT PASS 검토](reports/RELEASE-004-QA-AUTONOMOUS-06-CHATGPT-PASS-REVIEW.md) |
+| ChatGPT 검토 | **PASS / QA_APK_READY 범위 한정**. 구현 `b014e93d91cd65c145c8dd0b02df938d92597a26`, 증거 일치·관련 코드 리뷰. 이 세션에서 Windows APK 원본 직접 해시 재검사는 못 함. AAB_READY=false / PRODUCTION_NO_GO |
+
+## 2026-11-07 ChatGPT QA06 최종 검토 — PASS / QA_APK_READY (현재 상태)
+
+[ChatGPT PASS 보고서](reports/RELEASE-004-QA-AUTONOMOUS-06-CHATGPT-PASS-REVIEW.md)가 구현 `b014e93d91cd65c145c8dd0b02df938d92597a26`의 QA-only 실행기와 `verify_apk.py`, 제출된 REWORK RESULT/VALIDATION을 검토했다. 실제 QA Gradle 시도2 exit0와 주 graph marker, APK package/version88/QA 디버그 인증서/내장 Hermes/ARM64 검사 결과가 일치하므로 **QA Debug APK 생성 및 산출물 검증 TASK를 PASS**로 마감한다. APK SHA256은 `6c6a5d9689bb42dfa726dc116c58f4048dffc5ac6ed4c5bbea68416163cbc7f6`, 크기는59,689,501bytes다. 이 ChatGPT 세션은 Windows 로컬 APK 원본에 접근할 수 없어 바이너리 hash를 독립 재계산하지 않았음을 명시한다.
+
+QA06 Gradle **2/3 사용**으로 종료, 시도3 자동 호출 없음. **QA_APK_READY=true / AAB_READY=false / PRODUCTION_NO_GO**. 별도 graph0/1·signed AAB0/1, TASK-026/028·Track B HOLD, 원본 앱88·서버·runner/기존 사용자 자료 보존. 실기기 설치/기능 E2E·Google 로그인·실 AI·실 Billing은 NOT_RUN. 다음 TASK 미발행이며 사용자 지시 전까지 다음 기기/서명/배포 단계로 진행하지 않는다.
+
+## 보존 이력 — QA06 Codex REVIEW
 
 ## 2026-11-07 QA06 REWORK 실행 종료 — REVIEW / QA_APK_READY
 

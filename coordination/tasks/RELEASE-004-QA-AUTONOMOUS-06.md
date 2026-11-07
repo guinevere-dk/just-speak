@@ -1,6 +1,6 @@
 # RELEASE-004-QA-AUTONOMOUS-06 — 마이 오픽 독립 실행 QA APK 자율 복구
 
-- 상태: **REWORK / OWNER_APPROVED_NETWORK_8GIB — 기존 QA06 Gradle 1/3 소진, 시도 2·3만 허용**
+- 상태: **PASS / QA_APK_READY — QA06 Gradle 2/3 소진, 추가 Gradle·실기기·출시 작업 자동 실행 금지**
 - 작성: ChatGPT / 2026-11-07 KST
 - 권장 모델 / 추론: **GPT-6 Astra / XHigh** (해당 모델 선택 불가 시 임의 하위 모델로 전환하지 말고 보고)
 - 브랜치: `codex/isolated-learning-transfer`
@@ -9,7 +9,15 @@
 - 불변 signing runner: `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad`
 - 불변 서버 후보: `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf`
 
-## 2026-11-07 ChatGPT REVIEW → REWORK — 누적 8GiB / 잔여 2회만 (현재 유효)
+## 2026-11-07 ChatGPT 최종 검토 — PASS / QA_APK_READY (현재 유효)
+
+[QA06 REWORK 결과](../reports/RELEASE-004-QA-AUTONOMOUS-06-REWORK-RESULT.md)와 [ChatGPT PASS 검토](../reports/RELEASE-004-QA-AUTONOMOUS-06-CHATGPT-PASS-REVIEW.md)에 따라, **동결 앱88의 QA 전용 독립 실행 APK 생성 및 산출물 검증 목표를 PASS**로 마감한다. 시도2 Gradle exit0, `QA06_MAIN_GRAPH_ACCEPTED`, APK 패키지 `com.justspeak.app.qa`/versionCode88/Debug cert/Hermes/ARM64 검사 증거가 제출됐다. QA06은 총2/3회 사용했으며 시도3은 실행하지 않았다.
+
+**아래 REWORK와 최초 READY는 보존 이력이다. PASS 이후 시도3을 추가 실행하면 안 된다.** 동일 출력을 재빌드하거나 기기에 설치할 때는 별도 TASK 범위 및 사용자 권한을 확인한다. 앱 원본·Signing runner·서버/기존 캐시·QA05 증거 보존. QA_APK_READY=true는 **실기기 기능 성공 또는 Play AAB 출시 승인과 다르다.** AAB_READY=false / PRODUCTION_NO_GO, SELECTION-04 graph0/1·signed Play AAB0/1, TASK-026/028·Track B HOLD 그대로다.
+
+## 보존 이력 — 이전 QA06 REWORK 지시
+
+## 2026-11-07 ChatGPT REVIEW → REWORK — 누적 8GiB / 잔여 2회만 (보존 이력 / 비활성)
 
 **이 절은 아래 최초 READY의 2GiB 수신 한도와 QA06 중단 후 재시도 금지 조항에만 우선한다.** 사용자가 [QA06 RESULT](../reports/RELEASE-004-QA-AUTONOMOUS-06-RESULT.md)의 단순 관측 한도 중단을 확인하고, **누적 수신 한도 8GiB로 상향한 상태에서 기존 QA06의 미사용 Gradle 2회만 재개**하는 안을 승인했다. 이번에는 새 3회 승인이 아니며, 기존 QA05 1/1과 QA06 시도1/3 기록을 절대 초기화하지 않는다. 아래 최초 READY의 기타 안전·보존·금지 범위는 그대로 유효하다.
 
