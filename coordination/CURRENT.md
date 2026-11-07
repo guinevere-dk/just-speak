@@ -2,37 +2,37 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-AAB88-UNBLOCK / REVIEW / PARTIAL** — 독립 공개 의존성 검사기 구현·64회귀 PASS. 실제 release graph·전체 입력/native 준비 미완료, AAB_READY=false |
-| 최신 실행 지시서 | 사용자 2026-11-07 **RELEASE-004-AAB88-UNBLOCK** 메시지. [이번 결과보고서](reports/RELEASE-004-AAB88-UNBLOCK-RESULT.md) 및 [기존 CLOSURE 검토](reports/RELEASE-004-A-CLOSURE-CHATGPT-REVIEW.md). 다음 TASK 자동 발행 없음 |
-| 최신 승인 범위 | 별도 브랜치의 독립 검사기·합성 회귀·기존 공개 입력 한정 검사. 실제 Gradle graph는 OS 격리/무결성/네트워크·파일 제한/900초·512MiB·1GiB가 입증될 때만 최대1회. 이번 입증 부족으로 실행0; Android 빌드·서명·키 재검증 금지 |
+| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-01 / REVIEW / BLOCKED** |
+| 최신 지시 | 사용자 RELEASE-004-HOSTED-GRAPH-01 메시지. 새 Windows x64 hosted VM의 정확한 공개 graph 진단 최대1회 조건부 승인; hosted 통제 차이 수용 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
-| runner 구현 (불변) | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
-| 이번 독립 구현 | **codex/release004-aab88-unblock-20261107 @ 7eccf3ac5fd4b87c376062c680013f14806c4ac2**. frozen runner 원본0변경, 기존 파일0수정 |
-| 이번 검증 | **64 tests / 실패0 / skip0**, Python구문9파일 PASS. 실제 BOM0runtime/24constraints, 기존 npm2archive SRI·tar검증 PASS. canonical workspace PASS; 별도 checkout은 canonical경로 guard로 exit1 |
-| 실제 graph / AAB | **graph 미확보 / Gradle0/1 / AAB0/1**. 원래 P12 서명1회 결과 재사용, 추가 서명0 |
-| 공개 데이터 커밋 | `6af5c8dcb9319beba415cd2ba7951c9fdde3f41a` |
-| 결과보고서 | [RELEASE-004-AAB88-UNBLOCK-RESULT](reports/RELEASE-004-AAB88-UNBLOCK-RESULT.md). 코드 [7eccf3ac5fd4b87c376062c680013f14806c4ac2](https://github.com/guinevere-dk/just-speak/commit/7eccf3ac5fd4b87c376062c680013f14806c4ac2), 독립 검사기·테스트10파일. 협업 브랜치는 보고서/CURRENT만 별도 커밋 |
-| Alpha87 실제 AAB | 26,418,191bytes / SHA256 `dc252905989b66a9786ed4562168fe8feda5c69b6549203d7e492d8903643a63`; 전후 일치. 실제 manifest com.justspeak.app / 1.1.8(87) / minSdk24 / targetSdk36 / ARM64 |
-| Alpha87 서명 확인 | upload 인증서1개·승인 fingerprint 일치, JarFile signed1,544개·unsigned 경고0. `jarsigner -strict` exit4(자체 서명/체인 경고), streaming/속성/timestamp 경고 보존. 무경고 PASS 아님 |
-| 실제 검사 도구 | 기존 bundletool1.18.1/runtime13 JAR SHA 재대조. SDK36 aapt2 2.20-13193326·apksigner0.9 SHA 고정. build-apks universal **1회 exit0**, APK 검증 완료; JAR/SDK 다운로드·복사0 |
-| **QA APK 산출물** | **36,037,610bytes / SHA256 `5f7df0239b454f7536042ec6fdbae7a20b7a5f693013b1ad9f3de1f22d8dffdb`**. APKS36,037,912bytes / `dffa688d4e4030faa73f49b5ccd8ff8817bebc663d1033b7ded491d39b223517` |
-| **새 QA 서명** | 신규 PKCS121개. cert SHA256 `928A9A6D7B5CAB5A2CE77B3662FFE8C2DC1FCB5F79F740D0A301AA5CEF985E80`, upload cert와 다름. apksigner1회 exit0 / signer1 / v2·v3 true |
-| APK 신원·내용 | com.justspeak.app / 1.1.8(87), minSdk24·targetSdk36, debuggable=false. ARM64 so17개·Hermes JS 모두 원본 AAB와 일치. 실제 설치/기능 호환성은 NOT_RUN |
-| **직전 P12 검증 결론** | **CERTIFICATE_MISMATCH** — 지정 P12의 MAC true, 실제 upload cert E7E31A…C4885E0와 Flip5 CF3129…971D115B 불일치. Play App Signing에서는 정상일 수 있으므로 배포 불가 단정 금지 |
-| 최초 부팅 예외 승인 / 수행 | 기본 시스템 외부 통신 가능성 수용을 최신 승인으로 적용. **최초 부팅0/1 미소진**; 예전 첫 부팅 전 네트워크 조건을 다시 부과한 중단이 아님 |
-| ADB / Flip5 실측 | **직전 작업 실측 보존**: SM-F731N / com.justspeak.app 1.1.5(84), cert CF3129…971D115B, apksigner·aapt2 exit0. 이번 preflight의 ADB/기기 조회·명령0 |
-| API/ABI 후보 | 현재 Emulator36.6.11, API36 공개 이미지의 ARM64 번역 선언 확인. 실제 ARM64/오디오 실행은 NOT_RUN; x64라는 이유로 호환 불가 판정하지 않음 |
-| **보존 Play signer preflight 결과** | **세 독립 조건 PASS**. Play upload E7E31A…C4885E0 = P12, 현재 사용 중 app signer CF3129…971D115B = Flip5. 누적 개인키 서명1, 후속 재실행0. Play 업로드·트랙/키 변경·기기 명령0 |
-| **다음 검토에 필요한 증거** | **최우선 1개: 통제가 입증된 공개 전용 일회용 Windows x64 OS 격리 실행 환경**. 실제 graph → 선택 입력/runner/native 검토 → 다음 단계 AAB 순서. 기존 Sandbox/WSL 실패 재검사 안 함 |
-| 기존 Gradle/CLOSURE 기록 | [검토 완료된 과거 preflight](reports/RELEASE-004-A-CLOSURE-PROBE-PREFLIGHT-RESULT.md), [최종 검토](reports/RELEASE-004-A-CLOSURE-PROBE-CHATGPT-REVIEW.md), [CLOSURE 결과](reports/RELEASE-004-A-CLOSURE-RESULT.md), [BLOCKED manifest](reports/RELEASE-004-A-CLOSURE-PUBLIC-MANIFEST.json) 보존. 이번 재실행·재제출0 |
-| **AAB_READY / 승인** | **false / 기존 AAB 최대1회 승인 0/1 미소진**. 목록 정합성은 PUBLIC_CLOSURE_PASS 또는 서명 GO가 아님 |
-| 앱88 원본 (불변) | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2`, `com.justspeak.app`1.1.9(88), 개인정보 개정 P/E DRAFT/null |
-| 서버 후보 (불변) | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf`, LIVE 변경0 |
-| 실제 실행 제한 | 이번 Gradle·Android 빌드·AAB 서명·P12/암호/DPAPI·Firebase 본문·기기·Play·Render·운영 DB 접근/변경0. 공개 payload 다운로드·복사·추출0, 기존 자료 삭제0. 단순 정적 PASS로 READY 승격 금지 |
-| 트랙 B | **BLOCKED_PRECHECK/HOLD**, 백업·복원 각각0/1 미소진 |
-| TASK-026 / TASK-028 | **BLOCKED/HOLD**, 재개·신규 CI 없음 |
-| ChatGPT 판정 | **REVIEW 대기 / PARTIAL 제출**. BOM/parent/variant/공개 archive 검사는 개선, 실제 graph·artifact closure/native·실행 runner 완결 미입증. Codex 최종 PASS 처리 없음 |
-| Play·출시 | 11/06 현재 활성 Play app signing=Flip5, upload=P12 및 개인키 검증 성공 증거 재사용. 이번 Console·키 재조회0. 계정 경고·Production/운영 조건 해소는 별도, PRODUCTION_NO_GO |
+| 기준 협업 SHA | `ab6633fa220e1e1859e86b620b95ee48bc5db9d8`, fetch 후 로컬/원격 동일·깨끗함 확인 |
+| **최우선 차단** | **REVIEWED_PLUGIN_VERIFICATION_INPUTS_MISSING** — outer verification XML 및 실행될 Maven plugin/전이 입력의 사전 검토 checksum 부재. strict 옵션만으로 검증 활성화되지 않음 |
+| 이번 기술적 진전 | 기존 제안에서 누락한 transfer-workspace guard를 발견. 두 guard의 정확한 진단 예외를 메모리에서만 생성하는 hash-bound helper 및 10회귀 구현 |
+| 구현 브랜치 / SHA | `codex/release004-hosted-graph-01-20261107 @ dad67b414676d5de7efc9eda4f48e08c6995d514` |
+| 기존 검사기 | `7eccf3ac5fd4b87c376062c680013f14806c4ac2`, 기존 코드 불변 |
+| 검증 | 새10 + 기존64 tests PASS / 실패0 / skip0; 새 Python AST3 PASS; canonical workspace:check PASS |
+| workflow / 실행 SHA / run | 없음. workflow 생성·기본 브랜치 등록·dispatch0, Gradle호출0, 실제 graph 없음. 합성 graph를 실제 증거로 제출하지 않음 |
+| 비용 확인 | 현재 GitHub Free compute$0.04/$12, Actions storage0/0.5GB, Actions·Packages 예산$0/Usage blocked. 설정 변경0; 실제 실행 전 다시 확인 필요 |
+| 실제 graph 판정 | **BLOCKED**, GRAPH_READY/GRAPH_PARTIAL 아님. 실제 graph 대상 검사기 NOT_RUN |
+| **AAB_READY / 출시** | **false / PRODUCTION_NO_GO**. 정적 helper 통과는 빌드·출시 GO 아님 |
+| 실행 횟수 보존 | **Gradle 진단0/1, AAB 빌드·서명0/1 미소진**. 신규 payload 다운로드/복사0, 키 재검증0 |
+| 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
+| runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
+| 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
+| 보호 범위 | P12/암호/DPAPI/Firebase 보호 본문·DB·기기/AVD·Play·Render 접근/변경0; 기존 자료 삭제0 |
+| 트랙 B / TASK-026 / TASK-028 | **HOLD**, 자동 재개0 |
+| 결과보고서 | [RELEASE-004-HOSTED-GRAPH-01-RESULT](reports/RELEASE-004-HOSTED-GRAPH-01-RESULT.md) |
+| ChatGPT 검토 | **REVIEW 대기**, Codex 최종 PASS 처리 없음. 일반 push·원격 SHA 확인 후 중단, 다음 TASK 자동 발행 없음 |
+
+## 2026-11-07 hosted graph 준비 — REVIEW / BLOCKED
+
+GitHub-hosted 환경의 차이를 인정한 최신 승인을 적용했다. 현재 무료 잔여량과 초과 과금 차단을 읽기 전용 확인했으며, 기존 로컬 Sandbox/WSL 부재를 반복 조사하거나 차단 사유로 재사용하지 않았다.
+
+실제 실행 전에 두 가지 구체적 문제를 찾았다. 첫째, 이전 진단 예외는 canary guard만 보완해 transfer-workspace guard에서 다시 거부된다. 이를 두 개의 최소 메모리 치환 helper로 구현하고 정적/조건 모델10개를 검증했다. 둘째, Gradle9.3.1은 verification-metadata.xml이 없으면 strict 옵션에도 NO_VERIFICATION을 반환한다. 현재 공개 입력은 실행될 plugin·전이 입력의 검토된 신뢰 집합을 제공하지 못하므로 workflow 등록과 실행 전 중단했다.
+
+다음 단일 우선 입력은 좌표/공식 URL/size/SHA256/검토 근거를 갖춘 public-plugin-trust-manifest 및 hash-bound outer verification XML이다. 그 뒤 공개 source/npm/tool·workflow/launcher 준비와 보안 검증, 최신 비용 재확인, 정확한 graph task1회 순서가 남는다. 실제 그래프나 앱88 AAB 성공을 주장하지 않는다. 기존 검사기64회귀도 PASS이며 모든 실행 횟수와 HOLD를 보존한다.
+
+## 보존 이력
 
 ## 2026-11-07 AAB88 차단 해소 — REVIEW / PARTIAL
 
