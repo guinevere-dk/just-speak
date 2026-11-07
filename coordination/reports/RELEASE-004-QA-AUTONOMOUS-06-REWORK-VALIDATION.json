@@ -1,0 +1,139 @@
+{
+  "status": "QA_APK_READY",
+  "firstAttemptHashesPreserved": {
+    "claim.json": "3256b901f49f8b16d482ed3e1f7576ce6d250e1e04af55b27ace4c9479f9af62",
+    "prepared.json": "54966569ccd47fc39af033908fd86dba11220e0af3d93081f92f337d48a80b01",
+    "preflight.json": "a03e7a25347b783bf5312790a6db052303d95bd63c0cd4f2c9dc7d7c159fad43",
+    "build-receipt-1.json": "a895880897d75240a1aadd91b739a4ea806e63d770a3894d94098c7c67574922",
+    "gradle-attempt-1.json": "96bdfeeb8e94d5cbf87dc88292722c313ff3fe5e1ec66711d07830ab09ec9a68",
+    "qa-key-receipt.json": "124d9185848b8dcef85c08137ef5688ceef0639d687499eebacde26d29aec8fd",
+    "gradle-home/daemon/9.3.1/daemon-35324.out.log": "7b5a58fa5d5f497ea39378017e0d505684c15edb17234e2abe59b4e5e758dff5"
+  },
+  "qa05Preserved": true,
+  "qa06KeyHashAndFingerprintPreserved": true,
+  "sourceFilesVerified": 464,
+  "apk": {
+    "status": "QA_APK_READY",
+    "apkRelativePath": "android/app/build/outputs/apk/qaDebug/app-qaDebug.apk",
+    "bytes": 59689501,
+    "sha256": "6c6a5d9689bb42dfa726dc116c58f4048dffc5ac6ed4c5bbea68416163cbc7f6",
+    "package": "com.justspeak.app.qa",
+    "versionCode": 88,
+    "versionName": "1.1.9.qa",
+    "label": "My OPIc QA 88",
+    "debuggable": true,
+    "apksignerVerified": true,
+    "certSha256": "2643e2b373b40097790ff6a184d172ef3db5ad56b40ef18e0518711db4f84116",
+    "newQaCertificateMatches": true,
+    "hermesBundleBytes": 3000916,
+    "hermesBundleSha256": "c5875462f0af7895138e6ba15536a62c0514b0dcfa2b3f5239ab61c60cbb1440",
+    "hermesMagic": "c61fbc03c103191f",
+    "abi": [
+      "arm64-v8a"
+    ],
+    "nativeLibraryCount": 17,
+    "generatedBuildConfigFlags": {
+      "VERORY_ACCOUNT_AI_VERIFICATION": "false",
+      "VERORY_ACCOUNT_BILLING": "false",
+      "VERORY_ACCOUNT_VERIFICATION_CLIENT": "false",
+      "VERORY_INTERNAL_PLAY_ACCOUNT_CANARY": "false",
+      "VERORY_LOCAL_FAST_DEV": "false",
+      "VERORY_OFFLINE_LEARNING_METADATA": "false",
+      "VERORY_QA_STANDALONE": "true",
+      "VERORY_TRANSFER_WORKSPACE": "false"
+    },
+    "deviceRuntimeTest": "NOT_RUN",
+    "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "gradleInvocations": 2
+  },
+  "attempts": [
+    {
+      "completedUtc": "2026-11-07T12:16:00.7499337Z",
+      "exitCode": null,
+      "activeDescendantsAfterStop": 0,
+      "peakObservedStorageBytes": 1650051016,
+      "elapsedSeconds": 239.9406551,
+      "networkScope": "whole-host adapter counter upper bound; no per-process attribution or hard quota",
+      "failure": "PLAY_ISOLATED_CHILD_CANCELLED",
+      "gradleLaunchRequests": 1,
+      "costActivated": 0,
+      "startedUtc": "2026-11-07T12:12:00.1952195Z",
+      "attempt": 1,
+      "stderrSha256": null,
+      "abort": "NETWORK_RECEIVE_GOAL",
+      "cumulativeReceiveBytes": 2269203209,
+      "hostReceiveDeltaBytes": 2269203209,
+      "cumulativeSeconds": 239.9406551,
+      "mainGraphAccepted": false,
+      "stdoutSha256": null
+    },
+    {
+      "elapsedSeconds": 538.4855339,
+      "networkScope": "whole-host adapter counter upper bound; no per-process attribution or hard quota",
+      "exitCode": 0,
+      "cumulativeSeconds": 778.4261889999999,
+      "gradleLaunchRequests": 1,
+      "peakObservedStorageBytes": 5461502476,
+      "stdoutSha256": "d6022b409c0662b117dff92f48894997615e20aeb096368f385055d20bc03cc9",
+      "mainGraphAccepted": true,
+      "hostReceiveDeltaBytes": 3613427783,
+      "costActivated": 0,
+      "activeDescendantsAfterStop": 0,
+      "startedUtc": "2026-11-07T12:44:20.9234578Z",
+      "attempt": 2,
+      "completedUtc": "2026-11-07T12:53:21.2214370Z",
+      "abort": null,
+      "stderrSha256": "3ecf827479ca76a6a3e9f3adf1dbd1e30cb8b2b00c9d98d24aada341580e5b8c",
+      "cumulativeReceiveBytes": 5882630992,
+      "failure": null
+    }
+  ],
+  "attempt3": "NOT_USED",
+  "root": {
+    "files": 69983,
+    "bytes": 5461517385,
+    "reparseCount": 0
+  },
+  "localEvidence": {
+    "files": 80,
+    "bytes": 22503673,
+    "reparseCount": 0
+  },
+  "freeBytesAfter": 32255348736,
+  "freeBytesBeforeRework": 45944979456,
+  "storageBeforeRework": 1650062034,
+  "tests": {
+    "rework": {
+      "childDescendantsAfterStop": 0,
+      "passed": 26,
+      "streamTests": 2,
+      "gradleCalls": 0
+    },
+    "groovy": {
+      "groovyJarSha256": "16b1259f5404bc43bf066556e043769b1f7570b2ca23fdaf169f12499677e936",
+      "results": [
+        {
+          "syntheticSecret": false,
+          "exitCode": 0,
+          "result": "GROOVY_CALLBACK_TESTS_PASS=23"
+        },
+        {
+          "syntheticSecret": true,
+          "exitCode": 0,
+          "result": "GROOVY_CALLBACK_TESTS_PASS=1"
+        }
+      ]
+    }
+  },
+  "task": "RELEASE-004-QA-AUTONOMOUS-06 REWORK",
+  "readySha": "1cc8c1bf800ce4a42c030c2fa7b94d49e9eab4eb",
+  "implementationSha": "b014e93d91cd65c145c8dd0b02df938d92597a26",
+  "qaApkReady": true,
+  "aabReady": false,
+  "productionGo": false,
+  "networkLimitBytes": 8589934592,
+  "storageLimitBytes": 10737418240,
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "frozenRunnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "serverSha": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+}
