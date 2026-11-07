@@ -1,0 +1,10 @@
+{
+  "controls": 11,
+  "manifestSha256": "4d1bd7a3ee460ace94a3240bcc1173e87cb497b3fda7780d1b09578a308b2781",
+  "probeSha256": "830944c0e0895ea11da58383197986d2941d7580ba000b1621049f428873c2e7",
+  "sourceBytes": 3950559,
+  "sourceFiles": 344,
+  "toolkitBytes": 66684,
+  "toolkitSha256": "432cb8f2483c4bc61245f65b6eabd41b0a02a2936480cfff5cfa060c8c137fa0",
+  "workflowSha256": "7fd9dd289b87fb9bbaf771d9ce2dbf1217d18156c8f8286a8b22aad98173d88d"
+}

@@ -1,0 +1,184 @@
+// RELEASE-004-HOSTED-GRAPH-02: public disposable-copy graph observation only.
+// No application artifact collection or application producer-task inputs.
+import groovy.json.JsonOutput
+import org.gradle.api.GradleException
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+import org.gradle.api.artifacts.component.ModuleComponentSelector
+import org.gradle.api.artifacts.component.ProjectComponentSelector
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption
+
+def expectedTask = ':app:veroryPublicClosureProbe'
+def configurationName = 'internalPlayReleaseRuntimeClasspath'
+def probeRoot
+def expectedAndroid
+def outputRoot
+try {
+    def rootText = System.getenv('VERORY_PUBLIC_PROBE_ROOT')
+    if (!rootText) throw new GradleException('PUBLIC_PROBE_ROOT_REQUIRED')
+    probeRoot = new File(rootText).canonicalFile
+    expectedAndroid = new File(probeRoot, 'source/android').canonicalFile
+    outputRoot = new File(probeRoot, 'output')
+    if (!probeRoot.isDirectory() || !expectedAndroid.isDirectory() ||
+        !outputRoot.isDirectory() || outputRoot.canonicalFile != outputRoot.absoluteFile) {
+        throw new GradleException('PUBLIC_PROBE_ROOT_INVALID')
+    }
+} catch (Exception ignored) {
+    throw new GradleException('PUBLIC_PROBE_ROOT_INVALID')
+}
+
+// Same public logical-token alphabet as scripts/aab88_public/graph.py.
+// Do not serialize arbitrary object properties, exception messages or paths.
+def token = { value ->
+    if (value == null) throw new GradleException('PUBLIC_PROBE_NONPUBLIC_TOKEN')
+    def text = String.valueOf(value)
+    if (!text || text.length() > 512 ||
+        !(text ==~ /[A-Za-z0-9_.:;,+(){}\[\] =*<>!-]+/) ||
+        (text =~ /(?i)(?:https?|file):|[A-Z]:[\\\/]|secret=|password=/)) {
+        throw new GradleException('PUBLIC_PROBE_NONPUBLIC_TOKEN')
+    }
+    text
+}
+def modulePart = { value ->
+    def text = token(value)
+    if (!(text ==~ /[A-Za-z0-9_.-]+/)) throw new GradleException('PUBLIC_PROBE_COMPONENT_ID')
+    text
+}
+def identity = { id ->
+    if (id instanceof ModuleComponentIdentifier) {
+        return [kind:'module', group:modulePart(id.group), module:modulePart(id.module), version:modulePart(id.version)]
+    }
+    if (id instanceof ProjectComponentIdentifier) {
+        def path = token(id.buildTreePath)
+        if (!(path ==~ /:[A-Za-z0-9_.:-]*/)) throw new GradleException('PUBLIC_PROBE_COMPONENT_ID')
+        return [kind:'project', buildTreePath:path]
+    }
+    throw new GradleException('PUBLIC_PROBE_UNSUPPORTED_COMPONENT')
+}
+def requested = { selector ->
+    if (!(selector instanceof ModuleComponentSelector) && !(selector instanceof ProjectComponentSelector)) {
+        throw new GradleException('PUBLIC_PROBE_UNSUPPORTED_SELECTOR')
+    }
+    [kind:(selector instanceof ModuleComponentSelector ? 'module' : 'project'), value:token(selector.displayName)]
+}
+def attributes = { container ->
+    def keys = container.keySet()
+    if (keys.size() > 64) throw new GradleException('PUBLIC_PROBE_ATTRIBUTE_LIMIT')
+    def result = new TreeMap()
+    keys.each { key -> result[token(key.name)] = token(container.getAttribute(key)) }
+    result
+}
+boolean externalVariantSeen = false
+def variant
+variant = { selected, int depth ->
+    if (depth > 4) throw new GradleException('PUBLIC_PROBE_VARIANT_DEPTH')
+    def caps = selected.capabilities
+    if (caps.size() > 256) throw new GradleException('PUBLIC_PROBE_CAPABILITY_LIMIT')
+    def result = [owner:identity(selected.owner), name:token(selected.displayName),
+        attributes:attributes(selected.attributes), capabilities:caps.collect { cap ->
+            [group:token(cap.group), name:token(cap.name), version:token(cap.version)]
+        }]
+    def external = selected.externalVariant
+    if (external.present) {
+        externalVariantSeen = true
+        result.externalVariant = variant(external.get(), depth + 1)
+    }
+    result
+}
+def writeNewJson = { String name, value ->
+    def bytes = (JsonOutput.prettyPrint(JsonOutput.toJson(value)) + '\n').getBytes('UTF-8')
+    if (bytes.length > 16777216) throw new GradleException('PUBLIC_PROBE_OUTPUT_LIMIT')
+    Files.write(new File(outputRoot, name).toPath(), bytes, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
+}
+def fixedCodes = [
+    'PUBLIC_PROBE_NONPUBLIC_TOKEN', 'PUBLIC_PROBE_COMPONENT_ID',
+    'PUBLIC_PROBE_UNSUPPORTED_COMPONENT', 'PUBLIC_PROBE_UNSUPPORTED_SELECTOR',
+    'PUBLIC_PROBE_ATTRIBUTE_LIMIT', 'PUBLIC_PROBE_VARIANT_DEPTH', 'PUBLIC_PROBE_CAPABILITY_LIMIT',
+    'PUBLIC_PROBE_OUTPUT_LIMIT', 'PUBLIC_PROBE_TASK_SCOPE', 'PUBLIC_PROBE_CONFIGURATION_UNAVAILABLE',
+    'PUBLIC_PROBE_GRAPH_LIMIT', 'PUBLIC_PROBE_UNSUPPORTED_EDGE', 'PUBLIC_PROBE_UNRESOLVED',
+    'PUBLIC_PROBE_EXTERNAL_VARIANT_UNSUPPORTED'
+] as Set
+
+gradle.beforeProject { project ->
+    if (project.path != ':app' || project.rootProject.projectDir.canonicalFile != expectedAndroid) return
+    project.tasks.register('veroryPublicClosureProbe') {
+        // No inputs from a configuration: avoid implicit application producer tasks.
+        doLast {
+            try {
+                // First action: distinguish task entry from configuration/preflight failure.
+                // CREATE_NEW also refuses a second entry; launcher permits one process only.
+                writeNewJson('probe-task-entry.json', [schemaVersion:1, task:expectedTask, taskExecutionCount:1])
+                if (gradle.startParameter.taskNames != [expectedTask] ||
+                    project.findProperty('veroryPublicClosureProbe') != 'true') {
+                    throw new GradleException('PUBLIC_PROBE_TASK_SCOPE')
+                }
+                def configuration = project.configurations.findByName(configurationName)
+                if (configuration == null || !configuration.canBeResolved) {
+                    throw new GradleException('PUBLIC_PROBE_CONFIGURATION_UNAVAILABLE')
+                }
+                def resolution = configuration.incoming.resolutionResult
+                def components = resolution.allComponents
+                def dependencies = resolution.allDependencies
+                if (components.size() > 4096 || dependencies.size() > 16384) {
+                    throw new GradleException('PUBLIC_PROBE_GRAPH_LIMIT')
+                }
+                def edges = []
+                int unresolved = 0
+                dependencies.each { edge ->
+                    def row = [from:identity(edge.from.id), requested:requested(edge.requested), constraint:edge.constraint]
+                    if (edge instanceof ResolvedDependencyResult) {
+                        row.status = 'resolved'
+                        row.selected = identity(edge.selected.id)
+                        row.variant = variant(edge.resolvedVariant, 0)
+                    } else if (edge instanceof UnresolvedDependencyResult) {
+                        unresolved++
+                        row.status = 'unresolved'
+                        row.errorCode = 'DEPENDENCY_UNRESOLVED'
+                        row.errorType = token(edge.failure.class.simpleName)
+                    } else throw new GradleException('PUBLIC_PROBE_UNSUPPORTED_EDGE')
+                    edges.add(row)
+                }
+                def result = [schemaVersion:1,
+                    status:(unresolved ? 'UNRESOLVED' : (externalVariantSeen ? 'GRAPH_PARTIAL' : 'GRAPH_ONLY_RESOLVED')),
+                    runnerSha:'b48b187cc959e177dea71d8363c3daacdee7bfad',
+                    appSha:'0e632c59d775e072936044d5dce247ae74fb8cc2',
+                    configuration:configurationName, requestedAttributes:attributes(resolution.requestedAttributes),
+                    componentCount:components.size(), edgeCount:edges.size(), unresolvedCount:unresolved,
+                    components:components.collect { identity(it.id) }, edges:edges,
+                    artifactResolutionRequested:false, publicClosurePass:false, AAB_READY:false]
+                writeNewJson('runtime-graph.json', result)
+                if (unresolved) throw new GradleException('PUBLIC_PROBE_UNRESOLVED')
+                if (externalVariantSeen) throw new GradleException('PUBLIC_PROBE_EXTERNAL_VARIANT_UNSUPPORTED')
+            } catch (Exception failure) {
+                def code = failure instanceof GradleException && fixedCodes.contains(failure.message) ?
+                    failure.message : 'PUBLIC_PROBE_FAILED'
+                // Keep safe failure evidence even when no graph can be serialized.
+                try { writeNewJson('probe-error.json', [schemaVersion:1, errorCode:code]) }
+                catch (Exception ignored) { /* Never expose an IO error or overwrite evidence. */ }
+                throw new GradleException(code)
+            }
+        }
+    }
+}
+gradle.taskGraph.whenReady { graph ->
+    try {
+        if (gradle.rootProject.projectDir.canonicalFile != expectedAndroid) return
+        if (gradle.startParameter.taskNames != [expectedTask] ||
+            gradle.rootProject.findProperty('veroryPublicClosureProbe') != 'true') {
+            throw new GradleException('PUBLIC_PROBE_TASK_SCOPE')
+        }
+        // Includes every project in the application build, not just :app.
+        // Separate included builds may compile/configure public build plugins.
+        if (graph.allTasks.any { task ->
+            task.project.rootProject.projectDir.canonicalFile == expectedAndroid && task.path != expectedTask
+        }) throw new GradleException('PUBLIC_PROBE_UNEXPECTED_APPLICATION_TASK')
+    } catch (Exception failure) {
+        def code = failure instanceof GradleException && failure.message in [
+            'PUBLIC_PROBE_TASK_SCOPE', 'PUBLIC_PROBE_UNEXPECTED_APPLICATION_TASK'
+        ] ? failure.message : 'PUBLIC_PROBE_FAILED'
+        throw new GradleException(code)
+    }
+}
