@@ -2,12 +2,12 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-PATH-01 / REVIEW — CANDIDATE_FIXTURE_VERIFIED / REAL_BUILD_BLOCKED** |
-| 최신 지시 | [LOCAL-AAB88-PATH-01](tasks/RELEASE-004-LOCAL-AAB88-PATH-01.md). 실제 합성 물리복사·child stub·사후 검증 후보 구현 완료, 검토 대기 |
+| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-RUNNER-02 / READY — FROZEN_RUNNER_FIRST_BLOCKER_CHECK** |
+| 최신 지시 | [LOCAL-AAB88-RUNNER-02](tasks/RELEASE-004-LOCAL-AAB88-RUNNER-02.md) — 실제 동결 서명 runner와 후보 preflight 구분, 첫 release 진입 blocker 확정. CI/Gradle/서명 실행 금지 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | READY `a022708407c9518a0049eff96309413f46403233`까지 clean/ff-only 동기화 |
-| **최우선 차단** | **FROZEN_SOURCE_CONTROL_CONTRACT_UNBOUND** — frozen88에 Preflight 필수 helper2개 부재. Release runtime/write 및 Firebase/signing 결속도 미검증 |
-| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ e03dbd386e365756d1872e88a85ef1550f1eec75` (신규 launcher/시험2파일, 기존 wrapper/runner 불변) |
+| 동기화 기준 SHA | LOCAL-AAB88-PATH-01 REVIEW `bbb98aa19459786b3c3566a904993c96882727d4` + 신규 READY 커밋을 clean ff-only 동기화 |
+| **최우선 차단** | **ACTUAL FROZEN RUNNER FIRST BLOCKER UNVERIFIED**. helper2 누락은 협업 candidate Preflight 문제; 동결 runner에 직접 필요하다는 증거 없음 |
+| 구현 브랜치 / SHA | 신규 TASK 미시작. 이전 LOCAL-AAB88-PATH-01 `e03dbd386e365756d1872e88a85ef1550f1eec75` (합성 fixture 범위 PASS) |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
 | 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
 | 실행 횟수 | **HG04 CI1/1 소진, Gradle1, probe0, 재시도0**. 과거 HG02 CI1/1 소진 유지 |
@@ -16,7 +16,7 @@
 | 수집 한계 | cache PARTIAL / 거부64건 CACHE_HASH_DIRECTORY. 최초 관측 UNVERIFIED; 전체 provenance·closure 미검증 |
 | 실제 오류 증거 | PROCESS_FINISHED exit1, 직접 자식 종료·reader 종료 확인. errorKinds/moduleIds 비어 있음. NODE_AUTOLINKING_FAILED는 추정 신호 |
 | 입력 보존 | 공개source344개 npm 전/Gradle 전/수집 후 예상hash일치. 진단 사본 두 guard 외 원본 불변 |
-| 검증 | **6개 Jest 파일 177PASS/0FAIL/2SKIP**, focused 최종10PASS(실제 file/junction/hardlink 포함). workspace/tsc/node --check PASS |
+| 검증 | 이번 TASK 0회/미실행. 이전 LOCAL-AAB88-PATH-01 177 PASS/2 SKIP (합성 fixture 한정) |
 | 비용 / 저장 | CI/Gradle/다운로드0. 신규 전용 영역229파일/1,509,189논리bytes C등급 보존, link12 건너뜀. 기존 cache/자료 삭제0 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB·서명·설치0 |
@@ -24,9 +24,15 @@
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | 고정 앱source/별도제어 분리 및 실제 staged-root runner의 새 검토 계약을 허용할지 owner 결정1개. 3 STOP 미해소 시 실제 AAB 진입 불가 |
-| 결과보고서 | [LOCAL-AAB88-PATH-01 RESULT](reports/RELEASE-004-LOCAL-AAB88-PATH-01-RESULT.md) |
-| ChatGPT 검토 | **현재 작업 대기**. Codex REVIEW만 제출. AAB_READY=false / PRODUCTION_NO_GO |
+| 최소 후속 제안 | 동결 runner b48의 조건부 Build와 자체 Source/Diff 검사를 실제 Git blob으로 대조해 **첫 유효 blocker**만 확인. 추가 runner 계약/승인 요청 보류 |
+| 결과보고서 | 신규 TASK 보고 대기. 이전 [LOCAL-AAB88-PATH-01 RESULT](reports/RELEASE-004-LOCAL-AAB88-PATH-01-RESULT.md) 및 [ChatGPT 검토](reports/RELEASE-004-LOCAL-AAB88-PATH-01-CHATGPT-REVIEW.md) |
+| ChatGPT 검토 | **LOCAL-AAB88-PATH-01 PASS (SYNTHETIC FIXTURE ONLY)** / 새 RUNNER-02 READY. 실제 AAB·서명은 BLOCKED |
+
+## 2026-11-07 ChatGPT LOCAL-AAB88-PATH-01 검토 / RUNNER-02 READY
+
+[ChatGPT 검토](reports/RELEASE-004-LOCAL-AAB88-PATH-01-CHATGPT-REVIEW.md)는 물리 복제/자식 stub/링크 거부 합성 fixture에 한정 PASS를 판정했다(177PASS/2SKIP). **실제 AAB 빌드 가능은 미입증**이다. frozen88에 없는 helper2는 협업 후보 preflight의 source 목록에 포함되지만, 고정 runner b48은 별도의 Source/Control 검증과 조건부 Build 경로를 가지므로 원래 signing runner의 첫 blocker로 취급하기에 근거가 부족하다.
+
+[RUNNER-02 신규 지시](tasks/RELEASE-004-LOCAL-AAB88-RUNNER-02.md)는 frozen runner를 직접 읽기 전용 검토하여 불필요한 새 source/control 경로 변경을 피하고 진짜 첫 차단 한 개를 판정한다. 앱88·runner/서버·키·Firebase·캐시·기기/Play/Render 원본 불변, CI·Gradle·빌드·서명0, AAB 승인0/1·모든 HOLD 유지. `AAB_READY=false`, `PRODUCTION_NO_GO`.
 
 ## 2026-11-07 LOCAL-AAB88-PATH-01 후보 구현 — REVIEW
 
