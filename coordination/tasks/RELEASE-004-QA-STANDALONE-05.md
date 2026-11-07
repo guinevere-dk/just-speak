@@ -1,10 +1,28 @@
 # RELEASE-004-QA-STANDALONE-05 — 독립 실행 QA APK 1회
 
-- 상태: **READY / OWNER_APPROVED (2026-11-07 KST)** — QA Debug APK 빌드 Gradle 최대 1회
+- 상태: **REWORK / STATIC_GUARD_FIX_ONLY — QA Gradle 1/1 소진, 추가 실행 금지**
 - 작성: ChatGPT / 2026-11-07 KST
 - 권장 모델: **GPT-6.1 Sol / High**
 - 브랜치: `codex/isolated-learning-transfer`
 - 원본 불변: 앱88 `0e632c59d775e072936044d5dce247ae74fb8cc2`, frozen signing runner `b48b187cc959e177dea71d8363c3daacdee7bfad`, 서버 `8d31ca303c7ab3cc40b910c667c013d537d5f9bf`.
+
+## 2026-11-07 ChatGPT REVIEW → REWORK (현재 유효한 작업)
+
+**이 절이 이전 READY 실행·빌드 절차에 우선한다.** Codex가 한 번 승인받았던 QA Gradle 호출은 exit1로 **1/1 사용 완료**. 기존 READY에 기재된 빌드·stage 준비·임시 키 생성 권한은 더 이상 사용하지 않는다. [RESULT](../reports/RELEASE-004-QA-STANDALONE-05-RESULT.md)의 최초 오류 `Project with path ':app' could not be found in project ':expo-gradle-plugin'`는 신규 `qa-guard.init.gradle` 3행에서 `:app`을 root identity 검사 전에 무조건 조회한 범위 오류다.
+
+**수정 범위:** `scripts/androidQaStandalone05/qa-guard.init.gradle`, `run-once.ps1`, `tests/androidQaStandalone05/`만 우선 수정한다. 강하게 필요할 때에만 `prepare.py`의 **미래 생성 복사본에 대한** root identity 전달 로직을 최소 수정하고 이유를 기록한다. 기존 실패 staging (`C:/b/q05-cc494fc`)·키·로그·영수증·manifest·파일을 수정·복제·삭제하지 않는다. canonical 앱88/동결 runner/서버와 Play signing guard 본문 변경 금지.
+
+1. init guard는 **정확한 승인된 staging Android 루트의 canonical identity**(예: 실행 helper가 넘기는 명시적인 absolute root property)와 현재 Gradle root의 canonical identity를 먼저 대조한다. project name만으로 식별하거나 단순 `findProject(':app') == null`이면 무조건 통과시키지 않는다. 올바른 주 Android 루트에서 `:app`이 없거나 입력 경로가 비어 있으면 **fail-closed**로 중단한다. 별도 `expo-gradle-plugin` 및 `@react-native/gradle-plugin` included build에서는 `:app` 조회·주 앱 검사·`QA_STANDALONE_GRAPH_ACCEPTED` 출력 없이 정상 callback만 통과시킨다.
+2. **주 앱 루트에서만** 기존 단일 요청 task `[:app:assembleQaDebug]` 검증, JS/Hermes task 필수, release/billing/prod·혼합 task 금지, devLocal 예외 한정, Firebase/개인 키·true 기능 플래그 금지, `com.justspeak.app.qa`/version88/임시 debug signing 확인을 그대로 유지한다. 보안 guard를 전역 비활성화하거나 에러 무시로 바꾸지 않는다. runner는 실제 주 앱에서 출력된 `QA_STANDALONE_GRAPH_ACCEPTED` marker를 **성공 인정에 필수**로 요구하도록 보강한다.
+3. 오프라인/비Gradle 회귀 시험에 최소한 **Expo included build, RN included build, 승인 주 루트+앱 존재, 승인 주 루트+앱 부재, 잘못된/빈 root identity, release/billing/prod 혼합, JS bundle task 누락**을 넣는다. 가능한 한 실제 guard 선택 조건 자체를 검증하도록 만들고 단순 `contains` 문자열 시험만으로 실행 시맨틱을 증명했다고 주장하지 않는다. Gradle lifecycle을 실제로 돌려보지 못한 한계는 명시한다. 기존 5개 정적 테스트도 유지한다.
+4. 실행 허용은 `python -m unittest discover -s tests/androidQaStandalone05 -v`, PowerShell AST parse와 `npm run workspace:check` 등 **비Gradle·비네트워크** 검사까지다. 모든 형태의 `gradlew`/Gradle 실행(`help`, `--version`, `dry-run`, `tasks`, 빌드 포함), 다운로드, 새로운 stage/키, 새 CI, ADB/설치, APK/AAB/서명, 실제 유료/운영 접근을 **0회**로 유지한다. 테스트 환경이 막히면 정확한 한계 보고 후 STOP한다.
+5. 코드 수정만 신규 구현 SHA로 커밋하고 `coordination/reports/RELEASE-004-QA-STANDALONE-05-RESULT.md`에 REWORK 이력·바뀐 경로·재검증 결과·Gradle0/기존1/1 소진·새 승인 필요를 이어서 기록하여 `REVIEW / SOURCE_FIX_ONLY`로 푸시한다. 같은 세션에서 새 빌드를 스스로 승인하거나 새 TASK를 시작하지 않는다.
+
+기존 **SELECTION-04 release graph0/1**과 **signed Play AAB build+sign0/1**은 미소진 유지. `AAB_READY=false / PRODUCTION_NO_GO`, TASK-026/028·Track B HOLD. 실제 APK, 로그인/AI/결제 검증은 아직 없다.
+
+---
+
+## 이전 READY 기록 — **1/1 소진, 현재 재실행 불가**
 
 ## 사용자 승인 범위 — 공유 Windows 호스트의 QA 전용 예외
 
