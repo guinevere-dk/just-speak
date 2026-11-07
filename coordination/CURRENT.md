@@ -2,12 +2,12 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-RUNNER-02 / REVIEW — BLOCKED_REVIEWED_MANIFEST** |
-| 최신 지시 | [LOCAL-AAB88-RUNNER-02](tasks/RELEASE-004-LOCAL-AAB88-RUNNER-02.md). 실제 frozen runner 계약/첫 부족 입력 확인 완료, 코드 변경0 |
+| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-RUNNER-02 / PASS (FIRST INPUT ONLY) — OWNER_DECISION_PENDING** |
+| 최신 지시 | 새 READY 없음. [UNBLOCK-03 승인 검토 초안](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-DRAFT.md)은 **DRAFT/실행 금지**, 명시적인 사용자 승인 대기 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | READY `c118df46b81c20dd9c15b298a30645e4719f3908`까지 clean/ff-only 동기화 |
-| **최우선 차단** | **PUBLIC_REVIEWED_MANIFEST_NOT_AVAILABLE** — runner 고정 public-dependencies.json 부재; 보존 CLOSURE는 BLOCKED/실행 목록0 |
-| 구현 브랜치 / SHA | 신규 구현 없음. 기존 runner `b48b187cc959e177dea71d8363c3daacdee7bfad` 유지; 협업 코드 변경0 |
+| 동기화 기준 SHA | RUNNER-02 원격 REVIEW `a866e5b1bb1389e6a177ebce425737eeb7dfbe3a` → 이번 검토 문서 기록; 추가 작업 READY 없음 |
+| **최우선 차단** | **REVIEWED_OFFLINE_CLOSURE 미확보**: 활성 manifest 부재 + 공개 Node 874위치/763 archive 입증 부족 + frozen runner Maven BOM/variant 해석 결함. 서명 전 진입 NO_GO |
+| 구현 브랜치 / SHA | RUNNER-02 코드 변경0. frozen runner `b48b187cc959e177dea71d8363c3daacdee7bfad` 보존, 앱88 원본 보존 |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
 | 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
 | 실행 횟수 | **HG04 CI1/1 소진, Gradle1, probe0, 재시도0**. 과거 HG02 CI1/1 소진 유지 |
@@ -16,7 +16,7 @@
 | 수집 한계 | cache PARTIAL / 거부64건 CACHE_HASH_DIRECTORY. 최초 관측 UNVERIFIED; 전체 provenance·closure 미검증 |
 | 실제 오류 증거 | PROCESS_FINISHED exit1, 직접 자식 종료·reader 종료 확인. errorKinds/moduleIds 비어 있음. NODE_AUTOLINKING_FAILED는 추정 신호 |
 | 입력 보존 | 공개source344개 npm 전/Gradle 전/수집 후 예상hash일치. 진단 사본 두 guard 외 원본 불변 |
-| 검증 | 실제 Git8diff/allowlist 일치·참조 검색·공개 manifest schema/hash 대조·PS AST2·workspace/tsc PASS. 기존177 fixture 재실행0 |
+| 검증 | RUNNER-02 실제 Git diff/allowlist 및 정적 source/manifest 비교 PASS (처음 미충족 입력 판정). Runtime graph/물리 closure/AAB는 NOT_VERIFIED |
 | 비용 / 저장 | CI/Gradle/다운로드/새 fixture0. 결과보고서6,193bytes 및 CURRENT C등급 보존, 삭제0·볼륨 변화 미측정 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB·서명·설치0 |
@@ -24,9 +24,15 @@
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | 기존 runner 유지. b48 source/0e baseline·lock·root별 files/node/gradle/tools와 npm/Maven closure·외부 digest가 결속된 실제 reviewed manifest 준비/검증1단위 |
-| 결과보고서 | [LOCAL-AAB88-RUNNER-02 RESULT](reports/RELEASE-004-LOCAL-AAB88-RUNNER-02-RESULT.md) |
-| ChatGPT 검토 | **RUNNER-02 대기**. Codex REVIEW만 제출. helper2 누락/협업 barrier를 frozen runner blocker로 취급하지 않음 |
+| 최소 후속 제안 | [UNBLOCK-03 DRAFT](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-DRAFT.md): 별도 후보 runner에서 Maven·variant 검증 교정 + 신뢰된 공개 의존성 단일 스테이징. 범위/용량/네트워크 **owner 승인 필요** |
+| 결과보고서 | [RUNNER-02 RESULT](reports/RELEASE-004-LOCAL-AAB88-RUNNER-02-RESULT.md) · [ChatGPT 검토](reports/RELEASE-004-LOCAL-AAB88-RUNNER-02-CHATGPT-REVIEW.md) |
+| ChatGPT 검토 | **RUNNER-02 PASS (실행 경로 정적 판정 한정)**. manifest 없는 현상만 확인해서 전체 빌드 준비 PASS 아님. 사용자 신규 허가 전 다음 TASK 미발행 |
+
+## 2026-11-07 ChatGPT RUNNER-02 PASS / 사용자 승인 결정 대기
+
+[RUNNER-02 검토](reports/RELEASE-004-LOCAL-AAB88-RUNNER-02-CHATGPT-REVIEW.md): frozen b48 조건부 Build 경로와 source/diff allowlist 실제 정적 대조를 통과시킨 범위에 한해 PASS. 활동 중인 reviewed manifest 부재는 최초 미충족 입력이지만, 전체 원인은 그것만이 아니다. 과거 CLOSURE의 미인증 공개 Node 위치874/고유 아카이브763, 동결 Maven BOM/variant 검증 결함도 남는다. 빈 manifest를 REVIEWED로 바꾸거나 사본을 바로 연결해도 실제 AAB를 만들 준비가 되지 않는다.
+
+[UNBLOCK-03 제안](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-DRAFT.md)은 **DRAFT**, 제어 코드 수정 후보와 공개 의존성 스테이징/필요시 검증된 다운로드의 추가 범위·한도를 사용자에게 요청한다. 현재 실행권한 없음/READY 없음. 앱88·동결 runner·server/비밀/기기/Play/Render 보호, CI/Gradle/빌드·서명0, AAB 승인0/1 미소진·모든 HOLD, `AAB_READY=false` / `PRODUCTION_NO_GO` 유지.
 
 ## 2026-11-07 LOCAL-AAB88-RUNNER-02 — REVIEW
 
