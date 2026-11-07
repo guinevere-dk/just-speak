@@ -1,0 +1,18 @@
+{
+  "task": "RELEASE-004-HOSTED-GRAPH-03",
+  "baselineFiles": 28,
+  "modifiedAgainstBaseline": [
+    "scripts/hosted_graph02/execute.py",
+    "tests/hosted_graph02/test_execute.py",
+    "tests/hosted_graph02/test_workflow.py"
+  ],
+  "newFiles": 6,
+  "codeFileCount": 34,
+  "codeLogicalBytes": 485866,
+  "observedBytecodeFiles": 3,
+  "observedBytecodeLogicalBytes": 45103,
+  "existingCacheScans": 0,
+  "deletedExistingFiles": 0,
+  "scope": "new diagnostic directories metadata only",
+  "priorComparableMeasurement": null
+}

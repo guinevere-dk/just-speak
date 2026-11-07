@@ -2,30 +2,38 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-03 / READY (오프라인 진단 관측 보강)** |
-| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-03](tasks/RELEASE-004-HOSTED-GRAPH-03.md): 공개 진단 관측기의 시간·오류·cache 실패코드만 오프라인 보강. 신규 CI/Gradle 실행 금지 |
+| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-03 / REVIEW (오프라인 관측 보강 완료)** |
+| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-03](tasks/RELEASE-004-HOSTED-GRAPH-03.md). 시간·오류·cache 독립 관측을 구현·합성 검증했고 신규 CI/Gradle 실행0 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra (High) |
-| 기준 협업 SHA | 직전 REVIEW `7c75869f6490359ca969a5e1898a2c41501c5a2e` (HG02 증거·원본 보존) |
+| 기준 협업 SHA | READY `2fcc1cb873af0e18a97aba4faf4360cfd47b540e` ff-only 동기화; HG02 증거 보존 |
 | **최우선 차단** | **RELEASE_GRAPH_NOT_CAPTURED_BEFORE_DEADLINE**. 진단 task 전 driver 공통720초 기한 종료; 정확한 원인 미확정 |
-| 구현 브랜치 / SHA | `codex/release004-hosted-graph-02-20261107 @ 660006891fca09600594eebf339deb22b3c1a040` |
+| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ dcd273cc42bf644da7ffd82d929f956d614e094b` (HG03). 기준 HG02 구현6600068에서 필요한 진단 코드/회귀만 이관 |
 | workflow / 실행 SHA | 기본 브랜치에 진단 전용 신규1파일만 등록: `6aa9062745c0c666757e693a6511bac5c8b27ca8` |
-| 실제 CI | [run42328070405 / attempt1](https://github.com/guinevere-dk/just-speak/actions/runs/42328070405), prepare성공 / diagnose실패, 전체12분56초 |
-| 실행 횟수 | 수동CI1 / Gradle프로세스1 / probe진입0 / 재시도0. 이번 프로세스 한도1/1 사용, 미진입을 재시도 허가로 간주하지 않음 |
+| 실제 CI | HG03 신규run 없음. 과거 [HG02 run42328070405](https://github.com/guinevere-dk/just-speak/actions/runs/42328070405) Failure 보존 |
+| 실행 횟수 | **HG03 CI0 / Gradle0 / APK·AAB·sign·install0**. HG02 CI1/Gradle1/probe0·승인1/1 소진은 그대로, 재사용 없음 |
 | 실제 graph | 미확보. component/edge/variant/constraint/unresolved 수 UNKNOWN; 실제 graph 검사기 NOT_RUN |
 | 확보 자료 | 최초 관측137좌표·201artifact(SHA256관측179/PGP키ID관측22). 공식checksum 별도조회3중1일치·2불가. 전체 신뢰 검증 아님 |
 | 실제 오류 증거 | EXECUTION_DEADLINE, NODE_AUTOLINKING_FAILED 분류 신호, COLLECTION_REJECTED. 특정 module·시간소진 근본원인·cache 수집 대상 미확정 |
 | 입력 보존 | 공개source344개 모든 단계 예상hash일치; 진단사본 두 guard만 패치, 원본은 불변 |
-| 검증 | 사전121 PASS(신규47+guard10+검사기64), Python AST9/PS Parser9 PASS, canonical workspace:check PASS |
-| 비용 / 저장 | 실행 전후 compute$0.04→$0.18/$12, billable$0 표시, Actions/Packages$0 Usage blocked 유지. work root1,995,079,130bytes; 전체 수신량 미측정 |
+| 검증 | **199실행 /198 PASS /실패0 /skip1**(실제hardlink 생성 권한 제한; 모의검증PASS). 기존121유지+신규78. Python AST15·canonical workspace:check PASS |
+| 비용 / 저장 | HG03 CI사용0, 새 진단 코드485,866bytes·bytecode45,103bytes 보존. 아래 HG02 비용은 과거 관측이며 다음 실행 전 재확인 필요 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB/서명/설치0 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존 cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | **HG03 READY**: 별도 CI 없이 공개 관측기 정밀화·오프라인 합성 검증. 후속 hosted run은 별도 승인 필요 |
-| 결과보고서 | [RELEASE-004-HOSTED-GRAPH-02-RESULT](reports/RELEASE-004-HOSTED-GRAPH-02-RESULT.md) / [evidence 집계](reports/RELEASE-004-HOSTED-GRAPH-02-EVIDENCE/summary.json) |
-| ChatGPT 검토 | **HG02 REVIEW/PARTIAL 검토 완료**: 실제 graph 미확보·실행 1/1 소진 확인, PASS 아님. 새 HG03 지시 READY 발행 |
+| 최소 후속 제안 | HG03 코드·schema의 ChatGPT 검토. 새 CI는 별도 승인·새 commit/manifest/toolkit/run 바인딩·비용 재확인 전 금지 |
+| 결과보고서 | [RELEASE-004-HOSTED-GRAPH-03-RESULT](reports/RELEASE-004-HOSTED-GRAPH-03-RESULT.md) / [테스트 집계](reports/RELEASE-004-HOSTED-GRAPH-03-TESTS.json). HG02 결과·증거 불변 |
+| ChatGPT 검토 | **HG03 REVIEW 대기**, Codex 최종 PASS 없음. HG02 REVIEW/PARTIAL의 graph 미확보 판정 유지. 원격 SHA 확인 후 중단 |
+
+## 2026-11-07 HG03 오프라인 관측 보강 — REVIEW
+
+고정8단계의 단조시계 기록과 직접 자식 프로세스 시간, 오류 문법 관측/추정 신호 분리, 공개 module8개 allowlist, cache 부분 수집·고정 오류코드/건수, 독립 collection5단계, create-new 충돌 기록을 구현했다. 미진입은null이며 오류/시간초과를 성공으로 바꾸지 않는다. cleanup·reader 종료 미확인 시 cache를 읽지 않는다. 광범위 예외문자열 출력은 명시적코드집합으로 제한했다.
+
+최종199개 중198PASS·실패0·환경제한skip1이다. 기존121개를 보존했고 신규78개를 추가했다. 실제graph·plugin신뢰·native/AAB 준비 성공을 주장하지 않으며 HG02의 과거 오류원인을 새 schema로 소급확정하지 않는다. 불변 HG02 generated 묶음은 신규helper를 포함하지 않으므로 새실행승인/바인딩 없이는 배포되지 않는다. CI/Gradle/다운로드/빌드/서명/기기/운영접근0, AAB0/1·모든HOLD 유지. REVIEW로 일반push·원격SHA 확인 후 다음TASK 없이 중단한다.
+
+## 보존 이력 — HG03 지시 발행 당시
 
 ## 2026-11-07 HG03 공개 진단기 관측 보강 — READY
 

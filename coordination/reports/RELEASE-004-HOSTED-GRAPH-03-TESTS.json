@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-HOSTED-GRAPH-03",
+  "scope": "OFFLINE_SYNTHETIC_ONLY",
+  "baselineTests": 121,
+  "suiteCounts": {
+    "tests/hosted_graph02": 125,
+    "tests/hosted_graph": 10,
+    "tests/public_closure": 64
+  },
+  "total": 199,
+  "passed": 198,
+  "failed": 0,
+  "errors": 0,
+  "skipped": [
+    {
+      "test": "test_cache_observations.CacheObservations.test_real_hardlink_is_rejected_without_read",
+      "reason": "Platform does not grant creation of hard links"
+    }
+  ],
+  "additionalTests": 78,
+  "ciDispatches": 0,
+  "gradleProcesses": 0,
+  "aabBuildSign": 0,
+  "pythonAstFiles": 15,
+  "baselineCodeSha": "660006891fca09600594eebf339deb22b3c1a040",
+  "unchangedGeneratedBindings": {
+    "generation.json": "49c5c373bf3fa0a469590df819abb8cc64adac0cb7af4dba27dc252bee89f704",
+    "INPUTS.json": "4d1bd7a3ee460ace94a3240bcc1173e87cb497b3fda7780d1b09578a308b2781",
+    "release004-hosted-graph-02.yml": "7fd9dd289b87fb9bbaf771d9ce2dbf1217d18156c8f8286a8b22aad98173d88d"
+  }
+}
