@@ -1,6 +1,7 @@
-param([switch]$PreflightOnly, [ValidateRange(1,3)][int]$Attempt = 1)
+param([ValidateSet(2,3)][int]$Attempt = 2)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'rework-budget.ps1')
 $qaRoot = 'C:\b\q06-99bc944'
 $qaJava = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot'
 $qaJava17 = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.19.10-hotspot'
@@ -79,49 +80,16 @@ $qaSettings = @{
     NPM_CONFIG_USERCONFIG=(Join-Path $qaRoot 'home\empty.npmrc'); NPM_CONFIG_GLOBALCONFIG=(Join-Path $qaRoot 'home\empty-global.npmrc')
 }
 foreach ($qaPair in $qaSettings.GetEnumerator()) { $qaEnvironment.Add($qaPair.Key,[string]$qaPair.Value) }
-if ($PreflightOnly) {
-    $qaToolObservations = @()
-    foreach ($qaVersionProbe in @(
-        @{file="$qaNode\node.exe"; args='--version'; expected='^v24\.15\.0'},
-        @{file="$qaJava\bin\java.exe"; args='-version'; expected='21\.0\.11'},
-        @{file="$qaSdk\cmake\3.22.1\bin\cmake.exe"; args='--version'; expected='^cmake version 3\.22\.1(?:\s|-)'})) {
-        $qaProbe = [PlayIsolated.JobProcessRunner]::Run($qaVersionProbe.file, $qaVersionProbe.args,
-            $qaRoot, $qaEnvironment, 30000, 65536, [Threading.CancellationToken]::None)
-        if ($qaProbe.ExitCode -ne 0 -or $qaProbe.ActiveProcessesAfterStop -ne 0 -or
-            ($qaProbe.Stdout + $qaProbe.Stderr) -notmatch $qaVersionProbe.expected) { throw 'QA_NORMAL_TOOL_VERSION_PROBE_FAILED' }
-        $qaToolObservations += @{name=[IO.Path]::GetFileName($qaVersionProbe.file); sha256=(Get-FileHash -LiteralPath $qaVersionProbe.file).Hash.ToLower(); exitCode=0; activeDescendants=0; expectedVersionMatched=$true}
-    }
-    Save-QaJson (Join-Path $qaRoot 'preflight.json') @{tools=$qaToolObservations; storage=$qaBefore; publicOnly=$true; jobSupport=$true; osSandbox=$false}
-    Write-Output ('QA_PREFLIGHT_PASS storageBytes=' + $qaBefore.bytes + ' freeBytes=' + $qaBefore.freeBytes)
-    exit 0
-}
-if (!(Test-Path -LiteralPath (Join-Path $qaRoot 'preflight.json'))) { throw 'QA_PREFLIGHT_RECEIPT_REQUIRED' }
-$qaPreviousSeconds=0.0; $qaPreviousReceive=0L
-for ($qaI=1; $qaI -lt $Attempt; $qaI++) {
-    $qaPrevious = Get-Content -LiteralPath (Join-Path $qaRoot ("build-receipt-$qaI.json")) -Raw | ConvertFrom-Json
-    if ($qaPrevious.abort -or $qaPrevious.failure -or $qaPrevious.activeDescendantsAfterStop -ne 0 -or $qaPrevious.exitCode -eq 0) { throw 'QA_RETRY_NOT_ALLOWED' }
-    $qaPreviousSeconds += $qaPrevious.elapsedSeconds
-    $qaPreviousReceive += $qaPrevious.hostReceiveDeltaBytes
-}
-if ($qaPreviousSeconds -ge 3600 -or $qaPreviousReceive -ge 2GB) { throw 'QA_CUMULATIVE_BUDGET_EXHAUSTED' }
-if (Test-Path -LiteralPath (Join-Path $qaRoot ("gradle-attempt-$Attempt.json"))) { throw 'QA_ATTEMPT_ALREADY_CONSUMED' }
-$qaTimeoutMs=[int][Math]::Min(1800000, (3600-$qaPreviousSeconds)*1000)
+$qaBudget=Get-QaReworkBudget $qaRoot $Attempt
+$qaPreviousSeconds=$qaBudget.seconds; $qaPreviousReceive=$qaBudget.received; $qaTimeoutMs=$qaBudget.timeoutMs
+Assert-QaResourceBudget $qaPreviousSeconds $qaPreviousReceive $qaBefore.bytes $qaBefore.freeBytes
 foreach ($qaControl in @('qa-guard.init.gradle','qa-overlay.gradle')) {
     if ((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $qaControl)).Hash -ne (Get-FileHash -LiteralPath (Join-Path $qaRoot ('qa-control\'+$qaControl))).Hash) { throw 'QA_CONTROL_DRIFT' }
 }
 $qaKey = Join-Path $qaRoot 'qa-debug.keystore'
-if ($Attempt -eq 1) {
-if (Test-Path -LiteralPath $qaKey) { throw 'QA_KEY_ALREADY_EXISTS' }
-[IO.File]::WriteAllText((Join-Path $qaRoot 'home\empty-global.npmrc'), '', $qaUtf8)
-$qaKeyResult = [PlayIsolated.JobProcessRunner]::Run("$qaJava\bin\keytool.exe",
-    ('-genkeypair -keystore "' + $qaKey + '" -storepass android -keypass android -alias androiddebugkey -dname "CN=My OPIc QA 88,O=Disposable QA,C=US" -keyalg RSA -keysize 2048 -validity 365'),
-    $qaRoot, $qaEnvironment, 30000, 65536, [Threading.CancellationToken]::None)
-if ($qaKeyResult.ExitCode -ne 0 -or $qaKeyResult.ActiveProcessesAfterStop -ne 0) { throw 'QA_KEY_GENERATION_FAILED' }
-Save-QaJson (Join-Path $qaRoot 'qa-key-receipt.json') @{created=$true; exitCode=$qaKeyResult.ExitCode; activeDescendants=$qaKeyResult.ActiveProcessesAfterStop; debugOnly=$true; sha256=(Get-FileHash -LiteralPath $qaKey).Hash.ToLower()}
-} else {
+if ((Get-FileHash -LiteralPath (Join-Path $qaRoot 'qa-key-receipt.json')).Hash.ToLower() -ne '124d9185848b8dcef85c08137ef5688ceef0639d687499eebacde26d29aec8fd') { throw 'QA_KEY_RECEIPT_DRIFT' }
 $qaKeyReceipt=Get-Content -LiteralPath (Join-Path $qaRoot 'qa-key-receipt.json') -Raw | ConvertFrom-Json
 if ((Get-FileHash -LiteralPath $qaKey).Hash.ToLower() -ne $qaKeyReceipt.sha256) { throw 'QA_NEW_KEY_DRIFT' }
-}
 $qaFlags = @('veroryDevelopmentAccountAuth','veroryDevelopmentAccountCanary','veroryInternalPlayAccountCanary',
     'veroryInternalPlayAccountBilling','veroryInternalPlayAccountAiVerification','veroryInternalPlayAccountVerificationClient',
     'veroryLocalLearningTransferPreview','veroryInternalPlayTransferWorkspace','veroryLocalLearningMetadataPreview','veroryInternalPlayUnsignedPreview')
@@ -131,6 +99,15 @@ $qaArgs = '/d /c gradlew.bat :app:assembleQaDebug --no-daemon --no-problems-repo
     ' -Porg.gradle.java.installations.paths="' + $qaJava17 + ',' + $qaJava + '"' +
     ' -PreactNativeArchitectures=arm64-v8a -Pandroid.builder.sdkDownload=false -PveroryDebugKeystoreFile=' + $qaKey +
     ' -Dverory.qa.androidRoot=' + $qaRoot + '\android' + ' -I ' + $qaRoot + '\qa-control\qa-guard.init.gradle' + (($qaFlags | ForEach-Object { ' -P' + $_ + '=false' }) -join '')
+$qaStdoutFile=Join-Path $qaRoot ("logs\gradle-$Attempt.stdout.log")
+$qaStderrFile=Join-Path $qaRoot ("logs\gradle-$Attempt.stderr.log")
+foreach ($qaLog in @($qaStdoutFile,$qaStderrFile)) {
+    $qaStream=[IO.File]::Open($qaLog,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
+    $qaStream.Dispose()
+}
+# File redirection stays inside the same Job-contained cmd/Gradle process tree.
+# These new attempt-specific files survive forced cancellation; never reuse old logs.
+$qaArgs += ' 1>"' + $qaStdoutFile + '" 2>"' + $qaStderrFile + '"'
 $qaStarted = [DateTime]::UtcNow
 $qaNetwork = Get-QaNetwork
 $qaInitial = Get-QaStorage
@@ -146,7 +123,8 @@ try {
     do {
         Start-Sleep -Seconds 10
         $qaReceive = Get-QaReceiveDelta $qaNetwork (Get-QaNetwork)
-        if (($qaPreviousReceive + $qaReceive) -ge 2GB) { $qaAbort='NETWORK_RECEIVE_GOAL'; $qaCancellation.Cancel() }
+        if (($qaPreviousReceive + $qaReceive) -ge $script:QaReceiveLimit) { $qaAbort='NETWORK_RECEIVE_GOAL'; $qaCancellation.Cancel() }
+        if ((Get-Item -LiteralPath $qaStdoutFile).Length -ge 4MB -or (Get-Item -LiteralPath $qaStderrFile).Length -ge 4MB) { $qaAbort='OUTPUT_LIMIT'; $qaCancellation.Cancel() }
         $qaCurrent = Get-QaStorage
         $qaPeakStorage = [Math]::Max($qaPeakStorage, $qaCurrent.bytes)
         $qaSamples.Add(@{elapsedSeconds=[int]$qaElapsed.Elapsed.TotalSeconds; hostReceiveDeltaBytes=$qaReceive; storageBytes=$qaCurrent.bytes; freeBytes=$qaCurrent.freeBytes})
@@ -174,16 +152,15 @@ try {
     }
     $qaElapsed.Stop()
 }
-$qaExit = $null; $qaOutHash = $null; $qaErrHash = $null
-if ($qaResult) {
-    $qaExit = $qaResult.ExitCode
-    [IO.File]::WriteAllText((Join-Path $qaRoot ("logs\gradle-$Attempt.stdout.log")), $qaResult.Stdout, $qaUtf8)
-    [IO.File]::WriteAllText((Join-Path $qaRoot ("logs\gradle-$Attempt.stderr.log")), $qaResult.Stderr, $qaUtf8)
-    $qaOutHash=(Get-FileHash -LiteralPath (Join-Path $qaRoot ("logs\gradle-$Attempt.stdout.log"))).Hash.ToLower()
-    $qaErrHash=(Get-FileHash -LiteralPath (Join-Path $qaRoot ("logs\gradle-$Attempt.stderr.log"))).Hash.ToLower()
-}
-$qaMarker = $qaResult -and ($qaResult.Stdout -match '(?m)^QA06_MAIN_GRAPH_ACCEPTED\r?$')
+$qaExit = $null
+if ($qaResult) { $qaExit=$qaResult.ExitCode }
+$qaOutHash=(Get-FileHash -LiteralPath $qaStdoutFile).Hash.ToLower()
+$qaErrHash=(Get-FileHash -LiteralPath $qaStderrFile).Hash.ToLower()
+$qaMarker=[bool](Select-String -LiteralPath $qaStdoutFile -Pattern '^QA06_MAIN_GRAPH_ACCEPTED$' -Quiet)
 Save-QaJson (Join-Path $qaRoot ("build-receipt-$Attempt.json")) @{startedUtc=$qaStarted.ToString('o'); completedUtc=[DateTime]::UtcNow.ToString('o'); elapsedSeconds=$qaElapsed.Elapsed.TotalSeconds; gradleLaunchRequests=1; attempt=$Attempt; mainGraphAccepted=[bool]$qaMarker; cumulativeSeconds=($qaPreviousSeconds+$qaElapsed.Elapsed.TotalSeconds); cumulativeReceiveBytes=($qaPreviousReceive+$qaReceive); exitCode=$qaExit; abort=$qaAbort; failure=$qaFailure; activeDescendantsAfterStop=$qaActive; hostReceiveDeltaBytes=$qaReceive; peakObservedStorageBytes=$qaPeakStorage; samples=$qaSamples; stdoutSha256=$qaOutHash; stderrSha256=$qaErrHash; networkScope='whole-host adapter counter upper bound; no per-process attribution or hard quota'; costActivated=0}
+$qaReceiptPins=@{}
+foreach ($qaName in @("build-receipt-$Attempt.json","gradle-attempt-$Attempt.json")) { $qaReceiptPins[$qaName]=(Get-FileHash -LiteralPath (Join-Path $qaRoot $qaName)).Hash.ToLower() }
+Save-QaJson (Join-Path $qaRoot ("attempt-$Attempt-integrity.json")) $qaReceiptPins
 Write-Output ('QA_BUILD_FINISHED exit=' + $qaExit + ' failure=' + $qaFailure + ' abort=' + $qaAbort + ' activeDescendants=' + $qaActive)
 if ($null -ne $qaExit -and $qaExit -eq 0 -and !$qaFailure -and !$qaAbort -and $qaActive -eq 0 -and $qaMarker) { exit 0 }
 exit 1
