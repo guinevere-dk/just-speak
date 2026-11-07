@@ -1,0 +1,31 @@
+// Registered before product taskGraph callbacks; no release/signing bypass.
+gradle.taskGraph.whenReady { graph ->
+    def app = gradle.rootProject.project(':app')
+    def requested = gradle.startParameter.taskNames
+    def appTasks = graph.allTasks.findAll { it.project == app }*.name*.toLowerCase(Locale.ROOT)
+    if (requested != [':app:assembleQaDebug'] ||
+        appTasks.any { it.contains('release') || it.contains('billing') || it.contains('prod') ||
+                       it.startsWith('verifyplayuploadsigning') || it.startsWith('verifydksoftsigning') } ||
+        appTasks.findAll { it.contains('devlocal') }.any { it != 'predevlocalbuild' } ||
+        !appTasks.contains('createbundleqadebugjsandassets')) {
+        throw new GradleException('QA_STANDALONE_TASK_SCOPE_REJECTED')
+    }
+    if (['veroryDevelopmentAccountAuth','veroryDevelopmentAccountCanary',
+         'veroryInternalPlayAccountCanary','veroryInternalPlayAccountBilling',
+         'veroryInternalPlayAccountAiVerification','veroryInternalPlayAccountVerificationClient',
+         'veroryLocalLearningTransferPreview','veroryInternalPlayTransferWorkspace',
+         'veroryLocalLearningMetadataPreview','veroryInternalPlayUnsignedPreview'].any {
+             app.findProperty(it) == 'true'
+         } || app.findProperty('veroryFirebaseConfigFile') ||
+         System.getenv().keySet().any { it.startsWith('PLAY_UPLOAD_SIGNING_') || it.startsWith('DKSOFT_SIGNING_') || it.startsWith('ORG_GRADLE_PROJECT_') }) {
+        throw new GradleException('QA_STANDALONE_SECRET_OR_FLAG_REJECTED')
+    }
+    if (app.android.defaultConfig.applicationId != 'com.justspeak.app' ||
+        app.android.defaultConfig.versionCode != 88 ||
+        app.android.buildTypes.qaDebug.applicationIdSuffix != '.qa' ||
+        app.android.buildTypes.qaDebug.signingConfig != app.android.signingConfigs.debug ||
+        app.android.defaultConfig.versionName != '1.1.9') {
+        throw new GradleException('QA_STANDALONE_IDENTITY_REJECTED')
+    }
+    println('QA_STANDALONE_GRAPH_ACCEPTED')
+}

@@ -1,0 +1,12 @@
+// Stage-copy QA-only overlay. Not applied to the product source or Play runner.
+android.buildTypes.create('qaDebug') {
+    initWith android.buildTypes.debug
+    matchingFallbacks = ['debug']
+    applicationIdSuffix = '.qa'
+    versionNameSuffix = '.qa'
+    debuggable = true
+    signingConfig = android.signingConfigs.debug
+    buildConfigField 'boolean', 'VERORY_QA_STANDALONE', 'true'
+    buildConfigField 'boolean', 'VERORY_LOCAL_FAST_DEV', 'false'
+    resValue 'string', 'app_name', 'My OPIc QA 88'
+}
