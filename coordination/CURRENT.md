@@ -2,12 +2,12 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-UNBLOCK-03 / READY — OWNER APPROVED / NO BUILD** |
-| 최신 지시 | [UNBLOCK-03 READY](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03.md) — 사용자 2026-11-07 명시 승인. 이전 [DRAFT](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-DRAFT.md)는 보존/실행 금지 |
+| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-UNBLOCK-03 / REVIEW — BLOCKED_RELEASE_SELECTION** |
+| 최신 지시 | [UNBLOCK-03](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03.md). 공개 입력 일부 실제 결속·독립 검증/후보 구현 완료. 전체 public input 준비는 BLOCKED |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | RUNNER-02 REVIEW `a866e5b1bb1389e6a177ebce425737eeb7dfbe3a` → ChatGPT 검토/초안 기준 `afe951a9673b8488be5ce2e8b8fad7bc0d2b081e` → UNBLOCK-03 READY 새 HEAD 확인 후 시작 |
-| **최우선 차단** | **REVIEWED_OFFLINE_CLOSURE 미확보**: 활성 manifest 부재 + 공개 Node 874위치/763 archive 입증 부족 + frozen runner Maven BOM/variant 해석 결함. 서명 전 진입 NO_GO |
-| 구현 브랜치 / SHA | RUNNER-02 코드 변경0. frozen runner `b48b187cc959e177dea71d8363c3daacdee7bfad` 보존, 앱88 원본 보존 |
+| 동기화 기준 SHA | READY `786c0b3c1eda9e175b34eb4af47ec0ca300544d8`까지 clean/ff-only 동기화 |
+| **최우선 차단** | **SELECTION_UNVERIFIED** — 실제 release 선택 graph 미확보. 전체 공식 toolchain trust/inventory도 없어 bulk 취득 전 STOP |
+| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ 1c9ed47d0b8ab0d34562a1c242a12a4bfa677963` (공개 preflight 후보7파일; frozen b48 원본 보존) |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
 | 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
 | 실행 횟수 | **HG04 CI1/1 소진, Gradle1, probe0, 재시도0**. 과거 HG02 CI1/1 소진 유지 |
@@ -16,17 +16,25 @@
 | 수집 한계 | cache PARTIAL / 거부64건 CACHE_HASH_DIRECTORY. 최초 관측 UNVERIFIED; 전체 provenance·closure 미검증 |
 | 실제 오류 증거 | PROCESS_FINISHED exit1, 직접 자식 종료·reader 종료 확인. errorKinds/moduleIds 비어 있음. NODE_AUTOLINKING_FAILED는 추정 신호 |
 | 입력 보존 | 공개source344개 npm 전/Gradle 전/수집 후 예상hash일치. 진단 사본 두 guard 외 원본 불변 |
-| 검증 | RUNNER-02 실제 Git diff/allowlist 및 정적 source/manifest 비교 PASS (처음 미충족 입력 판정). Runtime graph/물리 closure/AAB는 NOT_VERIFIED |
-| 비용 / 저장 | CI/Gradle/다운로드/새 fixture0. 결과보고서6,193bytes 및 CURRENT C등급 보존, 삭제0·볼륨 변화 미측정 |
+| 검증 | **신규27 + 기존 public_closure64 = 91PASS/실패0/SKIP0**, 실제 root4파일/SHA512·BOM·중복claim·실링크·허위manifest 거부. AST6/workspace PASS |
+| 비용 / 저장 | 새 C:\b\u03-786c0b3: 13파일/4,494,839논리bytes. HTTP2요청/body12,843bytes 후 sidecar404 STOP, 과금0·삭제0. 보수적 예산36.8분(증거 시점) |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB·서명·설치0 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 이번 승인 범위 | [UNBLOCK-03 READY](tasks/RELEASE-004-LOCAL-AAB88-UNBLOCK-03.md): Maven·variant 검증기 별도 후보 + 검증된 공개 의존성 단일 새 격리 스테이징. **수신 ≤2GiB, 신규 저장 ≤10GiB, 작업 ≤90분, 과금 0**. CI·Gradle·AAB·서명·Play·키 접근 금지 |
-| 결과보고서 | [RUNNER-02 RESULT](reports/RELEASE-004-LOCAL-AAB88-RUNNER-02-RESULT.md) · [ChatGPT 검토](reports/RELEASE-004-LOCAL-AAB88-RUNNER-02-CHATGPT-REVIEW.md) |
-| ChatGPT 검토 | **RUNNER-02 PASS (정적 계약 한정)**. 사용자 승인으로 UNBLOCK-03 READY를 발행했지만 AAB 준비 PASS 아님. 빌드·서명 0/1 유지, PRODUCTION_NO_GO |
+| 이번 승인 범위 | 2GiB수신/10GiB저장/90분/과금0 유지. 실제 payload4,454,212bytes만 배치. 전체 예산/도구 trust 미확정으로763 archive·도구 일괄 취득0 |
+| 결과보고서 | [UNBLOCK-03 RESULT](reports/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-RESULT.md) · [공개 EVIDENCE](reports/RELEASE-004-LOCAL-AAB88-UNBLOCK-03-EVIDENCE.json) |
+| ChatGPT 검토 | **대기**. Codex REVIEW만 제출. reviewed 실행 manifest 발행0, AAB_READY=false / PRODUCTION_NO_GO |
+
+## 2026-11-07 UNBLOCK-03 공개 단계 결과 — REVIEW
+
+검증된 기존 npm archive2개·Firebase BOM·고정 Git lock 총4파일/4,454,212bytes를 새 short root 하나에 물리 복사하고 source/copy hash·identity·nlink와 독립 SHA512/SRI 검증을 마쳤다. 별도 후보는 실제 BOM 관리 제약24와 runtime0을 구분하고 bounded parent/variant/constraint 검증을 연결했다. 정적 선택은 실제 graph로 승격하지 않는다. Node876/고유765 중 미인증874위치/763archive·Win optional11·installScript3을 정확히 분류했다.
+
+실제 graph/전체 도구 신뢰 목록이 없어 SELECTION_UNVERIFIED다. Maven 사례 추가 취득은 공식 sidecar404로2요청 후 중단했고 미검증 POM은 보존했다. 이것을 artifact 부재나 새 전역 checksum 관문으로 해석하지 않는다. .module 실바이트 사례는 NOT_TESTED, 합성 variant 시험과 구분한다. node/gradle/tools는 비어 있으며 partial inventory만 있고 reviewed 실행 manifest는 발행하지 않았다. 91PASS, source/runner/server 불변·Gradle/CI/실 AAB/서명/키/기기/운영0, 승인0/1·모든 HOLD 유지. 일반 push/원격SHA 확인 후 다음 TASK 없이 중단한다.
+
+## 보존 이력 — UNBLOCK-03 READY 당시
 
 ## 2026-11-07 UNBLOCK-03 사용자 승인 / READY
 

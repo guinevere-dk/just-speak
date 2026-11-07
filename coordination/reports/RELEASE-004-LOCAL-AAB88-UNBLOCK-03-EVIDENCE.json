@@ -1,0 +1,535 @@
+{
+  "AABApprovalConsumed": 0,
+  "AABApprovalLimit": 1,
+  "AAB_READY": false,
+  "actualCI": 0,
+  "actualGradle": 0,
+  "actualInspection": {
+    "AAB_READY": false,
+    "bom": {
+      "AAB_READY": false,
+      "actualSelectionProven": false,
+      "managedConstraints": 24,
+      "pom": {
+        "coordinate": "com.google.firebase:firebase-bom:34.7.0",
+        "dependencies": [],
+        "dependencyConstraints": [
+          {
+            "artifactId": "firebase-analytics",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-analytics:23.0.0",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "23.0.0"
+          },
+          {
+            "artifactId": "firebase-appcheck-debug",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-appcheck-debug:19.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "19.0.1"
+          },
+          {
+            "artifactId": "firebase-appcheck-debug-testing",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-appcheck-debug-testing:19.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "19.0.1"
+          },
+          {
+            "artifactId": "firebase-appcheck-playintegrity",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-appcheck-playintegrity:19.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "19.0.1"
+          },
+          {
+            "artifactId": "firebase-appcheck",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-appcheck:19.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "19.0.1"
+          },
+          {
+            "artifactId": "firebase-auth",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-auth:24.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "24.0.1"
+          },
+          {
+            "artifactId": "firebase-common",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-common:22.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "22.0.1"
+          },
+          {
+            "artifactId": "firebase-config",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-config:23.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "23.0.1"
+          },
+          {
+            "artifactId": "firebase-crashlytics",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-crashlytics:20.0.3",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "20.0.3"
+          },
+          {
+            "artifactId": "firebase-crashlytics-ndk",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-crashlytics-ndk:20.0.3",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "20.0.3"
+          },
+          {
+            "artifactId": "firebase-database",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-database:22.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "22.0.1"
+          },
+          {
+            "artifactId": "firebase-dataconnect",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-dataconnect:17.1.2",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "17.1.2"
+          },
+          {
+            "artifactId": "firebase-encoders",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-encoders:17.0.0",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "17.0.0"
+          },
+          {
+            "artifactId": "firebase-firestore",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-firestore:26.0.2",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "26.0.2"
+          },
+          {
+            "artifactId": "firebase-functions",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-functions:22.1.0",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "22.1.0"
+          },
+          {
+            "artifactId": "firebase-inappmessaging",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-inappmessaging:22.0.2",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "22.0.2"
+          },
+          {
+            "artifactId": "firebase-inappmessaging-display",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-inappmessaging-display:22.0.2",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "22.0.2"
+          },
+          {
+            "artifactId": "firebase-installations",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-installations:19.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "19.0.1"
+          },
+          {
+            "artifactId": "firebase-messaging",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-messaging:25.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "25.0.1"
+          },
+          {
+            "artifactId": "firebase-messaging-directboot",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-messaging-directboot:25.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "25.0.1"
+          },
+          {
+            "artifactId": "firebase-ml-modeldownloader",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-ml-modeldownloader:26.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "26.0.1"
+          },
+          {
+            "artifactId": "firebase-perf",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-perf:22.0.4",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "22.0.4"
+          },
+          {
+            "artifactId": "firebase-storage",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-storage:22.0.1",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "22.0.1"
+          },
+          {
+            "artifactId": "firebase-ai",
+            "classifier": "",
+            "coordinate": "com.google.firebase:firebase-ai:17.7.0",
+            "exclusions": [],
+            "groupId": "com.google.firebase",
+            "optional": false,
+            "scope": "compile",
+            "type": "jar",
+            "version": "17.7.0"
+          }
+        ],
+        "graphComplete": false,
+        "importedBoms": [],
+        "inspectionScope": "BOUNDED_PUBLIC_POM_METADATA_ONLY",
+        "packaging": "pom",
+        "parent": null,
+        "runtimeDependencies": [],
+        "schemaVersion": 1
+      },
+      "pomOnlyPublication": true,
+      "publishedVariant": null,
+      "runtimeEdges": 0,
+      "status": "SELECTION_UNVERIFIED"
+    },
+    "buildAllowed": false,
+    "installedNodeClosure": "NOT_ATTESTED",
+    "inventory": {
+      "AAB_READY": false,
+      "bytes": 4454212,
+      "fileCount": 4,
+      "status": "PARTIAL_BYTES_VERIFIED"
+    },
+    "nodeClassification": {
+      "attestedArchiveLocations": [
+        "node_modules/@react-native/gradle-plugin",
+        "node_modules/react-native"
+      ],
+      "installScriptLocations": [
+        "node_modules/@firebase/util",
+        "node_modules/fsevents",
+        "node_modules/protobufjs"
+      ],
+      "lifecycleExecuted": false,
+      "locations": 876,
+      "platformFilteringApplied": false,
+      "unattestedLocations": 874,
+      "unattestedUniqueArchives": 763,
+      "uniqueArchives": 765,
+      "windowsX64IncompatibleOptional": [
+        "node_modules/fsevents",
+        "node_modules/lightningcss-android-arm64",
+        "node_modules/lightningcss-darwin-arm64",
+        "node_modules/lightningcss-darwin-x64",
+        "node_modules/lightningcss-freebsd-x64",
+        "node_modules/lightningcss-linux-arm-gnueabihf",
+        "node_modules/lightningcss-linux-arm64-gnu",
+        "node_modules/lightningcss-linux-arm64-musl",
+        "node_modules/lightningcss-linux-x64-gnu",
+        "node_modules/lightningcss-linux-x64-musl",
+        "node_modules/lightningcss-win32-arm64-msvc"
+      ]
+    },
+    "npmAttestations": [
+      {
+        "install_name": "react-native",
+        "integrity": "sha512-JR5s3bM9ezud+Mw24GlNXNfthqPIKwrQgPPJcam+L97t2sKjjEavhCzBn+fyqZZRcM5+XlhYxpTxVkK7e1n38Q==",
+        "members": 4575,
+        "package_name": "react-native",
+        "resolved_url": "https://registry.npmjs.org/react-native/-/react-native-0.86.3.tgz",
+        "sha256": "04e0ef4284ef9e2fb94075b0f98c6371d12ea1b31c2e42540a900a1e86ea46f5",
+        "size_bytes": 3927753,
+        "status": "ARCHIVE_ATTESTED_ONLY",
+        "version": "0.86.3"
+      },
+      {
+        "install_name": "@react-native/gradle-plugin",
+        "integrity": "sha512-lxmx0GqLEWRIpZfpYFXlYVIs3ENQwaW6Vmp6oi29l2GoQJ1wZfFZRdMimDWlGEk8LKfHar3QH3iaPMkTcK9lEQ==",
+        "members": 63,
+        "package_name": "@react-native/gradle-plugin",
+        "resolved_url": "https://registry.npmjs.org/@react-native/gradle-plugin/-/gradle-plugin-0.86.3.tgz",
+        "sha256": "9f1222bbd89bbb1f87e651289f10de60e59e78e03d45fcdc27435450d32a6817",
+        "size_bytes": 88183,
+        "status": "ARCHIVE_ATTESTED_ONLY",
+        "version": "0.86.3"
+      }
+    ],
+    "reviewedManifestEmitted": false,
+    "selectionStatus": "SELECTION_UNVERIFIED",
+    "status": "BLOCKED_RELEASE_SELECTION",
+    "toolchainTrust": "NOT_ATTESTED"
+  },
+  "actualSigning": 0,
+  "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "approvedRoot": "C:\\b\\u03-786c0b3",
+  "buildAllowed": false,
+  "candidateImplementationSha": "1c9ed47d0b8ab0d34562a1c242a12a4bfa677963",
+  "clockElapsedSeconds": 1308.671,
+  "conservativeTotalBudgetSeconds": 2208.671,
+  "copyObservations": [
+    {
+      "copyNlink": 1,
+      "path": "metadata/package-lock.json",
+      "sha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+      "size": 433393,
+      "sourceUnchanged": true
+    },
+    {
+      "copyNlink": 1,
+      "path": "archives/react-native-0.86.3.tgz",
+      "sha256": "04e0ef4284ef9e2fb94075b0f98c6371d12ea1b31c2e42540a900a1e86ea46f5",
+      "size": 3927753,
+      "sourceUnchanged": true
+    },
+    {
+      "copyNlink": 1,
+      "path": "archives/gradle-plugin-0.86.3.tgz",
+      "sha256": "9f1222bbd89bbb1f87e651289f10de60e59e78e03d45fcdc27435450d32a6817",
+      "size": 88183,
+      "sourceUnchanged": true
+    },
+    {
+      "copyNlink": 1,
+      "path": "metadata/firebase-bom-34.7.0.pom",
+      "sha256": "030f2951e64c1b6377a9339b9e1e46659c4bd0dd5d00969577a52efb67c71204",
+      "size": 4883,
+      "sourceUnchanged": true
+    }
+  ],
+  "firstMeasuredClockUtc": "2026-11-07T09:56:45+00:00",
+  "frozenRunnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "holds": [
+    "TASK-026",
+    "TASK-028",
+    "Track B"
+  ],
+  "lifecycleExecuted": 0,
+  "networkAcquisition": {
+    "errorCode": "HTTP_404",
+    "files": [],
+    "paidServicesUsed": false,
+    "requests": 2,
+    "responseBodyBytes": 12843,
+    "status": "PUBLIC_METADATA_ACQUISITION_STOP"
+  },
+  "networkWireBytes": null,
+  "observedAtUtc": "2026-11-07T10:18:33.671282+00:00",
+  "partialInventory": {
+    "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "files": [
+      {
+        "integrity": "PINNED_GIT_BLOB_SHA256",
+        "origin": "git:0e632c59d775e072936044d5dce247ae74fb8cc2:package-lock.json",
+        "path": "metadata/package-lock.json",
+        "sha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+        "size": 433393
+      },
+      {
+        "integrity": "sha512-JR5s3bM9ezud+Mw24GlNXNfthqPIKwrQgPPJcam+L97t2sKjjEavhCzBn+fyqZZRcM5+XlhYxpTxVkK7e1n38Q==",
+        "origin": "https://registry.npmjs.org/react-native/-/react-native-0.86.3.tgz",
+        "path": "archives/react-native-0.86.3.tgz",
+        "sha256": "04e0ef4284ef9e2fb94075b0f98c6371d12ea1b31c2e42540a900a1e86ea46f5",
+        "size": 3927753
+      },
+      {
+        "integrity": "sha512-lxmx0GqLEWRIpZfpYFXlYVIs3ENQwaW6Vmp6oi29l2GoQJ1wZfFZRdMimDWlGEk8LKfHar3QH3iaPMkTcK9lEQ==",
+        "origin": "https://registry.npmjs.org/@react-native/gradle-plugin/-/gradle-plugin-0.86.3.tgz",
+        "path": "archives/gradle-plugin-0.86.3.tgz",
+        "sha256": "9f1222bbd89bbb1f87e651289f10de60e59e78e03d45fcdc27435450d32a6817",
+        "size": 88183
+      },
+      {
+        "integrity": "PINNED_PRIOR_OFFICIAL_RECEIPT_SHA256",
+        "origin": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-bom/34.7.0/firebase-bom-34.7.0.pom",
+        "path": "metadata/firebase-bom-34.7.0.pom",
+        "sha256": "030f2951e64c1b6377a9339b9e1e46659c4bd0dd5d00969577a52efb67c71204",
+        "size": 4883
+      }
+    ],
+    "kind": "PARTIAL_ATTESTED_PUBLIC_BYTES_ONLY",
+    "lockSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+    "platform": "windows-x64",
+    "runnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "schemaVersion": 1
+  },
+  "planning": {
+    "cumulativeReceiveLimitBytes": 2147483648,
+    "cumulativeStageLimitBytes": 10737418240,
+    "deadlineUtc": "2026-11-07T11:11:45Z",
+    "earlyAuditAllowanceMinutes": 15,
+    "freeBytesBefore": 49603903488,
+    "fullToolAcquisitionEstimate": "UNKNOWN_STOP_BULK_ACQUISITION",
+    "initialPayloadBytes": 4454212,
+    "metadataMaxResponseBytes": 405504,
+    "observedAtUtc": "2026-11-07T10:04:19.522788+00:00",
+    "paidServices": 0,
+    "rootAlias": "APPROVED_SHORT_ROOT",
+    "schemaVersion": 1,
+    "stageEstimateUpperBytes": 16777216
+  },
+  "reviewedManifestEmitted": false,
+  "rootReceipts": {
+    "candidate-inspection-final.json": {
+      "bytes": 12067,
+      "sha256": "7967796e6a7e412907ae5a9f526f799c187849f64baf5613b0f3b0761a39cfdc"
+    },
+    "copy-observations.json": {
+      "bytes": 852,
+      "sha256": "f30321c98c130c76434236a93ee30c09a009a72f64686a700eeb1d9046db77ba"
+    },
+    "metadata-acquisition.json": {
+      "bytes": 175,
+      "sha256": "9c1f4e3c89e73dd945bef942448711ea5ef34bcf0695c4536d2c4c9a5c608353"
+    },
+    "partial-inventory.json": {
+      "bytes": 1714,
+      "sha256": "5482bb07eaa2ea40c32f94a3b5a17fd98fa5b56b7a05dafad8245aa75d0d86cd"
+    },
+    "preflight.json": {
+      "bytes": 529,
+      "sha256": "ca537519cb8545afadc8a7a1472cd1e085ddb2dc81743bde61589ec7472e6ad4"
+    },
+    "trusted-input-pins.json": {
+      "bytes": 1319,
+      "sha256": "d6f53367979106a13d00a81f59aca5e4d48a2a8389b2e092049529f79fba6925"
+    }
+  },
+  "schemaVersion": 1,
+  "status": "BLOCKED_RELEASE_SELECTION",
+  "storage": {
+    "approvedRoot": {
+      "files": 13,
+      "linksSkipped": 0,
+      "logicalBytes": 4494839
+    },
+    "code": {
+      "files": 6,
+      "linksSkipped": 0,
+      "logicalBytes": 18618
+    },
+    "deletions": 0,
+    "syntheticFixtures": {
+      "files": 112,
+      "linksSkipped": 4,
+      "logicalBytes": 33244
+    },
+    "tests": {
+      "files": 1,
+      "linksSkipped": 0,
+      "logicalBytes": 11517
+    },
+    "volumeDeltaAttribution": "NOT_ATTRIBUTED_OTHER_HOST_ACTIVITY_POSSIBLE",
+    "volumeFreeAfterBytes": 50519224320
+  },
+  "task": "RELEASE-004-LOCAL-AAB88-UNBLOCK-03",
+  "validation": {
+    "existingPublicPassed": 64,
+    "existingPublicTests": 64,
+    "failures": 0,
+    "newPassed": 27,
+    "newTests": 27,
+    "pythonASTFiles": 6,
+    "skipped": 0,
+    "workspace": "PASS"
+  }
+}
