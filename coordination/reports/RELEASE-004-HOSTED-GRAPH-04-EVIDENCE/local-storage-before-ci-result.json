@@ -1,0 +1,40 @@
+{
+  "existingCacheScans": 0,
+  "logicalBytesNotPhysicalDiskAllocation": true,
+  "observedAtUtc": "2026-11-07T05:17:46.304651+00:00",
+  "preExistingDataDeleted": 0,
+  "previousComparableMeasurement": null,
+  "schemaVersion": 1,
+  "scopeIncludesOnlyTaskGeneratedAreas": true,
+  "scopes": [
+    {
+      "action": "PRESERVE",
+      "files": 10,
+      "grade": "C",
+      "linksSkipped": 0,
+      "logicalBytes": 318771,
+      "reason": "HG04 code, reproducibility and execution evidence",
+      "scope": "scripts/hosted_graph04"
+    },
+    {
+      "action": "PRESERVE",
+      "files": 5,
+      "grade": "C",
+      "linksSkipped": 0,
+      "logicalBytes": 49902,
+      "reason": "HG04 code, reproducibility and execution evidence",
+      "scope": "tests/hosted_graph04"
+    },
+    {
+      "action": "PRESERVE",
+      "files": 375,
+      "grade": "C",
+      "linksSkipped": 0,
+      "logicalBytes": 9105870,
+      "reason": "HG04 code, reproducibility and execution evidence",
+      "scope": "artifacts/release004-hosted-graph04-20261107"
+    }
+  ],
+  "storageCleanupExecuted": false,
+  "volumeFreedBytes": null
+}

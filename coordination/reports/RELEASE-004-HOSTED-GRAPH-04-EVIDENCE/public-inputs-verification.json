@@ -1,0 +1,33 @@
+{
+  "actualGradleInvocations": 0,
+  "allBlobHashesAndModesChecked": true,
+  "archiveBytes": 2390414,
+  "archiveMembers": 362,
+  "archiveSha256": "615e48847f9edc97a395edf9d0742e9bc819bc30885ae26f0e5a0ca03da6e473",
+  "controls": 16,
+  "frozenSourceCheckoutsModified": 0,
+  "guardDeltas": [
+    {
+      "afterSha256": "5ce56f5e035050f937318a401ab3489cee86789b2d6bbafc0c443872a02a53ef",
+      "beforeSha256": "48d598b2fd2ff5489a56694c4b560d7691552022095e993bcfb46013696f3ac2",
+      "path": "android/app/internal-play-canary.gradle"
+    },
+    {
+      "afterSha256": "b0ed6ea44ed1a0bffc81f8eac5580cc6195bd1eaf74f671ec58e9967d13e045e",
+      "beforeSha256": "8197a934ea0dd781367801873495def9227e8a105a265a31b3d6a8dafd2a0016",
+      "path": "android/app/transfer-workspace.gradle"
+    }
+  ],
+  "localPreparation": "INDEPENDENT_GIT_BLOB_REPACK_AND_BOOTSTRAP_VALIDATION",
+  "logicalMemberBytes": 4196248,
+  "manifestSha256": "f49712c4b4d8ab9e371f17c2891bc84c44e79ddafea9f47857273010b7fbc3b7",
+  "pastEvidenceModified": 0,
+  "powershellBlocks": 11,
+  "protectedInputsTransferred": 0,
+  "pythonAstFiles": 12,
+  "schemaVersion": 1,
+  "sourceBytes": 3950559,
+  "sourceFiles": 344,
+  "toolkitSha256": "a6bba39cf274ebe97ef9669acb670cbc9894ae0e019f8a88ae33a6b3c4a335a8",
+  "workflowSha256": "b001cbae932975e54455d26716c667fbaec9a2600fa22420878cf75822f676d5"
+}

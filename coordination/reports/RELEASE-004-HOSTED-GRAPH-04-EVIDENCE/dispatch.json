@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-HOSTED-GRAPH-04",
+  "dispatchCount": 1,
+  "authorizationConsumed": true,
+  "observedAtUtc": "2026-11-07T05:10:25.840726+00:00",
+  "workflowSha": "5a714c4d089bb433fbe491de50556e6772c94c5c",
+  "manifestSha256": "f49712c4b4d8ab9e371f17c2891bc84c44e79ddafea9f47857273010b7fbc3b7",
+  "uiObservation": "RUNNING_WORKFLOW_REQUEST",
+  "retries": 0,
+  "GradleCountNotYetObserved": true,
+  "AABBuildSignCount": 0
+}

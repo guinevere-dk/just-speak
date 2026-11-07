@@ -1,0 +1,50 @@
+{
+  "comparedWith": "local-storage-before-ci-result.json",
+  "deletedBytes": 0,
+  "existingCacheScans": 0,
+  "logicalBytesNotPhysicalDiskAllocation": true,
+  "observedAtUtc": "2026-11-07T05:31:28.075095+00:00",
+  "preExistingDataDeleted": 0,
+  "schemaVersion": 1,
+  "scopeIncludesOnlyTaskGeneratedAreas": true,
+  "scopes": [
+    {
+      "action": "PRESERVE",
+      "deltaFiles": 0,
+      "deltaLogicalBytes": 0,
+      "files": 10,
+      "grade": "C",
+      "linksSkipped": 0,
+      "logicalBytes": 318771,
+      "reason": "Code, tests, public inputs and retained execution evidence; no cleanup authorized",
+      "scope": "scripts/hosted_graph04",
+      "workspaceContained": true
+    },
+    {
+      "action": "PRESERVE",
+      "deltaFiles": 0,
+      "deltaLogicalBytes": 0,
+      "files": 5,
+      "grade": "C",
+      "linksSkipped": 0,
+      "logicalBytes": 49902,
+      "reason": "Code, tests, public inputs and retained execution evidence; no cleanup authorized",
+      "scope": "tests/hosted_graph04",
+      "workspaceContained": true
+    },
+    {
+      "action": "PRESERVE",
+      "deltaFiles": 2,
+      "deltaLogicalBytes": 160095,
+      "files": 377,
+      "grade": "C",
+      "linksSkipped": 0,
+      "logicalBytes": 9265965,
+      "reason": "Code, tests, public inputs and retained execution evidence; no cleanup authorized",
+      "scope": "artifacts/release004-hosted-graph04-20261107",
+      "workspaceContained": true
+    }
+  ],
+  "storageCleanupExecuted": false,
+  "volumeFreeChangeBytes": null
+}

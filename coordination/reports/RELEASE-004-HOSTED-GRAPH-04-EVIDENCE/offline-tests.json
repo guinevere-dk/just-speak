@@ -1,0 +1,47 @@
+{
+  "errors": 0,
+  "failures": 0,
+  "passed": 264,
+  "powershellParser": "PASS",
+  "powershellParserBlocks": 11,
+  "realCIorGradleInvocationsInTests": 0,
+  "schemaVersion": 1,
+  "skipped": 1,
+  "suites": [
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": [
+        {
+          "reason": "Platform does not grant creation of hard links",
+          "test": "test_cache_observations.CacheObservations.test_real_hardlink_is_rejected_without_read"
+        }
+      ],
+      "suite": "tests/hosted_graph02",
+      "testsRun": 125
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": [],
+      "suite": "tests/hosted_graph",
+      "testsRun": 10
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": [],
+      "suite": "tests/public_closure",
+      "testsRun": 64
+    },
+    {
+      "errors": 0,
+      "failures": 0,
+      "skipped": [],
+      "suite": "tests/hosted_graph04",
+      "testsRun": 66
+    }
+  ],
+  "total": 265,
+  "workspaceCheck": "PASS"
+}

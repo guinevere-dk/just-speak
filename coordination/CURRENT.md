@@ -2,30 +2,39 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-04 / READY** — 새 공개 Windows CI1회(30분 합산 한도) 명시 승인, 실행 전 관문 필수 |
-| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-04](tasks/RELEASE-004-HOSTED-GRAPH-04.md). HG03 반영 새 toolkit/workflow 해시 고정 후 사전관문 통과 시 CI 최대1회 |
+| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-04 / REVIEW — PARTIAL** |
+| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-04](tasks/RELEASE-004-HOSTED-GRAPH-04.md). 승인된 공개 Windows CI1회 수행 후 중단 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra |
-| 기준 협업 SHA | READY 기준 `d4e76a3feab65a64e86fe2cc0025c7114f8bbfe5` (HG03 ChatGPT PASS), 일반 ff-only 동기화 |
-| **최우선 차단** | **RELEASE_GRAPH_NOT_CAPTURED_BEFORE_DEADLINE**. 진단 task 전 driver 공통720초 기한 종료; 정확한 원인 미확정 |
-| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ dcd273cc42bf644da7ffd82d929f956d614e094b` (HG03). 기준 HG02 구현6600068에서 필요한 진단 코드/회귀만 이관 |
-| workflow / 실행 SHA | HG04 신규 workflow 미등록·미실행. 과거 HG02 등록 `6aa9062745c0c666757e693a6511bac5c8b27ca8` 보존 |
-| 실제 CI | HG04 수동 실행 0/1(신규 승인, 미소진). 과거 [HG02 run42328070405](https://github.com/guinevere-dk/just-speak/actions/runs/42328070405) Failure 보존 |
-| 실행 횟수 | **HG04 CI0/1 승인 미소진, Gradle0/1; APK·AAB·sign·install0**. HG02 CI1/Gradle1/probe0·승인1/1 소진 유지 |
-| 실제 graph | 미확보. component/edge/variant/constraint/unresolved 수 UNKNOWN; 실제 graph 검사기 NOT_RUN |
-| 확보 자료 | 최초 관측137좌표·201artifact(SHA256관측179/PGP키ID관측22). 공식checksum 별도조회3중1일치·2불가. 전체 신뢰 검증 아님 |
-| 실제 오류 증거 | EXECUTION_DEADLINE, NODE_AUTOLINKING_FAILED 분류 신호, COLLECTION_REJECTED. 특정 module·시간소진 근본원인·cache 수집 대상 미확정 |
-| 입력 보존 | 공개source344개 모든 단계 예상hash일치; 진단사본 두 guard만 패치, 원본은 불변 |
-| 검증 | **199실행 /198 PASS /실패0 /skip1**(실제hardlink 생성 권한 제한; 모의검증PASS). 기존121유지+신규78. Python AST15·canonical workspace:check PASS |
-| 비용 / 저장 | HG04 CI 아직0. 현재 GitHub 무료잔여/초과과금 차단은 dispatch 직전 읽기 전용 재검증 필수. 아래 HG02 비용은 과거 관측 |
+| 동기화 기준 SHA | HG04 READY `95f8b7d035b354ee958a43bb0dbc33a3681ca01e`, 깨끗한 상태에서 ff-only 동기화 |
+| **최우선 차단** | **GRADLE_EXIT_1_BEFORE_PROBE / ROOT_CAUSE_UNKNOWN**. 이번은 timeout이 아닌 exit1, 특정 원인 미확정 |
+| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ 94e26d74feed564af4deb63dc3bfb15c4f6c3eff` |
+| workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
+| 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
+| 실행 횟수 | **HG04 CI1/1 소진, Gradle1, probe0, 재시도0**. 과거 HG02 CI1/1 소진 유지 |
+| 실제 graph | NOT_CAPTURED. component/edge/variant/constraint/unresolved 수 UNKNOWN; 실제 graph 검사기 NOT_RUN_NO_GRAPH |
+| 확보 자료 | metadata133좌표·209artifact(SHA256관측187/PGP키ID22). cache321좌표·998파일/312,464,458bytes |
+| 수집 한계 | cache PARTIAL / 거부64건 CACHE_HASH_DIRECTORY. 최초 관측 UNVERIFIED; 전체 provenance·closure 미검증 |
+| 실제 오류 증거 | PROCESS_FINISHED exit1, 직접 자식 종료·reader 종료 확인. errorKinds/moduleIds 비어 있음. NODE_AUTOLINKING_FAILED는 추정 신호 |
+| 입력 보존 | 공개source344개 npm 전/Gradle 전/수집 후 예상hash일치. 진단 사본 두 guard 외 원본 불변 |
+| 검증 | **265실행 /264 PASS /실패0 /오류0 /SKIP1**(실제hardlink 권한 제한). Python AST12·PowerShell11블록·canonical workspace:check PASS |
+| 비용 / 저장 | 실행 후 billable **$0**, 포함compute $0.31/$12, 예산$0 Usage blocked. CI work1,995,718,320bytes; network UNKNOWN |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
-| AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB/서명/설치0 |
+| AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB·서명·설치0 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
-| 보호 / HOLD | 기존 cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | HG04 새 공개 bundle/manifest/수동 Windows CI 사전관문 → **새 CI 최대1회 승인(합산 실행30분)**. 재시도 불허; 기존 HG02 1/1 소진 유지 |
-| 결과보고서 | [RELEASE-004-HOSTED-GRAPH-03-RESULT](reports/RELEASE-004-HOSTED-GRAPH-03-RESULT.md) / [테스트 집계](reports/RELEASE-004-HOSTED-GRAPH-03-TESTS.json). HG02 결과·증거 불변 |
-| ChatGPT 검토 | **HG03 PASS (오프라인 전용)** [검토](reports/RELEASE-004-HOSTED-GRAPH-03-CHATGPT-REVIEW.md) / **HG04 READY (사용자 새 CI1회 승인)**. 실제 graph/출시 NO-GO 유지 |
+| 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
+| 최소 후속 제안 | 최초 실패 구간의 공개 고정 필드 분류·합성 부정 테스트 보강. 실제 재관측은 별도 새 CI 승인 필요; 자동 착수/재실행 금지 |
+| 결과보고서 | [HG04 RESULT](reports/RELEASE-004-HOSTED-GRAPH-04-RESULT.md) / [실제 증거 요약](reports/RELEASE-004-HOSTED-GRAPH-04-EVIDENCE/summary.json) / [테스트](reports/RELEASE-004-HOSTED-GRAPH-04-EVIDENCE/offline-tests.json) |
+| ChatGPT 검토 | **대기**. Codex는 REVIEW까지만 제출. 과거 HG03 PASS는 오프라인 관측기 범위 |
+
+## 2026-11-07 HG04 실제 실행 — REVIEW / PARTIAL
+
+HG03 관측기가 실제 포함된 HG04 toolkit·manifest·두 VM workflow와 최종 공개 JSON 검증기를 구현했다. 신규66회귀를 포함해264PASS/1SKIP, 입력·비밀·시간·one-shot·비용 gate를 통과한 뒤 수동1회를 실행했다. 실행 VM에는 원본 전체 checkout이나 사용자 보호 입력을 전달하지 않았다. hosted 네트워크/전체 파일 접근·수신/저장 hard cap·detached 자손 완전통제를 증명했다고 주장하지 않는다.
+
+이번 Gradle은624,016ms 뒤 exit1로 종료했다. 진단 task-entry와 실제graph는 없고, 오류 문법 UNKNOWN/추정NODE_AUTOLINKING_FAILED만 관측돼 특정 모듈 누락이나 원인을 확정하지 않는다. metadata209건과 cache998파일을 보존했지만 cache64entry 거부로 PARTIAL이다. 실행 후 billable$0 및 Usage blocked를 확인했다. 기존 timeout과 이번 실제exit1을 구분하며 CI승인1/1을 소진한 채 재시도 없이 중단한다. AAB_READY=false, PRODUCTION_NO_GO, AAB0/1 및 모든 HOLD 유지. 다음 TASK 자동 발행 없음.
+
+## 보존 이력 — HG04 지시 발행 당시 (아래 횟수는 당시 값)
 
 ## 2026-11-07 HG04 ChatGPT 지시 — READY (CI1/1 승인, 아직 미실행)
 

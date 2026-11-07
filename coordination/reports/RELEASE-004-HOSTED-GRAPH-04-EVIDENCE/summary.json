@@ -1,0 +1,256 @@
+{
+  "AABApprovalConsumed": 0,
+  "AABApprovalLimit": 1,
+  "AAB_READY": false,
+  "actionsRuntimeWarning": "Pinned Node20 actions forced by GitHub platform to Node24; application diagnostic node22.23.4 distinct",
+  "allDependencyProvenanceVerified": false,
+  "androidBuilds": 0,
+  "artifact": {
+    "id": 13562625964,
+    "sha256": "0fdfa6c72a04310ade1976a0429a2c4a5a6a079bbb3ca3ea7e06bc890d4a77f5",
+    "sizeBytes": 88627
+  },
+  "artifactStoragePostDisplay": "0 GB / 0.5 GB; rounded and possibly delayed",
+  "billablePostUsd": "0",
+  "billingDeltaNotSettledPerRunInvoice": true,
+  "billingObservedAtUtc": "2026-11-07T05:26:04.919679+00:00",
+  "budgetActionsPost": "0 USD Usage blocked",
+  "budgetPackagesPost": "0 USD Usage blocked",
+  "cacheCoordinates": 321,
+  "cacheObservation": {
+    "AAB_READY": false,
+    "cacheInventoryComplete": false,
+    "cacheRootObserved": true,
+    "errors": [
+      {
+        "count": 64,
+        "errorCode": "CACHE_HASH_DIRECTORY",
+        "stage": "PATH_VALIDATION"
+      }
+    ],
+    "observedBytesRead": 312464458,
+    "partialCollection": true,
+    "processedFileCount": 998,
+    "provenance": "FIRST_OBSERVATION_UNVERIFIED",
+    "publicClosurePass": false,
+    "rejectedEntryCount": 64,
+    "schemaVersion": 1,
+    "status": "PARTIAL",
+    "totalBytes": 312464458,
+    "trusted": false,
+    "visitedEntryCount": 2704
+  },
+  "cacheTypes": {
+    ".asc": 405,
+    ".jar": 229,
+    ".module": 66,
+    ".pom": 298
+  },
+  "collectionObservations": {
+    "phases": {
+      "CACHE_COLLECTION": {
+        "errorCode": null,
+        "status": "PARTIAL"
+      },
+      "ERROR_CLASSIFICATION": {
+        "errorCode": null,
+        "status": "COMPLETE"
+      },
+      "GRAPH_COLLECTION": {
+        "errorCode": null,
+        "status": "NOT_OBSERVED"
+      },
+      "METADATA_COLLECTION": {
+        "errorCode": null,
+        "status": "COMPLETE"
+      },
+      "TASK_ENTRY_COLLECTION": {
+        "errorCode": null,
+        "status": "NOT_OBSERVED"
+      }
+    },
+    "schemaVersion": 1
+  },
+  "combinedJobSeconds": 711,
+  "decision": "PARTIAL",
+  "errorObservations": {
+    "errorKinds": [],
+    "exitCode": 1,
+    "inferredSignals": [
+      "NODE_AUTOLINKING_FAILED"
+    ],
+    "logStatus": "READ",
+    "moduleIds": [],
+    "observationStatus": "UNKNOWN",
+    "phase": "GRADLE_FIRST_OBSERVATION",
+    "processResultValid": true,
+    "processStatus": "PROCESS_FINISHED",
+    "schemaVersion": 1
+  },
+  "evidenceFiles": {
+    "execution-receipt.json": {
+      "bytes": 8454,
+      "sha256": "f64afb9eb2b74deedb604c122b70473f5d1f6f4833ae18f094c565b4f8a10750"
+    },
+    "observed-artifacts.json": {
+      "bytes": 262921,
+      "sha256": "e1f6ab807ea9acab841c710d87fea9d292e4215f9114c6e926c8a4cdf010d529"
+    },
+    "source-integrity.json": {
+      "bytes": 188842,
+      "sha256": "7abdca60fb2bfa296027151a80b1e711c5bc8f8e5f7b8f0b06235cf4d0318401"
+    },
+    "verification-observations.json": {
+      "bytes": 68236,
+      "sha256": "ad62f23cac58a6741becea7c1191f3b456655b3f209df01fc9550da52d3588a6"
+    }
+  },
+  "gradleDeadlineReached": false,
+  "gradleExitCode": 1,
+  "gradleLaunchCount": 1,
+  "gradleProcessStatus": "PROCESS_FINISHED",
+  "gradleProcessTiming": {
+    "clock": "MONOTONIC_MS_FROM_INVOCATION_START",
+    "elapsedMs": 624016,
+    "endedMs": 624016,
+    "scope": "POPEN_RETURN_TO_EXIT_OBSERVATION",
+    "startedMs": 0,
+    "status": "EXIT_OBSERVED"
+  },
+  "graphComponentCount": null,
+  "graphDecision": "NOT_CAPTURED",
+  "graphEdgeCount": null,
+  "holds": [
+    "TASK-026",
+    "TASK-028",
+    "Track B"
+  ],
+  "implementationSha": "94e26d74feed564af4deb63dc3bfb15c4f6c3eff",
+  "includedComputeDeltaUsd": "0.13",
+  "includedComputeLimitUsd": "12",
+  "includedComputePostUsd": "0.31",
+  "includedComputePreUsd": "0.18",
+  "inputArtifact": {
+    "id": 13561159991,
+    "sha256": "e73d5a9cfa1b2e33d48246e01b34a1564151ce6d97a9b6e2afe0b1a5587be8ef",
+    "sizeBytes": 2390562
+  },
+  "installations": 0,
+  "jobDurationSeconds": {
+    "diagnose": 671,
+    "prepare": 40
+  },
+  "networkBytes": null,
+  "newCIDispatches": 1,
+  "newLocalArtifactDownloadsBytes": 2479189,
+  "newOfficialChecksumDownloads": 0,
+  "noFinalPASSDeclared": true,
+  "observedStop": "GRADLE_EXIT_1_BEFORE_PROBE",
+  "priorOfficialChecksumReusedMatches": 1,
+  "productionDecision": "PRODUCTION_NO_GO",
+  "publication": {
+    "acceptedFiles": [
+      "execution-receipt.json",
+      "observed-artifacts.json",
+      "verification-observations.json",
+      "source-integrity.json"
+    ],
+    "missingFiles": [
+      "runtime-graph.json"
+    ],
+    "rejectedFiles": [],
+    "status": "PARTIAL"
+  },
+  "realGraphInspector": "NOT_RUN_NO_GRAPH",
+  "retries": 0,
+  "rootCause": "UNKNOWN",
+  "runAttempt": 1,
+  "runConclusion": "failure",
+  "runDurationSeconds": 717,
+  "runId": 42341571735,
+  "runNumber": 1,
+  "runUrl": "https://github.com/guinevere-dk/just-speak/actions/runs/42341571735",
+  "schemaVersion": 1,
+  "sdkPackagesPresent": {
+    "buildTools36": true,
+    "ndk27_1_12297006": false,
+    "platform36": true
+  },
+  "signingOperations": 0,
+  "stageTimings": {
+    "clock": "MONOTONIC_RELATIVE_MS",
+    "schemaVersion": 1,
+    "scope": "SUPERVISED_STAGE_INTERVALS",
+    "stages": {
+      "CACHE_COLLECTION": {
+        "elapsedMs": 1484,
+        "endedMs": 655296,
+        "startedMs": 653812,
+        "status": "COMPLETED"
+      },
+      "DOWNLOAD_PINNED_GRADLE": {
+        "elapsedMs": 2017,
+        "endedMs": 4437,
+        "startedMs": 2420,
+        "status": "COMPLETED"
+      },
+      "ERROR_CLASSIFICATION": {
+        "elapsedMs": 0,
+        "endedMs": 653812,
+        "startedMs": 653812,
+        "status": "COMPLETED"
+      },
+      "GRADLE_FIRST_OBSERVATION": {
+        "elapsedMs": 624016,
+        "endedMs": 653703,
+        "startedMs": 29687,
+        "status": "FAILED"
+      },
+      "GRAPH_COLLECTION": {
+        "elapsedMs": 0,
+        "endedMs": 653703,
+        "startedMs": 653703,
+        "status": "COMPLETED"
+      },
+      "INSTALL_LOCKED_PUBLIC_NPM": {
+        "elapsedMs": 25077,
+        "endedMs": 29514,
+        "startedMs": 4437,
+        "status": "COMPLETED"
+      },
+      "METADATA_COLLECTION": {
+        "elapsedMs": 109,
+        "endedMs": 653812,
+        "startedMs": 653703,
+        "status": "COMPLETED"
+      },
+      "TASK_ENTRY_COLLECTION": {
+        "elapsedMs": 0,
+        "endedMs": 653703,
+        "startedMs": 653703,
+        "status": "COMPLETED"
+      }
+    }
+  },
+  "task": "RELEASE-004-HOSTED-GRAPH-04",
+  "taskExecutionCount": 0,
+  "unresolvedDependencyCount": null,
+  "verificationArtifacts": 209,
+  "verificationCoordinates": 133,
+  "verificationKinds": {
+    "pgp-key-id-observed": 22,
+    "sha256": 187
+  },
+  "workMeasurements": {
+    "complete": true,
+    "fileCount": 42165,
+    "gradleCacheBytes": 1026360021,
+    "gradleHomeBytes": 1027794642,
+    "gradleZipActualBytes": 137037885,
+    "linksSkipped": 0,
+    "logicalBytes": 1995718320,
+    "networkBytes": null,
+    "npmCacheBytes": 170857573
+  },
+  "workflowSha": "5a714c4d089bb433fbe491de50556e6772c94c5c"
+}

@@ -1,0 +1,301 @@
+{
+  "AAB_READY": false,
+  "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "cacheObservation": {
+    "AAB_READY": false,
+    "cacheInventoryComplete": false,
+    "cacheRootObserved": true,
+    "errors": [
+      {
+        "count": 64,
+        "errorCode": "CACHE_HASH_DIRECTORY",
+        "stage": "PATH_VALIDATION"
+      }
+    ],
+    "observedBytesRead": 312464458,
+    "partialCollection": true,
+    "processedFileCount": 998,
+    "provenance": "FIRST_OBSERVATION_UNVERIFIED",
+    "publicClosurePass": false,
+    "rejectedEntryCount": 64,
+    "schemaVersion": 1,
+    "status": "PARTIAL",
+    "totalBytes": 312464458,
+    "trusted": false,
+    "visitedEntryCount": 2704
+  },
+  "collectionCode": "COLLECTION_INCOMPLETE",
+  "collectionObservations": {
+    "phases": {
+      "CACHE_COLLECTION": {
+        "errorCode": null,
+        "status": "PARTIAL"
+      },
+      "ERROR_CLASSIFICATION": {
+        "errorCode": null,
+        "status": "COMPLETE"
+      },
+      "GRAPH_COLLECTION": {
+        "errorCode": null,
+        "status": "NOT_OBSERVED"
+      },
+      "METADATA_COLLECTION": {
+        "errorCode": null,
+        "status": "COMPLETE"
+      },
+      "TASK_ENTRY_COLLECTION": {
+        "errorCode": null,
+        "status": "NOT_OBSERVED"
+      }
+    },
+    "schemaVersion": 1
+  },
+  "diagnosticSucceeded": false,
+  "driverDeadlineSeconds": 1320,
+  "egressFirewallEnforced": false,
+  "elapsedSeconds": 659.093,
+  "errorObservations": {
+    "errorKinds": [],
+    "exitCode": 1,
+    "inferredSignals": [
+      "NODE_AUTOLINKING_FAILED"
+    ],
+    "logStatus": "READ",
+    "moduleIds": [],
+    "observationStatus": "UNKNOWN",
+    "phase": "GRADLE_FIRST_OBSERVATION",
+    "processResultValid": true,
+    "processStatus": "PROCESS_FINISHED",
+    "schemaVersion": 1
+  },
+  "failureClassifications": [
+    "NODE_AUTOLINKING_FAILED"
+  ],
+  "gradleDistribution": {
+    "sha256": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+    "size": 137037885,
+    "version": "9.3.1"
+  },
+  "gradleInvocationAttemptCount": 1,
+  "gradleLaunchCount": 1,
+  "graphStatus": "NO_GRAPH_OBSERVED",
+  "guardDeltas": [
+    {
+      "afterSha256": "5ce56f5e035050f937318a401ab3489cee86789b2d6bbafc0c443872a02a53ef",
+      "beforeSha256": "48d598b2fd2ff5489a56694c4b560d7691552022095e993bcfb46013696f3ac2",
+      "path": "android/app/internal-play-canary.gradle"
+    },
+    {
+      "afterSha256": "b0ed6ea44ed1a0bffc81f8eac5580cc6195bd1eaf74f671ec58e9967d13e045e",
+      "beforeSha256": "8197a934ea0dd781367801873495def9227e8a105a265a31b3d6a8dafd2a0016",
+      "path": "android/app/transfer-workspace.gradle"
+    }
+  ],
+  "hostedIdentity": {
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_RUN_ID": "42341571735",
+    "GITHUB_RUN_NUMBER": "1",
+    "GITHUB_SHA": "5a714c4d089bb433fbe491de50556e6772c94c5c",
+    "ImageOS": "win22",
+    "ImageVersion": "20261101.353.1",
+    "RUNNER_ARCH": "X64",
+    "RUNNER_OS": "Windows"
+  },
+  "hostedImageImmutable": false,
+  "javaVersion": "17.0.20.1",
+  "lockAfterNpmSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+  "ndkRequiredForGraphProven": false,
+  "networkBytesMeasured": false,
+  "nodeVersion": "22.23.4",
+  "npmVersion": "10.9.9",
+  "observationRevision": "HOSTED_GRAPH_04",
+  "phase": "GRADLE_FIRST_OBSERVATION",
+  "processDeadlineSeconds": 1200,
+  "processes": {
+    "gradle": {
+      "capturedBytes": 8747,
+      "cleanupAttempted": false,
+      "cleanupErrors": [],
+      "code": "PROCESS_FINISHED",
+      "descendantContainmentProven": false,
+      "exitCode": 1,
+      "launched": true,
+      "observedOutputBytes": 8747,
+      "outputReaderClosed": true,
+      "primaryExitObserved": true,
+      "processTiming": {
+        "clock": "MONOTONIC_MS_FROM_INVOCATION_START",
+        "elapsedMs": 624016,
+        "endedMs": 624016,
+        "scope": "POPEN_RETURN_TO_EXIT_OBSERVATION",
+        "startedMs": 0,
+        "status": "EXIT_OBSERVED"
+      }
+    },
+    "java": {
+      "capturedBytes": 196,
+      "cleanupAttempted": false,
+      "cleanupErrors": [],
+      "code": "PROCESS_FINISHED",
+      "descendantContainmentProven": false,
+      "exitCode": 0,
+      "launched": true,
+      "observedOutputBytes": 196,
+      "outputReaderClosed": true,
+      "primaryExitObserved": true,
+      "processTiming": {
+        "clock": "MONOTONIC_MS_FROM_INVOCATION_START",
+        "elapsedMs": 1173,
+        "endedMs": 1187,
+        "scope": "POPEN_RETURN_TO_EXIT_OBSERVATION",
+        "startedMs": 14,
+        "status": "EXIT_OBSERVED"
+      }
+    },
+    "node": {
+      "capturedBytes": 10,
+      "cleanupAttempted": false,
+      "cleanupErrors": [],
+      "code": "PROCESS_FINISHED",
+      "descendantContainmentProven": false,
+      "exitCode": 0,
+      "launched": true,
+      "observedOutputBytes": 10,
+      "outputReaderClosed": true,
+      "primaryExitObserved": true,
+      "processTiming": {
+        "clock": "MONOTONIC_MS_FROM_INVOCATION_START",
+        "elapsedMs": 656,
+        "endedMs": 687,
+        "scope": "POPEN_RETURN_TO_EXIT_OBSERVATION",
+        "startedMs": 31,
+        "status": "EXIT_OBSERVED"
+      }
+    },
+    "npm": {
+      "capturedBytes": 2730,
+      "cleanupAttempted": false,
+      "cleanupErrors": [],
+      "code": "PROCESS_FINISHED",
+      "descendantContainmentProven": false,
+      "exitCode": 0,
+      "launched": true,
+      "observedOutputBytes": 2730,
+      "outputReaderClosed": true,
+      "primaryExitObserved": true,
+      "processTiming": {
+        "clock": "MONOTONIC_MS_FROM_INVOCATION_START",
+        "elapsedMs": 25077,
+        "endedMs": 25077,
+        "scope": "POPEN_RETURN_TO_EXIT_OBSERVATION",
+        "startedMs": 0,
+        "status": "EXIT_OBSERVED"
+      }
+    }
+  },
+  "productionDecision": "PRODUCTION_NO_GO",
+  "provenance": "FIRST_OBSERVATION_UNVERIFIED",
+  "publicClosurePass": false,
+  "runnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "schemaVersion": 1,
+  "sdkAutomaticDownloadEnabled": false,
+  "sdkPackagesPresent": {
+    "buildTools36": true,
+    "ndk27_1_12297006": false,
+    "platform36": true
+  },
+  "sourceIntegrity": {
+    "afterCollection": {
+      "fileCount": 344,
+      "matchesExpectedDiagnostic": true,
+      "matchingFileCount": 344
+    },
+    "beforeGradle": {
+      "fileCount": 344,
+      "matchesExpectedDiagnostic": true,
+      "matchingFileCount": 344
+    },
+    "beforeNpm": {
+      "fileCount": 344,
+      "matchesExpectedDiagnostic": true,
+      "matchingFileCount": 344
+    }
+  },
+  "stageTimings": {
+    "clock": "MONOTONIC_RELATIVE_MS",
+    "schemaVersion": 1,
+    "scope": "SUPERVISED_STAGE_INTERVALS",
+    "stages": {
+      "CACHE_COLLECTION": {
+        "elapsedMs": 1484,
+        "endedMs": 655296,
+        "startedMs": 653812,
+        "status": "COMPLETED"
+      },
+      "DOWNLOAD_PINNED_GRADLE": {
+        "elapsedMs": 2017,
+        "endedMs": 4437,
+        "startedMs": 2420,
+        "status": "COMPLETED"
+      },
+      "ERROR_CLASSIFICATION": {
+        "elapsedMs": 0,
+        "endedMs": 653812,
+        "startedMs": 653812,
+        "status": "COMPLETED"
+      },
+      "GRADLE_FIRST_OBSERVATION": {
+        "elapsedMs": 624016,
+        "endedMs": 653703,
+        "startedMs": 29687,
+        "status": "FAILED"
+      },
+      "GRAPH_COLLECTION": {
+        "elapsedMs": 0,
+        "endedMs": 653703,
+        "startedMs": 653703,
+        "status": "COMPLETED"
+      },
+      "INSTALL_LOCKED_PUBLIC_NPM": {
+        "elapsedMs": 25077,
+        "endedMs": 29514,
+        "startedMs": 4437,
+        "status": "COMPLETED"
+      },
+      "METADATA_COLLECTION": {
+        "elapsedMs": 109,
+        "endedMs": 653812,
+        "startedMs": 653703,
+        "status": "COMPLETED"
+      },
+      "TASK_ENTRY_COLLECTION": {
+        "elapsedMs": 0,
+        "endedMs": 653703,
+        "startedMs": 653703,
+        "status": "COMPLETED"
+      }
+    }
+  },
+  "status": "GRADLE_FAILED",
+  "task": "RELEASE-004-HOSTED-GRAPH-04",
+  "taskExecutionCount": 0,
+  "timingValid": true,
+  "trusted": false,
+  "verificationMetadata": {
+    "provenance": "FIRST_OBSERVATION_UNVERIFIED",
+    "sha256": "c1a416bc62003a259f25271fea74f45293bb70a02ec77300eca88108d674f600",
+    "size": 70004,
+    "trusted": false
+  },
+  "workMeasurements": {
+    "complete": true,
+    "fileCount": 42165,
+    "gradleCacheBytes": 1026360021,
+    "gradleHomeBytes": 1027794642,
+    "gradleZipActualBytes": 137037885,
+    "linksSkipped": 0,
+    "logicalBytes": 1995718320,
+    "networkBytes": null,
+    "npmCacheBytes": 170857573
+  }
+}

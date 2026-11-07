@@ -1,0 +1,13 @@
+{
+  "artifactBytes": 2390562,
+  "artifactId": 13561159991,
+  "artifactName": "hosted-graph-04-public-inputs",
+  "artifactSha256": "e73d5a9cfa1b2e33d48246e01b34a1564151ce6d97a9b6e2afe0b1a5587be8ef",
+  "bundleBytes": 2390414,
+  "bundleSha256": "615e48847f9edc97a395edf9d0742e9bc819bc30885ae26f0e5a0ca03da6e473",
+  "matchesLocalVerifiedBundle": true,
+  "protectedInputsTransferred": 0,
+  "runId": 42341571735,
+  "schemaVersion": 1,
+  "sourceFiles": 344
+}
