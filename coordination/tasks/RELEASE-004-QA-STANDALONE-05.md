@@ -1,12 +1,16 @@
 # RELEASE-004-QA-STANDALONE-05 — 독립 실행 QA APK 1회
 
-- 상태: **REWORK / STATIC_GUARD_FIX_ONLY — QA Gradle 1/1 소진, 추가 실행 금지**
+- 상태: **BLOCKED / SUPERSEDED_BY_RELEASE-004-QA-AUTONOMOUS-06 — 이전 QA Gradle 1/1 소진, 이 문서 재실행 금지**
 - 작성: ChatGPT / 2026-11-07 KST
 - 권장 모델: **GPT-6.1 Sol / High**
 - 브랜치: `codex/isolated-learning-transfer`
 - 원본 불변: 앱88 `0e632c59d775e072936044d5dce247ae74fb8cc2`, frozen signing runner `b48b187cc959e177dea71d8363c3daacdee7bfad`, 서버 `8d31ca303c7ab3cc40b910c667c013d537d5f9bf`.
 
-## 2026-11-07 ChatGPT REVIEW → REWORK (현재 유효한 작업)
+## 2026-11-07 ChatGPT 이관 — QA-AUTONOMOUS-06 우선
+
+사용자가 상위 모델 자율 복구와 **신규 QA 전용 Gradle 최대 3회**를 승인함에 따라, **실행 전이던 이 문서의 정적 REWORK를 비활성화**한다. 후속 실행은 [RELEASE-004-QA-AUTONOMOUS-06](RELEASE-004-QA-AUTONOMOUS-06.md) **단일 READY**만 따른다. 이 문서의 이전 QA Gradle **1/1 소진 이력과 실패 staging `C:/b/q05-cc494fc`, 키·로그·영수증은 반드시 보존**한다. 이전 QA1/1을 새 QA0/3으로 초기화한 것이 아니다. 기존 graph0/1·signed AAB0/1·AAB_READY=false와 HOLD도 유지한다.
+
+## 2026-11-07 ChatGPT REVIEW → REWORK (보존 이력 / 비활성)
 
 **이 절이 이전 READY 실행·빌드 절차에 우선한다.** Codex가 한 번 승인받았던 QA Gradle 호출은 exit1로 **1/1 사용 완료**. 기존 READY에 기재된 빌드·stage 준비·임시 키 생성 권한은 더 이상 사용하지 않는다. [RESULT](../reports/RELEASE-004-QA-STANDALONE-05-RESULT.md)의 최초 오류 `Project with path ':app' could not be found in project ':expo-gradle-plugin'`는 신규 `qa-guard.init.gradle` 3행에서 `:app`을 root identity 검사 전에 무조건 조회한 범위 오류다.
 

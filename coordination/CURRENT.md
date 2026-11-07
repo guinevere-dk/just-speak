@@ -2,30 +2,36 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-QA-STANDALONE-05 / REWORK — STATIC_GUARD_FIX_ONLY / NO_GRADLE** |
-| 지시서 | [QA-STANDALONE-05 REWORK](tasks/RELEASE-004-QA-STANDALONE-05.md) — 신규 guard included-build 결함만 정적 수정. 이전 QA Gradle 1/1 소진, 신규 빌드 권한 없음 |
-| 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 | READY `cc494fc23b6499862c78b52f336e2a9afef6fc44` → REVIEW `d66d7a692b39bdaf4afbb69d712c8e99360fac3e`. 이 ChatGPT REWORK부터 clean/ff-only 동기화 |
-| 구현 브랜치 / SHA | `codex/isolated-learning-transfer` / `1e1da7f2e68f07b7462030c11e7095816e620006` |
-| **실행 결과** | **REWORK 원인: QA_GUARD_INCLUDED_BUILD_SCOPE**, APK 미생성. 정확한 staging Android root 조회 전 `:app` 무조건 조회로 Expo included build에서 실패; source-only 수정 필요 |
-| 실제 실행 | QA Gradle **1/1 사용**, exit1, 79.065초; 재시도0·CI0·기기/ADB/설치0 |
-| 프로세스 종료 | Windows Job 정리 확인, 남은 자손 **0** |
-| 실제 산출물 검증 | NOT_RUN_NO_APK. QA package/version/cert/JS-Hermes/ARM64 실제 검증 불가; 기대값과 분리 |
-| 공개 staging | frozen source464파일 + public Node28,968파일/489,671,210bytes, source와 명시4개 QA patch hash 전후 일치 |
-| 사전검사 | workspace:check PASS, static 경계5 PASS, PS parse PASS, Node/Java/CMake version probe exit0; included-build lifecycle 시험 누락으로 결함을 놓침 |
-| 비용 / 저장 | 새 root32,781파일/990,827,346bytes. 호스트 전체 수신 delta507,288,649bytes(Gradle 전용 다운로드 양 미확정). 유료 활성화0·삭제0, 실패 공간/QA key/로그 보존 |
-| 보안 한계 | 공유 Windows host. OS guest·FS/egress 차단·hard quota 아님; 공개 플러그인의 사용자 권한 접근 잔여 위험은 기존 승인 범위 |
-| 최소 후속 | **REWORK (비Gradle)**: init guard에 정확한 Android root identity 선행 검사, 포함 빌드 callback 우회, primary root fail-closed, runner accept-marker, Expo/RN/missing-app/mixed-task 회귀. **빌드 재실행 신규 승인 필요** |
+| **현재 작업 / 상태** | **RELEASE-004-QA-AUTONOMOUS-06 / READY — 자율 QA APK 복구, 신규 Gradle 최대 3회** |
+| 지시서 | [QA-AUTONOMOUS-06 READY](tasks/RELEASE-004-QA-AUTONOMOUS-06.md) — Codex가 QA-only 원인 분석·설계·수정·검증·재시도 선택. [QA-STANDALONE-05](tasks/RELEASE-004-QA-STANDALONE-05.md) REWORK는 비활성/보존 이력 |
+| 권장 모델 / 추론 | **GPT-6 Astra / XHigh** (선택 불가 시 임의 하향 금지, 보고) |
+| 동기화 기준 | ChatGPT QA-AUTONOMOUS-06 READY 커밋을 remote에서 확인한 후 clean/ff-only. 과거 REVIEW `d66d7a692b39bdaf4afbb69d712c8e99360fac3e`와 REWORK `412ea06b8e4ce3ad8db3e9ee05d25fa929b08f3a` 보존 |
+| 구현 브랜치 / SHA | `codex/isolated-learning-transfer` / 기존 QA05 구현 `1e1da7f2e68f07b7462030c11e7095816e620006`, 신규 QA06 구현 **미착수** |
+| **실행 결과** | **새 QA-AUTONOMOUS-06 미실행.** 이전 QA05 실패 원인 QA_GUARD_INCLUDED_BUILD_SCOPE, APK 미생성; 원인 수정을 새 QA-only 자율 작업에 포함 |
+| 실제 실행 | 기존 QA05 Gradle **1/1 소진** (exit1, 79.065초). 이번 새 QA06 **0/3 미사용**, 설정 실패 포함 매 Gradle 호출 1회 계산. CI·기기·ADB·설치 0 |
+| 프로세스 종료 | 기존 QA05 Windows Job 종료 후 자손0 확인. 신규 실행 전 |
+| 실제 산출물 검증 | **QA_APK_READY=false / NOT_RUN_NO_APK**. QA package/version/cert/JS-Hermes/ARM64는 생성 후 산출물에서 검증할 예정 |
+| 공개 staging | 기존 QA05 실패 staging `C:/b/q05-cc494fc` 및 키/로그/영수증 보호. QA06은 새 고유 staging만 사용, 아직 생성 안 함 |
+| 사전검사 | 기존 QA05 static5 PASS였으나 included-build lifecycle 오류를 놓침. 새 QA06은 root/Expo/RN/혼합 task 회귀 보강 후 실제 빌드에서 확인 |
+| 비용 / 저장 | 기존 QA05 stage32,781파일/990,827,346bytes 및 호스트 수신 delta507,288,649bytes 이력 보존. 새 QA06은 누적 시간60분/수신2GiB 목표/새 staging10GiB 목표, 유료 비용0 |
+| 보안 한계 | 공유 Windows host, OS guest·FS/egress 차단·hard quota 아님. 플러그인의 호스트 접근 잔여 위험 인지한 **QA Debug 전용** 사용자 승인; 개인파일/키·운영 데이터 접근 금지 |
+| 최소 후속 | **Codex: QA-AUTONOMOUS-06 단일 READY 실행**. 자율 QA-only guard/runner 수정·정적 시험·신규 Gradle 최대3회로 독립 JS/Hermes ARM64 QA Debug APK 확보 시도, REVIEW 보고 후 정지 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | 기존 승인 보존 | SELECTION-04 release graph **0/1**, signed Play AAB build+sign **0/1** 미소진 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키/Firebase·DB·기기·Play·Render 변경 대상 아님. **Track B / TASK-026 / TASK-028 HOLD** |
-| 결과보고서 | [QA-STANDALONE-05 RESULT](reports/RELEASE-004-QA-STANDALONE-05-RESULT.md) · [ChatGPT REWORK 검토](reports/RELEASE-004-QA-STANDALONE-05-CHATGPT-REVIEW.md) |
-| ChatGPT 검토 | **REWORK / STATIC_FIX_ONLY**. 구현 `1e1da7f2e68f07b7462030c11e7095816e620006`: init guard root scope 오류, static5 PASS가 included-build lifecycle 놓침. Gradle 추가0; 다음 빌드 별도 owner GO 필요 |
+| 결과보고서 | 이전 [QA-STANDALONE-05 RESULT](reports/RELEASE-004-QA-STANDALONE-05-RESULT.md) · [ChatGPT REVIEW](reports/RELEASE-004-QA-STANDALONE-05-CHATGPT-REVIEW.md). 신규 QA06 결과 **미제출** |
+| ChatGPT 검토 | **QA05 REWORK 비활성화 → QA06 READY 승인.** 새 QA Gradle 0/3, 기존 QA05 1/1·release graph0/1·signed AAB0/1은 각각 독립 예산. AAB_READY=false, PRODUCTION_NO_GO |
 
-## 2026-11-07 ChatGPT QA-STANDALONE-05 검토 / REWORK (현재 활성)
+## 2026-11-07 사용자 승인 — QA-AUTONOMOUS-06 단일 READY
+
+사용자는 기존 QA-STANDALONE-05의 새 guard 오류로 실패한 뒤, **GPT-6 Astra / XHigh**에게 QA APK 복구 방법을 자율적으로 찾게 하는 방식과 **신규 QA 전용 Gradle 최대 3회**를 승인했다. [QA-AUTONOMOUS-06](tasks/RELEASE-004-QA-AUTONOMOUS-06.md)만 다음 실행 대상이다. QA05의 아직 수행되지 않은 비Gradle REWORK는 이관·비활성화했으며, 실패1/1 기록/공간/임시키/증거는 보존한다. QA06 신규 Gradle **0/3**, staging·소스 패치·APK **아직 없음**.
+
+원본 앱88·frozen signing runner·서버 후보, 기존 서명/Play·운영/DB·기기·녹음·캐시·HOLD 불변. 공유 Windows 호스트가 guest 격리나 hard quota를 제공하지 않는 잔여 위험을 인정한 **독립 QA Debug 작업**만 허용한다. 그래프 전용 승인0/1 및 정식 AAB build+sign0/1을 이 작업으로 소비하지 않는다. **AAB_READY=false / PRODUCTION_NO_GO** 유지. Gradle 실패를 포함 호출당 1회로 계산하고 3회 이후 재시도 승인 없이 금지한다. 성공하면 APK package/version/JS-Hermes/ABI/임시키 서명을 증명해 REVIEW로 보고하고 자동 출시·기기 설치 없이 종료한다.
+
+## 2026-11-07 ChatGPT QA-STANDALONE-05 검토 / REWORK (보존 이력 / 비활성)
 
 [ChatGPT 검토](reports/RELEASE-004-QA-STANDALONE-05-CHATGPT-REVIEW.md): 구현 `1e1da7f2e68f07b7462030c11e7095816e620006`의 **신규 QA guard에서 주 앱 Android root 여부 확인 전에 `:app`을 조회**해 Expo included build (`:expo-gradle-plugin`)에서 fail했다. 실패 원인이 일치하고 재시도하지 않은 사실은 인정하되, 앱 APK/JS/Hermes/native/서명 검증은 불가하므로 결과는 **REWORK / BLOCKED_QA_GUARD_INCLUDED_BUILD_SCOPE**다. 기존 QA Gradle1/1 사용 완료, 새 QA 빌드는 별도 사용자 명시 승인 필수.
 
