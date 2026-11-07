@@ -2,12 +2,12 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-PATH-01 / READY — LOCAL_RUNNER_CANDIDATE** |
-| 최신 지시 | [LOCAL-AAB88-PATH-01](tasks/RELEASE-004-LOCAL-AAB88-PATH-01.md) — TASK-018 실제 Debug 성공 경로를 활용해 QA용 release 실행 후보를 구현·fixture 검증. 실제 서명 빌드 미승인/미실행 |
+| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-PATH-01 / REVIEW — CANDIDATE_FIXTURE_VERIFIED / REAL_BUILD_BLOCKED** |
+| 최신 지시 | [LOCAL-AAB88-PATH-01](tasks/RELEASE-004-LOCAL-AAB88-PATH-01.md). 실제 합성 물리복사·child stub·사후 검증 후보 구현 완료, 검토 대기 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | HG06 제출 원격 HEAD `cd8dea821ff7c796c43c07eea335d183fa67d0bc` + 이 READY 문서 커밋을 ff-only 동기화 |
-| **최우선 차단** | **NO_GO_SIGNING_WRAPPER + RELEASE_GRAPH/WRITE_ISOLATION_UNVERIFIED**. 실제 HG04 Gradle exit1 원인도 미확정 |
-| 구현 브랜치 / SHA | `codex/isolated-learning-transfer` — 신규 TASK 미시작; 이전 HG06 구현 `6ea0505895b6beccb9942beb691ff47665ce2d2c` 보존 |
+| 동기화 기준 SHA | READY `a022708407c9518a0049eff96309413f46403233`까지 clean/ff-only 동기화 |
+| **최우선 차단** | **FROZEN_SOURCE_CONTROL_CONTRACT_UNBOUND** — frozen88에 Preflight 필수 helper2개 부재. Release runtime/write 및 Firebase/signing 결속도 미검증 |
+| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ e03dbd386e365756d1872e88a85ef1550f1eec75` (신규 launcher/시험2파일, 기존 wrapper/runner 불변) |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
 | 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
 | 실행 횟수 | **HG04 CI1/1 소진, Gradle1, probe0, 재시도0**. 과거 HG02 CI1/1 소진 유지 |
@@ -16,17 +16,25 @@
 | 수집 한계 | cache PARTIAL / 거부64건 CACHE_HASH_DIRECTORY. 최초 관측 UNVERIFIED; 전체 provenance·closure 미검증 |
 | 실제 오류 증거 | PROCESS_FINISHED exit1, 직접 자식 종료·reader 종료 확인. errorKinds/moduleIds 비어 있음. NODE_AUTOLINKING_FAILED는 추정 신호 |
 | 입력 보존 | 공개source344개 npm 전/Gradle 전/수집 후 예상hash일치. 진단 사본 두 guard 외 원본 불변 |
-| 검증 | 이번 TASK 0회/미실행. HG06 이전 오프라인 345 PASS/1 SKIP (실제 Gradle/QA 아님) |
-| 비용 / 저장 | HG06 CI/다운로드0. 신규 코드/시험/좁은 공개 fixture C등급 보존, 삭제0. 과거 HG04 비용은 당시 billable$0 관측 |
+| 검증 | **6개 Jest 파일 177PASS/0FAIL/2SKIP**, focused 최종10PASS(실제 file/junction/hardlink 포함). workspace/tsc/node --check PASS |
+| 비용 / 저장 | CI/Gradle/다운로드0. 신규 전용 영역229파일/1,509,189논리bytes C등급 보존, link12 건너뜀. 기존 cache/자료 삭제0 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB·서명·설치0 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | HG07/새 CI 없이 로컬 후보 launcher의 실 filesystem fixture를 구현하고, 서명 AAB 1회 진입의 정확한 STOP·OWNER decision 제출 |
-| 결과보고서 | 신규 TASK 결과 대기. 이전 [HG06 RESULT](reports/RELEASE-004-HOSTED-GRAPH-06-RESULT.md) 및 [ChatGPT 검토](reports/RELEASE-004-HOSTED-GRAPH-06-CHATGPT-REVIEW.md) |
-| ChatGPT 검토 | **HG06 PASS (OFFLINE ONLY)** / 신규 TASK READY. 실제 그래프·AAB_READY·출시 GO는 미승인 |
+| 최소 후속 제안 | 고정 앱source/별도제어 분리 및 실제 staged-root runner의 새 검토 계약을 허용할지 owner 결정1개. 3 STOP 미해소 시 실제 AAB 진입 불가 |
+| 결과보고서 | [LOCAL-AAB88-PATH-01 RESULT](reports/RELEASE-004-LOCAL-AAB88-PATH-01-RESULT.md) |
+| ChatGPT 검토 | **현재 작업 대기**. Codex REVIEW만 제출. AAB_READY=false / PRODUCTION_NO_GO |
+
+## 2026-11-07 LOCAL-AAB88-PATH-01 후보 구현 — REVIEW
+
+실제 Preflight→ReleasePlan→기존 fixture copier를 재사용하는 candidate-only launcher를 구현했다. 새 합성2파일의 원자 claim·물리 복제·실제 child의 cwd/cache 환경·사전/사후 SHA/identity·변조/중단/중복 거부를 실측했다. 마지막 권한 있는 fixture에서는 file symlink/junction/hardlink 모두 거부됐고 focused10PASS다. Build는 secret getter/환경/파일 접근 전에 NO_GO이며 전체 실제 public stage·Gradle·서명 기능은 없다. OS 전체 쓰기/네트워크/자손 통제는 NOT_PROVEN이다.
+
+기존 회귀 최종 채택과 합쳐177PASS/2SKIP, tsc/workspace/구문/diff 검사 통과다. Git head/clean은 fixture에서만 mock했고 이를 실제 app88 검증으로 승격하지 않는다. frozen source에는 Preflight 필수 androidIsolatedQa helper2개가 없고 canonical과 Debug guard도 다르다. source/control·전체 공개 manifest, Release graph/native/write 및 검토 runner, Firebase/secret 진입의3 STOP이 남아 실제 빌드 준비는 BLOCKED다. 기존0/1 AAB 조건부 승인은 미소진이며 CI/실제 Gradle/키·Firebase/전체 public staging/빌드/기기/운영0, 모든 HOLD 유지. 보고서의 owner 결정1개를 검토 대기로 남기고 다음 TASK 없이 중단한다.
+
+## 보존 이력 — LOCAL-AAB88-PATH-01 READY 당시
 
 ## 2026-11-07 ChatGPT HG06 PASS / LOCAL-AAB88-PATH-01 READY
 
