@@ -2,10 +2,10 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-04 / REVIEW — PARTIAL** |
-| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-04](tasks/RELEASE-004-HOSTED-GRAPH-04.md). 승인된 공개 Windows CI1회 수행 후 중단 |
-| 권장 모델 / 추론 | GPT-6 Astra / Ultra |
-| 동기화 기준 SHA | HG04 READY `95f8b7d035b354ee958a43bb0dbc33a3681ca01e`, 깨끗한 상태에서 ff-only 동기화 |
+| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-05 / READY — 오프라인 실패 문맥 분류만** |
+| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-05](tasks/RELEASE-004-HOSTED-GRAPH-05.md). HG04 exit1 원인 후보 정적 검토·안전한 실패 구간 분류기, CI/Gradle 실행 금지 |
+| 권장 모델 / 추론 | GPT-6.1 Sol / High |
+| 동기화 기준 SHA | HG05 READY 기준 `acd70a0aba83af50a2f62bc4729af0c915447e4d` (HG04 REVIEW), 깨끗한 상태에서 ff-only 동기화 |
 | **최우선 차단** | **GRADLE_EXIT_1_BEFORE_PROBE / ROOT_CAUSE_UNKNOWN**. 이번은 timeout이 아닌 exit1, 특정 원인 미확정 |
 | 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ 94e26d74feed564af4deb63dc3bfb15c4f6c3eff` |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
@@ -24,9 +24,13 @@
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | 최초 실패 구간의 공개 고정 필드 분류·합성 부정 테스트 보강. 실제 재관측은 별도 새 CI 승인 필요; 자동 착수/재실행 금지 |
+| 최소 후속 제안 | HG05 정적 가설 감사·고정 schema first-failure 안전 분류기 오프라인 구현. **새 CI 승인 없음** |
 | 결과보고서 | [HG04 RESULT](reports/RELEASE-004-HOSTED-GRAPH-04-RESULT.md) / [실제 증거 요약](reports/RELEASE-004-HOSTED-GRAPH-04-EVIDENCE/summary.json) / [테스트](reports/RELEASE-004-HOSTED-GRAPH-04-EVIDENCE/offline-tests.json) |
-| ChatGPT 검토 | **대기**. Codex는 REVIEW까지만 제출. 과거 HG03 PASS는 오프라인 관측기 범위 |
+| ChatGPT 검토 | **HG04 PASS (CI1회 제한 준수·관측 범위만)** [검토](reports/RELEASE-004-HOSTED-GRAPH-04-CHATGPT-REVIEW.md) / **HG05 READY**. 실제 graph·출시는 계속 BLOCKED |
+
+## 2026-11-07 ChatGPT HG04 검토 / HG05 신규 READY
+
+[HG04 ChatGPT 검토](reports/RELEASE-004-HOSTED-GRAPH-04-CHATGPT-REVIEW.md): 공개 CI1회와 단계/metadata/cache 증거 보존 범위는 PASS, 실제 Gradle root cause와 release graph는 **BLOCKED**. 기존 run1/attempt1 확인, HG04 재시도 금지. [HG05 신규 지시](tasks/RELEASE-004-HOSTED-GRAPH-05.md)는 새 CI·Gradle·다운로드 없이 공개 settings/plugin 경로와 bounded first-failure 증거 설계만 오프라인 검증한다. 기존 AAB_READY=false, PRODUCTION_NO_GO, 빌드·서명 승인0/1, Track B·TASK-026/028 HOLD 유지.
 
 ## 2026-11-07 HG04 실제 실행 — REVIEW / PARTIAL
 
