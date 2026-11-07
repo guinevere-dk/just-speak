@@ -2,28 +2,35 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-QA-AUTONOMOUS-06 / READY — 자율 QA APK 복구, 신규 Gradle 최대 3회** |
-| 지시서 | [QA-AUTONOMOUS-06 READY](tasks/RELEASE-004-QA-AUTONOMOUS-06.md) — Codex가 QA-only 원인 분석·설계·수정·검증·재시도 선택. [QA-STANDALONE-05](tasks/RELEASE-004-QA-STANDALONE-05.md) REWORK는 비활성/보존 이력 |
-| 권장 모델 / 추론 | **GPT-6 Astra / XHigh** (선택 불가 시 임의 하향 금지, 보고) |
-| 동기화 기준 | ChatGPT QA-AUTONOMOUS-06 READY 커밋을 remote에서 확인한 후 clean/ff-only. 과거 REVIEW `d66d7a692b39bdaf4afbb69d712c8e99360fac3e`와 REWORK `412ea06b8e4ce3ad8db3e9ee05d25fa929b08f3a` 보존 |
-| 구현 브랜치 / SHA | `codex/isolated-learning-transfer` / 기존 QA05 구현 `1e1da7f2e68f07b7462030c11e7095816e620006`, 신규 QA06 구현 **미착수** |
-| **실행 결과** | **새 QA-AUTONOMOUS-06 미실행.** 이전 QA05 실패 원인 QA_GUARD_INCLUDED_BUILD_SCOPE, APK 미생성; 원인 수정을 새 QA-only 자율 작업에 포함 |
-| 실제 실행 | 기존 QA05 Gradle **1/1 소진** (exit1, 79.065초). 이번 새 QA06 **0/3 미사용**, 설정 실패 포함 매 Gradle 호출 1회 계산. CI·기기·ADB·설치 0 |
-| 프로세스 종료 | 기존 QA05 Windows Job 종료 후 자손0 확인. 신규 실행 전 |
-| 실제 산출물 검증 | **QA_APK_READY=false / NOT_RUN_NO_APK**. QA package/version/cert/JS-Hermes/ARM64는 생성 후 산출물에서 검증할 예정 |
-| 공개 staging | 기존 QA05 실패 staging `C:/b/q05-cc494fc` 및 키/로그/영수증 보호. QA06은 새 고유 staging만 사용, 아직 생성 안 함 |
-| 사전검사 | 기존 QA05 static5 PASS였으나 included-build lifecycle 오류를 놓침. 새 QA06은 root/Expo/RN/혼합 task 회귀 보강 후 실제 빌드에서 확인 |
-| 비용 / 저장 | 기존 QA05 stage32,781파일/990,827,346bytes 및 호스트 수신 delta507,288,649bytes 이력 보존. 새 QA06은 누적 시간60분/수신2GiB 목표/새 staging10GiB 목표, 유료 비용0 |
-| 보안 한계 | 공유 Windows host, OS guest·FS/egress 차단·hard quota 아님. 플러그인의 호스트 접근 잔여 위험 인지한 **QA Debug 전용** 사용자 승인; 개인파일/키·운영 데이터 접근 금지 |
-| 최소 후속 | **Codex: QA-AUTONOMOUS-06 단일 READY 실행**. 자율 QA-only guard/runner 수정·정적 시험·신규 Gradle 최대3회로 독립 JS/Hermes ARM64 QA Debug APK 확보 시도, REVIEW 보고 후 정지 |
+| **현재 작업 / 상태** | **RELEASE-004-QA-AUTONOMOUS-06 / REVIEW** |
+| 지시서 | [QA-AUTONOMOUS-06](tasks/RELEASE-004-QA-AUTONOMOUS-06.md) |
+| 모델 / 추론 | GPT-6 Astra / 사용자 지정 XHigh; 하위 모델/에이전트 사용0 |
+| 동기화 기준 | `99bc9444910bce78bf823a179678e87e15f0bc1e`, clean fetch/ff-only |
+| 구현 브랜치 / SHA | `codex/isolated-learning-transfer` / **`e99e97be3ff73793b8451b5ad5c01982901228ab`** |
+| **결과 / 차단** | **BLOCKED_NETWORK_OBSERVATION_BUDGET**, APK 없음. 호스트 수신 관측치가 누적2GiB 목표를 넘어 Job 취소 |
+| 기술적 진전 | canonical primary Android root first guard. Expo/RN 포함 빌드 앱 조회 생략·주 앱 누락/혼합 task/JS/키/flag 차단. 실제 Groovy callback24시험 PASS |
+| 실제 실행 | 신규 QA06 **1/3 사용**, stopwatch239.941초. launcher exit1/Gradle 정상 exit 미확보(null). 예산 중단 후 추가 시도0 |
+| 가장 깊은 관측 | Expo plugin/Kotlin·ExpoRootProject·앱 module 구성 진행. 이전 included-build 조회 오류는 보존 daemon 로그에 없음. 주 graph marker NOT_OBSERVED |
+| 수신 / 저장 | 호스트 전체 IP delta **2,269,203,209bytes**, Gradle 전용 수신량 UNKNOWN. 목표 초과121,719,561bytes. 새 root40,171파일/1,650,062,034bytes, 별도 로컬 fixture/증거 약22.4MB |
+| 프로세스 종료 | Windows Job 취소/정리 후 **자손0** |
+| 산출물 판정 | **QA_APK_READY=false**, package/version/cert/Hermes/ARM64 실제 검증 NOT_RUN_NO_APK |
+| 검증 | Groovy callback24 PASS, Python/PS syntax PASS, workspace:check PASS, source464파일 전후hash PASS, QA05 증거hash/키metadata 보존 PASS |
+| 공간 / 보호 | 새 QA06 root·새 key만 사용. QA05 실패 공간/key/로그/영수증 재사용·변경0. 원본 앱/runner/server ref 불변 |
+| 관측 한계 | 공유 Windows host, OS guest/egress/FS 차단·hard quota 아님. host counter는 다른 트래픽/중복 포함 가능. 취소 시 stdout/stderr 버퍼 반환 안 됨; daemon raw log 보존 |
+| 최소 후속 | QA06 공간/cache 검토 후 제한적 후속 QA 빌드와 **추가 수신 예산 신규 승인**. 남은2회 자동 실행·계측치 임의 축소 금지 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
-| 기존 승인 보존 | SELECTION-04 release graph **0/1**, signed Play AAB build+sign **0/1** 미소진 |
-| 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
-| runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
-| 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
-| 보호 / HOLD | 기존cache·키/Firebase·DB·기기·Play·Render 변경 대상 아님. **Track B / TASK-026 / TASK-028 HOLD** |
-| 결과보고서 | 이전 [QA-STANDALONE-05 RESULT](reports/RELEASE-004-QA-STANDALONE-05-RESULT.md) · [ChatGPT REVIEW](reports/RELEASE-004-QA-STANDALONE-05-CHATGPT-REVIEW.md). 신규 QA06 결과 **미제출** |
-| ChatGPT 검토 | **QA05 REWORK 비활성화 → QA06 READY 승인.** 새 QA Gradle 0/3, 기존 QA05 1/1·release graph0/1·signed AAB0/1은 각각 독립 예산. AAB_READY=false, PRODUCTION_NO_GO |
+| 기존 승인 | QA05 **1/1 소진** 그대로. SELECTION-04 release graph **0/1**, signed Play AAB **0/1** 미소진 |
+| 앱88 | `0e632c59d775e072936044d5dce247ae74fb8cc2` |
+| frozen runner / 서버 | `b48b187cc959e177dea71d8363c3daacdee7bfad` / `8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
+| 금지 / HOLD | 기기·ADB·설치·Play·Render·운영 DB·실구매·유료 AI·CI·삭제0. TASK-026/028 및 Track B HOLD |
+| 결과 / 검증 | [RESULT](reports/RELEASE-004-QA-AUTONOMOUS-06-RESULT.md) · [VALIDATION](reports/RELEASE-004-QA-AUTONOMOUS-06-VALIDATION.json) |
+| ChatGPT 검토 | **대기**. Codex 최종 PASS 없음. REVIEW 제출 후 다음 TASK 없이 중단 |
+
+## 2026-11-07 QA-AUTONOMOUS-06 실행 결과 — REVIEW
+
+QA05 guard 오류를 새 QA-only 구현에서 수정하고 실제 Groovy closure/model-double24개 시험을 통과했다. 새 root에 source464/public dependency28,968파일을 준비하고 신규 QA key로 assembleQaDebug1회 실행했다. Expo/앱 구성 단계까지 진행했으나 호스트 전체 수신 관측치2,269,203,209bytes에서 NETWORK_RECEIVE_GOAL에 따라 Job을 취소했다. 자손0, APK없음, main graph marker 미관측이다.
+
+QA06은1/3회 사용했지만 누적 수신 목표를 넘겨 추가 호출을 중단했다. 실제 Gradle 전용 다운로드량을 host counter와 동일시하지 않는다. QA05 증거/키metadata 및 frozen source/runner/server 보존, 기존 graph0/1·signed AAB0/1·모든 HOLD 유지. 아래 READY는 보존 이력이며 재실행 지시가 아니다.
 
 ## 2026-11-07 사용자 승인 — QA-AUTONOMOUS-06 단일 READY
 
