@@ -2,12 +2,12 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-06 / REVIEW — OFFLINE_E2E_VALIDATED (CANDIDATE ONLY)** |
-| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-06](tasks/RELEASE-004-HOSTED-GRAPH-06.md). root 결속·합성 중첩 오류·폐쇄 발행·manifest 검증 완료; 실제 runner 연결 없음 |
+| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-PATH-01 / READY — LOCAL_RUNNER_CANDIDATE** |
+| 최신 지시 | [LOCAL-AAB88-PATH-01](tasks/RELEASE-004-LOCAL-AAB88-PATH-01.md) — TASK-018 실제 Debug 성공 경로를 활용해 QA용 release 실행 후보를 구현·fixture 검증. 실제 서명 빌드 미승인/미실행 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | HG06 READY `71b00088ce903cfe2ad2e7e3a03b3fd30c50a76f`까지 깨끗한 상태에서 ff-only 동기화 |
-| **최우선 차단** | **GRADLE_EXIT_1_BEFORE_PROBE / ROOT_CAUSE_UNKNOWN**. 이번은 timeout이 아닌 exit1, 특정 원인 미확정 |
-| 구현 브랜치 / SHA | `codex/isolated-learning-transfer @ 6ea0505895b6beccb9942beb691ff47665ce2d2c` (신규7파일; 기존 HG05/HG04 불변) |
+| 동기화 기준 SHA | HG06 제출 원격 HEAD `cd8dea821ff7c796c43c07eea335d183fa67d0bc` + 이 READY 문서 커밋을 ff-only 동기화 |
+| **최우선 차단** | **NO_GO_SIGNING_WRAPPER + RELEASE_GRAPH/WRITE_ISOLATION_UNVERIFIED**. 실제 HG04 Gradle exit1 원인도 미확정 |
+| 구현 브랜치 / SHA | `codex/isolated-learning-transfer` — 신규 TASK 미시작; 이전 HG06 구현 `6ea0505895b6beccb9942beb691ff47665ce2d2c` 보존 |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
 | 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
 | 실행 횟수 | **HG04 CI1/1 소진, Gradle1, probe0, 재시도0**. 과거 HG02 CI1/1 소진 유지 |
@@ -16,7 +16,7 @@
 | 수집 한계 | cache PARTIAL / 거부64건 CACHE_HASH_DIRECTORY. 최초 관측 UNVERIFIED; 전체 provenance·closure 미검증 |
 | 실제 오류 증거 | PROCESS_FINISHED exit1, 직접 자식 종료·reader 종료 확인. errorKinds/moduleIds 비어 있음. NODE_AUTOLINKING_FAILED는 추정 신호 |
 | 입력 보존 | 공개source344개 npm 전/Gradle 전/수집 후 예상hash일치. 진단 사본 두 guard 외 원본 불변 |
-| 검증 | **346실행 /345 PASS /실패0 /오류0 /SKIP1**. 기존305+신규41, AST6·canonical workspace:check PASS. 실제 오류 정보획득률 NOT_TESTED |
+| 검증 | 이번 TASK 0회/미실행. HG06 이전 오프라인 345 PASS/1 SKIP (실제 Gradle/QA 아님) |
 | 비용 / 저장 | HG06 CI/다운로드0. 신규 코드/시험/좁은 공개 fixture C등급 보존, 삭제0. 과거 HG04 비용은 당시 billable$0 관측 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB·서명·설치0 |
@@ -24,9 +24,15 @@
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | **NEW_CI_NOT_RECOMMENDED**. TASK-018 성공 근거 기반 최소88 빌드·QA 경로 재설계 검토 권장(실행 GO/자동 착수 아님) |
-| 결과보고서 | [HG06 RESULT](reports/RELEASE-004-HOSTED-GRAPH-06-RESULT.md). manifest8제어 SHA256 `c4c1b7713f5358f1fec29f7b7e0b2d27b237bbfff7998f66960d640bf3e4cb18` |
-| ChatGPT 검토 | **HG06 대기**. Codex는 REVIEW만 제출. 과거 HG05 PASS는 오프라인 범위, 실제 graph/출시 NO_GO |
+| 최소 후속 제안 | HG07/새 CI 없이 로컬 후보 launcher의 실 filesystem fixture를 구현하고, 서명 AAB 1회 진입의 정확한 STOP·OWNER decision 제출 |
+| 결과보고서 | 신규 TASK 결과 대기. 이전 [HG06 RESULT](reports/RELEASE-004-HOSTED-GRAPH-06-RESULT.md) 및 [ChatGPT 검토](reports/RELEASE-004-HOSTED-GRAPH-06-CHATGPT-REVIEW.md) |
+| ChatGPT 검토 | **HG06 PASS (OFFLINE ONLY)** / 신규 TASK READY. 실제 그래프·AAB_READY·출시 GO는 미승인 |
+
+## 2026-11-07 ChatGPT HG06 PASS / LOCAL-AAB88-PATH-01 READY
+
+[HG06 검토](reports/RELEASE-004-HOSTED-GRAPH-06-CHATGPT-REVIEW.md): 고정 공개 Windows root/3개 Gradle script 결속, 합성 중첩 실패, 8필드 JSON E2E에 한정 PASS. 실제 CI에서 원인 정보를 얻었거나 native/AAB가 준비됐다는 뜻은 아니다. **새 CI는 권고하지 않는다.**
+
+[신규 READY 지시](tasks/RELEASE-004-LOCAL-AAB88-PATH-01.md)는 TASK-018 실제 Debug AAB 성과를 로컬 QA용 release launcher 후보로 잇는 작업이다. 비밀 없는 공개 fixture의 실제 복사·자식 환경·출력 경계를 구현/실측하고, 기존 release wrapper guard와 runtime 미검증 항목을 정확히 분리한다. 이번 지시는 CI/Gradle/전체 public stage/비밀·Firebase/실제 AAB·서명·기기/Play/Render 실행 권한이 아니다. AAB 승인 **0/1 미소진**, `AAB_READY=false`, `PRODUCTION_NO_GO`, Track B 및 TASK-026/028 HOLD 유지.
 
 ## 2026-11-07 HG06 오프라인 연결 후보 — REVIEW
 
