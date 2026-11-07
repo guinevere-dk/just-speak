@@ -2,10 +2,10 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-02 / REVIEW / PARTIAL** |
-| 최신 지시 | 사용자 RELEASE-004-HOSTED-GRAPH-02 직접 승인. 공개 plugin 최초 실행1회 허용, checksum 사전 부재를 재차 차단 사유로 쓰지 않음 |
+| **현재 작업 / 상태** | **RELEASE-004-HOSTED-GRAPH-03 / READY (오프라인 진단 관측 보강)** |
+| 최신 지시 | [RELEASE-004-HOSTED-GRAPH-03](tasks/RELEASE-004-HOSTED-GRAPH-03.md): 공개 진단 관측기의 시간·오류·cache 실패코드만 오프라인 보강. 신규 CI/Gradle 실행 금지 |
 | 권장 모델 / 추론 | GPT-6 Astra / Ultra (High) |
-| 기준 협업 SHA | `e29c693cf9857f43766966e817d953dd4a545bde` |
+| 기준 협업 SHA | 직전 REVIEW `7c75869f6490359ca969a5e1898a2c41501c5a2e` (HG02 증거·원본 보존) |
 | **최우선 차단** | **RELEASE_GRAPH_NOT_CAPTURED_BEFORE_DEADLINE**. 진단 task 전 driver 공통720초 기한 종료; 정확한 원인 미확정 |
 | 구현 브랜치 / SHA | `codex/release004-hosted-graph-02-20261107 @ 660006891fca09600594eebf339deb22b3c1a040` |
 | workflow / 실행 SHA | 기본 브랜치에 진단 전용 신규1파일만 등록: `6aa9062745c0c666757e693a6511bac5c8b27ca8` |
@@ -23,9 +23,13 @@
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존 cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | 새 CI 없이 공개 진단 관측기의 비식별 Node 오류·단계별 시간·cache 실패코드 보강을 오프라인 합성 검증; 이후 별도 실행 승인 필요. 이번에는 착수하지 않음 |
+| 최소 후속 제안 | **HG03 READY**: 별도 CI 없이 공개 관측기 정밀화·오프라인 합성 검증. 후속 hosted run은 별도 승인 필요 |
 | 결과보고서 | [RELEASE-004-HOSTED-GRAPH-02-RESULT](reports/RELEASE-004-HOSTED-GRAPH-02-RESULT.md) / [evidence 집계](reports/RELEASE-004-HOSTED-GRAPH-02-EVIDENCE/summary.json) |
-| ChatGPT 검토 | **REVIEW 대기**, 최종 PASS 처리 없음. 일반 push·원격SHA 확인 후 중단, 다음TASK 자동 발행 없음 |
+| ChatGPT 검토 | **HG02 REVIEW/PARTIAL 검토 완료**: 실제 graph 미확보·실행 1/1 소진 확인, PASS 아님. 새 HG03 지시 READY 발행 |
+
+## 2026-11-07 HG03 공개 진단기 관측 보강 — READY
+
+[HG03 지시서](tasks/RELEASE-004-HOSTED-GRAPH-03.md)는 HG02의 공통 deadline·광범위 오류 분류·cache 관측 실패코드 손실을 오프라인 합성 fixture로 보강한다. CI/Gradle 실행 또는 기존 approval 재사용 권한이 없고 앱88·runner·server·기존 증거는 변경하지 않는다. HG02의 REVIEW/PARTIAL은 graph 미확보로 출시 GO 아님을 확인한 검토 결과로 보존한다. AAB_READY=false, PRODUCTION_NO_GO, AAB 승인 0/1 및 Track B·TASK-026/028 HOLD 유지.
 
 ## 2026-11-07 hosted graph 최초 실행 — REVIEW / PARTIAL
 
