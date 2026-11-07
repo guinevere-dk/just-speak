@@ -1,0 +1,23 @@
+{
+  "controls": 16,
+  "executionPolicy": {
+    "authorization": "HOSTED-GRAPH-04-ONE-SHOT",
+    "branch": "p1-ai-quality-spike",
+    "diagnoseMinutes": 25,
+    "driverDeadlineSeconds": 1320,
+    "prepareMinutes": 5,
+    "processDeadlineSeconds": 1200,
+    "runAttempt": 1,
+    "runNumber": 1,
+    "workflowPath": ".github/workflows/release004-hosted-graph-04.yml"
+  },
+  "manifestSha256": "f49712c4b4d8ab9e371f17c2891bc84c44e79ddafea9f47857273010b7fbc3b7",
+  "probeSha256": "830944c0e0895ea11da58383197986d2941d7580ba000b1621049f428873c2e7",
+  "sourceBytes": 3950559,
+  "sourceFiles": 344,
+  "task": "RELEASE-004-HOSTED-GRAPH-04",
+  "toolkitBytes": 84272,
+  "toolkitSha256": "a6bba39cf274ebe97ef9669acb670cbc9894ae0e019f8a88ae33a6b3c4a335a8",
+  "workflowPath": ".github/workflows/release004-hosted-graph-04.yml",
+  "workflowSha256": "b001cbae932975e54455d26716c667fbaec9a2600fa22420878cf75822f676d5"
+}
