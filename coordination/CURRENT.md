@@ -2,32 +2,36 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-QA-STANDALONE-05 / READY — OWNER_APPROVED, QA Debug APK 최대 1회** |
-| 최신 지시 | [QA-STANDALONE-05 READY](tasks/RELEASE-004-QA-STANDALONE-05.md) — 사용자 2026-11-07 승인. 기존 공유 Windows 개발 호스트에서 별도 QA 패키지/JS 포함 Debug APK 빌드 최대1회; 기기·Play 접근0 |
+| **현재 작업 / 상태** | **RELEASE-004-QA-STANDALONE-05 / REVIEW** |
+| 지시서 | [QA-STANDALONE-05](tasks/RELEASE-004-QA-STANDALONE-05.md), 공유 Windows host QA Debug APK 한정 승인 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | SELECTION-04 REVIEW `c16af30e6b41f350c242ec1df7d58b3ef0d72d34` → ChatGPT 검토/DRAFT `1c98ed7f5684ae7fb69abb9742bb252e9704a515`; 이번 READY부터 ff-only 동기화 |
-| **최우선 차단** | **RELEASE_GRAPH_NOT_CAPTURED** — 기존 Play release 의존성 선택·AAB 관문은 여전히 BLOCKED. QA Debug 전용 Windows host 1회 빌드만 별도 승인 |
-| 구현 브랜치 / SHA | 신규 코드 변경0. 이전 공개 후보 `1c9ed47d0b8ab0d34562a1c242a12a4bfa677963`·frozen b48 보존 |
-| workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
-| 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
-| 실행 횟수 | **SELECTION-04 Gradle graph0/1 미소진·CI0·재시도0**. 과거 HG02/HG04 CI 각1/1 소진 유지 |
-| 실제 graph | NOT_CAPTURED. component/edge/variant/constraint/unresolved 수 UNKNOWN; 실제 graph 검사기 NOT_RUN_NO_GRAPH |
-| 확보 자료 | HG04 과거 metadata133좌표/209artifact·cache998파일 관측 보존. 이번 graph/새 실행 자료 없음 |
-| 수집 한계 | HG04 과거 cache PARTIAL/64거부·최초 관측 UNVERIFIED 유지. 이번 collector NOT_RUN |
-| 실제 오류 증거 | 이번 Gradle 미실행으로 새 Gradle 오류 없음. 과거 HG04 exit1/추정 NODE_AUTOLINKING_FAILED 보존 |
-| 입력 보존 | 과거 HG04 공개344파일 hash 기록과 원본 보존. 이번 source 복사0·보호 입력 접근0 |
-| 검증 | workspace:check PASS·읽기 전용 명령 인벤토리/WSL status 조회. WSL exit4294967295, 원인 미확정. 과거91시험 재실행0 |
-| 비용 / 저장 | 새 guest/도구/source 복사·다운로드·실행 자산0, 과금 활성화0·삭제0. 결과/CURRENT만 C등급 보존; 볼륨 변화 미측정 |
-| **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** — QA Debug APK가 성공해도 signed Play AAB 출시 관문은 미해결 |
-| AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB·서명·설치0 |
+| 동기화 기준 | READY `cc494fc23b6499862c78b52f336e2a9afef6fc44`, clean fetch/ff-only |
+| 구현 브랜치 / SHA | `codex/isolated-learning-transfer` / `1e1da7f2e68f07b7462030c11e7095816e620006` |
+| **실행 결과** | **BLOCKED_QA_GUARD_INCLUDED_BUILD_SCOPE**, APK 미생성. 신규 init guard가 Expo included build에 잘못 적용돼 `:app` 조회 실패 |
+| 실제 실행 | QA Gradle **1/1 사용**, exit1, 79.065초; 재시도0·CI0·기기/ADB/설치0 |
+| 프로세스 종료 | Windows Job 정리 확인, 남은 자손 **0** |
+| 실제 산출물 검증 | NOT_RUN_NO_APK. QA package/version/cert/JS-Hermes/ARM64 실제 검증 불가; 기대값과 분리 |
+| 공개 staging | frozen source464파일 + public Node28,968파일/489,671,210bytes, source와 명시4개 QA patch hash 전후 일치 |
+| 사전검사 | workspace:check PASS, static 경계5 PASS, PS parse PASS, Node/Java/CMake version probe exit0; included-build lifecycle 시험 누락으로 결함을 놓침 |
+| 비용 / 저장 | 새 root32,781파일/990,827,346bytes. 호스트 전체 수신 delta507,288,649bytes(Gradle 전용 다운로드 양 미확정). 유료 활성화0·삭제0, 실패 공간/QA key/로그 보존 |
+| 보안 한계 | 공유 Windows host. OS guest·FS/egress 차단·hard quota 아님; 공개 플러그인의 사용자 권한 접근 잔여 위험은 기존 승인 범위 |
+| 최소 후속 | init guard를 정확한 staging Android root에 바인딩하고 Expo/RN included-build 회귀 시험. **새 QA 빌드 재승인 전 재실행 금지** |
+| **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
+| 기존 승인 보존 | SELECTION-04 release graph **0/1**, signed Play AAB build+sign **0/1** 미소진 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
-| 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 현재 신규 승인 범위 | **QA-STANDALONE-05 READY:** 공유 Windows 개발 호스트에서 공식 공개 의존성·JS/Hermes 포함 별도 Debug APK Gradle 최대 **0/1 사용**. 30분/다운로드2GiB/신규 저장10GiB는 관측·중단 목표(하드 quota 아님), 추가 과금0. 기존 graph0/1·signed AAB0/1 그대로 미소진 |
-| 최소 재개 조건 | QA-STANDALONE-05는 clean/ff-only·앱88/source checksum·신뢰된 정상 개발 toolchain/공식 다운로드 목적지·예상 비용·남은 저장·단일 QA task 확인 후 진행. 비밀값 요구·예산 불명확·다른 build task 혼합 시 STOP; 기존 SELECTION-04 release graph 실행은 별도 guest/mount/egress/hard quota 조건 유지 |
-| 결과보고서 | [SELECTION-04 RESULT](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-RESULT.md) · [ChatGPT 검토](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-CHATGPT-REVIEW.md) · [QA-STANDALONE-05 READY](tasks/RELEASE-004-QA-STANDALONE-05.md) |
-| ChatGPT 검토 | SELECTION-04 **PASS(안전한 사전 STOP 한정)**; 실제 graph UNKNOWN. 신규 QA-STANDALONE-05는 **READY**이며 Codex REVIEW 대기. 현재 신규 Gradle/다운로드/빌드/서명 0 |
+| 보호 / HOLD | 기존cache·키/Firebase·DB·기기·Play·Render 변경 대상 아님. **Track B / TASK-026 / TASK-028 HOLD** |
+| 결과보고서 | [QA-STANDALONE-05 RESULT](reports/RELEASE-004-QA-STANDALONE-05-RESULT.md) |
+| ChatGPT 검토 | **대기**. Codex PASS 처리 없음; REVIEW 제출 후 중단, 다음 TASK 발행 없음 |
+
+## 2026-11-07 QA-STANDALONE-05 실행 종료 — REVIEW
+
+별도 `.qa` 패키지/내장 JS용 staging과 임시 Debug key를 준비한 뒤 `:app:assembleQaDebug`를 한 번 호출했다. 신규 QA init guard가 `:expo-gradle-plugin` 포함 빌드에서도 `:app`을 조회한 구현 오류로 APK 생성 전에 exit1 종료했다. 추가 실행이나 실패 후 패치 적용은 하지 않았다. 관측 한도 초과/monitor 실패가 원인이 아니며 Job 종료 후 자손0을 확인했다.
+
+static5시험과 실제 정상 도구 version probe는 통과했지만 포함 빌드 lifecycle을 검증하지 못했다. APK 신원/서명/JS/Hermes/ABI 검증은 NOT_RUN_NO_APK다. 가장 작은 다음 변경은 primary Android root에만 QA guard를 바인딩하는 수정과 포함 빌드 회귀 시험이며 새 빌드 승인이 필요하다. QA1/1 사용, 기존 graph0/1·signed AAB0/1 및 모든 HOLD 보존. 상세 명령·hash·측정 한계·정확한 오류는 RESULT를 따른다.
+
+아래 READY/승인 대기 절은 보존 이력이며 현재 재실행 지시가 아니다.
 
 ## 2026-11-07 QA-STANDALONE-05 사용자 승인 / READY
 
