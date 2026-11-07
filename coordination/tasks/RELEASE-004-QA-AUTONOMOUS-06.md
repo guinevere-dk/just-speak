@@ -1,6 +1,6 @@
 # RELEASE-004-QA-AUTONOMOUS-06 — 마이 오픽 독립 실행 QA APK 자율 복구
 
-- 상태: **READY / OWNER_APPROVED (2026-11-07 KST) — QA 전용 신규 Gradle 최대 3회**
+- 상태: **REWORK / OWNER_APPROVED_NETWORK_8GIB — 기존 QA06 Gradle 1/3 소진, 시도 2·3만 허용**
 - 작성: ChatGPT / 2026-11-07 KST
 - 권장 모델 / 추론: **GPT-6 Astra / XHigh** (해당 모델 선택 불가 시 임의 하위 모델로 전환하지 말고 보고)
 - 브랜치: `codex/isolated-learning-transfer`
@@ -8,6 +8,34 @@
 - 기준 source: `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2`
 - 불변 signing runner: `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad`
 - 불변 서버 후보: `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf`
+
+## 2026-11-07 ChatGPT REVIEW → REWORK — 누적 8GiB / 잔여 2회만 (현재 유효)
+
+**이 절은 아래 최초 READY의 2GiB 수신 한도와 QA06 중단 후 재시도 금지 조항에만 우선한다.** 사용자가 [QA06 RESULT](../reports/RELEASE-004-QA-AUTONOMOUS-06-RESULT.md)의 단순 관측 한도 중단을 확인하고, **누적 수신 한도 8GiB로 상향한 상태에서 기존 QA06의 미사용 Gradle 2회만 재개**하는 안을 승인했다. 이번에는 새 3회 승인이 아니며, 기존 QA05 1/1과 QA06 시도1/3 기록을 절대 초기화하지 않는다. 아래 최초 READY의 기타 안전·보존·금지 범위는 그대로 유효하다.
+
+### 고정 사실 / 남은 예산
+
+- 최초 QA06 시도1: `:app:assembleQaDebug` 1회, 239.9406551초, 호스트 전체 IP 수신 **2,269,203,209bytes**, `abort=NETWORK_RECEIVE_GOAL`, `failure=PLAY_ISOLATED_CHILD_CANCELLED`, exitCode=null, 자손0, APK 없음, main marker 미관측. **이 값은 Gradle 전용 다운로드량이 아니며, 삭제·재계산·0으로 초기화할 수 없다.**
+- 승인된 수신 관측 상한: **8GiB = 8,589,934,592bytes 누적**(QA06 첫 시도 포함). 최초 관측치 반영 후 단순 잔여 **6,320,731,383bytes**. 호스트 전체 counter가 다중 어댑터·다른 앱의 통신을 포함할 수 있으므로, 보조로 더 정확한 per-process/인터페이스 계측을 검토하되 임의로 낮은 수치만 채택하여 승인 한도를 회피하지 않는다. 주 중단 기준을 변경하려면 별도 승인.
+- Gradle 호출: **QA06 시도2와 시도3 최대 2회**. 시도1을 재호출하거나 시도4를 허용하면 안 된다. `help/--version/tasks/dry-run`도 호출 횟수에 산입. 신규 2회도 설정 실패·취소를 포함하여 각각 1회 소진.
+- 시간: 기존 QA06 호출당 최대 30분, **3회 합산 최대 60분** 그대로. 시도1의 239.9406551초를 누적 시간에 더한다. 저장: 기존 QA06 root를 포함한 **누적 10GiB** 및 디스크 가용 8GiB 미만 시 중단. 유료 비용0.
+
+### 정확한 REWORK 구현·실행 범위
+
+1. `AGENTS.md`, `coordination/PROTOCOL.md`, `CURRENT.md`, QA06 `RESULT`·`VALIDATION`, `scripts/androidQaAutonomous06/`의 실제 코드와 모든 이전 attempt marker/receipt·QA key certificate fingerprint/파일 hash를 먼저 확인한다. clean/ff-only, 사용자 미커밋 자료가 충돌하면 STOP. **기존 QA06 root `C:/b/q06-99bc944`와 캐시를 검증 후 보존하며 재사용 가능**하나, 손상·경로 drift·미확인 link/reparse·보호 증거 mismatch면 실행 전에 BLOCKED. 기존 QA05 공간·키/로그/영수증·QA06 첫 시도 기록을 수정·덮어쓰기·삭제하지 않는다.
+2. 현 `run-attempt.ps1`의 `QA_RETRY_NOT_ALLOWED`는 **모든 `abort/failure`를 일괄 거부**하므로 숫자만 올려서는 시도2가 차단된다. QA06 시도1 원본 receipt에서 **정확히** `abort=NETWORK_RECEIVE_GOAL`·`failure=PLAY_ISOLATED_CHILD_CANCELLED`·`activeDescendantsAfterStop=0`·`exitCode=null`·`mainGraphAccepted=false`임을 확인한 경우에 한해, **이번 ChatGPT REWORK 승인으로만** 시도2 진입을 허용한다. 다른 failure/abort 또는 종료 불확실, receipt 미존재·불일치, 시도2/3 marker 선존재, 시도1 재호출은 fail-closed. 시도1 파일을 수정해 통과시키는 우회 금지. 시도2의 실제 결과에 따른 시도3 조건도 동일한 안전 검사를 유지한다.
+3. 누적 예산 게이트와 10초 모니터의 수신 제한 **양쪽 모두 8GiB**로 변경하고, 기존 2,269,203,209bytes를 첫 계측치로 계상한다. 방어적으로 어댑터 변화/카운터 reset을 차단하고 측정 정의·오차를 로그에 명시한다. 가능하면 OS 권한 상승/추가 설치 없이 Gradle 종속 프로세스 또는 다운로더 수신량을 별도 추적하여 **호스트 총량과 병기**한다. 신뢰할 만한 도구가 없으면 ‘Gradle 전용 UNKNOWN’이라고 표기하고 호스트 총량의 보수적 중단은 유지한다.
+4. 시도1 취소 경로는 stdout/stderr를 남기지 못했다. **실패해도 검증 증거를 잃지 않도록** 가능한 안전한 스트리밍 로그 또는 daemon log 추가 보존을 QA 전용 runner에서 개선한다. 단, 검증 불가능한 capture 교체로 프로세스 종료 보장을 약화하지 말 것. 원본 로그/키를 Git에 올리지 않고 hash·비식별화된 근거만 보고한다.
+5. **다음 Gradle 호출 전에** runner의 재개 승인·receipt 변조 방지·시도 순서·8GiB 경계·누적시간·storage·종료 조건을 비Gradle 테스트로 확인하고, 기존 Groovy callback 24개 회귀를 유지한다. 단순 문자열 시험을 실제 Gradle 성공으로 기록하지 않는다. 필요 시 QA-only helper·새 stage copy만 수정할 수 있으며 앱88/Play policy/frozen signing runner/서버·기존 캐시는 불변.
+6. 준비되면 `run-attempt.ps1 -Attempt 2`를 **최대1회** 실행한다. 실제 Gradle이 실패하면 최초 실패 지점·증거를 보고 가능한 QA 전용 수정 후, 남은 예산 안에서 `-Attempt 3`을 **최대1회** 자율 판단한다. 한도/비밀 접근/출력 무결성/프로세스 종료 문제가 생기면 STOP. 이 작업과 별개의 SELECTION-04 graph 실행이나 signed AAB 빌드 0회.
+7. APK가 생기면 기존 QA06의 실제 바이너리 검증기 및 독립 검증으로 `com.justspeak.app.qa`·versionCode88·QA label/version·Hermes JS 내장·ARM64 ABI·disposable Debug key 서명을 확인하고 보존한다. APK가 없으면 **NOT_VERIFIED_NO_APK**. 기기·ADB·설치·Play 업로드·Render/운영 DB·실결제/유료 AI 0회.
+
+### 제출
+
+- Codex는 QA 전용 구현을 먼저 커밋한 후 `coordination/reports/RELEASE-004-QA-AUTONOMOUS-06-REWORK-RESULT.md`에 **QA06 시도1·2·3별 사용/미사용 수치**, 기존 receipt immutable hash, 계측 범위/이상, 현재 APK 증거, 소스/기존 증거 보존, 구현 SHA, 결함/한도를 기입한다. `CURRENT.md`를 REVIEW로 변경하고 원격 SHA 대조 후 **다음 TASK 없이 중단**.
+- 첫 시도한 시도2가 실패해도 다음 시도3이 안전·시간·수신 상한 안에 있으면 승인 범위 내에서 Codex가 선택할 수 있다. 시도2/3을 모두 썼거나 상한 초과/불확실성이 나오면 추가 승인 없이 재시도 금지. **AAB_READY=false / PRODUCTION_NO_GO**와 기존 release graph0/1·signed AAB0/1·TASK-026/028·Track B HOLD 유지.
+
+## 보존 이력 — QA-AUTONOMOUS-06 최초 READY (8GiB 변경 전)
 
 ## 승인한 권한과 책임
 
