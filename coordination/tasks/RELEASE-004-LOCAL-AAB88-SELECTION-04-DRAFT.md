@@ -1,12 +1,14 @@
 # RELEASE-004-LOCAL-AAB88-SELECTION-04 — 실제 release 선택 그래프 확보 제안
 
-- 상태: **DRAFT / OWNER_APPROVAL_REQUIRED — 실행 금지**
+- 상태: **HISTORICAL DRAFT / SUPERSEDED 2026-11-07 — 실행 금지; 활성 READY는 `RELEASE-004-LOCAL-AAB88-SELECTION-04.md`**
 - 작성: ChatGPT / 2026-11-07 KST
 - 권장 모델: **GPT-6.1 Sol / High**
 - 저장소/브랜치: `guinevere-dk/just-speak` / `codex/isolated-learning-transfer`
 - 기준 앱: `0e632c59d775e072936044d5dce247ae74fb8cc2`; 기존 동결 runner: `b48b187cc959e177dea71d8363c3daacdee7bfad`
 - 차단: 실제 `internalPlayReleaseRuntimeClasspath` 선택/variant/unresolved graph 없음; toolchain trust·Node/Maven closure 불완전.
 - 근거: `RELEASE-004-LOCAL-AAB88-UNBLOCK-03-RESULT.md` / ChatGPT 검토.
+
+> 2026-11-07 사용자가 공개 전용 Gradle release selection 1회를 제한 조건으로 승인하여 READY 지시서를 별도로 발행했다. 이 파일은 승인 전 제안의 보존 이력이며 실행 지시서가 아니다.
 
 ## 사용자에게 요청할 새 결정
 
