@@ -2,12 +2,12 @@
 
 | 항목 | 현재 |
 |---|---|
-| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-RUNNER-02 / READY — FROZEN_RUNNER_FIRST_BLOCKER_CHECK** |
-| 최신 지시 | [LOCAL-AAB88-RUNNER-02](tasks/RELEASE-004-LOCAL-AAB88-RUNNER-02.md) — 실제 동결 서명 runner와 후보 preflight 구분, 첫 release 진입 blocker 확정. CI/Gradle/서명 실행 금지 |
+| **현재 작업 / 상태** | **RELEASE-004-LOCAL-AAB88-RUNNER-02 / REVIEW — BLOCKED_REVIEWED_MANIFEST** |
+| 최신 지시 | [LOCAL-AAB88-RUNNER-02](tasks/RELEASE-004-LOCAL-AAB88-RUNNER-02.md). 실제 frozen runner 계약/첫 부족 입력 확인 완료, 코드 변경0 |
 | 권장 모델 / 추론 | GPT-6.1 Sol / High |
-| 동기화 기준 SHA | LOCAL-AAB88-PATH-01 REVIEW `bbb98aa19459786b3c3566a904993c96882727d4` + 신규 READY 커밋을 clean ff-only 동기화 |
-| **최우선 차단** | **ACTUAL FROZEN RUNNER FIRST BLOCKER UNVERIFIED**. helper2 누락은 협업 candidate Preflight 문제; 동결 runner에 직접 필요하다는 증거 없음 |
-| 구현 브랜치 / SHA | 신규 TASK 미시작. 이전 LOCAL-AAB88-PATH-01 `e03dbd386e365756d1872e88a85ef1550f1eec75` (합성 fixture 범위 PASS) |
+| 동기화 기준 SHA | READY `c118df46b81c20dd9c15b298a30645e4719f3908`까지 clean/ff-only 동기화 |
+| **최우선 차단** | **PUBLIC_REVIEWED_MANIFEST_NOT_AVAILABLE** — runner 고정 public-dependencies.json 부재; 보존 CLOSURE는 BLOCKED/실행 목록0 |
+| 구현 브랜치 / SHA | 신규 구현 없음. 기존 runner `b48b187cc959e177dea71d8363c3daacdee7bfad` 유지; 협업 코드 변경0 |
 | workflow / 실행 SHA | 기본 `p1-ai-quality-spike @ 5a714c4d089bb433fbe491de50556e6772c94c5c`, 신규 HG04 workflow 한 파일만 등록 |
 | 실제 CI | [HG04 run42341571735](https://github.com/guinevere-dk/just-speak/actions/runs/42341571735), run1/attempt1, Failure. prepare40초/diagnose671초, 합산711초 |
 | 실행 횟수 | **HG04 CI1/1 소진, Gradle1, probe0, 재시도0**. 과거 HG02 CI1/1 소진 유지 |
@@ -16,17 +16,25 @@
 | 수집 한계 | cache PARTIAL / 거부64건 CACHE_HASH_DIRECTORY. 최초 관측 UNVERIFIED; 전체 provenance·closure 미검증 |
 | 실제 오류 증거 | PROCESS_FINISHED exit1, 직접 자식 종료·reader 종료 확인. errorKinds/moduleIds 비어 있음. NODE_AUTOLINKING_FAILED는 추정 신호 |
 | 입력 보존 | 공개source344개 npm 전/Gradle 전/수집 후 예상hash일치. 진단 사본 두 guard 외 원본 불변 |
-| 검증 | 이번 TASK 0회/미실행. 이전 LOCAL-AAB88-PATH-01 177 PASS/2 SKIP (합성 fixture 한정) |
-| 비용 / 저장 | CI/Gradle/다운로드0. 신규 전용 영역229파일/1,509,189논리bytes C등급 보존, link12 건너뜀. 기존 cache/자료 삭제0 |
+| 검증 | 실제 Git8diff/allowlist 일치·참조 검색·공개 manifest schema/hash 대조·PS AST2·workspace/tsc PASS. 기존177 fixture 재실행0 |
+| 비용 / 저장 | CI/Gradle/다운로드/새 fixture0. 결과보고서6,193bytes 및 CURRENT C등급 보존, 삭제0·볼륨 변화 미측정 |
 | **AAB_READY / 출시** | **false / PRODUCTION_NO_GO** |
 | AAB 승인 | **빌드·서명0/1 미소진**, 이번 실제APK/AAB·서명·설치0 |
 | 앱88 원본 불변 | `release/minimal-88-20261103 @ 0e632c59d775e072936044d5dce247ae74fb8cc2` |
 | runner 원본 불변 | `release/isolated-play-signing-20261104 @ b48b187cc959e177dea71d8363c3daacdee7bfad` |
 | 서버 후보 불변 | `release/account-p0-completion-20261104 @ 8d31ca303c7ab3cc40b910c667c013d537d5f9bf` |
 | 보호 / HOLD | 기존cache·키·Firebase·DB·기기·Play·Render 변경0, 삭제0. **Track B / TASK-026 / TASK-028 HOLD** |
-| 최소 후속 제안 | 동결 runner b48의 조건부 Build와 자체 Source/Diff 검사를 실제 Git blob으로 대조해 **첫 유효 blocker**만 확인. 추가 runner 계약/승인 요청 보류 |
-| 결과보고서 | 신규 TASK 보고 대기. 이전 [LOCAL-AAB88-PATH-01 RESULT](reports/RELEASE-004-LOCAL-AAB88-PATH-01-RESULT.md) 및 [ChatGPT 검토](reports/RELEASE-004-LOCAL-AAB88-PATH-01-CHATGPT-REVIEW.md) |
-| ChatGPT 검토 | **LOCAL-AAB88-PATH-01 PASS (SYNTHETIC FIXTURE ONLY)** / 새 RUNNER-02 READY. 실제 AAB·서명은 BLOCKED |
+| 최소 후속 제안 | 기존 runner 유지. b48 source/0e baseline·lock·root별 files/node/gradle/tools와 npm/Maven closure·외부 digest가 결속된 실제 reviewed manifest 준비/검증1단위 |
+| 결과보고서 | [LOCAL-AAB88-RUNNER-02 RESULT](reports/RELEASE-004-LOCAL-AAB88-RUNNER-02-RESULT.md) |
+| ChatGPT 검토 | **RUNNER-02 대기**. Codex REVIEW만 제출. helper2 누락/협업 barrier를 frozen runner blocker로 취급하지 않음 |
+
+## 2026-11-07 LOCAL-AAB88-RUNNER-02 — REVIEW
+
+고정 b48 wrapper는 조건부 Build를 지원하며 협업 wrapper의 무조건 NO_GO와 별개다. 앱/runner의 추적된 scripts/android/package.json에 QA helper2·협업 Preflight 참조는 없고, source 검사의 실제8개 diff는 allowlist와 일치한다. ExpectedSourceSha=b48, baselineSha=0e이며 새 앱/runner 계약 변경이 필수라는 근거는 없다. 기존 runner 경로 유지를 결론으로 제출한다.
+
+첫 부족 입력은 runner 고정 artifacts/release-004-isolated/public-dependencies.json이다. 명시된 로컬 두 root에서 부재했고 TASK-025 manifest는 schema/source가 다르며 보존 CLOSURE는 review=BLOCKED_PUBLIC_CLOSURE·실행 목록0이다. 올바른 초기 인자/환경을 전제로 한 첫 미충족 공개 입력이며 실제 wrapper를 실행해 최초 예외를 재현한 판정은 아니다. 실제 source worktree/도구/Node·Maven closure/쓰기/Firebase/키/AAB는 이후 관문이다. 코드변경0·새 fixture/CI/Gradle/서명0, AAB_READY=false/PRODUCTION_NO_GO·AAB0/1 및 모든 HOLD 유지. 보고서 검토 대기로 중단한다.
+
+## 보존 이력 — RUNNER-02 READY 당시
 
 ## 2026-11-07 ChatGPT LOCAL-AAB88-PATH-01 검토 / RUNNER-02 READY
 
