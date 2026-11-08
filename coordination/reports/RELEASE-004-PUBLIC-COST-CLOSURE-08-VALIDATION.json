@@ -1,0 +1,324 @@
+{
+  "task": "RELEASE-004-PUBLIC-COST-CLOSURE-08",
+  "status": "REVIEW",
+  "result": "PARTIAL",
+  "publicCostClosure": false,
+  "productionGo": false,
+  "implementationSha": "4bd798f48c12eb11618cd30eef4a89793f208796",
+  "parentSha": "16fe37c423b44660510275ff342153cff76240be",
+  "cooperationBaseSha": "5b12ee6dc19b211e05d073a52b78e96825c24a0a",
+  "tests": {
+    "suites": 15,
+    "passed": 277,
+    "failed": 0,
+    "pending": 0,
+    "aggregation": "14 unchanged suites from tests-final + replacing closure suite with closure-final; no duplicate counts",
+    "files": [
+      {
+        "file": "tests/accounts/serverAccountStore.test.ts",
+        "passed": 51,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/accountAiGateway.test.ts",
+        "passed": 22,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/server/costTelemetry.test.ts",
+        "passed": 21,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/subscriptionService.test.ts",
+        "passed": 33,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/server/accountVerificationRuntime.test.ts",
+        "passed": 11,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/server/betaGateway.test.ts",
+        "passed": 17,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/serverAccountExchange.test.ts",
+        "passed": 15,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/accountAiBudget.test.ts",
+        "passed": 21,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/accountAiBudgetGateway.test.ts",
+        "passed": 10,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/creditPackGateway.test.ts",
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/subscriptionLifecycleComposition.test.ts",
+        "passed": 3,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/publicAiGate.test.ts",
+        "passed": 17,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/subscriptionSales.test.ts",
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/publicOpsAllowance.test.ts",
+        "passed": 10,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/publicCostClosure.test.ts",
+        "passed": 38,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      }
+    ],
+    "blockedPackaging": {
+      "file": "tests/server/gatewayDeployment.test.ts",
+      "tests": 6,
+      "status": "BLOCKED_NOT_VALIDATED",
+      "reason": "SYNTHETIC_EXTERNAL_IO_BLOCKED: child build refused by existing offline guard; not included in 277"
+    }
+  },
+  "typecheck": {
+    "mode": "typecheck",
+    "files": 689,
+    "diagnostics": []
+  },
+  "workspaceCheck": {
+    "canonical": "PASS",
+    "version": "1.1.9",
+    "versionCode": 88,
+    "release82Ancestor": true
+  },
+  "renderReadOnly": {
+    "observedDateKst": "2026-11-08",
+    "workspaceConfirmed": true,
+    "services": [
+      {
+        "serviceId": "srv-db9j7ndg1s2s738ts8mg",
+        "liveSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+        "productSourceSha": "6065f6f70f7ed2fc2fa522e65d90dfdcb5315044",
+        "deploy": "dep-dbfu8uh42hec73d11e2g",
+        "entry": "runAccountVerification.js",
+        "autoDeploy": "off"
+      },
+      {
+        "serviceId": "srv-dapr62s9v7es739l8ejg",
+        "liveSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+        "deploy": "dep-db6bvdajnfac73d753o0",
+        "entry": "runGateway.js",
+        "autoDeploy": "off"
+      }
+    ],
+    "environmentValues": "UNKNOWN",
+    "providerKeySeparation": "UNKNOWN",
+    "liveBillingModel": "UNKNOWN",
+    "liveProductCatalogPrice": "UNKNOWN"
+  },
+  "productionDependencies": {
+    "independentWitness": "NOT_IMPLEMENTED",
+    "fullRequestTokenCounter": "NOT_IMPLEMENTED",
+    "m4aDecoder": "NOT_IMPLEMENTED_REJECTED",
+    "publicRuntime": "FAIL_CLOSED_BEFORE_KEYS_OR_DATABASE",
+    "witnessTests": "IN_MEMORY_SYNTHETIC_ONLY",
+    "scope": "candidate only, not provider account-wide enforcement"
+  },
+  "executionCounts": {
+    "paidAi": 0,
+    "livePayment": 0,
+    "operatingDbDirectAccess": 0,
+    "secretKeyReads": 0,
+    "renderDeploy": 0,
+    "playPublish": 0,
+    "apkAabBuild": 0,
+    "signing": 0,
+    "ci": 0,
+    "newResources": 0,
+    "existingFileDeletion": 0
+  },
+  "files": [
+    {
+      "path": "src/server/accounts/accountAiBudget.ts",
+      "bytes": 13273,
+      "sha256": "135c48df1a127b177dbeef6d67b702ebb2186c1d0289c6b2f218e0030a8f4200"
+    },
+    {
+      "path": "src/server/accounts/accountAiRoutes.ts",
+      "bytes": 13600,
+      "sha256": "5c1f078b65b0bad005125e33d5c99c48809ca6b5f509518e464b832cf9426b1a"
+    },
+    {
+      "path": "src/server/accounts/accountVerificationConfig.ts",
+      "bytes": 9045,
+      "sha256": "69bda0d91d9bb4a47d2111ee8820cb2cd10c57f8878a375092dd83d33c0fcbd5"
+    },
+    {
+      "path": "src/server/accounts/accountVerificationRuntime.ts",
+      "bytes": 11799,
+      "sha256": "ccfd235ada93c5ac40de2b3c446d45a1a1e95f228a6f65a2779b03e020f14a1a"
+    },
+    {
+      "path": "src/server/accounts/accountVerificationServer.ts",
+      "bytes": 13856,
+      "sha256": "12bc2d0e563a1993c1055ce9b24c265847b88f7aa353af0718c546bf8c16c80d"
+    },
+    {
+      "path": "src/server/accounts/publicAiGate.ts",
+      "bytes": 10836,
+      "sha256": "4b6800bb94da8e04116ba999ffaad46f98877c41c5bbd1d64309ebfbbbaf73b6"
+    },
+    {
+      "path": "src/server/accounts/sqliteAccountStore.ts",
+      "bytes": 26097,
+      "sha256": "e31f0d3a3678f844120b6066142debdb21b8b49df283804d0a25f1286fa207dc"
+    },
+    {
+      "path": "src/server/betaRequest.ts",
+      "bytes": 5689,
+      "sha256": "70b5e3d96589ffd51e8391df0e683439ceff1e2b8361c4bb96c6c295c16e2df2"
+    },
+    {
+      "path": "src/server/gatewayServer.ts",
+      "bytes": 33602,
+      "sha256": "cbf8714239817a00c6bcec84c4efcc2690668a88113b2ba259d0914beabb93d2"
+    },
+    {
+      "path": "src/server/runGateway.ts",
+      "bytes": 3646,
+      "sha256": "5e5c7e873603a92369e62b620437b47af5958f646fec90dcc3a2a0e749cd70e3"
+    },
+    {
+      "path": "src/server/serverOpenAiAdapters.ts",
+      "bytes": 55394,
+      "sha256": "d2e03fb79c477d46efc3dcd9376a52a448dea2f61621eb145aba1cc8b785f54c"
+    },
+    {
+      "path": "src/server/accounts/publicCostAuthority.ts",
+      "bytes": 2887,
+      "sha256": "64090c5cd5d34d2a89b2770d86e552934bfc32e18951b8d160034042f2eb34fa"
+    },
+    {
+      "path": "src/server/accounts/publicCostEnvelope.ts",
+      "bytes": 7246,
+      "sha256": "09917452a7778ca12c4be2141c837b41f04451a3052cba5fdff0b8fa5f6c2797"
+    },
+    {
+      "path": "src/server/accounts/publicCostMode.ts",
+      "bytes": 1642,
+      "sha256": "9702a4fa2ec33e19117b5ae7867913b9658c94092347c25a3ba70cd893beeb08"
+    },
+    {
+      "path": "tests/accounts/publicCostClosure.test.ts",
+      "bytes": 18656,
+      "sha256": "bba706c2b955e8a8f93496ec1c49531fb37835a24bb395336266874dd3180394"
+    }
+  ],
+  "storage": {
+    "scope": "15 changed source/test files and this task named evidence + synthetic roots only",
+    "newManagedWorktrees": 0,
+    "reusedWorktree": true,
+    "changedFilesTotalBytes": 227268,
+    "changedFilesBytesAreNotNetGrowth": true,
+    "syntheticRoots": 189,
+    "syntheticFiles": 198,
+    "syntheticBytes": 5156864,
+    "rawEvidence": [
+      {
+        "name": "public-cost-08-tests-02.txt",
+        "bytes": 25518,
+        "sha256": "75c8ba67d346a4ebc4ec00b0fad68cfddd521a54bb5079291b093fb2ad59f1b8"
+      },
+      {
+        "name": "public-cost-08-tests-03.txt",
+        "bytes": 4280,
+        "sha256": "e3012e3f61865fcf286f26275734042b3fbea140d4b0cf8075e738fab36bc348"
+      },
+      {
+        "name": "public-cost-08-tests-final.txt",
+        "bytes": 4269,
+        "sha256": "0160062f992b3eb2ef717523b2e05799a492da770b1ce4b6d32718614fe5fa19"
+      },
+      {
+        "name": "public-cost-08-closure-final.txt",
+        "bytes": 574,
+        "sha256": "06554cbb9a497defdb73cdccdbdb232ea85a30475945d8bd65330dba164dfb40"
+      },
+      {
+        "name": "public-cost-08-typecheck-02.json",
+        "bytes": 68,
+        "sha256": "436ad001722e26862b9ec6610d6433db17137dee05e2909cf240019062940160"
+      },
+      {
+        "name": "public-cost-08-typecheck-final.json",
+        "bytes": 68,
+        "sha256": "436ad001722e26862b9ec6610d6433db17137dee05e2909cf240019062940160"
+      },
+      {
+        "name": "public-cost-08-source-metadata.json",
+        "bytes": 2531,
+        "sha256": "fa287067cd9479be2b85aad8ccf745fabc0fb4fa74ecf40f0a9bbef683500d8f"
+      },
+      {
+        "name": "public-cost-08-local-storage-metadata.json",
+        "bytes": 4,
+        "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+      },
+      {
+        "name": "public-cost-08-local-storage-host-metadata.json",
+        "bytes": 44648,
+        "sha256": "ce1cd9ceb258116efff4aae4361e3916c718ef171a364203dc2a5386d831dd05"
+      }
+    ],
+    "priorSameScopeBytes": null,
+    "classification": "C: code/reports/review evidence retained; no deletion approval inferred",
+    "tempNamespace": "host process; sandbox namespace zero was not the test storage scope"
+  }
+}

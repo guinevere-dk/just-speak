@@ -2,6 +2,23 @@
 
 | 항목 | 현재 |
 |---|---|
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-COST-CLOSURE-08 / REVIEW** |
+| 지시서 | 사용자 채팅의08 직접 지시1–7항. 원격5b12ee6의07 REVIEW를 보존하고 별도 후보에서 수행. 새 TASK 자동 발행 없음 |
+| 구현 후보 / SHA | `codex/public-cost-closure-08` / **`4bd798f48c12eb11618cd30eef4a89793f208796`** |
+| 결과 | **PARTIAL / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. Gateway live 차단·PUBLIC 필수 예산·서버 측 비용 상한·독립 head 대조·가입 속도 제한 후보 |
+| 검증 | 고유277 PASS,15 suites,TypeScript689파일 진단0. 배포 패키징6건은 child build 가드에 막혀 별도 BLOCKED/미검증 |
+| 남은 최우선 P0 | 독립된 단일 예산 witness의 운영 구현·내구성/직렬화 미입증. 전체 요청 token counter와 M4A decoder도 없음. 기본 PUBLIC 실행기는 키/DB 접근 전 차단 |
+| 운영 관측 | Render 두 live SHA/진입점 재조회, 자동배포off. 08 미배포. 실제 env·키 공유·billing mode·Play 가격 UNKNOWN |
+| 상품 | 무료3/유료총33·월12,900원 기준. PUBLIC 횟수권/테스트 구매 충돌 거부, 판매명시0. 기존 구매 DB 보존·전환 자동화 없음 |
+| 보고서 | [RESULT](reports/RELEASE-004-PUBLIC-COST-CLOSURE-08-RESULT.md) · [ROUTES](reports/RELEASE-004-PUBLIC-COST-CLOSURE-08-ROUTES.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-COST-CLOSURE-08-VALIDATION.json) |
+| ChatGPT 검토 | 대기. Codex 자체 PASS 없음 |
+| 보호 / HOLD | 원본 앱88·runner·서버·07 후보·QA APK/키/증거 보존. 유료AI·실결제·운영DB/키 직접접근·빌드·서명·설치·배포0. AAB_READY=false, signed AAB0/1·graph0/1, TASK-026/028·Track B HOLD |
+| 종료 | 일반 push 및 remote SHA 확인 후 중단. 다음 TASK 시작 안 함 |
+
+## 보존 이력 — PUBLIC-OPS-GATE-07 REVIEW
+
+| 항목 | 현재 |
+|---|---|
 | **현재 작업 / 상태** | **RELEASE-004-PUBLIC-OPS-GATE-07 / REVIEW** |
 | 지시서 | 2026-11-08 사용자 채팅의 PUBLIC-OPS-GATE-07 1–7항 직접 지시. 원격 기준27849da에는 QA06 PASS만 있었으며 별도 READY/TASK를 임의 발행하지 않음 |
 | 모델 / 추론 | 사용자 요청 GPT-6 Astra / xhigh. 별도 모델 전환·하위 에이전트 없음 |
