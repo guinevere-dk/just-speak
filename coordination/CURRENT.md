@@ -2,6 +2,23 @@
 
 | 항목 | 현재 |
 |---|---|
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-OPS-VERIFY-09 / REVIEW** |
+| 지시 | 사용자 직접09 지시. 모델 GPT-6.1 Sol / High. 임의 후속 TASK 발행 없음 |
+| 기준 후보 / 보고 | `e040fe2240a8167e478e4b2b7ac23bcada154d6b` / `820bf4ea164bd59bcb7d6ae3274602cca0f28285`, 보존 |
+| 실제 OpenAI | 조직 enforced 월$15·80/100% 경고 확인. just-speak 프로젝트 cap 없음(FAILED). 활성키1·폐기 로컬키1 동일project, 실제 Render key 매핑 UNKNOWN |
+| 실제 Render | Account4e1b54c/Gateway2c7e5c9 live,각instance1·/var/data1GB. 후보 미배포·공통 비용cap/Gateway 차단 미적용. env값·DB상태 UNKNOWN |
+| 결과 | **PARTIAL / PRODUCTION_NO_GO**. 운영 계약 및 통합 P0 미종료 |
+| 비용 권고 | 초기1000코호트 서버일$20/월$300·project$330·8개월600만원 계획안. 현재org$15 유지, 실제 설정 변경0 |
+| 검증 | 문서·공개 compiled source 대조·비용24행/예비금 산술·workspace:check·JSON/민감정보/diff 검사. 기존301시험 재실행 없음 |
+| 보고서 | [RESULT](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [COSTS](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-COSTS.json) |
+| 최소 후속1건 | 기존08 후보의 FFmpeg/count/영속budget/매기동HOLD/수동재개/알림 통합·비운영 인수검증. 자동 착수 안 함 |
+| 보호/검토 | 실제 키/DB·운영변경·유료호출·결제·배포·Play·새빌드0. AAB_READY=false·signed AAB0/1·graph0/1·TASK-026/028/Track B HOLD. ChatGPT 검토 대기 |
+| 종료 | 일반 push 및 remote SHA 대조 뒤 중단 |
+
+## 보존 이력 — 08 후속 최소 구조 REVIEW
+
+| 항목 | 현재 |
+|---|---|
 | **현재 작업 / 상태** | **RELEASE-004-PUBLIC-COST-CLOSURE-08 후속 최소 구조 / REVIEW** |
 | 지시 | 사용자 채팅의08 PARTIAL 검토·실용적 최소 비용 방어1–7항. 새 TASK 발행 없음 |
 | 구현 / SHA | `codex/public-cost-minimal-08` / **`e040fe2240a8167e478e4b2b7ac23bcada154d6b`**, 일반 push/원격 일치 확인 |
