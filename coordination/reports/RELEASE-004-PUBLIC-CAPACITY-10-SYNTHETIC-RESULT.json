@@ -1,0 +1,107 @@
+{
+  "kind": "RESEARCH_PROTOTYPE_NOT_PRODUCT_CAPACITY",
+  "node": "24.15.0",
+  "admission": [
+    {
+      "requests": 2,
+      "writers": 2,
+      "approved": 500,
+      "newlyApproved": 1,
+      "busyResponses": 0,
+      "replayAndReopen": true
+    },
+    {
+      "requests": 10,
+      "writers": 2,
+      "approved": 500,
+      "newlyApproved": 1,
+      "busyResponses": 0,
+      "replayAndReopen": true
+    },
+    {
+      "requests": 100,
+      "writers": 2,
+      "approved": 500,
+      "newlyApproved": 1,
+      "busyResponses": 0,
+      "replayAndReopen": true
+    }
+  ],
+  "load": [
+    {
+      "concurrency": 1,
+      "requests": 10,
+      "mockProviderDelayMs": 25,
+      "p95Ms": 41.24750000000006,
+      "rssStart": 92397568,
+      "peakRss": 92860416,
+      "busyErrors": 0,
+      "walBytes": 255472
+    },
+    {
+      "concurrency": 5,
+      "requests": 50,
+      "mockProviderDelayMs": 25,
+      "p95Ms": 47.292100000000005,
+      "rssStart": 92860416,
+      "peakRss": 93724672,
+      "busyErrors": 0,
+      "walBytes": 1417312
+    },
+    {
+      "concurrency": 10,
+      "requests": 100,
+      "mockProviderDelayMs": 25,
+      "p95Ms": 53.63149999999996,
+      "rssStart": 93458432,
+      "peakRss": 95916032,
+      "busyErrors": 0,
+      "walBytes": 3757472
+    },
+    {
+      "concurrency": 30,
+      "requests": 300,
+      "mockProviderDelayMs": 25,
+      "p95Ms": 61.01760000000013,
+      "rssStart": 95965184,
+      "peakRss": 98332672,
+      "busyErrors": 0,
+      "walBytes": 10815032
+    }
+  ],
+  "storage": [
+    {
+      "months": 1,
+      "rows": 1500,
+      "bytes": 2121728,
+      "payloadBytesPerRow": 1024
+    },
+    {
+      "months": 8,
+      "rows": 12000,
+      "bytes": 16855040,
+      "payloadBytesPerRow": 1024
+    },
+    {
+      "months": 12,
+      "rows": 18000,
+      "bytes": 25276416,
+      "payloadBytesPerRow": 1024
+    },
+    {
+      "waiters": 500,
+      "bytes": 147456
+    },
+    {
+      "waiters": 2000,
+      "bytes": 540672
+    },
+    {
+      "waiters": 10000,
+      "bytes": 2658304
+    }
+  ],
+  "checks": 19,
+  "paidAiCalls": 0,
+  "productionRequests": 0
+}
