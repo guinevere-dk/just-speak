@@ -1,0 +1,374 @@
+{
+  "task": "RELEASE-004-PUBLIC-COST-CLOSURE-08",
+  "followup": "MINIMUM",
+  "status": "REVIEW",
+  "result": "PARTIAL",
+  "implementationSha": "e040fe2240a8167e478e4b2b7ac23bcada154d6b",
+  "parentSha": "4bd798f48c12eb11618cd30eef4a89793f208796",
+  "cooperationBaseSha": "92348306c794447b4f91dcf1022217ad2e53290e",
+  "tests": {
+    "passed": 301,
+    "failed": 0,
+    "pending": 0,
+    "suites": 17,
+    "aggregation": "295 from 16 distinct suites with final JSON + packaging 6; incomplete native crash runs excluded",
+    "files": [
+      {
+        "file": "tests/accounts/serverAccountStore.test.ts",
+        "passed": 51,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/accountAiGateway.test.ts",
+        "passed": 22,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/server/costTelemetry.test.ts",
+        "passed": 21,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/subscriptionService.test.ts",
+        "passed": 33,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/server/accountVerificationRuntime.test.ts",
+        "passed": 11,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/server/betaGateway.test.ts",
+        "passed": 17,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/serverAccountExchange.test.ts",
+        "passed": 15,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/accountAiBudget.test.ts",
+        "passed": 21,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/accountAiBudgetGateway.test.ts",
+        "passed": 10,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/creditPackGateway.test.ts",
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/subscriptionLifecycleComposition.test.ts",
+        "passed": 3,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/publicAiGate.test.ts",
+        "passed": 17,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/publicCostClosure.test.ts",
+        "passed": 38,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/publicTokenCounter.test.ts",
+        "passed": 18,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/subscriptionSales.test.ts",
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/publicOpsAllowance.test.ts",
+        "passed": 10,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      }
+    ],
+    "packaging": {
+      "suite": "gatewayDeployment",
+      "node": "24.15.0",
+      "passed": 6,
+      "failed": 0,
+      "pending": 0,
+      "success": true
+    },
+    "packagingBoundaryAssertions": 6
+  },
+  "typecheck": {
+    "mode": "typecheck",
+    "files": 694,
+    "diagnostics": []
+  },
+  "workspaceCheck": {
+    "canonical": "PASS",
+    "version": "1.1.9",
+    "versionCode": 88,
+    "release82Ancestor": true
+  },
+  "intermediateFailures": [
+    {
+      "file": "public-cost-minimal08-packaging-01.txt",
+      "result": "5/6; non-loopback fixture rejected by local-only guard"
+    },
+    {
+      "file": "public-cost-minimal08-packaging-02.txt",
+      "result": "5/6; stale stop exit0 assertion after deliberately rejected live exit1"
+    },
+    {
+      "file": "public-cost-minimal08-regression-final.txt",
+      "result": "INCOMPLETE; final JSON absent; exit not captured"
+    },
+    {
+      "file": "public-cost-minimal08-regression-batch-2.txt",
+      "result": "INCOMPLETE; Windows exit -1073740791 (0xC0000409), cause UNKNOWN; each of 4 suites subsequently completed independently"
+    }
+  ],
+  "artifacts": [
+    {
+      "profile": "beta-gateway",
+      "id": "2f2cbaf686309d42823f97a640df292499f0319804ac5e9161afae84d380bbb3",
+      "sourceRevision": "e040fe2240a8167e478e4b2b7ac23bcada154d6b",
+      "compiler": "6.0.3",
+      "sourceFiles": 163,
+      "payloadFiles": 162,
+      "sourceAndPayloadHashesMatch": true
+    },
+    {
+      "profile": "account-verification",
+      "id": "343b085baee647d7166067cf494374080ac7803f96d10dfd022607286d53c6d7",
+      "sourceRevision": "e040fe2240a8167e478e4b2b7ac23bcada154d6b",
+      "compiler": "6.0.3",
+      "sourceFiles": 164,
+      "payloadFiles": 163,
+      "sourceAndPayloadHashesMatch": true
+    }
+  ],
+  "inputs": [
+    {
+      "file": "deploy/account-verification/.env.example",
+      "bytes": 3998,
+      "sha256": "469d60c01d44be18fb8d9cd24c47d0f17ec669d132b95db7d914d404a54ad34d"
+    },
+    {
+      "file": "deploy/account-verification/README.md",
+      "bytes": 9371,
+      "sha256": "eb0097b3016b537ec6dec9978afb11e9bfea68a907f3606be1d14468b83c207c"
+    },
+    {
+      "file": "deploy/gateway/render.yaml",
+      "bytes": 2010,
+      "sha256": "6ef7771a3902b80b35787e6fdf14c9ca3b86e07bdbd326f6f94fc809accc4fa2"
+    },
+    {
+      "file": "docs/PUBLIC_COST_MINIMUM.md",
+      "bytes": 12740,
+      "sha256": "63381caf9904e102c7963312344f58f8cd4ebb38034597f270a01802bba536f8"
+    },
+    {
+      "file": "scripts/buildBetaGateway.cjs",
+      "bytes": 11058,
+      "sha256": "ff7bbcacbe5252cddb385b11a429953c4468bec0f470bf7e965d008b22c9ef6c"
+    },
+    {
+      "file": "scripts/publicCostPackagingGuard.cjs",
+      "bytes": 4220,
+      "sha256": "62de0dc0e222c0aac07b18b7475647627998632bcb2b53bc6e982048603c8ce6"
+    },
+    {
+      "file": "scripts/validatePublicCostPackaging.cjs",
+      "bytes": 2623,
+      "sha256": "bc62a556f4789feac4dfdcbe9dbb6cfce629e8f81be66e10a05a74b4e302ce1a"
+    },
+    {
+      "file": "src/server/accounts/publicCostEnvelope.ts",
+      "bytes": 7580,
+      "sha256": "4a7b41a583c7a426e144491862090c5f07d8e94d400c060ee306d8856c4af4a0"
+    },
+    {
+      "file": "src/server/accounts/publicTokenCounter.ts",
+      "bytes": 3062,
+      "sha256": "2656576fd3c4213dfbd13bed04f2d92a7f8df88b6159a4e27ba7bb156c07b661"
+    },
+    {
+      "file": "tests/accounts/publicTokenCounter.test.ts",
+      "bytes": 4132,
+      "sha256": "8442ace6fdbad5b550d9e25fbf13e716b911d638873ffb513649f5b12c37f1ff"
+    },
+    {
+      "file": "tests/helpers/publicCostPackagingBoundary.cjs",
+      "bytes": 764,
+      "sha256": "288be2bf329691539534e2e065b80d86f2dc7c24a4457c46b485d1d1e7191ade"
+    },
+    {
+      "file": "tests/server/gatewayDeployment.test.ts",
+      "bytes": 14006,
+      "sha256": "c37182a4433245b63932c416e27dd2ba39c5962909fcaa82c7b3e57a5aca795e"
+    }
+  ],
+  "rawLogs": [
+    {
+      "file": "public-cost-minimal08-isolated-10.txt",
+      "bytes": 587,
+      "sha256": "c430abf99b31358e4394cee67033039977817d46213e00e0a00bf4c253a751e3"
+    },
+    {
+      "file": "public-cost-minimal08-isolated-11.txt",
+      "bytes": 552,
+      "sha256": "7782f44437f7c503a03eb3de1ca3492f6bc9d7cb7204721a7a56ffd8fb3256d5"
+    },
+    {
+      "file": "public-cost-minimal08-isolated-8.txt",
+      "bytes": 581,
+      "sha256": "559576ea28126594c4b6c7ccfd96913777821cf2a52245afac2fa60a4ac9b1f9"
+    },
+    {
+      "file": "public-cost-minimal08-isolated-9.txt",
+      "bytes": 567,
+      "sha256": "aa4ffbca435f6eb48b6342895e31147581569c438a970bc028f96c4f7860559a"
+    },
+    {
+      "file": "public-cost-minimal08-packaging-01.txt",
+      "bytes": 2063,
+      "sha256": "3d29470114ec400f069644ba8355f9e4130a9077d033608be0dc1323b2da07f8"
+    },
+    {
+      "file": "public-cost-minimal08-packaging-02.txt",
+      "bytes": 2630,
+      "sha256": "589163d3340e69f4a3cff8c8b812992b3403a002d306f44fbfb72808c8d407b2"
+    },
+    {
+      "file": "public-cost-minimal08-packaging-03.txt",
+      "bytes": 1826,
+      "sha256": "ce4cf001fdd4d5d376abf8d9a791a72ee5e5a34595692ae5dbb5972f8247d2fe"
+    },
+    {
+      "file": "public-cost-minimal08-packaging-committed.txt",
+      "bytes": 1196,
+      "sha256": "7f0d32993aa2467c755fd3ba5800d870d9eef9d67e09e0f6303299f3076305fb"
+    },
+    {
+      "file": "public-cost-minimal08-packaging-final.txt",
+      "bytes": 1196,
+      "sha256": "cb656e88a7b64a3d74ff87e6a3f6708aa0d1fea96896f993bf8c491b6023d1f7"
+    },
+    {
+      "file": "public-cost-minimal08-regression-batch-0.txt",
+      "bytes": 1352,
+      "sha256": "d2457a7d3d7ce92c93fceff07ea73a47f84809f09063c824421fef4193010e96"
+    },
+    {
+      "file": "public-cost-minimal08-regression-batch-1.txt",
+      "bytes": 1357,
+      "sha256": "74cdab4e00b2848e00ec0e7f4372dcd69ff0112950115c3b6404e7b2e3deb517"
+    },
+    {
+      "file": "public-cost-minimal08-regression-batch-2.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "public-cost-minimal08-regression-batch-3.txt",
+      "bytes": 1358,
+      "sha256": "3b815a7018906ed2b7e70cf6f9931bce4d71b5dc4b811b336ea0db33d536f370"
+    },
+    {
+      "file": "public-cost-minimal08-regression-final.txt",
+      "bytes": 631,
+      "sha256": "0dd95df21823d5a8f0fb737e0244b1627e5634cf2b9a597106efc2366b0c8a20"
+    },
+    {
+      "file": "public-cost-minimal08-tests-01.txt",
+      "bytes": 1086,
+      "sha256": "40edf64ce949705d4571d29025795bf6b828a51ec558e9bf6bc6b05b059720ce"
+    },
+    {
+      "file": "public-cost-minimal08-typecheck.json",
+      "bytes": 68,
+      "sha256": "32105e2256f9e89b063b286f39b570b92fc25b1576a545bf85f4d04dc3646ff0"
+    }
+  ],
+  "storage": {
+    "changedFiles": 12,
+    "changedFileBytes": 75564,
+    "candidateDist": {
+      "files": 981,
+      "bytes": 8801636
+    },
+    "rawLogBytes": 17050,
+    "baseline": "not measured: no delta claim",
+    "classification": "C: source, report, test evidence preserved",
+    "existingFilesDeleted": 0,
+    "scope": "changed files, this task log prefix, candidate dist/beta-gateway and dist/account-verification only; no full cache or temp scan"
+  },
+  "runtime": {
+    "nodeTested": "24.15.0",
+    "targetNode": "24.22.1",
+    "targetLinuxDeployment": "NOT_RUN",
+    "providerSettings": "UNKNOWN",
+    "officialCountCalls": 0,
+    "ffmpegExecutions": 0,
+    "paidAiCalls": 0,
+    "realPayments": 0,
+    "deployments": 0,
+    "playActions": 0
+  },
+  "guards": {
+    "legacyGatewayLiveBlocked": true,
+    "witnessUnchanged": true,
+    "publicDefaultFailClosed": true,
+    "product": "free3/paidTotal33/KRW12900 unchanged",
+    "customerData": "not read or changed"
+  },
+  "aabReady": false,
+  "productionGo": false,
+  "publicCostClosure": false,
+  "holds": [
+    "TASK-026",
+    "TASK-028",
+    "Track B"
+  ],
+  "signedAabUsed": 0,
+  "graphUsed": 0
+}

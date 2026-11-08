@@ -2,6 +2,24 @@
 
 | 항목 | 현재 |
 |---|---|
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-COST-CLOSURE-08 후속 최소 구조 / REVIEW** |
+| 지시 | 사용자 채팅의08 PARTIAL 검토·실용적 최소 비용 방어1–7항. 새 TASK 발행 없음 |
+| 구현 / SHA | `codex/public-cost-minimal-08` / **`e040fe2240a8167e478e4b2b7ac23bcada154d6b`**, 일반 push/원격 일치 확인 |
+| 권장 구조 | 전용 OpenAI project hard limit + 단일 AI 계정 서버 + 영속 예산 + 재시작/복구 HOLD·수동 재개. 실제 대체 통제 입증 전 witness/기존 guard 유지 |
+| 판정 | **PARTIAL / PUBLIC_COST_CLOSURE=false / PRODUCTION_NO_GO**. 공식 provider hard limit은 지연 초과 가능; 실제 설정 UNKNOWN |
+| 구현 진전 | 공식 input-token counter 후보18시험, 서버 패키징 검증 경로/Node 표기/구 Gateway exit1 기대 수정. FFmpeg 설계·최소 P0 기준 문서화, runtime 자동 연결 없음 |
+| 검증 | 고유301 PASS(회귀295+패키징6),17suites,TypeScript694파일 진단0. 중간 Windows native0xC0000409 기록 보존, 분할 최종 JSON만 집계. target Linux/Node24.22.1 배포 미검증 |
+| 최우선 P0 | 실제 project enforcement·키/소비자 격리·단일writer 운영 계약 증거. 이후 FFmpeg·Terra 실제 계수 계약·기동 HOLD/복구를 통합 검증해야 witness 대체 가능 |
+| 상품/자료 | 무료3/유료총33·월12,900원·구 Gateway 독립 AI 차단·개인정보/DB/결제 보존 유지. 실제 settings/판매 활성화 변경0 |
+| 보고서 | [MINIMUM RESULT](reports/RELEASE-004-PUBLIC-COST-CLOSURE-08-MINIMUM-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-COST-CLOSURE-08-MINIMUM-VALIDATION.json) · [후보 최소 설계](https://github.com/guinevere-dk/just-speak/blob/e040fe2240a8167e478e4b2b7ac23bcada154d6b/docs/PUBLIC_COST_MINIMUM.md) |
+| ChatGPT 검토 | 대기. Codex 자체 PASS 처리 없음 |
+| 보호/HOLD | 기존08·앱/키/DB/QA 증거 보존. 실제 AI(계수 포함)·결제·배포·Play·모바일 빌드0. AAB_READY=false·signed AAB0/1·graph0/1·TASK-026/028/Track B HOLD |
+| 종료 | REVIEW 일반 push·원격 SHA 확인 후 중단. 다음 TASK 없음 |
+
+## 보존 이력 — 08 최초 PARTIAL / REVIEW
+
+| 항목 | 현재 |
+|---|---|
 | **현재 작업 / 상태** | **RELEASE-004-PUBLIC-COST-CLOSURE-08 / REVIEW** |
 | 지시서 | 사용자 채팅의08 직접 지시1–7항. 원격5b12ee6의07 REVIEW를 보존하고 별도 후보에서 수행. 새 TASK 자동 발행 없음 |
 | 구현 후보 / SHA | `codex/public-cost-closure-08` / **`4bd798f48c12eb11618cd30eef4a89793f208796`** |
