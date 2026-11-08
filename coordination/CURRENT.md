@@ -17,7 +17,8 @@
 | 용량 증거 | disk표시 Account2.2MB/Gateway0.6MB·각1GB. 합성19assert·240금융시나리오 검증. 제품/Linux/복구/실부하 용량 PASS 아님 |
 | P0 | PUBLIC credit-packs/단일admission·기존paid/checkout race,운영공통비용·FFmpeg/count/HOLD/알림,실요금·quality총량/복구 미검증 |
 | 보고 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-10-RESULT.md) · [COSTS](reports/RELEASE-004-PUBLIC-CAPACITY-10-COSTS.json) · [API MATRIX](reports/RELEASE-004-PUBLIC-CAPACITY-10-API-MATRIX.md) · [WAITLIST](reports/RELEASE-004-PUBLIC-CAPACITY-10-WAITLIST-DESIGN.md) |
-| ChatGPT 검토 | **PASS (조사/합성 한정)**, 검토 대상 `d85f56495c3201f6e0c1f554b22d8db2824ee16b`. [근거·잔여 P0](reports/RELEASE-004-PUBLIC-CAPACITY-10-CHATGPT-REVIEW.md). 비용계산·공식 API 대조; 실용량/영속예산/동시부하/상품 전환은 아직 FAILED/UNKNOWN |\n| 종료 | ChatGPT가 조사 산출물만 PASS로 종결. 500명 실처리/공개 출시 인증 아님. 신규 TASK 자동 발행·착수 금지 |
+| ChatGPT 검토 | **PASS (조사/합성 한정)**, 검토 대상 `d85f56495c3201f6e0c1f554b22d8db2824ee16b`. [근거·잔여 P0](reports/RELEASE-004-PUBLIC-CAPACITY-10-CHATGPT-REVIEW.md). 비용계산·공식 API 대조; 실용량/영속예산/동시부하/상품 전환은 아직 FAILED/UNKNOWN |
+| 종료 | ChatGPT가 조사 산출물만 PASS로 종결. 500명 실처리/공개 출시 인증 아님. 신규 TASK 자동 발행·착수 금지 |
 | 출시/보존 | **PRODUCTION_NO_GO, AAB_READY=false**, signed AAB0/1·graph0/1, TASK-026/028·Track B HOLD, 07/08 미배포 및 조직 월$15 유지. 운영·실결제·AI·Play·빌드·배포0 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-OPS-VERIFY-09 / REVIEW
