@@ -1,0 +1,760 @@
+{
+  "observedAt": "2026-11-08",
+  "method": "Render MCP read-only; numeric metadata only; no DB/log/env bodies",
+  "services": [
+    {
+      "id": "srv-db9j7ndg1s2s738ts8mg",
+      "deploy": {
+        "id": "dep-dbfu8uh42hec73d11e2g",
+        "status": "live",
+        "commit": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+        "finishedAt": "2026-10-26T23:39:15.976986Z"
+      },
+      "timeRange": {
+        "start": "2026-11-07T04:00:00Z",
+        "end": "2026-11-08T04:00:00Z"
+      },
+      "metrics": [
+        {
+          "type": "http_request_count",
+          "series": [
+            {
+              "statusCode": "200",
+              "unit": "unitless",
+              "values": [
+                {
+                  "timestamp": "2026-11-07T04:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T05:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T06:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T07:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T12:00:00Z",
+                  "value": 1
+                },
+                {
+                  "timestamp": "2026-11-07T13:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T14:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T15:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T16:00:00Z",
+                  "value": 4
+                },
+                {
+                  "timestamp": "2026-11-07T17:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T18:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T19:00:00Z",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "statusCode": "404",
+              "unit": "unitless",
+              "values": [
+                {
+                  "timestamp": "2026-11-07T04:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T05:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T06:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T07:00:00Z",
+                  "value": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cpu_usage",
+          "series": [
+            {
+              "statusCode": null,
+              "unit": "cpu",
+              "values": [
+                {
+                  "timestamp": "2026-11-07T04:00:00Z",
+                  "value": 0.0003725661
+                },
+                {
+                  "timestamp": "2026-11-07T05:00:00Z",
+                  "value": 0.00036197083
+                },
+                {
+                  "timestamp": "2026-11-07T06:00:00Z",
+                  "value": 0.0003765872
+                },
+                {
+                  "timestamp": "2026-11-07T07:00:00Z",
+                  "value": 0.00037392444
+                },
+                {
+                  "timestamp": "2026-11-07T08:00:00Z",
+                  "value": 0.000371615
+                },
+                {
+                  "timestamp": "2026-11-07T09:00:00Z",
+                  "value": 0.0003663739
+                },
+                {
+                  "timestamp": "2026-11-07T10:00:00Z",
+                  "value": 0.00041168334
+                },
+                {
+                  "timestamp": "2026-11-07T11:00:00Z",
+                  "value": 0.00041269418
+                },
+                {
+                  "timestamp": "2026-11-07T12:00:00Z",
+                  "value": 0.0003902439
+                },
+                {
+                  "timestamp": "2026-11-07T13:00:00Z",
+                  "value": 0.00039465196
+                },
+                {
+                  "timestamp": "2026-11-07T14:00:00Z",
+                  "value": 0.0003831686
+                },
+                {
+                  "timestamp": "2026-11-07T15:00:00Z",
+                  "value": 0.00038476806
+                },
+                {
+                  "timestamp": "2026-11-07T16:00:00Z",
+                  "value": 0.00038481582
+                },
+                {
+                  "timestamp": "2026-11-07T17:00:00Z",
+                  "value": 0.00038715277
+                },
+                {
+                  "timestamp": "2026-11-07T18:00:00Z",
+                  "value": 0.00038048055
+                },
+                {
+                  "timestamp": "2026-11-07T19:00:00Z",
+                  "value": 0.00038814527
+                },
+                {
+                  "timestamp": "2026-11-07T20:00:00Z",
+                  "value": 0.00038145416
+                },
+                {
+                  "timestamp": "2026-11-07T21:00:00Z",
+                  "value": 0.00038283222
+                },
+                {
+                  "timestamp": "2026-11-07T22:00:00Z",
+                  "value": 0.00038429306
+                },
+                {
+                  "timestamp": "2026-11-07T23:00:00Z",
+                  "value": 0.00039441304
+                },
+                {
+                  "timestamp": "2026-11-08T00:00:00Z",
+                  "value": 0.00039202804
+                },
+                {
+                  "timestamp": "2026-11-08T01:00:00Z",
+                  "value": 0.00039359945
+                },
+                {
+                  "timestamp": "2026-11-08T02:00:00Z",
+                  "value": 0.0003736339
+                },
+                {
+                  "timestamp": "2026-11-08T03:00:00Z",
+                  "value": 0.00036542222
+                },
+                {
+                  "timestamp": "2026-11-08T04:00:00Z",
+                  "value": 0.0003688775
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "memory_usage",
+          "series": [
+            {
+              "statusCode": null,
+              "unit": "bytes",
+              "values": [
+                {
+                  "timestamp": "2026-11-07T04:00:00Z",
+                  "value": 96563200
+                },
+                {
+                  "timestamp": "2026-11-07T05:00:00Z",
+                  "value": 96624640
+                },
+                {
+                  "timestamp": "2026-11-07T06:00:00Z",
+                  "value": 96804860
+                },
+                {
+                  "timestamp": "2026-11-07T07:00:00Z",
+                  "value": 96563200
+                },
+                {
+                  "timestamp": "2026-11-07T08:00:00Z",
+                  "value": 96808960
+                },
+                {
+                  "timestamp": "2026-11-07T09:00:00Z",
+                  "value": 96567300
+                },
+                {
+                  "timestamp": "2026-11-07T10:00:00Z",
+                  "value": 89509890
+                },
+                {
+                  "timestamp": "2026-11-07T11:00:00Z",
+                  "value": 94523390
+                },
+                {
+                  "timestamp": "2026-11-07T12:00:00Z",
+                  "value": 94908420
+                },
+                {
+                  "timestamp": "2026-11-07T13:00:00Z",
+                  "value": 95330300
+                },
+                {
+                  "timestamp": "2026-11-07T14:00:00Z",
+                  "value": 95285250
+                },
+                {
+                  "timestamp": "2026-11-07T15:00:00Z",
+                  "value": 95367170
+                },
+                {
+                  "timestamp": "2026-11-07T16:00:00Z",
+                  "value": 95690750
+                },
+                {
+                  "timestamp": "2026-11-07T17:00:00Z",
+                  "value": 95621120
+                },
+                {
+                  "timestamp": "2026-11-07T18:00:00Z",
+                  "value": 95813630
+                },
+                {
+                  "timestamp": "2026-11-07T19:00:00Z",
+                  "value": 95883260
+                },
+                {
+                  "timestamp": "2026-11-07T20:00:00Z",
+                  "value": 95813630
+                },
+                {
+                  "timestamp": "2026-11-07T21:00:00Z",
+                  "value": 95842300
+                },
+                {
+                  "timestamp": "2026-11-07T22:00:00Z",
+                  "value": 95834110
+                },
+                {
+                  "timestamp": "2026-11-07T23:00:00Z",
+                  "value": 96006140
+                },
+                {
+                  "timestamp": "2026-11-08T00:00:00Z",
+                  "value": 96030720
+                },
+                {
+                  "timestamp": "2026-11-08T01:00:00Z",
+                  "value": 96243710
+                },
+                {
+                  "timestamp": "2026-11-08T02:00:00Z",
+                  "value": 96301060
+                },
+                {
+                  "timestamp": "2026-11-08T03:00:00Z",
+                  "value": 96563200
+                },
+                {
+                  "timestamp": "2026-11-08T04:00:00Z",
+                  "value": 96219140
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "http_latency",
+          "series": []
+        },
+        {
+          "type": "bandwidth_usage",
+          "series": [
+            {
+              "statusCode": null,
+              "unit": "mb",
+              "values": [
+                {
+                  "timestamp": "2026-11-07T04:00:00Z",
+                  "value": 0.017329216
+                },
+                {
+                  "timestamp": "2026-11-07T05:00:00Z",
+                  "value": 0.017279625
+                },
+                {
+                  "timestamp": "2026-11-07T06:00:00Z",
+                  "value": 0.017378807
+                },
+                {
+                  "timestamp": "2026-11-07T07:00:00Z",
+                  "value": 0.017329216
+                },
+                {
+                  "timestamp": "2026-11-07T08:00:00Z",
+                  "value": 0.017390251
+                },
+                {
+                  "timestamp": "2026-11-07T09:00:00Z",
+                  "value": 0.01734066
+                },
+                {
+                  "timestamp": "2026-11-07T10:00:00Z",
+                  "value": 0.017329216
+                },
+                {
+                  "timestamp": "2026-11-07T11:00:00Z",
+                  "value": 0.017995834
+                },
+                {
+                  "timestamp": "2026-11-07T12:00:00Z",
+                  "value": 0.025536537
+                },
+                {
+                  "timestamp": "2026-11-07T13:00:00Z",
+                  "value": 0.017329216
+                },
+                {
+                  "timestamp": "2026-11-07T14:00:00Z",
+                  "value": 0.017329216
+                },
+                {
+                  "timestamp": "2026-11-07T15:00:00Z",
+                  "value": 0.030309677
+                },
+                {
+                  "timestamp": "2026-11-07T16:00:00Z",
+                  "value": 0.017378807
+                },
+                {
+                  "timestamp": "2026-11-07T17:00:00Z",
+                  "value": 0.017279625
+                },
+                {
+                  "timestamp": "2026-11-07T18:00:00Z",
+                  "value": 0.025486946
+                },
+                {
+                  "timestamp": "2026-11-07T19:00:00Z",
+                  "value": 0.017378807
+                },
+                {
+                  "timestamp": "2026-11-07T20:00:00Z",
+                  "value": 0.017329216
+                },
+                {
+                  "timestamp": "2026-11-07T21:00:00Z",
+                  "value": 0.017390251
+                },
+                {
+                  "timestamp": "2026-11-07T22:00:00Z",
+                  "value": 0.013866425
+                },
+                {
+                  "timestamp": "2026-11-07T23:00:00Z",
+                  "value": 0.017378807
+                },
+                {
+                  "timestamp": "2026-11-08T00:00:00Z",
+                  "value": 0.017223358
+                },
+                {
+                  "timestamp": "2026-11-08T01:00:00Z",
+                  "value": 0.01727295
+                },
+                {
+                  "timestamp": "2026-11-08T02:00:00Z",
+                  "value": 0.01732254
+                },
+                {
+                  "timestamp": "2026-11-08T03:00:00Z",
+                  "value": 0.01732254
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "srv-dapr62s9v7es739l8ejg",
+      "deploy": {
+        "id": "dep-db6bvdajnfac73d753o0",
+        "status": "live",
+        "commit": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+        "finishedAt": "2026-10-12T11:09:09.275545Z"
+      },
+      "timeRange": {
+        "start": "2026-11-07T04:00:00Z",
+        "end": "2026-11-08T04:00:00Z"
+      },
+      "metrics": [
+        {
+          "type": "http_request_count",
+          "series": [
+            {
+              "statusCode": "200",
+              "unit": "unitless",
+              "values": [
+                {
+                  "timestamp": "2026-11-07T04:00:00Z",
+                  "value": 1
+                },
+                {
+                  "timestamp": "2026-11-07T05:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T06:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T07:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T18:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T19:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-08T04:00:00Z",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "statusCode": "404",
+              "unit": "unitless",
+              "values": [
+                {
+                  "timestamp": "2026-11-07T04:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T05:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T06:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-07T07:00:00Z",
+                  "value": 0
+                },
+                {
+                  "timestamp": "2026-11-08T04:00:00Z",
+                  "value": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cpu_usage",
+          "series": [
+            {
+              "statusCode": null,
+              "unit": "cpu",
+              "values": [
+                {
+                  "timestamp": "2026-11-07T04:00:00Z",
+                  "value": 0.00028147167
+                },
+                {
+                  "timestamp": "2026-11-07T05:00:00Z",
+                  "value": 0.00027839473
+                },
+                {
+                  "timestamp": "2026-11-07T06:00:00Z",
+                  "value": 0.0002833178
+                },
+                {
+                  "timestamp": "2026-11-07T07:00:00Z",
+                  "value": 0.0002777339
+                },
+                {
+                  "timestamp": "2026-11-07T08:00:00Z",
+                  "value": 0.0002780525
+                },
+                {
+                  "timestamp": "2026-11-07T09:00:00Z",
+                  "value": 0.0002843461
+                },
+                {
+                  "timestamp": "2026-11-07T10:00:00Z",
+                  "value": 0.00027695193
+                },
+                {
+                  "timestamp": "2026-11-07T11:00:00Z",
+                  "value": 0.00027674416
+                },
+                {
+                  "timestamp": "2026-11-07T12:00:00Z",
+                  "value": 0.00028146416
+                },
+                {
+                  "timestamp": "2026-11-07T13:00:00Z",
+                  "value": 0.00027516278
+                },
+                {
+                  "timestamp": "2026-11-07T14:00:00Z",
+                  "value": 0.00028027722
+                },
+                {
+                  "timestamp": "2026-11-07T15:00:00Z",
+                  "value": 0.00027320583
+                },
+                {
+                  "timestamp": "2026-11-07T16:00:00Z",
+                  "value": 0.0002749336
+                },
+                {
+                  "timestamp": "2026-11-07T17:00:00Z",
+                  "value": 0.0002816611
+                },
+                {
+                  "timestamp": "2026-11-07T18:00:00Z",
+                  "value": 0.00028078555
+                },
+                {
+                  "timestamp": "2026-11-07T19:00:00Z",
+                  "value": 0.00027603362
+                },
+                {
+                  "timestamp": "2026-11-07T20:00:00Z",
+                  "value": 0.00028144443
+                },
+                {
+                  "timestamp": "2026-11-07T21:00:00Z",
+                  "value": 0.00027541834
+                },
+                {
+                  "timestamp": "2026-11-07T22:00:00Z",
+                  "value": 0.00027871862
+                },
+                {
+                  "timestamp": "2026-11-07T23:00:00Z",
+                  "value": 0.00027928723
+                },
+                {
+                  "timestamp": "2026-11-08T00:00:00Z",
+                  "value": 0.00027829694
+                },
+                {
+                  "timestamp": "2026-11-08T01:00:00Z",
+                  "value": 0.00028361945
+                },
+                {
+                  "timestamp": "2026-11-08T02:00:00Z",
+                  "value": 0.0002782725
+                },
+                {
+                  "timestamp": "2026-11-08T03:00:00Z",
+                  "value": 0.00027906138
+                },
+                {
+                  "timestamp": "2026-11-08T04:00:00Z",
+                  "value": 0.00028494667
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "memory_usage",
+          "series": [
+            {
+              "statusCode": null,
+              "unit": "bytes",
+              "values": [
+                {
+                  "timestamp": "2026-11-07T04:00:00Z",
+                  "value": 58617856
+                },
+                {
+                  "timestamp": "2026-11-07T05:00:00Z",
+                  "value": 58941440
+                },
+                {
+                  "timestamp": "2026-11-07T06:00:00Z",
+                  "value": 59219970
+                },
+                {
+                  "timestamp": "2026-11-07T07:00:00Z",
+                  "value": 58957824
+                },
+                {
+                  "timestamp": "2026-11-07T08:00:00Z",
+                  "value": 58699776
+                },
+                {
+                  "timestamp": "2026-11-07T09:00:00Z",
+                  "value": 58880000
+                },
+                {
+                  "timestamp": "2026-11-07T10:00:00Z",
+                  "value": 58880000
+                },
+                {
+                  "timestamp": "2026-11-07T11:00:00Z",
+                  "value": 58949630
+                },
+                {
+                  "timestamp": "2026-11-07T12:00:00Z",
+                  "value": 58617856
+                },
+                {
+                  "timestamp": "2026-11-07T13:00:00Z",
+                  "value": 58880000
+                },
+                {
+                  "timestamp": "2026-11-07T14:00:00Z",
+                  "value": 58621950
+                },
+                {
+                  "timestamp": "2026-11-07T15:00:00Z",
+                  "value": 58621950
+                },
+                {
+                  "timestamp": "2026-11-07T16:00:00Z",
+                  "value": 58687490
+                },
+                {
+                  "timestamp": "2026-11-07T17:00:00Z",
+                  "value": 58621950
+                },
+                {
+                  "timestamp": "2026-11-07T18:00:00Z",
+                  "value": 59142144
+                },
+                {
+                  "timestamp": "2026-11-07T19:00:00Z",
+                  "value": 58945536
+                },
+                {
+                  "timestamp": "2026-11-07T20:00:00Z",
+                  "value": 58617856
+                },
+                {
+                  "timestamp": "2026-11-07T21:00:00Z",
+                  "value": 58617856
+                },
+                {
+                  "timestamp": "2026-11-07T22:00:00Z",
+                  "value": 58617856
+                },
+                {
+                  "timestamp": "2026-11-07T23:00:00Z",
+                  "value": 58621950
+                },
+                {
+                  "timestamp": "2026-11-08T00:00:00Z",
+                  "value": 58941440
+                },
+                {
+                  "timestamp": "2026-11-08T01:00:00Z",
+                  "value": 58617856
+                },
+                {
+                  "timestamp": "2026-11-08T02:00:00Z",
+                  "value": 58621950
+                },
+                {
+                  "timestamp": "2026-11-08T03:00:00Z",
+                  "value": 58687490
+                },
+                {
+                  "timestamp": "2026-11-08T04:00:00Z",
+                  "value": 58880000
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "http_latency",
+          "series": []
+        },
+        {
+          "type": "bandwidth_usage",
+          "series": [
+            {
+              "statusCode": null,
+              "unit": "mb",
+              "values": [
+                {
+                  "timestamp": "2026-11-07T17:00:00Z",
+                  "value": 0.00054454803
+                },
+                {
+                  "timestamp": "2026-11-08T03:00:00Z",
+                  "value": 0.002070427
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

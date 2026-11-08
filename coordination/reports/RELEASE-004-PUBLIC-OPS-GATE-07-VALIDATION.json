@@ -1,0 +1,176 @@
+{
+  "task": "RELEASE-004-PUBLIC-OPS-GATE-07",
+  "implementationSha": "16fe37c423b44660510275ff342153cff76240be",
+  "baseSha": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+  "tests": {
+    "mode": "test",
+    "success": true,
+    "suites": 13,
+    "passedSuites": 13,
+    "failedSuites": 0,
+    "tests": 196,
+    "passed": 196,
+    "failed": 0,
+    "pending": 0,
+    "files": [
+      {
+        "file": "tests/commerce/creditPackRecovery.test.ts",
+        "passed": 40,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/subscriptionService.test.ts",
+        "passed": 33,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/server/accountVerificationRuntime.test.ts",
+        "passed": 11,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/creditPacks.test.ts",
+        "passed": 31,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/accountAiBudget.test.ts",
+        "passed": 21,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/accountAiBudgetGateway.test.ts",
+        "passed": 10,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/subscriptionLifecycleComposition.test.ts",
+        "passed": 3,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/publicAiGate.test.ts",
+        "passed": 17,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/server/adaptiveAiLimits.test.ts",
+        "passed": 6,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/accounts/adminMonitorUi.test.ts",
+        "passed": 6,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/security/adminMonitorRoutes.test.ts",
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/commerce/publicOpsAllowance.test.ts",
+        "passed": 10,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "file": "tests/server/publicOpsCostModel.test.ts",
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      }
+    ]
+  },
+  "typecheck": {
+    "files": 685,
+    "diagnostics": []
+  },
+  "workspaceCanonical": "PASS",
+  "workspaceCandidate": "EXPECTED_REFUSAL_CANONICAL_ONLY",
+  "newBuilds": 0,
+  "liveProviderCalls": 0,
+  "livePaymentCalls": 0,
+  "deploys": 0,
+  "keyReads": 0,
+  "files": [
+    {
+      "path": "src/server/accounts/publicAiGate.ts",
+      "bytes": 9283,
+      "sha256": "2773f138e0a2e776c6df48139b80fc1d8b4788bfe20d3f847675dde7c2514e57"
+    },
+    {
+      "path": "src/server/accounts/accountAiBudget.ts",
+      "bytes": 12259,
+      "sha256": "8c140479ca575caa6f7778f798c0aec91429028c6d5f598988c589097d82a169"
+    },
+    {
+      "path": "src/server/accounts/accountVerificationRuntime.ts",
+      "bytes": 10480,
+      "sha256": "08cef807dafc416f8af014df656ef598040470710ce923ec47264cdeeb18162b"
+    },
+    {
+      "path": "scripts/publicOpsCostModel.cjs",
+      "bytes": 2948,
+      "sha256": "9b5084966a1dfd26193077ea7d772a2c9b7294013d07006f769256b967012c07"
+    },
+    {
+      "path": "tests/accounts/publicAiGate.test.ts",
+      "bytes": 7390,
+      "sha256": "34ebe956fdab3d52f3178cf5cda64f2e8268b7d7a165eec50d94bb3f95971a2d"
+    },
+    {
+      "path": "tests/accounts/accountAiBudgetGateway.test.ts",
+      "bytes": 12328,
+      "sha256": "6b36c1ebc0f0279063c449fdee2a540485093185ce40e7b6b2c98d1b61bc5666"
+    },
+    {
+      "path": "tests/commerce/publicOpsAllowance.test.ts",
+      "bytes": 3344,
+      "sha256": "98c27885a3c5bdc9738a9b4e7cd93fc625a66a7457da61a10fa7174945ee651a"
+    },
+    {
+      "path": "tests/server/publicOpsCostModel.test.ts",
+      "bytes": 1168,
+      "sha256": "9f21b5f4e211113b262d16b1451da0f803a7e064a7505710e178c189bea8ca33"
+    }
+  ],
+  "storage": {
+    "scope": "Only this task new managed checkout tracked files, named reports and synthetic fixture roots; no old cache scan",
+    "candidateTrackedFiles": 1475,
+    "candidateTrackedBytes": 33250577,
+    "reportFilesAtMeasurement": 6,
+    "reportBytesAtMeasurement": 91498,
+    "finalTestEvidenceBytes": 3732,
+    "preservedSyntheticRoots": 71,
+    "preservedSyntheticFiles": 74,
+    "preservedSyntheticBytes": 2215936,
+    "previousSameScopeMeasurement": null,
+    "existingUserFileDeletion": 0,
+    "classification": "C: candidate/source/reports/test evidence retained; no cleanup approval inferred"
+  }
+}
