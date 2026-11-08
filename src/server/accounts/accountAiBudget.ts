@@ -4,6 +4,7 @@ import {lstatSync,realpathSync} from 'fs';
 import {basename,dirname,isAbsolute,parse,resolve} from 'path';
 import {PRODUCT_AI_MODELS} from '../../config/aiModels';
 import type {BetaOperation} from '../betaStore';
+import type {SqlitePublicAiGate} from './publicAiGate';
 export type AiDispatchEnvelope={model:string;inputBytes:number;maxOutputTokens:number};
 type Policy={model:string;maxInputBytes:number;maxOutputTokens:number;estimateMicros:number;upperBoundMicros:number};
 export type AccountAiBudgetConfig={approvalId:string;ownerAlias:string;currency:string;validFromMs:number;validUntilMs:number;
@@ -61,7 +62,7 @@ type Usage={inputTokens:number|null;outputTokens:number|null;cachedInputTokens:n
  * budget. Every writer uses the same DB; restore needs its generation watermark. */
 export class SqliteAccountAiBudget {
   private readonly db:Database.Database;private readonly config:AccountAiBudgetConfig;
-  constructor(path:string,root:string,config:AccountAiBudgetConfig,private readonly now=Date.now){
+  constructor(path:string,root:string,config:AccountAiBudgetConfig,private readonly now=Date.now,private readonly publicGate?:SqlitePublicAiGate){
     this.config=validateAccountAiBudgetConfig(config);validateAiBudgetPath(path,root);this.db=new Database(path);
     try{this.db.pragma('busy_timeout=5000');this.db.transaction(()=>{
       const rows=this.db.prepare("SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").all();
@@ -84,7 +85,7 @@ export class SqliteAccountAiBudget {
     const ref=this.ref(account,job,operation),p=this.config.operations[operation as keyof AccountAiBudgetConfig['operations']];
     if(!/^[a-f0-9]{64}$/.test(fingerprint)||!envelope||envelope.model!==p.model||!integer(envelope.inputBytes,1)||envelope.inputBytes>p.maxInputBytes
       ||!integer(envelope.maxOutputTokens)||envelope.maxOutputTokens!==p.maxOutputTokens)throw Error('AI_BUDGET_ENVELOPE_DENIED');
-    return this.db.transaction(()=>{
+    const reserved=this.db.transaction(()=>{
       if(this.db.prepare("SELECT 1 FROM ai_budget_attempts WHERE usage_state='review' LIMIT 1").get())throw Error('AI_BUDGET_REVIEW_REQUIRED');
       const n=this.now(),clock=this.db.prepare('SELECT last_ms FROM ai_budget_clock WHERE singleton=1').get() as {last_ms:number};
       if(!integer(n)||n>MAX_TIME||n<clock.last_ms||n<this.config.validFromMs||n>=this.config.validUntilMs)throw Error('AI_BUDGET_CLOCK_OR_APPROVAL_INVALID');
@@ -97,6 +98,9 @@ export class SqliteAccountAiBudget {
       this.db.prepare("INSERT INTO ai_budget_attempts VALUES(?,?,?,?,?,?,?,?,?,'unknown',NULL,NULL)").run(ref,day,operation,p.model,fingerprint,hash(this.config),n,p.estimateMicros,p.upperBoundMicros);
       this.db.prepare('UPDATE ai_budget_clock SET last_ms=? WHERE singleton=1').run(n);return true;
     }).immediate();
+    // Separate durable stores deliberately over-reserve on interruption/denial;
+    // never compensate by replaying a potentially dispatched provider request.
+    return reserved&&(!this.publicGate||this.publicGate.reserve(ref,p.upperBoundMicros));
   }
   /** Server telemetry only: client costTrace/output is never usage authority.
    * Usage is separate from estimates, and neither is an actual paid invoice. */
@@ -117,6 +121,7 @@ export class SqliteAccountAiBudget {
       if(r.usage_hash&&r.usage_hash!==digest){this.db.prepare("UPDATE ai_budget_attempts SET usage_state='review' WHERE attempt_ref=?").run(ref);return;}
       this.db.prepare('UPDATE ai_budget_attempts SET usage_json=?,usage_hash=?,usage_state=? WHERE attempt_ref=?').run(json,digest,r.usage_state==='review'?'review':state,ref);
     }).immediate();
+    this.publicGate?.finish(ref,invalid?'unknown':v.outcome??'unknown');
   }
   close(){this.db.close();}
 }

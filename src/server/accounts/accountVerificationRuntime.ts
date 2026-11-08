@@ -1,4 +1,5 @@
 import {accountAiBudgetConfigFromEnv,SqliteAccountAiBudget} from './accountAiBudget';
+import {publicAiGatePolicyFromEnv,SqlitePublicAiGate} from './publicAiGate';
 import {SubscriptionSales} from '../billing/subscriptionSales';
 import {appUpdatePolicy} from '../appUpdatePolicy';
 import {AdminMonitor,operationsConfiguration} from '../admin/adminMonitor';
@@ -44,6 +45,8 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
  if(env.VERORY_CREDIT_PACK_SALES_ENABLED!==undefined&&!['0','1'].includes(env.VERORY_CREDIT_PACK_SALES_ENABLED))throw Error('BILLING_CONFIGURATION_INVALID');
  if(operationsConfig&&config.phase==='bootstrap')throw Error('OPERATIONS_CONFIG_INVALID');
  const budgetConfig=config.phase==='ai-approved'?accountAiBudgetConfigFromEnv(env):undefined;
+ const publicGatePolicy=publicAiGatePolicyFromEnv(env);
+ if(publicGatePolicy&&(config.phase!=='ai-approved'||publicGatePolicy.currency!==budgetConfig?.currency))throw Error('PUBLIC_AI_POLICY_INVALID');
  if(process.platform==='win32')throw Error('VERIFICATION_PLATFORM_UNSUPPORTED');
  if(env.VERORY_BILLING_MODEL!=='credit-packs'&&existsSync(join(config.root,'credit-packs.sqlite')))throw Error('BILLING_MODEL_ROLLBACK_REVIEW_REQUIRED');
  const opened:{close():void}[]=[],keys:Buffer[]=[];let closed=false;
@@ -86,7 +89,8 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    if(config.reports){const reports=new SqliteAiReports(join(config.root,'ai-reports.sqlite'),config.root,reportKey!,Number(env.VERORY_AI_REPORT_TTL_MS));opened.push(reports);authority.reports=reports;}
    if(config.phase==='ai-approved'){
     const results=new SqliteAccountAiResults(join(config.root,'account-ai.sqlite'),config.root,resultKey!,Number(env.VERORY_AI_RESULT_TTL_MS));opened.push(results);
-    const budget=new SqliteAccountAiBudget(join(config.root,'ai-budget.sqlite'),config.root,budgetConfig!);opened.push(budget);
+    const publicGate=publicGatePolicy?new SqlitePublicAiGate(join(config.root,'public-ai-gate.sqlite'),config.root,publicGatePolicy):undefined;if(publicGate)opened.push(publicGate);
+    const budget=new SqliteAccountAiBudget(join(config.root,'ai-budget.sqlite'),config.root,budgetConfig!,Date.now,publicGate);opened.push(budget);
     ai={budget,results,upstream:{upstreamMode:'live',openAiKey:env.OPENAI_API_KEY,isLiveCallAuthorized:true}};
    }
   }

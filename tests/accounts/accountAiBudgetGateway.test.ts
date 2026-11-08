@@ -3,6 +3,7 @@ import {SqliteCreditPackLedger} from '../../src/server/billing/creditPackLedger'
 import {purchaseReference} from '../../src/server/billing/playPublisher';
 import {CREDIT_PACKS} from '../../src/commerce/billing/creditPacks';
 import {SqliteAccountAiBudget} from '../../src/server/accounts/accountAiBudget';
+import {SqlitePublicAiGate} from '../../src/server/accounts/publicAiGate';
 import {readAiBudgetPage} from '../../src/server/accounts/accountAiOperations';
 import {syntheticBudgetConfig} from '../helpers/aiBudgetFixtures';
 import {mkdtempSync,rmSync} from 'fs';
@@ -51,6 +52,12 @@ test('HTTP daily cap denies before provider and restores the user allowance whil
   expect((await generate('one')).status).toBe(200);expect((await generate('two')).status).toBe(200);
   const blocked=await generate('three');expect(blocked.status).toBe(429);expect(upstream).toHaveBeenCalledTimes(2);
   expect(balance()).toBe(1);expect(readAiBudgetPage(root,{limit:10}).rows).toHaveLength(2);
+});
+
+test('PUBLIC-OPS HTTP paused global gate sends no provider call and preserves customer allowance/results',async()=>{
+ await stop();budget!.close();const gate=new SqlitePublicAiGate(join(root,'public-ai-gate.sqlite'),root,{approvalId:'approval_http_fixture',currency:'XTS',validFromMs:now-1,validUntilMs:now+86400000,dailyMicros:100,monthlyMicros:100,maxConcurrent:1,failureThreshold:1},()=>now);
+ budget=new SqliteAccountAiBudget(join(root,'ai-budget.sqlite'),root,syntheticBudgetConfig(now),()=>now,gate);await start();
+ try{ledger.enroll(issued.principal);const before=balance();expect((await generate('held')).status).toBe(503);expect(upstream).toHaveBeenCalledTimes(0);expect(balance()).toBe(before);expect(gate.snapshot().pending).toBe(0);}finally{gate.close();}
 });
 test('HTTP parallel distinct requests cannot overspend the last budget slot',async()=>{
   expect((await generate('one')).status).toBe(200);
