@@ -1,17 +1,23 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-08 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-10 / READY (ChatGPT 지시)
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-10 / REVIEW
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-10 / READY** |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-10 / REVIEW** |
 | 지시서 | [500명 운영 용량·투자금·대기열·증설 API 조사](tasks/RELEASE-004-PUBLIC-CAPACITY-10.md) |
 | 모델·추론 | **GPT-6.1 Sol / High** (권장) |
-| 기준 구현/브랜치 | `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1` / `codex/isolated-learning-transfer` |
+| 기준 구현/브랜치 | 동기화 `0e9a02e007bab01b70926130077c7f8df197071c`, 제품 후보 `e040fe2240a8167e478e4b2b7ac23bcada154d6b` 보존 / `codex/isolated-learning-transfer` |
+| 조사·합성증거 SHA | **`b760f81cfc83ee2d175bceb1c7429f13dc770ac6`**, 최종비용이연확장 **`dec71b175ff006b8338bbdc23d5045bc0c66ee69`**. 제품기능구현 아님 |
 | 목적 | 공개 정원 **500명(내부 비공개)**, 월 무료3회, 활성 5·15·30회 비구독 상품; 500명 용량·월16만원 적정성·8개월 예비금·API 증설 가능 여부 확인 |
 | 실행 범위 | 운영 비밀 제외 read-only 메타데이터·기존 코드 감사·모의 부하/합성 비용 계산·대기열 설계. 운영 DB 실조회·비밀/키 열람 금지 |
 | 최우선 교정 | 09의 **1000명·월33회 구독** 전제 폐기. subscription inactive, 5/15/30회 횟수권만 유효 |
-| 종료 | REVIEW 결과 4종 제출 후 중단. 자동 다음 TASK 금지 |
+| 결과 | **PARTIAL/NO_GO**. 무료 정상기초 월9.3~10.6만원 추정,2x·환율1600은18.1만원. 월16만원으로무료·유료공급보장불가 |
+| 권고 | 안전월투입 약40만원,8개월320만원＋미사용권제공충당. 서버일$6/월$150·project$165·org앱배분$180 계획만,실설정변경0 |
+| 용량 증거 | disk표시 Account2.2MB/Gateway0.6MB·각1GB. 합성19assert·240금융시나리오 검증. 제품/Linux/복구/실부하 용량 PASS 아님 |
+| P0 | PUBLIC credit-packs/단일admission·기존paid/checkout race,운영공통비용·FFmpeg/count/HOLD/알림,실요금·quality총량/복구 미검증 |
+| 보고 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-10-RESULT.md) · [COSTS](reports/RELEASE-004-PUBLIC-CAPACITY-10-COSTS.json) · [API MATRIX](reports/RELEASE-004-PUBLIC-CAPACITY-10-API-MATRIX.md) · [WAITLIST](reports/RELEASE-004-PUBLIC-CAPACITY-10-WAITLIST-DESIGN.md) |
+| 종료 | REVIEW 일반 push·remote SHA대조 후 중단. ChatGPT검토대기,자동 다음 TASK 금지 |
 | 출시/보존 | **PRODUCTION_NO_GO, AAB_READY=false**, signed AAB0/1·graph0/1, TASK-026/028·Track B HOLD, 07/08 미배포 및 조직 월$15 유지. 운영·실결제·AI·Play·빌드·배포0 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-OPS-VERIFY-09 / REVIEW

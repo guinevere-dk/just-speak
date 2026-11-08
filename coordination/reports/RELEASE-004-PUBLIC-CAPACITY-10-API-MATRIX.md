@@ -1,0 +1,22 @@
+# CAPACITY-10 — 조회·변경 API 조사 (2026-11-08 / REVIEW)
+
+공식 API 존재와 현재 계정의 write 권한은 별개다. 이번 write/배포/과금변경0. 권한 확인을 위해 PATCH/POST를 시험하지 않았다. 원본 설정/키/DB 보존.
+
+| 대상 | read / write API와 공식 근거 | 실제 권한·배포·중단 | 비용 / 필요한 작업 |
+|---|---|---|---|
+| Render 디스크 점유 | [GET /v1/metrics/disk-usage](https://api-docs.render.com/reference/get-disk-usage), [disk-capacity](https://api-docs.render.com/reference/get-disk-capacity), resource=service ID | MCP get_metrics enum은disk 미지원. UI Disk Usage의 read만 성공: Account2.2MB/Gateway0.6MB,각1GB. 정확한 API byte 응답은 미취득 | UI 반올림 값을 정확한 DB bytes로 변환하지 않음. API read scope가 있는 소유자라면 위GET만 호출해 확인 가능 |
+| Render 디스크 증설 | [PATCH /v1/disks/{diskId}](https://api-docs.render.com/reference/update-disk), sizeGB 정수 | write 권한UNKNOWN. 새 size>현재만 가능,축소불가. 서비스 active필수; 별도deploy 요구는 문서에 없음. 변경 중 무중단 보증UNKNOWN | $0.25/GB·월 목록가,1→2GB +$0.25. 변경전backup/복원계획·점유경보·수동승인 필요 |
+| Render CPU/RAM | [PATCH /v1/services/{serviceId}](https://api-docs.render.com/reference/update-service), serviceDetails.plan | [공식 compute 문서](https://render.com/docs/compute-plans): API update만으로deploy 안 됨, 별도trigger deploy 필요. disk attached는 중단 발생. 현재read성공/writeUNKNOWN |0.5c-512mb $7→1c-2g $25,서비스당+$18/월. 두서비스면+$36. 앱기능과별개. 실제승인·backup·중단창 필요 |
+| Render instance/autoscale | 서비스/metrics GET, scaling API는 [공식 scaling](https://render.com/docs/scaling) | [disk제약](https://render.com/docs/disks): attached service 다중instance 불가. Pro workspace라도 예외 없음 | 디스크분리/분산DB 전환은 이번해법 아님. 단일writer·수직증설 먼저 |
+| Render workspace/청구 | Dashboard Billing의 workspace plan/invoice 집계, [가격](https://render.com/pricing) | service metadata read는 성공. 정확한 invoice/Hobby·Pro 실적용은UNKNOWN. 별도 billing API endpoint는 이번문서에서미확인; 추정경로 호출 안 함 | Hobby$0,Pro$25/월+compute,차액$25. Workspace Pro와1c-2g컴퓨트는다른항목. 전송포함5/25GB,초과public$0.15/GB [근거](https://render.com/docs/outbound-bandwidth) |
+| Firebase Auth / Identity Platform | Auth 관리/사용량 API와 Cloud Quotas 조회는 다른기능. [Cloud Quotas API](https://docs.cloud.google.com/docs/quotas/reference/rest), quotaInfos GET, quotaPreferences GET/POST/PATCH | actual enabled service·quotaId·IAM권한UNKNOWN. [Quota Viewer/Admin](https://docs.cloud.google.com/docs/quotas/view-manage) 또는custompermission 필요. preference요청은provider심사·처리 후이며 즉시증설보증 없음 | quota증가≠지출한도. Google/email 500~10,500MAU 계획은Tier1무료범위지만다른앱합산·실제SKUUNKNOWN. SMS/MFA는별도 [요금](https://cloud.google.com/identity-platform/pricing) |
+| RTDN/PubSub/Cloud Run | quota와service별설정 API. [PubSub 요금](https://cloud.google.com/pubsub/pricing), [Cloud Quotas](https://docs.cloud.google.com/docs/quotas/api-overview) | 실제topic/subscription/backlog/재전달·Cloud Run사용여부UNKNOWN. RTDN subscriber 수신 server코드는있으나Cloud서비스권한미조회 | messagebasic첫10GiB/월무료,이후$40/TiB;보관·전송별도. 무료범위는billing account공유. 실제청구0보증 아님 |
+| Google alerts-only budget | Cloud Billing Budgets API GET/list/create/patch [개요](https://docs.cloud.google.com/billing/docs/how-to/budgets) | budget조회/변경IAMUNKNOWN. alert만으로트래픽차단안됨 | 예산증가≠Auth/DB/서버용량증가. 지연청구·누락비용경보 필요 |
+| Google spend-cap budget | [공식설명/API연결](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) | Budgets API로관리 가능. 1project+1eligible service·monthly. configureSpendCap권한별도. 실제계정자격UNKNOWN | 적격목록Gemini API/Agent Platform/Cloud Run/functions. Firebase Auth/PubSub/전체Blaze비용에보편적cap으로사용불가. 추정gross로차단,비즉시·초과액청구,월자동해제 주의 |
+| OpenAI 조직 hard cap | [GET/POST/DELETE /v1/organization/spend_limit](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/spend_limit) | UI만의무 아님. Admin API인증/권한 필요,현재admin key접근/write권한UNKNOWN. 실제GET/POST0 |09조직enforced$15보존. threshold_amount는cents. 배포불필요,적용전파지연·초과가능 |
+| OpenAI 프로젝트 hard cap | [GET/POST/DELETE /v1/organization/projects/{project_id}/spend_limit](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/subresources/spend_limit) | 공식변경API존재 확인. alert API와구분. 현재projectcap없음은09UI증거,이번변경0 | project$165계획,org앱배분$180+타앱승인액 계획. [범위/지연](https://developers.openai.com/api/docs/guides/spend-limits). 실제설정변경은소유자별도승인 |
+| 내부 승인 정원 | 현재제품에해당control API구현없음. 소유자전용PATCH설계는 WAITLIST 문서 | 신규구현필요. MFA/역할분리·changeId멱등·revision/감사·singlewriter transaction. deploy후적용,현재설정변경0 | cap증설은반복무료의무+미사용paidescrow+AI/compute/disk용량증명 묶음수동승인. 매출에의한자동상향 금지 |
+
+실제권한 확인은 소유자의 IAM/RBAC/토큰 scope 목록을 비밀제외 확인하거나 명시승인된 read GET으로 수행한다. read성공으로write권한을추론하지 않는다. API가문서에없는항목은미확인이며‘API없음’이라고단정하지 않았다. Render전송량·Cloud예산/API자체는서비스500명처리·지출절대상한을보장하지 않는다.
+
+자동증설을구현하지 않았다. 실제증설은 (1)미사용횟수권·무료3회 공급의무자금확보 (2)부하·디스크/복구확인 (3)소유자승인 (4)필요한deploy/중단창 (5)실제반영·청구확인을거친다.
