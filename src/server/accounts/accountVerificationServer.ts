@@ -1,4 +1,5 @@
 import type {SqliteAccountAiBudget} from './accountAiBudget';
+import type {PublicCostMeter} from './publicCostEnvelope';
 import {accountAttemptBudget} from '../adaptiveAiLimits';
 import {APP_UPDATE_POLICY_PATH,AppUpdatePolicy} from '../../config/appUpdate';
 import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS} from '../../config/adminMonitor';
@@ -31,13 +32,14 @@ import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
 const publicRoutes:Readonly<Record<string,string>>={[APP_UPDATE_POLICY_PATH]:'GET','/privacy-policy':'GET','/account-deletion':'GET','/health':'GET','/readiness':'GET','/api/v1/play-bootstrap/challenge':'POST','/api/v1/play-bootstrap/verify':'POST'};
 const accountRoutes:Readonly<Record<string,string>>={'/api/v1/account/ai-report':'POST','/api/v1/account/challenge':'POST','/api/v1/account/session':'POST','/api/v1/account/status':'POST','/api/v1/account/logout':'POST',
  '/api/v1/account/deletion/request':'POST','/api/v1/account/deletion/status':'GET','/api/v1/account/service/status':'GET','/api/v1/account/service/consent':'POST','/api/v1/account/service/age':'POST','/api/v1/billing/receipts':'GET','/api/v1/billing/status':'GET','/api/v1/billing/allowance':'GET','/api/v1/billing/verify':'POST','/api/v1/billing/rtdn':'POST'};
-export type VerificationDependencies={appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
+export type VerificationDependencies={publicMode?:boolean;publicCostMeter?:PublicCostMeter;appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
  authority?:{creditPacks?:CreditPackDependencies;sales?:SubscriptionSales;operations?:AdminMonitor;reports?:SqliteAiReports;deletions?:SqliteAccountDeletionRequests;accounts:SqliteAccountStore;verifier:FirebaseTokenVerifier;participation:SqliteAccountServiceParticipation;allowances:SqliteAllowanceLedger;subscriptions:SqliteSubscriptionStore;
   publisher:PlayPublisher&VoidedPurchaseReader;identities:readonly string[];installs:readonly string[];notification:{subscription:string;authenticate:{verify(header:string|undefined):Promise<void>}}};
  ai?:{budget?:SqliteAccountAiBudget;results:SqliteAccountAiResults;upstream:Pick<GatewayServerOptions,'upstreamMode'|'openAiKey'|'isLiveCallAuthorized'|'mockUpstream'>};};
 /** Explicit synthetic dependencies are supported by offline tests. The real
  * entrypoint never serves mocked AI for a user's arbitrary recording. */
 export function createAccountVerificationServer(deps:VerificationDependencies){
+ if(deps.publicMode&&(!deps.ai?.budget||!deps.publicCostMeter||deps.authority?.creditPacks||deps.authority?.sales))throw Error('PUBLIC_AUTHORITY_REQUIRED');
  if(deps.aiExecutionUntilMs!==undefined&&(!Number.isSafeInteger(deps.aiExecutionUntilMs)||deps.aiExecutionUntilMs<1))throw Error('VERIFICATION_CONFIGURATION_INVALID');
  if(!['bootstrap','billing-only','ai-approved'].includes(deps.phase))throw Error('VERIFICATION_CONFIGURATION_INVALID');
  const admission=deps.admissionPolicy??'allowlist';
@@ -54,7 +56,7 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
   const installProof=(header?:string)=>{const p=deps.store.accountInstallProof(header);if(!closedBeta&&!installs.has(hash(p.sessionId)))throw new GatewayError('AUTH_INVALID');return p;};
   const verifier:FirebaseTokenVerifier={verify:async token=>{const value=await a.verifier.verify(token);if(value.issuer!=='https://securetoken.google.com/verory'||(!closedBeta&&!identities.has(hash(JSON.stringify([value.issuer,value.subject])))))throw new GatewayError('AUTH_INVALID');return value;}};
   const accounts=new AccountSessionService(a.accounts,verifier,installProof,deps.now);
-  const policy={packageName:'com.justspeak.app',products:[{productId:APPROVED_MONTHLY_SUBSCRIPTION.productId,basePlanId:APPROVED_MONTHLY_SUBSCRIPTION.basePlanId}],allowTestPurchases:true,maxVerificationAgeMs:30000};
+  const policy={packageName:'com.justspeak.app',products:[{productId:APPROVED_MONTHLY_SUBSCRIPTION.productId,basePlanId:APPROVED_MONTHLY_SUBSCRIPTION.basePlanId}],allowTestPurchases:!deps.publicMode,maxVerificationAgeMs:30000};
   if(deps.phase==='ai-approved'&&!deps.ai)throw Error('VERIFICATION_AI_CONFIGURATION_REQUIRED');
   processor=a.creditPacks?new CreditPackLifecycleProcessor({...a.creditPacks,accountForBillingBinding:binding=>a.accounts.accountForBillingBinding(binding),bindingForAccount:id=>a.accounts.billingBinding(id),now:deps.now??a.creditPacks.now}):new BillingLifecycleProcessor({sales:a.sales,policy,publisher:a.publisher,voided:a.publisher,subscriptions:a.subscriptions,allowances:a.allowances,bindingForAccount:id=>a.accounts.billingBinding(id),now:deps.now});
   composition={...createAccountGatewayComposition({creditPacks:a.creditPacks,sales:a.sales,accounts,participation:a.participation,allowances:a.allowances,subscriptions:a.subscriptions,publisher:a.publisher,policy,candidatePolicyId:a.creditPacks?CREDIT_PACK_ACCOUNT_POLICY_ID:CANDIDATE_ACCOUNT_POLICY_ID,
@@ -74,7 +76,7 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
     ...(!closedBeta?{accountRequestBudget:{maximumActive:1,reservedGlobalSlots:1,maximumRequestsPerMinute:12}}:{})};
  }
  let stopReports:(()=>void)|undefined;
- const server=createGatewayServer({upstreamMode:'mock',...(deps.phase==='ai-approved'?deps.ai!.upstream:{}),store:deps.store,safety:deps.safety,
+ const server=createGatewayServer({publicMode:deps.publicMode,publicCostMeter:deps.publicCostMeter,upstreamMode:'mock',...(deps.phase==='ai-approved'?deps.ai!.upstream:{}),store:deps.store,safety:deps.safety,
   appUpdatePolicy:deps.appUpdatePolicy,playIntegrityVerifier:deps.playIntegrityVerifier,onLog:deps.onLog,readinessCheck:deps.isReady,...composition});
  if(deps.authority?.reports){server.once('listening',()=>{stopReports=deps.authority!.reports!.startExpiryCleanup();});server.once('close',()=>stopReports?.());server.once('error',()=>stopReports?.());}
  for(const event of ['request','checkContinue'] as const){

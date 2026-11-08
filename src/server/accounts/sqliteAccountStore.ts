@@ -118,7 +118,7 @@ function createPrivateFileIfAbsent(path:string) {
  */
 export class SqliteAccountStore {
   private readonly db:Database.Database;
-  constructor(readonly path:string,persistentRoot:string,private readonly now:()=>number=Date.now) {
+  constructor(readonly path:string,persistentRoot:string,private readonly now:()=>number=Date.now,private readonly beforeNewAccount?:()=>void) {
     let opened:Database.Database|undefined;
     try {
       safePath(path,persistentRoot);createPrivateFileIfAbsent(path);opened=new Database(path);this.db=opened;
@@ -223,6 +223,7 @@ export class SqliteAccountStore {
       let account=this.db.prepare('SELECT * FROM accounts WHERE issuer=? AND subject=?').get(identity.issuer,identity.subject) as AccountRow|undefined;
       if(account?.disabled_at_ms!==undefined && account.disabled_at_ms!==null)throw new GatewayError('AUTH_REVOKED');
       if(!account){
+        this.beforeNewAccount?.();
         account={account_id:'va_'+randomUUID(),issuer:identity.issuer,subject:identity.subject,obfuscated_account_id:randomBytes(32).toString('hex'),disabled_at_ms:null};
         this.db.prepare('INSERT INTO accounts VALUES(?,?,?,?,NULL)').run(account.account_id,account.issuer,account.subject,account.obfuscated_account_id);
       }

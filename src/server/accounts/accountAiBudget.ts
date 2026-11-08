@@ -4,7 +4,9 @@ import {lstatSync,realpathSync} from 'fs';
 import {basename,dirname,isAbsolute,parse,resolve} from 'path';
 import {PRODUCT_AI_MODELS} from '../../config/aiModels';
 import type {BetaOperation} from '../betaStore';
-import type {SqlitePublicAiGate} from './publicAiGate';
+import type {PublicCostMeter} from './publicCostEnvelope';
+import {FencedPublicCostAuthority} from './publicCostAuthority';
+type PublicBudgetAuthority={reserve(ref:string,amount:number):boolean;finish(ref:string,outcome:unknown):void};
 export type AiDispatchEnvelope={model:string;inputBytes:number;maxOutputTokens:number};
 type Policy={model:string;maxInputBytes:number;maxOutputTokens:number;estimateMicros:number;upperBoundMicros:number};
 export type AccountAiBudgetConfig={approvalId:string;ownerAlias:string;currency:string;validFromMs:number;validUntilMs:number;
@@ -62,7 +64,9 @@ type Usage={inputTokens:number|null;outputTokens:number|null;cachedInputTokens:n
  * budget. Every writer uses the same DB; restore needs its generation watermark. */
 export class SqliteAccountAiBudget {
   private readonly db:Database.Database;private readonly config:AccountAiBudgetConfig;
-  constructor(path:string,root:string,config:AccountAiBudgetConfig,private readonly now=Date.now,private readonly publicGate?:SqlitePublicAiGate){
+  private readonly publicReservations=new Map<string,number>();
+  constructor(path:string,root:string,config:AccountAiBudgetConfig,private readonly now=Date.now,private readonly publicGate?:PublicBudgetAuthority,private readonly publicMeter?:PublicCostMeter){
+    if(publicMeter&&!(publicGate instanceof FencedPublicCostAuthority))throw Error('PUBLIC_BUDGET_REQUIRED');
     this.config=validateAccountAiBudgetConfig(config);validateAiBudgetPath(path,root);this.db=new Database(path);
     try{this.db.pragma('busy_timeout=5000');this.db.transaction(()=>{
       const rows=this.db.prepare("SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").all();
@@ -80,11 +84,14 @@ export class SqliteAccountAiBudget {
     if(!/^[A-Za-z0-9_:-]{1,160}$/.test(account)||!/^[A-Za-z0-9_:-]{1,128}$/.test(job)||!['transcription','answer_generation'].includes(operation))throw Error('AI_BUDGET_INPUT_INVALID');
     return hash([account,job,operation]);
   }
+  get publicBound(){return !!this.publicMeter&&this.publicGate instanceof FencedPublicCostAuthority;}
   /** False means replay, and forbids another dispatch. */
   reserve(account:string,job:string,operation:BetaOperation,fingerprint:string,envelope:AiDispatchEnvelope):boolean {
     const ref=this.ref(account,job,operation),p=this.config.operations[operation as keyof AccountAiBudgetConfig['operations']];
     if(!/^[a-f0-9]{64}$/.test(fingerprint)||!envelope||envelope.model!==p.model||!integer(envelope.inputBytes,1)||envelope.inputBytes>p.maxInputBytes
       ||!integer(envelope.maxOutputTokens)||envelope.maxOutputTokens!==p.maxOutputTokens)throw Error('AI_BUDGET_ENVELOPE_DENIED');
+    const charge=this.publicMeter?this.publicMeter.maximumCharge(envelope):p.upperBoundMicros;
+    if(charge>p.upperBoundMicros)throw Error('AI_BUDGET_ENVELOPE_DENIED');
     const reserved=this.db.transaction(()=>{
       if(this.db.prepare("SELECT 1 FROM ai_budget_attempts WHERE usage_state='review' LIMIT 1").get())throw Error('AI_BUDGET_REVIEW_REQUIRED');
       const n=this.now(),clock=this.db.prepare('SELECT last_ms FROM ai_budget_clock WHERE singleton=1').get() as {last_ms:number};
@@ -100,7 +107,10 @@ export class SqliteAccountAiBudget {
     }).immediate();
     // Separate durable stores deliberately over-reserve on interruption/denial;
     // never compensate by replaying a potentially dispatched provider request.
-    return reserved&&(!this.publicGate||this.publicGate.reserve(ref,p.upperBoundMicros));
+    if(reserved&&this.publicMeter)this.publicReservations.set(ref,charge);
+    return reserved&&(!this.publicGate||(this.publicMeter
+      ?(this.publicGate as FencedPublicCostAuthority).reserveEnvelope(ref,charge,envelope)
+      :this.publicGate.reserve(ref,charge)));
   }
   /** Server telemetry only: client costTrace/output is never usage authority.
    * Usage is separate from estimates, and neither is an actual paid invoice. */
@@ -108,6 +118,7 @@ export class SqliteAccountAiBudget {
     const ref=this.ref(account,job,operation),v=event as any;if(!v||v.event!=='beta_upstream_attempt')return;
     const p=this.config.operations[operation as keyof AccountAiBudgetConfig['operations']];
     let invalid=v.operation!==operation||v.modelId!==p.model||v.upstreamMode!=='live'||v.usageIntegrity==='invalid';
+    if(this.publicMeter&&v.outcome==='success')try{this.publicMeter.assertSuccessfulUsage(v,this.publicReservations.get(ref));}catch{invalid=true;}
     const numeric=(x:unknown,seconds=false)=>{if(x===undefined||x===null)return null;if(typeof x!=='number'||!Number.isFinite(x)||x<0||x>Number.MAX_SAFE_INTEGER||!seconds&&!Number.isSafeInteger(x)){invalid=true;return null;}return x;};
     const u=v.usage??{},usage:Usage={inputTokens:numeric(u.inputTokens),outputTokens:numeric(u.outputTokens),cachedInputTokens:numeric(u.cachedInputTokens),
       cacheWriteTokens:numeric(u.cacheWriteTokens),reasoningTokens:numeric(u.reasoningTokens),

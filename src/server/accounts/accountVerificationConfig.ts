@@ -1,6 +1,7 @@
 import {VERIFICATION_SECRET_PATHS} from './accountVerificationSecrets';
 import {posix} from 'path';
 import {safetyConfigFromEnv} from '../betaConfig';
+import {publicCostMode} from './publicCostMode';
 export const VERIFICATION_ROOT='/var/data/verory-account-verification';
 export type VerificationPhase='bootstrap'|'billing-only'|'ai-approved';
 const secret=(value:string|undefined)=>!!value&&/^\/etc\/secrets\/[A-Za-z0-9._-]+$/.test(value)&&!value.includes('..');
@@ -13,6 +14,7 @@ const hashList=(raw:string|undefined,min:number,max:number)=>{
  * A distinct Render service and private root are mandatory; LIVE is excluded. */
 export function readAccountVerificationConfig(env:Readonly<Record<string,string|undefined>>){
  const fail=()=>{throw Error('VERIFICATION_CONFIGURATION_INVALID');};
+ let publicMode=false;try{publicMode=publicCostMode(env);}catch{return fail();}
  const phase=env.VERORY_VERIFICATION_PHASE as VerificationPhase,origin=env.VERORY_VERIFICATION_ORIGIN;
  const packs=env.VERORY_BILLING_MODEL==='credit-packs';
  if(env.VERORY_BILLING_MODEL!==undefined&&!['subscription','credit-packs'].includes(env.VERORY_BILLING_MODEL))fail();
@@ -49,7 +51,7 @@ export function readAccountVerificationConfig(env:Readonly<Record<string,string|
  const identities=hashList(env.VERORY_VERIFICATION_IDENTITIES_SHA256_JSON,closedBeta||phase==='bootstrap'?0:1,closedBeta?0:2),installs=hashList(env.VERORY_VERIFICATION_INSTALLS_SHA256_JSON,closedBeta||phase==='bootstrap'?0:1,closedBeta?0:1);
  if(phase!=='bootstrap'){
   if(env.FIREBASE_PROJECT_ID!=='verory'||env.VERORY_ACCOUNT_AUTH_ENABLED!=='1'||env.VERORY_GOOGLE_ACCOUNT_AUTH_ENABLED!=='1'||!credentialFile(env.GOOGLE_APPLICATION_CREDENTIALS)
-    ||!credentialFile(env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE)||!credentialFile(env.VERORY_SUBSCRIPTION_KEY_FILE)||env.VERORY_PLAY_ALLOW_TEST_PURCHASES!=='1'
+    ||!credentialFile(env.VERORY_PLAY_PUBLISHER_CREDENTIALS_FILE)||!credentialFile(env.VERORY_SUBSCRIPTION_KEY_FILE)||env.VERORY_PLAY_ALLOW_TEST_PURCHASES!==(publicMode?'0':'1')
     ||!/^[-a-z0-9]+@verory\.iam\.gserviceaccount\.com$/.test(env.VERORY_PLAY_PUBLISHER_EMAIL??'')
     ||env.VERORY_RTDN_AUDIENCE!==origin+'/api/v1/billing/rtdn'||!/^[-a-z0-9]+@verory\.iam\.gserviceaccount\.com$/.test(env.VERORY_RTDN_PUSH_EMAIL??'')
     ||env.VERORY_RTDN_SUBSCRIPTION!=='projects/verory/subscriptions/verory-play-rtdn-push')fail();

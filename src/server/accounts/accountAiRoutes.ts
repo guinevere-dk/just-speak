@@ -14,6 +14,7 @@ import type {SqliteAccountServiceParticipation} from './accountServiceParticipat
 import {AccountAiSettlement} from './accountAiSettlement';
 import type {SqliteAccountAiBudget,AiDispatchEnvelope} from './accountAiBudget';
 export interface AccountAiContext {
+  publicMode?:boolean;
   operation:BetaOperation;safety:BetaSafetyConfig;upstreamMode?:'mock'|'live';
   execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void,envelope?:AiDispatchEnvelope)=>void,assertParticipation:()=>void,identity?:AccountDispatchIdentity,observeUsage?:(event:unknown)=>void):Promise<any>;
 }
@@ -79,7 +80,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       if(req.headers['content-encoding']||(audio?!/^multipart\/form-data(?:\s*;|$)/i.test(type):!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(type)))throw new GatewayError('UNSUPPORTED_MEDIA');
       if(req.headers['content-length']&&Number(req.headers['content-length'])>max)throw new GatewayError('REQUEST_TOO_LARGE');
       if(req.headers.expect?.toLowerCase()==='100-continue')res.writeContinue();
-      const raw=await readBoundedBody(req,max,ctx.safety.bodyTimeoutMs),input=parseBetaRequest(ctx.operation,raw,type,ctx.safety);
+      const raw=await readBoundedBody(req,max,ctx.safety.bodyTimeoutMs),input=parseBetaRequest(ctx.operation,raw,type,ctx.safety,ctx.publicMode);
       if(!id(input.submissionId))throw new GatewayError('INVALID_REQUEST');job=String(input.submissionId);
       const fingerprint=digest(input),flowFingerprint=digest([job,final]);
       authority.assertCurrent();deps.allowances.enroll(p);
@@ -109,7 +110,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
         authority!.assertCurrent();deps.allowances.assertReserved(p,job!);
         if(!deps.results.claim(account!,job!,p.account.session.sessionId,final as BetaOperation,ctx.operation,fingerprint))throw Error('ACCOUNT_RESULT_PENDING');claimed=true;
         safetyAdmission();
-        if(ctx.upstreamMode==='live'&&!deps.budget)throw new GatewayError('SERVICE_NOT_READY');
+        if(ctx.upstreamMode==='live'&&!deps.budget||ctx.publicMode&&!deps.budget?.publicBound)throw new GatewayError('SERVICE_NOT_READY');
         if(deps.budget){try{if(!envelope||!deps.budget.reserve(account!,job!,ctx.operation,fingerprint,envelope))throw Error('AI_BUDGET_REPLAY');}
           catch(e){throw new GatewayError(e instanceof Error&&e.message==='AI_BUDGET_DAILY_EXCEEDED'?'DAILY_QUOTA_EXCEEDED':'SERVICE_NOT_READY');}}
         dispatch=true;

@@ -7,9 +7,13 @@ import { createGatewayShutdown } from './gracefulShutdown';
 import { playIntegrityVerifierFromEnv } from './playIntegrity';
 import { accountRuntimeFromEnv } from './accounts/accountRuntime';
 import {accountCanaryRuntimeFromEnv} from './accounts/accountCanaryRuntime';
+import {assertLegacyGatewayMode} from './accounts/publicCostMode';
 
 // Deliberately no dotenv/benchmark credential loader. Mock never reads a provider key.
 const requestedMode=process.env.OPENAI_UPSTREAM_MODE || (process.env.BETA_ENV==='production'?'':'mock');
+// Closure-08: account verification is the only candidate paid entrypoint.
+// Reject before stores, credentials, listeners or independent beta quotas.
+assertLegacyGatewayMode(requestedMode);
 if (!['mock','live'].includes(requestedMode) || (process.env.BETA_ENV==='production' && requestedMode!=='live')) {
   console.error('Gateway configuration invalid'); process.exitCode=1;
 } else {

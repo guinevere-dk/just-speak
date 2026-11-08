@@ -1,3 +1,6 @@
+import {publicCostMode} from './accounts/publicCostMode';
+import type {PublicCostMeter} from './accounts/publicCostEnvelope';
+import {consumeFencedDispatch} from './accounts/publicCostAuthority';
 import type {AiDispatchEnvelope} from './accounts/accountAiBudget';
 import { PRODUCT_AI_MODELS } from '../config/aiModels';
 import { practiceGoalPrompt } from '../domain/practiceGoal';
@@ -123,6 +126,8 @@ export class LiveCallTracker {
 export const globalLiveCallTracker = new LiveCallTracker();
 
 export interface ServerOpenAiConfig {
+  readonly publicMode?: boolean;
+  readonly publicCostMeter?: PublicCostMeter;
   readonly apiKey?: string;
   readonly baseUrl?: string;
   readonly isLiveCallAuthorized?: boolean;
@@ -358,6 +363,8 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
   public readonly providerName = 'openai';
   public readonly modelId = 'gpt-transcribe';
 
+  private readonly publicMode: boolean;
+  private readonly publicCostMeter?: PublicCostMeter;
   private readonly apiKey: string | undefined;
   private readonly baseUrl: string;
   public readonly isLiveCallAuthorized: boolean;
@@ -367,6 +374,9 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
   private readonly betaTelemetry?: ServerOpenAiConfig['betaTelemetry'];
 
   constructor(config: ServerOpenAiConfig = {}) {
+    this.publicMode=publicCostMode(process.env)||config.publicMode===true;
+    this.publicCostMeter=config.publicCostMeter;
+    if(this.publicMode&&(!this.publicCostMeter||!config.betaBeforeDispatch||config.baseUrl))throw Error('PUBLIC_AUTHORITY_REQUIRED');
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
     this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
     this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
@@ -405,6 +415,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
     const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('transcription', request.requestId,
       request.audioAsset?.duration_ms, this.betaTelemetry?.log, this.modelId, this.betaTelemetry?.context) : undefined;
 
+    if(this.publicMode&&!audioBuffer)throw Error('PUBLIC_AUDIO_BYTES_REQUIRED');
     if (!audioBuffer && request.audioAsset?.uri) {
       const uri = request.audioAsset.uri;
       const cleanPath = uri.startsWith('file://') ? uri.replace('file://', '') : uri;
@@ -423,15 +434,18 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
 
     try {
       const formData = new FormData();
-      const blob = new Blob([audioBuffer as any], { type: mimeType });
-      formData.append('file', blob, filename);
+      const blob = new Blob([audioBuffer as any], { type: this.publicMode?'audio/wav':mimeType });
+      formData.append('file', blob, this.publicMode?'recording.wav':filename);
       formData.append('model', 'gpt-transcribe');
 
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
-      this.betaBeforeDispatch?.({model:'gpt-transcribe',inputBytes:audioBuffer.length,maxOutputTokens:0});
+      const measured=this.publicMode?this.publicCostMeter!.audio(audioBuffer):{model:'gpt-transcribe',inputBytes:audioBuffer.length,maxOutputTokens:0};
+      this.betaBeforeDispatch?.(measured);
+      if(this.publicMode)consumeFencedDispatch(measured);
       telemetry?.sent();
       const response = await fetch(`${this.baseUrl}/audio/transcriptions`, {
         method: 'POST',
+        redirect: 'error',
         signal: deadline.signal,
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
@@ -563,6 +577,8 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
   public readonly providerName = 'openai';
   public readonly modelId: 'gpt-5.6-luna' | 'gpt-5.6-terra';
 
+  private readonly publicMode: boolean;
+  private readonly publicCostMeter?: PublicCostMeter;
   private readonly apiKey: string | undefined;
   private readonly baseUrl: string;
   public readonly isLiveCallAuthorized: boolean;
@@ -573,6 +589,9 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
   private readonly betaTelemetry?: ServerOpenAiConfig['betaTelemetry'];
 
   constructor(config: ServerOpenAiConfig = {}, model: 'gpt-5.6-luna' | 'gpt-5.6-terra' = 'gpt-5.6-luna') {
+    this.publicMode=publicCostMode(process.env)||config.publicMode===true;
+    this.publicCostMeter=config.publicCostMeter;
+    if(this.publicMode&&(!this.publicCostMeter||!config.betaBeforeDispatch||config.baseUrl))throw Error('PUBLIC_AUTHORITY_REQUIRED');
     this.modelId = model;
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
     this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
@@ -636,17 +655,22 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
 
     try {
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
-      this.betaBeforeDispatch?.({model:payload.model,inputBytes:Buffer.byteLength(JSON.stringify(payload)),maxOutputTokens:payload.max_output_tokens});
+      const wire=JSON.stringify(payload);
+      const measured=this.publicMode?await this.publicCostMeter!.generation(wire,deadline.signal):{model:payload.model,inputBytes:Buffer.byteLength(wire),maxOutputTokens:payload.max_output_tokens};
+      if(deadline.signal.aborted)throw new GatewayError('UPSTREAM_TIMEOUT');
+      this.betaBeforeDispatch?.(measured);
+      if(this.publicMode)consumeFencedDispatch(measured);
       telemetry?.sent();
       dispatched = true;
       const response = await fetch(`${this.baseUrl}/responses`, {
         method: 'POST',
+        redirect: 'error',
         signal: deadline.signal,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${this.apiKey}`,
         },
-        body: JSON.stringify(payload),
+        body: wire,
       });
 
       httpStatus = response.status;
@@ -780,6 +804,8 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
   public readonly providerName = 'openai';
   public readonly modelId = 'gpt-5.6-luna';
 
+  private readonly publicMode: boolean;
+  private readonly publicCostMeter?: PublicCostMeter;
   private readonly apiKey: string | undefined;
   private readonly baseUrl: string;
   public readonly isLiveCallAuthorized: boolean;
@@ -788,6 +814,9 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
   private readonly betaBeforeDispatch?: (envelope?:AiDispatchEnvelope) => void;
 
   constructor(config: ServerOpenAiConfig = {}) {
+    this.publicMode=publicCostMode(process.env)||config.publicMode===true;
+    this.publicCostMeter=config.publicCostMeter;
+    if(this.publicMode&&(!this.publicCostMeter||!config.betaBeforeDispatch||config.baseUrl))throw Error('PUBLIC_AUTHORITY_REQUIRED');
     this.apiKey = config.apiKey || process.env.OPENAI_API_KEY;
     this.baseUrl = config.baseUrl || 'https://api.openai.com/v1';
     this.isLiveCallAuthorized = config.isLiveCallAuthorized ?? false;
@@ -797,6 +826,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
   }
 
   async analyzePractice(request: PracticeAnalysisRequest): Promise<PracticeAnalysisOutput> {
+    if(this.publicMode)throw Error('PUBLIC_ANALYSIS_DISABLED');
     if (!this.isLiveCallAuthorized) {
       throw new Error(
         'LIVE_CALL_UNAUTHORIZED: Live calls to gpt-5.6-luna (PracticeAnalysis) are prohibited in this milestone. Use gateway or fake adapters.'
@@ -852,6 +882,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
       telemetry?.sent();
       const response = await fetch(`${this.baseUrl}/responses`, {
         method: 'POST',
+        redirect: 'error',
         signal: deadline.signal,
         headers: {
           'Content-Type': 'application/json',

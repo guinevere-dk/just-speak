@@ -1,5 +1,8 @@
 import {accountAiBudgetConfigFromEnv,SqliteAccountAiBudget} from './accountAiBudget';
 import {publicAiGatePolicyFromEnv,SqlitePublicAiGate} from './publicAiGate';
+import {publicCostConfig} from './publicCostMode';
+import {FencedPublicCostAuthority,IndependentBudgetWitness} from './publicCostAuthority';
+import {PublicCostMeter,FullRequestTokenCounter} from './publicCostEnvelope';
 import {SubscriptionSales} from '../billing/subscriptionSales';
 import {appUpdatePolicy} from '../appUpdatePolicy';
 import {AdminMonitor,operationsConfiguration} from '../admin/adminMonitor';
@@ -38,14 +41,21 @@ const credentialMetadata=(path:string)=>{
 const key=(path:string)=>{const raw=privateBytes(path,128);try{const hex=raw.toString('utf8').trim();if(!/^[a-f0-9]{64}$/.test(hex))throw Error('VERIFICATION_KEY_INVALID');const bytes=Buffer.from(hex,'hex');if(bytes.every(v=>v===bytes[0])){bytes.fill(0);throw Error('VERIFICATION_KEY_INVALID');}return bytes;}finally{raw.fill(0);}};
 /** The ONLY executable adapter. POSIX storage/privacy checks precede stores.
  * Uses explicitly supplied existing credentials; never creates credentials or
- * auto-enables any API/IAM/resource. runGateway and LIVE config are unchanged. */
-export function openAccountVerificationRuntime(env:Readonly<Record<string,string|undefined>>){
+ * auto-enables any API/IAM/resource. PUBLIC additionally needs independent
+ * witness + complete-request token counter; legacy Gateway paid mode is closed. */
+export function openAccountVerificationRuntime(env:Readonly<Record<string,string|undefined>>,publicDependencies?:{witness:IndependentBudgetWitness;counter:FullRequestTokenCounter}){
+ const publicConfig=publicCostConfig(env);
+ // No local fallback witness/token estimator. The executable currently supplies
+ // neither dependency: PUBLIC therefore stops BEFORE secret or DB access.
+ if(publicConfig&&(!publicDependencies?.witness||typeof publicDependencies.witness.transact!=='function'))throw Error('PUBLIC_INDEPENDENT_WITNESS_REQUIRED');
+ const publicMeter=publicConfig?new PublicCostMeter(publicConfig.meter,publicDependencies!.counter):undefined;
  const config=readAccountVerificationConfig(env),operationsConfig=operationsConfiguration(env),updatePolicy=appUpdatePolicy(env);
  if(env.VERORY_BILLING_MODEL!==undefined&&!['subscription','credit-packs'].includes(env.VERORY_BILLING_MODEL))throw Error('BILLING_CONFIGURATION_INVALID');
  if(env.VERORY_CREDIT_PACK_SALES_ENABLED!==undefined&&!['0','1'].includes(env.VERORY_CREDIT_PACK_SALES_ENABLED))throw Error('BILLING_CONFIGURATION_INVALID');
  if(operationsConfig&&config.phase==='bootstrap')throw Error('OPERATIONS_CONFIG_INVALID');
  const budgetConfig=config.phase==='ai-approved'?accountAiBudgetConfigFromEnv(env):undefined;
  const publicGatePolicy=publicAiGatePolicyFromEnv(env);
+ if(publicConfig&&(config.phase!=='ai-approved'||budgetConfig?.currency!=='USD'))throw Error('PUBLIC_BUDGET_REQUIRED');
  if(publicGatePolicy&&(config.phase!=='ai-approved'||publicGatePolicy.currency!==budgetConfig?.currency))throw Error('PUBLIC_AI_POLICY_INVALID');
  if(process.platform==='win32')throw Error('VERIFICATION_PLATFORM_UNSUPPORTED');
  if(env.VERORY_BILLING_MODEL!=='credit-packs'&&existsSync(join(config.root,'credit-packs.sqlite')))throw Error('BILLING_MODEL_ROLLBACK_REVIEW_REQUIRED');
@@ -68,10 +78,12 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
   if(config.reports){reportKey=key(env.VERORY_AI_REPORT_KEY_FILE!);const reused=keys.some(existing=>timingSafeEqual(existing,reportKey!));keys.push(reportKey);if(reused)throw Error('VERIFICATION_KEY_REUSE_DENIED');}
   process.umask(0o077);prepareAccountTestStoreDirectory('/var/data','verory-account-verification');
   const store=new BetaStore(config.safety.storePath);opened.push(store);
+  const publicGate=publicGatePolicy?new SqlitePublicAiGate(join(config.root,'public-ai-gate.sqlite'),config.root,publicGatePolicy):undefined;if(publicGate)opened.push(publicGate);
+  const publicAuthority=publicConfig?new FencedPublicCostAuthority(publicGate!,publicDependencies!.witness):undefined;
   let authority:VerificationDependencies['authority'],ai:VerificationDependencies['ai'];
   if(config.phase!=='bootstrap'){
    const verifier=firebaseTokenVerifierFromEnv(env);if(!verifier)throw Error('VERIFICATION_AUTH_REQUIRED');
-   const accounts=new SqliteAccountStore(join(config.root,'accounts.sqlite'),config.root);opened.push(accounts);
+   const accounts=new SqliteAccountStore(join(config.root,'accounts.sqlite'),config.root,Date.now,publicAuthority?()=>publicAuthority.admitSignup(publicConfig!.meter.signupsPerHour,publicConfig!.meter.signupsPerDay):undefined);opened.push(accounts);
    const deletions=new SqliteAccountDeletionRequests(join(config.root,'account-deletions.sqlite'),config.root);opened.push(deletions);
    const participation=new SqliteAccountServiceParticipation(join(config.root,'account-service.sqlite'),config.root);opened.push(participation);
    const allowances=new SqliteAllowanceLedger(join(config.root,'allowances.sqlite'),config.root);opened.push(allowances);
@@ -89,8 +101,7 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    if(config.reports){const reports=new SqliteAiReports(join(config.root,'ai-reports.sqlite'),config.root,reportKey!,Number(env.VERORY_AI_REPORT_TTL_MS));opened.push(reports);authority.reports=reports;}
    if(config.phase==='ai-approved'){
     const results=new SqliteAccountAiResults(join(config.root,'account-ai.sqlite'),config.root,resultKey!,Number(env.VERORY_AI_RESULT_TTL_MS));opened.push(results);
-    const publicGate=publicGatePolicy?new SqlitePublicAiGate(join(config.root,'public-ai-gate.sqlite'),config.root,publicGatePolicy):undefined;if(publicGate)opened.push(publicGate);
-    const budget=new SqliteAccountAiBudget(join(config.root,'ai-budget.sqlite'),config.root,budgetConfig!,Date.now,publicGate);opened.push(budget);
+    const budget=new SqliteAccountAiBudget(join(config.root,'ai-budget.sqlite'),config.root,budgetConfig!,Date.now,publicAuthority??publicGate,publicMeter);opened.push(budget);
     ai={budget,results,upstream:{upstreamMode:'live',openAiKey:env.OPENAI_API_KEY,isLiveCallAuthorized:true}};
    }
   }
@@ -101,7 +112,7 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    authority.operations=new AdminMonitor(operationsConfig.identities,ledger,costs);
   }
   const onLog=operations?(line:string)=>{operations!.observe(line);console.log(line);}:undefined;
-  const server=createAccountVerificationServer({appUpdatePolicy:updatePolicy,onLog,phase:config.phase,admissionPolicy:config.admissionPolicy,adaptiveAiLimits:config.adaptiveAiLimits,aiExecutionUntilMs:config.aiExecutionUntilMs,store,safety:config.safety,playIntegrityVerifier:integrity,isReady:()=>!closed&&store.ready(),authority,ai,acknowledgementRetries:true});
+  const server=createAccountVerificationServer({publicMode:!!publicConfig,publicCostMeter:publicMeter,appUpdatePolicy:updatePolicy,onLog,phase:config.phase,admissionPolicy:config.admissionPolicy,adaptiveAiLimits:config.adaptiveAiLimits,aiExecutionUntilMs:config.aiExecutionUntilMs,store,safety:config.safety,playIntegrityVerifier:integrity,isReady:()=>!closed&&store.ready(),authority,ai,acknowledgementRetries:true});
   for(const bytes of keys)bytes.fill(0);
   return {server,close,host:config.host,port:config.port,phase:config.phase};
  }catch(error){close();throw error;}

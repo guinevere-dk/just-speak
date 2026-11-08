@@ -24,7 +24,7 @@ export function validatePublicAiGatePolicy(v:unknown):PublicAiGatePolicy{
 }
 export function publicAiGatePolicyFromEnv(env:Readonly<Record<string,string|undefined>>){
   const raw=env.VERORY_PUBLIC_AI_GATE_JSON;
-  if(raw===undefined)return undefined; // Legacy closed test remains closed; this is not public-launch approval.
+  if(raw===undefined){if(env.VERORY_PRODUCT_MODE==='PUBLIC')throw Error('PUBLIC_BUDGET_REQUIRED');return undefined;}
   try{if(raw.length>4096)throw Error();return validatePublicAiGatePolicy(JSON.parse(raw));}
   catch{throw Error('PUBLIC_AI_POLICY_INVALID');}
 }
@@ -99,5 +99,27 @@ export class SqlitePublicAiGate{
       return {paused:!!c.paused,reason:c.reason,revision:c.revision,currency:this.policy.currency,dailyReservedMicros:daily,monthlyReservedMicros:monthly,pending,
         alerts:[...(daily/this.policy.dailyMicros>=.8?['daily_80_percent']:[]),...(monthly/this.policy.monthlyMicros>=.8?['monthly_80_percent']:[]),...(pending>=this.policy.maxConcurrent?['concurrency_full']:[]),...(c.paused?[c.reason]:[])],delivery:'not_sent' as const};}).deferred();
   }
+  /** No identity/IP/UID is collected. A failed account transaction may consume
+   * a slot conservatively; deleting an account never restores this counter. */
+  admitSignup(hourLimit:number,dayLimit:number){
+    if(!int(hourLimit,1)||!int(dayLimit,hourLimit)||dayLimit>10000)throw Error('PUBLIC_SIGNUP_POLICY_INVALID');
+    this.db.transaction(()=>{const n=this.time(),date=new Date(n).toISOString();
+      if(this.control().paused)throw Error('PUBLIC_AI_PAUSED');
+      const buckets=[['signup-h:'+date.slice(0,13),hourLimit],['signup-d:'+date.slice(0,10),dayLimit]] as const;
+      if(buckets.some(([key,limit])=>this.total(key)>=limit))throw Error('PUBLIC_SIGNUP_RATE_LIMIT');
+      for(const [key] of buckets)this.db.prepare('INSERT INTO periods VALUES(?,1) ON CONFLICT(period) DO UPDATE SET total=total+1').run(key);
+      this.db.prepare('UPDATE control SET last_ms=? WHERE id=1').run(n);
+    }).immediate();
+  }
+  /** Exact logical state, including policy, pending work and admission counts.
+   * Used only inside an independently serialized witness transaction. Never
+   * expose rows to clients or treat this local digest as an external witness. */
+  stateDigest(){return this.db.transaction(()=>{
+    const hash=createHash('sha256');
+    for(const sql of ['SELECT * FROM control ORDER BY id','SELECT * FROM periods ORDER BY period','SELECT * FROM attempts ORDER BY ref']){
+      hash.update(sql);for(const row of this.db.prepare(sql).iterate())hash.update(JSON.stringify(row)+'\n');
+    }
+    return hash.digest('hex');
+  }).deferred();}
   close(){this.db.close();}
 }
