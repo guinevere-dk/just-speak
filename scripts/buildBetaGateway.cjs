@@ -4,8 +4,15 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
-const ts = require('typescript');
 const root = path.resolve(__dirname, '..');
+// Explicit read-only reuse of an installed package tree in an isolated source
+// worktree. No install, symlink, environment file or runtime credential lookup.
+const installed = process.env.VERORY_BUILD_PACKAGES;
+if (installed && (!path.isAbsolute(installed) || fs.realpathSync(installed) !== path.resolve(installed)
+  || !fs.statSync(installed).isDirectory())) throw Error('Invalid installed package root');
+const ts = installed ? require(path.join(installed, 'typescript')) : require('typescript');
+if (installed && ts.version !== JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8')).packages['node_modules/typescript'].version)
+  throw Error('Installed compiler lock mismatch');
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const relative = file => path.relative(root, file).split(path.sep).join('/');
@@ -34,6 +41,10 @@ function build(profile = 'gateway') {
     rootDir: root, outDir: virtualOutput, strict: true, esModuleInterop: true,
     skipLibCheck: true, types: ['node'], newLine: ts.NewLineKind.LineFeed,
     noEmitOnError: true, sourceMap: false, declaration: false,
+    ...(installed ? {typeRoots:[path.join(installed,'@types')],paths:{
+      'better-sqlite3':[path.join(installed,'@types/better-sqlite3')],
+      '*':[path.join(installed,'*')],
+    }} : {}),
   });
   const diagnostics = ts.getPreEmitDiagnostics(program);
   if (diagnostics.length) throw new Error(ts.formatDiagnosticsWithColorAndContext(diagnostics, {

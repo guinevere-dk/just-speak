@@ -10,7 +10,7 @@ service `just-speak-account-verification`, Singapore, one 0.5c-512mb instance,
 existing service or use the LIVE gateway Blueprint.
 
 1. Run `npm ci --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund`
-   then `node check.cjs` under Node 24.21.0. The check hashes every payload file
+   then `node check.cjs` under Node 24.22.1. The check hashes every payload file
    and opens only an in-memory SQLite database. Never npm rebuild dependencies.
 2. Review `.env.example`. Set the new platform service ID and HTTPS origin.
    Provision bootstrap only after explicit authorization and secure placement of

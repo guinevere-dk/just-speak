@@ -49,6 +49,17 @@ export function verifiedPcmDuration(audio: Buffer, maxSeconds: number): number {
   return (audio.length-44)/(rate*2);
 }
 const ceilDiv=(n:bigint,d:bigint)=>(n+d-1n)/d;
+/** Shared by measurement and the official counting adapter. No hidden history,
+ * files, tools or client-selected model can enter the counting/generation pair. */
+export function parsePublicGeneration(wire:string) {
+  if(Buffer.byteLength(wire)>262144)throw Error('PUBLIC_INPUT_DENIED');
+  const p=JSON.parse(wire);
+  if(!p||Object.keys(p).sort().join()!==['input','max_output_tokens','model','reasoning','store','text'].sort().join()
+    ||p.model!=='gpt-5.6-terra'||p.max_output_tokens!==1200||p.store!==false||JSON.stringify(p.reasoning)!=='{"effort":"none"}'
+    ||!Array.isArray(p.input)||p.input.length!==2||p.input.some((x:any,i:number)=>Object.keys(x).sort().join()!=='content,role'||x.role!==(i?'user':'system')||typeof x.content!=='string')
+    ||Object.keys(p.text??{}).join()!=='format'||p.text.format?.type!=='json_schema'||p.text.format?.strict!==true)throw Error('PUBLIC_MODEL_OR_PAYLOAD_DENIED');
+  return p;
+}
 export class PublicCostMeter {
   private quotes=new WeakMap<AiDispatchEnvelope,number>();
   readonly policy: PublicCostPolicy;
@@ -68,11 +79,7 @@ export class PublicCostMeter {
   }
   async generation(wire:string,signal?:AbortSignal):Promise<AiDispatchEnvelope> {
     this.fresh();if(signal?.aborted||Buffer.byteLength(wire)>262144)throw Error('PUBLIC_INPUT_DENIED');
-    const p=JSON.parse(wire);
-    if(!p||Object.keys(p).sort().join()!==['input','max_output_tokens','model','reasoning','store','text'].sort().join()
-      ||p.model!=='gpt-5.6-terra'||p.max_output_tokens!==1200||p.store!==false||JSON.stringify(p.reasoning)!=='{"effort":"none"}'
-      ||!Array.isArray(p.input)||p.input.length!==2||p.input.some((x:any,i:number)=>Object.keys(x).sort().join()!=='content,role'||x.role!==(i?'user':'system')||typeof x.content!=='string')
-      ||Object.keys(p.text??{}).join()!=='format'||p.text.format?.type!=='json_schema'||p.text.format?.strict!==true)throw Error('PUBLIC_MODEL_OR_PAYLOAD_DENIED');
+    const p=parsePublicGeneration(wire);
     const tokens=await this.counter.count(wire,signal);this.fresh();
     if(signal?.aborted||!integer(tokens)||tokens>this.policy.maxInputTokens)throw Error('PUBLIC_INPUT_TOKENS_DENIED');
     const charge=ceilDiv(BigInt(tokens)*BigInt(this.policy.inputMicrosPerMillion)+BigInt(p.max_output_tokens)*BigInt(this.policy.outputMicrosPerMillion),1000000n);

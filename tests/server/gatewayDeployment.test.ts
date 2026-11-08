@@ -57,8 +57,9 @@ test('deterministic artifact has a locked server-only dependency closure and no 
     const contents=readFileSync(join(artifact,name),'utf8');
     expect(contents).not.toMatch(/C:[\\/]|C:\\Users\\|Guiny/i);
   }
-  expect(readFileSync(join(artifact,'.node-version'),'utf8').trim()).toBe('24.21.0');
+  expect(readFileSync(join(artifact,'.node-version'),'utf8').trim()).toBe('24.22.1');
   const blueprint=readFileSync(join(artifact,'render.yaml'),'utf8');
+  expect(blueprint).toContain('value: 24.22.1');
   for (const expected of ['type: web','runtime: node','region: singapore','plan: 0.5c-512mb','numInstances: 1',
     'mountPath: /var/data','sizeGB: 1','healthCheckPath: /readiness','BETA_PERSISTENT_ROOT','BETA_STORE_PATH']) expect(blueprint).toContain(expected);
   expect(blueprint).toContain('npm ci --omit=dev --omit=optional --ignore-scripts');
@@ -163,18 +164,20 @@ test('compiled entry point MOCK requests survive process restart with persistent
     store.revoke(b.record.id); expect([0,null]).toContain(await stop());
     const rebuilt=JSON.parse(execFileSync(process.execPath,['scripts/buildBetaGateway.cjs'],{cwd:root,encoding:'utf8'}));
     expect(join(root,rebuilt.directory)).toBe(artifact);
-    expect(await start(false,'0.0.0.0')).toEqual({host:'0.0.0.0',port:Number(port)});
+    expect(await start(false,'127.0.0.1')).toEqual({host:'127.0.0.1',port:Number(port)});
     expect((await generate(b.token)).status).toBe(403);
     expect(store.usage(a.record.id).llm).toBe(1);
     expect(store.globalUsage()).toBe(1);
     expect((await generate(a.token)).status).toBe(200);
     expect(store.globalUsage()).toBe(2);
-    expect([0,null]).toContain(await stop()); await start(true,'0.0.0.0');
-    expect((await fetch(url + '/health')).status).toBe(200);
-    expect((await fetch(url + '/readiness')).status).toBe(503);
-    expect((await generate(a.token)).status).toBe(503);
-    expect(store.globalUsage()).toBe(2);
     expect([0,null]).toContain(await stop());
+    // PUBLIC-COST-08 closes the independent live Gateway before opening its
+    // listener/store, even if a key is later configured. Do not restore the old
+    // live-but-unready behavior merely to satisfy a stale deployment test.
+    await expect(start(true,'127.0.0.1')).rejects.toThrow('Local gateway exited');
+    expect(child?.exitCode).toBe(1);
+    expect(store.globalUsage()).toBe(2);
+    expect(await stop()).toBe(1);
     const reopened=new BetaStore(file); try {
       expect(reopened.authenticate('Bearer '+a.token).id).toBe(a.record.id);
       expect(() => reopened.authenticate('Bearer '+b.token)).toThrow(new GatewayError('AUTH_REVOKED'));
