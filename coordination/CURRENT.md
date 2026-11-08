@@ -1,10 +1,10 @@
-# 매일 오픽 — 협업 현재 상태 (2026-11-08 KST)
+# 매일 오픽 — 협업 현재 상태 (2026-11-09 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-10 / REVIEW
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-10 / PASS (조사·설계 한정)
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-10 / REVIEW** |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-10 / PASS (조사·설계 한정)** |
 | 지시서 | [500명 운영 용량·투자금·대기열·증설 API 조사](tasks/RELEASE-004-PUBLIC-CAPACITY-10.md) |
 | 모델·추론 | **GPT-6.1 Sol / High** (권장) |
 | 기준 구현/브랜치 | 동기화 `0e9a02e007bab01b70926130077c7f8df197071c`, 제품 후보 `e040fe2240a8167e478e4b2b7ac23bcada154d6b` 보존 / `codex/isolated-learning-transfer` |
@@ -17,7 +17,7 @@
 | 용량 증거 | disk표시 Account2.2MB/Gateway0.6MB·각1GB. 합성19assert·240금융시나리오 검증. 제품/Linux/복구/실부하 용량 PASS 아님 |
 | P0 | PUBLIC credit-packs/단일admission·기존paid/checkout race,운영공통비용·FFmpeg/count/HOLD/알림,실요금·quality총량/복구 미검증 |
 | 보고 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-10-RESULT.md) · [COSTS](reports/RELEASE-004-PUBLIC-CAPACITY-10-COSTS.json) · [API MATRIX](reports/RELEASE-004-PUBLIC-CAPACITY-10-API-MATRIX.md) · [WAITLIST](reports/RELEASE-004-PUBLIC-CAPACITY-10-WAITLIST-DESIGN.md) |
-| 종료 | REVIEW 일반 push·remote SHA대조 후 중단. ChatGPT검토대기,자동 다음 TASK 금지 |
+| ChatGPT 검토 | **PASS (조사/합성 한정)**, 검토 대상 `d85f56495c3201f6e0c1f554b22d8db2824ee16b`. [근거·잔여 P0](reports/RELEASE-004-PUBLIC-CAPACITY-10-CHATGPT-REVIEW.md). 비용계산·공식 API 대조; 실용량/영속예산/동시부하/상품 전환은 아직 FAILED/UNKNOWN |\n| 종료 | ChatGPT가 조사 산출물만 PASS로 종결. 500명 실처리/공개 출시 인증 아님. 신규 TASK 자동 발행·착수 금지 |
 | 출시/보존 | **PRODUCTION_NO_GO, AAB_READY=false**, signed AAB0/1·graph0/1, TASK-026/028·Track B HOLD, 07/08 미배포 및 조직 월$15 유지. 운영·실결제·AI·Play·빌드·배포0 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-OPS-VERIFY-09 / REVIEW
