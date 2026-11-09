@@ -1,3 +1,4 @@
+import {generationEnvelope,OpenAiInputTokenCounter,INPUT_TOKEN_ENDPOINT} from '../../src/server/accounts/accountInputTokenCounter';
 import {AccountCostGate,SqliteAccountCostAuthority,CostPolicy} from '../../src/server/accounts/accountCostAuthority';
 import {PRODUCT_AI_MODELS} from '../../src/config/aiModels';
 import {SqliteAccountAdmission,AccountAdmissionGate,ADMISSION_ADMIN_PATH,ADMISSION_PENDING} from '../../src/server/accounts/accountAdmission';
@@ -268,11 +269,99 @@ const costPolicy=():CostPolicy=>({dailyMicros:2402,monthlyMicros:4804,perRequest
 async function enableCost(resume=true){
   await enableAdmission(500);await stop();
   const authority=new SqliteAccountCostAuthority(join(root,'cost.sqlite'),root,costPolicy(),c=>c.approvalId==='cost-reviewed',()=>now);
-  cost={authority,measure:operation=>({evidence:'SYNTHETIC_ONLY',complete:true,model:operation==='transcription'?PRODUCT_AI_MODELS.transcription:PRODUCT_AI_MODELS.answerGeneration,
+  cost={authority,measure:(operation,input)=>({...(operation==='answer_generation'?generationEnvelope(input).binding:{}),evidence:'SYNTHETIC_ONLY',complete:true,model:operation==='transcription'?PRODUCT_AI_MODELS.transcription:PRODUCT_AI_MODELS.answerGeneration,
     inputTokens:operation==='transcription'?0:1,outputTokens:operation==='transcription'?0:1200,audioSeconds:operation==='transcription'?1:0})};
   if(resume){const s=authority.snapshot();authority.resume({generation:s.generation,revision:s.revision,approvalId:'cost-reviewed',changeId:'open-cost'});}
   await start();
 }
+
+function countResponse(raw='{"object":"response.input_tokens","input_tokens":1}',status=200){
+  const r=new Response(raw,{status});Object.defineProperty(r,'url',{value:INPUT_TOKEN_ENDPOINT});return r;
+}
+function useCounter(transport:typeof fetch,timeoutMs=1000){
+  const adapter=new OpenAiInputTokenCounter({evidence:'MOCK_INPUT_TOKENS',credential:'synthetic-count-credential',fetchImpl:transport,timeoutMs});
+  cost!.measure=(operation,input,signal)=>operation==='answer_generation'?adapter.measure(input,signal):undefined;
+}
+test('async count HTTP pipeline reserves once and retained results do not recount',async()=>{
+  await enableCost();const transport=jest.fn(async()=>{
+    expect(cost!.authority.snapshot().daily).toBe(0);expect(credits.status(issued.principal).reserved).toBe(0);return countResponse();
+  });useCounter(transport);
+  upstream.mockImplementation((...args)=>{expect(cost!.authority.snapshot()).toMatchObject({daily:1201,pending:1});expect(credits.status(issued.principal).reserved).toBe(1);return (mockBetaUpstream as any)(...args);});
+  expect((await generate('count-success')).status).toBe(200);expect((await generate('count-success')).status).toBe(200);
+  expect(transport).toHaveBeenCalledTimes(1);expect(upstream).toHaveBeenCalledTimes(1);expect(credits.status(issued.principal)).toMatchObject({freeRemaining:2,reserved:0});
+});
+test.each(['401','403','429','500','malformed','oversize','wrong-object','zero','fraction','overflow','duplicate','timeout','redirect'])('counter %s prevents provider and both reservations over real synthetic HTTP',async scenario=>{
+  await enableCost();const transport=jest.fn(async()=>{
+    if(scenario==='timeout')return new Promise<Response>(()=>{});
+    if(/^\d+$/.test(scenario))return countResponse('synthetic-private-body',Number(scenario));
+    const bodies:Record<string,string>={malformed:'{',oversize:'x'.repeat(4097),'wrong-object':'{"object":"wrong","input_tokens":1}',zero:'{"object":"response.input_tokens","input_tokens":0}',fraction:'{"object":"response.input_tokens","input_tokens":1.5}',overflow:'{"object":"response.input_tokens","input_tokens":9007199254740992}',duplicate:'{"object":"response.input_tokens","input_tokens":1,"input_tokens":2}'};
+    const r=countResponse(bodies[scenario]);if(scenario==='redirect')Object.defineProperty(r,'redirected',{value:true});return r;
+  });useCounter(transport,20);
+  const r=await generate('count-failure');expect(r.status).not.toBe(200);expect(JSON.stringify(await r.json())).not.toMatch(/synthetic-private|input_tokens|prompt|schema/);
+  expect(upstream).not.toHaveBeenCalled();expect(transport).toHaveBeenCalledTimes(1);expect(cost!.authority.snapshot()).toMatchObject({daily:0,pending:0});expect(credits.status(issued.principal)).toMatchObject({freeRemaining:3,reserved:0});
+});
+test.each(['model','inputHash','revision','schema','story'])('changed %s after measurement rejects before debit or dispatch',async field=>{
+  await enableCost();const adapter=new OpenAiInputTokenCounter({evidence:'MOCK_INPUT_TOKENS',credential:'synthetic-count-credential',fetchImpl:jest.fn(async()=>countResponse())});
+  cost!.measure=async(_operation,input,signal)=>{const result=await adapter.measure(input,signal);if(field==='schema')input.schema={};else if(field==='story')input.originalStoryText+=' changed';else (result as any)[field]='changed';return result;};
+  expect((await generate('tampered-count')).status).not.toBe(200);expect(upstream).not.toHaveBeenCalled();expect(cost!.authority.snapshot().daily).toBe(0);expect(credits.status(issued.principal)).toMatchObject({freeRemaining:3,reserved:0});
+});
+test('same job in flight does not issue a second count or provider call',async()=>{
+  await enableCost();let entered!:()=>void,release!:(r:Response)=>void;const enteredPromise=new Promise<void>(r=>entered=r);
+  const transport=jest.fn(()=>{entered();return new Promise<Response>(r=>release=r);});useCounter(transport);
+  const first=generate('same-count');await enteredPromise;
+  expect((await generate('same-count')).status).not.toBe(200);expect(transport).toHaveBeenCalledTimes(1);
+  release(countResponse());expect((await first).status).toBe(200);expect(upstream).toHaveBeenCalledTimes(1);expect(cost!.authority.snapshot().daily).toBe(1201);
+});
+test('HTTP concurrency above two cannot send another count or reserve credits',async()=>{
+  await enableCost();const releases:Array<(r:Response)=>void>=[];let entered!:()=>void;const twoEntered=new Promise<void>(r=>entered=r);
+  const transport=jest.fn(()=>new Promise<Response>(r=>{releases.push(r);if(releases.length===2)entered();}));useCounter(transport);
+  const requests=[generate('parallel-count-a'),generate('parallel-count-b')];await twoEntered;
+  expect((await generate('parallel-count-c')).status).toBe(503);expect(transport).toHaveBeenCalledTimes(2);
+  expect(cost!.authority.snapshot().daily).toBe(0);expect(credits.status(issued.principal).reserved).toBe(0);
+  releases.forEach(r=>r(countResponse()));expect((await Promise.all(requests)).map(r=>r.status)).toEqual([200,200]);
+  expect(upstream).toHaveBeenCalledTimes(2);expect(cost!.authority.snapshot().daily).toBe(2402);
+});
+test('HTTP cancellation during count aborts the transport and never reserves',async()=>{
+  await enableCost();let entered!:()=>void,aborted!:()=>void,late!:(r:Response)=>void;
+  const countEntered=new Promise<void>(r=>entered=r),countAborted=new Promise<void>(r=>aborted=r);
+  useCounter(jest.fn((_url,options)=>new Promise<Response>(r=>{late=r;options!.signal!.addEventListener('abort',()=>aborted(),{once:true});entered();})));
+  const controller=new AbortController();
+  const request=fetch(base+'/api/v1/generate-answer',{method:'POST',headers,signal:controller.signal,body:JSON.stringify({...betaGenerationInput(),submissionId:'cancelled-count'})});
+  const rejected=expect(request).rejects.toBeDefined();await countEntered;controller.abort();await rejected;await countAborted;late(countResponse());
+  await new Promise<void>(r=>setImmediate(r));expect(upstream).not.toHaveBeenCalled();expect(cost!.authority.snapshot()).toMatchObject({daily:0,pending:0});expect(credits.status(issued.principal)).toMatchObject({freeRemaining:3,reserved:0});
+});
+test.each(['logout','deletion','expiry','maintenance','refund'])('%s during count blocks fresh dispatch and debit',async scenario=>{
+  let owner:{}|undefined;
+  if(scenario==='maintenance'){
+    await stop();quiescence=new LocalMaintenanceQuiescence();owner={};quiescence.bindWriterSurfaces(owner,['http-request']);
+    quiescence.attestSyntheticCoverage({bindingOwner:owner,surfaces:['http-request'],capability:createSyntheticLocalCoverageForTests(),unknownWriters:[]});
+  }
+  if(scenario==='refund'){
+    expect((await purchase()).status).toBe(200);
+    for(let i=0;i<3;i++)expect((await generate('consume-free-'+i)).status).toBe(200);
+    upstream.mockClear();
+  }
+  await enableCost();let entered!:()=>void,release!:(r:Response)=>void;const enteredPromise=new Promise<void>(r=>entered=r);
+  useCounter(jest.fn(()=>{entered();return new Promise<Response>(r=>release=r);}));
+  const request=generate('revoked-during-count');await enteredPromise;
+  let drain:ReturnType<LocalMaintenanceQuiescence['drain']>|undefined;
+  if(scenario==='logout')service.logout(headers.Authorization,issued.requestId);
+  if(scenario==='deletion')accounts.revokeAccount(issued.principal.account.identity.accountId);
+  if(scenario==='expiry')now=issued.principal.account.session.expiresAtMs+1;
+  if(scenario==='refund')credits.revokePurchase(purchaseReference('synthetic-paid-credit-token'));
+  if(scenario==='maintenance')drain=quiescence!.drain({owner:owner!,timeoutMs:2000});
+  release(countResponse());expect((await request).status).not.toBe(200);expect(upstream).not.toHaveBeenCalled();
+  // Reset only the synthetic clock for inspection of the still-empty cost ledger.
+  if(scenario==='expiry')now=Date.UTC(2026,9,17,9);
+  expect(cost!.authority.snapshot()).toMatchObject({daily:0,pending:0});
+  if(!['deletion','expiry','logout'].includes(scenario))expect(credits.status(issued.principal).reserved).toBe(0);
+  if(drain)quiescence!.resume(await drain);
+});
+test('unapproved practice analysis remains fail-closed before counting',async()=>{
+  await enableCost();const transport=jest.fn(async()=>countResponse());useCounter(transport);
+  const response=await fetch(base+'/api/v1/analyze-practice',{method:'POST',headers:{...headers,'X-Verory-AI-Workflow':'practice_analysis'},body:'{}'});
+  expect(response.status).toBe(503);expect(transport).not.toHaveBeenCalled();expect(upstream).not.toHaveBeenCalled();expect(cost!.authority.snapshot().daily).toBe(0);
+});
 test('cost and customer reservations are durable before upstream, and cap denial never spends a customer credit',async()=>{
   await enableCost();
   upstream.mockImplementation((...args)=>{

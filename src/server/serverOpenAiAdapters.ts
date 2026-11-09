@@ -561,6 +561,28 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
 // =============================================================================
 // Provider 2: gpt-5.6-luna (AnswerGeneration)
 // =============================================================================
+/** Single source for the generation wire body and input-token counting. No client model/schema overrides. */
+export function buildAnswerGenerationPayload(request: AnswerGenerationRequest, model: 'gpt-5.6-luna'|'gpt-5.6-terra'=PRODUCT_AI_MODELS.answerGeneration) {
+  return {
+      model: model,
+      input: [
+        { role: 'system', content: ANSWER_GENERATION_SYSTEM_PROMPT + (request.practiceGoal ? '\n' + practiceGoalPrompt(request.practiceGoal) : '') },
+        { role: 'user', content: `Question (EN): ${request.promptEn}\nQuestion (KO): ${request.promptKo || ''}\nUser Story: ${request.originalStoryText}\nRequested Style: ${request.requestedStyle}` },
+      ],
+      store: false,
+      reasoning: { effort: 'none' },
+      max_output_tokens: 1200,
+      text: {
+        format: {
+          type: 'json_schema',
+          name: 'answer_generation_coaching',
+          strict: true,
+          schema: ANSWER_GENERATION_COACHING_JSON_SCHEMA,
+        },
+      },
+    };
+}
+
 export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGenerationProvider {
   public readonly providerName = 'openai';
   public readonly modelId: 'gpt-5.6-luna' | 'gpt-5.6-terra';
@@ -609,28 +631,10 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
     const startTime = Date.now();
     const startTimestamp = new Date(startTime).toISOString();
 
-    const userContent = `Question (EN): ${request.promptEn}\nQuestion (KO): ${request.promptKo || ''}\nUser Story: ${request.originalStoryText}\nRequested Style: ${request.requestedStyle}`;
     const telemetry = this.betaBeforeDispatch ? new BetaUpstreamTelemetry('answer_generation', request.requestId,
       undefined, this.betaTelemetry?.log, this.modelId, this.betaTelemetry?.context) : undefined;
 
-    const payload = {
-      model: this.modelId,
-      input: [
-        { role: 'system', content: ANSWER_GENERATION_SYSTEM_PROMPT + (request.practiceGoal ? '\n' + practiceGoalPrompt(request.practiceGoal) : '') },
-        { role: 'user', content: userContent },
-      ],
-      store: false,
-      reasoning: { effort: 'none' },
-      max_output_tokens: 1200,
-      text: {
-        format: {
-          type: 'json_schema',
-          name: 'answer_generation_coaching',
-          strict: true,
-          schema: ANSWER_GENERATION_COACHING_JSON_SCHEMA,
-        },
-      },
-    };
+    const payload = buildAnswerGenerationPayload(request, this.modelId);
 
     const deadline = upstreamDeadline(this.timeoutMs, this.signal);
     let httpStatus = 0;

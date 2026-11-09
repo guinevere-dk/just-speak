@@ -1,5 +1,6 @@
 import type {AccountAdmissionGate} from './accountAdmission';
 import type {AccountCostGate} from './accountCostAuthority';
+import {assertGenerationBinding} from './accountInputTokenCounter';
 import {sendAdmissionError} from './accountAdmissionRoutes';
 import {trackMaintenanceWork} from './maintenanceWork';
 import type {IncomingMessage,ServerResponse} from 'http';
@@ -18,6 +19,7 @@ import type {SqliteAccountServiceParticipation} from './accountServiceParticipat
 import {AccountAiSettlement} from './accountAiSettlement';
 export interface AccountAiContext {
   synthetic?:boolean;
+  assertDispatchReady?:()=>void;
   operation:BetaOperation;safety:BetaSafetyConfig;
   execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void)=>void,assertParticipation:()=>void,identity?:AccountDispatchIdentity):Promise<any>;
 }
@@ -25,18 +27,23 @@ const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_:-]{1,128}$/
 const canonical=(v:any):any=>Buffer.isBuffer(v)?createHash('sha256').update(v).digest('hex'):Array.isArray(v)?v.map(canonical)
   :v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().filter(k=>!['requestId','costTrace'].includes(k)).map(k=>[k,canonical(v[k])])):v;
 const digest=(v:any)=>createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
+// Multiple HTTP facades sharing the same isolated authority share the in-flight
+// fence. This is not a distributed lease or an approval for multiple writers.
+const costMeasurements=new WeakMap<AccountCostGate['authority'],Set<string>>();
 /** Mounted only with verified account/purchase authority and explicit encrypted result store.
  * ASR + one final generation/analysis share one reservation. No client success/grant authority. */
 export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:AccountAdmissionGate;accounts:AccountSessionService;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
   refreshAllowance(authority:AccountRequestAuthority,existingJob?:string):Promise<void>}){
   const settlements=new AccountAiSettlement({...deps,isAccountActive:accountId=>deps.accounts.isAccountActive(accountId)});
+  let measuring=new Set<string>();
+  if(deps.cost){measuring=costMeasurements.get(deps.cost.authority)??measuring;costMeasurements.set(deps.cost.authority,measuring);}
   return async(req:IncomingMessage,res:ServerResponse,ctx:AccountAiContext)=>{
     const controller=new AbortController(),cancel=()=>controller.abort(),onClose=()=>{if(!res.writableEnded)cancel();};
     req.once('aborted',cancel);res.once('close',onClose);
     const timeout=new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(new GatewayError('UPSTREAM_TIMEOUT')),{once:true}));void timeout.catch(()=>{});
     const timer=setTimeout(cancel,ctx.safety.bodyTimeoutMs+ctx.safety.asrTimeoutMs+ctx.safety.llmTimeoutMs+30000);
     let authority:AccountRequestAuthority|undefined,account:string|undefined,job:string|undefined,claimed=false,dispatch=false,retained=false;
-    let costRef:string|undefined,costReserved=false;
+    let costRef:string|undefined,costReserved=false,measurementLock:string|undefined;
     const send=(status:number,data:unknown)=>{if(!res.destroyed&&!res.writableEnded){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));}};
     try{
       const session=req.headers['x-verory-account-session'],token=req.headers['x-verory-firebase-token'],final=req.headers['x-verory-ai-workflow'];
@@ -112,14 +119,32 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
       // Quotes are synthetic server evidence, never duration/costTrace from a client.
       // No output recovery path above needs to open or resume the cost writer.
       if(deps.cost&&(process.env.NODE_ENV!=='test'||ctx.synthetic!==true))throw new GatewayError('SERVICE_NOT_READY');
-      const charge=deps.cost?.authority.quote(ctx.operation,deps.cost.measure(ctx.operation,input));
+      if(deps.cost){
+        const key=deps.cost.authority.reference(account,job,ctx.operation);
+        if(measuring.has(key))throw Error('ACCOUNT_RESULT_PENDING');
+        measuring.add(key);measurementLock=key;
+      }
+      const measurement=deps.cost?await Promise.race([trackMaintenanceWork(()=>Promise.resolve(deps.cost!.measure(ctx.operation,input,controller.signal))),timeout]):undefined;
+      if(deps.cost&&ctx.operation==='answer_generation')assertGenerationBinding(input,measurement);
+      const charge=deps.cost?.authority.quote(ctx.operation,measurement);
+      if(deps.cost){
+        if(!await Promise.race([trackMaintenanceWork(()=>authority!.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');
+        assertParticipation();ctx.assertDispatchReady?.();
+        if(!prior||!['reserved','committed'].includes(prior.state))deps.admission?.store.assertAllowed(account,deps.admission.right(account));
+      }
       await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!,job)),timeout]);authority.assertCurrent();
+      if(deps.cost){
+        assertParticipation();ctx.assertDispatchReady?.();if(controller.signal.aborted)throw new GatewayError('UPSTREAM_TIMEOUT');
+        if(ctx.operation==='answer_generation')assertGenerationBinding(input,measurement);
+      }
       deps.results.observeJob(account,job);
       const reservation=deps.allowances.reserve(p,job,flowFingerprint);
       if(reservation.kind==='replay')deps.allowances.assertReserved(p,job);
       const output=await Promise.race([trackMaintenanceWork(()=>ctx.execute(input,controller.signal,safetyAdmission=>{
         authority!.assertCurrent();deps.allowances.assertReserved(p,job!);
         if(deps.cost){
+          ctx.assertDispatchReady?.();assertParticipation();
+          if(ctx.operation==='answer_generation')assertGenerationBinding(input,measurement);
           costRef=deps.cost.authority.reference(account!,job!,ctx.operation);
           try{deps.cost.authority.reserve(costRef,fingerprint,charge!);costReserved=true;}
           catch{
@@ -159,6 +184,6 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
       const mapped:Record<string,string>={ALLOWANCE_EXHAUSTED:'ACCOUNT_ALLOWANCE_EXHAUSTED',ACCOUNT_RESULT_PENDING:'ACCOUNT_RESULT_PENDING',ACCOUNT_RESULT_FAILED:'ACCOUNT_RESULT_FAILED',
         ACCOUNT_RESULT_CONFLICT:'ACCOUNT_RESULT_CONFLICT',IDEMPOTENCY_CONFLICT:'ACCOUNT_RESULT_CONFLICT',ACCOUNT_RESULT_EXPIRED:'ACCOUNT_RESULT_EXPIRED',PURCHASE_REVOKED:'ACCOUNT_PURCHASE_REVOKED'};
       const safe=error instanceof GatewayError?error:new GatewayError((mapped[code]??(dispatch&&!retained?'UPSTREAM_ERROR':'SERVICE_NOT_READY')) as any);send(safe.status,safe.toJSON());
-    }finally{clearTimeout(timer);cancel();authority?.dispose();req.off('aborted',cancel);res.off('close',onClose);}
+    }finally{if(measurementLock)measuring.delete(measurementLock);clearTimeout(timer);cancel();authority?.dispose();req.off('aborted',cancel);res.off('close',onClose);}
   };
 }

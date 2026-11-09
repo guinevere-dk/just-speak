@@ -197,7 +197,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         if(budget){accountActive++;acquiredAccount=true;}
         if(accountAiRequest){
           operation=accountOperation;
-          await options.accountAi!(req,res,{synthetic:options.upstreamMode==='mock',operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch,assertParticipation,identity)=>{
+          await options.accountAi!(req,res,{synthetic:options.upstreamMode==='mock',assertDispatchReady:()=>{if(!ready())throw new GatewayError('SERVICE_NOT_READY');},operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch,assertParticipation,identity)=>{
             input.requestId=requestId;
             const admit=()=>{if(signal.aborted)throw new GatewayError('REQUEST_TIMEOUT');beforeDispatch(()=>{if(options.accountAttemptBudget&&!identity)throw new GatewayError('SERVICE_NOT_READY');
               let attemptBudget:AccountAttemptBudget|undefined;

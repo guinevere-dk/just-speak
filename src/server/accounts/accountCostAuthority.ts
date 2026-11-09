@@ -4,11 +4,13 @@ import {constants,closeSync,openSync,lstatSync,realpathSync} from 'fs';
 import {dirname,resolve} from 'path';
 import {PRODUCT_AI_MODELS} from '../../config/aiModels';
 import type {BetaOperation} from '../betaStore';
+import type {GenerationBinding,MockTokenMeasurement} from './accountInputTokenCounter';
 
 export type CostPolicy={dailyMicros:number;monthlyMicros:number;perRequestMicros:number;maxConcurrent:number;
   validFromMs:number;validUntilMs:number;inputTokenMicros:number;outputTokenMicros:number;audioSecondMicros:number};
 /** Trusted synthetic measurements only. This is NOT a decoder/token counter or provider tariff. */
-export type SyntheticMeasurement={evidence:'SYNTHETIC_ONLY';model:string;complete:true;inputTokens:number;outputTokens:number;audioSeconds:number};
+export type SyntheticMeasurement={evidence:'SYNTHETIC_ONLY';model:string;complete:true;inputTokens:number;outputTokens:number;audioSeconds:number} & Partial<GenerationBinding>;
+export type CostMeasurement=SyntheticMeasurement|MockTokenMeasurement;
 export type CostApproval={generation:string;revision:number;approvalId:string;changeId:string};
 type Control={generation:string;held:number;revision:number;last_ms:number;policy_hash:string};
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -92,11 +94,11 @@ export class SqliteAccountCostAuthority {
       this.db.prepare('INSERT INTO cost_audit VALUES(?,?,?)').run(request.changeId,payload,JSON.stringify({generation:c.generation,revision:c.revision+1}));return true;
     });if(!accepted)throw new AccountCostError();
   }
-  quote(operation:BetaOperation,measurement:SyntheticMeasurement|undefined){
-    if(process.env.NODE_ENV!=='test'||!measurement||measurement.evidence!=='SYNTHETIC_ONLY'||measurement.complete!==true)throw new AccountCostError();
+  quote(operation:BetaOperation,measurement:CostMeasurement|undefined){
+    if(process.env.NODE_ENV!=='test'||!measurement||!['SYNTHETIC_ONLY','MOCK_INPUT_TOKENS'].includes(measurement.evidence)||measurement.complete!==true)throw new AccountCostError();
     let amount:number;
     if(operation==='transcription'){
-      if(measurement.model!==PRODUCT_AI_MODELS.transcription||measurement.inputTokens!==0||measurement.outputTokens!==0||!Number.isFinite(measurement.audioSeconds)||measurement.audioSeconds<=0||measurement.audioSeconds>180)throw new AccountCostError();
+      if(measurement.evidence!=='SYNTHETIC_ONLY'||measurement.model!==PRODUCT_AI_MODELS.transcription||measurement.inputTokens!==0||measurement.outputTokens!==0||!Number.isFinite(measurement.audioSeconds)||measurement.audioSeconds<=0||measurement.audioSeconds>180)throw new AccountCostError();
       amount=Math.ceil(measurement.audioSeconds*this.policy.audioSecondMicros);
     }else if(operation==='answer_generation'){
       if(measurement.model!==PRODUCT_AI_MODELS.answerGeneration||!integer(measurement.inputTokens,1)||measurement.outputTokens!==1200||measurement.audioSeconds!==0)throw new AccountCostError();
@@ -130,4 +132,4 @@ export class SqliteAccountCostAuthority {
   }
   close(){this.db.close();this.poisoned=true;}
 }
-export type AccountCostGate={authority:SqliteAccountCostAuthority;measure(operation:BetaOperation,input:unknown):SyntheticMeasurement|undefined};
+export type AccountCostGate={authority:SqliteAccountCostAuthority;measure(operation:BetaOperation,input:any,signal?:AbortSignal):CostMeasurement|undefined|Promise<CostMeasurement|undefined>};
