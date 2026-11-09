@@ -1,26 +1,37 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-09 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-11 / REVIEW
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-12 / READY
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-11 / REVIEW — PARTIAL** |
-| 지시서 | [운영 집계 검증 + 관리자 API 증감·원복 실증](tasks/RELEASE-004-PUBLIC-CAPACITY-11.md) |
-| 모델 / 추론 | GPT-6.1 Sol / High (권장) |
-| 기준 / 브랜치 | 동기화 SHA `8a368459c98d207a057bd19ae272c55c226715ee` / `codex/isolated-learning-transfer` |
-| 제품 후보 / 구현 | `e040fe2240a8167e478e4b2b7ac23bcada154d6b` 보존, 신규 제품 구현 없음. 합성 fixture `1d631c4e95df4b917355ebc6b409610b13283540` |
-| 운영 집계 | Account 5개·비활성 0·유효 세션 0. Firebase 월 활성 6 (SAML/OIDC 제외), 등록 UID 총수 UNKNOWN. 5회권 원장 구매 1건·미사용 5회. 실제 공개 승인자·Play 정산 UNKNOWN |
-| API 증거 | Render 조회 성공, OpenAI 조직 월 $15 enforced·just-speak cap 미설정 UI 확인. 격리 자격 미입증으로 공급자 WRITE 0. 루프백 정원 증감·원복 13건 PASS |
-| 결과 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-11-RESULT.md) · [API EVIDENCE](reports/RELEASE-004-PUBLIC-CAPACITY-11-API-EVIDENCE.json) · [COUNT MATRIX](reports/RELEASE-004-PUBLIC-CAPACITY-11-COUNT-MATRIX.md) |
-| ChatGPT 검토 | 대기. Codex 최종 PASS 없음 |
-| 출시/보존 | **PRODUCTION_NO_GO / AAB_READY=false**. signed AAB 0/1·graph 0/1·TASK-026/028·Track B HOLD |
-| 종료 | 일반 push·원격 SHA 대조 뒤 중단. [CAPACITY-12](tasks/RELEASE-004-PUBLIC-CAPACITY-12.md)는 QUEUED / DRAFT |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-12 / READY — Codex 실행 대기** |
+| 지시서 | [서버 단일 가입 승인·비공개 대기열·관리자 정원 API 제품 후보 구현](tasks/RELEASE-004-PUBLIC-CAPACITY-12.md) |
+| 권장 모델 / 추론 | **GPT-6 Astra / High** (필수 강제 아님; 실제 사용 모델 보고) |
+| 브랜치 | `codex/isolated-learning-transfer` — 사용자 로컬 worktree 선검사·ff-only 동기화 필요 |
+| 선행 검토 | [CAPACITY-11 ChatGPT PASS(안전한 조사·합성만)](reports/RELEASE-004-PUBLIC-CAPACITY-11-CHATGPT-REVIEW.md). 원격 검토대상 `1d323ca5e0a85685d0be2515f6f1c6c73b96a392` |
+| 목적 | 운영과 분리된 제품 후보에서 500명 서버 단일 승인·대기, 공개 인원/순번 비노출, 관리자 GET/PATCH·증감·원복을 영속 트랜잭션·격리 DB에서 검증 |
+| 보존해야 할 현황 | 운영 Account 기록 5개, Firebase 월 활성 6, 내부 5회권 지급 1건·미사용 유료 5회. 고유 사람·현재 공개 승인자 수·Play 정산은 **UNKNOWN** |
+| 반드시 미검증으로 둘 것 | OpenAI Admin REST 직접 GET·실제 프로젝트 POST/원복, Render/Google 실제 한도 WRITE, 실사용 500명·공급 가능성. 11 루프백 13건은 제품 API 인증 아님 |
+| 사업 규칙 | 월 무료3회 + 비구독 5/15/30회권. 과거 33회 구독은 비활성; 기존 구입권·이관 권리 보존. 현재 조직 월 $15 유지 |
+| 허용/금지 | 코드 후보+로컬 격리 테스트만. 운영 DB·실 Play/AI·클라우드 한도·Render 배포·앱 빌드/서명/기기 변경 금지 |
+| 제출 | `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-12-RESULT.md` 및 CURRENT REVIEW, 일반 push·원격 SHA 대조 후 중단 |
+| 공개 출시/보존 | **PRODUCTION_NO_GO / AAB_READY=false**. signed AAB 0/1·release graph 0/1·TASK-026/028와 Track B HOLD |
 
-## 사전 대기 — RELEASE-004-PUBLIC-CAPACITY-12 / QUEUED (실행 금지)
+## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-11 / PASS (운영 집계·읽기·합성 한정)
 
-- [후속 제품 후보: 단일 승인500·비공개 가입 대기·관리자 정원 API](tasks/RELEASE-004-PUBLIC-CAPACITY-12.md)
-- 권장 **GPT-6 Astra / High**. 11의 실측·API 원복 증거가 선행. **한 번에 하나의 READY 작업**만 실행한다.
-- 현재 상태는 DRAFT/QUEUE이며 `READY`가 아니다. 운영 DB·OpenAI/Render/Firebase/Play·앱 빌드/배포 변경 권한을 부여하지 않는다.
+| 항목 | 결과 |
+| --- | --- |
+| 지시서 | [CAPACITY-11](tasks/RELEASE-004-PUBLIC-CAPACITY-11.md) — GPT-6.1 Sol / High 권장 |
+| 상태 / 판정 | Codex `PARTIAL / REVIEW` → ChatGPT **PASS(안전한 조사/합성 범위)**. **LIVE_ADMIN_API_WRITE_NOT_TESTED / P0** |
+| 기준 / 구현 | `8a368459c98d207a057bd19ae272c55c226715ee`, 제품 후보 `e040fe2240a8167e478e4b2b7ac23bcada154d6b` 보존. 테스트 fixture `1d631c4e95df4b917355ebc6b409610b13283540` |
+| 검토한 원격 SHA | `1d323ca5e0a85685d0be2515f6f1c6c73b96a392`; 해당 diff는 보고서/fixture/CURRENT 문서에 한정 |
+| 계정 집계 | Account 5개/비활성0/유효 세션0; Firebase 월 활성6. 공개 승인자/고유 사람/총 Auth UID = UNKNOWN |
+| 판매·권리 집계 | 내부 5회권 grant 1건, 완료 차감0, 예약0, 미사용 유료 5회. 15/30회권 0. Play 실제 결제/입금·환불 대사 UNKNOWN |
+| 실제 API | OpenAI 조직 월 $15 enforced UI, just-speak project cap 미설정 UI. Admin REST GET0/WRITE0, 격리 대상 미입증. Render/Firebase 읽기 일부 확인, WRITE0 |
+| 합성 API | 로컬 loopback GET/PATCH 500→501→500 외 13 assertion PASS. 제품 관리자 API는 NOT_IMPLEMENTED |
+| 비용·판단 | 500명·3회/월 정상 추정은 월16만원 가능하나 2~3배/유료권/실서비스 스트레스 공급 불확실. 실제 안전 승인수 UNKNOWN, 권고 월40만원·8개월320만원+유료권 충당 |
+| 보고 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-11-RESULT.md) · [API EVIDENCE](reports/RELEASE-004-PUBLIC-CAPACITY-11-API-EVIDENCE.json) · [COUNT MATRIX](reports/RELEASE-004-PUBLIC-CAPACITY-11-COUNT-MATRIX.md) · [ChatGPT 검토](reports/RELEASE-004-PUBLIC-CAPACITY-11-CHATGPT-REVIEW.md) |
+| 보존 / 후속 | 운영 변경·유료호출·결제·배포0, AAB_READY=false·PRODUCTION_NO_GO 및 HOLD 유지. CAPACITY-12만 READY, 공급자 live 한도/복구/부하 검증은 별도 P0 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-10 / PASS (조사·설계 한정)
 
