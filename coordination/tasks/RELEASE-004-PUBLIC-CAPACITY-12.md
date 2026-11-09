@@ -1,9 +1,9 @@
 # RELEASE-004-PUBLIC-CAPACITY-12 — 단일 가입 승인·비공개 대기열·관리자 정원 API 실제 제품 통합
 
 - 작성: ChatGPT / 2026-11-09 KST
-- 상태: **QUEUED / DRAFT — 아직 실행 금지**. 11 REVIEW 제출과 ChatGPT 판정 후 **별도 READY 전환**해야 실행 가능.
+- 상태: **READY — Codex 실행 대기**. ChatGPT가 11의 제한적 PASS를 검토·기록하고 후속 작업으로 활성화함.
 - 권장 모델·추론: **GPT-6 Astra / High** (보안·권리원장 동시성 설계가 필요한 작업, 필수 전환은 아님).
-- 대상: `codex/isolated-learning-transfer`; 11에서 확인할 실제 승인/구매 집계·API 권한/원복 결과를 입력으로 사용한다.
+- 대상: `codex/isolated-learning-transfer`; CAPACITY-11 최종 원격 SHA `1d323ca5e0a85685d0be2515f6f1c6c73b96a392` 및 [ChatGPT 검토](../reports/RELEASE-004-PUBLIC-CAPACITY-11-CHATGPT-REVIEW.md)를 입력으로 사용한다. 공급자 실제 API GET·WRITE/원복은 **미검증**.
 - 공개 출시 계속 **PRODUCTION_NO_GO / AAB_READY=false**, 서명 AAB·Gradle 그래프 0/1, TASK-026/028·Track B HOLD.
 
 ## 목표
@@ -14,8 +14,8 @@
 
 ## 활성화 조건
 
-1. 11의 실제 집계·스키마·기존 paid 권리/레거시 사용자 수 및 UI/API 접근 증거를 읽고, 11에서 UNKNOWN인 것은 실제 UNKNOWN인 채로 테스트 사례 보강. 운영 DB·PII 읽기, 증원·배포를 임의로 재개하지 않는다.
-2. 11이 PASS로 종료되어야 이 문서의 `QUEUED/DRAFT`를 ChatGPT가 `READY`로 바꾼다. Codex는 임의로 실행하지 않는다.
+1. 11의 실제 집계·스키마·기존 paid 권리/레거시 사용자 수 및 UI/API 접근 증거를 읽고, 11에서 UNKNOWN인 것은 실제 UNKNOWN인 채로 테스트 사례 보강. 운영 Account 행 5개·5회권 원장 1건/유료잔액 5회를 각각 분리하고, 가입 승인자 총수·Play 정산은 UNKNOWN으로 취급한다. 운영 DB·PII 재조회, 증원·배포를 임의로 재개하지 않는다.
+2. 11은 **조사·읽기·합성 범위에서만 PASS**로 종료되었다. 따라서 본 지시서의 **독립 후보 구현은 READY**다. 공급자 Admin REST 실 GET·WRITE/원복이나 운영 한도 변경이 성공했다는 의미가 아니며, 이들 검증은 계속 BLOCKED/NOT_TESTED로 보존한다.
 3. branch/worktree와 원본 앱·서명·DB·증거/캐시를 보존하고, 실제 배포가 아닌 독립 임시 테스트 DB만 사용한다.
 
 ## 수정 가능 후보(착수 전 실제 코드 경로 확인)
@@ -33,7 +33,14 @@
 4. 사용자 응답·상태 문구는 일반적인 "현재 신규 이용 등록을 순차적으로 진행하고 있습니다."만. 내부 정원/가입자/대기 순번/남은 자리·가격 기반 증원량은 공개 인터페이스에 없음; 서버 로그에 PII/운영 숫자 노출 제한.
 5. **Admin API** `GET /internal/operations/admission-policy`(권한 있는 운영자에게만 현황), `PATCH`(최근 인증·적절한 RBAC·expectedRevision·changeId·감사기록·수동 승인 증거 필요) 구현. 500→501→500 증감·원복은 **격리 DB**에서만. 실제 `approved>newLimit` 요청 거부(409), 유료잔액/기존계정 보존. 비용·예비금·영속 budget·동시처리 검증 증거가 없으면 운영증원은 거부.
 6. 주문 결제/재시도/중복 RTDN 및 free 3회 갱신은 기존 완료 차감/멱등 규칙대로 유지. 관리자 축소 시 기존 구매자 강제퇴출·기구매권 차감 금지. 오래된 DB/백업의 불확실성을 감지하면 신규 승인·판매에 HOLD, 관리자 수동 복구 관문 필요.
-7. 11에서 실증한 OpenAI cap API는 **비운영 테스트에만 사용**, 정원 PATCH에서 공급자/Render 설정 자동 변경 금지. 매출 발생에 따른 무감사 자동 증원도 금지.
+7. 11에서는 OpenAI cap Admin API의 실제 GET·POST/원복을 **한 번도 실증하지 못했다**. 그러므로 이번 정원 PATCH가 공급자/Render/Firebase/Google Cloud 설정을 자동 변경하거나 자동 동기화하지 않도록 한다. 제공자 상한의 실증 없이 전체 시스템이 자동 증설 가능하다고 주장하지 않는다. 매출 발생에 따른 무감사 자동 증원도 금지.
+
+## 11 검토에 따른 추가 안전 불변 조건
+
+- 운영 Account 원장 5개·Firebase 월 활성 6은 **고유 사용자 수·기존 승인 좌석 수와 다르다**. 기존 승인/유료/이관자를 단순 UID 수·활성 세션 수로 역산해 마이그레이션하지 않는다. 검증되지 않은 권리 이관은 fail-closed(신규 승인과 신규 판매만 중단) 처리하고 기존 잔액 조회/복구 경로는 보존한다.
+- 기존 구독(`monthly-33`)은 더 이상 판매 정책이 아니다. 활성 상품은 월 무료 3회와 비구독 5/15/30회권이다. 새 가입자가 pending인 동안 결제 의도를 생성하지 못하게 하되, 이미 지급된 미사용 5회권 1건 등의 권리가 소멸하지 않게 한다.
+- 서버 코드 기반이 별도 08 후보 SHA에만 존재하고 현재 브랜치와 안전하게 결합할 수 없으면 무단 merge/cherry-pick으로 대체하지 말고 보고한다. 확인한 제품 후보 경로·기존 권한 writer·Gateway의 과금 우회 경로를 명시하고, 구조적 단일 writer 불가능 시 결과를 PARTIAL/BLOCKED로 제한한다.
+- 500명은 내부 목표이며 비용 추정상 16만 원/조직 $15가 500명 공급을 보장하지 않는다. 정원 구현 완료와 **운영 활성화 가능**은 별도의 판정이다.
 
 ## 인수 테스트(격리 합성·원본 보존)
 
@@ -53,6 +60,10 @@
 
 ### 선행 근거
 
+- `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-11-CHATGPT-REVIEW.md`
+- `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-11-RESULT.md`
+- `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-11-COUNT-MATRIX.md`
+- `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-11-API-EVIDENCE.json`
 - `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-10-CHATGPT-REVIEW.md`
 - `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-10-WAITLIST-DESIGN.md`
 - `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-10-API-MATRIX.md`
