@@ -1,20 +1,25 @@
-# 매일 오픽 — 협업 현재 상태 (2026-11-09 KST)
+# 매일 오픽 — 협업 현재 상태 (2026-11-10 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-13 / READY
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-13 / REVIEW
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-13 / READY — admission과 PUBLIC 비용 권한의 격리·안전 선별 통합** |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-13 / REVIEW — 비운영 단일 비용 선예약 연결·합성 검증 완료, 운영 PARTIAL/NO_GO** |
 | 지시서 | [CAPACITY-13 — 비용 선예약 × 가입 관문](tasks/RELEASE-004-PUBLIC-CAPACITY-13.md) |
 | 권장 모델·추론 | **GPT-6 Astra / High**; 실행 모델과 실제 추론 등급은 Codex 보고서에 사실대로 구분 |
-| 브랜치·진입 | `codex/isolated-learning-transfer`의 현재 clean/ff-only 최신 원격 HEAD 기준. ChatGPT CAPACITY-12 검토 `4f4fad09630329597f8e9a98a7e2d30c38f42283` 이후. 실제 HEAD 검증 없이 지정 SHA 덮어쓰기 금지 |
+| 브랜치·진입 | `codex/isolated-learning-transfer`, clean·ff-only 기준 **`1efeba6f278d042923c2ec063d36505270656715`** |
+| 구현 커밋 | **`5e7727530bd3e55f5760e5c0b0b3be5548068575`** — 소스·테스트 13파일 |
+| 최종 검증 | **14 suites / 253 PASS / 0 FAIL / 0 제외**. TypeScript noEmit·workspace·diff 검사 PASS. 최초 Windows 열린 fixture 이동 EBUSY 실패1건과 수정 후 재실행 이력 보존 |
 | 직전 판정 | CAPACITY-12 REWORK는 **ChatGPT PASS / ISOLATED_CANDIDATE_ONLY**. 구현 `02c2a12517c3306aba729cc696dc8c638556ee40`, 제출 `3e58c141a64148553562ef0cbbc0b9f22ef0df23`. [검토 보고서](reports/RELEASE-004-PUBLIC-CAPACITY-12-REWORK-CHATGPT-REVIEW.md) |
-| 이번 목표 | 08 후보의 **비용 선예약/실패시 HOLD/구 Gateway 독립 live 우회 차단**을 현재 admission·Billing·RTDN·삭제·maintenance·AI 결과 복구에 선별 통합. 소스 변경 및 합성 HTTP/원장 검증 |
+| 이번 구현 | Account AI callback의 **단일 SQLite 비용 선예약 → fake provider**, 일/월/요청/동시성·멱등·unknown 미반환/HOLD. 기존 ASR 예약·결과·유료권 복구 보존. PUBLIC executable/factory/direct provider 거부 및 비용 후보 generic Gateway fallback 차단 |
 | 사업 정책 (최신·우선) | 무료 월 **3회**, 무기한 비구독 **5/15/30회권(₩2,900/₩6,900/₩11,900)**. `monthly-33` 구 구독은 비활성; 08 문서의 월33회·총33회·₩12,900을 PUBLIC 정책으로 복원 금지 |
-| 선행 참고 | 별도 08 후보 `e040fe2240a8167e478e4b2b7ac23bcada154d6b` **읽기/선별 참고만**; 전체 merge/cherry-pick/파일 덮어쓰기 금지. 실제 비용/원장 계약 충돌 대응표 필수 |
+| 선행 참고 | 별도 08 후보 `e040fe2240a8167e478e4b2b7ac23bcada154d6b` 읽기/선별 참고만, clean 보존. 전체 merge/cherry-pick/파일 덮어쓰기0. RESULT에 보호 경계 6개 대응표 |
 | 안전 경계 | 새 비용원장/가입 원장은 명시적 테스트/mock 주입만, 배포 런타임·상품·키·운영 env 불변. 고객 기존 유료권/예약결과·삭제/환불·maintenance 보존. 부팅 HOLD, 비용 불명확 시 신규 AI 0 |
 | 실제 한도·집계 | Account 기록5, Firebase MAU6, 5회권 grant1·유료잔액5회는 별개. 승인 인원/고유 사람/Play 정산 UNKNOWN. OpenAI 조직 월 $15 enforced만 관측, 앱 전용 프로젝트 cap/키/관리자 REST/WRITE 미검증 |
-| 결과·제출 | Codex는 CAPACITY-13 코드·시험·보고서를 **REVIEW로 제출한 뒤 중단**. ChatGPT만 PASS/REWORK·차기 TASK 발행. 다른 READY 0 |
+| 한계·최우선 P0 | 실제 FFmpeg/토큰·요율 검증 및 운영 single-writer/복구 승인 연결 미완료. 실제 PUBLIC 배포 mode/key·앱 checkout·legacy 이관·독립 snapshot 최신성 UNKNOWN. 기존 CLOSED_TEST 경로는 유지, 전역 OS 통신차단 주장 없음 |
+| 결과보고서 | [CAPACITY-13 RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-13-RESULT.md) · [검증 JSON](reports/RELEASE-004-PUBLIC-CAPACITY-13-VALIDATION.json) |
+| ChatGPT 검토 | **검토 대기**. Codex 자체 PASS 없음 |
+| 결과·제출 | 일반 push·원격 SHA 대조 후 **REVIEW에서 중단**. ChatGPT만 PASS/REWORK·차기 TASK 발행. 다른 작업 착수 없음 |
 | 운영/출시 | **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false**. signed AAB 0/1·release graph 0/1·TASK-026/028·Track B HOLD. 실제 AI·Play·Render·키·운영 DB·기기·빌드·서명 변경 금지 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-12 / PASS (격리 후보 한정)
