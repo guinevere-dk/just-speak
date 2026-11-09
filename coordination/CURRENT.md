@@ -1,26 +1,35 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-10 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-13 / REVIEW
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-14 / READY
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-13 / REVIEW — 비운영 단일 비용 선예약 연결·합성 검증 완료, 운영 PARTIAL/NO_GO** |
-| 지시서 | [CAPACITY-13 — 비용 선예약 × 가입 관문](tasks/RELEASE-004-PUBLIC-CAPACITY-13.md) |
-| 권장 모델·추론 | **GPT-6 Astra / High**; 실행 모델과 실제 추론 등급은 Codex 보고서에 사실대로 구분 |
-| 브랜치·진입 | `codex/isolated-learning-transfer`, clean·ff-only 기준 **`1efeba6f278d042923c2ec063d36505270656715`** |
-| 구현 커밋 | **`5e7727530bd3e55f5760e5c0b0b3be5548068575`** — 소스·테스트 13파일 |
-| 최종 검증 | **14 suites / 253 PASS / 0 FAIL / 0 제외**. TypeScript noEmit·workspace·diff 검사 PASS. 최초 Windows 열린 fixture 이동 EBUSY 실패1건과 수정 후 재실행 이력 보존 |
-| 직전 판정 | CAPACITY-12 REWORK는 **ChatGPT PASS / ISOLATED_CANDIDATE_ONLY**. 구현 `02c2a12517c3306aba729cc696dc8c638556ee40`, 제출 `3e58c141a64148553562ef0cbbc0b9f22ef0df23`. [검토 보고서](reports/RELEASE-004-PUBLIC-CAPACITY-12-REWORK-CHATGPT-REVIEW.md) |
-| 이번 구현 | Account AI callback의 **단일 SQLite 비용 선예약 → fake provider**, 일/월/요청/동시성·멱등·unknown 미반환/HOLD. 기존 ASR 예약·결과·유료권 복구 보존. PUBLIC executable/factory/direct provider 거부 및 비용 후보 generic Gateway fallback 차단 |
-| 사업 정책 (최신·우선) | 무료 월 **3회**, 무기한 비구독 **5/15/30회권(₩2,900/₩6,900/₩11,900)**. `monthly-33` 구 구독은 비활성; 08 문서의 월33회·총33회·₩12,900을 PUBLIC 정책으로 복원 금지 |
-| 선행 참고 | 별도 08 후보 `e040fe2240a8167e478e4b2b7ac23bcada154d6b` 읽기/선별 참고만, clean 보존. 전체 merge/cherry-pick/파일 덮어쓰기0. RESULT에 보호 경계 6개 대응표 |
-| 안전 경계 | 새 비용원장/가입 원장은 명시적 테스트/mock 주입만, 배포 런타임·상품·키·운영 env 불변. 고객 기존 유료권/예약결과·삭제/환불·maintenance 보존. 부팅 HOLD, 비용 불명확 시 신규 AI 0 |
-| 실제 한도·집계 | Account 기록5, Firebase MAU6, 5회권 grant1·유료잔액5회는 별개. 승인 인원/고유 사람/Play 정산 UNKNOWN. OpenAI 조직 월 $15 enforced만 관측, 앱 전용 프로젝트 cap/키/관리자 REST/WRITE 미검증 |
-| 한계·최우선 P0 | 실제 FFmpeg/토큰·요율 검증 및 운영 single-writer/복구 승인 연결 미완료. 실제 PUBLIC 배포 mode/key·앱 checkout·legacy 이관·독립 snapshot 최신성 UNKNOWN. 기존 CLOSED_TEST 경로는 유지, 전역 OS 통신차단 주장 없음 |
-| 결과보고서 | [CAPACITY-13 RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-13-RESULT.md) · [검증 JSON](reports/RELEASE-004-PUBLIC-CAPACITY-13-VALIDATION.json) |
-| ChatGPT 검토 | **검토 대기**. Codex 자체 PASS 없음 |
-| 결과·제출 | 일반 push·원격 SHA 대조 후 **REVIEW에서 중단**. ChatGPT만 PASS/REWORK·차기 TASK 발행. 다른 작업 착수 없음 |
-| 운영/출시 | **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false**. signed AAB 0/1·release graph 0/1·TASK-026/028·Track B HOLD. 실제 AI·Play·Render·키·운영 DB·기기·빌드·서명 변경 금지 |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-14 / READY — 공식 input-token counter payload parity와 async 선예약 격리 통합** |
+| 지시서 | [CAPACITY-14 — 공식 토큰 계수 × 실제 Terra payload 정합성](tasks/RELEASE-004-PUBLIC-CAPACITY-14.md) |
+| 권장 모델·추론 | **GPT-6 Astra / High**. 사용 모델/추론 실측 여부는 Codex가 명시 |
+| 브랜치·진입 | `codex/isolated-learning-transfer`; ChatGPT CAPACITY-13 검토 `0df1aba3f3579782f25ba6f1494f309f4c72c4db` 이후 **최신 원격 clean/ff-only**. HEAD 무단 rollback 금지 |
+| 선행 판정 | CAPACITY-13은 **ChatGPT PASS / ISOLATED_SYNTHETIC_COST_CANDIDATE_ONLY**. 구현 `5e7727530bd3e55f5760e5c0b0b3be5548068575`, 제출 `7be72c38e381419c2c41f883f6a088ae06e6e53e`; [검토보고서](reports/RELEASE-004-PUBLIC-CAPACITY-13-CHATGPT-REVIEW.md) |
+| 이번 목표 | `responses/input_tokens` 서버 계수 어댑터·동일 Terra 생성 payload 기반 전체 입력/JSON schema 계수 계약·async cost reservation 연결. 합성 요청·mock response만 검증, 실제 provider 통신0 |
+| 모델별 누락 P0 | 현재 비용 quote는 ASR/transcription·AnswerGeneration만 지원하고 `practice_analysis`를 fail-closed 거부한다. 최신 제품 승인 모델/기능을 대조하고 안전하게 지원하거나 명시적 비지원 판정을 보고 |
+| 최신 상품 계약 | 무료 월 **3회** + 무기한 비구독 **5/15/30회권(₩2,900/₩6,900/₩11,900)**. `monthly-33` 월 구독은 INACTIVE; 08의 구 구독 계약 복원 금지 |
+| 구현/보존 경계 | CAPACITY-13 비용·가입 SQLite와 paid/RTDN/refund/deletion/maintenance/결과 복구, PUBLIC live 차단/기능 기본 OFF 유지. 08 참고 후보 전체 merge/cherry-pick 금지 |
+| 실 API 사실 | 공식 OpenAI `/v1/responses/input_tokens` 존재·응답 계약 확인. **gpt-5.6-terra+schema의 실제 호환·실 토큰수·실요율/키·계정 측정은 NOT_TESTED**. 클라우드 secret/운영 OpenAI 호출 금지 |
+| 미완료 별도 P0 | ASR 실제 M4A의 신뢰 FFmpeg 완전 디코딩/OS 격리, 실 provider 프로젝트 cap/단일 key·worker, 운영 비용/승인/legacy 이관, 앱 Play checkout 전 gate, PUBLIC mode 미표기 live 운영 위험 |
+| 집계 구분 | 이전 Account 행5·Firebase MAU6·5회권 grant1/미사용 유료5회 별개. 승인자/고유 사람/Play 정산 UNKNOWN. 조직 월 $15 enforced 관측만 있음. 500명 비용 공급 보증 아님 |
+| 제출 계약 | Codex는 source+격리 테스트·RESULT·CURRENT를 **REVIEW로 push 후 중단**; ChatGPT만 PASS/REWORK·차기 TASK. 다른 READY 0 |
+| 운영/출시 | **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false**. signed AAB 0/1, release graph 0/1, TASK-026/028 및 Track B HOLD. 실 AI/Play/Render/Firebase·운영 DB/키·Android 빌드/기기 작업 금지 |
+
+## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-13 / PASS (합성 비용 후보 한정)
+
+| 항목 | 판정·증거 |
+| --- | --- |
+| 구현·제출 | `5e7727530bd3e55f5760e5c0b0b3be5548068575` · 최종 `7be72c38e381419c2c41f883f6a088ae06e6e53e`. [Codex RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-13-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-13-VALIDATION.json) |
+| 시험 | Codex 보고 최종 **14 suites / 253 PASS, 0 FAIL/제외**. TypeScript/workspace/diff 0. 초회 Windows EBUSY fixture 실패 보존. ChatGPT 독립 CI/로컬 재실행 없음 |
+| ChatGPT 판정 | **PASS / ISOLATED_SYNTHETIC_COST_CANDIDATE_ONLY**. [검토 보고](reports/RELEASE-004-PUBLIC-CAPACITY-13-CHATGPT-REVIEW.md) |
+| 핵심 코드 | `SqliteAccountCostAuthority` test-only 단일 writer/선예약·재시작 HOLD·generation/감사, Account AI 비용 예약 후 fake upstream, 명시 PUBLIC live 실행/adapter 거부·generic fallback 차단 |
+| 유의한 구멍 | 합성 `SYNTHETIC_ONLY`만, 실제 FFmpeg/공식 토큰·실요율·실 AI/단일 운영 owner 미검증. `practice_analysis` 새 비용 견적 미지원. `VERORY_PRODUCT_MODE` 누락된 legacy live는 별도 운영 계약 필요 |
+| 권리 보존 | 기존 paid 5/15/30회권·RTDN/환불/삭제·미완료 ASR/retained 결과/maintenance 합성 회귀. 비용·권리 DB 원자성 별개 |
+| 출시·권한 | 500명은 내부 가입 정원, 보장된 AI 공급량 아님. 실 계정 승인자/Play 결제/실 cap UNKNOWN; PUBLIC 판매/AI 활성화 금지·HOLD 유지 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-12 / PASS (격리 후보 한정)
 
