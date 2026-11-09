@@ -1,0 +1,320 @@
+{
+  "task": "RELEASE-004-PUBLIC-CAPACITY-11",
+  "disposition": "PARTIAL_REVIEW",
+  "baseSha": "8a368459c98d207a057bd19ae272c55c226715ee",
+  "preservedProductCandidateSha": "e040fe2240a8167e478e4b2b7ac23bcada154d6b",
+  "windowUtc": {
+    "start": "2026-11-09T03:02:39Z",
+    "end": "2026-11-09T03:08:35Z"
+  },
+  "render": {
+    "method": "GET (managed connector); dashboard and one SQL census",
+    "httpStatus": null,
+    "connectorSuccess": true,
+    "logicalMetadataReads": 1,
+    "logicalDeployReads": 2,
+    "logicalMetricReads": 2,
+    "metricsWindowUtc": [
+      "2026-11-08T03:00:00Z",
+      "2026-11-09T03:00:00Z"
+    ],
+    "resolutionSeconds": 3600,
+    "services": [
+      {
+        "service": "Account",
+        "liveSha": "4e1b54c6ebf53bd7ef6f347be3e65441c829563e",
+        "instances": 1,
+        "plan": "0.5c-512mb",
+        "diskGB": 1,
+        "diskUsagePercent": 0.223,
+        "diskPointUtc": "2026-11-09T03:03:30Z",
+        "peakHourlyMemoryBytes": 97234940,
+        "peakHourlyCpuCores": 0.000393755,
+        "httpSamplesSum": 5,
+        "p95": null,
+        "autoDeploy": false
+      },
+      {
+        "service": "Gateway",
+        "liveSha": "2c7e5c970cdf95a587178ed988dee1d6b2ada609",
+        "instances": 1,
+        "plan": "0.5c-512mb",
+        "diskGB": 1,
+        "diskUsagePercent": 0.062,
+        "diskPointUtc": "2026-11-09T03:05:30Z",
+        "peakHourlyMemoryBytes": 60207104,
+        "peakHourlyCpuCores": 0.0002899072,
+        "httpSamplesSum": 7,
+        "p95": null,
+        "autoDeploy": false
+      }
+    ],
+    "diskDirectHttpGet": "NOT_TESTED",
+    "diskWrite": "BLOCKED_NO_SHRINK",
+    "computeWrite": "BLOCKED_NO_ELIGIBLE_TARGET",
+    "deploysTriggered": 0
+  },
+  "census": {
+    "method": "one existing Web Shell command; aggregate-only SELECT; independent read transactions",
+    "readonly": true,
+    "busyTimeoutMs": 250,
+    "processTimeoutSeconds": 8,
+    "aggregateSelects": 6,
+    "customerRowsReturned": 0,
+    "asOf": "2026-11-09T03:02:39.776Z",
+    "accounts": {
+      "at": "2026-11-09T03:02:39.826Z",
+      "total": 5,
+      "enabled": 5,
+      "withSession": 0
+    },
+    "credits": {
+      "at": "2026-11-09T03:02:39.831Z",
+      "enrolled": 2,
+      "holders": 1,
+      "paidRemaining": 5,
+      "paidAvailable": 5,
+      "refundDebt": 0,
+      "paidReserved": 0,
+      "freeUsed": 1,
+      "freeReserved": 0,
+      "freeLifetime": 2,
+      "freeRemaining": 5,
+      "freeAvailable": 5,
+      "purchases": 1,
+      "buyers": 1,
+      "unlistedSku": 0,
+      "unmatchedRevocations": 0,
+      "sku": [
+        {
+          "size": 5,
+          "purchases": 1,
+          "buyers": 1,
+          "granted": 5,
+          "revoked": 0,
+          "used": 0,
+          "reserved": 0,
+          "nominalRemaining": 5
+        }
+      ]
+    },
+    "subscriptions": {
+      "at": "2026-11-09T03:02:39.837Z",
+      "bound": 1,
+      "eligibleFuture": 0,
+      "expired": 1
+    },
+    "ai": {
+      "at": "2026-11-09T03:02:39.839Z",
+      "dispatched": 1
+    },
+    "exactLegacyEligibleAccounts": null,
+    "exactMigratedAccounts": null,
+    "admissionPolicy": "NOT_IMPLEMENTED",
+    "exactUnknownPaidReservations": null,
+    "playOrderTotals": null
+  },
+  "openai": {
+    "observedUi": true,
+    "organizationMonthlyLimitCents": 1500,
+    "organizationEnforced": true,
+    "displayedMonthSpendCents": 0,
+    "alertPercent": [
+      80,
+      100
+    ],
+    "productionProject": "just-speak",
+    "projectLimitCents": null,
+    "projectLimitUi": "UNSET",
+    "visibleActiveProjects": [
+      "just-speak",
+      "Default project"
+    ],
+    "adminGet": {
+      "method": "GET",
+      "calls": 0,
+      "httpStatus": null,
+      "status": "UNKNOWN_NO_CONFIGURED_ADMIN_CLIENT"
+    },
+    "isolatedWrite": {
+      "sequencePlannedCents": [
+        100,
+        200,
+        100
+      ],
+      "calls": 0,
+      "status": "BLOCKED_NO_PROVEN_ISOLATED_TARGET",
+      "baseline": null,
+      "after": null,
+      "rollback": "NOT_NEEDED_NO_WRITE"
+    },
+    "productionWrites": 0
+  },
+  "google": {
+    "firebaseUsageUi": {
+      "project": "verory",
+      "nonSamlOidcActive": 6,
+      "samlOidcActive": 0,
+      "smsSent": 0,
+      "projectCostDisplayedUsd": 0,
+      "registeredAuthTotal": null,
+      "distinctUidTotal": null,
+      "providerSplit": null
+    },
+    "enabledServicesSdk": {
+      "method": "GET via gcloud services list",
+      "logicalCalls": 1,
+      "httpStatus": null,
+      "observed": [
+        "identitytoolkit.googleapis.com",
+        "pubsub.googleapis.com"
+      ]
+    },
+    "quotaUi": {
+      "identityQueriesPerMinute": 180000,
+      "identityQueryUserInfoPerMinute": 900,
+      "pubSubAsiaSoutheast1AckKilobytesPerMinute": 48000000,
+      "pubSubDisplayedUsageKbPerMinute": 0
+    },
+    "directQuotaGet": "NOT_TESTED",
+    "cloudBillingBudget": "UNKNOWN",
+    "quotaWrites": 0,
+    "budgetWrites": 0
+  },
+  "admission": {
+    "productApi": "NOT_IMPLEMENTED",
+    "productionCalls": 0,
+    "fixture": {
+      "kind": "LOCAL_LOOPBACK_FIXTURE",
+      "checks": [
+        {
+          "name": "baseline",
+          "status": 200
+        },
+        {
+          "name": "unauthorized-get",
+          "status": 403
+        },
+        {
+          "name": "unauthorized-patch",
+          "status": 403
+        },
+        {
+          "name": "increase",
+          "status": 200
+        },
+        {
+          "name": "read-increased",
+          "status": 200
+        },
+        {
+          "name": "idempotent-retry",
+          "status": 200
+        },
+        {
+          "name": "same-id-different-payload",
+          "status": 409
+        },
+        {
+          "name": "stale-revision",
+          "status": 409
+        },
+        {
+          "name": "decline-below-approved",
+          "status": 409
+        },
+        {
+          "name": "failed-writes-preserve-state",
+          "status": 200
+        },
+        {
+          "name": "decrease-and-restore-cap",
+          "status": 200
+        },
+        {
+          "name": "read-restored-cap",
+          "status": 200
+        },
+        {
+          "name": "public-pending",
+          "status": 202
+        }
+      ],
+      "pendingBody": {
+        "state": "pending"
+      },
+      "pendingHeadersRedacted": true,
+      "baseline": {
+        "limit": 500,
+        "revision": 1
+      },
+      "increased": {
+        "limit": 501,
+        "revision": 2
+      },
+      "restored": {
+        "limit": 500,
+        "revision": 3
+      },
+      "rollbackCapRestored": true,
+      "liveWrites": 0
+    },
+    "validationNotes": [
+      "Initial sandbox blocked loopback with EACCES.",
+      "First approved rerun used a different TEMP directory and did not load the script.",
+      "Subsequent approved loopback run passed all checks."
+    ],
+    "fixtureSha": "1d631c4e95df4b917355ebc6b409610b13283540"
+  },
+  "costEstimates": {
+    "unitUsd": 0.03124,
+    "policyTarget": 500,
+    "freePerMonth": 3,
+    "existingObservedPaidCredits": 5,
+    "cap500AiUsd": [
+      46.86,
+      93.72,
+      140.57999999999998
+    ],
+    "maxAccountsByBudget": {
+      "with25PctHeadroom": 213,
+      "withoutHeadroom": 284
+    },
+    "maxAccountsUnderOrg15Including5Paid": 51,
+    "paidReserveKrw": 937.2,
+    "baseRevenues": [
+      2173.6818181818176,
+      1790.0909090909086
+    ],
+    "observedRemainingKrw": [
+      500,
+      1000,
+      1500
+    ],
+    "actualApprovedAccounts": null,
+    "actualSpendableSlots": null
+  },
+  "validation": {
+    "workspaceCheck": "PASS",
+    "fixtureNodeCheck": "PASS"
+  },
+  "protected": {
+    "productionWrites": 0,
+    "renderDeploys": 0,
+    "playWrites": 0,
+    "livePayments": 0,
+    "paidAiCalls": 0,
+    "newBillableResources": 0,
+    "androidBuilds": 0,
+    "signingApprovalUsed": 0,
+    "graphApprovalUsed": 0,
+    "aabReady": false,
+    "productionNoGo": true,
+    "holds": [
+      "TASK-026",
+      "TASK-028",
+      "Track B"
+    ],
+    "nextTask": "CAPACITY-12_QUEUED_DRAFT"
+  }
+}

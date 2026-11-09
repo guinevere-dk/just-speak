@@ -1,21 +1,20 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-09 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-11 / READY (ChatGPT 지시)
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-11 / REVIEW
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-11 / READY** |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-11 / REVIEW — PARTIAL** |
 | 지시서 | [운영 집계 검증 + 관리자 API 증감·원복 실증](tasks/RELEASE-004-PUBLIC-CAPACITY-11.md) |
-| 모델 / 추론 | **GPT-6.1 Sol / High** (권장) |
-| 기준 / 브랜치 | CAPACITY-10 ChatGPT 검토 SHA `63e20b53812ca1b0a0cfae03bd2f9df41ab4f7a8` / `codex/isolated-learning-transfer` |
-| 사용자 새 승인 | 운영 **가입·승인/구매/미사용 횟수권 집계값만 read-only 확인**. 개인행/UID·토큰·DB 덤프/환경비밀 접근·변경 금지 |
-| API 실증 | OpenAI 조직·실프로젝트/Render/Firebase는 **GET만**. 기존 격리 무과금 OpenAI 프로젝트가 확인되면 한도 POST **$1→$2→$1→원복** 실제 시험. 조건 미충족시 WRITE BLOCKED. 운영설정 수정0 |
-| 사업 정책 | 승인 목표500명(내부 비공개), 월 무료3회, 유효기간 없는5/15/30회 상품. 현행가입자수/구매건수/잔액은 **아직 UNKNOWN** |
-| 주요 검증 | Firebase Auth/서비스 승인·유효 레거시/상품별 결제·환불·미사용권 구분. source/time/status와 write전후/원복, 실제 적용 여부 각각 보고 |
-| 비용·금지 | 조직 기존enforced$15·실프로젝트cap미설정·두Render/디스크·Play/Cloud 운영 변경 금지. 유료AI/실결제/신규유료자원·빌드·서명·배포0 |
-| 완료 기준 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-11-RESULT.md) · [API EVIDENCE](reports/RELEASE-004-PUBLIC-CAPACITY-11-API-EVIDENCE.json) · [COUNT MATRIX](reports/RELEASE-004-PUBLIC-CAPACITY-11-COUNT-MATRIX.md) 후 **REVIEW**, 원격 SHA 대조 |
-| 후속 | [RELEASE-004-PUBLIC-CAPACITY-12](tasks/RELEASE-004-PUBLIC-CAPACITY-12.md) **QUEUED / DRAFT**, 11 검토 PASS 후 ChatGPT READY 전환 전 자동실행 불가 |
-| 출시/보존 | **PRODUCTION_NO_GO / AAB_READY=false**. signed AAB0/1·graph0/1·TASK-026/028·Track B HOLD 유지. 기존 고객·유료권 및 비밀·QA 산출물 보존 |
+| 모델 / 추론 | GPT-6.1 Sol / High (권장) |
+| 기준 / 브랜치 | 동기화 SHA `8a368459c98d207a057bd19ae272c55c226715ee` / `codex/isolated-learning-transfer` |
+| 제품 후보 / 구현 | `e040fe2240a8167e478e4b2b7ac23bcada154d6b` 보존, 신규 제품 구현 없음. 합성 fixture `1d631c4e95df4b917355ebc6b409610b13283540` |
+| 운영 집계 | Account 5개·비활성 0·유효 세션 0. Firebase 월 활성 6 (SAML/OIDC 제외), 등록 UID 총수 UNKNOWN. 5회권 원장 구매 1건·미사용 5회. 실제 공개 승인자·Play 정산 UNKNOWN |
+| API 증거 | Render 조회 성공, OpenAI 조직 월 $15 enforced·just-speak cap 미설정 UI 확인. 격리 자격 미입증으로 공급자 WRITE 0. 루프백 정원 증감·원복 13건 PASS |
+| 결과 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-11-RESULT.md) · [API EVIDENCE](reports/RELEASE-004-PUBLIC-CAPACITY-11-API-EVIDENCE.json) · [COUNT MATRIX](reports/RELEASE-004-PUBLIC-CAPACITY-11-COUNT-MATRIX.md) |
+| ChatGPT 검토 | 대기. Codex 최종 PASS 없음 |
+| 출시/보존 | **PRODUCTION_NO_GO / AAB_READY=false**. signed AAB 0/1·graph 0/1·TASK-026/028·Track B HOLD |
+| 종료 | 일반 push·원격 SHA 대조 뒤 중단. [CAPACITY-12](tasks/RELEASE-004-PUBLIC-CAPACITY-12.md)는 QUEUED / DRAFT |
 
 ## 사전 대기 — RELEASE-004-PUBLIC-CAPACITY-12 / QUEUED (실행 금지)
 
