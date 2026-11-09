@@ -1,4 +1,5 @@
 import { PRODUCT_AI_MODELS } from '../config/aiModels';
+import {assertPublicLiveBlocked} from './publicLiveBoundary';
 import { practiceGoalPrompt } from '../domain/practiceGoal';
 /**
  * serverOpenAiAdapters.ts
@@ -376,6 +377,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
   }
 
   async transcribe(request: TranscriptionRequest | ServerTranscriptionRequest): Promise<TranscriptionOutput> {
+    assertPublicLiveBlocked();
     if (!this.isLiveCallAuthorized) {
       throw new Error(
         'LIVE_CALL_UNAUTHORIZED: Live calls to gpt-transcribe are prohibited in this milestone. Use gateway or fake adapters.'
@@ -427,6 +429,7 @@ export class ServerOpenAiGptTranscribeProvider implements TranscriptionProvider 
       formData.append('model', 'gpt-transcribe');
 
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+      assertPublicLiveBlocked();
       this.betaBeforeDispatch?.();
       telemetry?.sent();
       const response = await fetch(`${this.baseUrl}/audio/transcriptions`, {
@@ -584,6 +587,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
   }
 
   async generateAnswer(request: AnswerGenerationRequest): Promise<AnswerGenerationOutput> {
+    assertPublicLiveBlocked();
     if (!this.isLiveCallAuthorized) {
       throw new Error(
         'LIVE_CALL_UNAUTHORIZED: Live calls to gpt-5.6-luna (AnswerGeneration) are prohibited in this milestone. Use gateway or fake adapters.'
@@ -635,6 +639,7 @@ export class ServerOpenAiLunaAnswerGenerationProvider implements AnswerGeneratio
 
     try {
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+      assertPublicLiveBlocked();
       this.betaBeforeDispatch?.();
       telemetry?.sent();
       dispatched = true;
@@ -796,6 +801,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
   }
 
   async analyzePractice(request: PracticeAnalysisRequest): Promise<PracticeAnalysisOutput> {
+    assertPublicLiveBlocked();
     if (!this.isLiveCallAuthorized) {
       throw new Error(
         'LIVE_CALL_UNAUTHORIZED: Live calls to gpt-5.6-luna (PracticeAnalysis) are prohibited in this milestone. Use gateway or fake adapters.'
@@ -847,6 +853,7 @@ export class ServerOpenAiLunaPracticeAnalysisProvider implements PracticeAnalysi
 
     try {
       if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+      assertPublicLiveBlocked();
       this.betaBeforeDispatch?.();
       telemetry?.sent();
       const response = await fetch(`${this.baseUrl}/responses`, {

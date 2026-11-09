@@ -1,3 +1,5 @@
+import {AccountCostGate,SqliteAccountCostAuthority,CostPolicy} from '../../src/server/accounts/accountCostAuthority';
+import {PRODUCT_AI_MODELS} from '../../src/config/aiModels';
 import {SqliteAccountAdmission,AccountAdmissionGate,ADMISSION_ADMIN_PATH,ADMISSION_PENDING} from '../../src/server/accounts/accountAdmission';
 import {CreditPackLifecycleProcessor} from '../../src/server/billing/creditPackService';
 import {LocalMaintenanceQuiescence,createSyntheticLocalCoverageForTests} from '../../src/server/accounts/maintenanceQuiescence';
@@ -28,6 +30,7 @@ import {listenLocalHttp} from '../helpers/localHttp';
 // Explicit synthetic authentication/provider responses, real SQLite/session/HTTP
 // logic. The suite's fetch boundary permits loopback only; no Firebase or Play calls.
 let admission:AccountAdmissionGate|undefined;
+let cost:AccountCostGate|undefined;
 let quiescence:LocalMaintenanceQuiescence|undefined, authenticationAgeMs:number;
 let credits:SqliteCreditPackLedger;let publisher:any;
 let root:string,now:number,base:string,install:string;
@@ -50,7 +53,7 @@ function openStores(){
 function closeStores(){credits.close();participation.close();results.close();ledger.close();accounts.close();beta.close();}
 async function start(){
   const safety=mockSafetyConfig(beta.path);safety.requestsPerMinute=200;safety.perTokenConcurrency=3;safety.globalConcurrency=5;
-  const accountParts=createAccountGatewayComposition({admission,accounts:service,allowances:ledger,participation,results,candidatePolicyId:CREDIT_PACK_ACCOUNT_POLICY_ID,creditPacks:{ledger:credits,publisher,salesEnabled:true,allowTestPurchases:true,now:()=>now},now:()=>now});
+  const accountParts=createAccountGatewayComposition({cost,admission,accounts:service,allowances:ledger,participation,results,candidatePolicyId:CREDIT_PACK_ACCOUNT_POLICY_ID,creditPacks:{ledger:credits,publisher,salesEnabled:true,allowTestPurchases:true,now:()=>now},now:()=>now});
   server=createGatewayServer({upstreamMode:'mock',store:beta,safety,...accountParts,quiescence,onLog:()=>{},mockUpstream:(...args)=>upstream(...args)});
   base=await listenLocalHttp(server);
 }
@@ -76,7 +79,7 @@ beforeEach(async()=>{
   await login(tokenA,true);publisher={getProductPurchase:jest.fn(async()=>({kind:'androidpublisher#productPurchaseV2',obfuscatedExternalAccountId:issued.principal.obfuscatedAccountId,purchaseStateContext:{purchaseState:'PURCHASED'},acknowledgementState:'ACKNOWLEDGEMENT_STATE_PENDING',orderId:'GPA.synthetic',purchaseCompletionTime:new Date(now).toISOString(),productLineItem:[{productId:CREDIT_PACKS[0].productId,productOfferDetails:{purchaseOptionId:'buy',quantity:1,consumptionState:'CONSUMPTION_STATE_YET_TO_BE_CONSUMED'}}]})),consumeProduct:jest.fn(async()=>{}),listVoidedPurchases:jest.fn(async()=>({voidedPurchases:[]}))};await start();
 });
 afterEach(async()=>{
-  await stop();admission?.store.close();admission=undefined;closeStores();
+  await stop();cost?.authority.close();cost=undefined;admission?.store.close();admission=undefined;closeStores();
   const target=resolve(root),temporary=resolve(tmpdir());
   if(!target.startsWith(temporary+'\\')&&!target.startsWith(temporary+'/'))throw Error('UNEXPECTED_TEST_TEMP_PATH');
   if(!target.split(/[\\/]/).at(-1)?.startsWith('verory-credit-gateway-'))throw Error('UNEXPECTED_TEST_TEMP_PATH');
@@ -258,4 +261,93 @@ test('maintenance drain closes admission HTTP writes and admin PATCH before muta
   expect((await fetch(base+ADMISSION_ADMIN_PATH,{method:'PATCH',headers,body:JSON.stringify({limit:501,expectedRevision:policy.revision,changeId:'drained',approvalId:'reviewed-fixture',generation:policy.generation,resume:false})})).status).toBe(503);
   expect(admission!.store.read()).toEqual(policy);quiescence.resume(lease);
   expect((await fetch(base+'/api/v1/account/admission',{headers})).status).toBe(200);
+});
+
+const costPolicy=():CostPolicy=>({dailyMicros:2402,monthlyMicros:4804,perRequestMicros:2000,maxConcurrent:3,validFromMs:now-1000,validUntilMs:now+86400000,
+  inputTokenMicros:1,outputTokenMicros:1,audioSecondMicros:1});
+async function enableCost(resume=true){
+  await enableAdmission(500);await stop();
+  const authority=new SqliteAccountCostAuthority(join(root,'cost.sqlite'),root,costPolicy(),c=>c.approvalId==='cost-reviewed',()=>now);
+  cost={authority,measure:operation=>({evidence:'SYNTHETIC_ONLY',complete:true,model:operation==='transcription'?PRODUCT_AI_MODELS.transcription:PRODUCT_AI_MODELS.answerGeneration,
+    inputTokens:operation==='transcription'?0:1,outputTokens:operation==='transcription'?0:1200,audioSeconds:operation==='transcription'?1:0})};
+  if(resume){const s=authority.snapshot();authority.resume({generation:s.generation,revision:s.revision,approvalId:'cost-reviewed',changeId:'open-cost'});}
+  await start();
+}
+test('cost and customer reservations are durable before upstream, and cap denial never spends a customer credit',async()=>{
+  await enableCost();
+  upstream.mockImplementation((...args)=>{
+    expect(cost!.authority.snapshot().pending).toBe(1);
+    expect(credits.status(issued.principal).reserved).toBe(1);
+    return (mockBetaUpstream as any)(...args);
+  });
+  expect((await generate('cost-one')).status).toBe(200);
+  expect(cost!.authority.snapshot()).toMatchObject({daily:1201,pending:0});
+  expect((await generate('cost-one')).status).toBe(200);expect(upstream).toHaveBeenCalledTimes(1);
+  expect((await generate('cost-two')).status).toBe(200);
+  const response=await generate('cost-denied');expect(response.status).toBe(503);
+  const error=JSON.stringify(await response.json());expect(error).not.toMatch(/2402|4804|daily|monthly|Micros|generation|revision|budget/i);
+  expect(credits.status(issued.principal)).toMatchObject({freeRemaining:1,reserved:0});
+  expect(cost!.authority.snapshot()).toMatchObject({daily:2402,held:true});expect(upstream).toHaveBeenCalledTimes(2);
+});
+test('unknown provider outcome retains both reservations and blocks new calls and replays',async()=>{
+  await enableCost();upstream.mockRejectedValueOnce(new GatewayError('UPSTREAM_TIMEOUT'));
+  expect((await generate('uncertain-cost')).status).not.toBe(200);
+  expect(cost!.authority.snapshot()).toMatchObject({held:true,daily:1201,pending:1});
+  expect(credits.status(issued.principal)).toMatchObject({freeRemaining:3,reserved:1});
+  expect((await generate('uncertain-cost')).status).not.toBe(200);
+  expect((await generate('after-uncertain')).status).toBe(503);
+  expect(upstream).toHaveBeenCalledTimes(1);expect(credits.status(issued.principal).reserved).toBe(1);
+});
+test('invalid output also retains cost liability while existing customer settlement releases proven invalid delivery',async()=>{
+  await enableCost();upstream.mockResolvedValueOnce({status:'ready',invalid:true});
+  expect((await generate('invalid-cost-output')).status).not.toBe(200);
+  expect(cost!.authority.snapshot()).toMatchObject({held:true,daily:1201,pending:1});
+  expect(credits.status(issued.principal)).toMatchObject({freeRemaining:3,reserved:0});
+});
+test('restart cost HOLD preserves paid verification and retained results but blocks new dispatch',async()=>{
+  await enableCost();const response=await generate('before-cost-restart');expect(response.status).toBe(200);const output=await response.json();
+  await stop();cost!.authority.close();cost!.authority=new SqliteAccountCostAuthority(join(root,'cost.sqlite'),root,costPolicy(),()=>false,()=>now);await start();
+  expect(await (await generate('before-cost-restart')).json()).toEqual(output);
+  expect((await purchase()).status).toBe(200);expect(await balance()).toMatchObject({purchasedRemaining:5});
+  expect((await generate('after-cost-restart')).status).toBe(503);expect(upstream).toHaveBeenCalledTimes(1);
+  credits.revokePurchase(purchaseReference('synthetic-paid-credit-token'));
+  expect(cost!.authority.snapshot()).toMatchObject({daily:1201,held:true});expect(await balance()).toMatchObject({purchasedRemaining:0,freeRemaining:2});
+});
+test('pending and unknown input evidence cannot reserve costs or invoke upstream',async()=>{
+  await enableCost();const s=admission!.store.read();admission!.store.patch({limit:0,expectedRevision:s.revision,generation:s.generation,changeId:'no-new',approvalId:'reviewed-fixture',resume:false},issued.principal.account.identity.accountId);
+  expect(await (await generate('pending-cost')).json()).toEqual(ADMISSION_PENDING);
+  expect(cost!.authority.snapshot().daily).toBe(0);expect(credits.isEnrolled(issued.principal.account.identity.accountId)).toBe(false);
+  admission!.store.state(issued.principal.account.identity.accountId,'verified');cost!.measure=()=>undefined;
+  expect((await generate('unknown-measurement')).status).toBe(503);
+  expect(cost!.authority.snapshot().daily).toBe(0);expect(upstream).not.toHaveBeenCalled();
+});
+test('cost candidate rejects old subscription composition and unauthenticated Gateway fallback',async()=>{
+  await enableCost();
+  expect(()=>createAccountGatewayComposition({cost,admission,results,accounts:service,allowances:ledger,participation,candidatePolicyId:'candidate-free3-paid33-anniversary-utc-v1'})).toThrow('ADMISSION_NONPRODUCTION_ONLY');
+  const r=await generate('no-account',{Authorization:headers.Authorization,'Content-Type':'application/json'});
+  expect(r.status).toBe(503);expect(cost!.authority.snapshot().daily).toBe(0);expect(upstream).not.toHaveBeenCalled();
+});
+
+test('cost HOLD preserves existing ASR reservation and output while denying its new generation stage',async()=>{
+  await enableCost(false);
+  const p=issued.principal,account=p.account.identity.accountId,job='pre-hold-asr';credits.enroll(p);
+  credits.reserve(p,job,require('crypto').createHash('sha256').update(JSON.stringify([job,'answer_generation'])).digest('hex'));
+  results.claim(account,job,p.account.session.sessionId,'answer_generation','transcription','c'.repeat(64));
+  results.retain(account,job,'transcription',{status:'ready',transcript:'Synthetic retained transcript'});
+  expect((await generate(job)).status).toBe(503);
+  const response=await fetch(base+'/api/v1/account/ai-result',{method:'POST',headers,body:JSON.stringify({job_id:job,operation:'transcription'})});
+  expect(response.status).toBe(200);expect(await response.json()).toMatchObject({state:'ready'});
+  expect(credits.status(p)).toMatchObject({freeRemaining:3,reserved:1});
+  expect(cost!.authority.snapshot()).toMatchObject({daily:0,held:true});expect(upstream).not.toHaveBeenCalled();
+});
+
+test('maintenance drain prevents both cost and customer writes before a fake provider call',async()=>{
+  await stop();quiescence=new LocalMaintenanceQuiescence();const owner={};
+  quiescence.bindWriterSurfaces(owner,['http-request']);
+  quiescence.attestSyntheticCoverage({bindingOwner:owner,surfaces:['http-request'],capability:createSyntheticLocalCoverageForTests(),unknownWriters:[]});
+  await enableCost();const before=cost!.authority.snapshot();
+  const lease=await quiescence.drain({owner,timeoutMs:1000});
+  expect((await generate('maintenance-cost')).status).toBe(503);
+  expect(cost!.authority.snapshot()).toEqual(before);expect(upstream).not.toHaveBeenCalled();
+  expect(credits.isEnrolled(issued.principal.account.identity.accountId)).toBe(false);quiescence.resume(lease);
 });

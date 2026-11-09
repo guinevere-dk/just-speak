@@ -1,4 +1,5 @@
 import {AccountDispatchIdentity,AccountAttemptBudget} from './adaptiveAiLimits';
+import {assertPublicLiveBlocked} from './publicLiveBoundary';
 import {APP_UPDATE_POLICY_PATH,AppUpdatePolicy,DEFAULT_UPDATE_POLICY} from '../config/appUpdate';
 import type {AdminMonitor} from './admin/adminMonitor';
 import {privacyPolicyPage} from './accounts/privacyPolicyPage';
@@ -29,6 +30,7 @@ import {trackMaintenanceWork,withMaintenanceWriter} from './accounts/maintenance
 import type {SqliteAccountDeletionRequests} from './accounts/accountDeletionRequests';
 import {accountDeletionPage} from './accounts/accountDeletionPage';
 export interface GatewayServerOptions {
+  accountCostCandidate?:true;
   /** Internal synthetic harness only; no runtime/env/HTTP activation. */
   quiescence?:LocalMaintenanceQuiescence;
   accountDeletions?:SqliteAccountDeletionRequests;
@@ -75,6 +77,8 @@ export async function mockBetaUpstream(operation: BetaOperation, request: any, s
 }
 const routes: Record<string,BetaOperation> = { '/api/v1/transcribe':'transcription', '/api/v1/generate-answer':'answer_generation', '/api/v1/analyze-practice':'practice_analysis' };
 export function createGatewayServer(options: GatewayServerOptions): http.Server {
+  if(options.upstreamMode==='live')assertPublicLiveBlocked();
+  if(options.accountCostCandidate&&(process.env.NODE_ENV!=='test'||options.upstreamMode!=='mock'))throw Error('COST_CANDIDATE_ONLY');
   if (options.accountAdmission && (process.env.NODE_ENV !== 'test' || options.upstreamMode !== 'mock')) throw Error('ADMISSION_NONPRODUCTION_ONLY');
   const { safety:config, store } = options;
   const budget=options.accountRequestBudget;
@@ -103,6 +107,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
     res.on('close',() => { if (!res.writableEnded) controller.abort(); });
     try {
       const path=(req.url||'').split('?')[0];
+      if(options.upstreamMode==='live')assertPublicLiveBlocked();
       if(req.method==='GET'&&path===APP_UPDATE_POLICY_PATH){send(200,options.appUpdatePolicy??DEFAULT_UPDATE_POLICY);return;}
       if(req.method==='GET'&&path==='/privacy-policy'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"});res.end(privacyPolicyPage());return;}
       if(req.method==='GET'&&path==='/account-deletion'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"});res.end(accountDeletionPage());return;}
@@ -192,7 +197,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         if(budget){accountActive++;acquiredAccount=true;}
         if(accountAiRequest){
           operation=accountOperation;
-          await options.accountAi!(req,res,{operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch,assertParticipation,identity)=>{
+          await options.accountAi!(req,res,{synthetic:options.upstreamMode==='mock',operation:operation!,safety:config!,execute:async(input,signal,beforeDispatch,assertParticipation,identity)=>{
             input.requestId=requestId;
             const admit=()=>{if(signal.aborted)throw new GatewayError('REQUEST_TIMEOUT');beforeDispatch(()=>{if(options.accountAttemptBudget&&!identity)throw new GatewayError('SERVICE_NOT_READY');
               let attemptBudget:AccountAttemptBudget|undefined;
@@ -234,6 +239,7 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
         } finally { activationActive--; }
       }
       operation=Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined; const access=path==='/api/v1/access' && req.method==='GET';
+      if(options.accountCostCandidate&&operation)throw new GatewayError('SERVICE_NOT_READY');
       const betaRoute = ['/api/v1/beta/status','/api/v1/beta/consent','/api/v1/beta/withdraw','/api/v1/beta/complete','/api/v1/beta/signal','/api/v1/beta/vote'].includes(path);
       const qualityRoute=['/api/v1/quality/status','/api/v1/quality/consent','/api/v1/quality/case','/api/v1/quality/signal','/api/v1/quality/practice','/api/v1/quality/case/delete'].includes(path);
       if (!access && !betaRoute && !qualityRoute && (!operation || req.method!=='POST')) { send(404,{error_code:'NOT_FOUND',request_id:requestId}); return; }

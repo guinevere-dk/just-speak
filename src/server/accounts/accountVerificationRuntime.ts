@@ -1,4 +1,5 @@
 import {SubscriptionSales} from '../billing/subscriptionSales';
+import {assertPublicLiveBlocked} from '../publicLiveBoundary';
 import {appUpdatePolicy} from '../appUpdatePolicy';
 import {AdminMonitor,operationsConfiguration} from '../admin/adminMonitor';
 import {OperationsStore} from '../admin/operationsStore';
@@ -38,6 +39,7 @@ const key=(path:string)=>{const raw=privateBytes(path,128);try{const hex=raw.toS
  * Uses explicitly supplied existing credentials; never creates credentials or
  * auto-enables any API/IAM/resource. runGateway and LIVE config are unchanged. */
 export function openAccountVerificationRuntime(env:Readonly<Record<string,string|undefined>>){
+ assertPublicLiveBlocked(env);
  const config=readAccountVerificationConfig(env),operationsConfig=operationsConfiguration(env),updatePolicy=appUpdatePolicy(env);
  if(env.VERORY_BILLING_MODEL!==undefined&&!['subscription','credit-packs'].includes(env.VERORY_BILLING_MODEL))throw Error('BILLING_CONFIGURATION_INVALID');
  if(env.VERORY_CREDIT_PACK_SALES_ENABLED!==undefined&&!['0','1'].includes(env.VERORY_CREDIT_PACK_SALES_ENABLED))throw Error('BILLING_CONFIGURATION_INVALID');

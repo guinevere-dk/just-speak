@@ -13,6 +13,7 @@
  */
 
 import * as http from 'http';
+import {assertPublicLiveBlocked} from './publicLiveBoundary';
 import { createHash } from 'crypto';
 import { mockRecallAnalysis, MOCK_RECALL_TRANSCRIPT } from './mockRecallAnalysis';
 import { validatePracticeAnalysisOutput } from '../ai/contracts';
@@ -42,6 +43,7 @@ export interface GatewayServerOptions {
 export function createGatewayServer(options: GatewayServerOptions = {}): http.Server {
   if (process.env.NODE_ENV === 'production') throw new Error('Verification server is not a beta entrypoint');
   const upstreamMode = options.upstreamMode || 'mock';
+  if(upstreamMode==='live')assertPublicLiveBlocked();
   const isLiveCallAuthorized = options.isLiveCallAuthorized ?? false;
   const log = options.onLog || ((msg: string) => console.log(`[Gateway] ${msg}`));
 

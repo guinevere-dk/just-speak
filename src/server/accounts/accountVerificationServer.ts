@@ -1,4 +1,6 @@
 import type {AccountAdmissionGate} from './accountAdmission';
+import type {AccountCostGate} from './accountCostAuthority';
+import {assertPublicLiveBlocked} from '../publicLiveBoundary';
 import {isAdmissionRoute} from './accountAdmissionRoutes';
 import {accountAttemptBudget} from '../adaptiveAiLimits';
 import {APP_UPDATE_POLICY_PATH,AppUpdatePolicy} from '../../config/appUpdate';
@@ -34,13 +36,14 @@ import type {SqliteAccountDeletionRequests} from './accountDeletionRequests';
 const publicRoutes:Readonly<Record<string,string>>={[APP_UPDATE_POLICY_PATH]:'GET','/privacy-policy':'GET','/account-deletion':'GET','/health':'GET','/readiness':'GET','/api/v1/play-bootstrap/challenge':'POST','/api/v1/play-bootstrap/verify':'POST'};
 const accountRoutes:Readonly<Record<string,string>>={'/api/v1/account/ai-report':'POST','/api/v1/account/challenge':'POST','/api/v1/account/session':'POST','/api/v1/account/status':'POST','/api/v1/account/logout':'POST',
  '/api/v1/account/deletion/request':'POST','/api/v1/account/deletion/status':'GET','/api/v1/account/service/status':'GET','/api/v1/account/service/consent':'POST','/api/v1/account/service/age':'POST','/api/v1/billing/receipts':'GET','/api/v1/billing/status':'GET','/api/v1/billing/allowance':'GET','/api/v1/billing/verify':'POST','/api/v1/billing/rtdn':'POST'};
-export type VerificationDependencies={serviceAdmission?:AccountAdmissionGate;quiescence?:LocalMaintenanceQuiescence;appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
+export type VerificationDependencies={serviceCost?:AccountCostGate;serviceAdmission?:AccountAdmissionGate;quiescence?:LocalMaintenanceQuiescence;appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
  authority?:{creditPacks?:CreditPackDependencies;sales?:SubscriptionSales;operations?:AdminMonitor;reports?:SqliteAiReports;deletions?:SqliteAccountDeletionRequests;accounts:SqliteAccountStore;verifier:FirebaseTokenVerifier;participation:SqliteAccountServiceParticipation;allowances:SqliteAllowanceLedger;subscriptions:SqliteSubscriptionStore;
   publisher:PlayPublisher&VoidedPurchaseReader;identities:readonly string[];installs:readonly string[];notification:{subscription:string;authenticate:{verify(header:string|undefined):Promise<void>}}};
  ai?:{results:SqliteAccountAiResults;upstream:Pick<GatewayServerOptions,'upstreamMode'|'openAiKey'|'isLiveCallAuthorized'|'mockUpstream'>};};
 /** Explicit synthetic dependencies are supported by offline tests. The real
  * entrypoint never serves mocked AI for a user's arbitrary recording. */
 export function createAccountVerificationServer(deps:VerificationDependencies){
+ if(deps.ai?.upstream.upstreamMode==='live')assertPublicLiveBlocked();
  if(deps.serviceAdmission&&(process.env.NODE_ENV!=='test'||deps.ai?.upstream.upstreamMode==='live'))throw Error('ADMISSION_NONPRODUCTION_ONLY');
  if(deps.aiExecutionUntilMs!==undefined&&(!Number.isSafeInteger(deps.aiExecutionUntilMs)||deps.aiExecutionUntilMs<1))throw Error('VERIFICATION_CONFIGURATION_INVALID');
  if(!['bootstrap','billing-only','ai-approved'].includes(deps.phase))throw Error('VERIFICATION_CONFIGURATION_INVALID');
@@ -61,7 +64,7 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
   const policy={packageName:'com.justspeak.app',products:[{productId:APPROVED_MONTHLY_SUBSCRIPTION.productId,basePlanId:APPROVED_MONTHLY_SUBSCRIPTION.basePlanId}],allowTestPurchases:true,maxVerificationAgeMs:30000};
   if(deps.phase==='ai-approved'&&!deps.ai)throw Error('VERIFICATION_AI_CONFIGURATION_REQUIRED');
   processor=a.creditPacks?new CreditPackLifecycleProcessor({...a.creditPacks,accountForBillingBinding:binding=>a.accounts.accountForBillingBinding(binding),bindingForAccount:id=>a.accounts.billingBinding(id),now:deps.now??a.creditPacks.now}):new BillingLifecycleProcessor({sales:a.sales,policy,publisher:a.publisher,voided:a.publisher,subscriptions:a.subscriptions,allowances:a.allowances,bindingForAccount:id=>a.accounts.billingBinding(id),now:deps.now});
-  composition={...createAccountGatewayComposition({admission:deps.serviceAdmission,creditPacks:a.creditPacks,sales:a.sales,accounts,participation:a.participation,allowances:a.allowances,subscriptions:a.subscriptions,publisher:a.publisher,policy,candidatePolicyId:a.creditPacks?CREDIT_PACK_ACCOUNT_POLICY_ID:CANDIDATE_ACCOUNT_POLICY_ID,
+  composition={...createAccountGatewayComposition({cost:deps.serviceCost,admission:deps.serviceAdmission,creditPacks:a.creditPacks,sales:a.sales,accounts,participation:a.participation,allowances:a.allowances,subscriptions:a.subscriptions,publisher:a.publisher,policy,candidatePolicyId:a.creditPacks?CREDIT_PACK_ACCOUNT_POLICY_ID:CANDIDATE_ACCOUNT_POLICY_ID,
     ...(deps.phase==='ai-approved'?{results:deps.ai!.results}:{}),...(a.deletions?{deletions:a.deletions}:{}),...(a.reports?{reports:a.reports}:{}),now:deps.now}),
     ...(a.operations?{accountOperations:a.operations}:{}),
     billingNotifications:createBillingNotificationHandler({...a.notification,processor:processor!,now:deps.now}),

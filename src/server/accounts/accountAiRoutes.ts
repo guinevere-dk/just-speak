@@ -1,4 +1,5 @@
 import type {AccountAdmissionGate} from './accountAdmission';
+import type {AccountCostGate} from './accountCostAuthority';
 import {sendAdmissionError} from './accountAdmissionRoutes';
 import {trackMaintenanceWork} from './maintenanceWork';
 import type {IncomingMessage,ServerResponse} from 'http';
@@ -16,6 +17,7 @@ import type {SqliteAccountAiResults} from './accountAiResults';
 import type {SqliteAccountServiceParticipation} from './accountServiceParticipation';
 import {AccountAiSettlement} from './accountAiSettlement';
 export interface AccountAiContext {
+  synthetic?:boolean;
   operation:BetaOperation;safety:BetaSafetyConfig;
   execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void)=>void,assertParticipation:()=>void,identity?:AccountDispatchIdentity):Promise<any>;
 }
@@ -25,7 +27,7 @@ const canonical=(v:any):any=>Buffer.isBuffer(v)?createHash('sha256').update(v).d
 const digest=(v:any)=>createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
 /** Mounted only with verified account/purchase authority and explicit encrypted result store.
  * ASR + one final generation/analysis share one reservation. No client success/grant authority. */
-export function createAccountAiRoutes(deps:{admission?:AccountAdmissionGate;accounts:AccountSessionService;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
+export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:AccountAdmissionGate;accounts:AccountSessionService;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
   refreshAllowance(authority:AccountRequestAuthority,existingJob?:string):Promise<void>}){
   const settlements=new AccountAiSettlement({...deps,isAccountActive:accountId=>deps.accounts.isAccountActive(accountId)});
   return async(req:IncomingMessage,res:ServerResponse,ctx:AccountAiContext)=>{
@@ -34,6 +36,7 @@ export function createAccountAiRoutes(deps:{admission?:AccountAdmissionGate;acco
     const timeout=new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(new GatewayError('UPSTREAM_TIMEOUT')),{once:true}));void timeout.catch(()=>{});
     const timer=setTimeout(cancel,ctx.safety.bodyTimeoutMs+ctx.safety.asrTimeoutMs+ctx.safety.llmTimeoutMs+30000);
     let authority:AccountRequestAuthority|undefined,account:string|undefined,job:string|undefined,claimed=false,dispatch=false,retained=false;
+    let costRef:string|undefined,costReserved=false;
     const send=(status:number,data:unknown)=>{if(!res.destroyed&&!res.writableEnded){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));}};
     try{
       const session=req.headers['x-verory-account-session'],token=req.headers['x-verory-firebase-token'],final=req.headers['x-verory-ai-workflow'];
@@ -106,12 +109,26 @@ export function createAccountAiRoutes(deps:{admission?:AccountAdmissionGate;acco
         authority.assertCurrent();send(200,retained.output);return;
       }
       if(prior?.state==='committed')throw Error('ACCOUNT_RESULT_CONFLICT');
+      // Quotes are synthetic server evidence, never duration/costTrace from a client.
+      // No output recovery path above needs to open or resume the cost writer.
+      if(deps.cost&&(process.env.NODE_ENV!=='test'||ctx.synthetic!==true))throw new GatewayError('SERVICE_NOT_READY');
+      const charge=deps.cost?.authority.quote(ctx.operation,deps.cost.measure(ctx.operation,input));
       await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!,job)),timeout]);authority.assertCurrent();
       deps.results.observeJob(account,job);
       const reservation=deps.allowances.reserve(p,job,flowFingerprint);
       if(reservation.kind==='replay')deps.allowances.assertReserved(p,job);
       const output=await Promise.race([trackMaintenanceWork(()=>ctx.execute(input,controller.signal,safetyAdmission=>{
         authority!.assertCurrent();deps.allowances.assertReserved(p,job!);
+        if(deps.cost){
+          costRef=deps.cost.authority.reference(account!,job!,ctx.operation);
+          try{deps.cost.authority.reserve(costRef,fingerprint,charge!);costReserved=true;}
+          catch{
+            // A denied *new* job can release its proven-undispatched customer
+            // reservation. A previous ASR reservation/result stays recoverable.
+            if(reservation.kind!=='replay')settlements.reconcileJob(account!,job!,{forceRelease:true,reason:'COST_ADMISSION_DENIED'});
+            throw new GatewayError('SERVICE_NOT_READY');
+          }
+        }
         if(!deps.results.claim(account!,job!,p.account.session.sessionId,final as BetaOperation,ctx.operation,fingerprint))throw Error('ACCOUNT_RESULT_PENDING');claimed=true;
         safetyAdmission();dispatch=true;
       },assertParticipation,{accountId:account!,plan:deps.allowances.status(p).plan})),timeout]);
@@ -119,6 +136,7 @@ export function createAccountAiRoutes(deps:{admission?:AccountAdmissionGate;acco
       if(!valid.valid||output.status!=='ready'){
         deps.results.fail(account,job,ctx.operation);settlements.reconcileJob(account,job,{forceRelease:true,reason:'INVALID_OUTPUT'});throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       }
+      if(costReserved){deps.cost!.authority.finish(costRef!,'success');costReserved=false;}
       // A deletion/revocation while the provider was pending must never recreate content.
       try{authority.assertCurrent();}catch{throw new GatewayError('AUTH_INVALID');}
       deps.participation.assertActive(p);deps.results.retain(account,job,ctx.operation,output);retained=true;
@@ -130,6 +148,8 @@ export function createAccountAiRoutes(deps:{admission?:AccountAdmissionGate;acco
       }
       assertParticipation();send(200,output);
     }catch(error){
+      // Cross-store failure deliberately over-reserves; never refund unknown spend.
+      if(costReserved)try{deps.cost!.authority.finish(costRef!,'unknown');}catch{/* The authority remains fail-closed. */}
       if(!res.destroyed&&!res.writableEnded&&sendAdmissionError(error,res))return;
       // Safety admission reports definite pre-dispatch failure; unknown provider errors/timeouts keep reservations pending.
       if(account&&job&&claimed&&!retained&&error instanceof GatewayError&&((!dispatch&&['DAILY_QUOTA_EXCEEDED','RATE_LIMITED','SERVICE_NOT_READY','BETA_CONSENT_REQUIRED','AUTH_REVOKED','AUTH_EXPIRED'].includes(error.code))||error.code==='INVALID_UPSTREAM_OUTPUT')){

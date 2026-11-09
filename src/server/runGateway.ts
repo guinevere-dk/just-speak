@@ -1,4 +1,5 @@
 import { mkdirSync } from 'fs';
+import {assertPublicLiveBlocked} from './publicLiveBoundary';
 import { dirname, resolve } from 'path';
 import { createGatewayServer } from './gatewayServer';
 import { safetyConfigFromEnv } from './betaConfig';
@@ -10,6 +11,7 @@ import {accountCanaryRuntimeFromEnv} from './accounts/accountCanaryRuntime';
 
 // Deliberately no dotenv/benchmark credential loader. Mock never reads a provider key.
 const requestedMode=process.env.OPENAI_UPSTREAM_MODE || (process.env.BETA_ENV==='production'?'':'mock');
+if(requestedMode==='live')assertPublicLiveBlocked();
 if (!['mock','live'].includes(requestedMode) || (process.env.BETA_ENV==='production' && requestedMode!=='live')) {
   console.error('Gateway configuration invalid'); process.exitCode=1;
 } else {
