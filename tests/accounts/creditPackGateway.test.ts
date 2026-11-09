@@ -1,3 +1,6 @@
+import {SqliteAccountAdmission,AccountAdmissionGate,ADMISSION_ADMIN_PATH,ADMISSION_PENDING} from '../../src/server/accounts/accountAdmission';
+import {CreditPackLifecycleProcessor} from '../../src/server/billing/creditPackService';
+import {LocalMaintenanceQuiescence,createSyntheticLocalCoverageForTests} from '../../src/server/accounts/maintenanceQuiescence';
 import {SqliteCreditPackLedger} from '../../src/server/billing/creditPackLedger';
 import {CREDIT_PACKS} from '../../src/commerce/billing/creditPacks';
 import {purchaseReference} from '../../src/server/billing/playPublisher';
@@ -24,6 +27,8 @@ import {listenLocalHttp} from '../helpers/localHttp';
 
 // Explicit synthetic authentication/provider responses, real SQLite/session/HTTP
 // logic. The suite's fetch boundary permits loopback only; no Firebase or Play calls.
+let admission:AccountAdmissionGate|undefined;
+let quiescence:LocalMaintenanceQuiescence|undefined, authenticationAgeMs:number;
 let credits:SqliteCreditPackLedger;let publisher:any;
 let root:string,now:number,base:string,install:string;
 let beta:BetaStore,accounts:SqliteAccountStore,service:AccountSessionService;
@@ -39,14 +44,14 @@ function openStores(){
   participation=new SqliteAccountServiceParticipation(join(root,'account-service.sqlite'),root,()=>now);
   service=new AccountSessionService(accounts,{verify:async token=>{
     if(token!==tokenA&&token!==tokenB)throw Error('synthetic identity rejected');
-    return {issuer:'https://securetoken.google.com/verory',subject:token,provider:'firebase',expiresAtMs:now+3600000,authenticatedAtMs:now-1000};
+    return {issuer:'https://securetoken.google.com/verory',subject:token,provider:'firebase',expiresAtMs:now+3600000,authenticatedAtMs:now-authenticationAgeMs};
   }},header=>beta.accountInstallProof(header),()=>now);
 }
 function closeStores(){credits.close();participation.close();results.close();ledger.close();accounts.close();beta.close();}
 async function start(){
   const safety=mockSafetyConfig(beta.path);safety.requestsPerMinute=200;safety.perTokenConcurrency=3;safety.globalConcurrency=5;
-  const accountParts=createAccountGatewayComposition({accounts:service,allowances:ledger,participation,results,candidatePolicyId:CREDIT_PACK_ACCOUNT_POLICY_ID,creditPacks:{ledger:credits,publisher,salesEnabled:true,allowTestPurchases:true,now:()=>now},now:()=>now});
-  server=createGatewayServer({upstreamMode:'mock',store:beta,safety,...accountParts,onLog:()=>{},mockUpstream:(...args)=>upstream(...args)});
+  const accountParts=createAccountGatewayComposition({admission,accounts:service,allowances:ledger,participation,results,candidatePolicyId:CREDIT_PACK_ACCOUNT_POLICY_ID,creditPacks:{ledger:credits,publisher,salesEnabled:true,allowTestPurchases:true,now:()=>now},now:()=>now});
+  server=createGatewayServer({upstreamMode:'mock',store:beta,safety,...accountParts,quiescence,onLog:()=>{},mockUpstream:(...args)=>upstream(...args)});
   base=await listenLocalHttp(server);
 }
 async function stop(){if(server){const active=server;server=undefined;active.closeAllConnections();await new Promise<void>(done=>active.close(()=>done()));}}
@@ -65,13 +70,13 @@ function generate(job:string,requestHeaders=headers){
   return fetch(base+'/api/v1/generate-answer',{method:'POST',headers:requestHeaders,body:JSON.stringify({...betaGenerationInput(),submissionId:job})});
 }
 beforeEach(async()=>{
-  root=mkdtempSync(join(tmpdir(),'verory-credit-gateway-'));now=Date.UTC(2026,9,17,9);upstream=jest.fn(mockBetaUpstream);openStores();
+  root=mkdtempSync(join(tmpdir(),'verory-credit-gateway-'));now=Date.UTC(2026,9,17,9);authenticationAgeMs=1000;quiescence=undefined;upstream=jest.fn(mockBetaUpstream);openStores();
   const installId='jmi_'+randomBytes(32).toString('base64url'),challenge=beta.createPlayChallenge(installId);
   install=beta.completePlayBootstrap({challengeId:challenge.challenge_id,installId,nonce:challenge.nonce,packageName:PLAY_PACKAGE_NAME,certificateSha256:PLAY_APP_SIGNING_SHA256,versionCode:24}).credential;
   await login(tokenA,true);publisher={getProductPurchase:jest.fn(async()=>({kind:'androidpublisher#productPurchaseV2',obfuscatedExternalAccountId:issued.principal.obfuscatedAccountId,purchaseStateContext:{purchaseState:'PURCHASED'},acknowledgementState:'ACKNOWLEDGEMENT_STATE_PENDING',orderId:'GPA.synthetic',purchaseCompletionTime:new Date(now).toISOString(),productLineItem:[{productId:CREDIT_PACKS[0].productId,productOfferDetails:{purchaseOptionId:'buy',quantity:1,consumptionState:'CONSUMPTION_STATE_YET_TO_BE_CONSUMED'}}]})),consumeProduct:jest.fn(async()=>{}),listVoidedPurchases:jest.fn(async()=>({voidedPurchases:[]}))};await start();
 });
 afterEach(async()=>{
-  await stop();closeStores();
+  await stop();admission?.store.close();admission=undefined;closeStores();
   const target=resolve(root),temporary=resolve(tmpdir());
   if(!target.startsWith(temporary+'\\')&&!target.startsWith(temporary+'/'))throw Error('UNEXPECTED_TEST_TEMP_PATH');
   if(!target.split(/[\\/]/).at(-1)?.startsWith('verory-credit-gateway-'))throw Error('UNEXPECTED_TEST_TEMP_PATH');
@@ -106,4 +111,151 @@ test('client-forged quantities and unauthenticated callbacks cannot mint credits
   const guest=await fetch(base+'/api/v1/billing/verify',{method:'POST',headers:{Authorization:headers.Authorization,'Content-Type':'application/json'},body:JSON.stringify({purchaseToken:'synthetic-token'})});expect(guest.status).toBe(401);expect(publisher.getProductPurchase).not.toHaveBeenCalled();
   const prior=participation.status(issued.principal).ageDeclaration!;participation.updateAge(issued.principal,ACCOUNT_SERVICE_VERSION,prior.recordedAtMs,true,{band:'16_18',guardianPermission:true});
   expect((await purchase()).status).not.toBe(200);expect((await generate('teen-free-coaching')).status).toBe(200);expect(await balance()).toMatchObject({freeRemaining:2,purchasedRemaining:0});
+});
+
+
+async function enableAdmission(limit=0) {
+  await stop();
+  const store=new SqliteAccountAdmission(join(root,'admission.sqlite'),root,c=>c.approvalId==='reviewed-fixture');
+  const operator=issued.principal.account.identity.accountId;
+  admission={store,right:()=> 'new',isAdmin:account=>account===operator};
+  const policy=store.read();
+  store.patch({limit,expectedRevision:policy.revision,changeId:'initial',approvalId:'reviewed-fixture',generation:policy.generation,resume:true},operator);
+  await start();
+}
+test('admission pending blocks free enrollment, AI and checkout without disclosing capacity',async()=>{
+  await enableAdmission();
+  for(const [path,method,body] of [
+    ['/api/v1/account/admission','GET',undefined],
+    ['/api/v1/billing/checkout-intent','POST',undefined],
+    ['/api/v1/billing/status','GET',undefined],
+    ['/api/v1/billing/allowance','GET',undefined],
+    ['/api/v1/generate-answer','POST',JSON.stringify({...betaGenerationInput(),submissionId:'pending-ai'})],
+  ] as const){
+    const response=await fetch(base+path,{method,headers,body});
+    expect(await response.json()).toEqual(ADMISSION_PENDING);
+    expect(JSON.stringify([...response.headers])).not.toMatch(/capacity|revision|approved|sequence|position/i);
+  }
+  expect(credits.isEnrolled(issued.principal.account.identity.accountId)).toBe(false);
+  expect(upstream).not.toHaveBeenCalled();
+  expect(publisher.getProductPurchase).not.toHaveBeenCalled();
+});
+test.each([0,1,2])('verified paid restoration preserves the %s pack while admission is full',async index=>{
+  await enableAdmission();
+  const raw=await publisher.getProductPurchase();
+  raw.productLineItem[0].productId=CREDIT_PACKS[index].productId;
+  publisher.getProductPurchase.mockResolvedValue(raw);
+  expect((await purchase()).status).toBe(200);
+  expect((await purchase()).status).toBe(200);
+  expect(publisher.consumeProduct).toHaveBeenCalledTimes(1);
+  expect(await balance()).toMatchObject({purchasedRemaining:CREDIT_PACKS[index].credits});
+  const response=await fetch(base+'/api/v1/account/admission',{headers});
+  expect(await response.json()).toEqual({state:'SERVICE_APPROVED'});
+  expect(admission!.store.read().approved).toBe(1);
+  expect((await purchase()).status).toBe(200);
+  expect(admission!.store.read().approved).toBe(1);
+});
+test('unverified pending Play purchase does not enroll a pending user',async()=>{
+  await enableAdmission();
+  const raw=await publisher.getProductPurchase();
+  raw.purchaseStateContext.purchaseState='PENDING';
+  publisher.getProductPurchase.mockResolvedValue(raw);
+  expect((await purchase()).status).toBe(200);
+  expect(credits.isEnrolled(issued.principal.account.identity.accountId)).toBe(false);
+  expect(publisher.consumeProduct).not.toHaveBeenCalled();
+});
+test('real authenticated admin route roundtrip, RBAC and rejected changes preserve policy',async()=>{
+  await enableAdmission(500);
+  const anonymous=await fetch(base+ADMISSION_ADMIN_PATH,{headers:{Authorization:headers.Authorization}});
+  expect(anonymous.status).toBe(401);
+  const initial=await (await fetch(base+ADMISSION_ADMIN_PATH,{headers})).json();
+  const change={limit:501,expectedRevision:initial.revision,changeId:'up',approvalId:'reviewed-fixture',generation:initial.generation,resume:false};
+  const patch=(value:unknown)=>fetch(base+ADMISSION_ADMIN_PATH,{method:'PATCH',headers,body:JSON.stringify(value)});
+  const up=await patch(change);expect(up.status).toBe(200);
+  const increased=await up.json();expect(increased.limit).toBe(501);
+  expect(await (await patch(change)).json()).toEqual(increased);
+  expect((await patch({...change,limit:502})).status).toBe(409);
+  expect((await patch({...change,changeId:'stale'})).status).toBe(409);
+  expect((await patch({...change,changeId:'no-evidence',expectedRevision:increased.revision,approvalId:'missing'})).status).toBe(403);
+  expect((await patch({...change,limit:500,changeId:'restore',expectedRevision:increased.revision})).status).toBe(200);
+  expect((await (await fetch(base+ADMISSION_ADMIN_PATH,{headers})).json()).limit).toBe(500);
+  authenticationAgeMs=6*60_000;
+  expect((await fetch(base+ADMISSION_ADMIN_PATH,{headers})).status).toBe(403);
+  authenticationAgeMs=1000;
+  await login(tokenB,true);
+  expect((await fetch(base+ADMISSION_ADMIN_PATH,{headers})).status).toBe(403);
+});
+
+test('pre-existing retained and unfinished AI jobs survive pending admission without creating a seat or redispatch',async()=>{
+  const done=await generate('before-admission');expect(done.status).toBe(200);const output=await done.json();
+  upstream.mockRejectedValueOnce(new GatewayError('UPSTREAM_TIMEOUT'));
+  expect((await generate('uncertain-before-admission')).status).not.toBe(200);
+  const before=credits.status(issued.principal),calls=upstream.mock.calls.length;
+  await enableAdmission();
+  expect(await (await generate('before-admission')).json()).toEqual(output);
+  expect((await generate('uncertain-before-admission')).status).toBe(409);
+  const recovered=await fetch(base+'/api/v1/account/ai-result',{method:'POST',headers,body:JSON.stringify({job_id:'uncertain-before-admission',operation:'answer_generation'})});
+  expect(await recovered.json()).toEqual({state:'pending'});
+  expect((await generate('new-after-admission')).status).toBe(403);
+  expect(credits.status(issued.principal)).toEqual(before);
+  expect(upstream).toHaveBeenCalledTimes(calls);expect(admission!.store.read().approved).toBe(0);
+});
+
+test('a durable ASR reservation can finish after admission HOLD with no new free grant',async()=>{
+  const p=issued.principal,account=p.account.identity.accountId,job='retained-asr';
+  credits.enroll(p);
+  const fingerprint=require('crypto').createHash('sha256').update(JSON.stringify([job,'answer_generation'])).digest('hex');
+  credits.reserve(p,job,fingerprint);
+  results.claim(account,job,p.account.session.sessionId,'answer_generation','transcription','a'.repeat(64));
+  results.retain(account,job,'transcription',{status:'ready',transcript:'Synthetic transcript'});
+  await enableAdmission();
+  const recovered=await fetch(base+'/api/v1/account/ai-result',{method:'POST',headers,body:JSON.stringify({job_id:job,operation:'transcription'})});
+  expect(recovered.status).toBe(200);expect(await recovered.json()).toMatchObject({state:'ready'});
+  expect((await generate(job)).status).toBe(200);
+  expect(credits.status(p)).toMatchObject({freeRemaining:2,reserved:0});
+  expect(upstream).toHaveBeenCalledTimes(1);expect(admission!.store.read().approved).toBe(0);
+});
+
+test('RTDN and verify preserve one paid grant at full capacity; refund cannot be revived',async()=>{
+  await enableAdmission();
+  const p=issued.principal,account=p.account.identity.accountId;
+  const worker=new CreditPackLifecycleProcessor({ledger:credits,publisher,salesEnabled:true,allowTestPurchases:true,now:()=>now,
+    accountForBillingBinding:binding=>binding===p.obfuscatedAccountId?account:null,bindingForAccount:id=>id===account?p.obfuscatedAccountId:null});
+  const raced=await Promise.allSettled([purchase(),worker.process({kind:'product',token:'synthetic-paid-credit-token'})]);
+  expect(raced[0].status).toBe('fulfilled');
+  if(raced[0].status==='fulfilled')expect(raced[0].value!.status).toBe(200);
+  // RTDN arriving before authenticated enrollment retains its retry inbox. Do
+  // not weaken the existing owner/enrollment proof just to force first-attempt success.
+  if(raced[1].status==='rejected')expect(raced[1].reason.message).toBe('RTDN_RETRY');
+  await worker.retryAcknowledgements();await worker.process({kind:'product',token:'synthetic-paid-credit-token'});
+  expect(credits.status(p)).toMatchObject({purchasedRemaining:5});expect(credits.receipts(p)).toHaveLength(1);
+  expect(await (await fetch(base+'/api/v1/account/admission',{headers})).json()).toEqual({state:'SERVICE_APPROVED'});
+  credits.revokePurchase(purchaseReference('synthetic-paid-credit-token'));
+  await worker.process({kind:'product',token:'synthetic-paid-credit-token'});
+  expect((await purchase()).status).not.toBe(200);
+  expect(credits.status(p)).toMatchObject({purchasedRemaining:0});expect(admission!.store.read().approved).toBe(1);
+});
+
+test('admission is OFF by default and rejects live or production wiring',async()=>{
+  expect((await fetch(base+'/api/v1/account/admission',{headers})).status).toBe(503);
+  await enableAdmission();
+  expect(()=>createGatewayServer({upstreamMode:'live',accountAdmission:async()=>{}} as any)).toThrow('ADMISSION_NONPRODUCTION_ONLY');
+  const env=process.env.NODE_ENV;
+  try{
+    process.env.NODE_ENV='production';
+    expect(()=>new SqliteAccountAdmission(join(root,'never-created.sqlite'),root,()=>true)).toThrow('ADMISSION_NONPRODUCTION_ONLY');
+    expect(()=>createAccountGatewayComposition({admission,candidatePolicyId:CREDIT_PACK_ACCOUNT_POLICY_ID,creditPacks:{ledger:credits}} as any)).toThrow('ADMISSION_NONPRODUCTION_ONLY');
+  }finally{process.env.NODE_ENV=env;}
+});
+
+test('maintenance drain closes admission HTTP writes and admin PATCH before mutation',async()=>{
+  await stop();quiescence=new LocalMaintenanceQuiescence();const owner={};
+  quiescence.bindWriterSurfaces(owner,['http-request']);
+  quiescence.attestSyntheticCoverage({bindingOwner:owner,surfaces:['http-request'],capability:createSyntheticLocalCoverageForTests(),unknownWriters:[]});
+  await enableAdmission(500);const policy=admission!.store.read();
+  const lease=await quiescence.drain({owner,timeoutMs:1000});
+  expect((await fetch(base+'/api/v1/account/admission',{headers})).status).toBe(503);
+  expect((await fetch(base+ADMISSION_ADMIN_PATH,{method:'PATCH',headers,body:JSON.stringify({limit:501,expectedRevision:policy.revision,changeId:'drained',approvalId:'reviewed-fixture',generation:policy.generation,resume:false})})).status).toBe(503);
+  expect(admission!.store.read()).toEqual(policy);quiescence.resume(lease);
+  expect((await fetch(base+'/api/v1/account/admission',{headers})).status).toBe(200);
 });

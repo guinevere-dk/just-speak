@@ -1,3 +1,5 @@
+import type {AccountAdmissionGate} from '../accounts/accountAdmission';
+import {sendAdmissionError} from '../accounts/accountAdmissionRoutes';
 import {trackMaintenanceWork} from '../accounts/maintenanceWork';
 import type {SubscriptionSales} from './subscriptionSales';
 import {CreditPackService,CreditPackDependencies} from './creditPackService';
@@ -14,13 +16,23 @@ import type {SqliteAccountServiceParticipation} from '../accounts/accountService
 import {GatewayError} from '../../ai/contracts/gatewayError';
 export const ACCOUNT_COMMERCE_PATHS=['/api/v1/billing/status','/api/v1/billing/verify','/api/v1/billing/allowance','/api/v1/billing/receipts'] as const;
 export const isAccountCommerceRoute=(path:string)=>(ACCOUNT_COMMERCE_PATHS as readonly string[]).includes(path);
-export type AccountAllowanceDependencies={creditPacks?:CreditPackDependencies;sales?:SubscriptionSales;accounts:AccountSessionService;policy?:SubscriptionPolicy;publisher?:PlayPublisher;subscriptions?:SqliteSubscriptionStore;allowances:SqliteAllowanceLedger;participation:SqliteAccountServiceParticipation;now?:()=>number};
+export type AccountAllowanceDependencies={admission?:AccountAdmissionGate;creditPacks?:CreditPackDependencies;sales?:SubscriptionSales;accounts:AccountSessionService;policy?:SubscriptionPolicy;publisher?:PlayPublisher;subscriptions?:SqliteSubscriptionStore;allowances:SqliteAllowanceLedger;participation:SqliteAccountServiceParticipation;now?:()=>number};
 function billing(deps:AccountAllowanceDependencies){
   const supplied=[deps.policy,deps.publisher,deps.subscriptions].filter(Boolean).length;
   if(supplied!==0&&supplied!==3)throw Error('BILLING_CONFIGURATION_INVALID');
   return supplied===3?{policy:deps.policy!,publisher:deps.publisher!,subscriptions:deps.subscriptions!}:null;
 }
-export async function refreshAccountAllowance(deps:AccountAllowanceDependencies,authority:AccountRequestAuthority){
+export async function refreshAccountAllowance(deps:AccountAllowanceDependencies,authority:AccountRequestAuthority,existingJob?:string){
+  const account=authority.principal.account.identity.accountId;
+  // Completing an already durable reservation must not mint a new enrollment or seat.
+  // Only server ledger evidence qualifies; a client job ID alone grants nothing.
+  if(deps.admission&&deps.creditPacks&&existingJob){
+    authority.assertCurrent();deps.participation.assertActive(authority.principal);
+    if(deps.creditPacks.ledger.jobInfo(authority.principal,existingJob)?.state==='reserved'){
+      deps.creditPacks.ledger.assertReserved(authority.principal,existingJob);return;
+    }
+  }
+  deps.admission?.store.assertAllowed(account,deps.admission.right(account));
   if(deps.creditPacks){authority.assertCurrent();deps.participation.assertActive(authority.principal);deps.creditPacks.ledger.enroll(authority.principal);return;}
   const configured=billing(deps);
   authority.assertCurrent();deps.participation.assertActive(authority.principal);deps.allowances.enroll(authority.principal);deps.allowances.withholdPaid(authority.principal);
@@ -51,8 +63,13 @@ export function createAccountBillingRoutes(deps:AccountAllowanceDependencies) {
       authority=await Promise.race([trackMaintenanceWork(()=>deps.accounts.authenticate(req.headers.authorization,session,token,controller.signal)),timeout]);
       const captured=authority;
       if(deps.creditPacks){
-        captured.assertCurrent();deps.participation.assertActive(captured.principal);deps.creditPacks.ledger.enroll(captured.principal);
-        const service=new CreditPackService(deps.creditPacks),path=req.url;let output:unknown;
+        captured.assertCurrent();deps.participation.assertActive(captured.principal);
+        const account=captured.principal.account.identity.accountId;
+        const restoring=req.url==='/api/v1/billing/verify';
+        const existingRead=req.method==='GET'&&req.url!=='/api/v1/billing/status'&&deps.creditPacks.ledger.isEnrolled(account);
+        if(deps.admission&&!restoring&&!existingRead)deps.admission.store.assertAllowed(account,deps.admission.right(account),req.url==='/api/v1/billing/status');
+        if(!deps.admission||!restoring)deps.creditPacks.ledger.enroll(captured.principal);
+        const service=new CreditPackService({...deps.creditPacks,deferEnrollmentUntilVerified:!!deps.admission}),path=req.url;let output:unknown;
         if(path==='/api/v1/billing/verify'&&req.method==='POST'){
           if(req.headers['content-encoding']||!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type']??''))throw Error('INVALID_REQUEST');
           const body=JSON.parse((await readBoundedBody(req,8192,10000)).toString('utf8'));
@@ -95,6 +112,7 @@ export function createAccountBillingRoutes(deps:AccountAllowanceDependencies) {
       }
       await Promise.race([trackMaintenanceWork(()=>createBillingRouteHandler({authorizeInstallAndQuota:async()=>({release:()=>{}}),authenticateAccount:async()=>captured.principal,subscriptions})(req,res)),timeout]);
     }catch(error){
+      if(!res.destroyed&&!res.writableEnded&&sendAdmissionError(error,res))return;
       if(error instanceof GatewayError){if(!res.destroyed&&!res.writableEnded){res.writeHead(error.status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(error.toJSON()));}return;}
       if(!res.destroyed&&!res.writableEnded){res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store','Connection':'close'});res.end(JSON.stringify({error_code:'BILLING_UNAVAILABLE'}));}
     }finally{clearTimeout(timer);cancel();authority?.dispose();req.off('aborted',cancel);res.off('close',onClose);}

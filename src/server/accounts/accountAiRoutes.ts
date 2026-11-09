@@ -1,3 +1,5 @@
+import type {AccountAdmissionGate} from './accountAdmission';
+import {sendAdmissionError} from './accountAdmissionRoutes';
 import {trackMaintenanceWork} from './maintenanceWork';
 import type {IncomingMessage,ServerResponse} from 'http';
 import type {AccountDispatchIdentity} from '../adaptiveAiLimits';
@@ -23,8 +25,8 @@ const canonical=(v:any):any=>Buffer.isBuffer(v)?createHash('sha256').update(v).d
 const digest=(v:any)=>createHash('sha256').update(JSON.stringify(canonical(v))).digest('hex');
 /** Mounted only with verified account/purchase authority and explicit encrypted result store.
  * ASR + one final generation/analysis share one reservation. No client success/grant authority. */
-export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
-  refreshAllowance(authority:AccountRequestAuthority):Promise<void>}){
+export function createAccountAiRoutes(deps:{admission?:AccountAdmissionGate;accounts:AccountSessionService;allowances:SqliteAllowanceLedger|SqliteCreditPackLedger;results:SqliteAccountAiResults;participation:SqliteAccountServiceParticipation;
+  refreshAllowance(authority:AccountRequestAuthority,existingJob?:string):Promise<void>}){
   const settlements=new AccountAiSettlement({...deps,isAccountActive:accountId=>deps.accounts.isAccountActive(accountId)});
   return async(req:IncomingMessage,res:ServerResponse,ctx:AccountAiContext)=>{
     const controller=new AbortController(),cancel=()=>controller.abort(),onClose=()=>{if(!res.writableEnded)cancel();};
@@ -53,7 +55,7 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
         if(state.state==='expired')throw Error('ACCOUNT_RESULT_EXPIRED');
         if(prior.state==='released'||state.state==='failed'){send(200,{state:'failed'});return;}
         const validateReservation=async()=>{
-          await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!)),timeout]);
+          await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!,job)),timeout]);
           if(!await Promise.race([trackMaintenanceWork(()=>authority!.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');
           assertParticipation();deps.allowances.assertReserved(p,job!);
         };
@@ -82,7 +84,12 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       const raw=await readBoundedBody(req,max,ctx.safety.bodyTimeoutMs),input=parseBetaRequest(ctx.operation,raw,type,ctx.safety);
       if(!id(input.submissionId))throw new GatewayError('INVALID_REQUEST');job=String(input.submissionId);
       const fingerprint=digest(input),flowFingerprint=digest([job,final]);
-      authority.assertCurrent();deps.allowances.enroll(p);
+      authority.assertCurrent();
+      const existing=deps.allowances.jobInfo(p,job);
+      if(!existing||!['reserved','committed'].includes(existing.state)){
+        deps.admission?.store.assertAllowed(account,deps.admission.right(account));
+        deps.allowances.enroll(p);
+      }
       settlements.reconcileJob(account,job);
       const prior=deps.allowances.jobInfo(p,job);deps.results.check(account,job,p.account.session.sessionId,final as BetaOperation,prior?.state==='committed');
       if((prior?.state!=='committed'||!('model' in deps.allowances))&&prior?.purchaseRef&&deps.allowances.purchaseBlocked(prior.purchaseRef,prior.period_id))throw Error('PURCHASE_REVOKED');
@@ -93,13 +100,13 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       if(stage==='retained'){
         const retained=deps.results.recover(account,job,ctx.operation);
         if(ctx.operation!=='transcription'&&prior?.state!=='committed'){
-          await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!)),timeout]);if(!await Promise.race([trackMaintenanceWork(()=>authority!.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
+          await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!,job)),timeout]);if(!await Promise.race([trackMaintenanceWork(()=>authority!.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
           if(settlements.reconcileJob(account,job)!=='committed')throw Error('ACCOUNT_RESULT_FAILED');
         }
         authority.assertCurrent();send(200,retained.output);return;
       }
       if(prior?.state==='committed')throw Error('ACCOUNT_RESULT_CONFLICT');
-      await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!)),timeout]);authority.assertCurrent();
+      await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!,job)),timeout]);authority.assertCurrent();
       deps.results.observeJob(account,job);
       const reservation=deps.allowances.reserve(p,job,flowFingerprint);
       if(reservation.kind==='replay')deps.allowances.assertReserved(p,job);
@@ -117,12 +124,13 @@ export function createAccountAiRoutes(deps:{accounts:AccountSessionService;allow
       deps.participation.assertActive(p);deps.results.retain(account,job,ctx.operation,output);retained=true;
       if(!await Promise.race([trackMaintenanceWork(()=>authority!.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');authority.assertCurrent();
       if(ctx.operation!=='transcription'){
-        await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!)),timeout]);authority.assertCurrent();
+        await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!,job)),timeout]);authority.assertCurrent();
         deps.results.recover(account,job,ctx.operation);
         if(settlements.reconcileJob(account,job)!=='committed')throw Error('ACCOUNT_RESULT_FAILED');
       }
       assertParticipation();send(200,output);
     }catch(error){
+      if(!res.destroyed&&!res.writableEnded&&sendAdmissionError(error,res))return;
       // Safety admission reports definite pre-dispatch failure; unknown provider errors/timeouts keep reservations pending.
       if(account&&job&&claimed&&!retained&&error instanceof GatewayError&&((!dispatch&&['DAILY_QUOTA_EXCEEDED','RATE_LIMITED','SERVICE_NOT_READY','BETA_CONSENT_REQUIRED','AUTH_REVOKED','AUTH_EXPIRED'].includes(error.code))||error.code==='INVALID_UPSTREAM_OUTPUT')){
         deps.results.fail(account,job,ctx.operation);settlements.reconcileJob(account,job,{forceRelease:true,reason:'PROVEN_FAILURE'});

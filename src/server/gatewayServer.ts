@@ -17,6 +17,7 @@ import { validateTranscriptionOutput, validateAnswerGenerationOutput, validatePr
 import { ANSWER_GENERATION_SYSTEM_PROMPT, ServerOpenAiGptTranscribeProvider, ServerOpenAiTerraAnswerGenerationProvider, ServerOpenAiLunaPracticeAnalysisProvider } from './serverOpenAiAdapters';
 import { defaultPlayIntegrityPolicy, evaluatePlayIntegrityVerdict, PlayIntegrityDecodeError, PlayIntegrityPolicy, PlayIntegrityVerifier } from './playIntegrity';
 import { costContext, costRequestKey, logCostEvent } from './costTelemetry';
+import {isAdmissionRoute} from './accounts/accountAdmissionRoutes';
 import { createAccountRouteHandler, isAccountRoute } from './accounts/accountRoutes';
 import type { AccountSessionService } from './accounts/accountSessionService';
 import { isAccountCommerceRoute } from './billing/accountBillingRoutes';
@@ -45,6 +46,7 @@ export interface GatewayServerOptions {
   accountSessions?: AccountSessionService;
   accountParticipation?:SqliteAccountServiceParticipation;
   /** Optional verified account/ledger integration. Unset in the deployed runtime. */
+  accountAdmission?: (req:http.IncomingMessage,res:http.ServerResponse)=>Promise<void>;
   accountBilling?: (req:http.IncomingMessage,res:http.ServerResponse)=>Promise<void>;
   /** Explicit owner-configured account AI handler; never falls back to beta when account headers are present. */
   accountAi?: (req:http.IncomingMessage,res:http.ServerResponse,ctx:AccountAiContext)=>Promise<void>;
@@ -73,6 +75,7 @@ export async function mockBetaUpstream(operation: BetaOperation, request: any, s
 }
 const routes: Record<string,BetaOperation> = { '/api/v1/transcribe':'transcription', '/api/v1/generate-answer':'answer_generation', '/api/v1/analyze-practice':'practice_analysis' };
 export function createGatewayServer(options: GatewayServerOptions): http.Server {
+  if (options.accountAdmission && (process.env.NODE_ENV !== 'test' || options.upstreamMode !== 'mock')) throw Error('ADMISSION_NONPRODUCTION_ONLY');
   const { safety:config, store } = options;
   const budget=options.accountRequestBudget;
   if(budget&&(!config||!Number.isSafeInteger(budget.maximumActive)||budget.maximumActive!==1||budget.reservedGlobalSlots!==1
@@ -167,8 +170,8 @@ export function createGatewayServer(options: GatewayServerOptions): http.Server 
       const accountRecovery=path==='/api/v1/account/ai-result';
       const accountOperation=accountRecovery?'answer_generation' as const:Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined;
       const accountAiRequest=accountRecovery||!!accountOperation&&!!(req.headers['x-verory-account-session']||req.headers['x-verory-firebase-token']||req.headers['x-verory-ai-workflow']);
-      if (isAccountRoute(path)||isAccountCommerceRoute(path)||accountAiRequest) {
-        const handler=accountAiRequest?options.accountAi:isAccountCommerceRoute(path)?options.accountBilling:accountHandler;
+      if (isAdmissionRoute(path)||isAccountRoute(path)||isAccountCommerceRoute(path)||accountAiRequest) {
+        const handler=isAdmissionRoute(path)?options.accountAdmission:accountAiRequest?options.accountAi:isAccountCommerceRoute(path)?options.accountBilling:accountHandler;
         if (!ready() || !handler) throw new GatewayError('SERVICE_NOT_READY');
         options.accountInstallAdmission?.(req.headers.authorization);
         tokenId = store!.accountInstallProof(req.headers.authorization).tokenId;

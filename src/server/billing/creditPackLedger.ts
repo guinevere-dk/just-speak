@@ -153,6 +153,7 @@ export class SqliteCreditPackLedger {
   releaseUndispatched(account:string,jobId:string){this.db.prepare("UPDATE credit_jobs SET state='released' WHERE account_id=? AND job_id=? AND state='reserved'").run(account,jobId);}
   invalidateAccount(account:string){if(!validId(account))throw Error('ACCOUNT_REQUIRED');this.db.prepare('UPDATE credit_accounts SET revision=revision+1 WHERE account_id=?').run(account);}
   withholdPaid(_p:BillingPrincipal){} withholdAccount(_account:string){}
+  hasRemainingPaid(account:string){return this.isEnrolled(account)&&this.balances(account).paid>0;}
   hasPaidRecords(account:string){return !!this.db.prepare('SELECT 1 FROM credit_purchases WHERE account_id=? LIMIT 1').get(account);}
   /** Internal operator inventory. Hashes cover exact source rows, including ciphertext;
    * raw tokens, contract text, account subjects and AI receipts never leave this method.

@@ -5,7 +5,7 @@ import {SqliteCreditPackLedger} from './creditPackLedger';
 import type {AccountRequestAuthority} from '../accounts/accountSessionService';
 import type {VoidedPurchaseReader,PlayNotification} from './billingLifecycle';
 export interface CreditPackPublisher {getProductPurchase(token:string):Promise<unknown>;consumeProduct(productId:string,token:string):Promise<void>;}
-export interface CreditPackDependencies {ledger:SqliteCreditPackLedger;publisher:CreditPackPublisher&VoidedPurchaseReader;salesEnabled:boolean;allowTestPurchases:boolean;now?:()=>number;
+export interface CreditPackDependencies {deferEnrollmentUntilVerified?:boolean;ledger:SqliteCreditPackLedger;publisher:CreditPackPublisher&VoidedPurchaseReader;salesEnabled:boolean;allowTestPurchases:boolean;now?:()=>number;
   accountForBillingBinding?:(binding:string)=>string|null;bindingForAccount?:(accountId:string)=>string|null;}
 /** Only Google Publisher responses are accepted. Quantity one, ordinary buy
  * options and authenticated obfuscated binding are required. No device grants. */
@@ -29,7 +29,8 @@ export class CreditPackService {
   status(authority:AccountRequestAuthority):CreditPackStatus{authority.assertCurrent();this.deps.ledger.enroll(authority.principal);return {model:'credit-packs',available:this.deps.salesEnabled,obfuscatedAccountId:this.deps.salesEnabled?authority.principal.obfuscatedAccountId:null,products:this.deps.salesEnabled?CREDIT_PACKS.map(p=>({productId:p.productId})):[],purchases:this.deps.ledger.purchases(authority.principal)};}
   async verify(authority:AccountRequestAuthority,token:string):Promise<CreditPackPurchase>{
     if(!isPurchaseToken(token))throw Error('INVALID_PURCHASE_TOKEN');
-    authority.assertCurrent();const p=authority.principal;this.deps.ledger.enroll(p);
+    authority.assertCurrent();const p=authority.principal;
+    if(!this.deps.deferEnrollmentUntilVerified)this.deps.ledger.enroll(p);
     const owner=this.deps.ledger.boundOwner(token);if(owner&&p.account.kind==='signed_in'&&owner!==p.account.identity.accountId)throw Error('PURCHASE_ACCOUNT_MISMATCH');
     const raw=await this.deps.publisher.getProductPurchase(token);
     if(!await authority.revalidate())throw Error('ACCOUNT_REQUIRED');authority.assertCurrent();
@@ -42,6 +43,7 @@ export class CreditPackService {
       if(!this.deps.salesEnabled||!s.consumptionPending)throw Error('PURCHASE_RESTORE_REVIEW_REQUIRED');
     }
     // Re-check owner/product atomically even when RTDN committed during Publisher I/O.
+    this.deps.ledger.enroll(p);
     this.deps.ledger.grant(p,token,s.productId,purchaseContract(s,(this.deps.now??Date.now)()));
     if(this.deps.ledger.isConsumed(s.purchaseRef))s.consumptionPending=false;
     if(!s.consumptionPending)this.deps.ledger.consumed(s.purchaseRef);

@@ -5,6 +5,7 @@ import { SqliteAccountStore } from './sqliteAccountStore';
 
 export interface AccountRequestAuthority {
   readonly principal: ServerAccountPrincipal;
+  readonly authenticatedAtMs?: number;
   /** Accepts the billing service's captured provider-neutral principal too. */
   revalidate(candidate?: unknown): Promise<boolean>;
   /** Synchronous local authority fence after provider revalidation, before durable publication. */
@@ -77,6 +78,7 @@ export class AccountSessionService {
   }
   async authenticate(header: string | undefined, sessionToken: string, token: string, signal?: AbortSignal): Promise<AccountRequestAuthority> {
     let installHeader = header, credential = sessionToken, idToken = token, disposed = false;
+    let authenticatedAtMs = 0;
     const check = async (): Promise<ServerAccountPrincipal> => {
       if (disposed) throw new GatewayError('AUTH_INVALID');
       this.active(signal);
@@ -88,12 +90,13 @@ export class AccountSessionService {
       if (!sameInstall(before, after) || first.principal.account.session.sessionId !== latest.principal.account.session.sessionId)
         throw new GatewayError('AUTH_INVALID');
       assertIdentity(identity, latest.principal);
+      authenticatedAtMs = identity.authenticatedAtMs;
       return latest.principal;
     };
     const principal = await check();
     const dispose = () => { disposed = true; installHeader = undefined; credential = ''; idToken = ''; };
     signal?.addEventListener('abort', dispose, { once: true });
-    return Object.freeze({ principal,
+    return Object.freeze({ principal, get authenticatedAtMs() { return authenticatedAtMs; },
       assertCurrent: (candidate:unknown=principal)=>{
         if(disposed||!matchesPrincipal(candidate,principal))throw new GatewayError('AUTH_INVALID');
         this.active(signal);
