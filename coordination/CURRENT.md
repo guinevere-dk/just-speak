@@ -1,14 +1,18 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-10 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-14 / READY
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-14 / REVIEW
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-14 / READY — 공식 input-token counter payload parity와 async 선예약 격리 통합** |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-14 / REVIEW — 비운영 mock 계수·payload parity·async 비용 연결 구현** |
 | 지시서 | [CAPACITY-14 — 공식 토큰 계수 × 실제 Terra payload 정합성](tasks/RELEASE-004-PUBLIC-CAPACITY-14.md) |
 | 권장 모델·추론 | **GPT-6 Astra / High**. 사용 모델/추론 실측 여부는 Codex가 명시 |
 | 브랜치·진입 | `codex/isolated-learning-transfer`; ChatGPT CAPACITY-13 검토 `0df1aba3f3579782f25ba6f1494f309f4c72c4db` 이후 **최신 원격 clean/ff-only**. HEAD 무단 rollback 금지 |
 | 선행 판정 | CAPACITY-13은 **ChatGPT PASS / ISOLATED_SYNTHETIC_COST_CANDIDATE_ONLY**. 구현 `5e7727530bd3e55f5760e5c0b0b3be5548068575`, 제출 `7be72c38e381419c2c41f883f6a088ae06e6e53e`; [검토보고서](reports/RELEASE-004-PUBLIC-CAPACITY-13-CHATGPT-REVIEW.md) |
+| 구현 커밋 | `55c4ac4a33baf474d74c429277bffad00d75aa84` |
+| 제출 결과 | **ISOLATED_MOCK_INPUT_TOKEN_CANDIDATE_ONLY**. 15 suites/318 PASS·0 FAIL·0 제외. TypeScript/workspace/diff exit0. 실제 provider 호출0 |
+| 보고서 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-14-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-14-VALIDATION.json) |
+| ChatGPT 검토 | 대기. Codex 자체 PASS/다음 TASK 없음 |
 | 이번 목표 | `responses/input_tokens` 서버 계수 어댑터·동일 Terra 생성 payload 기반 전체 입력/JSON schema 계수 계약·async cost reservation 연결. 합성 요청·mock response만 검증, 실제 provider 통신0 |
 | 모델별 누락 P0 | 현재 비용 quote는 ASR/transcription·AnswerGeneration만 지원하고 `practice_analysis`를 fail-closed 거부한다. 최신 제품 승인 모델/기능을 대조하고 안전하게 지원하거나 명시적 비지원 판정을 보고 |
 | 최신 상품 계약 | 무료 월 **3회** + 무기한 비구독 **5/15/30회권(₩2,900/₩6,900/₩11,900)**. `monthly-33` 월 구독은 INACTIVE; 08의 구 구독 계약 복원 금지 |

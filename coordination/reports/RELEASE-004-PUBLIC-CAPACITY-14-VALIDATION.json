@@ -1,0 +1,190 @@
+{
+  "task": "RELEASE-004-PUBLIC-CAPACITY-14",
+  "dateKst": "2026-11-10",
+  "status": "REVIEW",
+  "scope": "ISOLATED_MOCK_INPUT_TOKEN_CANDIDATE_ONLY",
+  "baseSha": "d6c604f00a14a3e5133ad369707287339bc7cbe0",
+  "implementationSha": "55c4ac4a33baf474d74c429277bffad00d75aa84",
+  "finalTests": {
+    "selection": "Final regression run only; initial run not double-counted",
+    "suites": 15,
+    "passed": 318,
+    "failed": 0,
+    "pending": 0
+  },
+  "runs": [
+    {
+      "artifact": "artifacts/capacity14-targeted-initial.json",
+      "sha256": "5460064c481405c341ed8ab607730bbbe7a69cbd71131fdba9215f9fe8b2b571",
+      "bytes": 29128,
+      "passed": 85,
+      "failed": 0,
+      "pending": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/accountInputTokenCounter.test.ts",
+          "status": "passed",
+          "passed": 36,
+          "failed": 0
+        },
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "passed",
+          "passed": 49,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity14-regression-final.json",
+      "sha256": "053149cd6d04908f5b7b95dfdb48fac5367360278356a1b8ec8696855662fda8",
+      "bytes": 122513,
+      "passed": 318,
+      "failed": 0,
+      "pending": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "passed",
+          "passed": 51,
+          "failed": 0
+        },
+        {
+          "path": "tests/server/betaGateway.test.ts",
+          "status": "passed",
+          "passed": 17,
+          "failed": 0
+        },
+        {
+          "path": "tests/accounts/accountAdmission.test.ts",
+          "status": "passed",
+          "passed": 10,
+          "failed": 0
+        },
+        {
+          "path": "tests/server/accountVerificationRuntime.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0
+        },
+        {
+          "path": "tests/accounts/accountInputTokenCounter.test.ts",
+          "status": "passed",
+          "passed": 37,
+          "failed": 0
+        },
+        {
+          "path": "tests/commerce/creditPackRecovery.test.ts",
+          "status": "passed",
+          "passed": 35,
+          "failed": 0
+        },
+        {
+          "path": "tests/server/creditPackVerificationServer.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "path": "tests/accounts/accountAiSettlements.test.ts",
+          "status": "passed",
+          "passed": 28,
+          "failed": 0
+        },
+        {
+          "path": "tests/accounts/accountDeletionInventories.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0
+        },
+        {
+          "path": "tests/commerce/creditPacks.test.ts",
+          "status": "passed",
+          "passed": 31,
+          "failed": 0
+        },
+        {
+          "path": "tests/security/publicCostBoundary.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0
+        },
+        {
+          "path": "tests/accounts/accountCostAuthority.test.ts",
+          "status": "passed",
+          "passed": 18,
+          "failed": 0
+        },
+        {
+          "path": "tests/security/secretBoundary.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0
+        },
+        {
+          "path": "tests/server/responsesDataMinimization.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0
+        },
+        {
+          "path": "tests/server/maintenanceQuiescence.test.ts",
+          "status": "passed",
+          "passed": 49,
+          "failed": 0
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "typescriptNoEmit": {
+      "exitCode": 0
+    },
+    "workspaceCheck": {
+      "exitCode": 0,
+      "version": "1.1.9",
+      "versionCode": 88,
+      "release82Ancestor": true
+    },
+    "gitDiffCheck": {
+      "exitCode": 0
+    },
+    "sensitiveScan": {
+      "sourceTestFiles": 7,
+      "findings": 0,
+      "rawPersonalPathsPublished": false
+    }
+  },
+  "externalEffects": {
+    "realInputTokenCalls": 0,
+    "realGenerationCalls": 0,
+    "realAsrCalls": 0,
+    "productionCredentialReads": 0,
+    "productionDatabaseReadsOrWrites": 0,
+    "paidCalls": 0,
+    "deployments": 0,
+    "androidBuilds": 0,
+    "deviceChanges": 0,
+    "actualApiCompatibility": "NOT_TESTED"
+  },
+  "frozenRefs": {
+    "app88": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+    "candidate08": "e040fe2240a8167e478e4b2b7ac23bcada154d6b"
+  },
+  "release": {
+    "AAB_READY": false,
+    "PUBLIC_COST_CLOSURE": false,
+    "PRODUCTION_NO_GO": true,
+    "signedAabUsed": 0,
+    "signedAabAuthorized": 1,
+    "releaseGraphUsed": 0,
+    "releaseGraphAuthorized": 1,
+    "hold": [
+      "TASK-026",
+      "TASK-028",
+      "Track B"
+    ]
+  }
+}
