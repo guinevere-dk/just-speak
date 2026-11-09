@@ -1,10 +1,33 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-09 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-10 / PASS (조사·설계 한정)
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-11 / READY (ChatGPT 지시)
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-10 / PASS (조사·설계 한정)** |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-11 / READY** |
+| 지시서 | [운영 집계 검증 + 관리자 API 증감·원복 실증](tasks/RELEASE-004-PUBLIC-CAPACITY-11.md) |
+| 모델 / 추론 | **GPT-6.1 Sol / High** (권장) |
+| 기준 / 브랜치 | CAPACITY-10 ChatGPT 검토 SHA `63e20b53812ca1b0a0cfae03bd2f9df41ab4f7a8` / `codex/isolated-learning-transfer` |
+| 사용자 새 승인 | 운영 **가입·승인/구매/미사용 횟수권 집계값만 read-only 확인**. 개인행/UID·토큰·DB 덤프/환경비밀 접근·변경 금지 |
+| API 실증 | OpenAI 조직·실프로젝트/Render/Firebase는 **GET만**. 기존 격리 무과금 OpenAI 프로젝트가 확인되면 한도 POST **$1→$2→$1→원복** 실제 시험. 조건 미충족시 WRITE BLOCKED. 운영설정 수정0 |
+| 사업 정책 | 승인 목표500명(내부 비공개), 월 무료3회, 유효기간 없는5/15/30회 상품. 현행가입자수/구매건수/잔액은 **아직 UNKNOWN** |
+| 주요 검증 | Firebase Auth/서비스 승인·유효 레거시/상품별 결제·환불·미사용권 구분. source/time/status와 write전후/원복, 실제 적용 여부 각각 보고 |
+| 비용·금지 | 조직 기존enforced$15·실프로젝트cap미설정·두Render/디스크·Play/Cloud 운영 변경 금지. 유료AI/실결제/신규유료자원·빌드·서명·배포0 |
+| 완료 기준 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-11-RESULT.md) · [API EVIDENCE](reports/RELEASE-004-PUBLIC-CAPACITY-11-API-EVIDENCE.json) · [COUNT MATRIX](reports/RELEASE-004-PUBLIC-CAPACITY-11-COUNT-MATRIX.md) 후 **REVIEW**, 원격 SHA 대조 |
+| 후속 | [RELEASE-004-PUBLIC-CAPACITY-12](tasks/RELEASE-004-PUBLIC-CAPACITY-12.md) **QUEUED / DRAFT**, 11 검토 PASS 후 ChatGPT READY 전환 전 자동실행 불가 |
+| 출시/보존 | **PRODUCTION_NO_GO / AAB_READY=false**. signed AAB0/1·graph0/1·TASK-026/028·Track B HOLD 유지. 기존 고객·유료권 및 비밀·QA 산출물 보존 |
+
+## 사전 대기 — RELEASE-004-PUBLIC-CAPACITY-12 / QUEUED (실행 금지)
+
+- [후속 제품 후보: 단일 승인500·비공개 가입 대기·관리자 정원 API](tasks/RELEASE-004-PUBLIC-CAPACITY-12.md)
+- 권장 **GPT-6 Astra / High**. 11의 실측·API 원복 증거가 선행. **한 번에 하나의 READY 작업**만 실행한다.
+- 현재 상태는 DRAFT/QUEUE이며 `READY`가 아니다. 운영 DB·OpenAI/Render/Firebase/Play·앱 빌드/배포 변경 권한을 부여하지 않는다.
+
+## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-10 / PASS (조사·설계 한정)
+
+| 항목 | 현재 |
+| --- | --- |
+| **보존 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-10 / PASS (조사·설계 한정)** |
 | 지시서 | [500명 운영 용량·투자금·대기열·증설 API 조사](tasks/RELEASE-004-PUBLIC-CAPACITY-10.md) |
 | 모델·추론 | **GPT-6.1 Sol / High** (권장) |
 | 기준 구현/브랜치 | 동기화 `0e9a02e007bab01b70926130077c7f8df197071c`, 제품 후보 `e040fe2240a8167e478e4b2b7ac23bcada154d6b` 보존 / `codex/isolated-learning-transfer` |
