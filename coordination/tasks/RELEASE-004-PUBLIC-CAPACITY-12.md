@@ -1,10 +1,24 @@
 # RELEASE-004-PUBLIC-CAPACITY-12 — 단일 가입 승인·비공개 대기열·관리자 정원 API 실제 제품 통합
 
 - 작성: ChatGPT / 2026-11-09 KST
-- 상태: **READY — Codex 실행 대기**. ChatGPT가 11의 제한적 PASS를 검토·기록하고 후속 작업으로 활성화함.
+- 상태: **REWORK — Codex 재실행 가능**. 최초 `4df7767baa3c28822a1d15428f73f1ab26ae4b47`은 안전 중단으로 인정하되 제품 미구현. 아래 2026-11-09 REWORK 조정이 상충하는 원지시서 조항에 우선함.
 - 권장 모델·추론: **GPT-6 Astra / High** (보안·권리원장 동시성 설계가 필요한 작업, 필수 전환은 아님).
-- 대상: `codex/isolated-learning-transfer`; CAPACITY-11 최종 원격 SHA `1d323ca5e0a85685d0be2515f6f1c6c73b96a392` 및 [ChatGPT 검토](../reports/RELEASE-004-PUBLIC-CAPACITY-11-CHATGPT-REVIEW.md)를 입력으로 사용한다. 공급자 실제 API GET·WRITE/원복은 **미검증**.
+- 대상: `codex/isolated-learning-transfer`; 현재 브랜치 기준 **`4df7767baa3c28822a1d15428f73f1ab26ae4b47`**. CAPACITY-11 검토와 [CAPACITY-12 최초 REWORK 검토](../reports/RELEASE-004-PUBLIC-CAPACITY-12-CHATGPT-REVIEW.md)를 입력으로 사용한다. 공급자 실제 API GET·WRITE/원복은 **미검증**.
 - 공개 출시 계속 **PRODUCTION_NO_GO / AAB_READY=false**, 서명 AAB·Gradle 그래프 0/1, TASK-026/028·Track B HOLD.
+
+## 2026-11-09 REWORK — 실행 범위 결정 (최우선)
+
+이 조정은 CAPACITY-12 최초 BLOCKED의 **코드 통합 전제만 변경**한다. 기존 사용자 권리·고객 데이터·과금·출시 보호 조건은 완화하지 않는다.
+
+1. **유일한 구현 기준**: `codex/isolated-learning-transfer` 최신 clean/ff-only, 검토 시 원격 `4df7767baa3c28822a1d15428f73f1ab26ae4b47`. 이미 존재하는 `src/server/accounts/accountVerificationServer.ts`, `sqliteAccountStore.ts`, `accountVerificationRuntime.ts`, `src/server/billing/creditPackLedger.ts`, `creditPackService.ts`의 auth/삭제/RTDN/maintenance 경로를 기준으로 추가 개발한다.
+2. **08 후보 전체 통합은 이번 범위에서 제거**한다. `e040fe2240a8167e478e4b2b7ac23bcada154d6b`는 비교·참고만 하며 merge/cherry-pick/파일 통덮어쓰기 금지. `publicCostMode` 등을 이식하거나 PUBLIC `credit-packs` 판매를 풀어 성공을 만드는 행위 금지. 해당 비용 통합은 admission 구현·검증 후 별도 P0다.
+3. 신규 승인 정책 `SERVICE_APPROVED|PENDING`는 기존 `admissionPolicy=allowlist|play-licensed` 인증과 다른 계층이다. 기존 인증 경로를 대체하거나 기존 계정을 일괄 pending으로 이관하지 않는다. 이 기능은 **비운영 테스트에서만 ON**, 기본은 OFF; 안전한 영속 writer/권한 검증 미확정 시 신규 승인·새 판매만 fail-closed. 이미 지급된 유료권의 조회/복구를 무조건 막지 않는다.
+4. **순차 작업**: A) 기존 권리/삭제/maintenance writer 및 게이트 위치의 변경 계획 작성 → B) Account 서버 단일 SQLite 승인 writer·정원/감사 저장 구현 → C) pending·free/AI/checkout gate 및 내부 관리자 GET/PATCH(안전한 RBAC가 없으면 공개 라우팅 HOLD) → D) 격리 동시성·유료 복구/삭제 회귀·문구 비노출 인수. 08 통합이 안 되었다는 이유로 A~D를 시작도 하지 않고 차단하지 않는다.
+5. 기존 500명 승인자/실제 사용자 수 UNKNOWN, Account 기록 5/Firebase 월 활성 6/미사용 유료권 5회를 한 수치로 합산하지 않는다. 기존 권리 이관을 증명할 수 없으면 **운영 마이그레이션을 하지 않고 신규 승인과 신규 판매를 HOLD**, 합성 DB에서 구분된 기존권리 fixture로 기능 검증한다.
+6. 단일 SQLite transaction에서 중복 승인 없이 좌석을 확정하되 여러 독립 DB 사이의 원자성을 허위 주장하지 않는다. 유지보수 quiescence·복구 generation과 연계되는 부분을 명시하고, Gateway 독립 과금 경로는 PUBLIC 미활성 상태로 보호한다.
+7. 첫 차단 증거 `634ebbfe72bc57fe481a738aa953d06f6fc2528a`와 보고서 원문을 보존. 새 결과를 같은 RESULT에 **REWORK 이력 추가**, 새 구현 SHA/시험 결과를 구분하고 원격 REVIEW 제출 후 중단한다.
+
+**REWORK 인수 목표는 운영과 분리된 제품 후보의 admission 기능이다. 08 비용 경계 실통합과 공급자 한도 API 실동작은 완료 요건에서 제외하며, 별도 P0로 명시한다.**
 
 ## 목표
 
@@ -22,7 +36,7 @@
 
 - Account 서버 인증/계정원장 및 새 `membership/admissionPolicy` 저장·migration(기존 고객권리 보존), 서버 내부 admin controller/route, 새 pending 상태, 필요한 Gateway/클라이언트 상태 분기.
 - 기존 credit-packs ledger·RTDN grant/환불/재로그인·보류 작업 경로에 최소 membership gate 추가. **결제 후 pending 처리 금지**와 권리복구 우선.
-- 비용 guard는 정확한 경계만 연결하며, 현재 08 후보의 `PUBLIC subscription/credit-pack sales off` 충돌을 막는 **비구독 5/15/30회 분기**를 계획·검증한다. 저위험 구조로 끝나지 않는 FFmpeg/전체 토큰/공급자 cap·독립 Gateway 경로는 별도 P0로 명시, 임의로 fail-open하지 않는다.
+- **이번 REWORK에서 08 PUBLIC 비용 구현 이식·실통합은 제외**한다. 기존 앱/서버의 비용·판매 기본 HOLD를 보존하고, 새 admission 기능을 비운영 격리에서만 검증한다. 향후 비구독 5/15/30 판매/FFmpeg·전체 토큰·공급자 cap·독립 Gateway 경로의 연결은 별도 P0로 기록하며, 일시적으로도 fail-open하지 않는다.
 - 실제 코드/DB 스키마의 권리/승인 사용자 정의가 예상과 다르면 강제 이관하지 말고 보존한 채 REWORK/BLOCKED.
 
 ## 서버 불변 동작
@@ -39,7 +53,7 @@
 
 - 운영 Account 원장 5개·Firebase 월 활성 6은 **고유 사용자 수·기존 승인 좌석 수와 다르다**. 기존 승인/유료/이관자를 단순 UID 수·활성 세션 수로 역산해 마이그레이션하지 않는다. 검증되지 않은 권리 이관은 fail-closed(신규 승인과 신규 판매만 중단) 처리하고 기존 잔액 조회/복구 경로는 보존한다.
 - 기존 구독(`monthly-33`)은 더 이상 판매 정책이 아니다. 활성 상품은 월 무료 3회와 비구독 5/15/30회권이다. 새 가입자가 pending인 동안 결제 의도를 생성하지 못하게 하되, 이미 지급된 미사용 5회권 1건 등의 권리가 소멸하지 않게 한다.
-- 서버 코드 기반이 별도 08 후보 SHA에만 존재하고 현재 브랜치와 안전하게 결합할 수 없으면 무단 merge/cherry-pick으로 대체하지 말고 보고한다. 확인한 제품 후보 경로·기존 권한 writer·Gateway의 과금 우회 경로를 명시하고, 구조적 단일 writer 불가능 시 결과를 PARTIAL/BLOCKED로 제한한다.
+- 08 후보의 코드 통합은 **이번 REWORK의 필수 선행조건이 아니다**. 원격 협업 브랜치의 기존 권한 writer·삭제 및 구매 복구·Gateway 경계를 보존하면서 admission 전용 구현을 진행한다. 이 브랜치만으로 구조적 단일 승인 writer를 만들 수 없다는 실증 증거가 있을 때만 PARTIAL/BLOCKED로 제한한다.
 - 500명은 내부 목표이며 비용 추정상 16만 원/조직 $15가 500명 공급을 보장하지 않는다. 정원 구현 완료와 **운영 활성화 가능**은 별도의 판정이다.
 
 ## 인수 테스트(격리 합성·원본 보존)
@@ -48,18 +62,20 @@
 - 500명 경계의 신규 pending, 기존 active 재진입, 미사용권 5/15/30 구매자/이관 사용자 재진입·구매권 보존. `500` 등 내부 숫자가 UI/API(body/header/error/버전·번들)에 없는지 부정 테스트.
 - `GET/PATCH`에서 관리자/일반사용자 401/403, revision conflict 409, changeId 재전송 멱등, 승인 수 이하 축소 거부, 500↔501 정상 round-trip. 변경/감사 이벤트 원자성 및 재시작 HOLD.
 - Play checkout race·RTDN 중복/환불·미완료 AI reserve와 stale snapshot 복구 시 권리·재원 동시성 (실제 결제·AI 호출 없이 fixture).
-- 08 PUBLIC 비용 gate와 10 판매 정책 충돌 재발 검증; 다른 서비스 Gateway 독립 AI 경로가 승인검사 없이 과금되는 경우 공개 불허.
+- 현재 기능 OFF 및 기존 비용/판매 HOLD 보존, 기존 삭제·복구·maintenance 보호 회귀. 08 PUBLIC 비용 gate와 비구독 판매 정책 충돌은 **별도 P0 미검증**으로 계속 기록하며, Gateway 독립 AI 경로가 신규 admission 검사 없이 과금될 수 있다면 공개 불허.
 - 최소 필요한 테스트·타입검사만 수행. 실제 앱 빌드·서명·디바이스 설치·Play·Render/Firebase 프로덕션 배포·실AI/결제·새 클라우드 유료 리소스 금지.
 
 ## 산출물 / 종료
 
 - 실제 후보 변경과 재현 가능한 합성 테스트(전체 변경 diff·SHA).
-- `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-12-RESULT.md`: 11 실측과의 대조, 정책/원장/관리 API 통합, 검증 근거·미해결 P0·보호 데이터 및 NO_GO.
+- 기존 `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-12-RESULT.md`의 최초 BLOCKED 증거 보존 + **REWORK 수행·구현 SHA·테스트/미완료 항목 섹션 추가**: 11 실측과의 대조, 정책/원장/관리 API, 비운영 검증 근거·08 미통합 및 잔여 P0·보호 데이터 및 NO_GO.
 - `coordination/CURRENT.md` REVIEW로 제출, 원격 SHA 일치 확인.
 - 작업 종료 뒤에도 생산 설정/고객 DB·OpenAI/Render 한도는 변경하지 않는다. 기존 HOLD 유지, 다음 작업 자동 착수 금지.
 
 ### 선행 근거
 
+- `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-12-CHATGPT-REVIEW.md`
+- `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-12-CONTRACT-CHECK.cjs`
 - `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-11-CHATGPT-REVIEW.md`
 - `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-11-RESULT.md`
 - `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-11-COUNT-MATRIX.md`
