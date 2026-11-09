@@ -1,21 +1,23 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-09 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-12 / READY
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-12 / REVIEW
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-12 / READY — Codex 실행 대기** |
-| 지시서 | [서버 단일 가입 승인·비공개 대기열·관리자 정원 API 제품 후보 구현](tasks/RELEASE-004-PUBLIC-CAPACITY-12.md) |
-| 권장 모델 / 추론 | **GPT-6 Astra / High** (필수 강제 아님; 실제 사용 모델 보고) |
-| 브랜치 | `codex/isolated-learning-transfer` — 사용자 로컬 worktree 선검사·ff-only 동기화 필요 |
-| 선행 검토 | [CAPACITY-11 ChatGPT PASS(안전한 조사·합성만)](reports/RELEASE-004-PUBLIC-CAPACITY-11-CHATGPT-REVIEW.md). 원격 검토대상 `1d323ca5e0a85685d0be2515f6f1c6c73b96a392` |
-| 목적 | 운영과 분리된 제품 후보에서 500명 서버 단일 승인·대기, 공개 인원/순번 비노출, 관리자 GET/PATCH·증감·원복을 영속 트랜잭션·격리 DB에서 검증 |
-| 보존해야 할 현황 | 운영 Account 기록 5개, Firebase 월 활성 6, 내부 5회권 지급 1건·미사용 유료 5회. 고유 사람·현재 공개 승인자 수·Play 정산은 **UNKNOWN** |
-| 반드시 미검증으로 둘 것 | OpenAI Admin REST 직접 GET·실제 프로젝트 POST/원복, Render/Google 실제 한도 WRITE, 실사용 500명·공급 가능성. 11 루프백 13건은 제품 API 인증 아님 |
-| 사업 규칙 | 월 무료3회 + 비구독 5/15/30회권. 과거 33회 구독은 비활성; 기존 구입권·이관 권리 보존. 현재 조직 월 $15 유지 |
-| 허용/금지 | 코드 후보+로컬 격리 테스트만. 운영 DB·실 Play/AI·클라우드 한도·Render 배포·앱 빌드/서명/기기 변경 금지 |
-| 제출 | `coordination/reports/RELEASE-004-PUBLIC-CAPACITY-12-RESULT.md` 및 CURRENT REVIEW, 일반 push·원격 SHA 대조 후 중단 |
-| 공개 출시/보존 | **PRODUCTION_NO_GO / AAB_READY=false**. signed AAB 0/1·release graph 0/1·TASK-026/028와 Track B HOLD |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-12 / REVIEW — BLOCKED, 제품 통합 미완료** |
+| 지시서 | [단일 가입 승인·대기열·관리자 정원 API](tasks/RELEASE-004-PUBLIC-CAPACITY-12.md) |
+| 모델 | GPT-6 Astra, 별도 추론 등급 확인값 없음 |
+| 동기화 기준 | 9baf05b60ee5f35400ea899d4862aae4c0792ddb / codex/isolated-learning-transfer |
+| 제품 후보 | e040fe2240a8167e478e4b2b7ac23bcada154d6b 보존. 신규 제품 구현 없음 |
+| 실제 수행 | 양 기준의 유료 삭제/복구·maintenance writer·PUBLIC 비용 계약 비교. 공개 횟수권 설정 거부 재현. 소스 assertion 8/8 및 workspace 검사 PASS |
+| 재현 코드 커밋 | 634ebbfe72bc57fe481a738aa953d06f6fc2528a |
+| 차단점 | 현재 삭제/복구 보호와 별도 08 비용 guard의 안전한 통합을 입증하지 못함. 무단 merge/cherry-pick 중단 조건 적용 |
+| 미완료 | 제품 membership·pending·admin API·영속/동시성/결제 race 인수 시험 |
+| 결과보고서 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-12-RESULT.md) |
+| 재개 제안 | 현재 기준의 보호 계약을 보존하며 08 비용 경계를 선택 이식할 통합 범위와 기준 SHA를 REWORK에서 확정 |
+| ChatGPT 검토 | 대기. Codex 자체 PASS 없음 |
+| 출시/보존 | **PRODUCTION_NO_GO / AAB_READY=false**, signed AAB 0/1·graph 0/1·TASK-026/028·Track B HOLD |
+| 종료 | 일반 push·remote SHA 확인 후 중단. 다음 TASK 자동 시작 없음 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-11 / PASS (운영 집계·읽기·합성 한정)
 
