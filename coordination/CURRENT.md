@@ -1,21 +1,26 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-09 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-12 / REWORK
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-12 / REVIEW
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-12 / REWORK — Codex 재실행 대기** |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-12 / REVIEW — 비운영 admission 구현·검증 제출, ChatGPT 검토 대기** |
 | 재작업 지시서 | [CAPACITY-12 단일 승인·비공개 대기열·관리자 정원 API](tasks/RELEASE-004-PUBLIC-CAPACITY-12.md) — 상단 2026-11-09 REWORK 범위가 우선 |
 | 권장 모델·추론 | **GPT-6 Astra / High** (사용 모델·추론은 사실대로 보고) |
-| 브랜치·기준 | `codex/isolated-learning-transfer`, 검토한 첫 REVIEW 원격 **`4df7767baa3c28822a1d15428f73f1ab26ae4b47`**. Codex clean·ff-only·원격 최신 확인 필요 |
+| 브랜치·기준 | `codex/isolated-learning-transfer`, clean·ff-only 동기화 **`eaeb17861ef7aa94df2662e747b56918589b3c4e`** |
+| REWORK 구현 커밋 | **`02c2a12517c3306aba729cc696dc8c638556ee40`** — 코드·테스트 12파일, 단일 SQLite admission·pending·관리자 정책 API |
+| 최종 검증 | **8파일 184테스트 PASS, 실패0/제외0**(중복 실행 제외). TypeScript noEmit·workspace·diff 검사 PASS. 초기 RTDN 기대값 오류/요약 없는 중단 이력은 RESULT에 보존 |
+| 안전 경계 | 기본 OFF, 명시적 NODE_ENV=test/mock 연결만. 부팅 HOLD·generation fencing·승인 증거 callback·최근 인증/RBAC·감사 원자성. 기존 유료권/AI 예약·결과/삭제·maintenance 보호 |
+| 미완료·판정 한계 | 운영 RBAC/legacy 이관·영속/복구 증거·앱 checkout 연결·다중 호스트·08 PUBLIC 비용 통합 미완료. 합성 통과를 운영 승인으로 보지 않음 |
 | 최초 실행 | 실제 제품 코드 변경 **0**; 08 별도 후보와 협업의 삭제·구매 복구·maintenance writer/PUBLIC 비용 계약 차이 소스 assertion **8/8** PASS |
 | 최초 중단 판단 | 무단 전체 병합/복원 보안 후퇴를 막은 안전 중단은 타당. 그러나 admission·pending·관리자 API 미구현이므로 **ChatGPT 판정 REWORK**, 기능 PASS 아님 |
-| 이번 실행 결정 | 현재 협업 소스를 기준으로 **admission 기능만 독립 구현**, 기존 `purchaseBlocked`·삭제 증거·`LocalMaintenanceQuiescence`·RTDN/유료권 보존 |
+| 이번 실행 | 현재 협업 소스를 기준으로 **admission 기능만 독립 구현·검증**, 기존 `purchaseBlocked`·삭제 증거·`LocalMaintenanceQuiescence`·RTDN/유료권 보존 |
 | 08 비용 후보와의 관계 | `e040fe2240a8167e478e4b2b7ac23bcada154d6b` 전체 merge/cherry-pick/통덮어쓰기 **금지**. PUBLIC 비용 분기 통합은 다음 별도 P0로 분리; 기존 PUBLIC/판매/AI 활성화 금지 |
-| 실제 요구 | 단일 SQLite 승인 writer, 내부 목표 500명/공개 인원 비노출, pending·무료/AI/checkout gate, 관리자 RBAC GET/PATCH/감사·500→501→500, 동시 승인·권리 보존/회귀를 비운영 DB에서 검증 |
+| 검증된 요구 | 내부 500명/공개 인원 비노출, 499→동시2/10/100·동일UID 멱등, pending 무료/AI/checkout 차단, 관리자 GET/PATCH·500→501→500·409/403·감사 rollback, 5/15/30권/AI 예약·stale snapshot HOLD |
 | 선행 계정 집계 | Account 5기록·Firebase MAU6·5회권 grant1/유료잔액5회는 별개; 기존 승인자·Play 정산/고유 사람은 UNKNOWN. 실제 운영 migration/DB 재조회 금지 |
-| 첫 보고서 | [BLOCKED RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-12-RESULT.md) · [소스 검사](reports/RELEASE-004-PUBLIC-CAPACITY-12-CONTRACT-CHECK.cjs) · [ChatGPT REWORK 검토](reports/RELEASE-004-PUBLIC-CAPACITY-12-CHATGPT-REVIEW.md) |
-| 제출 | 같은 RESULT의 첫 결과 보존하고 REWORK 구현/시험 섹션 추가 → CURRENT REVIEW, 일반 push·원격 SHA 일치 후 중단 |
+| 결과보고서 | [RESULT — 첫 BLOCKED 보존 및 말미 REWORK 결과](reports/RELEASE-004-PUBLIC-CAPACITY-12-RESULT.md) · [분할 검증/해시 JSON](reports/RELEASE-004-PUBLIC-CAPACITY-12-REWORK-VALIDATION.json) · [첫 소스 검사](reports/RELEASE-004-PUBLIC-CAPACITY-12-CONTRACT-CHECK.cjs) |
+| ChatGPT 검토 결과 | 첫 제출 REWORK는 [이전 검토](reports/RELEASE-004-PUBLIC-CAPACITY-12-CHATGPT-REVIEW.md)에 보존. 이번 구현은 **검토 대기**, Codex 자체 PASS 아님 |
+| 제출·종료 | 일반 push 및 원격 SHA 대조 후 중단. 다음 TASK 자동 발행/착수 없음 |
 | 운영/출시 | 조직 월 $15 그대로. 실제 공급자 cap API GET/WRITE 미검증, 운영 설정·유료 AI·실결제/Play·앱 빌드/배포0. **PRODUCTION_NO_GO / AAB_READY=false**, signed AAB0/1·release graph0/1·TASK-026/028·Track B HOLD |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-11 / PASS (운영 집계·읽기·합성 한정)

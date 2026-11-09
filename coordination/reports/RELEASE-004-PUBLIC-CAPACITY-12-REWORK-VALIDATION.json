@@ -1,0 +1,2054 @@
+{
+  "task": "RELEASE-004-PUBLIC-CAPACITY-12",
+  "phase": "REWORK",
+  "status": "REVIEW",
+  "scope": "NONPRODUCTION_SYNTHETIC_ONLY",
+  "baseSha": "eaeb17861ef7aa94df2662e747b56918589b3c4e",
+  "implementationSha": "02c2a12517c3306aba729cc696dc8c638556ee40",
+  "mode": "admission OFF by default; NODE_ENV=test and mock upstream only",
+  "finalTests": {
+    "method": "latest completed result per suite; no summing duplicate runs",
+    "suites": 8,
+    "passed": 184,
+    "failed": 0,
+    "pending": 0
+  },
+  "finalSuites": [
+    {
+      "path": "tests/server/maintenanceQuiescence.test.ts",
+      "status": "passed",
+      "durationMs": 15238,
+      "tests": [
+        {
+          "name": "local maintenance state and lease ownership idle explicitly synthetic world drains, resumes, and never grants production permission",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership drain closes admission immediately and waits for the last idempotent finish",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership duplicate pending and completed drain requests reject without stealing the owner",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership duplicate resume, forged owner, cloned lease, and stale generation cannot reopen admission",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership a lease from a different process-instance tracker is rejected even at the same generation",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership unknown drain owner undefined fails closed",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership unknown drain owner null fails closed",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership unknown drain owner \"\" fails closed",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership unknown drain owner 42 fails closed",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership invalid timeout 0 fails closed",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership invalid timeout -1 fails closed",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership invalid timeout NaN fails closed",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership invalid timeout Infinity fails closed",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership invalid timeout 0.5 fails closed",
+          "status": "passed"
+        },
+        {
+          "name": "local maintenance state and lease ownership invalid timeout 2147483648 fails closed",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only the constructor alone cannot declare an empty world fully drained",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only binding even all known surfaces does not attest completeness",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only a forged capability cannot declare coverage",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"wrongOwner\": true}",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"unknown\": true}",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only binding is unique and snapshot arrays cannot mutate its actual scope",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only unknown runtime surface text is never echoed to structured events",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in ACTIVE",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in DRAINING",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in QUIESCED",
+          "status": "passed"
+        },
+        {
+          "name": "closed-world attestation is explicit and synthetic only malformed unknown-writer disclosure also revokes an existing approval",
+          "status": "passed"
+        },
+        {
+          "name": "asynchronous descendants survive response completion and Promise.race a losing provider promise remains counted until its final continuation commits",
+          "status": "passed"
+        },
+        {
+          "name": "asynchronous descendants survive response completion and Promise.race a still-live child can start a nested continuation after its HTTP parent finishes",
+          "status": "passed"
+        },
+        {
+          "name": "asynchronous descendants survive response completion and Promise.race children increment before work starts and do not expose premature finish",
+          "status": "passed"
+        },
+        {
+          "name": "asynchronous descendants survive response completion and Promise.race finished parent refuses new work before the thunk can run",
+          "status": "passed"
+        },
+        {
+          "name": "asynchronous descendants survive response completion and Promise.race sync throw and promise rejection close only the child reference and retain original causes",
+          "status": "passed"
+        },
+        {
+          "name": "asynchronous descendants survive response completion and Promise.race synchronous and async wrappers retain reference accounting through exceptions",
+          "status": "passed"
+        },
+        {
+          "name": "asynchronous descendants survive response completion and Promise.race accidental promise from a synchronous scope fails closed and retains its reference",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle timeout keeps admission closed and outstanding work visible after provider settlement",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle elapsed timeout wins over a delayed timer callback on the final synchronous commit",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (true)",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (false)",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle admitted continuation after a failed drain remains tracked without reopening admission",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle server close rejects drain, retains residual work, and prohibits new child dispatch",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle close invalidates a completed lease permanently",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle diagnostic failure cannot break accounting or log arbitrary owners/errors",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle close during RESUMING observation never reopens a stopped server",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: false)",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: true)",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle reentrant close from the admission observer prevents callback dispatch",
+          "status": "passed"
+        },
+        {
+          "name": "failure, abort, close, and restart never silently mean idle reentrant close during child admission prevents the child thunk from running",
+          "status": "passed"
+        }
+      ],
+      "evidenceArtifact": "artifacts/capacity12-rework-regressions.json"
+    },
+    {
+      "path": "tests/commerce/creditPacks.test.ts",
+      "status": "passed",
+      "durationMs": 30602,
+      "tests": [
+        {
+          "name": "스타터 5회권 catalog maps only the approved price to 5 credits",
+          "status": "passed"
+        },
+        {
+          "name": "실전 15회권 catalog maps only the approved price to 15 credits",
+          "status": "passed"
+        },
+        {
+          "name": "집중 30회권 catalog maps only the approved price to 30 credits",
+          "status": "passed"
+        },
+        {
+          "name": "reserve is a visible hold; only durable successful result deducts once; errors release without charge",
+          "status": "passed"
+        },
+        {
+          "name": "free first, monthly free never accumulates, purchased credits survive years and sessions",
+          "status": "passed"
+        },
+        {
+          "name": "month boundary cannot invalidate a successful request reserved in the previous window or refill old free holds",
+          "status": "passed"
+        },
+        {
+          "name": "two SQLite connections cannot reserve or commit the final available credit twice",
+          "status": "passed"
+        },
+        {
+          "name": "exhausted purchased balance returns to free capacity after monthly renewal without keeping a stale paid plan",
+          "status": "passed"
+        },
+        {
+          "name": "server verifies before durable grant and consumes only once despite replay and restart",
+          "status": "passed"
+        },
+        {
+          "name": "account/session revocation while Publisher is pending prevents any grant or consume",
+          "status": "passed"
+        },
+        {
+          "name": "PENDING never grants or consumes",
+          "status": "passed"
+        },
+        {
+          "name": "CANCELLED never grants or consumes",
+          "status": "passed"
+        },
+        {
+          "name": "consumed purchase missing from durable ledger requires review rather than minting a duplicate",
+          "status": "passed"
+        },
+        {
+          "name": "rejects invalid binding authority",
+          "status": "passed"
+        },
+        {
+          "name": "rejects invalid product authority",
+          "status": "passed"
+        },
+        {
+          "name": "rejects invalid quantity authority",
+          "status": "passed"
+        },
+        {
+          "name": "rejects invalid rental authority",
+          "status": "passed"
+        },
+        {
+          "name": "rejects invalid test authority",
+          "status": "passed"
+        },
+        {
+          "name": "rejects invalid state authority",
+          "status": "passed"
+        },
+        {
+          "name": "rejects invalid plan authority",
+          "status": "passed"
+        },
+        {
+          "name": "rejects invalid completion authority",
+          "status": "passed"
+        },
+        {
+          "name": "failed consume is durably retried after restart without a second grant",
+          "status": "passed"
+        },
+        {
+          "name": "another account cannot reclaim a delivered purchase",
+          "status": "passed"
+        },
+        {
+          "name": "refund is idempotent, revokes unused credits, fences replay and retains successful result receipts",
+          "status": "passed"
+        },
+        {
+          "name": "refund before verification leaves a durable tombstone; out of order callbacks cannot grant",
+          "status": "passed"
+        },
+        {
+          "name": "refund worker confirms Voided API data, including consumed purchases missing from device inventory",
+          "status": "passed"
+        },
+        {
+          "name": "reviewed expired legacy migration preserves jobs without granting expired credits and fences unresolved paid work",
+          "status": "passed"
+        },
+        {
+          "name": "free history migrates once preserving anchor and existing jobs, while paid migration requires explicit review",
+          "status": "passed"
+        },
+        {
+          "name": "foreign schema is rejected without mutating it and paid account deletion remains blocked",
+          "status": "passed"
+        },
+        {
+          "name": "production client/server checkout, duplicate callbacks, reinstall with empty Play inventory retain one grant",
+          "status": "passed"
+        },
+        {
+          "name": "price/offer changes and session switches fence checkout before device launch",
+          "status": "passed"
+        }
+      ],
+      "evidenceArtifact": "artifacts/capacity12-rework-regressions.json"
+    },
+    {
+      "path": "tests/accounts/accountAiSettlements.test.ts",
+      "status": "passed",
+      "durationMs": 4367,
+      "tests": [
+        {
+          "name": "orphan observation survives reopen, waits the full grace, and fences its first late dispatch",
+          "status": "passed"
+        },
+        {
+          "name": "validated final retain and commit intent survive crash, TTL purge, and idempotent ledger acknowledgement",
+          "status": "passed"
+        },
+        {
+          "name": "a failed intent write rolls back final retention rather than disguising database failure as review",
+          "status": "passed"
+        },
+        {
+          "name": "a committed final intent cannot start a new stage or retain an older ASR response",
+          "status": "passed"
+        },
+        {
+          "name": "ASR-only live resume is preserved and exact TTL expiry fences/release without waiting for unknown-provider grace",
+          "status": "passed"
+        },
+        {
+          "name": "expired ASR does not prematurely release an already dispatched final stage",
+          "status": "passed"
+        },
+        {
+          "name": "proven transcription failure survives a crash before ledger release and needs no timeout inference",
+          "status": "passed"
+        },
+        {
+          "name": "proven answer_generation failure survives a crash before ledger release and needs no timeout inference",
+          "status": "passed"
+        },
+        {
+          "name": "ASR retention begun near the grace boundary remains resumable through its own TTL",
+          "status": "passed"
+        },
+        {
+          "name": "a final dispatch near the ASR TTL gets a full new grace rather than a short remainder of the first observation",
+          "status": "passed"
+        },
+        {
+          "name": "two connections serialize final result against terminal fence: retain-first",
+          "status": "passed"
+        },
+        {
+          "name": "two connections serialize final result against terminal fence: release-first",
+          "status": "passed"
+        },
+        {
+          "name": "invalid retained final enters finite operator review, exposes only hash metadata, and can be explicitly resolved",
+          "status": "passed"
+        },
+        {
+          "name": "unresolved invalid final ends at the fixed seven-day review deadline and rejects late output",
+          "status": "passed"
+        },
+        {
+          "name": "unresolved corrupt final ends at the fixed seven-day review deadline and rejects late output",
+          "status": "passed"
+        },
+        {
+          "name": "review expiry revalidates final evidence and commits a readable valid result instead of releasing it",
+          "status": "passed"
+        },
+        {
+          "name": "validated immutable commit intent remains committed beyond review deadline even when content has expired",
+          "status": "passed"
+        },
+        {
+          "name": "legacy wrong-key evidence is review, and authorized resolution with the restored key commits instead of releasing",
+          "status": "passed"
+        },
+        {
+          "name": "schema v1 migrates additively, preserves stage bytes, and captures expired legacy final evidence before purge",
+          "status": "passed"
+        },
+        {
+          "name": "schema v2 migrates additively, preserves stage bytes, and captures expired legacy final evidence before purge",
+          "status": "passed"
+        },
+        {
+          "name": "ledger refund release fences an existing commit intent without deleting final content before TTL",
+          "status": "passed"
+        },
+        {
+          "name": "terminal settlement queue rotates failed applications even when the clock is fixed",
+          "status": "passed"
+        },
+        {
+          "name": "trusted already-committed ledger receipt resolves a legacy orphan journal without reapplying a charge",
+          "status": "passed"
+        },
+        {
+          "name": "trusted already-committed ledger receipt resolves a legacy review journal without reapplying a charge",
+          "status": "passed"
+        },
+        {
+          "name": "trusted already-committed ledger receipt resolves a legacy release journal without reapplying a charge",
+          "status": "passed"
+        },
+        {
+          "name": "adopting a prior committed receipt rejects malformed IDs and mismatching immutable receipt evidence",
+          "status": "passed"
+        },
+        {
+          "name": "deletion clears only the requested owner settlement metadata and preserves another owner",
+          "status": "passed"
+        },
+        {
+          "name": "new public settlement methods reject invalid identifiers and expose no unknown review capability",
+          "status": "passed"
+        }
+      ],
+      "evidenceArtifact": "artifacts/capacity12-rework-regressions.json"
+    },
+    {
+      "path": "tests/accounts/accountDeletionInventories.test.ts",
+      "status": "passed",
+      "durationMs": 8016,
+      "tests": [
+        {
+          "name": "account proof detects session and revocation changes, hides identities, and excludes shared installation history",
+          "status": "passed"
+        },
+        {
+          "name": "participation proof covers both acceptance and age rows without returning the declarations",
+          "status": "passed"
+        },
+        {
+          "name": "report proof includes expired encrypted rows until removal and preserves another account",
+          "status": "passed"
+        },
+        {
+          "name": "AI proof blocks open and unapplied work but permits validated applied success and scopes deletion",
+          "status": "passed"
+        },
+        {
+          "name": "AI review evidence fails closed without reconciling or deleting it",
+          "status": "passed"
+        },
+        {
+          "name": "AI missing evidence fails closed without reconciling or deleting it",
+          "status": "passed"
+        },
+        {
+          "name": "AI orphan evidence fails closed without reconciling or deleting it",
+          "status": "passed"
+        },
+        {
+          "name": "terminal applied release blocks late results even with a historical dispatched stage",
+          "status": "passed"
+        },
+        {
+          "name": "AI key mismatch and encrypted-byte corruption prevent deletion evidence approval",
+          "status": "passed"
+        },
+        {
+          "name": "AI inventory does not run TTL cleanup and includes expiration markers after explicit cleanup",
+          "status": "passed"
+        },
+        {
+          "name": "all inventory entrypoints reject invalid identifiers without exposing source data",
+          "status": "passed"
+        },
+        {
+          "name": "internal settlement receipts are ordered, scoped, read-only and contain no AI payload",
+          "status": "passed"
+        }
+      ],
+      "evidenceArtifact": "artifacts/capacity12-rework-regressions.json"
+    },
+    {
+      "path": "tests/accounts/accountAdmission.test.ts",
+      "status": "passed",
+      "durationMs": 67075,
+      "tests": [
+        {
+          "name": "two HTTP facades with one durable writer admit at most one of 2 requests",
+          "status": "passed"
+        },
+        {
+          "name": "two HTTP facades with one durable writer admit at most one of 10 requests",
+          "status": "passed"
+        },
+        {
+          "name": "two HTTP facades with one durable writer admit at most one of 100 requests",
+          "status": "passed"
+        },
+        {
+          "name": "unknown legacy entitlement remains pending while verified rights may exceed capacity",
+          "status": "passed"
+        },
+        {
+          "name": "boot HOLD preserves members and fences stale writer plus stale approval generation",
+          "status": "passed"
+        },
+        {
+          "name": "old synthetic snapshot cannot auto-resume approvals or reuse old admin change",
+          "status": "passed"
+        },
+        {
+          "name": "audit failure rolls policy back in the same transaction",
+          "status": "passed"
+        },
+        {
+          "name": "idempotent durable audit, mismatched payload and missing evidence",
+          "status": "passed"
+        },
+        {
+          "name": "linked rollback journal is rejected before touching the synthetic protected input",
+          "status": "passed"
+        },
+        {
+          "name": "missing policy fails closed without changing approved rights",
+          "status": "passed"
+        }
+      ],
+      "evidenceArtifact": "artifacts/capacity12-final-writer.json"
+    },
+    {
+      "path": "tests/accounts/creditPackGateway.test.ts",
+      "status": "passed",
+      "durationMs": 16286,
+      "tests": [
+        {
+          "name": "authenticated HTTP catalog, repeated purchase verification, successful generation, refund and retained feedback share one durable ledger",
+          "status": "passed"
+        },
+        {
+          "name": "invalid AI output releases the hold; uncertain timeout stays pending without a final debit",
+          "status": "passed"
+        },
+        {
+          "name": "reopen and relogin use server balances when consumed inventory is empty; another account never receives those credits",
+          "status": "passed"
+        },
+        {
+          "name": "client-forged quantities and unauthenticated callbacks cannot mint credits; teen free access remains",
+          "status": "passed"
+        },
+        {
+          "name": "admission pending blocks free enrollment, AI and checkout without disclosing capacity",
+          "status": "passed"
+        },
+        {
+          "name": "verified paid restoration preserves the 0 pack while admission is full",
+          "status": "passed"
+        },
+        {
+          "name": "verified paid restoration preserves the 1 pack while admission is full",
+          "status": "passed"
+        },
+        {
+          "name": "verified paid restoration preserves the 2 pack while admission is full",
+          "status": "passed"
+        },
+        {
+          "name": "unverified pending Play purchase does not enroll a pending user",
+          "status": "passed"
+        },
+        {
+          "name": "real authenticated admin route roundtrip, RBAC and rejected changes preserve policy",
+          "status": "passed"
+        },
+        {
+          "name": "pre-existing retained and unfinished AI jobs survive pending admission without creating a seat or redispatch",
+          "status": "passed"
+        },
+        {
+          "name": "a durable ASR reservation can finish after admission HOLD with no new free grant",
+          "status": "passed"
+        },
+        {
+          "name": "RTDN and verify preserve one paid grant at full capacity; refund cannot be revived",
+          "status": "passed"
+        },
+        {
+          "name": "admission is OFF by default and rejects live or production wiring",
+          "status": "passed"
+        },
+        {
+          "name": "maintenance drain closes admission HTTP writes and admin PATCH before mutation",
+          "status": "passed"
+        }
+      ],
+      "evidenceArtifact": "artifacts/capacity12-final-admission-http.json"
+    },
+    {
+      "path": "tests/commerce/creditPackRecovery.test.ts",
+      "status": "passed",
+      "durationMs": 61547,
+      "tests": [
+        {
+          "name": "authenticated product RTDN grants once before consume, preserves contract, and rejects forged push",
+          "status": "passed"
+        },
+        {
+          "name": "PENDING is persisted without grant and completes after closed/reopened DB with no new client request",
+          "status": "passed"
+        },
+        {
+          "name": "publisher outage persists encrypted discovery and restart retries without duplicate credits",
+          "status": "passed"
+        },
+        {
+          "name": "unknown ownership fails closed and remains trackable",
+          "status": "passed"
+        },
+        {
+          "name": "disabled ownership fails closed and remains trackable",
+          "status": "passed"
+        },
+        {
+          "name": "forged ownership fails closed and remains trackable",
+          "status": "passed"
+        },
+        {
+          "name": "missing-resolver ownership fails closed and remains trackable",
+          "status": "passed"
+        },
+        {
+          "name": "reverse-mismatch ownership fails closed and remains trackable",
+          "status": "passed"
+        },
+        {
+          "name": "unenrolled ownership fails closed and remains trackable",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher product is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher quantity is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher offer is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher rental is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher preorder is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher option is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher test is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher kind is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher state is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher ack is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher consumption is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "invalid Publisher completion is never granted or consumed",
+          "status": "passed"
+        },
+        {
+          "name": "consumed purchase without an existing grant is held for review rather than reconstructed",
+          "status": "passed"
+        },
+        {
+          "name": "consume failure retains one durable grant and is not acknowledged as successful RTDN",
+          "status": "passed"
+        },
+        {
+          "name": "consume succeeds but local confirmation crashes: restart reconciles Google consumed without consuming twice",
+          "status": "passed"
+        },
+        {
+          "name": "local consumed write fails after successful Google response; restart confirms without a second consume",
+          "status": "passed"
+        },
+        {
+          "name": "concurrent RTDN and authenticated verify across SQLite connections grant exactly once",
+          "status": "passed"
+        },
+        {
+          "name": "old purchase owner cannot be moved to another valid account by a later response",
+          "status": "passed"
+        },
+        {
+          "name": "authenticated client duplicate cannot change the product of an existing token",
+          "status": "passed"
+        },
+        {
+          "name": "first 100 unresolved legacy consumptions cannot starve the 101st recoverable purchase",
+          "status": "passed"
+        },
+        {
+          "name": "periodic voided sweep updates already-delivered recovery diagnostics to canceled",
+          "status": "passed"
+        },
+        {
+          "name": "CANCELLED after spending retains used receipt/debt; old PURCHASED RTDN cannot revive it",
+          "status": "passed"
+        },
+        {
+          "name": "voided tombstone before discovery fences a late PURCHASED notification across restart",
+          "status": "passed"
+        },
+        {
+          "name": "refund racing a delayed purchased response wins without grant or consume",
+          "status": "passed"
+        },
+        {
+          "name": "aborted processing stores discovery but cannot grant a late Publisher response",
+          "status": "passed"
+        },
+        {
+          "name": "real v1 database migrates without rewriting existing receipts, usage or refund tombstones",
+          "status": "passed"
+        }
+      ],
+      "evidenceArtifact": "artifacts/capacity12-rework-regressions.json"
+    },
+    {
+      "path": "tests/server/creditPackVerificationServer.test.ts",
+      "status": "passed",
+      "durationMs": 17059,
+      "tests": [
+        {
+          "name": "real verification HTTP route authenticates OIDC and validates subscription before discovery or Publisher access",
+          "status": "passed"
+        },
+        {
+          "name": "real server resolves its stored binding and commits a new purchase once across repeated RTDN without app verification",
+          "status": "passed"
+        },
+        {
+          "name": "Publisher outage returns HTTP 503 with durable discovery, then RTDN redelivery grants exactly once",
+          "status": "passed"
+        },
+        {
+          "name": "server listening worker recovers an ungranted discovery after all SQLite stores reopen without app or RTDN redelivery",
+          "status": "passed"
+        }
+      ],
+      "evidenceArtifact": "artifacts/capacity12-verification-server.json"
+    }
+  ],
+  "runs": [
+    {
+      "localArtifact": "artifacts/capacity12-admission-tests.json",
+      "sha256": "5940ef1693e5073f25bd3d41b1b55d5da2d20b0c0aa7bb4fd2472463d86fcbae",
+      "bytes": 14650,
+      "passed": 5,
+      "failed": 13,
+      "pending": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "failed",
+          "durationMs": 17071,
+          "tests": [
+            {
+              "name": "authenticated HTTP catalog, repeated purchase verification, successful generation, refund and retained feedback share one durable ledger",
+              "status": "failed"
+            },
+            {
+              "name": "invalid AI output releases the hold; uncertain timeout stays pending without a final debit",
+              "status": "failed"
+            },
+            {
+              "name": "reopen and relogin use server balances when consumed inventory is empty; another account never receives those credits",
+              "status": "failed"
+            },
+            {
+              "name": "client-forged quantities and unauthenticated callbacks cannot mint credits; teen free access remains",
+              "status": "failed"
+            },
+            {
+              "name": "admission pending blocks free enrollment, AI and checkout without disclosing capacity",
+              "status": "failed"
+            },
+            {
+              "name": "verified paid restoration preserves the 0 pack while admission is full",
+              "status": "failed"
+            },
+            {
+              "name": "verified paid restoration preserves the 1 pack while admission is full",
+              "status": "failed"
+            },
+            {
+              "name": "verified paid restoration preserves the 2 pack while admission is full",
+              "status": "failed"
+            },
+            {
+              "name": "unverified pending Play purchase does not enroll a pending user",
+              "status": "failed"
+            },
+            {
+              "name": "real authenticated admin route roundtrip, RBAC and rejected changes preserve policy",
+              "status": "failed"
+            }
+          ]
+        },
+        {
+          "path": "tests/accounts/accountAdmission.test.ts",
+          "status": "failed",
+          "durationMs": 58632,
+          "tests": [
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 2 requests",
+              "status": "failed"
+            },
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 10 requests",
+              "status": "failed"
+            },
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 100 requests",
+              "status": "failed"
+            },
+            {
+              "name": "unknown legacy entitlement remains pending while verified rights may exceed capacity",
+              "status": "passed"
+            },
+            {
+              "name": "boot HOLD preserves members and fences stale writer plus stale approval generation",
+              "status": "passed"
+            },
+            {
+              "name": "old synthetic snapshot cannot auto-resume approvals or reuse old admin change",
+              "status": "passed"
+            },
+            {
+              "name": "audit failure rolls policy back in the same transaction",
+              "status": "passed"
+            },
+            {
+              "name": "idempotent durable audit, mismatched payload and missing evidence",
+              "status": "passed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "localArtifact": "artifacts/capacity12-admission-tests-local.json",
+      "sha256": "484fd206a3a47900f3be857b27dfec28b30279414b8f16ee5e1f228e2dcdad44",
+      "bytes": 7400,
+      "passed": 18,
+      "failed": 0,
+      "pending": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/accountAdmission.test.ts",
+          "status": "passed",
+          "durationMs": 11182,
+          "tests": [
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 2 requests",
+              "status": "passed"
+            },
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 10 requests",
+              "status": "passed"
+            },
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 100 requests",
+              "status": "passed"
+            },
+            {
+              "name": "unknown legacy entitlement remains pending while verified rights may exceed capacity",
+              "status": "passed"
+            },
+            {
+              "name": "boot HOLD preserves members and fences stale writer plus stale approval generation",
+              "status": "passed"
+            },
+            {
+              "name": "old synthetic snapshot cannot auto-resume approvals or reuse old admin change",
+              "status": "passed"
+            },
+            {
+              "name": "audit failure rolls policy back in the same transaction",
+              "status": "passed"
+            },
+            {
+              "name": "idempotent durable audit, mismatched payload and missing evidence",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "passed",
+          "durationMs": 2262,
+          "tests": [
+            {
+              "name": "authenticated HTTP catalog, repeated purchase verification, successful generation, refund and retained feedback share one durable ledger",
+              "status": "passed"
+            },
+            {
+              "name": "invalid AI output releases the hold; uncertain timeout stays pending without a final debit",
+              "status": "passed"
+            },
+            {
+              "name": "reopen and relogin use server balances when consumed inventory is empty; another account never receives those credits",
+              "status": "passed"
+            },
+            {
+              "name": "client-forged quantities and unauthenticated callbacks cannot mint credits; teen free access remains",
+              "status": "passed"
+            },
+            {
+              "name": "admission pending blocks free enrollment, AI and checkout without disclosing capacity",
+              "status": "passed"
+            },
+            {
+              "name": "verified paid restoration preserves the 0 pack while admission is full",
+              "status": "passed"
+            },
+            {
+              "name": "verified paid restoration preserves the 1 pack while admission is full",
+              "status": "passed"
+            },
+            {
+              "name": "verified paid restoration preserves the 2 pack while admission is full",
+              "status": "passed"
+            },
+            {
+              "name": "unverified pending Play purchase does not enroll a pending user",
+              "status": "passed"
+            },
+            {
+              "name": "real authenticated admin route roundtrip, RBAC and rejected changes preserve policy",
+              "status": "passed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "localArtifact": "artifacts/capacity12-rework-regressions.json",
+      "sha256": "96b0466588da1b6a435dae43db1729356e09d22ddb173fa70ecb7c33005e8c4e",
+      "bytes": 70253,
+      "passed": 176,
+      "failed": 1,
+      "pending": 0,
+      "suites": [
+        {
+          "path": "tests/server/maintenanceQuiescence.test.ts",
+          "status": "passed",
+          "durationMs": 15238,
+          "tests": [
+            {
+              "name": "local maintenance state and lease ownership idle explicitly synthetic world drains, resumes, and never grants production permission",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership drain closes admission immediately and waits for the last idempotent finish",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership duplicate pending and completed drain requests reject without stealing the owner",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership duplicate resume, forged owner, cloned lease, and stale generation cannot reopen admission",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership a lease from a different process-instance tracker is rejected even at the same generation",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner undefined fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner null fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner \"\" fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership unknown drain owner 42 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 0 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout -1 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout NaN fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout Infinity fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 0.5 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "local maintenance state and lease ownership invalid timeout 2147483648 fails closed",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only the constructor alone cannot declare an empty world fully drained",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only binding even all known surfaces does not attest completeness",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only a forged capability cannot declare coverage",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array]}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"wrongOwner\": true}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only incomplete, extra, duplicated, foreign, or unknown coverage rejects: {\"surfaces\": [Array], \"unknown\": true}",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only binding is unique and snapshot arrays cannot mutate its actual scope",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only unknown runtime surface text is never echoed to structured events",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in ACTIVE",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in DRAINING",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only new unknown-writer evidence invalidates an existing synthetic approval in QUIESCED",
+              "status": "passed"
+            },
+            {
+              "name": "closed-world attestation is explicit and synthetic only malformed unknown-writer disclosure also revokes an existing approval",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race a losing provider promise remains counted until its final continuation commits",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race a still-live child can start a nested continuation after its HTTP parent finishes",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race children increment before work starts and do not expose premature finish",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race finished parent refuses new work before the thunk can run",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race sync throw and promise rejection close only the child reference and retain original causes",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race synchronous and async wrappers retain reference accounting through exceptions",
+              "status": "passed"
+            },
+            {
+              "name": "asynchronous descendants survive response completion and Promise.race accidental promise from a synchronous scope fails closed and retains its reference",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle timeout keeps admission closed and outstanding work visible after provider settlement",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle elapsed timeout wins over a delayed timer callback on the final synchronous commit",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (true)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle an already aborted or later aborted drain is terminal (false)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle admitted continuation after a failed drain remains tracked without reopening admission",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle server close rejects drain, retains residual work, and prohibits new child dispatch",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close invalidates a completed lease permanently",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle diagnostic failure cannot break accounting or log arbitrary owners/errors",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during RESUMING observation never reopens a stopped server",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: false)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle close during QUIESCED observation rejects the drain instead of returning a stale lease (inFlight: true)",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle reentrant close from the admission observer prevents callback dispatch",
+              "status": "passed"
+            },
+            {
+              "name": "failure, abort, close, and restart never silently mean idle reentrant close during child admission prevents the child thunk from running",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "path": "tests/commerce/creditPacks.test.ts",
+          "status": "passed",
+          "durationMs": 30602,
+          "tests": [
+            {
+              "name": "스타터 5회권 catalog maps only the approved price to 5 credits",
+              "status": "passed"
+            },
+            {
+              "name": "실전 15회권 catalog maps only the approved price to 15 credits",
+              "status": "passed"
+            },
+            {
+              "name": "집중 30회권 catalog maps only the approved price to 30 credits",
+              "status": "passed"
+            },
+            {
+              "name": "reserve is a visible hold; only durable successful result deducts once; errors release without charge",
+              "status": "passed"
+            },
+            {
+              "name": "free first, monthly free never accumulates, purchased credits survive years and sessions",
+              "status": "passed"
+            },
+            {
+              "name": "month boundary cannot invalidate a successful request reserved in the previous window or refill old free holds",
+              "status": "passed"
+            },
+            {
+              "name": "two SQLite connections cannot reserve or commit the final available credit twice",
+              "status": "passed"
+            },
+            {
+              "name": "exhausted purchased balance returns to free capacity after monthly renewal without keeping a stale paid plan",
+              "status": "passed"
+            },
+            {
+              "name": "server verifies before durable grant and consumes only once despite replay and restart",
+              "status": "passed"
+            },
+            {
+              "name": "account/session revocation while Publisher is pending prevents any grant or consume",
+              "status": "passed"
+            },
+            {
+              "name": "PENDING never grants or consumes",
+              "status": "passed"
+            },
+            {
+              "name": "CANCELLED never grants or consumes",
+              "status": "passed"
+            },
+            {
+              "name": "consumed purchase missing from durable ledger requires review rather than minting a duplicate",
+              "status": "passed"
+            },
+            {
+              "name": "rejects invalid binding authority",
+              "status": "passed"
+            },
+            {
+              "name": "rejects invalid product authority",
+              "status": "passed"
+            },
+            {
+              "name": "rejects invalid quantity authority",
+              "status": "passed"
+            },
+            {
+              "name": "rejects invalid rental authority",
+              "status": "passed"
+            },
+            {
+              "name": "rejects invalid test authority",
+              "status": "passed"
+            },
+            {
+              "name": "rejects invalid state authority",
+              "status": "passed"
+            },
+            {
+              "name": "rejects invalid plan authority",
+              "status": "passed"
+            },
+            {
+              "name": "rejects invalid completion authority",
+              "status": "passed"
+            },
+            {
+              "name": "failed consume is durably retried after restart without a second grant",
+              "status": "passed"
+            },
+            {
+              "name": "another account cannot reclaim a delivered purchase",
+              "status": "passed"
+            },
+            {
+              "name": "refund is idempotent, revokes unused credits, fences replay and retains successful result receipts",
+              "status": "passed"
+            },
+            {
+              "name": "refund before verification leaves a durable tombstone; out of order callbacks cannot grant",
+              "status": "passed"
+            },
+            {
+              "name": "refund worker confirms Voided API data, including consumed purchases missing from device inventory",
+              "status": "passed"
+            },
+            {
+              "name": "reviewed expired legacy migration preserves jobs without granting expired credits and fences unresolved paid work",
+              "status": "passed"
+            },
+            {
+              "name": "free history migrates once preserving anchor and existing jobs, while paid migration requires explicit review",
+              "status": "passed"
+            },
+            {
+              "name": "foreign schema is rejected without mutating it and paid account deletion remains blocked",
+              "status": "passed"
+            },
+            {
+              "name": "production client/server checkout, duplicate callbacks, reinstall with empty Play inventory retain one grant",
+              "status": "passed"
+            },
+            {
+              "name": "price/offer changes and session switches fence checkout before device launch",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "path": "tests/accounts/accountAiSettlements.test.ts",
+          "status": "passed",
+          "durationMs": 4367,
+          "tests": [
+            {
+              "name": "orphan observation survives reopen, waits the full grace, and fences its first late dispatch",
+              "status": "passed"
+            },
+            {
+              "name": "validated final retain and commit intent survive crash, TTL purge, and idempotent ledger acknowledgement",
+              "status": "passed"
+            },
+            {
+              "name": "a failed intent write rolls back final retention rather than disguising database failure as review",
+              "status": "passed"
+            },
+            {
+              "name": "a committed final intent cannot start a new stage or retain an older ASR response",
+              "status": "passed"
+            },
+            {
+              "name": "ASR-only live resume is preserved and exact TTL expiry fences/release without waiting for unknown-provider grace",
+              "status": "passed"
+            },
+            {
+              "name": "expired ASR does not prematurely release an already dispatched final stage",
+              "status": "passed"
+            },
+            {
+              "name": "proven transcription failure survives a crash before ledger release and needs no timeout inference",
+              "status": "passed"
+            },
+            {
+              "name": "proven answer_generation failure survives a crash before ledger release and needs no timeout inference",
+              "status": "passed"
+            },
+            {
+              "name": "ASR retention begun near the grace boundary remains resumable through its own TTL",
+              "status": "passed"
+            },
+            {
+              "name": "a final dispatch near the ASR TTL gets a full new grace rather than a short remainder of the first observation",
+              "status": "passed"
+            },
+            {
+              "name": "two connections serialize final result against terminal fence: retain-first",
+              "status": "passed"
+            },
+            {
+              "name": "two connections serialize final result against terminal fence: release-first",
+              "status": "passed"
+            },
+            {
+              "name": "invalid retained final enters finite operator review, exposes only hash metadata, and can be explicitly resolved",
+              "status": "passed"
+            },
+            {
+              "name": "unresolved invalid final ends at the fixed seven-day review deadline and rejects late output",
+              "status": "passed"
+            },
+            {
+              "name": "unresolved corrupt final ends at the fixed seven-day review deadline and rejects late output",
+              "status": "passed"
+            },
+            {
+              "name": "review expiry revalidates final evidence and commits a readable valid result instead of releasing it",
+              "status": "passed"
+            },
+            {
+              "name": "validated immutable commit intent remains committed beyond review deadline even when content has expired",
+              "status": "passed"
+            },
+            {
+              "name": "legacy wrong-key evidence is review, and authorized resolution with the restored key commits instead of releasing",
+              "status": "passed"
+            },
+            {
+              "name": "schema v1 migrates additively, preserves stage bytes, and captures expired legacy final evidence before purge",
+              "status": "passed"
+            },
+            {
+              "name": "schema v2 migrates additively, preserves stage bytes, and captures expired legacy final evidence before purge",
+              "status": "passed"
+            },
+            {
+              "name": "ledger refund release fences an existing commit intent without deleting final content before TTL",
+              "status": "passed"
+            },
+            {
+              "name": "terminal settlement queue rotates failed applications even when the clock is fixed",
+              "status": "passed"
+            },
+            {
+              "name": "trusted already-committed ledger receipt resolves a legacy orphan journal without reapplying a charge",
+              "status": "passed"
+            },
+            {
+              "name": "trusted already-committed ledger receipt resolves a legacy review journal without reapplying a charge",
+              "status": "passed"
+            },
+            {
+              "name": "trusted already-committed ledger receipt resolves a legacy release journal without reapplying a charge",
+              "status": "passed"
+            },
+            {
+              "name": "adopting a prior committed receipt rejects malformed IDs and mismatching immutable receipt evidence",
+              "status": "passed"
+            },
+            {
+              "name": "deletion clears only the requested owner settlement metadata and preserves another owner",
+              "status": "passed"
+            },
+            {
+              "name": "new public settlement methods reject invalid identifiers and expose no unknown review capability",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "path": "tests/accounts/accountDeletionInventories.test.ts",
+          "status": "passed",
+          "durationMs": 8016,
+          "tests": [
+            {
+              "name": "account proof detects session and revocation changes, hides identities, and excludes shared installation history",
+              "status": "passed"
+            },
+            {
+              "name": "participation proof covers both acceptance and age rows without returning the declarations",
+              "status": "passed"
+            },
+            {
+              "name": "report proof includes expired encrypted rows until removal and preserves another account",
+              "status": "passed"
+            },
+            {
+              "name": "AI proof blocks open and unapplied work but permits validated applied success and scopes deletion",
+              "status": "passed"
+            },
+            {
+              "name": "AI review evidence fails closed without reconciling or deleting it",
+              "status": "passed"
+            },
+            {
+              "name": "AI missing evidence fails closed without reconciling or deleting it",
+              "status": "passed"
+            },
+            {
+              "name": "AI orphan evidence fails closed without reconciling or deleting it",
+              "status": "passed"
+            },
+            {
+              "name": "terminal applied release blocks late results even with a historical dispatched stage",
+              "status": "passed"
+            },
+            {
+              "name": "AI key mismatch and encrypted-byte corruption prevent deletion evidence approval",
+              "status": "passed"
+            },
+            {
+              "name": "AI inventory does not run TTL cleanup and includes expiration markers after explicit cleanup",
+              "status": "passed"
+            },
+            {
+              "name": "all inventory entrypoints reject invalid identifiers without exposing source data",
+              "status": "passed"
+            },
+            {
+              "name": "internal settlement receipts are ordered, scoped, read-only and contain no AI payload",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "path": "tests/accounts/accountAdmission.test.ts",
+          "status": "passed",
+          "durationMs": 29700,
+          "tests": [
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 2 requests",
+              "status": "passed"
+            },
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 10 requests",
+              "status": "passed"
+            },
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 100 requests",
+              "status": "passed"
+            },
+            {
+              "name": "unknown legacy entitlement remains pending while verified rights may exceed capacity",
+              "status": "passed"
+            },
+            {
+              "name": "boot HOLD preserves members and fences stale writer plus stale approval generation",
+              "status": "passed"
+            },
+            {
+              "name": "old synthetic snapshot cannot auto-resume approvals or reuse old admin change",
+              "status": "passed"
+            },
+            {
+              "name": "audit failure rolls policy back in the same transaction",
+              "status": "passed"
+            },
+            {
+              "name": "idempotent durable audit, mismatched payload and missing evidence",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "failed",
+          "durationMs": 4116,
+          "tests": [
+            {
+              "name": "authenticated HTTP catalog, repeated purchase verification, successful generation, refund and retained feedback share one durable ledger",
+              "status": "passed"
+            },
+            {
+              "name": "invalid AI output releases the hold; uncertain timeout stays pending without a final debit",
+              "status": "passed"
+            },
+            {
+              "name": "reopen and relogin use server balances when consumed inventory is empty; another account never receives those credits",
+              "status": "passed"
+            },
+            {
+              "name": "client-forged quantities and unauthenticated callbacks cannot mint credits; teen free access remains",
+              "status": "passed"
+            },
+            {
+              "name": "admission pending blocks free enrollment, AI and checkout without disclosing capacity",
+              "status": "passed"
+            },
+            {
+              "name": "verified paid restoration preserves the 0 pack while admission is full",
+              "status": "passed"
+            },
+            {
+              "name": "verified paid restoration preserves the 1 pack while admission is full",
+              "status": "passed"
+            },
+            {
+              "name": "verified paid restoration preserves the 2 pack while admission is full",
+              "status": "passed"
+            },
+            {
+              "name": "unverified pending Play purchase does not enroll a pending user",
+              "status": "passed"
+            },
+            {
+              "name": "real authenticated admin route roundtrip, RBAC and rejected changes preserve policy",
+              "status": "passed"
+            },
+            {
+              "name": "pre-existing retained and unfinished AI jobs survive pending admission without creating a seat or redispatch",
+              "status": "passed"
+            },
+            {
+              "name": "a durable ASR reservation can finish after admission HOLD with no new free grant",
+              "status": "passed"
+            },
+            {
+              "name": "RTDN and verify preserve one paid grant at full capacity; refund cannot be revived",
+              "status": "failed"
+            },
+            {
+              "name": "maintenance drain closes admission HTTP writes and admin PATCH before mutation",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "path": "tests/commerce/creditPackRecovery.test.ts",
+          "status": "passed",
+          "durationMs": 61547,
+          "tests": [
+            {
+              "name": "authenticated product RTDN grants once before consume, preserves contract, and rejects forged push",
+              "status": "passed"
+            },
+            {
+              "name": "PENDING is persisted without grant and completes after closed/reopened DB with no new client request",
+              "status": "passed"
+            },
+            {
+              "name": "publisher outage persists encrypted discovery and restart retries without duplicate credits",
+              "status": "passed"
+            },
+            {
+              "name": "unknown ownership fails closed and remains trackable",
+              "status": "passed"
+            },
+            {
+              "name": "disabled ownership fails closed and remains trackable",
+              "status": "passed"
+            },
+            {
+              "name": "forged ownership fails closed and remains trackable",
+              "status": "passed"
+            },
+            {
+              "name": "missing-resolver ownership fails closed and remains trackable",
+              "status": "passed"
+            },
+            {
+              "name": "reverse-mismatch ownership fails closed and remains trackable",
+              "status": "passed"
+            },
+            {
+              "name": "unenrolled ownership fails closed and remains trackable",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher product is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher quantity is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher offer is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher rental is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher preorder is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher option is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher test is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher kind is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher state is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher ack is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher consumption is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "invalid Publisher completion is never granted or consumed",
+              "status": "passed"
+            },
+            {
+              "name": "consumed purchase without an existing grant is held for review rather than reconstructed",
+              "status": "passed"
+            },
+            {
+              "name": "consume failure retains one durable grant and is not acknowledged as successful RTDN",
+              "status": "passed"
+            },
+            {
+              "name": "consume succeeds but local confirmation crashes: restart reconciles Google consumed without consuming twice",
+              "status": "passed"
+            },
+            {
+              "name": "local consumed write fails after successful Google response; restart confirms without a second consume",
+              "status": "passed"
+            },
+            {
+              "name": "concurrent RTDN and authenticated verify across SQLite connections grant exactly once",
+              "status": "passed"
+            },
+            {
+              "name": "old purchase owner cannot be moved to another valid account by a later response",
+              "status": "passed"
+            },
+            {
+              "name": "authenticated client duplicate cannot change the product of an existing token",
+              "status": "passed"
+            },
+            {
+              "name": "first 100 unresolved legacy consumptions cannot starve the 101st recoverable purchase",
+              "status": "passed"
+            },
+            {
+              "name": "periodic voided sweep updates already-delivered recovery diagnostics to canceled",
+              "status": "passed"
+            },
+            {
+              "name": "CANCELLED after spending retains used receipt/debt; old PURCHASED RTDN cannot revive it",
+              "status": "passed"
+            },
+            {
+              "name": "voided tombstone before discovery fences a late PURCHASED notification across restart",
+              "status": "passed"
+            },
+            {
+              "name": "refund racing a delayed purchased response wins without grant or consume",
+              "status": "passed"
+            },
+            {
+              "name": "aborted processing stores discovery but cannot grant a late Publisher response",
+              "status": "passed"
+            },
+            {
+              "name": "real v1 database migrates without rewriting existing receipts, usage or refund tombstones",
+              "status": "passed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "localArtifact": "artifacts/capacity12-final-admission-http.json",
+      "sha256": "4faa39040bb2ea7e4cde14f7b58f986722bb51fc392733af7172a85ff79e875c",
+      "bytes": 6268,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "passed",
+          "durationMs": 16286,
+          "tests": [
+            {
+              "name": "authenticated HTTP catalog, repeated purchase verification, successful generation, refund and retained feedback share one durable ledger",
+              "status": "passed"
+            },
+            {
+              "name": "invalid AI output releases the hold; uncertain timeout stays pending without a final debit",
+              "status": "passed"
+            },
+            {
+              "name": "reopen and relogin use server balances when consumed inventory is empty; another account never receives those credits",
+              "status": "passed"
+            },
+            {
+              "name": "client-forged quantities and unauthenticated callbacks cannot mint credits; teen free access remains",
+              "status": "passed"
+            },
+            {
+              "name": "admission pending blocks free enrollment, AI and checkout without disclosing capacity",
+              "status": "passed"
+            },
+            {
+              "name": "verified paid restoration preserves the 0 pack while admission is full",
+              "status": "passed"
+            },
+            {
+              "name": "verified paid restoration preserves the 1 pack while admission is full",
+              "status": "passed"
+            },
+            {
+              "name": "verified paid restoration preserves the 2 pack while admission is full",
+              "status": "passed"
+            },
+            {
+              "name": "unverified pending Play purchase does not enroll a pending user",
+              "status": "passed"
+            },
+            {
+              "name": "real authenticated admin route roundtrip, RBAC and rejected changes preserve policy",
+              "status": "passed"
+            },
+            {
+              "name": "pre-existing retained and unfinished AI jobs survive pending admission without creating a seat or redispatch",
+              "status": "passed"
+            },
+            {
+              "name": "a durable ASR reservation can finish after admission HOLD with no new free grant",
+              "status": "passed"
+            },
+            {
+              "name": "RTDN and verify preserve one paid grant at full capacity; refund cannot be revived",
+              "status": "passed"
+            },
+            {
+              "name": "admission is OFF by default and rejects live or production wiring",
+              "status": "passed"
+            },
+            {
+              "name": "maintenance drain closes admission HTTP writes and admin PATCH before mutation",
+              "status": "passed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "localArtifact": "artifacts/capacity12-verification-server.json",
+      "sha256": "ffbb28d23d28edb7fbb5b5e5aba699e3a400bdddf10b24b5012c4d7c5262dbe4",
+      "bytes": 2438,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0,
+      "suites": [
+        {
+          "path": "tests/server/creditPackVerificationServer.test.ts",
+          "status": "passed",
+          "durationMs": 17059,
+          "tests": [
+            {
+              "name": "real verification HTTP route authenticates OIDC and validates subscription before discovery or Publisher access",
+              "status": "passed"
+            },
+            {
+              "name": "real server resolves its stored binding and commits a new purchase once across repeated RTDN without app verification",
+              "status": "passed"
+            },
+            {
+              "name": "Publisher outage returns HTTP 503 with durable discovery, then RTDN redelivery grants exactly once",
+              "status": "passed"
+            },
+            {
+              "name": "server listening worker recovers an ungranted discovery after all SQLite stores reopen without app or RTDN redelivery",
+              "status": "passed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "localArtifact": "artifacts/capacity12-final-writer.json",
+      "sha256": "622a7e343725e76558b2268cd68cb2c2a2f59eaa3bed50b23431287d99e082a7",
+      "bytes": 4148,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/accountAdmission.test.ts",
+          "status": "passed",
+          "durationMs": 67075,
+          "tests": [
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 2 requests",
+              "status": "passed"
+            },
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 10 requests",
+              "status": "passed"
+            },
+            {
+              "name": "two HTTP facades with one durable writer admit at most one of 100 requests",
+              "status": "passed"
+            },
+            {
+              "name": "unknown legacy entitlement remains pending while verified rights may exceed capacity",
+              "status": "passed"
+            },
+            {
+              "name": "boot HOLD preserves members and fences stale writer plus stale approval generation",
+              "status": "passed"
+            },
+            {
+              "name": "old synthetic snapshot cannot auto-resume approvals or reuse old admin change",
+              "status": "passed"
+            },
+            {
+              "name": "audit failure rolls policy back in the same transaction",
+              "status": "passed"
+            },
+            {
+              "name": "idempotent durable audit, mismatched payload and missing evidence",
+              "status": "passed"
+            },
+            {
+              "name": "linked rollback journal is rejected before touching the synthetic protected input",
+              "status": "passed"
+            },
+            {
+              "name": "missing policy fails closed without changing approved rights",
+              "status": "passed"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nonFinalRuns": [
+    {
+      "artifact": "artifacts/capacity12-admission-tests.json",
+      "cause": "Sandbox denied loopback with EACCES; rerun with local test permission; no external services."
+    },
+    {
+      "artifact": "artifacts/capacity12-rework-regressions.json",
+      "cause": "New RTDN race assertion incorrectly required immediate success before authenticated ledger enrollment. Preserved existing guard and tested durable retry + verified restoration instead."
+    },
+    {
+      "artifact": null,
+      "cause": "Combined final HTTP/verification-server invocation exited 1 after one PASS line without summary JSON or diagnostic. Cause UNKNOWN; excluded from pass evidence. Both suites rerun individually and completed exit 0."
+    }
+  ],
+  "checks": {
+    "typescriptNoEmit": "exit 0",
+    "workspaceCheck": "exit 0; canonical workspace; 1.1.9(88); v82 ancestor",
+    "gitDiffCheck": "exit 0",
+    "sensitiveScan": "private key/API token/personal absolute path patterns: 0 findings across implementation changes; synthetic credential literals reviewed"
+  },
+  "protectedRefs": {
+    "app88": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "serverCandidate": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+    "cost08Candidate": "e040fe2240a8167e478e4b2b7ac23bcada154d6b"
+  },
+  "operations": {
+    "productionReads": 0,
+    "productionWrites": 0,
+    "paidAiCalls": 0,
+    "realPurchases": 0,
+    "androidBuilds": 0,
+    "playOrRenderDeploys": 0,
+    "signedAabUsed": 0,
+    "signedAabLimit": 1,
+    "releaseGraphUsed": 0,
+    "releaseGraphLimit": 1
+  },
+  "files": [
+    {
+      "path": "src/server/accounts/accountAdmission.ts",
+      "bytes": 7853,
+      "workingFileSha256": "65f9f33c1410204472b45d31254ef16d77e43d2a8a13d5b8429d34a271e771a1"
+    },
+    {
+      "path": "src/server/accounts/accountAdmissionRoutes.ts",
+      "bytes": 4485,
+      "workingFileSha256": "4ba643be4f221bd207f1b8bbac6679bf4d02656a03f91df2608937856e8281ba"
+    },
+    {
+      "path": "src/server/accounts/accountAiRoutes.ts",
+      "bytes": 13332,
+      "workingFileSha256": "be533bde0aa605e5ac1056b9ddb169f8a26216cdb07c37908dafb45bb6ac85bc"
+    },
+    {
+      "path": "src/server/accounts/accountGatewayComposition.ts",
+      "bytes": 3349,
+      "workingFileSha256": "98f9ef9f9874968431fb3b878d1000ffffc392097353a23311ccb2ce75653cdf"
+    },
+    {
+      "path": "src/server/accounts/accountSessionService.ts",
+      "bytes": 6994,
+      "workingFileSha256": "07266ede5f43193d578d420a2fcc5dfe45a41c618b41b3068bc2972246a39a4d"
+    },
+    {
+      "path": "src/server/accounts/accountVerificationServer.ts",
+      "bytes": 16223,
+      "workingFileSha256": "b0816a34152cee7fd3f032df99334c63aa0138b8a44e4e87c653adbdb192a32f"
+    },
+    {
+      "path": "src/server/billing/accountBillingRoutes.ts",
+      "bytes": 10545,
+      "workingFileSha256": "5458cad974ef3bc15d8a2c8e3773a9d152dd8e2b9603fb7b8adfd9825d9221df"
+    },
+    {
+      "path": "src/server/billing/creditPackLedger.ts",
+      "bytes": 28766,
+      "workingFileSha256": "636a0c265795d1b1a9e9f9da1a3c64992f25c76969bafb4d75707bf7eb7d2422"
+    },
+    {
+      "path": "src/server/billing/creditPackService.ts",
+      "bytes": 11025,
+      "workingFileSha256": "0ba85e55eb6b8b9bdefd7b2dd17972f988ad87398a168a628c76fc896d922bf8"
+    },
+    {
+      "path": "src/server/gatewayServer.ts",
+      "bytes": 33816,
+      "workingFileSha256": "55659e06210452f6e80cb35d29b0e72da5f256a67197b56653f5807d4e023633"
+    },
+    {
+      "path": "tests/accounts/accountAdmission.test.ts",
+      "bytes": 6461,
+      "workingFileSha256": "a3fe67904c9dc04a64a7dd7658ff6af2f3fa6fc9d5da2ee0438ddb4d25311dfa"
+    },
+    {
+      "path": "tests/accounts/creditPackGateway.test.ts",
+      "bytes": 21081,
+      "workingFileSha256": "6f97d56e6f22e221afe40109f54846f096547a76fdfa9c3fe5f36e6ed1490358"
+    }
+  ],
+  "limitations": [
+    "Two loopback HTTP facades share one in-process SQLite authority; not cross-host RPC or production load proof.",
+    "Boot HOLD is conservative, not independent proof of snapshot freshness.",
+    "Trusted role/legacy-right/approval callbacks use synthetic evidence; no production identity or approval binding.",
+    "Pending hides counts but does not implement FIFO fairness or application UI.",
+    "Unenrolled RTDN retains blocked retry evidence until authenticated restoration; no invented principal.",
+    "08 PUBLIC cost integration, external Gateway budget coverage, production activation and provider cap API remain unverified."
+  ]
+}
