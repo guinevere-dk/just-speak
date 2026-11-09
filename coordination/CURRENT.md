@@ -1,27 +1,36 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-10 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-14 / REVIEW
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-15 / READY
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-14 / REVIEW — 비운영 mock 계수·payload parity·async 비용 연결 구현** |
-| 지시서 | [CAPACITY-14 — 공식 토큰 계수 × 실제 Terra payload 정합성](tasks/RELEASE-004-PUBLIC-CAPACITY-14.md) |
-| 권장 모델·추론 | **GPT-6 Astra / High**. 사용 모델/추론 실측 여부는 Codex가 명시 |
-| 브랜치·진입 | `codex/isolated-learning-transfer`; ChatGPT CAPACITY-13 검토 `0df1aba3f3579782f25ba6f1494f309f4c72c4db` 이후 **최신 원격 clean/ff-only**. HEAD 무단 rollback 금지 |
-| 선행 판정 | CAPACITY-13은 **ChatGPT PASS / ISOLATED_SYNTHETIC_COST_CANDIDATE_ONLY**. 구현 `5e7727530bd3e55f5760e5c0b0b3be5548068575`, 제출 `7be72c38e381419c2c41f883f6a088ae06e6e53e`; [검토보고서](reports/RELEASE-004-PUBLIC-CAPACITY-13-CHATGPT-REVIEW.md) |
-| 구현 커밋 | `55c4ac4a33baf474d74c429277bffad00d75aa84` |
-| 제출 결과 | **ISOLATED_MOCK_INPUT_TOKEN_CANDIDATE_ONLY**. 15 suites/318 PASS·0 FAIL·0 제외. TypeScript/workspace/diff exit0. 실제 provider 호출0 |
-| 보고서 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-14-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-14-VALIDATION.json) |
-| ChatGPT 검토 | 대기. Codex 자체 PASS/다음 TASK 없음 |
-| 이번 목표 | `responses/input_tokens` 서버 계수 어댑터·동일 Terra 생성 payload 기반 전체 입력/JSON schema 계수 계약·async cost reservation 연결. 합성 요청·mock response만 검증, 실제 provider 통신0 |
-| 모델별 누락 P0 | 현재 비용 quote는 ASR/transcription·AnswerGeneration만 지원하고 `practice_analysis`를 fail-closed 거부한다. 최신 제품 승인 모델/기능을 대조하고 안전하게 지원하거나 명시적 비지원 판정을 보고 |
-| 최신 상품 계약 | 무료 월 **3회** + 무기한 비구독 **5/15/30회권(₩2,900/₩6,900/₩11,900)**. `monthly-33` 월 구독은 INACTIVE; 08의 구 구독 계약 복원 금지 |
-| 구현/보존 경계 | CAPACITY-13 비용·가입 SQLite와 paid/RTDN/refund/deletion/maintenance/결과 복구, PUBLIC live 차단/기능 기본 OFF 유지. 08 참고 후보 전체 merge/cherry-pick 금지 |
-| 실 API 사실 | 공식 OpenAI `/v1/responses/input_tokens` 존재·응답 계약 확인. **gpt-5.6-terra+schema의 실제 호환·실 토큰수·실요율/키·계정 측정은 NOT_TESTED**. 클라우드 secret/운영 OpenAI 호출 금지 |
-| 미완료 별도 P0 | ASR 실제 M4A의 신뢰 FFmpeg 완전 디코딩/OS 격리, 실 provider 프로젝트 cap/단일 key·worker, 운영 비용/승인/legacy 이관, 앱 Play checkout 전 gate, PUBLIC mode 미표기 live 운영 위험 |
-| 집계 구분 | 이전 Account 행5·Firebase MAU6·5회권 grant1/미사용 유료5회 별개. 승인자/고유 사람/Play 정산 UNKNOWN. 조직 월 $15 enforced 관측만 있음. 500명 비용 공급 보증 아님 |
-| 제출 계약 | Codex는 source+격리 테스트·RESULT·CURRENT를 **REVIEW로 push 후 중단**; ChatGPT만 PASS/REWORK·차기 TASK. 다른 READY 0 |
-| 운영/출시 | **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false**. signed AAB 0/1, release graph 0/1, TASK-026/028 및 Track B HOLD. 실 AI/Play/Render/Firebase·운영 DB/키·Android 빌드/기기 작업 금지 |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-15 / READY — ASR 전체 오디오 디코딩 길이 × canonical 송신 일치, 비운영 안전 후보** |
+| 지시서 | [CAPACITY-15 — 실제 디코딩 길이·보낼 오디오 동일성](tasks/RELEASE-004-PUBLIC-CAPACITY-15.md) |
+| 권장 모델·추론 | **GPT-6 Astra / High**. 실 모델/추론 메타데이터 확인 여부 보고 |
+| 브랜치·진입 | `codex/isolated-learning-transfer`; 최신 원격 HEAD/clean 확인, ChatGPT CAPACITY-14 검토 반영. 08 전체 merge, HEAD 임의 rollback 금지 |
+| 직전 CAPACITY-14 판정 | **ChatGPT PASS / ISOLATED_MOCK_INPUT_TOKEN_CANDIDATE_ONLY**. 구현 `55c4ac4a33baf474d74c429277bffad00d75aa84`, Codex 제출 `518bdd645c22c8c8eac42ae30a745c8222a3a09e`; [ChatGPT 검토](reports/RELEASE-004-PUBLIC-CAPACITY-14-CHATGPT-REVIEW.md) |
+| CAPACITY-14 검증 | Codex 보고 **15 suites / 318 PASS, 0 FAIL/제외**, TS/workspace/diff exit0. GitHub 소스 대조, ChatGPT 독립 실행/CI 0회. [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-14-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-14-VALIDATION.json) |
+| 이번 목표 | M4A **완전 오디오 디코딩 성공+정상 EOF** 기반 서버측 길이/비용 증거, 동일 canonical 바이트만 fake ASR dispatch. 클라이언트 duration/파일 metadata를 비용 증거로 쓰지 않는다 |
+| 격리 실행 관문 | 검증된 pinned FFmpeg 바이너리/버전+OS 격리(네트워크·사용자 파일·secret 차단/상한)를 실제 증명할 때만 자식 프로세스 실행. 불충족 시 FFmpeg 실행·설치/다운로드0, source/mock 후보만 제출, runtime BLOCKED 명시 |
+| 비운영 증거 | mock decoder/합성 fixture는 실 FFmpeg·실 `gpt-transcribe` 성공 증거가 아니다. 초기/최종 테스트 수 분리, 실제 AI 0회 |
+| 모델별 P0 | Terra AnswerGeneration은 mock count parity 한정 PASS, 실 API/model/schema/요율 미검증. ASR 실디코딩 미완료. `practice_analysis` 신규 Account 경로 503 fail-closed 유지 |
+| 최신 상품 계약 | 무료 월 **3회**, 만료 없는 비구독 **5/15/30회권(₩2,900/₩6,900/₩11,900)**. `monthly-33` INACTIVE |
+| 통제 경계 | CAPACITY-12/13/14 admission·PENDING·고객/비용 선예약·RTDN/refund/deletion/maintenance·retained replay 보존. 기능 기본 OFF / PUBLIC live 차단/실권한 검증 유지 |
+| 추가 출시 P0 | 공급자 실 Terra count/ASR 호출·500명 비용 cap·단일 writer/worker, 운영 승인/RBAC/마이그레이션/환불, Play checkout 전 gate, `VERORY_PRODUCT_MODE` 누락 legacy live 경로 |
+| 집계 구분 | 이전 Account5·Firebase MAU6·5회권 grant1/미사용 유료5는 별개, 실제 승인자/Play 정산 UNKNOWN. 조직 월 $15 한도 관측은 500명 공급 보증 아님 |
+| 제출 계약 | Codex CAPACITY-15 source+합성/격리 검증·RESULT·VALIDATION·CURRENT를 **REVIEW로 push 후 중단**. ChatGPT만 PASS/REWORK·다음 TASK; READY는 CAPACITY-15 하나 |
+| 운영/출시 | **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false**. signed AAB 0/1·release graph 0/1 미소진. TASK-026/028·Track B HOLD. 실제 OpenAI/Play/Render/Firebase/운영 DB/키·Android 빌드/기기 변경 금지 |
+
+## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-14 / PASS (mock 계수 후보 한정)
+
+| 항목 | 판정·증거 |
+| --- | --- |
+| 구현·제출 | `55c4ac4a33baf474d74c429277bffad00d75aa84` · 제출 SHA `518bdd645c22c8c8eac42ae30a745c8222a3a09e`; [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-14-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-14-VALIDATION.json) |
+| ChatGPT 판정 | **PASS — mock 토큰 계수/payload parity/async 비용 선예약 후보 한정**. [검토보고서](reports/RELEASE-004-PUBLIC-CAPACITY-14-CHATGPT-REVIEW.md); 독립 런타임/CI 재실행 없음 |
+| 시험 | Codex 최종 15 suites/318 PASS, 0 FAIL/제외. TypeScript/workspace/diff exit0. 실제 OpenAI 계수/생성/ASR 0회 |
+| 코드/보존 | 단일 Terra 생성 payload 및 mock count 본문 binding, 1200 output 상한 비용 예약, count 중 인증/권리/maintenance 취소, Retained 결과 재계수0; `practice_analysis` 503 fail-closed |
+| P0 | 실제 Terra count/schema/요율·계정 프로젝트 cap, ASR 신뢰 FFmpeg 완전디코딩·동일 canonical 전송, 운영 owner/키/승인/RBAC, Play checkout 전 gate 및 legacy live 기본값 검증 |
+| 출시 | 공개 출시/AI/판매 권한 없음. PRODUCTION_NO_GO, AAB 0/1, graph 0/1, TASK-026/028·Track B HOLD |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-13 / PASS (합성 비용 후보 한정)
 
