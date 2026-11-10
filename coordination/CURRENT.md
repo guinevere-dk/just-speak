@@ -1,26 +1,32 @@
-# 매일 오픽 — 협업 현재 상태 (2026-11-10 KST)
+# 매일 오픽 — 협업 현재 상태 (2026-11-11 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-16 / REVIEW
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-17 / READY
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-16 / REVIEW — PARTIAL, 실제 AAC 컨테이너 후보·합성 HTTP 검증** |
-| 지시서 | [CAPACITY-16](tasks/RELEASE-004-PUBLIC-CAPACITY-16.md) |
-| 결과·검증 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-16-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-16-VALIDATION.json) |
-| 구현 SHA | `49e2b85e3406a9df75e689c238d5cdaee429c1c7` |
-| 기준·동기화 | `a5ed46af2d22ead1a6215b571fe89f5a39239f3a`, clean/ff-only. `codex/isolated-learning-transfer` |
-| 모델 | 권장 GPT-6 Astra / High; 실제 세션 GPT-6 Astra, 실제 추론 강도 독립 계측 없음 |
-| 기술적 진전 | 제한 nested BMFF/AAC-LC parser, stts/stsz/stsc/stco/co64·mdat 교차검사, SHA binding 및 180초 비용 예약. 실제 컨테이너 evidence와 mock 분리; test-only 유지 |
-| 실제 입력 | 신규 비개인 250ms 합성 AAC 3,176 bytes. SHA `d386b1035e258ef55015ad2577f08799ee3e14a04386059bdd78ed631bc22c61`. 기존 도구 독립 demux/PCM decode exit0; 청취/실 OpenAI 0 |
-| 시간·패딩 | source250ms / stts271.333ms / PCM277.333ms 구분. LC 전체 프레임도 180초 이내 검사. strict timer의 정상 녹음 거부 가능성 보존·정책 완화 없음 |
-| 최종 검증 | **17 suites / 469 PASS, 0 FAIL·제외**. TS/workspace/diff exit0. 초기 타입·시험 정책 오류 보존 |
-| 최우선 잔여 P0 | **컨테이너 검사 ≠ AAC payload decoding/공급자 청구 보증**. 실제 기기 형식·timer/priming·provider 사용량/요율 미검증, 운영 연결 금지 |
-| 기타 잔여 P0 | 동기 parser CPU 선점 미입증; 기존 Terra 실 계수·cost owner/project cap·단일키/RBAC·legacy/live 기본값·Play 판매 gate 미검증 |
-| 상품·보존 경계 | 무료 월3 + 비구독 5/15/30회권, monthly-33 INACTIVE 유지. admission/PENDING/권리·환불·삭제·유지보수·retained recovery 및 PUBLIC live 차단 보존 |
-| ChatGPT 검토 | **대기**. Codex 자체 PASS 처리 없음 |
-| 출시/금지 | **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false**, signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD. 운영/실 AI·결제·Play/Render·기기·빌드 없음 |
-| 종료 | REVIEW 일반 push 및 원격 SHA 확인 후 중단. 다음 TASK 자동 시작·main 병합 없음 |
+| **유일한 다음 TASK** | **RELEASE-004-PUBLIC-CAPACITY-17 / READY — 녹음 화면 타이머와 실제 음성 길이의 권위 분리** |
+| 지시서 | [CAPACITY-17](tasks/RELEASE-004-PUBLIC-CAPACITY-17.md) |
+| 권장 모델 | **GPT-6.1 Sol / High**; 실제 모델/추론 강도 독립 기재 |
+| 기반 | CAP16 제출 SHA `2886972c345a0384daaa8db029e80416cb6401a0`; `codex/isolated-learning-transfer` 최신 원격 fetch, clean/ff-only 확인 |
+| CAP16 ChatGPT 판정 | **PASS / TEST_ONLY_REAL_M4A_CONTAINER_CANDIDATE (RUNTIME_PARTIAL)**. [검토](reports/RELEASE-004-PUBLIC-CAPACITY-16-CHATGPT-REVIEW.md) · [결과](reports/RELEASE-004-PUBLIC-CAPACITY-16-RESULT.md) · [검증](reports/RELEASE-004-PUBLIC-CAPACITY-16-VALIDATION.json) |
+| 확인된 진전 | 제한된 real M4A/AAC-LC box parser와 250ms 비개인 합성 file 1개 디코딩 exit0. mock HTTP/SQLite·180초 비용 선예약 유지. Codex 보고 17 suites / 469 PASS, 독립 CI 없음 |
+| 재현된 계약 결함 | UI/source 250ms, M4A stts 271.333ms, PCM 277.333ms. strict `reportedMs >= stts`는 정상 입력 거부 가능. UI 타이머는 비용/180초 권위 아님 |
+| 작업 목표 | UI timer 출처 조사, 검증된 컨테이너 시간을 서버 상한 권위로 유지, 타이머 오거부 최소 수정·test-only 회귀. 거짓 1ms로도 180초 선예약/권리/상한 우회 불가 |
+| 남은 P0 | 실제 Android encoder/corpus·AAC payload 유효성·실 gpt-transcribe 사용량/과금·Terra schema/요율·운영 cap/key/RBAC·legacy/live 및 구매 관문 미검증 |
+| 실행 금지 | 실 OpenAI/실기기/Android build/AAB 서명·배포/Play·Render/Firebase/운영 DB·키/사용자 녹음 접근 0. 앱88·runner·기존 서버·08 후보 보호 |
+| 제품/출시 상태 | 무료 월3, 비구독 5/15/30회권; monthly-33 INACTIVE. **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false**; signed AAB 0/1·release graph 0/1 미소진, TASK-026/028·Track B HOLD |
+| 종료 조건 | CAPACITY-17 REVIEW와 검증 보고 후 원격 SHA 대조·중단. 다음 TASK 자동 시작·main 병합 없음 |
 
+## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-16 / ChatGPT 제한적 PASS
+
+| 항목 | 판정·증거 |
+| --- | --- |
+| 구현·제출 | `49e2b85e3406a9df75e689c238d5cdaee429c1c7` · `2886972c345a0384daaa8db029e80416cb6401a0`; [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-16-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-16-VALIDATION.json) |
+| 최종 판정 | **PASS / TEST_ONLY_REAL_M4A_CONTAINER_CANDIDATE, RUNTIME_PARTIAL**. [ChatGPT 검토](reports/RELEASE-004-PUBLIC-CAPACITY-16-CHATGPT-REVIEW.md). 제품 승인 아님 |
+| 시험 | Codex 17 suites / 469 PASS / 0 FAIL·제외, TS/workspace/diff exit0. ChatGPT 독립 CI/로컬 재실행 0 |
+| 실제 입력 | 비개인 250ms 톤 AAC, 3,176 bytes, SHA `d386b1035e258ef55015ad2577f08799ee3e14a04386059bdd78ed631bc22c61`, 동일 FFmpeg 배포본 구조/PCM 검증. 다른 codec/Android/실 OpenAI 미검증 |
+| 핵심 차단 | timer 250ms vs stts271.333ms, 정상 녹음 오거부 위험. 조작된 AAC payload가 컨테이너만으로 검증되지 않음; codec·실 인코더·공급자 시간/비용·운영 보안 미입증 |
+| 보존/출시 | 기존 frozen 앱88/runner/server/08 보호, 기능 OFF. PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false, TASK-026/028·Track B HOLD |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-15 / PASS (합성 ASR 후보 한정)
 
