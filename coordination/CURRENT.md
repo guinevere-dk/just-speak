@@ -1,24 +1,26 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-10 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-16 / READY
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-16 / REVIEW
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-16 / READY — 서버 실제 M4A 파서·비개인 AAC fixture 런타임 검증** |
-| 지시서 | [CAPACITY-16 — 실제 M4A container parser + AAC corpus 검증](tasks/RELEASE-004-PUBLIC-CAPACITY-16.md) |
-| 권장 모델·추론 | **GPT-6 Astra / High**. 실제 모델/추론 실측 여부 결과에 별도 표기 |
-| 브랜치/진입 | `codex/isolated-learning-transfer` 최신 원격 clean/ff-only. 타 세션 보존, HEAD 무단 rollback·08 전체 merge 금지 |
-| 직전 CAPACITY-15 판정 | **ChatGPT PASS / ISOLATED_MOCK_ASR_CANDIDATE_ONLY**; 실제 parser 런타임 **NOT_PROVEN**. 구현 `4948480cf79c318d1f5f636c77cc929ce0949018`, Codex 제출 `8f3eaee7035f07a2bcdb3ede22c359c1a441b9e0`. [검토](reports/RELEASE-004-PUBLIC-CAPACITY-15-CHATGPT-REVIEW.md) |
-| CAPACITY-15 검증 | Codex 보고 최종 16 suites / **391 PASS, 0 FAIL/제외**, TS/workspace/diff 통과. 초회 오류·중간 exit1 미확정은 보존; ChatGPT 독립 CI/실행 0회. [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-15-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-15-VALIDATION.json) |
-| 이번 목표 | `moov` 안의 JSON·dummy `mdat`가 아닌 실제 AAC M4A sample table을 제한된 서버 순수 JS/TS 파서로 읽고 오디오 길이·box/track/offset을 검증. 출처·SHA 증명된 비개인 fixture, 독립 교차검증. **매번 FFmpeg 전체 디코딩 재도입 금지** |
-| 실행/보증 구분 | mock/실제형식 M4A/독립 decoder/실 OpenAI를 4등급으로 구분. parser/실 fixture/검증 환경이 없다면 무리한 설치·실행 대신 BLOCKED 명시. 운영 parser 허가·feature ON 없음 |
-| ASR 비용 관문 | 클라이언트 timer는 UX 참고값. 서버 검증 길이 최대 180초; 의심 파일 upstream 전 차단. 비용은 최대 180초 선예약·SHA 동일 원본만 fake ASR 전달. `usage.seconds`는 선택 필드, mock exact 비교를 실 provider 신뢰로 확대 금지 |
-| 최신 상품 계약 | 무료 월 **3회** + 만료 없는 비구독 **5/15/30회권(₩2,900/₩6,900/₩11,900)**. `monthly-33` INACTIVE |
-| 모델/출시 P0 | Terra count/schema/요율 실 API 미검증, ASR 실제 parser·공급자 사용량 미검증, `practice_analysis` Account 503 fail-closed, 비용 owner/프로젝트 cap·단일 키/RBAC·legacy 이관·Play checkout 전 gate·product mode 미명시 live 위험 |
-| 운영 수치 | 이전 Account 5·Firebase MAU 6·5회권 grant1·미사용 유료5 서로 별개. 실제 승인자/Play 정산 UNKNOWN. 조직 월 $15 enforced 관측은 500명 공급 보증 아님 |
-| 보존 경계 | CAPACITY12~15 admission·PENDING·고객/비용 선예약·generation mock count·RTDN/refund/deletion/maintenance·retained recovery 보호, 기능 기본 OFF·PUBLIC live 차단 유지 |
-| 제출 계약 | Codex CAPACITY-16 source/안전한 fixture·시험/RESULT·VALIDATION·CURRENT를 **REVIEW로 push 후 중단**. 다음 READY는 한 건뿐; ChatGPT만 PASS/REWORK 및 차기 TASK |
-| 운영/출시 | **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false**. signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD. 실 AI·실결제·Play/Render/Firebase/운영 DB/키·Android 빌드/기기 작업 금지 |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-16 / REVIEW — PARTIAL, 실제 AAC 컨테이너 후보·합성 HTTP 검증** |
+| 지시서 | [CAPACITY-16](tasks/RELEASE-004-PUBLIC-CAPACITY-16.md) |
+| 결과·검증 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-16-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-16-VALIDATION.json) |
+| 구현 SHA | `49e2b85e3406a9df75e689c238d5cdaee429c1c7` |
+| 기준·동기화 | `a5ed46af2d22ead1a6215b571fe89f5a39239f3a`, clean/ff-only. `codex/isolated-learning-transfer` |
+| 모델 | 권장 GPT-6 Astra / High; 실제 세션 GPT-6 Astra, 실제 추론 강도 독립 계측 없음 |
+| 기술적 진전 | 제한 nested BMFF/AAC-LC parser, stts/stsz/stsc/stco/co64·mdat 교차검사, SHA binding 및 180초 비용 예약. 실제 컨테이너 evidence와 mock 분리; test-only 유지 |
+| 실제 입력 | 신규 비개인 250ms 합성 AAC 3,176 bytes. SHA `d386b1035e258ef55015ad2577f08799ee3e14a04386059bdd78ed631bc22c61`. 기존 도구 독립 demux/PCM decode exit0; 청취/실 OpenAI 0 |
+| 시간·패딩 | source250ms / stts271.333ms / PCM277.333ms 구분. LC 전체 프레임도 180초 이내 검사. strict timer의 정상 녹음 거부 가능성 보존·정책 완화 없음 |
+| 최종 검증 | **17 suites / 469 PASS, 0 FAIL·제외**. TS/workspace/diff exit0. 초기 타입·시험 정책 오류 보존 |
+| 최우선 잔여 P0 | **컨테이너 검사 ≠ AAC payload decoding/공급자 청구 보증**. 실제 기기 형식·timer/priming·provider 사용량/요율 미검증, 운영 연결 금지 |
+| 기타 잔여 P0 | 동기 parser CPU 선점 미입증; 기존 Terra 실 계수·cost owner/project cap·단일키/RBAC·legacy/live 기본값·Play 판매 gate 미검증 |
+| 상품·보존 경계 | 무료 월3 + 비구독 5/15/30회권, monthly-33 INACTIVE 유지. admission/PENDING/권리·환불·삭제·유지보수·retained recovery 및 PUBLIC live 차단 보존 |
+| ChatGPT 검토 | **대기**. Codex 자체 PASS 처리 없음 |
+| 출시/금지 | **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false**, signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD. 운영/실 AI·결제·Play/Render·기기·빌드 없음 |
+| 종료 | REVIEW 일반 push 및 원격 SHA 확인 후 중단. 다음 TASK 자동 시작·main 병합 없음 |
+
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-15 / PASS (합성 ASR 후보 한정)
 

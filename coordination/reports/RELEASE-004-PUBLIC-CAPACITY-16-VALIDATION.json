@@ -1,0 +1,496 @@
+{
+  "task": "RELEASE-004-PUBLIC-CAPACITY-16",
+  "dateKst": "2026-11-10",
+  "status": "REVIEW",
+  "result": "PARTIAL",
+  "scope": "TEST_ONLY_REAL_CONTAINER_WITH_SYNTHETIC_IDENTITY_AND_PROVIDER",
+  "baseSha": "a5ed46af2d22ead1a6215b571fe89f5a39239f3a",
+  "implementationSha": "49e2b85e3406a9df75e689c238d5cdaee429c1c7",
+  "finalTests": {
+    "suites": 17,
+    "passed": 469,
+    "failed": 0,
+    "skipped": 0
+  },
+  "runs": [
+    {
+      "artifact": "artifacts/capacity16-final-asr-r4.json",
+      "finalSelection": false,
+      "sha256": "63d49a0b133a0e9a5efc74d60a4382496baa7813e0d76960102eca10a9e8c9bb",
+      "bytes": 48455,
+      "success": true,
+      "passed": 158,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/m4aContainer.test.ts",
+          "status": "passed",
+          "passed": 57,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/security/publicCostBoundary.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountCostAuthority.test.ts",
+          "status": "passed",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountAsrEvidence.test.ts",
+          "status": "passed",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountInputTokenCounter.test.ts",
+          "status": "passed",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-final-asr-r5.json",
+      "finalSelection": true,
+      "sha256": "ad0c03049cc4760b066b31edadbcf21cd09bf157f5f92b60e2a28ef0de82ae2c",
+      "bytes": 48848,
+      "success": true,
+      "passed": 159,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/m4aContainer.test.ts",
+          "status": "passed",
+          "passed": 58,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/security/publicCostBoundary.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountCostAuthority.test.ts",
+          "status": "passed",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountAsrEvidence.test.ts",
+          "status": "passed",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountInputTokenCounter.test.ts",
+          "status": "passed",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-final-asr.json",
+      "finalSelection": false,
+      "sha256": "2791802bcb08f881c387c5fc5be69a5eda87ff31e79c5ef2bf34433235134a5e",
+      "bytes": 47161,
+      "success": true,
+      "passed": 154,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/m4aContainer.test.ts",
+          "status": "passed",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountAsrEvidence.test.ts",
+          "status": "passed",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/security/publicCostBoundary.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountCostAuthority.test.ts",
+          "status": "passed",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountInputTokenCounter.test.ts",
+          "status": "passed",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-final-gateway-r4.json",
+      "finalSelection": false,
+      "sha256": "88dc7b994bc30ab0901edac1713891b9dc7b940ecbb0ed2a77aab93bc1af5b0f",
+      "bytes": 35189,
+      "success": true,
+      "passed": 103,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "passed",
+          "passed": 103,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-final-gateway-r5.json",
+      "finalSelection": true,
+      "sha256": "f5335e0ee8d83f6afcfc276f4fb345fb49694c5c42070a980fd0ec2a13b1a334",
+      "bytes": 35141,
+      "success": true,
+      "passed": 103,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "passed",
+          "passed": 103,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-final-gateway.json",
+      "finalSelection": false,
+      "sha256": "39ff23e01d1dea89b7fefc5b2a588ce5b502f8f781f4d28f0791a13e8d1a85ff",
+      "bytes": 36690,
+      "success": false,
+      "passed": 102,
+      "failed": 1,
+      "skipped": 0,
+      "failedSuites": 1,
+      "suites": [
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "failed",
+          "passed": 102,
+          "failed": 1,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-final-ledger.json",
+      "finalSelection": true,
+      "sha256": "3474270aa05195b5482a0aeac5ae68b4cbb3b8402cf80d1cc22d5b20862693a4",
+      "bytes": 42074,
+      "success": true,
+      "passed": 116,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/accountAdmission.test.ts",
+          "status": "passed",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/commerce/creditPackRecovery.test.ts",
+          "status": "passed",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountDeletionInventories.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountAiSettlements.test.ts",
+          "status": "passed",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/commerce/creditPacks.test.ts",
+          "status": "passed",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-final-server.json",
+      "finalSelection": true,
+      "sha256": "4923fe0f1c73319d165f5b9d66359ab5ff8aa8f755704e2ff43c68fe20823cdf",
+      "bytes": 43102,
+      "success": true,
+      "passed": 91,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/server/betaGateway.test.ts",
+          "status": "passed",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/server/creditPackVerificationServer.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/server/accountVerificationRuntime.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/security/secretBoundary.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/server/responsesDataMinimization.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/server/maintenanceQuiescence.test.ts",
+          "status": "passed",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-gateway-initial.json",
+      "finalSelection": false,
+      "sha256": "f56aad1461478bdf81c2b777ce551827a6052c257a026bee1fbbfe843035cdb4",
+      "bytes": 5188,
+      "success": false,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 1,
+      "suites": [
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "failed",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-gateway-r2.json",
+      "finalSelection": false,
+      "sha256": "b53aebbca9e55281f769f996d20e47af9da70f9e3f66709c60abcaacdf834689",
+      "bytes": 38276,
+      "success": false,
+      "passed": 101,
+      "failed": 2,
+      "skipped": 0,
+      "failedSuites": 1,
+      "suites": [
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "failed",
+          "passed": 101,
+          "failed": 2,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-initial-parser.json",
+      "finalSelection": false,
+      "sha256": "3b7ef8ad0bbda9b1da4d5db9fc230a535d003b591a608ba21c24deb37094527a",
+      "bytes": 4823,
+      "success": false,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 1,
+      "suites": [
+        {
+          "path": "tests/accounts/m4aContainer.test.ts",
+          "status": "failed",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-parser-r2.json",
+      "finalSelection": false,
+      "sha256": "eea736e80000ef2ce69b8ce58ef3e7b6a32fe818cd03a607c26125daa3de9e37",
+      "bytes": 1505,
+      "success": false,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 1,
+      "suites": [
+        {
+          "path": "tests/accounts/m4aContainer.test.ts",
+          "status": "failed",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "artifact": "artifacts/capacity16-parser-r3.json",
+      "finalSelection": false,
+      "sha256": "ba93f8e4c91e23269b90a2c784c8cfacae3d9beb44e86aaae1d6ed7051b67335",
+      "bytes": 15437,
+      "success": true,
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/m4aContainer.test.ts",
+          "status": "passed",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  ],
+  "typescript": {
+    "initialExit": 1,
+    "initialReason": "test helper Buffer generic inference",
+    "finalExit": 0
+  },
+  "workspace": {
+    "exit": 0,
+    "version": "1.1.9",
+    "versionCode": 88,
+    "release82Ancestor": true
+  },
+  "diffCheckExit": 0,
+  "fixture": {
+    "path": "tests/fixtures/capacity16/tone-250ms.m4a",
+    "bytes": 3176,
+    "sha256": "d386b1035e258ef55015ad2577f08799ee3e14a04386059bdd78ed631bc22c61"
+  },
+  "evidenceLevels": {
+    "mock": "EXISTING_391_REGRESSIONS_PRESERVED",
+    "realContainer": "BOUNDED_AAC_LC_CANDIDATE_TESTED",
+    "independentDecoding": "ONE_SYNTHETIC_FIXTURE_FFMPEG_EXIT_0_NOT_PLAYBACK",
+    "actualOpenAiCalls": 0
+  },
+  "provenance": {
+    "newPackageInstallations": 0,
+    "newBinaryDownloads": 0,
+    "existingTool": "WinGet Gyan FFmpeg/ffprobe 8.1.1",
+    "executableHashes": "OBSERVED_LOCAL_NOT_INDEPENDENT_DISTRIBUTOR_VERIFIED"
+  },
+  "durations": {
+    "sourceMs": 250,
+    "sampleTimelineTicks": 13024,
+    "timescale": 48000,
+    "decodedPcmSamples": 13312,
+    "clientToleranceChanged": false,
+    "perRequestReserveSeconds": 180,
+    "finalFrameCapChecked": true,
+    "providerUsageToleranceApproved": false
+  },
+  "limits": {
+    "maxBytes": 16777216,
+    "maxBoxes": 512,
+    "maxTableEntries": 65536,
+    "maxFreeBoxBytes": 16384,
+    "maxUdtaBytes": 4096,
+    "profile": "one self-contained nonfragmented AAC-LC mono/stereo v0; unknown shapes rejected"
+  },
+  "limitations": [
+    "AAC_PAYLOAD_SYNTAX_NOT_VALIDATED",
+    "REAL_DEVICE_CONTAINER_COMPATIBILITY_NOT_PROVEN",
+    "STRICT_TIMER_PRIMING_FALSE_REJECTION",
+    "PROVIDER_USAGE_ROUNDING_AND_PRICE_NOT_PROVEN",
+    "SYNCHRONOUS_CPU_PREEMPTION_NOT_PROVEN"
+  ],
+  "protection": {
+    "productionNoGo": true,
+    "publicCostClosure": false,
+    "aabReady": false,
+    "aabSigningUsed": 0,
+    "releaseGraphUsed": 0,
+    "task026": "HOLD",
+    "task028": "HOLD",
+    "trackB": "HOLD",
+    "productionMutations": 0,
+    "userMediaAccess": 0,
+    "deletions": 0
+  },
+  "storage": {
+    "rawArtifacts": 13,
+    "rawArtifactLogicalBytes": 401889,
+    "rawRetention": "ignored local artifacts; no deletion"
+  }
+}
