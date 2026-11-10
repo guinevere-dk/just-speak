@@ -1,4 +1,6 @@
 import {createHash} from 'crypto';
+import {inspectM4aContainer} from './m4aContainer';
+import type {M4aContainerInspection} from './m4aContainer';
 import {PRODUCT_AI_MODELS} from '../../config/aiModels';
 import {GatewayError} from '../../ai/contracts/gatewayError';
 import type {TranscriptionRequest} from '../../ai/contracts';
@@ -16,7 +18,7 @@ export type AccountAsrInput = TranscriptionRequest & {
 };
 
 // An injected parser must account for the whole container, including every track
-// and data reference. This interface has no approved runtime implementation.
+// and data reference. Mock evidence is never relabeled as real AAC.
 export type MockM4aInspection = {
   evidence: 'MOCK_M4A_INSPECTION';
   selfContained: boolean;
@@ -33,6 +35,19 @@ export type MockM4aParser = {
   inspect(bytes: Buffer, signal: AbortSignal): Promise<MockM4aInspection>;
   timeoutMs?: number;
 };
+export type ContainerM4aParser = {
+  kind: 'M4A_CONTAINER';
+  inspect(bytes: Buffer, signal: AbortSignal): Promise<M4aContainerInspection>;
+  timeoutMs?: number;
+};
+export type AccountM4aParser = MockM4aParser | ContainerM4aParser;
+export const containerM4aParser: ContainerM4aParser = {
+  kind: 'M4A_CONTAINER',
+  inspect: async (bytes, signal) => inspectM4aContainer(bytes, signal),
+};
+function isContainer(parser: AccountM4aParser): parser is ContainerM4aParser {
+  return 'kind' in parser && parser.kind === 'M4A_CONTAINER';
+}
 export type MockAsrMeasurement = Readonly<{
   evidence: 'MOCK_ASR_TIMELINE';
   complete: true;
@@ -44,6 +59,19 @@ export type MockAsrMeasurement = Readonly<{
   bytes: number;
   reportedMs: number;
 }>;
+
+export type ContainerAsrMeasurement = Omit<MockAsrMeasurement, 'evidence'> & {readonly evidence: 'M4A_CONTAINER_TIMELINE'};
+export type AccountAsrMeasurement = MockAsrMeasurement | ContainerAsrMeasurement;
+
+function containerSeconds(inspection: M4aContainerInspection, reportedMs: number) {
+  if (inspection.evidence !== 'M4A_CONTAINER_TIMELINE' || !positiveInteger(inspection.ticks)
+    || !positiveInteger(inspection.timescale) || inspection.ticks > 180 * inspection.timescale
+    || inspection.seconds !== inspection.ticks / inspection.timescale) invalidMedia();
+  // Keep strict policy: an encoder priming discrepancy is reported, not silently forgiven.
+  if (!positiveInteger(reportedMs) || BigInt(inspection.ticks) * 1000n > BigInt(reportedMs) * BigInt(inspection.timescale))
+    throw new GatewayError('INVALID_REQUEST');
+  return inspection.seconds;
+}
 
 function invalidMedia(): never {
   throw new GatewayError('UNSUPPORTED_MEDIA');
@@ -113,7 +141,7 @@ function validatedSeconds(inspection: MockM4aInspection, media: ReturnType<typeo
 
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
-export function assertAccountAsrBinding(input: AccountAsrInput, measured: MockAsrMeasurement) {
+export function assertAccountAsrBinding(input: AccountAsrInput, measured: AccountAsrMeasurement) {
   if (!Buffer.isBuffer(input.audioBuffer) || input.audioBuffer.length !== measured.bytes
     || input.audioAsset?.file_size_bytes !== measured.bytes || input.audioAsset.duration_ms !== measured.reportedMs
     || input.audioAsset.uri !== '' || input.audioAsset.mime_type !== 'audio/m4a'
@@ -121,11 +149,11 @@ export function assertAccountAsrBinding(input: AccountAsrInput, measured: MockAs
     || sha256(input.audioBuffer) !== measured.sha256) throw new GatewayError('SERVICE_NOT_READY');
 }
 
-export async function measureAccountAsr(input: AccountAsrInput, parser: MockM4aParser | undefined, signal: AbortSignal): Promise<MockAsrMeasurement> {
+export async function measureAccountAsr(input: AccountAsrInput, parser: AccountM4aParser | undefined, signal: AbortSignal): Promise<AccountAsrMeasurement> {
   if (process.env.NODE_ENV !== 'test' || typeof parser?.inspect !== 'function') throw new GatewayError('SERVICE_NOT_READY');
   const timeoutMs = parser.timeoutMs ?? 2000;
   if (!positiveInteger(timeoutMs) || timeoutMs > 5000) throw new GatewayError('SERVICE_NOT_READY');
-  const media = mediaRange(input.audioBuffer);
+  const media = isContainer(parser) ? undefined : mediaRange(input.audioBuffer);
   const digest = sha256(input.audioBuffer);
   const reportedMs = input.audioAsset.duration_ms;
   const copy = Buffer.from(input.audioBuffer);
@@ -137,15 +165,23 @@ export async function measureAccountAsr(input: AccountAsrInput, parser: MockM4aP
       abort = () => reject(new GatewayError('UPSTREAM_TIMEOUT'));
       deadline.signal.addEventListener('abort', abort, {once: true});
     });
-    const inspection = await Promise.race([
+    const timeline = await Promise.race([
       cancelled,
-      trackMaintenanceWork(async () => parser.inspect(copy, deadline.signal)),
+      trackMaintenanceWork(async () => {
+        if (isContainer(parser)) {
+          const inspection = await parser.inspect(copy, deadline.signal);
+          return {evidence: 'M4A_CONTAINER_TIMELINE' as const, seconds: containerSeconds(inspection, reportedMs)};
+        }
+        if (!media) invalidMedia();
+        const inspection = await parser.inspect(copy, deadline.signal);
+        return {evidence: 'MOCK_ASR_TIMELINE' as const, seconds: validatedSeconds(inspection, media, reportedMs)};
+      }),
     ]);
     if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
     if (sha256(copy) !== digest) throw new GatewayError('SERVICE_NOT_READY');
-    const measured: MockAsrMeasurement = Object.freeze({
-      evidence: 'MOCK_ASR_TIMELINE', complete: true, model: MODEL, inputTokens: 0, outputTokens: 0,
-      audioSeconds: validatedSeconds(inspection, media, reportedMs),
+    const measured: AccountAsrMeasurement = Object.freeze({
+      evidence: timeline.evidence, complete: true, model: MODEL, inputTokens: 0, outputTokens: 0,
+      audioSeconds: timeline.seconds,
       sha256: digest, bytes: copy.length, reportedMs,
     });
     assertAccountAsrBinding(input, measured);
@@ -170,7 +206,7 @@ export type MockAsrUsageStatistic = {evidence: 'MOCK_ASR_USAGE'; model: typeof M
   {status: 'MATCHED'; seconds: number} | {status: 'MISSING' | 'INCONSISTENT'}
 );
 
-export function compareMockAsrUsage(receipt: any, measured: MockAsrMeasurement): MockAsrUsageStatistic {
+export function compareMockAsrUsage(receipt: any, measured: AccountAsrMeasurement): MockAsrUsageStatistic {
   const evidence = {evidence: 'MOCK_ASR_USAGE', model: MODEL} as const;
   if (receipt === undefined) return {...evidence, status: 'MISSING'};
   if (receipt?.evidence !== evidence.evidence || receipt.model !== measured.model) return {...evidence, status: 'INCONSISTENT'};

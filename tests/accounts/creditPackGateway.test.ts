@@ -1,5 +1,6 @@
+import {realM4a} from '../helpers/realM4a';
 import {generationEnvelope,OpenAiInputTokenCounter,INPUT_TOKEN_ENDPOINT} from '../../src/server/accounts/accountInputTokenCounter';
-import {MOCK_ASR_USAGE} from '../../src/server/accounts/accountAsrEvidence';
+import {containerM4aParser,MOCK_ASR_USAGE} from '../../src/server/accounts/accountAsrEvidence';
 import {inspectMockM4a,mockM4a} from '../helpers/mockM4a';
 import {AccountCostGate,SqliteAccountCostAuthority,CostPolicy} from '../../src/server/accounts/accountCostAuthority';
 import {PRODUCT_AI_MODELS} from '../../src/config/aiModels';
@@ -281,7 +282,7 @@ async function enableCost(resume=true,policy=costPolicy()){
 function countResponse(raw='{"object":"response.input_tokens","input_tokens":1}',status=200){
   const r=new Response(raw,{status});Object.defineProperty(r,'url',{value:INPUT_TOKEN_ENDPOINT});return r;
 }
-function transcribe(job: string, bytes = mockM4a(), reportedMs = 1000, mime = 'audio/m4a', signal?: AbortSignal) {
+function transcribe(job: string, bytes: Buffer = mockM4a(), reportedMs = 1000, mime = 'audio/m4a', signal?: AbortSignal) {
   const form = new FormData();
   form.append('requestId', 'mock-asr');
   form.append('submissionId', job);
@@ -689,4 +690,100 @@ test('maintenance drain prevents both cost and customer writes before a fake pro
   expect((await generate('maintenance-cost')).status).toBe(503);
   expect(cost!.authority.snapshot()).toEqual(before);expect(upstream).not.toHaveBeenCalled();
   expect(credits.isEnrolled(issued.principal.account.identity.accountId)).toBe(false);quiescence.resume(lease);
+});
+
+const actualContainerBytes = realM4a;
+const actualContainerParser = () => containerM4aParser;
+function deferActualContainer() {
+  let entered!:()=>void, release!:()=>void;
+  const started=new Promise<void>(done=>{entered=done;});
+  const parser=actualContainerParser();
+  const inspect=jest.fn(async(bytes:Buffer,signal:AbortSignal)=>{
+    entered();await new Promise<void>(done=>{release=done;});return parser.inspect(bytes,signal);
+  });
+  cost!.asrParser={kind:'M4A_CONTAINER',inspect};
+  return {started,inspect,release:()=>release()};
+}
+test('real AAC upload binds SHA, reserves 180 before fake dispatch and replays without reparse after restart',async()=>{
+  await enableCost();
+  const parser=actualContainerParser(),inspect=jest.fn(parser.inspect);cost!.asrParser={...parser,inspect};
+  const bytes=actualContainerBytes();
+  upstream.mockImplementation((_op,input)=>{
+    expect(input.audioBuffer).toEqual(bytes);expect(input.audioBuffer).not.toBe(inspect.mock.calls[0][0]);
+    expect(cost!.authority.snapshot()).toMatchObject({daily:180,pending:1});
+    expect(credits.status(issued.principal)).toMatchObject({freeRemaining:3,reserved:1});
+    return {...transcript,[MOCK_ASR_USAGE]:{evidence:'MOCK_ASR_USAGE',model:'gpt-transcribe',usage:{type:'duration',seconds:13024/48000}}};
+  });
+  expect((await transcribe('actual-container-replay',bytes,272)).status).toBe(200);
+  expect(usageStats()).toEqual([{event:'account_mock_asr_usage',evidence:'MOCK_ASR_USAGE',model:'gpt-transcribe',status:'MATCHED',seconds:13024/48000}]);
+  await stop();cost!.authority.close();
+  cost!.authority=new SqliteAccountCostAuthority(join(root,'cost.sqlite'),root,costPolicy(),()=>false,()=>now);
+  await start();
+  expect((await transcribe('actual-container-replay',bytes,272)).status).toBe(200);
+  expect(inspect).toHaveBeenCalledTimes(1);expect(upstream).toHaveBeenCalledTimes(1);
+  expect(cost!.authority.snapshot()).toMatchObject({held:true,daily:180});
+});
+test.each(['malformed','timer','pending','per-request','daily','monthly'])('real container %s blocks fake ASR before cost mutation',async scenario=>{
+  const policy={...costPolicy(),validUntilMs:now+3*86400000,...(scenario==='per-request'?{perRequestMicros:179}:{}),
+    ...(scenario==='daily'?{dailyMicros:180,monthlyMicros:360,perRequestMicros:180}:{}),...(scenario==='monthly'?{monthlyMicros:180,dailyMicros:180,perRequestMicros:180}:{})};
+  await enableCost(true,policy);cost!.asrParser=actualContainerParser();
+  if(scenario==='pending'){
+    const p=admission!.store.read();admission!.store.patch({limit:0,expectedRevision:p.revision,generation:p.generation,
+      changeId:'pending-real-m4a',approvalId:'reviewed-fixture',resume:false},issued.principal.account.identity.accountId);
+  }
+  if(['daily','monthly'].includes(scenario)){
+    upstream.mockResolvedValue(transcript);
+    expect((await transcribe('actual-first-budget',actualContainerBytes(),272)).status).toBe(200);
+    if(scenario==='monthly')now+=86400000;
+    await login(); // Renew synthetic session; preserve the budget DB and month.
+  }
+  const bytes=actualContainerBytes();if(scenario==='malformed')bytes.writeUInt32BE(1,0);
+  expect((await transcribe('actual-reject',bytes,scenario==='timer'?250:272)).status).toBeGreaterThanOrEqual(400);
+  expect(upstream).toHaveBeenCalledTimes(['daily','monthly'].includes(scenario)?1:0);
+  expect(cost!.authority.snapshot()).toMatchObject({daily:scenario==='daily'?180:0,pending:0});
+});
+test.each(['logout','deletion','participation','expiry','refund','maintenance','timeout','disconnect','duplicate','mutated'])(
+  'actual container delayed parse preserves %s gate',async scenario=>{
+    const owner={};
+    if(scenario==='maintenance'){await stop();quiescence=new LocalMaintenanceQuiescence();
+      quiescence.bindWriterSurfaces(owner,['http-request']);
+      quiescence.attestSyntheticCoverage({bindingOwner:owner,surfaces:['http-request'],capability:createSyntheticLocalCoverageForTests(),unknownWriters:[]});}
+    if(scenario==='refund'){expect((await purchase()).status).toBe(200);
+      for(let i=0;i<3;i++)expect((await generate('free-before-real-'+i)).status).toBe(200);upstream.mockClear();}
+    await enableCost();const wait=deferActualContainer(),controller=new AbortController(),bytes=actualContainerBytes();
+    if(scenario==='timeout')cost!.asrParser!.timeoutMs=40;
+    upstream.mockResolvedValue(transcript);
+    const pending=transcribe('actual-await',bytes,272,'audio/m4a',controller.signal).then(r=>r.status,()=>0);
+    await wait.started;
+    let drain:ReturnType<LocalMaintenanceQuiescence['drain']>|undefined;
+    try{
+      if(scenario==='logout')service.logout(headers.Authorization,issued.requestId);
+      if(scenario==='deletion')accounts.revokeAccount(issued.principal.account.identity.accountId);
+      if(scenario==='participation')participation.deleteAccount(issued.principal.account.identity.accountId);
+      if(scenario==='expiry')now=issued.principal.account.session.expiresAtMs+1;
+      if(scenario==='refund')credits.revokePurchase(purchaseReference('synthetic-paid-credit-token'));
+      if(scenario==='maintenance')drain=quiescence!.drain({owner,timeoutMs:3000});
+      if(scenario==='duplicate')expect((await transcribe('actual-await',bytes,272)).status).toBe(409);
+      if(scenario==='mutated')wait.inspect.mock.calls[0][0][50]^=1;
+      if(['timeout','disconnect'].includes(scenario)){
+        const signal=wait.inspect.mock.calls[0][1];const aborted=signal.aborted?Promise.resolve():new Promise<void>(done=>signal.addEventListener('abort',()=>done(),{once:true}));
+        if(scenario==='disconnect')controller.abort();await aborted;
+      }
+    }finally{wait.release();}
+    const status=await pending;await new Promise<void>(done=>setImmediate(done));
+    if(scenario==='duplicate'){expect(status).toBe(200);expect(upstream).toHaveBeenCalledTimes(1);expect(cost!.authority.snapshot().daily).toBe(180);}
+    else{expect(status===0||status>=400).toBe(true);expect(upstream).not.toHaveBeenCalled();
+      if(scenario==='expiry')now=Date.UTC(2026,9,17,9);
+      expect(cost!.authority.snapshot()).toMatchObject({daily:0,pending:0});}
+    if(drain)quiescence!.resume(await drain);
+});
+test.each(['missing','mismatched','uncertain'])('real container with mock usage %s preserves reservation and HOLD semantics',async scenario=>{
+  await enableCost();cost!.asrParser=actualContainerParser();
+  if(scenario==='uncertain')upstream.mockRejectedValueOnce(new GatewayError('UPSTREAM_TIMEOUT'));
+  else upstream.mockResolvedValueOnce(scenario==='missing'?transcript:{...transcript,
+    [MOCK_ASR_USAGE]:{evidence:'MOCK_ASR_USAGE',model:'gpt-transcribe',usage:{type:'duration',seconds:0.272}}});
+  const response=await transcribe('actual-usage',actualContainerBytes(),272);
+  expect(response.status).toBe(scenario==='uncertain'?504:200);
+  expect(cost!.authority.snapshot()).toMatchObject({daily:180,held:scenario!=='missing'});
+  expect(upstream).toHaveBeenCalledTimes(1);
 });

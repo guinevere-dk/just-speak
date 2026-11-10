@@ -1,0 +1,122 @@
+import {createHash} from 'crypto';
+import {inspectM4aContainer} from '../../src/server/accounts/m4aContainer';
+import {measureAccountAsr,containerM4aParser,assertAccountAsrBinding} from '../../src/server/accounts/accountAsrEvidence';
+import type {AccountAsrInput} from '../../src/server/accounts/accountAsrEvidence';
+import {realM4a,box,locate,rewrite,u32s,timelineM4a} from '../helpers/realM4a';
+const signal=new AbortController().signal;
+function input(bytes=realM4a(),duration_ms=272): AccountAsrInput {
+  return {audioBuffer:bytes,filename:'recording.m4a',model:'gpt-transcribe',requestId:'synthetic-real-container',
+    audioAsset:{uri:'',duration_ms,file_size_bytes:bytes.length,mime_type:'audio/m4a'}};
+}
+const inspect=(b=realM4a())=>inspectM4aContainer(b,signal);
+test('independently decoded fixture SHA and VBR sample timeline match ffprobe receipt',()=>{
+  const bytes=realM4a();
+  expect(bytes.length).toBe(3176);
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe('d386b1035e258ef55015ad2577f08799ee3e14a04386059bdd78ed631bc22c61');
+  expect(inspect(bytes)).toEqual({evidence:'M4A_CONTAINER_TIMELINE',seconds:13024/48000,ticks:13024,timescale:48000,sampleCount:13,mediaBytes:2353});
+});
+test('real container measurement is explicitly distinct from mock and binds identical original bytes',async()=>{
+  const request=input(),m=await measureAccountAsr(request,containerM4aParser,signal);
+  expect(m.evidence).toBe('M4A_CONTAINER_TIMELINE');expect(m.audioSeconds).toBe(13024/48000);
+  assertAccountAsrBinding(request,m);request.audioBuffer[50]^=1;
+  expect(()=>assertAccountAsrBinding(request,m)).toThrow();
+});
+test.each([250,271,0,NaN])('strict app timer %s rejects real encoder priming/underreport, without policy relaxation',async ms=>{
+  await expect(measureAccountAsr(input(realM4a(),ms),containerM4aParser,signal)).rejects.toMatchObject({code:'INVALID_REQUEST'});
+});
+test.each([272,273,1000])('integer timer %s covers the full sample timeline',async ms=>{
+  expect((await measureAccountAsr(input(realM4a(),ms),containerM4aParser,signal)).audioSeconds).toBe(13024/48000);
+});
+test.each([179999,180000])('structural 32kHz LC boundary accepts %i ms (table mutation, not decoded long corpus)',ms=>{
+  expect(inspect(timelineM4a(ms,32000)).seconds).toBe(ms/1000);
+});
+test.each([180001,200000])('timeline %i ms cannot bypass cap with false timer',async ms=>{
+  await expect(measureAccountAsr(input(timelineM4a(ms),1),containerM4aParser,signal)).rejects.toMatchObject({code:'UNSUPPORTED_MEDIA'});
+});
+type Mutation=[string,(b:Buffer)=>Buffer];
+const mutations: Mutation[]=[
+  ['stts sample count',b=>{b.writeUInt32BE(11,locate(b,'stts')+8);return b;}],
+  ['stts fake short delta',b=>{b.writeUInt32BE(1,locate(b,'stts')+12);return b;}],
+  ['stts overflow',b=>{b.writeUInt32BE(0xffffffff,locate(b,'stts')+8);return b;}],
+  ['mdhd false header',b=>{b.writeUInt32BE(1,locate(b,'mdhd')+16);return b;}],
+  ['timescale lie',b=>{b.writeUInt32BE(96000,locate(b,'mdhd')+12);return b;}],
+  ['stsz count mismatch',b=>{b.writeUInt32BE(12,locate(b,'stsz')+8);return b;}],
+  ['zero sample size',b=>{b.writeUInt32BE(0,locate(b,'stsz')+12);return b;}],
+  ['sample extends past mdat',b=>{b.writeUInt32BE(0xffffffff,locate(b,'stsz')+12);return b;}],
+  ['stsc count mismatch',b=>{b.writeUInt32BE(12,locate(b,'stsc')+12);return b;}],
+  ['stsc wrong first chunk',b=>{b.writeUInt32BE(2,locate(b,'stsc')+8);return b;}],
+  ['stsc wrong description',b=>{b.writeUInt32BE(2,locate(b,'stsc')+16);return b;}],
+  ['outside mdat',b=>{b.writeUInt32BE(0xffffffff,locate(b,'stco')+8);return b;}],
+  ['hidden audio track',b=>rewrite(b,'moov',p=>{const k=locate(p,'trak')-8;return Buffer.concat([p,p.subarray(k,k+p.readUInt32BE(k))]);})],
+  ['video handler',b=>{b.write('vide',locate(b,'hdlr')+8);return b;}],
+  ['external reference',b=>{b.writeUInt32BE(0,locate(b,'url '));return b;}],
+  ['external URL bytes',b=>rewrite(b,'dref',p=>Buffer.concat([p,Buffer.from('https://invalid.example')]))],
+  ['edit list',b=>rewrite(b,'trak',p=>Buffer.concat([p,box('edts',box('elst',u32s(0,0)))]))],
+  ['fragmented moof',b=>Buffer.concat([b,box('moof')])],
+  ['encrypted sample',b=>{b.write('enca',locate(b,'mp4a')-4);return b;}],
+  ['unsupported AAC object',b=>{const p=b.indexOf(Buffer.from('118856e500','hex'));b[p]=0x29;return b;}],
+  ['SBR extension',b=>{const p=b.indexOf(Buffer.from('118856e500','hex'));b[p+4]=0x80;return b;}],
+  ['zero box',b=>{b.writeUInt32BE(0,0);return b;}],
+  ['extended box',b=>{b.writeUInt32BE(1,0);return b;}],
+  ['box overflow',b=>{b.writeUInt32BE(0xffffffff,0);return b;}],
+  ['nested overflow',b=>{b.writeUInt32BE(0xffffffff,locate(b,'stts')-8);return b;}],
+  ['nested extended size',b=>{b.writeUInt32BE(1,locate(b,'stts')-8);return b;}],
+  ['truncated',b=>b.subarray(0,b.length-1)],
+  ['trailing bytes',b=>Buffer.concat([b,Buffer.from([0])])],
+  ['unmapped mdat',b=>rewrite(b,'mdat',p=>Buffer.concat([p,Buffer.from([0])]))],
+  ['roll mapping mismatch',b=>{b.writeUInt32BE(14,locate(b,'sbgp')+12);return b;}],
+  ['unknown metadata',b=>{b.write('covr',locate(b,'©too')-4);return b;}],
+  ['oversize padding',b=>Buffer.concat([b,box('free',Buffer.alloc(16384))])],
+  ['unsafe co64',b=>rewrite(b,'stco',()=>Buffer.concat([u32s(0,1),Buffer.from('ffffffffffffffff','hex')]),'co64')],
+  ['both offset tables',b=>rewrite(b,'stbl',p=>Buffer.concat([p,box('co64',Buffer.concat([u32s(0,1),Buffer.alloc(8)]))]))],
+  ['duplicate overlapping chunks',b=>rewrite(b,'stco',()=>u32s(0,2,44,44))],
+];
+test.each(mutations)('%s fails closed',(_name,change)=>expect(()=>inspect(change(realM4a()))).toThrow());
+test('bounded free padding and known encoder metadata are accepted',()=>{
+  expect(inspect(Buffer.concat([realM4a(),box('free',Buffer.alloc(32))])).seconds).toBe(13024/48000);
+});
+test('safe 64-bit chunk offset works without lossy conversion',()=>{
+  const b=rewrite(realM4a(),'stco',()=>{const v=Buffer.alloc(8);v.writeBigUInt64BE(44n);return Buffer.concat([u32s(0,1),v]);},'co64');
+  expect(inspect(b).sampleCount).toBe(13);
+});
+test('multiple contiguous chunks, bounded stsc transitions account for every VBR sample',()=>{
+  let b=realM4a(),size=b.readUInt32BE(locate(b,'stsz')+12);
+  b=rewrite(b,'stco',()=>u32s(0,2,44,44+size));
+  b=rewrite(b,'stsc',()=>u32s(0,2,1,1,1,2,12,1));expect(inspect(b).sampleCount).toBe(13);
+});
+test('cancelled and production calls never yield evidence',()=>{
+  const controller=new AbortController();controller.abort();
+  expect(()=>inspectM4aContainer(realM4a(),controller.signal)).toThrow();
+  const old=process.env.NODE_ENV;try {process.env.NODE_ENV='production';expect(()=>inspect()).toThrow();}finally{process.env.NODE_ENV=old;}
+});
+test('bounded malformed corpus never emits evidence',()=>{
+  for(let n=0;n<128;n++)expect(()=>inspect(Buffer.alloc(n,0x61))).toThrow();
+});
+
+test.each([179999,180000])('48kHz final-frame padding at %i ms cannot cross 180 seconds',ms=>{
+  expect(()=>inspect(timelineM4a(ms))).toThrow();
+});
+test('48kHz below whole-frame cap passes without trusting declared movie duration',()=>{
+  expect(inspect(timelineM4a(179989)).seconds).toBe(179.989);
+});
+test('container validation does not certify corrupt AAC payload decoding',()=>{
+  const bytes=realM4a(),p=locate(bytes,'mdat');bytes.fill(0,p,p+bytes.readUInt32BE(p-8)-8);
+  expect(inspect(bytes).evidence).toBe('M4A_CONTAINER_TIMELINE');
+});
+
+test('saved independent ffprobe packets and decoded PCM agree with fixture boundaries and disclose padding',()=>{
+  const receipt=require('../fixtures/capacity16/receipt.json');
+  const b=realM4a(),inspection=inspect(b);
+  expect(receipt.fixture.sha256).toBe(createHash('sha256').update(b).digest('hex'));
+  expect(receipt.encodeExit).toBe(0);expect(receipt.probeExit).toBe(0);expect(receipt.decodeExit).toBe(0);
+  expect(receipt.probe.streams).toHaveLength(1);
+  expect(receipt.probe.streams[0]).toMatchObject({codec_name:'aac',profile:'LC',sample_rate:'48000',channels:1,duration_ts:inspection.ticks});
+  let cursor=locate(b,'mdat'),ticks=0;
+  for(const packet of receipt.probe.packets){expect(Number(packet.pos)).toBe(cursor);cursor+=Number(packet.size);ticks+=packet.duration;}
+  expect(cursor).toBe(locate(b,'mdat')-8+b.readUInt32BE(locate(b,'mdat')-8));
+  expect(ticks).toBe(inspection.ticks);expect(receipt.probe.packets).toHaveLength(inspection.sampleCount);
+  const frames=receipt.decodeFrameMd5.split('\n').filter((line:string)=>line.startsWith('0,'));
+  expect(frames).toHaveLength(13);
+  const pcmSamples=frames.reduce((n:number,line:string)=>n+Number(line.split(',')[3]),0);
+  expect(pcmSamples).toBe(13312);expect(pcmSamples).toBeGreaterThan(inspection.ticks);
+});

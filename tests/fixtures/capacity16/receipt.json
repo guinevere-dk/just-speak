@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "evidence": "LOCAL_SYNTHETIC_FIXTURE_DECODE",
+  "toolVersion": "8.1.1-full_build-www.gyan.dev",
+  "tools": [
+    {
+      "name": "ffmpeg.exe",
+      "sha256": "09948d4cdd0650da6ff5a87577469f2a218dc2615ae379f8f734d24c49de0f73"
+    },
+    {
+      "name": "ffprobe.exe",
+      "sha256": "a6618e99bb58869ded3c6f37b53aa1a8d701c3591dbb7b5b317d47369c112be2"
+    }
+  ],
+  "fixture": {
+    "path": "tests/fixtures/capacity16/tone-250ms.m4a",
+    "bytes": 3176,
+    "sha256": "d386b1035e258ef55015ad2577f08799ee3e14a04386059bdd78ed631bc22c61"
+  },
+  "encoder": "FFmpeg native AAC",
+  "source": "mathematical 440Hz sine; no recording or third-party media",
+  "encodeExit": 0,
+  "probeExit": 0,
+  "probe": {
+    "packets": [
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 0,
+        "pts_time": "0.000000",
+        "dts": 0,
+        "dts_time": "0.000000",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "192",
+        "pos": "44",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 1024,
+        "pts_time": "0.021333",
+        "dts": 1024,
+        "dts_time": "0.021333",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "235",
+        "pos": "236",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 2048,
+        "pts_time": "0.042667",
+        "dts": 2048,
+        "dts_time": "0.042667",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "158",
+        "pos": "471",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 3072,
+        "pts_time": "0.064000",
+        "dts": 3072,
+        "dts_time": "0.064000",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "160",
+        "pos": "629",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 4096,
+        "pts_time": "0.085333",
+        "dts": 4096,
+        "dts_time": "0.085333",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "163",
+        "pos": "789",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 5120,
+        "pts_time": "0.106667",
+        "dts": 5120,
+        "dts_time": "0.106667",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "198",
+        "pos": "952",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 6144,
+        "pts_time": "0.128000",
+        "dts": 6144,
+        "dts_time": "0.128000",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "212",
+        "pos": "1150",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 7168,
+        "pts_time": "0.149333",
+        "dts": 7168,
+        "dts_time": "0.149333",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "197",
+        "pos": "1362",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 8192,
+        "pts_time": "0.170667",
+        "dts": 8192,
+        "dts_time": "0.170667",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "184",
+        "pos": "1559",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 9216,
+        "pts_time": "0.192000",
+        "dts": 9216,
+        "dts_time": "0.192000",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "150",
+        "pos": "1743",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 10240,
+        "pts_time": "0.213333",
+        "dts": 10240,
+        "dts_time": "0.213333",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "177",
+        "pos": "1893",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 11264,
+        "pts_time": "0.234667",
+        "dts": 11264,
+        "dts_time": "0.234667",
+        "duration": 1024,
+        "duration_time": "0.021333",
+        "size": "133",
+        "pos": "2070",
+        "flags": "K__"
+      },
+      {
+        "codec_type": "audio",
+        "stream_index": 0,
+        "pts": 12288,
+        "pts_time": "0.256000",
+        "dts": 12288,
+        "dts_time": "0.256000",
+        "duration": 736,
+        "duration_time": "0.015333",
+        "size": "194",
+        "pos": "2203",
+        "flags": "K__"
+      }
+    ],
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "aac",
+        "profile": "LC",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 1,
+        "time_base": "1/48000",
+        "duration_ts": 13024,
+        "duration": "0.271333",
+        "nb_frames": "13"
+      }
+    ],
+    "format": {
+      "duration": "0.271333",
+      "size": "3176"
+    }
+  },
+  "decodeExit": 0,
+  "decodeFrameMd5": "#format: frame checksums\n#version: 2\n#hash: MD5\n#software: Lavf62.12.101\n#tb 0: 1/48000\n#media_type 0: audio\n#codec_id 0: pcm_s16le\n#sample_rate 0: 48000\n#channel_layout_name 0: mono\n#stream#, dts,        pts, duration,     size, hash\n0,          0,          0,     1024,     2048, 5a7c3ec759f886be430037d03294d2a7\n0,       1024,       1024,     1024,     2048, 65ee8c93b531bfc11920e1467690a44e\n0,       2048,       2048,     1024,     2048, 9a46f10d18e7a3bc47cd726a4d3cfdd1\n0,       3072,       3072,     1024,     2048, 0ea047b3fb9cef1424099617952dd8dc\n0,       4096,       4096,     1024,     2048, 877cf1e474cf340e1064387d9d862378\n0,       5120,       5120,     1024,     2048, 7c3eb20031b886aee344c6c0278f25da\n0,       6144,       6144,     1024,     2048, 598f5525b0ca12ef196a21c788cc913b\n0,       7168,       7168,     1024,     2048, 0fb3086fd60e95bff88d412626708aad\n0,       8192,       8192,     1024,     2048, bb840c78203497d8339b804dc54f6d4e\n0,       9216,       9216,     1024,     2048, 141bb272e66101c7b3047048a7159836\n0,      10240,      10240,     1024,     2048, 22ca6281f62d8283753bf0fd094aa821\n0,      11264,      11264,     1024,     2048, 9b647f67a43f1ae7157030ac785c36d5\n0,      12288,      12288,     1024,     2048, 86058ac78b63fbc1058dd8bf2c43a891\n",
+  "trust": "Existing WinGet Gyan installation; local executable hashes are observations, not independently verified distributor executable checksums."
+}

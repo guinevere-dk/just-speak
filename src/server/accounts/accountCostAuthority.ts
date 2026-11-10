@@ -6,13 +6,13 @@ import {PRODUCT_AI_MODELS} from '../../config/aiModels';
 import type {BetaOperation} from '../betaStore';
 import type {GenerationBinding,MockTokenMeasurement} from './accountInputTokenCounter';
 import {MAX_ACCOUNT_ASR_SECONDS} from './accountAsrEvidence';
-import type {MockAsrMeasurement,MockM4aParser} from './accountAsrEvidence';
+import type {AccountAsrMeasurement,AccountM4aParser} from './accountAsrEvidence';
 
 export type CostPolicy={dailyMicros:number;monthlyMicros:number;perRequestMicros:number;maxConcurrent:number;
   validFromMs:number;validUntilMs:number;inputTokenMicros:number;outputTokenMicros:number;audioSecondMicros:number};
 /** Trusted synthetic measurements only. This is NOT a decoder/token counter or provider tariff. */
 export type SyntheticMeasurement={evidence:'SYNTHETIC_ONLY';model:string;complete:true;inputTokens:number;outputTokens:number;audioSeconds:number} & Partial<GenerationBinding>;
-export type CostMeasurement=SyntheticMeasurement|MockTokenMeasurement|MockAsrMeasurement;
+export type CostMeasurement=SyntheticMeasurement|MockTokenMeasurement|AccountAsrMeasurement;
 export type CostApproval={generation:string;revision:number;approvalId:string;changeId:string};
 type Control={generation:string;held:number;revision:number;last_ms:number;policy_hash:string};
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -100,7 +100,7 @@ export class SqliteAccountCostAuthority {
     if(process.env.NODE_ENV!=='test'||!measurement||measurement.complete!==true)throw new AccountCostError();
     let amount:number;
     if(operation==='transcription'){
-      if(measurement.evidence!=='MOCK_ASR_TIMELINE'||measurement.model!==PRODUCT_AI_MODELS.transcription
+      if(!['MOCK_ASR_TIMELINE','M4A_CONTAINER_TIMELINE'].includes(measurement.evidence)||measurement.model!==PRODUCT_AI_MODELS.transcription
         ||measurement.inputTokens!==0||measurement.outputTokens!==0||!Number.isFinite(measurement.audioSeconds)
         ||measurement.audioSeconds<=0||measurement.audioSeconds>MAX_ACCOUNT_ASR_SECONDS)throw new AccountCostError();
       amount=MAX_ACCOUNT_ASR_SECONDS*this.policy.audioSecondMicros;
@@ -136,4 +136,4 @@ export class SqliteAccountCostAuthority {
   }
   close(){this.db.close();this.poisoned=true;}
 }
-export type AccountCostGate={authority:SqliteAccountCostAuthority;asrParser?:MockM4aParser;measure(operation:BetaOperation,input:any,signal?:AbortSignal):SyntheticMeasurement|MockTokenMeasurement|undefined|Promise<SyntheticMeasurement|MockTokenMeasurement|undefined>};
+export type AccountCostGate={authority:SqliteAccountCostAuthority;asrParser?:AccountM4aParser;measure(operation:BetaOperation,input:any,signal?:AbortSignal):SyntheticMeasurement|MockTokenMeasurement|undefined|Promise<SyntheticMeasurement|MockTokenMeasurement|undefined>};
