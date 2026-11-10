@@ -1,29 +1,35 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-10 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-15 / REVIEW
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-16 / READY
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-15 / REVIEW — 합성 M4A 증거·180초 비용 선예약·usage 대조 제출**. 2026-11-10 사용자 승인 간소화
-| 지시서 | [CAPACITY-15 — 간소화된 서버 길이·비용 검증](tasks/RELEASE-004-PUBLIC-CAPACITY-15.md). 이전 FFmpeg 전체 디코딩 필수 요구는 대체됨 |
-| 권장 모델·추론 | **GPT-6.1 Sol / High**. 실제 Codex 모델/추론 메타데이터 확인 여부 보고 |
-| 브랜치·진입 | `codex/isolated-learning-transfer`; 최신 원격 HEAD/clean 확인, ChatGPT CAPACITY-14 검토 반영. 08 전체 merge, HEAD 임의 rollback 금지 |
-| 직전 CAPACITY-14 판정 | **ChatGPT PASS / ISOLATED_MOCK_INPUT_TOKEN_CANDIDATE_ONLY**. 구현 `55c4ac4a33baf474d74c429277bffad00d75aa84`, Codex 제출 `518bdd645c22c8c8eac42ae30a745c8222a3a09e`; [ChatGPT 검토](reports/RELEASE-004-PUBLIC-CAPACITY-14-CHATGPT-REVIEW.md) |
-| CAPACITY-14 검증 | Codex 보고 **15 suites / 318 PASS, 0 FAIL/제외**, TS/workspace/diff exit0. GitHub 소스 대조, ChatGPT 독립 실행/CI 0회. [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-14-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-14-VALIDATION.json) |
-| 구현 커밋 | `4948480cf79c318d1f5f636c77cc929ce0949018` |
-| 제출 결과 | **ISOLATED_MOCK_ASR_CANDIDATE_ONLY / PARSER_RUNTIME_NOT_PROVEN**. 16 suites / 391 통과, 실패·제외 0. TypeScript·workspace·diff 검사 통과 |
-| 결과보고서 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-15-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-15-VALIDATION.json) |
-| ChatGPT 검토 | 대기 |
-| 이번 목표 | 화면 녹음 타이머 유지, 서버 수신 M4A sample timeline 등으로 **180초 이하 길이**를 검증하거나 실패 시 거부·HOLD, **허용 최대 180초 비용 선예약**, optional `usage.seconds` 대조, 같은 원본 오디오 SHA로 fake ASR 호출. 풀 FFmpeg decode/PCM 변환은 이번 범위 아님 |
-| 파일 검증 관문 | 기존 byte/MIME/`ftyp` 검사 강화; 신뢰할 수 있는 서버측 길이 파서 불명확/손상/다중 stream/과소신고면 upstream 전 거부·HOLD. mock parser는 운영 증거 아님. FFmpeg/ffprobe 다운로드·설치·실행0 |
-| 비운영 증거 | test-only 가짜 parser·fake ASR·합성 M4A 중심. 실제 OpenAI 사용량·과금 0회. 공급자 응답의 `usage.seconds`는 선택 필드이므로 누락 시 예약 상한 보존 |
-| 모델별 P0 | Terra AnswerGeneration mock count parity만 PASS, 실 API/model/schema/요율 미검증. ASR server parser 신뢰·실 사용량 대조 미검증. `practice_analysis` Account 경로 503 fail-closed 유지 |
-| 최신 상품 계약 | 무료 월 **3회**, 만료 없는 비구독 **5/15/30회권(₩2,900/₩6,900/₩11,900)**. `monthly-33` INACTIVE |
-| 통제 경계 | CAPACITY-12/13/14 admission·PENDING·고객/비용 선예약·RTDN/refund/deletion/maintenance·retained replay 보존. 기능 기본 OFF / PUBLIC live 차단/실권한 검증 유지 |
-| 추가 출시 P0 | 공급자 실 Terra count/ASR 호출·500명 비용 cap·단일 writer/worker, 운영 승인/RBAC/마이그레이션/환불, Play checkout 전 gate, `VERORY_PRODUCT_MODE` 누락 legacy live 경로 |
-| 집계 구분 | 이전 Account5·Firebase MAU6·5회권 grant1/미사용 유료5는 별개, 실제 승인자/Play 정산 UNKNOWN. 조직 월 $15 한도 관측은 500명 공급 보증 아님 |
-| 제출 계약 | Codex CAPACITY-15 간소화 지시 기준 source+synthetic validation·RESULT·VALIDATION·CURRENT를 **REVIEW로 push 후 중단**. ChatGPT만 PASS/REWORK·후속 TASK; 다음 작업 발행 전 검토 대기 |
-| 운영/출시 | **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false**. signed AAB 0/1·release graph 0/1 미소진. TASK-026/028·Track B HOLD. 실제 OpenAI/Play/Render/Firebase/운영 DB/키·Android 빌드/기기 변경 금지 |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-16 / READY — 서버 실제 M4A 파서·비개인 AAC fixture 런타임 검증** |
+| 지시서 | [CAPACITY-16 — 실제 M4A container parser + AAC corpus 검증](tasks/RELEASE-004-PUBLIC-CAPACITY-16.md) |
+| 권장 모델·추론 | **GPT-6 Astra / High**. 실제 모델/추론 실측 여부 결과에 별도 표기 |
+| 브랜치/진입 | `codex/isolated-learning-transfer` 최신 원격 clean/ff-only. 타 세션 보존, HEAD 무단 rollback·08 전체 merge 금지 |
+| 직전 CAPACITY-15 판정 | **ChatGPT PASS / ISOLATED_MOCK_ASR_CANDIDATE_ONLY**; 실제 parser 런타임 **NOT_PROVEN**. 구현 `4948480cf79c318d1f5f636c77cc929ce0949018`, Codex 제출 `8f3eaee7035f07a2bcdb3ede22c359c1a441b9e0`. [검토](reports/RELEASE-004-PUBLIC-CAPACITY-15-CHATGPT-REVIEW.md) |
+| CAPACITY-15 검증 | Codex 보고 최종 16 suites / **391 PASS, 0 FAIL/제외**, TS/workspace/diff 통과. 초회 오류·중간 exit1 미확정은 보존; ChatGPT 독립 CI/실행 0회. [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-15-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-15-VALIDATION.json) |
+| 이번 목표 | `moov` 안의 JSON·dummy `mdat`가 아닌 실제 AAC M4A sample table을 제한된 서버 순수 JS/TS 파서로 읽고 오디오 길이·box/track/offset을 검증. 출처·SHA 증명된 비개인 fixture, 독립 교차검증. **매번 FFmpeg 전체 디코딩 재도입 금지** |
+| 실행/보증 구분 | mock/실제형식 M4A/독립 decoder/실 OpenAI를 4등급으로 구분. parser/실 fixture/검증 환경이 없다면 무리한 설치·실행 대신 BLOCKED 명시. 운영 parser 허가·feature ON 없음 |
+| ASR 비용 관문 | 클라이언트 timer는 UX 참고값. 서버 검증 길이 최대 180초; 의심 파일 upstream 전 차단. 비용은 최대 180초 선예약·SHA 동일 원본만 fake ASR 전달. `usage.seconds`는 선택 필드, mock exact 비교를 실 provider 신뢰로 확대 금지 |
+| 최신 상품 계약 | 무료 월 **3회** + 만료 없는 비구독 **5/15/30회권(₩2,900/₩6,900/₩11,900)**. `monthly-33` INACTIVE |
+| 모델/출시 P0 | Terra count/schema/요율 실 API 미검증, ASR 실제 parser·공급자 사용량 미검증, `practice_analysis` Account 503 fail-closed, 비용 owner/프로젝트 cap·단일 키/RBAC·legacy 이관·Play checkout 전 gate·product mode 미명시 live 위험 |
+| 운영 수치 | 이전 Account 5·Firebase MAU 6·5회권 grant1·미사용 유료5 서로 별개. 실제 승인자/Play 정산 UNKNOWN. 조직 월 $15 enforced 관측은 500명 공급 보증 아님 |
+| 보존 경계 | CAPACITY12~15 admission·PENDING·고객/비용 선예약·generation mock count·RTDN/refund/deletion/maintenance·retained recovery 보호, 기능 기본 OFF·PUBLIC live 차단 유지 |
+| 제출 계약 | Codex CAPACITY-16 source/안전한 fixture·시험/RESULT·VALIDATION·CURRENT를 **REVIEW로 push 후 중단**. 다음 READY는 한 건뿐; ChatGPT만 PASS/REWORK 및 차기 TASK |
+| 운영/출시 | **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false**. signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD. 실 AI·실결제·Play/Render/Firebase/운영 DB/키·Android 빌드/기기 작업 금지 |
+
+## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-15 / PASS (합성 ASR 후보 한정)
+
+| 항목 | 판정·증거 |
+| --- | --- |
+| 구현·제출 | `4948480cf79c318d1f5f636c77cc929ce0949018` · 제출 `8f3eaee7035f07a2bcdb3ede22c359c1a441b9e0`. [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-15-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-15-VALIDATION.json) |
+| ChatGPT 판정 | **PASS / ISOLATED_MOCK_ASR_CANDIDATE_ONLY**. [검토보고서](reports/RELEASE-004-PUBLIC-CAPACITY-15-CHATGPT-REVIEW.md). 실제 M4A parser/AAC 디코딩·독립 CI/실 OpenAI **0건** |
+| 검증 | Codex 최종 16 suite/391 PASS 0 FAIL/제외, TS/workspace/diff exit0. 초회 실패·중간 exit1 원인 미확정 포함한 test history 보존 |
+| 구현 | sample-timeline/chunk/account 원본 SHA binding, 180초 비용 상한 예약, mock `usage.seconds` MATCHED/MISSING/INCONSISTENT 분류·불일치 전역 비용 HOLD, retained replay 및 권리/maintenance 재검증 |
+| 실질적 구멍 | `moov` JSON·dummy `mdat`는 실제 AAC 아님. 외부 표준 BMFF 파서/실 M4A 호환·사용량 반올림·운영 공급자 키/cap 미검증. 실제 180초 비용 보증 아님 |
+| 출시 정책 | 실행/영업 승인 없음. AAB_READY=false, PUBLIC_COST_CLOSURE=false, PRODUCTION_NO_GO 및 TASK-026/028·Track B HOLD 유지 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-14 / PASS (mock 계수 후보 한정)
 
