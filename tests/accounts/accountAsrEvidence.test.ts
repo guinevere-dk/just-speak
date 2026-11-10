@@ -21,7 +21,7 @@ test.each([1000, 179998, 180000])('sample timeline accepts %i ms and variable-si
   });
 });
 
-test.each([[180002, 180002], [180002, 1000], [2000, 1000], [1000, 0], [1000, NaN]])(
+test.each([[180002, 180002], [180002, 1000], [1000, 0], [1000, NaN]])(
   'rejects timeline %i ms with timer %s ms', async (measured, reported) => {
     await expect(measureAccountAsr(input(mockM4a(measured), reported), parser, signal)).rejects.toThrow();
   },
@@ -101,4 +101,9 @@ test.each([1, undefined, 0, NaN, Infinity, -1, 181, 2, '1'])('mock usage seconds
   const stat = compareMockAsrUsage(receipt, measured);
   expect(stat.status).toBe(seconds === 1 ? 'MATCHED' : seconds === undefined ? 'MISSING' : 'INCONSISTENT');
   if (seconds !== 1) expect(stat).not.toHaveProperty('seconds');
+});
+
+test('mock evidence also treats a smaller positive timer only as a bound hint',async()=>{
+  const request=input(mockM4a(2000),1);
+  expect((await measureAccountAsr(request,parser,signal)).audioSeconds).toBe(2);
 });

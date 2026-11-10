@@ -21,10 +21,10 @@ test('real container measurement is explicitly distinct from mock and binds iden
   assertAccountAsrBinding(request,m);request.audioBuffer[50]^=1;
   expect(()=>assertAccountAsrBinding(request,m)).toThrow();
 });
-test.each([250,271,0,NaN])('strict app timer %s rejects real encoder priming/underreport, without policy relaxation',async ms=>{
+test.each([0,NaN,-1,0.5,Infinity,Number.MAX_SAFE_INTEGER+1])('invalid UI hint %s fails telemetry validation',async ms=>{
   await expect(measureAccountAsr(input(realM4a(),ms),containerM4aParser,signal)).rejects.toMatchObject({code:'INVALID_REQUEST'});
 });
-test.each([272,273,1000])('integer timer %s covers the full sample timeline',async ms=>{
+test.each([1,250,271,272,273,1000,180001,Number.MAX_SAFE_INTEGER])('valid UI hint %s does not replace the file timeline',async ms=>{
   expect((await measureAccountAsr(input(realM4a(),ms),containerM4aParser,signal)).audioSeconds).toBe(13024/48000);
 });
 test.each([179999,180000])('structural 32kHz LC boundary accepts %i ms (table mutation, not decoded long corpus)',ms=>{
@@ -119,4 +119,23 @@ test('saved independent ffprobe packets and decoded PCM agree with fixture bound
   expect(frames).toHaveLength(13);
   const pcmSamples=frames.reduce((n:number,line:string)=>n+Number(line.split(',')[3]),0);
   expect(pcmSamples).toBe(13312);expect(pcmSamples).toBeGreaterThan(inspection.ticks);
+});
+
+test.each([undefined,null,'1',true,[],{},Number.MAX_VALUE])('non-number or unrepresentable UI hint %p is rejected before parsing',async hint=>{
+  const request=input();Object.assign(request.audioAsset,{duration_ms:hint});
+  const inspect=jest.fn(containerM4aParser.inspect);
+  await expect(measureAccountAsr(request,{...containerM4aParser,inspect},signal)).rejects.toMatchObject({code:'INVALID_REQUEST'});
+  expect(inspect).not.toHaveBeenCalled();
+});
+test('tiny hint preserves the almost-180-second container measurement',async()=>{
+  const m=await measureAccountAsr(input(timelineM4a(179989),1),containerM4aParser,signal);
+  expect(m.audioSeconds).toBe(179.989);expect(m.reportedMs).toBe(1);
+});
+test('a telemetry hint stays immutable across async parsing even though it is not duration authority',async()=>{
+  const request=input(realM4a(),250);
+  const inspect=async(bytes:Buffer,s:AbortSignal)=>{
+    const result=await containerM4aParser.inspect(bytes,s);
+    request.audioAsset.duration_ms=1;return result;
+  };
+  await expect(measureAccountAsr(request,{...containerM4aParser,inspect},signal)).rejects.toMatchObject({code:'SERVICE_NOT_READY'});
 });

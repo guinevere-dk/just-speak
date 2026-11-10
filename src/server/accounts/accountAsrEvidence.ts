@@ -57,19 +57,17 @@ export type MockAsrMeasurement = Readonly<{
   audioSeconds: number;
   sha256: string;
   bytes: number;
+  // Untrusted UI/recorder hint, bound for request integrity, never cost or media authority.
   reportedMs: number;
 }>;
 
 export type ContainerAsrMeasurement = Omit<MockAsrMeasurement, 'evidence'> & {readonly evidence: 'M4A_CONTAINER_TIMELINE'};
 export type AccountAsrMeasurement = MockAsrMeasurement | ContainerAsrMeasurement;
 
-function containerSeconds(inspection: M4aContainerInspection, reportedMs: number) {
+function containerSeconds(inspection: M4aContainerInspection) {
   if (inspection.evidence !== 'M4A_CONTAINER_TIMELINE' || !positiveInteger(inspection.ticks)
     || !positiveInteger(inspection.timescale) || inspection.ticks > 180 * inspection.timescale
     || inspection.seconds !== inspection.ticks / inspection.timescale) invalidMedia();
-  // Keep strict policy: an encoder priming discrepancy is reported, not silently forgiven.
-  if (!positiveInteger(reportedMs) || BigInt(inspection.ticks) * 1000n > BigInt(reportedMs) * BigInt(inspection.timescale))
-    throw new GatewayError('INVALID_REQUEST');
   return inspection.seconds;
 }
 
@@ -103,7 +101,7 @@ function mediaRange(bytes: Buffer) {
   return media;
 }
 
-function validatedSeconds(inspection: MockM4aInspection, media: ReturnType<typeof mediaRange>, reportedMs: number) {
+function validatedSeconds(inspection: MockM4aInspection, media: ReturnType<typeof mediaRange>) {
   if (inspection?.evidence !== 'MOCK_M4A_INSPECTION' || inspection.selfContained !== true || inspection.tracks?.length !== 1) invalidMedia();
   const track = inspection.tracks[0];
   if (track?.kind !== 'audio' || track.codec !== 'mp4a' || !positiveInteger(track.timescale) || track.timescale > 0xffffffff) invalidMedia();
@@ -133,9 +131,6 @@ function validatedSeconds(inspection: MockM4aInspection, media: ReturnType<typeo
     mappedSamples += BigInt(chunk.sampleCount);
   }
   if (end !== media.end || mappedSamples !== timedSamples) invalidMedia();
-  if (!positiveInteger(reportedMs) || ticks * 1000n > BigInt(reportedMs) * timescale) {
-    throw new GatewayError('INVALID_REQUEST');
-  }
   return Number(ticks) / track.timescale;
 }
 
@@ -153,6 +148,10 @@ export async function measureAccountAsr(input: AccountAsrInput, parser: AccountM
   if (process.env.NODE_ENV !== 'test' || typeof parser?.inspect !== 'function') throw new GatewayError('SERVICE_NOT_READY');
   const timeoutMs = parser.timeoutMs ?? 2000;
   if (!positiveInteger(timeoutMs) || timeoutMs > 5000) throw new GatewayError('SERVICE_NOT_READY');
+  // Whole, positive, safely represented milliseconds are required as telemetry.
+  // No comparison to the file timeline: priming/padding can exceed the UI clock.
+  // Even 1 or MAX_SAFE_INTEGER cannot alter the parser cap or the 180s reserve.
+  if (!positiveInteger(input.audioAsset?.duration_ms)) throw new GatewayError('INVALID_REQUEST');
   const media = isContainer(parser) ? undefined : mediaRange(input.audioBuffer);
   const digest = sha256(input.audioBuffer);
   const reportedMs = input.audioAsset.duration_ms;
@@ -170,11 +169,11 @@ export async function measureAccountAsr(input: AccountAsrInput, parser: AccountM
       trackMaintenanceWork(async () => {
         if (isContainer(parser)) {
           const inspection = await parser.inspect(copy, deadline.signal);
-          return {evidence: 'M4A_CONTAINER_TIMELINE' as const, seconds: containerSeconds(inspection, reportedMs)};
+          return {evidence: 'M4A_CONTAINER_TIMELINE' as const, seconds: containerSeconds(inspection)};
         }
         if (!media) invalidMedia();
         const inspection = await parser.inspect(copy, deadline.signal);
-        return {evidence: 'MOCK_ASR_TIMELINE' as const, seconds: validatedSeconds(inspection, media, reportedMs)};
+        return {evidence: 'MOCK_ASR_TIMELINE' as const, seconds: validatedSeconds(inspection, media)};
       }),
     ]);
     if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');

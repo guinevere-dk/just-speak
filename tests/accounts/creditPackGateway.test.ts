@@ -1,4 +1,4 @@
-import {realM4a} from '../helpers/realM4a';
+import {realM4a,timelineM4a,locate} from '../helpers/realM4a';
 import {generationEnvelope,OpenAiInputTokenCounter,INPUT_TOKEN_ENDPOINT} from '../../src/server/accounts/accountInputTokenCounter';
 import {containerM4aParser,MOCK_ASR_USAGE} from '../../src/server/accounts/accountAsrEvidence';
 import {inspectMockM4a,mockM4a} from '../helpers/mockM4a';
@@ -354,20 +354,20 @@ test.each(['missing', 'wrong-model', 'wrong-type', 'excess', 'different', 'zero'
   },
 );
 
-test.each(['missing parser', 'malformed', 'long', 'mime', 'magic', 'size', 'underreport', 'per-request cap'])(
+test.each(['missing parser', 'malformed', 'long', 'mime', 'magic', 'size', 'invalid hint', 'per-request cap'])(
   'ASR %s is rejected without calling upstream or reserving', async scenario => {
     await enableCost(true, {...costPolicy(), perRequestMicros: scenario === 'per-request cap' ? 179 : 2000});
     if (scenario !== 'missing parser') useMockM4a();
-    let bytes = mockM4a(scenario === 'long' ? 181000 : scenario === 'underreport' ? 2000 : 1000);
+    let bytes = mockM4a(scenario === 'long' ? 181000 : 1000);
     if (scenario === 'malformed') bytes = bytes.subarray(0, -1);
     if (scenario === 'magic') bytes.write('xxxx', 4, 'ascii');
     if (scenario === 'size') bytes = Buffer.concat([bytes, Buffer.alloc(4 * 1024 * 1024)]);
-    const r = await transcribe('asr-rejected', bytes, 1000, scenario === 'mime' ? 'audio/wav' : 'audio/m4a');
-    const status: Record<string,number> = {'missing parser':503, malformed:415, long:415, mime:415, magic:415, size:413, underreport:400, 'per-request cap':503};
+    const r = await transcribe('asr-rejected', bytes, scenario === 'invalid hint' ? 0 : 1000, scenario === 'mime' ? 'audio/wav' : 'audio/m4a');
+    const status: Record<string,number> = {'missing parser':503, malformed:415, long:415, mime:415, magic:415, size:413, 'invalid hint':400, 'per-request cap':503};
     expect(r.status).toBe(status[scenario]);
     expect(upstream).not.toHaveBeenCalled();
     expect(cost!.authority.snapshot()).toMatchObject({daily: 0, pending: 0});
-    if (['mime', 'magic', 'size'].includes(scenario)) expect(credits.isEnrolled(issued.principal.account.identity.accountId)).toBe(false);
+    if (['mime', 'magic', 'size', 'invalid hint'].includes(scenario)) expect(credits.isEnrolled(issued.principal.account.identity.accountId)).toBe(false);
     else expect(credits.status(issued.principal)).toMatchObject({freeRemaining: 3, reserved: 0});
   },
 );
@@ -723,7 +723,7 @@ test('real AAC upload binds SHA, reserves 180 before fake dispatch and replays w
   expect(inspect).toHaveBeenCalledTimes(1);expect(upstream).toHaveBeenCalledTimes(1);
   expect(cost!.authority.snapshot()).toMatchObject({held:true,daily:180});
 });
-test.each(['malformed','timer','pending','per-request','daily','monthly'])('real container %s blocks fake ASR before cost mutation',async scenario=>{
+test.each(['malformed','invalid hint','pending','per-request','daily','monthly'])('real container %s blocks fake ASR before cost mutation',async scenario=>{
   const policy={...costPolicy(),validUntilMs:now+3*86400000,...(scenario==='per-request'?{perRequestMicros:179}:{}),
     ...(scenario==='daily'?{dailyMicros:180,monthlyMicros:360,perRequestMicros:180}:{}),...(scenario==='monthly'?{monthlyMicros:180,dailyMicros:180,perRequestMicros:180}:{})};
   await enableCost(true,policy);cost!.asrParser=actualContainerParser();
@@ -738,7 +738,7 @@ test.each(['malformed','timer','pending','per-request','daily','monthly'])('real
     await login(); // Renew synthetic session; preserve the budget DB and month.
   }
   const bytes=actualContainerBytes();if(scenario==='malformed')bytes.writeUInt32BE(1,0);
-  expect((await transcribe('actual-reject',bytes,scenario==='timer'?250:272)).status).toBeGreaterThanOrEqual(400);
+  expect((await transcribe('actual-reject',bytes,scenario==='invalid hint'?0:272)).status).toBeGreaterThanOrEqual(400);
   expect(upstream).toHaveBeenCalledTimes(['daily','monthly'].includes(scenario)?1:0);
   expect(cost!.authority.snapshot()).toMatchObject({daily:scenario==='daily'?180:0,pending:0});
 });
@@ -785,5 +785,59 @@ test.each(['missing','mismatched','uncertain'])('real container with mock usage 
   const response=await transcribe('actual-usage',actualContainerBytes(),272);
   expect(response.status).toBe(scenario==='uncertain'?504:200);
   expect(cost!.authority.snapshot()).toMatchObject({daily:180,held:scenario!=='missing'});
+  expect(upstream).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  ['priming',250,()=>realM4a(),13024/48000],
+  ['tiny hint long file',1,()=>timelineM4a(179989),179.989],
+  ['exact structural cap',1,()=>timelineM4a(180000,32000),180],
+  ['large hint',Number.MAX_SAFE_INTEGER,()=>realM4a(),13024/48000],
+] as const)('UI telemetry %s never reduces the 180-second reservation',async(_name,hint,makeBytes,seconds)=>{
+  await enableCost();cost!.asrParser=actualContainerParser();const bytes=makeBytes();
+  upstream.mockImplementation((_op,input)=>{
+    expect(Buffer.isBuffer(input.audioBuffer)).toBe(true);
+    expect(input.audioBuffer.equals(bytes)).toBe(true);
+    expect(input.audioAsset.duration_ms).toBe(hint);
+    expect(cost!.authority.snapshot()).toMatchObject({daily:180,pending:1});
+    expect(credits.status(issued.principal)).toMatchObject({freeRemaining:3,reserved:1});
+    return {...transcript,[MOCK_ASR_USAGE]:{evidence:'MOCK_ASR_USAGE',model:'gpt-transcribe',usage:{type:'duration',seconds}}};
+  });
+  expect((await transcribe('hint-independent',bytes,hint)).status).toBe(200);
+  expect(cost!.authority.snapshot()).toMatchObject({daily:180,pending:0,held:false});
+  expect(upstream).toHaveBeenCalledTimes(1);
+  expect((await transcribe('hint-independent',bytes,hint)).status).toBe(200);
+  expect(upstream).toHaveBeenCalledTimes(1);
+});
+test.each([undefined,'','0','-1','0.5','NaN','Infinity','9007199254740992','true','{}','[]','1e309'])(
+  'wire UI hint %p cannot bypass validation or reserve',async hint=>{
+    await enableCost();const inspect=jest.fn(containerM4aParser.inspect);cost!.asrParser={...containerM4aParser,inspect};
+    const form=new FormData();form.append('requestId','hint-shape');form.append('submissionId','hint-shape');
+    if(hint!==undefined)form.append('duration_ms',hint);
+    form.append('file',new Blob([new Uint8Array(realM4a())],{type:'audio/m4a'}),'fixture.m4a');
+    const {'Content-Type':_type,...auth}=headers;
+    expect((await fetch(base+'/api/v1/transcribe',{method:'POST',headers:auth,body:form})).status).toBe(400);
+    expect(inspect).not.toHaveBeenCalled();expect(upstream).not.toHaveBeenCalled();
+    expect(cost!.authority.snapshot()).toMatchObject({daily:0,pending:0});
+});
+test.each(['over180','frame padding','sample mismatch','offset','truncate','file cap'])(
+  '1ms hint cannot excuse %s before fake ASR',async scenario=>{
+    await enableCost();cost!.asrParser=containerM4aParser;let bytes=realM4a();
+    if(scenario==='over180')bytes=timelineM4a(180001);
+    if(scenario==='frame padding')bytes=timelineM4a(180000);
+    if(scenario==='sample mismatch')bytes.writeUInt32BE(12,locate(bytes,'stsz')+8);
+    if(scenario==='offset')bytes.writeUInt32BE(0xffffffff,locate(bytes,'stco')+8);
+    if(scenario==='truncate')bytes=bytes.subarray(0,bytes.length-1);
+    if(scenario==='file cap')bytes=Buffer.concat([bytes,Buffer.alloc(4*1024*1024)]);
+    expect((await transcribe('hint-media-reject',bytes,1)).status).toBe(scenario==='file cap'?413:415);
+    expect(upstream).not.toHaveBeenCalled();expect(cost!.authority.snapshot()).toMatchObject({daily:0,pending:0});
+});
+test('normal UI hint does not certify AAC payload validity in a synthetic upstream',async()=>{
+  await enableCost();cost!.asrParser=containerM4aParser;const bytes=realM4a(),p=locate(bytes,'mdat');
+  bytes.fill(0,p,p+bytes.readUInt32BE(p-8)-8);
+  upstream.mockResolvedValue(transcript);
+  expect((await transcribe('corrupt-payload-limit',bytes,250)).status).toBe(200);
+  expect(cost!.authority.snapshot().daily).toBe(180);
+  // Deliberate proof of the container-only limitation, never a real codec/provider PASS.
   expect(upstream).toHaveBeenCalledTimes(1);
 });
