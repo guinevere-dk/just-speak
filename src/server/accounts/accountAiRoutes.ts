@@ -1,6 +1,9 @@
 import type {AccountAdmissionGate} from './accountAdmission';
 import type {AccountCostGate} from './accountCostAuthority';
 import {assertGenerationBinding} from './accountInputTokenCounter';
+import {assertAccountAsrBinding,compareMockAsrUsage,measureAccountAsr,MOCK_ASR_USAGE} from './accountAsrEvidence';
+import type {MockAsrUsageStatistic} from './accountAsrEvidence';
+import {PRODUCT_AI_MODELS} from '../../config/aiModels';
 import {sendAdmissionError} from './accountAdmissionRoutes';
 import {trackMaintenanceWork} from './maintenanceWork';
 import type {IncomingMessage,ServerResponse} from 'http';
@@ -20,6 +23,7 @@ import {AccountAiSettlement} from './accountAiSettlement';
 export interface AccountAiContext {
   synthetic?:boolean;
   assertDispatchReady?:()=>void;
+  reportMockAsrUsage?:(statistic:MockAsrUsageStatistic)=>void;
   operation:BetaOperation;safety:BetaSafetyConfig;
   execute(input:any,signal:AbortSignal,beforeDispatch:(safetyAdmission:()=>void)=>void,assertParticipation:()=>void,identity?:AccountDispatchIdentity):Promise<any>;
 }
@@ -124,27 +128,40 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
         if(measuring.has(key))throw Error('ACCOUNT_RESULT_PENDING');
         measuring.add(key);measurementLock=key;
       }
-      const measurement=deps.cost?await Promise.race([trackMaintenanceWork(()=>Promise.resolve(deps.cost!.measure(ctx.operation,input,controller.signal))),timeout]):undefined;
-      if(deps.cost&&ctx.operation==='answer_generation')assertGenerationBinding(input,measurement);
-      const charge=deps.cost?.authority.quote(ctx.operation,measurement);
+      const asrInput=deps.cost&&audio?{...input,model:PRODUCT_AI_MODELS.transcription}:undefined;
+      const asrMeasurement=asrInput?await measureAccountAsr(asrInput,deps.cost!.asrParser,controller.signal):undefined;
+      const generationMeasurement=deps.cost&&!audio
+        ?await Promise.race([trackMaintenanceWork(()=>Promise.resolve(deps.cost!.measure(ctx.operation,input,controller.signal))),timeout])
+        :undefined;
+      const assertMeasuredInput=()=>{
+        if(asrMeasurement)assertAccountAsrBinding(asrInput,asrMeasurement);
+        if(ctx.operation==='answer_generation')assertGenerationBinding(input,generationMeasurement);
+      };
+      const assertCostRequestCurrent=()=>{
+        assertParticipation();
+        ctx.assertDispatchReady?.();
+        if(!prior||!['reserved','committed'].includes(prior.state))deps.admission?.store.assertAllowed(account!,deps.admission.right(account!));
+      };
+      if(deps.cost)assertMeasuredInput();
+      const charge=deps.cost?.authority.quote(ctx.operation,asrMeasurement??generationMeasurement);
       if(deps.cost){
         if(!await Promise.race([trackMaintenanceWork(()=>authority!.revalidate()),timeout]))throw new GatewayError('AUTH_INVALID');
-        assertParticipation();ctx.assertDispatchReady?.();
-        if(!prior||!['reserved','committed'].includes(prior.state))deps.admission?.store.assertAllowed(account,deps.admission.right(account));
+        assertCostRequestCurrent();
       }
       await Promise.race([trackMaintenanceWork(()=>deps.refreshAllowance(authority!,job)),timeout]);authority.assertCurrent();
       if(deps.cost){
-        assertParticipation();ctx.assertDispatchReady?.();if(controller.signal.aborted)throw new GatewayError('UPSTREAM_TIMEOUT');
-        if(ctx.operation==='answer_generation')assertGenerationBinding(input,measurement);
+        assertCostRequestCurrent();
+        if(controller.signal.aborted)throw new GatewayError('UPSTREAM_TIMEOUT');
+        assertMeasuredInput();
       }
       deps.results.observeJob(account,job);
       const reservation=deps.allowances.reserve(p,job,flowFingerprint);
       if(reservation.kind==='replay')deps.allowances.assertReserved(p,job);
-      const output=await Promise.race([trackMaintenanceWork(()=>ctx.execute(input,controller.signal,safetyAdmission=>{
+      const output=await Promise.race([trackMaintenanceWork(()=>ctx.execute(asrInput??input,controller.signal,safetyAdmission=>{
         authority!.assertCurrent();deps.allowances.assertReserved(p,job!);
         if(deps.cost){
           ctx.assertDispatchReady?.();assertParticipation();
-          if(ctx.operation==='answer_generation')assertGenerationBinding(input,measurement);
+          assertMeasuredInput();
           costRef=deps.cost.authority.reference(account!,job!,ctx.operation);
           try{deps.cost.authority.reserve(costRef,fingerprint,charge!);costReserved=true;}
           catch{
@@ -161,7 +178,12 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
       if(!valid.valid||output.status!=='ready'){
         deps.results.fail(account,job,ctx.operation);settlements.reconcileJob(account,job,{forceRelease:true,reason:'INVALID_OUTPUT'});throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       }
-      if(costReserved){deps.cost!.authority.finish(costRef!,'success');costReserved=false;}
+      if(costReserved){
+        const usage=asrMeasurement?compareMockAsrUsage(output[MOCK_ASR_USAGE],asrMeasurement):undefined;
+        deps.cost!.authority.finish(costRef!,usage?.status==='INCONSISTENT'?'unknown':'success');
+        costReserved=false;
+        if(usage)try{ctx.reportMockAsrUsage?.(usage);}catch{/* Statistics must not affect settlement. */}
+      }
       // A deletion/revocation while the provider was pending must never recreate content.
       try{authority.assertCurrent();}catch{throw new GatewayError('AUTH_INVALID');}
       deps.participation.assertActive(p);deps.results.retain(account,job,ctx.operation,output);retained=true;

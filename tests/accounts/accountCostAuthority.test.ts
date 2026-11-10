@@ -98,6 +98,7 @@ test.each([undefined,{...measurement,complete:false},{...measurement,inputTokens
 });
 test('synthetic full token/schema and complete audio bounds produce integer upper reservations',()=>{
   expect(writer.quote('answer_generation',measurement)).toBe(1201);
-  expect(writer.quote('transcription',{...measurement,model:PRODUCT_AI_MODELS.transcription,inputTokens:0,outputTokens:0,audioSeconds:1.5})).toBe(2);
+  expect(writer.quote('transcription',{evidence:'MOCK_ASR_TIMELINE',complete:true,model:PRODUCT_AI_MODELS.transcription,
+    inputTokens:0,outputTokens:0,audioSeconds:1.5,sha256:'a'.repeat(64),bytes:100,reportedMs:1500})).toBe(180);
   expect(()=>writer.quote('answer_generation',{...measurement,inputTokens:10000})).toThrow();
 });

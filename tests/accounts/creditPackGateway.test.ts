@@ -1,4 +1,6 @@
 import {generationEnvelope,OpenAiInputTokenCounter,INPUT_TOKEN_ENDPOINT} from '../../src/server/accounts/accountInputTokenCounter';
+import {MOCK_ASR_USAGE} from '../../src/server/accounts/accountAsrEvidence';
+import {inspectMockM4a,mockM4a} from '../helpers/mockM4a';
 import {AccountCostGate,SqliteAccountCostAuthority,CostPolicy} from '../../src/server/accounts/accountCostAuthority';
 import {PRODUCT_AI_MODELS} from '../../src/config/aiModels';
 import {SqliteAccountAdmission,AccountAdmissionGate,ADMISSION_ADMIN_PATH,ADMISSION_PENDING} from '../../src/server/accounts/accountAdmission';
@@ -37,7 +39,7 @@ let credits:SqliteCreditPackLedger;let publisher:any;
 let root:string,now:number,base:string,install:string;
 let beta:BetaStore,accounts:SqliteAccountStore,service:AccountSessionService;
 let ledger:SqliteAllowanceLedger,results:SqliteAccountAiResults,participation:SqliteAccountServiceParticipation;
-let server:Server|undefined,issued:IssuedServerAccountSession,headers:Record<string,string>,upstream:jest.Mock;
+let server:Server|undefined,issued:IssuedServerAccountSession,headers:Record<string,string>,upstream:jest.Mock,logs:jest.Mock;
 const tokenA='synthetic-quota-account-A',tokenB='synthetic-quota-account-B';
 function openStores(){
   beta=new BetaStore(join(root,'gateway.sqlite'),()=>new Date(now));
@@ -55,7 +57,7 @@ function closeStores(){credits.close();participation.close();results.close();led
 async function start(){
   const safety=mockSafetyConfig(beta.path);safety.requestsPerMinute=200;safety.perTokenConcurrency=3;safety.globalConcurrency=5;
   const accountParts=createAccountGatewayComposition({cost,admission,accounts:service,allowances:ledger,participation,results,candidatePolicyId:CREDIT_PACK_ACCOUNT_POLICY_ID,creditPacks:{ledger:credits,publisher,salesEnabled:true,allowTestPurchases:true,now:()=>now},now:()=>now});
-  server=createGatewayServer({upstreamMode:'mock',store:beta,safety,...accountParts,quiescence,onLog:()=>{},mockUpstream:(...args)=>upstream(...args)});
+  server=createGatewayServer({upstreamMode:'mock',store:beta,safety,...accountParts,quiescence,onLog:logs,mockUpstream:(...args)=>upstream(...args)});
   base=await listenLocalHttp(server);
 }
 async function stop(){if(server){const active=server;server=undefined;active.closeAllConnections();await new Promise<void>(done=>active.close(()=>done()));}}
@@ -74,7 +76,7 @@ function generate(job:string,requestHeaders=headers){
   return fetch(base+'/api/v1/generate-answer',{method:'POST',headers:requestHeaders,body:JSON.stringify({...betaGenerationInput(),submissionId:job})});
 }
 beforeEach(async()=>{
-  root=mkdtempSync(join(tmpdir(),'verory-credit-gateway-'));now=Date.UTC(2026,9,17,9);authenticationAgeMs=1000;quiescence=undefined;upstream=jest.fn(mockBetaUpstream);openStores();
+  root=mkdtempSync(join(tmpdir(),'verory-credit-gateway-'));now=Date.UTC(2026,9,17,9);authenticationAgeMs=1000;quiescence=undefined;upstream=jest.fn(mockBetaUpstream);logs=jest.fn();openStores();
   const installId='jmi_'+randomBytes(32).toString('base64url'),challenge=beta.createPlayChallenge(installId);
   install=beta.completePlayBootstrap({challengeId:challenge.challenge_id,installId,nonce:challenge.nonce,packageName:PLAY_PACKAGE_NAME,certificateSha256:PLAY_APP_SIGNING_SHA256,versionCode:24}).credential;
   await login(tokenA,true);publisher={getProductPurchase:jest.fn(async()=>({kind:'androidpublisher#productPurchaseV2',obfuscatedExternalAccountId:issued.principal.obfuscatedAccountId,purchaseStateContext:{purchaseState:'PURCHASED'},acknowledgementState:'ACKNOWLEDGEMENT_STATE_PENDING',orderId:'GPA.synthetic',purchaseCompletionTime:new Date(now).toISOString(),productLineItem:[{productId:CREDIT_PACKS[0].productId,productOfferDetails:{purchaseOptionId:'buy',quantity:1,consumptionState:'CONSUMPTION_STATE_YET_TO_BE_CONSUMED'}}]})),consumeProduct:jest.fn(async()=>{}),listVoidedPurchases:jest.fn(async()=>({voidedPurchases:[]}))};await start();
@@ -266,11 +268,12 @@ test('maintenance drain closes admission HTTP writes and admin PATCH before muta
 
 const costPolicy=():CostPolicy=>({dailyMicros:2402,monthlyMicros:4804,perRequestMicros:2000,maxConcurrent:3,validFromMs:now-1000,validUntilMs:now+86400000,
   inputTokenMicros:1,outputTokenMicros:1,audioSecondMicros:1});
-async function enableCost(resume=true){
+async function enableCost(resume=true,policy=costPolicy()){
   await enableAdmission(500);await stop();
-  const authority=new SqliteAccountCostAuthority(join(root,'cost.sqlite'),root,costPolicy(),c=>c.approvalId==='cost-reviewed',()=>now);
-  cost={authority,measure:(operation,input)=>({...(operation==='answer_generation'?generationEnvelope(input).binding:{}),evidence:'SYNTHETIC_ONLY',complete:true,model:operation==='transcription'?PRODUCT_AI_MODELS.transcription:PRODUCT_AI_MODELS.answerGeneration,
-    inputTokens:operation==='transcription'?0:1,outputTokens:operation==='transcription'?0:1200,audioSeconds:operation==='transcription'?1:0})};
+  const authority=new SqliteAccountCostAuthority(join(root,'cost.sqlite'),root,policy,c=>c.approvalId==='cost-reviewed',()=>now);
+  cost={authority,measure:(operation,input)=>operation==='answer_generation'
+    ?{...generationEnvelope(input).binding,evidence:'SYNTHETIC_ONLY',complete:true,model:PRODUCT_AI_MODELS.answerGeneration,inputTokens:1,outputTokens:1200,audioSeconds:0}
+    :undefined};
   if(resume){const s=authority.snapshot();authority.resume({generation:s.generation,revision:s.revision,approvalId:'cost-reviewed',changeId:'open-cost'});}
   await start();
 }
@@ -278,6 +281,253 @@ async function enableCost(resume=true){
 function countResponse(raw='{"object":"response.input_tokens","input_tokens":1}',status=200){
   const r=new Response(raw,{status});Object.defineProperty(r,'url',{value:INPUT_TOKEN_ENDPOINT});return r;
 }
+function transcribe(job: string, bytes = mockM4a(), reportedMs = 1000, mime = 'audio/m4a', signal?: AbortSignal) {
+  const form = new FormData();
+  form.append('requestId', 'mock-asr');
+  form.append('submissionId', job);
+  form.append('duration_ms', String(reportedMs));
+  form.append('file', new Blob([new Uint8Array(bytes)], {type: mime}), 'fixture.m4a');
+  const {'Content-Type': _type, ...auth} = headers;
+  return fetch(base + '/api/v1/transcribe', {method: 'POST', headers: auth, body: form, signal});
+}
+
+function useMockM4a(inspect = jest.fn(inspectMockM4a)) {
+  cost!.asrParser = {inspect};
+  return inspect;
+}
+
+const transcript = {schema_version: '1.0', status: 'ready', transcript_raw: 'Synthetic transcript'};
+function usageStats() {
+  return logs.mock.calls.map(([line]) => JSON.parse(line)).filter(entry => entry.event === 'account_mock_asr_usage');
+}
+
+test('ASR checks original upload, reserves 180 seconds before dispatch and replays across cost restart', async () => {
+  await enableCost();
+  const inspect = useMockM4a();
+  const bytes = mockM4a();
+  upstream.mockImplementation((_operation, input) => {
+    expect(input).toMatchObject({model: 'gpt-transcribe', filename: 'recording.m4a', audioAsset: {mime_type: 'audio/m4a', duration_ms: 1000}});
+    expect(input.audioBuffer).toEqual(bytes);
+    expect(input.audioBuffer).not.toBe(inspect.mock.calls[0][0]);
+    expect(cost!.authority.snapshot()).toMatchObject({daily: 180, pending: 1});
+    expect(credits.status(issued.principal)).toMatchObject({freeRemaining: 3, reserved: 1});
+    return {...transcript, [MOCK_ASR_USAGE]: {evidence: 'MOCK_ASR_USAGE', model: 'gpt-transcribe', usage: {type: 'duration', seconds: 1}}};
+  });
+  const response = await transcribe('asr-bound', bytes);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual(transcript);
+  expect(usageStats()).toEqual([{event: 'account_mock_asr_usage', evidence: 'MOCK_ASR_USAGE', model: 'gpt-transcribe', status: 'MATCHED', seconds: 1}]);
+  expect(cost!.authority.snapshot()).toMatchObject({daily: 180, pending: 0, held: false});
+  await stop();
+  cost!.authority.close();
+  cost!.authority = new SqliteAccountCostAuthority(join(root, 'cost.sqlite'), root, costPolicy(), () => false, () => now);
+  await start();
+  const replay = await transcribe('asr-bound', bytes);
+  expect(replay.status).toBe(200);
+  expect(await replay.json()).toEqual(transcript);
+  expect(inspect).toHaveBeenCalledTimes(1);
+  expect(upstream).toHaveBeenCalledTimes(1);
+  expect(cost!.authority.snapshot()).toMatchObject({daily: 180, held: true});
+  expect(credits.status(issued.principal)).toMatchObject({freeRemaining: 3, reserved: 1});
+});
+
+test.each(['missing', 'wrong-model', 'wrong-type', 'excess', 'different', 'zero', 'nan', 'untrusted-evidence'])(
+  'ASR %s usage preserves the maximum and never publishes unmatched seconds', async scenario => {
+    await enableCost();
+    useMockM4a();
+    const receipt = {
+      evidence: scenario === 'untrusted-evidence' ? 'LIVE' : 'MOCK_ASR_USAGE',
+      model: scenario === 'wrong-model' ? 'other' : 'gpt-transcribe',
+      usage: scenario === 'missing' ? undefined : {
+        type: scenario === 'wrong-type' ? 'tokens' : 'duration',
+        seconds: ({excess: 181, different: 2, zero: 0, nan: NaN} as Record<string,number>)[scenario] ?? 1,
+      },
+    };
+    upstream.mockResolvedValueOnce({...transcript, [MOCK_ASR_USAGE]: receipt});
+    const r = await transcribe('asr-usage');
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual(transcript);
+    const missing = scenario === 'missing';
+    expect(cost!.authority.snapshot()).toMatchObject({daily: 180, held: !missing, pending: missing ? 0 : 1});
+    expect(usageStats()).toEqual([{event: 'account_mock_asr_usage', evidence: 'MOCK_ASR_USAGE', model: 'gpt-transcribe', status: missing ? 'MISSING' : 'INCONSISTENT'}]);
+  },
+);
+
+test.each(['missing parser', 'malformed', 'long', 'mime', 'magic', 'size', 'underreport', 'per-request cap'])(
+  'ASR %s is rejected without calling upstream or reserving', async scenario => {
+    await enableCost(true, {...costPolicy(), perRequestMicros: scenario === 'per-request cap' ? 179 : 2000});
+    if (scenario !== 'missing parser') useMockM4a();
+    let bytes = mockM4a(scenario === 'long' ? 181000 : scenario === 'underreport' ? 2000 : 1000);
+    if (scenario === 'malformed') bytes = bytes.subarray(0, -1);
+    if (scenario === 'magic') bytes.write('xxxx', 4, 'ascii');
+    if (scenario === 'size') bytes = Buffer.concat([bytes, Buffer.alloc(4 * 1024 * 1024)]);
+    const r = await transcribe('asr-rejected', bytes, 1000, scenario === 'mime' ? 'audio/wav' : 'audio/m4a');
+    const status: Record<string,number> = {'missing parser':503, malformed:415, long:415, mime:415, magic:415, size:413, underreport:400, 'per-request cap':503};
+    expect(r.status).toBe(status[scenario]);
+    expect(upstream).not.toHaveBeenCalled();
+    expect(cost!.authority.snapshot()).toMatchObject({daily: 0, pending: 0});
+    if (['mime', 'magic', 'size'].includes(scenario)) expect(credits.isEnrolled(issued.principal.account.identity.accountId)).toBe(false);
+    else expect(credits.status(issued.principal)).toMatchObject({freeRemaining: 3, reserved: 0});
+  },
+);
+
+test.each(['unknown provider', 'daily cap', 'monthly cap', 'exhausted credits'])(
+  'ASR preserves both ledgers at %s', async scenario => {
+    if (scenario === 'exhausted credits') {
+      for (let i = 0; i < 3; i++) expect((await generate('use-credit-' + i)).status).toBe(200);
+      upstream.mockClear();
+    }
+    const policy = scenario === 'daily cap' || scenario === 'monthly cap'
+      ? {...costPolicy(), dailyMicros: 359, monthlyMicros: scenario === 'monthly cap' ? 359 : 500, perRequestMicros: 180}
+      : costPolicy();
+    await enableCost(true, policy);
+    useMockM4a();
+    if (scenario === 'unknown provider') upstream.mockRejectedValueOnce(new GatewayError('UPSTREAM_TIMEOUT'));
+    else upstream.mockResolvedValue(transcript);
+    if (scenario === 'daily cap' || scenario === 'monthly cap') {
+      expect((await transcribe('asr-first')).status).toBe(200);
+      if (scenario === 'monthly cap') {
+        // Cross a UTC day without leaving the same month or expiring the synthetic policy.
+        now = Date.UTC(2026, 9, 18, 0);
+        await login();
+      }
+    }
+    expect((await transcribe('asr-second')).status).toBeGreaterThanOrEqual(400);
+    const exhausted = scenario === 'exhausted credits';
+    expect(upstream).toHaveBeenCalledTimes(exhausted ? 0 : 1);
+    expect(cost!.authority.snapshot()).toMatchObject({monthly: exhausted ? 0 : 180, held: !exhausted, pending: scenario === 'unknown provider' ? 1 : 0});
+    expect(credits.status(issued.principal)).toMatchObject({reserved: exhausted ? 0 : 1});
+  },
+);
+
+function deferredM4a() {
+  let entered!: () => void;
+  let release!: () => void;
+  const started = new Promise<void>(done => {entered = done;});
+  const inspect = jest.fn(async (bytes: Buffer, _signal?: AbortSignal) => {
+    entered();
+    await new Promise<void>(done => {release = done;});
+    return inspectMockM4a(bytes);
+  });
+  useMockM4a(inspect);
+  return {started, release: () => release(), inspect};
+}
+
+test('same job in flight cannot run another ASR measurement or dispatch', async () => {
+  await enableCost();
+  const blocked = deferredM4a();
+  upstream.mockResolvedValue(transcript);
+  const first = transcribe('asr-dedup');
+  await blocked.started;
+  try {
+    expect((await transcribe('asr-dedup')).status).toBe(409);
+    expect(blocked.inspect).toHaveBeenCalledTimes(1);
+    expect(upstream).not.toHaveBeenCalled();
+  } finally {
+    blocked.release();
+  }
+  expect((await first).status).toBe(200);
+  expect(upstream).toHaveBeenCalledTimes(1);
+  expect(cost!.authority.snapshot().daily).toBe(180);
+});
+
+test('ASR in-flight cost capacity blocks a different job before dispatch', async () => {
+  await enableCost(true, {...costPolicy(), maxConcurrent: 1});
+  useMockM4a();
+  let enter!: () => void;
+  let release!: () => void;
+  const entered = new Promise<void>(done => {enter = done;});
+  upstream.mockImplementation(async () => {
+    enter();
+    await new Promise<void>(done => {release = done;});
+    return transcript;
+  });
+  const first = transcribe('asr-concurrent-first');
+  await entered;
+  try {
+    expect((await transcribe('asr-concurrent-second')).status).toBe(503);
+    expect(upstream).toHaveBeenCalledTimes(1);
+    expect(cost!.authority.snapshot()).toMatchObject({daily: 180, pending: 1});
+    expect(credits.status(issued.principal)).toMatchObject({freeRemaining: 3, reserved: 1});
+  } finally {
+    release();
+  }
+  expect((await first).status).toBe(200);
+});
+
+test('PENDING account cannot invoke the M4A parser or reserve cost', async () => {
+  await enableCost();
+  const inspect = useMockM4a();
+  const policy = admission!.store.read();
+  admission!.store.patch({limit:0,expectedRevision:policy.revision,generation:policy.generation,
+    changeId:'no-asr-admission',approvalId:'reviewed-fixture',resume:false},issued.principal.account.identity.accountId);
+  const response = await transcribe('asr-pending');
+  expect(await response.json()).toEqual(ADMISSION_PENDING);
+  expect(inspect).not.toHaveBeenCalled();
+  expect(upstream).not.toHaveBeenCalled();
+  expect(cost!.authority.snapshot().daily).toBe(0);
+});
+
+test.each(['logout', 'deletion', 'participation', 'expiry', 'refund', 'maintenance'])(
+  'ASR parser await rechecks %s before reservations', async scenario => {
+    const owner = {};
+    if (scenario === 'maintenance') {
+      await stop();
+      quiescence = new LocalMaintenanceQuiescence();
+      quiescence.bindWriterSurfaces(owner, ['http-request']);
+      quiescence.attestSyntheticCoverage({bindingOwner: owner, surfaces: ['http-request'], capability: createSyntheticLocalCoverageForTests(), unknownWriters: []});
+    }
+    if (scenario === 'refund') {
+      expect((await purchase()).status).toBe(200);
+      for (let i = 0; i < 3; i++) expect((await generate('use-free-asr-' + i)).status).toBe(200);
+      upstream.mockClear();
+    }
+    await enableCost();
+    const blocked = deferredM4a();
+    const pending = transcribe('asr-recheck');
+    await blocked.started;
+    let drain: ReturnType<LocalMaintenanceQuiescence['drain']> | undefined;
+    try {
+      if (scenario === 'logout') service.logout(headers.Authorization, issued.requestId);
+      if (scenario === 'deletion') accounts.revokeAccount(issued.principal.account.identity.accountId);
+      if (scenario === 'participation') participation.deleteAccount(issued.principal.account.identity.accountId);
+      if (scenario === 'expiry') now = issued.principal.account.session.expiresAtMs + 1;
+      if (scenario === 'refund') credits.revokePurchase(purchaseReference('synthetic-paid-credit-token'));
+      if (scenario === 'maintenance') drain = quiescence!.drain({owner, timeoutMs: 3000});
+    } finally {
+      blocked.release();
+    }
+    expect((await pending).status).toBeGreaterThanOrEqual(400);
+    expect(upstream).not.toHaveBeenCalled();
+    if (scenario === 'expiry') now = Date.UTC(2026,9,17,9);
+    expect(cost!.authority.snapshot()).toMatchObject({daily: 0, pending: 0});
+    if (drain) quiescence!.resume(await drain);
+    if (!['logout', 'deletion'].includes(scenario)) expect(credits.status(issued.principal).reserved).toBe(0);
+  },
+);
+
+test.each(['timeout', 'disconnect'])('ASR %s cancels the parser and rejects late evidence', async scenario => {
+  await enableCost();
+  const blocked = deferredM4a();
+  if (scenario === 'timeout') cost!.asrParser!.timeoutMs = 40;
+  const controller = new AbortController();
+  const pending = transcribe('asr-cancel', mockM4a(), 1000, 'audio/m4a', controller.signal);
+  const captured = pending.then(response => response.status, () => 'aborted');
+  await blocked.started;
+  const signal = blocked.inspect.mock.calls[0][1]!;
+  const aborted = signal.aborted ? Promise.resolve() : new Promise<void>(done => signal.addEventListener('abort', () => done(), {once: true}));
+  if (scenario === 'disconnect') controller.abort();
+  try {
+    await aborted;
+    expect(await captured).toBe(scenario === 'timeout' ? 504 : 'aborted');
+  } finally {
+    blocked.release();
+  }
+  await new Promise<void>(done => setImmediate(done));
+  expect(upstream).not.toHaveBeenCalled();
+  expect(cost!.authority.snapshot()).toMatchObject({daily: 0, pending: 0});
+  expect(credits.status(issued.principal).reserved).toBe(0);
+});
 function useCounter(transport:typeof fetch,timeoutMs=1000){
   const adapter=new OpenAiInputTokenCounter({evidence:'MOCK_INPUT_TOKENS',credential:'synthetic-count-credential',fetchImpl:transport,timeoutMs});
   cost!.measure=(operation,input,signal)=>operation==='answer_generation'?adapter.measure(input,signal):undefined;

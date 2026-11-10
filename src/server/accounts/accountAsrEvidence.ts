@@ -1,0 +1,182 @@
+import {createHash} from 'crypto';
+import {PRODUCT_AI_MODELS} from '../../config/aiModels';
+import {GatewayError} from '../../ai/contracts/gatewayError';
+import type {TranscriptionRequest} from '../../ai/contracts';
+import {upstreamDeadline} from '../upstreamDeadline';
+import {trackMaintenanceWork} from './maintenanceWork';
+
+export const MAX_ACCOUNT_ASR_SECONDS = 180;
+const MAX_TABLE_ENTRIES = 65_536;
+const MODEL = PRODUCT_AI_MODELS.transcription;
+
+export type AccountAsrInput = TranscriptionRequest & {
+  audioBuffer: Buffer;
+  filename: string;
+  model: typeof MODEL;
+};
+
+// An injected parser must account for the whole container, including every track
+// and data reference. This interface has no approved runtime implementation.
+export type MockM4aInspection = {
+  evidence: 'MOCK_M4A_INSPECTION';
+  selfContained: boolean;
+  tracks: ReadonlyArray<{
+    kind: string;
+    codec: string;
+    timescale: number;
+    declaredTicks: number;
+    timing: ReadonlyArray<{sampleCount: number; deltaTicks: number}>;
+    chunks: ReadonlyArray<{offset: number; bytes: number; sampleCount: number}>;
+  }>;
+};
+export type MockM4aParser = {
+  inspect(bytes: Buffer, signal: AbortSignal): Promise<MockM4aInspection>;
+  timeoutMs?: number;
+};
+export type MockAsrMeasurement = Readonly<{
+  evidence: 'MOCK_ASR_TIMELINE';
+  complete: true;
+  model: typeof MODEL;
+  inputTokens: 0;
+  outputTokens: 0;
+  audioSeconds: number;
+  sha256: string;
+  bytes: number;
+  reportedMs: number;
+}>;
+
+function invalidMedia(): never {
+  throw new GatewayError('UNSUPPORTED_MEDIA');
+}
+
+function positiveInteger(value: number) {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
+// A deliberately narrow envelope. Unknown, extended, zero-size and repeated
+// boxes are rejected rather than assuming their payload has no extra audio.
+function mediaRange(bytes: Buffer) {
+  const seen = new Set<string>();
+  let media: {start: number; end: number} | undefined;
+  for (let offset = 0; offset < bytes.length;) {
+    if (bytes.length - offset < 8) invalidMedia();
+    const size = bytes.readUInt32BE(offset);
+    const kind = bytes.toString('latin1', offset + 4, offset + 8);
+    if (!['ftyp', 'moov', 'mdat'].includes(kind) || seen.has(kind)) invalidMedia();
+    if (offset === 0 && kind !== 'ftyp') invalidMedia();
+    const end = offset + size;
+    if (size <= 8 || end > bytes.length) invalidMedia();
+    if (kind === 'ftyp' && (size < 16 || size % 4 !== 0)) invalidMedia();
+    if (kind === 'mdat') media = {start: offset + 8, end};
+    seen.add(kind);
+    offset = end;
+  }
+  if (!media || !seen.has('moov')) invalidMedia();
+  return media;
+}
+
+function validatedSeconds(inspection: MockM4aInspection, media: ReturnType<typeof mediaRange>, reportedMs: number) {
+  if (inspection?.evidence !== 'MOCK_M4A_INSPECTION' || inspection.selfContained !== true || inspection.tracks?.length !== 1) invalidMedia();
+  const track = inspection.tracks[0];
+  if (track?.kind !== 'audio' || track.codec !== 'mp4a' || !positiveInteger(track.timescale) || track.timescale > 0xffffffff) invalidMedia();
+  const {timing, chunks} = track;
+  if (!Array.isArray(timing) || !timing.length || timing.length > MAX_TABLE_ENTRIES
+    || !Array.isArray(chunks) || !chunks.length || chunks.length > MAX_TABLE_ENTRIES) invalidMedia();
+
+  let ticks = 0n;
+  let timedSamples = 0n;
+  const timescale = BigInt(track.timescale);
+  const maxTicks = timescale * BigInt(MAX_ACCOUNT_ASR_SECONDS);
+  for (const run of timing) {
+    if (!run || !positiveInteger(run.sampleCount) || !positiveInteger(run.deltaTicks)) invalidMedia();
+    ticks += BigInt(run.sampleCount) * BigInt(run.deltaTicks);
+    if (ticks > maxTicks) invalidMedia();
+    timedSamples += BigInt(run.sampleCount);
+  }
+  if (!positiveInteger(track.declaredTicks) || ticks !== BigInt(track.declaredTicks)) invalidMedia();
+
+  let end = media.start;
+  let mappedSamples = 0n;
+  for (const chunk of chunks) {
+    if (!chunk || chunk.offset !== end || !positiveInteger(chunk.bytes)
+      || chunk.bytes > media.end - end || !positiveInteger(chunk.sampleCount)
+      || chunk.sampleCount > chunk.bytes) invalidMedia();
+    end += chunk.bytes;
+    mappedSamples += BigInt(chunk.sampleCount);
+  }
+  if (end !== media.end || mappedSamples !== timedSamples) invalidMedia();
+  if (!positiveInteger(reportedMs) || ticks * 1000n > BigInt(reportedMs) * timescale) {
+    throw new GatewayError('INVALID_REQUEST');
+  }
+  return Number(ticks) / track.timescale;
+}
+
+const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+
+export function assertAccountAsrBinding(input: AccountAsrInput, measured: MockAsrMeasurement) {
+  if (!Buffer.isBuffer(input.audioBuffer) || input.audioBuffer.length !== measured.bytes
+    || input.audioAsset?.file_size_bytes !== measured.bytes || input.audioAsset.duration_ms !== measured.reportedMs
+    || input.audioAsset.uri !== '' || input.audioAsset.mime_type !== 'audio/m4a'
+    || input.filename !== 'recording.m4a' || input.model !== MODEL || measured.model !== MODEL
+    || sha256(input.audioBuffer) !== measured.sha256) throw new GatewayError('SERVICE_NOT_READY');
+}
+
+export async function measureAccountAsr(input: AccountAsrInput, parser: MockM4aParser | undefined, signal: AbortSignal): Promise<MockAsrMeasurement> {
+  if (process.env.NODE_ENV !== 'test' || typeof parser?.inspect !== 'function') throw new GatewayError('SERVICE_NOT_READY');
+  const timeoutMs = parser.timeoutMs ?? 2000;
+  if (!positiveInteger(timeoutMs) || timeoutMs > 5000) throw new GatewayError('SERVICE_NOT_READY');
+  const media = mediaRange(input.audioBuffer);
+  const digest = sha256(input.audioBuffer);
+  const reportedMs = input.audioAsset.duration_ms;
+  const copy = Buffer.from(input.audioBuffer);
+  const deadline = upstreamDeadline(timeoutMs, signal);
+  let abort: (() => void) | undefined;
+  try {
+    if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+    const cancelled = new Promise<never>((_, reject) => {
+      abort = () => reject(new GatewayError('UPSTREAM_TIMEOUT'));
+      deadline.signal.addEventListener('abort', abort, {once: true});
+    });
+    const inspection = await Promise.race([
+      cancelled,
+      trackMaintenanceWork(async () => parser.inspect(copy, deadline.signal)),
+    ]);
+    if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+    if (sha256(copy) !== digest) throw new GatewayError('SERVICE_NOT_READY');
+    const measured: MockAsrMeasurement = Object.freeze({
+      evidence: 'MOCK_ASR_TIMELINE', complete: true, model: MODEL, inputTokens: 0, outputTokens: 0,
+      audioSeconds: validatedSeconds(inspection, media, reportedMs),
+      sha256: digest, bytes: copy.length, reportedMs,
+    });
+    assertAccountAsrBinding(input, measured);
+    return measured;
+  } catch (error) {
+    if (deadline.signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');
+    // Only relay the allowlisted local gate codes, never parser details.
+    if (error instanceof GatewayError && ['UNSUPPORTED_MEDIA', 'INVALID_REQUEST'].includes(error.code)) {
+      throw new GatewayError(error.code);
+    }
+    throw new GatewayError('SERVICE_NOT_READY');
+  } finally {
+    if (abort) deadline.signal.removeEventListener('abort', abort);
+    deadline.dispose();
+  }
+}
+
+// A server-side symbol keeps the mock receipt out of the client contract and
+// retained JSON. Provider responses have no way to create this evidence.
+export const MOCK_ASR_USAGE = Symbol('mock ASR usage receipt');
+export type MockAsrUsageStatistic = {evidence: 'MOCK_ASR_USAGE'; model: typeof MODEL} & (
+  {status: 'MATCHED'; seconds: number} | {status: 'MISSING' | 'INCONSISTENT'}
+);
+
+export function compareMockAsrUsage(receipt: any, measured: MockAsrMeasurement): MockAsrUsageStatistic {
+  const evidence = {evidence: 'MOCK_ASR_USAGE', model: MODEL} as const;
+  if (receipt === undefined) return {...evidence, status: 'MISSING'};
+  if (receipt?.evidence !== evidence.evidence || receipt.model !== measured.model) return {...evidence, status: 'INCONSISTENT'};
+  if (receipt.usage === undefined) return {...evidence, status: 'MISSING'};
+  const {type, seconds} = receipt.usage ?? {};
+  if (type !== 'duration' || !Number.isFinite(seconds) || seconds <= 0
+    || seconds > MAX_ACCOUNT_ASR_SECONDS || seconds !== measured.audioSeconds) return {...evidence, status: 'INCONSISTENT'};
+  return {...evidence, status: 'MATCHED', seconds};
+}
