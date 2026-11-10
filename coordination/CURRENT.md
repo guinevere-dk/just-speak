@@ -1,26 +1,33 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-11 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-17 / REVIEW
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-18 / READY — PREFLIGHT ONLY
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업/상태** | **RELEASE-004-PUBLIC-CAPACITY-17 / REVIEW — TEST_ONLY_TIMER_AUTHORITY_SEPARATION, 운영 PARTIAL/HOLD** |
-| 지시서 | [CAPACITY-17](tasks/RELEASE-004-PUBLIC-CAPACITY-17.md) |
-| 결과·검증 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-17-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-17-VALIDATION.json) |
-| 구현 SHA | `7e91e3c1c987313a977f732f2ce4ebd93994b2b4` |
-| 기반 | `e788d96da3baf8eb7b0b8623fac62f36089f10e2`; clean/ff-only 동기화. 협업 브랜치만 변경 |
-| 모델 | 권장 GPT-6.1 Sol / High. 실제 실행 모델/추론 강도 독립 attestation 없음 |
-| 변경 | test-only accountAsrEvidence의 hint/stts 대소 비교 제거. duration_ms는 양의 safe integer telemetry이며 요청 binding만 유지. 모바일·parser·비용·권리 코드 불변 |
-| 검증 | **17 suites / 508 PASS, FAIL0/제외0**, TS/workspace/diff exit0. 초기 재현/실패 기록은 별도 보존 |
-| 핵심 결과 | UI250ms+271ms 컨테이너 및 1ms+거의180초 파일 모두180초 예약. 파일/프레임 상한·SHA·권리·취소·PENDING/retained/비용 HOLD 유지 |
-| 실제 증거 한계 | 기존 CAP16 fixture/영수증 재사용, 이번 decoder/Android/실 OpenAI/CI 실행0. 손상 AAC payload는 컨테이너만으로 거부되지 않을 수 있음을 명시 |
-| 남은 P0 | 실제 Android codec/metadata·payload·공급자 시간/청구/rounding, 운영 cap/key/RBAC·Terra·legacy/live 및 구매 관문 미검증 |
-| 후속 계획 | 비개인 Android corpus2개 및 별도 승인 후 gpt-transcribe 총2회 한정 시험 초안. 이번 실행 승인/키 접근 없음 |
-| 제품/출시 | 무료 월3 + 비구독5/15/30, monthly-33 INACTIVE. **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false** |
-| 보존 | 앱88·runner·서버 frozen ref·08 후보·기존 fixture/캐시/사용자 자료 유지. signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD |
-| ChatGPT 검토 | **대기**. Codex 자체 PASS 처리 없음 |
-| 종료 | REVIEW 일반 push·원격 SHA 대조 후 중단. 다음 TASK 자동 실행·main 병합 없음 |
+| **유일한 다음 TASK** | **RELEASE-004-PUBLIC-CAPACITY-18 / READY — 실제 Android AAC·OpenAI 과금 증거의 승인 전 검문** |
+| 지시서 | [CAPACITY-18](tasks/RELEASE-004-PUBLIC-CAPACITY-18.md) |
+| 권장 모델 | GPT-6.1 Sol / High; 실행 모델·추론 강도 별도 보고 |
+| 기반 | CAP17 제출 원격 SHA `3a4c0dd55d0b093682b424aafc5de1b85d2756b8`; `codex/isolated-learning-transfer` 최신 fetch·clean/ff-only |
+| CAP17 최종 판정 | **PASS / TEST_ONLY_TIMER_AUTHORITY_SEPARATION**, 운영 PARTIAL/HOLD. [ChatGPT 검토](reports/RELEASE-004-PUBLIC-CAPACITY-17-CHATGPT-REVIEW.md) · [Codex 결과](reports/RELEASE-004-PUBLIC-CAPACITY-17-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-17-VALIDATION.json) |
+| 확인된 변경 | `accountAsrEvidence.ts` test-only: `reportedMs >= stts` 제거, 양의 safe-integer UI 힌트 유지. 서버 검증 container/file cap·원본 SHA·권리·180초 비용 예약 유지 |
+| CAP17 검증 | Codex 보고 **17 suite / 508 PASS, FAIL0·제외0**, TypeScript/workspace/diff exit0; 독립 CI·실기기·실 provider 없음 |
+| CAP18 목표 | 실 Android 비개인 AAC 2개와 gpt-transcribe 최대2회 시험에 필요한 fixture/격리/owner·강제 spend cap·API usage/rounding 관문 **read-only로 검증**. 승인 전 테스트 불가 조건을 정확히 보고 |
+| 중요한 운영 경계 | 공식 OpenAI spend **알림만으로 호출 중단 안 됨**. project/org `Enforce a hard limit` 및 별도 요청 수 제어의 실제 증거가 필요; 사용량은 optional·파일 stts와 동일 보장 없음 |
+| 남은 P0 | 실제 Android encoder/편집 목록·AAC bitstream/decoder·실 ASR 청구/요율·Terra schema/count·비용 owner/project cap/key/RBAC·legacy live·Play checkout |
+| 변경·접근 금지 | 실제 OpenAI/계수·실기기/Android 빌드/설치·키/운영 DB·Firebase/Play/Render·P12/DPAPI·기존 사용자 파일 접근/변경 **0회**. 앱88·runner·서버 frozen ref·08 후보/캐시 보존 |
+| 제품 및 출시 | 무료 월3·비구독 5/15/30회권·monthly-33 INACTIVE. **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false**. signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD |
+| 종료 | CAP18 preflight 결과 `PREFLIGHT_READY_FOR_OWNER_AUTHORIZATION` 또는 `OWNER_INPUT_REQUIRED/BLOCKED`로 REVIEW, 원격 SHA 확인·중단; 실 provider 호출 및 CAP19 자동 시작 금지 |
 
+## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-17 / ChatGPT 제한적 PASS
+
+| 항목 | 판정·증거 |
+| --- | --- |
+| 구현·제출 | `7e91e3c1c987313a977f732f2ce4ebd93994b2b4` · `3a4c0dd55d0b093682b424aafc5de1b85d2756b8`. [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-17-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-17-VALIDATION.json) |
+| ChatGPT 판정 | **PASS / TEST_ONLY_TIMER_AUTHORITY_SEPARATION**. [검토](reports/RELEASE-004-PUBLIC-CAPACITY-17-CHATGPT-REVIEW.md); 운영 PARTIAL/HOLD |
+| 코드·검증 | `reportedMs`를 신뢰되지 않는 telemetry로 분리. 소스/테스트 4파일, 17 suite/508 PASS0 FAIL/제외, TS/workspace/diff0. ChatGPT 독립 CI/실 runtime0 |
+| 정상 오거부 | source 250ms vs stts271.333ms 실제 CAP16 합성 fixture를 UI hint250ms로 test-only 처리. 클라이언트 1ms+거의180초 파일도 180초 예약, 180초 초과 원본 거부 |
+| 잔여 위험 | AAC payload 손상은 컨테이너 검사만으로 통과 가능, Android 인코더·실 gpt-transcribe usage/과금·공식 문서 반올림·조직/프로젝트 강제 지출 한도·legacy live 경로 미검증 |
+| 출시 | 비공개 기능 OFF·AAB0/1·graph0/1, PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false 유지 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-16 / ChatGPT 제한적 PASS
 
