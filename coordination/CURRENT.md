@@ -4,21 +4,21 @@
 
 | 항목 | 현재 |
 | --- | --- |
-| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-15 / READY — ASR 전체 오디오 디코딩 길이 × canonical 송신 일치, 비운영 안전 후보** |
-| 지시서 | [CAPACITY-15 — 실제 디코딩 길이·보낼 오디오 동일성](tasks/RELEASE-004-PUBLIC-CAPACITY-15.md) |
-| 권장 모델·추론 | **GPT-6 Astra / High**. 실 모델/추론 메타데이터 확인 여부 보고 |
+| **현재 작업 / 상태** | **RELEASE-004-PUBLIC-CAPACITY-15 / READY — 서버 M4A 길이 검증·최대 ASR 비용 선예약·provider usage 대조**. 2026-11-10 사용자 승인 간소화
+| 지시서 | [CAPACITY-15 — 간소화된 서버 길이·비용 검증](tasks/RELEASE-004-PUBLIC-CAPACITY-15.md). 이전 FFmpeg 전체 디코딩 필수 요구는 대체됨 |
+| 권장 모델·추론 | **GPT-6.1 Sol / High**. 실제 Codex 모델/추론 메타데이터 확인 여부 보고 |
 | 브랜치·진입 | `codex/isolated-learning-transfer`; 최신 원격 HEAD/clean 확인, ChatGPT CAPACITY-14 검토 반영. 08 전체 merge, HEAD 임의 rollback 금지 |
 | 직전 CAPACITY-14 판정 | **ChatGPT PASS / ISOLATED_MOCK_INPUT_TOKEN_CANDIDATE_ONLY**. 구현 `55c4ac4a33baf474d74c429277bffad00d75aa84`, Codex 제출 `518bdd645c22c8c8eac42ae30a745c8222a3a09e`; [ChatGPT 검토](reports/RELEASE-004-PUBLIC-CAPACITY-14-CHATGPT-REVIEW.md) |
 | CAPACITY-14 검증 | Codex 보고 **15 suites / 318 PASS, 0 FAIL/제외**, TS/workspace/diff exit0. GitHub 소스 대조, ChatGPT 독립 실행/CI 0회. [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-14-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-14-VALIDATION.json) |
-| 이번 목표 | M4A **완전 오디오 디코딩 성공+정상 EOF** 기반 서버측 길이/비용 증거, 동일 canonical 바이트만 fake ASR dispatch. 클라이언트 duration/파일 metadata를 비용 증거로 쓰지 않는다 |
-| 격리 실행 관문 | 검증된 pinned FFmpeg 바이너리/버전+OS 격리(네트워크·사용자 파일·secret 차단/상한)를 실제 증명할 때만 자식 프로세스 실행. 불충족 시 FFmpeg 실행·설치/다운로드0, source/mock 후보만 제출, runtime BLOCKED 명시 |
-| 비운영 증거 | mock decoder/합성 fixture는 실 FFmpeg·실 `gpt-transcribe` 성공 증거가 아니다. 초기/최종 테스트 수 분리, 실제 AI 0회 |
-| 모델별 P0 | Terra AnswerGeneration은 mock count parity 한정 PASS, 실 API/model/schema/요율 미검증. ASR 실디코딩 미완료. `practice_analysis` 신규 Account 경로 503 fail-closed 유지 |
+| 이번 목표 | 화면 녹음 타이머 유지, 서버 수신 M4A sample timeline 등으로 **180초 이하 길이**를 검증하거나 실패 시 거부·HOLD, **허용 최대 180초 비용 선예약**, optional `usage.seconds` 대조, 같은 원본 오디오 SHA로 fake ASR 호출. 풀 FFmpeg decode/PCM 변환은 이번 범위 아님 |
+| 파일 검증 관문 | 기존 byte/MIME/`ftyp` 검사 강화; 신뢰할 수 있는 서버측 길이 파서 불명확/손상/다중 stream/과소신고면 upstream 전 거부·HOLD. mock parser는 운영 증거 아님. FFmpeg/ffprobe 다운로드·설치·실행0 |
+| 비운영 증거 | test-only 가짜 parser·fake ASR·합성 M4A 중심. 실제 OpenAI 사용량·과금 0회. 공급자 응답의 `usage.seconds`는 선택 필드이므로 누락 시 예약 상한 보존 |
+| 모델별 P0 | Terra AnswerGeneration mock count parity만 PASS, 실 API/model/schema/요율 미검증. ASR server parser 신뢰·실 사용량 대조 미검증. `practice_analysis` Account 경로 503 fail-closed 유지 |
 | 최신 상품 계약 | 무료 월 **3회**, 만료 없는 비구독 **5/15/30회권(₩2,900/₩6,900/₩11,900)**. `monthly-33` INACTIVE |
 | 통제 경계 | CAPACITY-12/13/14 admission·PENDING·고객/비용 선예약·RTDN/refund/deletion/maintenance·retained replay 보존. 기능 기본 OFF / PUBLIC live 차단/실권한 검증 유지 |
 | 추가 출시 P0 | 공급자 실 Terra count/ASR 호출·500명 비용 cap·단일 writer/worker, 운영 승인/RBAC/마이그레이션/환불, Play checkout 전 gate, `VERORY_PRODUCT_MODE` 누락 legacy live 경로 |
 | 집계 구분 | 이전 Account5·Firebase MAU6·5회권 grant1/미사용 유료5는 별개, 실제 승인자/Play 정산 UNKNOWN. 조직 월 $15 한도 관측은 500명 공급 보증 아님 |
-| 제출 계약 | Codex CAPACITY-15 source+합성/격리 검증·RESULT·VALIDATION·CURRENT를 **REVIEW로 push 후 중단**. ChatGPT만 PASS/REWORK·다음 TASK; READY는 CAPACITY-15 하나 |
+| 제출 계약 | Codex CAPACITY-15 간소화 지시 기준 source+synthetic validation·RESULT·VALIDATION·CURRENT를 **REVIEW로 push 후 중단**. ChatGPT만 PASS/REWORK·후속 TASK; READY는 CAPACITY-15 하나 |
 | 운영/출시 | **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false**. signed AAB 0/1·release graph 0/1 미소진. TASK-026/028·Track B HOLD. 실제 OpenAI/Play/Render/Firebase/운영 DB/키·Android 빌드/기기 변경 금지 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-14 / PASS (mock 계수 후보 한정)
