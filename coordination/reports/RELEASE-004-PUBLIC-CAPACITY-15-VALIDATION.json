@@ -1,0 +1,276 @@
+{
+  "task": "RELEASE-004-PUBLIC-CAPACITY-15",
+  "dateKst": "2026-11-10",
+  "status": "REVIEW",
+  "scope": "ISOLATED_MOCK_ASR_CANDIDATE_ONLY",
+  "parserRuntime": "PARSER_RUNTIME_NOT_PROVEN",
+  "baseSha": "8eb46ed2b12f01f28ab64a1177d6946809991f30",
+  "implementationSha": "4948480cf79c318d1f5f636c77cc929ce0949018",
+  "finalTests": {
+    "suites": 16,
+    "passed": 391,
+    "failed": 0,
+    "skipped": 0,
+    "selection": "Four disjoint final groups only"
+  },
+  "runs": [
+    {
+      "group": "initial",
+      "artifact": "artifacts/capacity15-initial.json",
+      "sha256": "0e99376db758f1ec3653cd8e609a388c8fc79fcf370500d8d4b56716aee61145",
+      "bytes": 25985,
+      "passed": 58,
+      "failed": 1,
+      "skipped": 0,
+      "failedSuites": 2,
+      "suites": [
+        {
+          "path": "tests/accounts/accountAsrEvidence.test.ts",
+          "status": "failed",
+          "passed": 40,
+          "failed": 1,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "failed",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountCostAuthority.test.ts",
+          "status": "passed",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "group": "http-asr",
+      "artifact": "artifacts/capacity15-http-asr.json",
+      "sha256": "40c757760d29a99a67d154d04a3cae07528a2dca527055cbadc8f5cd17b59360",
+      "bytes": 37495,
+      "passed": 29,
+      "failed": 3,
+      "skipped": 49,
+      "failedSuites": 1,
+      "suites": [
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "failed",
+          "passed": 29,
+          "failed": 3,
+          "skipped": 49
+        }
+      ]
+    },
+    {
+      "group": "final-asr",
+      "artifact": "artifacts/capacity15-final-asr.json",
+      "sha256": "2db327222437b1abadff60c9962cc43d3eca84842e092e0b8c32c75d6c280f09",
+      "bytes": 32272,
+      "passed": 101,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/accountAsrEvidence.test.ts",
+          "status": "passed",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountCostAuthority.test.ts",
+          "status": "passed",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/security/publicCostBoundary.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountInputTokenCounter.test.ts",
+          "status": "passed",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "group": "final-gateway",
+      "artifact": "artifacts/capacity15-final-gateway.json",
+      "sha256": "9c2db47464486fd56cee96e0d882a28636be2308b4174793343b2e4179dd1017",
+      "bytes": 28794,
+      "passed": 83,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "passed",
+          "passed": 83,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "group": "final-ledger",
+      "artifact": "artifacts/capacity15-final-ledger.json",
+      "sha256": "6f686e74c6b82c12062607b6926e0ce80a5d8ece733731e5212f73700c02fe58",
+      "bytes": 42073,
+      "passed": 116,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/accountAdmission.test.ts",
+          "status": "passed",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/commerce/creditPackRecovery.test.ts",
+          "status": "passed",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/commerce/creditPacks.test.ts",
+          "status": "passed",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountDeletionInventories.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/accounts/accountAiSettlements.test.ts",
+          "status": "passed",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "group": "final-server",
+      "artifact": "artifacts/capacity15-final-server.json",
+      "sha256": "cdec2ad0e05a5dfad18c7d9abfd89fe358f795bf380fe75b9f1d8d82aca674a9",
+      "bytes": 43116,
+      "passed": 91,
+      "failed": 0,
+      "skipped": 0,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/server/betaGateway.test.ts",
+          "status": "passed",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/server/creditPackVerificationServer.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/server/accountVerificationRuntime.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/security/secretBoundary.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/server/responsesDataMinimization.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "path": "tests/server/maintenanceQuiescence.test.ts",
+          "status": "passed",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  ],
+  "abortedRuns": [
+    {
+      "group": "focused",
+      "exitCode": 1,
+      "completedSuitesObserved": 2,
+      "artifactWritten": false,
+      "cause": "UNKNOWN_NO_JEST_SUMMARY"
+    }
+  ],
+  "checks": {
+    "typescriptNoEmit": 0,
+    "workspaceCheck": 0,
+    "gitDiffCheck": 0,
+    "sourceAndTestSensitivePatternFindings": 0
+  },
+  "evidence": {
+    "maxAsrSecondsReserved": 180,
+    "usageEvidence": "MOCK_ASR_USAGE",
+    "parserEvidence": "MOCK_M4A_INSPECTION",
+    "realParserRuns": 0,
+    "realOpenAiCalls": 0,
+    "ffmpegOrFfprobeRuns": 0,
+    "productionChanges": 0,
+    "androidBuilds": 0,
+    "rawLocalEvidenceBytes": 209735
+  },
+  "frozenRefs": {
+    "app88": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+    "candidate08": "e040fe2240a8167e478e4b2b7ac23bcada154d6b"
+  },
+  "release": {
+    "AAB_READY": false,
+    "PUBLIC_COST_CLOSURE": false,
+    "PRODUCTION_NO_GO": true,
+    "signedAabUsed": 0,
+    "signedAabAuthorized": 1,
+    "releaseGraphUsed": 0,
+    "releaseGraphAuthorized": 1,
+    "hold": [
+      "TASK-026",
+      "TASK-028",
+      "Track B"
+    ]
+  }
+}
