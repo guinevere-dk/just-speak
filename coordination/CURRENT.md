@@ -1,23 +1,27 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-11 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-20 / READY — Flip5 비개인 실녹음 QA
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-20 / REVIEW — QA 녹음 경로 불일치
 
 | 항목 | 현재 |
 | --- | --- |
-| 현재 TASK | **CAPACITY-20 / READY (실행 전)** |
-| 지시서 | [CAPACITY-20](tasks/RELEASE-004-PUBLIC-CAPACITY-20.md) |
-| 사용자 승인 | 2026-11-11: **Flip5 SM-F731N**의 비개인 A1(연속)/A2(pause-resume) 최대2건 생성·해당 원본만 오프라인 추출/검증. Fold8·기존 계정·저장 데이터 및 운영 접근 금지 |
-| 권장 모델 | **GPT-6 Astra / High** — 실제 실행 모델·추론 강도는 수행자가 별도 기록 |
-| 선행 결과 | CAP19 **ACCEPTED_SAFE_STOP / RUNTIME_BLOCKED**, [ChatGPT REVIEW](reports/RELEASE-004-PUBLIC-CAPACITY-19-CHATGPT-REVIEW.md) · [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-19-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-19-VALIDATION.json) |
-| CAP19 미획득 | AVD/ADB/녹음 0회. Windows host outbound/자원 격리 증명 불가. 새 Android AAC 원본 0개 |
-| 다음 QA 경로 | 기존 검증된 `com.justspeak.app.qa` code88 Debug **독립 설치만** 허용(기존 QA 패키지 미설치일 때); SHA·signer/USB 대상 확인 필수. 앱 원본/사용자 데이터/기존 앱은 불변 |
-| 녹음·파일 | A1/A2 각각 최대1회. 보존된 새 두 파일의 raw bytes만 package-scoped `run-as` 등으로 읽기. **개인성 불확실하면 중단, 원본 Git push 금지** |
-| 검증 항목 | 실제 Android MediaRecorder·UI/native 시간 분리·M4A 구조/AAC 완전 디코딩·`inspectM4aContainer` 호환성. 별도 기기/녹음/AI 대체 불가 |
-| 주요 중단 조건 | Flip5 아닌 serial, 다른 디바이스 동시 인식, QA APK 불일치/이미 설치, 오프라인 불가, 실계정 필요, A2 UI 미제공, 특정 파일 추출 불가, 음성 개인성 위험 |
-| 실행 상태 | **0회 — 지시서만 발행.** 이전 CAP17 508 PASS는 test-only 과거 결과, 이번 Android 검증으로 재집계 금지 |
-| 출시·보존 | **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false / 기능 OFF**. signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD |
-| 별도 승인 대기 | 전용 OpenAI 프로젝트·강제 예산 한도·키·최다2회 실제 gpt-transcribe 유료 호출은 미승인. CAP20 범위 밖 |
-| 종료 | CAP20 RESULT/VALIDATION/CURRENT REVIEW·원격 SHA 확인 후 중단. CAP21/main 병합·배포 자동 시작 금지 |
+| 현재 TASK | **CAPACITY-20 / REVIEW** |
+| 지시서 | [CAP20](tasks/RELEASE-004-PUBLIC-CAPACITY-20.md) |
+| 결과 | **BLOCKED / PINNED_QA_RECORDING_ROUTE_MISMATCH** |
+| 기준 SHA | `9dbb400cd10b6e300f061a5bbbb8e575975d4433`; clean/fetch/ahead0·behind3/ff-only |
+| 모델 | 권장 GPT-6 Astra / High. 실제 실행 모델·추론 강도 독립 attestation 미제공 |
+| 구현 커밋 | 없음 — 코드 변경0, 문서 전용 제출 |
+| 보고서 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-20-VALIDATION.json) |
+| 기기 검문 | adb devices1회, 단일 승인 Flip5 SM-F731N / Android16 확인. 해당 serial만 model/OS/QA 설치 여부 조회. 기존 서버 재시작0 |
+| APK 검증 | 승인 SHA/59,689,501bytes/QA cert 일치. com.justspeak.app.qa code88 Debug, v2 서명검증·ARM64/Hermes PASS |
+| 실제 차단 | APK vault bool=false, JS ACCOUNT_VAULT_ENABLED=false. 무계정 UI는 AudioService/expo-audio 경로로 분기하며 요구된 AccountVault/files/Audio 계약과 불일치 |
+| 기기 변경·파일 | QA 미설치 확인. 설치/실행/설정 변경0, A1 0/1·A2 0/1, 추출0·payload0bytes. 앱/사용자 DB·녹음 열람0 |
+| privacy | 사용자 직접 오프라인·조용한 환경 확인 응답 미수신. 코드 경로 차단과 별개, VERIFIED로 추정하지 않음 |
+| 다음 최소 결정 | 기존 APK의 실제 expo-audio 경로·파일 계약을 한정 QA 범위로 승인할지 결정. AccountVault 필수이면 별도 최소 QA 코드/빌드 승인 필요. 이번 변경/실행 없음 |
+| 검증 | workspace/source·manifest hash/frozen ref/문서 링크/민감정보·diff 검사. 새 녹음/decoder/parser/unit/TS 실행0 |
+| 보존·출시 | 앱88/runner/server/08·QA APK/키/캐시 보존. **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false / 기능 OFF** |
+| 기타 HOLD | signed AAB0/1·release graph0/1 미소진. TASK-026/028·Track B HOLD. 실제 OpenAI/운영/결제/출시0 |
+| ChatGPT 검토 | 대기 — 최종 PASS 처리 없음 |
+| 종료 | REVIEW 일반 push·원격 SHA 대조 후 중단. CAP21/main 병합·다음 TASK 자동 시작 금지 |
 
 ## 승인 기록 — CAPACITY-20 / Flip5 실기기 한정
 

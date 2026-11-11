@@ -1,0 +1,263 @@
+{
+  "task": "RELEASE-004-PUBLIC-CAPACITY-20",
+  "status": "REVIEW",
+  "result": "BLOCKED",
+  "blocker": "PINNED_QA_RECORDING_ROUTE_MISMATCH",
+  "base_sha": "9dbb400cd10b6e300f061a5bbbb8e575975d4433",
+  "git_sync": {
+    "start": "65446a66517e71e25710810561409a05da94e38b",
+    "ahead": 0,
+    "behind": 3,
+    "ff_only": true,
+    "initial_clean": true
+  },
+  "model": {
+    "recommended": "GPT-6 Astra / High",
+    "actual_independent_attestation": "NOT_AVAILABLE",
+    "subagents": 0
+  },
+  "device": {
+    "result": "TARGET_MATCH",
+    "devices_calls": 1,
+    "count": 1,
+    "model": "SM-F731N",
+    "os": "16"
+  },
+  "qa_install_state": {
+    "result": "QA_NOT_INSTALLED",
+    "query_count": 1,
+    "exit_code": 1,
+    "existing_app_data_reads": 0
+  },
+  "apk": {
+    "result": "APK_STATIC_PASS",
+    "bytes": 59689501,
+    "sha256": "6c6a5d9689bb42dfa726dc116c58f4048dffc5ac6ed4c5bbea68416163cbc7f6",
+    "package": "com.justspeak.app.qa",
+    "versionCode": 88,
+    "versionName": "1.1.9.qa",
+    "debuggable": true,
+    "signerSha256": "2643e2b373b40097790ff6a184d172ef3db5ad56b40ef18e0518711db4f84116",
+    "apksignerExit": 0,
+    "aaptExit": 0,
+    "signatureSchemes": [
+      "Verified using v1 scheme (JAR signing): false",
+      "Verified using v2 scheme (APK Signature Scheme v2): true",
+      "Verified using v3 scheme (APK Signature Scheme v3): false",
+      "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+      "Verified using v4 scheme (APK Signature Scheme v4): false"
+    ],
+    "abi": [
+      "arm64-v8a"
+    ],
+    "hermesBytes": 3000916,
+    "hermesSha256": "c5875462f0af7895138e6ba15536a62c0514b0dcfa2b3f5239ab61c60cbb1440",
+    "buildConfigFromDex": {
+      "VERORY_ACCOUNT_AI_VERIFICATION": false,
+      "VERORY_ACCOUNT_BILLING": false,
+      "VERORY_ACCOUNT_VERIFICATION_CLIENT": false,
+      "VERORY_INTERNAL_PLAY_ACCOUNT_CANARY": false,
+      "VERORY_LOCAL_FAST_DEV": false,
+      "VERORY_OFFLINE_LEARNING_METADATA": false,
+      "VERORY_QA_STANDALONE": true,
+      "VERORY_TRANSFER_WORKSPACE": false
+    },
+    "tools": [
+      {
+        "name": "aapt.exe",
+        "sha256": "c528418af0c5152650d9532485f371e8eed98e1436d1ab1a197580b97917b561"
+      },
+      {
+        "name": "apksigner.jar",
+        "sha256": "3716d9311e55d2b0918a2fd9d54ba9e406c5f6abeea700b287f11259bc163dec"
+      },
+      {
+        "name": "java.exe",
+        "sha256": "5e0fab9f07952ceb6e71eb9fd33e1ed69959904ca00cf70869b7baf516a98016"
+      }
+    ]
+  },
+  "apk_resource_values": {
+    "verory_account_vault_enabled": false,
+    "verory_google_auth_enabled": false,
+    "verory_account_canary_enabled": false,
+    "verory_internal_play_account_canary_enabled": false
+  },
+  "apk_resource_value_evidence": {
+    "resource_flags": {
+      "verory_account_vault_enabled": [
+        "      spec resource 0x7f050004 com.justspeak.app.qa:bool/verory_account_vault_enabled: flags=0x00000000\n      spec resource 0x7f050005 com.justspeak.app.qa:bool/verory_auth_enabled: flags=0x00000000\n      spec resource 0x7f050006 com.justspeak.app.qa:bool/verory_google_auth_enabled: flags=0x00000000",
+        "        resource 0x7f050004 com.justspeak.app.qa:bool/verory_account_vault_enabled: t=0x12 d=0x00000000 (s=0x0008 r=0x00)\n          (boolean) false\n        resource 0x7f050005 com.justspeak.app.qa:bool/verory_auth_enabled: t=0x12 d=0x00000000 (s=0x0008 r=0x00)"
+      ],
+      "verory_google_auth_enabled": [
+        "      spec resource 0x7f050006 com.justspeak.app.qa:bool/verory_google_auth_enabled: flags=0x00000000\n      spec resource 0x7f050007 com.justspeak.app.qa:bool/verory_internal_play_account_canary_enabled: flags=0x00000000\n      config (default):",
+        "        resource 0x7f050006 com.justspeak.app.qa:bool/verory_google_auth_enabled: t=0x12 d=0x00000000 (s=0x0008 r=0x00)\n          (boolean) false\n        resource 0x7f050007 com.justspeak.app.qa:bool/verory_internal_play_account_canary_enabled: t=0x12 d=0x00000000 (s=0x0008 r=0x00)"
+      ],
+      "verory_account_canary_enabled": [
+        "      spec resource 0x7f050003 com.justspeak.app.qa:bool/verory_account_canary_enabled: flags=0x00000000\n      spec resource 0x7f050004 com.justspeak.app.qa:bool/verory_account_vault_enabled: flags=0x00000000\n      spec resource 0x7f050005 com.justspeak.app.qa:bool/verory_auth_enabled: flags=0x00000000",
+        "        resource 0x7f050003 com.justspeak.app.qa:bool/verory_account_canary_enabled: t=0x12 d=0x00000000 (s=0x0008 r=0x00)\n          (boolean) false\n        resource 0x7f050004 com.justspeak.app.qa:bool/verory_account_vault_enabled: t=0x12 d=0x00000000 (s=0x0008 r=0x00)"
+      ],
+      "verory_internal_play_account_canary_enabled": [
+        "      spec resource 0x7f050007 com.justspeak.app.qa:bool/verory_internal_play_account_canary_enabled: flags=0x00000000\n      config (default):\n        resource 0x7f050000 com.justspeak.app.qa:bool/abc_action_bar_embed_tabs: t=0x12 d=0xffffffff (s=0x0008 r=0x00)",
+        "        resource 0x7f050007 com.justspeak.app.qa:bool/verory_internal_play_account_canary_enabled: t=0x12 d=0x00000000 (s=0x0008 r=0x00)\n          (boolean) false\n      config port:"
+      ]
+    },
+    "aapt_exit": 0
+  },
+  "user_privacy_confirmation": "NOT_RECEIVED_BEFORE_INDEPENDENT_TECHNICAL_STOP",
+  "call_counts": {
+    "adb_devices": 1,
+    "adb_serial_model": 1,
+    "adb_serial_os": 1,
+    "adb_serial_qa_presence": 1,
+    "adb_cli_total": 4,
+    "existing_server_version_success": 1,
+    "other_serial_commands": 0,
+    "adb_server_restart": 0,
+    "qa_install": 0,
+    "app_launch": 0,
+    "run_as": 0,
+    "device_screenshots": 0,
+    "device_setting_changes": 0,
+    "existing_app_data_reads": 0,
+    "apksigner_verify": 1,
+    "aapt_badging": 1,
+    "aapt_resources_including_output_decode_failure": 2,
+    "keytool_or_keystore_read": 0,
+    "decoder": 0,
+    "server_parser": 0,
+    "unit_tests": 0,
+    "typescript_checks": 0,
+    "downloads": 0,
+    "builds": 0,
+    "live_ai": 0,
+    "payments": 0,
+    "production_changes": 0
+  },
+  "captures": {
+    "A1": {
+      "attempts": 0,
+      "maximum": 1,
+      "status": "NOT_CREATED"
+    },
+    "A2": {
+      "attempts": 0,
+      "maximum": 1,
+      "status": "NOT_CREATED"
+    },
+    "exports": 0,
+    "provider_billing": "NOT_TESTED",
+    "native_capture_evidence": "NOT_PROVEN"
+  },
+  "storage": {
+    "new_payload_bytes": 0,
+    "payload_limit_bytes": 52428800,
+    "capture_runtime_seconds": 0,
+    "capture_limit_seconds": 1800,
+    "new_qa_root": false,
+    "new_audio_files": 0,
+    "deleted_bytes": 0,
+    "original_apk_unchanged": true,
+    "volume_free_single_final_bytes": 17463009280,
+    "volume_free_observed_utc": "2026-11-11T11:50:18.567268+00:00",
+    "volume_delta_attributable_to_task": "NOT_MEASURED"
+  },
+  "tool_history": [
+    "Optional prior verifier path not found; corrected to tracked scripts/androidQaAutonomous06/verify_apk.py; script not executed because it reads a QA key.",
+    "Memory tool homeDir unavailable and JS binding errors; no device execution.",
+    "Restricted memory-tool loopback connection EACCES; permissioned read-only exec succeeded without restarting ADB.",
+    "First aapt resource result decoding failed under cp949; repeated static resource read using explicit UTF-8."
+  ],
+  "frozen_refs": {
+    "release/minimal-88-20261103": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "release/isolated-play-signing-20261104": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "release/account-p0-completion-20261104": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "workspace_check": {
+    "exit_code": 0,
+    "version": "1.1.9",
+    "version_code": 88,
+    "release82Ancestor": true
+  },
+  "signed_aab": "0/1",
+  "release_graph": "0/1",
+  "holds": [
+    "TASK-026",
+    "TASK-028",
+    "Track B"
+  ],
+  "AAB_READY": false,
+  "PUBLIC_COST_CLOSURE": false,
+  "production": "NO_GO",
+  "source_binding": [
+    {
+      "path": "App.tsx",
+      "git_blob": "a434e3be2a0368784dd000f095aa7508d31c25bb",
+      "sha256_git_blob": "e6e37e77f980f0120ad565c023cc5c8bdca9620d676e9d04788a4dba6d9a7092",
+      "qa06_manifest_match": true,
+      "current_matches_frozen": true
+    },
+    {
+      "path": "AppMain.tsx",
+      "git_blob": "1cf7367523136772ab91c771bd89343e221b66ff",
+      "sha256_git_blob": "365d6d61a45dc6dd47441253f0366cc17ed02fc046b1a2cf1df366e2397c3300",
+      "qa06_manifest_match": true,
+      "current_matches_frozen": true
+    },
+    {
+      "path": "src/accounts/contracts.ts",
+      "git_blob": "e31aa744465d2a615badd438643fc2b2498fdae3",
+      "sha256_git_blob": "a57e7ba85891cadd6e2ab55aca4fffd2c5f9e87635f076f29d45065ca44ada6a",
+      "qa06_manifest_match": true,
+      "current_matches_frozen": true
+    },
+    {
+      "path": "src/config/accountDevelopment.ts",
+      "git_blob": "8ebb396e2f83fe32fb6fc4f9b0d49c540bf67e22",
+      "sha256_git_blob": "f5a722fe4263ed8a493e69358bcc0a908f484c714775de7773b9a9409d89554f",
+      "qa06_manifest_match": true,
+      "current_matches_frozen": true
+    },
+    {
+      "path": "src/ui/useRecordingDraft.ts",
+      "git_blob": "3d3ffe047bb9cd193216aff4e3636b91cc46ff07",
+      "sha256_git_blob": "f82ffaa67564343c7641cce4bcab1a6130e0f9bfe73c338d2a03d957866d23f8",
+      "qa06_manifest_match": true,
+      "current_matches_frozen": true
+    },
+    {
+      "path": "src/accounts/nativeVaultRecording.ts",
+      "git_blob": "a929205b81de2172b96b062443309fa9e5ce30d6",
+      "sha256_git_blob": "69af5e474b2e659d318f23917095567db95f52f7dc6fb40156a33a4110629287",
+      "qa06_manifest_match": true,
+      "current_matches_frozen": true
+    },
+    {
+      "path": "src/services/audioService.ts",
+      "git_blob": "e8a6b05c7dda864cdb2ea61e9002412129c64278",
+      "sha256_git_blob": "21d98df7b32b496f9baa45ec77111d48504fda5831f72ce66b8c4d0c8b022da4",
+      "qa06_manifest_match": true,
+      "current_matches_frozen": true
+    },
+    {
+      "path": "android/app/src/main/java/com/justspeak/app/AppBuildInfoModule.kt",
+      "git_blob": "d8df5d0ee97b4c2734958722ce8ecc687aecaa52",
+      "sha256_git_blob": "aa0b59405e7ae1e7647c09234391a8235b32fc053f9d8389da4d9282bf6cefd5",
+      "qa06_manifest_match": true,
+      "current_matches_frozen": true
+    }
+  ],
+  "checks": {
+    "links_count": 75,
+    "links_exist": "PASS",
+    "approval_history_preserved": "PASS",
+    "frozen_refs": "PASS",
+    "source_binding": "PASS",
+    "limited_sensitive_pattern_scan": "PASS",
+    "git_diff_check_exit": 0
+  },
+  "document_sizes_bytes": {
+    "coordination/reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md": 10779,
+    "coordination/CURRENT.md": 43243
+  }
+}
