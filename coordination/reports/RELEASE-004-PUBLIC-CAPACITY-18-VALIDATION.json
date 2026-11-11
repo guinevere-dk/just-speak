@@ -1,0 +1,198 @@
+{
+  "task": "RELEASE-004-PUBLIC-CAPACITY-18",
+  "status": "REVIEW",
+  "result": "OWNER_INPUT_REQUIRED/BLOCKED",
+  "checked_date": "2026-11-11",
+  "base_sha": "cf048a60fa64ba6dfc33e1b7b1bf1a9df93c5efa",
+  "prior_cap17_submission_sha": "3a4c0dd55d0b093682b424aafc5de1b85d2756b8",
+  "model": {
+    "recommended": "GPT-6.1 Sol / High",
+    "actual_independent_attestation": "NOT_AVAILABLE"
+  },
+  "scope": "READ_ONLY_PREFLIGHT_DOCUMENTATION_ONLY",
+  "workspace_check": {
+    "command": "npm run workspace:check",
+    "exit_code": 0,
+    "version": "1.1.9",
+    "versionCode": 88,
+    "release82Ancestor": true
+  },
+  "checks": {
+    "source_link_existence": "PASS",
+    "current_history_preserved": "PASS",
+    "git_diff_check_exit": 0,
+    "limited_document_sensitive_pattern_scan": "PASS",
+    "linked_source_unchanged_vs_base": "PASS",
+    "frozen_refs_match": "PASS",
+    "initial_staged_diff": "Trailing blank line at report EOF detected; removed before commit"
+  },
+  "public_source_evidence": [
+    {
+      "path": "android/app/src/main/java/com/justspeak/app/AccountVaultModule.kt",
+      "sha256_worktree_bytes": "5198d6825673fbb0a8b927255a59dd86068cbdc1ceca084d72ac6a9e3aeec952",
+      "git_blob": "0952fb254644cbaeb3b85d8ed50e2ff8b25ee641"
+    },
+    {
+      "path": "src/accounts/nativeVaultRecording.ts",
+      "sha256_worktree_bytes": "b81178430468824363bfe181675062ff9e274cf3778de5ed799744b3d72e2a27",
+      "git_blob": "a929205b81de2172b96b062443309fa9e5ce30d6"
+    },
+    {
+      "path": "src/ai/adapters/gatewayAiProvider.ts",
+      "sha256_worktree_bytes": "12247df59f71b5de76fa53e83b01ad0023e9356466add5f6dc3d0b0cd4cb0751",
+      "git_blob": "ffec6bde2b33134c84742e5fb2126cda1b83e619"
+    },
+    {
+      "path": "src/server/accounts/accountAdmissionRoutes.ts",
+      "sha256_worktree_bytes": "4ba643be4f221bd207f1b8bbac6679bf4d02656a03f91df2608937856e8281ba",
+      "git_blob": "fd1ba33a1b5881bf49c50fa76244a9bd4853d216"
+    },
+    {
+      "path": "src/server/accounts/accountAiRoutes.ts",
+      "sha256_worktree_bytes": "67c366ade21a5d8499966596762652cf21f4aec57b11b67fd13f8d67d0d7bebf",
+      "git_blob": "412d599ad6249f8a30207df3969fc35fac210cda"
+    },
+    {
+      "path": "src/server/accounts/accountAsrEvidence.ts",
+      "sha256_worktree_bytes": "2b289a98b485b4a9b7d8b052b6242650cd28156a64f2a4b6c781b8aa3387dda6",
+      "git_blob": "a085bf254e76e71e0023c914866b56c1080ec28f"
+    },
+    {
+      "path": "src/server/accounts/accountCostAuthority.ts",
+      "sha256_worktree_bytes": "39580f718025c26c2d9d3058526ab4e3557674da5f43deb73e7d2d4973710790",
+      "git_blob": "1cfb58a79d78d0f56684f6ae78ae405a4c59568d"
+    },
+    {
+      "path": "src/server/accounts/accountGatewayComposition.ts",
+      "sha256_worktree_bytes": "3ca8bf35cb6ec81c92a97a97c58a2509f882584633a3878575f8ed8494e5f52a",
+      "git_blob": "2f653507a39eac61250ee9bdec230c3fde0db9d6"
+    },
+    {
+      "path": "src/server/accounts/accountVerificationRuntime.ts",
+      "sha256_worktree_bytes": "3b7f97c60b27eb202f83bbdf0b4d6449850553aba61943f2c98f2f6c21394e7b",
+      "git_blob": "6246f23d8b07ffb53322f5c18dce1422b138fb17"
+    },
+    {
+      "path": "src/server/accounts/accountVerificationServer.ts",
+      "sha256_worktree_bytes": "38e2982e425c63933bbd143ca43a877a0ad9afc57c822a901e224ff1d37b9750",
+      "git_blob": "6d5c0682083b7470d2adfca98ed2298c0835f29b"
+    },
+    {
+      "path": "src/server/accounts/m4aContainer.ts",
+      "sha256_worktree_bytes": "fe016d7f8126f3aee21b4d5ae6a79da6681504803bff0dcc7e01baf889aedee3",
+      "git_blob": "564c7208b11d8bc95029848be783a9aef8a81a3b"
+    },
+    {
+      "path": "src/server/admin/adminMonitor.ts",
+      "sha256_worktree_bytes": "d14f99138342c4bb6b7d35eae840eae6a488b0529a68d02d62f568d1ad15add5",
+      "git_blob": "8c3ca4766cda04bee97ee2a56b2ec4af9c0436cb"
+    },
+    {
+      "path": "src/server/betaRequest.ts",
+      "sha256_worktree_bytes": "5467e443a1cd0c71d858cc1667f64318670e7c85178ef0f65ce079ece2e21312",
+      "git_blob": "b2d9d69bff5525fd5ad4529c5408df7fac3ddbe3"
+    },
+    {
+      "path": "src/server/gatewayServer.ts",
+      "sha256_worktree_bytes": "090f3b4863f64b9ca275acb754e6a6362e37da727288ebabeb8d2fc8ddbd9dcf",
+      "git_blob": "8306df8b0a6285ce822716650f2c258e4802869b"
+    },
+    {
+      "path": "src/server/publicLiveBoundary.ts",
+      "sha256_worktree_bytes": "321a7e0deb507f7efd6428d1eee76e4e5a7bf8cc27c9d87e7139385a6a03224f",
+      "git_blob": "9b59f9430d4ac56aadd13e92bebb66880f2701ed"
+    },
+    {
+      "path": "src/server/runGateway.ts",
+      "sha256_worktree_bytes": "4ccd691157e27f7a1f00d34feaf50b730420d00e59bbcfaa7670d0ad877db771",
+      "git_blob": "a4d7c9f54676d1f252191c2843f4f643c078ae1f"
+    },
+    {
+      "path": "src/server/serverOpenAiAdapters.ts",
+      "sha256_worktree_bytes": "cf86f03f963393d12fa52b0562d972963a6bedeae509a6205b3913a75dbbe70a",
+      "git_blob": "cf0ff9cdca63a1b515a18e1301d0b863b9730346"
+    },
+    {
+      "path": "src/services/audioService.ts",
+      "sha256_worktree_bytes": "2f4134d14c1c738457195b9543e0d10232979cdddb1b4fa9cc86f9f49caa30cd",
+      "git_blob": "e8a6b05c7dda864cdb2ea61e9002412129c64278"
+    },
+    {
+      "path": "src/services/learningPipelineService.ts",
+      "sha256_worktree_bytes": "8f479122e183644a3e984e39e2212265fffdcaa8eb093c2e8a44dddfdda06558",
+      "git_blob": "054e83a7caad9ccb94a89ad3307dc37d79f25c25"
+    },
+    {
+      "path": "src/services/recordingDraft.ts",
+      "sha256_worktree_bytes": "083aa9590e5536ec91b783c3e7fabd4027025e0ee5d31d4dd6c1ebd406116398",
+      "git_blob": "eca7493af157e6e0b81a2e58755ed763f39a6917"
+    },
+    {
+      "path": "src/ui/RecorderPanel.tsx",
+      "sha256_worktree_bytes": "10299aa5052e9f8990ea2b403c6542f641c681e36d8961067bb202207ba5da96",
+      "git_blob": "602dea77ff84f3bdb4a97422e44a669cec60e081"
+    }
+  ],
+  "frozen_refs": {
+    "release/minimal-88-20261103": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "release/isolated-play-signing-20261104": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "release/account-p0-completion-20261104": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "official_sources": [
+    "https://developers.openai.com/api/docs/models/gpt-transcribe",
+    "https://developers.openai.com/api/docs/guides/spend-limits",
+    "https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create",
+    "https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/usage/methods/audio_transcriptions"
+  ],
+  "official_docs_observed": {
+    "model": "gpt-transcribe",
+    "usd_per_minute": 0.0045,
+    "response_usage_optional": true,
+    "hard_limit_enforcement_not_instantaneous": true,
+    "actual_account_configuration": "UNKNOWN"
+  },
+  "proposal_only": {
+    "max_requests": 2,
+    "retry": 0,
+    "reserve_seconds_per_request": 180,
+    "estimated_usd": 0.027,
+    "owner_approval_envelope_usd": 0.05,
+    "absolute_trial_cap_guaranteed": false,
+    "actual_trial_authorized": false
+  },
+  "new_execution_counts": {
+    "unit_tests": 0,
+    "typescript_checks": 0,
+    "fixtures_created": 0,
+    "media_files_read_or_decoded": 0,
+    "decoder_runs": 0,
+    "android_device_or_avd_actions": 0,
+    "api_asr_count_generation_analysis": 0,
+    "credential_or_operational_env_value_reads": 0,
+    "production_db_access": 0,
+    "cloud_configuration_changes": 0,
+    "downloads_or_installs": 0,
+    "deletions": 0,
+    "android_builds_or_signing": 0,
+    "ci_runs": 0
+  },
+  "approval_counters": {
+    "signed_aab": "0/1",
+    "release_graph": "0/1"
+  },
+  "holds": [
+    "TASK-026",
+    "TASK-028",
+    "Track B"
+  ],
+  "production": "PRODUCTION_NO_GO",
+  "PUBLIC_COST_CLOSURE": false,
+  "AAB_READY": false,
+  "limitations": [
+    "No actual fixture/provider/account evidence acquired",
+    "CAP16 and CAP17 runtime results are historical, not rerun",
+    "Sensitive scan is limited to submitted documents, no protected file scan",
+    "Mock missing usage retains reservation but does not establish automatic HOLD",
+    "No production checkout or routing claim"
+  ]
+}
