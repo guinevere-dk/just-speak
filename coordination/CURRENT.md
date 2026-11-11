@@ -1,19 +1,29 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-11 KST)
 
-## 현재 관문 — RELEASE-004-PUBLIC-CAPACITY-18 / OWNER_INPUT_REQUIRED — BLOCKED
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-19 / READY — 격리 Android QA 한정
 
 | 항목 | 현재 |
 | --- | --- |
-| **상태** | **CAPACITY-18 사전검토 PASS / 실제 Android·OpenAI 시험 OWNER_INPUT_REQUIRED/BLOCKED**. **다음 CAPACITY-19 TASK 미발행** |
-| 증거 | [CAPACITY-18 RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-18-VALIDATION.json) · [ChatGPT 판정](reports/RELEASE-004-PUBLIC-CAPACITY-18-CHATGPT-REVIEW.md) |
-| 제출 SHA | `d1e5f0b10538737222c67316a2d73f8abfbd761f`, `codex/isolated-learning-transfer` |
-| 문서 시험 | workspace/source/static/diff PASS 보고. 구현/테스트/앱/runner 변경0, 실 API·기기·키 접근0, CI 독립 결과 없음 |
-| Android 입력 결정 | 비개인 A1 연속 1~3초 AAC와 A2 pause/resume 유효1~3초 AAC 원본·SHA·앱/encoder/환경·보존 책임. 기존 사용자 음성/파일 검색 금지 |
-| 비용·프로젝트 결정 | 별도 OpenAI 시험 프로젝트 owner, `Enforce a hard limit` 활성/잔여액·다른 writer 없음·모델/최소권한 credential 경로 증거. 조직 월 $15 경고만으로는 강제 한도 증명 불가 |
-| 호출 승인 결정 | 영속 최대2회 attempt 제어·재시도0 증명 후, `gpt-transcribe` 비개인 2파일 총2회, 이론적 최대180초씩 $0.027/제안 envelope $0.05와 한도 반영 지연의 잔여 위험을 owner가 별도 승인 |
-| 미해결 기술 P0 | 실제 Android parser 호환·codec decode·provider usage.seconds rounding/청구, 누락 usage 자동 HOLD 미구현, 재시작 후2회 제한 부재, legacy live·Terra/owner/key/Play 구매 관문 |
-| 실행 제한 | 증거·승인 충족 전 외부 호출·유료 시험·Android 녹음/빌드/설치·키/운영 DB·Firebase/Play/Render 접근 변경 금지. 다음 TASK 자동 발행 없음 |
-| 제품·보존 | 무료 월3/비구독 5·15·30, monthly-33 INACTIVE. **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false**, 기능 OFF; 앱88·runner/server·08 후보/캐시 불변. signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD |
+| **유일한 다음 TASK** | **CAPACITY-19 / READY — 신규 빈 QA AVD에서 비개인 Android AAC A1/A2 파일 최대 2개 생성·검증** |
+| 지시서 | [CAPACITY-19](tasks/RELEASE-004-PUBLIC-CAPACITY-19.md) |
+| 권장 모델 | **GPT-6 Astra / High**; 실제 모델·추론 강도는 별도 보고 |
+| 사용자 승인 | **2026-11-11 “승인한다”** — 직전 ChatGPT 질문인 **“격리된 빈 QA 가상기기에서 Codex가 비개인 녹음 2개를 생성”** 범위에 한정. OpenAI 호출·키/한도 변경·기존 실기기·사용자 파일 접근 승인 아님 |
+| 기준/브랜치 | CAP18 ChatGPT 검토 HEAD `9cee9b1bc16ec87518bf88cead2ed3415db48220`, `codex/isolated-learning-transfer`; 최신 fetch/clean/ff-only 확인 필수 |
+| CAP18 판정 | **PASS / PREFLIGHT_DOCUMENTATION_ONLY**, OWNER_INPUT_REQUIRED/BLOCKED. [ChatGPT 검토](reports/RELEASE-004-PUBLIC-CAPACITY-18-CHATGPT-REVIEW.md) · [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) |
+| A1/A2 범위 | 실제 Android `MediaRecorder` AAC/MPEG-4 44.1kHz mono, 연속1~3초 A1 + pause/resume 유효1~3초 A2. 사람 음성0, host mic0, 네트워크/계정/기존 AVD·개인 자료 격리 |
+| 필수 실행 전 관문 | 기존 검증된 SDK/system image, task-owned 신규 AVD, 실제 guest 네트워크 차단·host 자원 경계, 최대 신규 6GiB/30분, 2개 초과 캡처 금지. 증명 불가 시 시작 전/녹음 전 STOP |
+| 보증 등급 | 제품 native method 직접 검증이면 `PRODUCT_NATIVE_CAPTURE`; 별도 동등 MediaRecorder harness면 `ANDROID_MEDIARECORDER_EQUIVALENT_ONLY`. 단순 FFmpeg 합성·mock은 실제 Android 녹음으로 승격 금지 |
+| 독립 판정 | 원본 SHA/bytes·box/sample table·실 PCM decode·UI/native elapsed·stts/프레임/decoded length 분리. 합법적 edit list로 파서 거부되면 수정 없이 보고 |
+| 남은 owner 승인 | **전용 OpenAI 시험 프로젝트 owner/강제 spend hard cap·키 경계, 실 ASR 총2회·비용 지출**은 여전히 미승인. 영속 attempt 제어·usage missing HOLD 또한 별도 기술 P0 |
+| 보존/출시 | 앱88 `0e632c59d775e072936044d5dce247ae74fb8cc2`, runner `b48b187cc959e177dea71d8363c3daacdee7bfad`, 서버 `8d31ca303c7ab3cc40b910c667c013d537d5f9bf`/08 후보/캐시/사용자 자료 불변. 기능 OFF; **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false** |
+| 기타 HOLD | signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD; 실제 provider/Play/Render/Firebase/운영 DB/키 접근·AAB/배포0 |
+| 종료 | CAPACITY-19 결과를 REVIEW로 제출·원격 SHA 대조 후 **CAPACITY-20 자동 발행 없이 중단**. Android 실기기·실 OpenAI 시험은 포함되지 않음 |
+
+## 승인 기록 — CAPACITY-19 / Android QA 한정
+
+- 사용자 승인: 2026-11-11. 격리된 **빈 QA 가상기기**에서 Codex의 비개인 A1/A2 생성만 승인.
+- 구현·앱88·기존 실기기·Play/Render/운영/실 OpenAI 제한 해제는 **0건**. CAP18 차단 항목 중 **입력 확보 방식 선택**만 해소됐다.
+- 안전 격리/입력 증명 실패, 원본 생성/PCM 증거 결함은 `PARTIAL/BLOCKED`로 중단한다. 대체 파일/세 번째 샘플/일괄 빌드로 관문 우회 금지.
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-18 / OWNER_INPUT_REQUIRED
 
