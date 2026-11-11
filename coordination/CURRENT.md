@@ -1,23 +1,27 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-11 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-19 / READY — 격리 Android QA 한정
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-19 / REVIEW — 실행 전 격리 관문 중단
 
 | 항목 | 현재 |
 | --- | --- |
-| **유일한 다음 TASK** | **CAPACITY-19 / READY — 신규 빈 QA AVD에서 비개인 Android AAC A1/A2 파일 최대 2개 생성·검증** |
+| 현재 TASK | **CAPACITY-19 / REVIEW** |
 | 지시서 | [CAPACITY-19](tasks/RELEASE-004-PUBLIC-CAPACITY-19.md) |
-| 권장 모델 | **GPT-6 Astra / High**; 실제 모델·추론 강도는 별도 보고 |
-| 사용자 승인 | **2026-11-11 “승인한다”** — 직전 ChatGPT 질문인 **“격리된 빈 QA 가상기기에서 Codex가 비개인 녹음 2개를 생성”** 범위에 한정. OpenAI 호출·키/한도 변경·기존 실기기·사용자 파일 접근 승인 아님 |
-| 기준/브랜치 | CAP18 ChatGPT 검토 HEAD `9cee9b1bc16ec87518bf88cead2ed3415db48220`, `codex/isolated-learning-transfer`; 최신 fetch/clean/ff-only 확인 필수 |
-| CAP18 판정 | **PASS / PREFLIGHT_DOCUMENTATION_ONLY**, OWNER_INPUT_REQUIRED/BLOCKED. [ChatGPT 검토](reports/RELEASE-004-PUBLIC-CAPACITY-18-CHATGPT-REVIEW.md) · [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) |
-| A1/A2 범위 | 실제 Android `MediaRecorder` AAC/MPEG-4 44.1kHz mono, 연속1~3초 A1 + pause/resume 유효1~3초 A2. 사람 음성0, host mic0, 네트워크/계정/기존 AVD·개인 자료 격리 |
-| 필수 실행 전 관문 | 기존 검증된 SDK/system image, task-owned 신규 AVD, 실제 guest 네트워크 차단·host 자원 경계, 최대 신규 6GiB/30분, 2개 초과 캡처 금지. 증명 불가 시 시작 전/녹음 전 STOP |
-| 보증 등급 | 제품 native method 직접 검증이면 `PRODUCT_NATIVE_CAPTURE`; 별도 동등 MediaRecorder harness면 `ANDROID_MEDIARECORDER_EQUIVALENT_ONLY`. 단순 FFmpeg 합성·mock은 실제 Android 녹음으로 승격 금지 |
-| 독립 판정 | 원본 SHA/bytes·box/sample table·실 PCM decode·UI/native elapsed·stts/프레임/decoded length 분리. 합법적 edit list로 파서 거부되면 수정 없이 보고 |
-| 남은 owner 승인 | **전용 OpenAI 시험 프로젝트 owner/강제 spend hard cap·키 경계, 실 ASR 총2회·비용 지출**은 여전히 미승인. 영속 attempt 제어·usage missing HOLD 또한 별도 기술 P0 |
-| 보존/출시 | 앱88 `0e632c59d775e072936044d5dce247ae74fb8cc2`, runner `b48b187cc959e177dea71d8363c3daacdee7bfad`, 서버 `8d31ca303c7ab3cc40b910c667c013d537d5f9bf`/08 후보/캐시/사용자 자료 불변. 기능 OFF; **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false** |
-| 기타 HOLD | signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD; 실제 provider/Play/Render/Firebase/운영 DB/키 접근·AAB/배포0 |
-| 종료 | CAPACITY-19 결과를 REVIEW로 제출·원격 SHA 대조 후 **CAPACITY-20 자동 발행 없이 중단**. Android 실기기·실 OpenAI 시험은 포함되지 않음 |
+| 결과 | **BLOCKED / PREBOOT_OS_ISOLATION_NOT_PROVEN** |
+| 사용자 승인 | 비개인 A1/A2를 신규 빈 QA AVD에서 생성하는 승인은 인정. 승인 부족이 아닌 실행 전 OS 격리 증거 미충족 |
+| 기준 SHA | `620cb2501f594f964656ca072ad5dd34b0e9ee21`; clean/fetch/ahead0·behind4/ff-only 확인 |
+| 모델 | 권장 GPT-6 Astra / High. 실제 실행 모델·추론 강도 독립 attestation 미제공 |
+| 구현 커밋 | 없음 — source/runtime/test 변경0, 문서 전용 제출 |
+| 보고서 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-19-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-19-VALIDATION.json) |
+| 핵심 증거 | 현재 방화벽 Domain/Private/Public 기본 Outbound=Allow. 관측한 관련 Block3개는 원격 주소 범위 제한. AVD 외부/LAN/host 차단 입증 불가 |
+| 기존 자원 | adb 프로세스1개 이름/수만 확인. 타깃·인수·기기/AVD 목록·기본 키 조회/종료0 |
+| 도구 | SDK emulator36.6.11/platform-tools36.0.0/API36 google_apis x86_64 rev7 metadata·공개 파일 해시 확인. 공급망·빈 환경·실효 격리 PASS 아님 |
+| 횟수·자산 | AVD 생성/부팅/ADB 실행/설치0, A1 0/1·A2 0/1. 파일0개, QA payload0bytes, 삭제0. harness 빌드0/1 |
+| 다음 최소 조치 | 공개 도구만 있는 별도 빈 QA OS 환경의 egress·host 자원·ADB·6GiB/CPU/RAM/30분 경계 준비 및 검증. 자동 착수 금지 |
+| 검증 | workspace check·정적 hash/ref·링크·민감정보/diff 검문. 새 Android/decoder/parser/TS/unit 실행0 |
+| 보존·출시 | 앱88/runner/server/08/캐시/사용자 자료 보존. 기능 OFF, **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false** |
+| 기타 승인 | 실제 OpenAI 프로젝트/cap/key·총2회 호출 미승인. signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD |
+| ChatGPT 검토 | 대기 — Codex 최종 PASS 처리 없음 |
+| 종료 | REVIEW 일반 push·원격 SHA 대조 후 중단. CAP20/main 병합·다음 TASK 자동 시작 없음 |
 
 ## 승인 기록 — CAPACITY-19 / Android QA 한정
 

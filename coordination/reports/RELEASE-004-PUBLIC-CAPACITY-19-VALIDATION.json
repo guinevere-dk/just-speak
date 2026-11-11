@@ -1,0 +1,251 @@
+{
+  "task": "RELEASE-004-PUBLIC-CAPACITY-19",
+  "status": "REVIEW",
+  "result": "BLOCKED",
+  "blocker": "PREBOOT_OS_ISOLATION_NOT_PROVEN",
+  "base_sha": "620cb2501f594f964656ca072ad5dd34b0e9ee21",
+  "observed_date": "2026-11-11",
+  "model": {
+    "recommended": "GPT-6 Astra / High",
+    "actual_independent_attestation": "NOT_AVAILABLE",
+    "subagents": 0
+  },
+  "authorization": {
+    "android_a1_a2": "ACKNOWLEDGED_CONDITIONAL",
+    "live_provider": false,
+    "policy_change": false
+  },
+  "git_sync": {
+    "start": "d1e5f0b10538737222c67316a2d73f8abfbd761f",
+    "ahead": 0,
+    "behind": 4,
+    "ff_only": true,
+    "initial_worktree_clean": true
+  },
+  "preflight": {
+    "sdk_observed_utc": "2026-11-11T03:36:01.7533951Z",
+    "sdk_files": [
+      {
+        "sdk_relative_path": "emulator/source.properties",
+        "bytes": 103,
+        "sha256": "a0cdf354b08f5d21b426dd6d8d58a3c6e5d1527d84740bba1df88b4249ca32e4",
+        "leaf_reparse": false,
+        "independent_distribution_integrity": "NOT_PROVEN",
+        "executed": false
+      },
+      {
+        "sdk_relative_path": "emulator/package.xml",
+        "bytes": 18389,
+        "sha256": "5910e589d9b74124324db1c396e9af5caf36a518338a4fced3c71264f4960d39",
+        "leaf_reparse": false,
+        "independent_distribution_integrity": "NOT_PROVEN",
+        "executed": false
+      },
+      {
+        "sdk_relative_path": "emulator/emulator.exe",
+        "bytes": 1532568,
+        "sha256": "7f101ca769c15e8b6311801c1487f28583ce643fa87d19a9e0da4cc230be7653",
+        "leaf_reparse": false,
+        "independent_distribution_integrity": "NOT_PROVEN",
+        "executed": false
+      },
+      {
+        "sdk_relative_path": "platform-tools/source.properties",
+        "bytes": 38,
+        "sha256": "382f8b27c4af692501671a83e725217629c45883cfedeb29a1a3fd8e5b191677",
+        "leaf_reparse": false,
+        "independent_distribution_integrity": "NOT_PROVEN",
+        "executed": false
+      },
+      {
+        "sdk_relative_path": "system-images/android-36/google_apis/x86_64/source.properties",
+        "bytes": 356,
+        "sha256": "edfc961bd9128fbfea84b4c61aac3a72ea270ca286425e22b3ed01ac759b1fc3",
+        "leaf_reparse": false,
+        "independent_distribution_integrity": "NOT_PROVEN",
+        "executed": false
+      },
+      {
+        "sdk_relative_path": "system-images/android-36/google_apis/x86_64/package.xml",
+        "bytes": 19302,
+        "sha256": "8add836f84ffbc20f7a2897d3bb5ecb991f7e22cef3a62cf3ac38814dc56e6fc",
+        "leaf_reparse": false,
+        "independent_distribution_integrity": "NOT_PROVEN",
+        "executed": false
+      }
+    ],
+    "sdk_versions": {
+      "emulator": "36.6.11",
+      "platform_tools": "36.0.0",
+      "system_image": "API36 google_apis x86_64 revision7"
+    },
+    "existing_relevant_process_counts": {
+      "adb": 1,
+      "emulator": 0,
+      "qemu_system": 0
+    },
+    "firewall": {
+      "observedUtc": "2026-11-11T03:37:23.1552377Z",
+      "defaultOutbound": [
+        {
+          "enabled": "True",
+          "profile": "Domain",
+          "action": "Allow"
+        },
+        {
+          "enabled": "True",
+          "profile": "Private",
+          "action": "Allow"
+        },
+        {
+          "enabled": "True",
+          "profile": "Public",
+          "action": "Allow"
+        }
+      ],
+      "blockScopes": [
+        {
+          "remoteAddressAny": false,
+          "programAny": true,
+          "localAddressAny": true,
+          "serviceAny": true,
+          "protocol": "UDP",
+          "remotePortAny": true,
+          "localPortAny": true,
+          "profile": "Any"
+        },
+        {
+          "remoteAddressAny": false,
+          "programAny": true,
+          "localAddressAny": true,
+          "serviceAny": true,
+          "protocol": "TCP",
+          "remotePortAny": false,
+          "localPortAny": true,
+          "profile": "Any"
+        },
+        {
+          "remoteAddressAny": false,
+          "programAny": true,
+          "localAddressAny": true,
+          "serviceAny": true,
+          "protocol": "Any",
+          "remotePortAny": true,
+          "localPortAny": true,
+          "profile": "Any"
+        }
+      ]
+    },
+    "firewall_scope_note": "Normalized array membership; initial scalar-index presentation superseded. No raw rule names/addresses retained.",
+    "host_network_effectiveness": "NOT_PROVEN",
+    "guest_probe": "NOT_RUN",
+    "isolated_adb_identity": "NOT_PROVEN",
+    "microphone_null_tone_routing": "NOT_PROVEN",
+    "cpu_ram_disk_limits": "NOT_PROVEN",
+    "volume_free_single_observation_bytes": 17569206272
+  },
+  "resource_plan": {
+    "candidate_root": "<WORKSPACE>/artifacts/capacity19-android-qa-20261111",
+    "created": false,
+    "max_bytes": 6442450944,
+    "max_runtime_seconds": 1800,
+    "limits_enforced": false,
+    "payload_growth_bytes": 0,
+    "new_payload_file_count": 0,
+    "deleted_bytes": 0
+  },
+  "capture": {
+    "A1": {
+      "attempts": 0,
+      "max_attempts": 1,
+      "result": "NOT_CREATED"
+    },
+    "A2": {
+      "attempts": 0,
+      "max_attempts": 1,
+      "result": "NOT_CREATED"
+    },
+    "evidence_grade": "NONE",
+    "new_fixture_count": 0,
+    "provider_billing": "NOT_PROVEN"
+  },
+  "execution_counts": {
+    "avd_create": 0,
+    "avd_boot": 0,
+    "adb_invocations": 0,
+    "device_or_existing_avd_enumeration": 0,
+    "existing_adb_stop": 0,
+    "apk_install": 0,
+    "app_run": 0,
+    "host_mic": 0,
+    "media_content_read_decode": 0,
+    "harness_build": 0,
+    "android_app_build": 0,
+    "unit_tests": 0,
+    "typescript_checks": 0,
+    "parser_runs": 0,
+    "downloads": 0,
+    "installs": 0,
+    "firewall_acl_changes": 0,
+    "credential_reads": 0,
+    "operational_db_reads": 0,
+    "live_ai_or_payment": 0,
+    "deployments": 0
+  },
+  "workspace_check": {
+    "command": "npm run workspace:check",
+    "exit_code": 0,
+    "version": "1.1.9",
+    "version_code": 88,
+    "release82Ancestor": true
+  },
+  "frozen_refs": {
+    "release/minimal-88-20261103": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "release/isolated-play-signing-20261104": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "release/account-p0-completion-20261104": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "approval_counters": {
+    "signed_aab": "0/1",
+    "release_graph": "0/1",
+    "harness_build": "0/1"
+  },
+  "holds": [
+    "TASK-026",
+    "TASK-028",
+    "Track B"
+  ],
+  "PRODUCTION": "NO_GO",
+  "PUBLIC_COST_CLOSURE": false,
+  "AAB_READY": false,
+  "source_evidence": [
+    {
+      "path": "android/app/src/main/java/com/justspeak/app/AccountVaultModule.kt",
+      "sha256_worktree_bytes": "5198d6825673fbb0a8b927255a59dd86068cbdc1ceca084d72ac6a9e3aeec952",
+      "git_blob": "0952fb254644cbaeb3b85d8ed50e2ff8b25ee641"
+    },
+    {
+      "path": "src/accounts/nativeVaultRecording.ts",
+      "sha256_worktree_bytes": "b81178430468824363bfe181675062ff9e274cf3778de5ed799744b3d72e2a27",
+      "git_blob": "a929205b81de2172b96b062443309fa9e5ce30d6"
+    },
+    {
+      "path": "src/server/accounts/m4aContainer.ts",
+      "sha256_worktree_bytes": "fe016d7f8126f3aee21b4d5ae6a79da6681504803bff0dcc7e01baf889aedee3",
+      "git_blob": "564c7208b11d8bc95029848be783a9aef8a81a3b"
+    }
+  ],
+  "checks": {
+    "relative_links": 71,
+    "links_exist": "PASS",
+    "current_approval_and_history_preserved": "PASS",
+    "source_unchanged": "PASS",
+    "frozen_refs": "PASS",
+    "limited_sensitive_document_scan": "PASS",
+    "git_diff_check_exit": 0
+  },
+  "document_sizes_bytes": {
+    "coordination/reports/RELEASE-004-PUBLIC-CAPACITY-19-RESULT.md": 11468,
+    "coordination/CURRENT.md": 41971
+  },
+  "document_sizes_note": "Validation self-size and Git object allocation excluded; payload allocation remains zero."
+}
