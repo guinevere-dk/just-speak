@@ -1,27 +1,35 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-11 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-19 / REVIEW — 실행 전 격리 관문 중단
+## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-20 / READY — Flip5 비개인 실녹음 QA
 
 | 항목 | 현재 |
 | --- | --- |
-| 현재 TASK | **CAPACITY-19 / REVIEW** |
-| 지시서 | [CAPACITY-19](tasks/RELEASE-004-PUBLIC-CAPACITY-19.md) |
-| 결과 | **BLOCKED / PREBOOT_OS_ISOLATION_NOT_PROVEN** |
-| 사용자 승인 | 비개인 A1/A2를 신규 빈 QA AVD에서 생성하는 승인은 인정. 승인 부족이 아닌 실행 전 OS 격리 증거 미충족 |
-| 기준 SHA | `620cb2501f594f964656ca072ad5dd34b0e9ee21`; clean/fetch/ahead0·behind4/ff-only 확인 |
-| 모델 | 권장 GPT-6 Astra / High. 실제 실행 모델·추론 강도 독립 attestation 미제공 |
-| 구현 커밋 | 없음 — source/runtime/test 변경0, 문서 전용 제출 |
-| 보고서 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-19-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-19-VALIDATION.json) |
-| 핵심 증거 | 현재 방화벽 Domain/Private/Public 기본 Outbound=Allow. 관측한 관련 Block3개는 원격 주소 범위 제한. AVD 외부/LAN/host 차단 입증 불가 |
-| 기존 자원 | adb 프로세스1개 이름/수만 확인. 타깃·인수·기기/AVD 목록·기본 키 조회/종료0 |
-| 도구 | SDK emulator36.6.11/platform-tools36.0.0/API36 google_apis x86_64 rev7 metadata·공개 파일 해시 확인. 공급망·빈 환경·실효 격리 PASS 아님 |
-| 횟수·자산 | AVD 생성/부팅/ADB 실행/설치0, A1 0/1·A2 0/1. 파일0개, QA payload0bytes, 삭제0. harness 빌드0/1 |
-| 다음 최소 조치 | 공개 도구만 있는 별도 빈 QA OS 환경의 egress·host 자원·ADB·6GiB/CPU/RAM/30분 경계 준비 및 검증. 자동 착수 금지 |
-| 검증 | workspace check·정적 hash/ref·링크·민감정보/diff 검문. 새 Android/decoder/parser/TS/unit 실행0 |
-| 보존·출시 | 앱88/runner/server/08/캐시/사용자 자료 보존. 기능 OFF, **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false** |
-| 기타 승인 | 실제 OpenAI 프로젝트/cap/key·총2회 호출 미승인. signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD |
-| ChatGPT 검토 | 대기 — Codex 최종 PASS 처리 없음 |
-| 종료 | REVIEW 일반 push·원격 SHA 대조 후 중단. CAP20/main 병합·다음 TASK 자동 시작 없음 |
+| 현재 TASK | **CAPACITY-20 / READY (실행 전)** |
+| 지시서 | [CAPACITY-20](tasks/RELEASE-004-PUBLIC-CAPACITY-20.md) |
+| 사용자 승인 | 2026-11-11: **Flip5 SM-F731N**의 비개인 A1(연속)/A2(pause-resume) 최대2건 생성·해당 원본만 오프라인 추출/검증. Fold8·기존 계정·저장 데이터 및 운영 접근 금지 |
+| 권장 모델 | **GPT-6 Astra / High** — 실제 실행 모델·추론 강도는 수행자가 별도 기록 |
+| 선행 결과 | CAP19 **ACCEPTED_SAFE_STOP / RUNTIME_BLOCKED**, [ChatGPT REVIEW](reports/RELEASE-004-PUBLIC-CAPACITY-19-CHATGPT-REVIEW.md) · [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-19-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-19-VALIDATION.json) |
+| CAP19 미획득 | AVD/ADB/녹음 0회. Windows host outbound/자원 격리 증명 불가. 새 Android AAC 원본 0개 |
+| 다음 QA 경로 | 기존 검증된 `com.justspeak.app.qa` code88 Debug **독립 설치만** 허용(기존 QA 패키지 미설치일 때); SHA·signer/USB 대상 확인 필수. 앱 원본/사용자 데이터/기존 앱은 불변 |
+| 녹음·파일 | A1/A2 각각 최대1회. 보존된 새 두 파일의 raw bytes만 package-scoped `run-as` 등으로 읽기. **개인성 불확실하면 중단, 원본 Git push 금지** |
+| 검증 항목 | 실제 Android MediaRecorder·UI/native 시간 분리·M4A 구조/AAC 완전 디코딩·`inspectM4aContainer` 호환성. 별도 기기/녹음/AI 대체 불가 |
+| 주요 중단 조건 | Flip5 아닌 serial, 다른 디바이스 동시 인식, QA APK 불일치/이미 설치, 오프라인 불가, 실계정 필요, A2 UI 미제공, 특정 파일 추출 불가, 음성 개인성 위험 |
+| 실행 상태 | **0회 — 지시서만 발행.** 이전 CAP17 508 PASS는 test-only 과거 결과, 이번 Android 검증으로 재집계 금지 |
+| 출시·보존 | **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false / 기능 OFF**. signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD |
+| 별도 승인 대기 | 전용 OpenAI 프로젝트·강제 예산 한도·키·최다2회 실제 gpt-transcribe 유료 호출은 미승인. CAP20 범위 밖 |
+| 종료 | CAP20 RESULT/VALIDATION/CURRENT REVIEW·원격 SHA 확인 후 중단. CAP21/main 병합·배포 자동 시작 금지 |
+
+## 승인 기록 — CAPACITY-20 / Flip5 실기기 한정
+
+- 사용자 최종 승인: **2026-11-11**, CAP19의 기존 AVD 경로 대신 추천된 **Flip5에서 비개인 시험 녹음 2건과 해당 파일만 추출·오프라인 검사**.
+- 이 승인은 별도 QA 앱 `com.justspeak.app.qa`의 검증된 기존 APK를 최초 설치하는 조건부 실기기 QA에 한정한다. 기존 `com.justspeak.app`/QA 데이터를 업데이트·삭제·초기화하지 않는다.
+- 기존 QA APK의 정확한 서명/해시·offline runtime·패키지 신규 설치 상태/target identity·비개인성·file-scoped extraction 중 하나라도 증명 불가 시 fail-closed. 실제 AI/과금/운영·다른 개인 기기는 승인 범위 밖이다.
+
+## 보존 이력 — CAPACITY-19 / ChatGPT ACCEPTED_SAFE_STOP
+
+- 제출 SHA `65446a66517e71e25710810561409a05da94e38b`; ChatGPT GitHub diff 확인: CURRENT + RESULT + VALIDATION 문서3개, 코드 변경0.
+- 사전 OS 네트워크/host/자원 격리 증명 실패로 AVD 부팅0·녹음0. 지시서에 따른 **안전 중단 인정**, Android 호환성 PASS 아님.
+- [CAP19 ChatGPT REVIEW](reports/RELEASE-004-PUBLIC-CAPACITY-19-CHATGPT-REVIEW.md)에 근거·전환 범위·출시 HOLD 기록.
 
 ## 승인 기록 — CAPACITY-19 / Android QA 한정
 
