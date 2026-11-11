@@ -1,27 +1,37 @@
-# 매일 오픽 — 협업 현재 상태 (2026-11-11 KST)
+# 매일 오픽 — 협업 현재 상태 (2026-11-12 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-20 / REVIEW — QA 녹음 경로 불일치
+## 출시상태: **NO-GO / 2026-11-11 납기 초과**
+
+- **현재 공개 출시 불가**: `PRODUCTION_NO_GO`, `AAB_READY=false`, `PUBLIC_COST_CLOSURE=false`, AI 공개 기능 OFF.
+- 이전 완료 테스트와 문서 PASS는 실제 정식 서명 AAB, Play E2E, AI 운영 안전/권리를 대체하지 않는다.
+- 사용자 지시(2026-11-12): **매번 다음 지시서를 쓰기 전에 출시 상태/차단 항목/변화량을 확인한다.** 기준은 [RELEASE-004-LAUNCH-GATES](RELEASE-004-LAUNCH-GATES.md). 우선순위의 목적은 출시 차단 축소다.
+
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-01 / READY
 
 | 항목 | 현재 |
 | --- | --- |
-| 현재 TASK | **CAPACITY-20 / REVIEW** |
-| 지시서 | [CAP20](tasks/RELEASE-004-PUBLIC-CAPACITY-20.md) |
-| 결과 | **BLOCKED / PINNED_QA_RECORDING_ROUTE_MISMATCH** |
-| 기준 SHA | `9dbb400cd10b6e300f061a5bbbb8e575975d4433`; clean/fetch/ahead0·behind3/ff-only |
-| 모델 | 권장 GPT-6 Astra / High. 실제 실행 모델·추론 강도 독립 attestation 미제공 |
-| 구현 커밋 | 없음 — 코드 변경0, 문서 전용 제출 |
-| 보고서 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-20-VALIDATION.json) |
-| 기기 검문 | adb devices1회, 단일 승인 Flip5 SM-F731N / Android16 확인. 해당 serial만 model/OS/QA 설치 여부 조회. 기존 서버 재시작0 |
-| APK 검증 | 승인 SHA/59,689,501bytes/QA cert 일치. com.justspeak.app.qa code88 Debug, v2 서명검증·ARM64/Hermes PASS |
-| 실제 차단 | APK vault bool=false, JS ACCOUNT_VAULT_ENABLED=false. 무계정 UI는 AudioService/expo-audio 경로로 분기하며 요구된 AccountVault/files/Audio 계약과 불일치 |
-| 기기 변경·파일 | QA 미설치 확인. 설치/실행/설정 변경0, A1 0/1·A2 0/1, 추출0·payload0bytes. 앱/사용자 DB·녹음 열람0 |
-| privacy | 사용자 직접 오프라인·조용한 환경 확인 응답 미수신. 코드 경로 차단과 별개, VERIFIED로 추정하지 않음 |
-| 다음 최소 결정 | 기존 APK의 실제 expo-audio 경로·파일 계약을 한정 QA 범위로 승인할지 결정. AccountVault 필수이면 별도 최소 QA 코드/빌드 승인 필요. 이번 변경/실행 없음 |
-| 검증 | workspace/source·manifest hash/frozen ref/문서 링크/민감정보·diff 검사. 새 녹음/decoder/parser/unit/TS 실행0 |
-| 보존·출시 | 앱88/runner/server/08·QA APK/키/캐시 보존. **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false / 기능 OFF** |
-| 기타 HOLD | signed AAB0/1·release graph0/1 미소진. TASK-026/028·Track B HOLD. 실제 OpenAI/운영/결제/출시0 |
-| ChatGPT 검토 | 대기 — 최종 PASS 처리 없음 |
-| 종료 | REVIEW 일반 push·원격 SHA 대조 후 중단. CAP21/main 병합·다음 TASK 자동 시작 금지 |
+| TASK | **LAUNCH-RECOVERY-01 / READY** — 출시 복구 critical path 1회 제한 감사 |
+| 지시서 | [RELEASE-004-LAUNCH-RECOVERY-01](tasks/RELEASE-004-LAUNCH-RECOVERY-01.md) |
+| 권장 모델 | **GPT-6.1 Sol / High** (필수 아님; 실제 적용 여부 별도 기재) |
+| 시작 기준 | 협업 브랜치 `codex/isolated-learning-transfer`, 이전 제출 원격 `7db57e17317f0076b4de8ee8c60cfddd0294d9cb`에서 최신 HEAD/clean/ff-only 대조 |
+| 이번 목표 | 출시 필수 **L1–L6**를 최신 증거로 재판정; P0 최대8개·단일 next action·내부 테스트/공개 출시 재납기 가능성을 근거로 보고 |
+| 최신 출시 관문표 | [RELEASE-004-LAUNCH-GATES](RELEASE-004-LAUNCH-GATES.md) — 초기값은 **2026-11-12 과거 문서 증거 검토**, 새 Play/운영/기기 실측이 아님 |
+| L1 AAB | **BLOCKED** — release graph0/1, signed AAB0/1 미소진; OS 격리 재시도 반복 금지 |
+| L2 핵심 앱 E2E | **BLOCKED** — QA APK 독립 패키지 확인됐지만 실제 앱 설치/녹음/로그인/AI 실사용 검증0 |
+| L3 무료/구독 권리 | **BLOCKED** — 무료3·월33 정책/회귀 후보와 실제 Play 구매·권리 복원 구분 |
+| L4 AI 비용 통제 | **BLOCKED** — CAP12–17 mock/test-only, 운영 hard cap·실 usage/청구·kill switch 미증명 |
+| L5 운영 연결/롤백 | **BLOCKED** — Render/Firebase/DB/알림·운영 변경/실배포 미검증 |
+| L6 Play 정책·심사 | **UNKNOWN** — 현재 Console 현상태/스토어 심사 자격 이번 TASK 전 미조회 |
+| 후속 CAPACITY | **HOLD** — CAP21 미발행. 같은 synthetic 시험 또는 실제 경로 불일치 QA 반복 금지 |
+| 보호·승인 | 앱88/runner/server/08, 기존 QA APK, 사용자/키/DB/녹음 보존. 실제 AI·결제·운영/Play/Render·빌드/서명/설치/배포·기기0 |
+| 기존 HOLD | signed AAB0/1, release graph0/1 미소진. TASK-026/028·Track B 유지 |
+| 종료 | RESULT/LAUNCH-GATES/CURRENT `REVIEW` 일반 푸시 후 중단. 다음 READY·실제 실행 자동 시작 금지 |
+
+## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-20 / ChatGPT ACCEPTED_SAFE_STOP
+
+- 2026-11-11 제출 `7db57e17317f0076b4de8ee8c60cfddd0294d9cb`, [CAP20 RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md) · [CAP20 ChatGPT REVIEW](reports/RELEASE-004-PUBLIC-CAPACITY-20-CHATGPT-REVIEW.md).
+- CAP20 지시가 **vault 비활성화된 QA APK**를 지정하고 `AccountVaultModule` native 녹음을 필수라고 잘못 요구했다. 독립 APK/Flip5 read-only 신원·서명 확인만 완료, 앱 설치/녹음/추출0. **SAFE_STOP 인정, Android/운영 PASS 아님.**
+- 본 작업 승인으로 CAP20 실기기 녹음 승인이나 기존 AAB 0/1 조건을 확대하지 않는다. 출시 초과 회복을 우선한다.
 
 ## 승인 기록 — CAPACITY-20 / Flip5 실기기 한정
 
