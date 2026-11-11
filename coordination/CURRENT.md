@@ -1,26 +1,29 @@
 # 매일 오픽 — 협업 현재 상태 (2026-11-11 KST)
 
-## 현재 작업 — RELEASE-004-PUBLIC-CAPACITY-18 / REVIEW — PREFLIGHT ONLY
+## 현재 관문 — RELEASE-004-PUBLIC-CAPACITY-18 / OWNER_INPUT_REQUIRED — BLOCKED
 
 | 항목 | 현재 |
 | --- | --- |
-| 현재 TASK | **RELEASE-004-PUBLIC-CAPACITY-18 / REVIEW** |
-| 지시서 | [CAPACITY-18](tasks/RELEASE-004-PUBLIC-CAPACITY-18.md) |
-| 결과 | **OWNER_INPUT_REQUIRED/BLOCKED** — 사전검토 완료, 실제 Android/provider 시험 NO-GO |
-| 기준 SHA | `cf048a60fa64ba6dfc33e1b7b1bf1a9df93c5efa` clean/fetch/ff-only 동기화 |
-| 모델 | 권장 GPT-6.1 Sol / High; 실제 실행 모델/추론 강도 독립 attestation 미제공 |
-| 구현 커밋 | 없음 — source/runtime/test 변경0, 문서 전용 제출 |
-| 보고서 | [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-18-VALIDATION.json) |
-| 확인 | Android timer→파일→server hint 정적 추적, test-only 180초 예약·mock usage 경계, legacy live/checkout/key routing 및 공식 provider 계약 검토 |
-| 실제 시험 차단 | Android 비개인 입력2개/QA 환경 증거, 전용 시험 프로젝트 owner·강제 cap·credential 귀속, 영속 총2회 제어와 한정 승인이 없음 |
-| 비용 판단 | $0.0045/분 기준 2×180초 예약 $0.027. $0.05 제안 envelope는 정확한 절대 차단 보증이 아님. 월 hard limit 지연/공유 호출 위험 별도 |
-| 중요 잔여 차이 | 기존 mock MISSING usage는 180초 유지이나 자동 HOLD와 같지 않음. 실험의 missing/unknown HOLD는 후속 요구사항. 실제 공급자/운영 연결 미검증 |
-| owner 결정 | 입력2개 출처·저장/QA 경계 / 전용 프로젝트 cap·키 경로·책임자 / 총2회·재시도0·잔여위험·시험후 보존·비활성 승인 |
-| 검증 | workspace check 및 정적 source hash/ref·링크·diff 검사. 신규 테스트/fixture/실 API/기기 실행0 |
-| 보호·출시 | 앱88/runner/server/08 보존. 무료 월3·비구독5/15/30·monthly-33 INACTIVE. 기능 OFF. **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false** |
-| 승인 횟수 | signed AAB0/1·release graph0/1 미소진. TASK-026/028·Track B HOLD |
-| ChatGPT 검토 | 대기 — Codex는 PASS/REWORK 결정하지 않음 |
-| 종료 | REVIEW 일반 push·원격 SHA 대조 후 중단. 실제 시험/CAP19/main 병합 자동 시작 금지 |
+| **상태** | **CAPACITY-18 사전검토 PASS / 실제 Android·OpenAI 시험 OWNER_INPUT_REQUIRED/BLOCKED**. **다음 CAPACITY-19 TASK 미발행** |
+| 증거 | [CAPACITY-18 RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-18-VALIDATION.json) · [ChatGPT 판정](reports/RELEASE-004-PUBLIC-CAPACITY-18-CHATGPT-REVIEW.md) |
+| 제출 SHA | `d1e5f0b10538737222c67316a2d73f8abfbd761f`, `codex/isolated-learning-transfer` |
+| 문서 시험 | workspace/source/static/diff PASS 보고. 구현/테스트/앱/runner 변경0, 실 API·기기·키 접근0, CI 독립 결과 없음 |
+| Android 입력 결정 | 비개인 A1 연속 1~3초 AAC와 A2 pause/resume 유효1~3초 AAC 원본·SHA·앱/encoder/환경·보존 책임. 기존 사용자 음성/파일 검색 금지 |
+| 비용·프로젝트 결정 | 별도 OpenAI 시험 프로젝트 owner, `Enforce a hard limit` 활성/잔여액·다른 writer 없음·모델/최소권한 credential 경로 증거. 조직 월 $15 경고만으로는 강제 한도 증명 불가 |
+| 호출 승인 결정 | 영속 최대2회 attempt 제어·재시도0 증명 후, `gpt-transcribe` 비개인 2파일 총2회, 이론적 최대180초씩 $0.027/제안 envelope $0.05와 한도 반영 지연의 잔여 위험을 owner가 별도 승인 |
+| 미해결 기술 P0 | 실제 Android parser 호환·codec decode·provider usage.seconds rounding/청구, 누락 usage 자동 HOLD 미구현, 재시작 후2회 제한 부재, legacy live·Terra/owner/key/Play 구매 관문 |
+| 실행 제한 | 증거·승인 충족 전 외부 호출·유료 시험·Android 녹음/빌드/설치·키/운영 DB·Firebase/Play/Render 접근 변경 금지. 다음 TASK 자동 발행 없음 |
+| 제품·보존 | 무료 월3/비구독 5·15·30, monthly-33 INACTIVE. **PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false / AAB_READY=false**, 기능 OFF; 앱88·runner/server·08 후보/캐시 불변. signed AAB0/1·release graph0/1 미소진, TASK-026/028·Track B HOLD |
+
+## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-18 / OWNER_INPUT_REQUIRED
+
+| 항목 | 판정·증거 |
+| --- | --- |
+| 제출 | `d1e5f0b10538737222c67316a2d73f8abfbd761f`. [RESULT](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) · [VALIDATION](reports/RELEASE-004-PUBLIC-CAPACITY-18-VALIDATION.json) |
+| ChatGPT 판정 | **PASS / PREFLIGHT_DOCUMENTATION_ONLY, OWNER_INPUT_REQUIRED/BLOCKED**. [검토 보고](reports/RELEASE-004-PUBLIC-CAPACITY-18-CHATGPT-REVIEW.md) |
+| 수행 | 공식 문서·공개 소스/모바일 녹음 흐름/운영 legacy/비용 예산 정적검토. 코드·테스트·실 AI·실기기 0. workspace/diff PASS 보고 |
+| 남은 3개 owner 결정 | 비개인 Android A1/A2 출처·책임, 강제 프로젝트/org hard spend cap·키 경계, 요청수 제어 검증 후 최다 2회 실 전사/$0.05 제안 범위 승인 |
+| 운영 차단 | 실제 ASR usage/청구·Android 호환·key/project cap/legacy live 미검증, missing usage와 HOLD 계약 차이. 출시 NO-GO 및 AAB 승인 미소진 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-17 / ChatGPT 제한적 PASS
 
