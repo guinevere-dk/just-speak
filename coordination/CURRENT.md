@@ -6,7 +6,21 @@
 - 이전 완료 테스트와 문서 PASS는 실제 정식 서명 AAB, Play E2E, AI 운영 안전/권리를 대체하지 않는다.
 - 사용자 지시(2026-11-12): **매번 다음 지시서를 쓰기 전에 출시 상태/차단 항목/변화량을 확인한다.** 기준은 [RELEASE-004-LAUNCH-GATES](RELEASE-004-LAUNCH-GATES.md). 우선순위의 목적은 출시 차단 축소다.
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW
+## 다음 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / DRAFT_OWNER_APPROVAL_REQUIRED
+
+| 항목 | 현재 |
+| --- | --- |
+| 작업 | **[LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) / DRAFT** — 승인 전 Codex 실행 불가 |
+| 권장 모델 | **GPT-6.1 Sol / High**, 필수 아님 |
+| 출시에 대한 효과 | L1 release 선택 graph 관문 1개를 진전시키려는 작업. AAB 생성·Play Internal 업로드·L2~L6 통과는 별개 |
+| 확인 결과 | 이전 [LAUNCH-RECOVERY-01 결과](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md)를 ChatGPT가 [문서 범위 PASS](reports/RELEASE-004-LAUNCH-RECOVERY-01-CHATGPT-REVIEW.md)로 판정. L1–L5 BLOCKED, L6 UNKNOWN, 변화 0/6 |
+| 새 사용자 선택 | 공유 Windows 호스트 Gradle/plugin의 잔여 개인파일·네트워크 접근 위험을 **명시 수용할지** 결정. 현 승인(guest-only)은 이 실행 경로에 사용할 수 없음 |
+| 제안 실행 단위 | 승인 이후에만 비서명 release graph 최대1회(30분, 호스트 수신 관측8GiB, 신규 root10GiB, 무료0, 재시도0). 관측은 OS 강제 격리·hard quota가 아님 |
+| 서명·배포 | **AAB build+sign 0/1 미소진/이번 작업 실행 금지**. graph REVIEW 이후 별도 승인. Play 업로드·기기·결제·실 AI·운영 접근 금지 |
+| 출시 일정 | 2026-11-11 납기 초과. 내부 테스트/공개 출시 모두 미산정, Play 정책·계정 현재 자격은 소유자 확인 필요 |
+| 현 상태 | **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**, TASK-026/028·Track B HOLD |
+
+## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW → ChatGPT PASS (문서만)
 
 | 항목 | 현재 |
 | --- | --- |
@@ -19,7 +33,7 @@
 | 재납기 | 내부 테스트 배포 가능일 미산정. 공개 출시 가능일 미산정. 각각 AAB/트랙 수용과 전체 관문/외부 심사 의존 |
 | 구현 커밋 | 없음. 문서 3개 제출, workspace/ref/source hash·링크·diff 확인 |
 | 출시·승인 | **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**. signed AAB0/1·release graph0/1, TASK-026/028·Track B HOLD |
-| ChatGPT 검토 | 대기. NEXT_TASK_PROPOSAL 한 건만 기록 |
+| ChatGPT 검토 | [PASS / DOCUMENTED_CRITICAL_PATH_ONLY](reports/RELEASE-004-LAUNCH-RECOVERY-01-CHATGPT-REVIEW.md). 새 RECOVERY-02는 DRAFT/승인 대기 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-20 / ChatGPT ACCEPTED_SAFE_STOP
 
