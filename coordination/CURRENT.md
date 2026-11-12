@@ -6,21 +6,21 @@
 - 이전 완료 테스트와 문서 PASS는 실제 정식 서명 AAB, Play E2E, AI 운영 안전/권리를 대체하지 않는다.
 - 사용자 지시(2026-11-12): **매번 다음 지시서를 쓰기 전에 출시 상태/차단 항목/변화량을 확인한다.** 기준은 [RELEASE-004-LAUNCH-GATES](RELEASE-004-LAUNCH-GATES.md). 우선순위의 목적은 출시 차단 축소다.
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REWORK
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REWORK (목표 중심 자율 실행)
 
 | 항목 | 현재 |
 | --- | --- |
-| 작업 | **LAUNCH-RECOVERY-02 / REWORK — bootstrap plugin provenance 입증 후 조건부 기존 Phase A graph 1회** |
+| 작업 | **LAUNCH-RECOVERY-02 / REWORK — 출시 관문 L1~L6 증거 확보를 위한 자율 구현·검증**, 실제 외부 승인 경계 도달 시에만 사용자에게 묻는다 |
 | 지시서 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) |
-| 모델 | GPT-6.1 Sol. 요청 High 적용 여부 독립 확인 불가 |
+| 모델 | **GPT-6 Astra / Ultra 권장**. 실제 선택 여부는 Codex가 보고 |
 | 시작 기준 | 과거 실행 `589a63fd4301f0ab4d346764f09099bc20621026`; 차단 REVIEW 원격 `6bfdbcdd593460d33d3eb9f4d9d95a913b7bc1b4`, 새 REWORK 지시서로 시작할 때 원격 freshness 재검증 |
-| 결과 | 과거 Phase A: **SELECTION_UNVERIFIED / 안전 중단 수용**. Gradle ZIP·wrapper SHA 공식 일치, RN/Expo npm·Maven 실행 plugin 신뢰 미입증. 새 작업은 bootstrap 실행 입력 파일별 출처·해시·전이 확인(정적 증거 우선) |
+| 결과 | 과거 Phase A: **SELECTION_UNVERIFIED / 안전 중단 수용**. Gradle ZIP·wrapper SHA 공식 일치, RN/Expo npm·Maven 실행 plugin 신뢰 미입증. **2026-11-13 사용자가 세부 방법·안전한 재시도·우선순위 결정을 Codex에 위임하도록 운영 방식 변경** |
 | 횟수 | Gradle/graph 0/1, AAB 빌드·서명 0/1. 신규 root·의존성 다운로드·재시도0 |
-| 증거 | [결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [ChatGPT REWORK 검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-CHATGPT-REVIEW.md) · [최신 지시서 §6](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) · [출시 현황표](RELEASE-004-LAUNCH-GATES.md) |
-| 다음 제안 | **새 작업을 만들지 않고 기존 RECOVERY-02 REWORK**. 먼저 bootstrap plugin trust manifest와 파일별 provenance를 확정. 전부 검증하면 기존 사용자 승인 Phase A graph 최대 1회만 진행. 누락 시 좌표·전이·파일·출처·SHA·미검증 증거를 명시하고 Gradle 전 STOP |
+| 증거 | [과거 결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [한 문장 자율 지시서](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) · [자율 실행 규약](PROTOCOL.md) · [출시 현황표](RELEASE-004-LAUNCH-GATES.md) |
+| 다음 제안 | **목표 중심 Codex 자율 실행**. 출시 관문 L1~L6을 실제 증거로 줄이기 위한 방법/비파괴 검증/일반 재시도는 Codex 판단. 기존 Phase A Gradle 0/1 및 AAB·서명 별도 승인, 실 Play/AI/운영 실행 제한은 유지. 승인 필요 사항은 묶어서 한 번에 요청 |
 | 출시 | L1~L5 BLOCKED, L6 UNKNOWN, 변화0/6. 내부 테스트·공개 출시일 미산정 |
 | 보존 | PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF. TASK-026/028·Track B HOLD |
-| 검토 | ChatGPT **REWORK / SAFE_PRE_GRADLE_STOP_ACCEPTED**. 기존 REVIEW의 출시 개선 **0/6**. 기존 사용자 승인 공유 Windows/관측 한도 유지; AAB·서명/Play/운영 미승인 |
+| 검토 | ChatGPT **REWORK / AUTONOMOUS_LAUNCH_RECOVERY**. 이전 안전 중단 수용·관문 개선 **0/6**. 이전 승인 공유 Windows/관측 한도 유지. 새 권한 없이 서명·Play·실거래·운영 작업 불가. 2026-11-13부터 중간 단계마다 REVIEW하지 않음 |
 
 ## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW → ChatGPT PASS (문서만)
 
