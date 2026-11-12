@@ -1,6 +1,6 @@
 # RELEASE-004 — 출시 관문 단일 상태표
 
-- **LAUNCH-RECOVERY-01 ChatGPT 문서 범위 PASS / LAUNCH-RECOVERY-02 DRAFT(사용자 위험 수용 대기) / 2026-11-12 KST.** 최초 공개 출시일 **2026-11-11 — MISSED**.
+- **LAUNCH-RECOVERY-01 ChatGPT 문서 범위 PASS / LAUNCH-RECOVERY-02 READY(Phase A 한정 사용자 승인) / 2026-11-12 KST.** 최초 공개 출시일 **2026-11-11 — MISSED**.
 - 전체 **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**.
 - 대상은 한국 출시명 마이 오픽(My OPIc), 무료 월 3회와 월 구독 `monthly-33` 12,900원·총 33회다. 상품 판매 상태는 L3에 기록한다.
 - 감사 기준 원격 `fc3effe2f44d6d5c6daa00e938f316ef90e176eb`. 근거는 저장된 보고서, Git refs·소스와 공개 Play 공식 문서다. 현 시점 Play Console·운영·기기 상태는 별도 실측이 필요하다. [결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md) · [CURRENT](CURRENT.md)
@@ -18,10 +18,10 @@
 
 **변화량:** 상태 변경 0/6, 신규 실행 근거 0. 신규 정적 근거는 원격 ref, 앱88 변형 가드·경로 대조, 공개 공식 문서 확인이다. **최우선 P0는 L1의 signed Internal Play 후보 부재**다. [우선순위와 승인 경계](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md)
 
-## 2026-11-12 ChatGPT 검토·다음 DRAFT (새 실행 증거0)
+## 2026-11-12 ChatGPT 검토·Phase A READY (새 실행 증거0)
 
 - [LAUNCH-RECOVERY-01 검토](reports/RELEASE-004-LAUNCH-RECOVERY-01-CHATGPT-REVIEW.md): **PASS / DOCUMENTED_CRITICAL_PATH_ONLY**. 기존 6개 관문 상태 **변화 0/6**. L1~L5 BLOCKED, L6 UNKNOWN 유지.
-- [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md): **DRAFT / OWNER_APPROVAL_REQUIRED**. 새 공유 Windows 로컬 실행 경로는 guest-only 조건보다 넓은 위험을 포함하므로 사용자 명시 수용 전 Gradle·staging·다운로드0. 제안은 비서명 real release graph 최대1회뿐이다. 기존 signed AAB0/1·graph0/1 아직 미소진. 실제 AAB build+sign, Play Internal 업로드는 별도 승인.
+- [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md): **READY / USER_APPROVED_PHASE_A_GRAPH_ONLY**. 2026-11-12 사용자 “승인한다”로 공유 Windows의 잔여 파일·네트워크 접근 위험을 명시 수용했다. 관측형 시간30분·호스트 수신8GiB·새 root10GiB, 비용0·재시도0으로 비서명 real release graph 최대1회만 허용한다. 실행 증거는 아직0이다. 기존 signed AAB0/1·graph0/1은 READY 전까지 미소진이다. 실제 AAB build+sign, Play Internal 업로드는 별도 승인.
 - L1은 기술 선행순서상 최우선이지만 L6의 현재 Play 계정·트랙 자격과 정책상 테스트/심사는 **달력상 critical path일 수 있다**. Play Console 현재 상태를 소유자가 별도로 확인할 때까지 공개일 미산정. 구형 계정 경고 이력으로 현재 경고 유무를 추정하지 않는다.
 - 위험 경계: QA06 공유 호스트 Debug 실행의 선례는 release graph OS 격리·강제 한도·서명 승인 증명이 아니다. 앱88 원본/runner/키/DB/Firebase/사용자 자료 보존, 기능 OFF.
 
