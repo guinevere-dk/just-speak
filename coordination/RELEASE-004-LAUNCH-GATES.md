@@ -1,24 +1,24 @@
 # RELEASE-004 — 출시 관문 단일 상태표
 
-- **LAUNCH-RECOVERY-01 ChatGPT 문서 범위 PASS / LAUNCH-RECOVERY-02 READY(Phase A 한정 사용자 승인) / 2026-11-12 KST.** 최초 공개 출시일 **2026-11-11 — MISSED**.
+- **LAUNCH-RECOVERY-01 문서 범위 PASS / LAUNCH-RECOVERY-02 ChatGPT REWORK(bootstrap 실행 입력 무결성 증거 우선) / 2026-11-12 KST.** 최초 공개 출시일 **2026-11-11 — MISSED**.
 - 전체 **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**.
 - 대상은 한국 출시명 마이 오픽(My OPIc), 무료 월 3회와 월 구독 `monthly-33` 12,900원·총 33회다. 상품 판매 상태는 L3에 기록한다.
-- 감사 기준 원격 `fc3effe2f44d6d5c6daa00e938f316ef90e176eb`. 근거는 저장된 보고서, Git refs·소스와 공개 Play 공식 문서다. 현 시점 Play Console·운영·기기 상태는 별도 실측이 필요하다. [결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md) · [CURRENT](CURRENT.md)
+- 최신 Codex REVIEW 원격 기준 `6bfdbcdd593460d33d3eb9f4d9d95a913b7bc1b4` (검토 이후 ChatGPT 문서-only REWORK 갱신). 근거는 저장된 보고서, Git refs·소스와 공개 Play 공식 문서다. 현 시점 Play Console·운영·기기 상태는 별도 실측이 필요하다. [결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md) · [CURRENT](CURRENT.md)
 
 ## 필수 출시 관문
 
 | ID | 이전 → 현재 | 최신 관련 증거일·SHA와 확인 계층 | 실사용 차단 | 해제 조건·재검증·승인 주체 |
 | --- | --- | --- | --- | --- |
-| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/07 selection `c16af30e6b41f350c242ec1df7d58b3ef0d72d34` 실행 전 STOP. 11/06 서명 경로 `20ddb6c79b5e3b1ef724e08fb824c7bff73bb99e`는 과거 Play 인증서 실측과 key challenge. 11/12 앱88·runner 원격 ref 일치. [SELECTION-04](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-RESULT.md) · [서명 근거](reports/RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT-RESULT.md) | 실제 release graph·전체 의존성 무결성 및 서명된 앱88 AAB 부재. code88 수용과 최종 Production 후보 미확정 | 사용자가 로컬 경로·graph 1회와 이후 서명 1회를 각각 승인. 소유자가 code88·Firebase 앱/서명 식별자를 확인. graph·manifest 일치 후 AAB SHA/package/version/flags/ABI/Hermes/upload cert 검사. Play 수용은 별도 승인 후 Internal에서 재검증 |
+| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/12 [RECOVERY-02 Phase A 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md): Gradle ZIP·wrapper 공식 SHA 일치, Expo/RN·Maven bootstrap 플러그인 무결성 미입증, 실행 전 중단. [ChatGPT REWORK](reports/RELEASE-004-LAUNCH-RECOVERY-02-CHATGPT-REVIEW.md). 11/07 selection `c16af30e6b41f350c242ec1df7d58b3ef0d72d34` 실행 전 STOP. 11/06 서명 경로 `20ddb6c79b5e3b1ef724e08fb824c7bff73bb99e`는 과거 Play 인증서 실측과 key challenge. 11/12 앱88·runner 원격 ref 일치. [SELECTION-04](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-RESULT.md) · [서명 근거](reports/RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT-RESULT.md) | 실제 release graph·전체 의존성 무결성 및 서명된 앱88 AAB 부재. code88 수용과 최종 Production 후보 미확정 | 사용자가 로컬 경로·graph 1회와 이후 서명 1회를 각각 승인. 소유자가 code88·Firebase 앱/서명 식별자를 확인. graph·manifest 일치 후 AAB SHA/package/version/flags/ABI/Hermes/upload cert 검사. Play 수용은 별도 승인 후 Internal에서 재검증 |
 | L2 핵심 앱 E2E | BLOCKED → **BLOCKED** | 11/11 `7db57e17317f0076b4de8ee8c60cfddd0294d9cb`, 11/12 기준 커밋에 ChatGPT 검토. 기기 신원·Debug APK 서명/내용만 확인, 설치·녹음0. 소스에서 QA06 vault 비활성·expo-audio 확인. [CAP20 결과](reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md) · [검토](reports/RELEASE-004-PUBLIC-CAPACITY-20-CHATGPT-REVIEW.md) | Google 로그인→vault→질문→M4A 저장·재실행→ASR→생성·분석/오류 복구의 동일 후보 실증 부재. 분석은 후보 계정 경로에서도 거부 | L1의 signed Internal Play 설치본 하나를 선택. 사용자 승인된 테스터·데이터·기기에서 새 녹음·재생·저장, 제한 AI·복구를 실측. AI 검증은 L4/L5의 통제 확인과 별도 승인 이후 진행 |
 | L3 무료·구독·권리 | BLOCKED → **BLOCKED** | 11/12 기준 소스에 무료3/월 총33·12,900원. 11/08 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`에 과거 미활성/기존 횟수권 정책 충돌, 11/04 서버 `8d31ca303c7ab3cc40b910c667c013d537d5f9bf`는 합성 회귀. [상품 계약](../src/commerce/billing/INTEGRATION.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [서버 검증](reports/RELEASE-003-RESULT.md) | 현재 Play 활성 상태 UNKNOWN. 구매 확인·예약/차감·복원·환불 및 RTDN 미실측. 유료 권리와 기존 회수·삭제 기록 보존 필요 | 소유자가 실제 상품/트랙·라이선스 테스터 및 기존 원장 보존 절차 확인. 사용자 승인 후 검증용 구매/복원/갱신·취소·환불/중복 이벤트에서 지급·차감·ACK·RTDN 대사 확인 |
 | L4 AI 비용·한도·중단 | BLOCKED → **BLOCKED** | 11/11 CAP17 `3a4c0dd55d0b093682b424aafc5de1b85d2756b8` test-only, CAP18 `d1e5f0b10538737222c67316a2d73f8abfbd761f` 실험 사전검토. 11/08 운영 확인 당시 공유 조직 강제 월 $15, just-speak 프로젝트 한도 없음. [CAP17](reports/RELEASE-004-PUBLIC-CAPACITY-17-RESULT.md) · [CAP18](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) | 모든 live 진입점 비용 예약·기동 HOLD·긴급 OFF·복구·경보 미실증. 현재 프로젝트 cap·키 귀속·공급자 usage/실청구 UNKNOWN | 소유자가 전용 시험 프로젝트/키 귀속·강제 한도와 수신 책임자 확인. 사용자 별도 승인 후 비개인 SHA 고정 2파일로 ASR 최대 2회·재시도0, usage/집계/청구 대조. Terra 계수·생성, 운영 적용과 장애 시험은 별도 범위 |
 | L5 운영 연결·롤백 | BLOCKED → **BLOCKED** | 11/08 운영 보고 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`의 Render 두 배포 관측과 11/04 Track B 실행 전 STOP. Git 후보와 실배포 분리. [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [Track B](reports/RELEASE-004-RESULT.md) | 현재 배포·Firebase·flag UNKNOWN. 독립 백업/격리 복원, 비용 중단·롤백·알림 실수신 및 운영 책임 미증명 | 소유자가 두 서비스 SHA·비밀 제외 설정/권한·책임자·예비금·독립 저장 위치 확인. 사용자 별도 승인 후 호환 복원과 writer 중단, 알림 수신, 제한 배포·되돌리기에서 권리/비용 원장 보존 검증 |
 | L6 Play 정책·심사 | UNKNOWN → **UNKNOWN** | 11/03 `c2b15ca0b3b8aa4c0026ec6ac445f40f2b65e3b8` 과거 Play 관측, 11/04 R2 `9989b475865155a6f77f9d1d7abcc5a6c1d74668` 재확인 불가, 11/06 인증서만 후속 확인. 11/12 공식 일반 정책 확인. [Play 관측](reports/RELEASE-001-PLAY-GATES.md) · [R2](reports/RELEASE-004-PLAY-FOLLOWUP-R2.md) | 계정 경고·이의 결과, Internal/Production 자격, 최신 listing·Data safety·삭제 이행, 심사 결과는 OWNER_VERIFICATION_REQUIRED | 소유자가 Console에서 현재 경고/트랙/버전/필수 선언과 실제 데이터 처리 일치 확인. 필요 시 심사 제출·공개는 사용자 승인. [개인 계정 테스트 요건](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) · [계정 삭제](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) · [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) |
 
-**변화량:** 상태 변경 0/6, 신규 실행 근거 0. 신규 정적 근거는 원격 ref, 앱88 변형 가드·경로 대조, 공개 공식 문서 확인이다. **최우선 P0는 L1의 signed Internal Play 후보 부재**다. [우선순위와 승인 경계](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md)
+**변화량:** 상태 변경 0/6, 신규 실행 근거 0, Gradle/graph **0/1 미사용**, AAB build+sign **0/1 미사용**. 신규 정적 근거는 원격 ref, 앱88 변형 가드·경로 대조, 공개 공식 문서 확인이다. **최우선 P0는 L1의 signed Internal Play 후보 부재**다. [우선순위와 승인 경계](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md)
 
-## 2026-11-12 ChatGPT 검토·Phase A READY (새 실행 증거0)
+## 2026-11-12 이전 ChatGPT 검토·Phase A READY 승인 기록 (새 실행 증거0)
 
 - [LAUNCH-RECOVERY-01 검토](reports/RELEASE-004-LAUNCH-RECOVERY-01-CHATGPT-REVIEW.md): **PASS / DOCUMENTED_CRITICAL_PATH_ONLY**. 기존 6개 관문 상태 **변화 0/6**. L1~L5 BLOCKED, L6 UNKNOWN 유지.
 - [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md): **READY / USER_APPROVED_PHASE_A_GRAPH_ONLY**. 2026-11-12 사용자 “승인한다”로 공유 Windows의 잔여 파일·네트워크 접근 위험을 명시 수용했다. 관측형 시간30분·호스트 수신8GiB·새 root10GiB, 비용0·재시도0으로 비서명 real release graph 최대1회만 허용한다. 실행 증거는 아직0이다. 기존 signed AAB0/1·graph0/1은 READY 전까지 미소진이다. 실제 AAB build+sign, Play Internal 업로드는 별도 승인.
@@ -30,6 +30,13 @@
 - L1 **BLOCKED → BLOCKED**. 고정 Gradle 9.3.1 ZIP 및 wrapper SHA-256은 공식 값과 일치한다. 구성 단계의 Expo 및 Gradle 플러그인 실행 바이트의 출처·무결성 검증이 충족되지 않았다. Gradle/graph **0/1**, AAB 빌드·서명 **0/1**. [Phase A 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md)
 - L2~L5 BLOCKED, L6 UNKNOWN. 전체 변화 **0/6**, 새 runtime 증거0. 내부 테스트·공개 출시 날짜 미산정.
 - 최우선은 L1의 서명된 Internal Play 앱88 후보다. 다음 제안은 Gradle과 분리한 부트스트랩 입력 검증이다. 실제 선택 그래프와 전체 closure 확인 후에 Phase B 승인을 검토한다.
+
+## 2026-11-12 ChatGPT REWORK — bootstrap plugin provenance 우선
+
+- [ChatGPT REVIEW](reports/RELEASE-004-LAUNCH-RECOVERY-02-CHATGPT-REVIEW.md)에서 Phase A 안전 중단은 수용하고 **L1 증거 진전 없음을 확인**했다. 근거 원격 SHA `6bfdbcdd593460d33d3eb9f4d9d95a913b7bc1b4`. Gradle 배포 ZIP/wrapper 해시 PASS는 RN/Expo·Maven bootstrap 전체 코드 신뢰 PASS가 아니다.
+- [동일 LAUNCH-RECOVERY-02 task의 §6](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md)을 **REWORK / BOOTSTRAP_PROVENANCE_ONLY_FIRST**로 개정했다. npm 설치 바이트와 lock SRI/tarball, Maven 실제 실행 플러그인 전이 좌표·공식 출처/해시를 파일별로 결속한다. 검증된 plugin manifest/Gradle verification metadata는 승인된 일회용 공개 복사본에만 생성한다. 누락 시 파일별 unresolved + STOP; 막연한 전면 감사 반복 금지.
+- **기존 2026-11-12 사용자 승인 Phase A 그대로**: 공유 Windows 잔여 위험 명시, 실제 release graph 최대1회, Gradle 실행30분/호스트 IP 수신 8GiB/새 root 10GiB/사전 C: 8GiB/0원/재시도0. 전제 검증 실패면 Gradle **0/1 유지**, 검사 통과 시만 기존 1회 가능. AAB 빌드·서명 **0/1 미소진·이번 REWORK에서 실행 금지**, Play/AI/운영 실측 작업 승인 없음.
+- **L1~L5 BLOCKED / L6 UNKNOWN / 변화량0/6 / PRODUCTION_NO_GO**. L1 서명된 Internal Play 후보 미확보, L2·L3 E2E 미검증, L4·L5 실제 통제 미실증, L6 현 Play Console 계정/심사 상태 미조회. 내부테스트·공개일 재산정 불가. L6는 기술 P0 순서와 별개로 달력 병목 가능성이 크며 소유자 확인 필요.
 
 ## 매 지시서/REVIEW에 적용할 추적 규칙
 
