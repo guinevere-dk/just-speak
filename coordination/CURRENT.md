@@ -6,19 +6,21 @@
 - 이전 완료 테스트와 문서 PASS는 실제 정식 서명 AAB, Play E2E, AI 운영 안전/권리를 대체하지 않는다.
 - 사용자 지시(2026-11-12): **매번 다음 지시서를 쓰기 전에 출시 상태/차단 항목/변화량을 확인한다.** 기준은 [RELEASE-004-LAUNCH-GATES](RELEASE-004-LAUNCH-GATES.md). 우선순위의 목적은 출시 차단 축소다.
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / READY (Phase A graph 1회)
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW
 
 | 항목 | 현재 |
 | --- | --- |
-| 작업 | **[LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) / READY** — 2026-11-12 사용자 승인, Phase A 한정 |
-| 권장 모델 | **GPT-6.1 Sol / High**, 필수 아님 |
-| 출시에 대한 효과 | L1 release 선택 graph 관문 1개를 진전시키려는 작업. AAB 생성·Play Internal 업로드·L2~L6 통과는 별개 |
-| 확인 결과 | 이전 [LAUNCH-RECOVERY-01 결과](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md)를 ChatGPT가 [문서 범위 PASS](reports/RELEASE-004-LAUNCH-RECOVERY-01-CHATGPT-REVIEW.md)로 판정. L1–L5 BLOCKED, L6 UNKNOWN, 변화 0/6 |
-| 사용자 승인 | **2026-11-12 “승인한다”** — 공유 Windows Gradle/plugin의 잔여 파일·네트워크 접근 위험과 관측형 자원 한계를 알고 Phase A graph 최대1회 실행 승인. 이전 guest-only 제한을 다른 작업에 일반 해제하지 않음 |
-| 허용 실행 단위 | **비서명 release graph 최대1회**(30분, 호스트 수신 관측8GiB, 신규 root10GiB, 무료0, 재시도0). 관측은 OS 강제 격리·hard quota가 아님. 검증 실패 시 호출 전 STOP |
-| 서명·배포 | **AAB build+sign 0/1 미소진/이번 작업 실행 금지**. graph REVIEW 이후 별도 승인. Play 업로드·기기·결제·실 AI·운영 접근 금지 |
-| 출시 일정 | 2026-11-11 납기 초과. 내부 테스트/공개 출시 모두 미산정, Play 정책·계정 현재 자격은 소유자 확인 필요 |
-| 현 상태 | **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**, TASK-026/028·Track B HOLD |
+| 작업 | **LAUNCH-RECOVERY-02 / REVIEW — Phase A 실행 전 중단** |
+| 지시서 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) |
+| 모델 | GPT-6.1 Sol. 요청 High 적용 여부 독립 확인 불가 |
+| 시작 기준 | `589a63fd4301f0ab4d346764f09099bc20621026` clean/fetch/ff-only |
+| 결과 | **SELECTION_UNVERIFIED / BLOCKED**. Gradle ZIP과 wrapper SHA 공식 일치. Expo·Maven 플러그인 실행 입력 무결성 미확인 |
+| 횟수 | Gradle/graph 0/1, AAB 빌드·서명 0/1. 신규 root·의존성 다운로드·재시도0 |
+| 증거 | [결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [출시 현황표](RELEASE-004-LAUNCH-GATES.md) |
+| 다음 제안 | Gradle과 분리한 플러그인 부트스트랩 입력 검증 한 건. Phase B는 실제 graph·closure와 새 승인 대기 |
+| 출시 | L1~L5 BLOCKED, L6 UNKNOWN, 변화0/6. 내부 테스트·공개 출시일 미산정 |
+| 보존 | PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF. TASK-026/028·Track B HOLD |
+| 검토 | 구현 커밋 없음. 문서3개 REVIEW, ChatGPT 판정 대기 |
 
 ## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW → ChatGPT PASS (문서만)
 
