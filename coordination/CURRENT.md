@@ -6,21 +6,21 @@
 - 이전 완료 테스트와 문서 PASS는 실제 정식 서명 AAB, Play E2E, AI 운영 안전/권리를 대체하지 않는다.
 - 사용자 지시(2026-11-12): **매번 다음 지시서를 쓰기 전에 출시 상태/차단 항목/변화량을 확인한다.** 기준은 [RELEASE-004-LAUNCH-GATES](RELEASE-004-LAUNCH-GATES.md). 우선순위의 목적은 출시 차단 축소다.
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REWORK
 
 | 항목 | 현재 |
 | --- | --- |
-| 작업 | **LAUNCH-RECOVERY-02 / REVIEW — Phase A 실행 전 중단** |
+| 작업 | **LAUNCH-RECOVERY-02 / REWORK — bootstrap plugin provenance 입증 후 조건부 기존 Phase A graph 1회** |
 | 지시서 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) |
 | 모델 | GPT-6.1 Sol. 요청 High 적용 여부 독립 확인 불가 |
-| 시작 기준 | `589a63fd4301f0ab4d346764f09099bc20621026` clean/fetch/ff-only |
-| 결과 | **SELECTION_UNVERIFIED / BLOCKED**. Gradle ZIP과 wrapper SHA 공식 일치. Expo·Maven 플러그인 실행 입력 무결성 미확인 |
+| 시작 기준 | 과거 실행 `589a63fd4301f0ab4d346764f09099bc20621026`; 차단 REVIEW 원격 `6bfdbcdd593460d33d3eb9f4d9d95a913b7bc1b4`, 새 REWORK 지시서로 시작할 때 원격 freshness 재검증 |
+| 결과 | 과거 Phase A: **SELECTION_UNVERIFIED / 안전 중단 수용**. Gradle ZIP·wrapper SHA 공식 일치, RN/Expo npm·Maven 실행 plugin 신뢰 미입증. 새 작업은 bootstrap 실행 입력 파일별 출처·해시·전이 확인(정적 증거 우선) |
 | 횟수 | Gradle/graph 0/1, AAB 빌드·서명 0/1. 신규 root·의존성 다운로드·재시도0 |
-| 증거 | [결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [출시 현황표](RELEASE-004-LAUNCH-GATES.md) |
-| 다음 제안 | Gradle과 분리한 플러그인 부트스트랩 입력 검증 한 건. Phase B는 실제 graph·closure와 새 승인 대기 |
+| 증거 | [결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [ChatGPT REWORK 검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-CHATGPT-REVIEW.md) · [최신 지시서 §6](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) · [출시 현황표](RELEASE-004-LAUNCH-GATES.md) |
+| 다음 제안 | **새 작업을 만들지 않고 기존 RECOVERY-02 REWORK**. 먼저 bootstrap plugin trust manifest와 파일별 provenance를 확정. 전부 검증하면 기존 사용자 승인 Phase A graph 최대 1회만 진행. 누락 시 좌표·전이·파일·출처·SHA·미검증 증거를 명시하고 Gradle 전 STOP |
 | 출시 | L1~L5 BLOCKED, L6 UNKNOWN, 변화0/6. 내부 테스트·공개 출시일 미산정 |
 | 보존 | PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF. TASK-026/028·Track B HOLD |
-| 검토 | 구현 커밋 없음. 문서3개 REVIEW, ChatGPT 판정 대기 |
+| 검토 | ChatGPT **REWORK / SAFE_PRE_GRADLE_STOP_ACCEPTED**. 기존 REVIEW의 출시 개선 **0/6**. 기존 사용자 승인 공유 Windows/관측 한도 유지; AAB·서명/Play/운영 미승인 |
 
 ## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW → ChatGPT PASS (문서만)
 
