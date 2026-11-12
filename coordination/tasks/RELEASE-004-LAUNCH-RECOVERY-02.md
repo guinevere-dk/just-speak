@@ -1,6 +1,6 @@
 # RELEASE-004-LAUNCH-RECOVERY-02 — 앱88 Internal Play 서명 후보: 로컬 release graph 1회 진입
 
-- **상태: DRAFT / OWNER_APPROVAL_REQUIRED — 실행 불가.** ChatGPT가 별도 사용자 위험 수용 확인 후 READY로 전환하기 전 Codex는 이 작업을 실행하지 않는다.
+- **상태: READY / USER_APPROVED_PHASE_A_GRAPH_ONLY.** 사용자 2026-11-12 승인 확인. Codex는 아래 Phase A의 실제 비서명 release graph 수집 최대1회만 수행할 수 있다. AAB 빌드·서명은 승인하지 않는다.
 - 작성자: ChatGPT / 2026-11-12 KST
 - **권장 모델: GPT-6.1 Sol / High (필수 아님).**
 - 대상: `codex/isolated-learning-transfer`, 기준 REVIEW SHA `e35c1b9335679eea55a611e7beffda0bbf199767`. 작업 시작 때 ff-only·clean·원격 freshness·현재 지시서 상태를 다시 대조.
@@ -16,15 +16,15 @@
 - 공개 입력 부분 검증은 complete closure가 아니다. Node/JDK/Gradle/Android SDK·NDK·CMake·Gradle 실행 플러그인 출처·해시·정확한 선택 variant를 구분한다.
 - 기존 `release graph 0/1`과 `AAB build+sign 0/1`는 **각각 조건부 미소진**. 이 문서는 어느 쪽도 새 권한 없이 자동 실행하도록 승인하지 않는다.
 
-## 1. 사용자 승인이 필요한 **새 위험 경계**
+## 1. 승인된 **새 위험 경계** — 2026-11-12 사용자 승인
 
 SELECTION-04는 실제 guest/OS 파일·egress 격리/강제 quota를 요구했으나 증명되지 않아 멈췄다. 제안 경로는 **QA06이 실행됐던 공유 Windows 개발 호스트의 별도 신규 짧은 물리 디렉터리**다. 이는 OS sandbox가 아니다. 실행되는 Gradle/플러그인 코드가 같은 Windows 사용자에게 허용된 다른 파일·네트워크에 기술적으로 접근할 가능성을 제거하지 못하며, 시간/네트워크/저장은 **관측 및 중단 목표이지 OS 강제 상한이 아니다**.
 
-따라서 사용자가 이 **추가 잔여 위험을 명시적으로 수용**하지 않으면 Phase A 준비·공개 파일 정적 조사까지만 가능하며 새 staging/다운로드/Gradle 실행은0. 승인 대기 문서 상태에서는 Codex 실행 자체가0이다. 기존 guest 한정 승인, QA06 승인, AAB 1회 승인만으로 공유 호스트 실행을 정당화하지 않는다.
+**2026-11-12 사용자 답변 “승인한다”**는 ChatGPT가 설명한 공유 Windows 잔여 파일·네트워크 접근 위험과 아래 정량 범위를 수용한 것이다. 따라서 이 작업의 Phase A에 한해서 새 경로·공식 공개 다운로드·Gradle graph 호출을 허용한다. 기존 guest 한정 승인, QA06 승인, AAB 1회 승인만으로 다른 로컬 release 작업을 허용하지는 않는다. 다른 권한·행동으로 확대하지 않는다.
 
-**요청할 단일 새 승인(Phase A만):** 위 공유 Windows 잔여 파일·네트워크 접근 위험을 이해한 상태에서 정확한 앱88/frozen runner에 대한 **비서명 release dependency graph Gradle 최대 1회**, 공식 공개 다운로드와 신규 짧은 경로 사용. **호스트 수신 관측 누적 8GiB, 신규 root 저장 10GiB, 30분, 선행 C: 여유 8GiB 이상, 비용 0원, 실패 재시도 0회**. host counter는 Gradle 전용이 아님. threshold 초과·관측 실패·무결성 미검증 시 안전 종료/기존 증거 보존. **기존 AAB build/sign 승인은 이번에는 소진하지 않으며, 실행도 금지**.
+**승인된 단일 실행 범위(Phase A만):** 위 공유 Windows 잔여 파일·네트워크 접근 위험을 이해한 상태에서 정확한 앱88/frozen runner에 대한 **비서명 release dependency graph Gradle 최대 1회**, 공식 공개 다운로드와 신규 짧은 경로 사용. **호스트 수신 관측 누적 8GiB, 신규 root 저장 10GiB, 30분, 선행 C: 여유 8GiB 이상, 비용 0원, 실패 재시도 0회**. host counter는 Gradle 전용이 아님. threshold 초과·관측 실패·무결성 미검증 시 안전 종료/기존 증거 보존. **기존 AAB build/sign 승인은 이번에는 소진하지 않으며, 실행도 금지**.
 
-## 2. Phase A — 승인 후에만 실행할 작업
+## 2. Phase A — READY로 허용된 단일 작업
 
 1. 사전 인벤토리: Windows 호스트·로컬 사용자 프로세스 경계·바인딩된 SHA, 공식 Gradle/JDK/Node/Android 도구 버전·source/검증 방법, Gradle bootstrap 및 실행될 코드/플러그인의 출처·무결성, QA06 검증된 **공개** 도구와 cache의 재사용 가능 범위를 최소 경로로 확인한다. 검증 불가능한 실행 파일/플러그인, 사설 미확인 미러, user-scoped 비밀 의존, 모호한 JNI/SDK 버전이면 Gradle 전 STOP. 전체 selected runtime graph가 아직 없는 것은 당연하므로 bootstrap 검증과 graph 이후 closure 검증을 혼동하지 않는다.
 2. 새로운 명시 경로 **하나**의 reparse/hardlink 충돌, 원본 불변성·저장 예산·쓰기 범위를 확인하고 고정 Git 소스의 필요한 공개 파일만 **물리 복사**한다. 원본 repo, 사용자 홈·Documents·P12/DPAPI/Firebase/DB/음성·기존 cache 내용을 포괄 복제하거나 기존 staging의 무검증 재사용 금지. 신규 root 생성/다운로드 전 승인 여부 및 소유권 검증.
@@ -34,7 +34,7 @@ SELECTION-04는 실제 guest/OS 파일·egress 격리/강제 quota를 요구했�
 
 ## 3. 금지·안전 중단
 
-- 사용자 승인 전 READY 전환이나 phase A 실행0, 승인 후에도 Gradle 최대1회(시작 시 소진), 자동 재시도·대체 CI·VM/WSL 설치·새 작업 자동 착수 금지.
+- 이번 READY 승인은 Phase A에만 한정한다. Gradle 최대1회(시작 시 소진), 자동 재시도·대체 CI·VM/WSL 설치·새 작업 자동 착수 금지.
 - APK/AAB 빌드·서명, Play Internal 업로드·기기 설치·로그인, actual AI/billing, Firebase/Render/DB/운영 설정·live flags·P12/DPAPI/사용자 데이터 접근 금지. QA06 Debug 결과를 release AAB로 승격 금지.
 - canonical 앱88, frozen runner, 서버/08, 기존 cache·키·녹음·증거·기타 앱, TASK-026/028, Track B 모두 불변/HOLD. 자동 삭제0. 개발자 계정·Play Console 변경0.
 - host의 OS 격리·네트워크 강제차단·hard quota 미증명임을 보고서에 정확히 밝힐 것. 권한 승인보다 실제 실행 조건이 약하거나 bootstrap 신뢰가 미완료면 Gradle 전에 STOP; 비밀·다른 파일 접근을 목격하면 즉시 STOP/감사.
@@ -50,4 +50,4 @@ SELECTION-04는 실제 guest/OS 파일·egress 격리/강제 quota를 요구했�
 
 ## 5. ChatGPT 판정
 
-**DRAFT / OWNER_APPROVAL_REQUIRED.** 위험 범위 승인 후 ChatGPT가 별도 READY로 명시·CURRENT를 갱신할 때만 실행 가능.
+**READY / USER_APPROVED_PHASE_A_GRAPH_ONLY.** 2026-11-12 사용자 위험 수용을 기록했다. 성공·실패·실행 전 중단 모두 REPORT REVIEW 후 종료. 이번 승인으로 AAB 빌드·서명·Play 업로드·운영 작업 권한은 생기지 않는다.
