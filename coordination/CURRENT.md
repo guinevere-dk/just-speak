@@ -6,26 +6,20 @@
 - 이전 완료 테스트와 문서 PASS는 실제 정식 서명 AAB, Play E2E, AI 운영 안전/권리를 대체하지 않는다.
 - 사용자 지시(2026-11-12): **매번 다음 지시서를 쓰기 전에 출시 상태/차단 항목/변화량을 확인한다.** 기준은 [RELEASE-004-LAUNCH-GATES](RELEASE-004-LAUNCH-GATES.md). 우선순위의 목적은 출시 차단 축소다.
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-01 / READY
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW
 
 | 항목 | 현재 |
 | --- | --- |
-| TASK | **LAUNCH-RECOVERY-01 / READY** — 출시 복구 critical path 1회 제한 감사 |
+| TASK | **LAUNCH-RECOVERY-01 / REVIEW** |
 | 지시서 | [RELEASE-004-LAUNCH-RECOVERY-01](tasks/RELEASE-004-LAUNCH-RECOVERY-01.md) |
-| 권장 모델 | **GPT-6.1 Sol / High** (필수 아님; 실제 적용 여부 별도 기재) |
-| 시작 기준 | 협업 브랜치 `codex/isolated-learning-transfer`, 이전 제출 원격 `7db57e17317f0076b4de8ee8c60cfddd0294d9cb`에서 최신 HEAD/clean/ff-only 대조 |
-| 이번 목표 | 출시 필수 **L1–L6**를 최신 증거로 재판정; P0 최대8개·단일 next action·내부 테스트/공개 출시 재납기 가능성을 근거로 보고 |
-| 최신 출시 관문표 | [RELEASE-004-LAUNCH-GATES](RELEASE-004-LAUNCH-GATES.md) — 초기값은 **2026-11-12 과거 문서 증거 검토**, 새 Play/운영/기기 실측이 아님 |
-| L1 AAB | **BLOCKED** — release graph0/1, signed AAB0/1 미소진; OS 격리 재시도 반복 금지 |
-| L2 핵심 앱 E2E | **BLOCKED** — QA APK 독립 패키지 확인됐지만 실제 앱 설치/녹음/로그인/AI 실사용 검증0 |
-| L3 무료/구독 권리 | **BLOCKED** — 무료3·월33 정책/회귀 후보와 실제 Play 구매·권리 복원 구분 |
-| L4 AI 비용 통제 | **BLOCKED** — CAP12–17 mock/test-only, 운영 hard cap·실 usage/청구·kill switch 미증명 |
-| L5 운영 연결/롤백 | **BLOCKED** — Render/Firebase/DB/알림·운영 변경/실배포 미검증 |
-| L6 Play 정책·심사 | **UNKNOWN** — 현재 Console 현상태/스토어 심사 자격 이번 TASK 전 미조회 |
-| 후속 CAPACITY | **HOLD** — CAP21 미발행. 같은 synthetic 시험 또는 실제 경로 불일치 QA 반복 금지 |
-| 보호·승인 | 앱88/runner/server/08, 기존 QA APK, 사용자/키/DB/녹음 보존. 실제 AI·결제·운영/Play/Render·빌드/서명/설치/배포·기기0 |
-| 기존 HOLD | signed AAB0/1, release graph0/1 미소진. TASK-026/028·Track B 유지 |
-| 종료 | RESULT/LAUNCH-GATES/CURRENT `REVIEW` 일반 푸시 후 중단. 다음 READY·실제 실행 자동 시작 금지 |
+| 모델 | GPT-6.1 Sol. 요청 High의 적용 여부 독립 확인 불가 |
+| 기준 | `fc3effe2f44d6d5c6daa00e938f316ef90e176eb`까지 clean/fetch/ff-only |
+| 결과 | **L1~L5 BLOCKED, L6 UNKNOWN. 상태 변화 0/6.** [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md) |
+| 단일 최우선 P0 | **L1 서명된 Internal Play 앱88 후보 부재.** 공개 입력 그래프·무결성 검증과 오프라인 서명을 단계별로 승인받는 로컬 경로 후보 제안 |
+| 재납기 | 내부 테스트 배포 가능일 미산정. 공개 출시 가능일 미산정. 각각 AAB/트랙 수용과 전체 관문/외부 심사 의존 |
+| 구현 커밋 | 없음. 문서 3개 제출, workspace/ref/source hash·링크·diff 확인 |
+| 출시·승인 | **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**. signed AAB0/1·release graph0/1, TASK-026/028·Track B HOLD |
+| ChatGPT 검토 | 대기. NEXT_TASK_PROPOSAL 한 건만 기록 |
 
 ## 보존 이력 — RELEASE-004-PUBLIC-CAPACITY-20 / ChatGPT ACCEPTED_SAFE_STOP
 

@@ -1,23 +1,22 @@
 # RELEASE-004 — 출시 관문 단일 상태표
 
-- 작성/초기 문서 검토: **2026-11-12 KST**. 이후 매 지시서 발행·REVIEW 검토 시 갱신.
-- 최초 약속한 공개 출시일: **2026-11-11 — MISSED**.
-- 대상: 한국 출시명 **마이 오픽(My OPIc)**, 월 33회 `monthly-33` 12,900원, 무료 3회 정책. 제품·가격·무료 정책 변경은 별도 사용자 결정.
-- 증거 기준: `codex/isolated-learning-transfer` 원격 `7db57e17317f0076b4de8ee8c60cfddd0294d9cb`, [CURRENT](CURRENT.md) 및 아래 보고서. **현재는 과거 문서 증거를 재평가한 초기값**이며, 실제 Play/Render/OpenAI·실기기 현 상태를 새로 실행·조회한 실측이 아니다.
-- 전체: **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**. 이 문서의 상태를 외부 배포 승인으로 해석하지 않는다.
+- **REVIEW / 2026-11-12 KST / LAUNCH-RECOVERY-01.** 최초 공개 출시일 **2026-11-11 — MISSED**.
+- 전체 **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**.
+- 대상은 한국 출시명 마이 오픽(My OPIc), 무료 월 3회와 월 구독 `monthly-33` 12,900원·총 33회다. 상품 판매 상태는 L3에 기록한다.
+- 감사 기준 원격 `fc3effe2f44d6d5c6daa00e938f316ef90e176eb`. 근거는 저장된 보고서, Git refs·소스와 공개 Play 공식 문서다. 현 시점 Play Console·운영·기기 상태는 별도 실측이 필요하다. [결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md) · [CURRENT](CURRENT.md)
 
-## 필수 출시 관문 (2026-11-12 기준)
+## 필수 출시 관문
 
-| ID | 필수 관문 | 현재 | 현재 확인된 증거 | GO를 위해 필요한 신규 증거 |
+| ID | 이전 → 현재 | 최신 관련 증거일·SHA와 확인 계층 | 실사용 차단 | 해제 조건·재검증·승인 주체 |
 | --- | --- | --- | --- | --- |
-| L1 | 배포 후보·서명 AAB | **BLOCKED** | release graph 전용0/1, signed Play AAB0/1, `AAB_READY=false`. [SELECTION-04](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-RESULT.md) OS 격리 증거 미입증으로 Gradle0 | 실제 출시 대상 소스·variant·의존성 고정, 서명 경계 검증, AAB 생성/검증, Play 콘솔 수용 여부 |
-| L2 | 핵심 앱 E2E | **BLOCKED** | QA06 standalone Debug APK 검증, Flip5 신원 확인. [CAP20](reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md) 설치0·녹음0, QA 경로 불일치 | 실제 배포 후보에서 Google 로그인 → 질문 → 실제 녹음·저장·재실행 → ASR → 생성/분석 결과·오류 복구 확인 |
-| L3 | 무료·구독·권리 | **BLOCKED** | 무료3/유료33 및 기존 유료권/RTDN 회귀는 합성·정적 중심. 실제 Play 구매·복원·환불 대사 불확실 | Play 테스트 트랙에서 가격·결제→권리 33회→차감/복구/구독 갱신·취소·환불/RTDN end-to-end 실증 |
-| L4 | AI 비용·한도·긴급 중단 | **BLOCKED** | CAP12–17의 mock·합성 회귀. [CAP18](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) 실 공급자 usage·조직/프로젝트 cap·키/운영 적용 미입증 | 모든 live AI 우회 차단, 실 비용 계수/예산 원장, 일·월 상한/동시성/긴급 OFF/복구/경보, 안전한 소규모 실청구 대조 |
-| L5 | 운영 연결·배포·롤백 | **BLOCKED** | Render/Firebase 과거 읽기 전용 상태만. 08 후보 미배포/기능 OFF, 운영 키·실 DB·모니터링 증거 미완료 | 승인된 인프라 설정·민감정보 분리·헬스/로그/경보, 점진 배포 및 롤백·DB 보존 확인 |
-| L6 | Play 공개 심사·스토어 규정 | **UNKNOWN** | AAB/출시 없음. 현재 Play 정책·스토어 listing·privacy/Data safety·테스트 트랙 심사 증거를 이번 문서에서 새로 조회하지 않음 | 실제 Play Console 현상태·정책/테스트 자격·스토어 준비도·심사/승인 확인 |
+| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/07 selection `c16af30e6b41f350c242ec1df7d58b3ef0d72d34` 실행 전 STOP. 11/06 서명 경로 `20ddb6c79b5e3b1ef724e08fb824c7bff73bb99e`는 과거 Play 인증서 실측과 key challenge. 11/12 앱88·runner 원격 ref 일치. [SELECTION-04](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-RESULT.md) · [서명 근거](reports/RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT-RESULT.md) | 실제 release graph·전체 의존성 무결성 및 서명된 앱88 AAB 부재. code88 수용과 최종 Production 후보 미확정 | 사용자가 로컬 경로·graph 1회와 이후 서명 1회를 각각 승인. 소유자가 code88·Firebase 앱/서명 식별자를 확인. graph·manifest 일치 후 AAB SHA/package/version/flags/ABI/Hermes/upload cert 검사. Play 수용은 별도 승인 후 Internal에서 재검증 |
+| L2 핵심 앱 E2E | BLOCKED → **BLOCKED** | 11/11 `7db57e17317f0076b4de8ee8c60cfddd0294d9cb`, 11/12 기준 커밋에 ChatGPT 검토. 기기 신원·Debug APK 서명/내용만 확인, 설치·녹음0. 소스에서 QA06 vault 비활성·expo-audio 확인. [CAP20 결과](reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md) · [검토](reports/RELEASE-004-PUBLIC-CAPACITY-20-CHATGPT-REVIEW.md) | Google 로그인→vault→질문→M4A 저장·재실행→ASR→생성·분석/오류 복구의 동일 후보 실증 부재. 분석은 후보 계정 경로에서도 거부 | L1의 signed Internal Play 설치본 하나를 선택. 사용자 승인된 테스터·데이터·기기에서 새 녹음·재생·저장, 제한 AI·복구를 실측. AI 검증은 L4/L5의 통제 확인과 별도 승인 이후 진행 |
+| L3 무료·구독·권리 | BLOCKED → **BLOCKED** | 11/12 기준 소스에 무료3/월 총33·12,900원. 11/08 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`에 과거 미활성/기존 횟수권 정책 충돌, 11/04 서버 `8d31ca303c7ab3cc40b910c667c013d537d5f9bf`는 합성 회귀. [상품 계약](../src/commerce/billing/INTEGRATION.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [서버 검증](reports/RELEASE-003-RESULT.md) | 현재 Play 활성 상태 UNKNOWN. 구매 확인·예약/차감·복원·환불 및 RTDN 미실측. 유료 권리와 기존 회수·삭제 기록 보존 필요 | 소유자가 실제 상품/트랙·라이선스 테스터 및 기존 원장 보존 절차 확인. 사용자 승인 후 검증용 구매/복원/갱신·취소·환불/중복 이벤트에서 지급·차감·ACK·RTDN 대사 확인 |
+| L4 AI 비용·한도·중단 | BLOCKED → **BLOCKED** | 11/11 CAP17 `3a4c0dd55d0b093682b424aafc5de1b85d2756b8` test-only, CAP18 `d1e5f0b10538737222c67316a2d73f8abfbd761f` 실험 사전검토. 11/08 운영 확인 당시 공유 조직 강제 월 $15, just-speak 프로젝트 한도 없음. [CAP17](reports/RELEASE-004-PUBLIC-CAPACITY-17-RESULT.md) · [CAP18](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) | 모든 live 진입점 비용 예약·기동 HOLD·긴급 OFF·복구·경보 미실증. 현재 프로젝트 cap·키 귀속·공급자 usage/실청구 UNKNOWN | 소유자가 전용 시험 프로젝트/키 귀속·강제 한도와 수신 책임자 확인. 사용자 별도 승인 후 비개인 SHA 고정 2파일로 ASR 최대 2회·재시도0, usage/집계/청구 대조. Terra 계수·생성, 운영 적용과 장애 시험은 별도 범위 |
+| L5 운영 연결·롤백 | BLOCKED → **BLOCKED** | 11/08 운영 보고 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`의 Render 두 배포 관측과 11/04 Track B 실행 전 STOP. Git 후보와 실배포 분리. [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [Track B](reports/RELEASE-004-RESULT.md) | 현재 배포·Firebase·flag UNKNOWN. 독립 백업/격리 복원, 비용 중단·롤백·알림 실수신 및 운영 책임 미증명 | 소유자가 두 서비스 SHA·비밀 제외 설정/권한·책임자·예비금·독립 저장 위치 확인. 사용자 별도 승인 후 호환 복원과 writer 중단, 알림 수신, 제한 배포·되돌리기에서 권리/비용 원장 보존 검증 |
+| L6 Play 정책·심사 | UNKNOWN → **UNKNOWN** | 11/03 `c2b15ca0b3b8aa4c0026ec6ac445f40f2b65e3b8` 과거 Play 관측, 11/04 R2 `9989b475865155a6f77f9d1d7abcc5a6c1d74668` 재확인 불가, 11/06 인증서만 후속 확인. 11/12 공식 일반 정책 확인. [Play 관측](reports/RELEASE-001-PLAY-GATES.md) · [R2](reports/RELEASE-004-PLAY-FOLLOWUP-R2.md) | 계정 경고·이의 결과, Internal/Production 자격, 최신 listing·Data safety·삭제 이행, 심사 결과는 OWNER_VERIFICATION_REQUIRED | 소유자가 Console에서 현재 경고/트랙/버전/필수 선언과 실제 데이터 처리 일치 확인. 필요 시 심사 제출·공개는 사용자 승인. [개인 계정 테스트 요건](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) · [계정 삭제](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) · [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) |
 
-**판정 규칙:** `PASS_SOURCE`, `PASS_MOCK`, `PASS_DEVICE`, `PASS_PROVIDER`, `PASS_PLAY`, `PASS_OPERATIONAL`을 혼동하지 않는다. 출시 GO는 필수 L1–L6의 관련 실증 및 사용자 최종 승인에만 가능. UNKNOWN은 PASS가 아니다. 1개의 회귀 테스트 수로 복수 관문을 닫지 않는다.
+**변화량:** 상태 변경 0/6, 신규 실행 근거 0. 신규 정적 근거는 원격 ref, 앱88 변형 가드·경로 대조, 공개 공식 문서 확인이다. **최우선 P0는 L1의 signed Internal Play 후보 부재**다. [우선순위와 승인 경계](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md)
 
 ## 매 지시서/REVIEW에 적용할 추적 규칙
 
