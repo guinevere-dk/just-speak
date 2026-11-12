@@ -1,6 +1,6 @@
 # RELEASE-004 — 출시 관문 단일 상태표
 
-- **LAUNCH-RECOVERY-01 문서 범위 PASS / LAUNCH-RECOVERY-02 ChatGPT REWORK(bootstrap 실행 입력 무결성 증거 우선) / 2026-11-12 KST.** 최초 공개 출시일 **2026-11-11 — MISSED**.
+- **LAUNCH-RECOVERY-01 문서 범위 PASS / LAUNCH-RECOVERY-02 REWORK(2026-11-13부터 목표 중심 자율 실행) / 2026-11-13 KST.** 최초 공개 출시일 **2026-11-11 — MISSED**.
 - 전체 **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**.
 - 대상은 한국 출시명 마이 오픽(My OPIc), 무료 월 3회와 월 구독 `monthly-33` 12,900원·총 33회다. 상품 판매 상태는 L3에 기록한다.
 - 최신 Codex REVIEW 원격 기준 `6bfdbcdd593460d33d3eb9f4d9d95a913b7bc1b4` (검토 이후 ChatGPT 문서-only REWORK 갱신). 근거는 저장된 보고서, Git refs·소스와 공개 Play 공식 문서다. 현 시점 Play Console·운영·기기 상태는 별도 실측이 필요하다. [결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-01-RESULT.md) · [CURRENT](CURRENT.md)
@@ -31,19 +31,26 @@
 - L2~L5 BLOCKED, L6 UNKNOWN. 전체 변화 **0/6**, 새 runtime 증거0. 내부 테스트·공개 출시 날짜 미산정.
 - 최우선은 L1의 서명된 Internal Play 앱88 후보다. 다음 제안은 Gradle과 분리한 부트스트랩 입력 검증이다. 실제 선택 그래프와 전체 closure 확인 후에 Phase B 승인을 검토한다.
 
-## 2026-11-12 ChatGPT REWORK — bootstrap plugin provenance 우선
+## 2026-11-12 이전 ChatGPT REWORK 기록 — bootstrap plugin provenance 우선
 
 - [ChatGPT REVIEW](reports/RELEASE-004-LAUNCH-RECOVERY-02-CHATGPT-REVIEW.md)에서 Phase A 안전 중단은 수용하고 **L1 증거 진전 없음을 확인**했다. 근거 원격 SHA `6bfdbcdd593460d33d3eb9f4d9d95a913b7bc1b4`. Gradle 배포 ZIP/wrapper 해시 PASS는 RN/Expo·Maven bootstrap 전체 코드 신뢰 PASS가 아니다.
-- [동일 LAUNCH-RECOVERY-02 task의 §6](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md)을 **REWORK / BOOTSTRAP_PROVENANCE_ONLY_FIRST**로 개정했다. npm 설치 바이트와 lock SRI/tarball, Maven 실제 실행 플러그인 전이 좌표·공식 출처/해시를 파일별로 결속한다. 검증된 plugin manifest/Gradle verification metadata는 승인된 일회용 공개 복사본에만 생성한다. 누락 시 파일별 unresolved + STOP; 막연한 전면 감사 반복 금지.
+- [당시 LAUNCH-RECOVERY-02 task의 §6 (보존 버전)](https://github.com/guinevere-dk/just-speak/blob/a5ddade5c82f81fdcf305e8b8a8418c047ca0eaf/coordination/tasks/RELEASE-004-LAUNCH-RECOVERY-02.md)을 **REWORK / BOOTSTRAP_PROVENANCE_ONLY_FIRST**로 개정했다. npm 설치 바이트와 lock SRI/tarball, Maven 실제 실행 플러그인 전이 좌표·공식 출처/해시를 파일별로 결속한다. 검증된 plugin manifest/Gradle verification metadata는 승인된 일회용 공개 복사본에만 생성한다. 누락 시 파일별 unresolved + STOP; 막연한 전면 감사 반복 금지.
 - **기존 2026-11-12 사용자 승인 Phase A 그대로**: 공유 Windows 잔여 위험 명시, 실제 release graph 최대1회, Gradle 실행30분/호스트 IP 수신 8GiB/새 root 10GiB/사전 C: 8GiB/0원/재시도0. 전제 검증 실패면 Gradle **0/1 유지**, 검사 통과 시만 기존 1회 가능. AAB 빌드·서명 **0/1 미소진·이번 REWORK에서 실행 금지**, Play/AI/운영 실측 작업 승인 없음.
 - **L1~L5 BLOCKED / L6 UNKNOWN / 변화량0/6 / PRODUCTION_NO_GO**. L1 서명된 Internal Play 후보 미확보, L2·L3 E2E 미검증, L4·L5 실제 통제 미실증, L6 현 Play Console 계정/심사 상태 미조회. 내부테스트·공개일 재산정 불가. L6는 기술 P0 순서와 별개로 달력 병목 가능성이 크며 소유자 확인 필요.
+
+## 2026-11-13 사용자 결정 — 한 문장 목표 / Codex 자율 실행
+
+- [최신 RECOVERY-02 한 문장 지시서](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md): **GPT-6 Astra / Ultra 권장**, 최종 목적은 L1~L6을 검증 가능한 출시 GO 관문까지 진전시키는 것이다. 조사·설계·구현·비파괴 검증·일반 재시도와 순서 선택은 코덱스 자율로 맡긴다. 실제 GO를 검증 전에 선언하지 않는다.
+- 진행 중 사소한 수단 선택마다 REVIEW로 돌려보내지 않는다. 실제 완료 또는 안전하게 가능한 작업을 모두 마친 핵심 차단/신규 승인 필요 시에만 보고한다. [PROTOCOL](PROTOCOL.md)의 자율 실행 원칙을 따른다.
+- **이번 문서 갱신은 새로운 실행 승인 아님.** 공유 Windows Phase A release graph **0/1 미사용(최대 한 번)**·기존 30분/8GiB/10GiB/8GiB 여유/0원/재시도0 조건 유지. AAB build+sign **0/1 미사용**, 이번 문서로 서명·Play 업로드·실결제·실 AI·운영 변경 가능해지지 않는다.
+- **L1~L5 BLOCKED / L6 UNKNOWN / 변화 0/6 / PRODUCTION_NO_GO**. 서명된 앱88 Internal 후보가 여전히 없어 내부 테스트·공개 출시 날짜는 미산정이다. 실제 진행 증거가 생기기 전에는 상태를 격상하지 않는다.
 
 ## 매 지시서/REVIEW에 적용할 추적 규칙
 
 1. 먼저 이 파일·[CURRENT](CURRENT.md)·최신 결과보고서·실제 원격 SHA를 대조한다. 날짜만 새로 쓰고 근거 없는 PASS로 격상하지 않는다.
 2. **각 관문별 이전→현재 상태, 신규 증거 링크·SHA, 미완료, 현재 단일 최우선 P0, 다음 행동/승인 주체**를 기록한다. 시험이 없었다면 변화없음/NOT_RUN 명시.
-3. 다음 READY 작업은 **출시 관문 하나 이상을 직접 진전**시켜야 한다. 설계·검토만 반복하며 임의 CAPACITY 번호를 늘리지 않는다. 필수 검증 전제와 승인 경계를 설명하고, 막힌 관문을 같은 환경에서 재시도하지 않는다.
-4. 모든 지시서에 권장 모델·추론 수준, 수정 허용·금지, 실사용 비용/데이터/배포 권한, 종료 조건을 명시. Codex는 REVIEW까지만, ChatGPT가 PASS/REWORK 및 다음 READY 결정.
+3. **목표 중심 단일 REWORK/READY**는 출시 관문을 직접 진전시키도록 한다. 임의 CAPACITY 번호·단계별 REVIEW 왕복을 늘리지 않는다. 동일한 실패를 무검증 반복하지 않되 승인된 범위 안의 진단·수정·일반 재시도는 Codex가 자율 결정한다.
+4. 지시서는 **결과 중심 한 문장 + 권장 모델/추론 수준**으로 간략화하고, 공통 [자율 실행 규약](PROTOCOL.md)·기존 사용자 승인의 위험/실사용 비용/데이터/배포 경계는 별도로 유지한다. Codex는 REVIEW까지만, ChatGPT가 최종 PASS/REWORK/GO 결정.
 5. **누적 차단 3건 우선순위:** (1) 출시에 쓸 signed AAB 부재, (2) 실제 사용 흐름/Play 권리 E2E 부재, (3) 비용·운영 kill switch의 실환경 미증명. 이 순서는 다음 task의 읽기 전용 증거로 재정렬할 수 있으나 이유를 기록한다.
 6. 사용자에게 보고할 때 첫 줄에 `출시상태: NO-GO / INTERNAL_TEST_READY / PUBLIC_GO` 중 하나를 쓰고, **원래 11/11 납기 초과**를 GO까지 보존한다.
 7. 새 납기는 **필수 관문별 소요/외부 심사 의존을 근거로 제시**한다. 근거 없는 다음날 배포 약속과 실제 Play 심사 승인 시각 확약을 금지.
