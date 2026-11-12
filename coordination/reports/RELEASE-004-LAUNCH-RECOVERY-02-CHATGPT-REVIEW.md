@@ -20,4 +20,4 @@ Gradle 9.3.1 ZIP과 wrapper JAR의 공식 checksum 대조는 **PASS (해당 두 
 
 ## REWORK 지시
 
-기존 [LAUNCH-RECOVERY-02](../tasks/RELEASE-004-LAUNCH-RECOVERY-02.md)의 **``6. ChatGPT REWORK — bootstrap plugin trust`** 절이 최신 실행 지시다. Codex는 같은 작업을 REWORK로 이어가고 REVIEW 보고 후 중단한다. 일회용 키/정식 AAB/Play 업로드·운영 위험 범위는 그대로 HOLD.
+기존 [LAUNCH-RECOVERY-02](../tasks/RELEASE-004-LAUNCH-RECOVERY-02.md)의 **`6. ChatGPT REWORK — bootstrap plugin trust`** 절이 최신 실행 지시다. Codex는 같은 작업을 REWORK로 이어가고 REVIEW 보고 후 중단한다. 일회용 키/정식 AAB/Play 업로드·운영 위험 범위는 그대로 HOLD.
