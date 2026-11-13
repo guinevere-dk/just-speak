@@ -55,6 +55,13 @@
 - 최우선 P0는 여전히 **L1 서명된 Internal 앱88 후보 부재**다. 다음 실제 실행에는 검토된 정책으로 추가 graph 최대1회 승인이 필요하다. AAB0/1·서명/Play/기기/실AI·결제·운영 변경 금지와 TASK-026/028·TrackB HOLD 유지.
 - [최신 RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [실제 영수증](reports/RELEASE-004-LAUNCH-RECOVERY-02-EVIDENCE/graph-launch-receipt.json) · [검토 증거 색인](reports/RELEASE-004-LAUNCH-RECOVERY-02-EVIDENCE/review-evidence-index.json). 내부테스트/공개 날짜는 graph·closure·서명 후보와 실제 E2E/Play 외부 관문이 남아 아직 산정 불가.
 
+## 2026-11-13 ChatGPT 검토 — PARTIAL_ACCEPTED / OWNER_APPROVAL_REQUIRED
+
+- [ChatGPT REVIEW](reports/RELEASE-004-LAUNCH-RECOVERY-02-CHATGPT-REVIEW-20261113.md)는 코드·정적검증 진전을 인정하지만 **실제 graph 미확보, 관문 해제0/6**으로 판정한다. 제출 SHA `ffbd5aab7783b627b50cecc735b05f37cc1571c6`. 401 PASS는 Codex 보고이며 독립 재실행하지 않았다.
+- 공식 HTTPS와 같은 출처 SHA1로 보완한 Kotlin JAR의 **독립 publisher 서명은 미검증**이며 추가 정책 v4는 미실행이다. checksum mismatch와 구별되는 **missing entry**를 보완하였어도 다음 미등록 입력이 없다는 보장은 없다.
+- **현재 Gradle graph 1/1 소진, AAB build+sign 0/1 미소진, 실제 graph0.** 추가 Gradle 실행은 사용자 새 승인 전까지0. 같은 공유 Windows의 잔여 접근 위험·누적 자원 상한·약한 publisher 출처 증거를 명시한 **최대3회 묶음 승인**을 권고하되, 이 검토 자체는 승인하지 않는다.
+- INTERNAL_TEST_READY=false, AAB_READY=false, L1~L5 BLOCKED/L6 UNKNOWN. 서명 후보·실기기/Play/AI/운영 검증 모두 별도 관문이다.
+
 ## 매 지시서/REVIEW에 적용할 추적 규칙
 
 1. 먼저 이 파일·[CURRENT](CURRENT.md)·최신 결과보고서·실제 원격 SHA를 대조한다. 날짜만 새로 쓰고 근거 없는 PASS로 격상하지 않는다.
