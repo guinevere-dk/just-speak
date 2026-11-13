@@ -1,0 +1,59 @@
+{
+  "AAB_READY": false,
+  "artifactCount": 805,
+  "checksumCount": 807,
+  "componentCount": 317,
+  "independentPublisherSignatureVerified": false,
+  "interpretation": "Official HTTPS metadata/checksums/bytes corroborate origin; they are not independent publisher signatures. Cache comparison pending is not verified staged or selected release closure.",
+  "metrics": {
+    "currentCacheMatchArtifacts": 464,
+    "currentCacheMismatchArtifacts": 0,
+    "stagingComparisonPendingArtifacts": 341,
+    "untrustedKnownArtifacts": 0
+  },
+  "officialAuditRecordStatusCounts": {
+    "CACHE_REJECTED_OR_MISMATCH": 2,
+    "OFFICIAL_HTTPS_BYTES_MATCH": 265,
+    "OFFICIAL_PIN_OBTAINED_CACHE_ABSENT": 308,
+    "OFFICIAL_PUBLISHED_STRONG_CHECKSUM_MATCH": 89,
+    "OFFICIAL_STRONG_PIN_UNAVAILABLE": 141
+  },
+  "officialAuditRequestStatusCounts": {
+    "ALREADY_REQUESTED_NO_RETRY": 5,
+    "HTTP_404": 369,
+    "OFFICIAL_HTTPS_METADATA_OBSERVED": 448,
+    "REUSED_PRIOR_OFFICIAL_METADATA": 3
+  },
+  "payloadCorroborationStatusCounts": {
+    "OFFICIAL_BYTES_UNAVAILABLE": 7,
+    "OFFICIAL_HTTPS_BYTES_CORROBORATED": 134
+  },
+  "payloadThreeWayCounts": {
+    "CURRENT_CACHE_ABSENT_STAGED_COMPARISON_PENDING": 26,
+    "MATCH": 108
+  },
+  "policyGeneration": {
+    "bytes": 1170,
+    "localRecord": "maven-policy-generation.json",
+    "originalPreserved": true,
+    "sha256": "5e9adca20e5c479af13de922fc12338dbd12590d436b22ae2eda888d26780a77"
+  },
+  "releaseGraphCaptured": false,
+  "reviewedHashAlternativeCount": 2,
+  "schemaVersion": 1,
+  "sourceAudit": {
+    "bytes": 984673,
+    "localRecord": "maven-bootstrap-audit.json",
+    "originalPreserved": true,
+    "sha256": "bda6c0c568366b49fa05d678a904b4d1ef38587c70a700ec61be8fc685edbbf3"
+  },
+  "sourceDeclarationContentsVerifiedByGenerator": false,
+  "sourcePayloadCorroboration": {
+    "bytes": 261149,
+    "localRecord": "maven-bootstrap-payload-corroboration.json",
+    "originalPreserved": true,
+    "sha256": "da5950de82a98c97732223572395b0e2dbed68d337892c625e352a23bc98056e"
+  },
+  "status": "FINITE_REVIEWED_POLICY_NOT_RUNTIME_CLOSURE",
+  "unknownFutureArtifactsAllowed": false
+}

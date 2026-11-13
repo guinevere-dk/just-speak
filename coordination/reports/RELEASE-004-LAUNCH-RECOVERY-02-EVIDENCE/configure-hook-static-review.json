@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "status": "STATIC_CONFIGURATION_HOOK_REVIEW_NOT_RUNTIME",
+  "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "frozenGradleSha256": "3d361d6cd3b442d8da5a0a81a42d95f2f753b1a77a5424fd38f138f4f031bd54",
+  "frozenPackageMain": "index.ts",
+  "sourceMembers": [
+    {
+      "location": "node_modules/@expo/config",
+      "member": "package/paths/index.js",
+      "sha256": "eb72b6aa324ff7ae34f30aad1eb2a22eb30d28376214ad7c517cdd125a6c1f3b",
+      "bytes": 44
+    },
+    {
+      "location": "node_modules/@expo/config",
+      "member": "package/build/paths/index.js",
+      "sha256": "639f1c60d73e208943ac5ade5b5c7a1d97302ef04910a26bc83367b93a0714a3",
+      "bytes": 562
+    },
+    {
+      "location": "node_modules/@expo/config",
+      "member": "package/build/paths/paths.js",
+      "sha256": "edbeeb31fd0b3717853a8113ce7ec82a457d64174ad8c3ed3f974b197529243a",
+      "bytes": 8715
+    },
+    {
+      "location": "node_modules/@expo/config",
+      "member": "package/build/paths/extensions.js",
+      "sha256": "165ad33729a4769cd7e16a434bd289c4a4f6ae739817d57684612587b1419250",
+      "bytes": 2929
+    },
+    {
+      "location": "node_modules/@expo/config",
+      "member": "package/build/Config.js",
+      "sha256": "cf6ce6da50cd131b5df308b0658cbfa66958f70a4a94f578b3d65dc8d8c28049",
+      "bytes": 21159
+    },
+    {
+      "location": "node_modules/@expo/config",
+      "member": "package/build/Config.types.js",
+      "sha256": "a7b097cc3fd584d949bde448f46577f5c61bd4b22073bbbd5e0ff5821187b3ba",
+      "bytes": 316
+    },
+    {
+      "location": "node_modules/@expo/config",
+      "member": "package/build/resolvePackageJson.js",
+      "sha256": "d6c15960601fd81fd8e5aa8c9717f455236aa4b284407da95779b5ece66efea3",
+      "bytes": 819
+    },
+    {
+      "location": "node_modules/@expo/json-file",
+      "member": "package/build/JsonFile.js",
+      "sha256": "9a773bfafcfceeddaa23c2afc5599b5ada84af9530655a1ea3f65aa8714e6321",
+      "bytes": 13341
+    },
+    {
+      "location": "node_modules/@expo/json-file",
+      "member": "package/build/JsonFileError.js",
+      "sha256": "d13fb91748d34e2ee54666d8ca0c0cac10c6ebf8fcda3ddcf97ea5c659bfd838",
+      "bytes": 1096
+    },
+    {
+      "location": "node_modules/@expo/json-file",
+      "member": "package/build/writeAtomic.js",
+      "sha256": "43443905128257db8d62a321a3ae6867116fa31f7e02430c73dbc1a8902c17bb",
+      "bytes": 2641
+    },
+    {
+      "location": "node_modules/@expo/require-utils",
+      "member": "package/build/index.js",
+      "sha256": "1f9abe2390d5ebb19a248a4deffc5eb6cfb50edb5831193ee62774432821ebc2",
+      "bytes": 813
+    },
+    {
+      "location": "node_modules/@expo/require-utils",
+      "member": "package/build/load.js",
+      "sha256": "05e2d9908d4eea4c104096a90262fa513fd76f62dec09ef8eb463f2be56409df",
+      "bytes": 15074
+    },
+    {
+      "location": "node_modules/@expo/require-utils",
+      "member": "package/build/resolve.js",
+      "sha256": "1a50a34ec6b9ec760b0787d4bc4d0020dc99fc1352e3ac911b1ce41aceca81be",
+      "bytes": 6198
+    },
+    {
+      "location": "node_modules/@expo/require-utils",
+      "member": "package/build/resolveGlobal.js",
+      "sha256": "125d1fe613b93a08ad0e642ae99e252c3122a54fa3738c68157d57dc55a5452f",
+      "bytes": 5269
+    },
+    {
+      "location": "node_modules/expo",
+      "member": "package/scripts/resolveAppEntry.js",
+      "sha256": "04047580eac435384e0809add69e8a1d97b09105a801d438c02906f32518f7fc",
+      "bytes": 1166
+    }
+  ],
+  "trace": [
+    "android/app/build.gradle:15 invokes expo/scripts/resolveAppEntry",
+    "expo/scripts/resolveAppEntry requires @expo/config/paths; calls resolveEntryPoint(projectRoot, platform=android)",
+    "@expo/config/build/paths/paths.js:86-105 calls Config.getPackageJson then require-utils.resolveFrom using literal package main index.ts",
+    "Config.js:306-312 reads only root package.json via resolvePackageJson and json-file; getConfig/app.config are not called by this branch",
+    "json-file loads json5, Node fs/path and local error/writeAtomic definitions; read path does not call writeAtomic",
+    "require-utils index loads definitions for load/resolve/resolveGlobal; resolveFrom successful direct index.ts match uses Node fs/path/module; does not execute resolved index.ts",
+    "Gradle lines16-18 use require.resolve package.json for RN/hermes/codegen only",
+    "Gradle line23 resolves nested @expo/cli main without requiring or executing its module"
+  ],
+  "additionalRoots": [
+    "node_modules/@expo/config",
+    "node_modules/@expo/json-file",
+    "node_modules/expo/node_modules/@expo/cli"
+  ],
+  "alreadyPlanned": [
+    "node_modules/@expo/require-utils",
+    "node_modules/json5",
+    "node_modules/@babel/code-frame",
+    "node_modules/react-native",
+    "node_modules/hermes-compiler",
+    "node_modules/@react-native/codegen"
+  ],
+  "cliMain": "main.js",
+  "cliMainExists": true,
+  "notExercised": [
+    "Expo CLI export:embed execution",
+    "Babel transform or TypeScript module loading",
+    "Expo getConfig or config plugins",
+    "resolveGlobal/npm/yarn/home discovery",
+    "complete Expo dependency closure",
+    "actual Node/Gradle execution"
+  ],
+  "requiredExecutionBoundary": "Private inputs absent; NODE_PATH/NODE_OPTIONS and credential environment removed; exact Node and working directory pinned; stage boundary validated; task graph prohibits bundling/compile/signing",
+  "executedCode": false,
+  "GradleCalls": 0,
+  "runtimeClosureVerified": false,
+  "AAB_READY": false
+}

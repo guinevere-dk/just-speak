@@ -1,0 +1,66 @@
+{
+  "AAB_READY": false,
+  "GradleCalls": 0,
+  "actualBytes": 101446,
+  "actualSha256": "f2d5e684715b920b6084968e6c33c8bb05b0b6b97919800e2f221d9418240c7d",
+  "currentCache": [
+    {
+      "boundaryChecked": true,
+      "bytes": 1780,
+      "name": "kotlin-util-klib-metadata-2.1.20.pom",
+      "sha256": "842755b95c31db4bdb92cf6d42c8541a1701fa2bdcf2521a8706bcb032a0a197"
+    },
+    {
+      "boundaryChecked": true,
+      "bytes": 101446,
+      "name": "kotlin-util-klib-metadata-2.1.20.jar",
+      "sha256": "f2d5e684715b920b6084968e6c33c8bb05b0b6b97919800e2f221d9418240c7d"
+    }
+  ],
+  "elapsedSeconds": 0.854,
+  "executedPolicyUnchanged": true,
+  "group": "org.jetbrains.kotlin",
+  "historicalJarObservationAvailable": false,
+  "independentPublisherSignatureVerified": false,
+  "knownMissingArtifactsObserved": 1,
+  "mergedEvidence": {
+    "maven-post-graph-missing-artifact-sidecars.json": "046aec0c3b426b50777bcbb9c5088ab2854cb8b17f08e2c78757c880875923d6",
+    "maven-post-graph-missing-artifact.json": "4409e742cbf9943e0c60ea907f966548dd7d08797d2b30611ed1ef929cfd6fa6"
+  },
+  "module": "kotlin-util-klib-metadata",
+  "name": "kotlin-util-klib-metadata-2.1.20.jar",
+  "newHttpRequestCount": 3,
+  "officialSha1Capture": {
+    "bytes": 40,
+    "sha256": "d85aac5951cb4c0d716cc9c607d450a06c780ce339d23528d4faa0743e04a131",
+    "status": "OFFICIAL_HTTPS_OBSERVED",
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar.sha1"
+  },
+  "officialUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar",
+  "priorModule404NotRetried": true,
+  "publishedChecksums": {},
+  "requests": [
+    {
+      "status": "HTTP_404",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar.sha256"
+    },
+    {
+      "status": "HTTP_404",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar.sha512"
+    },
+    {
+      "bytes": 101446,
+      "evidenceRelativePath": "post-graph-klib-jar.public-input",
+      "sha256": "f2d5e684715b920b6084968e6c33c8bb05b0b6b97919800e2f221d9418240c7d",
+      "status": "OFFICIAL_HTTPS_OBSERVED",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar"
+    }
+  ],
+  "responseBodyBytes": 101446,
+  "sameOriginChecksumNotIndependentSignature": true,
+  "schemaVersion": 1,
+  "status": "OFFICIAL_HTTPS_BYTES_MATCH_NO_STRONG_SIDECAR",
+  "task": "RELEASE-004-LAUNCH-RECOVERY-02",
+  "unknownFutureArtifactsRemainPossible": true,
+  "version": "2.1.20"
+}

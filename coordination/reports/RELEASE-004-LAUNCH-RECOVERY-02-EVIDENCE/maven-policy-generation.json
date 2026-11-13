@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "xmlSha256": "5405f3e13b24811a1e38844e16f1d44fdb8f84c373145eab89c57116c60a8434",
+  "xmlBytes": 165824,
+  "manifestSha256": "4679056e3f77f1b3060ba6a369630f918a6e1ae64bc7978bc3123ff03c23ff21",
+  "manifestBytes": 651351,
+  "artifactCount": 805,
+  "checksumCount": 807,
+  "reviewedAlternativeCount": 2,
+  "metrics": {
+    "currentCacheMatchArtifacts": 464,
+    "currentCacheMismatchArtifacts": 0,
+    "stagingComparisonPendingArtifacts": 341,
+    "untrustedKnownArtifacts": 0
+  },
+  "strictValidation": {
+    "status": "POLICY_PREFLIGHT_ONLY",
+    "reviewed_hash_alternative_count": 2,
+    "policy_sha256": "5405f3e13b24811a1e38844e16f1d44fdb8f84c373145eab89c57116c60a8434",
+    "component_count": 317,
+    "artifact_count": 805,
+    "metadata_artifact_count": 387,
+    "arguments_sha256": "687a63ed8c44f0b134af77fdc0feef0f40c97d7f722bf8c812a6c65fc925426d",
+    "gradle_invoked": false,
+    "source_and_tools_verified": false,
+    "release_closure_verified": false,
+    "build_allowed": false,
+    "AAB_READY": false
+  },
+  "independentPublisherSignatureVerified": false,
+  "GradleCalls": 0,
+  "AAB_READY": false
+}

@@ -1,0 +1,197 @@
+{
+  "exactTaskNetworkBytesKnown": false,
+  "exactTotalTaskHttpTransactionsKnown": false,
+  "excludedFromPayloadTotal": [
+    "metadata/sidecar bodies",
+    "TLS/HTTP headers and redirects",
+    "unmeasured unsuccessful responses",
+    "other process traffic",
+    "future Gradle diagnostic traffic"
+  ],
+  "hostNicMetricsPublished": false,
+  "interpretation": "Request starts and successful body bytes differ. JDK archive count is not a complete redirect transaction count. This payload subtotal is not the complete host/task network charge.",
+  "metadataEvidenceSeparate": [
+    {
+      "evidence": {
+        "bytes": 984673,
+        "localRecord": "maven-bootstrap-audit.json",
+        "originalPreserved": true,
+        "sha256": "bda6c0c568366b49fa05d678a904b4d1ef38587c70a700ec61be8fc685edbbf3"
+      },
+      "recordedRequestStarts": 827,
+      "responseBodyBytes": 2899969
+    },
+    {
+      "evidence": {
+        "bytes": 2969,
+        "localRecord": "maven-seed-provenance.json",
+        "originalPreserved": true,
+        "sha256": "c97c5ecb812c1390382ee71771d83c619d6f6e81b564a585a558dc32f1635e97"
+      },
+      "recordedRequestStarts": 4,
+      "responseBodyBytes": 64
+    },
+    {
+      "evidence": {
+        "bytes": 1299,
+        "localRecord": "maven-seed-sidecars-followup.json",
+        "originalPreserved": true,
+        "sha256": "6491a6e48963416bd91ff0ae50e7a14baa2808161d7b063d8b77d2cbf908b1d7"
+      },
+      "recordedRequestStarts": 4,
+      "responseBodyBytes": 40
+    },
+    {
+      "evidence": {
+        "bytes": 2449,
+        "localRecord": "maven-official-module-provenance.json",
+        "originalPreserved": true,
+        "sha256": "29a59d28429ef0f2bebdea68bde1a6dbed25ca3e12ee88c0f594ff1861208671"
+      },
+      "recordedRequestStarts": 3,
+      "responseBodyBytes": 89812
+    },
+    {
+      "evidence": {
+        "bytes": 1711,
+        "localRecord": "temurin21-github-release.json",
+        "originalPreserved": true,
+        "sha256": "1319364cc56906961fc8056ac4116e410728c516be2e2e98d49361d34dcf3d59"
+      },
+      "recordedRequestStarts": 1,
+      "responseBodyBytes": 539195
+    },
+    {
+      "evidence": {
+        "bytes": 660,
+        "localRecord": "temurin17-acquisition.json",
+        "originalPreserved": true,
+        "sha256": "d93896d313c2db1b2b70bca666bdd595a30efa3ec03ac4fa2036c99aab96fba5"
+      },
+      "responseBodyBytes": 485653
+    },
+    {
+      "evidence": {
+        "bytes": 1707,
+        "localRecord": "android-official-repository-receipt.json",
+        "originalPreserved": true,
+        "sha256": "129f05ebb9f3d34ac825054b9b1b265b8db0db7f5904fb7f72d99d34882ef083"
+      },
+      "responseBodyBytes": 432488
+    },
+    {
+      "evidence": {
+        "bytes": 2967,
+        "localRecord": "node24-official-metadata.txt",
+        "originalPreserved": true,
+        "sha256": "1e812945dee26c3e4ca41a8c0b582668ff2401ba0ae727a122300c0e8514edb0"
+      },
+      "metadataUrl": "https://nodejs.org/dist/v24.15.0/SHASUMS256.txt",
+      "responseBodyBytes": 2967
+    }
+  ],
+  "noNewNetworkPerformedToCreatePack": true,
+  "payloadCategories": [
+    {
+      "category": "npm",
+      "items": [
+        {
+          "evidence": {
+            "bytes": 2878,
+            "localRecord": "npm-acquisition.json",
+            "originalPreserved": true,
+            "sha256": "ed83f2cd62a79040b362eef69b2f64759af06a15df370d1d48e95207f518ee01"
+          },
+          "recordedRequestStarts": 3,
+          "responseBodyBytes": 31407116
+        },
+        {
+          "evidence": {
+            "bytes": 90967,
+            "localRecord": "autolinking-archives/receipt.json",
+            "originalPreserved": true,
+            "sha256": "294180702b99b5f16b3cb74d7b712819b53418d61e45acfd610c0d5aff5d7c1f"
+          },
+          "recordedRequestStarts": 6,
+          "responseBodyBytes": 1288685
+        },
+        {
+          "evidence": {
+            "bytes": 21480,
+            "localRecord": "native-archives/receipt-continuation.json",
+            "originalPreserved": true,
+            "sha256": "1b989ffaf4efaf2233a0ccf2010571a4aa301752f86bfbdd7be003f7d7015f73"
+          },
+          "recordedRequestStarts": 7,
+          "responseBodyBytes": 43098295
+        },
+        {
+          "evidence": {
+            "bytes": 198058,
+            "localRecord": "remaining-bootstrap-archives/receipt.json",
+            "originalPreserved": true,
+            "sha256": "0c11b1964e94beecd810399554c1f8c3f031ea07b1f9c75d9ddba3c748e7b658"
+          },
+          "recordedRequestStarts": 14,
+          "responseBodyBytes": 39645705
+        },
+        {
+          "evidence": {
+            "bytes": 2946,
+            "localRecord": "configure-hook-archives/receipt.json",
+            "originalPreserved": true,
+            "sha256": "7f7e8dfd8d2a371a44854ab52e1ca7076f39ae214c872751a256760fe95461d7"
+          },
+          "recordedRequestStarts": 1,
+          "responseBodyBytes": 1304030
+        }
+      ],
+      "recordedRequestStarts": 31,
+      "responseBodyBytes": 116743831
+    },
+    {
+      "archiveCount": 2,
+      "category": "TemurinJDK",
+      "evidence": [
+        {
+          "bytes": 660,
+          "localRecord": "temurin17-acquisition.json",
+          "originalPreserved": true,
+          "sha256": "d93896d313c2db1b2b70bca666bdd595a30efa3ec03ac4fa2036c99aab96fba5"
+        },
+        {
+          "bytes": 528,
+          "localRecord": "temurin21-acquisition.json",
+          "originalPreserved": true,
+          "sha256": "811b8a3bdeec114ac19074137fad543eb0096e5d2c13cad3988217f3fcb3bcbf"
+        }
+      ],
+      "responseBodyBytes": 395881814
+    },
+    {
+      "category": "AndroidSDK",
+      "evidence": {
+        "bytes": 2776,
+        "localRecord": "android-tool-archives/receipt.json",
+        "originalPreserved": true,
+        "sha256": "0bb14756232c88516fb28dfbcb8cecd59846524c282a502dc286283ac037910d"
+      },
+      "recordedRequestStarts": 4,
+      "responseBodyBytes": 922190932
+    },
+    {
+      "category": "MavenPayloadCorroboration",
+      "evidence": {
+        "bytes": 261149,
+        "localRecord": "maven-bootstrap-payload-corroboration.json",
+        "originalPreserved": true,
+        "sha256": "da5950de82a98c97732223572395b0e2dbed68d337892c625e352a23bc98056e"
+      },
+      "recordedRequestStarts": 125,
+      "responseBodyBytes": 174906139
+    }
+  ],
+  "recordedPayloadBodyTotalBytes": 1609722716,
+  "schemaVersion": 1,
+  "scope": "RECORDED_PREPARATION_PAYLOAD_RESPONSE_BODIES_ONLY"
+}

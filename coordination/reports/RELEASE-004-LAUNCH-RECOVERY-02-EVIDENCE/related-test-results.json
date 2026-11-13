@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "suites": [
+    {
+      "suite": "launch_recovery02",
+      "pass": 168
+    },
+    {
+      "suite": "public_closure",
+      "pass": 71
+    },
+    {
+      "suite": "aab88_candidate",
+      "pass": 27
+    },
+    {
+      "suite": "hosted_graph",
+      "pass": 10
+    },
+    {
+      "suite": "hosted_graph02",
+      "pass": 125
+    }
+  ],
+  "totalPass": 401,
+  "failures": 0,
+  "skipped": 0,
+  "workspaceCheck": "PASS",
+  "historicalWorkflow": "Unchanged; embedded historical inspector pins still verified; current inspector evolves independently.",
+  "initialSandboxTestInvocations": "Two restricted-context test calls produced no complete results and were interrupted; reported final suites ran under the approved canonical workspace context.",
+  "preExecutionPass": 387,
+  "postFailureNewRegressionTests": 14,
+  "postFailureImplementationCommit": "5532ea56149cbfe3ea9b7c6d500b6ea886c3a728"
+}

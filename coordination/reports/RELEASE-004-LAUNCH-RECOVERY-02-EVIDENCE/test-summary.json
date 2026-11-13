@@ -1,0 +1,17 @@
+{
+  "command": "python -B -m unittest discover -s tests/launch_recovery02 -p 'test_*.py' -q",
+  "elapsedSeconds": 2.528,
+  "errors": 0,
+  "failures": 0,
+  "finalInventoryRegressions": [
+    "Unexpected empty directory injected after extraction rejected and retained",
+    "Synthetic Windows lstat reparse-directory observation after extraction rejected without privilege-dependent skip"
+  ],
+  "focusedToolStageTests": 10,
+  "runtimeOrProductionPassClaimed": false,
+  "schemaVersion": 1,
+  "scope": "Synthetic candidate suite before runtime execution; no package/Gradle/build execution in this command.",
+  "skipped": 0,
+  "status": "PASS",
+  "tests": 154
+}

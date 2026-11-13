@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-02",
+  "group": "org.jetbrains.kotlin",
+  "module": "kotlin-util-klib-metadata",
+  "version": "2.1.20",
+  "name": "kotlin-util-klib-metadata-2.1.20.jar",
+  "status": "OFFICIAL_HTTPS_BYTES_MATCH_NO_STRONG_SIDECAR",
+  "officialUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar",
+  "actualBytes": 101446,
+  "actualSha256": "f2d5e684715b920b6084968e6c33c8bb05b0b6b97919800e2f221d9418240c7d",
+  "publishedChecksums": {},
+  "currentCache": [
+    {
+      "name": "kotlin-util-klib-metadata-2.1.20.pom",
+      "bytes": 1780,
+      "sha256": "842755b95c31db4bdb92cf6d42c8541a1701fa2bdcf2521a8706bcb032a0a197",
+      "boundaryChecked": true
+    },
+    {
+      "name": "kotlin-util-klib-metadata-2.1.20.jar",
+      "bytes": 101446,
+      "sha256": "f2d5e684715b920b6084968e6c33c8bb05b0b6b97919800e2f221d9418240c7d",
+      "boundaryChecked": true
+    }
+  ],
+  "newHttpRequestCount": 3,
+  "responseBodyBytes": 101446,
+  "elapsedSeconds": 0.854,
+  "requests": [
+    {
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar.sha256",
+      "status": "HTTP_404"
+    },
+    {
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar.sha512",
+      "status": "HTTP_404"
+    },
+    {
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar",
+      "status": "OFFICIAL_HTTPS_OBSERVED",
+      "bytes": 101446,
+      "sha256": "f2d5e684715b920b6084968e6c33c8bb05b0b6b97919800e2f221d9418240c7d",
+      "evidenceRelativePath": "post-graph-klib-jar.public-input"
+    }
+  ],
+  "priorModule404NotRetried": true,
+  "historicalJarObservationAvailable": false,
+  "independentPublisherSignatureVerified": false,
+  "sameOriginChecksumNotIndependentSignature": true,
+  "knownMissingArtifactsObserved": 1,
+  "unknownFutureArtifactsRemainPossible": true,
+  "executedPolicyUnchanged": true,
+  "GradleCalls": 0,
+  "AAB_READY": false
+}

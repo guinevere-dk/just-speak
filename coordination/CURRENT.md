@@ -1,26 +1,29 @@
-# 매일 오픽 — 협업 현재 상태 (2026-11-12 KST)
+**출시상태: NO-GO / 2026-11-11 납기 초과**
 
-## 출시상태: **NO-GO / 2026-11-11 납기 초과**
+# 매일 오픽 — 협업 현재 상태 (2026-11-13 KST)
 
-- **현재 공개 출시 불가**: `PRODUCTION_NO_GO`, `AAB_READY=false`, `PUBLIC_COST_CLOSURE=false`, AI 공개 기능 OFF.
-- 이전 완료 테스트와 문서 PASS는 실제 정식 서명 AAB, Play E2E, AI 운영 안전/권리를 대체하지 않는다.
-- 사용자 지시(2026-11-12): **매번 다음 지시서를 쓰기 전에 출시 상태/차단 항목/변화량을 확인한다.** 기준은 [RELEASE-004-LAUNCH-GATES](RELEASE-004-LAUNCH-GATES.md). 우선순위의 목적은 출시 차단 축소다.
+- `PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false`, AI 공개 기능 OFF 방침 유지. 현재 운영 flag 실측과 혼동하지 않는다.
+- L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
+- [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [최신 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REWORK (목표 중심 자율 실행)
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW
 
 | 항목 | 현재 |
 | --- | --- |
-| 작업 | **LAUNCH-RECOVERY-02 / REWORK — 출시 관문 L1~L6 증거 확보를 위한 자율 구현·검증**, 실제 외부 승인 경계 도달 시에만 사용자에게 묻는다 |
+| 작업 | 목표 중심 자율 REWORK 결과 **REVIEW / PARTIAL / SELECTION_UNVERIFIED**. 실행 후 추가 Gradle 금지에 도달해 중단 |
 | 지시서 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) |
-| 모델 | **GPT-6 Astra / Ultra 권장**. 실제 선택 여부는 Codex가 보고 |
-| 시작 기준 | 과거 실행 `589a63fd4301f0ab4d346764f09099bc20621026`; 차단 REVIEW 원격 `6bfdbcdd593460d33d3eb9f4d9d95a913b7bc1b4`, 새 REWORK 지시서로 시작할 때 원격 freshness 재검증 |
-| 결과 | 과거 Phase A: **SELECTION_UNVERIFIED / 안전 중단 수용**. Gradle ZIP·wrapper SHA 공식 일치, RN/Expo npm·Maven 실행 plugin 신뢰 미입증. **2026-11-13 사용자가 세부 방법·안전한 재시도·우선순위 결정을 Codex에 위임하도록 운영 방식 변경** |
-| 횟수 | Gradle/graph 0/1, AAB 빌드·서명 0/1. 신규 root·의존성 다운로드·재시도0 |
-| 증거 | [과거 결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [한 문장 자율 지시서](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) · [자율 실행 규약](PROTOCOL.md) · [출시 현황표](RELEASE-004-LAUNCH-GATES.md) |
-| 다음 제안 | **목표 중심 Codex 자율 실행**. 출시 관문 L1~L6을 실제 증거로 줄이기 위한 방법/비파괴 검증/일반 재시도는 Codex 판단. 기존 Phase A Gradle 0/1 및 AAB·서명 별도 승인, 실 Play/AI/운영 실행 제한은 유지. 승인 필요 사항은 묶어서 한 번에 요청 |
-| 출시 | L1~L5 BLOCKED, L6 UNKNOWN, 변화0/6. 내부 테스트·공개 출시일 미산정 |
-| 보존 | PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF. TASK-026/028·Track B HOLD |
-| 검토 | ChatGPT **REWORK / AUTONOMOUS_LAUNCH_RECOVERY**. 이전 안전 중단 수용·관문 개선 **0/6**. 이전 승인 공유 Windows/관측 한도 유지. 새 권한 없이 서명·Play·실거래·운영 작업 불가. 2026-11-13부터 중간 단계마다 REVIEW하지 않음 |
+| 시작/원격 지시 | `6d2b25236ff4eedada2225d5ffa3b949d2b57f90`; clean/fetch/ff-only 및 실행 직전 freshness 확인 |
+| 모델 | Astra Ultra 권고 확인, 전략/실행 경계 하위 검토에 명시 적용. 메인 설정 독립 확인 불가 |
+| 구현 | `ec43ac5f7b356976a24ccd724e55353ef4c84f02`: 공개 입력 검증·새 사본 준비·strict graph 전용 실행기와 회귀시험. 사후 단일 누락 후보 구현 `5532ea56149cbfe3ea9b7c6d500b6ea886c3a728` |
+| 실제 실행 | Gradle9.3.1 **1/1 사용**, 42.191초, exit1, 자손0. probe 진입0·실제 graph0. `kotlin-util-klib-metadata:2.1.20` JAR 체크섬 미등록으로 strict 중단; hash mismatch 아님 |
+| 공개 입력 | 실행 사본39,024파일/3,860,526,110bytes 원본 대조. 실행 후 변경0. npm259위치/248archive, 실행 Maven정책805artifact/807hash. 전체 release closure 아님 |
+| 후속 정책 | 관측된 누락 JAR1개 공식 증거와806artifact 후보를 별도 준비. **실행한805정책 보존·재실행0**. 약한 same-origin SHA1 근거/PGP 미검증을 명시하며 추가 실행 승인 아님 |
+| 검증 | **401개 PASS / 실패0 / 제외0**, workspace/diff/출처·민감정보 확인. 세부 수량은 [시험 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-EVIDENCE/related-test-results.json) |
+| 보고 | [RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [실제 종료 영수증](reports/RELEASE-004-LAUNCH-RECOVERY-02-EVIDENCE/graph-launch-receipt.json) · [증거 색인](reports/RELEASE-004-LAUNCH-RECOVERY-02-EVIDENCE/review-evidence-index.json) |
+| 단일 우선 P0 | L1 실제 release graph/서명 Internal 앱88 후보 부재. 검토한 추가 정책으로 동일 제한의 graph 최대1회 **추가 승인**이 다음 실행 경계. 자동 재시도 없음 |
+| 운영/Play | Render는 인증 handshake만 반환, 현재 서비스 자료0. 정확한 승인 Play 탭은 Chrome 제공자 사용 불가로 DOM0. 현재 정책/운영 구성 UNKNOWN 유지 |
+| 승인 보존 | AAB 빌드·서명 **0/1**, Play/기기/실 AI/결제/Render·Firebase·운영 DB 실행0. 기존 P12·DPAPI·사용자 자료·cache 보존. TASK-026/028·Track B HOLD |
+| 출시/검토 | L1~L5 BLOCKED, L6 UNKNOWN; 내부 테스트·공개일 미산정. **ChatGPT 검토 대기**. Codex PASS/GO 결정 없음, 다음 TASK 발행/착수 없음 |
 
 ## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW → ChatGPT PASS (문서만)
 

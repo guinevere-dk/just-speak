@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "officialUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar",
+  "sha256": "f2d5e684715b920b6084968e6c33c8bb05b0b6b97919800e2f221d9418240c7d",
+  "officialSha1": "0bb2c7b2d5fda851d4b4077f30e4bc1596788de9",
+  "officialSha1MatchesBytes": true,
+  "detachedSignatureCaptured": true,
+  "signatureCryptographicallyVerified": false,
+  "independentPublisherKeyBindingVerified": false,
+  "status": "OFFICIAL_SAME_ORIGIN_SHA1_CORROBORATION_ONLY",
+  "requests": [
+    {
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar.sha1",
+      "status": "OFFICIAL_HTTPS_OBSERVED",
+      "bytes": 40,
+      "sha256": "d85aac5951cb4c0d716cc9c607d450a06c780ce339d23528d4faa0743e04a131",
+      "evidenceRelativePath": "post-graph-klib-sha1.public-input"
+    },
+    {
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-util-klib-metadata/2.1.20/kotlin-util-klib-metadata-2.1.20.jar.asc",
+      "status": "OFFICIAL_HTTPS_OBSERVED",
+      "bytes": 689,
+      "sha256": "ad14707787c5158ca2f055d9705ae8e05ea6def658622fc206a8b63292b4991e",
+      "evidenceRelativePath": "post-graph-klib-asc.public-input"
+    }
+  ],
+  "newHttpRequestCount": 2,
+  "responseBodyBytes": 729,
+  "elapsedSeconds": 0.18,
+  "GradleCalls": 0,
+  "AAB_READY": false
+}

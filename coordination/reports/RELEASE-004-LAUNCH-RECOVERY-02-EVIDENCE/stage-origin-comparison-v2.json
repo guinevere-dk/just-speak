@@ -1,0 +1,8 @@
+{
+  "status": "EVERY_STAGED_FILE_MATCHES_PREVERIFIED_ORIGIN",
+  "fileCount": 39024,
+  "bytes": 3860526110,
+  "inventorySha256": "8f7e275f6d5488373f2c1df8b45e1d965c6e0d03f912bfb7c68d975b02ea22d6",
+  "GradleCalls": 0,
+  "AAB_READY": false
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "gateStatus": {
+    "L1": "BLOCKED",
+    "L2": "BLOCKED",
+    "L3": "BLOCKED",
+    "L4": "BLOCKED",
+    "L5": "BLOCKED",
+    "L6": "UNKNOWN"
+  },
+  "statusTransitionsClosed": 0,
+  "accountComposition": {
+    "file": "src/server/accounts/accountGatewayComposition.ts",
+    "creditPackDependencyRequiredForCostComposition": true,
+    "subscriptionOnlyProductionWiringVerified": false,
+    "practiceAnalysisRoute": "503_NOT_IMPLEMENTED"
+  },
+  "costComponents": "Existing cost, ASR, token-counter candidates retain test-only or explicit authority boundaries; deployment wiring not newly proven",
+  "packagingTestsAlreadyResolved": "Existing e040fe2 candidate six packaging items were previously tested; not duplicated here",
+  "currentRender": {
+    "workspaceAuthorization": "Existing user-authorized workspace read-only scope",
+    "selectedWorkspaceDataReceived": false,
+    "serviceDataReceived": false,
+    "failure": "AUTHENTICATION_HANDSHAKE_WITHOUT_RESOURCE_DATA",
+    "deploymentOrConfigWrites": 0
+  },
+  "currentPlay": {
+    "exactExistingApprovedTabAttempted": true,
+    "browserProvider": "chrome",
+    "failure": "BROWSER_NOT_AVAILABLE",
+    "domOrScreenshotReads": 0,
+    "otherTabsOrInventoryRead": false,
+    "newTabCreated": false,
+    "policyOrProductionAccessVerified": false
+  },
+  "actualOperations": {
+    "renderDeploy": 0,
+    "firebaseWrites": 0,
+    "operatingDbAccess": 0,
+    "livePayments": 0,
+    "paidAiCalls": 0,
+    "playWrites": 0,
+    "deviceAccess": 0
+  },
+  "operationalStateUnknownDoesNotMeanFailureOrDisabled": true
+}

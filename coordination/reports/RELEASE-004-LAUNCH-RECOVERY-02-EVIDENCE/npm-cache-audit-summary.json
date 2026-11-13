@@ -1,0 +1,28 @@
+{
+  "AAB_READY": false,
+  "cacheCounts": {
+    "SHA512_MATCH": 679,
+    "SHA512_MISMATCH": 44,
+    "UNAVAILABLE_OR_REJECTED": 42
+  },
+  "elapsedSeconds": 15.178,
+  "interpretation": "SRI agreement differs from archive structure acceptance. Original cache preserved; only explicitly selected attested archives enter the new plan.",
+  "lockLocationCount": 876,
+  "observedArchiveBytes": 66564991,
+  "rawInventoryPublished": false,
+  "runtimeClosureVerified": false,
+  "schemaVersion": 1,
+  "sourceRecord": {
+    "bytes": 551136,
+    "localRecord": "cached-npm-archive-audit-v2.json",
+    "originalPreserved": true,
+    "sha256": "541496c35394597a9058855326f1ad531500b615da78b92c913bdee87254368c"
+  },
+  "structureCounts": {
+    "SRI_MATCH_AND_SUPPORTED_PUBLIC_ARCHIVE": 659,
+    "SRI_MATCH_BUT_REJECTED_BY_ARCHIVE_POLICY": 20,
+    "SRI_MISMATCH_NOT_INSPECTED": 44,
+    "UNAVAILABLE_OR_REJECTED_NOT_INSPECTED": 42
+  },
+  "uniqueArchiveCount": 765
+}

@@ -1,0 +1,237 @@
+{
+  "AAB_READY": false,
+  "archiveCount": 7,
+  "archives": [
+    {
+      "archiveAcquisitionReceipt": {
+        "bytes": 660,
+        "localRecord": "temurin17-acquisition.json",
+        "originalPreserved": true,
+        "sha256": "d93896d313c2db1b2b70bca666bdd595a30efa3ec03ac4fa2036c99aab96fba5"
+      },
+      "archiveBytes": 190807860,
+      "archiveSha256": "b5b235c48adf6a081874b812c630b9f4b5f637b7a5ed18b9174d08a41ec4c235",
+      "extractionOnly": true,
+      "extractionReceipt": {
+        "bytes": 118605,
+        "localRecord": "stage-tool-tools-jdk17.json",
+        "originalPreserved": true,
+        "sha256": "f8b1016b2be34fbfa48089ecfa313156da04812436e37978982e33ec21520a85"
+      },
+      "independentArchiveSignatureVerified": false,
+      "integrityStatus": "OFFICIAL_RELEASE_DIGEST_MATCH",
+      "publishedBytes": 317525612,
+      "publishedFileCount": 492,
+      "sourceUrl": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.19%2B10/OpenJDK17U-jdk_x64_windows_hotspot_17.0.19_10.zip",
+      "tool": "Temurin JDK17"
+    },
+    {
+      "archiveAcquisitionReceipt": {
+        "bytes": 528,
+        "localRecord": "temurin21-acquisition.json",
+        "originalPreserved": true,
+        "sha256": "811b8a3bdeec114ac19074137fad543eb0096e5d2c13cad3988217f3fcb3bcbf"
+      },
+      "archiveBytes": 205073954,
+      "archiveSha256": "d3625e7cadf23787ea540229544b6e2ab494b3b54da1801879e583e1dfee0a64",
+      "extractionOnly": true,
+      "extractionReceipt": {
+        "bytes": 117982,
+        "localRecord": "stage-tool-tools-jdk21.json",
+        "originalPreserved": true,
+        "sha256": "a479d0ad7bf797d36ee9db4c6ecde5c77d9f75f4df0565b612af84c056611bfa"
+      },
+      "independentArchiveSignatureVerified": false,
+      "integrityStatus": "OFFICIAL_RELEASE_DIGEST_MATCH",
+      "publishedBytes": 343822457,
+      "publishedFileCount": 490,
+      "sourceUrl": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.11%2B10/OpenJDK21U-jdk_x64_windows_hotspot_21.0.11_10.zip",
+      "tool": "Temurin JDK21"
+    },
+    {
+      "archiveBytes": 65878410,
+      "archiveSha256": "37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e",
+      "extractionOnly": true,
+      "extractionReceipt": {
+        "bytes": 3121925,
+        "localRecord": "stage-tool-tools-android-sdk-platforms-android-36.json",
+        "originalPreserved": true,
+        "sha256": "4f2f55120b749db133c3c2fbd901df483af2d4df273d9fc3943d8af5127c51df"
+      },
+      "independentArchiveSignatureVerified": false,
+      "integrityStatus": "OFFICIAL_HTTPS_SHA1_MATCH",
+      "officialMetadataChecksum": "2c1a80dd4d9f7d0e6dd336ec603d9b5c55a6f576",
+      "officialMetadataChecksumAlgorithm": "sha1",
+      "publishedBytes": 106177284,
+      "publishedFileCount": 11342,
+      "sourceUrl": "https://dl.google.com/android/repository/platform-36_r02.zip",
+      "tool": "platforms;android-36"
+    },
+    {
+      "archiveBytes": 781495902,
+      "archiveSha256": "6fa1fa6e95191eb374d389018b6bbdc9adb835f62f1d2b717001f65e0df8e351",
+      "extractionOnly": true,
+      "extractionReceipt": {
+        "bytes": 2785500,
+        "localRecord": "stage-tool-tools-android-sdk-ndk-27.1.12297006.json",
+        "originalPreserved": true,
+        "sha256": "ca436a3545d10275dcc57b605ac86525440b2de0700d92f5b912e78470aa2cba"
+      },
+      "independentArchiveSignatureVerified": false,
+      "integrityStatus": "OFFICIAL_HTTPS_SHA1_MATCH",
+      "officialMetadataChecksum": "3bb7efc850cd0af7707854b7e0d5c3b6a7153703",
+      "officialMetadataChecksumAlgorithm": "sha1",
+      "publishedBytes": 2361049983,
+      "publishedFileCount": 7935,
+      "sourceUrl": "https://dl.google.com/android/repository/android-ndk-r27b-windows.zip",
+      "tool": "ndk;27.1.12297006"
+    },
+    {
+      "archiveBytes": 58699878,
+      "archiveSha256": "aa1095cb14d83e483818a748a2c06faaeb8e601561b06a356a119a1b2ca280d3",
+      "extractionOnly": true,
+      "extractionReceipt": {
+        "bytes": 42719,
+        "localRecord": "stage-tool-tools-android-sdk-build-tools-36.0.0.json",
+        "originalPreserved": true,
+        "sha256": "487f181190a44ab31c8200c837c4afb124a997e66872673d8144f561a4dacd1a"
+      },
+      "independentArchiveSignatureVerified": false,
+      "integrityStatus": "OFFICIAL_HTTPS_SHA1_MATCH",
+      "officialMetadataChecksum": "f16ccffd34de8790dede813a6c7d8e2c11a27b50",
+      "officialMetadataChecksumAlgorithm": "sha1",
+      "publishedBytes": 143241305,
+      "publishedFileCount": 169,
+      "sourceUrl": "https://dl.google.com/android/repository/build-tools_r36_windows.zip",
+      "tool": "build-tools;36.0.0"
+    },
+    {
+      "archiveBytes": 16116742,
+      "archiveSha256": "c9a9d568452a20cf27d703cb21ef9529dd67bda6be048c4d4b884acb3ac3a2b8",
+      "extractionOnly": true,
+      "extractionReceipt": {
+        "bytes": 810121,
+        "localRecord": "stage-tool-tools-android-sdk-cmake-3.22.1.json",
+        "originalPreserved": true,
+        "sha256": "805134ae83417c783ccdecd00aa02ed75e5572a4a68c413c9959c6500ac0de52"
+      },
+      "independentArchiveSignatureVerified": false,
+      "integrityStatus": "OFFICIAL_HTTPS_SHA1_MATCH",
+      "officialMetadataChecksum": "292778f32a7d5183e1c49c7897b870653f2d2c1b",
+      "officialMetadataChecksumAlgorithm": "sha1",
+      "publishedBytes": 39348489,
+      "publishedFileCount": 2991,
+      "sourceUrl": "https://dl.google.com/android/repository/cmake-3.22.1-windows.zip",
+      "tool": "cmake;3.22.1"
+    },
+    {
+      "archiveSha256": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+      "extractionOnly": true,
+      "extractionReceipt": {
+        "bytes": 80770,
+        "localRecord": "stage-tool-tools-gradle-9.3.1.json",
+        "originalPreserved": true,
+        "sha256": "e1c0a1568a09afb6453a999d510fbb87e2598df2f4aace7f44ff4ada8206b8e0"
+      },
+      "historicalProvenanceReverificationInThisPack": false,
+      "independentArchiveSignatureVerified": false,
+      "integrityStatus": "CURRENT_STAGING_MATCHES_PREVIOUS_PIN",
+      "newDownload": false,
+      "publishedBytes": 151910344,
+      "publishedFileCount": 314,
+      "sourceUrl": "https://services.gradle.org/distributions/gradle-9.3.1-bin.zip",
+      "tool": "Gradle9.3.1"
+    }
+  ],
+  "nodeChecksumMetadataUrl": "https://nodejs.org/dist/v24.15.0/SHASUMS256.txt",
+  "nodeSourceTier": "EXISTING_EXECUTABLE_OFFICIAL_SHA256_AND_AUTHENTICODE_MATCH",
+  "nodeSourceUrl": "https://nodejs.org/dist/v24.15.0/win-x64/node.exe",
+  "officialAndroidRepositoryReceipt": {
+    "bytes": 432488,
+    "elapsedSeconds": 0.401,
+    "packages": [
+      {
+        "checksum": "2c1a80dd4d9f7d0e6dd336ec603d9b5c55a6f576",
+        "checksumType": "sha1",
+        "host": null,
+        "package": "platforms;android-36",
+        "revision": {
+          "major": "2"
+        },
+        "size": 65878410,
+        "url": "https://dl.google.com/android/repository/platform-36_r02.zip"
+      },
+      {
+        "checksum": "3bb7efc850cd0af7707854b7e0d5c3b6a7153703",
+        "checksumType": "sha1",
+        "host": "windows",
+        "package": "ndk;27.1.12297006",
+        "revision": {
+          "major": "27",
+          "micro": "12297006",
+          "minor": "1"
+        },
+        "size": 781495902,
+        "url": "https://dl.google.com/android/repository/android-ndk-r27b-windows.zip"
+      },
+      {
+        "checksum": "f16ccffd34de8790dede813a6c7d8e2c11a27b50",
+        "checksumType": "sha1",
+        "host": "windows",
+        "package": "build-tools;36.0.0",
+        "revision": {
+          "major": "36",
+          "micro": "0",
+          "minor": "0"
+        },
+        "size": 58699878,
+        "url": "https://dl.google.com/android/repository/build-tools_r36_windows.zip"
+      },
+      {
+        "checksum": "292778f32a7d5183e1c49c7897b870653f2d2c1b",
+        "checksumType": "sha1",
+        "host": "windows",
+        "package": "cmake;3.22.1",
+        "revision": {
+          "major": "3",
+          "micro": "1",
+          "minor": "22"
+        },
+        "size": 16116742,
+        "url": "https://dl.google.com/android/repository/cmake-3.22.1-windows.zip"
+      }
+    ],
+    "sha256": "d670de8bce15cc4ecf5d1a135f2168137ccbb8402111dfc8efcf9cb6f3b2f28f",
+    "url": "https://dl.google.com/android/repository/repository2-3.xml"
+  },
+  "publicExecutableSignatureObservations": [
+    {
+      "bytes": 91694408,
+      "sha256": "3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5",
+      "signatureStatus": "Valid",
+      "signerSubject": "CN=OpenJS Foundation, O=OpenJS Foundation, L=San Francisco, S=California, C=US",
+      "tool": "node.exe",
+      "version": "24.15.0"
+    },
+    {
+      "bytes": 50344,
+      "sha256": "5e0fab9f07952ceb6e71eb9fd33e1ed69959904ca00cf70869b7baf516a98016",
+      "signatureStatus": "Valid",
+      "signerSubject": "CN=\"Eclipse.org Foundation, Inc.\", O=\"Eclipse.org Foundation, Inc.\", L=Ottawa, S=Ontario, C=CA",
+      "tool": "java.exe",
+      "version": "21.0.11.0"
+    },
+    {
+      "bytes": 50344,
+      "sha256": "b3afe83e1ab067da4c56f1a7b2ba4c14ec832d694333f35b2b45178e9ac596ef",
+      "signatureStatus": "Valid",
+      "signerSubject": "CN=\"Eclipse.org Foundation, Inc.\", O=\"Eclipse.org Foundation, Inc.\", L=Ottawa, S=Ontario, C=CA",
+      "tool": "java.exe",
+      "version": "17.0.19.0"
+    }
+  ],
+  "publishedBytes": 3463075474,
+  "publishedFileCount": 23733,
+  "runtimeSuccessClaimed": false,
+  "schemaVersion": 1
+}

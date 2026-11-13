@@ -1,0 +1,80 @@
+{
+  "AAB_READY": false,
+  "files": [
+    {
+      "bytes": 1144,
+      "path": "README.md",
+      "sha256": "7156b29d9d5ebf7fcd7121316000ee0992f324ae2b707007a77f5366131e6cc9"
+    },
+    {
+      "bytes": 165824,
+      "path": "bootstrap-verification-metadata.xml",
+      "sha256": "5405f3e13b24811a1e38844e16f1d44fdb8f84c373145eab89c57116c60a8434"
+    },
+    {
+      "bytes": 5646,
+      "path": "configure-hook-static-review.json",
+      "sha256": "1e03cac0fc290c0aea60be3a1694fba99e36194d987c7eb5b17937e6903ec95c"
+    },
+    {
+      "bytes": 651351,
+      "path": "maven-bootstrap-trust-manifest.json",
+      "sha256": "4679056e3f77f1b3060ba6a369630f918a6e1ae64bc7978bc3123ff03c23ff21"
+    },
+    {
+      "bytes": 1170,
+      "path": "maven-policy-generation.json",
+      "sha256": "5e9adca20e5c479af13de922fc12338dbd12590d436b22ae2eda888d26780a77"
+    },
+    {
+      "bytes": 2122,
+      "path": "maven-provenance-summary.json",
+      "sha256": "181a85f270eca62d8dd094a3f8456a1cc8d5bfe45aa795f0c96b53fce0800199"
+    },
+    {
+      "bytes": 6463,
+      "path": "network-acquisition-summary.json",
+      "sha256": "6aefc58531bbbdf4e3ce4ff23df1fcdc6dcb10065cc6daf18fb5b60582420971"
+    },
+    {
+      "bytes": 946,
+      "path": "npm-cache-audit-summary.json",
+      "sha256": "fd587df533ba06fcc3139555ca92000978d3cd9ec4ee90d3bfc81310f41b5843"
+    },
+    {
+      "bytes": 167308,
+      "path": "npm-public-plan.json",
+      "sha256": "07b2e72d6e47aa8a06cade78ed8676365ba00bc7b9a28af8ca3a46d033851d01"
+    },
+    {
+      "bytes": 825,
+      "path": "source-plan.json",
+      "sha256": "6d7029b0bf2b4b42a540f67cf7b6b65a2c8defe164b95a8b8fcc9c3fbd703984"
+    },
+    {
+      "bytes": 658,
+      "path": "test-summary.json",
+      "sha256": "871b409288d8fc1d6a075f760851afb6e4884240373faa586f78393a6beb3d42"
+    },
+    {
+      "bytes": 9444,
+      "path": "tools-public-summary.json",
+      "sha256": "e605a740d973b2cf0996c022fd3eaf147cf205a537e0e888b18f612638752005"
+    }
+  ],
+  "originalLocalCandidateIndexSha256": "bf5e8d6bdd805919fbdd9c39d8262f1def3972f6af0afaff53297a11bfb84630",
+  "originalLocalEvidencePreserved": true,
+  "publicSourceOnly": true,
+  "sanitizationChecks": [
+    "personalAbsolutePath",
+    "windowsDriveToken",
+    "privateKeyPem",
+    "credentialValue",
+    "nicGuid"
+  ],
+  "schemaVersion": 1,
+  "scope": "Preparation-only listed subset; final review-evidence-index.json also covers runtime and follow-up candidate files",
+  "selfExcluded": true,
+  "status": "PUBLIC_EVIDENCE_CANDIDATE_NOT_RUNTIME_RESULT",
+  "task": "RELEASE-004-LAUNCH-RECOVERY-02"
+}

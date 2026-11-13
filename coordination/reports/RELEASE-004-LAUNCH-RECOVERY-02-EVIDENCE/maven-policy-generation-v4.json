@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "reviewedProvenanceSha256": "8d58308c49a22839666bdf65501434d202ac1db0dd2e34783a78acd3cca46b74",
+  "xmlSha256": "69dc1648413bd098c1cef610484f17ffe295d7f2c771e146a3117d8873688d99",
+  "xmlBytes": 165995,
+  "manifestSha256": "cbb0fba090e9963a447c7648ac0370c1e4963679174771d731fa67ac89522519",
+  "manifestBytes": 652822,
+  "artifactCount": 806,
+  "checksumCount": 808,
+  "reviewedAlternativeCount": 2,
+  "metrics": {
+    "currentCacheMatchArtifacts": 465,
+    "currentCacheMismatchArtifacts": 0,
+    "stagingComparisonPendingArtifacts": 341,
+    "untrustedKnownArtifacts": 0
+  },
+  "strictValidation": {
+    "status": "POLICY_PREFLIGHT_ONLY",
+    "reviewed_hash_alternative_count": 2,
+    "policy_sha256": "69dc1648413bd098c1cef610484f17ffe295d7f2c771e146a3117d8873688d99",
+    "component_count": 317,
+    "artifact_count": 806,
+    "metadata_artifact_count": 387,
+    "arguments_sha256": "687a63ed8c44f0b134af77fdc0feef0f40c97d7f722bf8c812a6c65fc925426d",
+    "gradle_invoked": false,
+    "source_and_tools_verified": false,
+    "release_closure_verified": false,
+    "build_allowed": false,
+    "AAB_READY": false
+  },
+  "predecessor": {
+    "policySha256": "5405f3e13b24811a1e38844e16f1d44fdb8f84c373145eab89c57116c60a8434",
+    "manifestSha256": "4679056e3f77f1b3060ba6a369630f918a6e1ae64bc7978bc3123ff03c23ff21"
+  },
+  "amendmentEvidence": {
+    "sha256": "8d58308c49a22839666bdf65501434d202ac1db0dd2e34783a78acd3cca46b74",
+    "knownMissingArtifactsAdded": 1,
+    "historicalJarObservationAvailable": false,
+    "strongPublishedChecksumAvailable": false,
+    "independentPublisherSignatureVerified": false,
+    "futureUnknownArtifactsPossible": true
+  },
+  "protectedEvidenceSha256": {
+    "bootstrap-verification-metadata.xml": "5405f3e13b24811a1e38844e16f1d44fdb8f84c373145eab89c57116c60a8434",
+    "maven-bootstrap-trust-manifest.json": "4679056e3f77f1b3060ba6a369630f918a6e1ae64bc7978bc3123ff03c23ff21",
+    "bootstrap-verification-metadata-v2.xml": "38d27b19ec557e30fa2b77d235ad8ca29d3a8054691e5943171e058d441bd902",
+    "maven-bootstrap-trust-manifest-v2.json": "be58beeaaa5e145d8827d6d86dbaec49665f16d12caa83f0447ba8a57ff312b9",
+    "bootstrap-verification-metadata-v3.xml": "38d27b19ec557e30fa2b77d235ad8ca29d3a8054691e5943171e058d441bd902",
+    "maven-bootstrap-trust-manifest-v3.json": "607a503dbb0b78e15c22669baf6fb0a7161d0902e77270ff4b84ee24471eb9fb",
+    "maven-post-graph-missing-artifact.json": "4409e742cbf9943e0c60ea907f966548dd7d08797d2b30611ed1ef929cfd6fa6",
+    "maven-post-graph-missing-artifact-sidecars.json": "046aec0c3b426b50777bcbb9c5088ab2854cb8b17f08e2c78757c880875923d6",
+    "maven-post-graph-missing-artifact-reviewed-v3.json": "8d58308c49a22839666bdf65501434d202ac1db0dd2e34783a78acd3cca46b74"
+  },
+  "protectedEvidenceUnchanged": true,
+  "xmlDiffAddedLines": 3,
+  "xmlDiffRemovedLines": 0,
+  "knownObservedMissingPinsResolved": 1,
+  "allBootstrapPinsKnown": false,
+  "newCandidateOnly": true,
+  "newHttpRequests": 0,
+  "newGradleCalls": 0,
+  "executedGraphCallsRemain": 1,
+  "retryAuthorized": false,
+  "AAB_READY": false
+}

@@ -1,0 +1,21 @@
+{
+  "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "runnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "manifestSha256": "f49712c4b4d8ab9e371f17c2891bc84c44e79ddafea9f47857273010b7fbc3b7",
+  "fileCount": 344,
+  "bytes": 3950559,
+  "guardChanges": [
+    {
+      "path": "android/app/internal-play-canary.gradle",
+      "before": "48d598b2fd2ff5489a56694c4b560d7691552022095e993bcfb46013696f3ac2",
+      "after": "5ce56f5e035050f937318a401ab3489cee86789b2d6bbafc0c443872a02a53ef"
+    },
+    {
+      "path": "android/app/transfer-workspace.gradle",
+      "before": "8197a934ea0dd781367801873495def9227e8a105a265a31b3d6a8dafd2a0016",
+      "after": "b0ed6ea44ed1a0bffc81f8eac5580cc6195bd1eaf74f671ec58e9967d13e045e"
+    }
+  ],
+  "status": "PINNED_GIT_SOURCE_PLAN_ONLY",
+  "protectedFiles": 0
+}

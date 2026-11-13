@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "status": "UNCHANGED",
+  "originalInputCount": 39024,
+  "changedRelativePaths": [],
+  "finalRootFiles": 39392,
+  "finalRootBytes": 4102749437,
+  "elapsedSeconds": 9.583,
+  "graphCallsConsumed": 1,
+  "AabBuildSignCalls": 0
+}
