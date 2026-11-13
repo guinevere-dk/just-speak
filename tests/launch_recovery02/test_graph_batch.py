@@ -54,7 +54,7 @@ def fixture(attempt=1, elapsed=42191):
                       batchApprovalSha256=approvalhash, planSha256='f'*64)
         receipt = dict(marker, gradleLaunchRequests=1, activeDescendantsAfterStop=0,
                        rootProcessExited=True, abort=None, failure=None, exitCode=1,
-                       elapsedMs=elapsed, chargedHostReceiveBytes=1000*n,
+                       elapsedMs=elapsed, preparationElapsedMs=0, chargedHostReceiveBytes=1000*n,
                        finalNetworkCounters={k:v+500*n for k,v in manifest['networkBaseline'].items()})
         row = {'attempt': n}
         for suffix, obj, hashkey in [('control/graph-invocation.json', marker, 'markerSha256'),
@@ -63,7 +63,9 @@ def fixture(attempt=1, elapsed=42191):
             files[launch._key(launch._join(oldroot, suffix))] = raw
             row[hashkey] = original.digest(raw)
         prior.append(row)
-    manifest['batch'] = dict(root=batchroot, attempt=attempt, approvalSha256=approvalhash, priorAttempts=prior)
+    debitraw=json.dumps({'approvalSha256':approvalhash,'preparationElapsedMs':0}).encode()
+    files[launch._key(launch._join(batchroot,f'batch-preparation-a{attempt}.json'))]=debitraw
+    manifest['batch'] = dict(root=batchroot, attempt=attempt, approvalSha256=approvalhash, priorAttempts=prior, preparationDebitSha256=original.digest(debitraw))
     return manifest, BatchInputs(files, hashes, dirs)
 
 
@@ -98,6 +100,30 @@ class BatchPlanTests(unittest.TestCase):
         self.assertIn('synthetic-batch\\a1\\gradle-home', plan['environment']['GRADLE_USER_HOME'])
         self.assertFalse(plan['AAB_READY'])
 
+    def test_preparation_debit_required_nonnegative_and_within_remaining_budget(self):
+        m,fs=fixture();del m['batch']['preparationDebitSha256']
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_BATCH_SCHEMA'):
+            self.prepare(m,fs)
+        for value,code in ((-1,'GRAPH_PREPARATION_DEBIT_INVALID'),(3540000,'GRAPH_BATCH_TIME_EXHAUSTED')):
+            m,fs=fixture();path=launch._key(launch._join(m['batch']['root'],'batch-preparation-a1.json'))
+            obj=json.loads(fs.files[path]);obj['preparationElapsedMs']=value;fs.files[path]=json.dumps(obj).encode()
+            m['batch']['preparationDebitSha256']=original.digest(fs.files[path])
+            with self.subTest(value=value),self.assertRaisesRegex(launch.GraphLaunchError,code):
+                self.prepare(m,fs)
+
+    def test_preparation_debit_and_prior_supervision_reduce_one_shared_hour(self):
+        m,fs=fixture(2);path=launch._key(launch._join(m['batch']['root'],'batch-preparation-a2.json'))
+        obj=json.loads(fs.files[path]);obj['preparationElapsedMs']=2031929;fs.files[path]=json.dumps(obj).encode()
+        m['batch']['preparationDebitSha256']=original.digest(fs.files[path])
+        plan=self.prepare(m,fs)
+        self.assertEqual(plan['batch']['priorElapsedMs'],2031929+42191)
+        self.assertEqual(plan['timeoutMs'],3600000-2031929-42191)
+
+    def test_preparation_debit_cannot_rollback_between_attempts(self):
+        m,fs=fixture(2);replace_receipt(m,fs,{'preparationElapsedMs':1000})
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_PREPARATION_DEBIT_ROLLBACK'):
+            self.prepare(m,fs)
+
     def test_lifetime_network_counter_above_old_limit_is_not_fresh_batch_charge(self):
         m, fs = fixture()
         m['networkBaseline'] = {k: 20*launch.GIB for k in original.TEST_PHYSICAL_IDS}
@@ -105,6 +131,8 @@ class BatchPlanTests(unittest.TestCase):
         a = json.loads(fs.files[p]); a['networkBaseline'] = m['networkBaseline']
         fs.files[p] = json.dumps(a).encode()
         m['batch']['approvalSha256'] = original.digest(fs.files[p])
+        dp=launch._key(launch._join(m['batch']['root'],'batch-preparation-a1.json'))
+        dobj=json.loads(fs.files[dp]);dobj['approvalSha256']=m['batch']['approvalSha256'];fs.files[dp]=json.dumps(dobj).encode();m['batch']['preparationDebitSha256']=original.digest(fs.files[dp])
         self.assertEqual(self.prepare(m, fs)['priorHostRxBytes'], 0)
 
     def test_second_and_third_attempt_accumulate_completed_receipts(self):
@@ -256,6 +284,18 @@ if(@($d).Count -ne 1){throw 'GUARD_NOT_UNIQUE'}
         result=subprocess.run([str(ps),'-NoProfile','-NonInteractive','-EncodedCommand',base64.b64encode(command.encode('utf-16le')).decode()],capture_output=True,text=True,timeout=30)
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertIn('PREFLIGHT_FREE_SPACE_TEST_PASS',result.stdout)
+
+    def test_preflight_time_is_subtracted_and_exhaustion_blocks_child(self):
+        self.run_function(r"""
+$timeGuard=$ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Get-GraphChildTimeout'},$false)
+. ([scriptblock]::Create($timeGuard[0].Extent.Text))
+if((Get-GraphChildTimeout 1500000L 100000L 60000L) -ne 1340000){throw 'PREFLIGHT_TIME_NOT_CHARGED'}
+$blocked=$false
+try{[void](Get-GraphChildTimeout 1500000L 1440000L 60000L)}catch{
+  if($_.Exception.Message -eq 'GRAPH_PREFLIGHT_TIME_LIMIT'){$blocked=$true}
+}
+if(!$blocked){throw 'EXHAUSTED_PREFLIGHT_ALLOWED_CHILD'}
+""")
 
     def test_observed_low_space_blocks_both_approval_modes(self):
         self.run_function(r"""

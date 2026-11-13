@@ -184,7 +184,7 @@ def _prepare_batch(manifest, fs):
     """Pin immutable approval and completed preceding attempts; no writes."""
     batch = manifest['batch']
     if not isinstance(batch, dict) or set(batch) != {
-            'root', 'attempt', 'approvalSha256', 'priorAttempts'}:
+            'root', 'attempt', 'approvalSha256', 'priorAttempts', 'preparationDebitSha256'}:
         fail('GRAPH_BATCH_SCHEMA')
     root = _windows(batch['root'])
     attempt = batch['attempt']
@@ -206,10 +206,19 @@ def _prepare_batch(manifest, fs):
             'schemaVersion', 'maximumInvocations', 'cumulativeTimeoutMs',
             'perInvocationTimeoutMs', 'hostRxLimitBytes', 'rootLimitBytes', 'minFreeBytes')):
         fail('GRAPH_BATCH_APPROVAL_CONTRACT')
+    debit_path = _join(root, 'batch-preparation-a' + str(attempt) + '.json')
+    debit = _pinned_json(fs, debit_path, batch['preparationDebitSha256'])
+    if (set(debit) != {'approvalSha256', 'preparationElapsedMs'}
+            or debit['approvalSha256'] != batch['approvalSha256']
+            or type(debit['preparationElapsedMs']) is not int
+            or not 0 <= debit['preparationElapsedMs'] < 3600000):
+        fail('GRAPH_PREPARATION_DEBIT_INVALID')
+    preparation_ms = debit['preparationElapsedMs']
     prior = batch['priorAttempts']
     if not isinstance(prior, list) or len(prior) != attempt - 1:
         fail('GRAPH_BATCH_SEQUENCE')
-    elapsed = 0
+    runtime_elapsed = 0
+    last_preparation_ms = 0
     last_counters = dict(manifest['networkBaseline'])
     for number, row in enumerate(prior, 1):
         if (not isinstance(row, dict) or set(row) != {
@@ -241,11 +250,17 @@ def _prepare_batch(manifest, fs):
                 or receipt.get('chargedHostReceiveBytes') != sum(counters[k] - manifest['networkBaseline'][k] for k in counters)):
             fail('GRAPH_BATCH_NETWORK_HISTORY')
         last_counters = counters
-        elapsed += receipt['elapsedMs']
+        previous_debit = receipt.get('preparationElapsedMs')
+        if type(previous_debit) is not int or previous_debit < last_preparation_ms or preparation_ms < previous_debit:
+            fail('GRAPH_PREPARATION_DEBIT_ROLLBACK')
+        last_preparation_ms = previous_debit
+        runtime_elapsed += receipt['elapsedMs']
+    elapsed = preparation_ms + runtime_elapsed
     if elapsed >= 3600000 - 60000:
         fail('GRAPH_BATCH_TIME_EXHAUSTED')
     return {**batch, 'root': root, 'approvalPath': approval_path,
-            'priorElapsedMs': elapsed, 'timeoutMs': min(1800000, 3600000 - elapsed),
+            'preparationDebitPath': debit_path, 'preparationElapsedMs': preparation_ms,
+            'priorRuntimeElapsedMs': runtime_elapsed, 'priorElapsedMs': elapsed, 'timeoutMs': min(1800000, 3600000 - elapsed),
             'stopReserveBytes': 128 * 1024**2, 'stopReserveMs': 60000,
             'priorNetworkCounters': last_counters}
 
@@ -367,7 +382,7 @@ def prepare_graph_plan(manifest_bytes, *, expected_manifest_sha256, approved_roo
         batch_files, batch_dirs = fs.tree(batch['root'])
         allowed_roots = [tools_root] + [_join(batch['root'], 'a' + str(n)) for n in range(1, batch['attempt'] + 1)]
         for item in batch_files:
-            if _key(item) != _key(batch['approvalPath']) and not any(_under(item, r) for r in allowed_roots):
+            if _key(item) not in {_key(batch['approvalPath']), *(_key(_join(batch['root'], 'batch-preparation-a' + str(n) + '.json')) for n in range(1,batch['attempt']+1))} and not any(_under(item, r) for r in allowed_roots):
                 fail('GRAPH_BATCH_UNEXPECTED_ENTRY')
         for item in batch_dirs:
             if _key(item) != _key(batch['root']) and not any(_key(item) == _key(r) or _under(item, r) for r in allowed_roots):

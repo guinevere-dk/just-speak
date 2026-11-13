@@ -3,6 +3,8 @@ param(
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{64}$')][string]$PlanSha256,
     [Parameter(Mandatory=$true)][string]$ApprovedRoot
 )
+$graphSupervisorStartedUtc=[DateTime]::UtcNow
+$graphSupervisorWatch=[Diagnostics.Stopwatch]::StartNew()
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $graphUtf8 = [Text.UTF8Encoding]::new($false)
@@ -32,6 +34,11 @@ function Assert-GraphPath($Path, [bool]$Directory=$false) {
 }
 function Assert-GraphPreflightFreeSpace([long]$MeasuredFreeBytes, [long]$MinimumFreeBytes) {
     if ($MeasuredFreeBytes -lt $MinimumFreeBytes) { throw 'GRAPH_PREFLIGHT_FREE_SPACE' }
+}
+function Get-GraphChildTimeout([long]$AttemptLimitMs, [long]$PreflightElapsedMs, [long]$ReserveMs) {
+    $remaining=$AttemptLimitMs-$PreflightElapsedMs-$ReserveMs
+    if ($remaining -le 0) { throw 'GRAPH_PREFLIGHT_TIME_LIMIT' }
+    return [int]$remaining
 }
 function Get-GraphFreeBytes {
     return ([IO.DriveInfo]::new('C')).AvailableFreeSpace
@@ -128,9 +135,18 @@ function Assert-GraphBatch($Plan) {
             throw 'GRAPH_BATCH_NETWORK_BASELINE'
         }
     }
+    $debitPath=Join-Path $batchRoot ('batch-preparation-a'+$attempt+'.json')
+    if ($batch.preparationDebitPath -ne $debitPath) { throw 'GRAPH_PREPARATION_DEBIT_INVALID' }
+    $debit=Read-GraphPinnedJson $debitPath $batch.preparationDebitSha256
+    if ((@($debit.PSObject.Properties.Name | Sort-Object) -join ',') -ne 'approvalSha256,preparationElapsedMs' -or
+        $debit.approvalSha256 -ne $batch.approvalSha256 -or
+        ($debit.preparationElapsedMs -isnot [int] -and $debit.preparationElapsedMs -isnot [long]) -or
+        $debit.preparationElapsedMs -lt 0 -or $debit.preparationElapsedMs -ge 3600000 -or
+        $debit.preparationElapsedMs -ne $batch.preparationElapsedMs) { throw 'GRAPH_PREPARATION_DEBIT_INVALID' }
+    [long]$preparationMs=$debit.preparationElapsedMs
     $prior = @($batch.priorAttempts)
     if ($prior.Count -ne $attempt - 1) { throw 'GRAPH_BATCH_SEQUENCE' }
-    [long]$elapsed = 0; [long]$lastReceive = 0
+    [long]$elapsed = 0; [long]$lastPreparation=0; [long]$lastReceive = 0
     $lastCounters = @{}
     foreach ($id in $approvalIds) { $lastCounters[$id]=[long]$approval.networkBaseline.PSObject.Properties[$id].Value }
     for ($index=0; $index -lt $prior.Count; $index++) {
@@ -158,9 +174,13 @@ function Assert-GraphBatch($Plan) {
             $derivedReceive += $next - [long]$approval.networkBaseline.PSObject.Properties[$id].Value
         }
         if ($derivedReceive -ne $receipt.chargedHostReceiveBytes) { throw 'GRAPH_BATCH_NETWORK_HISTORY' }
+        if ($receipt.preparationElapsedMs -lt $lastPreparation -or $preparationMs -lt $receipt.preparationElapsedMs) { throw 'GRAPH_PREPARATION_DEBIT_ROLLBACK' }
+        $lastPreparation=[long]$receipt.preparationElapsedMs
         $elapsed += [long]$receipt.elapsedMs
         $lastReceive = [long]$receipt.chargedHostReceiveBytes
     }
+    if ($elapsed -ne $batch.priorRuntimeElapsedMs) { throw 'GRAPH_BATCH_TIME_EXHAUSTED' }
+    $elapsed += $preparationMs
     if ($elapsed -ge 3540000 -or $elapsed -ne $batch.priorElapsedMs -or
         $Plan.timeoutMs -ne [Math]::Min(1800000,3600000-$elapsed) -or $batch.timeoutMs -ne $Plan.timeoutMs) {
         throw 'GRAPH_BATCH_TIME_EXHAUSTED'
@@ -168,14 +188,14 @@ function Assert-GraphBatch($Plan) {
     foreach ($id in $approvalIds) {
         if ([long]$batch.priorNetworkCounters.PSObject.Properties[$id].Value -ne $lastCounters[$id]) { throw 'GRAPH_BATCH_NETWORK_HISTORY' }
     }
-    $allowed = @('tools','batch-approval.json') + @(1..$attempt | ForEach-Object { 'a'+$_ })
+    $allowed = @('tools','batch-approval.json') + @(1..$attempt | ForEach-Object { 'a'+$_; 'batch-preparation-a'+$_+'.json' })
     foreach ($entry in (Get-GraphBatchEntries $batchRoot)) {
         if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint -or $allowed -notcontains $entry.Name) {
             throw 'GRAPH_BATCH_UNEXPECTED_ENTRY'
         }
     }
     return @{root=$batchRoot; toolsRoot=(Join-Path $batchRoot 'tools'); attempt=$attempt;
-        priorElapsedMs=$elapsed; lastReceiveBytes=$lastReceive; lastNetworkCounters=$lastCounters; reserveBytes=128MB; reserveMs=60000; approvalSha256=$batch.approvalSha256}
+        priorElapsedMs=$elapsed; preparationElapsedMs=$preparationMs; preparationDebitSha256=$batch.preparationDebitSha256; lastReceiveBytes=$lastReceive; lastNetworkCounters=$lastCounters; reserveBytes=128MB; reserveMs=60000; approvalSha256=$batch.approvalSha256}
 }
 
 # The separately supplied plan digest/root bind this exact reviewed candidate.
@@ -215,6 +235,7 @@ foreach ($ambient in $ambientPaths) {
 # A shared-host disk consumer can exhaust free space while this read-only pass runs.
 $graphPreflightMinFree = 8GB + $(if ($batchState) { [long]$batchState.reserveBytes } else { 0L })
 Assert-GraphPreflightFreeSpace (Get-GraphFreeBytes) $graphPreflightMinFree
+        if ($batchState) { [void](Get-GraphChildTimeout $plan.timeoutMs $graphSupervisorWatch.ElapsedMilliseconds $batchState.reserveMs) }
 $graphPreflightHashed = 0
 $expectedFiles = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 foreach ($input in $plan.inputFiles) {
@@ -228,9 +249,11 @@ foreach ($input in $plan.inputFiles) {
     $graphPreflightHashed++
     if (($graphPreflightHashed % 128) -eq 0) {
         Assert-GraphPreflightFreeSpace (Get-GraphFreeBytes) $graphPreflightMinFree
+        if ($batchState) { [void](Get-GraphChildTimeout $plan.timeoutMs $graphSupervisorWatch.ElapsedMilliseconds $batchState.reserveMs) }
     }
 }
 Assert-GraphPreflightFreeSpace (Get-GraphFreeBytes) $graphPreflightMinFree
+        if ($batchState) { [void](Get-GraphChildTimeout $plan.timeoutMs $graphSupervisorWatch.ElapsedMilliseconds $batchState.reserveMs) }
 [void]$expectedFiles.Add([IO.Path]::GetFullPath($PlanPath))
 $pending = [Collections.Generic.Stack[string]]::new(); $pending.Push($root)
 if ($batchState) { $pending.Push($batchState.toolsRoot) }
@@ -271,7 +294,7 @@ foreach ($emptyConfig in @('home\empty.npmrc','home\empty-global.npmrc')) {
     $stream = [IO.File]::Open((Join-Path $root $emptyConfig),[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
     $stream.Dispose()
 }
-$started = [DateTime]::UtcNow
+$started = if ($batchState) { $graphSupervisorStartedUtc } else { [DateTime]::UtcNow }
 $markerPath = Join-Path $root 'control\graph-invocation.json'
 # CREATE_NEW is the one-shot gate. Once created, failure also consumes 1/1.
 $invocationMarker = @{schemaVersion=1; approvalId=$plan.approvalId; planSha256=$PlanSha256;
@@ -286,8 +309,9 @@ $cancellation = [Threading.CancellationTokenSource]::new()
 $jobTask=$null; $result=$null; $failure=$null; $abort=$null; $active=-1; $rootExited=$false
 $samples=[Collections.Generic.List[object]]::new()
 $peak=$initial.bytes
-$childTimeoutMs = if ($batchState) { [int]$plan.timeoutMs - [int]$batchState.reserveMs } else { [int]$plan.timeoutMs }
-$elapsed=[Diagnostics.Stopwatch]::StartNew()
+$elapsed = if ($batchState) { $graphSupervisorWatch } else { [Diagnostics.Stopwatch]::StartNew() }
+$childTimeoutMs = if ($batchState) { Get-GraphChildTimeout $plan.timeoutMs $elapsed.ElapsedMilliseconds $batchState.reserveMs } else { [int]$plan.timeoutMs }
+$childStopAtMs = [long]$elapsed.ElapsedMilliseconds + [long]$childTimeoutMs
 try {
     # Direct Java launch: no cmd.exe, shell interpolation, Gradle batch script, or inherited environment.
     $jobTask=Start-GraphOnce $markerPath $invocationMarker {
@@ -305,7 +329,7 @@ try {
             rootBytes=$current.bytes; freeBytes=$current.freeBytes})
         if ($received -ge (8GB-$reserve)) { $abort='GRAPH_NETWORK_LIMIT'; $cancellation.Cancel() }
         if ($current.bytes -ge (10GB-$reserve) -or $current.freeBytes -lt (8GB+$reserve)) { $abort='GRAPH_STORAGE_LIMIT'; $cancellation.Cancel() }
-        if ($elapsed.ElapsedMilliseconds -ge $childTimeoutMs) { $abort='GRAPH_TIME_LIMIT'; $cancellation.Cancel() }
+        if ($elapsed.ElapsedMilliseconds -ge $childStopAtMs) { $abort='GRAPH_TIME_LIMIT'; $cancellation.Cancel() }
     } while (!$jobTask.IsCompleted)
     $result=$jobTask.GetAwaiter().GetResult()
     $active=[int]$result.ActiveProcessesAfterStop
@@ -381,6 +405,9 @@ if ($batchState) {
     $receipt.cumulativeElapsedMs=([long]$batchState.priorElapsedMs + [long]$elapsed.ElapsedMilliseconds)
     $receipt.stopReserveBytes=$reserve
     $receipt.stopReserveMs=$batchState.reserveMs
+    $receipt.preparationElapsedMs=$batchState.preparationElapsedMs
+    $receipt.preparationDebitSha256=$batchState.preparationDebitSha256
+    $receipt.preflightElapsedMs=($childStopAtMs-$childTimeoutMs)
     $receipt.finalNetworkCounters=$lastNetwork
     $receipt.networkScope='all physical host receive since immutable batch baseline; includes preparation/inter-attempt traffic; observational'
     $receipt.storageScope='entire new batch root including shared tools and all completed attempts; observational'
