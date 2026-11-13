@@ -30,6 +30,12 @@ function Assert-GraphPath($Path, [bool]$Directory=$false) {
         $parent = $parent.Parent
     }
 }
+function Assert-GraphPreflightFreeSpace([long]$MeasuredFreeBytes, [long]$MinimumFreeBytes) {
+    if ($MeasuredFreeBytes -lt $MinimumFreeBytes) { throw 'GRAPH_PREFLIGHT_FREE_SPACE' }
+}
+function Get-GraphFreeBytes {
+    return ([IO.DriveInfo]::new('C')).AvailableFreeSpace
+}
 function Get-GraphStorage($Root) {
     $pending = [Collections.Generic.Stack[string]]::new()
     $pending.Push($Root)
@@ -205,6 +211,11 @@ if ($batchState) { $ambientPaths += @((Join-Path $batchState.root 'node_modules'
 foreach ($ambient in $ambientPaths) {
     if (Test-Path -LiteralPath $ambient) { throw 'GRAPH_AMBIENT_NODE_MODULES' }
 }
+# Check before the long immutable-input hash pass and every 128 completed files.
+# A shared-host disk consumer can exhaust free space while this read-only pass runs.
+$graphPreflightMinFree = 8GB + $(if ($batchState) { [long]$batchState.reserveBytes } else { 0L })
+Assert-GraphPreflightFreeSpace (Get-GraphFreeBytes) $graphPreflightMinFree
+$graphPreflightHashed = 0
 $expectedFiles = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 foreach ($input in $plan.inputFiles) {
     $path = [IO.Path]::GetFullPath([string]$input.path)
@@ -214,7 +225,12 @@ foreach ($input in $plan.inputFiles) {
     Assert-GraphPath $path
     if ((Get-Item -LiteralPath $path).Length -ne $input.bytes -or
         (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $input.sha256) { throw 'GRAPH_INPUT_DRIFT' }
+    $graphPreflightHashed++
+    if (($graphPreflightHashed % 128) -eq 0) {
+        Assert-GraphPreflightFreeSpace (Get-GraphFreeBytes) $graphPreflightMinFree
+    }
 }
+Assert-GraphPreflightFreeSpace (Get-GraphFreeBytes) $graphPreflightMinFree
 [void]$expectedFiles.Add([IO.Path]::GetFullPath($PlanPath))
 $pending = [Collections.Generic.Stack[string]]::new(); $pending.Push($root)
 if ($batchState) { $pending.Push($batchState.toolsRoot) }

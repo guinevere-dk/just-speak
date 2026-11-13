@@ -237,5 +237,69 @@ if(!$blocked){throw 'MASKED_PER_ADAPTER_RESET_ALLOWED'}
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertIn('BATCH_FUNCTION_NO_CHILD_PASS',result.stdout)
 
+
+@unittest.skipUnless(os.name=='nt','Windows PowerShell preflight functions')
+class PreflightFreeSpaceTests(unittest.TestCase):
+    def run_function(self, body):
+        path=Path(__file__).resolve().parents[2]/'scripts/launch_recovery02/run-graph.ps1'
+        harness=r"""
+$ErrorActionPreference='Stop';Set-StrictMode -Version Latest
+$tokens=$null;$errors=$null
+$ast=[Management.Automation.Language.Parser]::ParseFile($args[0],[ref]$tokens,[ref]$errors)
+if($errors.Count){throw 'PS_SYNTAX'}
+$d=$ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Assert-GraphPreflightFreeSpace'},$false)
+if(@($d).Count -ne 1){throw 'GUARD_NOT_UNIQUE'}
+. ([scriptblock]::Create($d[0].Extent.Text))
+"""+body+"\n'PREFLIGHT_FREE_SPACE_TEST_PASS'\n"
+        command='& { '+harness+' } '+"'"+str(path).replace("'","''")+"'"
+        ps=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
+        result=subprocess.run([str(ps),'-NoProfile','-NonInteractive','-EncodedCommand',base64.b64encode(command.encode('utf-16le')).decode()],capture_output=True,text=True,timeout=30)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('PREFLIGHT_FREE_SPACE_TEST_PASS',result.stdout)
+
+    def test_observed_low_space_blocks_both_approval_modes(self):
+        self.run_function(r"""
+foreach($minimum in @(8GB,(8GB+128MB))){
+  $blocked=$false
+  try{Assert-GraphPreflightFreeSpace 7510000000L $minimum}catch{
+    if($_.Exception.Message -eq 'GRAPH_PREFLIGHT_FREE_SPACE'){$blocked=$true}
+  }
+  if(!$blocked){throw 'OBSERVED_LOW_SPACE_ALLOWED'}
+}
+""")
+
+    def test_exact_old_and_batch_reserve_boundaries(self):
+        self.run_function(r"""
+Assert-GraphPreflightFreeSpace 8GB 8GB
+Assert-GraphPreflightFreeSpace (8GB+128MB) (8GB+128MB)
+Assert-GraphPreflightFreeSpace (8GB+128MB+1) (8GB+128MB)
+$blocked=$false
+try{Assert-GraphPreflightFreeSpace (8GB+128MB-1) (8GB+128MB)}catch{
+  if($_.Exception.Message -eq 'GRAPH_PREFLIGHT_FREE_SPACE'){$blocked=$true}
+}
+if(!$blocked){throw 'BATCH_RESERVE_NOT_ENFORCED'}
+""")
+
+    def test_actual_input_hash_loop_stops_after_128_when_host_space_falls(self):
+        self.run_function(r"""
+# Execute only the real AST-selected immutable-input loop with mocked file reads.
+# No script body, Job helper, Java, filesystem writes or C:\b access is executed.
+$loop=$ast.FindAll({param($node)$node -is [Management.Automation.Language.ForEachStatementAst] -and $node.Condition.Extent.Text -eq '$plan.inputFiles'},$false)
+if(@($loop).Count -ne 1){throw 'HASH_LOOP_NOT_UNIQUE'}
+$root='C:\b\synthetic-free-space';$batchState=$null
+$expectedFiles=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+$graphPreflightMinFree=8GB;$graphPreflightHashed=0;$script:hashReads=0;$script:freeReads=0
+$plan=[pscustomobject]@{inputFiles=@(1..129|ForEach-Object{[pscustomobject]@{path=($root+'\file'+$_);bytes=1;sha256=('a'*64)}})}
+function Assert-GraphPath($Path){}
+function Get-Item($LiteralPath){return [pscustomobject]@{Length=1}}
+function Get-FileHash($LiteralPath,$Algorithm){$script:hashReads++;return [pscustomobject]@{Hash=('a'*64)}}
+function Get-GraphFreeBytes{$script:freeReads++;return 7510000000L}
+$blocked=$false
+try{. ([scriptblock]::Create($loop[0].Extent.Text))}catch{
+  if($_.Exception.Message -eq 'GRAPH_PREFLIGHT_FREE_SPACE'){$blocked=$true}
+}
+if(!$blocked -or $script:hashReads -ne 128 -or $script:freeReads -ne 1){throw 'MID_PREFLIGHT_SPACE_DROP_NOT_STOPPED'}
+""")
+
 if __name__=='__main__':
     unittest.main()
