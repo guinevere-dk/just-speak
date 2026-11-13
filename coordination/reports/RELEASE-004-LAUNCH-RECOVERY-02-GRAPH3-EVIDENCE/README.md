@@ -11,3 +11,5 @@
 - 원시 로그·전체 입력 manifest·adapter 식별자·공개 JAR/도구는 로컬 보존. `review-evidence-index.json`은 자신을 제외한 공개 파일의 bytes/SHA를 결속한다.
 
 - `preparation-debit-*`와 `future-cumulative-budget-guard.json`: 남은3회 호출을 새60분과 혼동하지 않도록 준비/중단된 사전검사 시간을 승계하는 최종 미실행 후보. 기존 a1 plan은 재결속 전 그대로 사용하지 않는다.
+
+- 이 폴더의 `.gitattributes`는 증거 바이트의 Git 줄바꿈 변환을 끈다. 색인은 실제 저장된 원시 바이트 기준이며 커밋 blob과 재대조한다.

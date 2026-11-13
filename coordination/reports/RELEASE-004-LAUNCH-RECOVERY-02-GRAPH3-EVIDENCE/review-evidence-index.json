@@ -4,9 +4,14 @@
   "phase": "ADDITIONAL_GRAPH3_REWORK",
   "status": "REVIEW_PREEXECUTION_BLOCKED",
   "selfExcluded": true,
-  "fileCountExcludingSelf": 22,
-  "totalBytesExcludingSelf": 850255,
+  "fileCountExcludingSelf": 23,
+  "totalBytesExcludingSelf": 850443,
   "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
     {
       "path": "all-mutable-empty-check.json",
       "bytes": 355,
@@ -109,8 +114,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 1558,
-      "sha256": "f9cafb0d14e18eeefc5ab161e6b10a60ebcba917143006df82a7e664b6b6d915"
+      "bytes": 1738,
+      "sha256": "32987bb09ae7785c4b2bdf10321a8de269408dbc9a38be5ebac0851dd7d35e37"
     },
     {
       "path": "related-tests.json",
@@ -122,5 +127,6 @@
   "additionalGradleMaximum": 3,
   "previousApprovalCalls": 1,
   "AabBuildSignCalls": 0,
-  "AAB_READY": false
+  "AAB_READY": false,
+  "gitBytePreservation": "folder-scoped -text; index validated against Git blobs"
 }
