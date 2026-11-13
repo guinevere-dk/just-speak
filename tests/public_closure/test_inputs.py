@@ -67,6 +67,88 @@ class PublicInputTests(unittest.TestCase):
         self.assertEqual(plan["files"][0]["sha256"], hashlib.sha256(b"synthetic-public-archive").hexdigest())
         self.assertFalse((self.root / "npm").exists())
 
+    def test_windows_batch_lstat_fstat_permission_difference_is_not_mutation(self):
+        target = self.root / 'gradlew.bat'
+        target.write_bytes(b'public batch fixture')
+        real_lstat, real_fstat = os.lstat, os.fstat
+        def changed_mode(info, mode):
+            return SimpleNamespace(st_dev=info.st_dev, st_ino=info.st_ino,
+                                   st_mode=mode, st_size=info.st_size,
+                                   st_mtime_ns=info.st_mtime_ns, st_nlink=info.st_nlink,
+                                   st_file_attributes=getattr(info, 'st_file_attributes', 0))
+        def path_stat(path):
+            info = real_lstat(path)
+            return changed_mode(info, stat.S_IFREG | 0o777) if Path(path) == target else info
+        def handle_stat(fd):
+            return changed_mode(real_fstat(fd), stat.S_IFREG | 0o666)
+        with patch('os.lstat', side_effect=path_stat), patch('os.fstat', side_effect=handle_stat):
+            self.assertEqual(read_public_file(self.root, 'gradlew.bat'), b'public batch fixture')
+
+    def test_descriptor_type_change_is_rejected(self):
+        real_fstat = os.fstat
+        def type_changed(fd):
+            info = real_fstat(fd)
+            return SimpleNamespace(st_dev=info.st_dev, st_ino=info.st_ino,
+                                   st_mode=stat.S_IFDIR | 0o666, st_size=info.st_size,
+                                   st_mtime_ns=info.st_mtime_ns, st_nlink=info.st_nlink)
+        with patch('os.fstat', side_effect=type_changed), self.assertRaisesRegex(InputValidationError, '^INPUT_CHANGED$'):
+            read_public_file(self.root, 'archive.tgz')
+
+    def test_permission_changes_within_same_stat_api_remain_rejected(self):
+        real_fstat = os.fstat
+        calls = 0
+        def handle_changed(fd):
+            nonlocal calls
+            calls += 1
+            info = real_fstat(fd)
+            return SimpleNamespace(st_dev=info.st_dev, st_ino=info.st_ino,
+                                   st_mode=stat.S_IFREG | (0o666 if calls == 1 else 0o444),
+                                   st_size=info.st_size, st_mtime_ns=info.st_mtime_ns,
+                                   st_nlink=info.st_nlink)
+        with patch('os.fstat', side_effect=handle_changed), self.assertRaisesRegex(InputValidationError, '^INPUT_CHANGED$'):
+            read_public_file(self.root, 'archive.tgz')
+        real_lstat = os.lstat
+        target = self.root / 'archive.tgz'
+        calls = 0
+        def path_changed(path):
+            nonlocal calls
+            info = real_lstat(path)
+            if Path(path) != target:
+                return info
+            calls += 1
+            return SimpleNamespace(st_dev=info.st_dev, st_ino=info.st_ino,
+                                   st_mode=stat.S_IFREG | (0o666 if calls == 1 else 0o444),
+                                   st_size=info.st_size, st_mtime_ns=info.st_mtime_ns,
+                                   st_nlink=info.st_nlink, st_file_attributes=0)
+        with patch('os.lstat', side_effect=path_changed), self.assertRaisesRegex(InputValidationError, '^INPUT_CHANGED$'):
+            read_public_file(self.root, 'archive.tgz')
+
+    def test_descriptor_hardlink_change_remains_rejected(self):
+        real_fstat = os.fstat
+        def hardlinked(fd):
+            info = real_fstat(fd)
+            return SimpleNamespace(st_dev=info.st_dev, st_ino=info.st_ino,
+                                   st_mode=info.st_mode, st_size=info.st_size,
+                                   st_mtime_ns=info.st_mtime_ns, st_nlink=2)
+        with patch('os.fstat', side_effect=hardlinked), self.assertRaisesRegex(InputValidationError, '^INPUT_CHANGED$'):
+            read_public_file(self.root, 'archive.tgz')
+
+    def test_exact_expo_sqlite_namespace_read_is_explicit_and_leaf_safe(self):
+        base = 'local-maven-repo/host/exp/exponent/expo.modules.sqlite'
+        relative = base + '/57.0.3/expo.modules.sqlite-57.0.3.pom'
+        target = self.root / relative
+        target.parent.mkdir(parents=True)
+        target.write_bytes(b'public pom fixture')
+        with self.assertRaisesRegex(InputValidationError, '^PRIVATE_INPUT_FORBIDDEN$'):
+            read_public_file(self.root, relative)
+        self.assertEqual(read_public_file(self.root, relative, allow_expo_sqlite_namespace=True),
+                         b'public pom fixture')
+        for bad in [base, base + '/user.sqlite', base + '/.env.production',
+                    'local-maven-repo/host/other/exponent/expo.modules.sqlite/1/a.pom',
+                    'x.sqlite/a.pom', base + '/key.p12', base + '/../../../user.db']:
+            with self.subTest(bad=bad), self.assertRaises(InputValidationError):
+                read_public_file(self.root, bad, allow_expo_sqlite_namespace=True)
+
     def test_no_directory_scan(self):
         with patch("os.scandir", side_effect=AssertionError("scan forbidden")), patch.object(Path, "rglob", side_effect=AssertionError("scan forbidden")):
             self.assertEqual(read_public_file(self.root, "archive.tgz"), b"synthetic-public-archive")
@@ -115,6 +197,41 @@ class PublicInputTests(unittest.TestCase):
 
 
 class NpmAttestationTests(unittest.TestCase):
+    def test_expo_sqlite_archive_namespace_requires_explicit_identity_bound_context(self):
+        directory = 'package/local-maven-repo/host/exp/exponent/expo.modules.sqlite'
+        entries = [(directory, b'', tarfile.DIRTYPE),
+                   (directory + '/57.0.3/expo.modules.sqlite-57.0.3.pom', b'public pom', tarfile.REGTYPE)]
+        data = archive(entries, manifest={'name': 'expo-sqlite', 'version': '1.2.3'})
+        options = dict(package_name='expo-sqlite',
+                       resolved_url='https://registry.npmjs.org/expo-sqlite/-/expo-sqlite-1.2.3.tgz')
+        with self.assertRaisesRegex(InputValidationError, '^PRIVATE_INPUT_FORBIDDEN$'):
+            attest(data, **options)
+        result = attest(data, **options, allow_expo_sqlite_namespace=True)
+        self.assertEqual(result['status'], 'ARCHIVE_ATTESTED_ONLY')
+        wrong = archive(entries, manifest={'name': 'impostor', 'version': '1.2.3'})
+        with self.assertRaisesRegex(InputValidationError, '^PACKAGE_IDENTITY_MISMATCH$'):
+            attest(wrong, **options, allow_expo_sqlite_namespace=True)
+        with self.assertRaisesRegex(InputValidationError, '^PUBLIC_PACKAGE_CONTEXT_INVALID$'):
+            attest(archive(), allow_expo_sqlite_namespace=True)
+
+    def test_expo_sqlite_context_keeps_private_leaf_and_other_namespace_guards(self):
+        prefix = 'package/local-maven-repo/host/exp/exponent/expo.modules.sqlite'
+        options = dict(package_name='expo-sqlite', allow_expo_sqlite_namespace=True,
+                       resolved_url='https://registry.npmjs.org/expo-sqlite/-/expo-sqlite-1.2.3.tgz')
+        bad_names = [prefix, prefix + '/user.sqlite', prefix + '/.env.production',
+                     prefix + '/upload.p12', 'package/x.sqlite/a.pom',
+                     'package/local-maven-repo/host/wrong/exponent/expo.modules.sqlite/a.pom',
+                     prefix + '/../escape', prefix + '/key.dpapi']
+        for name in bad_names:
+            data = archive([(name, b'x', tarfile.REGTYPE)],
+                           manifest={'name': 'expo-sqlite', 'version': '1.2.3'})
+            with self.subTest(name=name), self.assertRaises(InputValidationError):
+                attest(data, **options)
+        for kind in [tarfile.SYMTYPE, tarfile.LNKTYPE]:
+            data = archive([(prefix, b'', kind)], manifest={'name': 'expo-sqlite', 'version': '1.2.3'})
+            with self.subTest(kind=kind), self.assertRaisesRegex(InputValidationError, '^ARCHIVE_MEMBER_TYPE_FORBIDDEN$'):
+                attest(data, **options)
+
     def test_valid_archive_identity_hash_and_no_extraction_or_lifecycle(self):
         data = archive([("package/index.js", b"synthetic", tarfile.REGTYPE)],
                        {"name": "example-public", "version": "1.2.3", "scripts": {"postinstall": "never run"}})

@@ -76,9 +76,12 @@ class WorkflowContractTests(unittest.TestCase):
         for row in self.m['controlFiles']:
             raw=self.historical_toolkit.read(row['path'])
             self.assertEqual(len(raw),row['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),row['sha256'])
-            if row['path'] != 'scripts/hosted_graph02/execute.py':
-                self.assertEqual(raw,(ROOT/row['path']).read_bytes())
-        self.assertEqual(hashlib.sha256((ROOT/'scripts/hosted_graph02/probe.init.gradle').read_bytes()).hexdigest(),self.m['probeSha256'])
+            # The immutable workflow embeds historical inspector bytes. Later
+            # independent inspector fixes must not rewrite that historical CI.
+            if row['path'] not in ('scripts/hosted_graph02/execute.py', 'scripts/aab88_public/inputs.py'):
+                self.assertEqual(raw,(ROOT/row['path']).read_bytes().replace(b'\r\n',b'\n'))
+        probe=(ROOT/'scripts/hosted_graph02/probe.init.gradle').read_bytes().replace(b'\r\n',b'\n')
+        self.assertEqual(hashlib.sha256(probe).hexdigest(),self.m['probeSha256'])
 
     def test_embedded_toolkit_exact_and_run_lengths_valid(self):
         parts=[]
