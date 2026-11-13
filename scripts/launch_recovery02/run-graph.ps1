@@ -62,11 +62,15 @@ function Get-GraphNetwork {
     if ($sample.Count -ne $graphPhysicalIds.Count) { throw 'GRAPH_NETWORK_UNAVAILABLE' }
     return $sample
 }
-function Get-GraphReceive($Baseline, $Current, [long]$Prior) {
+function Get-GraphReceive($Baseline, $Current, [long]$Prior, $Previous=$null) {
     [long]$received = $Prior
     foreach ($id in $graphPhysicalIds) {
         $before = [long]$Baseline.PSObject.Properties[$id].Value
         if (!$Current.ContainsKey($id) -or $Current[$id] -lt $before) { throw 'GRAPH_NETWORK_COUNTER_RESET' }
+        if ($null -ne $Previous) {
+            $last = if ($Previous -is [Collections.IDictionary]) { $Previous[$id] } else { $Previous.PSObject.Properties[$id].Value }
+            if ($null -eq $last -or $Current[$id] -lt [long]$last) { throw 'GRAPH_NETWORK_COUNTER_RESET' }
+        }
         $received += $Current[$id] - $before
     }
     return $received
@@ -79,6 +83,93 @@ function Get-GraphFailure($ErrorRecord) {
     }
     if ([string]$exception.Message -match '^GRAPH_[A-Z_]+$') { return [string]$exception.Message }
     return 'GRAPH_MONITOR_OR_CHILD_FAILURE'
+}
+
+function Read-GraphPinnedJson($Path, $Sha256) {
+    Assert-GraphPath $Path
+    if ($Sha256 -cnotmatch '^[a-f0-9]{64}$' -or
+        (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Sha256) {
+        throw 'GRAPH_BATCH_PIN'
+    }
+    return ([IO.File]::ReadAllText($Path, $graphUtf8) | ConvertFrom-Json)
+}
+function Get-GraphBatchEntries($Root) {
+    return @([IO.DirectoryInfo]::new($Root).EnumerateFileSystemInfos())
+}
+function Assert-GraphBatch($Plan) {
+    $batch = $Plan.batch
+    $batchRoot = [IO.Path]::GetFullPath([string]$batch.root).TrimEnd('\')
+    $attempt = [int]$batch.attempt
+    if ($batchRoot -notmatch '^C:\\b\\[A-Za-z0-9_-]{1,64}$' -or $attempt -lt 1 -or $attempt -gt 3 -or
+        [string]$Plan.root -ne (Join-Path $batchRoot ('a' + $attempt)) -or
+        [string]$batch.approvalPath -ne (Join-Path $batchRoot 'batch-approval.json')) { throw 'GRAPH_BATCH_ROOT_OR_ATTEMPT' }
+    Assert-GraphPath $batchRoot $true
+    $approval = Read-GraphPinnedJson $batch.approvalPath $batch.approvalSha256
+    $expectedNames = @('schemaVersion','approvalId','appSha','runnerSha','root','networkBaseline',
+        'maximumInvocations','cumulativeTimeoutMs','perInvocationTimeoutMs','hostRxLimitBytes','rootLimitBytes','minFreeBytes')
+    if ((@($approval.PSObject.Properties.Name | Sort-Object) -join ',') -ne (($expectedNames | Sort-Object) -join ',') -or
+        $approval.schemaVersion -ne 1 -or $approval.approvalId -ne 'RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-20261113' -or
+        $approval.appSha -ne $Plan.appSha -or $approval.runnerSha -ne $Plan.runnerSha -or
+        $approval.root -ne $batchRoot -or $approval.maximumInvocations -ne 3 -or
+        $approval.cumulativeTimeoutMs -ne 3600000 -or $approval.perInvocationTimeoutMs -ne 1800000 -or
+        $approval.hostRxLimitBytes -ne 8GB -or $approval.rootLimitBytes -ne 10GB -or $approval.minFreeBytes -ne 8GB -or
+        $Plan.priorHostRxBytes -ne 0 -or $batch.stopReserveBytes -ne 128MB -or $batch.stopReserveMs -ne 60000) { throw 'GRAPH_BATCH_APPROVAL_CONTRACT' }
+    $approvalIds = @($approval.networkBaseline.PSObject.Properties.Name | Sort-Object)
+    $planIds = @($Plan.networkBaseline.PSObject.Properties.Name | Sort-Object)
+    if (($approvalIds -join ',') -ne ($planIds -join ',')) { throw 'GRAPH_BATCH_NETWORK_BASELINE' }
+    foreach ($id in $approvalIds) {
+        if ([long]$approval.networkBaseline.PSObject.Properties[$id].Value -ne [long]$Plan.networkBaseline.PSObject.Properties[$id].Value) {
+            throw 'GRAPH_BATCH_NETWORK_BASELINE'
+        }
+    }
+    $prior = @($batch.priorAttempts)
+    if ($prior.Count -ne $attempt - 1) { throw 'GRAPH_BATCH_SEQUENCE' }
+    [long]$elapsed = 0; [long]$lastReceive = 0
+    $lastCounters = @{}
+    foreach ($id in $approvalIds) { $lastCounters[$id]=[long]$approval.networkBaseline.PSObject.Properties[$id].Value }
+    for ($index=0; $index -lt $prior.Count; $index++) {
+        $row = $prior[$index]; $number = $index + 1
+        if ($row.attempt -ne $number) { throw 'GRAPH_BATCH_SEQUENCE' }
+        $oldRoot = Join-Path $batchRoot ('a' + $number)
+        $marker = Read-GraphPinnedJson (Join-Path $oldRoot 'control\graph-invocation.json') $row.markerSha256
+        $receipt = Read-GraphPinnedJson (Join-Path $oldRoot 'output\graph-launch-receipt.json') $row.receiptSha256
+        if ($marker.approvalId -ne $approval.approvalId -or $marker.batchAttempt -ne $number -or
+            $marker.batchApprovalSha256 -ne $batch.approvalSha256 -or
+            $receipt.approvalId -ne $approval.approvalId -or $receipt.batchAttempt -ne $number -or
+            $receipt.batchApprovalSha256 -ne $batch.approvalSha256 -or
+            $marker.planSha256 -cnotmatch '^[a-f0-9]{64}$' -or $receipt.planSha256 -ne $marker.planSha256 -or
+            $receipt.gradleLaunchRequests -ne 1 -or $receipt.activeDescendantsAfterStop -ne 0 -or
+            !$receipt.rootProcessExited -or $null -ne $receipt.abort -or $null -ne $receipt.failure -or
+            $null -eq $receipt.exitCode -or $receipt.elapsedMs -lt 0 -or $receipt.elapsedMs -gt 1800000 -or
+            $receipt.chargedHostReceiveBytes -lt $lastReceive) { throw 'GRAPH_BATCH_PRIOR_UNSAFE' }
+        $counterIds = @($receipt.finalNetworkCounters.PSObject.Properties.Name | Sort-Object)
+        if (($counterIds -join ',') -ne ($approvalIds -join ',')) { throw 'GRAPH_BATCH_NETWORK_HISTORY' }
+        [long]$derivedReceive=0
+        foreach ($id in $approvalIds) {
+            [long]$next=$receipt.finalNetworkCounters.PSObject.Properties[$id].Value
+            if ($next -lt $lastCounters[$id]) { throw 'GRAPH_BATCH_NETWORK_HISTORY' }
+            $lastCounters[$id]=$next
+            $derivedReceive += $next - [long]$approval.networkBaseline.PSObject.Properties[$id].Value
+        }
+        if ($derivedReceive -ne $receipt.chargedHostReceiveBytes) { throw 'GRAPH_BATCH_NETWORK_HISTORY' }
+        $elapsed += [long]$receipt.elapsedMs
+        $lastReceive = [long]$receipt.chargedHostReceiveBytes
+    }
+    if ($elapsed -ge 3540000 -or $elapsed -ne $batch.priorElapsedMs -or
+        $Plan.timeoutMs -ne [Math]::Min(1800000,3600000-$elapsed) -or $batch.timeoutMs -ne $Plan.timeoutMs) {
+        throw 'GRAPH_BATCH_TIME_EXHAUSTED'
+    }
+    foreach ($id in $approvalIds) {
+        if ([long]$batch.priorNetworkCounters.PSObject.Properties[$id].Value -ne $lastCounters[$id]) { throw 'GRAPH_BATCH_NETWORK_HISTORY' }
+    }
+    $allowed = @('tools','batch-approval.json') + @(1..$attempt | ForEach-Object { 'a'+$_ })
+    foreach ($entry in (Get-GraphBatchEntries $batchRoot)) {
+        if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint -or $allowed -notcontains $entry.Name) {
+            throw 'GRAPH_BATCH_UNEXPECTED_ENTRY'
+        }
+    }
+    return @{root=$batchRoot; toolsRoot=(Join-Path $batchRoot 'tools'); attempt=$attempt;
+        priorElapsedMs=$elapsed; lastReceiveBytes=$lastReceive; lastNetworkCounters=$lastCounters; reserveBytes=128MB; reserveMs=60000; approvalSha256=$batch.approvalSha256}
 }
 
 # The separately supplied plan digest/root bind this exact reviewed candidate.
@@ -94,31 +185,39 @@ foreach ($id in $graphPhysicalIds) {
 }
 
 $root = [IO.Path]::GetFullPath([string]$plan.root).TrimEnd('\')
-if ($root -notmatch '^C:\\b\\[A-Za-z0-9_-]{1,64}$' -or
+$batchState = $null
+if ($plan.approvalId -eq 'RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-20261113') { $batchState = Assert-GraphBatch $plan }
+$rootPattern = if ($batchState) { '^C:\\b\\[A-Za-z0-9_-]{1,64}\\a[123]$' } else { '^C:\\b\\[A-Za-z0-9_-]{1,64}$' }
+if ($root -notmatch $rootPattern -or
     $root -ne [IO.Path]::GetFullPath($ApprovedRoot).TrimEnd('\') -or
     [IO.Path]::GetFullPath($PlanPath) -ne (Join-Path $root 'control\graph-plan.json') -or
     [IO.Path]::GetFullPath($PSCommandPath) -ne (Join-Path $root 'control\run-graph.ps1')) { throw 'GRAPH_APPROVED_ROOT' }
-if ($plan.schemaVersion -ne 1 -or $plan.approvalId -ne 'RELEASE-004-LAUNCH-RECOVERY-02-PHASE-A-20261112' -or
+if ($plan.schemaVersion -ne 1 -or (!$batchState -and $plan.approvalId -ne 'RELEASE-004-LAUNCH-RECOVERY-02-PHASE-A-20261112') -or
     $plan.appSha -ne '0e632c59d775e072936044d5dce247ae74fb8cc2' -or
     $plan.runnerSha -ne 'b48b187cc959e177dea71d8363c3daacdee7bfad' -or
-    $plan.maximumInvocations -ne 1 -or $plan.timeoutMs -ne 1800000 -or
+    $plan.maximumInvocations -ne 1 -or (!$batchState -and $plan.timeoutMs -ne 1800000) -or
     $plan.hostRxLimitBytes -ne 8GB -or $plan.rootLimitBytes -ne 10GB -or $plan.minFreeBytes -ne 8GB -or
     $plan.outputLimitChars -ne 4194304 -or $plan.gradleInvoked -or $plan.AAB_READY -or
     $plan.strictPolicy.status -ne 'POLICY_PREFLIGHT_ONLY') { throw 'GRAPH_PLAN_CONTRACT' }
 if ((Get-FileHash -LiteralPath $PSCommandPath).Hash.ToLowerInvariant() -ne $plan.launcherSha256) { throw 'GRAPH_LAUNCHER_DRIFT' }
-foreach ($ambient in @('C:\b\node_modules','C:\node_modules')) {
+$ambientPaths = @('C:\b\node_modules','C:\node_modules')
+if ($batchState) { $ambientPaths += @((Join-Path $batchState.root 'node_modules'),(Join-Path $root 'node_modules')) }
+foreach ($ambient in $ambientPaths) {
     if (Test-Path -LiteralPath $ambient) { throw 'GRAPH_AMBIENT_NODE_MODULES' }
 }
 $expectedFiles = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 foreach ($input in $plan.inputFiles) {
     $path = [IO.Path]::GetFullPath([string]$input.path)
-    if (!$path.StartsWith($root + '\',[StringComparison]::OrdinalIgnoreCase) -or !$expectedFiles.Add($path)) { throw 'GRAPH_INPUT_PATH' }
+    if ((!$path.StartsWith($root + '\',[StringComparison]::OrdinalIgnoreCase) -and
+        !($batchState -and $path.StartsWith($batchState.toolsRoot + '\',[StringComparison]::OrdinalIgnoreCase))) -or
+        !$expectedFiles.Add($path)) { throw 'GRAPH_INPUT_PATH' }
     Assert-GraphPath $path
     if ((Get-Item -LiteralPath $path).Length -ne $input.bytes -or
         (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $input.sha256) { throw 'GRAPH_INPUT_DRIFT' }
 }
 [void]$expectedFiles.Add([IO.Path]::GetFullPath($PlanPath))
 $pending = [Collections.Generic.Stack[string]]::new(); $pending.Push($root)
+if ($batchState) { $pending.Push($batchState.toolsRoot) }
 while ($pending.Count) {
     $directory = $pending.Pop()
     foreach ($entry in [IO.DirectoryInfo]::new($directory).EnumerateFileSystemInfos()) {
@@ -141,9 +240,15 @@ if ((Get-FileHash -LiteralPath $policyPath).Hash.ToLowerInvariant() -ne $plan.po
 $env:TEMP = Join-Path $root 'temp'; $env:TMP = $env:TEMP
 Add-Type -Path $jobSource
 [PlayIsolated.JobProcessRunner]::CheckSupport()
-$initial = Get-GraphStorage $root
-$received = Get-GraphReceive $plan.networkBaseline (Get-GraphNetwork) $plan.priorHostRxBytes
-if ($initial.bytes -ge 10GB -or $initial.freeBytes -lt 8GB -or $received -ge 8GB) { throw 'GRAPH_PREFLIGHT_CAPACITY' }
+$storageRoot = if ($batchState) { $batchState.root } else { $root }
+$reserve = if ($batchState) { [long]$batchState.reserveBytes } else { 0L }
+$initial = Get-GraphStorage $storageRoot
+$lastNetwork = if ($batchState) { $batchState.lastNetworkCounters } else { $null }
+$currentNetwork = Get-GraphNetwork
+$received = Get-GraphReceive $plan.networkBaseline $currentNetwork $plan.priorHostRxBytes $lastNetwork
+$lastNetwork = $currentNetwork
+if ($initial.bytes -ge (10GB-$reserve) -or $initial.freeBytes -lt (8GB+$reserve) -or $received -ge (8GB-$reserve)) { throw 'GRAPH_PREFLIGHT_CAPACITY' }
+if ($batchState -and $received -lt $batchState.lastReceiveBytes) { throw 'GRAPH_NETWORK_COUNTER_RESET' }
 $environment = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::OrdinalIgnoreCase)
 foreach ($property in $plan.environment.PSObject.Properties) { $environment.Add($property.Name,[string]$property.Value) }
 foreach ($emptyConfig in @('home\empty.npmrc','home\empty-global.npmrc')) {
@@ -156,27 +261,35 @@ $markerPath = Join-Path $root 'control\graph-invocation.json'
 $invocationMarker = @{schemaVersion=1; approvalId=$plan.approvalId; planSha256=$PlanSha256;
     task=':app:veroryPublicClosureProbe'; invocation=1; maximumInvocations=1; startedUtc=$started.ToString('o');
     initialStorage=$initial; initialChargedHostReceiveBytes=$received; environmentNames=@($environment.Keys | Sort-Object)}
+if ($batchState) {
+    $invocationMarker.batchAttempt=$batchState.attempt
+    $invocationMarker.batchApprovalSha256=$batchState.approvalSha256
+    $invocationMarker.batchPriorElapsedMs=$batchState.priorElapsedMs
+}
 $cancellation = [Threading.CancellationTokenSource]::new()
 $jobTask=$null; $result=$null; $failure=$null; $abort=$null; $active=-1; $rootExited=$false
 $samples=[Collections.Generic.List[object]]::new()
 $peak=$initial.bytes
+$childTimeoutMs = if ($batchState) { [int]$plan.timeoutMs - [int]$batchState.reserveMs } else { [int]$plan.timeoutMs }
 $elapsed=[Diagnostics.Stopwatch]::StartNew()
 try {
     # Direct Java launch: no cmd.exe, shell interpolation, Gradle batch script, or inherited environment.
     $jobTask=Start-GraphOnce $markerPath $invocationMarker {
         [PlayIsolated.JobProcessRunner]::Start([string]$plan.javaExe,[string]$plan.commandLine,
-            [string]$plan.workingDirectory,$environment,1800000,4194304,$cancellation.Token)
+            [string]$plan.workingDirectory,$environment,[int]$childTimeoutMs,4194304,$cancellation.Token)
     }
     do {
         if (!$jobTask.IsCompleted) { Start-Sleep -Milliseconds 2000 }
-        $received=Get-GraphReceive $plan.networkBaseline (Get-GraphNetwork) $plan.priorHostRxBytes
-        $current=Get-GraphStorage $root
+        $currentNetwork=Get-GraphNetwork
+        $received=Get-GraphReceive $plan.networkBaseline $currentNetwork $plan.priorHostRxBytes $lastNetwork
+        $lastNetwork=$currentNetwork
+        $current=Get-GraphStorage $storageRoot
         $peak=[Math]::Max($peak,$current.bytes)
         $samples.Add(@{elapsedMs=[long]$elapsed.ElapsedMilliseconds; chargedHostReceiveBytes=$received;
             rootBytes=$current.bytes; freeBytes=$current.freeBytes})
-        if ($received -ge 8GB) { $abort='GRAPH_NETWORK_LIMIT'; $cancellation.Cancel() }
-        if ($current.bytes -ge 10GB -or $current.freeBytes -lt 8GB) { $abort='GRAPH_STORAGE_LIMIT'; $cancellation.Cancel() }
-        if ($elapsed.ElapsedMilliseconds -ge 1800000) { $abort='GRAPH_TIME_LIMIT'; $cancellation.Cancel() }
+        if ($received -ge (8GB-$reserve)) { $abort='GRAPH_NETWORK_LIMIT'; $cancellation.Cancel() }
+        if ($current.bytes -ge (10GB-$reserve) -or $current.freeBytes -lt (8GB+$reserve)) { $abort='GRAPH_STORAGE_LIMIT'; $cancellation.Cancel() }
+        if ($elapsed.ElapsedMilliseconds -ge $childTimeoutMs) { $abort='GRAPH_TIME_LIMIT'; $cancellation.Cancel() }
     } while (!$jobTask.IsCompleted)
     $result=$jobTask.GetAwaiter().GetResult()
     $active=[int]$result.ActiveProcessesAfterStop
@@ -204,7 +317,7 @@ try {
             if ($exception.PSObject.Properties['RootProcessExited']) { $rootExited=[bool]$exception.RootProcessExited }
         }
     }
-    $elapsed.Stop()
+    if (!$batchState) { $elapsed.Stop() }
 }
 $exitCode=$null; $stdoutHash=$null; $stderrHash=$null
 if ($result) {
@@ -218,7 +331,20 @@ if ($result) {
     }
 }
 $success=($null -ne $exitCode -and $exitCode -eq 0 -and !$failure -and !$abort -and $active -eq 0 -and $rootExited)
-Write-GraphNewJson (Join-Path $root 'output\graph-launch-receipt.json') @{
+$finalStorage = Get-GraphStorage $storageRoot
+$currentNetwork=Get-GraphNetwork
+$finalReceive = Get-GraphReceive $plan.networkBaseline $currentNetwork $plan.priorHostRxBytes $lastNetwork
+$lastNetwork=$currentNetwork
+if ($batchState) {
+    $elapsed.Stop()
+    if ($elapsed.ElapsedMilliseconds -ge $plan.timeoutMs -or $elapsed.ElapsedMilliseconds + $batchState.priorElapsedMs -ge 3600000) { $abort='GRAPH_FINAL_TIME_LIMIT' }
+}
+if ($finalReceive -lt $received) { $abort='GRAPH_NETWORK_COUNTER_RESET' }
+$received=[Math]::Max($received,$finalReceive)
+$peak=[Math]::Max($peak,$finalStorage.bytes)
+if ($received -ge (8GB-$reserve) -or $finalStorage.bytes -ge (10GB-$reserve) -or $finalStorage.freeBytes -lt (8GB+$reserve)) { $abort='GRAPH_FINAL_CAPACITY_LIMIT' }
+$success=($success -and !$abort)
+$receipt = @{
     schemaVersion=1; status=$(if($success){'PROCESS_COMPLETED_GRAPH_REQUIRES_REVIEW'}else{'FAILED'});
     planSha256=$PlanSha256; manifestSha256=$plan.manifestSha256; appSha=$plan.appSha; runnerSha=$plan.runnerSha;
     invocation=1; maximumInvocations=1; gradleLaunchRequests=1; startedUtc=$started.ToString('o');
@@ -229,8 +355,21 @@ Write-GraphNewJson (Join-Path $root 'output\graph-launch-receipt.json') @{
     taskEntryPresent=(Test-Path -LiteralPath (Join-Path $root 'output\probe-task-entry.json'));
     runtimeGraphPresent=(Test-Path -LiteralPath (Join-Path $root 'output\runtime-graph.json'));
     networkScope='pinned physical adapter lifetime counters conservatively charged; observational, not per-process or hard quota';
-    storageScope='new root logical bytes observed; not an OS quota'; sourceRootPreserved=$true; costActivated=0; AAB_READY=$false
+    storageScope='new root logical bytes observed; not an OS quota'; sourceRootPreserved=$true; costActivated=0; AAB_READY=$false;
+    finalStorage=$finalStorage
 }
+if ($batchState) {
+    $receipt.approvalId=$plan.approvalId
+    $receipt.batchAttempt=$batchState.attempt
+    $receipt.batchApprovalSha256=$batchState.approvalSha256
+    $receipt.cumulativeElapsedMs=([long]$batchState.priorElapsedMs + [long]$elapsed.ElapsedMilliseconds)
+    $receipt.stopReserveBytes=$reserve
+    $receipt.stopReserveMs=$batchState.reserveMs
+    $receipt.finalNetworkCounters=$lastNetwork
+    $receipt.networkScope='all physical host receive since immutable batch baseline; includes preparation/inter-attempt traffic; observational'
+    $receipt.storageScope='entire new batch root including shared tools and all completed attempts; observational'
+}
+Write-GraphNewJson (Join-Path $root 'output\graph-launch-receipt.json') $receipt
 # Raw child output remains private under logs; print only fixed status and counts.
 Write-Output ('GRAPH_FINISHED success='+$success+' exit='+$exitCode+' activeDescendants='+$active)
 if ($success) { exit 0 }
