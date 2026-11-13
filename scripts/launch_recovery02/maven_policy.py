@@ -218,3 +218,116 @@ def build_maven_policy(evidence_bytes, *, expected_evidence_sha256, declared_rep
               'bootstrapClosureVerified':False,'releaseGraphCaptured':False,'independentPublisherSignatureVerified':False,
               'GradleCalls':0,'AAB_READY':False}
     return {'xml_bytes':xml_bytes,'manifest':manifest}
+
+
+def amend_policy_with_official_jar(base_xml, base_manifest_bytes, *,
+        expected_policy_sha256, expected_manifest_sha256,
+        provenance_bytes, expected_provenance_sha256,
+        official_jar_bytes, official_sha1_bytes, current_cache_bytes, reviewed_artifact):
+    """Add exactly one explicitly reviewed official-origin JAR to a NEW candidate.
+
+    This is a pure bytes transformer. The caller pins immutable prior policy and
+    capture receipt after reviewing transport/origin evidence. A Maven Central
+    SHA1 corroborates the official body, not an independent publisher signature.
+    Cache bytes alone are never sufficient. No existing pin is replaced; unknown
+    future components remain denied. This does not authorize another execution.
+    """
+    import copy
+    for raw, pin in ((base_xml, expected_policy_sha256),
+                     (base_manifest_bytes, expected_manifest_sha256),
+                     (provenance_bytes, expected_provenance_sha256)):
+        if not isinstance(raw, bytes) or not 1 <= len(raw) <= 8*1024**2:
+            fail('MAVEN_AMENDMENT_BYTES_INVALID')
+        if hashlib.sha256(raw).hexdigest() != digest(pin):
+            fail('MAVEN_AMENDMENT_PIN_MISMATCH')
+    def unique(pairs):
+        out = {}
+        for key, value in pairs:
+            if key in out: fail('MAVEN_JSON_DUPLICATE')
+            out[key] = value
+        return out
+    try:
+        base = json.loads(base_manifest_bytes, object_pairs_hook=unique)
+        proof = json.loads(provenance_bytes, object_pairs_hook=unique)
+    except (ValueError, UnicodeError) as error:
+        if isinstance(error, MavenPolicyError): raise
+        fail('MAVEN_JSON_INVALID')
+    if not isinstance(base, dict) or not isinstance(proof, dict):
+        fail('MAVEN_AMENDMENT_SCHEMA_INVALID')
+    key = identity(reviewed_artifact)
+    if (set(reviewed_artifact) != {'group','module','version','name','sha256','bytes'} or
+            key[3] != key[1] + '-' + key[2] + '.jar'):
+        fail('MAVEN_AMENDMENT_IDENTITY_INVALID')
+    expected = digest(reviewed_artifact['sha256'])
+    size = reviewed_artifact['bytes']
+    if type(size) is not int or not 1 <= size <= 128*1024**2:
+        fail('MAVEN_AMENDMENT_SIZE_INVALID')
+    for body in (official_jar_bytes, current_cache_bytes):
+        if not isinstance(body, bytes) or len(body) != size or hashlib.sha256(body).hexdigest() != expected:
+            fail('MAVEN_AMENDMENT_ARTIFACT_MISMATCH')
+    if not isinstance(official_sha1_bytes, bytes) or len(official_sha1_bytes) > 64:
+        fail('MAVEN_AMENDMENT_SHA1_INVALID')
+    try: sha1 = official_sha1_bytes.decode('ascii').strip().lower()
+    except UnicodeError: fail('MAVEN_AMENDMENT_SHA1_INVALID')
+    if not re.fullmatch('[a-f0-9]{40}', sha1) or hashlib.sha1(official_jar_bytes).hexdigest() != sha1:
+        fail('MAVEN_AMENDMENT_SHA1_MISMATCH')
+    url = CENTRAL + '/' + key[0].replace('.', '/') + '/' + key[1] + '/' + key[2] + '/' + key[3]
+    if (identity(proof) != key or proof.get('officialUrl') != url or
+            proof.get('actualSha256') != expected or proof.get('actualBytes') != size or
+            proof.get('status') != 'OFFICIAL_HTTPS_BYTES_MATCH_NO_STRONG_SIDECAR' or
+            proof.get('independentPublisherSignatureVerified') is not False or
+            proof.get('historicalJarObservationAvailable') is not False):
+        fail('MAVEN_AMENDMENT_PROVENANCE_INVALID')
+    sha1_capture = proof.get('officialSha1Capture')
+    if (not isinstance(sha1_capture, dict) or
+            set(sha1_capture) != {'url','status','bytes','sha256'} or
+            sha1_capture.get('url') != url + '.sha1' or
+            sha1_capture.get('status') != 'OFFICIAL_HTTPS_OBSERVED' or
+            sha1_capture.get('bytes') != len(official_sha1_bytes) or
+            sha1_capture.get('sha256') != hashlib.sha256(official_sha1_bytes).hexdigest()):
+        fail('MAVEN_AMENDMENT_SHA1_CAPTURE_INVALID')
+    captures = [r for r in proof.get('requests',[]) if r.get('url') == url]
+    if (len(captures) != 1 or captures[0].get('status') != 'OFFICIAL_HTTPS_OBSERVED' or
+            captures[0].get('sha256') != expected or captures[0].get('bytes') != size):
+        fail('MAVEN_AMENDMENT_CAPTURE_INVALID')
+    if (base.get('policySha256') != expected_policy_sha256 or
+            CENTRAL not in base.get('declaredRepositories',{}) or
+            base.get('unknownFutureArtifactsAllowed') is not False or
+            base.get('bootstrapClosureVerified') is not False or base.get('AAB_READY') is not False):
+        fail('MAVEN_AMENDMENT_BASE_INVALID')
+    alternatives = {identity(r): set(r['sha256s']) for r in base.get('reviewedHashAlternatives',[])}
+    argv = ['--dependency-verification=strict', *REQUIRED_PROPERTIES, *REQUIRED_TOOL_FLAGS, PROBE_TASK]
+    validate_strict_policy(base_xml, expected_sha256=expected_policy_sha256,
+                           arguments=argv, reviewed_hash_alternatives=alternatives)
+    manifest = copy.deepcopy(base)
+    rows = manifest['artifacts']
+    if any(identity(r) == key for r in rows): fail('MAVEN_AMENDMENT_EXISTING_ARTIFACT')
+    root = ET.fromstring(base_xml)
+    components = root.find('{'+NS+'}components')
+    candidates = [c for c in components if (c.get('group'),c.get('name'),c.get('version')) == key[:3]]
+    if len(candidates) != 1: fail('MAVEN_AMENDMENT_EXISTING_COMPONENT_REQUIRED')
+    artifact = ET.SubElement(candidates[0],'{'+NS+'}artifact',{'name':key[3]})
+    ET.SubElement(artifact,'{'+NS+'}sha256',{'value':expected})
+    ET.register_namespace('', NS)
+    ET.indent(root,space='  ')
+    xml = ET.tostring(root,encoding='utf-8',xml_declaration=True)+b'\n'
+    policy_sha = hashlib.sha256(xml).hexdigest()
+    rows.append({**{k:reviewed_artifact[k] for k in ('group','module','version','name')},
+        'hashes':[{'sha256':expected,'bytes':size,'officialUrl':url,'repository':CENTRAL,
+            'evidenceTier':'OFFICIAL_HTTPS_BYTES_CACHE_MATCH_SAME_ORIGIN_SHA1',
+            'evidenceFile':'maven-post-graph-missing-artifact-reviewed-v3.json',
+            'independentSignatureVerified':False,'historicalObservationAvailable':False,
+            'publishedSha1':sha1}], 'currentCacheStatus':'MATCH'})
+    rows.sort(key=identity)
+    manifest['artifactCount'] += 1
+    manifest['checksumCount'] += 1
+    manifest['metrics']['currentCacheMatchArtifacts'] += 1
+    manifest.update(policySha256=policy_sha, status='FINITE_REVIEWED_POST_FAILURE_CANDIDATE',
+        predecessor={'policySha256':expected_policy_sha256,'manifestSha256':expected_manifest_sha256},
+        amendmentEvidence={'sha256':expected_provenance_sha256,'knownMissingArtifactsAdded':1,
+            'historicalJarObservationAvailable':False,'strongPublishedChecksumAvailable':False,
+            'independentPublisherSignatureVerified':False,'futureUnknownArtifactsPossible':True},
+        GradleCalls=0, AAB_READY=False, bootstrapClosureVerified=False, releaseGraphCaptured=False)
+    manifest['strictValidation'] = validate_strict_policy(xml,expected_sha256=policy_sha,
+        arguments=argv,reviewed_hash_alternatives=alternatives)
+    return {'xml_bytes':xml,'manifest':manifest}

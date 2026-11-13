@@ -139,4 +139,118 @@ class MavenPolicyTests(unittest.TestCase):
              patch('subprocess.run',side_effect=AssertionError('NO_PROCESS')):
             self.build()
 
+
+
+
+class MavenPolicyAmendmentTests(unittest.TestCase):
+    def setUp(self):
+        from scripts.launch_recovery02.maven_policy import amend_policy_with_official_jar
+        self.amend=amend_policy_with_official_jar
+        docs,commit,history_sha=fixture()
+        blobs={k:json.dumps(v,sort_keys=True).encode() for k,v in docs.items()}
+        self.base=build_maven_policy(blobs,expected_evidence_sha256={k:hashlib.sha256(v).hexdigest() for k,v in blobs.items()},
+            declared_repositories={u:[{'path':'android/settings.gradle','sha256':'f'*64}] for u in (CENTRAL,PORTAL)},
+            expected_historical_commit=commit,expected_historical_sha256=history_sha)
+        self.payload=b'public synthetic JAR bytes; never executed'
+        self.digest=hashlib.sha256(self.payload).hexdigest()
+        self.artifact={'group':'org.example','module':'d','version':'1.0.0','name':'d-1.0.0.jar',
+                       'sha256':self.digest,'bytes':len(self.payload)}
+        self.url=CENTRAL+'/org/example/d/1.0.0/d-1.0.0.jar'
+        self.proof={**{k:self.artifact[k] for k in ('group','module','version','name')},
+            'status':'OFFICIAL_HTTPS_BYTES_MATCH_NO_STRONG_SIDECAR',
+            'officialUrl':self.url,'actualSha256':self.digest,'actualBytes':len(self.payload),
+            'independentPublisherSignatureVerified':False,'historicalJarObservationAvailable':False,
+            'officialSha1Capture':{'url':self.url+'.sha1','status':'OFFICIAL_HTTPS_OBSERVED',
+                'bytes':40,'sha256':hashlib.sha256(hashlib.sha1(self.payload).hexdigest().encode()).hexdigest()},
+            'requests':[{'url':self.url,'status':'OFFICIAL_HTTPS_OBSERVED','sha256':self.digest,'bytes':len(self.payload)}]}
+
+    def run_amend(self,**changes):
+        manifest=json.dumps(self.base['manifest'],sort_keys=True).encode()
+        proof=json.dumps(self.proof,sort_keys=True).encode()
+        args={'expected_policy_sha256':hashlib.sha256(self.base['xml_bytes']).hexdigest(),
+            'expected_manifest_sha256':hashlib.sha256(manifest).hexdigest(),
+            'provenance_bytes':proof,'expected_provenance_sha256':hashlib.sha256(proof).hexdigest(),
+            'official_jar_bytes':self.payload,'official_sha1_bytes':hashlib.sha1(self.payload).hexdigest().encode(),
+            'current_cache_bytes':self.payload,'reviewed_artifact':self.artifact}
+        args.update(changes)
+        return self.amend(self.base['xml_bytes'],manifest,**args)
+
+    def test_adds_exactly_one_pin_preserves_original_and_strict_unknown_denial(self):
+        original=copy.deepcopy(self.base);result=self.run_amend();m=result['manifest']
+        self.assertEqual(self.base,original)
+        self.assertNotIn(b'ns0:',result['xml_bytes'])
+        self.assertEqual(m['artifactCount'],5);self.assertEqual(m['checksumCount'],6)
+        self.assertEqual(m['metrics']['currentCacheMatchArtifacts'],3)
+        self.assertEqual(m['predecessor']['policySha256'],original['manifest']['policySha256'])
+        self.assertEqual(m['strictValidation']['reviewed_hash_alternative_count'],1)
+        self.assertFalse(m['AAB_READY']);self.assertFalse(m['bootstrapClosureVerified'])
+        self.assertFalse(m['unknownFutureArtifactsAllowed'])
+        self.assertFalse(m['amendmentEvidence']['strongPublishedChecksumAvailable'])
+        new=next(r for r in m['artifacts'] if r['name']=='d-1.0.0.jar')
+        self.assertEqual(new['hashes'][0]['evidenceTier'],'OFFICIAL_HTTPS_BYTES_CACHE_MATCH_SAME_ORIGIN_SHA1')
+        self.assertFalse(new['hashes'][0]['historicalObservationAvailable'])
+        self.assertFalse(new['hashes'][0]['independentSignatureVerified'])
+
+    def test_official_body_mismatch_rejected(self):
+        with self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_ARTIFACT_MISMATCH'):
+            self.run_amend(official_jar_bytes=b'cache alone cannot grant trust')
+
+    def test_cache_mismatch_rejected(self):
+        with self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_ARTIFACT_MISMATCH'):
+            self.run_amend(current_cache_bytes=b'changed cache')
+
+    def test_wrong_official_origin_rejected(self):
+        self.proof['officialUrl']='https://untrusted.invalid/d.jar'
+        with self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_PROVENANCE_INVALID'):self.run_amend()
+
+    def test_no_successful_origin_capture_rejected(self):
+        self.proof['requests'][0]['status']='HTTP_404'
+        with self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_CAPTURE_INVALID'):self.run_amend()
+
+    def test_checksum_mismatch_rejected(self):
+        with self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_SHA1_MISMATCH'):
+            self.run_amend(official_sha1_bytes=b'0'*40)
+
+    def test_base_and_proof_pins_required(self):
+        for key in ('expected_policy_sha256','expected_manifest_sha256','expected_provenance_sha256'):
+            with self.subTest(key=key),self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_PIN_MISMATCH'):
+                self.run_amend(**{key:'0'*64})
+
+    def test_cannot_replace_existing_pin(self):
+        self.base['manifest']['artifacts'].append({**self.artifact,'hashes':[]})
+        with self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_EXISTING_ARTIFACT'):self.run_amend()
+
+    def test_independent_signature_claim_not_inferred(self):
+        self.proof['independentPublisherSignatureVerified']=True
+        with self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_PROVENANCE_INVALID'):self.run_amend()
+
+    def test_exact_filename_no_alias_promotion(self):
+        self.artifact['name']='d-metadata-1.0.0.jar'
+        with self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_IDENTITY_INVALID'):self.run_amend()
+
+    def test_undeclared_repository_rejected(self):
+        del self.base['manifest']['declaredRepositories'][CENTRAL]
+        with self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_BASE_INVALID'):self.run_amend()
+
+    def test_pure_transform_does_not_read_or_execute(self):
+        with patch('builtins.open',side_effect=AssertionError('NO_FILE')), \
+             patch('urllib.request.urlopen',side_effect=AssertionError('NO_NETWORK')), \
+             patch('subprocess.run',side_effect=AssertionError('NO_PROCESS')):
+            self.run_amend()
+
+    def test_missing_official_sha1_capture_rejected(self):
+        del self.proof['officialSha1Capture']
+        with self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_SHA1_CAPTURE_INVALID'):
+            self.run_amend()
+
+    def test_forged_official_sha1_capture_rejected(self):
+        original=copy.deepcopy(self.proof['officialSha1Capture'])
+        for key,value in (('url',self.url+'.sha512'),('status','HTTP_404'),
+                          ('bytes',41),('sha256','0'*64)):
+            with self.subTest(field=key):
+                self.proof['officialSha1Capture']=dict(original,**{key:value})
+                with self.assertRaisesRegex(MavenPolicyError,'MAVEN_AMENDMENT_SHA1_CAPTURE_INVALID'):
+                    self.run_amend()
+
+
 if __name__=='__main__':unittest.main()
