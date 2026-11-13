@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "previousPhaseAControlEvidence": [
+    {
+      "pathAlias": "PREVIOUS_PHASE_A/control/graph-invocation.json",
+      "bytes": 802,
+      "sha256": "c7c87e4cd93f1c2fcfc39cfb09f4ad9aabacd79ef277e1ac50df6f085af221a8"
+    },
+    {
+      "pathAlias": "PREVIOUS_PHASE_A/control/graph-plan.json",
+      "bytes": 8533373,
+      "sha256": "27e1736311b73b905c8b7296ccdf80a249f7d7d02ad9d67b5a2271da611c1968"
+    },
+    {
+      "pathAlias": "PREVIOUS_PHASE_A/output/graph-launch-receipt.json",
+      "bytes": 1679,
+      "sha256": "265f168770d81c8cd6d93eb2663960010d8977ba697af2ed7c2f237d5c69d7ce"
+    },
+    {
+      "pathAlias": "PREVIOUS_PHASE_A/source/android/gradle/verification-metadata.xml",
+      "bytes": 165824,
+      "sha256": "5405f3e13b24811a1e38844e16f1d44fdb8f84c373145eab89c57116c60a8434"
+    },
+    {
+      "pathAlias": "PREVIOUS_PHASE_A/control/run-graph.ps1",
+      "bytes": 14596,
+      "sha256": "55ce86e0191c5c2714bc5d6d27ef9148d4c6df6413167548db228dba27334fe5"
+    }
+  ],
+  "previousExecutedPolicySha256": "5405f3e13b24811a1e38844e16f1d44fdb8f84c373145eab89c57116c60a8434",
+  "previousOriginalPlanSha256": "27e1736311b73b905c8b7296ccdf80a249f7d7d02ad9d67b5a2271da611c1968",
+  "previousPhaseAControlsMatch": true,
+  "newStagedInputsVerifiedByPinnedManifest": 39031,
+  "previousSourceInputHashVerifiedBeforeCopy": true,
+  "previousCacheOrOutputsCopied": false,
+  "protectedSecretsRead": 0,
+  "originalKeysOrConfigsModified": 0,
+  "GradleNewCalls": 0,
+  "AabBuildSignCalls": 0
+}

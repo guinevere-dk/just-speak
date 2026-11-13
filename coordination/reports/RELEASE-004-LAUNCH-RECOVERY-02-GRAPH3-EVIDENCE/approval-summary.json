@@ -1,0 +1,18 @@
+{
+  "runnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "cumulativeTimeoutMs": 3600000,
+  "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "maximumInvocations": 3,
+  "approvalId": "RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-20261113",
+  "hostRxLimitBytes": 8589934592,
+  "rootLimitBytes": 10737418240,
+  "perInvocationTimeoutMs": 1800000,
+  "schemaVersion": 1,
+  "minFreeBytes": 8589934592,
+  "approvalSha256": "0b6571187addcabcb3ff3afe540a755716d9c81d993deedb5906a29180909505",
+  "instructionSha": "0f56306ff8005b26a4795b2928c38d2b6ca0f6f7",
+  "baselinePersistedUtc": "2026-11-13T12:34:27.4508934Z",
+  "physicalAdapterCount": 2,
+  "initialFreeBytes": 16490070016,
+  "privateAdapterIdsPublished": false
+}

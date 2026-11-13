@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-02",
+  "phase": "ADDITIONAL_GRAPH3_REWORK",
+  "status": "REVIEW_PREEXECUTION_BLOCKED",
+  "selfExcluded": true,
+  "fileCountExcludingSelf": 22,
+  "totalBytesExcludingSelf": 850255,
+  "files": [
+    {
+      "path": "all-mutable-empty-check.json",
+      "bytes": 355,
+      "sha256": "2a259fd32e6d90ed50dd8637ec4d76a3461b780fcbe13400c65016aaa9838ec5"
+    },
+    {
+      "path": "approval-summary.json",
+      "bytes": 730,
+      "sha256": "b8393070d9b97d7b570f3437495a1220fa8c5a8edeaff42d3e60f2523fee34ea"
+    },
+    {
+      "path": "bootstrap-verification-metadata-graph3.xml",
+      "bytes": 166507,
+      "sha256": "68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036"
+    },
+    {
+      "path": "execution-request.json",
+      "bytes": 2236,
+      "sha256": "691253225afea5a76b698480ccc20b7d3f51274fc19e8eb21ff1587828d5e98e"
+    },
+    {
+      "path": "final-network-summary.json",
+      "bytes": 310,
+      "sha256": "96a9b8840b656b03228b7106cb86a81bbffc005946859b295951c92e36f82e07"
+    },
+    {
+      "path": "future-cumulative-budget-guard.json",
+      "bytes": 839,
+      "sha256": "9a95b405aa444b31d492fef71eb26d64484b6cc8b13c8c99270274b2e428fc9f"
+    },
+    {
+      "path": "future-early-space-guard.json",
+      "bytes": 640,
+      "sha256": "083b2c149ee76fef96ffcdadef457b117212b1733736c0a0dca1a99873c9ca43"
+    },
+    {
+      "path": "input-validation-summary.json",
+      "bytes": 2244,
+      "sha256": "6aa4d16131c967002b8570494e69f8f2f8220d51eccf0307d76fb0d292870882"
+    },
+    {
+      "path": "maven-bootstrap-trust-manifest-graph3.json",
+      "bytes": 655880,
+      "sha256": "857b771cd977a8e48ef84d9891deaf3b9d07ecb912a0df363fb809ae19ae5fd6"
+    },
+    {
+      "path": "maven-preflight-three-jars-policy-result.json",
+      "bytes": 1090,
+      "sha256": "dccef8f58c4a65c38c61b5d1005616fb36cfd923c0032f114f3bc7941cf714f7"
+    },
+    {
+      "path": "maven-preflight-three-jars-provenance.json",
+      "bytes": 10409,
+      "sha256": "38ffad8ef1a6801c812595533bbb6b8c733db9c62a2eefe948fec348712e7af3"
+    },
+    {
+      "path": "maven-preflight-three-jars-validation.json",
+      "bytes": 1155,
+      "sha256": "9c942b7e0a90c329bd18add4f01aafd1d0da521eb1b32355ee91b0c6c1f597ca"
+    },
+    {
+      "path": "new-tools-compression.json",
+      "bytes": 382,
+      "sha256": "cc748252c1e0e28ff9b4aed2f479427747add683ec7e045091608fa1e572eaf4"
+    },
+    {
+      "path": "plan-a1-receipt.json",
+      "bytes": 517,
+      "sha256": "cfd19f8018244b650460228a1a50bfc10912f424097d2acfb8462ad08221d2e4"
+    },
+    {
+      "path": "post-stop-inventory.json",
+      "bytes": 691,
+      "sha256": "754ae7231ac8b4047a1ab1ec0f6d2eeebd98217604ba107ab3251f416eecea8c"
+    },
+    {
+      "path": "preflight-space-stop.json",
+      "bytes": 335,
+      "sha256": "f0db08d24cf4304b13b6dd020dada24f48c72298b0c273ac0ef734c21cd55951"
+    },
+    {
+      "path": "preparation-debit-explanation.json",
+      "bytes": 521,
+      "sha256": "b2971eb7e0e13b79ed9d4d452192f1e989ed8ca3df76c9aca3217e6bac0f70ad"
+    },
+    {
+      "path": "preparation-debit-proposal.json",
+      "bytes": 118,
+      "sha256": "0653b8f202f2d28dee98b9afee5005234bad62930faa5de3744938ff3cb1eab4"
+    },
+    {
+      "path": "preparation-storage-summary.json",
+      "bytes": 686,
+      "sha256": "973a79d10d74a8cb4ec99f1c568dddde3d487fe46878ed04e40f88c6bd27e525"
+    },
+    {
+      "path": "preservation-summary.json",
+      "bytes": 1549,
+      "sha256": "42efce42fa4c571279cf72eb9994518098fa4aec77165ec04da17f2921c0ee9a"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1558,
+      "sha256": "f9cafb0d14e18eeefc5ab161e6b10a60ebcba917143006df82a7e664b6b6d915"
+    },
+    {
+      "path": "related-tests.json",
+      "bytes": 1503,
+      "sha256": "b6d5adf2065de33f4a539b65a0f855cd68e3d668ef74eb3d07472b291dee0451"
+    }
+  ],
+  "additionalGradleCalls": 0,
+  "additionalGradleMaximum": 3,
+  "previousApprovalCalls": 1,
+  "AabBuildSignCalls": 0,
+  "AAB_READY": false
+}

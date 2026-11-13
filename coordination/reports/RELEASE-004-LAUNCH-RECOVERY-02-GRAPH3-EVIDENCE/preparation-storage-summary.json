@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "approvalBaselineUtc": "2026-11-13T12:34:27.4508934Z",
+  "safeStopUtc": "2026-11-13T13:03:11.2368976Z",
+  "preparationAndPreflightWindowMs": 1723786,
+  "actualGradleSupervisionMs": 0,
+  "actualGradleStarts": 0,
+  "wrapperPreflightProcessWasStarted": true,
+  "wrapperStartUtcNotPersisted": true,
+  "taskLocalEvidenceBytesAtMeasurement": 18452775,
+  "newBatchLogicalBytes": 3869488547,
+  "deletions": 0,
+  "existingWorkspaceOrCachesCleaned": false,
+  "newRootDisposition": "PRESERVED_FAILED_OR_UNFINISHED_EVIDENCE",
+  "potentialCleanupRequiresSeparateOwnerReview": true,
+  "observedSpaceLossCause": "UNKNOWN_NOT_ATTRIBUTED_TO_NEW_ROOT_GROWTH"
+}

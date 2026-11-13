@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "fileCounts": {
+    "gradle-home": 0,
+    "project-cache": 0,
+    "temp": 0,
+    "home": 0,
+    "android-home": 0,
+    "appdata": 0,
+    "localappdata": 0,
+    "npm-cache": 0,
+    "metro-cache": 0,
+    "output": 0,
+    "logs": 0
+  },
+  "totalFiles": 0,
+  "invocationMarkerPresent": false,
+  "GradleCalls": 0
+}

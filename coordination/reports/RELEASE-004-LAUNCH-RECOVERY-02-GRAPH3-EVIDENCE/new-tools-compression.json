@@ -1,0 +1,13 @@
+{
+  "operation": "NTFS_COMPRESSION_NEW_PUBLIC_TOOL_COPIES_ONLY",
+  "exitCode": 0,
+  "filesInValidatedTree": 23740,
+  "freeBytesBefore": 9212977152,
+  "freeBytesAfter": 10243031040,
+  "elapsedSeconds": 244.443,
+  "logicalQuotaUnchanged": true,
+  "existingOriginalsModified": false,
+  "deletions": 0,
+  "GradleCalls": 0,
+  "hashRevalidationRequiredBeforeExecution": true
+}

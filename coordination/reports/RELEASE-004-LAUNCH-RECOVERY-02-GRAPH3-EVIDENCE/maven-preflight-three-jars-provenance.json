@@ -1,0 +1,199 @@
+{
+  "AAB_READY": false,
+  "GradleCalls": 0,
+  "actualSelectionObserved": false,
+  "elapsedSeconds": 1.775,
+  "independentPublisherSignatureVerified": false,
+  "klibRecheck": {
+    "bytes": 101446,
+    "priorProofSha256": "8d58308c49a22839666bdf65501434d202ac1db0dd2e34783a78acd3cca46b74",
+    "redownloads": 0,
+    "sha1": "0bb2c7b2d5fda851d4b4077f30e4bc1596788de9",
+    "sha256": "f2d5e684715b920b6084968e6c33c8bb05b0b6b97919800e2f221d9418240c7d"
+  },
+  "maximumResponseBodyBytes": 67108864,
+  "maximumWallSeconds": 180,
+  "phase": "GRAPH3_PUBLIC_PREFLIGHT_3_EXACT_JARS",
+  "records": [
+    {
+      "actualBytes": 54292,
+      "actualSelectionObserved": false,
+      "actualSha256": "6e94896e321603e3bfe89fef02478e44d1d64a3d25d49d0694892ffc01c60acf",
+      "capture": {
+        "bytes": 54292,
+        "finalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-impl/2.1.20/kotlin-build-tools-impl-2.1.20.jar",
+        "originalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-impl/2.1.20/kotlin-build-tools-impl-2.1.20.jar",
+        "rawFile": "kotlin-build-tools-impl-2.1.20.jar",
+        "redirects": [],
+        "sha256": "6e94896e321603e3bfe89fef02478e44d1d64a3d25d49d0694892ffc01c60acf",
+        "status": "OFFICIAL_HTTPS_OBSERVED"
+      },
+      "group": "org.jetbrains.kotlin",
+      "independentPublisherSignatureVerified": false,
+      "module": "kotlin-build-tools-impl",
+      "name": "kotlin-build-tools-impl-2.1.20.jar",
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-impl/2.1.20/kotlin-build-tools-impl-2.1.20.jar",
+      "publishedSha1": "0d9d48ea4480c0777e2d68cb7d7e5f7398ee885b",
+      "publishedSha256": null,
+      "repository": "https://repo.maven.apache.org/maven2",
+      "sameOriginChecksumNotIndependentSignature": true,
+      "sha1Capture": {
+        "bytes": 40,
+        "finalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-impl/2.1.20/kotlin-build-tools-impl-2.1.20.jar.sha1",
+        "originalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-impl/2.1.20/kotlin-build-tools-impl-2.1.20.jar.sha1",
+        "rawFile": "kotlin-build-tools-impl-2.1.20.jar.sha1",
+        "redirects": [],
+        "sha256": "751b4ddb86041c5361ff0c9f7eccb2a47682cd8ace5321137c07c21f1adc50d4",
+        "status": "OFFICIAL_HTTPS_OBSERVED"
+      },
+      "sha256Capture": {
+        "finalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-impl/2.1.20/kotlin-build-tools-impl-2.1.20.jar.sha256",
+        "originalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-impl/2.1.20/kotlin-build-tools-impl-2.1.20.jar.sha256",
+        "redirects": [],
+        "status": "HTTP_404"
+      },
+      "status": "OFFICIAL_HTTPS_BYTES_SAME_ORIGIN_SHA1_MATCH",
+      "version": "2.1.20"
+    },
+    {
+      "actualBytes": 229523,
+      "actualSelectionObserved": false,
+      "actualSha256": "f665d70b1a0837ff3a0ef7bec4fc5d9fed67ea75e4697de158eb51f1ea501c3f",
+      "capture": {
+        "bytes": 229523,
+        "finalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.1.20/kotlin-scripting-compiler-impl-embeddable-2.1.20.jar",
+        "originalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.1.20/kotlin-scripting-compiler-impl-embeddable-2.1.20.jar",
+        "rawFile": "kotlin-scripting-compiler-impl-embeddable-2.1.20.jar",
+        "redirects": [],
+        "sha256": "f665d70b1a0837ff3a0ef7bec4fc5d9fed67ea75e4697de158eb51f1ea501c3f",
+        "status": "OFFICIAL_HTTPS_OBSERVED"
+      },
+      "group": "org.jetbrains.kotlin",
+      "independentPublisherSignatureVerified": false,
+      "module": "kotlin-scripting-compiler-impl-embeddable",
+      "name": "kotlin-scripting-compiler-impl-embeddable-2.1.20.jar",
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.1.20/kotlin-scripting-compiler-impl-embeddable-2.1.20.jar",
+      "publishedSha1": "026fd748997fdde79281d4cd4e5dff73a9276067",
+      "publishedSha256": null,
+      "repository": "https://repo.maven.apache.org/maven2",
+      "sameOriginChecksumNotIndependentSignature": true,
+      "sha1Capture": {
+        "bytes": 40,
+        "finalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.1.20/kotlin-scripting-compiler-impl-embeddable-2.1.20.jar.sha1",
+        "originalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.1.20/kotlin-scripting-compiler-impl-embeddable-2.1.20.jar.sha1",
+        "rawFile": "kotlin-scripting-compiler-impl-embeddable-2.1.20.jar.sha1",
+        "redirects": [],
+        "sha256": "6cf99ce72b461efed1eb3853b6733567958a4f7ba07d68e9b888f60853c3ce4d",
+        "status": "OFFICIAL_HTTPS_OBSERVED"
+      },
+      "sha256Capture": {
+        "finalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.1.20/kotlin-scripting-compiler-impl-embeddable-2.1.20.jar.sha256",
+        "originalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.1.20/kotlin-scripting-compiler-impl-embeddable-2.1.20.jar.sha256",
+        "redirects": [],
+        "status": "HTTP_404"
+      },
+      "status": "OFFICIAL_HTTPS_BYTES_SAME_ORIGIN_SHA1_MATCH",
+      "version": "2.1.20"
+    },
+    {
+      "actualBytes": 66836,
+      "actualSelectionObserved": false,
+      "actualSha256": "a6a68f03e8d9f8944688c36c6d16c253e81a625930af1d0eb5e592bd2b2da9e8",
+      "capture": {
+        "bytes": 66836,
+        "finalUrl": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.12.0/zipflinger-8.12.0.jar",
+        "originalUrl": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.12.0/zipflinger-8.12.0.jar",
+        "rawFile": "zipflinger-8.12.0.jar",
+        "redirects": [],
+        "sha256": "a6a68f03e8d9f8944688c36c6d16c253e81a625930af1d0eb5e592bd2b2da9e8",
+        "status": "OFFICIAL_HTTPS_OBSERVED"
+      },
+      "group": "com.android",
+      "independentPublisherSignatureVerified": false,
+      "module": "zipflinger",
+      "name": "zipflinger-8.12.0.jar",
+      "officialUrl": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.12.0/zipflinger-8.12.0.jar",
+      "publishedSha1": "003a3b1786c331db72b9610eb1f68f0ec1ec9a1f",
+      "publishedSha256": "a6a68f03e8d9f8944688c36c6d16c253e81a625930af1d0eb5e592bd2b2da9e8",
+      "repository": "https://dl.google.com/dl/android/maven2",
+      "sameOriginChecksumNotIndependentSignature": true,
+      "sha1Capture": {
+        "bytes": 40,
+        "finalUrl": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.12.0/zipflinger-8.12.0.jar.sha1",
+        "originalUrl": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.12.0/zipflinger-8.12.0.jar.sha1",
+        "rawFile": "zipflinger-8.12.0.jar.sha1",
+        "redirects": [],
+        "sha256": "116cab18f55d80a9055bb899a5c7f2b392fb989026136f1d84a402187bf9f41e",
+        "status": "OFFICIAL_HTTPS_OBSERVED"
+      },
+      "sha256Capture": {
+        "bytes": 64,
+        "finalUrl": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.12.0/zipflinger-8.12.0.jar.sha256",
+        "originalUrl": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.12.0/zipflinger-8.12.0.jar.sha256",
+        "rawFile": "zipflinger-8.12.0.jar.sha256",
+        "redirects": [],
+        "sha256": "64861ae84cfb20f9fd3f633683fb5f05e976fba7ccc6f6abb15eba184ce2ddd6",
+        "status": "OFFICIAL_HTTPS_OBSERVED"
+      },
+      "status": "OFFICIAL_HTTPS_BYTES_PUBLISHED_SHA256_MATCH",
+      "version": "8.12.0"
+    }
+  ],
+  "requestCount": 9,
+  "requests": [
+    {
+      "bytes": 54292,
+      "sha256": "6e94896e321603e3bfe89fef02478e44d1d64a3d25d49d0694892ffc01c60acf",
+      "status": 200,
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-impl/2.1.20/kotlin-build-tools-impl-2.1.20.jar"
+    },
+    {
+      "status": 404,
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-impl/2.1.20/kotlin-build-tools-impl-2.1.20.jar.sha256"
+    },
+    {
+      "bytes": 40,
+      "sha256": "751b4ddb86041c5361ff0c9f7eccb2a47682cd8ace5321137c07c21f1adc50d4",
+      "status": 200,
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-impl/2.1.20/kotlin-build-tools-impl-2.1.20.jar.sha1"
+    },
+    {
+      "bytes": 229523,
+      "sha256": "f665d70b1a0837ff3a0ef7bec4fc5d9fed67ea75e4697de158eb51f1ea501c3f",
+      "status": 200,
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.1.20/kotlin-scripting-compiler-impl-embeddable-2.1.20.jar"
+    },
+    {
+      "status": 404,
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.1.20/kotlin-scripting-compiler-impl-embeddable-2.1.20.jar.sha256"
+    },
+    {
+      "bytes": 40,
+      "sha256": "6cf99ce72b461efed1eb3853b6733567958a4f7ba07d68e9b888f60853c3ce4d",
+      "status": 200,
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.1.20/kotlin-scripting-compiler-impl-embeddable-2.1.20.jar.sha1"
+    },
+    {
+      "bytes": 66836,
+      "sha256": "a6a68f03e8d9f8944688c36c6d16c253e81a625930af1d0eb5e592bd2b2da9e8",
+      "status": 200,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.12.0/zipflinger-8.12.0.jar"
+    },
+    {
+      "bytes": 64,
+      "sha256": "64861ae84cfb20f9fd3f633683fb5f05e976fba7ccc6f6abb15eba184ce2ddd6",
+      "status": 200,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.12.0/zipflinger-8.12.0.jar.sha256"
+    },
+    {
+      "bytes": 40,
+      "sha256": "116cab18f55d80a9055bb899a5c7f2b392fb989026136f1d84a402187bf9f41e",
+      "status": 200,
+      "url": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/8.12.0/zipflinger-8.12.0.jar.sha1"
+    }
+  ],
+  "responseBodyBytes": 350835,
+  "retryCount": 0,
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-02"
+}

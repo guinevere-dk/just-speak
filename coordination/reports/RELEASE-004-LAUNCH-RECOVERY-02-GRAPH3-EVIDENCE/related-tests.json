@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-02",
+  "phase": "GRAPH3",
+  "suites": [
+    {
+      "name": "launch_recovery02",
+      "tests": 189,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.39,
+      "performedBy": "batch_launcher delegated agent final preparation-debit rerun"
+    },
+    {
+      "name": "public_closure",
+      "tests": 71,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.087,
+      "performedBy": "batch_launcher delegated agent final preparation-debit rerun"
+    },
+    {
+      "name": "aab88_candidate",
+      "tests": 27,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.505,
+      "performedBy": "batch_launcher delegated agent final preparation-debit rerun"
+    },
+    {
+      "name": "hosted_graph",
+      "tests": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.278,
+      "performedBy": "batch_launcher delegated agent final preparation-debit rerun"
+    },
+    {
+      "name": "hosted_graph02",
+      "tests": 125,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.566,
+      "performedBy": "batch_launcher delegated agent final preparation-debit rerun"
+    }
+  ],
+  "total": 422,
+  "failures": 0,
+  "skipped": 0,
+  "additionalPolicyValidationCases": 5,
+  "GradleCallsInTests": 0,
+  "priorRevisionTests": 415,
+  "additionalEarlySpaceGuardRegressions": 3,
+  "priorRevisionsTests": [
+    415,
+    418
+  ],
+  "preparationDebitNewRegressions": 4
+}

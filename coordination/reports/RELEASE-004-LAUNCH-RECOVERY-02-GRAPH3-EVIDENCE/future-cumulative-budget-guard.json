@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "implementationSha": "5b969494a6f5c7fce06f9fa9d01d776322dbd954",
+  "canonicalLauncherSha256": "ffc42c3ca6225b5759b5614c43c5d8abdb44f7bd356a84a499419ffc64cad37a",
+  "status": "SYNTHETIC_TESTED_FUTURE_CANDIDATE_NOT_EXECUTED",
+  "newMandatoryManifestField": "batch.preparationDebitSha256",
+  "debitFields": [
+    "approvalSha256",
+    "preparationElapsedMs"
+  ],
+  "budgetFormula": "cumulative preparation outside receipt-counted PS intervals + previous complete PS supervision + current PS preflight/execution/finalization",
+  "missingNegativeRollbackExhaustedDebitRejected": true,
+  "childTimeoutSubtractsCurrentPreflightAndCleanupReserve": true,
+  "stagedA1PlanAndRunnerUnchanged": true,
+  "stagedPlanNotCompatibleUntilRebound": true,
+  "GradleCalls": 0,
+  "tests": 422,
+  "AAB_READY": false
+}

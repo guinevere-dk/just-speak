@@ -1,0 +1,12 @@
+{
+  "status": "PLAN_WRITTEN_ONLY",
+  "planSha256": "9502034ba40e403fbde1125ffd3328a122eb16986e0926ed2db3b3d0371fa02e",
+  "gradleInvoked": false,
+  "attempt": 1,
+  "inputFiles": 39031,
+  "inputBytes": 3860891668,
+  "manifestSha256": "81156fc58f47107e2f19c0e0fd3e74837d65ddac295416d4194d2cf688a337a7",
+  "policySha256": "68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036",
+  "launcherSha256": "8c8b315829e0b5db84e2b1e55fa12bcf5a395f760d537f19e4f78c00fa8c31df",
+  "maximumBatchInvocations": 3
+}

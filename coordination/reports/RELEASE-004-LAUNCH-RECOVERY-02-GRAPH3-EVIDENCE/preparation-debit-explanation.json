@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "status": "PROPOSED_DEBIT_NOT_BOUND_TO_STAGED_PLAN",
+  "approvalStartUtc": "2026-11-13T12:34:27.4508934Z",
+  "accountedThroughUtc": "2026-11-13T13:08:19.3795083Z",
+  "preparationDebitMs": 2031929,
+  "maximumRemainingMsBeforeAnyNewPreparationOrExecution": 1568071,
+  "observedGradleCalls": 0,
+  "remainingInvocationCount": 3,
+  "freshSixtyMinutesGranted": false,
+  "proposalSha256": "0653b8f202f2d28dee98b9afee5005234bad62930faa5de3744938ff3cb1eab4",
+  "stagedPlanModified": false
+}

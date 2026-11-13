@@ -1,5 +1,76 @@
 **출시상태: NO-GO / 11월 11일 납기 초과**
 
+# RELEASE-004-LAUNCH-RECOVERY-02 — 추가 3회 승인 REWORK 결과 (2026-11-13 22시 KST)
+
+**REVIEW / PARTIAL_IMPLEMENTATION / PREEXECUTION_BLOCKED.** 누적 3회 실행기와 공개 입력 준비를 완료했으나, 시작 직전 검사 중 C: 여유가 승인 최소 **8GiB 아래로 감소**해 이 작업의 사전검사 프로세스만 중단했다. **추가 Gradle 0/3, 이전 Phase A 1/1, AAB 빌드·서명0/1**이다. 실제 release graph는 여전히 없다. 조건이 깨진 뒤 재시도·삭제·검증 완화를 하지 않았다.
+
+- clean 확인 및 workspace 검사 후 `ffbd5aab7783b627b50cecc735b05f37cc1571c6`에서 최신 지시 `0f56306ff8005b26a4795b2928c38d2b6ca0f6f7`로 ff-only 동기화. 실행 절차 직전 원격 일치 재확인.
+- **구현 `c089355dd1b0bb353b19b8ee3f53d037a84b1741`**: 새 승인 ID·3회 순서·누적 한도·공유 공개 도구와 회차별 fresh source/cache·회귀시험.
+- **후속 구현 `ba111b374094bf7c5bbe16815ba54968d1ef056a`**: 긴 해시 검사 전/128파일마다/검사 후 여유 공간 조기 거부. 실제 준비 사본의 이전 실행기·plan은 덮어쓰지 않았다.
+- **누적 시간 보완 `5b969494a6f5c7fce06f9fa9d01d776322dbd954`**: 준비시간 증거 SHA를 필수 결속하고, 준비시간+이전 전체 PS 감독+현재 사전검사/종료까지 같은60분에서 차감. 준비시간은 영수증으로 이미 계수한 PS 구간을 제외하며, 영수증 없이 중단된 사전검사와 시도 사이 준비는 포함한다. 누락/음수/되감기/예산 소진을 거부한다. 새 후보는 실제 진단 미실행.
+- 작업 권장 Astra Ultra를 읽고 독립 실행 경계 검토 에이전트에 `gpt-6-astra / ultra`를 지정했다. 메인 런타임의 모델/추론 설정은 독립 확인하지 못했다.
+- [증거 색인](RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/review-evidence-index.json) · [실행 전 중단](RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/preflight-space-stop.json) · [최종 입력/출력 상태](RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/post-stop-inventory.json).
+
+## 이번에 구현·검증한 진전
+
+| 항목 | 결과와 한계 |
+| --- | --- |
+| 알려진 Kotlin 누락 | 기존 `kotlin-util-klib-metadata:2.1.20` JAR·SHA1·증거를 재대조, 재다운로드0. 이전805 실행 정책은 보존 |
+| 추가 공개 JAR 3개 | 검증된 POM을 근거로 `kotlin-build-tools-impl:2.1.20`, `kotlin-scripting-compiler-impl-embeddable:2.1.20`, `com.android:zipflinger:8.12.0`만 공식 배포처에서 대조. BOM JAR을 요구하지 않음. 아직 실제 선택 결과 아님 |
+| strict 정책 | 806후보→**317 component /809 artifact /811 checksum**, 기존 pin 변경0·XML +9/−0, 같은 POM 복수해시 예외2개. Kotlin 두 JAR은 공식 HTTPS+same-origin SHA1, Zipflinger는 공식 SHA256/SHA1. 독립 PGP 서명 검증 없음 |
+| 물리 입력 | 이전 고정 manifest의 공개 바이트만 원본 해시 대조 후 새 물리 복사. 도구23,733파일은 한 벌, a1 source/npm/control15,288파일. 추가 공식 파일7개와 새 정책/control을 포함해 **39,031파일 /3,860,891,668bytes** 전체 검증. 기존 compiled cache/하드링크/정션 재사용0 |
+| 누적 감독 | 고정 baseline, per-adapter 감소/변경 감지, 순차1→2→3·CreateNew 표식·이전 종료 영수증/plan 해시 결속. 미완료/잔류 자손/관측 실패/abort 뒤 다음 호출 차단. 개별30분·합산60분, 종료 여유60초, 수신/저장/여유128MiB 조기 중단 여유 |
+| 시작 전 공간 검사 | 실제 공간 하락을 근거로 해시 루프 시작 전·128파일마다·종료 후 검사 추가. batch 기준8GiB+128MiB. 합성 회귀 통과, 실제 Gradle에 적용해 실행한 것은 아님 |
+
+공식 취득 **9요청 /350,835 응답 본문bytes /재요청0**. `.sha256` 404인 Kotlin 파일을 강한 공식 SHA256 검증으로 표시하지 않았다. [출처](RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/maven-preflight-three-jars-provenance.json) · [정책](RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/bootstrap-verification-metadata-graph3.xml).
+
+정책 SHA `68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036`, 전체 manifest SHA `81156fc58f47107e2f19c0e0fd3e74837d65ddac295416d4194d2cf688a337a7`, 미실행 plan SHA `9502034ba40e403fbde1125ffd3328a122eb16986e0926ed2db3b3d0371fa02e`. [입력 검증](RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/input-validation-summary.json).
+
+## 실제 실행 횟수와 중단 원인
+
+준비된 a1의 `run-graph.ps1`을 위 plan SHA로 호출했으나, 아직 파일별 시작 전 검사를 수행하던 중 호스트 여유가 감소했다. **2026-11-13T13:03:11Z** 중단 영수증의 여유는 **7,558,717,440bytes**로 최소8,589,934,592bytes보다 작았다. 정확한 plan SHA와 실행 경로로 식별한 이 작업의 PowerShell 프로세스1개만 종료했다. wrapper 세션 exit−1은 이 중단이며 **Gradle exit 코드가 아니다**.
+
+시작 표식 없음, `gradle-home/project-cache/temp/output/logs/home` 각각 파일0, graph0을 확인했다. Java/Gradle start0이므로 새 승인 **0/3 미사용**이다. 요청 task는 계속 `:app:veroryPublicClosureProbe` 하나뿐이며 실제 실행되지 않았다. component/edge/variant/unresolved 수량 UNKNOWN, graph 검사기 NOT_RUN, native/CMake 실행 미검증, AAB_READY=false.
+
+| 자원/보존 | 실측 |
+| --- | --- |
+| 새 진단 root | 39,033파일 / **3,869,488,547bytes**(입력+승인+plan); 10GiB 아래 |
+| 별도 metadata | 로컬 task metadata 18,452,775bytes 별도 보존. [준비/저장 집계](RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/preparation-storage-summary.json). 강제 디스크 quota 또는 OS 격리 아님 |
+| 압축 | 새 공개 tool 사본만 일반 NTFS 압축, 논리3,555,118,157bytes→압축 저장2,192,553,998bytes(Windows compact 집계). `/EXE`, CompactOS, ACL·원본 변경 없음 |
+| 볼륨 변화 | 압축 직전9,212,977,152→직후10,243,031,040bytes 여유. 이후7.56GB로 하락. root 논리량 증가만으로 설명되지 않는 호스트 변화이며 원인은 특정하지 않음. 삭제량으로 계산하지 않음 |
+| 마지막 관측 | 13:08:19Z 호스트 수신 누적 **94,770,474bytes**, 여유7,524,884,480bytes. 전체 호스트·준비·다른 활동 포함, 진단 전용 통신량 아님 |
+| 실행/비용 | 새 Gradle0/3·실행 감독시간0, 실제 앱 빌드/서명0/1, 신규 유료자원·유료AI·실결제0. 승인 baseline부터 안전 중단까지 준비·검사 경과28분43.786초는 별도 보존 |
+| 보호 | frozen 앱88/runner/server ref 유지, 이전 실패 root/정책/plan 보존, P12·비밀번호·DPAPI·Firebase·DB·녹음 읽기/변경0, 기존 cache 수정·삭제0 |
+
+새 압축 사본의 모든 실행 입력 SHA 검사는 통과했지만, 이는 **live 여유 공간 관문을 대체하지 않는다**. 공유 Windows의 잔여 파일/네트워크 접근 위험과 관측 한계는 기존 승인 그대로다. 제한을 만족한다고 가정해 Gradle을 호출하지 않았다.
+
+## 시험·출시 관문·다음 한 단계
+
+최종 **422개 PASS /실패0 /제외0**: launch_recovery02 189 + public_closure71 + aab88_candidate27 + hosted_graph10 + hosted_graph02 125. 별도 정책 검증5건 통과. workspace check(1.1.9/88·release82 계보)와 diff 검사 통과. [시험](RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/related-tests.json) · [조기 공간 guard](RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/future-early-space-guard.json).
+
+| 관문 | 이전→현재 | 남은 조건 |
+| --- | --- | --- |
+| L1 | BLOCKED→BLOCKED | 새 실제 graph0. 즉시 차단은 C: 공간 미달; 전체 release graph/closure와 정식 서명 AAB 부재 |
+| L2 | BLOCKED→BLOCKED | 동일 출시 후보 핵심 실사용 E2E 미검증 |
+| L3 | BLOCKED→BLOCKED | 무료3/총33 권리·Play 거래/환불·RTDN 실증 미완료 |
+| L4 | BLOCKED→BLOCKED | 비용 통제의 실제 운영 연결/중단·복구 미증명 |
+| L5 | BLOCKED→BLOCKED | 실제 배포 구성·독립 백업/복원·운영 책임 검증 미완료 |
+| L6 | UNKNOWN→UNKNOWN | 현 Play 정책/계정/트랙 상태 미확인. 이번에는 Console/운영 재조회하지 않음 |
+
+**관문 해제0/6, 최우선 P0는 L1의 실제 release graph/서명 Internal 앱88 후보 부재**다. 즉시 실행을 막는 한 가지 조건은 **C: 여유 공간 부족**이다.
+
+호출 횟수와 시간 잔액은 다르다. 실제 Gradle 감독시간은0이지만, 최초 baseline부터 마지막 자원 확인까지 **33분51.929초를 보수적으로 차감**하는 [준비시간 증거](RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/preparation-debit-explanation.json)를 남겼다. 추가 준비·실행 전 시점의 잔여는 **최대26분08.071초**이며 이후 작업 시간도 차감해야 한다. 새60분을 부여하거나 baseline을 재설정하지 않는다. 미실행 plan은 이 후속 시간 차감에 아직 결속되지 않았으므로 그대로 호출하지 않는다.
+
+최우선 사용자 조치는 **보호 자료를 보존한 상태에서 C: 여유를 안정적으로 확보하는 것**이다. 실행기의 최소는8GiB+128MiB이며, 다운로드·cache 증가와 다른 호스트 활동을 고려해 **12GiB 이상 확보를 권장**한다(성공 보장이 아닌 준비 여유 권고). 삭제 대상을 임의로 정하지 않았고 자동 정리를 실행하지 않았다. 공간 확보 후 같은 작업에서 미실행 plan/실행기 증거를 보존하고 준비시간 차감·최신 guard에 다시 결속한 뒤 전체 입력/호스트 한도를 재검증하면 기존 **남은3회 호출과 남은 누적 시간·수신·저장 예산** 안에서 진행할 수 있다. 추가 graph 횟수 승인은 현재 필요하지 않다.
+
+실제 graph와 의존성 완전성 확인 뒤에도 AAB·서명·Play/실기기·AI·운영 관문은 별도다. 내부 테스트/공개 날짜를 확정할 근거가 없다. 동일 TASK REVIEW로 제출하며 다음 TASK를 발행·시작하지 않는다. TASK-026/028·Track B HOLD 유지.
+
+---
+
+## 보존된 이전 2026-11-13 첫 REWORK 보고 (아래 1/1은 과거 Phase A)
+
+**출시상태: NO-GO / 11월 11일 납기 초과**
+
 # RELEASE-004-LAUNCH-RECOVERY-02 — 자율 REWORK 결과 (2026-11-13 KST)
 
 **REVIEW / PARTIAL / SELECTION_UNVERIFIED.** 공개 실행 입력과 실제 graph 전용 실행기를 구현·검증하고, 승인된 Gradle 프로세스 **1/1**을 실행했다. Gradle9.3.1/Java 시작에는 성공했지만, RN 설정 플러그인의 classpath에서 **미등록 JAR 체크섬 1개**를 strict 검증이 차단했다. 변조나 해시 불일치로 판정한 사건이 아니다. probe task 진입0, 실제 release graph 없음, AAB 빌드·서명 **0/1**. 실패 후 Gradle 재실행0. 기존 승인 1회는 소진됐으므로 추가 실행 없이 제출한다.

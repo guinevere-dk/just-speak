@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "implementationSha": "ba111b374094bf7c5bbe16815ba54968d1ef056a",
+  "canonicalLauncherSha256": "d9a2d7f2eee9fba4acf40b56a543bff6a34a68d5b7b8af6fe0ac69f9ac0cc057",
+  "stagedLauncherSha256": "8c8b315829e0b5db84e2b1e55fa12bcf5a395f760d537f19e4f78c00fa8c31df",
+  "stagedRunnerUnchanged": true,
+  "actualGradleCalls": 0,
+  "addedChecks": [
+    "before input hash loop",
+    "every 128 input files",
+    "after input hash loop"
+  ],
+  "batchMinimumFreeBytesIncludingReserve": 8724152320,
+  "failureCode": "GRAPH_PREFLIGHT_FREE_SPACE",
+  "testedWithSyntheticInputs": true,
+  "executedWithGradle": false
+}

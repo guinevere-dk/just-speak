@@ -1,0 +1,1 @@
+{"reason":"C_FREE_BELOW_APPROVED_MINIMUM","status":"STOPPED_BEFORE_GRADLE","deletions":0,"preflightProcessesStopped":1,"maximumApprovedCalls":3,"schemaVersion":1,"invocationMarkerPresent":false,"recordedUtc":"2026-11-13T13:03:11.2368976Z","observedFreeBytes":7558717440,"AAB_READY":false,"requiredFreeBytes":8589934592,"gradleCalls":0}

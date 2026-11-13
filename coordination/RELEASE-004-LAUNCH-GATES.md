@@ -1,22 +1,22 @@
 # RELEASE-004 — 출시 관문 단일 상태표
 
-- **LAUNCH-RECOVERY-01 문서 범위 PASS / LAUNCH-RECOVERY-02 이전 REVIEW·PARTIAL_ACCEPTED, 2026-11-13 신규 비서명 graph 최대3회 사용자 승인(0/3) / 2026-11-13 KST.** 최초 공개 출시일 **2026-11-11 — MISSED**.
+- **LAUNCH-RECOVERY-01 문서 PASS / LAUNCH-RECOVERY-02 추가3회 승인 작업 REVIEW: 공간 미달로 실행 전 중단(새0/3) / 2026-11-13 KST.** 최초 공개 출시일 **2026-11-11 — MISSED**.
 - 전체 **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**.
 - 대상은 한국 출시명 마이 오픽(My OPIc), 무료 월 3회와 월 구독 `monthly-33` 12,900원·총 33회다. 상품 판매 상태는 L3에 기록한다.
-- 최신 실행 기준 지시 `6d2b25236ff4eedada2225d5ffa3b949d2b57f90`, 실행기 구현 `ec43ac5f7b356976a24ccd724e55353ef4c84f02`. 최종 REVIEW push SHA는 제출 Git 이력/응답으로 대조한다. 근거는 저장된 보고서, Git refs·소스와 공개 Play 공식 문서다. 현 시점 Play Console·운영·기기 상태는 별도 실측이 필요하다. [결과보고서](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [CURRENT](CURRENT.md)
+- 최신 지시 `0f56306ff8005b26a4795b2928c38d2b6ca0f6f7`, 구현 `c089355dd1b0bb353b19b8ee3f53d037a84b1741` 및 조기 공간 guard `ba111b374094bf7c5bbe16815ba54968d1ef056a`. 준비시간 누적 결속 `5b969494a6f5c7fce06f9fa9d01d776322dbd954`. 최종 REVIEW SHA는 Git 이력/응답과 대조. [결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [CURRENT](CURRENT.md). 현 운영/Play 상태는 별도 실측 필요.
 
 ## 필수 출시 관문
 
 | ID | 이전 → 현재 | 최신 관련 증거일·SHA와 확인 계층 | 실사용 차단 | 해제 조건·재검증·승인 주체 |
 | --- | --- | --- | --- | --- |
-| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/13 [RECOVERY-02 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md): 공개 사본39,024입력 대조/실행 후 변경0, strict 정책805artifact. 실제 Gradle1/1·exit1·자손0; Kotlin JAR1개 미등록 checksum으로 graph 진입 전 중단. 후속806정책은 미실행 후보. [ChatGPT REWORK](reports/RELEASE-004-LAUNCH-RECOVERY-02-CHATGPT-REVIEW.md). 11/07 selection `c16af30e6b41f350c242ec1df7d58b3ef0d72d34` 실행 전 STOP. 11/06 서명 경로 `20ddb6c79b5e3b1ef724e08fb824c7bff73bb99e`는 과거 Play 인증서 실측과 key challenge. 11/12 앱88·runner 원격 ref 일치. [SELECTION-04](reports/RELEASE-004-LOCAL-AAB88-SELECTION-04-RESULT.md) · [서명 근거](reports/RELEASE-004-PLAY-SIGNING-ROUTE-PREFLIGHT-RESULT.md) | 실제 release graph·전체 의존성 무결성 및 서명된 앱88 AAB 부재. code88 수용과 최종 Production 후보 미확정 | 기존 graph 1/1은 소진. **2026-11-13 사용자 추가 승인으로 같은 비서명 graph-only 최대 3회(현재 0/3)**를 별도 계수; 누적60분·호스트수신8GiB·새저장10GiB·C: 여유8GiB 이상·비용0원에 한함. 실제 signed AAB와 Play 승인은 별도다. 소유자가 code88·Firebase 앱/서명 식별자를 확인. graph·manifest 일치 후 AAB SHA/package/version/flags/ABI/Hermes/upload cert 검사. Play 수용은 별도 승인 후 Internal에서 재검증 |
+| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/13 최신 [추가3회 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md): 입력39,031파일 전체 SHA·809artifact 정책, 회귀422 PASS. C: 여유7,558,717,440bytes로8GiB 미달, 시작표식/출력0 → 새Gradle0/3. 이전 Phase A1/1은 Kotlin checksum 누락 exit1로 보존. | 실제 release graph·완전한 의존성·정식 서명 AAB 없음. 즉시 실행 차단은 C: 여유 미달. | 보호 자료 보존하며 C: 여유 안정 확보(최소8GiB+128MiB, 권장12GiB). 미실행 증거 보존·새 guard 재결속/재검증 후 기존 추가3회 호출 및 남은 누적 예산만 사용. 준비~최종 확인33분51.929초 차감안 재결속 필요, 새60분 아님. AAB·Play 등은 별도 승인. |
 | L2 핵심 앱 E2E | BLOCKED → **BLOCKED** | 11/11 `7db57e17317f0076b4de8ee8c60cfddd0294d9cb`, 11/12 기준 커밋에 ChatGPT 검토. 기기 신원·Debug APK 서명/내용만 확인, 설치·녹음0. 소스에서 QA06 vault 비활성·expo-audio 확인. [CAP20 결과](reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md) · [검토](reports/RELEASE-004-PUBLIC-CAPACITY-20-CHATGPT-REVIEW.md) | Google 로그인→vault→질문→M4A 저장·재실행→ASR→생성·분석/오류 복구의 동일 후보 실증 부재. 분석은 후보 계정 경로에서도 거부 | L1의 signed Internal Play 설치본 하나를 선택. 사용자 승인된 테스터·데이터·기기에서 새 녹음·재생·저장, 제한 AI·복구를 실측. AI 검증은 L4/L5의 통제 확인과 별도 승인 이후 진행 |
 | L3 무료·구독·권리 | BLOCKED → **BLOCKED** | 11/12 기준 소스에 무료3/월 총33·12,900원. 11/08 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`에 과거 미활성/기존 횟수권 정책 충돌, 11/04 서버 `8d31ca303c7ab3cc40b910c667c013d537d5f9bf`는 합성 회귀. [상품 계약](../src/commerce/billing/INTEGRATION.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [서버 검증](reports/RELEASE-003-RESULT.md) | 현재 Play 활성 상태 UNKNOWN. 구매 확인·예약/차감·복원·환불 및 RTDN 미실측. 유료 권리와 기존 회수·삭제 기록 보존 필요 | 소유자가 실제 상품/트랙·라이선스 테스터 및 기존 원장 보존 절차 확인. 사용자 승인 후 검증용 구매/복원/갱신·취소·환불/중복 이벤트에서 지급·차감·ACK·RTDN 대사 확인 |
 | L4 AI 비용·한도·중단 | BLOCKED → **BLOCKED** | 11/11 CAP17 `3a4c0dd55d0b093682b424aafc5de1b85d2756b8` test-only, CAP18 `d1e5f0b10538737222c67316a2d73f8abfbd761f` 실험 사전검토. 11/08 운영 확인 당시 공유 조직 강제 월 $15, just-speak 프로젝트 한도 없음. [CAP17](reports/RELEASE-004-PUBLIC-CAPACITY-17-RESULT.md) · [CAP18](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) | 모든 live 진입점 비용 예약·기동 HOLD·긴급 OFF·복구·경보 미실증. 현재 프로젝트 cap·키 귀속·공급자 usage/실청구 UNKNOWN | 소유자가 전용 시험 프로젝트/키 귀속·강제 한도와 수신 책임자 확인. 사용자 별도 승인 후 비개인 SHA 고정 2파일로 ASR 최대 2회·재시도0, usage/집계/청구 대조. Terra 계수·생성, 운영 적용과 장애 시험은 별도 범위 |
 | L5 운영 연결·롤백 | BLOCKED → **BLOCKED** | 11/08 운영 보고 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`의 Render 두 배포 관측과 11/04 Track B 실행 전 STOP. Git 후보와 실배포 분리. [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [Track B](reports/RELEASE-004-RESULT.md) | 현재 배포·Firebase·flag UNKNOWN. 독립 백업/격리 복원, 비용 중단·롤백·알림 실수신 및 운영 책임 미증명 | 소유자가 두 서비스 SHA·비밀 제외 설정/권한·책임자·예비금·독립 저장 위치 확인. 사용자 별도 승인 후 호환 복원과 writer 중단, 알림 수신, 제한 배포·되돌리기에서 권리/비용 원장 보존 검증 |
 | L6 Play 정책·심사 | UNKNOWN → **UNKNOWN** | 11/03 `c2b15ca0b3b8aa4c0026ec6ac445f40f2b65e3b8` 과거 Play 관측, 11/04 R2 `9989b475865155a6f77f9d1d7abcc5a6c1d74668` 재확인 불가, 11/06 인증서만 후속 확인. 11/12 공식 일반 정책 확인. [Play 관측](reports/RELEASE-001-PLAY-GATES.md) · [R2](reports/RELEASE-004-PLAY-FOLLOWUP-R2.md) | 계정 경고·이의 결과, Internal/Production 자격, 최신 listing·Data safety·삭제 이행, 심사 결과는 OWNER_VERIFICATION_REQUIRED | 소유자가 Console에서 현재 경고/트랙/버전/필수 선언과 실제 데이터 처리 일치 확인. 필요 시 심사 제출·공개는 사용자 승인. [개인 계정 테스트 요건](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) · [계정 삭제](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) · [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) |
 
-**변화량:** 관문 해제 0/6, 과거 Gradle 실행 근거 1회·기존 승인 **1/1 소진**, 실제 graph 수집0, 새 추가 진단 승인 **0/3 미사용**, AAB build+sign **0/1 미사용**. 공개 입력 검증과 strict 실행기 구현은 진전했으나 미등록 JAR 체크섬 때문에 graph 진입 전에 중단했다. **최우선 P0는 L1의 signed Internal Play 후보 부재**다. [최신 결과와 승인 경계](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md)
+**변화량:** 관문 해제0/6, 이번 실제 Gradle0/3·graph0, 이전 승인1/1 소진 보존, AAB0/1 미사용. 입력/실행기/검증 진전과 저장공간 미달에 따른 안전 중단을 구분한다. 최우선 P0는 L1의 실제 graph/서명 Internal 앱88 후보 부재다.
 
 ## 2026-11-12 이전 ChatGPT 검토·Phase A READY 승인 기록 (새 실행 증거0)
 
@@ -68,6 +68,14 @@
 - 사용자는 **공유 Windows 환경의 잔여 파일/네트워크 접근 위험**, 강제 OS 격리·egress 보장 부재, Kotlin JAR의 공식 HTTPS bytes/SHA-256 및 same-origin SHA1 대조는 있으나 **독립 PGP publisher 서명은 미검증**인 점을 인지·수용했다. 이는 임의 dependency 자동 신뢰나 모든 플러그인 검증 완료 선언이 아니다. strict 검증 유지, 출처 불명/실제 checksum 불일치면 추가 실행을 중단한다.
 - 새 승인분 **3회 합산** 관측 상한: **wall time 총60분**, 개별 기존 30분, **호스트 IP 수신 총8GiB**, **승인 후 신규 진단 저장 총10GiB**, **C: 여유 지속8GiB 이상**, **실비0원**. 모니터링 실패/상한 초과/범위 외 접근 시 즉시 중단·REVIEW. 앱88 원본·runner·기존 cache·키·Firebase·DB·사용자 자료 보존. **AAB 빌드·서명0/1은 미소진·자동 사용 금지**, Play 업로드/배포·실거래·유료 AI·운영 변경·Track B·TASK-026/028 승인 아님.
 - 상태는 여전히 **L1~L5 BLOCKED, L6 UNKNOWN / 관문 해제0/6 / AAB_READY=false / PRODUCTION_NO_GO**. 권한 변경은 기술적 PASS나 출시 일정 확정을 뜻하지 않는다.
+
+## 2026-11-13 추가3회 작업 REVIEW — 공간 미달, Gradle0/3
+
+- 공개 입력39,031개 및809artifact 정책 검증, 누적3회 실행기와 조기 공간 guard 구현, 최종422 PASS. 실제 graph/closure PASS 아님.
+- 시작 전 검사 중 C: 여유7,558,717,440bytes로 최소8GiB 미달. 정확한 자체 사전검사 PS만 종료; 시작 표식·cache/temp/output0, 새Gradle0/3 유지. 이전 Phase A1/1과 별개.
+- 새공개 도구만 NTFS압축했지만 이후 호스트 공간 하락 원인은 특정하지 못했다. 기존 자료·실패 증거·cache 삭제0. [중단 근거](reports/RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/preflight-space-stop.json).
+- 다음 조건은 소유자의 안정적인 C: 여유 확보다(최소8GiB+128MiB, 권장12GiB). 추가3회 호출은 남아 있고 신규 횟수 승인 요청은 없다. 준비~최종 확인33분51.929초를 차감하고 새60분을 부여하지 않는다. 같은 작업 재개 전 시간 차감 결속·입력/원격/공간 재검증 필요.
+- L1~L5 BLOCKED/L6 UNKNOWN, AAB_READY=false/PRODUCTION_NO_GO. 서명/Play/기기/AI·결제·운영·TASK026/028/TrackB는 자동 재개하지 않는다. 내부테스트·공개일 미산정.
 
 ## 매 지시서/REVIEW에 적용할 추적 규칙
 

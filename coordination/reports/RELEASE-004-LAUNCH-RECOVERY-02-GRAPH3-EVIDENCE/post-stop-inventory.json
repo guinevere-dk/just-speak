@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "status": "PREEXECUTION_BLOCKED",
+  "gradleCalls": 0,
+  "approvedAdditionalGradleMaximum": 3,
+  "attemptMarkerPresent": false,
+  "runtimeGraphPresent": false,
+  "mutableFileCounts": {
+    "gradle-home": 0,
+    "project-cache": 0,
+    "temp": 0,
+    "output": 0,
+    "logs": 0,
+    "home": 0
+  },
+  "batchLogicalFiles": 39033,
+  "batchLogicalBytes": 3869488547,
+  "currentFreeBytes": 7370608640,
+  "immutableManifestSha256": "81156fc58f47107e2f19c0e0fd3e74837d65ddac295416d4194d2cf688a337a7",
+  "planSha256": "9502034ba40e403fbde1125ffd3328a122eb16986e0926ed2db3b3d0371fa02e",
+  "AAB_READY": false,
+  "AabBuildSignCalls": 0,
+  "deletions": 0
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "policySha256": "68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036",
+  "tests": [
+    {
+      "name": "baseline",
+      "expectedAccept": true,
+      "actualAccept": true,
+      "result": "PASS",
+      "reasonCode": null
+    },
+    {
+      "name": "wrong_xml_digest",
+      "expectedAccept": false,
+      "actualAccept": false,
+      "result": "PASS",
+      "reasonCode": "POLICY_DIGEST_MISMATCH"
+    },
+    {
+      "name": "no_alternative_approval",
+      "expectedAccept": false,
+      "actualAccept": false,
+      "result": "PASS",
+      "reasonCode": "POLICY_EXACT_SHA256_REQUIRED"
+    },
+    {
+      "name": "verification_off",
+      "expectedAccept": false,
+      "actualAccept": false,
+      "result": "PASS",
+      "reasonCode": "POLICY_ARGUMENT_FORBIDDEN"
+    },
+    {
+      "name": "extra_build_task",
+      "expectedAccept": false,
+      "actualAccept": false,
+      "result": "PASS",
+      "reasonCode": "POLICY_ARGUMENT_FORBIDDEN"
+    }
+  ],
+  "passed": 5,
+  "failed": 0,
+  "rawAcquisitionHashesReverified": true,
+  "GradleCalls": 0,
+  "AAB_READY": false
+}
