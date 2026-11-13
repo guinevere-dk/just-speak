@@ -6,24 +6,24 @@
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [최신 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW — OWNER_APPROVAL_REQUIRED
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REWORK — GRAPH_DIAGNOSTIC_0_OF_3_APPROVED
 
 | 항목 | 현재 |
 | --- | --- |
-| 작업 | 목표 중심 자율 REWORK 결과 **REVIEW / PARTIAL_ACCEPTED / OWNER_APPROVAL_REQUIRED**. 실제 Gradle 1회 사용, 그래프0. [ChatGPT 검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-CHATGPT-REVIEW-20261113.md) |
+| 작업 | 이전 제출 **REVIEW / PARTIAL_ACCEPTED**, graph 실측0 유지. **2026-11-13 사용자 추가 비서명 graph 진단 3회 조건부 승인 → REWORK 준비**. [ChatGPT 검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-CHATGPT-REVIEW-20261113.md) |
 | 지시서 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) |
 | 시작/원격 지시 | `6d2b25236ff4eedada2225d5ffa3b949d2b57f90`; clean/fetch/ff-only 및 실행 직전 freshness 확인 |
 | 모델 | Astra Ultra 권고 확인, 전략/실행 경계 하위 검토에 명시 적용. 메인 설정 독립 확인 불가 |
 | 구현 | `ec43ac5f7b356976a24ccd724e55353ef4c84f02`: 공개 입력 검증·새 사본 준비·strict graph 전용 실행기와 회귀시험. 사후 단일 누락 후보 구현 `5532ea56149cbfe3ea9b7c6d500b6ea886c3a728` |
 | 실제 실행 | Gradle9.3.1 **1/1 사용**, 42.191초, exit1, 자손0. probe 진입0·실제 graph0. `kotlin-util-klib-metadata:2.1.20` JAR 체크섬 미등록으로 strict 중단; hash mismatch 아님 |
 | 공개 입력 | 실행 사본39,024파일/3,860,526,110bytes 원본 대조. 실행 후 변경0. npm259위치/248archive, 실행 Maven정책805artifact/807hash. 전체 release closure 아님 |
-| 후속 정책 | 관측된 누락 JAR1개 공식 증거와806artifact 후보를 별도 준비. **실행한805정책 보존·재실행0**. 약한 same-origin SHA1 근거/PGP 미검증을 명시하며 추가 실행 승인 아님 |
+| 후속 정책 | 관측된 누락 JAR1개 공식 증거와806artifact 후보를 별도 준비. **실행한805정책·과거 원본 보존**. same-origin SHA1/PGP 미검증을 명시하고 새 0/3 범위의 strict 검증에서만 후보 사용 가능, 자체로 PASS 아님 |
 | 검증 | **401개 PASS / 실패0 / 제외0**, workspace/diff/출처·민감정보 확인. 세부 수량은 [시험 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-EVIDENCE/related-test-results.json) |
 | 보고 | [RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [실제 종료 영수증](reports/RELEASE-004-LAUNCH-RECOVERY-02-EVIDENCE/graph-launch-receipt.json) · [증거 색인](reports/RELEASE-004-LAUNCH-RECOVERY-02-EVIDENCE/review-evidence-index.json) |
-| 단일 우선 P0 | L1 실제 release graph/서명 Internal 앱88 후보 부재. **기존 Gradle 1/1 소진**. 새 승인 요청: 동일 그래프 진단 최대3회 묶음(조건부 권고), 승인 전 재실행0. v4 체크섬은 근거 일부가 SHA1/공식 HTTPS이고 독립 PGP 미검증 |
+| 단일 우선 P0 | L1 실제 release graph/서명 Internal 앱88 후보 부재. **기존 Gradle 1/1 소진**, **사용자 별도 graph-only 최대 3회 새 승인(현재 0/3)**. 공식 HTTPS/SHA-256 및 same-origin SHA1 보완 후보는 아직 미실행; 독립 publisher PGP 미검증 위험을 승인받았지만 결과 증명은 아님 |
 | 운영/Play | Render는 인증 handshake만 반환, 현재 서비스 자료0. 정확한 승인 Play 탭은 Chrome 제공자 사용 불가로 DOM0. 현재 정책/운영 구성 UNKNOWN 유지 |
 | 승인 보존 | AAB 빌드·서명 **0/1**, Play/기기/실 AI/결제/Render·Firebase·운영 DB 실행0. 기존 P12·DPAPI·사용자 자료·cache 보존. TASK-026/028·Track B HOLD |
-| 출시/검토 | L1~L5 BLOCKED, L6 UNKNOWN; 내부 테스트·공개일 미산정. **ChatGPT PARTIAL_ACCEPTED / OWNER_APPROVAL_REQUIRED**. 추가 권한 부여 전 Codex 재실행 금지, 다음 TASK 발행/착수 없음 |
+| 출시/검토 | L1~L5 BLOCKED, L6 UNKNOWN; 내부 테스트·공개일 미산정. **승인 범위: graph-only 재시도 최대 0/3→3/3, 누적60분·수신8GiB·새 저장10GiB·C: 여유≥8GiB·비용0원**. AAB build+sign 별도0/1은 자동 사용 금지. 방법·안전한 재시도는 코덱스 자율, 범위 밖 권한 필요 시 중단 |
 
 ## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW → ChatGPT PASS (문서만)
 
