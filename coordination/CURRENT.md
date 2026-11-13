@@ -6,11 +6,11 @@
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [최신 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW — OWNER_APPROVAL_REQUIRED
 
 | 항목 | 현재 |
 | --- | --- |
-| 작업 | 목표 중심 자율 REWORK 결과 **REVIEW / PARTIAL / SELECTION_UNVERIFIED**. 실행 후 추가 Gradle 금지에 도달해 중단 |
+| 작업 | 목표 중심 자율 REWORK 결과 **REVIEW / PARTIAL_ACCEPTED / OWNER_APPROVAL_REQUIRED**. 실제 Gradle 1회 사용, 그래프0. [ChatGPT 검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-CHATGPT-REVIEW-20261113.md) |
 | 지시서 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) |
 | 시작/원격 지시 | `6d2b25236ff4eedada2225d5ffa3b949d2b57f90`; clean/fetch/ff-only 및 실행 직전 freshness 확인 |
 | 모델 | Astra Ultra 권고 확인, 전략/실행 경계 하위 검토에 명시 적용. 메인 설정 독립 확인 불가 |
@@ -20,10 +20,10 @@
 | 후속 정책 | 관측된 누락 JAR1개 공식 증거와806artifact 후보를 별도 준비. **실행한805정책 보존·재실행0**. 약한 same-origin SHA1 근거/PGP 미검증을 명시하며 추가 실행 승인 아님 |
 | 검증 | **401개 PASS / 실패0 / 제외0**, workspace/diff/출처·민감정보 확인. 세부 수량은 [시험 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-EVIDENCE/related-test-results.json) |
 | 보고 | [RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [실제 종료 영수증](reports/RELEASE-004-LAUNCH-RECOVERY-02-EVIDENCE/graph-launch-receipt.json) · [증거 색인](reports/RELEASE-004-LAUNCH-RECOVERY-02-EVIDENCE/review-evidence-index.json) |
-| 단일 우선 P0 | L1 실제 release graph/서명 Internal 앱88 후보 부재. 검토한 추가 정책으로 동일 제한의 graph 최대1회 **추가 승인**이 다음 실행 경계. 자동 재시도 없음 |
+| 단일 우선 P0 | L1 실제 release graph/서명 Internal 앱88 후보 부재. **기존 Gradle 1/1 소진**. 새 승인 요청: 동일 그래프 진단 최대3회 묶음(조건부 권고), 승인 전 재실행0. v4 체크섬은 근거 일부가 SHA1/공식 HTTPS이고 독립 PGP 미검증 |
 | 운영/Play | Render는 인증 handshake만 반환, 현재 서비스 자료0. 정확한 승인 Play 탭은 Chrome 제공자 사용 불가로 DOM0. 현재 정책/운영 구성 UNKNOWN 유지 |
 | 승인 보존 | AAB 빌드·서명 **0/1**, Play/기기/실 AI/결제/Render·Firebase·운영 DB 실행0. 기존 P12·DPAPI·사용자 자료·cache 보존. TASK-026/028·Track B HOLD |
-| 출시/검토 | L1~L5 BLOCKED, L6 UNKNOWN; 내부 테스트·공개일 미산정. **ChatGPT 검토 대기**. Codex PASS/GO 결정 없음, 다음 TASK 발행/착수 없음 |
+| 출시/검토 | L1~L5 BLOCKED, L6 UNKNOWN; 내부 테스트·공개일 미산정. **ChatGPT PARTIAL_ACCEPTED / OWNER_APPROVAL_REQUIRED**. 추가 권한 부여 전 Codex 재실행 금지, 다음 TASK 발행/착수 없음 |
 
 ## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW → ChatGPT PASS (문서만)
 
