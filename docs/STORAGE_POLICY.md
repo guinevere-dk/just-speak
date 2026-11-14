@@ -47,3 +47,7 @@ A등급은 다음 5조건이 모두 필요하다.
 ## 승인된 정리의 종료 기록
 
 2026-11-01 별도 세션에서 RC Audit AVD의 RAM backing 파일 하나만 명시적 수동 예외 승인으로 삭제했다. [결과](../coordination/reports/STORAGE-CLEANUP-P1-PILOT-RESULT.md)에 따르면 파일 저장량은 2,684,420,096bytes이고 보호 메타데이터 검사는 통과했다. AVD 부팅은 미검증이다. 이는 일반 자동 삭제나 다른 P1/P2/P3 승인이 아니다. 최초 감사의 삭제0건 기록은 그대로 유효하다. 추가 삭제와 pilot 재실행은 금지한다. <OPBUILD>는 기존 격리 빌드 영역을 뜻하며 실제 로컬 경로는 공개하지 않는다.
+
+## 2026-11-14 단일 QA RAM 수동 정리 종료
+
+사용자가 안전성이 확인된 RAM 파일 1개 정리 후 기존 작업 재개를 승인했다. 네 파일 일괄 요청은 자동 승인 검토가 거부해 실행하지 않았으며, 더 좁은 ui-audit `JustSpeakUiQa.avd/snapshots/default_boot/ram.img` 1개만 별도 검토를 통과해 삭제했다. 2,684,420,096bytes 정리, 남은 AVD 96파일의 보호 메타데이터 일치. [실행·승인 정정·보존 증거](../coordination/reports/STORAGE-CLEANUP-20261114-RESULT.md)를 따른다. 나머지 RAM 3개와 transforms 2곳은 보존하며 일반 자동 삭제 범위를 확대하지 않는다. 이 삭제와 기존 RC pilot은 재실행하지 않는다.
