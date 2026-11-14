@@ -612,6 +612,15 @@ def _set_public_permissions(root):
         for name in files:
             p=Path(directory)/name;require(not p.is_symlink(),'PREPARED_LINK');p.chmod(0o666)
 
+def initialize_android_preferences(work):
+    """A fresh task-owned preferences root; never the host/user Android home."""
+    target=Path(work)/'android-user-home'
+    target.mkdir(mode=0o700)
+    os.chown(target,10001,10001)
+    target.chmod(0o700)
+    require(not target.is_symlink() and not list(target.iterdir()),'ANDROID_PREFERENCES_NOT_EMPTY')
+    return target
+
 def protected_empty_directory(path):
     p=Path(path);s=p.lstat()
     require(stat.S_ISDIR(s.st_mode) and not p.is_symlink() and s.st_uid==os.getuid()
@@ -705,6 +714,7 @@ def execute(args):
         # source/audit/future-cache roots or replace them with host-facing links.
         work.chmod(0o755)
         for name in ('audit','gradle-home2','projectcache2'):(work/name).chmod(0o755)
+        initialize_android_preferences(work)
         mounts={'jdk17':str(Path(args.jdk17).resolve(strict=True)),'jdk21':str(Path(args.jdk21).resolve(strict=True)),
                 'node':str(Path(args.node_root).resolve(strict=True)),'sdk':str(sdk),'gradle':str(tools/'gradle/gradle-9.3.1'),
                 'publicca':str(tools/'publicca')}
@@ -712,6 +722,7 @@ def execute(args):
         require((Path(mounts['node'])/'bin/node').is_file() and re.search(r'/22\.[0-9]+\.[0-9]+/x64$',mounts['node']),'NODE22_IDENTITY')
         env={'HOME':'/work/home','TMPDIR':'/work/temp','PATH':'/tools/node/bin:/tools/jdk21/bin:/usr/bin:/bin',
           'JAVA_HOME':'/tools/jdk21','JDK17_HOME':'/tools/jdk17','JDK21_HOME':'/tools/jdk21','ANDROID_HOME':'/tools/sdk','ANDROID_SDK_ROOT':'/tools/sdk',
+          'ANDROID_USER_HOME':'/work/android-user-home',
           'JAVA_TOOL_OPTIONS':'-Djavax.net.ssl.trustStore=/tools/publicca/cacerts',
           'GRADLE_USER_HOME':'/work/gradle-home','NPM_CONFIG_CACHE':'/work/npm-cache','CI':'true','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC',
           'EXPO_NO_DOTENV':'1','EXPO_NO_TELEMETRY':'1','npm_config_update_notifier':'false'}
@@ -722,8 +733,11 @@ def execute(args):
         ctl=isolation.IsolatedDockerController(plan,str(root/'control'))
         ctl.storage_high_water=max(ctl.storage_high_water,monitor.storage_high_water)
         def run(kind):
-            receipt['step']=kind;preflight=ctl.prepare()
-            if kind.startswith('gradle-'):ctl.project_directory_checks()
+            receipt['step']=kind;preflight=ctl.prepare();receipt['isolationLastProof']=preflight
+            if kind.startswith('gradle-'):
+                ctl.project_directory_checks();ctl.android_preferences_checks()
+                if kind=='gradle-observation':
+                    receipt['nativeTools']=ctl.native_tool_checks(node_baseline['hermes-compiler/hermesc/linux64-bin/hermesc']['sha256'])
             result=ctl.run(kind);receipt['steps'].append(result)
             receipt['isolationLastProof']=preflight;receipt['gradleStarts']=ctl.counts['gradle'];receipt['npmStarts']=ctl.counts['npm']
             require(result['stop']['stopped'] and result['stop']['remainingContainerProcesses']==0,'DESCENDANTS_NOT_STOPPED')
@@ -735,6 +749,7 @@ def execute(args):
         result,_=run('npm');require(result['exitCode']==0,'NPM_INSTALL_FAILED')
         source_proof['checks'].append(verify_source(source,source_baseline))
         require(not list((work/'home').iterdir()),'NPM_HOME_UNEXPECTED_CONTENT')
+        require(not list((work/'android-user-home').iterdir()),'NPM_ANDROID_PREFERENCES_UNEXPECTED_CONTENT')
         (work/'home').chmod(0o555)
         node_baseline=snapshot(source/'node_modules',allow_links=True)
         base=read_plain(payload/'control'/POLICY_PATH,4*1024**2)

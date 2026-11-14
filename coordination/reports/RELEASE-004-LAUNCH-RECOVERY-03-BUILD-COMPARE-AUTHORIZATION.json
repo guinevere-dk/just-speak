@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "sessionId": "RELEASE-004-LAUNCH-RECOVERY-03-BUILD-SESSION-04",
+  "recordedBy": "Codex; record of direct user execution instruction, not ChatGPT PASS",
+  "userMessage": "비공개 테스트때 정상 빌드해서 올렸던 때부터 하나씩 변경점을 검증하면서 원인을 찾아라. 빌드를 성공시켜라.",
+  "context": "User explicitly requests renewed comparison, correction and build execution after run5 REVIEW. Preserve previous receipts/unknown peaks and the existing finite per-bundle ceilings; this does not authorize signing or deployment.",
+  "startedUtc": "2026-11-14T09:32:00Z",
+  "deadlineUtc": "2026-11-14T10:32:00Z",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "runnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "limits": {
+    "gradleStarts": 2,
+    "gradleSecondsEach": 1200,
+    "activitySeconds": 3600,
+    "physicalReceivedBytes": 8589934592,
+    "newTaskStorageBytes": 10737418240,
+    "costUsd": 0,
+    "entryFreeBytes": 12884901888,
+    "runtimeFreeBytes": 8724152320
+  },
+  "priorHistory": {
+    "commit": "e6ab777a0c8f424b5cb7954fdc49932d05735a36",
+    "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-RETRY-EVIDENCE/run-accounting.json",
+    "sha256": "39f503c627860549b32519ad60ed9623f7da85c6a466e1ed71a97f2a2e6f3289",
+    "previousSessionGradleStarts": 1,
+    "previousEarlierSessionGradleStarts": 2,
+    "previousStoragePeak": "UNPROVEN; retained, not retroactively declared PASS",
+    "newSessionBudgetSeparate": true,
+    "previousA3Used": 0,
+    "signedAabUsed": 0
+  },
+  "scope": [
+    "compare exact Alpha87 successful inputs/commands to frozen88 and new controller",
+    "public inputs only in verified disposable OS boundary",
+    "minimal proven build environment corrections, no app feature or dependency-version change",
+    "unsigned Release AAB observation and independently verified strict build within same VM",
+    "bounded sanitized actual error evidence"
+  ],
+  "forbidden": [
+    "signing/private keys/P12/password/DPAPI",
+    "protected Firebase/production/DB/recordings",
+    "Play upload/track changes",
+    "Render deployment",
+    "paid AI/payment",
+    "existing user files/cache deletion",
+    "TASK-026/TASK-028/Track-B resume"
+  ],
+  "autoNextTask": false,
+  "limitsUnchanged": true,
+  "measurementLimitations": "Existing host counters/reserves remain. Do not claim an absolute peak/kernel quota or discard prior unproven history."
+}

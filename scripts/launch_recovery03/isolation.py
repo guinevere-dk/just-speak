@@ -29,7 +29,7 @@ PRIVATE_V4 = ('0.0.0.0/8','10.0.0.0/8','100.64.0.0/10','127.0.0.0/8',
               '169.254.0.0/16','172.16.0.0/12','192.0.0.0/24',
               '192.168.0.0/16','198.18.0.0/15','224.0.0.0/4','240.0.0.0/4')
 ENV_KEYS = {'HOME','TMPDIR','TMP','TEMP','PATH','JAVA_HOME','JDK17_HOME','JDK21_HOME',
-            'ANDROID_HOME','ANDROID_SDK_ROOT','GRADLE_USER_HOME','NPM_CONFIG_CACHE',
+            'ANDROID_HOME','ANDROID_SDK_ROOT','ANDROID_USER_HOME','GRADLE_USER_HOME','NPM_CONFIG_CACHE',
             'npm_config_cache','CI','LANG','LC_ALL','TZ','GRADLE_OPTS',
             'EXPO_NO_DOTENV','EXPO_NO_TELEMETRY','npm_config_update_notifier','JAVA_TOOL_OPTIONS'}
 PUBLIC_CA_OPTION='-Djavax.net.ssl.trustStore=/tools/publicca/cacerts'
@@ -132,6 +132,91 @@ for name in sys.argv[1:]:
         pass
     rows.append(row)
 print(json.dumps(rows,sort_keys=True))
+'''
+
+
+NATIVE_TOOLS = {
+    'cmake':('/tools/sdk/cmake/3.22.1/bin/cmake',['--version'],r'(?m)^cmake version (3\.22\.1(?:-g37088a8)?)$'),
+    'ninja':('/tools/sdk/cmake/3.22.1/bin/ninja',['--version'],r'(?m)^([0-9]+\.[0-9]+(?:\.[0-9]+)?)$'),
+    'clang':('/tools/sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/clang',['--version'],r'clang version (18\.[0-9]+\.[0-9]+)'),
+    'aapt2':('/tools/sdk/build-tools/36.0.0/aapt2',['version'],r'Android Asset Packaging Tool \(aapt\) ([0-9][A-Za-z0-9._-]{0,60})'),
+    'hermes':('/work/source/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc',['--version'],r'Hermes (?:release version:|JavaScript compiler version)\s*([0-9][A-Za-z0-9._-]{0,60})'),
+}
+NATIVE_TOOL_PROBE = r'''
+import hashlib,json,os,re,selectors,signal,subprocess,sys,time
+spec=json.loads(sys.argv[1]);argv=spec['command'];raw=bytearray();start=time.monotonic();process=None
+result={'exitCode':None,'failure':None,'version':None,'outputBytes':0,'outputSha256':None,'safeError':None}
+try:
+    process=subprocess.Popen(argv,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)
+    selector=selectors.DefaultSelector()
+    for stream in (process.stdout,process.stderr):selector.register(stream,selectors.EVENT_READ)
+    while selector.get_map():
+        if time.monotonic()-start>=10:raise TimeoutError('NATIVE_VERSION_TIMEOUT')
+        for key,_ in selector.select(0.1):
+            chunk=os.read(key.fd,min(4097-len(raw),1024))
+            if not chunk:selector.unregister(key.fileobj);continue
+            raw.extend(chunk)
+            if len(raw)>4096:raise ValueError('NATIVE_VERSION_OUTPUT_LIMIT')
+    result['exitCode']=process.wait(timeout=max(0.01,10-(time.monotonic()-start)))
+    text=raw.decode('utf-8','replace');match=re.search(spec['pattern'],text)
+    if result['exitCode']!=0:result['failure']='NATIVE_VERSION_EXIT'
+    elif not match:result['failure']='NATIVE_VERSION_UNRECOGNIZED'
+    else:result['version']=match.group(1)
+except (OSError,ValueError,TimeoutError,subprocess.TimeoutExpired) as failure:
+    result['failure']=str(failure) if str(failure) in ('NATIVE_VERSION_TIMEOUT','NATIVE_VERSION_OUTPUT_LIMIT') else type(failure).__name__
+    if isinstance(failure,OSError):raw.extend(str(failure).encode()[:max(0,4096-len(raw))])
+finally:
+    if process is not None and process.poll() is None:
+        os.killpg(process.pid,signal.SIGKILL);process.wait(timeout=2)
+    raw=raw[:4096]
+    if result['failure']:
+        for line in raw.decode('utf-8','replace').splitlines():
+            if re.search(r'error while loading shared libraries|cannot open shared object|not found|No such file|Exec format|Permission denied',line,re.I):
+                line=re.sub(r'(?:https?://|/(?:work|tools|home|usr|opt|mnt|tmp)/)\S+','[PATH]',line)
+                line=re.sub(r'(?i)(?:password|token|secret|authorization|credential)\s*[:=].*','[REDACTED]',line)
+                result['safeError']=line[:300];break
+    result['outputBytes']=len(raw);result['outputSha256']=hashlib.sha256(raw).hexdigest()
+    result['elapsedSeconds']=round(time.monotonic()-start,3)
+print(json.dumps(result,sort_keys=True))
+'''
+
+
+ANDROID_PREFERENCES_PROBE = r'''
+import errno,json,os,re,stat,sys
+from pathlib import Path
+prefs=Path('/work/android-user-home');home=Path('/work/home')
+proof={'preferencesPath':str(prefs),'environmentBound':False,'preferencesPrivate':False,
+       'preferencesWritable':False,'homeReadOnly':False,'homeEmpty':False}
+try:
+    assert len(sys.argv)==2 and re.fullmatch('[a-f0-9]{12}',sys.argv[1])
+    proof['environmentBound']=(os.getuid()==10001 and os.environ.get('ANDROID_USER_HOME')==str(prefs)
+        and os.environ.get('HOME')==str(home))
+    ps=prefs.lstat();hs=home.lstat()
+    proof['preferencesPrivate']=(stat.S_ISDIR(ps.st_mode) and ps.st_uid==10001
+        and stat.S_IMODE(ps.st_mode)==0o700 and prefs.resolve(strict=True)==prefs)
+    readonly=(stat.S_ISDIR(hs.st_mode) and hs.st_uid==0 and stat.S_IMODE(hs.st_mode)==0o555
+        and home.resolve(strict=True)==home and not os.access(home,os.W_OK))
+    assert proof['environmentBound'] and proof['preferencesPrivate'] and readonly
+    flags=os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW
+    name='.lr03-preferences-canary-'+sys.argv[1]
+    try:
+        fd=os.open(home/name,flags,0o600)
+    except OSError as failure:
+        proof['homeReadOnly']=failure.errno in (errno.EACCES,errno.EROFS)
+    else:
+        os.close(fd)
+    proof['homeEmpty']=not any(home.iterdir())
+    assert proof['homeReadOnly'] and proof['homeEmpty']
+    payload=b'SYNTHETIC_ANDROID_PREFERENCES_WRITE'
+    with os.fdopen(os.open(prefs/name,flags,0o600),'wb') as stream:
+        stream.write(payload)
+    with os.fdopen(os.open(prefs/name,os.O_RDONLY|os.O_NOFOLLOW),'rb') as stream:
+        current=os.fstat(stream.fileno())
+        proof['preferencesWritable']=(stat.S_ISREG(current.st_mode) and current.st_uid==10001
+            and current.st_nlink==1 and stat.S_IMODE(current.st_mode)==0o600 and stream.read(128)==payload)
+except (OSError,ValueError,AssertionError):
+    pass
+print(json.dumps(proof,sort_keys=True))
 '''
 
 
@@ -297,7 +382,8 @@ def make_plan(*, image_digest, work_root, tool_mounts, environment, commands,
                     for v in environment.values()),'ISOLATION_ENVIRONMENT')
     require(environment.get('HOME')=='/work/home' and re.fullmatch(r'/work/gradle-[a-zA-Z0-9_-]+',environment.get('GRADLE_USER_HOME',''))
             and environment.get('JAVA_HOME') in ('/tools/jdk17','/tools/jdk21')
-            and environment.get('ANDROID_HOME')=='/tools/sdk', 'ISOLATION_ENVIRONMENT_PATHS')
+            and environment.get('ANDROID_HOME')=='/tools/sdk'
+            and environment.get('ANDROID_USER_HOME')=='/work/android-user-home', 'ISOLATION_ENVIRONMENT_PATHS')
     require(all(key not in environment or environment[key]==value for key,value in
             {'EXPO_NO_DOTENV':'1','EXPO_NO_TELEMETRY':'1','npm_config_update_notifier':'false'}.items()),
             'ISOLATION_ENVIRONMENT_PROTECTION')
@@ -600,6 +686,61 @@ class IsolatedDockerController:
         self._write('project-directories-'+self.cid[:12]+'.json',proof)
         return proof
 
+    def native_tool_checks(self,hermes_sha256):
+        require(self.cid and self.preflight and self.preflight['status']=='ISOLATION_PREFLIGHT_PASSED'
+                and self.counts['gradle']==0,'ISOLATION_RUN_NOT_PREPARED')
+        require(isinstance(hermes_sha256,str) and re.fullmatch('[a-f0-9]{64}',hermes_sha256),'ISOLATION_HERMES_INPUT_PIN')
+        rows=[]
+        for key,(executable,args,pattern) in NATIVE_TOOLS.items():
+            self.sample()
+            if key=='hermes':
+                root=Path(self.plan['workRoot'])/'source/node_modules/hermes-compiler'
+                path=root/'hermesc/linux64-bin/hermesc'
+                package=json.loads((root/'package.json').read_text())
+                require(package.get('name')=='hermes-compiler' and package.get('version')=='250829098.0.17','ISOLATION_HERMES_PACKAGE')
+            else:
+                root=Path(self.plan['toolMounts']['sdk']);path=root/executable.removeprefix('/tools/sdk/')
+            target=path.resolve(strict=True)
+            require(target.is_relative_to(root.resolve(strict=True)) and target.is_file()
+                    and target.stat().st_size<=512*1024**2,'ISOLATION_NATIVE_TOOL_PATH')
+            hasher=hashlib.sha256()
+            with target.open('rb') as stream:
+                for chunk in iter(lambda:stream.read(1024*1024),b''):hasher.update(chunk)
+            pin=hasher.hexdigest()
+            if key=='hermes':require(pin==hermes_sha256,'ISOLATION_HERMES_INPUT_PIN')
+            argv=[executable,*args];spec={'command':argv,'pattern':pattern}
+            result=command(['docker','exec',self.cid,'python3','-c',NATIVE_TOOL_PROBE,json.dumps(spec)],timeout=15,check=False)
+            try:row=json.loads(result.stdout)
+            except (ValueError,UnicodeError):row={}
+            proof={'tool':key,'commandSha256':digest(argv),'executableSha256':pin,**row}
+            self._write('native-'+key+'-'+self.cid[:12]+'.json',proof)
+            self.preflight['nativeTools']={'status':'NATIVE_VERSION_CHECKING','checks':rows+[proof]}
+            require(result.returncode==0 and not result.stderr and row.get('exitCode')==0 and row.get('failure') is None
+                    and isinstance(row.get('version'),str) and re.fullmatch('[A-Za-z0-9._-]{1,80}',row['version'])
+                    and type(row.get('outputBytes')) is int and 0<=row['outputBytes']<=4096
+                    and isinstance(row.get('elapsedSeconds'),(int,float)) and row['elapsedSeconds']<=10,
+                    'ISOLATION_NATIVE_VERSION_FAILED_'+key)
+            rows.append(proof);self.sample()
+        proof={'status':'FIXED_NATIVE_VERSION_CANARIES_PASSED','imageId':self.plan['imageId'],'checks':rows,'gradleStarts':0}
+        self.native_tools_proof=proof;self.preflight['nativeTools']=proof
+        return proof
+
+    def android_preferences_checks(self):
+        require(self.cid and self.preflight and self.preflight['status']=='ISOLATION_PREFLIGHT_PASSED',
+                'ISOLATION_RUN_NOT_PREPARED')
+        result=command(['docker','exec',self.cid,'python3','-c',ANDROID_PREFERENCES_PROBE,self.cid[:12]],check=False)
+        try:row=json.loads(result.stdout)
+        except (ValueError,UnicodeError):row=None
+        flags={'environmentBound','preferencesPrivate','preferencesWritable','homeReadOnly','homeEmpty'}
+        require(result.returncode==0 and not result.stderr and isinstance(row,dict)
+                and set(row)==flags|{'preferencesPath'} and row['preferencesPath']=='/work/android-user-home'
+                and all(row[key] is True for key in flags),'ISOLATION_ANDROID_PREFERENCES_PROOF')
+        proof={'status':'ANDROID_PREFERENCES_WRITABLE_HOME_FROZEN',**row,
+               'retainedSyntheticCanaryFiles':1,'protectedHomeWrites':0}
+        self.preflight['androidPreferences']=proof
+        self._write('android-preferences-'+self.cid[:12]+'.json',proof)
+        return proof
+
     def canary_checks(self,host_pid,network):
         canary=self.control/('synthetic-host-only-canary-'+self.cid[:12])
         with canary.open('x',encoding='utf-8') as f:f.write('SYNTHETIC_HOST_ONLY_'+secrets.token_hex(16))
@@ -654,6 +795,10 @@ class IsolatedDockerController:
         if gradle:
             require(self.preflight.get('gradleProjectDirectories',{}).get('status')=='PROJECT_DIRECTORIES_WRITABLE_INPUTS_FROZEN',
                     'ISOLATION_PROJECT_DIRECTORY_PROOF_REQUIRED')
+            require(self.preflight.get('androidPreferences',{}).get('status')=='ANDROID_PREFERENCES_WRITABLE_HOME_FROZEN',
+                    'ISOLATION_ANDROID_PREFERENCES_PROOF_REQUIRED')
+            require(getattr(self,'native_tools_proof',{}).get('status')=='FIXED_NATIVE_VERSION_CANARIES_PASSED'
+                    and self.native_tools_proof.get('imageId')==self.plan['imageId'],'ISOLATION_NATIVE_VERSION_PROOF_REQUIRED')
         self.sample();self.counts['gradle' if gradle else kind]+=1
         if gradle:self.local_gradle_starts+=1
         attempt=self.counts['gradle'] if gradle else 0

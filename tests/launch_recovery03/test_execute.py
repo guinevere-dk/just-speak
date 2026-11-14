@@ -18,6 +18,15 @@ from scripts.launch_recovery03 import execute as e
 
 
 class CommandTests(unittest.TestCase):
+    def test_android_preferences_directory_is_new_private_task_state(self):
+        with tempfile.TemporaryDirectory() as tmp,patch.object(e.os,'chown',create=True) as chown:
+            root=Path(tmp);target=e.initialize_android_preferences(root)
+            self.assertEqual(target,root/'android-user-home');self.assertEqual(list(target.iterdir()),[])
+            chown.assert_called_once_with(target,10001,10001)
+            (target/'preserved-settings').write_text('synthetic')
+            with self.assertRaises(FileExistsError):e.initialize_android_preferences(root)
+            self.assertEqual((target/'preserved-settings').read_text(),'synthetic')
+
     def test_two_fixed_unsigned_calls_and_isolation_validator(self):
         commands=e.command_map();e.isolation.validate_commands(commands)
         for name in ('gradle-observation','gradle-strict'):

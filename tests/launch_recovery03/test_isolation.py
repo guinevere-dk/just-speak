@@ -25,7 +25,8 @@ def fixture(prior_stored_bytes=0,prior_storage_complete=True,prior_gradle_starts
        tool_mounts={'jdk17':'/usr/lib/jvm/jdk17','jdk21':'/usr/lib/jvm/jdk21',
                     'node':'/opt/hostedtoolcache/node/22/x64','sdk':'/usr/local/lib/android/sdk'},
        environment={'HOME':'/work/home','GRADLE_USER_HOME':'/work/gradle-home','JAVA_HOME':'/tools/jdk17',
-                    'ANDROID_HOME':'/tools/sdk','PATH':'/tools/node/bin:/usr/bin:/bin'},
+                    'ANDROID_HOME':'/tools/sdk','ANDROID_USER_HOME':'/work/android-user-home',
+                    'PATH':'/tools/node/bin:/usr/bin:/bin'},
        commands=commands,task_started_utc=dt.datetime.now(dt.timezone.utc).isoformat(),
        baseline={'images':{},'physicalInterfaces':['eth0']},prior_received_bytes=100,
        prior_stored_bytes=prior_stored_bytes,prior_storage_complete=prior_storage_complete,
@@ -68,6 +69,18 @@ class PlanTests(unittest.TestCase):
         with patch.object(m.platform,'system',return_value='Windows'),patch.object(m,'json_command') as call:
             with self.assertRaisesRegex(m.IsolationError,'EPHEMERAL_HOST_REQUIRED'):m.assert_host()
             call.assert_not_called()
+
+    def test_android_preferences_environment_is_exact_and_cannot_fall_back_to_home(self):
+        p=fixture()
+        args=dict(image_digest=p['imageId'],work_root=p['workRoot'],tool_mounts=p['toolMounts'],
+                  commands=p['commands'],task_started_utc=p['taskStartedUtc'],baseline=p['baseline'],
+                  prior_stored_bytes=0,prior_storage_complete=True,prior_gradle_starts=0)
+        for value in (None,'/work/home/.android','/home/runner/.android','/tools/sdk'):
+            env=dict(p['environment'])
+            if value is None:env.pop('ANDROID_USER_HOME')
+            else:env['ANDROID_USER_HOME']=value
+            with self.subTest(value=value),self.assertRaisesRegex(m.IsolationError,'ENVIRONMENT_PATHS'):
+                m.make_plan(environment=env,**args)
 
     def test_unapproved_commands(self):
         for kind,addition in [('npm','--ignore-scripts=false'),('gradle-strict','assembleRelease'),
@@ -229,8 +242,37 @@ class ControllerTests(unittest.TestCase):
 
     def ready(self):
         c=self.controller;c.cid='b'*64;c.preflight={'status':'ISOLATION_PREFLIGHT_PASSED',
-            'gradleProjectDirectories':{'status':'PROJECT_DIRECTORIES_WRITABLE_INPUTS_FROZEN'}}
+            'gradleProjectDirectories':{'status':'PROJECT_DIRECTORIES_WRITABLE_INPUTS_FROZEN'},
+            'androidPreferences':{'status':'ANDROID_PREFERENCES_WRITABLE_HOME_FROZEN'}}
+        c.native_tools_proof={'status':'FIXED_NATIVE_VERSION_CANARIES_PASSED','imageId':c.plan['imageId']}
         return c
+
+    def test_native_loader_proof_required_before_gradle(self):
+        c=self.ready();del c.native_tools_proof
+        with patch.object(m.subprocess,'Popen') as call:
+            with self.assertRaisesRegex(m.IsolationError,'NATIVE_VERSION_PROOF_REQUIRED'):c.run('gradle-observation')
+            call.assert_not_called()
+        self.assertEqual(c.counts['gradle'],0)
+
+    def test_native_probe_retains_sanitized_loader_failure(self):
+        from types import SimpleNamespace
+        error=OSError(8,'Exec format error','/tools/sdk/private-binary')
+        output=io.StringIO()
+        spec={'command':['/tools/sdk/cmake/3.22.1/bin/cmake','--version'],'pattern':m.NATIVE_TOOLS['cmake'][2]}
+        with patch('sys.argv',['probe',json.dumps(spec)]),patch('sys.stdout',output),patch.object(m.subprocess,'Popen',side_effect=error):
+            exec(compile(m.NATIVE_TOOL_PROBE,'<synthetic-native-loader>','exec'),{})
+        result=json.loads(output.getvalue());self.assertEqual(result['failure'],'OSError')
+        self.assertIn('Exec format error',result['safeError']);self.assertNotIn('/tools/',result['safeError'])
+        self.assertLessEqual(result['outputBytes'],4096)
+
+    def test_fixed_native_version_parsers_accept_tools_and_reject_wrong_cmake(self):
+        cases={'cmake':'cmake version 3.22.1-g37088a8\n','ninja':'1.10.2\n',
+          'clang':'Android clang version 18.0.1 (https://example.invalid/public)',
+          'aapt2':'Android Asset Packaging Tool (aapt) 2.19-12345678',
+          'hermes':'Hermes JavaScript compiler\n  Hermes release version: 250829098.0.17\n'}
+        for key,text in cases.items():
+            with self.subTest(tool=key):self.assertIsNotNone(m.re.search(m.NATIVE_TOOLS[key][2],text))
+        self.assertIsNone(m.re.search(m.NATIVE_TOOLS['cmake'][2],'cmake version 3.22.2'))
 
     def test_gradle_directory_canary_required_before_counter_or_process(self):
         c=self.ready();del c.preflight['gradleProjectDirectories']
@@ -247,6 +289,54 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(proof['sourceMutations'],0)
         self.assertEqual(call.call_args.args[0][:4],['docker','exec',c.cid,'python3'])
         self.assertEqual(c.preflight['gradleProjectDirectories'],proof)
+
+    def test_gradle_requires_preferences_write_and_immutable_home_proof(self):
+        c=self.ready();c.preflight.pop('androidPreferences')
+        with patch.object(m.subprocess,'Popen') as call:
+            with self.assertRaisesRegex(m.IsolationError,'ANDROID_PREFERENCES_PROOF_REQUIRED'):
+                c.run('gradle-observation')
+            call.assert_not_called()
+        self.assertEqual(c.counts['gradle'],0)
+
+    def test_android_preferences_probe_requires_every_boundary(self):
+        c=self.ready()
+        good={'preferencesPath':'/work/android-user-home','environmentBound':True,'preferencesPrivate':True,
+              'preferencesWritable':True,'homeReadOnly':True,'homeEmpty':True}
+        with patch.object(m,'command',return_value=subprocess.CompletedProcess([],0,json.dumps(good).encode(),b'')) as call:
+            proof=c.android_preferences_checks()
+        self.assertEqual(proof['retainedSyntheticCanaryFiles'],1)
+        self.assertEqual(proof['protectedHomeWrites'],0)
+        self.assertEqual(call.call_args.args[0],['docker','exec',c.cid,'python3','-c',m.ANDROID_PREFERENCES_PROBE,c.cid[:12]])
+        for key in good:
+            bad={**good,key:'/unapproved' if key=='preferencesPath' else False}
+            with self.subTest(key=key),patch.object(m,'command',return_value=subprocess.CompletedProcess([],0,json.dumps(bad).encode(),b'')):
+                with self.assertRaisesRegex(m.IsolationError,'ANDROID_PREFERENCES_PROOF'):
+                    c.android_preferences_checks()
+
+    def test_preferences_canary_performs_real_synthetic_io_and_rejects_readonly_target(self):
+        import errno
+        from types import SimpleNamespace
+        prefs=Path('/work/android-user-home');home=Path('/work/home')
+        real_open=m.os.open;real_fstat=m.os.fstat
+        def probe(deny_prefs=False):
+            with tempfile.TemporaryDirectory() as tmp:
+                output=io.StringIO();opened=[]
+                def metadata(path):
+                    return SimpleNamespace(st_mode=stat.S_IFDIR|(0o700 if path==prefs else 0o555),
+                                           st_uid=10001 if path==prefs else 0,st_nlink=1)
+                def opening(path,flags,mode=0o777):
+                    path=Path(path);opened.append(path)
+                    if path.parent==home or deny_prefs:raise PermissionError(errno.EACCES,'synthetic denied')
+                    return real_open(Path(tmp)/path.name,flags&~getattr(m.os,'O_NOFOLLOW',0),mode)
+                def fstat(fd):
+                    s=real_fstat(fd)
+                    return SimpleNamespace(st_mode=stat.S_IFREG|0o600,st_uid=10001,st_nlink=s.st_nlink)
+                with patch('sys.argv',['probe','a'*12]),patch('sys.stdout',output),patch.object(m.os,'environ',{'HOME':str(home),'ANDROID_USER_HOME':str(prefs)}),patch.object(m.os,'getuid',return_value=10001,create=True),patch.object(Path,'lstat',metadata),patch.object(Path,'resolve',lambda p,**kw:p),patch.object(Path,'iterdir',return_value=iter(())),patch.object(m.os,'access',return_value=False),patch.object(m.os,'open',opening),patch.object(m.os,'fstat',fstat),patch.object(m.os,'O_NOFOLLOW',getattr(m.os,'O_NOFOLLOW',0),create=True):
+                    exec(compile(m.ANDROID_PREFERENCES_PROBE,'<synthetic-android-preferences>','exec'),{})
+                return json.loads(output.getvalue()),opened
+        good,opened=probe();self.assertTrue(good['preferencesWritable']);self.assertTrue(good['homeReadOnly'])
+        self.assertTrue(good['homeEmpty']);self.assertEqual(opened[0].parent,home)
+        bad,_=probe(True);self.assertFalse(bad['preferencesWritable']);self.assertTrue(bad['homeReadOnly'])
 
     def test_project_directory_metadata_rejects_nonwritable_or_mutable_inputs(self):
         c=self.ready()

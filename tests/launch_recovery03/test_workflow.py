@@ -218,7 +218,7 @@ class PublicationTests(unittest.TestCase):
     def run_bootstrap(self,outputs):
         class FrozenDatetime(dt.datetime):
             @classmethod
-            def now(cls,tz=None):return cls(2026,11,14,9,14,34,tzinfo=dt.timezone.utc)
+            def now(cls,tz=None):return cls(2026,11,14,9,46,0,tzinfo=dt.timezone.utc)
         m,entries=fixture();packed=zip_bytes(entries);manifest_pin=w.digest(entries['INPUTS.json'])
         with tempfile.TemporaryDirectory(prefix='lr03-publish-') as tmp:
             root=Path(tmp);(root/'lr03-received').mkdir()
@@ -295,9 +295,9 @@ class SessionAuthorizationTests(unittest.TestCase):
         with self.assertRaisesRegex(w.WorkflowError,'PRIOR_RUN_HISTORY_MISSING'):w.validate_carryover(manifest['carryover'])
         w.validate_carryover(manifest['carryover'],execution_session=manifest['executionSession'])
         w.manifest_check(manifest)
-        self.assertEqual(manifest['executionSession']['priorHistory']['previousGradleStarts'],2)
+        self.assertEqual(manifest['executionSession']['priorHistory']['previousGradleStarts'],3)
         self.assertEqual(manifest['executionSession']['priorHistory']['previousSessionGradleStarts'],1)
-        self.assertEqual(manifest['executionSession']['priorHistory']['previousEarlierSessionGradleStarts'],1)
+        self.assertEqual(manifest['executionSession']['priorHistory']['previousEarlierSessionGradleStarts'],2)
         self.assertEqual(manifest['executionSession']['priorHistory']['previousStoragePeak'],'UNPROVEN')
     def test_authorization_or_history_digest_tamper_rejected(self):
         for field in ('authorizationRecord','priorHistory'):
@@ -314,7 +314,10 @@ class SessionAuthorizationTests(unittest.TestCase):
         self.assertEqual(manifest['executionPolicy']['reportReserveSeconds'],300)
         self.assertEqual(manifest['executionPolicy']['gradleStartsMaximum'],2)
         self.assertFalse(manifest['executionPolicy']['signingAllowed'])
-        self.assertEqual(manifest['startedUtc'],'2026-11-14T09:00:34Z')
+        self.assertEqual(manifest['startedUtc'],'2026-11-14T09:32:00Z')
+        self.assertEqual(manifest['executionPolicy']['runNumber'],6)
+        self.assertEqual(manifest['executionPolicy']['runAttempt'],1)
+        self.assertEqual(manifest['executionSession']['id'],'RELEASE-004-LAUNCH-RECOVERY-03-BUILD-SESSION-04')
 
 
 if __name__=='__main__':unittest.main()
