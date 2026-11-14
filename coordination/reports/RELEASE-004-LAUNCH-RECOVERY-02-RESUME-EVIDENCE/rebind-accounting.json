@@ -1,0 +1,18 @@
+{
+  "chargedPreparationMs": 3057404,
+  "expiredPlanSha256": "e2c32612ea51b7dd44618cada3f3686816081c796e4edcda1055e753eb83f60f",
+  "fullInputRehashSkipped": "Completed pinned full Python validation reused; PS rechecks all inputs before child",
+  "gradleInvoked": false,
+  "launcherSha256": "d7d419849c92d1f6a50243cd1a9410da8c5df3472b948d0537b4d5dbfb732e64",
+  "manifestSha256": "8da01bcad5a2aef63d80239228a2645853814e9a103e94760c9255cbcacd8aba",
+  "oldPlanSha256": "9502034ba40e403fbde1125ffd3328a122eb16986e0926ed2db3b3d0371fa02e",
+  "planSha256": "8cbac169ce19980a3d0bcfd4e026779f0b26bfdd27ea5afc42248c19f0907fb5",
+  "preparationDebitSha256": "dc243fd155b6660f069d43b5dc8f29b4ae2c56e1a176a9ea3cdc490110471c18",
+  "previousPreparationMs": 2031929,
+  "remainingTotalMs": 542596,
+  "resumePreparationMs": 905475,
+  "sealReserveMs": 120000,
+  "sealUtc": "2026-11-14T00:25:05.475674+00:00",
+  "startDeadlineUtc": "2026-11-14T00:27:05.475674+00:00",
+  "status": "REBOUND_ONLY_START_BEFORE_DEADLINE"
+}

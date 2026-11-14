@@ -1,0 +1,95 @@
+{
+  "exitCode": 1,
+  "samples": [
+    {
+      "rootBytes": 3879311236,
+      "chargedHostReceiveBytes": 761405314,
+      "elapsedMs": 100292,
+      "freeBytes": 10199298048
+    },
+    {
+      "rootBytes": 4070220397,
+      "chargedHostReceiveBytes": 761431695,
+      "elapsedMs": 106380,
+      "freeBytes": 9861214208
+    },
+    {
+      "rootBytes": 4070241079,
+      "chargedHostReceiveBytes": 761513910,
+      "elapsedMs": 112971,
+      "freeBytes": 9872920576
+    },
+    {
+      "rootBytes": 4071542025,
+      "chargedHostReceiveBytes": 761651357,
+      "elapsedMs": 119658,
+      "freeBytes": 9874640896
+    },
+    {
+      "rootBytes": 4111594169,
+      "chargedHostReceiveBytes": 762224940,
+      "elapsedMs": 126054,
+      "freeBytes": 9804066816
+    },
+    {
+      "rootBytes": 4212761987,
+      "chargedHostReceiveBytes": 802400801,
+      "elapsedMs": 133617,
+      "freeBytes": 9630392320
+    },
+    {
+      "rootBytes": 4214920862,
+      "chargedHostReceiveBytes": 802427625,
+      "elapsedMs": 141482,
+      "freeBytes": 9599238144
+    },
+    {
+      "rootBytes": 4216476793,
+      "chargedHostReceiveBytes": 802542945,
+      "elapsedMs": 147575,
+      "freeBytes": 9586003968
+    }
+  ],
+  "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "preflightElapsedMs": 93799,
+  "networkScope": "all physical host receive since immutable batch baseline; includes preparation/inter-attempt traffic; observational",
+  "batchAttempt": 1,
+  "gradleLaunchRequests": 1,
+  "runnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "activeDescendantsAfterStop": 0,
+  "schemaVersion": 1,
+  "stdoutSha256": "f76b40aca4ce1b47c44931e6eb801638de85b635cbd7a1842482ad755a225086",
+  "completedUtc": "2026-11-14T00:27:37.9452746Z",
+  "planSha256": "8cbac169ce19980a3d0bcfd4e026779f0b26bfdd27ea5afc42248c19f0907fb5",
+  "finalStorage": {
+    "files": 41488,
+    "bytes": 4216479049,
+    "freeBytes": 9590345728
+  },
+  "preparationElapsedMs": 3057404,
+  "invocation": 1,
+  "rootProcessExited": true,
+  "maximumInvocations": 1,
+  "failure": null,
+  "elapsedMs": 151728,
+  "peakObservedRootBytes": 4216479049,
+  "stderrSha256": "e53cfaf497f4e46dda671c2e4efc98a14aa218bea48a0708893dd77f8b6717c8",
+  "startedUtc": "2026-11-14T00:25:06.2057950Z",
+  "chargedHostReceiveBytes": 802665698,
+  "stopReserveBytes": 134217728,
+  "approvalId": "RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-20261113",
+  "runtimeGraphPresent": false,
+  "taskEntryPresent": false,
+  "status": "FAILED",
+  "AAB_READY": false,
+  "preparationDebitSha256": "dc243fd155b6660f069d43b5dc8f29b4ae2c56e1a176a9ea3cdc490110471c18",
+  "manifestSha256": "8da01bcad5a2aef63d80239228a2645853814e9a103e94760c9255cbcacd8aba",
+  "abort": null,
+  "sourceRootPreserved": true,
+  "rawLogsAvailable": true,
+  "storageScope": "entire new batch root including shared tools and all completed attempts; observational",
+  "costActivated": 0,
+  "batchApprovalSha256": "0b6571187addcabcb3ff3afe540a755716d9c81d993deedb5906a29180909505",
+  "stopReserveMs": 60000,
+  "cumulativeElapsedMs": 3209132
+}

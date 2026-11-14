@@ -1,5 +1,80 @@
 **출시상태: NO-GO / 11월 11일 납기 초과**
 
+# RELEASE-004-LAUNCH-RECOVERY-02 — 정리 후 재개 REVIEW (2026-11-14 KST)
+
+**REVIEW / ACTUAL_CHECKSUM_MISMATCH_STOP.** 사용자 승인에 따라 QA RAM 1개를 안전하게 정리해 공간 차단을 해소하고, 공개 입력 전체 검증 및 재개 후보 회귀시험 후 추가 승인분의 **Gradle 1/3**을 실제 실행했다. 이번에는 Expo 플러그인 구성까지 진행했으나 Kotlin serialization 플러그인 POM의 **등록된 SHA-256과 실제 SHA-256이 달라** strict verification이 중단했다. 체크섬 누락이 아니므로 지시서의 명시적 중단 조건을 적용했다. 정책 변경·관측 hash 추가·두 번째 호출은 하지 않았다. 실제 graph 없음, **AAB_READY=false / PRODUCTION_NO_GO**, AAB 빌드·서명0/1 유지.
+
+- 기준: 원격/로컬 `68b6e4d3707d715dedb8803d57ea975151a74ccc` 일치, clean/fetch/ff-only와 workspace 확인. 최신 REWORK와 사용자 “승인한다정리하고 마저 작업해라”를 적용했다.
+- 후보 구현: `28721aaf2dbf2f3cf497e3ec8c038a8e236480ff` (graph_launch.py, run-graph.ps1, test_graph_batch.py).
+- 정리 별도 커밋: `5f04757745c970d5cd72a40bb81b856618c96388`. [단일 파일 정리 결과](STORAGE-CLEANUP-20261114-RESULT.md).
+- [증거 색인](RELEASE-004-LAUNCH-RECOVERY-02-RESUME-EVIDENCE/review-evidence-index.json) · [실제 영수증](RELEASE-004-LAUNCH-RECOVERY-02-RESUME-EVIDENCE/graph-launch-receipt-sanitized.json) · [불일치 근거](RELEASE-004-LAUNCH-RECOVERY-02-RESUME-EVIDENCE/checksum-mismatch.json).
+
+## 정리와 최소 재개 구현
+
+ui-audit AVD의 RAM backing 파일 **1개 /2,684,420,096bytes**만 정리했다. 삭제 직후 C: 여유7,579,021,312→10,263,441,408bytes. 배타적 열기 및 삭제 중 접근 가드, 정확한 LiteralPath, parent/reparse/hardlink 검사를 수행했다. 나머지 AVD96파일의 metadata가 전부 동일했다. RAM 3개·Gradle transforms2곳·기존 실패 공간·키·DB·녹음은 보존했다. 처음 네 파일 일괄 요청은 자동 검토가 실행 전 거부했고, 이후 제안된 한 파일만의 좁은 대안이 승인돼 실행됐다. 상세 승인 정정은 정리 보고서에 보존한다.
+
+기존 a1의 source/tools/cache를 새로 복사하지 않았다. **미시작 a1에만 controlRevision=2**를 허용해 기존 run-graph.ps1/graph-plan.json을 그대로 보존하고 새 run-graph-r2.ps1/graph-plan-r2.json을 결속했다. 기존 plan SHA는 `9502034ba40e403fbde1125ffd3328a122eb16986e0926ed2db3b3d0371fa02e`로 동일하다. 같은 원자적 graph-invocation.json 표식을 사용하며 시작 뒤 revision 변경과 다른 회차로의 전용을 거부한다. 반복 PowerShell provider 호출을 직접 .NET metadata 조회로 줄이되 파일 종류·누락·모든 부모 reparse 검사를 유지했다.
+
+공개 입력 **39,033개**의 전체 Python SHA 검증을 완료했다. 첫 봉인의 120초 준비 예약을 넘겼으므로 그 계획은 실행하지 않았다. 검증이 끝난 미실행 r2 원문을 별도 로컬 파일로 모두 보존한 뒤, **이번에 생성한 r2 manifest/plan/debit의 준비 시간 및 대응 digest만 증가 방향으로 재결속**했다. 원래 v1/source/tools/두 runner 바이트는 변경하지 않았다. 이미 끝난 Python 전체 검증을 재사용했으며 실행기에서도 전체 실제 입력을 다시 대조했다. 이 재결속은 Gradle 재시도가 아니다.
+
+- 최종 plan SHA: `8cbac169ce19980a3d0bcfd4e026779f0b26bfdd27ea5afc42248c19f0907fb5`.
+- manifest SHA: `8da01bcad5a2aef63d80239228a2645853814e9a103e94760c9255cbcacd8aba`.
+- 새 runner SHA: `d7d419849c92d1f6a50243cd1a9410da8c5df3472b948d0537b4d5dbfb732e64`.
+- strict policy SHA: `68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036` (변경0,317component/809artifact/811checksum).
+
+## 실제 실행 및 정확한 중단 원인
+
+명령은 `powershell.exe -NoProfile -NonInteractive -File <BATCH_ROOT>\a1\control\run-graph-r2.ps1 -PlanPath <BATCH_ROOT>\a1\control\graph-plan-r2.json -PlanSha256 8cbac169ce19980a3d0bcfd4e026779f0b26bfdd27ea5afc42248c19f0907fb5 -ApprovedRoot <BATCH_ROOT>\a1`이었다. 봉인된 Java/Gradle9.3.1을 직접 실행하며 요청 task는 `:app:veroryPublicClosureProbe` 하나, `--dependency-verification=strict`를 유지했다. 전체 Java 인수·환경 이름은 로컬 고정 plan/표식에 보존했다. AAB/assemble/bundle/sign 실행0.
+
+감독 시작 **2026-11-14 09:25:06 KST**, 종료09:27:37 KST. 영수증의 startedUtc는 전체 PowerShell 감독 시작이며 Java 시작 시각으로 오인하지 않는다. 실제 Gradle 로그는49초로 표시했다.
+
+| 항목 | 결과 |
+|---|---|
+| 실패 위치 | expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin-shared/build.gradle.kts:4 |
+| 좌표 | org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin:1.9.24 |
+| 대상 | org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom |
+| 사전 등록 | 707bytes, SHA256 `e15425b74ed3c48d6aee0f21deef4c4399e96d5e25677bf155954d3816116482`, 기존 공식 Gradle Plugin Portal HTTPS 증거 |
+| 실제 관측 | 1,509bytes, SHA256 `b24f5df79d10a8df52b0c7fc2766ec4907ab8c3cefe2b95082c95f3f870a0327`, Gradle 보고 repository=MavenRepo |
+| 실패 HTML SHA256 | `f46f30397a42427ea57926f709bede3455e48bb678aafbe0271b9d7a13c5f485` |
+| 종료 | exit1, abort=null, 감독 오류failure=null, root 종료true, 자손0 |
+| 실제 그래프 | taskEntry0, runtime-graph 없음. component/edge/variant/constraint/unresolved 수 UNKNOWN |
+| 승인 횟수 | 이전 Phase A1/1 그대로, 새1/3 사용·잔여2회. AAB/서명0/1 |
+
+실제 수신 origin은 repository 표시만으로 독립 증명하지 못했다. 저장소별 POM 표현 차이인지 변조인지 아직 판단하지 않았다. **실제 mismatch를 missing checksum으로 바꾸거나 관측 cache를 신뢰 근거로 승격하지 않았다.** 추가 다운로드0·실패 후 재호출0·정책 수정0. 실제 graph 검사기는 입력이 없어 NOT_RUN이다.
+
+## 자원 한도·검증·보존
+
+| 항목 | 결과 |
+|---|---|
+| 사전 준비 차감 | 과거2,031,929ms + 이번905,475ms + 보수적 봉인 예약120,000ms = **3,057,404ms** |
+| 실제 전체 PS 감독 | **151,728ms**, 이 중 preflight93,799ms. Gradle 자체49초와 구분 |
+| 누적 | **3,209,132ms /53분29.132초**. 종료 시점 잔여 상한390,868ms/6분30.868초이며 이후 준비 시간을 더 차감해야 함. 시간/수신 예산 초기화 없음 |
+| 호스트 수신 | 시작761,373,294→종료802,665,698bytes. 구간41,292,404bytes, 준비·다른 호스트 활동 포함. Gradle 전용 다운로드량 아님 |
+| 새 batch root | 시작3,878,113,897→종료4,216,479,049bytes/41,488files, 관측 peak동일. 로그/영수증 후속 기록은 추가 metadata |
+| 최소 관측 여유 | **9,586,003,968bytes**, 종료9,590,345,728bytes. 8GiB+128MiB 기준 이상 |
+| 한도/비용 | 시간·수신·저장·여유 중단 없음. OS hard quota/완전격리 주장은 하지 않음. CI/신규유료자원/유료AI/실결제0 |
+| 회귀 | **425 PASS /0 FAIL /0 SKIP** = launch_recovery02 192 + public_closure71 + aab88_candidate27 + hosted_graph10 + hosted_graph02 125 |
+| 초기 시험 실패 | 새 junction fixture의 PS5 NonInteractive cleanup prompt1건. 정확한 새 junction의 nonrecursive 삭제로 수정 후192전체 재통과. 실패한 합성 fixture 보존 |
+| 실행 후 대조 | 선택된 control/lock/guard/policy13개 SHA 일치. 전체 실행 후 tree byte 불변을 주장하지 않음 |
+
+[시험 증거](RELEASE-004-LAUNCH-RECOVERY-02-RESUME-EVIDENCE/related-tests.json) · [실행 후 대조](RELEASE-004-LAUNCH-RECOVERY-02-RESUME-EVIDENCE/post-control-verification.json) · [준비 차감](RELEASE-004-LAUNCH-RECOVERY-02-RESUME-EVIDENCE/rebind-accounting.json).
+
+동결 app `0e632c59d775e072936044d5dce247ae74fb8cc2`, runner `b48b187cc959e177dea71d8363c3daacdee7bfad`, server `8d31ca303c7ab3cc40b910c667c013d537d5f9bf` ref 동일. 실제 키/P12/암호/DPAPI·Firebase·사용자 DB/녹음·기기 접근0. 이전 실패 root/로그/정책과 원본 캐시 보존. raw logs/POM/HTML, 개인경로 포함 manifest와 어댑터 ID는 로컬 Git 제외 보존, 공개 제출은 비식별 요약·해시만 사용했다.
+
+## 출시 관문과 가장 작은 후속 검토
+
+L1 BLOCKED→BLOCKED, L2~L5 BLOCKED→BLOCKED, L6 UNKNOWN→UNKNOWN; 해제0/6. **즉시 공간 차단은 해소됐고 실제 구성 단계는 전진했지만, 단일 최우선 P0는 여전히 L1의 실제 release graph/서명 Internal 앱88 후보 부재**다. 현재 구체적 차단은 위 POM의 체크섬 불일치다. 앱 안정성/권리·운영 비용/복구/Play 관문을 이번 진단 성공으로 대체하지 않는다.
+
+가장 작은 다음 검토는 **해당 POM 한 좌표의 공식 Plugin Portal와 Maven 배포 바이트·의미를 비교하고, 정당한 차이가 입증되는 경우에만 기존 pin을 보존한 정확한 대안 해시 정책을 별도 검토하는 것**이다. 현재 지시가 actual mismatch 시 중단을 요구하므로 이번에는 취득·pin 추가·재호출을 진행하지 않았다. 재개하려면 이 불일치의 검토 결정과 준비를 포함한 현실적인 남은 시간 예산이 필요하다. 남은2회 횟수만으로 시간이나 무결성 조건을 재설정할 수 없다. 새 TASK는 발행하지 않았다.
+
+내부 테스트/공개 출시일은 actual graph·전체 closure·별도 서명 AAB·실기기 E2E·운영/Play 관문이 남아 산정 불가다. TASK-026/028·Track B HOLD, AI 공개 OFF 방침/출시 NO-GO 유지. 결과 REVIEW 일반 push 및 원격 SHA 대조 후 중단한다.
+
+---
+
+## 보존된 2026-11-13 REVIEW (아래 수치는 재개 전 기록)
+
+**출시상태: NO-GO / 11월 11일 납기 초과**
+
 # RELEASE-004-LAUNCH-RECOVERY-02 — 추가 3회 승인 REWORK 결과 (2026-11-13 22시 KST)
 
 **REVIEW / PARTIAL_IMPLEMENTATION / PREEXECUTION_BLOCKED.** 누적 3회 실행기와 공개 입력 준비를 완료했으나, 시작 직전 검사 중 C: 여유가 승인 최소 **8GiB 아래로 감소**해 이 작업의 사전검사 프로세스만 중단했다. **추가 Gradle 0/3, 이전 Phase A 1/1, AAB 빌드·서명0/1**이다. 실제 release graph는 여전히 없다. 조건이 깨진 뒤 재시도·삭제·검증 완화를 하지 않았다.

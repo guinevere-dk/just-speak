@@ -1,0 +1,26 @@
+{
+  "classification": "ACTUAL_SHA256_MISMATCH_NOT_MISSING_CHECKSUM",
+  "coordinate": "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin:1.9.24",
+  "artifact": "org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom",
+  "expected": {
+    "bytes": 707,
+    "evidenceFile": "maven-bootstrap-audit.json",
+    "evidenceTier": "OFFICIAL_HTTPS_BYTES",
+    "independentSignatureVerified": false,
+    "officialUrl": "https://plugins.gradle.org/m2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom",
+    "repository": "https://plugins.gradle.org/m2",
+    "sha256": "e15425b74ed3c48d6aee0f21deef4c4399e96d5e25677bf155954d3816116482",
+    "sizeSource": "OFFICIAL_RESPONSE_BYTES"
+  },
+  "observedBytes": 1509,
+  "observedSha256": "b24f5df79d10a8df52b0c7fc2766ec4907ab8c3cefe2b95082c95f3f870a0327",
+  "gradleReportedRepository": "MavenRepo",
+  "actualNetworkOriginIndependentlyProven": false,
+  "htmlSha256": "f46f30397a42427ea57926f709bede3455e48bb678aafbe0271b9d7a13c5f485",
+  "graphCaptured": false,
+  "taskEntered": false,
+  "retryAfterMismatch": 0,
+  "policyChangedAfterMismatch": false,
+  "compromiseProven": false,
+  "nextReview": "Compare official repository POM bytes and semantics before considering separately reviewed hash alternatives. No observed-cache trust promotion."
+}

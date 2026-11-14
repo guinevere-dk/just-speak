@@ -1,0 +1,55 @@
+{
+  "status": "REVIEW_CHECKSUM_MISMATCH_STOP",
+  "newGradleCalls": 1,
+  "newApprovalMaximum": 3,
+  "previousPhaseACalls": 1,
+  "previousPhaseAMaximum": 1,
+  "AABBuildAndSigningCalls": 0,
+  "AABApprovalMaximum": 1,
+  "graphCaptured": false,
+  "AAB_READY": false,
+  "PRODUCTION_NO_GO": true,
+  "runtimeGraphComponentCount": null,
+  "runtimeGraphEdgeCount": null,
+  "implementationSha": "28721aaf2dbf2f3cf497e3ec8c038a8e236480ff",
+  "storageCleanupCommit": "5f04757",
+  "rawEvidence": {
+    "gradle.stdout.log": {
+      "bytes": 1055,
+      "sha256": "f76b40aca4ce1b47c44931e6eb801638de85b635cbd7a1842482ad755a225086",
+      "localOnly": true
+    },
+    "gradle.stderr.log": {
+      "bytes": 1201,
+      "sha256": "e53cfaf497f4e46dda671c2e4efc98a14aa218bea48a0708893dd77f8b6717c8",
+      "localOnly": true
+    },
+    "dependency-verification-report.html": {
+      "bytes": 9204,
+      "sha256": "f46f30397a42427ea57926f709bede3455e48bb678aafbe0271b9d7a13c5f485",
+      "localOnly": true
+    },
+    "seal-resume.py": {
+      "bytes": 3927,
+      "sha256": "3e176ce8889e88cd94311683761af7383bf1cd400b8ad51f3e165fce83770981",
+      "localOnly": true
+    },
+    "rebind-expired-seal.py": {
+      "bytes": 5999,
+      "sha256": "886ffcf839a1f5a0d7250fb9b4142457e5a53dca930ad2137c9623e8af909393",
+      "localOnly": true
+    },
+    "seal-a1-r2-receipt.json": {
+      "bytes": 895,
+      "sha256": "7739204e51f6863bc2f2cc0a98ceab8742a4815d8c88aca645a869b3e905cc75",
+      "localOnly": true
+    },
+    "supervisor-exit.json": {
+      "bytes": 71,
+      "sha256": "f9703b03612efc2181b44a02c8a8aeb7cafb7c62ccd58346fe3e0de3b706b255",
+      "localOnly": true
+    }
+  },
+  "oldPlanUnchangedSha256": "9502034ba40e403fbde1125ffd3328a122eb16986e0926ed2db3b3d0371fa02e",
+  "snapshotUtc": "2026-11-14T00:29:55.209603+00:00"
+}

@@ -1,0 +1,35 @@
+{
+  "observedUtc": "2026-11-14T00:25:50.212775+00:00",
+  "launchRecovery02": {
+    "tests": 192,
+    "passed": 192,
+    "failed": 0,
+    "skipped": 0
+  },
+  "otherSuites": [
+    {
+      "suite": "public_closure",
+      "exitCode": 0,
+      "summary": "----------------------------------------------------------------------\nRan 71 tests in 1.040s\n\nOK"
+    },
+    {
+      "suite": "aab88_candidate",
+      "exitCode": 0,
+      "summary": "----------------------------------------------------------------------\nRan 27 tests in 0.549s\n\nOK"
+    },
+    {
+      "suite": "hosted_graph",
+      "exitCode": 0,
+      "summary": "----------------------------------------------------------------------\nRan 10 tests in 0.271s\n\nOK"
+    },
+    {
+      "suite": "hosted_graph02",
+      "exitCode": 0,
+      "summary": "----------------------------------------------------------------------\nRan 125 tests in 1.869s\n\nOK"
+    }
+  ],
+  "totalPassed": 425,
+  "totalFailed": 0,
+  "totalSkipped": 0,
+  "initialFixtureFailure": "New metadata test cleanup prompted under PS5 NonInteractive; fixed newly-created junction nonrecursive removal; full 192 rerun passed. Initial failed fixture preserved."
+}

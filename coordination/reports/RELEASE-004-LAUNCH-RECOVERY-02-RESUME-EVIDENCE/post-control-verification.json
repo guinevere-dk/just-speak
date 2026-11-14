@@ -1,0 +1,88 @@
+{
+  "scope": "selected control/lock/guard/policy only; no full post-execution tree hash claim",
+  "checked": 13,
+  "allMatched": true,
+  "files": [
+    {
+      "path": "control/original-internal-play-canary.gradle",
+      "bytes": 4012,
+      "sha256": "48d598b2fd2ff5489a56694c4b560d7691552022095e993bcfb46013696f3ac2",
+      "matchesPreflight": true
+    },
+    {
+      "path": "control/original-transfer-workspace.gradle",
+      "bytes": 1577,
+      "sha256": "8197a934ea0dd781367801873495def9227e8a105a265a31b3d6a8dafd2a0016",
+      "matchesPreflight": true
+    },
+    {
+      "path": "control/playWindowsJob.cs",
+      "bytes": 31015,
+      "sha256": "62394a18101141ba23750f6c4929a76b8c165084f6d6d96d2dd8e789efd71d22",
+      "matchesPreflight": true
+    },
+    {
+      "path": "control/probe.init.gradle",
+      "bytes": 9940,
+      "sha256": "830944c0e0895ea11da58383197986d2941d7580ba000b1621049f428873c2e7",
+      "matchesPreflight": true
+    },
+    {
+      "path": "source/package-lock.json",
+      "bytes": 433393,
+      "sha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+      "matchesPreflight": true
+    },
+    {
+      "path": "source/android/settings.gradle",
+      "bytes": 1266,
+      "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "matchesPreflight": true
+    },
+    {
+      "path": "source/android/app/internal-play-canary.gradle",
+      "bytes": 4232,
+      "sha256": "5ce56f5e035050f937318a401ab3489cee86789b2d6bbafc0c443872a02a53ef",
+      "matchesPreflight": true
+    },
+    {
+      "path": "source/android/app/transfer-workspace.gradle",
+      "bytes": 1796,
+      "sha256": "b0ed6ea44ed1a0bffc81f8eac5580cc6195bd1eaf74f671ec58e9967d13e045e",
+      "matchesPreflight": true
+    },
+    {
+      "path": "control/run-graph.ps1",
+      "bytes": 24107,
+      "sha256": "8c8b315829e0b5db84e2b1e55fa12bcf5a395f760d537f19e4f78c00fa8c31df",
+      "matchesPreflight": true
+    },
+    {
+      "path": "control/public-plugin-trust-manifest.json",
+      "bytes": 655880,
+      "sha256": "857b771cd977a8e48ef84d9891deaf3b9d07ecb912a0df363fb809ae19ae5fd6",
+      "matchesPreflight": true
+    },
+    {
+      "path": "source/android/gradle/verification-metadata.xml",
+      "bytes": 166507,
+      "sha256": "68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036",
+      "matchesPreflight": true
+    },
+    {
+      "path": "control/graph-plan.json",
+      "bytes": 8596380,
+      "sha256": "9502034ba40e403fbde1125ffd3328a122eb16986e0926ed2db3b3d0371fa02e",
+      "matchesPreflight": true
+    },
+    {
+      "path": "control/run-graph-r2.ps1",
+      "bytes": 28303,
+      "sha256": "d7d419849c92d1f6a50243cd1a9410da8c5df3472b948d0537b4d5dbfb732e64",
+      "matchesPreflight": true
+    }
+  ],
+  "frozenAppSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "frozenRunnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "frozenServerSha": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+}

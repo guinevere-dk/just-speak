@@ -1,28 +1,26 @@
 **출시상태: NO-GO / 2026-11-11 납기 초과**
 
-# 매일 오픽 — 협업 현재 상태 (2026-11-13 KST)
+# 매일 오픽 — 협업 현재 상태 (2026-11-14 KST)
 
 - `PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false`, AI 공개 기능 OFF 방침 유지. 현재 운영 flag 실측과 혼동하지 않는다.
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [최신 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW — PREEXECUTION_BLOCKED_GRAPH_0_OF_3
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW — ACTUAL_CHECKSUM_MISMATCH_STOP
 
 | 항목 | 현재 |
-| --- | --- |
-| 상태 | **REVIEW / PARTIAL_IMPLEMENTATION / C_FREE_BELOW_APPROVED_MINIMUM**. 새 승인3회는 미사용 |
-| 지시서 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md), 최신 원격 `0f56306ff8005b26a4795b2928c38d2b6ca0f6f7` clean/fetch/ff-only |
-| 모델 | Astra Ultra 권고, 독립 경계 검토 하위 에이전트에 명시. 메인 설정 독립 확인 불가 |
-| 구현 | `c089355dd1b0bb353b19b8ee3f53d037a84b1741` 누적3회 실행기. `ba111b374094bf7c5bbe16815ba54968d1ef056a` 공간 조기 거부 후속 후보. `5b969494a6f5c7fce06f9fa9d01d776322dbd954` 준비시간/PS 전체 감독 누적 차감 |
-| 공개 입력 | 새39,031파일/3,860,891,668bytes 전체 SHA 대조. 공유 도구는 새 물리 사본 한 벌, 시도별 fresh source/cache. 기존 compiled cache 복사0 |
-| 체크섬 | 기존806후보에 공식 JAR3개만 추가: 317component/809artifact/811hash. 이전 pin 변경0, 독립 publisher PGP 미검증. 실제 선택 graph 증명 아님 |
-| 실제 실행 | 시작 전 검사 중 C: 여유7,558,717,440bytes로8GiB 미달해 정확한 자체 PS검사1개 종료. 시작 표식/캐시/출력0 → **새 Gradle0/3**, 이전 Phase A1/1 유지 |
-| 자원 | 새root3,869,488,547bytes, 마지막 호스트수신94,770,474bytes. 실제 Gradle 감독시간0, 준비~최종 확인33분51.929초 차감안(추가 준비 전 잔여 최대26분08.071초). 새 공개 사본만 NTFS압축, 기존/사용자 자료 삭제0 |
-| 검증 | 최종 **422 PASS/실패0/제외0**, 별도 정책5건, workspace/diff 통과 |
-| 보고 | [RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [새 증거](reports/RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-EVIDENCE/review-evidence-index.json) |
-| 단일 우선 P0 | L1 실제 graph/서명 Internal 앱88 후보 부재. 즉시 차단은 C: 공간 미달. 소유자가 보호 자료 보존하며 여유 안정 확보(권장12GiB); 기존 남은3회 호출 유지, 시간/수신/저장 예산은 승계·재결속 |
-| 보존 | frozen app/runner/server·이전 실패 증거·키/Firebase/DB·녹음·기존cache 보존. AAB/서명0/1, Play/AI/결제/운영 실행0. TASK026/028·TrackB HOLD |
-| 출시/검토 | L1~L5 BLOCKED/L6 UNKNOWN, 해제0/6. AAB_READY=false/PRODUCTION_NO_GO. **ChatGPT 검토 대기**, 다음 TASK 없음 |
+|---|---|
+| 상태 | **REVIEW / 새 Gradle1/3 실행, 실제 POM SHA256 불일치로 중단**. 미등록 checksum과 구분, 재호출0 |
+| 지시서 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md). 원격68b6e4d clean/fetch/ff-only 및 사용자 정리·재개 승인 |
+| 구현 | `28721aaf2dbf2f3cf497e3ec8c038a8e236480ff` — 미시작a1 r2 재결속·동일1회표식·.NET 경로검사. 원래 v1/앱/runner 보존 |
+| 정리 | `5f04757745c970d5cd72a40bb81b856618c96388` — QA RAM1개2,684,420,096bytes. AVD96파일 metadata동일. RAM3개/cache2곳 보존. [정리 결과](reports/STORAGE-CLEANUP-20261114-RESULT.md) |
+| 실제 실행 | 새1/3, 이전PhaseA1/1. exit1/자손0/abort없음. taskEntry0·graph없음. AAB/서명0/1 유지 |
+| 정확한 차단 | Kotlin serialization plugin1.9.24 POM expected `e15425b7…` vs actual `b24f5df7…`. 기존 Plugin Portal 증거와 MavenRepo 관측 바이트 불일치. 변조 여부 미확정, 정책 변경0 |
+| 한도 | 누적53분29.132초, 종료 시 남은상한6분30.868초(추가 준비 전). 호스트수신802,665,698bytes, root4,216,479,049bytes, 최저C여유9,586,003,968bytes. 한도 초기화0 |
+| 검증 | **425 PASS/0 FAIL/0 SKIP**, 초기 fixture cleanup 실패 수정 후 재통과, 핵심입력13개 실행 후 SHA일치, workspace/diff 확인 |
+| 보고 | [RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [실제 증거](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESUME-EVIDENCE/review-evidence-index.json) |
+| 단일 우선 P0 | L1 actual graph/서명 Internal88 없음. 다음 최소 검토는 정확한 POM1좌표 공식 배포 차이 입증과 별도 해시 정책 검토·남은 시간 재산정 |
+| 보존/검토 | 동결app/runner/server·키/Firebase/DB·녹음/원본cache/실패증거 보존. Play/운영/기기/AI/실결제0. L1~L5 BLOCKED/L6 UNKNOWN·AAB_READY=false·NO_GO·TASK026/028/TrackB HOLD. ChatGPT 검토 대기, 다음TASK없음 |
 
 ## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW → ChatGPT PASS (문서만)
 
