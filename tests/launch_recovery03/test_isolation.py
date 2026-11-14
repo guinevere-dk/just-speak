@@ -1,0 +1,356 @@
+"""Pure/fake-host controls: never starts Docker, Gradle, npm or network."""
+import copy
+import datetime as dt
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import stat
+import unittest
+from unittest.mock import patch
+
+from scripts.launch_recovery03 import isolation as m
+
+
+def fixture():
+    commands={
+      'npm':['/tools/node/bin/node','/tools/node/lib/node_modules/npm/bin/npm-cli.js',
+             'ci','--ignore-scripts','--no-audit','--no-fund','--fetch-retries=0'],
+      'gradle-observation':['/work/gradle/gradle-9.3.1/bin/gradle','--no-daemon','--console=plain',
+                           '--project-dir','/work/source/android','--write-verification-metadata','sha256',':app:bundleRelease'],
+      'gradle-strict':['/work/gradle/gradle-9.3.1/bin/gradle','--no-daemon','--console=plain',
+                      '--project-dir','/work/source/android','--dependency-verification=strict',':app:bundleRelease']}
+    return m.make_plan(image_digest='sha256:'+'a'*64,work_root='/mnt/lr03-fixture',
+       tool_mounts={'jdk17':'/usr/lib/jvm/jdk17','jdk21':'/usr/lib/jvm/jdk21',
+                    'node':'/opt/hostedtoolcache/node/22/x64','sdk':'/usr/local/lib/android/sdk'},
+       environment={'HOME':'/work/home','GRADLE_USER_HOME':'/work/gradle-home','JAVA_HOME':'/tools/jdk17',
+                    'ANDROID_HOME':'/tools/sdk','PATH':'/tools/node/bin:/usr/bin:/bin'},
+       commands=commands,task_started_utc=dt.datetime.now(dt.timezone.utc).isoformat(),
+       baseline={'images':{},'physicalInterfaces':['eth0']},prior_received_bytes=100)
+
+
+def inspection(p):
+    c={'Id':'b'*64,'Image':p['imageId'],
+       'Config':{'User':'10001:10001','Entrypoint':['/bin/sh'],'Cmd':['-c','exec sleep infinity'],
+                 'Env':[k+'='+v for k,v in p['environment'].items()]},
+       'HostConfig':{'ReadonlyRootfs':True,'Privileged':False,'PidMode':'','IpcMode':'private',
+                    'CgroupnsMode':'private','NetworkMode':'lr03-test','CapDrop':['ALL'],'CapAdd':None,
+                    'SecurityOpt':['no-new-privileges:true'],'PidsLimit':512,'RestartPolicy':{'Name':'no'},
+                    'Devices':[],'DeviceRequests':None,'LogConfig':{'Type':'none'},
+                    'Tmpfs':{'/tmp':'rw,nosuid,nodev,size=67108864'}},
+       'Mounts':[{'Type':'bind','Destination':'/work','Source':p['workRoot'],'RW':True}]+
+                [{'Type':'bind','Destination':'/tools/'+k,'Source':v,'RW':False} for k,v in p['toolMounts'].items()],
+       'NetworkSettings':{'Networks':{'lr03-test':{}}}}
+    n={'Name':'lr03-test','Driver':'bridge','EnableIPv6':False,
+       'Options':{'com.docker.network.bridge.name':'br-lr03test'}}
+    return c,n
+
+
+class PlanTests(unittest.TestCase):
+    def test_valid_plan_is_public(self):
+        p=fixture();self.assertEqual(p['limits']['gradleInvocations'],2)
+        self.assertEqual(p['commandsSha256'],m.digest(p['commands']))
+
+    def test_no_real_localhost_execution(self):
+        with patch.object(m.platform,'system',return_value='Windows'),patch.object(m,'json_command') as call:
+            with self.assertRaisesRegex(m.IsolationError,'EPHEMERAL_HOST_REQUIRED'):m.assert_host()
+            call.assert_not_called()
+
+    def test_unapproved_commands(self):
+        for kind,addition in [('npm','--ignore-scripts=false'),('gradle-strict','assembleRelease'),
+                              ('gradle-observation',':app:installRelease')]:
+            p=fixture();p['commands'][kind].append(addition)
+            with self.subTest(kind=kind),self.assertRaises(m.IsolationError):m.validate_commands(p['commands'])
+
+    def test_no_task_alias_or_two_tasks(self):
+        p=fixture();p['commands']['gradle-strict'][-1]='bundleRelease'
+        with self.assertRaises(m.IsolationError):m.validate_commands(p['commands'])
+
+    def test_observation_needs_sha256_not_pgp(self):
+        p=fixture();p['commands']['gradle-observation'][-2]='pgp'
+        with self.assertRaises(m.IsolationError):m.validate_commands(p['commands'])
+
+    def test_strict_cannot_write_metadata(self):
+        p=fixture();p['commands']['gradle-strict']+=['--write-verification-metadata','sha256']
+        with self.assertRaises(m.IsolationError):m.validate_commands(p['commands'])
+
+    def test_missing_flag_value(self):
+        p=fixture();p['commands']['gradle-strict']+=['--init-script']
+        with self.assertRaises(m.IsolationError):m.validate_commands(p['commands'])
+
+    def test_path_syntax_rejects_escape(self):
+        for value in ('/a/../b','/a,b','relative','/a\\b','/a\nother'):
+            with self.subTest(value=value):
+                with self.assertRaises(m.IsolationError):m._path(value)
+
+    def test_sibling_new_tools_outside_mutable_mount(self):
+        p=fixture();kwargs=dict(image_digest=p['imageId'],work_root='/mnt/lr03-fixture/work',
+             task_storage_root='/mnt/lr03-fixture',tool_mounts={**p['toolMounts'],
+              'sdk':'/mnt/lr03-fixture/tools/sdk','gradle':'/mnt/lr03-fixture/tools/gradle/gradle-9.3.1'},
+             environment=p['environment'],commands=p['commands'],task_started_utc=p['taskStartedUtc'],baseline=p['baseline'])
+        result=m.make_plan(**kwargs);self.assertEqual(result['taskStorageRoot'],'/mnt/lr03-fixture')
+        kwargs['tool_mounts']['sdk']='/mnt/lr03-fixture/work/sdk'
+        with self.assertRaises(m.IsolationError):m.make_plan(**kwargs)
+
+    def test_fixed_audit_commands(self):
+        p=fixture();aab='/work/source/android/app/build/outputs/bundle/release/app-release.aab'
+        p['commands'].update({
+          'aab-validate':['/tools/jdk17/bin/java','-jar','/work/audit/bundletool.jar','validate','--bundle='+aab],
+          'aab-manifest':['/tools/jdk17/bin/java','-jar','/work/audit/bundletool.jar','dump','manifest','--bundle='+aab,'--module=base'],
+          'aab-certificates':['/tools/jdk17/bin/java','/work/audit/UnsignedRead.java',aab]})
+        m.validate_commands(p['commands'])
+        for kind in m.AUDIT_KINDS:
+            bad=copy.deepcopy(p['commands']);bad[kind].append('-javaagent:/private/evil.jar')
+            with self.subTest(kind=kind),self.assertRaises(m.IsolationError):m.validate_commands(bad)
+
+    def test_audit_arbitrary_path_forbidden(self):
+        p=fixture();p['commands']['aab-certificates']=['/tools/jdk17/bin/java','/work/source/Evil.java','/work/a.aab']
+        with self.assertRaises(m.IsolationError):m.validate_commands(p['commands'])
+
+    def test_work_root_cannot_be_renamed_by_child(self):
+        def info(uid,gid,mode):return type('S',(),{'st_uid':uid,'st_gid':gid,'st_mode':stat.S_IFDIR|mode})()
+        m.assert_protected_work_root(info(1001,1001,0o755))
+        for row in (info(1001,1001,0o777),info(10001,1001,0o755),info(1001,10001,0o775)):
+            with self.assertRaisesRegex(m.IsolationError,'WORK_ROOT_CHILD_WRITABLE'):m.assert_protected_work_root(row)
+
+    def test_storage_scan_uses_nofollow_dirfd(self):
+        entries=[type('E',(),{'name':'regular'})(),type('E',(),{'name':'link'})()]
+        scan=unittest.mock.MagicMock();scan.__enter__.return_value=iter(entries)
+        values=[type('S',(),{'st_mode':stat.S_IFREG,'st_size':17})(),type('S',(),{'st_mode':stat.S_IFLNK,'st_size':23})()]
+        with patch.object(m.os,'O_DIRECTORY',1,create=True),patch.object(m.os,'O_NOFOLLOW',2,create=True),patch.object(m.os,'open',return_value=100) as opening,patch.object(m.os,'close'),patch.object(m.os,'scandir',return_value=scan),patch.object(m.os,'stat',side_effect=values) as stating:
+            self.assertEqual(m.tree_bytes('/synthetic-root'),40)
+        self.assertEqual(opening.call_count,1)
+        self.assertTrue(all(x.kwargs=={'dir_fd':100,'follow_symlinks':False} for x in stating.call_args_list))
+
+
+class InspectionTests(unittest.TestCase):
+    def proof(self,p,c,n):
+        return m.inspect_proof(p,c,n,'b'*64,'lr03-test','br-lr03test')
+
+    def test_good_inspection(self):
+        p=fixture();c,n=inspection(p);self.assertTrue(self.proof(p,c,n)['nonRoot'])
+
+    def test_security_mutations_rejected(self):
+        mutations={'ReadonlyRootfs':False,'Privileged':True,'PidMode':'host','IpcMode':'host',
+                   'CgroupnsMode':'host','NetworkMode':'host','CapDrop':[], 'CapAdd':['SYS_ADMIN'],
+                   'SecurityOpt':['seccomp=unconfined'],'PidsLimit':-1,
+                   'RestartPolicy':{'Name':'always'},'Devices':[{'PathOnHost':'/dev/sda'}],
+                   'DeviceRequests':[{}],'LogConfig':{'Type':'json-file'}}
+        for key,value in mutations.items():
+            p=fixture();c,n=inspection(p);c['HostConfig'][key]=value
+            with self.subTest(key=key),self.assertRaises(m.IsolationError):self.proof(p,c,n)
+
+    def test_user_root_rejected(self):
+        p=fixture();c,n=inspection(p);c['Config']['User']='root'
+        with self.assertRaises(m.IsolationError):self.proof(p,c,n)
+
+    def test_token_env_rejected(self):
+        p=fixture();c,n=inspection(p);c['Config']['Env'].append('ACTIONS_RUNTIME_TOKEN=SYNTHETIC')
+        with self.assertRaisesRegex(m.IsolationError,'ENVIRONMENT_LEAK'):self.proof(p,c,n)
+
+    def test_private_mount_rejected(self):
+        for source,destination in [('/home/runner','/home/runner'),('/var/run/docker.sock','/var/run/docker.sock')]:
+            p=fixture();c,n=inspection(p);c['Mounts'].append({'Type':'bind','Source':source,'Destination':destination,'RW':True})
+            with self.assertRaisesRegex(m.IsolationError,'MOUNT_ALLOWLIST'):self.proof(p,c,n)
+
+    def test_public_tool_must_be_readonly(self):
+        p=fixture();c,n=inspection(p);c['Mounts'][1]['RW']=True
+        with self.assertRaises(m.IsolationError):self.proof(p,c,n)
+
+    def test_extra_volume_rejected(self):
+        p=fixture();c,n=inspection(p);c['Mounts'].append({'Type':'volume','Destination':'/secret'})
+        with self.assertRaises(m.IsolationError):self.proof(p,c,n)
+
+    def test_extra_network_rejected(self):
+        p=fixture();c,n=inspection(p);c['NetworkSettings']['Networks']['host']={}
+        with self.assertRaises(m.IsolationError):self.proof(p,c,n)
+
+    def test_ipv6_and_image_drift_rejected(self):
+        for field in ('ipv6','image'):
+            p=fixture();c,n=inspection(p)
+            if field=='ipv6':n['EnableIPv6']=True
+            else:c['Image']='sha256:'+'c'*64
+            with self.assertRaises(m.IsolationError):self.proof(p,c,n)
+
+    def test_tmpfs_unbounded_rejected(self):
+        p=fixture();c,n=inspection(p);c['HostConfig']['Tmpfs']['/tmp']='rw'
+        with self.assertRaises(m.IsolationError):self.proof(p,c,n)
+
+    def test_image_entrypoint_cannot_run_before_proof(self):
+        p=fixture();c,n=inspection(p);c['Config']['Entrypoint']=['/evil']
+        with self.assertRaises(m.IsolationError):self.proof(p,c,n)
+
+
+class ControllerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        self.controller=m.IsolatedDockerController(fixture(),str(Path(self.temp.name)/'trusted-control'))
+
+    def ready(self):
+        c=self.controller;c.cid='b'*64;c.preflight={'status':'ISOLATION_PREFLIGHT_PASSED'}
+        return c
+
+    def test_unprepared_cannot_start(self):
+        with patch.object(m.subprocess,'Popen') as popen:
+            with self.assertRaises(m.IsolationError):self.controller.run('npm')
+            popen.assert_not_called()
+
+    def test_changed_approved_command_cannot_start(self):
+        c=self.ready();c.plan['commands']['npm'].append('--force')
+        with patch.object(m.subprocess,'Popen') as popen:
+            with self.assertRaises(m.IsolationError):c.run('npm')
+            popen.assert_not_called()
+
+    def test_strict_cannot_be_first_gradle(self):
+        c=self.ready()
+        with patch.object(m.subprocess,'Popen') as popen:
+            with self.assertRaises(m.IsolationError):c.run('gradle-strict')
+            popen.assert_not_called()
+
+    def test_third_gradle_rejected(self):
+        c=self.ready();c.counts['gradle']=2
+        with patch.object(m.subprocess,'Popen') as popen:
+            with self.assertRaises(m.IsolationError):c.run('gradle-strict')
+            popen.assert_not_called()
+
+    def test_npm_not_charged_as_gradle(self):
+        c=self.ready();fake=unittest.mock.Mock();fake.poll.return_value=0;fake.returncode=0
+        with patch.object(c,'sample',return_value={}),patch.object(c,'stop',return_value={'stopped':True}),patch.object(m.subprocess,'Popen',return_value=fake):
+            r=c.run('npm')
+        self.assertEqual(r['gradleStartCount'],0);self.assertEqual(c.counts['npm'],1)
+
+    def test_start_failure_charged_and_cleanup_recorded(self):
+        c=self.ready()
+        with patch.object(c,'sample',return_value={}),patch.object(c,'stop',return_value={'stopped':True}) as stop,patch.object(m.subprocess,'Popen',side_effect=OSError('synthetic-private-content')):
+            r=c.run('gradle-observation')
+        self.assertEqual(r['gradleStartCount'],1);self.assertEqual(r['failure'],'ISOLATION_CONTROL_FAILURE');stop.assert_called_once()
+        self.assertNotIn('synthetic-private-content',json.dumps(r))
+
+    def test_fast_exit_cannot_bypass_output_limit(self):
+        c=self.ready();fake=unittest.mock.Mock();fake.poll.return_value=0;fake.returncode=0
+        def start(*args,**kwargs):
+            kwargs['stdout'].write(b'x'*(8*1024**2));kwargs['stdout'].flush();return fake
+        with patch.object(c,'sample',return_value={}),patch.object(c,'stop',return_value={'stopped':True}),patch.object(m.subprocess,'Popen',side_effect=start):
+            r=c.run('gradle-observation')
+        self.assertEqual(r['failure'],'ISOLATION_LOG_LIMIT');self.assertEqual(r['gradleStartCount'],1)
+
+    def test_final_exit_cannot_bypass_invocation_time_limit(self):
+        c=self.ready();fake=unittest.mock.Mock();fake.poll.return_value=0;fake.returncode=0
+        with patch.object(c,'sample',return_value={}),patch.object(c,'stop',return_value={'stopped':True}),patch.object(m.subprocess,'Popen',return_value=fake),patch.object(m.time,'monotonic',side_effect=[0,1201,1201]):
+            r=c.run('gradle-observation')
+        self.assertEqual(r['failure'],'ISOLATION_INVOCATION_TIMEOUT');self.assertEqual(r['gradleStartCount'],1)
+
+    def test_monitor_failure_stops_and_preserves_receipt(self):
+        c=self.ready();fake=unittest.mock.Mock();fake.poll.return_value=None
+        with patch.object(c,'sample',side_effect=[{},m.IsolationError('ISOLATION_RX_LIMIT'),m.IsolationError('ISOLATION_RX_LIMIT')]),patch.object(c,'stop',return_value={'stopped':True}) as stop,patch.object(m.subprocess,'Popen',return_value=fake):
+            r=c.run('gradle-observation')
+        self.assertEqual(r['failure'],'ISOLATION_RX_LIMIT');self.assertIsNone(r['finalResources']);stop.assert_called_once()
+
+    def test_stop_failure_not_success(self):
+        c=self.ready();fake=unittest.mock.Mock();fake.poll.return_value=0;fake.returncode=0
+        with patch.object(c,'sample',return_value={}),patch.object(c,'stop',side_effect=RuntimeError('private')),patch.object(m.subprocess,'Popen',return_value=fake):
+            r=c.run('npm')
+        self.assertEqual(r['failure'],'ISOLATION_STOP_UNCONFIRMED');self.assertFalse(r['stop']['stopped'])
+
+    def test_exact_container_killed_no_host_kill(self):
+        c=self.ready();states=[{'Id':c.cid,'State':{'Running':True}}, {'Id':c.cid,'State':{'Running':False,'Pid':0}}]
+        with patch.object(m,'json_command',side_effect=[[x] for x in states]),patch.object(m,'command') as call:
+            result=c.stop()
+        self.assertTrue(result['stopped']);self.assertEqual(call.call_args_list[0].args[0],['docker','kill','--signal','KILL','b'*64])
+        self.assertIsNone(c.cid)
+
+    def test_descendant_cgroup_nonempty_blocks(self):
+        c=self.ready();c.cgroup=Path(self.temp.name)/'cgroup.procs';c.cgroup.write_text('123\n')
+        state={'Id':c.cid,'State':{'Running':False,'Pid':0}}
+        with patch.object(m,'json_command',return_value=[state]),patch.object(m,'command'):
+            with self.assertRaisesRegex(m.IsolationError,'DESCENDANTS_REMAIN'):c.stop()
+
+    def test_control_directory_cannot_be_reused(self):
+        with self.assertRaisesRegex(m.IsolationError,'CONTROL_ALREADY_EXISTS'):
+            m.IsolatedDockerController(fixture(),str(self.controller.control))
+
+    def test_network_private_rules_precede_https(self):
+        c=self.controller
+        with patch.object(m,'command') as call:
+            c._network()
+        commands=[x.args[0] for x in call.call_args_list]
+        https=next(i for i,x in enumerate(commands) if '--dport' in x and x[x.index('--dport')+1]=='443')
+        for subnet in m.PRIVATE_V4:
+            row=next(i for i,x in enumerate(commands) if '-A' in x and subnet in x)
+            self.assertLess(row,https)
+        self.assertTrue(any('INPUT' in x and '-C' in x and 'DROP' in x for x in commands))
+        self.assertFalse(any('OUTPUT' in x for x in commands))
+
+    def sample_fakes(self,rx=500,stored=100,free=20*m.GIB,image_bytes=100):
+        import contextlib
+        stack=contextlib.ExitStack()
+        stack.enter_context(patch.object(m,'physical_rx',return_value={'eth0':rx}))
+        stack.enter_context(patch.object(m,'images',return_value={'sha256:'+'f'*64:image_bytes}))
+        stack.enter_context(patch.object(m,'tree_bytes',return_value=stored))
+        stack.enter_context(patch.object(m.os,'statvfs',create=True,return_value=type('V',(),{'f_bavail':free,'f_frsize':1})()))
+        return stack
+
+    def test_cumulative_rx_and_new_images_counted(self):
+        c=self.controller
+        with self.sample_fakes():r=c.sample(entry=True)
+        self.assertEqual(r['receivedBytes'],600)
+        self.assertEqual(r['taskAndNewImagesBytesIncludingTmpfsReserve'],300+64*1024**2)
+
+    def test_receive_limit_rejects(self):
+        with self.sample_fakes(rx=8*m.GIB),self.assertRaisesRegex(m.IsolationError,'RX_LIMIT'):
+            self.controller.sample()
+
+    def test_reserves_stop_before_absolute_limits(self):
+        with self.sample_fakes(rx=8*m.GIB-32*1024**2),self.assertRaisesRegex(m.IsolationError,'RX_LIMIT'):
+            self.controller.sample()
+        self.controller.last_rx=None
+        with self.sample_fakes(image_bytes=10*m.GIB-160*1024**2),self.assertRaisesRegex(m.IsolationError,'STORAGE_LIMIT'):
+            self.controller.sample()
+        self.controller.created_elapsed=7150
+        with self.assertRaisesRegex(m.IsolationError,'TASK_TIME_LIMIT'):self.controller.sample()
+
+    def test_counter_reset_rejects(self):
+        self.controller.last_rx={'eth0':1000}
+        with self.sample_fakes(rx=999),self.assertRaisesRegex(m.IsolationError,'RX_RESET'):
+            self.controller.sample()
+
+    def test_disk_and_free_limits_reject(self):
+        with self.sample_fakes(stored=6*m.GIB),self.assertRaisesRegex(m.IsolationError,'STORAGE_LIMIT'):
+            self.controller.sample()
+        with self.sample_fakes(free=11*m.GIB),self.assertRaisesRegex(m.IsolationError,'FREE_SPACE'):
+            self.controller.sample(entry=True)
+        with self.sample_fakes(free=8*m.GIB),self.assertRaisesRegex(m.IsolationError,'FREE_SPACE'):
+            self.controller.sample()
+
+    def test_original_task_clock_not_reset(self):
+        self.controller.created_elapsed=7201
+        with self.assertRaisesRegex(m.IsolationError,'TASK_TIME_LIMIT'):
+            self.controller.sample()
+
+    def test_host_file_visibility_rejects_before_network(self):
+        c=self.ready();network={'IPAM':{'Config':[{'Gateway':'172.18.0.1'}]}}
+        result=subprocess.CompletedProcess([],1,b'',b'')
+        with patch.object(m,'command',return_value=result),patch.object(m.socket,'socket') as sock:
+            with self.assertRaisesRegex(m.IsolationError,'HOST_PATH_VISIBLE'):c.canary_checks(1234,network)
+            sock.assert_not_called()
+
+    def add_audit(self):
+        c=self.ready();c.plan['commands']['aab-certificates']=['/tools/jdk17/bin/java','/work/audit/UnsignedRead.java',
+          '/work/source/android/app/build/outputs/bundle/release/app-release.aab']
+        c.plan['commandsSha256']=m.digest(c.plan['commands']);return c
+
+    def test_audit_requires_strict_success(self):
+        c=self.add_audit()
+        with patch.object(m.subprocess,'Popen') as call:
+            with self.assertRaises(m.IsolationError):c.run('aab-certificates')
+            call.assert_not_called()
+
+    def test_audit_does_not_consume_third_gradle(self):
+        c=self.add_audit();c.strict_success=True;c.counts['gradle']=2
+        fake=unittest.mock.Mock();fake.poll.return_value=0;fake.returncode=0
+        with patch.object(c,'sample',return_value={}),patch.object(c,'stop',return_value={'stopped':True}),patch.object(m.subprocess,'Popen',return_value=fake):
+            r=c.run('aab-certificates')
+        self.assertEqual(r['gradleStartCount'],2);self.assertEqual(c.counts['aab-certificates'],1)
+
+
+if __name__=='__main__':unittest.main()

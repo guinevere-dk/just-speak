@@ -1,0 +1,231 @@
+import base64
+import datetime as dt
+import hashlib
+import io
+import json
+from pathlib import Path
+import stat
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch,MagicMock
+import zipfile
+import urllib.error
+
+from scripts.launch_recovery03 import execute as e
+
+
+class CommandTests(unittest.TestCase):
+    def test_two_fixed_unsigned_calls_and_isolation_validator(self):
+        commands=e.command_map();e.isolation.validate_commands(commands)
+        for name in ('gradle-observation','gradle-strict'):
+            a=commands[name]
+            self.assertEqual(a.count(':app:bundleRelease'),1)
+            self.assertIn('-PveroryRecovery03UnsignedAab=true',a)
+            self.assertIn('--no-build-cache',a)
+            for flag in e.unsigned.FEATURE_FLAGS:self.assertIn('-P'+flag+'=false',a)
+            self.assertFalse(any('signing' in x.lower() for x in a))
+        self.assertIn('/work/gradle-home1',commands['gradle-observation'])
+        self.assertIn('/work/gradle-home2',commands['gradle-strict'])
+        self.assertIn('--dependency-verification=strict',commands['gradle-strict'])
+        self.assertIn('--rerun-tasks',commands['gradle-strict'])
+        self.assertNotIn('--write-verification-metadata',commands['gradle-strict'])
+
+    def test_unknown_failure_has_no_automatic_retry(self):
+        for text in (b'CMake failed',b'OutOfMemory',b'Could not resolve dependency',b'permission denied'):
+            self.assertIsNone(e.retry_reason(text))
+        self.assertEqual(e.retry_reason(b'Dependency verification failed for configuration x'),'OBSERVED_DEPENDENCY_POLICY_COMPLETED')
+
+    def test_sanitizer_preserves_bounded_categories_without_secrets_or_paths(self):
+        raw=(b'FAILURE: password=synthetic-secret\nerror: C:\\Users\\Synthetic\\private.txt\n'
+             b'Could not fetch https://example.invalid/path?token=synthetic\nCaused by: sk-synthetic123456789\n')*30
+        result=e.safe_summary(raw);text=json.dumps(result)
+        self.assertLessEqual(len(result['lines']),16)
+        for needle in ('synthetic-secret','Users','synthetic123','https://','private.txt'):self.assertNotIn(needle,text)
+        self.assertEqual(result['rawLogSha256'],hashlib.sha256(raw).hexdigest())
+
+    def test_no_raw_error_lines_without_diagnostic_markers(self):
+        self.assertEqual(e.safe_summary(b'personal information\n')['lines'],[])
+
+
+class NpmTests(unittest.TestCase):
+    def lock(self):
+        return {'lockfileVersion':3,'packages':{'':{},'node_modules/example':{'resolved':'https://registry.npmjs.org/example/-/example-1.0.0.tgz','integrity':'sha512-'+base64.b64encode(b'x'*64).decode()}}}
+    def test_every_public_tarball_requires_sri(self):
+        self.assertEqual(e.validate_npm_lock(json.dumps(self.lock()).encode())['tarballEntries'],1)
+    def test_private_or_mutable_sources_rejected(self):
+        for url in ('https://private.invalid/a.tgz','git+https://github.com/x/y','file:../private','https://registry.npmjs.org/x.tgz?token=x'):
+            lock=self.lock();lock['packages']['node_modules/example']['resolved']=url
+            with self.assertRaises(e.ExecutionError):e.validate_npm_lock(json.dumps(lock).encode())
+    def test_missing_or_wrong_sri_rejected(self):
+        for sri in ('','sha256-xxx','sha512-notbase64','sha512-'+base64.b64encode(b'x').decode()):
+            lock=self.lock();lock['packages']['node_modules/example']['integrity']=sri
+            with self.assertRaises(e.ExecutionError):e.validate_npm_lock(json.dumps(lock).encode())
+
+
+class InventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory(prefix='lr03-execute-test-');self.root=Path(self.tmp.name)
+        (self.root/'App.tsx').write_bytes(b'public input');self.baseline=e.snapshot(self.root)
+    def tearDown(self):self.tmp.cleanup()
+    def test_input_mutation_and_removal_fail(self):
+        (self.root/'App.tsx').write_bytes(b'changed')
+        with self.assertRaisesRegex(e.ExecutionError,'SOURCE_BYTES_CHANGED'):e.verify_source(self.root,self.baseline)
+    def test_new_executable_configuration_rejected(self):
+        (self.root/'buildSrc').mkdir();(self.root/'buildSrc'/'build.gradle').write_bytes(b'bad')
+        with self.assertRaisesRegex(e.ExecutionError,'SOURCE_UNEXPECTED_ENTRY'):e.verify_source(self.root,self.baseline)
+    def test_generated_build_output_allowed(self):
+        (self.root/'build').mkdir();(self.root/'build'/'output.txt').write_bytes(b'generated')
+        self.assertEqual(e.verify_source(self.root,self.baseline)['status'],'SOURCE_AND_NODE_INPUTS_UNCHANGED')
+    def test_observation_policy_exception_is_exact_and_stage_bound(self):
+        p=self.root/e.OBSERVED_POLICY;p.parent.mkdir(parents=True);p.write_bytes(b'observed only')
+        with self.assertRaisesRegex(e.ExecutionError,'SOURCE_UNEXPECTED_ENTRY'):e.verify_source(self.root,self.baseline)
+        e.verify_source(self.root,self.baseline,observation=True)
+        (p.parent/'other.gradle').write_bytes(b'not allowed')
+        with self.assertRaisesRegex(e.ExecutionError,'SOURCE_UNEXPECTED_ENTRY'):e.verify_source(self.root,self.baseline,observation=True)
+    def test_node_input_change_detected(self):
+        n=self.root/'node_modules';n.mkdir();(n/'module.js').write_bytes(b'public package');baseline=e.snapshot(n)
+        e.verify_source(self.root,self.baseline,baseline)
+        (n/'module.js').write_bytes(b'mutated')
+        with self.assertRaisesRegex(e.ExecutionError,'NODE_BYTES_CHANGED'):e.verify_source(self.root,self.baseline,baseline)
+
+
+class ArchiveTests(unittest.TestCase):
+    def extract(self,entries,strip=False):
+        with tempfile.TemporaryDirectory(prefix='lr03-archive-test-') as tmp:
+            root=Path(tmp);p=root/'a.zip'
+            with zipfile.ZipFile(p,'w') as z:
+                for name,raw,mode in entries:
+                    info=zipfile.ZipInfo(name);info.filename=name;info.external_attr=mode<<16;z.writestr(info,raw)
+            e.extract_zip(p,root/'out',strip_top=strip)
+            return {x.relative_to(root/'out').as_posix():x.read_bytes() for x in (root/'out').rglob('*') if x.is_file()}
+    def test_exact_archive_strip_top(self):
+        self.assertEqual(self.extract([('sdk/source.properties',b'Pkg.Revision=1',stat.S_IFREG|0o644)],True),{'source.properties':b'Pkg.Revision=1'})
+    def test_traversal_absolute_duplicate_and_special_rejected(self):
+        cases=[('../escape',stat.S_IFREG|0o644),('/absolute',stat.S_IFREG|0o644),('sdk/pipe',stat.S_IFIFO|0o644)]
+        for name,mode in cases:
+            with self.subTest(name=name),self.assertRaises(e.ExecutionError):self.extract([(name,b'x',mode)])
+        with self.assertRaisesRegex(e.ExecutionError,'ARCHIVE_DUPLICATE'):
+            self.extract([('a',b'x',stat.S_IFREG|0o644),('A',b'y',stat.S_IFREG|0o644)])
+    def test_raw_backslash_entry_rejected_before_extract(self):
+        # Windows zipfile normalizes its separator while reading; simulate the
+        # raw entry the target Linux host exposes to the validator.
+        info=zipfile.ZipInfo('sdk/bad');info.filename='sdk\\bad';info.external_attr=(stat.S_IFREG|0o644)<<16
+        archive=MagicMock();archive.__enter__.return_value.infolist.return_value=[info]
+        with tempfile.TemporaryDirectory(prefix='lr03-archive-test-') as tmp,patch.object(e.zipfile,'ZipFile',return_value=archive):
+            with self.assertRaisesRegex(e.ExecutionError,'ARCHIVE_UNSAFE_ENTRY'):e.extract_zip('unused',Path(tmp)/'new')
+    def test_escaping_tool_symlink_rejected(self):
+        with self.assertRaisesRegex(e.ExecutionError,'ARCHIVE_LINK_ESCAPE'):
+            self.extract([('sdk/link',b'../../outside',stat.S_IFLNK|0o777)],True)
+    def test_multiple_sdk_top_roots_rejected(self):
+        with self.assertRaisesRegex(e.ExecutionError,'ARCHIVE_TOP_DIRECTORY'):
+            self.extract([('sdk/a',b'x',stat.S_IFREG|0o644),('other/b',b'y',stat.S_IFREG|0o644)],True)
+    def test_cmake_explicit_multiroot_layout_preserved(self):
+        result=self.extract([('bin/cmake',b'public executable',stat.S_IFREG|0o755),
+            ('share/cmake/Modules/module.txt',b'public module',stat.S_IFREG|0o644),
+            ('source.properties',b'Pkg.Revision=3.22.1',stat.S_IFREG|0o644)],False)
+        self.assertEqual(set(result),{'bin/cmake','share/cmake/Modules/module.txt','source.properties'})
+
+
+class CacheTests(unittest.TestCase):
+    def test_only_verified_raw_gav_files_seed_fresh_home(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-cache-test-') as tmp:
+            root=Path(tmp);cache=root/'source';raw=b'public artifact';pin=hashlib.sha1(raw).hexdigest()
+            file=cache/'org.example'/'sample'/'1.0'/pin/'sample-1.0.jar';file.parent.mkdir(parents=True);file.write_bytes(raw)
+            row={'group':'org.example','module':'sample','version':'1.0','name':'sample-1.0.jar','sha256':e.sha(raw)}
+            result=e.seed_verified_cache(cache,root/'fresh',[row])
+            self.assertEqual(result['files'],1);self.assertFalse(result['compiledMetadataCopied'])
+            with self.assertRaisesRegex(e.ExecutionError,'SECOND_CACHE_ALREADY_EXISTS'):e.seed_verified_cache(cache,root/'fresh',[row])
+    def test_unknown_cache_hash_rejected(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-cache-test-') as tmp:
+            root=Path(tmp);cache=root/'source';raw=b'not approved';pin=hashlib.sha1(raw).hexdigest()
+            file=cache/'org.example'/'sample'/'1.0'/pin/'sample-1.0.jar';file.parent.mkdir(parents=True);file.write_bytes(raw)
+            with self.assertRaisesRegex(e.ExecutionError,'SECOND_CACHE_NOT_VERIFIED'):e.seed_verified_cache(cache,root/'fresh',[])
+
+
+class QuarantineTests(unittest.TestCase):
+    def test_only_known_gradle_project_output_roots_selected(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-quarantine-test-') as tmp:
+            root=Path(tmp)
+            for rel in ('android/app/build','android/app/.cxx','node_modules/example/build','unrelated/build'):(root/rel).mkdir(parents=True)
+            source={'android/app/build.gradle':{'sha256':'fixture'}}
+            node={'example/build/index.js':{'sha256':'public npm input'}}
+            self.assertEqual(e.generated_quarantine_plan(root,source,node),['android/app/.cxx','android/app/build'])
+    def test_published_npm_file_under_candidate_root_blocks_move(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-quarantine-test-') as tmp:
+            root=Path(tmp);(root/'node_modules/example/build').mkdir(parents=True)
+            node={'example/build.gradle':{},'example/build/index.js':{}}
+            with self.assertRaisesRegex(e.ExecutionError,'GENERATED_ROOT_CONTAINS_INPUT'):e.generated_quarantine_plan(root,{},node)
+    def test_frozen_source_input_under_output_root_blocks_move(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-quarantine-test-') as tmp:
+            root=Path(tmp);(root/'android/app/build').mkdir(parents=True)
+            source={'android/app/build.gradle':{},'android/app/build/committed.bin':{}}
+            with self.assertRaisesRegex(e.ExecutionError,'GENERATED_ROOT_CONTAINS_INPUT'):e.generated_quarantine_plan(root,source,{})
+    def test_helper_accepts_only_fixed_new_task_scope_and_preserves_by_rename(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-scope-test-') as tmp:
+            root=Path(tmp);source=root/'source';source.mkdir();(source/'original').write_bytes(b'preserve')
+            target=root/'not-authorized'
+            result=subprocess.run([sys.executable,'-B','-c',e.QUARANTINE_SCRIPT],input=json.dumps({'source':str(source),'destination':str(target),'roots':[]}).encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+            self.assertNotEqual(result.returncode,0);self.assertFalse(target.exists())
+            self.assertEqual((source/'original').read_bytes(),b'preserve')
+
+
+class FailureReceiptTests(unittest.TestCase):
+    def test_host_preflight_failure_does_not_start_download_or_gradle(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-receipt-test-') as tmp:
+            out=Path(tmp)/'out';args=SimpleNamespace(output=str(out))
+            with patch.object(e.isolation,'capture_baseline',side_effect=e.isolation.IsolationError('HOST_NOT_ALLOWED')),patch.object(e,'download') as download:
+                self.assertEqual(e.execute(args),2)
+            download.assert_not_called();receipt=json.loads((out/'execution-receipt.json').read_text())
+            self.assertEqual(receipt['failure'],'HOST_NOT_ALLOWED');self.assertEqual(receipt['gradleStarts'],0)
+            self.assertEqual(receipt['signedAabApprovalUsed'],0);self.assertFalse(receipt['AAB_READY'])
+    def test_unexpected_exception_message_is_not_published(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-receipt-test-') as tmp:
+            out=Path(tmp)/'out';args=SimpleNamespace(output=str(out))
+            with patch.object(e.isolation,'capture_baseline',side_effect=ValueError('SYNTHETIC_SECRET')):e.execute(args)
+            raw=(out/'execution-receipt.json').read_text();self.assertNotIn('SYNTHETIC_SECRET',raw)
+            self.assertIn('UNEXPECTED_CONTROLLER_FAILURE_ValueError',raw)
+
+
+class OfficialRedirectTests(unittest.TestCase):
+    source='https://plugins.gradle.org/m2/org/example/sample/1.0/sample-1.0.jar'
+    destination='https://plugins-artifacts.gradle.org/org.example/sample/1.0/sample-1.0.jar'
+    def response(self,url,body):
+        r=MagicMock();r.__enter__.return_value=r;r.geturl.return_value=url;r.status=200
+        r.read.side_effect=[body,b''];return r
+    def test_approved_official_redirect_recorded_and_checksum_body_unchanged(self):
+        opener=MagicMock();opener.open.side_effect=[urllib.error.HTTPError(self.source,302,'redirect',{'Location':self.destination},None),self.response(self.destination,b'official bytes')]
+        with patch.object(e.urllib.request,'build_opener',return_value=opener):
+            result=e.official_fetch(SimpleNamespace(sample=lambda:None))(self.source,1024)
+        self.assertEqual(result['body'],b'official bytes');self.assertEqual(result['url'],self.destination)
+        self.assertEqual(result['redirects'],[{'from':self.source,'to':self.destination,'status':302}])
+        self.assertEqual(opener.open.call_count,2)
+    def test_foreign_or_authenticated_redirect_never_followed(self):
+        for target in ('https://evil.invalid/sample-1.0.jar',self.destination+'?token=unexpected','http://plugins-artifacts.gradle.org/org.example/sample/1.0/sample-1.0.jar'):
+            opener=MagicMock();opener.open.side_effect=urllib.error.HTTPError(self.source,302,'redirect',{'Location':target},None)
+            with patch.object(e.urllib.request,'build_opener',return_value=opener):
+                with self.assertRaises(e.verification.VerificationError):e.official_fetch(SimpleNamespace(sample=lambda:None))(self.source,1024)
+            self.assertEqual(opener.open.call_count,1)
+    def test_direct_official_response_schema_remains_unchanged(self):
+        opener=MagicMock();opener.open.return_value=self.response(self.source,b'official')
+        with patch.object(e.urllib.request,'build_opener',return_value=opener):
+            result=e.official_fetch(SimpleNamespace(sample=lambda:None))(self.source,100)
+        self.assertEqual(set(result),{'url','status','body'})
+
+
+class SetupBoundaryTests(unittest.TestCase):
+    def test_fast_setup_exit_cannot_bypass_output_limit(self):
+        process=SimpleNamespace(poll=lambda:0,returncode=0)
+        with tempfile.TemporaryDirectory(prefix='lr03-setup-test-') as tmp,patch.object(e.subprocess,'Popen',return_value=process),patch.object(e.os,'fstat',return_value=SimpleNamespace(st_size=8*1024**2)):
+            with self.assertRaisesRegex(e.ExecutionError,'SETUP_OUTPUT_LIMIT'):
+                e.run_setup(['synthetic-never-executed'],SimpleNamespace(sample=lambda:None),Path(tmp),'synthetic')
+    def test_fast_setup_exit_still_samples_final_resources(self):
+        process=SimpleNamespace(poll=lambda:0,returncode=0);monitor=SimpleNamespace(sample=MagicMock())
+        with tempfile.TemporaryDirectory(prefix='lr03-setup-test-') as tmp,patch.object(e.subprocess,'Popen',return_value=process):
+            e.run_setup(['synthetic-never-executed'],monitor,Path(tmp),'synthetic')
+        monitor.sample.assert_called_once()
+
+
+if __name__=='__main__':unittest.main()
