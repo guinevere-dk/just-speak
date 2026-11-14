@@ -90,7 +90,7 @@ $helper = Join-Path $control 'playWindowsJob.cs'
 $sdk = $AndroidSdk
 $wrapper = Join-Path $root 'source\scripts\buildAndroidPlayBundle.ps1'
 $source = Join-Path $root 'source'
-$home = Join-Path $root 'home'
+$candidateHome = Join-Path $root 'home'
 $temp = Join-Path $root 'temp'
 $native = Join-Path $root 'native'
 $utf8 = [Text.UTF8Encoding]::new($false)
@@ -114,7 +114,7 @@ try {
     $sdkItem=Get-Item -LiteralPath $sdk -Force
     Assert-Lr03 ($sdkItem.PSIsContainer -and !($sdkItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) 'SDK_DIRECTORY'
     Assert-Lr03 (([IO.Path]::GetFullPath($root)).TrimEnd('\') -ceq $root) 'ROOT_IDENTITY'
-    foreach ($path in @($root,$control,$source,$home,$temp,$native)) {
+    foreach ($path in @($root,$control,$source,$candidateHome,$temp,$native)) {
         $item=Get-Item -LiteralPath $path -Force
         Assert-Lr03 ($item.PSIsContainer -and !($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) 'PREPARED_DIRECTORY_REQUIRED'
     }
@@ -164,12 +164,12 @@ try {
     $child=[Collections.Generic.Dictionary[string,string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($key in @('SystemRoot','WINDIR','ComSpec','PATHEXT')) { $child[$key]=[Environment]::GetEnvironmentVariable($key,'Process') }
     $child['PATH']=(Join-Path $Java21Home 'bin')+';'+(Split-Path -Parent $NodeExecutable)+';'+(Join-Path $env:SystemRoot 'System32')+';'+$env:SystemRoot
-    $child['USERPROFILE']=$home; $child['HOME']=$home; $child['GRADLE_USER_HOME']=Join-Path $home '.gradle'
+    $child['USERPROFILE']=$candidateHome; $child['HOME']=$candidateHome; $child['GRADLE_USER_HOME']=Join-Path $candidateHome '.gradle'
     $child['TEMP']=$temp; $child['TMP']=$temp; $child['JAVA_HOME']=$Java21Home
-    $child['JAVA_TOOL_OPTIONS']='-Duser.home='+$home+' -Djava.io.tmpdir='+$temp
+    $child['JAVA_TOOL_OPTIONS']='-Duser.home='+$candidateHome+' -Djava.io.tmpdir='+$temp
     $child['ANDROID_HOME']=$sdk; $child['ANDROID_SDK_ROOT']=$sdk
     $child['ANDROID_USER_HOME']=Join-Path $root 'android-user-home'
-    $child['APPDATA']=Join-Path $home 'AppData\Roaming'; $child['LOCALAPPDATA']=Join-Path $home 'AppData\Local'
+    $child['APPDATA']=Join-Path $candidateHome 'AppData\Roaming'; $child['LOCALAPPDATA']=Join-Path $candidateHome 'AppData\Local'
     $child['NPM_CONFIG_CACHE']=Join-Path $root 'npm-cache'; $child['METRO_CACHE_ROOT']=Join-Path $root 'metro-cache'
     $child['CI']='true'; $child['EXPO_NO_DOTENV']='1'; $child['EXPO_NO_TELEMETRY']='1'; $child['EXPO_OFFLINE']='1'
     foreach ($key in @('ANDROID_USER_HOME','APPDATA','LOCALAPPDATA','NPM_CONFIG_CACHE','METRO_CACHE_ROOT')) {

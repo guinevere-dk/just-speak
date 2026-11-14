@@ -1,6 +1,7 @@
 """Parse and exercise pure launcher guards. No Job, private binding or build."""
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -60,6 +61,8 @@ $checks|ConvertTo-Json -Compress
         self.assertNotIn('Write-Output $arguments', text)
         self.assertNotIn('Write-Output $binding', text)
         self.assertNotIn('Remove-Item', text)
+        self.assertIsNone(re.search(r'(?im)^\s*\$(?:home|codex_home|pid)\s*=', text),
+                          'Do not assign a reserved PowerShell process variable.')
         self.assertNotIn('C:\\Users\\', text)
         self.assertIn("$helper = Join-Path $control 'playWindowsJob.cs'", text)
         self.assertIn("$child['JAVA_TOOL_OPTIONS']='-Duser.home='+$home+' -Djava.io.tmpdir='+$temp", text)
