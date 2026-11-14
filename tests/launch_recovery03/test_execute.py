@@ -49,6 +49,65 @@ class CommandTests(unittest.TestCase):
     def test_no_raw_error_lines_without_diagnostic_markers(self):
         self.assertEqual(e.safe_summary(b'personal information\n')['lines'],[])
 
+    def test_release_notes_and_warnings_cannot_displace_complete_failure_block(self):
+        startup=('Here are the highlights of this release:\nNew release: faster configuration\n'
+                 'WARNING: native access may change\n')*15
+        failure=('FAILURE: Build failed with an exception.\n\n* What went wrong:\n'
+                 'A problem occurred configuring root project.\n'
+                 '> Failed to create the exact output.\n'
+                 '  > Permission denied for generated file\n\n* Try:\nRun with --stacktrace\n')
+        result=e.safe_summary((startup+failure).encode());body='\n'.join(result['lines'])
+        self.assertIn('Permission denied for generated file',body)
+        self.assertIn('A problem occurred configuring root project.',body)
+        self.assertNotIn('highlights',body);self.assertNotIn('WARNING',body);self.assertNotIn('--stacktrace',body)
+        self.assertEqual(result['failureBlocksDetected'],1);self.assertFalse(result['truncated'])
+
+    def test_two_failures_keep_both_deep_causes_with_explicit_bounded_truncation(self):
+        def block(name):
+            return ('* What went wrong:\nA problem occurred in '+name+'\n'+
+                    ''.join('  context '+name+' '+str(i)+'\n' for i in range(30))+
+                    '> Outer '+name+'\n  > Deepest '+name+'\n* Try:\nAdvice\n')
+        result=e.safe_summary((block('first')+block('second')).encode());body='\n'.join(result['lines'])
+        self.assertIn('Deepest first',body);self.assertIn('Deepest second',body)
+        self.assertIn('A problem occurred in first',body);self.assertIn('A problem occurred in second',body)
+        self.assertEqual(result['failureBlocksDetected'],2);self.assertEqual(len(result['lines']),16)
+        self.assertTrue(result['truncated']);self.assertGreater(result['omittedCandidateLines'],0)
+
+    def test_nested_stack_causes_are_retained_without_stack_or_sensitive_values(self):
+        raw=(b'* What went wrong:\nExecution failed for task compile.\n* Try:\nAdvice\n'
+             b'* Exception is:\njava.lang.RuntimeException\n at private.stack.Method.run(Method.java:1)\n'
+             b'Caused by: IOException at /home/runner/private/file.txt\n'
+             b'Caused by: password=SYNTHETIC_SECRET Authorization: Bearer SYNTHETIC_TOKEN\n')
+        result=e.safe_summary(raw);body=json.dumps(result)
+        self.assertIn('IOException at [PATH]',body);self.assertIn('REDACTED_SENSITIVE_ERROR_LINE',body)
+        for item in ('SYNTHETIC_SECRET','SYNTHETIC_TOKEN','private.stack','file.txt'):self.assertNotIn(item,body)
+        self.assertFalse(result['rootCauseConfirmed'])
+
+    def test_startup_release_marker_alone_is_not_an_error(self):
+        raw=b'Here are the highlights of this release:\nNew release: faster builds\nWARNING: native access warning\n'
+        self.assertEqual(e.safe_summary(raw)['lines'],[])
+
+    def test_complete_private_key_pem_bodies_are_redacted_before_failure_selection(self):
+        body='QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo='
+        for label in ('PRIVATE KEY','RSA PRIVATE KEY','EC PRIVATE KEY','ENCRYPTED PRIVATE KEY','OPENSSH PRIVATE KEY','rsa private key'):
+            with self.subTest(label=label):
+                raw=('* What went wrong:\nExecution failed.\n-----BEGIN '+label+'-----\n'+body+
+                     '\n-----END '+label+'-----\n> Safe public diagnostic\n* Try:\nAdvice\n').encode()
+                result=e.safe_summary(raw);rendered=json.dumps(result)
+                self.assertNotIn(body,rendered);self.assertNotIn('-----BEGIN',rendered);self.assertNotIn('-----END',rendered)
+                self.assertIn('Safe public diagnostic',rendered);self.assertIn('REDACTED',rendered)
+                self.assertEqual(result['rawLogSha256'],hashlib.sha256(raw).hexdigest());self.assertEqual(result['rawLogBytes'],len(raw))
+
+    def test_unterminated_private_key_body_redacts_through_end_of_log(self):
+        for label in ('PRIVATE KEY','RSA PRIVATE KEY','EC PRIVATE KEY','ENCRYPTED PRIVATE KEY'):
+            with self.subTest(label=label):
+                raw=('* What went wrong:\nExecution failed.\n-----BEGIN '+label+'-----\n'
+                     'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo=\nmore-synthetic-body\n').encode()
+                result=e.safe_summary(raw);rendered=json.dumps(result)
+                self.assertNotIn('QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo=',rendered)
+                self.assertNotIn('more-synthetic-body',rendered);self.assertIn('Execution failed.',rendered)
+                self.assertEqual(result['rawLogSha256'],hashlib.sha256(raw).hexdigest())
+
 
 class NpmTests(unittest.TestCase):
     def lock(self):

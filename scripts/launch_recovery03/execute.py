@@ -426,13 +426,46 @@ def command_map():
       'aab-certificates':['/tools/jdk17/bin/java','/work/audit/UnsignedRead.java',aab]}
 
 def safe_summary(raw):
-    """Expose only diagnostic categories plus sanitized, bounded error lines."""
-    text=raw.decode('utf-8','replace');lines=[];all_lines=text.splitlines();selected=set()
-    markers=('FAILURE:','What went wrong','Could not','Execution failed','error:','E:','CMake Error','Caused by:', 'A problem occurred',
-             'Plugin [','plugin artifact','Searched in the following repositories','UnknownHostException','SSLHandshakeException','PKIX',
-             'timed out','Connection reset','Connection refused','trustAnchors','status code','HTTP ')
-    for i,line in enumerate(all_lines):
-        if any(m.lower() in line.lower() for m in markers):selected.update(range(i,min(i+4,len(all_lines))))
+    """Prefer actual failure sections and nested causes within a fixed safe cap."""
+    text=raw.decode('utf-8','replace')
+    # A private-key header makes its entire PEM body sensitive, including a
+    # truncated/unterminated body. Never redact only the BEGIN/END lines.
+    text=re.sub(r'-----BEGIN[ \t]+((?:[A-Z0-9]+[ \t]+)*PRIVATE[ \t]+KEY)-----.*?(?:-----END[ \t]+\1-----|\Z)',
+                '[REDACTED_PRIVATE_KEY_PEM]',text,flags=re.I|re.S)
+    lines=[];all_lines=text.splitlines();groups=[]
+    headings=[i for i,line in enumerate(all_lines) if re.match(r'^\s*\*\s*What went wrong:\s*$',line,re.I)]
+    boundary=re.compile(r'^\s*(?:\*\s*(?:Try|Exception is|Get more help):|BUILD (?:FAILED|SUCCESSFUL)|={5,}|FAILURE:|\d+:\s+Task failed)',re.I)
+    for number,start in enumerate(headings):
+        end=headings[number+1] if number+1<len(headings) else len(all_lines)
+        block=[]
+        for i in range(start,end):
+            if i>start and boundary.match(all_lines[i]):break
+            if all_lines[i].strip():block.append(i)
+        # Gradle stack traces may put the deepest cause after '* Exception is:'.
+        # Retain the cause message, never an unbounded stack trace.
+        block+= [i for i in range(start,end) if re.match(r'^\s*Caused by:',all_lines[i],re.I) and i not in block]
+        causes=[i for i in block if re.match(r'^\s*(?:Caused by:|>\s*)',all_lines[i],re.I)]
+        priority=block[:2]+list(reversed(causes))+block[2:]
+        groups.append(list(dict.fromkeys(priority)))
+    if not groups:
+        # Anchor short markers: the former unanchored 'E:' matched 'Here:' and
+        # 'release:', allowing startup notes to exhaust all sixteen slots.
+        diagnostic=re.compile(r'^\s*(?:FAILURE:|(?:e|error):|CMake Error|Caused by:|A problem occurred|Plugin \[|Could not|Execution failed|E:)',re.I)
+        detail=re.compile(r'plugin artifact|Searched in the following repositories|UnknownHostException|SSLHandshakeException|PKIX|timed out|Connection reset|Connection refused|trustAnchors|status code|HTTP [45][0-9][0-9]',re.I)
+        selected=set()
+        for i,line in enumerate(all_lines):
+            if not re.match(r'^\s*(?:warning:|w:)',line,re.I) and (diagnostic.search(line) or detail.search(line)):
+                selected.update(j for j in range(i,min(i+4,len(all_lines))) if all_lines[j].strip())
+        if selected:groups=[sorted(selected)]
+    # Round-robin keeps separate Gradle failures represented; within each,
+    # the main message and deepest nested causes precede optional context.
+    selected=[];offset=0
+    while len(selected)<16 and any(offset<len(group) for group in groups):
+        for group in groups:
+            if offset<len(group) and group[offset] not in selected:selected.append(group[offset])
+            if len(selected)==16:break
+        offset+=1
+    candidates=set(i for group in groups for i in group)
     for i in sorted(selected):
         line=all_lines[i]
         line=re.sub(r'https?://[^\s<>\x22]+','[PUBLIC_URL]',line)
@@ -440,13 +473,14 @@ def safe_summary(raw):
         line=re.sub(r'(?:sk-[A-Za-z0-9_-]+|gh[pousr]_[A-Za-z0-9_]+|AIza[A-Za-z0-9_-]+)','[REDACTED]',line)
         if re.search(r'password|secret|credential|token\s*[:=]|private.key|authorization|bearer|cookie|api[_ -]?key',line,re.I):line='[REDACTED_SENSITIVE_ERROR_LINE]'
         line=re.sub(r'[\x00-\x1f\x7f]',' ',line)[:400];lines.append(line)
-        if len(lines)>=16:break
     categories=[]
     for name,pattern in [('PLUGIN_RESOLUTION',r'plugin \[|plugin artifact'),('DNS',r'UnknownHostException'),
                          ('TLS',r'SSLHandshakeException|PKIX|trustAnchors'),('CONNECTION_REFUSED',r'Connection refused'),
                          ('TIMEOUT',r'timed out'),('HTTP_STATUS',r'status code|HTTP [45][0-9][0-9]')]:
         if re.search(pattern,text,re.I):categories.append(name)
-    return {'lines':lines,'categories':categories,'rootCauseConfirmed':False,'rawLogSha256':sha(raw),'rawLogBytes':len(raw),'rawLogPublished':False}
+    return {'lines':lines,'categories':categories,'rootCauseConfirmed':False,'rawLogSha256':sha(raw),'rawLogBytes':len(raw),'rawLogPublished':False,
+            'selection':'FAILURE_BLOCKS_FIRST_WITH_NESTED_CAUSES' if headings else 'ANCHORED_DIAGNOSTICS',
+            'failureBlocksDetected':len(headings),'truncated':len(candidates)>len(selected),'omittedCandidateLines':len(candidates)-len(selected)}
 
 def retry_reason(raw):
     """Only observed dependency verification failure may justify the second call."""
