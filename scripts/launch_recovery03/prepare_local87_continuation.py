@@ -109,6 +109,30 @@ def legacy_inputs(root,contract):
             require(actual['bytes']==row['bytes'] and actual['sha256']==row['sha256'],'LEGACY_PUBLIC_INPUT_DRIFT');inputs.append(actual)
     return inputs
 
+def repair_public_verification(raw):
+    """Capture harmless native stderr while retaining every signature rejection."""
+    old=b"""    $jarVerify = & (Join-Path $jdkBin 'jarsigner.exe') -verify $bundle 2>&1
+    if ($LASTEXITCODE -ne 0 -or (($jarVerify | Out-String) -notmatch 'jar verified')) { throw 'Bundle JAR signature invalid.' }
+    $certificate = & (Join-Path $jdkBin 'keytool.exe') -printcert -jarfile $bundle 2>&1
+    if ($LASTEXITCODE -ne 0) { throw 'Bundle certificate unavailable.' }
+"""
+    new=b"""    # Windows PowerShell 5 treats native stderr as an error under Stop.
+    # These public verification commands also print JAVA_TOOL_OPTIONS to stderr.
+    $verificationErrorPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $jarVerify = & (Join-Path $jdkBin 'jarsigner.exe') -J-Duser.language=en -J-Duser.country=US -verify $bundle 2>&1
+        $jarVerifyExit = $LASTEXITCODE
+        if ($jarVerifyExit -ne 0 -or (($jarVerify | Out-String) -notmatch 'jar verified')) { throw 'Bundle JAR signature invalid.' }
+        $certificate = & (Join-Path $jdkBin 'keytool.exe') -J-Duser.language=en -J-Duser.country=US -printcert -jarfile $bundle 2>&1
+        $certificateExit = $LASTEXITCODE
+        if ($certificateExit -ne 0) { throw 'Bundle certificate unavailable.' }
+    } finally { $ErrorActionPreference = $verificationErrorPreference }
+"""
+    if b'\r\n' in raw:old=old.replace(b'\n',b'\r\n');new=new.replace(b'\n',b'\r\n')
+    require(raw.count(old)==1,'CONTINUATION_PUBLIC_VERIFICATION_ANCHOR')
+    return raw.replace(old,new)
+
 def wrapper(original,attempt,public_init_names=('local87-public-repository.init.gradle',)):
     number(attempt);raw=prior.wrapper_retry(original,'local87-r5')
     raw=raw.replace(b'signed-local87-r5',('signed-'+attempt).encode()).replace(b'/control/local87-r5/',('/control/'+attempt+'/').encode())
@@ -120,7 +144,8 @@ def wrapper(original,attempt,public_init_names=('local87-public-repository.init.
     for name in public_init_names:
         require(re.fullmatch(r'local87-public-repository(?:-r[0-9]+)?\.init\.gradle',name) is not None,'CONTINUATION_PUBLIC_INIT_NAME')
     additions=b''.join(b"'-I','C:/b/r03-w87-f8200aa/control/"+attempt.encode()+b'/'+name.encode()+b"', " for name in public_init_names)
-    return raw.replace(anchor,additions+anchor)
+    raw=raw.replace(anchor,additions+anchor)
+    return repair_public_verification(raw) if number(attempt)>=9 else raw
 
 def validate_unlimited_receive(raw,auth_sha,now):
     auth=json.loads(raw)
