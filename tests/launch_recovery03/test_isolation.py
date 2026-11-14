@@ -228,8 +228,49 @@ class ControllerTests(unittest.TestCase):
         self.controller=m.IsolatedDockerController(fixture(),str(Path(self.temp.name)/'trusted-control'))
 
     def ready(self):
-        c=self.controller;c.cid='b'*64;c.preflight={'status':'ISOLATION_PREFLIGHT_PASSED'}
+        c=self.controller;c.cid='b'*64;c.preflight={'status':'ISOLATION_PREFLIGHT_PASSED',
+            'gradleProjectDirectories':{'status':'PROJECT_DIRECTORIES_WRITABLE_INPUTS_FROZEN'}}
         return c
+
+    def test_gradle_directory_canary_required_before_counter_or_process(self):
+        c=self.ready();del c.preflight['gradleProjectDirectories']
+        with patch.object(m.subprocess,'Popen') as call:
+            with self.assertRaisesRegex(m.IsolationError,'PROJECT_DIRECTORY_PROOF_REQUIRED'):c.run('gradle-observation')
+            call.assert_not_called()
+        self.assertEqual(c.counts['gradle'],0)
+
+    def test_actual_project_directory_metadata_contract(self):
+        c=self.ready();c.preflight.pop('gradleProjectDirectories')
+        rows=[{'path':p,'directorySafe':True,'buildFileCount':1,'buildFilesFrozen':True} for p in m.GRADLE_PROJECT_CANARIES]
+        with patch.object(m,'command',return_value=subprocess.CompletedProcess([],0,json.dumps(rows).encode(),b'')) as call:
+            proof=c.project_directory_checks()
+        self.assertEqual(proof['sourceMutations'],0)
+        self.assertEqual(call.call_args.args[0][:4],['docker','exec',c.cid,'python3'])
+        self.assertEqual(c.preflight['gradleProjectDirectories'],proof)
+
+    def test_project_directory_metadata_rejects_nonwritable_or_mutable_inputs(self):
+        c=self.ready()
+        for field,value in [('directorySafe',False),('buildFilesFrozen',False),('buildFileCount',0)]:
+            rows=[{'path':p,'directorySafe':True,'buildFileCount':1,'buildFilesFrozen':True} for p in m.GRADLE_PROJECT_CANARIES]
+            rows[-1][field]=value
+            with self.subTest(field=field),patch.object(m,'command',return_value=subprocess.CompletedProcess([],0,json.dumps(rows).encode(),b'')):
+                with self.assertRaisesRegex(m.IsolationError,'PROJECT_DIRECTORY_PROOF'):c.project_directory_checks()
+
+    def test_synthetic_posix_project_directory_and_frozen_file_modes(self):
+        from types import SimpleNamespace
+        root=Path('/synthetic/project')
+        def probe(directory_mode,file_mode):
+            def metadata(path):
+                return SimpleNamespace(st_mode=(stat.S_IFDIR|directory_mode) if path==root else stat.S_IFREG|file_mode,st_uid=0,st_nlink=1)
+            def access(path,kind):return path==root and bool(directory_mode&(0o222 if kind==m.os.W_OK else 0o111)) or path!=root and bool(file_mode&0o222)
+            output=io.StringIO()
+            with patch('sys.argv',['probe',str(root)]),patch('sys.stdout',output),patch.object(Path,'lstat',metadata),patch.object(Path,'resolve',lambda p,**kw:p),patch.object(Path,'exists',lambda p:p.name=='build.gradle'),patch.object(m.os,'access',access),patch.object(Path,'open',side_effect=AssertionError('metadata only')):
+                exec(compile(m.PROJECT_DIRECTORY_PROBE,'<synthetic-project-metadata>','exec'),{})
+            return json.loads(output.getvalue())[0]
+        good=probe(0o1777,0o444);self.assertTrue(good['directorySafe']);self.assertTrue(good['buildFilesFrozen'])
+        self.assertFalse(probe(0o555,0o444)['directorySafe'])
+        self.assertFalse(probe(0o777,0o444)['directorySafe'])
+        self.assertFalse(probe(0o1777,0o666)['buildFilesFrozen'])
 
     def test_unprepared_cannot_start(self):
         with patch.object(m.subprocess,'Popen') as popen:

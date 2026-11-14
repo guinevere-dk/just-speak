@@ -110,6 +110,29 @@ for root in sys.argv[1:]:
     rows.append(row)
 print(json.dumps(rows,sort_keys=True))
 '''
+GRADLE_PROJECT_CANARIES=('/work/source/android','/work/source/android/app',
+    '/work/source/node_modules/@react-native/gradle-plugin/shared')
+PROJECT_DIRECTORY_PROBE=r'''
+import json,os,stat,sys
+from pathlib import Path
+rows=[]
+for name in sys.argv[1:]:
+    p=Path(name);row={'path':name,'directorySafe':False,'buildFileCount':0,'buildFilesFrozen':False}
+    try:
+        s=p.lstat()
+        row['directorySafe']=(stat.S_ISDIR(s.st_mode) and s.st_uid==0 and stat.S_IMODE(s.st_mode)==0o1777
+            and p.resolve(strict=True)==p and os.access(p,os.W_OK) and os.access(p,os.X_OK))
+        files=[p/n for n in ('build.gradle','build.gradle.kts') if (p/n).exists()]
+        row['buildFileCount']=len(files);checks=[]
+        for f in files:
+            t=f.lstat();checks.append(stat.S_ISREG(t.st_mode) and t.st_nlink==1 and t.st_uid==0
+                and t.st_mode&0o222==0 and f.resolve(strict=True)==f and not os.access(f,os.W_OK))
+        row['buildFilesFrozen']=bool(files) and all(checks)
+    except OSError:
+        pass
+    rows.append(row)
+print(json.dumps(rows,sort_keys=True))
+'''
 
 
 class IsolationError(RuntimeError):
@@ -558,6 +581,25 @@ class IsolatedDockerController:
             proofs.append({'jdk':key,**row});self.sample()
         return {'checks':proofs,'defaultCertificateAndHostnameValidation':True,'gradleStarts':0}
 
+    def project_directory_checks(self):
+        require(self.cid and self.preflight and self.preflight['status']=='ISOLATION_PREFLIGHT_PASSED',
+                'ISOLATION_RUN_NOT_PREPARED')
+        result=command(['docker','exec',self.cid,'python3','-c',PROJECT_DIRECTORY_PROBE,
+                        *GRADLE_PROJECT_CANARIES],check=False)
+        try:rows=json.loads(result.stdout)
+        except (ValueError,UnicodeError):rows=None
+        require(result.returncode==0 and not result.stderr and isinstance(rows,list)
+                and len(rows)==len(GRADLE_PROJECT_CANARIES),'ISOLATION_PROJECT_DIRECTORY_PROOF')
+        for row,path in zip(rows,GRADLE_PROJECT_CANARIES):
+            require(isinstance(row,dict) and set(row)=={'path','directorySafe','buildFileCount','buildFilesFrozen'}
+                    and row['path']==path and row['directorySafe'] is True and row['buildFilesFrozen'] is True
+                    and type(row['buildFileCount']) is int and row['buildFileCount'] in (1,2),
+                    'ISOLATION_PROJECT_DIRECTORY_PROOF')
+        proof={'status':'PROJECT_DIRECTORIES_WRITABLE_INPUTS_FROZEN','rows':rows,'sourceMutations':0}
+        self.preflight['gradleProjectDirectories']=proof
+        self._write('project-directories-'+self.cid[:12]+'.json',proof)
+        return proof
+
     def canary_checks(self,host_pid,network):
         canary=self.control/('synthetic-host-only-canary-'+self.cid[:12])
         with canary.open('x',encoding='utf-8') as f:f.write('SYNTHETIC_HOST_ONLY_'+secrets.token_hex(16))
@@ -609,6 +651,9 @@ class IsolatedDockerController:
                 (kind=='gradle-strict' and self.counts['gradle']==1 and self.local_gradle_starts==1) or
                 (kind in AUDIT_KINDS and self.counts[kind]==0 and self.strict_success),
                 'ISOLATION_INVOCATION_LIMIT')
+        if gradle:
+            require(self.preflight.get('gradleProjectDirectories',{}).get('status')=='PROJECT_DIRECTORIES_WRITABLE_INPUTS_FROZEN',
+                    'ISOLATION_PROJECT_DIRECTORY_PROOF_REQUIRED')
         self.sample();self.counts['gradle' if gradle else kind]+=1
         if gradle:self.local_gradle_starts+=1
         attempt=self.counts['gradle'] if gradle else 0

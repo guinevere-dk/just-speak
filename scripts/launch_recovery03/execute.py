@@ -340,25 +340,44 @@ def verify_source(root,baseline,node_baseline=None,*,observation=False):
             'sourceInventorySha256':sha(isolation.canonical_bytes(baseline)),
             'nodeInventorySha256':sha(isolation.canonical_bytes(node_baseline or {}))}
 
+GRADLE_PROJECT_MARKERS={'build.gradle','build.gradle.kts','settings.gradle','settings.gradle.kts'}
+
+
+def gradle_project_directories(paths):
+    """Exact public input roots; arbitrary source directories stay unwritable."""
+    require(all(not PurePosixPath(p).is_absolute() and '..' not in PurePosixPath(p).parts and '\\' not in p for p in paths),'GRADLE_PROJECT_DIRECTORY_PLAN')
+    result={str(PurePosixPath(p).parent) for p in paths if PurePosixPath(p).name in GRADLE_PROJECT_MARKERS}
+    require('android' in result and '.' not in result and len(result)<=512,'GRADLE_PROJECT_DIRECTORY_PLAN')
+    return sorted(result)
+
+
 def freeze_inputs(source,*,observation=False):
-    """Only newly created public copy; immutable inputs, explicit build directories."""
-    script=r'''import os,re,stat,sys
+    """Writable sticky Gradle roots, root-owned immutable files and parents."""
+    inventory=snapshot(source,allow_links=True)
+    projects=gradle_project_directories(inventory)
+    script=r'''import json,os,re,stat,sys
 from pathlib import Path
 r=Path(sys.argv[1]);assert re.fullmatch(r'/(?:mnt|tmp)/lr03-[a-f0-9]{20}/work/source',str(r)) and not r.is_symlink()
-all_dirs=[]
+projects=json.loads(sys.argv[3]);assert 'android' in projects and len(projects)<=512
+assert all(not Path(p).is_absolute() and '..' not in Path(p).parts for p in projects)
+all_dirs=[];seen=[]
 for d,dirs,files in os.walk(r,followlinks=False):
  p=Path(d);all_dirs.append(p)
  if sys.argv[2]=='strict' and any(n in ('build','.gradle','.cxx') for n in p.relative_to(r).parts):
   dirs[:]=[];continue
+ for n in dirs:
+  q=p/n
+  if q.is_symlink():os.chown(q,0,0,follow_symlinks=False)
  for n in files:
   q=p/n;s=q.lstat()
-  if stat.S_ISLNK(s.st_mode):continue
+  if stat.S_ISLNK(s.st_mode):os.chown(q,0,0,follow_symlinks=False);continue
   assert stat.S_ISREG(s.st_mode) and s.st_nlink==1
   if sys.argv[2]=='observation' and q==r/'android/gradle/verification-metadata.xml':
    os.chown(q,10001,10001);os.chmod(q,0o644)
   else:
    os.chown(q,0,0);os.chmod(q,0o555 if s.st_mode&0o111 else 0o444)
- if 'build.gradle' in files or 'build.gradle.kts' in files or p==r/'android':
+ if p.relative_to(r).as_posix() in projects:
+  seen.append(p.relative_to(r).as_posix())
   for n in ('build','.gradle','.cxx'):
    q=p/n
    if not q.exists():q.mkdir()
@@ -366,10 +385,16 @@ for d,dirs,files in os.walk(r,followlinks=False):
    os.chown(q,10001,10001);os.chmod(q,0o755)
 for p in sorted(all_dirs,key=lambda p:len(p.parts),reverse=True):
  if any(n in ('build','.gradle','.cxx') for n in p.relative_to(r).parts):continue
- os.chown(p,0,0);os.chmod(p,0o777 if sys.argv[2]=='observation' and p==r/'android/gradle' else 0o555)
+ writable=p.relative_to(r).as_posix() in projects or sys.argv[2]=='observation' and p==r/'android/gradle'
+ os.chown(p,0,0);os.chmod(p,0o1777 if writable else 0o555)
+assert sorted(seen)==sorted(projects)
+print(json.dumps({'boundary':'ROOT_OWNED_STICKY_WRITABLE_PROJECT_DIRS_READONLY_INPUT_FILES','projectDirectories':sorted(projects),'projectMode':'01777','inputFileModes':['0444','0555'],'sourceAndNodeHashChecksRequired':True,'observationPolicyWritable':sys.argv[2]=='observation'}))
 '''
-    r=subprocess.run(['sudo','-n','python3','-c',script,str(source),'observation' if observation else 'strict'],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=90)
-    require(r.returncode==0,'INPUT_FREEZE_FAILED')
+    r=subprocess.run(['sudo','-n','python3','-c',script,str(source),'observation' if observation else 'strict',json.dumps(projects)],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=90)
+    require(r.returncode==0 and len(r.stdout)<=64*1024,'INPUT_FREEZE_FAILED')
+    proof=json.loads(r.stdout)
+    require(proof.get('projectDirectories')==projects and proof.get('projectMode')=='01777','INPUT_FREEZE_PROOF')
+    return proof
 
 def command_map():
     base=['/tools/gradle/bin/gradle','--project-dir','/work/source/android',':app:bundleRelease',
@@ -620,7 +645,9 @@ def execute(args):
         ctl=isolation.IsolatedDockerController(plan,str(root/'control'))
         ctl.storage_high_water=max(ctl.storage_high_water,monitor.storage_high_water)
         def run(kind):
-            receipt['step']=kind;preflight=ctl.prepare();result=ctl.run(kind);receipt['steps'].append(result)
+            receipt['step']=kind;preflight=ctl.prepare()
+            if kind.startswith('gradle-'):ctl.project_directory_checks()
+            result=ctl.run(kind);receipt['steps'].append(result)
             receipt['isolationLastProof']=preflight;receipt['gradleStarts']=ctl.counts['gradle'];receipt['npmStarts']=ctl.counts['npm']
             require(result['stop']['stopped'] and result['stop']['remainingContainerProcesses']==0,'DESCENDANTS_NOT_STOPPED')
             raw=read_plain(ctl.control/(kind+'.stdout'),8*1024**2)+read_plain(ctl.control/(kind+'.stderr'),8*1024**2)
@@ -637,7 +664,7 @@ def execute(args):
         require(sha(base)==verification.BASE_POLICY_SHA256,'BASE_POLICY_PIN')
         policy=source/OBSERVED_POLICY;require(not policy.exists(),'FROZEN_POLICY_ALREADY_EXISTS')
         policy.write_bytes(base)
-        freeze_inputs(source,observation=True)
+        source_proof['permissionBoundaries']=[freeze_inputs(source,observation=True)]
         first,firstlog=run('gradle-observation')
         source_proof['checks'].append(verify_source(source,source_baseline,node_baseline,observation=True))
         candidate=source/'android/app/build/outputs/bundle/release/app-release.aab'
@@ -662,7 +689,7 @@ def execute(args):
         source_proof['checks'].append(verify_source(source,source_baseline,node_baseline))
         protected_empty_directory(work/'gradle-home2');protected_empty_directory(work/'projectcache2')
         dependency['secondCache']=seed_verified_cache(work/'gradle-home1/caches/modules-2/files-2.1',work/'gradle-home2/caches/modules-2/files-2.1',verified['provenance'])
-        _set_public_permissions(work/'gradle-home2');freeze_inputs(source)
+        _set_public_permissions(work/'gradle-home2');source_proof['permissionBoundaries'].append(freeze_inputs(source))
         (work/'projectcache2').chmod(0o777)
         second,_=run('gradle-strict');source_proof['checks'].append(verify_source(source,source_baseline,node_baseline))
         require(second['exitCode']==0,'STRICT_BUILD_FAILED')

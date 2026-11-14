@@ -92,6 +92,40 @@ class InventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(e.ExecutionError,'NODE_BYTES_CHANGED'):e.verify_source(self.root,self.baseline,baseline)
 
 
+class GradleProjectPermissionTests(unittest.TestCase):
+    def test_nested_react_native_and_expo_projects_are_writable_candidates(self):
+        roots=['android','android/app','node_modules/@react-native/gradle-plugin',
+          'node_modules/@react-native/gradle-plugin/shared','node_modules/@react-native/gradle-plugin/shared-testutil',
+          'node_modules/@react-native/gradle-plugin/settings-plugin','node_modules/@react-native/gradle-plugin/react-native-gradle-plugin',
+          'node_modules/expo-modules-autolinking/android/expo-gradle-plugin',
+          'node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin-shared']
+        paths=[p+'/build.gradle.kts' for p in roots]+['android/settings.gradle','src/feature.ts',
+          'node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/Example.kt']
+        self.assertEqual(e.gradle_project_directories(paths),sorted(roots))
+        self.assertNotIn('src',e.gradle_project_directories(paths))
+    def test_missing_android_and_escaping_or_root_markers_rejected(self):
+        for paths in (['src/a.ts'],['android/build.gradle','../escape/build.gradle'],
+                      ['android/build.gradle','/absolute/build.gradle'],['android/build.gradle','build.gradle']):
+            with self.assertRaisesRegex(e.ExecutionError,'GRADLE_PROJECT_DIRECTORY_PLAN'):
+                e.gradle_project_directories(paths)
+    def test_freeze_records_sticky_boundary_without_executing_host_permission_changes(self):
+        paths={'android/build.gradle':{},'android/app/build.gradle':{},
+          'node_modules/@react-native/gradle-plugin/shared/build.gradle.kts':{}}
+        roots=e.gradle_project_directories(paths)
+        proof={'projectDirectories':roots,'projectMode':'01777','observationPolicyWritable':True}
+        with patch.object(e,'snapshot',return_value=paths),patch.object(e.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout=json.dumps(proof).encode())) as proc:
+            self.assertEqual(e.freeze_inputs(Path('/mnt/lr03-'+'a'*20+'/work/source'),observation=True),proof)
+        args=proc.call_args.args[0];script=args[4]
+        self.assertIn('os.chmod(p,0o1777 if writable else 0o555)',script)
+        self.assertIn('os.chown(q,0,0,follow_symlinks=False)',script)
+        self.assertIn('else 0o444',script)
+        self.assertEqual(json.loads(args[-1]),roots)
+    def test_bad_freeze_proof_stops_before_gradle(self):
+        with patch.object(e,'snapshot',return_value={'android/build.gradle':{}}),patch.object(e.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout=b'{"projectDirectories":["android"],"projectMode":"0777"}')):
+            with self.assertRaisesRegex(e.ExecutionError,'INPUT_FREEZE_PROOF'):
+                e.freeze_inputs(Path('/mnt/lr03-'+'a'*20+'/work/source'))
+
+
 class ArchiveTests(unittest.TestCase):
     def extract(self,entries,strip=False):
         with tempfile.TemporaryDirectory(prefix='lr03-archive-test-') as tmp:
