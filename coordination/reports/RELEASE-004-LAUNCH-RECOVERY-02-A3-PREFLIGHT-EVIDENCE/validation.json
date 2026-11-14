@@ -1,0 +1,59 @@
+{
+  "suites": [
+    {
+      "suite": "launch_recovery02",
+      "tests": 227,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 55.99
+    },
+    {
+      "suite": "public_closure",
+      "tests": 71,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 7.476
+    },
+    {
+      "suite": "aab88_candidate",
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 11.114
+    },
+    {
+      "suite": "hosted_graph",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 12.323
+    },
+    {
+      "suite": "hosted_graph02",
+      "tests": 125,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 20.024
+    }
+  ],
+  "totalPassed": 460,
+  "totalFailed": 0,
+  "totalSkipped": 0,
+  "workspaceCheck": "PASS",
+  "pythonSyntax": "PASS",
+  "powershellSyntax": "PASS",
+  "diffCheck": "PASS",
+  "preparationNotes": [
+    "First unittest loader attempt stopped before tests because top_level_dir required package directories; corrected to per-directory TestLoader discovery.",
+    "Separate read-only reviewer ran35 batch tests successfully and one synthetic junction setup failed under restricted access; primary full suite with approved filesystem fixture access passed all36 batch tests.",
+    "Initial sensitive-path scan matched one deliberately synthetic negative-test fixture. Exact fixture reviewed; no personal path or live credential found."
+  ],
+  "syntheticPersonalPathFixtureCount": 1,
+  "actualSensitiveFindings": 0,
+  "liveGradleCalls": 0
+}

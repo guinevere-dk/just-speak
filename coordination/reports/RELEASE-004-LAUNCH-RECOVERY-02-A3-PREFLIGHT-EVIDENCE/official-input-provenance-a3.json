@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 1,
+  "status": "OFFICIAL_INPUTS_CAPTURED",
+  "independentPublisherSignatureVerified": false,
+  "records": [
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-serialization-compiler-plugin-embeddable",
+      "version": "2.1.20",
+      "name": "kotlin-serialization-compiler-plugin-embeddable-2.1.20.jar",
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.jar",
+      "selectionEvidence": [
+        "a2 strict failure in included Expo/RN Kotlin compilation; Kotlin 2.1.20 serialization compiler artifact explicitly requested"
+      ],
+      "independentPublisherSignatureVerified": false,
+      "actualBytes": 556989,
+      "actualSha256": "e696506710d2c48d017cc89ccc1ea49101799577092b7021feada95ff62fd57f",
+      "cacheSha256": "e696506710d2c48d017cc89ccc1ea49101799577092b7021feada95ff62fd57f",
+      "cacheMatchesOfficial": true,
+      "capture": {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.jar",
+        "status": 200,
+        "bytes": 556989,
+        "sha256": "e696506710d2c48d017cc89ccc1ea49101799577092b7021feada95ff62fd57f"
+      },
+      "sidecars": {
+        "sha256": {
+          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.jar.sha256",
+          "status": 404
+        },
+        "sha1": {
+          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.jar.sha1",
+          "status": 200,
+          "bytes": 40,
+          "sha256": "2c93bb1eb090eb7eb7db8c679526d586f679a43e127ef5ef4bcced40b0bc39b2"
+        },
+        "asc": {
+          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.jar.asc",
+          "status": 200,
+          "bytes": 689,
+          "sha256": "4b66256782a3cb8adb975743a82a6752b05bbb6fd214dc90404043a969517fb5"
+        }
+      }
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-serialization-compiler-plugin-embeddable",
+      "version": "2.1.20",
+      "name": "kotlin-serialization-compiler-plugin-embeddable-2.1.20.pom",
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.pom",
+      "selectionEvidence": [
+        "a2 strict failure in included Expo/RN Kotlin compilation; Kotlin 2.1.20 serialization compiler artifact explicitly requested"
+      ],
+      "independentPublisherSignatureVerified": false,
+      "actualBytes": 1235,
+      "actualSha256": "025d6b071e7d7cf3ec7a79f0d3fe477bd61dbde8abf596d89f8d432f7c019825",
+      "cacheSha256": "025d6b071e7d7cf3ec7a79f0d3fe477bd61dbde8abf596d89f8d432f7c019825",
+      "cacheMatchesOfficial": true,
+      "capture": {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.pom",
+        "status": 200,
+        "bytes": 1235,
+        "sha256": "025d6b071e7d7cf3ec7a79f0d3fe477bd61dbde8abf596d89f8d432f7c019825"
+      },
+      "sidecars": {
+        "sha256": {
+          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.pom.sha256",
+          "status": 404
+        },
+        "sha1": {
+          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.pom.sha1",
+          "status": 200,
+          "bytes": 40,
+          "sha256": "14f052178cadadfa7e45b04ca8a1449750a6dc5578dfe768b2be4e4b1a02df2f"
+        },
+        "asc": {
+          "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.pom.asc",
+          "status": 200,
+          "bytes": 689,
+          "sha256": "4024001fa1fd0bb8c8b05d3f3d3e84a4f6b47ec5938a7b054119f8565db366a2"
+        }
+      },
+      "pomIdentityValidated": true
+    },
+    {
+      "group": "com.google.code.gson",
+      "module": "gson-parent",
+      "version": "2.8.9",
+      "name": "gson-parent-2.8.9.pom",
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson-parent/2.8.9/gson-parent-2.8.9.pom",
+      "selectionEvidence": [
+        "RN Gson 2.8.9 POM parent com.google.code.gson:gson-parent:2.8.9; a2 strict failure"
+      ],
+      "independentPublisherSignatureVerified": false,
+      "actualBytes": 4676,
+      "actualSha256": "b16e026e63427c1972ad0fc68703ec379b1576e411ba49c32fa9a31ab0bbcffb",
+      "cacheSha256": "b16e026e63427c1972ad0fc68703ec379b1576e411ba49c32fa9a31ab0bbcffb",
+      "cacheMatchesOfficial": true,
+      "capture": {
+        "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson-parent/2.8.9/gson-parent-2.8.9.pom",
+        "status": 200,
+        "bytes": 4676,
+        "sha256": "b16e026e63427c1972ad0fc68703ec379b1576e411ba49c32fa9a31ab0bbcffb"
+      },
+      "sidecars": {
+        "sha256": {
+          "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson-parent/2.8.9/gson-parent-2.8.9.pom.sha256",
+          "status": 404
+        },
+        "sha1": {
+          "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson-parent/2.8.9/gson-parent-2.8.9.pom.sha1",
+          "status": 200,
+          "bytes": 40,
+          "sha256": "9ae2c95a81b68091b7530483c2aa58f94346024152a967a4d297e416c8520097"
+        },
+        "asc": {
+          "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson-parent/2.8.9/gson-parent-2.8.9.pom.asc",
+          "status": 200,
+          "bytes": 496,
+          "sha256": "d111d1582efe40a7ff27a1a8950d0f84c3989b12f28fd8836f27b4c14790040a"
+        }
+      },
+      "pomIdentityValidated": true
+    },
+    {
+      "group": "com.google.auto",
+      "module": "auto-parent",
+      "version": "6",
+      "name": "auto-parent-6.pom",
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/google/auto/auto-parent/6/auto-parent-6.pom",
+      "selectionEvidence": [
+        "AGP 8.12.0 -> bundletool 1.18.1 -> auto-value-annotations 1.6.2 -> auto-value-parent 1.6.2 -> com.google.auto:auto-parent:6"
+      ],
+      "independentPublisherSignatureVerified": false,
+      "actualBytes": 6307,
+      "actualSha256": "05f740c6648165db00cf618dd56c200c4725e358e6d54f5853e0bec15734ea0a",
+      "cacheSha256": null,
+      "cacheMatchesOfficial": null,
+      "cacheObserved": false,
+      "capture": {
+        "url": "https://repo.maven.apache.org/maven2/com/google/auto/auto-parent/6/auto-parent-6.pom",
+        "status": 200,
+        "bytes": 6307,
+        "sha256": "05f740c6648165db00cf618dd56c200c4725e358e6d54f5853e0bec15734ea0a"
+      },
+      "sidecars": {
+        "sha256": {
+          "url": "https://repo.maven.apache.org/maven2/com/google/auto/auto-parent/6/auto-parent-6.pom.sha256",
+          "status": 404
+        },
+        "sha1": {
+          "url": "https://repo.maven.apache.org/maven2/com/google/auto/auto-parent/6/auto-parent-6.pom.sha1",
+          "status": 200,
+          "bytes": 40,
+          "sha256": "57aa8d3b7d6b5fbf047856f341c4c9fe0e5471b9d7717d301d1d60462bfcf948"
+        },
+        "asc": {
+          "url": "https://repo.maven.apache.org/maven2/com/google/auto/auto-parent/6/auto-parent-6.pom.asc",
+          "status": 200,
+          "bytes": 473,
+          "sha256": "c8e3a7eef3a4093ab51d90d635722dc807c9423ea920bd482999ad3d706cbb55"
+        }
+      },
+      "pomIdentityValidated": true
+    },
+    {
+      "group": "com.sun.xml.bind.mvn",
+      "module": "jaxb-parent",
+      "version": "2.3.2",
+      "name": "jaxb-parent-2.3.2.pom",
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-parent/2.3.2/jaxb-parent-2.3.2.pom",
+      "selectionEvidence": [
+        "AGP 8.12.0 -> jaxb-runtime 2.3.2 -> jaxb-runtime-parent 2.3.2 -> com.sun.xml.bind.mvn:jaxb-parent:2.3.2"
+      ],
+      "independentPublisherSignatureVerified": false,
+      "actualBytes": 29746,
+      "actualSha256": "20dd6dc34ab7549ac40da1d82e92222ec4347ad0ec0cb118ef6c5703bed53a18",
+      "cacheSha256": null,
+      "cacheMatchesOfficial": null,
+      "cacheObserved": false,
+      "capture": {
+        "url": "https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-parent/2.3.2/jaxb-parent-2.3.2.pom",
+        "status": 200,
+        "bytes": 29746,
+        "sha256": "20dd6dc34ab7549ac40da1d82e92222ec4347ad0ec0cb118ef6c5703bed53a18"
+      },
+      "sidecars": {
+        "sha256": {
+          "url": "https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-parent/2.3.2/jaxb-parent-2.3.2.pom.sha256",
+          "status": 404
+        },
+        "sha1": {
+          "url": "https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-parent/2.3.2/jaxb-parent-2.3.2.pom.sha1",
+          "status": 200,
+          "bytes": 40,
+          "sha256": "852ac7191bcf196c6972cee239c85edfec2d8ac55ffdc8ac43622023d32d5028"
+        },
+        "asc": {
+          "url": "https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-parent/2.3.2/jaxb-parent-2.3.2.pom.asc",
+          "status": 200,
+          "bytes": 833,
+          "sha256": "dd13a87153ab27dc8150eb63972824fb401fd7250cda7a10aeb93c83b32bfcd2"
+        }
+      },
+      "pomIdentityValidated": true
+    },
+    {
+      "group": "org.apache.commons",
+      "module": "commons-parent",
+      "version": "52",
+      "name": "commons-parent-52.pom",
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/52/commons-parent-52.pom",
+      "selectionEvidence": [
+        "AGP 8.12.0 -> sdk-common 31.12.0 -> commons-compress 1.21 -> org.apache.commons:commons-parent:52"
+      ],
+      "independentPublisherSignatureVerified": false,
+      "actualBytes": 79273,
+      "actualSha256": "75dbe8f34e98e4c3ff42daae4a2f9eb4cbcd3b5f1047d54460ace906dbb4502e",
+      "cacheSha256": null,
+      "cacheMatchesOfficial": null,
+      "cacheObserved": false,
+      "capture": {
+        "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/52/commons-parent-52.pom",
+        "status": 200,
+        "bytes": 79273,
+        "sha256": "75dbe8f34e98e4c3ff42daae4a2f9eb4cbcd3b5f1047d54460ace906dbb4502e"
+      },
+      "sidecars": {
+        "sha256": {
+          "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/52/commons-parent-52.pom.sha256",
+          "status": 404
+        },
+        "sha1": {
+          "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/52/commons-parent-52.pom.sha1",
+          "status": 200,
+          "bytes": 40,
+          "sha256": "164a7a5cbbad72bad7771f0ef3d81ccd89a48476e32ca389ebc2da815327c07e"
+        },
+        "asc": {
+          "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/52/commons-parent-52.pom.asc",
+          "status": 200,
+          "bytes": 833,
+          "sha256": "77cf997dfc5f304ac8a9eb9a983cbb01a74b8fd8e50c8ddc569442e32289abe4"
+        }
+      },
+      "pomIdentityValidated": true
+    },
+    {
+      "group": "org.apache",
+      "module": "apache",
+      "version": "23",
+      "name": "apache-23.pom",
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/apache/apache/23/apache-23.pom",
+      "selectionEvidence": [
+        "commons-parent 52 POM parent org.apache:apache:23; no further parent"
+      ],
+      "independentPublisherSignatureVerified": false,
+      "actualBytes": 18422,
+      "actualSha256": "bc10624e0623f36577fac5639ca2936d3240ed152fb6d8d533ab4d270543491c",
+      "cacheSha256": null,
+      "cacheMatchesOfficial": null,
+      "cacheObserved": false,
+      "capture": {
+        "url": "https://repo.maven.apache.org/maven2/org/apache/apache/23/apache-23.pom",
+        "status": 200,
+        "bytes": 18422,
+        "sha256": "bc10624e0623f36577fac5639ca2936d3240ed152fb6d8d533ab4d270543491c"
+      },
+      "sidecars": {
+        "sha256": {
+          "url": "https://repo.maven.apache.org/maven2/org/apache/apache/23/apache-23.pom.sha256",
+          "status": 404
+        },
+        "sha1": {
+          "url": "https://repo.maven.apache.org/maven2/org/apache/apache/23/apache-23.pom.sha1",
+          "status": 200,
+          "bytes": 40,
+          "sha256": "69c0d120380028489b0dba758432bef43d0bc8d1dadd7a095cd8fd88cacc6f71"
+        },
+        "asc": {
+          "url": "https://repo.maven.apache.org/maven2/org/apache/apache/23/apache-23.pom.asc",
+          "status": 200,
+          "bytes": 488,
+          "sha256": "3f5c0b08c329372880eb783e3d5265de57762040f4fa17431d4dcb926b6ac0bf"
+        }
+      },
+      "pomIdentityValidated": true
+    },
+    {
+      "group": "com.android.tools.utp",
+      "module": "android-test-plugin-host-coverage-proto",
+      "version": "31.12.0",
+      "name": "android-test-plugin-host-coverage-proto-31.12.0.pom",
+      "officialUrl": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.pom",
+      "selectionEvidence": [
+        "AGP 8.12.0 official POM runtime dependency and module runtimeElements dependency; protobuf-java 3.25.5 already pinned"
+      ],
+      "independentPublisherSignatureVerified": false,
+      "actualBytes": 1207,
+      "actualSha256": "349a7d9a327b3deb3c909c35e20b613637920b24397a4788ff312c51c280812a",
+      "cacheSha256": null,
+      "cacheMatchesOfficial": null,
+      "cacheObserved": false,
+      "capture": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.pom",
+        "status": 200,
+        "bytes": 1207,
+        "sha256": "349a7d9a327b3deb3c909c35e20b613637920b24397a4788ff312c51c280812a"
+      },
+      "sidecars": {
+        "sha256": {
+          "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.pom.sha256",
+          "status": 200,
+          "bytes": 64,
+          "sha256": "6fc9692f261b3cec38b9d84531293d028743697680c31ad24f599d96c8dc479d"
+        },
+        "sha1": {
+          "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.pom.sha1",
+          "status": 200,
+          "bytes": 40,
+          "sha256": "e56639858efa38dec52864b0cf3bf39a003e646b2ef300c0e753ba11a8b119e0"
+        },
+        "asc": {
+          "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.pom.asc",
+          "status": 200,
+          "bytes": 833,
+          "sha256": "b4254ad2f90a879f1ce65722bcadce26938171a4463abab27d0657c664399f3b"
+        }
+      },
+      "pomIdentityValidated": true
+    },
+    {
+      "group": "com.android.tools.utp",
+      "module": "android-test-plugin-host-coverage-proto",
+      "version": "31.12.0",
+      "name": "android-test-plugin-host-coverage-proto-31.12.0.jar",
+      "officialUrl": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.jar",
+      "selectionEvidence": [
+        "AGP 8.12.0 official POM runtime dependency and module runtimeElements dependency; protobuf-java 3.25.5 already pinned"
+      ],
+      "independentPublisherSignatureVerified": false,
+      "actualBytes": 23527,
+      "actualSha256": "fa86719a3dc5de465f7e0c023184414c27f8fd53a34fd557289c0bf6df340244",
+      "cacheSha256": null,
+      "cacheMatchesOfficial": null,
+      "cacheObserved": false,
+      "capture": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.jar",
+        "status": 200,
+        "bytes": 23527,
+        "sha256": "fa86719a3dc5de465f7e0c023184414c27f8fd53a34fd557289c0bf6df340244"
+      },
+      "sidecars": {
+        "sha256": {
+          "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.jar.sha256",
+          "status": 200,
+          "bytes": 64,
+          "sha256": "d1b5c0c119040c26d84eb403ea7d2dfb6e0255b73128bf52562a9306c871cb41"
+        },
+        "sha1": {
+          "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.jar.sha1",
+          "status": 200,
+          "bytes": 40,
+          "sha256": "4299399c77c19e210351894afb330d4b820cee16a55133e24934e5ae130f08ac"
+        },
+        "asc": {
+          "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.jar.asc",
+          "status": 200,
+          "bytes": 833,
+          "sha256": "e5ceece6c137060c993ecf7e8f7bc7ba89efe6864200dee54f6ec7325ce284b2"
+        }
+      }
+    }
+  ],
+  "rawCaptureReceipts": [
+    {
+      "alias": "official-known3",
+      "sha256": "b4253db4a18464a13710483965842cce45eb102b9769713b2dbb6682398938bd",
+      "requests": 12,
+      "responseBodyBytes": 564894,
+      "startedUtc": "2026-11-14T04:34:54.301596+00:00",
+      "completedUtc": "2026-11-14T04:34:57.117793+00:00"
+    },
+    {
+      "alias": "official-parents1",
+      "sha256": "609e8424024ec9c4d2f3b7644ada4a0256d74086c7d653826854b05f5c2c9f63",
+      "requests": 12,
+      "responseBodyBytes": 117585,
+      "startedUtc": "2026-11-14T04:36:16.772467+00:00",
+      "completedUtc": "2026-11-14T04:36:17.862378+00:00"
+    },
+    {
+      "alias": "official-final-definite",
+      "sha256": "d3e916e181b79b1da9bf270ab6509a4a755e92c902f43046c6948e6c4611cdea",
+      "requests": 13,
+      "responseBodyBytes": 45558,
+      "startedUtc": "2026-11-14T04:42:05.558179+00:00",
+      "completedUtc": "2026-11-14T04:42:08.574626+00:00"
+    }
+  ],
+  "optionalMetadataAbsent": [
+    {
+      "group": "com.android.tools.utp",
+      "module": "android-test-plugin-host-coverage-proto",
+      "version": "31.12.0",
+      "name": "android-test-plugin-host-coverage-proto-31.12.0.module",
+      "officialUrl": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.module",
+      "selectionEvidence": [
+        "Static AGP8.12.0 required transitive metadata parent: bundletool1.18.1 auto-value1.6.2; sdk-common31.12.0 commons-compress1.21; jaxb-runtime2.3.2"
+      ],
+      "independentPublisherSignatureVerified": false,
+      "optionalAbsent": true,
+      "capture": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/android-test-plugin-host-coverage-proto/31.12.0/android-test-plugin-host-coverage-proto-31.12.0.module",
+        "status": 404
+      }
+    }
+  ],
+  "trustLimitation": "Official TLS bodies and same-origin provided checksums compared; not independent publisher PGP verification. No Gradle execution or closure claim."
+}

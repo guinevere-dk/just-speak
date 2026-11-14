@@ -1,0 +1,81 @@
+{
+  "unchangedControlEvidence": [
+    {
+      "pathAlias": "<BATCH>/a1/source/android/gradle/verification-metadata.xml",
+      "sha256": "68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/a1/control/public-plugin-trust-manifest.json",
+      "sha256": "857b771cd977a8e48ef84d9891deaf3b9d07ecb912a0df363fb809ae19ae5fd6",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/a1/control/graph-invocation.json",
+      "sha256": "79abd545ef378ce77dfb335960dbbae6175c3e90ee6338df2a397de02f62b49d",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/a1/output/graph-launch-receipt.json",
+      "sha256": "63107685912fc68252740f166177ff3e638dbd5fd6b822402331c83c253a6109",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/batch-approval.json",
+      "sha256": "0b6571187addcabcb3ff3afe540a755716d9c81d993deedb5906a29180909505",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/a2/control/graph-invocation.json",
+      "sha256": "a98f6987487cfc7c0ced09954e8d01473c6a3fa6c42ad6587e61b33a69b9c520",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/a2/output/graph-launch-receipt.json",
+      "sha256": "d0d69e4f145429814e019cdd720bc137f5bceacf61327ce55215df774b7b7bf2",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/a2/source/android/gradle/verification-metadata.xml",
+      "sha256": "4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/a2/control/public-plugin-trust-manifest.json",
+      "sha256": "b879ee01365dfb4d269a8dc7c166616a0ed38e5461c844b61cb2d795e904f33a",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/batch-a2-authorization-20261114.json",
+      "sha256": "d9bcf6efaf4b00ab0409afaaf4b2e4d82cd0024be666ea3406331dc0cbb80dcd",
+      "unchanged": true
+    }
+  ],
+  "frozenRefs": {
+    "release/minimal-88-20261103": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "release/isolated-play-signing-20261104": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "release/account-p0-completion-20261104": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "a3DirectoryCreated": false,
+  "a3InvocationMarkerCreated": false,
+  "a3ReceiptCreated": false,
+  "newGradleCalls": 0,
+  "additionalBatchUsed": 2,
+  "additionalBatchMaximum": 3,
+  "priorPhaseAUsed": 1,
+  "priorPhaseAMaximum": 1,
+  "aabBuildSigningUsed": 0,
+  "aabBuildSigningMaximum": 1,
+  "existingCacheWrites": 0,
+  "batchWrites": 0,
+  "deletions": 0,
+  "protectedInputsRead": 0,
+  "deviceOperations": 0,
+  "paidAiOrPayment": 0,
+  "PlayOperations": 0,
+  "RenderOperations": 0,
+  "Task026": "HOLD",
+  "Task028": "HOLD",
+  "TrackB": "HOLD",
+  "limitation": "Control hashes and frozen refs verified; no claim of full byte rehash of all existing cache/user files."
+}

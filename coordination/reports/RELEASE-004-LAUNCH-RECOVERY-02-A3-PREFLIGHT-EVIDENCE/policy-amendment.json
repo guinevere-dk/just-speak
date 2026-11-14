@@ -1,0 +1,21 @@
+{
+  "oldChecksums": 812,
+  "addedArtifacts": 9,
+  "checksums": 821,
+  "artifactCount": 818,
+  "componentCount": 324,
+  "reviewedAlternatives": 3,
+  "existingPinsPreserved": true,
+  "removedOrReplacedChecksums": 0,
+  "officialBodiesCompared": 9,
+  "independentPublisherSignatureVerified": false,
+  "GradleCalls": 0,
+  "AAB_READY": false,
+  "basePolicySha256": "4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea",
+  "candidatePolicySha256": "ac8614ad1e36dc3f8fad606c3e748abb62f6b7ee819fa42d80d636c0c1c7b8c7",
+  "candidateTrustManifestSha256": "2ac8cf0ac5309d7865e20afac053b5be36b8ba8f53cdeefb3e03fcd26a836fee",
+  "officialProvenanceSha256": "89484aea1c0147451c8f1591e5338af9efb11f9b14d9692079b1f3a51c83d09d",
+  "policyAppliedToAnyExecution": false,
+  "preflightComplete": false,
+  "candidateOnly": true
+}

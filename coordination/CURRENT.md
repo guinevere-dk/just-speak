@@ -6,22 +6,22 @@
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [최신 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REWORK — USER_APPROVED_A3_CONDITIONAL
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW — A3_PREFLIGHT_BLOCKED
 
 | 항목 | 현재 |
 |---|---|
-| 상태 | **ChatGPT A2 PARTIAL 수용 / 사용자 2026-11-14 조건부 통합 승인.** a2는 미등록3개에서 안전중단; 공식 출처 검증·정적 추가누락 사전조사 완료 시에만 a3 1회 허용, 실패 시 미실행 HOLD |
-| 지시/기준 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md), 원격 `7fcfe6005d6571d35efb542df5e26cdb2d98afba` clean/fetch/ff-only |
-| 구현 | `39dad9fe0c80c093c55889a7fc76984251c12229`. 정확한 POM 변환기 + a2 승인/누적 시간·수신·공간 결속, 코드/시험5파일 |
-| 정책 | 기존317component/809artifact/811pin 전부보존→812pin, 대안2→3. 새 policy `4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea`. 다른 신뢰 추가0 |
-| 검증 | 관련 **435 PASS /0 FAIL/0 제외**, workspace/diff PASS. 공개입력39,031개 봉인 및 PS 재검증 |
-| 실제 실행 | a2 **1회**, exit1·자손0·감독오류0. 포함 플러그인 compileKotlin 단계의 미등록2좌표/3파일. task진입0, 실제graph없음 |
-| 차단 입력 | kotlin-serialization-compiler-plugin-embeddable2.1.20 JAR/POM, gson-parent2.8.9 POM. 관측hash를 신뢰로 승격하지 않음 |
-| 횟수/권한 | 추가batch **2/3 소진**, a3 **조건부 승인 1회·최대20분**, 이후 a4 금지. 이전 Phase A1/1·AAB/서명0/1 불변. Graph 0; 별도 서명/Play/삭제 승인 없음 |
-| 자원 | 13:11:42 최종 누적 **6,648,296ms =110분48.296초**, 새 총 한도 **150분**(120→150; 과거/이후 작업시간 승계). RX3,806,131,191bytes/8GiB, root4,943,787,148bytes/10GiB, Cfree16,354,164,736bytes(재측정 필수), 진입≥12GiB·실행중≥8GiB+128MiB, 비용0 |
-| 시간 산정 | 과거3,209,132ms + POM검토1,836,055ms + 이번12:45KST부터 준비/검증/실행전부 승계. REVIEW 중단대기 구간 명시, 새120분 리셋 아님 |
-| 보고 | [a2 상세결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-RESULT.md) · [실제영수증](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-EVIDENCE/graph-launch-receipt-sanitized.json) · [미등록3파일](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-EVIDENCE/next-missing-inputs.json) · [RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) |
-| P0/검토 | L1 실제graph/서명Internal88 부재. **3파일+정적으로 발견한 모든 관련 누락의 독립 공식 원문 대조와 정확한 pin 증분**을 완료·검증한 후에만 조건부 a3; 자동 신뢰/검증 완화·삭제 금지, 추가 missing이 나오면 STOP. L1~L5 BLOCKED/L6 UNKNOWN·AAB_READY=false·NO_GO·TASK026/028/TrackB HOLD. [ChatGPT A2 검토/승인](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-CHATGPT-REVIEW-20261114.md) |
+| 상태 | **REVIEW / 구현 PARTIAL, 실행 BLOCKED_BOOTSTRAP_INVENTORY_COMPLETENESS_UNPROVEN.** 알려진3개 포함 공식9파일 검증. 추가 전이 범위 미완결로 a3 미실행 |
+| 지시/기준 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md), 원격 `28279263e32d17ce7203ca1343cce781757fadac` clean/fetch/ff-only |
+| 구현 | `e2651edfd4a0d8455e4403e0e25fd67a62e5a83e`. 공식 원문·체크섬 증분 변환기, a3 승인/누적시간/완료된 사전검사 결속 및 시험5파일 |
+| 정책 | 기존812pin·대안3개 전부보존 → **821pin 미실행 후보**. candidate SHA `ac8614ad1e36dc3f8fad606c3e748abb62f6b7ee819fa42d80d636c0c1c7b8c7`. 기존 실행 정책 변경0 |
+| 검증 | **460 PASS /0 FAIL/0 제외**, workspace/구문/diff 통과. 독립 검토에서 후보 원문 재현·기존 pin 보존 확인 |
+| 추가 누락 | 공식 POM310/module61개 추적. 초기 미등록71좌표 후보 중5개 검증, **66후보와 상속/속성 미해결48선언** 남음. 실제 Gradle 선택/필수 artifact 수로 오인하지 않음 |
+| 실제 실행 | 이번 Gradle **0회**, a3 폴더/표식/영수증0. 사전검사·정책 실행 SHA 미결속으로 실행 차단. 실제 graph없음 |
+| 횟수/권한 | 추가batch **2/3**, 조건부 a3 **0/1 미소진·HOLD**, a4 금지. 이전 PhaseA1/1·AAB/서명0/1 불변 |
+| 자원 | 기존 차감 **6,845,917ms**를 승계하고 13:30KST부터 준비·공식비교·시험·보고 계속 가산, 총한도150분. [최종 관측](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-PREFLIGHT-EVIDENCE/resource-observation.json). HTTP37회/확인응답본문728,037bytes; 호스트RX와 구분. 비용0 |
+| 보고 | [a3 사전검사 상세](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-PREFLIGHT-RESULT.md) · [공식증거](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-PREFLIGHT-EVIDENCE/official-input-provenance-a3.json) · [정적후보](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-PREFLIGHT-EVIDENCE/static-bootstrap-inventory.json) · [RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) |
+| 단일 차단/후속 | **bootstrap metadata/artifact 인벤토리 완결 미입증.** 같은 TASK에서 공식 metadata 전용 parent/property/BOM 문맥 완결이 우선. 필요 누적시간 증액은 보고서의 미승인 제안. 새로운 실행 횟수·a4·서명 승인 아님 |
+| 출시/검토 | ChatGPT 검토 대기. L1~L5 BLOCKED/L6 UNKNOWN·AAB_READY=false·NO_GO, TASK026/028/TrackB HOLD. 다음 TASK 자동 시작0 |
 
 ## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW → ChatGPT PASS (문서만)
 

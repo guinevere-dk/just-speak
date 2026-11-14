@@ -1,0 +1,1889 @@
+{
+  "status": "BLOCKED_BOOTSTRAP_INVENTORY_COMPLETENESS_UNPROVEN",
+  "basis": "Task requires STOP before a3 when additional inventory is large or completeness cannot be judged.",
+  "GradleCalls": 0,
+  "networkCalls": 0,
+  "policyChanges": 0,
+  "baseManifestSha256": "b879ee01365dfb4d269a8dc7c166616a0ed38e5461c844b61cb2d795e904f33a",
+  "retainedOfficialPomCount": 310,
+  "retainedOfficialModuleCount": 61,
+  "unregisteredLiteralCoordinateCount": 71,
+  "byRecordedRoot": {
+    "com.android.tools.build:gradle:8.5.0": 48,
+    "com.android.tools.build:gradle:8.12.0": 17,
+    "com.google.code.gson:gson:2.8.9": 1,
+    "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.20": 2,
+    "org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3": 1,
+    "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin:1.9.24": 1,
+    "com.ncorti.ktfmt.gradle:com.ncorti.ktfmt.gradle.gradle.plugin:0.22.0": 1
+  },
+  "items": [
+    {
+      "coordinate": "androidx.databinding:databinding-common:8.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: androidx.databinding:databinding-common:8.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "databinding-common-8.5.0.pom",
+      "possibleRuntimeArtifact": "databinding-common-8.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "androidx.databinding:databinding-compiler-common:8.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: androidx.databinding:databinding-compiler-common:8.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "databinding-compiler-common-8.5.0.pom",
+      "possibleRuntimeArtifact": "databinding-compiler-common-8.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.databinding:baseLibrary:8.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.databinding:baseLibrary:8.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "baseLibrary-8.5.0.pom",
+      "possibleRuntimeArtifact": "baseLibrary-8.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:crash:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.analytics-library:crash:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "crash-31.5.0.pom",
+      "possibleRuntimeArtifact": "crash-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:protos:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:builder:8.5.0",
+        "literal dependency: com.android.tools.analytics-library:protos:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "protos-31.5.0.pom",
+      "possibleRuntimeArtifact": "protos-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/8.5.0/builder-8.5.0.pom",
+        "sha256": "3c9d347182c8c5c28cb6a38831057aa45d42cd27ead70756508cef14c10934d4",
+        "bytes": 5311
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:shared:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.analytics-library:shared:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "shared-31.5.0.pom",
+      "possibleRuntimeArtifact": "shared-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.analytics-library:tracker:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:builder:8.5.0",
+        "literal dependency: com.android.tools.analytics-library:tracker:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "tracker-31.5.0.pom",
+      "possibleRuntimeArtifact": "tracker-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/8.5.0/builder-8.5.0.pom",
+        "sha256": "3c9d347182c8c5c28cb6a38831057aa45d42cd27ead70756508cef14c10934d4",
+        "bytes": 5311
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.build:aapt2-proto:7.3.0-alpha07-8248216",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools.build:bundletool:1.18.1",
+        "literal dependency: com.android.tools.build:aapt2-proto:7.3.0-alpha07-8248216"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "aapt2-proto-7.3.0-alpha07-8248216.pom",
+      "possibleRuntimeArtifact": "aapt2-proto-7.3.0-alpha07-8248216.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/bundletool/1.18.1/bundletool-1.18.1.pom",
+        "sha256": "5c4df7b2e31f17f20e4b8dbd62a2b7865a09a49a1fd2931a359fd394ecb9b5a5",
+        "bytes": 2673
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.build:aapt2-proto:8.5.0-11315950",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:aapt2-proto:8.5.0-11315950"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "aapt2-proto-8.5.0-11315950.pom",
+      "possibleRuntimeArtifact": "aapt2-proto-8.5.0-11315950.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.build:aaptcompiler:8.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:aaptcompiler:8.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "aaptcompiler-8.5.0.pom",
+      "possibleRuntimeArtifact": "aaptcompiler-8.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.build:builder-test-api:8.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:builder-test-api:8.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "builder-test-api-8.5.0.pom",
+      "possibleRuntimeArtifact": "builder-test-api-8.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.build:bundletool:1.16.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:bundletool:1.16.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "bundletool-1.16.0.pom",
+      "possibleRuntimeArtifact": "bundletool-1.16.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.build:gradle-settings-api:8.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:gradle-settings-api:8.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "gradle-settings-api-8.5.0.pom",
+      "possibleRuntimeArtifact": "gradle-settings-api-8.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.ddms:ddmlib:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.ddms:ddmlib:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "ddmlib-31.5.0.pom",
+      "possibleRuntimeArtifact": "ddmlib-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.layoutlib:layoutlib-api:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.layoutlib:layoutlib-api:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "layoutlib-api-31.5.0.pom",
+      "possibleRuntimeArtifact": "layoutlib-api-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.lint:lint-model:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.lint:lint-model:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "lint-model-31.5.0.pom",
+      "possibleRuntimeArtifact": "lint-model-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.lint:lint-typedef-remover:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.lint:lint-typedef-remover:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "lint-typedef-remover-31.5.0.pom",
+      "possibleRuntimeArtifact": "lint-typedef-remover-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-device-provider-ddmlib-proto:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.utp:android-device-provider-ddmlib-proto:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "android-device-provider-ddmlib-proto-31.5.0.pom",
+      "possibleRuntimeArtifact": "android-device-provider-ddmlib-proto-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-device-provider-gradle-proto:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.utp:android-device-provider-gradle-proto:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "android-device-provider-gradle-proto-31.5.0.pom",
+      "possibleRuntimeArtifact": "android-device-provider-gradle-proto-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "android-test-plugin-host-additional-test-output-proto-31.5.0.pom",
+      "possibleRuntimeArtifact": "android-test-plugin-host-additional-test-output-proto-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "android-test-plugin-host-apk-installer-proto-31.5.0.pom",
+      "possibleRuntimeArtifact": "android-test-plugin-host-apk-installer-proto-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-coverage-proto:31.12.0",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools.utp:android-test-plugin-host-coverage-proto:31.12.0"
+      ],
+      "status": "EXACT_AGP_RUNTIME_CANDIDATE",
+      "reason": "Direct AGP 8.12.0 runtime dependency occurs in both official POM and Gradle module runtimeElements.",
+      "possiblePom": "android-test-plugin-host-coverage-proto-31.12.0.pom",
+      "possibleRuntimeArtifact": "android-test-plugin-host-coverage-proto-31.12.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.12.0/gradle-8.12.0.pom",
+        "sha256": "c9f611caf53542e0a7a81b983c036d3467fff13faf1341387cb321df8a532964",
+        "bytes": 11994
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-coverage-proto:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.utp:android-test-plugin-host-coverage-proto:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "android-test-plugin-host-coverage-proto-31.5.0.pom",
+      "possibleRuntimeArtifact": "android-test-plugin-host-coverage-proto-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "android-test-plugin-host-emulator-control-proto-31.5.0.pom",
+      "possibleRuntimeArtifact": "android-test-plugin-host-emulator-control-proto-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-logcat-proto:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.utp:android-test-plugin-host-logcat-proto:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "android-test-plugin-host-logcat-proto-31.5.0.pom",
+      "possibleRuntimeArtifact": "android-test-plugin-host-logcat-proto-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-host-retention-proto:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.utp:android-test-plugin-host-retention-proto:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "android-test-plugin-host-retention-proto-31.5.0.pom",
+      "possibleRuntimeArtifact": "android-test-plugin-host-retention-proto-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "android-test-plugin-result-listener-gradle-proto-31.5.0.pom",
+      "possibleRuntimeArtifact": "android-test-plugin-result-listener-gradle-proto-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools:annotations:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:builder-model:8.5.0",
+        "literal dependency: com.android.tools:annotations:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "annotations-31.5.0.pom",
+      "possibleRuntimeArtifact": "annotations-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-model/8.5.0/builder-model-8.5.0.pom",
+        "sha256": "b628bdb812a5e1696559338a2f997a5385b55a3965e8fa38627592f157fa8708",
+        "bytes": 1845
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools:common:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:builder:8.5.0",
+        "literal dependency: com.android.tools:common:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "common-31.5.0.pom",
+      "possibleRuntimeArtifact": "common-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/8.5.0/builder-8.5.0.pom",
+        "sha256": "3c9d347182c8c5c28cb6a38831057aa45d42cd27ead70756508cef14c10934d4",
+        "bytes": 5311
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools:repository:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools:repository:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "repository-31.5.0.pom",
+      "possibleRuntimeArtifact": "repository-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools:sdk-common:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools:sdk-common:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "sdk-common-31.5.0.pom",
+      "possibleRuntimeArtifact": "sdk-common-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android.tools:sdklib:31.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools:sdklib:31.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "sdklib-31.5.0.pom",
+      "possibleRuntimeArtifact": "sdklib-31.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.android:signflinger:8.5.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:builder:8.5.0",
+        "literal dependency: com.android:signflinger:8.5.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "signflinger-8.5.0.pom",
+      "possibleRuntimeArtifact": "signflinger-8.5.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/8.5.0/builder-8.5.0.pom",
+        "sha256": "3c9d347182c8c5c28cb6a38831057aa45d42cd27ead70756508cef14c10934d4",
+        "bytes": 5311
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.google.auto:auto-parent:6",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools.build:bundletool:1.18.1",
+        "literal dependency: com.google.auto.value:auto-value-annotations:1.6.2",
+        "parent: com.google.auto.value:auto-value-parent:1.6.2",
+        "parent: com.google.auto:auto-parent:6"
+      ],
+      "status": "EXACT_PARENT_METADATA_CANDIDATE",
+      "reason": "Required parent identity for retained POM; official bytes required before pinning.",
+      "possiblePom": "auto-parent-6.pom",
+      "possibleRuntimeArtifact": null,
+      "artifactRole": "POM parent metadata only",
+      "sourceEvidence": {
+        "url": "https://repo.maven.apache.org/maven2/com/google/auto/value/auto-value-parent/1.6.2/auto-value-parent-1.6.2.pom",
+        "sha256": "27b640c82179f5cff62009c0b72033d9bc60f60e9902a66802274b7fe37fc81c",
+        "bytes": 1689
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.google.code.gson:gson-parent:2.8.9",
+      "route": [
+        "com.google.code.gson:gson:2.8.9",
+        "parent: com.google.code.gson:gson-parent:2.8.9"
+      ],
+      "status": "EXACT_PARENT_METADATA_CANDIDATE",
+      "reason": "Required parent identity for retained POM; official bytes required before pinning.",
+      "possiblePom": "gson-parent-2.8.9.pom",
+      "possibleRuntimeArtifact": null,
+      "artifactRole": "POM parent metadata only",
+      "sourceEvidence": {
+        "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.8.9/gson-2.8.9.pom",
+        "sha256": "afded6e6a690fbf3ad4ae65ada397f0a90a5f630b303d1b741b9c97926fdd4de",
+        "bytes": 6325
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.google.code.gson:gson:2.10.1",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.google.code.gson:gson:2.10.1"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "gson-2.10.1.pom",
+      "possibleRuntimeArtifact": "gson-2.10.1.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.google.code.gson:gson:2.8.0",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools.build.jetifier:jetifier-core:1.0.0-beta10",
+        "literal dependency: com.google.code.gson:gson:2.8.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "gson-2.8.0.pom",
+      "possibleRuntimeArtifact": "gson-2.8.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/jetifier/jetifier-core/1.0.0-beta10/jetifier-core-1.0.0-beta10.pom",
+        "sha256": "5c9d42e6b7e35d4d8d02e0a322cf26693b3ec3642b107c8f0be5a721d45a0c6d",
+        "bytes": 1943
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.google.errorprone:error_prone_annotations:2.3.1",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools.build:bundletool:1.18.1",
+        "literal dependency: com.google.errorprone:error_prone_annotations:2.3.1"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "error_prone_annotations-2.3.1.pom",
+      "possibleRuntimeArtifact": "error_prone_annotations-2.3.1.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/bundletool/1.18.1/bundletool-1.18.1.pom",
+        "sha256": "5c4df7b2e31f17f20e4b8dbd62a2b7865a09a49a1fd2931a359fd394ecb9b5a5",
+        "bytes": 2673
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.google.guava:guava:32.0.1-jre",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools.build:bundletool:1.18.1",
+        "literal dependency: com.google.guava:guava:32.0.1-jre"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "guava-32.0.1-jre.pom",
+      "possibleRuntimeArtifact": "guava-32.0.1-jre.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/bundletool/1.18.1/bundletool-1.18.1.pom",
+        "sha256": "5c4df7b2e31f17f20e4b8dbd62a2b7865a09a49a1fd2931a359fd394ecb9b5a5",
+        "bytes": 2673
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.google.guava:guava:33.3.1-android",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: io.grpc:grpc-core:1.69.1",
+        "literal dependency: com.google.guava:guava:33.3.1-android"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "guava-33.3.1-android.pom",
+      "possibleRuntimeArtifact": "guava-33.3.1-android.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://repo.maven.apache.org/maven2/io/grpc/grpc-core/1.69.1/grpc-core-1.69.1.pom",
+        "sha256": "968098f4a8451bbcd3d7b88c6a8ab5b7a74ef80dfdee7a6052f352fff783b2c5",
+        "bytes": 2695
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.google.protobuf:protobuf-java-util:3.22.3",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.google.protobuf:protobuf-java-util:3.22.3"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "protobuf-java-util-3.22.3.pom",
+      "possibleRuntimeArtifact": "protobuf-java-util-3.22.3.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.google.protobuf:protobuf-java:3.22.3",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.google.protobuf:protobuf-java:3.22.3"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "protobuf-java-3.22.3.pom",
+      "possibleRuntimeArtifact": "protobuf-java-3.22.3.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.google.protobuf:protobuf-java:3.24.4",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.google.testing.platform:core-proto:0.0.9-alpha03",
+        "literal dependency: com.google.protobuf:protobuf-java:3.24.4"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "protobuf-java-3.24.4.pom",
+      "possibleRuntimeArtifact": "protobuf-java-3.24.4.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/google/testing/platform/core-proto/0.0.9-alpha03/core-proto-0.0.9-alpha03.pom",
+        "sha256": "3bb45280df1dd1c96b9a01724a614566b7d60d33453fcd52c2c741f9999c3a4e",
+        "bytes": 1246
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.google.protobuf:protobuf-javalite:3.25.5",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: io.grpc:grpc-protobuf:1.69.1",
+        "literal dependency: io.grpc:grpc-protobuf-lite:1.69.1",
+        "literal dependency: com.google.protobuf:protobuf-javalite:3.25.5"
+      ],
+      "status": "EXCLUDED_ON_RECORDED_ROUTE_ONLY",
+      "reason": "Explicit exclusion on recorded route; no global all-path or metadata-fetch exclusion claimed.",
+      "possiblePom": "protobuf-javalite-3.25.5.pom",
+      "possibleRuntimeArtifact": "protobuf-javalite-3.25.5.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://repo.maven.apache.org/maven2/io/grpc/grpc-protobuf-lite/1.69.1/grpc-protobuf-lite-1.69.1.pom",
+        "sha256": "263f1f844d756c15db5fab8869965e33722b3f4fe907fe1c885a90e046461731",
+        "bytes": 1990
+      },
+      "hashTrustGranted": false,
+      "exclusionEvidence": {
+        "declaringPom": "io.grpc:grpc-protobuf:1.69.1",
+        "edgeTarget": "io.grpc:grpc-protobuf-lite:1.69.1",
+        "excludedGA": "com.google.protobuf:protobuf-javalite",
+        "source": {
+          "url": "https://repo.maven.apache.org/maven2/io/grpc/grpc-protobuf/1.69.1/grpc-protobuf-1.69.1.pom",
+          "sha256": "bf4ca76d2ace44d9694714fbcf3fd729c98ef2e5863ab920a483c052a22f4423",
+          "bytes": 2701
+        }
+      }
+    },
+    {
+      "coordinate": "com.google.testing.platform:core-proto:0.0.9-alpha02",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.google.testing.platform:core-proto:0.0.9-alpha02"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "core-proto-0.0.9-alpha02.pom",
+      "possibleRuntimeArtifact": "core-proto-0.0.9-alpha02.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.squareup:javapoet:1.10.0",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.squareup:javapoet:1.10.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "javapoet-1.10.0.pom",
+      "possibleRuntimeArtifact": "javapoet-1.10.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.12.0/gradle-8.12.0.pom",
+        "sha256": "c9f611caf53542e0a7a81b983c036d3467fff13faf1341387cb321df8a532964",
+        "bytes": 11994
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "com.sun.xml.bind.mvn:jaxb-parent:2.3.2",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: org.glassfish.jaxb:jaxb-runtime:2.3.2",
+        "parent: com.sun.xml.bind.mvn:jaxb-runtime-parent:2.3.2",
+        "parent: com.sun.xml.bind.mvn:jaxb-parent:2.3.2"
+      ],
+      "status": "EXACT_PARENT_METADATA_CANDIDATE",
+      "reason": "Required parent identity for retained POM; official bytes required before pinning.",
+      "possiblePom": "jaxb-parent-2.3.2.pom",
+      "possibleRuntimeArtifact": null,
+      "artifactRole": "POM parent metadata only",
+      "sourceEvidence": {
+        "url": "https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-runtime-parent/2.3.2/jaxb-runtime-parent-2.3.2.pom",
+        "sha256": "b24f8d51f184a68bc1b86d48c0e3cfefeb21a44ede1c5f7303c58ae0488533ec",
+        "bytes": 1133
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "commons-codec:commons-codec:1.10",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:builder:8.5.0",
+        "literal dependency: commons-codec:commons-codec:1.10"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "commons-codec-1.10.pom",
+      "possibleRuntimeArtifact": "commons-codec-1.10.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/8.5.0/builder-8.5.0.pom",
+        "sha256": "3c9d347182c8c5c28cb6a38831057aa45d42cd27ead70756508cef14c10934d4",
+        "bytes": 5311
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "commons-io:commons-io:2.13.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: commons-io:commons-io:2.13.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "commons-io-2.13.0.pom",
+      "possibleRuntimeArtifact": "commons-io-2.13.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "io.grpc:grpc-core:1.57.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: io.grpc:grpc-core:1.57.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "grpc-core-1.57.0.pom",
+      "possibleRuntimeArtifact": "grpc-core-1.57.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "io.grpc:grpc-netty:1.57.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: io.grpc:grpc-netty:1.57.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "grpc-netty-1.57.0.pom",
+      "possibleRuntimeArtifact": "grpc-netty-1.57.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "io.grpc:grpc-protobuf:1.57.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: io.grpc:grpc-protobuf:1.57.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "grpc-protobuf-1.57.0.pom",
+      "possibleRuntimeArtifact": "grpc-protobuf-1.57.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "io.grpc:grpc-stub:1.57.0",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: io.grpc:grpc-stub:1.57.0"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "grpc-stub-1.57.0.pom",
+      "possibleRuntimeArtifact": "grpc-stub-1.57.0.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.apache.commons:commons-parent:52",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools:sdk-common:31.12.0",
+        "literal dependency: org.apache.commons:commons-compress:1.21",
+        "parent: org.apache.commons:commons-parent:52"
+      ],
+      "status": "EXACT_PARENT_METADATA_CANDIDATE",
+      "reason": "Required parent identity for retained POM; official bytes required before pinning.",
+      "possiblePom": "commons-parent-52.pom",
+      "possibleRuntimeArtifact": null,
+      "artifactRole": "POM parent metadata only",
+      "sourceEvidence": {
+        "url": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.21/commons-compress-1.21.pom",
+        "sha256": "675bb023c9beedde3232949979b9742a5fea946280a55a1b462d4ca7801088cd",
+        "bytes": 19684
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.bouncycastle:bcpkix-jdk18on:1.77",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: org.bouncycastle:bcpkix-jdk18on:1.77"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "bcpkix-jdk18on-1.77.pom",
+      "possibleRuntimeArtifact": "bcpkix-jdk18on-1.77.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.bouncycastle:bcprov-jdk18on:1.77",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: com.android.tools.build:builder:8.5.0",
+        "literal dependency: org.bouncycastle:bcprov-jdk18on:1.77"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "bcprov-jdk18on-1.77.pom",
+      "possibleRuntimeArtifact": "bcprov-jdk18on-1.77.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/8.5.0/builder-8.5.0.pom",
+        "sha256": "3c9d347182c8c5c28cb6a38831057aa45d42cd27ead70756508cef14c10934d4",
+        "bytes": 5311
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.20"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "kotlin-stdlib-jdk8-1.9.20.pom",
+      "possibleRuntimeArtifact": "kotlin-stdlib-jdk8-1.9.20.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.3.71",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools.build.jetifier:jetifier-core:1.0.0-beta10",
+        "literal dependency: org.jetbrains.kotlin:kotlin-stdlib:1.3.71"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "kotlin-stdlib-1.3.71.pom",
+      "possibleRuntimeArtifact": "kotlin-stdlib-1.3.71.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/jetifier/jetifier-core/1.0.0-beta10/jetifier-core-1.0.0-beta10.pom",
+        "sha256": "5c9d42e6b7e35d4d8d02e0a322cf26693b3ec3642b107c8f0be5a721d45a0c6d",
+        "bytes": 1943
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.6.10",
+      "route": [
+        "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.20",
+        "literal dependency: org.jetbrains.kotlin:kotlin-compiler-runner:2.1.20",
+        "literal dependency: org.jetbrains.kotlin:kotlin-compiler-embeddable:2.1.20",
+        "literal dependency: org.jetbrains.kotlin:kotlin-reflect:1.6.10",
+        "literal dependency: org.jetbrains.kotlin:kotlin-stdlib:1.6.10"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "kotlin-stdlib-1.6.10.pom",
+      "possibleRuntimeArtifact": "kotlin-stdlib-1.6.10.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.pom",
+        "sha256": "57905524274a00ae028aaccc27283f6bc5925a934a046c1cc5d06c8ee4d6d5a9",
+        "bytes": 1375
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.9.21",
+      "route": [
+        "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.20",
+        "literal dependency: org.jetbrains.kotlin:kotlin-compiler-runner:2.1.20",
+        "literal dependency: org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.0",
+        "literal dependency: org.jetbrains.kotlin:kotlin-stdlib:1.9.21"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "kotlin-stdlib-1.9.21.pom",
+      "possibleRuntimeArtifact": "kotlin-stdlib-1.9.21.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.pom",
+        "sha256": "a5633abd53467ceb91622d81f2e982080877145e0b76e1b75788715434885d0b",
+        "bytes": 2196
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.9.22",
+      "route": [
+        "org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3",
+        "literal dependency: org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.6.3",
+        "literal dependency: org.jetbrains.kotlin:kotlin-stdlib:1.9.22"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "kotlin-stdlib-1.9.22.pom",
+      "possibleRuntimeArtifact": "kotlin-stdlib-1.9.22.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.6.3/kotlinx-serialization-json-jvm-1.6.3.pom",
+        "sha256": "78df67d064d3baaf1af4e862e981469776297c6c878bb7bf1b42e3932f6faf8f",
+        "bytes": 2442
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.9.24",
+      "route": [
+        "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin:1.9.24",
+        "literal dependency: org.jetbrains.kotlin:kotlin-serialization:1.9.24",
+        "literal dependency: org.jetbrains.kotlin:kotlin-gradle-plugin-api:1.9.24",
+        "literal dependency: org.jetbrains.kotlin:kotlin-project-model:1.9.24",
+        "literal dependency: org.jetbrains.kotlin:kotlin-stdlib:1.9.24"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "kotlin-stdlib-1.9.24.pom",
+      "possibleRuntimeArtifact": "kotlin-stdlib-1.9.24.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-project-model/1.9.24/kotlin-project-model-1.9.24.pom",
+        "sha256": "b05e0ee1002c18ededeb6e89af07e3be178507db13da1bad6ece76be60f3edeb",
+        "bytes": 1567
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:2.1.10",
+      "route": [
+        "com.ncorti.ktfmt.gradle:com.ncorti.ktfmt.gradle.gradle.plugin:0.22.0",
+        "literal dependency: com.ncorti.ktfmt.gradle:plugin:0.22.0",
+        "literal dependency: org.jetbrains.kotlin:kotlin-stdlib:2.1.10"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "kotlin-stdlib-2.1.10.pom",
+      "possibleRuntimeArtifact": "kotlin-stdlib-2.1.10.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://plugins.gradle.org/m2/com/ncorti/ktfmt/gradle/plugin/0.22.0/plugin-0.22.0.pom",
+        "sha256": "f52a772ff45b6aec4d0149267239baf1ac170d256b97d31a646ce9e0c4a394ba",
+        "bytes": 1171
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.ow2.asm:asm-analysis:9.6",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: org.ow2.asm:asm-analysis:9.6"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "asm-analysis-9.6.pom",
+      "possibleRuntimeArtifact": "asm-analysis-9.6.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.ow2.asm:asm-commons:8.0.1",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools.build.jetifier:jetifier-processor:1.0.0-beta10",
+        "literal dependency: org.ow2.asm:asm-commons:8.0.1"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "asm-commons-8.0.1.pom",
+      "possibleRuntimeArtifact": "asm-commons-8.0.1.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/jetifier/jetifier-processor/1.0.0-beta10/jetifier-processor-1.0.0-beta10.pom",
+        "sha256": "33b17f396989404a49174748569bc8edf4e39a62a42a35ce93dca5c0e4ba0842",
+        "bytes": 2666
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.ow2.asm:asm-commons:9.6",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: org.ow2.asm:asm-commons:9.6"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "asm-commons-9.6.pom",
+      "possibleRuntimeArtifact": "asm-commons-9.6.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.ow2.asm:asm-util:8.0.1",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools.build.jetifier:jetifier-processor:1.0.0-beta10",
+        "literal dependency: org.ow2.asm:asm-util:8.0.1"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "asm-util-8.0.1.pom",
+      "possibleRuntimeArtifact": "asm-util-8.0.1.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/jetifier/jetifier-processor/1.0.0-beta10/jetifier-processor-1.0.0-beta10.pom",
+        "sha256": "33b17f396989404a49174748569bc8edf4e39a62a42a35ce93dca5c0e4ba0842",
+        "bytes": 2666
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.ow2.asm:asm-util:9.6",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: org.ow2.asm:asm-util:9.6"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "asm-util-9.6.pom",
+      "possibleRuntimeArtifact": "asm-util-9.6.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.ow2.asm:asm:8.0.1",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools.build.jetifier:jetifier-processor:1.0.0-beta10",
+        "literal dependency: org.ow2.asm:asm:8.0.1"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "asm-8.0.1.pom",
+      "possibleRuntimeArtifact": "asm-8.0.1.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/jetifier/jetifier-processor/1.0.0-beta10/jetifier-processor-1.0.0-beta10.pom",
+        "sha256": "33b17f396989404a49174748569bc8edf4e39a62a42a35ce93dca5c0e4ba0842",
+        "bytes": 2666
+      },
+      "hashTrustGranted": false
+    },
+    {
+      "coordinate": "org.slf4j:slf4j-api:1.7.36",
+      "route": [
+        "com.android.tools.build:gradle:8.12.0",
+        "literal dependency: com.android.tools.build:bundletool:1.18.1",
+        "literal dependency: org.bitbucket.b_c:jose4j:0.9.5",
+        "literal dependency: org.slf4j:slf4j-api:1.7.36"
+      ],
+      "status": "EXCLUDED_ON_RECORDED_ROUTE_ONLY",
+      "reason": "Explicit exclusion on recorded route; no global all-path or metadata-fetch exclusion claimed.",
+      "possiblePom": "slf4j-api-1.7.36.pom",
+      "possibleRuntimeArtifact": "slf4j-api-1.7.36.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.5/jose4j-0.9.5.pom",
+        "sha256": "bad024180a1b469cbd94e5f2db12841bcac5443d9545607f673cfde677c1d872",
+        "bytes": 8856
+      },
+      "hashTrustGranted": false,
+      "exclusionEvidence": {
+        "declaringPom": "com.android.tools.build:bundletool:1.18.1",
+        "edgeTarget": "org.bitbucket.b_c:jose4j:0.9.5",
+        "excludedGA": "org.slf4j:slf4j-api",
+        "source": {
+          "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/bundletool/1.18.1/bundletool-1.18.1.pom",
+          "sha256": "5c4df7b2e31f17f20e4b8dbd62a2b7865a09a49a1fd2931a359fd394ecb9b5a5",
+          "bytes": 2673
+        }
+      }
+    },
+    {
+      "coordinate": "org.tensorflow:tensorflow-lite-metadata:0.1.0-rc2",
+      "route": [
+        "com.android.tools.build:gradle:8.5.0",
+        "literal dependency: org.tensorflow:tensorflow-lite-metadata:0.1.0-rc2"
+      ],
+      "status": "UNRESOLVED_REQUIREDNESS_NO_TRUST",
+      "reason": "Version mediation, configuration or metadata-read requiredness not established. Lower versions are not discarded.",
+      "possiblePom": "tensorflow-lite-metadata-0.1.0-rc2.pom",
+      "possibleRuntimeArtifact": "tensorflow-lite-metadata-0.1.0-rc2.jar",
+      "artifactRole": "POM metadata may be read before selection; JAR only if actual JVM runtime selection demands it",
+      "sourceEvidence": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.5.0/gradle-8.5.0.pom",
+        "sha256": "45d888a85c99ae6832e86c82f32f7036bd6f5a29061c3d72d9a33f85f04a6bf0",
+        "bytes": 11963
+      },
+      "hashTrustGranted": false
+    }
+  ],
+  "newParentUpstream": [
+    {
+      "coordinate": "com.google.auto:auto-parent:6",
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/google/auto/auto-parent/6/auto-parent-6.pom",
+      "sha256": "05f740c6648165db00cf618dd56c200c4725e358e6d54f5853e0bec15734ea0a",
+      "parent": "org.sonatype.oss:oss-parent:7",
+      "parentAlreadyPinned": true,
+      "parentRole": "metadata only; managed plugin/test entries are not promoted to runtime"
+    },
+    {
+      "coordinate": "com.sun.xml.bind.mvn:jaxb-parent:2.3.2",
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/sun/xml/bind/mvn/jaxb-parent/2.3.2/jaxb-parent-2.3.2.pom",
+      "sha256": "20dd6dc34ab7549ac40da1d82e92222ec4347ad0ec0cb118ef6c5703bed53a18",
+      "parent": "com.sun.xml.bind:jaxb-bom-ext:2.3.2",
+      "parentAlreadyPinned": true,
+      "parentRole": "metadata only; managed plugin/test entries are not promoted to runtime"
+    },
+    {
+      "coordinate": "org.apache.commons:commons-parent:52",
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/52/commons-parent-52.pom",
+      "sha256": "75dbe8f34e98e4c3ff42daae4a2f9eb4cbcd3b5f1047d54460ace906dbb4502e",
+      "parent": "org.apache:apache:23",
+      "parentAlreadyPinned": false,
+      "parentRole": "metadata only; managed plugin/test entries are not promoted to runtime"
+    }
+  ],
+  "unresolvedDeclarationsCount": 48,
+  "unresolvedDeclarations": [
+    {
+      "from": "com.google.crypto.tink:tink:1.7.0",
+      "declaration": [
+        "com.google.protobuf",
+        "protobuf-java",
+        "${protobuf.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.crypto.tink:tink:1.7.0",
+      "declaration": [
+        "com.google.code.gson",
+        "gson",
+        "${gson.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.guava:guava:31.0.1-jre",
+      "declaration": [
+        "com.google.code.findbugs",
+        "jsr305",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.guava:guava:31.0.1-jre",
+      "declaration": [
+        "org.checkerframework",
+        "checker-qual",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.guava:guava:31.0.1-jre",
+      "declaration": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.guava:guava:31.0.1-jre",
+      "declaration": [
+        "com.google.j2objc",
+        "j2objc-annotations",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.guava:guava:33.3.1-jre",
+      "declaration": [
+        "com.google.code.findbugs",
+        "jsr305",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.guava:guava:33.3.1-jre",
+      "declaration": [
+        "org.checkerframework",
+        "checker-qual",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.guava:guava:33.3.1-jre",
+      "declaration": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.guava:guava:33.3.1-jre",
+      "declaration": [
+        "com.google.j2objc",
+        "j2objc-annotations",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.jimfs:jimfs:1.1",
+      "declaration": [
+        "com.google.guava",
+        "guava",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.jimfs:jimfs:1.1",
+      "declaration": [
+        "junit",
+        "junit",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.jimfs:jimfs:1.1",
+      "declaration": [
+        "com.google.guava",
+        "guava-testlib",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.jimfs:jimfs:1.1",
+      "declaration": [
+        "com.google.truth",
+        "truth",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "com.google.protobuf:protobuf-parent:3.25.5",
+      "declaration": [
+        "com.google.protobuf",
+        "protobuf-bom",
+        "${project.version}"
+      ],
+      "scope": "import",
+      "reason": "symbolic BOM import"
+    },
+    {
+      "from": "io.netty:netty-codec-http2:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-common",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-codec-http2:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-buffer",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-codec-http2:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-transport",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-codec-http2:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-codec",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-codec-http2:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-handler",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-codec-http2:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-codec-http",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-codec-http2:4.1.110.Final",
+      "declaration": [
+        "org.mockito",
+        "mockito-core",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-codec-http2:4.1.110.Final",
+      "declaration": [
+        "org.reflections",
+        "reflections",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-codec-http2:4.1.110.Final",
+      "declaration": [
+        "com.google.code.gson",
+        "gson",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-handler-proxy:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-common",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-handler-proxy:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-buffer",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-handler-proxy:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-transport",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-handler-proxy:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-codec",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-handler-proxy:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-codec-socks",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-handler-proxy:4.1.110.Final",
+      "declaration": [
+        "${project.groupId}",
+        "netty-codec-http",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-handler-proxy:4.1.110.Final",
+      "declaration": [
+        "org.mockito",
+        "mockito-core",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-handler-proxy:4.1.110.Final",
+      "declaration": [
+        "org.reflections",
+        "reflections",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-handler-proxy:4.1.110.Final",
+      "declaration": [
+        "com.google.code.gson",
+        "gson",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-transport-native-unix-common:4.1.110.Final",
+      "declaration": [
+        "io.netty",
+        "netty-common",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-transport-native-unix-common:4.1.110.Final",
+      "declaration": [
+        "io.netty",
+        "netty-buffer",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "io.netty:netty-transport-native-unix-common:4.1.110.Final",
+      "declaration": [
+        "io.netty",
+        "netty-transport",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "org.apache.commons:commons-parent:69",
+      "declaration": [
+        "org.junit",
+        "junit-bom",
+        "${commons.junit.version}"
+      ],
+      "scope": "import",
+      "reason": "symbolic BOM import"
+    },
+    {
+      "from": "org.apache.httpcomponents:httpclient:4.5.14",
+      "declaration": [
+        "org.apache.httpcomponents",
+        "httpcore",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "org.apache.httpcomponents:httpclient:4.5.14",
+      "declaration": [
+        "commons-logging",
+        "commons-logging",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "org.apache.httpcomponents:httpclient:4.5.14",
+      "declaration": [
+        "commons-codec",
+        "commons-codec",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "org.apache.httpcomponents:httpmime:4.5.6",
+      "declaration": [
+        "org.apache.httpcomponents",
+        "httpclient",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "org.codehaus.mojo:mojo-parent:84",
+      "declaration": [
+        "org.junit",
+        "junit-bom",
+        "${junit5.version}"
+      ],
+      "scope": "import",
+      "reason": "symbolic BOM import"
+    },
+    {
+      "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+      "declaration": [
+        "jakarta.xml.bind",
+        "jakarta.xml.bind-api",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+      "declaration": [
+        "${project.groupId}",
+        "txw2",
+        "${project.version}"
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+      "declaration": [
+        "com.sun.istack",
+        "istack-commons-runtime",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+      "declaration": [
+        "org.jvnet.staxex",
+        "stax-ex",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+      "declaration": [
+        "com.sun.xml.fastinfoset",
+        "FastInfoset",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    },
+    {
+      "from": "org.glassfish.jaxb:jaxb-runtime:2.3.2",
+      "declaration": [
+        "jakarta.activation",
+        "jakarta.activation-api",
+        ""
+      ],
+      "scope": "compile",
+      "reason": "version/property requires Maven inheritance/selection; not silently resolved"
+    }
+  ],
+  "moduleFilenameNotes": [
+    {
+      "names": [
+        "kotlinx-coroutines-core-jvm-1.9.0.jar",
+        "kotlinx-serialization-json-jvm-1.6.3.jar"
+      ],
+      "status": "Exact filenames are already pinned at sibling -jvm coordinates; module self-coordinate mismatch is not a new artifact."
+    },
+    {
+      "name": "guava-33.3.1-android.jar",
+      "status": "Android variant exists alongside standard-JVM jre variant; actual variant selection unproven, not omitted on assumption."
+    }
+  ],
+  "recommendedNextStep": "Complete bounded official metadata-only parent/property/import-BOM closure for the explicit public bootstrap roots, retaining exclusion and configuration context. Verify each needed artifact separately. Do not spend a3 until finite closure can be assessed.",
+  "limitations": [
+    "This static over-approximation is not the actual Gradle resolution or final missing-input list.",
+    "Neither conflict mediation nor all-path exclusions are inferred.",
+    "POM metadata can be requested even for versions whose runtime artifact is not selected.",
+    "Unregistered coordinate candidates must not all be downloaded or pinned indiscriminately."
+  ],
+  "AAB_READY": false,
+  "a3SafeToSpendProven": false
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "status": "REVIEW",
+  "files": [
+    {
+      "file": "budget-accounting.json",
+      "bytes": 1050,
+      "sha256": "2b6b6edb9ee77753dbeef32f264cf87d1a1892f4ef2c8ef11a93730abaca1850"
+    },
+    {
+      "file": "official-input-provenance-a3.json",
+      "bytes": 19875,
+      "sha256": "89484aea1c0147451c8f1591e5338af9efb11f9b14d9692079b1f3a51c83d09d"
+    },
+    {
+      "file": "policy-amendment.json",
+      "bytes": 818,
+      "sha256": "cd43e1cc3c8c14de009061d7597b37046d5a6c491f0d3f0b990ac12a5741fb18"
+    },
+    {
+      "file": "preflight-summary.json",
+      "bytes": 1383,
+      "sha256": "650a52ff58388dc5f2c2e8b43ee16a9cddb5609724af913fb2755f8d7de3345b"
+    },
+    {
+      "file": "preservation.json",
+      "bytes": 2883,
+      "sha256": "163bb03fb889f4afc5a270bfaf0ba4e7bdbf9a7579b066d9160cc785992bc580"
+    },
+    {
+      "file": "resource-observation.json",
+      "bytes": 936,
+      "sha256": "8922c5a286748fc66f03abdb47a0aa236013d8cc39f7518e668b8e394722847f"
+    },
+    {
+      "file": "static-bootstrap-inventory.json",
+      "bytes": 87870,
+      "sha256": "a781169431b6405e241a03373c3ae14fc0d72c1694d5ef56e41d80e6d709995d"
+    },
+    {
+      "file": "validation.json",
+      "bytes": 1599,
+      "sha256": "f0e43695830b0b82e9203ee80ca8694fe2638d5cadc3d44305354cb3e7ad24e8"
+    },
+    {
+      "file": "verification-metadata-a3-candidate.xml",
+      "bytes": 168865,
+      "sha256": "ac8614ad1e36dc3f8fad606c3e748abb62f6b7ee819fa42d80d636c0c1c7b8c7"
+    }
+  ],
+  "rawOfficialBodiesPreservedLocally": true,
+  "rawPersonalPathsPublished": false
+}

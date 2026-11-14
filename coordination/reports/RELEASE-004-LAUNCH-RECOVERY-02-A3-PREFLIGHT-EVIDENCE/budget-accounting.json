@@ -1,0 +1,26 @@
+{
+  "convention": "Cumulative active-work wall intervals retained; not calendar elapsed across completed REVIEW waits",
+  "originalApprovalSha256": "0b6571187addcabcb3ff3afe540a755716d9c81d993deedb5906a29180909505",
+  "a2ProcessEndCumulativeMs": 6222748,
+  "a2ProcessEndUtc": "2026-11-14T04:04:36.8319389Z",
+  "chargedPostA2ReviewMs": 623169,
+  "conservativeReviewPauseUtc": "2026-11-14T04:15:00Z",
+  "resumedUtc": "2026-11-14T04:30:00Z",
+  "previousCarryMs": 6845917,
+  "excludedReviewWait": {
+    "fromUtc": "2026-11-14T04:15:00Z",
+    "toUtc": "2026-11-14T04:30:00Z"
+  },
+  "cumulativeLimitMs": 9000000,
+  "a3PerInvocationLimitMs": 1200000,
+  "baselineReset": false,
+  "hostRxLimitBytes": 8589934592,
+  "rootLimitBytes": 10737418240,
+  "entryMinFreeBytes": 12884901888,
+  "runtimeMinFreeBytes": 8724152320,
+  "limitsAreObservedNotOsQuotas": true,
+  "costActivated": 0,
+  "conservativeReviewStopBoundaryUtc": "2026-11-14T04:58:00Z",
+  "conservativeFinalChargeMs": 8525917,
+  "remainingAfterConservativeChargeMs": 474083
+}
