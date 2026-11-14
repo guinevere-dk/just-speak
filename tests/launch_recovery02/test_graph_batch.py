@@ -6,6 +6,7 @@ import os
 from pathlib import Path, PureWindowsPath
 import subprocess
 import unittest
+from contextlib import ExitStack
 from unittest.mock import patch
 
 import test_graph_launch as original
@@ -102,6 +103,132 @@ def replace_receipt(manifest, fs, values, n=1):
     receipt.update(values)
     fs.files[path] = json.dumps(receipt).encode()
     manifest['batch']['priorAttempts'][n-1]['receiptSha256'] = original.digest(fs.files[path])
+
+
+def a3_fixture():
+    """Synthetic immutable a2 evidence and independently pinned a3 audit."""
+    m,fs=fixture(3);b=m['batch'];root=b['root']
+    def put(name,obj):
+        raw=json.dumps(obj).encode();fs.files[launch._key(launch._join(root,name))]=raw
+        return original.digest(raw)
+    prior_hash=put(launch.A2_AUTHORIZATION_FILE,{'synthetic':'preserved a2 authorization'})
+    replace_receipt(m,fs,dict(elapsedMs=151728,preparationElapsedMs=3057404,
+        cumulativeElapsedMs=3209132,completedUtc=launch.A2_PRIOR_COMPLETED_UTC))
+    markerpath=launch._key(launch._join(root,'a2/control/graph-invocation.json'))
+    marker=json.loads(fs.files[markerpath]);marker['a2AuthorizationSha256']=prior_hash
+    b['priorAttempts'][1]['markerSha256']=put('a2/control/graph-invocation.json',marker)
+    replace_receipt(m,fs,dict(elapsedMs=156711,preparationElapsedMs=5685918,
+        postDebitElapsedMs=228391,cumulativeElapsedMs=6222748,
+        completedUtc=launch.A3_PRIOR_COMPLETED_UTC,a2AuthorizationSha256=prior_hash),n=2)
+    proof=dict(status='STATIC_PREFLIGHT_COMPLETE',unverifiedArtifactCount=0,
+        unresolvedRequirementCount=0,policySha256=m['policySha256'],
+        basePolicySha256=launch.A2_POLICY_SHA256,baseChecksumCount=812,
+        existingPinsPreserved=True,gradleInvoked=False,AAB_READY=False,
+        finiteInventory=[{'source':'synthetic official proof','sha256':'e'*64}])
+    proof_hash=put(launch.A3_PREFLIGHT_FILE,proof)
+    supplement=dict(schemaVersion=1,approvalId=launch.A3_APPROVAL_ID,
+        approvalGitSha=launch.A3_APPROVAL_GIT_SHA,originalApprovalSha256=b['approvalSha256'],
+        priorAuthorizationSha256=prior_hash,root=root,appSha=launch.APP_SHA,runnerSha=launch.RUNNER_SHA,
+        attempt=3,maximumNewInvocations=1,a4Forbidden=True,cumulativeTimeoutMs=9000000,
+        perInvocationTimeoutMs=1200000,hostRxLimitBytes=8*launch.GIB,rootLimitBytes=10*launch.GIB,
+        entryMinFreeBytes=12*launch.GIB,runtimeMinFreeBytes=8*launch.GIB+128*1024**2,
+        previousCumulativeElapsedMs=6222748,reviewDebitMs=launch.A3_REVIEW_DEBIT_MS,
+        resumedUtc=launch.A3_RESUMED_UTC,priorCompletedUtc=launch.A3_PRIOR_COMPLETED_UTC,
+        reviewPausedUtc=launch.A3_REVIEW_PAUSED_UTC,reviewCommitSha=launch.A3_REVIEW_COMMIT_SHA,
+        policySha256=m['policySha256'],staticPreflightSha256=proof_hash)
+    b['a3AuthorizationSha256']=put(launch.A3_AUTHORIZATION_FILE,supplement)
+    debit=dict(approvalSha256=b['approvalSha256'],preparationElapsedMs=6537478,
+        a3AuthorizationSha256=b['a3AuthorizationSha256'],observedUtc=launch.A3_RESUMED_UTC)
+    b['preparationDebitSha256']=put('batch-preparation-a3.json',debit)
+    pins=dict(A3_POLICY_SHA256=m['policySha256'],A3_PREFLIGHT_SHA256=proof_hash,
+        A3_PRIOR_AUTHORIZATION_SHA256=prior_hash,
+        A3_PRIOR_MARKER_SHA256=b['priorAttempts'][1]['markerSha256'],
+        A3_PRIOR_RECEIPT_SHA256=b['priorAttempts'][1]['receiptSha256'])
+    return m,fs,pins
+
+
+class A3PlanTests(unittest.TestCase):
+    def prepare(self,m,fs,pins):
+        raw=json.dumps(m).encode()
+        with ExitStack() as stack:
+            for key,value in pins.items():stack.enter_context(patch.object(launch,key,value))
+            stack.enter_context(patch.object(launch,'patch_guard',side_effect=lambda name,data:
+                b'PATCHED_CANARY' if name == launch.CANARY_PATH else b'PATCHED_TRANSFER'))
+            stack.enter_context(patch('subprocess.Popen',side_effect=AssertionError('NO_PROCESS')))
+            return launch.prepare_graph_plan(raw,expected_manifest_sha256=original.digest(raw),approved_root=m['root'],inputs=fs)
+
+    def mutate(self,m,fs,filename,values,hashkey=None):
+        path=launch._key(launch._join(m['batch']['root'],filename))
+        obj=json.loads(fs.files[path]);obj.update(values);fs.files[path]=json.dumps(obj).encode()
+        if hashkey:m['batch'][hashkey]=original.digest(fs.files[path])
+
+    def test_a3_carries_a2_post_debit_and_review_with_fixed_last_attempt(self):
+        m,fs,pins=a3_fixture();plan=self.prepare(m,fs,pins)
+        self.assertEqual(plan['batch']['priorElapsedMs'],6845917)
+        self.assertEqual(plan['batch']['priorRuntimeElapsedMs'],308439)
+        self.assertEqual(plan['batch']['cumulativeTimeoutMs'],9000000)
+        self.assertEqual(plan['timeoutMs'],1200000)
+        self.assertEqual(plan['maximumInvocations'],1)
+        self.assertEqual(plan['batch']['entryMinFreeBytes'],12*launch.GIB)
+        self.assertFalse(plan['AAB_READY'])
+
+    def test_a3_authorization_limits_identity_and_types_are_exact(self):
+        for key,value in [('maximumNewInvocations',2),('a4Forbidden',False),('attempt',4),
+                          ('cumulativeTimeoutMs',9000001),('perInvocationTimeoutMs',1200001),
+                          ('reviewDebitMs',623168),('resumedUtc','2026-11-14T04:31:00Z'),
+                          ('reviewCommitSha','0'*40),('approvalGitSha','0'*40),
+                          ('staticPreflightSha256','0'*64),('policySha256','0'*64),
+                          ('priorAuthorizationSha256','0'*64),('schemaVersion',True),
+                          ('entryMinFreeBytes',12*launch.GIB-1),('runtimeMinFreeBytes',8*launch.GIB)]:
+            m,fs,pins=a3_fixture();self.mutate(m,fs,launch.A3_AUTHORIZATION_FILE,{key:value},'a3AuthorizationSha256')
+            with self.subTest(key=key),self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_A3_AUTHORIZATION_CONTRACT'):
+                self.prepare(m,fs,pins)
+
+    def test_a3_unbound_or_manifest_chosen_policy_cannot_authorize(self):
+        for key,value in [('A3_POLICY_SHA256',''),('A3_PREFLIGHT_SHA256',''),('A3_POLICY_SHA256','0'*64)]:
+            m,fs,pins=a3_fixture();pins[key]=value
+            with self.subTest(key=key),self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_A3_POLICY_OR_PREFLIGHT_UNBOUND'):
+                self.prepare(m,fs,pins)
+
+    def test_a3_modified_audit_and_prior_files_rejected_by_pins(self):
+        for filename in (launch.A3_PREFLIGHT_FILE,launch.A2_AUTHORIZATION_FILE):
+            m,fs,pins=a3_fixture();self.mutate(m,fs,filename,{'unexpected':'unreviewed'})
+            with self.subTest(filename=filename),self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_BATCH_PIN'):
+                self.prepare(m,fs,pins)
+        m,fs,pins=a3_fixture();replace_receipt(m,fs,{'postDebitElapsedMs':0},n=2)
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_A3_PREVIOUS_ELAPSED'):
+            self.prepare(m,fs,pins)
+
+    def test_a3_incomplete_audit_is_rejected_even_if_digest_rebound_in_test(self):
+        for key,value in [('status','PARTIAL'),('unverifiedArtifactCount',1),('unresolvedRequirementCount',1),
+                          ('existingPinsPreserved',False),('baseChecksumCount',811),('gradleInvoked',True),
+                          ('AAB_READY',True),('unverifiedArtifactCount',False)]:
+            m,fs,pins=a3_fixture();self.mutate(m,fs,launch.A3_PREFLIGHT_FILE,{key:value})
+            pins['A3_PREFLIGHT_SHA256']=original.digest(fs.files[launch._key(launch._join(m['batch']['root'],launch.A3_PREFLIGHT_FILE))])
+            self.mutate(m,fs,launch.A3_AUTHORIZATION_FILE,{'staticPreflightSha256':pins['A3_PREFLIGHT_SHA256']},'a3AuthorizationSha256')
+            with self.subTest(key=key),self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_A3_STATIC_PREFLIGHT_INCOMPLETE'):
+                self.prepare(m,fs,pins)
+
+    def test_a3_preparation_review_and_postdebit_cannot_be_omitted(self):
+        for values,code in [({'preparationElapsedMs':6537477},'GRAPH_A3_WALL_DEBIT_ROLLBACK'),
+                            ({'preparationElapsedMs':6309087},'GRAPH_A3_WALL_DEBIT_ROLLBACK'),
+                            ({'observedUtc':'2026-11-14T04:30:01Z'},'GRAPH_A3_WALL_DEBIT_ROLLBACK'),
+                            ({'observedUtc':'2026-11-14T04:29:59Z'},'GRAPH_A3_WALL_DEBIT_ROLLBACK'),
+                            ({'observedUtc':'invalid'},'GRAPH_A3_WALL_CLOCK'),
+                            ({'observedUtc':'2026-11-14T04:30:00'},'GRAPH_A3_WALL_CLOCK'),
+                            ({'a3AuthorizationSha256':'0'*64},'GRAPH_A3_DEBIT_BINDING')]:
+            m,fs,pins=a3_fixture();self.mutate(m,fs,'batch-preparation-a3.json',values,'preparationDebitSha256')
+            with self.subTest(values=values),self.assertRaisesRegex(launch.GraphLaunchError,code):self.prepare(m,fs,pins)
+
+    def test_a3_time_is_clamped_and_exhaustion_and_a4_are_blocked(self):
+        m,fs,pins=a3_fixture();self.mutate(m,fs,'batch-preparation-a3.json',{'preparationElapsedMs':8500000},'preparationDebitSha256')
+        self.assertEqual(self.prepare(m,fs,pins)['timeoutMs'],191561)
+        self.mutate(m,fs,'batch-preparation-a3.json',{'preparationElapsedMs':8700000},'preparationDebitSha256')
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_BATCH_TIME_EXHAUSTED'):self.prepare(m,fs,pins)
+        m,fs,pins=a3_fixture();m['batch']['attempt']=4
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_BATCH_ROOT_OR_ATTEMPT'):self.prepare(m,fs,pins)
+        m,fs,pins=a3_fixture();m['batch']['a2AuthorizationSha256']='0'*64
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_A3_ONLY'):self.prepare(m,fs,pins)
 
 
 class BatchPlanTests(unittest.TestCase):
@@ -325,6 +452,67 @@ class BatchPlanTests(unittest.TestCase):
 
 @unittest.skipUnless(os.name=='nt','Windows PowerShell functions')
 class BatchPowerShellTests(unittest.TestCase):
+    def test_real_a3_function_carries_time_and_requires_completed_preflight(self):
+        m,fs,pins=a3_fixture();plan=A3PlanTests().prepare(m,fs,pins)
+        objects={k:json.loads(v) for k,v in fs.files.items() if k.endswith('.json')}
+        small={k:plan[k] for k in ('batch','root','networkBaseline','appSha','runnerSha','policySha256','priorHostRxBytes','timeoutMs')}
+        replacements={getattr(launch,key):pins[key] for key in
+            ('A3_PRIOR_AUTHORIZATION_SHA256','A3_PRIOR_MARKER_SHA256','A3_PRIOR_RECEIPT_SHA256')}
+        payload=json.dumps(dict(plan=small,objects=objects,pins=pins,replacements=replacements))
+        path=Path(__file__).resolve().parents[2]/'scripts/launch_recovery02/run-graph.ps1'
+        harness=r"""
+$ErrorActionPreference='Stop';Set-StrictMode -Version Latest
+$tokens=$null;$errors=$null
+$ast=[Management.Automation.Language.Parser]::ParseFile($args[0],[ref]$tokens,[ref]$errors)
+if($errors.Count){throw 'PS_SYNTAX'}
+$fixture=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:GRAPH_SYNTHETIC_FIXTURE))|ConvertFrom-Json
+$d=$ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Assert-GraphBatch'},$false)
+$definition=$d[0].Extent.Text
+# Rebind only this in-memory synthetic function; the disk runner is untouched.
+$definition=$definition -replace "(?m)\`$a3PolicySha='[^']*'",("`$a3PolicySha='"+$fixture.pins.A3_POLICY_SHA256+"'")
+$definition=$definition -replace "(?m)\`$a3PreflightSha='[^']*'",("`$a3PreflightSha='"+$fixture.pins.A3_PREFLIGHT_SHA256+"'")
+foreach($replacement in $fixture.replacements.PSObject.Properties){$definition=$definition.Replace($replacement.Name,[string]$replacement.Value)}
+. ([scriptblock]::Create($definition))
+function Assert-GraphPath($Path,$Directory){}
+function Get-GraphUtcNow { return [DateTimeOffset]::Parse('2026-11-14T04:30:00Z') }
+function Read-GraphPinnedJson($Path,$Sha256){return $fixture.objects.PSObject.Properties[$Path.ToLowerInvariant()].Value}
+function Get-GraphBatchEntries($Root){return @([pscustomobject]@{Name='tools';Attributes=16},[pscustomobject]@{Name='batch-approval.json';Attributes=0},[pscustomobject]@{Name='a1';Attributes=16},[pscustomobject]@{Name='a2';Attributes=16},[pscustomobject]@{Name='a3';Attributes=16})}
+$r=Assert-GraphBatch $fixture.plan
+if($r.priorElapsedMs -ne 6845917 -or $r.attempt -ne 3 -or $r.lastReceiveBytes -ne 2000 -or $r.timeoutMs -ne 1200000 -or $r.cumulativeTimeoutMs -ne 9000000){throw 'BAD_A3_ACCOUNTING'}
+function Get-GraphUtcNow { return [DateTimeOffset]::Parse('2026-11-14T04:31:00Z') }
+$later=Assert-GraphBatch $fixture.plan
+if($later.priorElapsedMs -ne 6905917 -or $later.postDebitElapsedMs -ne 60000){throw 'STALE_A3_TIME_NOT_CHARGED'}
+function Get-GraphUtcNow { return [DateTimeOffset]::Parse('2026-11-14T05:05:00Z') }
+$blocked=$false
+try{[void](Assert-GraphBatch $fixture.plan)}catch{if($_.Exception.Message -eq 'GRAPH_BATCH_TIME_EXHAUSTED'){$blocked=$true}}
+if(!$blocked){throw 'EXHAUSTED_A3_ALLOWED'}
+function Get-GraphUtcNow { return [DateTimeOffset]::Parse('2026-11-14T04:30:00Z') }
+$proof=$fixture.objects.PSObject.Properties['c:\b\synthetic-batch\batch-a3-preflight-20261114.json'].Value
+$proof.unverifiedArtifactCount=1
+$blocked=$false
+try{[void](Assert-GraphBatch $fixture.plan)}catch{if($_.Exception.Message -eq 'GRAPH_A3_STATIC_PREFLIGHT_INCOMPLETE'){$blocked=$true}}
+if(!$blocked){throw 'INCOMPLETE_AUDIT_ALLOWED'}
+$proof.unverifiedArtifactCount=0
+$authorization=$fixture.objects.PSObject.Properties['c:\b\synthetic-batch\batch-a3-authorization-20261114.json'].Value
+$authorization.a4Forbidden=$false
+$blocked=$false
+try{[void](Assert-GraphBatch $fixture.plan)}catch{if($_.Exception.Message -eq 'GRAPH_A3_AUTHORIZATION_CONTRACT'){$blocked=$true}}
+if(!$blocked){throw 'A4_ALLOWED'}
+$authorization.a4Forbidden=$true
+$receipt=$fixture.objects.PSObject.Properties['c:\b\synthetic-batch\a2\output\graph-launch-receipt.json'].Value
+$receipt.postDebitElapsedMs=0
+$blocked=$false
+try{[void](Assert-GraphBatch $fixture.plan)}catch{if($_.Exception.Message -eq 'GRAPH_A3_PREVIOUS_ELAPSED'){$blocked=$true}}
+if(!$blocked){throw 'A2_POSTDEBIT_DROPPED'}
+'A3_FUNCTION_NO_CHILD_PASS'
+"""
+        command='& { '+harness+' } '+"'"+str(path).replace("'","''")+"'"
+        env=dict(os.environ,GRAPH_SYNTHETIC_FIXTURE=base64.b64encode(payload.encode()).decode())
+        ps=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
+        result=subprocess.run([str(ps),'-NoProfile','-NonInteractive','-EncodedCommand',base64.b64encode(command.encode('utf-16le')).decode()],capture_output=True,text=True,timeout=30,env=env)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('A3_FUNCTION_NO_CHILD_PASS',result.stdout)
+
     def test_real_batch_function_validates_prior_receipts_without_child_execution(self):
         m,fs=fixture(2)
         p=BatchPlanTests().prepare(m,fs)

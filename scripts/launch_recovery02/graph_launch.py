@@ -38,6 +38,22 @@ A2_PRIOR_COMPLETED_UTC = '2026-11-14T00:27:37.9452746Z'
 A2_REVIEW_PAUSED_UTC = '2026-11-14T00:58:14Z'
 A2_REVIEW_COMMIT_SHA = 'aadbc12abec1d776d4c57da9979e5f9a53ba9a31'
 A2_POLICY_SHA256 = '4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea'
+A3_APPROVAL_ID = 'RELEASE-004-LAUNCH-RECOVERY-02-A3-20261114'
+A3_APPROVAL_GIT_SHA = '28279263e32d17ce7203ca1343cce781757fadac'
+A3_AUTHORIZATION_FILE = 'batch-a3-authorization-20261114.json'
+A3_PREFLIGHT_FILE = 'batch-a3-preflight-20261114.json'
+# Intentionally unbound until the independently reviewed finite official audit
+# has completed. Empty pins fail closed; they cannot authorize a child.
+A3_POLICY_SHA256 = ''
+A3_PREFLIGHT_SHA256 = ''
+A3_REVIEW_DEBIT_MS = 623169
+A3_RESUMED_UTC = '2026-11-14T04:30:00Z'
+A3_PRIOR_COMPLETED_UTC = '2026-11-14T04:04:36.8319389Z'
+A3_REVIEW_PAUSED_UTC = '2026-11-14T04:15:00Z'
+A3_REVIEW_COMMIT_SHA = '1a6685cd533a2990e9738543794319382224af69'
+A3_PRIOR_AUTHORIZATION_SHA256 = 'd9bcf6efaf4b00ab0409afaaf4b2e4d82cd0024be666ea3406331dc0cbb80dcd'
+A3_PRIOR_MARKER_SHA256 = 'a98f6987487cfc7c0ced09954e8d01473c6a3fa6c42ad6587e61b33a69b9c520'
+A3_PRIOR_RECEIPT_SHA256 = 'd0d69e4f145429814e019cdd720bc137f5bceacf61327ce55215df774b7b7bf2'
 GIB = 1024**3
 MUTABLE_DIRS = ('gradle-home', 'project-cache', 'home', 'temp', 'android-home',
                 'appdata', 'localappdata', 'npm-cache', 'metro-cache', 'output', 'logs')
@@ -197,6 +213,8 @@ def _prepare_batch(manifest, fs):
     fields = {'root', 'attempt', 'approvalSha256', 'priorAttempts', 'preparationDebitSha256'}
     if isinstance(batch, dict) and 'a2AuthorizationSha256' in batch:
         fields.add('a2AuthorizationSha256')
+    if isinstance(batch, dict) and 'a3AuthorizationSha256' in batch:
+        fields.add('a3AuthorizationSha256')
     if not isinstance(batch, dict) or set(batch) != fields:
         fail('GRAPH_BATCH_SCHEMA')
     root = _windows(batch['root'])
@@ -220,8 +238,49 @@ def _prepare_batch(manifest, fs):
             'perInvocationTimeoutMs', 'hostRxLimitBytes', 'rootLimitBytes', 'minFreeBytes')):
         fail('GRAPH_BATCH_APPROVAL_CONTRACT')
     supplement = None
+    supplement_version = 0
     cumulative_limit, invocation_limit = 3600000, 1800000
-    if 'a2AuthorizationSha256' in batch:
+    if 'a3AuthorizationSha256' in batch:
+        if attempt != 3 or 'a2AuthorizationSha256' in batch:
+            fail('GRAPH_A3_ONLY')
+        if (not _HEX.fullmatch(A3_POLICY_SHA256) or not _HEX.fullmatch(A3_PREFLIGHT_SHA256)
+                or manifest['policySha256'] != A3_POLICY_SHA256):
+            fail('GRAPH_A3_POLICY_OR_PREFLIGHT_UNBOUND')
+        supplement_path = _join(root, A3_AUTHORIZATION_FILE)
+        supplement = _pinned_json(fs, supplement_path, batch['a3AuthorizationSha256'])
+        expected_supplement = {
+            'schemaVersion': 1, 'approvalId': A3_APPROVAL_ID,
+            'approvalGitSha': A3_APPROVAL_GIT_SHA,
+            'originalApprovalSha256': batch['approvalSha256'],
+            'priorAuthorizationSha256': A3_PRIOR_AUTHORIZATION_SHA256,
+            'root': root, 'appSha': APP_SHA, 'runnerSha': RUNNER_SHA,
+            'attempt': 3, 'maximumNewInvocations': 1, 'a4Forbidden': True,
+            'cumulativeTimeoutMs': 9000000, 'perInvocationTimeoutMs': 1200000,
+            'hostRxLimitBytes': 8 * GIB, 'rootLimitBytes': 10 * GIB,
+            'entryMinFreeBytes': 12 * GIB, 'runtimeMinFreeBytes': 8 * GIB + 128 * 1024**2,
+            'previousCumulativeElapsedMs': 6222748,
+            'reviewDebitMs': A3_REVIEW_DEBIT_MS, 'resumedUtc': A3_RESUMED_UTC,
+            'priorCompletedUtc': A3_PRIOR_COMPLETED_UTC,
+            'reviewPausedUtc': A3_REVIEW_PAUSED_UTC, 'reviewCommitSha': A3_REVIEW_COMMIT_SHA,
+            'policySha256': A3_POLICY_SHA256, 'staticPreflightSha256': A3_PREFLIGHT_SHA256,
+        }
+        if supplement != expected_supplement or any(type(supplement[k]) is not type(v)
+                for k, v in expected_supplement.items()):
+            fail('GRAPH_A3_AUTHORIZATION_CONTRACT')
+        _pinned_json(fs, _join(root, A2_AUTHORIZATION_FILE), A3_PRIOR_AUTHORIZATION_SHA256)
+        preflight_path = _join(root, A3_PREFLIGHT_FILE)
+        preflight = _pinned_json(fs, preflight_path, A3_PREFLIGHT_SHA256)
+        required_preflight = {
+            'status': 'STATIC_PREFLIGHT_COMPLETE', 'unverifiedArtifactCount': 0,
+            'unresolvedRequirementCount': 0, 'policySha256': A3_POLICY_SHA256,
+            'basePolicySha256': A2_POLICY_SHA256, 'baseChecksumCount': 812,
+            'existingPinsPreserved': True, 'gradleInvoked': False, 'AAB_READY': False,
+        }
+        if any(preflight.get(k) != v or type(preflight.get(k)) is not type(v)
+               for k, v in required_preflight.items()):
+            fail('GRAPH_A3_STATIC_PREFLIGHT_INCOMPLETE')
+        cumulative_limit, invocation_limit, supplement_version = 9000000, 1200000, 3
+    elif 'a2AuthorizationSha256' in batch:
         if attempt != 2:
             fail('GRAPH_A2_ONLY')
         if manifest['policySha256'] != A2_POLICY_SHA256:
@@ -249,23 +308,24 @@ def _prepare_batch(manifest, fs):
                           'rootLimitBytes', 'entryMinFreeBytes', 'runtimeMinFreeBytes',
                           'previousCumulativeElapsedMs', 'reviewDebitMs')) or supplement.get('a3Hold') is not True:
             fail('GRAPH_A2_AUTHORIZATION_CONTRACT')
-        cumulative_limit, invocation_limit = 7200000, 1200000
+        cumulative_limit, invocation_limit, supplement_version = 7200000, 1200000, 2
     elif attempt != 1:
-        # The newest approval narrows retries to a2 once. Historical approval
-        # files remain immutable but must not enable the held third invocation.
+        # Historical approval remains immutable; each later invocation also
+        # needs its separately bound supplement and completed prerequisites.
         fail('GRAPH_A2_AUTHORIZATION_REQUIRED')
     debit_path = _join(root, 'batch-preparation-a' + str(attempt) + '.json')
     debit = _pinned_json(fs, debit_path, batch['preparationDebitSha256'])
     debit_fields = {'approvalSha256', 'preparationElapsedMs'}
+    authorization_key = 'a3AuthorizationSha256' if supplement_version == 3 else 'a2AuthorizationSha256'
     if supplement:
-        debit_fields |= {'a2AuthorizationSha256', 'observedUtc'}
+        debit_fields |= {authorization_key, 'observedUtc'}
     if (set(debit) != debit_fields
             or debit['approvalSha256'] != batch['approvalSha256']
             or type(debit['preparationElapsedMs']) is not int
             or not 0 <= debit['preparationElapsedMs'] < cumulative_limit):
         fail('GRAPH_PREPARATION_DEBIT_INVALID')
-    if supplement and debit['a2AuthorizationSha256'] != batch['a2AuthorizationSha256']:
-        fail('GRAPH_A2_DEBIT_BINDING')
+    if supplement and debit[authorization_key] != batch[authorization_key]:
+        fail('GRAPH_A3_DEBIT_BINDING' if supplement_version == 3 else 'GRAPH_A2_DEBIT_BINDING')
     preparation_ms = debit['preparationElapsedMs']
     prior = batch['priorAttempts']
     if not isinstance(prior, list) or len(prior) != attempt - 1:
@@ -308,7 +368,7 @@ def _prepare_batch(manifest, fs):
             fail('GRAPH_PREPARATION_DEBIT_ROLLBACK')
         last_preparation_ms = previous_debit
         runtime_elapsed += receipt['elapsedMs']
-        if supplement:
+        if supplement_version == 2:
             previous_cumulative = previous_debit + receipt['elapsedMs']
             if (receipt.get('cumulativeElapsedMs') != previous_cumulative
                     or previous_cumulative != supplement['previousCumulativeElapsedMs']
@@ -324,11 +384,35 @@ def _prepare_batch(manifest, fs):
                 fail('GRAPH_A2_WALL_CLOCK')
             if delta_ms < 0 or preparation_ms < previous_debit + A2_REVIEW_DEBIT_MS + delta_ms:
                 fail('GRAPH_A2_WALL_DEBIT_ROLLBACK')
+        if supplement_version == 3 and number == 2:
+            post_debit = receipt.get('postDebitElapsedMs')
+            if (row['markerSha256'] != A3_PRIOR_MARKER_SHA256
+                    or row['receiptSha256'] != A3_PRIOR_RECEIPT_SHA256
+                    or type(post_debit) is not int or post_debit < 0
+                    or receipt.get('cumulativeElapsedMs') != previous_debit + runtime_elapsed + post_debit
+                    or receipt.get('cumulativeElapsedMs') != 6222748
+                    or receipt.get('completedUtc') != A3_PRIOR_COMPLETED_UTC
+                    or receipt.get('a2AuthorizationSha256') != A3_PRIOR_AUTHORIZATION_SHA256
+                    or marker.get('a2AuthorizationSha256') != A3_PRIOR_AUTHORIZATION_SHA256):
+                fail('GRAPH_A3_PREVIOUS_ELAPSED')
+            try:
+                resumed = datetime.fromisoformat(A3_RESUMED_UTC.replace('Z', '+00:00'))
+                observed = datetime.fromisoformat(debit['observedUtc'].replace('Z', '+00:00'))
+                if observed.utcoffset() != timezone.utc.utcoffset(None):
+                    fail('GRAPH_A3_WALL_CLOCK')
+                delta_ms = math.ceil((observed - resumed).total_seconds() * 1000)
+            except (ValueError, TypeError, AttributeError):
+                fail('GRAPH_A3_WALL_CLOCK')
+            if delta_ms < 0 or preparation_ms < previous_debit + post_debit + A3_REVIEW_DEBIT_MS + delta_ms:
+                fail('GRAPH_A3_WALL_DEBIT_ROLLBACK')
     elapsed = preparation_ms + runtime_elapsed
     if elapsed >= cumulative_limit - 60000:
         fail('GRAPH_BATCH_TIME_EXHAUSTED')
     return {**batch, 'root': root, 'approvalPath': approval_path,
-            **({'a2AuthorizationPath': supplement_path, 'debitObservedUtc': debit['observedUtc']} if supplement else {}),
+            **({'a2AuthorizationPath': supplement_path, 'debitObservedUtc': debit['observedUtc']} if supplement_version == 2 else {}),
+            **({'a3AuthorizationPath': supplement_path, 'a3PreflightPath': preflight_path,
+                'a3PriorAuthorizationPath': _join(root, A2_AUTHORIZATION_FILE),
+                'debitObservedUtc': debit['observedUtc']} if supplement_version == 3 else {}),
             'cumulativeTimeoutMs': cumulative_limit, 'perInvocationTimeoutMs': invocation_limit,
             'entryMinFreeBytes': 12 * GIB if supplement else 8 * GIB + 128 * 1024**2,
             'preparationDebitPath': debit_path, 'preparationElapsedMs': preparation_ms,
@@ -465,6 +549,9 @@ def prepare_graph_plan(manifest_bytes, *, expected_manifest_sha256, approved_roo
         allowed_batch_files = {_key(batch['approvalPath']), *(_key(_join(batch['root'], 'batch-preparation-a' + str(n) + '.json')) for n in range(1,batch['attempt']+1))}
         if 'a2AuthorizationPath' in batch:
             allowed_batch_files.add(_key(batch['a2AuthorizationPath']))
+        if 'a3AuthorizationPath' in batch:
+            allowed_batch_files.update(_key(batch[k]) for k in (
+                'a3AuthorizationPath', 'a3PreflightPath', 'a3PriorAuthorizationPath'))
         for item in batch_files:
             if _key(item) not in allowed_batch_files and not any(_under(item, r) for r in allowed_roots):
                 fail('GRAPH_BATCH_UNEXPECTED_ENTRY')

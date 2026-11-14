@@ -139,9 +139,52 @@ function Assert-GraphBatch($Plan) {
             throw 'GRAPH_BATCH_NETWORK_BASELINE'
         }
     }
-    $a2=$null; [long]$cumulativeLimit=3600000; [long]$invocationLimit=1800000
+    $a2=$null; $a3=$null; [long]$cumulativeLimit=3600000; [long]$invocationLimit=1800000
     [long]$entryMinFree=8GB+128MB; [long]$postDebitMs=0
-    if ($batch.PSObject.Properties['a2AuthorizationSha256']) {
+    if ($batch.PSObject.Properties['a3AuthorizationSha256']) {
+        if($attempt -ne 3 -or $batch.PSObject.Properties['a2AuthorizationSha256']){throw 'GRAPH_A3_ONLY'}
+        # Unbound until the finite official preflight is independently reviewed.
+        $a3PolicySha=''; $a3PreflightSha=''
+        if($a3PolicySha -cnotmatch '^[a-f0-9]{64}$' -or $a3PreflightSha -cnotmatch '^[a-f0-9]{64}$' -or $Plan.policySha256 -cne $a3PolicySha){throw 'GRAPH_A3_POLICY_OR_PREFLIGHT_UNBOUND'}
+        $a3Path=Join-Path $batchRoot 'batch-a3-authorization-20261114.json'
+        $a3PreflightPath=Join-Path $batchRoot 'batch-a3-preflight-20261114.json'
+        $a3PriorPath=Join-Path $batchRoot 'batch-a2-authorization-20261114.json'
+        if($batch.a3AuthorizationPath -ne $a3Path -or $batch.a3PreflightPath -ne $a3PreflightPath -or $batch.a3PriorAuthorizationPath -ne $a3PriorPath){throw 'GRAPH_A3_AUTHORIZATION_CONTRACT'}
+        $a3=Read-GraphPinnedJson $a3Path $batch.a3AuthorizationSha256
+        $a3Expected=@{
+            schemaVersion=1; approvalId='RELEASE-004-LAUNCH-RECOVERY-02-A3-20261114';
+            approvalGitSha='28279263e32d17ce7203ca1343cce781757fadac';
+            originalApprovalSha256=$batch.approvalSha256;
+            priorAuthorizationSha256='d9bcf6efaf4b00ab0409afaaf4b2e4d82cd0024be666ea3406331dc0cbb80dcd';
+            root=$batchRoot; appSha=$Plan.appSha; runnerSha=$Plan.runnerSha;
+            attempt=3; maximumNewInvocations=1; a4Forbidden=$true;
+            cumulativeTimeoutMs=9000000; perInvocationTimeoutMs=1200000;
+            hostRxLimitBytes=8GB; rootLimitBytes=10GB; entryMinFreeBytes=12GB; runtimeMinFreeBytes=(8GB+128MB);
+            previousCumulativeElapsedMs=6222748; reviewDebitMs=623169; resumedUtc='2026-11-14T04:30:00Z';
+            priorCompletedUtc='2026-11-14T04:04:36.8319389Z'; reviewPausedUtc='2026-11-14T04:15:00Z';
+            reviewCommitSha='1a6685cd533a2990e9738543794319382224af69';
+            policySha256=$a3PolicySha; staticPreflightSha256=$a3PreflightSha
+        }
+        if((@($a3.PSObject.Properties.Name|Sort-Object)-join ',') -ne (($a3Expected.Keys|Sort-Object)-join ',')){throw 'GRAPH_A3_AUTHORIZATION_CONTRACT'}
+        foreach($key in $a3Expected.Keys){
+            $value=$a3.PSObject.Properties[$key].Value
+            if($value -cne $a3Expected[$key]){throw 'GRAPH_A3_AUTHORIZATION_CONTRACT'}
+            if(($a3Expected[$key] -is [int] -or $a3Expected[$key] -is [long]) -and $value -isnot [int] -and $value -isnot [long]){throw 'GRAPH_A3_AUTHORIZATION_CONTRACT'}
+        }
+        if($a3.a4Forbidden -isnot [bool]){throw 'GRAPH_A3_AUTHORIZATION_CONTRACT'}
+        [void](Read-GraphPinnedJson $a3PriorPath $a3.priorAuthorizationSha256)
+        $staticPreflight=Read-GraphPinnedJson $a3PreflightPath $a3PreflightSha
+        $requiredPreflight=@{status='STATIC_PREFLIGHT_COMPLETE';unverifiedArtifactCount=0;unresolvedRequirementCount=0;
+            policySha256=$a3PolicySha;basePolicySha256='4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea';
+            baseChecksumCount=812;existingPinsPreserved=$true;gradleInvoked=$false;AAB_READY=$false}
+        foreach($key in $requiredPreflight.Keys){
+            if(!$staticPreflight.PSObject.Properties[$key]){throw 'GRAPH_A3_STATIC_PREFLIGHT_INCOMPLETE'}
+            $value=$staticPreflight.PSObject.Properties[$key].Value
+            if($value -cne $requiredPreflight[$key] -or ($requiredPreflight[$key] -is [bool] -and $value -isnot [bool]) -or
+                ($requiredPreflight[$key] -is [int] -and $value -isnot [int] -and $value -isnot [long])){throw 'GRAPH_A3_STATIC_PREFLIGHT_INCOMPLETE'}
+        }
+        $cumulativeLimit=9000000; $invocationLimit=1200000; $entryMinFree=12GB
+    } elseif ($batch.PSObject.Properties['a2AuthorizationSha256']) {
         if ($attempt -ne 2) { throw 'GRAPH_A2_ONLY' }
         if($Plan.policySha256 -cne '4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea'){throw 'GRAPH_A2_POLICY_PIN'}
         $a2Path=Join-Path $batchRoot 'batch-a2-authorization-20261114.json'
@@ -172,13 +215,14 @@ function Assert-GraphBatch($Plan) {
     $debitPath=Join-Path $batchRoot ('batch-preparation-a'+$attempt+'.json')
     if ($batch.preparationDebitPath -ne $debitPath) { throw 'GRAPH_PREPARATION_DEBIT_INVALID' }
     $debit=Read-GraphPinnedJson $debitPath $batch.preparationDebitSha256
-    $debitNames=if($a2){'a2AuthorizationSha256,approvalSha256,observedUtc,preparationElapsedMs'}else{'approvalSha256,preparationElapsedMs'}
+    $debitNames=if($a3){'a3AuthorizationSha256,approvalSha256,observedUtc,preparationElapsedMs'}elseif($a2){'a2AuthorizationSha256,approvalSha256,observedUtc,preparationElapsedMs'}else{'approvalSha256,preparationElapsedMs'}
     if ((@($debit.PSObject.Properties.Name | Sort-Object) -join ',') -ne $debitNames -or
         $debit.approvalSha256 -ne $batch.approvalSha256 -or
         ($debit.preparationElapsedMs -isnot [int] -and $debit.preparationElapsedMs -isnot [long]) -or
         $debit.preparationElapsedMs -lt 0 -or $debit.preparationElapsedMs -ge $cumulativeLimit -or
         $debit.preparationElapsedMs -ne $batch.preparationElapsedMs) { throw 'GRAPH_PREPARATION_DEBIT_INVALID' }
     if($a2 -and ($debit.a2AuthorizationSha256 -ne $batch.a2AuthorizationSha256 -or $debit.observedUtc -ne $batch.debitObservedUtc)){throw 'GRAPH_A2_DEBIT_BINDING'}
+    if($a3 -and ($debit.a3AuthorizationSha256 -ne $batch.a3AuthorizationSha256 -or $debit.observedUtc -ne $batch.debitObservedUtc)){throw 'GRAPH_A3_DEBIT_BINDING'}
     [long]$preparationMs=$debit.preparationElapsedMs
     $prior = @($batch.priorAttempts)
     if ($prior.Count -ne $attempt - 1) { throw 'GRAPH_BATCH_SEQUENCE' }
@@ -226,6 +270,22 @@ function Assert-GraphBatch($Plan) {
             }catch{throw 'GRAPH_A2_WALL_CLOCK'}
             if($deltaMs -lt 0 -or $postDebitMs -lt 0 -or $preparationMs -lt ([long]$receipt.preparationElapsedMs+1836055+$deltaMs)){throw 'GRAPH_A2_WALL_DEBIT_ROLLBACK'}
         }
+        if($a3 -and $number -eq 2){
+            if($row.markerSha256 -cne 'a98f6987487cfc7c0ced09954e8d01473c6a3fa6c42ad6587e61b33a69b9c520' -or
+                $row.receiptSha256 -cne 'd0d69e4f145429814e019cdd720bc137f5bceacf61327ce55215df774b7b7bf2' -or
+                ($receipt.postDebitElapsedMs -isnot [int] -and $receipt.postDebitElapsedMs -isnot [long]) -or $receipt.postDebitElapsedMs -lt 0 -or
+                $receipt.cumulativeElapsedMs -ne ([long]$receipt.preparationElapsedMs+$elapsed+[long]$receipt.postDebitElapsedMs) -or
+                $receipt.cumulativeElapsedMs -ne 6222748 -or $receipt.completedUtc -cne $a3.priorCompletedUtc -or
+                $receipt.a2AuthorizationSha256 -cne $a3.priorAuthorizationSha256 -or $marker.a2AuthorizationSha256 -cne $a3.priorAuthorizationSha256){throw 'GRAPH_A3_PREVIOUS_ELAPSED'}
+            try{
+                $resumed=[DateTimeOffset]::Parse([string]$a3.resumedUtc,[Globalization.CultureInfo]::InvariantCulture)
+                $observed=[DateTimeOffset]::Parse([string]$debit.observedUtc,[Globalization.CultureInfo]::InvariantCulture)
+                if($resumed.Offset -ne [TimeSpan]::Zero -or $observed.Offset -ne [TimeSpan]::Zero){throw 'GRAPH_A3_WALL_CLOCK'}
+                [long]$deltaMs=[Math]::Ceiling(($observed-$resumed).TotalMilliseconds)
+                [long]$postDebitMs=[Math]::Ceiling(((Get-GraphUtcNow)-$observed).TotalMilliseconds)
+            }catch{throw 'GRAPH_A3_WALL_CLOCK'}
+            if($deltaMs -lt 0 -or $postDebitMs -lt 0 -or $preparationMs -lt ([long]$receipt.preparationElapsedMs+[long]$receipt.postDebitElapsedMs+623169+$deltaMs)){throw 'GRAPH_A3_WALL_DEBIT_ROLLBACK'}
+        }
     }
     if ($elapsed -ne $batch.priorRuntimeElapsedMs) { throw 'GRAPH_BATCH_TIME_EXHAUSTED' }
     $elapsed += $preparationMs
@@ -240,6 +300,7 @@ function Assert-GraphBatch($Plan) {
     }
     $allowed = @('tools','batch-approval.json') + @(1..$attempt | ForEach-Object { 'a'+$_; 'batch-preparation-a'+$_+'.json' })
     if($a2){$allowed += 'batch-a2-authorization-20261114.json'}
+    if($a3){$allowed += @('batch-a2-authorization-20261114.json','batch-a3-authorization-20261114.json','batch-a3-preflight-20261114.json')}
     foreach ($entry in (Get-GraphBatchEntries $batchRoot)) {
         if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint -or $allowed -notcontains $entry.Name) {
             throw 'GRAPH_BATCH_UNEXPECTED_ENTRY'
@@ -248,6 +309,7 @@ function Assert-GraphBatch($Plan) {
     return @{root=$batchRoot; toolsRoot=(Join-Path $batchRoot 'tools'); attempt=$attempt;
         cumulativeTimeoutMs=$cumulativeLimit; timeoutMs=[Math]::Min($invocationLimit,$cumulativeLimit-$elapsed);
         entryMinFreeBytes=$entryMinFree; postDebitElapsedMs=$postDebitMs; a2AuthorizationSha256=$(if($a2){$batch.a2AuthorizationSha256}else{$null});
+        a3AuthorizationSha256=$(if($a3){$batch.a3AuthorizationSha256}else{$null});
         priorElapsedMs=$elapsed; preparationElapsedMs=$preparationMs; preparationDebitSha256=$batch.preparationDebitSha256; lastReceiveBytes=$lastReceive; lastNetworkCounters=$lastCounters; reserveBytes=128MB; reserveMs=60000; approvalSha256=$batch.approvalSha256}
 }
 
@@ -367,6 +429,7 @@ if ($batchState) {
     $invocationMarker.batchApprovalSha256=$batchState.approvalSha256
     $invocationMarker.batchPriorElapsedMs=$batchState.priorElapsedMs
     $invocationMarker.a2AuthorizationSha256=$batchState.a2AuthorizationSha256
+    $invocationMarker.a3AuthorizationSha256=$batchState.a3AuthorizationSha256
 }
 $cancellation = [Threading.CancellationTokenSource]::new()
 $jobTask=$null; $result=$null; $failure=$null; $abort=$null; $active=-1; $rootExited=$false
@@ -472,6 +535,7 @@ if ($batchState) {
     $receipt.preparationDebitSha256=$batchState.preparationDebitSha256
     $receipt.postDebitElapsedMs=$batchState.postDebitElapsedMs
     $receipt.a2AuthorizationSha256=$batchState.a2AuthorizationSha256
+    $receipt.a3AuthorizationSha256=$batchState.a3AuthorizationSha256
     $receipt.preflightElapsedMs=($childStopAtMs-$childTimeoutMs)
     $receipt.finalNetworkCounters=$lastNetwork
     $receipt.networkScope='all physical host receive since immutable batch baseline; includes preparation/inter-attempt traffic; observational'
