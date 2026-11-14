@@ -4,9 +4,21 @@
 
 - `PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false`, AI 공개 기능 OFF 방침 유지. 현재 운영 flag 실측과 혼동하지 않는다.
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
-- [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [최신 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md).
+- [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [RECOVERY-03 새 목표](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) · [02 검토/전환](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-CHATGPT-REVIEW.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW — A3_PREFLIGHT_BLOCKED
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / READY — REAL_AAB_GOAL_FIRST
+
+| 항목 | 현재 |
+|---|---|
+| 상태/모델 | **READY / GPT-6 Astra Ultra**. [새 지시서](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md): 동결 앱88에서 실제 Release AAB를 가장 짧은 안전 경로로 생성·무결성 확인. 격리 환경 자체와 정적 전이 목록 완결은 목표가 아님 |
+| 변경 근거 | [RECOVERY-02 A3 REVIEW](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-PREFLIGHT-RESULT.md) = 9공식파일·821pin미실행후보·460시험PASS/그런데 graph0/AAB0. [ChatGPT 검토·사용자 전환 승인](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-CHATGPT-REVIEW.md). 기존 +90분/누적240분 요청은 **미승인** |
+| 실행 자율성/한도 | 보호 정보 없는 공식 공개 입력/검증된 일회용 OS 우선, 안전한 경로 선택·수리·내부 재시도는 Codex 자율. **새 TASK 전용 Gradle 시작 최대2회, 각≤20분, 활동120분/hostRX8GiB/root10GiB/비용0원**, 시작볼륨여유≥12GiB·실행중≥8GiB+128MiB. 경계 증명 실패면 실행0 |
+| 산출물 | 실제 **비서명 Release AAB 후보** + 입력 SHA·package·versionCode88·variant·AAB SHA·서명 상태·재현 근거. 사용자 비밀/원본/기존 cache 불변. 서명키/P12/DPAPI·기존 signedAAB0/1 자동 사용, Play·유료AI·운영·실결제·기기·삭제 금지; 서명·배포는 별도 묶음 승인 |
+| 기존 권한 보존 | RECOVERY-02 추가graph **2/3 소진**, a3 **0/1 HOLD** 및 원래 누적150분 회계·기존 receipt 불변. 이전 PhaseA1/1, 별도 signedAAB0/1 미소진. 새 TASK의 호출 횟수/시간과 혼용 불가 |
+| 출시 관문 | L1~L5 BLOCKED, L6 UNKNOWN, 관문해제0/6. **AAB_READY=false / PRODUCTION_NO_GO**. Play Internal 검증·핵심기기/구독33·무료3·AI 비용 상한·운영/Play 심사는 후속 증거 필요. 실제 새 출시일 미산정 |
+
+## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW — A3_PREFLIGHT_BLOCKED (ChatGPT PARTIAL_ACCEPTED / HANDOFF)
+
 
 | 항목 | 현재 |
 |---|---|
