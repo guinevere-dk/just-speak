@@ -77,8 +77,17 @@ class InventoryTests(unittest.TestCase):
         (self.root/'buildSrc').mkdir();(self.root/'buildSrc'/'build.gradle').write_bytes(b'bad')
         with self.assertRaisesRegex(e.ExecutionError,'SOURCE_UNEXPECTED_ENTRY'):e.verify_source(self.root,self.baseline)
     def test_generated_build_output_allowed(self):
-        (self.root/'build').mkdir();(self.root/'build'/'output.txt').write_bytes(b'generated')
-        self.assertEqual(e.verify_source(self.root,self.baseline)['status'],'SOURCE_AND_NODE_INPUTS_UNCHANGED')
+        (self.root/'android').mkdir();(self.root/'android/build.gradle').write_bytes(b'public build')
+        baseline=e.snapshot(self.root)
+        (self.root/'android/build').mkdir();(self.root/'android/build/output.txt').write_bytes(b'generated')
+        self.assertEqual(e.verify_source(self.root,baseline)['status'],'SOURCE_AND_NODE_INPUTS_UNCHANGED')
+    def test_kotlin_output_only_at_declared_project_root(self):
+        (self.root/'android').mkdir();(self.root/'android/build.gradle').write_bytes(b'public build')
+        baseline=e.snapshot(self.root)
+        (self.root/'android/.kotlin').mkdir();(self.root/'android/.kotlin/cache.bin').write_bytes(b'generated')
+        e.verify_source(self.root,baseline)
+        (self.root/'unrelated').mkdir();(self.root/'unrelated/build').mkdir();(self.root/'unrelated/build/injected.js').write_bytes(b'not a declared output')
+        with self.assertRaisesRegex(e.ExecutionError,'SOURCE_UNEXPECTED_ENTRY'):e.verify_source(self.root,baseline)
     def test_observation_policy_exception_is_exact_and_stage_bound(self):
         p=self.root/e.OBSERVED_POLICY;p.parent.mkdir(parents=True);p.write_bytes(b'observed only')
         with self.assertRaisesRegex(e.ExecutionError,'SOURCE_UNEXPECTED_ENTRY'):e.verify_source(self.root,self.baseline)
@@ -119,7 +128,16 @@ class GradleProjectPermissionTests(unittest.TestCase):
         self.assertIn('os.chmod(p,0o1777 if writable else 0o555)',script)
         self.assertIn('os.chown(q,0,0,follow_symlinks=False)',script)
         self.assertIn('else 0o444',script)
-        self.assertEqual(json.loads(args[-1]),roots)
+        self.assertEqual(json.loads(args[-2]),roots)
+        self.assertIn('android/.kotlin',json.loads(args[-1]))
+        self.assertNotIn("any(n in ('build'",script)
+    def test_published_npm_build_inputs_never_get_output_exemption(self):
+        paths={'android/build.gradle':{},'node_modules/public/build/index.js':{},
+          'node_modules/public/build.gradle':{}}
+        roots=e.generated_roots(paths)
+        self.assertNotIn('node_modules/public/build',roots)
+        self.assertIn('node_modules/public/.kotlin',roots)
+        self.assertIn('android/build',roots)
     def test_bad_freeze_proof_stops_before_gradle(self):
         with patch.object(e,'snapshot',return_value={'android/build.gradle':{}}),patch.object(e.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout=b'{"projectDirectories":["android"],"projectMode":"0777"}')):
             with self.assertRaisesRegex(e.ExecutionError,'INPUT_FREEZE_PROOF'):
@@ -177,9 +195,59 @@ class CacheTests(unittest.TestCase):
             root=Path(tmp);cache=root/'source';raw=b'not approved';pin=hashlib.sha1(raw).hexdigest()
             file=cache/'org.example'/'sample'/'1.0'/pin/'sample-1.0.jar';file.parent.mkdir(parents=True);file.write_bytes(raw)
             with self.assertRaisesRegex(e.ExecutionError,'SECOND_CACHE_NOT_VERIFIED'):e.seed_verified_cache(cache,root/'fresh',[])
+    def test_projected_copy_over_free_floor_stops_before_artifact_write(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-cache-budget-test-') as tmp:
+            root=Path(tmp);cache=root/'source';raw=b'public artifact';pin=hashlib.sha1(raw).hexdigest()
+            f=cache/'org.example/sample/1.0'/pin/'sample-1.0.jar';f.parent.mkdir(parents=True);f.write_bytes(raw)
+            row={'group':'org.example','module':'sample','version':'1.0','name':'sample-1.0.jar','sha256':e.sha(raw)}
+            monitor=SimpleNamespace(sample=MagicMock(return_value={'freeBytes':e.isolation.LIMITS['runtimeFreeBytes'],'cumulativeStoredBytes':1}))
+            with self.assertRaisesRegex(e.ExecutionError,'SECOND_CACHE_PROJECTED_FREE_SPACE'):
+                e.seed_verified_cache(cache,root/'fresh',[row],monitor=monitor)
+            self.assertFalse(any((root/'fresh').rglob('*.jar')))
+            self.assertEqual(f.read_bytes(),raw)
+    def test_projected_copy_storage_limit_and_per_file_monitoring(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-cache-budget-test-') as tmp:
+            root=Path(tmp);cache=root/'source';raw=b'public artifact';pin=hashlib.sha1(raw).hexdigest()
+            f=cache/'org.example/sample/1.0'/pin/'sample-1.0.jar';f.parent.mkdir(parents=True);f.write_bytes(raw)
+            row={'group':'org.example','module':'sample','version':'1.0','name':'sample-1.0.jar','sha256':e.sha(raw)}
+            stop=e.isolation.LIMITS['storedBytes']-e.isolation.STOP_RESERVES['storedBytes']
+            monitor=SimpleNamespace(sample=MagicMock(return_value={'freeBytes':20*e.GIB,'cumulativeStoredBytes':stop-len(raw)}))
+            with self.assertRaisesRegex(e.ExecutionError,'SECOND_CACHE_PROJECTED_STORAGE_LIMIT'):
+                e.seed_verified_cache(cache,root/'blocked',[row],monitor=monitor)
+            monitor.sample.return_value['cumulativeStoredBytes']=1
+            result=e.seed_verified_cache(cache,root/'fresh',[row],monitor=monitor)
+            self.assertEqual(result['files'],1);self.assertEqual(monitor.sample.call_count,6)
+    def test_verified_relocation_preserves_inode_bytes_and_compiled_cache_siblings(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-cache-move-test-') as tmp:
+            root=Path(tmp);cache=root/'source';raw=b'public artifact';pin=hashlib.sha1(raw).hexdigest()
+            f=cache/'org.example/sample/1.0'/pin/'sample-1.0.jar';f.parent.mkdir(parents=True);f.write_bytes(raw)
+            inode=f.stat().st_ino;(root/'compiled-metadata').write_bytes(b'not seeded')
+            row={'group':'org.example','module':'sample','version':'1.0','name':'sample-1.0.jar','sha256':e.sha(raw)}
+            with patch.object(e,'validate_cache_relocation_scope'):
+                result=e.seed_verified_cache(cache,root/'fresh',[row],relocate=True)
+            moved=root/'fresh'/f.relative_to(cache)
+            self.assertEqual(moved.stat().st_ino,inode);self.assertEqual(moved.read_bytes(),raw)
+            self.assertFalse(f.exists());self.assertTrue(f.parent.is_dir());self.assertTrue((root/'compiled-metadata').is_file())
+            self.assertEqual(result['mode'],'VERIFIED_SAME_FILESYSTEM_RENAME');self.assertEqual(result['deletedFiles'],0)
+    def test_relocation_scope_and_unverified_bytes_fail_before_move(self):
+        with self.assertRaisesRegex(e.ExecutionError,'CACHE_RELOCATION_SCOPE'):
+            e.validate_cache_relocation_scope(Path('/other/source'),Path('/other/dest'))
+        with tempfile.TemporaryDirectory(prefix='lr03-cache-move-test-') as tmp:
+            root=Path(tmp);cache=root/'source';raw=b'public artifact';pin=hashlib.sha1(raw).hexdigest()
+            f=cache/'org.example/sample/1.0'/pin/'sample-1.0.jar';f.parent.mkdir(parents=True);f.write_bytes(raw)
+            row={'group':'org.example','module':'sample','version':'1.0','name':'sample-1.0.jar','sha256':'0'*64}
+            with patch.object(e,'validate_cache_relocation_scope'),self.assertRaisesRegex(e.ExecutionError,'SECOND_CACHE_NOT_VERIFIED'):
+                e.seed_verified_cache(cache,root/'fresh',[row],relocate=True)
+            self.assertEqual(f.read_bytes(),raw);self.assertFalse(any((root/'fresh').rglob('*.jar')))
 
 
 class QuarantineTests(unittest.TestCase):
+    def test_settings_only_project_kotlin_output_is_quarantined(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-kotlin-quarantine-test-') as tmp:
+            root=Path(tmp);(root/'node_modules/plugin/.kotlin').mkdir(parents=True)
+            node={'plugin/settings.gradle.kts':{'sha256':'public input'}}
+            self.assertEqual(e.generated_quarantine_plan(root,{},node),['node_modules/plugin/.kotlin'])
+            self.assertIn("'.kotlin'",e.QUARANTINE_SCRIPT)
     def test_only_known_gradle_project_output_roots_selected(self):
         with tempfile.TemporaryDirectory(prefix='lr03-quarantine-test-') as tmp:
             root=Path(tmp)

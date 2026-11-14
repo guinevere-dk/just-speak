@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "sessionId": "RELEASE-004-LAUNCH-RECOVERY-03-BUILD-SESSION-03",
+  "recordedBy": "Codex; direct user authorization record, not a ChatGPT PASS",
+  "userMessage": "다시 시도해봐",
+  "context": "Direct user retry instruction accepts the finite follow-up build bundle proposed in the immediately preceding REVIEW. Previous sessions and unproven peaks remain preserved, not reset or silently reused.",
+  "startedUtc": "2026-11-14T09:00:34Z",
+  "deadlineUtc": "2026-11-14T10:00:34Z",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "runnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "limits": {
+    "gradleStarts": 2,
+    "gradleSecondsEach": 1200,
+    "activitySeconds": 3600,
+    "physicalReceivedBytes": 8589934592,
+    "newTaskStorageBytes": 10737418240,
+    "costUsd": 0,
+    "entryFreeBytes": 12884901888,
+    "runtimeFreeBytes": 8724152320
+  },
+  "priorHistory": {
+    "commit": "588eae677061b5f9e2bf278818dde18bec30f8c3",
+    "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-EVIDENCE/run-accounting.json",
+    "sha256": "d6710c06a520363b762c52f65b71404c700e042c2940ed55a90e1a4d5422c018",
+    "previousSessionGradleStarts": 1,
+    "previousEarlierSessionGradleStarts": 1,
+    "previousSessionGradleRemaining": 1,
+    "previousStoragePeak": "UNPROVEN; retained, not reset or retroactively declared PASS",
+    "newSessionBudgetSeparate": true,
+    "previousA3Used": 0,
+    "signedAabUsed": 0
+  },
+  "scope": [
+    "public inputs only",
+    "verified disposable OS boundary",
+    "unsigned Release AAB",
+    "minimal public Java truststore and official download-path repair",
+    "no unrelated app features or dependency version changes",
+    "minimal Gradle9 project-directory write repair with immutable original files and actual pre-Gradle permission check"
+  ],
+  "forbidden": [
+    "signing/private keys/P12/password/DPAPI",
+    "protected Firebase/production/DB/recordings",
+    "Play upload/track changes",
+    "Render deployment",
+    "paid AI/payment",
+    "existing file/cache deletion",
+    "TASK-026/TASK-028/Track-B resume"
+  ],
+  "autoNextTask": false,
+  "repairSha": "12358450273c6206f5eae01c779ff85d6121c1c0"
+}

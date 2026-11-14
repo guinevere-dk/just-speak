@@ -45,7 +45,7 @@ SDK=(
 )
 DOCKERFILE=('FROM '+BASE_IMAGE+'\nRUN apt-get update && apt-get install -y --no-install-recommends '
             'python3 ca-certificates libstdc++6 zlib1g unzip\n')
-GENERATED={'build','.gradle','.cxx'}
+GENERATED={'build','.gradle','.cxx','.kotlin'}
 OBSERVED_POLICY='android/gradle/verification-metadata.xml'
 JAVA_AUDIT=r'''import java.nio.file.*;import java.security.*;import java.util.*;import java.util.jar.*;
 class UnsignedRead {public static void main(String[] args)throws Exception{
@@ -309,8 +309,13 @@ def snapshot(root,*,allow_links=False):
                 result[rel]={'bytes':s.st_size,'sha256':sha(p.read_bytes())}
     return result
 
-def generated_path(path):
-    return bool(set(PurePosixPath(path).parts)&GENERATED)
+def generated_roots(inputs):
+    parents={PurePosixPath(p).parent for p in inputs if PurePosixPath(p).name in GRADLE_PROJECT_MARKERS}
+    candidates={str(p/name) for p in parents for name in GENERATED}
+    return sorted(r for r in candidates if not any(p==r or p.startswith(r+'/') for p in inputs))
+
+def generated_path(path,roots):
+    return any(path==r or path.startswith(r+'/') for r in roots)
 
 def validate_npm_lock(raw):
     lock=json.loads(raw);require(lock.get('lockfileVersion')==3 and isinstance(lock.get('packages'),dict),'NPM_LOCK_SCHEMA')
@@ -329,13 +334,14 @@ def validate_npm_lock(raw):
 
 def verify_source(root,baseline,node_baseline=None,*,observation=False):
     all_files=snapshot(root,allow_links=True)
+    roots=generated_roots(set(baseline)|{'node_modules/'+p for p in (node_baseline or {})})
     original={p:r for p,r in all_files.items() if not p.startswith('node_modules/')}
     for p,row in baseline.items():require(original.get(p)==row,'SOURCE_BYTES_CHANGED')
-    require(all(p in baseline or generated_path(p) or observation and p==OBSERVED_POLICY for p in original),'SOURCE_UNEXPECTED_ENTRY')
+    require(all(p in baseline or generated_path(p,roots) or observation and p==OBSERVED_POLICY for p in original),'SOURCE_UNEXPECTED_ENTRY')
     if node_baseline is not None:
         current={p[len('node_modules/'):]:r for p,r in all_files.items() if p.startswith('node_modules/')}
         require(all(current.get(p)==r for p,r in node_baseline.items()),'NODE_BYTES_CHANGED')
-        require(all(p in node_baseline or generated_path(p) for p in current),'NODE_UNEXPECTED_ENTRY')
+        require(all(p in node_baseline or generated_path('node_modules/'+p,roots) for p in current),'NODE_UNEXPECTED_ENTRY')
     return {'status':'SOURCE_AND_NODE_INPUTS_UNCHANGED','sourceFiles':len(baseline),'nodeFiles':len(node_baseline or {}),
             'sourceInventorySha256':sha(isolation.canonical_bytes(baseline)),
             'nodeInventorySha256':sha(isolation.canonical_bytes(node_baseline or {}))}
@@ -355,16 +361,21 @@ def freeze_inputs(source,*,observation=False):
     """Writable sticky Gradle roots, root-owned immutable files and parents."""
     inventory=snapshot(source,allow_links=True)
     projects=gradle_project_directories(inventory)
+    output_roots=generated_roots(inventory)
     script=r'''import json,os,re,stat,sys
 from pathlib import Path
 r=Path(sys.argv[1]);assert re.fullmatch(r'/(?:mnt|tmp)/lr03-[a-f0-9]{20}/work/source',str(r)) and not r.is_symlink()
 projects=json.loads(sys.argv[3]);assert 'android' in projects and len(projects)<=512
 assert all(not Path(p).is_absolute() and '..' not in Path(p).parts for p in projects)
+outputs=json.loads(sys.argv[4]);assert all(not Path(p).is_absolute() and '..' not in Path(p).parts for p in outputs)
+def generated(p):
+ rel=p.relative_to(r).as_posix();return any(rel==q or rel.startswith(q+'/') for q in outputs)
 all_dirs=[];seen=[]
 for d,dirs,files in os.walk(r,followlinks=False):
- p=Path(d);all_dirs.append(p)
- if sys.argv[2]=='strict' and any(n in ('build','.gradle','.cxx') for n in p.relative_to(r).parts):
+ p=Path(d)
+ if generated(p):
   dirs[:]=[];continue
+ all_dirs.append(p)
  for n in dirs:
   q=p/n
   if q.is_symlink():os.chown(q,0,0,follow_symlinks=False)
@@ -378,19 +389,19 @@ for d,dirs,files in os.walk(r,followlinks=False):
    os.chown(q,0,0);os.chmod(q,0o555 if s.st_mode&0o111 else 0o444)
  if p.relative_to(r).as_posix() in projects:
   seen.append(p.relative_to(r).as_posix())
-  for n in ('build','.gradle','.cxx'):
+  for n in ('build','.gradle','.cxx','.kotlin'):
    q=p/n
+   if q.relative_to(r).as_posix() not in outputs:continue
    if not q.exists():q.mkdir()
    assert q.is_dir() and not q.is_symlink()
    os.chown(q,10001,10001);os.chmod(q,0o755)
 for p in sorted(all_dirs,key=lambda p:len(p.parts),reverse=True):
- if any(n in ('build','.gradle','.cxx') for n in p.relative_to(r).parts):continue
  writable=p.relative_to(r).as_posix() in projects or sys.argv[2]=='observation' and p==r/'android/gradle'
  os.chown(p,0,0);os.chmod(p,0o1777 if writable else 0o555)
 assert sorted(seen)==sorted(projects)
 print(json.dumps({'boundary':'ROOT_OWNED_STICKY_WRITABLE_PROJECT_DIRS_READONLY_INPUT_FILES','projectDirectories':sorted(projects),'projectMode':'01777','inputFileModes':['0444','0555'],'sourceAndNodeHashChecksRequired':True,'observationPolicyWritable':sys.argv[2]=='observation'}))
 '''
-    r=subprocess.run(['sudo','-n','python3','-c',script,str(source),'observation' if observation else 'strict',json.dumps(projects)],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=90)
+    r=subprocess.run(['sudo','-n','python3','-c',script,str(source),'observation' if observation else 'strict',json.dumps(projects),json.dumps(output_roots)],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=90)
     require(r.returncode==0 and len(r.stdout)<=64*1024,'INPUT_FREEZE_FAILED')
     proof=json.loads(r.stdout)
     require(proof.get('projectDirectories')==projects and proof.get('projectMode')=='01777','INPUT_FREEZE_PROOF')
@@ -442,23 +453,55 @@ def retry_reason(raw):
     low=raw.lower()
     return 'OBSERVED_DEPENDENCY_POLICY_COMPLETED' if b'dependency verification failed' in low else None
 
-def seed_verified_cache(source,dest,provenance):
+def validate_cache_relocation_scope(source,dest):
+    source=Path(source);dest=Path(dest)
+    match=re.fullmatch(r'(/(?:mnt|tmp)/lr03-[a-f0-9]{20}/work)/gradle-home1/caches/modules-2/files-2\.1',str(source))
+    require(match and str(dest)==match.group(1)+'/gradle-home2/caches/modules-2/files-2.1','CACHE_RELOCATION_SCOPE')
+    for path in (source,dest):
+        for parent in path.parents:require(not parent.is_symlink(),'CACHE_RELOCATION_PARENT_LINK')
+
+def seed_verified_cache(source,dest,provenance,*,monitor=None,relocate=False):
+    if relocate:validate_cache_relocation_scope(source,dest)
     require(not Path(dest).exists(),'SECOND_CACHE_ALREADY_EXISTS');Path(dest).mkdir(parents=True)
     approved={(x['group'],x['module'],x['version'],x['name']):x['sha256'] for x in provenance}
     rows,_=verification._cache_inventory(source);copied=[]
+    require(len(approved)==len(provenance),'SECOND_CACHE_DUPLICATE_PROVENANCE')
+    checked=[]
     for key,p,size,hashdir in rows:
+        if monitor is not None:monitor.sample()
+        raw=verification._stable_bytes(p,size);require(approved.get(key)==sha(raw),'SECOND_CACHE_NOT_VERIFIED')
+        checked.append((key,p,size,plain(p)))
+    if relocate:
+        require(set(approved)=={row[0] for row in rows},'CACHE_RELOCATION_PROVENANCE_SET')
+        require(Path(source).stat().st_dev==Path(dest).stat().st_dev,'CACHE_RELOCATION_CROSS_FILESYSTEM')
+    remaining=0 if relocate else sum(row[2] for row in rows)
+    if monitor is not None:
+        resources=monitor.sample()
+        require(resources['freeBytes']-remaining>=isolation.LIMITS['runtimeFreeBytes'],'SECOND_CACHE_PROJECTED_FREE_SPACE')
+        require(resources['cumulativeStoredBytes']+remaining<isolation.LIMITS['storedBytes']-isolation.STOP_RESERVES['storedBytes'],'SECOND_CACHE_PROJECTED_STORAGE_LIMIT')
+    for key,p,size,before in checked:
+        if monitor is not None:monitor.sample()
         raw=verification._stable_bytes(p,size);require(approved.get(key)==sha(raw),'SECOND_CACHE_NOT_VERIFIED')
         rel=p.relative_to(source);target=Path(dest)/rel;target.parent.mkdir(parents=True,exist_ok=True)
-        with target.open('xb') as f:f.write(raw)
+        require(not target.exists() and not target.is_symlink(),'CACHE_RELOCATION_DESTINATION_EXISTS')
+        if relocate:
+            require((plain(p).st_dev,plain(p).st_ino)==(before.st_dev,before.st_ino),'CACHE_RELOCATION_SOURCE_CHANGED')
+            os.rename(p,target);after=plain(target)
+            require((before.st_dev,before.st_ino)==(after.st_dev,after.st_ino) and sha(read_plain(target,size))==approved[key],'CACHE_RELOCATION_CHANGED')
+        else:
+            with target.open('xb') as f:f.write(raw)
         copied.append({'path':rel.as_posix(),'sha256':sha(raw),'bytes':size})
+        if monitor is not None:monitor.sample()
     return {'files':len(copied),'bytes':sum(r['bytes'] for r in copied),'inventorySha256':sha(isolation.canonical_bytes(copied)),
-            'compiledMetadataCopied':False,'initScriptsCopied':False}
+            'compiledMetadataCopied':False,'initScriptsCopied':False,'mode':'VERIFIED_SAME_FILESYSTEM_RENAME' if relocate else 'VERIFIED_COPY',
+            'deletedFiles':0,'sourceRelativeRoot':'work/gradle-home1/caches/modules-2/files-2.1',
+            'destinationRelativeRoot':'work/gradle-home2/caches/modules-2/files-2.1','relocatedFiles':copied if relocate else []}
 
 def generated_quarantine_plan(source,source_baseline,node_baseline):
     """Only Gradle project output roots containing zero immutable input files."""
     source=Path(source)
     inputs=set(source_baseline)|{'node_modules/'+p for p in node_baseline}
-    parents={PurePosixPath(p).parent for p in inputs if PurePosixPath(p).name in ('build.gradle','build.gradle.kts')}
+    parents={PurePosixPath(p).parent for p in inputs if PurePosixPath(p).name in GRADLE_PROJECT_MARKERS}
     candidates=sorted({str(p/name) for p in parents for name in GENERATED},key=lambda x:(len(PurePosixPath(x).parts),x))
     selected=[]
     for rel in candidates:
@@ -483,7 +526,7 @@ assert source.resolve(strict=True)==source and not source.is_symlink()
 for x in (task,task/'tools'):assert x.resolve(strict=True)==x and not x.is_symlink()
 destination.mkdir(mode=0o755);rows=[];total_files=0;total_bytes=0
 for rel in p['roots']:
- q=PurePosixPath(rel);assert not q.is_absolute() and '..' not in q.parts and q.name in ('build','.gradle','.cxx')
+ q=PurePosixPath(rel);assert not q.is_absolute() and '..' not in q.parts and q.name in ('build','.gradle','.cxx','.kotlin')
  origin=source/rel;target=destination/rel
  assert origin.is_dir() and not origin.is_symlink() and origin.resolve(strict=True)==origin
  for ancestor in origin.parents:
@@ -688,7 +731,7 @@ def execute(args):
             receipt['firstAab']['preservedUnder']='tools/observation-generated/android/app/build/outputs/bundle/release/app-release.aab'
         source_proof['checks'].append(verify_source(source,source_baseline,node_baseline))
         protected_empty_directory(work/'gradle-home2');protected_empty_directory(work/'projectcache2')
-        dependency['secondCache']=seed_verified_cache(work/'gradle-home1/caches/modules-2/files-2.1',work/'gradle-home2/caches/modules-2/files-2.1',verified['provenance'])
+        dependency['secondCache']=seed_verified_cache(work/'gradle-home1/caches/modules-2/files-2.1',work/'gradle-home2/caches/modules-2/files-2.1',verified['provenance'],monitor=monitor,relocate=True)
         _set_public_permissions(work/'gradle-home2');source_proof['permissionBoundaries'].append(freeze_inputs(source))
         (work/'projectcache2').chmod(0o777)
         second,_=run('gradle-strict');source_proof['checks'].append(verify_source(source,source_baseline,node_baseline))
@@ -705,7 +748,7 @@ def execute(args):
         aab_proof['signed']=False
         (output/'candidate.aab').write_bytes(aab)
         receipt.update(status='UNSIGNED_AAB_CANDIDATE_VERIFIED',step='complete',strictVerificationPassed=True,
-          buildReuse='Second call uses fresh Gradle home/project cache and empty Gradle build/.gradle/.cxx roots; observation intermediates preserved outside active source. Only verified raw Maven files are seeded.')
+          buildReuse='Second call uses fresh Gradle home/project cache and empty declared Gradle build/.gradle/.cxx/.kotlin roots; observation intermediates preserved outside active source. Verified raw Maven files are relocated with byte/inode proof; compiled caches are not reused.')
     except BaseException as e:
         receipt['failure']=str(e) if isinstance(e,(ExecutionError,isolation.IsolationError,verification.VerificationError,unsigned.UnsignedCopyError,workflow.WorkflowError)) else 'UNEXPECTED_CONTROLLER_FAILURE_'+type(e).__name__
         if isinstance(e,verification.VerificationError):dependency['failureEvidence']=e.evidence

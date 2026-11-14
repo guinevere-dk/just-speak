@@ -218,7 +218,7 @@ class PublicationTests(unittest.TestCase):
     def run_bootstrap(self,outputs):
         class FrozenDatetime(dt.datetime):
             @classmethod
-            def now(cls,tz=None):return cls(2026,11,14,8,15,tzinfo=dt.timezone.utc)
+            def now(cls,tz=None):return cls(2026,11,14,9,14,34,tzinfo=dt.timezone.utc)
         m,entries=fixture();packed=zip_bytes(entries);manifest_pin=w.digest(entries['INPUTS.json'])
         with tempfile.TemporaryDirectory(prefix='lr03-publish-') as tmp:
             root=Path(tmp);(root/'lr03-received').mkdir()
@@ -266,9 +266,9 @@ class PublicationTests(unittest.TestCase):
 
 class CarryoverTests(unittest.TestCase):
     def previous(self):
-        return {'priorStoredBytes':3*1024**2,'priorGradleStarts':0,'historyComplete':True,'previousRuns':[
+        return {'priorStoredBytes':(w.EXPECTED_RUN_NUMBER-1)*1024**2,'priorGradleStarts':0,'historyComplete':True,'previousRuns':[
             {'runId':str(i),'observedStorageHighWaterBytes':1024**2,'conservativeStorageUpperBoundBytes':1024**2,
-             'measurementComplete':True,'receiptSha256':str(i)*64,'gradleStarts':0} for i in (1,2,3)]}
+             'measurementComplete':True,'receiptSha256':str(i)*64,'gradleStarts':0} for i in range(1,w.EXPECTED_RUN_NUMBER)]}
     def test_missing_history_cannot_reset_usage(self):
         with self.assertRaisesRegex(w.WorkflowError,'CARRYOVER_SCHEMA'):w.validate_carryover(None)
         value=fixture()[0]['carryover'];value['previousRuns']=[];value['priorStoredBytes']=0
@@ -295,7 +295,9 @@ class SessionAuthorizationTests(unittest.TestCase):
         with self.assertRaisesRegex(w.WorkflowError,'PRIOR_RUN_HISTORY_MISSING'):w.validate_carryover(manifest['carryover'])
         w.validate_carryover(manifest['carryover'],execution_session=manifest['executionSession'])
         w.manifest_check(manifest)
-        self.assertEqual(manifest['executionSession']['priorHistory']['previousGradleStarts'],1)
+        self.assertEqual(manifest['executionSession']['priorHistory']['previousGradleStarts'],2)
+        self.assertEqual(manifest['executionSession']['priorHistory']['previousSessionGradleStarts'],1)
+        self.assertEqual(manifest['executionSession']['priorHistory']['previousEarlierSessionGradleStarts'],1)
         self.assertEqual(manifest['executionSession']['priorHistory']['previousStoragePeak'],'UNPROVEN')
     def test_authorization_or_history_digest_tamper_rejected(self):
         for field in ('authorizationRecord','priorHistory'):
@@ -312,7 +314,7 @@ class SessionAuthorizationTests(unittest.TestCase):
         self.assertEqual(manifest['executionPolicy']['reportReserveSeconds'],300)
         self.assertEqual(manifest['executionPolicy']['gradleStartsMaximum'],2)
         self.assertFalse(manifest['executionPolicy']['signingAllowed'])
-        self.assertEqual(manifest['startedUtc'],'2026-11-14T08:01:00Z')
+        self.assertEqual(manifest['startedUtc'],'2026-11-14T09:00:34Z')
 
 
 if __name__=='__main__':unittest.main()
