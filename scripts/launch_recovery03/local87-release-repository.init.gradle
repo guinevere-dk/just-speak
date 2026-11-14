@@ -1,0 +1,49 @@
+// Explicit -I task-only input. It does not alter global repositories or caches.
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import org.gradle.api.artifacts.verification.DependencyVerificationMode
+
+def taskRootValue = System.getProperty('myopic.local87.taskRoot')
+if (!taskRootValue) throw new GradleException('LOCAL87_TASK_ROOT_REQUIRED')
+def taskRoot = new File(taskRootValue).canonicalFile
+def androidRoot = new File(taskRoot, 'source/android').canonicalFile
+def publicRepo = new File(taskRoot, 'control/local87-r2/public-maven').canonicalFile
+def manifestFile = new File(taskRoot, 'control/local87-r2/public-repository-manifest.json').canonicalFile
+def expectedManifest = '__MANIFEST_SHA256__'
+def digest = { byte[] bytes -> MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString() }
+def guarded = false
+
+gradle.beforeProject { project ->
+    // Included plugin builds have other root directories and are unchanged.
+    if (project.rootProject.projectDir.canonicalFile != androidRoot) return
+    if (!guarded) {
+        if (gradle.startParameter.taskNames != [':app:bundleInternalPlayRelease']) throw new GradleException('LOCAL87_EXACT_TASK_REQUIRED')
+        if (!gradle.startParameter.offline) throw new GradleException('LOCAL87_OFFLINE_REQUIRED')
+        if (gradle.startParameter.dependencyVerificationMode != DependencyVerificationMode.STRICT) throw new GradleException('LOCAL87_STRICT_VERIFICATION_REQUIRED')
+        def policy = new File(androidRoot, 'gradle/verification-metadata.xml')
+        if (digest(policy.bytes) != '4d6f7314381b6394cacef7807b06a9647d9f0dcdbe0b4c26ba0a791175c35e10') throw new GradleException('LOCAL87_POLICY_IDENTITY')
+        if (digest(manifestFile.bytes) != expectedManifest) throw new GradleException('LOCAL87_PUBLIC_MANIFEST_IDENTITY')
+        def manifest = new JsonSlurper().parse(manifestFile)
+        if (manifest.fileCount != 6 || manifest.files.size() != 6) throw new GradleException('LOCAL87_PUBLIC_INPUT_COUNT')
+        manifest.files.each { row ->
+            def input = new File(publicRepo, row.relativePath).canonicalFile
+            if (!input.toPath().startsWith(publicRepo.toPath()) || !input.isFile() || input.length() != row.bytes || digest(input.bytes) != row.sha256) {
+                throw new GradleException('LOCAL87_PUBLIC_INPUT_DIGEST')
+            }
+        }
+        guarded = true
+    }
+    project.repositories.exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Local87R2PinnedRelease'
+                url = publicRepo.toURI()
+                metadataSources { gradleMetadata(); mavenPom() }
+            }
+        }
+        filter {
+            includeVersion('com.facebook.react', 'react-android', '0.86.3')
+            includeVersion('com.facebook.hermes', 'hermes-android', '250829098.0.17')
+        }
+    }
+}

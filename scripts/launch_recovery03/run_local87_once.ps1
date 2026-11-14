@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory=$true)][string]$PowerShellExecutable,
     [Parameter(Mandatory=$true)][string]$AndroidSdk,
     [Parameter(Mandatory=$true)][ValidateRange(0,8589934592)][long]$PrechargedReceiveBytes,
+    [ValidateSet('','local87-r2')][string]$AttemptId='',
     [switch]$FunctionsOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -80,15 +81,34 @@ function Write-Lr03New([string]$Path,[byte[]]$Bytes) {
     $stream = [IO.File]::Open($Path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
     try { $stream.Write($Bytes,0,$Bytes.Length); $stream.Flush($true) } finally { $stream.Dispose() }
 }
+function Get-Lr03AttemptLayout([string]$Root,[string]$Id) {
+    Assert-Lr03 ($Id -ceq '' -or $Id -ceq 'local87-r2') 'ATTEMPT_ID'
+    $base=Join-Path $Root 'control'
+    return @{
+        attemptId=$Id; baseControl=$base
+        attemptControl=$(if ($Id -ceq '') { $base } else { Join-Path $base 'local87-r2' })
+        wrapper=$(if ($Id -ceq '') { Join-Path $Root 'source\scripts\buildAndroidPlayBundle.ps1' }
+                  else { Join-Path $Root 'source\scripts\buildAndroidPlayBundle-local87-r2.ps1' })
+    }
+}
+function Assert-Lr03PriorAttempt($Marker,$Receipt,[string]$AppSha) {
+    Assert-Lr03 ($Marker.sourceSha -ceq $AppSha -and $Marker.maximumAttempts -eq 1) 'PRIOR_MARKER_IDENTITY'
+    Assert-Lr03 ($Receipt.sourceSha -ceq $AppSha -and $Receipt.wrapperAttempts -eq 1 -and
+        $Receipt.status -ceq 'WRAPPER_FAILED' -and $Receipt.exitCode -eq 1 -and
+        $Receipt.signedAabApprovalConsumed -eq $true -and $Receipt.activeProcessesAfterStop -eq 0 -and
+        $Receipt.privateInputsUnchanged -eq $true) 'PRIOR_ATTEMPT_NOT_SAFELY_CLOSED'
+}
 
 if ($FunctionsOnly) { return }
 $root = 'C:\b\r03-w87-f8200aa'
 $appSha = '0e632c59d775e072936044d5dce247ae74fb8cc2'
 $jobSha = '62394a18101141ba23750f6c4929a76b8c165084f6d6d96d2dd8e789efd71d22'
-$control = Join-Path $root 'control'
+$layout=Get-Lr03AttemptLayout $root $AttemptId
+$control = $layout.baseControl
+$attemptControl = $layout.attemptControl
 $helper = Join-Path $control 'playWindowsJob.cs'
 $sdk = $AndroidSdk
-$wrapper = Join-Path $root 'source\scripts\buildAndroidPlayBundle.ps1'
+$wrapper = $layout.wrapper
 $source = Join-Path $root 'source'
 $candidateHome = Join-Path $root 'home'
 $temp = Join-Path $root 'temp'
@@ -97,7 +117,7 @@ $utf8 = [Text.UTF8Encoding]::new($false)
 $locks = @{}; $before = @{}; $cts = $null; $task = $null
 $receipt = [ordered]@{
     schemaVersion=1; task='RELEASE-004-LAUNCH-RECOVERY-03'; sourceSha=$appSha
-    route='LOCAL_WINDOWS_ALPHA87_INTERNAL_PLAY_SIGNED_ONCE'; status='BLOCKED'; wrapperAttempts=0
+    route='LOCAL_WINDOWS_ALPHA87_INTERNAL_PLAY_SIGNED_ONCE'; attemptId=$AttemptId; status='BLOCKED'; wrapperAttempts=0
     gradleInvocationCount=$null; signedAabApprovalConsumed=$false; exitCode=$null
     activeProcessesAfterStop=$null; startedUtc=[DateTime]::UtcNow.ToString('o')
     privateInputsUnchanged=$null; stdoutPublished=$false; stderrPublished=$false
@@ -114,14 +134,24 @@ try {
     $sdkItem=Get-Item -LiteralPath $sdk -Force
     Assert-Lr03 ($sdkItem.PSIsContainer -and !($sdkItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) 'SDK_DIRECTORY'
     Assert-Lr03 (([IO.Path]::GetFullPath($root)).TrimEnd('\') -ceq $root) 'ROOT_IDENTITY'
-    foreach ($path in @($root,$control,$source,$candidateHome,$temp,$native)) {
+    foreach ($path in @($root,$control,$attemptControl,$source,$candidateHome,$temp,$native)) {
         $item=Get-Item -LiteralPath $path -Force
         Assert-Lr03 ($item.PSIsContainer -and !($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) 'PREPARED_DIRECTORY_REQUIRED'
     }
-    Assert-Lr03 (!(Test-Path -LiteralPath (Join-Path $control 'signed-build-attempt.json'))) 'ATTEMPT_ALREADY_CONSUMED'
-    $contract = Read-Lr03Json (Join-Path $control 'launch-contract.json')
+    Assert-Lr03 (!(Test-Path -LiteralPath (Join-Path $attemptControl 'signed-build-attempt.json'))) 'ATTEMPT_ALREADY_CONSUMED'
+    if ($AttemptId -ceq 'local87-r2') {
+        $priorMarkerPath=Join-Path $control 'signed-build-attempt.json'
+        $priorReceiptPath=Join-Path $control 'local87-launch-receipt.json'
+        $locks['priorMarker']=Open-Lr03ReadLock $priorMarkerPath
+        $locks['priorReceipt']=Open-Lr03ReadLock $priorReceiptPath
+        Assert-Lr03PriorAttempt (Read-Lr03Json $priorMarkerPath) (Read-Lr03Json $priorReceiptPath) $appSha
+        $receipt.previousAttempt=@{wrapperAttempts=1;status='WRAPPER_FAILED';preserved=$true
+            markerSha256=(Get-Lr03Hash $locks['priorMarker']);receiptSha256=(Get-Lr03Hash $locks['priorReceipt'])}
+    }
+    $contract = Read-Lr03Json (Join-Path $attemptControl 'launch-contract.json')
     Assert-Lr03 ($contract.appSha -ceq $appSha -and $contract.jobSha256 -ceq $jobSha -and $contract.candidateRoot -ceq $root) 'CONTRACT_IDENTITY'
     Assert-Lr03 ($contract.wrapperSha256 -cmatch '^[a-f0-9]{64}$') 'WRAPPER_PIN_REQUIRED'
+    if ($AttemptId -ceq 'local87-r2') { Assert-Lr03 ($contract.attemptId -ceq $AttemptId) 'ATTEMPT_CONTRACT_IDENTITY' }
     $locks['wrapper']=Open-Lr03ReadLock $wrapper
     Assert-Lr03 ((Get-Lr03Hash $locks['wrapper']) -ceq $contract.wrapperSha256) 'WRAPPER_HASH'
     $locks['helper']=Open-Lr03ReadLock $helper
@@ -172,11 +202,12 @@ try {
     $child['APPDATA']=Join-Path $candidateHome 'AppData\Roaming'; $child['LOCALAPPDATA']=Join-Path $candidateHome 'AppData\Local'
     $child['NPM_CONFIG_CACHE']=Join-Path $root 'npm-cache'; $child['METRO_CACHE_ROOT']=Join-Path $root 'metro-cache'
     $child['CI']='true'; $child['EXPO_NO_DOTENV']='1'; $child['EXPO_NO_TELEMETRY']='1'; $child['EXPO_OFFLINE']='1'
+    $child['CMAKE_BUILD_PARALLEL_LEVEL']='2'
     foreach ($key in @('ANDROID_USER_HOME','APPDATA','LOCALAPPDATA','NPM_CONFIG_CACHE','METRO_CACHE_ROOT')) {
         Assert-Lr03 ([IO.Directory]::Exists($child[$key])) 'PREPARED_CHILD_DIRECTORY_REQUIRED'
     }
-    $marker=@{sourceSha=$appSha;wrapperSha256=$contract.wrapperSha256;jobSha256=$jobSha;startedUtc=[DateTime]::UtcNow.ToString('o');maximumAttempts=1}
-    Write-Lr03New (Join-Path $control 'signed-build-attempt.json') ($utf8.GetBytes(($marker | ConvertTo-Json)))
+    $marker=@{sourceSha=$appSha;attemptId=$AttemptId;wrapperSha256=$contract.wrapperSha256;jobSha256=$jobSha;startedUtc=[DateTime]::UtcNow.ToString('o');maximumAttempts=1}
+    Write-Lr03New (Join-Path $attemptControl 'signed-build-attempt.json') ($utf8.GetBytes(($marker | ConvertTo-Json)))
     $receipt.wrapperAttempts=1; $receipt.signedAabApprovalConsumed=$true
     $cts=[Threading.CancellationTokenSource]::new()
     # Each stream is limited to524288UTF16 characters, conservatively below4MiB total UTF8.
@@ -201,10 +232,10 @@ try {
     Assert-Lr03 ($result.ActiveProcessesAfterStop -eq 0) 'DESCENDANTS_REMAIN'
     $out=$utf8.GetBytes($result.Stdout); $err=$utf8.GetBytes($result.Stderr)
     Assert-Lr03 (($out.Length+$err.Length) -le 4MB) 'FINAL_OUTPUT_LIMIT'
-    Write-Lr03New (Join-Path $control 'wrapper.stdout.local.log') $out
-    Write-Lr03New (Join-Path $control 'wrapper.stderr.local.log') $err
-    $receipt.stdoutSha256=(Get-FileHash -LiteralPath (Join-Path $control 'wrapper.stdout.local.log') -Algorithm SHA256).Hash.ToLowerInvariant()
-    $receipt.stderrSha256=(Get-FileHash -LiteralPath (Join-Path $control 'wrapper.stderr.local.log') -Algorithm SHA256).Hash.ToLowerInvariant()
+    Write-Lr03New (Join-Path $attemptControl 'wrapper.stdout.local.log') $out
+    Write-Lr03New (Join-Path $attemptControl 'wrapper.stderr.local.log') $err
+    $receipt.stdoutSha256=(Get-FileHash -LiteralPath (Join-Path $attemptControl 'wrapper.stdout.local.log') -Algorithm SHA256).Hash.ToLowerInvariant()
+    $receipt.stderrSha256=(Get-FileHash -LiteralPath (Join-Path $attemptControl 'wrapper.stderr.local.log') -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($result.ExitCode -eq 0) { $receipt.gradleInvocationCount=1; $receipt.status='WRAPPER_COMPLETED_ARTIFACT_REVIEW_REQUIRED' }
     else { $receipt.status='WRAPPER_FAILED'; $failureCode='WRAPPER_NONZERO' }
 } catch {
@@ -244,7 +275,7 @@ try {
     } catch { $receipt.finalResourceCheck='FAILED_OR_UNAVAILABLE'; if ($receipt.wrapperAttempts -gt 0) { $receipt.status='BLOCKED';$failureCode='FINAL_RESOURCE_CHECK' } }
     $receipt.failureCode=$failureCode; $receipt.elapsedSeconds=[Math]::Round($clock.Elapsed.TotalSeconds,3)
     $receipt.completedUtc=[DateTime]::UtcNow.ToString('o'); $receipt.absoluteStoragePeakProven=$false
-    try { Write-Lr03New (Join-Path $control 'local87-launch-receipt.json') ($utf8.GetBytes(($receipt | ConvertTo-Json -Depth 8))) }
+    try { Write-Lr03New (Join-Path $attemptControl 'local87-launch-receipt.json') ($utf8.GetBytes(($receipt | ConvertTo-Json -Depth 8))) }
     catch { Write-Output '{"status":"RECEIPT_WRITE_FAILED","rawOutputPublished":false}';exit 2 }
 }
 Write-Output ($receipt | ConvertTo-Json -Depth 8 -Compress)
