@@ -122,14 +122,28 @@ def wrapper(original,attempt,public_init_names=('local87-public-repository.init.
     additions=b''.join(b"'-I','C:/b/r03-w87-f8200aa/control/"+attempt.encode()+b'/'+name.encode()+b"', " for name in public_init_names)
     return raw.replace(anchor,additions+anchor)
 
-def validate_continuation_prior(marker,receipt):
+def validate_unlimited_receive(raw,auth_sha,now):
+    auth=json.loads(raw)
+    exact={'schemaVersion':1,'status':'OWNER_APPROVED','task':'RELEASE-004-LAUNCH-RECOVERY-03','sourceSha':APP,
+           'continuationAuthorizationSha256':auth_sha,'receivePolicy':'UNLIMITED_OWNER_APPROVED','maximumReceivedBytes':None,
+           'originalNetworkContinuity':'UNKNOWN_AFTER_WINDOWS_COUNTER_RESET','lastProvenCumulativeReceivedBytes':1698860581,
+           'lastProvenReceiptSha256':'a0c4b15dc6eec15fa5ae740f6ffe57ea23a8dfd355e9c89b79e412a97f989e4c',
+           'attemptPolicy':'SEQUENTIAL_UNTIL_VERIFIED_AAB','stopOnSuccess':True,'maximumAttemptSeconds':1200,
+           'maximumRootBytes':10*1024**3,'minimumFreeBytes':8*1024**3+128*1024**2,'maximumOutputBytes':4*1024**2,
+           'playUpload':False,'deviceInstall':False,'productionChange':False,'priorEvidencePreserved':True}
+    require(all(k in auth and auth[k]==value for k,value in exact.items()) and Path(auth['candidateRoot']).resolve()==ROOT.resolve(),'UNLIMITED_RECEIVE_APPROVAL_REQUIRED')
+    approved=datetime.datetime.fromisoformat(auth['approvedUtc'].replace('Z','+00:00'))
+    require(approved.tzinfo is not None and approved<=now and isinstance(auth.get('userApproval'),str) and bool(auth['userApproval'].strip()),'UNLIMITED_RECEIVE_APPROVAL_REQUIRED')
+    return auth
+
+def validate_continuation_prior(marker,receipt,unlimited=False):
     require(marker.get('sourceSha')==APP and marker.get('maximumAttempts')==1,'PRIOR_MARKER')
     stopped=(receipt.get('sourceSha')==APP and receipt.get('wrapperAttempts')==1 and receipt.get('signedAabApprovalConsumed') is True
              and receipt.get('activeProcessesAfterStop')==0 and receipt.get('privateInputsUnchanged') is True)
     failed=receipt.get('status')=='WRAPPER_FAILED' and type(receipt.get('exitCode')) is int and receipt['exitCode']!=0
     timed_out=receipt.get('status')=='BLOCKED' and (receipt.get('failureCode')=='ACTIVITY_TIMEOUT' or receipt.get('jobFailureCode')=='PLAY_ISOLATED_CHILD_TIMEOUT')
     resource_ok=(receipt.get('sampledStoragePeakBytes',10*1024**3)<10*1024**3-640*1024**2
-                 and receipt.get('totalReceivedChargeBytes',8*1024**3)<8*1024**3-64*1024**2
+                 and (unlimited or receipt.get('totalReceivedChargeBytes',8*1024**3)<8*1024**3-64*1024**2)
                  and receipt.get('finalFreeBytes',0)>=8*1024**3+128*1024**2 and 'finalResourceCheck' not in receipt)
     require(stopped and (failed or timed_out) and resource_ok,'CONTINUATION_PRIOR_NOT_SAFELY_CLOSED')
 
@@ -157,6 +171,9 @@ def prepare(attempt,public_package,repo_root,npm_package=None):
     n=number(attempt);root=ROOT.resolve(strict=True);control=root/'control';repo=Path(repo_root).resolve(strict=True)
     for parent in reversed((root,*root.parents)):v._plain(parent,True)
     auth_raw=read(control/'local87-continuation-authorization.json');auth=validate_authorization(auth_raw,datetime.datetime.now(datetime.timezone.utc))
+    unlimited_path=control/'local87-unlimited-receive-authorization.json';unlimited_sha=None
+    if unlimited_path.exists():
+        unlimited_raw=read(unlimited_path);validate_unlimited_receive(unlimited_raw,digest(auth_raw),datetime.datetime.now(datetime.timezone.utc));unlimited_sha=digest(unlimited_raw)
     target=control/attempt;wrapper_path=root/'source/scripts'/('buildAndroidPlayBundle-'+attempt+'.ps1')
     require(not target.exists() and not wrapper_path.exists(),'CONTINUATION_OUTPUT_EXISTS')
     require(not any((root/'source/android/app/build/outputs/bundle').glob('*/*.aab')),'SUCCESS_ARTIFACT_REVIEW_REQUIRED')
@@ -165,7 +182,10 @@ def prepare(attempt,public_package,repo_root,npm_package=None):
         folder=control if i==1 else control/('local87-r'+str(i))
         marker_raw=read(folder/'signed-build-attempt.json');receipt_raw=read(folder/'local87-launch-receipt.json')
         marker=json.loads(marker_raw);receipt=json.loads(receipt_raw)
-        (prior.validate_prior if i<6 else validate_continuation_prior)(marker,receipt)
+        if i<6:prior.validate_prior(marker,receipt)
+        else:validate_continuation_prior(marker,receipt,unlimited_sha is not None)
+        if receipt.get('originalContinuityUnknown') is True:
+            require(unlimited_sha is not None and marker.get('unlimitedReceiveAuthorizationSha256')==receipt.get('unlimitedReceiveAuthorizationSha256')==unlimited_sha,'UNLIMITED_RECEIVE_PRIOR_AUTHORIZATION')
         if i>1:require(marker['attemptId']==receipt['attemptId']=='local87-r'+str(i),'CONTINUATION_PRIOR_IDENTITY')
         if i>=6:
             require(marker['authorizationSha256']==receipt['authorizationSha256']==digest(auth_raw),'CONTINUATION_PRIOR_AUTHORIZATION')

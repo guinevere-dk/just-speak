@@ -149,4 +149,82 @@ $checks|ConvertTo-Json -Compress
 ''',{'CONT_ROOT':td,'CONT_NPM_PATHS':json.dumps(relatives)})
         self.assertTrue(all(checks.values()),checks)
 
+    def test_unlimited_receive_requires_bound_approval_without_changing_other_limits(self):
+        public=REPO/'coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-UNLIMITED-RECEIVE-AUTHORIZATION.json'
+        auth=json.loads(public.read_text(encoding='utf-8'))
+        now=datetime.datetime(2099,1,1,tzinfo=datetime.timezone.utc)
+        m.validate_unlimited_receive(json.dumps(auth).encode(),auth['continuationAuthorizationSha256'],now)
+        for field,value in [('status','DRAFT'),('maximumReceivedBytes',1024),('maximumRootBytes',20*1024**3),('minimumFreeBytes',0),('playUpload',True)]:
+            with self.assertRaises(ValueError):m.validate_unlimited_receive(json.dumps({**auth,field:value}).encode(),auth['continuationAuthorizationSha256'],now)
+        checks=self.helpers(r'''
+$good=$env:CONT_UNLIMITED|ConvertFrom-Json
+Assert-Lr03UnlimitedReceive $good $good.candidateRoot $good.sourceSha $good.continuationAuthorizationSha256 9GB
+$a=$env:CONT_AUTH|ConvertFrom-Json
+Assert-Lr03ContinuationAuthorization $a $good.candidateRoot $good.sourceSha 9GB $true
+$checks=[ordered]@{approved=$true}
+$reject=$false;try{Assert-Lr03ContinuationAuthorization $a $good.candidateRoot $good.sourceSha 9GB}catch{$reject=$true};$checks.normalCap=$reject
+foreach($pair in @(@('status','DRAFT'),@('maximumReceivedBytes',1GB),@('maximumRootBytes',20GB),@('minimumFreeBytes',0),@('playUpload',$true),@('continuationAuthorizationSha256',('c'*64)))){
+ $bad=$env:CONT_UNLIMITED|ConvertFrom-Json;$bad.($pair[0])=$pair[1];$reject=$false;try{Assert-Lr03UnlimitedReceive $bad $good.candidateRoot $good.sourceSha $good.continuationAuthorizationSha256 9GB}catch{$reject=$true};$checks[$pair[0]]=$reject
+}
+. $env:CONT_SCRIPT -Java21Home unused -Java17Home unused -NodeExecutable unused -PowerShellExecutable unused -AndroidSdk unused -PrechargedReceiveBytes 9GB -AttemptId local87-r7 -FunctionsOnly
+$checks.largeParameterPreserved=$PrechargedReceiveBytes -eq 9GB -and $AttemptId -ceq 'local87-r7'
+$checks|ConvertTo-Json -Compress
+''',{'CONT_UNLIMITED':json.dumps(auth)})
+        self.assertTrue(all(checks.values()),checks)
+
+    def test_unlimited_telemetry_retains_highwater_and_never_blocks_on_reset_or_failure(self):
+        checks=self.helpers(r'''
+$state=@{};$receipt=@{receivedBytesSinceLauncherStart=0L;totalReceivedChargeBytes=9GB}
+Update-Lr03ReceiveReceipt $receipt $state @{a=100L;b=100L} 9GB $true
+Update-Lr03ReceiveReceipt $receipt $state @{a=300L;b=200L} 9GB $true
+$checks=[ordered]@{aboveOldCap=$receipt.totalReceivedChargeBytes -eq (9GB+300)}
+# Aggregate grows, but adapter a decreases while still above its baseline.
+Update-Lr03ReceiveReceipt $receipt $state @{a=250L;b=400L} 9GB $true
+$checks.resetKeepsHighwater=$receipt.totalReceivedChargeBytes -eq (9GB+300) -and $receipt.receivedBytesSinceLauncherStart -eq 300
+$checks.resetUnknown=$receipt.networkCounterContinuity -ceq 'UNKNOWN' -and $receipt.networkCounterFailure -ceq 'NETWORK_COUNTER_RESET'
+Update-Lr03ReceiveReceipt $receipt $state @{a=400L;c=500L} 9GB $true
+$checks.interfaceUnknown=$receipt.networkCounterFailure -ceq 'NETWORK_INTERFACE_CHANGED' -and $receipt.totalReceivedChargeBytes -eq (9GB+300)
+function Get-Lr03ReceiveCounters {throw 'Synthetic CIM unavailable with unpublished detail'}
+Measure-Lr03ReceiveReceipt $receipt $state 9GB $true
+$checks.failureNonblocking=$receipt.networkCounterFailure -ceq 'NETWORK_TELEMETRY_UNAVAILABLE' -and $receipt.totalReceivedChargeBytes -eq (9GB+300)
+Update-Lr03ReceiveReceipt $receipt $state @{a=400L;b=500L} 9GB $true
+$checks.recoveryStillUnknown=$receipt.networkCounterContinuity -ceq 'UNKNOWN' -and $receipt.knownReceivedBytesLowerBound -eq (9GB+700)
+$normal=@{receivedBytesSinceLauncherStart=0L;totalReceivedChargeBytes=200L};$normalState=@{}
+Update-Lr03ReceiveReceipt $normal $normalState @{a=100L} 200
+Update-Lr03ReceiveReceipt $normal $normalState @{a=300L} 200
+$reject=$false;try{Update-Lr03ReceiveReceipt $normal $normalState @{a=250L} 200}catch{$reject=$_.Exception.Message -ceq 'NETWORK_COUNTER_RESET'};$checks.normalResetBlocks=$reject -and $normal.totalReceivedChargeBytes -eq 400
+$checks|ConvertTo-Json -Compress
+''')
+        self.assertTrue(all(checks.values()),checks)
+
+    def test_unlimited_prior_receipts_still_require_disk_private_and_job_safety(self):
+        marker={'sourceSha':m.APP,'maximumAttempts':1}
+        receipt={'sourceSha':m.APP,'wrapperAttempts':1,'signedAabApprovalConsumed':True,'activeProcessesAfterStop':0,'privateInputsUnchanged':True,
+                 'status':'WRAPPER_FAILED','exitCode':1,'sampledStoragePeakBytes':3*1024**3,'totalReceivedChargeBytes':9*1024**3,'finalFreeBytes':20*1024**3}
+        m.validate_continuation_prior(marker,receipt,True)
+        for change in ({'activeProcessesAfterStop':1},{'privateInputsUnchanged':False},{'sampledStoragePeakBytes':10*1024**3},{'finalFreeBytes':0}):
+            with self.assertRaises(ValueError):m.validate_continuation_prior(marker,{**receipt,**change},True)
+        checks=self.helpers(r'''
+$app='0e632c59d775e072936044d5dce247ae74fb8cc2';$marker=[pscustomobject]@{sourceSha=$app;maximumAttempts=1}
+$good=@{sourceSha=$app;wrapperAttempts=1;signedAabApprovalConsumed=$true;activeProcessesAfterStop=0;privateInputsUnchanged=$true;status='WRAPPER_FAILED';exitCode=1;sampledStoragePeakBytes=3GB;totalReceivedChargeBytes=9GB;finalFreeBytes=20GB}
+Assert-Lr03ContinuationPrior $marker ([pscustomobject]$good) $app $true
+$checks=[ordered]@{rxUnlimited=$true}
+foreach($pair in @(@('activeProcessesAfterStop',1),@('privateInputsUnchanged',$false),@('sampledStoragePeakBytes',10GB),@('finalFreeBytes',0))){
+ $bad=$good.Clone();$bad[$pair[0]]=$pair[1];$reject=$false;try{Assert-Lr03ContinuationPrior $marker ([pscustomobject]$bad) $app $true}catch{$reject=$true};$checks[$pair[0]]=$reject
+}
+$checks|ConvertTo-Json -Compress
+''')
+        self.assertTrue(all(checks.values()),checks)
+
+    def test_unlimited_overlay_checks_precede_private_access_and_scope_is_explicit(self):
+        text=SCRIPT.read_text();private=text.index('$binding=Read-Lr03Json')
+        for code in ('UNLIMITED_RECEIVE_AUTHORIZATION_HASH','UNLIMITED_RECEIVE_APPROVAL_REQUIRED','UNLIMITED_RECEIVE_AUTHORIZATION_REQUIRED'):
+            self.assertLess(text.index(code),private)
+        self.assertIn('$receipt.originalContinuityUnknown=$true;$receipt.originalNetworkCapFullyProven=$false',text)
+        self.assertIn("'local87-unlimited-receive-authorization.json'",text)
+        self.assertIn('$receipt.limits.receivedBytes=$null',text)
+        self.assertNotIn('NetworkEpoch',text)
+        self.assertEqual(text.count('Measure-Lr03ReceiveReceipt $receipt'),3)
+        self.assertGreater(text.index('foreach ($stream in $locks.Values) { $stream.Dispose() }'),text.index("'FINAL_RESOURCE_LIMIT'"))
+
 if __name__=='__main__':unittest.main()

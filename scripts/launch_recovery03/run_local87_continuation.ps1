@@ -4,17 +4,18 @@ param(
     [Parameter(Mandatory=$true)][string]$NodeExecutable,
     [Parameter(Mandatory=$true)][string]$PowerShellExecutable,
     [Parameter(Mandatory=$true)][string]$AndroidSdk,
-    [Parameter(Mandatory=$true)][ValidateRange(0,8589934592)][long]$PrechargedReceiveBytes,
+    [Parameter(Mandatory=$true)][ValidateRange(0,9223372036854775807)][long]$PrechargedReceiveBytes,
     [Parameter(Mandatory=$true)][string]$AttemptId,
+    [string]$UnlimitedReceiveAuthorizationSha256='',
     [switch]$FunctionsOnly
 )
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $legacy=Join-Path $PSScriptRoot 'run_local87_once.ps1'
 if ((Get-FileHash -LiteralPath $legacy -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'f250017c2363eaf30aec9af403857fed3fac051adb2ec296ecccb0a09ecc3902') { throw 'FROZEN_LAUNCHER_HELPERS_CHANGED' }
-$continuationId=$AttemptId;$continuationFunctionsOnly=$FunctionsOnly
-. $legacy -Java21Home $Java21Home -Java17Home $Java17Home -NodeExecutable $NodeExecutable -PowerShellExecutable $PowerShellExecutable -AndroidSdk $AndroidSdk -PrechargedReceiveBytes $PrechargedReceiveBytes -AttemptId '' -FunctionsOnly
-$AttemptId=$continuationId;$FunctionsOnly=$continuationFunctionsOnly
+$continuationId=$AttemptId;$continuationFunctionsOnly=$FunctionsOnly;$continuationPrecharge=$PrechargedReceiveBytes
+. $legacy -Java21Home $Java21Home -Java17Home $Java17Home -NodeExecutable $NodeExecutable -PowerShellExecutable $PowerShellExecutable -AndroidSdk $AndroidSdk -PrechargedReceiveBytes 0 -AttemptId '' -FunctionsOnly
+$AttemptId=$continuationId;$FunctionsOnly=$continuationFunctionsOnly;$PrechargedReceiveBytes=$continuationPrecharge
 
 function Get-Lr03ContinuationNumber([string]$Id) {
     Assert-Lr03 ($Id -cmatch '^local87-r(?:[6-9]|[1-9][0-9]+)$') 'CONTINUATION_ATTEMPT_ID'
@@ -24,7 +25,7 @@ function Get-Lr03ContinuationLayout([string]$Root,[string]$Id) {
     $null=Get-Lr03ContinuationNumber $Id
     return @{baseControl=(Join-Path $Root 'control');attemptControl=(Join-Path $Root ('control\'+$Id));wrapper=(Join-Path $Root ('source\scripts\buildAndroidPlayBundle-'+$Id+'.ps1'))}
 }
-function Assert-Lr03ContinuationAuthorization($Auth,[string]$Root,[string]$App,[long]$Charge) {
+function Assert-Lr03ContinuationAuthorization($Auth,[string]$Root,[string]$App,[long]$Charge,[bool]$Unlimited=$false) {
     Assert-Lr03 ($Auth.schemaVersion -eq 1 -and $Auth.batchId -ceq 'local87-continuation' -and $Auth.status -ceq 'OWNER_APPROVED' -and
         $Auth.task -ceq 'RELEASE-004-LAUNCH-RECOVERY-03' -and $Auth.candidateRoot -ceq $Root -and $Auth.sourceSha -ceq $App -and
         $Auth.firstAttemptNumber -eq 6 -and $Auth.attemptPolicy -ceq 'SEQUENTIAL_UNTIL_VERIFIED_AAB' -and $Auth.stopOnSuccess -eq $true) 'CONTINUATION_AUTHORIZATION_SCOPE'
@@ -37,7 +38,7 @@ function Assert-Lr03ContinuationAuthorization($Auth,[string]$Root,[string]$App,[
         $Auth.networkBaselineSha256 -ceq '2567bcc753a786a0e74c14a0275b55ac7eb69f8d0b8174e8aaf03a3ed8b0a438' -and
         $Auth.playUpload -eq $false -and $Auth.deviceInstall -eq $false -and $Auth.productionChange -eq $false -and $Auth.priorAttemptsPreserved -eq $true) 'CONTINUATION_AUTHORIZATION_LIMITS'
     Assert-Lr03 (![string]::IsNullOrWhiteSpace($Auth.userApproval) -and [DateTimeOffset]$Auth.startedUtc -le [DateTimeOffset]::UtcNow) 'CONTINUATION_USER_APPROVAL'
-    Assert-Lr03 ($Charge -ge $Auth.minimumReceivedChargeBytes -and $Charge -lt (8GB-64MB)) 'CONTINUATION_NETWORK_CARRYOVER'
+    Assert-Lr03 ($Charge -ge $Auth.minimumReceivedChargeBytes -and ($Unlimited -or $Charge -lt (8GB-64MB))) 'CONTINUATION_NETWORK_CARRYOVER'
 }
 function Open-Lr03ContinuationPublic([string]$Root,$Row) {
     $relative=[string]$Row.relativePath
@@ -57,7 +58,7 @@ function Open-Lr03ContinuationPublic([string]$Root,$Row) {
         return $stream
     } catch { $stream.Dispose(); throw }
 }
-function Assert-Lr03ContinuationPrior($Marker,$Receipt,[string]$App) {
+function Assert-Lr03ContinuationPrior($Marker,$Receipt,[string]$App,[bool]$Unlimited=$false) {
     Assert-Lr03 ($Marker.sourceSha -ceq $App -and $Marker.maximumAttempts -eq 1 -and $Receipt.sourceSha -ceq $App -and
         $Receipt.wrapperAttempts -eq 1 -and $Receipt.signedAabApprovalConsumed -eq $true -and
         $Receipt.activeProcessesAfterStop -eq 0 -and $Receipt.privateInputsUnchanged -eq $true) 'CONTINUATION_PRIOR_NOT_SAFELY_CLOSED'
@@ -65,8 +66,46 @@ function Assert-Lr03ContinuationPrior($Marker,$Receipt,[string]$App) {
     $timeout=$Receipt.status -ceq 'BLOCKED' -and ($Receipt.failureCode -ceq 'ACTIVITY_TIMEOUT' -or
         ($null -ne $Receipt.PSObject.Properties['jobFailureCode'] -and $Receipt.jobFailureCode -ceq 'PLAY_ISOLATED_CHILD_TIMEOUT'))
     Assert-Lr03 (($failed -or $timeout) -and $Receipt.sampledStoragePeakBytes -lt (10GB-640MB) -and
-        $Receipt.totalReceivedChargeBytes -lt (8GB-64MB) -and $Receipt.finalFreeBytes -ge (8GB+128MB) -and
+        ($Unlimited -or $Receipt.totalReceivedChargeBytes -lt (8GB-64MB)) -and $Receipt.finalFreeBytes -ge (8GB+128MB) -and
         $null -eq $Receipt.PSObject.Properties['finalResourceCheck']) 'CONTINUATION_PRIOR_NOT_SAFELY_CLOSED'
+}
+function Assert-Lr03UnlimitedReceive($Auth,[string]$Root,[string]$App,[string]$ContinuationSha,[long]$Charge) {
+    Assert-Lr03 ($Auth.schemaVersion -eq 1 -and $Auth.status -ceq 'OWNER_APPROVED' -and
+        $Auth.task -ceq 'RELEASE-004-LAUNCH-RECOVERY-03' -and $Auth.candidateRoot -ceq $Root -and $Auth.sourceSha -ceq $App -and
+        $Auth.continuationAuthorizationSha256 -ceq $ContinuationSha -and $Auth.receivePolicy -ceq 'UNLIMITED_OWNER_APPROVED' -and
+        $null -ne $Auth.PSObject.Properties['maximumReceivedBytes'] -and $null -eq $Auth.maximumReceivedBytes -and
+        $Auth.originalNetworkContinuity -ceq 'UNKNOWN_AFTER_WINDOWS_COUNTER_RESET' -and $Auth.lastProvenCumulativeReceivedBytes -eq 1698860581 -and
+        $Auth.lastProvenReceiptSha256 -ceq 'a0c4b15dc6eec15fa5ae740f6ffe57ea23a8dfd355e9c89b79e412a97f989e4c' -and
+        $Auth.attemptPolicy -ceq 'SEQUENTIAL_UNTIL_VERIFIED_AAB' -and $Auth.stopOnSuccess -eq $true -and
+        $Auth.maximumAttemptSeconds -eq 1200 -and $Auth.maximumRootBytes -eq 10GB -and
+        $Auth.minimumFreeBytes -eq (8GB+128MB) -and $Auth.maximumOutputBytes -eq 4MB -and $Auth.priorEvidencePreserved -eq $true -and
+        $Auth.playUpload -eq $false -and $Auth.deviceInstall -eq $false -and $Auth.productionChange -eq $false -and
+        ![string]::IsNullOrWhiteSpace($Auth.userApproval) -and [DateTimeOffset]$Auth.approvedUtc -le [DateTimeOffset]::UtcNow -and
+        $Charge -ge $Auth.lastProvenCumulativeReceivedBytes) 'UNLIMITED_RECEIVE_APPROVAL_REQUIRED'
+}
+function Set-Lr03ReceiveUnknown($Receipt,[string]$Code) {
+    $Receipt.networkCounterContinuity='UNKNOWN';$Receipt.originalContinuityUnknown=$true
+    $Receipt.networkCounterFailure=if($Code -cin @('NETWORK_INTERFACE_CHANGED','NETWORK_COUNTER_RESET')){$Code}else{'NETWORK_TELEMETRY_UNAVAILABLE'}
+}
+function Update-Lr03ReceiveReceipt($Receipt,$State,$Current,[long]$Precharge,[bool]$Unlimited=$false) {
+    try {
+        Assert-Lr03 ($null -ne $Current -and $Current.Count -gt 0) 'PHYSICAL_NETWORK_UNAVAILABLE'
+        if(!$State.ContainsKey('baseline')){$State.baseline=$Current.Clone();$State.previous=$Current.Clone()}
+        $null=Get-Lr03ReceiveDelta $State.previous $Current
+        $received=Get-Lr03ReceiveDelta $State.baseline $Current
+        $State.previous=$Current.Clone()
+        $Receipt.receivedBytesSinceLauncherStart=[Math]::Max([long]$Receipt.receivedBytesSinceLauncherStart,[long]$received)
+        $Receipt.totalReceivedChargeBytes=[Math]::Max([long]$Receipt.totalReceivedChargeBytes,($Precharge+$Receipt.receivedBytesSinceLauncherStart))
+        if($Unlimited){$Receipt.knownReceivedBytesLowerBound=$Receipt.totalReceivedChargeBytes}
+        else {Assert-Lr03 ($Receipt.totalReceivedChargeBytes -lt (8GB-64MB)) 'RECEIVE_LIMIT'}
+    } catch {
+        Set-Lr03ReceiveUnknown $Receipt $_.Exception.Message
+        if(!$Unlimited){throw}
+    }
+}
+function Measure-Lr03ReceiveReceipt($Receipt,$State,[long]$Precharge,[bool]$Unlimited=$false) {
+    try {$current=Get-Lr03ReceiveCounters} catch {Set-Lr03ReceiveUnknown $Receipt $_.Exception.Message;if(!$Unlimited){throw};return}
+    Update-Lr03ReceiveReceipt $Receipt $State $current $Precharge $Unlimited
 }
 if ($FunctionsOnly) { return }
 
@@ -98,7 +137,8 @@ $receipt = [ordered]@{
     sampledStoragePeakBytes=0L; receivedBytesSinceLauncherStart=0L; prechargedReceivedBytes=$PrechargedReceiveBytes; totalReceivedChargeBytes=$PrechargedReceiveBytes
     counterScope='Precharged preparation plus all active physical adapter delta; includes unrelated host traffic.'
 }
-$clock = [Diagnostics.Stopwatch]::StartNew(); $failureCode = $null; $baseline=$null; $drive=$null
+$clock = [Diagnostics.Stopwatch]::StartNew(); $failureCode = $null; $drive=$null
+$unlimitedMode=![string]::IsNullOrWhiteSpace($UnlimitedReceiveAuthorizationSha256);$networkState=@{};$networkPrecharge=$PrechargedReceiveBytes
 
 $launchSeconds=1200
 try {
@@ -123,7 +163,23 @@ try {
     $authPath=Join-Path $control 'local87-continuation-authorization.json'
     $locks['authorization']=Open-Lr03ReadLock $authPath;$authorizationSha=Get-Lr03Hash $locks['authorization'];$authorization=Read-Lr03Json $authPath
     Assert-Lr03 ($authorizationSha -ceq $contract.authorizationSha256) 'CONTINUATION_AUTHORIZATION_HASH'
-    Assert-Lr03ContinuationAuthorization $authorization $root $appSha $PrechargedReceiveBytes
+    if($unlimitedMode){
+        Assert-Lr03 ($UnlimitedReceiveAuthorizationSha256 -cmatch '^[a-f0-9]{64}$') 'UNLIMITED_RECEIVE_AUTHORIZATION_HASH_FORMAT'
+        $unlimitedPath=Join-Path $control 'local87-unlimited-receive-authorization.json'
+        $locks['unlimitedReceiveAuthorization']=Open-Lr03ReadLock $unlimitedPath
+        Assert-Lr03 ((Get-Lr03Hash $locks['unlimitedReceiveAuthorization']) -ceq $UnlimitedReceiveAuthorizationSha256) 'UNLIMITED_RECEIVE_AUTHORIZATION_HASH'
+        $unlimitedAuth=Read-Lr03Json $unlimitedPath
+        Assert-Lr03UnlimitedReceive $unlimitedAuth $root $appSha $authorizationSha $PrechargedReceiveBytes
+        $receipt.unlimitedReceiveAuthorizationSha256=$UnlimitedReceiveAuthorizationSha256
+        $receipt.receivePolicy=$unlimitedAuth.receivePolicy;$receipt.limits.receivedBytes=$null
+        $receipt.originalContinuityUnknown=$true;$receipt.originalNetworkCapFullyProven=$false
+        $receipt.lastProvenCumulativeReceivedBytes=$unlimitedAuth.lastProvenCumulativeReceivedBytes
+        $receipt.networkCounterContinuity='UNKNOWN';$receipt.knownReceivedBytesLowerBound=$PrechargedReceiveBytes
+        $receipt.counterScope='Best-effort observed lower bound including unrelated host traffic; original total is unknown after counter reset. Owner removed the receive cap.'
+    } else {
+        Assert-Lr03 (!(Test-Path -LiteralPath (Join-Path $control 'local87-unlimited-receive-authorization.json'))) 'UNLIMITED_RECEIVE_AUTHORIZATION_REQUIRED'
+    }
+    Assert-Lr03ContinuationAuthorization $authorization $root $appSha $PrechargedReceiveBytes $unlimitedMode
     $receipt.batchId=$authorization.batchId;$receipt.authorizationSha256=$authorizationSha;$receipt.networkBaselineSha256=$authorization.networkBaselineSha256
     $receipt.continuationAttemptNumber=$attemptNumber-5;$receipt.previousAttempts=@()
     Assert-Lr03 ($contract.previousAttempts.Count -eq $attemptNumber-1) 'CONTINUATION_HISTORY_COUNT'
@@ -134,10 +190,16 @@ try {
         $markerKey='priorMarker'+$i;$priorKey='priorReceipt'+$i
         $locks[$markerKey]=Open-Lr03ReadLock $markerPath;$locks[$priorKey]=Open-Lr03ReadLock $priorPath
         $marker=Read-Lr03Json $markerPath;$previous=Read-Lr03Json $priorPath
-        if($i -lt 6){Assert-Lr03PriorAttempt $marker $previous $appSha}else{Assert-Lr03ContinuationPrior $marker $previous $appSha}
+        if($null -ne $previous.PSObject.Properties['originalContinuityUnknown'] -and $previous.originalContinuityUnknown -eq $true){Assert-Lr03 $unlimitedMode 'UNLIMITED_RECEIVE_AUTHORIZATION_REQUIRED'}
+        if($null -ne $previous.PSObject.Properties['unlimitedReceiveAuthorizationSha256']){
+            Assert-Lr03 ($unlimitedMode -and $previous.unlimitedReceiveAuthorizationSha256 -ceq $UnlimitedReceiveAuthorizationSha256 -and
+                $marker.unlimitedReceiveAuthorizationSha256 -ceq $UnlimitedReceiveAuthorizationSha256) 'UNLIMITED_RECEIVE_PRIOR_AUTHORIZATION'
+        }
+        if($i -lt 6){Assert-Lr03PriorAttempt $marker $previous $appSha}else{Assert-Lr03ContinuationPrior $marker $previous $appSha $unlimitedMode}
         if($i -gt 1){Assert-Lr03 ($marker.attemptId -ceq $id -and $previous.attemptId -ceq $id) 'PRIOR_ATTEMPT_IDENTITY'}
         if($i -ge 6){Assert-Lr03 ($marker.authorizationSha256 -ceq $authorizationSha -and $previous.authorizationSha256 -ceq $authorizationSha) 'PRIOR_CONTINUATION_AUTHORIZATION'}
-        Assert-Lr03 ($PrechargedReceiveBytes -ge $previous.totalReceivedChargeBytes) 'PRIOR_NETWORK_CARRYOVER'
+        if(!$unlimitedMode){Assert-Lr03 ($PrechargedReceiveBytes -ge $previous.totalReceivedChargeBytes) 'PRIOR_NETWORK_CARRYOVER'}
+        $networkPrecharge=[Math]::Max($networkPrecharge,[long]$previous.totalReceivedChargeBytes)
         Assert-Lr03 ($previous.sampledStoragePeakBytes -lt (10GB-640MB)) 'PRIOR_STORAGE_LIMIT'
         $receipt.sampledStoragePeakBytes=[Math]::Max([long]$receipt.sampledStoragePeakBytes,[long]$previous.sampledStoragePeakBytes)
         $expected=$contract.previousAttempts[$i-1]
@@ -177,8 +239,9 @@ try {
     $initialBytes=Get-Lr03RootBytes $root
     Assert-Lr03 ($initialBytes -lt (10GB-640MB)) 'ENTRY_STORAGE_LIMIT'
     $receipt.initialRootBytes=$initialBytes; $receipt.initialFreeBytes=$drive.AvailableFreeSpace
-    $baseline=Get-Lr03ReceiveCounters
-    Assert-Lr03 ($PrechargedReceiveBytes -lt (8GB-64MB)) 'PRECHARGED_RECEIVE_LIMIT'
+    $receipt.totalReceivedChargeBytes=$networkPrecharge
+    if($unlimitedMode){$receipt.knownReceivedBytesLowerBound=$networkPrecharge}
+    Measure-Lr03ReceiveReceipt $receipt $networkState $networkPrecharge $unlimitedMode
     $savedTemp=[Environment]::GetEnvironmentVariable('TEMP','Process')
     $savedTmp=[Environment]::GetEnvironmentVariable('TMP','Process')
     try {
@@ -223,6 +286,7 @@ try {
     $receipt.limits.seconds=$launchSeconds
     $marker=@{sourceSha=$appSha;attemptId=$AttemptId;wrapperSha256=$contract.wrapperSha256;jobSha256=$jobSha;startedUtc=[DateTime]::UtcNow.ToString('o');maximumAttempts=1}
     $marker.authorizationSha256=$authorizationSha;$marker.batchId=$authorization.batchId
+    if($unlimitedMode){$marker.unlimitedReceiveAuthorizationSha256=$UnlimitedReceiveAuthorizationSha256;$marker.receivePolicy='UNLIMITED_OWNER_APPROVED';$marker.originalContinuityUnknown=$true}
     Write-Lr03New (Join-Path $attemptControl 'signed-build-attempt.json') ($utf8.GetBytes(($marker | ConvertTo-Json)))
     $receipt.wrapperAttempts=1; $receipt.signedAabApprovalConsumed=$true
     $cts=[Threading.CancellationTokenSource]::new()
@@ -232,10 +296,7 @@ try {
     while (!$task.IsCompleted) {
         Assert-Lr03 ($clock.Elapsed.TotalSeconds -lt 1200) 'ACTIVITY_TIMEOUT'
         Assert-Lr03 ($drive.AvailableFreeSpace -ge (8GB+128MB)) 'RUNTIME_FREE_SPACE'
-        $rx=Get-Lr03ReceiveDelta $baseline (Get-Lr03ReceiveCounters)
-        $receipt.receivedBytesSinceLauncherStart=$rx
-        $receipt.totalReceivedChargeBytes=$PrechargedReceiveBytes+$rx
-        Assert-Lr03 ($receipt.totalReceivedChargeBytes -lt (8GB-64MB)) 'RECEIVE_LIMIT'
+        Measure-Lr03ReceiveReceipt $receipt $networkState $networkPrecharge $unlimitedMode
         if ($clock.Elapsed.TotalSeconds-$lastStorage -ge 5) {
             $bytes=Get-Lr03RootBytes $root; $lastStorage=$clock.Elapsed.TotalSeconds
             $receipt.sampledStoragePeakBytes=[Math]::Max([long]$receipt.sampledStoragePeakBytes,$bytes)
@@ -280,15 +341,14 @@ try {
     $unchanged=$true
     foreach ($key in $before.Keys) { try { if ((Get-Lr03Hash $locks[$key]) -cne $before[$key]) { $unchanged=$false } } catch { $unchanged=$false } }
     if ($before.Count -eq 3) { $receipt.privateInputsUnchanged=$unchanged; if (!$unchanged) { $receipt.status='BLOCKED';$failureCode='PRIVATE_INPUT_CHANGED' } }
-    foreach ($stream in $locks.Values) { $stream.Dispose() }
-    if ($null -ne $cts) { $cts.Dispose() }
     try {
         $bytes=Get-Lr03RootBytes $root; $receipt.sampledStoragePeakBytes=[Math]::Max([long]$receipt.sampledStoragePeakBytes,$bytes)
         $receipt.finalFreeBytes=$drive.AvailableFreeSpace
-        if ($null -ne $baseline) { $receipt.receivedBytesSinceLauncherStart=Get-Lr03ReceiveDelta $baseline (Get-Lr03ReceiveCounters) }
-        $receipt.totalReceivedChargeBytes=$PrechargedReceiveBytes+$receipt.receivedBytesSinceLauncherStart
-        Assert-Lr03 ($bytes -lt (10GB-640MB) -and $drive.AvailableFreeSpace -ge (8GB+128MB) -and $receipt.totalReceivedChargeBytes -lt (8GB-64MB)) 'FINAL_RESOURCE_LIMIT'
+        Measure-Lr03ReceiveReceipt $receipt $networkState $networkPrecharge $unlimitedMode
+        Assert-Lr03 ($bytes -lt (10GB-640MB) -and $drive.AvailableFreeSpace -ge (8GB+128MB) -and ($unlimitedMode -or $receipt.totalReceivedChargeBytes -lt (8GB-64MB))) 'FINAL_RESOURCE_LIMIT'
     } catch { $receipt.finalResourceCheck='FAILED_OR_UNAVAILABLE'; if ($receipt.wrapperAttempts -gt 0) { $receipt.status='BLOCKED';$failureCode='FINAL_RESOURCE_CHECK' } }
+    foreach ($stream in $locks.Values) { $stream.Dispose() }
+    if ($null -ne $cts) { $cts.Dispose() }
     $receipt.failureCode=$failureCode; $receipt.elapsedSeconds=[Math]::Round($clock.Elapsed.TotalSeconds,3)
     $receipt.completedUtc=[DateTime]::UtcNow.ToString('o'); $receipt.absoluteStoragePeakProven=$false
     try { Write-Lr03New (Join-Path $attemptControl 'local87-launch-receipt.json') ($utf8.GetBytes(($receipt | ConvertTo-Json -Depth 8))) }
