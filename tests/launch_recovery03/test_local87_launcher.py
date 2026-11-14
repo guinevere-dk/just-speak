@@ -137,13 +137,35 @@ $checks|ConvertTo-Json -Compress
         text=SCRIPT.read_text(encoding='utf-8')
         private=text.index("$binding=Read-Lr03Json")
         for guard in ('BATCH_AUTHORIZATION_HASH','BATCH_OUT_OF_SEQUENCE','PRIOR_NETWORK_CARRYOVER',
-                      'PRIOR_STORAGE_LIMIT','PRIOR_BATCH_IDENTITY','CONTRACT_AUTHORIZATION_HASH','INIT_PIN_REQUIRED','INIT_HASH'):
+                      'PRIOR_STORAGE_LIMIT','PRIOR_BATCH_IDENTITY','CONTRACT_AUTHORIZATION_HASH','INIT_PIN_REQUIRED','INIT_HASH',
+                      'TRANSFORM_INIT_PIN_REQUIRED','TRANSFORM_INIT_HASH'):
             self.assertLess(text.index(guard),private)
         self.assertIn("$locks['init']=Open-Lr03ReadLock (Join-Path $attemptControl 'local87-release-repository.init.gradle')",text)
         self.assertIn('$PrechargedReceiveBytes -ge $priorReceipt.totalReceivedChargeBytes',text)
         self.assertIn('$priorReceipt.sampledStoragePeakBytes)',text)
         self.assertIn('$marker.authorizationSha256=$authorizationSha',text)
         self.assertIn("$null=Get-Lr03BatchSeconds $batch ([DateTimeOffset]::UtcNow)",text)
+        self.assertLess(text.index("$locks['transformInit']=Open-Lr03TransformInit $root $contract"),private)
+
+    def test_transform_init_pinned_bytes_are_locked_and_tampering_rejected(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-transform-test-') as folder:
+            path=Path(folder)/'control/local87-transform/local87-transform-repository.init.gradle'
+            path.parent.mkdir(parents=True);path.write_bytes(b'public init')
+            checks=self.run_helpers(r'''
+$root=$env:LR03_TEST_DIRECTORY
+$path=Join-Path $root 'control\local87-transform\local87-transform-repository.init.gradle'
+$hash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+$contract=[pscustomobject]@{transformInitSha256=$hash}
+$stream=Open-Lr03TransformInit $root $contract
+$checks=[ordered]@{accept=($stream.CanRead -and !$stream.CanWrite)}
+$reject=$false;try{[IO.File]::WriteAllText($path,'changed')}catch{$reject=$true};$checks.locked=$reject
+$stream.Dispose()
+[IO.File]::WriteAllText($path,'changed')
+$reject=$false;try{$bad=Open-Lr03TransformInit $root $contract;$bad.Dispose()}catch{$reject=$_.Exception.Message -ceq 'TRANSFORM_INIT_HASH'};$checks.tamper=$reject
+$reject=$false;try{$bad=Open-Lr03TransformInit $root ([pscustomobject]@{});$bad.Dispose()}catch{$reject=$_.Exception.Message -ceq 'TRANSFORM_INIT_PIN_REQUIRED'};$checks.missing=$reject
+$checks|ConvertTo-Json -Compress
+''',{'LR03_TEST_DIRECTORY':folder})
+        self.assertTrue(all(checks.values()),checks)
 
     def test_retry_requires_previous_failed_stopped_unchanged_attempt(self):
         checks=self.run_helpers(r'''

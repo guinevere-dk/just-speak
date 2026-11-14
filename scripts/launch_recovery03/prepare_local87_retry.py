@@ -9,6 +9,7 @@ ATTEMPTS=('local87-r3','local87-r4','local87-r5')
 AUTH_SHA='a06811ef09520cb3ac8bf487769553f4c7a9af173aa2f6118a34d8842d9bd684'
 ORIGINAL_SHA='ea7dc5fd6c8270721404eb21f1e75a3b4a08f614fd2b74b7499ef83849d5954f'
 MANIFEST_SHA='0c4c6bd12f005b03b5d367f0546e9bf27e25dfbab868f1cdebc17858a6e58236'
+TRANSFORM_INIT='C:/b/r03-w87-f8200aa/control/local87-transform/local87-transform-repository.init.gradle'
 
 def require(ok,code):
     if not ok:raise ValueError(code)
@@ -33,6 +34,11 @@ def wrapper_retry(original,attempt):
            (b'/control/local87-r2/local87-release-repository.init.gradle',('/control/'+attempt+'/local87-release-repository.init.gradle').encode()))
     for before,after in pairs:
         require(result.count(before)==1,'RETRY_WRAPPER_ANCHOR')
+        result=result.replace(before,after)
+    if attempt in ('local87-r4','local87-r5'):
+        before=b"    $gradleArguments += @('-I','C:/b/r03-w87-f8200aa/control/"+attempt.encode()+b"/local87-release-repository.init.gradle'"
+        after=b"    $gradleArguments += @('-I','"+TRANSFORM_INIT.encode()+b"','-I','C:/b/r03-w87-f8200aa/control/"+attempt.encode()+b"/local87-release-repository.init.gradle'"
+        require(result.count(before)==1,'TRANSFORM_WRAPPER_ANCHOR')
         result=result.replace(before,after)
     return result
 
@@ -95,6 +101,10 @@ def prepare(attempt,repo_root,now=None):
     template=Path(__file__).with_name('local87-release-repository.init.gradle').read_text()
     require(template.count('__MANIFEST_SHA256__')==1 and 'project.repositories.maven {' in template,'FIXED_INIT_TEMPLATE')
     rendered=template.replace('__MANIFEST_SHA256__',MANIFEST_SHA).encode()
+    transform=None
+    if attempt in ('local87-r4','local87-r5'):
+        from scripts.launch_recovery03.local87_transform_repository import verify_ready
+        transform=verify_ready(root)
     reports=public_reports(root)
     target.mkdir();archive=target/'prior-public-reports';archive.mkdir()
     preserved=[]
@@ -107,12 +117,18 @@ def prepare(attempt,repo_root,now=None):
               'strictPolicySha256':r2.AFTER,'initSha256':digest(rendered),'publicRepositoryManifestSha256':MANIFEST_SHA,
               'sourceManifestSha256':digest(source_manifest),'priorReceiptSha256':digest(receipt_raw),
               'priorMarkerSha256':digest(marker_raw),'batchId':auth['batchId'],'batchDeadlineUtc':auth['deadlineUtc']}
+    if transform is not None:
+        contract.update(transformInitSha256=transform['initSha256'],
+                        transformManifestSha256=transform['manifestSha256'])
     create(target/'launch-contract.json',(json.dumps(contract,indent=2)+'\n').encode())
     result={'status':'APPROVED_ATTEMPT_PREPARED','attemptId':attempt,'authorizationSha256':digest(authorization),
             'sourceSha':r2.APP,'wrapperSha256':digest(wrapper),'initSha256':digest(rendered),
             'policySha256':r2.AFTER,'reusedPublicRepository':'control/local87-r2/public-maven',
             'publicRepositoryManifestSha256':MANIFEST_SHA,'newAarCopies':0,'publicReportsArchived':preserved,
             'previousAttemptPreserved':previous,'GradleCalls':0,'privateInputsRead':0,'originalInputsChanged':0}
+    if transform is not None:
+        result.update(transformInitSha256=transform['initSha256'],
+                      transformManifestSha256=transform['manifestSha256'])
     create(target/'preparation.json',(json.dumps(result,indent=2)+'\n').encode())
     return result
 

@@ -132,6 +132,15 @@ function Get-Lr03PriorIds([string]$Id) {
     for($index=3;$index -lt [int]$Id.Substring(9);$index++){$ids.Add('local87-r'+$index)}
     return ,$ids.ToArray()
 }
+function Open-Lr03TransformInit([string]$Root,$Contract) {
+    Assert-Lr03 ($null -ne $Contract.PSObject.Properties['transformInitSha256']) 'TRANSFORM_INIT_PIN_REQUIRED'
+    Assert-Lr03 ($Contract.transformInitSha256 -cmatch '^[a-f0-9]{64}$') 'TRANSFORM_INIT_PIN_REQUIRED'
+    $stream=Open-Lr03ReadLock (Join-Path $Root 'control\local87-transform\local87-transform-repository.init.gradle')
+    try {
+        Assert-Lr03 ((Get-Lr03Hash $stream) -ceq $Contract.transformInitSha256) 'TRANSFORM_INIT_HASH'
+        return $stream
+    } catch { $stream.Dispose(); throw }
+}
 
 if ($FunctionsOnly) { return }
 $root = 'C:\b\r03-w87-f8200aa'
@@ -236,6 +245,9 @@ try {
         Assert-Lr03 ($contract.initSha256 -cmatch '^[a-f0-9]{64}$') 'INIT_PIN_REQUIRED'
         $locks['init']=Open-Lr03ReadLock (Join-Path $attemptControl 'local87-release-repository.init.gradle')
         Assert-Lr03 ((Get-Lr03Hash $locks['init']) -ceq $contract.initSha256) 'INIT_HASH'
+        if ($AttemptId -in @('local87-r4','local87-r5')) {
+            $locks['transformInit']=Open-Lr03TransformInit $root $contract
+        }
     }
     $locks['wrapper']=Open-Lr03ReadLock $wrapper
     Assert-Lr03 ((Get-Lr03Hash $locks['wrapper']) -ceq $contract.wrapperSha256) 'WRAPPER_HASH'

@@ -20,6 +20,18 @@ class RetryPreparationTests(unittest.TestCase):
             self.assertIn(m.r2.APP.encode(),result)
         with self.assertRaisesRegex(ValueError,'ATTEMPT_NOT_APPROVED'):m.wrapper_retry(self.original(),'local87-r6')
 
+    def test_transform_init_is_added_only_to_r4_r5_without_changing_other_flags(self):
+        r3=m.wrapper_retry(self.original(),'local87-r3')
+        self.assertNotIn(m.TRANSFORM_INIT.encode(),r3)
+        for attempt in ('local87-r4','local87-r5'):
+            actual=m.wrapper_retry(self.original(),attempt)
+            insertion=b"'-I','"+m.TRANSFORM_INIT.encode()+b"',"
+            self.assertEqual(actual.count(insertion),1)
+            self.assertEqual(actual.count(b"'-I'"),2)
+            without=actual.replace(insertion,b'',1)
+            expected=r3.replace(b'signed-local87-r3',('signed-'+attempt).encode()).replace(b'/control/local87-r3/',('/control/'+attempt+'/').encode())
+            self.assertEqual(without,expected)
+
     def test_authorization_exact_hash_and_deadline(self):
         raw=(ROOT/'coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-R3-R5-AUTHORIZATION.json').read_bytes()
         now=datetime.datetime(2026,11,14,12,10,tzinfo=datetime.timezone.utc)
