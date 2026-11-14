@@ -268,4 +268,35 @@ class VolumeTests(unittest.TestCase):
             with self.assertRaisesRegex(e.ExecutionError,'TASK_ENTRY_FREE_SPACE'):e.select_task_volume()
 
 
+class CaseSensitivityTests(unittest.TestCase):
+    def test_linux_ndk_header_case_pairs_require_proved_sensitive_volume(self):
+        names=['ndk/sysroot/linux/xt_RATEEST.h','ndk/sysroot/linux/xt_rateest.h']
+        with self.assertRaisesRegex(e.ExecutionError,'ARCHIVE_DUPLICATE'):e.validate_archive_names(names)
+        e.validate_archive_names(names,case_sensitive=True)
+    def test_exact_duplicate_never_allowed(self):
+        for proof in (False,True):
+            with self.assertRaisesRegex(e.ExecutionError,'ARCHIVE_EXACT_DUPLICATE'):
+                e.validate_archive_names(['header.h','header.h'],case_sensitive=proof)
+    def test_case_insensitive_actual_create_fails_closed(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-case-test-') as tmp:
+            with patch.object(e.Path,'open',side_effect=[MagicMock(),FileExistsError()]):
+                with self.assertRaisesRegex(e.ExecutionError,'CASE_INSENSITIVE_FILESYSTEM'):
+                    e.prove_case_sensitive(Path(tmp)/'new-proof')
+    def test_proof_must_match_extraction_device(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-case-test-') as tmp:
+            root=Path(tmp);proof={'status':'CASE_SENSITIVE_FILESYSTEM_PROVED','device':root.stat().st_dev+1,'lowerInode':1,'upperInode':2,'distinctContents':True}
+            with self.assertRaisesRegex(e.ExecutionError,'ARCHIVE_CASE_PROOF_REQUIRED'):
+                e.extract_zip('not-opened',root/'new',case_proof=proof)
+    def test_setup_failure_preserves_sanitized_summary(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-setup-failure-test-') as tmp:
+            def fail(argv,**kwargs):
+                kwargs['stderr'].write(b'ERROR: public tool unavailable\nE: password=SYNTHETIC_SECRET\n');kwargs['stderr'].flush()
+                return SimpleNamespace(poll=lambda:1,returncode=1)
+            with patch.object(e.subprocess,'Popen',side_effect=fail):
+                with self.assertRaises(e.ExecutionError) as caught:
+                    e.run_setup(['synthetic'],SimpleNamespace(sample=lambda:None),Path(tmp),'synthetic')
+            summary=caught.exception.evidence
+            self.assertIn('public tool unavailable',json.dumps(summary));self.assertNotIn('SYNTHETIC_SECRET',json.dumps(summary))
+
+
 if __name__=='__main__':unittest.main()

@@ -24,7 +24,7 @@ GIB = 1024**3
 LIMITS = dict(taskSeconds=7200, invocationSeconds=1200, receivedBytes=8*GIB,
               storedBytes=10*GIB, entryFreeBytes=12*GIB,
               runtimeFreeBytes=8*GIB+128*1024**2, gradleInvocations=2)
-STOP_RESERVES = dict(taskSeconds=600,invocationSeconds=10,receivedBytes=64*1024**2,storedBytes=640*1024**2)
+STOP_RESERVES = dict(taskSeconds=300,invocationSeconds=10,receivedBytes=64*1024**2,storedBytes=640*1024**2)
 PRIVATE_V4 = ('0.0.0.0/8','10.0.0.0/8','100.64.0.0/10','127.0.0.0/8',
               '169.254.0.0/16','172.16.0.0/12','192.0.0.0/24',
               '192.168.0.0/16','198.18.0.0/15','224.0.0.0/4','240.0.0.0/4')

@@ -141,7 +141,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(set(self.y['on']),{'workflow_dispatch'})
         self.assertEqual(set(self.y['jobs']),{'prepare','execute'})
         self.assertEqual(self.y['permissions'],{})
-        self.assertTrue(all(j['runs-on']=='ubuntu-24.04' for j in self.y['jobs'].values()))
+        self.assertEqual(self.y['jobs']['prepare']['runs-on'],'ubuntu-24.04')
+        self.assertEqual(self.y['jobs']['execute']['runs-on'],'ubuntu-22.04')
 
     def test_fixed_source_controls_checkout_preparation_only(self):
         checkouts=[s for s in self.y['jobs']['prepare']['steps'] if s.get('uses','').startswith('actions/checkout@')]

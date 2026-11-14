@@ -24,7 +24,7 @@ TASK = 'RELEASE-004-LAUNCH-RECOVERY-03'
 AUTHORIZATION = 'RECOVERY-03-UNSIGNED-TWO-CALLS'
 WORKFLOW_PATH = '.github/workflows/release004-launch-recovery-03.yml'
 STARTED_UTC = '2026-11-14T05:45:00Z'
-EXPECTED_RUN_NUMBER = 2
+EXPECTED_RUN_NUMBER = 3
 CHECKOUT = '11bd71901bbe5b1630ceea73d27597364c9af683'
 UPLOAD = 'ea165f8d65b6e75b540449e92b4886f43607fa02'
 DOWNLOAD = 'd3f86a106a0bac45b974a628896c90dbdf5c8093'
@@ -439,7 +439,7 @@ jobs:
       github.event.inputs.expected_commit == github.sha &&
       github.event.inputs.expected_manifest_sha == '{pin}' &&
       github.event.inputs.authorization == '{AUTHORIZATION}'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 65
     permissions: {{}}
     steps:

@@ -53,7 +53,9 @@ class UnsignedRead {public static void main(String[] args)throws Exception{
  System.out.print("{\"aabSha256\":\""+HexFormat.of().formatHex(d.digest())+"\",\"allEntriesRead\":true,\"signedEntryCount\":"+signed+",\"entryCount\":"+count+",\"verifier\":\"java.util.jar.JarFile\"}");}}
 '''
 
-class ExecutionError(RuntimeError):pass
+class ExecutionError(RuntimeError):
+    def __init__(self,code,evidence=None):
+        super().__init__(code);self.evidence=evidence
 def require(ok,code):
     if not ok:raise ExecutionError(code)
 def sha(raw):return hashlib.sha256(raw).hexdigest()
@@ -161,8 +163,36 @@ def official_fetch(monitor):
                 code=error.code;error.close();raise ExecutionError('OFFICIAL_HTTP_'+str(code)) from None
     return fetch
 
-def extract_zip(archive,destination,*,strip_top=False,maximum=3*GIB):
+def prove_case_sensitive(directory):
+    """Preserve an actual two-file/inode proof on the new tool filesystem."""
+    root=Path(directory);require(not root.exists(),'CASE_PROBE_ALREADY_EXISTS');root.mkdir()
+    lower=root/'case-a';upper=root/'case-A'
+    try:
+        with lower.open('xb') as f:f.write(b'LOWER_CASE_PROOF')
+        with upper.open('xb') as f:f.write(b'UPPER_CASE_PROOF')
+    except FileExistsError:raise ExecutionError('CASE_INSENSITIVE_FILESYSTEM') from None
+    a=plain(lower);b=plain(upper)
+    require(a.st_dev==b.st_dev and a.st_ino!=b.st_ino and lower.read_bytes()==b'LOWER_CASE_PROOF'
+            and upper.read_bytes()==b'UPPER_CASE_PROOF','CASE_INSENSITIVE_FILESYSTEM')
+    return {'status':'CASE_SENSITIVE_FILESYSTEM_PROVED','device':a.st_dev,
+            'lowerInode':a.st_ino,'upperInode':b.st_ino,'distinctContents':True}
+
+def validate_archive_names(names,*,case_sensitive=False):
+    require(len(set(names))==len(names),'ARCHIVE_EXACT_DUPLICATE')
+    require(case_sensitive or len({n.casefold() for n in names})==len(names),'ARCHIVE_DUPLICATE')
+
+def extract_zip(archive,destination,*,strip_top=False,maximum=3*GIB,case_proof=None):
     dest=Path(destination);require(not dest.exists(),'EXTRACTION_DESTINATION_EXISTS')
+    case_sensitive=False
+    if case_proof is not None:
+        parent=dest.parent
+        while not parent.exists():parent=parent.parent
+        require(isinstance(case_proof,dict) and case_proof.get('status')=='CASE_SENSITIVE_FILESYSTEM_PROVED'
+                and type(case_proof.get('device')) is int and case_proof['device']==parent.stat().st_dev
+                and type(case_proof.get('lowerInode')) is int and type(case_proof.get('upperInode')) is int
+                and case_proof['lowerInode']!=case_proof['upperInode'] and case_proof.get('distinctContents') is True,
+                'ARCHIVE_CASE_PROOF_REQUIRED')
+        case_sensitive=True
     with zipfile.ZipFile(archive) as z:
         infos=z.infolist();require(infos and len(infos)<=100000,'ARCHIVE_ENTRY_LIMIT')
         require(sum(x.file_size for x in infos)<=maximum,'ARCHIVE_EXPANSION_LIMIT')
@@ -172,7 +202,7 @@ def extract_zip(archive,destination,*,strip_top=False,maximum=3*GIB):
             require(not p.is_absolute() and '..' not in p.parts and '\\' not in x.filename and ':' not in x.filename and str(p)==x.filename.rstrip('/')
                     and not x.flag_bits&1 and stat.S_IFMT(mode) in (0,stat.S_IFREG,stat.S_IFDIR,stat.S_IFLNK),'ARCHIVE_UNSAFE_ENTRY')
             tops.add(p.parts[0]);names.append(p)
-        require(len({str(p).casefold() for p in names})==len(names),'ARCHIVE_DUPLICATE')
+        validate_archive_names([str(p) for p in names],case_sensitive=case_sensitive)
         require(not strip_top or len(tops)==1,'ARCHIVE_TOP_DIRECTORY')
         dest.mkdir(parents=True)
         links=[]
@@ -204,7 +234,10 @@ def run_setup(argv,monitor,logroot,name,timeout=600):
             require(time.monotonic()-start<timeout,'SETUP_TIMEOUT')
             require(os.fstat(out.fileno()).st_size+os.fstat(err.fileno()).st_size<8*1024**2,'SETUP_OUTPUT_LIMIT')
             monitor.sample()
-            require(p.returncode==0,'SETUP_'+name.upper().replace('-','_')+'_FAILED')
+            if p.returncode!=0:
+                out.flush();err.flush()
+                summary=safe_summary(read_plain(logroot/(name+'.stdout'),8*1024**2)+read_plain(logroot/(name+'.stderr'),8*1024**2))
+                raise ExecutionError('SETUP_'+name.upper().replace('-','_')+'_FAILED',summary)
         finally:
             if p is not None and p.poll() is None:
                 os.killpg(p.pid,9);p.wait(timeout=15)
@@ -310,7 +343,7 @@ def command_map():
 def safe_summary(raw):
     """Expose only diagnostic categories plus sanitized, bounded error lines."""
     text=raw.decode('utf-8','replace');lines=[]
-    markers=('FAILURE:','What went wrong','Could not','Could not resolve','Execution failed','error:','CMake Error','Caused by:', 'A problem occurred')
+    markers=('FAILURE:','What went wrong','Could not','Could not resolve','Execution failed','error:','E:','CMake Error','Caused by:', 'A problem occurred')
     for line in text.splitlines():
         if not any(m.lower() in line.lower() for m in markers):continue
         line=re.sub(r'https?://[^\s<>\x22]+','[PUBLIC_URL]',line)
@@ -466,15 +499,16 @@ def execute(args):
         for p,raw in patch['files'].items():(source/p).write_bytes(raw)
         source_baseline=snapshot(source)
         source_proof={'sourceSha':unsigned.APP_SHA,'frozenRunnerSha':unsigned.RUNNER_SHA,'copyPatch':patch['proof'],'inputFiles':len(source_baseline),'checks':[]}
-        receipt['step']='public-tools-prepare';downloads=[];download_root=tools/'archives';download_root.mkdir()
+        receipt['step']='public-tools-prepare';downloads=[];receipt['downloads']=downloads;download_root=tools/'archives';download_root.mkdir()
+        case_proof=prove_case_sensitive(tools/'case-sensitivity-proof');receipt['toolFilesystemCaseProof']=case_proof
         gp=download_root/'gradle.zip';downloads.append(download(GRADLE_URL,gp,monitor=monitor,maximum=GRADLE_BYTES,expected_size=GRADLE_BYTES,checksum=GRADLE_SHA))
-        extract_zip(gp,tools/'gradle')
+        extract_zip(gp,tools/'gradle',case_proof=case_proof)
         sdk=tools/'sdk';sdk.mkdir()
         for i,(rel,url,size,pin,revision) in enumerate(SDK):
             path=download_root/('sdk-'+str(i)+'.zip');downloads.append(download(url,path,monitor=monitor,maximum=size,expected_size=size,checksum=pin,algorithm='sha1'))
             # Official central-directory evidence: CMake is already rooted at
             # bin/doc/share/source.properties; the other three have one prefix.
-            extract_zip(path,sdk/rel,strip_top=rel!='cmake/3.22.1')
+            extract_zip(path,sdk/rel,strip_top=rel!='cmake/3.22.1',case_proof=case_proof)
             props=read_plain(sdk/rel/'source.properties',64*1024).decode('utf-8')
             require(re.search(r'^Pkg\.Revision\s*=\s*'+re.escape(revision)+r'\s*$',props,re.M),'SDK_REVISION')
             monitor.sample()
@@ -565,6 +599,7 @@ def execute(args):
     except BaseException as e:
         receipt['failure']=str(e) if isinstance(e,(ExecutionError,isolation.IsolationError,verification.VerificationError,unsigned.UnsignedCopyError)) else 'UNEXPECTED_CONTROLLER_FAILURE_'+type(e).__name__
         if isinstance(e,verification.VerificationError):dependency['failureEvidence']=e.evidence
+        if isinstance(e,ExecutionError) and e.evidence is not None:receipt['failureSummary']=e.evidence
     finally:
         if ctl is not None:
             try:receipt['finalStop']=ctl.stop()
