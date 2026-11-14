@@ -27,7 +27,7 @@ gradle.beforeProject { project ->
     project.repositories.exclusiveContent {
         forRepository {
             project.repositories.maven {
-                name = 'Local87ContinuationPublic'
+                name = 'Local87ContinuationPublic-' + folder.name
                 url = repo.toURI()
                 metadataSources { gradleMetadata(); mavenPom() }
             }

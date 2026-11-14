@@ -26,7 +26,9 @@ class ExclusiveSpec {
 class RepositoryHandler {
     List exclusive=[]; List created=[]
     MavenRepository maven(Closure action) {
-        def repo=new MavenRepository();action.delegate=repo;action.resolveStrategy=Closure.DELEGATE_FIRST;action.call();created << repo;repo
+        def repo=new MavenRepository();action.delegate=repo;action.resolveStrategy=Closure.DELEGATE_FIRST;action.call()
+        assert !created.any { it.name==repo.name } : 'DUPLICATE_REPOSITORY_NAME'
+        created << repo;repo
     }
     void exclusiveContent(Closure action) {
         def spec=new ExclusiveSpec();action.delegate=spec;action.resolveStrategy=Closure.DELEGATE_FIRST;action.call();exclusive << spec
@@ -89,7 +91,7 @@ runCase('explicit_project_receiver_exact_selected_versions',[:]) { failure,proje
     assert handler.created[0].metadata.names==['gradleMetadata','mavenPom']
     def expected=[['example.one','first','1.0'],['example.two','second','2.0']]
     assert handler.exclusive[0].filterSpec.versions==expected
-    assert handler.created[0].name=='Local87ContinuationPublic'
+    assert handler.created[0].name=='Local87ContinuationPublic-local87-public-r6'
     def child=new Expando(rootProject:project,projectDir:new File(project.projectDir,'app'),
         repositories:new RepositoryHandler(),buildscript:new Expando(repositories:new RepositoryHandler()))
     gradle.callback.call(child)
@@ -113,6 +115,28 @@ runCase('unqualified_maven_reproduces_delegate_error',[original:true]) { failure
 } }
 runCase('included_build_untouched',[included:true,offline:false,tasks:['unrelated']]) { failure,project,gradle ->
     assert failure==null && project.repositories.created.empty && project.buildscript.repositories.created.empty
+}
+runCase('two_cumulative_packages_have_distinct_names_and_routes',[:]) { failure,project,gradle ->
+    assert failure==null
+    def root=project.projectDir.parentFile.parentFile
+    def control=new File(root,'control/local87-public-r8');assert control.mkdirs()
+    def repo=new File(control,'public-maven');assert repo.mkdirs()
+    def artifact=new File(repo,'third-3.0.jar');artifact.text='second package public fixture'
+    def manifest=new File(control,'public-repository-manifest.json')
+    manifest.text=JsonOutput.toJson([files:[[relativePath:artifact.name,bytes:artifact.length(),sha256:digest(artifact.bytes)]]])
+    def script=template.replace('__PUBLIC_MANIFEST_SHA256__',digest(manifest.bytes)).replace('__POLICY_SHA256__',digest(policyBytes))
+        .replace('__PUBLIC_PACKAGE__','control/local87-public-r8').replace('__EXACT_FILTER__',"includeVersion('example.three', 'third', '3.0')")
+    def second=new GradleDouble(startParameter:gradle.startParameter)
+    new GroovyShell(loader,new Binding([gradle:second]),config).evaluate(script,'second-package-init.gradle')
+    second.callback.call(project)
+    def handler=project.repositories
+    assert handler.created*.name==['Local87ContinuationPublic-local87-public-r6','Local87ContinuationPublic-local87-public-r8']
+    assert handler.created*.url.toSet().size()==2
+    assert handler.created[1].url==repo.toURI()
+    assert handler.exclusive[1].filterSpec.versions==[['example.three','third','3.0']]
+    assert handler.exclusive[0].filterSpec.versions.intersect(handler.exclusive[1].filterSpec.versions).empty
+    assert handler.exclusive.collect { it.repository }==handler.created
+    assert project.buildscript.repositories.created.empty
 }
 def result=[status:'PASS',cases:results.size(),results:results,GradleInvocations:0,buildTasks:0,
     engine:'GroovyShell 4.0.29 with inert Gradle DSL doubles',actualGradleCompatibilityProven:false]
