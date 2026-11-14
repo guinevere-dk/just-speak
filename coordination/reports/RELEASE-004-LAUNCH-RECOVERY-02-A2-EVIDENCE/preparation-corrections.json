@@ -1,0 +1,6 @@
+{
+  "initialSealAttempt": "Missing new source/android/gradle parent caused FileNotFoundError before manifest/plan/Gradle.",
+  "correction": "Create missing new parent; existing two newly-created files must exactly match before reuse. No overwrite/deletion.",
+  "priorSourcesModified": false,
+  "GradleRetries": 0
+}

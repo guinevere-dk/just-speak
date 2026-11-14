@@ -1,0 +1,16 @@
+{
+  "status": "PARTIAL_POM_FIXED_NEXT_MISSING_INPUTS",
+  "implementationSha": "39dad9fe0c80c093c55889a7fc76984251c12229",
+  "remoteInstructionSha": "7fcfe6005d6571d35efb542df5e26cdb2d98afba",
+  "rawReceiptSha256": "d0d69e4f145429814e019cdd720bc137f5bceacf61327ce55215df774b7b7bf2",
+  "rawMarkerSha256": "a98f6987487cfc7c0ced09954e8d01473c6a3fa6c42ad6587e61b33a69b9c520",
+  "GradleCalls": 1,
+  "GradleRetries": 0,
+  "graphCaptured": false,
+  "inspector": "NOT_RUN_NO_GRAPH",
+  "testsPassed": 435,
+  "testsFailed": 0,
+  "testsSkipped": 0,
+  "AAB_READY": false,
+  "PRODUCTION_NO_GO": true
+}

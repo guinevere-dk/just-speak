@@ -1,0 +1,86 @@
+{
+  "status": "REVIEW_PARTIAL_POM_FIXED_A2_MISSING_INPUTS",
+  "implementationSha": "39dad9fe0c80c093c55889a7fc76984251c12229",
+  "GradleCallsThisTask": 1,
+  "additionalGraphCalls": 2,
+  "a3": "HOLD",
+  "AAB_READY": false,
+  "privacyPatternCheck": "PASS",
+  "files": [
+    {
+      "name": "accepted-pom-observation.json",
+      "bytes": 336,
+      "sha256": "85ef1fb30d371ec7513c3b75276732f6173a47b30f0383a6759f3242250ef1bd"
+    },
+    {
+      "name": "budget-accounting.json",
+      "bytes": 1323,
+      "sha256": "72cf7c07e31b18e69ec1e3834d7b41eaafaafe23b25312d71f971dc43069f211"
+    },
+    {
+      "name": "execution-command.json",
+      "bytes": 2455,
+      "sha256": "2a8bacbb7564b76375614a327ba1570fff0434fd8acf1d20f7b450c238071649"
+    },
+    {
+      "name": "execution-summary.json",
+      "bytes": 588,
+      "sha256": "337926934c93a3784431f109605ca1776aec56fe825506767317826cc63b428e"
+    },
+    {
+      "name": "final-resource-observation.json",
+      "bytes": 660,
+      "sha256": "912b9232d18291d5fc312bf92869c6052c4c750b334044d7b12bfcc77fbf6385"
+    },
+    {
+      "name": "graph-invocation-sanitized.json",
+      "bytes": 1238,
+      "sha256": "fc52488ddf77a5cfa11752ae868bb56989858a3b5f3e0e88425abd23a550e1c3"
+    },
+    {
+      "name": "graph-launch-receipt-sanitized.json",
+      "bytes": 2869,
+      "sha256": "d198e7cea459f1819366caea72f811fade1c8b4b154e1088e58a64bb8530f106"
+    },
+    {
+      "name": "next-missing-inputs.json",
+      "bytes": 3334,
+      "sha256": "fdd66aa950c06e4c7acd5804ae2dcc726fe3b9f0a412a38cebacdc7443b4436e"
+    },
+    {
+      "name": "policy-amendment.json",
+      "bytes": 611,
+      "sha256": "d374eeeb244e0cfab5ecf5d39c9460a7ddd9b2942e4b6dd101d9483a0ba685e3"
+    },
+    {
+      "name": "preparation-corrections.json",
+      "bytes": 315,
+      "sha256": "deddc0d2e28890ad943cc7f0e317e214abaa1899af4476b35c18be30a737f082"
+    },
+    {
+      "name": "preservation.json",
+      "bytes": 1623,
+      "sha256": "9b9ca50b738079cb81670a2b223a1e7bf9fe753f32dff37427b08c1be8758fe4"
+    },
+    {
+      "name": "related-tests.json",
+      "bytes": 833,
+      "sha256": "7b0208d5c3e7fe4592032e05172eaf6becdb3152552d13602ba928051b630ba4"
+    },
+    {
+      "name": "seal-a2-receipt.json",
+      "bytes": 741,
+      "sha256": "1b67cd108ce477426c836d85ed1773f942dcf4d1e1fe9caa7dc263fc4d67eaf5"
+    },
+    {
+      "name": "staging-summary.json",
+      "bytes": 361,
+      "sha256": "08723b595a0b1b0a29ae442a0c174450873f75ab28ce0b64257ca2fe28d2ac26"
+    },
+    {
+      "name": "verification-metadata-a2.xml",
+      "bytes": 166621,
+      "sha256": "4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea"
+    }
+  ]
+}

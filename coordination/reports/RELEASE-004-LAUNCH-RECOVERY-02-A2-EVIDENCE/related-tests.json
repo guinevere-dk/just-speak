@@ -1,0 +1,35 @@
+{
+  "scope": "Final related synthetic regression, no Gradle or external API",
+  "suites": [
+    {
+      "name": "launch_recovery02",
+      "passed": 202
+    },
+    {
+      "name": "public_closure",
+      "passed": 71
+    },
+    {
+      "name": "aab88_candidate",
+      "passed": 27
+    },
+    {
+      "name": "hosted_graph",
+      "passed": 10
+    },
+    {
+      "name": "hosted_graph02",
+      "passed": 125
+    }
+  ],
+  "totalPassed": 435,
+  "totalFailed": 0,
+  "totalSkipped": 0,
+  "earlierRuns": [
+    "Initial restricted batch junction fixture failed on permission; elevated batch suite passed.",
+    "Initial restricted related runs skipped 2 junction tests; exact 2 suites rerun elevated, all passed."
+  ],
+  "workspaceCheck": "PASS",
+  "diffCheck": "PASS",
+  "implementationSha": "39dad9fe0c80c093c55889a7fc76984251c12229"
+}

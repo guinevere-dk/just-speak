@@ -1,6 +1,16 @@
 **출시상태: NO-GO / 11월 11일 납기 초과**
 
-## 2026-11-14 최신 REVIEW — 공식 POM 원인 확인, 실행·신뢰 적용 HOLD
+## 2026-11-14 최신 REVIEW — POM 해결·a2 실행, 미등록 입력3개 중단
+
+승인된 POM 한 파일의 기존hash를 보존해 Central 대안만 추가하고 실제 a2 진단1회를 실행했다. 이전 mismatch는 해소됐으나 Kotlin serialization compiler2.1.20 JAR/POM와 Gson parent2.8.9 POM의 checksum 미등록을 strict 검증이 차단했다. 새 입력 신뢰·재실행0. 실제graph없음, a3HOLD, AAB_READY=false/NO_GO. [a2 상세 결과](RELEASE-004-LAUNCH-RECOVERY-02-A2-RESULT.md) · [실제영수증](RELEASE-004-LAUNCH-RECOVERY-02-A2-EVIDENCE/graph-launch-receipt-sanitized.json).
+
+구현 `39dad9fe0c80c093c55889a7fc76984251c12229`, 최종435시험PASS. 추가batch2/3·이전PhaseA1/1·AAB0/1. exit1/자손0, 실행종료누적103분42.748초·hostRX3,778,854,445bytes·root4,943,787,148bytes, 비용0. L1~L5 BLOCKED/L6 UNKNOWN·관문해제0/6. 다음은 정확한미등록3파일 공식대조·증분정책과 보류a3의 별도승인이다. 이하 과거 검토/실행은 당시 기록으로 보존한다.
+
+---
+
+**출시상태: NO-GO / 11월 11일 납기 초과**
+
+## 보존 이력 — 2026-11-14 공식 POM 원인 확인, 당시 실행·신뢰 적용 HOLD
 
 공식 Portal707bytes는 기존expected, 공식 Central1509bytes는 실패actual과 각각 완전히 일치한다. 두 POM의 좌표·직접 의존성은 같고 Central에 설명/라이선스/개발자/SCM 정보가 추가돼 있다. 수집기의 Portal우선 첫성공 pin과 실제 Expo 포함 빌드의 Central우선 순서 차이가 원인이다. strict 검증은 정상 중단했다. [상세 원인·권장 해결·예산 검토](RELEASE-004-LAUNCH-RECOVERY-02-POM-REVIEW-20261114.md).
 

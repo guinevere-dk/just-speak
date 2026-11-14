@@ -1,0 +1,35 @@
+{
+  "convention": "Preserved cumulative active-work wall intervals; not calendar wall time across stopped REVIEW periods",
+  "originalApprovalSha256": "0b6571187addcabcb3ff3afe540a755716d9c81d993deedb5906a29180909505",
+  "a1CumulativeMs": 3209132,
+  "postA1ReviewInterval": {
+    "fromUtc": "2026-11-14T00:27:37.9452746Z",
+    "toUtc": "2026-11-14T00:58:14Z",
+    "chargedMsRoundedUp": 1836055
+  },
+  "reviewPause": {
+    "fromUtc": "2026-11-14T00:58:14Z",
+    "toUtc": "2026-11-14T03:45:00Z",
+    "reason": "Task stopped at REVIEW; awaiting next instruction. Separate approved disk cleanup is not graph preparation."
+  },
+  "thisPreparationStartUtc": "2026-11-14T03:45:00Z",
+  "preparationAtDebitMs": 5685918,
+  "priorRuntimeMs": 151728,
+  "postDebitElapsedMs": 228391,
+  "supervisorMs": 156711,
+  "cumulativeAtProcessEndMs": 6222748,
+  "cumulativeLimitMs": 7200000,
+  "remainingAtProcessEndBeforePostReviewMs": 977252,
+  "entryFreeBytes": 16766578688,
+  "minimumObservedFreeBytes": 16357752832,
+  "hostRxStartBytes": 3663997647,
+  "hostRxEndBytes": 3778854445,
+  "hostRxIntervalBytes": 114856798,
+  "hostRxLimitBytes": 8589934592,
+  "rootBeforeBytes": 4530865304,
+  "rootAfterBytes": 4943787148,
+  "rootLimitBytes": 10737418240,
+  "costActivated": 0,
+  "limitsAreObservedNotOsQuotas": true,
+  "oldBaselineReset": false
+}

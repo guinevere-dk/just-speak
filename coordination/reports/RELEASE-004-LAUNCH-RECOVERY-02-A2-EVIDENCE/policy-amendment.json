@@ -1,0 +1,15 @@
+{
+  "AAB_READY": false,
+  "GradleCalls": 0,
+  "artifactCount": 809,
+  "checksumCount": 812,
+  "componentCount": 317,
+  "newManifestSha256": "b879ee01365dfb4d269a8dc7c166616a0ed38e5461c844b61cb2d795e904f33a",
+  "newPolicySha256": "4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea",
+  "oldChecksumCount": 811,
+  "oldManifestSha256": "857b771cd977a8e48ef84d9891deaf3b9d07ecb912a0df363fb809ae19ae5fd6",
+  "oldPolicySha256": "68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036",
+  "removedOrReplacedChecksums": 0,
+  "reviewedAlternativeCount": 3,
+  "unrelatedXmlBytesUnchanged": true
+}

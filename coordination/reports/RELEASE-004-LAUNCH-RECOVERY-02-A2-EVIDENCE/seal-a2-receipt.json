@@ -1,0 +1,14 @@
+{
+  "a2AuthorizationSha256": "d9bcf6efaf4b00ab0409afaaf4b2e4d82cd0024be666ea3406331dc0cbb80dcd",
+  "completedUtc": "2026-11-14T04:01:19.138664+00:00",
+  "cumulativeBeforeSealMs": 5837646,
+  "gradleInvoked": false,
+  "inputBytes": 3860903489,
+  "inputFiles": 39031,
+  "launcherSha256": "e69a3c3eff845677a0a2da31aca1b9cefc4c63f949889b4e4f9472d8f70be38e",
+  "manifestSha256": "fc5298b78467dd849a845bce04ec5ea46e56aa7b38d1e771b911e8d56c12f1f7",
+  "planSha256": "f4dac5a5e6c9b233c841489843840acedeb9510a1e007309b10c08c29e835e89",
+  "policySha256": "4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea",
+  "preparationDebitSha256": "ac040177507953f5369c9109a265d0acf8c5fe23edd354f1ea4a24cd69f3f053",
+  "status": "PLAN_WRITTEN_ONLY"
+}

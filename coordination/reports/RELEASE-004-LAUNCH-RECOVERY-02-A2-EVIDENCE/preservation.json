@@ -1,0 +1,48 @@
+{
+  "oldEvidence": [
+    {
+      "pathAlias": "<BATCH>/a1/source/android/gradle/verification-metadata.xml",
+      "sha256": "68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/a1/control/public-plugin-trust-manifest.json",
+      "sha256": "857b771cd977a8e48ef84d9891deaf3b9d07ecb912a0df363fb809ae19ae5fd6",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/a1/control/graph-invocation.json",
+      "sha256": "79abd545ef378ce77dfb335960dbbae6175c3e90ee6338df2a397de02f62b49d",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/a1/output/graph-launch-receipt.json",
+      "sha256": "63107685912fc68252740f166177ff3e638dbd5fd6b822402331c83c253a6109",
+      "unchanged": true
+    },
+    {
+      "pathAlias": "<BATCH>/batch-approval.json",
+      "sha256": "0b6571187addcabcb3ff3afe540a755716d9c81d993deedb5906a29180909505",
+      "unchanged": true
+    }
+  ],
+  "a2ControlsMatched": 7,
+  "appSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "frozenRunnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "serverSha": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+  "aabBuildOrSigning": 0,
+  "deviceOperations": 0,
+  "PlayOperations": 0,
+  "RenderOperations": 0,
+  "paidAiOrPayment": 0,
+  "deletionsThisTask": 0,
+  "existingAabApproval": "0/1",
+  "priorPhaseA": "1/1",
+  "additionalGraph": "2/3",
+  "a3": "HOLD",
+  "Task026": "HOLD",
+  "Task028": "HOLD",
+  "TrackB": "HOLD",
+  "intentionalProtectedInputReads": 0,
+  "untrustedPluginFilesystemIsolationProven": false
+}

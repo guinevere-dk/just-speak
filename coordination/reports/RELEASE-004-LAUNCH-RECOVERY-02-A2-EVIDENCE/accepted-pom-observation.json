@@ -1,0 +1,9 @@
+{
+  "bytes": 1509,
+  "sha256": "b24f5df79d10a8df52b0c7fc2766ec4907ab8c3cefe2b95082c95f3f870a0327",
+  "matchesReviewedCentralAlternative": true,
+  "strictVerificationRetained": true,
+  "nextStageObserved": "included-plugin compileKotlin",
+  "transportOriginIndependentlyVerified": false,
+  "actualReleaseGraphCaptured": false
+}

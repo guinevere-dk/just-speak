@@ -1,0 +1,67 @@
+{
+  "status": "STRICT_MISSING_ENTRIES_STOP",
+  "artifacts": [
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-serialization-compiler-plugin-embeddable",
+      "version": "2.1.20",
+      "name": "kotlin-serialization-compiler-plugin-embeddable-2.1.20.jar",
+      "observedBytes": 556989,
+      "observedSha256": "e696506710d2c48d017cc89ccc1ea49101799577092b7021feada95ff62fd57f",
+      "registeredInPolicy": false,
+      "reason": "MISSING_CHECKSUM_ENTRY",
+      "sourceClaim": "MavenRepo in actual Gradle stderr",
+      "officialCandidateUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.jar",
+      "independentOfficialComparisonThisTask": false,
+      "newTrustApplied": false
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "module": "kotlin-serialization-compiler-plugin-embeddable",
+      "version": "2.1.20",
+      "name": "kotlin-serialization-compiler-plugin-embeddable-2.1.20.pom",
+      "observedBytes": 1235,
+      "observedSha256": "025d6b071e7d7cf3ec7a79f0d3fe477bd61dbde8abf596d89f8d432f7c019825",
+      "registeredInPolicy": false,
+      "reason": "MISSING_CHECKSUM_ENTRY",
+      "sourceClaim": "MavenRepo in actual Gradle stderr",
+      "officialCandidateUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.1.20/kotlin-serialization-compiler-plugin-embeddable-2.1.20.pom",
+      "independentOfficialComparisonThisTask": false,
+      "newTrustApplied": false
+    },
+    {
+      "group": "com.google.code.gson",
+      "module": "gson-parent",
+      "version": "2.8.9",
+      "name": "gson-parent-2.8.9.pom",
+      "observedBytes": 4676,
+      "observedSha256": "b16e026e63427c1972ad0fc68703ec379b1576e411ba49c32fa9a31ab0bbcffb",
+      "registeredInPolicy": false,
+      "reason": "MISSING_CHECKSUM_ENTRY",
+      "sourceClaim": "MavenRepo in actual Gradle stderr",
+      "officialCandidateUrl": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson-parent/2.8.9/gson-parent-2.8.9.pom",
+      "independentOfficialComparisonThisTask": false,
+      "newTrustApplied": false
+    }
+  ],
+  "distinctArtifactCount": 3,
+  "distinctCoordinateCount": 2,
+  "htmlSha256": "ed553352a794e382dc267ef3392762f0b1af2fa161552089055cf30bc5ac3edf",
+  "htmlTableRows": [
+    "Module Artifact Problem(s)",
+    "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.1.20 kotlin-serialization-compiler-plugin-embeddable-2.1.20.jar Checksums are missing from verification metadata",
+    "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.1.20 kotlin-serialization-compiler-plugin-embeddable-2.1.20.pom Checksums are missing from verification metadata"
+  ],
+  "evidenceLimitation": "Retained HTML table lists the two Kotlin files; stderr also identifies Gson parent. All three are absent from pinned XML/manifest. No runtime observation has been promoted to trust.",
+  "realReleaseGraphCaptured": false,
+  "graphInspectorStatus": "NOT_RUN_NO_GRAPH",
+  "componentCount": null,
+  "edgeCount": null,
+  "variantCount": null,
+  "unresolvedCount": null,
+  "GradleCallsThisTask": 1,
+  "GradleCallsAdditionalBatch": 2,
+  "maximumAdditionalBatch": 3,
+  "a3": "HOLD",
+  "AAB_READY": false
+}

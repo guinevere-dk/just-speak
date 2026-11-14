@@ -1,0 +1,14 @@
+{
+  "cumulativeThroughObservationMs": 6648296,
+  "postExecutionReviewMs": 425548,
+  "deletions": 0,
+  "observedUtc": "2026-11-14T04:11:42.3791813+00:00",
+  "remainingBefore120MinMs": 551704,
+  "hostReceiveSinceOriginalBaselineBytes": 3806131191,
+  "cumulativeThroughProcessEndMs": 6222748,
+  "freeBytes": 16354164736,
+  "newGradleCallsAfterA2": 0,
+  "physicalAdapterSetUnchanged": true,
+  "timeParsing": "Raw UTC ISO8601 from JSON; preserves timezone",
+  "correctedCollectorOnly": "Initial outer PS7 ConvertFrom-Json DateTime recast lost UTC offset; original invalid collector output retained locally. Actual PS5 supervisor receipt unchanged."
+}
