@@ -1,0 +1,1795 @@
+{
+  "format": 1,
+  "implementationSha": "39c197abc9b399f69cb9fe96c0010791b2a33437",
+  "focusedFinal": {
+    "suites": 23,
+    "passed": 546,
+    "failed": 0,
+    "pending": 0,
+    "basis": "latest observation per focused suite; final gateway rerun supersedes its earlier assertion mismatch"
+  },
+  "runs": [
+    {
+      "localRawPath": "artifacts/ai-budget-auto-01/regression-results.json",
+      "sha256": "f6ceff6694852313b3b09cfc1329e468f9729818f69ca3148d246a92118f5819",
+      "passed": 3058,
+      "failed": 9,
+      "pending": 1,
+      "passedSuites": 202,
+      "failedSuites": 3,
+      "suites": [
+        {
+          "path": "tests/accounts/managedBudgetRuntime.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountServerConnection.test.ts",
+          "status": "passed",
+          "passed": 56,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/profileUi.test.ts",
+          "status": "passed",
+          "passed": 44,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountIntegration.test.ts",
+          "status": "passed",
+          "passed": 41,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/localLearningUi.test.ts",
+          "status": "passed",
+          "passed": 22,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/accountMaintenanceQuiescence.test.ts",
+          "status": "passed",
+          "passed": 15,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/localFourTabs.test.ts",
+          "status": "passed",
+          "passed": 20,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/serverAccountStore.test.ts",
+          "status": "passed",
+          "passed": 51,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/serverSnapshot.test.ts",
+          "status": "passed",
+          "passed": 31,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayPreflight.test.ts",
+          "status": "passed",
+          "passed": 138,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/learningTransferBackupOnly.test.ts",
+          "status": "failed",
+          "passed": 0,
+          "failed": 7,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayIsolatedWorkspace.test.ts",
+          "status": "passed",
+          "passed": 54,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountAiGateway.test.ts",
+          "status": "passed",
+          "passed": 22,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/resultReceipt.test.ts",
+          "status": "passed",
+          "passed": 25,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayDependencyIsolation.test.ts",
+          "status": "passed",
+          "passed": 75,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountAiSettlementGateway.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/transferWorkspaceUi.test.ts",
+          "status": "passed",
+          "passed": 19,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/accountBillingIntegration.test.ts",
+          "status": "passed",
+          "passed": 10,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/costTelemetry.test.ts",
+          "status": "passed",
+          "passed": 21,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/scopedLearning.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/closedBeta09A.test.ts",
+          "status": "passed",
+          "passed": 23,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/subscriptionService.test.ts",
+          "status": "passed",
+          "passed": 33,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/aiDataDisclosure.test.ts",
+          "status": "passed",
+          "passed": 26,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/qualitySignalStore.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/profileBoundary.test.ts",
+          "status": "passed",
+          "passed": 16,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/foundation.test.ts",
+          "status": "passed",
+          "passed": 34,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/authProvider.test.ts",
+          "status": "passed",
+          "passed": 35,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/nativeVaultAdapters.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/task010MigrationRehearsal.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/serverAccountExchange.test.ts",
+          "status": "passed",
+          "passed": 15,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/serverSnapshotKeys.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/emailLoginUi.test.ts",
+          "status": "passed",
+          "passed": 18,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/subscriptionClient.test.ts",
+          "status": "passed",
+          "passed": 18,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/accountVerificationSecrets.test.ts",
+          "status": "passed",
+          "passed": 48,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayIsolatedStage.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountRecovery.test.ts",
+          "status": "passed",
+          "passed": 16,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/sqliteRepository.test.ts",
+          "status": "passed",
+          "passed": 20,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/gatewayDeployment.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/billingAccountErasure.test.ts",
+          "status": "passed",
+          "passed": 24,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/submissionRecovery.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayIsolatedWorkspaceGitConfig.test.ts",
+          "status": "passed",
+          "passed": 36,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/localVault.test.ts",
+          "status": "passed",
+          "passed": 17,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/costMonitor.test.ts",
+          "status": "passed",
+          "passed": 15,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/firebaseTokenVerifier.test.ts",
+          "status": "passed",
+          "passed": 64,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/learningFlow4.test.ts",
+          "status": "passed",
+          "passed": 10,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/serverSnapshotMoney.test.ts",
+          "status": "passed",
+          "passed": 16,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/betaUpstreamTelemetry.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/firebaseAndroidClientConfig.test.ts",
+          "status": "passed",
+          "passed": 33,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/allowanceLedger.test.ts",
+          "status": "passed",
+          "passed": 21,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/syntheticPresentation.test.ts",
+          "status": "passed",
+          "passed": 20,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/jobSettlementLedger.test.ts",
+          "status": "passed",
+          "passed": 19,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayPreflightProcess.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/verificationClient.test.ts",
+          "status": "passed",
+          "passed": 16,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/learningTransfer.test.ts",
+          "status": "passed",
+          "passed": 8,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/learningTransferService.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/restoredSavedFeedback.test.ts",
+          "status": "passed",
+          "passed": 9,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayDependencyIsolationProcess.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountEnrollmentUi.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/savedRecordingFeedbackUi.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountAgePolicy.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/playIntegrityBootstrap.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountDeletionUi.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/costEventReconciliation.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/submissionRecoveryUi.test.ts",
+          "status": "passed",
+          "passed": 9,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/savedRecordingFeedback.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/aiReportsUi.test.ts",
+          "status": "passed",
+          "passed": 10,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountQuotaLifecycle.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/appUpdateService.test.ts",
+          "status": "passed",
+          "passed": 17,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/serverAccountClient.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/playPublisher.test.ts",
+          "status": "passed",
+          "passed": 36,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/blindFeedbackComparison08H.test.ts",
+          "status": "passed",
+          "passed": 8,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/transferWorkspaceController.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/costTimeline.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/accountAiReconciliationCli.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/serverSnapshotProcess.test.ts",
+          "status": "passed",
+          "passed": 1,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/task026Executor.test.ts",
+          "status": "passed",
+          "passed": 33,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/answerGenerationDiagnostics.test.ts",
+          "status": "passed",
+          "passed": 16,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/subscriptionLifecycleComposition.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/practiceAnalysisDiagnostics.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/betaClient.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/aiReports.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/privacyControlsUi.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/backupStatusUiRaces.test.ts",
+          "status": "passed",
+          "passed": 8,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/learningMetadata.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/accountAiVerification.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayLocalAab88.test.ts",
+          "status": "passed",
+          "passed": 10,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/creditPackUi.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/adaptiveAiLimits.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/appUpdateBoundary.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountCommerceClient.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/statutoryRetention.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayIsolatedWorkspaceProcess.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/task026NativeDiagnostics.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/offlineLearningMetadataUi.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/accountDisclosureScope.test.ts",
+          "status": "passed",
+          "passed": 8,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayReleasePlan.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountFormUi.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/canaryAllStatesBoundary.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountAgeUi.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/localSpokenAnswer.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountRetention.test.ts",
+          "status": "passed",
+          "passed": 9,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/creditPackExperience.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/isolatedTransferLayout.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/billingRoutes.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/transferLearningReviewUi.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayShortWorkspacePlan.test.ts",
+          "status": "passed",
+          "passed": 35,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/internalPlayBuildWrapper.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountOnboarding.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayPublicManifest.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/subscriptionTermsUi.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/profileServicesAutoConnect.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/betaActivation.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/scopedPipeline.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidRnPublicBoundary.test.ts",
+          "status": "passed",
+          "passed": 19,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/learningMetadataDiagnostics.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/appUpdateUi.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/localPracticeAllowancePolicy.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/androidIsolatedQa.test.ts",
+          "status": "passed",
+          "passed": 10,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/internalPlayCanaryAccess.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/aiReportsConnection.test.ts",
+          "status": "passed",
+          "passed": 10,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountBillingBinding.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/verificationRegistrationUi.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/syntheticEntryBoundary.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/debugBundleGraphPolicy.test.ts",
+          "status": "skipped",
+          "passed": 0,
+          "failed": 0,
+          "pending": 1
+        },
+        {
+          "path": "tests/security/qualityConsentSync.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountDeletionClient.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/freeOnlyStagingRuntime.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayInputExceptions.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountStatusHeader.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/betaProvisioning.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/transferStatus.test.ts",
+          "status": "passed",
+          "passed": 18,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/subscriptionSales.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/learningTransferOwnerKey.test.ts",
+          "status": "passed",
+          "passed": 1,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/localDevelopmentExamples.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/localDevelopment.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/subscriptionUi.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountServiceParticipation.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/appLinks.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/betaActivationClient.test.ts",
+          "status": "passed",
+          "passed": 9,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/stagingAccountEndpoint.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/transferLearningReview.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/startupCover.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountDevelopment.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountCanaryHostPreflight.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/accountCanaryRuntime.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/canaryConnectionUi.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidSigning.test.ts",
+          "status": "passed",
+          "passed": 10,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/inlineDisclosureUi.test.ts",
+          "status": "passed",
+          "passed": 1,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayAndroidInputs.test.ts",
+          "status": "passed",
+          "passed": 22,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/task026PublicStagePrecheck.test.ts",
+          "status": "passed",
+          "passed": 14,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountAiResults.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/nativeVaultRecordingRealScope.test.ts",
+          "status": "passed",
+          "passed": 1,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/entrypointCoverage.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/privacyPolicyRoute.test.ts",
+          "status": "passed",
+          "passed": 1,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/playBootstrapClient.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/existingGatewayCanaryEndpoint.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/androidPlayStagePaths.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/updateRecordingGuard.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/nodeVaultMarkerDurability.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/appUpdateLifecycle.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/multipartParser.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/developmentCanaryEndpoint.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/nativeVaultLifecycleSource.test.ts",
+          "status": "passed",
+          "passed": 1,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/surveyCatalogRequest.test.ts",
+          "status": "passed",
+          "passed": 2,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/appUpdatePolicyRoute.test.ts",
+          "status": "passed",
+          "passed": 1,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/task026NativeRootGate.test.ts",
+          "status": "passed",
+          "passed": 9,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/nodeAudioIdentityPrecision.test.ts",
+          "status": "passed",
+          "passed": 1,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/costLedgerSummary.test.ts",
+          "status": "passed",
+          "passed": 1,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/gatewayEndpointConfig.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/learningTransferScratch.test.ts",
+          "status": "passed",
+          "passed": 1,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/learningTransferFailure.test.ts",
+          "status": "passed",
+          "passed": 1,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountAdmission.test.ts",
+          "status": "passed",
+          "passed": 10,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/betaGateway.test.ts",
+          "status": "passed",
+          "passed": 17,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "passed",
+          "passed": 126,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountDeletion.test.ts",
+          "status": "passed",
+          "passed": 38,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/creditPackRecovery.test.ts",
+          "status": "passed",
+          "passed": 35,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/managedAiBudget.test.ts",
+          "status": "passed",
+          "passed": 39,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/creditPackFunding.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/verifiedFfmpegDecoder.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/creditPackVerificationServer.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/adminMonitorClient.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountAiSettlements.test.ts",
+          "status": "passed",
+          "passed": 28,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/billingLifecycle.test.ts",
+          "status": "passed",
+          "passed": 21,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/publicCostBoundary.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/managedCreditPackGateway.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountCostAuthority.test.ts",
+          "status": "failed",
+          "passed": 17,
+          "failed": 1,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountDeletionInventories.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountDeletionEvidence.test.ts",
+          "status": "passed",
+          "passed": 34,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/creditPackKstPolicy.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/creditPacks.test.ts",
+          "status": "passed",
+          "passed": 31,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/adminMonitorUi.test.ts",
+          "status": "failed",
+          "passed": 7,
+          "failed": 1,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/m4aContainer.test.ts",
+          "status": "passed",
+          "passed": 75,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/secretBoundary.test.ts",
+          "status": "passed",
+          "passed": 7,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/budgetConnections.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/maintenanceQuiescence.test.ts",
+          "status": "passed",
+          "passed": 49,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountInputTokenCounter.test.ts",
+          "status": "passed",
+          "passed": 37,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/accountVerificationRuntime.test.ts",
+          "status": "passed",
+          "passed": 11,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountAsrEvidence.test.ts",
+          "status": "passed",
+          "passed": 43,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/responsesDataMinimization.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/infrastructureMonitor.test.ts",
+          "status": "passed",
+          "passed": 20,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/verifiedInputTokenCounter.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/adminMonitorRoutes.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/operationsStore.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/adminBudgetRoutes.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/recordingDraft.test.ts",
+          "status": "passed",
+          "passed": 24,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/openAiCosts.test.ts",
+          "status": "passed",
+          "passed": 19,
+          "failed": 0,
+          "pending": 0
+        }
+      ]
+    },
+    {
+      "localRawPath": "artifacts/ai-budget-auto-01/final-budget-results.json",
+      "sha256": "e16aa4a0fef519d241e611c51a7eb5e0950767103cfecf50b6bd1732e1a2cead",
+      "passed": 82,
+      "failed": 0,
+      "pending": 0,
+      "passedSuites": 6,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/adminMonitorUi.test.ts",
+          "status": "passed",
+          "passed": 8,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/managedBudgetDiagnostics.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/managedBudgetRuntime.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/managedAiBudget.test.ts",
+          "status": "passed",
+          "passed": 40,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/budgetConnections.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/verifiedInputTokenCounter.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0
+        }
+      ]
+    },
+    {
+      "localRawPath": "artifacts/ai-budget-auto-01/final-focused-results.json",
+      "sha256": "fc82fa62aaeae57c19f86f3c7bd33abc72386aa7bfb486288201abda0b9a2a00",
+      "passed": 545,
+      "failed": 1,
+      "pending": 0,
+      "passedSuites": 22,
+      "failedSuites": 1,
+      "suites": [
+        {
+          "path": "tests/accounts/accountCostAuthority.test.ts",
+          "status": "passed",
+          "passed": 18,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/creditPackGateway.test.ts",
+          "status": "passed",
+          "passed": 126,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/adminMonitorUi.test.ts",
+          "status": "passed",
+          "passed": 8,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/managedAiBudget.test.ts",
+          "status": "passed",
+          "passed": 40,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/managedBudgetDiagnostics.test.ts",
+          "status": "passed",
+          "passed": 6,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/creditPackRecovery.test.ts",
+          "status": "passed",
+          "passed": 35,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/managedCreditPackGateway.test.ts",
+          "status": "failed",
+          "passed": 2,
+          "failed": 1,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/adminMonitorClient.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/creditPackVerificationServer.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/creditPacks.test.ts",
+          "status": "passed",
+          "passed": 31,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/managedBudgetRuntime.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountDeletionEvidence.test.ts",
+          "status": "passed",
+          "passed": 34,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/m4aContainer.test.ts",
+          "status": "passed",
+          "passed": 75,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/creditPackKstPolicy.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/commerce/creditPackFunding.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/server/budgetConnections.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/verifiedInputTokenCounter.test.ts",
+          "status": "passed",
+          "passed": 12,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/verifiedFfmpegDecoder.test.ts",
+          "status": "passed",
+          "passed": 13,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/infrastructureMonitor.test.ts",
+          "status": "passed",
+          "passed": 20,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/accounts/accountAsrEvidence.test.ts",
+          "status": "passed",
+          "passed": 43,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/adminBudgetRoutes.test.ts",
+          "status": "passed",
+          "passed": 5,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/security/adminMonitorRoutes.test.ts",
+          "status": "passed",
+          "passed": 4,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "path": "tests/recordingDraft.test.ts",
+          "status": "passed",
+          "passed": 24,
+          "failed": 0,
+          "pending": 0
+        }
+      ]
+    },
+    {
+      "localRawPath": "artifacts/ai-budget-auto-01/final-gateway-results.json",
+      "sha256": "db5b718ae9d373a28395126146bde13ebc04f65ea64a53cbc7e4da51ee92a009",
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "passedSuites": 1,
+      "failedSuites": 0,
+      "suites": [
+        {
+          "path": "tests/accounts/managedCreditPackGateway.test.ts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "pending": 0
+        }
+      ]
+    }
+  ],
+  "packaging": {
+    "gateway": {
+      "artifactId": "b62af77f2ed83d6b1da21958e99b33fae0d123361b965c7c7b11d7356bce6a4a",
+      "files": 175,
+      "check": "artifact_runtime_ok"
+    },
+    "accountVerification": {
+      "artifactId": "02fbc04f222b0b7be426b7bd1eb8d1906459341e5ce0a99eabb03cd913783a61",
+      "files": 176,
+      "check": "artifact_runtime_ok"
+    },
+    "node": "24.15.0"
+  },
+  "preserved": {
+    "aabBytes": 26418882,
+    "aabSha256": "80b534b4d660add400126467368bd3aeb502eafbcab3a4f8debcc3412d0e7742",
+    "frozenRefs": {
+      "app88": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+      "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+      "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+    }
+  },
+  "prohibitedActions": {
+    "paidAi": 0,
+    "mailSent": 0,
+    "cloudSettingsChanged": 0,
+    "productionDbAccess": 0,
+    "androidBuilds": 0,
+    "signing": 0,
+    "deviceActions": 0,
+    "deployment": 0,
+    "existingDataDeletion": 0
+  },
+  "changedFiles": [
+    "deploy/account-verification/.env.example",
+    "scripts/buildBetaGateway.cjs",
+    "src/accounts/accountCommerceClient.ts",
+    "src/accounts/accountExperience.ts",
+    "src/config/adminMonitor.ts",
+    "src/features/settings/AdminMonitorSection.tsx",
+    "src/server/accounts/accountAiRoutes.ts",
+    "src/server/accounts/accountAsrEvidence.ts",
+    "src/server/accounts/accountCostAuthority.ts",
+    "src/server/accounts/accountDeletionEvidence.ts",
+    "src/server/accounts/accountGatewayComposition.ts",
+    "src/server/accounts/accountInputTokenCounter.ts",
+    "src/server/accounts/accountRoutes.ts",
+    "src/server/accounts/accountVerificationRuntime.ts",
+    "src/server/accounts/accountVerificationServer.ts",
+    "src/server/accounts/m4aContainer.ts",
+    "src/server/admin/adminMonitor.ts",
+    "src/server/billing/creditPackLedger.ts",
+    "src/server/billing/creditPackService.ts",
+    "src/server/gatewayServer.ts",
+    "src/server/serverOpenAiAdapters.ts",
+    "src/services/recordingDraft.ts",
+    "src/ui/RecorderPanel.tsx",
+    "tests/accounts/accountAsrEvidence.test.ts",
+    "tests/accounts/accountCostAuthority.test.ts",
+    "tests/accounts/accountDeletionEvidence.test.ts",
+    "tests/accounts/adminMonitorClient.test.ts",
+    "tests/accounts/adminMonitorUi.test.ts",
+    "tests/accounts/creditPackGateway.test.ts",
+    "tests/accounts/m4aContainer.test.ts",
+    "tests/recordingDraft.test.ts",
+    "docs/AI_BUDGET_OPERATIONS.md",
+    "src/commerce/billing/kstFreeAllowancePolicy.ts",
+    "src/config/recordingLimits.ts",
+    "src/server/accounts/managedAiBudget.ts",
+    "src/server/accounts/managedBudgetRuntime.ts",
+    "src/server/accounts/verifiedFfmpegDecoder.ts",
+    "src/server/admin/budgetConnections.ts",
+    "src/server/admin/infrastructureMonitor.ts",
+    "tests/accounts/infrastructureMonitor.test.ts",
+    "tests/accounts/managedAiBudget.test.ts",
+    "tests/accounts/managedBudgetDiagnostics.test.ts",
+    "tests/accounts/managedBudgetRuntime.test.ts",
+    "tests/accounts/managedCreditPackGateway.test.ts",
+    "tests/accounts/verifiedFfmpegDecoder.test.ts",
+    "tests/accounts/verifiedInputTokenCounter.test.ts",
+    "tests/commerce/creditPackFunding.test.ts",
+    "tests/commerce/creditPackKstPolicy.test.ts",
+    "tests/helpers/adminBudget.ts",
+    "tests/security/adminBudgetRoutes.test.ts",
+    "tests/server/budgetConnections.test.ts"
+  ]
+}
