@@ -343,6 +343,66 @@ class QuarantineTests(unittest.TestCase):
 
 
 class FailureReceiptTests(unittest.TestCase):
+    def publication_fixture(self):
+        payload=b'synthetic verified AAB'
+        receipt={'status':'UNSIGNED_AAB_CANDIDATE_VERIFIED','strictAabSha256':e.sha(payload),
+          'finalStop':{'stopped':True,'remainingContainerProcesses':0},
+          'finalResources':{'status':'WITHIN_LIMITS','cumulativeStoredBytes':e.GIB}}
+        source={'finalVerification':{'status':'SOURCE_AND_NODE_INPUTS_UNCHANGED','afterConfirmedStop':True,'nodeBaselineAvailable':True}}
+        return payload,receipt,source
+
+    def test_late_resource_or_input_failure_cannot_publish_candidate(self):
+        for failure in ('resource','input','stop','unchecked_resources'):
+            payload,receipt,source=self.publication_fixture()
+            if failure=='resource':receipt['resourceFailure']='FREE_SPACE_LIMIT'
+            elif failure=='input':source['finalVerification']={'status':'FAILED_OR_NOT_RUN','reason':'NODE_BYTES_CHANGED'}
+            elif failure=='stop':receipt['finalStop']={'stopped':False}
+            else:receipt['finalResources']={'status':'OBSERVED_NOT_VALIDATED'}
+            with self.subTest(failure=failure),tempfile.TemporaryDirectory() as tmp:
+                output=Path(tmp)/'out';output.mkdir();original=Path(tmp)/'source-candidate.aab';original.write_bytes(payload)
+                with self.assertRaisesRegex(e.ExecutionError,'CANDIDATE_FINAL_GATES_NOT_PASSED'):
+                    e.publish_verified_candidate(output,payload,receipt,source)
+                self.assertEqual(list(output.iterdir()),[]);self.assertEqual(original.read_bytes(),payload)
+                self.assertFalse((Path(tmp)/'out-candidate.pending').exists())
+
+    def test_candidate_published_only_after_terminal_checks_and_complete_copy(self):
+        payload,receipt,source=self.publication_fixture()
+        with tempfile.TemporaryDirectory() as tmp,patch.object(e.shutil,'disk_usage',return_value=SimpleNamespace(free=20*e.GIB)):
+            output=Path(tmp)/'out';output.mkdir()
+            result=e.publish_verified_candidate(output,payload,receipt,source)
+            self.assertEqual((output/'candidate.aab').read_bytes(),payload)
+            self.assertFalse((Path(tmp)/'out-candidate.pending').exists())
+            self.assertTrue(result['publishedAfterFinalChecks'])
+            self.assertEqual(result['cumulativeStoredBytesIncludingPublication'],e.GIB+len(payload))
+
+    def test_space_drop_during_publication_preserves_unpublished_copy_outside_output(self):
+        payload,receipt,source=self.publication_fixture();floor=e.isolation.LIMITS['runtimeFreeBytes']
+        with tempfile.TemporaryDirectory() as tmp,patch.object(e.shutil,'disk_usage',side_effect=[SimpleNamespace(free=20*e.GIB),SimpleNamespace(free=floor-1)]):
+            output=Path(tmp)/'out';output.mkdir()
+            with self.assertRaisesRegex(e.ExecutionError,'CANDIDATE_PUBLICATION_FREE_SPACE'):
+                e.publish_verified_candidate(output,payload,receipt,source)
+            self.assertEqual(list(output.iterdir()),[])
+            self.assertEqual((Path(tmp)/'out-candidate.pending').read_bytes(),payload)
+
+    def test_final_input_check_after_boundary_failure_checks_source_and_npm(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'App.tsx').write_bytes(b'original')
+            source=e.snapshot(root);node=root/'node_modules';node.mkdir();(node/'module.js').write_bytes(b'public')
+            packages=e.snapshot(node)
+            result=e.final_source_verification(root,source,packages,{'stopped':True,'remainingContainerProcesses':0})
+            self.assertTrue(result['afterConfirmedStop']);self.assertTrue(result['nodeBaselineAvailable'])
+            self.assertEqual(result['sourceFiles'],1);self.assertEqual(result['nodeFiles'],1)
+            (node/'module.js').write_bytes(b'modified')
+            with self.assertRaisesRegex(e.ExecutionError,'NODE_BYTES_CHANGED'):
+                e.final_source_verification(root,source,packages,{'stopped':True,'remainingContainerProcesses':0})
+
+    def test_final_input_check_does_not_read_while_descendants_may_remain(self):
+        for stop in ({'stopped':False},{'stopped':True,'remainingContainerProcesses':1},{'stopped':True}):
+            with patch.object(e,'verify_source') as verify:
+                with self.assertRaisesRegex(e.ExecutionError,'REQUIRES_CONFIRMED_STOP'):
+                    e.final_source_verification(Path('/never-read'),{},None,stop)
+                verify.assert_not_called()
+
     def test_host_preflight_failure_does_not_start_download_or_gradle(self):
         with tempfile.TemporaryDirectory(prefix='lr03-receipt-test-') as tmp:
             out=Path(tmp)/'out';args=SimpleNamespace(output=str(out))
@@ -473,6 +533,40 @@ class PublicCaPreparationTests(unittest.TestCase):
 
 
 class VolumeTests(unittest.TestCase):
+    def test_run6_capacity_rejected_even_though_legacy_entry_floor_passed(self):
+        free=14570233856
+        self.assertGreater(free,e.isolation.LIMITS['entryFreeBytes'])
+        with self.assertRaisesRegex(e.ExecutionError,'TASK_CAPACITY_ADMISSION_FAILED') as error:
+            e.capacity_admission(free_bytes=free,current_stored_bytes=0,prior_stored_bytes=0,entry=True)
+        proof=error.exception.evidence
+        self.assertEqual(proof['requiredFreeBytes'],18*e.GIB+128*1024**2)
+        self.assertEqual(proof['remainingAuthorizedGrowthBytes'],10*e.GIB)
+        self.assertFalse(proof['admitted'])
+
+    def test_current_task_and_images_are_not_reserved_twice(self):
+        current=4*e.GIB;prior=1*e.GIB
+        required=e.isolation.LIMITS['runtimeFreeBytes']+5*e.GIB
+        proof=e.capacity_admission(free_bytes=required,current_stored_bytes=current,prior_stored_bytes=prior)
+        self.assertTrue(proof['admitted']);self.assertEqual(proof['remainingAuthorizedGrowthBytes'],5*e.GIB)
+        self.assertEqual(proof['requiredFreeBytes'],required)
+        with self.assertRaises(e.ExecutionError):
+            e.capacity_admission(free_bytes=required-1,current_stored_bytes=current,prior_stored_bytes=prior)
+
+    def test_reclaimed_current_bytes_do_not_use_historical_peak_as_free_capacity(self):
+        floor=e.isolation.LIMITS['runtimeFreeBytes']
+        # A historical peak of7GiB does not erase room needed to regrow from current3GiB.
+        with self.assertRaises(e.ExecutionError):
+            e.capacity_admission(free_bytes=floor+4*e.GIB,current_stored_bytes=3*e.GIB,prior_stored_bytes=0)
+        proof=e.capacity_admission(free_bytes=floor+7*e.GIB,current_stored_bytes=3*e.GIB,prior_stored_bytes=0)
+        self.assertEqual(proof['remainingAuthorizedGrowthBytes'],7*e.GIB)
+
+    def test_bad_capacity_numbers_and_existing_floors_remain_rejected(self):
+        for current,prior in ((-1,0),(True,0),(0,-1),(0,False),(9*e.GIB,2*e.GIB)):
+            with self.assertRaisesRegex(e.ExecutionError,'CAPACITY_STORAGE_ACCOUNTING_INVALID'):
+                e.capacity_admission(free_bytes=30*e.GIB,current_stored_bytes=current,prior_stored_bytes=prior)
+        with self.assertRaises(e.ExecutionError):
+            e.capacity_admission(free_bytes=11*e.GIB,current_stored_bytes=9*e.GIB,prior_stored_bytes=0,entry=True)
+
     def test_larger_canonical_volume_selected_without_mutation(self):
         with patch.object(e.Path,'resolve',lambda path,strict=True:path),patch.object(e.Path,'is_dir',return_value=True),patch.object(e.Path,'is_symlink',return_value=False),patch.object(e.Path,'stat',return_value=SimpleNamespace(st_dev=123)),patch.object(e.shutil,'disk_usage',side_effect=lambda path:SimpleNamespace(free=(30 if path.name=='tmp' else 15)*e.GIB)):
             selected,proof=e.select_task_volume()
@@ -515,6 +609,16 @@ class CaseSensitivityTests(unittest.TestCase):
 
 
 class CarryoverRuntimeTests(unittest.TestCase):
+    def test_failing_free_space_sample_retains_actual_free_rx_and_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            monitor=e.SetupMonitor(Path(tmp),{'physicalInterfaces':['eth0'],'images':{}},dt.datetime.now(dt.timezone.utc).isoformat(),123,0)
+            free=e.isolation.LIMITS['runtimeFreeBytes']-1
+            with patch.object(e.isolation,'physical_rx',return_value={'eth0':456}),patch.object(e.isolation,'images',return_value={}),patch.object(e.isolation,'tree_bytes',return_value=1000),patch.object(e.shutil,'disk_usage',return_value=SimpleNamespace(free=free)):
+                with self.assertRaisesRegex(e.ExecutionError,'FREE_SPACE_LIMIT'):monitor.sample()
+            self.assertEqual(monitor.last['freeBytes'],free);self.assertEqual(monitor.last['receivedBytes'],579)
+            self.assertEqual(monitor.last['status'],'OBSERVED_NOT_VALIDATED');self.assertIn('observedUtc',monitor.last)
+            self.assertFalse(monitor.last['measurementComplete'])
+
     def test_current_storage_decrease_cannot_erase_prior_high_water(self):
         with tempfile.TemporaryDirectory(prefix='lr03-highwater-test-') as tmp:
             baseline={'physicalInterfaces':['eth0'],'images':{}}

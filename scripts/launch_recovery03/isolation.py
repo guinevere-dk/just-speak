@@ -527,25 +527,31 @@ class IsolatedDockerController:
         self._prior_contract()
         p=self.plan;now=dt.datetime.now(dt.timezone.utc)
         elapsed=max((now-self.start).total_seconds(),self.created_elapsed+time.monotonic()-self.created_monotonic)
+        self.last_resource_observation={'observedUtc':now.isoformat(),'elapsedSeconds':round(elapsed,3),
+                                        'status':'OBSERVED_NOT_VALIDATED'}
+        rx=physical_rx();v=os.statvfs(p['workRoot']);free=v.f_bavail*v.f_frsize
+        received=p['priorReceivedBytes']+sum(rx.values())
+        self.last_resource_observation.update(freeBytes=free,receivedBytes=received)
         require(0<=elapsed<LIMITS['taskSeconds']-STOP_RESERVES['taskSeconds'],'ISOLATION_TASK_TIME_LIMIT')
-        rx=physical_rx();require(sorted(rx)==p['baseline']['physicalInterfaces'],'ISOLATION_RX_INTERFACE_CHANGED')
+        require(sorted(rx)==p['baseline']['physicalInterfaces'],'ISOLATION_RX_INTERFACE_CHANGED')
         if self.last_rx:
             require(all(rx[k]>=self.last_rx[k] for k in rx),'ISOLATION_RX_RESET')
-        self.last_rx=rx;received=p['priorReceivedBytes']+sum(rx.values())
+        self.last_rx=rx
         require(received<LIMITS['receivedBytes']-STOP_RESERVES['receivedBytes'],'ISOLATION_RX_LIMIT')
         now_images=images();new_images=sum(size for key,size in now_images.items() if key not in p['baseline']['images'])
         extra_control=0 if self.control.is_relative_to(Path(p['taskStorageRoot'])) else tree_bytes(self.control)
         current=tree_bytes(p['taskStorageRoot'])+extra_control+new_images+64*1024**2
         self.storage_high_water=max(self.storage_high_water,current)
         stored=self.prior_stored_bytes+self.storage_high_water
-        require(stored<LIMITS['storedBytes']-STOP_RESERVES['storedBytes'],'ISOLATION_STORAGE_LIMIT')
-        v=os.statvfs(p['workRoot']);free=v.f_bavail*v.f_frsize
-        require(free>=LIMITS['entryFreeBytes' if entry else 'runtimeFreeBytes'],'ISOLATION_FREE_SPACE')
-        return {'observedUtc':now.isoformat(),'elapsedSeconds':round(elapsed,3),'receivedBytes':received,
+        self.last_resource_observation.update({
                 'taskAndNewImagesBytesIncludingTmpfsReserve':current,'freeBytes':free,'newImageBytes':new_images,
                 'priorStoredBytes':self.prior_stored_bytes,'currentStorageHighWaterBytes':self.storage_high_water,
                 'cumulativeStoredBytes':stored,
-                'storageMeasurementLimitation':'Current task files and finalized Docker images are sampled; transient BuildKit layers and between-sample peaks are not fully measured.'}
+                'storageMeasurementLimitation':'Current task files and finalized Docker images are sampled; transient BuildKit layers and between-sample peaks are not fully measured.'})
+        require(stored<LIMITS['storedBytes']-STOP_RESERVES['storedBytes'],'ISOLATION_STORAGE_LIMIT')
+        require(free>=LIMITS['entryFreeBytes' if entry else 'runtimeFreeBytes'],'ISOLATION_FREE_SPACE')
+        self.last_resource_observation['status']='WITHIN_LIMITS'
+        return self.last_resource_observation
 
     def _network(self):
         suffix=secrets.token_hex(5);self.network='lr03-'+suffix;self.bridge='br-lr03'+suffix[:7];self.chain='LR03_'+suffix.upper()
@@ -805,7 +811,7 @@ class IsolatedDockerController:
         marker={'kind':kind,'gradleAttempt':attempt,'counts':dict(self.counts),'commandSha256':digest(self.plan['commands'][kind]),
                 'startedUtc':dt.datetime.now(dt.timezone.utc).isoformat(),'containerId':self.cid}
         self._write('invocation-'+kind+'.json',marker)
-        start=time.monotonic();process=None;failure=None;samples=[];exit_code=None
+        start=time.monotonic();process=None;failure=None;failure_resources=None;samples=[];exit_code=None
         # Raw output never enters Actions stdout and lives outside the child mount.
         with (self.control/(kind+'.stdout')).open('xb') as out,(self.control/(kind+'.stderr')).open('xb') as err:
             try:
@@ -818,6 +824,8 @@ class IsolatedDockerController:
                 exit_code=process.returncode
             except BaseException as error:
                 failure=str(error) if isinstance(error,IsolationError) else 'ISOLATION_CONTROL_FAILURE'
+                observation=getattr(self,'last_resource_observation',None)
+                if observation and observation.get('status')=='OBSERVED_NOT_VALIDATED':failure_resources=dict(observation)
             finally:
                 try:stop=self.stop()
                 except BaseException:
@@ -839,9 +847,13 @@ class IsolatedDockerController:
             final_resources=None
             if failure is None:
                 failure=str(error) if isinstance(error,IsolationError) else 'ISOLATION_RESOURCE_OBSERVATION_FAILED'
+                observation=getattr(self,'last_resource_observation',None)
+                if observation and observation.get('status')=='OBSERVED_NOT_VALIDATED':failure_resources=dict(observation)
         receipt={**marker,'completedUtc':dt.datetime.now(dt.timezone.utc).isoformat(),
                  'elapsedSeconds':round(time.monotonic()-start,3),'exitCode':exit_code,'failure':failure,
                  'stop':stop,'finalResources':final_resources,'resourceSamples':samples,
+                 'resourceFailureObservation':failure_resources,
+                 'terminalResourceObservation':getattr(self,'last_resource_observation',None),
                  'gradleStartCount':self.counts['gradle'],'priorGradleStarts':self.prior_gradle_starts,
                  'localGradleStarts':self.local_gradle_starts,
                  'storageCounters':{'priorStoredBytes':self.prior_stored_bytes,

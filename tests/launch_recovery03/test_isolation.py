@@ -497,6 +497,18 @@ class ControllerTests(unittest.TestCase):
         self.assertGreater(receipt['storageCounters']['cumulativeStoredBytes'],10*m.GIB)
         self.assertEqual(receipt['localGradleStarts'],1)
 
+    def test_failing_and_terminal_free_space_measurements_are_both_preserved(self):
+        c=self.ready();fake=unittest.mock.Mock();fake.poll.return_value=None
+        floor=m.LIMITS['runtimeFreeBytes']
+        volumes=[type('V',(),{'f_bavail':free,'f_frsize':1})() for free in (20*m.GIB,floor-1,floor-2)]
+        with self.sample_fakes(rx=321),patch.object(m.os,'statvfs',side_effect=volumes,create=True),patch.object(c,'stop',return_value={'stopped':True,'remainingContainerProcesses':0}),patch.object(m.subprocess,'Popen',return_value=fake):
+            result=c.run('gradle-observation')
+        self.assertEqual(result['failure'],'ISOLATION_FREE_SPACE');self.assertIsNone(result['finalResources'])
+        self.assertEqual(result['resourceFailureObservation']['freeBytes'],floor-1)
+        self.assertEqual(result['terminalResourceObservation']['freeBytes'],floor-2)
+        self.assertEqual(result['resourceFailureObservation']['receivedBytes'],421)
+        self.assertEqual(result['terminalResourceObservation']['status'],'OBSERVED_NOT_VALIDATED')
+
     def test_missing_prior_storage_contract_rejected_before_control_creation(self):
         plan=fixture();del plan['priorStoredBytes'];dest=Path(self.temp.name)/'missing-prior'
         with self.assertRaisesRegex(m.IsolationError,'STORAGE_PRIOR'):m.IsolatedDockerController(plan,str(dest))
@@ -534,7 +546,7 @@ class ControllerTests(unittest.TestCase):
         with self.sample_fakes(image_bytes=10*m.GIB-160*1024**2),self.assertRaisesRegex(m.IsolationError,'STORAGE_LIMIT'):
             self.controller.sample()
         self.controller.created_elapsed=7150
-        with self.assertRaisesRegex(m.IsolationError,'TASK_TIME_LIMIT'):self.controller.sample()
+        with self.sample_fakes(),self.assertRaisesRegex(m.IsolationError,'TASK_TIME_LIMIT'):self.controller.sample()
 
     def test_counter_reset_rejects(self):
         self.controller.last_rx={'eth0':1000}
@@ -570,7 +582,7 @@ class ControllerTests(unittest.TestCase):
 
     def test_original_task_clock_not_reset(self):
         self.controller.created_elapsed=7201
-        with self.assertRaisesRegex(m.IsolationError,'TASK_TIME_LIMIT'):
+        with self.sample_fakes(),self.assertRaisesRegex(m.IsolationError,'TASK_TIME_LIMIT'):
             self.controller.sample()
 
     def test_host_file_visibility_rejects_before_network(self):

@@ -81,22 +81,42 @@ class SetupMonitor:
         self.initial_elapsed=(dt.datetime.now(dt.timezone.utc)-self.started).total_seconds()
     def sample(self,entry=False):
         elapsed=max((dt.datetime.now(dt.timezone.utc)-self.started).total_seconds(),self.initial_elapsed+time.monotonic()-self.begin)
+        self.last={'observedUtc':dt.datetime.now(dt.timezone.utc).isoformat(),'elapsedSeconds':round(elapsed,3),
+                   'status':'OBSERVED_NOT_VALIDATED','measurementComplete':False}
+        free=shutil.disk_usage(self.root).free;rx=isolation.physical_rx()
+        received=self.prior+sum(rx.values());self.last.update(freeBytes=free,receivedBytes=received)
         require(0<=elapsed<isolation.LIMITS['taskSeconds']-isolation.STOP_RESERVES['taskSeconds'],'TASK_TIME_LIMIT')
-        rx=isolation.physical_rx();require(sorted(rx)==self.baseline['physicalInterfaces'],'NETWORK_INTERFACE_CHANGED')
+        require(sorted(rx)==self.baseline['physicalInterfaces'],'NETWORK_INTERFACE_CHANGED')
         require(self.last_rx is None or all(rx[k]>=self.last_rx[k] for k in rx),'NETWORK_COUNTER_RESET');self.last_rx=rx
-        received=self.prior+sum(rx.values());require(received<8*GIB-64*1024**2,'NETWORK_LIMIT')
+        require(received<8*GIB-64*1024**2,'NETWORK_LIMIT')
         new_images=sum(v for k,v in isolation.images().items() if k not in self.baseline['images'])
         stored=isolation.tree_bytes(self.root)+new_images+64*1024**2
         self.storage_high_water=max(self.storage_high_water,stored);self.sample_count+=1
         cumulative=self.prior_stored+self.storage_high_water
-        free=shutil.disk_usage(self.root).free
-        require(free>=(12*GIB if entry else 8*GIB+128*1024**2),'FREE_SPACE_LIMIT')
-        self.last={'elapsedSeconds':round(elapsed,3),'receivedBytes':received,'taskAndImagesBytes':stored,'freeBytes':free,
+        self.last.update({'taskAndImagesBytes':stored,'freeBytes':free,
                    'priorStoredBytes':self.prior_stored,'currentStorageHighWaterBytes':self.storage_high_water,
                    'cumulativeStoredBytes':cumulative,'sampleCount':self.sample_count,
-                   'measurementComplete':False,'measurementMethod':'Sampled high water; not a proven absolute peak or kernel quota.'}
+                   'measurementMethod':'Sampled high water; not a proven absolute peak or kernel quota.'})
+        require(free>=(12*GIB if entry else 8*GIB+128*1024**2),'FREE_SPACE_LIMIT')
         require(cumulative<10*GIB-isolation.STOP_RESERVES['storedBytes'],'CUMULATIVE_STORAGE_LIMIT')
+        self.last['status']='WITHIN_LIMITS'
         return self.last
+
+def capacity_admission(*,free_bytes,current_stored_bytes,prior_stored_bytes,entry=False):
+    """Reserve room for the remaining budget, not for already present bytes again."""
+    limit=isolation.LIMITS['storedBytes'];floor=isolation.LIMITS['runtimeFreeBytes']
+    require(all(type(v) is int and v>=0 for v in (free_bytes,current_stored_bytes,prior_stored_bytes))
+            and current_stored_bytes+prior_stored_bytes<=limit,'CAPACITY_STORAGE_ACCOUNTING_INVALID')
+    remaining=limit-prior_stored_bytes-current_stored_bytes
+    required=max(floor+remaining,isolation.LIMITS['entryFreeBytes'] if entry else floor)
+    proof={'admitted':free_bytes>=required,'freeBytes':free_bytes,'requiredFreeBytes':required,
+           'runtimeReserveBytes':floor,'authorizedStorageLimitBytes':limit,
+           'priorChargedStorageBytes':prior_stored_bytes,'currentAccountedStorageBytes':current_stored_bytes,
+           'remainingAuthorizedGrowthBytes':remaining,
+           'equation':'free >= max(entry floor when applicable, runtime floor + storage limit - prior charged storage - current accounted storage)',
+           'limitation':'Capacity admission at this instant; existing runtime monitoring remains mandatory, not a kernel quota or absolute-peak proof.'}
+    if not proof['admitted']:raise ExecutionError('TASK_CAPACITY_ADMISSION_FAILED',proof)
+    return proof
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):return None
@@ -626,7 +646,7 @@ def protected_empty_directory(path):
     require(stat.S_ISDIR(s.st_mode) and not p.is_symlink() and s.st_uid==os.getuid()
             and s.st_mode&0o022==0 and not list(p.iterdir()),'PROTECTED_DIRECTORY_CHANGED')
 
-def select_task_volume():
+def select_task_volume(prior_stored_bytes=0):
     candidates=[]
     for name in ('/mnt','/tmp'):
         path=Path(name)
@@ -634,7 +654,46 @@ def select_task_volume():
         candidates.append({'path':name,'device':path.stat().st_dev,'freeBytes':shutil.disk_usage(path).free})
     selected=max(candidates,key=lambda row:row['freeBytes'])
     require(selected['freeBytes']>=12*GIB,'TASK_ENTRY_FREE_SPACE')
-    return Path(selected['path']),{'candidates':candidates,'selected':selected['path'],'existingFilesChanged':False}
+    admission=capacity_admission(free_bytes=selected['freeBytes'],current_stored_bytes=0,
+                                 prior_stored_bytes=prior_stored_bytes,entry=True)
+    return Path(selected['path']),{'candidates':candidates,'selected':selected['path'],
+                                 'capacityAdmission':admission,'existingFilesChanged':False}
+
+def final_source_verification(source,source_baseline,node_baseline,stop):
+    require(isinstance(stop,dict) and stop.get('stopped') is True and stop.get('remainingContainerProcesses')==0,
+            'FINAL_INPUT_CHECK_REQUIRES_CONFIRMED_STOP')
+    result=verify_source(source,source_baseline,node_baseline,observation=OBSERVED_POLICY not in source_baseline)
+    return {**result,'afterConfirmedStop':True,'observedUtc':dt.datetime.now(dt.timezone.utc).isoformat(),
+            'nodeBaselineAvailable':node_baseline is not None}
+
+def publish_verified_candidate(output,payload,receipt,source_proof):
+    """Expose a complete AAB only after all terminal checks have succeeded."""
+    stop=receipt.get('finalStop',{});inputs=source_proof.get('finalVerification',{})
+    resources=receipt.get('finalResources',{})
+    require(receipt.get('status')=='UNSIGNED_AAB_CANDIDATE_VERIFIED' and not receipt.get('failure')
+            and not receipt.get('resourceFailure') and not receipt.get('inputIntegrityFailure')
+            and stop.get('stopped') is True and stop.get('remainingContainerProcesses')==0
+            and inputs.get('status')=='SOURCE_AND_NODE_INPUTS_UNCHANGED'
+            and inputs.get('afterConfirmedStop') is True and inputs.get('nodeBaselineAvailable') is True
+            and resources.get('status')=='WITHIN_LIMITS','CANDIDATE_FINAL_GATES_NOT_PASSED')
+    require(type(payload) is bytes and 0<len(payload)<=200*1024**2
+            and sha(payload)==receipt.get('strictAabSha256'),'CANDIDATE_MEMORY_BYTES_INVALID')
+    floor=isolation.LIMITS['runtimeFreeBytes'];cumulative=resources.get('cumulativeStoredBytes')
+    require(type(cumulative) is int and cumulative+len(payload)<isolation.LIMITS['storedBytes']-isolation.STOP_RESERVES['storedBytes'],
+            'CANDIDATE_PUBLICATION_STORAGE_LIMIT')
+    output=Path(output);destination=output/'candidate.aab'
+    pending=output.parent/(output.name+'-candidate.pending')
+    require(not destination.exists() and not pending.exists(),'CANDIDATE_PUBLICATION_ALREADY_EXISTS')
+    require(shutil.disk_usage(output).free>=floor+len(payload),'CANDIDATE_PUBLICATION_FREE_SPACE')
+    # A failed/partial copy stays beside the publication directory, whose exact
+    # filename allowlist must still permit receipt publication on failure.
+    with pending.open('xb') as stream:stream.write(payload);stream.flush();os.fsync(stream.fileno())
+    require(sha(read_plain(pending,200*1024**2))==receipt['strictAabSha256'],'CANDIDATE_PUBLICATION_DIGEST')
+    free=shutil.disk_usage(output).free
+    require(free>=floor and not destination.exists(),'CANDIDATE_PUBLICATION_FREE_SPACE')
+    os.rename(pending,destination)
+    return {'publishedAfterFinalChecks':True,'bytes':len(payload),'sha256':receipt['strictAabSha256'],
+            'cumulativeStoredBytesIncludingPublication':cumulative+len(payload),'outputVolumeFreeBytesAfterCopy':free}
 
 def install_receipt_signal_handlers(receipt):
     previous={}
@@ -653,7 +712,8 @@ def execute(args):
              'signedAabApprovalUsed':0,'oldRecovery02A3Used':0,'AAB_READY':False,'PRODUCTION_NO_GO':True,'steps':[],
              'networkBoundary':'Public HTTPS/DNS; destination allowlist not enforced. Host/private network denied by isolated controller.',
              'storageBoundary':'Host sampling with reserve, not a kernel byte quota.'}
-    ctl=None;monitor=None;source_proof={};dependency={};aab_proof={};root=None;previous_signals=install_receipt_signal_handlers(receipt)
+    ctl=None;monitor=None;source_proof={};dependency={};aab_proof={};root=None
+    source=None;source_baseline=None;node_baseline=None;aab_payload=None;previous_signals=install_receipt_signal_handlers(receipt)
     try:
         baseline=isolation.capture_baseline()
         require(os.getuid()==0,'TRUSTED_CONTROLLER_ROOT_REQUIRED')
@@ -664,7 +724,7 @@ def execute(args):
                 and args.prior_storage_complete=='true','CARRYOVER_ARGUMENT_BINDING')
         receipt['priorStoredBytes']=args.prior_stored_bytes;receipt['priorGradleStarts']=args.prior_gradle_starts
         receipt['priorStorageEvidence']=carry
-        volume,volume_proof=select_task_volume();receipt['taskVolume']=volume_proof
+        volume,volume_proof=select_task_volume(args.prior_stored_bytes);receipt['taskVolume']=volume_proof
         root=volume/('lr03-'+secrets.token_hex(10));require(not root.exists(),'TASK_ROOT_EXISTS')
         create=subprocess.run(['sudo','-n','install','-d','-m','0700','-o',str(os.getuid()),'-g',str(os.getgid()),'--',str(root)],
                               stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=10)
@@ -733,6 +793,11 @@ def execute(args):
         ctl=isolation.IsolatedDockerController(plan,str(root/'control'))
         ctl.storage_high_water=max(ctl.storage_high_water,monitor.storage_high_water)
         def run(kind):
+            if kind.startswith('gradle-'):
+                current=monitor.sample()
+                admission=capacity_admission(free_bytes=current['freeBytes'],current_stored_bytes=current['taskAndImagesBytes'],
+                                             prior_stored_bytes=current['priorStoredBytes'])
+                receipt.setdefault('buildCapacityAdmissions',[]).append({'kind':kind,**admission})
             receipt['step']=kind;preflight=ctl.prepare();receipt['isolationLastProof']=preflight
             if kind.startswith('gradle-'):
                 ctl.project_directory_checks();ctl.android_preferences_checks()
@@ -795,7 +860,7 @@ def execute(args):
         require(sha(read_plain(candidate,200*1024**2))==sha(aab),'AAB_CHANGED_DURING_AUDIT')
         aab_proof=verification.inspect_unsigned_aab(aab,read_plain(ctl.control/'aab-manifest.stdout',2*1024**2),json.loads(read_plain(ctl.control/'aab-certificates.stdout',64*1024)))
         aab_proof['signed']=False
-        (output/'candidate.aab').write_bytes(aab)
+        aab_payload=aab
         receipt.update(status='UNSIGNED_AAB_CANDIDATE_VERIFIED',step='complete',strictVerificationPassed=True,
           buildReuse='Second call uses fresh Gradle home/project cache and empty declared Gradle build/.gradle/.cxx/.kotlin roots; observation intermediates preserved outside active source. Verified raw Maven files are relocated with byte/inode proof; compiled caches are not reused.')
     except BaseException as e:
@@ -808,15 +873,32 @@ def execute(args):
             try:receipt['finalStop']=ctl.stop()
             except BaseException:receipt['finalStop']={'stopped':False};receipt['status']='BLOCKED';receipt['failure']='FINAL_STOP_UNCONFIRMED'
             receipt['gradleStarts']=ctl.counts['gradle'];receipt['npmStarts']=ctl.counts['npm']
+            if source is not None and source_baseline is not None:
+                try:
+                    source_proof['finalVerification']=final_source_verification(source,source_baseline,node_baseline,receipt['finalStop'])
+                except BaseException as error:
+                    code=str(error) if isinstance(error,ExecutionError) else type(error).__name__
+                    source_proof['finalVerification']={'status':'FAILED_OR_NOT_RUN','reason':code}
+                    receipt['inputIntegrityFailure']=code;receipt['status']='BLOCKED'
+                    if not receipt.get('failure'):receipt['failure']='FINAL_INPUT_INTEGRITY_NOT_PROVEN'
         if monitor is not None:
             try:receipt['finalResources']=monitor.sample()
-            except BaseException as e:receipt['resourceFailure']=str(e) if isinstance(e,ExecutionError) else type(e).__name__
+            except BaseException as e:
+                receipt['resourceFailure']=str(e) if isinstance(e,ExecutionError) else type(e).__name__
+                receipt['terminalResourceObservation']=monitor.last
+                receipt['status']='BLOCKED'
+                if not receipt.get('failure'):receipt['failure']='FINAL_RESOURCE_CHECK_FAILED'
             observed=monitor.storage_high_water
             if ctl is not None:observed=max(observed,getattr(ctl,'storage_high_water',0))
             receipt['storageObservation']={'priorStoredBytes':monitor.prior_stored,'currentObservedHighWaterBytes':observed,
                 'cumulativeObservedHighWaterBytes':monitor.prior_stored+observed,'setupSampleCount':monitor.sample_count,
                 'measurementComplete':False,'conservativeUpperBoundProven':False,
                 'limitation':'Sampled setup/runtime high water is not proof of an absolute peak. Cannot authorize a future VM carry as complete.'}
+        if aab_payload is not None and receipt['status']=='UNSIGNED_AAB_CANDIDATE_VERIFIED':
+            try:receipt['publication']=publish_verified_candidate(output,aab_payload,receipt,source_proof)
+            except BaseException as error:
+                receipt['status']='BLOCKED'
+                receipt['failure']=str(error) if isinstance(error,ExecutionError) else 'CANDIDATE_PUBLICATION_FAILED_'+type(error).__name__
         receipt['completedUtc']=dt.datetime.now(dt.timezone.utc).isoformat()
         write_json(output/'execution-receipt.json',receipt)
         if source_proof:write_json(output/'source-integrity.json',source_proof)
