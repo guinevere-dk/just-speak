@@ -1,6 +1,6 @@
 # RELEASE-004 — 출시 관문 단일 상태표
 
-- **상태: REVIEW / POM_FIXED_A2_MISSING_INPUTS_STOP.** POM 오거부 해소 후 a2 실제1회 실행, 미등록 공개입력3개로 strict 중단. 최초 공개 출시일 **2026-11-11 — MISSED**.
+- **상태: REWORK / USER_APPROVED_A3_CONDITIONAL.** POM 오거부 해소, a2 실제1회 후 미등록 공개입력3개 strict 중단. 사용자가 추가 누락 사전조사·공식 hash 검증을 전제로 a3 1회/누적150분 조건부 승인. 최초 공개 출시일 **2026-11-11 — MISSED**.
 - 전체 **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**.
 - 대상은 한국 출시명 마이 오픽(My OPIc), 무료 월 3회와 월 구독 `monthly-33` 12,900원·총 33회다. 상품 판매 상태는 L3에 기록한다.
 - 최신 실행 지시 기준 `7fcfe6005d6571d35efb542df5e26cdb2d98afba`, 구현 `39dad9fe0c80c093c55889a7fc76984251c12229`. [a2 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-RESULT.md) · [CURRENT](CURRENT.md). 최종 제출 SHA는 Git 이력/응답과 대조.
@@ -9,14 +9,21 @@
 
 | ID | 이전 → 현재 | 최신 관련 증거일·SHA와 확인 계층 | 실사용 차단 | 해제 조건·재검증·승인 주체 |
 | --- | --- | --- | --- | --- |
-| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/14 [a2 실제결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-RESULT.md), 구현39dad9f: 정확한POM대안1건/812pin,435시험PASS, a2 exit1/자손0. 이전POM오거부해소, 추가batch2/3 | Kotlin serialization compiler2.1.20 JAR/POM와 Gson parent2.8.9 POM 미등록. task진입0/실제graph·전체closure·정식서명AAB없음 | 정확한3파일 공식출처/무결성 대조 및 증분정책 검토, a3한회·필요한누적시간 별도승인. a3HOLD, strict/기존pin·AAB0/1보존. 후속서명/Play별도 |
+| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/14 [a2 실제결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-RESULT.md), 구현39dad9f: 정확한POM대안1건/812pin,435시험PASS, a2 exit1/자손0. 이전POM오거부해소, 추가batch2/3 | Kotlin serialization compiler2.1.20 JAR/POM와 Gson parent2.8.9 POM 미등록. task진입0/실제graph·전체closure·정식서명AAB없음 | **2026-11-14 사용자 조건부 통합 승인**: 정확한3파일 및 정적 추가누락 공식출처/무결성 검증과 최소pin 후 a3한회≤20분; 기존 사용량 승계 총150분. Cfree진입≥12GiB·실행중≥8GiB+128MiB, RX8GiB/root10GiB/0원 불변. 사전증명미달시a3HOLD, strict/기존pin/AAB0/1보존. 후속서명/Play/삭제별도 |
 | L2 핵심 앱 E2E | BLOCKED → **BLOCKED** | 11/11 `7db57e17317f0076b4de8ee8c60cfddd0294d9cb`, 11/12 기준 커밋에 ChatGPT 검토. 기기 신원·Debug APK 서명/내용만 확인, 설치·녹음0. 소스에서 QA06 vault 비활성·expo-audio 확인. [CAP20 결과](reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md) · [검토](reports/RELEASE-004-PUBLIC-CAPACITY-20-CHATGPT-REVIEW.md) | Google 로그인→vault→질문→M4A 저장·재실행→ASR→생성·분석/오류 복구의 동일 후보 실증 부재. 분석은 후보 계정 경로에서도 거부 | L1의 signed Internal Play 설치본 하나를 선택. 사용자 승인된 테스터·데이터·기기에서 새 녹음·재생·저장, 제한 AI·복구를 실측. AI 검증은 L4/L5의 통제 확인과 별도 승인 이후 진행 |
 | L3 무료·구독·권리 | BLOCKED → **BLOCKED** | 11/12 기준 소스에 무료3/월 총33·12,900원. 11/08 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`에 과거 미활성/기존 횟수권 정책 충돌, 11/04 서버 `8d31ca303c7ab3cc40b910c667c013d537d5f9bf`는 합성 회귀. [상품 계약](../src/commerce/billing/INTEGRATION.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [서버 검증](reports/RELEASE-003-RESULT.md) | 현재 Play 활성 상태 UNKNOWN. 구매 확인·예약/차감·복원·환불 및 RTDN 미실측. 유료 권리와 기존 회수·삭제 기록 보존 필요 | 소유자가 실제 상품/트랙·라이선스 테스터 및 기존 원장 보존 절차 확인. 사용자 승인 후 검증용 구매/복원/갱신·취소·환불/중복 이벤트에서 지급·차감·ACK·RTDN 대사 확인 |
 | L4 AI 비용·한도·중단 | BLOCKED → **BLOCKED** | 11/11 CAP17 `3a4c0dd55d0b093682b424aafc5de1b85d2756b8` test-only, CAP18 `d1e5f0b10538737222c67316a2d73f8abfbd761f` 실험 사전검토. 11/08 운영 확인 당시 공유 조직 강제 월 $15, just-speak 프로젝트 한도 없음. [CAP17](reports/RELEASE-004-PUBLIC-CAPACITY-17-RESULT.md) · [CAP18](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) | 모든 live 진입점 비용 예약·기동 HOLD·긴급 OFF·복구·경보 미실증. 현재 프로젝트 cap·키 귀속·공급자 usage/실청구 UNKNOWN | 소유자가 전용 시험 프로젝트/키 귀속·강제 한도와 수신 책임자 확인. 사용자 별도 승인 후 비개인 SHA 고정 2파일로 ASR 최대 2회·재시도0, usage/집계/청구 대조. Terra 계수·생성, 운영 적용과 장애 시험은 별도 범위 |
 | L5 운영 연결·롤백 | BLOCKED → **BLOCKED** | 11/08 운영 보고 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`의 Render 두 배포 관측과 11/04 Track B 실행 전 STOP. Git 후보와 실배포 분리. [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [Track B](reports/RELEASE-004-RESULT.md) | 현재 배포·Firebase·flag UNKNOWN. 독립 백업/격리 복원, 비용 중단·롤백·알림 실수신 및 운영 책임 미증명 | 소유자가 두 서비스 SHA·비밀 제외 설정/권한·책임자·예비금·독립 저장 위치 확인. 사용자 별도 승인 후 호환 복원과 writer 중단, 알림 수신, 제한 배포·되돌리기에서 권리/비용 원장 보존 검증 |
 | L6 Play 정책·심사 | UNKNOWN → **UNKNOWN** | 11/03 `c2b15ca0b3b8aa4c0026ec6ac445f40f2b65e3b8` 과거 Play 관측, 11/04 R2 `9989b475865155a6f77f9d1d7abcc5a6c1d74668` 재확인 불가, 11/06 인증서만 후속 확인. 11/12 공식 일반 정책 확인. [Play 관측](reports/RELEASE-001-PLAY-GATES.md) · [R2](reports/RELEASE-004-PLAY-FOLLOWUP-R2.md) | 계정 경고·이의 결과, Internal/Production 자격, 최신 listing·Data safety·삭제 이행, 심사 결과는 OWNER_VERIFICATION_REQUIRED | 소유자가 Console에서 현재 경고/트랙/버전/필수 선언과 실제 데이터 처리 일치 확인. 필요 시 심사 제출·공개는 사용자 승인. [개인 계정 테스트 요건](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) · [계정 삭제](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) · [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) |
 
-**변화량:** 관문해제0/6. 기존POM오거부해소와 실제a2 실행은 진전이지만 다음미등록3파일에서중단. 이번Gradle1·추가batch2/3·이전PhaseA1/1·AAB0/1. L1~L5 BLOCKED/L6 UNKNOWN·AAB_READY=false·NO_GO, a3/TASK026/028/TrackB HOLD. 최우선P0는L1 실제graph/서명Internal88 부재.
+**변화량:** 관문해제0/6. 기존POM오거부해소와 실제a2는 진전이지만 미등록3파일에서중단. 추가batch2/3소진·a3**조건부1회만 승인**(아직0회), 이전PhaseA1/1·AAB0/1. 누적150분은 이전/이후 작업 사용량 승계. L1~L5 BLOCKED/L6 UNKNOWN·AAB_READY=false·NO_GO, TASK026/028/TrackB HOLD. 최우선P0는L1 실제graph/서명Internal88 부재.
+
+## 2026-11-14 A2 검토·사용자 조건부 a3 승인 — 현재 유효
+
+- [a2 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-RESULT.md)·[ChatGPT A2 검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-CHATGPT-REVIEW-20261114.md) 기준: 기존POM오거부 해결, 435관련시험 PASS, 실제 a2 1회/strict 안전중단. graph0·signedAAB0·관문0/6.
+- 사용자 **`조건부 통합 승인`**: Kotlin serialization-compiler-plugin-embeddable2.1.20 JAR/POM과 gson-parent2.8.9 POM **3개를 cache 관측값만으로 신뢰하지 않고 공식 배포 원문·해시/출처 검증**, 공개 bootstrap/포함 plugin의 추가 missing 가능성을 **a3 전에 정적 전이 조사**, 각 정확한 파일/GAV별 독립 확인 가능한 pin만 최소 증분. 기존812pin의 교체/삭제·Gradle `--write-verification-metadata` 결과 자동신뢰·전면 verification 완화 금지. 사전조사 미완료면 실행하지 않는다.
+- 예산: 기존 전체작업시간**110분48.296초**(2026-11-14 13:11:42 KST 최종관측)를 승계한 누적한도 **150분(+30)**, a3 **단1회/Gradle 자체≤20분**. 추가 batch 2/3 소진·PhaseA1/1, a4/새 재시도 미승인. 기존 hostRX8GiB, 새root10GiB, 비용0원, C:여유 시작12GiB/실행중8GiB+128MiB 보호선 불변. 예산/공식 무결성/안전 경계 미충족 시 즉시 STOP.
+- **파일삭제·캐시교체·키/P12/DPAPI·사용자자료·운영DB/Firebase/Render·유료AI·Play·실결제·실기기/서명AAB 미승인.** 공유OS의 하드 격리/강제 egress 미증명, publisher PGP 미검증 위험은 남는다. a3 이후 새 missing 발생해도 자동 해시 등록/재호출 금지. L1~L5 BLOCKED, L6 UNKNOWN, AAB_READY=false, PRODUCTION_NO_GO 유지.
 
 ## 2026-11-12 이전 ChatGPT 검토·Phase A READY 승인 기록 (새 실행 증거0)
 
