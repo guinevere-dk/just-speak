@@ -1,0 +1,49 @@
+{
+  "actualJavaGradleBuildOrCiCallsByAudit": 0,
+  "executionSession": "RELEASE-004-LAUNCH-RECOVERY-03-BUILD-SESSION-02",
+  "frozenRefs": {
+    "release/account-p0-completion-20261104": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+    "release/isolated-play-signing-20261104": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "release/minimal-88-20261103": "0e632c59d775e072936044d5dce247ae74fb8cc2"
+  },
+  "implementationSha": "d79199ae2c25a4ebe4d4dc3a32cd6e888edcfe28",
+  "inputManifestSha256": "8fc5c0e2bec00c693351834e4987be415460c72ec19481a5fe8337b75e74526e",
+  "inputs": {
+    "controlFiles": {
+      "bytes": 345045,
+      "count": 9,
+      "credentialPatternHits": 0,
+      "gitBlobAndSha256Match": true,
+      "protectedPathCount": 0
+    },
+    "files": {
+      "bytes": 5326842,
+      "count": 389,
+      "credentialPatternHits": 0,
+      "gitBlobAndSha256Match": true,
+      "protectedPathCount": 0
+    }
+  },
+  "limitations": [
+    "Credential scans are bounded pattern/path checks, not proof that arbitrary content can never be sensitive.",
+    "Runtime container isolation must be established by the dispatched run, not by this static audit."
+  ],
+  "observedUtc": "2026-11-14T08:17:39.348452+00:00",
+  "priorHistoryPreserved": {
+    "commit": "b3eb309474a8c604475ba1f90718f34e3308d850",
+    "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-EVIDENCE/run-accounting.json",
+    "previousGradleStarts": 1,
+    "previousStoragePeak": "UNPROVEN",
+    "sha256": "8341059557c22d3be2003ad33d56410bae5679ffcde8c84ba0b1368fa851f909"
+  },
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "workflowChecks": {
+    "containerRuntimeProof": "NOT_REEXECUTED_BY_THIS_AUDIT",
+    "executionVmCheckouts": 0,
+    "preparationCheckoutsPersistCredentials": false,
+    "secretExpressions": 0,
+    "trustedControllerUsesEmptyExplicitEnvironment": true,
+    "writePermissions": 0
+  },
+  "workflowSha256": "57999eb08f1b8e1c63f0771aa0b442f81bb1a2eaa31a1f88cc67cc4ed6c45d85"
+}

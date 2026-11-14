@@ -83,3 +83,8 @@ Gradle/SDK/NDK/build-tools/CMake **5개 공식 배포본 총 952,938,976 bytes**
 - 결과 artifact ZIP SHA256: R3 `834c37586726e30fa4e344f52f1c9a7d59595b30725ce3bf426ff27572a240b8`. GitHub digest와 다운로드 bytes를 대조했다. 원본 로컬 증거는 보존하고 공개 적합한 영수증만 Git에 기록했다.
 
 최종 상태는 **REVIEW**이며 Codex의 최종 PASS가 아니다. 다음 TASK를 발행하거나 시작하지 않는다.
+
+
+## 2026-11-14 사용자 “좋아. 빌드해” 후속 REVIEW
+
+[별도 후속 빌드 결과](RELEASE-004-LAUNCH-RECOVERY-03-BUILD-RESULT.md): 새 세션 Gradle1/2·24.095초 exit1, Java17/21 공식 HTTPS PASS 후 Gradle9 프로젝트 폴더 권한에서 중단. AAB0. 최소 권한 수정 `12358450273c6206f5eae01c779ff85d6121c1c0`와206회귀 PASS, 실제 수정 후 재실행0. 이전 본문과 이력은 보존하며 최신 상태는 후속 보고서를 따른다.

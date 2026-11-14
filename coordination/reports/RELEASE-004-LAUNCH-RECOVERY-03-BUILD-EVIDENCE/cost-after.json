@@ -1,0 +1,14 @@
+{
+  "observedUtc": "2026-11-14T08:30:33.956859+00:00",
+  "billableUsd": 0,
+  "includedConsumedUsd": 0.39,
+  "includedTotalUsd": 12,
+  "beforeRunIncludedConsumedUsd": 0.37,
+  "displayedIncreaseUsd": 0.02,
+  "displayMayRoundOrLag": true,
+  "paidUsageBudgetUsd": 0,
+  "paidUsageBlockedVerifiedBeforeDispatch": true,
+  "configurationChanges": 0,
+  "storageDisplayed": "0 GB / 0.5 GB; rounded display",
+  "timingApiRunDurationMs": 165000
+}

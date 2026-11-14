@@ -1,0 +1,15 @@
+{
+  "observedUtc": "2026-11-14T08:15:05.9149958+00:00",
+  "baselineUtc": "2026-11-14T04:52:22.1945184+00:00",
+  "conservativeIncludesPriorRoundAndIdle": true,
+  "priorLocalRxBytes": 1987559416,
+  "tailReserveBytes": 536870912,
+  "freeBytes": 41704259584,
+  "implementationSha": "d79199ae2c25a4ebe4d4dc3a32cd6e888edcfe28",
+  "workflowSha": "f2edcb6f6b1f671b331592b8607d4c29bbd8079e",
+  "manifestSha256": "8fc5c0e2bec00c693351834e4987be415460c72ec19481a5fe8337b75e74526e",
+  "costBillableUsd": 0,
+  "includedRemainingUsd": 11.63,
+  "budgetUsd": 0,
+  "paidUsageBlocked": true
+}

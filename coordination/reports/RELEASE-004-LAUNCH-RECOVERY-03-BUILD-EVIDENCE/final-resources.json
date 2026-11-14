@@ -1,0 +1,15 @@
+{
+  "observedUtc": "2026-11-14T08:31:49.3637631+00:00",
+  "sessionStartUtc": "2026-11-14T08:01:00Z",
+  "elapsedSeconds": 1849.3637631,
+  "limitSeconds": 3600,
+  "conservativeLocalReceiveChargeBytes": 2038278204,
+  "newRemoteReceiveChargeBytes": 2551557143,
+  "totalReceiveChargeBytes": 4589835347,
+  "limitReceiveBytes": 8589934592,
+  "freeBytes": 57331666944,
+  "absoluteStoragePeakProven": false,
+  "newGradleStarts": 1,
+  "newCIRuns": 1,
+  "existingFilesDeleted": 0
+}

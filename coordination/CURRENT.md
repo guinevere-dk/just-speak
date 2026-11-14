@@ -6,7 +6,21 @@
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [RECOVERY-03 새 목표](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) · [02 검토/전환](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-CHATGPT-REVIEW.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / REVIEW — UNSIGNED_AAB_BLOCKED
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / 후속 REVIEW — UNSIGNED_AAB_BLOCKED
+
+| 항목 | 현재 |
+|---|---|
+| 상태/지시 | **REVIEW / PARTIAL**, 실제 AAB 미확보. 사용자 “좋아. 빌드해”의 [직접 승인 기록](reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-AUTHORIZATION.json), [후속 결과](reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-RESULT.md). ChatGPT 검토 대기 |
+| 실제 실행 | [CI run4](https://github.com/guinevere-dk/just-speak/actions/runs/43574954411), 이번 세션 dispatch1, npm1 성공, **Gradle1/2·24.095초 exit1**, 엄격 재빌드0·graph0·AAB0·자손0 |
+| 기술 진전 | JDK17/21 공개 CA·공식 Foojay HTTPS200/715bytes/SHA 확인. 다음 단계의 RN `:shared` 프로젝트 폴더 쓰기 권한 오류 확인. 앱 컴파일 전 실행기 보호 설정과 Gradle9 요구 충돌 |
+| 실행/수정 SHA | 실제 실행 `d79199ae2c25a4ebe4d4dc3a32cd6e888edcfe28`, workflow `f2edcb6f6b1f671b331592b8607d4c29bbd8079e`. 사후 최소 권한 수정 `12358450273c6206f5eae01c779ff85d6121c1c0`, **206 PASS/0 FAIL/0 제외**. 수정 후 실제 Linux 재실행0 |
+| 입력 보존 | source389개·npm28,853개 SHA 불변. 동결 앱88·runner·서버 불변, 키/Firebase/DB/기기/운영 접근0, 기존 자료 삭제0 |
+| 자원·비용 | 실행 수신 charge4,539,116,559bytes, 저장 관측 최고3,634,573,158bytes, **절대 peak 증명은 미완료**. 추가 청구$0, 포함 사용 표시$0.39/$12. 새 세션60분·2회 예산 및 이전 이력 별도 보존 |
+| 단일 재실행 차단 | **STORAGE_CARRYOVER_UNPROVEN**. 기존 실행 VM 종료 후 새 VM과의 누적 저장 상한을 검증 완료로 바꿀 근거 없음. 남은1회는 미사용. 두 호출은 현재 구현의 관측/엄격 단계이며 Gradle 자체의 필수 조건은 아님 |
+| 최소 후속 | 수정 실행기로 별도 유한 비서명 빌드1묶음(최대2회·전체60분·8GiB수신/10GiB저장·$0) 승인 제안만 기록. 자동 실행/다음 TASK 발행0 |
+| 출시/권한 | L1~L5 BLOCKED/L6 UNKNOWN, **AAB_READY=false / PRODUCTION_NO_GO**. signedAAB0/1·기존02a3 0/1, TASK026/028/TrackB HOLD |
+
+## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-03 / 이전 세션 REVIEW — UNSIGNED_AAB_BLOCKED
 
 | 항목 | 현재 |
 |---|---|

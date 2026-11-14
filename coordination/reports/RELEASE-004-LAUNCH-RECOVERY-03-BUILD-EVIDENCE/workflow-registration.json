@@ -1,0 +1,12 @@
+{
+  "workflowRegistrationSha": "f2edcb6f6b1f671b331592b8607d4c29bbd8079e",
+  "defaultParent": "f0902af593e735feabb85bc9d9c6934ac30c6c34",
+  "onlyChangedPath": ".github/workflows/release004-launch-recovery-03.yml",
+  "force": false,
+  "branchProtected": false,
+  "runId": 43574954411,
+  "runUrl": "https://github.com/guinevere-dk/just-speak/actions/runs/43574954411",
+  "dispatchObservedUtc": "2026-11-14T08:15:40Z",
+  "workflowRunNumber": 4,
+  "workflowRunAttempt": 1
+}

@@ -1,0 +1,70 @@
+{
+  "files": [
+    {
+      "path": "cost-after.json",
+      "bytes": 449,
+      "sha256": "91d71b913ff48ccce209736d2c7444de55b14317dd6ce3ff5d9821c5c8f0ae61"
+    },
+    {
+      "path": "dispatch-preflight.json",
+      "bytes": 590,
+      "sha256": "b53e562776f2a22ca6670dbbe0cb84b2f3685f139a0f570a51fb2436351120fc"
+    },
+    {
+      "path": "execution-receipt.json",
+      "bytes": 15098,
+      "sha256": "eb9f0a8b1019e4213c160f7dc1e2b2c0e4ccd6583da77407a65d1d5c017ccf11"
+    },
+    {
+      "path": "final-resources.json",
+      "bytes": 486,
+      "sha256": "e88c84f4390485861c300ce9c5571a66ca17e2179b9853c14d6accf74aca1d77"
+    },
+    {
+      "path": "local-validation.json",
+      "bytes": 807,
+      "sha256": "9634f606b46b9a7f3fe3057c65786485069080549201e3dda84ce2c43792213a"
+    },
+    {
+      "path": "public-input-readonly-validation.json",
+      "bytes": 2018,
+      "sha256": "9d7637a628d4318dd17a8c8c815af1c3b8df38bf86273206d2875acd8adc2c0a"
+    },
+    {
+      "path": "repair-validation.json",
+      "bytes": 461,
+      "sha256": "5f77b7f6b42759b2077ebc65fe242991dcf8cb2bd38707156c104eb0da94ed47"
+    },
+    {
+      "path": "run-accounting.json",
+      "bytes": 1517,
+      "sha256": "d6710c06a520363b762c52f65b71404c700e042c2940ed55a90e1a4d5422c018"
+    },
+    {
+      "path": "run4-summary.json",
+      "bytes": 3885,
+      "sha256": "65fc825cb1e7585c3dc058d08834ed48ad1690742215c7c2ee7bba01c911fdde"
+    },
+    {
+      "path": "source-integrity.json",
+      "bytes": 1811,
+      "sha256": "285948f481a24e8d34b29873ac0d4adc8727b739b22ebe87cf46198badc3f87b"
+    },
+    {
+      "path": "workflow-registration.json",
+      "bytes": 482,
+      "sha256": "d1b8d2ba9cb933940b811b206374f68ea5924a9b043e2200283457a46c5c8630"
+    },
+    {
+      "path": "workflow-render-receipt.json",
+      "bytes": 491,
+      "sha256": "3bc4541354e5b949eaec17b65dd753df2aa82325bd648f679b4fe0e4e1311847"
+    }
+  ],
+  "copiedRunReceiptsWithoutModification": true,
+  "resultArtifactZipSha256": "601109243126c0fdcc90e801bb84ade5d360fdfc7966fa141cfcabbb20258fa5",
+  "rawLogsPublished": false,
+  "personalAbsolutePaths": 0,
+  "secretScan": "PASS",
+  "absolutePeakStorageProven": false
+}

@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "tests": 206,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "elapsedSeconds": 20.142,
+  "suite": "tests/launch_recovery03",
+  "repairSha": "12358450273c6206f5eae01c779ff85d6121c1c0",
+  "actualCorrectedLinuxGradleRuns": 0,
+  "actualCorrectedLinuxProjectCanaryRuns": 0,
+  "workspaceCheck": "PASS final canonical workspace version1.1.9 code88 at1235845",
+  "diffCheck": "PASS",
+  "originalAppRunnerServerModified": false
+}

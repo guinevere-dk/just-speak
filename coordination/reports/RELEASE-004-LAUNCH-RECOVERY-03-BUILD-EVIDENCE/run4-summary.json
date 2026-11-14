@@ -1,0 +1,107 @@
+{
+  "runId": 43574954411,
+  "status": "BLOCKED",
+  "failure": "OBSERVATION_BUILD_FAILED_NO_SAFE_RETRY",
+  "gradleStarts": 1,
+  "gradleRemaining": 1,
+  "npmStarts": 1,
+  "strictBuildStarts": 0,
+  "aabCount": 0,
+  "gradleDurationSeconds": 24.095,
+  "exitCode": 1,
+  "errorSummary": {
+    "categories": [
+      "PLUGIN_RESOLUTION"
+    ],
+    "lines": [
+      "Here are the highlights of this release:",
+      " - Test reporting improvements",
+      " - Error and warning improvements",
+      " - Build authoring improvements",
+      "FAILURE: Build completed with 3 failures.",
+      "",
+      "1: Task failed with an exception.",
+      "-----------",
+      "* Where:",
+      "Settings file '[PATH]' line: 21",
+      "",
+      "* What went wrong:",
+      "Error resolving plugin [id: 'com.facebook.react.settings']",
+      "> Configuring project with invalid directory",
+      "    Configuring project ':shared' without an existing directory is not allowed. The configured projectDirectory '[PATH]' does not exist, can't be written to or is not a directory.",
+      ""
+    ],
+    "rawLogBytes": 2606,
+    "rawLogPublished": false,
+    "rawLogSha256": "3f24da489cef16efba98efaa9048138ded487e0707f673618e18e92c07b1ef06",
+    "rootCauseConfirmed": false
+  },
+  "publicJavaTls": {
+    "checks": [
+      {
+        "caSha256": "d06fe4f3efa7921c6181352cfaf60e7f59cee227b3048a2c1219d28172131a19",
+        "certificateEntries": 120,
+        "httpStatus": 200,
+        "jdk": "jdk17",
+        "keyEntries": 0,
+        "markerBytes": 715,
+        "markerSha256": "f133249a18754ae6a1d2701d00d849b1afba7b0683ddb5fc1b18a70071cec2fa",
+        "status": "PUBLIC_JAVA_TLS_PASS"
+      },
+      {
+        "caSha256": "d06fe4f3efa7921c6181352cfaf60e7f59cee227b3048a2c1219d28172131a19",
+        "certificateEntries": 120,
+        "httpStatus": 200,
+        "jdk": "jdk21",
+        "keyEntries": 0,
+        "markerBytes": 715,
+        "markerSha256": "f133249a18754ae6a1d2701d00d849b1afba7b0683ddb5fc1b18a70071cec2fa",
+        "status": "PUBLIC_JAVA_TLS_PASS"
+      }
+    ],
+    "defaultCertificateAndHostnameValidation": true,
+    "gradleStarts": 0
+  },
+  "finalStop": {
+    "remainingContainerProcesses": 0,
+    "stopped": true
+  },
+  "finalResources": {
+    "cumulativeStoredBytes": 3634573158,
+    "currentStorageHighWaterBytes": 3634573158,
+    "elapsedSeconds": 1041.014,
+    "freeBytes": 10788806656,
+    "measurementComplete": false,
+    "measurementMethod": "Sampled high water; not a proven absolute peak or kernel quota.",
+    "priorStoredBytes": 0,
+    "receivedBytes": 4539116559,
+    "sampleCount": 942,
+    "taskAndImagesBytes": 3634573158
+  },
+  "storageObservation": {
+    "conservativeUpperBoundProven": false,
+    "cumulativeObservedHighWaterBytes": 3634573158,
+    "currentObservedHighWaterBytes": 3634573158,
+    "limitation": "Sampled setup/runtime high water is not proof of an absolute peak. Cannot authorize a future VM carry as complete.",
+    "measurementComplete": false,
+    "priorStoredBytes": 0,
+    "setupSampleCount": 942
+  },
+  "resultZipSha256": "601109243126c0fdcc90e801bb84ade5d360fdfc7966fa141cfcabbb20258fa5",
+  "sourceUnchangedChecks": [
+    {
+      "nodeFiles": 0,
+      "nodeInventorySha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceFiles": 389,
+      "sourceInventorySha256": "405cc9a14777c6aa6514d93f48d300a001451dabb4dcee3ce31e53f76f07a5a9",
+      "status": "SOURCE_AND_NODE_INPUTS_UNCHANGED"
+    },
+    {
+      "nodeFiles": 28853,
+      "nodeInventorySha256": "733548cb7d2dd3df6b919ef89bc6f9f52dde0583100ca0752f193b8fc536a469",
+      "sourceFiles": 389,
+      "sourceInventorySha256": "405cc9a14777c6aa6514d93f48d300a001451dabb4dcee3ce31e53f76f07a5a9",
+      "status": "SOURCE_AND_NODE_INPUTS_UNCHANGED"
+    }
+  ]
+}

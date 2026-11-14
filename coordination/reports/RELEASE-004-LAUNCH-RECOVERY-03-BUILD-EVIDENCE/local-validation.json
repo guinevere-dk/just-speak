@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "suite": "tests/launch_recovery03",
+  "tests": 198,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "elapsedSeconds": 107.896,
+  "workspaceCheck": "PASS",
+  "diffCheck": "PASS",
+  "implementationSha": "d79199ae2c25a4ebe4d4dc3a32cd6e888edcfe28",
+  "actualGradleStartedByTests": 0,
+  "postTestChange": "Added executionSession to receipt only; no execution behavior change",
+  "filesChanged": [
+    "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-AUTHORIZATION.json",
+    "scripts/launch_recovery03/execute.py",
+    "scripts/launch_recovery03/isolation.py",
+    "scripts/launch_recovery03/workflow.py",
+    "tests/launch_recovery03/test_execute.py",
+    "tests/launch_recovery03/test_isolation.py",
+    "tests/launch_recovery03/test_workflow.py"
+  ]
+}
