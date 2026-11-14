@@ -54,6 +54,91 @@ class OfficialCacheTests(unittest.TestCase):
             out=v.verify_observed_cache(root,self.base,lambda *_:self.fail('existing pins must not redownload'))
         self.assertEqual(out['summary']['requests'],0);self.assertEqual(out['summary']['addedArtifacts'],0)
 
+    def test_unpadded_gradle_sha1_address_is_verified_without_path_mutation(self):
+        raw=next(str(i).encode() for i in range(1000) if hashlib.sha1(str(i).encode()).hexdigest().startswith('0'))
+        full=hashlib.sha1(raw).hexdigest()
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder).resolve();target=root/'example.public/library/1.2.3'/full.lstrip('0')/'library-1.2.3.aar'
+            target.parent.mkdir(parents=True);target.write_bytes(raw)
+            original=self.body;self.body=raw
+            try:out=v.verify_observed_cache(root,self.base,self.fetch)
+            finally:self.body=original
+            self.assertEqual(out['summary']['addedArtifacts'],1)
+            self.assertEqual(target.read_bytes(),raw)
+            self.assertEqual(v._pins(out['xml_bytes'])[self.key],(hashlib.sha256(raw).hexdigest(),))
+            self.assertFalse((target.parent.parent/full).exists())
+
+    def test_unpadded_sha1_address_does_not_accept_different_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder).resolve();target=root/'example.public/library/1.2.3/1/library-1.2.3.aar'
+            target.parent.mkdir(parents=True);target.write_bytes(self.body)
+            with self.assertRaisesRegex(v.VerificationError,'CACHE_CONTENT_ADDRESS_MISMATCH'):
+                v.verify_observed_cache(root,self.base,self.fetch)
+            self.assertEqual(self.calls,[])
+
+    def test_two_previously_approved_pom_variants_both_keep_exact_pins(self):
+        key=('org.jetbrains.kotlin.plugin.serialization','org.jetbrains.kotlin.plugin.serialization.gradle.plugin',
+             '1.9.24','org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom')
+        bodies=json.loads((ROOT/'coordination/reports/RELEASE-004-LAUNCH-RECOVERY-02-POM-REVIEW-EVIDENCE/official-pom-bytes.json').read_bytes())
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder).resolve()
+            for row in bodies.values():
+                raw=row['utf8'].encode();p=root/key[0]/key[1]/key[2]/hashlib.sha1(raw).hexdigest()/key[3]
+                p.parent.mkdir(parents=True);p.write_bytes(raw)
+            out=v.verify_observed_cache(root,self.base,lambda *_:self.fail('already approved variants must not redownload'))
+            self.assertEqual(out['summary']['observedFiles'],2)
+            self.assertEqual(out['summary']['observedUniqueArtifacts'],1)
+            self.assertEqual(v._pins(out['xml_bytes'])[key],v._pins(self.base)[key])
+
+    def test_authenticated_module_maps_only_same_coordinate_filename(self):
+        modulekey=self.key[:3]+('library-1.2.3.module',)
+        remote='library-release.aar'
+        module=json.dumps({'variants':[{'files':[{'name':self.key[3],'url':remote,'size':len(self.body),'sha256':hashlib.sha256(self.body).hexdigest()}]}]}).encode()
+        self.add(modulekey,module)
+        def fetch(url,limit):
+            self.calls.append(url);name=url.rsplit('/',1)[-1]
+            raw=module if name.startswith(modulekey[3]) else self.body
+            if name.endswith('.sha256'):raw=hashlib.sha256(raw).hexdigest().encode()
+            elif name.endswith('.sha1'):raw=hashlib.sha1(raw).hexdigest().encode()
+            return {'url':url,'status':200,'body':raw}
+        out=v.verify_observed_cache(self.root,self.base,fetch)
+        artifact=next(r for r in out['provenance'] if r['name']==self.key[3])
+        self.assertTrue(artifact['officialUrl'].endswith('/'+remote))
+        self.assertEqual(artifact['moduleFileMapping']['moduleSha256'],hashlib.sha256(module).hexdigest())
+        self.assertTrue(self.calls[0].endswith('.module'))
+        self.assertEqual(v._pins(out['xml_bytes'])[self.key],(hashlib.sha256(self.body).hexdigest(),))
+
+    def test_module_alias_rejects_url_escape_or_checksum_change(self):
+        for url in ('../other.aar','https://other.example/a.aar','dir/a.aar'):
+            raw=json.dumps({'variants':[{'files':[{'name':'a.aar','url':url,'size':1,'sha256':'0'*64}]}]}).encode()
+            with self.assertRaisesRegex(v.VerificationError,'MODULE_ALIAS_FILENAME'):
+                v._module_file_aliases(('g','a','1','a.module'),raw)
+            self.assertEqual(v._module_file_aliases(('g','a','1','a.module'),raw,{('g','a','1','different.aar')}),{})
+            with self.assertRaisesRegex(v.VerificationError,'MODULE_ALIAS_FILENAME'):
+                v._module_file_aliases(('g','a','1','a.module'),raw,{('g','a','1','a.aar')})
+
+    def test_conflicting_aliases_from_separate_modules_are_rejected(self):
+        def module(name,url):
+            raw=json.dumps({'variants':[{'files':[{'name':'cached.aar','url':url,'size':1,'sha256':'a'*64}]}]}).encode()
+            return v._module_file_aliases(('g','a','1',name),raw)
+        aliases={};v._merge_module_aliases(aliases,module('first.module','first.aar'))
+        before=dict(aliases)
+        with self.assertRaisesRegex(v.VerificationError,'MODULE_ALIAS_CONFLICT'):
+            v._merge_module_aliases(aliases,module('second.module','second.aar'))
+        self.assertEqual(aliases,before)
+
+    def test_gnu_checksum_format_requires_exact_digest_and_filename(self):
+        h=hashlib.sha1(self.body).hexdigest()
+        self.assertEqual(v._parse_published_checksum((h+'  /public/repository/library-1.2.3.aar\n').encode(),'sha1',self.key[3]),h)
+        for body in ((h+'  different.aar').encode(),(h+'  ../library-1.2.3.aar').encode(),(h+'\n'+h).encode()):
+            with self.assertRaises(v.VerificationError):v._parse_published_checksum(body,'sha1',self.key[3])
+        def fetch(url,limit):
+            r=self.fetch(url,limit)
+            if url.endswith('.sha1'):r['body']=('0'*40+'  '+self.key[3]).encode()
+            return r
+        with self.assertRaisesRegex(v.VerificationError,'OFFICIAL_CHECKSUM_MISMATCH'):
+            v.verify_observed_cache(self.root,self.base,fetch)
+
     def test_official_byte_mismatch_stops_without_fallback(self):
         def fetch(url,limit):self.calls.append(url);return {'url':url,'status':200,'body':b'different'}
         with self.assertRaisesRegex(v.VerificationError,'OFFICIAL_CACHE_BYTES_MISMATCH'):v.verify_observed_cache(self.root,self.base,fetch)

@@ -7,6 +7,7 @@ HTTPS transport. Same-origin checksums are not independent publisher signatures.
 from __future__ import annotations
 import hashlib
 import io
+import json
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -146,15 +147,62 @@ def _cache_inventory(cache_root):
                 _plain(p);require(len(parts)==4,'CACHE_LAYOUT')
                 group,module,version,hashdir=parts
                 require(_PART.fullmatch(p.name) and '..' not in p.name
-                    and re.fullmatch('[a-f0-9]{40}',hashdir)
+                    and re.fullmatch('[a-f0-9]{1,40}',hashdir)
                     and p.name.endswith(('.jar','.aar','.pom','.module','.zip','.klib'))
                     and 'snapshot' not in version.lower()
                     and version.lower() not in ('latest','release','latest.release','latest.integration'),'CACHE_ARTIFACT_IDENTITY')
                 total+=s.st_size
                 require(0<s.st_size<=MAX_FILE_BYTES and total<=MAX_BYTES and len(rows)<MAX_FILES,'CACHE_TOTAL_LIMIT')
-                rows.append(((group,module,version,p.name),p,s.st_size,hashdir))
+                # Gradle's hexadecimal cache address may omit leading zeroes.
+                # Normalize only the comparison value; SHA1 bytes and SHA256
+                # policy checks below remain exact, and no cache path changes.
+                rows.append(((group,module,version,p.name),p,s.st_size,hashdir.zfill(40)))
     require(rows,'CACHE_EMPTY')
     return sorted(rows,key=lambda r:(r[0],r[3])),total
+
+
+def _module_file_aliases(key,raw,selected_keys=None):
+    """Read same-directory filename aliases only after authenticating the module."""
+    if not key[3].endswith('.module'):return {}
+    try:document=json.loads(raw)
+    except (ValueError,UnicodeError):raise VerificationError('MODULE_ALIAS_JSON') from None
+    require(isinstance(document,dict) and isinstance(document.get('variants',[]),list),'MODULE_ALIAS_SCHEMA')
+    out={}
+    for variant in document.get('variants',[]):
+        require(isinstance(variant,dict) and isinstance(variant.get('files',[]),list),'MODULE_ALIAS_SCHEMA')
+        for f in variant.get('files',[]):
+            require(isinstance(f,dict),'MODULE_ALIAS_SCHEMA')
+            name,url=f.get('name'),f.get('url')
+            if name==url:continue
+            if selected_keys is not None and isinstance(name,str) and key[:3]+(name,) not in selected_keys:continue
+            require(isinstance(name,str) and isinstance(url,str) and _PART.fullmatch(name)
+                    and _PART.fullmatch(url) and '..' not in name and '..' not in url,'MODULE_ALIAS_FILENAME')
+            require(type(f.get('size')) is int and 0<f['size']<=MAX_FILE_BYTES
+                    and isinstance(f.get('sha256'),str) and re.fullmatch('[a-f0-9]{64}',f['sha256']),'MODULE_ALIAS_DIGEST')
+            target=key[:3]+(name,)
+            row={'remoteName':url,'bytes':f['size'],'sha256':f['sha256'],
+                 'authenticatedModule':list(key),'moduleSha256':digest(raw)}
+            require(target not in out or out[target]==row,'MODULE_ALIAS_CONFLICT')
+            out[target]=row
+    return out
+
+
+def _merge_module_aliases(existing,incoming):
+    for key,row in incoming.items():
+        require(key not in existing or existing[key]==row,'MODULE_ALIAS_CONFLICT')
+    existing.update(incoming)
+
+
+def _parse_published_checksum(raw,kind,name):
+    try:text=raw.decode('ascii').strip()
+    except UnicodeError:raise VerificationError('OFFICIAL_CHECKSUM_ENCODING') from None
+    size=64 if kind=='sha256' else 40
+    match=re.fullmatch(r'([a-fA-F0-9]{'+str(size)+r'})(?:[ \t]+\*?([A-Za-z0-9_./-]+))?',text)
+    require(match is not None,'OFFICIAL_CHECKSUM_FORMAT')
+    if match[2]:
+        p=PurePosixPath(match[2])
+        require(p.name==name and '..' not in p.parts,'OFFICIAL_CHECKSUM_FILENAME')
+    return match[1].lower()
 
 
 def verify_observed_cache(cache_root,base_policybytes,fetchfunc):
@@ -176,7 +224,7 @@ def verify_observed_cache(cache_root,base_policybytes,fetchfunc):
     pins,alternatives=_base(base_policybytes)
     require(callable(fetchfunc),'OFFICIAL_TRANSPORT_REQUIRED')
     rows,total=_cache_inventory(cache_root);start=time.monotonic()
-    used=0;request_count=0;seen=set();observed={};provenance=[];additions={}
+    used=0;request_count=0;seen=set();observed={};provenance=[];additions={};aliases={};selected_keys={r[0] for r in rows}
     def fetch(url,maximum):
         nonlocal used,request_count
         require(time.monotonic()-start<=MAX_SECONDS,'VERIFICATION_TIME_LIMIT')
@@ -199,6 +247,10 @@ def verify_observed_cache(cache_root,base_policybytes,fetchfunc):
         return response
     def official(key,cached):
         group,module,version,name=key
+        alias=aliases.get(key)
+        if alias:
+            require(len(cached)==alias['bytes'] and digest(cached)==alias['sha256'],'MODULE_ALIAS_CACHE_BYTES')
+            name=alias['remoteName']
         suffix='/'+group.replace('.','/')+'/'+module+'/'+version+'/'+name
         attempts=[];found=None
         for repo in REPOSITORIES:
@@ -218,34 +270,38 @@ def verify_observed_cache(cache_root,base_policybytes,fetchfunc):
                 'status':side['status'],'responseBytes':len(side['body'])}
             sidecars.append(row)
             if side['status']==404:continue
-            try:text=side['body'].decode('ascii').strip().lower()
-            except UnicodeError:raise VerificationError('OFFICIAL_CHECKSUM_ENCODING') from None
-            require(re.fullmatch('[a-f0-9]{'+str(64 if kind=='sha256' else 40)+'}',text)
-                    and hashlib.new(kind,body).hexdigest()==text,'OFFICIAL_CHECKSUM_MISMATCH')
+            text=_parse_published_checksum(side['body'],kind,name)
+            require(hashlib.new(kind,body).hexdigest()==text,'OFFICIAL_CHECKSUM_MISMATCH')
             checks[kind]=text;row['value']=text
         require(checks,'OFFICIAL_CHECKSUM_ABSENT')
-        return {'group':group,'module':module,'version':version,'name':name,'officialUrl':url,'officialFinalUrl':final_url,
+        return {'group':group,'module':module,'version':version,'name':key[3],'officialUrl':url,'officialFinalUrl':final_url,
                 'bytes':len(body),'sha256':digest(body),'cacheMatchesOfficial':True,
+                'moduleFileMapping':alias,
                 'publishedChecksums':checks,'originAttempts':attempts,'sidecars':sidecars,
                 'checksumFinalOriginMatchesArtifact':all(urlsplit(s['finalUrl']).netloc==urlsplit(final_url).netloc for s in sidecars if s['status']==200),
                 'evidenceTier':'OFFICIAL_HTTPS_BYTES_AND_PUBLISHED_CHECKSUM','independentPublisherSignatureVerified':False}
-    for key,path,size,hashdir in rows:
+    # A cached display filename can differ from its repository filename. Only
+    # already-authenticated .module bytes may supply that same-directory alias.
+    for key,path,size,hashdir in sorted(rows,key=lambda r:(not r[0][3].endswith('.module'),r[0],r[3])):
         require(time.monotonic()-start<=MAX_SECONDS,'VERIFICATION_TIME_LIMIT')
         raw=_stable_bytes(path,size);h=digest(raw)
         require(hashlib.sha1(raw).hexdigest()==hashdir,'CACHE_CONTENT_ADDRESS_MISMATCH')
         if key in observed:
-            require(observed[key]==h,'CACHE_DUPLICATE_IDENTITY_MISMATCH')
-            continue
-        observed[key]=h
+            if h in observed[key]:continue
+            require(h in pins.get(key,()) and observed[key].issubset(set(pins.get(key,()))),'CACHE_DUPLICATE_IDENTITY_MISMATCH')
+            observed[key].add(h)
+        else:observed[key]={h}
         if h in pins.get(key,()):
             provenance.append({'group':key[0],'module':key[1],'version':key[2],'name':key[3],
                 'bytes':size,'sha256':h,'status':'EXISTING_REVIEWED_PIN_MATCH','officialRedownloaded':False})
+            _merge_module_aliases(aliases,_module_file_aliases(key,raw,selected_keys))
             continue
         row=official(key,raw)
         if key in pins:
             row['status']='EXISTING_PIN_MISMATCH_REQUIRES_EXPLICIT_REVIEW'
             raise VerificationError('EXISTING_POLICY_HASH_MISMATCH',provenance+[row])
         row['status']='NEW_OFFICIAL_BYTES_AND_CHECKSUM_MATCH';provenance.append(row);additions[key]=h
+        _merge_module_aliases(aliases,_module_file_aliases(key,raw,selected_keys))
     root=ET.fromstring(base_policybytes);components=root.find('{'+NS+'}components')
     by_id={(c.get('group'),c.get('name'),c.get('version')):c for c in components}
     for key,h in sorted(additions.items()):
