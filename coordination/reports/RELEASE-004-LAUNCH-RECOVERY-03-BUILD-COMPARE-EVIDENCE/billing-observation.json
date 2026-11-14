@@ -1,0 +1,17 @@
+{
+  "observedUtc": "2026-11-14T10:03:00Z",
+  "observationTimePrecision": "approximately one minute; UI observation during this turn",
+  "beforeIncludedUsd": 0.44,
+  "afterIncludedUsd": 0.49,
+  "includedLimitUsd": 12,
+  "billableUsd": 0,
+  "budgetUsd": 0,
+  "paidUsageBlocked": true,
+  "storageUi": "0 GB / 0.5 GB (rounded)",
+  "settingMutations": 0,
+  "sourceUrls": [
+    "https://github.com/settings/billing",
+    "https://github.com/settings/billing/budgets"
+  ],
+  "displayLimitations": "UI values are rounded and may lag; timing API zero is not proof of no consumed usage."
+}

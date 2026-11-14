@@ -1,0 +1,50 @@
+{
+  "hashBasis": "Exact JSON file bytes; folder attributes disable Git text conversion for JSON. No private raw logs included.",
+  "files": [
+    {
+      "path": "baseline-comparison.json",
+      "bytes": 3455,
+      "sha256": "75aa038c15f8e11b7398ed743dfe92d8c3d09a3dbb1bc7bcd5794d5ca4ac9b6a"
+    },
+    {
+      "path": "billing-observation.json",
+      "bytes": 597,
+      "sha256": "85b038abae19485934b1398c212f9187775d22b2392039fe41fde6c218e92a3e"
+    },
+    {
+      "path": "dispatch-preflight.json",
+      "bytes": 599,
+      "sha256": "7c284d12c3b23b033953133a59290a093eb422fd2d9d46a019e42e528aa67a61"
+    },
+    {
+      "path": "execution-receipt.json",
+      "bytes": 20234,
+      "sha256": "9b76e540377a5d166cfd925d14f82f6d522eef2c96ac7a42dd87f7df9d091acd"
+    },
+    {
+      "path": "local-final-resource-observation.json",
+      "bytes": 569,
+      "sha256": "91772910ec9502bb6d114020eabb44d52925d307d88e6c24cc9c8345fe5935de"
+    },
+    {
+      "path": "run-accounting.json",
+      "bytes": 4869,
+      "sha256": "00b0d75161a43d54a486228f7a15ddf387a9df1f82e37643abb80ad9176eaee0"
+    },
+    {
+      "path": "source-integrity.json",
+      "bytes": 3664,
+      "sha256": "9372f0362502c1e4263b9ff86272cd9c4773de0fb337dda3bf4fd25ac8dde67e"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 2215,
+      "sha256": "5e4651a127e5c582fbd7e8eadabc8d432ad65d060f3b55f0412929f9ceece3a7"
+    },
+    {
+      "path": "workflow-render-receipt.json",
+      "bytes": 491,
+      "sha256": "20b466fdc22b08d2ff30a23f3fe117ef92fe42586278090fd04d1561f89e1ccc"
+    }
+  ]
+}

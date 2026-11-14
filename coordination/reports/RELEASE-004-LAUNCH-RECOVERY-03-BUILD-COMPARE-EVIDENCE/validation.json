@@ -1,0 +1,55 @@
+{
+  "postImplementationSha": "dc31f3936f69444d875f9dc6c764799cc6412dca",
+  "executionImplementationSha": "e4f6b67a1c28ba47fa6c71261bce0d782f26f29e",
+  "preExecutionValidation": {
+    "fullSuiteTests": 227,
+    "reportedSeconds": 13.55,
+    "status": "PASS",
+    "thenNativeStreamHashCompatibilityFix": "isolation78 PASS; no persisted raw full-suite log"
+  },
+  "postExecutionValidation": {
+    "command": "python -B -m unittest discover -s tests/launch_recovery03 -p test_*.py",
+    "exitCode": 0,
+    "elapsedSeconds": 13.672,
+    "rawLogSha256": "035b0d62b1aaf8157ba5a7942ef86132999f7fd6b0d7c4100c2652bbf48e3f8f",
+    "rawLogBytes": 344,
+    "outputTail": [
+      "..............................................................................................................................................................................................................................................",
+      "----------------------------------------------------------------------",
+      "Ran 238 tests in 13.356s",
+      "",
+      "OK"
+    ],
+    "tests": 238,
+    "passed": 238,
+    "failed": 0,
+    "skipped": 0,
+    "unittestReportedSeconds": 13.356
+  },
+  "initialPostTestAttempt": {
+    "testsRun": 238,
+    "passed": 237,
+    "errors": 1,
+    "cause": "Windows denied synthetic hardlink creation in restricted test temp; WinError5",
+    "implementationFailure": false,
+    "rawLogSha256": "fe4913f5ecfedff0f869579f3524a9193cc44dcd863cb1a07c08dd17e56ec32a",
+    "rawLogPublished": false,
+    "resolution": "Same unchanged suite passed with authorized file permissions"
+  },
+  "workspaceCheck": {
+    "status": "PASS",
+    "version": "1.1.9",
+    "versionCode": 88,
+    "release82Ancestor": true
+  },
+  "diffCheck": "PASS",
+  "postFixActualGradleCalls": 0,
+  "postFixWorkflowRegistrations": 0,
+  "protectedRefs": {
+    "app88": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "runner": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "server": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "localByproduct": "One newly generated Python bytecode file preserved and individually locally excluded; not uploaded",
+  "existingDataDeletionCount": 0
+}

@@ -6,7 +6,21 @@
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [RECOVERY-03 새 목표](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) · [02 검토/전환](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-CHATGPT-REVIEW.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / 재시도 REVIEW — UNSIGNED_AAB_BLOCKED
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / 성공 빌드 대조 REVIEW — BLOCKED_FREE_SPACE
+
+| 항목 | 현재 |
+|---|---|
+| 상태/지시 | **REVIEW / 구현 PARTIAL / AAB BLOCKED**. 사용자 성공 Alpha87부터 비교·수정·실제 빌드 지시의 [승인 기록](reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-COMPARE-AUTHORIZATION.json) · [상세 결과](reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-COMPARE-RESULT.md). ChatGPT 검토 대기 |
+| 성공 기준 대조 | 실제 Alpha87 AAB26,418,191bytes/SHA 일치. 앱87→88 제품6파일은 버전·고지 변경, package/lock/native 빌드 입력 변경 없음. Windows warm cache/internalPlay에서 새 Linux cold cache/unsigned defaultRelease로 실행 환경·variant가 달라짐 |
+| 실제 실행 | [run6](https://github.com/guinevere-dk/just-speak/actions/runs/43582539577), dispatch1·npm1 성공·**Gradle1/2,217.498초**, 여유 공간 보호선으로 강제 종료(exitCode=null). 엄격0·확보AAB0·자손0 |
+| 기술 진전 | Android 전용 설정 폴더·원래 HOME 보호·TLS/프로젝트 권한 실제 PASS. CMake/Ninja/Clang/AAPT2/Hermes 실제 실행5개 PASS. 앱 native 전체 빌드 성공 판정 아님 |
+| 실행 SHA | 구현 `e4f6b67a1c28ba47fa6c71261bce0d782f26f29e`, workflow `57a64b05c636222a940d8fb73232d7f834c55174`. 실행 전227시험 PASS. 사후 용량/실패 계측 후보 `dc31f3936f69444d875f9dc6c764799cc6412dca`·238 PASS; 추가 실제 실행0 |
+| 최우선 차단 | **새 빌드 VM 용량 부족**. 시작13.57GiB에서 보호선8GiB+128MiB를 제외하면 약5.45GiB만 사용 가능. 작업10GiB+보호선 동시 수용에는 최소18.125GiB, 권장20GiB 여유 필요 |
+| 계측 한계 | 저장 표본 최고5,879,315,564bytes, 최종RX/실패시 정확한여유/Gradle후 source/npm SHA검사 UNKNOWN·미완료. 과거·이번 절대peak 미입증 유지. 추가청구$0·포함사용$0.49/$12 |
+| 최소 후속 | 새 일회용 VM의 불필요한 사전설치 공개 도구만 공간 준비하는 명시 범위와 새 유한 빌드 묶음 제안. 실제20GiB 이상 확인 후 같은 VM에서 관측/공식검증/엄격 빌드. 현 세션 남은1회 미사용·자동재개0 |
+| 보호/출시 | 동결 앱88·runner·서버·키·사용자 자료 보존, 금지접근0·기존자료삭제0. signedAAB0/1·02a3 0/1, TASK026/028/TrackB HOLD. L1~L5 BLOCKED/L6 UNKNOWN, **AAB_READY=false / PRODUCTION_NO_GO** |
+
+## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-03 / 재시도 REVIEW — UNSIGNED_AAB_BLOCKED
 
 | 항목 | 현재 |
 |---|---|

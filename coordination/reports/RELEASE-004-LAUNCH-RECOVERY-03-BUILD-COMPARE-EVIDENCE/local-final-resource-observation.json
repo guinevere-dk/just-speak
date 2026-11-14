@@ -1,0 +1,14 @@
+{
+  "observedUtc": "2026-11-14T10:07:13.7920100+00:00",
+  "baselineUtc": "2026-11-14T09:29:07.777484Z",
+  "baselineReceivedBytes": 9638902026,
+  "physicalReceivedBytes": 10689871024,
+  "deltaBytes": 1050968998,
+  "priorLocalChargeWithReserve": 594144162,
+  "includedTailReserveBytes": 536870912,
+  "localReservedChargeStillCoversActual": false,
+  "volumeFreeBytes": 53810229248,
+  "interfaceCount": 2,
+  "deletionCount": 0,
+  "scope": "Physical local adapters include unrelated traffic; conservative baseline predates session. Remote final RX UNKNOWN."
+}

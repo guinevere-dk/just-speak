@@ -1,0 +1,10 @@
+{
+  "workflowSha256": "bf13e547a4fe70d6d5aa2692734a936073bca0173da2d7caa49197f3fcd4e806",
+  "manifestSha256": "cc53850f62ec43ff9d98fa34e7a7fcf8517bfa23c1418d26c1b073c0a63729ca",
+  "bootstrapSha256": "dde2d32992a4d9945fd8f2371e13cbdee6a11569b5d8437efa1cb38fc0c30efe",
+  "workflowPath": ".github/workflows/release004-launch-recovery-03.yml",
+  "sourceFiles": 389,
+  "controlFiles": 9,
+  "implementationSha": "e4f6b67a1c28ba47fa6c71261bce0d782f26f29e",
+  "dispatchPerformed": false
+}

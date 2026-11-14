@@ -1,0 +1,106 @@
+{
+  "baselineSourceSha": "5a22872d21263f33bdcb90e1b5164101fa03e68b",
+  "targetSourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "alpha87Aab": {
+    "bytes": 26418191,
+    "sha256": "dc252905989b66a9786ed4562168fe8feda5c69b6549203d7e492d8903643a63",
+    "readOnlyHashChecked": true
+  },
+  "successfulLog": {
+    "sha256": "bddd03d28ec9da90a42741ec0bf4548887d18361d6afe947cfd66ac9f55623fe",
+    "buildSeconds": 111,
+    "tasks": 282,
+    "executed": 33,
+    "upToDate": 249,
+    "variant": "internalPlayRelease"
+  },
+  "productDiffNumstat": [
+    "2\t2\tandroid/app/build.gradle",
+    "2\t2\tapp.json",
+    "1\t1\tsrc/config/accountDeletion.ts",
+    "4\t4\tsrc/config/aiDataDisclosure.ts",
+    "2\t2\tsrc/config/appVersion.ts",
+    "15\t7\tsrc/config/privacyPolicy.ts"
+  ],
+  "unchangedBuildInputs": [
+    {
+      "path": "package.json",
+      "sha256": "08ed041f358bdce9369659ad025828a0ead5780235984e357df5a9317f7cb81a",
+      "identical": true
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+      "identical": true
+    },
+    {
+      "path": "android/settings.gradle",
+      "sha256": "f9f11ccf33de131b8451dc5de8be3b1336e83db488327d7f96edf7a57d0f97d1",
+      "identical": true
+    },
+    {
+      "path": "android/build.gradle",
+      "sha256": "bdb916d3fe7085c9e9f3bb45bd5eacb97f5d2c5a2b2af965642f7d904739ca68",
+      "identical": true
+    },
+    {
+      "path": "android/gradle.properties",
+      "sha256": "d02b52da10bf3abb24279fd102df47694b8130a6b7fe6110cc47a9476ac8673c",
+      "identical": true
+    },
+    {
+      "path": "android/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+      "identical": true
+    },
+    {
+      "path": "scripts/buildAndroidPlayBundle.ps1",
+      "sha256": "ea7dc5fd6c8270721404eb21f1e75a3b4a08f614fd2b74b7499ef83849d5954f",
+      "identical": true
+    },
+    {
+      "path": "android/app/dksoft-signing.gradle",
+      "sha256": "8884adb0f3085a73561cdd43a636f6981df6910fb537dcb9e1700f8008871ca4",
+      "identical": true
+    },
+    {
+      "path": "android/app/play-upload-signing.gradle",
+      "sha256": "53e9bae0d7ccb1cd733a05d4b45977f00990b5603d5006d76748f0de4002a16d",
+      "identical": true
+    },
+    {
+      "path": "android/app/internal-play-canary.gradle",
+      "sha256": "48d598b2fd2ff5489a56694c4b560d7691552022095e993bcfb46013696f3ac2",
+      "identical": true
+    },
+    {
+      "path": "android/app/firebase-client-config.gradle",
+      "sha256": "0f9239f741255ecadfdcd632547aa102248ba93745326a9d659d31d31d43610a",
+      "identical": true
+    },
+    {
+      "path": "App.tsx",
+      "sha256": "e6e37e77f980f0120ad565c023cc5c8bdca9620d676e9d04788a4dba6d9a7092",
+      "identical": true
+    },
+    {
+      "path": "AppMain.tsx",
+      "sha256": "365d6d61a45dc6dd47441253f0366cc17ed02fc046b1a2cf1df366e2397c3300",
+      "identical": true
+    },
+    {
+      "path": "metro.config.js",
+      "status": "ABSENT_IN_BOTH",
+      "identical": true
+    },
+    {
+      "path": "babel.config.js",
+      "status": "ABSENT_IN_BOTH",
+      "identical": true
+    }
+  ],
+  "historicalJavaNodeCmakeVersions": "UNKNOWN; do not infer from TASK018 or current tools",
+  "protectedPrivateInputsRead": 0,
+  "frozenRefsChanged": 0,
+  "gradleCalls": 0
+}

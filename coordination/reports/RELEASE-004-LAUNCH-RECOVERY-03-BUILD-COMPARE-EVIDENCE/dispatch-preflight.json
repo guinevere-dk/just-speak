@@ -1,0 +1,16 @@
+{
+  "observedUtc": "2026-11-14T09:50:58.3403362+00:00",
+  "baselineUtc": "2026-11-14T18:29:07.777484+09:00",
+  "baselineReceivedBytes": 9638902026,
+  "priorLocalRxBytes": 594144162,
+  "tailReserveBytes": 536870912,
+  "freeBytes": 57269587968,
+  "billableUsd": 0,
+  "includedConsumedUsd": 0.44,
+  "includedTotalUsd": 12,
+  "budgetUsd": 0,
+  "paidUsageBlocked": true,
+  "workflowSha": "57a64b05c636222a940d8fb73232d7f834c55174",
+  "implementationSha": "e4f6b67a1c28ba47fa6c71261bce0d782f26f29e",
+  "manifestSha256": "cc53850f62ec43ff9d98fa34e7a7fcf8517bfa23c1418d26c1b073c0a63729ca"
+}
