@@ -1,0 +1,23 @@
+{
+  "status": "APPROVED_ATTEMPT_PREPARED",
+  "attemptId": "local87-r3",
+  "authorizationSha256": "a06811ef09520cb3ac8bf487769553f4c7a9af173aa2f6118a34d8842d9bd684",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "wrapperSha256": "0037ccc5f8e5e1233dc08e2ba85a9f02a711e95c15a73d067390a3e40d8644a7",
+  "initSha256": "d97f28685c27829425d7c7b9945848dae2b75b703e121b44cc2e0746cc5d3767",
+  "policySha256": "4d6f7314381b6394cacef7807b06a9647d9f0dcdbe0b4c26ba0a791175c35e10",
+  "reusedPublicRepository": "control/local87-r2/public-maven",
+  "publicRepositoryManifestSha256": "0c4c6bd12f005b03b5d367f0546e9bf27e25dfbab868f1cdebc17858a6e58236",
+  "newAarCopies": 0,
+  "publicReportsArchived": [
+    {
+      "path": "source/android/build/reports/problems/problems-report.html",
+      "bytes": 135766,
+      "sha256": "d66dd3b25eb846fc997fe31eee2d3afeac272c3e4c2447b2b0a98652fad7b78f"
+    }
+  ],
+  "previousAttemptPreserved": "local87-r2",
+  "GradleCalls": 0,
+  "privateInputsRead": 0,
+  "originalInputsChanged": 0
+}

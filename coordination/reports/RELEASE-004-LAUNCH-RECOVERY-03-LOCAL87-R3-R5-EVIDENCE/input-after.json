@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-R5",
+  "status": "PUBLIC_INPUTS_PRESERVED",
+  "checkedUtc": "2026-11-14T12:41:24.746523+00:00",
+  "inputManifestSha256": "80d45dd69dc2601c4adb4524531f3140d0018b143ecfef54a27dbe888bdf7665",
+  "nodeManifestSha256": "8d905a4209f8ea6139684577935d2d622d51146b838db7c20712bdc649222f20",
+  "inputComparisons": [
+    {
+      "group": "frozenPublicSource",
+      "expectedFiles": 389,
+      "matchedFiles": 389,
+      "actualBytesHashed": 5326842,
+      "issues": []
+    },
+    {
+      "group": "originalPublicNode",
+      "expectedFiles": 28968,
+      "matchedFiles": 28968,
+      "actualBytesHashed": 489671210,
+      "issues": []
+    }
+  ],
+  "frozenRefs": [
+    {
+      "branch": "release/minimal-88-20261103",
+      "expectedSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+      "actualSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+      "matches": true
+    },
+    {
+      "branch": "release/isolated-play-signing-20261104",
+      "expectedSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+      "actualSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+      "matches": true
+    },
+    {
+      "branch": "release/account-p0-completion-20261104",
+      "expectedSha": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+      "actualSha": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+      "matches": true
+    }
+  ],
+  "r5BoundPublicInputs": [
+    {
+      "input": "local87-r1Wrapper",
+      "candidateRelativePath": "source/scripts/buildAndroidPlayBundle.ps1",
+      "bytes": 12109,
+      "sha256": "8404bcb61347582cd59b15c7e79b1f1810d0fe092c8766187afb6c334b756856",
+      "expectedSha256": "8404bcb61347582cd59b15c7e79b1f1810d0fe092c8766187afb6c334b756856",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r2Wrapper",
+      "candidateRelativePath": "source/scripts/buildAndroidPlayBundle-local87-r2.ps1",
+      "bytes": 12268,
+      "sha256": "07e8f141a9c7bcaf0d046181bdc0e7b9ccb25f3ac704f498e65928662f5d3b97",
+      "expectedSha256": "07e8f141a9c7bcaf0d046181bdc0e7b9ccb25f3ac704f498e65928662f5d3b97",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r3Wrapper",
+      "candidateRelativePath": "source/scripts/buildAndroidPlayBundle-local87-r3.ps1",
+      "bytes": 12268,
+      "sha256": "0037ccc5f8e5e1233dc08e2ba85a9f02a711e95c15a73d067390a3e40d8644a7",
+      "expectedSha256": "0037ccc5f8e5e1233dc08e2ba85a9f02a711e95c15a73d067390a3e40d8644a7",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r4Wrapper",
+      "candidateRelativePath": "source/scripts/buildAndroidPlayBundle-local87-r4.ps1",
+      "bytes": 12363,
+      "sha256": "9da562a023fe614b00d73ea03bbdfa307706d184d202f344ca24221c5d7cc8b0",
+      "expectedSha256": "9da562a023fe614b00d73ea03bbdfa307706d184d202f344ca24221c5d7cc8b0",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r5Wrapper",
+      "candidateRelativePath": "source/scripts/buildAndroidPlayBundle-local87-r5.ps1",
+      "bytes": 12442,
+      "sha256": "cd48b121db72af28fbd1e49de90c790c4f26159786530f697abc99f8df55af4b",
+      "expectedSha256": "cd48b121db72af28fbd1e49de90c790c4f26159786530f697abc99f8df55af4b",
+      "matchesBefore": true
+    },
+    {
+      "input": "R5StrictVerificationPolicy",
+      "candidateRelativePath": "source/android/gradle/verification-metadata.xml",
+      "bytes": 343969,
+      "sha256": "f7c76a7a77c427021c47fde37eace208469437d5571735918e4ddeb67eee5074",
+      "expectedSha256": "f7c76a7a77c427021c47fde37eace208469437d5571735918e4ddeb67eee5074",
+      "matchesBefore": true
+    },
+    {
+      "input": "R4PolicyPreserved",
+      "candidateRelativePath": "control/local87-r5/prior-evidence/verification-metadata.xml",
+      "bytes": 340214,
+      "sha256": "4d6f7314381b6394cacef7807b06a9647d9f0dcdbe0b4c26ba0a791175c35e10",
+      "expectedSha256": "4d6f7314381b6394cacef7807b06a9647d9f0dcdbe0b4c26ba0a791175c35e10",
+      "matchesBefore": true
+    },
+    {
+      "input": "R5ReleaseInit",
+      "candidateRelativePath": "control/local87-r5/local87-release-repository.init.gradle",
+      "bytes": 2923,
+      "sha256": "5af8b31214c2539921b41d5a8ed9c280e363ef3307043c4dac486e335f6311c9",
+      "expectedSha256": "5af8b31214c2539921b41d5a8ed9c280e363ef3307043c4dac486e335f6311c9",
+      "matchesBefore": true
+    },
+    {
+      "input": "R5TransformInit",
+      "candidateRelativePath": "control/local87-r5/local87-transform-repository.init.gradle",
+      "bytes": 3224,
+      "sha256": "c6b23ff90aaa03420698ba092d868367ba72e9f031066c00ea65389060dca749",
+      "expectedSha256": "c6b23ff90aaa03420698ba092d868367ba72e9f031066c00ea65389060dca749",
+      "matchesBefore": true
+    },
+    {
+      "input": "R5LintInit",
+      "candidateRelativePath": "control/local87-lint/local87-lint-repository.init.gradle",
+      "bytes": 3381,
+      "sha256": "045355fde4c58fc6defda539c99b59c205a58ce08334d6dcba84f5ef3aab252c",
+      "expectedSha256": "045355fde4c58fc6defda539c99b59c205a58ce08334d6dcba84f5ef3aab252c",
+      "matchesBefore": true
+    }
+  ],
+  "attemptEvidence": [
+    {
+      "input": "local87-r1/launch-contract.json",
+      "candidateRelativePath": "control/launch-contract.json",
+      "bytes": 474,
+      "sha256": "1c9deaba7aad99da4025aaa0ba5a7d2a9876b8850bdd43a69103a6f9dcbfca03",
+      "expectedSha256": "1c9deaba7aad99da4025aaa0ba5a7d2a9876b8850bdd43a69103a6f9dcbfca03",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r1/signed-build-attempt.json",
+      "candidateRelativePath": "control/signed-build-attempt.json",
+      "bytes": 309,
+      "sha256": "58ab14e615a86db72be517d8272e416b2ebb3145c83fa1bb08788957d034f63b",
+      "expectedSha256": "58ab14e615a86db72be517d8272e416b2ebb3145c83fa1bb08788957d034f63b",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r1/receipt",
+      "candidateRelativePath": "control/local87-launch-receipt.json",
+      "bytes": 1499,
+      "sha256": "67433d7794e4a4d5c823abc39f52b21088a23d144d4b5bfc6afb1acadb3918eb",
+      "expectedSha256": "67433d7794e4a4d5c823abc39f52b21088a23d144d4b5bfc6afb1acadb3918eb",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r2/launch-contract.json",
+      "candidateRelativePath": "control/local87-r2/launch-contract.json",
+      "bytes": 597,
+      "sha256": "4aaf02cda39f861ebbe2122cfed414f145843c13c52d5214cb72f64e75b10062",
+      "expectedSha256": "4aaf02cda39f861ebbe2122cfed414f145843c13c52d5214cb72f64e75b10062",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r2/signed-build-attempt.json",
+      "candidateRelativePath": "control/local87-r2/signed-build-attempt.json",
+      "bytes": 339,
+      "sha256": "fffa4a97567cb14ebb8abcf0fa357a0e3b3de619c902fd78505200ad621f331c",
+      "expectedSha256": "fffa4a97567cb14ebb8abcf0fa357a0e3b3de619c902fd78505200ad621f331c",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r2/receipt",
+      "candidateRelativePath": "control/local87-r2/local87-launch-receipt.json",
+      "bytes": 1819,
+      "sha256": "038c31497e18aee4baeb92fa7e1d25e254041624fc4ca6d4fc6c5ccc5b3994d2",
+      "expectedSha256": "038c31497e18aee4baeb92fa7e1d25e254041624fc4ca6d4fc6c5ccc5b3994d2",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r3/launch-contract.json",
+      "candidateRelativePath": "control/local87-r3/launch-contract.json",
+      "bytes": 1221,
+      "sha256": "8aaae0b7ca02b0e614ac603f1b4273d6f28205b206c901252071d4b6dbdd3ccc",
+      "expectedSha256": "8aaae0b7ca02b0e614ac603f1b4273d6f28205b206c901252071d4b6dbdd3ccc",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r3/signed-build-attempt.json",
+      "candidateRelativePath": "control/local87-r3/signed-build-attempt.json",
+      "bytes": 511,
+      "sha256": "1a54e62104e20f1d3bd6150f1311f4d80f23124205fb588ae70b2b27f29cf53e",
+      "expectedSha256": "1a54e62104e20f1d3bd6150f1311f4d80f23124205fb588ae70b2b27f29cf53e",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r3/receipt",
+      "candidateRelativePath": "control/local87-r3/local87-launch-receipt.json",
+      "bytes": 2474,
+      "sha256": "8fcdc49f3d82e5cc65fe5380bacf18795808bb7efe3dbbc7e60b5521fd8ea246",
+      "expectedSha256": "8fcdc49f3d82e5cc65fe5380bacf18795808bb7efe3dbbc7e60b5521fd8ea246",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r4/launch-contract.json",
+      "candidateRelativePath": "control/local87-r4/launch-contract.json",
+      "bytes": 1411,
+      "sha256": "bd5f6aa2c66a4a58f4207eac86b32f87bd181b96f8f2d95acf5ff6d0d4e18ccd",
+      "expectedSha256": "bd5f6aa2c66a4a58f4207eac86b32f87bd181b96f8f2d95acf5ff6d0d4e18ccd",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r4/signed-build-attempt.json",
+      "candidateRelativePath": "control/local87-r4/signed-build-attempt.json",
+      "bytes": 511,
+      "sha256": "4e51b62341881d7cb7114a28ab1a4ff8a66f8b39b5fb04c81f41acdbc1d511d4",
+      "expectedSha256": "4e51b62341881d7cb7114a28ab1a4ff8a66f8b39b5fb04c81f41acdbc1d511d4",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r4/receipt",
+      "candidateRelativePath": "control/local87-r4/local87-launch-receipt.json",
+      "bytes": 2767,
+      "sha256": "be2ee84703847f32b95bfffd8274c931404a016c0564bc6b7e9067dcd4290987",
+      "expectedSha256": "be2ee84703847f32b95bfffd8274c931404a016c0564bc6b7e9067dcd4290987",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r5/launch-contract.json",
+      "candidateRelativePath": "control/local87-r5/launch-contract.json",
+      "bytes": 1591,
+      "sha256": "2cea54e377fc4c9b2d8d9eb649f527332d2699f745f7898f9f5deff62102f962",
+      "expectedSha256": "2cea54e377fc4c9b2d8d9eb649f527332d2699f745f7898f9f5deff62102f962",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r5/signed-build-attempt.json",
+      "candidateRelativePath": "control/local87-r5/signed-build-attempt.json",
+      "bytes": 511,
+      "sha256": "f091a6f896ef0494e1579329834351ead3e288e0f96e34c6e63a2cd7e618df09",
+      "expectedSha256": "f091a6f896ef0494e1579329834351ead3e288e0f96e34c6e63a2cd7e618df09",
+      "matchesBefore": true
+    },
+    {
+      "input": "local87-r5/receipt",
+      "candidateRelativePath": "control/local87-r5/local87-launch-receipt.json",
+      "bytes": 3062,
+      "sha256": "ffdb92b58393b5a3bb1d71f36a5ff84e45247fa4c33a5713fbffd3e005ed00ca",
+      "expectedSha256": "ffdb92b58393b5a3bb1d71f36a5ff84e45247fa4c33a5713fbffd3e005ed00ca",
+      "matchesBefore": true
+    }
+  ],
+  "privateInputsReadByAudit": 0,
+  "GradleCalls": 0,
+  "filesWrittenByAudit": 0,
+  "scope": "Manifest-listed public inputs only; generated outputs and AAB verification are separate.",
+  "previousAttemptsBoundToR5": true,
+  "r5FinalReceipt": {
+    "status": "WRAPPER_FAILED",
+    "wrapperAttempts": 1,
+    "exitCode": 1,
+    "activeProcessesAfterStop": 0,
+    "privateInputsUnchanged": true,
+    "completedUtc": "2026-11-14T12:40:03.1438282Z",
+    "totalReceivedChargeBytes": 1284078020,
+    "sampledStoragePeakBytes": 3008370615,
+    "failureCode": "WRAPPER_NONZERO",
+    "sha256": "ffdb92b58393b5a3bb1d71f36a5ff84e45247fa4c33a5713fbffd3e005ed00ca"
+  },
+  "sourceFilesChecked": 389,
+  "nodeFilesChecked": 28968,
+  "elapsedSeconds": 208.977
+}

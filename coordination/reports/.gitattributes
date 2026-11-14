@@ -1,0 +1,7 @@
+# Preserve exact bytes of the new hashed public execution evidence only.
+RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-R2-AUTHORIZATION.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-R3-R5-AUTHORIZATION.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-R5-LINT-CANDIDATES.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-R5-EXACT-DEPENDENCY-GAPS.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-LINT-GROOVY.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-TRANSFORM-GROOVY.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

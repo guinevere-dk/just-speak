@@ -1,0 +1,20 @@
+{
+  "status": "LINT_PUBLIC_REPOSITORY_AUTHENTICATED",
+  "policySha256": "f7c76a7a77c427021c47fde37eace208469437d5571735918e4ddeb67eee5074",
+  "manifestSha256": "cfe0ced1df3da350ed9767d67cc48403a7e9442690b8c488df4a509b1fc9c60b",
+  "initSha256": "045355fde4c58fc6defda539c99b59c205a58ce08334d6dcba84f5ef3aab252c",
+  "files": 18,
+  "bytes": 107818685,
+  "GradleCalls": 0,
+  "privateInputsRead": 0,
+  "originalCacheChanges": 0,
+  "sourcePolicyApplied": false,
+  "actualNewHttpRequests": 71,
+  "actualNewResponseBodyBytes": 107820557,
+  "elapsedSeconds": 8.522,
+  "automaticRetries": 0,
+  "bodyLimitBytes": 536870912,
+  "timeLimitSeconds": 600,
+  "requestLimit": 128,
+  "independentPublisherSignatureVerified": false
+}

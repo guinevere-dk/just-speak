@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "route": "LOCAL_WINDOWS_ALPHA87_INTERNAL_PLAY_SIGNED_ONCE",
+  "attemptId": "local87-r3",
+  "status": "WRAPPER_FAILED",
+  "wrapperAttempts": 1,
+  "gradleInvocationCount": null,
+  "signedAabApprovalConsumed": true,
+  "exitCode": 1,
+  "activeProcessesAfterStop": 0,
+  "startedUtc": "2026-11-14T12:13:30.2847456Z",
+  "privateInputsUnchanged": true,
+  "stdoutPublished": false,
+  "stderrPublished": false,
+  "boundary": "Normal Windows Job; no restricted token or claim of OS isolation.",
+  "limits": {
+    "seconds": 1200,
+    "minimumFreeBytes": 8724152320,
+    "outputBytes": 4194304,
+    "rootBytes": 10737418240,
+    "receivedBytes": 8589934592
+  },
+  "sampledStoragePeakBytes": 2650185535,
+  "receivedBytesSinceLauncherStart": 2630783,
+  "prechargedReceivedBytes": 713053981,
+  "totalReceivedChargeBytes": 715684764,
+  "counterScope": "Precharged preparation plus all active physical adapter delta; includes unrelated host traffic.",
+  "batchId": "local87-r3-r5",
+  "authorizationSha256": "a06811ef09520cb3ac8bf487769553f4c7a9af173aa2f6118a34d8842d9bd684",
+  "batchStartedUtc": "2026-11-14T12:03:58Z",
+  "batchDeadlineUtc": "2026-11-14T13:03:58Z",
+  "networkBaselineSha256": "2567bcc753a786a0e74c14a0275b55ac7eb69f8d0b8174e8aaf03a3ed8b0a438",
+  "batchAttemptNumber": 1,
+  "previousAttempts": [
+    {
+      "receiptSha256": "67433d7794e4a4d5c823abc39f52b21088a23d144d4b5bfc6afb1acadb3918eb",
+      "preserved": true,
+      "attemptId": "",
+      "markerSha256": "58ab14e615a86db72be517d8272e416b2ebb3145c83fa1bb08788957d034f63b",
+      "status": "WRAPPER_FAILED"
+    },
+    {
+      "receiptSha256": "038c31497e18aee4baeb92fa7e1d25e254041624fc4ca6d4fc6c5ccc5b3994d2",
+      "preserved": true,
+      "attemptId": "local87-r2",
+      "markerSha256": "fffa4a97567cb14ebb8abcf0fa357a0e3b3de619c902fd78505200ad621f331c",
+      "status": "WRAPPER_FAILED"
+    }
+  ],
+  "initialRootBytes": 2649743594,
+  "initialFreeBytes": 53508743168,
+  "stdoutSha256": "2ff6c078105202cd73e75d3d0afc16e6603850baea3fc3e86e09a9a1e8e34293",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "finalFreeBytes": 53511348224,
+  "failureCode": "WRAPPER_NONZERO",
+  "elapsedSeconds": 40.864,
+  "completedUtc": "2026-11-14T12:14:11.1531466Z",
+  "absoluteStoragePeakProven": false
+}

@@ -1,0 +1,41 @@
+{
+  "status": "R5_FAILED_OFFLINE_LINT_TRANSITIVE_DEPENDENCIES",
+  "actualGradleInvocations": 1,
+  "batchAttemptsConsumed": 3,
+  "batchAttemptsRemaining": 0,
+  "currentUserTurnActualSignedAttempts": 4,
+  "currentUserTurnAttemptIds": [
+    "local87-r2",
+    "local87-r3",
+    "local87-r4",
+    "local87-r5"
+  ],
+  "cumulativeLocalSignedAttempts": 5,
+  "aabCount": 0,
+  "reportedGradleSeconds": 106,
+  "supervisorSeconds": 293.905,
+  "startedUtc": "2026-11-14T12:35:09.2316728Z",
+  "completedUtc": "2026-11-14T12:40:03.1438282Z",
+  "exitCode": 1,
+  "failedTaskDependencyResolution": ":app:lintVitalReportInternalPlayRelease",
+  "failedConfiguration": ":app:detachedConfiguration1",
+  "confirmedMissingCoordinates": [
+    "com.google.errorprone:error_prone_annotations:2.28.0",
+    "org.apache.httpcomponents:httpclient:4.5.6"
+  ],
+  "additionalFailureEntriesReported": 6,
+  "additionalDistinctMissingCoordinateCount": null,
+  "causeCountCaveat": "The log says 6 more failures with identical causes; this does not establish six additional unique coordinates. Only the two listed coordinates are proven missing.",
+  "previousTransformApiClasspathFailurePassed": true,
+  "previousLintGradleRootMetadataFailurePassed": true,
+  "completeSharedDependencyClosureEstablished": false,
+  "originalAppDefectEstablished": false,
+  "logSha256": "47ba02badd396a1cd93d1772678098de3cbf4fd7239c0e10e8d1faca1f42e95d",
+  "logBytes": 9131,
+  "rawLogPreserved": true,
+  "descendantsAfterStop": 0,
+  "privateInputsUnchanged": true,
+  "furtherActualBuildsStopped": true,
+  "AAB_READY": false,
+  "PRODUCTION_NO_GO": true
+}

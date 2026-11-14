@@ -1,0 +1,24 @@
+{
+  "status": "PUBLIC_COORDINATE_EXTRACTION_ONLY",
+  "reportRelativePath": "source/android/build/reports/problems/problems-report.html",
+  "reportBytes": 164929,
+  "reportSha256": "73da4b9ae7358a2e765283066289a74bdb5fa391f46006f1779901252f55fffe",
+  "publicCoordinatesFound": [
+    "com.android.tools.build:aapt2:8.12.0-13700139",
+    "com.android.tools.lint:lint-gradle:31.12.0",
+    "com.google.prefab:cli:2.1.0"
+  ],
+  "failureMarkerOccurrences": {
+    "Could not resolve": 0,
+    "No cached version": 0,
+    "identical causes": 0,
+    "error_prone_annotations": 0,
+    "httpclient": 0
+  },
+  "additionalFailureCausesRecovered": false,
+  "conclusion": "The HTML contains public tool coordinates but none of the logged offline-resolution failure markers or the two confirmed missing module names. It does not expand the six suppressed failure entries or establish any additional missing coordinate.",
+  "fullHtmlPublished": false,
+  "GradleCalls": 0,
+  "networkRequests": 0,
+  "privateInputsRead": 0
+}

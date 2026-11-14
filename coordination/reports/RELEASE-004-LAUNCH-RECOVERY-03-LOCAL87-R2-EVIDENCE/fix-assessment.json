@@ -1,0 +1,13 @@
+{
+  "failedRenderedInitSha256": "106f3d0cf40ac1eeb74c15573579d1bd1c8fa6daac0f664cdcf73cd2bed87bf7",
+  "failedRenderedInitPreserved": true,
+  "correctedTemplateSha256": "59539b019c85900f488d947c2a4df2e203e56eb622496a6b15a5532d117af37b",
+  "fix": "maven -> project.repositories.maven (explicit lexical receiver)",
+  "fixedActualGradleExecutions": 0,
+  "originalSourceEdits": 0,
+  "syntheticCases": 12,
+  "syntheticPassed": 12,
+  "syntheticFailed": 0,
+  "syntheticGradleTasks": 0,
+  "actualGradleCompatibilityProven": false
+}

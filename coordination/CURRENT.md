@@ -6,7 +6,20 @@
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [RECOVERY-03 새 목표](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) · [02 검토/전환](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-CHATGPT-REVIEW.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / Alpha87 로컬 방식 REVIEW — AAB 미생성
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / 로컬 추가 3회 REVIEW — AAB 미생성
+
+| 항목 | 현재 |
+|---|---|
+| 상태/지시 | **REVIEW / PARTIAL / SIGNED_AAB_BLOCKED**. [RECOVERY-03](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md), [추가3회·60분 승인](reports/RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-R3-R5-AUTHORIZATION.json). ChatGPT 검토 대기 |
+| 실제 실행 | R3/R4/R5 **3/3 소진**, Gradle25/84/106초·exit1·AAB0·종료 자손0. 이번 세션 R2포함4회, 이전R1포함 로컬 서명 빌드 시도누적5회. 실제 AAB 서명 성공0. [최종 보고](reports/RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-R3-R5-RESULT.md) · [R2](reports/RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-R2-RESULT.md) |
+| 진전 | init 호출 오류·transform-api 캐시 참조 오류 해소. 공식 lint18파일 검증, 기존1,652pin 보존+18=1,670. Release lint·STRICT 유지, 원본 앱 변경0 |
+| 최우선 차단 | lint detachedConfiguration의 **error_prone_annotations2.28.0 / httpclient4.5.6** POM·JAR 누락. 다른 구성의 상위 버전으로 충족된다는 판단이 불충분했다. 동종6건의 추가 고유좌표 수 UNKNOWN |
+| 구현/검증 | 실제 마지막 실행 `03602a855bc8a96da5add5528436ef8b8ef7cbc3`·300시험 PASS. 사후 검사 `4301ff1f0ef553ba04f50631acc53cbb657f2612`·8회귀 PASS·추가 빌드0. 별도 Groovy12/11/11 합성 통과 |
+| 보존/자원 | 소스389·Node28,968·동결ref3·R1~R5 입력/영수증 일치, P12/DPAPI/Firebase3개 불변. 종료RX누적1,284,078,020bytes·root 관측최고3,008,370,615bytes. 절대peak/OS네트워크차단 미증명 |
+| 최소 후속 | 해당 lint 구성의 정확한 버전·상속·필수 POM/JAR/metadata 검증과 공개 입력 보충. 새 서명 빌드는 **잔여0이므로 별도 유한 승인 필요**. 임의 실행/다음TASK 시작0 |
+| 출시/권한 | **AAB_READY=false / PRODUCTION_NO_GO**, L1~L5 BLOCKED/L6 UNKNOWN, 해제0/6. TASK026/028·Track B·02a3 HOLD, Play/기기/운영 변경·기존자료삭제0 |
+
+## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-03 / Alpha87 로컬 방식 REVIEW — AAB 미생성
 
 | 항목 | 현재 |
 |---|---|

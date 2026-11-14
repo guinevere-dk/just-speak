@@ -1,0 +1,22 @@
+{
+  "preR5": {
+    "pythonPass": 300,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 32.178,
+    "actualImplementation": "03602a855bc8a96da5add5528436ef8b8ef7cbc3"
+  },
+  "postFailure": {
+    "pythonPass": 8,
+    "failures": 0,
+    "seconds": 0.032,
+    "implementation": "4301ff1f0ef553ba04f50631acc53cbb657f2612",
+    "actualBuildAfterChange": 0,
+    "scope": "Static exact-input check; never actual Gradle selection or closure proof."
+  },
+  "workspaceCheck": "PASS",
+  "versionCode": 88,
+  "versionName": "1.1.9",
+  "diffCheck": "PASS",
+  "rawEvidencePreservedByScopedGitAttributes": true
+}

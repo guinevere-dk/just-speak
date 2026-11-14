@@ -1,0 +1,23 @@
+{
+  "status": "R4_FAILED_OFFLINE_LINT_DEPENDENCY",
+  "actualGradleInvocations": 1,
+  "batchAttemptsConsumed": 2,
+  "batchAttemptsRemaining": 1,
+  "cumulativeLocalSignedAttempts": 4,
+  "aabCount": 0,
+  "reportedGradleSeconds": 84,
+  "supervisorSeconds": 115.569,
+  "exitCode": 1,
+  "error": "Could not resolve com.android.tools.lint:lint-gradle:31.12.0: No cached version available for offline mode",
+  "failedTaskDependencyResolution": ":app:lintVitalReportInternalPlayRelease",
+  "failedConfiguration": ":app:detachedConfiguration1",
+  "previousTransformApiClasspathFailurePassed": true,
+  "originalAppDefectEstablished": false,
+  "logSha256": "682fa3fbf062d473abbb17446a00d6309d135f25efaea071d31589eac0856d74",
+  "logBytes": 8014,
+  "rawLogPreserved": true,
+  "descendantsAfterStop": 0,
+  "privateInputsUnchanged": true,
+  "AAB_READY": false,
+  "PRODUCTION_NO_GO": true
+}

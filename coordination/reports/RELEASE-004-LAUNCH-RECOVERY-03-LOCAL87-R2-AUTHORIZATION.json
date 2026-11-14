@@ -1,0 +1,25 @@
+{
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "attemptId": "local87-r2",
+  "recordedUtc": "2026-11-14T11:51:55.535522+00:00",
+  "userApproval": "다시해. 이번엔 꼭 빌드 성공시켜",
+  "context": "Response to explicit request for reviewed cache correction and one new signed AAB build.",
+  "baselineSha": "01ab20527bce8e07ed74b612b9c3b00f3f7876f0",
+  "newSignedBuildMaximum": 1,
+  "priorSignedAttemptsConsumed": 1,
+  "priorHistoryReset": false,
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "applyReviewedTransformApiCandidate": true,
+  "publicReleaseInputs": "Exact verified RN/Hermes versions through task-local Maven repository; same bytes, no download.",
+  "existingPrivateInputsUse": true,
+  "privateKeyChallengeRepeat": false,
+  "playUpload": false,
+  "deviceInstall": false,
+  "productionChange": false,
+  "held": [
+    "TASK-026",
+    "TASK-028",
+    "Track B",
+    "RECOVERY-02 a3"
+  ]
+}

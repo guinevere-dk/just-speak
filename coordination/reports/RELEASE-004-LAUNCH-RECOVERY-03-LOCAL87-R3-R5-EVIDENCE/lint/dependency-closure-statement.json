@@ -1,0 +1,28 @@
+{
+  "status": "PUBLIC_INPUTS_AUTHENTICATED_STATIC_CLOSURE_REVIEWED",
+  "coordinateCount": 9,
+  "fileCount": 18,
+  "artifactBytes": 107818685,
+  "actualNewHttpRequests": 71,
+  "actualNewResponseBodyBytes": 107820557,
+  "elapsedSeconds": 8.522,
+  "httpStatusCounts": {
+    "200": 54,
+    "404": 17
+  },
+  "officialArtifactObservationCount": 18,
+  "allManifestHashesAndPublishedChecksumsMatchObservations": true,
+  "independentPublisherSignatureVerified": false,
+  "trustStatement": "Current official HTTPS artifact bytes and published SHA256/SHA1 checksum values matched the exact local files according to the preserved acquisition observations. This is not an independent publisher-signature verification.",
+  "metadataStatement": "All nine POMs have no Gradle module redirection marker, parent, relocation or profile. No additional .module file is identified as required by these nine POMs. Their required direct dependencies are either in the nine-coordinate addition or already present in the task cache.",
+  "runtimeBoundary": "Static review is not a successful Gradle dependency resolution or build. Shared dependency inheritance, version conflict selection, variants, cache index reachability and later tasks remain runtime checks.",
+  "staticAuditSha256": "7333f1c16a3de3ace763a787cff2e8ef5fad088e96e88a74563feac46c0da45e",
+  "policyVerification": "policy-preservation-verification.json",
+  "httpObservationSanitization": "Removed public response bodyBase64 fields; retained URL, status, byte count, checksums, request URL, redirect chain and cache-relative paths. No absolute local paths were present.",
+  "sourceHttpObservationsSha256": "7bd2213b5517358e94a96ddfa714ed09d7be65ce14f01e4847d41bb5162310fb",
+  "sourceArtifactObservationsSha256": "00af6939bba1fafc1fb2bb5e95278e02b3bee9803e64ab5c405ef0e504db5111",
+  "newNetworkRequestsByThisEvidenceTask": 0,
+  "privateInputsRead": 0,
+  "GradleCalls": 0,
+  "buildOutcome": "NOT_ASSESSED_BUILD_WAS_RUNNING"
+}

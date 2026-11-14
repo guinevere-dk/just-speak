@@ -1,0 +1,10 @@
+{
+  "commit": "053099a10dfad27dcccd5056dfd8d2ebf1e06612",
+  "launcherSha256": "6a05b93c7e41be763ab92cc157a84a770d91854dde71930162190a3971dce377",
+  "attemptId": "local87-r4",
+  "preLaunchTests": 288,
+  "transformGroovySyntheticCases": 11,
+  "sourceFilesVerified": 389,
+  "nodeFilesVerified": 28968,
+  "inputMismatches": 0
+}

@@ -1,0 +1,215 @@
+{
+  "status": "EXACT_GRAPH_NOT_READY",
+  "ready": false,
+  "closureComplete": false,
+  "requiredGavs": 2,
+  "results": [
+    {
+      "gav": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        "2.28.0"
+      ],
+      "packaging": null,
+      "requiredArtifacts": [
+        {
+          "name": "error_prone_annotations-2.28.0.pom",
+          "policyStatus": "PIN_ABSENT",
+          "fileStatus": "MISSING",
+          "observedSha256": []
+        },
+        {
+          "name": "error_prone_annotations-2.28.0.jar",
+          "policyStatus": "PIN_ABSENT",
+          "fileStatus": "MISSING",
+          "observedSha256": []
+        }
+      ],
+      "artifactsVerified": false,
+      "metadataStatus": "POM_FILE_MISSING",
+      "ready": false
+    },
+    {
+      "gav": [
+        "org.apache.httpcomponents",
+        "httpclient",
+        "4.5.6"
+      ],
+      "packaging": null,
+      "requiredArtifacts": [
+        {
+          "name": "httpclient-4.5.6.pom",
+          "policyStatus": "PIN_ABSENT",
+          "fileStatus": "MISSING",
+          "observedSha256": []
+        },
+        {
+          "name": "httpclient-4.5.6.jar",
+          "policyStatus": "PIN_ABSENT",
+          "fileStatus": "MISSING",
+          "observedSha256": []
+        }
+      ],
+      "artifactsVerified": false,
+      "metadataStatus": "POM_FILE_MISSING",
+      "ready": false
+    }
+  ],
+  "policyMissing": [
+    {
+      "gav": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        "2.28.0"
+      ],
+      "name": "error_prone_annotations-2.28.0.pom"
+    },
+    {
+      "gav": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        "2.28.0"
+      ],
+      "name": "error_prone_annotations-2.28.0.jar"
+    },
+    {
+      "gav": [
+        "org.apache.httpcomponents",
+        "httpclient",
+        "4.5.6"
+      ],
+      "name": "httpclient-4.5.6.pom"
+    },
+    {
+      "gav": [
+        "org.apache.httpcomponents",
+        "httpclient",
+        "4.5.6"
+      ],
+      "name": "httpclient-4.5.6.jar"
+    }
+  ],
+  "fileMissing": [
+    {
+      "gav": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        "2.28.0"
+      ],
+      "name": "error_prone_annotations-2.28.0.pom"
+    },
+    {
+      "gav": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        "2.28.0"
+      ],
+      "name": "error_prone_annotations-2.28.0.jar"
+    },
+    {
+      "gav": [
+        "org.apache.httpcomponents",
+        "httpclient",
+        "4.5.6"
+      ],
+      "name": "httpclient-4.5.6.pom"
+    },
+    {
+      "gav": [
+        "org.apache.httpcomponents",
+        "httpclient",
+        "4.5.6"
+      ],
+      "name": "httpclient-4.5.6.jar"
+    }
+  ],
+  "metadataUnproven": [
+    [
+      "com.google.errorprone",
+      "error_prone_annotations",
+      "2.28.0"
+    ],
+    [
+      "org.apache.httpcomponents",
+      "httpclient",
+      "4.5.6"
+    ]
+  ],
+  "GradleCalls": 0,
+  "networkRequests": 0,
+  "filesystemWrites": 0,
+  "attempt": "local87-r5",
+  "sourceLogSha256": "47ba02badd396a1cd93d1772678098de3cbf4fd7239c0e10e8d1faca1f42e95d",
+  "appliedPolicySha256": "f7c76a7a77c427021c47fde37eace208469437d5571735918e4ddeb67eee5074",
+  "uniqueExposedFailures": [
+    "com.google.errorprone:error_prone_annotations:2.28.0",
+    "org.apache.httpcomponents:httpclient:4.5.6"
+  ],
+  "suppressedIdenticalFailures": 6,
+  "suppressedFailuresProveAdditionalCoordinates": false,
+  "originalPublicCandidates": [
+    {
+      "gav": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        "2.28.0"
+      ],
+      "name": "error_prone_annotations-2.28.0.pom",
+      "sourceAlias": "ORIGINAL_PUBLIC_GRADLE_CACHE",
+      "relativePath": "com.google.errorprone/error_prone_annotations/2.28.0/6ab92cea437b733e5ef832e575cbf50fa8aebfad/error_prone_annotations-2.28.0.pom",
+      "bytes": 4252,
+      "sha256": "0ce909f13a568148476e5ee200f380f98c75ba08971aaf15db295eb77598ef3a",
+      "sha1": "6ab92cea437b733e5ef832e575cbf50fa8aebfad",
+      "officialAuthenticationThisTask": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.28.0/error_prone_annotations-2.28.0.pom"
+    },
+    {
+      "gav": [
+        "com.google.errorprone",
+        "error_prone_annotations",
+        "2.28.0"
+      ],
+      "name": "error_prone_annotations-2.28.0.jar",
+      "sourceAlias": "ORIGINAL_PUBLIC_GRADLE_CACHE",
+      "relativePath": "com.google.errorprone/error_prone_annotations/2.28.0/59fc00087ce372de42e394d2c789295dff2d19f0/error_prone_annotations-2.28.0.jar",
+      "bytes": 19370,
+      "sha256": "f3fc8a3a0a4020706a373b00e7f57c2512dd26d1f83d28c7d38768f8682b231e",
+      "sha1": "59fc00087ce372de42e394d2c789295dff2d19f0",
+      "officialAuthenticationThisTask": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.28.0/error_prone_annotations-2.28.0.jar"
+    },
+    {
+      "gav": [
+        "org.apache.httpcomponents",
+        "httpclient",
+        "4.5.6"
+      ],
+      "name": "httpclient-4.5.6.pom",
+      "sourceAlias": "ORIGINAL_PUBLIC_GRADLE_CACHE",
+      "relativePath": "org.apache.httpcomponents/httpclient/4.5.6/db40edda8b95d880d2a810560fd5e46eb4fa6909/httpclient-4.5.6.pom",
+      "bytes": 6639,
+      "sha256": "7efc1241e73e7fbb268bfd33242d11ebd3ca07061d7d85f2962dc32a0f0b8855",
+      "sha1": "db40edda8b95d880d2a810560fd5e46eb4fa6909",
+      "officialAuthenticationThisTask": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.6/httpclient-4.5.6.pom"
+    },
+    {
+      "gav": [
+        "org.apache.httpcomponents",
+        "httpclient",
+        "4.5.6"
+      ],
+      "name": "httpclient-4.5.6.jar",
+      "sourceAlias": "ORIGINAL_PUBLIC_GRADLE_CACHE",
+      "relativePath": "org.apache.httpcomponents/httpclient/4.5.6/1afe5621985efe90a92d0fbc9be86271efbe796f/httpclient-4.5.6.jar",
+      "bytes": 767140,
+      "sha256": "c03f813195e7a80e3608d0ddd8da80b21696a4c92a6a2298865bf149071551c7",
+      "sha1": "1afe5621985efe90a92d0fbc9be86271efbe796f",
+      "officialAuthenticationThisTask": false,
+      "officialUrl": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.6/httpclient-4.5.6.jar"
+    }
+  ],
+  "closureConclusion": "Incomplete. Two exposed exact coordinates and their inherited POM graph need review; no higher version from another configuration is a substitute.",
+  "nextStep": "Review the full lint detached-configuration graph including parents, properties and dependency management. Authenticate required exact versions and provide complete pinned POM/JAR metadata in an explicit local Maven repository; do not skip versions or disable lint. No build is authorized by this report.",
+  "previous18OfficialFilesStillAuthenticated": true
+}

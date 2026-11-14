@@ -1,0 +1,94 @@
+{
+    "status": "PASS",
+    "cases": 12,
+    "results": [
+        {
+            "caseName": "original_delegate_failure",
+            "status": "PASS",
+            "failureType": "MissingMethodException",
+            "failureMessage": "No signature of method: ExclusiveContentRepositorySpec.maven() is applicable for argument types: (local87-init-under-test$_run_closure2$_closure4$_closure5$_clo",
+            "repositoryCount": 0
+        },
+        {
+            "caseName": "fixed_exact_repository_and_filters",
+            "status": "PASS",
+            "failureType": null,
+            "failureMessage": null,
+            "repositoryCount": 1
+        },
+        {
+            "caseName": "online_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_OFFLINE_REQUIRED",
+            "repositoryCount": 0
+        },
+        {
+            "caseName": "wrong_task_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_EXACT_TASK_REQUIRED",
+            "repositoryCount": 0
+        },
+        {
+            "caseName": "additional_task_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_EXACT_TASK_REQUIRED",
+            "repositoryCount": 0
+        },
+        {
+            "caseName": "lenient_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_STRICT_VERIFICATION_REQUIRED",
+            "repositoryCount": 0
+        },
+        {
+            "caseName": "wrong_policy_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_POLICY_IDENTITY",
+            "repositoryCount": 0
+        },
+        {
+            "caseName": "changed_manifest_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_PUBLIC_MANIFEST_IDENTITY",
+            "repositoryCount": 0
+        },
+        {
+            "caseName": "changed_input_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_PUBLIC_INPUT_DIGEST",
+            "repositoryCount": 0
+        },
+        {
+            "caseName": "wrong_input_count_rejected",
+            "status": "PASS",
+            "failureType": "GradleException",
+            "failureMessage": "LOCAL87_PUBLIC_INPUT_COUNT",
+            "repositoryCount": 0
+        },
+        {
+            "caseName": "artifact_only_rejected",
+            "status": "PASS",
+            "failureType": "AssertionError",
+            "failureMessage": "ARTIFACT_ONLY_BYPASS",
+            "repositoryCount": 0
+        },
+        {
+            "caseName": "included_build_skipped",
+            "status": "PASS",
+            "failureType": null,
+            "failureMessage": null,
+            "repositoryCount": 0
+        }
+    ],
+    "GradleInvocations": 0,
+    "buildTasks": 0,
+    "engine": "GroovyShell 4.0.29 with inert Gradle DSL doubles",
+    "actualGradleCompatibilityProven": false
+}

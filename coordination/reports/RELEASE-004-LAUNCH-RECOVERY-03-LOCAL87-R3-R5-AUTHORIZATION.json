@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "batchId": "local87-r3-r5",
+  "status": "OWNER_APPROVED",
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "candidateRoot": "C:\\b\\r03-w87-f8200aa",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "attemptIds": [
+    "local87-r3",
+    "local87-r4",
+    "local87-r5"
+  ],
+  "maximumAttempts": 3,
+  "startedUtc": "2026-11-14T12:03:58Z",
+  "deadlineUtc": "2026-11-14T13:03:58Z",
+  "maximumReceivedBytes": 8589934592,
+  "maximumRootBytes": 10737418240,
+  "minimumReceivedChargeBytes": 641041938,
+  "networkBaselineSha256": "2567bcc753a786a0e74c14a0275b55ac7eb69f8d0b8174e8aaf03a3ed8b0a438",
+  "userApproval": "최대 3회 안에서 계속 진행",
+  "approvalContext": "Same local environment and existing inputs; maximum3 additional signedbuilds,total60min,stoponsuccess. Cumulativevolume/networklimits unchanged.",
+  "playUpload": false,
+  "deviceInstall": false,
+  "productionChange": false,
+  "priorAttemptsPreserved": true
+}

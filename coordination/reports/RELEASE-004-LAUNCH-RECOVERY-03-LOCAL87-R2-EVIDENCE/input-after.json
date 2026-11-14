@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-R2",
+  "status": "PUBLIC_INPUTS_PRESERVED",
+  "checkedUtc": "2026-11-14T12:02:47.455645+00:00",
+  "inputManifestSha256": "80d45dd69dc2601c4adb4524531f3140d0018b143ecfef54a27dbe888bdf7665",
+  "nodeManifestSha256": "8d905a4209f8ea6139684577935d2d622d51146b838db7c20712bdc649222f20",
+  "r2InputBeforeSha256": "5fc4d5f89a3d376548e878721824eb247dea9c1996404e45c6dda97081b2146e",
+  "inputComparisons": [
+    {
+      "group": "frozenPublicSource",
+      "expectedFiles": 389,
+      "matchedFiles": 389,
+      "actualBytesHashed": 5326842,
+      "issues": []
+    },
+    {
+      "group": "originalPublicNode",
+      "expectedFiles": 28968,
+      "matchedFiles": 28968,
+      "actualBytesHashed": 489671210,
+      "issues": []
+    }
+  ],
+  "frozenRefs": [
+    {
+      "branch": "release/minimal-88-20261103",
+      "expectedSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+      "actualSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+      "matches": true
+    },
+    {
+      "branch": "release/isolated-play-signing-20261104",
+      "expectedSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+      "actualSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+      "matches": true
+    },
+    {
+      "branch": "release/account-p0-completion-20261104",
+      "expectedSha": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+      "actualSha": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf",
+      "matches": true
+    }
+  ],
+  "r2BoundPublicInputs": [
+    {
+      "input": "R1PreservedCandidateWrapper",
+      "candidateRelativePath": "scripts/buildAndroidPlayBundle.ps1",
+      "bytes": 12109,
+      "sha256": "8404bcb61347582cd59b15c7e79b1f1810d0fe092c8766187afb6c334b756856",
+      "expectedSha256": "8404bcb61347582cd59b15c7e79b1f1810d0fe092c8766187afb6c334b756856",
+      "matchesBefore": true
+    },
+    {
+      "input": "R2CandidateWrapper",
+      "candidateRelativePath": "scripts/buildAndroidPlayBundle-local87-r2.ps1",
+      "bytes": 12268,
+      "sha256": "07e8f141a9c7bcaf0d046181bdc0e7b9ccb25f3ac704f498e65928662f5d3b97",
+      "expectedSha256": "07e8f141a9c7bcaf0d046181bdc0e7b9ccb25f3ac704f498e65928662f5d3b97",
+      "matchesBefore": true
+    },
+    {
+      "input": "strictVerificationPolicy",
+      "bytes": 340214,
+      "sha256": "4d6f7314381b6394cacef7807b06a9647d9f0dcdbe0b4c26ba0a791175c35e10",
+      "expectedSha256": "4d6f7314381b6394cacef7807b06a9647d9f0dcdbe0b4c26ba0a791175c35e10",
+      "matchesBefore": true
+    }
+  ],
+  "attemptEvidence": [
+    {
+      "attempt": "R1",
+      "record": "attemptMarker",
+      "bytes": 309,
+      "sha256": "58ab14e615a86db72be517d8272e416b2ebb3145c83fa1bb08788957d034f63b",
+      "expectedSha256": "58ab14e615a86db72be517d8272e416b2ebb3145c83fa1bb08788957d034f63b",
+      "matchesBoundRecord": true
+    },
+    {
+      "attempt": "R1",
+      "record": "launchReceipt",
+      "bytes": 1499,
+      "sha256": "67433d7794e4a4d5c823abc39f52b21088a23d144d4b5bfc6afb1acadb3918eb",
+      "expectedSha256": "67433d7794e4a4d5c823abc39f52b21088a23d144d4b5bfc6afb1acadb3918eb",
+      "matchesBoundRecord": true
+    },
+    {
+      "attempt": "R1",
+      "record": "wrapperStdout",
+      "bytes": 120,
+      "sha256": "2ff6c078105202cd73e75d3d0afc16e6603850baea3fc3e86e09a9a1e8e34293",
+      "expectedSha256": "2ff6c078105202cd73e75d3d0afc16e6603850baea3fc3e86e09a9a1e8e34293",
+      "matchesBoundRecord": true
+    },
+    {
+      "attempt": "R1",
+      "record": "wrapperStderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matchesBoundRecord": true
+    },
+    {
+      "attempt": "R2",
+      "record": "attemptMarker",
+      "bytes": 339,
+      "sha256": "fffa4a97567cb14ebb8abcf0fa357a0e3b3de619c902fd78505200ad621f331c",
+      "expectedSha256": null,
+      "matchesBoundRecord": null
+    },
+    {
+      "attempt": "R2",
+      "record": "launchReceipt",
+      "bytes": 1819,
+      "sha256": "038c31497e18aee4baeb92fa7e1d25e254041624fc4ca6d4fc6c5ccc5b3994d2",
+      "expectedSha256": null,
+      "matchesBoundRecord": null
+    },
+    {
+      "attempt": "R2",
+      "record": "wrapperStdout",
+      "bytes": 120,
+      "sha256": "2ff6c078105202cd73e75d3d0afc16e6603850baea3fc3e86e09a9a1e8e34293",
+      "expectedSha256": "2ff6c078105202cd73e75d3d0afc16e6603850baea3fc3e86e09a9a1e8e34293",
+      "matchesBoundRecord": true
+    },
+    {
+      "attempt": "R2",
+      "record": "wrapperStderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expectedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matchesBoundRecord": true
+    }
+  ],
+  "gradleLogEvidence": [
+    {
+      "record": "R1GradleRedacted",
+      "bytes": 7638,
+      "sha256": "dc5a56dbbe051a85cd8112a047e81268f8712cc73b91b2c9b02b40086eba98e7"
+    },
+    {
+      "record": "R2GradleRedacted",
+      "bytes": 3919,
+      "sha256": "bc3f30328a2029799438ce28ad65a0a6f5ddc6f7e83abcf5e00bfa59c3ad3f81",
+      "matchesReportedR2Sha256": true
+    },
+    {
+      "record": "R1PreservedBackup",
+      "bytes": 7638,
+      "sha256": "dc5a56dbbe051a85cd8112a047e81268f8712cc73b91b2c9b02b40086eba98e7"
+    }
+  ],
+  "r1OriginalAndBackupBytesMatch": true,
+  "r2TerminalReceipt": {
+    "status": "WRAPPER_FAILED",
+    "exitCode": 1,
+    "reportedActiveProcessesAfterStop": 0,
+    "processStopProofSource": "Existing launcher terminal receipt; no independent process enumeration in this comparison."
+  },
+  "scope": "Only declared existing public source/Node files, public policy/wrapper bindings, frozen refs and attempt/log digests. Generated output additions and unrelated files are not scanned. No private inputs are read.",
+  "privateInputsRead": 0,
+  "GradleCalls": 0,
+  "signingCalls": 0,
+  "aabVerifierCalls": 0,
+  "privateValuesOrAbsolutePathsPublished": false,
+  "existingFilesModified": false,
+  "elapsedSeconds": 11.074,
+  "attemptLayoutEvidence": {
+    "launcher": "scripts/launch_recovery03/run_local87_once.ps1",
+    "layoutFunction": "Get-Lr03AttemptLayout",
+    "attemptId": "local87-r2",
+    "preparer": "scripts/launch_recovery03/prepare_local87_r2.py",
+    "R1AndR2WrappersAreSeparate": true
+  },
+  "auditCorrection": {
+    "initialComparisonUsedWrongWrapperPath": true,
+    "explanation": "Initial draft compared the preserved R1 wrapper against the R2 hash. The actual launcher maps local87-r2 to its separate wrapper; each wrapper is now checked against its own contract. This was an audit path selection error, not evidence of a modified build input.",
+    "correctedUtc": "2026-11-14T12:03:57.827441+00:00"
+  }
+}

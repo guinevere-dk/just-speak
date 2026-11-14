@@ -1,0 +1,24 @@
+{
+  "beforeR3": {
+    "pythonPassed": 281,
+    "pythonFailed": 0,
+    "seconds": 16.905,
+    "groovyPassed": 12,
+    "actualGradleInTests": 0
+  },
+  "beforeR4": {
+    "pythonPassed": 288,
+    "pythonFailed": 0,
+    "seconds": 28.555,
+    "transformGroovyPassed": 11,
+    "actualGradleInTests": 0
+  },
+  "firstRestrictedRun": {
+    "pythonCount": 265,
+    "errors": 1,
+    "reason": "Temporary hardlink fixture creation denied by restricted process; normal-permission complete regression run subsequently passed.",
+    "notProductFailure": true
+  },
+  "credentialsPatternScan": "PASS",
+  "diffCheck": "PASS"
+}

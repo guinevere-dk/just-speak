@@ -1,0 +1,55 @@
+{
+  "status": "R2_PUBLIC_CORRECTION_APPLIED",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "previousPolicySha256": "31e43f092629148284b4dbf48ee2e13953bc8b9f9489eedbd744f4654d2a64bd",
+  "appliedPolicySha256": "4d6f7314381b6394cacef7807b06a9647d9f0dcdbe0b4c26ba0a791175c35e10",
+  "restoredCentralJarSha256": "e8b4151ae1679f1abe7a14ee371ac9b3c651ae7b63290d1f586bdd0f78face9a",
+  "restoredBytes": 261,
+  "oldPolicyAndLogsPreserved": [
+    {
+      "path": "control/signed-build-attempt.json",
+      "bytes": 309,
+      "sha256": "58ab14e615a86db72be517d8272e416b2ebb3145c83fa1bb08788957d034f63b"
+    },
+    {
+      "path": "control/local87-launch-receipt.json",
+      "bytes": 1499,
+      "sha256": "67433d7794e4a4d5c823abc39f52b21088a23d144d4b5bfc6afb1acadb3918eb"
+    },
+    {
+      "path": "control/launch-contract.json",
+      "bytes": 474,
+      "sha256": "1c9deaba7aad99da4025aaa0ba5a7d2a9876b8850bdd43a69103a6f9dcbfca03"
+    },
+    {
+      "path": "control/wrapper.stdout.local.log",
+      "bytes": 120,
+      "sha256": "2ff6c078105202cd73e75d3d0afc16e6603850baea3fc3e86e09a9a1e8e34293"
+    },
+    {
+      "path": "control/wrapper.stderr.local.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "source/.local-beta/verification-client-20261017/signed/gradle-redacted.log",
+      "bytes": 7638,
+      "sha256": "dc5a56dbbe051a85cd8112a047e81268f8712cc73b91b2c9b02b40086eba98e7"
+    },
+    {
+      "path": "source/android/build/reports/problems/problems-report.html",
+      "bytes": 164929,
+      "sha256": "39d2e482e23502f28c2c38635990dde19d3999757f945ee013dc1a6bb596477d"
+    }
+  ],
+  "originalCacheChanges": 0,
+  "productSourceChanges": 0,
+  "privateInputsRead": 0,
+  "GradleCalls": 0,
+  "wrapperChanges": [
+    "fixed-source metadata",
+    "new attempt log directory",
+    "exact two-module local repository init"
+  ],
+  "releaseRepositoryPrepared": false
+}

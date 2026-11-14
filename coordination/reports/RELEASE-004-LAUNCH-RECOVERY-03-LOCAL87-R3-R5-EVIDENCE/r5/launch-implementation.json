@@ -1,0 +1,10 @@
+{
+  "commit": "03602a855bc8a96da5add5528436ef8b8ef7cbc3",
+  "launcherSha256": "f250017c2363eaf30aec9af403857fed3fac051adb2ec296ecccb0a09ecc3902",
+  "attemptId": "local87-r5",
+  "preLaunchTests": 300,
+  "lintGroovySyntheticCases": 11,
+  "newOfficialFiles": 18,
+  "originalPinsPreserved": 1652,
+  "addedPins": 18
+}

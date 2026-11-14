@@ -1,0 +1,83 @@
+{
+  "status": "READ_ONLY_PUBLIC_CACHE_ANALYSIS",
+  "attemptId": "local87-r3",
+  "failureObserved": {
+    "relativeLog": "source/.local-beta/verification-client-20261017/signed-local87-r3/gradle-redacted.log",
+    "project": ":react-native-safe-area-context",
+    "configuration": "classpath",
+    "coordinate": "com.android.tools.build:transform-api:2.0.0-deprecated-use-gradle-api",
+    "message": "No cached version available for offline mode",
+    "buildDurationSeconds": 25
+  },
+  "confirmedRestoredFile": {
+    "relativePath": "home/.gradle/caches/modules-2/files-2.1/com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/85bee1acea9e27152b920746c68133b30b11431/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+    "exists": true,
+    "bytes": 261,
+    "sha256": "e8b4151ae1679f1abe7a14ee371ac9b3c651ae7b63290d1f586bdd0f78face9a",
+    "matchesPreviouslyVerifiedCentralBytes": true,
+    "unpaddedCacheDirectoryMatchesRawMetadataPointer": true
+  },
+  "metadata": [
+    {
+      "relativePath": "home/.gradle/caches/modules-2/metadata-2.107/module-artifact.bin",
+      "bytes": 144125,
+      "copyManifestSha256": "662c14e7cc95f652fa5e1badc6da24b923955f22f924844e7f04181d7a9600ad",
+      "postR1EvidenceAndCurrentSha256": "16632b5529a722c5e6d1aafd0671b6dd6df8d11c627f437ec321c8dcb713bf2c",
+      "centralUnpaddedSha1Offset": 75514,
+      "googleSha1Offset": 57138,
+      "uniqueExtractedFilePaths": 556
+    },
+    {
+      "relativePath": "home/.gradle/caches/modules-2/metadata-2.107/module-metadata.bin",
+      "bytes": 82676,
+      "postR1EvidenceAndCurrentSha256": "07c52a2634f63c53e019d8e0a16e2a66aa544b785b2194d727e9cd170def6864",
+      "uniqueExtractedFilePaths": 0
+    },
+    {
+      "relativePath": "home/.gradle/caches/modules-2/metadata-2.107/resource-at-url.bin",
+      "bytes": 565619,
+      "copyManifestPostR1EvidenceAndCurrentSha256": "69f01b221a9b56a6598f0df43b97917becf99d0141abbfe847266485f42091d6",
+      "centralUnpaddedSha1Offset": 311940,
+      "centralPublishedSha1Offset": 312269,
+      "googleSha1Offset": 232565,
+      "uniqueExtractedFilePaths": 1324
+    }
+  ],
+  "fileExistenceScan": {
+    "method": "Extract printable files-2.1 artifact paths from the three public metadata files; test each referenced file for existence without hashing the artifact collection.",
+    "metadataBytesRead": 792420,
+    "missingDistinctPaths": [
+      "files-2.1/com.facebook.hermes/hermes-android/250829098.0.17/c1c401a5b1cee7e8c00a469deb0bc5b0b6e74cb2/hermes-android-250829098.0.17-debug.aar",
+      "files-2.1/com.facebook.react/react-android/0.86.3/811474b9e24f783511aebb0863c63cb9cb8edb3b/react-android-0.86.3-debug.aar"
+    ],
+    "missingPathsExcludingUnusedDebugAars": [],
+    "limitation": "This checks extracted raw path references, not live cache index reachability or the complete future dependency graph."
+  },
+  "cacheImplementationObservation": {
+    "method": "Read-only javap bytecode inspection of the already present Gradle 9.3.1 distribution; no Gradle invocation.",
+    "class": "org.gradle.internal.resource.cached.AbstractCachedIndex",
+    "methodObserved": "lambda$lookup$0",
+    "behavior": "A non-missing indexed entry whose cached file does not exist calls clear(key) and returns null; clear removes the index key.",
+    "actualTransformApiKeyDecoded": false
+  },
+  "causeAssessment": {
+    "confirmed": "The Central artifact is restored correctly, yet the same offline classpath failure persists. The artifact index bytes differ from the original copy manifest and match the already recorded post-R1 state. Raw path bytes remain present.",
+    "inference": "R1 likely removed the repository-specific transform-api lookup when its quarantined file was absent. Restoring only the file would not restore a removed lookup. The installed Gradle implementation supports this mechanism.",
+    "confidenceBoundary": "The exact live index key was not decoded. Raw byte presence is not proof of a reachable cache entry; no claim is made that the exact R1 deletion or a negative marker has been directly decoded."
+  },
+  "recommendedCorrection": {
+    "scope": "The task-local init script, restricted to the Android root build and the exact transform-api coordinate in project.buildscript.repositories.",
+    "repository": "A task-local Maven directory containing the already verified Central POM and JAR under the standard Maven coordinate path.",
+    "centralPomSha256": "d49d179f707d3f3a00b2a7d36136b54aa8d44fa22770703cd82fe52fb39e22eb",
+    "centralJarSha256": "e8b4151ae1679f1abe7a14ee371ac9b3c651ae7b63290d1f586bdd0f78face9a",
+    "resolutionFilter": "includeVersion('com.android.tools.build', 'transform-api', '2.0.0-deprecated-use-gradle-api')",
+    "preserve": "Offline mode, STRICT dependency verification, exact artifact hashes, the existing RN/Hermes project repository, and all original caches.",
+    "rationale": "The failing dependency belongs to the buildscript classpath. R3's project.repositories-only RN/Hermes correction does not supply this artifact. An exact local repository avoids relying on the uncertain old index without a broad cache replacement.",
+    "notYetValidatedByGradle": true
+  },
+  "GradleCalls": 0,
+  "networkRequests": 0,
+  "privateInputsRead": 0,
+  "existingFilesChanged": 0,
+  "metadataBinaryEdits": 0
+}

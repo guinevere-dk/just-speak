@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "route": "LOCAL_WINDOWS_ALPHA87_INTERNAL_PLAY_SIGNED_ONCE",
+  "attemptId": "local87-r4",
+  "status": "WRAPPER_FAILED",
+  "wrapperAttempts": 1,
+  "gradleInvocationCount": null,
+  "signedAabApprovalConsumed": true,
+  "exitCode": 1,
+  "activeProcessesAfterStop": 0,
+  "startedUtc": "2026-11-14T12:22:23.2831183Z",
+  "privateInputsUnchanged": true,
+  "stdoutPublished": false,
+  "stderrPublished": false,
+  "boundary": "Normal Windows Job; no restricted token or claim of OS isolation.",
+  "limits": {
+    "rootBytes": 10737418240,
+    "receivedBytes": 8589934592,
+    "outputBytes": 4194304,
+    "minimumFreeBytes": 8724152320,
+    "seconds": 1200
+  },
+  "sampledStoragePeakBytes": 2898577663,
+  "receivedBytesSinceLauncherStart": 2736955,
+  "prechargedReceivedBytes": 801903620,
+  "totalReceivedChargeBytes": 804640575,
+  "counterScope": "Precharged preparation plus all active physical adapter delta; includes unrelated host traffic.",
+  "batchId": "local87-r3-r5",
+  "authorizationSha256": "a06811ef09520cb3ac8bf487769553f4c7a9af173aa2f6118a34d8842d9bd684",
+  "batchStartedUtc": "2026-11-14T12:03:58Z",
+  "batchDeadlineUtc": "2026-11-14T13:03:58Z",
+  "networkBaselineSha256": "2567bcc753a786a0e74c14a0275b55ac7eb69f8d0b8174e8aaf03a3ed8b0a438",
+  "batchAttemptNumber": 2,
+  "previousAttempts": [
+    {
+      "attemptId": "",
+      "status": "WRAPPER_FAILED",
+      "receiptSha256": "67433d7794e4a4d5c823abc39f52b21088a23d144d4b5bfc6afb1acadb3918eb",
+      "preserved": true,
+      "markerSha256": "58ab14e615a86db72be517d8272e416b2ebb3145c83fa1bb08788957d034f63b"
+    },
+    {
+      "attemptId": "local87-r2",
+      "status": "WRAPPER_FAILED",
+      "receiptSha256": "038c31497e18aee4baeb92fa7e1d25e254041624fc4ca6d4fc6c5ccc5b3994d2",
+      "preserved": true,
+      "markerSha256": "fffa4a97567cb14ebb8abcf0fa357a0e3b3de619c902fd78505200ad621f331c"
+    },
+    {
+      "attemptId": "local87-r3",
+      "status": "WRAPPER_FAILED",
+      "receiptSha256": "8fcdc49f3d82e5cc65fe5380bacf18795808bb7efe3dbbc7e60b5521fd8ea246",
+      "preserved": true,
+      "markerSha256": "1a54e62104e20f1d3bd6150f1311f4d80f23124205fb588ae70b2b27f29cf53e"
+    }
+  ],
+  "initialRootBytes": 2650204341,
+  "initialFreeBytes": 53351440384,
+  "stdoutSha256": "2ff6c078105202cd73e75d3d0afc16e6603850baea3fc3e86e09a9a1e8e34293",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "finalFreeBytes": 53095735296,
+  "failureCode": "WRAPPER_NONZERO",
+  "elapsedSeconds": 115.569,
+  "completedUtc": "2026-11-14T12:24:18.8570408Z",
+  "absoluteStoragePeakProven": false
+}

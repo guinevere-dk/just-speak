@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "scope": "EXACT_TWO_PUBLIC_RELEASE_MODULES",
+  "reviewedPolicySha256": "31e43f092629148284b4dbf48ee2e13953bc8b9f9489eedbd744f4654d2a64bd",
+  "files": [
+    {
+      "relativePath": "com/facebook/react/react-android/0.86.3/react-android-0.86.3.module",
+      "bytes": 28419,
+      "sha256": "ee481ec07de864c314468721ecc24c834b18968b9b0368bff35bbe7e0a9dce8a",
+      "key": [
+        "com.facebook.react",
+        "react-android",
+        "0.86.3",
+        "react-android-0.86.3.module"
+      ]
+    },
+    {
+      "relativePath": "com/facebook/react/react-android/0.86.3/react-android-0.86.3.pom",
+      "bytes": 5853,
+      "sha256": "bb7fb0de50bd2dad782f3f7747f3bc1d54a8eb19098e82fc83de430b07f355e6",
+      "key": [
+        "com.facebook.react",
+        "react-android",
+        "0.86.3",
+        "react-android-0.86.3.pom"
+      ]
+    },
+    {
+      "relativePath": "com/facebook/react/react-android/0.86.3/react-android-0.86.3-release.aar",
+      "bytes": 168043847,
+      "sha256": "59b66e453d8775a54df66a321c0d5002b98716d68c4bd9edb8e64d7110ff8d28",
+      "key": [
+        "com.facebook.react",
+        "react-android",
+        "0.86.3",
+        "react-android-0.86.3-release.aar"
+      ]
+    },
+    {
+      "relativePath": "com/facebook/hermes/hermes-android/250829098.0.17/hermes-android-250829098.0.17.module",
+      "bytes": 10125,
+      "sha256": "0bec2fe2f8fa684155e13d9c65c9c32cc7c617725c373f243a765afc66ec16bd",
+      "key": [
+        "com.facebook.hermes",
+        "hermes-android",
+        "250829098.0.17",
+        "hermes-android-250829098.0.17.module"
+      ]
+    },
+    {
+      "relativePath": "com/facebook/hermes/hermes-android/250829098.0.17/hermes-android-250829098.0.17.pom",
+      "bytes": 2214,
+      "sha256": "5a50a1c21d921099ce03be7223b0d6d0c9903a5556f2880a03b372342aa47a2f",
+      "key": [
+        "com.facebook.hermes",
+        "hermes-android",
+        "250829098.0.17",
+        "hermes-android-250829098.0.17.pom"
+      ]
+    },
+    {
+      "relativePath": "com/facebook/hermes/hermes-android/250829098.0.17/hermes-android-250829098.0.17-release.aar",
+      "bytes": 81347431,
+      "sha256": "6fb440b29aadb5925bed1109338da61623c54c3508020bb2cecebcaaa80e53b8",
+      "key": [
+        "com.facebook.hermes",
+        "hermes-android",
+        "250829098.0.17",
+        "hermes-android-250829098.0.17-release.aar"
+      ]
+    }
+  ],
+  "fileCount": 6,
+  "bytes": 249437889,
+  "GradleCalls": 0,
+  "privateInputsRead": 0,
+  "existingInputsChanged": 0
+}

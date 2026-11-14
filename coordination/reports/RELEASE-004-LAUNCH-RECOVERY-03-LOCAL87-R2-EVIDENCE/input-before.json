@@ -1,0 +1,12 @@
+{
+  "status": "R2_INPUTS_BOUND",
+  "sourceFiles": 389,
+  "nodeFiles": 28968,
+  "sourceChanges": 0,
+  "previousAttemptConsumed": 1,
+  "newAttemptsStarted": 0,
+  "wrapperSha256": "07e8f141a9c7bcaf0d046181bdc0e7b9ccb25f3ac704f498e65928662f5d3b97",
+  "policySha256": "4d6f7314381b6394cacef7807b06a9647d9f0dcdbe0b4c26ba0a791175c35e10",
+  "checkedUtc": "2026-11-14T11:51:59.232176+00:00",
+  "elapsedSeconds": 3.697
+}
