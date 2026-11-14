@@ -30,6 +30,7 @@ GIB=1024**3
 GRADLE_URL='https://downloads.gradle.org/distributions/gradle-9.3.1-bin.zip'
 GRADLE_SHA='b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06'
 GRADLE_BYTES=137037885
+GRADLE_GITHUB_URL='https://github.com/gradle/gradle-distributions/releases/download/v9.3.1/gradle-9.3.1-bin.zip'
 BASE_IMAGE='ubuntu:24.04@sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec'
 BUNDLETOOL_URL='https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar'
 BUNDLETOOL_SHA='a73341a7945abcb0e6b8971c7b1b2801bd765006447ca0d2437a4260d572ceac'
@@ -80,7 +81,7 @@ class SetupMonitor:
         received=self.prior+sum(rx.values());require(received<8*GIB-64*1024**2,'NETWORK_LIMIT')
         new_images=sum(v for k,v in isolation.images().items() if k not in self.baseline['images'])
         stored=isolation.tree_bytes(self.root)+new_images+64*1024**2
-        require(stored<10*GIB-128*1024**2,'STORAGE_LIMIT')
+        require(stored<10*GIB-isolation.STOP_RESERVES['storedBytes'],'STORAGE_LIMIT')
         free=shutil.disk_usage(self.root).free
         require(free>=(12*GIB if entry else 8*GIB+128*1024**2),'FREE_SPACE_LIMIT')
         self.last={'elapsedSeconds':round(elapsed,3),'receivedBytes':received,'taskAndImagesBytes':stored,'freeBytes':free}
@@ -89,16 +90,42 @@ class SetupMonitor:
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):return None
 
+def validate_tool_redirect(original,current,target,hops):
+    require(1<=hops<=3,'DOWNLOAD_REDIRECT_LIMIT')
+    p=urllib.parse.urlsplit(target)
+    require(p.scheme=='https' and p.username is None and p.password is None and p.port is None and not p.fragment,'DOWNLOAD_REDIRECT_SECURITY')
+    if original==GRADLE_URL and current==GRADLE_URL:
+        require(target==GRADLE_GITHUB_URL,'DOWNLOAD_GRADLE_RELEASE_IDENTITY');return
+    expected=GRADLE_GITHUB_URL if original==GRADLE_URL else BUNDLETOOL_URL if original==BUNDLETOOL_URL else None
+    require(expected is not None and current==expected and p.hostname=='release-assets.githubusercontent.com'
+            and p.path.startswith('/github-production-release-asset/'),'DOWNLOAD_OFFICIAL_ASSET_ORIGIN')
+    filename='gradle-9.3.1-bin.zip' if original==GRADLE_URL else 'bundletool-all-1.18.1.jar'
+    disposition=urllib.parse.parse_qs(p.query).get('response-content-disposition',[])
+    require(len(disposition)==1 and re.fullmatch(r'attachment; filename='+re.escape(filename),disposition[0]),'DOWNLOAD_OFFICIAL_ASSET_FILENAME')
+
+def public_download_url(url):
+    p=urllib.parse.urlsplit(url)
+    return urllib.parse.urlunsplit((p.scheme,p.netloc,p.path,'',''))
+
 def download(url,destination,*,monitor,maximum,expected_size=None,checksum=None,algorithm='sha256',github_release=False):
-    """One transfer only; redirects allowed solely for pinned GitHub release assets."""
+    """One transfer only, bounded exact official release routes, pinned checksum."""
     require(url.startswith('https://') and not Path(destination).exists(),'DOWNLOAD_CONTRACT')
-    opener=urllib.request.build_opener(urllib.request.ProxyHandler({})) if github_release else urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect)
-    monitor.sample();h=hashlib.new(algorithm);n=0
+    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect)
+    monitor.sample();h=hashlib.new(algorithm);n=0;current=url;redirects=[]
     try:
-        response=opener.open(urllib.request.Request(url,headers={'User-Agent':'launch-recovery03-public-integrity'}),timeout=30)
+        while True:
+            try:
+                response=opener.open(urllib.request.Request(current,headers={'User-Agent':'launch-recovery03-public-integrity'}),timeout=30);break
+            except urllib.error.HTTPError as error:
+                if error.code not in (301,302,303,307,308):raise
+                location=error.headers.get('Location','');target=urllib.parse.urljoin(current,location);status=error.code;error.close()
+                validate_tool_redirect(url,current,target,len(redirects)+1)
+                redirects.append({'from':public_download_url(current),'to':public_download_url(target),'status':status,
+                                  'assetQueryOmitted':bool(urllib.parse.urlsplit(target).query)})
+                current=target;monitor.sample()
         with response as r:
             final=r.geturl()
-            require(final==url or github_release and final.startswith('https://release-assets.githubusercontent.com/'),'DOWNLOAD_REDIRECT')
+            require(final==current,'DOWNLOAD_REDIRECT')
             require(r.status==200,'DOWNLOAD_STATUS')
             with Path(destination).open('xb') as out:
                 while True:
@@ -107,7 +134,7 @@ def download(url,destination,*,monitor,maximum,expected_size=None,checksum=None,
                     n+=len(block);require(n<=maximum,'DOWNLOAD_SIZE_LIMIT');out.write(block);h.update(block);monitor.sample()
     except urllib.error.HTTPError as e:raise ExecutionError('DOWNLOAD_HTTP_'+str(e.code)) from None
     require((expected_size is None or n==expected_size) and (checksum is None or h.hexdigest()==checksum),'DOWNLOAD_INTEGRITY')
-    return {'url':url,'bytes':n,'checksumAlgorithm':algorithm,'checksum':h.hexdigest(),'sha256':sha(read_plain(destination,maximum)),
+    return {'url':url,'redirects':redirects,'bytes':n,'checksumAlgorithm':algorithm,'checksum':h.hexdigest(),'sha256':sha(read_plain(destination,maximum)),
             'evidence':'PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM','independentPublisherSignatureVerified':False}
 
 def official_fetch(monitor):
@@ -233,9 +260,9 @@ def verify_source(root,baseline,node_baseline=None,*,observation=False):
 
 def freeze_inputs(source,*,observation=False):
     """Only newly created public copy; immutable inputs, explicit build directories."""
-    script=r'''import os,stat,sys
+    script=r'''import os,re,stat,sys
 from pathlib import Path
-r=Path(sys.argv[1]);assert str(r).startswith('/mnt/lr03-') and str(r).endswith('/work/source') and not r.is_symlink()
+r=Path(sys.argv[1]);assert re.fullmatch(r'/(?:mnt|tmp)/lr03-[a-f0-9]{20}/work/source',str(r)) and not r.is_symlink()
 all_dirs=[]
 for d,dirs,files in os.walk(r,followlinks=False):
  p=Path(d);all_dirs.append(p)
@@ -333,7 +360,7 @@ def generated_quarantine_plan(source,source_baseline,node_baseline):
 QUARANTINE_SCRIPT=r'''import hashlib,json,os,re,stat,sys
 from pathlib import Path,PurePosixPath
 p=json.load(sys.stdin);source=Path(p['source']);destination=Path(p['destination'])
-assert re.fullmatch(r'/mnt/lr03-[a-f0-9]{20}/work/source',str(source))
+assert re.fullmatch(r'/(?:mnt|tmp)/lr03-[a-f0-9]{20}/work/source',str(source))
 task=source.parent.parent
 assert destination==task/'tools/observation-generated' and not destination.exists()
 assert source.resolve(strict=True)==source and not source.is_symlink()
@@ -397,6 +424,16 @@ def protected_empty_directory(path):
     require(stat.S_ISDIR(s.st_mode) and not p.is_symlink() and s.st_uid==os.getuid()
             and s.st_mode&0o022==0 and not list(p.iterdir()),'PROTECTED_DIRECTORY_CHANGED')
 
+def select_task_volume():
+    candidates=[]
+    for name in ('/mnt','/tmp'):
+        path=Path(name)
+        require(path.resolve(strict=True)==path and path.is_dir() and not path.is_symlink(),'TASK_VOLUME_IDENTITY')
+        candidates.append({'path':name,'device':path.stat().st_dev,'freeBytes':shutil.disk_usage(path).free})
+    selected=max(candidates,key=lambda row:row['freeBytes'])
+    require(selected['freeBytes']>=12*GIB,'TASK_ENTRY_FREE_SPACE')
+    return Path(selected['path']),{'candidates':candidates,'selected':selected['path'],'existingFilesChanged':False}
+
 def execute(args):
     os.umask(0o022)
     output=Path(args.output);require(not output.exists(),'OUTPUT_ALREADY_EXISTS');output.mkdir()
@@ -409,12 +446,13 @@ def execute(args):
     try:
         baseline=isolation.capture_baseline()
         require(os.getuid()==0,'TRUSTED_CONTROLLER_ROOT_REQUIRED')
-        root=Path('/mnt')/('lr03-'+secrets.token_hex(10));require(not root.exists(),'TASK_ROOT_EXISTS')
+        volume,volume_proof=select_task_volume();receipt['taskVolume']=volume_proof
+        root=volume/('lr03-'+secrets.token_hex(10));require(not root.exists(),'TASK_ROOT_EXISTS')
         create=subprocess.run(['sudo','-n','install','-d','-m','0700','-o',str(os.getuid()),'-g',str(os.getgid()),'--',str(root)],
                               stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=10)
         require(create.returncode==0 and root.is_dir() and not root.is_symlink(),'TASK_ROOT_CREATE_FAILED')
         work=root/'work';work.mkdir();tools=root/'tools';tools.mkdir()
-        monitor=SetupMonitor(root,baseline,args.started_utc,args.prior_rx_bytes);monitor.sample(entry=True)
+        monitor=SetupMonitor(root,baseline,args.started_utc,args.prior_rx_bytes);receipt['taskEntryResources']=monitor.sample(entry=True)
         payload=Path(args.payload);manifest=json.loads(read_plain(payload/'INPUTS.json',8*1024**2))
         require(manifest['appSha']==unsigned.APP_SHA and manifest['runnerSha']==unsigned.RUNNER_SHA,'SOURCE_BINDING')
         receipt.update({'sourceSha':manifest['appSha'],'implementationSha':manifest['implementationSha'],'frozenRunnerSha':manifest['runnerSha']})
@@ -497,7 +535,7 @@ def execute(args):
         # Generated observation metadata is quarantined, never adopted. The
         # trusted policy is written only while the plugin container is stopped.
         replacement=tools/'verified-policy.xml';replacement.write_bytes(verified['xml_bytes'])
-        replace_script="import os,stat,sys;from pathlib import Path;p=Path(sys.argv[1]);q=Path(sys.argv[2]);assert str(p).startswith('/mnt/lr03-') and str(p).endswith('/work/source/android/gradle/verification-metadata.xml');s=p.lstat();assert stat.S_ISREG(s.st_mode) and s.st_nlink==1 and not p.is_symlink();p.write_bytes(q.read_bytes());os.chown(p,0,0);os.chmod(p,0o444)"
+        replace_script="import os,re,stat,sys;from pathlib import Path;p=Path(sys.argv[1]);q=Path(sys.argv[2]);assert re.fullmatch(r'/(?:mnt|tmp)/lr03-[a-f0-9]{20}/work/source/android/gradle/verification-metadata.xml',str(p));s=p.lstat();assert stat.S_ISREG(s.st_mode) and s.st_nlink==1 and not p.is_symlink();p.write_bytes(q.read_bytes());os.chown(p,0,0);os.chmod(p,0o444)"
         replaced=subprocess.run(['sudo','-n','python3','-c',replace_script,str(policy),str(replacement)],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=10)
         require(replaced.returncode==0,'TRUSTED_POLICY_WRITE_FAILED')
         source_baseline['android/gradle/verification-metadata.xml']={'bytes':len(verified['xml_bytes']),'sha256':sha(verified['xml_bytes'])}

@@ -30,7 +30,7 @@ def fixture():
        'files':[row(n,b) for n,b in source.items()],
        'controlFiles':[row(n,b) for n,b in sorted(controls.items())],
        'executionPolicy':{'workflowPath':w.WORKFLOW_PATH,'authorization':w.AUTHORIZATION,
-        'branch':'p1-ai-quality-spike','runNumber':1,'runAttempt':1,
+        'branch':'p1-ai-quality-spike','runNumber':w.EXPECTED_RUN_NUMBER,'runAttempt':1,
         'gradleStartsMaximum':2,'gradleSecondsMaximum':1200,'activitySecondsMaximum':7200,
         'receiveBytesMaximum':8*1024**3,'storageBytesMaximum':10*1024**3,
         'entryFreeBytesMinimum':12*1024**3,'runtimeFreeBytesMinimum':8*1024**3+128*1024**2,
@@ -155,7 +155,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_one_shot_exact_binding(self):
         for job in self.y['jobs'].values():
-            for expected in ('github.run_number == 1','github.run_attempt == 1',
+            for expected in ('github.run_number == '+str(w.EXPECTED_RUN_NUMBER),'github.run_attempt == 1',
                              'github.event.inputs.expected_commit == github.sha',self.receipt['manifestSha256']):
                 self.assertIn(expected,job['if'])
         self.assertEqual(self.y['concurrency']['cancel-in-progress'],'false')

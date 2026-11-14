@@ -228,4 +228,44 @@ class SetupBoundaryTests(unittest.TestCase):
         monitor.sample.assert_called_once()
 
 
+class ToolRedirectTests(unittest.TestCase):
+    def asset(self,filename):
+        return 'https://release-assets.githubusercontent.com/github-production-release-asset/123/opaque?response-content-disposition=attachment%3B%20filename%3D'+filename+'&sig=not-published'
+    def test_exact_gradle_release_route_allowed(self):
+        e.validate_tool_redirect(e.GRADLE_URL,e.GRADLE_URL,e.GRADLE_GITHUB_URL,1)
+        asset=self.asset('gradle-9.3.1-bin.zip')
+        e.validate_tool_redirect(e.GRADLE_URL,e.GRADLE_GITHUB_URL,asset,2)
+        self.assertNotIn('sig=',e.public_download_url(asset))
+    def test_foreign_version_domain_credentials_http_or_extra_hop_rejected(self):
+        targets=[e.GRADLE_GITHUB_URL.replace('9.3.1','9.4.0'),e.GRADLE_GITHUB_URL+'?token=x',
+                 'http://github.com/gradle/gradle-distributions/releases/download/v9.3.1/gradle-9.3.1-bin.zip',
+                 'https://evil.invalid/gradle-9.3.1-bin.zip']
+        for target in targets:
+            with self.assertRaises(e.ExecutionError):e.validate_tool_redirect(e.GRADLE_URL,e.GRADLE_URL,target,1)
+        with self.assertRaisesRegex(e.ExecutionError,'DOWNLOAD_REDIRECT_LIMIT'):
+            e.validate_tool_redirect(e.GRADLE_URL,e.GRADLE_GITHUB_URL,self.asset('gradle-9.3.1-bin.zip'),4)
+    def test_asset_filename_cannot_change(self):
+        with self.assertRaisesRegex(e.ExecutionError,'DOWNLOAD_OFFICIAL_ASSET_FILENAME'):
+            e.validate_tool_redirect(e.GRADLE_URL,e.GRADLE_GITHUB_URL,self.asset('wrong.zip'),2)
+    def test_redirect_does_not_bypass_pinned_archive_hash(self):
+        opener=MagicMock();response=MagicMock();response.__enter__.return_value=response
+        response.geturl.return_value=e.GRADLE_GITHUB_URL;response.status=200;response.read.side_effect=[b'not gradle',b'']
+        opener.open.side_effect=[urllib.error.HTTPError(e.GRADLE_URL,307,'redirect',{'Location':e.GRADLE_GITHUB_URL},None),response]
+        with tempfile.TemporaryDirectory(prefix='lr03-download-test-') as tmp,patch.object(e.urllib.request,'build_opener',return_value=opener):
+            with self.assertRaisesRegex(e.ExecutionError,'DOWNLOAD_INTEGRITY'):
+                e.download(e.GRADLE_URL,Path(tmp)/'new.zip',monitor=SimpleNamespace(sample=lambda:None),maximum=100,checksum=e.GRADLE_SHA)
+        self.assertEqual(opener.open.call_count,2)
+
+
+class VolumeTests(unittest.TestCase):
+    def test_larger_canonical_volume_selected_without_mutation(self):
+        with patch.object(e.Path,'resolve',lambda path,strict=True:path),patch.object(e.Path,'is_dir',return_value=True),patch.object(e.Path,'is_symlink',return_value=False),patch.object(e.Path,'stat',return_value=SimpleNamespace(st_dev=123)),patch.object(e.shutil,'disk_usage',side_effect=lambda path:SimpleNamespace(free=(30 if path.name=='tmp' else 15)*e.GIB)):
+            selected,proof=e.select_task_volume()
+        self.assertEqual(selected,Path('/tmp'));self.assertEqual(proof['selected'],'/tmp')
+        self.assertFalse(proof['existingFilesChanged']);self.assertEqual(len(proof['candidates']),2)
+    def test_no_eligible_volume_stops_before_creation(self):
+        with patch.object(e.Path,'resolve',lambda path,strict=True:path),patch.object(e.Path,'is_dir',return_value=True),patch.object(e.Path,'is_symlink',return_value=False),patch.object(e.Path,'stat',return_value=SimpleNamespace(st_dev=123)),patch.object(e.shutil,'disk_usage',return_value=SimpleNamespace(free=11*e.GIB)):
+            with self.assertRaisesRegex(e.ExecutionError,'TASK_ENTRY_FREE_SPACE'):e.select_task_volume()
+
+
 if __name__=='__main__':unittest.main()

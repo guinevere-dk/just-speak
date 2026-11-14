@@ -24,7 +24,7 @@ GIB = 1024**3
 LIMITS = dict(taskSeconds=7200, invocationSeconds=1200, receivedBytes=8*GIB,
               storedBytes=10*GIB, entryFreeBytes=12*GIB,
               runtimeFreeBytes=8*GIB+128*1024**2, gradleInvocations=2)
-STOP_RESERVES = dict(taskSeconds=600,invocationSeconds=10,receivedBytes=64*1024**2,storedBytes=128*1024**2)
+STOP_RESERVES = dict(taskSeconds=600,invocationSeconds=10,receivedBytes=64*1024**2,storedBytes=640*1024**2)
 PRIVATE_V4 = ('0.0.0.0/8','10.0.0.0/8','100.64.0.0/10','127.0.0.0/8',
               '169.254.0.0/16','172.16.0.0/12','192.0.0.0/24',
               '192.168.0.0/16','198.18.0.0/15','224.0.0.0/4','240.0.0.0/4')
@@ -368,7 +368,9 @@ class IsolatedDockerController:
         for path in [p['workRoot'],p['taskStorageRoot'],*p['toolMounts'].values()]:
             require(str(Path(path).resolve(strict=True))==path and Path(path).is_dir(),'ISOLATION_REAL_PATH')
         assert_protected_work_root(Path(p['workRoot']).stat())
-        initial=self.sample(entry=True)
+        # Task entry (before tool acquisition) was checked by SetupMonitor.
+        # A fresh container is a later phase of that same task, not a new task.
+        initial=self.sample()
         require(json_command(['docker','image','inspect',p['imageId']])[0]['Id']==p['imageId'],'ISOLATION_IMAGE_PIN')
         self._network()
         argv=['docker','create','--pull=never','--user','10001:10001','--read-only',
@@ -454,7 +456,7 @@ class IsolatedDockerController:
                 (kind=='gradle-strict' and self.counts['gradle']==1) or
                 (kind in AUDIT_KINDS and self.counts[kind]==0 and self.strict_success),
                 'ISOLATION_INVOCATION_LIMIT')
-        self.sample(entry=True);self.counts['gradle' if gradle else kind]+=1
+        self.sample();self.counts['gradle' if gradle else kind]+=1
         attempt=self.counts['gradle'] if gradle else 0
         marker={'kind':kind,'gradleAttempt':attempt,'counts':dict(self.counts),'commandSha256':digest(self.plan['commands'][kind]),
                 'startedUtc':dt.datetime.now(dt.timezone.utc).isoformat(),'containerId':self.cid}

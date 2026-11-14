@@ -24,6 +24,7 @@ TASK = 'RELEASE-004-LAUNCH-RECOVERY-03'
 AUTHORIZATION = 'RECOVERY-03-UNSIGNED-TWO-CALLS'
 WORKFLOW_PATH = '.github/workflows/release004-launch-recovery-03.yml'
 STARTED_UTC = '2026-11-14T05:45:00Z'
+EXPECTED_RUN_NUMBER = 2
 CHECKOUT = '11bd71901bbe5b1630ceea73d27597364c9af683'
 UPLOAD = 'ea165f8d65b6e75b540449e92b4886f43607fa02'
 DOWNLOAD = 'd3f86a106a0bac45b974a628896c90dbdf5c8093'
@@ -97,7 +98,7 @@ def manifest_check(value):
             isinstance(value['implementationSha'], str) and
             re.fullmatch('[a-f0-9]{40}', value['implementationSha']), 'BINDING')
     policy = {'workflowPath':WORKFLOW_PATH,'authorization':AUTHORIZATION,
-        'branch':'p1-ai-quality-spike','runNumber':1,'runAttempt':1,
+        'branch':'p1-ai-quality-spike','runNumber':EXPECTED_RUN_NUMBER,'runAttempt':1,
         'gradleStartsMaximum':2,'gradleSecondsMaximum':1200,'activitySecondsMaximum':7200,
         'receiveBytesMaximum':8*1024**3,'storageBytesMaximum':10*1024**3,
         'entryFreeBytesMinimum':12*1024**3,'runtimeFreeBytesMinimum':8*1024**3+128*1024**2,
@@ -181,7 +182,7 @@ def manifest_from_git(repo, implementation_sha, control_paths):
     value={'schemaVersion':1,'task':TASK,'appSha':APP_SHA,'runnerSha':RUNNER_SHA,
         'implementationSha':implementation_sha,'startedUtc':STARTED_UTC,**rows,
         'executionPolicy':{'workflowPath':WORKFLOW_PATH,'authorization':AUTHORIZATION,
-        'branch':'p1-ai-quality-spike','runNumber':1,'runAttempt':1,
+        'branch':'p1-ai-quality-spike','runNumber':EXPECTED_RUN_NUMBER,'runAttempt':1,
         'gradleStartsMaximum':2,'gradleSecondsMaximum':1200,'activitySecondsMaximum':7200,
         'receiveBytesMaximum':8*1024**3,'storageBytesMaximum':10*1024**3,
         'entryFreeBytesMinimum':12*1024**3,'runtimeFreeBytesMinimum':8*1024**3+128*1024**2,
@@ -266,7 +267,7 @@ def _bootstrap(manifest_sha):
     import inspect
     names=(WorkflowError,require,digest,unique,safe_path,secret_scan,protected_path,manifest_check,extract_bundle)
     header='import hashlib,io,json,os,re,stat,subprocess,sys,zipfile\nfrom pathlib import Path,PurePosixPath\n'
-    for name in ('APP_SHA','RUNNER_SHA','TASK','AUTHORIZATION','WORKFLOW_PATH','STARTED_UTC','MAX_BUNDLE','MAX_ARTIFACT','POLICY_PATH','REQUIRED_CONTROLS'):
+    for name in ('APP_SHA','RUNNER_SHA','TASK','AUTHORIZATION','WORKFLOW_PATH','STARTED_UTC','EXPECTED_RUN_NUMBER','MAX_BUNDLE','MAX_ARTIFACT','POLICY_PATH','REQUIRED_CONTROLS'):
         value=globals()[name]
         expression='set('+repr(tuple(sorted(value)))+')' if isinstance(value,set) else repr(value)
         header+=name+'='+expression+'\n'
@@ -376,7 +377,7 @@ jobs:
       github.workflow_ref == format('guinevere-dk/just-speak/{WORKFLOW_PATH}@{{0}}', github.ref) &&
       github.event.inputs.expected_manifest_sha == '{pin}' &&
       github.event.inputs.authorization == '{AUTHORIZATION}' &&
-      github.run_number == 1 && github.run_attempt == 1
+      github.run_number == {EXPECTED_RUN_NUMBER} && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -434,7 +435,7 @@ jobs:
   execute:
     needs: prepare
     if: >-
-      github.run_number == 1 && github.run_attempt == 1 &&
+      github.run_number == {EXPECTED_RUN_NUMBER} && github.run_attempt == 1 &&
       github.event.inputs.expected_commit == github.sha &&
       github.event.inputs.expected_manifest_sha == '{pin}' &&
       github.event.inputs.authorization == '{AUTHORIZATION}'

@@ -322,6 +322,24 @@ class ControllerTests(unittest.TestCase):
         with self.sample_fakes(free=8*m.GIB),self.assertRaisesRegex(m.IsolationError,'FREE_SPACE'):
             self.controller.sample()
 
+    def test_task_entry_and_later_invocation_free_space_are_distinct(self):
+        c=self.ready();fake=unittest.mock.Mock();fake.poll.return_value=0;fake.returncode=0
+        # The same free space is too low to begin a task, but sufficient after
+        # that task's tools have been prepared. The 12GiB entry rule is retained.
+        with self.sample_fakes(free=10*m.GIB):
+            with self.assertRaisesRegex(m.IsolationError,'FREE_SPACE'):c.sample(entry=True)
+            with patch.object(c,'stop',return_value={'stopped':True}),patch.object(m.subprocess,'Popen',return_value=fake):
+                receipt=c.run('npm')
+        self.assertIsNone(receipt['failure']);self.assertEqual(receipt['exitCode'],0)
+        self.assertEqual(receipt['finalResources']['freeBytes'],10*m.GIB)
+
+    def test_runtime_free_floor_still_blocks_before_invocation(self):
+        c=self.ready()
+        with self.sample_fakes(free=8*m.GIB+127*1024**2),patch.object(m.subprocess,'Popen') as call:
+            with self.assertRaisesRegex(m.IsolationError,'FREE_SPACE'):c.run('npm')
+            call.assert_not_called()
+        self.assertEqual(c.counts['npm'],0)
+
     def test_original_task_clock_not_reset(self):
         self.controller.created_elapsed=7201
         with self.assertRaisesRegex(m.IsolationError,'TASK_TIME_LIMIT'):
