@@ -68,10 +68,23 @@ def validate_redirect_chain(requested,final,redirects):
             require(u.path=='/maven2/'+suffix,'OFFICIAL_REDIRECT_GAV')
         else:
             if parts and parts[0]=='m2':parts=parts[1:]
-            require(len(parts)>=4 and parts[-3:]==tail and '.'.join(parts[:-3])==group
+            # The Portal CDN inserts exactly one SHA256 content address between
+            # version and filename. Body equality is checked after the fetch.
+            layout=parts[:-2]+parts[-1:] if len(parts)>=5 and re.fullmatch('[a-f0-9]{64}',parts[-2]) else parts
+            require(len(layout)>=4 and layout[-3:]==tail and '.'.join(layout[:-3])==group
                 and all(_PART.fullmatch(p) and '..' not in p for p in parts),'OFFICIAL_REDIRECT_GAV')
         seen.add(target);current=target
     require(current==final,'OFFICIAL_REDIRECT_FINAL')
+
+
+def _redirect_content_addresses(redirects):
+    """Use only after validate_redirect_chain; never treat URL hashes as trust."""
+    pins=[]
+    for hop in redirects:
+        u=urlsplit(hop['to']);parts=u.path.split('/')
+        if u.netloc=='plugins-artifacts.gradle.org' and len(parts)>=6 and re.fullmatch('[a-f0-9]{64}',parts[-2]):
+            if parts[-2] not in pins:pins.append(parts[-2])
+    return pins
 
 
 def _pins(xml):
@@ -180,6 +193,9 @@ def verify_observed_cache(cache_root,base_policybytes,fetchfunc):
         require(request_count<=MAX_REQUESTS,'OFFICIAL_REQUEST_LIMIT')
         body=response['body'];used+=len(body)
         require(len(body)<=maximum and used<=MAX_NETWORK_BODY_BYTES and time.monotonic()-start<=MAX_SECONDS,'OFFICIAL_BODY_OR_TIME_LIMIT')
+        if response['status']==200:
+            require(all(digest(body)==pin for pin in _redirect_content_addresses(response.get('redirects',[]))),
+                    'OFFICIAL_CONTENT_ADDRESS_MISMATCH')
         return response
     def official(key,cached):
         group,module,version,name=key
@@ -187,7 +203,9 @@ def verify_observed_cache(cache_root,base_policybytes,fetchfunc):
         attempts=[];found=None
         for repo in REPOSITORIES:
             url=repo+suffix;r=fetch(url,MAX_FILE_BYTES)
-            attempts.append({'url':url,'finalUrl':r['url'],'redirects':r.get('redirects',[]),'status':r['status'],'responseBytes':len(r['body'])})
+            attempts.append({'url':url,'finalUrl':r['url'],'redirects':r.get('redirects',[]),
+                'redirectContentAddresses':_redirect_content_addresses(r.get('redirects',[])),
+                'status':r['status'],'responseBytes':len(r['body'])})
             if r['status']==404:continue
             require(r['body']==cached,'OFFICIAL_CACHE_BYTES_MISMATCH')
             found=(url,r['url'],r['body']);break
@@ -195,7 +213,9 @@ def verify_observed_cache(cache_root,base_policybytes,fetchfunc):
         url,final_url,body=found;checks={};sidecars=[]
         for kind in ('sha256','sha1'):
             side=fetch(url+'.'+kind,1024)
-            row={'url':url+'.'+kind,'finalUrl':side['url'],'redirects':side.get('redirects',[]),'status':side['status'],'responseBytes':len(side['body'])}
+            row={'url':url+'.'+kind,'finalUrl':side['url'],'redirects':side.get('redirects',[]),
+                'redirectContentAddresses':_redirect_content_addresses(side.get('redirects',[])),
+                'status':side['status'],'responseBytes':len(side['body'])}
             sidecars.append(row)
             if side['status']==404:continue
             try:text=side['body'].decode('ascii').strip().lower()

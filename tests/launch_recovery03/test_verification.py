@@ -106,6 +106,39 @@ class OfficialCacheTests(unittest.TestCase):
         with self.assertRaises(v.VerificationError):v.validate_redirect_chain(central,good,[{'from':central,'to':good,'status':302}])
         with self.assertRaises(v.VerificationError):v.validate_redirect_chain(start,good,[{'from':start,'to':good,'status':302},{'from':good,'to':good,'status':302}])
 
+    def content_address_fetch(self,url,limit,wrong_hash=False,no_sidecar=False):
+        if not url.startswith(v.REPOSITORIES[2]):return {'url':url,'status':404,'body':b''}
+        if no_sidecar and url.endswith(('.sha256','.sha1')):return {'url':url,'status':404,'body':b''}
+        result=self.fetch(url,limit);pin='0'*64 if wrong_hash else hashlib.sha256(result['body']).hexdigest()
+        suffix=url[len(v.REPOSITORIES[2]):];head,name=suffix.rsplit('/',1)
+        final='https://plugins-artifacts.gradle.org'+head.replace('/example/public/','/example.public/')+'/'+pin+'/'+name
+        return {**result,'url':final,'redirects':[{'from':url,'to':final,'status':303}]}
+
+    def test_exact_cdn_content_address_preserves_pins_and_publisher_checks(self):
+        out=v.verify_observed_cache(self.root,self.base,self.content_address_fetch)
+        old=v._pins(self.base);new=v._pins(out['xml_bytes'])
+        self.assertTrue(all(new[k]==pin for k,pin in old.items()))
+        row=out['provenance'][0]
+        self.assertEqual(row['originAttempts'][-1]['redirectContentAddresses'],[hashlib.sha256(self.body).hexdigest()])
+        self.assertEqual(set(row['publishedChecksums']),{'sha256','sha1'})
+        self.assertEqual(out['summary']['originalPinsPreserved'],821)
+        self.assertEqual(out['summary']['originalAlternativesPreserved'],3)
+        # A CDN content address is not an automatic replacement for sidecars.
+        with self.assertRaisesRegex(v.VerificationError,'OFFICIAL_CHECKSUM_ABSENT'):
+            v.verify_observed_cache(self.root,self.base,lambda url,limit:self.content_address_fetch(url,limit,no_sidecar=True))
+
+    def test_cdn_content_address_body_mismatch_stops(self):
+        with self.assertRaisesRegex(v.VerificationError,'OFFICIAL_CONTENT_ADDRESS_MISMATCH'):
+            v.verify_observed_cache(self.root,self.base,lambda url,limit:self.content_address_fetch(url,limit,wrong_hash=True))
+
+    def test_cdn_content_address_extra_or_wrong_shape_rejected(self):
+        start=v.REPOSITORIES[2]+'/example/public/library/1.2.3/library-1.2.3.aar'
+        base='https://plugins-artifacts.gradle.org/example.public/library/1.2.3/'
+        for segment in ('a'*63,'a'*65,'a'*64+'/'+('b'*64),'0'*64+'/different'):
+            target=base+segment+'/library-1.2.3.aar'
+            with self.subTest(segment=segment),self.assertRaises(v.VerificationError):
+                v.validate_redirect_chain(start,target,[{'from':start,'to':target,'status':303}])
+
     def test_sha1_only_is_not_pgp_verified(self):
         def fetch(url,limit):return {'url':url,'status':404,'body':b''} if url.endswith('.sha256') else self.fetch(url,limit)
         out=v.verify_observed_cache(self.root,self.base,fetch)

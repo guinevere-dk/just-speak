@@ -58,6 +58,26 @@ setTimeout(()=>process.exit(5),6000).unref();
 """
 
 
+TRUSTSTORE_PROBE = r'''
+import json,os,stat,sys
+from pathlib import Path
+rows=[]
+for root in sys.argv[1:]:
+    base=Path(root);row={'tool':base.name,'contained':False,'regular':False,'readable':False,'nonempty':False}
+    try:
+        target=(base/'lib/security/cacerts').resolve(strict=True)
+        row['contained']=target.is_relative_to(base)
+        if row['contained']:
+            info=target.stat();row['regular']=stat.S_ISREG(info.st_mode)
+            row['readable']=row['regular'] and os.access(target,os.R_OK)
+            row['nonempty']=row['regular'] and info.st_size>0
+    except OSError:
+        pass
+    rows.append(row)
+print(json.dumps(rows,sort_keys=True))
+'''
+
+
 class IsolationError(RuntimeError):
     pass
 
@@ -197,7 +217,8 @@ def validate_commands(commands):
 
 
 def make_plan(*, image_digest, work_root, tool_mounts, environment, commands,
-              task_started_utc, baseline, prior_received_bytes=0,task_storage_root=None):
+              task_started_utc, baseline, prior_stored_bytes,prior_storage_complete,prior_gradle_starts,
+              prior_received_bytes=0,task_storage_root=None):
     require(re.fullmatch(r'sha256:[a-f0-9]{64}',image_digest or ''),'ISOLATION_IMAGE_PIN')
     _path(work_root);storage=task_storage_root or work_root;_path(storage)
     require(re.fullmatch(r'/(?:mnt|tmp)/lr03-[a-z0-9-]{6,48}',storage)
@@ -222,6 +243,11 @@ def make_plan(*, image_digest, work_root, tool_mounts, environment, commands,
             {'EXPO_NO_DOTENV':'1','EXPO_NO_TELEMETRY':'1','npm_config_update_notifier':'false'}.items()),
             'ISOLATION_ENVIRONMENT_PROTECTION')
     require(type(prior_received_bytes) is int and 0<=prior_received_bytes<8*GIB,'ISOLATION_RX_PRIOR')
+    require(type(prior_stored_bytes) is int and 0<=prior_stored_bytes<LIMITS['storedBytes'],
+            'ISOLATION_STORAGE_PRIOR')
+    require(type(prior_storage_complete) is bool,'ISOLATION_STORAGE_PRIOR_COVERAGE')
+    require(type(prior_gradle_starts) is int and 0<=prior_gradle_starts<=LIMITS['gradleInvocations'],
+            'ISOLATION_GRADLE_PRIOR')
     validate_commands(commands)
     try:
         start=dt.datetime.fromisoformat(task_started_utc.replace('Z','+00:00'))
@@ -234,7 +260,9 @@ def make_plan(*, image_digest, work_root, tool_mounts, environment, commands,
             'imageId':image_digest,'workRoot':work_root,'taskStorageRoot':storage,'toolMounts':dict(tool_mounts),
             'environment':dict(environment),'commands':commands,'commandsSha256':digest(commands),
             'taskStartedUtc':start.isoformat(),'baseline':baseline,
-            'priorReceivedBytes':prior_received_bytes,'limits':dict(LIMITS),'stopReserves':dict(STOP_RESERVES)}
+            'priorReceivedBytes':prior_received_bytes,'priorStoredBytes':prior_stored_bytes,
+            'priorStorageComplete':prior_storage_complete,'priorGradleStarts':prior_gradle_starts,
+            'limits':dict(LIMITS),'stopReserves':dict(STOP_RESERVES)}
 
 
 def inspect_proof(plan, container, network, expected_cid, expected_network, expected_bridge):
@@ -309,10 +337,20 @@ class IsolatedDockerController:
     def __init__(self,plan,control_root):
         self.plan=plan;self.control=Path(control_root);self.cid=None;self.preflight=None
         self.network=None;self.bridge=None;self.chain=None;self.last_rx=None
+        require(type(plan.get('priorStoredBytes')) is int and 0<=plan['priorStoredBytes']<LIMITS['storedBytes'],
+                'ISOLATION_STORAGE_PRIOR')
+        require(type(plan.get('priorStorageComplete')) is bool,'ISOLATION_STORAGE_PRIOR_COVERAGE')
+        require(type(plan.get('priorGradleStarts')) is int and 0<=plan['priorGradleStarts']<=LIMITS['gradleInvocations'],
+                'ISOLATION_GRADLE_PRIOR')
+        # A fresh VM cannot reset the task's already charged storage. The caller
+        # binds this cumulative high-water amount to prior execution receipts.
+        self.prior_stored_bytes=plan['priorStoredBytes'];self.storage_high_water=0
+        self.prior_storage_complete=plan['priorStorageComplete'];self.prior_gradle_starts=plan['priorGradleStarts']
+        self.local_gradle_starts=0
         require(not self.control.exists(),'ISOLATION_CONTROL_ALREADY_EXISTS')
         require(not str(self.control).startswith(plan['workRoot']+'/'),'ISOLATION_CONTROL_EXPOSED')
         self.control.mkdir(mode=0o700,parents=True)
-        self.counts={'npm':0,'gradle':0,**{k:0 for k in AUDIT_KINDS}};self.strict_success=False
+        self.counts={'npm':0,'gradle':self.prior_gradle_starts,**{k:0 for k in AUDIT_KINDS}};self.strict_success=False
         self.start=dt.datetime.fromisoformat(plan['taskStartedUtc'])
         self.created_elapsed=(dt.datetime.now(dt.timezone.utc)-self.start).total_seconds()
         self.created_monotonic=time.monotonic()
@@ -322,7 +360,18 @@ class IsolatedDockerController:
         with (self.control/name).open('x',encoding='utf-8') as stream:
             json.dump(data,stream,sort_keys=True,indent=2);stream.write('\n')
 
+    def _prior_contract(self):
+        p=self.plan
+        require(type(p.get('priorStoredBytes')) is int and p['priorStoredBytes']==self.prior_stored_bytes,
+                'ISOLATION_STORAGE_PRIOR_CHANGED')
+        require(type(p.get('priorStorageComplete')) is bool and p['priorStorageComplete']==self.prior_storage_complete,
+                'ISOLATION_STORAGE_PRIOR_COVERAGE_CHANGED')
+        require(self.prior_storage_complete,'ISOLATION_STORAGE_PRIOR_INCOMPLETE')
+        require(type(p.get('priorGradleStarts')) is int and p['priorGradleStarts']==self.prior_gradle_starts,
+                'ISOLATION_GRADLE_PRIOR_CHANGED')
+
     def sample(self,entry=False):
+        self._prior_contract()
         p=self.plan;now=dt.datetime.now(dt.timezone.utc)
         elapsed=max((now-self.start).total_seconds(),self.created_elapsed+time.monotonic()-self.created_monotonic)
         require(0<=elapsed<LIMITS['taskSeconds']-STOP_RESERVES['taskSeconds'],'ISOLATION_TASK_TIME_LIMIT')
@@ -333,12 +382,17 @@ class IsolatedDockerController:
         require(received<LIMITS['receivedBytes']-STOP_RESERVES['receivedBytes'],'ISOLATION_RX_LIMIT')
         now_images=images();new_images=sum(size for key,size in now_images.items() if key not in p['baseline']['images'])
         extra_control=0 if self.control.is_relative_to(Path(p['taskStorageRoot'])) else tree_bytes(self.control)
-        stored=tree_bytes(p['taskStorageRoot'])+extra_control+new_images+64*1024**2
+        current=tree_bytes(p['taskStorageRoot'])+extra_control+new_images+64*1024**2
+        self.storage_high_water=max(self.storage_high_water,current)
+        stored=self.prior_stored_bytes+self.storage_high_water
         require(stored<LIMITS['storedBytes']-STOP_RESERVES['storedBytes'],'ISOLATION_STORAGE_LIMIT')
         v=os.statvfs(p['workRoot']);free=v.f_bavail*v.f_frsize
         require(free>=LIMITS['entryFreeBytes' if entry else 'runtimeFreeBytes'],'ISOLATION_FREE_SPACE')
         return {'observedUtc':now.isoformat(),'elapsedSeconds':round(elapsed,3),'receivedBytes':received,
-                'taskAndNewImagesBytesIncludingTmpfsReserve':stored,'freeBytes':free,'newImageBytes':new_images}
+                'taskAndNewImagesBytesIncludingTmpfsReserve':current,'freeBytes':free,'newImageBytes':new_images,
+                'priorStoredBytes':self.prior_stored_bytes,'currentStorageHighWaterBytes':self.storage_high_water,
+                'cumulativeStoredBytes':stored,
+                'storageMeasurementLimitation':'Current task files and finalized Docker images are sampled; transient BuildKit layers and between-sample peaks are not fully measured.'}
 
     def _network(self):
         suffix=secrets.token_hex(5);self.network='lr03-'+suffix;self.bridge='br-lr03'+suffix[:7];self.chain='LR03_'+suffix.upper()
@@ -362,6 +416,7 @@ class IsolatedDockerController:
 
     def prepare(self):
         require(self.cid is None,'ISOLATION_PREVIOUS_CONTAINER_ACTIVE')
+        self._prior_contract()
         assert_host();p=self.plan
         require(digest(p['commands'])==p['commandsSha256'],'ISOLATION_COMMAND_PIN')
         validate_commands(p['commands'])
@@ -395,6 +450,7 @@ class IsolatedDockerController:
             require(cgroup.startswith('0::/') and '\n' not in cgroup,'ISOLATION_CGROUP_V2_REQUIRED')
             self.cgroup=Path('/sys/fs/cgroup')/cgroup[4:]/'cgroup.procs'
             self.canary_checks(pid,network)
+            proof['publicJdkTruststoreVisible']=self.truststore_checks()
             self.preflight={'status':'ISOLATION_PREFLIGHT_PASSED','containerId':self.cid,
               'proof':proof,'initialResources':initial,'negativeCanaries':'PASS',
               'network':'IPv4 public DNS/HTTPS only; private/link-local/multicast and host INPUT denied; no IPv6',
@@ -404,6 +460,19 @@ class IsolatedDockerController:
             return self.preflight
         except BaseException:
             self.stop();raise
+
+    def truststore_checks(self):
+        # Public CA metadata only, inside the container. Never open certificate
+        # bytes, Java keystores, user paths, or a real signing key.
+        result=command(['docker','exec',self.cid,'python3','-c',TRUSTSTORE_PROBE,
+                        '/tools/jdk17','/tools/jdk21'],check=False)
+        try:rows=json.loads(result.stdout)
+        except (ValueError,UnicodeError):rows=None
+        expected=[{'tool':key,'contained':True,'regular':True,'readable':True,'nonempty':True}
+                  for key in ('jdk17','jdk21')]
+        require(result.returncode==0 and not result.stderr and rows==expected,
+                'ISOLATION_PUBLIC_JDK_TRUSTSTORE_UNAVAILABLE')
+        return True
 
     def canary_checks(self,host_pid,network):
         canary=self.control/('synthetic-host-only-canary-'+self.cid[:12])
@@ -452,11 +521,12 @@ class IsolatedDockerController:
         require(digest(self.plan['commands'])==self.plan['commandsSha256'],'ISOLATION_COMMAND_PIN')
         gradle=kind.startswith('gradle-')
         require((kind=='npm' and self.counts['npm']==0) or
-                (kind=='gradle-observation' and self.counts['gradle']==0) or
-                (kind=='gradle-strict' and self.counts['gradle']==1) or
+                (kind=='gradle-observation' and self.counts['gradle']==0 and self.local_gradle_starts==0) or
+                (kind=='gradle-strict' and self.counts['gradle']==1 and self.local_gradle_starts==1) or
                 (kind in AUDIT_KINDS and self.counts[kind]==0 and self.strict_success),
                 'ISOLATION_INVOCATION_LIMIT')
         self.sample();self.counts['gradle' if gradle else kind]+=1
+        if gradle:self.local_gradle_starts+=1
         attempt=self.counts['gradle'] if gradle else 0
         marker={'kind':kind,'gradleAttempt':attempt,'counts':dict(self.counts),'commandSha256':digest(self.plan['commands'][kind]),
                 'startedUtc':dt.datetime.now(dt.timezone.utc).isoformat(),'containerId':self.cid}
@@ -498,7 +568,12 @@ class IsolatedDockerController:
         receipt={**marker,'completedUtc':dt.datetime.now(dt.timezone.utc).isoformat(),
                  'elapsedSeconds':round(time.monotonic()-start,3),'exitCode':exit_code,'failure':failure,
                  'stop':stop,'finalResources':final_resources,'resourceSamples':samples,
-                 'gradleStartCount':self.counts['gradle'],'AAB_READY':False}
+                 'gradleStartCount':self.counts['gradle'],'priorGradleStarts':self.prior_gradle_starts,
+                 'localGradleStarts':self.local_gradle_starts,
+                 'storageCounters':{'priorStoredBytes':self.prior_stored_bytes,
+                    'currentStorageHighWaterBytes':self.storage_high_water,
+                    'cumulativeStoredBytes':self.prior_stored_bytes+self.storage_high_water,
+                    'priorStorageComplete':self.prior_storage_complete},'AAB_READY':False}
         self._write('receipt-'+kind+'.json',receipt)
         if kind=='gradle-strict':
             self.strict_success=exit_code==0 and failure is None and stop.get('stopped') is True

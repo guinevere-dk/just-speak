@@ -15,6 +15,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import secrets
+import signal
 import shutil
 import stat
 import subprocess
@@ -24,7 +25,7 @@ import urllib.request
 import urllib.parse
 import zipfile
 
-from scripts.launch_recovery03 import isolation, unsigned, verification
+from scripts.launch_recovery03 import isolation, unsigned, verification, workflow
 
 GIB=1024**3
 GRADLE_URL='https://downloads.gradle.org/distributions/gradle-9.3.1-bin.zip'
@@ -71,9 +72,11 @@ def read_plain(path,maximum):
     raw=Path(path).read_bytes();require(len(raw)==s.st_size,'INPUT_CHANGED_DURING_READ');return raw
 
 class SetupMonitor:
-    def __init__(self,root,baseline,started,prior):
+    def __init__(self,root,baseline,started,prior,prior_stored):
         self.root=Path(root);self.baseline=baseline;self.started=dt.datetime.fromisoformat(started.replace('Z','+00:00'))
         self.prior=prior;self.last_rx=None;self.last=None;self.begin=time.monotonic()
+        require(type(prior_stored) is int and 0<=prior_stored<10*GIB,'PRIOR_STORAGE_REQUIRED')
+        self.prior_stored=prior_stored;self.storage_high_water=0;self.sample_count=0
         self.initial_elapsed=(dt.datetime.now(dt.timezone.utc)-self.started).total_seconds()
     def sample(self,entry=False):
         elapsed=max((dt.datetime.now(dt.timezone.utc)-self.started).total_seconds(),self.initial_elapsed+time.monotonic()-self.begin)
@@ -83,10 +86,15 @@ class SetupMonitor:
         received=self.prior+sum(rx.values());require(received<8*GIB-64*1024**2,'NETWORK_LIMIT')
         new_images=sum(v for k,v in isolation.images().items() if k not in self.baseline['images'])
         stored=isolation.tree_bytes(self.root)+new_images+64*1024**2
-        require(stored<10*GIB-isolation.STOP_RESERVES['storedBytes'],'STORAGE_LIMIT')
+        self.storage_high_water=max(self.storage_high_water,stored);self.sample_count+=1
+        cumulative=self.prior_stored+self.storage_high_water
         free=shutil.disk_usage(self.root).free
         require(free>=(12*GIB if entry else 8*GIB+128*1024**2),'FREE_SPACE_LIMIT')
-        self.last={'elapsedSeconds':round(elapsed,3),'receivedBytes':received,'taskAndImagesBytes':stored,'freeBytes':free}
+        self.last={'elapsedSeconds':round(elapsed,3),'receivedBytes':received,'taskAndImagesBytes':stored,'freeBytes':free,
+                   'priorStoredBytes':self.prior_stored,'currentStorageHighWaterBytes':self.storage_high_water,
+                   'cumulativeStoredBytes':cumulative,'sampleCount':self.sample_count,
+                   'measurementComplete':False,'measurementMethod':'Sampled high water; not a proven absolute peak or kernel quota.'}
+        require(cumulative<10*GIB-isolation.STOP_RESERVES['storedBytes'],'CUMULATIVE_STORAGE_LIMIT')
         return self.last
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -342,17 +350,26 @@ def command_map():
 
 def safe_summary(raw):
     """Expose only diagnostic categories plus sanitized, bounded error lines."""
-    text=raw.decode('utf-8','replace');lines=[]
-    markers=('FAILURE:','What went wrong','Could not','Could not resolve','Execution failed','error:','E:','CMake Error','Caused by:', 'A problem occurred')
-    for line in text.splitlines():
-        if not any(m.lower() in line.lower() for m in markers):continue
+    text=raw.decode('utf-8','replace');lines=[];all_lines=text.splitlines();selected=set()
+    markers=('FAILURE:','What went wrong','Could not','Execution failed','error:','E:','CMake Error','Caused by:', 'A problem occurred',
+             'Plugin [','plugin artifact','Searched in the following repositories','UnknownHostException','SSLHandshakeException','PKIX',
+             'timed out','Connection reset','Connection refused','trustAnchors','status code','HTTP ')
+    for i,line in enumerate(all_lines):
+        if any(m.lower() in line.lower() for m in markers):selected.update(range(i,min(i+4,len(all_lines))))
+    for i in sorted(selected):
+        line=all_lines[i]
         line=re.sub(r'https?://[^\s<>\x22]+','[PUBLIC_URL]',line)
         line=re.sub(r'(?:[A-Za-z]:[\\/]|/(?:home|mnt|tmp|work|opt|usr)/)[^\s\x22\x27]+','[PATH]',line)
         line=re.sub(r'(?:sk-[A-Za-z0-9_-]+|gh[pousr]_[A-Za-z0-9_]+|AIza[A-Za-z0-9_-]+)','[REDACTED]',line)
-        if re.search(r'password|secret|credential|token\s*[:=]|private.key',line,re.I):line='[REDACTED_SENSITIVE_ERROR_LINE]'
+        if re.search(r'password|secret|credential|token\s*[:=]|private.key|authorization|bearer|cookie|api[_ -]?key',line,re.I):line='[REDACTED_SENSITIVE_ERROR_LINE]'
         line=re.sub(r'[\x00-\x1f\x7f]',' ',line)[:400];lines.append(line)
         if len(lines)>=16:break
-    return {'lines':lines,'rawLogSha256':sha(raw),'rawLogBytes':len(raw),'rawLogPublished':False}
+    categories=[]
+    for name,pattern in [('PLUGIN_RESOLUTION',r'plugin \[|plugin artifact'),('DNS',r'UnknownHostException'),
+                         ('TLS',r'SSLHandshakeException|PKIX|trustAnchors'),('CONNECTION_REFUSED',r'Connection refused'),
+                         ('TIMEOUT',r'timed out'),('HTTP_STATUS',r'status code|HTTP [45][0-9][0-9]')]:
+        if re.search(pattern,text,re.I):categories.append(name)
+    return {'lines':lines,'categories':categories,'rootCauseConfirmed':False,'rawLogSha256':sha(raw),'rawLogBytes':len(raw),'rawLogPublished':False}
 
 def retry_reason(raw):
     """Only observed dependency verification failure may justify the second call."""
@@ -467,6 +484,15 @@ def select_task_volume():
     require(selected['freeBytes']>=12*GIB,'TASK_ENTRY_FREE_SPACE')
     return Path(selected['path']),{'candidates':candidates,'selected':selected['path'],'existingFilesChanged':False}
 
+def install_receipt_signal_handlers(receipt):
+    previous={}
+    def interrupted(number,frame):
+        receipt['interruption']={'signal':signal.Signals(number).name,'receiptPreservation':'best_effort; SIGKILL cannot be handled'}
+        for name in (signal.SIGTERM,signal.SIGINT):signal.signal(name,signal.SIG_IGN)
+        raise ExecutionError('CONTROLLER_SIGNAL_'+signal.Signals(number).name)
+    for name in (signal.SIGTERM,signal.SIGINT):previous[name]=signal.signal(name,interrupted)
+    return previous
+
 def execute(args):
     os.umask(0o022)
     output=Path(args.output);require(not output.exists(),'OUTPUT_ALREADY_EXISTS');output.mkdir()
@@ -475,18 +501,23 @@ def execute(args):
              'signedAabApprovalUsed':0,'oldRecovery02A3Used':0,'AAB_READY':False,'PRODUCTION_NO_GO':True,'steps':[],
              'networkBoundary':'Public HTTPS/DNS; destination allowlist not enforced. Host/private network denied by isolated controller.',
              'storageBoundary':'Host sampling with reserve, not a kernel byte quota.'}
-    ctl=None;monitor=None;source_proof={};dependency={};aab_proof={};root=None
+    ctl=None;monitor=None;source_proof={};dependency={};aab_proof={};root=None;previous_signals=install_receipt_signal_handlers(receipt)
     try:
         baseline=isolation.capture_baseline()
         require(os.getuid()==0,'TRUSTED_CONTROLLER_ROOT_REQUIRED')
+        payload=Path(args.payload);manifest=workflow.manifest_check(json.loads(read_plain(payload/'INPUTS.json',8*1024**2)))
+        carry=manifest['carryover']
+        require(args.prior_stored_bytes==carry['priorStoredBytes'] and args.prior_gradle_starts==carry['priorGradleStarts']
+                and args.prior_storage_complete=='true','CARRYOVER_ARGUMENT_BINDING')
+        receipt['priorStoredBytes']=args.prior_stored_bytes;receipt['priorGradleStarts']=args.prior_gradle_starts
+        receipt['priorStorageEvidence']=carry
         volume,volume_proof=select_task_volume();receipt['taskVolume']=volume_proof
         root=volume/('lr03-'+secrets.token_hex(10));require(not root.exists(),'TASK_ROOT_EXISTS')
         create=subprocess.run(['sudo','-n','install','-d','-m','0700','-o',str(os.getuid()),'-g',str(os.getgid()),'--',str(root)],
                               stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=10)
         require(create.returncode==0 and root.is_dir() and not root.is_symlink(),'TASK_ROOT_CREATE_FAILED')
         work=root/'work';work.mkdir();tools=root/'tools';tools.mkdir()
-        monitor=SetupMonitor(root,baseline,args.started_utc,args.prior_rx_bytes);receipt['taskEntryResources']=monitor.sample(entry=True)
-        payload=Path(args.payload);manifest=json.loads(read_plain(payload/'INPUTS.json',8*1024**2))
+        monitor=SetupMonitor(root,baseline,args.started_utc,args.prior_rx_bytes,args.prior_stored_bytes);receipt['taskEntryResources']=monitor.sample(entry=True)
         require(manifest['appSha']==unsigned.APP_SHA and manifest['runnerSha']==unsigned.RUNNER_SHA,'SOURCE_BINDING')
         receipt.update({'sourceSha':manifest['appSha'],'implementationSha':manifest['implementationSha'],'frozenRunnerSha':manifest['runnerSha']})
         source=work/'source';source.mkdir()
@@ -534,8 +565,10 @@ def execute(args):
           'GRADLE_USER_HOME':'/work/gradle-home','NPM_CONFIG_CACHE':'/work/npm-cache','CI':'true','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC',
           'EXPO_NO_DOTENV':'1','EXPO_NO_TELEMETRY':'1','npm_config_update_notifier':'false'}
         plan=isolation.make_plan(image_digest=image_id,work_root=str(work),task_storage_root=str(root),tool_mounts=mounts,environment=env,
-          commands=command_map(),task_started_utc=args.started_utc,baseline=baseline,prior_received_bytes=args.prior_rx_bytes)
+          commands=command_map(),task_started_utc=args.started_utc,baseline=baseline,prior_received_bytes=args.prior_rx_bytes,
+          prior_stored_bytes=args.prior_stored_bytes,prior_storage_complete=True,prior_gradle_starts=args.prior_gradle_starts)
         ctl=isolation.IsolatedDockerController(plan,str(root/'control'))
+        ctl.storage_high_water=max(ctl.storage_high_water,monitor.storage_high_water)
         def run(kind):
             receipt['step']=kind;preflight=ctl.prepare();result=ctl.run(kind);receipt['steps'].append(result)
             receipt['isolationLastProof']=preflight;receipt['gradleStarts']=ctl.counts['gradle'];receipt['npmStarts']=ctl.counts['npm']
@@ -597,10 +630,11 @@ def execute(args):
         receipt.update(status='UNSIGNED_AAB_CANDIDATE_VERIFIED',step='complete',strictVerificationPassed=True,
           buildReuse='Second call uses fresh Gradle home/project cache and empty Gradle build/.gradle/.cxx roots; observation intermediates preserved outside active source. Only verified raw Maven files are seeded.')
     except BaseException as e:
-        receipt['failure']=str(e) if isinstance(e,(ExecutionError,isolation.IsolationError,verification.VerificationError,unsigned.UnsignedCopyError)) else 'UNEXPECTED_CONTROLLER_FAILURE_'+type(e).__name__
+        receipt['failure']=str(e) if isinstance(e,(ExecutionError,isolation.IsolationError,verification.VerificationError,unsigned.UnsignedCopyError,workflow.WorkflowError)) else 'UNEXPECTED_CONTROLLER_FAILURE_'+type(e).__name__
         if isinstance(e,verification.VerificationError):dependency['failureEvidence']=e.evidence
         if isinstance(e,ExecutionError) and e.evidence is not None:receipt['failureSummary']=e.evidence
     finally:
+        for name in previous_signals:signal.signal(name,signal.SIG_IGN)
         if ctl is not None:
             try:receipt['finalStop']=ctl.stop()
             except BaseException:receipt['finalStop']={'stopped':False};receipt['status']='BLOCKED';receipt['failure']='FINAL_STOP_UNCONFIRMED'
@@ -608,16 +642,25 @@ def execute(args):
         if monitor is not None:
             try:receipt['finalResources']=monitor.sample()
             except BaseException as e:receipt['resourceFailure']=str(e) if isinstance(e,ExecutionError) else type(e).__name__
+            observed=monitor.storage_high_water
+            if ctl is not None:observed=max(observed,getattr(ctl,'storage_high_water',0))
+            receipt['storageObservation']={'priorStoredBytes':monitor.prior_stored,'currentObservedHighWaterBytes':observed,
+                'cumulativeObservedHighWaterBytes':monitor.prior_stored+observed,'setupSampleCount':monitor.sample_count,
+                'measurementComplete':False,'conservativeUpperBoundProven':False,
+                'limitation':'Sampled setup/runtime high water is not proof of an absolute peak. Cannot authorize a future VM carry as complete.'}
         receipt['completedUtc']=dt.datetime.now(dt.timezone.utc).isoformat()
         write_json(output/'execution-receipt.json',receipt)
         if source_proof:write_json(output/'source-integrity.json',source_proof)
         if dependency:write_json(output/'dependency-verification.json',dependency)
         if aab_proof:write_json(output/'aab-verification.json',aab_proof)
+        for name,handler in previous_signals.items():signal.signal(name,handler)
     return 0 if receipt['status']=='UNSIGNED_AAB_CANDIDATE_VERIFIED' else 2
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--payload',required=True);p.add_argument('--output',required=True)
     p.add_argument('--jdk17',required=True);p.add_argument('--jdk21',required=True);p.add_argument('--node-root',required=True)
     p.add_argument('--android-sdk',required=True);p.add_argument('--started-utc',required=True);p.add_argument('--prior-rx-bytes',required=True,type=int)
+    p.add_argument('--prior-stored-bytes',required=True,type=int);p.add_argument('--prior-gradle-starts',required=True,type=int)
+    p.add_argument('--prior-storage-complete',required=True,choices=['true'])
     return execute(p.parse_args())
 if __name__=='__main__':raise SystemExit(main())

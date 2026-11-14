@@ -299,4 +299,37 @@ class CaseSensitivityTests(unittest.TestCase):
             self.assertIn('public tool unavailable',json.dumps(summary));self.assertNotIn('SYNTHETIC_SECRET',json.dumps(summary))
 
 
+class CarryoverRuntimeTests(unittest.TestCase):
+    def test_current_storage_decrease_cannot_erase_prior_high_water(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-highwater-test-') as tmp:
+            baseline={'physicalInterfaces':['eth0'],'images':{}}
+            monitor=e.SetupMonitor(Path(tmp),baseline,dt.datetime.now(dt.timezone.utc).isoformat(),0,100)
+            with patch.object(e.isolation,'physical_rx',return_value={'eth0':10}),patch.object(e.isolation,'images',return_value={}),patch.object(e.isolation,'tree_bytes',side_effect=[200,50]),patch.object(e.shutil,'disk_usage',return_value=SimpleNamespace(free=30*e.GIB)):
+                first=monitor.sample();second=monitor.sample()
+            self.assertEqual(second['cumulativeStoredBytes'],first['cumulativeStoredBytes'])
+            self.assertEqual(second['currentStorageHighWaterBytes'],200+64*1024**2)
+            self.assertFalse(second['measurementComplete'])
+    def test_cumulative_budget_enforced_even_when_current_vm_is_small(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-highwater-test-') as tmp:
+            monitor=e.SetupMonitor(Path(tmp),{'physicalInterfaces':['eth0'],'images':{}},dt.datetime.now(dt.timezone.utc).isoformat(),0,9*e.GIB)
+            with patch.object(e.isolation,'physical_rx',return_value={'eth0':10}),patch.object(e.isolation,'images',return_value={}),patch.object(e.isolation,'tree_bytes',return_value=2*e.GIB),patch.object(e.shutil,'disk_usage',return_value=SimpleNamespace(free=30*e.GIB)):
+                with self.assertRaisesRegex(e.ExecutionError,'CUMULATIVE_STORAGE_LIMIT'):monitor.sample()
+            self.assertGreater(monitor.storage_high_water,2*e.GIB)
+    def test_sigterm_handler_records_signal_and_requests_controlled_exit(self):
+        receipt={}
+        with patch.object(e.signal,'signal',return_value=e.signal.SIG_DFL) as signal_call:
+            previous=e.install_receipt_signal_handlers(receipt);handler=signal_call.call_args_list[0].args[1]
+            with self.assertRaisesRegex(e.ExecutionError,'CONTROLLER_SIGNAL_SIGTERM'):handler(e.signal.SIGTERM,None)
+        self.assertEqual(receipt['interruption']['signal'],'SIGTERM');self.assertEqual(len(previous),2)
+        self.assertIn('SIGKILL',receipt['interruption']['receiptPreservation'])
+    def test_plugin_artifact_and_network_context_retained_without_credentials(self):
+        raw=(b"Plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0'] was not found\n"
+             b"- Plugin Repositories (could not resolve plugin artifact 'org.gradle.toolchains:resolver:1.0.0')\n"
+             b'Searched in the following repositories:\nGoogle\nMavenRepo\nGradle Central Plugin Repository\n'
+             b'Caused by: SSLHandshakeException trustAnchors PKIX\nAuthorization: Bearer SYNTHETIC_CREDENTIAL\n')
+        result=e.safe_summary(raw);body=json.dumps(result)
+        self.assertIn('foojay-resolver-convention',body);self.assertIn('MavenRepo',body)
+        self.assertNotIn('SYNTHETIC_CREDENTIAL',body);self.assertIn('TLS',result['categories']);self.assertFalse(result['rootCauseConfirmed'])
+
+
 if __name__=='__main__':unittest.main()

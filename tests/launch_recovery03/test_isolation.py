@@ -1,6 +1,7 @@
 """Pure/fake-host controls: never starts Docker, Gradle, npm or network."""
 import copy
 import datetime as dt
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -12,7 +13,7 @@ from unittest.mock import patch
 from scripts.launch_recovery03 import isolation as m
 
 
-def fixture():
+def fixture(prior_stored_bytes=0,prior_storage_complete=True,prior_gradle_starts=0):
     commands={
       'npm':['/tools/node/bin/node','/tools/node/lib/node_modules/npm/bin/npm-cli.js',
              'ci','--ignore-scripts','--no-audit','--no-fund','--fetch-retries=0'],
@@ -26,7 +27,9 @@ def fixture():
        environment={'HOME':'/work/home','GRADLE_USER_HOME':'/work/gradle-home','JAVA_HOME':'/tools/jdk17',
                     'ANDROID_HOME':'/tools/sdk','PATH':'/tools/node/bin:/usr/bin:/bin'},
        commands=commands,task_started_utc=dt.datetime.now(dt.timezone.utc).isoformat(),
-       baseline={'images':{},'physicalInterfaces':['eth0']},prior_received_bytes=100)
+       baseline={'images':{},'physicalInterfaces':['eth0']},prior_received_bytes=100,
+       prior_stored_bytes=prior_stored_bytes,prior_storage_complete=prior_storage_complete,
+       prior_gradle_starts=prior_gradle_starts)
 
 
 def inspection(p):
@@ -87,7 +90,8 @@ class PlanTests(unittest.TestCase):
         p=fixture();kwargs=dict(image_digest=p['imageId'],work_root='/mnt/lr03-fixture/work',
              task_storage_root='/mnt/lr03-fixture',tool_mounts={**p['toolMounts'],
               'sdk':'/mnt/lr03-fixture/tools/sdk','gradle':'/mnt/lr03-fixture/tools/gradle/gradle-9.3.1'},
-             environment=p['environment'],commands=p['commands'],task_started_utc=p['taskStartedUtc'],baseline=p['baseline'])
+             environment=p['environment'],commands=p['commands'],task_started_utc=p['taskStartedUtc'],baseline=p['baseline'],
+             prior_stored_bytes=0,prior_storage_complete=True,prior_gradle_starts=0)
         result=m.make_plan(**kwargs);self.assertEqual(result['taskStorageRoot'],'/mnt/lr03-fixture')
         kwargs['tool_mounts']['sdk']='/mnt/lr03-fixture/work/sdk'
         with self.assertRaises(m.IsolationError):m.make_plan(**kwargs)
@@ -102,6 +106,20 @@ class PlanTests(unittest.TestCase):
         for kind in m.AUDIT_KINDS:
             bad=copy.deepcopy(p['commands']);bad[kind].append('-javaagent:/private/evil.jar')
             with self.subTest(kind=kind),self.assertRaises(m.IsolationError):m.validate_commands(bad)
+
+    def test_prior_storage_requires_explicit_nonnegative_integer(self):
+        for value in (-1,True,1.0,'0',None,10*m.GIB):
+            with self.subTest(value=value),self.assertRaisesRegex(m.IsolationError,'STORAGE_PRIOR'):
+                fixture(value)
+        self.assertEqual(fixture(123)['priorStoredBytes'],123)
+
+    def test_prior_gradle_and_storage_coverage_types_are_strict(self):
+        for value in (-1,True,1.0,'0',None,3):
+            with self.subTest(value=value),self.assertRaisesRegex(m.IsolationError,'GRADLE_PRIOR'):
+                fixture(prior_gradle_starts=value)
+        for value in (0,1,'true',None):
+            with self.subTest(value=value),self.assertRaisesRegex(m.IsolationError,'STORAGE_PRIOR_COVERAGE'):
+                fixture(prior_storage_complete=value)
 
     def test_audit_arbitrary_path_forbidden(self):
         p=fixture();p['commands']['aab-certificates']=['/tools/jdk17/bin/java','/work/source/Evil.java','/work/a.aab']
@@ -295,6 +313,61 @@ class ControllerTests(unittest.TestCase):
         with self.sample_fakes():r=c.sample(entry=True)
         self.assertEqual(r['receivedBytes'],600)
         self.assertEqual(r['taskAndNewImagesBytesIncludingTmpfsReserve'],300+64*1024**2)
+        self.assertEqual(r['cumulativeStoredBytes'],300+64*1024**2)
+
+    def test_prior_vm_storage_is_charged_and_cannot_reset(self):
+        c=m.IsolatedDockerController(fixture(2*m.GIB),str(Path(self.temp.name)/'prior-storage-control'))
+        with self.sample_fakes(stored=m.GIB):first=c.sample()
+        with self.sample_fakes(stored=100):second=c.sample()
+        self.assertEqual(first['priorStoredBytes'],2*m.GIB)
+        self.assertEqual(first['cumulativeStoredBytes'],first['currentStorageHighWaterBytes']+2*m.GIB)
+        self.assertEqual(second['cumulativeStoredBytes'],first['cumulativeStoredBytes'])
+        self.assertLess(second['taskAndNewImagesBytesIncludingTmpfsReserve'],second['currentStorageHighWaterBytes'])
+        c.plan['priorStoredBytes']=0
+        with self.sample_fakes(),self.assertRaisesRegex(m.IsolationError,'STORAGE_PRIOR_CHANGED'):c.sample()
+
+    def test_cumulative_storage_blocks_before_new_process(self):
+        c=m.IsolatedDockerController(fixture(8*m.GIB),str(Path(self.temp.name)/'prior-cap-control'))
+        c.cid='b'*64;c.preflight={'status':'ISOLATION_PREFLIGHT_PASSED'}
+        with self.sample_fakes(stored=m.GIB),patch.object(m.subprocess,'Popen') as popen:
+            with self.assertRaisesRegex(m.IsolationError,'STORAGE_LIMIT'):c.run('npm')
+            popen.assert_not_called()
+        self.assertEqual(c.counts['npm'],0)
+
+    def test_storage_overrun_observation_remains_in_failure_receipt(self):
+        c=self.ready();fake=unittest.mock.Mock();fake.poll.return_value=None
+        with self.sample_fakes(),patch.object(m,'tree_bytes',side_effect=[100,100,6*m.GIB,6*m.GIB,6*m.GIB,6*m.GIB]),patch.object(c,'stop',return_value={'stopped':True}),patch.object(m.subprocess,'Popen',return_value=fake):
+            receipt=c.run('gradle-observation')
+        self.assertEqual(receipt['failure'],'ISOLATION_STORAGE_LIMIT')
+        self.assertIsNone(receipt['finalResources'])
+        self.assertGreater(receipt['storageCounters']['cumulativeStoredBytes'],10*m.GIB)
+        self.assertEqual(receipt['localGradleStarts'],1)
+
+    def test_missing_prior_storage_contract_rejected_before_control_creation(self):
+        plan=fixture();del plan['priorStoredBytes'];dest=Path(self.temp.name)/'missing-prior'
+        with self.assertRaisesRegex(m.IsolationError,'STORAGE_PRIOR'):m.IsolatedDockerController(plan,str(dest))
+        self.assertFalse(dest.exists())
+
+    def test_incomplete_prior_storage_blocks_before_host_or_process(self):
+        c=m.IsolatedDockerController(fixture(prior_storage_complete=False),str(Path(self.temp.name)/'incomplete-prior'))
+        with patch.object(m,'assert_host') as host:
+            with self.assertRaisesRegex(m.IsolationError,'STORAGE_PRIOR_INCOMPLETE'):c.prepare()
+            host.assert_not_called()
+        c.cid='b'*64;c.preflight={'status':'ISOLATION_PREFLIGHT_PASSED'}
+        with patch.object(m.subprocess,'Popen') as popen:
+            with self.assertRaisesRegex(m.IsolationError,'STORAGE_PRIOR_INCOMPLETE'):c.run('npm')
+            popen.assert_not_called()
+
+    def test_prior_vm_gradle_start_is_not_reset_or_resumed_implicitly(self):
+        c=m.IsolatedDockerController(fixture(prior_gradle_starts=1),str(Path(self.temp.name)/'prior-gradle'))
+        self.assertEqual(c.counts['gradle'],1)
+        c.cid='b'*64;c.preflight={'status':'ISOLATION_PREFLIGHT_PASSED'}
+        for kind in ('gradle-observation','gradle-strict'):
+            with self.subTest(kind=kind),patch.object(m.subprocess,'Popen') as popen:
+                with self.assertRaisesRegex(m.IsolationError,'INVOCATION_LIMIT'):c.run(kind)
+                popen.assert_not_called()
+        c.plan['priorGradleStarts']=0
+        with self.assertRaisesRegex(m.IsolationError,'GRADLE_PRIOR_CHANGED'):c.sample()
 
     def test_receive_limit_rejects(self):
         with self.sample_fakes(rx=8*m.GIB),self.assertRaisesRegex(m.IsolationError,'RX_LIMIT'):
@@ -317,6 +390,7 @@ class ControllerTests(unittest.TestCase):
     def test_disk_and_free_limits_reject(self):
         with self.sample_fakes(stored=6*m.GIB),self.assertRaisesRegex(m.IsolationError,'STORAGE_LIMIT'):
             self.controller.sample()
+        self.controller.storage_high_water=0  # The following cases model independent measurements.
         with self.sample_fakes(free=11*m.GIB),self.assertRaisesRegex(m.IsolationError,'FREE_SPACE'):
             self.controller.sample(entry=True)
         with self.sample_fakes(free=8*m.GIB),self.assertRaisesRegex(m.IsolationError,'FREE_SPACE'):
@@ -351,6 +425,38 @@ class ControllerTests(unittest.TestCase):
         with patch.object(m,'command',return_value=result),patch.object(m.socket,'socket') as sock:
             with self.assertRaisesRegex(m.IsolationError,'HOST_PATH_VISIBLE'):c.canary_checks(1234,network)
             sock.assert_not_called()
+
+    def probe_truststore(self,root):
+        output=io.StringIO()
+        with patch('sys.argv',['probe',str(root)]),patch('sys.stdout',output):
+            exec(compile(m.TRUSTSTORE_PROBE,'<synthetic-public-ca-metadata>','exec'),{})
+        return json.loads(output.getvalue())[0]
+
+    def test_public_truststore_metadata_missing_and_present(self):
+        root=Path(self.temp.name)/'jdk17';(root/'lib/security').mkdir(parents=True)
+        self.assertFalse(self.probe_truststore(root)['readable'])
+        (root/'lib/security/cacerts').write_bytes(b'SYNTHETIC_PUBLIC_CA_FIXTURE')
+        with patch.object(Path,'open',side_effect=AssertionError('metadata probe must not open certificate bytes')):
+            result=self.probe_truststore(root)
+        self.assertEqual(result,{'tool':'jdk17','contained':True,'regular':True,'readable':True,'nonempty':True})
+
+    def test_public_truststore_resolved_link_outside_mount_rejected(self):
+        root=Path(self.temp.name)/'jdk17';outside=Path(self.temp.name)/'outside-synthetic'
+        with patch.object(Path,'resolve',return_value=outside),patch.object(Path,'stat') as stat_call:
+            result=self.probe_truststore(root)
+        self.assertFalse(result['contained']);self.assertFalse(result['readable']);stat_call.assert_not_called()
+
+    def test_missing_public_truststore_blocks_before_java(self):
+        c=self.ready();rows=[{'tool':'jdk17','contained':False,'regular':False,'readable':False,'nonempty':False}]
+        result=subprocess.CompletedProcess([],0,json.dumps(rows).encode(),b'')
+        with patch.object(m,'command',return_value=result) as call:
+            with self.assertRaisesRegex(m.IsolationError,'PUBLIC_JDK_TRUSTSTORE_UNAVAILABLE'):c.truststore_checks()
+        self.assertEqual(call.call_args.args[0][:4],['docker','exec',c.cid,'python3'])
+
+    def test_public_truststore_probe_accepts_only_complete_metadata(self):
+        c=self.ready();rows=[{'tool':key,'contained':True,'regular':True,'readable':True,'nonempty':True} for key in ('jdk17','jdk21')]
+        with patch.object(m,'command',return_value=subprocess.CompletedProcess([],0,json.dumps(rows).encode(),b'')):
+            self.assertTrue(c.truststore_checks())
 
     def add_audit(self):
         c=self.ready();c.plan['commands']['aab-certificates']=['/tools/jdk17/bin/java','/work/audit/UnsignedRead.java',

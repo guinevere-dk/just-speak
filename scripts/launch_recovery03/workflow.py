@@ -87,11 +87,34 @@ def protected_path(name):
             or re.search(r'(?i)\.(?:p12|pfx|jks|keystore|db|sqlite|sqlite3|pem|key)$', name)
             or 'google-services.json' in name.lower())
 
+def validate_carryover(value):
+    require(isinstance(value,dict) and set(value)=={'priorStoredBytes','priorGradleStarts','historyComplete','previousRuns'},'CARRYOVER_SCHEMA')
+    require(value['historyComplete'] is True and isinstance(value['previousRuns'],list),'PRIOR_RUN_HISTORY_UNPROVEN')
+    require(len(value['previousRuns'])>=EXPECTED_RUN_NUMBER-1,'PRIOR_RUN_HISTORY_MISSING')
+    require(type(value['priorStoredBytes']) is int and type(value['priorGradleStarts']) is int
+            and 0<=value['priorStoredBytes']<10*1024**3 and 0<=value['priorGradleStarts']<=2,'CARRYOVER_RANGE')
+    ids=set();stored=0;starts=0
+    for row in value['previousRuns']:
+        require(isinstance(row,dict) and set(row)=={'runId','observedStorageHighWaterBytes','conservativeStorageUpperBoundBytes',
+                    'measurementComplete','receiptSha256','gradleStarts'},'PRIOR_RUN_EVIDENCE_SCHEMA')
+        require(isinstance(row['runId'],str) and re.fullmatch('[0-9]{1,20}',row['runId']) and row['runId'] not in ids,'PRIOR_RUN_ID')
+        ids.add(row['runId'])
+        require(isinstance(row['receiptSha256'],str) and re.fullmatch('[a-f0-9]{64}',row['receiptSha256']),'PRIOR_RUN_RECEIPT_PIN')
+        require(row['measurementComplete'] is True,'PRIOR_STORAGE_UPPER_BOUND_UNPROVEN')
+        observed=row['observedStorageHighWaterBytes'];bound=row['conservativeStorageUpperBoundBytes']
+        require(type(observed) is int and type(bound) is int and 0<=observed<=bound<10*1024**3
+                and type(row['gradleStarts']) is int and 0<=row['gradleStarts']<=2,'PRIOR_RUN_COUNTER')
+        stored+=bound;starts+=row['gradleStarts']
+    require(stored==value['priorStoredBytes'] and starts==value['priorGradleStarts'],'PRIOR_RUN_COUNTER_SUM')
+    return value
+
 
 def manifest_check(value):
     require(isinstance(value, dict) and set(value) == {
         'schemaVersion','task','appSha','runnerSha','implementationSha','startedUtc',
-        'files','controlFiles','executionPolicy'}, 'MANIFEST_SCHEMA')
+        'files','controlFiles','executionPolicy','carryover'}, 'MANIFEST_SCHEMA')
+    carryover=validate_carryover(value['carryover'])
+    require(carryover['priorGradleStarts']+2<=2,'GRADLE_BUDGET_REQUIRES_NEW_APPROVAL')
     require(type(value['schemaVersion']) is int and value['schemaVersion'] == 1 and
             value['task'] == TASK and value['appSha'] == APP_SHA and
             value['runnerSha'] == RUNNER_SHA and value['startedUtc'] == STARTED_UTC and
@@ -162,9 +185,10 @@ def _blobs(repo, names):
     return result
 
 
-def manifest_from_git(repo, implementation_sha, control_paths):
+def manifest_from_git(repo, implementation_sha, control_paths, *, carryover=None):
     """Read selected immutable Git blobs only; never execute app/npm/Gradle."""
     from scripts.launch_recovery03.unsigned import source_allowed
+    validate_carryover(carryover)
     require(isinstance(implementation_sha,str) and re.fullmatch('[a-f0-9]{40}',implementation_sha),'IMPLEMENTATION_SHA')
     trees = {'files':_tree(repo,APP_SHA),'controlFiles':_tree(repo,implementation_sha)}
     chosen = {'files':sorted(n for n in trees['files'] if source_allowed(n)),
@@ -180,7 +204,7 @@ def manifest_from_git(repo, implementation_sha, control_paths):
             blob=trees[kind][name][2];raw=bodies[blob];secret_scan(raw)
             rows[kind].append({'path':name,'bytes':len(raw),'sha256':digest(raw),'gitBlobSha1':blob})
     value={'schemaVersion':1,'task':TASK,'appSha':APP_SHA,'runnerSha':RUNNER_SHA,
-        'implementationSha':implementation_sha,'startedUtc':STARTED_UTC,**rows,
+        'implementationSha':implementation_sha,'startedUtc':STARTED_UTC,'carryover':carryover,**rows,
         'executionPolicy':{'workflowPath':WORKFLOW_PATH,'authorization':AUTHORIZATION,
         'branch':'p1-ai-quality-spike','runNumber':EXPECTED_RUN_NUMBER,'runAttempt':1,
         'gradleStartsMaximum':2,'gradleSecondsMaximum':1200,'activitySecondsMaximum':7200,
@@ -265,7 +289,7 @@ def host_received_bytes():
 
 def _bootstrap(manifest_sha):
     import inspect
-    names=(WorkflowError,require,digest,unique,safe_path,secret_scan,protected_path,manifest_check,extract_bundle)
+    names=(WorkflowError,require,digest,unique,safe_path,secret_scan,protected_path,validate_carryover,manifest_check,extract_bundle)
     header='import hashlib,io,json,os,re,stat,subprocess,sys,zipfile\nfrom pathlib import Path,PurePosixPath\n'
     for name in ('APP_SHA','RUNNER_SHA','TASK','AUTHORIZATION','WORKFLOW_PATH','STARTED_UTC','EXPECTED_RUN_NUMBER','MAX_BUNDLE','MAX_ARTIFACT','POLICY_PATH','REQUIRED_CONTROLS'):
         value=globals()[name]
@@ -277,7 +301,7 @@ if __name__ == '__main__':
     try:
         root=Path(os.environ['RUNNER_TEMP'])
         payload=root/'lr03-payload'
-        extract_bundle(root/'lr03-received/public-inputs.zip',payload,
+        bound_manifest=extract_bundle(root/'lr03-received/public-inputs.zip',payload,
             os.environ['LR03_BUNDLE_SHA'],'MANIFEST_DIGEST_PIN')
         prior=int(os.environ['LR03_PRIOR_RX'])
         require(0<=prior<8*1024**3,'RECEIVE_BUDGET')
@@ -297,7 +321,10 @@ if __name__ == '__main__':
             '--payload',str(payload),'--output',str(output),
             '--jdk17',os.environ['JAVA_HOME_17_X64'],'--jdk21',os.environ['JAVA_HOME_21_X64'],
             '--node-root',str(nodes[-1]),'--android-sdk',os.environ['ANDROID_HOME'],
-            '--started-utc',STARTED_UTC,'--prior-rx-bytes',str(prior)],
+            '--started-utc',STARTED_UTC,'--prior-rx-bytes',str(prior),
+            '--prior-stored-bytes',str(bound_manifest['carryover']['priorStoredBytes']),
+            '--prior-gradle-starts',str(bound_manifest['carryover']['priorGradleStarts']),
+            '--prior-storage-complete','true'],
             cwd=payload/'control',env=safe_env,stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3800,check=False)
         expected={'execution-receipt.json','source-integrity.json','dependency-verification.json',

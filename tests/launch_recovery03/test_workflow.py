@@ -27,6 +27,9 @@ def fixture():
     controls={name:b'# public trusted synthetic control\n' for name in w.REQUIRED_CONTROLS}
     m={'schemaVersion':1,'task':w.TASK,'appSha':w.APP_SHA,'runnerSha':w.RUNNER_SHA,
        'implementationSha':'a'*40,'startedUtc':w.STARTED_UTC,
+       'carryover':{'priorStoredBytes':2*1024**2,'priorGradleStarts':0,'historyComplete':True,'previousRuns':[
+           {'runId':str(i),'observedStorageHighWaterBytes':1024**2,'conservativeStorageUpperBoundBytes':1024**2,
+            'measurementComplete':True,'receiptSha256':str(i)*64,'gradleStarts':0} for i in (1,2)]},
        'files':[row(n,b) for n,b in source.items()],
        'controlFiles':[row(n,b) for n,b in sorted(controls.items())],
        'executionPolicy':{'workflowPath':w.WORKFLOW_PATH,'authorization':w.AUTHORIZATION,
@@ -227,6 +230,8 @@ class PublicationTests(unittest.TestCase):
                 self.assertEqual(argv[4:10],[key+'='+value for key,value in sorted(kwargs['env'].items())])
                 self.assertFalse(any('synthetic-not-forwarded' in token for token in argv))
                 self.assertEqual(argv[11:14],['-B','-m','scripts.launch_recovery03.execute'])
+                self.assertEqual(argv[argv.index('--prior-stored-bytes')+1],str(m['carryover']['priorStoredBytes']))
+                self.assertEqual(argv[argv.index('--prior-gradle-starts')+1],str(m['carryover']['priorGradleStarts']))
                 out=root/'lr03-unpublished';out.mkdir()
                 for name,raw in outputs.items():(out/name).write_bytes(raw)
                 return SimpleNamespace(returncode=0)
@@ -250,6 +255,27 @@ class PublicationTests(unittest.TestCase):
     def test_sanitized_failure_receipt_can_publish_without_aab(self):
         code,files=self.run_bootstrap({'execution-receipt.json':b'{"status":"BLOCKED","GradleCalls":0}'})
         self.assertEqual((code,files),(0,['execution-receipt.json']))
+
+
+class CarryoverTests(unittest.TestCase):
+    def test_missing_history_cannot_reset_usage(self):
+        with self.assertRaisesRegex(w.WorkflowError,'CARRYOVER_SCHEMA'):w.validate_carryover(None)
+        value=fixture()[0]['carryover'];value['previousRuns']=[];value['priorStoredBytes']=0
+        with self.assertRaisesRegex(w.WorkflowError,'PRIOR_RUN_HISTORY_MISSING'):w.validate_carryover(value)
+    def test_last_sample_or_partial_measurement_not_promoted_to_proven_peak(self):
+        value=fixture()[0]['carryover'];value['previousRuns'][0]['measurementComplete']=False
+        with self.assertRaisesRegex(w.WorkflowError,'PRIOR_STORAGE_UPPER_BOUND_UNPROVEN'):w.validate_carryover(value)
+    def test_upper_bound_must_cover_observed_peak_and_sum_exactly(self):
+        value=fixture()[0]['carryover'];value['previousRuns'][0]['conservativeStorageUpperBoundBytes']=0
+        with self.assertRaisesRegex(w.WorkflowError,'PRIOR_RUN_COUNTER'):w.validate_carryover(value)
+        value=fixture()[0]['carryover'];value['priorStoredBytes']+=1
+        with self.assertRaisesRegex(w.WorkflowError,'PRIOR_RUN_COUNTER_SUM'):w.validate_carryover(value)
+    def test_previous_gradle_start_prevents_fresh_two_call_pipeline(self):
+        manifest=fixture()[0];manifest['carryover']['previousRuns'][0]['gradleStarts']=1;manifest['carryover']['priorGradleStarts']=1
+        with self.assertRaisesRegex(w.WorkflowError,'GRADLE_BUDGET_REQUIRES_NEW_APPROVAL'):w.manifest_check(manifest)
+    def test_unproven_history_rejected_even_with_numeric_counters(self):
+        value=fixture()[0]['carryover'];value['historyComplete']=False
+        with self.assertRaisesRegex(w.WorkflowError,'PRIOR_RUN_HISTORY_UNPROVEN'):w.validate_carryover(value)
 
 
 if __name__=='__main__':unittest.main()
