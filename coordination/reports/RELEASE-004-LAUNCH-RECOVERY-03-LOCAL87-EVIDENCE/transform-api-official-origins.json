@@ -1,0 +1,220 @@
+{
+  "status": "TWO_OFFICIAL_VARIANTS_CONFIRMED_CANDIDATE_ONLY",
+  "origins": {
+    "central": {
+      "jar": {
+        "url": "https://repo.maven.apache.org/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+        "bytes": 261,
+        "sha256": "e8b4151ae1679f1abe7a14ee371ac9b3c651ae7b63290d1f586bdd0f78face9a",
+        "sha1": "085bee1acea9e27152b920746c68133b30b11431",
+        "publishedChecksums": {
+          "sha1": "085bee1acea9e27152b920746c68133b30b11431"
+        },
+        "checksumMatch": true,
+        "independentPublisherSignatureVerified": false,
+        "entries": [
+          {
+            "name": "META-INF/",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "zipTimestamp": [
+              2016,
+              4,
+              4,
+              20,
+              6,
+              50
+            ]
+          },
+          {
+            "name": "META-INF/MANIFEST.MF",
+            "bytes": 25,
+            "sha256": "566ad1a80220026d05099562645ce968ff0e7c36cde22634332605bb34cc3eff",
+            "zipTimestamp": [
+              2016,
+              4,
+              4,
+              20,
+              6,
+              50
+            ]
+          }
+        ]
+      },
+      "pom": {
+        "url": "https://repo.maven.apache.org/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.pom",
+        "bytes": 1083,
+        "sha256": "d49d179f707d3f3a00b2a7d36136b54aa8d44fa22770703cd82fe52fb39e22eb",
+        "sha1": "d2a89c5569f53a8c8adfe599ede88cb6f38a8a6e",
+        "publishedChecksums": {
+          "sha1": "d2a89c5569f53a8c8adfe599ede88cb6f38a8a6e"
+        },
+        "checksumMatch": true,
+        "independentPublisherSignatureVerified": false
+      }
+    },
+    "google": {
+      "jar": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+        "bytes": 261,
+        "sha256": "4de4a3d05e1c534c2db9e4588bf34082bb2bd232d8abb9727c430290ce225740",
+        "sha1": "47f6c56527c42425742fa9b56ffd3fd80763fe03",
+        "publishedChecksums": {
+          "sha1": "47f6c56527c42425742fa9b56ffd3fd80763fe03"
+        },
+        "checksumMatch": true,
+        "independentPublisherSignatureVerified": false,
+        "entries": [
+          {
+            "name": "META-INF/",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "zipTimestamp": [
+              2017,
+              5,
+              15,
+              18,
+              43,
+              48
+            ]
+          },
+          {
+            "name": "META-INF/MANIFEST.MF",
+            "bytes": 25,
+            "sha256": "566ad1a80220026d05099562645ce968ff0e7c36cde22634332605bb34cc3eff",
+            "zipTimestamp": [
+              2017,
+              5,
+              15,
+              18,
+              43,
+              48
+            ]
+          }
+        ]
+      },
+      "pom": {
+        "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.pom",
+        "bytes": 1108,
+        "sha256": "7c62f3856e8abca1d79257925f26c12668693f5d95904056bbac88605cfd8575",
+        "sha1": "7d636f89a401a7603740ef05ac87f5a1e2811efe",
+        "publishedChecksums": {
+          "sha1": "7d636f89a401a7603740ef05ac87f5a1e2811efe"
+        },
+        "checksumMatch": true,
+        "independentPublisherSignatureVerified": false
+      }
+    }
+  },
+  "responses": [
+    {
+      "url": "https://repo.maven.apache.org/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+      "status": 200,
+      "bodyBytesRead": 261,
+      "sha256": "e8b4151ae1679f1abe7a14ee371ac9b3c651ae7b63290d1f586bdd0f78face9a",
+      "evidenceFile": "central-transform-api-2.0.0-deprecated-use-gradle-api.jar"
+    },
+    {
+      "url": "https://repo.maven.apache.org/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar.sha256",
+      "status": 404,
+      "bodyBytesRead": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidenceFile": null
+    },
+    {
+      "url": "https://repo.maven.apache.org/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar.sha1",
+      "status": 200,
+      "bodyBytesRead": 40,
+      "sha256": "4c2a4174c592b12a4ab2e8f87e0a212b473121f2a40e1a9d3e3a389a662ab83b",
+      "evidenceFile": "central-transform-api-2.0.0-deprecated-use-gradle-api.jar.sha1"
+    },
+    {
+      "url": "https://repo.maven.apache.org/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.pom",
+      "status": 200,
+      "bodyBytesRead": 1083,
+      "sha256": "d49d179f707d3f3a00b2a7d36136b54aa8d44fa22770703cd82fe52fb39e22eb",
+      "evidenceFile": "central-transform-api-2.0.0-deprecated-use-gradle-api.pom"
+    },
+    {
+      "url": "https://repo.maven.apache.org/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.pom.sha256",
+      "status": 404,
+      "bodyBytesRead": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidenceFile": null
+    },
+    {
+      "url": "https://repo.maven.apache.org/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.pom.sha1",
+      "status": 200,
+      "bodyBytesRead": 40,
+      "sha256": "07cb2b9975fcebecd5c45b0834639d54eea195f4a37e0db637337e74555d5f2a",
+      "evidenceFile": "central-transform-api-2.0.0-deprecated-use-gradle-api.pom.sha1"
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+      "status": 200,
+      "bodyBytesRead": 261,
+      "sha256": "4de4a3d05e1c534c2db9e4588bf34082bb2bd232d8abb9727c430290ce225740",
+      "evidenceFile": "google-transform-api-2.0.0-deprecated-use-gradle-api.jar"
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar.sha256",
+      "status": 404,
+      "bodyBytesRead": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidenceFile": null
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar.sha1",
+      "status": 200,
+      "bodyBytesRead": 40,
+      "sha256": "ae8797aedf4c38b4ca97c734e14f71f71938107bfc6dfd65597bb9fd10fed63b",
+      "evidenceFile": "google-transform-api-2.0.0-deprecated-use-gradle-api.jar.sha1"
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.pom",
+      "status": 200,
+      "bodyBytesRead": 1108,
+      "sha256": "7c62f3856e8abca1d79257925f26c12668693f5d95904056bbac88605cfd8575",
+      "evidenceFile": "google-transform-api-2.0.0-deprecated-use-gradle-api.pom"
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.pom.sha256",
+      "status": 404,
+      "bodyBytesRead": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidenceFile": null
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.pom.sha1",
+      "status": 200,
+      "bodyBytesRead": 40,
+      "sha256": "5ec38d8701d607dd7cc2b3be67830a3fad2c660cee5879a765c18436fe913dfa",
+      "evidenceFile": "google-transform-api-2.0.0-deprecated-use-gradle-api.pom.sha1"
+    }
+  ],
+  "httpRequests": 12,
+  "responseBodyBytesRead": 2873,
+  "limits": {
+    "requests": 12,
+    "responseBodyBytes": 65536,
+    "seconds": 60
+  },
+  "jarEntryContentsEqual": true,
+  "basePolicySha256": "31e43f092629148284b4dbf48ee2e13953bc8b9f9489eedbd744f4654d2a64bd",
+  "candidatePolicySha256": "4d6f7314381b6394cacef7807b06a9647d9f0dcdbe0b4c26ba0a791175c35e10",
+  "candidateValidation": {
+    "reviewed_hash_alternative_count": 4,
+    "policy_sha256": "4d6f7314381b6394cacef7807b06a9647d9f0dcdbe0b4c26ba0a791175c35e10",
+    "component_count": 699,
+    "artifact_count": 1648,
+    "metadata_artifact_count": 947
+  },
+  "candidateTestsPassed": 3,
+  "appliedToBuildPolicy": false,
+  "restoredToCache": false,
+  "GradleCalls": 0,
+  "privateInputsRead": 0,
+  "existingFileChanges": 0,
+  "independentPublisherSignatureVerified": false,
+  "elapsedSeconds": 3.371
+}

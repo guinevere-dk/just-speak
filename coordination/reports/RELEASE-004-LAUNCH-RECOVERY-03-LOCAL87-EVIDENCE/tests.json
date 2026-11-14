@@ -1,0 +1,15 @@
+{
+  "command": "python -B -m unittest discover -s tests/launch_recovery03 -q",
+  "passed": 258,
+  "failed": 0,
+  "skipped": 0,
+  "elapsedSeconds": 14.459,
+  "postReservedVariableFixFocusedTests": {
+    "passed": 2,
+    "failed": 0,
+    "elapsedSeconds": 0.774
+  },
+  "intermediateFocusedFailure": "One stale assertion still named old $home variable; corrected before child launch. Earlier failed test output preserved in tool history.",
+  "workspaceCheck": "PASS / canonical / version1.1.9 code88",
+  "actualGradleOrSigningInTests": false
+}

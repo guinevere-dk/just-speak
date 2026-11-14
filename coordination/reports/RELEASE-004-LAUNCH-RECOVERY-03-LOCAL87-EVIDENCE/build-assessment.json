@@ -1,0 +1,109 @@
+{
+  "status": "SIGNED_AAB_ATTEMPT_FAILED_BEFORE_APP_BUILD",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "actualGradleInvocations": 1,
+  "derivation": "One immutable wrapper start, one native gradlew call in exact pinned wrapper, and corresponding Gradle BUILD FAILED log. Raw supervisor receipt leaves count null on wrapper failure; preserved unchanged.",
+  "signedAabAttemptsConsumed": "1/1",
+  "aabGenerated": 0,
+  "aabExists": false,
+  "rawRedactedLogSha256": "dc5a56dbbe051a85cd8112a047e81268f8712cc73b91b2c9b02b40086eba98e7",
+  "rawRedactedLogBytes": 7638,
+  "selectedSanitizedLines": [
+    {
+      "line": 24,
+      "text": "> Task :gradle-plugin:shared:compileKotlin"
+    },
+    {
+      "line": 27,
+      "text": "> Task :gradle-plugin:shared:jar"
+    },
+    {
+      "line": 28,
+      "text": "> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin"
+    },
+    {
+      "line": 31,
+      "text": "> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar"
+    },
+    {
+      "line": 32,
+      "text": "> Task :gradle-plugin:settings-plugin:compileKotlin"
+    },
+    {
+      "line": 35,
+      "text": "> Task :gradle-plugin:settings-plugin:jar"
+    },
+    {
+      "line": 36,
+      "text": "> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin"
+    },
+    {
+      "line": 39,
+      "text": "> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar"
+    },
+    {
+      "line": 46,
+      "text": "> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin"
+    },
+    {
+      "line": 55,
+      "text": "> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:jar"
+    },
+    {
+      "line": 56,
+      "text": "> Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin"
+    },
+    {
+      "line": 59,
+      "text": "> Task :expo-gradle-plugin:expo-autolinking-plugin:jar"
+    },
+    {
+      "line": 60,
+      "text": "> Task :gradle-plugin:react-native-gradle-plugin:compileKotlin"
+    },
+    {
+      "line": 63,
+      "text": "> Task :gradle-plugin:react-native-gradle-plugin:jar"
+    },
+    {
+      "line": 65,
+      "text": "> Task :expo-module-gradle-plugin:compileKotlin"
+    },
+    {
+      "line": 70,
+      "text": "> Task :expo-module-gradle-plugin:jar"
+    },
+    {
+      "line": 106,
+      "text": "FAILURE: Build failed with an exception."
+    },
+    {
+      "line": 108,
+      "text": "* What went wrong:"
+    },
+    {
+      "line": 110,
+      "text": "> Could not resolve all artifacts for configuration 'classpath'."
+    },
+    {
+      "line": 111,
+      "text": "   > Could not download transform-api-2.0.0-deprecated-use-gradle-api.jar (com.android.tools.build:transform-api:2.0.0-deprecated-use-gradle-api): No cached version available for offline mode"
+    },
+    {
+      "line": 125,
+      "text": "BUILD FAILED in 1m 38s"
+    },
+    {
+      "line": 126,
+      "text": "28 actionable tasks: 28 executed"
+    }
+  ],
+  "autoBuildRetries": 0,
+  "userFilesDeleted": 0,
+  "playUploads": 0,
+  "deviceOperations": 0,
+  "productionOperations": 0,
+  "privateInputsUnchanged": true,
+  "activeDescendantsAfterStop": 0,
+  "observedUtc": "2026-11-14T11:17:18.483316+00:00"
+}

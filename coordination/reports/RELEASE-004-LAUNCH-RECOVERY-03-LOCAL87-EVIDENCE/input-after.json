@@ -1,0 +1,25 @@
+{
+  "status": "INPUTS_PRESERVED",
+  "sourceFilesChecked": 389,
+  "nodeFilesChecked": 28968,
+  "mismatches": [],
+  "refs": {
+    "release/minimal-88-20261103": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "release/isolated-play-signing-20261104": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+    "release/account-p0-completion-20261104": "8d31ca303c7ab3cc40b910c667c013d537d5f9bf"
+  },
+  "frozenRefsUnchanged": true,
+  "newRoot": {
+    "files": 40957,
+    "bytes": 2399380263
+  },
+  "newPublicEvidenceOutsideRoot": {
+    "files": 71,
+    "bytes": 270221360
+  },
+  "existingUserFilesDeleted": 0,
+  "existingCachesModifiedByTask": 0,
+  "failedOutputsPreserved": true,
+  "observedUtc": "2026-11-14T11:21:01.969833+00:00",
+  "elapsedSeconds": 31.715
+}

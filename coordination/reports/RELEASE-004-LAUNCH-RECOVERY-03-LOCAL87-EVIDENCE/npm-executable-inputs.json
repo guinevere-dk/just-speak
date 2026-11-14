@@ -1,0 +1,2552 @@
+{
+  "schemaVersion": 1,
+  "status": "TARGETED_EXECUTABLE_INPUT_PROVENANCE_CONFIRMED_NOT_FULL_NPM_CLOSURE",
+  "frozenAppSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "frozenLockSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+  "candidateNodeManifestSha256": "8d905a4209f8ea6139684577935d2d622d51146b838db7c20712bdc649222f20",
+  "previousSRIPlan": {
+    "path": "artifacts/launch-recovery02-rework-20261113/npm-stage-configure-plan-v3.json",
+    "sha256": "6b6b8f157c919ba969f47046ffa9ecd8b9807a3dec8aecf872df2c1807961a9b",
+    "packageLocations": 259,
+    "uniqueArchives": 248,
+    "files": 14937,
+    "matchesStagingReceiptPlanBinding": true
+  },
+  "coverage": {
+    "candidateNodeFiles": 28968,
+    "previousSRIPlanCommonCandidateFiles": 14933,
+    "previousCommonManifestMismatches": 0,
+    "newArchiveComparedFiles": 1073,
+    "uniqueNewlyCoveredFiles": 275,
+    "totalUniqueAttestedCandidateFiles": 15208,
+    "candidateFilesOutsideThisTargetedCoverage": 13760,
+    "criticalActualCandidateFilesRehashed": 1512,
+    "officialArchiveActualCandidateFilesRehashed": 1073,
+    "fullNpmClosureVerified": false
+  },
+  "packages": [
+    {
+      "location": "node_modules/@react-native/gradle-plugin",
+      "package": "@react-native/gradle-plugin",
+      "version": "0.86.3",
+      "resolved": "https://registry.npmjs.org/@react-native/gradle-plugin/-/gradle-plugin-0.86.3.tgz",
+      "integrity": "sha512-lxmx0GqLEWRIpZfpYFXlYVIs3ENQwaW6Vmp6oi29l2GoQJ1wZfFZRdMimDWlGEk8LKfHar3QH3iaPMkTcK9lEQ==",
+      "archiveSha256": "9f1222bbd89bbb1f87e651289f10de60e59e78e03d45fcdc27435450d32a6817",
+      "archiveBytes": 88183,
+      "attestedFileCount": 63,
+      "candidateFileCount": 63,
+      "manifestMismatches": 0,
+      "actualCandidateBytesRehashedThisCheck": true,
+      "allComparedFilesMatch": true
+    },
+    {
+      "location": "node_modules/react-native",
+      "package": "react-native",
+      "version": "0.86.3",
+      "resolved": "https://registry.npmjs.org/react-native/-/react-native-0.86.3.tgz",
+      "integrity": "sha512-JR5s3bM9ezud+Mw24GlNXNfthqPIKwrQgPPJcam+L97t2sKjjEavhCzBn+fyqZZRcM5+XlhYxpTxVkK7e1n38Q==",
+      "archiveSha256": "04e0ef4284ef9e2fb94075b0f98c6371d12ea1b31c2e42540a900a1e86ea46f5",
+      "archiveBytes": 3927753,
+      "attestedFileCount": 4575,
+      "candidateFileCount": 4575,
+      "manifestMismatches": 0,
+      "actualCandidateBytesRehashedThisCheck": false,
+      "allComparedFilesMatch": true
+    },
+    {
+      "location": "node_modules/expo-modules-core",
+      "package": "expo-modules-core",
+      "version": "57.0.18",
+      "resolved": "https://registry.npmjs.org/expo-modules-core/-/expo-modules-core-57.0.18.tgz",
+      "integrity": "sha512-ovB7C+GVQTlKAOIsOIHJVVXN9Mn0ljf2SYBS+afrRaGqq+HZEn1D3o+HReIVeH1NjCn/xDBb7I4HjldHs6luZA==",
+      "archiveSha256": "9592e0d4dcc593cc8224cb92f35648c6be82e7c672d5fc914158f7b96266be91",
+      "archiveBytes": 30740098,
+      "attestedFileCount": 898,
+      "candidateFileCount": 898,
+      "manifestMismatches": 0,
+      "actualCandidateBytesRehashedThisCheck": true,
+      "allComparedFilesMatch": true
+    },
+    {
+      "location": "node_modules/expo-modules-autolinking",
+      "package": "expo-modules-autolinking",
+      "version": "57.0.13",
+      "resolved": "https://registry.npmjs.org/expo-modules-autolinking/-/expo-modules-autolinking-57.0.13.tgz",
+      "integrity": "sha512-Hj5NjZRlfccazhKab+wK19leRVUr1Y/PUERaRvegIbUSkq4GVxKq6lU9QHlKQyC16MdD/VS4iwsiLivB4o7lvQ==",
+      "archiveSha256": "38505bf9f0223af750f1747bb8905c77610f5784940ee314daddbb1b3ac3115c",
+      "archiveBytes": 198420,
+      "attestedFileCount": 255,
+      "candidateFileCount": 255,
+      "manifestMismatches": 0,
+      "actualCandidateBytesRehashedThisCheck": true,
+      "allComparedFilesMatch": true
+    },
+    {
+      "location": "node_modules/hermes-compiler",
+      "package": "hermes-compiler",
+      "version": "250829098.0.17",
+      "resolved": "https://registry.npmjs.org/hermes-compiler/-/hermes-compiler-250829098.0.17.tgz",
+      "integrity": "sha512-qG1PXzTEtriF6oQLZF3vyHhSMxOdW5h2TqqLri0rdpstPustd2fSvRZQMVAPdlhgFwBfYnj3OUZtiO6LjYsEFw==",
+      "archiveSha256": "517f2a48812931f89fe6e6e8ab4b2b7335269cb502f41cd65d6d396703f60757",
+      "archiveBytes": 19180704,
+      "attestedFileCount": 14,
+      "candidateFileCount": 14,
+      "manifestMismatches": 0,
+      "actualCandidateBytesRehashedThisCheck": true,
+      "allComparedFilesMatch": true
+    },
+    {
+      "location": "node_modules/@react-native/codegen",
+      "package": "@react-native/codegen",
+      "version": "0.86.3",
+      "resolved": "https://registry.npmjs.org/@react-native/codegen/-/codegen-0.86.3.tgz",
+      "integrity": "sha512-Ux4jHi0fh+bdtVEcL0gaPLbY56V+SvFUDl/8sRAE1jdb4k+o7fT/4Nc29yz4X+qfjstkSqObQTMBGhdzxH9JvA==",
+      "archiveSha256": "8b2cfce74cf894ad7bba542e803dc286480cb88a272a5a1b930b700953266030",
+      "archiveBytes": 171490,
+      "attestedFileCount": 173,
+      "candidateFileCount": 173,
+      "manifestMismatches": 0,
+      "actualCandidateBytesRehashedThisCheck": true,
+      "allComparedFilesMatch": true
+    },
+    {
+      "location": "node_modules/@expo/config-plugins",
+      "package": "@expo/config-plugins",
+      "version": "57.0.9",
+      "resolved": "https://registry.npmjs.org/@expo/config-plugins/-/config-plugins-57.0.9.tgz",
+      "integrity": "sha512-hHgfL1avkCdEvDSw7IwlKwRYYNgcxzbNNMIk6W6lTkJpY0MajinAfeJUS0J+wPCsjUfGbVqOJM+XhPaO5ulUxg==",
+      "archiveSha256": "b3ccc422b55ca6ba55c35d560ccffaf7b53d119646ec0104e0eedb777e2bfa5a",
+      "archiveBytes": 266131,
+      "attestedFileCount": 275,
+      "candidateFileCount": 275,
+      "manifestMismatches": 0,
+      "actualCandidateBytesRehashedThisCheck": true,
+      "allComparedFilesMatch": true,
+      "alreadyCoveredByEarlierSRIPlan": 0,
+      "newlyCoveredFiles": 275
+    },
+    {
+      "location": "node_modules/expo/node_modules/@expo/cli",
+      "package": "@expo/cli",
+      "version": "57.0.25",
+      "resolved": "https://registry.npmjs.org/@expo/cli/-/cli-57.0.25.tgz",
+      "integrity": "sha512-G2FJfwClIPNPhH2sJlIFAkhQLYaKNGzSarIQUl6sVA8oGdrmBnhRvbtTzxDzjS6WzO2aDX8DY7y1aNbCFILodg==",
+      "archiveSha256": "bdd4fe704eb34e62c5c4ddd301ff901edcd0f43fc393aab6e05e8fdf80374e4e",
+      "archiveBytes": 1304030,
+      "attestedFileCount": 798,
+      "candidateFileCount": 798,
+      "manifestMismatches": 0,
+      "actualCandidateBytesRehashedThisCheck": true,
+      "allComparedFilesMatch": true,
+      "alreadyCoveredByEarlierSRIPlan": 798,
+      "newlyCoveredFiles": 0
+    }
+  ],
+  "existingAttestedFilesAbsentFromCandidate": [
+    "node_modules/@react-native/debugger-frontend/dist/third-party/front_end/models/logs/logs-meta.js",
+    "node_modules/@react-native/debugger-frontend/dist/third-party/front_end/models/logs/logs.js",
+    "node_modules/@react-native/debugger-frontend/dist/third-party/front_end/panels/coverage/coverage-meta.js",
+    "node_modules/@react-native/debugger-frontend/dist/third-party/front_end/panels/coverage/coverage.js"
+  ],
+  "remainingExpoNestedScope": {
+    "uncoveredFilesUnderExpo": 861,
+    "examples": [
+      "@expo/metro-config",
+      "babel-preset-expo",
+      "hermes-parser",
+      "@expo/dom-webview",
+      "@expo/log-box"
+    ],
+    "interpretation": "Not included in this targeted check; no independent full Metro/transitive dependency closure claim."
+  },
+  "oldConfigPluginsCacheDiagnosis": {
+    "cacheArchivePreserved": true,
+    "sameSizeAsOfficialArchive": true,
+    "lockSriMatches": false,
+    "compressedByteDifferences": 123128,
+    "firstDifferentByteOffset": 142524,
+    "gzipDecompressionSucceeded": false,
+    "gzipErrorClass": "EOFError",
+    "causeOfCorruptionKnown": false,
+    "currentInstalled275FilesMatchOfficial": true,
+    "candidateReplacementRequired": false
+  },
+  "downloadAccounting": {
+    "newPublicResponseBytes": 1570161,
+    "elapsedSeconds": 0.789,
+    "configPluginsBytes": 266131,
+    "redundantCliDownloadBytes": 1304030,
+    "redundantCliDownloadExplanation": "The initial older audit reported CLI unavailable; later configure-plan-v3 already attested its nested package. This was discovered during exact location deduplication after the fetch. The duplicate download is recorded and preserved; no further downloads performed.",
+    "existingArchiveOverwritten": false
+  },
+  "proofReferences": {
+    "archiveComparison": "artifacts/launch-recovery03-local87-20261114/npm-public-provenance/archive-comparison.json",
+    "archiveComparisonSha256": "183f5cd40d392dde3d38716819f82d3f28f21709084e41e8ed64c307c2e04ffe",
+    "newArchiveNames": [
+      "expo-config-plugins-57.0.9.tgz",
+      "expo-cli-57.0.25.tgz"
+    ]
+  },
+  "actions": {
+    "gradleCalls": 0,
+    "packageCodeExecutions": 0,
+    "npmInstallExecutions": 0,
+    "originalCacheModified": false,
+    "candidateNodeFilesModified": false,
+    "privateFilesRead": false,
+    "privateValuesOrAbsolutePathsPersisted": false
+  },
+  "buildHookSupplement": {
+    "status": "EXECUTABLE_PUBLISHED_BYTES_MATCH_WITH_EXPLICIT_NONEXECUTABLE_OMISSIONS",
+    "rawFullArchiveComparisonStatus": "INSTALLED_INPUT_MISMATCH",
+    "frozenBabelAndMetroConfigFilesAbsent": true,
+    "frozenPackageJsonBabelAndMetroConfigAbsent": true,
+    "configurationInterpretation": "Expo defaults; no custom Babel or Metro configuration was added or executed.",
+    "seedLocations": [
+      "node_modules/expo/node_modules/@expo/metro-config",
+      "node_modules/expo/node_modules/babel-preset-expo",
+      "node_modules/expo/node_modules/hermes-parser",
+      "node_modules/@babel/core"
+    ],
+    "resolvedPackageLocations": 298,
+    "mandatoryUnresolvedDependencies": [],
+    "dependencyEdgeCount": 616,
+    "optionalUnavailableOrOtherPlatformCount": 13,
+    "archiveSourceLocationCounts": {
+      "EXISTING_SRI_PLAN": 185,
+      "EXISTING_CACHE_SRI_REVERIFIED": 103,
+      "EXISTING_THIS_TASK_SRI_ARCHIVE": 1,
+      "OFFICIAL_REGISTRY_FROZEN_LOCK_SRI": 9
+    },
+    "publishedFilesCompared": 8071,
+    "presentPublishedFilesByteMatched": 8058,
+    "changedPublishedFiles": 0,
+    "missingPublishedFiles": [
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/coverage.json",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov-report/prettify.js",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov-report/sorter.js",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov-report/base.css",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov-report/index.html",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov-report/lib/constants.js.html",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov-report/lib/index.html",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov-report/lib/readable_streambuffer.js.html",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov-report/lib/streambuffer.js.html",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov-report/lib/writable_streambuffer.js.html",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov-report/prettify.css",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov-report/sort-arrow-sprite.png",
+        "kind": "MISSING"
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "path": "coverage/lcov.info",
+        "kind": "MISSING"
+      }
+    ],
+    "missingFilesInterpretation": {
+      "package": "stream-buffers",
+      "version": "2.2.0",
+      "officialMain": "./lib/streambuffer.js",
+      "allFiveLibraryFilesPresentAndOfficialByteMatched": true,
+      "staticLibraryRequires": [
+        "stream",
+        "util",
+        "./constants",
+        "./readable_streambuffer",
+        "./writable_streambuffer"
+      ],
+      "libraryReferencesCoverageDirectory": false,
+      "reason": "The 13 absent paths are published test coverage reports/assets, outside the verified package entrypoint and its literal library require graph. Their absence is retained as a full-archive mismatch; no general ignore rule or extra omission is allowed."
+    },
+    "newDownloadedBytes": 10085131,
+    "downloadLimitBytes": 33554432,
+    "elapsedSeconds": 42.144,
+    "newOfficialArchives": [
+      {
+        "location": "node_modules/@expo/metro",
+        "package": "@expo/metro",
+        "version": "56.0.2",
+        "resolved": "https://registry.npmjs.org/@expo/metro/-/metro-56.0.2.tgz",
+        "integrity": "sha512-Ld5AeYMCCDa8bLeWhfuLbZFFjlV3f6ORqyPz2glGh6RltIngMuLf9BTC2yvHFjkKuGxL5SynijmA8xmNNWn5iA==",
+        "archiveSha256": "d0b616e44d38ce6fc95841116df7b0512699f1724c137a737ef4d6f1fa6c520b",
+        "archiveBytes": 69214,
+        "memberCount": 452
+      },
+      {
+        "location": "node_modules/expo/node_modules/@expo/metro-config",
+        "package": "@expo/metro-config",
+        "version": "57.0.12",
+        "resolved": "https://registry.npmjs.org/@expo/metro-config/-/metro-config-57.0.12.tgz",
+        "integrity": "sha512-S62Lrq35HZqBFD55423pmWb8PjaiR/W02zQC1uECBmw1vTN8WZaFz4TJ0i21EeJzwfebMb9MLxL8JZ102Z6VbA==",
+        "archiveSha256": "5f66cacd3532c29ba51f48537f71ddcb6a225ef9d9819d47f776dfe0b618f91c",
+        "archiveBytes": 222595,
+        "memberCount": 193
+      },
+      {
+        "location": "node_modules/expo/node_modules/babel-preset-expo",
+        "package": "babel-preset-expo",
+        "version": "57.0.12",
+        "resolved": "https://registry.npmjs.org/babel-preset-expo/-/babel-preset-expo-57.0.12.tgz",
+        "integrity": "sha512-rrZqJPYbVevy7rqibJZQFd3AsleGslJ63vmB3Qs8b5poOO5AHaehUGbZHjb0HoOZO59d86BEifYbq0/ncoM2UQ==",
+        "archiveSha256": "bda29f033a53defce2ab091ae93a5e58d7dafe959aed0ceff7f65d7291133869",
+        "archiveBytes": 70831,
+        "memberCount": 111
+      },
+      {
+        "location": "node_modules/expo/node_modules/hermes-parser",
+        "package": "hermes-parser",
+        "version": "0.36.1",
+        "resolved": "https://registry.npmjs.org/hermes-parser/-/hermes-parser-0.36.1.tgz",
+        "integrity": "sha512-GApNk4zLHi2UWoWZZkx7LNCOSzLSc5lB55pZ/PhK7ycFeg7u5LcF88p/WbpIi1XUDtE0MpHE3uRR3u3KB7TjSQ==",
+        "archiveSha256": "72a0d99ced1f4b4012cab1d55155df74cc934075364c6e8dd0a7201d949acbf9",
+        "archiveBytes": 444477,
+        "memberCount": 90
+      },
+      {
+        "location": "node_modules/glob",
+        "package": "glob",
+        "version": "13.0.6",
+        "resolved": "https://registry.npmjs.org/glob/-/glob-13.0.6.tgz",
+        "integrity": "sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==",
+        "archiveSha256": "020f184fa9c4e2905cf33c3d1dbba4b25a58e05f6f785f81cc931394e07b8970",
+        "archiveBytes": 364690,
+        "memberCount": 65
+      },
+      {
+        "location": "node_modules/lightningcss-win32-x64-msvc",
+        "package": "lightningcss-win32-x64-msvc",
+        "version": "1.33.0",
+        "resolved": "https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz",
+        "integrity": "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA==",
+        "archiveSha256": "feb506faf3bdf4139826f521777c71b53c355f8eb6bcdd3220e16c5e131f1197",
+        "archiveBytes": 3706526,
+        "memberCount": 4
+      },
+      {
+        "location": "node_modules/path-scurry/node_modules/lru-cache",
+        "package": "lru-cache",
+        "version": "11.5.2",
+        "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.2.tgz",
+        "integrity": "sha512-4pfM1Ff0x50o0tQwb5ucw/RzNyD0/YJME6IVcStalZuMWxdt3sR3huStTtxz4PUmvZfRguvDejasvQ2kifR11g==",
+        "archiveSha256": "e46c8eaafc64f168603aebd39cfd0e987bec39a93ade280653e2331fd2516a22",
+        "archiveBytes": 579936,
+        "memberCount": 89
+      },
+      {
+        "location": "node_modules/regenerate-unicode-properties",
+        "package": "regenerate-unicode-properties",
+        "version": "10.2.2",
+        "resolved": "https://registry.npmjs.org/regenerate-unicode-properties/-/regenerate-unicode-properties-10.2.2.tgz",
+        "integrity": "sha512-m03P+zhBeQd1RGnYxrGyDAPpWX/epKirLrp8e3qevZdVkKtnCrjjWczIbYc8+xd6vcTStVlqfycTx1KR4LOr0g==",
+        "archiveSha256": "b16f7dae33d26d9b80587fca0609b1920dc6a76e4dd413afed39142ec3805e58",
+        "archiveBytes": 111008,
+        "memberCount": 453
+      },
+      {
+        "location": "node_modules/typescript",
+        "package": "typescript",
+        "version": "6.0.3",
+        "resolved": "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz",
+        "integrity": "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==",
+        "archiveSha256": "33cd0ee1beaa8c9e9d15a9da836c62ddea4c34a42d7c2d349dbc80d94165d22a",
+        "archiveBytes": 4515854,
+        "memberCount": 140
+      }
+    ],
+    "oldCorruptCachesPreserved": [
+      {
+        "package": "@expo/metro-config",
+        "version": "57.0.12",
+        "status": "MISMATCH_PRESERVED"
+      },
+      {
+        "package": "babel-preset-expo",
+        "version": "57.0.12",
+        "status": "MISMATCH_PRESERVED"
+      },
+      {
+        "package": "hermes-parser",
+        "version": "0.36.1",
+        "status": "MISMATCH_PRESERVED"
+      },
+      {
+        "package": "glob",
+        "version": "13.0.6",
+        "status": "MISMATCH_PRESERVED"
+      },
+      {
+        "package": "lightningcss-win32-x64-msvc",
+        "version": "1.33.0",
+        "status": "MISMATCH_PRESERVED"
+      },
+      {
+        "package": "lru-cache",
+        "version": "11.5.2",
+        "status": "MISMATCH_PRESERVED"
+      },
+      {
+        "package": "regenerate-unicode-properties",
+        "version": "10.2.2",
+        "status": "MISMATCH_PRESERVED"
+      },
+      {
+        "package": "typescript",
+        "version": "6.0.3",
+        "status": "MISMATCH_PRESERVED"
+      }
+    ],
+    "provenanceArtifact": "artifacts/launch-recovery03-local87-20261114/npm-public-provenance/build-hook-comparison.json",
+    "provenanceSha256": "f44d2d947c735021e8d1b59f88ee74f23519f5f2a12c1f4f04566cea208e05a9",
+    "verifiedClosureLocations": [
+      {
+        "location": "node_modules/@babel/code-frame",
+        "version": "7.29.7",
+        "archiveSha256": "fa8b176fa0b5d1d72b41ad33443f1f4f75933157a45010dffb51719f40c19c67",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/compat-data",
+        "version": "7.29.7",
+        "archiveSha256": "0cf63b5ed704654bdc7574be035883b2eb3f8872c795a6b8dbb690cb7a3d54b9",
+        "fileCount": 15,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/core",
+        "version": "7.29.7",
+        "archiveSha256": "46dd458b3d2bc29daa0e9e01f13b399ab544a8013f27ac6c51b56b831c8a0ed3",
+        "fileCount": 125,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/core/node_modules/semver",
+        "version": "6.3.1",
+        "archiveSha256": "3c9b042a38e099cbd00a9bd792042aefb62a70b3f0f1ba1a3cbddf07e5eb1230",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/generator",
+        "version": "7.29.8",
+        "archiveSha256": "b5ced4fd7c23a580549182676c43c03a8731b9625e66270f443ab27cd21b502d",
+        "fileCount": 45,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-annotate-as-pure",
+        "version": "7.29.7",
+        "archiveSha256": "9c495b23b4c9f6b917a1363765eccd42a96c022e19a4f8bf3dc6620e19cdeeba",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-compilation-targets",
+        "version": "7.29.7",
+        "archiveSha256": "5b5446f3d32b10ba38cb308af5f65e76afcddaacd7b817e71055a6de6ab934e0",
+        "fileCount": 17,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-compilation-targets/node_modules/semver",
+        "version": "6.3.1",
+        "archiveSha256": "3c9b042a38e099cbd00a9bd792042aefb62a70b3f0f1ba1a3cbddf07e5eb1230",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-create-class-features-plugin",
+        "version": "7.29.7",
+        "archiveSha256": "4732b4b71afda975aae01a8821bc5b77488254b162b87b527e3018548132e5ea",
+        "fileCount": 17,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-create-class-features-plugin/node_modules/semver",
+        "version": "6.3.1",
+        "archiveSha256": "3c9b042a38e099cbd00a9bd792042aefb62a70b3f0f1ba1a3cbddf07e5eb1230",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-create-regexp-features-plugin",
+        "version": "7.29.7",
+        "archiveSha256": "9f30bce5e575600c547b0c3f926cd85a5c34169a543c1c34d0016c132ff67d2f",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-create-regexp-features-plugin/node_modules/semver",
+        "version": "6.3.1",
+        "archiveSha256": "3c9b042a38e099cbd00a9bd792042aefb62a70b3f0f1ba1a3cbddf07e5eb1230",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-define-polyfill-provider",
+        "version": "0.6.8",
+        "archiveSha256": "d81861b44743a10c6653bf2d12aaf27d3af7eaff21cb76439ee0abe47055eae8",
+        "fileCount": 20,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-globals",
+        "version": "7.29.7",
+        "archiveSha256": "94fb962c489aae2c4e5581f1494721083dc76dddd7c703314dd4d7ff965d2a3f",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-member-expression-to-functions",
+        "version": "7.29.7",
+        "archiveSha256": "19e4760889b4d8b3d55d2db83bfedc057ebea1839c13837386a7f0acf94a21e5",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-module-imports",
+        "version": "7.29.7",
+        "archiveSha256": "4bdf46cf597b875ce16770f151159ca34f96c20ba3c112dc8d7f6c6d6cce770c",
+        "fileCount": 11,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-module-transforms",
+        "version": "7.29.7",
+        "archiveSha256": "dbb3b9b10b0a2828f5af58a6317685b1a150464c6bd54995069c526aba45e6e4",
+        "fileCount": 17,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-optimise-call-expression",
+        "version": "7.29.7",
+        "archiveSha256": "5fbcc1984e70178ddf399ed38d0a9c8e15061d083a7edaf947361b8922db49f5",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-plugin-utils",
+        "version": "7.29.7",
+        "archiveSha256": "00824ca9e3a146e73a071849b085668ae2012b7fff58056442ab9d33d1e357e8",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-remap-async-to-generator",
+        "version": "7.29.7",
+        "archiveSha256": "31977b5049876dc9725fab95c488e53f16fb41c4a061f944b7d8c9e33829229d",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-replace-supers",
+        "version": "7.29.7",
+        "archiveSha256": "cd070ae564316796df48ff2476ce0448b87dd9d682a17197e60b706ebee5f1aa",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-skip-transparent-expression-wrappers",
+        "version": "7.29.7",
+        "archiveSha256": "3371575d536fc8d30fffb98a158ad17d626abd1ab897b7f48992ddf72eec79dd",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-string-parser",
+        "version": "7.29.7",
+        "archiveSha256": "124565ecd300d7187973060ba6b1d1c4f296e55f0489ddfd6af794f516fed127",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-validator-identifier",
+        "version": "7.29.7",
+        "archiveSha256": "7a31904bc45f1bb232d5e5dd797d12296f4a27fb4bf0f6d517827700f997dc1f",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-validator-option",
+        "version": "7.29.7",
+        "archiveSha256": "e32d8ff2cc0455c5210f92f0844d2cb6e1d61b83ee17d7b328fe410f9021e4cd",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helper-wrap-function",
+        "version": "7.29.7",
+        "archiveSha256": "c7b9bc1e648932ab4536367dc67ea96db932f2416165abed56db6a8423977a74",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/helpers",
+        "version": "7.29.7",
+        "archiveSha256": "87dcd8372e8f2d0225de852c9f810c23712616cc2681556f8f4292535b7e42c6",
+        "fileCount": 251,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/parser",
+        "version": "7.29.8",
+        "archiveSha256": "20f1459b23066ba65d0dec68ee59ff5e2284c72fe22f98a7153a6cccef903c80",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-proposal-decorators",
+        "version": "7.29.7",
+        "archiveSha256": "6c84f2a4978fd4f3edc10cea28802de41170698a52b783fb48f45d0bc00fea90",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-proposal-export-default-from",
+        "version": "7.29.7",
+        "archiveSha256": "f8b41d93c54d2418d0c9e2eadae941473c1e7ffa2b14365811446cb7e398a8b0",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-syntax-decorators",
+        "version": "7.29.7",
+        "archiveSha256": "f0368ab6eae519a0c53295a24177750d1c763e1533e0819b2b0a719d95b1ad07",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-syntax-dynamic-import",
+        "version": "7.8.3",
+        "archiveSha256": "095fd3c47ab3405cb2a9aadabdfc8b44eb8c04a2bc5503014f5e80d5ba8545a7",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-syntax-export-default-from",
+        "version": "7.29.7",
+        "archiveSha256": "217482230c4245117a46ba1a3c8217ab1ed30397d2c3158f12445c766209759b",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-syntax-flow",
+        "version": "7.29.7",
+        "archiveSha256": "9cc5679fb6224f3435fe592ae54a2fcfc98fcc57e1bd94f0df04776c29d9695a",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-syntax-jsx",
+        "version": "7.29.7",
+        "archiveSha256": "83b73bda742f06422c53deda112d3d8c5f4a6f207a2ca220fd2f4d1b2e5e39f4",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-syntax-nullish-coalescing-operator",
+        "version": "7.8.3",
+        "archiveSha256": "41f312da1c090ef6d092ddf773f040eebe8b65a162e2869f492f1d96257432e2",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-syntax-optional-chaining",
+        "version": "7.8.3",
+        "archiveSha256": "f597dcdf1d7ac372210e1f4b622f779f3bda962ec2ff6139b4633ee5be693ee4",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-syntax-typescript",
+        "version": "7.29.7",
+        "archiveSha256": "f5c774297c3a21e54c941c8407830d3c328c3741f96448aa424053efc40e230f",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-async-generator-functions",
+        "version": "7.29.7",
+        "archiveSha256": "1a4e568ee8d906fd39528fe5290fc3ac67e653421039d347ba3307f92bac6398",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-async-to-generator",
+        "version": "7.29.7",
+        "archiveSha256": "81b3d9977866a03c7aa8f4e10206001fe40f52d2e392ea3e240c8ae68c130a64",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-block-scoping",
+        "version": "7.29.7",
+        "archiveSha256": "b787f7256bc06e2b30c4bd0e074d1a0a433ed0b7b7ad14fe06ebc9fc78b06348",
+        "fileCount": 11,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-class-properties",
+        "version": "7.29.7",
+        "archiveSha256": "97b788c04b4b6fa0925cdabd45aedd4a7926e7d1a1c7496f4aaa59d17d86edbf",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-class-static-block",
+        "version": "7.29.7",
+        "archiveSha256": "de6b34528de901bd743727c9d062a7621e5ee382e407dfffcfecda73a0bbc31f",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-classes",
+        "version": "7.29.7",
+        "archiveSha256": "8ce72f93ee2e1f9fa4357ca35bab17d4cd3ad13e0fa9d1688825f8142367758a",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-destructuring",
+        "version": "7.29.7",
+        "archiveSha256": "61a8face10224394f3c91e53435a317d9c3a48163bdb31ba78edef32b715d043",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-export-namespace-from",
+        "version": "7.29.7",
+        "archiveSha256": "87e0d85155cec08b6cfc32a6051490e43d24215f1218d17f85ebdf704d7794c7",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-flow-strip-types",
+        "version": "7.29.7",
+        "archiveSha256": "f29adb20d456865f2ba2cacd8b9a0e164fe40dcc1d2a46f0f02fb607f6e64dbe",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-for-of",
+        "version": "7.29.7",
+        "archiveSha256": "f776fc9fc219e86ed3ed3b6550171a32ca18cb7105705a98d2e2e9e6b5e103ab",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-logical-assignment-operators",
+        "version": "7.29.7",
+        "archiveSha256": "4d65323a31457308bbadb1b26de883b067da3b4d83098b28dd6fec5eb3fa6abb",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-modules-commonjs",
+        "version": "7.29.7",
+        "archiveSha256": "caaac4fe7cf2b3f66a6c8ae5c1dba89b9ac61bfc15134b68ab951e16f8398919",
+        "fileCount": 11,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-named-capturing-groups-regex",
+        "version": "7.29.7",
+        "archiveSha256": "5dd45c7c43d9f5dd4bb87881dfc087ae39a37ba123da812e7da7ddca528ffdbc",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-nullish-coalescing-operator",
+        "version": "7.29.7",
+        "archiveSha256": "2c46ba55d487ee57277611375b3c424d3bfbba3ad33a7005f3f1a8a03f6a5604",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-object-rest-spread",
+        "version": "7.29.7",
+        "archiveSha256": "6aa0fd89c84558d47d23507d693a977a84785357f042d216ada403ca3a0dd7d9",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-optional-catch-binding",
+        "version": "7.29.7",
+        "archiveSha256": "66287fd2e21c3993e7d3ecc7e17a108817d172bf4b438f1fb51f405eb0d98a68",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-optional-chaining",
+        "version": "7.29.7",
+        "archiveSha256": "c931701dff28a6b39230cc8dc068daa3b1c47a6e6feba95211b1179285e987ba",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-parameters",
+        "version": "7.29.7",
+        "archiveSha256": "22b07e51ddb06e841ead2e398b60684760e752fe1ea59f3934acc43b63a53d7d",
+        "fileCount": 11,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-private-methods",
+        "version": "7.29.7",
+        "archiveSha256": "db4fd3ee49696c9b539d5823fdb6564e69c60f0d3abcbdf57989db3fccce0dbb",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-private-property-in-object",
+        "version": "7.29.7",
+        "archiveSha256": "e26c43ca590e44b1763c4377ca0185275d01c34093c7eba76b330dfb9be90c78",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-react-display-name",
+        "version": "7.29.7",
+        "archiveSha256": "daddb987e40ad70afb1f1cc067f43f85b35be2c369a51a2c5a63097e18c0d135",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-react-jsx",
+        "version": "7.29.7",
+        "archiveSha256": "0e28b8b2fd4d5a0a652946c9eabc2f5348ba79ba5186ba486f1fce23e55d7a1d",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-react-jsx-development",
+        "version": "7.29.7",
+        "archiveSha256": "275990e4a116b6f2da6bacf6b1ef4abc5a1123549ff2e27ff83b4b62b76cc2c4",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-react-pure-annotations",
+        "version": "7.29.7",
+        "archiveSha256": "aceee479f7380a90fdcf960c0e042a82406650db7351b723bdf3d919c3ca64a5",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-runtime",
+        "version": "7.29.7",
+        "archiveSha256": "bb36ae09192db7c4a26c03aafd292f27b42b1aeff8acade57b2270438be74f7b",
+        "fileCount": 15,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-runtime/node_modules/semver",
+        "version": "6.3.1",
+        "archiveSha256": "3c9b042a38e099cbd00a9bd792042aefb62a70b3f0f1ba1a3cbddf07e5eb1230",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-typescript",
+        "version": "7.29.7",
+        "archiveSha256": "e06f4e06719a6ed1068b0f915389ee20c8206e171eed556f1bbdaf145d6cf079",
+        "fileCount": 13,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/plugin-transform-unicode-regex",
+        "version": "7.29.7",
+        "archiveSha256": "51edc7c7a32b5b5c10c7a6351426ab99463240cf009aa4ceda5f84ec4270c896",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/preset-typescript",
+        "version": "7.29.7",
+        "archiveSha256": "65a3814c87e6eabb40454d0e822f757fb460bc6154d35c3c3ebcf3b7a3996508",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/runtime",
+        "version": "7.29.7",
+        "archiveSha256": "4d7f1bd502a1a64d47625cc738d13284865f0666d2ed01f244de0adf05b69aa5",
+        "fileCount": 249,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/template",
+        "version": "7.29.7",
+        "archiveSha256": "5e0ee28d5536e986cf5ff2da0f096fb84810d9136c2a64c6c78a6b495a0e7764",
+        "fileCount": 19,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/traverse",
+        "version": "7.29.8",
+        "archiveSha256": "cf16861f356fd766361ba4d85d5462b6320e0e59f05cb55c762d8f5dff83e234",
+        "fileCount": 64,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@babel/types",
+        "version": "7.29.8",
+        "archiveSha256": "514a4ed09355fe1417f03e89c5a5f518745e2eb75a4069d25b55a3e7298069de",
+        "fileCount": 178,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@expo/config",
+        "version": "57.0.9",
+        "archiveSha256": "92b127923f7600b4e782881a5201101455de24d1649c0ba5ba85a171be4923dd",
+        "fileCount": 56,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@expo/config-plugins",
+        "version": "57.0.9",
+        "archiveSha256": "b3ccc422b55ca6ba55c35d560ccffaf7b53d119646ec0104e0eedb777e2bfa5a",
+        "fileCount": 275,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@expo/config-types",
+        "version": "57.0.2",
+        "archiveSha256": "0ffce987c4e1a721471754a0466f1656ee5f9bc1ee1c2045f743ea6d0f807c60",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@expo/env",
+        "version": "2.4.3",
+        "archiveSha256": "5c1359e9acd4284742f8af5ed669f962871f5843b10933a73d59e9165afaf1c9",
+        "fileCount": 12,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@expo/json-file",
+        "version": "11.0.1",
+        "archiveSha256": "cb85bf06980576788b1718c4f572850e63abdd99e7d0d7d5d4e76d9a57044478",
+        "fileCount": 12,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@expo/metro",
+        "version": "56.0.2",
+        "archiveSha256": "d0b616e44d38ce6fc95841116df7b0512699f1724c137a737ef4d6f1fa6c520b",
+        "fileCount": 452,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@expo/plist",
+        "version": "0.8.1",
+        "archiveSha256": "32162583d89db52929b13e0cf14de1cab29a2bf8e6ce858d27210d6ed85b90dc",
+        "fileCount": 12,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@expo/require-utils",
+        "version": "57.0.5",
+        "archiveSha256": "f57b56d377bc46bd746b4f98e1233727d17c01a34b787bf2dd3123f2dae5411f",
+        "fileCount": 24,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@expo/sdk-runtime-versions",
+        "version": "1.0.0",
+        "archiveSha256": "b43f27819414f828e114f1cb8d866b6464fa7514d36b518e711d3e04f18c74e6",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@expo/spawn-async",
+        "version": "1.8.0",
+        "archiveSha256": "401da80b3480fbfc76385727d6f857320d02893f8d09c20cc071d74026676c77",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@jest/schemas",
+        "version": "29.6.3",
+        "archiveSha256": "8cac1157775f9489087e2ee70be5e00d9e744579de842a12e3f94b34653e6832",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@jest/types",
+        "version": "29.6.3",
+        "archiveSha256": "79ecd8bcb1ec614aa8aa53c408b4bf291adf9bf2e79665840e7d5e2ad8dcdc91",
+        "fileCount": 10,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@jridgewell/gen-mapping",
+        "version": "0.3.13",
+        "archiveSha256": "bc16f658c1f6d63e0c8738ab881d03f49f1955d8f853cdcb8f7d315cf62f0082",
+        "fileCount": 31,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@jridgewell/remapping",
+        "version": "2.3.5",
+        "archiveSha256": "70b16782a39ad16672e47c33473559a25bff9640214df91cb9dd153005d71a02",
+        "fileCount": 32,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@jridgewell/resolve-uri",
+        "version": "3.1.2",
+        "archiveSha256": "db52f9f62558baab13353dd39e3200750fc33e6a129a575b46226f493776e230",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@jridgewell/source-map",
+        "version": "0.3.11",
+        "archiveSha256": "002115a6e70a202b154333b911f30575aa0164e865a83fb1c766047a579d3ce5",
+        "fileCount": 12,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@jridgewell/sourcemap-codec",
+        "version": "1.6.0",
+        "archiveSha256": "f30a35f6af8c347d01b8ff2f8662272f7d986cf21b916704d86c249a90b97e25",
+        "fileCount": 32,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@jridgewell/trace-mapping",
+        "version": "0.3.31",
+        "archiveSha256": "c64c71a119630d5abe8246889edf334b2ca9ddad094e20d623332956b1453ccf",
+        "fileCount": 52,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@react-native/babel-plugin-codegen",
+        "version": "0.86.3",
+        "archiveSha256": "a8e7a0ee10f7c62903181d4531dca51441f2d55f1aa629666da255da87459d63",
+        "fileCount": 3,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@react-native/codegen",
+        "version": "0.86.3",
+        "archiveSha256": "8b2cfce74cf894ad7bba542e803dc286480cb88a272a5a1b930b700953266030",
+        "fileCount": 173,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@react-native/codegen/node_modules/hermes-estree",
+        "version": "0.36.0",
+        "archiveSha256": "e079889f994f543fb21d2cb499a6646b9393a1098b8da01e9e27dab0a6c0a311",
+        "fileCount": 19,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@react-native/codegen/node_modules/hermes-parser",
+        "version": "0.36.0",
+        "archiveSha256": "bb81180ca5c227efa545a0d675814668ec9f7d2ebcfce9f65e3449530058c44e",
+        "fileCount": 90,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@sinclair/typebox",
+        "version": "0.27.12",
+        "archiveSha256": "7a3d956bcba35c8e7dcc2eb2a711290f5290a7f56524992cf1bc01a0c3cdb632",
+        "fileCount": 43,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@types/istanbul-lib-coverage",
+        "version": "2.0.6",
+        "archiveSha256": "9ad67574e057dafcd83d75dd9da044905ba67f56708a586f6c7f8868ea053b91",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@types/istanbul-lib-report",
+        "version": "3.0.3",
+        "archiveSha256": "261bf1f720c2fcb3796ad9c7527050d70f9d9330fd28983f5a51b745cd3184d4",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@types/istanbul-reports",
+        "version": "3.0.4",
+        "archiveSha256": "059ae73cab1d3418c9df3609409b1c27e777e014abfaa8b90b4a5679bec0b859",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@types/node",
+        "version": "26.6.1",
+        "archiveSha256": "4104a89101e31d64b384183b18576100e43af1e1f5b0224480f3e4d31066e8a9",
+        "fileCount": 92,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@types/yargs",
+        "version": "17.0.35",
+        "archiveSha256": "8ca571949467db8741f33f9c8658cc1ede25f1b036b25f7841aa3bd21dd87910",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@types/yargs-parser",
+        "version": "21.0.3",
+        "archiveSha256": "db762df1f459d7a9401ace02649c22d9edb52614d48d73ed3173fb1d8b4f5bc0",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/@xmldom/xmldom",
+        "version": "0.8.15",
+        "archiveSha256": "119a4f40e960cd93471458634c115274bac3fe29652f55e2cbd286f84913b495",
+        "fileCount": 13,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/accepts",
+        "version": "2.0.0",
+        "archiveSha256": "173d915f7d88df8cd4db2129a030c3b1c9cafd3b7aee5b89465bf3ad18372542",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/acorn",
+        "version": "8.18.0",
+        "archiveSha256": "0ad4c0f28f9bc5bb6f3eb879b4fd38265def6d7e1e5d61f96f78ee6a8a7be94a",
+        "fileCount": 10,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/agent-base",
+        "version": "7.1.4",
+        "archiveSha256": "7dd4a61668a9a4e8d4e903f1a254f94d53dafd3f316f2b9b597c5ad8c79cb57e",
+        "fileCount": 11,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/ansi-regex",
+        "version": "5.0.1",
+        "archiveSha256": "0e0eadcdaada805db5d85b53ad5cdca0760b996ee199ec9658e7b34aa6c8e0d9",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/ansi-styles",
+        "version": "4.3.0",
+        "archiveSha256": "2c539a46d85ab6033183997434d2d9a5ca2ceefc12b4db9022f564784cd7987f",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/babel-plugin-polyfill-corejs2",
+        "version": "0.4.17",
+        "archiveSha256": "a01a2c97e3773f8eb184ca7b28ee8afd753fd35981f0baa06c6109dfdab12d47",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/babel-plugin-polyfill-corejs2/node_modules/semver",
+        "version": "6.3.1",
+        "archiveSha256": "3c9b042a38e099cbd00a9bd792042aefb62a70b3f0f1ba1a3cbddf07e5eb1230",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/babel-plugin-polyfill-corejs3",
+        "version": "0.13.0",
+        "archiveSha256": "c7358d526282741e76fd4ea08dd407583f91933311df6a3fc1d63dee54a86f16",
+        "fileCount": 15,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/babel-plugin-polyfill-regenerator",
+        "version": "0.6.8",
+        "archiveSha256": "60d167124337b411d8ec8aa8ee7b39f338548b221ed3e9179dd12cab8f5eee99",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/babel-plugin-react-compiler",
+        "version": "1.0.0",
+        "archiveSha256": "37f6c049aee734dd49213e7e2fda3b0960c2025826d407fd0da8f506d4e04c88",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/babel-plugin-react-native-web",
+        "version": "0.21.2",
+        "archiveSha256": "89b7d086333eca757343b5676b368c9e98bb8a819087f0031ff1b46e9942cdd9",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/babel-plugin-syntax-hermes-parser",
+        "version": "0.36.0",
+        "archiveSha256": "ffc10a2ee107b712c31dcca1e5ca071d079836fd5f8c50513944843f10320b69",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/babel-plugin-syntax-hermes-parser/node_modules/hermes-estree",
+        "version": "0.36.0",
+        "archiveSha256": "e079889f994f543fb21d2cb499a6646b9393a1098b8da01e9e27dab0a6c0a311",
+        "fileCount": 19,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/babel-plugin-syntax-hermes-parser/node_modules/hermes-parser",
+        "version": "0.36.0",
+        "archiveSha256": "bb81180ca5c227efa545a0d675814668ec9f7d2ebcfce9f65e3449530058c44e",
+        "fileCount": 90,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/babel-plugin-transform-flow-enums",
+        "version": "0.0.2",
+        "archiveSha256": "fe57ce7355f1b74b8f2b16e5a026d9bbbf75586ac49ff38a76e6cba49b6c98d6",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/balanced-match",
+        "version": "4.0.4",
+        "archiveSha256": "9025508d9125eee531bbc49ce3ae560183975ad595f058c378bd56af4152fb16",
+        "fileCount": 13,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/base64-js",
+        "version": "1.5.1",
+        "archiveSha256": "b1b7a945b52685269083425216d6597e33d97bf21699d656e92fdb3eb5210a85",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/baseline-browser-mapping",
+        "version": "2.11.25",
+        "archiveSha256": "210d31df7ef5cb5a734e94d9860ab5d78da0eaff8aa061a8fca8aeba2bb26c50",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/big-integer",
+        "version": "1.6.52",
+        "archiveSha256": "5440c67085b1e873a083b873d49ab639591402120858bc4ab4dd9b40bafe1f87",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/bplist-creator",
+        "version": "0.1.0",
+        "archiveSha256": "6ccc5a37a0123d4e8a315c93378040555a429f9bf3ee4e515e879531f5fd6ff2",
+        "fileCount": 13,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/bplist-parser",
+        "version": "0.3.1",
+        "archiveSha256": "92a4a18c1f0d3cc832942a2c402da69c24480cec2ecf5b028d9a1b5b95c928d4",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/brace-expansion",
+        "version": "5.0.12",
+        "archiveSha256": "ef8448ec78f20b692f04fa6d01f39b5ab34c66404bea3429f5a39c6c9e0be8b4",
+        "fileCount": 13,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/braces",
+        "version": "3.0.3",
+        "archiveSha256": "1cd18e862c8640b4568b1425a7df4ee030ff201d45b2da8f9f222d2987494ffc",
+        "fileCount": 10,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/browserslist",
+        "version": "4.29.0",
+        "archiveSha256": "004cfd29e260cf949725b5238a259b53ba75554b256ce9ac6d42fc1c5f913bfe",
+        "fileCount": 11,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/bser",
+        "version": "2.1.1",
+        "archiveSha256": "729d1b9694f6e4c58b340d52dead3bf24533e0b7a0d37ab5d8eaa2a4b36aee9e",
+        "fileCount": 3,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/buffer-from",
+        "version": "1.1.2",
+        "archiveSha256": "9c2b03d59eca8f463a1927e07273ddaa87785fe3f61626c42b005540e962e343",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/camelcase",
+        "version": "6.3.0",
+        "archiveSha256": "2851fe487cf5607b5196895b13d6db4620200b225eec753897a9759f8912adb6",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/caniuse-lite",
+        "version": "1.0.30001810",
+        "archiveSha256": "90358545393506a7f65ea1b2778ce68638114c327e441a463a705e26b58a85df",
+        "fileCount": 841,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/chalk",
+        "version": "4.1.2",
+        "archiveSha256": "e84c643aa53e87ace6c3d368b3cddda24a2d1434a06b6dfbdb628ad2107df90a",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/ci-info",
+        "version": "2.0.0",
+        "archiveSha256": "2959f40b55ad201d6e364db8969537b222067397fb9df1002d28427a332056b9",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/cliui",
+        "version": "8.0.1",
+        "archiveSha256": "defad1e25e8a349ea9cdd1066abf5e1e762f7f909de72bdca67bb35f77468c8d",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/color-convert",
+        "version": "2.0.1",
+        "archiveSha256": "920fa43538c019a085dbbf04cb6f72cc337624e5f5217519f0e7b2ef784e7ce1",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/color-name",
+        "version": "1.1.4",
+        "archiveSha256": "507b7c4461e8eb941355af9a59e9a7e02cd0e7c6176b48d1809766344f3f1708",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/connect",
+        "version": "3.7.0",
+        "archiveSha256": "f5540568a63c05e716bac7f80c9c1ce1475420f5129826bb3de25254bf173c73",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/connect/node_modules/debug",
+        "version": "2.6.9",
+        "archiveSha256": "34ae48c66698f1f81e2a2e6e322f34e8a88b0986a3fa7b74bb5ea14c0edb1c98",
+        "fileCount": 17,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/connect/node_modules/ms",
+        "version": "2.0.0",
+        "archiveSha256": "362152ab8864181fc3359a3c440eec58ce3e18f773b0dde4d88a84fe13d73ecb",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/content-type",
+        "version": "2.1.0",
+        "archiveSha256": "47a08ee5ddf87a96dd263aa942c5e04b2c5d26251e04affa8ace6804b450d758",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/convert-source-map",
+        "version": "2.0.0",
+        "archiveSha256": "17f7253ec7e4e09f68371192fded2b5241a5cf85e610e5059b1d49e878fe1898",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/core-js-compat",
+        "version": "3.50.0",
+        "archiveSha256": "657c7c5422a3aace088bac812f0531a1b5b5a7cc2cc329d22d6d0a5b73c00a2c",
+        "fileCount": 17,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/cross-spawn",
+        "version": "7.0.6",
+        "archiveSha256": "188c320cdc413adfec03098fda72af7a9b02152ba13d3a8f87f172d93ced38ea",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/debug",
+        "version": "4.4.3",
+        "archiveSha256": "89c1ac9c946ee8905a875837114528e97eeae35e03be3190584b2216af43e4a7",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/deepmerge",
+        "version": "4.3.1",
+        "archiveSha256": "4003a0a348276a95543fa969f561f6b5968629acbbb59d66018dd23e7b8f1d5c",
+        "fileCount": 11,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/detect-libc",
+        "version": "2.1.2",
+        "archiveSha256": "270dec0fc06cff86481da8af2dd8f18dee6b602790b14ef0e1c2c18d7da39427",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/ee-first",
+        "version": "1.1.1",
+        "archiveSha256": "5148e8eb7e222b2a09127618bbdb5033daf6262cfc735d3101ea98620128b99c",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/electron-to-chromium",
+        "version": "1.5.430",
+        "archiveSha256": "125b2ad5a96721bdb6ceb5d028d0a9953d53c0bfd254136b20662df72ccbda3d",
+        "fileCount": 12,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/emoji-regex",
+        "version": "8.0.0",
+        "archiveSha256": "b5ccd9fbfb08098eefbeb6b6b4b40db6db3acf9243e327e039925aa8661cb107",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/encodeurl",
+        "version": "1.0.2",
+        "archiveSha256": "cb46598dbb11155157acb5eeeedf93dd9c4522783a9c92c4240a0ad259dc4e8d",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/error-stack-parser",
+        "version": "2.1.4",
+        "archiveSha256": "e346f48f4fc606d4e52bf75806e439225508d914d147eb741df3076769ac2385",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/es-errors",
+        "version": "1.3.0",
+        "archiveSha256": "d14dd1c35b4bd3b8aca3219fd3627eb7f3eb49cf6b4c8a7ca58b91fd7a190993",
+        "fileCount": 22,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/escalade",
+        "version": "3.2.0",
+        "archiveSha256": "ba2755afc0e6c6705326711fd218ebe107a527eccbd6485155fde98ed000bee7",
+        "fileCount": 11,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/escape-html",
+        "version": "1.0.3",
+        "archiveSha256": "a101155c3cbdfb1e4f98f2f83c8b5e392db6accfa606df0eba8b87a5762b0366",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/expo/node_modules/@expo/metro-config",
+        "version": "57.0.12",
+        "archiveSha256": "5f66cacd3532c29ba51f48537f71ddcb6a225ef9d9819d47f776dfe0b618f91c",
+        "fileCount": 193,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/expo/node_modules/babel-preset-expo",
+        "version": "57.0.12",
+        "archiveSha256": "bda29f033a53defce2ab091ae93a5e58d7dafe959aed0ceff7f65d7291133869",
+        "fileCount": 111,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/expo/node_modules/hermes-estree",
+        "version": "0.36.1",
+        "archiveSha256": "47de034afa63d81708bd4603b44e6391b83645bab3b2bbc5ddf4c7c42326a7a5",
+        "fileCount": 19,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/expo/node_modules/hermes-parser",
+        "version": "0.36.1",
+        "archiveSha256": "72a0d99ced1f4b4012cab1d55155df74cc934075364c6e8dd0a7201d949acbf9",
+        "fileCount": 90,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/expo/node_modules/picomatch",
+        "version": "4.0.7",
+        "archiveSha256": "697b463be3cdbd9ffc8f4194fd5019a69ddf95875fb703d78b2b115cc9e740a8",
+        "fileCount": 10,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/exponential-backoff",
+        "version": "3.1.3",
+        "archiveSha256": "2ede00f3e458fa991d304dd8a1fed812d686ac5d213c1d6704963c3674913526",
+        "fileCount": 47,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/fb-watchman",
+        "version": "2.0.2",
+        "archiveSha256": "7e16260469e7b07d888a0daa07d798e0358a2180fae897da18c7679edbc26845",
+        "fileCount": 3,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/fill-range",
+        "version": "7.1.1",
+        "archiveSha256": "1a6c3a3446cb1d693cf6b62785e2f6d8f9596305aff474dd2b31b2d8d427593c",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/finalhandler",
+        "version": "1.1.2",
+        "archiveSha256": "f2863117f07283c70ab4276be6258fb5999f57a4479c36c98b48a821b64a00cf",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/finalhandler/node_modules/debug",
+        "version": "2.6.9",
+        "archiveSha256": "34ae48c66698f1f81e2a2e6e322f34e8a88b0986a3fa7b74bb5ea14c0edb1c98",
+        "fileCount": 17,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/finalhandler/node_modules/ms",
+        "version": "2.0.0",
+        "archiveSha256": "362152ab8864181fc3359a3c440eec58ce3e18f773b0dde4d88a84fe13d73ecb",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/flow-enums-runtime",
+        "version": "0.0.6",
+        "archiveSha256": "d5ffdc5e937f8c7b176b992cb286575f42c3d17233491279482dd77da2c84ac1",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/function-bind",
+        "version": "1.1.2",
+        "archiveSha256": "704402651b02a1454f17d445fc7dd716efc282d059407126d58ef30a47e807aa",
+        "fileCount": 12,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/gensync",
+        "version": "1.0.0-beta.2",
+        "archiveSha256": "df9f92ef26a35d4f92cb8a73415dfea8dadaf294a03e60e4d176df82f38d17c9",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/get-caller-file",
+        "version": "2.0.5",
+        "archiveSha256": "7b13e1c81949ff4c1baae4ac4e34990492d5e8a86dab7e3b90027b1f5126935f",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/getenv",
+        "version": "2.0.0",
+        "archiveSha256": "75f7ea733edbbc66f7d34cdd8e514747b1cda16512ac7019e3ccffcf296559fc",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/glob",
+        "version": "13.0.6",
+        "archiveSha256": "020f184fa9c4e2905cf33c3d1dbba4b25a58e05f6f785f81cc931394e07b8970",
+        "fileCount": 65,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/graceful-fs",
+        "version": "4.2.11",
+        "archiveSha256": "3961374aa161e6fed80d6f4b6aaf2fb7eafd2c9e5be34e865b375f0114dd099c",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/has-flag",
+        "version": "4.0.0",
+        "archiveSha256": "77a7eb1411d927bb8a5ca7069dbe168886d63c88f446f0b81500a2cf23ddb5b1",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/hasown",
+        "version": "2.0.4",
+        "archiveSha256": "e9d2b03f95573600e1c13124ce618e3142ed2c538d164595bedcd4408b8a4e4c",
+        "fileCount": 10,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/hermes-estree",
+        "version": "0.35.0",
+        "archiveSha256": "70a298683920cad85d550a09414653e11a2fcfc0a6e1f6ac4f9800431990a913",
+        "fileCount": 19,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/hermes-parser",
+        "version": "0.35.0",
+        "archiveSha256": "2143c5622ae2603181d29f6a3210ba0b362b461c27bf1550195203b2c8618556",
+        "fileCount": 90,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/https-proxy-agent",
+        "version": "7.0.6",
+        "archiveSha256": "960f89e8e5240882f64249d04a538421dd39d62ffacc138544647cc3251bc0e0",
+        "fileCount": 11,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/invariant",
+        "version": "2.2.4",
+        "archiveSha256": "68ca08de61805e195cb73d33803b433469bd5c8006166067a4734c9005effa81",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/is-core-module",
+        "version": "2.17.0",
+        "archiveSha256": "cd58136125b52514f55031b7e8529a68f357b633e90f99b4804b733a89dfe271",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/is-fullwidth-code-point",
+        "version": "3.0.0",
+        "archiveSha256": "6f415dae5dc6070f1b42daee6165eab941a97101982305facc8bafdaf300bc4a",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/is-number",
+        "version": "7.0.0",
+        "archiveSha256": "7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/isexe",
+        "version": "2.0.0",
+        "archiveSha256": "47cfe872e088e28c53b736fef305324b57cc1cfc9f72a9b0f769f92731cb8359",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/jest-get-type",
+        "version": "29.6.3",
+        "archiveSha256": "a389e2ea89fe5ac1b49bd2a2e524786be6d9cbfac66df57a511b9b7ec3215fd7",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/jest-util",
+        "version": "29.7.0",
+        "archiveSha256": "0074a30e0e616ca71b3db5edb9d0b8de14a9230fc8e69fa9295cf22a955134a1",
+        "fileCount": 27,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/jest-util/node_modules/ci-info",
+        "version": "3.9.0",
+        "archiveSha256": "3d52ba71984bf529334b3265d1daee302659867760e84add5c2e5b4b4a1a1cdc",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/jest-validate",
+        "version": "29.7.0",
+        "archiveSha256": "7d6ef7b56c926d57f79c05302a38b245f59c4af66fb4974b072b455b9323f2a5",
+        "fileCount": 15,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/jest-worker",
+        "version": "29.7.0",
+        "archiveSha256": "1ab9f2246d90326dc1c5de719e70776d161e649648fd9b94718edf50a262fca1",
+        "fileCount": 17,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/jest-worker/node_modules/supports-color",
+        "version": "8.1.1",
+        "archiveSha256": "ea69d9b5801e109932f9f12b5499c06de3fde936119a21c5941b2759d4364fb0",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/js-tokens",
+        "version": "4.0.0",
+        "archiveSha256": "d884c7a2d8adb5568c1272d92b4f9c62707f4226cf9e7b22e7b957c7361e3c53",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/jsc-safe-url",
+        "version": "0.2.4",
+        "archiveSha256": "a615038fb0c6a6cbbdc9fa7bfb9ab3e9e2e753789636b60faa906daf277f2dac",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/jsesc",
+        "version": "3.1.0",
+        "archiveSha256": "0c712225ccca9a70bf83f2ac2f52a268c858c7df3b3df196f1623239d80d3c09",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/json5",
+        "version": "2.2.3",
+        "archiveSha256": "08afb33db600d11fc89b98fac4054f19d5d3e0fe527063116150e1ecc2d2377b",
+        "fileCount": 20,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/leven",
+        "version": "3.1.0",
+        "archiveSha256": "7883560bc4f2c96d054ab98603a0b56ddee55f99b9945569e27919b7013f6ecd",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/lightningcss",
+        "version": "1.33.0",
+        "archiveSha256": "d492f4278bb7234ceaa3c2638ef944e108ea17a23db7c6a2367c14fa725598cf",
+        "fileCount": 14,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/lightningcss-win32-x64-msvc",
+        "version": "1.33.0",
+        "archiveSha256": "feb506faf3bdf4139826f521777c71b53c355f8eb6bcdd3220e16c5e131f1197",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/lodash.debounce",
+        "version": "4.0.8",
+        "archiveSha256": "a518384c6f5694f12c752ff708869ce5790c32dbf01a47acdd53546be0980ba0",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/lodash.throttle",
+        "version": "4.1.1",
+        "archiveSha256": "1fc83367c8959627885a11258ed7ae4f87ae3d845705e9ea8631099517cbafcd",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/loose-envify",
+        "version": "1.4.0",
+        "archiveSha256": "1218830a93538a4f730d530138e945ea6a65b45e099ee7a9ea538a05141babdc",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/lru-cache",
+        "version": "5.1.1",
+        "archiveSha256": "b11e78819544a6606e3317647a5593c102ea38d3c5afae62cd63f9c2c369485a",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/makeerror",
+        "version": "1.0.12",
+        "archiveSha256": "e970cd0096184a8f417958da57f947746386329ca052cb70a7e6499b390938ac",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/merge-stream",
+        "version": "2.0.0",
+        "archiveSha256": "24c3be9bb27065e67519a480da43b251c8a0de6def1de79c3c22e96dd597764e",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro",
+        "version": "0.84.5",
+        "archiveSha256": "e8c289bf9935ef4b9d2e5fd385adc51b54612da2df66cf3cf91fc0268d2b37d8",
+        "fileCount": 400,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-babel-transformer",
+        "version": "0.84.5",
+        "archiveSha256": "03b385b07840ccf46f211ae9e175408bf6a7556830c755b722780bd2565116fd",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-cache",
+        "version": "0.84.5",
+        "archiveSha256": "d96ebdd1cc032532aff8c05aa3ebf67537f0c501b1352cbddb9f085ba08fd9bd",
+        "fileCount": 31,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-cache-key",
+        "version": "0.84.5",
+        "archiveSha256": "277db7d94a3af82d978ae4320fd3eff490eefe0d5b52e4cdb510ef47fbae938c",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-config",
+        "version": "0.84.5",
+        "archiveSha256": "4d8bca1f31f25d77b2e1619cb26a9f616632e0ca43fedb91bc9873cdbb2080ff",
+        "fileCount": 52,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-core",
+        "version": "0.84.5",
+        "archiveSha256": "80928208c902bf16c4bb4a814f7ad51c98cd4509e6af1f24ef744dd01775b80c",
+        "fileCount": 23,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-file-map",
+        "version": "0.84.5",
+        "archiveSha256": "87714d2120cc45b250c2ef2a560fead966a6e18ad432ace06e8f63da8c06b364",
+        "fileCount": 129,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-minify-terser",
+        "version": "0.84.5",
+        "archiveSha256": "1f89e86cd03166a8b858247c058557f28df0891fed265a705b126fa546decf7b",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-resolver",
+        "version": "0.84.5",
+        "archiveSha256": "8dbae2e9ab8f9ee063fd1806f46be217ff74acd9d82df0c4ef00858da9bfc6bd",
+        "fileCount": 68,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-runtime",
+        "version": "0.84.5",
+        "archiveSha256": "c80a3b36de2ea1be51bfc0af0944a324337e9253b1fe169a0ba3061bc65b71cc",
+        "fileCount": 16,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-source-map",
+        "version": "0.84.5",
+        "archiveSha256": "a1bc14cc85ff6e4b9f42e531882f651f614f30c9f16cf4932ec5a43ab06628b6",
+        "fileCount": 56,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-symbolicate",
+        "version": "0.84.5",
+        "archiveSha256": "e0191898d81d3f7d10c176c7ad8a03b3c362685df13085baded1be662f71bdfa",
+        "fileCount": 19,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-transform-plugins",
+        "version": "0.84.5",
+        "archiveSha256": "be46aca8768a384f7e79ef8f05e0835ba01e2297011d00658d7275a97dd0eff7",
+        "fileCount": 25,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/metro-transform-worker",
+        "version": "0.84.5",
+        "archiveSha256": "cd37344006bb81518217499d65eac9f143e080c36e5266ca881e09f1f192c32a",
+        "fileCount": 10,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/micromatch",
+        "version": "4.0.8",
+        "archiveSha256": "c78d05f20aff3bc95f024b19e53f72998cfc5f69c42b126c49dff8b1b271bc46",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/mime-db",
+        "version": "1.54.0",
+        "archiveSha256": "2b21054e65d0eabd58c5002d2713e968dd47b15700bfed4b7281a344ded1c420",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/mime-types",
+        "version": "3.0.2",
+        "archiveSha256": "2f9dd28353c303ff8750fbf68e474755b01c54a989883d227d605f7bfa3dd2ac",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/minimatch",
+        "version": "10.2.6",
+        "archiveSha256": "5a3d2c8074a28229665727e47b8a1090941856a7962905efe05d20d3760355f8",
+        "fileCount": 53,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/minipass",
+        "version": "7.1.3",
+        "archiveSha256": "52ac61be743755e3fdc98e560086d0d4a1e2c7fd3643387792db38e322d27d12",
+        "fileCount": 13,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/ms",
+        "version": "2.1.3",
+        "archiveSha256": "f6616e15e530ed552f9daa2d3ce71963947c6bc7c98c9b64fd3e673fd02622c6",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/nanoid",
+        "version": "3.3.19",
+        "archiveSha256": "4e371b71e3d5081fa0052356d5c1904e7a60e049864c26f0724cfd32dc303849",
+        "fileCount": 25,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/negotiator",
+        "version": "1.1.0",
+        "archiveSha256": "04ada283b29ea69189a5eac97fa3815f20480255fa4667258366c31e1d92ced4",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/node-int64",
+        "version": "0.4.0",
+        "archiveSha256": "2502628937c895945e2ceea48ff453c4812b35c2a270a4efb93ff77a8c0f2257",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/node-releases",
+        "version": "2.0.56",
+        "archiveSha256": "354b15ce602307438eef33907bfa0645c76c7b994ce60bf4ee347cf420e3e748",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/nullthrows",
+        "version": "1.1.1",
+        "archiveSha256": "9a40efecf9bc160c42e986a8193628745b8913ce7317dd942fc0e5649994c9f2",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/ob1",
+        "version": "0.84.5",
+        "archiveSha256": "75ecd1ff667f0ea2c32cc0826de24efd2f24167db79ef825ff9378a0b7fbb0fd",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/on-finished",
+        "version": "2.3.0",
+        "archiveSha256": "a9640d8669cd8de27158f39364a8ef98296b15e4eca861a9214f81e98696616b",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/parseurl",
+        "version": "1.3.3",
+        "archiveSha256": "56ef4bfa11e097ce8196b26fa04b42d6091c32498fcab4478e6dd298435f021a",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/path-key",
+        "version": "3.1.1",
+        "archiveSha256": "4b8999acb914830edcd3c5b8fec632b32c6bc759ac3edc86336f5a9e08ba7b92",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/path-parse",
+        "version": "1.0.7",
+        "archiveSha256": "a07a198ca727816296616928237bfab6571f211750d798030b3b7a3f4a5473a3",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/path-scurry",
+        "version": "2.0.2",
+        "archiveSha256": "dea3e3dab1c00c28fcb5871b1133b02050c7e110dde2dbe31e14067922c23ec1",
+        "fileCount": 13,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/path-scurry/node_modules/lru-cache",
+        "version": "11.5.2",
+        "archiveSha256": "e46c8eaafc64f168603aebd39cfd0e987bec39a93ade280653e2331fd2516a22",
+        "fileCount": 89,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/picocolors",
+        "version": "1.1.1",
+        "archiveSha256": "d3aedb2807967b7eb37fd11b03b7e3701e725af79c650d0812ff7213f8f882d9",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/picomatch",
+        "version": "2.3.2",
+        "archiveSha256": "4c843ba015bec815ac52116162559ab7b4b4efbd3b86f7fcf38f3d770decace6",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/plist",
+        "version": "3.1.1",
+        "archiveSha256": "fed125882692bb6f23d0c243e20b71ac5aa7eeee3596392e5634b5447346b9db",
+        "fileCount": 14,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/plist/node_modules/@xmldom/xmldom",
+        "version": "0.9.12",
+        "archiveSha256": "08245e18c248b957b4c6e07f8549ad5f55ae11b7a8abd4c1113a0fd61ddc67ee",
+        "fileCount": 15,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/postcss",
+        "version": "8.5.28",
+        "archiveSha256": "f63d6d9bce28989cd083add85af717c0264e44323d35c909ae99ac934e9641a6",
+        "fileCount": 55,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/pretty-format",
+        "version": "29.7.0",
+        "archiveSha256": "b7b745f7b1c4e2202aefb1b7214c1e13b4d540089daed2bfbeb326298ac1901f",
+        "fileCount": 15,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/pretty-format/node_modules/ansi-styles",
+        "version": "5.2.0",
+        "archiveSha256": "4ddd9360421279bb2c2c4ba91bc41a5515663223432d09158f9e3805f9d4a05f",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/react-is",
+        "version": "18.3.1",
+        "archiveSha256": "867a2bb62ef5277e6b2065cdd1332cda07cc92aa2979b22d05c86c89fb918552",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/regenerate",
+        "version": "1.4.2",
+        "archiveSha256": "6378fcfc4090d33d36494a01cfa66ff7014a9fd077102b0352ade4816c34751e",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/regenerate-unicode-properties",
+        "version": "10.2.2",
+        "archiveSha256": "b16f7dae33d26d9b80587fca0609b1920dc6a76e4dd413afed39142ec3805e58",
+        "fileCount": 453,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/regexpu-core",
+        "version": "6.4.0",
+        "archiveSha256": "57f667d259715427fc2aec09273c4eda6d347e4fb7404755b34963941fabae4f",
+        "fileCount": 10,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/regjsgen",
+        "version": "0.8.0",
+        "archiveSha256": "3c309c8cd138de9b789a342af75fab7f8a2db86b0f32d0f9a862dab9aa8e6de1",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/regjsparser",
+        "version": "0.13.2",
+        "archiveSha256": "d8e0557d54add6eb9d9aff8b8f52eea592d06fe325ef8e2e786ee5e3610d840b",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/require-directory",
+        "version": "2.1.1",
+        "archiveSha256": "703bee0844360383fe4a8792d4a5a562647426a053e7597a1d272ac554f386c8",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/resolve",
+        "version": "1.22.12",
+        "archiveSha256": "c6a29dbf1f4c0754a94387b379e699f5594216e16ef0d5ee17ccf9518f844dc1",
+        "fileCount": 105,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/resolve-from",
+        "version": "5.0.0",
+        "archiveSha256": "fdf7cffeccad13cf433fe9399b291c5437de4b43c83ea0d535294e1b3d4f25e3",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/resolve-workspace-root",
+        "version": "2.0.1",
+        "archiveSha256": "161fd5f13b2fc116b4332c25bb1d4983a2f983b15e01d647d5ac1209fd309694",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/sax",
+        "version": "1.6.1",
+        "archiveSha256": "6e9abf03478608b80894bb8b6421271a0e583504f785f749a700d6bb35be85bd",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/semver",
+        "version": "7.8.5",
+        "archiveSha256": "d85045d4300d7d57c891336b95df532e73f34c22ffcd222452b6d08b9d127d5d",
+        "fileCount": 53,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/serialize-error",
+        "version": "2.1.0",
+        "archiveSha256": "497427e3ec97f128dc96316e8c57e914348d35b24f2681cf3259f3adb0849363",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/shebang-command",
+        "version": "2.0.0",
+        "archiveSha256": "9acba5bd18a51e9cdf5898380e4df63f803e1844def64ae1a46f88cff86d556e",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/shebang-regex",
+        "version": "3.0.0",
+        "archiveSha256": "fedbabaa6db26c6be0183f82777dfa852d59a62f8885de93bd32ebc28758958f",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/simple-plist",
+        "version": "1.3.1",
+        "archiveSha256": "4f536e14cc0d1467f2b42f84b230d420719fe6a06abec31930eb206b41e1d541",
+        "fileCount": 23,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/slugify",
+        "version": "1.6.9",
+        "archiveSha256": "19ab247286f687aa8803b3615eab0779f517904ec96298e5005ff4de77ff9948",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/source-map",
+        "version": "0.5.7",
+        "archiveSha256": "e1de289bc493154f00a11cb4e363e0bb37619537d44b36b8112bba4924116b67",
+        "fileCount": 19,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/source-map-js",
+        "version": "1.2.1",
+        "archiveSha256": "f126a6f9fca487a43219d8cb8c3a955279187a966119d548eb5cd47e999d4853",
+        "fileCount": 18,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/source-map-support",
+        "version": "0.5.21",
+        "archiveSha256": "5d9b04ef3e6824fdcf91cfcc03ab427fae486bc6859735805593f51b3554f636",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/source-map-support/node_modules/source-map",
+        "version": "0.6.1",
+        "archiveSha256": "bdbca10d17ff5a5802d5acfc7b2f22f9f9bf587632a95650d3c5f513c7092b86",
+        "fileCount": 20,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/stackframe",
+        "version": "1.3.4",
+        "archiveSha256": "fb928460cb97df0ba99a1dfbeec6cb1dc9b12f9a9838a003fda25019ad9be929",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/statuses",
+        "version": "1.5.0",
+        "archiveSha256": "283c1020a1c2b0bf0b9b0f123a6f248524b5623ec6fc4029cc65a139ca6ade3c",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/stream-buffers",
+        "version": "2.2.0",
+        "archiveSha256": "21facbd0b1d68dc7f55036f0ba5147d0eb76762dd41bcf2f4792c9dee4f2b549",
+        "fileCount": 22,
+        "absentNonExecutableFiles": 13
+      },
+      {
+        "location": "node_modules/string-width",
+        "version": "4.2.3",
+        "archiveSha256": "adbb4fb1b26e8069af99adff0079369c93f17cf887b91086691d671ddbd52934",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/strip-ansi",
+        "version": "6.0.1",
+        "archiveSha256": "9bdb75d0bff49f156dd8c3bcb0e06b3fa96c3d88ddd4c342a4345866a40c08ca",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/supports-color",
+        "version": "7.2.0",
+        "archiveSha256": "f16acafd1634624e60c24a5538004c4e168c82607f10dbe28395e9df3e7d5e4a",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/supports-preserve-symlinks-flag",
+        "version": "1.0.0",
+        "archiveSha256": "97da1160af5344534182e72502978374d20875d32c6071cd2dae997be604f7f9",
+        "fileCount": 10,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/terser",
+        "version": "5.51.2",
+        "archiveSha256": "e861b3a42eef7477ba7df38483fd0b802b4954637d396ca04316f26e30996d89",
+        "fileCount": 43,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/terser/node_modules/commander",
+        "version": "2.20.3",
+        "archiveSha256": "3c02903de017a98d4dc3fe2bed4900beb0d04cf7b679dca0915fd8c759652b55",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/throat",
+        "version": "5.0.0",
+        "archiveSha256": "acdada0100c9fc4695e51636b057ed4200fd75b68da3d59aca9246d93200d23e",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/tinyglobby",
+        "version": "0.2.17",
+        "archiveSha256": "afb4afae9175f8b873ac13e1d21cea0997a0bcb40c3598613a834490058cb562",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/tinyglobby/node_modules/fdir",
+        "version": "6.5.0",
+        "archiveSha256": "241ddcd9f31e2a1fca405326017dbb8333ce174198e887f0f96387c29f0d365e",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/tinyglobby/node_modules/picomatch",
+        "version": "4.0.7",
+        "archiveSha256": "697b463be3cdbd9ffc8f4194fd5019a69ddf95875fb703d78b2b115cc9e740a8",
+        "fileCount": 10,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/tmpl",
+        "version": "1.0.5",
+        "archiveSha256": "b90108f4108436b7fcaa4339cf7d70ebfe1d95bbdfa013418fd11159f926d8ae",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/to-regex-range",
+        "version": "5.0.1",
+        "archiveSha256": "a63a255ec20a935c3a3334a6645f9245db36e2319ddf1eb6bc0eab2bfe5b42d7",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/typescript",
+        "version": "6.0.3",
+        "archiveSha256": "33cd0ee1beaa8c9e9d15a9da836c62ddea4c34a42d7c2d349dbc80d94165d22a",
+        "fileCount": 140,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/undici-types",
+        "version": "8.9.0",
+        "archiveSha256": "3a587851ccbf1021b20eac8a38eb819d7e2a1ab77aa477cb24cae5473a3e78c6",
+        "fileCount": 48,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/unicode-canonical-property-names-ecmascript",
+        "version": "2.0.1",
+        "archiveSha256": "be390626c92e22e82ddfdee983132cbff514a17fb4713bf9f4705884b7d98cee",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/unicode-match-property-ecmascript",
+        "version": "2.0.0",
+        "archiveSha256": "2a19f2078ed75f6d63cfaf17b09b35ab09063ddaae56babb88c6b8ae6eec7f8d",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/unicode-match-property-value-ecmascript",
+        "version": "2.2.1",
+        "archiveSha256": "1b6dc0be9197ddb41e5ce5287eb0489f5dcdba480d1952ee061ff20d8674d888",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/unicode-property-aliases-ecmascript",
+        "version": "2.2.0",
+        "archiveSha256": "675a49284edfcc6ed2bcd81e35f6a52d236d3ef5779980f43363b909b5d766e5",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/unpipe",
+        "version": "1.0.0",
+        "archiveSha256": "2dfb5e06d1d4bf1fe9f0fa7f633c4a2fde04d8b41cf0b9bd249a42561d5edfb6",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/update-browserslist-db",
+        "version": "1.3.3",
+        "archiveSha256": "5e345675666e58e36e8c8385e442a18e7815e36ab6b6470835f12a61a80fec6b",
+        "fileCount": 8,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/utils-merge",
+        "version": "1.0.1",
+        "archiveSha256": "ded95d8fedda75712b7282073ee7e5b7359646d3f6cd4b1ed3b0ddfe5dae5036",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/uuid",
+        "version": "7.0.3",
+        "archiveSha256": "2259e3bc4a979f331c3d81d3665d9da6045d9bc4a56b2c6335bf6017669416c6",
+        "fileCount": 50,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/vlq",
+        "version": "1.0.1",
+        "archiveSha256": "9689229da58c7d2fc6d0bc24f376808451121c8aa4347fab1cbc7a17509d59a7",
+        "fileCount": 7,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/walker",
+        "version": "1.0.8",
+        "archiveSha256": "51866c2bcb7ab53e1bc63b558e6635789920ff77b3a1a26974124024b1cbd56a",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/which",
+        "version": "2.0.2",
+        "archiveSha256": "a13adf5fddeb769655edce551e81fbb11904b9c9be76d95e41da8c4c499d4edc",
+        "fileCount": 6,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/wrap-ansi",
+        "version": "7.0.0",
+        "archiveSha256": "0795b3510bd2e938f6a415396de3d4f58fd76ef1f8249a07196444eaf85ca42f",
+        "fileCount": 4,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/ws",
+        "version": "7.5.13",
+        "archiveSha256": "f2d229b958dd0849a9001ebc207130711ca80d3fbe1353a97fde80c186fe02b7",
+        "fileCount": 17,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/xcode",
+        "version": "3.0.1",
+        "archiveSha256": "ca9112108c3a379ed4b5c83e6ddac31af842d8c3b47b103d4a5159418a23cfae",
+        "fileCount": 15,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/xml2js",
+        "version": "0.6.0",
+        "archiveSha256": "b62e6e070d29dbfa682f641af5953a1cc816663b50bb3ad6040496272a0c1fb0",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/xml2js/node_modules/xmlbuilder",
+        "version": "11.0.1",
+        "archiveSha256": "8af7744b545bc3c8883589dafd5536b06194edb6ea667d5fd7f2cfee4c121c94",
+        "fileCount": 45,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/xmlbuilder",
+        "version": "15.1.1",
+        "archiveSha256": "e5c4050542f91b36307452ba5d254dd9f620e7ee3524236972fa8b13d499e19e",
+        "fileCount": 50,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/y18n",
+        "version": "5.0.8",
+        "archiveSha256": "d43743bad3a7cb3af5d3b6bf70fd32fe3923ea86e4148109c6dd0126deada769",
+        "fileCount": 9,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/yallist",
+        "version": "3.1.1",
+        "archiveSha256": "50f14ae6cfe8360cb2259ba3e93305e069036f13251d69d3cbee9e1d4775ca04",
+        "fileCount": 5,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/yaml",
+        "version": "2.9.1",
+        "archiveSha256": "4ef6c54cf559b8a207b7b518378230805a1c84af239b14960e8c67c7d59de5d3",
+        "fileCount": 233,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/yargs",
+        "version": "17.7.3",
+        "archiveSha256": "76ac30834674f0d8da9c7bfedb175f6ada260420e6475edfdcc551c601f8717e",
+        "fileCount": 63,
+        "absentNonExecutableFiles": 0
+      },
+      {
+        "location": "node_modules/yargs-parser",
+        "version": "21.1.1",
+        "archiveSha256": "342b7d527d4a72265b64f27711517349c3c05ee302ab3b8c7452f0bfbe709151",
+        "fileCount": 11,
+        "absentNonExecutableFiles": 0
+      }
+    ],
+    "scopeLimit": "Mandatory dependency traversal is rooted only at Metro/Babel/Hermes build hooks; previously attested installed peer runtime roots are a declared boundary. This is not the complete application/runtime/dev dependency closure or proof of the actual future execution trace.",
+    "packageCodeExecutions": 0,
+    "gradleCalls": 0,
+    "originalCacheModified": false,
+    "candidateModified": false,
+    "executableBuildHookGate": "PASS",
+    "rawPublishedArchiveCompletenessGate": "FAIL",
+    "gateBasis": "All 8,058 present published files in the bounded 298-location build-hook closure match official SRI-attested bytes. Exactly 13 absent stream-buffers coverage files are separately enumerated and excluded from the executable-entrypoint/static-require gate only; the full-archive failure is retained.",
+    "uniqueNewOfficialArchiveCount": 9,
+    "noFurtherDownloadsAfterThisEvidence": true
+  },
+  "combinedCoverageAfterBuildHookSupplement": {
+    "candidateNodeFiles": 28968,
+    "uniqueCandidateFilesWithOfficialArchivePins": 18000,
+    "candidateFilesOutsideTargetedCoverage": 10968,
+    "fullNpmRuntimeClosureVerified": false,
+    "totalPublicDownloadBytesThisSubtask": 11655292,
+    "includesPreviouslyDisclosedRedundantCliDownload": true
+  }
+}

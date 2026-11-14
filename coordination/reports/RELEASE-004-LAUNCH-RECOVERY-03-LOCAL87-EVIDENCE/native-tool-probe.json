@@ -1,0 +1,65 @@
+{
+  "status": "NATIVE_TOOL_VERSION_EXECUTION_PASS",
+  "tools": [
+    {
+      "tool": "jdk21",
+      "exitCode": 0,
+      "executableSha256": "5e0fab9f07952ceb6e71eb9fd33e1ed69959904ca00cf70869b7baf516a98016",
+      "outputSha256": "53c2870a74e9837e002cdbba23e0de460dd6d8ba78aa567ae5d1857cd6ad5ff2",
+      "versionSummary": "openjdk version \"21.0.11\" 2026-04-21 LTS"
+    },
+    {
+      "tool": "jdk17",
+      "exitCode": 0,
+      "executableSha256": "b3afe83e1ab067da4c56f1a7b2ba4c14ec832d694333f35b2b45178e9ac596ef",
+      "outputSha256": "8d9686cc66e85016cbb8527b89907465bedfb44187f8a89f50379a82f92e953b",
+      "versionSummary": "openjdk version \"17.0.19\" 2026-04-21"
+    },
+    {
+      "tool": "node",
+      "exitCode": 0,
+      "executableSha256": "3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5",
+      "outputSha256": "0696fc75ebdd632c8c328370653d4dddc37504bf96b32317a50d7189cc1a775f",
+      "versionSummary": "v24.15.0"
+    },
+    {
+      "tool": "cmake",
+      "exitCode": 0,
+      "executableSha256": "41d609bae2a65a9a8e2060bb222d6e031d33c0546054d354137eb490933cb8ac",
+      "outputSha256": "49bf8d147ddeed5040c89759270f9e9e97a159f262951f40fdd87891ed52ca80",
+      "versionSummary": "cmake version 3.22.1-g37088a8-dirty"
+    },
+    {
+      "tool": "ninja",
+      "exitCode": 0,
+      "executableSha256": "d5d6705439aac3162ff6cfb1509246cdbbecaf9d10d7c846713af2c07d8d7ee8",
+      "outputSha256": "9bcfd4b3386e68831ecc63645a6036ab76d58e442b17454674516ee6c4c84bf2",
+      "versionSummary": "1.10.2"
+    },
+    {
+      "tool": "clang",
+      "exitCode": 0,
+      "executableSha256": "047dfde05acc6fcce5af669e25cd8d40b4f509b8842d151d6d8a43a1c6a35fd6",
+      "outputSha256": "3949f380816d9f6f4c6d41dc2aa04eca3063ed68d29283fa5728e0908017c15d",
+      "versionSummary": "VERSION_OUTPUT_RETAINED_LOCALLY"
+    },
+    {
+      "tool": "aapt2",
+      "exitCode": 0,
+      "executableSha256": "babf3122e515ddb954c5ac4669e085ce990536c035e3072de30127bddd6e3608",
+      "outputSha256": "faddea5c079b4d28d4c1d25473d6f7d0ceb98e889f3788a79e20cc513b930107",
+      "versionSummary": "Android Asset Packaging Tool (aapt) 2.20-13193326"
+    },
+    {
+      "tool": "hermes",
+      "exitCode": 0,
+      "executableSha256": "998c85044f67c6bb68038c318dfdcd97285bc3bcaec53e29dda05fc257c1661b",
+      "outputSha256": "6261c19f3df72c8d739c8a73636f2027108613e48ae6e654e9aac5df66339c25",
+      "versionSummary": "VERSION_OUTPUT_RETAINED_LOCALLY"
+    }
+  ],
+  "GradleCalls": 0,
+  "privateInputsUsed": 0,
+  "nativeCompileTest": false,
+  "observedUtc": "2026-11-14T10:50:41.577291+00:00"
+}

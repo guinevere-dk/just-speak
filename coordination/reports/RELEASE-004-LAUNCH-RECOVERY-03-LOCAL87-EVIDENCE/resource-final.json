@@ -1,0 +1,23 @@
+{
+  "observedUtc": "2026-11-14T11:26:35.7961376Z",
+  "networkBaselineUtc": "2026-11-14T19:22:12.9261975+09:00",
+  "physicalAdapterCounterCount": 2,
+  "observedHostReceivedBytes": 595356514,
+  "networkLimitBytes": 8589934592,
+  "freeBytes": 51040583680,
+  "minimumFreeBytes": 8724152320,
+  "conservativeActivityChargeStartUtc": "2026-11-14T10:10:00.0000000Z",
+  "conservativeActivityChargeMinutes": 76.597,
+  "activityLimitMinutes": 120,
+  "activityChargeMeaning": "Conservative accounting origin before the initial approximately10:16UTC inspection, not a claim of an observed task-start timestamp.",
+  "preNetworkBaselineTraffic": "Initial fetch/read-only inspection before measured baseline; exact physical received bytes not recorded.",
+  "networkScope": "Whole-host received bytes since recorded physical-adapter baseline; no per-process attribution or hard egress quota.",
+  "signedBuildAttempts": 1,
+  "signedBuildAttemptLimit": 1,
+  "additionalGradleCallsAfterFailure": 0,
+  "newCloudCost": 0,
+  "storageSnapshot": "input-after.json",
+  "existingDataDeleted": 0,
+  "originalCacheWritesByTask": 0,
+  "failedSpacePreserved": true
+}

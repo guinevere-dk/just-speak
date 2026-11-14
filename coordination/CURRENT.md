@@ -6,7 +6,20 @@
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [RECOVERY-03 새 목표](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) · [02 검토/전환](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-CHATGPT-REVIEW.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / 성공 빌드 대조 REVIEW — BLOCKED_FREE_SPACE
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / Alpha87 로컬 방식 REVIEW — AAB 미생성
+
+| 항목 | 현재 |
+|---|---|
+| 상태/승인 | **REVIEW / PARTIAL / AAB BLOCKED**. 사용자 기존 입력으로 로컬 서명 AAB1회 승인. [승인](reports/RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-AUTHORIZATION.json) · [상세 결과](reports/RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-RESULT.md). ChatGPT 검토 대기 |
+| 실제 실행 | 로컬 Windows, 동결 앱88, Alpha87과 같은 internalPlayRelease·5개 기능 flag. **Gradle1회 / 서명 빌드 시도1/1 소진**, 로그1m38s·감독115.951초·exit1·AAB0·자손0. 신규 CI0 |
+| 직접 원인 | 새 캐시에서 정책 미등록 Central transform-api JAR을 보존 격리하고 그 저장소별 메타데이터 참조를 남긴 **이번 준비 변경**. Google 변형은 남아 있어도 offline 참조 대체 불가. 앱88 기능/native 실패로 오인하지 않음 |
+| 완료된 준비 | 공식 추가830artifact 검증·실제 정책1,651pin, Node 빌드 hook298위치/8,058파일 일치, Firebase6개 사용값 Alpha87과 일치. native 도구8개 exit0. 원본 전체 npm archive 완결/실제 Release 그래프/앱 native 성공은 미입증 |
+| 구현/시험 | 실제 실행 `1e3493bfda74575699f707eaf69a5f29c47f2a20`, 기반 `7cc7a80`·예약 변수 수정 `558e737`. 전체258 PASS·최종 집중2 PASS·후속 후보 순수3 PASS. 최초 HOME 변수 오류는 자식/Gradle/키 접근 전, 승인 미소진 상태에서 수정 |
+| 최소 후속 | [두 공식 변형 근거와 미적용 후보](reports/RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-EVIDENCE/transform-api-cause.md): 보존 Central 파일을 정확한 참조 위치로 복원하고 검증된 hash1개만 추가한 후보를 검토한 후 **새 명시 승인1회**로 동일 로컬 빌드. 정책/복원 적용0·재호출0 |
+| 보존/자원 | P12·DPAPI·Firebase 원본3개 불변. 동결 app/runner/server ref 및 소스389/Node28,968파일 전후 일치. root 저장 표본 최고2.40GB·종료 여유51.04GB·실행 종료 호스트RX누적574,940,157bytes. 기존자료삭제0·클라우드비용0 |
+| 출시/권한 | **AAB_READY=false / PRODUCTION_NO_GO**. L1~L5 BLOCKED/L6 UNKNOWN·해제0/6. signed AAB 시도1/1, 기존02a3 0/1 HOLD, TASK026/028·Track B HOLD. Play/설치/운영 작업0, 다음 TASK 자동 시작0 |
+
+## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-03 / 성공 빌드 대조 REVIEW — BLOCKED_FREE_SPACE
 
 | 항목 | 현재 |
 |---|---|

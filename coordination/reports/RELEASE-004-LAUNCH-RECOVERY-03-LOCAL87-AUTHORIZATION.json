@@ -1,0 +1,33 @@
+{
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "recordedUtc": "2026-11-14T10:47:42.066370+00:00",
+  "collaborationBaselineSha": "f8200aa35595c3d9d7ea88dc5dc7d13b646697c1",
+  "userDirection": "새 일회용 서버가 꼭 필요해? 그냥 87버전 햇던거와 동일한 환경에서 빌드하면 되잖아. 87버전과 똑같게 빌드하자",
+  "explicitUserApproval": "기존 입력으로 서명 AAB 1회 진행",
+  "scope": {
+    "localWindowsBuild": true,
+    "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "successful87Sha": "5a22872d21263f33bdcb90e1b5164101fa03e68b",
+    "variant": "internalPlayRelease",
+    "existingFirebaseClientConfigUse": true,
+    "existingP12AndCorrespondingDpapiUse": true,
+    "signedBuildMaximumAttempts": 1,
+    "repeatPrivateKeyChallenge": false,
+    "newCi": false,
+    "playUpload": false,
+    "deviceInstall": false,
+    "productionChanges": false,
+    "originalCacheChanges": false,
+    "existingDataDeletion": false
+  },
+  "existingApprovalBefore": {
+    "signedAab": "0/1",
+    "recovery02A3": "0/1 HOLD"
+  },
+  "held": [
+    "TASK-026",
+    "TASK-028",
+    "Track B"
+  ],
+  "authorizationTiming": "Explicit user approval after public preparation began and before any signing inputs or Gradle execution. Public-source dependency verification remains required."
+}

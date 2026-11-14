@@ -1,0 +1,13 @@
+{
+  "implementationSha": "1e3493bfda74575699f707eaf69a5f29c47f2a20",
+  "launcherSha256": "3dacf7e754714a9785fd765c646a5b22edd92a2076b2ae96293163c77df48222",
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "strictPolicySha256": "31e43f092629148284b4dbf48ee2e13953bc8b9f9489eedbd744f4654d2a64bd",
+  "preparationReceivedBytes": 572053048,
+  "observedUtc": "2026-11-14T11:12:19.1266808Z",
+  "signedAttemptMaximum": 1,
+  "previousPrelaunchFailure": "RESERVED_HOME_VARIABLE_BEFORE_CHILD_OR_PRIVATE_INPUT",
+  "previousSignedAttempts": 0,
+  "playUploadAllowed": false,
+  "deviceInstallAllowed": false
+}

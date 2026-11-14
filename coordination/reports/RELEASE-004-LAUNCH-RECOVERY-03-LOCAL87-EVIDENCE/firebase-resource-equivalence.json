@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "observedAtUtc": "2026-11-14T10:50:33Z",
+  "status": "CONSUMED_FIREBASE_RESOURCE_VALUES_EQUIVALENT",
+  "provenance": {
+    "frozenApp88Sha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+    "frozenFirebaseHelperGitBlobSha1": "215b7d62471cb093de38fe49e57fbc153ba4b4bb",
+    "alpha87SourceSha": "5a22872d21263f33bdcb90e1b5164101fa03e68b",
+    "alpha87AabSha256": "dc252905989b66a9786ed4562168fe8feda5c69b6549203d7e492d8903643a63",
+    "alpha87AabSha256Source": "Existing independently rechecked Alpha87 artifact identity; this comparison did not repeat the whole-AAB hash operation.",
+    "alpha87ReleaseRecord": "docs/releases/1.1.8-87.json",
+    "alpha87InputPlan": "artifacts/notes-header-release-20261026/release-plan.json",
+    "historicalInputMetadata": "artifacts/question-bank-deploy-20261025/build-client-input.json",
+    "historicalInputRawSha256": "77ad85a5539c1c35207d3b87c3a78270de357385f79c646c461b5eeed9b9fc83"
+  },
+  "inputChecks": {
+    "approvedExistingOriginalPresent": true,
+    "approvedExistingOriginalBytes": 1292,
+    "originalLeafReparsePoint": false,
+    "originalRawJsonShaMatchesHistoricalInput": false,
+    "historicalAlpha87TemporaryInputPresent": false,
+    "historicalV28TemporaryInputPresent": false,
+    "historicalMetadataReportsExistingWebClientRecovered": true,
+    "historicalMetadataReportsMatchesV71CompiledStrings": true,
+    "canonicalGeneratedResourceFilePresent": true,
+    "preservedAabIdentityVersion87AndSourceShaMatch": true
+  },
+  "resourceComparisons": {
+    "google_app_id": {"canonicalGeneratedValueMatches": true, "alpha87ProtobufEntryCount": 1, "alpha87CompiledValueMatches": true},
+    "google_api_key": {"canonicalGeneratedValueMatches": true, "alpha87ProtobufEntryCount": 1, "alpha87CompiledValueMatches": true},
+    "project_id": {"canonicalGeneratedValueMatches": true, "alpha87ProtobufEntryCount": 1, "alpha87CompiledValueMatches": true},
+    "gcm_defaultSenderId": {"canonicalGeneratedValueMatches": true, "alpha87ProtobufEntryCount": 1, "alpha87CompiledValueMatches": true},
+    "verory_auth_project_id": {"canonicalGeneratedValueMatches": true, "alpha87ProtobufEntryCount": 1, "alpha87CompiledValueMatches": true},
+    "default_web_client_id": {"canonicalGeneratedValueMatches": true, "alpha87ProtobufEntryCount": 1, "alpha87CompiledValueMatches": true}
+  },
+  "method": {
+    "implementation": "Read-only Python standard library: JSON and XML parsing, ZIP member read, bounded-depth protobuf wire parsing of the existing Alpha87 base/resources.pb.",
+    "comparison": "For each of the six Firebase strings consumed by the frozen helper, compare the approved original's value in memory with the preserved generated XML and the uniquely named protobuf resource entry. No resource values are printed or persisted.",
+    "rawInputComparison": "Compare the approved original's in-memory SHA-256 with the historical raw-input SHA; only the unequal result is retained.",
+    "javaInvocations": 0,
+    "gradleInvocations": 0,
+    "signingInvocations": 0,
+    "networkRequests": 0,
+    "privateKeyOrPasswordReads": 0,
+    "inputFilesModified": false,
+    "privateResourceValuesPrintedOrPersisted": false,
+    "privateAbsolutePathsPersisted": false
+  },
+  "limits": [
+    "This proves equivalence of the six compiled Firebase resource values used by this app, not byte identity of the complete historical JSON.",
+    "The missing historical temporary JSON prevents comparison of unused JSON fields or OAuth entries. The raw-SHA difference is not attributed solely to formatting.",
+    "No Firebase authentication, provider configuration, network call, signing operation or AAB build was performed by this comparison."
+  ]
+}

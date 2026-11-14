@@ -1,0 +1,133 @@
+{
+  "status": "PUBLIC_METADATA_READ_ONLY",
+  "artifacts": [
+    {
+      "role": "quarantinedAlternate",
+      "relativePath": "control/quarantine/e8b4151ae1679f1abe7a14ee371ac9b3c651ae7b63290d1f586bdd0f78face9a-transform-api-2.0.0-deprecated-use-gradle-api.jar",
+      "bytes": 261,
+      "sha1": "085bee1acea9e27152b920746c68133b30b11431",
+      "sha256": "e8b4151ae1679f1abe7a14ee371ac9b3c651ae7b63290d1f586bdd0f78face9a"
+    },
+    {
+      "role": "selectedOfficialVariant",
+      "relativePath": "home/.gradle/caches/modules-2/files-2.1/com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/47f6c56527c42425742fa9b56ffd3fd80763fe03/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+      "bytes": 261,
+      "sha1": "47f6c56527c42425742fa9b56ffd3fd80763fe03",
+      "sha256": "4de4a3d05e1c534c2db9e4588bf34082bb2bd232d8abb9727c430290ce225740"
+    }
+  ],
+  "metadataFiles": [
+    {
+      "metadataFile": "home/.gradle/caches/modules-2/metadata-2.107/module-artifact.bin",
+      "bytes": 144125,
+      "sha256": "16632b5529a722c5e6d1aafd0671b6dd6df8d11c627f437ec321c8dcb713bf2c",
+      "hits": [
+        {
+          "artifact": "quarantinedAlternate",
+          "needleKind": "gradleUnpaddedSha1",
+          "offset": 75514,
+          "nearbyPublicMarkers": [
+            "files-2.1/com.android.tools/dvlib/30.3.1/2053a677dd70d49240d711929ba11f5955ecba7e/dvlib-30.3.1.jar",
+            "files-2.1/com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/85bee1acea9e27152b920746c68133b30b11431/transform-api-2.0.0-deprecated-use-gradle-api.jar"
+          ]
+        },
+        {
+          "artifact": "selectedOfficialVariant",
+          "needleKind": "textSha1",
+          "offset": 57138,
+          "nearbyPublicMarkers": [
+            "files-2.1/com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/47f6c56527c42425742fa9b56ffd3fd80763fe03/transform-api-2.0.0-deprecated-use-gradle-api.jar"
+          ]
+        },
+        {
+          "artifact": "selectedOfficialVariant",
+          "needleKind": "gradleUnpaddedSha1",
+          "offset": 57138,
+          "nearbyPublicMarkers": [
+            "files-2.1/com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/47f6c56527c42425742fa9b56ffd3fd80763fe03/transform-api-2.0.0-deprecated-use-gradle-api.jar"
+          ]
+        }
+      ]
+    },
+    {
+      "metadataFile": "home/.gradle/caches/modules-2/metadata-2.107/module-metadata.bin",
+      "bytes": 82676,
+      "sha256": "07c52a2634f63c53e019d8e0a16e2a66aa544b785b2194d727e9cd170def6864",
+      "hits": []
+    },
+    {
+      "metadataFile": "home/.gradle/caches/modules-2/metadata-2.107/resource-at-url.bin",
+      "bytes": 565619,
+      "sha256": "69f01b221a9b56a6598f0df43b97917becf99d0141abbfe847266485f42091d6",
+      "hits": [
+        {
+          "artifact": "quarantinedAlternate",
+          "needleKind": "textSha1",
+          "offset": 312269,
+          "nearbyPublicMarkers": [
+            "/com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/85bee1acea9e27152b920746c68133b30b11431/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+            "https://repo.maven.apache.org/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+            "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.1/asm-commons-9.1.jar"
+          ]
+        },
+        {
+          "artifact": "quarantinedAlternate",
+          "needleKind": "gradleUnpaddedSha1",
+          "offset": 311940,
+          "nearbyPublicMarkers": [
+            "files-2.1/com.android.tools/dvlib/30.3.1/2053a677dd70d49240d711929ba11f5955ecba7e/dvlib-30.3.1.jar",
+            "https://dl.google.com/dl/android/maven2/com/android/tools/dvlib/30.3.1/dvlib-30.3.1.jar",
+            "files-2.1/com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/85bee1acea9e27152b920746c68133b30b11431/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+            "https://repo.maven.apache.org/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar"
+          ]
+        },
+        {
+          "artifact": "quarantinedAlternate",
+          "needleKind": "gradleUnpaddedSha1",
+          "offset": 312270,
+          "nearbyPublicMarkers": [
+            "com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/85bee1acea9e27152b920746c68133b30b11431/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+            "https://repo.maven.apache.org/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+            "https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.1/asm-commons-9.1.jar"
+          ]
+        },
+        {
+          "artifact": "selectedOfficialVariant",
+          "needleKind": "textSha1",
+          "offset": 232565,
+          "nearbyPublicMarkers": [
+            "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.jar",
+            "files-2.1/com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/47f6c56527c42425742fa9b56ffd3fd80763fe03/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+            "https://dl.google.com/dl/android/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar"
+          ]
+        },
+        {
+          "artifact": "selectedOfficialVariant",
+          "needleKind": "gradleUnpaddedSha1",
+          "offset": 232565,
+          "nearbyPublicMarkers": [
+            "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.jar",
+            "files-2.1/com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/47f6c56527c42425742fa9b56ffd3fd80763fe03/transform-api-2.0.0-deprecated-use-gradle-api.jar",
+            "https://dl.google.com/dl/android/maven2/com/android/tools/build/transform-api/2.0.0-deprecated-use-gradle-api/transform-api-2.0.0-deprecated-use-gradle-api.jar"
+          ]
+        }
+      ]
+    },
+    {
+      "metadataFile": "home/.gradle/caches/modules-2/metadata-2.107/descriptors/com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/26c913274550a0b2221f47a0fe2d2358/descriptor.bin",
+      "bytes": 311,
+      "sha256": "b783749e926b587bc22bf67be4aee23c34146f966491112848f7eeb53a503bab",
+      "hits": []
+    },
+    {
+      "metadataFile": "home/.gradle/caches/modules-2/metadata-2.107/descriptors/com.android.tools.build/transform-api/2.0.0-deprecated-use-gradle-api/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+      "bytes": 311,
+      "sha256": "b45b3e4b663586ddb8868f74a9f14833aab3e7f2ec09125e5e2490a7ac28e24d",
+      "hits": []
+    }
+  ],
+  "metadataBytesRead": 793042,
+  "GradleCalls": 0,
+  "existingFileChanges": 0,
+  "privateInputsRead": 0
+}

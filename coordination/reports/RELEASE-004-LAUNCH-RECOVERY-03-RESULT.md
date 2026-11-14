@@ -1,8 +1,10 @@
 # RELEASE-004-LAUNCH-RECOVERY-03 — REVIEW
 
-> 최신 성공 빌드 대조 결과: [BUILD-COMPARE REVIEW](RELEASE-004-LAUNCH-RECOVERY-03-BUILD-COMPARE-RESULT.md). run6은 Android 설정·native 도구5개 실행 검사를 통과했으나 VM 여유 공간 보호선에서 중단됐다. Gradle1회·217.498초, AAB0. 이전 결과는 아래에 그대로 보존한다.
+> 최신 로컬 실행: [LOCAL87 REVIEW](RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-RESULT.md). 사용자 승인된 기존 입력으로 internalPlayRelease 서명 빌드1회를 실행했으나 새 캐시의 transform-api 참조 오류로 종료했다. 이번 준비 변경의 직접 원인과 미적용 최소 보정안을 공개 증거로 확인했다. 시도1/1 소진·AAB0·재실행0·키/원본 불변. 기존 모든 이력은 아래 보존한다.
 
-> 최신 재시도 결과: [BUILD-RETRY REVIEW](RELEASE-004-LAUNCH-RECOVERY-03-BUILD-RETRY-RESULT.md). run5에서 이전 권한 문제를 넘었으나 Gradle1회 exit1·AAB0. 실제 원인 요약 누락을 수정했고 출시 HOLD를 유지한다. 아래는 이전 세션의 보존 기록이다.
+> 이전 성공 빌드 대조 결과: [BUILD-COMPARE REVIEW](RELEASE-004-LAUNCH-RECOVERY-03-BUILD-COMPARE-RESULT.md). run6은 Android 설정·native 도구5개 실행 검사를 통과했으나 VM 여유 공간 보호선에서 중단됐다. Gradle1회·217.498초, AAB0. 이전 결과는 아래에 그대로 보존한다.
+
+> 이전 재시도 결과: [BUILD-RETRY REVIEW](RELEASE-004-LAUNCH-RECOVERY-03-BUILD-RETRY-RESULT.md). run5에서 이전 권한 문제를 넘었으나 Gradle1회 exit1·AAB0. 실제 원인 요약 누락을 수정했고 출시 HOLD를 유지한다. 아래는 이전 세션의 보존 기록이다.
 
 **결과: BLOCKED / 실제 비서명 Release AAB 미확보.** 공개 입력만 받는 새 Linux VM에서 OS·프로세스·네트워크 경계와 npm 설치를 검증하고 Gradle까지 실행했다. 그러나 Foojay 1.0.0 플러그인 marker 해석에서 실패했다. 원인 세부 정보가 충분하지 않아 네트워크·인증서·repository 또는 plugin 문제 중 하나로 단정하지 않는다.
 
