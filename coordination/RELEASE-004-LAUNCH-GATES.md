@@ -1,15 +1,15 @@
 # RELEASE-004 — 출시 관문 단일 상태표
 
-- **상태: REVIEW / A3_PREFLIGHT_BLOCKED.** 공식9파일·기존812pin 보존→821pin 후보·460시험은 완료. 추가 전이 인벤토리 미완결로 a3 미실행, 마지막1회 보존. 최초 공개 출시일 **2026-11-11 — MISSED**.
+- **상태: RECOVERY-03 READY / REAL_AAB_GOAL_FIRST.** 02의 공식9파일·821pin 후보·460시험은 PARTIAL 검토 수용, a3미소진HOLD. 240분(+90분) 정적연장 제안은 승인하지 않고, 실제 **비서명 Release AAB 확보**의 안전한 최단 경로로 전환했다. 최초 공개 출시일 **2026-11-11 — MISSED**.
 - 전체 **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**.
 - 대상은 한국 출시명 마이 오픽(My OPIc), 무료 월 3회와 월 구독 `monthly-33` 12,900원·총 33회다. 상품 판매 상태는 L3에 기록한다.
-- 최신 지시 기준 `28279263e32d17ce7203ca1343cce781757fadac`, 구현 `e2651edfd4a0d8455e4403e0e25fd67a62e5a83e`. [a3 사전검사 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-PREFLIGHT-RESULT.md) · [CURRENT](CURRENT.md). 최종 제출 SHA는 Git 이력/응답과 대조.
+- 최신 개발 증거: 02 구현 `e2651edfd4a0d8455e4403e0e25fd67a62e5a83e` / 검토 기준 `a664f35f35e7aa4be4f414c2a9015b9b7d86d817`. [RECOVERY-03 READY 지시](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) · [ChatGPT A3 검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-CHATGPT-REVIEW.md) · [CURRENT](CURRENT.md).
 
 ## 필수 출시 관문
 
 | ID | 이전 → 현재 | 최신 관련 증거일·SHA와 확인 계층 | 실사용 차단 | 해제 조건·재검증·승인 주체 |
 | --- | --- | --- | --- | --- |
-| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/14 [a3 사전검사](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-PREFLIGHT-RESULT.md), 구현e2651ed: 공식9파일/미실행821pin 후보,460시험PASS, a3호출0 | bootstrap 미등록66좌표 후보 및 상속/속성48선언 미완결. 실제graph·전체closure·정식서명AAB없음 | 같은 TASK에서 공식metadata parent/property/BOM 문맥 완결·필요 artifact 개별검증. 현재 a3 조건 미달 HOLD; 남은1회/strict/기존누적예산/AAB0/1 보존. 시간 증액은 미승인 제안, 실제 후속서명/Play 별도 |
+| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/14 [a3 사전검사](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-PREFLIGHT-RESULT.md), 구현e2651ed: 공식9파일/미실행821pin 후보,460시험PASS, a3호출0 | bootstrap 미등록66좌표 후보 및 상속/속성48선언 미완결. 실제graph·전체closure·정식서명AAB없음 | **RECOVERY-03**: 비밀 없는 안전한 빌드 경로를 자율 선택해 실제 Release AAB 생성·무결성/identity 검증. 정적 66좌표/48선언 '전수완결' 강제 대신 실제 Gradle 선택 결과 활용. 02 a3한회/150분은 HOLD, 새TASK 2회/120분·0원 별도 제한. 기존 signedAAB0/1·실제서명/Play는 별도승인 |
 | L2 핵심 앱 E2E | BLOCKED → **BLOCKED** | 11/11 `7db57e17317f0076b4de8ee8c60cfddd0294d9cb`, 11/12 기준 커밋에 ChatGPT 검토. 기기 신원·Debug APK 서명/내용만 확인, 설치·녹음0. 소스에서 QA06 vault 비활성·expo-audio 확인. [CAP20 결과](reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md) · [검토](reports/RELEASE-004-PUBLIC-CAPACITY-20-CHATGPT-REVIEW.md) | Google 로그인→vault→질문→M4A 저장·재실행→ASR→생성·분석/오류 복구의 동일 후보 실증 부재. 분석은 후보 계정 경로에서도 거부 | L1의 signed Internal Play 설치본 하나를 선택. 사용자 승인된 테스터·데이터·기기에서 새 녹음·재생·저장, 제한 AI·복구를 실측. AI 검증은 L4/L5의 통제 확인과 별도 승인 이후 진행 |
 | L3 무료·구독·권리 | BLOCKED → **BLOCKED** | 11/12 기준 소스에 무료3/월 총33·12,900원. 11/08 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`에 과거 미활성/기존 횟수권 정책 충돌, 11/04 서버 `8d31ca303c7ab3cc40b910c667c013d537d5f9bf`는 합성 회귀. [상품 계약](../src/commerce/billing/INTEGRATION.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [서버 검증](reports/RELEASE-003-RESULT.md) | 현재 Play 활성 상태 UNKNOWN. 구매 확인·예약/차감·복원·환불 및 RTDN 미실측. 유료 권리와 기존 회수·삭제 기록 보존 필요 | 소유자가 실제 상품/트랙·라이선스 테스터 및 기존 원장 보존 절차 확인. 사용자 승인 후 검증용 구매/복원/갱신·취소·환불/중복 이벤트에서 지급·차감·ACK·RTDN 대사 확인 |
 | L4 AI 비용·한도·중단 | BLOCKED → **BLOCKED** | 11/11 CAP17 `3a4c0dd55d0b093682b424aafc5de1b85d2756b8` test-only, CAP18 `d1e5f0b10538737222c67316a2d73f8abfbd761f` 실험 사전검토. 11/08 운영 확인 당시 공유 조직 강제 월 $15, just-speak 프로젝트 한도 없음. [CAP17](reports/RELEASE-004-PUBLIC-CAPACITY-17-RESULT.md) · [CAP18](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) | 모든 live 진입점 비용 예약·기동 HOLD·긴급 OFF·복구·경보 미실증. 현재 프로젝트 cap·키 귀속·공급자 usage/실청구 UNKNOWN | 소유자가 전용 시험 프로젝트/키 귀속·강제 한도와 수신 책임자 확인. 사용자 별도 승인 후 비개인 SHA 고정 2파일로 ASR 최대 2회·재시도0, usage/집계/청구 대조. Terra 계수·생성, 운영 적용과 장애 시험은 별도 범위 |
@@ -31,6 +31,13 @@
 - 사용자 **`조건부 통합 승인`**: Kotlin serialization-compiler-plugin-embeddable2.1.20 JAR/POM과 gson-parent2.8.9 POM **3개를 cache 관측값만으로 신뢰하지 않고 공식 배포 원문·해시/출처 검증**, 공개 bootstrap/포함 plugin의 추가 missing 가능성을 **a3 전에 정적 전이 조사**, 각 정확한 파일/GAV별 독립 확인 가능한 pin만 최소 증분. 기존812pin의 교체/삭제·Gradle `--write-verification-metadata` 결과 자동신뢰·전면 verification 완화 금지. 사전조사 미완료면 실행하지 않는다.
 - 예산: 기존 전체작업시간**110분48.296초**(2026-11-14 13:11:42 KST 최종관측)를 승계한 누적한도 **150분(+30)**, a3 **단1회/Gradle 자체≤20분**. 추가 batch 2/3 소진·PhaseA1/1, a4/새 재시도 미승인. 기존 hostRX8GiB, 새root10GiB, 비용0원, C:여유 시작12GiB/실행중8GiB+128MiB 보호선 불변. 예산/공식 무결성/안전 경계 미충족 시 즉시 STOP.
 - **파일삭제·캐시교체·키/P12/DPAPI·사용자자료·운영DB/Firebase/Render·유료AI·Play·실결제·실기기/서명AAB 미승인.** 공유OS의 하드 격리/강제 egress 미증명, publisher PGP 미검증 위험은 남는다. a3 이후 새 missing 발생해도 자동 해시 등록/재호출 금지. L1~L5 BLOCKED, L6 UNKNOWN, AAB_READY=false, PRODUCTION_NO_GO 유지.
+
+## 2026-11-14 ChatGPT RECOVERY-02 검토 및 RECOVERY-03 방향 전환 — 현재 유효
+
+- [RECOVERY-02 A3 REVIEW](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-PREFLIGHT-RESULT.md)는 공개9파일·821pin후보·460테스트를 인정하되 실제 그래프0/AAB0, 정적 후보66좌표/상속48선언의 **실제 Gradle 선택 requiredness 미증명**. [ChatGPT 검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-CHATGPT-REVIEW.md): **PARTIAL_ACCEPTED / NO_GO**, 누적240분(+90분) 제안 미승인. 02 graph a3 0/1, 종전 150분 회계·원본 증거는 고정/HOLD.
+- 사용자 선택: **격리 경로 전환** 뒤, **앱88의 실제 Release AAB가 목적이고 환경 선택은 Codex 자율**인 결과 중심 지시로 재확인. [RECOVERY-03 READY](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) / GPT-6 Astra Ultra. 안전한 실제 Gradle 선택 결과·필요 공식 무결성을 사용해 비서명 Release AAB 후보를 우선 확보한다. 무제한 소스 실행·캐시 자동신뢰·기존 pin 완화/삭제는 금지.
+- **독립된 새 작업 경계:** 공개·무비밀·검증된 격리/신뢰 경로에서 Gradle 총2회·각20분 이하, 활동120분/hostRX8GiB/root10GiB/비용0원, 시작 볼륨 여유12GiB·실행중8GiB+128MiB. 이전 a3 호출/시간은 새 작업으로 전용하지 않는다. 사용자 원본·키/P12/DPAPI·녹음·운영 DB·기존 cache 보존, signed AAB0/1 자동사용 및 Play·운영·실기기·실과금·유료AI·삭제 미승인. 서명/배포는 별도 사용자 승인.
+- **AAB_READY=false / PRODUCTION_NO_GO**, L1~L5 BLOCKED, L6 UNKNOWN, 해제0/6. 정상 비서명 AAB만 획득하면 `UNSIGNED_AAB_CANDIDATE`이지 Play-ready/GO가 아니다.
 
 ## 2026-11-12 이전 ChatGPT 검토·Phase A READY 승인 기록 (새 실행 증거0)
 
