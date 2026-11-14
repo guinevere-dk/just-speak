@@ -1,0 +1,10 @@
+{
+  "observedUtc": "2026-11-14T09:23:04.6542896+00:00",
+  "physicalReceivedBytes": 9624725716,
+  "earlierBaselineUtc": "2026-11-14T08:11:12.767674Z",
+  "earlierBaselineReceivedBytes": 9457200508,
+  "localReceivedSinceConservativeBaseline": 167525208,
+  "freeBytes": 57292029952,
+  "tailReserveAlreadyInDispatchBytes": 536870912,
+  "adapterCount": 2
+}

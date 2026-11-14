@@ -1,0 +1,11 @@
+{
+  "observedUtc": "2026-11-14T09:29:07.7774840+00:00",
+  "elapsedSeconds": 1713.7792341,
+  "localPhysicalReceivedSinceEarlierBaseline": 181701518,
+  "chargedLocalAllowanceBytes": 665604065,
+  "localWithinChargedAllowance": true,
+  "cFreeBytes": 57289748480,
+  "newLocalSessionArtifactBytes": 296498,
+  "artifactMetadataScanScope": "Only exact new session folder",
+  "localStorageIsPointInTimeNotAbsolutePeak": true
+}

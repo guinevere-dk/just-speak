@@ -1,0 +1,56 @@
+{
+  "algorithm": "SHA-256",
+  "rawReceiptBytesPreserved": true,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 78,
+      "sha256": "d091f92092b90b850390a844af9a4a56b5a87f379cd6bda9e65b4f3daa45a37a"
+    },
+    {
+      "path": "dispatch-preflight.json",
+      "bytes": 594,
+      "sha256": "a091620404646ac8c323e57b27a299a2a93be2922aa063ff4d922ef9e5945cac"
+    },
+    {
+      "path": "execution-receipt.json",
+      "bytes": 15791,
+      "sha256": "625515b8bde420ef243e9e589c20edef82e3b88814c67204f38eb8023638137a"
+    },
+    {
+      "path": "github-run.json",
+      "bytes": 1917,
+      "sha256": "f9cbe5d8251563b149999c39bb6fb6e54f1e42d051bab96b0d4a7ad425597a08"
+    },
+    {
+      "path": "local-after-run.json",
+      "bytes": 361,
+      "sha256": "2b6400ee3afc60dbe54dc00eb5ec36791f73c7c67a467b142a511a8b53e3b8e0"
+    },
+    {
+      "path": "local-final-observation.json",
+      "bytes": 429,
+      "sha256": "fe42c6ec0a49d312c93c8a103082917690ee32b5f5559b42a1557029829c89df"
+    },
+    {
+      "path": "run-accounting.json",
+      "bytes": 1834,
+      "sha256": "39f503c627860549b32519ad60ed9623f7da85c6a466e1ed71a97f2a2e6f3289"
+    },
+    {
+      "path": "source-integrity.json",
+      "bytes": 3976,
+      "sha256": "3f1369321072668b0dd7de6f52f1115a4df2dfa203a3c6c3b7803afb56737c30"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 1165,
+      "sha256": "b28ecb765204518a33f49f8efceae5f14b35c89bca25193840cffcbc8dcaa83d"
+    },
+    {
+      "path": "workflow-render-receipt.json",
+      "bytes": 491,
+      "sha256": "694c20c3bbd85f6d49a6964e5b71351905b6f822d2b0e4367935483d92e4e23c"
+    }
+  ]
+}

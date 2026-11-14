@@ -1,0 +1,406 @@
+{
+  "AAB_READY": false,
+  "PRODUCTION_NO_GO": true,
+  "authorization": "RECOVERY-03-BUILD-SESSION-03-EXPLICIT-USER-RETRY",
+  "completedUtc": "2026-11-14T09:19:38.510385+00:00",
+  "downloads": [
+    {
+      "archiveStorage": "BOUNDED_MEMORY_ONLY_NO_ZIP_FILE_CREATED",
+      "bytes": 137037885,
+      "checksum": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+      "checksumAlgorithm": "sha256",
+      "evidence": "PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM",
+      "independentPublisherSignatureVerified": false,
+      "redirects": [
+        {
+          "assetQueryOmitted": false,
+          "from": "https://downloads.gradle.org/distributions/gradle-9.3.1-bin.zip",
+          "status": 307,
+          "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.3.1/gradle-9.3.1-bin.zip"
+        },
+        {
+          "assetQueryOmitted": true,
+          "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.3.1/gradle-9.3.1-bin.zip",
+          "status": 302,
+          "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/2325dbaf-a499-464d-a105-a1654b028ea5"
+        }
+      ],
+      "sha256": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+      "url": "https://downloads.gradle.org/distributions/gradle-9.3.1-bin.zip"
+    },
+    {
+      "archiveStorage": "BOUNDED_MEMORY_ONLY_NO_ZIP_FILE_CREATED",
+      "bytes": 65878410,
+      "checksum": "2c1a80dd4d9f7d0e6dd336ec603d9b5c55a6f576",
+      "checksumAlgorithm": "sha1",
+      "evidence": "PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM",
+      "independentPublisherSignatureVerified": false,
+      "redirects": [],
+      "sha256": "37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e",
+      "url": "https://dl.google.com/android/repository/platform-36_r02.zip"
+    },
+    {
+      "archiveStorage": "BOUNDED_MEMORY_ONLY_NO_ZIP_FILE_CREATED",
+      "bytes": 663976775,
+      "checksum": "6fc476b2e57d7c01ac0c95817746b927035b9749",
+      "checksumAlgorithm": "sha1",
+      "evidence": "PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM",
+      "independentPublisherSignatureVerified": false,
+      "redirects": [],
+      "sha256": "33e16af1a6bbabe12cad54b2117085c07eab7e4fa67cdd831805f0e94fd826c1",
+      "url": "https://dl.google.com/android/repository/android-ndk-r27b-linux.zip"
+    },
+    {
+      "archiveStorage": "BOUNDED_MEMORY_ONLY_NO_ZIP_FILE_CREATED",
+      "bytes": 63737259,
+      "checksum": "b0b6376977657e8ad9b969bacf4093601da2c6fb",
+      "checksumAlgorithm": "sha1",
+      "evidence": "PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM",
+      "independentPublisherSignatureVerified": false,
+      "redirects": [],
+      "sha256": "5d9ac77fb6ff43d9da518a337b4fcf8f9097113df531d99ccefe80ef7ce8250b",
+      "url": "https://dl.google.com/android/repository/build-tools_r36_linux.zip"
+    },
+    {
+      "archiveStorage": "BOUNDED_MEMORY_ONLY_NO_ZIP_FILE_CREATED",
+      "bytes": 22308647,
+      "checksum": "fd0a48b4a758310df8c7aa51f59840ed48fe7ed8",
+      "checksumAlgorithm": "sha1",
+      "evidence": "PINNED_OFFICIAL_DISTRIBUTION_CHECKSUM",
+      "independentPublisherSignatureVerified": false,
+      "redirects": [],
+      "sha256": "9196644852a978012caf7a4067ba1898debf6cc204c3341562771e31080d6869",
+      "url": "https://dl.google.com/android/repository/cmake-3.22.1-linux.zip"
+    }
+  ],
+  "executionSession": {
+    "authorizationRecord": {
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-RETRY-AUTHORIZATION.json",
+      "sha256": "79237cd131d042b6405979303175e107816be50246f72b1ac46a11c297f43abf"
+    },
+    "id": "RELEASE-004-LAUNCH-RECOVERY-03-BUILD-SESSION-03",
+    "newBudgetExplicitlyAuthorized": true,
+    "priorHistory": {
+      "commit": "588eae677061b5f9e2bf278818dde18bec30f8c3",
+      "path": "coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-EVIDENCE/run-accounting.json",
+      "previousEarlierSessionGradleStarts": 1,
+      "previousGradleStarts": 2,
+      "previousSessionGradleStarts": 1,
+      "previousStoragePeak": "UNPROVEN",
+      "sha256": "d6710c06a520363b762c52f65b71404c700e042c2940ed55a90e1a4d5422c018"
+    }
+  },
+  "failure": "OBSERVATION_BUILD_FAILED_NO_SAFE_RETRY",
+  "finalResources": {
+    "cumulativeStoredBytes": 4468921227,
+    "currentStorageHighWaterBytes": 4468921227,
+    "elapsedSeconds": 1143.972,
+    "freeBytes": 9893728256,
+    "measurementComplete": false,
+    "measurementMethod": "Sampled high water; not a proven absolute peak or kernel quota.",
+    "priorStoredBytes": 0,
+    "receivedBytes": 3927834228,
+    "sampleCount": 939,
+    "taskAndImagesBytes": 4468921227
+  },
+  "finalStop": {
+    "remainingContainerProcesses": 0,
+    "stopped": true
+  },
+  "frozenRunnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "gradleStarts": 1,
+  "image": {
+    "aptTrust": "Ubuntu repository signed metadata; installed versions recorded in isolated image, not independently pinned",
+    "base": "ubuntu:24.04@sha256:77eb101c607d6e3d4f5ad0c8a02c2136c689b98aba1f359e6502ba517e5c57ec",
+    "builtConfigId": "sha256:70d6bfbebd50d952db4b4c687b03316d1892c6ea104e15f231ef876eee598e03",
+    "dockerfileSha256": "acc06ee12e5331b0c4e4eec65a94f3b9a8755aeb1a1f6a1ae08c83dd48ddfe7e"
+  },
+  "implementationSha": "85aa1c9f91a217b30a1f7d208fa5c4f0ca8606ff",
+  "isolationLastProof": {
+    "containerId": "90b7e52378d2fcc70c226d336f1bbf3f0dfde533a8f749fea0ca18f78397a686",
+    "gradleProjectDirectories": {
+      "rows": [
+        {
+          "buildFileCount": 1,
+          "buildFilesFrozen": true,
+          "directorySafe": true,
+          "path": "/work/source/android"
+        },
+        {
+          "buildFileCount": 1,
+          "buildFilesFrozen": true,
+          "directorySafe": true,
+          "path": "/work/source/android/app"
+        },
+        {
+          "buildFileCount": 1,
+          "buildFilesFrozen": true,
+          "directorySafe": true,
+          "path": "/work/source/node_modules/@react-native/gradle-plugin/shared"
+        }
+      ],
+      "sourceMutations": 0,
+      "status": "PROJECT_DIRECTORIES_WRITABLE_INPUTS_FROZEN"
+    },
+    "initialResources": {
+      "cumulativeStoredBytes": 3442061381,
+      "currentStorageHighWaterBytes": 3442061381,
+      "elapsedSeconds": 867.641,
+      "freeBytes": 10965413888,
+      "newImageBytes": 174300051,
+      "observedUtc": "2026-11-14T09:15:01.640548+00:00",
+      "priorStoredBytes": 0,
+      "receivedBytes": 3263380340,
+      "storageMeasurementLimitation": "Current task files and finalized Docker images are sampled; transient BuildKit layers and between-sample peaks are not fully measured.",
+      "taskAndNewImagesBytesIncludingTmpfsReserve": 3441646556
+    },
+    "limits": "host monitored with reserve; not a zero-overshoot disk/network quota",
+    "negativeCanaries": "PASS",
+    "network": "IPv4 public DNS/HTTPS only; private/link-local/multicast and host INPUT denied; no IPv6",
+    "networkLimitation": "Public HTTPS destinations are not an official-repository allowlist; TLS/application integrity is separate.",
+    "proof": {
+      "capabilitiesDropped": true,
+      "credentialEnvironmentAbsent": true,
+      "identity": true,
+      "noNewPrivileges": true,
+      "nonRoot": true,
+      "privatePid": true,
+      "publicJavaTls": {
+        "checks": [
+          {
+            "caSha256": "d06fe4f3efa7921c6181352cfaf60e7f59cee227b3048a2c1219d28172131a19",
+            "certificateEntries": 120,
+            "httpStatus": 200,
+            "jdk": "jdk17",
+            "keyEntries": 0,
+            "markerBytes": 715,
+            "markerSha256": "f133249a18754ae6a1d2701d00d849b1afba7b0683ddb5fc1b18a70071cec2fa",
+            "status": "PUBLIC_JAVA_TLS_PASS"
+          },
+          {
+            "caSha256": "d06fe4f3efa7921c6181352cfaf60e7f59cee227b3048a2c1219d28172131a19",
+            "certificateEntries": 120,
+            "httpStatus": 200,
+            "jdk": "jdk21",
+            "keyEntries": 0,
+            "markerBytes": 715,
+            "markerSha256": "f133249a18754ae6a1d2701d00d849b1afba7b0683ddb5fc1b18a70071cec2fa",
+            "status": "PUBLIC_JAVA_TLS_PASS"
+          }
+        ],
+        "defaultCertificateAndHostnameValidation": true,
+        "gradleStarts": 0
+      },
+      "publicJdkTruststoreVisible": true,
+      "publicMountAllowlist": true,
+      "readOnlyRoot": true
+    },
+    "status": "ISOLATION_PREFLIGHT_PASSED"
+  },
+  "networkBoundary": "Public HTTPS/DNS; destination allowlist not enforced. Host/private network denied by isolated controller.",
+  "npmIntegrity": {
+    "integrity": "Every tarball has SHA512 SRI; npm ci enforces archive integrity; lifecycle scripts disabled.",
+    "lockSha256": "d9a7cb89994d393af1c22658a085881f1473d3aa5c35416b1813799d106fb9ce",
+    "requiredRegistry": "https://registry.npmjs.org",
+    "tarballEntries": 876
+  },
+  "npmStarts": 1,
+  "oldRecovery02A3Used": 0,
+  "priorGradleStarts": 0,
+  "priorStorageEvidence": {
+    "historyComplete": true,
+    "previousRuns": [],
+    "priorGradleStarts": 0,
+    "priorStoredBytes": 0
+  },
+  "priorStoredBytes": 0,
+  "publicCa": {
+    "bytes": 134280,
+    "certificateEntries": 120,
+    "originalChanged": false,
+    "privateKeyEntries": 0,
+    "privateKeyInspection": "Trusted host keytool checked certificate-only before copy; isolated Java rechecks before Gradle",
+    "sha256": "d06fe4f3efa7921c6181352cfaf60e7f59cee227b3048a2c1219d28172131a19",
+    "source": "FRESH_HOSTED_IMAGE_PUBLIC_CA_ONLY"
+  },
+  "signedAabApprovalUsed": 0,
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2",
+  "status": "BLOCKED",
+  "step": "gradle-observation",
+  "steps": [
+    {
+      "elapsedSeconds": 17.551,
+      "exitCode": 0,
+      "step": "image-build"
+    },
+    {
+      "AAB_READY": false,
+      "commandSha256": "ed46cfe61643d88f96cda4ffdada8459578121c98991433d4a085bf31872ee8c",
+      "completedUtc": "2026-11-14T09:14:53.814093+00:00",
+      "containerId": "346c1852389d091fe7f8da3146a911b60c607c9d266f8db765e602a311479d30",
+      "counts": {
+        "aab-certificates": 0,
+        "aab-manifest": 0,
+        "aab-validate": 0,
+        "gradle": 0,
+        "npm": 1
+      },
+      "elapsedSeconds": 23.808,
+      "errorSummary": {
+        "categories": [],
+        "lines": [],
+        "rawLogBytes": 2730,
+        "rawLogPublished": false,
+        "rawLogSha256": "20ca4d0679e0c44f2883a2bbd907ccf03daafb8f339644d5590fb1f27360eaa1",
+        "rootCauseConfirmed": false
+      },
+      "exitCode": 0,
+      "failure": null,
+      "finalResources": {
+        "cumulativeStoredBytes": 3442061381,
+        "currentStorageHighWaterBytes": 3442061381,
+        "elapsedSeconds": 859.417,
+        "freeBytes": 10966102016,
+        "newImageBytes": 174300051,
+        "observedUtc": "2026-11-14T09:14:53.416854+00:00",
+        "priorStoredBytes": 0,
+        "receivedBytes": 3263356950,
+        "storageMeasurementLimitation": "Current task files and finalized Docker images are sampled; transient BuildKit layers and between-sample peaks are not fully measured.",
+        "taskAndNewImagesBytesIncludingTmpfsReserve": 3441468817
+      },
+      "gradleAttempt": 0,
+      "gradleStartCount": 0,
+      "kind": "npm",
+      "localGradleStarts": 0,
+      "priorGradleStarts": 0,
+      "startedUtc": "2026-11-14T09:14:30.006219+00:00",
+      "stop": {
+        "containerId": "346c1852389d091fe7f8da3146a911b60c607c9d266f8db765e602a311479d30",
+        "remainingContainerProcesses": 0,
+        "stopped": true
+      },
+      "storageCounters": {
+        "cumulativeStoredBytes": 3442061381,
+        "currentStorageHighWaterBytes": 3442061381,
+        "priorStorageComplete": true,
+        "priorStoredBytes": 0
+      }
+    },
+    {
+      "AAB_READY": false,
+      "commandSha256": "bad57bf40eb5d2f5ab0b7a86e47ae04101b0c71117b0d10e2ec981795c421c87",
+      "completedUtc": "2026-11-14T09:19:34.083818+00:00",
+      "containerId": "90b7e52378d2fcc70c226d336f1bbf3f0dfde533a8f749fea0ca18f78397a686",
+      "counts": {
+        "aab-certificates": 0,
+        "aab-manifest": 0,
+        "aab-validate": 0,
+        "gradle": 1,
+        "npm": 1
+      },
+      "elapsedSeconds": 267.809,
+      "errorSummary": {
+        "categories": [],
+        "lines": [
+          "Here are the highlights of this release:",
+          " - Test reporting improvements",
+          " - Error and warning improvements",
+          " - Build authoring improvements",
+          "w: fil[PATH] 'var targetSdk: Int?' is deprecated. Will be removed from library DSL in v9.0. Use testOptions.targetSdk or/and lint.targetSdk instead.",
+          "",
+          "> Task :expo-module-gradle-plugin:compileJava NO-SOURCE",
+          "> Task :expo-module-gradle-plugin:classes",
+          "FAILURE: Build completed with 2 failures.",
+          "",
+          "1: Task failed with an exception.",
+          "-----------",
+          "* Where:",
+          "Build file '[PATH]' line: 1",
+          "",
+          "* What went wrong:"
+        ],
+        "rawLogBytes": 7383,
+        "rawLogPublished": false,
+        "rawLogSha256": "4a8ef9be6b68ea912cb236c8550408895f4bb2b80fa64465b5da57d024a80264",
+        "rootCauseConfirmed": false
+      },
+      "exitCode": 1,
+      "failure": null,
+      "finalResources": {
+        "cumulativeStoredBytes": 4468837145,
+        "currentStorageHighWaterBytes": 4468837145,
+        "elapsedSeconds": 1139.542,
+        "freeBytes": 9893814272,
+        "newImageBytes": 174300051,
+        "observedUtc": "2026-11-14T09:19:33.541656+00:00",
+        "priorStoredBytes": 0,
+        "receivedBytes": 3927830472,
+        "storageMeasurementLimitation": "Current task files and finalized Docker images are sampled; transient BuildKit layers and between-sample peaks are not fully measured.",
+        "taskAndNewImagesBytesIncludingTmpfsReserve": 4468837145
+      },
+      "gradleAttempt": 1,
+      "gradleStartCount": 1,
+      "kind": "gradle-observation",
+      "localGradleStarts": 1,
+      "priorGradleStarts": 0,
+      "startedUtc": "2026-11-14T09:15:06.274780+00:00",
+      "stop": {
+        "containerId": "90b7e52378d2fcc70c226d336f1bbf3f0dfde533a8f749fea0ca18f78397a686",
+        "remainingContainerProcesses": 0,
+        "stopped": true
+      },
+      "storageCounters": {
+        "cumulativeStoredBytes": 4468837145,
+        "currentStorageHighWaterBytes": 4468837145,
+        "priorStorageComplete": true,
+        "priorStoredBytes": 0
+      }
+    }
+  ],
+  "storageBoundary": "Host sampling with reserve, not a kernel byte quota.",
+  "storageObservation": {
+    "conservativeUpperBoundProven": false,
+    "cumulativeObservedHighWaterBytes": 4468921227,
+    "currentObservedHighWaterBytes": 4468921227,
+    "limitation": "Sampled setup/runtime high water is not proof of an absolute peak. Cannot authorize a future VM carry as complete.",
+    "measurementComplete": false,
+    "priorStoredBytes": 0,
+    "setupSampleCount": 939
+  },
+  "task": "RELEASE-004-LAUNCH-RECOVERY-03",
+  "taskEntryResources": {
+    "cumulativeStoredBytes": 67108864,
+    "currentStorageHighWaterBytes": 67108864,
+    "elapsedSeconds": 693.638,
+    "freeBytes": 14553120768,
+    "measurementComplete": false,
+    "measurementMethod": "Sampled high water; not a proven absolute peak or kernel quota.",
+    "priorStoredBytes": 0,
+    "receivedBytes": 790354319,
+    "sampleCount": 1,
+    "taskAndImagesBytes": 67108864
+  },
+  "taskVolume": {
+    "candidates": [
+      {
+        "device": 2049,
+        "freeBytes": 14553133056,
+        "path": "/mnt"
+      },
+      {
+        "device": 2049,
+        "freeBytes": 14553133056,
+        "path": "/tmp"
+      }
+    ],
+    "existingFilesChanged": false,
+    "selected": "/mnt"
+  },
+  "toolFilesystemCaseProof": {
+    "device": 2049,
+    "distinctContents": true,
+    "lowerInode": 294773,
+    "status": "CASE_SENSITIVE_FILESYSTEM_PROVED",
+    "upperInode": 294774
+  }
+}

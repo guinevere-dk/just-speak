@@ -6,7 +6,20 @@
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [RECOVERY-03 새 목표](tasks/RELEASE-004-LAUNCH-RECOVERY-03.md) · [02 검토/전환](reports/RELEASE-004-LAUNCH-RECOVERY-02-A3-CHATGPT-REVIEW.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / 후속 REVIEW — UNSIGNED_AAB_BLOCKED
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-03 / 재시도 REVIEW — UNSIGNED_AAB_BLOCKED
+
+| 항목 | 현재 |
+|---|---|
+| 상태/지시 | **REVIEW / PARTIAL**, 실제 AAB0. 사용자 “다시 시도해봐” [승인 기록](reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-RETRY-AUTHORIZATION.json) · [재시도 결과](reports/RELEASE-004-LAUNCH-RECOVERY-03-BUILD-RETRY-RESULT.md). ChatGPT 검토 대기 |
+| 실제 실행 | [CI run5](https://github.com/guinevere-dk/just-speak/actions/runs/43579373056), dispatch1·npm1 성공·**Gradle1/2,267.809초 exit1**, 엄격0·graph증거0·AAB0·자손0 |
+| 기술 진전 | JDK17/21 TLS와 프로젝트 폴더 쓰기/원본 보호 실제 PASS. 이전 RN shared 오류를 넘어 Expo Gradle plugin classes까지 진행. Android 앱/native 컴파일 성공은 미확인 |
+| 실행 SHA | 구현 `85aa1c9f91a217b30a1f7d208fa5c4f0ca8606ff`, workflow `69753d43edc80239c666bcf3f13fbc68ec05704b`. 실행 전213시험 PASS |
+| 최우선 차단 | **실제 Gradle 실패 원인 UNKNOWN**. 요약기의 잘못된 `E:` 매칭·16줄 상한으로 핵심 예외 누락. 사후 수집기 수정 `2cbd1c54f06a2fde4aa702ef1e91c068af0a329a`·219시험 PASS; 실제 재실행0 |
+| 입력/자원 | 승인된 비서명 사본 source389·npm28,853개 SHA 불변. 수신 charge3,927,834,228bytes, 저장 관측 최고4,468,921,227bytes, 전체 peak미입증. 추가 청구$0·포함 compute$0.44/$12 |
+| 남은 호출/후속 | 새 세션1회 미사용. 종료 VM 저장 상한 미입증을 완전한 이월 증거로 바꾸지 않음. 수정된 오류 수집과 명시적 저장 조건을 갖춘 별도 유한 비서명 실행1묶음만 제안, 자동 시작0 |
+| 보호/출시 | 동결 앱88·runner·서버·키·사용자 자료 불변, 금지 접근0·삭제0. signedAAB0/1·02a3 0/1, TASK026/028/TrackB HOLD. L1~L5 BLOCKED/L6 UNKNOWN, **AAB_READY=false / PRODUCTION_NO_GO** |
+
+## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-03 / 후속 REVIEW — UNSIGNED_AAB_BLOCKED
 
 | 항목 | 현재 |
 |---|---|

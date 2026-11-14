@@ -1,0 +1,31 @@
+{
+  "executionImplementationSha": "85aa1c9f91a217b30a1f7d208fa5c4f0ca8606ff",
+  "postFailureImplementationSha": "2cbd1c54f06a2fde4aa702ef1e91c068af0a329a",
+  "preExecutionTests": {
+    "passed": 213,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 13.509
+  },
+  "postFailureTests": {
+    "passed": 219,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 13.501
+  },
+  "testCommand": "python -B -m unittest discover -s tests/launch_recovery03 -p 'test_*.py' -q",
+  "workspaceCheck": "PASS canonical root/branch/version1.1.9/code88",
+  "postFailureCodeActuallyExecutedInCi": false,
+  "receiptArchiveSha256Verified": true,
+  "frozenRefsUnchanged": true,
+  "sourceAndNodeInputsUnchanged": true,
+  "gradleActualRootCause": "UNKNOWN_TRUNCATED_DIAGNOSTIC",
+  "additionalCiDispatches": 0,
+  "remainingGradleStarts": 1,
+  "signedAabApprovalUsed": 0,
+  "nextTaskStarted": false,
+  "secretScanScope": "new report/evidence JSON only; no raw logs or original private material",
+  "secretScan": "PASS no matched credential/private-key or personal absolute-path patterns",
+  "renderReceiptIsPreDispatchSnapshot": true,
+  "manualDispatchCount": 1
+}

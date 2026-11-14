@@ -1,0 +1,40 @@
+{
+  "sessionId": "RELEASE-004-LAUNCH-RECOVERY-03-BUILD-SESSION-03",
+  "run": 43579373056,
+  "runUrl": "https://github.com/guinevere-dk/just-speak/actions/runs/43579373056",
+  "workflowRegistrationSha": "69753d43edc80239c666bcf3f13fbc68ec05704b",
+  "implementationSha": "85aa1c9f91a217b30a1f7d208fa5c4f0ca8606ff",
+  "priorLocalReceiveChargeBytes": 665604065,
+  "prepareCumulativeReceiveChargeBytes": 770008015,
+  "executeCumulativeReceiveChargeBytes": 3927834228,
+  "newRemoteReceiveChargeBytes": 3262230163,
+  "fixedToolArchiveBodyBytes": 952938976,
+  "physicalLocalAccounting": "Conservative baseline08:11 includes prior round/idle; dispatch includes512MiB local tail reserve. Not an application-only download measurement.",
+  "gradleStarts": 1,
+  "gradleRemaining": 1,
+  "strictBuildStarts": 0,
+  "npmStarts": 1,
+  "aabCount": 0,
+  "graphEvidenceCount": 0,
+  "storageObservation": {
+    "conservativeUpperBoundProven": false,
+    "cumulativeObservedHighWaterBytes": 4468921227,
+    "currentObservedHighWaterBytes": 4468921227,
+    "limitation": "Sampled setup/runtime high water is not proof of an absolute peak. Cannot authorize a future VM carry as complete.",
+    "measurementComplete": false,
+    "priorStoredBytes": 0,
+    "setupSampleCount": 939
+  },
+  "runDurationMs": 490000,
+  "timingApiReportedBillableDurationMs": 0,
+  "timingApiZeroIsNotProofOfNoUsage": true,
+  "previousSessionsGradleStarts": [
+    1,
+    1
+  ],
+  "previousSessionsStoragePeak": "UNPROVEN; preserved separately",
+  "signedAabApprovalUsed": 0,
+  "oldA3Used": 0,
+  "newVmContinuationBlocked": "Existing session peak cannot be truthfully carried as a complete cumulative bound; actual Gradle cause also not captured. Remaining1is unused, not authority to reset budgets.",
+  "nextRunAuthorizedByThisRecord": false
+}

@@ -1,5 +1,7 @@
 # RELEASE-004-LAUNCH-RECOVERY-03 — REVIEW
 
+> 최신 재시도 결과: [BUILD-RETRY REVIEW](RELEASE-004-LAUNCH-RECOVERY-03-BUILD-RETRY-RESULT.md). run5에서 이전 권한 문제를 넘었으나 Gradle1회 exit1·AAB0. 실제 원인 요약 누락을 수정했고 출시 HOLD를 유지한다. 아래는 이전 세션의 보존 기록이다.
+
 **결과: BLOCKED / 실제 비서명 Release AAB 미확보.** 공개 입력만 받는 새 Linux VM에서 OS·프로세스·네트워크 경계와 npm 설치를 검증하고 Gradle까지 실행했다. 그러나 Foojay 1.0.0 플러그인 marker 해석에서 실패했다. 원인 세부 정보가 충분하지 않아 네트워크·인증서·repository 또는 plugin 문제 중 하나로 단정하지 않는다.
 
 `AAB_READY=false / PRODUCTION_NO_GO / PUBLIC_COST_CLOSURE=false`. L1~L5 BLOCKED, L6 UNKNOWN, 해제 **0/6**. 테스트 통과를 AAB 확보나 출시 PASS로 처리하지 않는다. ChatGPT 검토 대기.

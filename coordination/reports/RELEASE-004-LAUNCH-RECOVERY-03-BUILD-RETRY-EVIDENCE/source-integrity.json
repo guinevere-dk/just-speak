@@ -1,0 +1,91 @@
+{
+  "checks": [
+    {
+      "nodeFiles": 0,
+      "nodeInventorySha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sourceFiles": 389,
+      "sourceInventorySha256": "405cc9a14777c6aa6514d93f48d300a001451dabb4dcee3ce31e53f76f07a5a9",
+      "status": "SOURCE_AND_NODE_INPUTS_UNCHANGED"
+    },
+    {
+      "nodeFiles": 28853,
+      "nodeInventorySha256": "733548cb7d2dd3df6b919ef89bc6f9f52dde0583100ca0752f193b8fc536a469",
+      "sourceFiles": 389,
+      "sourceInventorySha256": "405cc9a14777c6aa6514d93f48d300a001451dabb4dcee3ce31e53f76f07a5a9",
+      "status": "SOURCE_AND_NODE_INPUTS_UNCHANGED"
+    }
+  ],
+  "copyPatch": [
+    {
+      "afterBytes": 9759,
+      "afterSha256": "cd6d578c0ac3deeeaeed47e4715d0728cba7e0d9da6e84d91f64880aec06a0d0",
+      "beforeBytes": 9602,
+      "beforeSha256": "3d361d6cd3b442d8da5a0a81a42d95f2f753b1a77a5424fd38f138f4f031bd54",
+      "path": "android/app/build.gradle",
+      "reversePreservesOriginal": true
+    },
+    {
+      "afterBytes": 4552,
+      "afterSha256": "e15b2ef6d162831c4801cde9cb7b2c687b3757b0f8d8388fe55ecc696f0db59b",
+      "beforeBytes": 3198,
+      "beforeSha256": "8884adb0f3085a73561cdd43a636f6981df6910fb537dcb9e1700f8008871ca4",
+      "path": "android/app/dksoft-signing.gradle",
+      "reversePreservesOriginal": true
+    },
+    {
+      "afterBytes": 2979,
+      "afterSha256": "bb5c8ca16f5a8e39f07c9856dca68f1f19e89623eb3e00e1fece5a9cbb02c5a6",
+      "beforeBytes": 1689,
+      "beforeSha256": "cb8e3c44f015094181d6da4c4fbe222645d6311b5702f8070e202ce5e595175a",
+      "path": "android/app/local-fast-development.gradle",
+      "reversePreservesOriginal": true
+    }
+  ],
+  "frozenRunnerSha": "b48b187cc959e177dea71d8363c3daacdee7bfad",
+  "inputFiles": 389,
+  "permissionBoundaries": [
+    {
+      "boundary": "ROOT_OWNED_STICKY_WRITABLE_PROJECT_DIRS_READONLY_INPUT_FILES",
+      "inputFileModes": [
+        "0444",
+        "0555"
+      ],
+      "observationPolicyWritable": true,
+      "projectDirectories": [
+        "android",
+        "android/app",
+        "node_modules/@react-native/gradle-plugin",
+        "node_modules/@react-native/gradle-plugin/react-native-gradle-plugin",
+        "node_modules/@react-native/gradle-plugin/settings-plugin",
+        "node_modules/@react-native/gradle-plugin/shared",
+        "node_modules/@react-native/gradle-plugin/shared-testutil",
+        "node_modules/expo-asset/android",
+        "node_modules/expo-audio/android",
+        "node_modules/expo-constants/android",
+        "node_modules/expo-file-system/android",
+        "node_modules/expo-font/android",
+        "node_modules/expo-modules-autolinking/android/expo-gradle-plugin",
+        "node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin",
+        "node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin-shared",
+        "node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-settings-plugin",
+        "node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-max-sdk-override-plugin",
+        "node_modules/expo-modules-core/android",
+        "node_modules/expo-modules-core/expo-module-gradle-plugin",
+        "node_modules/expo-sqlite/android",
+        "node_modules/expo-status-bar/android",
+        "node_modules/expo/android",
+        "node_modules/expo/node_modules/@expo/dom-webview/android",
+        "node_modules/expo/node_modules/@expo/log-box/android",
+        "node_modules/expo/node_modules/expo-keep-awake/android",
+        "node_modules/react-native",
+        "node_modules/react-native-safe-area-context/android",
+        "node_modules/react-native/ReactAndroid",
+        "node_modules/react-native/ReactAndroid/external-artifacts",
+        "node_modules/react-native/ReactAndroid/hermes-engine"
+      ],
+      "projectMode": "01777",
+      "sourceAndNodeHashChecksRequired": true
+    }
+  ],
+  "sourceSha": "0e632c59d775e072936044d5dce247ae74fb8cc2"
+}

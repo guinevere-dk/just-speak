@@ -1,0 +1,61 @@
+{
+  "runId": 43579373056,
+  "runNumber": 5,
+  "runAttempt": 1,
+  "runUrl": "https://github.com/guinevere-dk/just-speak/actions/runs/43579373056",
+  "workflowSha": "69753d43edc80239c666bcf3f13fbc68ec05704b",
+  "status": "completed",
+  "conclusion": "failure",
+  "startedUtc": "2026-11-14T09:11:32Z",
+  "updatedUtc": "2026-11-14T09:19:42Z",
+  "timing": {
+    "billable": {
+      "UBUNTU": {
+        "total_ms": 0,
+        "jobs": 2,
+        "job_runs": [
+          {
+            "job_id": 132400600102,
+            "duration_ms": 0
+          },
+          {
+            "job_id": 132400688524,
+            "duration_ms": 0
+          }
+        ]
+      }
+    },
+    "run_duration_ms": 490000
+  },
+  "prepareReceipt": {
+    "bundleBytes": 3522733,
+    "bundleSha256": "b450f81a1ae995c9713b438f47d08e0fff04496777163b159017561e37425d94",
+    "chargedReceiveBytes": 770008015,
+    "controlFiles": 9,
+    "manifestSha256": "f25987aa3bd53777d844cfcc5bd9ca15779405f4ac3a01e801bdf50d239df8e6",
+    "protectedInputsTransferred": 0,
+    "sourceFiles": 389,
+    "tailReceiveReserveBytes": 16777216
+  },
+  "artifact": {
+    "id": 14108245841,
+    "bytes": 20059,
+    "sha256": "572ffb33a8eb58b827e6cf0c67a429b2c54498b71a3679e1cc26be726215a520",
+    "createdUtc": "2026-11-14T09:19:39Z",
+    "expiresUtc": "2026-11-15T09:19:38Z"
+  },
+  "billing": {
+    "observedUtc": "2026-11-14T09:22:00Z",
+    "beforeIncludedConsumedUsd": 0.39,
+    "afterIncludedConsumedUsd": 0.44,
+    "includedTotalUsd": 12,
+    "afterGrossConsumedDisplayUsd": 0.4,
+    "afterDiscountsDisplayUsd": 0.44,
+    "billableUsd": 0,
+    "budgetUsd": 0,
+    "usageBlocked": true,
+    "storageDisplayGb": 0,
+    "includedStorageGb": 0.5,
+    "limitation": "UI aggregates update asynchronously and round; gross/discount displays temporarily differ. Not a settled run-specific invoice. Settings unchanged."
+  }
+}
