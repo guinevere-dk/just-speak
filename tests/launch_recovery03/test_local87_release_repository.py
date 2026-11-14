@@ -39,6 +39,7 @@ class PublicRepositoryTests(unittest.TestCase):
         self.assertIn("[\':app:bundleInternalPlayRelease\']",text)
         self.assertIn('DependencyVerificationMode.STRICT',text)
         self.assertIn('gradleMetadata(); mavenPom()',text)
+        self.assertIn('project.repositories.maven {',text)
         self.assertNotIn('artifact()',text)
         self.assertNotIn('init.d',text)
 

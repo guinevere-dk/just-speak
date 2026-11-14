@@ -35,7 +35,7 @@ gradle.beforeProject { project ->
     }
     project.repositories.exclusiveContent {
         forRepository {
-            maven {
+            project.repositories.maven {
                 name = 'Local87R2PinnedRelease'
                 url = publicRepo.toURI()
                 metadataSources { gradleMetadata(); mavenPom() }

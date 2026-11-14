@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory=$true)][string]$PowerShellExecutable,
     [Parameter(Mandatory=$true)][string]$AndroidSdk,
     [Parameter(Mandatory=$true)][ValidateRange(0,8589934592)][long]$PrechargedReceiveBytes,
-    [ValidateSet('','local87-r2')][string]$AttemptId='',
+    [ValidateSet('','local87-r2','local87-r3','local87-r4','local87-r5')][string]$AttemptId='',
     [switch]$FunctionsOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -82,13 +82,13 @@ function Write-Lr03New([string]$Path,[byte[]]$Bytes) {
     try { $stream.Write($Bytes,0,$Bytes.Length); $stream.Flush($true) } finally { $stream.Dispose() }
 }
 function Get-Lr03AttemptLayout([string]$Root,[string]$Id) {
-    Assert-Lr03 ($Id -ceq '' -or $Id -ceq 'local87-r2') 'ATTEMPT_ID'
+    Assert-Lr03 ($Id -ceq '' -or $Id -cmatch '^local87-r[2-5]$') 'ATTEMPT_ID'
     $base=Join-Path $Root 'control'
     return @{
         attemptId=$Id; baseControl=$base
-        attemptControl=$(if ($Id -ceq '') { $base } else { Join-Path $base 'local87-r2' })
+        attemptControl=$(if ($Id -ceq '') { $base } else { Join-Path $base $Id })
         wrapper=$(if ($Id -ceq '') { Join-Path $Root 'source\scripts\buildAndroidPlayBundle.ps1' }
-                  else { Join-Path $Root 'source\scripts\buildAndroidPlayBundle-local87-r2.ps1' })
+                  else { Join-Path $Root ('source\scripts\buildAndroidPlayBundle-'+$Id+'.ps1') })
     }
 }
 function Assert-Lr03PriorAttempt($Marker,$Receipt,[string]$AppSha) {
@@ -97,6 +97,40 @@ function Assert-Lr03PriorAttempt($Marker,$Receipt,[string]$AppSha) {
         $Receipt.status -ceq 'WRAPPER_FAILED' -and $Receipt.exitCode -eq 1 -and
         $Receipt.signedAabApprovalConsumed -eq $true -and $Receipt.activeProcessesAfterStop -eq 0 -and
         $Receipt.privateInputsUnchanged -eq $true) 'PRIOR_ATTEMPT_NOT_SAFELY_CLOSED'
+}
+function Assert-Lr03BatchAuthorization($Authorization,[string]$Root,[string]$AppSha,[long]$Charge) {
+    Assert-Lr03 ($null -ne $Authorization) 'BATCH_AUTHORIZATION_REQUIRED'
+    Assert-Lr03 ($Authorization.schemaVersion -eq 1 -and $Authorization.batchId -ceq 'local87-r3-r5' -and
+        $Authorization.status -ceq 'OWNER_APPROVED' -and $Authorization.task -ceq 'RELEASE-004-LAUNCH-RECOVERY-03' -and
+        $Authorization.candidateRoot -ceq $Root -and $Authorization.sourceSha -ceq $AppSha -and
+        ($Authorization.attemptIds -join ',') -ceq 'local87-r3,local87-r4,local87-r5' -and
+        $Authorization.maximumAttempts -eq 3) 'BATCH_AUTHORIZATION_IDENTITY'
+    # PS7.5 parses ISO JSON dates as DateTime; PS5 preserves strings. Cast directly
+    # to DateTimeOffset so a UTC DateTime never loses its zone through formatting.
+    $approvedStart=[DateTimeOffset]$Authorization.startedUtc
+    $approvedEnd=[DateTimeOffset]$Authorization.deadlineUtc
+    Assert-Lr03 ($approvedStart -eq [DateTimeOffset]::Parse('2026-11-14T12:03:58Z') -and
+        $approvedEnd -eq [DateTimeOffset]::Parse('2026-11-14T13:03:58Z')) 'BATCH_AUTHORIZATION_WINDOW'
+    Assert-Lr03 ($Authorization.maximumReceivedBytes -eq 8GB -and $Authorization.maximumRootBytes -eq 10GB -and
+        $Authorization.minimumReceivedChargeBytes -ge 641041938 -and
+        $Authorization.networkBaselineSha256 -cmatch '^[a-f0-9]{64}$' -and
+        $Authorization.playUpload -eq $false -and $Authorization.deviceInstall -eq $false -and
+        $Authorization.productionChange -eq $false -and $Authorization.priorAttemptsPreserved -eq $true) 'BATCH_AUTHORIZATION_LIMITS'
+    Assert-Lr03 ($Charge -ge $Authorization.minimumReceivedChargeBytes -and $Charge -lt (8GB-64MB)) 'BATCH_NETWORK_CARRYOVER'
+}
+function Get-Lr03BatchSeconds($Authorization,[DateTimeOffset]$Now) {
+    $start=[DateTimeOffset]$Authorization.startedUtc
+    $end=[DateTimeOffset]$Authorization.deadlineUtc
+    Assert-Lr03 ($Now -ge $start -and $Now -lt $end) 'BATCH_DEADLINE'
+    $seconds=[int][Math]::Floor(($end-$Now).TotalSeconds)
+    Assert-Lr03 ($seconds -ge 1) 'BATCH_DEADLINE'
+    return [Math]::Min(1200,$seconds)
+}
+function Get-Lr03PriorIds([string]$Id) {
+    Assert-Lr03 ($Id -cmatch '^local87-r[3-5]$') 'BATCH_ATTEMPT_ID'
+    $ids=[Collections.Generic.List[string]]::new();$ids.Add('');$ids.Add('local87-r2')
+    for($index=3;$index -lt [int]$Id.Substring(9);$index++){$ids.Add('local87-r'+$index)}
+    return ,$ids.ToArray()
 }
 
 if ($FunctionsOnly) { return }
@@ -127,6 +161,7 @@ $receipt = [ordered]@{
     counterScope='Precharged preparation plus all active physical adapter delta; includes unrelated host traffic.'
 }
 $clock = [Diagnostics.Stopwatch]::StartNew(); $failureCode = $null; $baseline=$null; $drive=$null
+$batch=$null; $launchSeconds=1200; $batchAttempt=($AttemptId -cmatch '^local87-r[3-5]$')
 try {
     Assert-Lr03 ($env:OS -eq 'Windows_NT') 'WINDOWS_REQUIRED'
     Assert-Lr03 ([IO.Path]::IsPathRooted($sdk)) 'SDK_ABSOLUTE_PATH'
@@ -139,6 +174,48 @@ try {
         Assert-Lr03 ($item.PSIsContainer -and !($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) 'PREPARED_DIRECTORY_REQUIRED'
     }
     Assert-Lr03 (!(Test-Path -LiteralPath (Join-Path $attemptControl 'signed-build-attempt.json'))) 'ATTEMPT_ALREADY_CONSUMED'
+    if ($batchAttempt) {
+        foreach ($outputName in @('local87-launch-receipt.json','wrapper.stdout.local.log','wrapper.stderr.local.log')) {
+            Assert-Lr03 (!(Test-Path -LiteralPath (Join-Path $attemptControl $outputName))) 'ATTEMPT_OUTPUT_ALREADY_EXISTS'
+        }
+        $authorizationPath=Join-Path $control 'local87-r3-r5-authorization.json'
+        $locks['authorization']=Open-Lr03ReadLock $authorizationPath
+        $authorizationSha=Get-Lr03Hash $locks['authorization']
+        Assert-Lr03 ($authorizationSha -ceq 'a06811ef09520cb3ac8bf487769553f4c7a9af173aa2f6118a34d8842d9bd684') 'BATCH_AUTHORIZATION_HASH'
+        $batch=Read-Lr03Json $authorizationPath
+        Assert-Lr03BatchAuthorization $batch $root $appSha $PrechargedReceiveBytes
+        $launchSeconds=Get-Lr03BatchSeconds $batch ([DateTimeOffset]::UtcNow)
+        $receipt.batchId=$batch.batchId;$receipt.authorizationSha256=$authorizationSha
+        $receipt.batchStartedUtc=$batch.startedUtc;$receipt.batchDeadlineUtc=$batch.deadlineUtc
+        $receipt.networkBaselineSha256=$batch.networkBaselineSha256
+        $receipt.batchAttemptNumber=[int]$AttemptId.Substring(9)-2
+        $receipt.previousAttempts=@()
+        foreach ($priorId in (Get-Lr03PriorIds $AttemptId)) {
+            $priorLayout=Get-Lr03AttemptLayout $root $priorId
+            $priorMarkerPath=Join-Path $priorLayout.attemptControl 'signed-build-attempt.json'
+            $priorReceiptPath=Join-Path $priorLayout.attemptControl 'local87-launch-receipt.json'
+            $markerKey='priorMarker'+$priorId;$receiptKey='priorReceipt'+$priorId
+            $locks[$markerKey]=Open-Lr03ReadLock $priorMarkerPath
+            $locks[$receiptKey]=Open-Lr03ReadLock $priorReceiptPath
+            $priorMarker=Read-Lr03Json $priorMarkerPath;$priorReceipt=Read-Lr03Json $priorReceiptPath
+            Assert-Lr03PriorAttempt $priorMarker $priorReceipt $appSha
+            if ($priorId -cne '') { Assert-Lr03 ($priorMarker.attemptId -ceq $priorId -and $priorReceipt.attemptId -ceq $priorId) 'PRIOR_ATTEMPT_IDENTITY' }
+            Assert-Lr03 ($PrechargedReceiveBytes -ge $priorReceipt.totalReceivedChargeBytes) 'PRIOR_NETWORK_CARRYOVER'
+            Assert-Lr03 ($priorReceipt.sampledStoragePeakBytes -lt (10GB-640MB)) 'PRIOR_STORAGE_LIMIT'
+            $receipt.sampledStoragePeakBytes=[Math]::Max([long]$receipt.sampledStoragePeakBytes,[long]$priorReceipt.sampledStoragePeakBytes)
+            if ($priorId -cmatch '^local87-r[3-5]$') {
+                Assert-Lr03 ($priorMarker.authorizationSha256 -ceq $authorizationSha -and
+                    $priorReceipt.authorizationSha256 -ceq $authorizationSha -and $priorReceipt.batchId -ceq $batch.batchId) 'PRIOR_BATCH_IDENTITY'
+            }
+            $receipt.previousAttempts+=@{attemptId=$priorId;status='WRAPPER_FAILED';preserved=$true
+                markerSha256=(Get-Lr03Hash $locks[$markerKey]);receiptSha256=(Get-Lr03Hash $locks[$receiptKey])}
+        }
+        foreach ($future in 3..5) {
+            if ($future -gt [int]$AttemptId.Substring(9)) {
+                Assert-Lr03 (!(Test-Path -LiteralPath (Join-Path $control ('local87-r'+$future+'\signed-build-attempt.json')))) 'BATCH_OUT_OF_SEQUENCE'
+            }
+        }
+    }
     if ($AttemptId -ceq 'local87-r2') {
         $priorMarkerPath=Join-Path $control 'signed-build-attempt.json'
         $priorReceiptPath=Join-Path $control 'local87-launch-receipt.json'
@@ -148,10 +225,18 @@ try {
         $receipt.previousAttempt=@{wrapperAttempts=1;status='WRAPPER_FAILED';preserved=$true
             markerSha256=(Get-Lr03Hash $locks['priorMarker']);receiptSha256=(Get-Lr03Hash $locks['priorReceipt'])}
     }
-    $contract = Read-Lr03Json (Join-Path $attemptControl 'launch-contract.json')
+    $contractPath=Join-Path $attemptControl 'launch-contract.json'
+    $locks['contract']=Open-Lr03ReadLock $contractPath
+    $contract = Read-Lr03Json $contractPath
     Assert-Lr03 ($contract.appSha -ceq $appSha -and $contract.jobSha256 -ceq $jobSha -and $contract.candidateRoot -ceq $root) 'CONTRACT_IDENTITY'
     Assert-Lr03 ($contract.wrapperSha256 -cmatch '^[a-f0-9]{64}$') 'WRAPPER_PIN_REQUIRED'
-    if ($AttemptId -ceq 'local87-r2') { Assert-Lr03 ($contract.attemptId -ceq $AttemptId) 'ATTEMPT_CONTRACT_IDENTITY' }
+    if ($AttemptId -cne '') { Assert-Lr03 ($contract.attemptId -ceq $AttemptId) 'ATTEMPT_CONTRACT_IDENTITY' }
+    if ($batchAttempt) {
+        Assert-Lr03 ($contract.authorizationSha256 -ceq $authorizationSha) 'CONTRACT_AUTHORIZATION_HASH'
+        Assert-Lr03 ($contract.initSha256 -cmatch '^[a-f0-9]{64}$') 'INIT_PIN_REQUIRED'
+        $locks['init']=Open-Lr03ReadLock (Join-Path $attemptControl 'local87-release-repository.init.gradle')
+        Assert-Lr03 ((Get-Lr03Hash $locks['init']) -ceq $contract.initSha256) 'INIT_HASH'
+    }
     $locks['wrapper']=Open-Lr03ReadLock $wrapper
     Assert-Lr03 ((Get-Lr03Hash $locks['wrapper']) -ceq $contract.wrapperSha256) 'WRAPPER_HASH'
     $locks['helper']=Open-Lr03ReadLock $helper
@@ -206,15 +291,21 @@ try {
     foreach ($key in @('ANDROID_USER_HOME','APPDATA','LOCALAPPDATA','NPM_CONFIG_CACHE','METRO_CACHE_ROOT')) {
         Assert-Lr03 ([IO.Directory]::Exists($child[$key])) 'PREPARED_CHILD_DIRECTORY_REQUIRED'
     }
+    if ($batchAttempt) {
+        $launchSeconds=Get-Lr03BatchSeconds $batch ([DateTimeOffset]::UtcNow)
+        $receipt.limits.seconds=$launchSeconds
+    }
     $marker=@{sourceSha=$appSha;attemptId=$AttemptId;wrapperSha256=$contract.wrapperSha256;jobSha256=$jobSha;startedUtc=[DateTime]::UtcNow.ToString('o');maximumAttempts=1}
+    if ($batchAttempt) { $marker.authorizationSha256=$authorizationSha;$marker.batchId=$batch.batchId;$marker.batchDeadlineUtc=$batch.deadlineUtc }
     Write-Lr03New (Join-Path $attemptControl 'signed-build-attempt.json') ($utf8.GetBytes(($marker | ConvertTo-Json)))
     $receipt.wrapperAttempts=1; $receipt.signedAabApprovalConsumed=$true
     $cts=[Threading.CancellationTokenSource]::new()
     # Each stream is limited to524288UTF16 characters, conservatively below4MiB total UTF8.
-    $task=[PlayIsolated.JobProcessRunner]::Start($PowerShellExecutable,$arguments,$source,$child,1200000,524288,$cts.Token)
+    $task=[PlayIsolated.JobProcessRunner]::Start($PowerShellExecutable,$arguments,$source,$child,($launchSeconds*1000),524288,$cts.Token)
     $receipt.status='RUNNING'; $lastStorage=-10.0
     while (!$task.IsCompleted) {
         Assert-Lr03 ($clock.Elapsed.TotalSeconds -lt 1200) 'ACTIVITY_TIMEOUT'
+        if ($batchAttempt) { $null=Get-Lr03BatchSeconds $batch ([DateTimeOffset]::UtcNow) }
         Assert-Lr03 ($drive.AvailableFreeSpace -ge (8GB+128MB)) 'RUNTIME_FREE_SPACE'
         $rx=Get-Lr03ReceiveDelta $baseline (Get-Lr03ReceiveCounters)
         $receipt.receivedBytesSinceLauncherStart=$rx

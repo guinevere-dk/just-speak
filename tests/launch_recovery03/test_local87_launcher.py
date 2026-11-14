@@ -66,7 +66,7 @@ $checks|ConvertTo-Json -Compress
         text=SCRIPT.read_text(encoding='utf-8')
         self.assertIn('[IO.FileMode]::CreateNew', text)
         self.assertIn('[PlayIsolated.JobProcessRunner]::Start', text)
-        self.assertIn('1200000,524288,$cts.Token', text)
+        self.assertIn('($launchSeconds*1000),524288,$cts.Token', text)
         self.assertIn('$cts.Cancel()', text)
         self.assertIn("$receipt.privateInputsUnchanged=$unchanged", text)
         self.assertNotIn('Process]::Start', text)
@@ -90,12 +90,60 @@ $old=Get-Lr03AttemptLayout $root ''; $new=Get-Lr03AttemptLayout $root 'local87-r
 $checks.old=($old.attemptControl -ceq ($root+'\control')) -and ($old.wrapper -ceq ($root+'\source\scripts\buildAndroidPlayBundle.ps1'))
 $checks.new=($new.attemptControl -ceq ($root+'\control\local87-r2')) -and ($new.wrapper -ceq ($root+'\source\scripts\buildAndroidPlayBundle-local87-r2.ps1'))
 $checks.shared=$new.baseControl -ceq $old.baseControl
-foreach($bad in @('local87-r3','LOCAL87-R2','..\local87-r2','local87-r2\extra')){
+foreach($number in 3..5){
+ $id='local87-r'+$number;$layout=Get-Lr03AttemptLayout $root $id
+ $checks[$id]=($layout.attemptControl -ceq ($root+'\control\'+$id)) -and ($layout.wrapper -ceq ($root+'\source\scripts\buildAndroidPlayBundle-'+$id+'.ps1'))
+}
+foreach($bad in @('local87-r6','LOCAL87-R2','..\local87-r2','local87-r2\extra')){
  $reject=$false;try{$null=Get-Lr03AttemptLayout $root $bad}catch{$reject=$true};$checks[$bad]=$reject
 }
 $checks|ConvertTo-Json -Compress
 ''')
         self.assertTrue(all(checks.values()),checks)
+
+    def test_batch_authorization_counter_and_shared_deadline_fail_closed(self):
+        checks=self.run_helpers(r'''
+$root='C:\b\r03-w87-f8200aa';$sha='0e632c59d775e072936044d5dce247ae74fb8cc2'
+$good=@{schemaVersion=1;batchId='local87-r3-r5';status='OWNER_APPROVED';task='RELEASE-004-LAUNCH-RECOVERY-03';candidateRoot=$root;sourceSha=$sha;
+attemptIds=@('local87-r3','local87-r4','local87-r5');maximumAttempts=3;startedUtc='2026-11-14T12:03:58Z';deadlineUtc='2026-11-14T13:03:58Z';
+maximumReceivedBytes=8GB;maximumRootBytes=10GB;minimumReceivedChargeBytes=641041938;networkBaselineSha256=('a'*64);
+playUpload=$false;deviceInstall=$false;productionChange=$false;priorAttemptsPreserved=$true}
+$checks=[ordered]@{}
+Assert-Lr03BatchAuthorization ([pscustomobject]$good) $root $sha 700000000;$checks.valid=$true
+$decoded=($good|ConvertTo-Json)|ConvertFrom-Json
+Assert-Lr03BatchAuthorization $decoded $root $sha 700000000;$checks.jsonDates=$true
+$checks.jsonTime=(Get-Lr03BatchSeconds $decoded ([DateTimeOffset]::Parse('2026-11-14T13:02:58Z'))) -eq 60
+$checks.cap=(Get-Lr03BatchSeconds ([pscustomobject]$good) ([DateTimeOffset]::Parse('2026-11-14T12:10:00Z'))) -eq 1200
+$checks.remaining=(Get-Lr03BatchSeconds ([pscustomobject]$good) ([DateTimeOffset]::Parse('2026-11-14T13:02:58Z'))) -eq 60
+foreach($pair in @(@('status','DRAFT'),@('maximumAttempts',4),@('maximumReceivedBytes',9GB),@('maximumRootBytes',11GB),@('deadlineUtc','2026-11-14T14:03:58Z'),@('playUpload',$true),@('candidateRoot','C:\b\other'),@('attemptIds',@('local87-r3','local87-r5')))){
+ $bad=$good.Clone();$bad[$pair[0]]=$pair[1];$reject=$false
+ try{Assert-Lr03BatchAuthorization ([pscustomobject]$bad) $root $sha 700000000}catch{$reject=$true};$checks[$pair[0]]=$reject
+}
+foreach($charge in @(0,641041937,8589934592)){
+ $reject=$false;try{Assert-Lr03BatchAuthorization ([pscustomobject]$good) $root $sha $charge}catch{$reject=$true};$checks['charge'+$charge]=$reject
+}
+foreach($now in @('2026-11-14T12:03:57Z','2026-11-14T13:03:58Z','2026-11-14T13:04:00Z')){
+ $reject=$false;try{$null=Get-Lr03BatchSeconds ([pscustomobject]$good) ([DateTimeOffset]::Parse($now))}catch{$reject=$true};$checks[$now]=$reject
+}
+$reject=$false;try{Assert-Lr03BatchAuthorization $null $root $sha 700000000}catch{$reject=$true};$checks.missing=$reject
+$checks.r3=((Get-Lr03PriorIds 'local87-r3') -join ',') -ceq ',local87-r2'
+$checks.r4=((Get-Lr03PriorIds 'local87-r4') -join ',') -ceq ',local87-r2,local87-r3'
+$checks.r5=((Get-Lr03PriorIds 'local87-r5') -join ',') -ceq ',local87-r2,local87-r3,local87-r4'
+$checks|ConvertTo-Json -Compress
+''')
+        self.assertTrue(all(checks.values()),checks)
+
+    def test_batch_contract_checked_before_private_access_and_budget_not_reset(self):
+        text=SCRIPT.read_text(encoding='utf-8')
+        private=text.index("$binding=Read-Lr03Json")
+        for guard in ('BATCH_AUTHORIZATION_HASH','BATCH_OUT_OF_SEQUENCE','PRIOR_NETWORK_CARRYOVER',
+                      'PRIOR_STORAGE_LIMIT','PRIOR_BATCH_IDENTITY','CONTRACT_AUTHORIZATION_HASH','INIT_PIN_REQUIRED','INIT_HASH'):
+            self.assertLess(text.index(guard),private)
+        self.assertIn("$locks['init']=Open-Lr03ReadLock (Join-Path $attemptControl 'local87-release-repository.init.gradle')",text)
+        self.assertIn('$PrechargedReceiveBytes -ge $priorReceipt.totalReceivedChargeBytes',text)
+        self.assertIn('$priorReceipt.sampledStoragePeakBytes)',text)
+        self.assertIn('$marker.authorizationSha256=$authorizationSha',text)
+        self.assertIn("$null=Get-Lr03BatchSeconds $batch ([DateTimeOffset]::UtcNow)",text)
 
     def test_retry_requires_previous_failed_stopped_unchanged_attempt(self):
         checks=self.run_helpers(r'''
