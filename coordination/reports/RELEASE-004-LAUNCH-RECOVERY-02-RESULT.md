@@ -1,5 +1,15 @@
 **출시상태: NO-GO / 11월 11일 납기 초과**
 
+## 2026-11-14 최신 REVIEW — 공식 POM 원인 확인, 실행·신뢰 적용 HOLD
+
+공식 Portal707bytes는 기존expected, 공식 Central1509bytes는 실패actual과 각각 완전히 일치한다. 두 POM의 좌표·직접 의존성은 같고 Central에 설명/라이선스/개발자/SCM 정보가 추가돼 있다. 수집기의 Portal우선 첫성공 pin과 실제 Expo 포함 빌드의 Central우선 순서 차이가 원인이다. strict 검증은 정상 중단했다. [상세 원인·권장 해결·예산 검토](RELEASE-004-LAUNCH-RECOVERY-02-POM-REVIEW-20261114.md).
+
+이번 Gradle0·새hash신뢰0·정책/runner/앱 변경0,70개 검토 시험PASS. 기존 추가1/3/PhaseA1/1/AAB0/1 유지. 권장안은 정확한 POM 하나의 두 공식hash 허용을 별도 검토하고, 기존누적/이번준비를 승계하는120분 상한 및a2한번(최대20분),Cfree12GiB 진입을 승인받는 것이다. 모두 제안이며 미적용. 네트워크8GiB/root10GiB/비용0 유지, 실제graph/AAB없음·출시NO_GO. 아래 이전 실행 기록은 보존한다.
+
+---
+
+**출시상태: NO-GO / 11월 11일 납기 초과**
+
 # RELEASE-004-LAUNCH-RECOVERY-02 — 정리 후 재개 REVIEW (2026-11-14 KST)
 
 **REVIEW / ACTUAL_CHECKSUM_MISMATCH_STOP.** 사용자 승인에 따라 QA RAM 1개를 안전하게 정리해 공간 차단을 해소하고, 공개 입력 전체 검증 및 재개 후보 회귀시험 후 추가 승인분의 **Gradle 1/3**을 실제 실행했다. 이번에는 Expo 플러그인 구성까지 진행했으나 Kotlin serialization 플러그인 POM의 **등록된 SHA-256과 실제 SHA-256이 달라** strict verification이 중단했다. 체크섬 누락이 아니므로 지시서의 명시적 중단 조건을 적용했다. 정책 변경·관측 hash 추가·두 번째 호출은 하지 않았다. 실제 graph 없음, **AAB_READY=false / PRODUCTION_NO_GO**, AAB 빌드·서명0/1 유지.

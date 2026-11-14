@@ -1,0 +1,60 @@
+{
+  "status": "REVIEW_POM_CAUSE_CONFIRMED_EXECUTION_AND_NEW_TRUST_HOLD",
+  "baseCommit": "050a4ef68323e18924be6265cfb1beb8e2afd87d",
+  "GradleCallsThisReview": 0,
+  "trustPolicyChanges": 0,
+  "productCodeChanges": 0,
+  "previousAdditionalGradleCalls": 1,
+  "previousAdditionalMaximum": 3,
+  "AABCalls": 0,
+  "AAB_READY": false,
+  "PRODUCTION_NO_GO": true,
+  "files": [
+    {
+      "name": "acquisition-completion.json",
+      "bytes": 894,
+      "sha256": "10c15ba806be4fda13a5e30960ace95a1e21f876e47c8f02e5fa08e0ffa8123e"
+    },
+    {
+      "name": "budget-review.json",
+      "bytes": 1978,
+      "sha256": "d31e90256e1e806d26ca35b535e0c60e3a5c50cc0b37022a21bcf30fbc823228"
+    },
+    {
+      "name": "compare_poms.py",
+      "bytes": 5817,
+      "sha256": "201dfc30ae75d6f2796ae00af9a2c2d289a2933c0cce06700a9458e8477fdf70"
+    },
+    {
+      "name": "official-acquisition.json",
+      "bytes": 4639,
+      "sha256": "7fe7271353257ebc12c2fd3c44158ca4688126996bf32c606721f51216c665f3"
+    },
+    {
+      "name": "official-pom-bytes.json",
+      "bytes": 2530,
+      "sha256": "ed2476146254a84e7dc1af9257a832ccb66249f7b808c9f858655566e56aa12a"
+    },
+    {
+      "name": "pom-content-comparison.json",
+      "bytes": 2525,
+      "sha256": "707046e8ac0d057b7c9b0f8ad4dd2584b84c8ac9a394184f9e31cd895e0d3081"
+    },
+    {
+      "name": "resource-observation.json",
+      "bytes": 360,
+      "sha256": "e4b61c0d0b0952534dafa3c6f9493cf70c79b7960f5cde8785313cb10ca7ee29"
+    },
+    {
+      "name": "root-cause-and-solution.json",
+      "bytes": 2202,
+      "sha256": "71e16a9dd0729eeef87925309093e7b8876d865139e4702f6444941ef0250d34"
+    },
+    {
+      "name": "source-policy-preservation.json",
+      "bytes": 2281,
+      "sha256": "f14b1058c2b79a1e712d737251a9e7e6f5b56122d3869e0f22cf1bb3dc673bb4"
+    }
+  ],
+  "byteRepresentation": "Hashes and byte lengths below refer to Git blob UTF-8/LF bytes. Original POM payload bytes remain inside JSON strings and keep their separate official SHA256."
+}

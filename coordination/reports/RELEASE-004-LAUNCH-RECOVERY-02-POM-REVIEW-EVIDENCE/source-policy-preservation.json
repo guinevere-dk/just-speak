@@ -1,0 +1,65 @@
+{
+  "oldOfficialPortalBytesEqualCurrentPortal": true,
+  "failedCacheBytesEqualCurrentOfficialCentral": true,
+  "sourceAndControlChecks": [
+    {
+      "path": "control/run-graph.ps1",
+      "bytes": 24107,
+      "sha256": "8c8b315829e0b5db84e2b1e55fa12bcf5a395f760d537f19e4f78c00fa8c31df",
+      "matchesExecutedInput": true
+    },
+    {
+      "path": "control/run-graph-r2.ps1",
+      "bytes": 28303,
+      "sha256": "d7d419849c92d1f6a50243cd1a9410da8c5df3472b948d0537b4d5dbfb732e64",
+      "matchesExecutedInput": true
+    },
+    {
+      "path": "control/graph-plan.json",
+      "bytes": 8596380,
+      "sha256": "9502034ba40e403fbde1125ffd3328a122eb16986e0926ed2db3b3d0371fa02e",
+      "matchesExecutedInput": true
+    },
+    {
+      "path": "control/graph-plan-r2.json",
+      "bytes": 8596930,
+      "sha256": "8cbac169ce19980a3d0bcfd4e026779f0b26bfdd27ea5afc42248c19f0907fb5",
+      "matchesExecutedInput": true
+    },
+    {
+      "path": "source/android/gradle/verification-metadata.xml",
+      "bytes": 166507,
+      "sha256": "68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036",
+      "matchesExecutedInput": true
+    },
+    {
+      "path": "control/public-plugin-trust-manifest.json",
+      "bytes": 655880,
+      "sha256": "857b771cd977a8e48ef84d9891deaf3b9d07ecb912a0df363fb809ae19ae5fd6",
+      "matchesExecutedInput": true
+    },
+    {
+      "path": "source/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/settings.gradle.kts",
+      "bytes": 292,
+      "sha256": "992b234f3186a81e8822e82f52683d2005ff47031e9496f8c89669b229f62e3b",
+      "matchesExecutedInput": true
+    },
+    {
+      "path": "source/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin-shared/build.gradle.kts",
+      "bytes": 847,
+      "sha256": "9df4b31eb1a1be8021803d08c837992708e95763f11006b82362929a9d1f5d2b",
+      "matchesExecutedInput": true
+    }
+  ],
+  "activePolicySha256": "68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036",
+  "GradleCallsThisReview": 0,
+  "policyChanged": false,
+  "newTrustedHashes": 0,
+  "oldAttempts": {
+    "phaseA": 1,
+    "additional": 1,
+    "additionalMaximum": 3,
+    "aabSign": 0
+  },
+  "oldPlanSha256": "9502034ba40e403fbde1125ffd3328a122eb16986e0926ed2db3b3d0371fa02e"
+}

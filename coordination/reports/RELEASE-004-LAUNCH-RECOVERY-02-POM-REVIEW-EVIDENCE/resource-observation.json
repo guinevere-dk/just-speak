@@ -1,0 +1,10 @@
+{
+  "observedUtc": "2026-11-14T00:50:34.3779941Z",
+  "physicalAdapters": 2,
+  "hostReceiveSinceOriginalBaselineBytes": 2175937578,
+  "remainingBefore8GiB": 6413997014,
+  "freeBytes": 9173958656,
+  "currentGuardBaselineValid": true,
+  "scope": "Whole-host physical adapter receive, not POM-review-only traffic; no counter reset",
+  "GradleCallsThisReview": 0
+}

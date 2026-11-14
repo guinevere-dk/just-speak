@@ -1,0 +1,50 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_AUTHORIZED_OR_APPLIED",
+  "previousCumulativeMs": 3209132,
+  "previousUnusedBeforeFurtherPrepMs": 390868,
+  "measuredPythonSealSecondsApprox": 331.734,
+  "measuredPsPreflightMs": 93799,
+  "minimumStopReserveMs": 60000,
+  "sumBeforeCopyOrGradleMs": 485533,
+  "a2SourceControlMinimumBytes": 304927017,
+  "previousRootBytes": 4216479049,
+  "previousAttemptRootGrowthBytes": 338365152,
+  "currentFreeBytes": 9173958656,
+  "freeAboveCurrentEarlyStopBytes": 449806336,
+  "afterMinimumFreshSourceHeadroomBytes": 144879319,
+  "freeAdditionalBytesFor12GiB": 3710943232,
+  "networkObservation": {
+    "observedUtc": "2026-11-14T00:50:34.3779941Z",
+    "physicalAdapters": 2,
+    "hostReceiveSinceOriginalBaselineBytes": 2175937578,
+    "remainingBefore8GiB": 6413997014,
+    "freeBytes": 9173958656,
+    "currentGuardBaselineValid": true,
+    "scope": "Whole-host physical adapter receive, not POM-review-only traffic; no counter reset",
+    "GradleCallsThisReview": 0
+  },
+  "recommendation": {
+    "cumulativeTimeCapMs": 7200000,
+    "increaseOverOriginalCapMs": 3600000,
+    "carryAllPreviousAndFurtherPreparation": true,
+    "nextAttempt": 2,
+    "newGradleMaximumThisProposal": 1,
+    "perGradleMaximumMs": 1200000,
+    "attempt3": "HOLD",
+    "hostReceiveCapBytes": 8589934592,
+    "newBatchRootCapBytes": 10737418240,
+    "entryFreeBytes": 12884901888,
+    "ongoingFreeBytes": 8589934592,
+    "earlyStopReserveBytes": 134217728,
+    "cost": 0,
+    "freshA2SourceAndMutableOnly": true,
+    "preserveA1AndExistingApproval": true,
+    "newBudgetBindingAndTestsRequired": true
+  },
+  "estimateOnly": {
+    "futureFreshPreparationMinutes": "8-12 plus specific policy/binding review",
+    "diagnosticMaximumMinutes": 20,
+    "completionGuaranteed": false
+  },
+  "currentReviewDuration": "Separate review evidence; any work charged to future preparation must be carried, never reset. Actual final debit must be measured at later authorized invocation."
+}

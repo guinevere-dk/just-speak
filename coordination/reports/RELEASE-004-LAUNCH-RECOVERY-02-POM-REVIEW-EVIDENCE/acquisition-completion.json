@@ -1,0 +1,17 @@
+{
+  "status": "BOTH_OFFICIAL_POMS_AND_SHA1_MATCH_REVIEW_ONLY",
+  "newRequestUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom.sha1",
+  "newRequests": 1,
+  "newBodyBytes": 40,
+  "bodySha256": "1a56d138518bc92c817607422555bdb25ba24a9eccaf08950174ef3def23c504",
+  "bothSha1Matched": true,
+  "sha256SidecarStatus": "Portal303 to Maven Central404; already observed once, not retried",
+  "initialStopReason": "Duplicate-URL guard blocked redundant Central sha256 request before network; original receipt preserved",
+  "initialResponseBodyBytes": 2256,
+  "totalResponseBodyBytes": 2296,
+  "actualHttpRequestsTotal": 6,
+  "retries": 0,
+  "GradleCalls": 0,
+  "policyChanged": false,
+  "observedUtc": "2026-11-14T00:46:03.935759+00:00"
+}

@@ -1,0 +1,75 @@
+{
+  "sameDeclaredResolutionFields": true,
+  "left": {
+    "identity": {
+      "modelVersion": "4.0.0",
+      "groupId": "org.jetbrains.kotlin.plugin.serialization",
+      "artifactId": "org.jetbrains.kotlin.plugin.serialization.gradle.plugin",
+      "version": "1.9.24",
+      "packaging": "pom"
+    },
+    "dependencies": [
+      {
+        "groupId": "org.jetbrains.kotlin",
+        "artifactId": "kotlin-serialization",
+        "version": "1.9.24"
+      }
+    ],
+    "descriptive": {},
+    "schemaLocation": "http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
+  },
+  "right": {
+    "identity": {
+      "modelVersion": "4.0.0",
+      "groupId": "org.jetbrains.kotlin.plugin.serialization",
+      "artifactId": "org.jetbrains.kotlin.plugin.serialization.gradle.plugin",
+      "version": "1.9.24",
+      "packaging": "pom"
+    },
+    "dependencies": [
+      {
+        "groupId": "org.jetbrains.kotlin",
+        "artifactId": "kotlin-serialization",
+        "version": "1.9.24"
+      }
+    ],
+    "descriptive": {
+      "developers/developer/name": "Kotlin Team",
+      "developers/developer/organization": "JetBrains",
+      "developers/developer/organizationUrl": "https://www.jetbrains.com",
+      "url": "https://kotlinlang.org/",
+      "licenses/license/name": "The Apache License, Version 2.0",
+      "licenses/license/url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+      "description": "Kotlin compiler plugin for kotlinx.serialization library",
+      "scm/connection": "scm:git:https://github.com/JetBrains/kotlin.git",
+      "scm/developerConnection": "scm:git:https://github.com/JetBrains/kotlin.git",
+      "scm/url": "https://github.com/JetBrains/kotlin",
+      "name": "Kotlin compiler plugin for kotlinx.serialization library"
+    },
+    "schemaLocation": "http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+  },
+  "metadataOnlyInRight": [
+    "description",
+    "developers/developer/name",
+    "developers/developer/organization",
+    "developers/developer/organizationUrl",
+    "licenses/license/name",
+    "licenses/license/url",
+    "name",
+    "scm/connection",
+    "scm/developerConnection",
+    "scm/url",
+    "url"
+  ],
+  "schemaLocationDifferent": true,
+  "scope": "Declared literal marker identity/packaging/one dependency only; no execution, transitive closure or trust decision",
+  "trustApplied": false,
+  "GradleCalls": 0,
+  "AAB_READY": false,
+  "tests": {
+    "run": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

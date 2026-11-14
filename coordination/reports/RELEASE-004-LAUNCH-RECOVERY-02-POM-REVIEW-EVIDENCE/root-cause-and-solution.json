@@ -1,0 +1,79 @@
+{
+  "status": "CAUSE_CONFIRMED_FROM_PUBLISHED_BYTES_AND_STATIC_SOURCE",
+  "collector": {
+    "relativePath": "artifacts/launch-recovery02-rework-20261113/maven-bootstrap-audit-driver.py",
+    "sha256": "bb1c1d67e09c12fc11cbb59a546ae07b61fa0d5f3a3f92432dd4889a5d248e3d",
+    "lines": [
+      143,
+      149
+    ],
+    "pluginMarkerOrder": [
+      "https://plugins.gradle.org/m2",
+      "https://repo.maven.apache.org/maven2"
+    ],
+    "behavior": "obtain returns first successful metadata response"
+  },
+  "actualIncludedBuild": {
+    "path": "node_modules/expo-modules-autolinking/android/expo-gradle-plugin/settings.gradle.kts",
+    "order": [
+      "mavenCentral()",
+      "google()",
+      "gradlePluginPortal()"
+    ],
+    "requestedPlugin": "org.jetbrains.kotlin.plugin.serialization",
+    "version": "1.9.24"
+  },
+  "historicalExpectedMatchesOfficialPortal": true,
+  "observedCacheMatchesOfficialCentral": true,
+  "resolutionFieldsEqual": true,
+  "extraCentralFields": [
+    "name",
+    "description",
+    "url",
+    "licenses",
+    "developers",
+    "scm"
+  ],
+  "formatDifferences": [
+    "XML declaration",
+    "schemaLocation http vs https",
+    "whitespace"
+  ],
+  "compromiseEstablished": false,
+  "runtimeNetworkOriginProven": false,
+  "publisherSignatureVerified": false,
+  "sameOriginSha1Values": {
+    "plugin-portal": "e199c4bb3d1ea4fa6f461ec3aa2603f4c3d03f27",
+    "maven-central": "040930f37982202c22187650c87dbc41dc304697"
+  },
+  "currentPolicy": {
+    "componentCount": 317,
+    "artifactCount": 809,
+    "checksumCount": 811,
+    "alternatives": 2,
+    "sha256": "68853dac3da641ec3cd3419379c4638bbf93c7bab32fd8d74a14b4019e1f6036",
+    "changed": false
+  },
+  "proposedOnly": {
+    "preserveAllExistingPins": true,
+    "exactOnePomAlternativeAfterApproval": true,
+    "expectedCounts": {
+      "components": 317,
+      "artifacts": 809,
+      "checksums": 812,
+      "alternatives": 3
+    },
+    "thirdHashAccepted": false,
+    "repositoryOrSourceChanges": false,
+    "newTrustApplied": false
+  },
+  "testsThisReview": {
+    "pomComparison": 12,
+    "strictPolicy": 28,
+    "mavenPolicy": 30,
+    "totalPassed": 70,
+    "failed": 0,
+    "skipped": 0,
+    "GradleInvoked": 0
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "scope": "Review-only public metadata; not a trust policy",
+  "startedUtc": "2026-11-14T00:45:20.978747+00:00",
+  "maxSeconds": 120,
+  "maxTotalBytes": 1048576,
+  "requests": [
+    {
+      "repository": "plugin-portal",
+      "requestedUrl": "https://plugins.gradle.org/m2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom",
+      "redirects": [],
+      "status": 200,
+      "finalUrl": "https://plugins.gradle.org/m2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom",
+      "bytes": 707,
+      "sha256": "e15425b74ed3c48d6aee0f21deef4c4399e96d5e25677bf155954d3816116482",
+      "sha1": "e199c4bb3d1ea4fa6f461ec3aa2603f4c3d03f27",
+      "rawFile": "plugin-portal.pom",
+      "headers": {
+        "Content-Type": "application/xml; charset=UTF-8",
+        "Content-Length": "707",
+        "Last-Modified": "Tue, 7 May 2024 08:05:53 GMT"
+      }
+    },
+    {
+      "repository": "plugin-portal",
+      "requestedUrl": "https://plugins.gradle.org/m2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom.sha256",
+      "redirects": [
+        {
+          "from": "https://plugins.gradle.org/m2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom.sha256",
+          "to": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom.sha256",
+          "status": 303
+        }
+      ],
+      "status": 404,
+      "finalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom.sha256"
+    },
+    {
+      "repository": "plugin-portal",
+      "requestedUrl": "https://plugins.gradle.org/m2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom.sha1",
+      "redirects": [],
+      "status": 200,
+      "finalUrl": "https://plugins.gradle.org/m2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom.sha1",
+      "bytes": 40,
+      "sha256": "5aafb76d5f50665e21fc0abb36a78e8077cd866ca955eea524dd7a855fbb574a",
+      "sha1": "9c801313090804955eb0770f3c3e726fceed80d4",
+      "rawFile": "plugin-portal.pom.sha1",
+      "headers": {
+        "Content-Type": "text/plain; charset=UTF-8",
+        "Content-Length": "40"
+      }
+    },
+    {
+      "repository": "maven-central",
+      "requestedUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom",
+      "redirects": [],
+      "status": 200,
+      "finalUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom",
+      "bytes": 1509,
+      "sha256": "b24f5df79d10a8df52b0c7fc2766ec4907ab8c3cefe2b95082c95f3f870a0327",
+      "sha1": "040930f37982202c22187650c87dbc41dc304697",
+      "rawFile": "maven-central.pom",
+      "headers": {
+        "Content-Type": "text/xml",
+        "Content-Length": "1509",
+        "Last-Modified": "Tue, 07 May 2024 06:11:28 GMT",
+        "ETag": "\"ba90092100a51a73c265810d9e157fd6\""
+      }
+    },
+    {
+      "repository": "maven-central",
+      "requestedUrl": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/plugin/serialization/org.jetbrains.kotlin.plugin.serialization.gradle.plugin/1.9.24/org.jetbrains.kotlin.plugin.serialization.gradle.plugin-1.9.24.pom.sha256",
+      "redirects": []
+    }
+  ],
+  "GradleCalls": 0,
+  "trustPolicyChanged": false,
+  "independentPublisherSignatureVerified": false,
+  "status": "STOP",
+  "failureType": "AssertionError",
+  "finishedUtc": "2026-11-14T00:45:23.178891+00:00",
+  "elapsedSeconds": 2.2,
+  "responseBodyBytes": 2256,
+  "retryCount": 0
+}

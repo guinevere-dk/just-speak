@@ -6,21 +6,21 @@
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [최신 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW — ACTUAL_CHECKSUM_MISMATCH_STOP
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW — POM_CAUSE_CONFIRMED_EXECUTION_HOLD
 
 | 항목 | 현재 |
 |---|---|
-| 상태 | **REVIEW / 새 Gradle1/3 실행, 실제 POM SHA256 불일치로 중단**. 미등록 checksum과 구분, 재호출0 |
-| 지시서 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md). 원격68b6e4d clean/fetch/ff-only 및 사용자 정리·재개 승인 |
-| 구현 | `28721aaf2dbf2f3cf497e3ec8c038a8e236480ff` — 미시작a1 r2 재결속·동일1회표식·.NET 경로검사. 원래 v1/앱/runner 보존 |
-| 정리 | `5f04757745c970d5cd72a40bb81b856618c96388` — QA RAM1개2,684,420,096bytes. AVD96파일 metadata동일. RAM3개/cache2곳 보존. [정리 결과](reports/STORAGE-CLEANUP-20261114-RESULT.md) |
-| 실제 실행 | 새1/3, 이전PhaseA1/1. exit1/자손0/abort없음. taskEntry0·graph없음. AAB/서명0/1 유지 |
-| 정확한 차단 | Kotlin serialization plugin1.9.24 POM expected `e15425b7…` vs actual `b24f5df7…`. 기존 Plugin Portal 증거와 MavenRepo 관측 바이트 불일치. 변조 여부 미확정, 정책 변경0 |
-| 한도 | 누적53분29.132초, 종료 시 남은상한6분30.868초(추가 준비 전). 호스트수신802,665,698bytes, root4,216,479,049bytes, 최저C여유9,586,003,968bytes. 한도 초기화0 |
-| 검증 | **425 PASS/0 FAIL/0 SKIP**, 초기 fixture cleanup 실패 수정 후 재통과, 핵심입력13개 실행 후 SHA일치, workspace/diff 확인 |
-| 보고 | [RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [실제 증거](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESUME-EVIDENCE/review-evidence-index.json) |
-| 단일 우선 P0 | L1 actual graph/서명 Internal88 없음. 다음 최소 검토는 정확한 POM1좌표 공식 배포 차이 입증과 별도 해시 정책 검토·남은 시간 재산정 |
-| 보존/검토 | 동결app/runner/server·키/Firebase/DB·녹음/원본cache/실패증거 보존. Play/운영/기기/AI/실결제0. L1~L5 BLOCKED/L6 UNKNOWN·AAB_READY=false·NO_GO·TASK026/028/TrackB HOLD. ChatGPT 검토 대기, 다음TASK없음 |
+| 상태 | **REVIEW / 공식 POM 저장소별 표현 차이·수집 순서 불일치 원인 확인**. 사용자 최신 지시로 실제 Gradle재실행·신규hash신뢰 적용HOLD |
+| 지시 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md) + 이번 사용자 공식 출처/내용·해결/예산 검토 요청. 원격050a4ef clean/fetch/ff-only |
+| 원인 | Portal707bytes=`e15425b7…` 기존expected, Central1509bytes=`b24f5df7…` 실패actual. 좌표/직접의존성 동일, 추가설명 metadata. collector Portal우선 vs Expo Central우선 |
+| 권장안 | 해당 POM1파일 두 공식SHA256의 정확한 대안만 별도 검토. 기존809artifact/811pin 모두보존→예상812pin. 아직 적용0 |
+| 이번 수행 | Gradle0/새신뢰0/제품·runner·정책변경0. 공식HTTP6요청/성공본문2296bytes/재시도0. 70검토시험PASS |
+| 누적 실행 | 추가1/3·이전PhaseA1/1·AAB서명0/1. 실제graph없음. 이전425시험은 과거증거로보존 |
+| 예산 제안 | 누적60→120분(+60,과거·검토·후속준비승계),다음a2한번/Gradle최대20분,a3HOLD. network8GiB/root10GiB/비용0 유지,진입Cfree12GiB. 전부미승인·미적용 |
+| 현재 관측 | 09:50:34KST Cfree9,173,958,656bytes,누적hostRX2,175,937,578bytes. 기존종료누적53분29.132초/당시잔여6분30.868초는추가준비전값 |
+| 보존 구현/정리 | 기존 `28721aaf2dbf2f3cf497e3ec8c038a8e236480ff`, RAM1개 정리 `5f04757745c970d5cd72a40bb81b856618c96388` 보존. 이번추가삭제0 |
+| 보고 | [상세 POM검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-POM-REVIEW-20261114.md) · [RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [원인 증거](reports/RELEASE-004-LAUNCH-RECOVERY-02-POM-REVIEW-EVIDENCE/root-cause-and-solution.json) |
+| P0/검토 | 실제release graph/서명Internal88 부재. 무결성 대안·추가시간/공간을 승인·검증하기 전실행금지. L1~L5 BLOCKED/L6 UNKNOWN·AAB_READY=false·NO_GO·TASK026/028/TrackB HOLD. ChatGPT 검토대기,다음TASK없음 |
 
 ## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW → ChatGPT PASS (문서만)
 

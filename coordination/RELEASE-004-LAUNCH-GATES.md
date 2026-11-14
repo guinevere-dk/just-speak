@@ -1,22 +1,22 @@
 # RELEASE-004 — 출시 관문 단일 상태표
 
-- **LAUNCH-RECOVERY-01 문서 PASS / LAUNCH-RECOVERY-02 REVIEW: 새 Gradle1/3 실행·실제 POM SHA256 불일치 중단 / 2026-11-14 KST.** 최초 공개 출시일 **2026-11-11 — MISSED**.
+- **LAUNCH-RECOVERY-02 REVIEW: 공식 POM 원인 확인 / Gradle 재실행·신규해시 적용HOLD / 2026-11-14 KST.** 최초 공개 출시일 **2026-11-11 — MISSED**.
 - 전체 **PRODUCTION_NO_GO / AAB_READY=false / PUBLIC_COST_CLOSURE=false / 기능 OFF**.
 - 대상은 한국 출시명 마이 오픽(My OPIc), 무료 월 3회와 월 구독 `monthly-33` 12,900원·총 33회다. 상품 판매 상태는 L3에 기록한다.
-- 최신 원격 기준 `68b6e4d3707d715dedb8803d57ea975151a74ccc`, 재개 구현 `28721aaf2dbf2f3cf497e3ec8c038a8e236480ff`, 단일 RAM 정리 `5f04757745c970d5cd72a40bb81b856618c96388`. 최종 REVIEW SHA는 Git 이력/응답과 대조. [결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [CURRENT](CURRENT.md). 현 운영/Play 상태는 별도 실측 필요.
+- 최신 검토 원격 기준 `050a4ef68323e18924be6265cfb1beb8e2afd87d`, 재개 구현 `28721aaf2dbf2f3cf497e3ec8c038a8e236480ff`, 단일 RAM 정리 `5f04757745c970d5cd72a40bb81b856618c96388`. 최종 REVIEW SHA는 Git 이력/응답과 대조. [결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [CURRENT](CURRENT.md). 현 운영/Play 상태는 별도 실측 필요.
 
 ## 필수 출시 관문
 
 | ID | 이전 → 현재 | 최신 관련 증거일·SHA와 확인 계층 | 실사용 차단 | 해제 조건·재검증·승인 주체 |
 | --- | --- | --- | --- | --- |
-| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/14 [재개 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md): RAM1개2.5GiB 정리, 입력39,033개 검증,425시험PASS. 실제 새Gradle1/3 exit1/자손0, Kotlin serialization1.9.24 POM SHA256 불일치로 strict 거부. 이전PhaseA1/1 보존. | 실제 release graph·완전한 의존성·정식 서명 AAB 없음. 공간 관문은 해소됐으며 현재 실제 차단은 POM checksum mismatch. | 정확한 POM1좌표의 공식 배포 바이트·의미를 검토하고 정당한 차이 입증 시 별도 해시 정책 검토. 새 승인분 잔여2회지만 실제 mismatch 중단 유지, 누적53분29.132초·종료 시 잔여상한6분30.868초에서 추가 준비 차감. 예산 초기화 없음. AAB·Play 등 별도 승인. |
+| L1 배포 후보·서명 AAB | BLOCKED → **BLOCKED** | 11/14 [공식 POM 검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-POM-REVIEW-20261114.md): Portal기존expected와 Central실패actual 각각공식원문일치, 직접의존성동일. 수집기Portal우선 vs ExpoCentral우선 원인확인,70검토시험PASS. 기존새Gradle1/3·graph0. | 실제release graph·전체closure·정식서명AAB없음. 정책적용과재실행은사용자지시로HOLD. | 정확한POM1개 두SHA대안 검토승인, 기존누적승계120분cap/a2한회20분/Cfree12GiB 제안(미적용). network8GiB/root10GiB/비용0유지. 새 승인바인딩·합성검증 후에만재개;AAB·Play별도승인. |
 | L2 핵심 앱 E2E | BLOCKED → **BLOCKED** | 11/11 `7db57e17317f0076b4de8ee8c60cfddd0294d9cb`, 11/12 기준 커밋에 ChatGPT 검토. 기기 신원·Debug APK 서명/내용만 확인, 설치·녹음0. 소스에서 QA06 vault 비활성·expo-audio 확인. [CAP20 결과](reports/RELEASE-004-PUBLIC-CAPACITY-20-RESULT.md) · [검토](reports/RELEASE-004-PUBLIC-CAPACITY-20-CHATGPT-REVIEW.md) | Google 로그인→vault→질문→M4A 저장·재실행→ASR→생성·분석/오류 복구의 동일 후보 실증 부재. 분석은 후보 계정 경로에서도 거부 | L1의 signed Internal Play 설치본 하나를 선택. 사용자 승인된 테스터·데이터·기기에서 새 녹음·재생·저장, 제한 AI·복구를 실측. AI 검증은 L4/L5의 통제 확인과 별도 승인 이후 진행 |
 | L3 무료·구독·권리 | BLOCKED → **BLOCKED** | 11/12 기준 소스에 무료3/월 총33·12,900원. 11/08 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`에 과거 미활성/기존 횟수권 정책 충돌, 11/04 서버 `8d31ca303c7ab3cc40b910c667c013d537d5f9bf`는 합성 회귀. [상품 계약](../src/commerce/billing/INTEGRATION.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [서버 검증](reports/RELEASE-003-RESULT.md) | 현재 Play 활성 상태 UNKNOWN. 구매 확인·예약/차감·복원·환불 및 RTDN 미실측. 유료 권리와 기존 회수·삭제 기록 보존 필요 | 소유자가 실제 상품/트랙·라이선스 테스터 및 기존 원장 보존 절차 확인. 사용자 승인 후 검증용 구매/복원/갱신·취소·환불/중복 이벤트에서 지급·차감·ACK·RTDN 대사 확인 |
 | L4 AI 비용·한도·중단 | BLOCKED → **BLOCKED** | 11/11 CAP17 `3a4c0dd55d0b093682b424aafc5de1b85d2756b8` test-only, CAP18 `d1e5f0b10538737222c67316a2d73f8abfbd761f` 실험 사전검토. 11/08 운영 확인 당시 공유 조직 강제 월 $15, just-speak 프로젝트 한도 없음. [CAP17](reports/RELEASE-004-PUBLIC-CAPACITY-17-RESULT.md) · [CAP18](reports/RELEASE-004-PUBLIC-CAPACITY-18-RESULT.md) · [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) | 모든 live 진입점 비용 예약·기동 HOLD·긴급 OFF·복구·경보 미실증. 현재 프로젝트 cap·키 귀속·공급자 usage/실청구 UNKNOWN | 소유자가 전용 시험 프로젝트/키 귀속·강제 한도와 수신 책임자 확인. 사용자 별도 승인 후 비개인 SHA 고정 2파일로 ASR 최대 2회·재시도0, usage/집계/청구 대조. Terra 계수·생성, 운영 적용과 장애 시험은 별도 범위 |
 | L5 운영 연결·롤백 | BLOCKED → **BLOCKED** | 11/08 운영 보고 `7ebd789be6f57b39229faf68d3f7707e8c0d7cb1`의 Render 두 배포 관측과 11/04 Track B 실행 전 STOP. Git 후보와 실배포 분리. [운영 확인](reports/RELEASE-004-PUBLIC-OPS-VERIFY-09-RESULT.md) · [Track B](reports/RELEASE-004-RESULT.md) | 현재 배포·Firebase·flag UNKNOWN. 독립 백업/격리 복원, 비용 중단·롤백·알림 실수신 및 운영 책임 미증명 | 소유자가 두 서비스 SHA·비밀 제외 설정/권한·책임자·예비금·독립 저장 위치 확인. 사용자 별도 승인 후 호환 복원과 writer 중단, 알림 수신, 제한 배포·되돌리기에서 권리/비용 원장 보존 검증 |
 | L6 Play 정책·심사 | UNKNOWN → **UNKNOWN** | 11/03 `c2b15ca0b3b8aa4c0026ec6ac445f40f2b65e3b8` 과거 Play 관측, 11/04 R2 `9989b475865155a6f77f9d1d7abcc5a6c1d74668` 재확인 불가, 11/06 인증서만 후속 확인. 11/12 공식 일반 정책 확인. [Play 관측](reports/RELEASE-001-PLAY-GATES.md) · [R2](reports/RELEASE-004-PLAY-FOLLOWUP-R2.md) | 계정 경고·이의 결과, Internal/Production 자격, 최신 listing·Data safety·삭제 이행, 심사 결과는 OWNER_VERIFICATION_REQUIRED | 소유자가 Console에서 현재 경고/트랙/버전/필수 선언과 실제 데이터 처리 일치 확인. 필요 시 심사 제출·공개는 사용자 승인. [개인 계정 테스트 요건](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) · [계정 삭제](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) · [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) |
 
-**변화량:** 관문 해제0/6, 새 실제 Gradle1/3·graph0, 이전PhaseA1/1 소진 보존, AAB0/1 미사용. 공간 차단 해소·구성 단계 진전과 실제 checksum mismatch 중단을 구분한다. 최우선 P0는 L1의 실제 graph/서명 Internal 앱88 후보 부재다.
+**변화량:** 관문해제0/6. 이번Gradle0·새신뢰0,누적추가1/3/이전PhaseA1/1/AAB0/1 보존. 공식POM 내용차이와원인은확인했으나정책적용·실제graph는HOLD. 최우선P0는L1 실제graph/서명Internal88 부재.
 
 ## 2026-11-12 이전 ChatGPT 검토·Phase A READY 승인 기록 (새 실행 증거0)
 
@@ -104,3 +104,7 @@
 ## 2026-11-14 정리 후 재개 REVIEW
 
 승인된 QA RAM1개2.5GiB 정리로 공간 관문을 해소하고 새 Gradle1/3을 실행했다. strict verification이 Kotlin serialization1.9.24 플러그인 POM의 실제 SHA256 불일치를 차단했다. task 진입/graph0, mismatch 이후 pin수정/재호출0. 자손0,425개 회귀PASS. 실제 입력/실행은 진전했으나 **L1~L5 BLOCKED, L6 UNKNOWN, 관문 해제0/6**과 AAB_READY=false/PRODUCTION_NO_GO 유지. 단일 최우선 P0는 L1의 실제 release graph/서명 Internal88 부재다. 해당 POM1좌표의 공식 배포 바이트·의미 비교와 별도 정책 검토 및 시간예산 재산정이 최소 후속 경계다. AAB/서명0/1, 기기/Play/Render/AI/결제0, 모든 HOLD 유지. [RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) · [실제 실패 증거](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESUME-EVIDENCE/checksum-mismatch.json). 출시일은 actual graph/closure·서명·E2E·운영/Play 관문이 남아 미산정.
+
+## 2026-11-14 공식 POM 원인·예산 검토 REVIEW
+
+공식 두 POM과 과거expected/actual가 각각 byte 일치하고 직접의존성도 같다. 사전Portal우선과 실제포함빌드Central우선의 불일치가 확인됐다. 정확한POM1개의 검토된두SHA 허용을 권고하지만 이번신뢰적용0·Gradle0이다. 시간은과거누적과이번준비를승계하는총120분,a2한회최대20분,Cfree12GiB진입을제안하며미승인이다. network8GiB/root10GiB/비용0·AAB0/1·모든HOLD와관문상태유지. [상세검토](reports/RELEASE-004-LAUNCH-RECOVERY-02-POM-REVIEW-20261114.md).
