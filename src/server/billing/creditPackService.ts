@@ -19,10 +19,10 @@ export function verifyCreditPackResponse(raw:any,token:string,binding:string,all
   const state=raw.purchaseStateContext?.purchaseState;
   if(!['PURCHASED','PENDING','CANCELLED'].includes(state)||!['CONSUMPTION_STATE_YET_TO_BE_CONSUMED','CONSUMPTION_STATE_CONSUMED'].includes(details.consumptionState)||!['ACKNOWLEDGEMENT_STATE_PENDING','ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED'].includes(raw.acknowledgementState))throw Error('PLAY_RESPONSE_INVALID');
   if(state==='PURCHASED'&&(typeof raw.orderId!=='string'||!raw.orderId.length||raw.orderId.length>256||/[\x00-\x20\x7f]/.test(raw.orderId)||typeof raw.purchaseCompletionTime!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(raw.purchaseCompletionTime)||!Number.isSafeInteger(Date.parse(raw.purchaseCompletionTime))))throw Error('PLAY_RESPONSE_INVALID');
-  return {purchaseRef:purchaseReference(token),productId:pack.productId,state:state==='PURCHASED'?'purchased' as const:state==='PENDING'?'pending' as const:'canceled' as const,consumptionPending:details.consumptionState!=='CONSUMPTION_STATE_CONSUMED',orderId:raw.orderId,purchaseCompletionTime:raw.purchaseCompletionTime};
+  return {purchaseRef:purchaseReference(token),productId:pack.productId,state:state==='PURCHASED'?'purchased' as const:state==='PENDING'?'pending' as const:'canceled' as const,consumptionPending:details.consumptionState!=='CONSUMPTION_STATE_CONSUMED',orderId:raw.orderId,purchaseCompletionTime:raw.purchaseCompletionTime,purchaseOrigin:raw.testPurchaseContext==null?'real' as const:'test' as const};
 }
 function purchaseContract(s:ReturnType<typeof verifyCreditPackResponse>,now:number){const pack=creditPack(s.productId)!;
-  return JSON.stringify({version:CREDIT_PACK_TERMS_VERSION,terms:CREDIT_PACK_TERMS,productId:pack.productId,credits:pack.credits,catalogPriceKrw:pack.priceKrw,orderId:s.orderId,purchaseCompletionTime:s.purchaseCompletionTime,recordedAtMs:now});
+  return JSON.stringify({version:CREDIT_PACK_TERMS_VERSION,terms:CREDIT_PACK_TERMS,productId:pack.productId,credits:pack.credits,catalogPriceKrw:pack.priceKrw,orderId:s.orderId,purchaseCompletionTime:s.purchaseCompletionTime,recordedAtMs:now,purchaseOrigin:s.purchaseOrigin});
 }
 export class CreditPackService {
   constructor(private readonly deps:CreditPackDependencies){}

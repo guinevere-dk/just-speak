@@ -5,6 +5,7 @@ import { DraftState, RecordingDraft } from '../services/recordingDraft';
 import { ActionButton } from './primitives';
 import { AudioPlayback } from './AudioPlayback';
 import { colors, radius, space, type } from './theme';
+import { RECORDING_AUTO_STOP_SECONDS } from '../config/recordingLimits';
 
 export function RecorderPanel({ draft, state, active, disabled = false, submitDisabled = false, scriptVisible = false, confirmStop = true, statusText, readyPrompt, goalSeconds, startLabel = '녹음 시작', showReadyMeter = false, inline = false, beforeStart, onRequestStart, onCompleted, onRepeatPractice, onSubmit }: {
   draft: RecordingDraft; state: DraftState; active: boolean; disabled?: boolean; submitDisabled?: boolean; scriptVisible?: boolean;
@@ -20,6 +21,9 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
   scriptVisibleRef.current = scriptVisible;
   const stopping = React.useRef(false);
   const starting = React.useRef(false);
+  const autoStopping = React.useRef(false);
+  const completedRef = React.useRef(onCompleted);
+  completedRef.current = onCompleted;
   const startScope=React.useRef({active,epoch:0,mounted:true});
   if(startScope.current.active!==active)startScope.current.epoch++;
   startScope.current.active=active;
@@ -32,6 +36,16 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
     const poll = () => {
       const status = draft.recordingStatus() ?? AudioService.getRecordingState();
       setSeconds(status.durationMillis / 1000); setMeter(recording ? status.metering : undefined);
+      if (status.durationMillis >= RECORDING_AUTO_STOP_SECONDS * 1000 && !autoStopping.current) {
+        autoStopping.current = true;
+        // Invalidate any confirmation before dismissing it so it cannot resume.
+        const completion = draft.autoStop(status.durationMillis);
+        stopDecision.current?.(false); stopDecision.current = null; setStopConfirm(false);
+        void completion.then(async completed => {if(completed) await completedRef.current?.();})
+          .catch(() => Alert.alert('녹음을 확인해 주세요','녹음을 마치지 못했어요. 이전 녹음이 있으면 그대로 남아 있어요.'))
+          .finally(() => {autoStopping.current=false;});
+        return;
+      }
       if (recording && (!status.isRecording || !status.canRecord || status.hasError)) void draft.interrupt();
     };
     poll(); const timer = setInterval(poll, 120); return () => clearInterval(timer);
@@ -144,6 +158,7 @@ export function RecorderPanel({ draft, state, active, disabled = false, submitDi
             {statusText ? <Text style={styles.inlineStatus} numberOfLines={1}>{statusText}</Text> : null}
           </View>
           {/* Simultaneous Pause / Resume and Stop buttons */}
+          <Text testID="recording-auto-stop-notice" style={styles.inlineStatus}>녹음은 3분에 자동으로 마쳐요.</Text>
           {goalSeconds&&seconds>=goalSeconds?<Text testID="recording-goal-time" accessibilityLiveRegion="polite" style={styles.inlineStatus}>목표 시간이에요. 이야기를 마무리해 보세요.</Text>:null}
           <View style={styles.controlRow}>
             <ActionButton

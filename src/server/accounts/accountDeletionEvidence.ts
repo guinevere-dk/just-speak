@@ -41,6 +41,12 @@ const ledgerScopes:Record<BillingDeletionInventory['scope'],readonly string[]>={
  'credit-packs':['credit_accounts','credit_purchases','credit_jobs','credit_recoveries','credit_revocations','credit_recoveries_unattributed'],
  allowances:['allowance_accounts','allowance_periods','allowance_paid_periods','allowance_jobs','allowance_revocations'],subscriptions:['billing_accounts','billing_subscriptions'],
 };
+function validLedgerScopes(scope:BillingDeletionInventory['scope'],scopes:BillingDeletionInventory['scopes'],digest:string){
+ const extra=scope==='credit-packs'&&scopes.some(s=>isObject(s)&&s.scope==='credit_free_windows');
+ const expected=extra?[...ledgerScopes[scope],'credit_free_windows']:ledgerScopes[scope];
+ return scopes.length===expected.length&&scopes.every(s=>keys(s,['scope','count','digest'])&&expected.includes(s.scope)&&integer(s.count)&&isHash(s.digest))
+  &&new Set(scopes.map(s=>s.scope)).size===expected.length&&hash(scopes)===digest;
+}
 const sourceScope:Record<string,BillingDeletionInventory['scope']>={credit_purchases:'credit-packs',allowance_periods:'allowances',billing_subscriptions:'subscriptions'};
 const transactionKey=(value:{source:string;id:string})=>value.source+':'+value.id;
 const sortByKey=<T extends {source:string;id:string}>(values:T[])=>[...values].sort((a,b)=>transactionKey(a).localeCompare(transactionKey(b)));
@@ -53,9 +59,7 @@ function binding(requestId:string,accountId:string,sourceDigest:string){
 function inventoryReceipt(value:BillingDeletionInventory):InventoryReceipt {
  if(!keys(value,['scope','digest','rowCount','scopes','blockers','transactions'])||!Object.hasOwn(ledgerScopes,value.scope)||!isHash(value.digest)||!integer(value.rowCount)
   ||!Array.isArray(value.scopes)||!Array.isArray(value.blockers)||!Array.isArray(value.transactions))fail('ACCOUNT_DELETION_INVENTORY_INVALID');
- const expected=ledgerScopes[value.scope];
- if(value.scopes.length!==expected.length||new Set(value.scopes.map(s=>s.scope)).size!==expected.length||value.scopes.some(s=>!keys(s,['scope','count','digest'])||!expected.includes(s.scope)||!integer(s.count)||!isHash(s.digest))
-  ||hash(value.scopes)!==value.digest)fail('ACCOUNT_DELETION_INVENTORY_INVALID');
+ if(!validLedgerScopes(value.scope,value.scopes,value.digest))fail('ACCOUNT_DELETION_INVENTORY_INVALID');
  if(value.blockers.length)fail('ACCOUNT_DELETION_UNRESOLVED_BILLING');
  for(const t of value.transactions){
   if(!keys(t,['source','id','purchaseRef','document'])||sourceScope[t.source]!==value.scope||!isHash(t.id)||typeof t.purchaseRef!=='string'||!/^play_[a-f0-9]{64}$/.test(t.purchaseRef)||typeof t.document!=='string')fail('ACCOUNT_DELETION_INVENTORY_INVALID');
@@ -82,13 +86,14 @@ function minimalTransaction(t:BillingDeletionInventory['transactions'][number]):
   allowance_periods:['purchaseRef','periodId','total','available','startsAtMs','expiresAtMs','verifiedAtMs','revoked','committedUses'],
   billing_subscriptions:['purchaseRef','productId','basePlanId','state','expiresAtMs','verifiedAtMs','acknowledgementPending'],
  };
- if(!keys(value,fields[t.source]??[],t.source==='billing_subscriptions'?['allowancePeriodKey']:[])||!isObject(value)||value.purchaseRef!==t.purchaseRef)fail('ACCOUNT_DELETION_TRANSACTION_INVALID');
+ if(!keys(value,fields[t.source]??[],t.source==='billing_subscriptions'?['allowancePeriodKey']:t.source==='credit_purchases'?['purchaseOrigin']:[])||!isObject(value)||value.purchaseRef!==t.purchaseRef)fail('ACCOUNT_DELETION_TRANSACTION_INVALID');
  const textFields=['productId','basePlanId','periodId','allowancePeriodKey'];
  for(const [field,v] of Object.entries(value as Record<string,unknown>)){
   if(field==='purchaseRef')continue;
   if(['contractSha256','termsSha256'].includes(field)){if(!isHash(v))fail('ACCOUNT_DELETION_TRANSACTION_INVALID');}
   else if(field==='orderId'){if(typeof v!=='string'||!/^GPA\.\d{4}-\d{4}-\d{4}-\d{5}(?:\.\.\d+)?$/.test(v))fail('ACCOUNT_DELETION_TRANSACTION_INVALID');}
   else if(field==='purchaseCompletionTime'){if(typeof v!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(v)||!integer(Date.parse(v)))fail('ACCOUNT_DELETION_TRANSACTION_INVALID');}
+  else if(field==='purchaseOrigin'){if(v!=='real'&&v!=='test')fail('ACCOUNT_DELETION_TRANSACTION_INVALID');}
   else if(textFields.includes(field)){if(typeof v!=='string'||!/^[A-Za-z0-9_.:-]{1,180}$/.test(v))fail('ACCOUNT_DELETION_TRANSACTION_INVALID');}
   else if(['consumed','revoked','acknowledgementPending'].includes(field)){if(typeof v!=='boolean')fail('ACCOUNT_DELETION_TRANSACTION_INVALID');}
   else if(field==='state'){if(!['expired','revoked'].includes(String(v)))fail('ACCOUNT_DELETION_TRANSACTION_INVALID');}
@@ -169,7 +174,7 @@ export class AccountDeletionEvidence {
   if(new Set(manifest.inventory.map(i=>i.scope)).size!==manifest.inventory.length)fail('ACCOUNT_DELETION_MANIFEST_INVALID');
   for(const i of manifest.inventory){
    if(!keys(i,['scope','digest','rowCount','scopes','transactionCount','transactionsSha256'])||!Object.hasOwn(ledgerScopes,i.scope)||!isHash(i.digest)||!integer(i.rowCount)||!integer(i.transactionCount)||!isHash(i.transactionsSha256)||!Array.isArray(i.scopes)
-    ||i.scopes.length!==ledgerScopes[i.scope].length||new Set(i.scopes.map(s=>s.scope)).size!==i.scopes.length||i.scopes.some(s=>!keys(s,['scope','count','digest'])||!ledgerScopes[i.scope].includes(s.scope)||!integer(s.count)||!isHash(s.digest))||hash(i.scopes)!==i.digest)fail('ACCOUNT_DELETION_MANIFEST_INVALID');
+    ||!validLedgerScopes(i.scope,i.scopes,i.digest))fail('ACCOUNT_DELETION_MANIFEST_INVALID');
    const transactionScope=i.scope==='credit-packs'?'credit_purchases':i.scope==='subscriptions'?'billing_subscriptions':'allowance_paid_periods';
    if(i.transactionCount!==i.scopes.find(s=>s.scope===transactionScope)?.count)fail('ACCOUNT_DELETION_MANIFEST_INVALID');
   }

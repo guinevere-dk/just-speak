@@ -2,6 +2,7 @@ import {randomUUID} from 'crypto';
 import {vaultFixture,accountA} from './fixture';
 import {AccountCommerceClient} from '../../src/accounts/accountCommerceClient';
 import type {VaultSession} from '../../src/accounts/localVaultCoordinator';
+import {adminMonitorV2Fixture} from '../helpers/adminBudget';
 let f:Awaited<ReturnType<typeof vaultFixture>>,vault:VaultSession,client:AccountCommerceClient,fetcher:jest.Mock;
 beforeEach(async()=>{
  f=await vaultFixture();const g=await f.storage.registry.guest();vault=await f.coordinator.login(accountA,{kind:'separate',expectedGuestProfileId:g.profileId,expectedRevision:g.revision,expectedRecordCount:await f.storage.registry.guestRecordCount()});
@@ -19,4 +20,13 @@ test('delayed financial response is rejected after vault logout and raw financia
 });
 test('malformed or foreign provider-shaped response never masquerades as a valid operations view',async()=>{
  fetcher.mockResolvedValueOnce(new Response('{"amount":{"currency":"usd","value":1234}}'));await expect(client.operationsStatus()).rejects.toThrow('OPERATIONS_RESPONSE_INVALID');
+});
+test('v2 is explicitly requested and policy updates use PATCH with a unique change id and no automatic replay',async()=>{
+ fetcher.mockResolvedValue(new Response(JSON.stringify(adminMonitorV2Fixture())));
+ expect((await client.operationsStatusV2()).version).toBe(2);expect(fetcher.mock.calls.at(-1)![0]).toContain('/operations/status?version=2');
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify(adminMonitorV2Fixture())));
+ await client.operationsUpdatePolicy({expectedRevision:3,freeMonthlyBudgetKrw:200000,safetyBufferBps:2500});
+ const [url,opts]=fetcher.mock.calls.at(-1)!;expect(url).toContain('/operations/budget-policy');expect(opts.method).toBe('PATCH');expect(JSON.parse(opts.body)).toEqual({expectedRevision:3,changeId:expect.stringMatching(/^areq_/),freeMonthlyBudgetKrw:200000,safetyBufferBps:2500});
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify({error_code:'OPERATIONS_REAUTH_REQUIRED'}),{status:403}));const before=fetcher.mock.calls.length;
+ await expect(client.operationsControl({expectedRevision:3,action:'stop'})).rejects.toMatchObject({code:'OPERATIONS_REAUTH_REQUIRED'});expect(fetcher).toHaveBeenCalledTimes(before+1);
 });

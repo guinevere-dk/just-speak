@@ -1,5 +1,6 @@
 import type {AccountAdmissionGate} from './accountAdmission';
-import type {AccountCostGate} from './accountCostAuthority';
+import type {AnyAccountCostGate as AccountCostGate} from './accountCostAuthority';
+import {ManagedAiBudget} from './managedAiBudget';
 import {assertGenerationBinding} from './accountInputTokenCounter';
 import {assertAccountAsrBinding,compareMockAsrUsage,measureAccountAsr,MOCK_ASR_USAGE} from './accountAsrEvidence';
 import type {MockAsrUsageStatistic} from './accountAsrEvidence';
@@ -122,7 +123,8 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
       if(prior?.state==='committed')throw Error('ACCOUNT_RESULT_CONFLICT');
       // Quotes are synthetic server evidence, never duration/costTrace from a client.
       // No output recovery path above needs to open or resume the cost writer.
-      if(deps.cost&&(process.env.NODE_ENV!=='test'||ctx.synthetic!==true))throw new GatewayError('SERVICE_NOT_READY');
+      const managed=deps.cost?.authority instanceof ManagedAiBudget;
+      if(deps.cost&&!managed&&(process.env.NODE_ENV!=='test'||ctx.synthetic!==true))throw new GatewayError('SERVICE_NOT_READY');
       if(deps.cost){
         const key=deps.cost.authority.reference(account,job,ctx.operation);
         if(measuring.has(key))throw Error('ACCOUNT_RESULT_PENDING');
@@ -163,7 +165,14 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
           ctx.assertDispatchReady?.();assertParticipation();
           assertMeasuredInput();
           costRef=deps.cost.authority.reference(account!,job!,ctx.operation);
-          try{deps.cost.authority.reserve(costRef,fingerprint,charge!);costReserved=true;}
+          try{
+            if(deps.cost.authority instanceof ManagedAiBudget){
+              const context=deps.cost.context?.(account!,job!,ctx.operation);
+              if(!context)throw new GatewayError('SERVICE_NOT_READY');
+              deps.cost.authority.reserve(costRef,fingerprint,charge!,context);
+            }else deps.cost.authority.reserve(costRef,fingerprint,charge!);
+            costReserved=true;
+          }
           catch{
             // A denied *new* job can release its proven-undispatched customer
             // reservation. A previous ASR reservation/result stays recoverable.
@@ -179,7 +188,7 @@ export function createAccountAiRoutes(deps:{cost?:AccountCostGate;admission?:Acc
         deps.results.fail(account,job,ctx.operation);settlements.reconcileJob(account,job,{forceRelease:true,reason:'INVALID_OUTPUT'});throw new GatewayError('INVALID_UPSTREAM_OUTPUT');
       }
       if(costReserved){
-        const usage=asrMeasurement?compareMockAsrUsage(output[MOCK_ASR_USAGE],asrMeasurement):undefined;
+        const usage=asrMeasurement&&!managed?compareMockAsrUsage(output[MOCK_ASR_USAGE],asrMeasurement):undefined;
         deps.cost!.authority.finish(costRef!,usage?.status==='INCONSISTENT'?'unknown':'success');
         costReserved=false;
         if(usage)try{ctx.reportMockAsrUsage?.(usage);}catch{/* Statistics must not affect settlement. */}

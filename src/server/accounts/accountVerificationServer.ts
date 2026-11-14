@@ -1,10 +1,10 @@
 import type {AccountAdmissionGate} from './accountAdmission';
-import type {AccountCostGate} from './accountCostAuthority';
+import type {AnyAccountCostGate as AccountCostGate} from './accountCostAuthority';
 import {assertPublicLiveBlocked} from '../publicLiveBoundary';
 import {isAdmissionRoute} from './accountAdmissionRoutes';
 import {accountAttemptBudget} from '../adaptiveAiLimits';
 import {APP_UPDATE_POLICY_PATH,AppUpdatePolicy} from '../../config/appUpdate';
-import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS} from '../../config/adminMonitor';
+import {ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2,ADMIN_BUDGET_POLICY,ADMIN_AI_CONTROL} from '../../config/adminMonitor';
 import type {AdminMonitor} from '../admin/adminMonitor';
 import type {SubscriptionSales} from '../billing/subscriptionSales';
 import type {SqliteAiReports} from './aiReports';
@@ -39,7 +39,7 @@ const accountRoutes:Readonly<Record<string,string>>={'/api/v1/account/ai-report'
 export type VerificationDependencies={serviceCost?:AccountCostGate;serviceAdmission?:AccountAdmissionGate;quiescence?:LocalMaintenanceQuiescence;appUpdatePolicy?:AppUpdatePolicy;phase:VerificationPhase;adaptiveAiLimits?:boolean;admissionPolicy?:'allowlist'|'play-licensed';aiExecutionUntilMs?:number;store:BetaStore;safety:BetaSafetyConfig;playIntegrityVerifier:PlayIntegrityVerifier;isReady:()=>boolean;onLog?:(entry:string)=>void;acknowledgementRetries?:boolean;now?:()=>number;
  authority?:{creditPacks?:CreditPackDependencies;sales?:SubscriptionSales;operations?:AdminMonitor;reports?:SqliteAiReports;deletions?:SqliteAccountDeletionRequests;accounts:SqliteAccountStore;verifier:FirebaseTokenVerifier;participation:SqliteAccountServiceParticipation;allowances:SqliteAllowanceLedger;subscriptions:SqliteSubscriptionStore;
   publisher:PlayPublisher&VoidedPurchaseReader;identities:readonly string[];installs:readonly string[];notification:{subscription:string;authenticate:{verify(header:string|undefined):Promise<void>}}};
- ai?:{results:SqliteAccountAiResults;upstream:Pick<GatewayServerOptions,'upstreamMode'|'openAiKey'|'isLiveCallAuthorized'|'mockUpstream'>};};
+ ai?:{results:SqliteAccountAiResults;upstream:Pick<GatewayServerOptions,'upstreamMode'|'openAiKey'|'openAiProjectId'|'isLiveCallAuthorized'|'mockUpstream'>};};
 /** Explicit synthetic dependencies are supported by offline tests. The real
  * entrypoint never serves mocked AI for a user's arbitrary recording. */
 export function createAccountVerificationServer(deps:VerificationDependencies){
@@ -108,7 +108,9 @@ export function createAccountVerificationServer(deps:VerificationDependencies){
   const handlers=server.listeners(event);server.removeAllListeners(event);
   server.on(event,(req:IncomingMessage,res:ServerResponse)=>{
    const path=req.url??'',aiPath=path==='/api/v1/transcribe'||path==='/api/v1/generate-answer';
-   const method=(deps.serviceAdmission&&isAdmissionRoute(path)?(path==='/internal/operations/admission-policy'&&req.method==='PATCH'?'PATCH':path==='/api/v1/billing/checkout-intent'?'POST':'GET'):undefined)??(deps.phase!=='bootstrap'&&deps.authority?.operations&&(path===ADMIN_MONITOR_ACCESS||path===ADMIN_MONITOR_STATUS)?'GET':undefined)??(Object.prototype.hasOwnProperty.call(publicRoutes,path)?publicRoutes[path]:undefined)??(deps.phase!=='bootstrap'&&Object.prototype.hasOwnProperty.call(accountRoutes,path)?accountRoutes[path]:undefined)??(deps.phase==='ai-approved'&&(aiPath||path==='/api/v1/account/ai-result')?'POST':undefined);
+   const operationsMethod=deps.phase!=='bootstrap'&&deps.authority?.operations
+    ?[ADMIN_MONITOR_ACCESS,ADMIN_MONITOR_STATUS,ADMIN_MONITOR_STATUS_V2].includes(path)?'GET':path===ADMIN_BUDGET_POLICY?'PATCH':path===ADMIN_AI_CONTROL?'POST':undefined:undefined;
+   const method=(deps.serviceAdmission&&isAdmissionRoute(path)?(path==='/internal/operations/admission-policy'&&req.method==='PATCH'?'PATCH':path==='/api/v1/billing/checkout-intent'?'POST':'GET'):undefined)??operationsMethod??(Object.prototype.hasOwnProperty.call(publicRoutes,path)?publicRoutes[path]:undefined)??(deps.phase!=='bootstrap'&&Object.prototype.hasOwnProperty.call(accountRoutes,path)?accountRoutes[path]:undefined)??(deps.phase==='ai-approved'&&(aiPath||path==='/api/v1/account/ai-result')?'POST':undefined);
    const deniedAi=(aiPath||path==='/api/v1/account/ai-result')&&(!req.headers['x-verory-account-session']||!req.headers['x-verory-firebase-token']||req.headers['x-verory-ai-workflow']!=='answer_generation');
    // Expiry stops new provider dispatch; account/report reads and encrypted result recovery remain available.
    const aiExpired=aiPath&&deps.aiExecutionUntilMs!==undefined&&(deps.now??Date.now)()>=deps.aiExecutionUntilMs;

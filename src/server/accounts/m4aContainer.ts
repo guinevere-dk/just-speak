@@ -1,7 +1,9 @@
 import {GatewayError} from '../../ai/contracts/gatewayError';
+import {MAX_DECODED_RECORDING_SECONDS} from '../../config/recordingLimits';
 
 // Deliberately restricted, non-fragmented AAC-LC candidate, NOT a codec decoder.
-// No filesystem, URL, process, provider or package access. Runtime remains test-only.
+// No filesystem, URL, process, provider or package access. This is a structural
+// prerequisite only; production duration authority requires complete decoding.
 const MAX_BYTES = 16 * 1024 * 1024;
 const MAX_ENTRIES = 65_536;
 type Box = {kind: string; start: number; body: number; end: number};
@@ -17,7 +19,6 @@ function invalid(): never {throw new GatewayError('UNSUPPORTED_MEDIA');}
 function check(ok: unknown): asserts ok {if (!ok) invalid();}
 
 export function inspectM4aContainer(bytes: Buffer, signal: AbortSignal): M4aContainerInspection {
-  if (process.env.NODE_ENV !== 'test') throw new GatewayError('SERVICE_NOT_READY');
   check(Buffer.isBuffer(bytes) && bytes.length > 0 && bytes.length <= MAX_BYTES);
   let boxCount = 0;
   function alive() {if (signal.aborted) throw new GatewayError('UPSTREAM_TIMEOUT');}
@@ -123,12 +124,11 @@ export function inspectM4aContainer(bytes: Buffer, signal: AbortSignal): M4aCont
     // LC samples must occupy one frame; only the final single sample may be trimmed.
     check(delta === 1024 || (i === runs - 1 && n === 1));
     count += BigInt(n); ticks += BigInt(n) * BigInt(delta);
-    check(count <= BigInt(samples) && ticks <= 180n * BigInt(timescale));
+    check(count <= BigInt(samples) && ticks <= BigInt(MAX_DECODED_RECORDING_SECONDS) * BigInt(timescale));
   }
   check(count === BigInt(samples) && ticks === BigInt(declared));
-  // Independent decoding of the short fixture retained the final 1024-sample
-  // frame despite a trimmed final stts delta. Never let that padding cross 180s.
-  check(BigInt(samples) * 1024n <= 180n * BigInt(timescale));
+  // A final AAC frame may contain padding. The real decoder counts every emitted
+  // PCM frame and applies the inclusive 185s limit; this timeline is not authority.
   const offsets = tables.filter(b => ['stco','co64'].includes(b.kind)); check(offsets.length === 1);
   const offsetBox = offsets[0], width = offsetBox.kind === 'co64' ? 8 : 4, chunks = table(offsetBox, width);
   const stsc = one(tables, 'stsc'), mappings = table(stsc, 12);

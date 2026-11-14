@@ -4,6 +4,8 @@ import {appUpdatePolicy} from '../appUpdatePolicy';
 import {AdminMonitor,operationsConfiguration} from '../admin/adminMonitor';
 import {OperationsStore} from '../admin/operationsStore';
 import {OpenAiCosts} from '../admin/openAiCosts';
+import {managedBudgetConfiguration,openManagedBudgetRuntime,gmailSendToken} from './managedBudgetRuntime';
+import {createRenderInfrastructureMonitor} from '../admin/infrastructureMonitor';
 import {stageManagedVerificationSecrets} from './accountVerificationSecrets';
 import {readFileSync,lstatSync,existsSync} from 'fs';
 import {join} from 'path';
@@ -40,7 +42,8 @@ const key=(path:string)=>{const raw=privateBytes(path,128);try{const hex=raw.toS
  * auto-enables any API/IAM/resource. runGateway and LIVE config are unchanged. */
 export function openAccountVerificationRuntime(env:Readonly<Record<string,string|undefined>>){
  assertPublicLiveBlocked(env);
- const config=readAccountVerificationConfig(env),operationsConfig=operationsConfiguration(env),updatePolicy=appUpdatePolicy(env);
+ const config=readAccountVerificationConfig(env),operationsConfig=operationsConfiguration(env),updatePolicy=appUpdatePolicy(env),managedConfig=managedBudgetConfiguration(env);
+ if(managedConfig&&(config.phase!=='ai-approved'||env.VERORY_BILLING_MODEL!=='credit-packs'||!operationsConfig?.ownerIdentitySha256||!operationsConfig.costs||!env.OPENAI_API_KEY||!env.VERORY_BUDGET_GMAIL_OAUTH_JSON||!env.VERORY_MANAGED_INFRASTRUCTURE_JSON||!env.RENDER_READONLY_API_TOKEN))throw Error('MANAGED_BUDGET_BINDING_REQUIRED');
  if(env.VERORY_BILLING_MODEL!==undefined&&!['subscription','credit-packs'].includes(env.VERORY_BILLING_MODEL))throw Error('BILLING_CONFIGURATION_INVALID');
  if(env.VERORY_CREDIT_PACK_SALES_ENABLED!==undefined&&!['0','1'].includes(env.VERORY_CREDIT_PACK_SALES_ENABLED))throw Error('BILLING_CONFIGURATION_INVALID');
  if(operationsConfig&&config.phase==='bootstrap')throw Error('OPERATIONS_CONFIG_INVALID');
@@ -66,6 +69,7 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
   process.umask(0o077);prepareAccountTestStoreDirectory('/var/data','verory-account-verification');
   const store=new BetaStore(config.safety.storePath);opened.push(store);
   let authority:VerificationDependencies['authority'],ai:VerificationDependencies['ai'];
+  let managed:ReturnType<typeof openManagedBudgetRuntime>|undefined;
   if(config.phase!=='bootstrap'){
    const verifier=firebaseTokenVerifierFromEnv(env);if(!verifier)throw Error('VERIFICATION_AUTH_REQUIRED');
    const accounts=new SqliteAccountStore(join(config.root,'accounts.sqlite'),config.root);opened.push(accounts);
@@ -77,7 +81,7 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    const publisher=new GooglePlayPublisher(async()=>{const token=await access.getAccessToken();if(!token)throw Error('PLAY_AUTH_UNAVAILABLE');return token;});
    let creditPacks:import('../billing/creditPackService').CreditPackDependencies|undefined;
    if(env.VERORY_BILLING_MODEL==='credit-packs'){
-    const ledger=new SqliteCreditPackLedger(join(config.root,'credit-packs.sqlite'),config.root,subscriptionKey!,Date.now,allowances,env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION==='1');opened.push(ledger);
+    const ledger=new SqliteCreditPackLedger(join(config.root,'credit-packs.sqlite'),config.root,subscriptionKey!,Date.now,allowances,env.VERORY_CREDIT_PACK_EXPIRED_LEGACY_MIGRATION==='1',managedConfig?{kind:'kst-calendar-v1',cutoverAtMs:managedConfig.cutoverAtMs}:undefined);opened.push(ledger);
     creditPacks={ledger,publisher,salesEnabled:env.VERORY_CREDIT_PACK_SALES_ENABLED==='1',allowTestPurchases:true,
       accountForBillingBinding:binding=>accounts.accountForBillingBinding(binding),bindingForAccount:id=>accounts.billingBinding(id)};
    }
@@ -87,17 +91,27 @@ export function openAccountVerificationRuntime(env:Readonly<Record<string,string
    if(config.reports){const reports=new SqliteAiReports(join(config.root,'ai-reports.sqlite'),config.root,reportKey!,Number(env.VERORY_AI_REPORT_TTL_MS));opened.push(reports);authority.reports=reports;}
    if(config.phase==='ai-approved'){
     const results=new SqliteAccountAiResults(join(config.root,'account-ai.sqlite'),config.root,resultKey!,Number(env.VERORY_AI_RESULT_TTL_MS));opened.push(results);
-    ai={results,upstream:{upstreamMode:'live',openAiKey:env.OPENAI_API_KEY,isLiveCallAuthorized:true}};
+    ai={results,upstream:{upstreamMode:'live',openAiKey:env.OPENAI_API_KEY,...(managedConfig?{openAiProjectId:operationsConfig!.costs!.projectId}:{}),isLiveCallAuthorized:true}};
+    if(managedConfig){
+     let infrastructureConfig:any;try{const raw=env.VERORY_MANAGED_INFRASTRUCTURE_JSON!;if(raw.length>16384)throw Error();infrastructureConfig=JSON.parse(raw);
+      if(!infrastructureConfig||Object.keys(infrastructureConfig).sort().join(',')!=='disks,postgresIds,serviceIds,tariff')throw Error();
+     }catch{throw Error('MANAGED_INFRASTRUCTURE_CONFIG_INVALID');}
+     const infrastructure=createRenderInfrastructureMonitor({...infrastructureConfig,token:env.RENDER_READONLY_API_TOKEN!,fetch:fetch});
+     managed=openManagedBudgetRuntime({root:config.root,config:managedConfig,ledger:creditPacks!.ledger,
+      projectId:operationsConfig!.costs!.projectId,adminKey:operationsConfig!.costs!.key,inferenceKey:env.OPENAI_API_KEY!,ownerIdentitySha256:operationsConfig!.ownerIdentitySha256!,
+      fetchImpl:fetch,infrastructure,gmailToken:gmailSendToken(env.VERORY_BUDGET_GMAIL_OAUTH_JSON!)});opened.push(managed);
+    }
    }
   }
   let operations:OperationsStore|undefined;
   if(operationsConfig&&authority){
    operations=new OperationsStore(join(config.root,'operations.sqlite'),config.root);opened.push(operations);const ledger=operations;
    const costs=new OpenAiCosts(operationsConfig.costs?{...operationsConfig.costs,load:()=>ledger.loadCosts(),save:v=>ledger.saveCosts(v)}:null);
-   authority.operations=new AdminMonitor(operationsConfig.identities,ledger,costs);
+   authority.operations=new AdminMonitor(operationsConfig.identities,ledger,costs,Date.now,managed?.controller,operationsConfig.ownerIdentitySha256);
   }
   const onLog=operations?(line:string)=>{operations!.observe(line);console.log(line);}:undefined;
-  const server=createAccountVerificationServer({appUpdatePolicy:updatePolicy,onLog,phase:config.phase,admissionPolicy:config.admissionPolicy,adaptiveAiLimits:config.adaptiveAiLimits,aiExecutionUntilMs:config.aiExecutionUntilMs,store,safety:config.safety,playIntegrityVerifier:integrity,isReady:()=>!closed&&store.ready(),authority,ai,acknowledgementRetries:true});
+  const server=createAccountVerificationServer({serviceCost:managed?.gate,appUpdatePolicy:updatePolicy,onLog,phase:config.phase,admissionPolicy:config.admissionPolicy,adaptiveAiLimits:config.adaptiveAiLimits,aiExecutionUntilMs:config.aiExecutionUntilMs,store,safety:config.safety,playIntegrityVerifier:integrity,isReady:()=>!closed&&store.ready(),authority,ai,acknowledgementRetries:true});
+  if(managed){server.once('listening',()=>managed!.start());server.once('close',()=>managed!.close());server.once('error',()=>managed!.close());}
   for(const bytes of keys)bytes.fill(0);
   return {server,close,host:config.host,port:config.port,phase:config.phase};
  }catch(error){close();throw error;}

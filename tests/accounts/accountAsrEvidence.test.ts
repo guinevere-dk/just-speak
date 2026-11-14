@@ -12,7 +12,7 @@ function input(bytes = mockM4a(), duration_ms = 1000): AccountAsrInput {
   };
 }
 
-test.each([1000, 179998, 180000])('sample timeline accepts %i ms and variable-sized samples', async ms => {
+test.each([1000, 179998, 180000, 180002, 185000])('sample timeline accepts %i ms and variable-sized samples', async ms => {
   const request = input(mockM4a(ms), ms + 100);
   const measurement = await measureAccountAsr(request, parser, signal);
   expect(measurement).toMatchObject({
@@ -21,7 +21,7 @@ test.each([1000, 179998, 180000])('sample timeline accepts %i ms and variable-si
   });
 });
 
-test.each([[180002, 180002], [180002, 1000], [1000, 0], [1000, NaN]])(
+test.each([[185002, 185002], [185002, 1000], [1000, 0], [1000, NaN]])(
   'rejects timeline %i ms with timer %s ms', async (measured, reported) => {
     await expect(measureAccountAsr(input(mockM4a(measured), reported), parser, signal)).rejects.toThrow();
   },
