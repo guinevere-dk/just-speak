@@ -138,14 +138,40 @@ $checks|ConvertTo-Json -Compress
         private=text.index("$binding=Read-Lr03Json")
         for guard in ('BATCH_AUTHORIZATION_HASH','BATCH_OUT_OF_SEQUENCE','PRIOR_NETWORK_CARRYOVER',
                       'PRIOR_STORAGE_LIMIT','PRIOR_BATCH_IDENTITY','CONTRACT_AUTHORIZATION_HASH','INIT_PIN_REQUIRED','INIT_HASH',
-                      'TRANSFORM_INIT_PIN_REQUIRED','TRANSFORM_INIT_HASH'):
+                      'TRANSFORM_INIT_PIN_REQUIRED','TRANSFORM_INIT_HASH','LINT_INIT_PIN_REQUIRED','LINT_INIT_HASH',
+                      'R5_POLICY_PIN_REQUIRED','R5_POLICY_HASH'):
             self.assertLess(text.index(guard),private)
         self.assertIn("$locks['init']=Open-Lr03ReadLock (Join-Path $attemptControl 'local87-release-repository.init.gradle')",text)
         self.assertIn('$PrechargedReceiveBytes -ge $priorReceipt.totalReceivedChargeBytes',text)
         self.assertIn('$priorReceipt.sampledStoragePeakBytes)',text)
         self.assertIn('$marker.authorizationSha256=$authorizationSha',text)
         self.assertIn("$null=Get-Lr03BatchSeconds $batch ([DateTimeOffset]::UtcNow)",text)
-        self.assertLess(text.index("$locks['transformInit']=Open-Lr03TransformInit $root $contract"),private)
+        self.assertLess(text.index("$locks['transformInit']=Open-Lr03TransformInit $root $contract $AttemptId"),private)
+        self.assertLess(text.index("$locks['lintInit']=Open-Lr03LintInit $root $contract"),private)
+        self.assertLess(text.index("$locks['strictPolicy']=Open-Lr03ReadLock"),private)
+
+    def test_r5_transform_uses_attempt_copy_and_lint_pin_rejects_drift(self):
+        with tempfile.TemporaryDirectory(prefix='lr03-r5-init-test-') as folder:
+            root=Path(folder)
+            for relative,data in [('control/local87-transform/local87-transform-repository.init.gradle',b'old transform'),
+                                  ('control/local87-r5/local87-transform-repository.init.gradle',b'new transform'),
+                                  ('control/local87-lint/local87-lint-repository.init.gradle',b'lint')]:
+                p=root/relative;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+            checks=self.run_helpers(r'''
+$root=$env:LR03_TEST_DIRECTORY
+$transform=Join-Path $root 'control\local87-r5\local87-transform-repository.init.gradle'
+$lint=Join-Path $root 'control\local87-lint\local87-lint-repository.init.gradle'
+$contract=[pscustomobject]@{transformInitSha256=(Get-FileHash -LiteralPath $transform -Algorithm SHA256).Hash.ToLowerInvariant();lintInitSha256=(Get-FileHash -LiteralPath $lint -Algorithm SHA256).Hash.ToLowerInvariant()}
+$stream=Open-Lr03TransformInit $root $contract 'local87-r5';$stream.Dispose()
+$checks=[ordered]@{r5Accept=$true}
+$reject=$false;try{$stream=Open-Lr03TransformInit $root $contract 'local87-r4';$stream.Dispose()}catch{$reject=$_.Exception.Message -ceq 'TRANSFORM_INIT_HASH'};$checks.globalUnchanged=$reject
+$stream=Open-Lr03LintInit $root $contract;$stream.Dispose();$checks.lintAccept=$true
+[IO.File]::WriteAllText($lint,'changed')
+$reject=$false;try{$stream=Open-Lr03LintInit $root $contract;$stream.Dispose()}catch{$reject=$_.Exception.Message -ceq 'LINT_INIT_HASH'};$checks.lintTamper=$reject
+$reject=$false;try{$stream=Open-Lr03LintInit $root ([pscustomobject]@{});$stream.Dispose()}catch{$reject=$_.Exception.Message -ceq 'LINT_INIT_PIN_REQUIRED'};$checks.lintMissing=$reject
+$checks|ConvertTo-Json -Compress
+''',{'LR03_TEST_DIRECTORY':folder})
+        self.assertTrue(all(checks.values()),checks)
 
     def test_transform_init_pinned_bytes_are_locked_and_tampering_rejected(self):
         with tempfile.TemporaryDirectory(prefix='lr03-transform-test-') as folder:

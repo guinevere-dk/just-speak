@@ -132,12 +132,23 @@ function Get-Lr03PriorIds([string]$Id) {
     for($index=3;$index -lt [int]$Id.Substring(9);$index++){$ids.Add('local87-r'+$index)}
     return ,$ids.ToArray()
 }
-function Open-Lr03TransformInit([string]$Root,$Contract) {
+function Open-Lr03TransformInit([string]$Root,$Contract,[string]$Id='local87-r4') {
+    Assert-Lr03 ($Id -in @('local87-r4','local87-r5')) 'TRANSFORM_INIT_ATTEMPT'
     Assert-Lr03 ($null -ne $Contract.PSObject.Properties['transformInitSha256']) 'TRANSFORM_INIT_PIN_REQUIRED'
     Assert-Lr03 ($Contract.transformInitSha256 -cmatch '^[a-f0-9]{64}$') 'TRANSFORM_INIT_PIN_REQUIRED'
-    $stream=Open-Lr03ReadLock (Join-Path $Root 'control\local87-transform\local87-transform-repository.init.gradle')
+    $relative=if ($Id -ceq 'local87-r5') { 'control\local87-r5\local87-transform-repository.init.gradle' } else { 'control\local87-transform\local87-transform-repository.init.gradle' }
+    $stream=Open-Lr03ReadLock (Join-Path $Root $relative)
     try {
         Assert-Lr03 ((Get-Lr03Hash $stream) -ceq $Contract.transformInitSha256) 'TRANSFORM_INIT_HASH'
+        return $stream
+    } catch { $stream.Dispose(); throw }
+}
+function Open-Lr03LintInit([string]$Root,$Contract) {
+    Assert-Lr03 ($null -ne $Contract.PSObject.Properties['lintInitSha256']) 'LINT_INIT_PIN_REQUIRED'
+    Assert-Lr03 ($Contract.lintInitSha256 -cmatch '^[a-f0-9]{64}$') 'LINT_INIT_PIN_REQUIRED'
+    $stream=Open-Lr03ReadLock (Join-Path $Root 'control\local87-lint\local87-lint-repository.init.gradle')
+    try {
+        Assert-Lr03 ((Get-Lr03Hash $stream) -ceq $Contract.lintInitSha256) 'LINT_INIT_HASH'
         return $stream
     } catch { $stream.Dispose(); throw }
 }
@@ -246,7 +257,13 @@ try {
         $locks['init']=Open-Lr03ReadLock (Join-Path $attemptControl 'local87-release-repository.init.gradle')
         Assert-Lr03 ((Get-Lr03Hash $locks['init']) -ceq $contract.initSha256) 'INIT_HASH'
         if ($AttemptId -in @('local87-r4','local87-r5')) {
-            $locks['transformInit']=Open-Lr03TransformInit $root $contract
+            $locks['transformInit']=Open-Lr03TransformInit $root $contract $AttemptId
+        }
+        if ($AttemptId -ceq 'local87-r5') {
+            $locks['lintInit']=Open-Lr03LintInit $root $contract
+            Assert-Lr03 ($contract.strictPolicySha256 -cmatch '^[a-f0-9]{64}$') 'R5_POLICY_PIN_REQUIRED'
+            $locks['strictPolicy']=Open-Lr03ReadLock (Join-Path $source 'android\gradle\verification-metadata.xml')
+            Assert-Lr03 ((Get-Lr03Hash $locks['strictPolicy']) -ceq $contract.strictPolicySha256) 'R5_POLICY_HASH'
         }
     }
     $locks['wrapper']=Open-Lr03ReadLock $wrapper

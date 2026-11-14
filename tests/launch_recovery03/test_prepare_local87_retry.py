@@ -1,5 +1,6 @@
-import datetime,json,tempfile,unittest
+import datetime,json,subprocess,tempfile,unittest
 from pathlib import Path
+from unittest.mock import patch
 from scripts.launch_recovery03 import prepare_local87_retry as m
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -20,10 +21,10 @@ class RetryPreparationTests(unittest.TestCase):
             self.assertIn(m.r2.APP.encode(),result)
         with self.assertRaisesRegex(ValueError,'ATTEMPT_NOT_APPROVED'):m.wrapper_retry(self.original(),'local87-r6')
 
-    def test_transform_init_is_added_only_to_r4_r5_without_changing_other_flags(self):
+    def test_r4_transform_init_preserves_every_other_flag(self):
         r3=m.wrapper_retry(self.original(),'local87-r3')
         self.assertNotIn(m.TRANSFORM_INIT.encode(),r3)
-        for attempt in ('local87-r4','local87-r5'):
+        for attempt in ('local87-r4',):
             actual=m.wrapper_retry(self.original(),attempt)
             insertion=b"'-I','"+m.TRANSFORM_INIT.encode()+b"',"
             self.assertEqual(actual.count(insertion),1)
@@ -31,6 +32,42 @@ class RetryPreparationTests(unittest.TestCase):
             without=actual.replace(insertion,b'',1)
             expected=r3.replace(b'signed-local87-r3',('signed-'+attempt).encode()).replace(b'/control/local87-r3/',('/control/'+attempt+'/').encode())
             self.assertEqual(without,expected)
+
+    def test_r5_three_exact_inits_preserve_other_wrapper_arguments(self):
+        actual=m.wrapper_retry(self.original(),'local87-r5')
+        self.assertEqual(actual.count(b"'-I'"),3)
+        self.assertEqual(actual.count(m.R5_TRANSFORM_INIT.encode()),1)
+        self.assertEqual(actual.count(m.LINT_INIT.encode()),1)
+        self.assertNotIn(m.TRANSFORM_INIT.encode(),actual)
+        without=actual.replace(b"'-I','"+m.LINT_INIT.encode()+b"', ",b'',1).replace(m.R5_TRANSFORM_INIT.encode(),m.TRANSFORM_INIT.encode())
+        expected=m.wrapper_retry(self.original(),'local87-r4').replace(b'signed-local87-r4',b'signed-local87-r5').replace(b'/control/local87-r4/',b'/control/local87-r5/')
+        self.assertEqual(without,expected)
+
+    def test_previous_frozen_r3_r4_wrapper_bytes_remain_exact(self):
+        original=subprocess.check_output(['git','-C',str(ROOT),'show',m.r2.APP+':scripts/buildAndroidPlayBundle.ps1'])
+        expected={'local87-r3':'0037ccc5f8e5e1233dc08e2ba85a9f02a711e95c15a73d067390a3e40d8644a7',
+                  'local87-r4':'9da562a023fe614b00d73ea03bbdfa307706d184d202f344ca24221c5d7cc8b0'}
+        for attempt,sha in expected.items():self.assertEqual(m.digest(m.wrapper_retry(original,attempt)),sha)
+
+    def test_r5_rebind_changes_only_single_policy_digest(self):
+        raw=b'prefix '+m.r2.AFTER.encode()+b' suffix';new='a'*64
+        self.assertEqual(m.rebind_policy(raw,new),b'prefix '+new.encode()+b' suffix')
+        for bad in (b'no prior pin',raw+raw):
+            with self.assertRaisesRegex(ValueError,'R5_POLICY_BINDING'):m.rebind_policy(bad,new)
+
+    def test_r5_policy_application_archives_before_change_and_refuses_overwrite(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);policy=root/'verification.xml';archive=root/'prior/verification.xml'
+            previous=b'old policy';candidate=b'approved appended policy';policy.write_bytes(previous)
+            with patch.object(m.r2,'AFTER',m.digest(previous)):
+                with self.assertRaisesRegex(ValueError,'R5_CANDIDATE_POLICY_DRIFT'):
+                    m.apply_r5_policy(policy,archive,previous,candidate,'a'*64)
+                self.assertEqual(policy.read_bytes(),previous);self.assertFalse(archive.exists())
+                m.apply_r5_policy(policy,archive,previous,candidate,m.digest(candidate))
+                self.assertEqual(policy.read_bytes(),candidate);self.assertEqual(archive.read_bytes(),previous)
+                policy.write_bytes(previous)
+                with self.assertRaises(FileExistsError):m.apply_r5_policy(policy,archive,previous,candidate,m.digest(candidate))
+                self.assertEqual(policy.read_bytes(),previous);self.assertEqual(archive.read_bytes(),previous)
 
     def test_authorization_exact_hash_and_deadline(self):
         raw=(ROOT/'coordination/reports/RELEASE-004-LAUNCH-RECOVERY-03-LOCAL87-R3-R5-AUTHORIZATION.json').read_bytes()
