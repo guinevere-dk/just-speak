@@ -4,8 +4,8 @@
   "files": [
     {
       "path": ".gitattributes",
-      "bytes": 78,
-      "sha256": "d091f92092b90b850390a844af9a4a56b5a87f379cd6bda9e65b4f3daa45a37a"
+      "bytes": 77,
+      "sha256": "8b09d1726d88fe7e2f82d36ed9b4b85336f2b4993a584ac03ec659bb3a278fe7"
     },
     {
       "path": "dispatch-preflight.json",
@@ -52,5 +52,6 @@
       "bytes": 491,
       "sha256": "694c20c3bbd85f6d49a6964e5b71351905b6f822d2b0e4367935483d92e4e23c"
     }
-  ]
+  ],
+  "hashBasis": "Committed Git blob bytes; Git normalizes .gitattributes line endings. JSON receipt bytes are preserved without normalization."
 }
