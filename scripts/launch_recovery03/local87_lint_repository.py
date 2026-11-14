@@ -23,6 +23,10 @@ def expected_url(key):
     return base+group.replace('.','/')+'/'+module+'/'+version+'/'+name
 
 def select_files(cache,plan,base):
+    # This authenticates the nine-module delta only. A referenced POM pin is
+    # declaration evidence, never proof of its runtime files, inherited graph,
+    # repository metadata, or a version selection in the lint configuration.
+    # Use local87_dependency_preflight for a separately reviewed complete graph.
     expected={(*gav,gav[1]+'-'+gav[2]+'.'+ext) for gav in GAVS for ext in ('pom','jar')}
     require(len(plan['files'])==18 and {tuple(r[k] for k in ('group','module','version','name')) for r in plan['files']}==expected,'LINT_EXACT_PLAN')
     pins=v._pins(base);rows=[]
@@ -74,6 +78,7 @@ def render(manifest_sha,policy_sha):
     return template.replace('__LINT_MANIFEST_SHA256__',manifest_sha).replace('__LINT_POLICY_SHA256__',policy_sha).encode()
 
 def verify_ready(task_root):
+    """Verify the preserved 18-file delta; this is not full lint closure proof."""
     root=Path(task_root).resolve(strict=True);control=root/CONTROL
     for parent in reversed((control,*control.parents)):v._plain(parent,True)
     base=read(control/'base-verification-metadata.xml');candidate=read(control/'verification-metadata-r5.xml')
