@@ -1,0 +1,39 @@
+// Exact authenticated public delta for one continuation attempt.
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import org.gradle.api.artifacts.verification.DependencyVerificationMode
+def value = System.getProperty('myopic.local87.taskRoot')
+if (!value) throw new GradleException('LOCAL87_TASK_ROOT_REQUIRED')
+def root = new File(value).canonicalFile
+def android = new File(root, 'source/android').canonicalFile
+def folder = new File(root, '__PUBLIC_PACKAGE__').canonicalFile
+def repo = new File(folder, 'public-maven').canonicalFile
+def digest = { byte[] b -> MessageDigest.getInstance('SHA-256').digest(b).encodeHex().toString() }
+def guarded = false
+gradle.beforeProject { project ->
+    if (project.rootProject.projectDir.canonicalFile != android) return
+    if (!guarded) {
+        if (gradle.startParameter.taskNames != [':app:bundleInternalPlayRelease'] || !gradle.startParameter.offline || gradle.startParameter.dependencyVerificationMode != DependencyVerificationMode.STRICT) throw new GradleException('LOCAL87_EXACT_OFFLINE_STRICT_TASK_REQUIRED')
+        if (digest(new File(android, 'gradle/verification-metadata.xml').bytes) != '__POLICY_SHA256__') throw new GradleException('LOCAL87_POLICY_IDENTITY')
+        def file = new File(folder, 'public-repository-manifest.json')
+        if (digest(file.bytes) != '__PUBLIC_MANIFEST_SHA256__') throw new GradleException('LOCAL87_PUBLIC_MANIFEST_IDENTITY')
+        def manifest = new JsonSlurper().parse(file)
+        manifest.files.each { row ->
+            def input = new File(repo, row.relativePath).canonicalFile
+            if (!input.toPath().startsWith(repo.toPath()) || !input.isFile() || input.length() != row.bytes || digest(input.bytes) != row.sha256) throw new GradleException('LOCAL87_PUBLIC_INPUT_DIGEST')
+        }
+        guarded = true
+    }
+    project.repositories.exclusiveContent {
+        forRepository {
+            project.repositories.maven {
+                name = 'Local87ContinuationPublic'
+                url = repo.toURI()
+                metadataSources { gradleMetadata(); mavenPom() }
+            }
+        }
+        filter {
+__EXACT_FILTER__
+        }
+    }
+}
