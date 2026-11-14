@@ -65,7 +65,7 @@ $checks|ConvertTo-Json -Compress
                           'Do not assign a reserved PowerShell process variable.')
         self.assertNotIn('C:\\Users\\', text)
         self.assertIn("$helper = Join-Path $control 'playWindowsJob.cs'", text)
-        self.assertIn("$child['JAVA_TOOL_OPTIONS']='-Duser.home='+$home+' -Djava.io.tmpdir='+$temp", text)
+        self.assertIn("$child['JAVA_TOOL_OPTIONS']='-Duser.home='+$candidateHome+' -Djava.io.tmpdir='+$temp", text)
         self.assertNotIn("GetEnvironmentVariable('JAVA_TOOL_OPTIONS'", text)
         self.assertIn("[Environment]::SetEnvironmentVariable('TEMP',$savedTemp,'Process')", text)
         self.assertIn("[Environment]::SetEnvironmentVariable('TMP',$savedTmp,'Process')", text)
