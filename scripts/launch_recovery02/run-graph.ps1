@@ -23,9 +23,12 @@ function Start-GraphOnce($MarkerPath, $Marker, [scriptblock]$StartChild) {
     return (& $StartChild)
 }
 function Assert-GraphPath($Path, [bool]$Directory=$false) {
-    $item = Get-Item -LiteralPath $Path -Force
+    # Direct .NET metadata retains every ancestor check without repeated PowerShell provider overhead.
+    $item = if ($Directory) { [IO.DirectoryInfo]::new($Path) } else { [IO.FileInfo]::new($Path) }
+    $item.Refresh()
+    if (!$item.Exists) { throw 'GRAPH_PATH_TYPE' }
     if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'GRAPH_REPARSE' }
-    if ([bool]$item.PSIsContainer -ne $Directory) { throw 'GRAPH_PATH_TYPE' }
+    if ([bool]($item.Attributes -band [IO.FileAttributes]::Directory) -ne $Directory) { throw 'GRAPH_PATH_TYPE' }
     $parent = if ($Directory) { $item.Parent } else { $item.Directory }
     while ($null -ne $parent) {
         if ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'GRAPH_REPARSE' }
@@ -213,11 +216,19 @@ foreach ($id in $graphPhysicalIds) {
 $root = [IO.Path]::GetFullPath([string]$plan.root).TrimEnd('\')
 $batchState = $null
 if ($plan.approvalId -eq 'RELEASE-004-LAUNCH-RECOVERY-02-GRAPH3-20261113') { $batchState = Assert-GraphBatch $plan }
+$controlRevision=1
+if ($plan.PSObject.Properties['controlRevision']) {
+    if (!$batchState -or $batchState.attempt -ne 1 -or $plan.controlRevision -ne 2) { throw 'GRAPH_CONTROL_REVISION' }
+    $controlRevision=2
+}
+$planLeaf=if($controlRevision -eq 2){'control\graph-plan-r2.json'}else{'control\graph-plan.json'}
+$runnerLeaf=if($controlRevision -eq 2){'control\run-graph-r2.ps1'}else{'control\run-graph.ps1'}
+if($controlRevision -eq 2 -and (Test-Path -LiteralPath (Join-Path $root 'control\graph-invocation.json'))){throw 'GRAPH_REVISION_AFTER_START'}
 $rootPattern = if ($batchState) { '^C:\\b\\[A-Za-z0-9_-]{1,64}\\a[123]$' } else { '^C:\\b\\[A-Za-z0-9_-]{1,64}$' }
 if ($root -notmatch $rootPattern -or
     $root -ne [IO.Path]::GetFullPath($ApprovedRoot).TrimEnd('\') -or
-    [IO.Path]::GetFullPath($PlanPath) -ne (Join-Path $root 'control\graph-plan.json') -or
-    [IO.Path]::GetFullPath($PSCommandPath) -ne (Join-Path $root 'control\run-graph.ps1')) { throw 'GRAPH_APPROVED_ROOT' }
+    [IO.Path]::GetFullPath($PlanPath) -ne (Join-Path $root $planLeaf) -or
+    [IO.Path]::GetFullPath($PSCommandPath) -ne (Join-Path $root $runnerLeaf)) { throw 'GRAPH_APPROVED_ROOT' }
 if ($plan.schemaVersion -ne 1 -or (!$batchState -and $plan.approvalId -ne 'RELEASE-004-LAUNCH-RECOVERY-02-PHASE-A-20261112') -or
     $plan.appSha -ne '0e632c59d775e072936044d5dce247ae74fb8cc2' -or
     $plan.runnerSha -ne 'b48b187cc959e177dea71d8363c3daacdee7bfad' -or

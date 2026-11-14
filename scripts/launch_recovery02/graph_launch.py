@@ -283,6 +283,8 @@ def prepare_graph_plan(manifest_bytes, *, expected_manifest_sha256, approved_roo
               'reviewedHashAlternatives'}
     if isinstance(manifest, dict) and manifest.get('approvalId') == BATCH_APPROVAL_ID:
         fields.add('batch')
+        if 'controlRevision' in manifest:
+            fields.add('controlRevision')
     if not isinstance(manifest, dict) or set(manifest) != fields:
         fail('GRAPH_MANIFEST_SCHEMA')
     if (type(manifest['schemaVersion']) is not int or manifest['schemaVersion'] != 1
@@ -292,6 +294,9 @@ def prepare_graph_plan(manifest_bytes, *, expected_manifest_sha256, approved_roo
     root = _windows(manifest['root'])
     fs = inputs or DiskInputs()
     batch = _prepare_batch(manifest, fs) if manifest['approvalId'] == BATCH_APPROVAL_ID else None
+    revision = manifest.get('controlRevision', 1)
+    if type(revision) is not int or revision not in (1,2) or (revision == 2 and (not batch or batch['attempt'] != 1)):
+        fail('GRAPH_CONTROL_REVISION')
     root_pattern = r'C:\\b\\[A-Za-z0-9_-]{1,64}' + (r'\\a[123]' if batch else '')
     if _key(root) != _key(approved_root) or not re.fullmatch(root_pattern, root, re.I):
         fail('GRAPH_APPROVED_ROOT')
@@ -347,11 +352,15 @@ def prepare_graph_plan(manifest_bytes, *, expected_manifest_sha256, approved_roo
     policy = _join(source, 'android/gradle/verification-metadata.xml')
     job = _join(control, 'playWindowsJob.cs')
     probe = _join(control, 'probe.init.gradle')
-    runner = _join(control, 'run-graph.ps1')
+    runner = _join(control, 'run-graph-r2.ps1' if revision == 2 else 'run-graph.ps1')
     java = _join(manifest['javaHome'], 'bin/java.exe')
     cli_jar = _join(manifest['gradleHome'], 'lib/gradle-gradle-cli-main-9.3.1.jar')
     agent_jar = _join(manifest['gradleHome'], 'lib/agents/gradle-instrumentation-agent-9.3.1.jar')
     required = [policy, job, probe, runner, java, manifest['nodeExe'], cli_jar, agent_jar]
+    if revision == 2:
+        required += [_join(control,'run-graph.ps1'), _join(control,'graph-plan.json')]
+        if fs.exists(_join(control,'graph-invocation.json')):
+            fail('GRAPH_REVISION_AFTER_START')
     required += list(originals.values())
     required += [_join(source, name) for name in originals]
     required += [_join(home, 'bin/java.exe') for home in jdks]
@@ -452,6 +461,7 @@ def prepare_graph_plan(manifest_bytes, *, expected_manifest_sha256, approved_roo
     return {
         'schemaVersion': 1, 'status': 'REVIEWED_INPUT_PLAN_ONLY', 'approvalId': manifest['approvalId'],
         **({'batch': batch} if batch else {}),
+        **({'controlRevision': 2} if revision == 2 else {}),
         'appSha': APP_SHA, 'runnerSha': RUNNER_SHA, 'root': root,
         'manifestSha256': expected_manifest_sha256, 'policySha256': manifest['policySha256'],
         'strictPolicy': strict, 'inputFiles': list(inventory.values()),
@@ -469,7 +479,7 @@ def prepare_graph_plan(manifest_bytes, *, expected_manifest_sha256, approved_roo
 
 def write_graph_plan(plan):
     """Create the single plan file; never create the root or overwrite evidence."""
-    target = Path(_join(plan['root'], 'control/graph-plan.json'))
+    target = Path(_join(plan['root'], 'control/graph-plan-r2.json' if plan.get('controlRevision') == 2 else 'control/graph-plan.json'))
     data = (json.dumps(plan, ensure_ascii=True, sort_keys=True, separators=(',', ':')) + '\n').encode()
     with open(target, 'xb') as stream:
         stream.write(data)

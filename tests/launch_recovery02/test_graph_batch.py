@@ -100,6 +100,29 @@ class BatchPlanTests(unittest.TestCase):
         self.assertIn('synthetic-batch\\a1\\gradle-home', plan['environment']['GRADLE_USER_HOME'])
         self.assertFalse(plan['AAB_READY'])
 
+    def test_unstarted_first_attempt_control_revision_preserves_old_files(self):
+        m,fs=fixture();m['controlRevision']=2
+        for suffix,data in [('control/run-graph-r2.ps1',b'NEW_REVIEWED_RUNNER'),('control/graph-plan.json',b'OLD_PLAN_PRESERVED')]:
+            path=launch._join(m['root'],suffix);key=launch._key(path)
+            fs.files[key]=data;fs.fingerprints[key]=original.digest(data)
+            m['inputFiles'].append({'path':path,'sha256':original.digest(data),'bytes':len(data)})
+        plan=self.prepare(m,fs)
+        self.assertEqual(plan['controlRevision'],2)
+        self.assertEqual(plan['launcherSha256'],original.digest(b'NEW_REVIEWED_RUNNER'))
+        self.assertIn(launch._key(launch._join(m['root'],'control/run-graph.ps1')),fs.files)
+        fs.ambient.add(launch._key(launch._join(m['root'],'control/graph-invocation.json')))
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_REVISION_AFTER_START'):
+            self.prepare(m,fs)
+
+    def test_control_revision_cannot_skip_marker_or_switch_other_attempt(self):
+        for attempt,revision in ((1,3),(2,2)):
+            m,fs=fixture(attempt);m['controlRevision']=revision
+            with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_CONTROL_REVISION'):
+                self.prepare(m,fs)
+        m,fs=fixture();m['controlRevision']=2
+        with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_REQUIRED_INPUT_MISSING'):
+            self.prepare(m,fs)
+
     def test_preparation_debit_required_nonnegative_and_within_remaining_budget(self):
         m,fs=fixture();del m['batch']['preparationDebitSha256']
         with self.assertRaisesRegex(launch.GraphLaunchError,'GRAPH_BATCH_SCHEMA'):
@@ -295,6 +318,37 @@ try{[void](Get-GraphChildTimeout 1500000L 1440000L 60000L)}catch{
   if($_.Exception.Message -eq 'GRAPH_PREFLIGHT_TIME_LIMIT'){$blocked=$true}
 }
 if(!$blocked){throw 'EXHAUSTED_PREFLIGHT_ALLOWED_CHILD'}
+""")
+
+    def test_direct_dotnet_metadata_rejects_missing_wrong_type_and_junction_ancestor(self):
+        self.run_function(r"""
+$d=$ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Assert-GraphPath'},$false)
+. ([scriptblock]::Create($d[0].Extent.Text))
+$fixtureRoot=Join-Path ([IO.Path]::GetTempPath()) ('graph-path-fixture-'+[Guid]::NewGuid().ToString('N'))
+$target=Join-Path $fixtureRoot 'target';$junction=Join-Path $fixtureRoot 'junction'
+[void][IO.Directory]::CreateDirectory($target)
+$file=Join-Path $target 'public.txt';[IO.File]::WriteAllText($file,'SYNTHETIC')
+try {
+    Assert-GraphPath $file
+    Assert-GraphPath $target $true
+    foreach($case in @(@((Join-Path $fixtureRoot 'missing'),$false),@($file,$true),@($target,$false),@($null,$false))){
+        $rejected=$false
+        try { Assert-GraphPath $case[0] $case[1] } catch { $rejected=$true }
+        if(!$rejected){throw 'INVALID_METADATA_PATH_ACCEPTED'}
+    }
+    [void](New-Item -ItemType Junction -Path $junction -Target $target)
+    foreach($path in @($junction,(Join-Path $junction 'public.txt'))){
+        $rejected=$false
+        try{Assert-GraphPath $path ($path -eq $junction)}catch{if($_.Exception.Message -eq 'GRAPH_REPARSE'){$rejected=$true}}
+        if(!$rejected){throw 'JUNCTION_OR_ANCESTOR_ACCEPTED'}
+    }
+} finally {
+    # Exact newly-created test paths only; remove the junction itself without traversal.
+    if(Test-Path -LiteralPath $junction){[IO.Directory]::Delete($junction)}
+    if(Test-Path -LiteralPath $file){Remove-Item -LiteralPath $file -Force}
+    if(Test-Path -LiteralPath $target){Remove-Item -LiteralPath $target -Force}
+    if(Test-Path -LiteralPath $fixtureRoot){Remove-Item -LiteralPath $fixtureRoot -Force}
+}
 """)
 
     def test_observed_low_space_blocks_both_approval_modes(self):
