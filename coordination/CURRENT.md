@@ -6,22 +6,22 @@
 - L1~L5 BLOCKED, L6 UNKNOWN. 관문 해제0/6. 기존 입력/실행 차단에서는 실제 진전이 있었으나 정식 AAB와 운영/Play E2E는 없다.
 - [출시 현황표](RELEASE-004-LAUNCH-GATES.md) · [최신 결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md).
 
-## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REVIEW — POM_FIXED_A2_MISSING_INPUTS_STOP
+## 현재 작업 — RELEASE-004-LAUNCH-RECOVERY-02 / REWORK — USER_APPROVED_A3_CONDITIONAL
 
 | 항목 | 현재 |
 |---|---|
-| 상태 | **REVIEW / PARTIAL.** 승인된 POM 대안 적용·기존 mismatch 해소. 실제 a2에서 다음 공개 입력3개 checksum 미등록으로 strict 중단 |
+| 상태 | **ChatGPT A2 PARTIAL 수용 / 사용자 2026-11-14 조건부 통합 승인.** a2는 미등록3개에서 안전중단; 공식 출처 검증·정적 추가누락 사전조사 완료 시에만 a3 1회 허용, 실패 시 미실행 HOLD |
 | 지시/기준 | [LAUNCH-RECOVERY-02](tasks/RELEASE-004-LAUNCH-RECOVERY-02.md), 원격 `7fcfe6005d6571d35efb542df5e26cdb2d98afba` clean/fetch/ff-only |
 | 구현 | `39dad9fe0c80c093c55889a7fc76984251c12229`. 정확한 POM 변환기 + a2 승인/누적 시간·수신·공간 결속, 코드/시험5파일 |
 | 정책 | 기존317component/809artifact/811pin 전부보존→812pin, 대안2→3. 새 policy `4ee2bd7c194b4c41414ed0e2d63306592a8f5da0db0ebc78ce0587e4072799ea`. 다른 신뢰 추가0 |
 | 검증 | 관련 **435 PASS /0 FAIL/0 제외**, workspace/diff PASS. 공개입력39,031개 봉인 및 PS 재검증 |
 | 실제 실행 | a2 **1회**, exit1·자손0·감독오류0. 포함 플러그인 compileKotlin 단계의 미등록2좌표/3파일. task진입0, 실제graph없음 |
 | 차단 입력 | kotlin-serialization-compiler-plugin-embeddable2.1.20 JAR/POM, gson-parent2.8.9 POM. 관측hash를 신뢰로 승격하지 않음 |
-| 횟수/권한 | 추가batch **2/3**, a3 **HOLD**. 이전PhaseA1/1, AAB/서명0/1. 실패후재호출0·추가다운로드0·이번삭제0 |
-| 자원 | 실행종료 누적6,222,748ms/120분, hostRX3,778,854,445bytes/8GiB, root4,943,787,148bytes/10GiB. Cfree진입16,766,578,688→최저16,357,752,832bytes, 비용0. 종료후 검토시간은 최종관측 가산 |
+| 횟수/권한 | 추가batch **2/3 소진**, a3 **조건부 승인 1회·최대20분**, 이후 a4 금지. 이전 Phase A1/1·AAB/서명0/1 불변. Graph 0; 별도 서명/Play/삭제 승인 없음 |
+| 자원 | 13:11:42 최종 누적 **6,648,296ms =110분48.296초**, 새 총 한도 **150분**(120→150; 과거/이후 작업시간 승계). RX3,806,131,191bytes/8GiB, root4,943,787,148bytes/10GiB, Cfree16,354,164,736bytes(재측정 필수), 진입≥12GiB·실행중≥8GiB+128MiB, 비용0 |
 | 시간 산정 | 과거3,209,132ms + POM검토1,836,055ms + 이번12:45KST부터 준비/검증/실행전부 승계. REVIEW 중단대기 구간 명시, 새120분 리셋 아님 |
 | 보고 | [a2 상세결과](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-RESULT.md) · [실제영수증](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-EVIDENCE/graph-launch-receipt-sanitized.json) · [미등록3파일](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-EVIDENCE/next-missing-inputs.json) · [RESULT](reports/RELEASE-004-LAUNCH-RECOVERY-02-RESULT.md) |
-| P0/검토 | L1 실제graph/서명Internal88 부재. 정확한3파일 공식대조·증분정책 및 a3한회 승인이 최소 후속. 누적150분 제안은 미승인. L1~L5 BLOCKED/L6 UNKNOWN·AAB_READY=false·NO_GO·TASK026/028/TrackB HOLD. ChatGPT검토대기, 다음TASK없음 |
+| P0/검토 | L1 실제graph/서명Internal88 부재. **3파일+정적으로 발견한 모든 관련 누락의 독립 공식 원문 대조와 정확한 pin 증분**을 완료·검증한 후에만 조건부 a3; 자동 신뢰/검증 완화·삭제 금지, 추가 missing이 나오면 STOP. L1~L5 BLOCKED/L6 UNKNOWN·AAB_READY=false·NO_GO·TASK026/028/TrackB HOLD. [ChatGPT A2 검토/승인](reports/RELEASE-004-LAUNCH-RECOVERY-02-A2-CHATGPT-REVIEW-20261114.md) |
 
 ## 보존 이력 — RELEASE-004-LAUNCH-RECOVERY-01 / REVIEW → ChatGPT PASS (문서만)
 
