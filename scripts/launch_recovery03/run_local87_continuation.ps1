@@ -41,13 +41,32 @@ function Assert-Lr03ContinuationAuthorization($Auth,[string]$Root,[string]$App,[
 }
 function Open-Lr03ContinuationPublic([string]$Root,$Row) {
     $relative=[string]$Row.relativePath
-    Assert-Lr03 ($relative -cmatch '^control/local87-(?:r2|transform|lint|public-r(?:[6-9]|[1-9][0-9]+))/(?:public-maven/[A-Za-z0-9_./-]+|public-repository-manifest.json|verification-metadata.xml|official-proof/artifact-observations.jsonl)$' -and
+    $maven=$relative -cmatch '^control/local87-(?:r2|transform|lint|public-r(?:[6-9]|[1-9][0-9]+))/(?:public-maven/[A-Za-z0-9_./-]+|public-repository-manifest.json|verification-metadata.xml|official-proof/artifact-observations.jsonl)$'
+    $npmProof=$relative -cmatch '^control/local87-npm-r(?:[6-9]|[1-9][0-9]+)/(?:verification-metadata.xml|base-verification-metadata.xml|public-repository-manifest.json|npm-provenance.json)$'
+    $npmPrefixes=@('source/node_modules/expo-asset/local-maven-repo/','source/node_modules/expo-audio/local-maven-repo/',
+        'source/node_modules/expo-file-system/local-maven-repo/','source/node_modules/expo-font/local-maven-repo/',
+        'source/node_modules/expo-sqlite/local-maven-repo/','source/node_modules/expo-status-bar/local-maven-repo/',
+        'source/node_modules/expo/node_modules/expo-keep-awake/local-maven-repo/','source/node_modules/expo/node_modules/@expo/dom-webview/local-maven-repo/')
+    $npmInput=$relative -ceq 'source/package-lock.json' -or (@($npmPrefixes|Where-Object{$relative.StartsWith($_,[StringComparison]::Ordinal)}).Count -eq 1 -and
+        $relative -cmatch '^source/[A-Za-z0-9_@./-]+\.(?:module|pom|aar|jar|sha1|sha256|sha512|md5|xml)$')
+    Assert-Lr03 (($maven -or $npmProof -or $npmInput) -and
         $relative -notmatch '(?:^|/)\.\.(?:/|$)' -and $Row.sha256 -cmatch '^[a-f0-9]{64}$' -and $Row.bytes -ge 0 -and $Row.bytes -le 256MB) 'CONTINUATION_PUBLIC_INPUT_PATH'
     $stream=Open-Lr03ReadLock (Join-Path $Root $relative)
     try {
         Assert-Lr03 ($stream.Length -eq $Row.bytes -and (Get-Lr03Hash $stream) -ceq $Row.sha256) 'CONTINUATION_PUBLIC_INPUT_HASH'
         return $stream
     } catch { $stream.Dispose(); throw }
+}
+function Assert-Lr03ContinuationPrior($Marker,$Receipt,[string]$App) {
+    Assert-Lr03 ($Marker.sourceSha -ceq $App -and $Marker.maximumAttempts -eq 1 -and $Receipt.sourceSha -ceq $App -and
+        $Receipt.wrapperAttempts -eq 1 -and $Receipt.signedAabApprovalConsumed -eq $true -and
+        $Receipt.activeProcessesAfterStop -eq 0 -and $Receipt.privateInputsUnchanged -eq $true) 'CONTINUATION_PRIOR_NOT_SAFELY_CLOSED'
+    $failed=$Receipt.status -ceq 'WRAPPER_FAILED' -and $null -ne $Receipt.exitCode -and $Receipt.exitCode -ne 0
+    $timeout=$Receipt.status -ceq 'BLOCKED' -and ($Receipt.failureCode -ceq 'ACTIVITY_TIMEOUT' -or
+        ($null -ne $Receipt.PSObject.Properties['jobFailureCode'] -and $Receipt.jobFailureCode -ceq 'PLAY_ISOLATED_CHILD_TIMEOUT'))
+    Assert-Lr03 (($failed -or $timeout) -and $Receipt.sampledStoragePeakBytes -lt (10GB-640MB) -and
+        $Receipt.totalReceivedChargeBytes -lt (8GB-64MB) -and $Receipt.finalFreeBytes -ge (8GB+128MB) -and
+        $null -eq $Receipt.PSObject.Properties['finalResourceCheck']) 'CONTINUATION_PRIOR_NOT_SAFELY_CLOSED'
 }
 if ($FunctionsOnly) { return }
 
@@ -115,7 +134,7 @@ try {
         $markerKey='priorMarker'+$i;$priorKey='priorReceipt'+$i
         $locks[$markerKey]=Open-Lr03ReadLock $markerPath;$locks[$priorKey]=Open-Lr03ReadLock $priorPath
         $marker=Read-Lr03Json $markerPath;$previous=Read-Lr03Json $priorPath
-        Assert-Lr03PriorAttempt $marker $previous $appSha
+        if($i -lt 6){Assert-Lr03PriorAttempt $marker $previous $appSha}else{Assert-Lr03ContinuationPrior $marker $previous $appSha}
         if($i -gt 1){Assert-Lr03 ($marker.attemptId -ceq $id -and $previous.attemptId -ceq $id) 'PRIOR_ATTEMPT_IDENTITY'}
         if($i -ge 6){Assert-Lr03 ($marker.authorizationSha256 -ceq $authorizationSha -and $previous.authorizationSha256 -ceq $authorizationSha) 'PRIOR_CONTINUATION_AUTHORIZATION'}
         Assert-Lr03 ($PrechargedReceiveBytes -ge $previous.totalReceivedChargeBytes) 'PRIOR_NETWORK_CARRYOVER'
@@ -123,20 +142,21 @@ try {
         $receipt.sampledStoragePeakBytes=[Math]::Max([long]$receipt.sampledStoragePeakBytes,[long]$previous.sampledStoragePeakBytes)
         $expected=$contract.previousAttempts[$i-1]
         Assert-Lr03 ($expected.attemptId -ceq $id -and $expected.markerSha256 -ceq (Get-Lr03Hash $locks[$markerKey]) -and $expected.receiptSha256 -ceq (Get-Lr03Hash $locks[$priorKey])) 'PRIOR_EVIDENCE_CHANGED'
-        $receipt.previousAttempts+=@{attemptId=$id;preserved=$true;status='WRAPPER_FAILED';markerSha256=$expected.markerSha256;receiptSha256=$expected.receiptSha256}
+        $receipt.previousAttempts+=@{attemptId=$id;preserved=$true;status=$previous.status;markerSha256=$expected.markerSha256;receiptSha256=$expected.receiptSha256}
     }
     foreach($directory in (Get-ChildItem -LiteralPath $control -Directory)) {
         if($directory.Name -cmatch '^local87-r([0-9]+)$'){Assert-Lr03 ([int]$Matches[1] -le $attemptNumber) 'CONTINUATION_OUT_OF_SEQUENCE'}
     }
-    Assert-Lr03 ($contract.inits.Count -eq 4) 'CONTINUATION_INIT_COUNT'
-    $expectedNames=@('local87-release-repository.init.gradle','local87-transform-repository.init.gradle','local87-lint-repository.init.gradle','local87-public-repository.init.gradle')
+    Assert-Lr03 ($contract.inits.Count -ge 4) 'CONTINUATION_INIT_COUNT'
+    $expectedNames=@('local87-release-repository.init.gradle','local87-transform-repository.init.gradle','local87-lint-repository.init.gradle')
     foreach($init in $contract.inits){
         $name=Split-Path -Leaf $init.relativePath
-        Assert-Lr03 ($name -cin $expectedNames -and $init.relativePath -ceq ('control/'+$AttemptId+'/'+$name)) 'CONTINUATION_INIT_PATH'
+        Assert-Lr03 (($name -cin $expectedNames -or $name -cmatch '^local87-public-repository(?:-r[0-9]+)?\.init\.gradle$') -and $init.relativePath -ceq ('control/'+$AttemptId+'/'+$name)) 'CONTINUATION_INIT_PATH'
         $locks[$name]=Open-Lr03ReadLock (Join-Path $root $init.relativePath)
         Assert-Lr03 ((Get-Lr03Hash $locks[$name]) -ceq $init.sha256) 'CONTINUATION_INIT_HASH'
     }
-    Assert-Lr03 (@($contract.inits.relativePath|Sort-Object -Unique).Count -eq 4) 'CONTINUATION_INIT_DUPLICATE'
+    Assert-Lr03 (@($contract.inits.relativePath|Sort-Object -Unique).Count -eq $contract.inits.Count) 'CONTINUATION_INIT_DUPLICATE'
+    foreach($name in $expectedNames){Assert-Lr03 (('control/'+$AttemptId+'/'+$name) -cin $contract.inits.relativePath) 'CONTINUATION_LEGACY_INIT_REQUIRED'}
     $locks['policy']=Open-Lr03ReadLock (Join-Path $source 'android\gradle\verification-metadata.xml')
     Assert-Lr03 ((Get-Lr03Hash $locks['policy']) -ceq $contract.strictPolicySha256) 'CONTINUATION_POLICY_HASH'
     $inventoryPath=Join-Path $attemptControl 'public-inputs.json';$locks['inventory']=Open-Lr03ReadLock $inventoryPath

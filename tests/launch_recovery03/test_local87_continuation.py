@@ -67,6 +67,13 @@ class ContinuationTests(unittest.TestCase):
             before={p:p.read_bytes() for p in folder.rglob('*') if p.is_file()}
             returned=m.package(root,'control/local87-public-r6',base)
             self.assertEqual(returned[0],candidate);self.assertEqual(len(returned[1]),4)
+            self.assertEqual(m.package(root,'control/local87-public-r6',candidate)[0],candidate)
+            supplement=b'<component group="npm" name="verified" version="1"><artifact name="verified.module"><sha256 value="'+b'c'*64+b'"/></artifact></component></components>'
+            later=candidate.replace(b'</components>',supplement)
+            manifest_sha=m.digest((folder/'public-repository-manifest.json').read_bytes())
+            self.assertEqual(m.package(root,'control/local87-public-r6',later,manifest_sha)[0],later)
+            with self.assertRaisesRegex(ValueError,'PREVIOUS_PUBLIC_PACKAGE_CHANGED'):
+                m.package(root,'control/local87-public-r6',later,'a'*64)
             self.assertEqual(before,{p:p.read_bytes() for p in before})
             artifact.write_bytes(b'tampered')
             with self.assertRaisesRegex(ValueError,'PUBLIC_PACKAGE_FILE'):m.package(root,'control/local87-public-r6',base)
@@ -91,5 +98,55 @@ $checks|ConvertTo-Json -Compress
         self.assertIn('$clock.Elapsed.TotalSeconds -lt 1200',text)
         self.assertNotIn('Get-Lr03BatchSeconds',text);self.assertNotIn('Invoke-Expression',text)
         self.assertIn('Open-Lr03ContinuationPublic $root $row',text)
+
+    def test_cumulative_public_initializers_remain_exact_paths(self):
+        original=subprocess.check_output(['git','-C',str(REPO),'show',m.APP+':scripts/buildAndroidPlayBundle.ps1'])
+        names=['local87-public-repository-r6.init.gradle','local87-public-repository-r8.init.gradle']
+        result=m.wrapper(original,'local87-r8',names)
+        self.assertEqual(result.count(b"'-I'"),5)
+        for name in names:self.assertEqual(result.count(('/control/local87-r8/'+name).encode()),1)
+        with self.assertRaises(ValueError):m.wrapper(original,'local87-r8',['../old.init.gradle'])
+
+    def test_safe_timeout_may_continue_but_success_resource_or_unsafe_stop_may_not(self):
+        marker={'sourceSha':m.APP,'maximumAttempts':1}
+        receipt={'sourceSha':m.APP,'wrapperAttempts':1,'signedAabApprovalConsumed':True,'activeProcessesAfterStop':0,'privateInputsUnchanged':True,
+                 'status':'BLOCKED','exitCode':None,'failureCode':'ACTIVITY_TIMEOUT','sampledStoragePeakBytes':3*1024**3,'totalReceivedChargeBytes':2*1024**3,'finalFreeBytes':20*1024**3}
+        m.validate_continuation_prior(marker,receipt)
+        m.validate_continuation_prior(marker,{**receipt,'failureCode':'LAUNCHER_FAILURE_DETAIL_RETAINED_LOCALLY_NOT_PUBLISHED','jobFailureCode':'PLAY_ISOLATED_CHILD_TIMEOUT'})
+        for changes in ({'status':'WRAPPER_COMPLETED_ARTIFACT_REVIEW_REQUIRED','exitCode':0},{'failureCode':'RECEIVE_LIMIT'},
+                        {'activeProcessesAfterStop':1},{'privateInputsUnchanged':False},{'finalResourceCheck':'FAILED_OR_UNAVAILABLE'},
+                        {'totalReceivedChargeBytes':8*1024**3},{'finalFreeBytes':0}):
+            with self.assertRaisesRegex(ValueError,'CONTINUATION_PRIOR_NOT_SAFELY_CLOSED'):m.validate_continuation_prior(marker,{**receipt,**changes})
+        checks=self.helpers(r'''
+$app='0e632c59d775e072936044d5dce247ae74fb8cc2'
+$marker=[pscustomobject]@{sourceSha=$app;maximumAttempts=1}
+$good=@{sourceSha=$app;wrapperAttempts=1;signedAabApprovalConsumed=$true;activeProcessesAfterStop=0;privateInputsUnchanged=$true;status='BLOCKED';exitCode=$null;failureCode='ACTIVITY_TIMEOUT';sampledStoragePeakBytes=3GB;totalReceivedChargeBytes=2GB;finalFreeBytes=20GB}
+Assert-Lr03ContinuationPrior $marker ([pscustomobject]$good) $app
+$checks=[ordered]@{timeout=$true}
+foreach($pair in @(@('failureCode','RECEIVE_LIMIT'),@('activeProcessesAfterStop',1),@('privateInputsUnchanged',$false),@('totalReceivedChargeBytes',8GB))){
+ $bad=$good.Clone();$bad[$pair[0]]=$pair[1];$reject=$false;try{Assert-Lr03ContinuationPrior $marker ([pscustomobject]$bad) $app}catch{$reject=$true};$checks[$pair[0]]=$reject
+}
+$checks|ConvertTo-Json -Compress
+''')
+        self.assertTrue(all(checks.values()),checks)
+
+    def test_npm_public_files_are_readlocked_without_accepting_private_or_unrelated_paths(self):
+        from scripts.launch_recovery03.local87_npm_provenance import PACKAGES
+        with tempfile.TemporaryDirectory() as td:
+            relatives=['source/'+package+'/local-maven-repo/expo/modules/a/1/a-1.module' for package,_ in PACKAGES]
+            for relative in relatives:
+                path=Path(td)/relative;path.parent.mkdir(parents=True);path.write_bytes(b'public metadata')
+            checks=self.helpers(r'''
+$root=$env:CONT_ROOT;$relatives=$env:CONT_NPM_PATHS|ConvertFrom-Json;$checks=[ordered]@{}
+foreach($relative in $relatives){
+ $path=Join-Path $root $relative;$row=[pscustomobject]@{relativePath=$relative;bytes=15;sha256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()}
+ $stream=Open-Lr03ContinuationPublic $root $row;$stream.Dispose();$checks[$relative]=$true
+}
+foreach($bad in @('control/private-binding.json','source/node_modules/expo-asset/private.key','source/node_modules/expo-asset/local-maven-repo/../private.key','source/node_modules/expo-asset/android/local-maven-repo/a.module','source/node_modules/expo-other/local-maven-repo/a.module')){
+ $row.relativePath=$bad;$reject=$false;try{$stream=Open-Lr03ContinuationPublic $root $row;$stream.Dispose()}catch{$reject=$_.Exception.Message -ceq 'CONTINUATION_PUBLIC_INPUT_PATH'};$checks[$bad]=$reject
+}
+$checks|ConvertTo-Json -Compress
+''',{'CONT_ROOT':td,'CONT_NPM_PATHS':json.dumps(relatives)})
+        self.assertTrue(all(checks.values()),checks)
 
 if __name__=='__main__':unittest.main()

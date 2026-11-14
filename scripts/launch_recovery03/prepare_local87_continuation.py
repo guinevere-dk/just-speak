@@ -62,13 +62,19 @@ def append_only(previous,candidate):
     require(shape(old)==shape(new),'PUBLIC_POLICY_CONFIGURATION_CHANGED')
     return before,after
 
-def package(root,relative,previous):
+def package(root,relative,previous,expected_manifest=None):
     require(re.fullmatch(r'control/local87-public-r(?:[6-9]|[1-9][0-9]+)',relative) is not None,'PUBLIC_PACKAGE_PATH')
     folder=safe(root,relative);v._plain(folder,True)
     manifest_path=folder/'public-repository-manifest.json';raw=read(manifest_path);manifest=json.loads(raw)
     require(manifest.get('schema')==1 and manifest.get('status')=='OFFICIAL_PUBLIC_FILES_AUTHENTICATED','PUBLIC_PACKAGE_STATUS')
     candidate_path=folder/'verification-metadata.xml';candidate=read(candidate_path)
-    require(manifest['basePolicySha256']==digest(previous) and manifest['policySha256']==digest(candidate),'PUBLIC_PACKAGE_POLICY')
+    require(manifest['policySha256']==digest(candidate),'PUBLIC_PACKAGE_POLICY')
+    if expected_manifest is not None:
+        require(digest(raw)==expected_manifest,'PREVIOUS_PUBLIC_PACKAGE_CHANGED')
+        append_only(candidate,previous)
+        candidate=previous
+    else:
+        require(manifest['basePolicySha256']==digest(previous) or candidate==previous,'PUBLIC_PACKAGE_POLICY')
     before,after=append_only(previous,candidate)
     proof_path=folder/'official-proof/artifact-observations.jsonl';proof=read(proof_path)
     require(digest(proof)==manifest['officialProofSha256'],'PUBLIC_PACKAGE_PROOF')
@@ -103,47 +109,105 @@ def legacy_inputs(root,contract):
             require(actual['bytes']==row['bytes'] and actual['sha256']==row['sha256'],'LEGACY_PUBLIC_INPUT_DRIFT');inputs.append(actual)
     return inputs
 
-def wrapper(original,attempt):
+def wrapper(original,attempt,public_init_names=('local87-public-repository.init.gradle',)):
     number(attempt);raw=prior.wrapper_retry(original,'local87-r5')
     raw=raw.replace(b'signed-local87-r5',('signed-'+attempt).encode()).replace(b'/control/local87-r5/',('/control/'+attempt+'/').encode())
     require(raw.count(prior.LINT_INIT.encode())==1,'CONTINUATION_LINT_ANCHOR')
     raw=raw.replace(prior.LINT_INIT.encode(),('C:/b/r03-w87-f8200aa/control/'+attempt+'/local87-lint-repository.init.gradle').encode())
     anchor=b"'-Dmyopic.local87.taskRoot=C:/b/r03-w87-f8200aa'"
     require(raw.count(anchor)==1,'CONTINUATION_EXTRA_INIT_ANCHOR')
-    return raw.replace(anchor,b"'-I','C:/b/r03-w87-f8200aa/control/"+attempt.encode()+b"/local87-public-repository.init.gradle', "+anchor)
+    require(public_init_names and len(set(public_init_names))==len(public_init_names),'CONTINUATION_PUBLIC_INIT_NAMES')
+    for name in public_init_names:
+        require(re.fullmatch(r'local87-public-repository(?:-r[0-9]+)?\.init\.gradle',name) is not None,'CONTINUATION_PUBLIC_INIT_NAME')
+    additions=b''.join(b"'-I','C:/b/r03-w87-f8200aa/control/"+attempt.encode()+b'/'+name.encode()+b"', " for name in public_init_names)
+    return raw.replace(anchor,additions+anchor)
 
-def prepare(attempt,public_package,repo_root):
+def validate_continuation_prior(marker,receipt):
+    require(marker.get('sourceSha')==APP and marker.get('maximumAttempts')==1,'PRIOR_MARKER')
+    stopped=(receipt.get('sourceSha')==APP and receipt.get('wrapperAttempts')==1 and receipt.get('signedAabApprovalConsumed') is True
+             and receipt.get('activeProcessesAfterStop')==0 and receipt.get('privateInputsUnchanged') is True)
+    failed=receipt.get('status')=='WRAPPER_FAILED' and type(receipt.get('exitCode')) is int and receipt['exitCode']!=0
+    timed_out=receipt.get('status')=='BLOCKED' and (receipt.get('failureCode')=='ACTIVITY_TIMEOUT' or receipt.get('jobFailureCode')=='PLAY_ISOLATED_CHILD_TIMEOUT')
+    resource_ok=(receipt.get('sampledStoragePeakBytes',10*1024**3)<10*1024**3-640*1024**2
+                 and receipt.get('totalReceivedChargeBytes',8*1024**3)<8*1024**3-64*1024**2
+                 and receipt.get('finalFreeBytes',0)>=8*1024**3+128*1024**2 and 'finalResourceCheck' not in receipt)
+    require(stopped and (failed or timed_out) and resource_ok,'CONTINUATION_PRIOR_NOT_SAFELY_CLOSED')
+
+def prior_packages(root,folder,marker,auth_sha):
+    contract=json.loads(read(folder/'launch-contract.json'))
+    require(contract['appSha']==APP and contract['authorizationSha256']==auth_sha and contract['wrapperSha256']==marker['wrapperSha256'],'CONTINUATION_PRIOR_CONTRACT')
+    raw=read(folder/'public-inputs.json');require(digest(raw)==contract['publicInventorySha256'],'CONTINUATION_PRIOR_INVENTORY')
+    found={};rows=json.loads(raw)
+    for row in rows:
+        match=re.fullmatch(r'(control/local87-public-r(?:[6-9]|[1-9][0-9]+))/public-repository-manifest\.json',row['relativePath'])
+        if match:found[match[1]]=row['sha256']
+    require(found,'CONTINUATION_PRIOR_PACKAGES_MISSING')
+    return found,rows
+
+def npm_supplement(root,relative,previous):
+    require(re.fullmatch(r'control/local87-npm-r(?:[6-9]|[1-9][0-9]+)',relative) is not None,'NPM_SUPPLEMENT_PATH')
+    from scripts.launch_recovery03.local87_npm_provenance import verify_ready
+    proof=verify_ready(root,relative)
+    candidate=read(safe(root,relative+'/verification-metadata.xml'))
+    require(digest(candidate)==proof['policySha256'],'NPM_SUPPLEMENT_POLICY_HASH')
+    append_only(previous,candidate)
+    return candidate,proof['publicFiles']
+
+def prepare(attempt,public_package,repo_root,npm_package=None):
     n=number(attempt);root=ROOT.resolve(strict=True);control=root/'control';repo=Path(repo_root).resolve(strict=True)
     for parent in reversed((root,*root.parents)):v._plain(parent,True)
     auth_raw=read(control/'local87-continuation-authorization.json');auth=validate_authorization(auth_raw,datetime.datetime.now(datetime.timezone.utc))
     target=control/attempt;wrapper_path=root/'source/scripts'/('buildAndroidPlayBundle-'+attempt+'.ps1')
     require(not target.exists() and not wrapper_path.exists(),'CONTINUATION_OUTPUT_EXISTS')
     require(not any((root/'source/android/app/build/outputs/bundle').glob('*/*.aab')),'SUCCESS_ARTIFACT_REVIEW_REQUIRED')
-    previous=[]
+    previous=[];packages={};inherited_inputs=[]
     for i in range(1,n):
         folder=control if i==1 else control/('local87-r'+str(i))
         marker_raw=read(folder/'signed-build-attempt.json');receipt_raw=read(folder/'local87-launch-receipt.json')
-        marker=json.loads(marker_raw);receipt=json.loads(receipt_raw);prior.validate_prior(marker,receipt)
+        marker=json.loads(marker_raw);receipt=json.loads(receipt_raw)
+        (prior.validate_prior if i<6 else validate_continuation_prior)(marker,receipt)
         if i>1:require(marker['attemptId']==receipt['attemptId']=='local87-r'+str(i),'CONTINUATION_PRIOR_IDENTITY')
-        if i>=6:require(marker['authorizationSha256']==receipt['authorizationSha256']==digest(auth_raw),'CONTINUATION_PRIOR_AUTHORIZATION')
+        if i>=6:
+            require(marker['authorizationSha256']==receipt['authorizationSha256']==digest(auth_raw),'CONTINUATION_PRIOR_AUTHORIZATION')
+            prior_package_pins,prior_inputs=prior_packages(root,folder,marker,digest(auth_raw));inherited_inputs+=prior_inputs
+            for path,sha in prior_package_pins.items():
+                require(path not in packages or packages[path]==sha,'CONTINUATION_PRIOR_PACKAGE_CHANGED')
+                packages[path]=sha
         previous.append({'attemptId':'' if i==1 else 'local87-r'+str(i),'markerSha256':digest(marker_raw),'receiptSha256':digest(receipt_raw)})
     for folder in control.iterdir():
         match=re.fullmatch(r'local87-r([0-9]+)',folder.name)
         if match:require(int(match[1])<n,'CONTINUATION_OUT_OF_SEQUENCE')
     r5_raw=read(control/'local87-r5/launch-contract.json');require(digest(r5_raw)==R5_CONTRACT_SHA,'FROZEN_R5_CONTRACT')
     r5=json.loads(r5_raw);policy_path=root/'source/android/gradle/verification-metadata.xml';old=read(policy_path)
-    candidate,inputs,gavs,package_sha=package(root,public_package,old)
+    candidate,inputs,gavs,package_sha=package(root,public_package,old,packages.get(public_package))
+    packages[public_package]=package_sha
+    if npm_package:
+        candidate,npm_inputs=npm_supplement(root,npm_package,candidate);inputs+=npm_inputs
+    for row in {r['relativePath']:r for r in inherited_inputs}.values():
+        actual=inventory_row(root,safe(root,row['relativePath']))
+        require(actual==row,'CONTINUATION_INHERITED_PUBLIC_INPUT_CHANGED');inputs.append(row)
+    package_details=[]
+    for path,sha in packages.items():
+        _,prior_inputs,prior_gavs,_=package(root,path,candidate,sha)
+        inputs+=prior_inputs;package_details.append((path,sha,prior_gavs))
     baseline=read(control/'local87-lint/verification-metadata-r5.xml');require(digest(baseline)==BASE_POLICY,'CONTINUATION_BASE_POLICY')
     append_only(baseline,candidate);inputs+=legacy_inputs(root,r5)
     original=subprocess.check_output(['git','-C',str(repo),'show',APP+':scripts/buildAndroidPlayBundle.ps1'])
-    require(digest(original)==prior.ORIGINAL_SHA,'FROZEN_WRAPPER_DIGEST');wrapped=wrapper(original,attempt)
+    require(digest(original)==prior.ORIGINAL_SHA,'FROZEN_WRAPPER_DIGEST')
     require(digest(read(control/'playWindowsJob.cs'))==JOB_SHA,'WINDOWS_JOB_DRIFT')
     init_rows=[];init_bytes={}
     for name,field,folder in [('local87-release-repository.init.gradle','initSha256','local87-r5'),('local87-transform-repository.init.gradle','transformInitSha256','local87-r5'),('local87-lint-repository.init.gradle','lintInitSha256','local87-lint')]:
         raw=read(control/folder/name);require(digest(raw)==r5[field] and raw.count(BASE_POLICY.encode())==1,'FROZEN_R5_INIT')
         init_bytes[name]=raw.replace(BASE_POLICY.encode(),digest(candidate).encode())
     template=Path(__file__).with_name('local87-continuation-repository.init.gradle').read_text()
-    init_bytes['local87-public-repository.init.gradle']=template.replace('__PUBLIC_PACKAGE__',public_package).replace('__PUBLIC_MANIFEST_SHA256__',package_sha).replace('__POLICY_SHA256__',digest(candidate)).replace('__EXACT_FILTER__','\n'.join("            includeVersion('%s', '%s', '%s')" % gav for gav in gavs)).encode()
+    claimed=set();public_names=[]
+    for path,sha,gavs in reversed(package_details):
+        selected=[gav for gav in gavs if tuple(gav) not in claimed];claimed.update(map(tuple,gavs))
+        if not selected:continue
+        name='local87-public-repository'+('' if len(packages)==1 else '-'+path.rsplit('-',1)[1])+'.init.gradle'
+        init_bytes[name]=template.replace('__PUBLIC_PACKAGE__',path).replace('__PUBLIC_MANIFEST_SHA256__',sha).replace('__POLICY_SHA256__',digest(candidate)).replace('__EXACT_FILTER__','\n'.join("            includeVersion('%s', '%s', '%s')" % gav for gav in selected)).encode()
+        public_names.append(name)
+    wrapped=wrapper(original,attempt,public_names)
     reports=prior.public_reports(root);target.mkdir()
     for rel,raw in reports:create(target/'prior-public-reports'/rel,raw)
     create(target/'prior-evidence/verification-metadata.xml',old)
@@ -154,7 +218,7 @@ def prepare(attempt,public_package,repo_root):
     contract={'schemaVersion':1,'appSha':APP,'candidateRoot':str(root),'attemptId':attempt,'attemptNumber':n,
               'batchId':auth['batchId'],'authorizationSha256':digest(auth_raw),'jobSha256':JOB_SHA,
               'wrapperSha256':digest(wrapped),'originalWrapperSha256':prior.ORIGINAL_SHA,'strictPolicySha256':digest(candidate),
-              'publicInventorySha256':digest(inventory),'inits':init_rows,'previousAttempts':previous,
+              'publicInventorySha256':digest(inventory),'inits':init_rows,'previousAttempts':previous,'publicPackages':packages,
               'sourceManifestSha256':digest(read(control/'source-manifest.json'))}
     create(target/'launch-contract.json',(json.dumps(contract,indent=2)+'\n').encode())
     require(read(policy_path)==old,'CONTINUATION_POLICY_CHANGED_DURING_PREPARE')
@@ -164,5 +228,5 @@ def prepare(attempt,public_package,repo_root):
     create(target/'preparation.json',(json.dumps(result,indent=2)+'\n').encode());return result
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--attempt',required=True);parser.add_argument('--public-package',required=True)
-    args=parser.parse_args();print(json.dumps(prepare(args.attempt,args.public_package,Path(__file__).resolve().parents[2]),indent=2))
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--attempt',required=True);parser.add_argument('--public-package',required=True);parser.add_argument('--npm-package')
+    args=parser.parse_args();print(json.dumps(prepare(args.attempt,args.public_package,Path(__file__).resolve().parents[2],args.npm_package),indent=2))
